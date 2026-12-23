@@ -4,7 +4,7 @@ import { before, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { cellAt, layoutOf } from "../../kit/lib/layout.js";
 import { Count } from "../../shared/count/count.js";
-import { PERIOD, sayAnswer, sayFigure, sayOwn, sayPeople, sayRegion, saySame } from "../../shared/count/say.js";
+import { PERIOD, sayAnswer, sayChange, sayFigure, sayOwn, sayPeople, sayRegion, saySame } from "../../shared/count/say.js";
 import { sources } from "../../tools/records.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 import { World } from "./world.mjs";
@@ -50,6 +50,10 @@ function combinations(traits) {
   return traits.reduce((all, trait) => all.flatMap((about) => catalogue.traits[trait].bins.map((value) => ({ ...about, [trait]: value }))), [{}]);
 }
 
+/** The numbers in a text, with 0 for "fewer than 1" and 100 for "more than 99". */
+const numbersIn = (text) => [...text.replaceAll("of 100", "").matchAll(/(fewer than )?(more than )?(\d+)/gi)].map(([, fewer, more, digits]) => (fewer ? 0 : more ? 100 : Number(digits)));
+const total = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
+
 test("the years are those of the files", async () => {
   const { from, to } = await sources();
   assert.equal(PERIOD, `from ${from} to ${to}`, "change PERIOD in shared/count/say.js");
@@ -62,9 +66,11 @@ test("the answer of the product's example, word for word", { skip: NEEDS_DATA },
   assert.deepEqual(said, {
     number: "12",
     of: "of 100 people like you",
-    did: "could kneel down and get up again",
+    did: "could kneel down and get up again with little or no difficulty",
     when: "about six months after a new knee",
-    sentence: "About six months after a new knee, 12 of 100 people like you could kneel down and get up again.",
+    sentence: "About six months after a new knee, 12 of 100 people like you could kneel down and get up again with little or no difficulty.",
+    others: [{ of100: 30, text: "30 more could, but with more difficulty." }, { of100: 58, text: "58 could not." }],
+    partly: 30,
     counts: 'That counts everyone who answered "With a little difficulty" or "Yes, easily".',
     still: "",
     note,
@@ -76,9 +82,10 @@ test("the answer of the product's example, word for word", { skip: NEEDS_DATA },
     unused: "",
     range: "With many more people the figure would most likely land between 11 and 14.",
     everyone: "Everyone: 30 of 100.",
+    close: "",
     regions: "All nine regions answered.",
-    aloud: "About six months after a new knee, 12 of 100 people like you could kneel down and get up again. "
-      + "That means easily or with a little difficulty. "
+    aloud: "About six months after a new knee, 12 of 100 people like you could kneel down and get up again with little or no difficulty. "
+      + "30 more could, but with more difficulty. 58 could not. "
       + "Counted from 10,068 women with a disability who could not kneel down and get up again before the operation. "
       + "With many more people the figure would most likely land between 11 and 14. "
       + `Of everyone who had a new knee, it was 30 of 100. ${note}`,
@@ -91,18 +98,21 @@ test("a worry, for everyone", { skip: NEEDS_DATA }, () => {
   assert.equal(said.when, "asked about six months after a new knee");
   assert.equal(said.from, "Counted from 64,257 people in England who had a new knee.");
   assert.equal(said.counts, 'That counts everyone who answered "Yes".');
+  assert.deepEqual([said.others, said.partly], [[{ of100: 93, text: "93 had not." }], 0], "with only two answers, nobody is in between");
 });
 
 test("every question, with every answer a visitor can give", { skip: NEEDS_DATA }, () => {
   let answers = 0;
-  for (const { entry, about, step, said: { fromParts, ...parts } } of everythingSaid()) {
-    for (const [part, text] of Object.entries(parts)) {
+  for (const { entry, about, step, said: { fromParts, others, partly, ...parts } } of everythingSaid()) {
+    for (const [part, text] of [...Object.entries(parts), ...others.map(({ text }) => ["others", text])]) {
       const where = `${entry.id} ${JSON.stringify(about)} ${part}: ${text}`;
       assert.doesNotMatch(text, /undefined|NaN|null|Infinity|\[object|\s\s|\s[.,]|[!\u2013\u2014]|people people/, where);
       if (["sentence", "counts", "from", "range", "everyone", "regions", "aloud"].includes(part)) assert.match(text, /^[A-Z].*\.$/, where);
-      if (["still", "note", "unused"].includes(part) && text) assert.match(text, /^[A-Z].*\.$/, where);
+      if (["still", "note", "unused", "close"].includes(part) && text) assert.match(text, /^[A-Z].*\.$/, where);
+      if (part === "others" && text) assert.match(text, /^([1-9]\d?|Fewer than 1|For ([1-9]\d?|fewer than 1)),? [a-z][^{}]*\.$/, where);
       if (part !== "aloud") continue;
-      for (const extra of ["sentence", "still", "note", "from", "unused", "range"]) assert.ok(text.includes(parts[extra]), `${where} lacks "${extra}"`);
+      assert.ok(text.startsWith([parts.sentence, ...others.map((group) => group.text).filter(Boolean)].join(" ")), `the others come right after the headline: ${where}`);
+      for (const extra of ["sentence", "still", "note", "from", "unused", "range", "close"]) assert.ok(text.includes(parts[extra]), `${where} lacks "${extra}"`);
     }
     const [, low, high] = parts.range.match(/between (\d+) and (\d+)/).map(Number);
     const headline = Math.round(step.share * 100);
@@ -110,6 +120,71 @@ test("every question, with every answer a visitor can give", { skip: NEEDS_DATA 
     answers += 1;
   }
   assert.ok(answers > 3000, `${answers} answers were said`);
+});
+
+test("the headline and the others are a hundred people, and nobody is left to guess what became of them", { skip: NEEDS_DATA }, () => {
+  for (const { entry, about, chosen, step, said } of everythingSaid()) {
+    const where = `${entry.id} ${JSON.stringify(about)} ${chosen}: ${said.number}, ${JSON.stringify(said.others)}`;
+    assert.equal(total([...numbersIn(said.number), ...said.others.map(({ of100 }) => of100)]), 100, where);
+    said.others.forEach(({ of100, text }, i) => {
+      const inGroup = (numbers) => total(entry.others[i].levels.map((level) => numbers[entry.levels.indexOf(level)])), people = inGroup(step.levels);
+      assert.deepEqual(step.others[i], { people, of100 }, where);
+      assert.ok(Math.abs(of100 - (100 * people) / step.people) < 1, where);
+      assert.equal(of100, inGroup(step.hundred), `the lines for the single answers say the same: ${where}`);
+      assert.equal(numbersIn(text)[0], people > 0 ? of100 : undefined, where);
+    });
+    assert.equal(said.partly, said.others.length > 1 ? said.others[0].of100 : 0, where);
+  }
+});
+
+test("the others, for shares our data doesn't have", () => {
+  const others = (id, levels) => sayAnswer(question(id), madeUp(id, levels)).others.map(({ text }) => text);
+  assert.deepEqual(others("knee-kneel", [100, 50, 50, 0, 0]), ["50 more could, but with more difficulty.", "50 could not."]);
+  assert.deepEqual(others("knee-kneel", [1, 0, 1, 98, 0]), ["1 more could, but with more difficulty.", "1 could not."]);
+  assert.deepEqual(others("knee-kneel", [1, 0, 0, 0, 999]), ["", "Fewer than 1 could not."], "nobody is no number");
+  assert.deepEqual(others("knee-kneel", [999, 0, 0, 0, 1]), ["", "More than 99 could not."]);
+  assert.deepEqual(others("knee-work", [1, 0, 1, 499, 499]), ["For fewer than 1, pain got in the way moderately.", "For fewer than 1, it got in the way a great deal or completely."]);
+  assert.deepEqual(others("knee-better", [40, 30, 10, 10, 10]), ["30 more said a little better.", "30 said the same or worse."]);
+});
+
+test("a catalogue that has no words for the others gets their answers, the nearest first", () => {
+  const { others: _, ...plain } = question("knee-kneel");
+  const layout = layoutOf(catalogue, plain), counts = new Array(layout.size).fill(0);
+  [40, 20, 10, 20, 10].forEach((people, level) => { counts[cellAt(layout, [0, 0, 0], level)] = people; });
+  const said = sayAnswer(plain, { ...answerFrom(layout, counts, {}), about: {}, regions: ALL_IN });
+  assert.deepEqual(said.others.map(({ text }) => text), ['10 answered "With some difficulty".', '20 answered "Only with great difficulty".', '40 answered "No, not at all".']);
+  assert.equal(said.partly, 30, "all but the last ones");
+});
+
+test("better or worse than before, in words", { skip: NEEDS_DATA }, () => {
+  const change = (id, about = {}) => sayChange(question(id), count.change(id, about));
+  assert.equal(change("knee-kneel", { now: "0", disability: "yes", sex: "woman" }), "42 of 100 found it easier than before the operation. For 58 it was the same.");
+  assert.equal(change("knee-kneel"), "53 of 100 found it easier than before the operation. For 35 it was the same, and 12 found it harder.");
+  assert.equal(change("knee-kneel", { now: "4" }), "For 38 of 100 it was the same as before the operation, and 62 found it harder.", "nothing is better than the best");
+  assert.equal(change("knee-pain"), "88 of 100 had less pain than before the operation. For 10 it was the same, and 2 had more pain.");
+  for (const id of ["knee-better", "knee-wound", "hip-limp"]) assert.equal(change(id), "", "nobody can tell from its tables");
+  assert.equal(sayChange(question("knee-kneel"), { people: 0, better: 0, same: 0, worse: 0 }), "");
+
+  const least = (better, same, worse) => sayChange(question("knee-night"), { people: better + same + worse, better, same, worse });
+  assert.equal(least(999, 1, 0), "More than 99 of 100 had pain in bed on fewer nights than before the operation. For fewer than 1 it was the same.");
+  assert.equal(least(1, 0, 999), "Fewer than 1 of 100 had pain in bed on fewer nights than before the operation. More than 99 had pain on more nights.");
+  assert.equal(least(50, 0, 0), "More than 99 of 100 had pain in bed on fewer nights than before the operation.");
+});
+
+test("better or worse than before, for every question and everybody who can ask it", { skip: NEEDS_DATA }, () => {
+  let sentences = 0;
+  for (const entry of catalogue.questions.filter(({ traits }) => traits.includes("now"))) {
+    for (const about of combinations(entry.traits)) {
+      const change = count.change(entry.id, about), said = sayChange(entry, change), where = `${entry.id} ${JSON.stringify(about)}: ${said}`;
+      const exact = [change.better, change.same, change.worse].filter((people) => people > 0).map((people) => (100 * people) / change.people), numbers = numbersIn(said);
+      assert.deepEqual([numbers.length, total(numbers)], [exact.length, 100], where);
+      numbers.forEach((number, i) => assert.ok(Math.abs(number - exact[i]) < 1, where));
+      assert.match(said, change.better > 0 ? /^(More than |Fewer than )?\d+ of 100 [a-z ]+ than before the operation\./ : /^For (more than )?\d+ of 100 it was the same as before the operation/, where);
+      assert.doesNotMatch(said, /undefined|NaN|\s\s|\.\.|because|due to|thanks/, where);
+      sentences += 1;
+    }
+  }
+  assert.ok(sentences > 1000, `${sentences} changes were said`);
 });
 
 test("the sentence about the group comes in pieces, one for each thing the visitor said", { skip: NEEDS_DATA }, () => {
@@ -146,7 +221,7 @@ test("the sentence about the group comes in pieces, one for each thing the visit
 test("shares below 1 and above 99 of 100 are never said as none or all", () => {
   const rare = sayAnswer(question("knee-again"), madeUp("knee-again", [3, 4997]));
   assert.equal(rare.number, "Fewer than 1");
-  assert.equal(rare.sentence, "About six months after a new knee, fewer than 1 of 100 people had had another operation on the same knee.");
+  assert.equal(rare.sentence, "About six months after a new knee, fewer than 1 of 100 people had already had another operation on the same knee.");
   assert.equal(rare.range, "With many more people the figure would most likely land between 0 and 1.");
   const nobody = sayAnswer(question("knee-again"), madeUp("knee-again", [0, 400]));
   assert.equal(nobody.number, "Fewer than 1");
@@ -210,6 +285,32 @@ test("what belongs with a question's figure is said with it", { skip: NEEDS_DATA
   assert.equal(sayAnswer(plain, count.answer(plain.id, {})).note, "");
 });
 
+test("a figure close to everyone's says so, but only where the group is large enough to tell", { skip: NEEDS_DATA }, () => {
+  const close = (id, levels, of = 1000) => {
+    // The rest of the people did not say how it is today, and 30 of 100 of them could.
+    const layout = layoutOf(catalogue, question(id)), counts = new Array(layout.size).fill(0);
+    levels.forEach((people, level) => { counts[cellAt(layout, [0, 0, 0], level)] = people; });
+    [counts[cellAt(layout, [5, 0, 0], 0)], counts[cellAt(layout, [5, 0, 0], 4)]] = [of * 70, of * 30];
+    const about = { now: "0" }, answer = { ...answerFrom(layout, counts, about), about, regions: ALL_IN };
+    return sayAnswer(question(id), { ...answer, chosen: 0 });
+  };
+  assert.equal(close("knee-kneel", [690, 0, 0, 0, 310]).close, "Much the same as for everyone: 30 of 100.");
+  assert.match(close("knee-kneel", [690, 0, 0, 0, 310]).aloud, /between 28 and 34\. Much the same as for everyone: 30 of 100\. Some people never try\./);
+  assert.equal(close("knee-kneel", [670, 0, 0, 0, 330]).close, "", "three apart");
+  assert.match(close("knee-kneel", [670, 0, 0, 0, 330]).aloud, /between 30 and 36\. Of everyone who had a new knee, it was 30 of 100\./);
+  assert.deepEqual([close("knee-kneel", [70, 0, 0, 0, 30]).close, close("knee-kneel", [56, 0, 0, 0, 24]).close], ["Much the same as for everyone: 30 of 100.", ""], "100 people can tell, 80 can't");
+
+  let said = 0;
+  for (const { entry, about, chosen, step, said: { number, everyone, range, close: text } } of everythingSaid()) {
+    const [[own], [all], [low, high]] = [number, everyone, range].map(numbersIn);
+    const canTell = chosen !== "everyone" && Math.max(own - low, high - own) <= 9, isNear = Math.abs(own - all) <= 2;
+    if (text) assert.ok(isNear && chosen !== "everyone" && Math.max(own - low, high - own) <= 11, `${entry.id} ${JSON.stringify(about)} ${step.people}: ${number}, ${range} ${text}`);
+    if (text) said += 1;
+    else assert.ok(!(canTell && isNear), `${entry.id} ${JSON.stringify(about)} ${step.people}: ${number}, ${range} ${everyone}`);
+  }
+  assert.ok(said > 300, `${said} figures were close to everyone's`);
+});
+
 test("a region that is left out, in words", () => {
   const region = { name: "North West", ok: false };
   assert.equal(sayRegion({ name: "North East", ok: true }), "The North East has answered.");
@@ -236,7 +337,7 @@ test("how many others gave the same answer", { skip: NEEDS_DATA }, () => {
 test("one hospital's own figure, in words", () => {
   const own = { name: "The Royal Orthopaedic Hospital NHS Foundation Trust", ok: true, figure: { people: 1440, of100: 36, before: 2 } };
   assert.equal(sayOwn(question("knee-kneel"), own).aloud, "About six months after a new knee, 36 of 100 people operated on at the Royal Orthopaedic Hospital NHS Foundation Trust "
-    + "could kneel down and get up again. That means easily or with a little difficulty. Before the operation it was 2 of 100. About 1,440 people answered there.");
+    + "could kneel down and get up again with little or no difficulty. Before the operation it was 2 of 100. About 1,440 people answered there.");
   const worry = sayOwn(question("knee-wound"), { ...own, figure: { people: 100, of100: 0 } });
   assert.equal(worry.number, "Fewer than 1");
   assert.equal(worry.before, "");

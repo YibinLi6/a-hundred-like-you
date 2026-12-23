@@ -451,6 +451,26 @@ test("our own main page gets the references, because it shows the cards itself",
 });
 
 // Where no card is about something, the search may still name the closest ones.
+// A search engine for agentic websites does that in its visitors' browsers, before it sends anybody to us.
+test("another site can read what a bridge shares and with whom, without running it", when, async () => {
+  for (const name of ["the evidence desk", "the recovery desk", "a large hospital's desk", "our main page"].filter(isBuilt)) {
+    const [site, place] = PAGES[name] ?? MORE[name], address = `${sites.addresses[site]}${place}`;
+    if (site === "main" && NEEDS_DATA) continue;
+    const [page, code] = await visit("another site", WIDE, (page) => page.evaluate(async (address) => {
+      const manifest = await fetch(`${address}bridge/agent-manifest.json`), { actions } = await manifest.json();
+      return Promise.all([`${address}bridge/action-bridge.html`, new URL(actions.module, manifest.url)].map(async (file) => (await fetch(file)).text()));
+    }, address));
+    assert.match(page, /<script type="module" src="[^"]+\/runtime\/action-bridge\.js">/, name);
+    const says = { name: /\bname: "(\w+)"/.exec(code)?.[1], effect: /\beffect: "(\w+)"/.exec(code)?.[1], callerOrigins: /\bcallerOrigins: \["\*"\]/.test(code) ? ["*"] : null };
+    const does = await visit(name, WIDE, (page) => page.evaluate(async () => {
+      const { registerActions } = await import(new URL("/bridge/bridge-actions.js", location.href).href), registered = [];
+      registerActions({ register: ({ name, effect, callerOrigins }) => registered.push({ name, effect, callerOrigins }) });
+      return registered;
+    }));
+    assert.deepEqual(does, [says], name);
+  }
+});
+
 test("another site hears that there is no card on something whenever our own main page does", FROM_RECORDS, async () => {
   const requests = [["recovery", "first_weeks"], ["evidence", "find_evidence"]].flatMap(([site, name]) => ["kneeling", "dancing", "zebra"].map((about) => [`${sites.addresses[site]}/`, name, { joint: "knee", about }]));
   const askAll = (from) => visit(from, WIDE, async (page) => {
@@ -471,7 +491,7 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
   const large = PAGES["a large hospital's desk"], address = `${sites.addresses[large[0]]}${large[1]}`;
   await visit("another site", WIDE, async (page) => {
     const { report } = await askHospital(page, large, "kneeling");
-    assert.match(report, /^This desk can show how many people operated on here could kneel down and get up again easily or with a little difficulty \[RVR:knee-kneel\]\. It sends no number, because that must not stand without what is usual and what chance can do\. All of it is on the desk's page: \[[^\]]+, A Hundred Like You\]\(/);
+    assert.match(report, /^This desk can show how many people operated on here could kneel down and get up again with little or no difficulty \[RVR:knee-kneel\]\. It sends no number, because that must not stand without what is usual and what chance can do\. All of it is on the desk's page: \[[^\]]+, A Hundred Like You\]\(/);
     assert.ok(report.endsWith(`(${address}#knee-kneel).`), report);
     assert.doesNotMatch(report, /\d+ (of|out of) 100/);
     const overall = await askHospital(page, large, "How did it go for people here?");
@@ -492,7 +512,7 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
 
 // "Feel much better overall: 81 of 100" would be such an answer. Our page promises to give none.
 test("asked whether the hospital is any good, no desk answers with a figure", FROM_RECORDS, async () => {
-  const large = PAGES["a large hospital's desk"], cannotSay = "This desk can't say that. It has what people answered, and a difference can also come from who is operated on here, and from who answered.";
+  const large = PAGES["a large hospital's desk"], cannotSay = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";
   for (const asking of ["another site", "our main page"]) await visit(asking, WIDE, async (page) => {
     for (const about of ["Is this hospital any good?", "Are its surgeons better than others?"]) assert.equal((await askHospital(page, large, about)).report, cannotSay, about);
     assert.match((await askHospital(page, large, "How good were the results for people at this hospital?")).report, /\[RVR:knee-better\]/);
@@ -503,7 +523,7 @@ test("asked whether the hospital is any good, no desk answers with a figure", FR
     await hear(page, "Nobody was asked about this.");
     await setUpAnAi(page, cannotSay); // As its instructions say, it looks nothing up.
     await ask(page, "Is this hospital any good?");
-    await hear(page, /This desk can.t say that\./);
+    await hear(page, /That can.t be told from these answers\./);
     assert.equal(await page.evaluate(() => location.hash), "", "it leads to no figure");
   });
 });
