@@ -597,7 +597,7 @@ export class Visit extends Emitter {
   // --- The sheet -------------------------------------------------------------------
 
   #ready() {
-    return readyQuestions({ goals: this.#open(), cards: this.#cards, figures: this.#figures, finder: this.finder });
+    return readyQuestions({ goals: this.#open(), cards: this.#cards, figures: this.#figures, finder: this.finder, told: this.text });
   }
 
   /**
