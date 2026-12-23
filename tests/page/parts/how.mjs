@@ -1,0 +1,72 @@
+// How it works, below the first screen: its pictures say what its words say, and its links lead somewhere.
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { faultsOf } from "../helpers/looks.mjs";
+import { openPage } from "../helpers/window.mjs";
+
+/** Past every part of the page once, so that each has drawn its picture. */
+async function wander(page) {
+  for (const place of await page.locator("#how [data-draw]").all()) {
+    await place.scrollIntoViewIfNeeded();
+    await place.locator("canvas, img").first().waitFor();
+  }
+}
+
+export function how(world) {
+  test("every part has its picture, and none is empty", async (t) => {
+    const page = await openPage(t, world.sites);
+    await wander(page);
+    const empty = await page.evaluate(() => [...document.querySelectorAll("#how [data-draw]")].filter((place) => {
+      const canvas = place.querySelector("canvas");
+      if (!canvas) return [...place.querySelectorAll("img")].some((image) => !image.naturalWidth);
+      return !canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((part) => part);
+    }).map((place) => place.dataset.draw));
+    assert.deepEqual(empty, []);
+  });
+
+  test("on paper every part has its picture, also when nobody has gone down to it", async (t) => {
+    const page = await openPage(t, world.sites);
+    await page.locator("#how canvas, #how img").first().waitFor();
+    await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#how [data-draw]")].filter((place) => !place.querySelector("canvas, img")).map((place) => place.dataset.draw)), []);
+  });
+
+  test("whoever the words call blank is cut out of the three photographs", async (t) => {
+    const page = await openPage(t, world.sites);
+    await wander(page);
+    const photos = await page.evaluate(() => [...document.querySelectorAll('#how [data-draw="photo"]')].map((place) => {
+      const canvas = place.querySelector("canvas"), { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      let paper = 0;
+      for (let at = 3; at < data.length; at += 4) if (data[at] === 0) paper++;
+      return { says: parseInt(place.parentElement.querySelector("[data-fact]").textContent, 10), paper: paper / (data.length / 4) };
+    }));
+    assert.deepEqual(photos.map(({ says }) => says), [100, 34, 4]);
+    // People differ in size and stand before each other, so this is no exact count.
+    const all = photos[0].paper;
+    assert.ok(all > .4, `where everybody is blank, ${all} of the picture is paper`);
+    for (const { says, paper } of photos) assert.ok(Math.abs(paper / all - says / 100) < .08, `${says} of 100 are blank, but ${Math.round(100 * paper / all)} are cut out`);
+  });
+
+  test("in every window its words are whole and clear, and its buttons easy to hit", async (t) => {
+    const page = await openPage(t, world.sites);
+    await wander(page);
+    await page.evaluate(() => { document.getElementById("how").id = "below"; }); // the first screen's own test passes over what has this name
+    for (const [width, height] of [[260, 563], [320, 568], [390, 844], [641, 700], [768, 1024], [844, 390], [1000, 800], [1240, 800], [1440, 900], [1920, 1080], [2560, 1300]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(120);
+      assert.deepEqual(await faultsOf(page), [], `at ${width} by ${height}`);
+    }
+  });
+
+  test("from its end one tap leads back to the question", async (t) => {
+    const page = await openPage(t, world.sites);
+    await page.getByRole("link", { name: "Meet your hundred" }).click();
+    await page.waitForFunction(() => {
+      const { top, bottom } = document.getElementById("say").getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight;
+    });
+    await page.keyboard.type("sleep");
+    assert.equal(await page.locator("#say").inputValue(), "sleep");
+  });
+}

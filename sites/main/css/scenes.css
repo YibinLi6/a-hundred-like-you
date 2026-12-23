@@ -34,21 +34,30 @@
 .band.unasked + .band.more { padding-top: 1.5rem; }
 /* The way on stays in sight, however long the list is. */
 .foot { position: sticky; bottom: var(--bar, 0px); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; padding: 1.125rem var(--side) 1.25rem; background: var(--ground); }
+/* What it covers is counted at its end, behind a line. */
+.foot .words { margin-inline-start: auto; }
+.foot:has(.words:not([hidden])) { box-shadow: 0 calc(-1 * var(--line)) var(--ink); }
+.band .btn { scroll-margin-bottom: 7rem; } /* so that the foot does not cover the button somebody has come to by keyboard */
 @media (max-height: 36rem) { .foot { position: static; } }
-/* On a small phone the goals come first, and the button after them. */
-@media (max-width: 40rem) and (max-height: 41.4rem) { #heard .foot { position: static; } }
+/* On a phone the goals come first, and the buttons after them. */
+@media (max-width: 56rem) { #heard .foot { position: static; } }
 .brought { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .said .brought { margin-top: 0; }
 .switch.huge { flex: 1 1 100%; }
 .switch.huge button { padding: 3.25rem 2rem 3.5rem; font-size: var(--t-poster); }
 .heard .stand { flex: 1 0 auto; min-height: 17rem; --cut: .25; }
-@media (min-width: 56.01rem) { .narrow-only { display: none; } }
 
 /* --- 3. About you --------------------------------------------------------------------------------- */
 
-.about .first { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(6, auto) minmax(17rem, 1fr); column-gap: 3rem; padding-top: .8125rem; }
-.about .first > * { grid-column: 1 / -1; }
-.nth { font: 600 1.25rem/1.45 var(--display); }
+.about .first { --people: 17rem; grid-template: "nth nth" auto "title title" auto "more more" auto "ballot ballot" auto "ways promise" auto "because because" auto "same same" auto "stand stand" minmax(var(--people), 1fr) / auto minmax(0, 1fr); column-gap: 3rem; padding-top: .8125rem; }
+.nth { grid-area: nth; font: 600 1.25rem/1.45 var(--display); }
+/* It stands beside "1 of 4". */
+.theirs { grid-area: nth; display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-inline-start: 5rem; }
+/* Easy to hit, and no higher than the words beside it. */
+:is(.theirs, .promise) .words { margin-block: -.85rem; }
+.about h1 { grid-area: title; }
+.about .more { grid-area: more; }
+.about .ballot { grid-area: ballot; }
 /* Next to the list of illnesses the answers are lower, so that the people keep some room. */
 .about:has(.conditions) .ballot button { min-height: 4.75rem; }
 .more p { margin-top: .75rem; }
@@ -69,18 +78,20 @@
 /* When the next question comes, the mouse still rests where the last answer was. */
 @media (hover: hover) { .ballot:not(.fresh) button[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 7px var(--ink); } }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2rem; margin-top: .5rem; }
-.about .first > .ways { grid-column: 1; }
-.about .first > .promise { grid-column: 2; margin-top: 1.35rem; text-align: end; }
-.same { min-height: 1.2em; margin-top: 1.25rem; }
-.about .stand { min-height: 0; margin-top: .75rem; }
+.about .ways { grid-area: ways; }
+.about .promise { grid-area: promise; margin-top: 1.35rem; text-align: end; }
+.promise b { display: inline-block; font-weight: inherit; } /* if it needs a new line, it begins there */
+.because { grid-area: because; max-width: 46em; margin-top: 1rem; }
+.same { grid-area: same; min-height: 1.2em; margin-top: 1.25rem; }
+.about .stand { grid-area: stand; min-height: 0; margin-top: .75rem; }
 /* A laptop with a low window: less air, so that the people keep their place. */
 @media (max-height: 50rem) {
-  .about .first { grid-template-rows: repeat(6, auto) minmax(10rem, 1fr); padding-top: 0; }
+  .about .first { --people: 10rem; padding-top: 0; }
   .ballot { margin-top: 1rem; }
   .ballot button { min-height: 4.75rem; }
   .ways { margin-top: 0; }
-  .about .first > .promise { margin-top: .85rem; }
-  .same { margin-top: .5rem; }
+  .about .promise { margin-top: .85rem; }
+  .because, .same { margin-top: .5rem; }
   .conditions { margin-top: .5rem; line-height: 1.3; }
 }
 
@@ -90,19 +101,15 @@
 @media (max-width: 40rem) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 30rem) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 56rem) {
-  /* The person stands next to the quote. Everything else has the whole width. */
-  .band { grid-template-columns: 6rem minmax(0, 1fr); column-gap: 1.25rem; padding-inline: var(--side); }
-  .band > img { grid-row: 1; width: 7rem; }
-  .said { display: contents; }
-  /* The widest word (see widest.js) has to fit beside the person. */
-  .band h2 { align-self: center; padding-top: 1rem; font-size: clamp(1.25rem, (100vw - 2 * var(--side) - 7.25rem) / var(--widest), 1.875rem); }
-  .said p, .closest { grid-column: 1 / -1; }
-  .said p { margin: 0; padding-top: .75rem; border-top: var(--line) solid var(--ink); }
-  .said p + p { padding-top: 0; border: 0; }
-  .keep { grid-column: 1 / -1; padding-block: 1rem 1.25rem; }
-  .closest { padding-top: 0; }
-  .wide-only { display: none; }
-  .keep .btn { flex: 1; }
+  /* The words have the whole width. Below them the person stands beside the buttons. */
+  .band { grid-template-columns: minmax(0, max-content) minmax(4rem, 1fr); column-gap: 1rem; }
+  .said { grid-area: 1 / 1 / auto / -1; padding: 1rem 0 0; }
+  .unasked .said { padding-bottom: 0; }
+  .closest { grid-area: 2 / 1 / auto / -1; padding: .5rem 0 0; }
+  .keep { grid-area: 3 / 1; flex-wrap: wrap; padding-block: .75rem 1rem; }
+  .band > img, .unasked > img { grid-area: 3 / 2; justify-self: end; width: 5.75rem; max-width: 100%; }
+  /* The widest word (see widest.js) has to fit. */
+  .band h2 { font-size: clamp(1.25rem, (100vw - 2 * var(--side)) / var(--widest), 1.75rem); }
   .switch.huge button { padding: 2rem 1rem; font-size: 2rem; }
 }
 /* A low window that is not wide keeps the scale, in smaller letters. */
@@ -112,15 +119,13 @@
 }
 /* A phone on its side, or a page made twice as large: one line for the question. */
 @media (min-width: 40.01rem) and (max-height: 30rem) {
-  .about .first { grid-template-columns: auto auto minmax(0, 1fr); column-gap: 1.25rem; }
-  .about .nth { grid-column: 1; align-self: baseline; }
-  .about .first > h1 { grid-column: 2 / -1; align-self: baseline; font-size: 2rem; }
-  .about .first > .ways { grid-column: 1 / 3; }
-  .about .first > .promise { grid-column: 3; }
-  .about .stand { grid-row: 7; }
+  .about .first { grid-template: "theirs theirs theirs" auto "nth title title" auto "more more more" auto "ballot ballot ballot" auto "ways ways promise" auto "because because because" auto "same same same" auto "stand stand stand" minmax(var(--people), 1fr) / auto auto minmax(0, 1fr); column-gap: 1.25rem; }
+  .theirs { grid-area: theirs; margin-inline-start: 0; }
+  .about .nth, .about h1 { align-self: baseline; }
+  .about h1 { font-size: 2rem; }
   .ballot { margin-top: .75rem; }
   .ballot button { min-height: var(--touch); padding-block: .6rem .7rem; font-size: 1.25rem; }
-  .about .first > .promise { margin-top: .6rem; }
+  .about .promise { margin-top: .6rem; }
   .about:not(.begun) .same { display: none; }
 }
 /* Phones, and tablets held upright: the answers stand below each other. */
@@ -131,28 +136,33 @@
   .conditions { margin-top: .75rem; line-height: 1.2; }
   .conditions li { padding-block: .28rem; }
   .about:has(.conditions) .ballot button { min-height: var(--touch); }
-  /* At first the promise is what counts. After the first tap it is what others said, and the promise
-     is one short line. The people have the rest. */
-  .about .first { display: flex; flex-direction: column; padding-top: 0; }
+  /* At first the reason is what counts. After the first tap it is what others said. The people have the rest. */
+  .about .first { --people: 11rem; grid-template: "nth" auto "theirs" auto "title" auto "more" auto "ballot" auto "ways" auto "promise" auto "because" auto "same" auto "stand" minmax(var(--people), 1fr) / minmax(0, 1fr); padding-top: 0; }
   .nth { line-height: 1.2; }
-  .about .first > .promise { margin-top: .25rem; text-align: start; }
+  .theirs { grid-area: theirs; margin-inline-start: 0; }
+  .about .promise { margin-top: .25rem; text-align: start; }
   .about .same { margin-top: .25rem; font: 400 var(--t-body)/1.4 var(--text); }
-  .about .stand { flex: 1 0 11rem; }
-  .about:not(.begun) .same, .about.begun .promise span { display: none; }
+  .about:not(.begun) .same { display: none; }
 }
-/* On a phone the ways back and on stand at the head, so that people are in sight below the answers. */
+/* On a phone the ways back and on stand at the head, so that people are in sight below the answers. What
+   the AI reads is said there once, with the first question. */
 @media (max-width: 40rem) {
-  .about .first { display: grid; grid-template: "nth ways" 2.25rem "title title" auto "more more" auto "ballot ballot" auto "promise promise" auto "stand stand" minmax(8.5rem, 1fr) "same same" auto / auto minmax(0, 1fr); column-gap: 1rem; align-items: start; }
-  .about.begun .first { grid-template-areas: "nth ways" "title title" "more more" "ballot ballot" "stand stand" "same same" "promise promise"; grid-template-rows: 2.25rem auto auto auto minmax(8.5rem, 1fr) auto auto; }
-  .about .nth { grid-area: nth; align-self: center; }
-  .about .first > .ways { grid-area: ways; justify-content: flex-end; align-self: center; gap: 0 1.25rem; margin-block: -1rem; }
-  .about h1 { grid-area: title; font-size: 1.75rem; line-height: 1.06; }
-  .about .more { grid-area: more; }
-  .about .ballot { grid-area: ballot; margin-top: .75rem; }
-  .about .first > .promise { grid-area: promise; margin-top: .5rem; line-height: 1.35; }
-  .about .stand { grid-area: stand; align-self: stretch; margin-top: .25rem; }
-  .about .same { grid-area: same; margin-top: .5rem; }
-  .about.begun .first > .promise { margin: 0 0 .75rem; }
+  .about .first { --people: 8.5rem; grid-template: "nth ways" minmax(2.25rem, auto) "theirs theirs" auto "title title" auto "more more" auto "ballot ballot" auto "promise promise" auto "because because" auto "stand stand" minmax(var(--people), 1fr) "same same" auto / auto minmax(0, 1fr); column-gap: 1rem; align-items: start; }
+  .about.begun .first { grid-template: "nth ways" minmax(2.25rem, auto) "theirs theirs" auto "title title" auto "more more" auto "ballot ballot" auto "stand stand" minmax(var(--people), 1fr) "same same" auto / auto minmax(0, 1fr); }
+  .about .nth { align-self: center; }
+  .about .ways { justify-content: flex-end; align-self: center; gap: 0 1.25rem; margin-block: -1rem; }
+  .about h1 { font-size: 1.75rem; line-height: 1.06; }
+  .about .ballot { margin-top: .75rem; }
+  .about .promise { margin-top: .5rem; line-height: 1.35; }
+  .about .stand { align-self: stretch; margin-top: .25rem; }
+  .about .same { margin-top: .5rem; }
+  .about.begun .promise { display: none; }
+}
+/* Larger letters on a phone, however somebody got them: then the ways stand below the answers, where nothing is in their way. */
+.about { container-type: inline-size; }
+@container (max-width: 21rem) {
+  .about .first, .about.begun .first { grid-template: "nth" auto "theirs" auto "title" auto "more" auto "ballot" auto "ways" auto "promise" auto "because" auto "stand" minmax(var(--people), 1fr) "same" auto / minmax(0, 1fr); }
+  .about .ways { justify-content: flex-start; margin-block: 0; }
 }
 
 /* A phone on which somebody has made the page larger: one thing below the other, one goal in a line. */
@@ -164,11 +174,6 @@
   .tile[aria-pressed="true"] span { padding-bottom: 2.5rem; }
   .tile[aria-pressed="true"]::after { top: auto; bottom: 1.25rem; inset-inline: 1.25rem auto; }
   .tile img { width: 6.5rem; }
-  .band { grid-template-columns: minmax(0, 1fr); }
-  .band > img { padding-top: 1rem; }
-  .band h2 { padding: .5rem 0 .25rem; font-size: clamp(1.25rem, (100vw - 2 * var(--side)) / var(--widest), 1.875rem); }
-  .about .first, .about.begun .first { grid-template: "nth" auto "title" auto "more" auto "ballot" auto "ways" auto "promise" auto "stand" minmax(8.5rem, 1fr) "same" auto / minmax(0, 1fr); }
-  .about .first > .ways { justify-content: flex-start; margin-block: 0; }
   .sender img { height: 4.5rem; }
   .found-head .btn { padding-inline: 1rem; }
   .found-head .t-label { font-size: 1.25rem; }

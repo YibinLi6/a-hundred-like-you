@@ -26,6 +26,9 @@ export class Stage {
   #stand = null;
   #watch;
   #world = null; // the id of the question whose world it is, null for the first scene
+  #stays = false; // whether the scene before this one was in the first world, too
+  #apart = false; // whether they leave a gap for words
+  #together = false; // whether they hurry to close it
   #cast = null; // "woman" or "man" while all hundred are that, null for everyone
   #forward = null; // { like, sex } while some people stand in front of the others
   #room = null; // where they may stand on their canvas: { top, height, width } in pixels
@@ -80,6 +83,7 @@ export class Stage {
 
   /** Changes the crowd's world, and the colours of the page with it. */
   #enter(name, options) {
+    this.#stays = !options && !this.#world;
     this.crowd.scene(name, options);
     this.#world = options?.question ?? null;
     this.#forward = this.#shown = null;
@@ -154,6 +158,9 @@ export class Stage {
 
   /** The place where people may stand from now on. Without one the crowd is away for a while. */
   stand(place) {
+    if (place !== this.#stand && this.#stays) this.crowd.finish(); // nobody walks on into the words of the next scene
+    // Only the scene that waits for an AI has the time and the room for a gap to close before one's eyes.
+    this.#together = this.#apart && place?.parentElement.parentElement.id === "listening";
     if (this.#stand) this.#watch.unobserve(this.#stand);
     this.#stand = place;
     this.#element.hidden = !place;
@@ -173,9 +180,17 @@ export class Stage {
     return top > innerHeight - LOWEST ? Infinity : innerHeight - this.#bar.offsetHeight - top;
   }
 
+  /** Words with `data-gap` in the middle of the people's place: from where to where these leave it free. */
+  #gap(place) {
+    const words = this.#stand.parentElement.querySelector(":scope > [data-gap]")?.getBoundingClientRect();
+    const [from, to] = words && words.top < place.bottom && words.bottom > place.top ? [Math.max(place.left, words.left - ELBOWS), Math.min(place.right, words.right + ELBOWS)].map(Math.round) : [0, 0];
+    this.#apart = from < to;
+    return { from, to };
+  }
+
   fit() {
     if (!this.#stand?.isConnected) return;
-    const { left, right, top, bottom: end } = this.#stand.getBoundingClientRect();
+    const place = this.#stand.getBoundingClientRect(), { left, right, top, bottom: end } = place;
     if (end - top < 1) return;
     // Where the bar begins when nobody has scrolled. A place further down is the whole height for people,
     // and so it is where the bar does not stay in sight.
@@ -189,6 +204,6 @@ export class Stage {
     const words = [width - right, left].map((side) => Math.max(0, Math.round(side) - ELBOWS));
     this.#element.style.clipPath = words.some(Boolean) ? `inset(0 ${words[0]}px 0 ${words[1]}px)` : "";
     this.#room = { top: height - (bottom - top), height: bottom - top, width };
-    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)) });
+    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)), ...this.#gap(place) }, { walk: this.#together });
   }
 }

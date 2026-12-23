@@ -37,8 +37,8 @@ export function guide(world) {
     reading.open();
     await scene(page, "heard");
     assert.equal(await titleOf(page), "I heard two things");
-    assert.match(await textOf(page, "#heard .band:nth-child(1)"), /^Kneeling to plant my tulips again People were asked, before and after: Can you kneel down and get up again\?/);
-    assert.match(await textOf(page, "#heard .band:nth-child(2)"), /^(?:and )?to tango Nobody was asked about this, so there is no number for it\. It goes on your sheet as a question for the surgeon\./);
+    assert.match(await textOf(page, "#heard .band:nth-child(1)"), /^Kneeling to plant my tulips again Can you kneel down and get up again\?/);
+    assert.match(await textOf(page, "#heard .band:nth-child(2)"), /^(?:and )?to tango Nobody was asked about this, so there is no number for it\. It goes on the page for the appointment, as a question for the surgeon\./);
     assert.match(await caption(page), /Kneeling to plant my tulips again/);
 
     const asked = model.askedAbout(words).length;

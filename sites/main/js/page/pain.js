@@ -59,7 +59,7 @@ export function pain(page) {
   const title = headline("pain-title");
   const ask = el("p", { class: "t-label", id: "how-bad" });
   const degrees = el("div", { class: "degrees", role: "group", "aria-labelledby": "how-bad" });
-  const question = el("div", { class: "sides" }, ask, degrees, el("p", {}, `Then these are people who started out like you. ${SAY.promise[0]}`));
+  const question = el("div", { class: "sides" }, ask, degrees, el("p", {}, `Then these are people who started out like you. ${SAY.promise}`));
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   const back = el("button", { class: "btn", type: "button", onClick: () => history.back() });
   const counted = whom(page, { id: "pain", onTry: tell });

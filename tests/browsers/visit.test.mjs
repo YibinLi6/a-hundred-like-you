@@ -190,7 +190,7 @@ function visit(visitor, screen) {
     });
     await step("the sheet", async () => {
       await page.keyboard.press("Escape");
-      await page.locator("#answer").getByRole("button", { name: "Make my sheet" }).first().click();
+      await page.locator("#answer").getByRole("button", { name: "Make a page for my appointment" }).first().click();
       await says(page, "#sheet", "For my appointment");
     });
   });

@@ -145,6 +145,11 @@ test("the manifests say what the runtime and other sites need", async () => {
   assert.ok(files["links.json"].networks.hundred);
 });
 
+test("the module that the manifests name lists every action they name", () => {
+  const module = read("shared/agents/page-actions.js");
+  for (const { page, bridge } of Object.values(SITES)) for (const name of [...page, ...bridge]) assert.ok(module.includes(`"${name}"`), name);
+});
+
 test("a manifest for every hospital takes seconds, not a process each", async () => {
   const text = read(SITES.desk.file);
   const started = performance.now();

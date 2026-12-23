@@ -16,6 +16,7 @@ import { onward } from "./onward.js";
 import { painLine } from "./pain.js";
 import { whom } from "./whom.js";
 import { lower } from "./wording.js";
+import { wrong } from "./wrong.js";
 
 /** No answer waits longer than this for the last people to come in, in milliseconds. */
 const PATIENCE = 2600;
@@ -49,7 +50,8 @@ export function answer(page) {
   const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, "How sure is this?");
   const down = el("p", { class: "down" });
   const reader = aloud();
-  const parts = [levels(page), limits(page), help(page), hospital(page), weeks(page), onward(page)];
+  const both = wrong(page); // what went well, what went wrong
+  const parts = [levels(page), limits(page), both, help(page), hospital(page), weeks(page), onward(page)];
   const below = el("div", { class: "below" }, parts.map(({ element }) => element));
   const info = el("div", { class: "info" }, counted.element, sure, regions, down);
   const beside = el("div", { class: "sides" }, sides, close);
@@ -240,8 +242,9 @@ export function answer(page) {
   const askAgain = (looks) => el("button", { class: looks, type: "button", onClick: () => ask(visit.questions.get(page.places.now.question), { again: true }) }, "Ask them again");
 
   function ways(question) {
-    const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: "Find people like me" } : page.after(question.id);
-    return el("button", { class: "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say);
+    const back = both.wayBack(question);
+    const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: "Find people like me" } : !back && page.after(question.id);
+    return [back, way && el("button", { class: back ? "btn line" : "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say)];
   }
 
   function toPart(name) {
