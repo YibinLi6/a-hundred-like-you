@@ -1,0 +1,373 @@
+# Where the recovery cards come from
+
+The recovery cards pass on official advice for England. For every card this page says which pages we read, when, and where on the page each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the heading named in the table, compare.
+
+**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. The table at the end lists all the pages, with the date that each one gives for itself.
+
+**How to find the place.** We name the heading on the page, or the first words of the coloured box. "Do" and "Don't" are the two lists on the pages about recovering.
+
+**Whom we follow.** The NHS website, nhs.uk, comes first. We add two hospitals and one charity: the Royal National Orthopaedic Hospital, North Bristol NHS Trust, North Tees and Hartlepool NHS Foundation Trust, and Arthritis UK. Where they say something else than nhs.uk, the card says that hospitals differ. The reader's own hospital always comes first.
+
+**How we write.** The words on the cards are ours. "The NHS says" means that it stands on nhs.uk. All numbers and services (999, 111, A&E, GP) are those of England.
+
+## H01 After a new knee: signs that need a call at once
+
+Read: NHS, [Complications of a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/), [Pulmonary embolism](https://www.nhs.uk/conditions/pulmonary-embolism/), [DVT](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/), [Sepsis](https://www.nhs.uk/conditions/sepsis/), [Knee pain](https://www.nhs.uk/symptoms/knee-pain/), [Falls](https://www.nhs.uk/conditions/falls/), [When to call 999](https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| 999 or A&E: suddenly hard to breathe, pain in the chest or upper back, very fast heartbeat, passed out | Pulmonary embolism, "When and where to get medical help", box "Call 999 or go to A&E if" |
+| 999 or A&E: breathing very fast, confused or not making sense, slurred speech, skin blue, pale or blotchy (palms or soles on black or brown skin), a rash that does not fade when you press it | Sepsis, box "Call 999 or go to A&E if", the list "An adult or child aged 5 years or over" |
+| Don't drive, ask someone or 999, take your medicines | Complications, the note below the box "Call 999 or go to A&E" |
+| 999: fallen and can't get up, or head, neck, back or hip may be hurt | Falls, box "Call 999" |
+| Nobody should lift you, keep warm | Falls, the text in the same box and "If you do not feel able to get up" |
+| Urgent GP appointment or 111: throbbing or cramps in the leg, high temperature or hot, cold, shivery, leaking wound or pus, knee getting worse or not better | Complications, box "Ask for an urgent GP appointment or get help from NHS 111" |
+| Urgent GP appointment or 111: coughing up blood | Pulmonary embolism, box with the same name |
+| 111: knee locks, gives way, clicks painfully, can't move or take weight, very painful, badly swollen, changed shape | Knee pain, "Get advice from 111 now" |
+| 111: fallen and hurt or unwell | Falls, box "Get help from NHS 111" |
+| 111 if you are not sure about 999 | When to call 999, first box |
+
+Where the pages differ: the page on complications asks for 999 if trouble breathing or chest pain comes with a painful, swollen leg. The page on clots in the lungs asks for 999 without any sign in the leg. The card follows the second, because it calls for help sooner. The page on sepsis also counts a very high temperature and shivering as signs for 999. The page on complications sends them to an urgent GP appointment or 111. The card follows that page, because it was written for people with a new knee.
+
+"A fever or feel shivery" is our short form for a high temperature, or feeling hot, cold or shivery. That your hospital may have its own number is our own remark.
+
+Left out: the signs of sepsis in small children, and signs of a bleeding that will not stop, which are on card H11.
+
+## H02 After a new hip: signs that need a call at once
+
+Read: NHS, [Complications of a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/), [Pulmonary embolism](https://www.nhs.uk/conditions/pulmonary-embolism/), [DVT](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/), [Sepsis](https://www.nhs.uk/conditions/sepsis/), [Hip pain in adults](https://www.nhs.uk/symptoms/hip-pain/), [Falls](https://www.nhs.uk/conditions/falls/), [When to call 999](https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/). Royal National Orthopaedic Hospital, [guide to hip and knee replacement](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| 999 or A&E: suddenly hard to breathe, pain in the chest or upper back, very fast heartbeat, passed out | Pulmonary embolism, "When and where to get medical help", box "Call 999 or go to A&E if" |
+| 999 or A&E: breathing very fast, confused or not making sense, slurred speech, skin blue, pale or blotchy (palms or soles on black or brown skin), a rash that does not fade when you press it | Sepsis, box "Call 999 or go to A&E if", the list "An adult or child aged 5 years or over" |
+| 999 or A&E: very bad hip pain after a fall or injury, can't walk or put weight on the leg, tingling or lost feeling after an injury | Hip pain in adults, box "Call 999 or go to A&E" |
+| Don't drive, ask someone or 999, take your medicines | Hip pain in adults, the note below the same box |
+| 999: fallen and can't get up, or head, neck, back or hip may be hurt | Falls, box "Call 999" |
+| Nobody should lift you, keep warm | Falls, the text in the same box and "If you do not feel able to get up" |
+| Urgent GP appointment or 111: throbbing or cramps in the hip or leg, high temperature or hot, cold, shivery, leaking wound or pus, hip or leg getting worse or not better | Complications, box "Ask for an urgent GP appointment or get help from NHS 111" |
+| Urgent GP appointment or 111: very bad pain that starts suddenly without a fall, hip swollen and hot, skin changes colour | Hip pain in adults, box with the same name |
+| Urgent GP appointment or 111: coughing up blood | Pulmonary embolism, box with the same name |
+| 111: fallen and hurt or unwell | Falls, box "Get help from NHS 111" |
+| 111 if you are not sure about 999 | When to call 999, first box |
+
+Where the pages differ: as for H01. The page on complications says that a new hip can slip out of place, and that this can hurt, swell or click. It tells people who are worried to contact their GP or care team, and it does not say what to do when it happens. The card follows the page on hip pain, which asks for 999 or A&E if someone can't walk or put weight on the leg. That the leg may look shorter or turned comes from the Royal National Orthopaedic Hospital, the line that begins with "Signs of dislocation", which asks for urgent care.
+
+Left out: that a new hip can wear out after many years. The page on complications says so, and it is not a reason to call at once.
+
+## H03 Get the house ready before you go in
+
+Read: NHS, [Preparing for a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/preparing-for-a-hip-replacement/), [Preparing for a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/preparation/), [Household gadgets and equipment](https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/household-gadgets-and-equipment-to-make-life-easier/), [Falls](https://www.nhs.uk/conditions/falls/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Things within easy reach, meals in the freezer | Both pages on preparing, "Prepare for recovering at home", second and third line of the list |
+| Borrow, hire or buy aids, such as a raised toilet seat or a grabber, and ask where to get them | Preparing for a hip replacement, the same heading |
+| Take up loose rugs | Falls, "How to prevent falls", the list of don'ts. The Royal National Orthopaedic Hospital asks you to check that rugs lie firmly |
+| The council checks for free what you need | Household gadgets, "How your council can help" |
+
+Left out: smoking, weight and exercises before the operation. They are for a talk with the hospital, and evidence card E20 is about the exercises.
+
+## H04 If you live alone, plan the first days early
+
+Read: NHS, [After surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/), [Care to support recovery after leaving hospital](https://www.nhs.uk/social-care-and-support/care-after-a-hospital-stay/care-to-support-recovery-after-leaving-hospital-or-after-a-fall-injury-or-illness/), [Personal alarms](https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/personal-alarms-security-systems-and-keysafes/). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| An adult there for at least 24 hours | After surgery, "Plan for your days after surgery", last sentence: at least 24 hours after a general anaesthetic or an epidural |
+| One NHS trust asks for a few days | North Bristol, "Arrange for support at home": people who live alone need someone overnight and for a few days |
+| Free care for up to 6 weeks, after a check | Care to support recovery, the paragraph above "When you can get free, short-term care and how to get it": usually 6 weeks at most, and often 1 or 2 |
+| An alarm may cost money | Personal alarms, "Buying a personal alarm" |
+
+Where the pages differ: the Royal National Orthopaedic Hospital, under "Do I need to arrange for someone to stay with me when I go home?", says that nobody has to, and that its staff check first that you can manage. It still finds it good if a friend or relative stays for a few days. That is why the card says that hospitals differ.
+
+Left out: key safes and systems that watch over a home. They stand on the page about alarms.
+
+## H05 For the carer, or whoever helps at home
+
+Read: NHS, [Moving, lifting and handling someone else](https://www.nhs.uk/social-care-and-support/practical-tips-if-you-care-for-someone/how-to-move-lift-and-handle-someone-else/), [Carer's assessments](https://www.nhs.uk/social-care-and-support/support-and-benefits-for-carers/carer-assessments/), [Planning to leave hospital](https://www.nhs.uk/social-care-and-support/care-after-a-hospital-stay/planning-to-leave-hospital/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Be there when the hospital plans the way home, if you both agree | Planning to leave hospital, the first paragraphs |
+| Lifting the wrong way can hurt you both, so let staff show you | Moving, lifting and handling, "Common carers' injuries" |
+| The council checks for free what would help you | Carer's assessments, the first paragraphs: free, for anyone over 18 |
+| It is for people who look after someone regularly | Carer's assessments, "How to tell if you're a carer" |
+
+Left out: the helplines of charities, because their numbers and hours change. They stand on the page about carer's assessments.
+
+## H06 On your feet early, and out of hospital within days
+
+Read: NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/), [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/), [After surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Help with walking soon after, with crutches or a frame | Both pages on recovering, "Recovering in hospital" |
+| Home after 1 to 4 days, once you can get around safely | Both pages, "Recovering at home", first paragraphs: 1 to 4 days for knees, 1 to 3 days for hips |
+| Find out whom to call | After surgery, "Discharge from hospital", the first question to ask |
+| Some go home the same day | Royal National Orthopaedic Hospital, "Guidance on length of stay" |
+
+Left out: how long older or ill people stay. These pages do not say.
+
+## H07 Getting into a car after the operation
+
+Read: North Bristol NHS Trust, [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement) and [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement). NHS, [After surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Seat well back, sit on the edge, slide back, lift both legs in as you turn | Knee leaflet, "Driving and car travel". Hip leaflet, "Driving" |
+| You won't usually be able to drive yourself home | After surgery, "Transport home" |
+
+Left out: the leaflets also say to get in from the road and not from the kerb, because the seat is then higher. We left that out because standing in the road has its own dangers. They have no advice on buses, so the card gives that as a question.
+
+## H08 Stairs: good leg first going up, operated leg first going down
+
+Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement). Arthritis UK, [Knee replacement surgery](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| The order of legs and sticks, up and down | Royal National Orthopaedic Hospital, "Advice on stairs", the same for hips and knees. Arthritis UK, "Going up and down stairs", has the same order for the legs |
+| Hold the rail | Royal National Orthopaedic Hospital, the same place. North Bristol, "Stairs" |
+| Practise with a therapist before you go home | The same two places |
+
+Left out: nhs.uk has no advice on stairs on its pages about new knees and hips. That you should speak up if the other leg is bad or there is no rail is our own remark.
+
+## H09 Pain relief: take it in good time, and say what you can't take
+
+Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). NHS, [General anaesthetic](https://www.nhs.uk/tests-and-treatments/general-anaesthesia/), [Codeine](https://www.nhs.uk/medicines/codeine/), [Anaphylaxis](https://www.nhs.uk/conditions/anaphylaxis/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Don't wait until the pain is bad | Royal National Orthopaedic Hospital, "Managing pain at home after hip or knee replacement surgery" |
+| Dizzy, sick or constipated | The same place, on weak opioids. Codeine, "Common side effects" |
+| Tell staff about a medicine you reacted badly to | General anaesthetic, "Pre-operative assessment", the list of things to tell the hospital |
+| Don't drive if you are sleepy | Codeine, "Common side effects", the sentence below the list |
+| 999 if lips, mouth or throat suddenly swell, or you struggle to breathe | Anaphylaxis, box "Call 999 if", first two lines |
+
+Left out: names and doses of medicines. They depend on the person. "Never take more than the label says" is our own wording of a general rule.
+
+## H10 Looking after the wound
+
+Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/), [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/), [Complications of a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/), [After surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/), [Getting back to normal after surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/recovery/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Clean and dry | After surgery, "Looking after stitches" |
+| Do what the nurse told you about the dressing | Getting back to normal, the last paragraph before "Washing after surgery" |
+| Stitches or clips out after about 10 days | Both pages on recovering, "Recovering at home": a nurse takes them out after about 10 days |
+| Leaking, or redness and swelling that get worse or do not get better: urgent GP appointment or 111 | Complications of a hip replacement, box "Ask for an urgent GP appointment or get help from NHS 111". The knee page has the same |
+| A little redness and warmth can be normal, some stitches melt away | Royal National Orthopaedic Hospital, "If I am worried about my wound what should I do?" and "Who will take out my stitches/clips?" |
+| Some hospitals first look after 2 weeks | North Bristol, "Wound dressing": a check 2 weeks after the operation. North Tees (see H12), "How to care for your wound?": the dressing stays on for at least 14 days, until a check |
+
+Left out: swimming, and what to do when a dressing gets wet. Hospitals use different dressings, so the nurse's own advice counts.
+
+## H11 Blood clots and bleeding: what to do and when to call
+
+Read: NHS, [After surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/), [Complications of a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/), [DVT](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/), [Anticoagulant medicines](https://www.nhs.uk/medicines/anticoagulants/), [Side effects of anticoagulant medicines](https://www.nhs.uk/medicines/anticoagulants/side-effects/), [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Move early, tight stockings, blood thinners | After surgery, "Avoiding blood clots" |
+| Throbbing or cramps in the leg, or swelling that gets worse: urgent GP appointment or 111 | Complications of a knee replacement, box "Ask for an urgent GP appointment or get help from NHS 111". DVT, box with the same name |
+| Bleeding a lot or again and again: 111 or A&E | Side effects, "Excessive bleeding", the sentence below the list |
+| Forgotten dose: leaflet or pharmacist | Anticoagulant medicines, "How to take anticoagulants" |
+
+Left out: how long to wear stockings. The knee page says at least 6 weeks for most people, and the hip page gives no time.
+
+## H12 Washing and dressing in the first weeks
+
+Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). NHS, [Getting back to normal after surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/recovery/). North Tees and Hartlepool NHS Foundation Trust, [Hip Replacement](https://www.nth.nhs.uk/resources/hip-replacement-2/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Sit to dress, operated leg in first and out last | Royal National Orthopaedic Hospital, "Dressing" |
+| Someone in the house for the first shower | The same guide, "Washing" |
+| Shower usually after 48 hours, no bath until the wound has healed or the doctor agrees | Getting back to normal, "Washing after surgery": usually 48 hours after the operation |
+| One hospital asks for 14 days | North Tees, "How to care for your wound?": no shower for at least 14 days |
+
+Left out: how to put on socks without bending. The leaflets show aids for that, and the card turns it into a question.
+
+## H13 Sleeping in the first weeks
+
+Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/). Arthritis UK, [Hip replacement surgery](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/). North Tees and Hartlepool NHS Foundation Trust, [Hip Replacement](https://www.nth.nhs.uk/resources/hip-replacement-2/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Broken sleep is common and should get better | Royal National Orthopaedic Hospital, "Sleeping" |
+| Lie the way that feels best, and on your side as soon as it feels fine | The same place: on your side as soon as it feels comfortable. Recovering from a knee replacement, "Don't": no special position |
+| Some hospitals want you on your back at first | Arthritis UK, "Getting back to normal" |
+| No pillow under a new knee | Recovering from a knee replacement, "Don't", second line |
+| Another hospital wants to see you first, after 6 weeks | North Tees, "Frequently Asked Questions": not on either side at first, and a talk about it at the review after 6 weeks |
+
+Left out: how high the bed should be, and a pillow between the knees. The Royal National Orthopaedic Hospital writes about both.
+
+## H14 Swelling and bruising: what is normal
+
+Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). NHS, [Complications of a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/), [Complications of a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/). North Bristol NHS Trust, [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Pain, bruising and swelling are normal, some swelling lasts for months | Royal National Orthopaedic Hospital, "Advice on managing knee swelling after knee replacement surgery" and "Why have I still got limb swelling?" |
+| It should go down when you rest with your leg up. If not, or if the calf hurts, get advice at once | The same guide, "Why have I still got limb swelling?" |
+| Whom to call | Both NHS pages, box "Ask for an urgent GP appointment or get help from NHS 111 if" |
+| Ice in a towel, up to 15 minutes, never on bare skin | Royal National Orthopaedic Hospital, "Managing pain at home after hip or knee replacement surgery": up to 15 minutes, several times a day. The line on ice packs under how to get ready: never on the skin. North Bristol allows 20 minutes |
+| Ask first with poor blood flow or skin that can't feel well | North Bristol, "What to expect when you get home", the short list after the lines on ice |
+
+Left out: that North Bristol also names fragile skin, and wants an hour between two uses of ice. The card gives the shorter time of the two hospitals.
+
+## H15 Trouble passing water, or constipation
+
+Read: NHS, [Urinary tract infections](https://www.nhs.uk/conditions/urinary-tract-infections-utis/), [Enlarged prostate](https://www.nhs.uk/conditions/enlarged-prostate/), [Urinary catheter](https://www.nhs.uk/tests-and-treatments/urinary-catheters/), [Constipation](https://www.nhs.uk/conditions/constipation/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Can't pass water, it hurts, or there is blood in it: urgent GP appointment or 111 | Enlarged prostate, box "Ask for an urgent GP appointment or get help from NHS 111 if", all three lines. Urinary tract infections has a longer box with the same name |
+| Confused or very sleepy: 999 or A&E | Urinary tract infections, box "Call 999 or go to A&E" |
+| Strong painkillers can block you up | Constipation, box "See a GP if you", the line on opioid painkillers |
+| Drink plenty of water, keep moving, ask about a laxative | Constipation, "How you can treat and prevent constipation yourself" and "Speak to a pharmacist for advice" |
+| Ask before you stop a medicine | Constipation, the sentence below the box "See a GP if you" |
+| A tube in the bladder can lead to an infection | Urinary catheter, "Types of urinary catheter" |
+
+Our own remark: people who have been told to drink less, for example because of their heart or kidneys, should ask before they drink more. The advice for men with a large prostate is used for everyone here, because the three signs are the same after an operation.
+
+Left out: the page on urinary infections also wants people of 65 or older, men, and people with a catheter to ask for an urgent appointment as soon as they think they have an infection. The card names the signs instead, because most people cannot tell what an infection is.
+
+## H16 Movements to avoid with a new hip
+
+Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). Arthritis UK, [Hip replacement surgery](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Don't cross your legs, bend past a right angle or bend down to your feet, and no low chairs or toilet seats | Recovering from a hip replacement, "Don't", first four lines |
+| Some hospitals set fewer rules | Royal National Orthopaedic Hospital, "Primary Hip Replacement Surgery": move as you feel comfortable, unless told otherwise |
+| The rules are meant to keep the hip in place while it heals | Arthritis UK, "Looking after your new hip joint" |
+| Research has not settled how much they help | Evidence card E12 and its source |
+
+Left out: for how long. The NHS page gives no time, Arthritis UK says the first 8 to 12 weeks, and the Royal National Orthopaedic Hospital says 6 to 12 weeks for those who need rules. The card turns it into a question.
+
+## H17 Walking further, with less and less help
+
+Read: NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/), [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/), [Knee pain](https://www.nhs.uk/symptoms/knee-pain/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Walk every day as far as is comfortable, do your exercises | Recovering from a hip replacement, "Do", first two lines. The knee page asks for the exercises too |
+| Without a stick after about 6 weeks with a new knee, if you feel ready | Recovering from a knee replacement, "Do", second line: after about 6 weeks |
+| Keep the stick while you limp | Royal National Orthopaedic Hospital, "At home after hip replacement surgery" and "At home after knee replacement surgery" |
+| Don't twist a new knee | Recovering from a knee replacement, "Do", fifth line |
+| 111 if the knee gives way or locks | Knee pain, "Get advice from 111 now" |
+
+Left out: a time for hips. The NHS page gives none.
+
+## H18 Housework and shopping in the first 3 months
+
+Read: NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/), [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/). Arthritis UK, [Knee replacement surgery](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Nothing heavy for 3 months with a new knee, no vacuuming, no carrying shopping | Recovering from a knee replacement, "Don't", last line: for the first 3 months |
+| With a new hip, wait until you are told | Recovering from a hip replacement, "Don't", last line |
+| Light jobs are fine sooner | Arthritis UK, "Household jobs" |
+| Sit down for them, use a trolley | Royal National Orthopaedic Hospital, "Sit for as many jobs as possible" |
+
+Where the pages differ: the Royal National Orthopaedic Hospital, under "Domestic tasks", lets people do housework as soon as they feel able. The card follows nhs.uk, which is stricter.
+
+Left out: changing the beds. Arthritis UK counts it among the heavier jobs, and nhs.uk does not name it.
+
+## H19 Driving again: when, and whom to ask first
+
+Read: NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/), [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/). GOV.UK, [Surgery and driving](https://www.gov.uk/surgery-and-driving). Arthritis UK, [Hip replacement surgery](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| At least 6 weeks after a new hip or a full new knee, 3 weeks after a partial knee, and check with your doctor | Both NHS pages, "Do": at least 6 weeks, and 3 weeks for a partial knee |
+| Check with your insurer | Arthritis UK, "Driving". The knee leaflet of North Bristol (see H07), "Driving and car travel" |
+| Tell the DVLA if you still can't drive after 3 months | GOV.UK, the first sentence: still unable to drive 3 months after an operation |
+| You must be able to do an emergency stop | Arthritis UK, "Driving". North Bristol, hip leaflet, "Driving" |
+| Don't drive if a medicine makes you sleepy | NHS, Codeine (see H09) |
+| Your hospital may give another time | North Bristol, hip leaflet, "Driving": about four to six weeks after a new hip |
+
+Left out: the fine for not telling the DVLA. It stands on the GOV.UK page.
+
+## H20 Going back to work
+
+Read: NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/), [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/). Arthritis UK, [Hip replacement surgery](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/) and [Knee replacement surgery](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/). GOV.UK, [Taking sick leave](https://www.gov.uk/taking-sick-leave).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| About 6 weeks after a new hip, 6 to 12 weeks after a new knee, when you feel ready | Both NHS pages, "Do": about 6 weeks for hips, about 6 to 12 weeks for knees |
+| Longer if you walk, stand or lift a lot | Arthritis UK, "Working" (hip: 3 months or more with a lot of walking) and "Returning to work" (knee: 10 to 12 weeks for standing or manual work) |
+| Other hours or lighter tasks | GOV.UK, "Fit notes and proof of sickness" |
+| Fit note after more than 7 days | The same place, first sentence: ill for more than 7 days in a row |
+| Studies have found longer times | The two reviews named in the notes on evidence card E19: about 11 weeks for hips and 13 weeks for knees |
+
+Left out: rules for people who work for themselves.
+
+## H21 Kneeling on a new knee for the first time
+
+Read: NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/). Arthritis UK, [Knee replacement surgery](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Not until your doctor says you can | Recovering from a knee replacement, "Don't", third line |
+| On something soft after 3 months, when the scar has healed enough | Arthritis UK, "Sitting and kneeling": after three months |
+| It may never feel quite comfortable | The same place |
+| Not everyone can do it | North Bristol, "Returning to full activities": not everyone finds it possible. Royal National Orthopaedic Hospital, "Advice on kneeling after knee replacement surgery": many people find they can't |
+
+Left out: Arthritis UK also expects kneeling to get easier as the scar hardens. We found no figures for that, so the card does not promise it.
+
+## H22 How long it takes, and when to ask for more help
+
+Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/), [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/). NICE guideline NG157, [recommendations](https://www.nice.org.uk/guidance/ng157/chapter/Recommendations).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Several months for a hip, longer for some knees | The first paragraph of both NHS pages |
+| It depends on age and health, and a partial knee should take less time | The same places |
+| A check-up about 6 to 12 weeks after the operation | Both NHS pages, "Recovering at home": 6 to 12 weeks for hips, about 6 weeks for knees |
+| Tell your GP or therapist if pain, a limp or trouble with daily tasks stays or gets worse | NICE, recommendations 1.10.5 and 1.11.1 |
+
+Left out: any promise that things go on getting better after the first year.
+
+## The pages, with the dates they give for themselves
+
+| Page | Last reviewed or updated |
+|---|---|
+| NHS, After surgery | 9 July 2024 |
+| NHS, Anaphylaxis | 21 June 2023 (its next review was due in June 2026) |
+| NHS, Anticoagulant medicines, and Side effects | 9 September 2024 |
+| NHS, Care to support recovery after leaving hospital | 2 April 2026 |
+| NHS, Carer's assessments | 1 July 2022 (its next review was due in July 2025) |
+| NHS, Codeine | 9 June 2026 |
+| NHS, Complications of a hip replacement | 6 March 2024 |
+| NHS, Complications of a knee replacement | 9 September 2026 |
+| NHS, Constipation | 26 October 2023 (its next review was due in October 2026) |
+| NHS, DVT (deep vein thrombosis) | 30 April 2026 |
+| NHS, Enlarged prostate | 8 April 2025 |
+| NHS, Falls | 6 March 2025 |
+| NHS, General anaesthetic | 29 November 2024 |
+| NHS, Getting back to normal after surgery | 9 July 2024 |
+| NHS, Hip pain in adults | 20 November 2025 |
+| NHS, Household gadgets and equipment to make life easier | 19 September 2024 |
+| NHS, Knee pain | 21 December 2023 (its next review was due on 21 December 2026) |
+| NHS, Moving, lifting and handling someone else | 29 April 2024 |
+| NHS, Personal alarms, monitoring systems and key safes | 11 November 2022 (its next review was due in November 2025) |
+| NHS, Planning to leave hospital | 8 April 2026 |
+| NHS, Preparing for a hip replacement | 6 March 2024 |
+| NHS, Preparing for a knee replacement | 9 September 2026 |
+| NHS, Pulmonary embolism | 15 October 2026 |
+| NHS, Recovering from a hip replacement | 6 March 2024 |
+| NHS, Recovering from a knee replacement | 9 September 2026 |
+| NHS, Sepsis | 14 May 2026 |
+| NHS, Urinary catheter | 3 February 2023 (its next review was due in February 2026) |
+| NHS, Urinary tract infections | 11 July 2025 |
+| NHS, When to call 999 | 3 February 2023 (its next review was due in February 2026) |
+| NICE guideline NG157 | 4 June 2020 |
+| GOV.UK, Surgery and driving, and Taking sick leave | no date on the page |
+| Arthritis UK, Hip replacement surgery, and Knee replacement surgery | no date on the page |
+| North Bristol NHS Trust, hip leaflet | April 2024 |
+| North Bristol NHS Trust, knee leaflet | November 2024 |
+| North Tees and Hartlepool NHS Foundation Trust, Hip Replacement | 23 October 2023 (the leaflet's next review was due in September 2026) |
+| Royal National Orthopaedic Hospital, guide to hip and knee replacement | 19 November 2025 (its next review was due in June 2026) |
+
+Several pages are past their own date for the next review. They were still the pages in use when we read them.

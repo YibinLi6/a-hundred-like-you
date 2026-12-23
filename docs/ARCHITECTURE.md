@@ -231,18 +231,31 @@ call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `
 ## Cards (`cards.json` at the evidence and recovery desks)
 
 ```json
-{ "ref": "E07", "title": "Being shown how to kneel helped people kneel", "says": "Two or three plain sentences.",
-  "joints": ["knee"], "goals": ["knee-kneel"], "situations": ["before", "after"],
-  "appliesTo": "whom it was tested on", "limits": "what it does not show",
-  "kind": "randomised trial", "people": 60, "year": 2008, "source": "Jenkins and others, Physical Therapy",
-  "url": "https://...", "strength": "one small trial",
+{ "ref": "E01", "title": "One kneeling lesson helped after a partial new knee", "says": "Two or three plain sentences.",
+  "joints": ["knee"], "goals": ["knee-kneel"], "situations": ["after"],
+  "appliesTo": "whom it was tried on", "limits": "what it does not show",
+  "kind": "randomised trial", "people": 60, "treated": 30, "year": 2008, "strength": "one small trial",
+  "source": "Jenkins and others, Physical Therapy", "url": "https://...", "basis": "full text",
+  "also": [{ "source": "...", "year": 2006, "url": "https://...", "basis": "abstract" }],
   "ask": "A question for the appointment, in the first person.", "checked": "2026-12-23" }
 ```
+
+- `basis` says what we read of the source: `full text`, `abstract`, `official advice` or `our own search`.
+  `also` lists further sources.
+- `kind` is one of `randomised trial`, `review`, `comparison without random groups`,
+  `study without comparison`, `official advice`, `not tested yet`. `strength` names a trial only where
+  groups were drawn by lot, and a title gives credit only then, too.
+- `people` is a whole number, 0 when nobody has been in a fair test, null for official advice. `treated`
+  (optional) is how many of them got what was tested.
+- `goals: []` means that a card fits every goal. `topics` (optional) are further words the search looks at.
 
 Recovery cards use refs `H01`, `H02` and so on. Instead of `kind`, `people`, `year` and `strength` they
 have `when` (`before`, `first days`, `weeks 1 to 2`, `weeks 2 to 6`, `weeks 6 to 12`, `later`,
 `urgent`) and `topics`. `situations` may hold `alone`, `stairs at home`, `carer`, `working`,
-`driving`, `before`, `after`.
+`driving`, `before`, `after`. The urgent ones, `H01` for a knee and `H02` for a hip, also have
+`signs: [{ "call": "Call 999 or go to A&E", "if": ["..."], "why": "..." }]`.
+
+`SOURCES.md` next to the cards says for every statement where it stands in its source.
 
 ## Building a site
 
