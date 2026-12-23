@@ -3,7 +3,7 @@
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
 
-import { desksFor, isAsked, knownAsks, learnAsks } from "./asks.js";
+import { desksFor, isAsked, knownAsks, learnAsks, partFor } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { languageOf, languagesOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
@@ -235,6 +235,20 @@ export class Words {
     if (sentencesIn(text).some(isSheet)) found.add("sheet");
     for (const kind of ["compare", "meaning"]) if (this.asks(kind, text)) found.add(kind);
     return ["sheet", "hospital", "recovery", "evidence", "compare", "meaning"].filter((what) => found.has(what));
+  }
+
+  /**
+   * A text without what only the other desk can answer. What they tell stays: "I live alone. What do I
+   * need at home, and what helps with sleep?" is "I live alone. What do I need at home?" for one of them.
+   */
+  partFor(desk, text) {
+    return sentencesIn(text).map((sentence) => {
+      const part = isQuestion(sentence) ? partFor(desk, sentence, this.#codes) : sentence;
+      if (!part || part === sentence) return part.trim();
+      const [end] = /\s*[?？]\s*$/.exec(sentence) ?? [""], start = sentence.startsWith("¿") && !part.startsWith("¿") ? "¿" : "";
+      const bare = part.replace(/\s*[?？]\s*$/, "").replace(/^\p{Ll}/u, (letter) => letter.toLocaleUpperCase(this.language ?? "en"));
+      return `${start}${bare}${end}`.trim();
+    }).filter(Boolean).join(" ");
   }
 
   /** What somebody says they want, next to a question or not, as in match(): "I want to kneel again. What helps?" */

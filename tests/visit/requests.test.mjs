@@ -30,6 +30,20 @@ test("what they mean goes along when their words don't name it", async () => {
   assert.equal(await asked("What helps?", "evidence"), "New knee, kneel down and get up again: What helps?");
 });
 
+test("of two questions each desk gets its own", async () => {
+  for (const [words, evidence, recovery] of [
+    ["What helps with kneeling, and what do I need in the first weeks?", "New knee: What helps with kneeling?", "New knee: What do I need in the first weeks?"],
+    ["When can I drive again? And what helps with sleep and pain?", "New knee: And what helps with sleep and pain?", "New knee: When can I drive again?"],
+    ["I live alone. What do I need at home, and what helps with sleep?", "New knee: I live alone. What helps with sleep?", "New knee: I live alone. What do I need at home?"],
+    ["¿Qué ayuda para dormir y cuándo puedo conducir?", "Prótesis de rodilla: ¿Qué ayuda para dormir?", "Prótesis de rodilla: ¿Cuándo puedo conducir?"],
+    // A half that doesn't say what it is about needs the other one.
+    ["What exercises help, and how often should I do them?", "New knee: What exercises help?", "New knee: What exercises help, and how often should I do them?"],
+  ]) {
+    const first = words.startsWith("¿") ? "Quiero volver a arrodillarme en el huerto. Me operan de la rodilla." : KNEE;
+    assert.deepEqual([await asked(words, "evidence", { first }), await asked(words, "recovery", { first })], [evidence, recovery]);
+  }
+});
+
 test("of a long message only the question goes", async () => {
   const story = "I have been putting this off for years because of my mother, who had a dreadful time with hers when I was a girl and never walked properly afterwards.";
   assert.equal(await asked(`${story} When can I drive again?`, "recovery"), "New knee: When can I drive again?");
