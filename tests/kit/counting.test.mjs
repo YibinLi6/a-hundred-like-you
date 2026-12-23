@@ -148,23 +148,41 @@ test("with noise the likely range is wide enough", async () => {
   assert.ok(tooNarrow / rounds < 0.85, "a range that ignored the noise would be too narrow");
 });
 
-test("a hundred figures always add up, and match the headline", () => {
+test("a hundred figures always add up, match the headline, and change the others as little as they can", () => {
   let state = 5;
   const random = (most) => { state = (state * 48_271) % 2_147_483_647; return state % most; };
+  const inGroup = (numbers, group) => total(group.map((level) => numbers[level]));
   for (let round = 0; round < 3000; round += 1) {
-    const levels = Array.from({ length: 5 }, () => random(4) * random(300));
-    if (total(levels) === 0) continue;
-    const hundred = outOfHundred(levels, [3, 4]);
-    assert.equal(total(hundred), 100);
-    assert.equal(hundred[3] + hundred[4], ofHundred((levels[3] + levels[4]) / total(levels)));
-    hundred.forEach((figures, level) => {
-      const exact = (levels[level] / total(levels)) * 100;
-      assert.ok(Math.abs(figures - exact) < 1.5, `${levels}: level ${level} is ${exact}, drawn as ${figures}`);
-      if (levels[level] === 0) assert.equal(figures, 0);
-    });
+    const levels = Array.from({ length: 5 }, () => random(4) * random(300)), people = total(levels);
+    if (people === 0) continue;
+    const exact = levels.map((some) => (100 * some) / people), headline = ofHundred(inGroup(levels, [3, 4]) / people);
+    for (const others of [[[1, 2], [0]], [[2], [0, 1]], [[2], [1], [0]]]) {
+      const hundred = outOfHundred(levels, [3, 4], others), where = `${levels} in ${JSON.stringify(others)}: ${hundred}`;
+      assert.equal(total(hundred), 100, where);
+      assert.equal(inGroup(hundred, [3, 4]), headline, where);
+      hundred.forEach((figures, level) => {
+        assert.ok(Math.abs(figures - exact[level]) < 1.5, `level ${level} of ${where}`);
+        if (levels[level] === 0) assert.equal(figures, 0, where);
+      });
+      if (others.length > 2) continue;
+      // Of all ways to share out the rest of the hundred, this one changes the two groups least.
+      const change = (first) => Math.max(Math.abs(first - inGroup(exact, others[0])), Math.abs(100 - headline - first - inGroup(exact, others[1])));
+      const least = Math.min(...Array.from({ length: 101 - headline }, (_, first) => change(first)));
+      assert.ok(change(inGroup(hundred, others[0])) < least + 1e-9, where);
+    }
   }
-  assert.deepEqual(outOfHundred([0, 0], [1]), [0, 0]);
+  assert.deepEqual(outOfHundred([0, 0], [1], [[0]]), [0, 0]);
+  assert.deepEqual(outOfHundred([5, 7], [0, 1], []), [42, 58], "the headline counts everybody");
   assert.deepEqual([0, 0.0099, 0.01, 0.125, 0.99, 0.9901, 1].map(ofHundred), [0, 0, 1, 13, 99, 100, 100]);
+});
+
+test("the others come in the catalogue's groups, or one by one with the nearest first", () => {
+  const groups = (levels, counted, others) => layoutOf(CATALOGUE, { levels, counted, others, traits: [] }).others;
+  const [levels, could] = [["not at all", "hardly", "a bit", "well", "easily"], ["well", "easily"]];
+  assert.deepEqual(groups(levels, could, [{ levels: ["hardly", "a bit"] }, { levels: ["not at all"] }]), [[1, 2], [0]]);
+  assert.deepEqual(groups(levels, could), [[2], [1], [0]]);
+  assert.deepEqual(groups(["much better", "better", "the same", "worse"], ["much better"], null), [[1], [2], [3]]);
+  assert.deepEqual(groups(levels, levels), []);
 });
 
 test("the answer narrows step by step, and skips what was not said", () => {
@@ -271,6 +289,26 @@ test("a catalogue that would count somebody twice, or in the wrong place, is ref
   for (const bins of [["0", "1+"], ["0", "1", "2", "3+"], ["0", "1", "2", "3"], ["0", "1", "2", "3", "4"]]) assert.doesNotThrow(withBins(bins), bins.join());
   for (const bins of [["2+", "1", "0"], ["0", "1"], ["0", "1+", "2"], ["1", "2+"], ["0", "2+"], ["00", "1+"], ["0", "1", "2"]]) {
     assert.throws(withBins(bins), { name: "PlainError", message: /its bins must look like 0, 1 or 2\+, in this order and without a gap/ }, bins.join());
+  }
+});
+
+test("the headline and the others of a question are everybody, each of them once", () => {
+  const text = "{n} could not.";
+  const withOthers = (others) => change((all, one) => { one.others = others; });
+  for (const others of [[{ levels: ["no"], text }], null]) assert.doesNotThrow(withOthers(others));
+  assert.doesNotThrow(change((all, one) => { [one.counted, one.others] = [["yes"], [{ levels: ["a bit"], text: "{n} more could, a bit." }, { levels: ["no"], text }]]; }));
+  for (const [others, level] of [
+    [[], "no"],
+    [[{ levels: ["no", "a bit"], text }], "a bit"], // the headline counts it, too
+    [[{ levels: ["no"], text }, { levels: ["no"], text }], "no"],
+    [[{ levels: ["no", "no"], text }], "no"],
+    [[{ levels: ["no", "never"], text }], "never"],
+  ]) {
+    const message = `Question "walk" in the catalogue needs every level once, either in "counted" or in the "levels" of "others". Look at "${level}".`;
+    assert.throws(withOthers(others), { name: "PlainError", message }, JSON.stringify(others));
+  }
+  for (const others of ["no", {}, [null], ["no"], [{ text }], [{ levels: [], text }], [{ levels: "no", text }], [{ levels: [0], text }], [{ levels: ["no"] }], [{ levels: ["no"], text: "Nobody could." }]]) {
+    assert.throws(withOthers(others), { name: "PlainError", message: /^Question "walk" in the catalogue needs "others" to be a list of groups\. Each has "levels", .* and a "text" with \{n\} in it/ }, JSON.stringify(others));
   }
 });
 

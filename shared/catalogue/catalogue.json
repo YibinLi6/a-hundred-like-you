@@ -198,13 +198,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "1",
+            "2"
+          ],
+          "text": "{n} more could, but with more difficulty."
+        },
+        {
+          "levels": [
+            "0"
+          ],
+          "text": "{n} could not."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "sex"
       ],
       "name": "Kneel down and get up again",
-      "can": "could kneel down and get up again easily or with a little difficulty",
+      "can": "could kneel down and get up again with little or no difficulty",
       "nowQuestion": "Can you kneel down and get up again now?",
       "answers": [
         "No, not at all",
@@ -249,6 +264,21 @@
       "counted": [
         "3",
         "4"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} more had mild pain."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} had moderate or severe pain."
+        }
       ],
       "traits": [
         "anxious",
@@ -298,12 +328,27 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} had it on some nights."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} had it on most nights or every night."
+        }
+      ],
       "traits": [
         "now",
         "disability"
       ],
       "name": "Sleep without pain",
-      "can": "had knee pain in bed on no more than one or two nights in four weeks",
+      "can": "had no knee pain in bed at night, or only on one or two nights in four weeks",
       "nowQuestion": "In the last four weeks, how often did knee pain bother you in bed at night?",
       "answers": [
         "Every night",
@@ -343,6 +388,21 @@
       "counted": [
         "3",
         "4"
+      ],
+      "others": [
+        {
+          "levels": [
+            "1",
+            "2"
+          ],
+          "text": "{n} more could, but with more trouble."
+        },
+        {
+          "levels": [
+            "0"
+          ],
+          "text": "{n} could not."
+        }
       ],
       "traits": [
         "now",
@@ -388,6 +448,21 @@
       "counted": [
         "3",
         "4"
+      ],
+      "others": [
+        {
+          "levels": [
+            "1",
+            "2"
+          ],
+          "text": "{n} more could, but with more trouble."
+        },
+        {
+          "levels": [
+            "0"
+          ],
+          "text": "{n} could not."
+        }
       ],
       "traits": [
         "now",
@@ -436,13 +511,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} more could walk for 5 to 15 minutes."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} could walk only around the house, or not at all."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "anxious"
       ],
       "name": "Walk for more than a quarter of an hour",
-      "can": "could walk for more than a quarter of an hour before the pain got bad",
+      "can": "could walk for more than a quarter of an hour without severe pain",
       "nowQuestion": "How long can you walk now, with a stick if you use one, before the pain gets severe?",
       "answers": [
         "I can't, the pain is severe at once",
@@ -483,6 +573,21 @@
       "counted": [
         "3",
         "4"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} more could, but with moderate pain."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} had very bad pain."
+        }
       ],
       "traits": [
         "now",
@@ -529,13 +634,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} often limped."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} limped most of the time or all the time."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "anxious"
       ],
       "name": "Walk without a limp",
-      "can": "did not limp because of the knee, or only sometimes or just at first",
+      "can": "walked without a limp from the knee, or limped only now and then",
       "nowQuestion": "How often do you limp now because of your knee?",
       "answers": [
         "All the time",
@@ -573,6 +693,21 @@
       "counted": [
         "3",
         "4"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "For {n}, pain got in the way moderately."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "For {n}, it got in the way a great deal or completely."
+        }
       ],
       "traits": [
         "now",
@@ -620,13 +755,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} often felt it."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} felt it most of the time or all the time."
+        }
+      ],
       "traits": [
         "now",
         "anxious",
         "disability"
       ],
       "name": "Trust my knee not to give way",
-      "can": "never, or only now and then, felt the knee might give way",
+      "can": "did not feel that the knee might give way, or only now and then",
       "nowQuestion": "How often does your knee feel as if it might give way now?",
       "answers": [
         "All the time",
@@ -672,13 +822,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "1",
+            "2"
+          ],
+          "text": "{n} more could, but with more difficulty."
+        },
+        {
+          "levels": [
+            "0"
+          ],
+          "text": "{n} could not."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "anxious"
       ],
       "name": "Do my own shopping",
-      "can": "could do the household shopping on their own easily or with a little difficulty",
+      "can": "could do the household shopping on their own with little or no difficulty",
       "nowQuestion": "Can you do the household shopping on your own now?",
       "answers": [
         "No, not at all",
@@ -717,13 +882,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "1",
+            "2"
+          ],
+          "text": "{n} more could, but with more difficulty."
+        },
+        {
+          "levels": [
+            "0"
+          ],
+          "text": "{n} could not."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "conditions"
       ],
       "name": "Walk down a flight of stairs",
-      "can": "could walk down a flight of stairs easily or with a little difficulty",
+      "can": "could walk down a flight of stairs with little or no difficulty",
       "nowQuestion": "Can you walk down a flight of stairs now?",
       "answers": [
         "No, not at all",
@@ -760,6 +940,22 @@
       ],
       "counted": [
         "1"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} more said a little better."
+        },
+        {
+          "levels": [
+            "3",
+            "4",
+            "5"
+          ],
+          "text": "{n} said the same or worse."
+        }
       ],
       "traits": [
         "anxious",
@@ -807,6 +1003,20 @@
         "2",
         "3"
       ],
+      "others": [
+        {
+          "levels": [
+            "4"
+          ],
+          "text": "{n} called it fair."
+        },
+        {
+          "levels": [
+            "5"
+          ],
+          "text": "{n} called it poor."
+        }
+      ],
       "traits": [
         "anxious",
         "conditions"
@@ -846,9 +1056,17 @@
       "counted": [
         "1"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} had not."
+        }
+      ],
       "traits": [],
       "name": "Needing another operation on the same knee",
-      "can": "had had another operation on the same knee",
+      "can": "had already had another operation on the same knee",
       "nowQuestion": null,
       "answers": [
         "Yes",
@@ -877,6 +1095,14 @@
       ],
       "counted": [
         "1"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} had not."
+        }
       ],
       "traits": [],
       "name": "Going back into hospital",
@@ -909,6 +1135,14 @@
       ],
       "counted": [
         "1"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} did not."
+        }
       ],
       "traits": [],
       "name": "Trouble with the wound",
@@ -944,6 +1178,14 @@
       ],
       "counted": [
         "1"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} did not."
+        }
       ],
       "traits": [
         "sex"
@@ -983,6 +1225,14 @@
       "counted": [
         "1"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} did not."
+        }
+      ],
       "traits": [],
       "name": "Bleeding",
       "can": "reported bleeding",
@@ -1015,6 +1265,14 @@
       ],
       "counted": [
         "1"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} did not."
+        }
       ],
       "traits": [
         "sex"
@@ -1058,6 +1316,21 @@
       "counted": [
         "3",
         "4"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} more had mild pain."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} had moderate or severe pain."
+        }
       ],
       "traits": [
         "now",
@@ -1107,13 +1380,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} had it on some days."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} had it on most days or every day."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "long"
       ],
       "name": "Be free of sudden sharp pains",
-      "can": "had sudden sharp hip pain on no more than one or two days in four weeks",
+      "can": "had no sudden sharp hip pain, or only on one or two days in four weeks",
       "nowQuestion": "In the last four weeks, how often did you get a sudden, sharp pain in the hip?",
       "answers": [
         "Every day",
@@ -1153,13 +1441,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} had it on some nights."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} had it on most nights or every night."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "anxious"
       ],
       "name": "Sleep without pain",
-      "can": "had hip pain in bed on no more than one or two nights in four weeks",
+      "can": "had no hip pain in bed at night, or only on one or two nights in four weeks",
       "nowQuestion": "In the last four weeks, how often did hip pain bother you in bed at night?",
       "answers": [
         "Every night",
@@ -1201,6 +1504,21 @@
       "counted": [
         "3",
         "4"
+      ],
+      "others": [
+        {
+          "levels": [
+            "1",
+            "2"
+          ],
+          "text": "{n} more could, but with more trouble."
+        },
+        {
+          "levels": [
+            "0"
+          ],
+          "text": "{n} could not."
+        }
       ],
       "traits": [
         "now",
@@ -1246,6 +1564,21 @@
       "counted": [
         "3",
         "4"
+      ],
+      "others": [
+        {
+          "levels": [
+            "1",
+            "2"
+          ],
+          "text": "{n} more could, but with more trouble."
+        },
+        {
+          "levels": [
+            "0"
+          ],
+          "text": "{n} could not."
+        }
       ],
       "traits": [
         "now",
@@ -1295,13 +1628,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} more could walk for 5 to 15 minutes."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} could walk only around the house, or not at all."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "conditions"
       ],
       "name": "Walk for more than a quarter of an hour",
-      "can": "could walk for more than a quarter of an hour before the pain got bad",
+      "can": "could walk for more than a quarter of an hour without severe pain",
       "nowQuestion": "How long can you walk now, with a stick if you use one, before the pain gets severe?",
       "answers": [
         "I can't, the pain is severe at once",
@@ -1342,6 +1690,21 @@
       "counted": [
         "3",
         "4"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} more could, but with moderate pain."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} had very bad pain."
+        }
       ],
       "traits": [
         "now",
@@ -1390,13 +1753,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} often limped."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "{n} limped most of the time or all the time."
+        }
+      ],
       "traits": [
         "disability",
         "anxious",
         "conditions"
       ],
       "name": "Walk without a limp",
-      "can": "did not limp because of the hip, or only sometimes or just at first",
+      "can": "walked without a limp from the hip, or limped only now and then",
       "nowQuestion": "How often do you limp now because of your hip?",
       "answers": [
         "All the time",
@@ -1435,6 +1813,21 @@
       "counted": [
         "3",
         "4"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "For {n}, pain got in the way moderately."
+        },
+        {
+          "levels": [
+            "0",
+            "1"
+          ],
+          "text": "For {n}, it got in the way a great deal or completely."
+        }
       ],
       "traits": [
         "now",
@@ -1484,13 +1877,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "1",
+            "2"
+          ],
+          "text": "{n} more could, but with more difficulty."
+        },
+        {
+          "levels": [
+            "0"
+          ],
+          "text": "{n} could not."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "conditions"
       ],
       "name": "Put on my own socks or tights",
-      "can": "could put on their own socks, stockings or tights easily or with a little difficulty",
+      "can": "could put on their own socks, stockings or tights with little or no difficulty",
       "nowQuestion": "Can you put on your own socks, stockings or tights now?",
       "answers": [
         "No, not at all",
@@ -1534,13 +1942,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "1",
+            "2"
+          ],
+          "text": "{n} more could, but with more difficulty."
+        },
+        {
+          "levels": [
+            "0"
+          ],
+          "text": "{n} could not."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "conditions"
       ],
       "name": "Do my own shopping",
-      "can": "could do the household shopping on their own easily or with a little difficulty",
+      "can": "could do the household shopping on their own with little or no difficulty",
       "nowQuestion": "Can you do the household shopping on your own now?",
       "answers": [
         "No, not at all",
@@ -1579,13 +2002,28 @@
         "3",
         "4"
       ],
+      "others": [
+        {
+          "levels": [
+            "1",
+            "2"
+          ],
+          "text": "{n} more could, but with more difficulty."
+        },
+        {
+          "levels": [
+            "0"
+          ],
+          "text": "{n} could not."
+        }
+      ],
       "traits": [
         "now",
         "disability",
         "conditions"
       ],
       "name": "Climb a flight of stairs",
-      "can": "could climb a flight of stairs easily or with a little difficulty",
+      "can": "could climb a flight of stairs with little or no difficulty",
       "nowQuestion": "Can you climb a flight of stairs now?",
       "answers": [
         "No, not at all",
@@ -1623,6 +2061,22 @@
       ],
       "counted": [
         "1"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} more said a little better."
+        },
+        {
+          "levels": [
+            "3",
+            "4",
+            "5"
+          ],
+          "text": "{n} said the same or worse."
+        }
       ],
       "traits": [
         "conditions"
@@ -1669,6 +2123,20 @@
         "2",
         "3"
       ],
+      "others": [
+        {
+          "levels": [
+            "4"
+          ],
+          "text": "{n} called it fair."
+        },
+        {
+          "levels": [
+            "5"
+          ],
+          "text": "{n} called it poor."
+        }
+      ],
       "traits": [
         "anxious"
       ],
@@ -1707,9 +2175,17 @@
       "counted": [
         "1"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} had not."
+        }
+      ],
       "traits": [],
       "name": "Needing another operation on the same hip",
-      "can": "had had another operation on the same hip",
+      "can": "had already had another operation on the same hip",
       "nowQuestion": null,
       "answers": [
         "Yes",
@@ -1738,6 +2214,14 @@
       ],
       "counted": [
         "1"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} had not."
+        }
       ],
       "traits": [
         "disability"
@@ -1773,6 +2257,14 @@
       "counted": [
         "1"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} did not."
+        }
+      ],
       "traits": [],
       "name": "Trouble with the wound",
       "can": "reported problems with the wound",
@@ -1807,6 +2299,14 @@
       ],
       "counted": [
         "1"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} did not."
+        }
       ],
       "traits": [],
       "name": "Trouble passing water",
@@ -1844,6 +2344,14 @@
       "counted": [
         "1"
       ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} did not."
+        }
+      ],
       "traits": [],
       "name": "Bleeding",
       "can": "reported bleeding",
@@ -1876,6 +2384,14 @@
       ],
       "counted": [
         "1"
+      ],
+      "others": [
+        {
+          "levels": [
+            "2"
+          ],
+          "text": "{n} did not."
+        }
       ],
       "traits": [
         "sex"
