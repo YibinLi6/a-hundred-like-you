@@ -208,6 +208,7 @@ test("the page asks which hospital, unless one is chosen or only one fits their 
   assert.equal(meant(), "RVR");
   assert.equal(meant({ notMeant: new Set(["RVR"]) }), null, "they said that it is another one");
   assert.equal(hospitalHint(visit), "Epsom");
+  assert.equal(hospitalHint(visit, { notMeant: new Set(["RVR"]) }), "", "the box does not name it again");
   visit.say("And how did walking go there?");
   assert.equal(meant(), "RVR", "they named it before");
   visit.setHospital("RVR");

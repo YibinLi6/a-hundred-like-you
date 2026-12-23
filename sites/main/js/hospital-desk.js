@@ -13,7 +13,11 @@ const latestWords = (visit) => visit.words.at(-1) ?? "";
 export const placeNamed = (visit) => visit.partners?.placeIn?.(latestWords(visit)) ?? null;
 
 /** What the visitor wrote that may be their hospital, the last mention first. */
-export const hospitalHint = (visit) => visit.words.toReversed().map((words) => visit.partners?.placeIn?.(words)).find(Boolean) ?? "";
+export function hospitalHint(visit, { notMeant = new Set() } = {}) {
+  const place = visit.words.toReversed().map((words) => visit.partners?.placeIn?.(words)).find(Boolean) ?? "";
+  const named = place ? visit.partners.named(place) : [];
+  return named.length && named.every(({ code }) => notMeant.has(code)) ? "" : place;
+}
 
 /**
  * What to ask there: { asked: id } or { unasked: "dancing" }. It is what the visitor's own words
