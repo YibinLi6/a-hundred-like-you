@@ -118,7 +118,7 @@
 .card p.t-label { font: 640 var(--t-label)/1.15 var(--display); }
 .card > :last-child p:first-child { margin-top: .2rem; }
 .weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem 2.5rem; }
-.weeks p { margin-top: .7rem; }
+.weeks p { max-width: 34em; margin-top: .7rem; }
 .weeks .when { margin: 0 0 .5rem; font: 600 1.25rem/1.3 var(--display); }
 /* In a single column a card shows its head, and a tap anywhere on it unfolds the rest (cards.js). */
 .folds { position: relative; padding-block: 1rem .25rem; }
@@ -128,9 +128,12 @@
 .folds details > :last-child { padding-bottom: 1.25rem; }
 .folds summary { display: block; }
 .folds summary::-webkit-details-marker { display: none; }
-.folds .words { margin-top: -.4rem; }
+.folds .words { width: fit-content; margin: -.4rem -1rem 0; padding-inline: 1rem; }
 .folds .when { margin: 0; }
-.folds .when + details > summary { min-height: var(--touch); padding-block: .25rem 1rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.folds .when + details > summary { min-height: var(--touch); margin: -.25rem -.75rem 0; padding: .5rem .75rem 1rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+/* A ring around them stays off the line above. */
+.folds .words:focus-visible { outline-offset: -8px; }
+.folds .when + details > summary:focus-visible { outline-offset: -4px; }
 .weeks:has(.folds) { row-gap: 0; }
 /* What to call for after the operation waits behind one line. */
 .calls { margin-top: 2.5rem; border-top: var(--line) solid var(--ink); }
