@@ -91,7 +91,7 @@ test("every sentence about people like the visitor can be about people like thei
       assert.doesNotMatch(mine, /\bme\b|\bI (?!said)/, id);
     });
   }
-  assert.ok([...seen].some((text) => /^Your mum can do this now\. Of 100 people like your mum, \d+ still could/.test(text)));
+  assert.ok([...seen].some((text) => /^Your mum can do this now\. Afterwards, \d+ of 100 people like your mum could not/.test(text)));
   assert.ok([...seen].some((text) => /^Your mum has little or no trouble with this now\./.test(text)));
   assert.ok(seen.size > 2000);
 });

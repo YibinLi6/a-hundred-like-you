@@ -10,8 +10,10 @@ import { asking } from "./parts/asking.mjs";
 import { down } from "./parts/down.mjs";
 import { first } from "./parts/first.mjs";
 import { guide } from "./parts/guide.mjs";
+import { how } from "./parts/how.mjs";
 import { looks } from "./parts/looks.mjs";
 import { movement } from "./parts/movement.mjs";
+import { offers } from "./parts/offers.mjs";
 import { paper } from "./parts/paper.mjs";
 import { questionsOnPage } from "./parts/questions.mjs";
 import { setup } from "./parts/setup.mjs";
@@ -40,10 +42,12 @@ async function open() {
 const part = (name, tests) => describe(name, { concurrency: 3, skip }, () => tests(world));
 
 part("the first screen", first);
+part("how it works", how);
 part("movement", movement);
 part("what it looks like", looks);
 part("the AI settings", setup);
 part("the guide", guide);
+part("what the guide offers", offers);
 part("a visit from end to end", walk);
 part("what the visitor said, and the short questions", asking);
 part("a visit for somebody else", whosePart);

@@ -26,6 +26,9 @@ export class Stage {
   #stand = null;
   #watch;
   #world = null; // the id of the question whose world it is, null for the first scene
+  #stays = false; // whether the scene before this one was in the first world, too
+  #apart = false; // whether they leave a gap for words
+  #together = false; // whether they hurry to close it
   #cast = null; // "woman" or "man" while all hundred are that, null for everyone
   #forward = null; // { like, sex } while some people stand in front of the others
   #room = null; // where they may stand on their canvas: { top, height, width } in pixels
@@ -80,6 +83,7 @@ export class Stage {
 
   /** Changes the crowd's world, and the colours of the page with it. */
   #enter(name, options) {
+    this.#stays = !options && !this.#world;
     this.crowd.scene(name, options);
     this.#world = options?.question ?? null;
     this.#forward = this.#shown = null;
@@ -154,6 +158,9 @@ export class Stage {
 
   /** The place where people may stand from now on. Without one the crowd is away for a while. */
   stand(place) {
+    if (place !== this.#stand && this.#stays) this.crowd.finish(); // nobody walks on into the words of the next scene
+    // Only the scene that waits for an AI has the time and the room for a gap to close before one's eyes.
+    this.#together = this.#apart && place?.parentElement.parentElement.id === "listening";
     if (this.#stand) this.#watch.unobserve(this.#stand);
     this.#stand = place;
     this.#element.hidden = !place;
@@ -162,22 +169,42 @@ export class Stage {
     this.fit();
   }
 
+  /** Whether the guide's bar stays in sight, wherever somebody scrolls. In a very low window it doesn't. */
+  get #isOver() {
+    return getComputedStyle(this.#bar).position !== "static";
+  }
+
+  /** How much of their place the guide's bar leaves people as high as it is now, in pixels. It takes nothing where they are not in sight. */
+  get room() {
+    const top = this.#stand && this.#isOver ? this.#stand.getBoundingClientRect().top + scrollY : Infinity;
+    return top > innerHeight - LOWEST ? Infinity : innerHeight - this.#bar.offsetHeight - top;
+  }
+
+  /** Words with `data-gap` in the middle of the people's place: from where to where these leave it free. */
+  #gap(place) {
+    const words = this.#stand.parentElement.querySelector(":scope > [data-gap]")?.getBoundingClientRect();
+    const [from, to] = words && words.top < place.bottom && words.bottom > place.top ? [Math.max(place.left, words.left - ELBOWS), Math.min(place.right, words.right + ELBOWS)].map(Math.round) : [0, 0];
+    this.#apart = from < to;
+    return { from, to };
+  }
+
   fit() {
     if (!this.#stand?.isConnected) return;
-    const { left, right, top, bottom: end } = this.#stand.getBoundingClientRect();
+    const place = this.#stand.getBoundingClientRect(), { left, right, top, bottom: end } = place;
     if (end - top < 1) return;
     // Where the bar begins when nobody has scrolled. A place further down is the whole height for people,
     // and so it is where the bar does not stay in sight.
-    const bar = getComputedStyle(this.#bar).position === "static" ? end : innerHeight - this.#bar.offsetHeight - scrollY;
+    const bar = this.#isOver ? innerHeight - this.#bar.offsetHeight - scrollY : end;
     const bottom = top < bar ? Math.min(end, Math.max(bar, top + LOWEST)) : end;
     const { offsetWidth: width, offsetHeight: height } = this.#element;
     // A scene may let the crowd go on below the edge by a share of its place, to cut the front row off.
     const cut = Number(getComputedStyle(this.#stand).getPropertyValue("--cut")) || 0;
     this.#element.style.top = `${Math.round(bottom + scrollY - height)}px`;
     this.#room = { top: height - (bottom - top), height: bottom - top, width };
-    // Whoever walks to that place does not cross the words above it or beside it. Nobody in it stands higher.
-    const words = [this.#room.top, width - right - ELBOWS, left - ELBOWS].map((side) => `${Math.max(0, Math.round(side))}px`);
+    // Whoever walks to that place does not cross the words beside it or above it. Nobody in it stands
+    // higher. When a gap closes, people come from above, and the crowd itself sees to it that they are quick.
+    const words = [this.#together ? 0 : this.#room.top, width - right - ELBOWS, left - ELBOWS].map((side) => `${Math.max(0, Math.round(side))}px`);
     this.#element.style.clipPath = `inset(${words[0]} ${words[1]} 0 ${words[2]})`;
-    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)) });
+    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)), ...this.#gap(place) }, { walk: this.#together });
   }
 }

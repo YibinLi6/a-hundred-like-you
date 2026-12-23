@@ -23,15 +23,17 @@ const about = (who) => stance(who.habit, who.left ? "left" : "right");
 const WAVING = [80, 87, 96], TALKING = [3, 9, 16, 24, 33, 41, 52, 60, 71, 84], DOG = 20;
 function arriving(people, box, cols, seed) {
   const places = loose(box, cols, seed), line = places.map((_, i) => i).sort((a, b) => places[a].row - places[b].row || places[a].col - places[b].col);
-  const goals = places.map((place, i) => ({ ...place, z: place.y, tone: 1, ...about(people[i]) }));
+  const beyond = ({ x }) => x > box.gap?.from; // to the right of a gap
+  // Where they leave a gap for somebody, they turn towards it.
+  const goals = places.map((place, i) => ({ ...place, z: place.y, tone: 1, ...(box.gap ? stance(people[i].habit, beyond(place) ? "left" : "right") : about(people[i])) }));
   for (const at of WAVING) Object.assign(goals[line[at]], stance("wave"));
   for (const at of TALKING) {
     const [a, b] = [goals[line[at]], goals[line[at + 1]]];
-    if (a.row === b.row) { Object.assign(a, stance("chat")); Object.assign(b, stance(people[line[at + 1]].temper < 0.5 ? "listen" : "chat", "left")); }
+    if (a.row === b.row && b.x - a.x < a.k * 100) { Object.assign(a, stance("chat")); Object.assign(b, stance(people[line[at + 1]].temper < 0.5 ? "listen" : "chat", "left")); }
   }
   const walker = goals[line[DOG]];
-  Object.assign(walker, stance("dog", "left"), { z: walker.z + 99 }); // the dog must not get lost behind legs
-  return goals;
+  Object.assign(walker, stance("dog", beyond(walker) ? "right" : "left"), { z: walker.z + 99 }); // the dog must not get lost behind legs, nor stand in the gap
+  return Object.assign(goals, { cols });
 }
 
 /** Steps for those who take the stairs: they walk to the left, down for a knee and up for a hip. A flight that begins with one of the middle group is faint. */
@@ -57,11 +59,12 @@ function onBus(place, goal, i, [from, to], wide) {
  * What a hundred `people` should be doing, and where. `mode` is "arrive" (a loose crowd), "ask"
  * (`share` of them known by their colours), "show" (the first `front` do it, the next `partly` do it
  * with more trouble, the others don't) or "among" (the first `front` step forward). `order` says who
- * becomes known first.
+ * becomes known first. Of people who arrive the result also says in how many files they stand, `cols`:
+ * whoever gets the same number again has a short way.
  */
-export function arrange({ name, joint = "knee", question, mode, share = 1, front = 0, partly = 0 }, people, order, box, seed) {
+export function arrange({ name, joint = "knee", question, mode, share = 1, front = 0, partly = 0, cols: files }, people, order, box, seed) {
   const scene = sceneOf(name, question), margin = Math.min(40, box.w * 0.03), inner = { x: box.x + margin, y: box.y, w: box.w - 2 * margin, h: box.h };
-  if (mode === "arrive") return arriving(people, box, rows(inner).cols, seed);
+  if (mode === "arrive") return arriving(people, box, files ?? rows(inner).cols, seed);
   const known = Math.round(share * COUNT), rank = new Map(order.map((i, n) => [i, n]));
   const places = rows(inner, { gap: mode === "among" ? 0.16 : 0, split: front, need: scene.room, reach: scene.reach, over: margin * 0.8, above: scene.above, seed }), { wide, step, cols } = places;
   const can = scene.can[joint] ?? scene.can, some = scene.partly[joint] ?? scene.partly, cannot = scene.cannot[joint] ?? scene.cannot;

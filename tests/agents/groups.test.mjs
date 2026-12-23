@@ -1,0 +1,178 @@
+// Whom a question is about. Missing a group shows the figure for everybody as if it were the answer,
+// and seeing one that isn't there sends an easy question somewhere else.
+
+import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { test } from "node:test";
+import { catalogue, load, read } from "./helpers/source.mjs";
+
+const { Words } = await load("shared/agents/words.js");
+const { groupIn } = await load("shared/agents/groups.js");
+const { Reading } = await load("shared/agents/urgent/reading.js");
+const words = new Words(catalogue);
+
+const FLAGS = ["both", "aged", "likeMe", "uncounted"];
+/** What was found, in short: "disability:yes sex:woman aged", or "-". */
+async function groupOf(text, id) {
+  words.language = null;
+  const { asked, unasked } = words.readRequest(text);
+  const group = await groupIn(text, words.byId.get(id ?? asked[0] ?? unasked[0]?.closest[0] ?? "knee-better"), words);
+  if (!group) return "-";
+  return [...Object.entries(group.facts).map(([trait, value]) => `${trait}:${value}`), ...FLAGS.filter((flag) => group[flag])].toSorted().join(" ");
+}
+
+const GROUPS = {
+  en: [
+    ["How many women with a disability could kneel?", "disability:yes sex:woman"],
+    ["How many gentlemen could kneel?", "sex:man"],
+    ["Is kneeling harder for women?", "sex:woman"],
+    ["Can my wife kneel again after a new knee?", "sex:woman"],
+    ["My mother has a disability. How many like her could kneel?", "disability:yes likeMe sex:woman"],
+    ["How many people who are not disabled could kneel?", "disability:no"],
+    ["How many people who could not kneel before could kneel after?", "now:0"],
+    ["I can't kneel at all now. How many could kneel afterwards?", "now:0"],
+    ["My mum can hardly climb the stairs. How did others do after a new hip?", "now:1 sex:woman"],
+    ["How many diabetics could climb the stairs?", "conditions:1"],
+    ["How many people with diabetes and asthma could climb the stairs?", "conditions:2+"],
+    ["How many people with anxiety could sleep without pain?", "anxious:yes"],
+    ["How many people over 80 could do their own shopping?", "aged"],
+    ["Did any of the 80 year olds manage stairs?", "aged"],
+    ["What about someone my age kneeling?", "aged"],
+    ["Are younger people better at kneeling?", "aged"],
+    ["How did people like me get on with stairs?", "likeMe"],
+    ["How many overweight people could walk?", "uncounted"],
+    ["How many people in a wheelchair could kneel?", "uncounted"],
+    ["I live alone. How many could do their own shopping?", "uncounted"],
+    ["Do men or women kneel better?", "both"],
+    // Everybody, in other words.
+    ["How many could kneel?", "-"],
+    ["How many men and women could kneel?", "-"],
+    ["Could people walk 30 minutes?", "-"],
+    ["Can people kneel for more than 60 seconds?", "-"],
+    ["It's been over 60 days. Can I kneel?", "-"],
+    ["My old knee still hurts. Can I kneel?", "-"],
+    ["How old are the people?", "-"],
+    ["How many of the 28 could kneel?", "-"],
+  ],
+  de: [
+    ["Wie viele Frauen mit Behinderung konnten knien?", "disability:yes sex:woman"],
+    ["Wie viele Menschen ohne Behinderung konnten wieder knien?", "disability:no"],
+    ["Ich kann nicht mehr knien. Wie viele konnten es danach?", "now:0"],
+    ["Wie ging es Leuten mit Diabetes und Bluthochdruck beim Treppensteigen?", "conditions:2+"],
+    ["Meine Mutter ist 82. Kann sie danach wieder einkaufen?", "aged"],
+    ["Wie ging es Menschen wie mir?", "likeMe"],
+    ["Wie viele Raucher hatten Probleme mit der Wunde?", "uncounted"],
+    ["Gibt es einen Unterschied zwischen Männern und Frauen beim Knien?", "both"],
+    ["Wie viele Männer und Frauen konnten knien?", "-"],
+    ["Wie viele Menschen konnten nach 6 Monaten wieder Treppen steigen?", "-"],
+    ["Gibt es hier Behindertenparkplätze?", "-"],
+  ],
+  es: [
+    ["¿Cuántas mujeres con discapacidad podían arrodillarse?", "disability:yes sex:woman"],
+    ["¿Cuántas personas sin discapacidad podían arrodillarse?", "disability:no"],
+    ["¿Cuántos diabéticos podían subir escaleras?", "conditions:1"],
+    ["Mi madre tiene 82 años. ¿Podrá volver a hacer la compra?", "aged"],
+    ["¿Cómo le fue a la gente en mi situación?", "likeMe"],
+    ["¿Cuántos fumadores tuvieron problemas con la herida?", "uncounted"],
+    ["Señora, ¿cuántos pudieron arrodillarse?", "-"],
+    ["¿Puedo arrodillarme después de 6 semanas?", "-"],
+  ],
+  fr: [
+    ["Combien de femmes handicapées pouvaient s'agenouiller ?", "disability:yes sex:woman"],
+    ["Combien de personnes sans handicap pouvaient s'agenouiller ?", "disability:no"],
+    ["Combien de femmes qui ne pouvaient pas monter les escaliers y arrivent après ?", "now:0 sex:woman"],
+    ["Ma mère a 82 ans. Pourra-t-elle refaire ses courses ?", "aged"],
+    ["Comment ça s'est passé pour des personnes dans ma situation ?", "likeMe"],
+    ["Combien de fumeurs ont eu des problèmes avec la cicatrice ?", "uncounted"],
+    ["Combien de personnes ont pu monter les escaliers six mois après ?", "-"],
+    ["Combien de temps avant de pouvoir monter les escaliers ?", "-"],
+  ],
+  it: [
+    ["Quanti uomini disabili riuscivano a fare la spesa?", "disability:yes sex:man"],
+    ["Quante persone senza disabilità riuscivano a inginocchiarsi?", "disability:no"],
+    ["Quanti diabetici riuscivano a salire le scale?", "conditions:1"],
+    ["Mia madre ha 82 anni. Potrà fare di nuovo la spesa?", "aged"],
+    ["Come è andata a persone nella mia situazione?", "likeMe"],
+    ["Quanti fumatori hanno avuto problemi con la ferita?", "uncounted"],
+    ["Signora, quanti riuscivano a inginocchiarsi?", "-"],
+    ["Non riuscirò a inginocchiarmi dopo l'operazione?", "-"],
+  ],
+  pt: [
+    ["Quantas mulheres com deficiência conseguiam ajoelhar-se?", "disability:yes sex:woman"],
+    ["Quantas pessoas sem deficiência conseguiam ajoelhar-se?", "disability:no"],
+    ["Quantos diabéticos conseguiam subir escadas?", "conditions:1"],
+    ["A minha mãe tem 82 anos. Vai conseguir fazer compras?", "aged"],
+    ["Como correu para pessoas na minha situação?", "likeMe"],
+    ["Quantos fumadores tiveram problemas com a ferida?", "uncounted"],
+    ["Como eu posso subir escadas de novo?", "-"],
+    ["Posso ajoelhar-me depois de 6 semanas?", "-"],
+  ],
+  pl: [
+    ["Ile kobiet, które nie mogły klękać, może to robić po operacji?", "now:0 sex:woman"],
+    ["Ile osób bez niepełnosprawności mogło klękać?", "disability:no"],
+    ["Ilu ludzi z cukrzycą i astmą mogło chodzić po schodach?", "conditions:2+"],
+    ["Moja mama ma 82 lata. Czy będzie mogła robić zakupy?", "aged"],
+    ["Jak poszło ludziom takim jak ja?", "likeMe"],
+    ["Ilu palaczy miało problemy z raną?", "uncounted"],
+    ["Czy pani wie, ile osób mogło klękać?", "-"],
+    ["Ile osób mogło chodzić po schodach po 6 miesiącach?", "-"],
+  ],
+  ro: [
+    ["Câte femei cu dizabilități puteau îngenunchea?", "disability:yes sex:woman"],
+    ["Câte persoane care nu puteau îngenunchea înainte pot după operație?", "now:0"],
+    ["Câți diabetici puteau urca scările?", "conditions:1"],
+    ["Mama mea are 82 de ani. Va putea face din nou cumpărături?", "aged"],
+    ["Cum a fost pentru oameni ca mine?", "likeMe"],
+    ["Câți fumători au avut probleme cu rana?", "uncounted"],
+    ["Doamnă, câți puteau îngenunchea?", "-"],
+    ["Pot îngenunchea după 6 săptămâni?", "-"],
+  ],
+  tr: [
+    ["Kaç engelli kadın diz çökebiliyordu?", "disability:yes sex:woman"],
+    ["Engelli olmayan kaç kişi diz çökebiliyordu?", "disability:no"],
+    ["Merdiven çıkamıyorum. Kaç kişi sonra çıkabildi?", "now:0"],
+    ["Kaç diyabetli merdiven çıkabiliyordu?", "conditions:1"],
+    ["Annem 82 yaşında. Tekrar alışveriş yapabilecek mi?", "aged"],
+    ["Benim durumumdaki insanlar nasıl oldu?", "likeMe"],
+    ["Sigara içen kaç kişi yara sorunu yaşadı?", "uncounted"],
+    ["6 ay sonra kaç kişi merdiven çıkabiliyordu?", "-"],
+  ],
+  zh: [
+    ["有多少残疾女性能跪下？", "disability:yes sex:woman"],
+    ["有多少没有残疾的人能跪下？", "disability:no"],
+    ["不能爬楼梯的人，手术后有多少能爬？", "now:0"],
+    ["有多少有糖尿病和高血压的人能爬楼梯？", "conditions:2+"],
+    ["80岁以上的人能爬楼梯吗？", "aged"],
+    ["像我这样的人怎么样？", "likeMe"],
+    ["吸烟的人伤口有问题吗？", "uncounted"],
+    ["女士，您好，有多少人能跪下？", "-"],
+    ["有多少人半年后能爬楼梯？", "-"],
+  ],
+};
+
+for (const [code, table] of Object.entries(GROUPS)) {
+  for (const [text, wanted] of table) {
+    test(`${code}: ${text}`, async () => assert.equal(await groupOf(text), wanted.split(" ").toSorted().join(" ")));
+  }
+}
+
+test("what a relative implies is not taken for a word about women", async () => {
+  const { facts, named } = await groupIn("Will my wife be able to shop?", words.byId.get("knee-shop"), words);
+  assert.deepEqual([facts, named], [{ sex: "woman" }, []]);
+  const said = await groupIn("How many women could shop?", words.byId.get("knee-shop"), words);
+  assert.deepEqual(said.named, ["sex"]);
+});
+
+test("every line of every list can be read, and each language has the same lines as the others", async () => {
+  const files = readdirSync(new URL("../../shared/agents/groups/", import.meta.url));
+  assert.deepEqual(files.toSorted(), Object.keys(GROUPS).map((code) => `${code}.js`).toSorted());
+  const needed = ["quiet", "no", "howMany", "before", "after", "cant", "whoCant", "woman", "man", "disabled", "anxious", "ill", "aged", "likeMe", "uncounted"];
+  for (const code of Object.keys(GROUPS)) {
+    const { default: lines } = await load(`shared/agents/groups/${code}.js`);
+    // English is read by facts.js, but for what nobody counts. German puts its verb last, so "who can't" is "can't".
+    const missing = needed.filter((line) => !lines[line]);
+    assert.deepEqual(missing, code === "en" ? ["howMany", "before", "after", "cant", "whoCant", "anxious", "ill"] : code === "de" ? ["whoCant"] : [], code);
+    for (const line of Object.keys(lines)) new Reading(["test"], lines).mentions(line);
+    assert.ok(!/[—!]/.test(read(`shared/agents/groups/${code}.js`)));
+  }
+});

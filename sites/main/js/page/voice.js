@@ -7,8 +7,9 @@ import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
 import { mountSetup } from "../../ui/setup.js";
 import { readReference } from "../../guard/references.js";
-import { aboutDesks, ASKED, askedOne } from "./asking.js";
+import { aboutDesks, ASKED, askedOne, whileAsking } from "./asking.js";
 import { askForHospital } from "./hospital.js";
+import { offers } from "./offers.js";
 import { urgentNotice } from "./urgent.js";
 
 const DOING = {
@@ -76,18 +77,19 @@ export function openVoice(page, { base, saved = null }) {
     return { title, names: goal ? [`${goal}: how it went there`, goal] : [], onClick: (event) => { event.preventDefault(); page.show([ref]); } };
   }
 
-  let offered = false; // the settings are offered once, not after every message
+  let shownOnce = false; // the settings are offered once, not after every message
 
   /** The AI settings, where they help on. */
   function waysOn({ error }) {
     const open = (name) => el("button", { class: "btn small line", type: "button", onClick: () => setup.open() }, name);
     if (FOR_SETTINGS.includes(error.code)) return open("AI settings");
-    if (error.code !== "no-ai" || offered || agents.off) return null;
-    offered = true;
+    if (error.code !== "no-ai" || shownOnce || agents.off) return null;
+    shownOnce = true;
     return open("Set up the AI guide");
   }
 
-  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING }, card, waysOn, onTurn, ready, head: example?.strip });
+  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (text) => guide.read(text) });
+  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING }, card, waysOn, onTurn, ready, head: example?.strip, asks: offer.element });
   const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: example ? null : (off) => agents.rest(off) });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
@@ -119,15 +121,36 @@ export function openVoice(page, { base, saved = null }) {
       urgent.open(turn.urgent);
       return;
     }
-    page.afterTurn(turn);
+    if (!turn.came) return page.afterTurn(turn);
+    if (turn.ok && turn.came.length) guide.show(turn.parts, { ways: [toCards(turn.came)] });
   }
+
+  let came = null; // the references that desks send while the guide asks what it offered
+
+  /**
+   * Asks what the guide offered. The visitor is reading an answer meanwhile and stays there. What comes
+   * back is said where the guide speaks, with a way to the cards.
+   */
+  function askOffered(ids) {
+    const saying = whileAsking(agents.offers.filter(({ id }) => ids.includes(id)));
+    guide.send("", { saying, with: async (words, options) => {
+      came = [];
+      const turn = await agents.ask(ids, options);
+      const refs = came;
+      came = null;
+      return { ...turn, came: refs };
+    } });
+  }
+
+  const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? "See the card" : `See the ${refs.length} cards`);
 
   // What a desk sent comes on stage. Its own words are in the list of who was asked.
   agents.on("partner-reply", ({ shown = [] }) => {
     const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
     if (refs.length === 0) return;
     page.brought = [...new Set([...page.brought, ...refs])];
-    page.show(refs);
+    if (came) came.push(...refs.filter((ref) => !came.includes(ref)));
+    else page.show(refs);
   });
 
   const reader = () => page.arrive.readBy(agents.mode !== "none");
@@ -140,9 +163,12 @@ export function openVoice(page, { base, saved = null }) {
     agents,
     guide,
     asked,
+    /** A number stands on the stage, so the guide may offer something soon. */
+    stands: () => offer.stands(),
     /** The page went to another place. The first one has a message box of its own. */
     moved(place, before) {
       guide.box(place.scene !== "arrive" || Boolean(place.view));
+      offer.moved(place);
       // When the visitor goes on by tapping, the last caption is old news.
       if (before && !agents.busy && !turning) guide.hush();
     },

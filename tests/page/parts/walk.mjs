@@ -80,7 +80,7 @@ export function walk(world) {
     await tries.getByRole("button", { name: "Yes, easily" }).click();
     await page.waitForFunction((before) => document.querySelector("#answer h1").innerText.replace(/\s+/g, " ").trim() !== before, before);
     // Who can kneel already has something to lose, and the page says how many did.
-    assert.match(await textOf(page, "#answer .still"), /^You can do this now\. Of 100 people like you, \d+ still could, and \d+ could not/);
+    assert.match(await textOf(page, "#answer .still"), /^You can do this now\. Afterwards, \d+ of 100 people like you could not/);
     assert.equal(await page.evaluate(() => document.activeElement.dataset.trait), "now");
   });
 
