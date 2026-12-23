@@ -1,0 +1,42 @@
+/* The page has two grounds, and they mean something. Dark is inside: what stands there stays with you.
+   Pink is outside: what stands there may be seen by anyone. */
+
+:root { --inside: #4A1638; --outside: #F4A9BC; --ground: var(--inside); --ink: #FFEAF0; --quiet: #3A0F2B; --accent: #F9C22E; }
+
+.inside, .foot { --ground: var(--inside); --ink: #FFEAF0; --quiet: #3A0F2B; }
+.outside { --ground: var(--outside); --ink: #1D1B2E; --quiet: #E78FA8; }
+.inside, .outside, .foot { padding-inline: var(--side); background: var(--ground); color: var(--ink); --ring: var(--ink); }
+
+.t-body { font: 400 var(--t-body)/1.4 var(--text); }
+
+/* What a program said, word for word. Where a line is too long, the rest of it is moved in. */
+.code { margin: 0; font: 400 1.0625rem/1.4 ui-monospace, Consolas, "DejaVu Sans Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code .line { --in: min(var(--indent), 30vw); display: block; padding-inline-start: var(--in); text-indent: calc(-1 * var(--in)); }
+
+/* Both sides of the wall, next to each other. On a small screen the wall lies flat, and the foot comes last. */
+.split { --wall: 41.5%; position: relative; display: grid; grid-template: 1fr auto / minmax(0, var(--wall)) minmax(0, 1fr); min-height: 100svh; }
+.split > .inside, .split > .outside { --head: 5.375rem; min-width: 0; padding-top: var(--head); }
+.split > .outside { grid-area: 1 / 2 / span 2; }
+.split > .foot { grid-area: 2 / 1; }
+.split > .top { position: absolute; inset: 0 0 auto; z-index: 3; }
+.split > .top :first-child { width: calc(var(--wall) + 1rem - .17 * var(--side)); }
+.split > .top h1 { font: inherit; letter-spacing: 0; padding: 1rem 0; }
+.split > .top a, .split > .top span { color: #1D1B2E; --ring: #1D1B2E; }
+.split > .top span { padding: 1rem 0; white-space: nowrap; }
+
+/* The pink side can stay in view while the dark side, which is longer, scrolls. */
+.split > .outside:has(> .in-view) { padding-top: 0; }
+.in-view { position: sticky; top: 0; display: flex; flex-direction: column; height: 100svh; min-height: 50rem; padding-top: var(--head); }
+
+@media (max-width: 62rem) {
+  .split { grid-template: none / minmax(0, 1fr); min-height: 0; }
+  .split > .outside, .split > .foot { grid-area: auto; }
+  .top { gap: clamp(.5rem, 2.4vw, .75rem); }
+  .split > .top { padding-top: .25rem; }
+  .split > .top :first-child { width: auto; }
+  .split > .top :is(a, span) { color: inherit; --ring: currentColor; }
+  .top:not(:has(a)) { white-space: nowrap; }
+  .split > .inside { --head: 3.75rem; }
+  .split > .outside { --head: 1.25rem; }
+  .in-view { position: static; height: auto; min-height: 0; }
+}

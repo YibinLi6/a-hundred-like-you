@@ -1,0 +1,16 @@
+/* For readers who set their own colours (high contrast in Windows). The two grounds are gone then, so
+   lines take their place, and what is chosen gets the colour that the reader has set for that. */
+
+@media (forced-colors: active) {
+  .door, .answers button, .steps button, .select select, .clinic input, .whom textarea { border: var(--line) solid ButtonBorder; }
+  .door[aria-disabled] { border-width: 0; }
+  .answers [aria-pressed="true"], .steps [aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .drop { border-block: var(--line) solid CanvasText; }
+  .limits .inside { border-top: var(--line) solid CanvasText; }
+
+  /* Browsers put a plate behind every text. Behind these large figures it would cover the line above. */
+  .total .t-number, .range { forced-color-adjust: none; color: CanvasText; }
+}
+@media (forced-colors: active) and (min-width: 62.01rem) {
+  .split > .outside { border-inline-start: var(--line) solid CanvasText; }
+}

@@ -1,0 +1,61 @@
+/* "Your own file": what is read on the dark side, what would leave on the pink one. */
+
+.own { --wall: 52%; }
+.own .t-lead { margin-top: .75rem; }
+.own [tabindex="-1"]:focus { outline: none; }
+
+/* Before a file is open, and after. */
+.own:not(.is-open) :is(.counting, .foot), .own.is-open .opening { display: none; }
+
+/* The place to drop a file is the floor of the dark side. */
+.own .inside { display: flex; flex-direction: column; }
+.opening { flex: 1; display: flex; flex-direction: column; }
+.drop { flex: 1; display: grid; justify-items: start; align-content: center; gap: 1.25rem; min-height: 24rem; margin: 2.25rem calc(-1 * var(--side)) 0; padding: 2.5rem var(--side); background: var(--quiet); }
+.dragging .drop { background: var(--ink); color: var(--ground); }
+.dragging .drop .btn { background: var(--ground); color: var(--ink); }
+.drop .wrong { max-width: 22em; font: 640 var(--t-sub)/1.2 var(--display); letter-spacing: -.015em; }
+.wrong { color: var(--accent); }
+.dragging .wrong { color: inherit; }
+
+.counting { padding-bottom: 1rem; }
+.own .foot { padding-bottom: 2.5rem; justify-items: start; }
+.opened { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1.5rem; }
+.opened .t-lead { overflow-wrap: anywhere; }
+.opened .words { margin-block: -.375rem -.75rem; } /* easy to hit without standing apart */
+.notes { margin: .25rem 0 1.75rem; }
+.notes li { font-size: var(--t-small); line-height: 1.4; }
+
+.choice { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: .5rem 1.5rem; margin-top: 1.25rem; }
+.choice > h3 { padding-top: .5rem; }
+.said { font-size: var(--t-small); line-height: 1.4; margin-top: .35rem; }
+.said:empty { display: none; }
+
+.select { position: relative; display: block; }
+.select::after { content: ""; position: absolute; inset-inline-end: 1.25rem; top: 50%; width: .75rem; height: .75rem; border: solid var(--ground); border-width: 0 3px 3px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.select select, .clinic input { width: 100%; height: var(--touch); padding: 0 3rem 0 1rem; border: 0; background: var(--ink); color: var(--ground); font: 400 1.25rem/1 var(--text); appearance: none; text-overflow: ellipsis; }
+.two { display: grid; gap: .5rem; }
+
+.answers { display: flex; flex-wrap: wrap; gap: .5rem; }
+.answers button { min-height: var(--touch); padding: .75rem 1rem; box-shadow: inset 0 0 0 var(--line) var(--ink); font: 640 1.3125rem/1.1 var(--display); }
+.answers button span { font: 400 1.125rem/1 var(--text); }
+.answers button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+@media (hover: hover) { .answers button:hover { box-shadow: inset 0 0 0 6px var(--ink); } }
+
+.mine { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; margin-top: 2rem; }
+.clinic { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; margin-top: 1.75rem; }
+
+.files { margin-top: .75rem; }
+.file-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem 1.5rem; padding: .625rem 0; }
+.file-row p { font-size: var(--t-small); line-height: 1.4; }
+
+.proof { margin-top: .75rem; }
+.proof .t-head { font-size: var(--t-sub); }
+.proof li { font-size: var(--t-small); overflow-wrap: anywhere; }
+.proof .row { align-items: center; gap: 0 1.25rem; }
+.desks { position: relative; flex: 1; margin: 1rem calc(-1 * var(--side)) 0; }
+
+@media (max-width: 62rem) {
+  .choice, .clinic, .mine { grid-template-columns: minmax(0, 1fr); }
+  .drop { min-height: 20rem; padding-block: 2rem; }
+  .desks { flex: none; height: 18rem; }
+}

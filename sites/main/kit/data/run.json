@@ -1,0 +1,37 @@
+{
+ "keys": {
+  "command": "node desk.mjs keys --code NORTH --name \"North Eye Clinic\" --out try/north",
+  "output": "Made the keys of North Eye Clinic (NORTH).\n\n  try/north/desk.private.json   keep it: it never leaves this desk\n  try/north/desk.public.json    send it to whoever makes the region's list\n\nFingerprint: 7a4d 5625 3f45 688d 61a9\nPut it on your own website, if you like. Then anyone can check that the keys in the region's list\nare really yours.",
+  "seconds": 0.17
+ },
+ "roster": {
+  "command": "node desk.mjs roster --region example --name \"Example clinics\" --catalogue example/catalogue.json --out try/roster.json try/north/desk.public.json try/south/desk.public.json try/west/desk.public.json",
+  "output": "Example clinics: 3 desks, edition 2026-12-23.\n\n  NORTH    7a4d 5625 3f45 688d 61a9  North Eye Clinic\n  SOUTH    e959 2066 6b35 052d d60e  South Eye Clinic\n  WEST     78ec 2888 ddb7 81a5 e31c  West Eye Clinic\n\nList number: e7f1 b567 b7a1 1f25 20de ee5a 3261 52fb 4c38 7ab0\n\nSend try/roster.json and the catalogue to every desk. Before they publish, the desks compare the list\nnumber with each other, for example in a video call.",
+  "seconds": 0.14
+ },
+ "compare": {
+  "command": "node desk.mjs publish --private try/north/desk.private.json --roster try/roster.json --catalogue example/catalogue.json --answers example/made-up-north.csv --site try/site",
+  "output": "Nothing is published yet. First make sure that every desk has the same list. This is yours:\n\n  NORTH    7a4d 5625 3f45 688d 61a9  North Eye Clinic\n  SOUTH    e959 2066 6b35 052d d60e  South Eye Clinic\n  WEST     78ec 2888 ddb7 81a5 e31c  West Eye Clinic\n\n  Region:      Example clinics\n  Edition:     2026-12-23.ec1717ad37c2415389b7c32201629cf1\n  Totals:      exact, without noise\n  List number: e7f1 b567 b7a1 1f25 20de ee5a 3261 52fb 4c38 7ab0\n\nIs that what you agreed on? Then compare the list number with the other desks, for example in a video\ncall. Ask the desks themselves, not the person who made the list. If all of them have the same\nnumber, run this again with\n\n  --list \"e7f1 b567 b7a1 1f25 20de ee5a 3261 52fb 4c38 7ab0\"",
+  "seconds": 0.13
+ },
+ "publish": {
+  "command": "node desk.mjs publish --private try/north/desk.private.json --roster try/roster.json --catalogue example/catalogue.json --answers example/made-up-north.csv --site try/site --list \"e7f1 b567 b7a1 1f25 20de ee5a 3261 52fb 4c38 7ab0\"",
+  "output": "North Eye Clinic (NORTH), edition 2026-12-23.ec1717ad37c2415389b7c32201629cf1\n\n  made-up-north.csv: 140 rows, 106 of them to be counted\n\nPeople who answered each question. Only you see these numbers:\n  read         104\n  steps        101\n  infection    106\n\nWritten to try/site/north, all of it safe to publish:\n  desk.json  who this desk is and what it published, signed\n  own.json   the desk's own shares, rounded, for questions that at least 30 people answered\n  tables/    3 hidden tables",
+  "seconds": 0.16
+ },
+ "bundle": {
+  "command": "node desk.mjs bundle --roster try/roster.json --catalogue example/catalogue.json --site try/site",
+  "output": "Example clinics: packed 3 desks and 3 questions into try/site, and checked that they add up.\n\nUpload the folder to any web host. If pages on other sites should read it, the host must send\n\"Access-Control-Allow-Origin: *\" with the .json and .bin files.\nAnyone can then check it: node desk.mjs verify <folder or web address>",
+  "seconds": 0.17
+ },
+ "verify": {
+  "command": "node desk.mjs verify try/site",
+  "output": "Example clinics, edition 2026-12-23.ec1717ad37c2415389b7c32201629cf1\ntry/site\n\n  ok       The region's list names 3 desks, each with two public keys.\n  ok       All 3 desks signed what they published, for the same list of desks and the same edition.\n  ok       The bundles hold 9 hidden tables, all of them as the desks signed them.\n  ok       The tables in the desks' own folders are the same ones.\n  ok       Each desk's tables look like random numbers on their own.\n  ok       Added up, the random numbers are gone and people are left. For example, 296 people answered \"An infection in the eye\".\n\nEverything that can be checked from outside is in order.\n\nWhat nobody can check from outside: whether a desk counted its own answers honestly, and whether\nthe keys in the list really belong to the desks. For the second, add --keys and compare the\nfingerprints with the desks.",
+  "seconds": 0.13
+ },
+ "combine": {
+  "command": "node desk.mjs combine try/site --question read --with \"now=not at all\"",
+  "output": "Read a newspaper\nCounted: people who could read a newspaper easily or with a little difficulty\nAdded up from 3 desks in 1 region\n\n  everyone         76 of 100         217 of 285 people   likely range 70 to 81\n  now=not at all   34 of 100           19 of 56 people   likely range 22 to 48",
+  "seconds": 0.2
+ }
+}

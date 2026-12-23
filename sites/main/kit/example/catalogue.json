@@ -1,0 +1,56 @@
+{
+  "id": "cataract-example",
+  "version": 1,
+  "wording": "Made up for the example. No real clinic asked these questions.",
+  "rows": {
+    "column": "Operation",
+    "keep": ["first eye"],
+    "deskColumn": "Clinic"
+  },
+  "traits": {
+    "now": {
+      "bins": ["not at all", "with great difficulty", "with some difficulty", "with a little difficulty", "easily", "?"]
+    },
+    "drives": {
+      "bins": ["yes", "no", "?"],
+      "column": "Do you drive?",
+      "map": { "yes": ["Yes", "Yes, but not at night"], "no": ["No"] }
+    },
+    "conditions": {
+      "bins": ["0", "1", "2+"],
+      "countOf": ["Diabetes", "Glaucoma", "Macular disease"],
+      "equals": "Yes"
+    }
+  },
+  "questions": [
+    {
+      "id": "read",
+      "name": "Read a newspaper",
+      "can": "could read a newspaper easily or with a little difficulty",
+      "before": "Reading before",
+      "after": "Reading after",
+      "levels": ["not at all", "with great difficulty", "with some difficulty", "with a little difficulty", "easily"],
+      "counted": ["with a little difficulty", "easily"],
+      "traits": ["now", "conditions"]
+    },
+    {
+      "id": "steps",
+      "name": "See steps and kerbs",
+      "can": "could see steps and kerbs easily or with a little difficulty",
+      "before": "Steps before",
+      "after": "Steps after",
+      "levels": ["not at all", "with great difficulty", "with some difficulty", "with a little difficulty", "easily"],
+      "counted": ["with a little difficulty", "easily"],
+      "traits": ["now", "drives"]
+    },
+    {
+      "id": "infection",
+      "name": "An infection in the eye",
+      "can": "had an infection in the eye after the operation",
+      "after": "Infection",
+      "levels": ["Yes", "No"],
+      "counted": ["Yes"],
+      "traits": []
+    }
+  ]
+}

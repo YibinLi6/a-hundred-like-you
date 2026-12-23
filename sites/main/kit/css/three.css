@@ -1,0 +1,71 @@
+/* The three clinics. The dark side holds their files, the pink side what they publish. */
+
+.three { --room: 7rem; --between: clamp(1rem, 3.1svh, 1.75rem); }
+.three .t-lead { margin-top: .75rem; max-width: 31em; min-height: 2.8em; }
+.three > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+.rooms { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--between); margin-top: var(--between); }
+.room { position: relative; height: var(--room); margin-inline-end: calc(-1 * var(--side)); padding-inline-end: 11.5rem; }
+.room .file { margin-top: .3rem; }
+.room .file span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 1.25rem/1.4 var(--text); }
+.room .file span:first-child { color: #D9A3BE; }
+
+/* The door: a piece of the outside, cut into the wall. */
+.door { position: absolute; inset-inline-end: 0; top: 50%; translate: 0 -50%; min-width: 9.75rem; min-height: 4.25rem; background: var(--outside); color: #1D1B2E; font: 640 1.5625rem/1 var(--display); letter-spacing: -.01em; text-align: center; --ring: #1D1B2E; }
+.door:focus-visible { outline-offset: -9px; }
+.door[aria-disabled="true"] { background: none; color: var(--ink); cursor: default; --ring: var(--ink); }
+@media (hover: hover) { .door:not([aria-disabled="true"]):hover { box-shadow: inset 0 0 0 7px var(--inside); } }
+
+.three .outside { display: flex; flex-direction: column; }
+.adding { display: grid; grid-template-columns: 7.5rem minmax(4.5rem, 1fr) minmax(0, 27.5rem); margin-top: var(--between); }
+.tables { display: grid; align-content: start; gap: var(--between); }
+.table { position: relative; height: var(--room); }
+.table + .table::before { content: "+"; content: "+" / ""; position: absolute; inset: calc(-1 * var(--between) - .75rem) 0 auto; height: calc(var(--between) + 1.5rem); display: grid; place-items: center; font: 640 2.25rem/1 var(--display); }
+.equals { align-self: center; text-align: center; font: 640 5rem/1 var(--display); }
+.total { padding-top: .75rem; }
+.total .t-number { height: .74em; margin-inline-start: -.045em; }
+.claim { margin-top: clamp(1rem, 2.6svh, 1.5rem); }
+.total .t-body { margin-top: .5rem; min-height: 2.8em; }
+.readers { flex: 1; min-height: 9rem; margin: .5rem calc(-1 * var(--side)) 0; position: relative; }
+.readers canvas { position: absolute; inset: 0; }
+
+.foot { padding-block: 1rem 1.5rem; display: grid; gap: .75rem; }
+.foot .row { align-items: center; gap: .5rem 1.25rem; }
+.three:not(.is-done) .foot .row { visibility: hidden; } /* its room is kept, so that nothing moves when it comes */
+
+.at { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* A low window: smaller tables, and one line less of each file. */
+@media (min-width: 62.01rem) and (max-height: 49.9rem) {
+  .three { --room: 5.25rem; --between: 1rem; }
+  .room .file span:nth-child(n + 3) { display: none; }
+  .three .foot { padding-block: .5rem 1rem; gap: .25rem; }
+}
+
+@media (max-width: 40rem) {
+  .three > .inside { --head: 5rem; } /* the head has two short lines here */
+}
+@media (max-width: 62rem) {
+  .three { --room: 4.5rem; --between: 1.75rem; }
+  .three .t-lead { margin-top: .5rem; min-height: 0; }
+  .three .outside .t-lead { min-height: 4.2em; }
+  .rooms { gap: .75rem; margin-top: 1rem; }
+  .room { position: static; height: auto; margin: 0; padding: 0; }
+  .room .file { margin-top: 0; }
+  .room .file span:nth-child(n + 3) { display: none; }
+  /* The doors stand next to each other in the wall below. */
+  .three .inside { position: relative; padding-bottom: 6rem; }
+  .door { --door: calc((100% - 2 * var(--side) - 2rem) / 3); inset: auto auto 0 var(--side); width: var(--door); min-width: 0; min-height: 4.75rem; translate: none; font-size: 1.375rem; }
+  .room:nth-child(2) .door { left: calc(var(--side) + var(--door) + 1rem); }
+  .room:nth-child(3) .door { left: calc(var(--side) + 2 * var(--door) + 2rem); }
+  .at { position: static; display: block; width: auto; height: auto; clip-path: none; margin-top: .3rem; font: 400 1.125rem/1 var(--text); letter-spacing: 0; }
+  .adding { grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-top: .75rem; }
+  .tables { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .table + .table::before { inset: 0 auto 0 -1.5rem; width: 2rem; height: auto; }
+  .equals { font-size: 3rem; line-height: .6; }
+  .total { height: 19.75rem; }
+  .total .t-number { margin-top: .25rem; font-size: 13rem; }
+  .readers { flex: none; height: 18rem; }
+  .foot { padding-block: 1.5rem 2rem; }
+  .three:not(.is-done) .foot .row { display: none; }
+}

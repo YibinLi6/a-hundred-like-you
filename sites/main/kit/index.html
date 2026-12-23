@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Run a desk of your own: A Hundred Like You</title>
+<meta name="description" content="Three clinics count together without showing each other a single row. Try it here, then try it with a file of your own. It never leaves your browser.">
+<meta name="theme-color" content="#4A1638">
+<link rel="icon" href="../ui/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="css/kit.css">
+<link rel="stylesheet" href="css/three.css">
+<link rel="stylesheet" href="css/own.css">
+<link rel="stylesheet" href="css/life.css">
+<link rel="stylesheet" href="css/noise.css">
+<link rel="stylesheet" href="css/ask.css">
+<link rel="stylesheet" href="css/contrast.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="btn skip" href="#main">Skip to the three clinics</a>
+
+<main id="main" tabindex="-1">
+  <section class="split three" id="three" aria-labelledby="page-title" data-three>
+    <header class="top"><h1 id="page-title">Run a desk of your own</h1><a href="../">A Hundred Like You</a><span>1 of 3</span></header>
+    <div class="inside">
+      <h2 class="t-poster">What stays</h2>
+      <p class="t-lead">Three eye clinics have asked their patients. Nobody else may see the answers.</p>
+      <ol class="rooms" data-rooms></ol>
+    </div>
+    <div class="outside">
+      <h2 class="t-poster">What leaves</h2>
+      <p class="t-lead" role="status" data-status data-trouble></p>
+      <div class="adding">
+        <ol class="tables" data-tables></ol>
+        <span class="equals" aria-hidden="true">=</span>
+        <div class="total" data-total>
+          <p class="t-number" data-number>?</p>
+          <p class="claim t-head">of 100 could read a newspaper</p>
+          <p class="t-body" data-detail></p>
+        </div>
+      </div>
+      <div class="readers" data-readers></div>
+    </div>
+    <div class="foot">
+      <p class="t-small">The clinics are made up. The arithmetic is real.</p>
+      <div class="row">
+        <a class="btn" href="#own">Now with your own file</a>
+        <button class="words" type="button" data-again>Start again</button>
+      </div>
+    </div>
+    <canvas aria-hidden="true" data-stage></canvas>
+    <p class="ears" role="status" data-aloud></p>
+  </section>
+
+  <section class="split own" id="own" aria-labelledby="own-title" data-own>
+    <div class="top"><p>Run a desk of your own</p><span>1 of 3</span></div>
+    <div class="inside">
+      <h2 class="t-poster" id="own-title" tabindex="-1" data-title>Your own file</h2>
+      <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden data-picker>
+      <div class="opening">
+        <p class="t-lead">A CSV with one row for each patient. This page counts it here and sends it nowhere.</p>
+        <div class="drop">
+          <p class="t-say" tabindex="-1" role="status" data-problem data-trouble>Drop it here.</p>
+          <button class="btn" type="button" data-choose>Choose a file</button>
+          <button class="words" type="button" data-messy>No file at hand? Take our messy one</button>
+        </div>
+      </div>
+      <div class="counting">
+        <div class="opened"><p class="t-lead" role="status" data-opened></p><button class="words" type="button" data-another>Take another file</button></div>
+        <ul class="notes" data-notes></ul>
+        <div class="choices-made" data-choices></div>
+        <div class="mine" data-mine></div>
+        <label class="clinic"><span class="t-label">What is your clinic called?</span><input type="text" value="My clinic" maxlength="60" autocomplete="organization" data-name></label>
+        <ul class="files" data-keep></ul>
+      </div>
+    </div>
+    <div class="outside">
+      <div class="in-view">
+        <h2 class="t-poster">What leaves</h2>
+        <p class="t-lead" role="status" data-leaves>Nothing yet.</p>
+        <ul class="files" data-give></ul>
+        <div class="proof" data-proof></div>
+        <div class="desks" data-desks></div>
+      </div>
+    </div>
+    <div class="foot"><a class="btn" href="#life">What it takes in real life</a></div>
+  </section>
+
+  <section class="split life" id="life" aria-labelledby="life-title" data-life>
+    <div class="top"><p>Run a desk of your own</p><span>2 of 3</span></div>
+    <div class="inside">
+      <h2 class="t-poster" id="life-title">In real life</h2>
+      <p class="t-lead" data-time data-trouble></p>
+      <div class="steps" role="tablist" aria-label="The seven steps" data-steps></div>
+      <div id="step" role="tabpanel" data-step>
+        <p class="t-lead" data-stays></p>
+        <pre class="code command" data-command></pre>
+        <pre class="code" data-output></pre>
+        <p class="took" data-seconds></p>
+      </div>
+    </div>
+    <div class="outside">
+      <div class="in-view">
+        <h2 class="t-poster">What leaves</h2>
+        <p class="t-lead" data-leaving></p>
+        <div class="crew" data-crew></div>
+        <p class="t-head who" data-who></p>
+      </div>
+    </div>
+    <div class="foot"><div class="row">
+      <a class="btn" href="outcome-desk-kit.zip" download>Get the kit</a>
+      <p>One small folder, free under the Apache 2.0 licence.<br>You need Node 22 or later, and nothing else.</p>
+    </div></div>
+  </section>
+
+  <section class="limits" id="limits" aria-labelledby="limits-title" data-limits>
+    <div class="outside">
+      <div class="top"><p>Run a desk of your own</p><span>2 of 3</span></div>
+      <h2 class="t-poster" id="limits-title">What it can't stop</h2>
+      <ul>
+        <li>
+          <div class="picture" data-picture="lie"></div>
+          <h3 class="t-sub">A desk can lie.</h3>
+          <p>Every table is signed, so you know whose it is. Nobody can see from outside whether its counts are true.</p>
+        </li>
+        <li>
+          <div class="picture" data-picture="others"></div>
+          <h3 class="t-sub">All the others can join forces.</h3>
+          <p>If they take their own tables out of the total, yours is left. If two desks stay out of it, only the sum of those two can be worked out.</p>
+        </li>
+        <li>
+          <div class="picture" data-picture="one"></div>
+          <h3 class="t-sub">A total can point at one person.</h3>
+          <p>Totals are exact. If a square holds one person, somebody who knows them could find their other answers. Larger regions, fewer traits and noise help.</p>
+        </li>
+        <li>
+          <div class="picture" data-picture="editions"></div>
+          <h3 class="t-sub">Two editions tell more than one.</h3>
+          <p>Take the old total from the new one, and what changed is left. If one person was added, it is that person. If one desk left, it is that desk.</p>
+        </li>
+      </ul>
+    </div>
+    <div class="inside">
+      <div>
+        <h3 class="t-head">Nobody outside the project has reviewed the code yet.</h3>
+        <p>Before real use, have it reviewed and ask your data protection officer.</p>
+      </div>
+      <p>The method is known. It is called secure aggregation, and <a href="https://doi.org/10.1145/3133956.3133982">a paper by Bonawitz and others</a> describes it. Our code for it is new. A second program of ours, written from the description alone, opens a desk's tables with that desk's keys and finds the right counts.</p>
+      <p>It all rests on the keys. False ones in the list would undo the hiding, so compare the list number. Whoever gets a desk's private file can uncover its tables, the old ones too. So could a large quantum computer, if anyone ever builds one.</p>
+    </div>
+  </section>
+
+  <section class="split noise" id="noise" aria-labelledby="noise-title" data-noise>
+    <div class="top"><p>Run a desk of your own</p><span>2 of 3</span></div>
+    <div class="inside">
+      <h2 class="t-poster" id="noise-title">Add noise</h2>
+      <p class="t-lead">Every clinic counts a few people too many or too few, at random. That makes single people harder to find in the total. It also blurs the answer.</p>
+      <div class="ask" data-people><h3 class="t-label">People in the group</h3></div>
+      <div class="ask" data-amount><h3 class="t-label">Noise</h3></div>
+      <p class="t-body hides" role="status" data-hides data-trouble></p>
+    </div>
+    <div class="outside">
+      <p class="t-lead">Say half of the group could do it. Then people read:</p>
+      <p class="range" role="status" data-range></p>
+      <p class="t-head">of 100 could do it</p>
+      <div class="blur" data-blur></div>
+      <ul class="bands" data-bands></ul>
+      <p class="t-head worth" data-worth></p>
+    </div>
+    <div class="foot">
+      <p>Noise does not protect a clinic from all the others together. The range is for one region, and a group with one square for each of five answers. More squares bring more noise. The guess is for our own data, with all the tables one person is in.</p>
+    </div>
+  </section>
+
+  <section class="split asking" id="ask" aria-labelledby="ask-title" data-ask>
+    <div class="top"><p>Run a desk of your own</p><span>3 of 3</span></div>
+    <div class="inside">
+      <h2 class="t-poster" id="ask-title">Ask a desk</h2>
+      <p class="t-lead">Agents on your site can ask ours. Try it here.</p>
+      <div class="whom">
+        <span class="t-label" aria-hidden="true">Ask</span>
+        <div data-whose></div>
+        <div class="either" data-one>
+          <span class="select hospital"><select id="whom" aria-label="Which hospital" data-whom></select></span>
+          <label class="t-label" for="what">about<span class="ears"> this goal or worry</span></label>
+          <span class="select"><select id="what" data-what></select></span>
+        </div>
+        <div class="either" data-all hidden>
+          <label class="t-label" for="words">this<span class="ears"> question, in your own words</span></label>
+          <textarea id="words" rows="3" maxlength="4000" data-words>My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?</textarea>
+        </div>
+      </div>
+      <button class="btn" type="button" data-ask-now>Ask</button>
+      <h3 class="t-label">The request, word for word</h3>
+      <p data-from></p>
+      <pre class="code" data-request></pre>
+      <p class="same" data-same></p>
+    </div>
+    <div class="outside">
+      <h2 class="t-poster">The reply</h2>
+      <pre class="code" data-reply></pre>
+      <p class="t-sub answer" role="status" data-answer data-trouble></p>
+      <p data-about-answer></p>
+      <div class="clerks" data-clerks></div>
+    </div>
+  </section>
+
+  <section class="add" id="add" aria-labelledby="add-title" data-add>
+    <h2 class="t-title" id="add-title">One address to add</h2>
+    <div class="address"><h3 class="t-label">All of England</h3><p data-england></p><button class="btn" type="button" data-copy="england">Copy<span class="ears"> the address for all of England</span></button></div>
+    <div class="address"><h3 class="t-label">Or one hospital<span data-desk-name></span></h3><p data-desk></p><button class="btn line" type="button" data-copy="desk">Copy<span class="ears"> the address of this hospital's desk</span></button></div>
+    <p class="ears" role="status" data-copied></p>
+    <div class="ways">
+      <div><h3 class="t-label">What your agent may ask</h3><p>What your visitor wants to know about a new hip or knee, word for word. What they say about the person counts too: what they can do now, disability, other illnesses, sex, how long it has been a problem, and whether they feel anxious or low.</p></div>
+      <div><h3 class="t-label">What it gets back</h3><p>Finished sentences: how many of a hundred, who they are, the likely range, what is not known, the limits, the source, and a link. If nobody was asked about it, it says so. A hospital's desk gives no number, only a link to it.</p></div>
+      <div><h3 class="t-label">Where it goes</h3><p>Into the .hocon file of your agents, under "tools". Give it a name under "link_labels". Then add its origin, such as <b data-origin></b>, to "allowed_peers" in agent-manifest.json. Your visitors are asked before the first call, and use their own AI.</p></div>
+    </div>
+    <p class="home"><a class="words" href="../">Back to A Hundred Like You</a></p>
+  </section>
+</main>
+<noscript><p class="strip">This page counts and hides in your browser, so it needs JavaScript. Please turn it on and load the page again.</p></noscript>
+</body>
+</html>

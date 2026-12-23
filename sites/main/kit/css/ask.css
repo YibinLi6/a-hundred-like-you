@@ -1,0 +1,40 @@
+/* "Ask our desks": your side sends, their side replies. */
+
+.asking { --wall: 47%; }
+.asking .t-lead { margin-top: .75rem; }
+.asking .inside { padding-bottom: 2.5rem; }
+.whom { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: .625rem 1rem; margin-top: 1.5rem; }
+.whom .switch button { padding-inline: .25rem; font-size: clamp(1.25rem, 1.75vw, 1.5625rem); text-align: center; }
+.either { display: contents; }
+.hospital { grid-column: -2; }
+.whom textarea { width: 100%; padding: .8rem 1rem; border: 0; background: var(--ink); color: var(--ground); font: 400 1.25rem/1.35 var(--text); field-sizing: content; min-height: 5.6rem; resize: vertical; }
+.asking .btn { margin-top: 1.25rem; }
+.asking h3 { margin-top: 1.75rem; }
+.asking h3 + p, .same { font-size: var(--t-small); line-height: 1.4; overflow-wrap: anywhere; }
+.same { margin-top: .625rem; }
+
+.asking .code { margin-top: .625rem; line-height: 1.38; }
+.asking .inside .code { color: var(--accent); font-weight: 700; }
+
+.asking .outside { display: flex; flex-direction: column; }
+.answer { margin-top: .875rem; }
+.answer + p { margin-top: .5rem; font-size: var(--t-small); line-height: 1.4; }
+.clerks { position: relative; flex: 1; min-height: 12.5rem; margin: .5rem calc(-1 * var(--side)) 0; }
+
+@media (max-width: 62rem) {
+  .whom { grid-template-columns: minmax(0, 1fr); gap: .375rem; }
+  .either label { margin-top: .75rem; }
+}
+
+/* Yellow is what you type. Here it is what you add to your own site. */
+.add { padding: 3.5rem var(--side) 2.5rem; background: #F9C22E; color: #1D1B2E; --ink: #1D1B2E; --ground: #F9C22E; --ring: #1D1B2E; }
+.address { display: grid; grid-template-columns: 22rem minmax(0, 1fr) auto; align-items: center; gap: .5rem 2rem; margin-top: 1.5rem; }
+.address h3 span { display: block; margin-top: .25rem; font: 400 var(--t-small)/1.35 var(--text); letter-spacing: 0; }
+.address p { font: 700 1.5rem/1.3 ui-monospace, Consolas, "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 2.5rem; margin-top: 2.5rem; }
+.ways p { margin-top: .5rem; font-size: var(--t-body); line-height: 1.4; }
+
+@media (max-width: 62rem) {
+  .address, .ways { grid-template-columns: minmax(0, 1fr); }
+  .address .btn { justify-self: start; }
+}

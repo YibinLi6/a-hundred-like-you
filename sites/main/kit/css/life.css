@@ -1,0 +1,49 @@
+/* "In real life": the commands on the dark side, what leaves and who does it on the pink one. */
+
+.life { --wall: 62%; }
+.life .t-lead { margin-top: .75rem; }
+.life .inside { padding-bottom: 1rem; }
+.life .foot { padding-bottom: 2.25rem; }
+
+.steps { display: flex; flex-wrap: wrap; gap: .25rem; margin: 1.25rem 0 0 -.75rem; }
+.steps button { min-height: var(--touch); padding: .75rem .75rem .875rem; font: 640 var(--t-label)/1.1 var(--display); letter-spacing: -.01em; }
+.steps button[aria-selected="true"] { background: var(--ink); color: var(--ground); }
+@media (hover: hover) { .steps button[aria-selected="false"]:hover { box-shadow: inset 0 0 0 var(--line) var(--ink); } }
+
+.life .code { margin-top: .875rem; }
+.life .command { font-weight: 700; color: var(--accent); }
+.life .command span { display: inline-block; }
+.life .command::before { content: "$ "; content: "$ " / ""; }
+.took { margin-top: .75rem; font-size: var(--t-small); }
+
+.life .outside .t-lead { min-height: 4.2em; }
+.crew { position: relative; flex: 1; margin-inline: calc(-1 * var(--side)); }
+.who { padding: 1rem 0 2rem; }
+
+@media (max-width: 62rem) {
+  .life .inside { padding-bottom: 2rem; }
+  .life .outside .t-lead { min-height: 0; }
+  .crew { flex: none; height: 15rem; }
+}
+
+/* What it does not protect: no wall here, everything is outside. */
+.limits { position: relative; }
+.limits .top { position: absolute; inset: 0 0 auto; }
+.limits .top span { padding: 1rem 0; }
+.limits > .outside { padding-block: 5.375rem 1.75rem; }
+.limits ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 2.5rem; margin-top: .75rem; }
+.limits li { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: .625rem; align-content: start; }
+.limits li p { font: 400 var(--t-body)/1.4 var(--text); }
+.picture { position: relative; height: 11rem; }
+.limits > .inside { display: grid; grid-template-columns: minmax(0, 1.05fr) repeat(2, minmax(0, 1fr)); gap: 1.25rem 3rem; padding-block: 1.75rem; }
+.limits > .inside p { font-size: var(--t-small); line-height: 1.45; }
+.limits > .inside h3 + p { margin-top: .625rem; }
+
+@media (max-width: 62rem) {
+  .limits .top { padding-top: .25rem; }
+  .limits > .outside { padding-top: 3.75rem; }
+  .limits ul { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+  .picture { height: 12rem; }
+  .limits > .inside { grid-template-columns: minmax(0, 1fr); }
+  .limits > .inside p { font-size: var(--t-body); }
+}
