@@ -2,7 +2,7 @@
   {
     "ref": "H01",
     "title": "After a new knee: signs that need a call at once",
-    "says": "Call 999 or go to A&E if it is suddenly hard to breathe, or if your chest hurts. Ask for an urgent GP appointment or call 111 if your leg throbs or cramps, or you have a fever or feel shivery. Do the same if the wound leaks, or if redness, swelling or pain in the knee gets worse or does not get better. Call 111 if the knee locks, gives way or can't take your weight. Don't drive to A&E yourself.",
+    "says": "Call 999 or go to A&E if it is suddenly hard to breathe, your chest hurts, or you think something is seriously wrong. Ask for an urgent GP appointment or call 111 if your leg throbs, cramps or swells more, or you have a fever or feel shivery. Do the same if the wound leaks, or if redness, swelling or pain in the knee gets worse or does not get better. Call 111 if the knee locks, gives way or can't take your weight. Don't drive to A&E yourself.",
     "joints": ["knee"],
     "goals": [],
     "situations": ["after"],
@@ -17,7 +17,8 @@
           "your heart is beating very fast, or you have passed out",
           "you are confused or not making sense, or your speech is slurred",
           "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)",
-          "you have a rash that does not fade when you press it"
+          "you have a rash that does not fade when you press it",
+          "you feel unwell and think that something is seriously wrong"
         ],
         "why": "It could be a blood clot in the lungs, or an infection that has spread. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you."
       },
@@ -33,6 +34,7 @@
         "call": "Ask for an urgent GP appointment or call 111",
         "if": [
           "your leg throbs or cramps",
+          "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)",
           "you have a high temperature, or you feel hot, cold or shivery",
           "the wound leaks or has pus coming out",
           "redness, soreness, swelling or pain in the knee gets worse or does not get better",
@@ -46,7 +48,8 @@
           "the knee locks, gives way or clicks painfully",
           "you can't move the knee or put any weight on it",
           "the knee is very painful, badly swollen or has changed shape",
-          "you have had a fall and are hurt or feel unwell"
+          "you have had a fall and are hurt or feel unwell",
+          "you have hit your head and take blood thinners"
         ],
         "why": "They can tell you where to get help. Call 111 too if you are not sure whether to call 999."
       }
@@ -59,9 +62,11 @@
     "also": [
       { "source": "NHS, Pulmonary embolism", "year": 2026, "url": "https://www.nhs.uk/conditions/pulmonary-embolism/", "basis": "official advice" },
       { "source": "NHS, DVT (deep vein thrombosis)", "year": 2026, "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/", "basis": "official advice" },
+      { "source": "NHS, Getting back to normal after surgery", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/having-surgery/recovery/", "basis": "official advice" },
       { "source": "NHS, Sepsis", "year": 2026, "url": "https://www.nhs.uk/conditions/sepsis/", "basis": "official advice" },
       { "source": "NHS, Knee pain", "year": 2023, "url": "https://www.nhs.uk/symptoms/knee-pain/", "basis": "official advice" },
       { "source": "NHS, Falls", "year": 2025, "url": "https://www.nhs.uk/conditions/falls/", "basis": "official advice" },
+      { "source": "NHS, Head injury and concussion", "year": 2025, "url": "https://www.nhs.uk/conditions/head-injury-and-concussion/", "basis": "official advice" },
       { "source": "NHS, When to call 999", "year": 2023, "url": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/", "basis": "official advice" }
     ],
     "ask": "Which number should I call, day or night, if something worries me after the operation?",
@@ -70,7 +75,7 @@
   {
     "ref": "H02",
     "title": "After a new hip: signs that need a call at once",
-    "says": "Call 999 or go to A&E if it is suddenly hard to breathe, or if your chest hurts. Do the same if you have very bad hip pain after a fall, or can no longer walk or put weight on the leg. Ask for an urgent GP appointment or call 111 if your hip or leg throbs or cramps, or you have a fever or feel shivery. Do that too if the wound leaks, or if redness, swelling or pain gets worse or does not get better. Don't drive to A&E yourself.",
+    "says": "Call 999 or go to A&E if it is suddenly hard to breathe, your chest hurts, or you think something is seriously wrong. Do the same if the hip suddenly hurts very badly and you can't stand on it, or if the leg suddenly looks shorter or turned. After a fall, very bad hip pain alone is enough. Ask for an urgent GP appointment or call 111 if your hip or leg throbs, cramps or swells more, or you have a fever. Do that too if the wound leaks, or redness or pain gets worse. Don't drive to A&E yourself.",
     "joints": ["hip"],
     "goals": [],
     "situations": ["after"],
@@ -83,14 +88,17 @@
           "it is suddenly hard to breathe, or you are breathing very fast",
           "your chest or upper back hurts",
           "your heart is beating very fast, or you have passed out",
+          "your new hip suddenly hurts very badly, with or without a fall, and you can't move it or stand on it",
+          "your leg suddenly looks shorter, or turned in or out",
+          "you can no longer walk or put weight on the leg, even without a fall",
+          "you have very bad hip pain after a fall or an injury",
+          "your hip or leg tingles or has lost feeling after a fall or an injury",
           "you are confused or not making sense, or your speech is slurred",
           "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)",
           "you have a rash that does not fade when you press it",
-          "you have very bad hip pain after a fall or an injury",
-          "you can no longer walk or put weight on the leg, even without a fall",
-          "your hip or leg tingles or has lost feeling after a fall or an injury"
+          "you feel unwell and think that something is seriously wrong"
         ],
-        "why": "It could be a blood clot in the lungs, an infection that has spread or a broken bone. Or the new hip may have slipped out of place, and then the leg may suddenly look shorter or turned to one side. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you."
+        "why": "It could be a blood clot in the lungs or an infection that has spread. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you."
       },
       {
         "call": "Call 999",
@@ -104,10 +112,11 @@
         "call": "Ask for an urgent GP appointment or call 111",
         "if": [
           "your hip or leg throbs or cramps",
+          "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)",
           "you have a high temperature, or you feel hot, cold or shivery",
           "the wound leaks or has pus coming out",
           "redness, soreness, swelling or pain in the hip or leg gets worse or does not get better",
-          "very bad hip pain starts suddenly, without a fall or an injury",
+          "very bad hip pain starts suddenly, but you can still stand and walk",
           "your hip is swollen and hot, or the skin around it changes colour",
           "you are coughing up blood"
         ],
@@ -117,6 +126,7 @@
         "call": "Call 111",
         "if": [
           "you have had a fall and are hurt or feel unwell",
+          "you have hit your head and take blood thinners",
           "you are not sure whether to call 999"
         ],
         "why": "They can tell you where to get help."
@@ -130,10 +140,13 @@
     "also": [
       { "source": "NHS, Pulmonary embolism", "year": 2026, "url": "https://www.nhs.uk/conditions/pulmonary-embolism/", "basis": "official advice" },
       { "source": "NHS, DVT (deep vein thrombosis)", "year": 2026, "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/", "basis": "official advice" },
+      { "source": "NHS, Getting back to normal after surgery", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/having-surgery/recovery/", "basis": "official advice" },
       { "source": "NHS, Sepsis", "year": 2026, "url": "https://www.nhs.uk/conditions/sepsis/", "basis": "official advice" },
       { "source": "NHS, Hip pain in adults", "year": 2025, "url": "https://www.nhs.uk/symptoms/hip-pain/", "basis": "official advice" },
-      { "source": "NHS, Falls", "year": 2025, "url": "https://www.nhs.uk/conditions/falls/", "basis": "official advice" },
+      { "source": "NHS, Broken hip", "year": 2026, "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" },
       { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "NHS, Falls", "year": 2025, "url": "https://www.nhs.uk/conditions/falls/", "basis": "official advice" },
+      { "source": "NHS, Head injury and concussion", "year": 2025, "url": "https://www.nhs.uk/conditions/head-injury-and-concussion/", "basis": "official advice" },
       { "source": "NHS, When to call 999", "year": 2023, "url": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/", "basis": "official advice" }
     ],
     "ask": "Which number should I call, day or night, if something worries me after the operation?",
@@ -165,14 +178,14 @@
   {
     "ref": "H04",
     "title": "If you live alone, plan the first days early",
-    "says": "The NHS says it is good to have an adult there to help for at least 24 hours after the operation. One NHS trust we read asks for a few days, so tell your hospital early that you live alone. If you need care at home to get better, it can be free for up to 6 weeks.",
+    "says": "The NHS says it is good to have an adult there to help for at least 24 hours after the operation. One NHS trust we read asks for someone overnight and for a few days, so tell your hospital early that you live alone. If you need care at home to get better, it can be free for up to 6 weeks.",
     "joints": ["knee", "hip"],
     "goals": [],
     "situations": ["alone", "before"],
     "when": "before",
     "topics": ["living alone", "on my own", "by myself", "nobody", "empty house", "alarm"],
     "appliesTo": "People in England who will go home to an empty house after a new knee or hip.",
-    "limits": "Hospitals differ, and yours comes first. The 24 hours are meant for after a general anaesthetic or an epidural. Free care depends on a check of what you need. A personal alarm can call help if you fall, but you may have to pay for it.",
+    "limits": "Hospitals differ, and yours comes first. The 24 hours are for after a general anaesthetic or an epidural. With a spinal injection you may need someone too, so ask. Free care depends on a check of what you need. A personal alarm can call help if you fall, but it may cost money.",
     "source": "NHS, After surgery",
     "url": "https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/",
     "basis": "official advice",
@@ -209,14 +222,14 @@
   {
     "ref": "H06",
     "title": "On your feet early, and out of hospital within days",
-    "says": "Staff help you walk soon after the operation, with crutches or a frame. The NHS says people usually go home after 1 to 4 days, once they can get around safely. Before you leave, find out whom to call if something worries you.",
+    "says": "Staff help you walk soon after the operation, with crutches or a frame. The NHS says people usually go home after 1 to 3 days with a new hip, and after 1 to 4 with a new knee. Before you leave, find out whom to call if something worries you.",
     "joints": ["knee", "hip"],
     "goals": ["knee-walk", "hip-walk", "knee-stand", "hip-stand", "knee-readmitted", "hip-readmitted"],
     "situations": ["after"],
     "when": "first days",
     "topics": ["hospital stay", "going home", "discharge", "crutches", "frame", "how long in hospital"],
     "appliesTo": "People in England who are fit enough and whose operation went well.",
-    "limits": "Some people go home the same day, and some stay longer. It depends on your health and on the help you have at home.",
+    "limits": "You need to get around safely first. Some people go home the same day, and some stay longer. It depends on your health and on the help you have at home.",
     "source": "NHS, Recovering from a knee replacement",
     "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/",
     "basis": "official advice",
@@ -280,11 +293,12 @@
     "when": "first days",
     "topics": ["painkillers", "tablets", "medicine", "morphine", "codeine", "allergy", "allergic", "side effects"],
     "appliesTo": "People who go home with painkillers after a new knee or hip.",
-    "limits": "Never take more than the label says. Don't drive if a medicine makes you sleepy. Call 999 if your lips, mouth or throat suddenly swell, or if you struggle to breathe.",
+    "limits": "Never take more than the label says. Cold and flu medicines can contain paracetamol too, so read the label and don't take both. Don't drive if a medicine makes you sleepy. Call 999 if your lips, mouth or throat suddenly swell, or if you struggle to breathe.",
     "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement",
     "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery",
     "basis": "official advice",
     "also": [
+      { "source": "NHS, Paracetamol for adults", "year": 2026, "url": "https://www.nhs.uk/medicines/paracetamol-for-adults/", "basis": "official advice" },
       { "source": "NHS, General anaesthetic", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/general-anaesthesia/", "basis": "official advice" },
       { "source": "NHS, Codeine", "year": 2026, "url": "https://www.nhs.uk/medicines/codeine/", "basis": "official advice" },
       { "source": "NHS, Anaphylaxis", "year": 2023, "url": "https://www.nhs.uk/conditions/anaphylaxis/", "basis": "official advice" }
@@ -320,22 +334,25 @@
   {
     "ref": "H11",
     "title": "Blood clots and bleeding: what to do and when to call",
-    "says": "Move early, and wear the tight stockings and take the blood thinners for as long as the hospital says. If your leg throbs or cramps, or the swelling gets worse, ask for an urgent GP appointment or call 111. If you bleed a lot or again and again, call 111 or go to A&E.",
+    "says": "Move early, and use the tight stockings and blood thinners for as long as the hospital says. If it is suddenly hard to breathe or your chest hurts, call 999 or go to A&E. If your leg throbs, cramps or swells more, ask for an urgent GP appointment or call 111. Call 111 or go to A&E if you bleed a lot or often, can't stop a bleed, have black poo or hit your head.",
     "joints": ["knee", "hip"],
     "goals": ["knee-bleeding", "hip-bleeding", "knee-readmitted", "hip-readmitted"],
     "situations": ["after"],
     "when": "weeks 1 to 2",
     "topics": ["clot", "clots", "stockings", "blood thinner", "thinners", "injections", "calf", "swollen", "bleeding"],
     "appliesTo": "People in England in the first weeks after a new knee or hip.",
-    "limits": "Not everyone gets stockings or blood thinners, and hospitals differ on how long. If you forget a dose, read the leaflet or ask a pharmacist.",
+    "limits": "The advice about your head is for people who take blood thinners. If you fell and may have hurt your head, call 999. Not everyone gets stockings or blood thinners, and hospitals differ on how long. If you forget a dose, read the leaflet or ask a pharmacist.",
     "source": "NHS, After surgery",
     "url": "https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/",
     "basis": "official advice",
     "also": [
       { "source": "NHS, Complications of a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/", "basis": "official advice" },
+      { "source": "NHS, Pulmonary embolism", "year": 2026, "url": "https://www.nhs.uk/conditions/pulmonary-embolism/", "basis": "official advice" },
       { "source": "NHS, DVT (deep vein thrombosis)", "year": 2026, "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/", "basis": "official advice" },
       { "source": "NHS, Anticoagulant medicines", "year": 2024, "url": "https://www.nhs.uk/medicines/anticoagulants/", "basis": "official advice" },
       { "source": "NHS, Side effects of anticoagulant medicines", "year": 2024, "url": "https://www.nhs.uk/medicines/anticoagulants/side-effects/", "basis": "official advice" },
+      { "source": "NHS, Head injury and concussion", "year": 2025, "url": "https://www.nhs.uk/conditions/head-injury-and-concussion/", "basis": "official advice" },
+      { "source": "NHS, Falls", "year": 2025, "url": "https://www.nhs.uk/conditions/falls/", "basis": "official advice" },
       { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" }
     ],
     "ask": "How will you protect me from blood clots, for how long, and when should I call?",
@@ -387,7 +404,7 @@
   {
     "ref": "H14",
     "title": "Swelling and bruising: what is normal",
-    "says": "Pain, bruising and swelling are normal at first, and some swelling can last for months. It should go down when you rest with your leg up. If it doesn't, or if it gets worse or your calf hurts, ask for an urgent GP appointment or call 111.",
+    "says": "Pain, bruising and swelling are normal at first, and some swelling can last for months. It should go down when you rest with your leg up. If it doesn't, or if it gets worse or your calf hurts, ask for an urgent GP appointment or call 111. If it is suddenly hard to breathe, or your chest hurts, call 999 or go to A&E.",
     "joints": ["knee", "hip"],
     "goals": ["knee-pain", "hip-pain"],
     "situations": ["after"],
@@ -401,6 +418,7 @@
     "also": [
       { "source": "NHS, Complications of a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/", "basis": "official advice" },
       { "source": "NHS, Complications of a hip replacement", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/", "basis": "official advice" },
+      { "source": "NHS, Pulmonary embolism", "year": 2026, "url": "https://www.nhs.uk/conditions/pulmonary-embolism/", "basis": "official advice" },
       { "source": "North Bristol NHS Trust, Preparation for your short stay knee replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement", "basis": "official advice" }
     ],
     "ask": "How much pain and swelling is normal, and when should I call you?",
@@ -409,7 +427,7 @@
   {
     "ref": "H15",
     "title": "Trouble passing water, or constipation",
-    "says": "Ask for an urgent GP appointment or call 111 if you can't pass water, if it hurts, or if there is blood in it. If someone also gets confused or very sleepy, call 999 or go to A&E. Strong painkillers can block you up, so drink plenty of water, keep moving and ask about a laxative.",
+    "says": "If you can't pass water at all, call 111 straight away. If it hurts to pass water, or there is blood in it, ask for an urgent GP appointment or call 111. If you also get confused or very sleepy, call 999 or go to A&E. Strong painkillers can block you up, so drink plenty of water, keep moving and ask about a laxative.",
     "joints": ["knee", "hip"],
     "goals": ["knee-urine", "hip-urine"],
     "situations": ["after"],
@@ -438,13 +456,15 @@
     "when": "weeks 1 to 2",
     "topics": ["bend", "bending", "cross", "legs", "precautions", "rules", "dislocation", "low chair", "socks", "shoes"],
     "appliesTo": "People in England with a new hip.",
-    "limits": "The rules are meant to keep the new hip from slipping out of place while it heals. Research has not settled how much they help.",
+    "limits": "The rules are meant to keep the new hip from slipping out of place while it heals. Research has not settled how much they help. If the leg suddenly looks shorter or turned, or you can't stand on it, call 999 or go to A&E.",
     "source": "NHS, Recovering from a hip replacement",
     "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/",
     "basis": "official advice",
     "also": [
       { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
-      { "source": "Arthritis UK, Hip replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/", "basis": "official advice" }
+      { "source": "Arthritis UK, Hip replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/", "basis": "official advice" },
+      { "source": "NHS, Hip pain in adults", "year": 2025, "url": "https://www.nhs.uk/symptoms/hip-pain/", "basis": "official advice" },
+      { "source": "NHS, Broken hip", "year": 2026, "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" }
     ],
     "ask": "Which movements should I avoid, for how long, and what if I forget once?",
     "checked": "2026-12-23"
@@ -564,7 +584,7 @@
   {
     "ref": "H22",
     "title": "How long it takes, and when to ask for more help",
-    "says": "Getting over a new hip can take several months, and a new knee can take longer. You usually have a check-up about 6 to 12 weeks after the operation. If pain, a limp or trouble with daily tasks stays or gets worse, tell your GP or therapist.",
+    "says": "Getting over a new hip can take several months, and a new knee can take longer. You usually have a check-up about 6 to 12 weeks after the operation. If pain gets worse, or in the first weeks does not get better, ask for an urgent GP appointment or call 111. Later, tell your GP or therapist if pain, a limp or trouble with daily tasks does not go away.",
     "joints": ["knee", "hip"],
     "goals": ["knee-better", "hip-better", "knee-result", "hip-result", "knee-again", "hip-again", "knee-limp", "hip-limp", "knee-pain", "hip-pain"],
     "situations": ["after"],
@@ -577,6 +597,8 @@
     "basis": "official advice",
     "also": [
       { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" },
+      { "source": "NHS, Complications of a hip replacement", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/", "basis": "official advice" },
+      { "source": "NHS, Complications of a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/", "basis": "official advice" },
       { "source": "NICE guideline NG157", "year": 2020, "url": "https://www.nice.org.uk/guidance/ng157/chapter/Recommendations", "basis": "official advice" }
     ],
     "ask": "How will we know that I am on track, and what do we do if I'm not?",

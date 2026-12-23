@@ -60,12 +60,16 @@ test("the recovery cards cover the situations and the tasks at home", () => {
 test("each joint has one urgent card, with the signs and the numbers of nhs.uk", () => {
   const needed = {
     999: [/hard to breathe/, /chest/, /passed out/, /confused/, /fallen/, /head, neck, back or hip/],
-    "999 or go to A&E": [/hard to breathe/, /chest/, /slurred/, /blue, pale or blotchy/, /rash that does not fade/],
-    "urgent GP appointment or call 111": [/throbs or cramps/, /high temperature/, /hot, cold or shivery/, /wound leaks/, /pus/, /gets worse or does not get better/, /coughing up blood/],
+    "999 or go to A&E": [/hard to breathe/, /chest/, /slurred/, /blue, pale or blotchy/, /rash that does not fade/, /something is seriously wrong/],
+    "urgent GP appointment or call 111": [/throbs or cramps/, /one leg, often the calf, swells .* hot, .* red, blue or darker/, /high temperature/, /hot, cold or shivery/, /wound leaks/, /pus/, /gets worse or does not get better/, /coughing up blood/],
+    111: [/hit your head and take blood thinners/],
   };
   const ofJoint = {
     knee: { 111: [/gives way/, /locks/, /put any weight on it/, /changed shape/] },
-    hip: { "999 or go to A&E": [/walk or put weight on the leg/, /hip pain after a fall or an injury/, /lost feeling/], "urgent GP appointment or call 111": [/pain starts suddenly/, /swollen and hot/] },
+    hip: {
+      "999 or go to A&E": [/suddenly hurts very badly, with or without a fall/, /leg suddenly looks shorter, or turned/, /walk or put weight on the leg/, /hip pain after a fall or an injury/, /lost feeling/],
+      "urgent GP appointment or call 111": [/pain starts suddenly, but you can still stand and walk/, /swollen and hot/],
+    },
   };
   for (const joint of JOINTS) {
     const [card, ...others] = urgentFor(joint);
@@ -81,7 +85,30 @@ test("each joint has one urgent card, with the signs and the numbers of nhs.uk",
 
 test("a cough with blood and a fever never lead to a slower call than a leg that throbs", () => {
   const calls = (card, sign) => card.signs.filter((group) => group.if.some((line) => sign.test(line))).map((group) => group.call);
-  for (const card of JOINTS.flatMap(urgentFor)) for (const sign of [/blood/, /temperature/]) assert.deepEqual(calls(card, sign), calls(card, /throbs/), card.ref);
+  for (const card of JOINTS.flatMap(urgentFor)) for (const sign of [/coughing up blood/, /temperature/]) assert.deepEqual(calls(card, sign), calls(card, /throbs/), card.ref);
+});
+
+test("a new hip that may have slipped out of place never waits for a GP", () => {
+  const [hip] = urgentFor("hip");
+  const slower = hip.signs.filter(({ call }) => !call.includes("999")).flatMap((group) => group.if);
+  for (const sign of slower) if (/very bad|suddenly|shorter|turned/.test(sign)) assert.match(sign, /you can still stand and walk/, `"${sign}" can mean a slipped hip`);
+});
+
+test("a card names the call that can't wait for its topic", () => {
+  // A clot in the leg can reach the lungs, so a card about one of them names the signs of the other.
+  const lungs = /\bcall 999 or go to A&E if [^.]*hard to breathe[^.]*chest|hard to breathe[^.]*chest[^.]*\bcall 999 or go to A&E\b/i;
+  const soonest = {
+    clot: lungs,
+    swelling: lungs,
+    bleeding: /\bcall 111 or go to A&E if [^.]*can't stop a bleed[^.]*black poo[^.]*hit your head/i,
+    bladder: /can't pass water at all, call 111 straight away/i,
+    dislocation: /\b999 or go to A&E\b.*leg suddenly looks shorter or turned|leg suddenly looks shorter or turned.*\b999 or go to A&E\b/i,
+  };
+  for (const [topic, needed] of Object.entries(soonest)) {
+    const about = recovery.cards.filter(({ topics }) => topics.includes(topic));
+    assert.ok(about.length > 0, `no recovery card is about "${topic}"`);
+    for (const { ref, says, limits } of about) assert.match(`${says} ${limits}`, needed, `${ref} is about "${topic}"`);
+  }
 });
 
 test("the main page finds evidence for every goal, and a card that names the goal comes first", () => {

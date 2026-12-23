@@ -231,7 +231,7 @@ call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `
 ## Cards (`cards.json` at the evidence and recovery desks)
 
 ```json
-{ "ref": "E01", "title": "One kneeling lesson helped after a partial new knee", "says": "Two or three plain sentences.",
+{ "ref": "E01", "title": "One kneeling lesson helped after a partial new knee", "says": "Two or three plain sentences. A card that says whom to call may have four, an urgent one six.",
   "joints": ["knee"], "goals": ["knee-kneel"], "situations": ["after"],
   "appliesTo": "whom it was tried on", "limits": "what it does not show",
   "kind": "randomised trial", "people": 60, "treated": 30, "year": 2008, "strength": "one small trial",

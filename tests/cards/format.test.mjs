@@ -18,9 +18,14 @@ const BASES = ["full text", "abstract", "official advice", "our own search"];
 const WHEN = ["before", "first days", "weeks 1 to 2", "weeks 2 to 6", "weeks 6 to 12", "later", "urgent"];
 const SITUATIONS = ["alone", "stairs at home", "carer", "working", "driving", "before", "after"];
 
-/** The most characters a field may have. The urgent cards may say more. */
+/** The most characters a field may have, and the most sentences in `says`. */
 const ROOM = { title: 70, says: 330, appliesTo: 200, limits: 300, ask: 200, source: 80, strength: 45 };
-const URGENT = { ...ROOM, says: 450 };
+const SENTENCES = 3;
+/** Whom to call is never cut, so a card that says it may use more. The pages draw the urgent cards from their signs. */
+const roomFor = ({ when, says }) => {
+  if (when === "urgent") return [{ ...ROOM, says: 500 }, SENTENCES + 3];
+  return /\b(?:999|111)\b/.test(says) ? [{ ...ROOM, says: 380 }, SENTENCES + 1] : [ROOM, SENTENCES];
+};
 /** A trial with fewer people is called small. */
 const SMALL = 150;
 
@@ -58,14 +63,14 @@ test("fields that hold one of a few values hold one of those", () => {
 
 test("the texts fit the room they have", () => {
   for (const card of cards) {
-    const urgent = card.when === "urgent";
-    for (const [field, most] of Object.entries(urgent ? URGENT : ROOM)) {
+    const [room, most] = roomFor(card);
+    for (const [field, characters] of Object.entries(room)) {
       if (card[field] === undefined) continue;
       assert.equal(card[field], card[field].trim());
-      assert.ok(card[field].length > 0 && card[field].length <= most, `${card.ref} ${field} has ${card[field].length} characters, and ${most} fit`);
+      assert.ok(card[field].length > 0 && card[field].length <= characters, `${card.ref} ${field} has ${card[field].length} characters, and ${characters} fit`);
     }
     const sentences = sentencesOf(card.says).length;
-    assert.ok(sentences >= 2 && sentences <= (urgent ? 5 : 3), `${card.ref} says ${sentences} sentences`);
+    assert.ok(sentences >= 2 && sentences <= most, `${card.ref} says ${sentences} sentences`);
   }
 });
 

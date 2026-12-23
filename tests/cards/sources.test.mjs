@@ -55,6 +55,17 @@ test("every number on a card stands in the notes, on the side of the source", ()
   }
 });
 
+test("a range in the official advice stands in the notes as the same range, for the same joint", () => {
+  // Knees and hips have pages of their own, and "1 to 4 days" for the one can be wrong for the other.
+  const RANGE = /\b(\d+ to \d+)\b(?:(?: \w+)? (?:with|after) a new (hip|knee))?/g;
+  for (const { desk, card, section } of everyCard) if (desk === "recovery") {
+    const notes = aboutSources(section.text);
+    for (const [, range, joint] of `${card.says} ${card.limits}`.matchAll(RANGE)) {
+      assert.match(notes, new RegExp(`\\b${range}\\b${joint ? `[\\w ]* for ${joint}s` : ""}`), `${card.ref}: "${range}"${joint ? ` for a new ${joint}` : ""}`);
+    }
+  }
+});
+
 test("where a card speaks of a trial, the notes say that the groups were drawn by lot", () => {
   for (const { card: { ref, kind, strength = "" }, section } of everyCard) {
     if (kind === "randomised trial") assert.match(aboutSources(section.text), /\bby lot\b/, ref);
