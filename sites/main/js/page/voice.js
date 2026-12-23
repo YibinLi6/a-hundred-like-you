@@ -123,35 +123,43 @@ export function openVoice(page, { base, saved = null }) {
       urgent.open(turn.urgent);
       return;
     }
-    if (!turn.came) return page.afterTurn(turn);
-    if (turn.ok && turn.came.length) guide.show(turn.parts, { ways: [toCards(turn.came)] });
+    const { came, parts } = turn;
+    if (!came) return page.afterTurn(turn);
+    if (!turn.ok || !came.length) return;
+    const everybody = came.length === turn.asked;
+    guide.show(everybody ? inTitles(came) : parts, { whole: everybody, ways: [toCards(came.flatMap(({ refs }) => refs))] });
   }
 
-  let came = null; // the references that desks send while the guide asks what it offered
+  let replies = null; // what the desks send while the guide asks what it offered: [{ site, request, refs }]
 
   /**
    * Asks what the guide offered. The visitor is reading an answer meanwhile and stays there. What comes
    * back is said where the guide speaks, with a way to the cards.
    */
   function askOffered(ids) {
-    const saying = whileAsking(agents.offers.filter(({ id }) => ids.includes(id)));
-    guide.send("", { saying, with: async (words, options) => {
-      came = [];
+    const asked = agents.offers.filter(({ id }) => ids.includes(id));
+    guide.send("", { saying: whileAsking(asked), with: async (words, options) => {
+      replies = [];
       const turn = await agents.ask(ids, options);
-      const refs = came;
-      came = null;
-      return { ...turn, came: refs };
+      // In the order they stood in the offer, whoever was the first to answer.
+      const came = asked.flatMap(({ request }) => replies.find((one) => one.request === request) ?? []);
+      replies = null;
+      return { ...turn, came, asked: asked.length };
     } });
   }
+
+  /** What each of them found, by the title of its first card. Longer words would hide what the second one says. */
+  const inTitles = (came) => came.flatMap(({ site: { name, short = name }, refs: [ref] }, i) =>
+    [{ type: "text", text: `${i > 0 ? " " : ""}${short} says: ` }, { type: "card", ref }, { type: "text", text: "." }]);
 
   const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? "See the card" : `See the ${refs.length} cards`);
 
   // What a desk sent comes on stage. Its own words are in the list of who was asked.
-  agents.on("partner-reply", ({ shown = [] }) => {
+  agents.on("partner-reply", ({ site, request, shown = [] }) => {
     const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
     if (refs.length === 0) return;
     page.brought = [...new Set([...page.brought, ...refs])];
-    if (came) came.push(...refs.filter((ref) => !came.includes(ref)));
+    if (replies) replies.push({ site, request, refs });
     else page.show(refs);
   });
 
