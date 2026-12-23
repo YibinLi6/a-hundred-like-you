@@ -1,8 +1,9 @@
 // The way in without typing: a picture for each thing people were asked about.
 
 import { el, fill } from "../../ui/dom.js";
+import { t } from "../../ui/translate.js";
 import { colours, person } from "./figures.js";
-import { fromMe } from "./wording.js";
+import { fromMe, MY_JOINT } from "./wording.js";
 
 const MOST = 6;
 
@@ -12,27 +13,27 @@ export function pictures(page) {
   const title = el("h1", { class: "t-say", id: "pictures-title", tabindex: "-1" });
   const note = el("p", { role: "status" });
   const grid = el("div", { class: "tiles", role: "group", "aria-labelledby": "pictures-title" });
-  const joints = el("div", { class: "switch across", role: "group", "aria-label": "Which joint?" },
+  const joints = el("div", { class: "switch across", role: "group", "aria-label": t`Which joint?` },
     ["knee", "hip"].map((joint) => el("button", { type: "button", dataset: { joint }, onClick: () => visit.setJoint(joint) })));
-  const go = el("button", { class: "btn", type: "button", onClick: () => (chosen().length ? page.goOn() : say("Tap at least one picture first.")) }, "Go on");
+  const go = el("button", { class: "btn", type: "button", onClick: () => (chosen().length ? page.goOn() : say(t`Tap at least one picture first.`)) }, t`Go on`);
   fill(section, el("div", { class: "head" }, title, joints), grid, el("div", { class: "foot" }, go, note));
 
   const goalFor = (id) => visit.goals.find((goal) => goal.question === id && goal.state !== "dropped");
   const chosen = () => visit.goals.filter((goal) => goal.question && goal.state !== "dropped");
-  const say = (text) => { note.textContent = text; };
-  const says = () => (page.whose ? `Tap what your ${page.whose} wants to do again` : "Tap what you want to do again");
+  const say = (text) => fill(note, text);
+  const says = () => (page.whose ? t`Tap what your ${t(page.whose)} wants to do again` : t`Tap what you want to do again`);
 
   function toggle(id) {
     const goal = goalFor(id);
     if (goal) visit.drop(goal.id);
     else if (chosen().length < MOST) visit.add(id);
-    else say(`That makes ${MOST}, which is enough for one visit. Tap one of them again to take it out.`);
+    else say(t`That makes ${MOST}, which is enough for one visit. Tap one of them again to take it out.`);
   }
 
   function tiles(joint) {
     const goals = visit.catalogue.questions.filter((question) => question.joint === joint && question.kind === "goal");
     return goals.map((goal) => el("button", { class: "tile", type: "button", dataset: { id: goal.id }, style: colours(goal.scene), onClick: () => toggle(goal.id) },
-      el("span", {}, goal.name), person(goal, { size: 190 })));
+      el("span", {}, t(goal.name)), person(goal, { size: 190 })));
   }
 
   function draw() {
@@ -41,14 +42,14 @@ export function pictures(page) {
       grid.dataset.joint = joint;
       fill(grid, tiles(joint));
     }
-    title.textContent = says();
+    fill(title, says());
     for (const button of joints.children) {
-      button.textContent = fromMe(`My ${button.dataset.joint}`, page.whose);
+      fill(button, fromMe(MY_JOINT[button.dataset.joint], page.whose));
       button.setAttribute("aria-pressed", String(button.dataset.joint === joint));
     }
     for (const tile of grid.children) tile.setAttribute("aria-pressed", String(Boolean(goalFor(tile.dataset.id))));
     const count = chosen().length;
-    say(count ? `${count} chosen, up to ${MOST}.` : `Choose up to ${MOST}.`);
+    say(count ? t`${count} chosen, up to ${MOST}.` : t`Choose up to ${MOST}.`);
   }
 
   let watching = null;

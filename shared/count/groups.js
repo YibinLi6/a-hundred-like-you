@@ -2,6 +2,8 @@
 // again". The catalogue has the answers as a visitor taps them, about today. Here they are put the
 // way you talk about other people, before their operation.
 
+import { inEnglish, piecesInEnglish, t } from "../ui/translate.js";
+
 /** What people could do or felt before, by goal and by their answer from 0 (worst) to 4 (best). */
 const BEFORE = {
   kneel: difficulty("kneel down and get up again"),
@@ -71,22 +73,26 @@ const FELT = { yes: "felt anxious or low", no: "did not feel anxious or low" };
 const HAD_IT = { yes: "had had the problem for six years or more", no: "had had the problem for up to five years" };
 const CONDITIONS = { 0: "no other health condition", 1: "one other health condition", "2+": "two or more other health conditions" };
 
-/** Describes the people of one step of an answer. Without traits they are simply "people". */
-export const describeGroup = (question, step) => inOne(groupParts(question, step));
+/** Words for one thing that is known about these people. */
+const known = (trait, words) => ({ trait, text: t(words) });
 
 /**
- * The same description in pieces: strings, and { trait, text } for each thing that is known about
- * these people, such as { trait: "sex", text: "women" }.
+ * Describes the people of one step of an answer. Without traits they are simply "people". In the
+ * sentence, each thing that is known about them is { trait, text }, such as { trait: "sex", text: "women" }.
  */
-export function groupParts(question, { match }) {
-  const noun = NOUN[match.sex] ? { trait: "sex", text: NOUN[match.sex] } : "people";
+export function groupOf(question, { match }) {
+  const people = withWhat(NOUN[match.sex] ? known("sex", NOUN[match.sex]) : t`people`, match);
   const acts = { now: match.now && before(question)[match.now], anxious: FELT[match.anxious], long: HAD_IT[match.long] };
-  const who = Object.entries(acts).filter(([, text]) => text).flatMap(([trait, text], i) => [i === 0 ? " who " : " and ", { trait, text }]);
-  return [noun, ...withWhat(match), ...who, ...(who.length > 0 ? [" before the operation"] : [])];
+  const told = Object.entries(acts).filter(([, words]) => words).map(([trait, words]) => known(trait, words));
+  if (told.length === 0) return people;
+  return t`${people} who ${told.reduce((all, one) => t`${all} and ${one}`)} before the operation`;
 }
 
-/** The words of a text that comes in pieces. */
-export const inOne = (parts) => parts.map((part) => part.text ?? part).join("");
+/** The same as plain English text. */
+export const describeGroup = (question, step) => inEnglish(groupOf(question, step));
+
+/** The same in pieces: strings, and { trait, text } for each thing that is known. */
+export const groupParts = (question, step) => piecesInEnglish(groupOf(question, step));
 
 function before({ id, joint }) {
   const phrases = BEFORE[id.slice(id.indexOf("-") + 1)];
@@ -94,12 +100,12 @@ function before({ id, joint }) {
   return phrases[joint] ?? phrases;
 }
 
-/** Disability and other conditions in one breath: "with a disability but no other health condition". */
-function withWhat({ disability, conditions }) {
-  const others = conditions && { trait: "conditions", text: CONDITIONS[conditions] };
-  const disabled = (text) => ({ trait: "disability", text });
-  if (!disability) return others ? [" with ", others] : [];
-  if (!others) return disability === "yes" ? [" with ", disabled("a disability")] : [" ", disabled("without a disability")];
-  if (disability === "yes") return [" with ", disabled("a disability"), conditions === "0" ? " but " : " and ", others];
-  return conditions === "0" ? [" with ", disabled("no disability"), " and ", others] : [" with ", others, " but ", disabled("no disability")];
+/** Disability and other conditions in one breath: "women with a disability but no other health condition". */
+function withWhat(people, { disability, conditions }) {
+  const others = conditions && known("conditions", CONDITIONS[conditions]);
+  const disabled = (words) => known("disability", words);
+  if (!disability) return others ? t`${people} with ${others}` : t`${people}`;
+  if (!others) return disability === "yes" ? t`${people} with ${disabled("a disability")}` : t`${people} ${disabled("without a disability")}`;
+  if (disability === "yes") return conditions === "0" ? t`${people} with ${disabled("a disability")} but ${others}` : t`${people} with ${disabled("a disability")} and ${others}`;
+  return conditions === "0" ? t`${people} with ${disabled("no disability")} and ${others}` : t`${people} with ${others} but ${disabled("no disability")}`;
 }

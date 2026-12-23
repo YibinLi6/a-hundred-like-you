@@ -6,6 +6,7 @@ import { el } from "../../ui/dom.js";
 import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
 import { mountSetup } from "../../ui/setup.js";
+import { t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { shortName } from "../hospital-names.js";
@@ -14,13 +15,13 @@ import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
 
 const DOING = {
-  guide: "The guide is reading what you wrote",
-  goal_finder: "The goal finder is looking for what you want to do again",
-  sheet_writer: "The sheet writer is writing your questions",
-  show_answer: "Asking the desks how it went for others",
-  evidence_desk: "The evidence desk is looking through its research",
-  recovery_desk: "The recovery desk is looking through its advice",
-  desk: "Your hospital's desk is looking up its figure",
+  guide: t`The guide is reading what you wrote`,
+  goal_finder: t`The goal finder is looking for what you want to do again`,
+  sheet_writer: t`The sheet writer is writing your questions`,
+  show_answer: t`Asking the desks how it went for others`,
+  evidence_desk: t`The evidence desk is looking through its research`,
+  recovery_desk: t`The recovery desk is looking through its advice`,
+  desk: t`Your hospital's desk is looking up its figure`,
 };
 /** What went wrong with the AI and may be put right in its settings. */
 const FOR_SETTINGS = ["key", "credit", "model", "limit", "refused", "time", "local", "relay-used-up", "relay-busy", "relay-unavailable", "relay-unreachable"];
@@ -74,7 +75,7 @@ export function openVoice(page, { base, saved = null }) {
     const figure = visit.figures.find((one) => one.ref === ref);
     if (!known && !figure) return null;
     const goal = figure && visit.questions.get(figure.question).name;
-    const title = known?.title ?? `${goal}, at ${shortName(figure.name)}`;
+    const title = known ? t(known.title) : t`${t(goal)}, at ${shortName(figure.name)}`;
     return { title, names: goal ? [`${goal}: how it went there`, goal] : [], onClick: (event) => { event.preventDefault(); page.show([ref]); } };
   }
 
@@ -83,10 +84,10 @@ export function openVoice(page, { base, saved = null }) {
   /** The AI settings, where they help on. */
   function waysOn({ error }) {
     const open = (name) => el("button", { class: "btn small line", type: "button", onClick: () => setup.open() }, name);
-    if (FOR_SETTINGS.includes(error.code)) return open("AI settings");
+    if (FOR_SETTINGS.includes(error.code)) return open(t`AI settings`);
     if (error.code !== "no-ai" || shownOnce || agents.off) return null;
     shownOnce = true;
-    return open("Set up the AI guide");
+    return open(t`Set up the AI guide`);
   }
 
   const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (text) => guide.read(text), keepRoom: () => guide.keepRoom() });
@@ -150,9 +151,9 @@ export function openVoice(page, { base, saved = null }) {
 
   /** What each of them found, by the title of its first card. Longer words would hide what the second one says. */
   const inTitles = (came) => came.flatMap(({ site: { name, short = name }, refs: [ref] }, i) =>
-    [{ type: "text", text: `${i > 0 ? " " : ""}${short} says: ` }, { type: "card", ref }, { type: "text", text: "." }]);
+    [i > 0 ? " " : "", t`${short} says:`, " "].map((text) => ({ type: "text", text })).concat({ type: "card", ref }, { type: "text", text: "." }));
 
-  const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? "See the card" : `See the ${refs.length} cards`);
+  const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
 
   // What a desk sent comes on stage. Its own words are in the list of who was asked.
   agents.on("partner-reply", ({ site, request, shown = [] }) => {

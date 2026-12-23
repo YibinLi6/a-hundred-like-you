@@ -3,6 +3,7 @@
 // question, so that somebody who hesitated between two can try the other and watch the hundred change.
 
 import { calm, el, fill } from "../../ui/dom.js";
+import { t } from "../../ui/translate.js";
 import { inTwo, lower } from "./wording.js";
 
 /** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
@@ -18,10 +19,10 @@ export function toldBy(visit, question) {
 
 /** What the visitor was asked about a trait, with all the answers to choose from. */
 function asked({ traits }, question, trait) {
-  if (trait === "now") return { ...inTwo(question.nowQuestion), answers: question.answers.map((label, level) => ({ value: question.levels[level], label })) };
+  if (trait === "now") return { ...inTwo(question.nowQuestion), answers: question.answers.map((label, level) => ({ value: question.levels[level], label: t(label) })) };
   const { ask, note, list, bins, answers } = traits[trait];
-  const names = list?.map((item, i) => (i === 0 ? item : lower(item))).join("; ");
-  return { ask, rest: note ?? (names ? `${names}.` : ""), answers: bins.filter((value) => Object.hasOwn(answers, value)).map((value) => ({ value, label: answers[value] })) };
+  const names = list && t(`${list.map((_, i) => `{${i + 1}}`).join("; ")}.`, ...list.map((item, i) => (i === 0 ? t(item) : lower(t(item)))));
+  return { ask: t(ask), rest: note ? t(note) : names, answers: bins.filter((value) => Object.hasOwn(answers, value)).map((value) => ({ value, label: t(answers[value]) })) };
 }
 
 /**
@@ -42,8 +43,8 @@ export function whom(page, { id, onTry }) {
 
   function open(trait) {
     const name = nameOf(question, trait), { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
-    title.textContent = ask;
-    rest.textContent = [page.whose && `Answer for your ${page.whose}.`, more].filter(Boolean).join(" ");
+    fill(title, ask);
+    fill(rest, page.whose && [t`Answer for your ${t(page.whose)}.`, " "], more);
     rest.hidden = !rest.textContent;
     fill(ballot, answers.map(({ value, label }) => el("button", { type: "button", "aria-pressed": String(visit.tapped(name) === value), onClick: () => choose(trait, name, value) }, label)));
     tries.showModal();
@@ -75,10 +76,10 @@ export function whom(page, { id, onTry }) {
 
   return {
     element,
-    draw(now, { from, fromParts = [from] }) {
+    draw(now, { from }) {
       question = now;
-      fill(sentence, fromParts.map((part) => (typeof part === "string" ? part : phrase(part))));
-      hint.textContent = `Not quite ${page.whose ? "right" : "you"}? Tap what's underlined.`;
+      fill(sentence, from && from.with(phrase));
+      fill(hint, page.whose ? t`Not quite right? Tap what's underlined.` : t`Not quite you? Tap what's underlined.`);
       hint.hidden = !sentence.querySelector("[data-trait]");
     },
     close() {

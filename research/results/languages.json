@@ -1,0 +1,72 @@
+{
+  "about": "How many people in England speak little or no English, by their main language, from Census 2021.",
+  "source": {
+    "from": "Office for National Statistics, Census 2021 (21 March 2021), all usual residents of England",
+    "address": "https://api.beta.ons.gov.uk/v1/population-types/UR/census-observations?area-type=ctry,E92000001&dimensions=main_language_detailed_26a,english_proficiency,resident_age_4b",
+    "asked_on": "2026-12-23",
+    "licence": "Open Government Licence v3.0"
+  },
+  "how_to_read": {
+    "people": "Main language is not English, and speaks English not well or not at all.",
+    "of_100": "Of 100 of these people of that age, how many have this main language.",
+    "who": "Everybody of that age, not only people who think about a new hip or knee."
+  },
+  "aged_65_and_over": {
+    "people": 188755,
+    "by_main_language": [
+      {"language": "South Asian language: Panjabi", "people": 36653, "of_100": 19.4, "not_well": 26840, "not_at_all": 9813},
+      {"language": "South Asian language: Gujarati", "people": 21265, "of_100": 11.3, "not_well": 16368, "not_at_all": 4897},
+      {"language": "Other European language (EU): Any other European languages", "people": 18164, "of_100": 9.6, "not_well": 13136, "not_at_all": 5028},
+      {"language": "South Asian language: Urdu", "people": 16901, "of_100": 9, "not_well": 12623, "not_at_all": 4278},
+      {"language": "South Asian language: Any other South Asian languages", "people": 14732, "of_100": 7.8, "not_well": 8888, "not_at_all": 5844},
+      {"language": "South Asian language: Bengali (with Sylheti and Chatgaya)", "people": 14196, "of_100": 7.5, "not_well": 9378, "not_at_all": 4818},
+      {"language": "East Asian language: Mandarin, Cantonese and other Chinese languages", "people": 13305, "of_100": 7, "not_well": 10177, "not_at_all": 3128},
+      {"language": "Other European language (EU): Polish", "people": 9452, "of_100": 5, "not_well": 6512, "not_at_all": 2940},
+      {"language": "African languages", "people": 6127, "of_100": 3.2, "not_well": 4241, "not_at_all": 1886},
+      {"language": "West or Central Asian languages", "people": 5560, "of_100": 2.9, "not_well": 3931, "not_at_all": 1629},
+      {"language": "Portuguese", "people": 5373, "of_100": 2.8, "not_well": 3574, "not_at_all": 1799},
+      {"language": "Turkish", "people": 5006, "of_100": 2.7, "not_well": 3919, "not_at_all": 1087},
+      {"language": "Arabic", "people": 4679, "of_100": 2.5, "not_well": 3331, "not_at_all": 1348},
+      {"language": "Spanish", "people": 3283, "of_100": 1.7, "not_well": 2292, "not_at_all": 991},
+      {"language": "South Asian language: Tamil", "people": 3000, "of_100": 1.6, "not_well": 2362, "not_at_all": 638},
+      {"language": "East Asian language: Any other East Asian languages", "people": 2885, "of_100": 1.5, "not_well": 2476, "not_at_all": 409},
+      {"language": "Russian", "people": 2432, "of_100": 1.3, "not_well": 1722, "not_at_all": 710},
+      {"language": "European languages (non-EU)", "people": 2380, "of_100": 1.3, "not_well": 1665, "not_at_all": 715},
+      {"language": "Sign language: British Sign Language", "people": 1975, "of_100": 1, "not_well": 981, "not_at_all": 994},
+      {"language": "French", "people": 635, "of_100": 0.3, "not_well": 546, "not_at_all": 89},
+      {"language": "Any other languages", "people": 541, "of_100": 0.3, "not_well": 388, "not_at_all": 153},
+      {"language": "Sign language: Any other sign language", "people": 112, "of_100": 0.1, "not_well": 28, "not_at_all": 84},
+      {"language": "Sign language: Any sign communication system", "people": 61, "of_100": 0, "not_well": 23, "not_at_all": 38},
+      {"language": "Any other UK languages", "people": 38, "of_100": 0, "not_well": 32, "not_at_all": 6}
+    ]
+  },
+  "aged_50_to_64": {
+    "people": 263354,
+    "by_main_language": [
+      {"language": "Other European language (EU): Any other European languages", "people": 45441, "of_100": 17.3, "not_well": 39320, "not_at_all": 6121},
+      {"language": "Other European language (EU): Polish", "people": 33512, "of_100": 12.7, "not_well": 29329, "not_at_all": 4183},
+      {"language": "South Asian language: Panjabi", "people": 22633, "of_100": 8.6, "not_well": 18921, "not_at_all": 3712},
+      {"language": "South Asian language: Bengali (with Sylheti and Chatgaya)", "people": 21255, "of_100": 8.1, "not_well": 17974, "not_at_all": 3281},
+      {"language": "South Asian language: Urdu", "people": 19843, "of_100": 7.5, "not_well": 17144, "not_at_all": 2699},
+      {"language": "East Asian language: Mandarin, Cantonese and other Chinese languages", "people": 15706, "of_100": 6, "not_well": 13547, "not_at_all": 2159},
+      {"language": "South Asian language: Gujarati", "people": 12451, "of_100": 4.7, "not_well": 9836, "not_at_all": 2615},
+      {"language": "South Asian language: Any other South Asian languages", "people": 11646, "of_100": 4.4, "not_well": 9563, "not_at_all": 2083},
+      {"language": "Portuguese", "people": 10887, "of_100": 4.1, "not_well": 9272, "not_at_all": 1615},
+      {"language": "Turkish", "people": 9923, "of_100": 3.8, "not_well": 8501, "not_at_all": 1422},
+      {"language": "West or Central Asian languages", "people": 9632, "of_100": 3.7, "not_well": 8165, "not_at_all": 1467},
+      {"language": "Spanish", "people": 8952, "of_100": 3.4, "not_well": 7228, "not_at_all": 1724},
+      {"language": "African languages", "people": 8415, "of_100": 3.2, "not_well": 7787, "not_at_all": 628},
+      {"language": "Arabic", "people": 7884, "of_100": 3, "not_well": 6555, "not_at_all": 1329},
+      {"language": "South Asian language: Tamil", "people": 5746, "of_100": 2.2, "not_well": 5407, "not_at_all": 339},
+      {"language": "East Asian language: Any other East Asian languages", "people": 5133, "of_100": 1.9, "not_well": 4801, "not_at_all": 332},
+      {"language": "European languages (non-EU)", "people": 4482, "of_100": 1.7, "not_well": 3565, "not_at_all": 917},
+      {"language": "Russian", "people": 4476, "of_100": 1.7, "not_well": 3990, "not_at_all": 486},
+      {"language": "Sign language: British Sign Language", "people": 3294, "of_100": 1.3, "not_well": 1546, "not_at_all": 1748},
+      {"language": "French", "people": 1106, "of_100": 0.4, "not_well": 1035, "not_at_all": 71},
+      {"language": "Any other languages", "people": 482, "of_100": 0.2, "not_well": 382, "not_at_all": 100},
+      {"language": "Sign language: Any sign communication system", "people": 249, "of_100": 0.1, "not_well": 95, "not_at_all": 154},
+      {"language": "Sign language: Any other sign language", "people": 133, "of_100": 0.1, "not_well": 37, "not_at_all": 96},
+      {"language": "Any other UK languages", "people": 73, "of_100": 0, "not_well": 58, "not_at_all": 15}
+    ]
+  }
+}

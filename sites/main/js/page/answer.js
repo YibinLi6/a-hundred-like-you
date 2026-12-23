@@ -2,12 +2,14 @@
 // look says what became of all hundred, and how it went with the pain. Below that, on scrolling: how
 // easily, how sure, what might help, your hospital, the first weeks.
 
-import { sayAnswer } from "../../count/say.js";
-import { calm, el, fill, number } from "../../ui/dom.js";
+import { sayAnswer } from "../../count/sentences.js";
+import { ofHundred } from "../../kit/lib/answer.js";
+import { calm, el, fill } from "../../ui/dom.js";
+import { t, together } from "../../ui/translate.js";
 import { adding } from "./adding.js";
 import { aloud } from "./aloud.js";
 import { help, weeks } from "./cards.js";
-import { headline, inPicture } from "./headline.js";
+import { headline } from "./headline.js";
 import { hospital } from "./hospital.js";
 import { levels } from "./levels.js";
 import { limits } from "./limits.js";
@@ -26,7 +28,7 @@ const LOW = 200;
 const LAPTOP = matchMedia("(min-width: 78.01rem)");
 
 /** The others did not answer both times, or could not be matched to their hospital record. */
-const COUNTED = "One in four who had the operation is counted.";
+const COUNTED = t`One in four who had the operation is counted.`;
 
 const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
 
@@ -36,7 +38,7 @@ export function answer(page) {
   const result = headline("answer-title"), title = result.element;
   const like = el("button", { type: "button", onClick: () => choose("mine") });
   const everyone = el("button", { type: "button", onClick: () => choose("everyone") });
-  const sides = el("div", { class: "switch", role: "group", "aria-label": "Whom to show" }, like, everyone);
+  const sides = el("div", { class: "switch", role: "group", "aria-label": t`Whom to show` }, like, everyone);
   const close = el("p", { class: "close t-label" }); // when there is hardly a difference
   const sum = adding();
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
@@ -47,7 +49,7 @@ export function answer(page) {
   const regions = el("p");
   const heard = el("p", { class: "ears", role: "status" }); // the result as a sentence, for a screen reader
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
-  const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, "How sure is this?");
+  const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, t`How sure is this?`);
   const down = el("p", { class: "down" });
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong
@@ -144,8 +146,8 @@ export function answer(page) {
     section.classList.add("asking");
     words = null;
     freeRoom();
-    result.write({ number: "0", of: `Adding up ${number(desks)} hospital desks` });
-    heard.textContent = "";
+    result.write({ share: null, of: t`Adding up ${desks} hospital desks` });
+    fill(heard);
     sum.begin(desks);
     const { about } = await visit.answer(question.id, { onRegion: (region) => page.heardFrom(region), group: page.places.now.everyone ? "everyone" : null });
     if (mine !== run) return;
@@ -178,9 +180,9 @@ export function answer(page) {
     sides.hidden = alone || Boolean(mine.close);
     beside.hidden = sides.hidden && !mine.close;
     if (!sides.hidden) {
-      const alike = page.whose ? `Like your ${page.whose} ` : "People like you ";
-      for (const [button, name, side] of [[like, alike, step], [everyone, "Everyone ", "everyone"]]) {
-        fill(button, el("span", {}, name), el("b", {}, lower(said(side).number)));
+      const alike = page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
+      for (const [button, name, side] of [[like, alike, step], [everyone, t`Everyone`, "everyone"]]) {
+        fill(button, el("span", {}, name, " "), el("b", {}, lower(said(side).number)));
         button.setAttribute("aria-pressed", String(side === chosen));
       }
     }
@@ -193,7 +195,7 @@ export function answer(page) {
     first.classList.toggle("loss", both.some((side) => said(side).still)); // it needs more room, on both sides of the switch
     words = () => keepingRoom(question, both.map((side) => () => write(question, answer, side, said(side))));
     holdingFocus(words);
-    heard.textContent = [mine.sentence, ...mine.others.map(({ text }) => text), mine.still].filter(Boolean).join(" ");
+    fill(heard, together(mine.sentence, ...mine.others.map(({ text }) => text), mine.still));
     return { question, answer, chosen, counted: group, said: mine };
   }
 
@@ -205,7 +207,7 @@ export function answer(page) {
     const all = say();
     below.hidden = false;
     for (const part of parts) part.draw(all);
-    stage.show({ counted: inPicture(all.said.number), partly: all.said.partly, sex: all.counted.match?.sex });
+    stage.show({ counted: ofHundred(all.counted.share), partly: all.said.partly, sex: all.counted.match?.sex });
     page.voice.stands();
   }
 
@@ -213,18 +215,18 @@ export function answer(page) {
   function write(question, answer, side, said) {
     const group = side === "everyone" ? answer.everyone : answer.steps[side];
     result.write({
-      number: said.number, of: said.of, what: `${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean),
+      share: ofHundred(group.share), of: said.of, what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean),
       aside: aboutTrying(question) && NEVER_TRIED, loss: said.still,
     });
     counted.draw(question, said);
-    fill(sure, said.unused && `${said.unused} `, `${giveOrTake(group)} ${COUNTED} `, toLimits);
+    fill(sure, together(said.unused, giveOrTake(group), COUNTED), " ", toLimits);
     fill(regions, answer.regions.leftOut.length > 0 && [said.regions, " ", askAgain("words")]);
   }
 
   /** What the desks have sent so far, also when the guide has just asked them. */
   function drawBrought() {
     const cards = visit.cards.filter((card) => card.desk === "evidence" && (card.goals.includes(page.places.now.question) || !card.goal)).length;
-    fill(toHelp, "What might help?", cards > 0 && ` ${cards} ${cards === 1 ? "card" : "cards"}`);
+    fill(toHelp, t`What might help?`, cards > 0 && [" ", cards === 1 ? t`1 card` : t`${cards} cards`]);
   }
 
   /** No region can be used. Everything the visitor said and tapped is still there. */
@@ -232,7 +234,7 @@ export function answer(page) {
     words = null;
     freeRoom();
     first.classList.remove("loss");
-    result.write({ number: "0", of: "desks can be used", what: said.regions });
+    result.write({ share: null, of: t`desks can be used`, what: said.regions });
     for (const part of [close, sure, regions]) fill(part);
     beside.hidden = pain.element.hidden = down.hidden = true;
     counted.draw(question, { from: "" });
@@ -240,11 +242,11 @@ export function answer(page) {
     fill(next, askAgain("btn"));
   }
 
-  const askAgain = (looks) => el("button", { class: looks, type: "button", onClick: () => ask(visit.questions.get(page.places.now.question), { again: true }) }, "Ask them again");
+  const askAgain = (looks) => el("button", { class: looks, type: "button", onClick: () => ask(visit.questions.get(page.places.now.question), { again: true }) }, t`Ask them again`);
 
   function ways(question) {
     const back = both.wayBack(question);
-    const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: fromMe("Find people like me", page.whose) } : !back && page.after(question.id);
+    const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: fromMe(t`Find people like me`, page.whose) } : !back && page.after(question.id);
     return [back, way && el("button", { class: back ? "btn line" : "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say)];
   }
 
@@ -256,7 +258,7 @@ export function answer(page) {
 
   return {
     section,
-    title: "How it went",
+    title: t`How it went`,
     show({ question }) {
       ask(visit.questions.get(question));
       stage.stand(stand);
@@ -270,4 +272,4 @@ export function answer(page) {
 }
 
 /** The range of `said.range`, in few words. */
-const giveOrTake = ({ low, high }) => `Give or take: ${Math.floor(low * 100)} to ${Math.ceil(high * 100)}.`;
+const giveOrTake = ({ low, high }) => t`Give or take: ${Math.floor(low * 100)} to ${Math.ceil(high * 100)}.`;

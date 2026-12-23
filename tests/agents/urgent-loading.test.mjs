@@ -49,9 +49,9 @@ test("a message in another language fetches that one", async () => {
   assert.deepEqual(newlyFetched(), ["de"]);
 });
 
-test("with the first message comes the guard, which reads that language as well", async () => {
+test("with the first message come the guard and the page's own words, both in that language as well", async () => {
   await newVisit().agents.send("Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.");
-  assert.deepEqual([newlyFetched(), andBesides()], [[], ["claims/en", "claims/es", "promises/en", "promises/es"]]);
+  assert.deepEqual([newlyFetched(), andBesides()], [[], ["claims/en", "claims/es", "languages/es", "promises/en", "promises/es"]]);
 });
 
 test("a file that does not come leaves a line in the console, and the message goes through", async () => {

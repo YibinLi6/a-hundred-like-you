@@ -10,33 +10,36 @@
 // is to be said about them. Other sites leave it out.
 
 import { splitReferences } from "../guard/references.js";
-import { el, fill, number } from "./dom.js";
+import { el, fill, label } from "./dom.js";
 import { panel } from "./panel.js";
 import { nodesOf } from "./parts.js";
+import { decimal, moment, t } from "./translate.js";
 
 export const ASKED_WORDS = {
-  title: "Who was asked",
-  desks: { title: () => "hospital desks", size: (region) => `${number(region.desks)} desks, ${region.state}` },
+  title: t`Who was asked`,
+  /** The titles get their number twice: as it is, and as it stands in them. */
+  desks: { title: (n, number) => t`${number} hospital desks`, size: (region) => t`${region.desks} desks, ${region.state}` },
   sites: {
-    title: (n) => (n === 1 ? "other website" : "other websites"), none: "The guide asks you before it sends anything to one.",
+    title: (n, number) => (n === 1 ? t`${number} other website` : t`${number} other websites`), none: t`The guide asks you before it sends anything to one.`,
     /** Whose website it is, for one entry of the log. */
-    whose: () => "somebody else's website", back: "It answered:", exact: "Its exact words",
+    whose: () => t`somebody else's website`, back: t`It answered:`, exact: t`Its exact words`,
   },
   ai: {
-    title: (n) => (n === 1 ? "call to an AI" : "calls to an AI"),
+    title: (n, number) => (n === 1 ? t`${number} call to an AI` : t`${number} calls to an AI`),
     /** All it gets to read, of what is the visitor's. */
-    reads: "The AI reads what you type.",
-    said: ({ sent, received }) => `${number(sent)} characters went out and ${number(received)} came back.`,
-    tokens: ({ tokensIn, tokensOut, measured }) => `That is ${measured ? "" : "about "}${number(tokensIn + tokensOut)} tokens, the units AI companies charge by.`,
-    money: (dollars) => `The company charged $${dollars < 0.01 ? dollars.toFixed(4) : dollars.toFixed(2)}.`,
-    unanswered: (n, all) => (n === all ? "No answer came back." : n === 1 ? "One of them got no answer." : `${number(n)} of them got no answer.`),
-    out: "What went out", back: "What came back",
+    reads: t`The AI reads what you type.`,
+    said: ({ sent, received }) => t`${sent} characters went out and ${received} came back.`,
+    tokens: ({ tokensIn, tokensOut, measured }) => (measured
+      ? t`That is ${tokensIn + tokensOut} tokens, the units AI companies charge by.` : t`That is about ${tokensIn + tokensOut} tokens, the units AI companies charge by.`),
+    money: (dollars) => t`The company charged $${decimal(dollars, dollars < 0.01 ? 4 : 2)}.`,
+    unanswered: (n, all) => (n === all ? t`No answer came back.` : n === 1 ? t`One of them got no answer.` : t`${n} of them got no answer.`),
+    out: t`What went out`, back: t`What came back`,
   },
 };
 
 /** "2 websites", which never breaks in the middle. */
-const count = (n, one) => n > 0 && `${number(n)} ${n === 1 ? one : `${one}s`}`.replaceAll(" ", "\u00A0");
-const time = (at) => el("time", { datetime: at }, new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+const unbroken = (sentence) => sentence.changed((text) => text.replaceAll(" ", "\u00A0"));
+const time = (at) => el("time", { datetime: at }, moment(new Date(at), { hour: "2-digit", minute: "2-digit" }));
 const name = (agent) => (agent || "agent").replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 
 export function mountAsked(button, { agents, words = {}, desks = null, card = () => null }) {
@@ -46,16 +49,17 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   function update() {
     // They count when the words went out, also if no answer came back.
-    const tally = [count(desks?.count() ?? 0, "desk"), count(new Set(entriesOf("partner").map(({ to }) => to)).size, "website")].filter(Boolean);
+    const hospitals = desks?.count() ?? 0, sites = new Set(entriesOf("partner").map(({ to }) => to)).size;
+    const tally = [hospitals > 0 && (hospitals === 1 ? t`1 desk` : t`${hospitals} desks`), sites > 0 && (sites === 1 ? t`1 website` : t`${sites} websites`)].filter(Boolean).map(unbroken);
     fill(button, tally.length ? tally.map((part, i) => el("span", {}, part, i < tally.length - 1 && ", ")) : say.title);
-    button.setAttribute("aria-label", tally.length ? `${say.title}: ${tally.join(", ")}` : say.title);
+    label(button, "aria-label", tally.length ? t`${say.title}: ${tally.reduce((one, other) => t`${one}, ${other}`)}` : say.title);
     button.hidden = tally.length === 0 && entriesOf("model").length === 0; // what an AI was sent stands in the list
     if (sheet.element.open) draw();
   }
 
   /** The number is the headline. */
   const part = (count, title, ...content) => el("section", { class: "pair rule" },
-    el("h3", { class: "t-sub" }, el("span", { class: "t-poster" }, number(count)), " ", title(count)), el("div", { class: "stack" }, content));
+    el("h3", { class: "t-sub" }, title(count, { text: count }).with(({ text }) => el("span", { class: "t-poster" }, text))), el("div", { class: "stack" }, content));
 
   function drawDesks(regions) {
     return part(desks.count(), say.desks.title, desks.about(regions),
@@ -88,7 +92,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   const drawSites = (entries) => part(new Set(entries.map(({ to }) => to)).size, say.sites.title, entries.length === 0 ? el("p", {}, say.sites.none)
     : entries.map((entry) => el("div", { class: "stack" },
-      el("p", {}, time(entry.at), " ", el("b", {}, entry.site), `, ${say.sites.whose(entry)}`, el("br"), entry.to),
+      el("p", {}, time(entry.at), " ", el("b", {}, entry.site), ", ", say.sites.whose(entry), el("br"), entry.to),
       el("blockquote", { class: "t-sub" }, el("q", {}, entry.what)),
       entry.failed ? el("p", {}, entry.failed) : entry.reply && drawReply(entry.reply))));
 
@@ -101,7 +105,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
       cost.calls > 0 && el("p", {}, say.ai.said(cost), " ", say.ai.tokens(cost), " ", cost.money !== null && say.ai.money(cost.money)),
       unanswered > 0 && el("p", { class: "t-label" }, say.ai.unanswered(unanswered, entries.length)),
       entries.map(({ at, agent, to, model, what, tools, size, ms, reply, failed }) => el("details", { class: "asked-call" },
-        el("summary", {}, el("b", { class: "t-label" }, name(agent)), el("span", {}, time(at), `, ${number(size)} characters${ms ? `, ${(ms / 1000).toFixed(1)} seconds` : ""}`)),
+        el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), ", ", ms ? t`${size} characters, ${decimal(ms / 1000, 1)} seconds` : t`${size} characters`)),
         el("p", {}, `${model}, ${to}`),
         el("h4", {}, say.ai.out), el("pre", { tabindex: "0" }, what.map(written).join("\n\n"), tools.length > 0 && `\n\ntools: ${tools.join(", ")}`),
         el("h4", {}, say.ai.back), el("pre", { tabindex: "0" }, failed || [reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))));

@@ -1,13 +1,14 @@
 // What one hospital's desk says. Its figure never stands alone: next to it is what would be usual
 // there, and what chance alone can do. "Your hospital" and a reply on stage both take it from here.
 
-import { sayOwn } from "../../count/say.js";
-import { sayChance, sayShare } from "../../count/say-chance.js";
+import { chanceOf, shareOf } from "../../count/say-chance.js";
+import { sayOwn } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
+import { t, together } from "../../ui/translate.js";
 import { shortName } from "../hospital-names.js";
 
-const UNKNOWN = "We can't tell right now what would be usual there. Without that, this number says little.";
-const OURS = "The hospital does not run this desk and has not checked it. It is built from records NHS England publishes.";
+const UNKNOWN = t`We can't tell right now what would be usual there. Without that, this number says little.`;
+const OURS = t`The hospital does not run this desk and has not checked it. It is built from records NHS England publishes.`;
 
 /** Asks what would be usual for the people of a hospital. Nothing else on this page asks for it. See Count.usual. */
 const usualAt = (count, { code, question }) => count.usual(code, question).catch(() => ({ ok: false }));
@@ -23,13 +24,13 @@ export async function ownWords({ visit: { count, questions } }, own) {
   const question = questions.get(own.question);
   const { sentence, before, from } = sayOwn(question, { ...own, name: shortName(own.name) });
   if (!own.figure) return { sentence, here: null, usual: null, chance: "", facts: OURS };
-  const { figure: usual, notCompared = UNKNOWN } = await usualAt(count, own), { of100 } = own.figure;
-  const said = usual && sayChance(question, of100, usual, count.regions.reduce((all, { desks }) => all + desks, 0));
+  const { figure: usual, notCompared } = await usualAt(count, own), { of100 } = own.figure;
+  const said = usual && chanceOf(question, of100, usual, count.regions.reduce((all, { desks }) => all + desks, 0));
   return {
     sentence,
-    here: el("div", {}, el("b", {}, sayShare(of100)), " of 100 there"),
-    usual: said && el("div", {}, el("b", { class: "usual" }, said.range), ` ${said.label}`),
-    chance: said?.sentence ?? notCompared,
-    facts: [before, from, OURS].filter(Boolean).join(" "),
+    here: el("div", {}, el("b", {}, shareOf(of100)), " ", t`of 100 there`),
+    usual: said && el("div", {}, el("b", { class: "usual" }, said.range), " ", said.label),
+    chance: said?.sentence ?? (notCompared ? t(notCompared) : UNKNOWN),
+    facts: together(before, from, OURS),
   };
 }

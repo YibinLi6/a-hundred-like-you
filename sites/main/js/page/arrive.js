@@ -1,21 +1,24 @@
 // Scene 1: what do you want to do again? The scene itself is in index.html, so it can be read before
 // any script is there. Until the page is whole, js/early.js keeps what is tapped.
 
-const WITHOUT_AI = "No AI: the page looks for words it knows. What you type stays here.";
+import { fill } from "../../ui/dom.js";
+import { t } from "../../ui/translate.js";
+
+const WITHOUT_AI = t`No AI: the page looks for words it knows. What you type stays here.`;
 
 /** Returns { section, stand, readBy(ai), open(page) }. */
 export function arrive() {
   const section = document.getElementById("arrive");
   const form = section.querySelector("form");
   const box = form.elements.say;
-  const help = document.getElementById("say-help"), withAi = help.textContent;
+  const help = document.getElementById("say-help"), withAi = t(help.textContent);
 
   return {
     section,
     stand: section.querySelector("[data-stand]"),
     /** Who reads what is typed: an AI, or only this page. */
     readBy(ai) {
-      help.textContent = ai ? withAi : WITHOUT_AI;
+      fill(help, ai ? withAi : WITHOUT_AI);
     },
     /** The page is whole, so from now on the scene does what is tapped. */
     open(page) {

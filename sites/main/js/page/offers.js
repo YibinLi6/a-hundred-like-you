@@ -4,6 +4,7 @@
 
 import { el, fill } from "../../ui/dom.js";
 import { giver, taker } from "../../ui/handover.js";
+import { t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
 
 /** So long the first number stands on the stage before the guide offers anything, in milliseconds. */
@@ -36,15 +37,15 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   const slips = el("ul");
   const button = (name, look, act) => el("button", { class: look, type: "button", onClick: () => { if (performance.now() - since > FRESH) act(); } }, name);
   const short = el("span", {}); // the question itself, where there is only room for one row
-  const what = button([el("span", {}, "What exactly?"), short], "btn small what", () => {
+  const what = button([el("span", {}, t`What exactly?`), short], "btn small what", () => {
     isWhole = true;
     since = performance.now();
     fit();
     element.parentElement.focus({ preventScroll: true });
   });
   const yes = button("", "btn small yes", send);
-  const no = button("No", "btn small line", () => agents.decline(drawn));
-  const other = button("Something else", "words", () => {
+  const no = button(t`No`, "btn small line", () => agents.decline(drawn));
+  const other = button(t`Something else`, "words", () => {
     isLater = true;
     draw();
     write();
@@ -72,10 +73,10 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     const { say, to } = offerOf(all);
     fill(title, say.map((sentence, i) => [i > 0 && " ", el("span", {}, sentence)]));
     fill(short, say.at(-1));
-    fill(yes, all.length > 1 ? "Ask both" : "Ask");
+    fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
     fill(slips, all.map(({ request, site }, i) => {
       const [name, whose] = to(site);
-      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, `${name}: `), el("q", {}, request)), taker({ who: TAKERS[i] }), el("p", {}, el("b", {}, name), el("i", {}, ","), " ", whose));
+      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, " "), el("q", {}, request)), taker({ who: TAKERS[i] }), el("p", {}, el("b", {}, name), el("i", {}, ","), " ", whose));
     }));
     if (since < Infinity) comesUp();
   }

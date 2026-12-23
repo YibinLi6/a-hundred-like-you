@@ -2,7 +2,8 @@
 // been found so far, region by region. A few dozen in one hospital, thousands together: that is why the
 // desks add up at all, and it is worth a breath of everybody's time, once.
 
-import { calm, el, fill, number } from "../../ui/dom.js";
+import { calm, el, fill } from "../../ui/dom.js";
+import { t } from "../../ui/translate.js";
 import { forWhom } from "./wording.js";
 
 /** Each region has its moment, in milliseconds. After the first answer everybody knows how it works. */
@@ -26,7 +27,7 @@ export function adding() {
 
     /** The tables are on their way from `desks` desks. */
     begin(desks) {
-      fill(line, `Adding up ${number(desks)} hospital desks, region by region.`);
+      fill(line, t`Adding up ${desks} hospital desks, region by region.`);
       fill(total);
     },
 
@@ -42,16 +43,17 @@ export function adding() {
       let found = 0;
       for (const { name, people } of regions) {
         found += people;
-        fill(line, `Adding up ${number(desks)} hospital desks, region by region: ${name}, ${number(people)}.`);
-        fill(total, forWhom(`${number(found)} ${like ? "people like you" : "people"} so far`, whose));
+        fill(line, t`Adding up ${desks} hospital desks, region by region: ${t(name)}, ${people}.`);
+        fill(total, forWhom(like ? t`${found} people like you so far` : t`${found} people so far`, whose));
         onStep(found / all);
         await pause(known ? LATER : FIRST);
       }
       const alone = Math.round(all / desks);
       if (known || !like || alone >= TOO_FEW) return;
       known = true;
-      fill(line, forWhom(alone < 1 ? "Most hospitals have nobody like you." : `One hospital alone has about ${alone === 1 ? "one person" : `${number(alone)} people`} like you. Too few.`, whose));
-      fill(total, `Together ${number(all)}.`);
+      const few = alone === 1 ? t`One hospital alone has about one person like you. Too few.` : t`One hospital alone has about ${alone} people like you. Too few.`;
+      fill(line, forWhom(alone < 1 ? t`Most hospitals have nobody like you.` : few, whose));
+      fill(total, t`Together ${all}.`);
       await pause(BREATH);
     },
   };

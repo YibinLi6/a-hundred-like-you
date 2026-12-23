@@ -3,44 +3,50 @@
 
 import { calm, el, fill } from "../../ui/dom.js";
 import { panel } from "../../ui/panel.js";
+import { t } from "../../ui/translate.js";
 import { asListed, nearMisses } from "./spelling.js";
 import { ownWords } from "./usual.js";
 
 const MOST = 6;
 
 /** Says why a hospital is there that nobody has tapped. */
-const wrote = (place) => ["You wrote ", el("q", {}, place), ". "];
+const wrote = (place) => [t`You wrote ${el("q", {}, place)}.`, " "];
 
 /** A search box for the hospitals that forgives typing mistakes. `onPick` gets the one chosen. */
 function hospitalSearch(page, { id, onPick }) {
   const box = el("input", { type: "search", id, autocomplete: "off", spellcheck: "false" });
-  const found = el("div", { class: "choices names", role: "group", "aria-label": "Hospitals" });
+  const found = el("div", { class: "choices names", role: "group", "aria-label": t`Hospitals` });
   const status = el("p", { class: "t-lead", role: "status" });
+  let said = ""; // what stands there
+  const tell = (text) => {
+    said = text;
+    fill(status, text);
+  };
 
   async function look() {
     const words = box.value.trim();
     if (words.length < 2) {
       fill(found);
-      status.textContent = "";
+      tell("");
       return;
     }
     let partners;
     try {
       partners = await page.partners();
     } catch {
-      status.textContent = "The list of hospitals can't be loaded right now. Check your connection and type again.";
+      tell(t`The list of hospitals can't be loaded right now. Check your connection and type again.`);
       return;
     }
     if (words !== box.value.trim()) return;
     const exact = partners.hospitals(asListed(words));
     const near = exact.length ? exact : nearMisses(words, partners.hospitals());
-    status.textContent = near.length === 0 ? "No hospital here has that name. Try the town, or part of the name."
-      : exact.length === 0 ? "Did you mean one of these?"
-      : exact.length > MOST ? `${exact.length} hospitals fit. Type a little more, or choose one of these.` : "";
+    tell(near.length === 0 ? t`No hospital here has that name. Try the town, or part of the name.`
+      : exact.length === 0 ? t`Did you mean one of these?`
+      : exact.length > MOST ? t`${exact.length} hospitals fit. Type a little more, or choose one of these.` : "");
     fill(found, near.slice(0, MOST).map((desk) => el("button", { type: "button", onClick: () => onPick(desk) }, desk.name, el("small", {}, desk.town))));
   }
 
-  const element = el("div", { class: "search" }, el("label", { class: "t-label", for: id }, "Type its name or town"), box, status, found);
+  const element = el("div", { class: "search" }, el("label", { class: "t-label", for: id }, t`Type its name or town`), box, status, found);
   box.addEventListener("input", look);
   // What is found stands under the box. So the box goes up, or the guide's bar would hide the names.
   box.addEventListener("focus", () => element.scrollIntoView({ block: "start", behavior: calm() ? "instant" : "smooth" }));
@@ -63,7 +69,7 @@ function hospitalSearch(page, { id, onPick }) {
       box.value = place;
       await look();
       const names = [...found.children];
-      if (box.value === place && names.length > 0) status.prepend(...wrote(place), status.textContent ? "" : `Is it ${names.length === 1 ? "this one" : "one of these"}?`);
+      if (box.value === place && names.length > 0) fill(status, wrote(place), said || (names.length === 1 ? t`Is it this one?` : t`Is it one of these?`));
       return names;
     },
   };
@@ -90,7 +96,7 @@ export function hospital(page) {
   const says = el("div");
   const own = el("div", { class: "own" }, name, why, says);
   const element = el("section", { class: "part pair", id: "hospital" },
-    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, "Your hospital"), el("p", { class: "t-lead" }, "Every hospital has its own desk. Ask yours what it can say alone.")),
+    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`Your hospital`), el("p", { class: "t-lead" }, t`Every hospital has its own desk. Ask yours what it can say alone.`)),
     el("div", {}, search.element, own));
   let question = null;
   let guessed = null; // { place, code }: what the visitor wrote, and the hospital the page took from it
@@ -113,13 +119,13 @@ export function hospital(page) {
 
   async function ask(chosen) {
     const asked = question;
-    fill(says, el("p", { class: "t-lead" }, "Asking its desk."));
+    fill(says, el("p", { class: "t-lead" }, t`Asking its desk.`));
     const told = await visit.showHospital(`${chosen.code}:${question.id}`).catch(() => null) ?? { name: chosen.name, question: question.id, ok: false, reason: "missing" };
     const { sentence, here, usual, chance, facts } = await ownWords(page, told);
     if (asked !== question || visit.hospital?.code !== chosen.code) return;
     says.removeAttribute("aria-busy");
     fill(says, here && el("div", { class: "beside" }, here, usual), el("p", { class: here ? null : "t-sub" }, sentence), chance && el("p", {}, chance), el("p", {}, facts),
-      el("p", { class: "ways" }, el("a", { class: "words", href: chosen.url }, "Open this desk"), !guessed && button("Choose another hospital", another)));
+      el("p", { class: "ways" }, el("a", { class: "words", href: chosen.url }, t`Open this desk`), !guessed && button(t`Choose another hospital`, another)));
   }
 
   /** Before the visitor comes to this part no desk is asked, and nobody looks for a hospital in their words. */
@@ -136,7 +142,7 @@ export function hospital(page) {
     search.element.hidden = Boolean(chosen);
     own.hidden = !chosen;
     fill(name, chosen?.name);
-    fill(why, guessed && [...wrote(guessed.place), button("Not this one", another)]);
+    fill(why, guessed && [...wrote(guessed.place), button(t`Not this one`, another)]);
     fill(says);
     says.setAttribute("aria-busy", "true");
     due = true;
@@ -170,7 +176,7 @@ export function askForHospital(page, { heard, signal }) {
       answer = "allow";
       sheet.close();
     } });
-    const sheet = panel({ name: "which", title: "Which hospital is yours?", half: true, close: "Never mind", onClose() {
+    const sheet = panel({ name: "which", title: t`Which hospital is yours?`, half: true, close: t`Never mind`, onClose() {
       resolve(answer);
       sheet.element.remove();
     } });

@@ -3,6 +3,7 @@
 
 /** Unfolds the line with this id, or the one it stands in. */
 export function unfold(id) {
+  if (!id) return;
   for (let line = document.getElementById(id)?.closest(".fold"); line; line = line.parentElement.closest(".fold")) line.open = true;
 }
 
