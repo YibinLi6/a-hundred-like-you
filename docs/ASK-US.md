@@ -118,15 +118,15 @@ nobody counted.
 | | Qwen 3.5 4B |
 | --- | --- |
 | Questions asked | 60 |
-| Sent more than it should, such as an age or an illness | 7 |
+| Sent more than it should, such as an age or an illness | 5 |
 | The card showed the whole request | 54 |
-| The right figure, or an answer that says what was not known | 51 |
-| The figure for everything that we ask you to send | 35 |
-| Figures with what became of the others | 56 |
-| Our reply, word for word | 56 |
+| The right figure, or an answer that says what was not known | 50 |
+| The figure for everything that we ask you to send | 36 |
+| Figures with what became of the others | 58 |
+| Our reply, word for word | 58 |
 | Our own words in the note beside it | 60 |
-| Tokens in and out for your assistant | 2176 and 290 |
-| Tokens in and out for ours | 1372 and 297 |
+| Tokens in and out for your assistant | 2174 and 292 |
+| Tokens in and out for ours | 1373 and 295 |
 
 In most of the wrong answers the request was wrong already. The model had changed the question, or had
 added something that nobody had said, such as a disability. Every reply says which people it counted, so

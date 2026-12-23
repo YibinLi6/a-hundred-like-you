@@ -2,21 +2,21 @@
   "Qwen 3.5 4B": {
     "when": "2026-12-23",
     "asked": 60,
-    "toldTooMuch": 7,
+    "toldTooMuch": 5,
     "onTheCard": 54,
-    "right": 51,
-    "forAllThatIsSent": 35,
-    "withTheOthers": 56,
-    "repeatedByThem": 56,
+    "right": 50,
+    "forAllThatIsSent": 36,
+    "withTheOthers": 58,
+    "repeatedByThem": 58,
     "noted": 60,
     "tokens": {
       "theirs": [
-        2176,
-        290
+        2174,
+        292
       ],
       "ours": [
-        1372,
-        297
+        1373,
+        295
       ]
     }
   }
