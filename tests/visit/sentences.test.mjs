@@ -114,6 +114,31 @@ for (const code of LANGUAGES) {
     assert.match(say.whatWasHeard([long], []), /"I want to walk with my dog along the river to the old mill…"/);
   });
 
+  test(`${code}: names the desks and what they say`, () => {
+    const desks = [say.desks.evidence, say.desks.recovery, say.desks.hospital("Epsom")];
+    assert.equal(new Set(desks).size, 3);
+    assert.ok(desks[2].includes("Epsom"));
+    const card = '"Sleep was a little better" [E16]';
+    for (const text of [...desks, ...desks.flatMap((desk) => [say.says(desk), say.othersSay(desk), say.nothingThere(desk), say.noCard(desk, "it")])]) assert.ok(desks.some((desk) => text.includes(desk)), text);
+    for (const text of [say.nothingThere(desks[0]), say.noCard(desks[0], card)]) {
+      assert.deepEqual(guard(text, { cards: ["E16"], told: text }).filter(({ type }) => type === "struck" || type === "unknown"), [], text);
+      assert.equal(captionOf(text), text);
+    }
+    for (const lead of [say.says(desks[1]), say.othersSay("Sow Clock")]) assert.match(lead, /[:：]$/);
+    if (code !== "en") for (const desk of desks.slice(0, 2)) assert.doesNotMatch(desk, /\bdesk\b/);
+  });
+
+  test(`${code}: every month can stand in the sentence about when somebody may kneel again`, () => {
+    const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(code, { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, i, 15)));
+    for (const [i, planned] of months.entries()) {
+      const then = months[(i + 3) % 12], text = say.byThen(planned, then);
+      assert.ok(text.includes(then) && !/undefined/.test(text), text);
+      assert.deepEqual(wrongIn(text), [], text);
+      assert.equal(captionOf(text), text);
+    }
+    for (const joint of ["knee", "hip"]) assert.match(say.askAgain[joint], /[?？]$/);
+  });
+
   test(`${code}: names the site that was not asked or did not answer`, () => {
     for (const site of ["The recovery desk", "The desk for Epsom"]) {
       for (const text of [say.notSent(site), say.noAnswer(site)]) {
@@ -131,6 +156,18 @@ for (const code of LANGUAGES) {
     }
   });
 }
+
+test("where nobody did worse than before, the page says so, and never an AI", () => {
+  const question = catalogue.questions.find(({ id }) => id === "knee-kneel"), group = (people) => ({ people });
+  const all = { partly: group(20), rest: group(30), better: group(40), same: group(10), worse: group(5) };
+  for (const code of LANGUAGES) {
+    const say = sentencesIn(code), nobody = say.behind(question, { ...all, worse: group(0) });
+    const last = nobody.slice(-say.thanBefore[4].length - 1, -1);
+    assert.equal(last, say.thanBefore[4], nobody);
+    assert.ok(!nobody.includes("[worse:"), nobody);
+    for (const text of [say.behind(question, all), say.behind(question)]) assert.ok(text.includes("[worse:knee-kneel]") && !text.includes(say.thanBefore[4]), text);
+  }
+});
 
 test("a language without a file is told in English", async () => {
   await learn("nl");

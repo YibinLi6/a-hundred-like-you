@@ -56,8 +56,22 @@ export function findTimes(text) {
   return timesIn(without(placesOf(PLAIN, read), read), text, place).map((time) => ({ ...time, ...place(time.start, time.end) })).sort((one, other) => one.start - other.start);
 }
 
+const numbersIn = (text) => placesOf(ANY, text).map((found) => valueOf(found.text));
+
 /** The values of all numbers in a text. */
-export const valuesIn = (text) => new Set(placesOf(ANY, inDigits(text).text).map((found) => valueOf(found.text)));
+export const valuesIn = (text) => new Set(numbersIn(inDigits(text).text));
+
+/**
+ * Whether a translation has the numbers of the text it was made from: what is written in digits here is
+ * there as often, in digits or in words, and no other digits are. A small model left out "3 months", and so
+ * told people to write to the driving licence office right after the operation. "One" is often an article.
+ */
+export function hasTheSameNumbers(translation, text) {
+  const [ours, theirs] = [numbersIn(text), numbersIn(translation)], [all, known] = [numbersIn(inDigits(translation).text), valuesIn(text)];
+  const inHan = (translation.match(/[一二三四五六七八九十两兩]+/gu) ?? []).map(valueOf);
+  const often = (list, value) => list.filter((one) => one === value).length;
+  return ours.every((value) => value === 1 || Math.max(often(all, value), often([...theirs, ...inHan], value)) >= often(ours, value)) && theirs.every((value) => known.has(value));
+}
 
 /** Numbers that are neither a time nor everyday talk: [{ start, end, value }]. */
 export function findNumbers(text) {
