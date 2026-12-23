@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Green Lane Walking Group</title>
+    <meta name="description" content="Easy walks for people over 60. A made-up group that shows how one agentic website asks another.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232f6b3a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <p class="made-up">This group is made up. The page shows how one website's assistant can ask another's.</p>
+    <header>
+      <h1>Green Lane Walking Group</h1>
+      <p>Easy walks for people over 60. We leave from the library at 10 in the morning, and nobody is left behind.</p>
+    </header>
+    <main>
+      <section aria-labelledby="walks-heading">
+        <h2 id="walks-heading">Our walks</h2>
+        <ul id="walks" class="walks"></ul>
+      </section>
+
+      <section aria-labelledby="joints-heading">
+        <h2 id="joints-heading">A new hip or knee?</h2>
+        <p>Many of us have one, or are thinking about it. Our assistant can ask <a id="partner" href="https://a-hundred.like-you.workers.dev/">A Hundred Like You</a> how it went for people like you.</p>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask us</h2>
+        <p class="assistant-note">Your messages go to the AI provider you choose in the settings below. Before the assistant asks another website, you see what it wants to send, and you can say no.</p>
+        <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load. You can still use the page.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
