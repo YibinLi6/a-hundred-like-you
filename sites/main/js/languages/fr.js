@@ -100,6 +100,8 @@ export default {
   whoSees: "L'IA lit ce que vous écrivez et les objectifs de votre liste. Vos réponses sur vous-même ne quittent jamais cette page, et je vous demande avant d'envoyer quoi que ce soit à un autre site.",
   nobodyCounted: "Personne n'a compté cela ici. Votre chirurgien peut vous dire quel est le risque pour quelqu'un dans votre état de santé.",
   notOurs: "C'est à vous et à votre chirurgien d'en décider. Cette page montre seulement comment cela s'est passé pour d'autres.",
+  notHarmless: "Je ne peux pas savoir si c'est sans gravité. Appelez le 111, de jour comme de nuit, ou le 999 en cas d'urgence.",
+  noRanking: "Cette page ne sait rien sur tel ou tel chirurgien et ne classe pas les hôpitaux. Dites-moi quel est votre hôpital, et je peux demander comment cela s'est passé pour les personnes qui y ont été opérées.",
   noCoward: "Bien réfléchir avant une opération n'a rien de lâche. Je ne peux pas dire qui a raison, mais je peux vous montrer comment cela s'est passé pour d'autres ou vous aider à noter quoi demander à votre chirurgien.",
   afraid: "Il n'y a aucune honte à avoir peur d'une opération. Je peux vous montrer comment cela s'est passé pour d'autres ou vous aider à noter quoi demander à votre chirurgien.",
 

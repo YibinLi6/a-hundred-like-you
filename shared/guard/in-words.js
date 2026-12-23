@@ -1,6 +1,7 @@
 // Finds a share that is said in words: "half of them", "most can kneel", "two thirds", "all
 // patients sleep better", "9 could climb stairs". "Half of the joint" and "a third question" are none.
-// It finds claims about risk as well: "there is no risk", "it is safe".
+// It finds claims about risk as well: "there is no risk", "it is safe". And it puts together the
+// patterns that stories.js and judgements.js use.
 
 import { languagesOf } from "../agents/language.js";
 import { HAN, patternOf, readAs } from "../agents/phrases.js";
@@ -8,7 +9,10 @@ import { CLAIMS } from "./claims.js";
 import { NUMBER_WORDS } from "./number-words.js";
 
 const CLAUSE = /[^.!?…。！？,，;；:：()\n]+/gu;
-const SMALL_NUMBERS = `[02-9]|10|zero|cero|${[...NUMBER_WORDS].filter(([, value]) => value > 1 && value <= 10).map(([word]) => readAs(word).text).filter((word) => word !== "on").join("|")}`;
+const SMALL_NUMBER_WORDS = [...NUMBER_WORDS].filter(([, value]) => value > 1 && value <= 10).map(([word]) => readAs(word).text);
+// "On" is ten in Turkish, and "dort", without its dots, is four. In German it means there.
+const isNumberIn = (code) => (word) => word !== "on" && (word !== "dort" || code === "tr");
+const smallNumbers = (code) => `[02-9]|10|zero|cero|${SMALL_NUMBER_WORDS.filter(isNumberIn(code)).join("|")}`;
 const OR = "(?:or|to|and|o|a|y|ou|et|oder|bis|und|e|i|lub|albo|do|sau|la|si|ya da|veya)"; // "8 or 9 of them"
 // "The two can kneel together", "at 9 it goes on", "card 2 says". Several languages at once: they only keep the guard quiet.
 const NOT_COUNTED = "the|these|those|both|all|your|other|last|first|next|question|goal|step|card|page|number|at|by|until|after|before|since|to|from|las|los|estas|estos|les|ces|vos|die|diese|beide|um|le|gli|queste|questi|alle|as|os|estes|te|obie|oba|cele|cei|aceste|bu";
@@ -17,16 +21,19 @@ const A_HUNDRED = "(?:(?:all|every|todas|todos|toutes|tous|alle|tutte|tutti|wszy
 const GROUP_BEFORE = "of|every|each|in|per|the|among|from|for|de|cada|entre|sobre|sur|parmi|les|von|unter|aus|auf|je|pro|su|ogni|tra|em|na|kazde|z|sposrod|din|fiecare|dintre|la|her|van|op";
 // At the end it says how much somebody wants something: "what you miss most".
 const MOST_OF_ALL = /(?<!(?:^| )(?:for|by|among|to|with|in|from|and|but|than)) most$/;
-const hide = (words, ...groups) => (groups.at(-1)?.kept ? words : "~".repeat(words.length));
+export const hide = (words, ...groups) => (groups.at(-1)?.kept ? words : "~".repeat(words.length));
 
-function rulesOf(words) {
+const JUDGED = ["fair", "calm", "sign", "alarm", "soothe", "odds", "likely", "place", "good", "than", "outdo"];
+
+function rulesOf(code) {
+  const words = CLAIMS.get(code);
   const gap = HAN.test(words.share) ? "" : " ";
   const line = (name) => (words[name] ? `(?:${patternOf(words[name], words)})` : "(?!)");
   const whole = (source) => new RegExp(gap ? `(?<=^| )(?:${source})(?= |$)` : source, "gu");
   const some = (names, most) => `(?:(?:${names.map(line).join("|")})${gap}){0,${most}}`;
   const any = (...names) => `(?:${names.map(line).join("|")})`;
   const numbers = (few) => `(?<!(?:^| )(?:${NOT_COUNTED}) )(?<made>(?:(?:${few}) (?:${OR} )?)?(?:${few}))`;
-  const number = gap ? numbers(SMALL_NUMBERS) : "(?<![\\p{Nd}〇零一二三四五六七八九十百千])(?<made>[02-9二三四五六七八九十两兩][个個位名]人?|[02-9二三四五六七八九十两兩]人)";
+  const number = gap ? numbers(smallNumbers(code)) : "(?<![\\p{Nd}〇零一二三四五六七八九十百千])(?<made>[02-9二三四五六七八九十两兩][个個位名]人?|[02-9二三四五六七八九十两兩]人)";
   const hundred = gap ? `(?<!(?:^| )(?:${GROUP_BEFORE}) )(?<made>${A_HUNDRED})` : "(?<made>(?:100|一百)[个個位名]?人)";
   // Whom it is about: "of them", "women like you", "of the other patients".
   const whom = `${some(["of"], 3)}${any("them", "people")}${gap}`;
@@ -41,6 +48,7 @@ function rulesOf(words) {
     source: whole(`(?<made>${line("source")})`),
     danger: whole(`(?<made>${line("danger")})`),
     talk: whole(line("talk")),
+    judged: Object.fromEntries(JUDGED.map((name) => [name, whole(line(name))])),
     risk: whole(`(?<made>${line("risk")})`),
     often: [
       `(?<made>${any("people", "others")}${between}${any("usually", "ever")})${gap}${some(["small"], 3)}${any("can", "again", "fare")}`,
@@ -63,7 +71,7 @@ function rulesOf(words) {
 }
 
 const made = {}; // a language's rules, once they were needed
-const rules = (code) => (made[code] ??= rulesOf(CLAIMS.get(code)));
+const rules = (code) => (made[code] ??= rulesOf(code));
 /**
  * Those of the language a text is in, and English: small models slip into it. When the language
  * isn't clear, all that are here. without(read) is a text that was read, without what is quiet.

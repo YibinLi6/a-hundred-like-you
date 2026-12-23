@@ -11,7 +11,7 @@ const { referencesIn } = await load("shared/guard/references.js");
 const { captionOf, joined, sentencesOf } = await load("shared/agents/caption.js");
 const { languageOf } = await load("shared/agents/language.js");
 const { isTranslationOf } = await load("shared/agents/translation.js");
-const { callsForHelp } = await load("shared/agents/urgent.js");
+const { callsForHelp } = await load("shared/agents/help.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { shortName } = await load("sites/main/js/hospital-names.js");
 

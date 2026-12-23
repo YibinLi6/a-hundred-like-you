@@ -55,9 +55,6 @@ function withoutDespair(text, languages) {
   return others.length === sentences.length ? text : others.join(" ").trim();
 }
 
-/** True when a text tells somebody to call for help, in any language. */
-export const callsForHelp = (text) => /(?<!\d)(?:999|111|112|116 ?123)(?!\d)/.test(text);
-
 /**
  * Looks for a sign of something urgent. With several it takes the most serious one.
  *

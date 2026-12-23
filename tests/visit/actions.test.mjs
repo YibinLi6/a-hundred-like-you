@@ -11,7 +11,7 @@ const { pageState } = await load("sites/main/js/agents.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const { findStatistics } = await load("shared/guard/statistics.js");
-const { callsForHelp } = await load("shared/agents/urgent.js");
+const { callsForHelp } = await load("shared/agents/help.js");
 // The first and the last month of the data.
 const [FROM, TO] = ["years-from", "years-to"].map((id) => JSON.parse(read("shared/catalogue/facts.json"))[id].text);
 

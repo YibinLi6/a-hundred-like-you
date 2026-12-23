@@ -100,6 +100,8 @@ export default {
   whoSees: "A IA lê o que escreve e os objetivos da sua lista. As suas respostas sobre si nunca saem desta página, e pergunto-lhe antes de enviar alguma coisa para outro site.",
   nobodyCounted: "Ninguém contou isso aqui. O seu cirurgião pode dizer-lhe qual é o risco para alguém com a sua saúde.",
   notOurs: "Isso decide-se entre si e o seu cirurgião. Esta página só mostra como correu com outras pessoas.",
+  notHarmless: "Não consigo saber se isso é inofensivo. Ligue para o 111, de dia ou de noite, ou para o 999 se for uma emergência.",
+  noRanking: "Esta página não sabe nada sobre cirurgiões em particular e não classifica hospitais. Diga-me qual é o seu hospital e posso perguntar como correu às pessoas operadas lá.",
   noCoward: "Pensar bem antes de uma operação não é cobardia. Não posso dizer quem tem razão, mas posso mostrar-lhe como correu com outras pessoas ou ajudar a anotar o que perguntar ao cirurgião.",
   afraid: "Não é vergonha nenhuma ter medo de uma operação. Posso mostrar-lhe como correu com outras pessoas ou ajudar a anotar o que perguntar ao cirurgião.",
 

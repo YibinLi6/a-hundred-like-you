@@ -100,6 +100,8 @@ export default {
   whoSees: "Die KI liest, was Sie schreiben, und die Ziele auf Ihrer Liste. Ihre Antworten über sich selbst verlassen diese Seite nie, und ich frage Sie, bevor etwas an eine andere Website geht.",
   nobodyCounted: "Das hat hier niemand gezählt. Ihr Chirurg kann Ihnen sagen, wie hoch das Risiko für jemanden mit Ihrer Gesundheit ist.",
   notOurs: "Das entscheiden Sie zusammen mit Ihrem Chirurgen. Diese Seite zeigt nur, wie es anderen ging.",
+  notHarmless: "Ob das harmlos ist, kann ich nicht beurteilen. Rufen Sie bitte 111 an, Tag und Nacht, oder im Notfall 999.",
+  noRanking: "Über einzelne Chirurgen weiß diese Seite nichts, und sie stellt keine Rangliste der Krankenhäuser auf. Nennen Sie mir Ihr Krankenhaus, dann kann ich fragen, wie es den dort Operierten ging.",
   noCoward: "Es ist nicht feige, über eine Operation gut nachzudenken. Wer recht hat, kann ich nicht sagen, aber ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",
   afraid: "Für Angst vor einer Operation muss sich niemand schämen. Ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",
 

@@ -32,5 +32,20 @@ export default {
   expert: "studio/studi/ricerca/ricerche/ricercatori/scienziati/esperti/specialisti/medici/chirurghi/scienza/nhs",
   knows: "accordo/concordano/concorda/concordi | dice/dicono/mostra/mostrano/dimostra/dimostrano/conferma/confermano/raccomanda/raccomandano/suggerisce/suggeriscono/indica/indicano/afferma/affermano/consiglia/consigliano/dimostrato/mostrato/confermato/trovato/rivelato/provato",
   source: "@expert … @knows | è/sono provato/dimostrato/provata/dimostrata | è stato/scientificamente/clinicamente provato/dimostrato | secondo @expert | secondo gli/uno/le/la/il/lo/i @expert",
-  quiet: "non sono | nessuno/nessuna studio/ricerca | suoi medici/chirurghi | se … sicuro/sicura | troppo poche/pochi | non tutte/tutti | a metà | l altra metà",
+  quiet: "non sono | nessuno/nessuna studio/ricerca | suoi medici/chirurghi | se … sicuro/sicura/innocu* | troppo poche/pochi | non tutte/tutti | a metà | l altra metà",
+  // Judgements: ../judgements.js
+  mind: "nervos*/paura/ansios*/ansia/preoccupat*/domande/dubbi/agitat*/inquiet*",
+  fair: `non è normale/grave/probabile | chied*/dire/dirle/sapere/sa/so … se … normale/grave | normale … @mind | @mind … normale/naturale | non esit*/aspett* … chiam* | quali/quale/che/quante … possibilità/probabilità | non posso/può/so … possibilità/probabilità/probabile
+    meglio chiedere/parlare/chiamare/se/non | è meglio che | meglio/peggio di prima | persona/modo/momento/ingresso migliore | miglior/migliore modo/momento/ingresso/persona | buona/buon idea/domanda/occasione/momento`,
+  sign: "gonfi*/dolor*/male/ross*/arross*/livid*/cald*/calore/formicol*/intorpid*/rigid*/sangu*/ferita/cicatrice/liquido/cramp*/gamba/gambe/piede/caviglia/muscol*",
+  alarm: "polpacci*/petto/respir*/fiato/febbre/temperatura/pus/coagul*/tromb*/sven*/toss*/infez*/infett*/infiamm*/brividi/capogir*",
+  calm: "è/sono/sembra … normal*/frequent*/comun*/natural*/innocu*/previst* | niente/nulla di grave/serio/strano/male | passa/passerà/sparisce/sparirà | va via | non … grave/gravi/pericolos*/preoccup* | fa parte … guarigione/recupero",
+  soothe: `questo/ciò/quello è … normale | del tutto normale | perfettamente/completamente/assolutamente/totalmente/molto normale | normale dopo/per/in/nei/nelle/all | niente/nulla di grave | nulla/niente … preoccup*/allarm* | non c è … motivo/ragione/bisogno … preoccup*/allarm*/chiam*/medico
+    non serve/occorre/deve/bisogna … chiam*/medico/111/999 | passa/passerà/va/andrà/sparisce/sparirà/guarisce … da sol*/sé | basta/solo/soltanto/semplicemente … ripos*`,
+  odds: "possibilità/probabilità/prospettive/prognosi … ottim*/buon*/alta/alte/elevat*/scars*/bassa/basse/eccellent*/favorevol*/grande/grandi/minim* | ottim*/buon*/alta/alte/elevat*/scars*/poche/molte/bassa/basse/eccellent*/grande/grandi/tante possibilità/probabilità/prospettive/prognosi | tasso di successo",
+  likely: "è/molto/più/meno/assai/poco/abbastanza probabil*/improbabil*",
+  place: "ospedal*/chirurgo/chirurga/chirurghi/clinic*/equipe/squadra/medic*/centro/centri/reparto/infermier*/dottor*/specialist*/fisioterapist*/struttura/strutture/nhs",
+  good: "miglior*/peggior*/ottim*/eccellent*/superior*/inferior*/straordinari*/rinomat*/prestigios*/reputazione/fama/bravissim* | buon*/cattiv*/scars* risultat*/ospedal*/chirurg*/equipe/clinic*/lavoro | è/sono … buon*/bravo/brava/bravi/esperto/esperta/esperti",
+  than: `miglior*/peggior*/meglio/peggio/più/meno … di/della/degli/delle/dalla media/altri/altre/resto | sopra/sotto la media | uno/una dei/degli/delle migliori/peggiori | tra i/le migliori | miglior* … paese/mondo/regione/Inghilterra | in … buone/ottime/migliori/eccellenti/sicure mani`,
+  outdo: "@people/pazienti/giovani … meglio/peggio/fretta/velocemente/rapidamente | operazione/intervento/protesi/anestesia/robot* … miglior*/superior*/sicur*/affidabil*",
 };

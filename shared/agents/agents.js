@@ -15,18 +15,19 @@ import { findsKey } from "../guard/keys.js";
 import { completeSentences, plainText } from "../guard/plain-text.js";
 import { referencesIn } from "../guard/references.js";
 import { captionOf, isFull, joined, sentencesOf, startOf } from "./caption.js";
+import { withReference } from "./cards.js";
 import { Emitter } from "./emitter.js";
 import { plainFailure, PlainFailure } from "./errors.js";
+import { callsForHelp } from "./help.js";
 import { isEnglish, languageOf, languagesOf } from "./language.js";
 import { learnAdvice } from "./no-advice.js";
 import { offerActions } from "./page-actions.js";
-import { withReference } from "./cards.js";
 import { fitArguments, repairReply } from "./repair.js";
 import { withLinks } from "./with-links.js";
 import { isTranslationOf, withoutQuotes } from "./translation.js";
 import { Setup } from "./setup.js";
 import { inPlainText, newReport, tidy, toolsUsed } from "./steps.js";
-import { callsForHelp, urgentSign } from "./urgent.js";
+import { urgentSign } from "./urgent.js";
 
 const REMEMBERED_MESSAGES = 6;
 const REMEMBERED_LENGTH = 600;
@@ -42,11 +43,12 @@ const TRANSLATOR = 'You translate single sentences of the page "A Hundred Like Y
 // The guard and the check for advice know the words of ten languages. They are fetched with the
 // first message, so that a page opens fast, and no word of an AI is shown before they are here.
 let guard = null;
+let why = null; // the reasons it gives, by their kind
 async function fetchChecks(text) {
   const codes = languagesOf(text);
-  const [{ guard: ready }, { CLAIMS }] = await Promise.all([import("../guard/guard.js"), import("../guard/claims.js"), learnAdvice(codes)]);
+  const [checks, { CLAIMS }] = await Promise.all([import("../guard/guard.js"), import("../guard/claims.js"), learnAdvice(codes)]);
   await CLAIMS.learn(codes);
-  guard = ready;
+  ({ guard, WHY: why } = checks);
 }
 
 const emptyCost = () => ({ calls: 0, sent: 0, received: 0, tokensIn: 0, tokensOut: 0, measured: true, money: null });
@@ -126,8 +128,9 @@ export class Agents extends Emitter {
    * prepare(words)  what the site does before the agents start, such as loading what they need
    * known           { agent: () => sentences | null } the answer, when the page has it already. It
    *                 goes to the visitor as it is
-   * instead         { agent: (said) => sentence | null } what has to stand in for its answer, when
-   *                 that is something it may never say
+   * instead         { agent: (said, { isStruck }) => sentence | null } what has to stand in for its
+   *                 answer, when that is something it may never say. isStruck() tells whether the
+   *                 guard strikes something in it, isStruck("calm") whether it is of that kind
    * requests        { tool: (request) => request } the last word on what goes to another site
    * linkFor(slot, { asked })
    *                 the address a link slot stands for right now, or null. asked is true right
@@ -545,7 +548,7 @@ export class Agents extends Emitter {
 
   // What the site says instead of these words, or null when they may stand.
   #instead(said, turn) {
-    const isStruck = () => this.#guarded(said, turn).some(({ type }) => type === "struck");
+    const isStruck = (kind) => this.#guarded(said, turn).some((part) => part.type === "struck" && (!kind || part.why === why[kind]));
     return this.#options.instead[turn.agent]?.(said, { isStruck }) ?? null;
   }
 

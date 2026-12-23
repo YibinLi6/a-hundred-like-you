@@ -2,8 +2,8 @@
 
 import { Agents } from "../agents/agents.js";
 import { speaksOfData } from "../agents/caption.js";
+import { callsForHelp } from "../agents/help.js";
 import { isAdvice } from "../agents/no-advice.js";
-import { callsForHelp } from "../agents/urgent.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
 import { hospitalHint, hospitalMeant, requestForHospital } from "./hospital-desk.js";
@@ -53,10 +53,12 @@ export class VisitAgents extends Agents {
       insist: { guide: (used, said) => toolNeeded(visit, { used, said, named: this.#named }) },
       known: { guide: () => knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt }) },
       instead: {
-        guide: (said) => {
+        guide: (said, { isStruck }) => {
           const { finder, text: visitorText } = visit;
-          const { notOurs, whatThisIs } = sentencesIn(finder.language);
+          const { notOurs, whatThisIs, notHarmless, noRanking } = sentencesIn(finder.language);
           if (speaksOfData(said)) return whatThisIs;
+          if (isStruck("calm")) return notHarmless;
+          if (isStruck("praise")) return noRanking;
           return isAdvice(said, { asked: finder.isAboutTheChoice(latestWords(visit)), language: finder.language, visitorText }) ? notOurs : null;
         },
       },
