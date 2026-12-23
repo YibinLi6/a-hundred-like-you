@@ -226,6 +226,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   page.places.start();
   visit.on("change", keep);
   page.voice.agents.on("said", keep);
+  page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {});
   return page;
