@@ -1,9 +1,10 @@
 """Makes every file in research/results, research/README.md and research/faults.md again, from the published records.
 
-    python research/run_all.py
+    python research/run_all.py            everything
+    python research/run_all.py tests      a part of it: tests, figures, hospitals or pages
 
-This takes about a minute. It needs Python 3.12, the packages in research/requirements.txt, and
-the four files of records, which `npm run data` downloads.
+The first three parts don't need each other and can run side by side, about a minute each. `pages` needs all three. This needs
+Python 3.12, the packages in research/requirements.txt, and the six files of records, which `npm run data` downloads.
 """
 import os
 import sys
@@ -24,22 +25,33 @@ try:
     import quality
     import readme
     import rule
+    import than_before
+    import unseen_year
     import watch_out
+    import way_of_asking
     import who_answers
+    import years_together
 except ModuleNotFoundError as missing:
     sys.exit(f"Python can't find {missing.name}. Install what this needs, then try again:\n"
              "    python -m pip install -r research/requirements.txt")
 
-PARTS = [direct_counts, rule, against_model, age, alone, hospital_spread, quality, who_answers, watch_out, fault_report, readme]
+PARTS = {
+    "tests": [rule, against_model, unseen_year],
+    "figures": [direct_counts, years_together, than_before, age, alone, who_answers, quality],
+    "hospitals": [way_of_asking, hospital_spread],
+    "pages": [watch_out, fault_report, readme],
+}
 
 
-def main():
+def main(asked):
+    if set(asked) - set(PARTS):
+        sys.exit(f"Ask for {', '.join(PARTS)}, or for nothing to get everything:\n    python research/run_all.py tests")
     absent = common.missing_records()
     if absent:
         sys.exit("These files of records are not there yet:\n" + "\n".join(f"    {file}" for file in absent)
                  + "\nRun `npm run data` in the project folder. It downloads them from NHS England. Then try again.")
     start = time.perf_counter()
-    for part in PARTS:
+    for part in [script for name, scripts in PARTS.items() if name in (asked or PARTS) for script in scripts]:
         since = time.perf_counter()
         part.main()
         print(f"{part.__name__:16} {time.perf_counter() - since:5.1f} seconds", flush=True)
@@ -47,4 +59,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

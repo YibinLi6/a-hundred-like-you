@@ -1,122 +1,338 @@
 {
-  "about": "What we can and can't say about people who did not answer. Points are out of 100, averaged over the twelve goals of a joint, next to people who started out alike.",
-  "in_plain_words": ["We see 28 in 100 of the people who had a first operation in 2022/23, and 20 in 100 in 2023/24. Some never got a form, some did not send it back, and some forms could not be matched to a hospital record.", "The files hold only people who sent back both forms. So nobody can check from these files how the others did.", "There is a hint that they did a little worse. People who sent the second form back but left out how they rate the result did worse than people who started out alike, by 6.5 points for knees and 7.5 for hips.", "There is no sign that few replies make a hospital look better. Where 10 more in 100 people are in the records, results are 0.4 points better (range -0.1 to 0.9).", "Replies fell from 70 to 51 in 100 people asked. Results for people who started out alike fell by 0.9 points. So losing many replies did not move the figures much.", "If the people we don't see did 10 points worse than the ones we see, the figure for everyone would be about 8 points lower than ours."],
-  "from_operation_to_answer": {
-    "note": "In 2023/24 the records hold more people than NHS England's own table counts as having returned the second form. We don't know why.",
-    "what": "First operations. The first four numbers are NHS England's own.",
-    "knee, 2022/23": {
-      "operated": 80901,
-      "filled_in_the_first_form": 35000,
-      "sent_the_second_form": 32716,
-      "returned_it": 22760,
-      "returned_of_100_sent": 69.6,
-      "rows_in_the_records": 22791,
-      "rows_of_100_operated": 28.2
-    },
-    "knee, 2023/24": {
-      "operated": 91789,
-      "filled_in_the_first_form": 39280,
-      "sent_the_second_form": 31919,
-      "returned_it": 16396,
-      "returned_of_100_sent": 51.4,
-      "rows_in_the_records": 17899,
-      "rows_of_100_operated": 19.5
-    },
-    "hip, 2022/23": {
-      "operated": 69856,
-      "filled_in_the_first_form": 30724,
-      "sent_the_second_form": 28689,
-      "returned_it": 20050,
-      "returned_of_100_sent": 69.9,
-      "rows_in_the_records": 20113,
-      "rows_of_100_operated": 28.8
-    },
-    "hip, 2023/24": {
-      "operated": 74317,
-      "filled_in_the_first_form": 32990,
-      "sent_the_second_form": 26564,
-      "returned_it": 13331,
-      "returned_of_100_sent": 50.2,
-      "rows_in_the_records": 14633,
-      "rows_of_100_operated": 19.7
-    }
+  "about": "What we can and can't say about people who are not in the records. Points are out of 100, next to people who started out alike.",
+  "in_plain_words": ["Of 100 people with a first operation, 24 are in the records.", "Of 100 people operated on, first and repeat, about 31 never filled in the first form, before the operation. 35 filled it in, but no second one came back. 10 sent back both, but these could not be matched to a hospital record. 23 are in the files. So how it went can have kept at most 35 of 100 silent. The others were lost before the operation, or when the forms were matched.", "Where more people are in the records, the figures are not lower. In our example it is 11 of 100 at hospitals where we see about 18 of 100 people, and 14 where we see about 48.", "When the same hospital got more forms back in another year, its figures hardly moved. For 10 more of 100 people who replied, the one for kneeling moved by -0.5 points (range -1.0 to 0.1).", "There is a hint that the others did a little worse. People who sent the second form back but left out how they rate the result did worse than people who started out alike, by 7 points for knees and 7.4 for hips.", "Replies fell from 63 to 42 in 100 people asked, from 2022/23 to 2023/24. Results for people who started out alike fell by 1.2 points for knees and 0.7 for hips.", "If the people we don't see did 10 points worse than the ones we see, the figure for everyone would be about 8 points lower than ours."],
+  "of_100_people_operated_on": {
+    "what": "First and repeat operations, all three years.",
+    "never_filled_in_the_first_form": 31,
+    "filled_in_the_first_form_only": 35,
+    "sent_back_both_but_could_not_be_matched": 10,
+    "in_the_files": 23
   },
+  "from_operation_to_answer": {
+    "what": "First and repeat operations, knees and hips. The first four numbers are NHS England's own.",
+    "2022/23": {"operated": 158210, "filled_in_the_first_form": 114772, "sent_the_second_form": 103804, "returned_it": 67913, "rows_in_the_files": 44658},
+    "2023/24": {"operated": 173671, "filled_in_the_first_form": 120345, "sent_the_second_form": 95924, "returned_it": 45691, "rows_in_the_files": 33761},
+    "2024/25": {"operated": 206074, "filled_in_the_first_form": 134378, "sent_the_second_form": 105462, "returned_it": 65254, "rows_in_the_files": 47276}
+  },
+  "in_the_records_of_100_first_operations": {"2022/23": 28.5, "2023/24": 19.6, "2024/25": 23.1, "all": 23.5},
   "left_the_overall_questions_blank": {
     "knee": {
-      "people": 712,
-      "points": -6.5,
-      "range": [-9.2, -4.4]
+      "people": 1066,
+      "points": -7,
+      "range": [-9.3, -4.9]
     },
     "hip": {
-      "people": 624,
-      "points": -7.5,
-      "range": [-10.4, -4.7]
+      "people": 948,
+      "points": -7.4,
+      "range": [-9.5, -5.4]
     }
   },
   "had_help_with_the_second_form": {
     "knee": {
-      "people": 2613,
-      "points": -9.9,
-      "range": [-11.4, -8.5]
+      "people": 4114,
+      "points": -9,
+      "range": [-10.3, -7.5]
     },
     "hip": {
-      "people": 1945,
-      "points": -9.5,
-      "range": [-11.2, -7.8]
+      "people": 3104,
+      "points": -9.3,
+      "range": [-10.9, -7.7]
     }
   },
   "had_help_with_the_first_form": {
     "knee": {
-      "people": 4983,
-      "points": -3.1,
-      "range": [-4.3, -2]
+      "people": 7774,
+      "points": -3,
+      "range": [-4.1, -2]
     },
     "hip": {
-      "people": 4397,
-      "points": -3.5,
-      "range": [-4.7, -2.5]
+      "people": 7001,
+      "points": -3.4,
+      "range": [-4.3, -2.5]
     }
   },
-  "hospitals_with_more_and_fewer_replies": {
-    "four_groups": [
-      {
-        "in_the_records_of_100": [4, 21],
-        "hospitals": 123,
-        "people": 7903,
-        "points": 0.1
+  "hospitals_with_many_and_with_few": {
+    "what": "The rate is worked out for each hospital in each year, out of 100: people in the files of those operated on, first forms filled in by those operated on, and second forms returned by those asked, where the file counts both. People are in four groups of equal size, from the lowest rate to the highest. Points are next to people who started out alike. For our example, women with a disability who could not kneel, they are the figure itself.",
+    "in_the_files": {
+      "kneeling": {
+        "four_groups": [
+          {"of_100": 16, "people": 15632, "points": -1.6},
+          {"of_100": 26, "people": 15580, "points": -1.7},
+          {"of_100": 35, "people": 15838, "points": -0.2},
+          {"of_100": 48, "people": 15348, "points": 1.5}
+        ],
+        "highest_less_lowest": {
+          "points": 3.1,
+          "range": [1.3, 4.9]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": 0.8,
+            "range": [0.3, 1.4]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": 0.7,
+            "range": [0, 1.5]
+          }
+        }
       },
-      {
-        "in_the_records_of_100": [21, 28],
-        "hospitals": 122,
-        "people": 11933,
-        "points": -1.2
+      "our_example": {
+        "four_groups": [
+          {"of_100": 18, "people": 2464, "points": 11.3},
+          {"of_100": 27, "people": 2467, "points": 11},
+          {"of_100": 35, "people": 2459, "points": 12.6},
+          {"of_100": 48, "people": 2437, "points": 13.9}
+        ],
+        "highest_less_lowest": {
+          "points": 2.6,
+          "range": [0.3, 4.9]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": 0.8,
+            "range": [0.1, 1.5]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": 0.5,
+            "range": [-0.9, 2.1]
+          }
+        }
       },
-      {
-        "in_the_records_of_100": [28, 37],
-        "hospitals": 122,
-        "people": 15050,
-        "points": -0.7
+      "all_knee_goals": {
+        "four_groups": [
+          {"of_100": 16, "people": 15707, "points": -0.2},
+          {"of_100": 26, "people": 15746, "points": -1.1},
+          {"of_100": 35, "people": 15849, "points": 0.1},
+          {"of_100": 48, "people": 15452, "points": 1.4}
+        ],
+        "highest_less_lowest": {
+          "points": 1.5,
+          "range": [0.4, 2.6]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": 0.4,
+            "range": [0, 0.8]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": 0.2,
+            "range": [-0.2, 0.6]
+          }
+        }
       },
-      {
-        "in_the_records_of_100": [38, 74],
-        "hospitals": 123,
-        "people": 20816,
-        "points": 0.6
+      "all_hip_goals": {
+        "four_groups": [
+          {"of_100": 16, "people": 13384, "points": 0.6},
+          {"of_100": 26, "people": 13384, "points": -0.4},
+          {"of_100": 35, "people": 13515, "points": -0.5},
+          {"of_100": 48, "people": 13033, "points": 0.9}
+        ],
+        "highest_less_lowest": {
+          "points": 0.3,
+          "range": [-0.9, 1.5]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": -0.1,
+            "range": [-0.5, 0.3]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": 0,
+            "range": [-0.4, 0.3]
+          }
+        }
       }
-    ],
-    "points_for_10_more_in_100": {
-      "points": 0.4,
-      "range": [-0.1, 0.9]
+    },
+    "first_form": {
+      "kneeling": {
+        "four_groups": [
+          {"of_100": 42, "people": 12427, "points": -1.7},
+          {"of_100": 65, "people": 12511, "points": -0.8},
+          {"of_100": 79, "people": 12470, "points": -1},
+          {"of_100": 95, "people": 12298, "points": 0.6}
+        ],
+        "highest_less_lowest": {
+          "points": 2.3,
+          "range": [0.3, 4.2]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": 0.2,
+            "range": [-0.1, 0.6]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": 0.3,
+            "range": [-0.2, 0.7]
+          }
+        }
+      },
+      "our_example": {
+        "four_groups": [
+          {"of_100": 46, "people": 1951, "points": 11.7},
+          {"of_100": 68, "people": 1963, "points": 12.5},
+          {"of_100": 82, "people": 1920, "points": 11.6},
+          {"of_100": 96, "people": 1937, "points": 13.1}
+        ],
+        "highest_less_lowest": {
+          "points": 1.4,
+          "range": [-1.1, 3.6]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": 0.2,
+            "range": [-0.2, 0.6]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": -0.2,
+            "range": [-1.1, 0.7]
+          }
+        }
+      },
+      "all_knee_goals": {
+        "four_groups": [
+          {"of_100": 42, "people": 12581, "points": -0.3},
+          {"of_100": 65, "people": 12462, "points": 0.2},
+          {"of_100": 79, "people": 12553, "points": -0.4},
+          {"of_100": 95, "people": 12386, "points": -0.2}
+        ],
+        "highest_less_lowest": {
+          "points": 0.2,
+          "range": [-1.4, 1.6]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": 0,
+            "range": [-0.3, 0.2]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": 0.1,
+            "range": [-0.2, 0.3]
+          }
+        }
+      },
+      "all_hip_goals": {
+        "four_groups": [
+          {"of_100": 43, "people": 10734, "points": 0.7},
+          {"of_100": 65, "people": 10640, "points": 1},
+          {"of_100": 78, "people": 10684, "points": -0.6},
+          {"of_100": 94, "people": 10673, "points": -0.8}
+        ],
+        "highest_less_lowest": {
+          "points": -1.5,
+          "range": [-2.8, -0.2]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": -0.3,
+            "range": [-0.5, 0]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": 0,
+            "range": [-0.2, 0.3]
+          }
+        }
+      }
+    },
+    "returned": {
+      "kneeling": {
+        "four_groups": [
+          {"of_100": 37, "people": 12242, "points": -0.5},
+          {"of_100": 47, "people": 12121, "points": 0.7},
+          {"of_100": 62, "people": 12307, "points": 0.7},
+          {"of_100": 78, "people": 12041, "points": 2.4}
+        ],
+        "highest_less_lowest": {
+          "points": 3,
+          "range": [1.5, 4.4]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": 0.4,
+            "range": [0, 0.9]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": -0.5,
+            "range": [-1, 0.1]
+          }
+        }
+      },
+      "our_example": {
+        "four_groups": [
+          {"of_100": 37, "people": 2104, "points": 10.7},
+          {"of_100": 47, "people": 2074, "points": 11.3},
+          {"of_100": 60, "people": 2132, "points": 13},
+          {"of_100": 76, "people": 2039, "points": 15.8}
+        ],
+        "highest_less_lowest": {
+          "points": 5.1,
+          "range": [3, 7.1]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": 1.3,
+            "range": [0.6, 2.1]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": 0.2,
+            "range": [-1, 1.4]
+          }
+        }
+      },
+      "all_knee_goals": {
+        "four_groups": [
+          {"of_100": 37, "people": 12309, "points": -0.9},
+          {"of_100": 47, "people": 12672, "points": 0.8},
+          {"of_100": 62, "people": 11939, "points": -0.5},
+          {"of_100": 78, "people": 12132, "points": 2.4}
+        ],
+        "highest_less_lowest": {
+          "points": 3.3,
+          "range": [2.3, 4.3]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": 0.7,
+            "range": [0.4, 1.1]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": -0.3,
+            "range": [-0.5, 0]
+          }
+        }
+      },
+      "all_hip_goals": {
+        "four_groups": [
+          {"of_100": 37, "people": 10501, "points": -1.4},
+          {"of_100": 48, "people": 10503, "points": 0.1},
+          {"of_100": 62, "people": 10588, "points": -1.4},
+          {"of_100": 78, "people": 10405, "points": 2}
+        ],
+        "highest_less_lowest": {
+          "points": 3.4,
+          "range": [2.3, 4.5]
+        },
+        "10_more_in_100": {
+          "one_hospital_against_another": {
+            "points": 0.6,
+            "range": [0.3, 1]
+          },
+          "same_hospital_from_year_to_year": {
+            "points": -0.3,
+            "range": [-0.6, -0.1]
+          }
+        }
+      }
     }
   },
   "change_from_one_year_to_the_next": {
-    "returned_of_100_asked": {"2022/23": 69.7, "2023/24": 50.8},
-    "points": {"knee": -1.2, "hip": -0.7}
+    "returned_of_100_asked": {"2022/23": 63, "2023/24": 42, "2024/25": 49},
+    "points": {"knee": -1.2, "hip": -0.7},
+    "points_a_year_later": {"knee": -0.2, "hip": 0.3}
   },
   "what_if": {
     "of_100_operated_we_do_not_see": 76,
     "if_they_did_this_many_points_worse": [5, 10, 20],
-    "the_figure_for_everyone_would_be_lower_by": [3.8, 7.6, 15.2]
+    "the_figure_for_everyone_would_be_lower_by": [3.8, 7.6, 15.3]
   },
   "what_others_found": [
     {

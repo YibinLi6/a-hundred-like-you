@@ -7,6 +7,9 @@ catalogue of that moment is kept in data/, so the test stays what it was when th
     python research/unseen_year.py rehearse   the same one year earlier, where the results are known
 
 The rehearsal learns from 2022/23, tests on 2023/24, and must give what rule.py and against_model.py give.
+
+After the test we searched the new year for answers that were recorded wrongly. As the plan says, the test is also given
+without the ones we found. That part was added later, and the test itself is as it was.
 """
 import hashlib
 import json
@@ -17,6 +20,7 @@ import numpy as np
 from against_model import ABOUT_PERSON, CONDITIONS, full_models
 from common import (CHOSEN_ON, HERE, RAW, TESTED_ON, UNSEEN, YEARS, answered, by_hospital, codes, in_parallel,
                     interval, label, listed, match, pick, points, records, resample_hospitals, result, write)
+from faults import recommended_leave_out
 from rule import gaps, tenths
 
 FIXED = HERE / "data" / "catalogue-tested-on-2024-25.json"
@@ -104,6 +108,14 @@ def run(known_years, new):
     return dict(in_parallel(study, [(question, known_years, new) for question in goals()]))
 
 
+def without_the_faults_found_later(results, known_years, new):
+    """The same test without the answers that turned out to be recorded wrongly when we searched the new year."""
+    found = {q["id"]: sorted(set(recommended_leave_out(q["id"])) - set(q["leaveOut"])) for q in goals()}
+    again = [({**q, "leaveOut": q["leaveOut"] + found[q["id"]]}, known_years, new) for q in goals() if found[q["id"]]]
+    changed = dict(in_parallel(study, again))
+    return {"left_out_too": {q: codes for q, codes in found.items() if codes}, **summary({**results, **changed}), "goals": changed}
+
+
 def main(known_years=(CHOSEN_ON, TESTED_ON), new=UNSEEN):
     check_files()
     check_writing(new)
@@ -131,6 +143,7 @@ def main(known_years=(CHOSEN_ON, TESTED_ON), new=UNSEEN):
         catalogue_sha256=hashlib.sha256(FIXED.read_bytes()).hexdigest(),
         **total,
         goals=results,
+        without_the_faults_found_later=without_the_faults_found_later(results, known_years, new),
     )
 
 

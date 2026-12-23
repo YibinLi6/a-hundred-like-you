@@ -126,8 +126,8 @@ const fewest = (counted) => counted.map(({ answer }) => stepOf(answer)).reduce((
 function detailsOf({ question, answer }) {
   return join([
     `That was counted from ${sayPeople(stepOf(answer))}. ${sayAnswer(question, answer).range}`,
-    question.note,
     answer.chosen === "everyone" ? "" : `Of everyone who had ${newJoint(question)}, it was ${sayFigure(answer.everyone)}.`,
+    question.note, // last, because it can be about other people
   ]);
 }
 

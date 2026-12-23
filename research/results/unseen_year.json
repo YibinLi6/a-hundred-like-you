@@ -583,5 +583,38 @@
         {"said": 96.6, "happened": 96.1, "people": 2019}
       ]
     }
+  },
+  "without_the_faults_found_later": {
+    "left_out_too": {
+      "knee-giveway": ["RCB"]
+    },
+    "typical_goal": {"off_by": 0.9, "chance_would_leave": 0.6, "skill": 6, "skill_of_better_full_model": 8.3},
+    "failed": false,
+    "goals": {
+      "knee-giveway": {
+        "people": {"2022/23 and 2023/24": 37862, "2024/25": 22634},
+        "everyone": {"2022/23 and 2023/24": 90.4, "2024/25": 90.5},
+        "off_by": 0.6,
+        "chance_would_leave": 0.5,
+        "skill": 5.1,
+        "skill_range": [4.5, 5.8],
+        "skill_below_0": false,
+        "skill_of_full_models": {"logistic regression": 7.5, "boosted trees": 7.4},
+        "answers_run_from": 75,
+        "answers_run_to": 98,
+        "tenths": [
+          {"said": 76.5, "happened": 75.8, "people": 1689},
+          {"said": 82.4, "happened": 80.7, "people": 2662},
+          {"said": 87.9, "happened": 87.2, "people": 2456},
+          {"said": 89, "happened": 88.5, "people": 1907},
+          {"said": 91.3, "happened": 91.8, "people": 2946},
+          {"said": 93.2, "happened": 94.1, "people": 1912},
+          {"said": 95.1, "happened": 95.2, "people": 2374},
+          {"said": 96, "happened": 96.4, "people": 2216},
+          {"said": 97, "happened": 96.7, "people": 3101},
+          {"said": 97.6, "happened": 97.1, "people": 1371}
+        ]
+      }
+    }
   }
 }

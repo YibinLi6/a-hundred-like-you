@@ -6,8 +6,8 @@ Used by quality.py. Each function gives plain sentences with numbers counted fro
 import numpy as np
 import pandas as pd
 
-from common import (CHOSEN_ON, TESTED_ON, codes, label, listed, match, not_answered, pick, points, question, records,
-                    trait_bins)
+from common import (CHOSEN_ON, COUNTED, LAST, TESTED_ON, codes, label, listed, match, not_answered, pick, points, question,
+                    records, trait_bins)
 from faults import FAULTS, doubtful
 from find_faults import joint_answers
 from misread import GOOD, NEARLY_ALL, WORST
@@ -44,21 +44,25 @@ def swapped_knee(swaps):
     answers = joint_answers("knee", "Post-Op")
     fine = answers["giveway"].notna() & ((answers.drop(columns="giveway") >= GOOD).sum(axis=1) >= NEARLY_ALL)
     worst = answers["giveway"] == WORST
-    now, then = (worst[fine & at("NVC", year)("knee")] for year in (TESTED_ON, CHOSEN_ON))
-    fits = swaps.query("who == 'NVC' and joint == 'knee' and when == 'after' and field == 'giveway'")
+    group = {year: worst[fine & at("NVC", year)("knee")] for year in COUNTED}
+    trust, others = worst[fine & at("RCB")("knee")], worst[fine & ~at(("NVC", "RCB"))("knee")]
+    fits = swaps.query("joint == 'knee' and field == 'giveway'").set_index(["when", "who", "year"])["swapped"]
     return [
-        f"Take people who are fine in at least {NEARLY_ALL} of the other eleven answers. At NVC {in_100(now)} of them say in "
-        f"{TESTED_ON} that the knee feels all the time as if it might give way, and {in_100(then)} in {CHOSEN_ON}. At all "
-        f"other hospitals it is {in_100(worst[fine & ~at('NVC')('knee')], 1)}.",
-        "The answers fit best if they are the wrong way round on "
-        + listed(f"{r.swapped} in 100 forms of {r.year}" for r in fits.itertuples())
-        + ". Those from before the operation look sound.",
+        f"Take people who are fine in at least {NEARLY_ALL} of the other eleven answers. Hardly any of them say that the knee "
+        f"feels all the time as if it might give way: {in_100(others, 2)} elsewhere. At NVC it is "
+        + listed(f"{100 * said.mean():.0f} in {year}" for year, said in group.items())
+        + f". At RCB it is {int(trust.sum())} of {len(trust)} people.",
+        "The answers from NVC fit best if they are the wrong way round on "
+        + listed(f"{fits['after', 'NVC', year]} in 100 forms of {year}" for year in COUNTED)
+        + f", and those from RCB on {fits['after', 'RCB', LAST]} in 100 of {LAST}.",
+        f"In {LAST} it is the same at NVC before the operation, on {fits['before', 'NVC', LAST]} in 100 forms. In the years "
+        "before, those answers look sound.",
     ]
 
 
 def swapped_hip(swaps):
     five = swaps.query("joint == 'hip' and field in ['sudden', 'night', 'stand', 'limp', 'work']")
-    then, now = five[five["year"] == CHOSEN_ON], five[five["year"] == TESTED_ON]
+    then, later = five[five["year"] == CHOSEN_ON], five[(five["year"] != CHOSEN_ON) & (five["who"] == "NVC")]
     group, single = then[then["who"] == "NVC"], then[(then["kind"] == "hospital") & (then["when"] == "before")]
     single = single[single["who"].str.startswith("NVC")]
     worst = single.groupby("who")["swapped"].mean().nlargest(4).index
@@ -68,8 +72,8 @@ def swapped_hip(swaps):
         f"In {CHOSEN_ON} the answers from before the operation fit best if they are the wrong way round on {before.min()} to "
         f"{before.max()} in 100 forms, and those from after it on about {after.mean():.0f} in 100.",
         f"It is strongest at {listed(sorted(worst))}, with {at_worst.min()} to {at_worst.max()} in 100.",
-        f"In {TESTED_ON} there is no sign of it: the best fit is {now[now['who'] == 'NVC']['swapped'].max()} in 100. The other "
-        "seven questions about the hip look sound in both years.",
+        f"In {listed(y for y in COUNTED if y != CHOSEN_ON)} there is no sign of it: the best fit is {later['swapped'].max()} "
+        "in 100 at most. The other seven questions about the hip look sound in all years.",
     ]
 
 
@@ -92,7 +96,7 @@ def complications(place):
 
 def number_of_a_complication(_):
     then, now, nt4 = (complications(at(*place)) for place in (("NT3", CHOSEN_ON), ("NT3", TESTED_ON), ("NT4", TESTED_ON)))
-    usual = complications(elsewhere)
+    last, usual = complications(at(("NT3", "NT4"), LAST)), complications(elsewhere)
     blank = lambda joint: (records(joint)[list(COMPLICATIONS.values())] == "9").all(axis=1) & (records(joint)[SUCCESS] != "9")
     forms = sum(int((blank(j) & (at("NT3")(j) | at("NT4", TESTED_ON)(j))).sum()) for j in JOINTS)
     goes_with = lambda place: -score_after("knee")[place("knee")].corr(
@@ -104,7 +108,7 @@ def number_of_a_complication(_):
         "and 5 much worse.",
         f"At NT3 in {CHOSEN_ON} it holds the number of the complication for {then[1]} of the {then[0]} people who reported "
         f"one. In {TESTED_ON} it does for {share(now)} at NT3 and {share(nt4)} at NT4. Elsewhere the two agree for "
-        f"{share(usual)}, by coincidence.",
+        f"{share(usual)}, by coincidence, and in {LAST} for {share(last)} at NT3 and NT4.",
         f"Of the {forms:,} forms there with all four complications left blank, {then[2] + now[2] + nt4[2]:,} hold a 1.",
         f"At NT3 in {CHOSEN_ON} the column hardly goes with how the knee was: the correlation with the score is "
         f"{goes_with(at('NT3', CHOSEN_ON)):.2f}. Elsewhere it is {goes_with(elsewhere):.2f}.",
@@ -118,8 +122,9 @@ def blank_and_yes(place):
 
 
 def blank_noes(_):
-    return [f"{start} in {year}: {blank_and_yes(at(start, year))}." for start, year in
-            (("NT3", CHOSEN_ON), ("NT3", TESTED_ON), ("NT4", TESTED_ON))] + [f"Elsewhere {blank_and_yes(elsewhere)}."]
+    return [f"{name} in {year}: {blank_and_yes(at(start, year))}." for name, start, year in
+            (("NT3", "NT3", CHOSEN_ON), ("NT3", "NT3", TESTED_ON), ("NT4", "NT4", TESTED_ON), ("NT3 and NT4", ("NT3", "NT4"), LAST))
+            ] + [f"Elsewhere {blank_and_yes(elsewhere)}."]
 
 
 def drug_reactions(_):
@@ -127,8 +132,9 @@ def drug_reactions(_):
     for joint in JOINTS:
         told = records(joint)["Post-Op Q Allergy"].loc[lambda v: v != "9"]
         here, others = told[at("RGR")(joint)[told.index]], told[elsewhere(joint)[told.index]]
-        lines.append(f"{joint.title()}: {in_100(here == '1')} of the {len(here)} people there report a reaction to a drug. "
-                     f"Elsewhere it is {in_100(others == '1')}.")
+        by_year = [100 * (told[at("RGR", year)(joint)[told.index]] == "1").mean() for year in COUNTED]
+        lines.append(f"{joint.title()}: {in_100(here == '1')} of the {len(here)} people there report a reaction to a drug, "
+                     f"{min(by_year):.0f} to {max(by_year):.0f} in each year. Elsewhere it is {in_100(others == '1')}.")
     return lines
 
 
@@ -138,9 +144,11 @@ def nearly_perfect_and_little_better(_):
         perfect = score_after(joint) >= NEARLY_PERFECT
         here, others = (records(joint)[perfect & place(joint)] for place in (at("RRJ"), elsewhere))
         said = lambda rows, column, values: in_100(rows[column][rows[column] != "9"].isin(values))
+        last = here["Year"] == LAST
         lines.append(
-            f"{joint.title()}: {len(here)} people there have a nearly perfect score ({NEARLY_PERFECT} or more of 48). Only "
-            f"{said(here, SUCCESS, ['1'])} of them are down as much better, against {said(others, SUCCESS, ['1'])} elsewhere. "
+            f"{joint.title()}: {len(here):,} people there have a nearly perfect score ({NEARLY_PERFECT} or more of 48). Up to "
+            f"{TESTED_ON} only {said(here[~last], SUCCESS, ['1'])} of them are down as much better, and in {LAST} "
+            f"{said(here[last], SUCCESS, ['1'])}, against {said(others, SUCCESS, ['1'])} elsewhere. "
             f"{said(here, RESULT, ['1', '2'])} call the result excellent or very good, against "
             f"{said(others, RESULT, ['1', '2'])} elsewhere.")
     return lines

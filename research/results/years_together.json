@@ -1,0 +1,697 @@
+{
+  "about": "The three years next to each other, and why the page counts them together.",
+  "how_to_read": {
+    "on_the_page": "Counted from all three years: how many of 100 people did it, and the figures that nine in ten people are shown, from the lowest to the highest.",
+    "next_to_the_years_before": "How many more (or, with a minus, fewer) of 100 people did it than people who had started out alike in the years before. The range is the middle 95% when whole hospitals are drawn again.",
+    "figures_for_2024/25_told_from": "How the page's figures for 2024/25 come out when they are counted from both years before it, or from only one of them."
+  },
+  "in_plain_words": ["We count first operations: 42,904 of 2022/23, 32,532 of 2023/24 and 45,688 of 2024/25.", "Counted from both years before, the figures for 2024/25 were 0.9 points off for a typical goal. Counted from 2023/24 alone it was 1.1, and from 2022/23 alone 1.1. So older years do no harm, and each figure rests on more people: 3,207 for a typical one instead of 1,393.", "Next to people who had started out alike in the years before, people did a little worse: by 1.0 points for a typical goal in 2023/24 and by 0.5 in 2024/25. In 2024/25 the change is beyond chance for five of the 24 goals, most of all for \"Kneel down and get up again\" (knee, 2.6 points), \"Have little or no pain in the knee\" (knee, 2.4 points) and \"Sleep without pain\" (knee, 1.7 points)."],
+  "typical_goal": {
+    "both_years_before": {"off_by": 0.9, "skill": 6, "people_behind_a_typical_figure": 3207},
+    "the_year_before": {"off_by": 1.1, "skill": 6, "people_behind_a_typical_figure": 1393},
+    "the_first_year": {"off_by": 1.1, "skill": 6, "people_behind_a_typical_figure": 1812}
+  },
+  "first_operations": {"2022/23": 42904, "2023/24": 32532, "2024/25": 45688},
+  "questions": {
+    "knee-kneel": {
+      "on_the_page": {"people": 64676, "everyone": 29.6, "answers_run_from": 12, "answers_run_to": 53},
+      "everyone": {"2022/23": 30.8, "2023/24": 29.7, "2024/25": 28.4},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1.4,
+          "range": [-2.7, -0.2]
+        },
+        "2024/25": {
+          "points": -2.6,
+          "range": [-3.8, -1.3]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 2.5, "skill": 8.8, "people_behind_a_typical_figure": 3214},
+        "the_year_before": {"off_by": 1.8, "skill": 8.5, "people_behind_a_typical_figure": 1386},
+        "the_first_year": {"off_by": 3.2, "skill": 8.6, "people_behind_a_typical_figure": 1843}
+      }
+    },
+    "knee-pain": {
+      "on_the_page": {"people": 64703, "everyone": 59.5, "answers_run_from": 45, "answers_run_to": 67},
+      "everyone": {"2022/23": 61.3, "2023/24": 59.2, "2024/25": 58},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -2.2,
+          "range": [-3.5, -0.9]
+        },
+        "2024/25": {
+          "points": -2.4,
+          "range": [-3.5, -1.5]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 2.4, "skill": 1.6, "people_behind_a_typical_figure": 3200},
+        "the_year_before": {"off_by": 1.9, "skill": 1.8, "people_behind_a_typical_figure": 1420},
+        "the_first_year": {"off_by": 3.5, "skill": 1.3, "people_behind_a_typical_figure": 1780}
+      }
+    },
+    "knee-night": {
+      "on_the_page": {"people": 64727, "everyone": 62.4, "answers_run_from": 45, "answers_run_to": 84},
+      "everyone": {"2022/23": 63.6, "2023/24": 62.3, "2024/25": 61.5},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1.5,
+          "range": [-2.8, -0.3]
+        },
+        "2024/25": {
+          "points": -1.7,
+          "range": [-2.6, -0.7]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 1.8, "skill": 6.7, "people_behind_a_typical_figure": 5754},
+        "the_year_before": {"off_by": 1.5, "skill": 6.7, "people_behind_a_typical_figure": 2590},
+        "the_first_year": {"off_by": 2.4, "skill": 6.5, "people_behind_a_typical_figure": 3164}
+      }
+    },
+    "knee-wash": {
+      "on_the_page": {"people": 64694, "everyone": 88.8, "answers_run_from": 64, "answers_run_to": 97},
+      "everyone": {"2022/23": 88.9, "2023/24": 88.6, "2024/25": 88.8},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.5,
+          "range": [-1.5, 0.4]
+        },
+        "2024/25": {
+          "points": -0.2,
+          "range": [-0.8, 0.4]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.7, "skill": 9.4, "people_behind_a_typical_figure": 3408},
+        "the_year_before": {"off_by": 1, "skill": 8.7, "people_behind_a_typical_figure": 1551},
+        "the_first_year": {"off_by": 0.7, "skill": 9.4, "people_behind_a_typical_figure": 1857}
+      }
+    },
+    "knee-transport": {
+      "on_the_page": {"people": 64682, "everyone": 73.5, "answers_run_from": 49, "answers_run_to": 87},
+      "everyone": {"2022/23": 74.2, "2023/24": 72.7, "2024/25": 73.6},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -2,
+          "range": [-3.5, -0.6]
+        },
+        "2024/25": {
+          "points": -0.3,
+          "range": [-1.3, 0.8]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.6, "skill": 7.6, "people_behind_a_typical_figure": 4057},
+        "the_year_before": {"off_by": 1, "skill": 7.2, "people_behind_a_typical_figure": 1898},
+        "the_first_year": {"off_by": 1.3, "skill": 7.2, "people_behind_a_typical_figure": 2135}
+      }
+    },
+    "knee-walk": {
+      "on_the_page": {"people": 64632, "everyone": 83.2, "answers_run_from": 61, "answers_run_to": 94},
+      "everyone": {"2022/23": 83.3, "2023/24": 82.8, "2024/25": 83.4},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.8,
+          "range": [-2, 0.4]
+        },
+        "2024/25": {
+          "points": -0.3,
+          "range": [-1.1, 0.5]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.8, "skill": 7.7, "people_behind_a_typical_figure": 3684},
+        "the_year_before": {"off_by": 1, "skill": 7.6, "people_behind_a_typical_figure": 1626},
+        "the_first_year": {"off_by": 0.9, "skill": 7.6, "people_behind_a_typical_figure": 2058}
+      }
+    },
+    "knee-stand": {
+      "on_the_page": {"people": 64682, "everyone": 79.1, "answers_run_from": 63, "answers_run_to": 91},
+      "everyone": {"2022/23": 79.8, "2023/24": 78.9, "2024/25": 78.7},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1.4,
+          "range": [-2.7, -0.2]
+        },
+        "2024/25": {
+          "points": -1.2,
+          "range": [-2, -0.3]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 1.2, "skill": 5.2, "people_behind_a_typical_figure": 3914},
+        "the_year_before": {"off_by": 0.7, "skill": 5.2, "people_behind_a_typical_figure": 1661},
+        "the_first_year": {"off_by": 1.9, "skill": 5.1, "people_behind_a_typical_figure": 2253}
+      }
+    },
+    "knee-limp": {
+      "on_the_page": {"people": 64668, "everyone": 82, "answers_run_from": 68, "answers_run_to": 93},
+      "everyone": {"2022/23": 82.4, "2023/24": 81.5, "2024/25": 82},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1.1,
+          "range": [-2.1, -0.2]
+        },
+        "2024/25": {
+          "points": -0.5,
+          "range": [-1.4, 0.3]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.6, "skill": 3.8, "people_behind_a_typical_figure": 4375},
+        "the_year_before": {"off_by": 0.5, "skill": 3.8, "people_behind_a_typical_figure": 1846},
+        "the_first_year": {"off_by": 1.1, "skill": 3.7, "people_behind_a_typical_figure": 2529}
+      }
+    },
+    "knee-work": {
+      "on_the_page": {"people": 64683, "everyone": 74.9, "answers_run_from": 50, "answers_run_to": 92},
+      "everyone": {"2022/23": 75.4, "2023/24": 74.5, "2024/25": 74.7},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1.3,
+          "range": [-2.6, 0]
+        },
+        "2024/25": {
+          "points": -1,
+          "range": [-2, 0]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 1.1, "skill": 6.3, "people_behind_a_typical_figure": 4174},
+        "the_year_before": {"off_by": 1.5, "skill": 6.2, "people_behind_a_typical_figure": 1772},
+        "the_first_year": {"off_by": 1.5, "skill": 6.2, "people_behind_a_typical_figure": 2402}
+      }
+    },
+    "knee-giveway": {
+      "on_the_page": {"people": 60496, "everyone": 90.4, "answers_run_from": 75, "answers_run_to": 97},
+      "everyone": {"2022/23": 90.4, "2023/24": 90.4, "2024/25": 90.5},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.2,
+          "range": [-0.9, 0.6]
+        },
+        "2024/25": {
+          "points": -0.3,
+          "range": [-0.9, 0.3]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.6, "skill": 5.1, "people_behind_a_typical_figure": 2171},
+        "the_year_before": {"off_by": 1.2, "skill": 5, "people_behind_a_typical_figure": 986},
+        "the_first_year": {"off_by": 0.6, "skill": 5.1, "people_behind_a_typical_figure": 1185}
+      }
+    },
+    "knee-shop": {
+      "on_the_page": {"people": 64704, "everyone": 78.2, "answers_run_from": 36, "answers_run_to": 98},
+      "everyone": {"2022/23": 78.3, "2023/24": 77.3, "2024/25": 78.8},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1.5,
+          "range": [-2.8, -0.1]
+        },
+        "2024/25": {
+          "points": 0,
+          "range": [-1.1, 1]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.6, "skill": 19.2, "people_behind_a_typical_figure": 2672},
+        "the_year_before": {"off_by": 1.1, "skill": 19.2, "people_behind_a_typical_figure": 1205},
+        "the_first_year": {"off_by": 0.7, "skill": 19.1, "people_behind_a_typical_figure": 1509}
+      }
+    },
+    "knee-stairs": {
+      "on_the_page": {"people": 64690, "everyone": 73.4, "answers_run_from": 51, "answers_run_to": 91},
+      "everyone": {"2022/23": 73.9, "2023/24": 72.7, "2024/25": 73.4},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1.6,
+          "range": [-3, -0.2]
+        },
+        "2024/25": {
+          "points": -0.8,
+          "range": [-1.8, 0.2]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 1, "skill": 11, "people_behind_a_typical_figure": 2135},
+        "the_year_before": {"off_by": 1.2, "skill": 11, "people_behind_a_typical_figure": 947},
+        "the_first_year": {"off_by": 1.4, "skill": 10.9, "people_behind_a_typical_figure": 1243}
+      }
+    },
+    "knee-better": {
+      "on_the_page": {"people": 53189, "everyone": 73.9, "answers_run_from": 66, "answers_run_to": 79},
+      "everyone": {"2022/23": 75.2, "2023/24": 73.6, "2024/25": 72.7},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1.5,
+          "range": [-2.4, -0.6]
+        },
+        "2024/25": {
+          "points": -1.8,
+          "range": [-2.8, -0.8]
+        }
+      }
+    },
+    "knee-result": {
+      "on_the_page": {"people": 64268, "everyone": 86.5, "answers_run_from": 81, "answers_run_to": 90},
+      "everyone": {"2022/23": 86.5, "2023/24": 86, "2024/25": 87},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.6,
+          "range": [-1.3, 0]
+        },
+        "2024/25": {
+          "points": 0.5,
+          "range": [-0.1, 1.2]
+        }
+      }
+    },
+    "knee-again": {
+      "on_the_page": {"people": 64291, "everyone": 2.8, "answers_run_from": 3, "answers_run_to": 3},
+      "everyone": {"2022/23": 2.5, "2023/24": 3, "2024/25": 3},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.4,
+          "range": [0.1, 0.8]
+        },
+        "2024/25": {
+          "points": 0.3,
+          "range": [0, 0.7]
+        }
+      }
+    },
+    "knee-readmitted": {
+      "on_the_page": {"people": 64257, "everyone": 7.1, "answers_run_from": 7, "answers_run_to": 7},
+      "everyone": {"2022/23": 6.9, "2023/24": 7.2, "2024/25": 7},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.3,
+          "range": [-0.3, 0.9]
+        },
+        "2024/25": {
+          "points": 0,
+          "range": [-0.5, 0.4]
+        }
+      }
+    },
+    "knee-wound": {
+      "on_the_page": {"people": 51367, "everyone": 12, "answers_run_from": 12, "answers_run_to": 12},
+      "everyone": {"2022/23": 11.6, "2023/24": 12.6, "2024/25": 12},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.9,
+          "range": [0.1, 1.7]
+        },
+        "2024/25": {
+          "points": 0,
+          "range": [-0.7, 0.7]
+        }
+      }
+    },
+    "knee-urine": {
+      "on_the_page": {"people": 50901, "everyone": 10.3, "answers_run_from": 9, "answers_run_to": 12},
+      "everyone": {"2022/23": 10.1, "2023/24": 10.5, "2024/25": 10.3},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.3,
+          "range": [-0.4, 1]
+        },
+        "2024/25": {
+          "points": 0.1,
+          "range": [-0.4, 0.7]
+        }
+      }
+    },
+    "knee-bleeding": {
+      "on_the_page": {"people": 50461, "everyone": 7.3, "answers_run_from": 7, "answers_run_to": 7},
+      "everyone": {"2022/23": 7.1, "2023/24": 7.7, "2024/25": 7.3},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.6,
+          "range": [0, 1.3]
+        },
+        "2024/25": {
+          "points": 0,
+          "range": [-0.5, 0.6]
+        }
+      }
+    },
+    "knee-allergy": {
+      "on_the_page": {"people": 51958, "everyone": 9.4, "answers_run_from": 7, "answers_run_to": 12},
+      "everyone": {"2022/23": 9.4, "2023/24": 9.5, "2024/25": 9.3},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0,
+          "range": [-0.8, 0.7]
+        },
+        "2024/25": {
+          "points": -0.2,
+          "range": [-0.8, 0.3]
+        }
+      }
+    },
+    "hip-pain": {
+      "on_the_page": {"people": 55578, "everyone": 73.3, "answers_run_from": 64, "answers_run_to": 81},
+      "everyone": {"2022/23": 72.9, "2023/24": 72.8, "2024/25": 73.9},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.3,
+          "range": [-1.3, 0.7]
+        },
+        "2024/25": {
+          "points": 0.7,
+          "range": [-0.4, 1.8]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.9, "skill": 1.7, "people_behind_a_typical_figure": 4254},
+        "the_year_before": {"off_by": 1.5, "skill": 1.7, "people_behind_a_typical_figure": 1904},
+        "the_first_year": {"off_by": 1.4, "skill": 1.7, "people_behind_a_typical_figure": 2350}
+      }
+    },
+    "hip-sudden": {
+      "on_the_page": {"people": 51233, "everyone": 85.4, "answers_run_from": 75, "answers_run_to": 95},
+      "everyone": {"2022/23": 85.6, "2023/24": 85.3, "2024/25": 85.2},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.5,
+          "range": [-1.4, 0.4]
+        },
+        "2024/25": {
+          "points": -0.6,
+          "range": [-1.4, 0.2]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 1.4, "skill": 2.6, "people_behind_a_typical_figure": 2979},
+        "the_year_before": {"off_by": 1.4, "skill": 2.5, "people_behind_a_typical_figure": 1291},
+        "the_first_year": {"off_by": 1.1, "skill": 2.5, "people_behind_a_typical_figure": 1667}
+      }
+    },
+    "hip-night": {
+      "on_the_page": {"people": 51233, "everyone": 76.9, "answers_run_from": 62, "answers_run_to": 90},
+      "everyone": {"2022/23": 77.5, "2023/24": 76.6, "2024/25": 76.5},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1.1,
+          "range": [-2.2, 0]
+        },
+        "2024/25": {
+          "points": -1.1,
+          "range": [-2.1, -0.2]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 1.2, "skill": 4, "people_behind_a_typical_figure": 2861},
+        "the_year_before": {"off_by": 1, "skill": 4, "people_behind_a_typical_figure": 1216},
+        "the_first_year": {"off_by": 1.6, "skill": 3.9, "people_behind_a_typical_figure": 1645}
+      }
+    },
+    "hip-wash": {
+      "on_the_page": {"people": 55576, "everyone": 89.1, "answers_run_from": 74, "answers_run_to": 98},
+      "everyone": {"2022/23": 89.2, "2023/24": 88.8, "2024/25": 89.1},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.5,
+          "range": [-1.3, 0.3]
+        },
+        "2024/25": {
+          "points": -0.4,
+          "range": [-1.2, 0.4]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.6, "skill": 5.8, "people_behind_a_typical_figure": 3309},
+        "the_year_before": {"off_by": 0.6, "skill": 5.7, "people_behind_a_typical_figure": 1400},
+        "the_first_year": {"off_by": 0.6, "skill": 5.7, "people_behind_a_typical_figure": 1869}
+      }
+    },
+    "hip-transport": {
+      "on_the_page": {"people": 55372, "everyone": 83.2, "answers_run_from": 67, "answers_run_to": 95},
+      "everyone": {"2022/23": 83.1, "2023/24": 82.8, "2024/25": 83.6},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.5,
+          "range": [-1.5, 0.6]
+        },
+        "2024/25": {
+          "points": 0.1,
+          "range": [-1, 1.2]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 1.1, "skill": 5.6, "people_behind_a_typical_figure": 3483},
+        "the_year_before": {"off_by": 1.4, "skill": 5.5, "people_behind_a_typical_figure": 1436},
+        "the_first_year": {"off_by": 1.1, "skill": 5.6, "people_behind_a_typical_figure": 2047}
+      }
+    },
+    "hip-walk": {
+      "on_the_page": {"people": 55304, "everyone": 85.6, "answers_run_from": 64, "answers_run_to": 96},
+      "everyone": {"2022/23": 85.9, "2023/24": 84.8, "2024/25": 85.8},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1.3,
+          "range": [-2.3, -0.3]
+        },
+        "2024/25": {
+          "points": -0.2,
+          "range": [-1, 0.7]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.5, "skill": 8.6, "people_behind_a_typical_figure": 1474},
+        "the_year_before": {"off_by": 0.5, "skill": 8.5, "people_behind_a_typical_figure": 623},
+        "the_first_year": {"off_by": 0.7, "skill": 8.5, "people_behind_a_typical_figure": 863}
+      }
+    },
+    "hip-stand": {
+      "on_the_page": {"people": 51200, "everyone": 88.2, "answers_run_from": 79, "answers_run_to": 96},
+      "everyone": {"2022/23": 88.5, "2023/24": 87.8, "2024/25": 88.2},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1,
+          "range": [-1.8, -0.2]
+        },
+        "2024/25": {
+          "points": -0.5,
+          "range": [-1.3, 0.3]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 1, "skill": 3.6, "people_behind_a_typical_figure": 2962},
+        "the_year_before": {"off_by": 0.9, "skill": 3.7, "people_behind_a_typical_figure": 1267},
+        "the_first_year": {"off_by": 1.2, "skill": 3.5, "people_behind_a_typical_figure": 1679}
+      }
+    },
+    "hip-limp": {
+      "on_the_page": {"people": 51180, "everyone": 83.6, "answers_run_from": 70, "answers_run_to": 91},
+      "everyone": {"2022/23": 83.7, "2023/24": 83.3, "2024/25": 83.8},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.6,
+          "range": [-1.6, 0.4]
+        },
+        "2024/25": {
+          "points": 0,
+          "range": [-0.9, 0.9]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.6, "skill": 3.7, "people_behind_a_typical_figure": 3064},
+        "the_year_before": {"off_by": 0.7, "skill": 3.7, "people_behind_a_typical_figure": 1314},
+        "the_first_year": {"off_by": 0.7, "skill": 3.7, "people_behind_a_typical_figure": 1750}
+      }
+    },
+    "hip-work": {
+      "on_the_page": {"people": 51178, "everyone": 84.5, "answers_run_from": 67, "answers_run_to": 96},
+      "everyone": {"2022/23": 84.6, "2023/24": 84.3, "2024/25": 84.6},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.7,
+          "range": [-1.8, 0.4]
+        },
+        "2024/25": {
+          "points": -0.4,
+          "range": [-1.4, 0.5]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.8, "skill": 5.5, "people_behind_a_typical_figure": 3400},
+        "the_year_before": {"off_by": 1.1, "skill": 5.5, "people_behind_a_typical_figure": 1471},
+        "the_first_year": {"off_by": 1, "skill": 5.5, "people_behind_a_typical_figure": 1929}
+      }
+    },
+    "hip-socks": {
+      "on_the_page": {"people": 55383, "everyone": 73.3, "answers_run_from": 43, "answers_run_to": 92},
+      "everyone": {"2022/23": 73.4, "2023/24": 73.3, "2024/25": 73.2},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.5,
+          "range": [-1.8, 0.9]
+        },
+        "2024/25": {
+          "points": -1.3,
+          "range": [-2.7, 0.1]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 1.5, "skill": 10.9, "people_behind_a_typical_figure": 1871},
+        "the_year_before": {"off_by": 1.6, "skill": 10.9, "people_behind_a_typical_figure": 765},
+        "the_first_year": {"off_by": 1.6, "skill": 10.8, "people_behind_a_typical_figure": 1106}
+      }
+    },
+    "hip-shop": {
+      "on_the_page": {"people": 55358, "everyone": 79.4, "answers_run_from": 39, "answers_run_to": 98},
+      "everyone": {"2022/23": 79.3, "2023/24": 78.6, "2024/25": 80.1},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -1,
+          "range": [-2.2, 0.3]
+        },
+        "2024/25": {
+          "points": 0.1,
+          "range": [-1.2, 1.4]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.8, "skill": 20, "people_behind_a_typical_figure": 1480},
+        "the_year_before": {"off_by": 1, "skill": 19.9, "people_behind_a_typical_figure": 635},
+        "the_first_year": {"off_by": 1, "skill": 19.9, "people_behind_a_typical_figure": 873}
+      }
+    },
+    "hip-stairs": {
+      "on_the_page": {"people": 55346, "everyone": 80.3, "answers_run_from": 42, "answers_run_to": 96},
+      "everyone": {"2022/23": 80.2, "2023/24": 79.9, "2024/25": 80.6},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.7,
+          "range": [-1.9, 0.7]
+        },
+        "2024/25": {
+          "points": -0.5,
+          "range": [-1.6, 0.8]
+        }
+      },
+      "figures_for_2024/25_told_from": {
+        "both_years_before": {"off_by": 0.7, "skill": 15.1, "people_behind_a_typical_figure": 2161},
+        "the_year_before": {"off_by": 1, "skill": 15, "people_behind_a_typical_figure": 886},
+        "the_first_year": {"off_by": 0.9, "skill": 15.1, "people_behind_a_typical_figure": 1266}
+      }
+    },
+    "hip-better": {
+      "on_the_page": {"people": 45947, "everyone": 86.2, "answers_run_from": 81, "answers_run_to": 89},
+      "everyone": {"2022/23": 86.9, "2023/24": 86, "2024/25": 85.7},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.9,
+          "range": [-1.8, 0.1]
+        },
+        "2024/25": {
+          "points": -0.7,
+          "range": [-1.5, 0.2]
+        }
+      }
+    },
+    "hip-result": {
+      "on_the_page": {"people": 54954, "everyone": 93, "answers_run_from": 91, "answers_run_to": 95},
+      "everyone": {"2022/23": 92.8, "2023/24": 93.1, "2024/25": 93.2},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.3,
+          "range": [-0.3, 0.9]
+        },
+        "2024/25": {
+          "points": 0.2,
+          "range": [-0.2, 0.7]
+        }
+      }
+    },
+    "hip-again": {
+      "on_the_page": {"people": 54981, "everyone": 1.9, "answers_run_from": 2, "answers_run_to": 2},
+      "everyone": {"2022/23": 1.7, "2023/24": 2, "2024/25": 1.9},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.3,
+          "range": [0, 0.6]
+        },
+        "2024/25": {
+          "points": 0,
+          "range": [-0.2, 0.3]
+        }
+      }
+    },
+    "hip-readmitted": {
+      "on_the_page": {"people": 54942, "everyone": 5.7, "answers_run_from": 4, "answers_run_to": 7},
+      "everyone": {"2022/23": 5.7, "2023/24": 5.7, "2024/25": 5.6},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.1,
+          "range": [-0.5, 0.6]
+        },
+        "2024/25": {
+          "points": 0,
+          "range": [-0.4, 0.4]
+        }
+      }
+    },
+    "hip-wound": {
+      "on_the_page": {"people": 44936, "everyone": 8.3, "answers_run_from": 8, "answers_run_to": 8},
+      "everyone": {"2022/23": 7.8, "2023/24": 8.4, "2024/25": 8.8},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.6,
+          "range": [-0.1, 1.4]
+        },
+        "2024/25": {
+          "points": 0.8,
+          "range": [0.2, 1.5]
+        }
+      }
+    },
+    "hip-urine": {
+      "on_the_page": {"people": 45010, "everyone": 11.5, "answers_run_from": 11, "answers_run_to": 11},
+      "everyone": {"2022/23": 11.2, "2023/24": 11.8, "2024/25": 11.6},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.6,
+          "range": [-0.2, 1.5]
+        },
+        "2024/25": {
+          "points": 0.2,
+          "range": [-0.4, 0.8]
+        }
+      }
+    },
+    "hip-bleeding": {
+      "on_the_page": {"people": 44339, "everyone": 3.6, "answers_run_from": 4, "answers_run_to": 4},
+      "everyone": {"2022/23": 3.3, "2023/24": 3.9, "2024/25": 3.6},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": 0.5,
+          "range": [0, 1.1]
+        },
+        "2024/25": {
+          "points": 0.1,
+          "range": [-0.3, 0.5]
+        }
+      }
+    },
+    "hip-allergy": {
+      "on_the_page": {"people": 45747, "everyone": 8.7, "answers_run_from": 6, "answers_run_to": 10},
+      "everyone": {"2022/23": 8.4, "2023/24": 8.5, "2024/25": 9},
+      "next_to_the_years_before": {
+        "2023/24": {
+          "points": -0.2,
+          "range": [-0.9, 0.6]
+        },
+        "2024/25": {
+          "points": 0.4,
+          "range": [-0.2, 1]
+        }
+      }
+    }
+  }
+}
