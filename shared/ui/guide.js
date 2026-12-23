@@ -125,8 +125,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     doing.hidden = true;
     line.hidden = false;
     shown = nodesOf(parts, { card });
-    isWhole = whole;
     fill(before, first);
+    isWhole = whole;
     fill(more, ways);
     fit();
     why.textContent = whyOf(parts);

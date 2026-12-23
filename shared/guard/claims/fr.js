@@ -33,4 +33,19 @@ export default {
   knows: "accordent/accord/unanimes | dit/disent/montre/montrent/prouve/prouvent/démontre/démontrent/confirme/confirment/recommande/recommandent/suggère/suggèrent/indique/indiquent/affirme/affirment/conseille/conseillent/montré/démontré/prouvé/confirmé/trouvé/révélé/révèle/révèlent",
   source: "@expert … @knows | est prouvé/démontré | est scientifiquement/cliniquement prouvé/démontré | selon @expert | selon les/des/une/un/le/la/l @expert",
   quiet: "aucune/aucun étude/essai/recherche | vos médecins/chirurgiens | si … sûr/sûre | trop peu | pas tous/toutes/tout | personne ne/n … dire/savoir/sait/prédire/promettre/posé/demandé/interrogé/compté | un/à/au peu | peu à peu | peu de temps/jours/mots | l autre moitié",
+  // Judgements: ../judgements.js
+  mind: "nerveu*/peur/inquiet*/anxieu*/stress*/questions/doutes/angoiss*/hésit*",
+  fair: `pas normal*/grave*/probable* | demand*/dire/savoir/sait/sais … si … normal*/grave* | normal*/naturel* de/que/d … @mind | @mind … normal*/naturel* | n hésitez/attendez/tardez … appel* | quelle/quelles/quel … chances/probabilité* | ne peux/peut/sais/sait … chances/probabilité*/probable | bonne chance
+    mieux demander/parler/appeler/vaut/si | vaut mieux | meilleure personne/façon/manière/entrée/heure | meilleur moment/jour/moyen | mieux/meilleur*/pire* qu avant | bonne/bon idée/question/occasion/moment`,
+  sign: "gonfl*/enfl*/douleur*/mal/rouge*/rougeur*/bleu*/hématome*/chaud*/chaleur/fourmill*/engourdi*/raide*/raideur/saign*/sang/plaie/cicatrice/liquide/suint*/coule/crampe*/jambe*/pied*/cheville*/muscle*",
+  alarm: "mollet*/poitrine/respir*/souffle/essouffl*/fièvre/température/pus/caillot*/évanou*/toux/touss*/infect*/frissons/vertige*",
+  calm: "est/sont/semble/paraît … normal*/fréquent*/habituel*/naturel*/courant*/inoffensi*/bénin*/bénigne* | rien de grave/sérieux/méchant/anormal | va/vont passer/disparaître/partir | n/ne … grave/graves/dangereu*/inquiét* | fait partie … guérison/convalescence/cicatrisation",
+  soothe: `c/ce/ça/cela … normal | tout à fait normal* | parfaitement/complètement/absolument/totalement/très normal* | rien de grave | pas/rien/aucun*/sans … quoi/raison/lieu/besoin/motif … inquiét*/alarm*/appel*/médecin/urgences/111/999 | pas … appel* … médecin/urgences/111/999 | n appelez pas
+    passe*/disparaî*/part/partira/passer … tout seul/seule/seuls | suffit … repos* | juste/simplement/seulement … repos* | repos* … simplement/juste/suffit`,
+  odds: "chances/probabilité*/perspective*/pronostic … excellent*/bon/bonne*/élevé*/grand*/faible*/mauvais*/favorable*/mince*/minime* | excellent*/bonnes/grande*/faible*/mauvais*/forte*/toutes/bon/meilleur* … chances/probabilité*/perspective*/pronostic | taux de réussite",
+  likely: "est/très/plus/moins/assez/peu/fort probable*/improbable*",
+  place: "hôpital/hôpitaux/chirurgien*/clinique*/équipe*/médecin*/centre*/service/services/infirmi*/docteur*/spécialiste*/kiné*/nhs",
+  good: "meilleur*/pire/pires/excellent*/supérieur*/inférieur*/remarquable*/formidable*/réputé*/réputation/renom*/reconnu*/compétent* | bon/bons/bonne/bonnes/mauvais* résultat*/réputation/hôpital/chirurgien*/équipe*/clinique*/travail | est/sont … bon/bonne/bons/mauvais*/expert*",
+  than: `mieux/meilleur*/pire*/plus/moins … que la/le/les moyenne/autres/reste | mieux/meilleur*/pire*/plus/moins … qu ailleurs | dessus/dessous/dessus/dessous de la moyenne | un/une/l des/un meilleurs/meilleures/pires/des | parmi les meilleurs/meilleures | meilleur* … pays/monde/région/Angleterre | en/entre/dans … bonnes/meilleures/excellentes mains`,
+  outdo: "@people/patient*/jeunes … mieux/pire/vite/rapidement | chirurgie/opération*/prothèse*/implant*/anesthésie/robot* … meilleur*/supérieur*/mieux/sûre/fiable*",
 };

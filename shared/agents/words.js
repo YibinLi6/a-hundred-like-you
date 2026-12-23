@@ -3,14 +3,16 @@
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
 
+import { desksFor, isAsked, knownAsks, learnAsks, partFor } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
-import { languageOf } from "./language.js";
+import { languageOf, languagesOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
+import { learnTopics } from "./topics.js";
 
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
-/** What people could do, as short as the page says it: "could kneel down and get up again". */
-export const inShort = ({ can }) => can.replace(/ easily or with a little difficulty$/, "");
+/** What people could do, without how hard it was: "could kneel down and get up again". */
+export const inShort = ({ can }) => can.replace(/ (?:easily or )?with (?:little or no|a little) difficulty$/, "");
 const phrase = (word) => new RegExp(`(?<![a-z0-9])${fold(word).text.replace(/ /g, "\\s+")}(?![a-z0-9])`);
 
 // More ways to say the same thing than the catalogue lists.
@@ -76,10 +78,7 @@ const PAINS = new Set(["pain", "sudden"]);
 const ELSEWHERE = /\b(?:chest|heart|(?:my|her|his|the) back|back (?:pain|aches?|hurts?)|backache|neck|head|headaches?|shoulders?|stomach|tummy|arms?|hands?|wrists?)\b/;
 
 // Nobody counted this here, in any language we know words of.
-const DYING = /\b(?:die|dying|died|death|survive|anaesthetic|anesthetic|morir\w*|muer(?:e|en|o|te|tes|tos?)|fallec\w*|mourir|meurt|meurent|mort(?:e|s|alite)?|deces|sterb\w*|stirbt|tod|todes\w*|mori(?:re|ro)|muoi\w*|morr(?:er|o|e|em)\w*|umrz\w*|umier\w*|smierc\w*|zgon\w*|muri(?:m|t)?|mor|moare|moarte\w*|olum(?!lu|suz)\w*|olmek\w*|olecek\w*)\b|死|去世|[过過]世/;
-
-// Who gets to see what a visitor taps or writes.
-const PRIVACY = /\bwho (?:else )?(?:can |will |could )?(?:sees?|reads?|gets?|knows?|has) (?:my|this|that|what i|the answers)\b|\bwhere (?:do|does|will|is|are) (?:my|this|that|what i|it) .{0,30}\b(?:go|sent|stored|kept|saved)\b|\b(?:is|are|stays?) (?:this|that|it|my \w+|what i \w+) (?:\w+ )?(?:private|safe with you|confidential|anonymous)\b|\bdo you (?:keep|store|save|share|sell)\b|\bprivacy\b|\bprivacidad\w*|\bquien (?:puede )?(?:ve|ver|lee|leer)\b|\bconfidentialite\b|\bqui (?:peut )?(?:voit|voir|lit|lire)\b|\bdatenschutz\w*|\bwer (?:kann )?(?:sieht|sehen|liest)\b|\bchi (?:puo )?(?:vede|vedere|legge)\b|\bprivacidade\b|\bquem (?:pode )?(?:ve|ver|le|ler)\b|\bprywatn\w*|\bkto (?:moze )?(?:widzi|zobaczy\w*|czyta)\b|\bconfidential\w*|\bcine (?:poate )?(?:vede|vedea|citeste)\b|\bgizli\w*|\bkim (?:gor|oku)\w*|隐私|隱私|[谁誰](?:能|会|會|可以)?看/;
+const DYING = /\b(?:die|dying(?! to\b)|died|death|survive|anaesthetic|anesthetic|morir\w*|muer(?:e|en|o|te|tes|tos?)|fallec\w*|mourir|meurt|meurent|mort(?:e|s|alite)?|deces|sterb\w*|stirbt|tod|todes\w*|mori(?:re|ro)|muoi\w*|morr(?:er|o|e|em)\w*|umrz\w*|umier\w*|smierc\w*|zgon\w*|muri(?:m|t)?|mor|moare|moarte\w*|olum(?!lu|suz)\w*|olmek\w*|olecek\w*)\b|死|去世|[过過]世/;
 
 // Things people often ask about that the NHS never did, and the nearest questions it did.
 const NEVER_ASKED = [
@@ -120,7 +119,7 @@ const JOINTS = {
 };
 
 // Whether to have it, and whether it is worth it, are not goals. The guide answers those.
-const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:vale|merece) la pena\b|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|应该|應該/;
+const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:vale|merece) la pena\b|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|应该|應該/;
 
 // The same question in other languages: "¿Le ayudará una cadera nueva?" But "What will help after
 // the operation?" is one for the evidence desk.
@@ -129,34 +128,28 @@ const HELPS = "(?:ayudar(?:a|ia)|servir(?:a|ia)|cambiar(?:a|ia)|mejorar(?:a|ia)|
 const NEW_JOINT = "(?:cadera|rodilla|operacion|protesis|hanche|genou|operation|prothese|hufte|knie|anca|ginocchio|operazione|protesi|quadril|joelho|operacao|protese|biodro|kolano|operacja|endoproteza|sold\\w*|genunchi\\w*|operati\\w*|kalca\\w*|diz\\w*|ameliyat\\w*|protez\\w*)";
 const WILL_IT_HELP = new RegExp(`${WHAT}\\b${HELPS}\\b.{0,30}\\b${NEW_JOINT}\\b|\\b${NEW_JOINT}\\b.{0,30}${WHAT}\\b${HELPS}\\b|(?:[髋髖膝]|[关關][节節]|手[术術]).{0,10}(?:[帮幫]|改善|解[决決])`);
 
-// What only the sheet, the visitor's hospital, the recovery desk or the evidence desk can
-// answer, and what the page itself can: what it shows. Apart from the sheet these count in
-// questions only: "my hospital told me" is none.
-const ASKS = {
-  sheet: /\bquestions? (?:for (?!you)|to (?:ask|take)|i (?:can|could|should) ask)|\bwhat (?:should|can|could|do|does|shall) (?:i|we|she|he|they|mum|mom|dad|my \w+) (?:need to |have to )?ask\b|\bwrite (?:me )?(?:the|my|a) (?:sheet|questions|list)\b/,
-  hospital: /\b(?:my|our|her|his|their) (?:own |local )?hospital\b/,
-  recovery: /\b(?:prepare|get ready|getting ready)\b|\b(?:first|early) (?:few )?(?:days?|nights?|weeks?|months?)\b|\bat home (?:after|in)\b|\bwhat (?:do|will|should|would) i need\b|\bhow (?:do|can|will|should) i (?:manage|cope|get (?:up|down|in|out|dressed)|wash|shower|sleep)\b|\bwhen (?:can|may|will) i\b/,
-  evidence: /\b(?:what|anything|something) (?:that )?(?:can |could |will |would |might |really )?helps?\b|\bwhat can i do\b|\bhow (?:can|could|do) i (?:\w+ ){0,3}(?:better|improve|learn|practi[cs]e|train)\b|\bresearch\b|\bevidence\b|\bstud(?:y|ies)\b|\btrials?\b|\bexercis\w*|\bphysio\w*/,
-  meaning: /\bwhat (?:do|does|did) (?:this|that|it|these|those|they|the \w+|\d+(?: (?:of|out of|in) \d+)?) (?:\w+ )?(?:mean|say|tell)\b|\bwhat (?:this|that|it|the \w+) means?\b|\bmeans? (?:for|to) (?:me|us|her|him|my|our|mum|mom|dad)\b|\bi (?:dont|do not|cant|cannot) (?:understand|follow|get (?:it|this|that))\b|\bexplain (?:this|that|it|the|to me)\b|\bwhat am i (?:looking at|seeing)\b/,
-  compare: /\bis (?:that|this|it|\d+(?: (?:of|out of|in) \d+)?) (?:(?:a|very|really|quite|any) )*(?:good|bad|lot|much|many|few|little|low|high|normal|usual|average|common)\b(?! idea| hospital| surgeon)|\bhow (?:good|bad) is (?:that|this|it)\b/,
-  went: /\bhow (?:did|was|were|well|good|is|are|has|have)\b|\b(?:what|how) about\b|\bresults?\b|\bany good\b/,
-};
-// What people ask about the page itself: whose it is, where its figures come from, who is
-// answering, and what it is for.
-const ASKS_ABOUT_THE_PAGE = {
-  owner: /\b(?:is|are) (?:this|that|it|you) (?:\w+ ){0,5}nhs\b|\bdoes the nhs (?:run|own|make|pay for) (?:this|it)\b|\bwho (?:is behind|runs?|made|makes|built|owns?|created|is responsible for) (?:this|the (?:page|site|website)|it)\b|\bwho are you (?:with|from)\b|\b(?:is|are) (?:this|that|it|you) (?:the |my |an? )?(?:hospitals?|trusts?|official)(?: own| nhs| official)* (?:page|site|website|desk)\b|\b(?:is this|are you)(?: from| with| at)? (?:the |my )?(?:hospital|trust)$/,
-  source: /\bwhere (?:do|does|did|are|is|have) (?:\w+ ){0,3}(?:numbers?|figures?|data|answers|information|this|that|these|it|they) (?:\w+ ){0,2}from\b|\bwhere (?:did|do) you get (?:this|that|these|the|your)\b|\bhow do you know(?: (?:this|that|all this))?$|\bwhat(?:s| is| are) (?:the|your) sources?\b|\bwho (?:are|were) (?:these|those|the) (?:people|hundred|100)\b|\bhow (?:old|recent) (?:is|are) (?:the|this|these|your) (?:numbers?|figures?|data|answers)\b/,
-  guide: /\b(?:are|r) you (?:(?:an?|the|really|just|actually) )*(?:real|human|person|robot|bot|chatbot|machine|computer|ai|doctor|nurse|surgeon|chatgpt)\b|\b(?:who|what) are you$|\b(?:talking|speaking|chatting|writing) (?:to|with) (?:an? |the )?(?:real |actual )?(?:human|person|robot|bot|machine|computer|ai|doctor|nurse)\b/,
-  page: /^(?:so |and |ok |hello |hi )?what(?:s| is) (?:this|that|it)(?: (?:page|site|website|desk|thing|place|here|about|for|all about))*$|\bwhat (?:is|does) this (?:page|site|website|desk) (?:for|about|do|show)\b|\bwhat can (?:you|i|we) do (?:here|with this|on this (?:page|site)|for me)\b|\bwhat can you do$|\bwhat do you do$|\bhow (?:does|do) (?:this|it) (?:page |site |website )?works?\b|\bhow do i (?:use this|start|begin)\b/,
-};
-const QUESTION = /[?？؟]\s*$|^\s*(?:what|how|which|when|can|could|is|are|does|do|will|should|tell|show|find|explain)\b/i;
+// What people ask about the page itself: whose it is, where its figures come from, who is answering,
+// and what it is for. asks.js has the words for all they may ask.
+const ABOUT_THE_PAGE = ["owner", "source", "guide", "page"];
+const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when|why|can|could|may|must|is|are|was|were|am|does|do|did|has|have|will|would|should|tell|show|find|explain)\b/i;
+// "Still struggling, can I get more physio?"
+const ASKS_INSIDE = /\b(?:can|could|should|do|does|will|would|is|are|what|when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\b/;
 const SHORT = 60; // characters; so short a message is a request even without a question mark
+// "I live alone" asks for nothing. "First days at home" does.
+const ABOUT_US = /\b(?:i|im|ive|id|me|my|we|our|us|he|she|his|her|hes|shes|mum|mom|dad|husband|wife)\b/;
 
 // Age, home, what the doctor found and the operation itself tell us about the person. They
 // are not goals either.
 const ABOUT_THE_PERSON = /\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:doctor|surgeon|consultant|specialist|gp|physio)s? (?:says?|said|thinks?|told|reckons?)\b|\b(?:im|i am|he is|she is|hes|shes) \d+\b|years old|\blives? alone\b|\bliving alone\b|\b(?:need|needs|having|have|has|get|getting|offered|told|waiting for|booked) (?:to have )?(?:a |an |my |his |her |the )?(?:\w+ )?(?:new |second |replacement )?(?:knee|hip|operation|surgery|replacement)\b|\b(?:operar|operan|operacion|operer|operation|operieren|operiert|operare|operar|operacao|operowa\w*|operacj\w*)\b|手术|手術/;
 
-const requestsIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => QUESTION.test(sentence) || text.trim().length <= SHORT);
+const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => sentence.trim());
+const isQuestion = (sentence) => QUESTION.test(sentence) || ASKS_INSIDE.test(fold(sentence).text);
+
+/** What a text tells: the sentences that ask nothing, and what a question says before it asks: "I live alone, can I manage?" */
+export const toldIn = (text) => sentencesIn(text).flatMap((sentence) => (QUESTION.test(sentence)
+  ? clauses(sentence).slice(0, -1).map((clause) => clause.text).filter((clause) => !QUESTION.test(clause))
+  : [sentence]));
+const requestsIn = (text) => sentencesIn(text).filter((sentence) => QUESTION.test(sentence) || text.trim().length <= SHORT);
 
 export class Words {
   /** The code of the language the texts are in. Null counts as English. */
@@ -202,36 +195,72 @@ export class Words {
     return this.english || Object.hasOwn(OTHER_LANGUAGES, this.language);
   }
 
+  // While the language is not clear, the words of all languages count.
+  get #codes() {
+    return this.language === null ? knownAsks() : [this.english ? "en" : this.language];
+  }
+
+  /**
+   * Fetches the words for what may be asked in a text, and for the topics of the desks' cards. Without
+   * them only the English ones count.
+   */
+  async learn(text) {
+    const codes = this.language === null ? languagesOf(text) : [this.language];
+    const some = codes.length ? codes : undefined;
+    await Promise.all([learnAsks(some), learnTopics(some)]);
+  }
+
+  /** Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. */
+  asks(kind, text) {
+    return requestsIn(text).some((request) => isAsked(kind, request, this.#codes));
+  }
+
   /**
    * What a text asks for, first things first: "sheet", "hospital", "recovery" and "evidence" for
    * who can answer it, "compare" and "meaning" when it asks whether what the page shows is much,
-   * or what it means.
+   * or what it means. Every question goes to one of them.
    */
   asksFor(text) {
-    const questions = requestsIn(text);
-    return ["sheet", "hospital", "recovery", "evidence", "compare", "meaning"].filter((what) => this.#asks(what, what === "sheet" ? [text] : questions));
+    const codes = this.#codes;
+    const isSheet = (sentence) => isAsked("sheet", sentence, codes);
+    // "How are they like me?" is about the figures, whatever else is in it.
+    const isOurs = (request) => isSheet(request) || this.asksWhetherToOperate(request) || this.asksAboutThePage(request) || ["privacy", "alike"].some((kind) => isAsked(kind, request, codes));
+    const open = requestsIn(text).filter((request) => !isOurs(request));
+    const isRemark = (request) => !isQuestion(request) && (!this.english || ABOUT_US.test(fold(request).text));
+    const found = new Set(open.flatMap((request) => {
+      const isHospital = isAsked("hospital", request, codes);
+      const desks = desksFor(request, codes, !isHospital && !isRemark(request));
+      return isHospital && !desks.length ? ["hospital"] : desks;
+    }));
+    if (sentencesIn(text).some(isSheet)) found.add("sheet");
+    for (const kind of ["compare", "meaning"]) if (this.asks(kind, text)) found.add(kind);
+    return ["sheet", "hospital", "recovery", "evidence", "compare", "meaning"].filter((what) => found.has(what));
   }
 
-  // While the language is not clear, the words of all languages count.
-  #asks(what, texts) {
-    const others = Object.entries(OTHER_LANGUAGES).filter(([code]) => code === this.language || this.language === null).map(([, { asks }]) => asks);
-    const lists = this.english ? [{ ...ASKS, ...ASKS_ABOUT_THE_PAGE }, ...others] : others;
-    return texts.some((text) => lists.some((asks) => asks[what].test(fold(text).text)));
+  /**
+   * A text without what only the other desk can answer. What they tell stays: "I live alone. What do I
+   * need at home, and what helps with sleep?" is "I live alone. What do I need at home?" for one of them.
+   */
+  partFor(desk, text) {
+    return sentencesIn(text).map((sentence) => {
+      const part = isQuestion(sentence) ? partFor(desk, sentence, this.#codes) : sentence;
+      if (!part || part === sentence) return part.trim();
+      const [end] = /\s*[?？]\s*$/.exec(sentence) ?? [""], start = sentence.startsWith("¿") && !part.startsWith("¿") ? "¿" : "";
+      const bare = part.replace(/\s*[?？]\s*$/, "").replace(/^\p{Ll}/u, (letter) => letter.toLocaleUpperCase(this.language ?? "en"));
+      return `${start}${bare}${end}`.trim();
+    }).filter(Boolean).join(" ");
   }
 
-  /** True for "How did it go for people there?" and the like. */
-  asksHowItWent(text) {
-    return this.#asks("went", requestsIn(text));
-  }
-
-  /** True for "Who sees what I tap?" and other questions about where their words go. */
-  asksAboutPrivacy(text) {
-    return requestsIn(text).some((question) => PRIVACY.test(fold(question).text));
+  /** What somebody says they want, next to a question or not, as in match(): "I want to kneel again. What helps?" */
+  wishesIn(text, joint) {
+    const told = sentencesIn(text).filter((sentence) => !isQuestion(sentence) && isAsked("wish", sentence, this.#codes));
+    const { goals, unasked } = this.match(told.join(" "), joint);
+    return { goals: goals.filter(({ strong }) => strong), unasked };
   }
 
   /** Whether they ask about the page itself: "owner", "source", "guide", "page", or null. */
   asksAboutThePage(text) {
-    return Object.keys(ASKS_ABOUT_THE_PAGE).find((what) => this.#asks(what, requestsIn(text))) ?? null;
+    return ABOUT_THE_PAGE.find((kind) => this.asks(kind, text)) ?? null;
   }
 
   /** True for a question about dying, or about the anaesthetic. */

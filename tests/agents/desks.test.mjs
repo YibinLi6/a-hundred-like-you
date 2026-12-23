@@ -103,7 +103,8 @@ test("a card that only shares a word with a request is none about it", () => {
   for (const [desk, about, joint] of [["evidence", "losing weight", "knee"], ["evidence", "older women", "knee"], ["evidence", "smoking and the wound", "hip"], ["recovery", "flying", "knee"], ["recovery", "sex", "hip"]]) {
     assert.deepEqual(find(desk, about, joint), [], about);
   }
-  assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee").includes("E19"), true, "a word on the card's list of topics counts");
+  assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee").includes("E19"), false, "whether something works is not about work");
+  assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee")[0], "E04");
   for (const [about, ref] of [["urination", "H15"], ["raised toilet seat", "H03"], ["when to call 999", "H01"], ["driving", "H19"]]) assert.equal(find("recovery", about, "knee")[0], ref, about);
   assert.equal(find("evidence", "Was hilft beim Knien nach einem neuen Knie?", "knee")[0], "E01");
 });

@@ -7,9 +7,10 @@ import { html } from "./html.mjs";
 import { ownDeskPart } from "./own-desk.mjs";
 import { everyonePart, questionsPart, TOO_FEW } from "./question.mjs";
 import { waysPart } from "./ways.mjs";
+import { worriesPart } from "./worries.mjs";
 
 const JOINTS = ["knee", "hip"];
-const KINDS = { goal: null, overall: "How they felt about it", worry: "Problems people reported" };
+const KINDS = ["goal", "overall", "worry"];
 
 /** What anyone can read in this desk's folder. Some desks have no figures, and of some we can't say what is usual. */
 const openPart = ({ speaks, compared }) => html`<p>Anyone can read what this desk publishes: ${speaks && html`<a href="own.json">its figures</a> and `}<a href="desk.json">its signed statement</a>, which names its hidden tables.${compared && html` We add <a href="usual.json">what is usual</a> next to its figures.`}</p>`;
@@ -106,13 +107,15 @@ function jointPart({ joint, desk, catalogue, facts }) {
   <h2 class="t-head" id="${joint}-title" tabindex="-1">After a new ${joint}, across England</h2>
   ${alone && html`<p class="t-lead">The records hold fewer than 30 people with a new ${joint} from here. ${TOO_FEW}</p>`}
   <div class="everyone">${of("goal").map((question) => everyonePart({ question, facts }))}</div>
+  ${worriesPart({ joint, questions: of("worry"), desk, facts })}
 </section>`;
   }
   return html`<section class="joint" id="${joint}" aria-labelledby="${joint}-title">
   <h2 class="t-head" id="${joint}-title" tabindex="-1">After a new ${joint}</h2>
   ${desk.usual.notCompared && html`<p>${desk.usual.notCompared}</p>`}
-  ${Object.entries(KINDS).map(([kind, title]) => html`
-    ${title && html`<h3 class="t-head">${title}</h3>`}
-    ${questionsPart({ questions: of(kind), desk, facts, heading: title ? "h4" : "h3" })}`)}
+  ${KINDS.map((kind) => html`
+    ${kind === "overall" && html`<h3 class="t-head">How they felt about it</h3>`}
+    ${kind === "worry" && worriesPart({ joint, questions: of(kind), desk, facts })}
+    ${questionsPart({ questions: of(kind), desk, facts, heading: kind === "goal" ? "h3" : "h4" })}`)}
 </section>`;
 }

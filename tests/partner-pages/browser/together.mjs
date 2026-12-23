@@ -79,15 +79,25 @@ describe("all desks together answer for people that one desk can't speak for", F
     assert.equal(await page.locator("#hip-socks .together").count(), 1);
   }));
 
-  test("women and men stand one above the other, and the same people only once", () => visit(LARGE, WIDE, async (page) => {
+  test("women and men stand one above the other, and the bar never offers what stands there already", () => visit(LARGE, WIDE, async (page) => {
+    const offers = () => page.locator(".caption .more-ways button").allInnerTexts();
+    const about = () => page.locator("#knee-kneel .together h4").allInnerTexts();
     await askAll(page);
-    for (const other of ["The same for men", "The same for women"]) {
-      await press(page, other);
-      await card(page);
-      await press(page, "Send it");
-      await page.getByRole("button", { name: other === "The same for men" ? "The same for women" : "The same for men" }).waitFor();
-    }
-    assert.deepEqual((await page.locator(".together h4").allInnerTexts()).toSorted(), ["Men with a disability", "Women with a disability"]);
+    assert.deepEqual(await offers(), ["The same for men"]);
+    await press(page, "The same for men");
+    await card(page);
+    await press(page, "Send, and don't ask again today");
+    const next = "How many people with a disability had no knee pain in bed at night, or only on one or two nights in four weeks?";
+    await page.getByRole("button", { name: next }).waitFor();
+    assert.deepEqual([await about(), await offers()], [["Women with a disability", "Men with a disability"], [next]]);
+    await press(page, next);
+    await page.locator("#knee-night .together h4", { hasText: "People with a disability" }).waitFor();
+    const [last] = await offers();
+    assert.ok(last !== next && /^How many people with a disability /.test(last), last);
+    // Somebody who asks for the same people again finds them there once.
+    await ask(page, "How many women with a disability could kneel?");
+    await page.waitForFunction(() => document.querySelector("#knee-kneel .together:last-of-type h4").textContent === "Women with a disability");
+    assert.deepEqual([await about(), await offers()], [["Men with a disability", "Women with a disability"], [last]]);
     assert.equal(new Set(await page.locator("[id]").evaluateAll((all) => all.map(({ id }) => id))).size, await page.locator("[id]").count(), "no name is given twice");
   }));
 

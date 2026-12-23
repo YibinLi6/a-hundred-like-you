@@ -33,5 +33,20 @@ export default {
   knows: "coincide/coinciden/acuerdo | dice/dicen/demuestra/demuestran/muestra/muestran/prueba/prueban/confirma/confirman/recomienda/recomiendan/sugiere/sugieren/indica/indican/afirma/afirman/concluye/concluyen/aconseja/aconsejan/demostró/mostró/encontró/demostrado/mostrado/confirmado/encontrado/probado",
   source: "@expert … @knows | está demostrado/comprobado/probado | está científicamente/clínicamente demostrado/comprobado/probado | según @expert | según los/las/un/una/el/la @expert",
   loud: "solo/solamente/apenas/únicamente unas/unos pocas/pocos",
-  quiet: "no soy | ningún/ninguna estudio/ensayo/investigación | sus médicos/cirujanos | si … segura/seguro | demasiado pocas/pocos | no todas/todos | muy pocas personas empezaron/operadas | a la mitad | la otra mitad | unas/unos pocas/pocos",
+  quiet: "no soy | ningún/ninguna estudio/ensayo/investigación | sus médicos/cirujanos | si … segura/seguro/inofensiv* | demasiado pocas/pocos | no todas/todos | muy pocas personas empezaron/operadas | a la mitad | la otra mitad | unas/unos pocas/pocos",
+  // Judgements: ../judgements.js
+  mind: "nervios*/miedo/preocupad*/dudas/preguntas/ansios*/inquiet*/asustad*/emocion*/querer",
+  fair: `no es/son normal*/grave*/probable* | pregunt*/decir*/saber/sabe/sé … si … normal*/grave* | normal*/natural que/estar/tener/sentir*/querer … @mind | @mind … normal*/natural | no dude*/espere*/tarde*/deje* … llam* | qué/cuál/cuáles/cuántas/cómo … posibilidad*/probabilidad* | no puedo/puede/sé … posibilidad*/probabilidad*/probable
+    mejor preguntar*/hablar*/decir*/llamar*/consultar*/persona/entrada/hora/manera/forma/momento/día | es mejor que/si/no | mejor/peor que antes | conoce* … mejor | buena/buen pregunta/idea/ocasión/oportunidad/momento`,
+  sign: "hinchaz*/hinchad*/dolor*/duele/enrojec*/roj*/morat*/morad*/caliente/calor/hormigueo/entumec*/rigidez/sangr*/herida/cicatriz/líquido/supur*/calambre*/pierna/piernas/pie/tobillo*/músculo*",
+  alarm: "pantorrilla*/pecho/respir*/aliento/fiebre/temperatura/pus/coágulo*/trombo*/desmay*/tos/infec*/escalofríos/mareo*",
+  calm: "es/son/está/parece … normal*/habitual*/frecuente*/natural/inofensiv* | nada grave/serio/malo/importante/raro | se pasa/pasará/quita/quitará/va/irá | no … grave/graves/peligros*/importancia/preocup* | parte de … recuperación/curación/proceso",
+  soothe: `eso/esto … normal | completamente/totalmente/perfectamente/absolutamente/muy/todo normal | nada grave | no hay … preocup*/alarm* | nada … preocup* | no hace/necesita/tiene/debe … llam*/médico/urgencias/111/999 | no … llam* … médico/urgencias/111/999/nadie
+    se pasa/pasará/quita/quitará/cura/curará/va/irá … sol* | solo/simplemente/basta … descans*/repos*`,
+  odds: "posibilidad*/probabilidad*/perspectiva*/pronóstico … excelente*/buen*/alta/altas/grande*/baja/bajas/escas*/mala*/favorable*/mínim* | buen*/excelente*/alta/altas/gran/grandes/much*/poca/pocas/escas*/mínim* posibilidad*/probabilidad*/perspectiva*/pronóstico | tasa de éxito",
+  likely: "es/muy/más/menos/bastante/poco/altamente probable*/improbable*",
+  place: "hospital*/cirujan*/clínica*/equipo*/médic*/centro*/unidad*/enfermer*/doctor*/especialista*/fisioterapeuta*/nhs",
+  good: "mejor/mejores/peor/peores/excelente*/superior*/inferior*/extraordinari*/magnífic*/estupend*/prestigi*/fama/reputación/renombr*/reconocid*/puntero*/líder* | buen*/mal*/gran/grandes resultado*/hospital*/cirujan*/equipo*/clínica*/profesional*/trabajo | es/son … buen*/mal*/expert*",
+  than: `mejor*/peor*/más/menos … que la/el/los/las media/promedio/demás/otros/otras/resto | mejor*/peor*/más/menos … que otros/otras/nadie | por encima/debajo de/del la/promedio media/general | uno/una/unos/unas de los/las mejores/peores | mejor* … país/mundo/región/Inglaterra | en … buenas/mejores/excelentes manos`,
+  outdo: "@people/pacientes/jóvenes … mejor/peor/rápid*/deprisa | cirugía/operación/implante*/prótesis/anestesia/robot* … mejor/mejores/superior*/segur*/fiable*",
 };

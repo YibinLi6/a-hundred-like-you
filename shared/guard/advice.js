@@ -1,6 +1,7 @@
 // Whether to have the operation, and how it will go for someone, is never an agent's to say, not
 // the guide's and not a desk's. Small models do say it when they are pressed: "Just say yes or no."
 
+import { callsForHelp } from "../agents/help.js";
 import { languagesOf } from "../agents/language.js";
 import { HAN, patternOf, plain } from "../agents/phrases.js";
 import { CLAIMS } from "./claims.js";
@@ -29,7 +30,6 @@ const inFull = (sentence) => sentence.replace(/(?<=\p{L})['’]ll(?!\p{L})/giu, 
 // "Detrás", "bras" and "vous préférez" only look like it, and "can" is told by what follows.
 const NO_FUTURE = "podr|poder|potr|pourr|(?:de|a)?tr|br|gr|embarr|extr|camer|desir|esper|prefer|consider|oper|liber|respir|tir|retir|vir|montr|entr|rentr|assur|mesur|cour";
 const POLITE = "(?:please|just|so|then|yes|no|well|ok|okay|and|but|definitely|simply|por favor|si|pues|entonces|s il vous plait|oui|non|alors|donc|bitte|ja|nein|dann|also|einfach|per favore|quindi|allora|sim|nao|entao|prosze|tak|nie|wiec|va rog|da|nu|atunci|lutfen|evet|hayir)";
-const FOR_HELP = /(?<!\d)(?:999|111|112|911)(?!\d)/; // "Don't wait, call 999" is no advice about the operation
 const MAY_LEAVE_OUT_WHO = ["es", "it", "pt", "pl", "ro"];
 
 function rulesOf(code) {
@@ -107,7 +107,7 @@ export function advises(text, { asked = false, language = null, visitorText = ""
       const loud = (HAN.test(words) ? words.replace(TIME_IN_HAN, A_TIME) : words).replace(quiet, "~");
       const says = (pattern) => [...loud.matchAll(pattern)].some(({ index }) => loud.slice(0, index).search(no) < 0);
       if (says(never) || says(order)) return true;
-      return !hasSource && (says(card) || (says(tip) && !FOR_HELP.test(sentence)) || (loud.includes(A_TIME) && says(byThen)));
+      return !hasSource && (says(card) || (says(tip) && !callsForHelp(sentence)) || (loud.includes(A_TIME) && says(byThen)));
     });
   });
 }

@@ -92,14 +92,36 @@ test("how it went overall for some of the people leads to things that can be ask
 
 test("whatever the desk offers to ask can be asked", async () => {
   for (const typed of ["How many women with a disability could kneel?", "How many diabetics could climb the stairs?", "How did it go for women?", "How did disabled people do?"]) {
-    for (const { label, text } of (await planOf(typed)).ways) {
+    const { ways, more } = await planOf(typed);
+    for (const { label, text } of [...ways, ...more]) {
       const next = await planOf(text);
       assert.equal(next?.ask?.text, text, `${typed} > ${label}`);
       assert.ok(Object.keys(next.ask.facts).length > 0, text);
     }
   }
-  const { ways } = await planOf("How many women with a disability could kneel?");
-  assert.deepEqual(ways.map(({ label }) => label), ["The same for men"]);
+});
+
+test("there is something new to ask until everything has been asked", async () => {
+  const labels = async (typed) => {
+    const { ways, more } = await planOf(typed);
+    return [ways, more].map((all) => all.map(({ label }) => label));
+  };
+  assert.deepEqual(await labels("How many women could kneel?"), [["The same for men"], ["How many women with a disability could kneel down and get up again?"]]);
+  const [ways, more] = await labels("How many women with a disability could kneel?");
+  assert.deepEqual(ways, ["The same for men"]);
+  assert.equal(more[0], "How many people with a disability had no knee pain in bed at night, or only on one or two nights in four weeks?");
+  assert.ok(more.includes("How many people with a disability could walk down a flight of stairs?") && !more.some((label) => /kneel/.test(label)), more.join("\n"));
+  // How somebody could kneel before says nothing about the people who ask about the stairs.
+  assert.deepEqual(await labels("I can't kneel at all now. How many could kneel afterwards?"), [[], []]);
+  // Somebody who goes on and on comes to an end, and is never sent round in a circle.
+  const told = new Set();
+  for (let typed = "How many women could kneel?"; typed;) {
+    const { ask, ways: next, more: rest } = await planOf(typed);
+    assert.ok(!told.has(ask.text), `asked twice: ${ask.text}`);
+    told.add(ask.text);
+    typed = [...next, ...rest].find(({ text }) => !told.has(text))?.text;
+  }
+  assert.ok(told.size > 10, [...told].join("\n"));
 });
 
 test("a question about everybody or about something else is none of these", async () => {

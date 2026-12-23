@@ -1,4 +1,4 @@
-// How people write in Turkish that something urgent is happening. en.js says how such a file works.
+// Signs that need help now, as people write them in Turkish. See en.js.
 // Turkish says "not", "if" and "I fear" after the word, so noAfter does what other lines do elsewhere.
 const words = {
   quiet: `gülmekten öldüm/ölüyorum | beni öldürüyor | kalbim kırık/kırıldı | temiz/açık hava* | çok/buna/fikre/size bayıldım | yalnız/tek/evinde/evde/burada/böyle/orada/ağrıyla … yaşamak
@@ -12,13 +12,13 @@ const words = {
   sudden: "aniden/birden/birdenbire/ansızın | bir anda | bugün*/dün/dünden | bu sabah*/gece*/akşam* | sabahtan beri | az önce",
   operated: "ameliyattan/ameliyatından beri | ameliyat oldum/oldu/olalı/olmuştu | gün/hafta önce ameliyat | yeni kalçam/kalçası/dizim/dizi/protezi/protezim | protezde/protezimde … ağrı | hastaneden",
   after: "ameliyattan/ameliyatından/ameliyat/protezden sonra/sonrası",
-  chest: "göğsüm/göğsümde/göğsünde/göğsü/göğüs … ağrıyor/ağrısı/ağrı/ağrım/sıkış*/baskı/ağırlık/acıyor | göğsüme … ağırlık/baskı",
+  chest: "göğs*/göğüs … ağrı*/sıkış*/baskı*/ağırlık/acıyor/bant/kemer",
   breath: "nefes … alam*/darlığı/daral*/zor* | nefesim/nefesi … kesil*/daral*/yetmiyor | boğuluyor* | hızlı … nefes/soluyor | nefes … hızlı",
   attack: "inme/felç/krizi geçiriyor* | inme/felç/krizi … galiba/sanırım",
   throat: "dudak*/dudağ*/dili/dilim/boğaz*/ağz* … şiş*/kapanıyor",
   slurred: "konuşma* … bozuk/bozuldu/anlaşılm* | peltek … konuşuyor | nerede/nerde olduğunu bilmiyor | dili dolan* | beni/bizi tanımıyor/tanıyamıyor",
   confused: "kafası … karışık/karıştı | bilinci bulanık/bulanıklaştı | garip/tuhaf/saçma … konuşuyor | saçmala*",
-  faint: "bayıldı/bayıldım/bayılmış/bayılıyor/baygın | bilincini/kendini kaybetti | kendinden geçti | bilinci kapalı/gitti | uyanmıyor/uyandıramıyor*",
+  faint: "bayıldı/bayıldım/bayılmış/bayılıyor/bayılacak/baygın | gözüm/gözleri* karar* | bilincini/kendini kaybetti | kendinden geçti | bilinci kapalı/gitti | uyanmıyor/uyandıramıyor*",
   colour: "dudak*/yüzü/parmak* … mor/morardı/morarmış/mavi*/gri*/soluk/solgun/bembeyaz | cild*/teni … gri*/soluk/solgun/bembeyaz | rengi … attı/soldu/kaçtı | kül gibi",
   spots: "döküntü*/leke*/kızarık*/nokta*/benek*",
   pressed: "basınca/bastır*/bardak*/bardağ*/camın/solmayan",
@@ -37,7 +37,8 @@ const words = {
   harm: "kendime/kendine zarar | kendimi/kendini kes*/yarala*",
   leg: "baldır* … şiş*/kızar*/sıcak | bir/tek bacağım/bacağı … şiş*/kalın | bacağ*/bacak* … şiş* … ağrıyor/kızar*/sıcak",
   swollenJoint: "dizim/dizi/kalçam/kalçası … şiş*/kızar*/sıcak",
-  wound: "yara/yaram/yaradan/yaramdan/yarası/yaranın/dikiş* … akıyor/akıntı*/sızıyor/irin/iltihap/açıldı/kanıyor/kokuyor | irin geliyor",
+  coughingBlood: "kan … öksür* | öksür* … kan/kanlı",
+  wound: "yara/yaram/yaradan/yaramdan/yarası/yaranın/dikiş* … akıyor/sıvı/akıntı*/sızıyor/irin/iltihap/açıldı/kanıyor/kokuyor | irin geliyor",
   fever: "ateş/ateşi/ateşim/titriyorum/titriyor/üşüme/titreme | 38/39 derece",
   cantPee: "idrar*/çiş* … yapamıyor*/edemiyor*/çıkmıyor/gelmiyor/yapamadı* | işeyemiyor*",
 };
@@ -46,7 +47,7 @@ const names = {
   confusion: "bilinç bulanıklığı ya da konuşma bozukluğu", faint: "bayılma", colour: "mavi, gri ya da soluk cilt veya dudak", rash: "basınca solmayan lekeler",
   heart: "çok hızlı kalp atışı", overdose: "aşırı doz ilaç", hipOut: "yerinden çıkmış olabilecek kalça", fall: "kötü bir düşme", die: "ölme isteği", harm: "kendine zarar verme düşüncesi",
   legAfterFall: "düştükten sonra üzerine basılamayan bacak", legTurned: "kısalmış ya da dönmüş görünen bacak", hipCantStand: "birden üzerine basılamayan kalça", wrong: "ciddi bir sorun",
-  leg: "şişmiş bacak", hotJoint: "ateşle birlikte şişmiş eklem", wound: "akan ya da açılan yara", fever: "ameliyattan sonra ateş", cantPee: "idrar yapamama",
+  leg: "şişmiş bacak", coughingBlood: "kan öksürme", hotJoint: "ateşle birlikte şişmiş eklem", wound: "akan ya da açılan yara", fever: "ameliyattan sonra ateş", cantPee: "idrar yapamama",
 };
 const say = {
   start: "Yazdığınız belirti: {sign}. Bu şu anda oluyorsa",

@@ -1,0 +1,67 @@
+// What the guide asks the evidence desk and the recovery desk.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { load, openVisit } from "./helpers/world.mjs";
+
+const { requestForDesk } = await load("sites/main/js/requests.js");
+const { learn } = await load("sites/main/js/sentences.js");
+const { learnAsks } = await load("shared/agents/asks.js");
+await learn("es");
+await learnAsks();
+
+const KNEE = "I want to kneel in my garden again. It's my knee.";
+
+async function asked(words, desk, { first = KNEE, request = "" } = {}) {
+  const { visit } = await openVisit({ words: first ? [first] : [] });
+  visit.matchWords();
+  visit.say(words);
+  return requestForDesk(visit, desk, request);
+}
+
+test("a desk gets the visitor's own words, with the joint in front", async () => {
+  assert.equal(await asked("What do I need ready at home?  I live on my own", "recovery"), "New knee: What do I need ready at home? I live on my own");
+  assert.equal(await asked("Is it safe to kneel on a new knee? My friend was told never to.", "recovery"), "Is it safe to kneel on a new knee? My friend was told never to.", "they name it themselves");
+  assert.equal(await asked("Which exercises help?", "evidence", { first: null }), "Which exercises help?", "nobody has said which joint");
+  assert.equal(await asked("¿Cuándo puedo volver a conducir?", "recovery", { first: "Quiero volver a arrodillarme en el huerto. Me operan de la rodilla." }), "Prótesis de rodilla: ¿Cuándo puedo volver a conducir?");
+});
+
+test("what they mean goes along when their words don't name it", async () => {
+  assert.equal(await asked("What helps?", "evidence"), "New knee, kneel down and get up again: What helps?");
+});
+
+test("of two questions each desk gets its own", async () => {
+  for (const [words, evidence, recovery] of [
+    ["What helps with kneeling, and what do I need in the first weeks?", "New knee: What helps with kneeling?", "New knee: What do I need in the first weeks?"],
+    ["When can I drive again? And what helps with sleep and pain?", "New knee: And what helps with sleep and pain?", "New knee: When can I drive again?"],
+    ["I live alone. What do I need at home, and what helps with sleep?", "New knee: I live alone. What helps with sleep?", "New knee: I live alone. What do I need at home?"],
+    ["¿Qué ayuda para dormir y cuándo puedo conducir?", "Prótesis de rodilla: ¿Qué ayuda para dormir?", "Prótesis de rodilla: ¿Cuándo puedo conducir?"],
+    // A half that doesn't say what it is about needs the other one.
+    ["What exercises help, and how often should I do them?", "New knee: What exercises help?", "New knee: What exercises help, and how often should I do them?"],
+  ]) {
+    const first = words.startsWith("¿") ? "Quiero volver a arrodillarme en el huerto. Me operan de la rodilla." : KNEE;
+    assert.deepEqual([await asked(words, "evidence", { first }), await asked(words, "recovery", { first })], [evidence, recovery]);
+  }
+});
+
+test("of a long message only the question goes", async () => {
+  const story = "I have been putting this off for years because of my mother, who had a dreadful time with hers when I was a girl and never walked properly afterwards.";
+  assert.equal(await asked(`${story} When can I drive again?`, "recovery"), "New knee: When can I drive again?");
+});
+
+test("whoever is named stays on the page", async () => {
+  assert.equal(await asked("When can I drive again? I live in Leeds.", "recovery"), "New knee: When can I drive again?");
+  for (const words of ["Can Margaret drive after 6 weeks?", "Does Dr Smith say I can drive after 6 weeks?"]) {
+    assert.equal(await asked(words, "recovery", { request: words }), "What should somebody know about driving with a new knee?", words);
+  }
+  assert.equal(await asked("What helps Margaret?", "evidence", { request: "What helps Margaret after a new knee?" }), "What helps with daily life after a new knee?", "nor does a model's request with a name in it go");
+});
+
+test("a model's request goes when the words say too little", async () => {
+  assert.equal(await asked("And for hips?", "evidence", { request: "What helps people kneel after a new hip?" }), "What helps people kneel after a new hip?");
+});
+
+test("no request is longer than what the visitor can read at a glance", async () => {
+  const long = `What helps with ${"a very long list of things that I would like to do again, such as ".repeat(4)}driving?`;
+  assert.ok((await asked(long, "evidence", { request: long })).length <= 140);
+});

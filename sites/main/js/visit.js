@@ -8,9 +8,10 @@ import { findCards } from "../agents/cards.js";
 import { Emitter } from "../agents/emitter.js";
 import { fold } from "../agents/quotes.js";
 import { Words } from "../agents/words.js";
-import { sayFigure, sayPeople } from "../count/say.js";
+import { sayFigure } from "../count/say.js";
 import { findsKey } from "../guard/keys.js";
 import { readReference } from "../guard/references.js";
+import { outOfHundred } from "../kit/lib/answer.js";
 import { readFinding } from "./proposal.js";
 import { learn } from "./sentences.js";
 import { Paper, pickQuestions, readyQuestions } from "./sheet-questions.js";
@@ -29,12 +30,16 @@ const WHY = {
   long: "How long a joint has been a problem makes a difference to the result.",
   anxious: "How people felt before the operation went along with how they did after it.",
 };
-const STAYS = "What you tap stays on this page.";
+const STAYS = "Your answers about yourself never leave this page.";
 
 const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
-// The bare figures of the sentences in shared/count/say.js: "12", "10,068".
-const inHundred = (step) => sayFigure(step).replace(/ of 100$/, "");
-const howMany = (step) => sayPeople(step).replace(/ \p{L}+$/u, "");
+// The bare figures of the sentences in shared/count/say.js, such as "12" or "fewer than 1", for
+// somebody who writes in a language: "<1", "10.068".
+const inHundred = ({ share }, language) => {
+  const figure = sayFigure({ share }).replace(/ of 100$/, "");
+  return (language ?? "en") === "en" ? figure : figure.replace("fewer than ", "<").replace("more than ", ">");
+};
+const howMany = ({ people }, language) => people.toLocaleString((language ?? "en") === "en" ? "en-GB" : language);
 
 const overlap = (one, other) => {
   const [a, b] = [one, other].map((quote) => fold(quote || "").text);
@@ -51,6 +56,7 @@ export class Visit extends Emitter {
   #choices = new Map(); // question id > the group the visitor chose, kept over a new count
   #cards = [];
   #figures = [];
+  #everyones = new Map(); // question id > the count of everybody's answers, without the visitor's own
   #hospital = null;
   #paper = new Paper();
 
@@ -422,29 +428,64 @@ export class Visit extends Emitter {
     this.#changed("answer");
   }
 
+  /** The questions that were counted for the visitor. */
+  counted() {
+    return [...this.#answers.keys()].map((id) => this.questions.get(id));
+  }
+
   /**
-   * What is on stage for a question, or null: { answer, step, group, asked }. group is "like_me"
-   * or "everyone". asked is the group somebody asked for. The two differ when too few people
-   * started out like the visitor, and an agent may only know the second.
+   * What is on stage for a question, or null: { answer, step, group, asked, tooFew }. group is
+   * "like_me" or "everyone". asked is the group somebody asked for. The two differ when the visitor
+   * said nothing about themselves, or when too few people started out like them. The latter is
+   * tooFew. An agent may only know what was asked for.
    */
   shown(questionId) {
     const shown = this.#answers.get(questionId);
-    return shown ? { ...shown } : null;
+    return shown ? { ...shown, tooFew: shown.asked === "like_me" && shown.step === "everyone" && shown.answer.steps.length > 0 } : null;
+  }
+
+  /**
+   * What the headline of the group on stage leaves out: { partly?, rest, better?, same?, worse? }.
+   * partly are those who came close, rest is everybody else. The last three compare each answer with
+   * the same person's before the operation. Each is { people, of100 }. For the page only.
+   */
+  beyond(questionId) {
+    const { answer, step } = this.#answers.get(questionId);
+    const mine = answer.steps[step] ?? answer.everyone;
+    const beyond = Object.fromEntries(mine.others.map((others, i) => [i === mine.others.length - 1 ? "rest" : "partly", others]));
+    const change = this.#changeIn(questionId, mine);
+    if (change) Object.entries(change).forEach(([what, some]) => { beyond[what] = some; });
+    return beyond;
+  }
+
+  // The count starts from the visitor's answers. With those of a wider group only, it is about that group.
+  #changeIn(questionId, { match, people }) {
+    const { steps, chosen, everyone } = this.count.answer(questionId, match);
+    if ((steps[chosen] ?? everyone).people !== people) return null;
+    const change = this.count.change(questionId, match);
+    if (!change?.people) return null;
+    const names = ["better", "same", "worse"];
+    const hundred = outOfHundred(names.map((what) => change[what]), [0], [[1], [2]]);
+    return Object.fromEntries(names.map((what, i) => [what, { people: change[what], of100: hundred[i] }]));
   }
 
   /** The numbers behind the references, for the guard. For the page only. */
   numbers() {
+    const { language } = this.finder;
     const numbers = {};
-    for (const { ref, question, figure, england } of this.#figures) {
-      if (figure) numbers[ref] = inHundred({ share: figure.of100 / 100 });
-      if (england) numbers[`everyone:${question}`] = inHundred(england);
+    const put = (ref, step) => { numbers[ref] = inHundred(step, language); };
+    for (const [id, everyone] of this.#everyones) put(`everyone:${id}`, everyone);
+    for (const { ref, figure, usual } of this.#figures) {
+      if (figure) put(ref, { share: figure.of100 / 100 });
+      if (usual) Object.assign(numbers, { [`${ref}:usual`]: inHundred({ share: usual.usual / 100 }, language), [`${ref}:low`]: String(usual.low), [`${ref}:high`]: String(usual.high) });
     }
     for (const [id, { answer, step }] of this.#answers) {
-      const mine = answer.steps[step] || answer.everyone;
       if (!answer.everyone.people) continue; // no region could be reached
-      numbers[`count:${id}`] = inHundred(mine);
-      numbers[`everyone:${id}`] = inHundred(answer.everyone);
-      numbers[`people:${id}`] = howMany(mine);
+      const mine = answer.steps[step] ?? answer.everyone;
+      put(`count:${id}`, mine);
+      put(`everyone:${id}`, answer.everyone);
+      numbers[`people:${id}`] = howMany(mine, language);
+      for (const [what, { of100 }] of Object.entries(this.beyond(id))) put(`${what}:${id}`, { share: of100 / 100 });
     }
     return numbers;
   }
@@ -498,8 +539,13 @@ export class Visit extends Emitter {
 
   /**
    * What the chosen hospital's desk said: what Count.own returns, with ref and question, and
-   * england, the group of everyone in all regions ({ people, share, ... }), to put next to it.
-   * figure is null when too few people answered there, england when no region can be reached.
+   *   usual    what would be usual for its people, and what chance alone can do: { usual, low, high,
+   *            where, maybeTheForm? } as in sayChance of shared/count/say-chance.js. Its figure
+   *            should not stand without this. Null when it could not be read, or when this hospital
+   *            is not compared
+   *   england  the group of everyone in all regions: { people, share, ... }, for a hospital without a
+   *            figure. Null when no region can be reached
+   * figure is null when too few people answered there.
    */
   get figures() {
     return this.#figures.map((figure) => ({ ...figure }));
@@ -515,8 +561,9 @@ export class Visit extends Emitter {
     if (reference?.kind !== "hospital" || reference.code !== this.#hospital?.code || !this.questions.has(reference.question)) return null;
     const known = this.#figures.find((figure) => figure.ref === reference.ref);
     if (known) return { ...known };
-    const [own, england] = await Promise.all([this.partners.figure(reference.code, reference.question), this.#everyone(reference.question)]);
-    const figure = { ...own, england, ref: reference.ref, question: reference.question };
+    const { code, question } = reference;
+    const [own, usual, england] = await Promise.all([this.partners.figure(code, question), this.partners.usual(code, question), this.#everyone(question)]);
+    const figure = { ...own, usual: own.figure ? usual : null, england, ref: reference.ref, question };
     if (own.ok && !this.#figures.some((one) => one.ref === figure.ref)) {
       this.#figures.push(figure);
       this.#changed("figures");
@@ -524,13 +571,21 @@ export class Visit extends Emitter {
     return { ...figure };
   }
 
+  /** Counts everybody's answers to some questions, for the references [everyone:...]. Returns whether all could be counted. */
+  async countEveryone(ids) {
+    return (await Promise.all(ids.map((id) => this.#everyone(id)))).every(Boolean);
+  }
+
   async #everyone(questionId) {
+    if (this.#everyones.has(questionId)) return this.#everyones.get(questionId);
     try {
       await this.count.table(questionId);
       const { everyone } = this.count.answer(questionId);
-      return everyone.people ? everyone : null;
+      if (!everyone.people) return null;
+      this.#everyones.set(questionId, everyone);
+      return everyone;
     } catch {
-      return null; // the hospital's own figure stands without it
+      return null; // the page says what it can without it
     }
   }
 

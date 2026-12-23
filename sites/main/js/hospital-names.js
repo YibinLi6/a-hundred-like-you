@@ -17,20 +17,24 @@ export function shortName(name) {
 }
 
 // Words that name no place alone.
-const COMMON = new Set(`hospital hospitals nhs trust foundation health healthcare university teaching general county district acute
+const COMMON = new Set(`hospital hospitals infirmary nhs trust foundation health healthcare university teaching general county district acute
   integrated care group clinic centre private independent specialist orthopaedic orthopaedics spine practice plus circle college alliance
   north south east west northern western mid midlands united royal great new little three st saint of and the on in under upon park hill hall
   sea bay road bank coast green heath mount manor oak oaks wood woodland woodlands valley forest harbour rivers isle spa lea`.split(/\s+/));
 // Names that are also words, so they count only with a capital.
 const WORDS_TOO = new Set("bath reading bury barking wells hunt queen princess countess kings duchy priory regency phoenix imperial slough".split(" "));
-// What stands before a place, in the languages other-languages.js knows.
-const BEFORE = new Set("at in near from to of about en a de au an bei di da presso em no na w we z la din".split(" "));
+// What stands before a place, in the languages other-languages.js knows. "My hospital is Epsom."
+const BEFORE = new Set("at in near from to of about is was called en a de au an bei di da presso em no na w we z la din es est ist jest este".split(" "));
 const ARTICLE = new Set(["the", "el", "le", "das", "il", "o"]);
 const AFTER = new Set(["hospital", "hospitals", "clinic", "trust", "da", "de", "ta", "te", "dan", "den"]); // the last ones are Turkish endings
+// Many hospitals are named after the same people.
+const SHARED = new Set("st queen king elizabeth mary marys george georges james victoria alexandra charles edward edwards thomas john johns luke lukes peter peters richard margaret anne lister".split(" "));
+// Only hospitals of the NHS are called that: "Leeds General Infirmary".
+const PUBLIC = new Set(["general", "royal", "infirmary", "university", "teaching", "district", "county", "nhs"]);
 const IN_CHINESE = /\p{Script=Han}/u;
 const LONGEST = 5;
 
-const plain = (word) => fold(word).text.replace(/ /g, "");
+const plain = (word) => fold(word).text.replace(/ /g, "").replace(/^saint$/, "st");
 const wordsOf = (text) => [...String(text).matchAll(/[\p{Script=Latin}\p{N}]+(?:[.’'](?=\p{L})\p{L}+)?/gu)]
   .flatMap(({ 0: word, index }) => {
     // "King's Lynn" is a name, "Epsom'da" is a name with an ending.
@@ -54,22 +58,49 @@ export function nameWords({ name, town }) {
  * :param names: the nameWords() of every desk
  */
 export function placeIn(text, names) {
+  const rank = ({ run }) => (run.every(({ plain: word }) => SHARED.has(word)) ? 0 : run.length);
+  return placesIn(text, names).reduce((best, place) => (best && rank(best) > rank(place) ? best : place), null)?.text ?? null;
+}
+
+/**
+ * The codes of the hospitals that a text can mean. One of them alone is the one they named.
+ *
+ * :param byCode: a Map of codes to nameWords()
+ */
+export function hospitalsIn(text, byCode) {
+  const codes = (fits) => [...byCode].filter(([, words]) => fits(words)).map(([code]) => code);
+  const meant = placesIn(text, [...byCode.values()]).map(({ run, next }) => {
+    // A whole name says more than its words: "Manor Hospital" is one, and "Manor" is in several.
+    const exact = codes((words) => (run.length > 1 && words.has(together(run))) || (next && words.has(together([...run, next]))));
+    if (exact.length) return exact;
+    const fitting = codes((words) => run.every(({ plain: word }) => words.has(word)));
+    // There is more than one Queen Elizabeth Hospital, and not each of them gave its name to a desk.
+    if (run.every(({ plain: word }) => SHARED.has(word))) return [...fitting, ...codes(() => true)];
+    const ofTheNhs = fitting.filter((code) => byCode.get(code).has("nhs"));
+    return ofTheNhs.length === 1 && [...run, next].some((word) => PUBLIC.has(word?.plain)) ? ofTheNhs : fitting;
+  });
+  const inAll = (meant[0] ?? []).filter((code) => meant.every((some) => some.includes(code)));
+  return [...new Set(inAll.length ? inAll : meant.flat())];
+}
+
+// Every place in a text: { run, next, text }, where run are its words and next is the word after them.
+function placesIn(text, names) {
   const words = wordsOf(text);
   const telling = ({ plain: word, capital }) => !COMMON.has(word) && (capital || !WORDS_TOO.has(word)) && names.some((name) => name.has(word));
   // "Manor Hospital" has no word of its own, but as a whole it is a name.
   const isWhole = (run) => run.length > 1 && run[0].capital && run.at(-1).capital && names.some((name) => name.has(together(run)));
-  let best = null;
+  const isName = (run) => (isWhole(run) || (telling(run.at(-1)) && (telling(run[0]) || run[0].capital))) && names.some((name) => run.every(({ plain: word }) => name.has(word)));
+  const places = [];
   for (let from = 0; from < words.length; from++) {
     const before = ARTICLE.has(words[from - 1]?.plain) ? words[from - 2] : words[from - 1];
-    for (let to = Math.min(words.length, from + LONGEST); to > from; to--) {
-      const run = words.slice(from, to);
-      if (!isWhole(run) && !(telling(run.at(-1)) && (telling(run[0]) || run[0].capital))) continue;
-      if (!names.some((name) => run.every(({ plain: word }) => name.has(word)))) continue;
-      const isPlace = BEFORE.has(before?.plain) || AFTER.has(words[to]?.plain) || run.length === words.length;
-      if (!isPlace && !(IN_CHINESE.test(text) && run[0].capital)) continue;
-      if (run.length >= (best?.length ?? 1)) best = { length: run.length, text: text.slice(run[0].start, run.at(-1).end) };
-      break;
-    }
+    const to = Array.from({ length: LONGEST }, (_, i) => from + LONGEST - i).find((end) => end <= words.length && isName(words.slice(from, end)));
+    if (!to) continue;
+    const [run, next] = [words.slice(from, to), words[to]];
+    // "Manchester Royal" and "Hospital Birmingham" are names, and so is a place that is all they wrote.
+    const isPart = run[0].capital && ((next?.capital && COMMON.has(next.plain)) || AFTER.has(before?.plain) || IN_CHINESE.test(text));
+    if (!BEFORE.has(before?.plain) && !AFTER.has(next?.plain) && !isPart && run.length < words.length) continue;
+    places.push({ run, next, text: text.slice(run[0].start, run.at(-1).end) });
+    from = to - 1;
   }
-  return best?.text ?? null;
+  return places;
 }

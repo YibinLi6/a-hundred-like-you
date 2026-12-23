@@ -14,6 +14,23 @@ export const LOOK = {
   inputSchema: object({ card: text("The card's reference, such as E07. Leave it out for the page itself.", { maxLength: 200 }) }, []),
 };
 
+/**
+ * What people tell about their life that one of the desks knows something about, as the goal finder calls
+ * it, and as js/life.js does.
+ */
+export const ABOUT_THEIR_LIFE = {
+  "lives alone": "alone",
+  "looks after somebody": "caring",
+  "somebody will help them": "helped",
+  "stairs at home": "upstairs",
+  "has to drive": "drives",
+  "has a job": "works",
+  "long wait for the operation": "waits",
+  "date of the operation": "planned",
+  "bad reaction to a medicine": "tablets",
+};
+const NONE_OF_THESE = "something else";
+
 export const PROPOSE_GOALS = {
   name: "propose_goals",
   description: "Puts the goals you found on the page as cards. The visitor keeps or drops each one.",
@@ -29,7 +46,11 @@ export const PROPOSE_GOALS = {
       quote: text("The visitor's own words, copied exactly.", { maxLength: 300 }),
       closest: list(text("An id from the list.", { maxLength: 200 }), "The one or two ids that come nearest.", 3),
     }), "What they want that is not on the list.", 4),
-  }, ["emergency", "goals", "unasked"]), // small models leave out whatever they may
+    also: list(object({
+      quote: text("The visitor's own words, copied exactly.", { maxLength: 300 }),
+      about: text("What they told.", { enum: [...Object.keys(ABOUT_THEIR_LIFE), NONE_OF_THESE], default: NONE_OF_THESE }),
+    }), "What else they told about their life at home or at work, and about the operation. Not their goals. Often nothing.", 3),
+  }, ["emergency", "goals", "unasked", "also"]), // small models leave out whatever they may
 };
 
 export const SHOW_ANSWER = {

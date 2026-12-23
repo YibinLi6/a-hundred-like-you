@@ -1,0 +1,18 @@
+// What people tell about their life beside their goals, in Turkish. ../life.js says what the lines are for.
+export default {
+  quiet: "bahçe*/ev*/köpe*/kedi*/çiçek*/torun* … bak* | işimi gör* | işime yara* | tek başıma yürü* | yalnız yürü*",
+  who: "kızım/kızlarım/oğlum/oğullarım/eşim/karım/kocam/kardeşim/ablam/abim/annem/gelinim/damadım/torunum/komşum/arkadaşım/ailem/çocuklarım/birisi",
+  month: "ocak*/şubat*/mart*/nisan*/mayıs*/haziran*/temmuz*/ağustos*/eylül*/ekim*/kasım*/aralık*",
+
+  alone: "yalnız/başıma/başına yaşı*/yaşa*/oturuyor*/kalıyor*/kaldım | yalnızım/dulum/dul | evde yalnız*/kimse/kimsem | evde … yalnızım/kimse yok | kimsem yok | yardım edecek kimse*/kim*/biri yok | yardım edecek kimse*",
+  caring: "eşime/karıma/kocama/anneme/babama/ona/onlara/kardeşime/ablama/oğluma/kızıma/kayınvalideme/hastaya … bak*/ilgilen* | eşimin/annemin/babamın/kocamın/karımın … bakımı*/bakıcı* | bakıcısıyım | bana muhtaç/bağlı/bağımlı",
+  helped: "@who … yardım/bakacak/kalacak/gelecek/yanımda/ilgilenecek",
+  upstairs: "yatak odam*/yatağım/banyo*/tuvalet* … yukarı*/üst*/kat/katta/katında/merdiven* | üst katta/katında | birinci/ikinci/üçüncü/dördüncü/beşinci/altıncı/son/1/2/3/4/5/6 kat* | asansör/asansörü/asansörümüz yok/bozuk/olmayan | asansörsüz | evde/evimde/evimizde … merdiven*",
+  drives: "araba/arabamı/araç kullan*/sürüyor*/sürmem/sürmek | işe … araba*/arabayla | tekrar/yine araba/araç | direksiyon* | arabaya/arabama … ihtiyac*/mecbur* | arabasız | her gün araba*/araç",
+  works: `işim/işime/işimi/işyerim/patronum/patron/müdürüm/mesaim/vardiyam | bütün/tüm gün ayakta*/ayaktayım | hâlâ/hala/halen çalışıyor* | olarak çalışıyor* | fabrikada/markette/okulda/hastanede/dükkânda/ofiste/restoranda/lokantada/mağazada/inşaatta/belediyede çalışıyor* | işe dön*/başla*
+    raporluyum | dükkânım/dükkanım | hemşireyim/öğretmenim/garsonum/aşçıyım/şoförüm/kuaförüm/çiftçiyim/ustayım/temizlikçiyim/postacıyım/kasiyerim/satıcıyım/terziyim/marangozum`,
+  worked: "emekli*/eskiden/çalışıyordum/idim",
+  waits: "bekleme liste*/sıra* | aylardır/yıllardır/haftalardır … bekl* | aydır/yıldır/haftadır … bekl* | sıra bekl* | bekliyorum … aydır/yıldır/aylardır/yıllardır | hâlâ/hala bekliyor* | erteliyor*/ertelendi/erteleniyor*/ertelediler/iptal",
+  planned: "ameliyat* … @month/planlandı/gelecek/haftaya/önümüzdeki | @month … ameliyat* | ameliyat … tarih*/gün* | haftaya/önümüzdeki/gelecek … ameliyat*",
+  tablets: "alerjim/alerjisi/alerjik/alerji | kullanamıyorum/içemiyorum … ilaç*/morfin*/ağrı | morfin*/kodein*/narkoz*/anestezi*/anestetik*/ilaç*/ağrı kesici* … kötü/kustur*/kustu*/dokun*/kullanam*/içem* | morfin*/kodein*/narkoz*/anestezi*/anestetik* … kötü/kustur*/kustu*/dokun*",
+};

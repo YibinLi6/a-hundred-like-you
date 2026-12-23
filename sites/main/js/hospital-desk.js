@@ -13,7 +13,11 @@ const latestWords = (visit) => visit.words.at(-1) ?? "";
 export const placeNamed = (visit) => visit.partners?.placeIn?.(latestWords(visit)) ?? null;
 
 /** What the visitor wrote that may be their hospital, the last mention first. */
-export const hospitalHint = (visit) => visit.words.toReversed().map((words) => visit.partners?.placeIn?.(words)).find(Boolean) ?? "";
+export function hospitalHint(visit, { notMeant = new Set() } = {}) {
+  const place = visit.words.toReversed().map((words) => visit.partners?.placeIn?.(words)).find(Boolean) ?? "";
+  const named = place ? visit.partners.named(place) : [];
+  return named.length && named.every(({ code }) => notMeant.has(code)) ? "" : place;
+}
 
 /**
  * What to ask there: { asked: id } or { unasked: "dancing" }. It is what the visitor's own words
@@ -51,10 +55,18 @@ export function requestForHospital(visit, request) {
   return unasked ? requestNamed(unasked, visit.joint) : ABOUT_ALL;
 }
 
-/** The address of the chosen hospital's desk, or null when the page has to ask which one. */
-export function hospitalLink(visit, partners, { asked }) {
-  const { hospital } = visit;
-  const place = placeNamed(visit);
-  const isAnother = hospital && !asked && place && !visit.partners.fits(hospital.code, place);
-  return hospital && !isAnother ? partners.deskNetwork(hospital) : null;
+/**
+ * The hospital to ask about: the one the visitor picked, or the only one that fits what they wrote.
+ * Null when the page has to ask which one.
+ *
+ * :param asked: true right after the visitor was asked for it
+ * :param notMeant: a Set of the codes of hospitals they said they did not mean
+ */
+export function hospitalMeant(visit, { asked = false, notMeant = new Set() } = {}) {
+  const { hospital, partners, words } = visit;
+  const isNamedNow = placeNamed(visit) !== null;
+  if (hospital && (asked || !isNamedNow || partners.fits(hospital.code, latestWords(visit)))) return hospital;
+  const text = isNamedNow ? latestWords(visit) : words.findLast((one) => partners?.placeIn?.(one));
+  const named = text && !asked ? partners.named(text).filter(({ code }) => !notMeant.has(code)) : [];
+  return named.length === 1 ? named[0] : null;
 }

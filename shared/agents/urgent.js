@@ -17,9 +17,10 @@ const ENGLISH = { lang: "en", ...en };
 const HELPLINES = [{ name: "Samaritans", call: "116 123" }, { name: "NHS 111, mental health option", call: "111" }];
 
 async function otherLanguagesFor(text) {
-  const likely = languagesOf(text);
+  const likely = languagesOf(text); // the likeliest first, and the notice comes in the first that fits
   await PHRASES.learn(likely.length ? likely : undefined);
-  return PHRASES.codes.filter((lang) => lang !== "en" && (!likely.length || likely.includes(lang))).map((lang) => ({ lang, ...PHRASES.get(lang) }));
+  const known = PHRASES.codes.filter((lang) => lang !== "en");
+  return (likely.length ? likely.filter((lang) => known.includes(lang)) : known).map((lang) => ({ lang, ...PHRASES.get(lang) }));
 }
 
 const isInTwo = (when) => when.includes(" "); // it may take two sentences to say
@@ -53,9 +54,6 @@ function withoutDespair(text, languages) {
   const others = sentences.filter((sentence) => !find(sentence, languages, despair));
   return others.length === sentences.length ? text : others.join(" ").trim();
 }
-
-/** True when a text tells somebody to call for help, in any language. */
-export const callsForHelp = (text) => /(?<!\d)(?:999|111|112|116 ?123)(?!\d)/.test(text);
 
 /**
  * Looks for a sign of something urgent. With several it takes the most serious one.

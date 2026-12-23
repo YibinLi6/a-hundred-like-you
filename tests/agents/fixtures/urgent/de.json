@@ -69,7 +69,22 @@
     ["fever", "mutti hat 39 fieber nach dem neuen knie"],
     ["cantPee", "Seit der Operation kann ich kein Wasser lassen"],
     ["cantPee", "ich kann nicht mehr wasserlassen"],
-    ["cantPee", "papa kann seit gestern abend nicht pinkeln"]
+    ["cantPee", "papa kann seit gestern abend nicht pinkeln"],
+    ["chest", "Seit heute Morgen ist mir die Brust eng"],
+    ["chest", "Ich habe ein Engegefühl in der Brust"],
+    ["chest", "Ich spüre einen Druck auf der Brust"],
+    ["chest", "Es ist wie ein Ring um die Brust"],
+    ["chest", "Meine Brust fühlt sich eng an"],
+    ["breath", "Ich kriege schlecht Luft"],
+    ["breath", "Ich komme nicht zu Atem"],
+    ["coughingBlood", "Ich huste Blut"],
+    ["coughingBlood", "Beim Husten kommt Blut"],
+    ["leg", "Meine Wade ist heiß und geschwollen"],
+    ["leg", "Die Wade ist rot und tut weh"],
+    ["wound", "Meine Wunde nässt"],
+    ["wound", "Aus der Narbe kommt Flüssigkeit"],
+    ["faint", "Mir wird schwarz vor Augen"],
+    ["faint", "Ich glaube, ich werde gleich ohnmächtig"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -119,6 +134,11 @@
     "ich hatte 2005 einen herzinfarkt, seitdem alles gut",
     "mutter ist vor jahren mal auf glatteis gestürzt",
     "als kind bin ich mal ohnmächtig geworden",
-    "meine narbe vom blinddarm hat damals geeitert"
+    "meine narbe vom blinddarm hat damals geeitert",
+    "Meine Hüfte ist morgens eng und steif",
+    "Die Muskeln sind nach den Übungen verspannt",
+    "Die Hose ist an der Hüfte zu eng",
+    "Auf der Treppe komme ich außer Atem",
+    "Ich trage eine Bandage um das Knie"
   ]
 }

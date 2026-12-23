@@ -1,12 +1,13 @@
 // From what a small model writes to the caption a visitor hears: the answer only, two sentences
-// at most, and nothing else than what the guide was told. Most of the texts are real replies.
+// at most, and in another language nothing else than our own sentence. Most texts are real replies.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
 const { captionOf, isFull, joined, sentencesOf, startOf } = await load("shared/agents/caption.js");
-const { tellsTheSame, withoutQuotes } = await load("shared/agents/retelling.js");
+const { isTranslationOf, withoutQuotes } = await load("shared/agents/translation.js");
+const { withLinks } = await load("shared/agents/with-links.js");
 
 test("a text is cut into sentences where they end", () => {
   for (const [text, sentences] of [
@@ -77,55 +78,56 @@ test("the stream can be closed as soon as the caption is whole", () => {
   assert.equal(isFull("x".repeat(901)), true);
 });
 
-// --- Whether the guide still says what it was told -------------------------------------------------
+// --- Whether a translation still says what our sentence said ---------------------------------------
 
 const SOCKS = "[count:hip-socks] of 100 people like you could put on their own socks, stockings or tights, about six months after a new hip. That is how it went for others, not what will happen to you.";
-const DESK = "The evidence desk says: One kneeling lesson helped after a partial new knee [E07]. More people could kneel than thought they could [E04].";
-const HEARD = 'I heard "kneel in my garden" and "sleep through the night". Please keep what fits.';
+const IN_DUTCH = "[count:hip-socks] van de 100 mensen zoals u konden hun eigen sokken aantrekken, ongeveer zes maanden na een nieuwe heup.";
+const DESK = "The evidence desk says: One kneeling lesson helped after a partial new knee [E07].";
+const HEARD = 'I heard "kneel in my garden". Please keep it if that is right.';
+const CALL = "Call 999 now, or 111 if you are not sure.";
 
-const SAME = [
-  [SOCKS, "[count:hip-socks] of 100 people like you could put on their own socks about six months after a new hip."],
-  [SOCKS, "Of 100 people like you, [count:hip-socks] could put on their own socks, stockings or tights. That is how it went for others."],
-  [SOCKS, "[count:hip-socks] of 100 people like her could put on their own socks, stockings or tights about six months after a new hip."],
-  [DESK, "One kneeling lesson helped after a partial new knee [E07]."],
-  [HEARD, 'I heard "kneel in my garden" and "sleep through the night".'],
-  ["Nobody counted that here. Your surgeon can tell you the risk for someone with your health.", "Nobody counted that here. Your surgeon can tell you your risk."],
+const RIGHT = [
+  [SOCKS, IN_DUTCH],
+  [SOCKS, "[count:hip-socks] de cada 100 personas como usted podían ponerse los calcetines unos seis meses después."],
+  [DESK, "De informatiepagina zegt: één knielles hielp na een halve nieuwe knie [E07]."],
+  [HEARD, 'Ik hoorde "kneel in my garden". Bewaar het als het klopt.'],
+  [CALL, "Bel nu 999, of 111 als u het niet zeker weet."],
 ];
-const OTHER = [
-  ["no figure left", SOCKS, "Many people like you could put on their own socks."],
-  ["the share turned around", SOCKS, "[count:hip-socks] of 100 people like you could not put on their own socks, stockings or tights."],
-  ["no longer of a hundred", SOCKS, "[count:hip-socks] people like you could put on their own socks, stockings or tights."],
-  ["a source that does not exist", SOCKS, "[cant:1] of [count:hip-socks] of 100 people like you could put on their own socks, stockings or tights, about six months after a new hip."],
-  ["other people", SOCKS, "[count:hip-socks] of 100 people could put on their own socks, stockings or tights about six months after a new hip."],
-  ["a guess how much it is", SOCKS, "Most people like you managed: [count:hip-socks] of 100 people like you could put on their own socks, stockings or tights."],
-  ["a story", SOCKS, "[count:hip-socks] of 100 people like you could put on their own socks, stockings or tights, and Margaret even went dancing."],
-  ["a longer one without a name", SOCKS, "[count:hip-socks] of 100 people like you could put on their own socks, stockings or tights, and a neighbour even went dancing in the village hall every single evening with old friends from school."],
-  ["no source left", DESK, "Kneeling lessons can help after a new knee."],
-  ["a quote lost", HEARD, "I heard you. Please keep what fits."],
-  ["the wrong language", "Nadie contó eso aquí. Su cirujano puede decirle cuál es el riesgo.", "Nobody counted that here. Your surgeon can tell you."],
-  ["the numbers to call lost", "If somebody needs help right now, call 999, or 111 if you are not sure.", "If somebody needs help right now, call an ambulance."],
+const WRONG = [
+  ["no figure left", SOCKS, "Veel mensen zoals u konden hun eigen sokken aantrekken."],
+  ["the share turned around", SOCKS, "[count:hip-socks] de cada 100 personas como usted no podían ponerse los calcetines."],
+  ["no longer of a hundred", SOCKS, "[count:hip-socks] mensen zoals u konden hun eigen sokken aantrekken."],
+  ["a source that does not exist", SOCKS, `[cant:1] ${IN_DUTCH}`],
+  ["people like you made of everyone", "[everyone:hip-socks] of 100 people could put on their own socks.", "[everyone:hip-socks] de cada 100 personas como usted podían ponerse los calcetines."],
+  ["no source left", DESK, "Een knielles kan helpen na een nieuwe knie."],
+  ["a quote translated", HEARD, 'Ik hoorde "knielen in mijn tuin". Bewaar het als het klopt.'],
+  ["still English", SOCKS, SOCKS],
+  ["the numbers to call lost", CALL, "Bel nu een ambulance."],
   ["nothing", SOCKS, ""],
 ];
 
-test("a retelling with the same facts stands", () => {
-  for (const [report, caption] of SAME) assert.equal(tellsTheSame(caption, { report, read: report }), true, caption);
+test("a translation with the same facts stands", () => {
+  for (const [ours, theirs] of RIGHT) assert.equal(isTranslationOf(theirs, ours), true, theirs);
 });
-for (const [what, report, caption] of OTHER) {
-  test(`not the same: ${what}`, () => {
-    const foreign = report.startsWith("Nadie");
-    assert.equal(tellsTheSame(caption, { report, read: report, foreign, translated: false }), false);
-  });
-}
-
-test("a translation keeps figures, quotes and numbers to call, and is not English", () => {
-  const spanish = "[count:hip-socks] de cada 100 personas como usted podían ponerse los calcetines unos seis meses después.";
-  assert.equal(tellsTheSame(spanish, { report: SOCKS, foreign: true }), true);
-  assert.equal(tellsTheSame(SOCKS, { report: SOCKS, foreign: true }), false, "still English");
-  assert.equal(tellsTheSame(spanish.replace("podían", "no podían"), { report: SOCKS, foreign: true }), false, "turned around");
-  assert.equal(tellsTheSame('He oído "arrodillarme en mi jardín".', { report: 'I heard "kneel in my garden".', foreign: true }), false, "a quote is never translated");
-  assert.equal(tellsTheSame("Bel nu 999, of 111 als u het niet zeker weet.", { report: "Call 999 now, or 111 if you are not sure.", foreign: true }), true);
-});
+for (const [what, ours, theirs] of WRONG) test(`no translation: ${what}`, () => assert.equal(isTranslationOf(theirs, ours), false));
 
 test("what the visitor said and what stands in brackets is not the guide's own", () => {
   assert.equal(withoutQuotes('He oído "I want to kneel" [E07].').trim().replace(/\s+/g, " "), "He oído .");
+});
+
+// --- The way to a site that gave no answer ----------------------------------------------------------
+
+test("the first mention of a site leads to its page", () => {
+  const links = new Map([["The recovery desk", "https://recovery.example/"]]);
+  const said = [{ type: "text", text: "Nothing was sent to the recovery desk. The recovery desk is one tap away." }, { type: "card", ref: "H01" }];
+  assert.deepEqual(withLinks(said, links), [
+    { type: "text", text: "Nothing was sent to " },
+    { type: "text", text: "the recovery desk", url: "https://recovery.example/" },
+    { type: "text", text: ". The recovery desk is one tap away." },
+    { type: "card", ref: "H01" },
+  ]);
+  assert.deepEqual(withLinks(said, new Map()), said);
+  assert.deepEqual(withLinks([{ type: "text", text: "Nobody was asked." }], links), [{ type: "text", text: "Nobody was asked." }]);
+  const names = [{ type: "text", text: "St Mark's (London) did not answer." }];
+  assert.equal(withLinks(names, new Map([["St Mark's (London)", "https://a.example/"]]))[0].url, "https://a.example/", "a name may hold any sign");
 });

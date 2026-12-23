@@ -12,10 +12,14 @@ const MOST = 215;
 for (const name of Object.keys(PAGES)) {
   describe(name, isRegions(name) ? FROM_RECORDS : when, () => {
     test("on a phone everything to tap is large enough", () => visit(name, PHONE, async (page) => {
-      const small = await page.locator("button, .btn, summary, label, textarea, a").evaluateAll((all, touch) => all
-        .filter((one) => one.checkVisibility() && !one.closest(".skip, .ears, .map") && getComputedStyle(one).display !== "inline")
-        .map((one) => ({ what: one.textContent.trim().slice(0, 30), height: Math.round(one.getBoundingClientRect().height) }))
-        .filter(({ height }) => height < touch), TOUCH);
+      const small = await page.locator("button, .btn, summary, label, textarea, a").evaluateAll((all, touch) => {
+        // In some lists a finger can tap anywhere in the line.
+        const partToTap = (one) => (getComputedStyle(one, "::after").position === "absolute" ? one.offsetParent : one);
+        return all
+          .filter((one) => one.checkVisibility() && !one.closest(".skip, .ears, .map") && getComputedStyle(one).display !== "inline")
+          .map((one) => ({ what: one.textContent.trim().slice(0, 30), height: Math.round(partToTap(one).getBoundingClientRect().height) }))
+          .filter(({ height }) => height < touch);
+      }, TOUCH);
       assert.deepEqual(small, []);
     }, FINGER));
 

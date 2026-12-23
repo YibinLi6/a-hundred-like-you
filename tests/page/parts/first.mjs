@@ -232,6 +232,16 @@ export function first(world) {
     assert.equal(await page.locator("#trouble").isVisible(), false);
   });
 
+  test("without scripts the page says at once why nothing happens, and leaves no place empty", async (t) => {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await opening(t, world.sites, undefined, undefined, { width, height, javaScriptEnabled: false });
+      await page.waitForLoadState("load");
+      const [notice] = await boxes(page, "noscript p");
+      assert.ok(notice?.top > 0 && notice.bottom <= height, `nobody sees it at ${width} by ${height}`);
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#how [data-draw]")].filter((place) => place.checkVisibility() && !place.innerText.trim()).map(({ dataset }) => dataset.draw)), []);
+    }
+  });
+
   test("the first tap of a finger counts, also in the moment the page becomes whole", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 844, isMobile: true, hasTouch: true });
     await page.getByRole("button", { name: "My knee" }).tap();

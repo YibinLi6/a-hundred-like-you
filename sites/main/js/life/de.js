@@ -1,0 +1,20 @@
+// What people tell about their life beside their goals, in German. ../life.js says what the lines are for.
+export default {
+  quiet: "kümmere/kümmern/pflege/pflegen … garten/haus/hund/katze/blumen/enkel/enkelkinder/gräber/grab | allein/alleine … gehen/laufen/spazieren | gehen/laufen … allein/alleine",
+  who: "tochter/töchter/sohn/söhne/mann/frau/partner/partnerin/schwester/bruder/nachbarin/nachbar/freundin/freund/familie/kinder/schwiegertochter/enkelin/jemand",
+  month: "januar/jänner/februar/märz/april/mai/juni/juli/august/september/oktober/november/dezember",
+
+  alone: "lebe/lebt/wohne/wohnt … allein/alleine | bin/ist … allein/alleine seit/zuhause/daheim | bin/ist seit … allein/alleine | allein/alleine zuhause/daheim | allein/alleine zu hause | allein/alleine … wohnung/haus | niemand/niemanden … hause/daheim/hilft/helfen/kümmert | habe/hat niemanden | alleinstehend/alleinlebend/witwe/witwer/verwitwet",
+  caring: `pflege/pflegt … meine/meinen/mutter/vater/mann/frau/eltern/schwester/bruder/sohn/schwiegermutter/oma | kümmere/kümmert mich/sich … um meine/meinen/mein/ihn/sie/unsere/unseren
+    betreue/betreut … meine/meinen/mutter/vater/mann/frau/eltern | versorge/versorgt … meine/meinen/mutter/vater/mann/frau/eltern | pflegebedürftig* | auf mich angewiesen | braucht mich/meine`,
+  helped: "@who … hilft/helfen/bleibt/unterstützt/versorgt | @who kommt/zieht … mir/uns/woche/wochen/helfen | @who kümmert sich … um mich | @who wird … helfen/kümmern/bleiben/unterstützen/versorgen",
+  upstairs: `schlafzimmer/bett/bad/badezimmer/toilette/wc/dusche … oben/stock/etage/obergeschoss/treppe | treppe/treppen … zum/zur/ins bad/schlafzimmer/toilette/bett/wohnung | ersten/zweiten/dritten/vierten/fünften/sechsten/obersten stock/stockwerk/etage/og | wohne/wohnt … im 1/2/3/4/5/6
+    ohne/kein/keinen aufzug/lift/fahrstuhl | aufzug/lift/fahrstuhl … kaputt/defekt | treppen/treppe/stufen … im haus | haus … mit/viele/hat … treppen/stufen`,
+  drives: "muss/müsste … auto/viel fahren | fahre/fährt … auto/arbeit | auto … angewiesen | wieder … auto/autofahren fahren | wieder autofahren/fahren | zur arbeit fahren/fahre | brauche/braucht … auto/führerschein | ohne … auto | auto … jeden tag",
+  works: `mein/meine/meinen/meiner/meinem/der/dem/neuen chef/chefin/arbeit/job/beruf/arbeitgeber/schicht/schichten | arbeite/arbeitet als/in/im/bei/noch/auf/am/an/voll/halbtags/nachts | berufstätig/selbstständig/selbständig | stehe/steht … tag/stunden | krankgeschrieben/krankschreibung
+    wieder arbeiten gehen/können | wieder zur arbeit | bin/ist verkäuferin/verkäufer/krankenschwester/krankenpfleger/pflegerin/pfleger/altenpflegerin/altenpfleger/lehrerin/lehrer/erzieherin/erzieher/maurer/köchin/koch/kellnerin/kellner/busfahrer/postbote/briefträger/friseurin/friseur/landwirtin/landwirt/bäuerin/bauer/elektriker/tischler/putzfrau/handwerker`,
+  worked: "rente/rentner/rentnerin/pensioniert/pension/pensionär/ruhestand/früher/war/ehemalige/ehemaliger",
+  waits: "warteliste/wartelisten | warte/wartet/warten … monate/monaten/jahre/jahren/jahr/wochen/lange/ewig | warte/wartet immer noch | wartezeit … monate/jahr/lang | vertröstet/vertrösten | verschoben/verschiebt/verschieben … operation/op/termin/immer/wieder | operation/op/termin … verschoben/abgesagt",
+  planned: "werde/wird/lasse … @month/woche/wochen/monat … operiert/operieren | operation/op/eingriff/operationstermin … @month/geplant/angesetzt/gebucht/wochen/nächste/nächsten/monaten | termin … operation/op | operation/op … termin | im @month … operation/op/operiert",
+  tablets: "vertrage/verträgt/vertragen … nicht/kein/keine/schlecht | allergisch/allergie/unverträglichkeit | morphin/morphium/codein/ibuprofen/narkose/schmerzmittel/schmerzmitteln/tabletten … schlecht/übel/erbrechen/krank/schlimm | schlecht/übel/elend … nach der … narkose",
+};

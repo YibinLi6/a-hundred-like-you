@@ -70,13 +70,13 @@ function hospitalSearch(page, { id, onPick }) {
 }
 
 /**
- * The hospitals that fit a place in the visitor's messages: { place, desks }. A message counts until
+ * The hospitals the visitor's latest message about one can mean: { place, desks }. A message counts until
  * they choose a hospital, or say that it is not the one the page took from it.
  */
 async function named(page) {
   const partners = await page.partners();
-  const place = page.visit.words.slice(page.hospitalAt).map((text) => partners.placeIn(text)).findLast(Boolean);
-  return { place, desks: place ? partners.hospitals(asListed(place)) : [] };
+  const text = page.visit.words.slice(page.hospitalAt).findLast((text) => partners.placeIn(text));
+  return { place: text && partners.placeIn(text), desks: text ? partners.named(text) : [] };
 }
 
 export function hospital(page) {
