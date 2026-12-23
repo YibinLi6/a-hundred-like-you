@@ -64,7 +64,7 @@ export default {
   compared: (n, could, all) => `Sizinle benzer durumda başlayan 100 kişiden ${n} kişi ${could}. Herkes arasında bu, 100 kişiden ${all} kişiydi.`,
 
   between: [", ", ", ", "."],
-  thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi"],
+  thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi", "kimsede daha kötü değildi"],
 
   within: (usual, low, high) => `Bu, rastlantının yaptığının içinde: ${usual} ve bu kadar yanıtı olan bir hastane yalnızca rastlantıyla ${low} ile ${high} arasında kalır.`,
   outside: (usual, low, high) => `Bu, rastlantının genelde yaptığının biraz dışında: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır, ama hepsi değil.`,
@@ -93,13 +93,30 @@ export default {
   noAnswer: (site) => `O site yanıt vermedi, bu yüzden ne diyeceğini bilmiyorum. Biraz sonra yeniden deneyin ya da sayfasını kendiniz açın: ${site}.`,
   noHospital: "Hastane seçmediniz, bu yüzden kimseye sorulmadı. Bir hastane seçmek istediğinizde bana yeniden sorun.",
 
+  desks: { evidence: "Araştırma danışması", recovery: "İyileşme danışması", hospital: (place) => `${place} danışması` },
+  says: (site) => `${site} şöyle diyor:`,
+  othersSay: (site) => `Bize ait olmayan ${site} sitesi şöyle diyor:`,
+  nothingThere: (site) => `${site}: bu konuda bir bilgi yok.`,
+  noCard: (site, card) => `${site}: bu konuda bir kart yok. En yakını ${card}.`,
+
+  whenIsIt: "Ameliyat hangi ayda?",
+  whichMonth: "Hangi ayı kastediyorsunuz?",
+  byThen: (planned, then) => `${planned} ayındaki bir ameliyattan sonra bu, ${then} demektir.`,
+  askAgain: { knee: "Yeni bir dizle ne zaman diz çökmek denenebilir?", hip: "Yeni bir kalçayla ne zaman yeniden bahçe işi yapılabilir?" },
+
   helpNow: "Şu anda biri tehlikedeyse 999'u arayın (Birleşik Krallık dışında kendi acil numaranızı), emin değilseniz 111'i. Biriyle konuşmaya ihtiyacınız varsa Samaritans'ı 116 123'ten arayın, ücretsiz, gece gündüz.",
   whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi yazın ve size benzeyen 100 kişiden kaçının bunu yapabildiğini görün.",
   whereFrom: "İngiltere'de NHS, ilk kalça ya da diz protezinden önce ve yaklaşık altı ay sonra aynı soruları sordu. NHS England yanıtları isimsiz yayımlıyor, bu sayfa da onları sayıyor: Nisan 2022 ile Mart 2025 arasındaki ameliyatlar.",
   whoseIsIt: "Burası NHS değil: bağımsız bir sayfadır, hiçbir hastane onu yönetmiyor ya da denetlemedi. Hastaların NHS'ye verdiği yanıtları sayar ve hiçbir şey satmaz.",
   whoAmI: "Ben bir bilgisayar programıyım, bir yapay zekâyım, insan ya da doktor değilim. Başkalarında nasıl olduğunu gösterebilir ve cerrahınıza soracağınız soruları yazmanıza yardım edebilirim.",
   whoSees: "Yapay zekâ yazdıklarınızı ve listenizdeki hedefleri okur. Kendinizle ilgili yanıtlarınız bu sayfadan hiç çıkmaz ve başka bir siteye bir şey göndermeden önce size sorarım.",
+  aboutDesks: "Her danışma, bir hastanede ameliyat olan kişiler adına konuşan küçük bir sitemizdir. Bir hedefe baktığınızda hepsi birlikte sayar.",
   slow: "Yapay zekâ şu anda yavaş, bu yüzden bildiğim sözcüklere göre baktım.",
+  noAi: "Ayarlanmış bir yapay zekâ yok, bu yüzden sözcüklerinizi tek tek karşılaştırdım. Bir şeyi kaçırmış olabilirim.",
+  byWords: "Yazdıklarınızda anahtar sözcükler aradım.",
+  keepRest: "Uyanları tutun, gerisini çıkarın.",
+  nothingNew: "Yazdıklarınızda anahtar sözcükler aradım ve yeni bir şey bulamadım.",
+  noGoal: "Bunda bir hedef bulamadım. Sizin için önemli olana dokunun ya da başka sözcüklerle söyleyin.",
   nobodyCounted: "Bunu burada kimse saymadı. Sizin sağlık durumunuzdaki biri için riski cerrahınız söyleyebilir.",
   notOurs: "Buna siz ve cerrahınız karar verirsiniz. Bu sayfa yalnızca başkalarında nasıl olduğunu gösterir.",
   noRanking: "Bu sayfa tek tek cerrahlar hakkında bir şey bilmez ve hastaneleri sıralamaz. Hastanenizin hangisi olduğunu söylerseniz, orada ameliyat olanlar için nasıl geçtiğini sorabilirim.",
@@ -120,6 +137,8 @@ export default {
   thereAlready: "Bu zaten sayfada.",
   tapFirst: "Lütfen önce sayfadaki sizinle ilgili soruları dokunarak yanıtlayın. Bu yanıtlar sayfadan hiç çıkmaz.",
   sheetReady: "Soru kâğıdınız sayfada. Okuyun, istediğinizi değiştirin ve yazdırın.",
+  whatAgain: "Yeniden ne yapabilmek istiyorsunuz?",
+  whatNext: "Başka bir hedefe bakabilir, bana neyin işe yaradığını ya da hastanenizde nasıl geçtiğini sorabilir veya randevunuz için bir soru kâğıdı yazdırabilirsiniz.",
 
   askGoal: "Benim durumumda bunu daha olası ya da daha az olası yapan ne olabilir?",
   askHospital: "Burada ameliyat ettiğiniz, benim gibi kişilerde bu nasıl oldu?",
