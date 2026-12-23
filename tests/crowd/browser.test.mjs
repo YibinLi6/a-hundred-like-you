@@ -229,6 +229,26 @@ test("the canvas follows the size of its place, and goes away with destroy", { s
   assert.deepEqual(seen, { sizes: [[390, 844], [300, 500]], left: 0, frames: 0 });
 });
 
+test("people who stand are in their new places in the same frame, also when the canvas changes its size", { skip }, async (t) => {
+  const page = await open(t, { width: 900, height: 600 });
+  const seen = await page.evaluate(async () => {
+    const canvas = stage.querySelector("canvas"), frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    /** The first row of the canvas, in pixels, that shows more than the ground. An empty canvas is black. */
+    const top = () => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height), ground = crowd.palette.ground.match(/[0-9A-F]{2}/gi).map((part) => parseInt(part, 16));
+      for (let i = 0; i < data.length; i += 4) if (ground.some((part, at) => data[i + at] !== part)) return Math.floor(i / 4 / canvas.width);
+      return canvas.height;
+    };
+    crowd.finish(); await frame();
+    crowd.area({ top: 300 }); const moved = top();
+    // Observers are asked after the layout and before the frame is painted, in the order in which they began.
+    const resized = new Promise((resolve) => { new ResizeObserver(([{ contentRect }]) => { if (contentRect.height === 500) resolve(top()); }).observe(stage); });
+    stage.style.height = "500px";
+    return { moved, resized: await resized };
+  });
+  for (const [when, top] of Object.entries(seen)) assert.ok(top > 250 && top < 400, `${when}: the first head is at ${top}`);
+});
+
 test("the page keeps moving with a hundred people on their feet", { skip, timeout: 60_000 }, async (t) => {
   const page = await open(t);
   const rate = await page.evaluate(async () => {

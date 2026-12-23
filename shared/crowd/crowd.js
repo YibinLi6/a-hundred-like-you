@@ -72,7 +72,7 @@ export class Crowd {
     const now = { top, left, right, bottom, from, to };
     if (Object.keys(now).every((edge) => now[edge] === this.#free[edge])) return;
     this.#free = now;
-    if (walk || this.#actors.some((actor) => actor.moving)) this.#place(false, walk ? HASTE : 1); else this.#place(true);
+    this.#place(!walk && !this.#actors.some((actor) => actor.moving), walk ? HASTE : 1);
   }
 
   /** Changes place and colours. In every scene but `arrive` the hundred are still unknown. */
@@ -215,8 +215,10 @@ export class Crowd {
       const start = time + actor.who.temper * 260, soon = start + (goal.col ?? 0) * 9;
       if (group === "counted") actor.send(goal, start + turn++ * pause); else if (group === "partly") actor.send(goal, start + after + second++ * next, soon); else actor.send(goal, soon);
     }
-    for (const actor of this.#leaving) if (now || this.#still) actor.gone = true; else if (!actor.fading) { actor.fading = true; actor.go({ ...actor.goal, tone: -1, pale: 0 }, time + actor.who.temper * 200, { time: 500 }); }
+    if (now || this.#still) this.#leaving = [];
+    for (const actor of this.#leaving) if (!actor.fading) { actor.fading = true; actor.go({ ...actor.goal, tone: -1, pale: 0 }, time + actor.who.temper * 200, { time: 500 }); }
     this.#settled();
+    if (now) this.#draw(time); // in the same frame as whatever has taken their place
     const settled = new Promise((done) => { this.#waiting.push(done); this.#run(true); });
     return fading ? Promise.all([settled, fading]).then(() => {}) : settled;
   }
@@ -231,8 +233,10 @@ export class Crowd {
     const first = !this.#size.w;
     this.#size = { w, h, d };
     this.#canvas.width = Math.round(w * d); this.#canvas.height = Math.round(h * d);
-    this.#place(!first && !this.#actors.some((actor) => actor.moving));
-    if (first) { this.#draw(performance.now()); this.#ready?.(); }
+    const stand = !first && !this.#actors.some((actor) => actor.moving);
+    this.#place(stand);
+    if (!stand) this.#draw(performance.now()); // a canvas is empty once its size has changed
+    if (first) this.#ready?.();
   }
 
   #stop() { cancelAnimationFrame(this.#frame); clearTimeout(this.#timer); this.#frame = this.#timer = 0; }
@@ -250,7 +254,7 @@ export class Crowd {
       this.#frame = 0;
       let moving = Boolean(this.#change);
       for (const actor of this.#actors) moving = actor.update(now) || moving;
-      this.#leaving = this.#leaving.filter((actor) => { actor.update(now); if (!actor.moving) actor.fading = false; return actor.moving && !actor.gone; });
+      this.#leaving = this.#leaving.filter((actor) => { actor.update(now); if (!actor.moving) actor.fading = false; return actor.moving; });
       if (moving || this.#due) this.#draw(now);
       if (moving) return this.#run();
       this.#settled();
