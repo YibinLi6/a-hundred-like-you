@@ -5,10 +5,10 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { after, before, describe, test } from "node:test";
 import { inRoot } from "../../tools/files.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 import { startModel } from "../page/helpers/model.mjs";
 import { openBrowser, openSites, ORIGINS } from "./helpers/sites.mjs";
 
@@ -17,13 +17,18 @@ const HOSPITAL = "RTD"; // has enough people for every question
 const PROPOSE = "website_propose_goals", WRITE = "website_write_sheet";
 
 const chrome = await openBrowser().catch(() => null);
-const skip = !existsSync(inRoot("data", "raw", "knee2324.csv")) ? 'needs the source data: run "npm run data" first' : chrome ? false : "needs Google Chrome";
-let sites = null;
-before(async () => { if (!skip) sites = await openSites(); });
+const skip = NEEDS_DATA || (chrome ? false : "needs Google Chrome");
+let sites = null, opening;
+before(() => (opening = start()));
 after(async () => {
+  await opening.catch(() => {}); // Node doesn't wait for `before` when none of these tests is chosen, so this does.
   await chrome?.close();
   await sites?.close();
 });
+
+async function start() {
+  if (!skip) sites = await openSites();
+}
 
 /** What a sensible model does where the usual answer of model.mjs is not enough. */
 function sensible({ tools, words, last }) {
