@@ -1,6 +1,7 @@
 // Everything after the first look: the questions, the desks, the visit, its scenes and its guide.
 
 import { Count } from "../../count/count.js";
+import { t } from "../../ui/translate.js";
 import { Partners } from "../partners.js";
 import { Visit } from "../visit.js";
 import { about } from "./about.js";
@@ -124,8 +125,8 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
     /** What comes after the answer to a question: the next goal, or the sheet. */
     after(question) {
       const next = this.goals[this.goals.findIndex((goal) => goal.question === question) + 1];
-      if (!next) return { place: { scene: "sheet" }, say: "Make a page for my appointment" };
-      return { place: { scene: "answer", question: next.question }, say: `Next: ${short(visit.questions.get(next.question))}` };
+      if (!next) return { place: { scene: "sheet" }, say: t`Make a page for my appointment` };
+      return { place: { scene: "answer", question: next.question }, say: t`Next: ${short(visit.questions.get(next.question))}` };
     },
 
     /** What each region of desks last said. */
@@ -137,7 +138,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
       const asked = count.regions.map(({ id }) => regions.get(id)).filter(Boolean); // not in the order in which they answered
       if (!withNames) return asked;
       return count.desks().catch(() => []).then((desks) => asked.map((region) => ({
-        name: region.name, desks: region.desks, ok: region.ok, state: region.ok ? "added up" : "left out", list: desks.filter((desk) => desk.region === region.id),
+        name: region.name, desks: region.desks, ok: region.ok, state: region.ok ? t`added up` : t`left out`, list: desks.filter((desk) => desk.region === region.id),
       })));
     },
 

@@ -3,6 +3,7 @@
 
 import { el, fill } from "../../ui/dom.js";
 import { panel } from "../../ui/panel.js";
+import { t } from "../../ui/translate.js";
 
 const NUMBER = /(?<!\d)(999|111|116 123)(?!\d)/;
 const dial = (number, words = number, look = null) => el("a", { class: look, href: `tel:${number.replace(/\s/g, "")}` }, words);
@@ -12,7 +13,7 @@ const numbersOf = ({ call, also, lines }) => [...new Set([...also.map((one) => o
 
 /** Someone who writes of wanting to die needs people to talk to, not an alarm: who answers, and where. */
 const helplines = ({ call, also }) => el("div", { class: "helplines" },
-  [...also, { name: "If something could happen now", call }].map(({ name, call: number }) => dial(number, [el("b", {}, number), name])));
+  [...also, { name: t`If something could happen now`, call }].map(({ name, call: number }) => dial(number, [el("b", {}, number), name])));
 
 /** What the notice says, in the visitor's language first and then in English. The numbers in it dial, too, unless they stand `above`. */
 const sentences = ({ lines, alone }, above) => lines.map(({ lang, text }, line) => el("p", { class: alone || line ? "t-lead" : "t-head", lang },
@@ -24,15 +25,15 @@ export function urgentNotice({ goOn }) {
   const onward = ({ alone }, look) => el("button", { class: look, type: "button", onClick: () => {
     sheet.close();
     goOn();
-  } }, alone ? "Go on with this page" : "It is not happening now. Go on");
+  } }, alone ? t`Go on with this page` : t`It is not happening now. Go on`);
   return {
     /** For the guide's bar, when the notice was closed without an answer: the numbers before the words, the way on after them. */
-    bar: (notice) => ({ first: numbersOf(notice).map((number) => dial(number, `Call ${number.replace(" ", "\u00a0")}`, "btn small")), ways: [onward(notice, "btn small line")] }),
+    bar: (notice) => ({ first: numbersOf(notice).map((number) => dial(number, t`Call ${number.replace(" ", "\u00a0")}`, "btn small")), ways: [onward(notice, "btn small line")] }),
     /** Shows what shared/agents/urgent.js found. */
     open(notice) {
       const { call, alone } = notice;
       sheet.element.classList.toggle("alone", alone);
-      fill(sheet.title, alone ? "Please talk to someone now" : ["Call ", dial(call), " now"]);
+      fill(sheet.title, alone ? t`Please talk to someone now` : t`Call ${dial(call)} now`);
       fill(sheet.body, alone && helplines(notice), sentences(notice, alone ? numbersOf(notice) : [call]), el("div", {}, onward(notice, "btn line")));
       sheet.open();
     },

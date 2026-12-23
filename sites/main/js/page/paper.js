@@ -2,12 +2,12 @@
 
 import { el, fill } from "../../ui/dom.js";
 import { curly } from "../../ui/parts.js";
+import { everyText, t } from "../../ui/translate.js";
 import { tally } from "./figures.js";
-import { everyText } from "./wording.js";
 
 function goal({ quote, name, figure, asked }) {
   const words = el("h3", {}, quote ? el("q", {}, quote) : name);
-  if (!asked) return el("section", {}, words, el("p", {}, "Nobody has counted this, so I am asking you."));
+  if (!asked) return el("section", {}, words, el("p", {}, t`Nobody has counted this, so I am asking you.`));
   if (!figure) return el("section", {}, words);
   const { counted, partly, of, did, change, range, from, note } = figure;
   return el("section", {}, words,
@@ -17,7 +17,7 @@ function goal({ quote, name, figure, asked }) {
 
 const everyone = ({ title, pain, wrong }) => el("section", { class: "all" }, el("h3", {}, title),
   el("div", {}, pain && el("p", {}, pain),
-    el("p", {}, "What went wrong for some, of 100:"), el("ul", {}, wrong.map(({ count, what }) => el("li", {}, el("b", {}, count), " ", what)))));
+    el("p", {}, t`What went wrong for some, of 100:`), el("ul", {}, wrong.map(({ count, what }) => el("li", {}, el("b", {}, count), " ", what)))));
 
 /**
  * Fills `paper`. In print every apostrophe is a curly one, also in what the visitor typed.
@@ -32,7 +32,7 @@ export function drawPaper(paper, said, { language = "en", button = () => null, b
   const says = everyText(said, curly);
   // With room for the answer. In two languages when they wrote in another.
   const ask = (one, i) => el("li", { dataset: { id: one.id } },
-    el("span", { class: says.asks[i - 1]?.topic === one.topic ? "topic repeated" : "topic" }, one.topic),
+    el("span", { class: i > 0 && String(says.asks[i - 1].topic) === String(one.topic) ? "topic repeated" : "topic" }, one.topic),
     el("div", {},
       el("p", { lang: one.ask === one.askEn ? null : language }, one.ask),
       one.ask !== one.askEn && el("p", { class: "english" }, one.askEn),
@@ -46,9 +46,9 @@ export function drawPaper(paper, said, { language = "en", button = () => null, b
     el("h2", { class: "gist" }, says.gist),
     el("div", { class: drawn.length > 2 ? "goals many" : "goals" }, says.goals.map(goal)),
     says.everyone && everyone(says.everyone),
-    el("section", { class: "asks" }, el("h2", {}, "What I want to ask"), el("ul", {}, says.asks.map(ask)), below),
+    el("section", { class: "asks" }, el("h2", {}, t`What I want to ask`), el("ul", {}, says.asks.map(ask)), below),
     el("footer", {},
-      el("p", {}, el("b", {}, says.forecast), drawn.length > 0 && " Black figures are the first number, striped ones the next, empty ones the others."),
+      el("p", {}, el("b", {}, says.forecast), drawn.length > 0 && [" ", t`Black figures are the first number, striped ones the next, empty ones the others.`]),
       says.source && el("p", {}, says.source),
       el("p", {}, el("span", { class: "sources" }, says.sources), " ", says.made)));
 }

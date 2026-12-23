@@ -1,13 +1,17 @@
 // What the two partner desks have on a goal: research on what might help, and official advice for
 // the first weeks. The page picks by goal. When the guide has asked a desk, its choice comes first.
+//
+// The desks write in English. What stands in t() here is shown in the visitor's language if somebody has
+// translated the card, and otherwise as it is, marked as English.
 
 import { findCards } from "../../agents/cards.js";
 import { callsForHelp } from "../../agents/help.js";
-import { el, fill, number } from "../../ui/dom.js";
+import { el, fill } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
+import { capital, t } from "../../ui/translate.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
-import { fromMe } from "./wording.js";
+import { DESKS, fromMe } from "./wording.js";
 
 const MOST = 3;
 
@@ -22,24 +26,21 @@ const SITUATIONS = [
 
 const ORDER = ["before", "first days", "weeks 1 to 2", "weeks 2 to 6", "weeks 6 to 12", "later"];
 
-const NAMES = { evidence: "the evidence desk", recovery: "the recovery desk" };
-
 /**
  * A lasting mark for the cards the guide asked a desk for: "2 cards from the evidence desk", as a
  * button that shows them. `which` chooses among them. Null when there are none.
  */
 export function broughtBy(page, which) {
-  const marks = Object.entries(NAMES).map(([desk, name]) => {
+  const marks = Object.entries(DESKS).map(([desk, name]) => {
     const refs = page.visit.cards.filter((card) => card.desk === desk && page.brought.includes(card.ref) && which(card)).map((card) => card.ref);
-    return refs.length > 0 && el("button", { class: "words", type: "button", onClick: () => page.show(refs) }, `${refs.length} ${refs.length === 1 ? "card" : "cards"} from ${name}`);
+    return refs.length > 0 && el("button", { class: "words", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? t`1 card from ${name}` : t`${refs.length} cards from ${name}`);
   }).filter(Boolean);
   return marks.length > 0 ? el("p", { class: "brought" }, marks) : null;
 }
 
 const isFor = (question) => (card) => card.goals?.includes(question.id) || card.goals?.length === 0;
-const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, [name, year].filter(Boolean).join(", "));
-const keepInMind = ({ limits }) => el("p", {}, el("b", {}, "Keep in mind: "), limits);
+const keepInMind = ({ limits }) => el("p", {}, el("b", {}, t`Keep in mind:`, " "), t(limits));
 
 /** A part of the page that shows one desk's cards for the goal on stage. */
 function shelf(page, { desk, element, list, situations = () => [], empty, unreachable, draw }) {
@@ -54,7 +55,7 @@ function shelf(page, { desk, element, list, situations = () => [], empty, unreac
   async function load(question) {
     goal = question.id;
     answered = false;
-    fill(list, el("p", { class: "t-lead" }, "One moment."));
+    fill(list, el("p", { class: "t-lead" }, t`One moment.`));
     try {
       const partners = await page.partners();
       const all = await partners.cards(desk);
@@ -66,7 +67,7 @@ function shelf(page, { desk, element, list, situations = () => [], empty, unreac
       show(question);
     } catch {
       if (goal !== question.id) return;
-      fill(list, el("p", { class: "t-lead" }, unreachable), el("button", { class: "btn line", type: "button", onClick: () => load(question) }, "Try again"));
+      fill(list, el("p", { class: "t-lead" }, unreachable), el("button", { class: "btn line", type: "button", onClick: () => load(question) }, t`Try again`));
     }
   }
 
@@ -89,58 +90,62 @@ function shelf(page, { desk, element, list, situations = () => [], empty, unreac
 
 /** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
 export function evidenceCard(card, { large = false, fold = null, whose = null } = {}) {
-  const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-head" }, card.title);
-  const strength = el("p", { class: "t-label" }, `${capital(card.strength)}${card.people ? `, ${number(card.people)} people` : ""}`);
-  const says = el("p", {}, card.says);
-  const ask = card.ask && el("p", { class: "t-label" }, `Ask: ${fromMe(card.ask, whose)}`);
-  const rest = [el("p", {}, el("b", {}, "Tried on: "), card.appliesTo), keepInMind(card), el("p", {}, source(card))];
-  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, title, strength, ask, fold(card, el("summary", { class: "words" }, "Read more", el("span", { class: "ears" }, `: ${card.title}`)), says, rest));
+  const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-head" }, t(card.title));
+  const strong = capital(t(card.strength));
+  const strength = el("p", { class: "t-label" }, card.people ? t`${strong}, ${card.people} people` : strong);
+  const says = el("p", {}, t(card.says));
+  const ask = card.ask && el("p", { class: "t-label" }, t`Ask: ${fromMe(t(card.ask), whose)}`);
+  const rest = [el("p", {}, el("b", {}, t`Tried on:`, " "), t(card.appliesTo)), keepInMind(card), el("p", {}, source(card))];
+  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, title, strength, ask, fold(card, el("summary", { class: "words" }, t`Read more`, el("span", { class: "ears" }, ": ", t(card.title))), says, rest));
   return el("article", { class: `card pair rule${large ? " large" : ""}`, id: large ? null : `card-${card.ref}` }, el("div", {}, title, says, ask), el("div", {}, strength, rest));
 }
 
 /** One piece of advice for the time around the operation. */
 export function recoveryCard(card, { large = false, fold = null, whose = null } = {}) {
   if (card.when === "urgent") return signs(card, { large });
-  const when = el("p", { class: "when" }, capital(card.when));
-  const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-label" }, card.title);
-  const says = [el("p", {}, card.says), keepInMind(card)];
+  const when = el("p", { class: "when" }, capital(t(card.when)));
+  const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-label" }, t(card.title));
+  const says = [el("p", {}, t(card.says)), keepInMind(card)];
   if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, when, fold(card, el("summary", {}, title), says, el("p", {}, source(card))));
   return el("article", { class: large ? "card rule large" : "rule", id: large ? null : `card-${card.ref}` },
-    when, title, says, large && card.ask && el("p", { class: "t-label" }, `Ask: ${fromMe(card.ask, whose)}`), el("p", {}, source(card)));
+    when, title, says, large && card.ask && el("p", { class: "t-label" }, t`Ask: ${fromMe(t(card.ask), whose)}`), el("p", {}, source(card)));
 }
 
 /** The signs that can't wait. Somebody who is frightened finds the number first, then what it is for. */
 function signs(card, { large }) {
   const row = (heading, ...content) => el("section", {}, el(large ? "h3" : "h4", {}, heading), el("div", {}, content));
   return el("article", { class: "signs", id: large ? null : `card-${card.ref}` },
-    el(large ? "h2" : "h3", { class: "t-head" }, card.title),
+    el(large ? "h2" : "h3", { class: "t-head" }, t(card.title)),
     card.signs.map(({ call, if: those, why }) => {
-      const [before, number, after] = call.split(/(999|111)/);
-      return row([el("span", {}, before), el("b", {}, number), after ? el("span", {}, `${after} if`) : " if"],
-        el("ul", {}, those.map((sign) => el("li", {}, sign))), el("p", {}, why), el("a", { class: "btn dial", href: `tel:${number}` }, `Call ${number}`));
+      const [number] = /999|111/.exec(call);
+      // The number has a line of its own, but a single word such as "if" stays beside it.
+      const heading = t(`${call.replace(number, "{1}")} if`, { text: number }).with(({ text }) => el("b", {}, text))
+        .changed((text, i) => (i > 0 && !/\S\s+\S/.test(text) ? text : el("span", {}, text)));
+      return row(heading, el("ul", {}, those.map((sign) => el("li", {}, t(sign)))), el("p", {}, t(why)), el("a", { class: "btn dial", href: `tel:${number}` }, t`Call ${number}`));
     }),
-    row("Not sure?", el("p", {}, card.limits), el("p", {}, source(card))));
+    row(t`Not sure?`, el("p", {}, t(card.limits)), el("p", {}, source(card))));
 }
 
 export function help(page) {
   const list = el("div", { class: "cards" });
   const trying = el("p", { class: "t-label" }); // it may help to know that some never try
   const element = el("section", { class: "part", id: "help" },
-    el("h2", { class: "t-title", tabindex: "-1" }, "What might help?"),
+    el("h2", { class: "t-title", tabindex: "-1" }, t`What might help?`),
     trying,
-    el("p", { class: "t-lead" }, "From the evidence desk, which reads the research and says whom it was tried on."),
+    el("p", { class: "t-lead" }, t`From the evidence desk, which reads the research and says whom it was tried on.`),
     list);
   const cards = shelf(page, {
     desk: "evidence", element, list,
-    empty: ({ kind }) => (kind === "worry" ? "We have not looked for research on this. You can ask about it at your appointment."
-      : "The evidence desk has found no good research on this yet. That is worth asking about too."),
-    unreachable: "The evidence desk can't be reached right now.",
+    empty: ({ kind }) => (kind === "worry" ? t`We have not looked for research on this. You can ask about it at your appointment.`
+      : t`The evidence desk has found no good research on this yet. That is worth asking about too.`),
+    unreachable: t`The evidence desk can't be reached right now.`,
     draw: (all, fold) => all.map((card) => evidenceCard(card, { fold, whose: page.whose })),
   });
   return {
     element,
     draw(answer) {
-      fill(trying, aboutTrying(answer.question));
+      const { question } = answer;
+      fill(trying, aboutTrying(question) && t(question.note));
       cards.draw(answer);
     },
   };
@@ -149,8 +154,8 @@ export function help(page) {
 export function weeks(page) {
   const list = el("div", { class: "cards" });
   const element = el("section", { class: "part", id: "weeks" },
-    el("h2", { class: "t-title", tabindex: "-1" }, "The first weeks at home"),
-    el("p", { class: "t-lead" }, "From the recovery desk: what official advice in England says. Your hospital's own instructions come first."),
+    el("h2", { class: "t-title", tabindex: "-1" }, t`The first weeks at home`),
+    el("p", { class: "t-lead" }, t`From the recovery desk: what official advice in England says. Your hospital's own instructions come first.`),
     list);
 
   // Such a list frightens people who only think about an operation, so it waits behind its own line. Once
@@ -164,12 +169,12 @@ export function weeks(page) {
   return shelf(page, {
     desk: "recovery", element, list,
     situations: () => SITUATIONS.filter(([words]) => words.test(visit.text)).map(([, situation]) => situation),
-    empty: () => "The recovery desk has nothing on this yet.",
-    unreachable: "The recovery desk can't be reached right now.",
+    empty: () => t`The recovery desk has nothing on this yet.`,
+    unreachable: t`The recovery desk can't be reached right now.`,
     draw(cards, fold) {
       const steps = cards.filter((card) => card.when !== "urgent").sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
       const urgent = cards.find((card) => card.when === "urgent");
-      if (urgent) fill(calls, el("summary", {}, "After the operation: when to call 999 or 111"), recoveryCard(urgent));
+      if (urgent) fill(calls, el("summary", {}, t`After the operation: when to call 999 or 111`), recoveryCard(urgent));
       return [el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold }))), urgent && calls];
     },
   });

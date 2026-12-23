@@ -1,16 +1,17 @@
 // Scene 3: a few taps about the visitor. After each one the people who gave the same answer step
 // out of the crowd, and the next question is there at once.
 
-import { saySame } from "../../count/say.js";
+import { NEW_JOINT, saySame } from "../../count/sentences.js";
 import { el, fill } from "../../ui/dom.js";
+import { t, together } from "../../ui/translate.js";
 import { forWhom, inTwo, SAY } from "./wording.js";
 
 /** So long the next question waits for people to step forward, in milliseconds. */
 const STEP = 60;
 
 /** Why these questions and no others. How they were chosen, and what age would add, is in research/README.md. */
-const REASON = "We ask only what changes the number most.";
-const MORE = "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them, because what somebody can do beforehand already says most of it. Where age still makes a difference, the answer says so.";
+const REASON = t`We ask only what changes the number most.`;
+const MORE = t`We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them, because what somebody can do beforehand already says most of it. Where age still makes a difference, the answer says so.`;
 
 export function about(page) {
   const { visit, stage } = page;
@@ -18,16 +19,16 @@ export function about(page) {
   const count = el("p", { class: "nth" });
   // "Answer for your mum." The question itself stays as people were asked it.
   const whom = el("b");
-  const theirs = el("p", { class: "theirs" }, whom, " ", el("button", { class: "words", type: "button", onClick: () => { page.itIsForMe(); drawWhom(); title.focus(); } }, "It's for me"));
+  const theirs = el("p", { class: "theirs" }, whom, " ", el("button", { class: "words", type: "button", onClick: () => { page.itIsForMe(); drawWhom(); title.focus(); } }, t`It's for me`));
   const title = el("h1", { class: "t-say", id: "about-title", tabindex: "-1" });
   const more = el("div", { class: "more" });
   const ballot = el("div", { class: "ballot", role: "group", "aria-labelledby": "about-title", onPointermove: ({ movementX, movementY }) => {
     if (movementX || movementY) ballot.classList.remove("fresh");
   } });
-  const skip = el("button", { class: "words", type: "button" }, "Skip this one");
-  const back = el("button", { class: "words", type: "button", onClick: () => history.back() }, "Back");
+  const skip = el("button", { class: "words", type: "button" }, t`Skip this one`);
+  const back = el("button", { class: "words", type: "button", onClick: () => history.back() }, t`Back`);
   const because = el("p", { class: "because", id: "because" }, MORE);
-  const asksWhy = el("button", { class: "words", type: "button", "aria-controls": because.id, onClick: () => unfold(because.hidden) }, "Why these?");
+  const asksWhy = el("button", { class: "words", type: "button", "aria-controls": because.id, onClick: () => unfold(because.hidden) }, t`Why these?`);
   const reason = el("span", {}, REASON, " ", asksWhy, " ");
   const same = el("p", { class: "same t-label", role: "status" });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
@@ -54,10 +55,10 @@ export function about(page) {
       await visit.count.table(question.id, { onRegion: (region) => page.heardFrom(region) });
       const spread = visit.count.spread(question.id, trait);
       if (!spread.people || visit.tapped(name) !== value || section.hidden) return;
-      same.textContent = `“${label}.” ${saySame(question, trait, value, spread)}`;
+      fill(same, together(t`“${t(label)}.”`, saySame(question, trait, value, spread)));
       stage.among({ like: spread.bins.find((bin) => bin.value === value).of100, sex: trait === "sex" ? value : null });
     } catch {
-      same.textContent = "";
+      fill(same);
     }
   }
 
@@ -72,7 +73,7 @@ export function about(page) {
   }
 
   function drawWhom() {
-    whom.textContent = page.whose ? `Answer for your ${page.whose}.` : "";
+    fill(whom, page.whose && t`Answer for your ${t(page.whose)}.`);
     theirs.hidden = !page.whose;
   }
 
@@ -85,14 +86,14 @@ export function about(page) {
     section.classList.toggle("begun", place.ask > 0);
     reason.hidden = place.ask > 0;
     unfold(false);
-    count.textContent = `${place.ask + 1} of ${asks.length}`;
+    fill(count, t`${place.ask + 1} of ${asks.length}`);
     const { ask: asked, rest } = inTwo(ask);
-    title.textContent = asked;
+    fill(title, asked);
     fill(more,
-      conditions && el("ul", { class: "conditions" }, conditions.map((item) => el("li", {}, item))),
-      [rest, note].filter(Boolean).map((text) => el("p", {}, text)));
+      conditions && el("ul", { class: "conditions" }, conditions.map((item) => el("li", {}, t(item)))),
+      [rest, note && t(note)].filter(Boolean).map((text) => el("p", {}, text)));
     ballot.classList.add("fresh");
-    fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: () => tap(name, answer) }, answer.label)));
+    fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: () => tap(name, answer) }, t(answer.label))));
     skip.onclick = () => { visit.skip(name); page.nextAsk(); };
     // The tables are on their way while the visitor reads.
     visit.count.table(questionFor(name).id, { onRegion: (region) => page.heardFrom(region) }).catch(() => {});
@@ -102,7 +103,7 @@ export function about(page) {
   return {
     section,
     get title() {
-      return forWhom("About you", page.whose);
+      return forWhom(t`About you`, page.whose);
     },
     show(place) {
       // All questions are asked in the world of the first goal. The colours change with the answers.
@@ -111,7 +112,7 @@ export function about(page) {
         stage.worldOf(goal);
         // Somebody who comes back finds those who said the same still in front.
         const last = page.rounds[place.round][place.ask - 1], given = last?.answers.find(({ value }) => value === visit.tapped(last.name));
-        same.textContent = given ? "" : `Here are a hundred people who had a new ${goal.joint}. When you tap, those who said the same step forward.`;
+        fill(same, !given && t`Here are a hundred people who had ${NEW_JOINT[goal.joint]}. When you tap, those who said the same step forward.`);
         if (given) stepOut(last.name, given);
       }
       inside = true;

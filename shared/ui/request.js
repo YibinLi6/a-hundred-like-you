@@ -11,21 +11,22 @@
 import { el, fill } from "./dom.js";
 import { giver, taker } from "./handover.js";
 import { panel } from "./panel.js";
+import { t } from "./translate.js";
 
 export const REQUEST_WORDS = {
-  title: "May the guide send this?",
-  from: ["The guide", "on this page"],
+  title: t`May the guide send this?`,
+  from: [t`The guide`, t`on this page`],
   /** Who gets the words, whose website that is, and its address. */
-  to: (site) => [site.name, "somebody else's website", site.host],
+  to: (site) => [site.name, t`somebody else's website`, site.host],
   /** Next to a site that we only took from the visitor's words (site.guessed). */
-  another: "Not this one",
-  only: "Only these words go there.",
-  send: "Send it",
-  decline: "Don't send",
-  always: "Send, and don't ask again today",
-  action: "May the guide do this?",
-  allow: "Do it",
-  refuse: "Don't do it",
+  another: t`Not this one`,
+  only: t`Only these words go there.`,
+  send: t`Send it`,
+  decline: t`Don't send`,
+  always: t`Send, and don't ask again today`,
+  action: t`May the guide do this?`,
+  allow: t`Do it`,
+  refuse: t`Don't do it`,
 };
 
 /** A request with more letters than this is set smaller. */
