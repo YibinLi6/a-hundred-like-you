@@ -7,6 +7,7 @@
 <meta name="description" content="What people who had a new hip or knee at {{name}} could do before the operation and about six months after. The hospital does not run this desk.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F4EBD8">
+<script type="module" async blocking="render" src="../js/page/early.js"></script>
 <link rel="icon" href="../ui/icon.svg" type="image/svg+xml">
 <link rel="agent-manifest" href="agent-manifest.json">
 <link rel="preload" href="../ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,6 +16,7 @@
 <link rel="stylesheet" href="../css/paper.css">
 <link rel="stylesheet" href="../css/desk.css">
 <script type="module" src="../js/page/desk.js"></script>
+<template id="rest"><link rel="modulepreload" href="../js/page/voice.js"></template>
 </head>
 <body>
 <a class="btn skip" href="#main">Skip to the text</a>
@@ -56,6 +58,6 @@
 
   {{ways}}
 </main>
-<aside id="guide" aria-label="Ask this desk"></aside>
+<aside id="guide" aria-label="Ask this desk"><p class="no-guide" role="alert"><span>The guide hasn't loaded. Everything on this page can be read without it.</span> <a href="">Try again</a></p></aside>
 </body>
 </html>
