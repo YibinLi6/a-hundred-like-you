@@ -19,7 +19,7 @@ let count;
 
 before(async () => {
   if (NEEDS_DATA) return;
-  count = await Count.open({ base: SITE, fetch: (await World.open()).fetch, patience: 500 });
+  count = await Count.open({ base: SITE, fetch: (await World.open()).fetch });
 });
 
 /** What the judge says when the other assistant sends us this, and shows our reply changed like that. */
