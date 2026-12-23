@@ -241,7 +241,11 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     });
   }
 
-  const name = () => { button.textContent = agents.mode === "none" ? say.off : say.on; };
+  const name = () => {
+    const on = agents.mode !== "none";
+    button.textContent = on ? say.on : say.off;
+    button.toggleAttribute("data-on", on);
+  };
   const open = () => {
     state();
     build();

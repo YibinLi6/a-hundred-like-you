@@ -1,7 +1,8 @@
 /* 4. The answer: the number is the largest thing on the screen. */
 
 .answer .first { grid-template: "result sides" auto "result info" auto "next info" auto "stand stand" minmax(18.75rem, 1fr) / minmax(0, 1fr) 25rem; column-gap: 2rem; padding-top: .5rem; }
-.result { grid-area: result; display: flex; align-items: flex-end; align-self: start; gap: 2.125rem; letter-spacing: 0; text-wrap: initial; }
+.look { display: contents; } /* what belongs to the first look. In some windows it has a grid of its own */
+.result { grid-area: result; display: flex; align-items: flex-end; align-self: start; gap: 2.125rem; margin-bottom: var(--spare, 0); letter-spacing: 0; text-wrap: initial; }
 .figure { flex: none; }
 .than { display: block; margin-bottom: 1rem; }
 .than:empty { display: none; }
@@ -15,10 +16,11 @@
 .result:has(.still:not(:empty)) .rest { max-width: none; font-size: 1.75rem; line-height: 1.1; }
 .sides { grid-area: sides; padding-top: .5rem; }
 .sides .switch { grid-auto-flow: column; }
-.sides .switch button { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .8rem 1rem .9rem; font-size: 1.4375rem; white-space: nowrap; }
-.info { grid-area: info; padding-top: 1rem; font-size: var(--t-small); line-height: 1.35; }
+/* Two figures side by side. One in words, "more than 99", goes below its name. */
+.sides .switch button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .5rem; padding: .8rem .875rem .9rem; font-size: 1.4375rem; white-space: nowrap; }
+.info { grid-area: info; align-self: start; margin-bottom: var(--spare, 0); padding-top: 1rem; font-size: var(--t-small); line-height: 1.35; }
 .answer .next { grid-area: next; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; padding-top: 1.75rem; align-self: start; }
-.answer .stand { grid-area: stand; min-height: 0; margin-top: .5rem; }
+.answer .stand { grid-area: stand; min-height: 0; margin: .5rem calc(-1 * var(--side)) 0; }
 /* Who was counted. What the visitor said is underlined and can be changed there. */
 .whom:focus { outline: none; }
 .whom [role="button"] { padding-block: .4rem; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
@@ -34,7 +36,7 @@
 .tries .ballot button { min-height: var(--touch); padding: .75rem 1.1rem .85rem; font-size: 1.4375rem; }
 .tries .ballot button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
 .steps { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
-.info .words { min-height: 0; padding: .5rem 0; font: inherit; }
+.info .words { margin-block: -.45rem; padding: .95rem 0; font: inherit; }
 /* While the desks answer, the names of the regions stand where the switch will be. */
 .meanwhile { display: none; }
 .asking .meanwhile { display: block; font: 560 var(--t-label)/1.2 var(--display); }
@@ -43,16 +45,13 @@
 .asking .below { display: none; }
 
 /* A laptop with a low window: less air, so that the people keep their place. */
-@media (min-width: 70.01rem) and (max-height: 50rem) {
+@media (min-width: 78.01rem) and (max-height: 50rem) {
   .answer .first { grid-template-rows: repeat(3, auto) minmax(11rem, 1fr); padding-top: 0; }
   .rest { font-size: 2.125rem; }
   .info { padding-top: .6rem; }
   .answer .next { padding-top: 1rem; }
-  /* With much to say there is no height left for people over the whole width. On the left there is. */
-  .answer .first:has(.still:not(:empty)) { grid-template-areas: "result sides" "result info" "next info" "stand info"; }
-  .answer .first:has(.still:not(:empty)) .stand { margin-inline-end: 1rem; }
 }
-@media (min-width: 70.01rem) and (max-height: 43rem) {
+@media (min-width: 78.01rem) and (max-height: 43rem) {
   .answer .first { grid-template-areas: "result sides" "result info" "next info" "stand info"; }
   .answer .stand { margin-inline-end: 1rem; }
 }
@@ -77,7 +76,7 @@
 .card p { margin-top: .9rem; font-size: 1.3125rem; }
 .card p.t-label { font: 640 var(--t-label)/1.15 var(--display); }
 .card > :last-child p:first-child { margin-top: .2rem; }
-.weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2rem 2.5rem; }
+.weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem 2.5rem; }
 .weeks p { margin-top: .7rem; }
 .weeks .when { margin: 0 0 .5rem; font: 600 1.25rem/1.3 var(--display); }
 /* Signs that need a call: the page's colours turned round, as wide as the page, the numbers largest. */
@@ -87,15 +86,19 @@
 .signs section > :first-child span { display: block; }
 .signs section b { display: inline-block; margin: .02em 0 .06em -.04em; font: 700 6.5rem/.86 var(--display); letter-spacing: -.03em; }
 .signs li { position: relative; padding: .2rem 0 .2rem 1.6rem; font-size: 1.5rem; line-height: 1.3; }
-.signs li::before { content: ""; position: absolute; left: 0; top: .78em; width: .55em; height: 3px; background: var(--ink); }
+.signs li::before { content: ""; position: absolute; left: 0; top: .78em; width: .55em; border-top: 3px solid var(--ink); }
 .signs p { max-width: 38em; margin-top: .75rem; font-size: 1.25rem; }
 .signs div > p:first-child { margin-top: .2rem; }
 .signs .dial { display: none; margin-top: 1rem; }
 
 .search { scroll-margin-top: 1.5rem; }
+.search [role="status"]:not(:empty) { margin-top: .75rem; }
+@media (min-width: 22.01rem) { .which .panel-head .words { white-space: nowrap; } }
 .search input { display: block; width: 100%; height: 4rem; margin-top: .75rem; padding: 0 1rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.4375rem/1 var(--text); -webkit-appearance: none; appearance: none; }
 .names { display: grid; margin-top: .75rem; }
-.names small { margin-inline-start: .75rem; font: 400 1.25rem/1.2 var(--text); }
+.names button { min-height: var(--touch); padding-block: .75rem .85rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+.names small { display: inline-block; margin-inline-start: .75rem; font: 400 1.25rem/1.2 var(--text); }
+@media (max-width: 40rem) { .names small { display: block; margin: .2rem 0 0; } }
 .search input::-webkit-search-cancel-button { -webkit-appearance: none; width: 1.25rem; height: 1.25rem; background: #1D1B2E; clip-path: polygon(10% 0, 50% 40%, 90% 0, 100% 10%, 60% 50%, 100% 90%, 90% 100%, 50% 60%, 10% 100%, 0 90%, 40% 50%, 0 10%); cursor: pointer; }
 .own p { margin-top: 1rem; }
 .own h3:focus { outline: none; }
@@ -111,20 +114,26 @@
 @media (hover: hover) { .onward button:hover span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 
 /* One column: the number, the switch, the people, and only then where the number comes from. */
-@media (max-width: 70rem) {
+@media (max-width: 78rem) {
   .answer .first { grid-template: "result" auto "sides" auto "stand" minmax(15rem, 1fr) "next" auto "info" auto / minmax(0, 1fr); padding-top: .25rem; }
+  .rest { max-width: none; font-size: 2.125rem; }
+  .sides { min-height: 4.75rem; padding-top: 1rem; }
+  .sides .switch { width: fit-content; }
+  .sides .switch button { justify-content: flex-start; column-gap: .4rem; padding: .85rem .8rem .95rem; font-size: 1.25rem; }
+  .answer .next { padding-top: 1.25rem; }
+}
+/* On phones, and on tablets held upright, the words stand below the number and not beside it. */
+@media (max-width: 48rem), (max-width: 60rem) and (max-aspect-ratio: 5/4), (max-width: 70rem) and (max-height: 30rem) {
   .result { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: .9rem 1rem; }
   .result .t-number { font-size: clamp(8.5rem, 26vw, 13rem); }
   .asking .result .t-number { font-size: clamp(7rem, 22vw, 13rem); }
   .sentence { display: contents; }
   .sentence .t-say { margin-bottom: -.12em; font-size: clamp(1.75rem, 5vw, 2.75rem); white-space: normal; text-wrap: balance; }
-  .rest { grid-column: 1 / -1; max-width: none; margin: 0; font-size: clamp(1.5rem, 3.6vw, 2.125rem); }
-  .sides { min-height: 4.75rem; padding-top: 1rem; }
-  .sides .switch { width: fit-content; }
-  .sides .switch button { justify-content: flex-start; gap: .4rem; padding: .85rem .8rem .95rem; font-size: 1.25rem; }
-  .answer .next { padding-top: 1.25rem; }
+  .rest { grid-column: 1 / -1; margin: 0; font-size: clamp(1.5rem, 3.6vw, 2.125rem); }
   .still { grid-column: 1 / -1; margin: 0; font-size: clamp(1.4375rem, 3.6vw, 2.125rem); }
   .result:has(.still:not(:empty)) .rest { font-size: clamp(1.4375rem, 3.6vw, 2.125rem); }
+}
+@media (max-width: 70rem) {
   .part { padding-top: 3.5rem; }
   .signs { padding-block: 2rem 2.5rem; }
   .signs section { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
@@ -137,31 +146,80 @@
   .onward span { padding-bottom: 0; }
   .onward img { align-self: flex-end; width: 13rem; }
 }
-/* A tablet on its side: the next step stands beside the switch, above the people. */
-@media (min-width: 48.01rem) and (max-width: 70rem) {
-  .answer .first { grid-template: "result result" auto "sides next" auto "stand stand" minmax(15rem, 1fr) "read help" auto "info info" auto / auto minmax(0, 1fr); column-gap: 1.75rem; }
+/* A tablet: the next step stands beside the switch. People have all the height that is left above the
+   guide's bar, and where the number comes from is below it. */
+@media (min-width: 48.01rem) and (max-width: 78rem) {
+  .answer .first { display: block; min-height: 0; }
+  .look { display: grid; grid-template: "result result" auto "sides next" auto "stand stand" minmax(15rem, 1fr) "read help" auto / auto minmax(0, 1fr); column-gap: 1.75rem; min-height: calc(100svh - var(--bar, 0px) - var(--head) - .25rem); }
   .answer .next { display: contents; }
   .next .btn { grid-area: next; place-self: end start; }
-  .next .words { grid-area: read; margin-top: .5rem; }
+  .next .words { grid-area: read; }
   .next .words + .words { grid-area: help; justify-self: start; }
-  .info { padding-top: .25rem; }
+  .sides[hidden] ~ .next .btn { grid-column: 1 / -1; margin-top: 1rem; } /* before any tap there is no switch */
+}
+/* A large one on its side has the width for all of the next steps. */
+@media (min-width: 71.01rem) and (max-width: 78rem) {
+  .look { grid-template: "result result" auto "sides next" auto "stand stand" minmax(15rem, 1fr) / auto minmax(0, 1fr); }
+  .answer .next { display: flex; align-self: end; padding: 1rem 0 0; }
+  .sides[hidden] ~ .next { grid-column: 1 / -1; }
+  .sides[hidden] ~ .next .btn { margin-top: 0; }
+}
+/* One line about who was counted stays in sight there, like the plate below a picture. */
+@media (min-width: 71.01rem) and (max-width: 78rem) and (min-height: 45rem) {
+  .look { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 3.25rem); }
+}
+/* Held upright it has the height for all that is said about them. */
+@media (min-width: 48.01rem) and (max-width: 60rem) and (min-height: 60rem) {
+  .look { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 9rem); }
+}
+/* So it is in a low window of any width when there is much to say, or no height would be left for people. */
+@media (min-width: 78.01rem) and (max-height: 50rem) {
+  .answer .first.much { display: block; min-height: 0; }
+  .much .look { display: grid; grid-template: "result result" auto "sides next" auto "stand stand" minmax(11rem, 1fr) / auto minmax(0, 1fr); column-gap: 1.75rem; min-height: calc(100svh - var(--bar, 0px) - var(--head)); }
+  .much .sides { padding-top: .75rem; }
+  .much .sides .switch { width: fit-content; }
+  .answer .much .next { align-self: end; padding: .75rem 0 0; }
+  .much .sides[hidden] ~ .next { grid-column: 1 / -1; }
+  .answer .much .stand { margin-inline: calc(-1 * var(--side)); }
+  .much .info { max-width: 50em; }
 }
 /* A low window: a smaller number, so that the people keep their place. */
-@media (min-width: 40.01rem) and (max-width: 70rem) and (max-height: 40rem) {
+@media (min-width: 40.01rem) and (max-width: 78rem) and (max-height: 40rem) {
   .answer .first { padding-top: 0; }
+  .look { grid-template-rows: auto auto minmax(9rem, 1fr) auto; }
   .result .t-number, .asking .result .t-number { font-size: clamp(7rem, 26svh, 13rem); }
   .sides { min-height: 0; padding-top: .75rem; }
+}
+/* A phone on its side: the people stand beside the words, or nobody would see who does it. */
+@media (min-width: 40.01rem) and (max-width: 70rem) and (max-height: 30rem) {
+  .look { display: contents; }
+  .answer .first { display: grid; grid-template: "result stand" auto "sides stand" auto "next stand" 1fr "info info" auto / minmax(0, 1fr) minmax(0, 46%); column-gap: 1.5rem; }
+  .answer .stand { align-self: start; height: calc(100svh - var(--bar, 0px) - var(--head) - .5rem); margin-inline: 0 calc(-1 * var(--side)); }
+  .answer .next { display: flex; padding-top: .75rem; }
+  .sides[hidden] ~ .next .btn { margin-top: 0; }
+  .next .words { margin-top: 0; }
+  .sentence .t-say { font-size: 1.5rem; }
 }
 /* Where a tap can call. */
 @media (hover: none) and (pointer: coarse) { .signs .dial { display: inline-block; } }
 /* On a phone the switch is as wide as the page, and the answers come up from below. */
 @media (max-width: 40rem) {
-  .sides .switch { grid-template-columns: auto minmax(0, 1fr); width: auto; }
+  .sides .switch { grid-template-columns: auto minmax(min-content, 1fr); width: auto; }
   .tries { inset: auto 0 0; width: 100%; max-width: none; }
   .tries > div { padding: 1.5rem var(--side) 1.75rem; }
 }
-@media (max-width: 24rem) { .sides .switch button { padding-inline: .6rem; } }
-@media (max-width: 22rem) { .sides .switch button { flex-direction: column; align-items: flex-start; gap: 0; } }
+@media (max-width: 24.3rem) {
+  .sides .switch button { column-gap: .3rem; padding-inline: .5rem; }
+  .sides .switch b { white-space: normal; }
+}
+@media (min-width: 22.01rem) and (max-width: 23.4rem) { .sides .switch button { font-size: 1.1875rem; } }
+@media (min-width: 19.01rem) and (max-width: 22rem) { .sides .switch button { flex-direction: column; align-items: flex-start; gap: 0; } }
+/* A phone on which somebody has made the page larger: one thing below the other. */
+@media (max-width: 19rem) {
+  .result { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .sentence .t-say { margin-bottom: 0; }
+  .sides .switch { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 40rem) and (prefers-reduced-motion: no-preference) {
   .tries[open] { transition: transform .22s ease-out; @starting-style { transform: translateY(100%); } }
 }

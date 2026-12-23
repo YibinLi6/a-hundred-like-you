@@ -28,7 +28,10 @@ export function showCard(ref) {
 
 /** An address such as /#E07 leads to a card, whatever is ticked. */
 export function followAddress() {
-  const follow = () => { if (byId(location.hash.slice(1))?.matches(".card")) showCard(location.hash.slice(1)); };
+  const follow = () => {
+    const ref = location.hash.slice(1);
+    if (ref && byId(ref)?.matches(".card")) showCard(ref);
+  };
   addEventListener("hashchange", follow);
   follow();
 }

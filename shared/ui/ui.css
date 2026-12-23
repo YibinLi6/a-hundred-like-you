@@ -127,6 +127,8 @@ svg, canvas, img { display: block; }
 
 /* A button that is only words. The underline says it can be pressed, the padding makes it easy to hit. */
 .words { display: inline-block; min-height: var(--touch); padding: .85rem 0; font: 400 var(--t-body)/1.35 var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+/* Keeps it wide enough for a finger. A min-width would let it get narrower than its own word. */
+.words::before { content: ""; display: block; width: 3rem; }
 @media (hover: hover) { .words:hover { text-decoration-thickness: 4px; } }
 
 /* === Layout ====================================================================================== */
@@ -142,10 +144,10 @@ svg, canvas, img { display: block; }
 @media (max-width: 40rem) {
   :root { --head: 4.875rem; }
   .top { gap: 0 1rem; padding-top: .5rem; line-height: 1.15; }
-  .top a, .top button { padding-block: .75rem; }
+  .top a, .top button { min-height: var(--touch); margin-block: -.3rem; padding-block: 1.05rem; }
   .top button { text-underline-offset: .18em; }
-  .top:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden])) > * { flex: 0 1 auto; max-width: 5.4em; }
-  .top button span + span + span { display: none; }
+  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex: 0 1 auto; max-width: 5.4em; }
+  .top button span + span { display: none; } /* of what was counted, the first. A tap shows the rest */
 }
 /* A low window has no height to give away. */
 @media (min-width: 40.01rem) and (max-height: 40rem) {
@@ -153,7 +155,13 @@ svg, canvas, img { display: block; }
   .top { padding-top: .5rem; }
 }
 @media (max-width: 24rem) { .top { gap: 0 .5rem; } }
-@media (max-width: 22rem) { .top { font-size: 1.125rem; } }
+@media (max-width: 23.4rem) { .top { font-size: 1.125rem; } }
+/* The name has the room that the others leave, and "AI guide: on" is short enough for one line. */
+@media (min-width: 21.01rem) and (max-width: 40rem) {
+  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex-shrink: 0; }
+  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > :first-child { flex-shrink: 1; max-width: none; text-wrap: balance; }
+  .top > button[data-on] { max-width: none; }
+}
 
 /* A statement over the whole width, above everything else. */
 .strip { padding: .875rem var(--side); background: var(--ink); color: var(--ground); font: 400 1.25rem/1.45 var(--text); }
@@ -214,7 +222,7 @@ svg, canvas, img { display: block; }
 .caption .sub button { font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .caption .doing span { color: #C9C7D6; }
 .caption-ways { display: flex; gap: 1.5rem; }
-.caption-ways .words { min-height: 2.75rem; padding: .5rem 0; }
+.caption-ways .words { margin-block: -.375rem; }
 .why { margin-top: .35rem; font-size: var(--t-small); color: #C9C7D6; }
 .more-ways { display: flex; flex-wrap: wrap; gap: .75rem; }
 .more-ways:not(:empty) { margin-top: .625rem; }
@@ -232,6 +240,15 @@ svg, canvas, img { display: block; }
 @keyframes rise { from { transform: translateY(100%); } }
 .panel.half { inset: auto 0 0; height: auto; max-height: 94svh; margin: auto 0 0; padding-block: 2.25rem 2.5rem; }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+/* On a phone the title is small enough to stand beside the way out. */
+@media (max-width: 40rem) {
+  .panel-head { align-items: baseline; gap: 1rem; }
+  .panel-head h2 { font-size: clamp(1.75rem, 8.6vw, 2.125rem); }
+}
+@media (max-width: 19rem) {
+  .panel-head { flex-direction: column-reverse; gap: 0; }
+  .panel-head .words { align-self: flex-end; }
+}
 .panel h2:focus { outline: none; }
 .panel-body { display: grid; gap: 2.25rem; margin-top: 1.5rem; }
 .setup-parts { display: grid; gap: 2.5rem; }
@@ -248,7 +265,7 @@ svg, canvas, img { display: block; }
 .panel summary span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
 @media (hover: hover) { .panel summary:hover span { text-decoration-thickness: 4px; } }
 
-.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.1rem 1.25rem; width: 100%; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.1rem 1.25rem; width: 100%; }
 .fields.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 .field { display: grid; gap: .55rem; }
 .field input::placeholder { color: #55526B; opacity: 1; }
@@ -283,7 +300,7 @@ svg, canvas, img { display: block; }
 .urgent .btn { padding: 1.5rem 2rem 1.625rem; font-size: var(--t-sub); }
 /* Except for somebody who should not be alone with what they wrote: no alarm, but numbers to call. */
 .panel.urgent.alone { --floor: #14121F; }
-.helplines { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.5rem 3rem; }
+.helplines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.5rem 3rem; }
 .helplines a { padding-top: 1.125rem; border-top: var(--line) solid var(--floor-line); font: 600 var(--t-label)/1.2 var(--display); text-decoration: none; }
 .helplines b { display: block; margin-bottom: .25rem; color: #F9C22E; font: 700 var(--t-poster)/.95 var(--display); letter-spacing: -.035em; white-space: nowrap; }
 @media (hover: hover) { .helplines a:hover { text-decoration: underline; text-decoration-thickness: 3px; } }
@@ -293,7 +310,7 @@ svg, canvas, img { display: block; }
 .talk time { margin-inline-start: .5rem; font: 400 1.25rem/1 var(--text); color: #C9C7D6; }
 .talk .by-visitor > div { color: var(--floor-accent); }
 
-.regions-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .5rem 2rem; width: 100%; align-items: start; }
+.regions-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .5rem 2rem; width: 100%; align-items: start; }
 .regions-list ul { padding-bottom: 1rem; }
 .regions-list li { padding: .25rem 0; }
 .asked h3 .t-poster { display: block; margin-bottom: .1em; }
@@ -326,8 +343,14 @@ svg, canvas, img { display: block; }
   .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
 }
 @media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }
-/* A phone on its side has no room to spare. */
+@media (max-width: 19rem) {
+  .request blockquote { font-size: 1.5rem; }
+  .handover { grid-template: "words words" auto "giver taker" auto "from from" auto "to to" auto "note note" auto / auto minmax(0, 1fr); }
+  .handover .to p { max-width: none; margin-top: .5rem; }
+}
+/* A phone on its side has no room to spare. The bar covers nothing there, so nobody needs to leave room for it. */
 @media (max-height: 26rem) {
+  :root { --bar: 0px !important; }
   .guide { position: static; }
   .guide form { padding: .5rem 0; }
 }
@@ -347,6 +370,17 @@ svg, canvas, img { display: block; }
   .why, .caption .doing span, .talk time { color: var(--floor-ink); }
 }
 @media (forced-colors: active) {
-  .btn, .btn.line { border: var(--line) solid ButtonText; }
-  .choices [aria-pressed="true"], .switch [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .btn, .btn.line, .floor :is(input, select, textarea) { border: var(--line) solid ButtonText; }
+  .choices [aria-pressed="true"], .switch button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+/* On paper: dark words on white, whatever the page looks like, because browsers leave out what is
+   behind the words. And nothing to press. When a panel is open, it is what somebody wants on paper.
+   A page adds what its own parts need. */
+@media print {
+  *, ::before, ::after { --ground: #FFF !important; --quiet: #FFF !important; --ink: #14121F !important; --accent: #14121F !important; --floor: #FFF !important; --floor-ink: #14121F !important; --floor-accent: #14121F !important; --floor-line: #14121F !important; }
+  html { font-size: 13px; }
+  .skip, .top button, .btn, .guide, .panel-head .words, body:has(> .panel[open]) > :not(.panel[open]) { display: none !important; }
+  /* What is chosen has a solid ground on the screen. Here it has a frame. */
+  .switch button[aria-pressed="true"], .choices [aria-pressed="true"], .choices [aria-current]:not([aria-current="false"]) { background: none; color: var(--ink); outline: var(--line) solid var(--ink); outline-offset: calc(-1 * var(--line)); }
+  .panel[open] { position: static; height: auto; max-height: none; padding: 0; overflow: visible; animation: none; }
 }

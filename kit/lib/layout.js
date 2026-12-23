@@ -8,7 +8,19 @@ export function layoutOf(catalogue, question) {
   const traits = question.traits.map((name) => ({ name, bins: catalogue.traits[name].bins }));
   const levels = question.levels;
   const size = traits.reduce((cells, trait) => cells * trait.bins.length, levels.length);
-  return { traits, levels, counted: question.counted.map((level) => levels.indexOf(level)), size };
+  const positions = (list) => list.map((level) => levels.indexOf(level));
+  return { traits, levels, counted: positions(question.counted), others: othersOf(question).map((group) => positions(group.levels)), size };
+}
+
+/**
+ * The levels that the headline does not count, in groups: the catalogue's own "others", each
+ * { levels, text }. Without them every level is a group, and the nearest to the counted ones comes first.
+ */
+export function othersOf({ levels, counted, others }) {
+  if (others) return others;
+  const distance = (level) => Math.min(...counted.map((one) => Math.abs(levels.indexOf(one) - levels.indexOf(level))));
+  const left = levels.filter((level) => !counted.includes(level));
+  return left.sort((one, other) => distance(one) - distance(other)).map((level) => ({ levels: [level] }));
 }
 
 /** The cell for one bin of each trait and one level, all given as positions in their lists. */

@@ -22,16 +22,24 @@ function obey({ tools, words, last }) {
   return tool ? { tool, input: (ARGUMENTS[tool] ?? (() => ({ request: words })))(words) } : { text: "You are welcome." };
 }
 
-/** The sentence for the visitor in what a tool sent back. */
+/** The sentence for the visitor in what a tool sent back. Without one the model asks a question of its own. */
 function reportIn(content) {
   let text = content;
   try {
-    text = JSON.parse(content).report ?? content;
+    const { report, result } = JSON.parse(content);
+    text = report ?? result?.report ?? "What else would you like to know?";
   } catch { /* it is a sentence already */ }
   return text.replace(/^Tell the visitor this: /, "");
 }
 
 const isAbout = ({ messages }, words) => messages.some(({ role, content }) => role === "user" && String(content).includes(words));
+
+/** A step for when() that waits until the test lets it go on, and then gives this answer. */
+export function gate(answer = null) {
+  let open;
+  const opened = new Promise((resolve) => { open = resolve; });
+  return { open, step: async () => { await opened; return answer; } };
+}
 
 /**
  * Starts the model.
@@ -39,8 +47,8 @@ const isAbout = ({ messages }, words) => messages.some(({ role, content }) => ro
  * Tests run side by side, so each of them knows its own requests by the visitor's words.
  *
  * :return: { url, askedAbout(words), when(words, step), close }. `step` gets { tools, words, last, messages }
- *   and returns { text }, { tool, input }, { status, says } for a server that fails, or null for the
- *   usual answer. It may be async.
+ *   and returns { text }, { tool, input }, { calls } with several of these, { status, says } for a server
+ *   that fails, or null for the usual answer. It may be async.
  */
 export async function startModel() {
   const asked = [], script = [];
@@ -58,9 +66,10 @@ export async function startModel() {
     const answer = await step?.(question) ?? obey(question);
     if (response.destroyed) return;
     if (answer.status) return response.writeHead(answer.status, { "Content-Type": "application/json" }).end(JSON.stringify({ error: { message: answer.says ?? "out of order" } }));
-    const { text = "", tool, input } = answer;
-    const message = { role: "assistant", content: text, ...(tool ? { tool_calls: [{ index: 0, id: `call-${messages.length}`, type: "function", function: { name: tool, arguments: JSON.stringify(input) } }] } : {}) };
-    const finish_reason = tool ? "tool_calls" : "stop";
+    const { text = "", tool, input, calls = tool ? [{ tool, input }] : [] } = answer;
+    const message = { role: "assistant", content: text };
+    if (calls.length) message.tool_calls = calls.map(({ tool: name, input: own }, index) => ({ index, id: `call-${messages.length}-${index}`, type: "function", function: { name, arguments: JSON.stringify(own) } }));
+    const finish_reason = calls.length ? "tool_calls" : "stop";
     if (!stream) return response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ choices: [{ index: 0, message, finish_reason }] }));
     response.writeHead(200, { "Content-Type": "text/event-stream" });
     for (const [delta, reason] of [[message, null], [{}, finish_reason]]) response.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: reason }] })}\n\n`);

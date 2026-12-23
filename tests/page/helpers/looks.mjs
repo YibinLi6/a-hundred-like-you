@@ -1,0 +1,105 @@
+// Looks at a scene the way a careful reader does, and tells what is wrong with it.
+
+/** Goes to another place of the visit, the way the browser's back button does. */
+export async function goTo(page, place) {
+  await page.evaluate((place) => {
+    history.pushState({ place }, "");
+    dispatchEvent(new PopStateEvent("popstate", { state: { place } }));
+  }, place);
+}
+
+/**
+ * What a reader would complain about in the window as it is now: { fault, words } each.
+ *
+ *   wide    the page can be moved sideways
+ *   over    words go over the edge of the window
+ *   broken  a word is torn in two, its end stands on the next line
+ *   hit     words stand on other words
+ *   thin    a sentence stands in a column that holds one or two words
+ *   cut     the words of a button do not fit into it, or a button does not fit into its frame
+ *   pale    words with less contrast than 7 to 1
+ *   small   a control that is hard to hit with a finger: under 56 pixels high, or 48 wide
+ */
+export const faultsOf = (page) => page.evaluate(() => {
+  const out = [];
+  const tell = (fault, words) => out.push({ fault, words });
+  const root = document.documentElement;
+  if (root.scrollWidth > root.clientWidth) tell("wide", `by ${root.scrollWidth - root.clientWidth} pixels`);
+
+  const open = document.querySelector("dialog[open]");
+  const seen = (one) => one.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+    && !one.closest('.ears, dialog:not([open]), .trial, #how, script, style, svg, [aria-hidden="true"]') && (!open || open.contains(one));
+  const short = (text) => text.replace(/\s+/g, " ").trim().slice(0, 40);
+
+  const places = (node, from, to) => {
+    const range = document.createRange();
+    range.setStart(node, from);
+    range.setEnd(node, to);
+    return [...range.getClientRects()].filter(({ width }) => width > 1);
+  };
+  const lines = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walker.nextNode());) {
+    const parent = node.parentElement;
+    if (!node.textContent.trim() || !seen(parent)) continue;
+    const size = parseFloat(getComputedStyle(parent).fontSize);
+    // Lines may end at a space and behind a hyphen, a dash or a slash.
+    for (const { 0: word, index } of node.data.matchAll(/[^\s\-\u2010-\u2014/]+/g)) {
+      const [first, last] = [places(node, index, index + 1)[0], places(node, index + word.length - 1, index + word.length)[0]];
+      if (first && last && last.top - first.top > size / 2) tell("broken", word);
+    }
+    for (const { left, right, top, bottom } of places(node, 0, node.length)) {
+      const middle = (top + bottom) / 2; // the height of small letters, not of the line
+      lines.push({
+        left, right, top: middle - size * .36, bottom: middle + size * .36, words: short(node.textContent), parent,
+        block: parent.closest("h1, h2, h3, h4, p, li, button, a, label, summary, figcaption") ?? parent,
+        layer: parent.closest("#guide, .foot"), // these stay in place while the page moves under them
+      });
+    }
+  }
+  for (const { left, right, words } of lines) if (right > innerWidth + 1 || left < -1) tell("over", words);
+  lines.forEach((a, i) => {
+    for (const b of lines.slice(i + 1)) {
+      if (a.layer !== b.layer || a.block.contains(b.block) || b.block.contains(a.block)) continue;
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) tell("hit", `${a.words} / ${b.words}`);
+    }
+  });
+
+  for (const one of document.querySelectorAll(":is(main, dialog) :is(p, h1, h2, h3)")) {
+    if (seen(one) && one.textContent.trim().length > 14 && one.getBoundingClientRect().width < 4 * parseFloat(getComputedStyle(one).fontSize)) tell("thin", short(one.textContent));
+  }
+
+  const rgb = (colour) => (colour.match(/[\d.]+/g) ?? []).map(Number);
+  const light = (colour) => {
+    const [r, g, b] = rgb(colour).map((part) => (part / 255 <= .04045 ? part / 255 / 12.92 : ((part / 255 + .055) / 1.055) ** 2.4));
+    return .2126 * r + .7152 * g + .0722 * b;
+  };
+  const behind = (one) => {
+    for (let at = one; at; at = at.parentElement) {
+      const colour = getComputedStyle(at).backgroundColor, [, , , alpha = 1] = rgb(colour);
+      if (alpha === 1) return colour;
+    }
+    return "rgb(255, 255, 255)";
+  };
+  for (const parent of new Set(lines.map((line) => line.parent))) {
+    const [a, b] = [light(getComputedStyle(parent).color), light(behind(parent))].sort((a, b) => b - a);
+    const contrast = (a + .05) / (b + .05);
+    if (contrast < 7) tell("pale", `${contrast.toFixed(1)} ${short(parent.textContent)}`);
+  }
+
+  for (const one of document.querySelectorAll("button, a[href], input, select, textarea, summary")) {
+    if (!seen(one)) continue;
+    const { width, height } = (one.closest("label") ?? one).getBoundingClientRect();
+    if (one.scrollWidth > one.clientWidth + 1 && one.matches("button, .btn")) tell("cut", short(one.textContent));
+    // A link in the middle of a sentence is as high as its line.
+    if ((height < 55.5 || width < 48) && getComputedStyle(one).display !== "inline") tell("small", `${Math.round(width)}x${Math.round(height)} ${short(one.textContent)}`);
+  }
+  for (const frame of document.querySelectorAll(".switch, .ballot, .choices")) {
+    const edge = frame.getBoundingClientRect();
+    for (const one of frame.children) {
+      const { left, right } = one.getBoundingClientRect();
+      if (seen(one) && (right > edge.right + .5 || left < edge.left - .5)) tell("cut", `the frame around ${short(one.textContent)}`);
+    }
+  }
+  return out;
+});

@@ -1,7 +1,8 @@
 # Builds everything from the public files of NHS England on computers that have never seen this
 # project, and runs all our tests there: with the oldest version of Node that package.json allows and
 # with a newer one, on Linux and on Windows. Then it puts one agentic website at each of our twelve web
-# addresses through the challenge's own check.
+# addresses through the challenge's own check. Those tests use Chrome, so a job of its own visits our
+# pages in Safari's engine and in Firefox.
 
 name: Check
 
@@ -44,6 +45,35 @@ jobs:
         run: python3 -I tests/second-look/second_look.py
       - if: matrix.everything
         run: npm run check
+
+  # A computer that can't get the files or the browser skips the visit and says why. The visit has a
+  # second try, because a browser may stand still on a busy computer. A mistake of ours fails twice.
+  other-browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, browser: webkit }
+          - { os: ubuntu-latest, browser: firefox }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      VISIT: node tests/browsers/visit.test.mjs --in ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: nhs-files-${{ hashFiles('tools/sources.json') }}
+      - run: npm run data
+        continue-on-error: true
+      - run: npx playwright-core install --with-deps ${{ matrix.browser }}
+        continue-on-error: true
+      - run: $VISIT || $VISIT
 
   # Somebody who clones this and starts the tests at once doesn't have the files from NHS England yet.
   without-the-files:
