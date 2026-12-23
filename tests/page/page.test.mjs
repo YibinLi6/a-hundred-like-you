@@ -20,6 +20,7 @@ import { questionsOnPage } from "./parts/questions.mjs";
 import { setup } from "./parts/setup.mjs";
 import { sheet } from "./parts/sheet.mjs";
 import { twice } from "./parts/twice.mjs";
+import { urgentPart } from "./parts/urgent.mjs";
 import { walk } from "./parts/walk.mjs";
 import { whosePart } from "./parts/whose.mjs";
 import { wrongPart } from "./parts/wrong.mjs";
@@ -43,6 +44,7 @@ async function open() {
 const part = (name, tests) => describe(name, { concurrency: 3, skip }, () => tests(world));
 
 part("the first screen", first);
+part("a sign that needs help now", urgentPart);
 part("how it works", how);
 part("movement", movement);
 part("what it looks like", looks);
