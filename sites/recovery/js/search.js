@@ -4,7 +4,7 @@ export const search = {
   agent: "recovery_desk",
   name: "first_weeks",
   description: "Finds the desk's cards with official advice on getting ready and on the weeks after a new hip or knee.",
-  about: "The topic in a word or two of English, such as kneeling, stairs, driving, living alone, sleep, pain, the wound.",
+  about: "The whole question, with all they told about themselves, in English if you can.",
   facts: ({ when, topics, limits }) => ({ when, topics: (topics ?? []).join(", "), limits }),
 };
 

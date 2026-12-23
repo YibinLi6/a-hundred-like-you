@@ -8,6 +8,7 @@ import { isOnlyTheChoice } from "./background.js";
 import { languageOf, languagesOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
+import { learnTopics } from "./topics.js";
 
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 /** What people could do, without how hard it was: "could kneel down and get up again". */
@@ -194,10 +195,14 @@ export class Words {
     return this.language === null ? knownAsks() : [this.english ? "en" : this.language];
   }
 
-  /** Fetches the words for what may be asked in a text. Without them only the English ones count. */
+  /**
+   * Fetches the words for what may be asked in a text, and for the topics of the desks' cards. Without
+   * them only the English ones count.
+   */
   async learn(text) {
     const codes = this.language === null ? languagesOf(text) : [this.language];
-    await learnAsks(codes.length ? codes : undefined);
+    const some = codes.length ? codes : undefined;
+    await Promise.all([learnAsks(some), learnTopics(some)]);
   }
 
   /** Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. */
@@ -213,7 +218,8 @@ export class Words {
   asksFor(text) {
     const codes = this.#codes;
     const isSheet = (sentence) => isAsked("sheet", sentence, codes);
-    const isOurs = (request) => isSheet(request) || this.asksWhetherToOperate(request) || this.asksAboutThePage(request) || this.asks("privacy", request);
+    // "How are they like me?" is about the figures, whatever else is in it.
+    const isOurs = (request) => isSheet(request) || this.asksWhetherToOperate(request) || this.asksAboutThePage(request) || ["privacy", "alike"].some((kind) => isAsked(kind, request, codes));
     const open = requestsIn(text).filter((request) => !isOurs(request));
     const isRemark = (request) => !isQuestion(request) && (!this.english || ABOUT_US.test(fold(request).text));
     const found = new Set(open.flatMap((request) => {
@@ -226,10 +232,11 @@ export class Words {
     return ["sheet", "hospital", "recovery", "evidence", "compare", "meaning"].filter((what) => found.has(what));
   }
 
-  /** The goals somebody tells next to a question, as in match(): "I want to kneel again. What helps?" */
+  /** What somebody says they want, next to a question or not, as in match(): "I want to kneel again. What helps?" */
   wishesIn(text, joint) {
     const told = sentencesIn(text).filter((sentence) => !isQuestion(sentence) && isAsked("wish", sentence, this.#codes));
-    return this.match(told.join(" "), joint).goals.filter(({ strong }) => strong);
+    const { goals, unasked } = this.match(told.join(" "), joint);
+    return { goals: goals.filter(({ strong }) => strong), unasked };
   }
 
   /** Whether they ask about the page itself: "owner", "source", "guide", "page", or null. */
