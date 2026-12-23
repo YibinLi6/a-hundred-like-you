@@ -33,6 +33,8 @@ export class Stage {
   #forward = null; // { like, sex } while some people stand in front of the others
   #room = null; // where they may stand on their canvas: { top, height, width } in pixels
   #shown = null; // { counted, partly }: how many show that they do it, and with more trouble. Null as long as nobody shows anything
+  /** Is called each time people may have got another place, because the words or the bar have changed. */
+  onFit = () => {};
 
   /** `element` is hidden at first, so that people do not come in before they know where to stand. */
   constructor(element, { bar }) {
@@ -174,10 +176,11 @@ export class Stage {
     return getComputedStyle(this.#bar).position !== "static";
   }
 
-  /** How much of their place the guide's bar leaves people as high as it is now, in pixels. It takes nothing where they are not in sight. */
-  get room() {
-    const top = this.#stand && this.#isOver ? this.#stand.getBoundingClientRect().top + scrollY : Infinity;
-    return top > innerHeight - LOWEST ? Infinity : innerHeight - this.#bar.offsetHeight - top;
+  /** What the guide's bar leaves of the window, as high as it is now, and of the people before somebody scrolls, in pixels. Null where it covers nothing. */
+  get free() {
+    if (!this.#isOver) return null;
+    const { top, bottom } = this.#stand?.getBoundingClientRect() ?? { top: 0, bottom: 0 }, page = innerHeight - this.#bar.offsetHeight;
+    return { page, people: Math.max(0, Math.min(page, bottom + scrollY) - top - scrollY) };
   }
 
   /**
@@ -209,5 +212,6 @@ export class Stage {
     const words = [this.#together ? 0 : this.#room.top, width - right - ELBOWS, left - ELBOWS].map((side) => `${Math.max(0, Math.round(side))}px`);
     this.#element.style.clipPath = `inset(${words[0]} ${words[1]} 0 ${words[2]})`;
     this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)), ...this.#gap(place) }, { walk: this.#together });
+    this.onFit();
   }
 }

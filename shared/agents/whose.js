@@ -59,8 +59,8 @@ const NOBODY = { id: "nobody" };
 /** What people do says nothing about whom to count. "People who can't kneel" does. */
 const DO = /^ (?:(?:else|here|there|also|still|really|actually) )*(?:can|cant|cannot|could|couldnt|do|dont|did|didnt|does|doesnt|struggle\w*|manage\w*|find|finds|found|get|gets|got|feel|feels|felt|are|were|will|wont)\b/;
 
-/** "How many can kneel, if they could hardly do it before?" But "What if I can't kneel afterwards?" is about later. */
-export const IF_BEFORE = /\bif (?:they|he|she|i|we|you|people|it) (?:could (?:only|hardly|barely|not)|couldnt|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|was)\b.*\bbefore\b/;
+/** "How many can kneel, if they could hardly do it before?", or "if they can't do it now". But "What if I can't kneel afterwards?" is about later. */
+export const IF_TODAY = /\bif (?:they|he|she|i|we|you|people|it) (?:(?:could (?:only|hardly|barely|not)|couldnt|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|was)\b.*\bbefore\b|(?:cant|cannot|can (?:only|hardly|barely|not|no longer)|ha(?:ve|s) (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|is|are)\b.*\b(?:now|today|at the moment|currently|any more|anymore)\b)/;
 
 /** Everybody in a request, and which of them it asks about. */
 export class Cast {
@@ -139,7 +139,7 @@ export class Cast {
     }
     if (is.they) {
       const one = part.asks || list.length ? undefined : this.#known.findLast((who) => who !== ME && !who.sex && !who.helper);
-      return [one ?? PEOPLE_ASKED, { does: !one && !IF_BEFORE.test(part.text) }];
+      return [one ?? PEOPLE_ASKED, { does: !one && !IF_TODAY.test(part.text) }];
     }
     return [list.at(-1)?.who ?? this.#known.at(-1)];
   }

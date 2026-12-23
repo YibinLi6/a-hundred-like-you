@@ -26,13 +26,15 @@ export function tapsFor(ids, { start = 0, ...own } = {}) {
  * :param goals: ids of questions, { quote, question } for one in the visitor's words, or { quote, closest }
  *   for something nobody was asked about
  * :param state: "kept", or "heard" while the visitor has not decided yet
+ * :param told: what the guide noticed of their life, with their words for it: [["alone", "I live alone"]]. Then it
+ *   offers to ask about that and about a goal. Without it they have already said "No", and no offer comes up
  */
-export function visitWith(goals, { state = "kept", start = 0, taps = {}, off = false, ...more } = {}) {
+export function visitWith(goals, { state = "kept", start = 0, taps = {}, off = false, told = null, ...more } = {}) {
   const all = goals.map((goal, i) => ({ id: `g${i + 1}`, quote: null, question: null, closest: [], state, by: "tap", ...(typeof goal === "string" ? { question: goal } : goal) }));
   const ids = all.map(({ question }) => question).filter(Boolean);
   const joint = ids.length ? questions.get(ids[0]).joint : null;
   return {
     visit: { words: all.map(({ quote }) => quote).filter(Boolean), joint, goals: all, taps: tapsFor(ids, { start, ...taps }), cards: [], question: ids[0] ?? null, ...more },
-    agents: { off },
+    agents: { off, offers: told ? { told } : { settled: ["goal:"] } },
   };
 }

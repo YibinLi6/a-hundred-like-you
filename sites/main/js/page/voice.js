@@ -90,7 +90,7 @@ export function openVoice(page, { base, saved = null }) {
     return open(t`Set up the AI guide`);
   }
 
-  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (text) => guide.read(text) });
+  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (text) => guide.read(text), keepRoom: () => guide.keepRoom() });
   const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING }, card, waysOn, onTurn, ready, head: example?.strip, asks: offer.element });
   const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: example ? null : (off) => agents.rest(off) });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
@@ -128,7 +128,7 @@ export function openVoice(page, { base, saved = null }) {
     if (!came) return page.afterTurn(turn);
     if (!turn.ok || !came.length) return;
     const everybody = came.length === turn.asked;
-    guide.show(everybody ? inTitles(came) : parts, { whole: everybody, ways: [toCards(came.flatMap(({ refs }) => refs))] });
+    guide.show(everybody ? inTitles(came) : parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
   }
 
   let replies = null; // what the desks send while the guide asks what it offered: [{ site, request, refs }]
@@ -139,7 +139,7 @@ export function openVoice(page, { base, saved = null }) {
    */
   function askOffered(ids) {
     const asked = agents.offers.filter(({ id }) => ids.includes(id));
-    guide.send("", { saying: whileAsking(asked), with: async (words, options) => {
+    return guide.send("", { saying: whileAsking(asked), with: async (words, options) => {
       replies = [];
       const turn = await agents.ask(ids, options);
       // In the order they stood in the offer, whoever was the first to answer.

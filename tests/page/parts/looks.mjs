@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { faultsOf, goTo } from "../helpers/looks.mjs";
+import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { catalogue, visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, ready, scene, textOf } from "../helpers/window.mjs";
@@ -32,8 +32,10 @@ const WINDOWS = [
   [960, 600], [1000, 800], [1024, 768], [1180, 820], [1240, 800], [1280, 600], [1280, 720], [1366, 768], [1440, 760], [1440, 900], [1920, 950], [1920, 1080], [2560, 1300],
   [667, 375], [844, 390], [932, 430], [720, 450],
 ];
-/** A phone on which the letters are twice as large. There a column holds two words, and none of them may be torn. */
+/** A phone on which somebody has made the page twice as large. */
 const LARGE = [195, 422];
+/** Phones on which only the letters are twice as large. That is another thing for a page. */
+const PHONES = [[390, 844], [320, 568]];
 /** So many pixels of people have to be in sight for a crowd. */
 const CROWD = 88;
 
@@ -52,9 +54,15 @@ async function lookAround(page, windows, what = "") {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(120);
     await settled(page);
-    const faults = (await faultsOf(page)).filter(({ fault }) => fault !== "thin" || width > LARGE[0]);
-    assert.deepEqual(faults, [], `${what} at ${width} by ${height}`);
+    assert.deepEqual(await faultsOf(page), [], `${what} at ${width} by ${height}`);
   }
+}
+
+/** The same with letters twice as large. */
+async function lookCloser(page, what) {
+  await lettersOf(page, 32);
+  await lookAround(page, PHONES, `${what} with large letters`);
+  await lettersOf(page, 16);
 }
 
 export function looks(world) {
@@ -68,8 +76,21 @@ export function looks(world) {
       if (name === "answer") await answered(page);
       if (place.refs) await page.locator("#found .card h2").first().waitFor();
       await lookAround(page, [LARGE, ...WINDOWS], name);
+      await lookCloser(page, name);
     });
   }
+
+  test("an offer of the guide is whole and clear in every window, as it comes and with its slips", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES.answer });
+    await page.locator("#guide .offer").waitFor();
+    await lookAround(page, [LARGE, ...WINDOWS], "an offer");
+    await lookCloser(page, "an offer");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(800);
+    await page.getByRole("button", { name: "What exactly?" }).click();
+    await lookAround(page, [LARGE, ...WINDOWS], "its slips");
+    await lookCloser(page, "its slips");
+  });
 
   test("the visitor's own words fit into every window, also when they are long", async (t) => {
     for (const words of ["I want to dance at my granddaughter's wedding", "Ich will wieder Spaziergänge mit meinen Urgroßenkelkindern machen"]) {
@@ -143,11 +164,13 @@ export function looks(world) {
 
   test("people are in sight in the first look of the first screen, of an answer and of the pain behind it", async (t) => {
     const first = await openPage(t, world.sites);
-    const [later, pain] = await Promise.all([SCENES.answer, SCENES.pain].map((place) => openPage(t, world.sites, { kept: visitWith(GOALS), place })));
+    const [later, pain, offered] = await Promise.all([[SCENES.answer], [SCENES.pain], [SCENES.answer, { told: [["alone", "I live alone"]] }]]
+      .map(([place, told]) => openPage(t, world.sites, { kept: visitWith(GOALS, told), place })));
     await answered(later);
     await pain.locator("#pain .stand").waitFor();
+    await offered.locator("#guide .offer").waitFor();
     for (const [width, height] of [[1440, 900], [1920, 1080], [1366, 650], [1280, 600], [1024, 768], [768, 1024], [390, 844], [390, 664], [360, 640], [844, 390], [720, 450]]) {
-      for (const [name, page] of Object.entries({ first, later, pain })) {
+      for (const [name, page] of Object.entries({ first, later, pain, offered })) {
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(120);
         await settled(page);
