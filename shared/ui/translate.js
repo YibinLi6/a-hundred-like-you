@@ -64,7 +64,7 @@ export function t(english, ...gaps) {
 }
 
 /** A text that can be one of the page's sentences, or somebody's own words, which stay as they are. */
-export const ours = (text) => new Sentence((language) => (Object.hasOwn(language.sentences, text) ? t(text).say(language) : [text]));
+export const ours = (text) => new Sentence((language) => (Object.hasOwn(language.sentences, plain(text)) ? t(text).say(language) : [text]));
 
 /** "one, two and three". The type "disjunction" makes it "one, two or three". */
 export function list(items, type = "conjunction") {
@@ -102,6 +102,9 @@ export const inEnglish = (said) => everyText(said, (text) => (text instanceof Se
 /** The English pieces of one sentence. */
 export const piecesInEnglish = (sentence) => sentence.say(ENGLISH);
 
+/** Where a line may not break is a matter of the English words. A file of sentences has nothing to do with it. */
+const plain = (text) => text.replaceAll("\u00A0", " ");
+
 /**
  * What a language has for an English sentence, or undefined. Where one sentence isn't enough, a file has
  * more of them: by the kind of number that is in a gap, as { one, other }, or by the English in it.
@@ -109,7 +112,7 @@ export const piecesInEnglish = (sentence) => sentence.say(ENGLISH);
  */
 function wordsFor(english, gaps, language) {
   if (language === ENGLISH) return english;
-  const words = language.sentences[english] ?? (/\p{L}/u.test(english) ? undefined : english);
+  const words = language.sentences[plain(english)] ?? (/\p{L}/u.test(english) ? undefined : english);
   if (typeof words !== "object") return words;
   const names = gaps.map((gap) => gap?.text ?? gap).map((gap) => (typeof gap === "number" ? new Intl.PluralRules(language.region).select(gap) : inEnglish(gap)));
   return words[names.find((name) => Object.hasOwn(words, name)) ?? "other"];
