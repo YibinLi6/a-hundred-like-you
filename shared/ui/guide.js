@@ -10,6 +10,7 @@
 //
 // It knows the Agents class of shared/agents and nothing else about the site.
 
+import { cutAt, endsSentence } from "./cut.js";
 import { calm, el, fill } from "./dom.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
@@ -125,7 +126,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   }
 
   // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
-  // cut at the end of a word, and the rest is one tap away.
+  // one tap away. It ends with a whole sentence where that is possible.
   let shown = [];
 
   function fit() {
@@ -141,7 +142,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       if (line.scrollHeight <= most) fits = some;
       else tooMany = some;
     }
-    const kept = pieces.slice(0, fits);
+    const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));
+    if (endsSentence(words[kept.length - 1])) return fill(line, kept, rest);
     if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:]+$/, ""));
     fill(line, kept, "… ", rest);
   }

@@ -1,0 +1,85 @@
+// What holds for every page: on a wide screen and on a phone, by keyboard, on paper.
+
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { gzipSync } from "node:zlib";
+import { FINGER, FROM_RECORDS, isHospitals, isRegions, NARROW, PAGES, PAPER, PHONE, sites, TABLET, TOUCH, visit, when, WIDE } from "../helpers/browser.mjs";
+import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
+
+/** Kilobytes that a page may load by itself, compressed and without the fonts. 16 of them are the hashes in epoch.json. */
+const MOST = 215;
+
+for (const name of Object.keys(PAGES)) {
+  describe(name, isRegions(name) ? FROM_RECORDS : when, () => {
+    test("on a phone everything to tap is large enough", () => visit(name, PHONE, async (page) => {
+      const small = await page.locator("button, .btn, summary, label, textarea, a").evaluateAll((all, touch) => all
+        .filter((one) => one.checkVisibility() && !one.closest(".skip, .ears, .map") && getComputedStyle(one).display !== "inline")
+        .map((one) => ({ what: one.textContent.trim().slice(0, 30), height: Math.round(one.getBoundingClientRect().height) }))
+        .filter(({ height }) => height < touch), TOUCH);
+      assert.deepEqual(small, []);
+    }, FINGER));
+
+    for (const [size, viewport] of Object.entries({ "wide screen": WIDE, tablet: TABLET, phone: PHONE, "small phone": NARROW })) {
+      test(`${size}: nothing runs off the side, and every word is easy to read`, () => visit(name, viewport, async (page) => {
+        assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth));
+        assert.deepEqual(await page.evaluate(cutOff), []);
+        assert.deepEqual(await page.evaluate(brokenWords), []);
+        assert.deepEqual(await page.evaluate(hardToRead, 18), []);
+      }));
+    }
+
+    test("on paper: dark words on white, and nothing to press", () => visit(name, PAPER, async (page) => {
+      await page.emulateMedia({ media: "print" });
+      await page.addStyleTag({ content: "*, ::before, ::after { background: none !important; }" }); // browsers don't print it
+      assert.deepEqual(await page.evaluate(hardToRead, 14), []);
+      assert.deepEqual(await page.evaluate(brokenWords), []);
+      assert.equal(await page.locator("button:visible, .btn:visible, textarea:visible").count(), 0);
+      assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth));
+    }));
+
+    test("every stop of the Tab key is in view and marked", () => visit(name, WIDE, async (page) => {
+      await page.keyboard.press("Tab");
+      assert.match(await page.evaluate(() => document.activeElement.textContent), /^Skip to the (text|cards)$/);
+      for (let i = 0; i < 25; i += 1) {
+        await page.keyboard.press("Tab");
+        const stop = await page.evaluate(() => {
+          const node = document.activeElement, { top, bottom } = node.getBoundingClientRect(), shown = node.matches("input[type=radio]") ? node.nextElementSibling : node;
+          return { what: `${node.tagName} ${node.textContent.trim().slice(0, 40)}`, inside: bottom > 0 && top < innerHeight, marked: node === document.body || getComputedStyle(shown).outlineStyle !== "none" };
+        });
+        assert.ok(stop.inside && stop.marked, `stop ${i + 2}: ${JSON.stringify(stop)}`);
+      }
+    }));
+
+    test("it loads little, and only from here", () => visit(name, WIDE, async (page) => {
+      const loading = [], elsewhere = [], here = new URL(page.url()).origin;
+      page.on("response", (response) => {
+        if (new URL(response.url()).origin !== here) elsewhere.push(response.url());
+        if (!response.url().endsWith(".woff2")) loading.push(response.body().then((body) => gzipSync(body).length));
+      });
+      await page.reload({ waitUntil: "networkidle" });
+      const kilobytes = (await Promise.all(loading)).reduce((sum, size) => sum + size, 0) / 1000;
+      assert.ok(kilobytes < MOST, `${Math.round(kilobytes)} KB`);
+      // A hospital's page asks our main site where one can write to us.
+      assert.deepEqual(elsewhere, isHospitals(name) ? [`${sites.addresses.main}/epoch.json`] : []);
+    }));
+  });
+}
+
+test("figures that are too wide for one line stand below each other", FROM_RECORDS, () => visit("a hospital with wide ranges", WIDE, async (page) => {
+  assert.ok(await page.locator(".range", { hasText: "to 100" }).count(), "no range as wide as it can get");
+  for (const width of [NARROW.width, PHONE.width, 740, 1000, 1100, 1240, WIDE.width]) {
+    await page.setViewportSize({ width, height: WIDE.height });
+    assert.deepEqual(await page.evaluate(cutOff), [], `${width} pixels wide`);
+  }
+}));
+
+test("words that go on below the hidden table keep to the margin", FROM_RECORDS, () => visit("a small hospital with a note at the top", WIDE, async (page) => {
+  const bottom = (selector) => page.locator(selector).evaluate((node) => node.getBoundingClientRect().bottom);
+  assert.ok(await bottom(".own-desk") > await bottom(".hidden-table") + 100, "they don't go on below it");
+  assert.deepEqual(await page.evaluate(cutOff), []);
+}));
+
+test("the longest word in a hospital's name has room on the smallest phone", FROM_RECORDS, () => visit("a hospital with a long word in its name", NARROW, async (page) => {
+  assert.match(await page.locator("h1").textContent(), /Buckinghamshire/);
+  assert.deepEqual(await page.evaluate(brokenWords), []);
+}));
