@@ -42,7 +42,7 @@ export const FINGER = { hasTouch: true, isMobile: true };
 /** As high as a finger needs it, in pixels. Links in running text are as high as their line. */
 export const TOUCH = 56;
 
-/** The sites, once they are open: { addresses }, with the address of each one by the name of its folder. */
+/** The sites, once they are open: { addresses, model }, with the address of each one by the name of its folder. */
 export let sites;
 let opening;
 
