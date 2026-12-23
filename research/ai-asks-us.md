@@ -190,3 +190,6 @@ can use tools. In the project folder:
    python research/ai_asks_us.py to-read
    python research/ai_asks_us.py
    ```
+
+An AI in a data centre needs a key. [ai-alone.md](ai-alone.md#ask-another-ai) says how to give yours without it ever being in a
+file.

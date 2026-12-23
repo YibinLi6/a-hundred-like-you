@@ -7,7 +7,8 @@
 //   --rehearse    twelve other visitors instead. It shows everything and keeps nothing
 //
 // Every visit is kept word for word in data/ai-asks-us/visits. If something interrupts it, the same
-// line goes on where it stopped. The AI must run on this computer: no key is sent from here.
+// line goes on where it stopped. No key is sent from here. For an AI that needs one, start
+// tests/live/with-key.mjs first and give the address that it shows.
 
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -21,6 +22,7 @@ import { openTwoYears } from "./two_years.mjs";
 
 const DATA = path.join(import.meta.dirname, "data");
 const PAUSES = [5, 20, 60]; // seconds before a visit starts again after the AI broke down
+const NOT_NOW = [402, 408, 429]; // too much spent, too slow, too many questions. So a server says no, but not to the question
 const OUR_TOOL = "website_count_people_like";
 const TO_SEND = ["now", "disability", "sex"]; // what docs/ASK-US.md asks other sites to say about a person
 
@@ -83,7 +85,8 @@ async function visit(browser, address, says) {
     else opened.add(new URL(request.url()).pathname);
   });
   caller.page.on("requestfailed", (request) => { broken ||= isForAI(request); });
-  caller.page.on("response", (response) => { broken ||= isForAI(response.request()) && response.status() >= 500; });
+  const isRefused = (status) => status >= 500 || NOT_NOW.includes(status);
+  caller.page.on("response", (response) => { broken ||= isForAI(response.request()) && isRefused(response.status()); });
   try {
     const { text, seconds, cards } = await ask(caller, says).catch((error) => {
       if (error.name !== "TimeoutError") throw error;
