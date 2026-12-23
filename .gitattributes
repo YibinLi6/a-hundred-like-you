@@ -1,0 +1,7 @@
+# Files are hashed byte for byte (see docs/ARCHITECTURE.md), so line endings must never change.
+* text=auto eol=lf
+*.bin binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.pdf binary
