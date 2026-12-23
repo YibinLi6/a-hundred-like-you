@@ -11,10 +11,11 @@ import { isAnswerBefore, leavesOut, parseCatalogue } from "../kit/lib/catalogue.
 import { layoutOf, levelsOf } from "../kit/lib/layout.js";
 import { shareBefore } from "../kit/lib/own.js";
 import { tally } from "../kit/lib/tally.js";
+import { sayAnswer } from "../shared/count/say.js";
 import { buildDesks } from "./build-desks.mjs";
 import { exists, filesIn, inRoot, isStarted, readJson, writeJson } from "./files.mjs";
 import { noiseFacts } from "./noise-facts.mjs";
-import { deskOf, firstOperations, peopleAt, sources } from "./records.mjs";
+import { ageOf, deskOf, firstOperations, peopleAt, sources } from "./records.mjs";
 import { originsOf, sitesOf } from "./origins.mjs";
 import { REGIONS } from "./regions.mjs";
 
@@ -33,9 +34,10 @@ export async function makeFacts() {
   await addYears(add);
   addPeople(add, catalogue, desks, sheets);
   addBlanked(add, catalogue, sheets);
+  addAges(add, sheets);
   addQuestions(add, catalogue, counts);
   addPain(add, catalogue, counts);
-  addExample(add, catalogue, counts);
+  addExample(add, catalogue, counts, sheets);
   await addResearch(add);
   await addSizes(add, catalogue, desks);
   await addOfficialCheck(add, inRoot("docs", "checks", "official-check.json"));
@@ -127,6 +129,20 @@ function addBlanked(add, catalogue, sheets) {
   }
 }
 
+/** Ages as the records give them, in steps of ten years: what to call them, and whom that means. */
+const AGES = [["under-60", "under 60", (age) => age < 60], ["60-to-79", "between 60 and 79", (age) => age >= 60 && age < 80], ["80-or-over", "80 or over", (age) => age >= 80]];
+
+/** How old the people are. No table holds that, so this is for everyone only. */
+function addAges(add, sheets) {
+  for (const joint of ["knee", "hip"]) {
+    const ages = sheets.filter((sheet) => sheet.joint === joint).flatMap((sheet) => sheet.rows.map((row) => ageOf(row, sheet))).filter((age) => age !== null);
+    for (const [id, words, isIn] of AGES) {
+      const share = ofHundred(ages.filter(isIn).length / ages.length);
+      add(`aged-${id}-${joint}`, share, `Of 100 people with a first new ${joint} whose age NHS England does not blank out, how many were ${words}`, `${share} of 100`);
+    }
+  }
+}
+
 function addQuestions(add, catalogue, counts) {
   const kinds = (kind) => catalogue.questions.filter((question) => question.kind === kind).length;
   add("questions", catalogue.questions.length, "Questions in the catalogue, for both joints");
@@ -140,14 +156,27 @@ function addQuestions(add, catalogue, counts) {
   for (const question of catalogue.questions) {
     const layout = layoutOf(catalogue, question);
     const sum = addUp([...counts.get(question.id).values()]);
-    const { everyone } = answerFrom(layout, sum);
+    const answer = answerFrom(layout, sum), { everyone } = answer;
     const what = `"${question.name}", ${question.joint}`;
     add(`${question.id}-everyone`, ofHundred(everyone.share), `Of 100 people who answered ${what}, how many ${question.can}`, `${ofHundred(everyone.share)} of 100`);
     add(`${question.id}-can`, everyone.can, `People who ${question.can}`);
     add(`${question.id}-people`, everyone.people, `People who answered ${what}, after the operation`);
+    addOthers(add, question.id, `people who answered ${what}`, sayAnswer(question, { ...answer, about: {}, regions: { leftOut: [] } }).others);
     const before = shareBefore(catalogue, question, layout, sum);
     if (before !== null) add(`${question.id}-before`, ofHundred(before), `Of 100 of these same people, how many could do it before the operation`, `${ofHundred(before)} of 100`);
   }
+}
+
+/**
+ * What became of those the headline does not count: the ones who came close, and the last ones. For a
+ * worry there is nobody in between, and the rest of the hundred needs no fact.
+ */
+function addOthers(add, id, whom, others) {
+  if (others.length !== 2) return;
+  ["next", "last"].forEach((which, i) => {
+    const { of100, text } = others[i];
+    add(`${id}-${which}`, of100, `Of 100 ${whom}, after those in the headline: "${text}"`, `${of100 === 0 ? "fewer than 1" : of100} of 100`);
+  });
 }
 
 /** Whether it hurt less than before: each person's answer after the operation, next to their own before it. */
@@ -166,12 +195,19 @@ function addPain(add, catalogue, counts) {
 }
 
 /** The example in our texts: a woman with a disability who could not kneel before. */
-function addExample(add, catalogue, counts) {
-  const question = catalogue.questions.find(({ id }) => id === "knee-kneel");
-  const { steps } = answerFrom(layoutOf(catalogue, question), addUp([...counts.get(question.id).values()]), { now: "0", disability: "yes", sex: "woman" });
-  const [now, disability, woman] = steps;
-  const who = "women with a disability who could not kneel before the operation";
-  add("example", ofHundred(woman.share), `Of 100 ${who}, how many could kneel easily or with a little difficulty afterwards`, `${ofHundred(woman.share)} of 100`);
+function addExample(add, catalogue, counts, sheets) {
+  const question = catalogue.questions.find(({ id }) => id === "knee-kneel"), layout = layoutOf(catalogue, question);
+  const about = { now: "0", disability: "yes", sex: "woman" }, who = "women with a disability who could not kneel before the operation";
+  const answer = answerFrom(layout, addUp([...counts.get(question.id).values()]), about), [now, disability, woman] = answer.steps;
+  add("example", ofHundred(woman.share), `Of 100 ${who}, how many could kneel with little or no difficulty afterwards`, `${ofHundred(woman.share)} of 100`);
+  addOthers(add, "example", who, sayAnswer(question, { ...answer, about, regions: { leftOut: [] } }).others);
+  const easier = ofHundred(1 - woman.levels[0] / woman.people); // they all start with the worst answer, so any other is better
+  add("example-easier", easier, `Of 100 ${who}, how many found it easier afterwards than before`, `${easier} of 100`);
+  for (const [id, words, isIn] of AGES) {
+    const ofThatAge = sheets.filter(({ joint }) => joint === question.joint).map((sheet) => ({ ...sheet, rows: sheet.rows.filter((row) => isIn(ageOf(row, sheet))) }));
+    const share = ofHundred(answerFrom(layout, tally(catalogue, question, ofThatAge), about).steps.at(-1).share);
+    add(`example-${id}`, share, `Of 100 ${who} and were ${words}, how many could kneel with little or no difficulty afterwards. Those whose age NHS England blanks out are left out`, `${share} of 100`);
+  }
   add("example-can", woman.can, `How many of these ${who} could kneel afterwards`);
   add("example-people", woman.people, `How many ${who} answered`);
   add("example-low", Math.floor(woman.low * 100), "Lower end of the 95% interval (Wilson) for the example, rounded down");

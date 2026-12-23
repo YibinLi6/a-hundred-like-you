@@ -91,6 +91,9 @@ test("facts.json is what the records say today", { skip: NEEDS_DATA }, async () 
     "cells-compared": "56,925", "knee-again-everyone": "3 of 100", "hip-again-everyone": "2 of 100",
     "knee-pain-both": "64,644", "knee-pain-less": "88 of 100", "knee-pain-same": "10 of 100", "knee-pain-more": "2 of 100",
     "hip-pain-both": "55,536", "hip-pain-less": "89 of 100", "hip-pain-same": "9 of 100", "hip-pain-more": "2 of 100", "counted-share": "24 of 100",
+    "example-next": "30 of 100", "example-last": "58 of 100", "example-easier": "42 of 100", "example-under-60": "10 of 100", "example-60-to-79": "12 of 100", "example-80-or-over": "15 of 100",
+    "knee-kneel-next": "41 of 100", "knee-kneel-last": "29 of 100", "knee-pain-next": "21 of 100", "knee-pain-last": "20 of 100", "hip-pain-next": "12 of 100", "hip-pain-last": "15 of 100", "knee-wash-last": "fewer than 1 of 100",
+    "aged-under-60-knee": "9 of 100", "aged-60-to-79-knee": "81 of 100", "aged-80-or-over-knee": "10 of 100", "aged-under-60-hip": "12 of 100", "aged-60-to-79-hip": "75 of 100", "aged-80-or-over-hip": "13 of 100",
   };
   for (const [id, text] of Object.entries(known)) assert.equal(facts[id].text, text, id);
   for (const [id, { how }] of Object.entries(facts)) assert.ok(how.length > 10, `${id} says how it was made`);

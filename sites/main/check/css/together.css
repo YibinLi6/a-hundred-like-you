@@ -4,7 +4,7 @@
 .together, #why { --ground: #1C2A5E; --ink: #FFE9B0; --quiet: #16224E; --accent: #F9C22E; }
 .together { --clear: 0; }
 
-.scene { grid-area: scene; position: relative; min-height: 30rem; margin: .625rem var(--side) 0; }
+.scene { grid-area: scene; position: relative; min-height: 28rem; margin: .625rem var(--side) 0; }
 .scene canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 
 .legend { position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: .6rem; height: var(--strip, 2rem); font: 400 var(--t-small)/1 var(--text); opacity: calc(1 - 3 * var(--clear)); }
