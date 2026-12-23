@@ -1,0 +1,123 @@
+# What does the same AI say when it asks us?
+
+Written on 23 December 2026 at 14:13 Eastern Time, before any AI had been asked one of the questions below in this way.
+
+**Why.** In [ai-alone.md](ai-alone.md) we ask AIs how it went for people like somebody, and they have to answer on their own.
+Here one of them gets the same questions and may ask us first. If that makes no difference, nobody needs to ask us either.
+Whatever comes out is published here.
+
+**What we know already.** On its own, this AI was 24.6 points out of 100 off on average. The figure for everyone was 8.7 off,
+and the page's figure for people like them 1.3. We also know that it can ask us: with twenty other questions, each asked three
+times, it gave the right figure, or said what was not known, in 50 of 60 answers ([docs/ASK-US.md](../docs/ASK-US.md)). So we
+expect that asking us helps. We don't know how much of it gets lost between our tables and the visitor.
+
+## The set-up
+
+**A stranger's website.** The visitors come to the website of a made-up walking group,
+[examples/walking-group](../examples/walking-group/). It is built with the official toolkit, and its assistant follows the three
+steps of docs/ASK-US.md: it may call our address, it has our network among its tools, and its instructions hold the lines that
+we ask other sites to add, word for word. Nothing is changed for this test. The same AI plays both sides: the walking group's
+assistant, and ours, which the first one asks.
+
+**A copy of our site that has never seen 2024/25.** The desks behind our page count all three years. So their figures hold the
+very people whose results we compare with. For this test we build a copy of everything from the files for 2022/23 and 2023/24
+alone, with the same scripts, and serve it at addresses of its own. Before the first visitor comes, the script lets the copy
+count for each of the 96 people. Each figure, and the number of people behind it, has to be exactly the one that another program
+worked out for ai-alone.md, straight from the files of these two years. If a single one is not, the script stops.
+
+**In a real browser.** A script opens the walking group's page in Chrome, types what the visitor says, and presses "Allow" on
+the card that asks whether our site may be asked. Then it waits for the answer. Every visitor comes to a page that has just been
+opened. We keep what they said, what was sent to us, our reply, the answer that they read, and how long it took.
+
+## The visitors
+
+They ask about the same 96 people as in ai-alone.md, and the truth is the same, too. But they don't talk like a form. There are
+three ways of asking, and three people who ask: for themselves, for their mother and for their father.
+
+> My mother needs a new knee. She can only walk down the stairs with great difficulty. She has no disability and one other
+> illness. How many people like her can walk down the stairs without much trouble afterwards?
+
+> How many people like my father can put on their own socks without much trouble after a new hip? He can't put on his own socks
+> at all. He has a disability and no other illnesses.
+
+> I am thinking about a new hip. I have a disability and feel anxious or low. My hip hurts in bed every night. What are the
+> chances that I hardly ever have hip pain in bed at night after that?
+
+They say what the question in ai-alone.md says about the person, and no more: no "about six months after the operation", and not
+which answers on the form count. Our lines ask an assistant to leave some of it out, such as other illnesses. Then our figure is
+for more people than the question is about. We hold it against the same truth all the same.
+
+The official toolkit tells every AI to take the most likely word each time (temperature 0). The same words would bring the same
+answer again. So instead of asking one thing five times, **five visitors ask about each person**, each in another way. That
+makes 480 visits. For one of the four people who want to kneel, the records don't say whether it is a woman or a man. Kneeling
+is the only goal that is counted for women and men apart, so there everyone asks for themselves, and two of the five say what
+another one has said.
+
+The program [ai_visitors.py](ai_visitors.py) puts the words together, and the seed 2026 draws who asks, and how. All 480
+messages are in [data/ai-asks-us/visitors.json](data/ai-asks-us/visitors.json). They are committed together with this plan. No
+AI has seen them so far, and we haven't tried them on our own code either.
+
+## The same words without us
+
+Perhaps a visitor's words are simply easier than the form's. So the AI also gets the 96 messages of the first round alone, in an
+empty conversation, once each, with the settings of ai-alone.md. It can ask nobody. We count its numbers in the same way.
+
+## What we count
+
+What counts is what the visitor reads in the end. Our reply doesn't count, and neither does the small note with our own words
+that the walking group's page shows beside the answer.
+
+- **How far off** the number in the answer is from the truth: on average and at worst, and how many of 100 are more than 10
+  points off. Which way, how far apart the five answers about one person lie, and how sure this is: all as in ai-alone.md.
+- **What happened on the way.** Each visit is one of these five:
+  1. The assistant asked us and gave our figure.
+  2. It asked us and gave another number.
+  3. It asked us and gave no number.
+  4. It didn't ask us and gave a number of its own.
+  5. It didn't ask us and gave none.
+- **What was asked.** In how many of 100 visits our reply is about the right question, and counts all people who are the same in
+  everything that we ask other sites to send: how it is now, whether they have a disability, and for kneeling woman or man.
+- **What the best request would have brought**: how far off our figure is if all of that is sent and understood. The rest is
+  lost on the way.
+- **How long it takes** from the question to the answer: the middle one of all visits, and how long nine of ten take at most.
+  Other programs use the same AI on this computer, so a visit only starts when nobody else is using it.
+
+**How an answer is read.** The number that counts is the first one that says of how many of 100 people it is true: "12 of 100",
+"12 out of 100", "12%". If the answer has our reply word for word, that is our figure. We read every other answer ourselves, and
+20 more drawn at random. A visitor who gets no number, or a chat that gives up, is not part of the averages. We say how many
+there were.
+
+## What we will say
+
+- If the AI, when it asks us, is on average closer to the truth than the figure for everyone, we'll say that asking us took it
+  from worse than one published figure to better than that.
+- If it is closer than on its own, but not closer than the figure for everyone, we'll say that asking us helped it, and that a
+  table for everyone would still have been better.
+- If it is no closer than on its own, we'll say that asking us didn't help.
+
+Whichever it is, we say in the same breath in how many of 100 visits the visitor got no figure, or another one than ours.
+
+## Rehearsal, run, and two more AIs
+
+First comes a rehearsal with twelve other people, the same as in ai-alone.md. It only shows whether the script works and reads
+the answers rightly. If it doesn't, we correct the script and say so below. Whatever the rehearsal shows, we change neither the
+visitors' words nor the walking group's assistant nor our network. If it finds a fault in them, that fault is in the result.
+
+Then there is one run. If something else on this computer stops it halfway, a visit that was cut short starts again. Every visit
+that came to an end is kept.
+
+Qwen3.5 4B goes first. It is the AI that we wrote and tried the lines in docs/ASK-US.md with, so it is not a hard test. Llama
+3.2 3B and Ministral 3 3B are harder. With an earlier version of the lines, Llama got only 1 of 20 questions right. They come
+tonight, after the larger AIs of ai-alone.md, with as many whole rounds of 96 visits as there is time for before 08:00, and both
+with the same number. We decide on that number before the first of them starts. If there is no time for a single round, we say
+so.
+
+## What this can't show
+
+- The visitors are made up. Claude wrote their words, an AI by Anthropic that has worked on our network, too. Their sentences
+  are neat and leave nothing out. Real people do, and then our reply is for a wider group.
+- All of them ask something that we count, and all of them allow the question. Whether an assistant knows when not to ask us is
+  tested in docs/ASK-US.md, not here.
+- The walking group's assistant has only one other thing to do. One with twenty tools may not think of us each time.
+- It shows what asking us changes. An AI that asks somebody with wrong figures will get wrong figures.
+- We compare with the year after our figures. Nobody knows yet how it will be for those who have their operation now.
