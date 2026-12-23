@@ -10,6 +10,7 @@ from common import (CATALOGUE, CHOSEN_ON, COUNTED, DRAWS, LAST, MINIMUM, OFFERED
 from find_faults import SURE
 from hospital_spread import LIMITS
 from rule import MOST_TRAITS, WORTH_IT
+from without_us import asking_helped, closest_first, far, off, verdict, whole
 
 JOINTS = ("knee", "hip")
 
@@ -32,12 +33,17 @@ def in_short():
                 for year in both_years for key, share in year["official"].items() if key != "people")
     left_out = f"The page still counts {spelled(len(waiting))} of them." if waiting else "The page leaves all of them out."
     typical = result("unseen_year")["typical_goal"]
+    alone, asking = result("ai_alone"), result("ai_asks_us")
+    known, ais, ask = alone["compared_with"], closest_first(alone), asking["ais"].values()
     return f"""## In short
 
 - **We tested the figures twice, the second time on a year nobody had looked at.** For a typical goal the page was
   {typical["off_by"]} points off. Chance alone would leave {typical["chance_would_leave"]}.
 - **The counting is right.** NHS England publishes some of the same figures for {TESTED_ON} and {LAST}. Ours are within
   {apart:.0f} point{"s" * (round(apart) != 1)} of them.
+- **We put such questions to {spelled(len(ais))} AIs, too.** On their own, they were {whole(off(ais))} points off on average.
+  The page was {known["like_them"]["off_by"]:.0f} off. When {listed([ai["name"] for ai in ask])} could ask us, it was
+  {whole(off(ask, "asks_us"))}. [Why not ask a chatbot?](#why-not-ask-a-chatbot)
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one person.
 - **We see {100 - unseen} of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But
   how the others did, nobody can tell from these records.
@@ -164,6 +170,35 @@ chance, and a typical one could stand on any of {places:.0f} places out of 100. 
 answered, how they were asked, and what we don't know about the patients. So a hospital's own page shows its figure next to the
 one we would expect for its patients. It says so when chance alone hardly explains the difference, and it never says better or
 worse."""
+
+
+def asked_without_us():
+    alone, asking = result("ai_alone"), result("ai_asks_us")
+    known, ais = alone["compared_with"], closest_first(alone)
+    here = sum(ai["ran_here"] for ai in ais)
+    who = listed([f"{spelled(n)} {where}" for n, where in (
+        (here, "AIs that run on one desktop computer"), (len(ais) - here, "in a data centre")) if n])
+    of_them = lambda key: f"{min(ai['first'][key] for ai in ais)} to {max(ai['first'][key] for ai in ais)}"
+    rows = [["The page: people like them", known["like_them"]["off_by"], far(known["like_them"])],
+            ["One figure for everyone", known["everyone"]["off_by"], far(known["everyone"])],
+            [f"The {spelled(len(ais))} AIs, on their own", of_them("off_by"), f"{of_them('more_than_10_off')} of 100"]]
+    rows += [[f"{ai['name']}, thinking at length first", ai["thinking"]["off_by"], far(ai["thinking"])]
+             for ai in ais if off([ai], "thinking")]
+    rows += [[f"{about['name']}, when it asks us", about["asks_us"]["off_by"], far(about["asks_us"])]
+             for about in asking["ais"].values()]
+    helped = " ".join(asking_helped(about, alone["ais"][ai]["first"], known["everyone"]) for ai, about in asking["ais"].items())
+    return f"""## Why not ask a chatbot?
+
+You can, so we tested how good its answer is. We put {len(alone["questions"])} questions about people operated on in {UNSEEN} to
+{who}, and compared their numbers with what these people reported. Then we let
+{listed([about["name"] for about in asking["ais"].values()])} ask us. Our own figures were counted from the two years before.
+
+{table(["", "Off by, on average", "More than 10 points off"], rows)}
+
+{verdict(alone)} {helped}
+
+[What we found, in plain words](../docs/WITHOUT-US.md), says more. Both tests, and what we would say for each result, were
+written down before: [on its own](ai-alone.md), and [when it asks us](ai-asks-us.md)."""
 
 
 def who_is_in_it():
@@ -346,6 +381,8 @@ def run_it():
         ("alone", "how many people like you one hospital has"),
         ("hospitals", "how much hospitals differ once patients are matched"),
         ("hospital_limits", "for each hospital, what is expected for its patients and when a figure is unusual"),
+        ("ai_alone", "what AIs say when they are asked such numbers without us, next to what people reported"),
+        ("ai_asks_us", "what a small AI says when it may ask us, about the same people"),
         ("way_of_asking", "hospitals that seem to collect the second form in another way, and what that does"),
         ("quality", "what is in the records, what is missing, what looks wrong and what was misread"),
         ("who_answers", "what can be said about people who did not answer"),
@@ -371,8 +408,11 @@ Only `late_forms.json` is not made again. It needs two older files, and `late_fo
 {table(["In `results/`", "What it says"], [[f"`{name}.json`", what] for name, what in files])}
 
 Each is made by the script of the same name. `hospital_spread.py` makes the two about hospitals. The questions, their order and
-what is left out come from `{catalogue}`. Change that file, run the last line again, and you see what follows. The two tests are
-not touched by that. They use the catalogue they were made with, which is kept in `data/`.
+what is left out come from `{catalogue}`. Change that file, run the last line again, and you see what follows. The tests are not
+touched by that. They use the catalogue they were made with, which is kept in `data/`.
+
+`data/ai-alone/` and `data/ai-asks-us/` hold what the AIs were asked, and every answer, word for word. `run_all.py` only counts
+them again. To ask another AI, see [ai-alone.md](ai-alone.md#ask-another-ai).
 
 Also in `data/` are five small files from NHS England. Participation, unchanged, for
 [2022/23]({nhs}/7C/32DD9D/PartLink%20Hip%20and%20Knee%20Replacements%202223.csv),
@@ -392,8 +432,8 @@ A Hundred Like You tells people how many of a hundred people like them could do 
 folder tests those figures and shows where they are weak. Everything is counted from records that NHS England publishes.
 [A few lines](#run-it-yourself) make it all again, this page included."""
     return write_page("README.md", "\n\n".join([
-        start, in_short(), how_it_was_tested(), goal_by_goal(), how_it_is_made(), what_people_ask(), who_is_in_it(),
-        answers_that_look_wrong(), what_could_mislead(), what_it_cannot_tell(), for_statisticians(), run_it()]))
+        start, in_short(), how_it_was_tested(), goal_by_goal(), how_it_is_made(), what_people_ask(), asked_without_us(),
+        who_is_in_it(), answers_that_look_wrong(), what_could_mislead(), what_it_cannot_tell(), for_statisticians(), run_it()]))
 
 
 if __name__ == "__main__":

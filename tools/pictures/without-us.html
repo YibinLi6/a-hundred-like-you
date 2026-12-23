@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- How far off AIs are on their own, and when they ask us. For docs/WITHOUT-US.md. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>AIs on their own, and when they ask us</title>
+<link rel="stylesheet" href="poster.css">
+<style>:root { --ground: #F4EBD8; --ink: #1D1B2E; }</style>
+<body>
+<canvas></canvas>
+<script type="module">
+import { drawBands, readStrips, writer } from "./off-by.js";
+import { poster } from "./poster.js";
+
+const SIDE = 56, FOOT = 118;
+// The text is as large as a README's own when the picture is as wide as one, 830 pixels.
+const TEXT = 29;
+
+poster(async (pen, { width, height }) => {
+  const say = writer(pen), { ours, everyone, ais } = await readStrips(), end = height - FOOT;
+  say("An AI on its own, and when it asks us", SIDE, 98, { size: 70, name: true });
+  say("How far off it is, in 96 questions about people with a new hip or knee. Every dot is one answer.", SIDE, 158, { size: TEXT });
+  drawBands(pen, [
+    { name: "A Hundred Like You", about: "people like them", strips: [ours] },
+    { name: "One figure for everyone", about: "whoever they are", strips: [everyone] },
+    ...ais.map(({ name, maker, asking, thinking, alone }) => ({ name, about: maker ? `by ${maker}` : "", strips: [asking, thinking, alone].filter(Boolean) })),
+  ], { left: SIDE, right: width - SIDE, from: 560, to: 1256, top: 312, bottom: end, text: TEXT, names: 35, numbers: 48, dot: 3, off: 1364, far: width - SIDE });
+  say("Right is what these people reported after operations in 2024/25.", SIDE, end + 46, { size: TEXT });
+  say("Our figures were counted from the two years before.", SIDE, end + 84, { size: TEXT });
+});
+</script>

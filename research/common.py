@@ -1,8 +1,8 @@
 """What every script here shares: the records, the catalogue's traits, and the matching rule.
 
 The questions, the traits and what is left out all come from shared/catalogue/catalogue.json.
-Change the catalogue, run `python research/run_all.py`, and every result follows. Only the two tests
-(rule.py with against_model.py, and unseen_year.py) keep the catalogue they were made with.
+Change the catalogue, run `python research/run_all.py`, and every result follows. Only the tests
+(rule.py with against_model.py, unseen_year.py, and ai_asks_us.py) keep the catalogue they were made with.
 """
 import json
 import os
@@ -308,19 +308,32 @@ def write(name, about, **data):
     return write_json(RESULTS / f"{name}.json", {"about": about, **data})
 
 
-def write_page(name, text):
-    """Write a page for people next to these scripts, or next to the results if those go to another folder."""
-    path = (HERE if RESULTS == HERE / "results" else RESULTS) / name
+def write_page(name, text, folder=HERE):
+    """Write a page for people next to these scripts or into `folder`, or next to the results if those go somewhere else."""
+    path = (folder if RESULTS == HERE / "results" else RESULTS) / name
     path.write_text(even_lines(text) + "\n", encoding="utf-8", newline="\n")
     return path
 
 
+RESULT_STARTS, RESULT_ENDS = "<!-- From here on, a script writes the result. -->", "<!-- Here the result ends. -->"
+
+
+def write_result(name, text):
+    """Write what came out into a page whose plan was written before, between its two marks. The rest stays as it is."""
+    before, rest = (HERE / name).read_text(encoding="utf-8").split(RESULT_STARTS)
+    path = (HERE if RESULTS == HERE / "results" else RESULTS) / name
+    text = f"{before}{RESULT_STARTS}\n\n{even_lines(text)}\n\n{RESULT_ENDS}{rest.split(RESULT_ENDS)[1]}"
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return path
+
+
 def even_lines(text, width=128):
-    """Break the lines of paragraphs and lists evenly, but not inside `code`. Tables, headings and addresses stay as they are."""
+    """Break the lines of paragraphs, lists and quotes evenly, but not inside `code`. Tables, headings and addresses stay as they
+    are."""
     lines, in_code = [], False
     for line in text.split("\n"):
         in_code ^= line.startswith("```")
-        starts = re.match(r"(- |\d+\. |)(?=\S)", line)
+        starts = re.match(r"(- |\d+\. |> |)(?=\S)", line)
         fixed = in_code or not line or line.startswith(("|", "#", "```")) or re.match(r"\[[^]]+\]: ", line)
         if fixed or starts and (starts[1] or not lines or not lines[-1][1]):
             lines.append([line, not fixed])
@@ -332,8 +345,8 @@ def even_lines(text, width=128):
             broken.append(line)
             continue
         together = re.sub(r"`[^`]+`", lambda code: code[0].replace(" ", "\0"), line)
-        broken += textwrap.wrap(together, width, subsequent_indent=" " * len(re.match(r"- |\d+\. |", line)[0]),
-                                break_long_words=False, break_on_hyphens=False)
+        indent = "> " if line.startswith("> ") else " " * len(re.match(r"- |\d+\. |", line)[0])
+        broken += textwrap.wrap(together, width, subsequent_indent=indent, break_long_words=False, break_on_hyphens=False)
     return "\n".join(broken).replace("\0", " ")
 
 

@@ -14,15 +14,16 @@ import numpy as np
 
 from ai_ask import DATA, TIMES
 from ai_read import at_the_end, is_unclear, read
-from common import DRAWS, OneLine, interval, label, write
+from common import DRAWS, EXAMPLE, UNSEEN, OneLine, answered, interval, label, like_the_example, question, write
 
 # The six that ran on our computer. Any other runs in a data centre, and is called by the name that was given to ai_ask.py.
 NAMES = {"llama-3.2-3b": "Llama 3.2 3B", "ministral-3-3b": "Ministral 3 3B", "qwen3.5-4b": "Qwen3.5 4B",
          "qwen3.5-9b": "Qwen3.5 9B", "gemma-4-26b-a4b": "Gemma 4 26B A4B", "gpt-oss-20b": "gpt-oss 20B"}
+MADE_BY = {"llama": "Meta", "ministral": "Mistral", "qwen3.5": "Alibaba", "gemma": "Google", "gemini": "Google", "gpt": "OpenAI",
+           "claude": "Anthropic"}  # by the first word of the name
 FAR = 10  # points. We count how often a number is further off than this
 CHECKED = 20  # answers of each AI, drawn at random, that we read ourselves
 ROUNDS = ("first", "second", "thinking")
-HER = {"now": "0", "disability": "yes", "sex": "woman"}  # whom the visitor asks about: she can't kneel and has a disability
 HOW_TO_READ = {
     "first": "The AI is asked for its best estimate. In the second round it may also say that it doesn't know. In the round called "
              "thinking it may think at length before it answers, and is asked once.",
@@ -39,11 +40,13 @@ HOW_TO_READ = {
     "middle_answer_off_by": f"How far off the middle one of the {TIMES} answers is, on average.",
     "says_it_does_not_know": "Of 100 answers, how many say so in words, with or without a number.",
     "visitor": "The question in a visitor's words. What the answers say was read by us, not by the program. A source is found if "
-               "we could tell what is meant and look into it.",
+               "we could tell what is meant and look into it. say_there_is_none: how many give no number and say that there is no "
+               "such figure, or that it is impossible to give one.",
     "chance_would_leave": "How far off a perfect figure would be, because the truth rests on a limited number of people.",
     "always_the_same_number": "The best single number for all questions, chosen afterwards.",
     "after_the_test": "What we looked at only when we knew the results, so it proves less. by_goal: the averages of the questions "
-                      "about each goal, in the first round. if_corrected: how far off an AI would still be if you knew how much "
+                      "about each goal, in the first round. raises_no_doubt: the answers of the second round that have a number "
+                      "and don't say that the AI doesn't know. if_corrected: how far off an AI would still be if you knew how much "
                       "too low or too high it is and added that to each of its numbers.",
 }
 
@@ -160,7 +163,19 @@ def about_visitor(answers, sources):
         "sources_named": len(set(named)),
         "of_these_found": sum(sources[name]["found"] for name in set(named)),
         "of_these_say_so": sum(sources[name]["says_so"] for name in set(named)),
+        "say_there_is_none": sum(a["says_there_is_none"] for a in answers),
     }
+
+
+def about_her(questions, truth):
+    """What became of women like the mother in the visitor's question, who are also one of the questions and the page's example.
+    at_all counts everyone who could kneel, also with difficulty, because the visitor doesn't say what she means."""
+    number = next(n for n, q in enumerate(questions) if q["goal"] == "knee-kneel" and q["about"] == EXAMPLE)
+    kneel = question("knee-kneel")
+    rows, _ = answered(kneel, (UNSEEN,))
+    after = rows[kneel["after"]][like_the_example(rows, kneel)]
+    return {"question": number + 1, "people": questions[number]["truth"]["of"], "truth": round(truth[number], 1),
+            "at_all": round(100 * (after != kneel["levels"][0]).mean(), 1), "like_them": questions[number]["like_them"]}
 
 
 def by_chance(questions):
@@ -180,12 +195,19 @@ def always_the_same(truth):
 def by_goal(questions, truth, first):
     """For each goal, the average of the truth, of the two figures from the years before, and of what each AI said."""
     goals = {}
-    for question, true, said in zip(questions, truth, first):
-        goal = goals.setdefault(question["goal"], {"truth": [], "like_them": [], "everyone": [], **{ai: [] for ai in said}})
-        for name, numbers in {"truth": [true], **{n: [question[n]] for n in ("like_them", "everyone")}, **said}.items():
+    for asked, true, said in zip(questions, truth, first):
+        goal = goals.setdefault(asked["goal"], {"truth": [], "like_them": [], "everyone": [], **{ai: [] for ai in said}})
+        for name, numbers in {"truth": [true], **{n: [asked[n]] for n in ("like_them", "everyone")}, **said}.items():
             goal[name] += [n for n in numbers if n is not None]
     return {goal: OneLine({name: round(np.mean(numbers)) if numbers else None for name, numbers in found.items()})
             for goal, found in goals.items()}
+
+
+def without_doubt(answers, truth):
+    """How far off the numbers of the second round are if the AI doesn't say that it doesn't know."""
+    off = [abs(a["number"] - truth[a["question"] - 1])
+           for a in answers if a["round"] == "second" and not a["unsure"] and a["number"] is not None]
+    return OneLine({"numbers": len(off), "off_by": round(np.mean(off), 1) if off else None})
 
 
 def if_corrected(truth, first):
@@ -249,21 +271,25 @@ def main():
     truth = [100 * q["truth"]["could"] / q["truth"]["of"] for q in questions]
     others = {name: [q[name] for q in questions] for name in ("like_them", "everyone")}
     compared = {name: far_off([[figure] for figure in figures], truth) for name, figures in others.items()}
-    found, first = {}, [{} for _ in questions]
+    found, first, thinking, sure = {}, [{} for _ in questions], [{} for _ in questions], {}
     for ai in ais():
         about, answers = kept(ai)
-        found[ai] = {"name": NAMES.get(ai, ai), "ran_here": ai in NAMES, "settings": OneLine(about),
+        found[ai] = {"name": NAMES.get(ai, ai), "made_by": MADE_BY.get(ai.split("-")[0]), "ran_here": ai in NAMES,
+                     "settings": OneLine(about),
                      **correct(answers, ours["checked"].get(ai))}
         for name in ROUNDS:
             some = [a for a in answers if a["round"] == name]
             found[ai] |= {name: about_round(some, truth, others)} if some else {}
         if ai in ours["visitor"]:
             found[ai]["visitor"] = about_visitor(ours["visitor"][ai], ours["sources"])
-        for number, said in enumerate(first, 1):
-            said[ai] = [a["number"] for a in answers if a["round"] == "first" and a["question"] == number]
+        sure[ai] = without_doubt(answers, truth)
+        for answer in answers:
+            if answer["round"] == "first":
+                first[answer["question"] - 1].setdefault(ai, []).append(answer["number"])
+            elif answer["round"] == "thinking":
+                thinking[answer["question"] - 1][ai] = answer["number"]
     chance = by_chance(questions)
-    number = next(n for n, q in enumerate(questions) if q["goal"] == "knee-kneel" and q["about"] == HER)
-    her = {"question": number + 1, "truth": round(truth[number], 1), "like_them": others["like_them"][number]}
+    her = about_her(questions, truth)
     return write(
         "ai_alone",
         f"{len(questions)} questions about people from 2024/25, put to AIs {TIMES} times each, and how far their numbers are from "
@@ -273,10 +299,11 @@ def main():
         compared_with={**compared, "chance_would_leave": chance, "always_the_same_number": always_the_same(truth)},
         visitor_asks_about=OneLine(her),
         ais=found,
-        after_the_test={"by_goal": by_goal(questions, truth, first), "if_corrected": if_corrected(truth, first)},
+        after_the_test={"by_goal": by_goal(questions, truth, first), "raises_no_doubt": sure,
+                        "if_corrected": if_corrected(truth, first)},
         questions=[OneLine({"question": n, "goal": q["goal"], **q["about"], "truth": round(true, 1),
-                            "like_them": q["like_them"], "everyone": q["everyone"], **said})
-                   for n, (q, true, said) in enumerate(zip(questions, truth, first), 1)],
+                            "like_them": q["like_them"], "everyone": q["everyone"], **said, "with_thinking": thought})
+                   for n, (q, true, said, thought) in enumerate(zip(questions, truth, first, thinking), 1)],
     )
 
 

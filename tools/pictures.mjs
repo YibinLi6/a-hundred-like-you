@@ -34,9 +34,11 @@ export const PICTURES = [
   // In the README.
   { name: "answer", width: 1280, height: 800, density: 2, most: 1000, to: "docs/pictures/answer.png" },
   { name: "who-asks-whom", width: 1600, height: 1600, most: 1000, to: "docs/pictures/who-asks-whom.png" },
+  { name: "without-us", width: 1600, height: 1330, most: 1000, to: "docs/pictures/without-us.png" },
   // Among hundreds of others, on Devpost and on YouTube.
   { name: "tile", width: 1200, height: 800, most: 1000 },
   { name: "video", width: 1280, height: 720, most: 1000 },
+  { name: "asking-us", width: 1800, height: 1200, most: 1000 },
 ];
 
 /** Takes the same picture again and again until nothing moves any more. */

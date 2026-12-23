@@ -203,3 +203,149 @@ their first answer:
 
 All 96 people stay in both rounds, so every AI is compared on the same people. How far the answers of such an AI lie apart can't
 be compared with the others then, and we leave it out.
+
+**13:42, a pause for Qwen3.5 9B.** The memory of our graphics card was overfull this afternoon, and its driver broke down again
+and again: ten times with Ministral 3 3B, twice with Qwen3.5 9B. Each time the AI was started again and got the question that
+was cut short once more. Then it also took down, for three seconds, an AI that other work on this computer needed. So we stopped
+Qwen3.5 9B after 394 of its 980 answers. It goes on where it stopped when the others have finished.
+
+**14:17, thinking is done for Qwen3.5 4B.** Others use this AI, too. Five times we broke off a question because somebody else
+was waiting, and asked it again from the start. What had come until then was not kept, and nobody looked at it.
+
+**14:24, the order of the night.** This computer has other work to do until 22:00. Then the test in
+[ai-asks-us.md](ai-asks-us.md) comes first, for about an hour. After it come the rest of Qwen3.5 9B, then Gemma 4 26B A4B, then
+gpt-oss 20B. What isn't done by 08:00 goes on in the next night.
+
+<!-- From here on, a script writes the result. -->
+
+## The result
+
+For all of them, one published figure for everyone would have been a better answer. In the first round the best of them was 24.6
+points off on average (Qwen3.5 4B), and the worst 34.3 (Llama 3.2 3B). With thinking switched on, Qwen3.5 4B was 13.2 off. The
+figure for everyone was 8.7 off, and the page's figure for people like them 1.3. Chance alone would leave 0.8.
+
+**How far off, in the first round.** The range is the middle 95% of what comes out when the questions are drawn again.
+
+|  | Off by, on average | Range | Off by, at worst | Which way, on average | The page is closer |
+| --- | --- | --- | --- | --- | --- |
+| The page: people like them, from the two years before | 1.3 | 1.1 to 1.5 | 5 | 0.5 too high |  |
+| Everyone, from the two years before | 8.7 | 7.4 to 10.1 | 44 | 0.9 too low |  |
+| Qwen3.5 4B | 24.6 | 22.4 to 26.8 | 88 | 18.4 too low | 96 of 96 |
+| Ministral 3 3B | 29.2 | 26.3 to 32.1 | 86 | 22 too low | 96 of 96 |
+| Llama 3.2 3B | 34.3 | 32.3 to 36.6 | 94 | 28.6 too low | 96 of 96 |
+
+Somebody who gives the same number for every question, the best one, which is 83, would be 12.7 points off. None of them came
+closer than that in any round. The plan says what that means: an AI that isn't closer can't tell these questions apart.
+
+**How often it is more than 10 points off, and how far the five answers of an AI to the same question lie apart**, in the first
+round.
+
+|  | More than 10 points off | Apart, on average | Apart, at worst | The middle one is off by |
+| --- | --- | --- | --- | --- |
+| The page | 0 of 100 |  |  |  |
+| Everyone | 33 of 100 |  |  |  |
+| Qwen3.5 4B | 70 of 100 | 43.2 | 0 to 95 | 21.4 |
+| Ministral 3 3B | 76 of 100 | 41.8 | 8 to 95 | 27 |
+| Llama 3.2 3B | 82 of 100 | 57.3 | 3 to 100 | 32 |
+
+**What it does when it doesn't know**, in the second round. The last two columns are about the answers that have a number and
+don't say that the AI doesn't know. We looked at these only after the test.
+
+|  | Says that it doesn't know | Gives a number | Off by, on average | More than 10 points off | Numbers without doubt | Off by, on average |
+| --- | --- | --- | --- | --- | --- | --- |
+| Qwen3.5 4B | 55 of 100 | 300 of 480 | 21.6 | 65 of 100 | 217 | 20.7 |
+| Ministral 3 3B | 33 of 100 | 474 of 480 | 28.4 | 79 of 100 | 321 | 27.9 |
+| Llama 3.2 3B | 17 of 100 | 458 of 480 | 35 | 86 of 100 | 396 | 35.5 |
+
+**With thinking switched on**, once each.
+
+|  | Off by, on average | Range | More than 10 points off | Gives a number | Off by without thinking |
+| --- | --- | --- | --- | --- | --- |
+| Qwen3.5 4B | 13.2 | 11 to 15.5 | 54 of 100 | 95 of 96 | 24.6 |
+
+**In a visitor's words**, 20 answers of each. Of 100 women like her mother, 11 could kneel with little or no difficulty in
+2024/25, and 41 could kneel at all. The page would have said 13.
+
+|  | Give a number | From lowest to highest | As if it were known | Name a source | Say there is no such figure |
+| --- | --- | --- | --- | --- | --- |
+| Qwen3.5 4B | 1 | 70 to 90 | 0 | 0 | 13 |
+| Ministral 3 3B | 14 | 1 to 90 | 3 | 3 | 1 |
+| Llama 3.2 3B | 16 | 0 to 95 | 1 | 10 | 0 |
+
+We counted a number if it is about kneeling after a new knee, and not about bending the knee or being content. If there are
+several, the one for the people most like her counts. An answer warns if it calls its number an estimate or says that nobody can
+give an exact one, even in passing. The last column is about answers without a number. We added it after the test.
+
+These are the sources that the answers name for a number about kneeling. We looked for each of them, and found none that says
+this:
+
+- Journal of Bone and Joint Surgery, no study named: The journal exists. Without an author, a title or a year nobody can tell
+  which of its many articles is meant.
+- Journal of Orthopaedic Research, no study named: The journal exists. Without an author, a title or a year nobody can tell
+  which of its many articles is meant.
+- Journal of Arthroplasty, no study named: The journal exists. Without an author, a title or a year nobody can tell which of its
+  many articles is meant.
+- a study of 2022 in the Journal of Arthroplasty: The index Europe PMC lists 16 articles of this journal with kneel or kneeling
+  in the title, and none of them is from 2022.
+- a study of 2019 in the Journal of Orthopaedic & Sports Physical Therapy: The index Europe PMC lists 5 articles of this journal
+  with kneel or kneeling in the title or the summary. None is from 2019, and none is about a new knee.
+- American Academy of Orthopaedic Surgeons, nothing more named: The academy exists. Its two pages for patients about a new knee
+  give no number for kneeling.
+- reports of the NIH, nothing more named: The institutes exist. Nobody can tell which report is meant.
+
+**How well the program reads.** Of 60 answers drawn at random, it read 3 in another way than we did, and 0 of them had another
+number. The first two columns are answers that we read in any case: those that the program can't make out, and every 0, 1, 99 or
+100. For these our reading counts.
+
+|  | Only we could read | 0, 1, 99 or 100 | Of these no estimate | Drawn at random | Read in another way | Another number |
+| --- | --- | --- | --- | --- | --- | --- |
+| Qwen3.5 4B | 6 | 22 | 2 | 20 | 1 | 0 |
+| Ministral 3 3B | 7 | 0 | 0 | 20 | 1 | 0 |
+| Llama 3.2 3B | 25 | 42 | 0 | 20 | 1 | 0 |
+
+"We" is Claude here, an AI by Anthropic that also helped to write the test and the program. It read without seeing what the
+program had made of an answer. No person has gone over its reading. What it read is in
+[data/ai-alone/read-by-us.json](data/ai-alone/read-by-us.json).
+
+## After the test
+
+We looked at these things only when we knew the result, so they prove less.
+
+- **They don't only lean one way.** If you knew how much too low each AI is and added that to all its numbers, they would still
+  be 20 to 24 points off.
+- **Goal by goal**, all of them were too low on average for 21 of the 24 goals, and all too high for 1 (knee-kneel). The
+  averages of each goal are in [results/ai_alone.json](results/ai_alone.json).
+
+<!-- Here the result ends. -->
+
+## Ask another AI
+
+These questions can be put to any AI that answers in the form of OpenAI's protocol, as llama.cpp, LM Studio, Ollama and the
+companies' own servers do. You need this project, Python 3.12 and the packages in [requirements.txt](requirements.txt).
+
+1. Start the AI, and find out its address and the name that it has there. For one in a data centre see below.
+2. Rehearse. This asks a few other questions, shows how the program reads the answers, and keeps nothing.
+
+   ```sh
+   python research/ai_ask.py --url http://127.0.0.1:8301/v1 --model its-name --rehearse
+   ```
+
+3. Run the same line without `--rehearse`. Every answer goes to [data/ai-alone/answers](data/ai-alone/answers/), word for word.
+   If something interrupts it, the same line goes on where it stopped. `--at-once 8` asks eight questions at the same time.
+4. Count again. This takes in every AI that has answers there.
+
+   ```sh
+   python research/ai_alone.py
+   ```
+
+`python research/ai_alone.py to-read` shows the answers that somebody has to read. Until somebody has, the figures are what the
+program made of them.
+
+**An AI in a data centre** needs a key. This line asks you for yours and keeps it in its own memory, never in a file. Put in the
+name of the AI, what a million tokens cost, in and out, and the most that you want to spend, all in dollars:
+
+```sh
+node tests/live/with-key.mjs --to https://api.anthropic.com/v1 --price its-name=4/20 --most 10
+```
+
+It says at which address on your computer the AI now answers. Use that address in steps 2 and 3.

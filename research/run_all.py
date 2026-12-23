@@ -1,4 +1,4 @@
-"""Makes every file in research/results, research/README.md and research/faults.md again, from the published records.
+"""Makes every file in research/results again, and every page that is written from them, from the published records.
 
     python research/run_all.py            everything
     python research/run_all.py tests      a part of it: tests, figures, hospitals or pages
@@ -17,6 +17,10 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 try:
     import against_model
     import age
+    import ai_alone
+    import ai_alone_page
+    import ai_asks_us
+    import ai_asks_us_page
     import alone
     import common
     import direct_counts
@@ -30,16 +34,17 @@ try:
     import watch_out
     import way_of_asking
     import who_answers
+    import without_us
     import years_together
 except ModuleNotFoundError as missing:
     sys.exit(f"Python can't find {missing.name}. Install what this needs, then try again:\n"
              "    python -m pip install -r research/requirements.txt")
 
 PARTS = {
-    "tests": [rule, against_model, unseen_year],
+    "tests": [rule, against_model, unseen_year, ai_alone, ai_asks_us],
     "figures": [direct_counts, years_together, than_before, age, alone, who_answers, quality],
     "hospitals": [way_of_asking, hospital_spread],
-    "pages": [watch_out, fault_report, readme],
+    "pages": [watch_out, fault_report, ai_alone_page, ai_asks_us_page, without_us, readme],
 }
 
 
