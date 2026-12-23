@@ -20,7 +20,7 @@ export const browser = await chromium.launch({ channel: "chrome" }).catch(() => 
  * :param expected: the errors in the console that belong to the test
  * :param strangers: other sites that the test answers for
  * :param before: called with the window before the page opens
- * :param whole: whether to wait for everything behind the first look
+ * :param whole: whether to wait for everything behind the first look, otherwise for nothing at all
  */
 export async function openPage(t, sites, {
   path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, ...options
@@ -49,7 +49,7 @@ export async function openPage(t, sites, {
   }
   await before(page);
   page.setDefaultTimeout(12_000);
-  await page.goto(`${sites.origins.main}/${path}`);
+  await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });
   if (whole) await ready(page);
   return page;
 }
