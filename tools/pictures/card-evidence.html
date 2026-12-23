@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- The link card of the evidence desk: a fair test, with everyone who took part. Some do it, the others are there to compare. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Link card of the evidence desk</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+:root { --ground: #FA7F46; --ink: #14121F; }
+h1 { font-size: 8.4vw; }
+</style>
+<body>
+<canvas></canvas>
+<h1>What might help, and<br>how sure is anyone?</h1>
+<script type="module">
+import { SCENES } from "/shared/crowd/draw.js";
+import { mixed, people, poster, rows } from "./poster.js";
+
+const COLOURS = { ...SCENES.kneel, ground: "#FA7F46", ink: "#14121F", dark: "#14121F", accent: "#F9C22E", wear: ["#FFF6E0", "#F9C22E", "#1F5FA8", "#1D1B2E"], bloom: ["#F9C22E", "#FFF6E0", "#1F5FA8"], leaf: "#125E39" };
+const KNEEL = ["kneelOne", "kneel", "kneelReach"], STAND = ["stand", "clasped", "bag", "look", "folded", "three", "akimbo", "behind"];
+
+poster((pen, { width, height, top }) => {
+  const size = (height - top) * .56, ground = height - size * .1, middle = width * .53;
+  people(pen, rows({ count: 30, left: -width * .02, right: middle - size * .1, ground, size, pitch: .46, deeper: .84, up: .3 }), (i) => ({ who: mixed(i), pose: KNEEL[i % 3], colours: COLOURS }));
+  people(pen, rows({ count: 30, left: middle + size * .34, right: width * 1.02, ground, size, pitch: .3, deeper: .84, up: .3 }), (i, { row }) => ({ who: mixed(i + 40), pose: STAND[(i * 5 + row) % STAND.length], facing: i % 2 ? "left" : "right", colours: COLOURS }));
+});
+</script>

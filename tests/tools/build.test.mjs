@@ -22,7 +22,7 @@ const SITES = {
   "main/index.html": "<!doctype html><title>Main</title>",
   "main/build.mjs": `import { writeFile } from "node:fs/promises";
     export default async ({ env, origins, root, out, catalogue, desks }) => writeFile(out + "/given.json", JSON.stringify({ env, evidence: origins.evidence, root, questions: catalogue.questions.length, desks: desks.length }));`,
-  "main/check/index.html": "<!doctype html><title>Check</title>",
+  "main/check/index.html": '<!doctype html><title>Check</title><meta property="og:url" content="./"><meta property="og:image" content="card.png">',
   "main/check/build.mjs": "export const numbers = [1, 2, 3];",
   "evidence/site.json": '{ "name": "evidence", "origin": "evidence", "shared": ["ui"] }',
   "evidence/cards.json": '{ "cards": [] }',
@@ -72,6 +72,11 @@ test("a site's build is told what the contract promises", { skip }, async () => 
   assert.ok(existsSync(inOut("desks-west-midlands", "rrj", "tables", "knee-kneel.bin")), "the desk's tables are there as well");
 });
 
+test("a page names its picture for a chat by its whole address", { skip }, () => {
+  const { main } = originsOf("prod");
+  assert.equal(read("main", "check", "index.html"), `<!doctype html><title>Check</title><meta property="og:url" content="${main}/check/"><meta property="og:image" content="${main}/check/card.png">`);
+});
+
 test("epoch.json names the files of the other sites by their hashes", { skip }, () => {
   const { regions, cards, desks } = JSON.parse(read("main", "epoch.json"));
   assert.equal(desks, sha256(inOut("main", "desks.json")));
@@ -96,11 +101,14 @@ test("a second build changes only what changed, and removes what is gone", { ski
 test("a strict build follows every link, once all sites are there", { skip }, async () => {
   assert.deepEqual((await run({ strict: true })).problems, ["recovery: card R07 has no source"]);
   rmSync(path.join(home, "sites", "recovery", "build.mjs"));
+  writeFileSync(path.join(home, "sites", "main", "check", "card.png"), "a picture");
   writeFileSync(path.join(home, "sites", "recovery", "index.html"), `<a href="cards.json">Cards</a> <a href="${originsOf("prod").evidence}/cards.json">Others</a>`);
   assert.deepEqual((await run()).problems, []);
   assert.deepEqual((await run({ strict: true })).problems, ["recovery/index.html asks for cards.json, which is not there"]);
   writeFileSync(path.join(home, "sites", "recovery", "cards.json"), '{ "cards": [] }');
   assert.deepEqual((await run({ strict: true })).problems, []);
+  rmSync(path.join(home, "sites", "main", "check", "card.png"));
+  assert.deepEqual((await run({ strict: true })).problems, [`main/check/index.html asks for ${originsOf("prod").main}/check/card.png, which is not there`]);
 });
 
 test("every region has a web address of its own", () => {
