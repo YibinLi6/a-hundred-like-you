@@ -3,11 +3,12 @@
 // online.
 
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { leavesOut } from "../../kit/lib/catalogue.js";
 import { besideChance } from "../../sites/desk/js/page/build/chance.mjs";
 import { countAgain } from "./helpers/count-again.mjs";
-import { buildSites, folderOf, NEEDS_DATA, openBrowser, readAll, readBuilt, readPage, readSources } from "./helpers/sites.mjs";
+import { buildSites, folderOf, NEEDS_DATA, openBrowser, PATIENCE, readAll, readBuilt, readPage, readSources } from "./helpers/sites.mjs";
 
 const NOTICE = "This desk was built from records NHS England publishes. The hospital does not run it and has not checked it.";
 const NO_VERDICT = "This is no ranking, and it says nothing about how good the care is. A difference can also come from who is operated on here, and from who answered.";
@@ -36,7 +37,7 @@ before(async () => {
   }
   regions = await readAll(browser, await Promise.all(sources.regions.map((region) => readPage(folderOf(region), "index.html"))), readRegion);
   again = await countAgain(sources.catalogue);
-}, { timeout: 180_000 });
+}, PATIENCE);
 after(() => browser?.close());
 
 function readDesk(document, text, texts) {
@@ -52,7 +53,7 @@ function readDesk(document, text, texts) {
   return {
     questions, missing, words: text(copy), title: document.title, h1: text(document.querySelector("h1")), label: text(document.querySelector(".who .t-label")),
     first: text(document.body.querySelector(":scope > :not(.skip)")?.firstElementChild), robots: document.querySelector("meta[name=robots]")?.content,
-    limits: texts(document, ".limits li"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
+    limits: texts(document, ".limits li"), unseen: document.querySelector(".limits li a").getAttribute("href"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
     lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"),
     ownDesk: { words: texts(document, ".own-desk p, .own-desk figcaption"), drawn: { ...document.querySelector(".own-desk .hundred").dataset }, early: document.querySelector(".own-desk").matches(":has(~ .joint)") },
     tell: [...document.querySelectorAll(".tell")].map((node) => ({ words: text(node), goesTo: node.querySelector("a").getAttribute("href"), asks: node.querySelector("a").dataset.epoch })),
@@ -78,6 +79,15 @@ test("every desk says at the top who runs it, and asks search engines to leave i
     assert.equal(page.robots, "noindex", code);
     assert.ok(page.limits.includes("It is what happened to other people, not a forecast for you."), code);
     assert.ok(page.check.some((href) => href.endsWith("/check/")), `${code} does not lead to the check`);
+  }
+});
+
+test("every desk says how few of those operated on are in the records, and leads to what we know about the others", when, async () => {
+  const { text } = sources.facts["counted-share"], check = await readFile(new URL("../../sites/main/check/index.html", import.meta.url), "utf8");
+  assert.ok(check.includes('id="unseen"'), "the check page has no such part");
+  for (const { code, page } of desks) {
+    assert.ok(page.limits.includes(`Across England, ${text} people with a first operation are in the records. The others did not answer both times, or could not be matched to their hospital record. What we know about them`), `${code}: ${page.limits.join(" ")}`);
+    assert.ok(page.unseen.endsWith("/check/#unseen"), `${code}: ${page.unseen}`);
   }
 });
 

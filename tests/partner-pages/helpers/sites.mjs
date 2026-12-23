@@ -14,6 +14,9 @@ import { NEEDS_DATA } from "../../count/world.mjs";
 /** Why there are no hospital desks here, or false. The evidence desk and the recovery desk need no records. */
 export { NEEDS_DATA };
 
+/** For what has to be ready before the tests. That takes seconds, but minutes on a computer that is busy with other things. */
+export const PATIENCE = { timeout: 1_200_000 };
+
 /** The name of the folder that the site of a region is built into. */
 export const folderOf = (region) => `desks-${region}`;
 

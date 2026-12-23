@@ -52,24 +52,27 @@ export function deskPage({ desk, region, catalogue, facts, all, reason, formMatt
     // Where the hospital has no figures of its own, there is little else to say about it.
     first: !speaks && ownDesk,
     joints: joints.map((joint) => jointPart({ joint, desk, catalogue, facts, reason, formMatters })),
-    limits: limits({ all, speaks, compared: speaks && !reason }).map((limit) => html`<li>${bound(limit)}</li>`),
+    limits: limits({ all, speaks, compared: speaks && !reason, facts, main }),
     last: speaks && ownDesk,
     ways: waysPart({ facts, main, open: OPEN }),
   };
 }
 
 /** What stands at the end about the figures: those of this hospital, or only England's. */
-function limits({ all, speaks, compared }) {
+function limits({ all, speaks, compared, facts, main }) {
+  const say = (text, link) => html`<li>${bound(text)}${link && html` ${link}`}</li>`;
   return [
-    "It is what happened to other people, not a forecast for you.",
-    speaks && "Hospitals can also differ in how the forms were filled in, and in things about people that the forms don't ask.",
-    "Only people who answered both times are counted. Those who did badly may have answered less, or more. We can't tell.",
-    "It is about six months after the operation. Many people go on improving after that.",
-    "Only operations paid for by the NHS are in the records.",
-    speaks && "The number of people is rounded to the nearest five. A figure from fewer than 30 people is not shown.",
-    compared && "We say that chance hardly explains a difference only where it would put no more than 2 of 1,000 hospitals so far out. Statisticians take such a wide limit when they look at many hospitals together, because chance puts some outside a narrow one.",
-    compared && `Of the ${grouped(all.figures)} figures we compare on all our desks, ${grouped(all.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(all.byChance))} there. So some differences are real, and these figures can't say what they come from.`,
-  ].filter(Boolean);
+    say("It is what happened to other people, not a forecast for you."),
+    speaks && say("Hospitals can also differ in how the forms were filled in, and in things about people that the forms don't ask."),
+    say("Only people who answered both times are counted. Those who did badly may have answered less, or more. We can't tell."),
+    say(`Across England, ${facts["counted-share"].text} people with a first operation are in the records. The others did not answer both times, or could not be matched to their hospital record.`,
+      html`<a href="${main}/check/#unseen">What we know about them</a>`),
+    say("It is about six months after the operation. Many people go on improving after that."),
+    say("Only operations paid for by the NHS are in the records."),
+    speaks && say("The number of people is rounded to the nearest five. A figure from fewer than 30 people is not shown."),
+    compared && say("We say that chance hardly explains a difference only where it would put no more than 2 of 1,000 hospitals so far out. Statisticians take such a wide limit when they look at many hospitals together, because chance puts some outside a narrow one."),
+    compared && say(`Of the ${grouped(all.figures)} figures we compare on all our desks, ${grouped(all.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(all.byChance))} there. So some differences are real, and these figures can't say what they come from.`),
+  ];
 }
 
 /** How many people answered: the largest number behind any figure for the joint. */

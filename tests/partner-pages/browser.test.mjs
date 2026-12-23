@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { gzipSync } from "node:zlib";
-import { NEEDS_DATA, openBrowser, openSites, readSources } from "./helpers/sites.mjs";
+import { NEEDS_DATA, openBrowser, openSites, PATIENCE, readSources } from "./helpers/sites.mjs";
 
 const WIDE = { width: 1440, height: 900 }, TABLET = { width: 1024, height: 768 }, PHONE = { width: 390, height: 844 };
 /** The smallest phone, and a wide screen on which somebody has enlarged everything four times. */
@@ -22,7 +22,12 @@ const PAGES = {
   "a region": ["desks-london", "/"],
 };
 /** Pages for single tests. The last two ask our desks: a site that is not ours, and our own main page. */
-const MORE = { "a hospital with wide ranges": ["desks-south-east", "/nt418/"], "another site": ["stranger", "/"], "our main page": ["main", "/"] };
+const MORE = {
+  "a hospital with wide ranges": ["desks-south-east", "/nt418/"],
+  "a hospital with a long word in its name": ["desks-south-east", "/rxq/"],
+  "another site": ["stranger", "/"],
+  "our main page": ["main", "/"],
+};
 /** The pages of the hospitals and the regions, and our main page, can only be built from the records. */
 const FROM_RECORDS = { skip: NEEDS_DATA };
 const isRegions = (name) => PAGES[name][0].startsWith("desks-");
@@ -37,7 +42,7 @@ let browser, sites;
 before(async () => {
   sites = await openSites();
   browser = await openBrowser();
-}, { timeout: 300_000 });
+}, PATIENCE);
 after(async () => {
   await browser?.close();
   await sites?.close();
@@ -144,6 +149,11 @@ test("figures that are too wide for one line stand below each other on a phone",
     assert.deepEqual(await page.evaluate(cutOff), []);
   });
 });
+
+test("the longest word in a hospital's name has room on the smallest phone", FROM_RECORDS, () => visit("a hospital with a long word in its name", NARROW, async (page) => {
+  assert.match(await page.locator("h1").textContent(), /Buckinghamshire/);
+  assert.deepEqual(await page.evaluate(brokenWords), []);
+}));
 
 /** Runs in the page. Words that begin or end outside of it. The names on a map count, too: they show when somebody points at a patch. */
 function cutOff() {
