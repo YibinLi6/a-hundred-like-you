@@ -114,6 +114,19 @@ test("an empty message, and one while the guide is busy, get a sentence", async 
   assert.equal(agents.busy, false);
 });
 
+test("the page only asks them to keep what fits when it found something new", async () => {
+  const words = "Quiero volver a arrodillarme en el jardín. Me van a operar de la rodilla.";
+  const { visit, agents, send } = newVisit();
+  assert.match((await send(words)).text, /^No hay ninguna IA .+ Quédese con lo que sea correcto/);
+  const again = await send(words);
+  assert.match(again.text, /^No hay ninguna IA /);
+  assert.doesNotMatch(again.text, /Quédese/);
+  assert.equal(visit.goals.length, 1);
+  // The same when an AI failed after its words had already led to a goal.
+  assert.match(await agents.withoutAi(words, "late"), /^He buscado palabras clave .+ nada nuevo\.$/);
+  assert.match(await agents.withoutAi(`${words} Y quiero dormir toda la noche sin dolor.`, "late"), /^He buscado palabras clave en lo que ha escrito\. Quédese/);
+});
+
 test("the visitor can stop while the page still looks for signs", async () => {
   const { agents } = newVisit();
   const sending = agents.send("Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.");

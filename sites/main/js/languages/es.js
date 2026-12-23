@@ -63,7 +63,7 @@ export default {
   compared: (n, could, all) => `${n} de cada 100 personas que empezaron como usted ${could}. Entre todas las personas fueron ${all} de cada 100.`,
 
   between: [", ", ", y ", "."],
-  thanBefore: ["para {n} de cada 100 fue mejor que antes de la operación", "para {n} fue igual", "para {n} fue peor", "para {n} de cada 100 fue igual que antes de la operación"],
+  thanBefore: ["para {n} de cada 100 fue mejor que antes de la operación", "para {n} fue igual", "para {n} fue peor", "para {n} de cada 100 fue igual que antes de la operación", "para nadie fue peor"],
 
   within: (usual, low, high) => `Eso entra en lo que hace el azar: ${usual}, y solo por azar un hospital con tantas respuestas queda entre ${low} y ${high}.`,
   outside: (usual, low, high) => `Eso queda un poco fuera de lo que suele hacer el azar: ${usual}, y solo por azar la mayoría de los hospitales con tantas respuestas quedan entre ${low} y ${high}, aunque no todos.`,
@@ -92,13 +92,30 @@ export default {
   noAnswer: (site) => `Ese sitio no ha respondido, así que no sé qué diría. Inténtelo de nuevo dentro de un momento o abra usted mismo su página: ${site}.`,
   noHospital: "No ha elegido ningún hospital, así que no se ha preguntado a nadie. Vuelva a preguntármelo cuando quiera elegir uno.",
 
+  desks: { evidence: "El mostrador de estudios", recovery: "El mostrador de recuperación", hospital: (place) => `El mostrador de ${place}` },
+  says: (site) => `${site} dice:`,
+  othersSay: (site) => `${site}, una página que no es nuestra, dice:`,
+  nothingThere: (site) => `${site} no tiene nada sobre esto.`,
+  noCard: (site, card) => `${site} no tiene ninguna ficha sobre esto. La más cercana es ${card}.`,
+
+  whenIsIt: "¿En qué mes es la operación?",
+  whichMonth: "¿A qué mes se refiere?",
+  byThen: (planned, then) => `Después de una operación en ${planned}, eso es ${then}.`,
+  askAgain: { knee: "¿Cuándo se puede probar a arrodillarse con una rodilla nueva?", hip: "¿Cuándo se puede volver a trabajar en el jardín con una cadera nueva?" },
+
   helpNow: "Si alguien está en peligro ahora mismo, llame al 999 (fuera del Reino Unido, a su número de emergencias), o al 111 si no está seguro. Si necesita hablar con alguien, llame a Samaritans, 116 123, gratis, de día y de noche.",
   whatThisIs: "Esta página muestra cómo les fue a personas de Inglaterra que recibieron una cadera o una rodilla nueva. Dígame qué quiere volver a poder hacer y vea cuántas de 100 personas como usted podían hacerlo.",
   whereFrom: "El NHS de Inglaterra hizo las mismas preguntas antes de la primera prótesis de cadera o de rodilla y unos seis meses después. NHS England publica las respuestas sin nombres, y esta página las cuenta: operaciones de abril de 2022 a marzo de 2025.",
   whoseIsIt: "Esto no es el NHS: es una página independiente, y ningún hospital la gestiona ni la ha revisado. Cuenta las respuestas que los pacientes dieron al NHS y no vende nada.",
   whoAmI: "Soy un programa de ordenador, una IA, no una persona ni un médico. Puedo mostrarle cómo les fue a otras personas y ayudarle a escribir las preguntas para su cirujano.",
   whoSees: "La IA lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página, y le pregunto antes de enviar algo a otro sitio web.",
+  aboutDesks: "Cada mostrador es una pequeña página nuestra que habla por las personas operadas en un hospital. Cuando usted mira un objetivo, todos cuentan juntos.",
   slow: "La IA va lenta en este momento, así que me he guiado por las palabras que conozco.",
+  noAi: "No hay ninguna IA configurada, así que he comparado sus palabras una a una. Puede que se me haya escapado algo.",
+  byWords: "He buscado palabras clave en lo que ha escrito.",
+  keepRest: "Quédese con lo que sea correcto y quite lo demás.",
+  nothingNew: "He buscado palabras clave en lo que ha escrito y no he encontrado nada nuevo.",
+  noGoal: "No he encontrado ningún objetivo en eso. Toque lo que le importa o dígalo con otras palabras.",
   nobodyCounted: "Nadie contó eso aquí. Su cirujano puede decirle cuál es el riesgo para alguien con su salud.",
   notOurs: "Eso lo deciden usted y su cirujano. Esta página solo muestra cómo les fue a otras personas.",
   noRanking: "Esta página no sabe nada de cirujanos concretos y no clasifica hospitales. Dígame cuál es su hospital y puedo preguntar cómo les fue a las personas operadas allí.",
@@ -119,6 +136,8 @@ export default {
   thereAlready: "Eso ya está en la página.",
   tapFirst: "Responda primero a las preguntas sobre usted en la página, tocando las respuestas. Esas respuestas nunca salen de esta página.",
   sheetReady: "Su hoja está en la página. Léala, cambie lo que quiera e imprímala.",
+  whatAgain: "¿Qué quiere volver a poder hacer?",
+  whatNext: "Puede mirar otro objetivo, preguntarme qué ayuda o cómo fue en su hospital, o pedir una hoja para su cita.",
 
   askGoal: "¿Qué podría hacer que esto sea más o menos probable en mi caso?",
   askHospital: "¿Cómo les fue en esto a las personas como yo que operaron aquí?",

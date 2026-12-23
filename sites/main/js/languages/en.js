@@ -23,9 +23,10 @@ export default {
   compared: (n, could, all) => `${n} of 100 people like you ${could}. Of everyone, it was ${all} of 100.`,
 
   between: [", ", ", and ", "."], // what stands between clauses, before the last one, and at the end
-  // For how many it was better than before the operation, the same, and worse. The last one is for
-  // somebody who had nothing to gain, so that it starts with those who stayed the same.
-  thanBefore: ["for {n} of 100 it was better than before the operation", "for {n} it was the same", "for {n} it was worse", "for {n} of 100 it was the same as before the operation"],
+  // For how many it was better than before the operation, the same, and worse. The fourth is for somebody
+  // who had nothing to gain, so that it starts with those who stayed the same. The last is for when it was
+  // worse for nobody.
+  thanBefore: ["for {n} of 100 it was better than before the operation", "for {n} it was the same", "for {n} it was worse", "for {n} of 100 it was the same as before the operation", "for nobody was it worse"],
 
   // How one hospital's figure lies next to what chance does, as on the page of its desk.
   within: (usual, low, high) => `That is within what chance does: ${usual}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
@@ -58,13 +59,33 @@ export default {
   noAnswer: (site) => `${site} did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself.`,
   noHospital: "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.",
 
+  // The desks, as captions call them, and what they or somebody else's website say. card is a title with
+  // its reference.
+  desks: { evidence: "The evidence desk", recovery: "The recovery desk", hospital: (place) => `The desk for ${place}` },
+  says: (site) => `${site} says:`,
+  othersSay: (site) => `${site}, somebody else's website, says:`,
+  nothingThere: (site) => `${site} has nothing on this.`,
+  noCard: (site, card) => `${site} has no card on this. The closest is ${card}.`,
+
+  // What to sow depends on the month, and the month on when somebody may kneel or work in the garden again.
+  whenIsIt: "In which month is the operation?",
+  whichMonth: "Which month do you mean?",
+  byThen: (planned, then) => `After an operation in ${planned}, that is ${then}.`,
+  askAgain: { knee: "When can people try kneeling on a new knee?", hip: "When can people do gardening again with a new hip?" },
+
   helpNow: "If anyone is in danger right now, call 999 (outside the UK, your own emergency number), or 111 if you are not sure. If you need someone to talk to, call Samaritans on 116 123, free, day and night.",
   whatThisIs: "This page shows how it went for people in England who had a new hip or knee. Tell me what you want to be able to do again, and see how many of 100 people like you could.",
   whereFrom: "The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and this page counts them: operations from April 2022 to March 2025.",
   whoseIsIt: "This is not the NHS: it is an independent page, and no hospital runs it or has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
   whoAmI: "I am a computer program, an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
   whoSees: "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
+  aboutDesks: "Each desk is a small website of ours that speaks for the people operated on at one hospital. When you look at a goal, they all count together.",
   slow: "The AI is slow right now, so I went by the words I know.",
+  noAi: "No AI is set up, so I matched your words one by one. I may have missed something.",
+  byWords: "I looked for key words in what you wrote.",
+  keepRest: "Please keep what fits and drop the rest.",
+  nothingNew: "I looked for key words in what you wrote and found nothing new.",
+  noGoal: "I found no goal in that. Please tap what matters to you, or say it in other words.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
   notOurs: "That is for you and your surgeon to decide. This page only shows how it went for others.",
   noRanking: "This page knows nothing about single surgeons, and it ranks no hospitals. Tell me which hospital is yours, and I can ask how it went for people operated on there.",
@@ -85,6 +106,8 @@ export default {
   thereAlready: "That is on the page already.",
   tapFirst: "Please answer the questions about you on the page first, by tapping. Those answers never leave this page.",
   sheetReady: "Your sheet is on the page. Read it, change what you like, and print it.",
+  whatAgain: "What do you want to be able to do again?",
+  whatNext: "You can look at another goal, ask me what helps or how it went at your hospital, or have a sheet written for your appointment.",
 
   askGoal: "What could make this more or less likely for me?",
   askHospital: "How did this go for people like me that you operated on here?",

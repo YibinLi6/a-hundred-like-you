@@ -50,6 +50,12 @@ const OTHERS = {
 // How the age mattered, where it did.
 const FEWER = { young: "poniżej 60 lat ta liczba była trochę niższa", old: "od 80 lat ta liczba była trochę niższa" };
 
+// "w marcu", for an operation in a month. The months as they are called: "marzec".
+const IN_MONTH = {
+  styczeń: "w styczniu", luty: "w lutym", marzec: "w marcu", kwiecień: "w kwietniu", maj: "w maju", czerwiec: "w czerwcu",
+  lipiec: "w lipcu", sierpień: "w sierpniu", wrzesień: "we wrześniu", październik: "w październiku", listopad: "w listopadzie", grudzień: "w grudniu",
+};
+
 export default {
   label: { knee: "Endoproteza kolana", hip: "Endoproteza biodra" },
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
@@ -63,7 +69,7 @@ export default {
   compared: (n, could, all) => `${n} na 100 osób, które zaczynały w podobnej sytuacji, ${could}. Wśród wszystkich było to ${all} na 100.`,
 
   between: [", ", ", a ", "."],
-  thanBefore: ["u {n} na 100 było lepiej niż przed operacją", "u {n} było tak samo", "u {n} było gorzej", "u {n} na 100 było tak samo jak przed operacją"],
+  thanBefore: ["u {n} na 100 było lepiej niż przed operacją", "u {n} było tak samo", "u {n} było gorzej", "u {n} na 100 było tak samo jak przed operacją", "u nikogo nie było gorzej"],
 
   within: (usual, low, high) => `To mieści się w tym, co robi przypadek: ${usual}, a samym przypadkiem szpital z tyloma odpowiedziami wypada między ${low} a ${high}.`,
   outside: (usual, low, high) => `To jest trochę poza tym, co zwykle robi przypadek: ${usual}, a samym przypadkiem większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}, ale nie wszystkie.`,
@@ -92,13 +98,30 @@ export default {
   noAnswer: (site) => `Ta strona nie odpowiedziała, więc nie wiem, co by powiedziała. Proszę spróbować za chwilę albo samodzielnie ją otworzyć: ${site}.`,
   noHospital: "Nie wybrano szpitala, więc nikogo nie zapytano. Proszę zapytać mnie jeszcze raz, gdy będzie wiadomo, który wybrać.",
 
+  desks: { evidence: "Punkt informacji o badaniach", recovery: "Punkt informacji o rekonwalescencji", hospital: (place) => `Punkt informacji dla szpitala ${place}` },
+  says: (site) => `${site} podaje:`,
+  othersSay: (site) => `${site}, strona, która nie jest nasza, podaje:`,
+  nothingThere: (site) => `${site} nie ma nic na ten temat.`,
+  noCard: (site, card) => `${site} nie ma karty na ten temat. Najbliższa to ${card}.`,
+
+  whenIsIt: "W którym miesiącu jest operacja?",
+  whichMonth: "O który miesiąc chodzi?",
+  byThen: (planned, then) => `Po operacji ${IN_MONTH[planned] ?? planned} będzie to ${then}.`,
+  askAgain: { knee: "Kiedy można spróbować klękać na nowym kolanie?", hip: "Kiedy z nowym biodrem można znów pracować w ogrodzie?" },
+
   helpNow: "Jeśli ktoś jest teraz w niebezpieczeństwie, proszę zadzwonić pod 999 (poza Wielką Brytanią pod swój numer alarmowy) albo pod 111, jeśli nie ma pewności. Jeśli potrzebuje Pan lub Pani z kimś porozmawiać, Samaritans odbierają pod 116 123, bezpłatnie, w dzień i w nocy.",
   whatThisIs: "Ta strona pokazuje, jak było u osób w Anglii, które dostały nowe biodro lub kolano. Proszę napisać, co ma znów być możliwe, a strona pokaże, ile na 100 podobnych osób mogło to robić.",
   whereFrom: "NHS w Anglii zadawał te same pytania przed pierwszą protezą biodra lub kolana i około sześciu miesięcy po niej. NHS England publikuje odpowiedzi bez nazwisk, a ta strona je liczy: operacje od kwietnia 2022 do marca 2025.",
   whoseIsIt: "To nie jest NHS: to niezależna strona, której nie prowadzi ani nie sprawdził żaden szpital. Liczy odpowiedzi, które pacjenci dali NHS, i niczego nie sprzedaje.",
   whoAmI: "Jestem programem komputerowym, sztuczną inteligencją, nie człowiekiem i nie lekarzem. Mogę pokazać, jak było u innych, i pomóc zapisać pytania do chirurga.",
   whoSees: "AI czyta wpisany tekst i cele z listy. Odpowiedzi o sobie nigdy nie opuszczają tej strony, a zanim coś trafi na inną stronę, najpierw zapytam.",
+  aboutDesks: "Każdy punkt informacji to nasza mała strona, która mówi w imieniu osób operowanych w jednym szpitalu. Gdy otwiera się cel, wszystkie liczą razem.",
   slow: "AI działa teraz wolno, więc kieruję się słowami, które rozpoznaję.",
+  noAi: "Nie ustawiono żadnej AI, więc porównuję wpisane słowa jedno po drugim. Coś mogło mi umknąć.",
+  byWords: "Wpisany tekst został przeszukany pod kątem słów kluczowych.",
+  keepRest: "Proszę zostawić to, co pasuje, i usunąć resztę.",
+  nothingNew: "W tekście nie ma nowych słów kluczowych.",
+  noGoal: "Nie znajduję w tym celu. Proszę dotknąć tego, co ważne, albo napisać to innymi słowami.",
   nobodyCounted: "Tego nikt tu nie policzył. Chirurg może powiedzieć, jakie jest ryzyko przy takim stanie zdrowia.",
   notOurs: "O tym decyduje pacjent razem z chirurgiem. Ta strona pokazuje tylko, jak było u innych.",
   noRanking: "Ta strona nic nie wie o poszczególnych chirurgach i nie układa rankingu szpitali. Proszę podać swój szpital, a mogę zapytać, jak poszło osobom tam operowanym.",
@@ -119,6 +142,8 @@ export default {
   thereAlready: "To już jest na stronie.",
   tapFirst: "Proszę najpierw odpowiedzieć na pytania o sobie na stronie, klikając odpowiedzi. Te odpowiedzi nigdy nie opuszczają strony.",
   sheetReady: "Kartka z pytaniami jest na stronie. Proszę ją przeczytać, zmienić, co trzeba, i wydrukować.",
+  whatAgain: "Co ma znów być możliwe?",
+  whatNext: "Można obejrzeć inny cel, zapytać mnie, co pomaga albo jak było w danym szpitalu, lub poprosić o kartkę z pytaniami na wizytę.",
 
   askGoal: "Co mogłoby sprawić, że w moim przypadku będzie to bardziej lub mniej prawdopodobne?",
   askHospital: "Jak to było u osób takich jak ja, które były tu operowane?",

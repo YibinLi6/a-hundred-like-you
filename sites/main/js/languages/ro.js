@@ -63,7 +63,7 @@ export default {
   compared: (n, could, all) => `Din 100 de oameni care au pornit ca dumneavoastră, ${n} ${could}. Din toți oamenii au fost ${all} din 100.`,
 
   between: [", ", ", iar ", "."],
-  thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație"],
+  thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație", "pentru nimeni nu a fost mai rău"],
 
   within: (usual, low, high) => `Asta intră în ce face întâmplarea: ${usual}, iar numai din întâmplare un spital cu atâtea răspunsuri ajunge între ${low} și ${high}.`,
   outside: (usual, low, high) => `Asta este puțin în afara a ce face de obicei întâmplarea: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}, dar nu toate.`,
@@ -92,13 +92,30 @@ export default {
   noAnswer: (site) => `Acel site nu a răspuns, așa că nu știu ce ar spune. Încercați din nou peste puțin timp sau deschideți singur pagina lui: ${site}.`,
   noHospital: "Nu ați ales niciun spital, așa că nu a fost întrebat nimeni. Întrebați-mă din nou când vreți să alegeți unul.",
 
+  desks: { evidence: "Punctul de informare despre studii", recovery: "Punctul de informare despre recuperare", hospital: (place) => `Punctul de informare pentru ${place}` },
+  says: (site) => `${site} spune:`,
+  othersSay: (site) => `${site}, un site care nu este al nostru, spune:`,
+  nothingThere: (site) => `${site} nu are nimic despre asta.`,
+  noCard: (site, card) => `${site} nu are nicio fișă despre asta. Cea mai apropiată este ${card}.`,
+
+  whenIsIt: "În ce lună este operația?",
+  whichMonth: "La ce lună vă referiți?",
+  byThen: (planned, then) => `După o operație în ${planned}, asta înseamnă ${then}.`,
+  askAgain: { knee: "Când se poate încerca îngenuncherea cu un genunchi nou?", hip: "Când se poate lucra din nou în grădină cu un șold nou?" },
+
   helpNow: "Dacă cineva este în pericol acum, sunați la 999 (în afara Regatului Unit, la numărul dumneavoastră de urgență) sau la 111 dacă nu sunteți sigur. Dacă aveți nevoie să vorbiți cu cineva, sunați la Samaritans, 116 123, gratuit, zi și noapte.",
   whatThisIs: "Pagina aceasta arată cum a fost pentru oameni din Anglia care au primit un șold sau un genunchi nou. Spuneți-mi ce ați vrea să puteți face din nou și vedeți câți din 100 de oameni ca dumneavoastră puteau.",
   whereFrom: "În Anglia, NHS a pus aceleași întrebări înainte de prima proteză de șold sau de genunchi și la aproximativ șase luni după. NHS England publică răspunsurile fără nume, iar pagina aceasta le numără: operații din aprilie 2022 până în martie 2025.",
   whoseIsIt: "Acesta nu este NHS: este o pagină independentă, pe care niciun spital nu o administrează și nu a verificat-o. Numără răspunsurile pe care pacienții le-au dat NHS-ului și nu vinde nimic.",
   whoAmI: "Sunt un program de calculator, o inteligență artificială, nu o persoană și nici medic. Vă pot arăta cum a fost pentru alții și vă pot ajuta să scrieți întrebările pentru chirurg.",
   whoSees: "AI-ul citește ce scrieți și obiectivele din lista dumneavoastră. Răspunsurile despre dumneavoastră nu părăsesc niciodată această pagină, iar înainte să trimit ceva către alt site vă întreb.",
+  aboutDesks: "Fiecare punct de informare este un mic site al nostru care vorbește pentru oamenii operați la un spital. Când vă uitați la un obiectiv, numără toate împreună.",
   slow: "AI-ul este lent acum, așa că am căutat după cuvintele pe care le cunosc.",
+  noAi: "Nu este configurat niciun AI, așa că am comparat cuvintele dumneavoastră unul câte unul. Este posibil să-mi fi scăpat ceva.",
+  byWords: "Am căutat cuvinte-cheie în ce ați scris.",
+  keepRest: "Păstrați ce se potrivește și scoateți restul.",
+  nothingNew: "Am căutat cuvinte-cheie în ce ați scris și nu am găsit nimic nou.",
+  noGoal: "Nu am găsit niciun obiectiv în asta. Atingeți ce este important pentru dumneavoastră sau spuneți cu alte cuvinte.",
   nobodyCounted: "Nimeni nu a numărat asta aici. Chirurgul vă poate spune care este riscul pentru cineva cu sănătatea dumneavoastră.",
   notOurs: "Asta decideți dumneavoastră împreună cu chirurgul. Pagina aceasta arată doar cum a fost pentru alții.",
   noRanking: "Această pagină nu știe nimic despre un anumit chirurg și nu face un clasament al spitalelor. Spuneți-mi care este spitalul dumneavoastră și pot întreba cum a fost pentru persoanele operate acolo.",
@@ -119,6 +136,8 @@ export default {
   thereAlready: "Este deja pe pagină.",
   tapFirst: "Răspundeți mai întâi la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile. Acele răspunsuri nu părăsesc niciodată pagina.",
   sheetReady: "Foaia dumneavoastră este pe pagină. Citiți-o, schimbați ce doriți și tipăriți-o.",
+  whatAgain: "Ce ați vrea să puteți face din nou?",
+  whatNext: "Puteți să vă uitați la alt obiectiv, să mă întrebați ce ajută sau cum a fost la spitalul dumneavoastră, ori să cereți o foaie pentru programare.",
 
   askGoal: "Ce ar putea face ca acest lucru să fie mai mult sau mai puțin probabil pentru mine?",
   askHospital: "Cum a fost cu acest lucru pentru oamenii ca mine pe care i-ați operat aici?",

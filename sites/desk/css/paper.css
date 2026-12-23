@@ -18,11 +18,9 @@ main { display: flow-root; padding-bottom: var(--bar, 0px); overflow-x: clip; }
 .figures { flex: 1 1 34rem; display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; }
 /* The words stand next to the big number, in one line or two. */
 .figures span { flex: none; display: grid; grid-template-columns: auto minmax(0, max-content); gap: 0 .5rem; justify-content: start; align-items: baseline; line-height: 1.25; }
-/* "Over 99" and "84 to 100" often have no room beside each other. Then the second goes below the first. */
+/* Two figures often have no room beside each other. Then the second goes below the first. */
 .figures span + span { flex: 1 1 20rem; }
 .figures b { font: 640 2.75rem/1 var(--display); letter-spacing: -.03em; white-space: nowrap; }
-/* The same colour as the field in the picture, so that one explains the other. */
-.figures .range { margin: -.2rem 0; padding: .1rem .4rem .2rem; background: #F9C22E; }
 
 /* --- A hundred people in a line --------------------------------------------------------------------
    The hundredth stands at the right edge, so other figures can be marked along the line. How deep they
@@ -56,6 +54,7 @@ main { display: flow-root; padding-bottom: var(--bar, 0px); overflow-x: clip; }
 
 /* Below this the hundred stand four deep. */
 @media (max-width: 46rem) {
+  :root { --above: 4rem; }
   .hundred { --rows: 4; aspect-ratio: 100 / 53.7; margin: 3rem 0 1rem; }
   .ways .hundred { --rows: 2; aspect-ratio: 10 / 4.4; margin: 2rem 0 0; }
   .figures { gap: 1rem 1.5rem; }
@@ -63,11 +62,10 @@ main { display: flow-root; padding-bottom: var(--bar, 0px); overflow-x: clip; }
   .figures span:first-child { min-width: 6rem; }
   .figures span + span { flex: 1 0 10rem; }
   .figures b { display: block; margin-bottom: .2rem; }
-  .figures .range { width: fit-content; margin: -.1rem 0 .3rem; }
 }
 
 /* Without scripts nobody is drawn and the guide can't open. All words and figures stay. */
-@media (scripting: none) { .hundred, #guide, #ai { display: none; } }
+@media (scripting: none) { .hundred, #guide, #ai, .skip[href='#guide'] { display: none; } }
 
 /* On paper: words and figures, dark on white, and nothing to press. */
 @media print {

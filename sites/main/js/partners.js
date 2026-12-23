@@ -143,7 +143,7 @@ export class Partners {
 
   /**
    * Who sits at an address: { kind, name, short, url }, where short is how a caption calls them and
-   * url is their own page.
+   * url is their own page. A hospital's desk has its code, too, and `place`, the short name of the hospital.
    */
   siteOf(host, hospital) {
     for (const kind of Object.keys(DESKS)) {
@@ -151,7 +151,7 @@ export class Partners {
       if (desk?.host === host) return desk;
     }
     if (hospital && new URL(hospital.url).host === host) {
-      return { kind: "hospital", name: `The desk for answers from people operated on at ${hospital.name}`, short: `The desk for ${hospital.short}`, code: hospital.code, url: hospital.url };
+      return { kind: "hospital", name: `The desk for answers from people operated on at ${hospital.name}`, short: `The desk for ${hospital.short}`, place: hospital.short, code: hospital.code, url: hospital.url };
     }
     return { kind: "partner", name: host, short: host };
   }

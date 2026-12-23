@@ -26,18 +26,54 @@
 /* The first figures follow at once, so that they are on the first screen. */
 .hidden-table + .joint { padding-top: 2.75rem; }
 .joint > p { max-width: 46em; margin-top: .75rem; }
+.joint > :is(h2, h3, p) + .fold { margin-top: 1rem; }
+.hidden-table + .joint > .fold:first-of-type { clear: both; }
 .joint > h3 { margin: 4rem 0 0; scroll-margin-top: 1.5rem; }
 
-.question { padding: 1.5rem 0 2.5rem; }
+/* What unfolds with a tap and folds with one more: a line between two rules, with a plus at its end that
+   becomes a minus. */
+.fold { border-block: var(--line) solid; }
+.fold + .fold { border-top: 0; }
+.fold > summary { position: relative; display: block; min-height: var(--touch); padding: .75rem 2.5rem .7rem 0; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before, .fold > summary::after { content: ""; position: absolute; top: calc(50% - var(--line) / 2); right: .125rem; width: 1.25rem; border-top: var(--line) solid; }
+.fold:not([open]) > summary::after { transform: rotate(90deg); }
+.fold[open] > summary::before, .fold[open] > summary::after { top: 1.7rem; }
+
+/* One line for each question: how many, what, and what is usual. Behind it are a hundred people and what
+   there is to say about them. An unfolded line is their headline, so its words are larger. */
+.question { scroll-margin-top: 1.5rem; }
+.question > summary > * { display: grid; grid-template-columns: minmax(4rem, max-content) minmax(0, 1fr) calc(50% - 3rem); gap: 0 1rem; align-items: baseline; align-content: center; min-height: 2.05rem; font: 640 var(--t-label)/1.15 var(--display); letter-spacing: -.01em; }
+.question summary b { font: inherit; white-space: nowrap; }
+.what { display: contents; }
+.name:only-child { grid-column: 2 / -1; }
+.of, .beside > span { font: 400 var(--t-body)/1.2 var(--text); letter-spacing: 0; }
+/* The same colour as the field in the picture, so that one explains the other. */
+.beside .range { display: inline-block; margin: -.1rem 0; padding: 0 .35rem .1rem; background: #F9C22E; }
+.question:not([open]) .of { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.question:not([open]) .more { display: none; }
+/* A wide screen has room for a scale from 0 to 100: a mark for the figure, and the field that also stands
+   behind the people. */
+@media (min-width: 75rem) and (forced-colors: none) {
+  .question:has(.range):not([open]) > summary > ::after { content: ""; position: absolute; top: 1.15rem; left: calc(50% + 15.5rem); right: 4rem; height: 1.25rem; background: linear-gradient(var(--ink) 0 0) calc(var(--at) * 1%) 0 / 5px 100% no-repeat, linear-gradient(#F9C22E 0 0) calc(var(--from) / (100 - var(--to) + var(--from)) * 100%) 0 / calc((var(--to) - var(--from)) * 1%) 100% no-repeat, linear-gradient(var(--quiet) 0 0) 0 50% / 100% var(--line) no-repeat; }
+}
+.question[open] { padding-bottom: 2.5rem; }
+/* Questions without a figure from here stand together in one line, with the reason and all of England behind it. */
+.missing > p { max-width: 46em; margin: .25rem 0 1.25rem; }
+.missing > :last-child { border-bottom: 0; }
+.question[open] > summary > * { column-gap: 1.5rem; font-size: var(--t-sub); }
+.question[open] summary b { font-size: 2.75rem; line-height: 1; letter-spacing: -.03em; }
+
 /* The one an answer is about gets the solid bar that marks a choice everywhere on our sites. */
-:target :is(h3, h4, b) > span, h3:target > span { display: inline-block; margin-left: -.3em; padding: .15em .3em .25em; background: var(--ink); color: var(--ground); }
-.notes, .missing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 3.5rem; }
+.question:target > summary .name, h3:target > span { display: block; width: fit-content; margin-left: -.3em; padding: .15em .3em .25em; background: var(--ink); color: var(--ground); }
+.notes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 3.5rem; }
 
 /* What all desks together said about some of the people, right under this hospital's own figure. */
 .together { margin-top: 1.75rem; padding-top: 1.25rem; border-top: var(--line) solid; scroll-margin-top: 1.5rem; }
 .together:focus-visible { outline-offset: .75rem; }
+.together .hundred { --from: 0; --to: 0; } /* what is usual here is not for them */
 .together header { display: flex; flex-wrap: wrap; gap: .75rem 3.5rem; align-items: baseline; }
-.together header > * { flex: 1 1 34rem; }
+.together header > * { flex: 1 1 34rem; margin: 0; }
 
 /* A question to begin with. It stands beside the message box, and on a phone above it. */
 .guide:has(.to-begin) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.25rem; align-items: center; }
@@ -45,29 +81,10 @@
 .guide:has(.to-begin) form { grid-area: 2 / 2; }
 .to-begin { grid-area: 2 / 1; min-height: 3.75rem; }
 
-/* All problems people reported at a glance: how many, what, and what is usual. */
-.worries { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); gap: 0 3.5rem; margin-top: 1rem; }
-.worries li { position: relative; display: grid; grid-template-columns: minmax(2.75rem, max-content) minmax(0, 1fr) auto; gap: .35rem .75rem; align-items: baseline; padding: .7rem 0; border-top: var(--line) solid; }
-.worries a::after { content: ""; position: absolute; inset: 0; } /* a finger may tap anywhere in the line */
-.worries li > b, .worries .range { font: 640 var(--t-label)/1.1 var(--display); letter-spacing: -.01em; white-space: nowrap; }
-.worries .range { padding: 0 .35rem .1rem; background: #F9C22E; }
-
-/* Questions without a figure here: why, and what people across England said. */
-.missing { margin-top: 1.5rem; }
-.missing li + li { margin-top: .5rem; }
-.missing b { display: block; font: 640 var(--t-label)/1.2 var(--display); letter-spacing: -.01em; }
-
-/* Where hardly anyone answered: England's figures, side by side. */
-.everyone { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem 3.5rem; clear: both; padding-top: 2.5rem; }
-.everyone .question { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 1rem; padding: 0; }
-.everyone .question header { display: block; }
-.everyone .question .hundred { --rows: 4; aspect-ratio: 100 / 53.7; margin: 0; }
-/* What all desks said goes across, below the row its question is in. The others keep their places. */
-.everyone { grid-auto-flow: dense; }
-.everyone .together { grid-column: 1 / -1; margin: 0 0 1.5rem; }
-
 .limits { margin-top: var(--above); padding: 0 var(--side); }
 .limits li + li { margin-top: .9rem; }
+.limits .fold { margin-top: 1.5rem; }
+.limits .fold[open] { padding-bottom: 1.5rem; }
 
 /* --- What a desk of the hospital's own could add ----------------------------------------------------
    The people as the public file shows them. Those without age and sex are blank. */
@@ -87,7 +104,7 @@
   .who { float: none; padding-right: var(--side); }
   .who, .own-desk.early { width: auto; }
   .hidden-table { float: none; width: auto; max-width: 30rem; margin: 2rem var(--side) 0; }
-  .notes, .missing { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .notes { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
   .own-desk { display: block; }
   .own-desk > * + * { margin-top: 1.5rem; }
   .own-desk.early { padding-right: var(--side); }
@@ -99,7 +116,21 @@
 }
 @media (max-width: 46rem) {
   .own-desk .hundred { --rows: var(--deeper); }
-  .worries li > :nth-child(3) { grid-column: 2; }
+  /* Of a larger hospital only a few people are blank. The words say it, and the page is shorter. */
+  .own-desk:not(.early) figure { display: none; }
+  .joint > h3 { margin-top: 2.75rem; }
+  /* What is usual stands at the right: behind the name if there is room for it, and else below. */
+  .fold > summary { padding: .6rem 2.125rem .55rem 0; }
+  .question > summary > * { grid-template-columns: minmax(2.25rem, max-content) minmax(0, 1fr); gap: 0 .75rem; min-height: 2.35rem; }
+  .what { display: block; }
+  .name { font-size: 1.25rem; }
+  .beside { float: right; margin: .1rem 0 0 .5rem; }
+  .question[open] > summary > * { grid-template-columns: minmax(0, 1fr); }
+  .question[open] .name { display: block; margin: .35rem 0 .5rem; font-size: inherit; }
+  .question[open] .beside { float: none; margin: 0; }
+  .question[open] .beside b { font-size: inherit; letter-spacing: -.01em; }
+  .question[open] { padding-bottom: 1.75rem; }
+  .notes { font-size: var(--t-small); line-height: 1.4; }
 }
 /* On the smallest phones "Buckinghamshire" has to fit in one line. */
 @media (max-width: 22rem) { .who h1 { font-size: 2.1rem; } }
@@ -108,9 +139,14 @@
 @media print {
   .who { float: left; width: 30rem; }
   .hidden-table { float: right; width: 18rem; margin: 0; }
-  .notes, .missing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.5rem; }
+  .notes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.5rem; }
+  /* On paper nothing unfolds. */
+  .fold > summary::before, .fold > summary::after, .question > summary > ::after { display: none !important; }
+  .fold > summary { min-height: 0; padding: .45rem 0; }
+  .question { padding: 0; }
+  .question[open] { padding-bottom: 1rem; }
   .joint > h3 { margin-top: 2rem; }
   .tell:not(:has([href])) { display: none; }
   .tell a::after { content: ": " attr(href); }
 }
-@media (forced-colors: active) { :target :is(h3, h4, b) > span, h3:target > span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+@media (forced-colors: active) { .question:target > summary .name, h3:target > span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

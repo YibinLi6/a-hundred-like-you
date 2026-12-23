@@ -63,7 +63,7 @@ export default {
   compared: (n, could, all) => `Em 100 pessoas que começaram numa situação como a sua, ${n} ${could}. Entre todas as pessoas foram ${all} em 100.`,
 
   between: [", ", ", e ", "."],
-  thanBefore: ["para {n} em 100 foi melhor do que antes da operação", "para {n} foi igual", "para {n} foi pior", "para {n} em 100 foi como antes da operação"],
+  thanBefore: ["para {n} em 100 foi melhor do que antes da operação", "para {n} foi igual", "para {n} foi pior", "para {n} em 100 foi como antes da operação", "para ninguém foi pior"],
 
   within: (usual, low, high) => `Isso cabe no que o acaso faz: ${usual}, e só por acaso um hospital com tantas respostas fica entre ${low} e ${high}.`,
   outside: (usual, low, high) => `Isso fica um pouco fora do que o acaso costuma fazer: ${usual}, e só por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}, mas não todos.`,
@@ -92,13 +92,30 @@ export default {
   noAnswer: (site) => `Esse site não respondeu, por isso não sei o que diria. Tente de novo daqui a pouco ou abra a página dele: ${site}.`,
   noHospital: "Não escolheu nenhum hospital, por isso não se perguntou a ninguém. Volte a perguntar-me quando quiser escolher um.",
 
+  desks: { evidence: "O balcão dos estudos", recovery: "O balcão da recuperação", hospital: (place) => `O balcão de ${place}` },
+  says: (site) => `${site} diz:`,
+  othersSay: (site) => `${site}, um site que não é nosso, diz:`,
+  nothingThere: (site) => `${site} não tem nada sobre isto.`,
+  noCard: (site, card) => `${site} não tem nenhuma ficha sobre isto. A mais próxima é ${card}.`,
+
+  whenIsIt: "Em que mês é a operação?",
+  whichMonth: "A que mês se refere?",
+  byThen: (planned, then) => `Depois de uma operação em ${planned}, isso é em ${then}.`,
+  askAgain: { knee: "Quando se pode experimentar ajoelhar com um joelho novo?", hip: "Quando se pode voltar a fazer jardinagem com uma anca nova?" },
+
   helpNow: "Se alguém está em perigo agora, ligue para o 999 (fora do Reino Unido, para o seu número de emergência), ou para o 111 se não tiver a certeza. Se precisa de falar com alguém, ligue para os Samaritans, 116 123, grátis, dia e noite.",
   whatThisIs: "Esta página mostra como correu com pessoas em Inglaterra que receberam uma anca ou um joelho novo. Diga-me o que quer voltar a conseguir fazer, e veja quantas em 100 pessoas em situação parecida o conseguiam.",
   whereFrom: "Em Inglaterra, o NHS fez as mesmas perguntas antes da primeira prótese da anca ou do joelho e cerca de seis meses depois. O NHS England publica as respostas sem nomes, e esta página conta-as: operações de abril de 2022 a março de 2025.",
   whoseIsIt: "Isto não é o NHS: é uma página independente, e nenhum hospital a gere nem a verificou. Conta as respostas que os doentes deram ao NHS e não vende nada.",
   whoAmI: "Sou um programa de computador, uma IA, não uma pessoa nem um médico. Posso mostrar-lhe como correu com outras pessoas e ajudar a escrever as perguntas para o seu cirurgião.",
   whoSees: "A IA lê o que escreve e os objetivos da sua lista. As suas respostas sobre si nunca saem desta página, e pergunto-lhe antes de enviar alguma coisa para outro site.",
+  aboutDesks: "Cada balcão é um pequeno site nosso que fala pelas pessoas operadas num hospital. Quando vê um objetivo, contam todos em conjunto.",
   slow: "A IA está lenta neste momento, por isso guiei-me pelas palavras que conheço.",
+  noAi: "Não há nenhuma IA configurada, por isso comparei as suas palavras uma a uma. Pode ter-me escapado alguma coisa.",
+  byWords: "Procurei palavras-chave no que escreveu.",
+  keepRest: "Fique com o que estiver certo e retire o resto.",
+  nothingNew: "Procurei palavras-chave no que escreveu e não encontrei nada de novo.",
+  noGoal: "Não encontrei nenhum objetivo nisso. Toque no que é importante para si ou diga-o por outras palavras.",
   nobodyCounted: "Ninguém contou isso aqui. O seu cirurgião pode dizer-lhe qual é o risco para alguém com a sua saúde.",
   notOurs: "Isso decide-se entre si e o seu cirurgião. Esta página só mostra como correu com outras pessoas.",
   noRanking: "Esta página não sabe nada sobre cirurgiões em particular e não classifica hospitais. Diga-me qual é o seu hospital e posso perguntar como correu às pessoas operadas lá.",
@@ -119,6 +136,8 @@ export default {
   thereAlready: "Isso já está na página.",
   tapFirst: "Responda primeiro às perguntas sobre si na página, tocando nas respostas. Essas respostas nunca saem desta página.",
   sheetReady: "A sua folha está na página. Leia-a, mude o que quiser e imprima-a.",
+  whatAgain: "O que gostaria de voltar a conseguir fazer?",
+  whatNext: "Pode ver outro objetivo, perguntar-me o que ajuda ou como correu no seu hospital, ou pedir uma folha para a sua consulta.",
 
   askGoal: "O que poderia tornar isto mais ou menos provável no meu caso?",
   askHospital: "Como correu isto com as pessoas como eu que operaram aqui?",

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { leavesOut } from "../../kit/lib/catalogue.js";
-import { sayChance } from "../../shared/count/say-chance.js";
+import { sayChance, WHAT_IS_USUAL } from "../../shared/count/say-chance.js";
 import { besideChance } from "../../sites/desk/js/page/build/chance.mjs";
 import { sha256 } from "../../tools/files.mjs";
 import { countAgain, operatedAgain } from "./helpers/count-again.mjs";
@@ -17,6 +17,9 @@ const NO_VERDICT = "This is no ranking, and it says nothing about how good the c
 const RECORDS_ONLY = "This is about the records. It says nothing about care.";
 const THE_FORM = "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.";
 const VERDICT = /\b(better|worse|best|worst|poor(ly)?|rank\w*|scor\w+|rating|outstanding|excellent|failing|safest|above average|below average|league)\b/i;
+
+const NOT_USED = "because something seems to have gone wrong when they were recorded. This is about the records. It says nothing about care. Across England it was like this:";
+const TOO_FEW = "That is too few to say something fair. That is why the desks add up. Across England it was like this:";
 
 /** As a page says it. */
 const said = (share) => (share <= 0 ? "Under 1" : share >= 100 ? "Over 99" : String(share));
@@ -47,26 +50,34 @@ async function open() {
   again = await countAgain(sources.catalogue);
 }
 
+/** One line for each question: what one sees while it is folded, and what a tap brings. */
 function readDesk(document, text, texts) {
-  const questions = [...document.querySelectorAll(".question")].map((node) => ({
-    id: node.id, name: text(node.querySelector("h3, h4")), figures: texts(node, ".figures > span"), notes: texts(node, ".notes p"),
-    rest: texts(node, ":scope > p"), drawn: Number(node.querySelector(".hundred").dataset.count), whose: node.querySelector(".hundred").dataset.whose,
-    band: node.querySelector(".hundred:has(.usual)")?.getAttribute("style") ?? null,
-  }));
-  const missing = [...document.querySelectorAll(".missing")].map((node) => ({ why: text(node.querySelector("p")), ids: [...node.querySelectorAll("li")].map(({ id }) => id) }));
+  const titles = [...document.querySelectorAll(".joint > h2, .joint > h3")];
+  const folded = (summary) => {
+    const copy = summary.cloneNode(true);
+    for (const node of copy.querySelectorAll(".of, .more")) node.remove();
+    return text(copy);
+  };
+  const questions = [...document.querySelectorAll(".question")].map((node) => {
+    const hundred = node.querySelector(".hundred"), group = node.closest(".missing");
+    let above = node.previousElementSibling;
+    while (above?.matches(".question")) above = above.previousElementSibling;
+    return {
+      id: node.id, name: text(node.querySelector(".name")), figure: text(node.querySelector(".figure")), beside: text(node.querySelector(".beside")), folded: folded(node.querySelector("summary")),
+      heading: node.querySelector("summary > *").localName, notes: texts(node, ".notes p"), drawn: Number(hundred.dataset.count), whose: hundred.dataset.whose, scale: node.getAttribute("style"), open: node.open,
+      list: titles.findLast((title) => title.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).id, above: text(above), group: group && text(group.querySelector("summary")), groupOpen: group?.open,
+    };
+  });
   // The names of questions may say "better", because that is what people were asked.
   const copy = document.body.cloneNode(true);
-  for (const node of copy.querySelectorAll(".question h3, .question h4, .missing li, .notes p:first-child")) node.remove();
+  for (const node of copy.querySelectorAll(".question .name, .missing > summary, .notes p:first-child")) node.remove();
   return {
-    questions, missing, words: text(copy), everyWord: text(document.body), title: document.title, h1: text(document.querySelector("h1")), label: text(document.querySelector(".who .t-label")),
+    questions, words: text(copy), everyWord: text(document.body), title: document.title, h1: text(document.querySelector("h1")), label: text(document.querySelector(".who .t-label")),
     first: text(document.body.querySelector(":scope > :not(.skip)")?.firstElementChild), robots: document.querySelector("meta[name=robots]")?.content,
-    limits: texts(document, ".limits li"), unseen: document.querySelector(".limits li a").getAttribute("href"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
-    lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"), open: [...document.querySelectorAll('.ways a[href$=".json"]')].map((a) => a.getAttribute("href")),
+    limits: texts(document, ".limits > div > ul > li"), more: texts(document, ".limits .fold li"), unseen: document.querySelector(".limits li a").getAttribute("href"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
+    lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"), open: [...document.querySelectorAll('.limits a[href$=".json"]')].map((a) => a.getAttribute("href")),
     ownDesk: { words: texts(document, ".own-desk p, .own-desk figcaption"), drawn: { ...document.querySelector(".own-desk .hundred").dataset }, early: document.querySelector(".own-desk").matches(":has(~ .joint)") },
-    worries: [...document.querySelectorAll(".worries")].map((list) => ({
-      title: text(list.previousElementSibling.previousElementSibling), id: list.previousElementSibling.previousElementSibling.id, about: text(list.previousElementSibling),
-      lines: texts(list, "li"), goTo: [...list.querySelectorAll("a")].map((a) => a.getAttribute("href").slice(1)),
-    })),
+    worries: titles.filter(({ id }) => id.endsWith("-worries")).map((title) => ({ id: title.id, title: text(title), about: text(title.nextElementSibling) })),
     tell: [...document.querySelectorAll(".tell")].map((node) => ({ words: text(node), goesTo: node.querySelector("a").getAttribute("href"), asks: node.querySelector("a").dataset.epoch })),
   };
 }
@@ -102,7 +113,8 @@ test("every desk says how few of those operated on are in the records, and leads
     assert.deepEqual(page.lead.slice(0, 2), held.length
       ? [`The records hold about ${held.map(([joint, count], i) => `${grouped(count)}${i === 0 ? " people" : ""} with a new ${joint}`).join(" and ")}, ${outOf} They told the NHS what they could do before, and again about six months after.`, NO_VERDICT]
       : ["People operated on here told the NHS what they could do before the operation, and again about six months after.", `The records hold fewer than 30 people with a new knee and fewer than 30 with a new hip, ${outOf} That is too few to say something fair. That is why the desks add up.`], code);
-    assert.ok(page.limits.includes(`NHS England counted ${all} new hips and knees at this hospital in these years. The records hold ${grouped(people)} of them. For the others, a form is missing or could not be matched, or it was not the first operation on that joint. Across England, the records hold ${facts["counted-share"].text} first operations. What we know about the others`), `${code}: ${page.limits.join(" ")}`);
+    assert.ok(page.limits.includes("The records hold only some of the operations. What we know about the others"), `${code}: ${page.limits.join(" ")}`);
+    assert.ok(page.more.includes(`NHS England counted ${all} new hips and knees at this hospital in these years. The records hold ${grouped(people)} of them. For the others, a form is missing or could not be matched, or it was not the first operation on that joint. Across England, the records hold ${facts["counted-share"].text} first operations.`), `${code}: ${page.more.join(" ")}`);
     assert.ok(page.unseen.endsWith("/check/#unseen"), `${code}: ${page.unseen}`);
   }
   assert.ok((await readFile(new URL("../../sites/main/check/index.html", import.meta.url), "utf8")).includes('id="unseen"'), "the check page has no such part");
@@ -121,16 +133,15 @@ test("no desk says how many people answered, only how many of those in the recor
 test("every figure is the published one, with the number of people and England's figure", when, () => {
   let checked = 0;
   for (const { code, own, page } of desks) {
-    for (const { id, figures, notes, drawn, whose } of page.questions) {
-      const england = sources.facts[`${id}-everyone`].value, all = `${figures.join(" ")} ${notes.join(" ")}`;
+    for (const { id, figure, beside, notes, drawn, whose } of page.questions) {
+      const england = sources.facts[`${id}-everyone`].value, all = `${beside} ${notes.join(" ")}`;
       if (whose === "england") {
-        assert.deepEqual([figures.length, drawn], [1, england], `${code} ${id}`);
-        assert.equal(figures[0], `${said(england)} of 100 across England`, `${code} ${id}`);
+        assert.deepEqual([figure, beside, drawn], [`${said(england)} of 100 across England`, null, england], `${code} ${id}`);
         continue;
       }
       const { of100, people, before } = own[id];
       assert.ok(people >= 30, `${code} ${id} has ${people} people`);
-      assert.equal(figures[0], `${said(of100)} of 100 here`, `${code} ${id}`);
+      assert.equal(figure, `${said(of100)} of 100 here`, `${code} ${id}`);
       assert.equal(drawn, of100, `${code} ${id}`);
       assert.ok(notes[0].startsWith(`About ${grouped(people)} people in the records answered this.`), `${code} ${id}: ${notes[0]}`);
       if (before !== undefined) assert.match(notes[0], new RegExp(`Before the operation it was ${said(before)} of 100\\.`, "i"), `${code} ${id}`);
@@ -141,20 +152,55 @@ test("every figure is the published one, with the number of people and England's
   assert.ok(checked > 4000, `only ${checked} figures`);
 });
 
-test("a question without a figure is still named, with the reason", when, () => {
+// A link can lead to any question on any page: from the main page, from an answer of the desk, from another website.
+test("every question has its line on every page, and says why where there is no figure from here", when, () => {
+  const seen = { "Not used here": 0, "Too few here": 0, alone: 0 };
   for (const { code, own, page } of desks) {
-    const shown = new Set(page.questions.map(({ id }) => id)), missing = new Map(page.missing.flatMap(({ why, ids }) => ids.map((id) => [id, why])));
-    for (const question of sources.catalogue.questions) {
-      const { id, joint, kind } = question, none = !Object.keys(own).some((one) => one.startsWith(joint));
-      if (none) { // England's figures stand in for the whole joint
-        assert.equal(shown.has(id), kind === "goal", `${code} ${id}`);
+    assert.deepEqual(page.questions.map(({ id }) => id).toSorted(), sources.catalogue.questions.map(({ id }) => id).toSorted(), code);
+    for (const { id, name, whose, above, group, heading, list } of page.questions) {
+      const question = sources.catalogue.questions.find((one) => one.id === id), { joint, kind } = question, where = `${code} ${id}`;
+      assert.deepEqual([name, whose, list, heading], [question.name, own[id] ? "here" : "england", ...(kind === "worry" ? [`${joint}-worries`, "h4"] : [`${joint}-title`, "h3"])], where);
+      if (own[id] || !Object.keys(own).some((one) => one.startsWith(joint))) { // else England's figures stand in for the whole joint, and the page has said so above
+        assert.equal(group, null, where);
         continue;
       }
-      assert.ok(shown.has(id) !== missing.has(id), `${code} ${id} must be shown or explained, and not both`);
-      if (leavesOut(question, code)) assert.match(missing.get(id) ?? "", /something seems to have gone wrong when they were recorded\. This is about the records\. It says nothing about care\.$/, `${code} ${id}`);
-      else if (!own[id]) assert.match(missing.get(id), /^Fewer than 30 people in the records answered th/, `${code} ${id}`);
+      const [short, reason] = leavesOut(question, code)
+        ? ["Not used here", new RegExp(`^The answers to th(is question|ese questions) from this hospital are not used, ${NOT_USED}$`)]
+        : ["Too few here", new RegExp(`^Fewer than 30 people in the records answered th(is question|ese questions)\\. ${TOO_FEW}$`)];
+      assert.match(above, reason, where);
+      if (group) assert.ok(group.startsWith(`${short}: `) && group.includes(name.charAt(0).toLowerCase() + name.slice(1)), `${where}: ${group}`);
+      seen[group ? short : "alone"] += 1;
     }
   }
+  assert.ok(Object.values(seen).every((count) => count > 0), JSON.stringify(seen));
+});
+
+test("a list stays in the order of the catalogue. What has no figure from here comes last", when, () => {
+  const order = new Map(sources.catalogue.questions.map(({ id }, i) => [id, i]));
+  for (const { code, page } of desks) for (const list of ["knee-title", "knee-worries", "hip-title", "hip-worries"]) {
+    const here = page.questions.filter((question) => question.list === list), mixed = new Set(here.map(({ whose }) => whose)).size > 1;
+    const place = ({ id, whose, group }) => order.get(id) + (mixed && whose === "england" ? (group.startsWith("Not") ? 100 : 200) : 0);
+    assert.deepEqual(here.map(({ id }) => id), here.toSorted((a, b) => place(a) - place(b)).map(({ id }) => id), `${code} ${list}`);
+  }
+});
+
+test("a page opens with its first line unfolded, and with no other", when, () => {
+  for (const { code, page } of desks) {
+    assert.deepEqual(page.questions.map(({ open }, i) => open === (i === 0)).filter((right) => !right), [], code);
+    assert.ok(page.questions.every(({ groupOpen }) => !groupOpen), code);
+  }
+});
+
+// This is all that somebody reads who taps on nothing.
+test("a folded line says how many, what, and what is usual", when, () => {
+  const kinds = { usual: 0, england: 0, instead: 0 };
+  for (const { code, own, usual, page } of desks) for (const { id, name, folded, whose, scale, drawn } of page.questions) {
+    const england = said(sources.facts[`${id}-everyone`].value), kind = whose === "england" ? "instead" : usual.notCompared ? "england" : "usual", { low, high } = usual.figures[id] ?? {};
+    assert.equal(folded, { usual: `${said(own[id]?.of100)} ${name} ${low} to ${high} usual`, england: `${said(own[id]?.of100)} ${name} ${england} across England`, instead: `${england} ${name}` }[kind], `${code} ${id}`);
+    assert.equal(scale, kind === "usual" ? `--at:${drawn};--from:${low};--to:${high}` : null, `${code} ${id}: the picture says something else than the words`);
+    kinds[kind] += 1;
+  }
+  assert.ok(Object.values(kinds).every((count) => count > 0), JSON.stringify(kinds));
 });
 
 test("a hospital reads near the top what its page is and what it is not", when, () => {
@@ -170,21 +216,22 @@ test("the range that is usual, and what we say about it, comes from the records,
   for (const { code, page } of desks) {
     const reason = sources.limits.do_not_compare[code], here = page.questions.filter(({ whose }) => whose === "here");
     if (reason) {
-      const words = `For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`;
-      assert.equal(page.reason.filter((one) => one === words).length, new Set(here.map(({ id }) => id.split("-")[0])).size, code);
+      const words = [`For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`, "Here, too, we can't say what would be usual, for the reason above."];
+      assert.deepEqual(page.reason.filter((one) => one.includes("say what would be usual")), words.slice(0, new Set(here.map(({ id }) => id.split("-")[0])).size), code);
     }
-    for (const { id, figures, notes, band, drawn } of here) {
+    const explained = here.filter(({ notes }) => notes[0].includes(WHAT_IS_USUAL)), first = here.filter(({ list }, i) => list.endsWith("-title") && here.findIndex((one) => one.list === list) === i);
+    assert.deepEqual(explained.map(({ id }) => id), reason ? [] : first.map(({ id }) => id), `${code}: what is usual is explained with the first figure for each joint`);
+    for (const { id, beside: words, notes, drawn } of here) {
       const england = said(sources.facts[`${id}-everyone`].value), where = `${code} ${id}`;
       if (reason) {
-        assert.deepEqual([figures[1], band], [`${england} of 100 across England`, null], where);
+        assert.equal(words, `${england} of 100 across England`, where);
         assert.doesNotMatch(notes.join(" "), /usual (for|across)|be usual|chance/, where);
         assert.ok(notes.length === 1 || notes[1].toLowerCase().startsWith(`across england it was ${england} of 100.`.toLowerCase()), `${where}: the note is not about people here`);
         continue;
       }
       const beside = besideChance(again.get(code).answers[id]), { usual, low, high } = beside;
       const alike = sources.catalogue.questions.find((question) => question.id === id).traits.length > 0;
-      assert.equal(figures[1], `${low} to ${high} usual ${alike ? "for people who started out alike" : "across England"}`, where);
-      assert.equal(band, `--from:${low};--to:${high}`, `${where}: the picture says something else than the words`);
+      assert.equal(words, `${low} to ${high} usual ${alike ? "for people who started out alike" : "across England"}`, where);
       if (!alike) assert.equal(said(usual), england, `${where}: two figures for England`);
       const middle = alike ? `${said(usual)} would be usual` : `${said(usual)} is usual across England`;
       const listed = hospitals.includes(code) && questions.includes(id), lower = drawn < low, theForm = listed && lower;
@@ -203,9 +250,9 @@ test("the range that is usual, and what we say about it, comes from the records,
       seen.notLower += listed && !lower;
       seen.notListed += lower && questions.includes(id) && !listed;
     }
-    const compared = here.some(({ band }) => band), sum = page.limits.find((limit) => /figures we compare/.test(limit));
+    const compared = here.length > 0 && !reason, sum = page.more.find((limit) => /figures we compare/.test(limit));
     assert.equal(Boolean(sum), compared, `${code}: only a hospital that is compared reads how often chance does it`);
-    assert.equal(page.limits.some((limit) => limit.includes("so far out")), compared, code);
+    assert.equal(page.more.some((limit) => limit.startsWith("The range is where chance alone puts 95 of 100 hospitals") && limit.includes("so far out")), compared, code);
     if (sum) sums.add(sum);
   }
   // Every page says the same about all pages together, and that is what they show.
@@ -224,9 +271,9 @@ test("usual.json, which the main page reads, says the same as the page of every 
     assert.equal(usual.notCompared, reason && `For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`, code);
     if (reason) assert.ok(page.reason.includes(usual.notCompared), code);
     assert.deepEqual(Object.keys(usual.figures).toSorted(), reason ? [] : here.map(({ id }) => id).toSorted(), code);
-    for (const { id, figures, notes, band, drawn } of reason ? [] : here) {
-      const { range, label, sentence } = sayChance(byId.get(id), drawn, usual.figures[id], desks.length), { low, high } = usual.figures[id];
-      assert.deepEqual([figures[1], band], [`${range} ${label}`, `--from:${low};--to:${high}`], `${code} ${id}`);
+    for (const { id, beside, notes, drawn } of reason ? [] : here) {
+      const { range, label, sentence } = sayChance(byId.get(id), drawn, usual.figures[id], desks.length);
+      assert.equal(beside, `${range} ${label}`, `${code} ${id}`);
       assert.ok(notes[1].startsWith(sentence), `${code} ${id}: ${notes[1]}\n${sentence}`);
     }
   }
@@ -252,41 +299,33 @@ test("beside a figure stand those who came close to it, where the catalogue know
 });
 
 test("where only England's figures stand, they say what became of all hundred", when, () => {
-  const { catalogue, facts } = sources, small = desks.filter(({ page }) => page.questions.some(({ whose }) => whose === "england"));
+  const { catalogue, facts } = sources, small = desks.filter(({ page }) => page.questions.every(({ whose }) => whose === "england"));
   assert.ok(small.length > 0);
-  for (const { code, page } of small) for (const { id, rest, drawn } of page.questions.filter(({ whose }) => whose === "england")) {
-    const [next, last] = ["next", "last"].map((which) => facts[`${id}-${which}`].value), [close, others] = catalogue.questions.find((question) => question.id === id).others;
-    assert.equal(drawn + next + last, 100, id);
-    assert.equal(rest.length, 1, `${code} ${id}`);
-    assert.equal(rest[0].toLowerCase(), `${close.text.replace("{n}", next || "fewer than 1 of 100")} ${others.text.replace("{n}", last || "fewer than 1 of 100")}`.toLowerCase(), `${code} ${id}`);
-    assert.match(rest[0], /^[\dF].*\.$/, `${code} ${id}: ${rest[0]}`);
+  for (const { code, page } of desks) for (const { id, notes, drawn } of page.questions.filter(({ whose }) => whose === "england")) {
+    const { others, kind, note } = catalogue.questions.find((question) => question.id === id), counts = kind === "worry" ? [100 - drawn] : ["next", "last"].map((which) => facts[`${id}-${which}`].value);
+    assert.equal(counts.reduce((sum, count) => sum + count, drawn), 100, id);
+    assert.equal(others.length, counts.length, id);
+    assert.equal(notes[0].toLowerCase(), others.map(({ text }, i) => text.replace("{n}", counts[i] || "fewer than 1 of 100")).join(" ").toLowerCase(), `${code} ${id}`);
+    assert.match(notes[0], /^[\dF].*\.$/, `${code} ${id}: ${notes[0]}`);
+    assert.deepEqual(notes.slice(1), note ? [note] : [], `${code} ${id}`);
   }
-  const { rest: [washing] } = small[0].page.questions.find(({ id }) => id.endsWith("-wash"));
+  const { notes: [washing] } = small[0].page.questions.find(({ id }) => id.endsWith("-wash"));
   assert.match(washing, /^\d+ more could, but with more trouble\. Fewer than 1 of 100 could not\.$/);
 });
 
-// Somebody who asks what can go wrong is led there. So it has to say all six in one look.
-test("the problems people reported stand in one short list, with what is usual, on the page of every hospital", when, () => {
-  const seen = { usual: 0, england: 0, instead: 0 };
-  for (const { code, own, usual, page } of desks) {
+// Somebody who asks what can go wrong is led there. So all six stand together, and the words above say what they are.
+test("the problems people reported are a list of their own on the page of every hospital", when, () => {
+  for (const { code, own, page } of desks) {
     assert.deepEqual(page.worries.map(({ id }) => id).toSorted(), ["hip-worries", "knee-worries"], code);
-    for (const { id, title, about, lines, goTo } of page.worries) {
-      const joint = id.split("-")[0], all = sources.catalogue.questions.filter((question) => question.joint === joint && question.kind === "worry"), here = all.filter((question) => own[question.id]);
-      const england = (question) => said(sources.facts[`${question.id}-everyone`].value), kind = !here.length ? "instead" : usual.notCompared ? "england" : "usual";
+    for (const { id, title, about } of page.worries) {
+      const joint = id.split("-")[0], all = page.questions.filter(({ list }) => list === id), here = all.some((question) => own[question.id]);
       const reported = `about six months after a new ${joint}. One person can be in more than one line. Those who died or did not answer are in none. Ask your surgeon for your own risk.`;
-      assert.deepEqual([title, about], here.length
+      assert.equal(all.length, 6, `${code} ${id}`);
+      assert.deepEqual([title, about], here
         ? ["Problems people reported", `Of 100 people operated on here, ${reported}`]
         : ["Problems people reported, across England", `Of 100 people, ${reported}`], code);
-      assert.deepEqual(goTo, here.map((question) => question.id), `${code}: a line leads to its hundred people`);
-      assert.deepEqual(lines, (here.length ? here : all).map((question) => ({
-        instead: `${england(question)} ${question.name}`,
-        england: `${said(own[question.id]?.of100)} ${question.name} ${england(question)} across England`,
-        usual: `${said(own[question.id]?.of100)} ${question.name} ${usual.figures[question.id]?.low} to ${usual.figures[question.id]?.high} usual`,
-      })[kind]), code);
-      seen[kind] += 1;
     }
   }
-  assert.ok(Object.values(seen).every((count) => count > 0), JSON.stringify(seen));
 });
 
 test("a hospital reads how many people NHS England had to blank out, and sees them", when, () => {

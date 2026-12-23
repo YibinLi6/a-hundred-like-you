@@ -4,20 +4,22 @@
 
 import { answersFrom, NO_CARD } from "../agents/cards.js";
 import { readReference } from "../guard/references.js";
-import { sentencesIn } from "./sentences.js";
+import { sentencesIn, speaks } from "./sentences.js";
 
 const LETTERS = { evidence: "E", recovery: "H" };
 const MOST_CARDS = 4;
 const MOST_FIGURES = 2;
 
-/** Shows what a reply stands for, or says why there is none. Returns { shown, says, brief, tell } as in Agents. */
+/** Shows what a reply stands for, or says why there is none. Returns { shown, says, brief, lead, nothing, tell } as in Agents. */
 export async function showReply(visit, { site, request, refs, text, failed, declined, another }) {
-  const say = sentencesIn(visit.finder.language);
+  const { language } = visit.finder, say = sentencesIn(language);
   if (another) return {}; // the next question is which one
   if (!site) return { tell: say.noHospital };
   if (declined) return { tell: say.notSent(site.short) };
   if (failed) return { tell: say.noAnswer(site.short) };
-  return site.kind === "hospital" ? showFigures(visit, site, { request, refs }) : showCards(visit, site, { request, refs, text });
+  if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
+  const reply = await showCards(visit, site, { request, refs, text });
+  return speaks(language) ? { ...reply, lead: say.says(site.short), nothing: say.nothingThere(site.short) } : reply;
 }
 
 async function showCards(visit, site, { request, refs, text }) {
@@ -31,7 +33,7 @@ async function showCards(visit, site, { request, refs, text }) {
     return { shown: titles, says: answersFrom(cards, visit.finder, request), brief: answersFrom(cards, visit.finder, request, { isBrief: true }) };
   }
   const [{ ref, title }] = cards;
-  return { shown: titles, tell: `${site.name} has no card on this. The closest is "${title}" [${ref}].` };
+  return { shown: titles, tell: sentencesIn(visit.finder.language).noCard(site.short, `"${title}" [${ref}]`) };
 }
 
 async function showFigures(visit, site, { request, refs }) {

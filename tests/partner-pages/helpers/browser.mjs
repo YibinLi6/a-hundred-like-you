@@ -89,6 +89,8 @@ export const inView = (page, selector) => page.locator(selector).evaluate((node)
   const { top, bottom, left } = node.getBoundingClientRect();
   return top >= 0 && bottom <= innerHeight && node.contains(document.elementFromPoint(left + 4, (top + bottom) / 2));
 });
+/** Unfolds every line of a hospital's page. The others have none. */
+export const unfoldAll = (page) => page.evaluate(() => { for (const line of document.querySelectorAll(".fold")) line.open = true; });
 export const shownCards = (page) => page.locator(".card").evaluateAll((cards) => cards.filter((card) => card.checkVisibility()).map(({ id }) => id));
 export const ask = async (page, words) => {
   await page.fill("[data-agent-check=input]", words);
