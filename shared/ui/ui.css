@@ -210,6 +210,9 @@ svg, canvas, img { display: block; }
 .guide textarea::placeholder { color: #55526B; opacity: 1; white-space: nowrap; }
 .guide form .btn { min-width: 8.25rem; min-height: 3.75rem; padding-block: 1.05rem; text-align: center; }
 .guide textarea:focus-visible { outline-offset: -4px; --ring: #1D1B2E; }
+/* Either the guide asks something or it can be asked. What somebody is writing stays in sight. */
+.guide.busy > .guide-asks, .guide > .caption:not([hidden]) ~ .guide-asks, .guide > form:is(:focus-within, :has(textarea:not(:placeholder-shown))) ~ .guide-asks { display: none; }
+.guide:not(.busy) > .caption[hidden] ~ form:not(:focus-within, :has(textarea:not(:placeholder-shown))):has(~ .guide-asks:not([hidden])) { display: none; }
 
 .caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; padding-top: 1.125rem; overflow-y: auto; }
 .caption { --caption-lines: 2; }
@@ -341,6 +344,9 @@ svg, canvas, img { display: block; }
   .handover .taker { justify-self: end; width: var(--tall); }
   .handover .to p { max-width: 24rem; }
   .handover b { font-size: 1.25rem; line-height: 1.25; }
+  /* With a reason above it, the two are smaller, so that the buttons are still on the screen. */
+  .request:has(#request-why) .handover { --tall: 5rem; }
+  .request:has(#request-why) .panel-body { gap: 1rem; }
   .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
 }
 @media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }

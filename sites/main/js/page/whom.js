@@ -31,7 +31,7 @@ function asked({ traits }, question, trait) {
 export function whom(page, { id, onTry }) {
   const { visit } = page;
   const sentence = el("p", { class: "whom", tabindex: "-1" });
-  const hint = el("p", { class: "hint" }, "Not quite you? Tap what's underlined.");
+  const hint = el("p", { class: "hint" });
   const title = el("p", { class: "t-sub", id: `${id}-tries` });
   const rest = el("p");
   const ballot = el("div", { class: "ballot", role: "group", "aria-labelledby": title.id });
@@ -43,8 +43,8 @@ export function whom(page, { id, onTry }) {
   function open(trait) {
     const name = nameOf(question, trait), { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
     title.textContent = ask;
-    rest.textContent = more;
-    rest.hidden = !more;
+    rest.textContent = [page.whose && `Answer for your ${page.whose}.`, more].filter(Boolean).join(" ");
+    rest.hidden = !rest.textContent;
     fill(ballot, answers.map(({ value, label }) => el("button", { type: "button", "aria-pressed": String(visit.tapped(name) === value), onClick: () => choose(trait, name, value) }, label)));
     tries.showModal();
     // Below the sentence, which stays readable, with its words on the same line, and never out of the window.
@@ -78,6 +78,7 @@ export function whom(page, { id, onTry }) {
     draw(now, { from, fromParts = [from] }) {
       question = now;
       fill(sentence, fromParts.map((part) => (typeof part === "string" ? part : phrase(part))));
+      hint.textContent = `Not quite ${page.whose ? "right" : "you"}? Tap what's underlined.`;
       hint.hidden = !sentence.querySelector("[data-trait]");
     },
     close() {

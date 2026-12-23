@@ -57,7 +57,7 @@ export const OTHER_LANGUAGES = {
       page: words("^(?:quest ce que cest|cest quoi)(?: ca| que ca| ici| cette page| ce site)?$|a quoi (?:ca |cela )?sert|comment ca marche|que (?:puis je|peut on) faire ici|que pouvez vous faire"),
     },
     goals: {
-      kneel: words("agenouill\\w*|a genoux|jardin\\w*|potager|prier"),
+      kneel: words("[mst]?agenouill\\w*|a genoux|jardin\\w*|potager|prier"),
       pain: words("douleurs?|douloureu\\w*|souffr\\w*|(?:jai|avoir|fait|font) mal"),
       night: words("dorm\\w*|nuits?|sommeil"),
       wash: words("(?:me|se) laver|douch\\w*|bain"),
@@ -92,7 +92,7 @@ export const OTHER_LANGUAGES = {
       page: words("^was ist (?:das|dies)(?: hier| fur eine (?:seite|website))?$|wie funktioniert (?:das|diese)|was kann (?:ich|man) hier|was (?:konnen sie|kannst du)$|wozu (?:ist|dient) (?:das|diese)"),
     },
     goals: {
-      kneel: words("hinknien|(?:wieder|zu|nicht|beim) knien|^knien$|knien (?:kann|konnen|mochte|will|nach)|garten\\w*|beten"),
+      kneel: words("hinknien|(?:wieder|zu|nicht|mehr|beim|kann|konnen|konnte|konnten) knien|^knien$|knien (?:kann|konnen|konnte|konnten|mochte|will|nach)|garten\\w*|beten"),
       pain: words("\\w*schmerz\\w*|(?:tut|tun) (?:\\w+ )?weh|weh(?:tut| tut)"),
       night: words("schlaf(?!f)\\w*|durchschlaf\\w*|nachts?|nachte"),
       wash: words("(?:mich|sich) waschen|dusch\\w*|badewanne"),

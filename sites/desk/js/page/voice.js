@@ -1,43 +1,86 @@
 // The desk's agent on its own page. What an answer is about comes into view, marked.
 
 import { el } from "../../ui/dom.js";
+import { mountRequest } from "../../ui/request.js";
+import { MAIN_PAGE } from "../../bridge/main-page.js"; // written by build.mjs
 import { openDesk } from "../site.js";
 import { speak } from "./speak.js";
+import { showTogether } from "./together.js";
 
 const WORDS = {
   box: "Ask this desk, in any language",
   boxNarrow: "Ask this desk",
-  who: { guide: "This desk" },
+  who: { guide: "This desk", page: "This desk" },
   doing: {
     guide: "The desk is reading what you wrote",
     desk: "The desk is reading what you wrote",
     how_did_it_go: "The desk is looking for the question",
   },
 };
+/** For the question whether something may go to another website. */
+const REQUEST_WORDS = {
+  title: "May this desk send this?",
+  from: ["This desk", "on this page"],
+};
 
 export async function openVoice() {
-  const agents = await openDesk();
+  const agents = await openDesk({ main: `${MAIN_PAGE}/` });
   const { code, catalogue, figures } = agents.outcome;
   const questions = new Map(catalogue.questions.map((question) => [question.id, question]));
-  let found = [];
+  const there = (id) => `${MAIN_PAGE}/#${id}`;
+  // Where hardly anyone answered, some questions are not on the page. Their joint is.
+  const here = (id) => (document.getElementById(id) ? id : questions.get(id).joint);
+  let found = [], together = null;
   agents.on("shown", ({ questions: ids }) => { found = ids; });
+  // The figure for everybody comes into view before the visitor is asked about the others.
+  agents.on("some", ({ plan, answer }) => {
+    if (answer) together = showTogether(answer, { left: plan.left, there: there(plan.ask.question.id) });
+    else goTo(here(plan.shown[0]));
+  });
+  mountRequest({ agents, words: REQUEST_WORDS });
 
-  speak({
+  const guide = speak({
     agents,
     words: WORDS,
     card(ref) {
       const question = ref.startsWith(`${code}:`) && questions.get(ref.slice(code.length + 1));
       // The desk's agent says the name of the question itself: "[RVR:knee-kneel] shows how ... went".
-      return question ? { title: figures[question.id] ? "This figure" : "England's figure", href: `#${question.id}` } : null;
+      return question ? { title: figures[question.id] ? "This figure" : "England's figure", href: `#${here(question.id)}` } : null;
     },
     onTurn(turn) {
-      const [first, ...others] = found;
+      const [first, ...others] = found, answer = together;
       found = [];
+      together = null;
+      // The guide has its new height a moment after its words. Until then it could cover the end.
+      if (answer) setTimeout(() => answer.scrollIntoView({ block: "nearest" }), 100);
+      if (turn.some) return waysAfter(turn.some);
       if (!first) return [];
-      location.hash = first; // marks it as the one in question
-      document.getElementById(first).scrollIntoView();
+      goTo(here(first));
       // Without an AI the words may fit two questions, for a knee and for a hip.
-      return turn.byWords ? others.map((id) => el("a", { class: "btn small", href: `#${id}` }, `${questions.get(id).name}, after a new ${questions.get(id).joint}`)) : [];
+      return turn.byWords ? others.map(linkTo) : [];
     },
   });
+
+  function linkTo(id) {
+    const { name, joint } = questions.get(id);
+    return el("a", { class: "btn small", href: `#${here(id)}` }, `${name}, after a new ${joint}`);
+  }
+
+  /** What helps on after a question about some of the people. */
+  function waysAfter({ plan, state }) {
+    const ask = ({ label, text }) => el("button", { class: "btn small", type: "button", onClick: () => guide.send(text) }, label);
+    const look = el("a", { class: "btn small", href: there(plan.shown[0]) }, "Look on A Hundred Like You");
+    switch (state) {
+      case "answered": return plan.ways.map(ask); // The way there stands next to the answer.
+      case "declined": return [look];
+      case "failed": return [ask({ label: "Try again", text: plan.ask.text }), look];
+      default: return [...(plan.ways.length ? plan.ways.map(ask) : plan.shown.slice(1).map(linkTo)), look];
+    }
+  }
+}
+
+/** Shows a question, marked as the one it is about. */
+function goTo(id) {
+  location.hash = id;
+  document.getElementById(id).scrollIntoView();
 }

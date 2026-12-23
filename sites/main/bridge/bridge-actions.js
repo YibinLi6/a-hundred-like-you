@@ -6,8 +6,9 @@
 // what nobody had said. Here code reads the facts from the words, and says which ones it lacks.
 
 import { Words } from "../agents/words.js";
+import { readAsk } from "../count/ask.js";
 import { Count } from "../count/count.js";
-import { answerRequest } from "./answer.js";
+import { answerDesk, answerRequest } from "./answer.js";
 import { inFull, inShort } from "./reply.js";
 
 const SITE = new URL("../", import.meta.url).href;
@@ -28,10 +29,16 @@ export function registerActions({ register }) {
       required: ["request"],
       additionalProperties: false,
     },
-    execute: async ({ request }) => {
+    execute: async ({ request }, { callerOrigin } = {}) => {
       const count = await Count.open({ base: SITE });
+      const isOurs = count.regions.some(({ origin }) => new URL(origin).origin === callerOrigin);
+      // Our desks ask in sentences that code can read, and show the answer on their own page.
+      const asked = isOurs && readAsk(request, count.catalogue);
+      if (asked) return answerDesk(asked, { count, site: SITE });
       const said = await answerRequest(request, { count, words: new Words(count.catalogue), site: SITE });
-      return { reply: inFull(said), sly_data: { [PRIVATE]: inShort(said) } };
+      const reply = inFull(said);
+      // A report ends the work of the agent that asked, so on our own pages no model has to repeat it.
+      return { ...(isOurs ? { report: reply } : { reply }), sly_data: { [PRIVATE]: inShort(said) } };
     },
   });
 }

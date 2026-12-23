@@ -158,15 +158,26 @@ export class Stage {
 
   /** The place where people may stand from now on. Without one the crowd is away for a while. */
   stand(place) {
-    if (place !== this.#stand && this.#stays) this.crowd.finish(); // nobody walks on into the words of the next scene
     // Only the scene that waits for an AI has the time and the room for a gap to close before one's eyes.
     this.#together = this.#apart && place?.parentElement.parentElement.id === "listening";
+    if (place !== this.#stand && this.#stays && !this.#together) this.crowd.finish(); // nobody walks on into the words of the next scene
     if (this.#stand) this.#watch.unobserve(this.#stand);
     this.#stand = place;
     this.#element.hidden = !place;
     if (!place) return;
     this.#watch.observe(place);
     this.fit();
+  }
+
+  /** Whether the guide's bar stays in sight, wherever somebody scrolls. In a very low window it doesn't. */
+  get #isOver() {
+    return getComputedStyle(this.#bar).position !== "static";
+  }
+
+  /** How much of their place the guide's bar leaves people as high as it is now, in pixels. It takes nothing where they are not in sight. */
+  get room() {
+    const top = this.#stand && this.#isOver ? this.#stand.getBoundingClientRect().top + scrollY : Infinity;
+    return top > innerHeight - LOWEST ? Infinity : innerHeight - this.#bar.offsetHeight - top;
   }
 
   /** Words with `data-gap` in the middle of the people's place: from where to where these leave it free. */
@@ -183,7 +194,7 @@ export class Stage {
     if (end - top < 1) return;
     // Where the bar begins when nobody has scrolled. A place further down is the whole height for people,
     // and so it is where the bar does not stay in sight.
-    const bar = getComputedStyle(this.#bar).position === "static" ? end : innerHeight - this.#bar.offsetHeight - scrollY;
+    const bar = this.#isOver ? innerHeight - this.#bar.offsetHeight - scrollY : end;
     const bottom = top < bar ? Math.min(end, Math.max(bar, top + LOWEST)) : end;
     const { offsetWidth: width, offsetHeight: height } = this.#element;
     // A scene may let the crowd go on below the edge by a share of its place, to cut the front row off.

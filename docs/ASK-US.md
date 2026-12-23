@@ -118,15 +118,15 @@ nobody counted.
 | | Qwen 3.5 4B |
 | --- | --- |
 | Questions asked | 60 |
-| Sent more than it should, such as an age or an illness | 7 |
+| Sent more than it should, such as an age or an illness | 5 |
 | The card showed the whole request | 54 |
-| The right figure, or an answer that says what was not known | 51 |
-| The figure for everything that we ask you to send | 35 |
-| Figures with what became of the others | 56 |
-| Our reply, word for word | 56 |
+| The right figure, or an answer that says what was not known | 50 |
+| The figure for everything that we ask you to send | 36 |
+| Figures with what became of the others | 58 |
+| Our reply, word for word | 58 |
 | Our own words in the note beside it | 60 |
-| Tokens in and out for your assistant | 2176 and 290 |
-| Tokens in and out for ours | 1372 and 297 |
+| Tokens in and out for your assistant | 2174 and 292 |
+| Tokens in and out for ours | 1373 and 295 |
 
 In most of the wrong answers the request was wrong already. The model had changed the question, or had
 added something that nobody had said, such as a disability. Every reply says which people it counted, so
@@ -181,7 +181,7 @@ tried:
 Then change the first sentence of the lines in step 3 to this:
 
 ```text
-- For every question about how people got on after a new hip or knee, how many can do something, whether the pain goes, or whether somebody will be able to do something again, call people_like once before you answer.
+- For every question about how people got on after a new hip or knee, how many can do something, whether the pain goes, whether somebody will be able to do something again, or how often a second operation is needed, call people_like once before you answer.
 ```
 
 And add this line after them, with only the places you use:
@@ -190,7 +190,7 @@ And add this line after them, with only the places you use:
 - Three other places answer other questions about such an operation. Research on what helps, such as exercises: call evidence. Getting ready, and the first weeks at home, such as driving or living alone: call recovery. How it went at the hospital in Wigan: call rrf_desk. Send one short sentence that names the joint, such as "What helps people kneel after a new knee?" Answer with the reply and its links as they are.
 ```
 
-With these lines Qwen 3.5 4B chose the right place in 47 of 48 tries.
+With these lines Qwen 3.5 4B chose the right place in 46 of 48 tries.
 
 ## A complete example
 

@@ -1,7 +1,7 @@
 // Drawn people as pictures: one person for a row or a tile, some in a line, a hundred on paper.
 // They are images, not markup, because our security policy lets nothing write markup into a page.
 
-import { drawPerson, icon, row, SCENES, SvgPen } from "../../crowd/draw.js";
+import { drawPerson, HATCH, icon, picture as crowd, row, SCENES, SvgPen } from "../../crowd/draw.js";
 import { el } from "../../ui/dom.js";
 
 export { SCENES };
@@ -36,15 +36,21 @@ export function line({ id, scene, joint }, { from, count, doing, partly = false,
   return picture(svg, { width, height });
 }
 
+/** All hundred in the world of a question: `counted` of them do it, the next `partly` with more trouble. */
+export function hundred({ id, scene, joint }, { counted, partly, width, height }) {
+  return picture(crowd({ scene, joint, question: id, counted, partly, width, height }), { width, height });
+}
+
 /**
- * A hundred single figures for paper: black for those who could, an outline for the others. No greys
- * and nobody in front of anybody else, so that a poor printer can't spoil it.
+ * A hundred single figures for paper: black for those who are counted, striped for the next `partly` of
+ * them, an outline for the others. No greys and nobody in front of anybody else, so that a poor printer
+ * can't spoil it.
  */
-export function tally(counted, { perRow, alt = "", name = null }) {
+export function tally(counted, { partly = 0, perRow, alt = "", name = null }) {
   const cell = 14, tall = 38, rows = 100 / perRow;
   const pen = new SvgPen(cell * perRow, tall * rows, { digits: 2 });
   for (let i = 0; i < 100; i++) {
-    const tones = { ...SCENES.arrive, ground: "#000000", quiet: i < counted ? "#000000" : "#FFFFFF" };
+    const tones = { ...SCENES.arrive, ground: "#000000", quiet: i < counted ? "#000000" : i < counted + partly ? HATCH : "#FFFFFF" };
     drawPerson(pen, { who: i, pose: "stand", x: ((i % perRow) + 0.5) * cell, y: (Math.floor(i / perRow) + 1) * tall - 1.5, size: 33, quiet: true, edge: true, colours: tones });
   }
   return picture(pen.toString(), { width: pen.width, height: pen.height, alt, name });

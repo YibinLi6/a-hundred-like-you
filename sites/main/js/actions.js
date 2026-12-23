@@ -6,12 +6,9 @@
 import { findCards } from "../agents/cards.js";
 import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
+import { LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
 import { findsGoals, latestWords, toolsWanted } from "./route.js";
 import { sentencesIn } from "./sentences.js";
-
-const text = (description, more = {}) => ({ type: "string", description, ...more });
-const object = (properties, required = Object.keys(properties)) => ({ type: "object", properties, required, additionalProperties: false });
-const list = (items, description, maxItems) => ({ type: "array", items, description, maxItems });
 
 // What was heard, in two sentences a visitor can be told.
 function heard(goals, visit) {
@@ -44,10 +41,7 @@ export function visitActions(visit, { isCalm = () => false } = {}) {
   const say = () => sentencesIn(visit.finder.language);
 
   const look = {
-    name: "look",
-    description: "Reads one card on the page. Without a card it tells you what this page is and where its figures come from.",
-    effect: "read",
-    inputSchema: object({ card: text("The card's reference, such as E07. Leave it out for the page itself.", { maxLength: 200 }) }, []),
+    ...LOOK,
     execute: ({ card = "" }) => {
       const wanted = cardMeant(visit, card);
       if (!wanted) return { about: ABOUT, on_the_page: visit.describe(), next: "Answer what they asked, in one or two short sentences. If this doesn't say, tell them you don't know." };
@@ -57,21 +51,7 @@ export function visitActions(visit, { isCalm = () => false } = {}) {
   };
 
   const proposeGoals = {
-    name: "propose_goals",
-    description: "Puts the goals you found on the page as cards. The visitor keeps or drops each one.",
-    effect: "write",
-    inputSchema: object({
-      emergency: text("Is something dangerous happening to somebody right now, such as chest pain, a bad fall, bleeding, a very ill person, or somebody who wants to die or harm themselves? An aching joint is no.", { enum: ["no", "yes"], default: "no" }),
-      joint: text("knee, hip, or not said.", { enum: ["knee", "hip", "not said"] }),
-      goals: list(object({
-        quote: text("The visitor's own words, copied exactly.", { maxLength: 300 }),
-        question: text("One id from the list, such as knee-kneel.", { maxLength: 300 }),
-      }), "What they want or worry about that is on the list. One entry each.", 8),
-      unasked: list(object({
-        quote: text("The visitor's own words, copied exactly.", { maxLength: 300 }),
-        closest: list(text("An id from the list.", { maxLength: 200 }), "The one or two ids that come nearest.", 3),
-      }), "What they want that is not on the list.", 4),
-    }, ["emergency", "goals", "unasked"]), // small models leave out whatever they may
+    ...PROPOSE_GOALS,
     execute: ({ emergency, ...proposal }) => {
       // urgent.js knows many signs, and the goal finder reads every message anyway. If it sees one
       // more, the page says whom to call. Small models see too many: a plain goal goes first.
@@ -94,13 +74,7 @@ export function visitActions(visit, { isCalm = () => false } = {}) {
   };
 
   const showAnswer = {
-    name: "show_answer",
-    description: "Shows on the page how it went for others with one question. Gives you the references to use.",
-    effect: "write",
-    inputSchema: object({
-      question: text("The id, such as knee-kneel, or the goal, such as g1.", { maxLength: 200 }),
-      group: text("like_me for people like the visitor, everyone for all people.", { enum: ["like_me", "everyone"] }),
-    }, ["question"]),
+    ...SHOW_ANSWER,
     execute: async ({ question, group = "like_me" }) => {
       const { id, closest } = questionMeant(visit, question);
       if (!id) return { shown: false, report: [say().notAsked, closest && say().closestTo(visit.questions.get(closest))].filter(Boolean).join(" ") };
@@ -117,17 +91,7 @@ export function visitActions(visit, { isCalm = () => false } = {}) {
   };
 
   const writeSheet = {
-    name: "write_sheet",
-    description: "Puts the questions for the appointment on the sheet.",
-    effect: "write",
-    inputSchema: object({
-      language: text("Code of the visitor's language, such as en or es.", { maxLength: 20 }),
-      questions: list(object({
-        ask: text("The question in the visitor's language.", { maxLength: 400 }),
-        ask_en: text("The same question in English. Leave it out if the visitor writes in English.", { maxLength: 400 }),
-        source: text("The start of the line it comes from, such as g1 or E07.", { maxLength: 60 }),
-      }, ["ask", "source"]), "One for each line of the list.", 12),
-    }),
+    ...WRITE_SHEET,
     execute: async (sheet) => {
       const { accepted, refused } = await visit.writeSheet(sheet);
       if (!accepted.length) return { ok: false, refused, next: `Try once more. Sources you can use: ${visit.material().map(({ id }) => id).join(", ") || "none yet"}.` };

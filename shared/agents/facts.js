@@ -5,7 +5,7 @@
 // the words for it are there, and a "no" counts only for the word it belongs to: "a woman with a
 // disability who can no longer kneel" has one.
 
-import { fold } from "../agents/quotes.js";
+import { fold } from "./quotes.js";
 import { Cast } from "./whose.js";
 
 // A "no", and the small words that may stand between it and what it denies: "does not have a
@@ -155,7 +155,7 @@ function isAboutElse(text, kind) {
 const LATER = /\b(?:after|following|afterwards|afterward|again|will|wont|would|want|wants|wanting|hope|hopes|hoping|(?:like|love) to|how (?:many|often|likely|far|difficult|hard|easy|easily|well|painful)|what share|once (?:they|he|she|i|we|you)|to be able)\b/;
 /** What used to be says nothing about today, either. "Before the operation" does. */
 const PAST = /\bused to\b|\bbefore\b(?! (?:(?:the|an?|my|her|his|their) )?(?:\w+ )?(?:operation|op|surgery|replacement|new)\b)|\bin the past\b|\bback then\b|\bwhen (?:i|he|she|they) (?:was|were)\b|\byears? ago\b|\blast (?:year|summer|winter|spring|autumn)\b|\bcould (?!not\b)|\b(?:was|were)\b.*\bwhen\b/;
-const TODAY = /\b(?:now|today|at the moment|at present|currently|these days|any more|anymore|no longer|before (?:the|an?|my|her|his|their) (?:\w+ )?(?:operation|op|surgery|replacement)|who (?:\w+ )?(?:cant|cannot|can not|can only|can hardly|can barely|could not|couldnt|(?:is|are) (?:unable|not able)))\b/;
+const TODAY = /\b(?:now|today|at the moment|at present|currently|these days|any more|anymore|no longer|before (?:the|an?|my|her|his|their) (?:\w+ )?(?:operation|op|surgery|replacement)|who (?:\w+ )?(?:cant|cannot|can not|(?:can|could) (?:only|hardly|barely|easily)|could not|couldnt|(?:is|are) (?:unable|not able)|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)))\b/;
 const today = (text) => (!LATER.test(text) && !PAST.test(text)) || TODAY.test(text);
 /** "Your 30 minute walk" and "the walk takes an hour" are about a walk, not about somebody's legs. */
 const A_WALK = /\bwalks? (?:on \w+ )?(?:takes?|lasts?|is|was)\b|\b(?:your|the|this|that) (?:\w+ ){0,3}walks?\b/;
@@ -189,7 +189,8 @@ export function factsIn(text, question, words) {
     disability: yesOrNo(theirs, cast, DISABLED),
     sex: sexIn(theirs, cast),
     conditions: conditionsIn(theirs, cast),
-    anxious: yesOrNo(theirs.filter(({ text: part }) => !PAST.test(part) || TODAY.test(part)), cast, ANXIOUS),
+    // In "How many people with anxiety could sleep?" the past is that of the others.
+    anxious: yesOrNo(theirs.filter(({ text: part }) => !PAST.test(part) || TODAY.test(part) || HOW_MANY.test(part)), cast, ANXIOUS),
     long: longIn(theirs, cast),
   };
   const entries = Object.entries(found).filter(([, value]) => value);

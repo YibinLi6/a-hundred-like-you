@@ -33,6 +33,11 @@
 :target :is(h3, h4, b) > span { display: inline-block; margin-left: -.3em; padding: .15em .3em .25em; background: var(--ink); color: var(--ground); }
 .notes, .missing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 3.5rem; }
 
+/* What all desks together said about some of the people, right under this hospital's own figure. */
+.together { margin-top: 1.75rem; padding-top: 1.25rem; border-top: var(--line) solid; scroll-margin-top: 1.5rem; }
+.together header { display: flex; flex-wrap: wrap; gap: .75rem 3.5rem; align-items: baseline; }
+.together header > * { flex: 1 1 34rem; }
+
 /* Questions without a figure here: why, and what people across England said. */
 .missing { margin-top: 1.5rem; }
 .missing li + li { margin-top: .5rem; }
@@ -41,8 +46,11 @@
 /* Where hardly anyone answered: England's figures, side by side. */
 .everyone { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem 3.5rem; clear: both; padding-top: 2.5rem; }
 .everyone .question { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 1rem; padding: 0; }
-.everyone header { display: block; }
-.everyone .hundred { --rows: 4; aspect-ratio: 100 / 53.7; margin: 0; }
+.everyone .question header { display: block; }
+.everyone .question .hundred { --rows: 4; aspect-ratio: 100 / 53.7; margin: 0; }
+/* What all desks said goes across, below the row its question is in. The others keep their places. */
+.everyone { grid-auto-flow: dense; }
+.everyone .together { grid-column: 1 / -1; margin: 0 0 1.5rem; }
 
 .limits { margin-top: var(--above); padding: 0 var(--side); }
 .limits li + li { margin-top: .9rem; }

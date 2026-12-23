@@ -47,7 +47,7 @@ export function walk(world) {
     await answered(page);
     await press("Next: sleep");
     await answered(page);
-    await press("Make my sheet");
+    await press("Make a page for my appointment");
     await lands("sheet");
     await press("Print");
     assert.equal(await page.evaluate(() => window.printed), 1);
@@ -80,7 +80,7 @@ export function walk(world) {
     await tries.getByRole("button", { name: "Yes, easily" }).click();
     await page.waitForFunction((before) => document.querySelector("#answer h1").innerText.replace(/\s+/g, " ").trim() !== before, before);
     // Who can kneel already has something to lose, and the page says how many did.
-    assert.match(await textOf(page, "#answer .still"), /^You can do this now\. Of 100 people like you, \d+ still could, and \d+ could not/);
+    assert.match(await textOf(page, "#answer .still"), /^You can do this now\. Afterwards, \d+ of 100 people like you could not/);
     assert.equal(await page.evaluate(() => document.activeElement.dataset.trait), "now");
   });
 
@@ -106,16 +106,18 @@ export function walk(world) {
     assert.equal(await page.evaluate(() => document.activeElement.dataset.trait), "now");
   });
 
-  test("one goal matters, two matter, and with none the way leads back to the pictures", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { state: "heard" }), place: { scene: "heard" } });
+  test("fewer goals bring fewer questions, and with none the way leads back to the pictures", async (t) => {
+    const kept = visitWith(["knee-kneel", "knee-night"], { state: "heard" });
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
     const on = page.locator("#heard .foot .btn").first();
-    assert.equal(await on.innerText(), "These matter to me");
+    assert.equal(await on.innerText(), "Next: 4 short questions");
     await page.getByRole("button", { name: "Not this" }).last().click();
-    assert.equal(await on.innerText(), "This matters to me");
+    assert.equal(await on.innerText(), "Next: 3 short questions");
     await page.getByRole("button", { name: "Not this" }).click();
     assert.deepEqual(await page.locator("#heard .btn:visible").allInnerTexts(), ["Something else"]);
     await page.getByRole("button", { name: "Put it back" }).first().click();
-    assert.equal(await on.innerText(), "This matters to me");
+    assert.equal(await on.innerText(), "Next: 3 short questions");
     await page.getByRole("button", { name: "Not this" }).click();
     await on.click();
     await scene(page, "pictures");
@@ -167,7 +169,7 @@ export function walk(world) {
       await page.waitForFunction((title) => document.querySelector("main > section:not([hidden]) h1").innerText !== title, title);
     }
     await again("answer");
-    await page.getByRole("button", { name: "Make my sheet" }).first().click();
+    await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await again("sheet");
     for (const title of titles.slice(0, -1).reverse()) {
       await page.goBack();

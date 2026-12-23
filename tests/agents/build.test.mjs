@@ -12,7 +12,7 @@ import { compileNetwork, questionList } from "../../shared/agents/build/network.
 import { publishAgents } from "../../shared/agents/build/publish.mjs";
 import { AgentNetwork } from "../../vendor/skills/agentify-website/runtime/kernel.js";
 import { bodyHasKey } from "../../worker/src/keys.js";
-import { catalogue, read, rootPath } from "./helpers/source.mjs";
+import { catalogue, load, read, rootPath } from "./helpers/source.mjs";
 
 const run = promisify(execFile);
 const OFFICIAL = path.join(rootPath, "vendor/skills/agentify-website");
@@ -98,13 +98,25 @@ for (const name of Object.keys(SITES)) {
     await publishAgents({ out: folder, network: { name, text: read(file), fill, labels }, brand: "A Hundred Like You", pageActions: page, bridgeActions: bridge });
     const [network, manifest] = await Promise.all([`${name}.network.json`, "agent-manifest.json"].map((one) => readFile(path.join(folder, one), "utf8")));
     for (const text of [network, manifest]) assert.doesNotMatch(text, /\{\w+\}/);
-    const { tools, link_slots: slots = {} } = JSON.parse(network);
+    const { tools, link_slots: slots } = JSON.parse(network);
     const listed = tools.flatMap((agent) => agent.tools ?? []);
-    const known = new Set([...tools.map((agent) => agent.name), ...Object.keys(slots), ...Object.keys(labels)]);
-    assert.deepEqual(listed.filter((tool) => !known.has(tool)), [], "each is an agent, a slot or the address of a partner");
+    const known = new Set([...tools.map((agent) => agent.name), ...Object.keys(labels)]);
+    assert.deepEqual(listed.filter((tool) => !known.has(tool)), [], "each is an agent or the address of a partner");
+    assert.equal(slots, undefined, "a name without an address leads nowhere from another site");
     for (const address of Object.keys(labels)) assert.ok(listed.includes(address), address);
   });
 }
+
+test("the network file describes the page's actions in the page's own words", async () => {
+  const [{ visitActions }, { IN_THE_NETWORK }, bridge] = await Promise.all(["sites/main/js/actions.js", "sites/main/js/action-list.js", "sites/main/bridge/bridge-actions.js"].map(load));
+  const actions = visitActions({});
+  bridge.registerActions({ register: (action) => actions.push(action) });
+  assert.deepEqual(IN_THE_NETWORK, Object.fromEntries(actions.map(({ name, description, inputSchema }) => [name, { description, parameters: inputSchema }])));
+  const { file, fill, labels, page, bridge: shared } = SITES.hundred;
+  const { config: { tools } } = compileNetwork({ text: read(file), name: "hundred", fill, labels, agentTools: [...page, ...shared], about: IN_THE_NETWORK });
+  const entries = Object.fromEntries(tools.filter(({ toolbox }) => toolbox).map(({ name, function: says }) => [name.replace("website_", ""), says]));
+  assert.deepEqual(entries, IN_THE_NETWORK);
+});
 
 test("a network that breaks a rule is not built, and the reason is plain", () => {
   const text = read(SITES.evidence.file);
@@ -143,6 +155,11 @@ test("the manifests say what the runtime and other sites need", async () => {
   assert.deepEqual(files["agent-manifest.json"], JSON.parse(JSON.stringify(free)));
   assert.deepEqual(files[".well-known/nsdeploy.json"], files["agent-manifest.json"].linking);
   assert.ok(files["links.json"].networks.hundred);
+});
+
+test("the module that the manifests name lists every action they name", () => {
+  const module = read("shared/agents/page-actions.js");
+  for (const { page, bridge } of Object.values(SITES)) for (const name of [...page, ...bridge]) assert.ok(module.includes(`"${name}"`), name);
 });
 
 test("a manifest for every hospital takes seconds, not a process each", async () => {

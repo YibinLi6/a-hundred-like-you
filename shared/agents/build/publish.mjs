@@ -38,17 +38,18 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
  * :param aliases: other names a caller may use for the network
  * :param pageActions: the names of the actions its own page offers its agents
  * :param bridgeActions: the names of the reads it shares with every site
+ * :param about: what each of these actions does and takes, for compileNetwork
  * :param bridgeModule: the module with those reads, from the bridge folder
  * :param peers: the origins its agents may contact
  * :param relay: the address of our free AI allowance, if this site may use it
  * :param links: the site's links.json, if it has link slots
  */
 export async function publishAgents({
-  out, up = "./", network, more = [], brand, aliases = [], pageActions, bridgeActions,
+  out, up = "./", network, more = [], brand, aliases = [], pageActions, bridgeActions, about = {},
   bridgeModule = "./bridge-actions.js", peers = [], relay = null, theme = "#F9C22E", links = null,
 }) {
   const agentTools = [...pageActions, ...bridgeActions];
-  const networks = [{ ...network, aliases }, ...more].map((one) => ({ aliases: [], ...one, ...compileNetwork({ ...one, agentTools }) }));
+  const networks = [{ ...network, aliases }, ...more].map((one) => ({ aliases: [], ...one, ...compileNetwork({ ...one, agentTools, about }) }));
   const [{ name, frontMan, config }] = networks;
   const manifest = {
     brand,
