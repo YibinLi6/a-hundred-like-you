@@ -44,6 +44,7 @@ const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "
 const SLOW = 9000;
 const TALLEST = 160;
 const NARROW = 560;
+const SENTENCE_ENDS = /[.!?]["”’)]*\s$/;
 
 /**
  * agents   the site's Agents
@@ -122,7 +123,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   }
 
   // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
-  // cut at the end of a word, and the rest is one tap away.
+  // one tap away. Whole sentences stay, because "36 more could, but with…" leaves a number without its
+  // meaning. Only where not even the first sentence fits is it cut, at the end of a word.
   let shown = [];
 
   function fit() {
@@ -138,7 +140,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       if (line.scrollHeight <= most) fits = some;
       else tooMany = some;
     }
-    const kept = pieces.slice(0, fits);
+    const kept = pieces.slice(0, fits), end = kept.findLastIndex((piece) => typeof piece === "string" && SENTENCE_ENDS.test(piece));
+    if (end >= 0) return fill(line, kept.slice(0, end + 1), rest);
     if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:]+$/, ""));
     fill(line, kept, "… ", rest);
   }
