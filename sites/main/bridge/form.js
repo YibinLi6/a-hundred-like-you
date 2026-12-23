@@ -12,6 +12,18 @@ const LABEL = new RegExp(`(?:^|[\\s/|])[-*•\\s]*(${LABELS.join("|")})\\s*:[*\\
 const ASKS = /^(?:how|what|which|who|when|where|whether|if|will|would|does|do|did|is|are|was|were|has|have|(?:can|could) (?:i|he|she|they|we|you|it|people|men|women|others|my|his|her|the|a|an)\b)\b/i;
 
 /**
+ * All parts of the form are about one person. "Will I sleep again?" and "it wakes her" are not, for
+ * the code that reads them. So the question asks how many, and has no person of its own.
+ */
+const NOBODY = [
+  [/^(can|could|will|would) (?:I|he|she|they|we|you)\b/i, "How many $1"],
+  [/\b(like|as) (?:me|him|her|us|you)\b/gi, "$1 them"],
+];
+const askingHowMany = (question) => NOBODY.reduce((same, [person, nobody]) => same.replace(person, nobody), question);
+/** "They can't kneel" would be about others. */
+const THEY = /^(?:they|we|you)(?: are|['’]re| have|['’]ve)? /i;
+
+/**
  * :param request: what another site's agent asks
  * :return: the same in plain sentences, the question before how it is now. A request that is not in
  *   the form comes back as it is
@@ -24,9 +36,9 @@ export function unfold(request) {
   const question = said.get("question");
   return [
     sentence(before),
-    question && (ASKS.test(question) ? question : `How many ${question}`).replace(/[.?!]*$/, "?"),
+    question && askingHowMany(ASKS.test(question) ? question : `How many ${question}`).replace(/[.?!]*$/, "?"),
     // Not "Now can't climb them": that would read like somebody called Now.
-    said.get("now")?.replace(/[.?!]*$/, " now."),
+    said.get("now")?.replace(THEY, "").replace(/[.?!]*$/, " now."),
     said.get("person"),
     disability(said.get("disability")),
   ].filter(Boolean).join(" ");

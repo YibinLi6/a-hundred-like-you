@@ -54,6 +54,9 @@ const NUMBER = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, e
 const COUNT = `(\\d+|${Object.keys(NUMBER).join("|")})`;
 const numberIn = (word) => NUMBER[word] ?? Number(word);
 
+/** "The pain stops her doing the housework", and not "it doesn't stop her" or "it stopped hurting". */
+const STOPS = /(?<!\b(?:not|never|no longer|doesnt|dont|didnt|wont|cant|to) )\b(?:(?:stops?|stopped|prevents?|prevented) (?:(?:me|us|her|him|them|you) )?(?:from )?|(?:keeps?|kept) (?:me|us|her|him|them|you) from )(?!(?:hurting|aching|working)\b)(?:\w+ )?\w+ing\b/;
+
 /** What somebody can do today, by kind of answer. The first pattern that fits decides. */
 const DIFFICULTY = [
   ["0", /\b(?:cant|cannot|can not|unable to|not able to|couldnt)\b.*\bwithout (?:\w+ )?(?:help|assistance|somebody|someone)\b/],
@@ -64,6 +67,7 @@ const DIFFICULTY = [
   ["4", /\bno (?:difficulty|difficulties|trouble|problems?)\b|\bwithout (?:any )?(?:difficulty|trouble|problems?)\b|\beasily\b|\bwith ease\b/],
   ["2", /\b(?:some|moderate) (?:difficulty|trouble)\b/],
   ["0", /\b(?:cant|cannot|can not|can no longer|unable|not able|couldnt|could not|no longer|impossible|not at all|gave up|given up|had to stop)\b/],
+  ["0", STOPS],
   // How hard is it, then? That is for the person to say.
   ["?", /\b(?:difficulty|difficulties|difficult|trouble|struggl\w*|hard|tricky|awkward|painful)\b/],
 ];
@@ -96,6 +100,7 @@ const NOW = {
     ["3", /\b(?:a little|slight\w*|a bit)\b/],
     ["2", /\b(?:moderate\w*|somewhat|to some extent)\b/],
     ["0", /\b(?:completely|cant|cannot|can not|can no longer|unable|not able|no longer|impossible|gave up|given up|had to stop)\b/],
+    ["0", STOPS],
     ["4", /\bnot at all\b|\bno (?:trouble|problems?|difficulty)\b/],
   ],
   night: [
@@ -322,7 +327,7 @@ function firstOf(patterns, text) {
   return null;
 }
 
-const HOUSE = /\b(?:round|around|about|in|inside|within) the house\b|\bindoors\b|\broom to room\b|\bhousebound\b|\ba few steps\b|\b(?:hardly|barely) walk\b/;
+const HOUSE = /\b(?:round|around|about|in|inside|within) (?:(?:the|my|her|his|our|their) )?(?:house|home|flat)\b|\bindoors\b|\broom to room\b|\bhousebound\b|\ba few steps\b|\b(?:hardly|barely) walk\b/;
 const NOT_AT_ALL = /\b(?:cant|cannot|can not|can no longer|unable to|not able to) walk(?: at all| any more| anymore| now|$)/;
 const MINUTES = new RegExp(`\\b${COUNT}(?: (?:to|or) ${COUNT})? minutes?\\b`);
 

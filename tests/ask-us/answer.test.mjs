@@ -62,7 +62,7 @@ test("a figure never stands without what became of the others, in the reply and 
     await count.table(question.id);
     const askFor = (about) => count.answer(question.id, about);
     const said = sayRead({ read: [{ question, answer: askFor({}), facts: {}, unclear: [], ask: askFor }], link: SITE });
-    const [headline, ...others] = [`About six months after a new ${question.joint}, {n} of 100 people ${question.can}.`, ...question.others.map(({ text }) => text)].map((text) => text.replace("{n}", "(\\d+|Fewer than 1)"));
+    const [headline, ...others] = [`About six months after a new ${question.joint}, {n} of 100 people ${question.can}.`, ...question.others.map(({ text }) => text)].map((text) => text.replace("{n}", "(\\d+|Fewer than 1 of 100)"));
     for (const text of [inFull(said), inShort(said)]) {
       const [, ...numbers] = new RegExp(`^${[headline, ...others].join(" ")} (?:That was counted|Not known here|This is what)`, "i").exec(text) ?? [];
       const sum = numbers.reduce((all, number) => all + (Number(number) || 0), 0);

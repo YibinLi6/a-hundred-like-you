@@ -37,6 +37,11 @@ const FORMS = [
   ["New hip. Question: can walk for half an hour. Now: can only walk around the house. Person: not said. Disability: not said.", "hip-walk", { now: "1" }],
   ["New knee. Question: can wash herself easily. Now: with great difficulty. Person: a woman. Disability: not said.", "knee-wash", { now: "1", sex: "woman" }],
   ["New knee. Question: can sleep again. Now: knee wakes every night. Person: not said. Disability: not said.", "knee-night", { now: "0" }],
+  ["New knee. Question: how many can do housework? Now: pain stops them doing housework. Person: a man. Disability: yes.", "knee-work", { now: "0", sex: "man", disability: "yes" }],
+  // Everything in the form is about one person, whether it says "I" or "she".
+  ["New knee. Question: will I sleep again? Now: knee wakes her every night. Person: a woman. Disability: not said.", "knee-night", { now: "0", sex: "woman" }],
+  ["New knee. Question: how many women like me can kneel? Now: they can't kneel. Person: a woman. Disability: not said.", "knee-kneel", { now: "0", sex: "woman" }],
+  ["New knee. Question: can she kneel again? Now: I can't kneel at all. Person: a woman. Disability: not said.", "knee-kneel", { now: "0", sex: "woman" }],
   // An illness is not a disability, and "yes" or trouble with something else says nothing about today.
   ["New knee. Question: can wash herself. Now: with great difficulty. Person: a woman. Disability: asthma.", "knee-wash", { now: "1", sex: "woman" }],
   ["New knee. Question: can wash herself. Now: with great difficulty. Person: a woman. Disability: no information.", "knee-wash", { now: "1", sex: "woman" }],
