@@ -8,10 +8,10 @@ function goal({ quote, name, figure, asked }) {
   const words = el("h3", {}, quote ? el("q", {}, quote) : name);
   if (!asked) return el("section", {}, words, el("p", {}, "Nobody has counted this, so I am asking you."));
   if (!figure) return el("section", {}, words);
-  const { counted, partly, of, did, change, range, from } = figure;
+  const { counted, partly, of, did, change, range, from, note } = figure;
   return el("section", {}, words,
     tally(counted, { partly, perRow: 25, alt: of, name: "deep" }), tally(counted, { partly, perRow: 50, name: "flat" }),
-    el("div", {}, el("p", {}, el("b", {}, of), " ", did), change && el("p", {}, change), el("p", {}, range), el("p", { class: "fine" }, from)));
+    el("div", {}, el("p", {}, el("b", {}, of), " ", did), change && el("p", {}, change), el("p", {}, range), el("p", { class: "fine" }, from, " ", el("span", { class: "remark" }, note))));
 }
 
 const everyone = ({ title, pain, wrong }) => el("section", { class: "all" }, el("h3", {}, title),

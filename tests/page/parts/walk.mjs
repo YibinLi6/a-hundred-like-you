@@ -47,7 +47,7 @@ export function walk(world) {
     await answered(page);
     await press("Next: sleep");
     await answered(page);
-    await press("Make my sheet");
+    await press("Make a page for my appointment");
     await lands("sheet");
     await press("Print");
     assert.equal(await page.evaluate(() => window.printed), 1);
@@ -160,7 +160,7 @@ export function walk(world) {
       await page.waitForFunction((title) => document.querySelector("main > section:not([hidden]) h1").innerText !== title, title);
     }
     await again("answer");
-    await page.getByRole("button", { name: "Make my sheet" }).first().click();
+    await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await again("sheet");
     for (const title of titles.slice(0, -1).reverse()) {
       await page.goBack();

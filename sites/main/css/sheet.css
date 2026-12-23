@@ -20,7 +20,7 @@
 .paper h1:focus { outline: none; }
 .paper :is(h2, h3) { font-size: calc(1.75 * var(--u)); }
 .paper .gist { padding: calc((1.1 - .5 * var(--close)) * var(--u)) 0 calc(.6 * var(--u)); font-size: calc(1.3125 * var(--u)); letter-spacing: -.01em; text-wrap: pretty; }
-.paper :is(.fine, footer) { font-size: var(--fine, max(var(--u), 9pt)); line-height: calc(1.35 - .1 * var(--close)); }
+.paper :is(.fine, footer) { font-size: var(--fine, max(var(--u), var(--notes, 9pt))); line-height: calc(1.35 - .1 * var(--close)); }
 .paper :is(section, footer) { padding: calc((.9 - .3 * var(--close)) * var(--u)) 0 calc((1.1 - .45 * var(--close)) * var(--u)); border-top: var(--line) solid #000; }
 .paper footer { padding-bottom: 0; }
 
@@ -48,13 +48,14 @@
 .asks li .english { font: 400 calc(1.1875 * var(--u))/1.35 var(--text); }
 .asks li .fine { margin-top: calc(.2 * var(--u)); }
 .topic.same { visibility: hidden; }
-.answer-line { display: block; height: calc(var(--room, 2.1) * var(--u)); border-bottom: 1px solid #000; }
+.answer-line { display: block; height: calc(var(--room-letter, 2.1) * var(--u)); border-bottom: 1px solid #000; }
 
 /* As large as a printed page. */
 .trial { position: fixed; left: 0; top: 0; z-index: -1; overflow: hidden; visibility: hidden; contain: strict; }
 .trial .paper { --u: var(--type); position: absolute; width: 100%; padding: 0; }
 .tight .trial .paper { --close: 1; }
 .tight .trial footer p { display: inline; }
+.brief .trial .remark { display: none; }
 .trial footer p::after, .paper footer p::after { content: " "; }
 
 /* On the screen every question has a button, at the end of its line. */
@@ -79,11 +80,8 @@
 @media screen and (max-width: 58rem) {
   .table { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
   .table .paper { padding: 1.75rem var(--side); }
-  .sheet .side { padding: 0 var(--side); }
-}
-@media screen and (max-width: 44rem) {
-  .sheet .side { display: block; }
-  .sheet .side > * + * { margin-top: 1.5rem; }
+  .sheet .side { display: block; padding: 0 var(--side); }
+  .sheet .side > * + * { margin-top: 1.25rem; }
 }
 @media screen and (max-width: 40rem) {
   .do .btn { padding-inline: 1.25rem; }
@@ -105,5 +103,8 @@
   .paper { --u: var(--type, 9.6pt); padding: 0; }
   .tight .paper { --close: 1; }
   .tight footer p { display: inline; }
+  .brief .remark { display: none; }
   .paper section, .paper li { break-inside: avoid; }
 }
+/* A4 is taller than Letter, so there is more room for writing. */
+@media print and (max-aspect-ratio: 73/100) { .answer-line { height: calc(var(--room-a4, 2.1) * var(--u)); } }

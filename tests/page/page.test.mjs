@@ -16,6 +16,7 @@ import { setup } from "./parts/setup.mjs";
 import { sheet } from "./parts/sheet.mjs";
 import { twice } from "./parts/twice.mjs";
 import { walk } from "./parts/walk.mjs";
+import { wrongPart } from "./parts/wrong.mjs";
 
 const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
 const world = { sites: null };
@@ -43,6 +44,7 @@ part("the guide", guide);
 part("a visit from end to end", walk);
 part("an unsure hand", twice);
 part("the forty questions", questionsOnPage);
+part("what went well, what went wrong", wrongPart);
 part("the sheet", sheet);
 part("on paper", paper);
 part("when something is out of reach", down);

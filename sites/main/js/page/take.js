@@ -6,7 +6,7 @@ import { el } from "../../ui/dom.js";
 /** The sheet as plain text, in the order in which it is read. */
 export function asText(says) {
   const quoted = ({ quote, name }) => (quote ? `“${quote}”` : name);
-  const goal = (one) => [quoted(one), ...(one.figure ? [`${one.figure.of} ${one.figure.did}`, one.figure.change, one.figure.range, one.figure.from] : [!one.asked && "Nobody has counted this, so I am asking you."])];
+  const goal = (one) => [quoted(one), ...(one.figure ? [`${one.figure.of} ${one.figure.did}`, one.figure.change, one.figure.range, `${one.figure.from} ${one.figure.note}`.trim()] : [!one.asked && "Nobody has counted this, so I am asking you."])];
   const ask = ({ topic, ask: words, askEn, advice }) => [`- ${topic ? `${topic}: ` : ""}${words}`, words !== askEn && `  (${askEn})`, advice && `  ${advice}`];
   const { everyone } = says;
   return [

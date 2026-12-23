@@ -49,7 +49,8 @@ export function answer(page) {
   const heard = el("p", { class: "ears", role: "status" }); // the result as a sentence, for a screen reader
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
   const reader = aloud();
-  const parts = [levels(page), limits(page), wrong(page), help(page), hospital(page), weeks(page), onward(page)];
+  const both = wrong(page); // what went well, what went wrong
+  const parts = [levels(page), limits(page), both, help(page), hospital(page), weeks(page), onward(page)];
   const below = el("div", { class: "below" }, parts.map(({ element }) => element));
   const info = el("div", { class: "info" }, counted.element, sure, steps, regions);
   const first = el("div", { class: "first" }, el("div", { class: "look" }, title, sides, stand, next), info);
@@ -244,8 +245,9 @@ export function answer(page) {
   }
 
   function ways(question) {
-    const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: "Find people like me" } : page.after(question.id);
-    return el("button", { class: "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say);
+    const back = both.wayBack(question);
+    const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: "Find people like me" } : !back && page.after(question.id);
+    return [back, way && el("button", { class: back ? "btn line" : "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say)];
   }
 
   function toPart(name) {

@@ -21,16 +21,25 @@ export function wrong(page) {
     el("p", { class: "t-lead" }, "People said this themselves, about six months after the operation. Those who died or did not answer are not in it."),
     el("p", { class: "t-head" }, "Ask your surgeon for your own risk."));
   let shown = null; // the joint, and what stands there about it
+  let opened = null; // { id, from }: the line whose answer is on stage, and the answer it was opened from
 
   /** One thing that went wrong, as a line. A tap opens all there is about it. */
   function row({ id, count }, from) {
     const open = (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
+      opened = { id, from: page.places.now.question };
       page.places.go({ scene: "answer", question: id, everyone: true });
     };
     return el("li", {}, el("a", { href: `#${id}`, onClick: open }, wentWrong(id)), " ",
       line(visit.questions.get(id), { from, count, doing: true, pitch: PITCH, size: SIZE }), " ", el("b", {}, count));
+  }
+
+  /** Whoever comes back from a line finds it where they left it. The page has gone to its top before. */
+  function comeBack(id) {
+    const link = element.querySelector(`[href="#${id}"]`);
+    link.scrollIntoView({ block: "center", behavior: "instant" });
+    link.focus({ preventScroll: true });
   }
 
   function draw() {
@@ -57,5 +66,15 @@ export function wrong(page) {
     shown = { joint, ...forEveryone(await facts(), joint) };
     draw();
   }
-  return { element, draw: ({ question }) => { show(question.joint).catch(() => {}); } }; // without its numbers there is nothing to say
+  return {
+    element,
+    draw({ question }) {
+      show(question.joint).catch(() => {}); // without its numbers there is nothing to say
+      if (!opened || opened.id === question.id) return;
+      if (opened.from === question.id) setTimeout(comeBack, 0, opened.id);
+      opened = null;
+    },
+    /** The way back to the line that led to the answer to this question, or null. */
+    wayBack: ({ id }) => (opened?.id === id ? el("button", { class: "btn", type: "button", onClick: () => history.back() }, "Go back") : null),
+  };
 }

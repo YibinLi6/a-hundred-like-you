@@ -108,7 +108,7 @@ export async function start({ stage, arrive, base, example = null }) {
     /** What comes after the answer to a question: the next goal, or the sheet. */
     after(question) {
       const next = this.goals[this.goals.findIndex((goal) => goal.question === question) + 1];
-      if (!next) return { place: { scene: "sheet" }, say: "Make my sheet" };
+      if (!next) return { place: { scene: "sheet" }, say: "Make a page for my appointment" };
       return { place: { scene: "answer", question: next.question }, say: `Next: ${short(visit.questions.get(next.question))}` };
     },
 

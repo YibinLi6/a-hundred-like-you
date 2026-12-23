@@ -4,22 +4,23 @@
 .both { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 2rem calc(-1 * var(--side)) 0; }
 .both > div { display: flex; flex-direction: column; padding: 2.5rem var(--side) 0; background: var(--ground); color: var(--ink); --ring: var(--ink); }
 .both p { margin-top: .75rem; }
-.crowd { position: relative; flex: 1; min-height: 12rem; margin: 1.5rem calc(-1 * var(--side)) 0; }
+.crowd { position: relative; flex: 1; min-height: 12rem; margin-top: 1.5rem; }
 .crowd img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 .ill ul { margin-top: 1.25rem; }
-.ill li { display: grid; grid-template-columns: minmax(0, 20rem) auto minmax(0, 1fr); align-items: end; column-gap: .5rem; min-height: 4.5rem; border-top: var(--line) solid var(--ink); }
+.ill li { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, auto) minmax(2.5rem, 1fr); align-items: end; column-gap: .5rem; min-height: 4.5rem; border-top: var(--line) solid var(--ink); }
 .ill a { align-self: stretch; display: flex; align-items: flex-end; padding: .7rem 0 .8rem; text-wrap: balance; }
+.ill img { display: block; max-width: 100%; height: auto; }
 .ill b { padding-bottom: .5rem; font: 640 2.125rem/1 var(--display); }
 .ill > p { padding-bottom: 2.25rem; }
 #wrong > .both ~ .t-lead { margin-top: 2rem; }
 #wrong > .t-head { margin-top: 1rem; }
 @media (hover: hover) { .ill a:hover { text-decoration-thickness: 4px; } }
 @media (max-width: 62rem) { .both { grid-template-columns: minmax(0, 1fr); } }
-@media (min-width: 62.01rem) and (max-width: 78rem) { .ill li { grid-template-columns: minmax(0, 10rem) auto minmax(0, 1fr); } }
+@media (min-width: 62.01rem) and (max-width: 78rem) { .ill li { grid-template-columns: minmax(0, 10rem) minmax(0, auto) minmax(2.5rem, 1fr); } }
 /* On a phone the words stand above their people, as in the list of all answers. */
 @media (max-width: 40rem) {
-  .ill li { grid-template-columns: auto minmax(0, 1fr); min-height: 0; }
-  .ill a { grid-column: 1 / -1; min-height: 3rem; padding: .7rem 0 .3rem; }
+  .ill li { grid-template-columns: minmax(0, auto) minmax(2.5rem, 1fr); min-height: 0; }
+  .ill a { grid-column: 1 / -1; min-height: var(--touch); padding: .7rem 0 .4rem; }
 }
 @media (forced-colors: active) { .both img { forced-color-adjust: none; background: var(--ground); } }
-@media print { .both > div { padding-top: 1.5rem; } .both > div + div { padding-inline-start: 2rem; } .crowd { margin-inline: 0; } .ill li { break-inside: avoid; } }
+@media print { .both > div { padding-top: 1.5rem; } .both > div + div { padding-inline-start: 2rem; } .ill li { break-inside: avoid; } }

@@ -44,7 +44,7 @@ export function twice(world) {
       }
       assert.deepEqual(asked, [questions.get("knee-kneel").nowQuestion, "Do you consider yourself to have a disability?", "Are you a woman or a man?"]);
       await answered(page);
-      await twice(page, button("Make my sheet"));
+      await twice(page, button("Make a page for my appointment"));
       await scene(page, "sheet");
       assert.equal(await page.evaluate(() => window.printed), 0);
     });

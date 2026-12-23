@@ -87,7 +87,7 @@ export function down(world) {
     await page.locator('#answer .whom [data-trait="sex"]').click();
     await page.locator("dialog.tries").getByRole("button", { name: "A man" }).click();
     await page.waitForFunction(() => document.querySelector("#answer .whom").innerText.includes(" men "));
-    await page.getByRole("button", { name: "Make my sheet" }).first().click();
+    await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await scene(page, "sheet");
     await page.locator("#sheet .table .paper img.deep").waitFor();
     await page.context().setOffline(false);

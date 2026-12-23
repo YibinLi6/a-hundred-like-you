@@ -32,7 +32,8 @@ function figure(visit, question) {
     change,
     range: together(`Give or take: ${Math.floor(group.low * 100)} to ${Math.ceil(group.high * 100)}.`, all),
     // What became of those who could do it already is said above. Here it is enough that the visitor can.
-    from: asMe(together(mine.from, mine.still.split(/(?<=\.) /)[0], mine.note)),
+    from: asMe(together(mine.from, mine.still.split(/(?<=\.) /)[0])),
+    note: mine.note,
   };
 }
 
