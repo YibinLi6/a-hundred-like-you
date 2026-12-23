@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../ui/ui.css">
 <link rel="stylesheet" href="css/check.css">
 <link rel="stylesheet" href="css/together.css">
+<link rel="stylesheet" href="css/blank.css">
 <link rel="stylesheet" href="css/change.css">
 <link rel="stylesheet" href="css/count.css">
 <link rel="stylesheet" href="css/lie.css">
@@ -27,7 +28,7 @@
     <header class="top">
       <span><a class="home" href="../"><img src="../ui/icon.svg" alt="A Hundred Like You" width="32" height="32"></a> Check our work</span>
       <span>1 of 5</span>
-      <a href="#change">Next</a>
+      <a href="#blank">Next</a>
     </header>
     <h1 class="t-title" id="together-title" tabindex="-1">Too few alone,<br>enough together.</h1>
     <div class="do">
@@ -45,6 +46,43 @@
     </div>
     <p class="note">A square with one person gives nothing away here, because these records are public. Where they are not, each desk can count a few people too many or too few. <a href="#small">How</a></p>
     <p class="ears" role="status" data-aloud></p>
+  </section>
+
+  <section class="try blank" id="blank" aria-labelledby="blank-title">
+    <header class="top">
+      <span>Check our work</span>
+      <span><span>Why<span class="long"> hide anything</span>?</span></span>
+      <a href="#change">Next</a>
+    </header>
+    <h2 class="t-title" id="blank-title" tabindex="-1">What the public file has to leave out</h2>
+    <div class="do">
+      <div class="either">
+        <p class="t-text" data-file>These records are public. So why hide anything, and why <span data-fact="desks"></span> desks? Because anyone can read a public file. Where five people or fewer at a hospital share an age group and a sex, NHS England has to blank out both. The smaller the hospital, the more people that is.</p>
+        <p class="t-text off" data-desk>With a desk of its own, a hospital could count everyone, and nobody would have to be blanked out. Its table gives nothing away: on its own, it is noise. Our <span data-fact="desks"></span> desks can't show that yet. We made them from the public file, so the same people are missing.</p>
+      </div>
+      <div class="press">
+        <button class="btn" type="button" data-give data-first="Give each hospital a desk" data-again="Back to the public file" disabled>Give each hospital a desk</button>
+        <small data-yet hidden>Our desks can't do this yet: we made them from the public file.</small>
+      </div>
+    </div>
+    <ul class="sizes" data-sizes></ul>
+    <p class="note">The size of a hospital is how many of its people are in the <span data-fact="files"></span> files. The people here are drawings. How many are blank is counted, which ones is chance.</p>
+    <p class="ears" role="status" data-aloud></p>
+  </section>
+
+  <section class="below" id="websites" aria-labelledby="websites-title">
+    <div class="tell">
+      <h2 class="t-say" id="websites-title">Why so many websites</h2>
+      <p class="t-text">A hospital can only keep its records to itself if it adds them up itself, and publishes the hidden table itself. That takes one website for each hospital.</p>
+      <p class="t-text">So <span data-fact="desks"></span> of our <span data-fact="agentic-websites"></span> agentic websites are desks. <a href="../kit/">The kit</a> makes one from a hospital's file.</p>
+    </div>
+    <dl class="what">
+      <div><dt>Who is blanked out</dt><dd>Everyone who shares their hospital, operation, age group and sex with no more than four others in a year's file. A few more follow where the rest would give them away. Hospitals with fewer than six forms are left out whole. NHS England does this "to protect patient confidentiality", as <a href="https://files.digital.nhs.uk/4D/CE1856/CSV%20Footnotes%20202324%20pdf%20for%20upload.pdf" rel="noreferrer">its notes on the files</a> say.</dd></div>
+      <div><dt>How many that is</dt><dd><span data-fact="blanked"></span> of <span data-fact="operations"></span> people have no age and no sex in the <span data-fact="files"></span> files. At <span data-fact="blanked-half"></span> of <span data-fact="desks"></span> hospitals it is more than half.</dd></div>
+      <div><dt>Where you see it</dt><dd>On our <a href="../">main page</a> these people count under "Everyone". Tap "a woman", and they are gone.</dd></div>
+      <div><dt>What else a hospital has</dt><dd>Newer answers: the public file for operations up to <span data-fact="years-to"></span> came out in <span data-fact="files-newest-published"></span>. And finer ones: that file doesn't say whether a new knee was full or partial. The hospital knows.</dd></div>
+      <div><dt>What still needs care</dt><dd>The sum of a region is there for all to see. One person alone in a square of it could be recognised. <a href="#small">What the kit does about that</a></dd></div>
+    </dl>
   </section>
 
   <section class="below" id="why" aria-labelledby="why-title">

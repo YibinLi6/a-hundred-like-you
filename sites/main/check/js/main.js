@@ -3,6 +3,7 @@
 import { Count } from "../../count/count.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { el, fill, number } from "../../ui/dom.js";
+import { Blank } from "./blank.js";
 import { Change } from "./change.js";
 import { five } from "./five.js";
 import { hostile } from "./hostile.js";
@@ -40,6 +41,7 @@ const leaving = new Leaving({ onEntry: () => taps?.refresh() });
 const counting = Count.open({ base: SITE.href });
 const partnering = counting.then((count) => Partners.open(count));
 const numbers = load("check/numbers.json");
+const facts = load("catalogue/facts.json");
 
 two(find("[data-two]"));
 
@@ -52,6 +54,10 @@ start("#together [data-status]", async () => {
 });
 
 start("[data-five]", async () => five({ table: find("[data-five]"), sure: find("[data-sure]") }, await (await counting).table(QUESTION), REGION));
+
+start("#blank [data-file]", async () => new Blank(find("#blank"), await facts.catch((cause) => {
+  throw new PlainError("The numbers for these pictures can't be loaded right now. Load the page again.", { cause });
+})));
 
 start("#change [data-status]", () => new Change(find("#change"), find("#prints")).open());
 
@@ -91,8 +97,8 @@ start("[data-no-results]", async () => {
   if (models) drawModels(find("[data-models]"), await load(`check/${MODELS}`));
 });
 
-load("catalogue/facts.json").catch(() => ({})).then((facts) => {
-  for (const node of document.querySelectorAll("[data-fact]")) node.textContent = facts[node.dataset.fact]?.text ?? "(a number that can't be loaded right now)";
+facts.catch(() => ({})).then((known) => {
+  for (const node of document.querySelectorAll("[data-fact]")) node.textContent = known[node.dataset.fact]?.text ?? "(a number that can't be loaded right now)";
 });
 
 // The last thing to change its height by itself is the first experiment, when its opening is over.

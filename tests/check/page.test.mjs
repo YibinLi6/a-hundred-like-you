@@ -17,12 +17,14 @@ const [facts, catalogue] = await Promise.all(["facts", "catalogue"].map(shared))
 const cards = await readJson(inRoot("sites", "evidence", "cards.json"));
 const PHONE = { width: 390, height: 844, hasTouch: true, isMobile: true };
 const SECTIONS = ["together", "change", "count", "lie", "tap"];
+/** The five experiments, and the pictures of what a public file has to leave out. */
+const POSTERS = SECTIONS.length + 1;
 
 /** Opens the page and waits until all five experiments and the reading part are there. */
 async function open(t, options) {
   const page = await openPage(t, world.site, options);
   await page.waitForFunction(() => [
-    "#together [data-next]:not([disabled])", "#change [data-change]:not([disabled])", "#count [data-choose]:not([disabled])",
+    "#together [data-next]:not([disabled])", "#blank [data-give]:not([disabled])", "#change [data-change]:not([disabled])", "#count [data-choose]:not([disabled])",
     "#lie [data-counted]:not([hidden])", "#tap [data-ask]:not([disabled])", "[data-faults] dt", "[data-five] *",
   ].every((selector) => document.querySelector(selector)));
   return page;
@@ -70,6 +72,8 @@ async function useEverything(page) {
   await untilText(page, "#together [data-aloud]", "11 of 12 desks");
   await page.click("#together [data-next]");
   await untilText(page, "#together [data-aloud]", "The last desk is in");
+  await page.click("#blank [data-give]");
+  await untilText(page, "#blank [data-aloud]", "With a desk of its own");
   await page.click("#change [data-change]");
   await untilText(page, "#change [data-aloud]", "still count.");
   const name = "A-very-long-name-for-a-file-that-somebody-has-given-to-it-without-any-space.csv";
@@ -130,20 +134,20 @@ for (const [name, size] of [["a phone", PHONE], ["a tablet", { width: 820, heigh
   });
 }
 
-test("on the size we film, every experiment is one full screen", { skip }, async (t) => {
+test("on the size we film, every experiment and the pictures are one full screen", { skip }, async (t) => {
   const page = await open(t, { height: 810 });
   const heights = () => page.locator(".try").evaluateAll((all) => all.map((section) => Math.round(section.getBoundingClientRect().height)));
-  assert.deepEqual(await heights(), SECTIONS.map(() => 810));
+  assert.deepEqual(await heights(), Array(POSTERS).fill(810));
   for (const name of ["The same in Spanish", "Advice", "A vague promise"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await untilText(page, "#lie [data-aloud]", "A visitor sees:");
-    assert.deepEqual(await heights(), SECTIONS.map(() => 810), name);
+    assert.deepEqual(await heights(), Array(POSTERS).fill(810), name);
   }
 });
 
 for (const [name, size] of [["a large screen", {}], ["a phone", PHONE]]) {
   test(`a link to one part leads there on ${name}, although the parts above it still grow`, { skip }, async (t) => {
-    for (const id of ["change", "count", "lie", "tap", "read", "left-out"]) {
+    for (const id of ["blank", "change", "count", "lie", "tap", "read", "left-out"]) {
       const page = await open(t, { hash: `#${id}`, ...size });
       await page.waitForTimeout(500);
       assert.ok(Math.abs(await page.locator(`#${id}`).evaluate((part) => part.getBoundingClientRect().top)) <= 1, id);

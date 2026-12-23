@@ -14,6 +14,7 @@
 .top > a { min-width: 2.75rem; text-align: end; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 /* The three things in this row are short enough to stay on one line, except on the narrowest phones. */
 #main .top > * { max-width: none; white-space: nowrap; }
+@media (max-width: 44rem) { .top .long { display: none; } }
 @media (max-width: 22rem) {
   #main .top > :first-child { white-space: normal; }
   .try > :is(h1, h2) { font-size: 2.3rem; }
