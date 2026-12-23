@@ -5,7 +5,7 @@
 // the words for it are there, and a "no" counts only for the word it belongs to: "a woman with a
 // disability who can no longer kneel" has one.
 
-import { fold } from "../agents/quotes.js";
+import { fold } from "./quotes.js";
 import { Cast } from "./whose.js";
 
 // A "no", and the small words that may stand between it and what it denies: "does not have a

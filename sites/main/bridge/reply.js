@@ -22,13 +22,13 @@ const unique = (items) => [...new Set(items)];
  * paragraphs, with all figures in one. In paragraphs of their own, some of them got lost. The link
  * is Markdown, because the official chat makes nothing else clickable.
  */
-export function inFull({ figures, details, open, changes, limits, link }) {
+export function inFull({ figures, details, wider, open, changes, limits, link }) {
   const source = `Source: [A Hundred Like You](${link}), counted from NHS England patient questionnaires for operations ${PERIOD}.`;
-  return join([join([figures, details]), join([open, changes]), join([limits, source])], "\n\n");
+  return join([join([figures, details]), join([wider, open, changes]), join([limits, source])], "\n\n");
 }
 
 /** Its core as plain text, for a note beside the agent's answer: the figures with what became of the others, what was not known, the limits and where it is from. */
-export const inShort = ({ figures, open, limits, link }) => join([figures, open, limits, `A Hundred Like You: ${link}`]);
+export const inShort = ({ figures, wider, open, limits, link }) => join([figures, wider, open, limits, `A Hundred Like You: ${link}`]);
 
 /** What a count may not know about somebody, and how to say so. */
 const TOPIC = {
@@ -76,7 +76,7 @@ function figureOf({ question, answer, isClosest }) {
 }
 
 /**
- * What there is to say, in parts for inFull and inShort. One figure comes with its range, with
+ * What there is to say, in parts for inFull, inShort and forDesk. One figure comes with its range, with
  * everyone's figure, and with what a missing fact would change. Several stand for themselves.
  *
  * :param read: a list with one entry for each figure:
@@ -105,8 +105,8 @@ export function sayRead({ read, intro = "", missing = [], others = [], unread = 
   return {
     figures: join([intro, figureOf(first), more.length ? first.question.note : "", ...more.flatMap((one) => [figureOf(one), one.question.note])]),
     details: more.length ? `Each of these was counted from at least ${sayPeople(fewest(counted))}.` : detailsOf(first),
+    wider: tooFew.length ? `Too few people were the same in this, so it is left out: ${list(tooFew.map((trait) => TOPIC[trait]))}.` : "",
     open: join([
-      tooFew.length ? `Too few people were the same in this, so it is left out: ${list(tooFew.map((trait) => TOPIC[trait]))}.` : "",
       isMixed ? "People were not asked about everything in the request." : "",
       isCut ? "The request asks about more than fits in here. Ask about the rest on its own." : "",
       unread ? UNREAD : "",
@@ -167,4 +167,36 @@ function whatIf({ question, facts, unclear, ask }) {
     sentences.push(sentences.length && TOO[trait] ? `${TOO[trait]}, ${sayFigure(step)}.` : `For ${describeGroup(question, step)}, it was ${sayFigure(step)}.`);
   }
   return sentences.join(" ");
+}
+
+/**
+ * For the page of one of our own desks, which shows the answer next to its own figure: the sentences,
+ * and the numbers for its picture. When there is nothing to count, it is only a `report` that says why.
+ *
+ * :param said: what sayRead returned for one figure
+ * :param question: that question, from the catalogue
+ * :param answer: what Count.answer returned for it
+ */
+export function forDesk(said, question, answer) {
+  if (!said.figures) return { report: said.limits, link: said.link };
+  const step = stepOf(answer), others = step.others.map(({ of100 }) => of100);
+  return {
+    report: join([said.figures, `That was counted by ${answer.desks} hospital desks together.`]),
+    counted: {
+      question: question.id,
+      group: describeGroup(question, step),
+      of100: 100 - others.reduce((sum, some) => sum + some, 0),
+      others,
+      people: step.people,
+      desks: answer.desks,
+    },
+    says: {
+      figures: said.figures,
+      details: said.details,
+      wider: said.wider,
+      changes: said.changes,
+      missing: answer.regions.leftOut.length ? sayAnswer(question, answer).regions : "",
+    },
+    link: said.link,
+  };
 }

@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { catalogue, load } from "../agents/helpers/source.mjs";
 
 const { Words } = await load("shared/agents/words.js");
-const { factsIn, saysAge } = await load("sites/main/bridge/facts.js");
+const { factsIn, saysAge } = await load("shared/agents/facts.js");
 const words = new Words(catalogue);
 const read = (text, id = "knee-kneel") => factsIn(text, words.byId.get(id), words);
 

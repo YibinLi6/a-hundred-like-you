@@ -1,11 +1,11 @@
 // From a request in plain words to what we say: which joint, which questions, what is known about
 // the person, and the count for it.
 
+import { factsIn, saysAge } from "../agents/facts.js";
 import { languageOf } from "../agents/language.js";
 import { askedIn } from "./asked.js";
-import { factsIn, saysAge } from "./facts.js";
 import { unfold } from "./form.js";
-import { sayRead, without } from "./reply.js";
+import { forDesk, sayRead, without } from "./reply.js";
 
 const JOINTS = ["knee", "hip"];
 /** So many still came through two small models whole. More would be too long to read, too. */
@@ -42,12 +42,9 @@ export async function answerRequest(asked, { count, words, site }) {
 
   // Without a goal there is still something true to say: how it went overall.
   const chosen = ids.length ? ids : (joint ? [joint] : JOINTS).map((one) => `${one}-better`);
-  const read = await Promise.all(chosen.slice(0, MOST_FIGURES).map(async (id) => {
-    await count.table(id);
+  const read = await Promise.all(chosen.slice(0, MOST_FIGURES).map((id) => {
     const question = words.byId.get(id);
-    const { facts, unclear } = unread ? { facts: {}, unclear: [] } : factsIn(request, question, words);
-    const ask = (about) => count.answer(id, Object.fromEntries(Object.entries(about).filter(([trait]) => question.traits.includes(trait))));
-    return { question, facts, unclear, ask, answer: ask(facts), isClosest: closest.includes(id) };
+    return readFor(question, unread ? {} : factsIn(request, question, words), count, closest.includes(id));
   }));
   return sayRead({
     read,
@@ -59,6 +56,24 @@ export async function answerRequest(asked, { count, words, site }) {
     isCut: chosen.length > MOST_FIGURES,
     link: read.length === 1 ? `${site}#${chosen[0]}` : site,
   });
+}
+
+/**
+ * Answers one of our own desks, which asks in one of the sentences of count/ask.js.
+ *
+ * :param question: what it asks about, from the catalogue
+ * :param facts: about whom
+ */
+export async function answerDesk({ question, facts }, { count, site }) {
+  const read = await readFor(question, { facts }, count);
+  return forDesk(sayRead({ read: [read], link: `${site}#${question.id}` }), question, read.answer);
+}
+
+/** One entry of the list that sayRead takes. */
+async function readFor(question, { facts = {}, unclear = [] }, count, isClosest = false) {
+  await count.table(question.id);
+  const ask = (about) => count.answer(question.id, Object.fromEntries(Object.entries(about).filter(([trait]) => question.traits.includes(trait))));
+  return { question, facts, unclear, ask, answer: ask(facts), isClosest };
 }
 
 /**
