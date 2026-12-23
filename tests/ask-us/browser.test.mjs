@@ -16,7 +16,7 @@ const browser = NEEDS_DATA ? null : await openBrowser().catch(() => null);
 const when = { skip: NEEDS_DATA || (browser ? false : "needs Google Chrome"), timeout: 120_000 };
 let ours, example, opening;
 
-before(() => (opening = open()), { timeout: 180_000 });
+before(() => (opening = open()));
 after(async () => {
   await opening.catch(() => {}); // Node doesn't wait for `before` when none of these tests is chosen, so this does.
   await browser?.close();

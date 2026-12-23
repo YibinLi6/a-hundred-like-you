@@ -4,9 +4,10 @@ import { answerFrom } from "../../kit/lib/answer.js";
 import { openRegion } from "../../kit/lib/open.js";
 import { Count } from "../../shared/count/count.js";
 import { sayAnswer, sayOwn } from "../../shared/count/say.js";
-import { inRoot, readJson } from "../../tools/files.mjs";
+import { sayChance } from "../../shared/count/say-chance.js";
+import { inRoot, readJson, sha256 } from "../../tools/files.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
-import { World } from "./world.mjs";
+import { USUAL, World } from "./world.mjs";
 
 const skip = NEEDS_DATA;
 let world;
@@ -287,10 +288,48 @@ test("one hospital's own figure, checked down to its signature", { skip }, async
   ]) {
     world.repair();
     world.break(address, fault);
-    const told = await count.own("RRJ", KNEEL);
+    const told = await (await open({ patience: SHORT })).own("RRJ", KNEEL);
     assert.deepEqual([address, told.ok, told.reason], [address, false, reason]);
     assert.match(sayOwn(count.catalogue.questions[0], told).aloud, words);
   }
+});
+
+test("what is usual at a hospital comes from its usual.json, and only as our build left it there", { skip }, async () => {
+  const count = await open();
+  const { figure } = await count.own("RRF", KNEEL), here = USUAL.RRF.figures[KNEEL];
+  assert.deepEqual(await count.usual("RRF", KNEEL), { ok: true, figure: here });
+  assert.match(sayChance(count.catalogue.questions[0], figure.of100, here, DESKS).sentence, /^\d+ is within what chance does: 28 would be usual/);
+  assert.deepEqual(await count.usual("RRF", "knee-stairs"), { ok: true, figure: null }, "a question without a figure");
+  assert.deepEqual(await count.usual("R0A", KNEEL), { ok: true, figure: null, notCompared: USUAL.R0A.notCompared });
+
+  const [list, file] = ["http://north-west.test/region.json", "http://north-west.test/rrf/usual.json"];
+  const better = replacing('"usual":28', '"usual":12'), hashes = [sha256(JSON.stringify(USUAL.RRF)), sha256(JSON.stringify(USUAL.RRF).replace('"usual":28', '"usual":12'))];
+  for (const [faults, reason] of [
+    [{ [file]: better }, "changed"],
+    [{ [file]: better, [list]: replacing(...hashes) }, "changed"], // also when the list was changed to fit it
+    [{ [file]: "missing" }, "missing"],
+  ]) {
+    world.repair();
+    for (const [address, fault] of Object.entries(faults)) world.break(address, fault);
+    const again = await open();
+    assert.deepEqual(await again.usual("RRF", KNEEL), { ok: false, reason });
+    assert.equal((await again.own("RRF", KNEEL)).ok, !(list in faults), "the hospital's own figure hangs on the list, not on that file");
+  }
+  world.repair();
+  assert.deepEqual(await count.usual("RRJ", KNEEL), { ok: false, reason: "missing" }, "a desk whose usual.json the list doesn't name");
+  await assert.rejects(count.usual("XYZ", KNEEL), /There is no desk with the code "XYZ"/);
+  await assert.rejects(count.usual("RRF", "knee-fly"), /knee-fly/);
+});
+
+test("a hospital's figure and what is usual there need the list of desks once, unless that fails", { skip }, async () => {
+  const count = await open(), list = "http://north-west.test/region.json";
+  const both = () => Promise.all([count.own("RRF", KNEEL), count.usual("RRF", KNEEL)]);
+  world.break(list, "missing");
+  assert.deepEqual((await both()).map(({ reason }) => reason), ["missing", "missing"]);
+  world.repair();
+  assert.ok((await both()).every(({ ok }) => ok));
+  await count.usual("R0A", KNEEL);
+  assert.equal(world.asked.filter((address) => address === list).length, 1);
 });
 
 test("a hospital with too few answers says so, and one whose answers are not used says that", { skip }, async () => {

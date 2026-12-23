@@ -161,14 +161,16 @@ random on its own. Added up over the region, the streams cancel and the exact re
 <desk origin>/<code>/desk.json            the desk's statement, public keys, table hashes, signature
 <desk origin>/<code>/own.json             figures the desk gives on its own (see below)
 <desk origin>/<code>/tables/<question>.bin
+<desk origin>/<code>/usual.json           what is usual next to each of these figures. We add it, not the desk
 <main origin>/epoch.json                  the nine regions, their origins and the SHA-256 of every bundle
 ```
 
 Hashes form a chain. `epoch.json` pins every bundle, every `region.json` and the two card files.
-`region.json` pins each `desk.json`. `desk.json` pins the desk's tables and `own.json`, and is
-signed with the desk's key. The page checks whatever it fetches against that chain. A region that
-is missing, late or changed, or whose sum makes no sense, is left out and named, and the others still
-answer.
+`region.json` pins each `desk.json`, and each `usual.json` as `extra` in the desk's entry.
+`desk.json` pins the desk's tables and `own.json`, and is signed with the desk's key. No desk knows
+what is usual elsewhere, so none signs `usual.json`. The page checks whatever it fetches against that
+chain. A region that is missing, late or changed, or whose sum makes no sense, is left out and named,
+and the others still answer. `node kit/desk.mjs verify <main origin>` checks the same chain.
 
 `epoch.json` can have a `source`, too: the address of the public repository. *Check our work* shows its
 links to the code once it is there.
@@ -202,6 +204,8 @@ const change = count.change("knee-kneel", { now: "0", disability: "yes", sex: "w
 //   { people, better, same, worse }: each one's answer next to their own from before the operation, or null
 const where = count.byRegion("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
 //   [{ id, name, desks, people }]: the people of the chosen step, region by region, exactly
+const own = await count.own("RRF", "knee-kneel");      // { ok, figure?, reason?, ... }: what the desk says on its own
+const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, reason? }: what would be usual there
 ```
 
 - A step uses the question's traits in order, up to the last one the visitor answered. A skipped
@@ -377,7 +381,8 @@ agents.log                         // everything that left the page: when, to wh
    fails when a tap shows up in either.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
    partner that was asked.
-5. Everything that is fetched and shown as fact is checked against a pinned hash.
+5. Everything that is fetched and shown as fact is checked against a pinned hash. That holds for
+   `usual.json`, too. If it does not fit, the page says that it can't tell what would be usual there.
 
 ## Definition of done, for every part
 

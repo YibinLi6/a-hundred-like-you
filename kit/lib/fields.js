@@ -37,6 +37,7 @@ const RULES = {
   catalogue: HASH,
   roster: HASH,
   own: HASH,
+  file: [fits(/^[a-z0-9][a-z0-9-]{0,59}\.[a-z0-9]{1,8}$/), "the name of a file in the desk's folder, such as \"usual.json\""],
   sha256: HASH,
   bin: HASH,
   json: HASH,

@@ -127,7 +127,9 @@ function sayOthers(question, step) {
   return othersOf(question).map((group, i) => {
     const { people, of100 } = step.others[i];
     const text = group.text ?? `{n} answered ${answersAt(question, group.levels)}.`;
-    return { of100, text: people > 0 ? capital(text.replace("{n}", inFull(of100))) : "" };
+    // After "89 of 100 could", "5 could not" is clear. "Fewer than 1 could not" needs the hundred once more.
+    const number = of100 > 0 && of100 < 100 ? of100 : `${inFull(of100)} of 100`;
+    return { of100, text: people > 0 ? capital(text.replace("{n}", number)) : "" };
   });
 }
 
@@ -154,15 +156,16 @@ export function sayChange({ id }, change) {
 
 /**
  * A share alone hides that some people lose what they have. So somebody who can already do what the
- * question is about hears how many like them still could, and how many could not.
+ * question is about hears how many like them still could, and how many could not. It has to be clear
+ * after the sentences about the others, too: there "This is already true for you" would mean the worst.
  */
 function sayStill({ counted, can }, { match, share }) {
   if (!counted.includes(match.now)) return "";
   const still = ofHundred(share);
   const [kept, lost] = [still, 100 - still].map(inFull);
   return can.startsWith("could ")
-    ? `You can do this now. Of 100 people like you, ${kept} still could, and ${lost} could not, or not as easily.`
-    : `This is already true for you. Of 100 people like you, it was still true for ${kept}, and no longer for ${lost}.`;
+    ? `You can do this now. Of 100 people like you, ${kept} still could, and ${lost} could not, or not that well.`
+    : `You have little or no trouble with this now. Of 100 people like you, ${kept} still had little or no trouble, and ${lost} had more.`;
 }
 
 /** Whether two figures say the same. In a small group chance alone moves the figure by more, so there nobody can tell. */

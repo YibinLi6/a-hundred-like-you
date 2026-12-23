@@ -20,7 +20,7 @@ let count;
 before(async () => {
   if (NEEDS_DATA) return;
   count = await Count.open({ base: SITE, fetch: (await World.open()).fetch, patience: 500 });
-}, { timeout: 120_000 });
+});
 
 /** What the judge says when the other assistant shows our reply changed like this. */
 async function after(name, change, theirs = "") {

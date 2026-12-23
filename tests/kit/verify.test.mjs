@@ -6,7 +6,7 @@ import { cpSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fromTableFile, toTableFile } from "../../kit/lib/bytes.js";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
-import { CLINICS, Clinics } from "./clinics.mjs";
+import { CLINICS, Clinics, sha256 } from "./clinics.mjs";
 
 let clinics;
 before(() => { clinics = new Clinics().publishAll({ "own-figures": true }); });
@@ -88,6 +88,35 @@ test("figures of its own that a desk did not sign are found", async () => {
     clinics.write(`${site}/west/own.json`, own);
   });
   assert.deepEqual(problems, ["west clinic: own.json is not the one the desk signed."]);
+});
+
+test("a file that no desk signed has to be the one the region's list names", async () => {
+  const withMore = (change = () => {}) => tamper((site) => {
+    const region = clinics.json(site, "region.json");
+    for (const desk of region.desks) {
+      const file = `${clinics.folderOf(site, desk)}/usual.json`;
+      clinics.write(file, { usual: 50 });
+      desk.extra = { "usual.json": sha256(clinics.read(file)) };
+    }
+    change(site, region);
+    clinics.write(`${site}/region.json`, region);
+  });
+  const sound = await withMore();
+  assert.deepEqual([sound.status, sound.problems], [0, []]);
+  assert.match(sound.out, /^ {2}ok +3 more files in the desks' folders are the ones the region's list names\. No desk signed them\.$/m);
+
+  const wrong = await withMore((site) => {
+    clinics.write(`${site}/south/usual.json`, { usual: 90 });
+    clinics.drop(`${site}/west/usual.json`);
+  });
+  assert.deepEqual([wrong.status, wrong.problems.length], [1, 2]);
+  assert.equal(wrong.problems[0], "south clinic: usual.json is not the one the region's list names.");
+  assert.match(wrong.problems[1], /^west clinic: west\/usual\.json is not there/);
+
+  // Nobody gets sent to look at other files than those in the desk's folder.
+  const elsewhere = await withMore((site, { desks: [north] }) => { north.extra = { "../../roster.json": north.sha256 }; });
+  assert.deepEqual([elsewhere.status, elsewhere.problems.length], [1, 1]);
+  assert.match(elsewhere.problems[0], /^The entry of north clinic in region\.json says "file": "\.\.\/\.\.\/roster\.json"\. That has to be the name of a file in the desk's folder/);
 });
 
 test("a statement that says something else than the list, and figures that are none, are found", async () => {
@@ -200,6 +229,7 @@ test("another catalogue is noticed", async () => {
   const { problems } = await tamper((site) => {
     const catalogue = clinics.json(site, "catalogue.json");
     catalogue.questions[0].counted = ["not at all"];
+    delete catalogue.questions[0].others; // they would not fit any more, which is noticed before anything else
     clinics.write(`${site}/catalogue.json`, catalogue);
   });
   assert.deepEqual(problems, ["catalogue.json is not the one the desks agreed on, so their tables can't be read with it."]);

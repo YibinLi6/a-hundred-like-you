@@ -113,7 +113,8 @@ class Work {
    * :param folder: its folder in sites/
    * :param name: the name of the folder to build
    * :param region: for the desks of a region, which one
-   * :param also: a folder whose files are taken over as they are, such as a region's tables
+   * :param also: a folder whose files are taken over as they are, such as a region's tables. Where the
+   *   folder's own build script makes the same file, that one counts
    * :param prepare: adds files before the folder's own build script runs
    */
   async site({ folder, name, shared, region, also, prepare }) {
@@ -141,7 +142,7 @@ class Work {
     if (!(await exists(path.join(out, "_headers")))) await writeFile(path.join(out, "_headers"), headersFile());
     if (!(await exists(path.join(out, "404.html")))) await cp(inRoot("tools", "not-found.html"), path.join(out, "404.html"));
 
-    const { files, changed } = await bringUpToDate(path.join(this.out, name), [out, also].filter(Boolean));
+    const { files, changed } = await bringUpToDate(path.join(this.out, name), [also, out].filter(Boolean));
     this.built.push(`${name.padEnd(22)} ${String(files).padStart(5)} files, ${changed} of them new or changed`);
   }
 }

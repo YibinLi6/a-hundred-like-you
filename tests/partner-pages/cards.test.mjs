@@ -35,7 +35,7 @@ function readEvidence(document, text, texts) {
     ref: node.id, words: text(node), raw: node.textContent, caption: text(node.querySelector("figcaption")), classes: [...node.classList],
     links: [...node.querySelectorAll("a:not([href^='tel:'])")].map((a) => a.href), calls: texts(node, "a[href^='tel:']"), people: node.querySelector(".people") ? { ...node.querySelector(".people").dataset } : null,
   }));
-  return { cards, words: text(document.body), choices: [...document.querySelectorAll(".goals input:not([hidden])")].map(({ id }) => id), styles: text(document.querySelector("style")) };
+  return { cards, words: text(document.body), raw: document.querySelector("main").textContent, choices: [...document.querySelectorAll(".goals input:not([hidden])")].map(({ id }) => id), styles: text(document.querySelector("style")) };
 }
 
 function readRecovery(document, text, texts) {
@@ -45,20 +45,20 @@ function readRecovery(document, text, texts) {
     notSure: { words: text(node.querySelector(".group:last-child .t-text")), dial: node.querySelector(".group:last-child .dial a").getAttribute("href") },
     groups: [...node.querySelectorAll(".group:not(:last-child)")].map((group) => ({ call: text(group.querySelector("h4")), signs: texts(group, "ul > li"), why: text(group.querySelector(".reason")), dial: group.querySelector(".dial a").getAttribute("href") })),
   }));
-  return { cards, signs, words: text(document.body), call: { first: text(document.querySelector("body > :not(.skip, svg)")), dial: [...document.querySelectorAll(".call [href^='tel:']")].map((a) => a.getAttribute("href")) }, weeks: [...document.querySelectorAll(".weeks a")].map((a) => a.hash.slice(1)), stages: [...document.querySelectorAll(".stage")].map(({ id }) => id) };
+  return { cards, signs, words: text(document.body), raw: document.querySelector("main").textContent, call: { first: text(document.querySelector("body > :not(.skip, svg)")), dial: [...document.querySelectorAll(".call [href^='tel:']")].map((a) => a.getAttribute("href")) }, weeks: [...document.querySelectorAll(".weeks a")].map((a) => a.hash.slice(1)), stages: [...document.querySelectorAll(".stage")].map(({ id }) => id) };
 }
 
 function readNotes(document, text, texts) {
   const parts = [...document.querySelectorAll(".notes section")].map((node) => ({ ref: node.id, title: text(node.querySelector("h2")), rows: node.querySelectorAll("tbody tr").length, back: node.querySelector("a")?.getAttribute("href") }));
-  const main = document.querySelector("main"), words = text(main), isCard = (a) => /^[EH]\d\d$/.test(text(a)), all = [...main.querySelectorAll("a")];
+  const main = document.querySelector("main"), words = text(main), raw = main.textContent, isCard = (a) => /^[EH]\d\d$/.test(text(a)), all = [...main.querySelectorAll("a")];
   const cards = all.filter(isCard).map((a) => ({ ref: text(a), to: a.getAttribute("href") }));
   const links = all.filter((a) => !isCard(a) && a.href.startsWith("https:")).length;
   for (const node of main.querySelectorAll("h2, a")) node.remove();
-  return { parts, words, cards, links, notLinked: text(main).match(/\b[EH]\d\d\b/g) ?? [] };
+  return { parts, words, raw, cards, links, notLinked: text(main).match(/\b[EH]\d\d\b/g) ?? [] };
 }
 
-/** "6 to 12", "81 of 100" and "12 weeks" with a space at which a line can break. */
-const LOOSE = /\d (?:to|of|out of|in|or) \d|\d (?:people|years?|months?|weeks?|days?|hours?|minutes?)\b/g;
+/** "6 to 12", "81 of 100", "12 weeks" and "23 December 2026" with a space at which a line can break. */
+const LOOSE = /\d (?:to|of|out of|in|or) \d|\d (?:people|years?|months?|weeks?|days?|hours?|minutes?)\b|\d (?:January|February|March|April|May|June|July|August|September|October|November|December)\b|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}/g;
 /** The numbers to call that some words name. */
 const callsIn = (words) => [...words.matchAll(/(?<![\d,.])(?:999|111)(?![,.]?\d)/g)].map(([number]) => number);
 
@@ -85,8 +85,9 @@ test("each study has as many people on the page as took part", when, () => {
   });
 });
 
-test("no figure on a card breaks over two lines", when, () => {
+test("no figure and no date breaks over two lines, on the cards and in the notes", when, () => {
   for (const { ref, raw } of [...evidence.cards, ...recovery.cards]) assert.deepEqual(raw.match(LOOSE), null, ref);
+  [evidence, recovery, ...notes].forEach(({ raw }, i) => assert.deepEqual(raw.match(LOOSE), null, ["the evidence desk", "the recovery desk", "its notes", "the other notes"][i]));
   assert.ok(sources.evidence.some(({ says }) => says.match(LOOSE))); // the cards themselves have figures that could
 });
 
