@@ -211,6 +211,28 @@ export function guide(world) {
     const log = await textOf(page, "dialog.asked");
     assert.match(log, /1 other website /);
     assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at} ${words} It answered: `));
+    assert.doesNotMatch(log, /\[\w+\]/, "a short name for a card is a riddle to a visitor");
+
+    // Its card is one tap away, and so are the exact words that came back.
+    const answered = page.locator("dialog.asked .stack .stack").last();
+    await answered.getByText("Its exact words").click();
+    assert.match(await answered.innerText(), /\[E\d\d\]/);
+    const link = answered.getByRole("link").first(), title = await link.innerText();
+    await link.click();
+    await scene(page, "found");
+    assert.equal(await page.locator("dialog.asked[open]").count(), 0);
+    assert.equal(await textOf(page, "#found .card h2"), title);
+  });
+
+  test("a name for a card that nobody knows is left out of a reply", async (t) => {
+    const kept = visitWith(["knee-kneel"], { cards: ["E01"] });
+    const reply = (text) => ({ at: "2026-12-23T10:00:00.000Z", kind: "partner", to: "localhost", site: "The evidence desk", whose: "evidence", what: "What helps?", size: 11, reply: { text, shown: ["E01"] } });
+    kept.agents.log = [{ id: 1, ...reply("A lesson helped a little [E01, E99]. Nobody tested more [E98].") }, { id: 2, ...reply("Nothing yet.") }];
+    const page = await openPage(t, world.sites, { kept, place: KNEELING });
+    await page.locator("#asked").click();
+    const replies = await page.locator("dialog.asked .stack .stack").allInnerTexts();
+    assert.match(replies[0], /It answered: A lesson helped a little \(One kneeling lesson helped after a partial new knee\)\. Nobody tested more\.\s+Its exact words$/);
+    assert.match(replies[1], /It answered: Nothing yet\.$/);
   });
 
   test("the list says of the desks what the browser really did", async (t) => {
