@@ -134,6 +134,17 @@ export function first(world) {
     }
   });
 
+  test("where the question stands below the hundred, they stay, although a browser counts in tiny parts of a pixel", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, before: async (page) => {
+      await watchPeople(page);
+      // Firefox may put the words 0.00002 pixels into the place above them. The least that Chrome can do is a 64th.
+      await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { document.getElementById("ask").style.marginTop = "-.02px"; }));
+    } });
+    const [[place], [question]] = await Promise.all(["#arrive [data-stand]", "#ask"].map((part) => boxes(page, part)));
+    assert.ok(place.bottom > question.top && place.bottom - question.top < .1, `they overlap by ${place.bottom - question.top}`);
+    assert.ok(await page.evaluate((part) => window.peopleBehind(part), place) > .15, "nobody is there");
+  });
+
   test("nobody stands behind the words of the next scene, not even for a moment", async (t) => {
     // Without an AI the next scene comes at once.
     const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }), still: false, before: watchPeople });
