@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
-import { NEEDS_DATA } from "./helpers/site.mjs";
 
 const world = sites();
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));

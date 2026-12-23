@@ -2,7 +2,6 @@
 // with the headers the real host sends. Only the hospitals' desks have to be built, and that takes
 // no time if they are up to date.
 
-import { existsSync } from "node:fs";
 import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -30,9 +29,6 @@ const TYPES = {
 const RULES = parseHeaders(headersFile());
 const SHARED = ["agents", "catalogue", "count", "crowd", "guard", "ui"];
 const RUNTIME = inRoot("vendor", "skills", "agentify-website", "runtime");
-
-/** Why there is nothing to test yet, or false. Everything here rests on NHS England's files. */
-export const NEEDS_DATA = existsSync(inRoot("data", "raw", "knee2324.csv")) ? false : 'needs the source data: run "npm run data" first';
 
 /** The folder a path of the main site comes from, the way tools/build.mjs puts the site together. */
 function mainFile(pathname) {

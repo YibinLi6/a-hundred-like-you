@@ -4,6 +4,8 @@ import { inRoot, readJson } from "../../../tools/files.mjs";
 
 export const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
 export const questions = new Map(catalogue.questions.map((question) => [question.id, question]));
+/** The numbers of the example and of everyone, as they were counted without this page. */
+export const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 
 /** What the visitor tapped for these questions. `start` is where they are now: 0 for the worst answer, -1 for the best. */
 export function tapsFor(ids, { start = 0, ...own } = {}) {

@@ -4,7 +4,7 @@
 import { sayOwn } from "../../count/say.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { panel } from "../../ui/panel.js";
-import { nearMisses } from "./spelling.js";
+import { asListed, nearMisses } from "./spelling.js";
 
 const MOST = 6;
 
@@ -29,7 +29,7 @@ function hospitalSearch(page, { id, onPick }) {
       return;
     }
     if (words !== box.value.trim()) return;
-    const exact = partners.hospitals(words);
+    const exact = partners.hospitals(asListed(words));
     const near = exact.length ? exact : nearMisses(words, partners.hospitals());
     status.textContent = near.length === 0 ? "No hospital here has that name. Try the town, or part of the name."
       : exact.length === 0 ? "Did you mean one of these?"
@@ -47,6 +47,20 @@ function hospitalSearch(page, { id, onPick }) {
       box.value = "";
       look();
       box.focus();
+    },
+    /**
+     * Begins with a place the visitor has named in a message, so that one tap is enough. It is still
+     * they who choose. The focus goes to the only hospital that fits, or stays above the names, where
+     * no phone puts its keyboard over them.
+     */
+    async heard(place) {
+      box.value = place;
+      await look();
+      const { length } = found.children;
+      if (box.value !== place) return;
+      if (length === 0) return box.focus();
+      status.prepend("You wrote ", el("q", {}, place), ". ", status.textContent ? "" : `Is it ${length === 1 ? "this one" : "one of these"}?`);
+      if (length === 1) found.firstElementChild.focus();
     },
   };
 }
@@ -93,8 +107,11 @@ export function hospital(page) {
   };
 }
 
-/** The guide needs to know the hospital before it can ask that desk. Resolves to "allow" or "decline". */
-export function askForHospital(page, signal) {
+/**
+ * The guide needs to know the hospital before it can ask that desk. `heard` is the place in the visitor's
+ * words that may be it, or "". Resolves to "allow" or "decline".
+ */
+export function askForHospital(page, { heard, signal }) {
   return new Promise((resolve) => {
     let answer = "decline";
     const search = hospitalSearch(page, { id: "hospital-asked", onPick(desk) {
@@ -109,6 +126,7 @@ export function askForHospital(page, signal) {
     fill(sheet.body, search.element);
     signal?.addEventListener("abort", () => sheet.close(), { once: true });
     sheet.open();
-    sheet.element.querySelector("input").focus();
+    if (heard) search.heard(heard);
+    else search.clear();
   });
 }

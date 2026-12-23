@@ -137,7 +137,7 @@ test("on the size we film, every experiment and the pictures are one full screen
   const page = await open(t, { height: 810 });
   const heights = () => page.locator(".try").evaluateAll((all) => all.map((section) => Math.round(section.getBoundingClientRect().height)));
   assert.deepEqual(await heights(), Array(POSTERS).fill(810));
-  for (const name of ["The same in Spanish", "Advice", "A vague promise"]) {
+  for (const name of ["The same in Spanish", "Advice", "A vague promise", "Done right"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await untilText(page, "#lie [data-aloud]", "A visitor sees:");
     assert.deepEqual(await heights(), Array(POSTERS).fill(810), name);

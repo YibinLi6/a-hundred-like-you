@@ -12,7 +12,7 @@ import { gunzipSync } from "node:zlib";
 import buildCheck, { packFiles, publicNumbers } from "../../sites/main/check/build.mjs";
 import { RESULTS } from "../../sites/main/check/js/results.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
-import { NEEDS_DATA } from "./helpers/site.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 
 const read = (...parts) => readFile(inRoot(...parts), "utf8");
 const { files: SOURCES } = await readJson(inRoot("tools", "sources.json"));

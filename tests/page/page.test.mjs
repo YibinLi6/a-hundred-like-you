@@ -1,18 +1,23 @@
 // The main page in the installed Chrome, on sites that are served the way they will be online. A
 // model that the tests write stands in for the AI, and everything between it and the page is real.
 
-import { existsSync } from "node:fs";
 import { after, before, describe } from "node:test";
-import { inRoot } from "../../tools/files.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 import { openSites } from "./helpers/sites.mjs";
 import { browser } from "./helpers/window.mjs";
+import { down } from "./parts/down.mjs";
 import { first } from "./parts/first.mjs";
 import { guide } from "./parts/guide.mjs";
+import { looks } from "./parts/looks.mjs";
 import { movement } from "./parts/movement.mjs";
+import { paper } from "./parts/paper.mjs";
+import { questionsOnPage } from "./parts/questions.mjs";
 import { setup } from "./parts/setup.mjs";
+import { sheet } from "./parts/sheet.mjs";
+import { twice } from "./parts/twice.mjs";
 import { walk } from "./parts/walk.mjs";
 
-const skip = !existsSync(inRoot("data", "raw", "knee2324.csv")) ? 'needs the source data: run "npm run data" first' : browser ? false : "needs Google Chrome";
+const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
 const world = { sites: null };
 let opening;
 
@@ -32,6 +37,12 @@ const part = (name, tests) => describe(name, { concurrency: 3, skip }, () => tes
 
 part("the first screen", first);
 part("movement", movement);
+part("what it looks like", looks);
 part("the AI settings", setup);
 part("the guide", guide);
 part("a visit from end to end", walk);
+part("an unsure hand", twice);
+part("the forty questions", questionsOnPage);
+part("the sheet", sheet);
+part("on paper", paper);
+part("when something is out of reach", down);
