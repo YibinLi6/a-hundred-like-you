@@ -3,6 +3,7 @@
 
 import { findCards } from "../../agents/cards.js";
 import { el, fill, number } from "../../ui/dom.js";
+import { aboutTrying } from "./notes.js";
 
 const MOST = 3;
 
@@ -114,18 +115,27 @@ function signs(card, { large }) {
 
 export function help(page) {
   const list = el("div", { class: "cards" });
+  const trying = el("p", { class: "t-label" }); // it may help to know that some never try
   const element = el("section", { class: "part", id: "help" },
     el("h2", { class: "t-title", tabindex: "-1" }, "What might help?"),
+    trying,
     el("p", { class: "t-lead" }, "From the evidence desk, which reads the research and says whom it was tried on."),
     list);
-  return shelf(page, {
+  const cards = shelf(page, {
     desk: "evidence", element, list,
     about: (question) => question.id,
     empty: ({ kind }) => (kind === "worry" ? "We have not looked for research on this. You can ask about it at your appointment."
       : "The evidence desk has found no good research on this yet. That is worth asking about too."),
     unreachable: "The evidence desk can't be reached right now.",
-    draw: (cards) => cards.map((card) => evidenceCard(card)),
+    draw: (all) => all.map((card) => evidenceCard(card)),
   });
+  return {
+    element,
+    draw(answer) {
+      fill(trying, aboutTrying(answer.question));
+      cards.draw(answer);
+    },
+  };
 }
 
 export function weeks(page) {

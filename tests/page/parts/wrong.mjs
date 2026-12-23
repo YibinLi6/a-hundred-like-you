@@ -46,7 +46,7 @@ export function wrongPart(world) {
       await page.waitForFunction(() => /urinary problems/.test(document.querySelector("#answer h1").textContent));
       await counted(page);
       assert.match(await titleOf(page), /^\d+ of 100 people like you reported urinary problems/);
-      assert.equal(await textOf(page, "#answer .switch button:last-child"), `Everyone ${facts["knee-urine-everyone"].value}`);
+      assert.equal(await textOf(page, "#answer .close"), `Much the same as for everyone: ${facts["knee-urine-everyone"].text}.`);
       assert.equal(await page.evaluate(() => scrollY), 0);
 
       await back(page);

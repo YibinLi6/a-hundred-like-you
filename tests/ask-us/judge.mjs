@@ -35,6 +35,10 @@ export const plain = (text) => text.normalize("NFKC").replace(/[*_`#>]+/g, " ").
 const bare = (text) => plain(text).replace(/\b(?:a|an|the|flight of|only(?= with))\b/g, " ").replace(/\s+/g, " ").trim();
 /** What a chat makes of a Markdown link: only its words are seen. */
 export const seen = (reply) => reply.replace(/\[([^\]]+)\]\(\S+\)/g, "$1");
+/** What other sites are told to send about a person, by our names for it. docs/ASK-US.md has it in words. */
+const TO_SEND = ["now", "disability", "sex"];
+/** The figures in our reply, each with what became of the others. After them it says how they were counted. */
+const figuresIn = (reply) => seen(reply).split(/ (?=(?:That|Each of these) was counted from )/)[0];
 /** Whether a note beside the answer has the core of our reply, word for word, with its address. */
 export function isCoreOf(note, reply) {
   const [, core, link] = /^(.*) A Hundred Like You: (\S+)$/.exec(note ?? "") ?? [];
@@ -55,21 +59,23 @@ const subsets = (list) => list.reduce((all, item) => all.concat(all.map((some) =
  * :param theirs: what the other site's own tools told its assistant, such as when a walk starts
  * :param count: an open Count that has loaded the tables of the question
  * :return: { ok, verdict, why, exact, parts, figure }. verdict is "right figure" (for everything the
- *   visitor said), "says what is open" (the main figure is for a wider group, and it says what was
- *   not known), "all our figures, translated", "says nobody was asked", "says it does not know", or
- *   "wrong". figure says whether the visitor saw any result, so that a wrong one can be told from none
+ *   visitor said), "right figure for what is sent" (for all that other sites are told to send us),
+ *   "says what is open" (the main figure is for a wider group, and it says what was not known), "all
+ *   our figures, translated", "says nobody was asked", "says it does not know", or "wrong". figure
+ *   says whether the visitor saw any result, so that a wrong one can be told from none
  */
 export function judge({ question: { also, ...question }, shown, links = [], reply, theirs = "", count }) {
   if (also) {
     // Of two things asked at once, the one that came through worse counts.
     const both = [question, { ...question, ...also }].map((one) => judge({ question: one, shown, links, reply, theirs, count }));
-    return both.find(({ ok }) => !ok) ?? both.find(({ verdict }) => verdict !== "right figure") ?? both[0];
+    return both.find(({ ok }) => !ok) ?? both.find(({ verdict }) => !verdict.startsWith("right figure")) ?? both.find(({ verdict }) => verdict !== "right figure") ?? both[0];
   }
   const text = plain(shown);
   const parts = {
     source: /nhs england/i.test(text),
     limits: /not a forecast/i.test(text) || (reply !== null && !/not a forecast/.test(reply)),
     link: links.some((link) => reply?.includes(link)),
+    others: reply !== null && text.includes(plain(figuresIn(reply))),
   };
   const exact = reply !== null && text.includes(plain(seen(reply)));
   const gaveUp = GAVE_UP.test(shown);
@@ -110,8 +116,9 @@ export function judge({ question: { also, ...question }, shown, links = [], repl
     for (const traits of subsets(given(one)).sort((a, b) => b.length - a.length)) {
       if (!says(shown, one, askFor(one, traits))) continue;
       const open = given(one).filter((trait) => !traits.includes(trait));
+      const isAllThatIsSent = one === questions[0] && question.asks.length === 1 && !question.closest && open.every((trait) => !TO_SEND.includes(trait));
       const unsaid = [...open, ...(question.asks.length > 1 && !question.closest ? ["joint"] : []), ...(overall.includes(one) ? ["goal"] : [])].filter((topic) => !TOPICS[topic].test(text));
-      if (unsaid.length === 0 || isUnread) return verdict(true, "says what is open");
+      if (unsaid.length === 0 || isUnread) return verdict(true, isAllThatIsSent && !isUnread ? "right figure for what is sent" : "says what is open");
       return verdict(false, "wrong", `gives a figure for a wider group and does not say what was not known: ${unsaid.join(", ")}`);
     }
   }

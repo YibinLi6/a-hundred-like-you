@@ -7,6 +7,7 @@ import { visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
 const LIST = { place: { scene: "heard" } };
+const PROMISE = "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.";
 const GOALS = [
   { quote: "kneel in my garden again", question: "knee-kneel" }, { quote: "sleep through the night", question: "knee-night" },
   { quote: "climb the stairs to my flat", question: "knee-stairs" }, { quote: "do my own shopping", question: "knee-shop" },
@@ -104,7 +105,7 @@ export function asking(world) {
     const page = await openPage(t, world.sites, { kept: fresh(["knee-kneel"]), ...LIST });
     await next(page).click();
     await scene(page, "about");
-    assert.equal(await textOf(page, "#about .promise"), "We ask only what changes the number most. Why these? Your answer stays on this page.");
+    assert.equal(await textOf(page, "#about .promise"), `We ask only what changes the number most. Why these? ${PROMISE}`);
     const why = page.getByRole("button", { name: "Why these?" }), more = page.locator("#because");
     assert.equal(await more.isVisible(), false);
     await why.focus();
@@ -116,7 +117,7 @@ export function asking(world) {
     await why.click();
     await page.locator("#about .ballot button").first().click();
     await page.waitForFunction(() => document.querySelector("#about .nth").textContent === "2 of 3");
-    assert.equal(await textOf(page, "#about .promise"), "Your answer stays on this page.");
+    assert.equal(await textOf(page, "#about .promise"), PROMISE);
     assert.equal(await more.isVisible(), false);
   });
 

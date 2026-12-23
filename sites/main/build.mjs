@@ -22,7 +22,7 @@ export default async function buildMain({ env, origins, out, catalogue }) {
       labels: { [evidence]: "The evidence desk", [recovery]: "The recovery desk" },
     },
     // Second, because the page itself runs the first one. docs/ASK-US.md is about this one.
-    more: [{ name: "people_like", text: await readFile(new URL("agents/people_like.hocon", import.meta.url), "utf8") }],
+    more: [{ name: "people_like", text: await readFile(new URL("agents/people_like.hocon", import.meta.url), "utf8"), fill: { site: `${origins.main}/` } }],
     aliases: ["a_hundred_like_you", "people_like_you"],
     pageActions: ["look", "propose_goals", "show_answer", "write_sheet"],
     bridgeActions: ["count_people_like"],

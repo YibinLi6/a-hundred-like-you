@@ -71,7 +71,7 @@ export function walk(world) {
     await answered(page);
     const before = await titleOf(page);
     await page.locator('#answer .whom [data-trait="now"]').click();
-    const tries = page.locator("dialog.tries");
+    const tries = page.locator("#answer dialog.tries");
     assert.equal(await tries.locator('[aria-pressed="true"]').innerText(), "No, not at all");
     await page.keyboard.press("Escape");
     assert.equal(await tries.isVisible(), false);
@@ -84,19 +84,26 @@ export function walk(world) {
     assert.equal(await page.evaluate(() => document.activeElement.dataset.trait), "now");
   });
 
-  test("whoever asks for more people, or turns the tablet, keeps their place on the keyboard", async (t) => {
-    const page = await openPage(t, world.sites, { width: 1440, height: 900, kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes", anxious: "yes" } }), place: KNEELING });
+  test("a wider group is one tap away under the limits, and whoever turns the tablet keeps their place on the keyboard", async (t) => {
+    const page = await openPage(t, world.sites, { width: 1440, height: 900, kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }), place: KNEELING });
     await answered(page);
-    const focused = () => page.evaluate(() => document.activeElement.dataset.trait ?? document.activeElement.textContent.replace(/:.*/, ""));
-    const before = await textOf(page, "#answer .whom");
-    await page.locator("#answer .steps button").filter({ hasText: "More people" }).focus();
+    const groups = page.locator("#limits .groups button");
+    const rows = (await groups.allInnerTexts()).map((text) => text.replace(/\s+/g, " "));
+    assert.equal(rows.length, 4);
+    assert.ok(rows[0].startsWith(`${facts["example-people"].text} women with a disability`) && rows[0].endsWith(facts.example.text), rows[0]);
+    assert.ok(rows[2].startsWith(facts["example-could-not-kneel"].text), rows[2]);
+    assert.ok(rows[3].startsWith(facts["knee-kneel-people"].text) && rows[3].endsWith(facts["knee-kneel-everyone"].text), rows[3]);
+    assert.equal(await groups.first().getAttribute("aria-pressed"), "true");
+    await groups.nth(2).focus();
     await page.keyboard.press("Enter");
-    await page.waitForFunction((before) => document.querySelector("#answer .whom").innerText.replace(/\s+/g, " ").trim() !== before, before);
-    assert.match(await focused(), /^(More people|Closer to you)$/);
+    const [figure] = /\d+ of 100$/.exec(rows[2]);
+    await page.waitForFunction((figure) => document.querySelector("#answer h1").innerText.replace(/\s+/g, " ").trim().startsWith(figure), figure);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "answer-title");
+    assert.ok((await textOf(page, "#answer .whom")).includes(facts["example-could-not-kneel"].text));
     await page.locator('#answer .whom [data-trait="now"]').focus();
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.waitForTimeout(150);
-    assert.equal(await focused(), "now");
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.trait), "now");
   });
 
   test("fewer goals bring fewer questions, and with none the way leads back to the pictures", async (t) => {

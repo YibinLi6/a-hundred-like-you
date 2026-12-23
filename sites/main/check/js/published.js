@@ -9,7 +9,7 @@ import { PlainError } from "../../kit/lib/plain-error.js";
 import { checkEpoch, checkRegionFile, folderOf, parseFile } from "../../kit/lib/region.js";
 
 export const SITE = new URL("../../", import.meta.url);
-/** For files that don't fit together: our sites go online one after another, so this can pass. */
+/** For files that don't fit together: we may be putting new ones online, and that takes a moment. */
 const LATER = "The site may be changing right now. Load the page again in a minute.";
 
 export class Published {

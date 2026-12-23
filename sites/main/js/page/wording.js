@@ -96,7 +96,7 @@ export function fromMe(text, whose) {
 
 /** What the page says in more than one place. */
 export const SAY = {
-  promise: "Your answer stays on this page.",
+  promise: "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.",
   forecast: "These are other people's results, not a forecast for me.",
   risks: "What is my own risk of these?",
 };

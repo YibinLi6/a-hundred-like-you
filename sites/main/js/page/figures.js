@@ -28,10 +28,11 @@ export function handUp({ size }) {
 
 /**
  * `count` people close together, `pitch` pixels apart, starting with number `from` of the hundred.
- * With `doing` they are in colour and do what the question is about, otherwise they are plain shapes.
+ * With `doing` they are in colour and do what the question is about. With `partly` they do it with more
+ * trouble, in the light tone of the big picture. Otherwise they are plain shapes.
  */
-export function line({ id, scene, joint }, { from, count, doing, pitch, size }) {
-  const { svg, width, height } = row(scene, { joint, question: id, from, count, counted: doing, pitch, size });
+export function line({ id, scene, joint }, { from, count, doing, partly = false, pitch, size }) {
+  const { svg, width, height } = row(scene, { joint, question: id, from, count, counted: doing, partly, pitch, size });
   return picture(svg, { width, height });
 }
 

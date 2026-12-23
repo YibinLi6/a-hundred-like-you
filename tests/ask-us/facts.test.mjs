@@ -96,15 +96,39 @@ lines("now", "knee-kneel", [
   ["She can't climb stairs, and she kneels with some difficulty.", "2"],
   ["How well she can kneel now: not said.", null],
   ["Can she kneel now? Not said.", null],
+  // What stands behind the question can be about it, or about something else.
+  ["How many can kneel afterwards? She can't do it any more.", "0"],
+  ["How many can kneel afterwards? My dad can't.", "0"],
+  ["How many can kneel afterwards? She can hardly do it at the moment.", "1"],
+  ["How many can kneel afterwards? She manages it with some trouble.", "2"],
+  ["How many can kneel afterwards? She does it easily.", "4"],
+  ["How many can kneel afterwards? She can't climb the stairs.", null],
+  ["How many can kneel afterwards? She can't walk far now.", null],
+  ["How many can kneel afterwards? She can no longer dance.", null],
+  ["How many can kneel afterwards? She can hardly dress herself.", null],
+  ["How many can kneel afterwards? She dances with great difficulty.", null],
+  ["How many can kneel afterwards? She finds driving very hard.", null],
+  ["The pain keeps him from kneeling.", "0"],
+  ["The pain doesn't stop her kneeling.", null],
 ]);
 
 lines("now", "knee-walk", [
   ["I can only walk around the house.", "1"],
+  ["She only walks around her flat.", "1"],
   ["He can walk for ten minutes.", "2"],
   ["She walks 20 minutes, then the pain gets bad.", "3"],
   ["I can walk for an hour.", "4"],
   ["How many can walk for 30 minutes after a new knee?", null],
   ["He wants to walk for an hour again.", null],
+  ["How many can walk for half an hour? I can go for ten minutes now.", "2"],
+  ["How many can walk for half an hour? I can stand for ten minutes now.", null],
+]);
+lines("now", "knee-work", [
+  ["The pain has stopped her doing the housework.", "0"],
+  ["The pain stops me from doing any housework.", "0"],
+  ["The pain stops a lot of my housework.", "1"],
+  ["The pain doesn't stop me doing the housework.", null],
+  ["The housework got easier when the knee stopped hurting.", null],
 ]);
 lines("now", "hip-night", [
   ["I wake with hip pain every night.", "0"],
@@ -123,6 +147,8 @@ lines("now", "knee-pain", [
   ["I have moderate knee pain.", "1"],
   ["How many have no pain after a new knee?", null],
   ["I want to be without pain.", null],
+  ["Does the pain in the knee go? It is severe.", "0"],
+  ["Does the pain in the knee go? She has severe asthma.", null],
 ]);
 
 lines("conditions", "hip-stairs", [
