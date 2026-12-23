@@ -77,7 +77,7 @@ export const aboutDesk = ({ name }) => ({
   notOurs: "That is for you and your surgeon to decide. This desk only shows how it went for people operated on here.",
   page: `This desk shows how it went for people operated on at ${name}. Ask about one thing, such as kneeling or shopping.`,
   source: "People operated on here told the NHS how they were before a first new hip or knee, and again about six months after. NHS England publishes the answers without names, and this desk counts them.",
-  owner: `This is an independent desk. Neither the NHS nor ${name} runs it, and neither has checked it.`,
+  owner: `This is an independent desk. Neither the NHS nor ${name} runs it, and neither has checked it. It sells nothing.`,
   guide: "I am an AI, not a person and not a doctor. I look for the figures that fit your question.",
 });
 
