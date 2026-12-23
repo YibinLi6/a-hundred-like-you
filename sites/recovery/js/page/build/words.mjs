@@ -1,5 +1,5 @@
-// The words of a card, on this desk and on the evidence desk. A number stays on one line with what it
-// counts, and the numbers to call stand out.
+// The words of both desks with cards. A number stays on one line with what it counts, and the numbers
+// to call stand out.
 
 import { html } from "../../../../desk/js/page/build/html.mjs";
 
@@ -15,7 +15,10 @@ const CALL = /(?<![\d,.])((?:call )?(?:999|111))(?![,.]?\d| online)/i;
 /** The same words, with no line break inside a figure. */
 export const bound = (text) => [PAIR, COUNTED, DATE].reduce((words, figure) => words.replace(figure, (found) => found.replaceAll(" ", "\u00a0")), text);
 
-/** The same, and a phone can dial the numbers to call. */
+/** A date as people say it: "23 December 2026" */
+export const dayOf = (date) => bound(new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }));
+
+/** The same words, and a phone can dial the numbers to call. */
 export function withCalls(text) {
   return bound(text).split(CALL).map((piece, i) => (i % 2 === 1 ? html`<a href="tel:${piece.slice(-3)}">${piece}</a>` : piece));
 }

@@ -300,5 +300,7 @@ test("the hidden tables of a region add up to what its hospitals say one by one"
     const [, summed] = page.figures[0].match(/^(\d+) of 100 in /);
     // The hospitals' own figures are rounded, and those under 30 people are not among them.
     assert.ok(Math.abs(summed - average) <= 1.5, `${page.h1}: ${summed} summed, ${average.toFixed(1)} on average`);
+    const [, close, last] = /with little or no difficulty\. (\d+) more could, but with more difficulty\. (\d+) could not\. Add them up yourself/.exec(page.words);
+    assert.equal(Number(summed) + Number(close) + Number(last), 100, page.h1);
   });
 });

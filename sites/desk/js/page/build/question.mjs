@@ -51,6 +51,17 @@ export function questionsPart({ questions, desk, facts, heading }) {
     </div>`)}`;
 }
 
+/**
+ * What became of those a figure does not count: "41 more could, but with more difficulty.", "29 could not."
+ * No number is left alone at the end of a line.
+ *
+ * :param of100: how many of 100 are in each group of others, in the order of the catalogue
+ */
+export const sayOthers = ({ others }, of100) => others.map(({ text }, i) => {
+  const number = of100[i] || "fewer than 1 of 100";
+  return bound(capital(text.replace("{n} ", `${number}\u00a0`).replace("{n}", number)));
+});
+
 /** "30 of 100 could kneel down" sounds as if the other 70 could not. So those who came close are named, where the catalogue knows of some. */
 function cameClose({ others = [] }) {
   const [, did] = /^\{n\} more (.+)$/.exec(others[0]?.text ?? "") ?? [];
@@ -91,17 +102,14 @@ function questionPart({ question, figure, beside, facts, heading, first }) {
 
 /** England's figure alone, where the records hold too few people from here, and what became of the others. */
 export function everyonePart({ question, facts }) {
-  const { id, name, others } = question, england = facts[`${id}-everyone`].value;
-  // The facts have two groups of others for each goal: those who came close, and the last ones.
-  const groups = ["next", "last"].map((which) => facts[`${id}-${which}`]);
-  const rest = others.map(({ text }, i) => capital(text.replace("{n}", groups[i].value || groups[i].text))); // "fewer than 1 of 100"
+  const { id, name } = question, [england, ...others] = ["everyone", "next", "last"].map((which) => facts[`${id}-${which}`].value);
   return html`<article class="question" id="${id}">
       <header>
         <h3 class="t-sub"><span>${name}</span></h3>
         <p class="figures"><span><b>${sayShare(england)}</b> ${OF_100} across England</span></p>
       </header>
       ${hundred({ question, count: england, whose: "england" })}
-      <p class="t-small">${rest.map((group, i) => html`${i > 0 && html` <br>`}${bound(group)}`)}</p>
+      <p class="t-small">${sayOthers(question, others).map((group, i) => html`${i > 0 && html` <br>`}${group}`)}</p>
     </article>`;
 }
 
