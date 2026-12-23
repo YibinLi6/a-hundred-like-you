@@ -118,21 +118,30 @@ export function first(world) {
   });
 
   test("the hundred leave a place for the question among them, and the next part begins in sight", async (t) => {
-    const page = await openPage(t, world.sites, { before: watchPeople });
+    // Without an AI the words under the box take a second line.
+    for (const kept of [undefined, visitWith([], { off: true })]) await atEverySize(await openPage(t, world.sites, { kept, before: watchPeople }), kept ? ", without an AI" : "");
+  });
+  async function atEverySize(page, state) {
     // Among them are the windows that the bars of a browser leave of a laptop with 1366 by 768 pixels, or of one with
     // 1920 by 1080 whose letters are 125 or 150 percent large.
     for (const [width, height] of [[1024, 690], [1024, 768], [1280, 593], [1280, 720], [1366, 641], [1366, 768], [1440, 760], [1440, 900], [1512, 860], [1536, 703], [1536, 730], [1920, 950], [2560, 1300]]) {
-      const where = `at ${width} by ${height}`;
+      const where = `at ${width} by ${height}${state}`;
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(250);
+      const lines = await page.locator("#ask [type=submit]").evaluate((button) => {
+        const words = document.createRange();
+        words.selectNodeContents(button);
+        return words.getClientRects().length;
+      });
+      assert.equal(lines, 1, `the words of the button stand on several lines ${where}`);
       const [question] = await boxes(page, "#ask"), [next] = await boxes(page, "#how > :first-child"), examples = await boxes(page, "[data-example]");
       const covered = (left, width) => page.evaluate((part) => window.peopleBehind(part), { ...question, left, width });
       assert.equal(await covered(question.left, question.width), 0, `somebody stands behind the question ${where}`);
       if (height > 624) for (const beside of [question.left - 140, question.right + 40]) assert.ok(await covered(beside, 100) > .3, `nobody stands beside the question ${where}`);
-      assert.ok(Math.max(...examples.map(({ bottom }) => bottom)) < height, `an example is out of sight ${where}`);
-      assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
+      if (!state || height > 600) assert.ok(Math.max(...examples.map(({ bottom }) => bottom)) < height, `an example is out of sight ${where}`);
+      if (!state) assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
     }
-  });
+  }
 
   test("where the question stands below the hundred, they stay, although a browser counts in tiny parts of a pixel", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 844, before: async (page) => {
