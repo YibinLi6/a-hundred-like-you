@@ -24,6 +24,7 @@ const TYPES = {
   ".json": "application/json",
   ".mjs": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
   ".woff2": "font/woff2",
 };
 const RULES = parseHeaders(headersFile());
@@ -40,6 +41,7 @@ function mainFile(pathname) {
   if (first === "kit" && rest[0] === "lib") return inRoot("kit", ...rest);
   if (first === "runtime") return path.join(RUNTIME, ...rest);
   if (pathname === "/desks.json") return inRoot("data", "desks.json");
+  if (pathname === "/check/results/unseen-year.txt") return inRoot("research", "unseen-year.md");
   if (pathname.startsWith("/check/results/")) return inRoot("research", "results", path.basename(pathname));
   return inRoot("sites", "main", ...pathname.split("/"));
 }

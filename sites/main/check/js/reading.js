@@ -15,14 +15,14 @@ const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven",
 /** Fills the whole part. */
 export async function reading(part) {
   const [catalogue, facts, ...results] = await Promise.all(["catalogue/catalogue.json", "catalogue/facts.json", ...RESULTS.map((name) => `check/results/${name}.json`)].map(load));
-  const [rule, against, quality, who, age, watch] = results;
+  const [unseen, rule, against, quality, who, age, watch] = results;
   const { questions } = catalogue;
   const find = (name) => part.querySelector(`[data-${name}]`);
 
-  const numbers = numbersOf({ questions, facts, rule, against, quality, who, age });
+  const numbers = numbersOf({ questions, facts, unseen, rule, against, quality, who, age });
   for (const node of part.querySelectorAll("[data-read]")) node.textContent = numbers[node.dataset.read];
 
-  new Held(find("held"), { questions, rule });
+  new Held(find("held"), { questions, tests: unseen.goals });
   drawAgainst(find("against"), { questions, against });
   new Unseen(find("missing"), { who, everyone: (100 * facts["knee-kneel-can"].value) / facts["knee-kneel-people"].value });
   fill(find("faults"), quality.faults.found.map(({ name, where, what, evidence }) => el("div", {},
@@ -56,10 +56,11 @@ export function drawModels(part, { in_plain_words: words, table }) {
 }
 
 /** The numbers in the sentences of index.html, by the name each has there. */
-function numbersOf({ questions, facts, rule, against, quality, who, age }) {
-  const goals = questions.filter(({ kind }) => kind === "goal").map(({ id }) => rule.questions[id]);
+function numbersOf({ questions, facts, unseen, against, quality, who, age }) {
   const worries = questions.filter(({ kind }) => kind === "worry");
-  const typical = (key) => oneDecimal(middle(goals.map((goal) => goal[key])));
+  const { off_by: off, chance_would_leave: chance } = unseen.typical_goal;
+  const [worst, { off_by: worstOff, people: tested }] = Object.entries(unseen.goals).reduce((most, next) => (next[1].off_by > most[1].off_by ? next : most));
+  const worstGoal = questions.find(({ id }) => id === worst);
   const { ours, same_three_answers: same, best_full_model: model, people_10_points_apart: apart } = against.typical_goal;
   const of = (id, whose) => against.questions[id].skill[whose === "ours" ? "ours" : against.questions[id].best_model].toFixed(1);
   const official = quality.against_nhs_england;
@@ -68,8 +69,14 @@ function numbersOf({ questions, facts, rule, against, quality, who, age }) {
   const [widest] = age.largest_by_age;
   const widestGoal = questions.find(({ id }) => id === widest.question);
   return {
-    off: typical("usual_gap"),
-    chance: typical("gap_chance_would_leave"),
+    off: off.toFixed(1),
+    chance: chance.toFixed(1),
+    "new-year": Object.keys(tested).at(-1),
+    "worst-goal": worstGoal.name,
+    "worst-joint": worstGoal.joint,
+    "worst-off": worstOff.toFixed(1),
+    failing: /more than (\d+) points/.exec(unseen.how_to_read.failed)[1],
+    failed: unseen.failed ? "It did fail." : "Neither happened.",
     ours: ours.toFixed(1),
     model: model.toFixed(1),
     "same-answers": same.toFixed(1),
@@ -104,18 +111,4 @@ function numbersOf({ questions, facts, rule, against, quality, who, age }) {
     ]))),
     "guide-ours": facts["knee-better-everyone"].value,
   };
-}
-
-/** The value in the middle: half are smaller, half are larger. */
-function middle(values) {
-  const sorted = [...values].sort((a, b) => a - b);
-  const half = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
-}
-
-/** One digit after the point. A half goes to the even digit, as in our research, so that both say 1.2 for 1.25. */
-function oneDecimal(value) {
-  const tenths = Number((value * 10).toFixed(6));
-  const near = Math.round(tenths);
-  return ((Math.abs(tenths - Math.trunc(tenths)) === 0.5 && near % 2 !== 0 ? near - 1 : near) / 10).toFixed(1);
 }

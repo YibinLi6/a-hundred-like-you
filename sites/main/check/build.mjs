@@ -11,6 +11,8 @@ import { GOAL, VISITOR } from "./js/example.js";
 import { countAnswers, readRecords } from "./js/records.js";
 import { LINKED, RESULTS } from "./js/results.js";
 
+/** What we wrote down before the test on a year that nobody had looked at. */
+const PLAN = "research/unseen-year.md";
 /** The tests of the AI models. As long as they are not there, the page does without them. */
 const MODELS = "models";
 
@@ -33,10 +35,11 @@ export default async function buildCheck({ out, root = ROOT }) {
   const numbers = await publicNumbers({ root, copies });
   const names = [...RESULTS, ...LINKED, ...(numbers.models ? [MODELS] : [])];
   const missing = [];
-  for (const name of names) if (!(await isThere(path.join(root, result(name))))) missing.push(result(name));
+  for (const file of [...names.map(result), PLAN]) if (!(await isThere(path.join(root, file)))) missing.push(file);
   if (missing.length > 0) throw new Error(`"Check our work" needs ${missing.join(" and ")}. research/README.md says how to make the results.`);
   await mkdir(path.join(out, "results"), { recursive: true });
   for (const name of names) await cp(path.join(root, result(name)), path.join(out, "results", `${name}.json`));
+  await cp(path.join(root, PLAN), path.join(out, "results", "unseen-year.txt")); // as text, which every browser shows
   await mkdir(path.join(out, COPIES), { recursive: true });
   for (const [name, bytes] of copies) await writeFile(path.join(out, name), bytes);
   await writeFile(path.join(out, "numbers.json"), JSON.stringify(numbers));

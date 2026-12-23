@@ -12,7 +12,7 @@ import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const result = (name) => readJson(inRoot("research", "results", `${name}.json`));
-const [rule, model, quality, who, age, watch] = await Promise.all(RESULTS.map(result));
+const [unseen, rule, model, quality, who, age, watch] = await Promise.all(RESULTS.map(result));
 const words = (file) => file.in_plain_words.join(" ");
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
 const { questions } = catalogue;
@@ -29,8 +29,8 @@ test("every number in the text is there, and the text never says undefined", { s
   const page = await open(t);
   const read = await page.locator("[data-read]").evaluateAll((nodes) => nodes.map((node) => [node.dataset.read, node.textContent]));
   assert.ok(read.length > 30);
-  const words = ["faults-in-words", "age-goals", "age-goal", "age-joint", "age-group"];
-  for (const [name, text] of read) assert.match(text, words.includes(name) ? /^[\w ]+$/ : /^\d[\d,.]*$/, `${name} is "${text}"`);
+  const words = ["faults-in-words", "age-goals", "age-goal", "age-joint", "age-group", "worst-goal", "worst-joint", "failed"];
+  for (const [name, text] of read) assert.match(text, words.includes(name) ? /^[\w ,.']+$/ : /^\d[\d,./]*$/, `${name} is "${text}"`);
   assert.doesNotMatch(await textOf(page, "[data-reading]"), /undefined|NaN|null|\[object|Infinity/);
 });
 
@@ -42,7 +42,8 @@ test("the figures are the ones our research says in its own words", { skip }, as
     assert.ok(found, `the research has other words now: ${pattern}`);
     assert.deepEqual(await Promise.all(names.map(said)), found.slice(1));
   };
-  await both(["off", "chance"], /The usual gap for a goal is ([\d.]+) points\. Chance alone would leave about ([\d.]+)\./, words(rule));
+  await both(["off", "chance"], /For a typical goal the figure was ([\d.]+) points off\. Chance alone would leave ([\d.]+)\./, words(unseen));
+  await both(["worst-goal", "worst-joint", "worst-off"], /Furthest off: "([^"]+)" \((\w+), ([\d.]+) points\)/, words(unseen));
   await both(["pain-knee", "pain-hip"], /For pain, matching hardly helps: skill ([\d.]+) for knees and ([\d.]+) for hips\./, words(rule));
   await both(["worries-alike", "worries"], /For (\d+) of the (\d+) worries nothing people said before/, words(rule));
   await both(["ours", "model"], /our rule has skill ([\d.]+) out of 100 and the better full model ([\d.]+)\./, words(model));
@@ -56,13 +57,28 @@ test("the figures are the ones our research says in its own words", { skip }, as
   assert.equal(await textOf(page, "[data-too-low]"), watch.findings[0].found);
 });
 
+test("the plan of the test is on the site, word for word, and the page tells its rule for failing", { skip }, async (t) => {
+  const page = await open(t);
+  const plan = await readFile(inRoot("research", "unseen-year.md"), "utf8");
+  const link = await page.locator("#held a", { hasText: "Read the plan" }).getAttribute("href");
+  const reply = await page.request.get(new URL(link, `${world.site.url}/check/`).href);
+  assert.match(reply.headers()["content-type"], /^text\/plain/, "so that a browser shows it");
+  assert.equal(await reply.text(), plan);
+
+  const [, points, skill] = /\*\*It has failed\*\* if the figures for a typical goal are off by more than (\d+) points, or if the skill of any goal is below (\d+)\./.exec(plan).map(Number);
+  assert.equal(skill, 0, "a skill of 0 is telling everyone the average, which is how the page says it");
+  assert.match(await textOf(page, "#held"), new RegExp(`would have failed with more than ${points} points for a typical goal, or if for any goal it had been better to tell everyone the average\\. ${unseen.failed ? "It did fail" : "Neither happened"}\\.`));
+  assert.equal(unseen.failed, unseen.typical_goal.off_by > points || Object.values(unseen.goals).some((goal) => goal.skill < skill));
+});
+
+test("the row of large numbers has the test in it and no score, which could be taken for a mark out of 100", { skip }, async (t) => {
+  const page = await open(t);
+  assert.doesNotMatch(await textOf(page, ".answers"), /score|skill|model/i);
+  assert.match(await textOf(page, ".answers li"), new RegExp(`^${unseen.typical_goal.off_by.toFixed(1)} points off for a typical goal, in a year we hadn't looked at yet`));
+});
+
 test("what the text says without a number is what the files say", async () => {
   const idsOf = (kind) => questions.filter((question) => question.kind === kind).map(({ id }) => id);
-  const dots = idsOf("goal").flatMap((id) => rule.questions[id].tenths);
-  const mean = dots.reduce((sum, { said, happened }) => sum + happened - said, 0) / dots.length;
-  assert.ok(dots.filter(({ said, happened }) => happened < said).length > 0.7 * dots.length, "Most dots lie just under the line.");
-  assert.ok(mean < 0 && mean > -2, "In the second year, people reported a little less");
-
   const { ours, same_three_answers: same, best_full_model: best } = model.typical_goal;
   assert.ok(same - ours < 0.3 && best - same > 1, "So counting costs almost nothing. Asking less does.");
   const skillsOf = (ids) => ids.map((id) => rule.questions[id].skill);
@@ -101,7 +117,7 @@ test("every goal can be looked at, by finger and by keyboard", { skip }, async (
   assert.equal(await buttons.count(), goals.length);
   for (const [i, { id, name, joint }] of goals.entries()) {
     await buttons.nth(i).click();
-    const { usual_gap: gap, tenths } = rule.questions[id];
+    const { off_by: gap, tenths } = unseen.goals[id];
     assert.equal(await textOf(page, "#held [data-name]"), `${name}, a new ${joint}.`);
     assert.ok((await textOf(page, "#held [data-off]")).startsWith(`Usually ${gap.toFixed(1)} points off.`));
     assert.equal(await page.locator("#held [data-drawing] circle").count(), tenths.length);
@@ -109,7 +125,7 @@ test("every goal can be looked at, by finger and by keyboard", { skip }, async (
 
   const field = page.locator("#held [data-field]");
   await field.focus();
-  const last = rule.questions[goals.at(-1).id].tenths;
+  const last = unseen.goals[goals.at(-1).id].tenths;
   const saysDot = async ({ said, happened, people }) => {
     const sentence = await textOf(page, "#held [data-told]");
     assert.deepEqual(numbersIn(sentence), [people.toLocaleString("en-GB"), String(Math.round(said)), "100", String(Math.round(happened))]);

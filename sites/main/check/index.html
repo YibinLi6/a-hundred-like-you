@@ -323,8 +323,7 @@
       <p class="t-text">A count can be right and still mislead. So we tested ours, and wrote down the bad news too. Every number in this part is read from a file you can open.</p>
       <p class="t-text" data-no-results></p>
       <ul>
-        <li><a href="#held"><b data-read="off"></b> points off for a typical goal, one year later</a></li>
-        <li><a href="#against"><b data-read="ours"></b> is our score. A full statistical model gets <span data-read="model"></span></a></li>
+        <li class="best"><a href="#held"><b data-read="off"></b> points off for a typical goal, in a year we hadn't looked at yet. We had written down the rule and the test first. Chance alone makes <span data-read="chance"></span></a></li>
         <li><a href="#missing"><b data-read="seen"></b> of 100 people who had the operation are in the records</a></li>
         <li><a href="#left-out"><b data-read="faults"></b> faults in the records, found and left out</a></li>
       </ul>
@@ -332,12 +331,12 @@
 
     <section class="part held" id="held" data-held aria-labelledby="held-title">
       <div class="tell">
-        <h2 class="t-say" id="held-title">The figures held a year later</h2>
-        <p class="t-text">We counted each figure from people operated on in 2022/23. Then we looked at everyone operated on in the year after, and at what came true for them.</p>
-        <p class="t-text">For a typical goal we were <b data-read="off"></b> points off. One point is one person in a hundred. By chance alone it would have been <b data-read="chance"></b>.</p>
+        <h2 class="t-say" id="held-title">The plan came first</h2>
+        <p class="t-text">Before any of us opened the answers of <span data-read="new-year"></span>, we wrote down the rule behind every figure, how we would test it, and what would count as failing. <a href="results/unseen-year.txt">Read the plan</a></p>
+        <p class="t-text">Then we gave everyone in that year the figure the page would have shown them, and looked at what came true. For a typical goal we were <b data-read="off"></b> points off. One point is one person in a hundred. Chance alone would have made <b data-read="chance"></b>.</p>
+        <p class="t-text">Furthest off was "<span data-read="worst-goal"></span>" after a new <span data-read="worst-joint"></span>, by <b data-read="worst-off"></b> points. The test would have failed with more than <b data-read="failing"></b> points for a typical goal, or if for any goal it had been better to tell everyone the average. <span data-read="failed"></span></p>
         <p class="t-text">Each dot is about a tenth of the people. The further right, the higher the figure we would have told them. The higher up, the more of them could do it. On the line, we were right.</p>
-        <p class="t-text">Most dots lie just under the line. In the second year, people reported a little less than people who had started out alike the year before.</p>
-        <p class="from"><a href="results/rule.json">The file behind this</a></p>
+        <p class="from"><a href="results/unseen_year.json">The file behind this</a><span hidden><br><a data-source="/commits/HEAD/research/unseen-year.md">When each line of the plan was written</a></span></p>
       </div>
       <figure class="large">
         <figcaption><h3 class="t-sub" data-name></h3><p data-off></p></figcaption>
@@ -360,10 +359,10 @@
     <section class="part" id="against" aria-labelledby="against-title">
       <div class="tell">
         <h2 class="t-say" id="against-title">A statistical model does better</h2>
+        <p class="t-text">How much closer does a figure for people like you come to what they later reported than telling everyone the average? That is the score. 0 is no closer. 100 would be knowing everyone's result beforehand, which nobody can. Our files call it skill.</p>
         <p class="t-text">Two models saw all the answers on the first form, and people's age, sex and region. For a typical goal the better one scores <b data-read="model"></b>. We ask up to three questions and score <b data-read="ours"></b>.</p>
         <p class="t-text">A model that sees only our three answers scores <b data-read="same-answers"></b>. So counting costs almost nothing. Asking less does.</p>
         <p class="t-text">We still count, because anyone can check a count, and we ask for no more than three things, so that it stays short. The price: <b data-read="apart"></b> of 100 people would get a figure from the full model that is at least 10 points away from ours.</p>
-        <p class="t-text">The score, called skill in our files, is how much closer a figure comes to what people later reported than telling everyone the average. 0 is no closer. 100 would be knowing everyone's result beforehand, which nobody can.</p>
       </div>
       <div class="tell">
         <h3 class="t-say">For pain, nothing helps much</h3>
