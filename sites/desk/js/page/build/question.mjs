@@ -50,6 +50,12 @@ export function questionsPart({ questions, desk, facts, heading }) {
     </div>`)}`;
 }
 
+/** "30 of 100 could kneel down" sounds as if the other 70 could not. So those who came close are named, where the catalogue knows of some. */
+function cameClose({ others = [] }) {
+  const [, did] = /^\{n\} more (.+)$/.exec(others[0]?.text ?? "") ?? [];
+  return did && `It leaves out those who ${did}`;
+}
+
 /** `beside` is where the figure lies next to what is usual, or undefined at a hospital that is not compared. */
 function questionPart({ question, figure, beside, facts, heading, first }) {
   const { id, name, can, kind, traits, note } = question, england = facts[`${id}-everyone`].value;
@@ -68,6 +74,7 @@ function questionPart({ question, figure, beside, facts, heading, first }) {
       <div class="notes">
         <p>${sentences(
           `About ${grouped(figure.people)} people in the records answered this. The figure counts everyone who ${can}.`,
+          cameClose(question),
           figure.before !== undefined && `Before the operation it was ${inside(figure.before)} of 100.`,
           beside && alike && first && kind === "goal" && HOW_TO_READ,
         )}</p>

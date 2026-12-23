@@ -125,7 +125,7 @@ export function walk(world) {
     assert.ok(questions.get("knee-night").nowQuestion.startsWith(await titleOf(page)));
     await page.getByRole("button", { name: "Every night" }).click();
     await answered(page);
-    assert.match(await titleOf(page), /^\d+ of 100 people like you had knee pain in bed/);
+    assert.match(await titleOf(page), /^\d+ of 100 people like you had no knee pain in bed at night, or only on one or two nights/);
     await page.goBack();
     await scene(page, "about");
     await page.goBack();

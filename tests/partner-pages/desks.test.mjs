@@ -225,6 +225,15 @@ test("usual.json, which the main page reads, says the same as the page of every 
   }
 });
 
+// "30 of 100 could kneel down" sounds as if the other 70 could not.
+test("beside a figure stand those who came close to it, where the catalogue knows of some", when, () => {
+  const close = new Map(sources.catalogue.questions.filter(({ others }) => others[0].text.startsWith("{n} more ")).map(({ id, others }) => [id, others[0].text.slice("{n} more ".length)]));
+  assert.equal(close.get("knee-kneel"), "could, but with more difficulty.");
+  for (const { code, page } of desks) for (const { id, notes: [first] } of page.questions.filter(({ whose }) => whose === "here")) {
+    assert.equal(/It leaves out those who (.+?\.)/.exec(first)?.[1], close.get(id), `${code} ${id}: ${first}`);
+  }
+});
+
 test("a hospital reads how many people NHS England had to blank out, and sees them", when, () => {
   for (const { code, own, page: { ownDesk: { words, drawn, early } } } of desks) {
     const { people, blanked } = again.get(code), all = blanked === people;

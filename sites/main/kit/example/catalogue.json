@@ -31,6 +31,10 @@
       "after": "Reading after",
       "levels": ["not at all", "with great difficulty", "with some difficulty", "with a little difficulty", "easily"],
       "counted": ["with a little difficulty", "easily"],
+      "others": [
+        { "levels": ["with great difficulty", "with some difficulty"], "text": "{n} more could, but with more difficulty." },
+        { "levels": ["not at all"], "text": "{n} could not." }
+      ],
       "traits": ["now", "conditions"]
     },
     {
@@ -41,6 +45,10 @@
       "after": "Steps after",
       "levels": ["not at all", "with great difficulty", "with some difficulty", "with a little difficulty", "easily"],
       "counted": ["with a little difficulty", "easily"],
+      "others": [
+        { "levels": ["with great difficulty", "with some difficulty"], "text": "{n} more could, but with more difficulty." },
+        { "levels": ["not at all"], "text": "{n} could not." }
+      ],
       "traits": ["now", "drives"]
     },
     {
@@ -50,6 +58,7 @@
       "after": "Infection",
       "levels": ["Yes", "No"],
       "counted": ["Yes"],
+      "others": [{ "levels": ["No"], "text": "{n} had not." }],
       "traits": []
     }
   ]

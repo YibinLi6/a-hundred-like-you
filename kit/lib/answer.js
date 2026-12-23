@@ -19,7 +19,9 @@ export const ENOUGH_PEOPLE = 100;
  * :param about: what the person said, such as { now: "0", disability: "yes" }
  * :param noise: the standard deviation of the noise in each cell of these totals, 0 for none
  * :return: { everyone, steps, chosen }. Each step is a narrower group. `chosen` is the position of
- *   the step to start with, or "everyone" when no step has enough people.
+ *   the step to start with, or "everyone" when no step has enough people. Of a hundred people like
+ *   these, `hundred` says how many gave each answer, and `others` how many are in each group of the
+ *   others, as { people, of100 }.
  */
 export function answerFrom(layout, counts, about = {}, noise = 0) {
   const known = layout.traits.filter((trait) => isAnswered(trait, about[trait.name]));
@@ -41,7 +43,7 @@ function stepFor(layout, counts, traits, about, noise) {
   const match = Object.fromEntries(traits.map(({ name }) => [name, about[name]]));
   const levels = levelsOf(layout, counts, match).map((people) => Math.max(0, people));
   const people = levels.reduce((sum, level) => sum + level, 0);
-  const can = layout.counted.reduce((sum, level) => sum + levels[level], 0);
+  const can = inGroup(levels, layout.counted);
   const share = people > 0 ? can / people : null;
 
   // Noise in a counted cell moves the share by (1 - share), noise in any other cell by -share.
@@ -49,6 +51,7 @@ function stepFor(layout, counts, traits, about, noise) {
   const counted = layout.counted.length;
   const noiseVariance = noise ** 2 * cells * (counted * (1 - share) ** 2 + (levels.length - counted) * share ** 2);
 
+  const hundred = outOfHundred(levels, layout.counted, layout.others);
   return {
     traits: traits.map(({ name }) => name),
     match,
@@ -57,9 +60,12 @@ function stepFor(layout, counts, traits, about, noise) {
     share,
     ...likelyRange(can, people, noiseVariance),
     levels,
-    hundred: outOfHundred(levels, layout.counted, layout.others),
+    hundred,
+    others: layout.others.map((group) => ({ people: inGroup(levels, group), of100: inGroup(hundred, group) })),
   };
 }
+
+const inGroup = (numbers, group) => group.reduce((sum, level) => sum + numbers[level], 0);
 
 /**
  * Where the share would most likely land with many more people: the 95% Wilson interval, which
@@ -97,14 +103,13 @@ export function ofHundred(share) {
  */
 export function outOfHundred(levels, counted, others) {
   const hundred = levels.map(() => 0);
-  const peopleIn = (group) => group.reduce((sum, level) => sum + levels[level], 0);
-  const everybody = peopleIn([...levels.keys()]);
+  const everybody = inGroup(levels, [...levels.keys()]);
   if (everybody <= 0) return hundred;
-  const headline = ofHundred(peopleIn(counted) / everybody);
-  const rest = wholeNumbers(100 - headline, others.map((group) => (100 * peopleIn(group)) / everybody));
+  const headline = ofHundred(inGroup(levels, counted) / everybody);
+  const rest = wholeNumbers(100 - headline, others.map((group) => (100 * inGroup(levels, group)) / everybody));
   for (const [group, places] of [[counted, headline], ...others.map((group, i) => [group, rest[i]])]) {
     if (places === 0) continue;
-    const own = wholeNumbers(places, group.map((level) => (places * levels[level]) / peopleIn(group)));
+    const own = wholeNumbers(places, group.map((level) => (places * levels[level]) / inGroup(levels, group)));
     group.forEach((level, i) => { hundred[level] = own[i]; });
   }
   return hundred;

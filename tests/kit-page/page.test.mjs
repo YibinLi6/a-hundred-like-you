@@ -345,7 +345,9 @@ test("a stranger's site gets the same answers from the addresses that the page g
     return value;
   }, [address, name, args]);
   assert.match((await ask(england, "count_people_like", { request: "How many people can kneel after a new knee?" })).reply, /\d+ of 100 people/);
-  assert.match((await ask(desk, "how_did_it_go", { joint: "knee", about: "kneel" })).report, /^\[[A-Z0-9]+:knee-kneel\]/);
+  const { report } = await ask(desk, "how_did_it_go", { joint: "knee", about: "kneel" });
+  assert.match(report, /\[[A-Z0-9]+:knee-kneel\]/, "a desk sends a reference to its own page");
+  assert.doesNotMatch(report, /\d+ of 100/, "and no figure without what is usual");
 });
 
 test("a part that can't load says so, and the others go on", { skip }, async (t) => {
