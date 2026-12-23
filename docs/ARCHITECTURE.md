@@ -95,16 +95,22 @@ overall questions and six worries for each joint.
   "before": "Knee Replacement Pre-Op Q Kneeling",
   "after": "Knee Replacement Post-Op Q Kneeling",
   "levels": ["0", "1", "2", "3", "4"], "counted": ["3", "4"],
+  "others": [
+    { "levels": ["1", "2"], "text": "{n} more could, but with more difficulty." },
+    { "levels": ["0"], "text": "{n} could not." }
+  ],
   "traits": ["now", "disability", "sex"],
   "name": "Kneel down and get up again",
-  "can": "could kneel down and get up again easily or with a little difficulty",
+  "can": "could kneel down and get up again with little or no difficulty",
   "nowQuestion": "Can you kneel down and get up again now?",
   "answers": ["No, not at all", "Only with great difficulty", "With some difficulty", "With a little difficulty", "Yes, easily"],
   "words": ["kneel", "garden", "..."], "hint": "...", "leaveOut": []
 }
 ```
 
-`counted` lists the answer levels behind the headline ("15 of 100 people like you *can*").
+`counted` lists the answer levels behind the headline. `others` says what became of everybody
+else, from best to worst, because people read "12 of 100 could" as "88 could not". Together they
+cover every level once.
 `words` serve the keyword match without AI, `hint` the goal finder. `leaveOut` lists starts of
 desk codes whose answers to this question are not used, because something went wrong when they were
 recorded. At one group of hospitals, for example, best and worst are swapped for the knee giving way.
@@ -190,17 +196,25 @@ const table = await count.table("knee-kneel", { onRegion(r) {} });
 //   r: { id, name, desks, ok, reason?, wrongDesks?, people }
 const answer = count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
 //   { everyone: Step, steps: [Step], chosen: 2, regions: {answered, asked}, desks }
-//   Step: { traits: ["now","disability"], people, can, share, low, high, levels: [n,n,n,n,n] }
-const change = count.change("knee-kneel", { sex: "woman" });
-//   { people, better, same, worse }: each one's answer next to their own before the operation.
-//   null if the question has no answer before
+//   Step: { traits: ["now","disability"], people, can, share, low, high, levels: [n,n,n,n,n],
+//           hundred: [n,n,n,n,n], others: [{ people, of100 }, { people, of100 }] }
+const change = count.change("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
+//   { people, better, same, worse }: each one's answer next to their own from before the operation, or null
+const where = count.byRegion("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
+//   [{ id, name, desks, people }]: the people of the chosen step, region by region, exactly
 ```
 
 - A step uses the question's traits in order, up to the last one the visitor answered. A skipped
   trait is left out of the match, and the next one still counts.
 - The page starts at the narrowest step with at least 100 people. Steps under 30 are not offered.
 - `share` is the fraction whose answer is one of `counted`, `low` and `high` the 95% Wilson interval.
-- `sayAnswer(question, answer)` gives the English sentences. No other code phrases a result.
+- `hundred` spreads a hundred people over the levels. They add up to 100, the counted ones to the
+  headline. What rounding leaves over goes to the group of the others that it changes least.
+- `sayAnswer(question, answer)` gives the English sentences, and `sayChange(question, change)` says
+  how many did better or worse than before. No other code phrases a result. A page shows the
+  headline with its `others`, never alone. `partly` is the number of people a picture draws in between.
+- `sayAnswer(…).close` says "Much the same as for everyone" when the two numbers are at most 2 apart.
+  It says nothing when the likely range goes more than 10 either way: then nobody can tell.
 
 ## References and the guard (`shared/guard/`)
 

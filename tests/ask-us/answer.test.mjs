@@ -23,7 +23,7 @@ before(async () => {
   count = await open();
   answer = (request, from = count) => answerRequest(request, { count: from, words: new Words(from.catalogue), site: SITE });
   ask = async (...request) => inFull(await answer(...request));
-}, { timeout: 120_000 });
+});
 
 const open = () => Count.open({ base: SITE, fetch: world.fetch, patience: 500 });
 const when = { skip: NEEDS_DATA };

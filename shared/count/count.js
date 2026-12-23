@@ -137,6 +137,22 @@ export class Count {
   }
 
   /**
+   * Where the people like the visitor are: how many of the group that `answer` starts with each region
+   * has. Together they are exactly the `people` of that group. Call `table` first.
+   *
+   * :return: [{ id, name, desks, people }] in the order of the list of regions, without those left out
+   */
+  byRegion(questionId, about = {}) {
+    const { layout, regions } = this.#tableOf(questionId);
+    const { everyone, steps, chosen } = this.answer(questionId, about);
+    const { match, levels } = steps[chosen] ?? everyone;
+    return regions.filter(({ ok }) => ok).map(({ id, name, desks, counts }) => {
+      const inRegion = levelsOf(layout, counts, match).filter((_, level) => levels[level] > 0); // noise can take a sum below zero, and then it counts as nobody
+      return { id, name, desks, people: inRegion.reduce((sum, people) => sum + people, 0) };
+    });
+  }
+
+  /**
    * How everyone is spread over the answers to one trait, such as who else could not kneel before.
    * People who did not answer it are not counted.
    *
