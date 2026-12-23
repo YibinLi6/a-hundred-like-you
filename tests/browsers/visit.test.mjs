@@ -165,7 +165,7 @@ function visit(visitor, screen) {
   const on = `on ${SCREENS[screen].name}`;
 
   test(`from the first screen to the sheet, ${on}`, async (t) => {
-    const { page, step } = await openWindow(t, visitor, screen), keep = page.getByRole("button", { name: /matters? to me$/ });
+    const { page, step } = await openWindow(t, visitor, screen), next = page.locator("#heard").getByRole("button", { name: /^Next: \d short questions?$/ });
     await step("first screen", async () => {
       await page.goto(`${at.main}/`);
       await page.waitForFunction(isCrowded);
@@ -173,10 +173,10 @@ function visit(visitor, screen) {
     await step("a wish", async () => {
       await page.locator("#say").fill("I'm 71 and they've offered me a new knee. Will I kneel in my garden again?");
       await page.getByRole("button", { name: "Find people like me" }).click();
-      await keep.waitFor();
+      await next.waitFor();
     });
     await step("three taps", async () => {
-      await keep.click();
+      await next.click();
       for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).click();
       await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you could kneel`));
     });
