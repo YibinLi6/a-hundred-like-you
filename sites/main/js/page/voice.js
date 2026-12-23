@@ -7,6 +7,7 @@ import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
 import { mountSetup } from "../../ui/setup.js";
 import { readReference } from "../../guard/references.js";
+import { shortName } from "../hospital-names.js";
 import { aboutDesks, ASKED, askedOne, whileAsking } from "./asking.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
@@ -73,7 +74,7 @@ export function openVoice(page, { base, saved = null }) {
     const figure = visit.figures.find((one) => one.ref === ref);
     if (!known && !figure) return null;
     const goal = figure && visit.questions.get(figure.question).name;
-    const title = known?.title ?? `${goal}, at ${figure.name}`;
+    const title = known?.title ?? `${goal}, at ${shortName(figure.name)}`;
     return { title, names: goal ? [`${goal}: how it went there`, goal] : [], onClick: (event) => { event.preventDefault(); page.show([ref]); } };
   }
 
@@ -117,7 +118,7 @@ export function openVoice(page, { base, saved = null }) {
 
   function follow(turn) {
     if (turn.urgent) {
-      guide.show(turn.parts, { ways: [urgent.button(turn.urgent)] });
+      guide.show(turn.parts, { ways: urgent.ways(turn.urgent) });
       urgent.open(turn.urgent);
       return;
     }

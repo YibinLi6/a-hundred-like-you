@@ -7,6 +7,7 @@ import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
 import { found } from "./found.js";
+import { hospitalIn } from "./from-hospital.js";
 import { heard } from "./heard.js";
 import { listening } from "./listening.js";
 import { memory } from "./memory.js";
@@ -26,9 +27,10 @@ function openAfresh() {
 
 /**
  * Opens the visit. Returns the page: what the scenes share. With an example (see main.js) it is a visit
- * of its own, which leaves the visitor's as it is and is not kept.
+ * of its own, which leaves the visitor's as it is and is not kept. `hospital` is the code of the hospital
+ * whose page sent the visitor here, if one did.
  */
-export async function start({ stage, arrive, base, example = null }) {
+export async function start({ stage, arrive, base, example = null, hospital = null }) {
   const count = await Count.open({ base });
   const visit = new Visit({ catalogue: count.catalogue, count });
   const saved = example ? null : memory.read();
@@ -48,6 +50,8 @@ export async function start({ stage, arrive, base, example = null }) {
     rounds: saved?.rounds ?? [],
     /** Cards the guide has asked a desk for. */
     brought: saved?.brought ?? [],
+    /** How many messages there were when a hospital was last chosen, or found to be the wrong one. */
+    hospitalAt: saved?.hospitalAt ?? 0,
     /** Whether the visitor has said that it is about themselves, whatever their words sound like. */
     forMe: saved?.forMe ?? false,
     /** Whose joint it is: "mum", or null for the visitor's own. It stays on this page, like the taps. */
@@ -163,9 +167,20 @@ export async function start({ stage, arrive, base, example = null }) {
     return page.goals.length ? { scene: "answer", question: question ?? page.goals[0].question } : { scene: "sheet" };
   }
 
+  /** Whoever comes from a hospital's page has chosen that hospital. A code that we don't know changes nothing. */
+  async function comesFrom(code) {
+    const desk = (await page.partners()).hospital(code.toUpperCase());
+    if (desk && !example) visit.setHospital(desk.code);
+  }
+
   /** Where an address leads. The id of a question works like a tap on its picture. */
   function named(name) {
     if (!name) return { scene: "arrive" };
+    const code = hospitalIn(name);
+    if (code !== null) {
+      comesFrom(code).catch(() => {}); // without the list of hospitals they can still choose theirs later
+      return null;
+    }
     if (name === "how") return { scene: "arrive", part: name };
     const question = visit.questions.get(name);
     if (!question) return null;
@@ -177,7 +192,7 @@ export async function start({ stage, arrive, base, example = null }) {
   function keep() {
     if (example) return;
     const { agents } = page.voice;
-    memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, forMe: page.forMe });
+    memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe });
   }
 
   try {
@@ -211,6 +226,7 @@ export async function start({ stage, arrive, base, example = null }) {
   page.places.start();
   visit.on("change", keep);
   page.voice.agents.on("said", keep);
-  page.partners().catch(() => {}); // early, so that the desks are there when the guide wants to ask one
+  // Early, so that the desks are there when the guide wants to ask one.
+  (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {});
   return page;
 }
