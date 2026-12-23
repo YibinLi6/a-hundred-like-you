@@ -1,11 +1,7 @@
 /* One hospital's desk: who is speaking, then a hundred people in a line for each question. */
 
-/* The way to answer us shows as soon as its link has an address (js/page/tell.js). Its place is kept
-   free until then, so that nothing moves. */
-.tell { display: inline-block; visibility: hidden; }
-.tell:has([href]) { visibility: visible; }
+.tell { display: inline-block; }
 .strip { text-wrap: wrap; } /* the notice in as few lines as it needs, with this right behind it */
-.limits .tell { margin-top: 1.5rem; }
 
 /* --- Who is speaking, and the hidden table --------------------------------------------------------
    The table floats at the side, and the words run past it. The first line of people clears it. */
@@ -84,6 +80,7 @@
 .limits { margin-top: var(--above); padding: 0 var(--side); }
 .limits li + li { margin-top: .9rem; }
 .limits .fold { margin-top: 1.5rem; }
+.limits .fold + p { margin-top: 1.4rem; }
 .limits .fold[open] { padding-bottom: 1.5rem; }
 
 /* --- What a desk of the hospital's own could add ----------------------------------------------------
@@ -146,7 +143,6 @@
   .question { padding: 0; }
   .question[open] { padding-bottom: 1rem; }
   .joint > h3 { margin-top: 2rem; }
-  .tell:not(:has([href])) { display: none; }
   .tell a::after { content: ": " attr(href); }
 }
 @media (forced-colors: active) { .question:target > summary .name, h3:target > span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

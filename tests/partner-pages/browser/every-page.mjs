@@ -3,11 +3,15 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { gzipSync } from "node:zlib";
-import { FINGER, FROM_RECORDS, isHospitals, isRegions, NARROW, PAGES, PAPER, PHONE, sites, TABLET, TOUCH, unfoldAll, visit, when, WIDE } from "../helpers/browser.mjs";
+import { FINGER, FROM_RECORDS, isHospitals, isRegions, NARROW, PAGES, PAPER, PHONE, TABLET, TOUCH, unfoldAll, visit, when, WIDE } from "../helpers/browser.mjs";
 import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
 
-/** Kilobytes that a page may load by itself, compressed and without the fonts. 16 of them are the hashes in epoch.json. */
-const MOST = 215;
+/**
+ * Kilobytes that a page may load by itself, compressed and without the fonts. The largest is the evidence
+ * desk with 185. About 45 of them are the words, cards and styles, 48 what draws the people, and 92 the
+ * guide. What reads a question comes when somebody asks one.
+ */
+const MOST = 195;
 
 /** Most of a hospital's page is behind lines that unfold. So there we look twice. */
 async function foldedAndNot(page, name, look) {
@@ -73,8 +77,7 @@ for (const name of Object.keys(PAGES)) {
       await page.reload({ waitUntil: "networkidle" });
       const kilobytes = (await Promise.all(loading)).reduce((sum, size) => sum + size, 0) / 1000;
       assert.ok(kilobytes < MOST, `${Math.round(kilobytes)} KB`);
-      // A hospital's page asks our main site where one can write to us.
-      assert.deepEqual(elsewhere, isHospitals(name) ? [`${sites.addresses.main}/epoch.json`] : []);
+      assert.deepEqual(elsewhere, []);
     }));
   });
 }

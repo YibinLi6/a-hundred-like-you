@@ -2,7 +2,6 @@
 // Its action ends with a report, so that on our own sites no model has to repeat it.
 
 import { contentWords } from "../agents/quotes.js";
-import { Words } from "../agents/words.js";
 
 const NOT_ASKED = "Nobody was asked about this.";
 /** To "Is this hospital any good?" The same words stand in agents/desk.hocon. */
@@ -17,7 +16,9 @@ async function readJson(url) {
 }
 
 /**
- * Loads one desk: { code, name, statement, url, catalogue, words, figures }.
+ * Loads one desk: { code, name, statement, url, catalogue, figures }. To read a question it needs
+ * `words`, too, the Words of its catalogue. They are larger than the rest, so a page adds them when
+ * somebody asks something.
  *
  * :param base: the desk's folder, such as https://.../rrf/
  */
@@ -25,7 +26,7 @@ export async function openOutcome(base) {
   const [statement, own, catalogue] = await Promise.all([
     readJson(new URL("desk.json", base)), readJson(new URL("own.json", base)), readJson(new URL("../catalogue/catalogue.json", base)),
   ]);
-  return { code: statement.code, name: statement.name, statement: statement.statement, url: base, catalogue, words: new Words(catalogue), figures: own.figures };
+  return { code: statement.code, name: statement.name, statement: statement.statement, url: base, catalogue, figures: own.figures };
 }
 
 // What a question about the hospital as a whole is made of: "How did it go for people here?"
@@ -64,7 +65,7 @@ export const sayNone = (about) => (asksForVerdict(about) ? NO_VERDICT : NOT_ASKE
  * What a request is about: { ids, asked }. asked is false when nobody was asked about it, and
  * ids are then the closest questions there are. A verdict on the hospital has none that are close.
  *
- * :param outcome: what openOutcome returned
+ * :param desk: what openOutcome returned, with its words
  * :param joint: "knee", "hip" or undefined
  */
 export function questionsFor(desk, about, joint = desk.words.jointIn(about) ?? undefined) {
@@ -99,7 +100,7 @@ export const aboutDesk = ({ name }) => ({
  * stand without what is usual and what chance can do. Our own pages fetch all of it, check it and show
  * it. Any other site is told where it stands.
  *
- * :param outcome(): what openOutcome returns
+ * :param outcome(): what openOutcome returns, with its words
  * :param found(questionIds): called with what was asked about, for the desk's own page
  * :param share: true for the bridge, where any site may use it
  * :param mainPage: the address of our own main page, for the bridge
