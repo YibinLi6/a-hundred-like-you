@@ -16,7 +16,7 @@ export function kitFiles() {
   return readdirSync(KIT, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => path.relative(KIT, path.join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
-    .filter((name) => !name.startsWith("try/") && !name.endsWith(".private.json"))
+    .filter((name) => !name.startsWith("try/") && !name.includes(".private.json"))
     .sort()
     .map((name) => ({ name, bytes: readFileSync(path.join(KIT, name)) }));
 }

@@ -1,7 +1,7 @@
 // The kit's commands on three made-up clinics: what works, and what they refuse and why.
 
 import assert from "node:assert/strict";
-import { cpSync, readdirSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, readdirSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { makeDesk } from "../../kit/lib/key-files.js";
 import { CLINICS, Clinics } from "./clinics.mjs";
@@ -47,6 +47,45 @@ test("other answers under the same edition are refused, and nothing is written",
   refuses(clinics.publishing("north", { answers: "north/one-less.csv", site: "elsewhere" }), /has already published something else under this edition.*Ask for a new roster/s);
   assert.throws(() => readdirSync(clinics.at("elsewhere")), "no file of the refused edition");
   assert.match(clinics.must("verify", "site"), /in order/);
+});
+
+test("two runs at the same moment can't publish different answers under one edition", async () => {
+  clinics.roster("both.json");
+  // So many rows that both have read the note in the private file long before either writes to it.
+  const [headings, ...rows] = answersOf("north").trim().split("\n"), many = Array.from({ length: 30_000 }, (_, i) => rows[i % rows.length]);
+  clinics.write("north/all.csv", [headings, ...many].join("\n"));
+  clinics.write("north/all-but-one.csv", [headings, ...many.toSpliced(many.findIndex((row) => row.includes("first eye")), 1)].join("\n"));
+  const runs = await Promise.all(["all", "all-but-one"].map((name) => clinics.start(...clinics.publishing("north", { roster: "both.json", site: `both-${name}`, answers: `north/${name}.csv` }))));
+  assert.deepEqual(runs.map(({ status }) => status).sort(), [0, 1], "one goes through and the other doesn't");
+  assert.match(runs.find(({ status }) => status === 1).problem, /has already published something else under this edition|is running right now/);
+  assert.equal(["all", "all-but-one"].filter((name) => existsSync(clinics.at(`both-${name}`))).length, 1);
+  assert.deepEqual(readdirSync(clinics.at("north")).filter((file) => file.endsWith(".lock")), []);
+
+  // A run that was cut off at the wrong moment leaves its lock behind. The next one says what to do.
+  clinics.write("north/desk.private.json.lock", "");
+  refuses(clinics.publishing("north"), /^Another "publish" with this key file is running right now\..*delete north.desk\.private\.json\.lock/s);
+  clinics.drop("north/desk.private.json.lock");
+  clinics.must(...clinics.publishing("north"));
+});
+
+test("a file that can't be written is named, and no draft of it stays behind", () => {
+  clinics.keys("locked");
+  const roster = (out) => ["roster", "--region", "eyes", "--name", "Eyes", "--catalogue", "catalogue.json", "--out", out, ...CLINICS.map((clinic) => `${clinic}/desk.public.json`)];
+  refuses(["keys", "--code", "EAST", "--name", "east clinic", "--out", "catalogue.json"], /^catalogue\.json.desk\.private\.json can't be written \(E[A-Z]+\)/);
+  refuses(roster("locked"), /^locked can't be written \(E[A-Z]+\)/); // it is a folder
+  assert.deepEqual(readdirSync(clinics.home).filter((file) => file.endsWith(".new")), []);
+});
+
+test("a private file that can't be replaced leaves no copy of the keys behind", { skip: process.platform === "win32" ? false : "only Windows won't replace a file that is read-only" }, () => {
+  clinics.roster("read-only.json");
+  chmodSync(clinics.at("north/desk.private.json"), 0o444);
+  try {
+    refuses(clinics.publishing("north", { roster: "read-only.json", site: "read-only" }), /^north.desk\.private\.json can't be written \(EPERM\)/);
+    assert.deepEqual(readdirSync(clinics.at("north")).filter((file) => /private/.test(file)), ["desk.private.json"]);
+    assert.throws(() => readdirSync(clinics.at("read-only")), "without the note, nothing is published");
+  } finally {
+    chmodSync(clinics.at("north/desk.private.json"), 0o600);
+  }
 });
 
 test("the same answers under a new edition give other tables", () => {
@@ -112,9 +151,13 @@ test("a private key file never gets into the site", () => {
   refuses(clinics.publishing("north", { private: "site/north/desk.private.json" }), /lies inside site, the folder that gets published/);
   refuses(clinics.bundling(), /looks like a private key file/);
   clinics.must(...clinics.publishing("north")); // the clinic's real file still works
-  clinics.write("site/north/desk.private.json", "");
-  refuses(clinics.bundling(), /Take it out of the folder/);
-  readdirSync(clinics.at("site/north")).filter((file) => file.includes("private")).forEach((file) => clinics.drop(`site/north/${file}`));
+  clinics.drop("site/north/desk.private.json");
+  // Nor does a copy of it, whether an editor made it or this kit, when the computer stopped in between.
+  for (const name of ["desk.private.json", "desk.private.json~", "desk.private.json.bak", "desk.private.json.1234.new"]) {
+    clinics.write(`site/north/${name}`, "");
+    refuses(clinics.bundling(), /Take it out of the folder/);
+    clinics.drop(`site/north/${name}`);
+  }
   clinics.must(...clinics.bundling());
 });
 
