@@ -347,6 +347,12 @@ It copies the site's files, the named `shared/` folders (to `/<folder>/`), the o
 there is one, with `{ env, origins, root, out, catalogue, facts, desks }`. `sites/desk/` is built once per region, and
 its `build.mjs` also gets `region`. Files that name another site use the origins passed in.
 
+Then it names in every page the files that its scripts import (`tools/preload.mjs`), so that a browser
+fetches them all at once instead of learning of them one after the other. The main page keeps most of
+these names in `<template id="rest">`. `js/main.js` hands them to the browser as soon as it runs, so
+that they don't hold up the first look. `js/early.js` runs before the first picture and keeps what
+somebody taps until the page is whole.
+
 ## The visit and the agents layer (`sites/main/js/`)
 
 The page's state lives in `visit.js`, a plain class with no DOM. The page draws it, the agents'

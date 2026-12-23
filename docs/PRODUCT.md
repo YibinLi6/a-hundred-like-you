@@ -1,7 +1,7 @@
 # A Hundred Like You: product spec
 
-> Thinking about a new hip or knee? Say what you want to be able to do again, and see how it
-> went for a hundred people like you.
+> Thinking about a new hip or knee? Say what you want to do again, and see how it went for a
+> hundred people like you.
 
 This file says what we build and why. `ARCHITECTURE.md` says how the parts fit together. When
 the two disagree with the code, fix one of them in the same change.
@@ -58,17 +58,19 @@ One page, five scenes. The same hundred people are on stage all the time.
 
 ### 1. Arrive
 
-The crowd walks in. Headline: **Before you say yes, meet a hundred people like you.**
-Under it one large text box: *What do you want to be able to do again?* with three examples
-the visitor can tap:
+*Thinking about a new hip or knee?* **Before you say yes, meet a hundred people like you.** The
+crowd walks in and leaves a place free among them. There the page asks its question over one large
+text box: *What do you want to do again?* Below stand three examples the visitor can tap. Each is
+sent as it stands there:
 
-- "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a
-  new knee worth it?"
-- "Mum can't get her socks on or do her own shopping any more. Will a new hip change that?"
-- "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla."
+- "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee
+  right for me?"
+- "My mum can't get her socks on any more. Will a new hip help?"
+- "¿Podré volver a bajar las escaleras con una rodilla nueva?"
 
-Next to it, for people who don't want to type or have no AI set up: *Or tap what matters*,
-knee or hip, then pictures of the things people were asked about.
+Under the box, for people who don't want to type or have no AI set up: *Or tap*, *My knee* or
+*My hip*, then pictures of the things people were asked about. A tap counts from the first picture
+on: until the page is whole, `js/early.js` keeps the last one and says so.
 
 ### 2. "Here is what I heard"
 
