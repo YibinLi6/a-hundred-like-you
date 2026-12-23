@@ -56,7 +56,7 @@ async function count(catalogue, notCompared) {
 /**
  * What stands in usual.json in a desk's folder. The desk's page is made from it, and the main page reads
  * it, so that both show the same. It is not the desk's own and not signed by it: no desk knows what is
- * usual elsewhere. So it names the epoch, and goes only with an own.json of the same one.
+ * usual elsewhere. So the region's list of desks names its hash, and Count.usual compares it.
  *
  * :param epoch, figures: from the desk's own.json
  * :param answers: what countUsual found for this desk

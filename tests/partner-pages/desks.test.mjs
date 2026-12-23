@@ -8,6 +8,7 @@ import { after, before, test } from "node:test";
 import { leavesOut } from "../../kit/lib/catalogue.js";
 import { sayChance } from "../../shared/count/say-chance.js";
 import { besideChance } from "../../sites/desk/js/page/build/chance.mjs";
+import { sha256 } from "../../tools/files.mjs";
 import { countAgain, operatedAgain } from "./helpers/count-again.mjs";
 import { buildSites, folderOf, NEEDS_DATA, openBrowser, PATIENCE, readAll, readBuilt, readPage, readSources } from "./helpers/sites.mjs";
 
@@ -209,9 +210,11 @@ test("the range that is usual, and what we say about it, comes from the records,
   assert.ok(seen.theForm > 0 && seen.notLower > 0 && seen.notListed > 0, JSON.stringify(seen));
 });
 
-test("usual.json, which the main page reads, says the same as the page of every hospital", when, () => {
+test("usual.json, which the main page reads, says the same as the page of every hospital, and the list of desks pins it", when, async () => {
   const byId = new Map(sources.catalogue.questions.map((question) => [question.id, question]));
-  for (const { code, epoch, usual, page } of desks) {
+  const lists = await Promise.all(sources.regions.map((region) => readBuilt(folderOf(region), "region.json"))), listed = new Map(lists.flatMap((list) => list.desks.map((desk) => [desk.code, desk])));
+  for (const { code, region, epoch, usual, page } of desks) {
+    assert.deepEqual(listed.get(code).extra, { "usual.json": sha256(await readPage(folderOf(region), code.toLowerCase(), "usual.json")) }, code);
     const here = page.questions.filter(({ whose }) => whose === "here"), reason = sources.limits.do_not_compare[code];
     assert.deepEqual([usual.format, usual.epoch], ["hundred-usual/1", epoch], code);
     assert.equal(usual.notCompared, reason && `For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`, code);
