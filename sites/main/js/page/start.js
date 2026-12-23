@@ -122,7 +122,7 @@ export async function start({ stage, arrive, base, example = null }) {
       const asked = count.regions.map(({ id }) => regions.get(id)).filter(Boolean); // not in the order in which they answered
       if (!withNames) return asked;
       return count.desks().catch(() => []).then((desks) => asked.map((region) => ({
-        name: region.name, desks: region.desks, state: region.ok ? "answered" : "left out", list: desks.filter((desk) => desk.region === region.id),
+        name: region.name, desks: region.desks, ok: region.ok, state: region.ok ? "added up" : "left out", list: desks.filter((desk) => desk.region === region.id),
       })));
     },
 

@@ -94,7 +94,7 @@ export function setup(world) {
     assert.deepEqual(await holders(key), [COMPANIES.OpenRouter]);
     assert.equal(world.sites.model.askedAbout("Climbing the stairs with my bad knee").length, 0);
     await page.locator("#asked").click();
-    assert.match(await textOf(page, "dialog.asked"), /\d calls? to an AI No answer came back\./);
+    assert.match(await textOf(page, "dialog.asked"), /\d calls? to an AI .* No answer came back\./);
     const [seen, kept] = await page.evaluate(() => [document.documentElement.textContent, sessionStorage.getItem("hundred-visit")]);
     assert.ok(!seen.includes(key) && !kept.includes(key));
   });

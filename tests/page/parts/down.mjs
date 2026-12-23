@@ -62,6 +62,7 @@ export function down(world) {
     await page.locator("#asked").click();
     const names = await page.locator("dialog.asked[open] summary b").allTextContents();
     assert.deepEqual(names, await page.evaluate(async () => (await (await fetch("epoch.json")).json()).regions.map(({ name }) => name)));
+    assert.match(await textOf(page, "dialog.asked"), / your browser fetched eight files, one for each region that answered\. .* London \d+ desks, left out /);
   });
 
   test("when one region is missing, the others still count and the page names the one that is not in it", async (t) => {

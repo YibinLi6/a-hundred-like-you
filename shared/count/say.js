@@ -284,7 +284,7 @@ function inFull(of100) {
 }
 
 const withArticle = (region) => (WITHOUT_ARTICLE.includes(region) ? region : `the ${region}`);
-const inWords = (number) => IN_WORDS[number] ?? String(number);
+export const inWords = (number) => IN_WORDS[number] ?? String(number);
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const grouped = (number) => number.toLocaleString("en-GB");
 const list = (items, last = "and") => (items.length === 1 ? items[0] : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`);

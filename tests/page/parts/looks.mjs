@@ -250,7 +250,7 @@ export function looks(world) {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer });
     await answered(page);
     await page.locator("#asked").evaluate((button) => {
-      button.replaceChildren(...["249 desks", ", 12 sites", ", 34 AI calls"].map((text) => Object.assign(document.createElement("span"), { textContent: text })));
+      button.replaceChildren(...["256\u00A0desks, ", "12\u00A0websites"].map((text) => Object.assign(document.createElement("span"), { textContent: text })));
     });
     for (const [width, height] of WINDOWS) {
       await lookAround(page, [[width, height]], "after many questions");
