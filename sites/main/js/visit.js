@@ -31,7 +31,7 @@ const WHY = {
 const STAYS = "What you tap stays on this page.";
 
 const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
-// The bare figures of the sentences in shared/count/say.js: "13", "6,457".
+// The bare figures of the sentences in shared/count/say.js: "12", "10,068".
 const inHundred = (step) => sayFigure(step).replace(/ of 100$/, "");
 const howMany = (step) => sayPeople(step).replace(/ \p{L}+$/u, "");
 

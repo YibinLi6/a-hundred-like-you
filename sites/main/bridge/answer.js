@@ -42,11 +42,10 @@ export async function answerRequest(request, { count, words, site }) {
     const question = words.byId.get(id);
     const { facts, unclear } = unread ? { facts: {}, unclear: [] } : factsIn(request, question, words);
     const ask = (about) => count.answer(id, Object.fromEntries(Object.entries(about).filter(([trait]) => question.traits.includes(trait))));
-    return { question, facts, unclear, ask, answer: ask(facts) };
+    return { question, facts, unclear, ask, answer: ask(facts), isClosest: closest.includes(id) };
   }));
   return sayRead({
     read,
-    closest,
     intro: named ? "" : ONLY,
     missing: [...(joint ? [] : ["joint"]), ...(ids.length ? [] : ["goal"]), ...(beside ? ["question"] : [])],
     others: !unread && saysAge(request) ? ["age"] : [],
@@ -60,8 +59,8 @@ export async function answerRequest(request, { count, words, site }) {
 /**
  * Which of the catalogue's questions a request asks, for one joint or for both when it names none.
  *
- * :return: { ids, closest, beside, isMixed }, with `closest` and `isMixed` as sayRead takes them,
- *   and `beside` as askedIn returns it
+ * :return: { ids, closest, beside, isMixed }. `closest` has those of the ids that are only the
+ *   closest to what is asked. `beside` is as askedIn returns it, and `isMixed` as sayRead takes it
  */
 function questionsIn(request, joint, { words, unread }) {
   const found = (joint ? [joint] : JOINTS).map((one) => (unread ? inOtherWords : askedIn)(request, one, words));
@@ -71,7 +70,7 @@ function questionsIn(request, joint, { words, unread }) {
   const kinds = [...new Set(asked.map(kindOf))];
   return {
     ids: asked.length ? asked.sort((a, b) => kinds.indexOf(kindOf(a)) - kinds.indexOf(kindOf(b))) : near,
-    closest: !asked.length && near.length > 0,
+    closest: asked.length ? found.flatMap((one) => one.nearly) : near,
     beside: asked.length > 0 && found.some((one) => one.beside),
     isMixed: found.some((one) => one.asked.length > 0 && one.near.length > 0),
   };
@@ -86,5 +85,5 @@ const kindOf = (id) => id.slice(id.indexOf("-") + 1);
 function inOtherWords(request, joint, words) {
   const { asked, unasked } = words.readRequest(request, joint);
   const exact = asked.filter((id) => !["pain", "walk"].includes(kindOf(id)));
-  return { asked: [...exact, ...asked].slice(0, 1), near: unasked.flatMap(({ closest }) => closest), beside: false };
+  return { asked: [...exact, ...asked].slice(0, 1), nearly: [], near: unasked.flatMap(({ closest }) => closest), beside: false };
 }

@@ -1,0 +1,55 @@
+{
+  "id": "varicose-veins",
+  "version": 1,
+  "rows": {
+    "column": "PROMS_PROC_GROUP",
+    "keep": ["Varicose Vein"],
+    "deskColumn": "PROVIDER CODE"
+  },
+  "noAnswer": ["9"],
+  "traits": {
+    "now": {
+      "bins": ["1", "2", "3", "4", "?"]
+    },
+    "anxious": {
+      "bins": ["yes", "no", "?"],
+      "column": "Q1_ANXIETY",
+      "map": { "yes": ["2", "3"], "no": ["1"] }
+    }
+  },
+  "questions": [
+    {
+      "id": "leisure",
+      "name": "Sport, hobbies and going out",
+      "can": "were not held back by their veins in sport, hobbies and social life",
+      "before": "VV_Q1_LEISURE",
+      "after": "VV_Q2_LEISURE",
+      "levels": ["1", "2", "3", "4"],
+      "answers": { "1": "not held back", "2": "a little", "3": "moderately", "4": "could do none of it" },
+      "counted": ["1"],
+      "traits": ["now", "anxious"]
+    },
+    {
+      "id": "work",
+      "name": "Work and housework",
+      "can": "were not held back by their veins at work, in the house and in daily life",
+      "before": "VV_Q1_WORK",
+      "after": "VV_Q2_WORK",
+      "levels": ["1", "2", "3", "4"],
+      "answers": { "1": "not held back", "2": "a little", "3": "moderately", "4": "could not work on at least one day" },
+      "counted": ["1"],
+      "traits": ["now", "anxious"]
+    },
+    {
+      "id": "looks",
+      "name": "Be at ease with how the legs look",
+      "can": "were not concerned about how their veins looked",
+      "before": "VV_Q1_CONCERN",
+      "after": "VV_Q2_CONCERN",
+      "levels": ["1", "2", "3", "4"],
+      "answers": { "1": "not concerned", "2": "slightly", "3": "moderately", "4": "a great deal" },
+      "counted": ["1"],
+      "traits": ["now", "anxious"]
+    }
+  ]
+}

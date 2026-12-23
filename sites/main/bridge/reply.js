@@ -62,15 +62,13 @@ const EITHER = {
   long: [["yes", "for those who had had it for six years or more"], ["no", "for the others"]],
 };
 
-/**
- * "About six months after a new knee, 13 of 100 women with a disability who ... could kneel ..."
- *
- * :param closest: true when nobody was asked what the request asks. That stands in the sentence
- *   with the figure as well, so that a model can't keep the one and lose the other
- */
-function headline({ question, answer }, closest = false) {
+/** This stands behind the figure, in the same sentence. In front of it, a small model left it out one time in three. */
+const CLOSEST = ", and that is the closest answer there is, because nobody was asked about exactly that";
+
+/** "About six months after a new knee, 12 of 100 women with a disability who ... could kneel ..." */
+function headline({ question, answer, isClosest }) {
   const step = stepOf(answer);
-  return `${closest ? "People were not asked about that. The closest answer is this: about" : "About"} six months after ${newJoint(question)}, ${sayFigure(step)} ${describeGroup(question, step)} ${question.can}.`;
+  return `About six months after ${newJoint(question)}, ${sayFigure(step)} ${describeGroup(question, step)} ${question.can}${isClosest ? CLOSEST : ""}.`;
 }
 
 /**
@@ -78,12 +76,12 @@ function headline({ question, answer }, closest = false) {
  * everyone's figure, and with what a missing fact would change. Several stand for themselves.
  *
  * :param read: a list with one entry for each figure:
- *   question  the question from the catalogue
- *   answer    what Count.answer returned for the facts
- *   facts     what the request said about the person
- *   unclear   what it mentions without saying it clearly, such as "now"
- *   ask       ask(facts) counts again for other facts
- * :param closest: true when nobody was asked what the request asks
+ *   question   the question from the catalogue
+ *   answer     what Count.answer returned for the facts
+ *   facts      what the request said about the person
+ *   unclear    what it mentions without saying it clearly, such as "now"
+ *   ask        ask(facts) counts again for other facts
+ *   isClosest  true when nobody was asked exactly what the request asks
  * :param intro: a sentence to say first
  * :param missing: what else is not known: "joint", "goal", or "question" when only the story
  *   around the question names what the figure is about
@@ -93,7 +91,7 @@ function headline({ question, answer }, closest = false) {
  * :param isCut: true when it asks about more than there are figures here
  * :param link: the address of our page
  */
-export function sayRead({ read, closest = false, intro = "", missing = [], others = [], unread = false, isMixed = false, isCut = false, link }) {
+export function sayRead({ read, intro = "", missing = [], others = [], unread = false, isMixed = false, isCut = false, link }) {
   const regions = unique(read.filter(({ answer }) => answer.regions.leftOut.length).map(({ question, answer }) => sayAnswer(question, answer).regions));
   const counted = read.filter(({ answer }) => stepOf(answer).people > 0);
   if (!counted.length) return without({ sentences: regions, link });
@@ -101,7 +99,7 @@ export function sayRead({ read, closest = false, intro = "", missing = [], other
   const tooFew = unique(counted.flatMap(({ question, answer, facts }) => question.traits.filter((trait) => facts[trait] && !stepOf(answer).traits.includes(trait))));
   const notUsed = unique([...others, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) => counted.every(({ question }) => !question.traits.includes(trait)));
   return {
-    figures: join([intro, headline(first, closest), more.length ? first.question.note : stillAble(first), ...more.flatMap((one) => [headline(one), one.question.note])]),
+    figures: join([intro, headline(first), more.length ? first.question.note : stillAble(first), ...more.flatMap((one) => [headline(one), one.question.note])]),
     details: more.length ? `Each of these was counted from at least ${sayPeople(fewest(counted))}.` : detailsOf(first),
     open: join([
       tooFew.length ? `Too few people were the same in this, so it is left out: ${list(tooFew.map((trait) => TOPIC[trait]))}.` : "",
@@ -128,8 +126,8 @@ const fewest = (counted) => counted.map(({ answer }) => stepOf(answer)).reduce((
 function detailsOf({ question, answer }) {
   return join([
     `That was counted from ${sayPeople(stepOf(answer))}. ${sayAnswer(question, answer).range}`,
-    question.note,
     answer.chosen === "everyone" ? "" : `Of everyone who had ${newJoint(question)}, it was ${sayFigure(answer.everyone)}.`,
+    question.note, // last, because it can be about other people
   ]);
 }
 

@@ -233,7 +233,7 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 | `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]` | which were accepted, which refused and why (quote not found, unknown question) |
 | `show_answer` | write | `question`, `group`: `like_me` or `everyone` | shown, with the references to use; or which taps are still missing |
 | `write_sheet` | write | `language`, `questions: [{ask, ask_en, source, goal?}]` | which were accepted, which refused (unknown source) |
-| `count_people_like` | read, bridge, any site | `request`: the whole question in plain words | `reply`: finished sentences with source, limits and link. Their core also goes past all models as `sly_data.a_hundred_like_you` |
+| `count_people_like` | read, bridge, any site | `request`: the whole question in plain words | `reply`, in finished sentences: the figure, its group and range, what was not known, limits, source and link. Its core also goes past all models, as the private value `a_hundred_like_you` |
 
 **Network `people_like`**, for the agents of other sites. It is a single agent of the same name with one
 tool, `website_count_people_like`, and runs on the caller's model. `docs/ASK-US.md` is for the sites
