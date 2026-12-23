@@ -11,7 +11,7 @@ import { build } from "../../tools/build.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
-import { NEEDS_DATA } from "../count/world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 
 const skip = NEEDS_DATA;
 let home;

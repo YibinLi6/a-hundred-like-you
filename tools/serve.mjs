@@ -50,7 +50,7 @@ export async function serveSite(folder, port, { headers: rules } = {}) {
     });
   });
   await new Promise((resolve, reject) => {
-    server.once("error", reject);
+    server.once("error", (error) => reject(error.code === "EADDRINUSE" ? new Error(`Another program already uses port ${port}, perhaps an earlier run of this one. Close it and try again.`) : error));
     server.listen(port, "localhost", resolve);
   });
   return server;
@@ -110,7 +110,7 @@ if (isStarted(import.meta)) {
       await serveSite(inRoot("dist", "local", name), Number(new URL(origin).port));
       console.log(`${name.padEnd(22)} ${origin}`);
     } catch (error) {
-      console.error(error.code === "EADDRINUSE" ? `${name}: another program already uses ${origin}. Stop it first, or it is this server, already running.` : error.message);
+      console.error(`${name}: ${error.message}`);
       process.exitCode = 1;
     }
   }

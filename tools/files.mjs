@@ -106,18 +106,20 @@ const held = new Set();
  */
 export async function alone(lockFile, work) {
   await mkdir(path.dirname(lockFile), { recursive: true });
-  for (let told = false, wasEmpty = false; ; ) {
+  for (let told = false, wasEmpty = false, refusals = 0; ; ) {
     try {
       await writeFile(lockFile, String(process.pid), { flag: "wx" });
       held.add(lockFile);
       break;
     } catch (error) {
-      if (error.code !== "EEXIST") throw error;
+      // Windows refuses for a moment while another process takes its lock away.
+      if (error.code === "EPERM" && refusals < 10) refusals += 1;
+      else if (error.code !== "EEXIST") throw error;
     }
-    const owner = await readFile(lockFile, "utf8").catch(() => "");
+    const owner = await readFile(lockFile, "utf8").catch(() => null); // null if it is gone by now
     const isNew = owner === "" && !wasEmpty; // its process is about to write its number into it
     wasEmpty = owner === "";
-    if (!isNew && !isAtWork(Number(owner), lockFile)) await rm(lockFile, { force: true });
+    if (owner !== null && !isNew && !isAtWork(Number(owner), lockFile)) await rm(lockFile, { force: true });
     else if (owner && !told) {
       console.log(`Waiting for another build (process ${owner}) to finish. If there is none, delete ${lockFile}`);
       told = true;

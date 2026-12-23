@@ -14,7 +14,7 @@ import { headersFile } from "../../tools/headers.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
 import { ChromeSession } from "../../vendor/conformance/chrome_session.mjs";
-import { NEEDS_DATA } from "./world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 
 const chrome = ChromeSession.locate(null); // Chrome or Chromium, or what the variable CHROME names
 const skip = NEEDS_DATA || (chrome ? false : "needs Google Chrome");

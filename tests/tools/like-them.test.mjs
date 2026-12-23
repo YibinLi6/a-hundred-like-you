@@ -10,7 +10,7 @@ import { layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { tally } from "../../kit/lib/tally.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { deskOf, firstOperations } from "../../tools/records.mjs";
-import { NEEDS_DATA } from "../count/world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 
 const total = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
 
