@@ -1,0 +1,31 @@
+/* On paper: the words. The pictures are drawn for the window, so here they would lie across the text,
+   and there is nothing to press. What all our pages do on paper is in ui.css. */
+
+@page { margin: 12mm 14mm; }
+:root { --side: 0px; }
+
+canvas, .door, .tables, .equals, .readers, .three:not(.is-done) .adding, .drop, .desks, .picture, .crew, .who, .blur, .clerks, button.words, .home { display: none; }
+
+/* One column, and each part is as tall as its words. */
+.split, .split > .inside, .split > .outside, .in-view, .adding, .limits > .inside { display: block; min-height: 0; height: auto; padding: 0; }
+.split .t-lead, .split .t-body, .hides { min-height: 0; }
+.split > .top, .limits > .outside > .top { display: flex; position: static; padding: 0; break-after: avoid; }
+.top > :is(h1, p, span) { padding: 0; }
+.split > .inside { margin-top: .75rem; }
+.split > .outside { margin-top: 1.75rem; }
+.split > .foot { margin-top: 1.25rem; padding: 0; }
+.split, .limits { margin-bottom: 3rem; }
+.limits > .outside, .add { padding: 0; }
+.limits ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.limits > .inside > * { margin-top: 1.25rem; }
+.total { height: auto; }
+
+.room .file span:first-child { color: inherit; }
+.steps { margin-inline-start: 0; }
+.steps button[aria-selected="true"], .answers button[aria-pressed="true"] { background: none; color: var(--ink); outline: var(--line) solid var(--ink); outline-offset: calc(-1 * var(--line)); }
+.answers button { box-shadow: none; }
+.select::after { display: none; }
+.select select, .clinic input, .whom textarea { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+h2, h3, .t-lead { break-after: avoid; }
+.room, .limits li, .limits > .inside > *, .noise .ask, .choice, .address, .ways > div { break-inside: avoid; }
