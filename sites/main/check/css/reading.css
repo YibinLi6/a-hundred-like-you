@@ -76,6 +76,10 @@
 .groups th { width: 40%; padding-right: 2rem; text-align: left; font: 640 var(--t-label)/1.2 var(--display); }
 .groups td { font: 700 var(--t-title)/.9 var(--display); letter-spacing: -.045em; }
 .groups tr:last-child td { color: var(--accent); }
+@media (forced-colors: active) {
+  .groups { --ink: CanvasText; --accent: CanvasText; color: CanvasText; }
+  .groups td { forced-color-adjust: none; } /* or its ground would cover the line above it */
+}
 
 /* Answers we don't use: three short pieces in a row. */
 .cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 4rem; }
