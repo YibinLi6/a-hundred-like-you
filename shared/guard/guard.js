@@ -125,6 +125,10 @@ const IS_ASKED = /^[^.!?…。！？\n]*[?？]/u; // "Can I drive after 6 weeks?
 
 const ENDS = /[.!?…。！？\n]/u;
 
+// "Fewer than 1 of 100 people", at the start of a sentence.
+const startsSentence = (parts) => !parts.length || /[.!?…]["”»]?\s+$/u.test(parts.at(-1).text ?? "");
+const withCapital = (value) => (typeof value === "string" ? value.charAt(0).toUpperCase() + value.slice(1) : value);
+
 // beside: whether a figure of the page stands right before these words, or right after them.
 function strikes(whole, names, own, sources, beside) {
   const text = without(placesOfNames(whole, names), whole);
@@ -170,7 +174,7 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
   const addReference = ({ kind, ref }) => {
     const value = kind === "card" ? undefined : valueFor(numbers, ref);
     if (parts.at(-1)?.type === "number") addText(" ");
-    if (value !== undefined && value !== null) parts.push({ type: "number", ref, value });
+    if (value !== undefined && value !== null) parts.push({ type: "number", ref, value: startsSentence(parts) ? withCapital(value) : value });
     else if (kind !== "number" && has(cards, ref)) parts.push({ type: "card", ref });
     else parts.push({ type: "unknown", ref });
   };

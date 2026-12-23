@@ -50,6 +50,12 @@ test("a reference is never a number just because its name exists on every object
   }
 });
 
+test("a figure in words gets a capital at the start of a sentence, and only there", () => {
+  const values = (text) => guard(text, { numbers: { "count:hip-again": "fewer than 1", "count:knee-kneel": 14 } }).filter(({ type }) => type === "number").map(({ value }) => value);
+  assert.deepEqual(values("[count:hip-again] of 100 people had it. [count:hip-again] of 100, and [count:hip-again] here."), ["Fewer than 1", "Fewer than 1", "fewer than 1"]);
+  assert.deepEqual(values("[count:knee-kneel] of 100 could."), [14]);
+});
+
 test("the page's number stays out of a hundred", () => {
   assert.deepEqual(parts("[count:knee-kneel] in 10 people"), [{ number: 13 }, { struck: " in 10" }, " people"]);
   assert.deepEqual(parts("[count:knee-kneel] out of 100 people"), [{ number: 13 }, " out of 100 people"]);
