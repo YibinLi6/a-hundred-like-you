@@ -9,14 +9,15 @@ import { ORIGIN, ask } from "./fake.js";
 let model, relay;
 let answer = () => {}; // what the model does with a request
 before(async () => {
-  model = createServer((incoming, outgoing) => answer(outgoing));
+  // If a name pattern leaves out every test here, `after` runs before this is done. Then nobody closes the servers.
+  model = createServer((incoming, outgoing) => answer(outgoing)).unref();
   await new Promise((resolve) => model.listen(0, "localhost", resolve));
-  relay = await serveRelay({ port: 0, origin: ORIGIN, modelUrl: `http://localhost:${model.address().port}` });
+  relay = (await serveRelay({ port: 0, origin: ORIGIN, modelUrl: `http://localhost:${model.address().port}` })).unref();
 });
 after(() => {
   for (const server of [relay, model]) {
-    server.closeAllConnections();
-    server.close();
+    server?.closeAllConnections();
+    server?.close();
   }
 });
 

@@ -20,11 +20,12 @@ before(async () => {
     mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
     writeFileSync(path.join(folder, file), content);
   }
-  server = await serveSite(`${folder.replaceAll("\\", "/")}/site`, 0);
+  // If a name pattern leaves out every test here, `after` runs before this is done. Then nobody closes the server.
+  server = (await serveSite(`${folder.replaceAll("\\", "/")}/site`, 0)).unref();
 });
 after(() => {
-  server.closeAllConnections();
-  server.close();
+  server?.closeAllConnections();
+  server?.close();
   rmSync(folder, { recursive: true });
 });
 
@@ -80,6 +81,11 @@ test("only this computer can reach a server of ours", async () => {
     }
   }
   assert.ok(servers > 5, `found ${servers}`);
+});
+
+test("a port that is taken is named in plain words", async () => {
+  const { port } = server.address();
+  await assert.rejects(serveSite(folder, port), { message: `Another program already uses port ${port}, perhaps an earlier run of this one. Close it and try again.` });
 });
 
 test("it only reads", async () => {

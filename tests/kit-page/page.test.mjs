@@ -2,16 +2,21 @@
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { after, before, test } from "node:test";
+import { after, test } from "node:test";
 import { AGAIN } from "../../sites/main/kit/js/ask/json.js";
 import { browser, openWorld, skip } from "./world.mjs";
 
-let world;
-before(async () => { if (!skip) world = await openWorld(); });
+let world, opening;
+/**
+ * The first test builds and serves the sites. In a `before` that would also be done when a name pattern
+ * leaves out every test here. Node then runs `after` too early, and the servers would never be closed.
+ */
+const ready = async () => { world = await (opening ??= openWorld()); };
 after(async () => { await browser?.close(); await world?.close(); });
 
 /** Opens the page in a window of its own. Anything it logs as an error fails the test, unless it is expected. */
 async function open(t, { width = 1440, height = 900, still = true, expected = /$^/, ...options } = {}) {
+  await ready();
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", ...options });
   const page = await context.newPage(), errors = [];
   page.on("console", (message) => { if (message.type() === "error" && !expected.test(message.text())) errors.push(message.text()); });
@@ -87,7 +92,7 @@ test("the messy sample comes with everything that had to be put right", { skip }
 
   const [zip] = await Promise.all([page.waitForEvent("download"), page.click('a[href="outcome-desk-kit.zip"]')]);
   assert.equal(zip.suggestedFilename(), "outcome-desk-kit.zip");
-  assert.match(await text(page, "proof"), /^1 request went out since you opened the file\.\s+http:\/\/localhost:8350\/kit\/outcome-desk-kit\.zip/, "but following a link is");
+  assert.ok((await text(page, "proof")).replace(/\s+/g, " ").startsWith(`1 request went out since you opened the file. ${world.origins.main}/kit/outcome-desk-kit.zip`), "but following a link is");
   await page.click("text=Let it try again");
   await until(page, "proof", "This page tried twice");
   assert.match(await text(page, "proof"), /^1 request went out/);
@@ -221,12 +226,14 @@ test("a real call goes to a hospital's desk on another site, and both messages a
   assert.match(reply.value.report, /^\[[A-Z0-9]+:[a-z0-9-]+\]/);
   assert.doesNotMatch(reply.value.report, /\d+ of 100/, "a desk never sends a number");
   assert.match(await text(page, "answer"), /\d+ of 100 people operated on at /);
-  assert.match(await text(page, "from"), /^From localhost:8350 to localhost:83(5[3-9]|6[01])$/);
+  const [, from, to] = (await text(page, "from")).match(/^From (\S+) to (\S+)$/);
+  assert.equal(`http://${from}`, world.origins.main);
+  assert.ok(Object.values(world.origins.desks).includes(`http://${to}`), to);
   assert.ok(world.asked.slice(before).some((line) => line.includes("/bridge/action-bridge.html") && !line.includes(world.origins.main)), "the other site was asked for its bridge");
 });
 
 /** Lets every hospital's desk answer with `told.value` instead of what its own page would say. */
-const answerWith = (page, told) => page.context().route(({ port, pathname }) => port !== "8350" && pathname === "/bridge/bridge-actions.js", (route) => route.fulfill({
+const answerWith = (page, told) => page.context().route(({ origin, pathname }) => origin !== world.origins.main && pathname === "/bridge/bridge-actions.js", (route) => route.fulfill({
   contentType: "text/javascript",
   body: `export const registerActions = ({ register }) => register({
     name: "how_did_it_go", description: "Looks something up.", effect: "read", availability: "bridge", callerOrigins: ["*"],
@@ -342,6 +349,7 @@ test("a stranger's site gets the same answers from the addresses that the page g
 });
 
 test("a part that can't load says so, and the others go on", { skip }, async (t) => {
+  await ready();
   const context = await browser.newContext({ reducedMotion: "reduce" });
   t.after(() => context.close());
   const page = await context.newPage();
