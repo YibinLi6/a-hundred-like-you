@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ask, isBuilt, PHONE, visit, when, WIDE } from "../helpers/browser.mjs";
+import { ask, FROM_RECORDS, isBuilt, PHONE, sites, visit, when, WIDE } from "../helpers/browser.mjs";
 
 test("without an AI the guide finds what the words are about", when, async () => {
   for (const [name, words, title] of [
@@ -22,6 +22,21 @@ test("without an AI the guide finds what the words are about", when, async () =>
       assert.match(await found.jsonValue(), title);
     });
   }
+});
+
+test("a desk without an AI shows the way to a free one. The hospital goes along, and no word of the visitor", FROM_RECORDS, async () => {
+  await visit("a large hospital's desk", PHONE, async (page) => {
+    const there = `${sites.addresses.main}/#hospital=rvr`, words = "Ask on A Hundred Like You instead: an AI is on there";
+    await ask(page, "How many could kneel after a new knee?");
+    const way = page.locator(".caption a", { hasText: "A Hundred Like You" });
+    await way.waitFor();
+    assert.deepEqual([await way.textContent(), await way.getAttribute("href")], [words, there]);
+    // The settings are the longer way. They stand at the head of the page, and name the shorter one, too.
+    assert.equal(await page.locator(".caption button", { hasText: "AI guide" }).count(), 0);
+    await page.click("#ai");
+    const beside = page.locator(".setup .now a");
+    assert.deepEqual([await beside.textContent(), await beside.getAttribute("href")], [words, there]);
+  });
 });
 
 test("a sign that needs help now is answered before anything else", when, async () => {

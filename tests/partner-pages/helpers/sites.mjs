@@ -6,10 +6,12 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 import { build } from "../../../tools/build.mjs";
 import { inRoot, readJson } from "../../../tools/files.mjs";
-import { sitesOf } from "../../../tools/origins.mjs";
+import { sitesOf, withFreeAi } from "../../../tools/origins.mjs";
 import { REGIONS } from "../../../tools/regions.mjs";
 import { addressOf, serveSite } from "../../../tools/serve.mjs";
+import { serveRelay } from "../../../worker/dev.mjs";
 import { NEEDS_DATA } from "../../needs.mjs";
+import { startModel } from "../../page/helpers/model.mjs";
 
 /** Why there are no hospital desks here, or false. The evidence desk and the recovery desk need no records. */
 export { NEEDS_DATA };
@@ -20,7 +22,7 @@ export const PATIENCE = { timeout: 1_200_000 };
 /** The name of the folder that the site of a region is built into. */
 export const folderOf = (region) => `desks-${region}`;
 
-/** Pages that are only read are built here. It is kept, so that the next run writes only what changed. */
+/** Pages that are only read are built here, without our relay. It is kept, so that the next run writes only what changed. */
 const OUT = inRoot("dist", "partner-pages-test");
 /** The addresses in those pages. Nobody opens them. */
 export const NOWHERE = originsFrom((name) => `https://${name}.example`);
@@ -40,12 +42,15 @@ export const buildSites = () => buildInto(OUT, NOWHERE);
 /**
  * Builds a copy of its own and serves it at ports that are free, so that it is in nobody's way.
  *
- * :return: { addresses, close }, with the address of each site by the name of its folder. "stranger"
- *     is a site that is not ours: an empty page with the official runtime
+ * :return: { addresses, model, close }, with the address of each site by the name of its folder. "stranger"
+ *     is a site that is not ours: an empty page with the official runtime. model stands in for the one
+ *     behind our relay
  */
 export async function openSites() {
   const home = await mkdtemp(path.join(tmpdir(), "partner-pages-")), out = path.join(home, "sites"), servers = new Map();
+  const model = await startModel();
   const close = async () => {
+    await model.close();
     for (const server of servers.values()) {
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
@@ -55,14 +60,16 @@ export async function openSites() {
   try {
     // A server starts before there is anything to serve: its address belongs into the pages.
     for (const name of [...Object.keys(sitesOf(NOWHERE)), "stranger"]) servers.set(name, await serveSite(path.join(out, name), 0));
-    await buildInto(out, originsFrom((name) => addressOf(servers.get(name))));
+    const origins = originsFrom((name) => addressOf(servers.get(name)));
+    servers.set("relay", await serveRelay({ port: 0, origin: withFreeAi(origins).join(), modelUrl: model.url }));
+    await buildInto(out, { ...origins, relay: `${addressOf(servers.get("relay"))}/v1` });
     await cp(path.join(out, "recovery", "runtime"), path.join(out, "stranger", "runtime"), { recursive: true });
     await writeFile(path.join(out, "stranger", "index.html"), "<!doctype html><title>A site that is not ours</title><link rel=icon href=data:,>");
   } catch (error) {
     await close();
     throw error;
   }
-  return { addresses: Object.fromEntries([...servers].map(([name, server]) => [name, addressOf(server)])), close };
+  return { addresses: Object.fromEntries([...servers].map(([name, server]) => [name, addressOf(server)])), model, close };
 }
 
 export const readPage = (...parts) => readFile(path.join(OUT, ...parts), "utf8");
