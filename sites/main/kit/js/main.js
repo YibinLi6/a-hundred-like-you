@@ -2,7 +2,7 @@
 // the others still work.
 
 import { PlainError } from "./kit.js";
-import { Lock } from "./own/lock.js";
+import { Lock } from "./your-file/lock.js";
 import { startThree } from "./three/three.js";
 
 const file = async (path) => {
@@ -24,10 +24,10 @@ const parts = {
     const [{ startAsk }, { startAdd }] = await Promise.all([import("./ask/ask.js"), import("./ask/add.js")]);
     await startAsk(part, { lock, showDesk: startAdd(document.querySelector("[data-add]")) });
   },
-  own: async (part) => {
-    const [{ startOwn }, { startProof }, messy] = await Promise.all([import("./own/own.js"), import("./own/proof.js"), file("../example/messy.csv")]);
+  "your-file": async (part) => {
+    const [{ startYourFile }, { startProof }, messy] = await Promise.all([import("./your-file/your-file.js"), import("./your-file/proof.js"), file("../example/messy.csv")]);
     showProof = startProof(part.querySelector("[data-proof]"), lock);
-    startOwn(part, { lock, messy: new Uint8Array(await messy.arrayBuffer()) });
+    startYourFile(part, { lock, messy: new Uint8Array(await messy.arrayBuffer()) });
     new IntersectionObserver((entries, observer) => {
       if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
       observer.disconnect();

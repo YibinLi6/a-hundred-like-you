@@ -5,7 +5,7 @@ import { FEWEST_PEOPLE, jsonText, ofHundred, PlainError } from "../kit.js";
 import { catalogueFrom } from "./catalogue.js";
 import { Choices } from "./choices.js";
 import { columnsOf, guess } from "./columns.js";
-import { OwnDesk } from "./desk.js";
+import { YourDesk } from "./desk.js";
 import { Desks } from "./desks.js";
 import { fileRow } from "./files.js";
 import { tableOf } from "./table.js";
@@ -18,12 +18,13 @@ const LARGEST = 100_000_000; // bytes. Above that a browser tab may run out of r
  * :param lock: refuses every request once a file is open
  * :param messy: the bytes of the sample file
  */
-export function startOwn(part, { lock, messy }) {
+export function startYourFile(part, { lock, messy }) {
   const find = (name) => part.querySelector(`[data-${name}]`);
   const desks = new Desks(find("desks"), { still: calm() });
   const choices = new Choices(find("choices"), () => count());
   const picker = find("picker");
   let file, desk, catalogue; // what is open, whose it is, and what was made from it
+  let turn = 0; // a count that ends after a newer one began, or after a pause, is not shown
 
   find("choose").addEventListener("click", () => picker.click());
   find("another").addEventListener("click", () => picker.click());
@@ -57,7 +58,7 @@ export function startOwn(part, { lock, messy }) {
     try {
       const { text, notes } = textOf(bytes), table = tableOf(text), columns = columnsOf(table);
       file = { name, table, notes: [...notes, ...table.notes] };
-      desk ??= await OwnDesk.open(find("name").value);
+      desk ??= await YourDesk.open(find("name").value);
       fill(find("opened"), el("b", {}, name), ` ${number(table.rows.length)} people, ${number(columns.length)} columns.`);
       fill(find("notes"), file.notes.map((note) => el("li", {}, note)));
       choices.open(columns, bytes === messy ? messyChoices(columns) : guess(columns));
@@ -80,7 +81,7 @@ export function startOwn(part, { lock, messy }) {
   }
 
   async function count() {
-    const { value } = choices;
+    const mine = (turn += 1), { value } = choices;
     try {
       catalogue = value && catalogueFrom(value);
     } catch (error) {
@@ -89,6 +90,7 @@ export function startOwn(part, { lock, messy }) {
     }
     if (!catalogue) return pause("Choose what to count, and your table appears here.");
     const { hidden, everyone } = await desk.count(catalogue, file.table);
+    if (mine !== turn) return;
     find("leaves").textContent = `One table with ${number(hidden.length)} squares, each a count under a random number. Two more clinics, and it turns into an answer.`;
     desks.show(hidden);
     showOwn(everyone);
@@ -96,6 +98,7 @@ export function startOwn(part, { lock, messy }) {
   }
 
   function pause(sentence) {
+    turn += 1;
     find("leaves").textContent = sentence;
     desks.show(null);
     fill(find("mine"));

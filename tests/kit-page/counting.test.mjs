@@ -8,12 +8,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { unknownAnswers } from "../../kit/lib/unknown.js";
-import { catalogueFrom } from "../../sites/main/kit/js/own/catalogue.js";
-import { answersAfter, columnsOf } from "../../sites/main/kit/js/own/columns.js";
+import { catalogueFrom } from "../../sites/main/kit/js/your-file/catalogue.js";
+import { answersAfter, columnsOf } from "../../sites/main/kit/js/your-file/columns.js";
 import { answerFrom, jsonText, layoutOf, rowsToCount, tally } from "../../sites/main/kit/js/kit.js";
-import { OwnDesk } from "../../sites/main/kit/js/own/desk.js";
-import { tableOf } from "../../sites/main/kit/js/own/table.js";
-import { textOf } from "../../sites/main/kit/js/own/text.js";
+import { YourDesk } from "../../sites/main/kit/js/your-file/desk.js";
+import { tableOf } from "../../sites/main/kit/js/your-file/table.js";
+import { textOf } from "../../sites/main/kit/js/your-file/text.js";
 import { rangeFor, worth } from "../../sites/main/kit/js/noise/range.js";
 import { openPractice } from "../../sites/main/kit/js/three/practice.js";
 import { messyFile } from "./make-messy.mjs";
@@ -113,14 +113,14 @@ test("a word that means no answer on the page means that to the kit, too", () =>
 });
 
 test("the name can change while the page is still counting", async () => {
-  const own = await OwnDesk.open("A clinic"), counting = own.count(coat(), table);
+  const own = await YourDesk.open("A clinic"), counting = own.count(coat(), table);
   own.rename("Another clinic");
   assert.ok((await counting).everyone.people > 0);
   assert.equal(JSON.parse(own.files().private).code, "ANOTHER-CLINIC");
 });
 
 test("a clinic without a usable name still gets a code", async () => {
-  const desk = await OwnDesk.open("");
+  const desk = await YourDesk.open("");
   assert.deepEqual([desk.code, desk.name], ["MY-CLINIC", "My clinic"]);
   for (const [name, code] of [["St. Anna, Füße", "ST-ANNA-FUSSE"], ["Клиника", "MY-CLINIC"], ["practice 1", "MY-CLINIC"], ["PRACTICE-1", "MY-CLINIC"], ["Bundles", "MY-CLINIC"], ["Zoë's eye clinic for the whole of the north", "ZOE-S-EYE-CLINIC-FOR-THE"]]) {
     desk.rename(name);
@@ -146,7 +146,7 @@ const shapeOf = (value) => (value === null || typeof value !== "object" ? `${typ
 
 test("the page's key files have the same form as those of the real command", async () => {
   desk("keys", "--code", "MY-CLINIC", "--name", "My clinic", "--out", "real");
-  const own = await OwnDesk.open("My clinic"), files = own.files();
+  const own = await YourDesk.open("My clinic"), files = own.files();
   for (const kind of ["private", "public"]) {
     const real = readFileSync(path.join(home, "real", `desk.${kind}.json`), "utf8");
     assert.deepEqual(shapeOf(JSON.parse(files[kind])), shapeOf(JSON.parse(real)), kind);
@@ -155,7 +155,7 @@ test("the page's key files have the same form as those of the real command", asy
 });
 
 test("with the page's files a clinic goes all the way through the real commands", async () => {
-  const catalogue = coat(), own = await OwnDesk.open("Shoulder clinic"), files = own.files();
+  const catalogue = coat(), own = await YourDesk.open("Shoulder clinic"), files = own.files();
   const { everyone } = await own.count(catalogue, table);
   const write = (name, text) => writeFileSync(path.join(home, name), text);
   mkdirSync(path.join(home, "own"));

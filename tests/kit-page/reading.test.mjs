@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deflateRawSync, gzipSync } from "node:zlib";
 import { parseCsv } from "../../kit/lib/csv.js";
-import { columnsOf, guess, problemWith } from "../../sites/main/kit/js/own/columns.js";
-import { tableOf } from "../../sites/main/kit/js/own/table.js";
-import { textOf } from "../../sites/main/kit/js/own/text.js";
+import { columnsOf, guess, problemWith } from "../../sites/main/kit/js/your-file/columns.js";
+import { tableOf } from "../../sites/main/kit/js/your-file/table.js";
+import { textOf } from "../../sites/main/kit/js/your-file/text.js";
 import { messyFile } from "./make-messy.mjs";
 
 const bytes = (text, encoding = "utf8") => new Uint8Array(Buffer.from(text, encoding));

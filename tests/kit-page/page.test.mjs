@@ -51,7 +51,7 @@ test("by keyboard alone: three presses, and the third brings the answer", { skip
 
 test("a file is counted in the page, and from then on no request leaves it", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
-  await page.locator("#own").scrollIntoViewIfNeeded();
+  await page.locator("#your-file").scrollIntoViewIfNeeded();
   await page.waitForLoadState("networkidle");
   const before = world.asked.length;
   await page.setInputFiles("[data-picker]", { name: "клиника.csv", mimeType: "text/csv", buffer: Buffer.from("Пол,Вес до,Вес после\nж,много,мало\nм,много,много\nж,мало,мало\nм,мало,мало\n") });
@@ -114,6 +114,44 @@ test("what people only said before can be chosen as well, and the page says how 
   await until(page, "choices", "The catalogue will have the numbers from 3 to 7. If the scale is longer, add the rest there.");
 });
 
+test("a count that takes longer doesn't overwrite what was chosen after it", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  await page.setInputFiles("[data-picker]", { name: "a.csv", mimeType: "text/csv", buffer: Buffer.from(`Pain after,Age\n${"low,61\nlow,62\nlow,63\nhigh,64\n".repeat(25)}`) });
+  await until(page, "opened", "100 people, 2 columns");
+  await page.selectOption('[aria-label="Afterwards"]', { label: "Pain after (2 answers)" });
+  const low = page.getByRole("button", { name: "low 75" }), high = page.getByRole("button", { name: "high 25" });
+  await low.click();
+  await until(page, "mine", "75 of 100 people");
+
+  await page.evaluate(() => { // the next count stops in the middle until it is let go
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = async (...bytes) => {
+      if (window.hold) await new Promise((resolve) => { window.hold = false; window.letGo = resolve; });
+      return digest(...bytes);
+    };
+  });
+  const clickSlowly = async (button) => {
+    await page.evaluate(() => { window.hold = true; });
+    await button.click();
+    await page.waitForFunction(() => window.letGo);
+  };
+  const letGo = async () => {
+    await page.evaluate(() => { window.letGo(); window.letGo = null; });
+    await page.waitForTimeout(300);
+  };
+  await clickSlowly(high); // now both count
+  await low.click(); // and now only the high ones
+  await until(page, "mine", "25 of 100 people");
+  await letGo();
+  assert.match(await text(page, "mine"), /25 of 100 people/);
+
+  await clickSlowly(low);
+  await page.setInputFiles("[data-picker]", { name: "b.csv", mimeType: "text/csv", buffer: Buffer.from("just words") });
+  await until(page, "problem", "We found only one column.");
+  await letGo();
+  assert.deepEqual([await text(page, "leaves"), await page.locator("[data-mine]").textContent()], ["Nothing yet.", ""]);
+});
+
 test("a file can be dropped anywhere, and what is no table is named for what it is", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
   const drop = (files) => page.evaluate((files) => {
@@ -136,7 +174,7 @@ test("a file can be dropped anywhere, and what is no table is named for what it 
 
 test("everything but the call works without a connection", { skip }, async (t) => {
   const page = await open(t, { expected: /Content Security Policy|ERR_INTERNET_DISCONNECTED|Failed to load resource/ });
-  await page.locator("#own").scrollIntoViewIfNeeded();
+  await page.locator("#your-file").scrollIntoViewIfNeeded();
   await page.waitForLoadState("networkidle");
   await page.context().setOffline(true);
   for (const door of await page.locator(".door").all()) await door.click();

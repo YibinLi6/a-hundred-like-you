@@ -12,14 +12,14 @@ const NEIGHBOURS = ["PRACTICE-1", "PRACTICE-2"];
 /** Codes that the visitor's desk can't have. A region has a folder called "bundles" next to its desks. */
 const TAKEN = [...NEIGHBOURS, "BUNDLES"];
 
-export class OwnDesk {
-  #own;
+export class YourDesk {
+  #yours;
   #neighbours;
 
   /** :param name: what people call the clinic. Its code is made from that. */
   static async open(name) {
-    const desk = new OwnDesk();
-    [desk.#own, ...desk.#neighbours] = await Promise.all([codeFrom(name), ...NEIGHBOURS].map((code) => makeDesk({ code, name: code })));
+    const desk = new YourDesk();
+    [desk.#yours, ...desk.#neighbours] = await Promise.all([codeFrom(name), ...NEIGHBOURS].map((code) => makeDesk({ code, name: code })));
     desk.rename(name);
     return desk;
   }
@@ -27,15 +27,15 @@ export class OwnDesk {
   /** Another name goes into both files. The keys stay the same ones. */
   rename(name) {
     const called = { code: codeFrom(name), name: cleanName(name) || "My clinic" };
-    for (const file of Object.values(this.#own)) Object.assign(file, called);
+    for (const file of Object.values(this.#yours)) Object.assign(file, called);
   }
 
   get code() {
-    return this.#own.shared.code;
+    return this.#yours.shared.code;
   }
 
   get name() {
-    return this.#own.shared.name;
+    return this.#yours.shared.name;
   }
 
   /**
@@ -45,7 +45,7 @@ export class OwnDesk {
    */
   async count(catalogue, { headings, rows }) {
     // The visitor may go on typing the name meanwhile, so this keeps to what the desks are called now.
-    const desks = structuredClone([this.#own, ...this.#neighbours]);
+    const desks = structuredClone([this.#yours, ...this.#neighbours]);
     const [question] = catalogue.questions, layout = layoutOf(catalogue, question), own = desks[0].secret.code;
     const sheet = { name: "Your file", columns: new Map(headings.map((heading, i) => [heading, i])), rows };
     const counts = tally(catalogue, question, [rowsToCount(catalogue, sheet, own)]);
@@ -65,7 +65,7 @@ export class OwnDesk {
 
   /** The two key files, the same as `node desk.mjs keys` writes them. */
   files() {
-    return { private: jsonText(this.#own.secret), public: jsonText(this.#own.shared) };
+    return { private: jsonText(this.#yours.secret), public: jsonText(this.#yours.shared) };
   }
 }
 
