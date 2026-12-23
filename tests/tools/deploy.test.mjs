@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -7,7 +8,7 @@ import { makeKeys } from "../../kit/lib/keys.js";
 import { checkLive } from "../../tools/check-live.mjs";
 import { inOrder, settingsFor, workerName } from "../../tools/deploy.mjs";
 import { headersFile } from "../../tools/headers.mjs";
-import { leftoversIn, readPrivate } from "../../tools/leftovers.mjs";
+import { foldersOnlyHere, leftoversIn, readPrivate } from "../../tools/leftovers.mjs";
 import { missingIn } from "../../tools/missing.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
@@ -25,7 +26,7 @@ before(async () => {
   const { agree, sign } = await makeKeys();
   put("private/desks/A/desk.private.json", JSON.stringify({ agree, sign, noise: "n".repeat(43) }));
   put("private/desks/A/knee.csv", "a,b\n1,2\n");
-  secret = { ...await readPrivate(at("private")), key: sign.private };
+  secret = { ...await readPrivate(at("private")), folders: ["plans/"], key: sign.private };
 });
 after(() => rmSync(home, { recursive: true }));
 
@@ -41,6 +42,7 @@ test("a clean folder passes the scan, and every kind of leftover is found", asyn
     "b.json": ['{"origins":"https://REPLACE-WITH-THE-MAIN-SITE.example"}', /a gap that somebody still has to fill/],
     "rj1/index.html": ["<h1>Answers from {{ name }}</h1>", /a gap that the build did not fill: .*\{\{ name \}\}/],
     "c.md": ["see .private/desks/A", /the name of a private folder/],
+    "c/a.js": ["// as in plans/today.md", /the name of a private folder: .*as in plans\/today\.md/],
     "d.txt": ["C:\\Users\\somebody\\project", /a path on somebody's computer/],
     "e.json": [JSON.stringify({ key: secret.key }), /a desk's private key$/],
     "f.bin": ["a,b\n1,2\n", /the same as the private file desks\/A\/knee\.csv/],
@@ -54,6 +56,14 @@ test("a clean folder passes the scan, and every kind of leftover is found", asyn
     assert.match(found[0], message);
     rmSync(at("site", file));
   }
+});
+
+test("a folder that only this computer ignores is private down to its name", async () => {
+  mkdirSync(at("project"));
+  assert.ok(Array.isArray(await foldersOnlyHere(at("project"))), "nothing breaks where git knows no project");
+  execFileSync("git", ["init", "--quiet"], { cwd: at("project") });
+  put("project/.git/info/exclude", "# not this one/\n*.log\n/plans/\r\nletters/\n");
+  assert.deepEqual(await foldersOnlyHere(at("project")), ["plans/", "letters/"]);
 });
 
 test("a site without a front page is found, and so is a file that a page asks for and nobody made", async () => {

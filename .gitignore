@@ -1,5 +1,4 @@
-# Internal notes and local files, never published
-内部/
+# Local files, never published
 .env
 .env.*
 .private/
