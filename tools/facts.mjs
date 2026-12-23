@@ -1,0 +1,186 @@
+// Writes shared/catalogue/facts.json: the numbers our pages and texts use. Each has a short id, its
+// value, the way we write it, and how it was made. tools/check-numbers.mjs looks for numbers in our
+// texts that are not in there.
+//
+//   node tools/facts.mjs
+
+import { readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import { answerFrom, ofHundred } from "../kit/lib/answer.js";
+import { leavesOut, parseCatalogue } from "../kit/lib/catalogue.js";
+import { layoutOf } from "../kit/lib/layout.js";
+import { shareBefore } from "../kit/lib/own.js";
+import { tally } from "../kit/lib/tally.js";
+import { buildDesks } from "./build-desks.mjs";
+import { exists, filesIn, inRoot, isStarted, readJson, writeJson } from "./files.mjs";
+import { noiseFacts } from "./noise-facts.mjs";
+import { deskOf, firstOperations } from "./records.mjs";
+import { REGIONS } from "./regions.mjs";
+
+const grouped = (number) => number.toLocaleString("en-GB");
+const total = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
+const ROWS = "First-time operations (Revision Flag 0) in the four files from NHS England";
+
+export async function makeFacts() {
+  const catalogue = parseCatalogue(await readFile(inRoot("shared", "catalogue", "catalogue.json"), "utf8"));
+  const desks = await readJson(inRoot("data", "desks.json"));
+  const sheets = await firstOperations(catalogue);
+  const facts = {};
+  const add = (id, value, how, text = grouped(value)) => { facts[id] = { value, text, how }; };
+
+  const counts = countEverything(catalogue, desks, sheets);
+  addPeople(add, catalogue, desks, sheets);
+  addQuestions(add, catalogue, counts);
+  addExample(add, catalogue, counts);
+  await addResearch(add);
+  await addSizes(add, catalogue, desks);
+  await addOfficialCheck(add, inRoot("docs", "checks", "official-check.json"));
+  for (const { id, value, text, how } of await noiseFacts(catalogue, desks, counts)) add(id, value, how, text);
+  return facts;
+}
+
+/** Every table of every desk, straight from the records: question id > desk code > counts. */
+function countEverything(catalogue, desks, sheets) {
+  const codeOf = deskOf(catalogue);
+  const own = new Map(desks.map(({ code }) => [code, sheets.map((sheet) => ({ ...sheet, rows: [] }))]));
+  sheets.forEach((sheet, i) => sheet.rows.forEach((row) => own.get(codeOf(row, sheet))[i].rows.push(row)));
+  return new Map(catalogue.questions.map((question) => [question.id, new Map(desks.map(({ code }) => {
+    const rows = leavesOut(question, code) ? [] : own.get(code).filter(({ joint }) => joint === question.joint);
+    return [code, tally(catalogue, question, rows)];
+  }))]));
+}
+
+const addUp = (tables) => tables.reduce((sum, table) => sum.map((people, cell) => people + table[cell]), new Array(tables[0].length).fill(0));
+
+function addPeople(add, catalogue, desks, sheets) {
+  const codeOf = deskOf(catalogue);
+  const perDesk = (joint) => {
+    const people = new Map(desks.map(({ code }) => [code, 0]));
+    for (const sheet of sheets) {
+      if (joint && sheet.joint !== joint) continue;
+      for (const row of sheet.rows) people.set(codeOf(row, sheet), people.get(codeOf(row, sheet)) + 1);
+    }
+    return people;
+  };
+  const all = perDesk();
+  const sizes = [...all.values()].sort((a, b) => a - b);
+
+  add("operations", total(sizes), ROWS);
+  for (const joint of ["knee", "hip"]) {
+    const rows = sheets.filter((sheet) => sheet.joint === joint);
+    add(`operations-${joint}`, total(rows.map((sheet) => sheet.rows.length)), `${ROWS}, ${joint} only`);
+    for (const { year, rows: own } of rows) add(`operations-${joint}-${year}`, own.length, `${ROWS}, ${joint}, April ${year.slice(0, 4)} to March 20${year.slice(5)}`);
+    const under = [...perDesk(joint).values()].filter((people) => people < 30).length;
+    add(`desks-under-30-${joint}`, under, `Desks with fewer than 30 first-time ${joint} operations in both years together`);
+  }
+  add("desks", desks.length, "Provider codes with at least one first-time operation in the four files");
+  add("regions", REGIONS.length, "Regions of England in which the desks lie");
+  add("desk-median", sizes[(sizes.length - 1) / 2], "Operations per desk: half of the desks have fewer, half have more");
+  add("desk-smallest", sizes[0], "Operations at the smallest desk");
+  add("desk-largest", sizes.at(-1), "Operations at the largest desk");
+  for (const { id, name } of REGIONS) {
+    const members = desks.filter(({ region }) => region === id);
+    add(`desks-${id}`, members.length, `Desks in the region ${name}`);
+    add(`operations-${id}`, total(members.map(({ code }) => all.get(code))), `First-time operations at the desks in the region ${name}`);
+  }
+}
+
+function addQuestions(add, catalogue, counts) {
+  const kinds = (kind) => catalogue.questions.filter((question) => question.kind === kind).length;
+  add("questions", catalogue.questions.length, "Questions in the catalogue, for both joints");
+  add("goals", kinds("goal"), "Questions about a thing people want to do or feel, for both joints");
+  add("worries", kinds("worry"), "Questions about something that went wrong, for both joints");
+  const about = (joint) => catalogue.questions.filter((question) => question.joint === joint).length;
+  add("tables-per-person", Math.max(about("knee"), about("hip")), "Questions about one joint. One operation can be counted in the table of each of them");
+  const cells = total(catalogue.questions.map((question) => layoutOf(catalogue, question).size));
+  add("cells-per-desk", cells, "Cells in the tables of all questions together");
+  add("cells-compared", cells * REGIONS.length, "Cells in the tables of all questions, in every region. Each hidden sum is compared with a direct count");
+  for (const question of catalogue.questions) {
+    const layout = layoutOf(catalogue, question);
+    const sum = addUp([...counts.get(question.id).values()]);
+    const { everyone } = answerFrom(layout, sum);
+    const what = `"${question.name}", ${question.joint}`;
+    add(`${question.id}-everyone`, ofHundred(everyone.share), `Of 100 people who answered ${what}, how many ${question.can}`, `${ofHundred(everyone.share)} of 100`);
+    add(`${question.id}-can`, everyone.can, `People who ${question.can}`);
+    add(`${question.id}-people`, everyone.people, `People who answered ${what}, after the operation`);
+    const before = shareBefore(catalogue, question, layout, sum);
+    if (before !== null) add(`${question.id}-before`, ofHundred(before), `Of 100 of these same people, how many could do it before the operation`, `${ofHundred(before)} of 100`);
+  }
+}
+
+/** The example in our texts: a woman with a disability who could not kneel before. */
+function addExample(add, catalogue, counts) {
+  const question = catalogue.questions.find(({ id }) => id === "knee-kneel");
+  const { steps } = answerFrom(layoutOf(catalogue, question), addUp([...counts.get(question.id).values()]), { now: "0", disability: "yes", sex: "woman" });
+  const [now, disability, woman] = steps;
+  const who = "women with a disability who could not kneel before the operation";
+  add("example", ofHundred(woman.share), `Of 100 ${who}, how many could kneel easily or with a little difficulty afterwards`, `${ofHundred(woman.share)} of 100`);
+  add("example-can", woman.can, `How many of these ${who} could kneel afterwards`);
+  add("example-people", woman.people, `How many ${who} answered`);
+  add("example-low", Math.floor(woman.low * 100), "Lower end of the 95% interval (Wilson) for the example, rounded down");
+  add("example-high", Math.ceil(woman.high * 100), "Upper end of the 95% interval (Wilson) for the example, rounded up");
+  add("example-could-not-kneel", now.people, "People who could not kneel before the operation");
+  add("example-with-disability", disability.people, "Those of them who also consider themselves to have a disability");
+}
+
+/**
+ * What the statistics in research/ found: how many others like them people find, and how much
+ * hospitals differ. The tests count the first of these again, in a way of their own.
+ */
+async function addResearch(add) {
+  const results = (file) => readJson(inRoot("research", "results", file));
+  const alone = await results("alone.json");
+  const others = "Take everyone who answered. For each, count the others who said the same about themselves, passing over what the person skipped";
+  for (const [end, found, scope] of [["", alone.goals["knee-kneel"], "for the question about kneeling"], ["-all-goals", alone.all_goals, "over all goals"]]) {
+    const { typical_number_at_own_hospital: here, typical_number_in_england: everywhere } = found;
+    add(`typical-group-hospital${end}`, here, `${others}. This is the middle value, at the same hospital, ${scope} (research/alone.py)`);
+    add(`typical-group-england${end}`, everywhere, `${others}. This is the middle value, in all of England, ${scope} (research/alone.py)`, `about ${grouped(Math.round(everywhere / 100) * 100)}`);
+  }
+  const finds = "Of 100 people, how many would find at least 100 others like them";
+  for (const [id, where, share] of [["hospital", "at their own hospital", alone.all_goals.find_100_at_own_hospital], ["region", "in their region", alone.all_goals.find_100_in_region], ["england", "in all of England", alone.all_goals.find_100_in_england]]) {
+    add(`find-hundred-${id}`, share, `${finds}, ${where}, over all goals (research/alone.py)`, `${share > 99 ? "more than 99" : Math.round(share)} of 100`);
+  }
+
+  const { typical_goal: goal } = await results("hospitals.json");
+  const points = (number) => `about ${Math.round(number)}`;
+  add("points-between-hospitals", goal.between_hospitals, "How far hospitals lie apart for a typical goal, in points out of 100, once their patients are matched and chance is taken out: the standard deviation (research/hospital_spread.py)", points(goal.between_hospitals));
+  add("points-between-starts", goal.from_own_starting_point, "How far the figures for people who start out differently lie apart for a typical goal, in points out of 100: the standard deviation (research/hospital_spread.py)", points(goal.from_own_starting_point));
+  add("hospital-list-chance", goal.of_100_due_to_chance, "In a list of hospitals for a typical goal, how much of the differences would be chance, out of 100 (research/hospital_spread.py)", `${goal.of_100_due_to_chance} of 100`);
+  add("hospital-list-places", goal.a_hospital_could_be_on_any_of_100_places, "In a list of 100 hospitals for a typical goal, on how many of the places a typical hospital could stand (research/hospital_spread.py)");
+}
+
+async function addSizes(add, catalogue, desks) {
+  const data = await buildDesks();
+  const kilobytes = (bytes) => `${grouped(Math.round(bytes / 1000))} KB`;
+  const kneel = layoutOf(catalogue, catalogue.questions.find(({ id }) => id === "knee-kneel")).size;
+  add("cells-kneel", kneel, "Cells in the table for kneeling: 6 answers before, 3 for disability, 3 for sex, 5 answers after");
+  add("bytes-question", desks.length * kneel * 2, "What the page fetches to count kneeling: the nine bundles, two bytes for each cell of each desk", kilobytes(desks.length * kneel * 2));
+  const files = (await filesIn(data)).filter((file) => file.includes("/"));
+  const sizes = await Promise.all(files.map(async (file) => [file, (await stat(path.join(data, file))).size]));
+  const everything = total(sizes.map(([, size]) => size));
+  add("files-published", files.length, "Files that all desks and regions publish, without their web pages");
+  add("bytes-published", everything, "Size of these files together", `${(everything / 1e6).toFixed(1)} MB`);
+  const one = sizes.filter(([file]) => file.startsWith("east-midlands/rnq/"));
+  add("bytes-desk", total(one.map(([, size]) => size)), `What one desk publishes: ${one.length} files`, kilobytes(total(one.map(([, size]) => size))));
+}
+
+/**
+ * How many of our sites pass the challenge's own check. "npm run check -- --all" writes the file.
+ * As long as there is none, or a site in it has failed, there is no such fact, and no text can say it.
+ */
+export async function addOfficialCheck(add, file) {
+  if (!(await exists(file))) return;
+  const { sites, passed, date } = await readJson(file);
+  if (passed === sites) add("sites-pass-official-check", passed, `Our sites that pass the challenge's own check, vendor/conformance: every one of them, on ${date}`);
+}
+
+if (isStarted(import.meta)) {
+  try {
+    const facts = await makeFacts();
+    await writeJson(inRoot("shared", "catalogue", "facts.json"), facts);
+    console.log(`Wrote shared/catalogue/facts.json with ${Object.keys(facts).length} facts.`);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}

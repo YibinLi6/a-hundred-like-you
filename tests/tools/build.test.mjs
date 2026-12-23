@@ -1,0 +1,112 @@
+// Building the twelve sites from folders that are complete, missing or broken. A broken one must
+// not take the others with it, and has to be named.
+
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { build } from "../../tools/build.mjs";
+import { originsOf, sitesOf } from "../../tools/origins.mjs";
+import { REGIONS } from "../../tools/regions.mjs";
+import { NEEDS_DATA } from "../count/world.mjs";
+
+const skip = NEEDS_DATA;
+let home;
+let result;
+
+const SITES = {
+  "main/site.json": '{ "name": "main", "origin": "main", "shared": ["ui", "catalogue", "count"], "runtime": true }',
+  "main/index.html": "<!doctype html><title>Main</title>",
+  "main/build.mjs": `import { writeFile } from "node:fs/promises";
+    export default async ({ env, origins, root, out, catalogue, desks }) => writeFile(out + "/given.json", JSON.stringify({ env, evidence: origins.evidence, root, questions: catalogue.questions.length, desks: desks.length }));`,
+  "main/check/index.html": "<!doctype html><title>Check</title>",
+  "main/check/build.mjs": "export const numbers = [1, 2, 3];",
+  "evidence/site.json": '{ "name": "evidence", "origin": "evidence", "shared": ["ui"] }',
+  "evidence/cards.json": '{ "cards": [] }',
+  "evidence/index.html": "<!doctype html><title>Evidence</title>",
+  "recovery/site.json": '{ "name": "recovery", "origin": "recovery", "shared": ["ui"] }',
+  "recovery/build.mjs": 'export default () => { throw new Error("card R07 has no source"); }',
+  "desk/site.json": '{ "name": "desk", "origin": "desks", "shared": ["ui"] }',
+  "desk/build.mjs": `import { mkdir, writeFile } from "node:fs/promises";
+    export default async ({ out, region }) => { await writeFile(out + "/index.html", region.name); for (const { folder, name, url } of region.desks) { await mkdir(out + "/" + folder, { recursive: true }); await writeFile(out + "/" + folder + "/index.html", name + " " + url); } };`,
+};
+
+const inOut = (...parts) => path.join(home, "out", ...parts);
+const read = (...parts) => readFileSync(inOut(...parts), "utf8");
+const sha256 = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+const run = (options) => build({ env: "prod", out: path.join(home, "out"), sites: path.join(home, "sites"), ...options });
+
+before(async () => {
+  if (skip) return;
+  home = mkdtempSync(path.join(tmpdir(), "build-"));
+  for (const [file, content] of Object.entries(SITES)) {
+    mkdirSync(path.dirname(path.join(home, "sites", file)), { recursive: true });
+    writeFileSync(path.join(home, "sites", file), content);
+  }
+  result = await run();
+});
+after(() => home && rmSync(home, { recursive: true }));
+
+test("a site whose own build fails is named, and all others are built", { skip }, () => {
+  assert.deepEqual(result.problems, ["recovery: card R07 has no source"]);
+  assert.equal(result.built.length, 11);
+  assert.equal(existsSync(inOut("recovery")), false);
+});
+
+test("a site gets its files, the shared parts and the headers, but not its build scripts", { skip }, () => {
+  for (const file of ["index.html", "check/index.html", "catalogue/catalogue.json", "count/count.js", "kit/lib/hide.js", "runtime/engine.js", "epoch.json", "desks.json", "_headers", "404.html"]) {
+    assert.ok(existsSync(inOut("main", file)), file);
+  }
+  for (const file of ["build.mjs", "check/build.mjs", "site.json"]) assert.equal(existsSync(inOut("main", file)), false, file);
+  assert.equal(existsSync(inOut("evidence", "runtime")), false, "only sites that ask for the runtime get it");
+});
+
+test("a site's build is told what the contract promises", { skip }, () => {
+  const given = JSON.parse(read("main", "given.json"));
+  assert.deepEqual({ ...given, root: undefined }, { env: "prod", evidence: originsOf("prod").evidence, root: undefined, questions: 40, desks: 249 });
+  assert.match(read("desks-west-midlands", "rrj", "index.html"), /Royal Orthopaedic Hospital.* https:\/\/desks-west-midlands\.[a-z-]+\.workers\.dev\/rrj\/$/);
+  assert.ok(existsSync(inOut("desks-west-midlands", "rrj", "tables", "knee-kneel.bin")), "the desk's tables are there as well");
+});
+
+test("epoch.json names the files of the other sites by their hashes", { skip }, () => {
+  const { regions, cards, desks } = JSON.parse(read("main", "epoch.json"));
+  assert.equal(desks, sha256(inOut("main", "desks.json")));
+  for (const { id, origin, sha256: hash, bundles } of regions) {
+    assert.equal(origin, originsOf("prod").desks[id]);
+    assert.equal(hash, sha256(inOut(`desks-${id}`, "region.json")));
+    assert.equal(bundles["hip-socks"], sha256(inOut(`desks-${id}`, "bundles", "hip-socks.bin")));
+  }
+  assert.deepEqual(cards, { evidence: { url: `${originsOf("prod").evidence}/cards.json`, sha256: sha256(inOut("evidence", "cards.json")) } });
+});
+
+test("a second build changes only what changed, and removes what is gone", { skip }, async () => {
+  const count = ({ built }) => built.reduce((sum, line) => sum + Number(line.match(/(\d+) of them/)[1]), 0);
+  assert.equal(count(await run()), 0);
+  writeFileSync(path.join(home, "sites", "evidence", "new.html"), "new");
+  assert.equal(count(await run()), 1);
+  rmSync(path.join(home, "sites", "evidence", "new.html"));
+  await run();
+  assert.equal(existsSync(inOut("evidence", "new.html")), false);
+});
+
+test("a strict build follows every link, once all sites are there", { skip }, async () => {
+  assert.deepEqual((await run({ strict: true })).problems, ["recovery: card R07 has no source"]);
+  rmSync(path.join(home, "sites", "recovery", "build.mjs"));
+  writeFileSync(path.join(home, "sites", "recovery", "index.html"), `<a href="cards.json">Cards</a> <a href="${originsOf("prod").evidence}/cards.json">Others</a>`);
+  assert.deepEqual((await run()).problems, []);
+  assert.deepEqual((await run({ strict: true })).problems, ["recovery/index.html asks for cards.json, which is not there"]);
+  writeFileSync(path.join(home, "sites", "recovery", "cards.json"), '{ "cards": [] }');
+  assert.deepEqual((await run({ strict: true })).problems, []);
+});
+
+test("every region has an address, and no two sites share one", () => {
+  for (const env of ["local", "prod"]) {
+    const sites = sitesOf(originsOf(env));
+    assert.deepEqual(Object.keys(sites), ["main", "evidence", "recovery", ...REGIONS.map(({ id }) => `desks-${id}`)]);
+    assert.equal(new Set(Object.values(sites)).size, 12);
+    for (const origin of Object.values(sites)) assert.equal(new URL(origin).origin, origin);
+  }
+  assert.throws(() => originsOf("staging"), /no set of addresses called "staging"/);
+});

@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { makeKeys } from "../../kit/lib/keys.js";
+import { checkLive } from "../../tools/check-live.mjs";
+import { inOrder, settingsFor, workerName } from "../../tools/deploy.mjs";
+import { headersFile } from "../../tools/headers.mjs";
+import { leftoversIn, readPrivate } from "../../tools/leftovers.mjs";
+import { missingIn } from "../../tools/missing.mjs";
+import { originsOf, sitesOf } from "../../tools/origins.mjs";
+import { addressOf, serveSite } from "../../tools/serve.mjs";
+
+let home;
+let secret;
+const at = (...parts) => path.join(home, ...parts);
+const put = (file, content) => {
+  mkdirSync(path.dirname(at(file)), { recursive: true });
+  writeFileSync(at(file), content);
+};
+
+before(async () => {
+  home = mkdtempSync(path.join(tmpdir(), "deploy-test-"));
+  const { agree, sign } = await makeKeys();
+  put("private/desks/A/desk.private.json", JSON.stringify({ agree, sign, noise: "n".repeat(43) }));
+  put("private/desks/A/knee.csv", "a,b\n1,2\n");
+  secret = { ...await readPrivate(at("private")), key: sign.private };
+});
+after(() => rmSync(home, { recursive: true }));
+
+test("a clean folder passes the scan, and every kind of leftover is found", async () => {
+  const scan = () => leftoversIn(at("site"), secret, ["https://a-hundred.like-you.workers.dev"]);
+  put("site/index.html", '<a href="https://a-hundred.like-you.workers.dev/check/">Ask a model at http://localhost:11434</a>');
+  put("site/_headers", headersFile());
+  put("site/js/fill.js", 'export const fill = (text, name) => text.replace("{{name}}", name);');
+  assert.deepEqual(await scan(), []);
+
+  const plants = {
+    "js/a.js": ['const site = "http://localhost:8117/rj1/";', /site\/js\/a\.js holds an address of the test servers on this computer: .*localhost:8117/],
+    "b.json": ['{"origins":"https://REPLACE-WITH-THE-MAIN-SITE.example"}', /a gap that somebody still has to fill/],
+    "rj1/index.html": ["<h1>Answers from {{ name }}</h1>", /a gap that the build did not fill: .*\{\{ name \}\}/],
+    "c.md": ["see .private/desks/A", /the name of a private folder/],
+    "d.txt": ["C:\\Users\\somebody\\project", /a path on somebody's computer/],
+    "e.json": [JSON.stringify({ key: secret.key }), /a desk's private key$/],
+    "f.bin": ["a,b\n1,2\n", /the same as the private file desks\/A\/knee\.csv/],
+    "g/desk.private.json": ["{}", /private settings, by its name/],
+    "h.html": ['<a href="https://evidence.other-name.workers.dev/">', /the address evidence\.other-name\.workers\.dev, which is not in tools\/origins\.json/],
+  };
+  for (const [file, [content, message]] of Object.entries(plants)) {
+    put(`site/${file}`, content);
+    const found = await scan();
+    assert.equal(found.length, 1, file);
+    assert.match(found[0], message);
+    rmSync(at("site", file));
+  }
+});
+
+test("a site without a front page is found, and so is a file that a page asks for and nobody made", async () => {
+  const sites = { main: "https://main.example", desks: "https://desks.example" };
+  const missing = () => missingIn(sites, at("links"));
+  put("links/main/index.html", `<link rel="stylesheet" href="/css/page.css"><script type="module" src="js/main.js?v=1&amp;w=2">const a = '<img src="none.png">';</script>
+    <a href="#top">Top</a> <a href="./">Home</a> <a href="check/">Check</a> <a class="b" href="check#sum">Check</a> <a href="about">About</a>
+    <a href="https://desks.example/rj1/?from=main">A desk</a> <a href="https://www.nhs.uk/none">NHS</a> <a href="mailto:a@b.example">Write</a> <img src="data:image/gif;base64,R0" alt="">
+    <!-- <a href="old.html">Old</a> -->`);
+  for (const file of ["main/css/page.css", "main/js/main.js", "main/about.html", "desks/index.html", "desks/rj1/index.html"]) put(`links/${file}`, "");
+  put("links/main/check/index.html", '<a href="../about.html">About</a> <img src="a%20b.png" alt="">');
+  put("links/main/check/a b.png", "");
+  assert.deepEqual(await missing(), []);
+
+  put("links/main/about.html", '<img src="none.png" alt=""><a href="https://desks.example/rj2/">A desk</a><a href="check/none.html">Check</a>');
+  rmSync(at("links/desks/index.html"));
+  assert.deepEqual(await missing(), [
+    "main/about.html asks for none.png, which is not there",
+    "main/about.html asks for https://desks.example/rj2/, which is not there",
+    "main/about.html asks for check/none.html, which is not there",
+    "desks has no front page, index.html",
+  ]);
+  assert.equal((await missingIn({ main: sites.main }, at("links"))).length, 2, "a site that is not sent now is not looked at");
+});
+
+test("the main site goes last, and each Worker has the name in its address", () => {
+  const sites = sitesOf(originsOf("prod"));
+  const order = inOrder(sites);
+  assert.equal(order.length, 12);
+  assert.equal(order.at(-1)[0], "main");
+  assert.deepEqual(inOrder({ evidence: sites.evidence }), [["evidence", sites.evidence]]);
+  assert.deepEqual(settingsFor("desks-london", sites["desks-london"]), {
+    name: "desks-london", compatibility_date: "2026-12-01", workers_dev: true, preview_urls: false, send_metrics: false,
+    assets: { directory: "desks-london", not_found_handling: "404-page" },
+  });
+  const names = Object.values(sites).map(workerName);
+  assert.equal(new Set(names).size, 12);
+  for (const name of names) assert.match(name, /^[a-z0-9-]{1,63}$/);
+});
+
+test("what is online is compared with what was built", async () => {
+  for (const site of ["main", "evidence"]) {
+    put(`built/${site}/index.html`, `${site}: first page`);
+    put(`built/${site}/epoch.json`, `{"of":"${site}"}`);
+    put(`built/${site}/js/main.js`, "export {}");
+    put(`built/${site}/_headers`, headersFile());
+    put(`built/${site}/404.html`, "not here");
+  }
+  cpSync(at("built"), at("online"), { recursive: true });
+  const servers = {};
+  for (const site of ["main", "evidence"]) servers[site] = await serveSite(at("online", site), 0);
+  const addresses = { main: addressOf(servers.main), evidence: addressOf(servers.evidence) };
+  const problems = async () => (await checkLive(addresses, at("built"))).problems;
+  try {
+    assert.deepEqual(await problems(), []);
+
+    put("online/main/epoch.json", '{"of":"an older build"}');
+    assert.deepEqual(await problems(), [`main: ${addresses.main}/epoch.json is not the file we built. An older version may be online.`]);
+    put("online/main/epoch.json", '{"of":"main"}');
+
+    put("online/evidence/_headers", "/*\n  X-Content-Type-Options: nosniff\n");
+    assert.match((await problems())[0], /^evidence: .* comes with "content-security-policy: null" instead of "default-src 'self'/);
+    put("online/evidence/_headers", headersFile());
+
+    put("online/main/404.html", "the host's own page");
+    assert.deepEqual(await problems(), [`main: ${addresses.main}/no-such-page should answer with status 404 and our own page.`]);
+    put("online/main/404.html", "not here");
+
+    servers.evidence.closeAllConnections();
+    await new Promise((resolve) => servers.evidence.close(resolve));
+    delete servers.evidence;
+    assert.deepEqual(await problems(), [`evidence: ${addresses.evidence}/epoch.json does not answer.`]);
+  } finally {
+    for (const server of Object.values(servers)) server.closeAllConnections(), server.close();
+  }
+});

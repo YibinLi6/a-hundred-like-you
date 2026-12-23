@@ -1,0 +1,23 @@
+{
+  "name": "a-hundred-like-you",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thinking about a new hip or knee? Say what you want to be able to do again, and see how it went for a hundred people like you.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "data": "node tools/get-data.mjs",
+    "facts": "node tools/facts.mjs",
+    "build": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs",
+    "check": "node tools/check-sites.mjs",
+    "deploy": "node tools/deploy.mjs",
+    "test": "node --test \"tests/**/*.test.{js,mjs}\""
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

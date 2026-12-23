@@ -1,0 +1,171 @@
+// Builds all twelve sites into dist/<env>/<site>/, each a folder that any static host can serve.
+//
+//   node tools/build.mjs [--env local|prod] [--strict] [--relay http://localhost:8290/v1]
+//
+// --relay gives the main site our free AI allowance on this computer: see worker/dev.mjs.
+//
+// A site that is missing or can't be built is named and left out, and the others are still built.
+// With --strict that ends with an error, and so does a link to a file that nobody has made. That is
+// what you want before putting anything online.
+
+import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { buildDesks } from "./build-desks.mjs";
+import { epochFile } from "./epoch.mjs";
+import { alone, bringUpToDate, exists, inRoot, isStarted, readJson } from "./files.mjs";
+import { headersFile } from "./headers.mjs";
+import { missingIn } from "./missing.mjs";
+import { originsOf, sitesOf } from "./origins.mjs";
+import { REGIONS } from "./regions.mjs";
+
+const RUNTIME = inRoot("vendor", "skills", "agentify-website", "runtime");
+/** How a site or one of its pages is made is for us, not for visitors. */
+const isForUs = (file) => file === "site.json" || path.basename(file) === "build.mjs";
+
+/**
+ * Builds every site.
+ *
+ * :param env: which set of addresses to use, "local" or "prod"
+ * :param origins: other addresses than those in origins.json
+ * :param out: the folder to build into
+ * :param sites: the folder with the sites' own files
+ * :param strict: whether to follow every link, too
+ * :return: { built, problems }, two lists of sentences
+ */
+export async function build({ env = "local", origins = originsOf(env), out = inRoot("dist", env), sites = inRoot("sites"), strict = false } = {}) {
+  return alone(`${out}.lock`, async () => {
+    const work = new Work({ env, origins, out, sites });
+    const shared = await work.readShared();
+    // The main site comes last: its epoch.json names files of all the others.
+    await work.try("evidence", () => work.site({ folder: "evidence", name: "evidence", shared }));
+    await work.try("recovery", () => work.site({ folder: "recovery", name: "recovery", shared }));
+    const data = await work.try("the desks", () => buildDesks());
+    if (data) {
+      for (const region of REGIONS) await work.try(`desks-${region.id}`, () => work.region({ region, data: path.join(data, region.id), shared }));
+      await work.try("main", () => work.main({ data, shared }));
+    }
+    await rm(work.staging, { recursive: true, force: true });
+    // Links go from one site to another, so all sites have to be there first.
+    if (strict && work.problems.length === 0) work.problems.push(...await missingIn(sitesOf(origins), out));
+    return { built: work.built, problems: work.problems };
+  });
+}
+
+class Work {
+  built = [];
+  problems = [];
+
+  constructor({ env, origins, out, sites }) {
+    Object.assign(this, { env, origins, out, sites, staging: `${out}.new` });
+  }
+
+  async try(name, work) {
+    try {
+      return await work();
+    } catch (error) {
+      this.report(`${name}: ${error.message}`);
+      return null;
+    }
+  }
+
+  /** The nine regions are built from one folder, so they often have the same thing to say. */
+  report(problem) {
+    if (!this.problems.includes(problem)) this.problems.push(problem);
+  }
+
+  /** What every site's own build gets to see. */
+  async readShared() {
+    const optional = async (...parts) => readJson(inRoot(...parts)).catch(() => {
+      this.report(`${parts.join("/")} is not there yet, so the sites are built without it.`);
+      return null;
+    });
+    const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
+    return { catalogue, desks: await optional("data", "desks.json"), facts: await optional("shared", "catalogue", "facts.json") };
+  }
+
+  main({ data, shared }) {
+    return this.site({
+      folder: "main",
+      name: "main",
+      shared,
+      prepare: async (out) => {
+        await cp(inRoot("data", "desks.json"), path.join(out, "desks.json"));
+        await writeFile(path.join(out, "epoch.json"), await epochFile({ data, origins: this.origins, out: this.out, catalogue: shared.catalogue }));
+      },
+    });
+  }
+
+  region({ region: { id, name }, data, shared }) {
+    const origin = this.origins.desks[id];
+    const desks = shared.desks
+      .filter((desk) => desk.region === id)
+      .map((desk) => ({ ...desk, folder: desk.code.toLowerCase(), url: `${origin}/${desk.code.toLowerCase()}/` }));
+    return this.site({ folder: "desk", name: `desks-${id}`, shared, region: { id, name, origin, desks, data }, also: data });
+  }
+
+  /**
+   * Builds one site.
+   *
+   * :param folder: the site's folder in sites/
+   * :param name: the name of the folder to build
+   * :param region: for a region's site, which one
+   * :param also: a folder whose files become part of the site as they are, such as a region's tables
+   * :param prepare: adds files before the site's own build runs
+   */
+  async site({ folder, name, shared, region, also, prepare }) {
+    const from = path.join(this.sites, folder);
+    const settings = await readJson(path.join(from, "site.json")).catch(() => null);
+    const out = path.join(this.staging, name);
+    await rm(out, { recursive: true, force: true });
+    await mkdir(out, { recursive: true });
+
+    if (settings) {
+      await cp(from, out, { recursive: true, filter: (file) => !isForUs(path.relative(from, file)) });
+      for (const part of settings.shared ?? []) await cp(inRoot("shared", part), path.join(out, part), { recursive: true });
+      // Counting uses the kit itself, so that there is only one copy of the arithmetic.
+      if (settings.shared?.includes("count")) await cp(inRoot("kit", "lib"), path.join(out, "kit", "lib"), { recursive: true });
+      if (settings.runtime) await cp(RUNTIME, path.join(out, "runtime"), { recursive: true });
+    } else {
+      this.report(`sites/${folder}/site.json is missing, so ${region ? "the regions' sites have" : `${name} has`} no pages yet.`);
+    }
+    await prepare?.(out);
+    const script = path.join(from, "build.mjs");
+    if (settings && await exists(script)) {
+      const { default: buildSite } = await import(pathToFileURL(script).href);
+      await buildSite({ env: this.env, origins: this.origins, root: inRoot(), out, ...shared, ...(region ? { region } : {}) });
+    }
+    if (!(await exists(path.join(out, "_headers")))) await writeFile(path.join(out, "_headers"), headersFile());
+    if (!(await exists(path.join(out, "404.html")))) await cp(inRoot("tools", "not-found.html"), path.join(out, "404.html"));
+
+    const { files, changed } = await bringUpToDate(path.join(this.out, name), [out, also].filter(Boolean));
+    this.built.push(`${name.padEnd(22)} ${String(files).padStart(5)} files, ${changed} of them new or changed`);
+  }
+}
+
+/** Sites in sites/ that nothing here knows about would be forgotten without a word. */
+async function unknownSites() {
+  const known = new Set(["main", "evidence", "recovery", "desk"]);
+  const found = await readdir(inRoot("sites"), { withFileTypes: true });
+  return found.filter((entry) => entry.isDirectory() && !known.has(entry.name)).map(({ name }) => `sites/${name} is not one of the sites this tool knows.`);
+}
+
+async function main() {
+  const { values } = parseArgs({ options: { env: { type: "string", default: "local" }, strict: { type: "boolean", default: false }, relay: { type: "string" } } });
+  const origins = originsOf(values.env);
+  if (values.relay) origins.relay = values.relay;
+  const { built, problems } = await build({ env: values.env, origins, strict: values.strict });
+  problems.push(...await unknownSites());
+  console.log(built.join("\n"));
+  if (problems.length > 0) console.log(`\nNot everything is there:\n${problems.map((problem) => `  ${problem}`).join("\n")}`);
+  console.log(`\nBuilt into dist/${values.env}. ${values.env === "local" ? 'Run "npm run serve" to see it.' : ""}`.trimEnd());
+  if (values.strict && problems.length > 0) process.exitCode = 1;
+}
+
+if (isStarted(import.meta)) {
+  await main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

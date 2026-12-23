@@ -1,0 +1,35 @@
+# Builds everything from the public files of NHS England on a computer that has never seen this
+# project, and runs all our tests. Then it puts twelve of our sites through the challenge's own check.
+
+name: Check
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+
+      # The files change only when tools/sources.json names others.
+      - uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: nhs-files-${{ hashFiles('tools/sources.json') }}
+      - run: npm run data
+
+      - run: npm run build -- --strict
+      - run: npm test
+
+      # Opens tables of our desks with code that shares nothing with the kit, and counts them again.
+      - run: python3 -I tests/second-look/second_look.py
+
+      - run: npm run check

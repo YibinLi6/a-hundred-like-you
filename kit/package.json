@@ -1,0 +1,13 @@
+{
+  "name": "outcome-desk-kit",
+  "version": "1.0.0",
+  "description": "Lets several hospitals publish what their patients answered, so that only the sum of all of them can be read.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "outcome-desk": "desk.mjs"
+  }
+}

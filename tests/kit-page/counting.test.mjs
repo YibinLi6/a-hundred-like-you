@@ -1,0 +1,144 @@
+// The page counts and hides with the kit itself. These tests make sure that what it shows, and the files
+// it gives people, are worth the same as what the real commands make.
+
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { catalogueFrom } from "../../sites/main/kit/js/own/catalogue.js";
+import { columnsOf } from "../../sites/main/kit/js/own/columns.js";
+import { jsonFile, OwnDesk } from "../../sites/main/kit/js/own/desk.js";
+import { tableOf } from "../../sites/main/kit/js/own/table.js";
+import { textOf } from "../../sites/main/kit/js/own/text.js";
+import { rangeFor, worth } from "../../sites/main/kit/js/noise/range.js";
+import { openPractice } from "../../sites/main/kit/js/three/practice.js";
+import { messyFile } from "./make-messy.mjs";
+import { EXAMPLE } from "./refresh.mjs";
+
+const DESK = path.join(EXAMPLE, "..", "desk.mjs");
+const example = (name) => readFileSync(path.join(EXAMPLE, name), "utf8");
+const run = JSON.parse(readFileSync(new URL("../../sites/main/kit/data/run.json", import.meta.url), "utf8"));
+
+test("three clinics: noise, noise, and then the very answer the kit's command gives", async () => {
+  const clinics = ["NORTH", "SOUTH", "WEST"].map((code) => ({ code, name: code, text: example(`made-up-${code.toLowerCase()}.csv`) }));
+  const practice = await openPractice({ catalogue: JSON.parse(example("catalogue.json")), questionId: "read", clinics });
+  for (const code of ["WEST", "NORTH"]) {
+    const hidden = await practice.publish(code), sum = practice.sum();
+    assert.equal(practice.answer(), null, "no answer before the last table");
+    for (const table of [hidden, sum]) assert.ok(new Set(table).size > table.length * 0.95, "numbers from 0 to 65,535 hardly repeat");
+  }
+  await practice.publish("SOUTH");
+  const { share, can, people } = practice.answer();
+  const [, of100, those, all] = run.combine.output.match(/everyone +(\d+) of 100 +(\d+) of (\d+) people/);
+  assert.deepEqual([Math.round(share * 100), can, people], [of100, those, all].map(Number));
+});
+
+const table = tableOf(textOf(new Uint8Array(messyFile())).text), columns = columnsOf(table);
+const column = (name) => columns.find((each) => each.name === name);
+const coat = () => catalogueFrom({ after: column("Put on a coat, after"), before: column("Put on a coat, before"), counted: ["slowly", "easily"], others: [column("Age"), column("Diabetes")] });
+
+test("a catalogue holds what the visitor chose, and a score has no gaps in it", () => {
+  const { traits, questions: [question] } = coat();
+  assert.deepEqual([question.after, question.before], ["Put on a coat, after", "Put on a coat, before"]);
+  assert.deepEqual(new Set(question.counted), new Set(["slowly", "easily"]));
+  assert.deepEqual(question.traits, ["now", "age", "diabetes"]);
+  assert.equal(traits.age.bins.length, 4, "three groups and those who did not say");
+  const ages = Object.values(traits.age.map).flat().map(Number);
+  assert.deepEqual(ages, ages.map((_, i) => ages[0] + i), "an age that nobody has here may well turn up at another clinic");
+  const pain = catalogueFrom({ after: column("Pain, after"), before: null, counted: ["0", "1"], others: [] });
+  assert.deepEqual(pain.questions[0].traits, []);
+});
+
+test("a table that would be too large is refused in the page's words", () => {
+  const wide = { name: "Wide", kind: "answers", areNumbers: false, values: Array.from({ length: 200 }, (_, i) => ({ text: `answer ${i}`, people: 1 })), groups: null };
+  assert.throws(() => catalogueFrom({ after: wide, before: null, counted: ["answer 1"], others: [{ ...wide, name: "Other" }] }), /table of 40,200 squares, and the kit stops at 20,000/);
+});
+
+test("two columns with the same short name don't overwrite each other", () => {
+  const pick = (name) => ({ ...column("Diabetes"), name });
+  const { questions: [{ traits }] } = catalogueFrom({ after: column("Put on a coat, after"), before: null, counted: ["easily"], others: [pick("Gerät?"), pick("Gerat")] });
+  assert.deepEqual(traits, ["gerat", "gerat-2"]);
+});
+
+test("a clinic without a usable name still gets a code", async () => {
+  const desk = await OwnDesk.open("");
+  assert.deepEqual([desk.code, desk.name], ["MY-CLINIC", "My clinic"]);
+  for (const [name, code] of [["St. Anna, Füße", "ST-ANNA-FUSSE"], ["Клиника", "MY-CLINIC"], ["practice 1", "MY-CLINIC"], ["Zoë's eye clinic for the whole of the north", "ZOE-S-EYE-CLINIC-FOR-THE"]]) {
+    desk.rename(name);
+    assert.equal(desk.code, code);
+    assert.match(desk.code, /^[A-Z0-9][A-Z0-9-]*$/);
+  }
+});
+
+let home;
+before(() => { home = mkdtempSync(path.join(tmpdir(), "kit-page-")); });
+after(() => rmSync(home, { recursive: true }));
+
+/** Runs one of the kit's commands in the folder of this test. */
+function desk(...args) {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [DESK, ...args], { cwd: home, encoding: "utf8" });
+  assert.equal(status, 0, stderr || stdout);
+  return stdout;
+}
+
+/** Everything in a value but what it says: "code" stays "code", and a key of 87 signs becomes "string 87". */
+const shapeOf = (value) => (value === null || typeof value !== "object" ? `${typeof value}${typeof value === "string" ? ` ${value.length}` : ""}` : Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, shapeOf(inner)])));
+
+test("the page's key files have the same form as those of the real command", async () => {
+  desk("keys", "--code", "MY-CLINIC", "--name", "My clinic", "--out", "real");
+  const own = await OwnDesk.open("My clinic"), files = own.files();
+  for (const kind of ["private", "public"]) {
+    const real = readFileSync(path.join(home, "real", `desk.${kind}.json`), "utf8");
+    assert.deepEqual(shapeOf(JSON.parse(files[kind])), shapeOf(JSON.parse(real)), kind);
+    assert.equal(files[kind].split("\n").length, real.split("\n").length, "and are laid out the same");
+  }
+});
+
+test("with the page's files a clinic goes all the way through the real commands", async () => {
+  const catalogue = coat(), own = await OwnDesk.open("Shoulder clinic"), files = own.files();
+  const { everyone } = await own.count(catalogue, table);
+  const write = (name, text) => writeFileSync(path.join(home, name), text);
+  mkdirSync(path.join(home, "own"));
+  write("own/desk.private.json", files.private);
+  write("own/desk.public.json", files.public);
+  write("own/answers.csv", table.tidy);
+  write("catalogue.json", jsonFile(catalogue));
+
+  // Two more clinics with one patient each: one who can put on a coat and one who can't.
+  const others = { east: "easily", west: "not at all" };
+  for (const [name, answer] of Object.entries(others)) {
+    desk("keys", "--code", name.toUpperCase(), "--name", `Clinic ${name}`, "--out", name);
+    write(`${name}/answers.csv`, `Age,Diabetes,"Put on a coat, before","Put on a coat, after"\n60,No,slowly,${answer}\n`);
+  }
+  const all = ["own", ...Object.keys(others)];
+  const roster = desk("roster", "--region", "shoulders", "--name", "Shoulders", "--catalogue", "catalogue.json", "--out", "roster.json", ...all.map((name) => `${name}/desk.public.json`));
+  const [, list] = roster.match(/^List number: (.+?)\s*$/m);
+  for (const name of all) {
+    desk("publish", "--private", `${name}/desk.private.json`, "--roster", "roster.json", "--catalogue", "catalogue.json", "--answers", `${name}/answers.csv`, "--site", "site", "--list", list);
+  }
+  desk("bundle", "--roster", "roster.json", "--catalogue", "catalogue.json", "--site", "site");
+  assert.match(desk("verify", "site"), /Everything that can be checked from outside is in order/);
+  const [, those, people] = desk("combine", "site", "--question", catalogue.questions[0].id).match(/everyone +\d+ of 100 +(\d+) of (\d+) people/);
+  assert.deepEqual([Number(those), Number(people)], [everyone.can + 1, everyone.people + 2]);
+});
+
+test("the sample from the page is one the kit itself can't read, so the tidied file matters", () => {
+  copyFileSync(new URL("../../sites/main/kit/example/messy.csv", import.meta.url), path.join(home, "messy.csv"));
+  const { status } = spawnSync(process.execPath, ["--input-type=module", "-e", `import { parseCsv } from ${JSON.stringify(new URL("../../kit/lib/csv.js", import.meta.url).href)}; import { readFileSync } from "node:fs"; const { columns } = parseCsv(readFileSync("messy.csv", "utf8")); process.exit(columns.has("Put on a coat, after") ? 0 : 3);`], { cwd: home });
+  assert.notEqual(status, 0);
+});
+
+test("the range without noise is Wilson's, and noise makes it wider", () => {
+  const { low, high } = rangeFor(100, 0);
+  assert.deepEqual([low.toFixed(3), high.toFixed(3)], ["0.404", "0.596"]);
+  const width = (people, noise) => { const { low, high } = rangeFor(people, noise); return high - low; };
+  for (const people of [30, 100, 300, 1000, 3000]) {
+    for (const [less, more] of [[0, 5], [5, 10], [10, 20]]) assert.ok(width(people, more) > width(people, less));
+    assert.equal(worth(people, 0), people, "without noise, every answer counts in full");
+    const left = worth(people, 5);
+    assert.ok(left >= 1 && left < people);
+    assert.ok(left === 1 || (width(left, 0) >= width(people, 5) && width(left + 1, 0) < width(people, 5)));
+  }
+});

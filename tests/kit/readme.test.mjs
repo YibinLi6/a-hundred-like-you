@@ -1,0 +1,101 @@
+// Follows the kit's README to the letter: runs every command, the Python and the JavaScript in it,
+// and compares the results with what the README shows.
+
+import assert from "node:assert/strict";
+import { execFile, spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { addressOf, serveSite } from "../../tools/serve.mjs";
+
+const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
+const README = readFileSync(path.join(KIT, "README.md"), "utf8");
+const blocks = (language) => [...README.matchAll(new RegExp(`^\`\`\`${language}\\n([\\s\\S]*?)^\`\`\``, "gm"))].map(([, content]) => content);
+const lines = (text) => text.replaceAll("\r", "").split("\n").map((line) => line.trimEnd());
+
+let home;
+const outputs = new Map(); // command > what it printed
+
+before(() => {
+  home = mkdtempSync(path.join(tmpdir(), "readme-"));
+  cpSync(KIT, home, { recursive: true, filter: (file) => !file.startsWith(path.join(KIT, "try")) });
+  // The example makes a temporary folder. In here it goes away with the rest.
+  const env = { ...process.env, TEMP: home, TMP: home, TMPDIR: home };
+  let listNumber = "";
+  for (const command of blocks("sh").flatMap((block) => block.trim().split("\n"))) {
+    const { status, stdout, stderr } = spawnSync(command.replace("LIST NUMBER", listNumber), { cwd: home, env, shell: true, encoding: "utf8" });
+    listNumber = stdout.match(/^List number: (.+)$/m)?.[1].trim() ?? listNumber;
+    outputs.set(command, stdout);
+    if (status !== 0) throw new Error(`${command}\n${stderr || stdout}`);
+  }
+});
+after(() => rmSync(home, { recursive: true }));
+
+test("every command in the README works, in the order it is written", () => {
+  assert.equal(outputs.size, 11);
+  const site = path.join(home, "try", "site");
+  assert.ok(existsSync(path.join(site, "north", "desk.json")) && existsSync(path.join(site, "region.json")));
+  assert.match(outputs.get("node desk.mjs verify try/site"), /Everything that can be checked from outside is in order/);
+});
+
+test("the answer it shows is the answer it gives", () => {
+  const [shown] = blocks("text");
+  const command = [...outputs.keys()].find((name) => name.includes("combine"));
+  assert.deepEqual(lines(outputs.get(command)).filter(Boolean), lines(shown).filter(Boolean));
+});
+
+test("the folder looks the way it is drawn", () => {
+  const drawn = blocks("text").find((block) => block.startsWith("site/"));
+  for (const [, file] of drawn.matchAll(/^ {2}(\S+)/gm)) assert.ok(existsSync(path.join(home, "try", "site", file)), file);
+});
+
+const python = ["python3", "python"].find((name) => spawnSync(name, ["-c", "print(1)"], { encoding: "utf8" }).stdout?.trim() === "1");
+test("the Python in it adds up a region", { skip: python ? false : "needs Python" }, () => {
+  writeFileSync(path.join(home, "add_up.py"), blocks("python")[0]);
+  const { stdout, stderr } = spawnSync(python, ["add_up.py", "try/site", "infection"], { cwd: home, encoding: "utf8" });
+  assert.equal(stderr, "");
+  const people = ["north", "south", "west"].flatMap((clinic) => readFileSync(path.join(KIT, "example", `made-up-${clinic}.csv`), "utf8").split("\n").filter((line) => line.includes("first eye")));
+  const infected = people.filter((line) => line.endsWith(",Yes")).length;
+  assert.deepEqual(JSON.parse(stdout), [infected, people.length - infected]);
+});
+
+test("the JavaScript in it does, too", async () => {
+  const [code] = blocks("js");
+  const server = await serveSite(path.join(home, "try", "site"), 0);
+  writeFileSync(path.join(home, "page.mjs"), code.replace("https://desks.example", addressOf(server)));
+  try {
+    const printed = await new Promise((resolve, reject) => {
+      execFile(process.execPath, ["page.mjs"], { cwd: home }, (error, stdout, stderr) => (error ? reject(new Error(stderr)) : resolve(stdout)));
+    });
+    assert.equal(printed, blocks("text").at(-1));
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
+test("its table about noise holds what facts.json says", () => {
+  const facts = JSON.parse(readFileSync(new URL("../../shared/catalogue/facts.json", import.meta.url), "utf8"));
+  const rows = [...README.matchAll(/^\| (\d+) \| (\d+) of 100 times \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|$/gm)];
+  assert.equal(rows.length, 3);
+  for (const [, amount, guess, ...off] of rows) {
+    assert.equal(Number(guess), facts[`noise-${amount}-guess`].value);
+    assert.deepEqual(off.map(Number), ["100-to-299", "300-to-999", "1000-to-2999", "3000-or-more"].map((size) => facts[`noise-${amount}-off-${size}`].value), amount);
+    for (const size of ["100-to-299", "300-to-999", "1000-to-2999", "3000-or-more"]) {
+      const times = facts[`noise-${amount}-off-most-${size}`].value / facts[`noise-${amount}-off-${size}`].value;
+      assert.ok(times > 2.5 && times < 5, `the worst cases are ${times} times as far off`);
+    }
+  }
+});
+
+test("its links and its limits are right", () => {
+  const anchors = new Set([...README.matchAll(/^#+ (.*)$/gm)].map(([, heading]) => heading.toLowerCase().replace(/[^\w\s-]/g, "").replaceAll(" ", "-")));
+  for (const [, target] of README.matchAll(/\]\(([^)]+)\)/g)) {
+    if (target.startsWith("#")) assert.ok(anchors.has(target.slice(1)), target);
+    else if (!target.startsWith("http")) assert.ok(existsSync(path.join(KIT, target)), target);
+  }
+  const limits = { "hide.js": /MOST_IN_TOTAL = 49_151/, "tally.js": /MOST_IN_CELL = 32_767/, "catalogue.js": /MOST_CELLS = 20_000/, "region.js": /FEWEST_DESKS = 3/ };
+  for (const [file, limit] of Object.entries(limits)) assert.match(readFileSync(path.join(KIT, "lib", file), "utf8"), limit);
+});

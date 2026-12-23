@@ -1,0 +1,112 @@
+[
+  {
+    "number": "75 of 100",
+    "source": "NHS England, Making a decision about knee osteoarthritis, version 1.1, July 2022, page 7: people who felt much better after a knee replacement"
+  },
+  {
+    "number": "95 of 100",
+    "source": "The usual width of a statistical interval, here the 95% Wilson interval"
+  },
+  {
+    "number": "30 people",
+    "source": "A limit we chose: smaller groups are never shown (FEWEST_PEOPLE in kit/lib/answer.js)"
+  },
+  {
+    "number": "100 people",
+    "source": "A limit we chose: the answer starts with a group of at least this size (ENOUGH_PEOPLE in kit/lib/answer.js)"
+  },
+  {
+    "number": "65,536 and 65,535",
+    "source": "The range of one table cell: two bytes hold the numbers from 0 to 65,535 (kit/lib/hide.js)"
+  },
+  {
+    "number": "49,151 people",
+    "source": "The most a region's total can hold in one cell (MOST_IN_TOTAL in kit/lib/hide.js)",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "32,767 people",
+    "source": "The most one desk can hold in one cell (MOST_IN_CELL in kit/lib/tally.js)",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "20,000 cells",
+    "source": "The largest table the kit makes (MOST_CELLS in kit/lib/catalogue.js)",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "76 of 100",
+    "source": "What the made-up example gives. tests/kit/readme.test.mjs runs it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "34 of 100",
+    "source": "What the made-up example gives. tests/kit/readme.test.mjs runs it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "217 and 285 people",
+    "source": "What the made-up example gives. tests/kit/readme.test.mjs runs it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "90 cells",
+    "source": "An example of a table's size: 6 times 3 times 5",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "5 people",
+    "source": "An amount of noise somebody could choose, as an example",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "1.4 people",
+    "source": "Noise of 5 people shared by 12 desks: 5 divided by the square root of 12",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "50 of 100",
+    "source": "How often tossing a coin is right",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "5 of 100",
+    "source": "The cases outside the 95 of 100 that facts.json gives for noise",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "1,000 to 2,999 and 3,000",
+    "source": "Sizes of groups in a table, chosen by us (SIZES in tools/noise-facts.mjs)",
+    "in": ["kit/README.md", "sites/main/check/index.html"]
+  },
+  {
+    "number": "5 people",
+    "source": "An example to try the hiding with. It says nothing about real people",
+    "in": ["sites/main/check/index.html"]
+  },
+  {
+    "number": "5,000 characters",
+    "source": "A limit we chose for one agent's instructions",
+    "in": ["docs/ARCHITECTURE.md"]
+  },
+  {
+    "number": "16,000 characters",
+    "source": "A limit we chose for one model call with its tools",
+    "in": ["docs/ARCHITECTURE.md"]
+  },
+  {
+    "number": "870 people",
+    "source": "Made up, as an example of a number the guard strikes out",
+    "in": ["docs/ARCHITECTURE.md"]
+  },
+  {
+    "number": "1,000 times",
+    "source": "A limit chosen in research/hospital_spread.py (LIMITS = 0.998): chance alone stays inside it 998 times in 1,000",
+    "in": ["sites/desk/js/page/build/desk.mjs"]
+  },
+  {
+    "number": "150 people",
+    "source": "A limit chosen for the evidence cards: smaller trials are called small (sites/evidence/SOURCES.md, \"How we write\")",
+    "in": ["sites/evidence/js/page/build/page.mjs"]
+  }
+]

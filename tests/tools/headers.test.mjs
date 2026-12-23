@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { headersFile, headersFor, parseHeaders } from "../../tools/headers.mjs";
+
+const file = headersFile();
+const rules = parseHeaders(file);
+const policyOf = (path) => headersFor(rules, path)["content-security-policy"];
+
+test("the file stays within the host's limits", () => {
+  assert.ok(rules.length <= 100);
+  for (const line of file.split("\n")) assert.ok(line.length <= 2000);
+  for (const { pattern } of rules) assert.ok(pattern.split("*").length <= 2, `${pattern} has one * at most`);
+});
+
+test("a page may not be framed by others, and its text can't become code", () => {
+  for (const path of ["/", "/check/", "/rrj/", "/js/main.js"]) {
+    const headers = headersFor(rules, path);
+    assert.match(headers["content-security-policy"], /default-src 'self'.*require-trusted-types-for 'script'.*frame-ancestors 'self'$/);
+    assert.doesNotMatch(headers["content-security-policy"], /script-src[^;]*unsafe/);
+    assert.equal(headers["x-content-type-options"], "nosniff");
+    assert.equal(headers["access-control-allow-origin"], undefined);
+  }
+});
+
+test("other sites may read the public files, at any depth", () => {
+  for (const path of ["/epoch.json", "/region.json", "/bundles/knee-kneel.bin", "/rrj/tables/knee-kneel.bin", "/cards.json"]) {
+    assert.equal(headersFor(rules, path)["access-control-allow-origin"], "*", path);
+  }
+});
+
+test("other sites may frame a bridge, and nothing else changes for it", () => {
+  for (const path of ["/bridge/action-bridge", "/rrj/bridge/action-bridge"]) {
+    assert.equal(policyOf(path), policyOf("/").replace("; frame-ancestors 'self'", ""), path);
+  }
+});
+
+test("the worker that runs tools has exactly the official policy, and only that one", () => {
+  const guide = readFileSync(new URL("../../vendor/skills/agentify-website/references/bundle_and_hosting.md", import.meta.url), "utf8");
+  const [, official] = guide.match(/^\s*Content-Security-Policy: (default-src 'none'.*)$/m);
+  assert.equal(policyOf("/runtime/sandbox-worker.js"), official);
+  assert.equal(policyOf("/rrj/runtime/sandbox-worker.js"), official);
+});
+
+test("rules apply the way the host applies them", () => {
+  // Sorted by the bytes of their patterns, values joined with a comma, and "! Name" takes one off first.
+  const own = parseHeaders("/b/*\n  X-A: two\n  X-B: three\n# a remark\n/*\n  X-A: one\n/b/c\n  ! X-A\n  X-A: four\n");
+  assert.deepEqual(headersFor(own, "/a"), { "x-a": "one" });
+  assert.deepEqual(headersFor(own, "/b/x"), { "x-a": "one, two", "x-b": "three" });
+  assert.deepEqual(headersFor(own, "/b/c"), { "x-a": "four", "x-b": "three" });
+  const [{ matches }] = parseHeaders("/:desk/x.json\n  X-A: 1\n");
+  assert.deepEqual(["/a/x.json", "/a/b/x.json", "/x.json", "/a/xyjson"].map(matches), [true, false, false, false]);
+});

@@ -1,0 +1,78 @@
+// Compares the sites online with the ones we built: the same files, and the headers we asked for.
+
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { inParallel } from "../kit/lib/parallel.js";
+import { filesIn, sha256 } from "./files.mjs";
+import { headersFor, parseHeaders } from "./headers.mjs";
+
+const AT_ONCE = 16;
+/** Files that others vouch for by their hash. The rest is looked at in samples. */
+const PINNED = /^(cards|desks|epoch|region)\.json$|^bundles\/|^catalogue\//;
+const SAMPLE = 10;
+
+/**
+ * :param sites: { name: origin }
+ * :param out: the folder with one folder for each site
+ * :param patience: how long to wait for a site to appear, in milliseconds. A new address takes a while.
+ * :return: { checked, problems }, the number of files looked at and a list of sentences
+ */
+export async function checkLive(sites, out, { patience = 0 } = {}) {
+  const results = await Promise.all(Object.entries(sites).map(([name, origin]) => checkSite(name, origin, path.join(out, name), patience)));
+  return { checked: results.reduce((sum, { checked }) => sum + checked, 0), problems: results.flatMap(({ problems }) => problems) };
+}
+
+async function checkSite(name, origin, folder, patience) {
+  const rules = parseHeaders(await readFile(path.join(folder, "_headers"), "utf8"));
+  const files = (await filesIn(folder)).filter((file) => file !== "_headers" && file !== "404.html");
+  const chosen = files.filter((file, i) => PINNED.test(file) || i % SAMPLE === 0);
+  const first = await waitFor(() => checkFile(origin, folder, chosen[0], rules), patience);
+  if (first?.gone) return { checked: 1, problems: [`${name}: ${first.problem}`] };
+  const found = await inParallel(chosen, AT_ONCE, (file) => waitFor(() => checkFile(origin, folder, file, rules), Math.min(patience, 10_000)));
+  found.push(await checkNotFound(origin, folder));
+  return { checked: chosen.length, problems: found.filter(Boolean).map(({ problem }) => `${name}: ${problem}`) };
+}
+
+/** Tries again until there is no problem or the time is over. */
+async function waitFor(check, patience) {
+  const end = Date.now() + patience;
+  for (;;) {
+    const result = await check();
+    if (!result || Date.now() >= end) return result;
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+}
+
+/** Null if the file is right, or else { problem }, with `gone` if nothing answers there at all. */
+async function checkFile(origin, folder, file, rules) {
+  const address = new URL(addressOf(file), origin);
+  let response;
+  let body;
+  try {
+    response = await fetch(address, { redirect: "manual" });
+    body = Buffer.from(await response.arrayBuffer());
+  } catch {
+    return { gone: true, problem: `${address} does not answer.` };
+  }
+  if (response.status !== 200) return { problem: `${address} answers with status ${response.status}.` };
+  if (sha256(body) !== sha256(await readFile(path.join(folder, file)))) return { problem: `${address} is not the file we built. An older version may be online.` };
+  const wrong = Object.entries(headersFor(rules, address.pathname)).filter(([header, value]) => response.headers.get(header) !== value);
+  if (wrong.length > 0) return { problem: `${address} comes with "${wrong[0][0]}: ${response.headers.get(wrong[0][0])}" instead of "${wrong[0][1]}".` };
+  return null;
+}
+
+/** An address that does not exist must say so, with our own page. */
+async function checkNotFound(origin, folder) {
+  const address = new URL("no-such-page", origin);
+  try {
+    const response = await fetch(address);
+    const isOurs = sha256(Buffer.from(await response.arrayBuffer())) === sha256(await readFile(path.join(folder, "404.html")));
+    if (response.status === 404 && isOurs) return null;
+    return { problem: `${address} should answer with status 404 and our own page.` };
+  } catch {
+    return { gone: true, problem: `${address} does not answer.` };
+  }
+}
+
+/** The host leaves index.html and .html out of addresses. */
+const addressOf = (file) => `/${file}`.replace(/\/index\.html$/, "/").replace(/\.html$/, "").split("/").map(encodeURIComponent).join("/");

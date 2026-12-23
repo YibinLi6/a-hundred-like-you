@@ -5,3 +5,5 @@
 *.jpg binary
 *.woff2 binary
 *.pdf binary
+# Left as Windows writes it: the page about the kit shows that it can read such a file.
+sites/main/kit/example/messy.csv -text

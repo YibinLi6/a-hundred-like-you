@@ -150,8 +150,8 @@ is missing, late or changed is left out and named, and the others still answer.
 least 30 people answered, with the number of people rounded to the nearest 5. Never by trait.
 
 **What anyone can see.** Region totals per cell. That is fine for data that is already public.
-For data that is not, the kit can add noise that averages out (`--noise`), and its README says
-what that costs in accuracy.
+For data that is not, the desks can agree on noise (`--noise`, set in the roster). Every total is
+then off by about that many people, and the README says what that costs in accuracy.
 
 ## Counting (`shared/count/`)
 

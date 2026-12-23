@@ -1,0 +1,82 @@
+// The catalogue says which questions there are, which columns hold the answers, and which traits
+// make two people alike. Every desk of a region uses the same one. README.md explains the format.
+
+import { compactJson, sha256 } from "./bytes.js";
+import { layoutOf } from "./layout.js";
+import { PlainError } from "./plain-error.js";
+
+/** More cells than this and a table is mostly empty: too many traits for too few people. */
+const MOST_CELLS = 20_000;
+
+/** The catalogue's fingerprint. It goes into every random number, so another catalogue never fits. */
+export const catalogueHash = (catalogue) => sha256(compactJson(catalogue));
+
+/** Reads a catalogue and checks that desks can count with it. */
+export function parseCatalogue(text) {
+  let catalogue;
+  try {
+    catalogue = JSON.parse(text);
+  } catch (error) {
+    throw new PlainError(`The catalogue is not valid JSON: ${error.message}`);
+  }
+  if (!Array.isArray(catalogue.questions) || catalogue.questions.length === 0) {
+    throw new PlainError("The catalogue has no questions. It needs a list called \"questions\" with at least one in it.");
+  }
+  for (const [name, trait] of Object.entries(catalogue.traits ?? {})) checkTrait(name, trait);
+  const seen = new Set();
+  for (const question of catalogue.questions) {
+    checkQuestion(catalogue, question);
+    if (seen.has(question.id)) throw new PlainError(`Two questions are called "${question.id}". Give each its own id.`);
+    seen.add(question.id);
+  }
+  return catalogue;
+}
+
+export function questionOf(catalogue, id) {
+  const question = catalogue.questions.find((entry) => entry.id === id);
+  if (question) return question;
+  const known = catalogue.questions.map((entry) => entry.id).join(", ");
+  throw new PlainError(`The catalogue has no question "${id}". It has: ${known}.`);
+}
+
+/** Whether a trait is the same question asked before treatment, so that it needs no column of its own. */
+export const isAnswerBefore = (trait) => !trait.column && !trait.countOf;
+
+/** Whether a question leaves this desk's answers out, because they are known to be unusable. */
+export const leavesOut = (question, code) => (question.leaveOut ?? []).some((start) => code.startsWith(start));
+
+function checkTrait(name, trait) {
+  const wrong = (what) => new PlainError(`Trait "${name}" in the catalogue ${what}`);
+  if (!Array.isArray(trait.bins) || trait.bins.length < 2) throw wrong("needs a list called \"bins\" with at least two entries.");
+  if (trait.countOf) {
+    if (!trait.bins.every((bin) => /^\d+\+?$/.test(bin))) throw wrong("counts columns, so its bins must look like 0, 1 or 2+.");
+    if (trait.equals === undefined) throw wrong("counts columns, so it needs \"equals\": the value that means yes.");
+    return;
+  }
+  if (!trait.bins.includes("?")) throw wrong("needs the bin \"?\" for people who did not answer.");
+  if (trait.column && !trait.map) throw wrong("needs a \"map\" from each bin to the values that belong in it.");
+  for (const bin of Object.keys(trait.map ?? {})) {
+    if (!trait.bins.includes(bin)) throw wrong(`maps values to "${bin}", which is not one of its bins.`);
+  }
+}
+
+function checkQuestion(catalogue, question) {
+  const { id, levels, counted, traits, after, before } = question;
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id ?? "")) {
+    throw new PlainError(`"${id}" can't be a question id, because it becomes a file name. Use small letters, digits and hyphens.`);
+  }
+  const wrong = (what) => new PlainError(`Question "${id}" in the catalogue ${what}`);
+  if (!after) throw wrong("needs \"after\": the column with the answers after treatment.");
+  if (!Array.isArray(levels) || levels.length < 2) throw wrong("needs \"levels\": the list of possible answers, at least two.");
+  if (!Array.isArray(counted) || counted.length === 0 || !counted.every((level) => levels.includes(level))) {
+    throw wrong("needs \"counted\": the levels behind the headline, each of them one of its levels.");
+  }
+  if (!Array.isArray(traits)) throw wrong("needs \"traits\": a list, which may be empty.");
+  for (const name of traits) {
+    const trait = catalogue.traits?.[name];
+    if (!trait) throw wrong(`uses the trait "${name}", which is not described under "traits".`);
+    if (isAnswerBefore(trait) && !before) throw wrong(`uses the trait "${name}", which reads the answer before treatment, so it needs "before": the column with that answer.`);
+  }
+  const { size } = layoutOf(catalogue, question);
+  if (size > MOST_CELLS) throw wrong(`would need a table of ${size} cells. Use fewer traits, or fewer bins.`);
+}

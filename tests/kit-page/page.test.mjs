@@ -1,0 +1,270 @@
+// The page in a real browser, on the sites as they will be online.
+
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { after, before, test } from "node:test";
+import { AGAIN } from "../../sites/main/kit/js/ask/json.js";
+import { browser, openWorld, skip } from "./world.mjs";
+
+let world;
+before(async () => { if (!skip) world = await openWorld(); });
+after(async () => { await browser?.close(); await world?.close(); });
+
+/** Opens the page in a window of its own. Anything it logs as an error fails the test, unless it is expected. */
+async function open(t, { width = 1440, height = 900, still = true, expected = /$^/, ...options } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", ...options });
+  const page = await context.newPage(), errors = [];
+  page.on("console", (message) => { if (message.type() === "error" && !expected.test(message.text())) errors.push(message.text()); });
+  page.on("pageerror", (error) => errors.push(error.stack));
+  t.after(async () => {
+    await context.close();
+    assert.deepEqual(errors, []);
+  });
+  await page.goto(`${world.origins.main}/kit/`);
+  await page.waitForSelector("#whom option", { state: "attached" });
+  await page.waitForSelector(".door");
+  return page;
+}
+
+const text = (page, name) => page.locator(`[data-${name}]`).first().innerText();
+const until = (page, name, words) => page.waitForFunction(([name, words]) => document.querySelector(`[data-${name}]`).textContent.includes(words), [name, words]);
+const REFUSED = /Content Security Policy/; // what the browser logs each time the lock holds
+
+test("by keyboard alone: three presses, and the third brings the answer", { skip }, async (t) => {
+  const page = await open(t, { still: false });
+  const doors = page.locator(".door");
+  await doors.first().focus();
+  for (const words of ["On its own it says nothing", "Still nothing to read", "The answer is exact all the same"]) {
+    assert.equal((await text(page, "number")).trim(), "?");
+    await page.keyboard.press("Enter");
+    await until(page, "status", words);
+    await page.keyboard.press("Tab");
+  }
+  assert.equal(await text(page, "number"), "76");
+  assert.match(await text(page, "detail"), /That is 217 of 285 patients/);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Now with your own file");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  assert.equal(await text(page, "number"), "?", "started again");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Publish at North Clinic");
+});
+
+test("a file is counted in the page, and from then on no request leaves it", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  await page.locator("#own").scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  const before = world.asked.length;
+  await page.setInputFiles("[data-picker]", { name: "клиника.csv", mimeType: "text/csv", buffer: Buffer.from("Пол,Вес до,Вес после\nж,много,мало\nм,много,много\nж,мало,мало\nм,мало,мало\n") });
+  await until(page, "opened", "4 people, 3 columns");
+  await page.selectOption('[aria-label="Afterwards"]', { label: "Вес после (2 answers)" });
+  await page.getByRole("button", { name: "мало 3" }).click();
+  await until(page, "mine", "of 4 people gave an answer that counts");
+  await page.waitForTimeout(500);
+  assert.match(await text(page, "proof"), /^No request went out since you opened the file\./);
+  assert.match(await text(page, "proof"), /Your browser refused \(connect-src\)/);
+  assert.deepEqual(world.asked.slice(before), [], "and none reached our servers");
+});
+
+test("the messy sample comes with everything that had to be put right", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  await page.click("[data-messy]");
+  await until(page, "opened", "214 people, 9 columns");
+  assert.equal(await page.locator("[data-notes] li").count(), 5);
+  assert.match(await text(page, "mine"), /^\d+ of 100\s+\d+ of 191 people gave an answer that counts\. Only you see this\./);
+  assert.match(await text(page, "leaves"), /^One table with 80 squares/);
+
+  const files = {};
+  for (const name of ["catalogue.json", "desk.public.json", "desk.private.json", "answers.csv"]) {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: `Save ${name}` }).click()]);
+    assert.equal(download.suggestedFilename(), name);
+    files[name] = await readFile(await download.path(), "utf8");
+  }
+  assert.deepEqual(JSON.parse(files["catalogue.json"]).questions[0].after, "Put on a coat, after");
+  const { agree, sign, noise } = JSON.parse(files["desk.private.json"]);
+  for (const secret of [agree.private, sign.private, noise]) assert.ok(secret.length > 40 && !files["desk.public.json"].includes(secret), "the public file holds no secret");
+  assert.equal(files["answers.csv"].trim().split(/\r?\n/).length, 215, "a line for each of 214 people, and the names of the columns");
+  assert.match(await text(page, "proof"), /^No request went out/, "saving a file is not a request");
+
+  const [zip] = await Promise.all([page.waitForEvent("download"), page.click('a[href="outcome-desk-kit.zip"]')]);
+  assert.equal(zip.suggestedFilename(), "outcome-desk-kit.zip");
+  assert.match(await text(page, "proof"), /^1 request went out since you opened the file\.\s+http:\/\/localhost:8350\/kit\/outcome-desk-kit\.zip/, "but following a link is");
+  await page.click("text=Let it try again");
+  await until(page, "proof", "This page tried twice");
+  assert.match(await text(page, "proof"), /^1 request went out/);
+});
+
+test("a file can be dropped anywhere, and what is no table is named for what it is", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  const drop = (files) => page.evaluate((files) => {
+    const dataTransfer = new DataTransfer();
+    for (const { name, content } of files) dataTransfer.items.add(new File([content], name));
+    for (const kind of ["dragover", "drop"]) document.querySelector("h1").dispatchEvent(new DragEvent(kind, { dataTransfer, bubbles: true, cancelable: true }));
+  }, files);
+  await drop([{ name: "a.csv", content: "A,B\n1,2\n" }, { name: "b.csv", content: "A,B\n1,2\n" }]);
+  await until(page, "problem", "Please drop one file at a time.");
+  await drop([{ name: "report.csv", content: "%PDF-1.7" }]);
+  await until(page, "problem", "This is a PDF.");
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.problem), "", "the sentence has the focus");
+  await drop([{ name: "answers.csv", content: `Age,Pain after\n${"61,low\n62,high\n".repeat(40)}` }]);
+  await until(page, "opened", "80 people, 2 columns");
+  assert.equal(await page.locator('[aria-label="Afterwards"]').evaluate((select) => select.selectedOptions[0].textContent), "Pain after (2 answers)");
+  await drop([{ name: "nonsense.csv", content: "just words" }]);
+  await until(page, "problem", "We found only one column.");
+  assert.equal(await text(page, "leaves"), "Nothing yet.");
+});
+
+test("everything but the call works without a connection", { skip }, async (t) => {
+  const page = await open(t, { expected: /Content Security Policy|ERR_INTERNET_DISCONNECTED|Failed to load resource/ });
+  await page.locator("#own").scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  await page.context().setOffline(true);
+  for (const door of await page.locator(".door").all()) await door.click();
+  await until(page, "number", "76");
+  await page.click("[data-messy]");
+  await until(page, "leaves", "One table with 80 squares");
+  await page.getByRole("tab", { name: "Add up" }).click();
+  await until(page, "output", "76 of 100");
+  await page.click("[data-ask-now]");
+  await until(page, "answer", "You opened a file, so your browser lets this page call nobody any more.");
+});
+
+test("the seven steps are tabs that work with the arrow keys", { skip }, async (t) => {
+  const page = await open(t);
+  await page.getByRole("tab", { name: "Keys" }).focus();
+  const seen = new Set();
+  for (let step = 0; step < 7; step += 1) {
+    seen.add(await text(page, "command"));
+    assert.equal(await page.getByRole("tabpanel").getAttribute("aria-labelledby"), await page.evaluate(() => document.activeElement.id));
+    await page.keyboard.press("ArrowRight");
+  }
+  assert.equal(seen.size, 7);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Keys", "back at the start");
+});
+
+test("the calculator shows what noise costs", { skip }, async (t) => {
+  const page = await open(t);
+  const width = async () => { const [low, high] = (await text(page, "range")).split("to").map(Number); return high - low; };
+  await page.getByRole("button", { name: "None" }).click();
+  const without = await width();
+  assert.equal(await text(page, "worth"), "The answer is as sharp as it can be.");
+  await page.getByRole("button", { name: "20", exact: true }).click();
+  assert.ok(await width() > without);
+  assert.match(await text(page, "hides"), /off by about 20 people/);
+});
+
+test("a real call goes to a hospital's desk on another site, and both messages are shown word for word", { skip }, async (t) => {
+  const page = await open(t);
+  const before = world.asked.length;
+  await page.click("[data-ask-now]");
+  await until(page, "about-answer", "The desk sends a reference, never a number.");
+  const [request, reply] = [JSON.parse(await text(page, "request")), JSON.parse(await text(page, "reply"))];
+  assert.deepEqual([request.type, request.name, reply.id, reply.ok], ["execute", "how_did_it_go", request.id, true]);
+  assert.match(reply.value.report, /^\[[A-Z0-9]+:[a-z0-9-]+\]/);
+  assert.doesNotMatch(reply.value.report, /\d+ of 100/, "a desk never sends a number");
+  assert.match(await text(page, "answer"), /\d+ of 100 people operated on at /);
+  assert.match(await text(page, "from"), /^From localhost:8350 to localhost:83(5[3-9]|6[01])$/);
+  assert.ok(world.asked.slice(before).some((line) => line.includes("/bridge/action-bridge.html") && !line.includes(world.origins.main)), "the other site was asked for its bridge");
+});
+
+test("all of England is asked in the visitor's own words, and they stay in the browser", { skip }, async (t) => {
+  const page = await open(t);
+  await page.getByRole("button", { name: "All of England", exact: true }).click();
+  assert.ok(await page.locator("#what").isHidden() && await page.locator("#words").isVisible());
+  assert.equal(JSON.parse(await text(page, "request")).args.request, await page.inputValue("#words"));
+  const before = world.asked.length;
+  await page.click("[data-ask-now]");
+  await until(page, "about-answer", "finished sentences");
+  const { value } = JSON.parse((await text(page, "reply")).replace(AGAIN, '""'));
+  assert.match(value.reply, /\d+ of 100 women with a disability/, "the figure is for people like the one in the question");
+  assert.ok(value.reply.startsWith(await text(page, "answer")));
+
+  await page.fill("#words", "Zebedee asks about a shoulder.");
+  assert.equal(await text(page, "reply"), "", "an old reply does not stand under a new question");
+  assert.equal(JSON.parse(await text(page, "request")).args.request, "Zebedee asks about a shoulder.");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await until(page, "about-answer", "finished sentences");
+  assert.match(await text(page, "answer"), /^(?!.*of 100).*\bknee\b/, "nothing was counted for a shoulder, and it says so");
+  const asked = world.asked.slice(before);
+  assert.ok(asked.length > 0 && asked.every((line) => line.startsWith("GET ") && !/mother|zebedee|shoulder/i.test(line)), asked.join("\n"));
+
+  await page.fill("#words", "  ");
+  await page.click("[data-ask-now]");
+  assert.equal(await text(page, "answer"), "Please write a question first.");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "words");
+
+  await page.getByRole("button", { name: "One hospital" }).click();
+  assert.equal(JSON.parse(await text(page, "request")).name, "how_did_it_go", "and back to the hospital");
+});
+
+test("a stranger's site gets the same answers from the addresses that the page gives to copy", { skip }, async (t) => {
+  const page = await open(t, { permissions: ["clipboard-read", "clipboard-write"] });
+  const copied = async (whose) => {
+    await page.getByRole("button", { name: `Copy ${whose}`, exact: true }).click();
+    await page.getByRole("button", { name: `Copied ${whose}`, exact: true }).waitFor();
+    return page.evaluate(() => navigator.clipboard.readText());
+  };
+  const england = await copied("the address for all of England"), desk = await copied("the address of this hospital's desk");
+  assert.equal(england, `${world.origins.main}/people_like`);
+  assert.match(desk, /^http:\/\/localhost:\d+\/[a-z0-9]+\/desk$/);
+  for (const address of [england, desk]) {
+    const { networks } = await (await fetch(new URL("agent-manifest.json", address))).json();
+    assert.ok(networks.some(({ name }) => name === address.split("/").at(-1)), `${address} is in its site's list of agents`);
+  }
+  const stranger = await page.context().newPage();
+  await stranger.goto(world.stranger);
+  const ask = (address, name, args) => stranger.evaluate(async ([address, name, args]) => {
+    const { ActionBridgeClient } = await import("/runtime/action-transport.js");
+    const client = new ActionBridgeClient(new URL("bridge/action-bridge.html", address).href);
+    await client.connect();
+    const value = await client.request("execute", { name, args, requestId: crypto.randomUUID(), slyData: {} });
+    client.dispose();
+    return value;
+  }, [address, name, args]);
+  assert.match((await ask(england, "count_people_like", { request: "How many people can kneel after a new knee?" })).reply, /\d+ of 100 people/);
+  assert.match((await ask(desk, "how_did_it_go", { joint: "knee", about: "kneel" })).report, /^\[[A-Z0-9]+:knee-kneel\]/);
+});
+
+test("a part that can't load says so, and the others go on", { skip }, async (t) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.route("**/catalogue/facts.json", (route) => route.fulfill({ status: 404 }));
+  await page.route("**/epoch.json", (route) => route.abort());
+  await page.goto(`${world.origins.main}/kit/`);
+  await until(page, "hides", "This part did not load. Please load the page again.");
+  await page.waitForFunction(() => document.querySelector("[data-answer]").textContent !== "");
+  assert.match(await text(page, "answer"), /^The list of desks can't be loaded.* load the page again\.$/, "the sentence comes from the part that knows what is missing");
+  for (const door of await page.locator(".door").all()) await door.click();
+  await until(page, "number", "76");
+});
+
+for (const width of [390, 320]) {
+  test(`nothing is wider than a phone of ${width} pixels, and every control is large enough for a thumb`, { skip }, async (t) => {
+    const page = await open(t, { width, height: 844, expected: REFUSED, hasTouch: true });
+    const over = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    for (const door of await page.locator(".door").all()) await door.tap();
+    await until(page, "number", "76");
+    await page.click("[data-ask-now]");
+    await until(page, "about-answer", "The desk sends a reference");
+    assert.equal(await over(), 0);
+    await page.click("[data-messy]");
+    await until(page, "leaves", "One table");
+    for (const tab of await page.getByRole("tab").all()) {
+      await tab.click();
+      assert.equal(await over(), 0, await tab.innerText());
+    }
+    const small = await page.evaluate(() => [...document.querySelectorAll("button, select, input, a.btn, a.words")]
+      .filter((control) => control.checkVisibility() && control.getBoundingClientRect().height < 44)
+      .map((control) => `${control.textContent.trim().slice(0, 30)} ${Math.round(control.getBoundingClientRect().height)}`));
+    assert.deepEqual(small, []);
+  });
+}
+
+test("a desk that is down is a sentence, not a broken page", { skip }, async (t) => {
+  const page = await open(t, { expected: /ERR_CONNECTION_REFUSED|Failed to load resource|chrome-error/ });
+  await world.turnOff(await text(page, "desk"));
+  await page.click("[data-ask-now]");
+  await page.waitForFunction(() => /No reply|could not answer/.test(document.querySelector("[data-answer]").textContent), null, { timeout: 15_000 });
+  assert.match(await text(page, "about-answer"), /Try again in a minute, or ask another one/);
+});

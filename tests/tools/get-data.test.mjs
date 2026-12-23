@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { readJson, inRoot, sha256 } from "../../tools/files.mjs";
+import { getData } from "../../tools/get-data.mjs";
+import { addressOf, serveSite } from "../../tools/serve.mjs";
+
+const DATA = "a,b\n1,2\n";
+const asked = [];
+let folder;
+let server;
+let nobody; // an address where nobody answers
+
+before(async () => {
+  folder = mkdtempSync(path.join(tmpdir(), "data-"));
+  server = createServer(({ url }, response) => {
+    asked.push(url);
+    if (url === "/gone.csv") response.writeHead(404).end();
+    else response.end(url === "/changed.csv" ? `${DATA}3,4\n` : DATA);
+  });
+  await new Promise((resolve) => server.listen(0, "localhost", resolve));
+  const closed = await serveSite(folder, 0);
+  nobody = addressOf(closed);
+  await new Promise((resolve) => closed.close(resolve));
+});
+after(() => {
+  server.closeAllConnections();
+  server.close();
+  rmSync(folder, { recursive: true });
+});
+
+const source = (file, address = addressOf(server)) => ({ file, url: `${address}/${file}`, sha256: sha256(DATA) });
+const get = (...files) => getData({ files, folder, say: () => {} });
+
+test("a file is fetched once, and then it is there", async () => {
+  assert.deepEqual(await get(source("good.csv")), []);
+  assert.equal(readFileSync(path.join(folder, "good.csv"), "utf8"), DATA);
+  assert.deepEqual(await get(source("good.csv")), []);
+  assert.deepEqual(asked, ["/good.csv"]);
+});
+
+test("anything else than the exact file is refused, and the others still come", async () => {
+  writeFileSync(path.join(folder, "changed.csv"), "an older copy");
+  const problems = await get(source("changed.csv"), source("gone.csv"), source("nowhere.csv", nobody), source("last.csv"));
+  assert.deepEqual(problems.map(({ file }) => file), ["changed.csv", "gone.csv", "nowhere.csv"]);
+  assert.match(problems[0].problem, /not the file we counted from/);
+  assert.match(problems[1].problem, /status 404/);
+  assert.match(problems[2].problem, /does not answer. Check your connection/);
+  assert.equal(readFileSync(path.join(folder, "changed.csv"), "utf8"), "an older copy");
+  assert.deepEqual(readdirSync(folder).sort(), ["changed.csv", "good.csv", "last.csv"]);
+});
+
+test("the list names each file with its source and its hash", async () => {
+  const { files, publisher, licence } = await readJson(inRoot("tools", "sources.json"));
+  assert.equal(files.length, 4);
+  for (const { url, sha256: hash, joint, year } of files) {
+    assert.match(url, /^https:\/\/files\.digital\.nhs\.uk\//);
+    assert.match(hash, /^[0-9a-f]{64}$/);
+    assert.ok(["knee", "hip"].includes(joint) && /^20\d\d-\d\d$/.test(year));
+  }
+  assert.ok(publisher && licence);
+});

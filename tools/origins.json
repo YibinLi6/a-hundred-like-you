@@ -1,0 +1,36 @@
+{
+  "account": "like-you",
+  "local": {
+    "main": "http://localhost:8100",
+    "evidence": "http://localhost:8101",
+    "recovery": "http://localhost:8102",
+    "desks": {
+      "north-east": "http://localhost:8111",
+      "north-west": "http://localhost:8112",
+      "yorkshire": "http://localhost:8113",
+      "east-midlands": "http://localhost:8114",
+      "west-midlands": "http://localhost:8115",
+      "east": "http://localhost:8116",
+      "london": "http://localhost:8117",
+      "south-east": "http://localhost:8118",
+      "south-west": "http://localhost:8119"
+    }
+  },
+  "prod": {
+    "main": "https://a-hundred.{account}.workers.dev",
+    "evidence": "https://evidence.{account}.workers.dev",
+    "recovery": "https://recovery.{account}.workers.dev",
+    "relay": "https://hundred-like-you-relay.{account}.workers.dev/v1",
+    "desks": {
+      "north-east": "https://desks-north-east.{account}.workers.dev",
+      "north-west": "https://desks-north-west.{account}.workers.dev",
+      "yorkshire": "https://desks-yorkshire.{account}.workers.dev",
+      "east-midlands": "https://desks-east-midlands.{account}.workers.dev",
+      "west-midlands": "https://desks-west-midlands.{account}.workers.dev",
+      "east": "https://desks-east.{account}.workers.dev",
+      "london": "https://desks-london.{account}.workers.dev",
+      "south-east": "https://desks-south-east.{account}.workers.dev",
+      "south-west": "https://desks-south-west.{account}.workers.dev"
+    }
+  }
+}

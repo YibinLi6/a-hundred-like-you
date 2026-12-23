@@ -1,0 +1,111 @@
+// From counts to an answer: how many of a hundred people like you could do it afterwards.
+
+import { levelsOf } from "./layout.js";
+import { PlainError } from "./plain-error.js";
+
+/** Smaller groups are never shown: a share of 12 people says next to nothing. */
+export const FEWEST_PEOPLE = 30;
+/** The answer starts with the narrowest group that has at least this many people. */
+export const ENOUGH_PEOPLE = 100;
+
+/**
+ * Answers one question for one person.
+ *
+ * Matching follows the catalogue: the question's traits in order, up to the last one the person
+ * answered. A trait they skipped is left out, and the next one still counts.
+ *
+ * :param layout: the question's layout, from layoutOf
+ * :param counts: the totals of one or more regions, added up
+ * :param about: what the person said, such as { now: "0", disability: "yes" }
+ * :param noise: the standard deviation of the noise in each cell of these totals, 0 for none
+ * :return: { everyone, steps, chosen }. Each step is a narrower group. `chosen` is the position of
+ *   the step to start with, or "everyone" when no step has enough people.
+ */
+export function answerFrom(layout, counts, about = {}, noise = 0) {
+  const known = layout.traits.filter((trait) => isAnswered(trait, about[trait.name]));
+  const steps = known
+    .map((_, last) => stepFor(layout, counts, known.slice(0, last + 1), about, noise))
+    .filter((step) => step.people >= FEWEST_PEOPLE);
+  const chosen = steps.findLastIndex((step) => step.people >= ENOUGH_PEOPLE);
+  return { everyone: stepFor(layout, counts, [], about, noise), steps, chosen: chosen < 0 ? "everyone" : chosen };
+}
+
+function isAnswered({ name, bins }, value) {
+  if (value === undefined || value === null || value === "" || value === "?") return false;
+  if (bins.includes(value)) return true;
+  const possible = bins.filter((bin) => bin !== "?").join(", ");
+  throw new PlainError(`"${value}" is not an answer for "${name}". It can be ${possible}, or left out.`);
+}
+
+function stepFor(layout, counts, traits, about, noise) {
+  const match = Object.fromEntries(traits.map(({ name }) => [name, about[name]]));
+  const levels = levelsOf(layout, counts, match).map((people) => Math.max(0, people));
+  const people = levels.reduce((sum, level) => sum + level, 0);
+  const can = layout.counted.reduce((sum, level) => sum + levels[level], 0);
+  const share = people > 0 ? can / people : null;
+
+  // Noise in a counted cell moves the share by (1 - share), noise in any other cell by -share.
+  const cells = traits.reduce((left, trait) => left / trait.bins.length, layout.size) / levels.length;
+  const counted = layout.counted.length;
+  const noiseVariance = noise ** 2 * cells * (counted * (1 - share) ** 2 + (levels.length - counted) * share ** 2);
+
+  return {
+    traits: traits.map(({ name }) => name),
+    match,
+    people,
+    can,
+    share,
+    ...likelyRange(can, people, noiseVariance),
+    levels,
+    hundred: outOfHundred(levels, layout.counted),
+  };
+}
+
+/**
+ * Where the share would most likely land with many more people: the 95% Wilson interval, which
+ * unlike the textbook formula holds up near 0 and 1. Noise makes it wider, as if fewer people had
+ * been asked.
+ */
+export function likelyRange(can, people, noiseVariance = 0) {
+  if (people <= 0) return { low: null, high: null };
+  const share = can / people;
+  const spread = Math.max(share * (1 - share), 1 / people);
+  const n = people / (1 + noiseVariance / (people * spread));
+  const z = 1.959964;
+  const middle = (share + z ** 2 / (2 * n)) / (1 + z ** 2 / n);
+  const half = (z * Math.sqrt((share * (1 - share)) / n + z ** 2 / (4 * n ** 2))) / (1 + z ** 2 / n);
+  return { low: Math.max(0, middle - half), high: Math.min(1, middle + half) };
+}
+
+/**
+ * A share as a whole number out of 100, for a headline and for a picture of a hundred people.
+ * Below 1 it is 0 and above 99 it is 100. The words then say "fewer than 1" and "more than 99".
+ */
+export function ofHundred(share) {
+  if (share < 0.01) return 0;
+  if (share > 0.99) return 100;
+  return Math.round(share * 100);
+}
+
+/**
+ * Spreads a hundred people over the answer levels. The levels add up to exactly 100, and the
+ * counted ones to exactly the headline. Rounding each level by itself would give neither.
+ */
+export function outOfHundred(levels, counted) {
+  const hundred = levels.map(() => 0);
+  const total = (positions) => positions.reduce((sum, level) => sum + levels[level], 0);
+  const all = levels.map((_, level) => level);
+  if (total(all) <= 0) return hundred;
+  const headline = ofHundred(total(counted) / total(all));
+  const others = all.filter((level) => !counted.includes(level));
+  for (const [positions, places] of [[counted, headline], [others, 100 - headline]]) {
+    if (total(positions) === 0) continue;
+    const exact = positions.map((level) => ({ level, share: (levels[level] / total(positions)) * places }));
+    for (const { level, share } of exact) hundred[level] = Math.floor(share);
+    // Places left over by rounding down go to the largest remainders.
+    const left = places - positions.reduce((sum, level) => sum + hundred[level], 0);
+    exact.sort((a, b) => (b.share % 1) - (a.share % 1) || a.level - b.level);
+    for (const { level } of exact.slice(0, left)) hundred[level] += 1;
+  }
+  return hundred;
+}

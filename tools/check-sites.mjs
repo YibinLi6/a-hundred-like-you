@@ -1,0 +1,189 @@
+// Puts our sites through the challenge's own check, vendor/conformance/check_site.mjs, which is what
+// the judges run. It builds a fresh copy into a temporary folder and serves it on free ports, so it
+// never gets in the way of "npm run serve" or of another build. Afterwards nothing is left of it.
+//
+//   npm run check              the main site, both partner desks, and one hospital's desk in each region
+//   npm run check -- --all     every site, with the desks of all hospitals. This takes 20 minutes or
+//                              more, and writes docs/checks/official-check.json.
+//
+// It needs Chrome. If yours isn't in the usual place, put its path into the variable CHROME.
+// The check asks a real model only if you give it a key for that: see "Keys" in
+// vendor/conformance/README.md.
+
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { rmSync } from "node:fs";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { availableParallelism, tmpdir } from "node:os";
+import path from "node:path";
+import { parseArgs } from "node:util";
+import { inParallel } from "../kit/lib/parallel.js";
+import { ChromeSession } from "../vendor/conformance/chrome_session.mjs";
+import { build } from "./build.mjs";
+import { inRoot, isStarted, readJson, writeJson } from "./files.mjs";
+import { originsOf, sitesOf } from "./origins.mjs";
+import { REGIONS } from "./regions.mjs";
+import { addressOf, serveSite } from "./serve.mjs";
+
+const CHECK = inRoot("vendor", "conformance", "check_site.mjs");
+/** Every site needs a Chrome of its own. Four at once leave a computer with 16 processors some room. */
+const AT_ONCE = Math.min(4, Math.max(2, Math.floor(availableParallelism() / 4)));
+const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"];
+
+/**
+ * The sites to check, as { name, url }: the main site, the two partner desks, and one hospital's
+ * desk in each region. With `all`, the desks of all hospitals.
+ */
+export function sitesToCheck(origins, desks, all) {
+  const hospitals = REGIONS.flatMap(({ id }) => {
+    const there = desks.filter(({ region }) => region === id);
+    return (all ? there : there.slice(0, 1)).map(({ code, name }) => ({ name, url: `${origins.desks[id]}/${code.toLowerCase()}/` }));
+  });
+  return [
+    { name: "The main site", url: `${origins.main}/` },
+    { name: "The evidence desk", url: `${origins.evidence}/` },
+    { name: "The recovery desk", url: `${origins.recovery}/` },
+    ...hospitals,
+  ];
+}
+
+/** Runs the official check, and can stop it at any moment. */
+export class Checks {
+  #running = new Set();
+  #isStopped = false;
+
+  /**
+   * :param home: a folder for everything the check and its Chrome write
+   * :param check: the script to run
+   */
+  constructor(home, { check = CHECK } = {}) {
+    Object.assign(this, { home, check });
+  }
+
+  /**
+   * Checks sites, a few at a time, and prints a line for each as soon as it is done.
+   *
+   * :return: how many passed. After stop() there is no answer, so that nobody takes half a count for a whole one.
+   */
+  async run(sites, { atOnce = AT_ONCE, print = console.log } = {}) {
+    const results = await inParallel(sites, atOnce, async ({ name, url }) => {
+      const { passed, words } = await this.#one(url);
+      if (!this.#isStopped) print([`${passed ? "PASS" : "FAIL"}  ${url}  ${name}`, ...words].join("\n      "));
+      return passed;
+    });
+    if (this.#isStopped) return new Promise(() => {});
+    return results.filter(Boolean).length;
+  }
+
+  /** Ends every check that is running and starts no other. */
+  async stop() {
+    this.#isStopped = true;
+    await Promise.all([...this.#running].map((child) => {
+      const end = once(child, "close");
+      child.kill("SIGINT"); // the check then closes its Chrome
+      return end;
+    }));
+  }
+
+  /** The check says itself when it couldn't finish, as on a very busy computer. Then it gets a second try. */
+  async #one(url) {
+    const report = await this.#report(url);
+    return tell(report.retry ? await this.#report(url) : report);
+  }
+
+  async #report(url) {
+    if (this.#isStopped) return {};
+    const env = { ...process.env, TMPDIR: this.home, TEMP: this.home, TMP: this.home };
+    const child = spawn(process.execPath, [this.check, url, "--local-site", "--json"], { env, stdio: ["ignore", "pipe", "pipe"] });
+    this.#running.add(child);
+    const said = { stdout: "", stderr: "" };
+    for (const stream of ["stdout", "stderr"]) child[stream].setEncoding("utf8").on("data", (text) => { said[stream] += text; });
+    await once(child, "close");
+    this.#running.delete(child);
+    try {
+      return JSON.parse(said.stdout);
+    } catch {
+      return { result: "FAIL", summary: `${said.stdout}${said.stderr}`.trim() || "The check ended without a word.", checks: [] };
+    }
+  }
+}
+
+/** Whether a site passed, and if not, why, in the check's own words. */
+function tell({ result, summary, checks }) {
+  if (result === "PASS") return { passed: true, words: [] };
+  const failed = (list) => (list ?? []).filter(({ status }) => status === "fail");
+  const reasons = failed(checks).flatMap(({ code, id, findings }) => failed(findings).map(({ message }) => `${code} ${id}: ${message}`));
+  return { passed: false, words: [summary, ...reasons] };
+}
+
+/** Starts a server for each site on a port that is free. The folders may still be empty. */
+async function serveOnFreePorts(out) {
+  const address = {};
+  for (const name of Object.keys(sitesOf(originsOf("local")))) {
+    address[name] = addressOf(await serveSite(path.join(out, name), 0));
+  }
+  const { main, evidence, recovery } = address;
+  return { main, evidence, recovery, desks: Object.fromEntries(REGIONS.map(({ id }) => [id, address[`desks-${id}`]])) };
+}
+
+/** Says what to do if this computer has no Chrome that the check can use. */
+export function needChrome(env = process.env) {
+  const { binary, note } = ChromeSession.findChrome(null, env);
+  if (binary) return;
+  const why = note ? "it can't use Chromium from a snap" : env.CHROME ? `there is none at ${env.CHROME}, where the variable CHROME says it is` : "there is none in the usual places";
+  throw new Error(`The check needs Chrome, and ${why}. Install Google Chrome, or put the path of another Chrome or Chromium into the variable CHROME.`);
+}
+
+/** Removes a folder that a Chrome may still hold on to for a moment. */
+function remove(folder) {
+  try {
+    rmSync(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+  } catch {
+    console.error(`${folder} could not be removed. You can delete it.`);
+  }
+}
+
+async function main() {
+  const { values: { all } } = parseArgs({ options: { all: { type: "boolean", default: false } } });
+  needChrome();
+
+  // The name is short because Chrome puts a socket below this folder. On a Mac its whole path can have 103 characters.
+  const home = await mkdtemp(path.join(tmpdir(), "c-"));
+  const checks = new Checks(home);
+  for (const signal of SIGNALS) {
+    process.once(signal, async () => {
+      console.log("\nStopping.");
+      await checks.stop();
+      remove(home);
+      process.exit(130);
+    });
+  }
+
+  try {
+    console.log("Building a fresh copy of all sites.");
+    const out = path.join(home, "sites");
+    const origins = await serveOnFreePorts(out);
+    const { problems } = await build({ origins, out });
+    if (problems.length > 0) throw new Error(`The build is not complete:\n  ${problems.join("\n  ")}`);
+
+    const sites = sitesToCheck(origins, await readJson(inRoot("data", "desks.json")), all);
+    console.log(`\nChecking ${sites.length} sites, ${AT_ONCE} at a time.\n`);
+    const passed = await checks.run(sites);
+    console.log(`\n${passed} of ${sites.length} sites pass.`);
+    if (all) {
+      const commit = (await readFile(inRoot("vendor", "COMMIT"), "utf8")).trim();
+      await writeJson(inRoot("docs", "checks", "official-check.json"), { sites: sites.length, passed, date: new Date().toISOString().slice(0, 10), commit });
+    }
+    return passed === sites.length;
+  } finally {
+    remove(home);
+  }
+}
+
+if (isStarted(import.meta)) {
+  const passed = await main().catch((error) => {
+    console.error(error.message);
+    return false;
+  });
+  process.exit(passed ? 0 : 1); // the servers would keep it alive
+}

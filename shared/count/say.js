@@ -1,0 +1,225 @@
+// Says a counted result in plain English. Every page and every agent takes its sentences from here,
+// so that a figure is always put the same way, with the group it was counted from.
+
+import { ENOUGH_PEOPLE, FEWEST_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
+import { describeGroup, groupParts, inOne } from "./groups.js";
+
+export { describeGroup };
+
+const AFTER = "about six months after";
+const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
+const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const WITHOUT_ARTICLE = ["London", "Yorkshire and the Humber"];
+/** An answer that too few people gave: what they said, and how to mention it. Sex has words of its own. */
+const TOO_FEW = {
+  now: ["said the same about today as you", "today"],
+  disability: ["said the same about having a disability as you", "having a disability"],
+  anxious: ["said the same about feeling anxious or low as you", "feeling anxious or low"],
+  conditions: ["said the same about other health conditions as you", "other health conditions"],
+  long: ["said the same as you about how long it has been a problem", "how long it has been a problem"],
+};
+
+/** "13 of 100", for the middle of a sentence. */
+export function sayFigure({ share }) {
+  return `${sayNumber(share)} of 100`;
+}
+
+/** "6,457 people". */
+export const sayPeople = ({ people }) => `${grouped(people)} ${people === 1 ? "person" : "people"}`;
+
+/**
+ * Says an answer, for the group in `answer.chosen`.
+ *
+ * :param question: the question from the catalogue
+ * :param answer: what Count.answer returned. To say it for another group, change its `chosen`.
+ * :return: parts for a page to lay out, and `aloud` for a voice to read:
+ *   number    "13"
+ *   of        "of 100 people like you"
+ *   did       "could kneel down and get up again"
+ *   when      "about six months after a new knee"
+ *   sentence  all of that as one sentence
+ *   counts    what counts: 'That counts everyone who answered "With a little difficulty" or "Yes, easily".'
+ *   still     for somebody who can do it already: how many still could, and how many could not
+ *   note      what the catalogue wants said with this question's figure
+ *   from      "Counted from 6,457 women with a disability who could not kneel ... before the operation."
+ *   fromParts the same sentence in pieces: strings, and { trait: "sex", text: "women" } for each
+ *             thing the visitor said about themselves, so that a page can let them change it there
+ *   unused    which of the visitor's answers are left out because too few people gave the same
+ *   range     how sure the figure is
+ *   everyone  the figure for everyone, to compare
+ *   regions   which regions are in, and why one is not
+ *   `still`, `note` and `unused` are "" when there is nothing to say.
+ */
+export function sayAnswer(question, answer) {
+  const regions = sayRegions(answer.regions);
+  const step = answer.chosen === "everyone" ? answer.everyone : answer.steps[answer.chosen];
+  if (step.people === 0) return { regions, aloud: `${regions} So there is nothing to count at the moment.` };
+
+  const likeYou = answer.chosen !== "everyone";
+  const newJoint = NEW_JOINT[question.joint];
+  const number = capital(sayNumber(step.share));
+  const of = likeYou ? "of 100 people like you" : "of 100 people";
+  const { did, how } = headline(question);
+  const sentence = `${capital(AFTER)} ${newJoint}, ${sayNumber(step.share)} ${of} ${did}.`;
+  const answers = question.counted.map((level) => `"${question.answers[question.levels.indexOf(level)]}"`);
+  const counts = `That counts everyone who answered ${list(answers, "or")}.`;
+  const still = sayStill(question, step);
+  const { note = "" } = question;
+  const fromParts = sayFrom(question, answer, step);
+  const from = inOne(fromParts);
+  const unused = sayUnused(question, answer, step);
+  const range = `With many more people the figure would most likely land between ${Math.floor(step.low * 100)} and ${Math.ceil(step.high * 100)}.`;
+  const everyone = `Everyone: ${sayFigure(answer.everyone)}.`;
+  const compare = likeYou ? `Of everyone who had ${newJoint}, it was ${sayFigure(answer.everyone)}.` : "";
+  const missing = answer.regions.leftOut.length > 0 ? regions : "";
+  return {
+    number,
+    of,
+    did,
+    when: question.kind === "worry" ? `asked ${AFTER} ${newJoint}` : `${AFTER} ${newJoint}`,
+    sentence,
+    counts,
+    still,
+    note,
+    from,
+    fromParts,
+    unused,
+    range,
+    everyone,
+    regions,
+    aloud: [sentence, how, still, note, from, unused, range, compare, missing].filter(Boolean).join(" "),
+  };
+}
+
+/**
+ * A share alone hides that some people lose what they have. So somebody who can already do what the
+ * question is about hears how many like them still could, and how many could not.
+ */
+function sayStill({ counted, can }, { match, share }) {
+  if (!counted.includes(match.now)) return "";
+  const still = ofHundred(share);
+  const [kept, lost] = [still, 100 - still].map(inFull);
+  return can.startsWith("could ")
+    ? `You can do this now. Of 100 people like you, ${kept} still could, and ${lost} could not, or not as easily.`
+    : `This is already true for you. Of 100 people like you, it was still true for ${kept}, and no longer for ${lost}.`;
+}
+
+/** Whom the figure was counted from, in pieces. */
+function sayFrom(question, answer, step) {
+  if (answer.chosen !== "everyone") return joined([`Counted from ${grouped(step.people)} `, ...groupParts(question, step), "."]);
+  const everyone = `Counted from ${sayPeople(step)} in England who had ${NEW_JOINT[question.joint]}.`;
+  const tooFew = answersTo(question, answer.about).length > 0 && firstChoice(answer.steps) < 0;
+  return [tooFew ? `Too few people started out like you to say something fair, so this is everyone. ${everyone}` : everyone];
+}
+
+/** The same pieces, with neighbouring strings put together. */
+function joined(parts) {
+  const list = [];
+  for (const part of parts) {
+    if (typeof part === "string" && typeof list.at(-1) === "string") list.push(list.pop() + part);
+    else list.push(part);
+  }
+  return list;
+}
+
+/**
+ * Without this, a better start can come with a lower figure, and nobody can see why: the group for
+ * "very mild pain" is large enough, the one for "no pain" is not, and its figure is a wider one.
+ *
+ * Somebody who asked for a wider group knows what it leaves out, so then there is nothing to say.
+ */
+function sayUnused(question, answer, step) {
+  if (answer.chosen === "everyone" || answer.chosen < firstChoice(answer.steps)) return "";
+  const [first, ...others] = answersTo(question, answer.about).filter((trait) => !step.traits.includes(trait));
+  if (!first) return "";
+  if (first === "sex") return `Too few ${answer.about.sex === "woman" ? "women" : "men"} said the same as you, so this figure counts women and men together.`;
+  const [same] = TOO_FEW[first];
+  const topics = others.filter((trait) => trait !== "sex").map((trait) => TOO_FEW[trait][1]);
+  const also = topics.length > 0 ? `, and what you said about ${list(topics)}` : "";
+  const together = others.includes("sex") ? " and counts women and men together" : "";
+  return `Too few people ${same}, so this figure leaves that answer out${also}${together}.`;
+}
+
+/** The question's traits that the visitor said something about. */
+const answersTo = ({ traits }, about) => traits.filter((trait) => about[trait] && about[trait] !== "?");
+
+/** The group that an answer starts with: the narrowest one with enough people, or -1. */
+const firstChoice = (steps) => steps.findLastIndex(({ people }) => people >= ENOUGH_PEOPLE);
+
+/**
+ * How many others gave the answer the visitor just tapped: "Of 100 people who had a new knee, 42
+ * said the same before the operation."
+ *
+ * :param spread: what Count.spread returned for that trait
+ */
+export function saySame(question, trait, value, spread) {
+  const { people } = spread.bins.find((bin) => bin.value === value);
+  const start = `Of 100 people who had ${NEW_JOINT[question.joint]}, ${sayNumber(people / spread.people)}`;
+  if (trait === "sex") return `${start} were ${value === "woman" ? "women" : "men"}.`;
+  if (trait === "conditions") return `${start} had ${{ 0: "none of these either", 1: "one of these too", "2+": "two or more of these too" }[value]}.`;
+  return `${start} said the same before the operation.`;
+}
+
+/** What one region just did: "The North East has answered." Or why it is left out. */
+export function sayRegion({ name, ok, reason, wrongDesks = [] }) {
+  const region = capital(withArticle(name));
+  if (ok) return `${region} has answered.`;
+  if (reason === "late") return `${region} is left out: it did not answer in time.`;
+  if (reason === "missing") return `${region} is left out: it could not be reached.`;
+  if (wrongDesks.length === 0 || wrongDesks.length > 3) return `${region} is left out: its numbers are not the ones it published.`;
+  const names = list(wrongDesks.map((desk) => desk.name));
+  return `${region} is left out: the numbers of ${names} are not the ones published there.`;
+}
+
+function sayRegions({ answered, asked, leftOut }) {
+  if (leftOut.length === 0) return `All ${inWords(asked)} regions answered.`;
+  if (answered === 0) return "None of the regions can be reached right now. Check your connection and try again.";
+  const others = answered === 1 ? "One region answered." : `The other ${inWords(answered)} regions answered.`;
+  return `${leftOut.map(sayRegion).join(" ")} ${others}`;
+}
+
+/**
+ * What one hospital's desk says on its own.
+ *
+ * :param own: what Count.own returned
+ * :return: { number, sentence, before, from, aloud }. Without a figure only `sentence` and `aloud`.
+ */
+export function sayOwn(question, own) {
+  const hospital = own.name.replace(/^The /, "the ");
+  if (!own.ok) {
+    const why = { late: "did not answer in time", missing: "could not be reached", changed: "sent something else than it published" }[own.reason];
+    return only(`The desk for ${hospital} ${why}, so its figure is not shown.`);
+  }
+  if (own.leftOut) return only(`The answers to this question from ${hospital} are not used, because something seems to have gone wrong when they were recorded.`);
+  if (!own.figure) return only(`Fewer than ${FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`);
+  const { figure } = own;
+  const share = figure.of100 / 100;
+  const { did, how } = headline(question);
+  const sentence = `${capital(AFTER)} ${NEW_JOINT[question.joint]}, ${sayNumber(share)} of 100 people operated on at ${hospital} ${did}.`;
+  const before = figure.before === undefined ? "" : `Before the operation it was ${sayNumber(figure.before / 100)} of 100.`;
+  const from = `About ${grouped(figure.people)} people answered there.`;
+  return { number: capital(sayNumber(share)), sentence, before, from, aloud: [sentence, how, before, from].filter(Boolean).join(" ") };
+}
+
+const only = (sentence) => ({ sentence, aloud: sentence });
+
+const sayNumber = (share) => inFull(ofHundred(share));
+
+/** Shares under 1 or over 99 of 100 are said as such, never as "0" or "100". */
+function inFull(of100) {
+  if (of100 === 0) return "fewer than 1";
+  if (of100 === 100) return "more than 99";
+  return String(of100);
+}
+
+/** A headline is short, so how easily people could do it follows in a sentence of its own. */
+function headline({ can }) {
+  const did = can.replace(/ easily or with a little difficulty$/, "");
+  return { did, how: did === can ? "" : "That means easily or with a little difficulty." };
+}
+
+const withArticle = (region) => (WITHOUT_ARTICLE.includes(region) ? region : `the ${region}`);
+const inWords = (number) => IN_WORDS[number] ?? String(number);
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const grouped = (number) => number.toLocaleString("en-GB");
+const list = (items, last = "and") => (items.length === 1 ? items[0] : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`);

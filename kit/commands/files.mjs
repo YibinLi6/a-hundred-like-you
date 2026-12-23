@@ -1,0 +1,52 @@
+// Reading and writing files, with messages that say which file is meant.
+
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { toBytes } from "../lib/bytes.js";
+import { PlainError } from "../lib/plain-error.js";
+import { parseFile } from "../lib/region.js";
+
+export async function readBytes(file, what) {
+  try {
+    return new Uint8Array(await readFile(file));
+  } catch (error) {
+    if (error.code === "ENOENT") throw new PlainError(`${what} is not there: ${file}`);
+    throw new PlainError(`${what} can't be read (${error.code}): ${file}`);
+  }
+}
+
+export async function readText(file, what) {
+  const bytes = await readBytes(file, what);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new PlainError(`${what} is not in UTF-8. Save it again as "CSV UTF-8" or plain UTF-8 text: ${file}`);
+  }
+}
+
+export const readKitFile = async (file, what) => parseFile(await readText(file, what), what);
+
+/** JSON the way people like to read it. The hashes in the kit are taken over exactly these bytes. */
+export const jsonBytes = (value) => toBytes(`${JSON.stringify(value, null, 1)}\n`);
+
+/** Whether a file lies somewhere inside a folder. */
+export function isInside(folder, file) {
+  const way = path.relative(folder, file);
+  return !way.startsWith("..") && !path.isAbsolute(way);
+}
+
+/** A folder that gets published must not hold anybody's private keys, however they got there. */
+export async function refusePrivateFiles(folder) {
+  const files = await readdir(folder, { recursive: true });
+  const found = files.filter((file) => file.endsWith(".private.json"));
+  if (found.length === 0) return;
+  throw new PlainError(`${path.join(folder, found[0])} looks like a private key file. Whoever gets it can uncover that desk's tables. Take it out of the folder. If the folder was online already, the desk needs new keys.`);
+}
+
+/** Writes a file in one go, so that a crash never leaves half of it behind. */
+export async function writeWhole(file, bytes, options = {}) {
+  await mkdir(path.dirname(file), { recursive: true });
+  const draft = `${file}.${process.pid}.new`;
+  await writeFile(draft, bytes, options);
+  await rename(draft, file);
+}

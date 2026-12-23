@@ -1,0 +1,90 @@
+// What the page says about the kit, the bridge and the messages has to be so. Where the code changes,
+// these tests point at the words that go with it.
+
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { gist } from "../../sites/main/kit/js/ask/gist.js";
+import { AGAIN, json } from "../../sites/main/kit/js/ask/json.js";
+import { whole } from "../../sites/main/kit/js/life/terminal.js";
+import { visibleText } from "../../tools/check-numbers.mjs";
+
+const read = (name) => readFileSync(new URL(`../../${name}`, import.meta.url), "utf8");
+const html = read("sites/main/kit/index.html"), seen = visibleText(html).replace(/\s+/g, " ");
+const run = JSON.parse(read("sites/main/kit/data/run.json")), facts = JSON.parse(read("shared/catalogue/facts.json"));
+
+test("a message on the page says exactly what went over the bridge", () => {
+  const long = `A text that comes twice. ${"It goes on and on. ".repeat(12)}`;
+  const messages = [
+    { name: "how_did_it_go", args: { joint: "knee", about: "Kneel down" }, requestId: "a".repeat(36), slyData: {}, id: 1, type: "execute" },
+    { id: 1, ok: true, value: { found: true, report: `"quoted" \\ and a very long sentence that goes on ${"and on ".repeat(20)}`, regions: ["a", { b: null }], next: "" } },
+    { id: 2, ok: false, error: "No such action." },
+    { id: 3, ok: true, value: { reply: long, sly_data: { a_hundred_like_you: long } } },
+  ];
+  for (const message of messages) {
+    const text = json(message).replace(AGAIN, JSON.stringify(long));
+    assert.equal(JSON.stringify(JSON.parse(text)), JSON.stringify(message), "the same entries in the same order");
+    assert.ok(text.split("\n").length > 2);
+  }
+  assert.equal(json(messages.at(-1)).split(long).length, 2, "a long text that comes twice is written out once");
+  assert.ok(messages.slice(0, -1).every((message) => !json(message).includes(AGAIN)));
+});
+
+test("the large words hold everything a reply says before its first figure", () => {
+  const source = "Source: A Hundred Like You, counted from NHS England patient questionnaires: https://example.org/#knee-kneel";
+  const [claim, closest] = ["About six months after a new knee, 13 of 100 women could kneel.", "People were not asked about that. This is the closest thing they were asked about."];
+  assert.deepEqual(gist(`${claim} That was counted from 6,457 people. Of everyone, it was 30 of 100. ${source}`), { text: claim, counted: true });
+  assert.deepEqual(gist(`${closest} ${claim} That was counted from 6,457 people. ${source}`), { text: `${closest} ${claim}`, counted: true });
+  const hip = "About six months after a new hip, 85 of 100 people could walk.";
+  assert.equal(gist(`${claim} ${hip} Not known here: whether it is the knee or the hip. It was 30 of 100 for women. ${source}`).text, `${claim} ${hip}`, "who has not said which joint gets both figures");
+  assert.deepEqual(gist(`Only first operations on a hip or a knee are counted here. ${source}`), { text: "Only first operations on a hip or a knee are counted here.", counted: false });
+});
+
+test("an output loses its line breaks only where a terminal's width made them", () => {
+  for (const [step, { output }] of Object.entries(run)) {
+    assert.equal(whole(output).replace(/\s+/g, " "), output.replace(/\s+/g, " "), step);
+    assert.equal(whole(output).split("\n\n").length, output.split("\n\n").length, `the paragraphs of ${step}`);
+  }
+  assert.equal(whole("One long line that goes on and on until the terminal has no room for it any more, and\nthen some."), "One long line that goes on and on until the terminal has no room for it any more, and then some.");
+});
+
+test("the claim is about what the catalogue counts", () => {
+  const { questions } = JSON.parse(read("kit/example/catalogue.json")), { can } = questions.find(({ id }) => id === "read");
+  assert.equal(can, "could read a newspaper easily or with a little difficulty");
+  assert.match(seen, /of 100 could read a newspaper/);
+  assert.match(read("sites/main/kit/js/three/three.js"), /Easily or with a little difficulty, after the operation\./);
+});
+
+test("the seven steps are the seven commands of the kit's README", () => {
+  assert.deepEqual(Object.keys(run), ["keys", "roster", "compare", "publish", "bundle", "verify", "combine"]);
+  const readme = read("kit/README.md");
+  for (const [step, { command }] of Object.entries(run)) {
+    const plain = step === "compare" ? command : command.replace(/--list ".*"/, '--list "LIST NUMBER"');
+    if (step !== "compare") assert.ok(readme.includes(plain), `${plain} is not in kit/README.md any more`);
+    assert.match(read("kit/desk.mjs"), new RegExp(`\\b${command.split(" ")[2]}\\b`));
+  }
+});
+
+test("the second program that the page speaks of is there, and the kit's README says the same about it", () => {
+  assert.match(seen, /A second program of ours, written from the description alone/);
+  assert.ok(existsSync(new URL("../second-look/second_look.py", import.meta.url)));
+  assert.match(read("kit/README.md"), /second_look\.py` in our repository was written\s+from it alone/);
+});
+
+test("there is a fact for each strength of noise the page offers", () => {
+  const [, amounts] = read("sites/main/kit/js/noise/noise.js").match(/AMOUNTS = \[0, ([\d, ]+)\]/);
+  for (const noise of amounts.split(", ")) assert.match(facts[`noise-${noise}-guess`]?.text ?? "", /^\d+ of 100$/, `noise ${noise}`);
+});
+
+test("the page names everything another site's agent may say, and nothing else", () => {
+  const actions = read("sites/main/bridge/bridge-actions.js"), network = read("sites/main/agents/people_like.hocon");
+  assert.match(actions, /name: "count_people_like"[\s\S]*?properties: \{ request: \{[^}]*\} \},\s*required: \["request"\]/, "one field, the question in plain words");
+  assert.match(network, /"properties": \{ "request": \{[^}]*\} \},\s*"required": \["request"\]/);
+  const described = { now: "what they can do now", disability: "disability", conditions: "other illnesses", sex: "sex", long: "how long it has been a problem", anxious: "whether they feel anxious or low" };
+  assert.deepEqual(Object.keys(JSON.parse(read("shared/catalogue/catalogue.json")).traits).sort(), Object.keys(described).sort());
+  for (const words of Object.values(described)) assert.ok(seen.includes(words), words);
+});
+
+test("nothing on the page shouts, and no sentence hangs on a dash", () => {
+  assert.doesNotMatch(seen, /[!\u2013\u2014]/);
+});
