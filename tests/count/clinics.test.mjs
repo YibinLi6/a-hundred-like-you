@@ -51,6 +51,17 @@ test("the noise of several regions adds up, though less than the people do", asy
   assert.deepEqual([everyone.low, everyone.high], [low, high]);
 });
 
+test("the people of each region are the group's people, with noise as well", async () => {
+  const count = await open(noisy, "site", 3);
+  for (const id of ["read", "steps"]) {
+    await count.table(id);
+    for (const about of [{}, { now: "not at all" }, { conditions: "0" }, { now: "easily", conditions: "2+", drives: "no" }]) {
+      const { everyone, steps, chosen } = count.answer(id, about), byRegion = count.byRegion(id, about);
+      assert.deepEqual([byRegion.length, byRegion.reduce((sum, { people }) => sum + people, 0)], [3, (steps[chosen] ?? everyone).people], `${id}, ${JSON.stringify(about)}`);
+    }
+  }
+});
+
 test("better, the same and worse are sums of cells, with noise as well, and never below zero", async () => {
   const count = await open(noisy);
   const conditions = ["0", "1", "2+"], levels = 5;

@@ -173,6 +173,7 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `before` | The column with the answers before treatment, if there is one. |
 | `levels` | All possible answers after treatment. Anything else in the column counts as no answer, and `publish` tells you about it. |
 | `counted` | The levels that the headline counts, such as "with a little difficulty" and "easily". |
+| `others` | Optional, but people need it: they read "76 of 100 could" as "24 could not". It says what became of everybody else, from best to worst. A list of groups, each with its `levels` and a `text` with `{n}` for the number, such as "{n} more could, but with more difficulty." Every level has to be in `counted` or in one of the groups, and only once. |
 | `best` | Only if `counted` holds the bad answers, such as "still in severe pain". The best of the levels, which is the first or the last of them. `publish` needs it to notice when best and worst are swapped. |
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
@@ -448,10 +449,13 @@ const { total } = await openRegion(webReader("https://desks.example"));
 const { question, layout, counts } = await total("read");
 const { everyone } = answerFrom(layout, counts);
 console.log(`${ofHundred(everyone.share)} of 100 people ${question.can}, counted from ${everyone.people}.`);
+everyone.others.forEach(({ of100 }, i) => console.log(question.others[i].text.replace("{n}", of100)));
 ```
 
 ```text
 76 of 100 people could read a newspaper easily or with a little difficulty, counted from 285.
+19 more could, but with more difficulty.
+5 could not.
 ```
 
 `openRegion` stops with a plain message if a file is cut short, out of date or changed. The questions

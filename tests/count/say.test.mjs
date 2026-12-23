@@ -82,6 +82,7 @@ test("the answer of the product's example, word for word", { skip: NEEDS_DATA },
     unused: "",
     range: "With many more people the figure would most likely land between 11 and 14.",
     everyone: "Everyone: 30 of 100.",
+    close: "",
     regions: "All nine regions answered.",
     aloud: "About six months after a new knee, 12 of 100 people like you could kneel down and get up again with little or no difficulty. "
       + "30 more could, but with more difficulty. 58 could not. "
@@ -107,11 +108,11 @@ test("every question, with every answer a visitor can give", { skip: NEEDS_DATA 
       const where = `${entry.id} ${JSON.stringify(about)} ${part}: ${text}`;
       assert.doesNotMatch(text, /undefined|NaN|null|Infinity|\[object|\s\s|\s[.,]|[!\u2013\u2014]|people people/, where);
       if (["sentence", "counts", "from", "range", "everyone", "regions", "aloud"].includes(part)) assert.match(text, /^[A-Z].*\.$/, where);
-      if (["still", "note", "unused"].includes(part) && text) assert.match(text, /^[A-Z].*\.$/, where);
+      if (["still", "note", "unused", "close"].includes(part) && text) assert.match(text, /^[A-Z].*\.$/, where);
       if (part === "others" && text) assert.match(text, /^([1-9]\d?|Fewer than 1|For ([1-9]\d?|fewer than 1)),? [a-z][^{}]*\.$/, where);
       if (part !== "aloud") continue;
       assert.ok(text.startsWith([parts.sentence, ...others.map((group) => group.text).filter(Boolean)].join(" ")), `the others come right after the headline: ${where}`);
-      for (const extra of ["sentence", "still", "note", "from", "unused", "range"]) assert.ok(text.includes(parts[extra]), `${where} lacks "${extra}"`);
+      for (const extra of ["sentence", "still", "note", "from", "unused", "range", "close"]) assert.ok(text.includes(parts[extra]), `${where} lacks "${extra}"`);
     }
     const [, low, high] = parts.range.match(/between (\d+) and (\d+)/).map(Number);
     const headline = Math.round(step.share * 100);
@@ -127,6 +128,7 @@ test("the headline and the others are a hundred people, and nobody is left to gu
     assert.equal(total([...numbersIn(said.number), ...said.others.map(({ of100 }) => of100)]), 100, where);
     said.others.forEach(({ of100, text }, i) => {
       const inGroup = (numbers) => total(entry.others[i].levels.map((level) => numbers[entry.levels.indexOf(level)])), people = inGroup(step.levels);
+      assert.deepEqual(step.others[i], { people, of100 }, where);
       assert.ok(Math.abs(of100 - (100 * people) / step.people) < 1, where);
       assert.equal(of100, inGroup(step.hundred), `the lines for the single answers say the same: ${where}`);
       assert.equal(numbersIn(text)[0], people > 0 ? of100 : undefined, where);
@@ -281,6 +283,32 @@ test("what belongs with a question's figure is said with it", { skip: NEEDS_DATA
   assert.match(said.aloud, /land between \d+ and \d+\. The true figure is probably a few points higher\. [^.]* before the operation\.$/, "at the end");
   const plain = catalogue.questions.find(({ note }) => !note);
   assert.equal(sayAnswer(plain, count.answer(plain.id, {})).note, "");
+});
+
+test("a figure close to everyone's says so, but only where the group is large enough to tell", { skip: NEEDS_DATA }, () => {
+  const close = (id, levels, of = 1000) => {
+    // The rest of the people did not say how it is today, and 30 of 100 of them could.
+    const layout = layoutOf(catalogue, question(id)), counts = new Array(layout.size).fill(0);
+    levels.forEach((people, level) => { counts[cellAt(layout, [0, 0, 0], level)] = people; });
+    [counts[cellAt(layout, [5, 0, 0], 0)], counts[cellAt(layout, [5, 0, 0], 4)]] = [of * 70, of * 30];
+    const about = { now: "0" }, answer = { ...answerFrom(layout, counts, about), about, regions: ALL_IN };
+    return sayAnswer(question(id), { ...answer, chosen: 0 });
+  };
+  assert.equal(close("knee-kneel", [690, 0, 0, 0, 310]).close, "Much the same as for everyone: 30 of 100.");
+  assert.match(close("knee-kneel", [690, 0, 0, 0, 310]).aloud, /between 28 and 34\. Much the same as for everyone: 30 of 100\. Some people never try\./);
+  assert.equal(close("knee-kneel", [670, 0, 0, 0, 330]).close, "", "three apart");
+  assert.match(close("knee-kneel", [670, 0, 0, 0, 330]).aloud, /between 30 and 36\. Of everyone who had a new knee, it was 30 of 100\./);
+  assert.deepEqual([close("knee-kneel", [70, 0, 0, 0, 30]).close, close("knee-kneel", [56, 0, 0, 0, 24]).close], ["Much the same as for everyone: 30 of 100.", ""], "100 people can tell, 80 can't");
+
+  let said = 0;
+  for (const { entry, about, chosen, step, said: { number, everyone, range, close: text } } of everythingSaid()) {
+    const [[own], [all], [low, high]] = [number, everyone, range].map(numbersIn);
+    const canTell = chosen !== "everyone" && Math.max(own - low, high - own) <= 9, isNear = Math.abs(own - all) <= 2;
+    if (text) assert.ok(isNear && chosen !== "everyone" && Math.max(own - low, high - own) <= 11, `${entry.id} ${JSON.stringify(about)} ${step.people}: ${number}, ${range} ${text}`);
+    if (text) said += 1;
+    else assert.ok(!(canTell && isNear), `${entry.id} ${JSON.stringify(about)} ${step.people}: ${number}, ${range} ${everyone}`);
+  }
+  assert.ok(said > 300, `${said} figures were close to everyone's`);
 });
 
 test("a region that is left out, in words", () => {

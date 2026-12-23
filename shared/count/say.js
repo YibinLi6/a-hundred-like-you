@@ -68,8 +68,10 @@ export const sayPeople = ({ people }) => `${grouped(people)} ${people === 1 ? "p
  *   unused    which of the visitor's answers are left out because too few people gave the same
  *   range     how sure the figure is
  *   everyone  the figure for everyone, to compare
+ *   close     "Much the same as for everyone: 30 of 100.", when it is that close and the group is large
+ *             enough to tell. Without it, people wonder what "like you" is for
  *   regions   which regions are in, and why one is not
- *   `still`, `note` and `unused` are "" when there is nothing to say.
+ *   `still`, `note`, `unused` and `close` are "" when there is nothing to say.
  */
 export function sayAnswer(question, answer) {
   const regions = sayRegions(answer.regions);
@@ -83,8 +85,7 @@ export function sayAnswer(question, answer) {
   const did = question.can;
   const sentence = `${capital(AFTER)} ${newJoint}, ${sayNumber(step.share)} ${of} ${did}.`;
   const others = sayOthers(question, step);
-  const answers = question.counted.map((level) => `"${question.answers[question.levels.indexOf(level)]}"`);
-  const counts = `That counts everyone who answered ${list(answers, "or")}.`;
+  const counts = `That counts everyone who answered ${answersAt(question, question.counted)}.`;
   const still = sayStill(question, step);
   const { note = "" } = question;
   const fromParts = sayFrom(question, answer, step);
@@ -92,7 +93,8 @@ export function sayAnswer(question, answer) {
   const unused = sayUnused(question, answer, step);
   const range = `With many more people the figure would most likely land between ${Math.floor(step.low * 100)} and ${Math.ceil(step.high * 100)}.`;
   const everyone = `Everyone: ${sayFigure(answer.everyone)}.`;
-  const compare = likeYou ? `Of everyone who had ${newJoint}, it was ${sayFigure(answer.everyone)}.` : "";
+  const close = likeYou && isClose(step, answer.everyone) ? `Much the same as for everyone: ${sayFigure(answer.everyone)}.` : "";
+  const compare = likeYou ? close || `Of everyone who had ${newJoint}, it was ${sayFigure(answer.everyone)}.` : "";
   const missing = answer.regions.leftOut.length > 0 ? regions : "";
   return {
     number,
@@ -110,6 +112,7 @@ export function sayAnswer(question, answer) {
     unused,
     range,
     everyone,
+    close,
     regions,
     // The note can be about other people. Between two sentences about these, it would mix them up.
     aloud: [sentence, ...others.map(({ text }) => text), still, from, unused, range, compare, note, missing].filter(Boolean).join(" "),
@@ -120,15 +123,16 @@ export function sayAnswer(question, answer) {
  * "12 of 100 could" sounds as if the other 88 could not. So the others are never left to guesswork:
  * the catalogue has a sentence for each group of them. Without one, their answers have to do.
  */
-function sayOthers(question, { levels, hundred }) {
-  return othersOf(question).map((group) => {
-    const positions = group.levels.map((level) => question.levels.indexOf(level));
-    const inGroup = (numbers) => positions.reduce((sum, i) => sum + numbers[i], 0);
-    const of100 = inGroup(hundred);
-    const text = group.text ?? `{n} answered ${positions.map((i) => `"${question.answers[i]}"`).join(" or ")}.`;
-    return { of100, text: inGroup(levels) > 0 ? capital(text.replace("{n}", inFull(of100))) : "" };
+function sayOthers(question, step) {
+  return othersOf(question).map((group, i) => {
+    const { people, of100 } = step.others[i];
+    const text = group.text ?? `{n} answered ${answersAt(question, group.levels)}.`;
+    return { of100, text: people > 0 ? capital(text.replace("{n}", inFull(of100))) : "" };
   });
 }
+
+/** Answers as people read them on the form: '"With a little difficulty" or "Yes, easily"'. */
+const answersAt = ({ levels, answers }, some) => list(some.map((level) => `"${answers[levels.indexOf(level)]}"`), "or");
 
 /**
  * How many did better or worse than before their own operation: "42 of 100 found it easier than before
@@ -159,6 +163,12 @@ function sayStill({ counted, can }, { match, share }) {
   return can.startsWith("could ")
     ? `You can do this now. Of 100 people like you, ${kept} still could, and ${lost} could not, or not as easily.`
     : `This is already true for you. Of 100 people like you, it was still true for ${kept}, and no longer for ${lost}.`;
+}
+
+/** Whether two figures say the same. In a small group chance alone moves the figure by more, so there nobody can tell. */
+function isClose({ share, low, high }, everyone) {
+  const canTell = share - low <= 0.1 && high - share <= 0.1;
+  return canTell && Math.abs(ofHundred(share) - ofHundred(everyone.share)) <= 2;
 }
 
 /** Whom the figure was counted from, in pieces. */
