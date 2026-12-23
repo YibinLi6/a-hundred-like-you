@@ -15,7 +15,7 @@ import { originsOf } from "../../tools/origins.mjs";
 const STAND_IN = `
 import { existsSync, writeFileSync } from "node:fs";
 const [address, ...options] = process.argv.slice(2);
-if (options.join() !== "--local-site,--json") throw new Error("other options than the ones for a site on this computer");
+if (options.join() !== (new URL(address).protocol === "http:" ? "--local-site,--json" : "--json")) throw new Error("not the options for this address: " + options);
 const seen = process.env.TMPDIR + "/" + new URL(address).pathname.replaceAll("/", "") + ".txt";
 if (process.env.TEMP !== process.env.TMPDIR || process.env.TMP !== process.env.TMPDIR) throw new Error("not one folder for everything");
 const isFirst = !existsSync(seen);
@@ -25,6 +25,7 @@ const reports = {
   "/bad/": { result: "FAIL", retry: false, summary: "Result: FAIL (M2 manifest.cors)", checks: [
     { code: "M1", id: "manifest.found", status: "pass", findings: [{ status: "pass", message: "There it is." }] },
     { code: "M2", id: "manifest.cors", status: "fail", findings: [{ status: "info", message: "Just so you know." }, { status: "fail", message: "Other sites cannot read it." }] }] },
+  "/plain/": { result: "PASS", retry: false, summary: "Result: PASS. 1 warning.", checks: [{ code: "S2", id: "site.https", status: "warn", findings: [{ status: "warn", message: "Not over https." }] }] },
   "/busy/": isFirst ? { result: "FAIL", retry: true, summary: "Result: FAIL (Chrome did not answer)", checks: [] } : { result: "PASS", retry: false, summary: "", checks: [] },
   "/down/": { result: "FAIL", retry: true, summary: "Result: FAIL (the site did not answer)", checks: [] },
 };
@@ -54,6 +55,18 @@ test("every website gets one line, and a failure is told in the check's own word
     "FAIL  http://localhost:1/down/  The down one\n      Result: FAIL (the site did not answer)",
     "PASS  http://localhost:1/busy/  The busy one",
     "PASS  http://localhost:1/good/  The good one",
+  ]);
+});
+
+test("online the check knows that it isn't on this computer, and no warning is let through", async () => {
+  const online = (name) => ({ name: `The ${name} one`, url: `https://example.org/${name}/` }), lines = [];
+  const print = (line) => lines.push(line);
+  assert.equal(await new Checks(home, { check, isLive: true }).run([online("good"), online("plain")], { atOnce: 1, print }), 1);
+  assert.equal(await new Checks(home, { check }).run([site("plain")], { print }), 1, "on this computer every address is http");
+  assert.deepEqual(lines, [
+    "PASS  https://example.org/good/  The good one",
+    "FAIL  https://example.org/plain/  The plain one\n      Result: PASS. 1 warning.\n      S2 site.https: Not over https.",
+    "PASS  http://localhost:1/plain/  The plain one",
   ]);
 });
 
