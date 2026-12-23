@@ -27,9 +27,15 @@ test("the list is what the rules make of the register", async () => {
   assert.deepEqual(deskList(await readJson(inRoot("data", "hospitals.json"))), desks, 'run "node tools/desk-names.mjs"');
 });
 
-test("249 desks, each with a code and a name of its own", () => {
-  assert.equal(desks.length, 249);
-  for (const key of ["code", "name"]) assert.equal(new Set(desks.map((desk) => desk[key].toLowerCase())).size, 249, key);
+test("every desk has a code and a name of its own", () => {
+  for (const key of ["code", "name"]) assert.equal(new Set(desks.map((desk) => desk[key].toLowerCase())).size, desks.length, key);
+});
+
+test("two desks whose hospitals are one organisation by now say so, each about the other", () => {
+  const desk = (code) => desks.find((one) => one.code === code);
+  for (const [gone, now] of [["RVY", "RBN"], ["RVJ", "RA7"]]) {
+    assert.ok(desk(gone).note.includes(desk(now).name) && desk(now).note.includes(desk(gone).name), `${gone} and ${now}`);
+  }
 });
 
 test("every desk has a proper name, a town, a region and a place in England", () => {

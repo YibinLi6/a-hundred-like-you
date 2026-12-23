@@ -2,9 +2,21 @@ import { readFile } from "node:fs/promises";
 import { parseCsv } from "../kit/lib/csv.js";
 import { inRoot, readJson, sha256 } from "./files.mjs";
 
-/** The four files from NHS England as sheets for counting, with first-time operations only. */
+/**
+ * What tools/sources.json says, and which years that makes.
+ *
+ * :return: { files, publisher, licence, releasePage, years, from, to }, such as ["2022-23", "2023-24"],
+ *   "April 2022" and "March 2024" for the last three
+ */
+export async function sources() {
+  const list = await readJson(inRoot("tools", "sources.json"));
+  const years = [...new Set(list.files.map(({ year }) => year))].sort();
+  return { ...list, years, from: `April ${years[0].slice(0, 4)}`, to: `March 20${years.at(-1).slice(5)}` };
+}
+
+/** The files from NHS England as sheets for counting, with first-time operations only. */
 export async function firstOperations(catalogue) {
-  const { files } = await readJson(inRoot("tools", "sources.json"));
+  const { files } = await sources();
   return Promise.all(files.map(async ({ file, joint, year, sha256: expected }) => {
     const sheet = parseCsv(await readRecords(file, expected));
     const { column, keep } = catalogue.rows;

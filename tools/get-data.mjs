@@ -1,4 +1,5 @@
-// Downloads the four files from NHS England that everything here is counted from, into data/raw/.
+// Downloads the files from NHS England that everything here is counted from, into data/raw/.
+// tools/sources.json lists them. A new year is two more entries there.
 //
 //   node tools/get-data.mjs
 //
@@ -7,7 +8,8 @@
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { inRoot, isStarted, readJson, sha256, writeWhole } from "./files.mjs";
+import { inRoot, isStarted, sha256, writeWhole } from "./files.mjs";
+import { sources } from "./records.mjs";
 
 /**
  * :param files: what to fetch, each { file, url, sha256 }
@@ -50,7 +52,7 @@ async function download(url) {
 }
 
 if (isStarted(import.meta)) {
-  const { files, publisher, licence } = await readJson(inRoot("tools", "sources.json"));
+  const { files, publisher, licence } = await sources();
   const problems = await getData({ files, folder: inRoot("data", "raw") });
   for (const { file, problem } of problems) console.error(`\n${file}: ${problem}`);
   if (problems.length > 0) process.exitCode = 1;

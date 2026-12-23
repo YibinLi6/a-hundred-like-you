@@ -16,6 +16,7 @@ const BY_HAND = {
   NQM01: "Orthopaedics and Spine Specialist Hospital",
   NT206: "Nuffield Health Bristol Hospital",
   NT314: "Spire London East Hospital",
+  NVG01: "Fairfield Independent Hospital",
   NXM01: "The Horder Centre",
   RCX: "The Queen Elizabeth Hospital King's Lynn NHS Foundation Trust",
 };
