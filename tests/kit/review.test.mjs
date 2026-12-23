@@ -96,6 +96,8 @@ test("1: one key written in two ways, a name with an invisible sign, and false h
     "no point on the curve": [({ desks }) => { desks[1].sign = `B${"A".repeat(86)}`; }, /says "sign": .*That has to be a public key/],
     "a second north clinic": [({ desks }) => { desks[1].name = "north\u200b clinic"; }, /says "name": "north\\u\{200b\} clinic"\. That has to be a name/],
     "a made-up one with the name of a real one": [({ desks }) => { desks[1].name = "North clinic"; }, /North clinic \(SOUTH\) and north clinic \(NORTH\) have the same name/],
+    "the same name in wide letters": [({ desks }) => { desks[1].name = "\uff4eorth clinic"; }, /orth clinic \(SOUTH\) and north clinic \(NORTH\) have the same name/],
+    "the same name with another accent": [({ desks }) => { desks[1].name = "Clinique \u00c9toile"; desks[2].name = "Clinique E\u0301toile"; }, /toile \(WEST\) and Clinique .toile \(SOUTH\) have the same name/],
     "a region's name that turns around": [(list) => { list.name = "Eye\u202e clinics"; }, /The roster says "name"/],
     "an id with a path in it": [(list) => { list.id = "../eyes"; }, /The roster says "id"/],
     "an edition without its random part": [(list) => { list.epoch = "2027-spring"; }, /The roster says "epoch"/],

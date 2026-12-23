@@ -55,8 +55,8 @@ const print = (lines) => console.log(lines.map(printable).join("\n"));
 
 function readTraits(question, pairs) {
   return Object.fromEntries(pairs.map((pair) => {
-    const [name, value] = pair.split("=");
-    if (value !== undefined && question.traits.includes(name)) return [name, value];
+    const [, name, value] = pair.match(/^(.*?)=(.*)$/s) ?? [];
+    if (question.traits.includes(name)) return [name, value];
     const possible = question.traits.map((trait) => `${trait}=...`).join(", ");
     throw new PlainError(`"${pair}" does not fit this question. ${possible ? `It can be asked with ${possible}` : "It has no traits, so leave --with out."}`);
   }));

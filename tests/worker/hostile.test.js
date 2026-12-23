@@ -2,7 +2,9 @@
 
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { request } from "node:http";
 import test from "node:test";
+import { serveRelay } from "../../worker/dev.mjs";
 import { findsKey } from "../../worker/src/keys.js";
 import { GEMMA, ORIGIN, RELAY, SYSTEM, ask, makeEnv, post } from "./fake.js";
 import worker from "../../worker/src/index.js";
@@ -166,6 +168,21 @@ test("malformed requests", async () => {
   ];
   for (const change of bad) await refused((env) => post(env, ask("hi", change)));
   for (const model of ["gpt-4o", "@cf/moonshotai/kimi-k2.7-code", undefined]) await refused((env) => post(env, ask("hi", { model })));
+});
+
+test("a request that no browser can send doesn't end the relay on this computer", async () => {
+  const server = await serveRelay({ port: 0 });
+  const statusOf = (path, method = "GET") => new Promise((resolve, reject) => {
+    request({ host: "127.0.0.1", port: server.address().port, path, method, signal: AbortSignal.timeout(5000) }, (response) => resolve(response.resume().statusCode)).on("error", reject).end();
+  });
+  try {
+    assert.equal(await statusOf("//"), 400);
+    assert.equal(await statusOf("/health", "TRACE"), 400);
+    assert.equal(await statusOf("/health"), 200);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
 });
 
 test("only requests that look like our agents'", async () => {

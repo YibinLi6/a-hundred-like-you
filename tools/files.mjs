@@ -119,7 +119,7 @@ export async function alone(lockFile, work) {
     wasEmpty = owner === "";
     if (!isNew && !isAtWork(Number(owner), lockFile)) await rm(lockFile, { force: true });
     else if (owner && !told) {
-      console.log(`Waiting for another build (process ${owner}) to finish.`);
+      console.log(`Waiting for another build (process ${owner}) to finish. If there is none, delete ${lockFile}`);
       told = true;
     }
     // Also after taking an old lock away: others may have seen the same one, and take it away too.

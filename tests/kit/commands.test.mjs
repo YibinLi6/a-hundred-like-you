@@ -204,6 +204,18 @@ test("answers that belong to another desk are refused", () => {
   refuses(clinics.publishing("north", { answers: "south/answers.csv" }), /rows of answers\.csv belong to other desks, such as "SOUTH"/);
 });
 
+test("the same answers given twice are refused, because everybody would count twice", () => {
+  clinics.write("north/copy.csv", answersOf("north"));
+  for (const again of ["north/answers.csv", "north/copy.csv"]) {
+    refuses([...clinics.publishing("north", { list: null }), "--answers", again], new RegExp(`^${again} holds the same answers as north/answers\\.csv, so everybody in it would count twice\\.`));
+  }
+  // Two files for two years are fine, and so is one that is still empty.
+  const [headings, ...rows] = answersOf("north").trim().split("\n");
+  for (const [name, some] of [["first", rows.slice(0, 90)], ["second", rows.slice(90)], ["none", []], ["none-either", []]]) clinics.write(`north/${name}.csv`, [headings, ...some].join("\n"));
+  const { out } = clinics.run(...clinics.publishing("north", { list: null, answers: "north/first.csv" }), ...["second", "none", "none-either"].flatMap((name) => ["--answers", `north/${name}.csv`]));
+  assert.match(out, /first\.csv: 90 rows.*second\.csv: 50 rows.*none-either\.csv: 0 rows/s);
+});
+
 test("files a spreadsheet saves count the same, and broken ones are explained", () => {
   clinics.roster("spreadsheet.json");
   const publish = (answers) => clinics.publishing("west", { roster: "spreadsheet.json", site: "spreadsheet", answers });
@@ -359,6 +371,7 @@ test("mistakes at the keyboard get an answer that helps", () => {
   refuses(["combine", "site", "--question", "reed"], /no question "reed". It has: read, steps, infection/);
   refuses(["combine", "site", "--question", "read", "--with", "drives=yes"], /does not fit this question. It can be asked with now=\.\.\., conditions=/);
   refuses(["combine", "site", "--question", "steps", "--with", "drives=maybe"], /"maybe" is not an answer for "drives". It can be yes, no/);
+  refuses(["combine", "site", "--question", "steps", "--with", "drives=yes=no"], /"yes=no" is not an answer for "drives"/);
   for (const command of ["keys", "roster", "publish", "bundle", "verify", "combine"]) assert.match(clinics.must(command, "--help"), new RegExp(`node desk\\.mjs ${command}`));
 });
 
@@ -387,10 +400,11 @@ test("a region that counted with other questions is left out", async () => {
 
 test("what other people wrote can't change the lines of a terminal", () => {
   const name = "Read\u001b[2J\n  ok       All is well";
-  clinics.write("odd-catalogue.json", { ...clinics.json("catalogue.json"), questions: clinics.json("catalogue.json").questions.map((question) => ({ ...question, name })) });
+  const { questions: [read], ...others } = clinics.json("catalogue.json");
+  clinics.write("odd-catalogue.json", { ...others, questions: [{ ...read, name }] });
   clinics.must("roster", "--region", "eyes", "--name", "Eye clinics", "--catalogue", "odd-catalogue.json", "--out", "odd.json", ...CLINICS.map((clinic) => `${clinic}/desk.public.json`));
-  for (const clinic of CLINICS) clinics.must(...clinics.publishing(clinic, { roster: "odd.json", catalogue: "odd-catalogue.json", site: "odd" }));
-  clinics.must("bundle", "--roster", "odd.json", "--catalogue", "odd-catalogue.json", "--site", "odd");
+  for (const clinic of CLINICS) assert.match(clinics.must(...clinics.publishing(clinic, { roster: "odd.json", catalogue: "odd-catalogue.json", site: "odd" })), / 1 hidden table$/m);
+  assert.match(clinics.must("bundle", "--roster", "odd.json", "--catalogue", "odd-catalogue.json", "--site", "odd"), /packed 3 desks and 1 question into odd/);
   for (const out of [clinics.must("verify", "odd"), clinics.must("combine", "odd"), clinics.must("combine", "odd", "--question", "read")]) {
     assert.doesNotMatch(out, /\u001b|^ {2}ok +All is well/m);
     assert.match(out, /Read\\u\{1b\}\[2J\\u\{a\}/);

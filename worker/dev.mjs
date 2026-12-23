@@ -9,6 +9,7 @@
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { parseArgs } from "node:util";
+import { isStarted } from "../tools/files.mjs";
 import relay from "./src/index.js";
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
@@ -35,12 +36,8 @@ export function serveRelay({ port = 8290, origin = "http://localhost:8100", mode
     MODEL_TIMEOUT_MS: String(timeout),
   };
   const server = createServer(async (incoming, outgoing) => {
-    const hasBody = incoming.method !== "GET" && incoming.method !== "HEAD";
-    const request = new Request(new URL(incoming.url, `http://localhost:${port}`), {
-      method: incoming.method,
-      headers: Object.entries(incoming.headers).flatMap(([name, value]) => [value].flat().map((one) => [name, one])),
-      ...(hasBody ? { body: Readable.toWeb(incoming), duplex: "half" } : {}),
-    });
+    const request = requestFrom(incoming, port);
+    if (!request) return outgoing.writeHead(400).end();
     const response = await relay.fetch(request, env);
     outgoing.writeHead(response.status, Object.fromEntries(response.headers));
     if (!response.body) return outgoing.end();
@@ -56,7 +53,21 @@ export function serveRelay({ port = 8290, origin = "http://localhost:8100", mode
   });
 }
 
-if (import.meta.filename === process.argv[1]) {
+/** The request as Cloudflare would hand it to the relay, or null if it is one that no browser can send. */
+function requestFrom(incoming, port) {
+  const hasBody = incoming.method !== "GET" && incoming.method !== "HEAD";
+  try {
+    return new Request(new URL(incoming.url, `http://localhost:${port}`), {
+      method: incoming.method,
+      headers: Object.entries(incoming.headers).flatMap(([name, value]) => [value].flat().map((one) => [name, one])),
+      ...(hasBody ? { body: Readable.toWeb(incoming), duplex: "half" } : {}),
+    });
+  } catch { // such as TRACE, or "//" as the address
+    return null;
+  }
+}
+
+if (isStarted(import.meta)) {
   const { values } = parseArgs({ options: {
     "model-url": { type: "string" }, port: { type: "string" }, origin: { type: "string" }, timeout: { type: "string" },
   } });

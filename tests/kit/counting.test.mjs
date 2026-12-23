@@ -132,7 +132,7 @@ test("with noise the likely range is wide enough", async () => {
   const layout = layoutOf(CATALOGUE, { ...WALK, traits: ["now"] });
   const rounds = 1500;
   const noise = 12;
-  const shares = await noiseShare(noise, 1, new Uint8Array(32).fill(3), { epoch: "test", catalogue: "test" }, "walk", layout.size * rounds);
+  const shares = await noiseShare(noise, 1, new Uint8Array(32).fill(3), { epoch: "test", roster: "test" }, "walk", layout.size * rounds);
   let state = 1;
   const random = () => { state = (state * 48_271) % 2_147_483_647; return state / 2_147_483_647; };
   let [inside, tooNarrow] = [0, 0];

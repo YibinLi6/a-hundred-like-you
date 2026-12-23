@@ -23,17 +23,22 @@ const MOST_TO_LIST = 12;
  */
 export async function readAnswers(answers, catalogue, code) {
   const joints = [...new Set(catalogue.questions.map(({ joint }) => joint).filter(Boolean))];
-  return Promise.all(answers.map(async (answer) => {
+  const sheets = await Promise.all(answers.map(async (answer) => {
     const joint = joints.find((name) => answer.startsWith(`${name}=`));
     if (joints.length > 0 && !joint) {
       throw new PlainError(`This catalogue asks about ${joints.join(" and ")}. Say what ${answer} holds, such as --answers ${joints[0]}=${answer}`);
     }
-    const file = joint ? answer.slice(joint.length + 1) : answer;
-    const whole = { name: path.basename(file), joint, ...parseCsv(await readText(file, "The file with the answers")) };
+    const file = joint ? answer.slice(joint.length + 1) : answer, text = await readText(file, "The file with the answers");
+    const whole = { name: path.basename(file), file, text, joint, ...parseCsv(text) };
     const sheet = rowsToCount(catalogue, whole, code);
     const questions = catalogue.questions.filter((question) => question.joint === joint && !leavesOut(question, code));
     return { ...sheet, read: whole.rows.length, asked: catalogue.rows, unknown: unknownAnswers(catalogue, questions, sheet), noYes: missingYes(catalogue, questions, sheet) };
   }));
+  sheets.forEach(({ file, text, joint, read }, i) => {
+    const earlier = sheets.slice(0, i).find((sheet) => sheet.joint === joint && sheet.text === text);
+    if (earlier && read > 0) throw new PlainError(`${file} holds the same answers as ${earlier.file}, so everybody in it would count twice. Give each file once.`);
+  });
+  return sheets;
 }
 
 /** Stops if so many answers are unknown that the figures would not say any more what people said. */
