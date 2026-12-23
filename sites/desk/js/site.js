@@ -8,14 +8,16 @@ import { aboutDesk, asksAboutPeople, NO_VERDICT, openOutcome, outcomeAction, que
 const ALL = "A Hundred Like You";
 const NOT_LOADED = "The part of this desk that reads your words could not be loaded. Check your connection, then load the page again.";
 
-// Only a question needs these, and the page has enough to load without them. So they come when
+// What reads a question and answers it. The page has enough to load without it, so it comes when
 // somebody turns to the desk.
-let some = null;
-const forSome = () => (some ??= Promise.all([import("./about-some.js"), import("./together.js")]).then(([about, together]) => ({ ...about, ...together })));
+let reading = null;
+const toRead = () => (reading ??= Promise.all([import("../agents/words.js"), import("./about-some.js"), import("./together.js")])
+  .then(([words, about, together]) => ({ ...words, ...about, ...together })));
 
 /**
  * Besides everything Agents offers:
- * outcome   what the desk knows: { code, name, statement, catalogue, words, figures }
+ * outcome   what the desk knows: { code, name, statement, catalogue, figures }, and `words` once
+ *           somebody has asked something
  * shown     the ids of the questions the last answer is about; event "shown" when that changes
  *
  * A question about some of the people here comes as the event "some", with what aboutSome returned as
@@ -30,7 +32,7 @@ export class OutcomeDesk extends Agents {
   static async open({ base = new URL("./", document.baseURI).href, main } = {}) {
     const outcome = openOutcome(base);
     let desk = null;
-    const actions = [outcomeAction({ outcome: () => outcome, found: (ids) => desk.show(ids) })];
+    const actions = [outcomeAction({ outcome: () => desk.#read().then(() => outcome), found: (ids) => desk.show(ids) })];
     let asked = "", known = null;
     desk = new OutcomeDesk({
       base,
@@ -64,7 +66,7 @@ export class OutcomeDesk extends Agents {
   }
 
   start() {
-    forSome().catch(() => {}); // it is said when somebody asks something
+    toRead().catch(() => {}); // it is said when somebody asks something
     return super.start();
   }
 
@@ -103,10 +105,20 @@ export class OutcomeDesk extends Agents {
     return isOurs ? null : notOurs(aboutDesk(this.outcome), this.language);
   }
 
+  // Gives the desk its words, and returns everything that needs them.
+  async #read() {
+    const parts = await toRead();
+    this.outcome.words ??= new parts.Words(this.outcome.catalogue);
+    return parts;
+  }
+
   // What the desk says without an AI, or null. Asked twice about one message, it says the same: when an
   // AI fails halfway, nobody should have to decide again what may be sent.
   #byItself(typed) {
-    this.#said ??= this.outcome.words.learn(typed).then(() => this.#aboutItself(typed) ?? this.#aboutSome(typed));
+    this.#said ??= this.#read().then(async (parts) => {
+      await this.outcome.words.learn(typed);
+      return this.#aboutItself(typed) ?? this.#aboutSome(typed, parts);
+    }, () => NOT_LOADED); // Without them the figure for everybody would look like the answer to anything.
     return this.#said;
   }
 
@@ -118,9 +130,7 @@ export class OutcomeDesk extends Agents {
   }
 
   // About women, people with a disability, people over 80. Or null.
-  async #aboutSome(typed) {
-    const parts = await forSome().catch(() => null);
-    if (!parts) return NOT_LOADED; // without them the figure for everybody would look like the answer
+  async #aboutSome(typed, parts) {
     const plan = await parts.aboutSome(this.outcome, typed);
     if (!plan) return null;
     this.#some = { plan, state: "said" };

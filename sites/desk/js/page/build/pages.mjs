@@ -22,7 +22,7 @@ const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 
 /** Takes what tools/build.mjs hands to a region's build. */
 export async function writePages({ out, root, origins, region, catalogue, facts, desks: all }) {
-  const main = origins.main;
+  const { main, source } = origins;
   const { do_not_compare: notCompared, maybe_lower_because_of_the_form: otherForms } = await readJson(path.join(root, "research", "results", "hospital_limits.json"));
   const beside = await countUsual(catalogue, Object.keys(notCompared)), operated = await countOperated(root);
   const desks = await Promise.all(region.desks.map(async (desk) => {
@@ -46,7 +46,7 @@ export async function writePages({ out, root, origins, region, catalogue, facts,
     const usual = jsonText(desk.usual);
     pinned.set(desk.code, await sha256(toBytes(usual)));
     await writeFile(path.join(out, desk.folder, "usual.json"), usual);
-    await writeFile(path.join(out, desk.folder, "index.html"), fill(page, deskPage({ desk, region, catalogue, facts, all: beside.all, main })));
+    await writeFile(path.join(out, desk.folder, "index.html"), fill(page, deskPage({ desk, region, catalogue, facts, all: beside.all, main, source })));
   }));
   const list = await readJson(path.join(region.data, "region.json"));
   list.desks = list.desks.map((entry) => ({ ...entry, extra: { "usual.json": pinned.get(entry.code) } }));

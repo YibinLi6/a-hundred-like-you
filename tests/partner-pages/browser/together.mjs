@@ -180,12 +180,25 @@ describe("all desks together answer for people that one desk can't speak for", F
     assert.equal(await page.locator(".together").count(), 0);
   }));
 
-  test("a desk that could not load all of its parts says so, instead of giving everybody's figure as the answer", () => visit(LARGE, WIDE, async (page) => {
-    await page.route("**/js/about-some.js", (route) => route.fulfill({ contentType: "text/javascript", body: "export {" }));
-    await ask(page, "How many women with a disability could kneel?");
-    await hear(page, "The part of this desk that reads your words could not be loaded. Check your connection, then load the page again.");
-    assert.equal(await page.evaluate(() => location.hash), "", "it leads to no figure");
+  test("what reads a question comes as soon as somebody turns to the box", () => visit(LARGE, WIDE, async (page) => {
+    const asked = [];
+    page.on("request", (request) => asked.push(new URL(request.url()).pathname));
+    await page.reload({ waitUntil: "networkidle" });
+    const read = ["/agents/words.js", "/js/about-some.js", "/js/together.js"], come = () => read.filter((file) => asked.includes(file));
+    assert.deepEqual(come(), [], "nobody has asked anything yet");
+    await page.locator("[data-agent-check=input]").focus();
+    await page.waitForLoadState("networkidle");
+    assert.deepEqual(come(), read);
   }));
+
+  for (const part of ["js/about-some.js", "agents/words.js"]) {
+    test(`a desk without its ${part} says so, instead of giving everybody's figure as the answer`, () => visit(LARGE, WIDE, async (page) => {
+      await page.route(`**/${part}`, (route) => route.fulfill({ contentType: "text/javascript", body: "export {" }));
+      await ask(page, "How many women with a disability could kneel?");
+      await hear(page, "The part of this desk that reads your words could not be loaded. Check your connection, then load the page again.");
+      assert.equal(await page.evaluate(() => location.hash), "", "it leads to no figure");
+    }));
+  }
 
   test("stopped halfway, nothing comes any more", () => visit(LARGE, WIDE, async (page) => {
     let go;
