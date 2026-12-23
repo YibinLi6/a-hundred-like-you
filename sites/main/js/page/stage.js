@@ -176,7 +176,6 @@ export class Stage {
     if (!place) return;
     this.#watch.observe(place);
     this.fit();
-    queueMicrotask(() => this.fit()); // some scenes write their words after this, and nobody may stand behind them for a moment
   }
 
   /** Words with `data-gap` in the middle of the people's place: from where to where these leave it free. */
