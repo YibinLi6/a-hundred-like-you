@@ -51,6 +51,19 @@ node example/run.mjs
 Three eye clinics make their keys, publish their answers and get added up. The script shows every
 command it runs. The clinics do not exist, and all answers are made up.
 
+**The kit does not care what is asked.** To show that, here are real answers to a questionnaire about
+varicose veins, published by NHS Digital, which is now part of NHS England. They are old: the operations
+were from April 2010 to March 2011. The ten hospitals with the most answers in the file play the desks.
+This is the last line of the output:
+
+```console
+$ node examples/veins/run.mjs
+  now=4      59 of 100          94 of 160 people   likely range 51 to 67
+```
+
+`now=4` stands for people whose veins had kept them from all sport, hobbies and social life. 59 of 100 of
+them were not held back any more after the operation.
+
 ## From a CSV to a published region
 
 A region is a group of at least three desks that are added up together. In real life each clinic
@@ -452,4 +465,11 @@ only to try things out. Whoever runs the page could keep a copy of the keys.
 
 ## Licence
 
-Apache License 2.0, see [LICENSE](LICENSE). The example data is made up and free to use.
+Apache License 2.0, see [LICENSE](LICENSE). The answers of the eye clinics are made up and free to use.
+
+`examples/veins` contains information from NHS Digital, now part of NHS England, licensed under the
+current version of the [Open Government
+Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/). It is the file "2010/11
+Finalised varicose vein patient-level data" from [this
+page](https://www.data.gov.uk/dataset/684bc07b-ff17-4f3d-8560-a52f52216353/finalised_patient_reported_outcome_measures_proms_in_england),
+unchanged.
