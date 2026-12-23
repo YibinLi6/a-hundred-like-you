@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import files from "node:fs/promises";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -62,6 +64,39 @@ test("a lock that was made this moment is still empty, and is left alone", async
   rmSync(lock);
   await mine;
   assert.equal(isMine, true);
+});
+
+/** Lets the next tries to make a lock fail with this error. */
+function refuse(t, code, times) {
+  const { writeFile } = files;
+  t.after(syncBuiltinESMExports);
+  t.mock.method(files, "writeFile", async (...how) => {
+    if (times-- > 0) throw Object.assign(new Error(code), { code });
+    return writeFile(...how);
+  });
+  syncBuiltinESMExports();
+}
+
+test("a lock that Windows is taking away at this moment is asked for again", async (t) => {
+  refuse(t, "EPERM", 2);
+  assert.equal(await alone(lockCalled("going"), async () => "done"), "done");
+});
+
+test("where nobody may write, the wait for a lock ends", async (t) => {
+  refuse(t, "EPERM", Infinity);
+  await assert.rejects(alone(lockCalled("refused"), async () => "done"), { code: "EPERM" });
+});
+
+test("a lock that went away and was made again is a new one", async (t) => {
+  const lock = lockCalled("again");
+  refuse(t, "EEXIST", 1); // and when we look whose it is, it is gone
+  const mine = alone(lock, async () => "done");
+  await wait(100);
+  writeFileSync(lock, ""); // another process makes one, and is about to write its number into it
+  await wait(400);
+  assert.ok(existsSync(lock));
+  rmSync(lock);
+  assert.equal(await mine, "done");
 });
 
 test("a tool notices that it was started, also through a link, and only then", () => {
