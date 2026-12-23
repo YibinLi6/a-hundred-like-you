@@ -54,7 +54,8 @@ export async function filesIn(folder) {
 
 /**
  * Makes a folder hold exactly the files of the given folders, and touches only what differs. A
- * server can go on serving it meanwhile, and a second build of the same thing takes a moment.
+ * server can go on serving it meanwhile, and a second build of the same thing takes a moment. If two
+ * of the folders have the same file, the later one counts.
  *
  * :return: { files, changed }, how many files there are and how many were new or different
  */

@@ -21,7 +21,7 @@ const grouped = (number) => number.toLocaleString("en-GB");
 export const called = (region) => (["London", "Yorkshire and the Humber"].includes(region) ? region : `the ${region}`);
 
 /** "between April 2022 and March 2025" */
-export const inTheseYears = (facts) => `between ${facts["years-from"].text} and ${facts["years-to"].text}`;
+export const inTheseYears = (facts) => bound(`between ${facts["years-from"].text} and ${facts["years-to"].text}`);
 
 /**
  * What the page of one desk shows, by the places in index.html.
@@ -93,7 +93,7 @@ function lead(desk, facts) {
     : html`<p class="t-lead">People operated on here told the NHS what they could do before the operation, and again about six months after.</p>
     <p class="t-lead">The records hold fewer than 30 people with a new knee and fewer than 30 with a new hip, ${outOf} ${TOO_FEW}</p>`;
   return html`${said}
-    ${desk.note && html`<p>${desk.note}</p>`}`;
+    ${desk.note && html`<p>${bound(desk.note)}</p>`}`;
 }
 
 function jointPart({ joint, desk, catalogue, facts }) {

@@ -7,6 +7,7 @@ import { fill, html } from "../../../../desk/js/page/build/html.mjs";
 import { writeNotes } from "../../../../evidence/js/page/build/notes.mjs";
 import { callPart, cardPart, pictureOf, signsPart } from "./cards.mjs";
 import { drawFigures, peopleFile } from "./figures.mjs";
+import { bound, dayOf } from "./words.mjs";
 
 /**
  * The stages in their order, by the word the cards have in `when`, and how the person walks by then.
@@ -21,7 +22,6 @@ const STAGES = [
   { when: "later", name: "Later", note: "It can take several months", pose: "walkDog" },
 ];
 const idOf = ({ when }) => when.replaceAll(" ", "-");
-const day = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 export async function writePage({ out, origins, facts }) {
   const at = (name) => new URL(`../../../${name}`, import.meta.url);
@@ -36,10 +36,10 @@ export async function writePage({ out, origins, facts }) {
     desks: facts.desks.text,
     figures: sheet,
     call: callPart(urgent),
-    weeks: STAGES.map((stage) => html`<li><a href="#${idOf(stage)}">${onLine(stage.pose)}<b class="t-label">${stage.name}</b><span>${stage.note}</span></a></li>`),
+    weeks: STAGES.map((stage) => html`<li><a href="#${idOf(stage)}">${onLine(stage.pose)}<b class="t-label">${bound(stage.name)}</b><span>${stage.note}</span></a></li>`),
     stages: STAGES.map((stage, step) => html`<section class="stage" id="${idOf(stage)}" aria-labelledby="${idOf(stage)}-title" style="--step:${step};--long:${stage.name.length}">
     <div class="line">${onLine(stage.pose)}</div>
-    <h2 class="t-title" id="${idOf(stage)}-title" tabindex="-1">${stage.name}</h2>
+    <h2 class="t-title" id="${idOf(stage)}-title" tabindex="-1">${bound(stage.name)}</h2>
     ${cards.filter(({ when }) => when === stage.when).map((card) => cardPart(card, onCard(pictureOf(card))))}
   </section>
   `),
@@ -61,6 +61,6 @@ function whose(cards) {
   const names = [...times].sort(([, a], [, b]) => b - a).map(([name]) => name);
   return {
     whose: `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`,
-    checked: day(cards.map(({ checked }) => checked).sort()[0]),
+    checked: dayOf(cards.map(({ checked }) => checked).sort()[0]),
   };
 }

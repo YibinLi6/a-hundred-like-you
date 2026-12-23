@@ -6,7 +6,7 @@ import { Words } from "../agents/words.js";
 
 const NOT_ASKED = "Nobody was asked about this.";
 /** To "Is this hospital any good?" The same words stand in agents/desk.hocon. */
-const NO_VERDICT = "This desk can't say that. It has what people answered, and a difference can also come from who is operated on here, and from who answered.";
+const NO_VERDICT = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";
 /** Goes with every word about answers that were recorded wrongly. */
 const RECORDS_ONLY = "This is about the records. It says nothing about care.";
 
@@ -38,7 +38,7 @@ const IN_GENERAL = new Set(contentWords(`
 `));
 
 // Asking whether the hospital, its care or its surgeons are good. No figure here answers that.
-const JUDGES = /\b(good|bad|better|best|worse|worst|safer?|safest|excellent|quality|reputation|recommend\w*|trustworthy|skilled|experienced|competent|rated|known for|(can|could|should|do) (i|we|you) trust)\b/;
+const JUDGES = /\b(good|bad|better|best|worse|worst|safer?|safest|excellent|quality|reputation|recommend\w*|trustworthy|skilled|experienced|competent|rated|known for|(can|could|should|do) (i|we|you) trust|(would|should) (i|we|you) (go|choose|pick))\b/;
 const THE_CARE = /\b(hospitals?|clinics?|surgeons?|doctors?|consultants?|nurses?|staff|care)\b/;
 const HOW_IT_WENT = /\b(people|patients|results?)\b/;
 
@@ -46,6 +46,9 @@ function asksForVerdict(text) {
   const words = text.toLowerCase();
   return JUDGES.test(words) && THE_CARE.test(words) && !HOW_IT_WENT.test(words);
 }
+
+/** What to say when no question here comes close to a request. */
+export const sayNone = (about) => (asksForVerdict(about) ? NO_VERDICT : NOT_ASKED);
 
 /**
  * What a request is about: { ids, asked }. asked is false when nobody was asked about it, and
@@ -110,7 +113,7 @@ export function outcomeAction({ outcome, found = () => {}, share = false, mainPa
       const desk = await outcome();
       const { ids, asked } = questionsFor(desk, about, joint === "not said" ? undefined : joint);
       found(ids);
-      if (!ids.length) return { found: false, report: asksForVerdict(about) ? NO_VERDICT : NOT_ASKED };
+      if (!ids.length) return { found: false, report: sayNone(about) };
       const tell = share && callerOrigin !== mainPage ? tellOthers : tellOurs;
       return {
         found: true,

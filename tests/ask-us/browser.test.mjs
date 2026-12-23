@@ -5,9 +5,10 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { PERIOD } from "../../shared/count/say.js";
 import { NEEDS_DATA } from "../count/world.mjs";
+import { openSites } from "../sites.mjs";
 import { ask, openCaller } from "./helpers/caller.mjs";
 import { useScript } from "./helpers/script.mjs";
-import { openBrowser, openExample, openOurs, ORIGINS } from "./helpers/world.mjs";
+import { openBrowser, openExample } from "./helpers/world.mjs";
 
 const ROUTER = "http://127.0.0.1:8449/v1"; // nothing listens there: the script answers
 const DOREEN = "Doreen is 74, has a disability and can't kneel any more. She is thinking about a new knee. How many women like her can kneel afterwards?";
@@ -15,7 +16,7 @@ const browser = NEEDS_DATA ? null : await openBrowser().catch(() => null);
 const when = { skip: NEEDS_DATA || (browser ? false : "needs Google Chrome"), timeout: 120_000 };
 let ours, example, opening;
 
-before(() => (opening = open()), { timeout: 180_000 });
+before(() => (opening = open()));
 after(async () => {
   await opening.catch(() => {}); // Node doesn't wait for `before` when none of these tests is chosen, so this does.
   await browser?.close();
@@ -25,8 +26,8 @@ after(async () => {
 
 async function open() {
   if (when.skip) return;
-  ours = await openOurs();
-  example = await openExample({ ask: ours.main, router: ROUTER });
+  ours = await openSites();
+  example = await openExample({ ask: ours.origins.main, router: ROUTER });
 }
 
 /** One visitor asks once. `asked` has every request to an address of ours: { address, method, body }. */
@@ -49,7 +50,7 @@ test("facts given: the right figure with its group, limits, source and link", wh
   assert.match(text, /^About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel/);
   assert.match(text, /not a forecast and not advice/);
   assert.ok(text.endsWith(`Source: A Hundred Like You, counted from NHS England patient questionnaires for operations ${PERIOD}.`), text);
-  assert.deepEqual(links, [`${ORIGINS.main}/#knee-kneel`], "a link to click, to our page with this question");
+  assert.deepEqual(links, [`${ours.origins.main}/#knee-kneel`], "a link to click, to our page with this question");
   assert.match(note, /^About six months after a new knee, 12 of 100 women with a disability .* not a forecast and not advice\. A Hundred Like You: http:\/\/localhost:\d+\/#knee-kneel$/, "the core of it, in a note that no model has touched");
   assert.equal(cards.length, 1);
   assert.match(cards[0].title, /Contact A Hundred Like You on your behalf\?/);

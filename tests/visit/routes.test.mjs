@@ -55,7 +55,7 @@ test("a language we know no words of goes to the goal finder too", async () => {
 
 test("what the page can answer needs no tool", async () => {
   const visit = await standing();
-  const figure = "[count:hip-socks] of 100 people like you could put on their own socks, stockings or tights";
+  const figure = "[count:hip-socks] of 100 people like you could put on their own socks, stockings or tights with little or no difficulty";
   for (const [words, answer] of [
     ["What does that mean?", `${figure}, about six months after a new hip. ${english.notAForecast}`],
     ["What does 76 of 100 mean for my mother?", `${figure}, about six months after a new hip. ${english.notAForecast}`],

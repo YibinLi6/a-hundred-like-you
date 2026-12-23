@@ -9,7 +9,7 @@ import { countAnswers, readRecords, WrongFile } from "../../sites/main/check/js/
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
-import { NEEDS_DATA } from "./helpers/site.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 
 const skip = NEEDS_DATA;
 const { files: SOURCES } = await readJson(inRoot("tools", "sources.json"));

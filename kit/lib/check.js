@@ -10,7 +10,7 @@ import { checkFigures, peopleBehind } from "./own.js";
 import { inParallel } from "./parallel.js";
 import { PlainError } from "./plain-error.js";
 import { chanceIfRandom } from "./random.js";
-import { checkStatement, folderOf, parseFile, rosterHash } from "./region.js";
+import { checkStatement, extraFiles, folderOf, parseFile, rosterHash } from "./region.js";
 
 const AT_ONCE = 16;
 /** Random numbers look this uneven once in a billion times, so a failure means something. */
@@ -41,6 +41,7 @@ export async function checkRegion(read, { everyTable = true, ...options } = {}) 
   const statements = await checkStatements(read, region, findings);
   const { totals, numbers } = await checkBundles(read, region, catalogue, statements, findings);
   if (everyTable) await checkCopies(read, region, catalogue, statements, findings);
+  await checkExtras(read, region, findings);
   checkHiding(region, numbers, findings);
   checkSums(region, catalogue, totals, statements, findings);
   if (region.noise > 0) findings.note(`By agreement every total carries noise, about ${region.noise} people in each cell.`);
@@ -142,16 +143,27 @@ function falseNames(id, list, region, statements) {
 
 /** The separate table files in the desks' own folders. */
 async function checkCopies(read, region, catalogue, statements, findings) {
-  const files = region.desks.flatMap((desk, i) => catalogue.questions.map(({ id }) => ({ desk, id, signed: statements[i]?.tables[id] })));
-  const problems = await inParallel(files, AT_ONCE, async ({ desk, id, signed }) => {
+  const files = region.desks.flatMap((desk, i) => catalogue.questions.map(({ id }) => ({ desk, file: `tables/${id}.bin`, hash: statements[i]?.tables[id] })));
+  findings.report(await otherFiles(read, files, "the desk signed"), "The tables in the desks' own folders are the same ones.");
+}
+
+/** What somebody else put into the desks' folders, if there is anything. */
+async function checkExtras(read, region, findings) {
+  const files = extraFiles(region);
+  if (files.length === 0) return;
+  findings.report(await otherFiles(read, files, "the region's list names"), `${files.length} more files in the desks' folders are the ones the region's list names. No desk signed them.`);
+}
+
+/** Which of these files in the desks' folders, each { desk, file, hash }, are missing or have another hash, in words. */
+async function otherFiles(read, files, right) {
+  const problems = await inParallel(files, AT_ONCE, async ({ desk, file, hash }) => {
     try {
-      const hash = await sha256(await read(`${folderOf(desk.code)}/tables/${id}.bin`));
-      return hash === signed ? null : `${desk.name}: tables/${id}.bin is not the one the desk signed.`;
+      return (await sha256(await read(`${folderOf(desk.code)}/${file}`))) === hash ? null : `${desk.name}: ${file} is not the one ${right}.`;
     } catch (error) {
       return `${desk.name}: ${error.message}`;
     }
   });
-  findings.report(problems.filter(Boolean), "The tables in the desks' own folders are the same ones.");
+  return problems.filter(Boolean);
 }
 
 /** A desk that published its counts in the open would show up here. */

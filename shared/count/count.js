@@ -25,6 +25,7 @@ export class Count {
   #epoch;
   #answers = new Map(); // question id > region id > promise of what that region answered
   #tables = new Map(); // question id > the table made of all regions that are in
+  #lists = new Map(); // region id > promise of its list of desks
   #desks;
 
   /**
@@ -59,12 +60,13 @@ export class Count {
   /**
    * Fetches a question's tables from all regions at once and adds them up.
    *
-   * A region that is late, missing or changed is left out, and the others still count. Asking again
-   * tries only those regions again.
+   * A region that can't be used is left out, and the others still count. Asking again tries only those
+   * regions again.
    *
    * :param onRegion: called for each region as soon as it is in or given up:
    *   { id, name, desks, ok, people, noise } or { id, name, desks, ok, reason, wrongDesks, people: 0 }.
-   *   `reason` is "late", "missing" or "changed". `wrongDesks` lists { code, name }, if known.
+   *   `reason` is "late", "missing", "changed", or "nonsense" if it sent what it published and the
+   *   random numbers in there don't cancel. `wrongDesks` lists { code, name }, if known.
    * :return: { question, layout, counts, regions }, the last one with the counts of each region
    */
   async table(questionId, { onRegion = () => {} } = {}) {
@@ -136,6 +138,22 @@ export class Count {
   }
 
   /**
+   * Where the people like the visitor are: how many of the group that `answer` starts with each region
+   * has. Together they are exactly the `people` of that group. Call `table` first.
+   *
+   * :return: [{ id, name, desks, people }] in the order of the list of regions, without those left out
+   */
+  byRegion(questionId, about = {}) {
+    const { layout, regions } = this.#tableOf(questionId);
+    const { everyone, steps, chosen } = this.answer(questionId, about);
+    const { match, levels } = steps[chosen] ?? everyone;
+    return regions.filter(({ ok }) => ok).map(({ id, name, desks, counts }) => {
+      const inRegion = levelsOf(layout, counts, match).filter((_, level) => levels[level] > 0); // noise can take a sum below zero, and then it counts as nobody
+      return { id, name, desks, people: inRegion.reduce((sum, people) => sum + people, 0) };
+    });
+  }
+
+  /**
    * How everyone is spread over the answers to one trait, such as who else could not kneel before.
    * People who did not answer it are not counted.
    *
@@ -161,23 +179,41 @@ export class Count {
    */
   async own(code, questionId) {
     const question = questionOf(this.catalogue, questionId);
-    const desk = (await this.desks()).find((entry) => entry.code === code);
-    if (!desk) throw new PlainError(`There is no desk with the code "${code}".`);
-    const told = { code, name: desk.name, url: desk.url };
+    const { name, url, region } = await this.#desk(code);
+    const told = { code, name, url };
     if (leavesOut(question, code)) return { ...told, ok: true, figure: null, leftOut: true };
-    const region = this.#epoch.regions.find(({ id }) => id === desk.region);
-    const at = (file) => new URL(`${folderOf(code)}/${file}`, `${region.origin}/`);
     try {
-      const list = await this.#listOf(region);
-      const listed = list.desks.find((entry) => entry.code === code);
-      const statement = await this.#pinnedFile(at("desk.json"), listed.sha256);
+      const listed = await this.#entryOf(code, region);
+      const statement = await this.#pinnedFile(new URL("desk.json", url), listed.sha256);
       if (!(await signatureFits(statement, listed.sign))) throw new Unusable("changed");
       await checkStatement(statement);
-      const { figures } = await this.#pinnedFile(at("own.json"), statement.own);
+      const { figures } = await this.#pinnedFile(new URL("own.json", url), statement.own);
       checkFigures(figures);
       return { ...told, ok: true, figure: figures?.[questionId] ?? null };
     } catch (error) {
       return { ...told, ok: false, reason: reasonOf(error) };
+    }
+  }
+
+  /**
+   * What would be usual at one hospital, to say next to its own figure (see say-chance.js). No desk can
+   * know what is usual elsewhere, so none signs this. We add it, and the region's list pins it.
+   *
+   * :return: { ok: true, figure } where figure is { usual, low, high, where, maybeTheForm? }. It is null
+   *   if the desk has no figure for this question, or if the hospital is not compared with others. Then
+   *   `notCompared` says why, in words for people. When the file can't be used: { ok: false, reason:
+   *   "late" | "missing" | "changed" }, and nobody can say what would be usual there.
+   */
+  async usual(code, questionId) {
+    questionOf(this.catalogue, questionId);
+    const { url, region } = await this.#desk(code);
+    try {
+      const { extra } = await this.#entryOf(code, region);
+      if (!extra?.["usual.json"]) throw new Unusable("missing");
+      const { figures, notCompared } = JSON.parse(toText(await this.#pinned(new URL("usual.json", url), extra["usual.json"])));
+      return { ok: true, figure: figures[questionId] ?? null, ...(notCompared && { notCompared }) };
+    } catch (error) {
+      return { ok: false, reason: reasonOf(error) };
     }
   }
 
@@ -192,6 +228,12 @@ export class Count {
     });
     const originOf = new Map(this.#epoch.regions.map(({ id, origin }) => [id, origin]));
     return (await this.#desks).map((desk) => ({ ...desk, url: `${originOf.get(desk.region)}/${folderOf(desk.code)}/` }));
+  }
+
+  async #desk(code) {
+    const desk = (await this.desks()).find((entry) => entry.code === code);
+    if (desk) return desk;
+    throw new PlainError(`There is no desk with the code "${code}".`);
   }
 
   #tableOf(questionId) {
@@ -209,7 +251,7 @@ export class Count {
         return { id, name, desks, ok: false, reason: "changed", wrongDesks: await this.#wrongDesks(region, questionId, bundle, size), people: 0 };
       }
       const counts = toCounts(addUp(partsOf(bundle, desks, size).map(fromTableFile)));
-      if (!canBeCounts(counts, noise)) throw new Unusable("changed"); // the random numbers did not cancel
+      if (!canBeCounts(counts, noise)) throw new Unusable("nonsense");
       return { id, name, desks, ok: true, people: counts.reduce((sum, people) => sum + people, 0), noise, counts };
     } catch (error) {
       return { id, name, desks, ok: false, reason: reasonOf(error), people: 0 };
@@ -228,11 +270,21 @@ export class Count {
     }
   }
 
-  /** A region's list of desks. */
-  async #listOf({ origin, sha256: hash }) {
-    const list = await this.#pinnedFile(new URL("region.json", `${origin}/`), hash);
-    await checkRegionFile(list);
-    return list;
+  /** A region's list of desks. It is fetched once, unless that fails. */
+  #listOf({ id, origin, sha256: hash }) {
+    const load = async () => {
+      const list = await this.#pinnedFile(new URL("region.json", `${origin}/`), hash);
+      await checkRegionFile(list);
+      return list;
+    };
+    if (!this.#lists.has(id)) this.#lists.set(id, load().catch((error) => { this.#lists.delete(id); throw error; }));
+    return this.#lists.get(id);
+  }
+
+  /** What a region's list says about one of its desks. */
+  async #entryOf(code, regionId) {
+    const { desks } = await this.#listOf(this.#epoch.regions.find(({ id }) => id === regionId));
+    return desks.find((entry) => entry.code === code);
   }
 
   async #pinnedFile(url, hash) {
@@ -273,7 +325,7 @@ export class Count {
   }
 }
 
-/** A file that is late, missing or changed. */
+/** A file that is late, missing or changed, or numbers that make no sense. */
 class Unusable extends Error {
   constructor(reason) {
     super(reason);

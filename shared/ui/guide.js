@@ -11,6 +11,7 @@
 // It knows the Agents class of shared/agents and nothing else about the site.
 
 import { calm, el, fill } from "./dom.js";
+import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
 import { nodesOf, textOf, whyOf } from "./parts.js";
 
@@ -71,6 +72,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   element.classList.add("guide", "floor");
   element.tabIndex = -1; // see keepFocus
   fill(element, head, caption, form, spoken);
+  countOnce(element);
 
   // --- What stands there --------------------------------------------------------------------------
 
@@ -148,13 +150,13 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   // The page keeps this much room free at its foot. When the width changes, the words fall differently.
   let wide = 0;
-  new ResizeObserver(() => {
+  new ResizeObserver(() => requestAnimationFrame(() => {
     document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
     box.placeholder = wide < NARROW ? say.boxNarrow : say.box;
     if (!line.hidden && shown.length) fit();
-  }).observe(element);
+  })).observe(element);
 
   // --- What the agents do -------------------------------------------------------------------------
 
@@ -214,7 +216,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   box.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
     event.preventDefault();
-    form.requestSubmit(button);
+    // Whoever presses Enter once more wants an answer. Only the button stops the guide.
+    if (!agents.busy) form.requestSubmit(button);
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();

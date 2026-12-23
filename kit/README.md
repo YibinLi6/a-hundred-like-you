@@ -173,6 +173,7 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `before` | The column with the answers before treatment, if there is one. |
 | `levels` | All possible answers after treatment. Anything else in the column counts as no answer, and `publish` tells you about it. |
 | `counted` | The levels that the headline counts, such as "with a little difficulty" and "easily". |
+| `others` | Optional, but people need it: they read "76 of 100 could" as "24 could not". It says what became of everybody else, from best to worst. A list of groups, each with its `levels` and a `text` with `{n}` for the number, such as "{n} more could, but with more difficulty." Every level has to be in `counted` or in one of the groups, and only once. |
 | `best` | Only if `counted` holds the bad answers, such as "still in severe pain". The best of the levels, which is the first or the last of them. `publish` needs it to notice when best and worst are swapped. |
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
@@ -186,11 +187,12 @@ groups that people are sorted into.
 | --- | --- | --- |
 | The same question, asked before treatment | `bins`: its levels, and `"?"` for no answer | `now` |
 | A column | `column`, and a `map` from each bin to the values that belong in it. One bin is `"?"`. | `drives` |
-| How many columns say yes | `countOf`: the columns. `equals`: the value that means yes. Anything else counts as no. The last bin may be open, such as `"2+"`. | `conditions` |
+| How many columns say yes | `countOf`: the columns. `equals`: the value that means yes. Anything else counts as no. The bins are `"0"`, `"1"` and so on, without a gap. The last one needs a `+`, such as `"2+"`, if somebody can have more than that. | `conditions` |
 
 **`rows`** is optional. `column` and `keep` say which rows to count, such as first operations only.
-`deskColumn` names a column with the desk's code. If the file has that column, publishing stops
-when it finds another desk's rows.
+`publish` tells you how many rows it left out, and what they say in that column. If no row is left to
+count, it stops. `deskColumn` names a column with the desk's code. If the file has that column,
+publishing stops when it finds another desk's rows.
 
 **`noAnswer`** is optional, too. It lists what your files say when somebody gave no answer, such as
 `["9", "n/a"]`. Then `publish` does not take that for an unknown answer. An empty cell always means
@@ -382,6 +384,10 @@ site/
 All hashes are SHA-256 in hex. Every JSON file apart from the catalogue and the lists in `bundles/`
 names its `format`, `outcome-desk/1`.
 
+Whoever packs the region can put more files into the desks' folders, such as what is usual in other
+hospitals. No desk signs those. So give their hashes in the desk's entry in `region.json`, as
+`"extra": { "usual.json": "6f0c..." }`, and `verify` checks them as well.
+
 A **table** has one cell for each combination of trait bins and answer level. The first trait turns
 slowest and the level fastest, in the order of the catalogue. A cell is two bytes, low byte first.
 With `now` (6 bins), `conditions` (3 bins) and 5 levels, a table has 90 cells and 180 bytes.
@@ -421,7 +427,7 @@ other questions or other noise, all random numbers are different ones. The hash 
 roster as JSON without spaces, in UTF-8, with letters such as ü as they are. The roster has these
 fields in this order: `format`, `id`, `name`, `epoch`, `catalogue`, `noise`, `desks`, and each desk has
 `code`, `name`, `agree`, `sign`. All of that is in `region.json`. Leave out what `region.json` has on
-top: `bundles`, and the `sha256` of each desk. Every `desk.json` names the same hash as `roster`. The
+top: `bundles`, and the `sha256` and `extra` of each desk. Every `desk.json` names the same hash as `roster`. The
 list number is its first 40 digits.
 
 The catalogue hash is taken over the catalogue in the same compact form, exactly as `JSON.stringify`
@@ -448,10 +454,13 @@ const { total } = await openRegion(webReader("https://desks.example"));
 const { question, layout, counts } = await total("read");
 const { everyone } = answerFrom(layout, counts);
 console.log(`${ofHundred(everyone.share)} of 100 people ${question.can}, counted from ${everyone.people}.`);
+everyone.others.forEach(({ of100 }, i) => console.log(question.others[i].text.replace("{n}", of100)));
 ```
 
 ```text
 76 of 100 people could read a newspaper easily or with a little difficulty, counted from 285.
+19 more could, but with more difficulty.
+5 could not.
 ```
 
 `openRegion` stops with a plain message if a file is cut short, out of date or changed. The questions

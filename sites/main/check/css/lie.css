@@ -15,6 +15,7 @@
 .seen { grid-area: seen; display: flex; flex-direction: column; align-items: flex-start; padding: 1.5rem var(--side) 1.4rem; }
 .seen small { margin-inline-start: .75rem; font: 400 var(--t-small)/1 var(--text); letter-spacing: 0; color: #C9C7D6; }
 .seen .line { max-width: 25em; margin: .8rem 0 .9rem; font: 400 clamp(1.75rem, 3.9vw, 3.5rem)/1.2 var(--text); text-wrap: balance; overflow-wrap: anywhere; }
+.seen .line:has(a) { max-width: none; font-size: clamp(1.75rem, min(2.8vw, 4vh), 2.5rem); } /* the title of a card makes a sentence long */
 .seen [data-verdict] { margin-bottom: 1.1rem; color: #FFF; font-weight: 700; }
 .seen [data-behind] { padding-top: 1.1rem; }
 .counted { width: 100%; margin-top: auto; padding-top: 1.1rem; border-top: var(--line) solid var(--floor-line); }

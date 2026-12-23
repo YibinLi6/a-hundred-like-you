@@ -1,0 +1,32 @@
+# Tools
+
+What builds, serves, checks and publishes our websites. Each program says at its top what it does and
+how to start it.
+
+| Program | What it does |
+| --- | --- |
+| `get-data.mjs`, or `npm run data` | downloads the files from NHS England that everything is counted from. `sources.json` lists them |
+| `build.mjs`, or `npm run build` | builds all our websites into `dist/` |
+| `serve.mjs`, or `npm run serve` | serves them on this computer, the way the real host does |
+| `check-sites.mjs`, or `npm run check` | puts them through the challenge's own check |
+| `facts.mjs`, or `npm run facts` | works out the numbers in our texts and writes `shared/catalogue/facts.json`. `noise-facts.mjs` adds what noise costs |
+| `deploy.mjs`, or `npm run deploy` | puts the websites online |
+| `build-desks.mjs` | runs the outcome desk kit for every hospital. The build does that by itself |
+| `check-numbers.mjs` | finds numbers in our texts that nobody can account for. `other-numbers.json` holds those that come from elsewhere |
+| `desk-names.mjs` | writes `data/desks.json`, the hospitals with their names as people know them |
+
+They share these:
+
+| File | What is in it |
+| --- | --- |
+| `records.mjs` | reads the files from NHS England |
+| `regions.mjs` | the nine regions of England |
+| `origins.mjs`, `origins.json` | our twelve web addresses, on this computer and online |
+| `epoch.mjs` | writes `epoch.json`, which names every file of this edition by its hash |
+| `headers.mjs` | the headers that our websites send |
+| `missing.mjs` | finds files that a page asks for and nobody has made |
+| `leftovers.mjs` | finds what must never go online, such as a private key |
+| `check-live.mjs` | compares what is online with what was built |
+| `agentic.mjs` | says how many agentic websites there are at how many web addresses |
+| `files.mjs` | hashes, JSON, copies, and one build at a time |
+| `not-found.html` | the page for an address where there is nothing |

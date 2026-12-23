@@ -1,7 +1,8 @@
 // Says a counted result in plain English. Every page and every agent takes its sentences from here,
 // so that a figure is always put the same way, with the group it was counted from.
 
-import { ENOUGH_PEOPLE, FEWEST_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
+import { ENOUGH_PEOPLE, FEWEST_PEOPLE, ofHundred, outOfHundred } from "../../kit/lib/answer.js";
+import { othersOf } from "../../kit/lib/layout.js";
 import { describeGroup, groupParts, inOne } from "./groups.js";
 
 export { describeGroup };
@@ -21,6 +22,19 @@ const TOO_FEW = {
   conditions: ["said the same about other health conditions as you", "other health conditions"],
   long: ["said the same as you about how long it has been a problem", "how long it has been a problem"],
 };
+/** For each goal, how to say that somebody's answer was better than their own before the operation, and that it was worse. */
+const EASIER = ["found it easier", "found it harder"];
+const THAN_BEFORE = {
+  kneel: EASIER, shop: EASIER, socks: EASIER, stairs: EASIER, wash: EASIER, transport: EASIER,
+  pain: ["had less pain", "had more pain"],
+  night: ["had pain in bed on fewer nights", "had pain on more nights"],
+  sudden: ["had sudden pain on fewer days", "had sudden pain on more days"],
+  walk: ["could walk for longer", "could not walk for as long"],
+  stand: ["found it less painful", "found it more painful"],
+  limp: ["limped less often", "limped more often"],
+  work: ["had less pain in the way", "had more pain in the way"],
+  giveway: ["felt it less often", "felt it more often"],
+};
 
 /** "12 of 100", for the middle of a sentence. */
 export function sayFigure({ share }) {
@@ -38,9 +52,13 @@ export const sayPeople = ({ people }) => `${grouped(people)} ${people === 1 ? "p
  * :return: parts for a page to lay out, and `aloud` for a voice to read:
  *   number    "12"
  *   of        "of 100 people like you"
- *   did       "could kneel down and get up again"
+ *   did       "could kneel down and get up again with little or no difficulty"
  *   when      "about six months after a new knee"
  *   sentence  all of that as one sentence
+ *   others    what became of everybody else, from best to worst, as sentences to stand right after it:
+ *             [{ of100: 30, text: "30 more could, but with more difficulty." }, { of100: 58, text:
+ *             "58 could not." }]. With the headline they make 100. A `text` is "" when it is nobody
+ *   partly    how many of them came close, for a picture: all of `others` but the last, or 0
  *   counts    what counts: 'That counts everyone who answered "With a little difficulty" or "Yes, easily".'
  *   still     for somebody who can do it already: how many still could, and how many could not
  *   note      what the catalogue wants said with this question's figure
@@ -50,8 +68,10 @@ export const sayPeople = ({ people }) => `${grouped(people)} ${people === 1 ? "p
  *   unused    which of the visitor's answers are left out because too few people gave the same
  *   range     how sure the figure is
  *   everyone  the figure for everyone, to compare
+ *   close     "Much the same as for everyone: 30 of 100.", when it is that close and the group is large
+ *             enough to tell. Without it, people wonder what "like you" is for
  *   regions   which regions are in, and why one is not
- *   `still`, `note` and `unused` are "" when there is nothing to say.
+ *   `still`, `note`, `unused` and `close` are "" when there is nothing to say.
  */
 export function sayAnswer(question, answer) {
   const regions = sayRegions(answer.regions);
@@ -62,10 +82,10 @@ export function sayAnswer(question, answer) {
   const newJoint = NEW_JOINT[question.joint];
   const number = capital(sayNumber(step.share));
   const of = likeYou ? "of 100 people like you" : "of 100 people";
-  const { did, how } = headline(question);
+  const did = question.can;
   const sentence = `${capital(AFTER)} ${newJoint}, ${sayNumber(step.share)} ${of} ${did}.`;
-  const answers = question.counted.map((level) => `"${question.answers[question.levels.indexOf(level)]}"`);
-  const counts = `That counts everyone who answered ${list(answers, "or")}.`;
+  const others = sayOthers(question, step);
+  const counts = `That counts everyone who answered ${answersAt(question, question.counted)}.`;
   const still = sayStill(question, step);
   const { note = "" } = question;
   const fromParts = sayFrom(question, answer, step);
@@ -73,7 +93,8 @@ export function sayAnswer(question, answer) {
   const unused = sayUnused(question, answer, step);
   const range = `With many more people the figure would most likely land between ${Math.floor(step.low * 100)} and ${Math.ceil(step.high * 100)}.`;
   const everyone = `Everyone: ${sayFigure(answer.everyone)}.`;
-  const compare = likeYou ? `Of everyone who had ${newJoint}, it was ${sayFigure(answer.everyone)}.` : "";
+  const close = likeYou && isClose(step, answer.everyone) ? `Much the same as for everyone: ${sayFigure(answer.everyone)}.` : "";
+  const compare = likeYou ? close || `Of everyone who had ${newJoint}, it was ${sayFigure(answer.everyone)}.` : "";
   const missing = answer.regions.leftOut.length > 0 ? regions : "";
   return {
     number,
@@ -81,6 +102,8 @@ export function sayAnswer(question, answer) {
     did,
     when: question.kind === "worry" ? `asked ${AFTER} ${newJoint}` : `${AFTER} ${newJoint}`,
     sentence,
+    others,
+    partly: others.slice(0, -1).reduce((sum, { of100 }) => sum + of100, 0),
     counts,
     still,
     note,
@@ -89,23 +112,66 @@ export function sayAnswer(question, answer) {
     unused,
     range,
     everyone,
+    close,
     regions,
     // The note can be about other people. Between two sentences about these, it would mix them up.
-    aloud: [sentence, how, still, from, unused, range, compare, note, missing].filter(Boolean).join(" "),
+    aloud: [sentence, ...others.map(({ text }) => text), still, from, unused, range, compare, note, missing].filter(Boolean).join(" "),
   };
 }
 
 /**
+ * "12 of 100 could" sounds as if the other 88 could not. So the others are never left to guesswork:
+ * the catalogue has a sentence for each group of them. Without one, their answers have to do.
+ */
+function sayOthers(question, step) {
+  return othersOf(question).map((group, i) => {
+    const { people, of100 } = step.others[i];
+    const text = group.text ?? `{n} answered ${answersAt(question, group.levels)}.`;
+    // After "89 of 100 could", "5 could not" is clear. "Fewer than 1 could not" needs the hundred once more.
+    const number = of100 > 0 && of100 < 100 ? of100 : `${inFull(of100)} of 100`;
+    return { of100, text: people > 0 ? capital(text.replace("{n}", number)) : "" };
+  });
+}
+
+/** Answers as people read them on the form: '"With a little difficulty" or "Yes, easily"'. */
+const answersAt = ({ levels, answers }, some) => list(some.map((level) => `"${answers[levels.indexOf(level)]}"`), "or");
+
+/**
+ * How many did better or worse than before their own operation: "42 of 100 found it easier than before
+ * the operation. For 58 it was the same." It says what happened, and never why.
+ *
+ * :param change: what Count.change returned
+ * :return: "" when there is nothing to say, as for a question that has no answer from before
+ */
+export function sayChange({ id }, change) {
+  if (!change?.people) return "";
+  const [better, same, worse] = outOfHundred([change.better, change.same, change.worse], [0], [[1], [2]]).map(inFull);
+  const [didBetter, didWorse] = THAN_BEFORE[id.slice(id.indexOf("-") + 1)];
+  const andWorse = change.worse > 0 ? [`${worse} ${didWorse}`] : [];
+  // Nobody can do better than somebody who gave the best answer before.
+  if (change.better === 0) return `${[`For ${same} of 100 it was the same as before the operation`, ...andWorse].join(", and ")}.`;
+  const rest = [...(change.same > 0 ? [`for ${same} it was the same`] : []), ...andWorse].join(", and ");
+  return [`${better} of 100 ${didBetter} than before the operation`, rest].filter(Boolean).map((sentence) => `${capital(sentence)}.`).join(" ");
+}
+
+/**
  * A share alone hides that some people lose what they have. So somebody who can already do what the
- * question is about hears how many like them still could, and how many could not.
+ * question is about hears how many like them still could, and how many could not. It has to be clear
+ * after the sentences about the others, too: there "This is already true for you" would mean the worst.
  */
 function sayStill({ counted, can }, { match, share }) {
   if (!counted.includes(match.now)) return "";
   const still = ofHundred(share);
   const [kept, lost] = [still, 100 - still].map(inFull);
   return can.startsWith("could ")
-    ? `You can do this now. Of 100 people like you, ${kept} still could, and ${lost} could not, or not as easily.`
-    : `This is already true for you. Of 100 people like you, it was still true for ${kept}, and no longer for ${lost}.`;
+    ? `You can do this now. Of 100 people like you, ${kept} still could, and ${lost} could not, or not that well.`
+    : `You have little or no trouble with this now. Of 100 people like you, ${kept} still had little or no trouble, and ${lost} had more.`;
+}
+
+/** Whether two figures say the same. In a small group chance alone moves the figure by more, so there nobody can tell. */
+function isClose({ share, low, high }, everyone) {
+  const canTell = share - low <= 0.1 && high - share <= 0.1;
+  return canTell && Math.abs(ofHundred(share) - ofHundred(everyone.share)) <= 2;
 }
 
 /** Whom the figure was counted from, in pieces. */
@@ -170,6 +236,7 @@ export function sayRegion({ name, ok, reason, wrongDesks = [] }) {
   if (ok) return `${region} has answered.`;
   if (reason === "late") return `${region} is left out: it did not answer in time.`;
   if (reason === "missing") return `${region} is left out: it could not be reached.`;
+  if (reason === "nonsense") return `${region} is left out: the sum of its numbers makes no sense.`;
   if (wrongDesks.length === 0 || wrongDesks.length > 3) return `${region} is left out: its numbers are not the ones it published.`;
   const names = list(wrongDesks.map((desk) => desk.name));
   return `${region} is left out: the numbers of ${names} are not the ones published there.`;
@@ -198,11 +265,10 @@ export function sayOwn(question, own) {
   if (!own.figure) return only(`Fewer than ${FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`);
   const { figure } = own;
   const share = figure.of100 / 100;
-  const { did, how } = headline(question);
-  const sentence = `${capital(AFTER)} ${NEW_JOINT[question.joint]}, ${sayNumber(share)} of 100 people operated on at ${hospital} ${did}.`;
+  const sentence = `${capital(AFTER)} ${NEW_JOINT[question.joint]}, ${sayNumber(share)} of 100 people operated on at ${hospital} ${question.can}.`;
   const before = figure.before === undefined ? "" : `Before the operation it was ${sayNumber(figure.before / 100)} of 100.`;
   const from = `About ${grouped(figure.people)} people answered there.`;
-  return { number: capital(sayNumber(share)), sentence, before, from, aloud: [sentence, how, before, from].filter(Boolean).join(" ") };
+  return { number: capital(sayNumber(share)), sentence, before, from, aloud: [sentence, before, from].filter(Boolean).join(" ") };
 }
 
 const only = (sentence) => ({ sentence, aloud: sentence });
@@ -214,12 +280,6 @@ function inFull(of100) {
   if (of100 === 0) return "fewer than 1";
   if (of100 === 100) return "more than 99";
   return String(of100);
-}
-
-/** A headline is short, so how easily people could do it follows in a sentence of its own. */
-function headline({ can }) {
-  const did = can.replace(/ easily or with a little difficulty$/, "");
-  return { did, how: did === can ? "" : "That means easily or with a little difficulty." };
 }
 
 const withArticle = (region) => (WITHOUT_ARTICLE.includes(region) ? region : `the ${region}`);

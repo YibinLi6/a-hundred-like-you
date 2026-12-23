@@ -68,9 +68,12 @@ export const textOf = (page, selector) => page.locator(selector).first().innerTe
 
 const words = (text) => text.replace(/\s+/g, " ").trim();
 
-/** The guide's last line, once it has stopped working. */
+/** The guide's last line, once it has stopped working or waiting for its agents to load. */
 export async function caption(page) {
-  await page.waitForFunction(() => !document.getElementById("guide").classList.contains("busy"));
+  await page.waitForFunction(() => {
+    const guide = document.getElementById("guide");
+    return !guide.classList.contains("busy") && !guide.querySelector(".doing")?.checkVisibility();
+  });
   return textOf(page, "#guide .caption");
 }
 

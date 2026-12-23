@@ -19,7 +19,9 @@ export const ENOUGH_PEOPLE = 100;
  * :param about: what the person said, such as { now: "0", disability: "yes" }
  * :param noise: the standard deviation of the noise in each cell of these totals, 0 for none
  * :return: { everyone, steps, chosen }. Each step is a narrower group. `chosen` is the position of
- *   the step to start with, or "everyone" when no step has enough people.
+ *   the step to start with, or "everyone" when no step has enough people. Of a hundred people like
+ *   these, `hundred` says how many gave each answer, and `others` how many are in each group of the
+ *   others, as { people, of100 }.
  */
 export function answerFrom(layout, counts, about = {}, noise = 0) {
   const known = layout.traits.filter((trait) => isAnswered(trait, about[trait.name]));
@@ -41,7 +43,7 @@ function stepFor(layout, counts, traits, about, noise) {
   const match = Object.fromEntries(traits.map(({ name }) => [name, about[name]]));
   const levels = levelsOf(layout, counts, match).map((people) => Math.max(0, people));
   const people = levels.reduce((sum, level) => sum + level, 0);
-  const can = layout.counted.reduce((sum, level) => sum + levels[level], 0);
+  const can = inGroup(levels, layout.counted);
   const share = people > 0 ? can / people : null;
 
   // Noise in a counted cell moves the share by (1 - share), noise in any other cell by -share.
@@ -49,6 +51,7 @@ function stepFor(layout, counts, traits, about, noise) {
   const counted = layout.counted.length;
   const noiseVariance = noise ** 2 * cells * (counted * (1 - share) ** 2 + (levels.length - counted) * share ** 2);
 
+  const hundred = outOfHundred(levels, layout.counted, layout.others);
   return {
     traits: traits.map(({ name }) => name),
     match,
@@ -57,9 +60,12 @@ function stepFor(layout, counts, traits, about, noise) {
     share,
     ...likelyRange(can, people, noiseVariance),
     levels,
-    hundred: outOfHundred(levels, layout.counted),
+    hundred,
+    others: layout.others.map((group) => ({ people: inGroup(levels, group), of100: inGroup(hundred, group) })),
   };
 }
+
+const inGroup = (numbers, group) => group.reduce((sum, level) => sum + numbers[level], 0);
 
 /**
  * Where the share would most likely land with many more people: the 95% Wilson interval, which
@@ -88,24 +94,33 @@ export function ofHundred(share) {
 }
 
 /**
- * Spreads a hundred people over the answer levels. The levels add up to exactly 100, and the
- * counted ones to exactly the headline. Rounding each level by itself would give neither.
+ * Spreads a hundred people over the answer levels. They add up to exactly 100, the counted ones to
+ * exactly the headline, and each group of the others is as near to its share as it can then be. So a
+ * group has the same number in words and in a picture. Rounding each level by itself would give none of it.
+ *
+ * :param counted: the positions of the levels that the headline counts
+ * :param others: the positions of all other levels, in groups
  */
-export function outOfHundred(levels, counted) {
+export function outOfHundred(levels, counted, others) {
   const hundred = levels.map(() => 0);
-  const total = (positions) => positions.reduce((sum, level) => sum + levels[level], 0);
-  const all = levels.map((_, level) => level);
-  if (total(all) <= 0) return hundred;
-  const headline = ofHundred(total(counted) / total(all));
-  const others = all.filter((level) => !counted.includes(level));
-  for (const [positions, places] of [[counted, headline], [others, 100 - headline]]) {
-    if (total(positions) === 0) continue;
-    const exact = positions.map((level) => ({ level, share: (levels[level] / total(positions)) * places }));
-    for (const { level, share } of exact) hundred[level] = Math.floor(share);
-    // Places left over by rounding down go to the largest remainders.
-    const left = places - positions.reduce((sum, level) => sum + hundred[level], 0);
-    exact.sort((a, b) => (b.share % 1) - (a.share % 1) || a.level - b.level);
-    for (const { level } of exact.slice(0, left)) hundred[level] += 1;
+  const everybody = inGroup(levels, [...levels.keys()]);
+  if (everybody <= 0) return hundred;
+  const headline = ofHundred(inGroup(levels, counted) / everybody);
+  const rest = wholeNumbers(100 - headline, others.map((group) => (100 * inGroup(levels, group)) / everybody));
+  for (const [group, places] of [[counted, headline], ...others.map((group, i) => [group, rest[i]])]) {
+    if (places === 0) continue;
+    const own = wholeNumbers(places, group.map((level) => (places * levels[level]) / inGroup(levels, group)));
+    group.forEach((level, i) => { hundred[level] = own[i]; });
   }
   return hundred;
+}
+
+/** Whole numbers that add up to `sum`, each as near to its exact value as it can then be. */
+function wholeNumbers(sum, exact) {
+  const whole = exact.map(() => 0);
+  for (let given = 0; given < sum; given += 1) {
+    const missing = exact.map((value, i) => value - whole[i]);
+    whole[missing.indexOf(Math.max(...missing))] += 1; // each one goes where the most is missing
+  }
+  return whole;
 }

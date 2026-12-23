@@ -51,6 +51,17 @@ test("the noise of several regions adds up, though less than the people do", asy
   assert.deepEqual([everyone.low, everyone.high], [low, high]);
 });
 
+test("the people of each region are the group's people, with noise as well", async () => {
+  const count = await open(noisy, "site", 3);
+  for (const id of ["read", "steps"]) {
+    await count.table(id);
+    for (const about of [{}, { now: "not at all" }, { conditions: "0" }, { now: "easily", conditions: "2+", drives: "no" }]) {
+      const { everyone, steps, chosen } = count.answer(id, about), byRegion = count.byRegion(id, about);
+      assert.deepEqual([byRegion.length, byRegion.reduce((sum, { people }) => sum + people, 0)], [3, (steps[chosen] ?? everyone).people], `${id}, ${JSON.stringify(about)}`);
+    }
+  }
+});
+
 test("better, the same and worse are sums of cells, with noise as well, and never below zero", async () => {
   const count = await open(noisy);
   const conditions = ["0", "1", "2+"], levels = 5;
@@ -100,7 +111,7 @@ test("a region whose random numbers don't cancel is left out, although every has
     const count = await open(clinics);
     await count.table("read");
     const { regions, everyone } = count.answer("read");
-    assert.deepEqual([regions.leftOut.map(({ reason }) => reason), everyone.people], [["changed"], 0]);
+    assert.deepEqual([regions.leftOut.map(({ reason }) => reason), everyone.people], [["nonsense"], 0], "nobody changed what it published");
     assert.deepEqual(count.change("read"), { people: 0, better: 0, same: 0, worse: 0 });
     await count.table("steps");
     assert.equal(count.answer("steps").regions.answered, 1, "its other tables are sound");

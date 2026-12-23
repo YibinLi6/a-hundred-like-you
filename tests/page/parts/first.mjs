@@ -39,7 +39,8 @@ export function first(world) {
     letGo();
     await ready(page);
     await page.waitForTimeout(1500);
-    assert.ok(weight() < 500, `with the agents and the catalogue it weighs ${weight()} KB`);
+    // The agents, their guard and the catalogue come once there is something to look at.
+    assert.ok(weight() < 600, `with the agents and the catalogue it weighs ${weight()} KB`);
     const jumps = await page.evaluate(() => window.jumps);
     assert.ok(jumps < 0.02, `the page jumped by ${jumps}`);
   });
@@ -98,6 +99,12 @@ export function first(world) {
     assert.equal(await page.locator("#trouble").isVisible(), false);
   });
 
+  test("the first tap of a finger counts, also in the moment the page becomes whole", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, isMobile: true, hasTouch: true });
+    await page.getByRole("button", { name: "My knee" }).tap();
+    await scene(page, "pictures");
+  });
+
   test("the button for the AI can be tapped before the page is whole", async (t) => {
     const { before, letGo } = holdBack("**/js/page/start.js");
     const page = await opening(t, world.sites, before);
@@ -124,6 +131,13 @@ export function first(world) {
     const page = await openPage(t, world.sites, { kept: { visit: { goals: "?" } }, place: { scene: "answer", question: "knee-kneel" } });
     assert.equal(await titleOf(page), FIRST);
     assert.equal(await page.evaluate(() => sessionStorage.getItem("hundred-visit").includes("?")), false);
+  });
+
+  test("a place that is gone from the page leads to the first screen, and the visit is still there", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["hip-socks"]), place: { scene: "answer", view: "gone", question: "hip-socks" } });
+    assert.equal(await titleOf(page), FIRST);
+    assert.equal(await page.locator("#trouble").isVisible(), false);
+    await page.getByRole("button", { name: "Go on where you were" }).waitFor();
   });
 
   test("an example runs beside the visitor's own visit and leaves it alone", async (t) => {

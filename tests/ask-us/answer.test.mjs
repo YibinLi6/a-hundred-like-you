@@ -23,7 +23,7 @@ before(async () => {
   count = await open();
   answer = (request, from = count) => answerRequest(request, { count: from, words: new Words(from.catalogue), site: SITE });
   ask = async (...request) => inFull(await answer(...request));
-}, { timeout: 120_000 });
+});
 
 const open = () => Count.open({ base: SITE, fetch: world.fetch, patience: 500 });
 const when = { skip: NEEDS_DATA };
@@ -133,7 +133,7 @@ test("a figure for something that only the story names says so", when, async () 
 test("requests in other languages: the goal is found, what they say about the person is not used", when, async () => {
   for (const [request, goal] of [
     ["Wie viele Frauen wie sie können nach einem neuen Knie wieder Treppen steigen? Sie ist behindert.", /^About six months after a new knee, \d+ of 100 people could walk down a flight of stairs/],
-    ["Quante persone riescono a dormire senza dolore dopo una nuova anca?", /^About six months after a new hip, \d+ of 100 people had hip pain in bed/],
+    ["Quante persone riescono a dormire senza dolore dopo una nuova anca?", /^About six months after a new hip, \d+ of 100 people had no hip pain in bed at night, or only on one or two nights in four weeks\./],
     ["¿Cuántas personas pueden volver a arrodillarse con una rodilla nueva?", /^About six months after a new knee, \d+ of 100 people could kneel/],
   ]) {
     const text = await ask(request);

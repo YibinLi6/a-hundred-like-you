@@ -1,6 +1,7 @@
 // Starts the page: the crowd first, so that there is something to see, then everything else.
 // Whatever the visitor does in between is done as soon as the rest is there.
 
+import { countOnce } from "../ui/once.js";
 import { arrive } from "./page/arrive.js";
 import { Stage } from "./page/stage.js";
 
@@ -20,6 +21,7 @@ function act(what) {
   setTimeout(tell, STUCK, "This takes longer than it should. You can wait, or try again.", { again: true });
 }
 
+countOnce(document);
 const first = arrive(act);
 const stage = new Stage(document.getElementById("stage"), { bar: document.getElementById("guide") });
 stage.stand(first.stand);

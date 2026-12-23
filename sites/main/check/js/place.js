@@ -11,7 +11,7 @@ const MOVES = ["wheel", "touchstart", "pointerdown", "keydown"];
  */
 export function keepPlace() {
   let target;
-  const aim = () => { target = document.getElementById(location.hash.slice(1)); };
+  const aim = () => { target = location.hash ? document.getElementById(location.hash.slice(1)) : null; };
   const letGo = () => { target = null; };
   const watch = new ResizeObserver(() => target?.scrollIntoView({ behavior: "instant" }));
   watch.observe(document.querySelector("main"));

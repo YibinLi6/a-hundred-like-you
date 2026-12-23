@@ -11,6 +11,7 @@ export function startLimits(part) {
   for (const [name, picture] of Object.entries(pictures)) {
     const place = part.querySelector(`[data-picture="${name}"]`);
     const canvas = place.appendChild(Object.assign(document.createElement("canvas"), { ariaHidden: "true" }));
+    canvas.style.position = "absolute"; // or its standard width would widen the place it is drawn for
     new ResizeObserver(() => draw(canvas, place, picture)).observe(place);
   }
 }
