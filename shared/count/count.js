@@ -8,7 +8,7 @@
 import { answerFrom, ofHundred } from "../../kit/lib/answer.js";
 import { fromTableFile, partsOf, sha256, toText } from "../../kit/lib/bytes.js";
 import { catalogueHash, leavesOut, parseCatalogue, questionOf } from "../../kit/lib/catalogue.js";
-import { addUp, toCounts } from "../../kit/lib/hide.js";
+import { addUp, canBeCounts, toCounts } from "../../kit/lib/hide.js";
 import { signatureFits } from "../../kit/lib/keys.js";
 import { binsOf, layoutOf } from "../../kit/lib/layout.js";
 import { checkFigures } from "../../kit/lib/own.js";
@@ -63,7 +63,7 @@ export class Count {
    * tries only those regions again.
    *
    * :param onRegion: called for each region as soon as it is in or given up:
-   *   { id, name, desks, ok, people } or { id, name, desks, ok, reason, wrongDesks, people: 0 }.
+   *   { id, name, desks, ok, people, noise } or { id, name, desks, ok, reason, wrongDesks, people: 0 }.
    *   `reason` is "late", "missing" or "changed". `wrongDesks` lists { code, name }, if known.
    * :return: { question, layout, counts, regions }, the last one with the counts of each region
    */
@@ -99,8 +99,9 @@ export class Count {
   answer(questionId, about = {}) {
     const { layout, counts, regions } = this.#tableOf(questionId);
     const answered = regions.filter(({ ok }) => ok);
+    const noise = Math.hypot(...answered.map((region) => region.noise)); // each region has its own, and they add up like this
     return {
-      ...answerFrom(layout, counts, about),
+      ...answerFrom(layout, counts, about, noise),
       about,
       regions: { answered: answered.length, asked: regions.length, leftOut: regions.filter(({ ok }) => !ok) },
       desks: answered.reduce((sum, { desks }) => sum + desks, 0),
@@ -118,7 +119,7 @@ export class Count {
     const values = layout.traits.find(({ name }) => name === trait)?.bins;
     if (!values) throw new PlainError(`The question "${questionId}" has no trait "${trait}".`);
     const inBin = binsOf(layout, counts, trait);
-    const bins = values.map((value, i) => ({ value, people: inBin[i] })).filter(({ value }) => value !== "?");
+    const bins = values.map((value, i) => ({ value, people: Math.max(0, inBin[i]) })).filter(({ value }) => value !== "?"); // noise can go below zero
     const people = bins.reduce((sum, bin) => sum + bin.people, 0);
     return { people, bins: bins.map((bin) => ({ ...bin, of100: people > 0 ? ofHundred(bin.people / people) : 0 })) };
   }
@@ -174,14 +175,15 @@ export class Count {
 
   /** One region's total for a question. Never throws: a region that can't be used says why. */
   async #ask(region, questionId, size) {
-    const { id, name, desks, bundles } = region;
+    const { id, name, desks, noise, bundles } = region;
     try {
       const bundle = await this.#get(new URL(`bundles/${questionId}.bin`, `${region.origin}/`));
       if ((await sha256(bundle)) !== bundles[questionId]) {
         return { id, name, desks, ok: false, reason: "changed", wrongDesks: await this.#wrongDesks(region, questionId, bundle, size), people: 0 };
       }
       const counts = toCounts(addUp(partsOf(bundle, desks, size).map(fromTableFile)));
-      return { id, name, desks, ok: true, people: counts.reduce((sum, people) => sum + people, 0), counts };
+      if (!canBeCounts(counts, noise)) throw new Unusable("changed"); // the random numbers did not cancel
+      return { id, name, desks, ok: true, people: counts.reduce((sum, people) => sum + people, 0), noise, counts };
     } catch (error) {
       return { id, name, desks, ok: false, reason: reasonOf(error), people: 0 };
     }
