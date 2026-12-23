@@ -1,0 +1,78 @@
+// "Counted from 6,457 women with a disability who could not kneel down ...": the sentence that says who
+// was counted. What it takes from the visitor is underlined. A tap on it opens the answers to that
+// question, so that somebody who hesitated between two can try the other and watch the hundred change.
+
+import { calm, el, fill } from "../../ui/dom.js";
+import { inTwo, lower } from "./wording.js";
+
+/** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
+const EDGE = 12, BELOW = 6;
+
+const nameOf = (question, trait) => (trait === "now" ? `now:${question.id}` : trait);
+
+/** What the visitor was asked about a trait, with all the answers to choose from. */
+function asked({ traits }, question, trait) {
+  if (trait === "now") return { ...inTwo(question.nowQuestion), answers: question.answers.map((label, level) => ({ value: question.levels[level], label })) };
+  const { ask, note, list, bins, answers } = traits[trait];
+  const names = list?.map((item, i) => (i === 0 ? item : lower(item))).join("; ");
+  return { ask, rest: note ?? (names ? `${names}.` : ""), answers: bins.filter((value) => Object.hasOwn(answers, value)).map((value) => ({ value, label: answers[value] })) };
+}
+
+/** `onTry` hears of a new answer: (name, value) as Visit.tap takes them. It resolves when it is on stage. */
+export function whom(page, { onTry }) {
+  const { visit } = page;
+  const sentence = el("p", { class: "whom", tabindex: "-1" });
+  const hint = el("p", { class: "hint" }, "Not quite you? Tap what's underlined.");
+  const title = el("p", { class: "t-sub", id: "tries-title" });
+  const rest = el("p");
+  const ballot = el("div", { class: "ballot", role: "group", "aria-labelledby": "tries-title" });
+  // What lies behind it can't be used meanwhile. Escape closes it, and so does a tap next to it.
+  const tries = el("dialog", { class: "tries", "aria-labelledby": "tries-title", onClick: ({ target }) => { if (target === tries) tries.close(); } }, el("div", {}, title, rest, ballot));
+  const element = el("div", {}, sentence, hint, tries);
+  let question = null;
+
+  function open(trait) {
+    const name = nameOf(question, trait), { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
+    title.textContent = ask;
+    rest.textContent = more;
+    rest.hidden = !more;
+    fill(ballot, answers.map(({ value, label }) => el("button", { type: "button", "aria-pressed": String(visit.tapped(name) === value), onClick: () => choose(trait, name, value) }, label)));
+    tries.showModal();
+    // Below the sentence, which stays readable, with its words on the same line, and never out of the window.
+    const { left, bottom } = sentence.getBoundingClientRect(), { paddingInlineStart: inset } = getComputedStyle(tries.firstElementChild);
+    tries.style.setProperty("--x", `${Math.max(EDGE, Math.min(left - parseFloat(inset), innerWidth - tries.offsetWidth - EDGE))}px`);
+    tries.style.setProperty("--y", `${Math.max(EDGE, Math.min(bottom + BELOW, innerHeight - tries.offsetHeight - EDGE))}px`);
+    (ballot.querySelector('[aria-pressed="true"]') ?? ballot.firstElementChild).focus({ preventScroll: true });
+  }
+
+  async function choose(trait, name, value) {
+    tries.close();
+    if (visit.tapped(name) !== value) await onTry(name, value);
+    // On a phone the figure is above the sentence, and what has changed is worth seeing.
+    scrollTo({ top: 0, behavior: calm() ? "instant" : "smooth" });
+    // The sentence is a new one. When too few people gave this answer, the phrase is not in it.
+    (sentence.querySelector(`[data-trait="${trait}"]`) ?? sentence).focus({ preventScroll: true });
+  }
+
+  /** A phrase runs on over the lines of the sentence, which a real button can't do. */
+  function phrase({ trait, text }) {
+    const act = () => open(trait);
+    return el("span", { role: "button", tabindex: "0", "aria-haspopup": "dialog", dataset: { trait }, onClick: act, onKeydown: (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      act();
+    } }, text);
+  }
+
+  return {
+    element,
+    draw(now, { from, fromParts = [from] }) {
+      question = now;
+      fill(sentence, fromParts.map((part) => (typeof part === "string" ? part : phrase(part))));
+      hint.hidden = !sentence.querySelector("[data-trait]");
+    },
+    close() {
+      tries.close();
+    },
+  };
+}

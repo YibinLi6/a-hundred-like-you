@@ -1,0 +1,50 @@
+// Drawn people as pictures: one person for a row or a tile, some in a line, a hundred on paper.
+// They are images, not markup, because our security policy lets nothing write markup into a page.
+
+import { drawPerson, icon, row, SCENES, SvgPen } from "../../crowd/draw.js";
+import { el } from "../../ui/dom.js";
+
+export { SCENES };
+
+const picture = (svg, { width, height, alt = "", name = null }) => el("img", { src: `data:image/svg+xml,${encodeURIComponent(svg)}`, alt, width, height, class: name, draggable: "false" });
+
+/** The four colours of a scene as custom properties, for a part of the page that is in that world. */
+export function colours(scene) {
+  const { ground, ink, accent, quiet } = SCENES[scene];
+  return { "--ground": ground, "--ink": ink, "--accent": accent, "--quiet": quiet };
+}
+
+/** One person who does what a question of the catalogue is about. */
+export function person({ id, scene, joint }, { size }) {
+  return picture(icon(scene, { joint, question: id, size, ground: SCENES[scene].ground }), { width: size, height: size });
+}
+
+/** Somebody with a hand up, as a plain shape a little off the ground of the first scene. */
+export function handUp({ size }) {
+  const pen = new SvgPen(size, size);
+  drawPerson(pen, { who: 12, pose: "handUp", x: size * 0.5, y: size * 0.98, size: size * 0.78, colours: SCENES.arrive, quiet: true });
+  return picture(pen.toString(), { width: size, height: size });
+}
+
+/**
+ * `count` people close together, `pitch` pixels apart, starting with number `from` of the hundred.
+ * With `doing` they are in colour and do what the question is about, otherwise they are plain shapes.
+ */
+export function line({ id, scene, joint }, { from, count, doing, pitch, size }) {
+  const { svg, width, height } = row(scene, { joint, question: id, from, count, counted: doing, pitch, size });
+  return picture(svg, { width, height });
+}
+
+/**
+ * A hundred single figures for paper: black for those who could, an outline for the others. No greys
+ * and nobody in front of anybody else, so that a poor printer can't spoil it.
+ */
+export function tally(counted, { perRow, alt = "", name = null }) {
+  const cell = 14, tall = 38, rows = 100 / perRow;
+  const pen = new SvgPen(cell * perRow, tall * rows, { digits: 2 });
+  for (let i = 0; i < 100; i++) {
+    const tones = { ...SCENES.arrive, ground: "#000000", quiet: i < counted ? "#000000" : "#FFFFFF" };
+    drawPerson(pen, { who: i, pose: "stand", x: ((i % perRow) + 0.5) * cell, y: (Math.floor(i / perRow) + 1) * tall - 1.5, size: 33, quiet: true, edge: true, colours: tones });
+  }
+  return picture(pen.toString(), { width: pen.width, height: pen.height, alt, name });
+}

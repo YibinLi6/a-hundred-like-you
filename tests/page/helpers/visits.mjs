@@ -1,0 +1,36 @@
+// Visits that a test can begin in the middle of. They are put into the tab the way the page keeps them.
+
+import { inRoot, readJson } from "../../../tools/files.mjs";
+
+export const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
+export const questions = new Map(catalogue.questions.map((question) => [question.id, question]));
+
+/** What the visitor tapped for these questions. `start` is where they are now: 0 for the worst answer, -1 for the best. */
+export function tapsFor(ids, { start = 0, ...own } = {}) {
+  const taps = {};
+  for (const id of ids) {
+    const { traits, levels } = questions.get(id);
+    for (const trait of traits) {
+      if (trait === "now") taps[`now:${id}`] = levels.at(start);
+      else [taps[trait]] = Object.keys(catalogue.traits[trait].answers);
+    }
+  }
+  return Object.entries({ ...taps, ...own });
+}
+
+/**
+ * A visit as the page keeps it.
+ *
+ * :param goals: ids of questions, { quote, question } for one in the visitor's words, or { quote, closest }
+ *   for something nobody was asked about
+ * :param state: "kept", or "heard" while the visitor has not decided yet
+ */
+export function visitWith(goals, { state = "kept", start = 0, taps = {}, off = false, ...more } = {}) {
+  const all = goals.map((goal, i) => ({ id: `g${i + 1}`, quote: null, question: null, closest: [], state, by: "tap", ...(typeof goal === "string" ? { question: goal } : goal) }));
+  const ids = all.map(({ question }) => question).filter(Boolean);
+  const joint = ids.length ? questions.get(ids[0]).joint : null;
+  return {
+    visit: { words: all.map(({ quote }) => quote).filter(Boolean), joint, goals: all, taps: tapsFor(ids, { start, ...taps }), cards: [], question: ids[0] ?? null, ...more },
+    agents: { off },
+  };
+}

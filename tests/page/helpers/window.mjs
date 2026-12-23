@@ -1,0 +1,81 @@
+// Windows of the installed Chrome on the main page.
+
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+
+export const browser = await chromium.launch({ channel: "chrome" }).catch(() => null);
+
+/**
+ * Opens the page in a window of its own.
+ *
+ * Whatever a test does, two things hold for all of them: the page asks nobody but our own sites, and
+ * nothing goes wrong that the test did not expect.
+ *
+ * :param t: the test, which closes the window when it ends
+ * :param sites: what openSites returned
+ * :param path: what comes after the address of the site, such as "#knee-kneel"
+ * :param kept: a visit from visits.mjs that this tab remembers
+ * :param place: where the visitor was in it, such as { scene: "answer", question: "knee-kneel" }
+ * :param still: whether the visitor asked for less movement
+ * :param expected: the errors in the console that belong to the test
+ * :param strangers: other sites that the test answers for
+ * :param before: called with the window before the page opens
+ * :param whole: whether to wait for everything behind the first look
+ */
+export async function openPage(t, sites, {
+  path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, ...options
+} = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", ...options });
+  const page = await context.newPage();
+  const wrong = [], unknown = new Set();
+  const { main, evidence, recovery, desks } = sites.origins;
+  const known = [main, evidence, recovery, sites.relay, ...Object.values(desks), ...strangers];
+  page.on("console", (message) => { if (message.type() === "error" && !expected.test(message.text())) wrong.push(message.text()); });
+  page.on("pageerror", (error) => { if (!expected.test(error.message)) wrong.push(error.stack ?? error.message); });
+  page.on("dialog", (dialog) => { wrong.push(`A dialog opened: ${dialog.message()}`); dialog.dismiss(); });
+  context.on("request", (request) => { if (/^(https?|wss?):/.test(request.url()) && !known.includes(new URL(request.url()).origin)) unknown.add(request.url()); });
+  t.after(async () => {
+    await context.close();
+    assert.deepEqual([...unknown], [], "the page asked a site that is not ours");
+    assert.deepEqual(wrong, []);
+  });
+  if (kept) {
+    await page.addInitScript(([kept, place]) => {
+      if (top !== window || !location.host || sessionStorage.getItem("test-has-begun")) return;
+      sessionStorage.setItem("test-has-begun", "yes");
+      sessionStorage.setItem("hundred-visit", kept);
+      history.replaceState({ place }, "");
+    }, [JSON.stringify(kept), place]);
+  }
+  await before(page);
+  page.setDefaultTimeout(12_000);
+  await page.goto(`${sites.origins.main}/${path}`);
+  if (whole) await ready(page);
+  return page;
+}
+
+/** Waits until everything behind the first look is there. */
+export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0);
+
+/** The heading of the scene that is open. */
+export const titleOf = (page) => page.locator("main > section:not([hidden]) h1:not(.sheet .trial h1)").first().innerText().then(words);
+
+/** Waits until a scene is open, by its section's id. */
+export const scene = (page, id) => page.locator(`main > #${id}:not([hidden])`).waitFor();
+
+/** What a reader sees in an element: its text with single spaces. */
+export const textOf = (page, selector) => page.locator(selector).first().innerText().then(words);
+
+const words = (text) => text.replace(/\s+/g, " ").trim();
+
+/** The guide's last line, once it has stopped working. */
+export async function caption(page) {
+  await page.waitForFunction(() => !document.getElementById("guide").classList.contains("busy"));
+  return textOf(page, "#guide .caption");
+}
+
+/** Where elements stand in the window: { top, bottom, left, right, width, height } of each. */
+export const boxes = (page, selector) => page.locator(selector).evaluateAll((all) => all.map((one) => {
+  const { top, bottom, left, right, width, height } = one.getBoundingClientRect();
+  return { top, bottom, left, right, width, height };
+}));

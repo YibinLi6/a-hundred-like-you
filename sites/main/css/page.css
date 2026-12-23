@@ -1,0 +1,104 @@
+/* The frame of the page, and the first scene. The crowd is one canvas behind everything. Each scene
+   keeps a free place for it, marked data-stand, and the script tells the crowd where that is. */
+
+/* The ground changes together with the crowd's: the same time, the same curve. */
+body { position: relative; min-height: 100svh; display: flex; flex-direction: column; padding-bottom: var(--bar, 0px); transition: background-color .42s cubic-bezier(.3333, 0, .6667, 1); }
+#stage { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; height: max(100svh, 24rem); overflow: hidden; pointer-events: none; }
+main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; outline: none; }
+.scene { flex: 1; display: flex; flex-direction: column; --ground-here: var(--ground); --ink-here: var(--ink); } /* for a part with the colours turned round */
+.scene h1:focus { outline: none; }
+/* Before the visit begins, how it works is of more use than who was asked. */
+#how-link, #watch-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+#how-link:not([hidden]) ~ #asked { display: none; }
+body[data-watch="off"] #watch-link { display: none; }
+/* The AI's button says less once an AI is there. The room for its longer words stays, so nothing slides. */
+@media (min-width: 40.01rem) {
+  #how-link:not([hidden]) ~ #ai { text-align: right; }
+  #how-link:not([hidden]) ~ #ai::after { content: "Set up the AI guide"; display: block; height: 0; overflow: hidden; visibility: hidden; }
+}
+@media (max-width: 40rem) { #how-link, #watch-link { text-underline-offset: .18em; } }
+/* Below this there is room for one of the two. How it works is right below the people. */
+@media (max-width: 52rem) { body:not([data-watch="off"]) #how-link { display: none; } }
+
+/* As much of a scene as the first look shows: words above, people below. */
+.first { flex: 1 0 auto; display: grid; padding: 0 var(--side); min-height: calc(100svh - var(--bar, 0px) - var(--head)); }
+.stand { position: relative; min-height: 15rem; }
+.first > .stand { margin-inline: calc(-1 * var(--side)); }
+
+/* --- 1. Arrive ---------------------------------------------------------------------------------- */
+
+#trouble { margin-bottom: 1rem; }
+
+.arrive .first { --ask: clamp(20.5rem, 36vw, 27.5rem); grid-template: "head ask" auto "stand stand" minmax(15rem, 1fr) / minmax(0, 1fr) var(--ask); column-gap: 2.5rem; padding-top: .8125rem; min-height: calc(100svh - var(--head) - 4.5rem); }
+/* The longest line is 8.4 times as wide as its letters are high, and has the room beside the question. */
+.headline { grid-area: head; }
+.arrive h1 { font-size: min(var(--t-poster), calc((100vw - 2 * var(--side) - 2.5rem - var(--ask)) / 8.4)); }
+.arrive h1 > span { display: block; white-space: nowrap; }
+/* Set this tight, tails run into the stems of the line below. A little more room after the first
+   word and a little less in the second line, and they pass each other. */
+.arrive h1 .open { margin-inline-end: .08em; }
+.arrive h1 > span:nth-child(2) { word-spacing: -.04em; }
+.arrive .lead { max-width: 32em; margin-top: 1.375rem; }
+.arrive .lead.narrow { display: none; }
+/* The crowd goes on below the edge by this share of its place, so the front row is cut off. */
+.arrive .stand { grid-area: stand; margin-top: 1.5rem; --cut: .3; }
+
+.ask { grid-area: ask; }
+.ask label { display: block; padding-top: .3rem; text-wrap: balance; }
+.ask textarea { display: block; width: 100%; height: 7.6rem; min-height: 5rem; margin-top: .85rem; padding: .7rem 1rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.3125rem/1.45 var(--text); resize: vertical; }
+.help { margin: .6rem 0 .875rem; font-size: var(--t-small); line-height: 1.35; }
+.joints { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; margin-top: .875rem; }
+.joints span { margin-inline-end: .25rem; font-size: var(--t-small); }
+.joints .btn { min-height: 3.5rem; padding: .9rem 1.125rem 1rem; white-space: nowrap; }
+
+.examples { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 2rem; min-height: 4.5rem; padding: .25rem var(--side); }
+.examples h2 { font: 600 1.25rem/1.3 var(--display); letter-spacing: 0; }
+.examples button { min-height: var(--touch); font: 400 1.25rem/1.3 var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+[data-example]::before { content: "\201C"; }
+[data-example]::after { content: "\201D"; }
+@media (hover: hover) { .examples button:hover { text-decoration-thickness: 4px; } }
+
+/* A laptop with a low window: the same poster, with less air. */
+@media (max-height: 50rem) {
+  .arrive .first { --ask: clamp(20.5rem, 36vw, 31rem); grid-template-rows: auto minmax(12.5rem, 1fr); padding-top: 0; }
+  .ask textarea { height: 5.6rem; }
+  .arrive .stand { min-height: 0; margin-top: .75rem; }
+}
+/* Lower still, and the examples would be cut in two. They begin right below the edge. */
+@media (max-height: 47.5rem) { .arrive .first { min-height: calc(100svh - var(--head)); } }
+/* Phones, and tablets held upright: one column. The question comes before the explanation. */
+@media (max-width: 40rem), (max-width: 62rem) and (max-aspect-ratio: 5/4) {
+  .arrive .first { grid-template: "head" auto "ask" auto "stand" minmax(15rem, 1fr) / minmax(0, 1fr); padding-top: .25rem; min-height: calc(100svh - var(--head)); }
+  .arrive h1 { font-size: min(calc((100vw - 2 * var(--side)) / 8.4), 14svh); }
+  .arrive .first .lead { display: none; }
+  .arrive .lead.narrow { display: block; margin: 0; padding: 1.5rem var(--side) 1.75rem; }
+  .ask { padding-top: 1.1rem; }
+  .ask textarea { height: 5.2rem; min-height: 4rem; padding: .5rem .75rem; font-size: 1.25rem; }
+  .ask label { font-size: var(--t-label); }
+  .examples { flex-direction: column; align-items: flex-start; padding-block: 1.25rem; }
+}
+/* A phone, whose browser takes a part of the screen for itself: less air, so that people are in sight. */
+@media (max-width: 40rem) {
+  .arrive .first { padding-top: 0; }
+  .arrive .stand { margin-top: .875rem; }
+  .ask { padding-top: .75rem; }
+  .ask textarea { height: 4.625rem; margin-top: .6rem; padding: .4rem .75rem; }
+  .help { margin: .5rem 0 .7rem; }
+  .ask .btn { min-height: var(--touch); padding-block: .95rem 1rem; }
+  .joints { margin-top: .625rem; }
+}
+/* A phone on its side: no height for an explanation, and the people stand below the headline. */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  .arrive .first { grid-template: "head ask" auto "stand ask" minmax(9rem, 1fr) / minmax(0, 1fr) var(--ask); padding-top: 0; min-height: calc(100svh - var(--head)); }
+  .arrive .first .lead { display: none; }
+  .arrive .lead.narrow { display: block; margin: 0; padding: 1.5rem var(--side) 1.75rem; }
+  .arrive .stand { margin-top: 1rem; margin-inline-end: 0; }
+  .ask { padding-top: 0; }
+  .ask label { text-wrap: wrap; }
+  .ask textarea { height: 4rem; min-height: 4rem; margin-top: .5rem; }
+  .help { margin: .35rem 0 .5rem; line-height: 1.25; }
+  .joints { margin-top: .5rem; }
+}
+/* Small phones: both joints side by side. */
+@media (max-width: 24rem) { .joints { gap: .5rem; } .joints .btn { padding-inline: 1rem; } }
+@media (max-width: 22rem) { #or { flex-basis: 100%; } }

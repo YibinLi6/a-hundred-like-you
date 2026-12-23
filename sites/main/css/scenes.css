@@ -1,0 +1,185 @@
+/* The scenes between arriving and the answer: pictures, what I heard, about you. */
+
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 3rem; align-items: center; padding: .5rem var(--side) 1.25rem; }
+
+/* --- Pictures ------------------------------------------------------------------------------------ */
+
+.pictures .switch { min-width: min(19rem, 100%); }
+.tiles { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(16rem, 1fr); }
+.tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; background: var(--ground); color: var(--ink); --ring: var(--ink); font: 640 1.375rem/1.08 var(--display); letter-spacing: -.01em; text-align: start; }
+.tile:focus-visible { outline-offset: -10px; z-index: 1; }
+.tile span { display: block; min-height: 5.6rem; padding: .9rem 1.125rem .75rem; }
+.tile img { width: min(10.5rem, 100%); height: auto; align-self: center; }
+/* A chosen tile turns its name into a solid sign and gets a frame of the same colour. */
+.tile[aria-pressed="true"] { box-shadow: inset 0 0 0 8px var(--ink); }
+.tile[aria-pressed="true"] span { padding-inline-end: 3.5rem; background: var(--ink); color: var(--ground); }
+.tile[aria-pressed="true"]::after { content: ""; position: absolute; top: 1.35rem; inset-inline-end: 1.25rem; width: 1.6rem; height: .85rem; border: solid var(--ground); border-width: 0 0 6px 6px; transform: rotate(-45deg); }
+@media (hover: hover) { .tile[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 4px var(--ink); } }
+
+/* --- 2. What I heard ------------------------------------------------------------------------------ */
+
+.band { display: grid; grid-template-columns: 7.75rem minmax(0, 1fr) auto; column-gap: 2rem; align-items: center; padding: 0 var(--side); background: var(--ground); color: var(--ink); --ring: var(--ink); }
+.band > img { align-self: end; width: 8rem; height: auto; }
+.band h2 { font-size: 2.125rem; line-height: 1.05; }
+.said { padding: 1.125rem 0 1.25rem; }
+.said p { margin-top: .4rem; font-size: 1.3125rem; line-height: 1.35; }
+.keep { display: flex; gap: .75rem; }
+/* Nobody was asked: no colour of its own, only lines. */
+.band.unasked { border-block: var(--line) solid var(--ink); }
+.unasked .said { padding-bottom: .25rem; }
+.closest { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; padding: .5rem 0 1.25rem; }
+.unasked > img { grid-row: 1 / span 2; }
+.band.out { grid-template-columns: minmax(0, 1fr) auto; background: none; border-top: var(--line) solid var(--ink); }
+.band.more { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 2rem; padding-block: 1.25rem; background: none; }
+.band.unasked + .band.more { padding-top: 1.5rem; }
+/* The way on stays in sight, however long the list is. */
+.foot { position: sticky; bottom: var(--bar, 0px); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; padding: 1.125rem var(--side) 1.25rem; background: var(--ground); }
+@media (max-height: 36rem) { .foot { position: static; } }
+/* On a small phone the goals come first, and the button after them. */
+@media (max-width: 40rem) and (max-height: 41.4rem) { #heard .foot { position: static; } }
+.brought { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.said .brought { margin-top: 0; }
+.switch.huge { flex: 1 1 100%; }
+.switch.huge button { padding: 3.25rem 2rem 3.5rem; font-size: var(--t-poster); }
+.heard .stand { min-height: 17rem; --cut: .25; }
+@media (min-width: 56.01rem) { .narrow-only { display: none; } }
+
+/* --- 3. About you --------------------------------------------------------------------------------- */
+
+.about .first { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(6, auto) minmax(17rem, 1fr); column-gap: 3rem; padding-top: .8125rem; }
+.about .first > * { grid-column: 1 / -1; }
+.nth { font: 600 1.25rem/1.45 var(--display); }
+/* Next to the list of illnesses the answers are lower, so that the people keep some room. */
+.about:has(.conditions) .ballot button { min-height: 4.75rem; }
+.more p { margin-top: .75rem; }
+.conditions { columns: 3; column-gap: 2.5rem; margin-top: 1rem; }
+.conditions li { padding-block: .1rem; break-inside: avoid; }
+/* The answers as one wide scale. */
+.ballot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 1.5rem; border: var(--line) solid var(--ink); }
+.ballot button { display: flex; align-items: flex-end; min-height: 7.25rem; padding: 1rem 1.25rem 1.125rem; font: 600 1.625rem/1.08 var(--display); letter-spacing: -.01em; }
+.ballot button + button { border-inline-start: var(--line) solid var(--ink); }
+.ballot button[aria-pressed="true"] { background: var(--ink); color: var(--ground); --ring: var(--ground); }
+.ballot button:focus-visible { outline-offset: -10px; }
+/* When the next question comes, the mouse still rests where the last answer was. */
+@media (hover: hover) { .ballot:not(.fresh) button[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 7px var(--ink); } }
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2rem; margin-top: .5rem; }
+.about .first > .ways { grid-column: 1; }
+.about .first > .promise { grid-column: 2; margin-top: 1.35rem; text-align: end; }
+.same { min-height: 1.2em; margin-top: 1.25rem; }
+.about .stand { min-height: 0; margin-top: .75rem; }
+/* A laptop with a low window: less air, so that the people keep their place. */
+@media (max-height: 50rem) {
+  .about .first { grid-template-rows: repeat(6, auto) minmax(10rem, 1fr); padding-top: 0; }
+  .ballot { margin-top: 1rem; }
+  .ballot button { min-height: 4.75rem; }
+  .ways { margin-top: 0; }
+  .about .first > .promise { margin-top: .85rem; }
+  .same { margin-top: .5rem; }
+  .conditions { margin-top: .5rem; line-height: 1.3; }
+}
+
+@media (max-width: 40rem) { .head { grid-template-columns: minmax(0, 1fr); } }
+/* There are twelve, so the last row is always full. */
+@media (max-width: 58rem) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 30rem) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 56rem) {
+  /* The person stands next to the quote. Everything else has the whole width. */
+  .band { grid-template-columns: 6rem minmax(0, 1fr); column-gap: 1.25rem; padding-inline: var(--side); }
+  .band > img { grid-row: 1; width: 7rem; }
+  .said { display: contents; }
+  .band h2 { align-self: center; padding-top: 1rem; font-size: 1.875rem; }
+  .said p, .closest { grid-column: 1 / -1; }
+  .said p { margin: 0; padding-top: .75rem; border-top: var(--line) solid var(--ink); }
+  .said p + p { padding-top: 0; border: 0; }
+  .keep { grid-column: 1 / -1; padding-block: 1rem 1.25rem; }
+  .closest { padding-top: 0; }
+  .wide-only { display: none; }
+  .keep .btn { flex: 1; }
+  .switch.huge button { padding: 2rem 1rem; font-size: 2rem; }
+}
+/* A low window that is not wide keeps the scale, in smaller letters. */
+@media (max-width: 62rem) {
+  .ballot button { padding: .8rem .7rem .9rem; font-size: 1.375rem; }
+  .conditions { columns: 2; column-gap: 1.25rem; }
+}
+/* A phone on its side, or a page made twice as large: one line for the question. */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  .about .first { grid-template-columns: auto auto minmax(0, 1fr); column-gap: 1.25rem; }
+  .about .nth { grid-column: 1; align-self: baseline; }
+  .about .first > h1 { grid-column: 2 / -1; align-self: baseline; font-size: 2rem; }
+  .about .first > .ways { grid-column: 1 / 3; }
+  .about .first > .promise { grid-column: 3; }
+  .about .stand { grid-row: 7; }
+  .ballot { margin-top: .75rem; }
+  .ballot button { min-height: var(--touch); padding-block: .6rem .7rem; font-size: 1.25rem; }
+  .about .first > .promise { margin-top: .6rem; }
+  .about:not(.begun) .same { display: none; }
+}
+/* Phones, and tablets held upright: the answers stand below each other. */
+@media (max-width: 40rem), (max-width: 62rem) and (max-aspect-ratio: 5/4) {
+  .ballot { grid-auto-flow: row; margin-top: 1.1rem; }
+  .ballot button { min-height: var(--touch); padding: .8rem 1rem .9rem; }
+  .ballot button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
+  .conditions { margin-top: .75rem; line-height: 1.2; }
+  .conditions li { padding-block: .28rem; }
+  .about:has(.conditions) .ballot button { min-height: var(--touch); }
+  /* At first the promise is what counts. After the first tap it is what others said, and the promise
+     is one short line. The people have the rest. */
+  .about .first { display: flex; flex-direction: column; padding-top: 0; }
+  .nth { line-height: 1.2; }
+  .about .first > .promise { margin-top: .25rem; text-align: start; }
+  .about .same { margin-top: .25rem; font: 400 var(--t-body)/1.4 var(--text); }
+  .about .stand { flex: 1 0 11rem; }
+  .about:not(.begun) .same, .about.begun .promise span { display: none; }
+}
+/* On a phone the ways back and on stand at the head, so that people are in sight below the answers. */
+@media (max-width: 40rem) {
+  .about .first { display: grid; grid-template: "nth ways" 2.25rem "title title" auto "more more" auto "ballot ballot" auto "promise promise" auto "stand stand" minmax(8.5rem, 1fr) "same same" auto / auto minmax(0, 1fr); column-gap: 1rem; align-items: start; }
+  .about.begun .first { grid-template-areas: "nth ways" "title title" "more more" "ballot ballot" "stand stand" "same same" "promise promise"; grid-template-rows: 2.25rem auto auto auto minmax(8.5rem, 1fr) auto auto; }
+  .about .nth { grid-area: nth; align-self: center; }
+  .about .first > .ways { grid-area: ways; justify-content: flex-end; align-self: center; gap: 0 1.25rem; margin-block: -1rem; }
+  .about h1 { grid-area: title; font-size: 1.75rem; line-height: 1.06; }
+  .about .more { grid-area: more; }
+  .about .ballot { grid-area: ballot; margin-top: .75rem; }
+  .about .first > .promise { grid-area: promise; margin-top: .5rem; line-height: 1.35; }
+  .about .stand { grid-area: stand; align-self: stretch; margin-top: .25rem; }
+  .about .same { grid-area: same; margin-top: .5rem; }
+  .about.begun .first > .promise { margin: 0 0 .75rem; }
+}
+
+/* --- While an AI reads ----------------------------------------------------------------------------- */
+
+.listening .first { grid-template-rows: auto minmax(15rem, 1fr); align-content: stretch; padding-top: .8125rem; }
+.listening h1 { max-width: 19em; }
+.listening h1.t-head { max-width: 30em; }
+.listening .stand { --cut: .3; margin-top: 1.5rem; }
+
+/* --- What another site sent back ------------------------------------------------------------------- */
+
+.found-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.25rem; padding: 0 var(--side); }
+.sender { grid-row: span 2; align-self: end; }
+.sender img { width: auto; height: 7rem; transform: scaleX(-1); }
+.found-head .t-label, .found-head .btn { grid-row: span 2; }
+@media (max-width: 40rem) {
+  .found-head { grid-template: 1fr auto / auto minmax(0, 1fr); gap: .5rem 1rem; }
+  .found-head .t-label, .found-head .btn { grid-area: auto / 2; }
+  .found-head .t-label { align-self: end; }
+  .found-head .btn { justify-self: start; margin-bottom: .75rem; }
+}
+/* The sender stands on the first card. */
+.found .cards { margin-top: 0; padding: 0 var(--side) 3rem; }
+.found .cards > :first-child { margin-top: 0; }
+.found .card h2 { max-width: 17em; }
+.found .card p { font-size: var(--t-lead); }
+.found .card p.t-label { font-size: var(--t-label); }
+/* A hospital's figure is short, so there is room below it for the hundred. */
+.found .cards:has(.stand) { flex: 1; display: grid; padding-bottom: 0; }
+.own-figure:has(.stand) { display: grid; grid-template: "says more" auto "stand stand" minmax(17rem, 1fr) / minmax(0, 1fr) 25rem; column-gap: 2rem; padding-bottom: 0; }
+.own-figure:has(.stand) h2 { max-width: 24em; font-size: min(var(--t-say), 2.5rem); }
+.own-figure .stand { grid-area: stand; min-height: 0; margin: .75rem calc(-1 * var(--side)) 0; }
+.own-figure p:first-child { margin-top: .2rem; }
+@media (max-width: 62rem) {
+  .own-figure:has(.stand) { grid-template: "says" auto "stand" minmax(15rem, 1fr) "more" auto / minmax(0, 1fr); }
+  .own-figure > :nth-child(2) { grid-area: more; padding-block: 1.25rem 2rem; }
+}

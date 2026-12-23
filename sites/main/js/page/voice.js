@@ -1,0 +1,145 @@
+// The guide on this page: the agents of the visit, with their bar, their panels and their questions.
+
+import { VisitAgents } from "../agents.js";
+import { mountAsked } from "../../ui/asked.js";
+import { el } from "../../ui/dom.js";
+import { mountGuide } from "../../ui/guide.js";
+import { mountRequest } from "../../ui/request.js";
+import { mountSetup } from "../../ui/setup.js";
+import { readReference } from "../../guard/references.js";
+import { askForHospital } from "./hospital.js";
+import { urgentNotice } from "./urgent.js";
+
+const DOING = {
+  guide: "The guide is reading what you wrote",
+  goal_finder: "The goal finder is looking for what you want to do again",
+  sheet_writer: "The sheet writer is writing your questions",
+  show_answer: "Asking the desks how it went for others",
+  evidence_desk: "The evidence desk is looking through its research",
+  recovery_desk: "The recovery desk is looking through its advice",
+  desk: "Your hospital's desk is looking up its figure",
+};
+/** What went wrong with the AI and may be put right in its settings. */
+const FOR_SETTINGS = ["key", "credit", "model", "limit", "refused", "time", "local", "relay-used-up", "relay-busy", "relay-unavailable", "relay-unreachable"];
+/** How long a message waits for the agents to load, in milliseconds. After that it goes without them. */
+const PATIENCE = 6000;
+
+/** The agents of the visit, with a switch for those who want no AI at all, not even a free one. */
+class GuideAgents extends VisitAgents {
+  #off = false;
+
+  get mode() {
+    const mode = super.mode;
+    return this.#off && mode === "free" ? "none" : mode;
+  }
+
+  get off() {
+    return this.#off;
+  }
+
+  rest(off) {
+    this.#off = off;
+    this.emit("change", { mode: this.mode });
+  }
+
+  snapshot() {
+    return { ...super.snapshot(), off: this.#off };
+  }
+
+  restore({ off = false, ...rest }) {
+    super.restore(rest);
+    this.#off = off;
+  }
+}
+
+/** `saved` is what the agents knew before a reload, from agents.snapshot(). */
+export function openVoice(page, { base, saved = null }) {
+  const { visit, example } = page;
+  const agents = example ? example.agents({ visit, base }) : new GuideAgents({
+    visit, base,
+    // The partner sites may open later than the agents.
+    partners: { deskNetwork: (hospital) => visit.partners.deskNetwork(hospital), siteOf: (host, hospital) => visit.partners?.siteOf(host, hospital) },
+  });
+
+  if (saved) agents.restore(saved);
+  const started = agents.start();
+  const ready = Promise.race([started.catch(() => {}), new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
+
+  /** What a reference in a caption stands for, and where on the page it is. */
+  function card(ref) {
+    const known = visit.cards.find((one) => one.ref === ref);
+    const figure = visit.figures.find((one) => one.ref === ref);
+    if (!known && !figure) return null;
+    const goal = figure && visit.questions.get(figure.question).name;
+    const title = known?.title ?? `${goal}, at ${figure.name}`;
+    return { title, names: goal ? [`${goal}: how it went there`, goal] : [], onClick: (event) => { event.preventDefault(); page.show([ref]); } };
+  }
+
+  let offered = false; // the settings are offered once, not after every message
+
+  /** The AI settings, where they help on. */
+  function waysOn({ error }) {
+    const open = (name) => el("button", { class: "btn small line", type: "button", onClick: () => setup.open() }, name);
+    if (FOR_SETTINGS.includes(error.code)) return open("AI settings");
+    if (error.code !== "no-ai" || offered || agents.off) return null;
+    offered = true;
+    return open("Set up the AI guide");
+  }
+
+  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING }, card, waysOn, onTurn, ready, head: example?.strip });
+  const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: example ? null : (off) => agents.rest(off) });
+  mountRequest({ agents, other: { hospital: ({ signal }) => askForHospital(page, signal) } });
+  const asked = mountAsked(document.getElementById("asked"), {
+    agents,
+    words: { taps: "What you tapped is in none of it. This page keeps your visit in this browser tab only, until you close the tab or start again." },
+    desks: { count: () => page.asked().reduce((sum, region) => sum + region.desks, 0), regions: () => page.asked({ withNames: true }) },
+  });
+  const urgent = urgentNotice({ goOn: () => guide.send(visit.words.at(-1), { with: (words, options) => agents.goOn(options) }) });
+
+  let turning = false; // true while the page follows what the guide just did
+
+  // The words become the poster when an AI begins to read them. By then they have been checked for a sign that
+  // needs help now, and what somebody wrote about wanting to die is no longer among them.
+  agents.on("step", ({ kind, state }) => { if (kind === "agent" && state === "working") page.listen(visit.words.at(-1)); });
+
+  function onTurn(turn) {
+    turning = true;
+    follow(turn);
+    turning = false;
+  }
+
+  function follow(turn) {
+    if (turn.urgent) {
+      guide.show(turn.parts, { ways: [urgent.button(turn.urgent)] });
+      urgent.open(turn.urgent);
+      return;
+    }
+    page.afterTurn(turn);
+  }
+
+  // What a desk sent comes on stage. Its own words are in the list of who was asked.
+  agents.on("partner-reply", ({ shown = [] }) => {
+    const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
+    if (refs.length === 0) return;
+    page.brought = [...new Set([...page.brought, ...refs])];
+    page.show(refs);
+  });
+
+  const reader = () => page.arrive.readBy(agents.mode !== "none");
+  agents.on("change", reader);
+  agents.on("relay", reader);
+  // A failure shows again, in plain words, with the first message.
+  started.then(({ signIn }) => { if (signIn) guide.say(signIn.message); }, () => {}).finally(reader);
+
+  return {
+    agents,
+    guide,
+    asked,
+    /** The page went to another place. The first one has a message box of its own. */
+    moved(place, before) {
+      guide.box(place.scene !== "arrive" || Boolean(place.view));
+      // When the visitor goes on by tapping, the last caption is old news.
+      if (before && !agents.busy && !turning) guide.hush();
+    },
+  };
+}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>A Hundred Like You</title>
+<meta name="description" content="Thinking about a new hip or knee? Say what you want to be able to do again, and see how it went for a hundred people like you.">
+<meta name="theme-color" content="#F9C22E">
+<meta property="og:title" content="A Hundred Like You">
+<meta property="og:description" content="Before you say yes to a new hip or knee, meet a hundred people like you.">
+<link rel="icon" href="ui/icon.svg" type="image/svg+xml">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="preload" href="ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui/ui.css">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/scenes.css">
+<link rel="stylesheet" href="css/answer.css">
+<link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="css/how.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body data-watch="off">
+<a class="btn skip" href="#main">Skip to the text</a>
+<div id="stage" aria-hidden="true" hidden></div>
+
+<header class="top">
+  <a href="./" id="name">A Hundred Like You</a>
+  <a href="?example" id="watch-link">Watch an example</a>
+  <a href="#how" id="how-link">How it works</a>
+  <button type="button" id="asked" hidden></button>
+  <button type="button" id="ai">Set up the AI guide</button>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="scene arrive" id="arrive" aria-labelledby="arrive-title">
+    <p class="strip" id="trouble" role="alert" hidden><span></span> <a href="./">Load it again</a></p>
+    <div class="first">
+      <div class="headline">
+        <h1 class="t-poster" id="arrive-title" tabindex="-1"><span><span class="open">Before</span> you say yes,</span> <span>meet a hundred</span> <span>people like you.</span></h1>
+        <p class="t-lead lead">After <span data-fact="operations">75,436</span> hip and knee operations in England, people told the NHS what they could do before, and again about six months after. Find the ones who started where you are.</p>
+      </div>
+      <form class="ask" id="ask" method="dialog">
+        <label class="t-sub" for="say">What do you want to be able to do again?</label>
+        <textarea id="say" name="say" rows="3" maxlength="2000" dir="auto" autocomplete="off" enterkeyhint="go" aria-describedby="say-help" data-agent-check="input"></textarea>
+        <p class="help" id="say-help">In any language. An AI reads what you type, never what you tap.</p>
+        <button class="btn" type="submit" data-agent-check="send">Find people like me</button>
+        <div class="joints" role="group" aria-labelledby="or">
+          <span id="or">Or tap</span>
+          <button class="btn line" type="button" data-joint="knee">My knee</button>
+          <button class="btn line" type="button" data-joint="hip">My hip</button>
+        </div>
+      </form>
+      <div class="stand" data-stand></div>
+    </div>
+    <p class="t-lead lead narrow">After <span data-fact="operations">75,436</span> hip and knee operations in England, people told the NHS what they could do before, and again about six months after. Find the ones who started where you are.</p>
+    <div class="floor examples" id="again" hidden>
+      <p>You were here before, in this tab.</p>
+      <button type="button" class="words" id="go-on">Go on where you were</button>
+      <button type="button" class="words" id="start-again">Start again</button>
+    </div>
+    <div class="floor examples" id="examples-strip" role="group" aria-labelledby="examples">
+      <h2 id="examples">For example</h2>
+      <button type="button" data-example="I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?">I want to kneel in my garden again</button>
+      <button type="button" data-example="Mum can't get her socks on or do her own shopping any more. Will a new hip change that?">Mum can't get her socks on</button>
+      <button type="button" lang="es" data-example="Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.">Quiero volver a bajar las escaleras</button>
+    </div>
+    <div class="how" id="how">
+      <section class="plate numbers" aria-labelledby="numbers-title">
+        <h2 class="t-title" id="numbers-title" tabindex="-1">Where the numbers come from</h2>
+        <div class="tell">
+          <p>Before a new hip or knee, the NHS asks everyone the same questions. About six months later it asks again. Can you kneel? Does pain wake you at night?</p>
+          <p>NHS England publishes the answers without names. We count them, <span data-fact="operations">75,436</span> operations between April 2022 and March 2024.</p>
+        </div>
+        <div class="nights">
+          <figure data-draw="before"><figcaption class="t-sub">Before</figcaption></figure>
+          <figure data-draw="after"><figcaption class="t-sub">About six months later</figcaption></figure>
+        </div>
+      </section>
+      <section class="plate desks" aria-labelledby="desks-title">
+        <h2 class="t-title" id="desks-title">One hospital knows too few people like you</h2>
+        <div class="tell">
+          <p>A typical patient finds <span data-fact="typical-group-hospital-all-goals">19</span> people like them at their own hospital. In all of England there are <span data-fact="typical-group-england-all-goals">about 3,000</span>.</p>
+          <p>So each of <span data-fact="desks">249</span> hospitals has a desk of its own here, a small website that anyone can ask. No desk shows its table. It sends the table hidden under random numbers, and only the sum of a whole region can be read.</p>
+          <a class="btn" href="check/">Check our work</a>
+        </div>
+        <div class="waiting" data-draw="field" role="img" aria-label="Nineteen people wait at one desk. Behind them a crowd stands as far as the horizon."></div>
+      </section>
+      <section class="plate guided" aria-labelledby="guided-title">
+        <h2 class="t-title" id="guided-title"><span>An AI finds the words.</span> <span>It never counts.</span></h2>
+        <div class="tell">
+          <p>If you like, a guide reads what you type and finds the questions people were really asked. It can ask other websites for you: one knows the research, one knows the first weeks at home, one speaks for your hospital.</p>
+          <p>You see every word before it goes. If the AI writes a number of its own, the page crosses it out.</p>
+          <a class="btn" href="check/#lie">Play the AI and try to make it lie</a>
+        </div>
+        <div class="notes" data-draw="notes"></div>
+      </section>
+      <section class="plate stays" aria-labelledby="stays-title">
+        <h2 class="t-title" id="stays-title">What you tap stays here</h2>
+        <div class="tell">
+          <p>What you tap about yourself never leaves this page. What you type goes to the AI behind the guide, and you can turn that off.</p>
+          <p>There are no accounts and no cookies, and nobody counts your visit.</p>
+        </div>
+        <div class="home" data-draw="home" role="img" aria-label="A woman at home in her armchair, with the newspaper and a cup of tea."></div>
+      </section>
+      <section class="plate floor end" aria-labelledby="end-title">
+        <h2 class="t-title" id="end-title">This is not the NHS.</h2>
+        <div class="tell">
+          <p>A Hundred Like You was made from records that NHS England publishes. No hospital runs these desks or has checked them.</p>
+          <p>Nobody here can tell you whether to have the operation. That's for you and your surgeon.</p>
+        </div>
+        <ul class="ends">
+          <li><a href="check/">Check our work</a></li>
+          <li><a href="kit/">Run a desk of your own</a></li>
+          <li hidden><a data-site="evidence">The evidence desk</a></li>
+          <li hidden><a data-site="recovery">The recovery desk</a></li>
+          <li hidden><a data-site="source">Source code</a></li>
+          <li><details>
+            <summary>Licences and sources</summary>
+            <div class="tell">
+              <p>The answers: <a href="https://digital.nhs.uk/data-and-information/publications/statistical/patient-reported-outcome-measures-proms/final-2023-24-data" rel="noreferrer">Patient Reported Outcome Measures in England</a>, final data for 2022/23 and 2023/24, published by NHS England under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/" rel="noreferrer">Open Government Licence</a>.</p>
+              <p>The cards: every card of the evidence desk and the recovery desk names its own sources.</p>
+              <p>The agents run on the software of the <a href="https://github.com/cognizant-ai-labs/agentic-web" rel="noreferrer">Open Agentic Web</a> by Cognizant AI Labs, unchanged, under the Apache License 2.0.</p>
+              <p>The typefaces are Jost and Atkinson Hyperlegible, under the SIL Open Font License 1.1.</p>
+              <p>Everything else, the drawn people included, is ours. It is free under the Apache License 2.0. The people show nobody in particular.</p>
+            </div>
+          </details></li>
+        </ul>
+        <p class="t-small">Contains information from NHS England, licensed under the current version of the Open Government Licence.</p>
+        <div class="leaving" data-draw="leaving" role="img" aria-label="People walk on, one with a stick, some with a dog."></div>
+      </section>
+    </div>
+  </section>
+  <section class="scene listening" id="listening" aria-labelledby="listening-title" hidden></section>
+  <section class="scene pictures" id="pictures" aria-labelledby="pictures-title" hidden></section>
+  <section class="scene heard" id="heard" aria-labelledby="heard-title" hidden></section>
+  <section class="scene about" id="about" aria-labelledby="about-title" hidden></section>
+  <section class="scene answer" id="answer" aria-labelledby="answer-title" hidden></section>
+  <section class="scene found" id="found" aria-labelledby="found-title" hidden></section>
+  <section class="scene sheet" id="sheet" aria-labelledby="sheet-title" hidden></section>
+</main>
+<aside id="guide" aria-label="The guide"></aside>
+<noscript><p class="strip">This page counts people's answers in your browser, so it needs JavaScript. Please turn it on and load the page again.</p></noscript>
+</body>
+</html>

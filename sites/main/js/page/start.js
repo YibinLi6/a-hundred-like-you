@@ -1,0 +1,197 @@
+// Everything after the first look: the questions, the desks, the visit, its scenes and its guide.
+
+import { Count } from "../../count/count.js";
+import { Partners } from "../partners.js";
+import { Visit } from "../visit.js";
+import { about } from "./about.js";
+import { answer } from "./answer.js";
+import { found } from "./found.js";
+import { heard } from "./heard.js";
+import { listening } from "./listening.js";
+import { memory } from "./memory.js";
+import { pictures } from "./pictures.js";
+import { Places } from "./places.js";
+import { sheet } from "./sheet.js";
+import { openVoice } from "./voice.js";
+import { short } from "./wording.js";
+
+/** Loads the page as if for the first time. The browser must forget the place, or it brings it back. */
+function openAfresh() {
+  history.replaceState(null, "", "./");
+  location.reload();
+}
+
+/**
+ * Opens the visit. Returns the page: what the scenes share. With an example (see main.js) it is a visit
+ * of its own, which leaves the visitor's as it is and is not kept.
+ */
+export async function start({ stage, arrive, base, example = null }) {
+  const count = await Count.open({ base });
+  const visit = new Visit({ catalogue: count.catalogue, count });
+  const saved = example ? null : memory.read();
+  const regions = new Map(); // region id > what it last said, once it was asked
+  let opening = null;
+
+  const page = {
+    visit,
+    stage,
+    arrive,
+    example,
+    places: null,
+    voice: null,
+    /** What the visitor just said, while an AI reads it. */
+    hearing: "",
+    /** The questions about the visitor, round by round. A new goal can bring another round. */
+    rounds: saved?.rounds ?? [],
+    /** Cards the guide has asked a desk for. */
+    brought: saved?.brought ?? [],
+
+    /** The partner sites. After a failure the next call tries again. */
+    partners() {
+      opening ??= Partners.open({ base, count }).then((partners) => (visit.partners = partners), (error) => {
+        opening = null;
+        throw error;
+      });
+      return opening;
+    },
+
+    /** The goals people were asked about and the visitor kept, in order. */
+    get goals() {
+      return visit.goals.filter((goal) => goal.state === "kept" && goal.question);
+    },
+
+    /** Takes what the visitor typed on the first page. */
+    say(text) {
+      return this.voice.guide.send(text);
+    },
+
+    /** An AI has begun to read what the visitor typed. */
+    listen(text) {
+      const { scene, view } = this.places.now;
+      if (scene !== "arrive" || view) return;
+      this.hearing = text;
+      this.places.go({ scene, view: "listening" });
+    },
+
+    /** The guide has finished. The visitor must not be left on a screen that waits. */
+    afterTurn(turn) {
+      const { scene, view } = this.places.now;
+      this.hearing = "";
+      if (view === "listening" || view === "pictures") {
+        const heard = visit.goals.some((goal) => goal.state === "heard");
+        this.places.go(heard ? { scene: "heard" } : { scene, view: "pictures" });
+      } else if (turn.byWords && scene === "arrive") {
+        this.places.go({ scene, view: "pictures" });
+      }
+    },
+
+    /** Brings on stage what a partner site sent. */
+    show(refs) {
+      const { scene, question } = this.places.now;
+      this.places.go({ scene, question, view: "found", refs });
+    },
+
+    /** On from the goals: to the questions about the visitor that are still open, or past them. */
+    goOn() {
+      for (const goal of visit.goals) if (goal.state === "heard") visit.keep(goal.id);
+      if (this.goals.length) this.places.go({ scene: "about" });
+      else this.places.go({ scene: "sheet" });
+    },
+
+    nextAsk() {
+      const { round, ask, question } = this.places.now;
+      if (ask + 1 < this.rounds[round].length) this.places.go({ scene: "about", round, ask: ask + 1, question });
+      else this.places.go({ scene: "answer", question: question ?? this.goals[0].question });
+    },
+
+    /** What comes after the answer to a question: the next goal, or the sheet. */
+    after(question) {
+      const next = this.goals[this.goals.findIndex((goal) => goal.question === question) + 1];
+      if (!next) return { place: { scene: "sheet" }, say: "Make my sheet" };
+      return { place: { scene: "answer", question: next.question }, say: `Next: ${short(visit.questions.get(next.question))}` };
+    },
+
+    /** What each region of desks last said. */
+    heardFrom(region) {
+      regions.set(region.id, region);
+      this.voice.asked.update();
+    },
+    asked({ withNames = false } = {}) {
+      const asked = [...regions.values()];
+      if (!withNames) return asked;
+      return count.desks().catch(() => []).then((desks) => asked.map((region) => ({
+        name: region.name, desks: region.desks, state: region.ok ? "answered" : "left out", list: desks.filter((desk) => desk.region === region.id),
+      })));
+    },
+
+    startAgain() {
+      if (!example) memory.forget();
+      this.voice.agents.reset();
+      openAfresh();
+    },
+  };
+
+  /** The place that can be shown when somebody wants this one. */
+  function fit(place) {
+    const { scene, view, question, part } = place;
+    if (view === "listening" && !page.voice.agents.busy && !page.hearing) return { scene: "arrive" };
+    if (view) return place;
+    if (scene === "answer" && !visit.questions.has(question)) return { scene: "heard" };
+    if (scene === "answer") return { scene, question };
+    if (scene !== "about") return part ? { scene, part } : { scene };
+    if (place.ask !== undefined) return page.rounds[place.round]?.[place.ask] ? place : { scene: "heard" };
+    const asks = visit.toAsk(question ?? null);
+    if (asks.length) return { scene, round: page.rounds.push(asks) - 1, ask: 0, question };
+    return page.goals.length ? { scene: "answer", question: question ?? page.goals[0].question } : { scene: "sheet" };
+  }
+
+  /** Where an address leads. The id of a question works like a tap on its picture. */
+  function named(name) {
+    if (!name) return { scene: "arrive" };
+    if (name === "how") return { scene: "arrive", part: name };
+    const question = visit.questions.get(name);
+    if (!question) return null;
+    if (visit.joint !== question.joint) visit.setJoint(question.joint);
+    visit.add(name);
+    return { scene: "about", question: name };
+  }
+
+  function keep() {
+    if (example) return;
+    const { agents } = page.voice;
+    memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought });
+  }
+
+  try {
+    if (saved) {
+      // Cards and the hospital come back from their desks.
+      if (saved.visit.cards.length || saved.visit.hospital) await page.partners().catch(() => {});
+      await visit.restore(saved.visit);
+    }
+    page.voice = openVoice(page, { base, saved: saved?.agents });
+  } catch (error) {
+    // A visit that an older version of this page kept may be unreadable. Then the visitor starts again.
+    if (!saved) throw error;
+    memory.forget();
+    openAfresh();
+    return new Promise(() => {}); // this page is over
+  }
+  const early = ["watch-link", "how-link"].map((id) => document.getElementById(id));
+  const first = { section: arrive.section, title: "", show() { stage.arrive(); stage.stand(arrive.stand); arrive.again(visit.goals.length > 0); } };
+  page.places = new Places({
+    visit, fit, named,
+    scenes: {
+      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), found: found(page), sheet: sheet(page),
+    },
+    onGo: (place, before) => {
+      page.voice.moved(place, before);
+      for (const link of early) link.hidden = place.scene !== "arrive" || Boolean(place.view);
+      keep();
+    },
+  });
+  page.places.start();
+  visit.on("change", keep);
+  page.voice.agents.on("said", keep);
+  page.partners().catch(() => {}); // early, so that the desks are there when the guide wants to ask one
+  return page;
+}
