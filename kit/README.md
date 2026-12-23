@@ -13,6 +13,7 @@ host. Anyone can add the tables up, in a web page too, and anyone can check them
 
 You need Node 22 or later. There is nothing to install.
 
+- [Why not simply publish the records?](#why-not-simply-publish-the-records)
 - [See it work](#see-it-work)
 - [From a CSV to a published region](#from-a-csv-to-a-published-region)
 - [Your own questions](#your-own-questions)
@@ -23,6 +24,22 @@ You need Node 22 or later. There is nothing to install.
 - [The files](#the-files)
 - [Use it in a page or a program](#use-it-in-a-page-or-a-program)
 - [Limits](#limits)
+
+## Why not simply publish the records?
+
+NHS England does that, without names. A desk has three things that a public file can't have:
+
+- **It needs no blanks.** To protect people, NHS England blanks out their age and sex where five or
+  fewer people of a hospital share them. In its files for three years, that is 13 of 100 people, and
+  everybody at the 11 hospitals with fewer than 30. It is the right thing to do with a public file.
+  A hidden table can count every one of them.
+- **It is quicker.** The files about operations up to March 2025 came out in April 2026. A desk can
+  publish next week.
+- **It knows more.** The files don't say, for example, whether a new knee was full or partial. The
+  hospital knows that.
+
+What a region's total can still tell about somebody is
+[further down](#what-the-hiding-protects-and-what-it-does-not).
 
 ## See it work
 

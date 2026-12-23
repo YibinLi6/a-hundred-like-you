@@ -1,10 +1,14 @@
 // Writes data/desks.json from data/hospitals.json. The NHS register spells every name in capitals.
 // This gives them the spelling people know, by rule and, where a rule would get it wrong, by hand.
+// To each desk it adds `blanked`: of 100 people operated on there, how many have their age and sex
+// blanked out in the public files.
 //
 //   node tools/desk-names.mjs
 
-import { readFileSync, writeFileSync } from "node:fs";
-import { isStarted } from "./files.mjs";
+import { writeFile } from "node:fs/promises";
+import { ofHundred } from "../kit/lib/answer.js";
+import { inRoot, isStarted, readJson } from "./files.mjs";
+import { firstOperations, peopleAt } from "./records.mjs";
 import { REGIONS } from "./regions.mjs";
 
 const SMALL = new Set(["and", "in", "of", "on", "the", "under", "upon"]);
@@ -41,7 +45,11 @@ function displayName(capitals) {
     .replace("Nuffield Health the ", "Nuffield Health The ");
 }
 
-export function deskList(hospitals) {
+/**
+ * :param hospitals: what data/hospitals.json holds
+ * :param people: what peopleAt returns
+ */
+export function deskList(hospitals, people) {
   const desks = Object.entries(hospitals).map(([code, hospital]) => ({
     code,
     name: BY_HAND[code] ?? displayName(hospital.name),
@@ -49,6 +57,7 @@ export function deskList(hospitals) {
     region: REGIONS.find(({ register }) => register === hospital.region).id,
     lat: hospital.latitude,
     lon: hospital.longitude,
+    blanked: ofHundred(people.get(code).blanked / people.get(code).people),
     ...(hospital.note ? { note: hospital.note } : {}),
   }));
   // Two hospitals with one name are told apart by their town.
@@ -59,8 +68,8 @@ export function deskList(hospitals) {
 }
 
 if (isStarted(import.meta)) {
-  const at = (file) => new URL(`../data/${file}`, import.meta.url);
-  const desks = deskList(JSON.parse(readFileSync(at("hospitals.json"), "utf8")));
-  writeFileSync(at("desks.json"), `[\n${desks.map((desk) => ` ${JSON.stringify(desk)}`).join(",\n")}\n]\n`);
+  const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
+  const desks = deskList(await readJson(inRoot("data", "hospitals.json")), peopleAt(catalogue, await firstOperations(catalogue)));
+  await writeFile(inRoot("data", "desks.json"), `[\n${desks.map((desk) => ` ${JSON.stringify(desk)}`).join(",\n")}\n]\n`);
   console.log(`Wrote data/desks.json with ${desks.length} desks.`);
 }
