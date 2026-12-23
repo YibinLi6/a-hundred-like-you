@@ -10,7 +10,7 @@ import { called, inTheseYears, peopleWith } from "./desk.mjs";
 import { html } from "./html.mjs";
 import { MAP, mapOf } from "./map.mjs";
 import { patch } from "./patch.mjs";
-import { hundred, OF_100 } from "./question.mjs";
+import { hundred, OF_100, sayOthers } from "./question.mjs";
 import { waysPart } from "./ways.mjs";
 
 const grouped = (number) => number.toLocaleString("en-GB");
@@ -39,7 +39,7 @@ export function regionPage({ region, question, catalogue, facts, all, main }) {
     question: question.name,
     told: html`<span><b>${of100}</b> ${OF_100} ${where}</span> <span><b>${facts[`${question.id}-everyone`].value}</b> ${OF_100} across England</span>`,
     line: hundred({ question, count: of100, whose: "here" }),
-    counted: `Added up, the ${desks.length} hidden tables hold the answers of ${grouped(everyone.people)} people with a new ${question.joint}. The figure counts everyone who ${question.can}.`,
+    counted: `Added up, the ${desks.length} hidden tables hold the answers of ${grouped(everyone.people)} people with a new ${question.joint}. The figure counts everyone who ${question.can}. ${sayOthers(question, everyone.others.map(({ of100 }) => of100)).join(" ")}`,
     without: withoutOne(region, sum),
     list: byName.map(listItem),
     chance: facts["hospital-list-chance"].value,
