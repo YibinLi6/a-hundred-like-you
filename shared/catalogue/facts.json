@@ -1055,58 +1055,58 @@
   "how": "Those of them who also consider themselves to have a disability"
  },
  "typical-group-hospital": {
-  "value": 23,
-  "text": "23",
+  "value": 35,
+  "text": "35",
   "how": "Take everyone who answered. For each, count the others who said the same about themselves, passing over what the person skipped. This is the middle value, at the same hospital, for the question about kneeling (research/alone.py)"
  },
  "typical-group-england": {
-  "value": 3213,
-  "text": "about 3,200",
+  "value": 5342,
+  "text": "about 5,300",
   "how": "Take everyone who answered. For each, count the others who said the same about themselves, passing over what the person skipped. This is the middle value, in all of England, for the question about kneeling (research/alone.py)"
  },
  "typical-group-hospital-all-goals": {
-  "value": 19,
-  "text": "19",
+  "value": 28,
+  "text": "28",
   "how": "Take everyone who answered. For each, count the others who said the same about themselves, passing over what the person skipped. This is the middle value, at the same hospital, over all goals (research/alone.py)"
  },
  "typical-group-england-all-goals": {
-  "value": 2951,
-  "text": "about 3,000",
+  "value": 4632,
+  "text": "about 4,600",
   "how": "Take everyone who answered. For each, count the others who said the same about themselves, passing over what the person skipped. This is the middle value, in all of England, over all goals (research/alone.py)"
  },
  "find-hundred-hospital": {
-  "value": 8,
-  "text": "8 of 100",
+  "value": 12.7,
+  "text": "13 of 100",
   "how": "Of 100 people, how many would find at least 100 others like them, at their own hospital, over all goals (research/alone.py)"
  },
  "find-hundred-region": {
-  "value": 91,
-  "text": "91 of 100",
+  "value": 95.7,
+  "text": "96 of 100",
   "how": "Of 100 people, how many would find at least 100 others like them, in their region, over all goals (research/alone.py)"
  },
  "find-hundred-england": {
-  "value": 99.7,
+  "value": 99.9,
   "text": "more than 99 of 100",
   "how": "Of 100 people, how many would find at least 100 others like them, in all of England, over all goals (research/alone.py)"
  },
  "points-between-hospitals": {
-  "value": 3.9,
+  "value": 3.95,
   "text": "about 4",
   "how": "How far hospitals lie apart for a typical goal, in points out of 100, once their patients are matched and chance is taken out: the standard deviation (research/hospital_spread.py)"
  },
  "points-between-starts": {
-  "value": 9.5,
-  "text": "about 10",
+  "value": 9.45,
+  "text": "about 9",
   "how": "How far the figures for people who start out differently lie apart for a typical goal, in points out of 100: the standard deviation (research/hospital_spread.py)"
  },
  "hospital-list-chance": {
-  "value": 58,
-  "text": "58 of 100",
+  "value": 49,
+  "text": "49 of 100",
   "how": "In a list of hospitals for a typical goal, how much of the differences would be chance, out of 100 (research/hospital_spread.py)"
  },
  "hospital-list-places": {
-  "value": 77,
-  "text": "77",
+  "value": 69,
+  "text": "69",
   "how": "In a list of 100 hospitals for a typical goal, on how many of the places a typical hospital could stand (research/hospital_spread.py)"
  },
  "cells-kneel": {

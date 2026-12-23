@@ -86,8 +86,8 @@ test("facts.json is what the records say today", { skip: NEEDS_DATA }, async () 
     operations: "121,124", "operations-knee": "65,271", "operations-hip": "55,853", desks: "256", regions: "9", questions: "40", "desk-median": "324", "desk-smallest": "6", "desk-largest": "4,749",
     blanked: "16,021", "blanked-share": "13 of 100", "blanked-half": "51", "blanked-everybody": "14", "desks-under-30": "11", "blanked-under-30": "100 of 100",
     "blanked-30-to-99": "68 of 100", "blanked-100-to-299": "34 of 100", "blanked-300-to-999": "12 of 100", "blanked-1000-or-more": "4 of 100",
-    example: "12 of 100", "example-people": "10,068", "example-can": "1,258", "example-low": "11", "example-high": "14", "knee-kneel-everyone": "30 of 100", "typical-group-hospital": "23", "typical-group-england": "about 3,200",
-    "typical-group-hospital-all-goals": "19", "typical-group-england-all-goals": "about 3,000", "tables-per-person": "20",
+    example: "12 of 100", "example-people": "10,068", "example-can": "1,258", "example-low": "11", "example-high": "14", "knee-kneel-everyone": "30 of 100", "typical-group-hospital": "35", "typical-group-england": "about 5,300",
+    "typical-group-hospital-all-goals": "28", "typical-group-england-all-goals": "about 4,600", "tables-per-person": "20",
     "cells-compared": "56,925", "knee-again-everyone": "3 of 100", "hip-again-everyone": "2 of 100",
   };
   for (const [id, text] of Object.entries(known)) assert.equal(facts[id].text, text, id);
