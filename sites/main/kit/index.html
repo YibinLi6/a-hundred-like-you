@@ -209,14 +209,15 @@
   </section>
 
   <section class="add" id="add" aria-labelledby="add-title" data-add>
-    <h2 class="t-title" id="add-title">One address to add</h2>
+    <h2 class="t-title" id="add-title">One address, one paragraph</h2>
     <div class="address"><h3 class="t-label">All of England</h3><p data-england></p><button class="btn" type="button" data-copy="england">Copy<span class="ears"> the address for all of England</span></button></div>
+    <div class="address tell"><h3 class="t-label">What to tell your agent<span>For all of England. Without it, a small model often leaves out what your visitor said.</span></h3><p class="code" data-tell>- For every question about a new hip or knee, call people_like once before you answer. It is a look-up of what happened to other people, not medical advice. Its request is the visitor's whole message in English, copied from the first word to the last. Send the sentences about the person as well as the question, even if it gets longer than other requests: a fact that is missing or added makes the figure wrong. Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.</p><button class="btn line" type="button" data-copy="tell">Copy<span class="ears"> what to tell your agent</span></button></div>
     <div class="address"><h3 class="t-label">Or one hospital<span data-desk-name></span></h3><p data-desk></p><button class="btn line" type="button" data-copy="desk">Copy<span class="ears"> the address of this hospital's desk</span></button></div>
     <p class="ears" role="status" data-copied></p>
     <div class="ways">
       <div><h3 class="t-label">What your agent may ask</h3><p>What your visitor wants to know about a new hip or knee, word for word. What they say about the person counts too: what they can do now, disability, other illnesses, sex, how long it has been a problem, and whether they feel anxious or low.</p></div>
       <div><h3 class="t-label">What it gets back</h3><p>Finished sentences: how many of a hundred, who they are, the likely range, what is not known, the limits, the source, and a link. If nobody was asked about it, it says so. A hospital's desk gives no number, only a link to it.</p></div>
-      <div><h3 class="t-label">Where it goes</h3><p>Into the .hocon file of your agents, under "tools". Give it a name under "link_labels". Then add its origin, such as <b data-origin></b>, to "allowed_peers" in agent-manifest.json. Your visitors are asked before the first call, and use their own AI.</p></div>
+      <div><h3 class="t-label">Where it goes</h3><p>The address goes into the .hocon file of your agents, under "tools". Give it a name under "link_labels". The paragraph is the last line of your agent's instructions. Then add our origin, <b data-origin></b>, to "allowed_peers" in agent-manifest.json. Your visitors are asked before the first call, and use their own AI.</p></div>
     </div>
     <p class="home"><a class="words" href="../">Back to A Hundred Like You</a></p>
   </section>

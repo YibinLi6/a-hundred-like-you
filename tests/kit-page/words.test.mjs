@@ -85,6 +85,12 @@ test("the page names everything another site's agent may say, and nothing else",
   for (const words of Object.values(described)) assert.ok(seen.includes(words), words);
 });
 
+test("what to tell an agent is the paragraph from docs/ASK-US.md, word for word", () => {
+  const [, paragraph] = read("docs/ASK-US.md").match(/^\*\*3\. Tell it what to send\.[\s\S]*?^```text\r?\n(.+)\r?\n```$/m);
+  const [, shown] = html.match(/<p class="code" data-tell>([^<&]+)<\/p>/);
+  assert.equal(shown, paragraph);
+});
+
 test("nothing on the page shouts, and no sentence hangs on a dash", () => {
   assert.doesNotMatch(seen, /[!\u2013\u2014]/);
 });
