@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogue, dice, load, openVisit, tapAll } from "./helpers/world.mjs";
 
+const { PERIOD } = await load("shared/count/say.js");
 const { visitActions } = await load("sites/main/js/actions.js");
 const { pageState } = await load("sites/main/js/agents.js");
 const { knownAnswer, toolsFor } = await load("sites/main/js/route.js");
@@ -63,8 +64,8 @@ for (const [name, words, questions, most] of [
 test("no count is ever in what the agents see", async () => {
   const { seen, numbers } = await seenByAgents("I want to kneel and walk again with my new knee.", ["knee-kneel", "knee-walk"], 5, 40);
   assert.ok(numbers.length >= 6);
-  // Ids, references and the two years of the data are the only digits. "six months" is a word.
-  const others = seen.replace(/\[(?:count|everyone|people):[a-z-]+\]|\bg\d\b|\b[EH]\d\d\b|April 2022 to March 2024|of 100\b/g, "");
+  // Ids, references and the years of the data are the only digits. "six months" is a word.
+  const others = seen.replaceAll(PERIOD, "").replace(/\[(?:count|everyone|people):[a-z-]+\]|\bg\d\b|\b[EH]\d\d\b|of 100\b/g, "");
   assert.doesNotMatch(others.replace(/"tried_on":"[^"]*"|"says":"[^"]*"/g, ""), /\d/);
   for (const number of numbers) if (number.length > 2) assert.ok(!seen.includes(number), number);
 });

@@ -6,6 +6,9 @@ import { describeGroup, groupParts, inOne } from "./groups.js";
 
 export { describeGroup };
 
+/** When the operations took place that everything is counted from. A test compares it with tools/sources.json. */
+export const PERIOD = "from April 2022 to March 2025";
+
 const AFTER = "about six months after";
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];

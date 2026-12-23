@@ -12,9 +12,8 @@ const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const { findStatistics } = await load("shared/guard/statistics.js");
 const { callsForHelp } = await load("shared/agents/urgent.js");
-// The first and the last month of the data, from how the operations were counted.
-const MONTHS = Object.values(JSON.parse(read("shared/catalogue/facts.json"))).flatMap(({ how }) => how?.match(/(?:April|March) \d{4}/g) ?? []);
-const [FROM, TO] = ["April", "March"].map((month) => MONTHS.filter((one) => one.startsWith(month)).sort().at(month === "April" ? 0 : -1));
+// The first and the last month of the data.
+const [FROM, TO] = ["years-from", "years-to"].map((id) => JSON.parse(read("shared/catalogue/facts.json"))[id].text);
 
 const LANGUAGES = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 for (const code of LANGUAGES) await learn(code);

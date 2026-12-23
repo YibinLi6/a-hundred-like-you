@@ -4,7 +4,8 @@ import { before, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { cellAt, layoutOf } from "../../kit/lib/layout.js";
 import { Count } from "../../shared/count/count.js";
-import { sayAnswer, sayFigure, sayOwn, sayPeople, sayRegion, saySame } from "../../shared/count/say.js";
+import { PERIOD, sayAnswer, sayFigure, sayOwn, sayPeople, sayRegion, saySame } from "../../shared/count/say.js";
+import { sources } from "../../tools/records.mjs";
 import { NEEDS_DATA, World } from "./world.mjs";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../shared/catalogue/catalogue.json", import.meta.url), "utf8"));
@@ -47,6 +48,11 @@ function* everythingSaid() {
 function combinations(traits) {
   return traits.reduce((all, trait) => all.flatMap((about) => catalogue.traits[trait].bins.map((value) => ({ ...about, [trait]: value }))), [{}]);
 }
+
+test("the years are those of the files", async () => {
+  const { from, to } = await sources();
+  assert.equal(PERIOD, `from ${from} to ${to}`, "change PERIOD in shared/count/say.js");
+});
 
 test("the answer of the product's example, word for word", { skip: NEEDS_DATA }, () => {
   const said = sayAnswer(question("knee-kneel"), count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" }));
