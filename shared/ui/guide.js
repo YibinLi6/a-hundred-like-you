@@ -34,8 +34,8 @@ export const GUIDE_WORDS = {
   doing: { guide: "The guide is reading what you wrote" },
   /** Once somebody has brought something, and the one who sent them says it in words. */
   writing: (who) => `${who} is writing its answer`,
-  /** While another site answers. */
-  asking: (site, request) => `Asking ${site.replace(/^The /, "the ")}: ${request.charAt(0).toLowerCase()}${request.slice(1)}`,
+  /** While another site answers. The request is in the visitor's own words, and stays as it is. */
+  asking: (site, request) => `Asking ${site.replace(/^The /, "the ")}: ${request}`,
   declined: "You said no, so nothing was sent",
   slow: "This one takes a while. You can go on by tapping in the meantime.",
 };

@@ -17,6 +17,7 @@ import { readReference, referencesIn, splitReferences } from "./references.js";
 import { findStatistics, merged } from "./statistics.js";
 import { findStories } from "./stories.js";
 
+export { hasTheSameNumbers } from "./numerals.js";
 export { completeSentences, plainText } from "./plain-text.js";
 
 /** Why something was struck, by its kind. */

@@ -1,9 +1,10 @@
-// Whether a translation still says what our sentence said. Small models drop a source or a figure,
-// turn it around, count other people, or answer in English after all. Then our sentence stands.
+// What of a caption has to be put into the visitor's language, and whether a translation still says what
+// our sentence said. Small models drop a source or a figure, turn it around, count other people, or answer
+// in English after all. Then our sentence stands.
 
 import { referencesIn, splitReferences } from "../guard/references.js";
-import { sentencesOf } from "./caption.js";
-import { isEnglish } from "./language.js";
+import { joined, sentencesOf } from "./caption.js";
+import { isEnglish, languageOf } from "./language.js";
 import { fold } from "./quotes.js";
 
 const HUNDRED = "(?:(?<!\\p{Nd})(?:100|١٠٠|۱۰۰|१००|১০০|੧੦੦|૧૦૦|௧௦௦)(?!\\p{Nd})|(?<!\\p{L})(?:hundred|cien|cent|hundert|cento|cem|stu|sto|ста|сто|sut[ăa]|yüz|honderd|hundra|hundre|boqol|سو|صد|مئة|مائة|सौ|ਸੌ|સો|একশ|εκατό)(?!\\p{L})|百)";
@@ -23,6 +24,42 @@ const LIKE_THEM = /(?<!\p{L})(?:(?:like|as) (?:you|her|him|them|me|your|my)|como
 
 /** A text without the visitor's quoted words and without references. */
 export const withoutQuotes = (text) => text.replace(/["“«][^"”»]*["”»]/g, " ").replace(/\[[^\]]*\]/g, " ");
+
+// A text cut where its language changes: [{ text, isReady }]. A sentence too short to tell is in the
+// language of the one before it, and where all of them are, the whole text tells.
+function piecesOf(text, leads) {
+  const sentences = sentencesOf(text).flatMap((sentence) => {
+    const lead = leads.find((one) => sentence.startsWith(one));
+    return lead ? [{ text: lead, isReady: true }, { text: sentence.slice(lead.length).trim() }] : { text: sentence };
+  });
+  const codeOf = (some) => languageOf(withoutQuotes(some))?.code;
+  const codes = sentences.map((one) => (one.isReady ? null : codeOf(one.text)));
+  let last = codes.find(Boolean) ?? codeOf(text);
+  return sentences.map((one, i) => {
+    last = codes[i] ?? last;
+    return { isReady: last !== "en", ...one };
+  });
+}
+
+/**
+ * What of a text has to be put into the visitor's language: { head, english, marks, tail }, or null when
+ * nothing has. head and tail are ready. So is what stands in the middle of the English as a mark: [1] is
+ * the first of `marks`. The visitor's own words in quotation marks are such, too.
+ *
+ * :param leads: what is ready in any case, such as "El mostrador de estudios dice:"
+ */
+export function toTranslate(text, leads = []) {
+  const pieces = piecesOf(text, leads);
+  const [from, to] = [pieces.findIndex(({ isReady }) => !isReady), pieces.findLastIndex(({ isReady }) => !isReady)];
+  if (from < 0) return null;
+  const marks = [], mark = (one) => `[${marks.push(one)}]`;
+  const ready = (some) => joined(some.map((piece) => piece.text));
+  const english = joined(pieces.slice(from, to + 1).map((piece) => (piece.isReady ? mark(piece.text) : piece.text.replace(/"[^"]*"/g, mark))));
+  return { head: ready(pieces.slice(0, from)), english, marks, tail: ready(pieces.slice(to + 1)) };
+}
+
+/** A text with what its marks stand for. Other brackets than those of the `original` are left out. */
+export const withMarks = (text, { english, marks }) => text.replace(/\[[^\]]*\]/g, (one) => (english.includes(one) ? marks[one.slice(1, -1) - 1] ?? one : ""));
 
 // Numbers to call stay as they are.
 const TO_CALL = /(?<!\d)(?:999|111|116 ?123)(?!\d)/g;

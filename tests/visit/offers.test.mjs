@@ -8,6 +8,7 @@ import { load, openVisit, tapAll } from "./helpers/world.mjs";
 const { VisitAgents } = await load("sites/main/js/agents.js");
 const { KINDS, learnLife } = await load("sites/main/js/life.js");
 const { Offers } = await load("sites/main/js/offers.js");
+const { learn } = await load("sites/main/js/sentences.js");
 const { findCards } = await load("shared/agents/cards.js");
 const { isPersonal } = await load("shared/agents/personal.js");
 const { topicsIn } = await load("shared/agents/topics.js");
@@ -52,6 +53,12 @@ test("it asks one desk about what they told and the other about their goal", asy
     ["evidence", "The evidence desk", null, "What helps people kneel after a new knee?"],
   ]);
   for (const { id, request, site } of agents.offers) assert.deepEqual([id, typeof site.host], [request, "string"], "what is tapped is what goes out");
+});
+
+test("the site of an offer has the name the visitor's language gives it", async () => {
+  const { agents } = await visiting("Quiero volver a arrodillarme en el jardín. Es la rodilla.");
+  await learn("es");
+  assert.deepEqual(agents.offers.map(({ site }) => [site.short, site.name]), [["El mostrador de estudios", "The evidence desk"]]);
 });
 
 test("two things for one desk go into one question, and a third waits", async () => {

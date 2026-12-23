@@ -20,7 +20,7 @@ const ABOUT = {
   dad: ["my dad's knee is bad, he wants to walk to the shops", "Dad needs a new hip", "I would like my dad to walk without a stick"],
   father: ["My father would like to sleep through the night"],
   husband: ["my husband struggles with stairs", "My husband's hip keeps him awake"],
-  wife: ["My wife has pain in her hip at night", "My wife has trouble sleeping because of her hip"],
+  wife: ["My wife has pain in her hip at night", "My wife has trouble sleeping because of her hip", "My wife needs a new hip, I will look after her", "My wife can't kneel any more. I'll be looking after her."],
   partner: ["My partner wants to walk the dog again"],
   gran: ["Gran wants to play with the kids on the floor"],
   nan: ["my nan is 82 and can't walk far"],

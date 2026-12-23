@@ -13,7 +13,7 @@ import { findsKey } from "../guard/keys.js";
 import { readReference } from "../guard/references.js";
 import { outOfHundred } from "../kit/lib/answer.js";
 import { readFinding } from "./proposal.js";
-import { learn } from "./sentences.js";
+import { learn, sentencesIn } from "./sentences.js";
 import { Paper, pickQuestions, readyQuestions } from "./sheet-questions.js";
 
 export const SCENES = ["arrive", "heard", "about", "answer", "sheet"];
@@ -274,9 +274,7 @@ export class Visit extends Emitter {
     }
     if (accepted.size) return { accepted: this.#heard(accepted), refused, understood: true, why: null, say: null };
     const why = this.finder.knowsLanguage ? "no-match" : "language";
-    const say = why === "language"
-      ? "Without an AI this page can't read that language. Please tap what matters to you."
-      : "This page did not find a goal in that. Please tap what matters to you, or say it in other words.";
+    const say = why === "language" ? "Without an AI this page can't read that language. Please tap what matters to you." : sentencesIn(this.finder.language).noGoal;
     return { accepted: [], refused, understood: false, why, say };
   }
 
@@ -597,7 +595,7 @@ export class Visit extends Emitter {
   // --- The sheet -------------------------------------------------------------------
 
   #ready() {
-    return readyQuestions({ goals: this.#open(), cards: this.#cards, figures: this.#figures, finder: this.finder });
+    return readyQuestions({ goals: this.#open(), cards: this.#cards, figures: this.#figures, finder: this.finder, told: this.text });
   }
 
   /**
