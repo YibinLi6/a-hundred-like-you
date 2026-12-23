@@ -176,7 +176,7 @@ test("a desk hears of answers that are not in the catalogue before anything is w
   spell("north/few.csv", 4);
   const { status, out, problem } = clinics.run(...publish("north/few.csv", { list: null }));
   assert.equal(status, 1);
-  assert.match(out, /few\.csv: 140 rows, 106 of them to be counted\n +"Reading after": [2-4] of 104 answers are not in the catalogue, such as "With a little difficulty"\. They count as no answer\.\n/);
+  assert.match(out, /few\.csv: 140 rows, 106 of them to be counted\n.*\n +"Reading after": [2-4] of 104 answers are not in the catalogue, such as "With a little difficulty"\. They count as no answer\.\n/);
   assert.match(problem, /^Nothing is published yet\. First make sure that every desk has the same list/);
   nothingIsWritten();
 
@@ -195,6 +195,28 @@ test("a desk hears of answers that are not in the catalogue before anything is w
   // A space that a website or a text program put in looks like any other. The message tells them apart.
   clinics.write("north/spaces.csv", answersOf("north").replaceAll("with a little difficulty", "with\u00a0a little difficulty"));
   refuses(publish("north/spaces.csv"), /such as "with\\u\{a0\}a little difficulty"\./);
+});
+
+test("a desk hears which rows the catalogue leaves out, and stops when that is every row of a file", () => {
+  clinics.roster("rows.json");
+  const publish = (answers, changes) => clinics.publishing("north", { roster: "rows.json", site: "rows", answers, ...changes });
+  const write = (name, change) => clinics.write(`north/${name}.csv`, answersOf("north").replace(/first eye/g, change));
+  const look = (name) => clinics.run(...publish(`north/${name}.csv`, { list: null })).out;
+  assert.match(look("answers"), /answers\.csv: 140 rows, 106 of them to be counted\n +The catalogue counts only rows with "first eye" in "Operation"\. Left out: "second eye" \(34\)\.\n/);
+
+  // An export of which half says it in another way. Whoever runs this can see that something is odd.
+  let turn = 0;
+  write("half", (same) => ((turn += 1) % 2 ? same : "1st eye"));
+  assert.match(look("half"), /half\.csv: 140 rows, 53 of them to be counted\n.* Left out: "1st eye" \(53\) and "second eye" \(34\)\.\n/);
+
+  write("none", () => "First eye");
+  refuses(publish("north/none.csv"), /^Nothing is published, .*none\.csv:\n +Nobody would be counted\. The catalogue counts only rows with "first eye" in "Operation"\. Left out: "First eye" \(106\) and "second eye" \(34\)\.\n.*--accept-unknown$/ms);
+  assert.throws(() => readdirSync(clinics.at("rows")), "not a single file left the desk");
+  assert.match(clinics.must(...publish("north/none.csv"), "--accept-unknown"), /Written to rows/, "a clinic may have done nothing but second operations");
+
+  clinics.roster("nobody.json");
+  clinics.write("north/nobody.csv", `${answersOf("north").split("\n", 1)}\n`);
+  assert.match(clinics.must(...publish("north/nobody.csv", { roster: "nobody.json" })), /nobody\.csv: 0 rows, 0 of them to be counted\n\n/, "a file without rows leaves nobody out");
 });
 
 test("a program can make a desk's key files, the same as the command does", async () => {

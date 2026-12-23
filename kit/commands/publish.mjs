@@ -29,7 +29,8 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
   --site            the folder of the region's site. The desk gets a folder of its own inside.
   --list            the list number, once all desks have told each other that they have the same one.
                     Leave it out for a first look at the counts, the list and its number.
-  --accept-unknown  go on when more than 5 of 100 answers in a column are not in the catalogue
+  --accept-unknown  go on when more than 5 of 100 answers in a column are not in the catalogue, or
+                    when none of a file's rows is one to count
   --statement       one or two sentences on who runs this desk and where the answers come from
   --own-figures     also give this desk's own share for each question, for everybody to read. README.md
                     says what can be worked out from it. Leave it out if the answers are not public.`;

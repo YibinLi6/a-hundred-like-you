@@ -47,6 +47,15 @@ export function positionOf({ name, columns, repeated }, column) {
   throw new PlainError(`${name} has no column "${column}". Check the spelling in the catalogue against the first line of the file.${known}`);
 }
 
+/** Every value in these columns once, with the number of times it is there. The most frequent comes first. */
+export function valuesIn(sheet, columns) {
+  const times = new Map();
+  for (const at of columns.map((column) => positionOf(sheet, column))) {
+    for (const row of sheet.rows) times.set(row[at], (times.get(row[at]) ?? 0) + 1);
+  }
+  return [...times].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
+}
+
 /**
  * The separator stands in the first line. But a heading can hold a comma as well, and then more than
  * one could be it. The right one cuts the rows below into just as many values.
