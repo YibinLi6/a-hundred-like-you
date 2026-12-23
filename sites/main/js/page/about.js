@@ -74,7 +74,7 @@ export function about(page) {
 
   function drawWhom() {
     whom.textContent = page.whose ? `Answer for your ${page.whose}.` : "";
-    promise.textContent = page.whose ? SAY.promise.replace("yourself", `your ${page.whose}`) : SAY.promise;
+    promise.textContent = forWhom(SAY.promise, page.whose);
     theirs.hidden = !page.whose;
   }
 
