@@ -3,10 +3,12 @@
     python research/ai_ask.py --url http://127.0.0.1:8301/v1 --model llama-3.2-3b
     python research/ai_ask.py --url http://127.0.0.1:8301/v1 --model llama-3.2-3b --rehearse
     python research/ai_ask.py --url http://127.0.0.1:8301/v1 --model qwen3.5-9b --thinking
+    python research/ai_ask.py --url http://127.0.0.1:8300/v1 --model qwen3.5-4b --in-their-words
 
 The first line asks both rounds and the question in a visitor's words. With --rehearse it asks a few other questions, shows how
 it reads the answers and keeps nothing. With --thinking it asks the first round once more, with the AI's thinking switched on.
-That works with llama.cpp only. If something interrupts it, the same line goes on where it stopped.
+That works with llama.cpp only. With --in-their-words it asks about the same people as the visitors of ai-asks-us.md do, once
+each. If something interrupts it, the same line goes on where it stopped.
 
 For an AI that is too slow, --times and --people ask less. The four people of each goal were drawn one after the other, so the
 first one or two of them are a random draw, too. ai-alone.md says where we did that.
@@ -30,6 +32,7 @@ DATA = Path(__file__).resolve().parent / "data" / "ai-alone"
 TIMES, PEOPLE, VISITOR_TIMES = 5, 4, 20
 MOST_TOKENS, THINKING_TOKENS = 4000, 3000
 LONGEST = 900  # seconds for one answer
+IN_THEIR_WORDS = "in their words"  # the round that belongs to ai-asks-us.md
 PAUSES = (5, 10, 20, 40, 60)  # seconds between two tries, if the server is busy or has just been started
 
 
@@ -90,9 +93,14 @@ def everything(asked, thinking, times=TIMES, people=PEOPLE):
         + [("visitor", 0, again, asked["in_a_visitors_words"]) for again in range(1, VISITOR_TIMES + 1)]
 
 
-def run(server, model, thinking, at_once, times, people):
+def in_their_words():
+    """What the first 96 visitors of ai-asks-us.md say."""
+    visits = json.loads((DATA.parent / "ai-asks-us" / "visitors.json").read_text(encoding="utf-8"))["questions"]
+    return [(IN_THEIR_WORDS, visit["question"], 1, visit["says"]) for visit in visits if visit["round"] == 1]
+
+
+def run(server, model, tasks, thinking, at_once):
     """Ask what has not been answered yet, and write each answer down as soon as it comes."""
-    asked = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
     path = DATA / "answers" / f"{model.replace('/', '-').replace(':', '-')}.jsonl"
     path.parent.mkdir(exist_ok=True)
     if not path.exists():
@@ -100,7 +108,7 @@ def run(server, model, thinking, at_once, times, people):
         path.write_text(json.dumps(about) + "\n", encoding="utf-8", newline="\n")
     lines = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()[1:]]
     done = {(line["round"], line["question"], line["time"]) for line in lines}
-    left = [task for task in everything(asked, thinking, times, people) if task[:3] not in done]
+    left = [task for task in tasks if task[:3] not in done]
     print(f"{model}: {len(left)} to ask, {len(done)} done before", flush=True)
     start = time.perf_counter()
     with ThreadPoolExecutor(at_once) as pool, path.open("a", encoding="utf-8", newline="\n") as file:
@@ -137,6 +145,7 @@ def main():
     options.add_argument("--model", required=True, help="its name on that server")
     options.add_argument("--rehearse", action="store_true", help="other questions, nothing is kept")
     options.add_argument("--thinking", action="store_true", help="the first round once more, with thinking switched on")
+    options.add_argument("--in-their-words", action="store_true", help="the same people in the words of ai-asks-us.md")
     options.add_argument("--at-once", type=int, default=1, help="how many questions at the same time (1)")
     options.add_argument("--times", type=int, default=TIMES, help=f"how often each question is asked ({TIMES})")
     options.add_argument("--people", type=int, default=PEOPLE, help=f"how many people for each goal ({PEOPLE})")
@@ -146,7 +155,9 @@ def main():
         if chosen.rehearse:
             rehearse(server, chosen.model, chosen.thinking)
         else:
-            print(run(server, chosen.model, chosen.thinking, chosen.at_once, chosen.times, chosen.people))
+            asked = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
+            tasks = in_their_words() if chosen.in_their_words else everything(asked, chosen.thinking, chosen.times, chosen.people)
+            print(run(server, chosen.model, tasks, chosen.thinking, chosen.at_once))
     except Stop as why:
         sys.exit(f"{why}\nEvery answer so far is kept. The same line goes on from here.")
 

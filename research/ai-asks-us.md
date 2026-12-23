@@ -121,3 +121,34 @@ so.
 - The walking group's assistant has only one other thing to do. One with twenty tools may not think of us each time.
 - It shows what asking us changes. An AI that asks somebody with wrong figures will get wrong figures.
 - We compare with the year after our figures. Nobody knows yet how it will be for those who have their operation now.
+
+---
+
+# What happened
+
+Everything below was written after the plan above. Not a word of the plan has been changed.
+
+**14:18 to 14:21, the rehearsal with Qwen3.5 4B.** The copy has 249 desks instead of 256, because seven hospitals have answers
+in the last year only. For all 96 people it counted exactly what it should. If all that we ask other sites to send were always
+sent and understood, our figure would be 2.4 points off. So nobody who asks us in this way can expect to come closer than that.
+The page itself comes to 1.3, because it also asks how people feel, and about other illnesses.
+
+Then the twelve other visitors came. All twelve times the assistant asked us, and the visitor read our reply word for word,
+after 5 to 7 seconds. We saw two kinds of faults, and as the plan says, we leave them all in:
+
+- *In three of the twelve requests, the assistant didn't say how bad it is now.* "Getting up from a chair hurts him very much"
+  became "gets up with pain", for example. Our reply then counts more people, and says what was not known.
+- *Our own code misreads "little or no pain".* One request said "Question: what is the chance of having little or no pain? Now:
+  has moderate pain." Our reply said that it isn't known how bad the pain is now. And whoever asks about housework "with little
+  or no pain" gets a second figure, about pain. It stands behind the first one, so here it doesn't count.
+
+Twelve visits don't show how often this happens. The run will.
+
+The program read all twelve answers rightly. We changed nothing about how the visits are made. We only added that the copy
+writes down how its best reply about each of the 96 people begins, so that the counting script can see whether a request came
+through whole. We tried the counting on made-up visits whose result we knew.
+
+**14:24, another hour for the run.** The run was to start right away. But this computer is at its limit with other work this
+afternoon. So the run starts at 22:00 today. The order of the night is new as well: Qwen3.5 4B asks us first, then come the AIs
+that ai-alone.md still waits for, and then Llama 3.2 3B and Ministral 3 3B ask us. What there is no time for before 08:00 comes
+in the next night. Nothing else changes. No AI has seen one of the 480 messages yet.
