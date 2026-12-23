@@ -1,4 +1,4 @@
-// From the text of a file to a table with one name for each column. The kit reads one kind of CSV and
+// From the text of a file to a table with one name for each column. The kit reads a clean CSV and
 // stops at everything else, which is right for a tool that counts patients. Here somebody only wants
 // to try it, so the page puts right what can safely be put right, and says so each time.
 

@@ -7,10 +7,12 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { signed } from "../../kit/lib/keys.js";
 import { rosterOf } from "../../kit/lib/region.js";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
 export const CLINICS = ["north", "south", "west"];
+export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 export class Clinics {
   constructor() {
@@ -52,24 +54,62 @@ export class Clinics {
   roster = (file = "roster.json", ...more) => this.must("roster", "--region", "eyes", "--name", "Eye clinics", "--catalogue", "catalogue.json",
     "--out", file, ...CLINICS.map((clinic) => `${clinic}/desk.public.json`), ...more);
 
-  /** The number the clinics read to each other. */
-  listNumber = (roster) => createHash("sha256").update(JSON.stringify(rosterOf(this.json(roster)))).digest("hex").slice(0, 40);
+  rosterHash = (...file) => sha256(JSON.stringify(rosterOf(this.json(...file))));
 
-  /** The arguments to publish one clinic's answers. `changes` replaces some of them, or drops them with null. */
+  /** The number the clinics read to each other. */
+  listNumber = (roster) => this.rosterHash(roster).slice(0, 40);
+
+  /**
+   * The arguments to publish one clinic's answers. `changes` replaces some of them, drops them with
+   * null, or adds an option without a value with true.
+   */
   publishing(clinic, changes = {}) {
     const roster = changes.roster ?? "roster.json";
     const options = { private: `${clinic}/desk.private.json`, roster, catalogue: "catalogue.json", answers: `${clinic}/answers.csv`, site: "site", list: this.listNumber(roster), ...changes };
-    return ["publish", ...Object.entries(options).filter(([, value]) => value !== null).flatMap(([name, value]) => [`--${name}`, value])];
+    return ["publish", ...Object.entries(options).filter(([, value]) => value !== null).flatMap(([name, value]) => (value === true ? [`--${name}`] : [`--${name}`, value]))];
   }
 
   bundling = ({ roster = "roster.json", site = "site" } = {}) => ["bundle", "--roster", roster, "--catalogue", "catalogue.json", "--site", site];
 
-  /** From keys to a packed region. */
-  publishAll({ noise } = {}) {
+  /** From keys to a packed region. `options` go to `publish`. */
+  publishAll({ noise, ...options } = {}) {
     CLINICS.forEach(this.keys);
     this.roster("roster.json", ...(noise ? ["--noise", String(noise)] : []));
-    for (const clinic of CLINICS) this.must(...this.publishing(clinic));
+    for (const clinic of CLINICS) this.must(...this.publishing(clinic, options));
     this.must(...this.bundling());
     return this;
+  }
+
+  /** The folder of a desk in a site, by the desk's entry in region.json. */
+  folderOf = (site, { code }) => `${site}/${code.toLowerCase()}`;
+
+  /** Signs a desk's statement again: with other things in it, or for tables that somebody changed. */
+  async resign(site, clinic, { key = this.json(clinic, "desk.private.json").sign.private, ...changes } = {}) {
+    const { signature, ...statement } = this.json(site, clinic, "desk.json");
+    for (const id of Object.keys(statement.tables)) statement.tables[id] = sha256(this.read(site, clinic, "tables", `${id}.bin`));
+    statement.own = sha256(this.read(site, clinic, "own.json"));
+    this.write(`${site}/${clinic}/desk.json`, await signed({ ...statement, ...changes }, key));
+  }
+
+  /** Makes the region's list and the bundles fit whatever the desks' folders hold now. Whoever packs a region could do that. */
+  repack(site) {
+    const region = this.json(site, "region.json");
+    for (const id of Object.keys(region.bundles)) {
+      const parts = region.desks.map((desk) => this.read(this.folderOf(site, desk), "tables", `${id}.bin`));
+      this.write(`${site}/bundles/${id}.bin`, Buffer.concat(parts));
+      this.write(`${site}/bundles/${id}.json`, Object.fromEntries(region.desks.map(({ code }, i) => [code, sha256(parts[i])])));
+    }
+    for (const desk of region.desks) desk.sha256 = sha256(this.read(this.folderOf(site, desk), "desk.json"));
+    this.write(`${site}/region.json`, region);
+    this.pin(site);
+  }
+
+  /** Lets region.json name the bundles as they are now. */
+  pin(site) {
+    const region = this.json(site, "region.json");
+    for (const [id, hashes] of Object.entries(region.bundles)) {
+      for (const kind of Object.keys(hashes)) hashes[kind] = sha256(this.read(site, "bundles", `${id}.${kind}`));
+    }
+    this.write(`${site}/region.json`, region);
   }
 }

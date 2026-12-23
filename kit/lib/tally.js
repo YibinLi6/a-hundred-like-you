@@ -1,12 +1,12 @@
 // Counting: from the rows of a CSV to a question's table. This happens at the desk, in private.
 
+import { valuesOf } from "./catalogue.js";
+import { positionOf } from "./csv.js";
 import { layoutOf } from "./layout.js";
 import { PlainError } from "./plain-error.js";
 
 /** The most people one cell can hold. Half the range is kept free, so that noise can go below zero. */
 const MOST_IN_CELL = 32_767;
-/** With more columns than this, naming them all in a message helps nobody. */
-const MOST_TO_LIST = 20;
 
 /** Keeps the rows the catalogue asks for, such as first-time operations only. */
 export function rowsToCount(catalogue, sheet, code) {
@@ -18,7 +18,7 @@ export function rowsToCount(catalogue, sheet, code) {
   }
   // An export for several hospitals must not be counted by each of them.
   if (deskColumn && sheet.columns.has(deskColumn)) {
-    const at = sheet.columns.get(deskColumn);
+    const at = positionOf(sheet, deskColumn);
     const strangers = rows.filter((row) => row[at] !== code);
     if (strangers.length > 0) {
       throw new PlainError(`${strangers.length} rows of ${sheet.name} belong to other desks, such as "${strangers[0][at]}". A desk counts only its own answers: give ${code} a file with nothing else in it.`);
@@ -62,16 +62,7 @@ function binReader(trait, question, sheet) {
   }
   // A trait without a column of its own is the same question, asked before treatment.
   const at = positionOf(sheet, trait.column ?? question.before);
-  const map = trait.map ?? Object.fromEntries(bins.map((bin) => [bin, [bin]]));
-  const binOfValue = new Map(Object.entries(map).flatMap(([bin, values]) => values.map((value) => [value, bins.indexOf(bin)])));
+  const binOfValue = new Map(Object.entries(valuesOf(trait)).flatMap(([bin, values]) => values.map((value) => [value, bins.indexOf(bin)])));
   const unanswered = bins.indexOf("?");
   return (row) => binOfValue.get(row[at]) ?? unanswered;
-}
-
-function positionOf(sheet, column) {
-  const at = sheet.columns.get(column);
-  if (at !== undefined) return at;
-  const names = [...sheet.columns.keys()];
-  const known = names.length > MOST_TO_LIST ? "" : ` The file has: ${names.join(" | ")}.`;
-  throw new PlainError(`${sheet.name} has no column "${column}". Check the spelling in the catalogue against the first line of the file.${known}`);
 }

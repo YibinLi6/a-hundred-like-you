@@ -33,8 +33,9 @@ export function catalogueFrom({ after, before, counted, others }) {
   if (cells > MOST_CELLS) {
     throw new PlainError(`That would make a table of ${cells.toLocaleString("en-GB")} squares, and the kit stops at ${MOST_CELLS.toLocaleString("en-GB")}. Compare people by fewer things, or by columns with fewer different answers.`);
   }
+  const noAnswer = [...new Set([after, before, ...others].flatMap((column) => column?.noAnswer ?? []))];
   // The kit has the last word on whether desks can count with it.
-  return parseCatalogue(JSON.stringify({ traits, questions: [question] }));
+  return parseCatalogue(JSON.stringify({ noAnswer, traits, questions: [question] }));
 }
 
 function traitFrom(column) {

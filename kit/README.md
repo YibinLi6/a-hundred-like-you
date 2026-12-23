@@ -19,6 +19,7 @@ You need Node 22 or later. There is nothing to install.
 - [What the hiding protects, and what it does not](#what-the-hiding-protects-and-what-it-does-not)
 - [Noise, for data that is not public](#noise-for-data-that-is-not-public)
 - [Editions](#editions)
+- [A desk's own figures](#a-desks-own-figures)
 - [The files](#the-files)
 - [Use it in a page or a program](#use-it-in-a-page-or-a-program)
 - [Limits](#limits)
@@ -57,10 +58,16 @@ node desk.mjs roster --region example --name "Example clinics" --catalogue examp
 The roster goes to every desk, together with the catalogue, which holds the questions. The command
 prints a **list number**.
 
-**3. The desks make sure that they all have the same list.** They read the list number to each other,
-for example in a video call. When a desk runs `publish` without `--list`, it sees its own copy of
-the list, with the number, and nothing is published yet. Do not skip this step, and do not leave it to the person who made the list. Somebody who
-gives one desk a list with false keys can uncover that desk's tables.
+**3. The desks make sure that they all have the same list.** When a desk runs `publish` without
+`--list`, it sees its own copy of the list, with the number. It also sees what was counted, and which
+answers in its file are not in the catalogue. Nothing is written yet, so everything can still be put
+right. Then every desk does two things itself:
+
+- It makes sure that every name in the list is a real clinic.
+- It reads the list number to every other desk, for example in a video call.
+
+Do not skip this step, and do not leave it to the person who made the list. Somebody who gives one
+desk a list with false keys, or with clinics that do not exist, can uncover that desk's tables.
 
 **4. Each desk publishes.** Put in the list number where it says so.
 
@@ -74,6 +81,10 @@ The command counts the answers and shows the counts to you, so you can see wheth
 Then it writes the desk's folder, such as `try/site/north`. Everything in that folder is safe to
 send around.
 
+An answer that is not in the catalogue counts as no answer. If that happens to more than 5 of 100
+answers in a column, the command stops and shows you one of them. Most often it is only spelled in
+another way. If all is as it should be, add `--accept-unknown`.
+
 **5. One person packs the region.** Put the folders of all desks side by side, then:
 
 ```sh
@@ -81,7 +92,8 @@ node desk.mjs bundle --roster try/roster.json --catalogue example/catalogue.json
 ```
 
 This puts the tables of all desks for one question into one file, so that a page can fetch them in
-one go. It also checks everything, and says which desk is missing or wrong.
+one go. It also checks everything, and says which desk is missing or wrong. Once all is well, each
+desk deletes its `desk.private.json`. The next edition gets new keys.
 
 **6. Put the folder `try/site` online**, on any web host. If pages on other sites should read it,
 the host has to send the header `Access-Control-Allow-Origin: *` with the `.json` and `.bin` files.
@@ -109,7 +121,7 @@ The likely range is where the figure would most likely land if many more people 
 
 The catalogue is a JSON file that says which questions to count and how. Every desk of a region
 uses the same one. [`example/catalogue.json`](example/catalogue.json) is a complete one to start
-from. Texts must match the CSV letter by letter.
+from. Texts must match the CSV letter by letter. All of them need quotation marks, numbers too.
 
 **`questions`** is a list. Each question has:
 
@@ -118,7 +130,7 @@ from. Texts must match the CSV letter by letter.
 | `id` | A short name in small letters, digits and hyphens. It becomes a file name. |
 | `after` | The column with the answers after treatment. |
 | `before` | The column with the answers before treatment, if there is one. |
-| `levels` | All possible answers after treatment. Anything else in the column counts as no answer. |
+| `levels` | All possible answers after treatment. Anything else in the column counts as no answer, and `publish` tells you about it. |
 | `counted` | The levels that the headline counts, such as "with a little difficulty" and "easily". |
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
@@ -132,11 +144,15 @@ groups that people are sorted into.
 | --- | --- | --- |
 | The same question, asked before treatment | `bins`: its levels, and `"?"` for no answer | `now` |
 | A column | `column`, and a `map` from each bin to the values that belong in it. One bin is `"?"`. | `drives` |
-| How many columns say yes | `countOf`: the columns. `equals`: the value that means yes. The last bin may be open, such as `"2+"`. | `conditions` |
+| How many columns say yes | `countOf`: the columns. `equals`: the value that means yes. Anything else counts as no. The last bin may be open, such as `"2+"`. | `conditions` |
 
 **`rows`** is optional. `column` and `keep` say which rows to count, such as first operations only.
 `deskColumn` names a column with the desk's code. If the file has that column, publishing stops
 when it finds another desk's rows.
+
+**`noAnswer`** is optional, too. It lists what your files say when somebody gave no answer, such as
+`["9", "n/a"]`. Then `publish` does not take that for an unknown answer. An empty cell always means
+no answer.
 
 You can add fields of your own, such as texts for your page. The kit ignores them.
 
@@ -147,10 +163,10 @@ for each question are usually enough.
 
 ## What the hiding protects, and what it does not
 
-Somebody who has all published files can read two things: the region's totals, and the few rounded
-figures a desk gives about itself. The table of a single desk can't be worked out. That goes for the
-web host and for the person who packs the region, too. It also holds when some desks work together,
-as long as at least two others stay out of it.
+Somebody who has all published files can read the region's totals, and whatever a desk chooses to
+say about itself. The table of a single desk can't be worked out. That goes for the web host and for
+the person who packs the region, too. It also holds when some desks work together, as long as at
+least two others stay out of it. All they can work out then is what those others have together.
 
 It does **not** protect against these:
 
@@ -158,13 +174,19 @@ It does **not** protect against these:
   who knows a lot about that person could find the rest of their answers there. Larger regions and
   fewer traits help. So does noise, see below.
 - **All other desks together.** If every other desk takes its own table away from the total, the last
-  desk's table is left. So a region should not consist of one company and a single hospital from
-  outside.
+  desk's table is left. With three desks, two are enough for that. For answers that are not public, we
+  suggest at least ten desks that belong to different owners.
+- **Desks that do not exist.** Somebody could put clinics into the list that they made up, and then
+  play all the other desks alone. So every desk has to make sure that each name is a real clinic.
+- **False keys in the list.** That is why every desk has to compare the list number with every other
+  desk itself.
 - **A desk that makes numbers up.** The signature shows who published a table. It can't show that the
   table is true.
-- **False keys in the list.** That is why the desks have to compare the list number.
-- **A private file that gets out.** Whoever has it can uncover this desk's tables, also the ones
-  already online. New keys only help for the next edition.
+- **A desk that publishes rubbish.** Then nothing cancels, and the region can't be added up. `verify`
+  notices that, unless a table has only a few cells. But nobody can prove which desk it was, because
+  every hidden table looks like rubbish. All have to start again with new keys and a new list.
+- **A private file that gets out.** Whoever has it can uncover the tables that this desk published with
+  it, also after years. That is why every edition gets new keys, and the old file gets deleted.
 - **Two editions compared.** What changed in between can be read. See [Editions](#editions).
 - **Time.** What is online stays online. If anyone ever builds a large quantum computer, it could
   work out the keys from the roster, and uncover old tables with them.
@@ -172,9 +194,10 @@ It does **not** protect against these:
 The method is a known one. Its name is secure aggregation, and this paper describes it well:
 Bonawitz and others, [Practical Secure Aggregation for Privacy-Preserving Machine
 Learning](https://doi.org/10.1145/3133956.3133982), 2017. This kit is a small version of it for
-tables that are published once. **Nobody outside the project has reviewed the code yet.** Have that
-done before you use it for answers that are not public, and ask the person who is responsible for
-data protection.
+tables that are published once. **No cryptographer has reviewed the code yet.** An AI model has read it
+the way a cryptographer would, and we closed the holes that it found. `docs/KIT-REVIEW.md` in our
+repository lists them. Have a person review the code before you use it for answers that are not public,
+and ask whoever is responsible for data protection.
 
 ## Noise, for data that is not public
 
@@ -182,59 +205,92 @@ Exact totals can give a person away. With noise, every desk counts a few people 
 in each cell, at random. For that, give `--noise 5` to the `roster` command. In each cell the
 region's total is then off by about 5 people (this is the standard deviation).
 
-No single desk has to be trusted with this. Each one adds a small share, and the shares together
-give exactly the agreed noise. (A share is the difference of two draws from a Poisson distribution.)
+Each desk adds a small share, and the shares together give exactly the agreed noise. (A share is the
+difference of two draws from a Poisson distribution. Each draw has a mean of the noise squared,
+divided by 2 and by the number of desks.)
 
 What it costs and what it gives, measured on the data this kit was made for: 40 questions about
 75,436 hip and knee operations, from 249 desks in 9 regions.
 
-| Noise | How often somebody guesses right whether one person took part | "Of 100" is off by, for groups of 100 to 299 people | 300 to 999 | 1,000 to 2,999 | 3,000 or more |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | always | 0 | 0 | 0 | 0 |
-| 5 | 67 of 100 times | 6.9 | 3.1 | 0.9 | 0.3 |
-| 10 | 59 of 100 times | 13.9 | 5.1 | 1.9 | 0.6 |
-| 20 | 54 of 100 times | 22.3 | 9.2 | 3.0 | 1.3 |
+| Noise | How often somebody guesses right whether one person took part | Epsilon | "Of 100" is off by, for groups of 100 to 299 people | 300 to 999 | 1,000 to 2,999 | 3,000 or more |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | always | none | 0 | 0 | 0 | 0 |
+| 5 | 67 of 100 times | 3.8 | 6.9 | 3.1 | 0.9 | 0.3 |
+| 10 | 59 of 100 times | 1.8 | 13.9 | 5.1 | 1.9 | 0.6 |
+| 20 | 54 of 100 times | 0.8 | 21.7 | 9.3 | 3.3 | 1.3 |
 
 The guess is made by somebody who knows the answers of everyone else in the region. Tossing a coin
-is right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. The other
-columns show the middle case. In the worst 5 of 100 cases, the figure is off by about three to five
-times as much, or more.
+is right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. Epsilon is
+the measure that researchers use for the same thing (differential privacy, with a delta of 0.00001).
+The smaller it is, the better a person is hidden. The other columns show the middle case. In the
+worst 5 of 100 cases, the figure is off by about three to five times as much, or more.
 
 So noise works for large groups and ruins small ones. If you need it, use few traits.
 
+**The table is right for somebody who is in the data once, in one edition.** Whoever is in it more
+often is easier to find:
+
+- With two operations and noise of 5, the guess is right 74 of 100 times. If both times the person gave
+  the same answers, it is right 81 of 100 times.
+- Every further edition with the same person in it adds up like that, too. After two editions the guess
+  is right 74 of 100 times, after four editions 81 of 100 times.
+
+What else to know about noise:
+
 - **Noise protects the totals. It does not protect a desk from all the others together.** With 12
   desks and noise of 5, one desk's share is only about 1.4 people in a cell.
+- **A desk can leave out its share, and nobody can see that.** The total then carries less noise than was
+  agreed. If 3 of 12 desks did so, noise of 5 would be 4.3. With more desks, a few of them matter less.
 - Everyone can see how much noise was agreed. It is part of what each desk signs, and the likely
   range gets wider to match.
-- Desks in a region with noise give no figures of their own. Those would undo it.
-- The same edition always has the same noise. A new edition draws new noise. Somebody who collects
-  many editions of the same answers can average it away, so start one only when there are new answers.
+- Desks in a region with noise can't give figures of their own. Those would undo it.
+- The same edition always has the same noise. A new edition draws new noise. So start one only when
+  there are new answers.
 
 ## Editions
 
-Every roster starts a new edition with random numbers of its own. In one edition a desk can publish
-one set of answers, and only one. If it published two different tables behind the same random
-numbers, anyone could subtract one from the other. The random numbers would be gone, and what
-changed at that desk would be left. So `publish` notes in the private file what it published, and
-refuses anything else for that edition. Do not go back to an old copy of the private file: the note
-would be missing.
+Every roster starts a new edition with random numbers of its own.
+
+**Make new keys for every edition.** The list is a new one anyway. Each desk makes its keys in a new
+folder and hands on the new `desk.public.json`. Once the region is packed and checked, every desk
+deletes its private file, also from its backups. After that, the file can't uncover the old tables for
+anybody any more, not even for the desk itself.
+
+**The private file remembers what was published.** In one edition a desk can publish one set of
+answers, and only one. If it published two different tables behind the same random numbers, anyone
+could subtract one from the other. The random numbers would be gone, and what changed at that desk
+would be left. So `publish` notes in the private file what it published, and refuses anything else for
+that edition. The note can only help if there is one such file:
+
+- Never go back to an old copy of the private file. The note would be missing.
+- Never publish one edition from two computers. Each would know only half of it.
 
 You need a new edition when:
 
-- **A desk drops out, or finds a mistake.** The region can't be added up without it. Make a new
-  roster, and have every desk publish again.
-- **New answers come in.** Same thing: a new roster, and everyone publishes.
+- **A desk drops out, or finds a mistake.** The region can't be added up without it. All desks make new
+  keys, somebody makes a new roster, and everyone publishes again.
+- **New answers come in.** Same thing.
 
 **Anyone who keeps two editions can take one total away from the other.** What is left is what changed
 in between. If one person was added, it is that person. If one desk left, it is that desk's table. So
 wait until there are many new answers. And let every desk decide before the first edition is complete:
 after that, leaving gives its table away.
 
-A desk's `own.json` gives its own figure for each question: a share, and the number of people
-rounded to the nearest 5. Questions with fewer than 30 answers are left out. Rounding does not make
-these numbers secret. At a small desk the exact count can be worked out from them. And when all other
-desks of a region give their figures, what is left of the total says roughly how the last one did.
-With `--without-own` a desk gives none.
+## A desk's own figures
+
+Normally a desk says nothing about itself. With `--own-figures`, `publish` also writes them into
+`own.json`, for everybody to read. For each question that at least 30 people answered there, it holds:
+
+| Field | Meaning |
+| --- | --- |
+| `people` | How many people answered, rounded to the nearest 5. |
+| `of100` | How many of 100 gave one of the `counted` answers. |
+| `before` | How many of 100 of the same people could do it before treatment. It is only there if the question has a trait with that answer, such as `now`. |
+
+**Rounding does not make these numbers secret.** At a small desk, often only one or two exact results
+fit them. And they say something about the others, too. When all other desks of a region give their
+figures, what is left of the exact totals shows roughly how the last desk did, even if that one said
+nothing. So use this only for answers that are public anyway, or if every desk of the region agrees.
 
 ## The files
 
@@ -245,7 +301,7 @@ site/
   bundles/read.bin        the region's tables for one question, one desk after the other
   bundles/read.json       the hash of each desk's part of that file
   north/desk.json         who the desk is, its public keys, the hash of each of its tables, signed
-  north/own.json          the desk's own figures
+  north/own.json          the desk's own figures, or that it gives none
   north/tables/read.bin   one hidden table
 ```
 
@@ -272,22 +328,31 @@ cells = len(numbers) // len(desks)
 print([sum(numbers[cell::cells]) % 65536 for cell in range(cells)])
 ```
 
-With noise, a cell can fall below zero. Read sums above 49,151 as negative: take 65,536 away.
+With noise, a cell can fall below zero. Read sums above 49,151 as negative: take 65,536 away. This
+short program trusts the files. Compare them with their hashes first if they come from somebody else.
 
 **How a table is hidden**, if you want to write a kit of your own:
 
 1. Two desks make a shared secret from one's private and the other's public `agree` key: ECDH on the
    curve P-256, 32 bytes.
 2. HKDF with SHA-256 turns it into a 32-byte key for one question of one edition. The salt is the
-   edition's name (`epoch`). The info is `outcome-desk/1|hide|<catalogue hash>|<question>|<code>|<code>`,
+   edition's name (`epoch`). The info is `outcome-desk/1|hide|<roster hash>|<question>|<code>|<code>`,
    with the two codes in sorted order.
 3. AES-256 in counter mode, started at 0, turns the key into random bytes, two for each cell.
 4. The desk whose code sorts first adds these numbers to its counts. The other one subtracts them.
    Everything is modulo 65,536. Each desk does this with every other desk of the region.
 
-The catalogue hash is taken over the catalogue as JSON without spaces, with its keys in the order of
-the file. The signature is ECDSA on P-256 with SHA-256, over `desk.json` in the same compact form
-without its `signature`. Public keys are raw points, private keys PKCS 8, all in base64url.
+The **roster hash** stands for everything that the desks agreed on. With another desk, another key,
+other questions or other noise, all random numbers are different ones. The hash is SHA-256 over the
+roster as JSON without spaces, in UTF-8, with letters such as ü as they are. The roster has these
+fields in this order: `format`, `id`, `name`, `epoch`, `catalogue`, `noise`, `desks`, and each desk has
+`code`, `name`, `agree`, `sign`. All of that is in `region.json`. Leave out what `region.json` has on
+top: `bundles`, and the `sha256` of each desk. Every `desk.json` names the same hash as `roster`. The
+list number is its first 40 digits.
+
+The catalogue hash is taken over the catalogue in the same compact form, with its keys in the order of
+the file. The signature is ECDSA on P-256 with SHA-256, over `desk.json` in that form without its
+`signature`. Public keys are raw points, private keys PKCS 8, all in base64url.
 
 This section is enough to go by. `tests/second-look/second_look.py` in our repository was written
 from it alone, with nothing but Python's standard library. It opens tables of our desks, and finds
@@ -299,18 +364,11 @@ Everything in `lib/` runs in browsers and in Node, without a build step.
 
 ```js
 import { answerFrom, ofHundred } from "./lib/answer.js";
-import { fromTableFile } from "./lib/bytes.js";
-import { addUp, toCounts } from "./lib/hide.js";
-import { layoutOf } from "./lib/layout.js";
+import { openRegion, webReader } from "./lib/open.js";
 
-const site = "https://desks.example";
-const [region, catalogue] = await Promise.all(["region.json", "catalogue.json"].map(async (file) => (await fetch(`${site}/${file}`)).json()));
-const question = catalogue.questions.find(({ id }) => id === "read");
-const layout = layoutOf(catalogue, question);
-
-const bundle = new Uint8Array(await (await fetch(`${site}/bundles/${question.id}.bin`)).arrayBuffer());
-const tables = region.desks.map((_, desk) => fromTableFile(bundle.subarray(desk * layout.size * 2, (desk + 1) * layout.size * 2)));
-const { everyone } = answerFrom(layout, toCounts(addUp(tables)));
+const { total } = await openRegion(webReader("https://desks.example"));
+const { question, layout, counts } = await total("read");
+const { everyone } = answerFrom(layout, counts);
 console.log(`${ofHundred(everyone.share)} of 100 people ${question.can}, counted from ${everyone.people}.`);
 ```
 
@@ -318,17 +376,26 @@ console.log(`${ofHundred(everyone.share)} of 100 people ${question.can}, counted
 76 of 100 people could read a newspaper easily or with a little difficulty, counted from 285.
 ```
 
-`checkRegion` in `lib/check.js` does everything that `verify` does. A page that should trust a
-region only as it was on a certain day can keep the hash of its `region.json`.
+`openRegion` stops with a plain message if a file is cut short, out of date or changed. The questions
+and every bundle have to be the ones that `region.json` names. But whoever runs the host could replace
+`region.json` along with them. If your page should trust a region only as you have checked it, keep the
+SHA-256 of its `region.json` and hand it over: `openRegion(read, { pinned: "6f0c..." })`.
+
+`checkRegion` in `lib/check.js` does everything that `verify` does, with the signatures of all desks.
+
+`makeDesk` in `lib/key-files.js` makes the two key files of a desk, as `keys` does. In a page, use it
+only to try things out. Whoever runs the page could keep a copy of the keys.
 
 ## Limits
 
-- A region needs at least 3 desks. With two, each could work out the other's table.
+- A region needs at least 3 desks. With two, each could work out the other's table. For answers that
+  are not public, we suggest at least ten.
 - One cell of a region's total holds at most 49,151 people, and one cell of a desk 32,767. `publish`
   warns when that could become tight. Then make smaller regions. Any number of regions can be added
   up afterwards.
 - A table has at most 20,000 cells.
-- The CSV has to be in UTF-8, with commas between the values and column names in the first line.
+- The CSV has to be in UTF-8, with column names in the first line. The values can be separated by
+  commas, semicolons or tabs.
 
 ## Licence
 

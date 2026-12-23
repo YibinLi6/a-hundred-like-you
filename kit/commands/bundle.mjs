@@ -5,8 +5,9 @@ import { catalogueHash, parseCatalogue } from "../lib/catalogue.js";
 import { checkRegion } from "../lib/check.js";
 import { signatureFits } from "../lib/keys.js";
 import { PlainError } from "../lib/plain-error.js";
-import { folderOf, parseFile, rosterHash, rosterOf } from "../lib/region.js";
-import { jsonBytes, readBytes, readKitFile, readText, refusePrivateFiles, writeWhole } from "./files.mjs";
+import { checkStatement, folderOf, parseFile, rosterHash, rosterOf } from "../lib/region.js";
+import { printable } from "../lib/text.js";
+import { jsonBytes, readBytes, readRoster, readText, refusePrivateFiles, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
 import { folderReader } from "./places.mjs";
 
@@ -27,7 +28,7 @@ export async function run(args) {
     catalogue: { needed: "the file with the questions" },
     site: { needed: "the folder of the region's site" },
   });
-  const roster = await readKitFile(values.roster, "The roster");
+  const roster = await readRoster(values.roster);
   const catalogueText = await readText(values.catalogue, "The catalogue");
   const catalogue = parseCatalogue(catalogueText);
   if ((await catalogueHash(catalogue)) !== roster.catalogue) {
@@ -45,16 +46,18 @@ export async function run(args) {
   await writeWhole(path.join(values.site, "region.json"), jsonBytes({ ...region, bundles }));
 
   // Look at the result as a stranger will, before any stranger does.
-  const { findings } = await checkRegion(folderReader(values.site).read);
+  const { findings } = await checkRegion(folderReader(values.site));
   const wrong = findings.filter(({ ok }) => !ok);
   if (wrong.length > 0) {
-    throw new PlainError(`The region was packed, but it does not add up. Do not publish it.\n${wrong.map(({ text }) => `  ${text}`).join("\n")}`);
+    throw new PlainError(`The region was packed, but it does not add up. Do not publish it.\n${wrong.map(({ text }) => `  ${printable(text)}`).join("\n")}`);
   }
   console.log(`${roster.name}: packed ${desks.length} desks and ${catalogue.questions.length} questions into ${values.site}, and checked that they add up.
 
 Upload the folder to any web host. If pages on other sites should read it, the host must send
 "Access-Control-Allow-Origin: *" with the .json and .bin files.
-Anyone can then check it: node desk.mjs verify <folder or web address>`);
+Anyone can then check it: node desk.mjs verify <folder or web address>
+
+Tell the desks that everything fits. Each of them can now delete its private key file.`);
 }
 
 /** Reads and checks what each desk published. All problems are named at once. */
@@ -75,6 +78,7 @@ async function readDesks(roster, site) {
     const statement = parseFile(toText(bytes), `desk.json of ${listed.name}`);
     if (!(await signatureFits(statement, listed.sign))) problems.push(`  ${listed.name}: the signature does not fit the key in the roster.`);
     else if (statement.roster !== agreed) problems.push(`  ${listed.name}: published under another roster. It has to publish again under this one.`);
+    else await checkStatement(statement).catch(({ message }) => problems.push(`  ${listed.name}: ${message}`));
     desks.push({ code: listed.code, name: listed.name, folder, tables: statement.tables, hash: await sha256(bytes) });
   }
   if (missing.length > 0) {

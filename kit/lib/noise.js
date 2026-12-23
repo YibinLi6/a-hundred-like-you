@@ -8,25 +8,29 @@
 
 import { numbersFrom } from "./hide.js";
 
-/** Large rates are drawn in parts, because e to the power of minus 746 is too small to compute. */
-const LARGEST_PART = 50;
+/**
+ * Large rates are drawn in parts. The walk up from zero starts with a chance of e to the power of
+ * minus the rate. If that were less than the smallest step that 48 random bits can tell, the lowest
+ * counts would never come up. With a rate of 10, it is ten billion such steps.
+ */
+const LARGEST_PART = 10;
 
 /**
  * One desk's share of the noise for one table.
  *
  * It is drawn from a secret in the desk's private file, so publishing the same edition again gives
  * the same noise. With fresh noise each time, anyone could collect the files and average it away.
- * The edition, the catalogue and the question are mixed in, so that no two different tables ever
- * carry the same noise: their difference would be free of it.
+ * The question, the edition's name and the hash of the whole roster are mixed in, so that no two
+ * different tables ever carry the same noise: their difference would be free of it.
  *
  * :param noise: the standard deviation the region total shall have in each cell, in people
  * :param desks: how many desks share the work
- * :param edition: { epoch, catalogue }, the edition's name and the catalogue's hash
+ * :param edition: { epoch, roster }, as editionOf returns it
  */
-export async function noiseShare(noise, desks, secret, { epoch, catalogue }, question, cells) {
+export async function noiseShare(noise, desks, secret, { epoch, roster }, question, cells) {
   const rate = noise ** 2 / 2 / desks;
   const parts = Math.max(1, Math.ceil(rate / LARGEST_PART));
-  const numbers = await numbersFrom(secret, epoch, ["outcome-desk/1", "noise", catalogue, question], cells * parts * 6);
+  const numbers = await numbersFrom(secret, epoch, ["outcome-desk/1", "noise", roster, question], cells * parts * 6);
   let next = 0;
   const draw = () => {
     let sum = 0;

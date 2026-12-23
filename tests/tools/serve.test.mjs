@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
+import { filesIn, inRoot } from "../../tools/files.mjs";
 import { serveSite } from "../../tools/serve.mjs";
 
 let folder;
@@ -62,6 +63,23 @@ test("nothing outside the folder can be read, nor the file with the headers", as
     const { status, body } = await get(address);
     assert.deepEqual([status, body], [404, "not here"], address);
   }
+});
+
+test("only this computer can reach a server of ours", async () => {
+  // Without a host, Node listens on every network, the Wi-Fi too. Anyone nearby could then read along.
+  assert.match(server.address().address, /^(::1|127\.0\.0\.1)$/);
+  let servers = 0;
+  for (const part of ["tests", "tools", "worker", "examples"]) {
+    for (const file of (await filesIn(inRoot(part))).filter((name) => /\.m?js$/.test(name) && !name.includes("node_modules/"))) {
+      const text = readFileSync(inRoot(part, file), "utf8");
+      if (!text.includes("createServer(")) continue;
+      for (const [call] of text.matchAll(/\.listen\(.*/g)) {
+        servers += 1;
+        assert.match(call, /"(localhost|127\.0\.0\.1)"/, `${part}/${file} starts a server that others can reach. Give listen() the host "localhost".`);
+      }
+    }
+  }
+  assert.ok(servers > 5, `found ${servers}`);
 });
 
 test("it only reads", async () => {

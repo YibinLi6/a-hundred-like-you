@@ -1,11 +1,11 @@
 // "Your own file": opens a CSV, asks what to count, and makes a catalogue and a desk from it.
 
 import { calm, el, fill, number } from "../../../ui/dom.js";
-import { FEWEST_PEOPLE, ofHundred, PlainError } from "../kit.js";
+import { FEWEST_PEOPLE, jsonText, ofHundred, PlainError } from "../kit.js";
 import { catalogueFrom } from "./catalogue.js";
 import { Choices } from "./choices.js";
 import { columnsOf, guess } from "./columns.js";
-import { jsonFile, OwnDesk } from "./desk.js";
+import { OwnDesk } from "./desk.js";
 import { Desks } from "./desks.js";
 import { fileRow } from "./files.js";
 import { tableOf } from "./table.js";
@@ -118,7 +118,7 @@ export function startOwn(part, { lock, messy }) {
       fileRow({ name: "desk.private.json", about: "Your keys, for trying. Whoever has them can uncover your tables. For real use, let the kit make new ones on your own computer.", text: () => files.private }),
       tidy && fileRow({ name: "answers.csv", about: "Your file, put in order. The kit reads only plain CSV.", text: () => tidy, type: "text/csv" }));
     fill(find("give"),
-      fileRow({ name: "catalogue.json", about: "What to count, the same for all clinics.", text: () => jsonFile(catalogue) }),
+      fileRow({ name: "catalogue.json", about: "What to count, the same for all clinics.", text: () => jsonText(catalogue) }),
       fileRow({ name: "desk.public.json", about: "Your public keys, for the list of clinics.", text: () => files.public }));
   }
 }

@@ -6,13 +6,14 @@
 // ends up at /kit/lib/ all the same.
 
 import { answerFrom, ofHundred } from "../../kit/lib/answer.js";
-import { fromTableFile, sha256, toText } from "../../kit/lib/bytes.js";
+import { fromTableFile, partsOf, sha256, toText } from "../../kit/lib/bytes.js";
 import { catalogueHash, leavesOut, parseCatalogue, questionOf } from "../../kit/lib/catalogue.js";
 import { addUp, toCounts } from "../../kit/lib/hide.js";
 import { signatureFits } from "../../kit/lib/keys.js";
 import { binsOf, layoutOf } from "../../kit/lib/layout.js";
+import { checkFigures } from "../../kit/lib/own.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
-import { folderOf, parseFile } from "../../kit/lib/region.js";
+import { checkEpoch, checkRegionFile, checkStatement, folderOf, parseFile } from "../../kit/lib/region.js";
 
 /** A region that has not answered after this many milliseconds is left out. */
 const PATIENCE = 8000;
@@ -39,6 +40,7 @@ export class Count {
     try {
       const [epoch, catalogue] = await Promise.all([count.#read("epoch.json"), count.#read("catalogue/catalogue.json")]);
       count.#epoch = parseFile(toText(epoch), "epoch.json");
+      await checkEpoch(count.#epoch);
       count.catalogue = parseCatalogue(toText(catalogue));
     } catch (error) {
       throw new PlainError("The list of desks can't be loaded, so nothing can be counted. Check your connection and load the page again.", { cause: error });
@@ -138,11 +140,13 @@ export class Count {
     const region = this.#epoch.regions.find(({ id }) => id === desk.region);
     const at = (file) => new URL(`${folderOf(code)}/${file}`, `${region.origin}/`);
     try {
-      const list = await this.#pinnedFile(new URL("region.json", `${region.origin}/`), region.sha256);
+      const list = await this.#listOf(region);
       const listed = list.desks.find((entry) => entry.code === code);
       const statement = await this.#pinnedFile(at("desk.json"), listed.sha256);
       if (!(await signatureFits(statement, listed.sign))) throw new Unusable("changed");
+      await checkStatement(statement);
       const { figures } = await this.#pinnedFile(at("own.json"), statement.own);
+      checkFigures(figures);
       return { ...told, ok: true, figure: figures?.[questionId] ?? null };
     } catch (error) {
       return { ...told, ok: false, reason: reasonOf(error) };
@@ -176,8 +180,7 @@ export class Count {
       if ((await sha256(bundle)) !== bundles[questionId]) {
         return { id, name, desks, ok: false, reason: "changed", wrongDesks: await this.#wrongDesks(region, questionId, bundle, size), people: 0 };
       }
-      const tables = Array.from({ length: desks }, (_, i) => fromTableFile(bundle.subarray(i * size * 2, (i + 1) * size * 2)));
-      const counts = toCounts(addUp(tables));
+      const counts = toCounts(addUp(partsOf(bundle, desks, size).map(fromTableFile)));
       return { id, name, desks, ok: true, people: counts.reduce((sum, people) => sum + people, 0), counts };
     } catch (error) {
       return { id, name, desks, ok: false, reason: reasonOf(error), people: 0 };
@@ -187,27 +190,39 @@ export class Count {
   /** Whose part of a bundle is not what it published? Not knowing is fine: the region is out anyway. */
   async #wrongDesks(region, questionId, bundle, size) {
     try {
-      const list = await this.#pinnedFile(new URL("region.json", `${region.origin}/`), region.sha256);
-      if (bundle.length !== list.desks.length * size * 2) return [];
-      const parts = await this.#get(new URL(`bundles/${questionId}.json`, `${region.origin}/`), list.bundles[questionId].json);
-      const published = JSON.parse(toText(parts));
-      const found = await Promise.all(list.desks.map((_, i) => sha256(bundle.subarray(i * size * 2, (i + 1) * size * 2))));
+      const list = await this.#listOf(region);
+      const published = JSON.parse(toText(await this.#pinned(new URL(`bundles/${questionId}.json`, `${region.origin}/`), list.bundles[questionId].json)));
+      const found = await Promise.all(partsOf(bundle, list.desks.length, size).map(sha256));
       return list.desks.filter(({ code }, i) => found[i] !== published[code]).map(({ code, name }) => ({ code, name }));
     } catch {
       return [];
     }
   }
 
+  /** A region's list of desks. */
+  async #listOf({ origin, sha256: hash }) {
+    const list = await this.#pinnedFile(new URL("region.json", `${origin}/`), hash);
+    await checkRegionFile(list);
+    return list;
+  }
+
   async #pinnedFile(url, hash) {
-    return parseFile(toText(await this.#get(url, hash)), url.pathname);
+    return parseFile(toText(await this.#pinned(url, hash)), url.pathname);
+  }
+
+  /** Fetches a file that must be exactly the one that was published. */
+  async #pinned(url, hash) {
+    const bytes = await this.#get(url);
+    if ((await sha256(bytes)) !== hash) throw new Unusable("changed");
+    return bytes;
   }
 
   #read(file) {
     return this.#get(new URL(file, this.#base));
   }
 
-  /** Fetches a file within the time allowed. With a hash, it must be exactly the file that was published. */
-  async #get(url, hash) {
+  /** Fetches a file within the time allowed. */
+  async #get(url) {
     const stop = new AbortController();
     let timer;
     const tooLate = new Promise((_, reject) => {
@@ -222,9 +237,7 @@ export class Count {
       return new Uint8Array(await response.arrayBuffer());
     };
     try {
-      const bytes = await Promise.race([file(), tooLate]);
-      if (hash && (await sha256(bytes)) !== hash) throw new Unusable("changed");
-      return bytes;
+      return await Promise.race([file(), tooLate]);
     } finally {
       clearTimeout(timer);
     }

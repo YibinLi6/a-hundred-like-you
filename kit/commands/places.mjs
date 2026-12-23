@@ -2,65 +2,50 @@
 
 import { readdir } from "node:fs/promises";
 import path from "node:path";
-import { sha256, toText } from "../lib/bytes.js";
+import { toText } from "../lib/bytes.js";
+import { webReader } from "../lib/open.js";
 import { PlainError } from "../lib/plain-error.js";
-import { parseFile } from "../lib/region.js";
+import { checkEpoch, parseFile } from "../lib/region.js";
 import { readBytes } from "./files.mjs";
 
-const PATIENCE = 20_000; // milliseconds
 const isAddress = (place) => /^https?:\/\//.test(place);
 
-/** A place and a function that reads a file in it, such as "region.json". */
-export function folderReader(folder) {
-  return { place: folder, read: (file) => readBytes(path.join(folder, file), file) };
-}
+/** A function that reads a file in a folder, such as "region.json". */
+export const folderReader = (folder) => (file) => readBytes(path.join(folder, file), file);
 
-function addressReader(address) {
-  const base = address.endsWith("/") ? address : `${address}/`;
-  const read = async (file) => {
-    const url = new URL(file, base);
-    let response;
-    try {
-      response = await fetch(url, { signal: AbortSignal.timeout(PATIENCE) });
-      if (response.ok) return new Uint8Array(await response.arrayBuffer());
-    } catch {
-      throw new PlainError(`${url} does not answer. Check the address and your connection.`);
-    }
-    throw new PlainError(`${url} is not there. The host answered with status ${response.status}.`);
-  };
-  return { place: address, read };
-}
-
-const readerFor = (place) => (isAddress(place) ? addressReader(place) : folderReader(place));
-const has = ({ read }, file) => read(file).then(() => true, () => false);
+const has = (read, file) => read(file).then(() => true, () => false);
 
 /**
- * The regions at a place, each as { place, read, pinned }. A place is one region, a site whose
- * epoch.json lists several, or a folder that holds one folder for each region.
+ * The regions at a place. A place is one region, a site whose epoch.json lists several, or a folder
+ * that holds one folder for each region.
+ *
+ * :return: a list of { place, read, options }, the last two for openRegion or checkRegion. A site's
+ *   epoch.json vouches for its regions: it names the hash that each region.json must have
  */
 export async function regionsAt(place) {
-  const here = readerFor(place);
-  if (await has(here, "region.json")) return [here];
-  if (isAddress(place)) {
-    if (!(await has(here, "epoch.json"))) throw new PlainError(`${place} has no region.json and no epoch.json, so no region is published there.`);
-    const { regions } = parseFile(toText(await here.read("epoch.json")), "epoch.json");
-    return regions.map(({ origin, sha256: pinned }) => ({ ...addressReader(origin), pinned }));
-  }
-  const entries = await readdir(place, { withFileTypes: true }).catch(() => {
-    throw new PlainError(`There is no folder ${place}.`);
+  const read = isAddress(place) ? webReader(place) : folderReader(place);
+  if (await has(read, "region.json")) return [{ place, read, options: {} }];
+  return isAddress(place) ? regionsOfSite(place, read) : regionsInFolder(place);
+}
+
+async function regionsOfSite(place, read) {
+  const bytes = await read("epoch.json").catch(({ message }) => {
+    throw new PlainError(`There is no region to read at ${place}, neither in region.json nor in epoch.json. ${message}`);
+  });
+  const epoch = parseFile(toText(bytes), "epoch.json");
+  await checkEpoch(epoch);
+  return epoch.regions.map(({ origin, sha256: pinned }) => ({ place: origin, read: webReader(origin), options: { pinned } }));
+}
+
+async function regionsInFolder(folder) {
+  const entries = await readdir(folder, { withFileTypes: true }).catch(() => {
+    throw new PlainError(`There is no folder ${folder}.`);
   });
   const regions = [];
   for (const entry of entries) {
-    const inside = folderReader(path.join(place, entry.name));
-    if (entry.isDirectory() && (await has(inside, "region.json"))) regions.push(inside);
+    const place = path.join(folder, entry.name), read = folderReader(place);
+    if (entry.isDirectory() && (await has(read, "region.json"))) regions.push({ place, read, options: {} });
   }
-  if (regions.length === 0) throw new PlainError(`${place} has no region.json, and neither has any folder in it. Give the folder that "bundle" wrote to.`);
-  return regions;
-}
-
-/** Reads a file and makes sure that it has the hash somebody else named for it. */
-export async function readPinned(read, file, pinned) {
-  const bytes = await read(file);
-  if (pinned && (await sha256(bytes)) !== pinned) throw new PlainError(`${file} is not the one that was published.`);
-  return bytes;
+  if (regions.length > 0) return regions;
+  throw new PlainError(`${folder} has no region.json, and neither has any folder in it. Give the folder that "bundle" wrote to.`);
 }

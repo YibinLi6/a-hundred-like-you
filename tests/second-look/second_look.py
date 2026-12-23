@@ -180,12 +180,20 @@ def secrets_of(code, region, private):
     return {other: multiply(mine, point)[0].to_bytes(32, "big") for other, point in desks.items()}
 
 
+def list_hash(region):
+    """The hash of what the desks agreed on: the region without its bundles and without the hash of each desk."""
+    roster = {name: region[name] for name in ("format", "id", "name", "epoch", "catalogue", "noise")}
+    roster["desks"] = [{name: desk[name] for name in ("code", "name", "agree", "sign")} for desk in region["desks"]]
+    return hashlib.sha256(json.dumps(roster, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+
+
 def open_table(hidden, code, secrets, region, question_id):
     """Takes this desk's random numbers off again."""
     cells = list(hidden)
+    agreed = list_hash(region)
     for other, secret in secrets.items():
         first, second = sorted([code, other])
-        info = f"outcome-desk/1|hide|{region['catalogue']}|{question_id}|{first}|{second}"
+        info = f"outcome-desk/1|hide|{agreed}|{question_id}|{first}|{second}"
         run = shared_numbers(secret, region["epoch"], info, len(cells))
         sign = 1 if code == first else -1
         cells = [(cell - sign * number) % WRAP for cell, number in zip(cells, run)]

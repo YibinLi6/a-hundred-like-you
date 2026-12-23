@@ -29,7 +29,7 @@ export async function secretsWith(me, desks) {
  * :param counts: the table, one number for each cell
  * :param code: the code of the desk whose table it is
  * :param secrets: what secretsWith returned for this desk
- * :param edition: { epoch, catalogue }, the edition's name and the catalogue's hash
+ * :param edition: { epoch, roster }, as editionOf returns it
  * :param question: the question's id
  */
 export async function hide(counts, code, secrets, edition, question) {
@@ -63,15 +63,23 @@ export const MOST_IN_TOTAL = 49_151;
 export const toCounts = (sum) => Array.from(sum, (number) => (number > MOST_IN_TOTAL ? number - 65_536 : number));
 
 /**
+ * Whether these can be counts at all. If the random numbers did not cancel, about a quarter of the
+ * cells is far below zero.
+ *
+ * :param noise: the noise that was agreed. It can push a cell a little below zero
+ */
+export const canBeCounts = (counts, noise) => Math.min(...counts) >= (noise === 0 ? 0 : -10 * noise - 10);
+
+/**
  * The random numbers two desks share for one question of one edition.
  *
- * The edition, the catalogue and the question are mixed in, so no run is ever used twice for
- * different data. That matters: whoever holds two tables hidden by the same run can subtract them,
- * the random numbers vanish, and what changed at that one desk is in plain sight.
+ * The question, the edition's name and the hash of the whole roster are mixed in, so no run is ever
+ * used twice for different data. That matters: whoever holds two tables hidden by the same run can
+ * subtract them, the random numbers vanish, and what changed at that one desk is in plain sight.
  */
-async function sharedNumbers(secret, codeA, codeB, { epoch, catalogue }, question, cells) {
+async function sharedNumbers(secret, codeA, codeB, { epoch, roster }, question, cells) {
   const [first, second] = [codeA, codeB].sort();
-  return numbersFrom(secret, epoch, ["outcome-desk/1", "hide", catalogue, question, first, second], cells);
+  return numbersFrom(secret, epoch, ["outcome-desk/1", "hide", roster, question, first, second], cells);
 }
 
 /** Stretches a secret into as many random numbers from 0 to 65,535 as needed: HKDF, then AES. */

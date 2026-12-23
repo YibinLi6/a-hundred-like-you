@@ -9,7 +9,7 @@ import { fingerprint, makeKeys, signatureFits, signed } from "../../kit/lib/keys
 import { noiseShare } from "../../kit/lib/noise.js";
 import { chanceIfRandom } from "../../kit/lib/random.js";
 
-const EDITION = { epoch: "2027-spring.00112233445566778899aabbccddeeff", catalogue: "ab".repeat(32) };
+const EDITION = { epoch: "2027-spring.00112233445566778899aabbccddeeff", roster: "ab".repeat(32) };
 
 async function region(codes) {
   const desks = [];
@@ -35,7 +35,7 @@ function hiddenAgain(me, desks, counts, question) {
       publicKey: createPublicKey({ key: Buffer.concat([P256_HEADER, Buffer.from(other.agree, "base64url")]), format: "der", type: "spki" }),
     });
     const [first, second] = me.code < other.code ? [me.code, other.code] : [other.code, me.code];
-    const info = `outcome-desk/1|hide|${EDITION.catalogue}|${question}|${first}|${second}`;
+    const info = `outcome-desk/1|hide|${EDITION.roster}|${question}|${first}|${second}`;
     const key = Buffer.from(hkdfSync("sha256", secret, EDITION.epoch, info, 32));
     const run = createCipheriv("aes-256-ctr", key, Buffer.alloc(16)).update(Buffer.alloc(counts.length * 2));
     counts.forEach((_, cell) => {
@@ -64,14 +64,14 @@ test("added up over all desks, exactly the counts are left", async () => {
   }
 });
 
-test("no two questions, editions or catalogues share random numbers", async () => {
+test("no two questions, editions or lists of desks share random numbers", async () => {
   const desks = await region(["A", "B", "C"]);
   const nothing = new Array(500).fill(0);
   const runs = [
     await hidden(desks[0], desks, nothing),
     await hidden(desks[0], desks, nothing, "walk"),
     await hidden(desks[0], desks, nothing, "kneel", { ...EDITION, epoch: "2027-autumn.00112233445566778899aabbccddeeff" }),
-    await hidden(desks[0], desks, nothing, "kneel", { ...EDITION, catalogue: "cd".repeat(32) }),
+    await hidden(desks[0], desks, nothing, "kneel", { ...EDITION, roster: "cd".repeat(32) }),
   ];
   for (let a = 0; a < runs.length; a += 1) {
     for (let b = a + 1; b < runs.length; b += 1) {
@@ -117,7 +117,7 @@ test("noise is the same for the same table and different for any other", async (
   const share = (edition, question) => noiseShare(10, 5, secret, edition, question, 300);
   const kneel = await share(EDITION, "kneel");
   assert.deepEqual(await share(EDITION, "kneel"), kneel);
-  for (const other of [await share(EDITION, "walk"), await share({ ...EDITION, epoch: "x" }, "kneel"), await share({ ...EDITION, catalogue: "x" }, "kneel")]) {
+  for (const other of [await share(EDITION, "walk"), await share({ ...EDITION, epoch: "x" }, "kneel"), await share({ ...EDITION, roster: "x" }, "kneel")]) {
     assert.notDeepEqual(other, kneel);
   }
 });

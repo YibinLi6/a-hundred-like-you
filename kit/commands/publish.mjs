@@ -2,15 +2,17 @@ import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { compactJson, fromBase64Url, sha256, toTableFile } from "../lib/bytes.js";
 import { catalogueHash, leavesOut, parseCatalogue } from "../lib/catalogue.js";
-import { parseCsv } from "../lib/csv.js";
 import { hide, MOST_IN_TOTAL, secretsWith } from "../lib/hide.js";
+import { checkSecret } from "../lib/key-files.js";
 import { fingerprint, signatureFits, signed } from "../lib/keys.js";
 import { noiseShare } from "../lib/noise.js";
 import { ownFigures } from "../lib/own.js";
 import { PlainError } from "../lib/plain-error.js";
-import { checkDesks, folderOf, FORMAT, listNumber, rosterHash } from "../lib/region.js";
-import { rowsToCount, tally } from "../lib/tally.js";
-import { isInside, jsonBytes, readKitFile, readText, writeWhole } from "./files.mjs";
+import { editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
+import { tally } from "../lib/tally.js";
+import { cleanName } from "../lib/text.js";
+import { aboutFiles, readAnswers, refuseUnknown } from "./answers.mjs";
+import { isInside, jsonBytes, readKitFile, readRoster, readText, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
 
 export const HELP = `Turns a desk's answers into hidden tables, ready to upload. Run it at the desk.
@@ -19,16 +21,18 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
                         --catalogue catalogue.json --answers north/answers.csv --site site
                         --list "5243 d105 ..."
 
-  --private      the desk's private key file. The command also notes in it what was published.
-  --roster       the region's list of desks
-  --catalogue    the questions to count
-  --answers      the desk's own answers, as CSV. Repeat it for several files. If the catalogue's
-                 questions name a "joint", say which file is which: --answers knee=knees.csv
-  --site         the folder of the region's site. The desk gets a folder of its own inside.
-  --list         the list number, once all desks have told each other that they have the same one.
-                 Leave it out to see the list and its number.
-  --statement    one or two sentences on who runs this desk and where the answers come from
-  --without-own  give no figures for this desk on its own`;
+  --private         the desk's private key file. The command also notes in it what was published.
+  --roster          the region's list of desks
+  --catalogue       the questions to count
+  --answers         the desk's own answers, as CSV. Repeat it for several files. If the catalogue's
+                    questions name a "joint", say which file is which: --answers knee=knees.csv
+  --site            the folder of the region's site. The desk gets a folder of its own inside.
+  --list            the list number, once all desks have told each other that they have the same one.
+                    Leave it out for a first look at the counts, the list and its number.
+  --accept-unknown  go on when more than 5 of 100 answers in a column are not in the catalogue
+  --statement       one or two sentences on who runs this desk and where the answers come from
+  --own-figures     also give this desk's own share for each question, for everybody to read. README.md
+                    says what can be worked out from it. Leave it out if the answers are not public.`;
 
 export async function run(args) {
   const { values } = readOptions(args, {
@@ -38,20 +42,28 @@ export async function run(args) {
     answers: { needed: "the CSV with the desk's answers", multiple: true },
     site: { needed: "the folder of the region's site" },
     list: {},
+    "accept-unknown": { type: "boolean", default: false },
     statement: {},
-    "without-own": { type: "boolean", default: false },
+    "own-figures": { type: "boolean", default: false },
   });
   const secret = await readKitFile(values.private, "The private key file");
-  const roster = await readKitFile(values.roster, "The roster");
+  await checkSecret(secret, values.private);
+  const roster = await readRoster(values.roster);
   const catalogue = parseCatalogue(await readText(values.catalogue, "The catalogue"));
   const folder = path.join(values.site, folderOf(secret.code));
   await checkAgreement(secret, roster, catalogue, values);
 
-  const sheets = await readSheets(values.answers, catalogue, secret.code);
+  const sheets = await readAnswers(values.answers, catalogue, secret.code);
+  if (!values["accept-unknown"]) refuseUnknown(sheets);
   const counts = countAll(catalogue, sheets, secret.code);
-  await noteEdition(values.private, secret, roster, counts);
+  console.log(aboutCounts({ secret, roster, catalogue, counts, sheets }));
+  await checkList(roster, values.list);
 
-  const tables = await hideAll(catalogue, counts, secret, roster);
+  // Up to here nothing was written. The first thing is a note of what is about to be published.
+  const edition = await editionOf(roster);
+  await noteEdition(values.private, secret, edition, counts);
+
+  const tables = await hideAll(catalogue, counts, secret, roster, edition);
   const hashes = {};
   for (const [id, table] of tables) {
     const bytes = toTableFile(table);
@@ -60,9 +72,7 @@ export async function run(args) {
   }
   await removeStrayTables(path.join(folder, "tables"), catalogue);
 
-  // Own figures are exact enough to undo the noise, so a region with noise goes without them.
-  const givesOwn = !values["without-own"] && roster.noise === 0;
-  const figures = givesOwn ? ownFigures(catalogue, (id) => counts.get(id), secret.code) : null;
+  const figures = values["own-figures"] ? ownFigures(catalogue, (id) => counts.get(id), secret.code) : null;
   const own = jsonBytes({ format: FORMAT, code: secret.code, epoch: roster.epoch, figures });
   await writeWhole(path.join(folder, "own.json"), own);
 
@@ -70,11 +80,11 @@ export async function run(args) {
     format: FORMAT,
     code: secret.code,
     name: secret.name,
-    statement: values.statement ?? `${secret.name} counted its own answers and published this desk.`,
+    statement: cleanName(values.statement ?? `${secret.name} counted its own answers and published this desk.`),
     region: roster.id,
     epoch: roster.epoch,
     catalogue: roster.catalogue,
-    roster: await rosterHash(roster),
+    roster: edition.roster,
     noise: roster.noise,
     agree: secret.agree.public,
     sign: secret.sign.public,
@@ -82,14 +92,11 @@ export async function run(args) {
     tables: hashes,
   });
 
-  console.log(summary({ secret, roster, catalogue, counts, sheets, figures, folder }));
+  console.log(aboutFolder({ roster, counts, figures, folder, privateFile: values.private }));
 }
 
 /** Everything that must fit before a single number leaves the desk. */
-async function checkAgreement(secret, roster, catalogue, { private: privateFile, site, list }) {
-  if (typeof secret.agree !== "object") {
-    throw new PlainError(`${privateFile} is the shared key file. Give --private the desk.private.json that was made with it.`);
-  }
+async function checkAgreement(secret, roster, catalogue, { private: privateFile, site, "own-figures": givesOwn }) {
   const listed = roster.desks.find((desk) => desk.code === secret.code);
   if (!listed) {
     throw new PlainError(`${secret.name} (${secret.code}) is not in this roster. Send your desk.public.json to whoever makes it, and wait for the new one.`);
@@ -97,14 +104,15 @@ async function checkAgreement(secret, roster, catalogue, { private: privateFile,
   if (listed.agree !== secret.agree.public || listed.sign !== secret.sign.public) {
     throw new PlainError(`The roster holds other keys for ${secret.code} than your private file. Somebody may have swapped them, and could then uncover your tables. Do not publish. Ask for a roster with your real keys.`);
   }
-  checkDesks(roster.desks);
   if ((await catalogueHash(catalogue)) !== roster.catalogue) {
     throw new PlainError("This is not the catalogue the region agreed on. With another one the random numbers would not cancel. Use the file that came with the roster. If the questions changed on purpose, make a new roster with the new catalogue.");
   }
   if (isInside(site, privateFile)) {
     throw new PlainError(`${privateFile} lies inside ${site}, the folder that gets published. Move your private key file somewhere else first.`);
   }
-  await checkList(roster, list);
+  if (givesOwn && roster.noise > 0) {
+    throw new PlainError("This region agreed on noise, and a desk's own figures are exact enough to undo it. Leave --own-figures out.");
+  }
 }
 
 /**
@@ -130,25 +138,11 @@ ${desks.join("\n")}
   Totals:      ${roster.noise ? `with noise of ${roster.noise} people in each cell` : "exact, without noise"}
   List number: ${number}
 
-Is that what you agreed on? Then compare the list number with the other desks, for example in a video
-call. Ask the desks themselves, not the person who made the list. If all of them have the same
-number, run this again with
+Is every name in it a real clinic, and is the rest what you agreed on? Then compare the list number
+with every other desk yourself, for example in a video call. Do not leave that to the person who made
+the list. If all of them have the same number, run this again with
 
   --list "${number}"`);
-}
-
-async function readSheets(answers, catalogue, code) {
-  const joints = [...new Set(catalogue.questions.map(({ joint }) => joint).filter(Boolean))];
-  return Promise.all(answers.map(async (answer) => {
-    const joint = joints.find((name) => answer.startsWith(`${name}=`));
-    if (joints.length > 0 && !joint) {
-      throw new PlainError(`This catalogue asks about ${joints.join(" and ")}. Say what ${answer} holds, such as --answers ${joints[0]}=${answer}`);
-    }
-    const file = joint ? answer.slice(joint.length + 1) : answer;
-    const { columns, rows } = parseCsv(await readText(file, "The file with the answers"));
-    const sheet = { name: path.basename(file), joint, columns, rows };
-    return { ...rowsToCount(catalogue, sheet, code), read: rows.length };
-  }));
 }
 
 function countAll(catalogue, sheets, code) {
@@ -165,31 +159,28 @@ function countAll(catalogue, sheets, code) {
  * So the private file notes what was published, and this refuses anything else for that edition:
  * other answers, another catalogue, or another list of desks (the roster's hash covers both).
  *
- * The note is written before the first table, in case the computer stops in between.
+ * The note is on the disk before the first table is written, in case the computer stops in between.
  */
-async function noteEdition(privateFile, secret, roster, counts) {
-  const published = await sha256(compactJson({
-    roster: await rosterHash(roster),
-    counts: [...counts].map(([id, table]) => [id, [...table]]),
-  }));
-  const before = secret.published[roster.epoch];
+async function noteEdition(privateFile, secret, { epoch, roster }, counts) {
+  const published = await sha256(compactJson({ roster, counts: [...counts].map(([id, table]) => [id, [...table]]) }));
+  const before = secret.published[epoch];
   if (before === published) return;
   if (before) {
-    throw new PlainError(`${secret.name} has already published other answers under this edition (${roster.epoch}). Publishing twice under one edition would show what changed in between. Ask for a new roster, which starts a new edition, and have every desk publish again.`);
+    throw new PlainError(`${secret.name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. Ask for a new roster, which starts a new edition, and have every desk publish again.`);
   }
-  secret.published[roster.epoch] = published;
-  await writeWhole(privateFile, jsonBytes(secret), { mode: 0o600 });
+  secret.published[epoch] = published;
+  await writeWhole(privateFile, jsonBytes(secret), { mode: 0o600, flush: true });
 }
 
-async function hideAll(catalogue, counts, secret, roster) {
+async function hideAll(catalogue, counts, secret, roster, edition) {
   const secrets = await secretsWith({ code: secret.code, private: secret.agree.private }, roster.desks);
   return Promise.all(catalogue.questions.map(async ({ id }) => {
     let table = [...counts.get(id)];
     if (roster.noise > 0) {
-      const share = await noiseShare(roster.noise, roster.desks.length, fromBase64Url(secret.noise), roster, id, table.length);
+      const share = await noiseShare(roster.noise, roster.desks.length, fromBase64Url(secret.noise), edition, id, table.length);
       table = table.map((count, cell) => count + share[cell]);
     }
-    return [id, await hide(table, secret.code, secrets, roster, id)];
+    return [id, await hide(table, secret.code, secrets, edition, id)];
   }));
 }
 
@@ -211,7 +202,8 @@ async function removeStrayTables(folder, catalogue) {
   await Promise.all(strays.map((file) => rm(path.join(folder, file))));
 }
 
-function summary({ secret, roster, catalogue, counts, sheets, figures, folder }) {
+/** What was read and counted. The desk sees it before anything is written, so it can still turn back. */
+function aboutCounts({ secret, roster, catalogue, counts, sheets }) {
   const width = Math.max(...catalogue.questions.map(({ id }) => id.length));
   const lines = catalogue.questions.map((question) => {
     const people = counts.get(question.id).reduce((sum, count) => sum + count, 0);
@@ -227,16 +219,20 @@ function summary({ secret, roster, catalogue, counts, sheets, figures, folder })
 Careful: one cell holds ${largest} people here. If every desk of the region were this large, a total
 could go past ${MOST_IN_TOTAL}, the most the format can hold, and would come out wrong. Ask the others, and
 make smaller regions if that could happen.`;
-  const files = sheets.map((sheet) => `  ${sheet.name}: ${sheet.read} rows, ${sheet.rows.length} of them to be counted`);
   return `${secret.name} (${secret.code}), edition ${roster.epoch}
 
-${files.join("\n")}
+${aboutFiles(sheets)}
 
 People who answered each question. Only you see these numbers:
-${lines.join("\n")}
+${lines.join("\n")}${tooLarge}
+`;
+}
 
-Written to ${folder}, all of it safe to publish:
+const aboutFolder = ({ roster, counts, figures, folder, privateFile }) => `Written to ${folder}, all of it safe to publish:
   desk.json  who this desk is and what it published, signed
   own.json   ${figures ? "the desk's own shares, rounded, for questions that at least 30 people answered" : "says that this desk gives no figures of its own"}
-  tables/    ${counts.size} hidden tables${roster.noise ? ", with this desk's part of the noise" : ""}${tooLarge}`;
-}
+  tables/    ${counts.size} hidden tables${roster.noise ? ", with this desk's part of the noise" : ""}
+
+Keep your private key file until the region has been packed and checked. Then delete it, so that
+nobody can ever uncover these tables with it. The next edition gets new keys. The file is
+${privateFile}`;

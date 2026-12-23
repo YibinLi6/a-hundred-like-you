@@ -1019,6 +1019,21 @@
   "text": "67 of 100",
   "how": "How often someone who knows the answers of everyone in a region is right about whether one person took part, using all 20 tables that person is in. A coin gets 50 of 100"
  },
+ "noise-5-guess-two": {
+  "value": 74,
+  "text": "74 of 100",
+  "how": "The same for a person with two operations and other answers the second time, or with one operation in two editions"
+ },
+ "noise-5-guess-two-alike": {
+  "value": 81,
+  "text": "81 of 100",
+  "how": "The same for a person with two operations and the same answers both times, or with one operation in four editions"
+ },
+ "noise-5-epsilon": {
+  "value": 3.8,
+  "text": "3.8",
+  "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition"
+ },
  "noise-5-off-30-to-99": {
   "value": 17.5,
   "text": "17.5",
@@ -1073,6 +1088,21 @@
   "value": 59,
   "text": "59 of 100",
   "how": "How often someone who knows the answers of everyone in a region is right about whether one person took part, using all 20 tables that person is in. A coin gets 50 of 100"
+ },
+ "noise-10-guess-two": {
+  "value": 62,
+  "text": "62 of 100",
+  "how": "The same for a person with two operations and other answers the second time, or with one operation in two editions"
+ },
+ "noise-10-guess-two-alike": {
+  "value": 67,
+  "text": "67 of 100",
+  "how": "The same for a person with two operations and the same answers both times, or with one operation in four editions"
+ },
+ "noise-10-epsilon": {
+  "value": 1.8,
+  "text": "1.8",
+  "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition"
  },
  "noise-10-off-30-to-99": {
   "value": 28.9,
@@ -1129,44 +1159,59 @@
   "text": "54 of 100",
   "how": "How often someone who knows the answers of everyone in a region is right about whether one person took part, using all 20 tables that person is in. A coin gets 50 of 100"
  },
+ "noise-20-guess-two": {
+  "value": 56,
+  "text": "56 of 100",
+  "how": "The same for a person with two operations and other answers the second time, or with one operation in two editions"
+ },
+ "noise-20-guess-two-alike": {
+  "value": 59,
+  "text": "59 of 100",
+  "how": "The same for a person with two operations and the same answers both times, or with one operation in four editions"
+ },
+ "noise-20-epsilon": {
+  "value": 0.8,
+  "text": "0.8",
+  "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition"
+ },
  "noise-20-off-30-to-99": {
-  "value": 38.1,
-  "text": "38.1",
+  "value": 38.2,
+  "text": "38.2",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: the middle case"
  },
  "noise-20-off-most-30-to-99": {
-  "value": 67.4,
-  "text": "67.4",
+  "value": 64.3,
+  "text": "64.3",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-100-to-299": {
-  "value": 22.3,
-  "text": "22.3",
+  "value": 21.7,
+  "text": "21.7",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: the middle case"
  },
  "noise-20-off-most-100-to-299": {
-  "value": 57.7,
-  "text": "57.7",
+  "value": 55.8,
+  "text": "55.8",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-300-to-999": {
-  "value": 9.2,
-  "text": "9.2",
+  "value": 9.3,
+  "text": "9.3",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: the middle case"
  },
  "noise-20-off-most-300-to-999": {
-  "value": 36,
-  "text": "36",
+  "value": 32.4,
+  "text": "32.4",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-1000-to-2999": {
-  "value": 3,
-  "text": "3",
+  "value": 3.3,
+  "text": "3.3",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 1000 to 2999 people: the middle case"
  },
  "noise-20-off-most-1000-to-2999": {
-  "value": 12.3,
-  "text": "12.3",
+  "value": 14.8,
+  "text": "14.8",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 1000 to 2999 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-3000-or-more": {
@@ -1175,8 +1220,8 @@
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: the middle case"
  },
  "noise-20-off-most-3000-or-more": {
-  "value": 4.9,
-  "text": "4.9",
+  "value": 5.2,
+  "text": "5.2",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: 95 of 100 cases are at most this far off"
  }
 }

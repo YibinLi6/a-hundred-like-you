@@ -10,7 +10,7 @@ import { belowColumn, piecesOf, whole } from "./terminal.js";
 const STEPS = [
   {
     id: "keys", name: "Keys", who: "Each clinic",
-    stays: "Every clinic makes its own keys. The private file must never leave its computer.",
+    stays: "Every clinic makes its own keys, new ones each time. The private file must never leave its computer.",
     leaves: "The public file goes to whoever makes the list. An email will do.",
   },
   {
@@ -20,17 +20,17 @@ const STEPS = [
   },
   {
     id: "compare", name: "Compare", who: "All of you, on the phone",
-    stays: "Each clinic looks at the list it got. Nothing is published yet.",
+    stays: "Each clinic looks at its counts and at the list. Every name in it has to be a real clinic. Nothing is published yet.",
     leaves: "Only the list number, read aloud. If all clinics have the same one, nobody has swapped a key.",
   },
   {
     id: "publish", name: "Publish", who: "Each clinic",
     stays: "Every clinic counts its own file and hides the counts. The file and the private keys stay.",
-    leaves: "Hidden tables, signed. Also the clinic's own share, unless it says no. That one is rounded, not secret.",
+    leaves: "Hidden tables, signed. A clinic's own figures leave only if it asks for that.",
   },
   {
     id: "bundle", name: "Pack", who: "One of you",
-    stays: "One person packs the folders of all clinics. That takes no secret. If a clinic drops out, all start again with a new list.",
+    stays: "One person packs the folders of all clinics. That takes no secret. Once all fits, every clinic deletes its private file. If one drops out, all start again with new keys.",
     leaves: "The whole region goes onto any web host.",
   },
   {

@@ -55,6 +55,11 @@
     "in": ["kit/README.md"]
   },
   {
+    "number": "3 desks",
+    "source": "The fewest desks a region can have (FEWEST_DESKS in kit/lib/region.js), and as many as in the made-up example",
+    "in": ["kit/README.md"]
+  },
+  {
     "number": "5 people",
     "source": "An amount of noise somebody could choose, as an example",
     "in": ["kit/README.md"]
@@ -80,7 +85,7 @@
     "in": ["kit/README.md", "sites/main/check/index.html"]
   },
   {
-    "number": "5 people",
+    "number": "3 and 5 people",
     "source": "An example to try the hiding with. It says nothing about real people",
     "in": ["sites/main/check/index.html"]
   },

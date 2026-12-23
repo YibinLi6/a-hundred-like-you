@@ -7,9 +7,11 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
+import { unknownAnswers } from "../../kit/lib/unknown.js";
 import { catalogueFrom } from "../../sites/main/kit/js/own/catalogue.js";
 import { columnsOf } from "../../sites/main/kit/js/own/columns.js";
-import { jsonFile, OwnDesk } from "../../sites/main/kit/js/own/desk.js";
+import { jsonText } from "../../sites/main/kit/js/kit.js";
+import { OwnDesk } from "../../sites/main/kit/js/own/desk.js";
 import { tableOf } from "../../sites/main/kit/js/own/table.js";
 import { textOf } from "../../sites/main/kit/js/own/text.js";
 import { rangeFor, worth } from "../../sites/main/kit/js/noise/range.js";
@@ -62,13 +64,29 @@ test("two columns with the same short name don't overwrite each other", () => {
   assert.deepEqual(traits, ["gerat", "gerat-2"]);
 });
 
+test("a word that means no answer on the page means that to the kit, too", () => {
+  const { headings, rows } = tableOf("Age,Pain after\n61,none\n62,n/a\n63,some\n64,none\n65,-\n66,some\n"), [, pain] = columnsOf({ headings, rows });
+  const catalogue = catalogueFrom({ after: pain, before: null, counted: ["none"], others: [] });
+  assert.deepEqual(catalogue.noAnswer, ["n/a", "-"]);
+  const sheet = { name: "own.csv", columns: new Map(headings.map((name, i) => [name, i])), rows };
+  assert.deepEqual(unknownAnswers(catalogue, catalogue.questions, sheet), []);
+});
+
+test("the name can change while the page is still counting", async () => {
+  const own = await OwnDesk.open("A clinic"), counting = own.count(coat(), table);
+  own.rename("Another clinic");
+  assert.ok((await counting).everyone.people > 0);
+  assert.equal(JSON.parse(own.files().private).code, "ANOTHER-CLINIC");
+});
+
 test("a clinic without a usable name still gets a code", async () => {
   const desk = await OwnDesk.open("");
   assert.deepEqual([desk.code, desk.name], ["MY-CLINIC", "My clinic"]);
-  for (const [name, code] of [["St. Anna, Füße", "ST-ANNA-FUSSE"], ["Клиника", "MY-CLINIC"], ["practice 1", "MY-CLINIC"], ["Zoë's eye clinic for the whole of the north", "ZOE-S-EYE-CLINIC-FOR-THE"]]) {
+  for (const [name, code] of [["St. Anna, Füße", "ST-ANNA-FUSSE"], ["Клиника", "MY-CLINIC"], ["practice 1", "MY-CLINIC"], ["PRACTICE-1", "MY-CLINIC"], ["Bundles", "MY-CLINIC"], ["Zoë's eye clinic for the whole of the north", "ZOE-S-EYE-CLINIC-FOR-THE"]]) {
     desk.rename(name);
     assert.equal(desk.code, code);
     assert.match(desk.code, /^[A-Z0-9][A-Z0-9-]*$/);
+    assert.ok((await desk.count(coat(), table)).everyone.people > 0, "the kit takes the code and the name");
   }
 });
 
@@ -104,7 +122,7 @@ test("with the page's files a clinic goes all the way through the real commands"
   write("own/desk.private.json", files.private);
   write("own/desk.public.json", files.public);
   write("own/answers.csv", table.tidy);
-  write("catalogue.json", jsonFile(catalogue));
+  write("catalogue.json", jsonText(catalogue));
 
   // Two more clinics with one patient each: one who can put on a coat and one who can't.
   const others = { east: "easily", west: "not at all" };

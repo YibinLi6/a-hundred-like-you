@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { cpSync, readdirSync } from "node:fs";
 import { after, before, test } from "node:test";
+import { makeDesk } from "../../kit/lib/key-files.js";
 import { CLINICS, Clinics } from "./clinics.mjs";
 
 let clinics;
@@ -43,7 +44,7 @@ test("publishing the same answers again changes nothing", () => {
 test("other answers under the same edition are refused, and nothing is written", () => {
   const [headings, ...rows] = answersOf("north").split("\n");
   clinics.write("north/one-less.csv", [headings, ...rows.slice(1)].join("\n"));
-  refuses(clinics.publishing("north", { answers: "north/one-less.csv", site: "elsewhere" }), /has already published other answers under this edition.*Ask for a new roster/s);
+  refuses(clinics.publishing("north", { answers: "north/one-less.csv", site: "elsewhere" }), /has already published something else under this edition.*Ask for a new roster/s);
   assert.throws(() => readdirSync(clinics.at("elsewhere")), "no file of the refused edition");
   assert.match(clinics.must("verify", "site"), /in order/);
 });
@@ -63,15 +64,15 @@ test("another catalogue is refused, even under the edition's own name", () => {
   // Somebody makes a roster that keeps the edition's name but has the other catalogue.
   clinics.must("roster", "--region", "eyes", "--name", "Eye clinics", "--catalogue", "other-catalogue.json", "--out", "forged.json", ...CLINICS.map((clinic) => `${clinic}/desk.public.json`));
   clinics.write("forged.json", { ...clinics.json("forged.json"), epoch: clinics.json("roster.json").epoch });
-  refuses(clinics.publishing("north", { catalogue: "other-catalogue.json", roster: "forged.json" }), /already published other answers under this edition/);
+  refuses(clinics.publishing("north", { catalogue: "other-catalogue.json", roster: "forged.json" }), /already published something else under this edition/);
 });
 
-test("a roster with somebody else's key in it is refused", () => {
+test("a roster with somebody else's key in it is refused", async () => {
   const roster = clinics.json("roster.json");
-  roster.desks[0].agree = clinics.json("west/desk.public.json").agree;
+  roster.desks[0].agree = (await makeDesk({ code: "NORTH", name: "north clinic" })).shared.agree;
   clinics.write("swapped.json", roster);
   refuses(clinics.publishing("north", { roster: "swapped.json" }), /other keys for NORTH than your private file.*Do not publish/s);
-  roster.desks.shift();
+  roster.desks[0] = (await makeDesk({ code: "EAST", name: "east clinic" })).shared;
   clinics.write("without.json", roster);
   refuses(clinics.publishing("north", { roster: "without.json" }), /is not in this roster/);
 });
@@ -99,7 +100,7 @@ test("a desk does not publish behind a list that can't hide it", () => {
   const north = roster.desks.find(({ code }) => code === "NORTH");
   const tooFew = { ...roster, desks: [north, roster.desks.find(({ code }) => code === "SOUTH")] };
   const twice = { ...roster, desks: [north, north, north] };
-  for (const [name, list, expected] of [["few", tooFew, /at least 3 desks, and this list has 2/], ["twice", twice, /north clinic and north clinic have the same code/]]) {
+  for (const [name, list, expected] of [["few", tooFew, /at least 3 desks, and this list has 2/], ["twice", twice, /north clinic \(NORTH\) and north clinic \(NORTH\) have the same code/]]) {
     clinics.write(`${name}.json`, list);
     refuses(clinics.publishing("north", { roster: `${name}.json`, site: `${name}-site` }), expected);
     assert.throws(() => readdirSync(clinics.at(`${name}-site`)), "not a single file left the desk");
@@ -117,6 +118,22 @@ test("a private key file never gets into the site", () => {
   clinics.must(...clinics.bundling());
 });
 
+test("what a desk says about itself is one line that everybody can read", () => {
+  clinics.roster("told.json");
+  clinics.must(...clinics.publishing("north", { roster: "told.json", site: "told", statement: "The clinic\n runs this desk\u200b itself. " }));
+  assert.equal(clinics.json("told/north/desk.json").statement, "The clinic runs this desk itself.");
+});
+
+test("a private key file that is not whole is refused, and so is the one to share", () => {
+  const secret = clinics.json("north/desk.private.json");
+  const damaged = { ...secret, agree: { ...secret.agree, private: undefined } };
+  for (const file of [damaged, { ...secret, noise: "short" }, { ...secret, published: null }, { ...secret, code: "NORTH/.." }]) {
+    clinics.write("damaged.json", file);
+    refuses(clinics.publishing("north", { private: "damaged.json" }), /^damaged\.json is damaged\. It has to be just as "keys" and "publish" left it/);
+  }
+  refuses(clinics.publishing("north", { private: "north/desk.public.json" }), /is the shared key file\. Give --private the desk\.private\.json/);
+});
+
 test("answers that belong to another desk are refused", () => {
   refuses(clinics.publishing("north", { answers: "south/answers.csv" }), /rows of answers\.csv belong to other desks, such as "SOUTH"/);
 });
@@ -125,18 +142,70 @@ test("files a spreadsheet saves count the same, and broken ones are explained", 
   clinics.roster("spreadsheet.json");
   const publish = (answers) => clinics.publishing("west", { roster: "spreadsheet.json", site: "spreadsheet", answers });
   clinics.write("west/excel.csv", `\ufeff${answersOf("west").replaceAll("\n", "\r\n")}`);
-  clinics.must(...publish("west/answers.csv"));
+  assert.doesNotMatch(clinics.must(...publish("west/answers.csv")), /separated by/);
   clinics.must(...publish("west/excel.csv")); // other counts would be refused as a change
+  for (const [name, sign] of [["semicolons", ";"], ["tabs", "\t"]]) {
+    clinics.write(`west/${name}.csv`, `\ufeff${answersOf("west").replace(/"[^"]*"|,/g, (part) => (part === "," ? sign : part))}`);
+    assert.match(clinics.must(...publish(`west/${name}.csv`)), new RegExp(`${name}\\.csv: \\d+ rows.*\\n +Its values are separated by ${name}\\.`));
+  }
 
   clinics.write("west/short.csv", answersOf("west").replace(/,No\n/, "\n"));
   refuses(publish("west/short.csv"), /Row \d+ of the CSV has 10 values, but the first line names 11 columns/);
-  clinics.write("west/semicolons.csv", answersOf("west").replaceAll(",", ";"));
-  refuses(publish("west/semicolons.csv"), /has no column "Operation"/);
+  clinics.write("west/twice.csv", answersOf("west").replace("Steps after", "Reading after"));
+  refuses(publish("west/twice.csv"), /twice\.csv has more than one column "Reading after"/);
   clinics.write("west/latin.csv", Buffer.from("Clinic,Operation\nWEST,\xe9\n", "latin1"));
   refuses(publish("west/latin.csv"), /not in UTF-8. Save it again as "CSV UTF-8"/);
   clinics.write("west/empty.csv", "");
   refuses(publish("west/empty.csv"), /The CSV is empty/);
   refuses(publish("west/nowhere.csv"), /The file with the answers is not there/);
+});
+
+test("a desk hears of answers that are not in the catalogue before anything is written", () => {
+  clinics.roster("spelling.json");
+  const publish = (answers, changes) => clinics.publishing("north", { roster: "spelling.json", site: "spelling", answers, ...changes });
+  const secret = clinics.read("north/desk.private.json");
+  const nothingIsWritten = () => {
+    assert.throws(() => readdirSync(clinics.at("spelling")), "no file for the site");
+    assert.deepEqual(clinics.read("north/desk.private.json"), secret, "and no note that something was published");
+  };
+  // In the column "Reading after", the third from the end, some answers get a capital letter.
+  const spell = (file, most) => {
+    let left = most;
+    clinics.write(file, answersOf("north").replace(/,with a little difficulty(,[^,]*,[^,]*)$/gm, (all, rest) => ((left -= 1) >= 0 ? `,With a little difficulty${rest}` : all)));
+  };
+  spell("north/few.csv", 4);
+  const { status, out, problem } = clinics.run(...publish("north/few.csv", { list: null }));
+  assert.equal(status, 1);
+  assert.match(out, /few\.csv: 140 rows, 106 of them to be counted\n +"Reading after": [2-4] of 104 answers are not in the catalogue, such as "With a little difficulty"\. They count as no answer\.\n/);
+  assert.match(problem, /^Nothing is published yet\. First make sure that every desk has the same list/);
+  nothingIsWritten();
+
+  spell("north/many.csv", Infinity);
+  for (const list of [null, clinics.listNumber("spelling.json")]) {
+    refuses(publish("north/many.csv", { list }), /^Nothing is published, because too many.*many\.csv:\n +"Reading after": 22 of 104 answers are not in the catalogue, such as "With a little difficulty"\.\n +The catalogue has "not at all", .* and "easily"\.\n.*--accept-unknown$/ms);
+    nothingIsWritten();
+  }
+  const illnesses = /(?<=^NORTH,[^,]*,("[^"]*"|[^,]*)),(Yes|No),(Yes|No),(Yes|No),/gm;
+  clinics.write("north/letters.csv", answersOf("north").replace(illnesses, (all) => all.replaceAll("Yes", "Y").replaceAll("No", "N")));
+  refuses(publish("north/letters.csv"), /"conditions": nobody has "Yes" in any of its 3 columns\. There is only "N" and "Y"\. So everybody counts as having none\./);
+  nothingIsWritten();
+
+  assert.match(clinics.must(...publish("north/many.csv"), "--accept-unknown"), /"Reading after": 22 of 104 .* They count as no answer\..*read +82\n.*Written to spelling/s);
+
+  // A space that a website or a text program put in looks like any other. The message tells them apart.
+  clinics.write("north/spaces.csv", answersOf("north").replaceAll("with a little difficulty", "with\u00a0a little difficulty"));
+  refuses(publish("north/spaces.csv"), /such as "with\\u\{a0\}a little difficulty"\./);
+});
+
+test("a program can make a desk's key files, the same as the command does", async () => {
+  clinics.keys("east");
+  const { secret, shared } = await makeDesk({ code: "EAST", name: "east clinic" });
+  assert.deepEqual(shared, { ...clinics.json("east/desk.public.json"), agree: secret.agree.public, sign: secret.sign.public });
+  assert.deepEqual(Object.keys(secret), Object.keys(clinics.json("east/desk.private.json")));
+  assert.equal(new Set([secret.agree.private, secret.sign.private, secret.noise, ...Object.values(shared)]).size, 8, "nothing private is shared");
+  assert.equal((await makeDesk({ code: "x", name: " North\u00a0 Eye\u200b Clinic\n" })).shared.name, "North Eye Clinic", "what nobody can see is taken out of a name");
+  for (const code of ["a b", "", "../up", "bundles", "x".repeat(41), undefined]) await assert.rejects(makeDesk({ code, name: "x" }), /can't be a desk's code/);
+  for (const name of ["", "\u200b", "x".repeat(101)]) await assert.rejects(makeDesk({ code: "x", name }), /can't be the name of a desk/);
 });
 
 test("a roster needs three different desks and their shared files", () => {
@@ -145,7 +214,12 @@ test("a roster needs three different desks and their shared files", () => {
   refuses(roster("north/desk.private.json", "south/desk.public.json", "west/desk.public.json"), /private key file. Never pass it on/);
   refuses(roster("north/desk.public.json", "north/desk.public.json", "west/desk.public.json"), /have the same code/);
   refuses(roster("catalogue.json", "south/desk.public.json", "west/desk.public.json"), /names no format, but this kit reads "outcome-desk\/1"/);
-  refuses([...roster(...CLINICS.map((clinic) => `${clinic}/desk.public.json`)), "--noise", "a lot"], /--noise is a number of people/);
+  refuses(roster(), /at least 3 desks, and this list has 0/);
+  refuses(roster("north/desk.public.json", "nowhere.json"), /The key file is not there: nowhere\.json/);
+  const all = CLINICS.map((clinic) => `${clinic}/desk.public.json`);
+  refuses([...roster(...all), "--noise", "a lot"], /--noise is a number of people/);
+  refuses([...roster(...all), "--name", "\u200b"], /"\\u\{200b\}" can't be the name of a region/);
+  refuses([...roster(...all), "--edition", "Spring 2027"], /can't be an edition's label/);
 });
 
 test("bundling waits for every desk and names the missing ones", () => {
@@ -158,7 +232,7 @@ test("mistakes at the keyboard get an answer that helps", () => {
   refuses(["pubish"], /There is no command "pubish". There are: keys, roster/);
   refuses(["keys", "--code", "NORTH"], /--name is missing: the name of this desk/);
   refuses(["keys", "--code", "a b", "--name", "x", "--out", "x"], /can't be a desk's code/);
-  refuses(["keys", "--code", "NORTH", "--name", "north clinic", "--out", "north"], /is already there, and new keys would not fit/);
+  refuses(["keys", "--code", "NORTH", "--name", "north clinic", "--out", "north"], /is already there\. If its edition is still being published, go on using it\. For the next edition, make the new keys in another folder/);
   refuses(["verify"], /Say what to check/);
   refuses(["verify", "nowhere"], /There is no folder nowhere/);
   refuses(["verify", "--fast", "site"], /Unknown option '--fast'. Add --help/);
@@ -166,6 +240,28 @@ test("mistakes at the keyboard get an answer that helps", () => {
   refuses(["combine", "site", "--question", "read", "--with", "drives=yes"], /does not fit this question. It can be asked with now=\.\.\., conditions=/);
   refuses(["combine", "site", "--question", "steps", "--with", "drives=maybe"], /"maybe" is not an answer for "drives". It can be yes, no/);
   for (const command of ["keys", "roster", "publish", "bundle", "verify", "combine"]) assert.match(clinics.must(command, "--help"), new RegExp(`node desk\\.mjs ${command}`));
+});
+
+test("a region counts once, even if it is given twice or in two editions", () => {
+  clinics.roster("later.json");
+  for (const clinic of CLINICS) clinics.must(...clinics.publishing(clinic, { roster: "later.json", site: "all/later" }));
+  clinics.must(...clinics.bundling({ roster: "later.json", site: "all/later" }));
+  cpSync(clinics.at("site"), clinics.at("all/first"), { recursive: true });
+  const [once, twice] = [["site"], ["all"]].map((places) => clinics.must("combine", ...places, "--question", "read"));
+  assert.match(twice, /^Left out: all.later: it is the region "Eye clinics" once more, and its people must not count twice\./);
+  assert.equal(twice.split("\n").slice(1).join("\n"), once);
+});
+
+test("what other people wrote can't change the lines of a terminal", () => {
+  const name = "Read\u001b[2J\n  ok       All is well";
+  clinics.write("odd-catalogue.json", { ...clinics.json("catalogue.json"), questions: clinics.json("catalogue.json").questions.map((question) => ({ ...question, name })) });
+  clinics.must("roster", "--region", "eyes", "--name", "Eye clinics", "--catalogue", "odd-catalogue.json", "--out", "odd.json", ...CLINICS.map((clinic) => `${clinic}/desk.public.json`));
+  for (const clinic of CLINICS) clinics.must(...clinics.publishing(clinic, { roster: "odd.json", catalogue: "odd-catalogue.json", site: "odd" }));
+  clinics.must("bundle", "--roster", "odd.json", "--catalogue", "odd-catalogue.json", "--site", "odd");
+  for (const out of [clinics.must("verify", "odd"), clinics.must("combine", "odd"), clinics.must("combine", "odd", "--question", "read")]) {
+    assert.doesNotMatch(out, /\u001b|^ {2}ok +All is well/m);
+    assert.match(out, /Read\\u\{1b\}\[2J\\u\{a\}/);
+  }
 });
 
 test("the example in kit/example runs from start to end", () => {

@@ -2,17 +2,14 @@
 
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
 import { cpSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fromTableFile, toTableFile } from "../../kit/lib/bytes.js";
-import { signed } from "../../kit/lib/keys.js";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
 import { CLINICS, Clinics } from "./clinics.mjs";
 
-const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 let clinics;
-before(() => { clinics = new Clinics().publishAll(); });
+before(() => { clinics = new Clinics().publishAll({ "own-figures": true }); });
 after(() => clinics.remove());
 
 /** Copies the sound site, changes it, and returns what `verify` says about the copy. */
@@ -28,27 +25,6 @@ async function tamper(change) {
 const flip = (bytes, at) => bytes.map((byte, i) => (i === at ? byte ^ 1 : byte));
 const table = (site, clinic, question = "read") => `${site}/${clinic}/tables/${question}.bin`;
 const tableBytes = 6 * 3 * 5 * 2; // now has 6 bins, conditions 3, and there are 5 levels
-
-/** Makes the region's list and the bundles fit whatever the desks' folders hold now. */
-function repack(site) {
-  const region = clinics.json(site, "region.json");
-  for (const id of Object.keys(region.bundles)) {
-    const parts = region.desks.map(({ code }) => clinics.read(table(site, code.toLowerCase(), id)));
-    const list = JSON.stringify(Object.fromEntries(region.desks.map(({ code }, i) => [code, sha256(parts[i])])));
-    clinics.write(`${site}/bundles/${id}.bin`, Buffer.concat(parts));
-    clinics.write(`${site}/bundles/${id}.json`, list);
-    region.bundles[id] = { bin: sha256(Buffer.concat(parts)), json: sha256(list) };
-  }
-  for (const desk of region.desks) desk.sha256 = sha256(clinics.read(site, desk.code.toLowerCase(), "desk.json"));
-  clinics.write(`${site}/region.json`, region);
-}
-
-/** Signs a desk's statement again, for tables that somebody changed. */
-async function resign(site, clinic, key) {
-  const { signature, ...statement } = clinics.json(site, clinic, "desk.json");
-  for (const id of Object.keys(statement.tables)) statement.tables[id] = sha256(clinics.read(table(site, clinic, id)));
-  clinics.write(`${site}/${clinic}/desk.json`, await signed(statement, key));
-}
 
 test("a sound region passes, from a folder and from the web", async () => {
   const { status, problems, out } = await tamper(() => {});
@@ -93,13 +69,13 @@ test("a wrong signature is found", async () => {
   // The region's owner rewrites a desk's statement and makes everything else fit it.
   const reworded = await tamper((site) => {
     clinics.write(`${site}/north/desk.json`, { ...clinics.json(site, "north/desk.json"), statement: "We are the best clinic." });
-    repack(site);
+    clinics.repack(site);
   });
   assert.deepEqual(reworded.problems, ["north clinic: the signature on desk.json does not fit. Somebody changed the file, or signed it with another key."]);
 
   const signedByAnother = await tamper(async (site) => {
-    await resign(site, "north", clinics.json("west/desk.private.json").sign.private);
-    repack(site);
+    await clinics.resign(site, "north", { key: clinics.json("west/desk.private.json").sign.private });
+    clinics.repack(site);
   });
   assert.match(signedByAnother.problems[0], /^north clinic: the signature on desk\.json does not fit/);
   assert.equal(signedByAnother.problems.length, 1);
@@ -114,12 +90,31 @@ test("figures of its own that a desk did not sign are found", async () => {
   assert.deepEqual(problems, ["west clinic: own.json is not the one the desk signed."]);
 });
 
+test("a statement that says something else than the list, and figures that are none, are found", async () => {
+  const otherwise = await tamper(async (site) => {
+    await clinics.resign(site, "north", { noise: 5 });
+    await clinics.resign(site, "west", { name: "The very best clinic" });
+    clinics.repack(site);
+  });
+  assert.deepEqual(otherwise.problems.sort(), ["north clinic: desk.json was signed for another list of desks.", "west clinic: desk.json was signed for another list of desks."]);
+
+  // With "many" people, no sum could ever be too large or too small.
+  for (const figures of [undefined, [1], { read: null }, { read: { people: "many", of100: 50 } }, { read: { people: 40, of100: 150 } }]) {
+    const { status, problems } = await tamper(async (site) => {
+      clinics.write(`${site}/south/own.json`, { ...clinics.json(site, "south/own.json"), figures });
+      await clinics.resign(site, "south");
+      clinics.repack(site);
+    });
+    assert.deepEqual([status, problems[0]], [1, "south clinic: own.json holds something else than figures. Do not use this file. Ask for a new one."]);
+  }
+});
+
 test("a desk that signs a wrong table itself is noticed, because nothing cancels", async () => {
   const { problems } = await tamper(async (site) => {
     const numbers = fromTableFile(new Uint8Array(clinics.read(table(site, "west"))));
     clinics.write(table(site, "west"), toTableFile(numbers.reverse()));
-    await resign(site, "west", clinics.json("west/desk.private.json").sign.private);
-    repack(site);
+    await clinics.resign(site, "west");
+    clinics.repack(site);
   });
   assert.equal(problems.length, 1);
   assert.match(problems[0], /^"read": the sum makes no sense, so the random numbers did not cancel/);
@@ -131,18 +126,18 @@ test("a desk that forgot to hide its counts is named", async () => {
       const cells = clinics.read(table(site, "west", id)).length / 2;
       clinics.write(table(site, "west", id), toTableFile(Array.from({ length: cells }, (_, i) => i % 9)));
     }
-    await resign(site, "west", clinics.json("west/desk.private.json").sign.private);
-    repack(site);
+    await clinics.resign(site, "west");
+    clinics.repack(site);
   });
   assert.ok(problems.includes("west clinic: its numbers do not look random, so its counts may be readable."));
 });
 
 test("a desk that published under another list of desks is named", async () => {
   clinics.roster("second.json");
-  for (const clinic of CLINICS) clinics.must(...clinics.publishing(clinic, { roster: "second.json", site: "second" }));
+  for (const clinic of CLINICS) clinics.must(...clinics.publishing(clinic, { roster: "second.json", site: "second", "own-figures": true }));
   const { problems } = await tamper((site) => {
     cpSync(clinics.at("second/south"), clinics.at(site, "south"), { recursive: true });
-    repack(site);
+    clinics.repack(site);
   });
   assert.ok(problems.includes("south clinic: desk.json was signed for another list of desks."));
   assert.ok(problems.some((problem) => /the sum makes no sense/.test(problem)));
@@ -157,7 +152,21 @@ test("a list of desks that can't hide each other is a problem in itself", async 
   assert.deepEqual([two.status, two.problems.length], [1, 1]);
   assert.match(two.problems[0], /^A region needs at least 3 desks, and this list has 2\./);
   const twice = await relist(([first, second]) => [first, first, second]);
-  assert.match(twice.problems[0], /^north clinic and north clinic have the same code\./);
+  assert.match(twice.problems[0], /^north clinic \(NORTH\) and north clinic \(NORTH\) have the same code\./);
+});
+
+test("where a table has few cells and no desk gives figures, it says what nobody can tell", async () => {
+  // Random numbers in two cells can look like counts. So can these, which are far larger than those of three clinics.
+  const { status, out } = await tamper(async (site) => {
+    for (const clinic of CLINICS) clinics.write(`${site}/${clinic}/own.json`, { ...clinics.json(site, clinic, "own.json"), figures: null });
+    const numbers = fromTableFile(new Uint8Array(clinics.read(table(site, "west", "infection"))));
+    clinics.write(table(site, "west", "infection"), toTableFile(numbers.map((number) => number + 20_000)));
+    for (const clinic of CLINICS) await clinics.resign(site, clinic);
+    clinics.repack(site);
+  });
+  assert.equal(status, 0);
+  assert.match(out, /^ {2}note +"infection": with so few cells and such large counts, nobody can tell for sure that no random numbers are left\.$/m);
+  assert.doesNotMatch(clinics.must("verify", "site"), /^ {2}note/m);
 });
 
 test("missing and mangled files are named, and nothing breaks", async () => {

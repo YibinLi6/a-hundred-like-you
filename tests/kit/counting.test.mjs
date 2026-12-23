@@ -5,8 +5,9 @@ import { parseCatalogue } from "../../kit/lib/catalogue.js";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { cellAt, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { noiseShare } from "../../kit/lib/noise.js";
-import { ownFigures } from "../../kit/lib/own.js";
+import { ownFigures, peopleBehind } from "../../kit/lib/own.js";
 import { rowsToCount, tally } from "../../kit/lib/tally.js";
+import { missingYes, unknownAnswers } from "../../kit/lib/unknown.js";
 
 const CATALOGUE = {
   rows: { column: "Kind", keep: ["first"], deskColumn: "Desk" },
@@ -31,6 +32,23 @@ test("a CSV as spreadsheets and databases write it", () => {
   assert.deepEqual(parseCsv("a,b\r1,2\r\r3,4\r").rows, [["1", "2"], ["3", "4"]]);
   assert.throws(() => parseCsv('a,b\n1,"2'), /ends inside a quoted value/);
   assert.throws(() => parseCsv("\n\n"), /The CSV is empty/);
+  // The number is the one a spreadsheet shows, where empty lines count.
+  assert.throws(() => parseCsv("a,b\n\n1,2\n\n1,2,3\n"), /Row 5 of the CSV has 3 values, but the first line names 2 columns, with commas between them/);
+});
+
+test("the first line says what separates the values: commas, semicolons or tabs", () => {
+  const read = (text) => {
+    const { separator, columns, rows } = parseCsv(text);
+    return [separator, [...columns.keys()], ...rows];
+  };
+  assert.deepEqual(read("a,b\n1;5,2\n"), ["commas", ["a", "b"], ["1;5", "2"]]);
+  assert.deepEqual(read("a;b\n1,5;2\n"), ["semicolons", ["a", "b"], ["1,5", "2"]]);
+  assert.deepEqual(read("a\tb\n1,5\t2;5\n"), ["tabs", ["a", "b"], ["1,5", "2;5"]]);
+  assert.deepEqual(read('"a;b;c",d\n"1;2",3\n'), ["commas", ["a;b;c", "d"], ["1;2", "3"]], "what is in quotes does not count");
+  assert.deepEqual(read("only\nyes\n"), ["commas", ["only"], ["yes"]]);
+  const [before, after] = ["Read a book, without help, before", "Read a book, without help, after"];
+  assert.deepEqual(read(`${before};${after}\nno;yes\n`), ["semicolons", [before, after], ["no", "yes"]], "more commas than semicolons");
+  assert.throws(() => parseCsv("a;b\n1;2;3\n"), /names 2 columns, with semicolons between them.*A value with semicolons in it needs quotation marks/);
 });
 
 test("people land in the cell for their answers", () => {
@@ -60,6 +78,37 @@ test("only the rows the catalogue asks for are counted", () => {
   assert.equal(rowsToCount(CATALOGUE, mixed, "A").rows.length, 1);
   assert.throws(() => rowsToCount(CATALOGUE, mixed, "B"), /1 rows of answers\.csv belong to other desks, such as "A"/);
   assert.throws(() => rowsToCount(CATALOGUE, { name: "x.csv", ...parseCsv("a,b\n1,2") }, "A"), /x\.csv has no column "Kind"/);
+});
+
+test("a heading that two columns have is refused, but only if the catalogue asks for it", () => {
+  const countWith = (...more) => {
+    const twice = parseCsv(`${[HEADINGS, ...more].join()}\n${["A,first,F,,,,no,yes", ...more].join()}`);
+    return total(tally(CATALOGUE, WALK, [rowsToCount(CATALOGUE, { name: "answers.csv", ...twice }, "A")]));
+  };
+  assert.equal(countWith("Note", "Note", "", ""), 1);
+  for (const heading of HEADINGS.split(",")) {
+    assert.throws(() => countWith(` ${heading}`), new RegExp(`answers\\.csv has more than one column "${heading}", and the catalogue asks for it`));
+  }
+});
+
+test("answers that are not in the catalogue are found, but not what stands for no answer", () => {
+  const catalogue = { ...CATALOGUE, noAnswer: ["9"], traits: { ...CATALOGUE.traits, sex: { ...CATALOGUE.traits.sex, map: { ...CATALOGUE.traits.sex.map, "?": ["x"] } } } };
+  const some = [...Array(38).fill("A,first,F,Y,,,no,yes"), "A,first,F,,,,?,Yes", "A,first,Female,,,,9,Yes", "A,first,f,,,,,9", "A,first,x,,,,,"];
+  const found = (...rows) => unknownAnswers(catalogue, [WALK], sheet(...rows));
+  assert.deepEqual(found(...some), [
+    { column: "Walk after", unknown: 2, people: 40, example: "Yes", known: ["no", "a bit", "yes"], isTooMany: false },
+    { column: "Sex", unknown: 1, people: 41, example: "f", known: ["F", "Female", "M"], isTooMany: false },
+  ]);
+  const [after] = found(...some, "A,first,F,,,,no,YES");
+  assert.deepEqual([after.unknown, after.people, after.example, after.isTooMany], [3, 41, "Yes", true], "3 of 41 are more than 5 of 100");
+  assert.deepEqual(unknownAnswers(catalogue, [], sheet(...some)), [], "without a question nobody looks");
+});
+
+test("a trait that counts how many columns say yes is told apart from another word for yes", () => {
+  const nobody = (...rows) => missingYes(CATALOGUE, [WALK], sheet(...rows));
+  assert.deepEqual(nobody("A,first,F,N,N,J,no,yes", "A,first,F,N,,?,no,yes"), [{ name: "conditions", columns: 3, equals: "Y", said: ["N", "J"] }]);
+  assert.deepEqual(nobody("A,first,F,N,N,J,no,yes", "A,first,F,N,Y,N,no,yes"), [], "somebody has a yes");
+  assert.deepEqual(nobody("A,first,F,,,,no,yes"), [], "nobody has said anything");
 });
 
 test("the likely range is the Wilson interval, by published examples", () => {
@@ -142,6 +191,11 @@ test("a desk's own figures are rounded, and small groups have none", () => {
   counts[cellAt(layout, [0, 0, 0], 2)] = 0;
   counts[cellAt(layout, [0, 0, 0], 0)] = 10;
   assert.deepEqual(ownFigures(CATALOGUE, () => counts, "A"), {}); // 29 people
+
+  // What a stranger can tell from them. Every object has a "constructor", and it is no figure.
+  assert.deepEqual(peopleBehind({ walk: { people: 80, of100: 74 } }, "walk"), { least: 78, most: 82 });
+  assert.deepEqual(peopleBehind({ walk: { people: 80, of100: 74 } }, "constructor"), { least: 0, most: 29 });
+  assert.deepEqual(peopleBehind(null, "walk"), { least: 0, most: Infinity });
 });
 
 test("a catalogue with a mistake in it says where", () => {
@@ -164,5 +218,13 @@ test("a catalogue with a mistake in it says where", () => {
   assert.throws(change((all) => { all.traits.sex.map.other = ["X"]; }), /maps values to "other"/);
   assert.throws(change((all) => { all.traits.conditions.bins = ["none", "some"]; }), /its bins must look like 0, 1 or 2\+/);
   assert.throws(change((all) => { delete all.traits.conditions.equals; }), /needs "equals"/);
+  assert.throws(change((all) => { all.traits.conditions.countOf = "Heart"; }), /"countOf" has to be a list/);
+  // Without quotation marks a number would never be found in a CSV, where everything is text.
+  assert.throws(change((all, one) => { one.levels = [0, 1]; one.counted = [1]; }), /needs "levels".* each in quotation marks/);
+  assert.throws(change((all) => { all.traits.now.bins = [0, 1, "?"]; }), /needs a list called "bins".* each in quotation marks/);
+  assert.throws(change((all) => { all.traits.sex.map.man = "M"; }), /needs a list of values for "man" in its "map"/);
+  assert.throws(change((all) => { all.traits.conditions.equals = 1; }), /needs "equals".* in quotation marks/);
+  assert.throws(change((all) => { all.rows.keep = "first"; }), /"rows" in the catalogue needs "keep": the list of values in "Kind"/);
+  assert.throws(change((all) => { all.noAnswer = [9]; }), /"noAnswer" in the catalogue has to be a list/);
   assert.throws(change((all) => { all.traits.now.bins = Array.from({ length: 900 }, (_, i) => `${i}`).concat("?"); }), /would need a table of 24327 cells/);
 });

@@ -1,7 +1,7 @@
 // The visitor's own desk, made in the page: it counts the file, hides the counts and writes the files
 // that a real desk starts from.
 
-import { addUp, answerFrom, catalogueHash, fingerprint, FORMAT, hide, layoutOf, makeKeys, PlainError, rowsToCount, secretsWith, tally, toBase64Url, toHex } from "../kit.js";
+import { addUp, answerFrom, catalogueHash, cleanName, editionOf, hide, jsonText, layoutOf, makeDesk, makeRoster, PlainError, rowsToCount, secretsWith, tally } from "../kit.js";
 
 /**
  * A table can only be hidden together with others. Two practice desks stand in for the clinics that
@@ -9,31 +9,33 @@ import { addUp, answerFrom, catalogueHash, fingerprint, FORMAT, hide, layoutOf, 
  * what the visitor's desk counted. That is checked each time.
  */
 const NEIGHBOURS = ["PRACTICE-1", "PRACTICE-2"];
+/** Codes that the visitor's desk can't have. A region has a folder called "bundles" next to its desks. */
+const TAKEN = [...NEIGHBOURS, "BUNDLES"];
 
 export class OwnDesk {
-  #desks;
+  #own;
+  #neighbours;
 
   /** :param name: what people call the clinic. Its code is made from that. */
   static async open(name) {
     const desk = new OwnDesk();
-    desk.#desks = await Promise.all([codeFrom(name), ...NEIGHBOURS].map(async (code) => ({ code, keys: await makeKeys() })));
-    desk.noise = toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+    [desk.#own, ...desk.#neighbours] = await Promise.all([codeFrom(name), ...NEIGHBOURS].map((code) => makeDesk({ code, name: code })));
     desk.rename(name);
     return desk;
   }
 
+  /** Another name goes into both files. The keys stay the same ones. */
   rename(name) {
-    this.name = name.trim() || "My clinic";
-    this.#desks[0].code = codeFrom(name);
+    const called = { code: codeFrom(name), name: cleanName(name) || "My clinic" };
+    for (const file of Object.values(this.#own)) Object.assign(file, called);
   }
 
   get code() {
-    return this.#desks[0].code;
+    return this.#own.shared.code;
   }
 
-  get fingerprint() {
-    const { agree, sign } = this.#desks[0].keys;
-    return fingerprint({ agree: agree.public, sign: sign.public });
+  get name() {
+    return this.#own.shared.name;
   }
 
   /**
@@ -42,14 +44,18 @@ export class OwnDesk {
    * :return: { hidden, everyone, layout }: the table that would leave, and what only the visitor sees
    */
   async count(catalogue, { headings, rows }) {
-    const [question] = catalogue.questions, layout = layoutOf(catalogue, question), code = this.code;
+    // The visitor may go on typing the name meanwhile, so this keeps to what the desks are called now.
+    const desks = structuredClone([this.#own, ...this.#neighbours]);
+    const [question] = catalogue.questions, layout = layoutOf(catalogue, question), own = desks[0].secret.code;
     const sheet = { name: "Your file", columns: new Map(headings.map((heading, i) => [heading, i])), rows };
-    const counts = tally(catalogue, question, [rowsToCount(catalogue, sheet, code)]);
-    const edition = { epoch: `practice.${toHex(crypto.getRandomValues(new Uint8Array(16)))}`, catalogue: await catalogueHash(catalogue) };
-    const list = this.#desks.map((desk) => ({ code: desk.code, agree: desk.keys.agree.public }));
-    const [hidden, ...others] = await Promise.all(this.#desks.map(async ({ code: each, keys }) => {
-      const secrets = await secretsWith({ code: each, private: keys.agree.private }, list);
-      return hide(each === code ? counts : new Uint32Array(layout.size), each, secrets, edition, question.id);
+    const counts = tally(catalogue, question, [rowsToCount(catalogue, sheet, own)]);
+    // Nobody gets to see this list. So the codes do for names: a visitor may type the name of a neighbour.
+    const listed = desks.map(({ shared }) => ({ ...shared, name: shared.code }));
+    const roster = await makeRoster({ id: "practice", name: "Practice", label: "practice", catalogue: await catalogueHash(catalogue), desks: listed });
+    const edition = await editionOf(roster);
+    const [hidden, ...others] = await Promise.all(desks.map(async ({ secret: { code, agree } }) => {
+      const secrets = await secretsWith({ code, private: agree.private }, roster.desks);
+      return hide(code === own ? counts : new Uint32Array(layout.size), code, secrets, edition, question.id);
     }));
     if (!addUp([hidden, ...others]).every((sum, cell) => sum === counts[cell])) {
       throw new PlainError("The three tables did not add up to your counts. That should never happen. Please don't use these files, and tell us.");
@@ -57,25 +63,14 @@ export class OwnDesk {
     return { hidden, layout, everyone: answerFrom(layout, counts).everyone };
   }
 
-  /** The two key files, in the form `node desk.mjs keys` writes them. */
+  /** The two key files, the same as `node desk.mjs keys` writes them. */
   files() {
-    const { agree, sign } = this.#desks[0].keys, { code, name } = this;
-    return {
-      private: jsonFile({
-        format: FORMAT,
-        keep: "Private. Never send, publish or commit this file. Whoever has it can uncover this desk's tables.",
-        code, name, agree, sign, noise: this.noise, published: {},
-      }),
-      public: jsonFile({ format: FORMAT, code, name, agree: agree.public, sign: sign.public }),
-    };
+    return { private: jsonText(this.#own.secret), public: jsonText(this.#own.shared) };
   }
 }
-
-/** JSON the way the kit writes it. */
-export const jsonFile = (value) => `${JSON.stringify(value, null, 1)}\n`;
 
 /** "St. Anna, eyes" > "ST-ANNA-EYES": a desk's code becomes a folder and part of a web address. */
 function codeFrom(name) {
   const code = name.normalize("NFKD").replace(/\p{M}/gu, "").toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24).replace(/-$/, "");
-  return code && !NEIGHBOURS.includes(code) ? code : "MY-CLINIC";
+  return code && !TAKEN.includes(code) ? code : "MY-CLINIC";
 }

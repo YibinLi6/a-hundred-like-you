@@ -18,6 +18,21 @@ async function makePair(algorithm, uses) {
 }
 
 /**
+ * Whether this is a public key in the one form that the kit writes: a point on the curve as 65 bytes,
+ * the first of them a 4. If one key could be written in two ways, it could pass for two desks.
+ */
+export async function isPublicKey(text) {
+  try {
+    const point = fromBase64Url(text);
+    if (point.length !== 65 || point[0] !== 4 || toBase64Url(point) !== text) return false;
+    await crypto.subtle.importKey("raw", point, AGREE, false, []); // fails if it is not on the curve
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The secret two desks share. Each makes it from its own private key and the other's public key and
  * gets the same result, although nothing secret ever travels between them (Diffie-Hellman).
  */

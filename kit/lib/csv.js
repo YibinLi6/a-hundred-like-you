@@ -1,40 +1,94 @@
 import { PlainError } from "./plain-error.js";
 
+/** What can stand between two values. If two of them fit alike, the first one is right: commas are in texts, too. */
+const SEPARATORS = { "\t": "tabs", ";": "semicolons", ",": "commas" };
+/** So many rows are enough to tell which one it is. */
+const A_FEW = 50;
+/** With more columns than this, naming them all in a message helps nobody. */
+const MOST_TO_LIST = 20;
+
 /**
- * Reads a CSV export: commas between values, quotes around values that need them, any line ending.
- * Returns { columns, rows }, where columns maps a heading to its position.
+ * Reads a CSV export: commas, semicolons or tabs between the values, quotes around values that need
+ * them, any line ending.
+ *
+ * :return: { columns, repeated, rows, separator }. `columns` maps a heading to its position,
+ *   `repeated` is a set of the headings that more than one column has, and `separator` is "commas",
+ *   "semicolons" or "tabs"
  */
 export function parseCsv(text) {
+  const separator = separatorIn(text);
+  const { rows, isCut } = split(text, separator);
+  if (isCut) throw new PlainError("The CSV ends inside a quoted value. Export it again: it may have been cut short.");
+  const first = rows.findIndex(isFilled);
+  if (first < 0) throw new PlainError("The CSV is empty. It needs a first line with the column names.");
+  const headings = rows[first].map((heading) => heading.trim());
+  const uneven = rows.findIndex((cells, i) => i > first && isFilled(cells) && cells.length !== headings.length);
+  if (uneven >= 0) {
+    const between = SEPARATORS[separator];
+    throw new PlainError(`Row ${uneven + 1} of the CSV has ${rows[uneven].length} values, but the first line names ${headings.length} columns, with ${between} between them. Look at that row. A value with ${between} in it needs quotation marks around it.`);
+  }
+  return {
+    columns: new Map(headings.map((heading, i) => [heading, i])),
+    repeated: new Set(headings.filter((heading, i) => headings.indexOf(heading) !== i)),
+    rows: rows.slice(first + 1).filter(isFilled),
+    separator: SEPARATORS[separator],
+  };
+}
+
+/** Where a column stands. `sheet` is what parseCsv returns, with a `name` for the messages. */
+export function positionOf({ name, columns, repeated }, column) {
+  if (repeated?.has(column)) {
+    throw new PlainError(`${name} has more than one column "${column}", and the catalogue asks for it. Keep the right one, and give the others another name in the first line of the file.`);
+  }
+  const at = columns.get(column);
+  if (at !== undefined) return at;
+  const names = [...columns.keys()];
+  const known = names.length > MOST_TO_LIST ? "" : ` The file has: ${names.join(" | ")}.`;
+  throw new PlainError(`${name} has no column "${column}". Check the spelling in the catalogue against the first line of the file.${known}`);
+}
+
+/**
+ * The separator stands in the first line. But a heading can hold a comma as well, and then more than
+ * one could be it. The right one cuts the rows below into just as many values.
+ */
+function separatorIn(text) {
+  const tries = Object.keys(SEPARATORS).map((separator) => {
+    const [headings = [], ...below] = split(text, separator, A_FEW).rows.filter(isFilled);
+    return { separator, width: headings.length, fitting: below.filter((cells) => cells.length === headings.length).length };
+  });
+  const [best] = tries.filter(({ width }) => width > 1).sort((a, b) => b.fitting - a.fitting || b.width - a.width);
+  return best?.separator ?? ",";
+}
+
+/** Cuts a text into rows of values, at most `most` of them. `isCut` says that it ended inside quotes. */
+function split(text, separator, most = Infinity) {
   const rows = [];
   let row = [];
   let value = "";
   let quoted = false;
+  const endRow = () => {
+    row.push(value);
+    rows.push(row);
+    row = [];
+    value = "";
+  };
   // Spreadsheets often put an invisible byte order mark in front of the first heading.
-  for (let i = text.charCodeAt(0) === 0xfeff ? 1 : 0; i < text.length; i += 1) {
+  for (let i = text.charCodeAt(0) === 0xfeff ? 1 : 0; i < text.length && rows.length < most; i += 1) {
     const character = text[i];
     if (quoted) {
       if (character !== '"') value += character;
       else if (text[i + 1] === '"') { value += '"'; i += 1; } // two quotes stand for one
       else quoted = false;
     } else if (character === '"' && value === "") quoted = true;
-    else if (character === ",") { row.push(value); value = ""; }
+    else if (character === separator) { row.push(value); value = ""; }
     else if (character === "\n" || character === "\r") {
       if (character === "\r" && text[i + 1] === "\n") i += 1;
-      row.push(value);
-      rows.push(row);
-      row = [];
-      value = "";
+      endRow();
     } else value += character;
   }
-  if (quoted) throw new PlainError("The CSV ends inside a quoted value. Export it again: it may have been cut short.");
-  if (value !== "" || row.length > 0) rows.push([...row, value]);
-
-  const filled = rows.filter((cells) => cells.length > 1 || cells[0] !== "");
-  const headings = filled.shift() ?? [];
-  if (headings.length === 0) throw new PlainError("The CSV is empty. It needs a first line with the column names.");
-  const uneven = filled.findIndex((cells) => cells.length !== headings.length);
-  if (uneven >= 0) {
-    throw new PlainError(`Row ${uneven + 2} of the CSV has ${filled[uneven].length} values, but the first line names ${headings.length} columns. Export it again with commas between the values.`);
-  }
-  return { columns: new Map(headings.map((heading, i) => [heading.trim(), i])), rows: filled };
+  if (value !== "" || row.length > 0) endRow();
+  return { rows, isCut: quoted };
 }
+
+/** An empty line is not a row. */
+const isFilled = (cells) => cells.length > 1 || cells[0] !== "";

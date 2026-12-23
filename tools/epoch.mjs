@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { catalogueHash } from "../kit/lib/catalogue.js";
-import { FORMAT } from "../kit/lib/region.js";
+import { checkRegionFile, FORMAT, parseFile } from "../kit/lib/region.js";
 import { inRoot, sha256 } from "./files.mjs";
 import { REGIONS } from "./regions.mjs";
 
@@ -15,7 +15,9 @@ import { REGIONS } from "./regions.mjs";
 export async function epochFile({ data, origins, out, catalogue }) {
   const regions = await Promise.all(REGIONS.map(async ({ id, name }) => {
     const file = await readFile(path.join(data, id, "region.json"));
-    const { epoch, noise, desks, bundles } = JSON.parse(file);
+    const region = parseFile(file.toString("utf8"), "region.json");
+    await checkRegionFile(region);
+    const { epoch, noise, desks, bundles } = region;
     const pins = Object.fromEntries(Object.entries(bundles).map(([question, { bin }]) => [question, bin]));
     return { id, name, origin: origins.desks[id], epoch, noise, desks: desks.length, sha256: sha256(file), bundles: pins };
   }));

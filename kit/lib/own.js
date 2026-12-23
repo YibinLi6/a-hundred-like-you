@@ -1,13 +1,15 @@
-// What a desk says on its own, in the open: for each question the share of all its people, never by
-// trait.
+// What a desk can say on its own, in the open: for each question the share of all its people, never by
+// trait. It does so only if it is asked to, with --own-figures.
 //
 // The numbers are rounded, which blurs small changes from one edition to the next. It does not make
-// them a secret: at a small desk the count behind a share can still be worked out. A desk that wants
-// to give nothing away publishes with --without-own.
+// them a secret. The exact counts behind them can nearly be worked out, and next to the exact totals
+// of the region they say something about the other desks, too.
 
 import { FEWEST_PEOPLE, ofHundred } from "./answer.js";
 import { isAnswerBefore, leavesOut } from "./catalogue.js";
+import { isId } from "./fields.js";
 import { binsOf, layoutOf, levelsOf } from "./layout.js";
+import { PlainError } from "./plain-error.js";
 
 /** The number of people is rounded to the nearest five. */
 const ROUNDED_TO = 5;
@@ -47,13 +49,21 @@ export function shareBefore(catalogue, question, layout, counts) {
   return total(question.counted.map((level) => people[trait.bins.indexOf(level)])) / known;
 }
 
+/** Makes sure that own.json holds figures, or says that there are none. */
+export function checkFigures(figures) {
+  const isShare = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
+  const isFigure = ([id, figure]) => isId(id) && Number.isSafeInteger(figure?.people) && figure.people >= FEWEST_PEOPLE
+    && isShare(figure.of100) && (figure.before === undefined || isShare(figure.before));
+  if (figures === null || (typeof figures === "object" && Object.entries(figures).every(isFigure))) return;
+  throw new PlainError("own.json holds something else than figures. Do not use this file. Ask for a new one.");
+}
+
 /** How few and how many people can be behind a desk's own figure. `figures` is null if it gives none. */
 export function peopleBehind(figures, questionId) {
   if (figures === null) return { least: 0, most: Infinity };
-  const figure = figures[questionId];
-  if (!figure) return { least: 0, most: FEWEST_PEOPLE - 1 };
-  const rounding = Math.floor(ROUNDED_TO / 2);
-  return { least: figure.people - rounding, most: figure.people + rounding };
+  if (!Object.hasOwn(figures, questionId)) return { least: 0, most: FEWEST_PEOPLE - 1 };
+  const { people } = figures[questionId], rounding = Math.floor(ROUNDED_TO / 2);
+  return { least: people - rounding, most: people + rounding };
 }
 
 const total = (numbers) => numbers.reduce((sum, number) => sum + number, 0);

@@ -126,10 +126,10 @@ A row without an answer after the operation is not counted.
 
 Each desk holds two P-256 key pairs, one to agree on masks and one to sign. For every other desk
 in its region it derives a stream of numbers from the shared ECDH secret, the epoch, the
-question id and the catalogue hash (HKDF-SHA-256, then AES-CTR). The desk whose code sorts first
-adds the stream, the other subtracts it. All arithmetic is modulo 65,536. What a desk publishes
-looks random on its own. Added up over the region, the streams cancel and the exact region
-total remains.
+question id and the hash of the region's list of desks (HKDF-SHA-256, then AES-CTR). That hash
+covers the catalogue, all public keys and the noise. The desk whose code sorts first adds the
+stream, the other subtracts it. All arithmetic is modulo 65,536. What a desk publishes looks
+random on its own. Added up over the region, the streams cancel and the exact region total remains.
 
 ```
 <desk origin>/region.json                 id, name, epoch, catalogue hash, desks and their public keys
@@ -146,8 +146,10 @@ Hashes form a chain. `epoch.json` pins every bundle, every `region.json` and the
 signed with the desk's key. The page checks whatever it fetches against that chain. A region that
 is missing, late or changed is left out and named, and the others still answer.
 
-**What a desk says on its own** (`own.json`): for each question the whole hospital's share, if at
-least 30 people answered, with the number of people rounded to the nearest 5. Never by trait.
+**What a desk says on its own** (`own.json`): nothing, unless it asks for that with `--own-figures`,
+as our build does. Then, for each question that at least 30 people answered: the whole hospital's
+share (`of100`), the number of people rounded to the nearest 5 (`people`), and the share of the same
+people who could do it before (`before`). Never by trait.
 
 **What anyone can see.** Region totals per cell. That is fine for data that is already public.
 For data that is not, the desks can agree on noise (`--noise`, set in the roster). Every total is
@@ -246,7 +248,7 @@ call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `
   `study without comparison`, `official advice`, `not tested yet`. `strength` names a trial only where
   groups were drawn by lot, and a title gives credit only then, too.
 - `people` is a whole number, 0 when nobody has been in a fair test, null for official advice. `treated`
-  (optional) is how many of them got what was tested.
+  (optional, only where a lot decided) is how many of them were to get what was tested.
 - `goals: []` means that a card fits every goal. `topics` (optional) are further words the search looks at.
 
 Recovery cards use refs `H01`, `H02` and so on. Instead of `kind`, `people`, `year` and `strength` they

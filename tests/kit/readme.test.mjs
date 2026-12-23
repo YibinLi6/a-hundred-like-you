@@ -61,27 +61,48 @@ test("the Python in it adds up a region", { skip: python ? false : "needs Python
   assert.deepEqual(JSON.parse(stdout), [infected, people.length - infected]);
 });
 
-test("the JavaScript in it does, too", async () => {
-  const [code] = blocks("js");
-  const server = await serveSite(path.join(home, "try", "site"), 0);
-  writeFileSync(path.join(home, "page.mjs"), code.replace("https://desks.example", addressOf(server)));
+/** Runs the README's JavaScript against a folder with a region. */
+async function runPage(site) {
+  const server = await serveSite(site, 0);
+  writeFileSync(path.join(home, "page.mjs"), blocks("js")[0].replace("https://desks.example", addressOf(server)));
   try {
-    const printed = await new Promise((resolve, reject) => {
-      execFile(process.execPath, ["page.mjs"], { cwd: home }, (error, stdout, stderr) => (error ? reject(new Error(stderr)) : resolve(stdout)));
+    return await new Promise((resolve) => {
+      execFile(process.execPath, ["page.mjs"], { cwd: home }, (error, out, problem) => resolve({ out, problem }));
     });
-    assert.equal(printed, blocks("text").at(-1));
   } finally {
     server.closeAllConnections();
     server.close();
   }
+}
+
+test("the JavaScript in it does, too", async () => {
+  assert.deepEqual(await runPage(path.join(home, "try", "site")), { out: blocks("text").at(-1), problem: "" });
 });
 
-test("its table about noise holds what facts.json says", () => {
+test("the JavaScript in it uses nothing that was changed or cut short", async () => {
+  const site = path.join(home, "changed"), bundle = path.join(site, "bundles", "read.bin");
+  cpSync(path.join(home, "try", "site"), site, { recursive: true });
+  const whole = readFileSync(bundle);
+  for (const bytes of [whole.map((byte, i) => (i === 7 ? byte ^ 1 : byte)), whole.subarray(0, 100)]) {
+    writeFileSync(bundle, bytes);
+    const { out, problem } = await runPage(site);
+    assert.equal(out, "", "no figure at all");
+    assert.match(problem, /PlainError: bundles\/read\.bin is not the one that region\.json names/);
+  }
+});
+
+test("its table about noise holds what facts.json says, and so do the words below it", () => {
   const facts = JSON.parse(readFileSync(new URL("../../shared/catalogue/facts.json", import.meta.url), "utf8"));
-  const rows = [...README.matchAll(/^\| (\d+) \| (\d+) of 100 times \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|$/gm)];
+  for (const [end, words] of Object.entries({ two: /With two operations and noise of 5, the guess is right (\d+) of/, "two-alike": /gave\s+the same answers, it is right (\d+) of/ })) {
+    assert.equal(Number(README.match(words)[1]), facts[`noise-5-guess-${end}`].value);
+  }
+  assert.deepEqual(README.match(/After two editions the guess\s+is right (\d+) of 100 times, after four editions (\d+) of/).slice(1).map(Number), ["two", "two-alike"].map((end) => facts[`noise-5-guess-${end}`].value), "two editions are like two operations, and four like two with the same answers");
+  assert.equal(README.match(/If 3 of 12 desks did so, noise of 5 would be ([\d.]+)\./)[1], (5 * Math.sqrt(9 / 12)).toFixed(1));
+  const rows = [...README.matchAll(/^\| (\d+) \| (\d+) of 100 times \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|$/gm)];
   assert.equal(rows.length, 3);
-  for (const [, amount, guess, ...off] of rows) {
+  for (const [, amount, guess, epsilon, ...off] of rows) {
     assert.equal(Number(guess), facts[`noise-${amount}-guess`].value);
+    assert.equal(Number(epsilon), facts[`noise-${amount}-epsilon`].value);
     assert.deepEqual(off.map(Number), ["100-to-299", "300-to-999", "1000-to-2999", "3000-or-more"].map((size) => facts[`noise-${amount}-off-${size}`].value), amount);
     for (const size of ["100-to-299", "300-to-999", "1000-to-2999", "3000-or-more"]) {
       const times = facts[`noise-${amount}-off-most-${size}`].value / facts[`noise-${amount}-off-${size}`].value;
