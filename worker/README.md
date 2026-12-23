@@ -4,8 +4,9 @@ A small Cloudflare Worker. It lets visitors talk to the guide without an AI key,
 the page's model requests to an open model on Cloudflare Workers AI. Visitors who add their
 own key never reach it.
 
-It has been tested against a stand-in for Workers AI and against a real model on our own
-computer (`dev.mjs`), not yet against Cloudflare itself.
+It has been tested against a stand-in for Workers AI, against a real model on our own computer
+(`dev.mjs`), and in Cloudflare's own runtime on our computer (`wrangler dev`), the limit per
+visitor included. It has not run at Cloudflare itself yet.
 
 ## What it does
 
@@ -106,7 +107,8 @@ calls with it. `@cf/qwen/qwen3-30b-a3b-fp8` was retired on 20 November 2026.
 - The allowance is small: a few dozen visits a day at most.
 - A script can copy the origin and the marker phrase, and so use up the day's allowance. It
   cannot cost money. The visitor limit is counted per Cloudflare location and is approximate.
-- The Worker gets 10 ms of processing time per request.
+- The Worker gets 10 ms of processing time per request. An ordinary call of ours takes 1 to 2 ms, the
+  longest one it accepts about 8.
 
 ## Test
 
