@@ -2,7 +2,9 @@
 // the hospital's desk and the main page both take their words from here, so that they say the same.
 
 /** Goes once with the first range, where it is about people who started out alike. */
-export const HOW_TO_READ = "What is usual comes from everybody across England who gave the same answers before the operation. The range is where chance alone puts 95 of 100 hospitals with this many answers.";
+export const WHAT_IS_USUAL = "What is usual comes from everybody across England who gave the same answers before the operation.";
+/** Goes where a page says how it compares. */
+export const WHAT_THE_RANGE_IS = "The range is where chance alone puts 95 of 100 hospitals with this many answers.";
 
 /** Goes with a figure below the range, for the questions and hospitals where research/way_of_asking.py found this. */
 const THE_FORM = "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.";
