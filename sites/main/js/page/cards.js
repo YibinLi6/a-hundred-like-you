@@ -2,8 +2,12 @@
 // the first weeks. The page picks by goal. When the guide has asked a desk, its choice comes first.
 
 import { findCards } from "../../agents/cards.js";
+import { callsForHelp } from "../../agents/help.js";
 import { el, fill, number } from "../../ui/dom.js";
+import { textOf } from "../../ui/parts.js";
+import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
+import { fromMe } from "./wording.js";
 
 const MOST = 3;
 
@@ -42,6 +46,10 @@ function shelf(page, { desk, element, list, about, empty, unreachable, draw }) {
   const { visit } = page;
   let goal = null;
   let answered = false; // until the desk has answered, nobody knows that it has nothing
+  const open = new Map(); // which cards the visitor has unfolded or folded up again, by reference
+
+  /** A card in a single column shows its head, and one tap unfolds the rest. One that somebody asked for lies open. */
+  const fold = ({ ref }, summary, ...rest) => el("details", { open: open.get(ref) ?? page.brought.includes(ref), onToggle: (event) => open.set(ref, event.target.open) }, summary, rest);
 
   async function load(question) {
     goal = question.id;
@@ -65,39 +73,40 @@ function shelf(page, { desk, element, list, about, empty, unreachable, draw }) {
   function show(question) {
     // A card the guide asked for stays in sight, also when it belongs to none of the goals.
     const fitting = visit.cards.filter((card) => card.desk === desk && card.joints.includes(question.joint)).filter((card) => isFor(question)(card) || !card.goal);
-    fill(list, fitting.length ? draw(fitting, question) : el("p", { class: "t-lead" }, empty(question)));
+    fill(list, fitting.length ? draw(fitting, NARROW.matches ? fold : null) : el("p", { class: "t-lead" }, empty(question)));
   }
 
-  visit.on("change", ({ what }) => {
-    if (what === "cards" && answered && element.isConnected) show(visit.questions.get(goal));
+  const again = () => { if (answered && element.isConnected) show(visit.questions.get(goal)); };
+  visit.on("change", ({ what }) => { if (what === "cards") again(); });
+  NARROW.addEventListener("change", again);
+  // By then the page knows which cards the guide has asked for (voice.js).
+  page.voice.agents.on("partner-reply", ({ shown = [] }) => {
+    for (const { ref } of shown) open.delete(ref);
+    again();
   });
   return { element, draw: ({ question }) => { if (goal !== question.id) load(question); } };
 }
 
-/** One piece of research: what was found, on whom, and what it does not show. */
-export function evidenceCard(card, { large = false } = {}) {
-  return el("article", { class: `card pair rule${large ? " large" : ""}`, id: large ? null : `card-${card.ref}` },
-    el("div", {},
-      el(large ? "h2" : "h3", { class: large ? "t-say" : "t-head" }, card.title),
-      el("p", {}, card.says),
-      card.ask && el("p", { class: "t-label" }, `Ask: ${card.ask}`)),
-    el("div", {},
-      el("p", { class: "t-label" }, `${capital(card.strength)}${card.people ? `, ${number(card.people)} people` : ""}`),
-      el("p", {}, el("b", {}, "Tried on: "), card.appliesTo),
-      keepInMind(card),
-      el("p", {}, source(card))));
+/** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
+export function evidenceCard(card, { large = false, fold = null, whose = null } = {}) {
+  const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-head" }, card.title);
+  const strength = el("p", { class: "t-label" }, `${capital(card.strength)}${card.people ? `, ${number(card.people)} people` : ""}`);
+  const says = el("p", {}, card.says);
+  const ask = card.ask && el("p", { class: "t-label" }, `Ask: ${fromMe(card.ask, whose)}`);
+  const rest = [el("p", {}, el("b", {}, "Tried on: "), card.appliesTo), keepInMind(card), el("p", {}, source(card))];
+  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, title, strength, ask, fold(card, el("summary", { class: "words" }, "Read more", el("span", { class: "ears" }, `: ${card.title}`)), says, rest));
+  return el("article", { class: `card pair rule${large ? " large" : ""}`, id: large ? null : `card-${card.ref}` }, el("div", {}, title, says, ask), el("div", {}, strength, rest));
 }
 
 /** One piece of advice for the time around the operation. */
-export function recoveryCard(card, { large = false } = {}) {
+export function recoveryCard(card, { large = false, fold = null, whose = null } = {}) {
   if (card.when === "urgent") return signs(card, { large });
+  const when = el("p", { class: "when" }, capital(card.when));
+  const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-label" }, card.title);
+  const says = [el("p", {}, card.says), keepInMind(card)];
+  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, when, fold(card, el("summary", {}, title), says, el("p", {}, source(card))));
   return el("article", { class: large ? "card rule large" : "rule", id: large ? null : `card-${card.ref}` },
-    el("p", { class: "when" }, capital(card.when)),
-    el(large ? "h2" : "h3", { class: large ? "t-say" : "t-label" }, card.title),
-    el("p", {}, card.says),
-    keepInMind(card),
-    large && card.ask && el("p", { class: "t-label" }, `Ask: ${card.ask}`),
-    el("p", {}, source(card)));
+    when, title, says, large && card.ask && el("p", { class: "t-label" }, `Ask: ${fromMe(card.ask, whose)}`), el("p", {}, source(card)));
 }
 
 /** The signs that can't wait. Somebody who is frightened finds the number first, then what it is for. */
@@ -127,7 +136,7 @@ export function help(page) {
     empty: ({ kind }) => (kind === "worry" ? "We have not looked for research on this. You can ask about it at your appointment."
       : "The evidence desk has found no good research on this yet. That is worth asking about too."),
     unreachable: "The evidence desk can't be reached right now.",
-    draw: (all) => all.map((card) => evidenceCard(card)),
+    draw: (all, fold) => all.map((card) => evidenceCard(card, { fold, whose: page.whose })),
   });
   return {
     element,
@@ -145,15 +154,25 @@ export function weeks(page) {
     el("p", { class: "t-lead" }, "From the recovery desk: what official advice in England says. Your hospital's own instructions come first."),
     list);
   const said = () => SITUATIONS.filter(([words]) => words.test(page.visit.text)).map(([, situation]) => situation);
+
+  // Such a list frightens people who only think about an operation, so it waits behind its own line. Once
+  // anybody here has spoken of calling for help, it stands open.
+  const calls = el("details", { class: "calls" });
+  const { agents } = page.voice;
+  const listen = ({ who, parts }) => { if (who !== "visitor" && callsForHelp(textOf(parts))) calls.open = true; };
+  agents.transcript.forEach(listen);
+  agents.on("said", listen);
+
   return shelf(page, {
     desk: "recovery", element, list,
     about: (question) => [question.id, ...said()].join(" "),
     empty: () => "The recovery desk has nothing on this yet.",
     unreachable: "The recovery desk can't be reached right now.",
-    draw(cards) {
+    draw(cards, fold) {
       const steps = cards.filter((card) => card.when !== "urgent").sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
       const urgent = cards.find((card) => card.when === "urgent");
-      return [el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card))), urgent && recoveryCard(urgent)];
+      if (urgent) fill(calls, el("summary", {}, "After the operation: when to call 999 or 111"), recoveryCard(urgent));
+      return [el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold }))), urgent && calls];
     },
   });
 }

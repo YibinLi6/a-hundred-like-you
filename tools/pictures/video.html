@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- The thumbnail of the video: the answer page in one glance. The first kneel, the next kneel with more
+     difficulty, the last could not. Like on the page they are women, because women were counted. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Thumbnail of the video</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+:root { --ground: #125E39; --ink: #FFF6E0; }
+/* A player writes the title over the top and puts its button in the middle. The words stay clear of both. */
+h1 { left: 29.6vw; top: 6.4vw; font-size: 6.75vw; line-height: 1; }
+b { position: absolute; right: 100%; top: .1em; margin-right: .1em; font-size: 3.25em; font-weight: 700; line-height: .72; letter-spacing: -.05em; }
+small { display: block; margin-top: .06em; font-size: .75em; line-height: 1.07; }
+</style>
+<body>
+<canvas></canvas>
+<h1><b data-number="example"></b>of 100 people like you<small>could kneel again with<br>little or no difficulty.</small></h1>
+<script type="module">
+import { cast, drawPerson, posesOf, SCENES } from "/shared/crowd/draw.js";
+import { people, poster, rows, scatter } from "./poster.js";
+
+const LOOK = { colours: SCENES.kneel, edge: true }, women = cast(7, "woman");
+const can = posesOf("kneel"), partly = posesOf("kneel", { partly: true });
+
+poster((pen, { width, height, number }) => {
+  const front = number("example"), next = number("example-next"), others = women.slice(front);
+  const step = width / (front + .72), size = step * 2.1, ground = height - size * .06;
+  const behind = rows({ count: others.length, left: -width * .01, right: width * 1.01, ground: ground - size * .34, size: size * .9, pitch: .42, deeper: .84, up: .27 });
+  people(pen, behind, (i) => i < next
+    ? { ...LOOK, who: others[i], pose: partly[i % partly.length], pale: true }
+    : { ...LOOK, who: others[i], pose: others[i].habit, facing: scatter(i) > .5 ? "left" : "right", quiet: true });
+  for (let i = front - 1; i >= 0; i--) drawPerson(pen, { ...LOOK, who: women[i], pose: can[i % can.length], x: (i + .62) * step, y: ground, size });
+});
+</script>

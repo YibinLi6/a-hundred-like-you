@@ -48,7 +48,7 @@ export async function writePage({ out, origins, facts }) {
   }));
   await writeNotes({ out, desk: "recovery", origins, ground: "#1A5595", ink: "#FFF6E0" });
   await writeFile(path.join(out, "people.svg"), peopleFile({ count: 23, width: 1312, height: 150 }));
-  await copyFile(new URL("../../../../desk/js/page/speak.js", import.meta.url), path.join(out, "js", "page", "speak.js"));
+  for (const same of ["early.js", "speak.js"]) await copyFile(new URL(`../../../../desk/js/page/${same}`, import.meta.url), path.join(out, "js", "page", same));
   await rm(path.join(out, "js", "page", "build"), { recursive: true });
 }
 

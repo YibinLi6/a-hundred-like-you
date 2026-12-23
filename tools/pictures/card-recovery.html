@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- The link card of the recovery desk: the same person, from the first days with a frame to the walk with the dog. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Link card of the recovery desk</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+/* Not the blue of the page: in a chat, that could be taken for a leaflet of the NHS. */
+:root { --ground: #C3A8EA; --ink: #1D1B2E; }
+h1 { font-size: 8.05vw; }
+</style>
+<body>
+<canvas></canvas>
+<h1>The first weeks at home</h1>
+<script type="module">
+import { drawPerson, SCENES } from "/shared/crowd/draw.js";
+import { poster } from "./poster.js";
+
+/** The person of the recovery desk, in the same clothes. */
+const WHO = 40, WEAR = ["#F9C22E", "#D7301F", "#FFF6E0", "#1D1B2E"];
+const STEPS = ["walkFrame", "limp", "walkStick", "walk", "walkDog"];
+
+poster((pen, { width, height, top }) => {
+  const colours = { ...SCENES.stride, accent: "#F9C22E", wear: WEAR }, size = (height - top) * .8, ground = height * .93;
+  STEPS.forEach((pose, i) => drawPerson(pen, { who: WHO, pose, x: width * (.092 + i * .158), y: ground, size, colours, edge: true }));
+  pen.fillStyle = colours.ink;
+  pen.fillRect(width * .045, ground + size * .012, width * .91, height * .009);
+});
+</script>

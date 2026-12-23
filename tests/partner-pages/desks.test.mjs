@@ -63,6 +63,10 @@ function readDesk(document, text, texts) {
     limits: texts(document, ".limits li"), unseen: document.querySelector(".limits li a").getAttribute("href"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
     lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"), open: [...document.querySelectorAll('.ways a[href$=".json"]')].map((a) => a.getAttribute("href")),
     ownDesk: { words: texts(document, ".own-desk p, .own-desk figcaption"), drawn: { ...document.querySelector(".own-desk .hundred").dataset }, early: document.querySelector(".own-desk").matches(":has(~ .joint)") },
+    worries: [...document.querySelectorAll(".worries")].map((list) => ({
+      title: text(list.previousElementSibling.previousElementSibling), id: list.previousElementSibling.previousElementSibling.id, about: text(list.previousElementSibling),
+      lines: texts(list, "li"), goTo: [...list.querySelectorAll("a")].map((a) => a.getAttribute("href").slice(1)),
+    })),
     tell: [...document.querySelectorAll(".tell")].map((node) => ({ words: text(node), goesTo: node.querySelector("a").getAttribute("href"), asks: node.querySelector("a").dataset.epoch })),
   };
 }
@@ -261,6 +265,30 @@ test("where only England's figures stand, they say what became of all hundred", 
   assert.match(washing, /^\d+ more could, but with more trouble\. Fewer than 1 of 100 could not\.$/);
 });
 
+// Somebody who asks what can go wrong is led there. So it has to say all six in one look.
+test("the problems people reported stand in one short list, with what is usual, on the page of every hospital", when, () => {
+  const seen = { usual: 0, england: 0, instead: 0 };
+  for (const { code, own, usual, page } of desks) {
+    assert.deepEqual(page.worries.map(({ id }) => id).toSorted(), ["hip-worries", "knee-worries"], code);
+    for (const { id, title, about, lines, goTo } of page.worries) {
+      const joint = id.split("-")[0], all = sources.catalogue.questions.filter((question) => question.joint === joint && question.kind === "worry"), here = all.filter((question) => own[question.id]);
+      const england = (question) => said(sources.facts[`${question.id}-everyone`].value), kind = !here.length ? "instead" : usual.notCompared ? "england" : "usual";
+      const reported = `about six months after a new ${joint}. One person can be in more than one line. Those who died or did not answer are in none. Ask your surgeon for your own risk.`;
+      assert.deepEqual([title, about], here.length
+        ? ["Problems people reported", `Of 100 people operated on here, ${reported}`]
+        : ["Problems people reported, across England", `Of 100 people, ${reported}`], code);
+      assert.deepEqual(goTo, here.map((question) => question.id), `${code}: a line leads to its hundred people`);
+      assert.deepEqual(lines, (here.length ? here : all).map((question) => ({
+        instead: `${england(question)} ${question.name}`,
+        england: `${said(own[question.id]?.of100)} ${question.name} ${england(question)} across England`,
+        usual: `${said(own[question.id]?.of100)} ${question.name} ${usual.figures[question.id]?.low} to ${usual.figures[question.id]?.high} usual`,
+      })[kind]), code);
+      seen[kind] += 1;
+    }
+  }
+  assert.ok(Object.values(seen).every((count) => count > 0), JSON.stringify(seen));
+});
+
 test("a hospital reads how many people NHS England had to blank out, and sees them", when, () => {
   for (const { code, own, page: { ownDesk: { words, drawn, early } } } of desks) {
     const { people, blanked } = again.get(code), all = blanked === people;
@@ -277,6 +305,10 @@ test("a hospital can answer us from its page, as soon as there is an address for
   for (const { code, page } of desks) {
     assert.deepEqual(page.tell, Array(2).fill({ words: "Is something wrong here? Tell us", goesTo: null, asks: "https://main.example/epoch.json" }), code);
   }
+});
+
+test("no desk promises an AI on our main page when these sites are built without our relay", when, async () => {
+  for (const region of sources.regions) assert.match(await readPage(folderOf(region), "bridge", "main-page.js"), /^export const HAS_FREE_AI = false;$/m, region);
 });
 
 test("no desk passes a verdict", when, () => {

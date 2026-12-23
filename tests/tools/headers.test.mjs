@@ -19,12 +19,13 @@ test("a page may not be framed by others, and its text can't become code", () =>
     assert.match(headers["content-security-policy"], /default-src 'self'.*require-trusted-types-for 'script'.*frame-ancestors 'self'$/);
     assert.doesNotMatch(headers["content-security-policy"], /script-src[^;]*unsafe/);
     assert.equal(headers["x-content-type-options"], "nosniff");
+    assert.equal(headers["strict-transport-security"], "max-age=31536000", "a browser never comes back without encryption");
     assert.equal(headers["access-control-allow-origin"], undefined);
   }
 });
 
 test("other sites may read the public files, at any depth", () => {
-  for (const path of ["/epoch.json", "/region.json", "/bundles/knee-kneel.bin", "/rrj/tables/knee-kneel.bin", "/cards.json", "/agents/page-actions.js"]) {
+  for (const path of ["/epoch.json", "/region.json", "/bundles/knee-kneel.bin", "/rrj/tables/knee-kneel.bin", "/cards.json", "/llms.txt", "/agents/page-actions.js", "/runtime/index.js"]) {
     assert.equal(headersFor(rules, path)["access-control-allow-origin"], "*", path);
   }
 });

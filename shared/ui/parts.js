@@ -28,7 +28,7 @@ function withoutName(text, names) {
 export function nodesOf(parts, { card = () => null } = {}) {
   const nodes = [];
   for (const part of parts) {
-    if (part.type === "text") nodes.push(curly(part.text));
+    if (part.type === "text") nodes.push(part.url ? el("a", { href: part.url, rel: "noreferrer" }, curly(part.text)) : curly(part.text));
     if (part.type === "number") nodes.push(el("b", { class: "fact" }, part.value));
     if (part.type === "struck") nodes.push(el("s", {}, part.text));
     const known = part.type === "card" && card(part.ref);

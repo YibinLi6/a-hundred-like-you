@@ -126,7 +126,8 @@ const SAYS_WHOSE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${THEY_SAID.join("|")})`, "
 // "95% of women can kneel" is no fact because the visitor wrote it. Their number may only
 // stand as theirs: in quotation marks, or in a sentence that says who said it.
 function isGivenAsTheirs(text, { start, end }) {
-  if (quotesIn(text).some((quote) => quote.start < start && end < quote.end)) return true;
+  // What was found can reach to the end of its sentence, so past the quotation mark there may be a full stop.
+  if (quotesIn(text).some((quote) => quote.start < start && start < quote.end && !/[\p{L}\p{N}]/u.test(text.slice(quote.end, end)))) return true;
   return SAYS_WHOSE.test(fold(TO_THE_START.exec(text.slice(0, start))[0] + text.slice(start, end) + TO_THE_END.exec(text.slice(end))[0]).text);
 }
 

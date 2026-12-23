@@ -91,7 +91,14 @@ export function fromMe(text, whose) {
     .replace(/\bI\b/g, them)
     .replace(/(^|[.?] )my\b/g, "$1My")
     .replace(/\0/g, "I said");
-  return text.split(/(“[^”]*”|"[^"]*")/).map((part, i) => (i % 2 ? part : said(part))).join("");
+  const whole = text.split(/(“[^”]*”|"[^"]*")/).map((part, i) => (i % 2 ? part : said(part))).join("");
+  // "Which movements should my mum avoid with the new hip?", and not "with my mum's new hip" once more.
+  let isNamed = false;
+  return whole.replace(new RegExp(`\\b([Mm])y ${whose}('s(?! own\\b))?`, "g"), (words, m, of) => {
+    const isAgain = isNamed && of;
+    isNamed = true;
+    return isAgain ? `${m === "M" ? "T" : "t"}he` : words;
+  });
 }
 
 /** What the page says in more than one place. */

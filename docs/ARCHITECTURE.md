@@ -202,8 +202,12 @@ data that is already public. For data that is not:
 
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and
-worst swapped (`kit/lib/odd.js`). `bundle` names the totals in which a few people stand alone, and
-notices when an edition holds mostly the same people as the one before it (`kit/lib/totals.js`).
+worst swapped (`kit/lib/odd.js`). `bundle` names the totals in which a few people stand alone, where
+each region can say how few (`--smallest`). It also notices when an edition holds mostly the same people
+as the one before it (`kit/lib/totals.js`).
+
+**Who has to agree.** `docs/FOR-HOSPITALS.md` answers what a hospital's data protection officer asks
+about all this. The page `/kit/for-hospitals/` is made from it, so both say the same.
 
 ## Counting (`shared/count/`)
 
@@ -318,7 +322,7 @@ call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `
 - `kind` is one of `randomised trial`, `review`, `comparison without random groups`,
   `study without comparison`, `official advice`, `not tested yet`. `strength` names a trial only where
   groups were drawn by lot, and a title gives credit only then, too.
-- `people` is a whole number, 0 when nobody has been in a fair test, null for official advice. `treated`
+- `people` is a whole number, 0 when nobody has been in a proper test, null for official advice. `treated`
   (optional, only where a lot decided) is how many of them were to get what was tested.
 - `goals: []` means that a card fits every goal. `topics` (optional) are further words the search looks at.
 

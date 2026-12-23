@@ -1,8 +1,9 @@
 // The page of the evidence desk. Its cards are in the page already. This draws the people who took
 // part, keeps the list of goals and the address in step, and opens the guide.
 
-import { drawCrowd } from "./people.js";
+import { openGuide } from "./early.js";
 import { countCards, followAddress } from "./goals.js";
+import { drawCrowd } from "./people.js";
 
 const widths = new WeakMap();
 const resized = new ResizeObserver((entries) => {
@@ -22,6 +23,4 @@ addEventListener("beforeprint", () => { for (const people of crowds) if (people.
 
 countCards();
 followAddress();
-import("./voice.js").then(({ openVoice }) => openVoice()).catch(() => {
-  document.getElementById("guide").textContent = "The guide could not be loaded. All cards can be read without it.";
-});
+openGuide(() => import("./voice.js"));

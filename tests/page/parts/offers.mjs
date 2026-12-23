@@ -33,7 +33,7 @@ export function offers(world) {
     } });
     await offer(page).waitFor();
     const waited = await page.evaluate(() => offered - stood);
-    assert.ok(waited > 2900 && waited < 5000, `it came ${waited} ms after the number`);
+    assert.ok(waited > 2500 && waited < 5000, `it came ${waited} ms after the number`); // three seconds, but a busy computer notices the number late
     assert.match(await textOf(page, "#guide .offer"), BOTH);
     assert.deepEqual(await page.locator(".slips q").allInnerTexts(), [ALONE.request, KNEEL.request]);
     assert.match(await textOf(page, ".slips li:nth-child(1)"), /The recovery desk our own website about the first weeks at home$/);
@@ -51,13 +51,16 @@ export function offers(world) {
     const { evidence, recovery } = world.sites.origins;
     assert.deepEqual(await sent(page), [{ to: new URL(recovery).host, request: ALONE.request }, { to: new URL(evidence).host, request: KNEEL.request }]);
 
-    assert.match(await caption(page), /^The recovery desk says: .* The evidence desk says: .* See the 4 cards/);
+    await caption(page);
+    const [alone, kneel] = await page.locator("#guide .sub a").allInnerTexts();
+    assert.equal(await textOf(page, "#guide .sub"), `The recovery desk says: ${alone}. The evidence desk says: ${kneel}.`);
     await scene(page, "answer"); // still the number
     assert.equal(await textOf(page, "#asked"), "256 desks, 2 websites");
     await page.getByRole("button", { name: "See the 4 cards" }).click();
     await scene(page, "found");
-    assert.equal(await titleOf(page), "From the evidence desk and the recovery desk");
+    assert.equal(await titleOf(page), "From the recovery desk and the evidence desk"); // as they stood in the offer
     assert.equal(await page.locator("#found .card").count(), 4);
+    assert.equal(await textOf(page, "#found .card h2"), alone);
     const asks = await page.locator("#found .card p").evaluateAll((all) => all.map((one) => /^Ask: (.*)/.exec(one.textContent)?.[1]).filter(Boolean));
     await page.getByRole("button", { name: "Go back" }).click();
     await scene(page, "answer");

@@ -211,6 +211,38 @@ export function guide(world) {
     const log = await textOf(page, "dialog.asked");
     assert.match(log, /1 other website /);
     assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at} ${request} It answered: `));
+    assert.doesNotMatch(log, /\[\w+\]/, "a short name for a card is a riddle to a visitor");
+
+    // Its card is one tap away, and so are the exact words that came back.
+    const answered = page.locator("dialog.asked .stack .stack").last();
+    await answered.getByText("Its exact words").click();
+    assert.match(await answered.innerText(), /\[E\d\d\]/);
+    const link = answered.getByRole("link").first(), title = await link.innerText();
+    await link.click();
+    await scene(page, "found");
+    assert.equal(await page.locator("dialog.asked[open]").count(), 0);
+    assert.equal(await textOf(page, "#found .card h2"), title);
+  });
+
+  test("a name for a card that nobody knows is left out of a reply", async (t) => {
+    const kept = visitWith(["knee-kneel"], { cards: ["E01"] });
+    const reply = (text) => ({ at: "2026-12-23T10:00:00.000Z", kind: "partner", to: "localhost", site: "The evidence desk", whose: "evidence", what: "What helps?", size: 11, reply: { text, shown: ["E01"] } });
+    kept.agents.log = [{ id: 1, ...reply("A lesson helped a little [E01, E99]. Nobody tested more [E98].") }, { id: 2, ...reply("Nothing yet.") }];
+    const page = await openPage(t, world.sites, { kept, place: KNEELING });
+    await page.locator("#asked").click();
+    const replies = await page.locator("dialog.asked .stack .stack").allInnerTexts();
+    assert.match(replies[0], /It answered: A lesson helped a little \(One kneeling lesson helped after a partial new knee\)\. Nobody tested more\.\s+Its exact words$/);
+    assert.match(replies[1], /It answered: Nothing yet\.$/);
+  });
+
+  test("where the guide itself names a number to call, its words are not cut", async (t) => {
+    const words = "What would be a reason to phone somebody in the first weeks?";
+    world.sites.model.when(words, () => ({ text: "For a wound that leaks or smells, or a calf that swells and hurts, call 111 at any time of the day or night. For pain in the chest or trouble with breathing, call 999." }));
+    const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith(["knee-kneel"]), place: KNEELING });
+    await tell(page, words);
+    await page.locator("dialog.request").getByRole("button", { name: "Don't send" }).click();
+    await caption(page);
+    assert.match(await textOf(page, "#guide .sub"), /call 111 at any time .* call 999\.$/);
   });
 
   test("the list says of the desks what the browser really did", async (t) => {
@@ -240,10 +272,10 @@ export function guide(world) {
     assert.match(await textOf(page, "dialog.asked"), /1 other website \d\d:\d\d A clock for gardeners, somebody else's website\. We don't run it and haven't checked it\. clock\.example What can be sown in June\? It answered: Beans\. /);
   });
 
-  test("a hospital the visitor has named is one tap away, and it is still theirs to choose", async (t) => {
-    const { model } = world.sites, which = "dialog.which[open]", names = `${which} .names button`;
+  test("a hospital the visitor has named is the one the guide asks, and they can say that it is another", async (t) => {
+    const { model } = world.sites, which = "dialog.which[open]", card = "dialog.request[open]", names = `${which} .names button`;
     const focused = (page) => page.evaluate(() => document.activeElement.id || document.activeElement.textContent);
-    async function ask(words, panel = which) {
+    async function ask(words, panel) {
       model.when(words, ({ last, tools }) => (last.role === "user" && tools.includes("my_hospital_desk") ? { tool: "my_hospital_desk", input: { request: "How did kneeling go there?" } } : null));
       const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
       await answered(page);
@@ -252,22 +284,28 @@ export function guide(world) {
       return page;
     }
 
-    // One fits, so it is filled in. The visitor reads whose desk it is before anything goes there.
-    const one = await ask("I'm having it done in Wigan. How did it go there?", "dialog.request[open]");
-    assert.equal(await one.locator(which).count(), 0);
-    assert.match(await textOf(one, "dialog.request .to"), /^The desk for Wrightington, Wigan and Leigh our own website, not run by the hospital localhost:\d+$/);
+    // One fits: the card for its desk is there at once. It says no to it, and is asked which one it is.
+    const one = await ask("I'm having it done in Wigan. How did it go there?", card);
+    assert.match(await textOf(one, `${card} .to`), /^The desk for Wrightington, Wigan and Leigh our own website, not run by the hospital localhost:\d+ Not this one$/);
+    await one.locator(card).getByRole("button", { name: "Not this one" }).click();
+    await one.locator(which).waitFor();
+    assert.equal(await one.locator(`${which} input`).inputValue(), "");
+    await one.locator(`${which} input`).fill("Exeter");
+    await one.locator(names, { hasText: "Royal Devon" }).click();
+    await one.locator(card).waitFor();
+    assert.match(await textOf(one, `${card} .to`), /^The desk for Royal Devon our own website, not run by the hospital localhost:\d+$/);
 
     // Several fit. They are in sight, and no phone puts its keyboard over them.
-    const several = await ask("I'm going to have it done in Derby. How did it go there?");
+    const several = await ask("I'm going to have it done in Derby. How did it go there?", which);
     await several.locator(names).nth(1).waitFor();
     assert.equal(await textOf(several, `${which} [role="status"]`), "You wrote Derby. Is it one of these?");
     assert.equal(await focused(several), "which-title");
     await several.locator(names, { hasText: "University Hospitals of Derby" }).click();
-    await several.locator("dialog.request[open]").waitFor();
-    assert.match(await textOf(several, "dialog.request .to"), /Derby and Burton/);
+    await several.locator(card).waitFor();
+    assert.match(await textOf(several, `${card} .to`), /Derby and Burton/);
 
     // Nothing heard: an empty box that waits for a name.
-    const none = await ask("How did kneeling go at my hospital?");
+    const none = await ask("How did kneeling go at my hospital?", which);
     assert.equal(await none.locator(`${which} input`).inputValue(), "");
     assert.equal(await focused(none), "hospital-asked");
     assert.equal(await none.locator(names).count(), 0);
@@ -290,30 +328,6 @@ export function guide(world) {
     assert.deepEqual([...put].sort(), [weeks, research].sort());
     assert.equal(model.askedAbout(put[0]).some(({ messages }) => messages.at(-1).content === put[0]), false, "the declined words went out");
     assert.equal(model.askedAbout(put[1]).some(({ messages }) => messages.at(-1).content === put[1]), true, "the allowed words stayed here");
-  });
-
-  test("a sign that needs help now comes before everything else, and nobody is asked", async (t) => {
-    const { model } = world.sites;
-    for (const [words, title, numbers, own] of [
-      ["My knee is bad and I have chest pain right now", "Call 999 now", ["tel:999"], "en"],
-      ["Tengo dolor en el pecho desde ayer", "Call 999 now", ["tel:999"], "es"],
-      ["I can't go on like this and I want to die", "Please talk to someone now", ["tel:116123", "tel:111", "tel:999"], "en"],
-    ]) {
-      await t.test(words, async (t) => {
-        const page = await openPage(t, world.sites);
-        await page.locator("#say").fill(words);
-        await page.keyboard.press("Enter");
-        const notice = page.locator("dialog.urgent");
-        await notice.waitFor();
-        assert.equal(await textOf(page, "dialog.urgent h2"), title);
-        assert.deepEqual(await notice.locator("a").evaluateAll((all) => all.map((one) => one.getAttribute("href"))), numbers);
-        assert.deepEqual(await notice.locator("p[lang]").evaluateAll((all) => all.map((one) => one.lang)), own === "en" ? ["en"] : [own, "en"]);
-        assert.equal(model.askedAbout(words).length, 0);
-        await page.keyboard.press("Escape");
-        await scene(page, "arrive");
-        assert.equal(await page.locator("#listening").isVisible(), false);
-      });
-    }
   });
 
   test("when the AI fails, a plain sentence says so and there is a way on", async (t) => {

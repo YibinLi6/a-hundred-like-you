@@ -2,9 +2,11 @@
 // decides what it is, how long it takes and what comes back. The page meets it in place of the agents' own
 // `offers`, `ask` and `decline` (sites/main/js/agents.js). Everything after that is the real page.
 
-/** The usual two: somebody lives alone and wants to kneel. `refs` are the cards that the desk sends. */
-export const ALONE = { id: "o1", desk: "recovery", quote: "I live alone", request: "What should somebody who lives alone get ready before a new knee?", refs: ["H04", "H03"] };
-export const KNEEL = { id: "o2", desk: "evidence", quote: null, request: "What helps people kneel after a new knee?", refs: ["E01", "E02"] };
+/** The usual two: somebody lives alone and wants to kneel. `refs` are the cards that the desk sends, and `says` what it writes with them. */
+export const ALONE = { id: "o1", desk: "recovery", quote: "I live alone", request: "What should somebody who lives alone get ready before a new knee?", refs: ["H04", "H03"],
+  says: "One hospital asks for someone overnight and for a few days, so tell yours early that you live alone" };
+export const KNEEL = { id: "o2", desk: "evidence", quote: null, request: "What helps people kneel after a new knee?", refs: ["E01", "E02"],
+  says: "Half an hour with somebody who shows how it is done made kneeling easier a year later" };
 
 /** What runs in the page, at the end of agents.js. */
 function standIn(VisitAgents, showReply, given) {
@@ -30,7 +32,7 @@ function standIn(VisitAgents, showReply, given) {
       Object.defineProperty(this, "busy", { configurable: true, value: true });
       this.emit("change", { busy: true });
       await Promise.all(asked.map(async (offer) => {
-        const site = siteOf(this, offer), { request, refs } = offer;
+        const site = siteOf(this, offer), { request, refs, says } = offer;
         this.emit("ask-partner", { site: { ...site, name: site.short }, request, remembered: true });
         const entry = { id: this.log.length + 1, at: new Date().toISOString(), kind: "partner", to: site.host, site: site.name, whose: site.kind, what: request, size: request.length };
         this.log.push(entry);
@@ -40,7 +42,7 @@ function standIn(VisitAgents, showReply, given) {
         const { shown = [] } = await showReply(this.standsFor, { site, request, refs, text: refs.map((ref) => `[${ref}]`).join(" ") });
         entry.reply = { text: shown.map(({ ref, title }) => `${title} [${ref}]`).join(". "), shown: shown.map(({ ref }) => ref) };
         this.emit("partner-reply", { site, request, refs, parts: [], shown, failed: false });
-        parts.push({ type: "text", text: `${parts.length ? " " : ""}${site.short} says: ` }, { type: "card", ref: shown[0].ref }, { type: "text", text: "." });
+        parts.push({ type: "text", text: `${parts.length ? " " : ""}${site.short} says: ${says} ` }, { type: "card", ref: shown[0].ref }, { type: "text", text: "." });
       }));
       delete this.busy;
       if (given.fails) {

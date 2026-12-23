@@ -1,9 +1,22 @@
-// The one thing that is more important than this page: a sign that needs help now.
+// The one thing that is more important than this page: a sign that needs help now. The numbers to call
+// come first and are the largest thing there is. On a phone a tap on one dials it, here and in the bar.
 
 import { el, fill } from "../../ui/dom.js";
 import { panel } from "../../ui/panel.js";
 
-const dial = (number) => `tel:${number.replace(/\s/g, "")}`;
+const NUMBER = /(?<!\d)(999|111|116 123)(?!\d)/;
+const dial = (number, words = number, look = null) => el("a", { class: look, href: `tel:${number.replace(/\s/g, "")}` }, words);
+
+/** All numbers of a notice, the one to call first in front. */
+const numbersOf = ({ call, also, lines }) => [...new Set([...also.map((one) => one.call), call, ...lines.at(-1).text.split(NUMBER).filter((_, i) => i % 2)])];
+
+/** Someone who writes of wanting to die needs people to talk to, not an alarm: who answers, and where. */
+const helplines = ({ call, also }) => el("div", { class: "helplines" },
+  [...also, { name: "If something could happen now", call }].map(({ name, call: number }) => dial(number, [el("b", {}, number), name])));
+
+/** What the notice says, in the visitor's language first and then in English. The numbers in it dial, too, unless they stand `above`. */
+const sentences = ({ lines, alone }, above) => lines.map(({ lang, text }, line) => el("p", { class: alone || line ? "t-lead" : "t-head", lang },
+  text.split(NUMBER).map((part, i) => (i % 2 && !above.includes(part) ? dial(part) : part))));
 
 /** `goOn()` is called when the visitor wants an answer to their words all the same. */
 export function urgentNotice({ goOn }) {
@@ -13,19 +26,14 @@ export function urgentNotice({ goOn }) {
     goOn();
   } }, alone ? "Go on with this page" : "It is not happening now. Go on");
   return {
-    /** For the caption, when the notice was closed without an answer. */
-    button: (notice) => onward(notice, "btn small line"),
+    /** For the guide's bar, when the notice was closed without an answer: the numbers before the words, the way on after them. */
+    bar: (notice) => ({ first: numbersOf(notice).map((number) => dial(number, `Call ${number}`, "btn small")), ways: [onward(notice, "btn small line")] }),
     /** Shows what shared/agents/urgent.js found. */
     open(notice) {
-      const { call, alone, also, lines } = notice;
-      // The words come in the visitor's language first, then in English.
-      const [own, english] = lines.map(({ lang, text }, i) => el("p", { class: alone || i ? "t-lead" : "t-head", lang }, text));
+      const { call, alone } = notice;
       sheet.element.classList.toggle("alone", alone);
-      fill(sheet.title, alone ? "Please talk to someone now" : `Call ${call} now`);
-      // Someone who writes of wanting to die needs people to talk to, not an alarm.
-      fill(sheet.body, own, alone
-        ? [el("div", { class: "helplines" }, [...also, { name: "If something could happen now", call }].map(({ name, call: number }) => el("a", { href: dial(number) }, el("b", {}, number), name))), english, el("div", {}, onward(notice, "btn line"))]
-        : [english, el("div", { class: "row" }, el("a", { class: "btn", href: dial(call) }, `Call ${call}`), onward(notice, "btn line"))]);
+      fill(sheet.title, alone ? "Please talk to someone now" : ["Call ", dial(call), " now"]);
+      fill(sheet.body, alone && helplines(notice), sentences(notice, alone ? numbersOf(notice) : [call]), el("div", {}, onward(notice, "btn line")));
       sheet.open();
     },
   };
