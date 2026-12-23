@@ -1,4 +1,4 @@
-// Runs the outcome desk kit for our 249 desks and nine regions. The result goes to dist/desks/, one
+// Runs the outcome desk kit for all our desks and nine regions. The result goes to dist/desks/, one
 // folder for each region.
 //
 //   node tools/build-desks.mjs
@@ -19,7 +19,7 @@ import { catalogueHash, parseCatalogue } from "../kit/lib/catalogue.js";
 import { inParallel } from "../kit/lib/parallel.js";
 import { listNumber, rosterHash } from "../kit/lib/region.js";
 import { alone, exists, folderHash, inRoot, isStarted, readJson, sha256, writeJson } from "./files.mjs";
-import { readRecords } from "./records.mjs";
+import { readRecords, sources } from "./records.mjs";
 import { REGIONS } from "./regions.mjs";
 
 const KIT = inRoot("kit");
@@ -37,19 +37,20 @@ export async function buildDesks({ out = inRoot("dist", "desks") } = {}) {
   return alone(inRoot(".private", "build-desks.lock"), async () => {
     const catalogue = parseCatalogue(await readFile(CATALOGUE, "utf8"));
     const desks = await readJson(inRoot("data", "desks.json"));
-    const answers = await splitAnswers(desks, catalogue);
+    const { files, years } = await sources();
+    const edition = `proms-${years[0].slice(0, 4)}-${years.at(-1).slice(5)}`;
+    const answers = await splitAnswers(files, desks, catalogue);
     const kit = await folderHash(path.join(KIT, "lib")) + await folderHash(path.join(KIT, "commands"));
     for (const region of REGIONS) {
       const members = desks.filter((desk) => desk.region === region.id).map((desk) => ({ ...desk, answers: answers.get(desk.code) }));
-      await buildRegion({ region, desks: members, catalogue, kit, site: path.join(out, region.id) });
+      await buildRegion({ region, edition, desks: members, catalogue, kit, site: path.join(out, region.id) });
     }
     return out;
   });
 }
 
 /** NHS England publishes all answers together. This gives each desk its own rows, as a hospital has them. */
-async function splitAnswers(desks, catalogue) {
-  const { files } = await readJson(inRoot("tools", "sources.json"));
+async function splitAnswers(files, desks, catalogue) {
   const answers = new Map(desks.map(({ code }) => [code, []]));
   for (const { file, joint, year, sha256: expected } of files) {
     const text = await readRecords(file, expected);
@@ -57,14 +58,14 @@ async function splitAnswers(desks, catalogue) {
     const at = headings.split(",").indexOf(catalogue.rows.deskColumn);
     const byDesk = Map.groupBy(rows, (row) => row.split(",")[at]);
     for (const [code, own] of byDesk) {
-      if (!answers.has(code)) throw new Error(`data/desks.json has no desk ${code}, but data/raw/${file} has answers from it. Run "node tools/desk-names.mjs".`);
+      if (!answers.has(code)) throw new Error(`data/desks.json has no desk ${code}, but data/raw/${file} has answers from it. Add the hospital to data/hospitals.json, then run "node tools/desk-names.mjs".`);
       answers.get(code).push({ joint, name: `${joint}-${year}.csv`, text: [headings, ...own, ""].join("\n") });
     }
   }
   return answers;
 }
 
-async function buildRegion({ region, desks, catalogue, kit, site }) {
+async function buildRegion({ region, edition, desks, catalogue, kit, site }) {
   await inParallel(desks, AT_ONCE, putAnswers);
 
   // Everything the region's tables depend on. A new edition starts only when some of it changes.
@@ -79,7 +80,7 @@ async function buildRegion({ region, desks, catalogue, kit, site }) {
     const sharedFiles = desks.map(({ code }) => path.join(homeOf(code), "desk.public.json"));
     await mkdir(agreement, { recursive: true });
     await runKit(["roster", "--region", region.id, "--name", region.name, "--catalogue", CATALOGUE, "--out", roster,
-      "--edition", "proms-2022-24", ...sharedFiles], { reads: sharedFiles, writes: [agreement] });
+      "--edition", edition, ...sharedFiles], { reads: sharedFiles, writes: [agreement] });
     await writeFile(path.join(agreement, "made-for.txt"), content);
   }
 
@@ -115,10 +116,9 @@ async function publish({ code, answers }, { roster, list, site }) {
   const home = homeOf(code);
   const folder = path.join(site, code.toLowerCase());
   await mkdir(folder, { recursive: true });
-  // The records say 9 for no answer and * for one that is withheld. Our catalogue does not list those
-  // two. And the desk gives its own figures, because these records are public.
+  // Every desk gives its own figures, because these records are public.
   await runKit(["publish", "--private", privateFileOf(code), "--roster", roster, "--catalogue", CATALOGUE, "--site", site,
-    "--list", list, "--accept-unknown", "--own-figures", "--statement", STATEMENT, ...answers.flatMap(({ joint, name }) => ["--answers", `${joint}=${path.join(home, name)}`])],
+    "--list", list, "--own-figures", "--statement", STATEMENT, ...answers.flatMap(({ joint, name }) => ["--answers", `${joint}=${path.join(home, name)}`])],
   { reads: [roster], writes: [home, folder] });
 }
 
