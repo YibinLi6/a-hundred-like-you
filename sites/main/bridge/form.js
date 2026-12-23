@@ -37,12 +37,17 @@ export function unfold(request) {
   return [
     sentence(before),
     question && askingHowMany(ASKS.test(question) ? question : `How many ${question}`).replace(/[.?!]*$/, "?"),
-    // Not "Now can't climb them": that would read like somebody called Now.
-    said.get("now")?.replace(THEY, "").replace(/[.?!]*$/, " now."),
+    now(said.get("now")),
     said.get("person"),
     disability(said.get("disability")),
   ].filter(Boolean).join(" ");
 }
+
+/**
+ * What stands behind "Now:" counts more than anything else about today. So every part of it says so.
+ * Not "Now can't climb them": that would read like somebody called Now.
+ */
+const now = (said) => said?.replace(THEY, "").split(/(?<=[.;!?])\s+/).map((one) => one.split(/,\s+/).map((part) => part.replace(/[.;!?]*$/, " now")).join(", ")).join(". ").concat(".");
 
 /** "Disability: asthma" doesn't say that somebody has one. Only a yes, a no or the word itself does. */
 function disability(said = "") {

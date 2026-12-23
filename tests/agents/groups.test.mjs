@@ -49,6 +49,8 @@ const GROUPS = {
     ["How many men and women could kneel?", "-"],
     ["Could people walk 30 minutes?", "-"],
     ["Can people kneel for more than 60 seconds?", "-"],
+    ["What is the chance of little or no pain after a new hip?", "-"],
+    ["After a new knee, how many do their housework with no pain?", "-"],
     ["It's been over 60 days. Can I kneel?", "-"],
     ["My old knee still hurts. Can I kneel?", "-"],
     ["How old are the people?", "-"],
