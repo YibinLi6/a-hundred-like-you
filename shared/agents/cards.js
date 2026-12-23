@@ -2,19 +2,38 @@
 // the desk's agent only chooses among cards that exist and fit.
 
 import { contentWords } from "./quotes.js";
+import { topicsIn } from "./topics.js";
 
 const MOST = 4;
 
 /** What a desk says when it has no card on a request. Our main page reads it, too. */
 export const NO_CARD = "There is no card on this.";
 
-// These words say nothing about the topic: every card here is about people with a new joint.
-const NO_TOPIC = new Set(["knee", "knees", "hip", "hips", "replacement", "operation", "surgery", "people", "help", "helps", "before", "after", "what", "which", "who", "when", "many", "time", "times"]);
+// These words say nothing about the topic: every card here is about people with a new joint. For work
+// as a job there is a topic of its own.
+const NO_TOPIC = new Set(`knee knees hip hips replacement replacements replaced operation op surgery people person help helps helped before after
+  what which who when where why how many much time times long back even actually really still good better best first start thing things anything something
+  day days week weeks work works worked`.split(/\s+/));
+// Somebody who tells this wants to hear about it first, whatever else they ask.
+const ABOUT_THEM = new Set(["living alone", "looking after"]);
+const FEW_GOALS = 4; // a card with more is about everything
 
 const sameStart = (one, other) => one === other || (Math.min(one.length, other.length) >= 4 && (one.startsWith(other) || other.startsWith(one)));
+const suffixesOf = (ids) => new Set((ids ?? []).map((id) => id.slice(id.indexOf("-") + 1)));
+
+// How well the goals of a card fit those of the request. A card about one goal is not the best answer
+// to somebody who names none.
+function fitOfGoals(card, wanted) {
+  const goals = suffixesOf(card.goals);
+  if (!wanted.size) return goals.size === 1 ? -2 : 0;
+  const both = [...goals].filter((goal) => wanted.has(goal)).length;
+  return both && (goals.size > FEW_GOALS ? 4 : 6) + (both - 1) * 2;
+}
 
 function pick(cards, { joint, about, questions }) {
-  const asked = contentWords(about).filter((word) => !NO_TOPIC.has(word));
+  const asked = [...new Set(contentWords(about))].filter((word) => !NO_TOPIC.has(word));
+  const named = topicsIn(about);
+  const wanted = suffixesOf(questions);
   const hits = (text) => {
     const there = contentWords(text);
     return asked.filter((word) => there.some((other) => sameStart(word, other))).length;
@@ -22,12 +41,12 @@ function pick(cards, { joint, about, questions }) {
   const found = cards
     .filter((card) => !joint || !card.joints?.length || card.joints.includes(joint))
     .map((card) => {
-      const goals = (card.goals || []).filter((goal) => questions.includes(goal)).length;
-      const topics = hits([...(card.topics || []), ...(card.situations || []), card.when || ""].join(" "));
-      const score = goals * 6 + topics * 4 + hits(card.title) * 3;
+      const topics = named.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + (ABOUT_THEM.has(topic) ? 14 : 6), 0);
+      const words = hits([...(card.topics || []), ...(card.situations || []), card.when || ""].join(" "));
+      const score = fitOfGoals(card, wanted) + topics + words * 4 + hits(card.title) * 3;
       const inText = hits(card.says);
       // A card that says "put weight on the leg" is not about losing weight.
-      return { card, score: score || inText > asked.length / 2 ? score + Math.min(inText, 2) : 0 };
+      return { card, score: score > 0 || inText > asked.length / 2 ? score + Math.min(inText, 2) : 0 };
     })
     .sort((one, other) => other.score - one.score);
   // A card that only shares a word with the best ones would lead a small model astray.
