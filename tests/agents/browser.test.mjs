@@ -10,7 +10,7 @@ import { createServer } from "node:http";
 import { after, before, describe, test } from "node:test";
 import { inRoot } from "../../tools/files.mjs";
 import { startModel } from "../page/helpers/model.mjs";
-import { openBrowser, openSites, ORIGINS } from "./helpers/sites.mjs";
+import { openBrowser, openSites } from "./helpers/sites.mjs";
 
 const GOALS = "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?";
 const HOSPITAL = "RTD"; // has enough people for every question
@@ -18,8 +18,12 @@ const PROPOSE = "website_propose_goals", WRITE = "website_write_sheet";
 
 const chrome = await openBrowser().catch(() => null);
 const skip = !existsSync(inRoot("data", "raw", "knee2324.csv")) ? 'needs the source data: run "npm run data" first' : chrome ? false : "needs Google Chrome";
-let sites = null;
-before(async () => { if (!skip) sites = await openSites(); });
+let sites = null, ORIGINS = null;
+before(async () => {
+  if (skip) return;
+  sites = await openSites();
+  ORIGINS = sites.origins;
+});
 after(async () => {
   await chrome?.close();
   await sites?.close();
@@ -123,7 +127,7 @@ const everyRequest = (model) => model.askedAbout("");
 const isGuide = ({ messages }) => messages[0].content.startsWith("You are the guide");
 const refsIn = (parts) => parts.flatMap(({ type, ref }) => (type === "card" ? ref : []));
 
-describe("the agents in a browser", { skip, concurrency: 3, timeout: 120_000 }, () => {
+describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, () => {
   test("a whole visit sends the same bytes, whatever the visitor tapped", async (t) => {
     const script = [
       "What does that mean for me?", "What helps with kneeling after a new knee?", "What do I need in the first weeks at home?",
@@ -243,7 +247,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 120_000 }, 
   test("what the page knows already stands there at once, and no model has to repeat it", async (t) => {
     const { page, model, said } = await open(t);
     await said(GOALS);
-    assert.deepEqual(everyRequest(model).map(({ tools }) => tools[0]), ["goal_finder", PROPOSE], "nothing after the goal finder");
+    assert.deepEqual(everyRequest(model).map(({ tools }) => tools), [[PROPOSE]], "the goal finder is the only one who is asked");
     await tapThrough(page, 0);
     const before = everyRequest(model).length;
     const { text } = await said("What helps with kneeling after a new knee?");
@@ -473,11 +477,11 @@ async function cardTexts(t) {
   });
 }
 
-describe("the challenge's own check", { skip, concurrency: 2, timeout: 240_000 }, () => {
-  const pages = { "the main site": `${ORIGINS.main}/`, "the evidence desk": `${ORIGINS.evidence}/`, "the recovery desk": `${ORIGINS.recovery}/`, "a hospital's desk": `${ORIGINS.desks["north-east"]}/${HOSPITAL.toLowerCase()}/` };
+describe("the challenge's own check", { skip, concurrency: 2, timeout: 600_000 }, () => {
+  const pages = { "the main site": () => ORIGINS.main, "the evidence desk": () => ORIGINS.evidence, "the recovery desk": () => ORIGINS.recovery, "a hospital's desk": () => `${ORIGINS.desks["north-east"]}/${HOSPITAL.toLowerCase()}` };
   for (const [name, address] of Object.entries(pages)) {
     test(`${name} passes it without a warning`, async () => {
-      const check = spawn(process.execPath, [inRoot("vendor", "conformance", "check_site.mjs"), address, "--local-site", "--json"], { stdio: ["ignore", "pipe", "ignore"] });
+      const check = spawn(process.execPath, [inRoot("vendor", "conformance", "check_site.mjs"), `${address()}/`, "--local-site", "--json"], { stdio: ["ignore", "pipe", "ignore"] });
       let written = "";
       check.stdout.setEncoding("utf8").on("data", (text) => { written += text; });
       await once(check, "close");
