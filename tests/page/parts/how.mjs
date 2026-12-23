@@ -24,16 +24,29 @@ async function read(page, windows) {
   }
 }
 
+/** The names of all pictures on which there is nothing. */
+const emptyIn = (page) => page.evaluate(() => [...document.querySelectorAll("#how [data-draw]")].filter((place) => {
+  const canvas = place.querySelector("canvas");
+  if (!canvas) return [...place.querySelectorAll("img")].some((image) => !image.naturalWidth);
+  return !canvas.height || !canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((part) => part);
+}).map((place) => place.dataset.draw));
+
 export function how(world) {
   test("every part has its picture, and none is empty", async (t) => {
     const page = await openPage(t, world.sites);
     await wander(page);
-    const empty = await page.evaluate(() => [...document.querySelectorAll("#how [data-draw]")].filter((place) => {
-      const canvas = place.querySelector("canvas");
-      if (!canvas) return [...place.querySelectorAll("img")].some((image) => !image.naturalWidth);
-      return !canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((part) => part);
-    }).map((place) => place.dataset.draw));
-    assert.deepEqual(empty, []);
+    assert.deepEqual(await emptyIn(page), []);
+  });
+
+  test("pictures survive a window that is one pixel large for a moment", { timeout: 30_000 }, async (t) => {
+    const page = await openPage(t, world.sites);
+    await wander(page);
+    await page.emulateMedia({ media: "print" }); // a drawing is then as high as its width allows
+    await page.setViewportSize({ width: 1, height: 1 });
+    await page.waitForTimeout(200);
+    await page.setViewportSize({ width: 718, height: 1000 });
+    await page.waitForTimeout(200);
+    assert.deepEqual(await emptyIn(page), []);
   });
 
   test("on paper every part has its picture, also when nobody has gone down to it", async (t) => {
