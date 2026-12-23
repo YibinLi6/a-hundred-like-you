@@ -1,17 +1,20 @@
 // References: the short names in square brackets that stand for a checked fact.
 //
 //   [count:knee-kneel] [everyone:knee-kneel] [people:knee-kneel]   a number the page counted
+//   [partly:knee-kneel] [rest:knee-kneel]                          what became of the others
+//   [better:knee-kneel] [same:knee-kneel] [worse:knee-kneel]       next to their own answer before
 //   [E07] [H03]                                                    a card of a partner desk
 //   [RRF:knee-kneel]                                               one hospital's own figure
+//   [RRF:knee-kneel:usual] [RRF:knee-kneel:low] [RRF:...:high]     what is usual there, and chance
 //
 // Small models are careless with the form: [E7], [e07, E09], (E07), [E07: a title]. What is
 // meant is clear, so it is read. Whether it is true is decided later, by looking it up.
 
 const QUESTION = "(?:knee|hip)-[a-z]+";
-const NUMBER = new RegExp(`^(count|everyone|people):(${QUESTION})$`, "i");
+const NUMBER = new RegExp(`^(count|everyone|people|partly|rest|better|same|worse):(${QUESTION})$`, "i");
 const BARE_QUESTION = new RegExp(`^${QUESTION}$`, "i");
 const CARD = /^([EH])(\d{1,3})$/i;
-const HOSPITAL = new RegExp(`^([A-Z0-9]{3,6}):(${QUESTION})$`, "i");
+const HOSPITAL = new RegExp(`^([A-Z0-9]{3,6}):(${QUESTION})(:(?:usual|low|high))?$`, "i");
 const PLACEHOLDER = /^(?:count|everyone|people|references?|refs?|numbers?|sources?|cards?|links?|x{1,3}|n)$/i;
 const NOISE = /^(?:cards?|refs?|references?|see|source|sources|and|or|y|et|und|e|i|&)$/i;
 
@@ -28,8 +31,8 @@ export function readReference(raw) {
   if (found) return { kind: "card", ref: found[1].toUpperCase() + found[2].padStart(2, "0") };
   found = HOSPITAL.exec(text);
   if (found) {
-    const [code, question] = [found[1].toUpperCase(), found[2].toLowerCase()];
-    return { kind: "hospital", ref: `${code}:${question}`, code, question };
+    const [code, question, beside = ""] = [found[1].toUpperCase(), found[2].toLowerCase(), found[3]?.toLowerCase()];
+    return { kind: beside ? "beside" : "hospital", ref: `${code}:${question}${beside}`, code, question };
   }
   return null;
 }

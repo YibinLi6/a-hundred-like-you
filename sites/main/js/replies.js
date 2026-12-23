@@ -2,7 +2,7 @@
 // may give: E cards from the evidence desk, H cards from the recovery desk, a hospital's own
 // figures from its own desk. The rest of the reply is read by nobody but the visitor.
 
-import { NO_CARD } from "../agents/cards.js";
+import { answersFrom, NO_CARD } from "../agents/cards.js";
 import { readReference } from "../guard/references.js";
 import { sentencesIn } from "./sentences.js";
 
@@ -10,19 +10,28 @@ const LETTERS = { evidence: "E", recovery: "H" };
 const MOST_CARDS = 4;
 const MOST_FIGURES = 2;
 
-/** Shows what a reply stands for. Returns { shown: [{ ref, title }], tell } as in Agents. */
-export async function showReply(visit, { site, request, refs, text, failed }) {
-  if (failed) return {};
-  return site.kind === "hospital" ? showFigures(visit, site, { request, refs }) : showCards(visit, site, { refs, text });
+/** Shows what a reply stands for, or says why there is none. Returns { shown, says, brief, tell } as in Agents. */
+export async function showReply(visit, { site, request, refs, text, failed, declined, another }) {
+  const say = sentencesIn(visit.finder.language);
+  if (another) return {}; // the next question is which one
+  if (!site) return { tell: say.noHospital };
+  if (declined) return { tell: say.notSent(site.short) };
+  if (failed) return { tell: say.noAnswer(site.short) };
+  return site.kind === "hospital" ? showFigures(visit, site, { request, refs }) : showCards(visit, site, { request, refs, text });
 }
 
-async function showCards(visit, site, { refs, text }) {
+async function showCards(visit, site, { request, refs, text }) {
   const letter = LETTERS[site.kind];
   const { shown } = await visit.showCards(refs.filter((ref) => letter && readReference(ref)?.kind === "card" && ref.startsWith(letter)).slice(0, MOST_CARDS));
-  const cards = visit.cards.filter((card) => shown.includes(card.ref)).map(({ ref, title }) => ({ ref, title }));
-  if (!cards.length || !text.startsWith(NO_CARD)) return { shown: cards };
+  const cards = shown.map((ref) => visit.cards.find((card) => card.ref === ref));
+  const titles = cards.map(({ ref, title }) => ({ ref, title }));
+  if (!cards.length || !text.startsWith(NO_CARD)) {
+    // The titles of the evidence desk are findings. Those of the recovery desk only name a topic.
+    if (site.kind !== "recovery") return { shown: titles };
+    return { shown: titles, says: answersFrom(cards, visit.finder, request), brief: answersFrom(cards, visit.finder, request, { isBrief: true }) };
+  }
   const [{ ref, title }] = cards;
-  return { shown: cards, tell: `${site.name} has no card on this. The closest is "${title}" [${ref}].` };
+  return { shown: titles, tell: `${site.name} has no card on this. The closest is "${title}" [${ref}].` };
 }
 
 async function showFigures(visit, site, { request, refs }) {
@@ -38,5 +47,7 @@ async function showFigures(visit, site, { request, refs }) {
   const [closest] = asked.length ? [] : unasked.flatMap((one) => one.closest);
   if (closest) return { shown, tell: `${say.notAsked} ${say.closestTo(visit.questions.get(closest))}` };
   if (!figures.length) return {};
-  return { shown, tell: [...new Set(figures.map((figure) => say.atHospital(visit.questions.get(figure.question), figure, figures.length === 1)))].join(" ") };
+  // With what is usual next to it, one figure fills the caption. The page shows them all.
+  const [first] = figures;
+  return { shown, tell: say.atHospital(visit.questions.get(first.question), first) };
 }

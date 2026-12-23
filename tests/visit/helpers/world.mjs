@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { catalogue, load, read } from "../../agents/helpers/source.mjs";
 
 const { answerFrom } = await load("kit/lib/answer.js");
-const { layoutOf } = await load("kit/lib/layout.js");
+const { layoutOf, levelsOf } = await load("kit/lib/layout.js");
 const { Partners } = await load("sites/main/js/partners.js");
 const { Visit } = await load("sites/main/js/visit.js");
 
@@ -44,11 +44,34 @@ class InventedCount {
     return { ...answerFrom(layout, this.#counts.get(id), about), about, regions: { answered: 9, asked: 9, leftOut: [] }, desks: DESKS.length };
   }
 
+  /** As in shared/count: each one's answer next to their own before the operation. */
+  change(id, about = {}) {
+    const layout = layoutOf(catalogue, catalogue.questions.find((question) => question.id === id));
+    if (!layout.traits.some(({ name }) => name === "now")) return null;
+    const { everyone, steps, chosen } = this.answer(id, about);
+    const { match } = steps[chosen] ?? everyone;
+    const change = { people: 0, better: 0, same: 0, worse: 0 };
+    layout.levels.forEach((before, from) => {
+      if (match.now && match.now !== before) return;
+      levelsOf(layout, this.#counts.get(id), { ...match, now: before }).forEach((people, to) => {
+        change[to > from ? "better" : to < from ? "worse" : "same"] += people;
+        change.people += people;
+      });
+    });
+    return change;
+  }
+
   /** One hospital has too few answers, and one can't be read. */
   async own(code, id) {
     const { name } = DESKS.find((desk) => desk.code === code);
     if (code === "RTD") return { code, name, ok: false, reason: "late" };
     return { code, name, ok: true, figure: code === "NT423" ? null : { people: 214, of100: 20 + (id.length % 60) } };
+  }
+
+  /** Around half of the figures lie outside what chance usually does. */
+  async usual(code, id) {
+    const usual = 30 + (id.length % 40);
+    return { ok: true, figure: { usual, low: usual - 4, high: usual + 4, where: id.length % 2 ? "outside" : "inside" } };
   }
 }
 

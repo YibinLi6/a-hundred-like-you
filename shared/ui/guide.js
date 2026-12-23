@@ -10,7 +10,7 @@
 //
 // It knows the Agents class of shared/agents and nothing else about the site.
 
-import { callsForHelp } from "../agents/urgent.js";
+import { callsForHelp } from "../agents/help.js";
 import { cutAt, endsSentence } from "./cut.js";
 import { calm, el, fill } from "./dom.js";
 import { countOnce } from "./once.js";
@@ -115,9 +115,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   /**
    * Shows guarded parts as the caption. `ways` are the buttons that belong to it, and `first` those
-   * that have to be seen before a word is read.
+   * that have to be seen before a word is read. A `whole` caption is not cut.
    */
-  function show(parts, { first = [], ways = [] } = {}) {
+  function show(parts, { first = [], ways = [], whole = false } = {}) {
     clearTimeout(slow);
     keepFocus(before, line, more);
     along.remove();
@@ -126,6 +126,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     line.hidden = false;
     shown = nodesOf(parts, { card });
     fill(before, first);
+    isWhole = whole;
     fill(more, ways);
     fit();
     why.textContent = whyOf(parts);
@@ -135,13 +136,13 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
   // one tap away. It ends with a whole sentence where that is possible. But where somebody is told to
   // call for help, every number stands there at once: on a button above, or the words are not cut.
-  let shown = [];
+  let shown = [], isWhole = false;
 
   function fit() {
     fill(line, shown);
     const help = callsForHelp(line.textContent);
-    caption.classList.toggle("in-full", help);
-    if (help && !before.firstChild) return;
+    caption.classList.toggle("in-full", isWhole || help);
+    if (isWhole || (help && !before.firstChild)) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
     if (line.scrollHeight <= most) return;
     const pieces = shown.flatMap((node) => (typeof node === "string" ? node.split(/(?<=\s)/) : [node]));
@@ -155,7 +156,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
     const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));
     if (endsSentence(words[kept.length - 1])) return fill(line, kept, rest);
-    if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:]+$/, ""));
+    if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:(]+$/, ""));
     fill(line, kept, "… ", rest);
   }
 

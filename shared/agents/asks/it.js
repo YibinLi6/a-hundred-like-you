@@ -1,0 +1,47 @@
+// What people ask in Italian. asks.js says what the lines are for, and phrases.js how they are written.
+export default {
+  quiet: "serve/servirà/aiuta/aiuterà/funziona l/una/la/questa/un operazione/intervento/protesi/ginocchio/anca/nuovo/nuova | operazione/intervento/protesi … aiuterà/servirà/cambierà",
+  training: "eserciz*/fisioterap*/fisioterapista/riabilitazione/ginnastica/allena*/lezion*/pesi/equilibrio",
+  n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
+  and: "e/ed/o",
+  wish: "voglio/vuole/vorrei/vorrebbe/piacerebbe/spero/spera/sogno/sogna/manca/tornare/poter/potere/ancora/anche | di nuovo",
+  doing: "inginocchiar*/dormire/guidare/camminare/salire/scendere/fare/piegar*/incrociare/alzar*/lavar*/prendere/avere/sentir*/essere/viaggiare/volare/nuotare/ballare/portare/mettere/mettermi/stare/togliere/togliermi",
+
+  it: "sei | siete | è lei | lei è | è un/una",
+
+  sheet: "domanda/domande per | domande da fare | cosa/che … chiedere/chiedergli/chiederle/domandare/chiedo | scriv*/prepar*/stamp* … foglio/domande/lista",
+  hospital: "mio/nostro/suo ospedale",
+
+  evidence: `cosa/qualcosa/niente/che … aiuta/aiutano/aiutato/aiutare/funziona/funzionano/migliora | @training … serve/servono/utile/utili/pena/aiuta/aiutano/funziona/funzionano | serve/servono/aiuta/aiutano/pena/utile/utili/funziona/funzionano … @training | serve/servono davvero/veramente
+    provato/dimostrato/prove/prova/studio/studi/ricerca/ricerche/sperimentazion*/scientific* | è vero che | meglio di | cosa/cos è meglio | qual è meglio/migliore | cosa posso/può/possiamo fare per | come posso/può/potrei … meglio/migliorare/imparare/allenarmi
+    lista/liste/tempi/tempo di/d attesa | scegliere/cambiare … ospedale | altro ospedale | quanti/quante … guidano/guidare/guidavano`,
+  onEvidence: "@training",
+  may: `quando posso/potrò/potrà/può/potrei/devo/dovrò/mi/si/tolgono/torno/potremo/possiamo | quanto tempo/dura/ci | quanti giorni/mesi | quante settimane/notti | è/sarebbe pericoloso/sicuro/normale/permesso/vietato/consigliabile/prudente che/se/@doing
+    posso/può/potrei/possiamo … già/ora/adesso/subito/ancora/dopo | posso/può/potrei/possiamo @doing | mi lasciano/permettono | troppo presto | cosa/che succede se | chi chiamo/chiamare | devo/dovrei/deve chiamare/preoccuparmi/avvisare`,
+  howTo: `devo/dovrei/deve/dovrebbe/bisogna/dovrò | come faccio/fa/posso/devo/si/mi/dormo/salgo/scendo/entro/aiuto/curo/pulisco/aiutarla/aiutarlo/dormire/salire/curare/vestirmi/lavarmi | cosa mi/le serve/servirà | cosa serve/devo/dovrei/faccio/fare/comprare/preparare/portare/evitare/bisogna
+    quale/che gamba/piede/posizione/lato/sedia | quali scarpe | ho/avrò/avrà/ha bisogno | chi mi/ci/la aiuta/aiuterà | me la cavo/caverò | se la caverà`,
+  onRecovery: `punti/graffette/ferita/cicatrice/medicazione/cerotto/calze/trombosi/coagulo/coaguli/anticoagulant*/iniezion*/pastigli*/antidolorific*/morfina/codeina/stitic*/stipsi/lassativ*/gonfi*/livid*/ghiaccio/cuscino/cuscini/stampell*/deambulatore/bastone/corrimano/tappet*/aspirapolvere/assicurazione/capo/dimission*/dimess*
+    vivo/vive/sono/sarò/abito/abita/sarà … sola/solo | primo/prima/primi/prime giorno/giorni/notte/notti/settimana/settimane/mese/mesi | a casa | prepar* | doccia o bagno`,
+
+  went: "com/come è/sono/e andata/andato/andate/andati/stata/stato | come va | quali/che risultati | e per/con",
+  worse: "peggio/peggiore/peggiori/meglio/migliore/migliori/buono/cattivo/bravi",
+  compare: "è/sono tanto/tanti/molto/molti/poco/pochi/normale/comune | è questo/quello tanto/molto/poco/normale | sopra/sotto la media",
+  meaning: "cosa/che significa/significano/vuol/vogliono | non lo/la capisco | non capisco | spiega/spieghi/spiegami/spiegatemi/spiegarmi",
+  wrong: "cosa/qualcosa/che … andare/va/vada/andato storto/male | complicazion*/complicanz* | quali/i/ci/che/tanti rischi/rischio/pericoli | è rischios*/pericolos* l/la/questa/operarsi | il peggio",
+  safe: "sicuro/pericoloso/rischioso/rischio per me/lei/lui/mia/mio/uno/una | alla mia/sua età",
+  behind: `solo/soltanto/appena @n | @n … non | tutto qui | gli/le/i altri/altre/restanti/rimanenti | il resto | altri/altre/restanti @n | la maggior parte/maggioranza non/… | bene o male | buono o cattivo | cattivo o buono | tanto o poco | tanti o pochi | è/sono/sembra/sembrano/mi … poco/pochi/pochissimo/pochissimi
+    così/molto/troppo/davvero/proprio poco/pochi | non è/sono molto/molti/tanto/tanti | speravo/pensavo/credevo … più/meglio/di | delus*/deludente/scoraggia*/deprim*/triste/speranza/speranze | prima dell/di operazione/intervento/operarsi | di/che prima | perché così`,
+  alike: `quanti anni avevano/hanno/avevo/aveva | che/quale età | mia/stessa/loro età | vecchi/anziani/giovani di me | come/simili/uguali me/a | somigliano/assomigliano | in che/cosa modo/senso | in cosa | chi sono/erano queste/quelle/questi/quelli/le/loro/i | uomini o donne | donne o uomini
+    come … scelti/scelte/selezionati/selezionate/scelto | in comune | erano/sono … uomini/donne/anziani/giovani | quanto me`,
+  coward: "sono/sia/è/essere/faccio … vigliacc*/codard*/stupid*/ridicol*/sciocc*/egoist*/fifon*/esagerat* | vigliacc*/codard* | sto esagerando",
+  afraid: "ho/ha/abbiamo/fa/fanno/avere/tanta/molta … paura/terrore/panico | paura di/dell/della | spaventat*/terrorizzat*/atterrit* | mi spaventa/terrorizza",
+
+  owner: `è/siete/sei/fa … nhs | chi … fatto/creato/gestisce/dietro/fa a/questo/questa | chi … il/la/questo/questa sito/pagina | chi … paga/finanzia questo/questa/tutto | vendete/vende/vendere/vendermi qualcosa/cosa/mi | mi vuole/volete vendere | è/questo … gratis/gratuito/gratuita/ufficiale/affidabile/truffa/pubblicità
+    una truffa | quanto costa questo/questa/usare | siete/è dell/di/un ospedale | cosa ci guadagnate`,
+  source: "da dove … vengono/viene/arrivano/provengono/prendete/prendi/prende | come lo sa/sai/sapete | come fate/fa a sapere/saperlo | qual/quali è/sono la/le fonte/fonti | non è possibile/può | è vero | è sicuro/attendibile questo/quel | sicuro/sicuri che",
+  guide: `@it … persona/umano/umana/robot/macchina/medico/dottore/dottoressa/infermiere/infermiera/ia/intelligenza/computer | chi sei | chi è lei | sto parlando/scrivendo con | con chi parlo/sto | parlare con … persona/medico/umano/qualcuno | c è qualcuno/una | posso fidarmi | mi posso fidare`,
+  guideAlone: "chi è | e lei/tu",
+  page: "cos/cosa è questa pagina/questo/cosa | come funziona questo/questa/tutto | a cosa serve | cosa posso/può/possiamo/si … fare qui | cosa puoi/può fare per me",
+  pageAlone: "cos è | che cos è | cos/cosa è questo/questa | che cos è questo/questa | cosa puoi/può fare | e/ma cos è questo/questa",
+  privacy: "chi può/vede/legge/leggerà vedere/leggere/quello/le/questo/i/la | chi vede/legge | privacy/riservatezza | è/sono riservato/riservati/privato/privati/anonimo/anonimi/confidenziale | conservate/salvate/condividete/vendete i/le/questi | dove vanno/va/finiscono",
+};

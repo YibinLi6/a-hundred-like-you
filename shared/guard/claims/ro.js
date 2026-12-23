@@ -32,4 +32,19 @@ export default {
   knows: "acord | spune/spun/arată/dovedește/dovedesc/confirmă/recomandă/sugerează/indică/arătat/dovedit/confirmat/descoperit/demonstrat/demonstrează",
   source: "@expert … @knows | este/e/sunt dovedit/demonstrat | este/e științific/clinic dovedit/demonstrat | conform/potrivit unui/unor/nhs/studiilor/cercetărilor/experților/medicilor",
   quiet: "nu sunt | niciun/nicio studiu/cercetare | dacă … sigură/sigur | prea puțini/puține/mulți/multe | nu toți/toate",
+  // Judgements: ../judgements.js
+  mind: "emoții/emoți*/teamă/frică/îngrijorat*/neliniști*/întrebări/îndoieli/anxio*/agitat*/nervos*/stres*",
+  fair: `nu e/este normal*/grav*/probabil* | întreb*/spune/spun/ști/știe/știu … dacă … normal*/grav* | normal* … @mind | @mind … normal* | nu ezitați/așteptați/amânați … sunați | ce/care/câte … șans*/probabilitat* | nu pot/poate/știu … șans*/probabilitat*/probabil
+    mai bine … întreb*/vorbi*/suna*/dacă | mai bine/rău decât înainte | mai bună/potrivită persoană/cale/intrare | mai bun moment/mod | bună/bun idee/întrebare/ocazie/moment`,
+  sign: "umfl*/durer*/doare/roș*/vânăt*/cald*/căldur*/amorț*/furnicăt*/rigid*/sânge*/rana/rană/rănii/cicatric*/lichid/cramp*/picior*/glezn*/mușchi*",
+  alarm: "gamb*/piept*/respir*/febr*/temperatur*/puroi/cheag*/tromb*/leșin*/tuse/tuș*/infec*/frison*/amețel*",
+  calm: "e/este/sunt/pare … normal*/obișnuit*/frecvent*/firesc/firească/natural*/inofensiv* | nimic grav/serios/rău/deosebit | trece/dispare | va trece/dispărea | nu … grav*/periculos*/îngrijor* | face parte … vindec*/recuper*",
+  soothe: `asta/aceasta/acesta e/este … normal* | perfect/complet/total/absolut/foarte normal* | nimic grav/serios | nu aveți/ai/există … griji/îngrijor*/alarm* | nimic … îngrijor* | nu e/este nevoie … suna*/medic*/doctor* | nu trebuie/aveți … suna*/medic*/doctor*/111/999
+    trece/trec/dispare/dispar/vindecă … de la sine | trece/trec/dispare … singur* | suficient/doar/numai/simplu … odihn*`,
+  odds: "șans*/probabilitat*/perspectiv*/prognostic* … excelent*/bun*/mare/mari/ridicat*/mic/mică/mici/scăzut*/slab*/favorabil* | excelent*/bun*/mare/mari/ridicat*/mică/mici/scăzut*/slab* șans*/probabilitat*/perspectiv*/prognostic* | rata de succes/reușită",
+  likely: "e/este/foarte/mai/destul/puțin probabil/probabilă/improbabil/improbabilă",
+  place: "spital*/chirurg/chirurgul/chirurgii/chirurgului/chirurgi/clinic*/echip*/medic/medicul/medicii/medici/medicului/centru/centrul/centre/secți*/asistent*/doctor*/specialist*/fizioterapeut*/nhs",
+  good: "mai bun*/slab*/prost*/proast*/rău | excelent*/superio*/inferio*/remarcabil*/renumit*/reputați*/faimos*/prestigi* | bun*/slab*/proast* rezultat*/reputați*/spital*/echip*/clinic* | rezultate* … bune/slabe/proaste | e/este/sunt … bun*/expert*/slab*",
+  than: `mai … decât media/alte/alți/alții/altele/ceilalți/celelalte/restul/majoritatea | peste/sub medie/media | unul/una/unii/unele dintre cei/cele mai | cel/cea/cei/cele mai bun* … țară/lume/regiune/Anglia | pe mâini … bune/excelente/sigure`,
+  outdo: "@people/pacienți* … mai bine/rău/repede/greu | operația/proteza/implant*/anestezia/robot* … mai bun*/sigur*/fiabil* | operația/proteza/implant*/anestezia/robot* … superio*",
 };

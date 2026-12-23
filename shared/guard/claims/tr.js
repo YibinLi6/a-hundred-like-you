@@ -25,4 +25,18 @@ export default {
   expert: "araştırma/araştırmalar/araştırmaya/araştırmacılar/çalışmalar/çalışmaya/uzmanlar/bilim/doktorlar/cerrahlar/nhs",
   source: "hemfikir/hemfikirdir/hemfikirler | @expert … katılıyor/birleşiyor | @expert … göster*/kanıtl*/söylüyor*/öneri*/doğrulu* | kanıtlanmıştır/kanıtlandı | @expert göre",
   quiet: "günlerin/gecelerin/sayfanın/günün/gecenin/haftanın/eklemin/kemiğin/hedeflerinizin/kartların/soruların yarısı/çoğu/tamamı | çok azı … yanıtladı/cevapladı",
+  // Judgements: ../judgements.js
+  mind: "gergin*/kork*/endişe*/kaygı*/heyecan*/soru/sorular*/şüphe*/tedirgin*/stres*",
+  fair: `normal değil* | normal … olup/olmadığını/mi | @mind … normal* | normal* … @mind | beklemeyin/çekinmeyin … arayın | şans*/olasılı*/ihtimal* … söyleyemem/bilemem/diyemem/söyleyemez/kaç | sormak/öğrenmek/aramak … daha iyi* | öncekinden/öncesinden/öncesine … daha iyi/kötü | en iyi … kişi/zaman/yol | iyi bir fikir/soru/fırsat/zaman | en iyi … tanır*/bilir* | iyi şanslar`,
+  sign: "şiş*/ağrı*/acı/acısı/acıyor/kızar*/kırmızı*/morar*/morluk*/sıcak*/uyuş*/karıncalan*/sertlik/tutukluk/kanam*/kan/yara/yaram*/yaranız*/yarası*/yaranın/yaralar*/sızıntı/sıvı*/kramp*/bacak*/bacağ*/ayak*/ayağ*/bilek*/kas/kaslar*",
+  alarm: "baldır*/göğüs*/göğs*/nefes*/solun*/ateş*/irin*/pıhtı*/bayıl*/öksür*/enfeksiyon*/titre* | baş dön*",
+  calm: "normal*/olağan*/doğal*/yaygın*/zararsız*/sıradan* | önemli/ciddi/tehlikeli/sorun değil*/yok | ciddi bir şey değil*/yok | geçer/geçecek/kaybolur | iyileşmenin … parçası*",
+  soothe: `bu/bunlar … normal* | gayet/tamamen/derece/çok/oldukça/kesinlikle normal* | endişelen*/kork*/merak … şey/gerek/neden yok | aramanıza/gitmenize/görünmenize/endişelenmenize … gerek yok | ciddi bir şey değil*/yok
+    kendiliğinden/kendi geç*/iyileş*/düzel*/kendine | sadece/yalnızca dinlen* | dinlen* yeter*`,
+  odds: "şans*/olasılı*/ihtimal*/beklenti*/gidişat*/prognoz* … yüksek*/iyi*/mükemmel*/düşük*/az/azdır/zayıf*/büyük*/harika*/kötü* | yüksek/iyi/büyük/düşük/zayıf/az … şans*/olasılı*/ihtimal* | başarı oran*",
+  likely: "büyük olasılıkla/ihtimalle | çok/daha/pek/oldukça olası*/muhtemel*",
+  place: "hastane*/cerrah*/klini*/ekip*/ekib*/doktor*/merkez*/hemşire*/uzman*/fizyoterapist*/servis*/nhs",
+  good: "en/daha iyi*/kötü*/başarılı*/güvenli* | mükemmel*/harika*/üstün*/seçkin*/ünlü*/saygın*/itibar* | iyi/kötü sonuç*/hastane*/cerrah*/ekip*/doktor*/ün* | sonuç* … iyi*/kötü*",
+  than: `diğer*/ortalamadan/başka* … daha iyi*/kötü*/başarılı*/güvenli* | ortalamanın üstünde*/altında*/üzerinde* | en iyi*/kötü* … biri* | ülkenin/dünyanın/bölgenin en | emin/iyi/güvenli/usta eller*`,
+  outdo: "kadın*/erkek*/hastalar*/gençler*/insanlar*/kişiler* … daha iyi/kötü/hızlı/çabuk | ameliyat*/protez*/implant*/anestezi*/robot* … daha iyi*/güvenli*/üstün*",
 };

@@ -8,6 +8,8 @@ import { catalogue, load } from "./helpers/source.mjs";
 const { isEnglish, languageOf, languagesOf } = await load("shared/agents/language.js");
 const { clauses, contentWords, findClose, findExact, findNearest, fold, withoutOpening } = await load("shared/agents/quotes.js");
 const { inShort, Words } = await load("shared/agents/words.js");
+const { learnAsks } = await load("shared/agents/asks.js");
+await learnAsks();
 
 const finder = (language = null) => Object.assign(new Words(catalogue), { language });
 
@@ -148,10 +150,13 @@ test("questions for the guide are told from wishes", () => {
   for (const [text, what] of [
     ["What should I ask the surgeon?", ["sheet"]], ["How did it go at my hospital?", ["hospital"]], ["What do I need at home in the first weeks?", ["recovery"]],
     ["What helps?", ["evidence"]], ["Is that a lot?", ["compare"]], ["What does that mean?", ["meaning"]], ["my hospital told me nothing, I want to walk again and do the shopping", []], ["I want to walk again", []],
+    ["What helps with kneeling, and what do I need in the first weeks at home?", ["recovery", "evidence"]],
+    ["When can I drive, and does physio help?", ["recovery", "evidence"]],
+    ["How do I start the exercises?", ["evidence"]],
   ]) assert.deepEqual(words.asksFor(text), what, text);
   for (const text of ["Should I have it done?", "Is it worth it?", "Will a new hip change that?", "What would you do?"]) assert.equal(words.isAboutTheChoice(text), true, text);
   for (const text of ["What should I ask?", "What will help after the operation?", "Can you recommend a tractor?", "I want to walk"]) assert.equal(words.isAboutTheChoice(text), false, text);
-  for (const text of ["Who sees what I tap?", "Is this private?", "¿Quién ve lo que escribo?", "Wer sieht das?", "谁能看到我写的？"]) assert.equal(words.asksAboutPrivacy(text), true, text);
+  for (const text of ["Who sees what I tap?", "Is this private?", "¿Quién ve lo que escribo?", "Wer sieht das?", "谁能看到我写的？"]) assert.equal(finder().asks("privacy", text), true, text);
   for (const text of ["How many people die?", "¿Cuántas personas mueren?", "Can the anaesthetic kill me? What about the anaesthetic?", "会死吗？"]) assert.equal(words.asksAboutDying(text), true, text);
   assert.equal(words.asksAboutDying("I'm dying to dance again, I have waited for so very long now and I can't wait"), false, "no question");
 });

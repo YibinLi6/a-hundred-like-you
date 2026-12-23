@@ -16,7 +16,7 @@ function canvas(place, draw) {
   let drawn = 0;
   const paint = () => {
     const width = place.clientWidth, height = place.clientHeight, fine = Math.min(2, devicePixelRatio || 1);
-    if (!width || drawn === width * fine) return;
+    if (!width || !height || drawn === width * fine) return;
     drawn = width * fine;
     surface.width = Math.round(width * fine);
     surface.height = Math.round(height * fine);

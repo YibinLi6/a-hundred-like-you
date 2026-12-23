@@ -322,7 +322,7 @@ call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `
 - `kind` is one of `randomised trial`, `review`, `comparison without random groups`,
   `study without comparison`, `official advice`, `not tested yet`. `strength` names a trial only where
   groups were drawn by lot, and a title gives credit only then, too.
-- `people` is a whole number, 0 when nobody has been in a fair test, null for official advice. `treated`
+- `people` is a whole number, 0 when nobody has been in a proper test, null for official advice. `treated`
   (optional, only where a lot decided) is how many of them were to get what was tested.
 - `goals: []` means that a card fits every goal. `topics` (optional) are further words the search looks at.
 

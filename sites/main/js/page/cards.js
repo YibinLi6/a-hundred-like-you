@@ -2,7 +2,7 @@
 // the first weeks. The page picks by goal. When the guide has asked a desk, its choice comes first.
 
 import { findCards } from "../../agents/cards.js";
-import { callsForHelp } from "../../agents/urgent.js";
+import { callsForHelp } from "../../agents/help.js";
 import { el, fill, number } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
 import { NARROW } from "./narrow.js";

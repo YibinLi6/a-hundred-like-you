@@ -2,8 +2,8 @@
 // such as /rrf/.
 
 import { Agents } from "../agents/agents.js";
-import { isAdvice, notOurs } from "../agents/no-advice.js";
-import { aboutDesk, asksAboutPeople, openOutcome, outcomeAction, questionsFor, sayNone } from "./outcome.js";
+import { isAdvice, notHarmless, notOurs } from "../agents/no-advice.js";
+import { aboutDesk, asksAboutPeople, NO_VERDICT, openOutcome, outcomeAction, questionsFor, sayNone } from "./outcome.js";
 
 const ALL = "A Hundred Like You";
 const NOT_LOADED = "The part of this desk that reads your words could not be loaded. Check your connection, then load the page again.";
@@ -42,7 +42,7 @@ export class OutcomeDesk extends Agents {
       known: { desk: () => known },
       // Small models say that they have no figures, and do not look.
       insist: { desk: (used, said) => (said && !used.size && asksAboutPeople(desk.outcome, asked) ? { tool: "website_how_did_it_go", input: { about: asked } } : null) },
-      instead: { desk: (said) => (isAdvice(said, { asked: desk.outcome.words.isAboutTheChoice(asked), language: desk.language?.code, visitorText: desk.typed }) ? notOurs(aboutDesk(desk.outcome), desk.language) : null) },
+      instead: { desk: (said, { isStruck }) => desk.#instead(said, { isStruck, asked }) },
       guardData: () => ({ cards: desk.references, visitorText: desk.typed, names: desk.outcome.catalogue.questions.map(({ name }) => name) }),
     });
     desk.#main = main;
@@ -95,10 +95,18 @@ export class OutcomeDesk extends Agents {
     this.#asking?.abort(new DOMException("Stopped by the visitor", "AbortError"));
   }
 
+  // What the desk says instead of what it may never say, or null.
+  #instead(said, { isStruck, asked }) {
+    if (isStruck("calm")) return notHarmless(this.language?.code);
+    if (isStruck("praise")) return NO_VERDICT;
+    const isOurs = !isAdvice(said, { asked: this.outcome.words.isAboutTheChoice(asked), language: this.language?.code, visitorText: this.typed });
+    return isOurs ? null : notOurs(aboutDesk(this.outcome), this.language);
+  }
+
   // What the desk says without an AI, or null. Asked twice about one message, it says the same: when an
   // AI fails halfway, nobody should have to decide again what may be sent.
   #byItself(typed) {
-    this.#said ??= (async () => this.#aboutItself(typed) ?? this.#aboutSome(typed))();
+    this.#said ??= this.outcome.words.learn(typed).then(() => this.#aboutItself(typed) ?? this.#aboutSome(typed));
     return this.#said;
   }
 

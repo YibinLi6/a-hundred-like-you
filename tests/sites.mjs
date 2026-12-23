@@ -13,10 +13,13 @@ const folderOf = (region) => `desks-${region}`;
 /**
  * Builds and serves them.
  *
+ * :param before: called with their addresses before they are built. It returns more addresses that the
+ *   build needs, such as { relay }
+ * :param after: called with the folder they are in and their addresses once they are built
  * :return: { origins, start(name), stop(name), close() }, with the names of the folders that the build
  *   makes: stop("desks-london") lets the desks of London fall silent
  */
-export async function openSites() {
+export async function openSites({ before = async () => ({}), after = async () => {} } = {}) {
   const home = await mkdtemp(path.join(tmpdir(), "hundred-")), out = path.join(home, "sites"), servers = new Map(), at = {};
   const start = async (name) => {
     const server = await serveSite(path.join(out, name), at[name] ? Number(new URL(at[name]).port) : 0);
@@ -37,8 +40,9 @@ export async function openSites() {
     // They are served before there is anything to serve, because their addresses belong into the pages.
     for (const name of ["main", "evidence", "recovery", ...REGIONS.map(({ id }) => folderOf(id))]) await start(name);
     const origins = { main: at.main, evidence: at.evidence, recovery: at.recovery, desks: Object.fromEntries(REGIONS.map(({ id }) => [id, at[folderOf(id)]])) };
-    const { problems } = await build({ origins, out });
+    const { problems } = await build({ origins: { ...origins, ...await before(origins) }, out });
     if (problems.length > 0) throw new Error(`The sites could not be built.\n${problems.join("\n")}`);
+    await after(out, origins);
     return { origins, start, stop, close };
   } catch (error) {
     await close(); // an open server would keep the tests from ending
