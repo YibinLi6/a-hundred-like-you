@@ -103,7 +103,7 @@ export function pain(page) {
     // Once the picture shows people with the same pain, the sentence that says so has the other answers behind it.
     question.hidden = likeYou && said.fromParts.some(({ trait }) => trait === "now");
     fill(ask, about.nowQuestion);
-    fill(then, forWhom(`Then these are people who started out like you. ${SAY.promise}`, page.whose));
+    fill(then, forWhom(`Then these are people who started out like you. ${SAY.stays}`, page.whose));
     fill(degrees, about.answers.map((label, i) => {
       const level = about.levels[i];
       return el("button", { class: "btn small line", type: "button", "aria-pressed": String(visit.tapped(name) === level), onClick: () => tell(name, level) }, label);

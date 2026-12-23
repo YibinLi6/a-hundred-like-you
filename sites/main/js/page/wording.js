@@ -54,7 +54,7 @@ export function everyText(said, change) {
 
 /**
  * Our sentences speak of "people like you". To somebody who asks for their mum they say "people like
- * your mum". What the visitor said or types is still what they said.
+ * your mum". What the visitor said is still what they said.
  *
  * :param said: a sentence, or anything with sentences in it, such as what sayAnswer() gave
  * :param whose: "mum", or null when the visitor asks for themselves (see whose.js)
@@ -62,7 +62,7 @@ export function everyText(said, change) {
 export function forWhom(said, whose) {
   if (!whose) return said;
   return everyText(said, (text) => text
-    .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`).replace(/\byou(?:rself)?\b(?! (?:said|type)\b)/g, `your ${whose}`));
+    .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`).replace(/\byou\b(?! said\b)/g, `your ${whose}`));
 }
 
 /** The same sentences on the sheet, where the visitor speaks: "people like me", "people like my mum". */
@@ -96,6 +96,9 @@ export function fromMe(text, whose) {
 
 /** What the page says in more than one place. */
 export const SAY = {
+  /** At every question about the visitor. */
+  stays: "Your answer stays on this page.",
+  /** Everywhere else. */
   promise: "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.",
   forecast: "These are other people's results, not a forecast for me.",
   risks: "What is my own risk of these?",
