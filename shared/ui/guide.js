@@ -120,22 +120,22 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     doing.hidden = true;
     line.hidden = false;
     shown = nodesOf(parts, { card });
+    fill(more, ways);
     fit();
     why.textContent = whyOf(parts);
     why.hidden = !why.textContent;
-    fill(more, ways);
   }
 
   // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
   // one tap away. It ends with a whole sentence where that is possible. But where somebody is told to
-  // call for help, every number stands there at once.
+  // call for help, every number stands there at once: on a button below, or the words are not cut.
   let shown = [];
 
   function fit() {
     fill(line, shown);
     const help = callsForHelp(line.textContent);
     caption.classList.toggle("in-full", help);
-    if (help) return;
+    if (help && !more.querySelector('a[href^="tel:"]')) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
     if (line.scrollHeight <= most) return;
     const pieces = shown.flatMap((node) => (typeof node === "string" ? node.split(/(?<=\s)/) : [node]));
