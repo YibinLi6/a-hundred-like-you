@@ -102,6 +102,8 @@ export function movement(world) {
     for (const [width, height] of [[1440, 900], [390, 844]]) {
       const page = await openPage(t, world.sites, { ...EXAMPLE, width, height, still: false, before: watchPaints });
       await answered(page);
+      await page.locator("#guide .offer").waitFor(); // it takes room from the page, and on a phone the switch is half behind it
+      await page.locator("#answer .switch").scrollIntoViewIfNeeded();
       await untilStill(page);
       const places = () => Promise.all(["#answer .switch", "#answer .stand"].map((part) => boxes(page, part)));
       const before = await places(), title = await titleOf(page);

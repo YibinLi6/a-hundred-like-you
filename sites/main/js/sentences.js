@@ -21,6 +21,13 @@ const learnt = new LanguageFiles(english, (code) => import(`./languages/${code}.
 /** Loads the sentences for a language, if there are any: "es" or null, from Words.language. */
 export const learn = (code) => learnt.learn([code]);
 
+/** A site from siteOf() in partners.js, with the name that a caption in this language gives it. */
+export function named(site, code) {
+  const { desks } = sentencesIn(code);
+  const short = site.kind === "hospital" ? desks.hospital(site.place) : desks[site.kind];
+  return short ? { ...site, short } : site;
+}
+
 /** Whether the sentences of a language are here. */
 export const speaks = (code) => learnt.get(code) !== undefined;
 
@@ -74,18 +81,19 @@ export function sentencesIn(code) {
      * What became of the others, and for how many it was better than before the operation: the answer
      * to "Only 12?".
      *
-     * :param people: what Visit.beyond returned, for the page alone. Then nobody is named of whom
-     *   there are none. Without it all groups are
+     * :param people: what Visit.beyond returned, for the page alone. Then a group with nobody in it is
+     *   left out, but that nobody did worse than before is said. Without it all groups are named
      */
     behind: (question, people = null) => {
       const say = own.could(question) ? own : english;
       const texts = say.others(question);
-      const named = (pairs) => pairs.filter(([what]) => !people || people[what]?.people > 0).map(([what, text]) => text.replace("{n}", `[${what}:${question.id}]`));
-      const others = named(texts.map((text, i) => [i === texts.length - 1 ? "rest" : "partly", text]));
+      const groups = (pairs) => pairs.filter(([what]) => !people || people[what]?.people > 0).map(([what, text]) => text.replace("{n}", `[${what}:${question.id}]`));
+      const others = groups(texts.map((text, i) => [i === texts.length - 1 ? "rest" : "partly", text]));
       if (!question.traits.includes("now") || (people && !people.same)) return others.length ? inOne(others) : "";
-      const [better, same, worse, onlySame] = say.thanBefore;
+      const [better, same, worse, onlySame, noneWorse] = say.thanBefore;
       const hasBetter = !people || people.better.people > 0;
-      const change = named([["better", better], ["same", hasBetter ? same : onlySame], ["worse", worse]]);
+      const change = groups([["better", better], ["same", hasBetter ? same : onlySame], ["worse", worse]]);
+      if (people && !people.worse.people) change.push(noneWorse);
       return joined([others, change].filter((clauses) => clauses.length).map(inOne));
     },
 

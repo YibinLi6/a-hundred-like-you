@@ -91,7 +91,7 @@ export function captionOf(text, asked = "", most = SENTENCES) {
 }
 
 /** Puts sentences next to each other. Chinese has no space between them. */
-export const joined = (sentences) => sentences.reduce((text, next) => `${text}${/[。！？]["”’»)\]]*$/u.test(text) || !text ? "" : " "}${next}`, "");
+export const joined = (sentences) => sentences.reduce((text, next) => `${text}${/[。！？：]["”’»)\]]*$/u.test(text) || !text || !next ? "" : " "}${next}`, "");
 
 /**
  * The first sentences of a report of our own. The title of a card can be a question and its

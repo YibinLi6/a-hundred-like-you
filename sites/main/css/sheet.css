@@ -14,7 +14,7 @@
 .paper { --u: 1rem; --close: 0; --label: calc(8.5 * var(--u)); --gap: calc(1.5 * var(--u)); --ink: #000; --ground: #FFF; --ring: #000; padding: 3.25rem 3.5rem 3rem; background: #FFF; color: #000; font-size: calc(1.3125 * var(--u)); line-height: calc(1.4 - .1 * var(--close)); }
 .paper p { margin-top: calc((.4 - .15 * var(--close)) * var(--u)); }
 .paper header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
-.paper header p { text-align: end; }
+.paper header p { flex: none; text-align: end; white-space: nowrap; } /* Safari breaks "pretty" lines that fit */
 .paper .note { margin: 0 0 calc(1 * var(--u)); font-weight: 700; }
 .paper h1 { font-size: calc(3 * var(--u)); line-height: .95; letter-spacing: -.03em; }
 .paper h1:focus { outline: none; }
@@ -86,7 +86,7 @@
 @media screen and (max-width: 40rem) {
   .do .btn { padding-inline: 1.25rem; }
   .table .paper header { display: block; }
-  .table .paper header p { margin-top: .6rem; text-align: start; }
+  .table .paper header p { margin-top: .6rem; text-align: start; white-space: normal; }
   .table .paper h1 { font-size: min(2.5rem, 13.5vw); }
   .table .goals, .table .goals > section, .table .all { display: block; }
   .table .goals .deep { display: block; width: 100%; }
