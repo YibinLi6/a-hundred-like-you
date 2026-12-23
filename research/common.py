@@ -19,8 +19,9 @@ RAW = ROOT / "data" / "raw"
 RESULTS = Path(os.environ.get("RESEARCH_RESULTS", HERE / "results"))
 CATALOGUE = Path(os.environ.get("RESEARCH_CATALOGUE", ROOT / "shared" / "catalogue" / "catalogue.json"))
 
-CHOSEN_ON, TESTED_ON = "2022/23", "2023/24"
-YEARS = {CHOSEN_ON: "2223", TESTED_ON: "2324"}
+CHOSEN_ON, TESTED_ON, UNSEEN = "2022/23", "2023/24", "2024/25"
+YEARS = {CHOSEN_ON: "2223", TESTED_ON: "2324", UNSEEN: "2425"}
+COUNTED = (CHOSEN_ON, TESTED_ON)  # the years behind the figures on the page
 MINIMUM = 100  # the page starts at the narrowest group with at least this many people
 OFFERED = 30  # and never offers a group smaller than this
 DRAWS = 2000  # how often whole hospitals are drawn again to see how sure a result is
@@ -53,20 +54,21 @@ def question(question_id):
 
 def missing_records():
     """The files of data/raw that are not there yet."""
-    return [file for joint in ("knee", "hip") for short in YEARS.values()
-            if not (file := RAW / f"{joint}{short}.csv").exists()]
+    return [file for joint in ("knee", "hip") for year in COUNTED
+            if not (file := RAW / f"{joint}{YEARS[year]}.csv").exists()]
 
 
-def read_raw(joint):
-    """Both years as published: every row, every column, as text."""
-    parts = [pd.read_csv(RAW / f"{joint}{short}.csv", dtype=str, keep_default_na=False) for short in YEARS.values()]
+def read_raw(joint, years=COUNTED):
+    """These years as published: every row, every column, as text."""
+    parts = [pd.read_csv(RAW / f"{joint}{YEARS[year]}.csv", dtype=str, keep_default_na=False).assign(Year=year)
+             for year in years]
     return pd.concat(parts, ignore_index=True)
 
 
 @lru_cache
-def records(joint):
-    """First-time operations, both years, every hospital."""
-    rows, raw = catalogue()["rows"], read_raw(joint)
+def records(joint, years=COUNTED):
+    """First-time operations in these years, at every hospital."""
+    rows, raw = catalogue()["rows"], read_raw(joint, years)
     return raw[raw[rows["column"]].isin(rows["keep"])].reset_index(drop=True)
 
 
@@ -83,9 +85,9 @@ def left_out(desks, question):
     return desks.str.startswith(prefixes) if prefixes else pd.Series(False, index=desks.index)
 
 
-def answered(question):
+def answered(question, years=COUNTED):
     """The rows that count for a question, and whether each one is a yes for the headline."""
-    rows = records(question["joint"])
+    rows = records(question["joint"], years)
     rows = rows[rows[question["after"]].isin(question["levels"]) & ~left_out(rows["Provider Code"], question)]
     return rows, rows[question["after"]].isin(question["counted"]).to_numpy()
 
@@ -219,9 +221,9 @@ def interval(draws, digits=1):
 def workers():
     """One set of helper processes for the whole run, so that each reads the records only once.
 
-    Eight at most: each needs about 200 MB, and more would hardly be faster.
+    Six at most: each needs about 300 MB, and more would hardly be faster.
     """
-    return ProcessPoolExecutor(max_workers=min(8, max(2, (os.cpu_count() or 4) - 2)))
+    return ProcessPoolExecutor(max_workers=min(6, max(2, (os.cpu_count() or 4) - 2)))
 
 
 def in_parallel(function, items):

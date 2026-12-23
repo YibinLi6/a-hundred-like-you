@@ -16,7 +16,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_predict
 
 from against_model import everything_known
-from common import (CHOSEN_ON, DRAWS, OFFERED, REGIONS, OneLine, answered, codes, in_parallel, match, points, questions,
+from common import (CHOSEN_ON, COUNTED, DRAWS, OFFERED, REGIONS, OneLine, answered, codes, in_parallel, match, points, questions,
                     write)
 from faults import DIFFERENT_PATTERN, doubtful
 
@@ -108,7 +108,7 @@ def study(question):
     coded = codes(rows, order, question)
     shown, _, _ = match(coded, outcome, coded, order, leave_one_out=True)
 
-    known = everything_known(question["joint"])[0].loc[rows.index]
+    known = everything_known(question["joint"], COUNTED, COUNTED)[0].loc[rows.index]
     known = known.drop(columns=[f"Region_{region}" for region in REGIONS.values()])
     model = LogisticRegression(C=0.03, max_iter=2000)
     full = cross_val_predict(model, known.to_numpy(), outcome, cv=5, method="predict_proba")[:, 1]

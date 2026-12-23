@@ -65,7 +65,7 @@ def gaps(rows):
 
 
 def study(question):
-    rows, yes = answered(question)
+    rows, yes = answered(question, (CHOSEN_ON, TESTED_ON))
     outcome = yes.astype(float)
     first = (rows["Year"] == CHOSEN_ON).to_numpy()
     traits = candidates(question)

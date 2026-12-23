@@ -8,7 +8,7 @@ of replies. For each we ask whether people did better or worse than others who s
 import numpy as np
 import pandas as pd
 
-from common import (CHOSEN_ON, OFFERED, TESTED_ON, YEARS, answered, by_hospital, codes, in_parallel, interval, match,
+from common import (CHOSEN_ON, COUNTED, OFFERED, TESTED_ON, answered, by_hospital, codes, in_parallel, interval, match,
                     points, questions, records, resample_hospitals, write)
 from faults import DIFFERENT_PATTERN, doubtful
 from quality import coverage, participation
@@ -45,7 +45,7 @@ def by_replies(gap):
     """Hospitals in four groups by how many of the people operated on there are in the records."""
     places = []
     for joint in JOINTS:
-        for year in YEARS:
+        for year in COUNTED:
             rows = records(joint)
             use = (rows["Year"] == year) & ~rows["Provider Code"].isin(DIFFERENT_PATTERN) & gap[joint].notna()
             place = gap[joint][use].groupby(rows["Provider Code"][use]).agg(["mean", "size"])
@@ -82,9 +82,9 @@ def main():
              - compared(gap[j], j, records(j)["Year"] == CHOSEN_ON)["points"] for j in JOINTS}
     replies = by_replies(gap)
 
-    total = lambda key, years=YEARS: sum(cover[f"{j}, {y}"][key] for j in JOINTS for y in years)
-    seen = {y: total("rows_in_the_records", [y]) / total("operated", [y]) for y in YEARS}
-    returned = {y: total("returned_it", [y]) / total("sent_the_second_form", [y]) for y in YEARS}
+    total = lambda key, years=COUNTED: sum(cover[f"{j}, {y}"][key] for j in JOINTS for y in years)
+    seen = {y: total("rows_in_the_records", [y]) / total("operated", [y]) for y in COUNTED}
+    returned = {y: total("returned_it", [y]) / total("sent_the_second_form", [y]) for y in COUNTED}
     unseen = 1 - total("rows_in_the_records") / total("operated")
     slope = replies["points_for_10_more_in_100"]
 
@@ -118,7 +118,7 @@ def main():
         had_help_with_the_first_form=helped_before,
         hospitals_with_more_and_fewer_replies=replies,
         change_from_one_year_to_the_next={
-            "returned_of_100_asked": {y: points(returned[y]) for y in YEARS},
+            "returned_of_100_asked": {y: points(returned[y]) for y in COUNTED},
             "points": {j: round(v, 1) for j, v in later.items()}},
         what_if={"of_100_operated_we_do_not_see": points(unseen, 0),
                  "if_they_did_this_many_points_worse": [5, 10, 20],

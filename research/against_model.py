@@ -11,8 +11,11 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression, LogisticRegressionCV
 
-from common import (CHOSEN_ON, REGIONS, answered, by_hospital, codes, in_parallel, interval, label, listed, match,
-                    pick, points, questions, records, regions, resample_hospitals, trait_bins, write)
+from common import (CHOSEN_ON, REGIONS, TESTED_ON, answered, by_hospital, codes, in_parallel, interval, label, listed,
+                    match, pick, points, questions, records, regions, resample_hospitals, trait_bins, write)
+
+# scikit-learn announces what later versions will change. We use the version in requirements.txt.
+warnings.filterwarnings("ignore", category=FutureWarning, module="sklearn")
 
 CONDITIONS = ["Arthritis", "Heart Disease", "High Bp", "Stroke", "Circulation", "Lung Disease", "Diabetes",
               "Kidney Disease", "Nervous System", "Liver Disease", "Cancer", "Depression"]
@@ -22,9 +25,12 @@ ABOUT_PERSON = ["Pre-Op Q Mobility", "Pre-Op Q Self-Care", "Pre-Op Q Activity", 
 
 
 @lru_cache
-def everything_known(joint):
-    """All that was known before the operation: as yes/no columns, and as plain numbers."""
-    rows = records(joint)
+def everything_known(joint, years, taught_by):
+    """All that was known before the operation in these years: as yes/no columns, and as plain numbers.
+
+    Whoever left out their general health gets the average of the years that a model is taught by.
+    """
+    rows = records(joint, years)
     items = [c for c in rows if c.startswith(f"{joint.title()} Replacement Pre-Op Q") and not c.endswith("Score")]
     choices = rows[items + ABOUT_PERSON + ["Gender"]].copy()
     # Very few people are under 50 or over 90, so they join the next band.
@@ -34,7 +40,8 @@ def everything_known(joint):
     health = pd.to_numeric(rows["Pre-Op Q EQ VAS"], errors="coerce").where(lambda s: s <= 100)
 
     switches = pd.get_dummies(choices, dtype=float).join(ticked)
-    switches["health"], switches["health missing"] = (health.fillna(health.mean()) / 100, health.isna().astype(float))
+    average = health[rows["Year"].isin(taught_by)].mean()
+    switches["health"], switches["health missing"] = (health.fillna(average) / 100, health.isna().astype(float))
 
     numbers = choices.drop(columns=["Age", "Region"]).apply(pd.to_numeric, errors="coerce").replace(9, np.nan).join(ticked)
     numbers["Age"] = pd.to_numeric(choices["Age"].str[:2], errors="coerce")
@@ -44,26 +51,32 @@ def everything_known(joint):
     return switches, numbers
 
 
+def full_models(question, taught_by, tested_on):
+    """Teach two full models with some years. Return what they would tell everybody in another year."""
+    years = (*taught_by, tested_on)
+    rows, outcome = answered(question, years)
+    first = rows["Year"].isin(taught_by).to_numpy()
+    switches, numbers = (known.loc[rows.index].to_numpy()
+                         for known in everything_known(question["joint"], years, taught_by))
+    linear = LogisticRegressionCV(Cs=[0.003, 0.01, 0.03, 0.1, 0.3], cv=4, scoring="neg_brier_score", max_iter=2000)
+    trees = HistGradientBoostingClassifier(learning_rate=0.04, max_iter=500, max_leaf_nodes=8, min_samples_leaf=80,
+                                           l2_regularization=10, early_stopping=True, random_state=0)
+    return {name: model.fit(known[first], outcome[first]).predict_proba(known[~first])[:, 1]
+            for name, model, known in (("logistic regression", linear, switches), ("boosted trees", trees, numbers))}
+
+
 def study(question):
-    warnings.filterwarnings("ignore")
-    rows, yes = answered(question)
+    rows, yes = answered(question, (CHOSEN_ON, TESTED_ON))
     outcome, first = yes.astype(float), (rows["Year"] == CHOSEN_ON).to_numpy()
     learn, truth, order = outcome[first], outcome[~first], question["traits"]
     average = np.full(len(truth), learn.mean())
     coded = codes(rows, order, question)
     share = {"ours": match(pick(coded, first), learn, pick(coded, ~first), order)[0] if order else average}
-
-    switches, numbers = (table.loc[rows.index].to_numpy() for table in everything_known(question["joint"]))
-
     if order:
         same = np.column_stack([np.eye(len(trait_bins(t)))[coded[t]] for t in order])
         model = LogisticRegression(C=1.0, max_iter=2000).fit(same[first], learn)
         share["same three answers"] = model.predict_proba(same[~first])[:, 1]
-    model = LogisticRegressionCV(Cs=[0.003, 0.01, 0.03, 0.1, 0.3], cv=4, scoring="neg_brier_score", max_iter=2000)
-    share["logistic regression"] = model.fit(switches[first], learn).predict_proba(switches[~first])[:, 1]
-    model = HistGradientBoostingClassifier(learning_rate=0.04, max_iter=500, max_leaf_nodes=8, min_samples_leaf=80,
-                                           l2_regularization=10, early_stopping=True, random_state=0)
-    share["boosted trees"] = model.fit(numbers[first], learn).predict_proba(numbers[~first])[:, 1]
+    share |= full_models(question, (CHOSEN_ON,), TESTED_ON)
 
     names = list(share)
     losses = np.column_stack([(truth - average) ** 2] + [(truth - share[n]) ** 2 for n in names])

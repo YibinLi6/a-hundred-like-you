@@ -6,7 +6,7 @@ import pandas as pd
 
 import fault_evidence
 import misread
-from common import (CHOSEN_ON, HERE, TESTED_ON, YEARS, answered, by_hospital, codes, in_parallel, interval, label,
+from common import (CHOSEN_ON, COUNTED, HERE, TESTED_ON, YEARS, answered, by_hospital, codes, in_parallel, interval, label,
                     match, pick, points, questions, read_raw, records, resample_hospitals, write)
 from faults import DIFFERENT_PATTERN, FAULTS
 from find_faults import FEWEST_FORMS, hits, joint_answers, swaps
@@ -22,7 +22,7 @@ def rows_used():
     for joint in JOINTS:
         raw = read_raw(joint)
         found[joint] = {}
-        for year in YEARS:
+        for year in COUNTED:
             rows = raw[raw["Year"] == year]
             first = rows[rows["Revision Flag"] == "0"]
             found[joint][year] = {"all_rows": len(rows), "first_time": len(first), "repeat_operations": len(rows) - len(first),
@@ -81,7 +81,7 @@ def coverage():
     """From everyone operated on to the rows we count. The first four numbers are NHS England's own."""
     found = {}
     for joint in JOINTS:
-        for year in YEARS:
+        for year in COUNTED:
             england = participation(year).loc["England"]
             column = lambda name: int(england[f"Primary {joint.title()} Replacement - {name}"])
             operated = column("Total HES Procedures")
@@ -181,7 +181,7 @@ def main():
     not_done = [f"{f['name']} at {f['where']}" for f in faults if not f["left_out_by_the_page"]]
     operations = {joint: sum(y["first_time"] for y in used[joint].values()) for joint in JOINTS}
     share = {year: 100 * sum(cover[f"{j}, {year}"]["rows_in_the_records"] for j in JOINTS)
-             / sum(cover[f"{j}, {year}"]["operated"] for j in JOINTS) for year in YEARS}
+             / sum(cover[f"{j}, {year}"]["operated"] for j in JOINTS) for year in COUNTED}
 
     return write(
         "quality",

@@ -8,7 +8,7 @@ import json
 
 import pandas as pd
 
-from common import ROOT, TESTED_ON, YEARS, listed, read_raw, result, table, write_page
+from common import COUNTED, ROOT, TESTED_ON, YEARS, listed, read_raw, result, table, write_page
 from faults import FAULTS
 from find_faults import ITEMS
 
@@ -56,7 +56,7 @@ def published_files():
     files = {}
     for joint in JOINTS:
         rows = read_raw(joint).rename(columns=lambda column: column.replace(f"{joint.title()} Replacement ", "… "))
-        files.update({(joint, year): rows[rows["Year"] == year] for year in YEARS})
+        files.update({(joint, year): rows[rows["Year"] == year] for year in COUNTED})
     return files
 
 
