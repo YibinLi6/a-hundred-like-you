@@ -162,13 +162,13 @@ test("no two stylesheets mean different things by one class", () => {
 });
 
 /** Classes of the shared stylesheet that a site puts on elements of its own, and may place as it likes. */
-const FOR_SITES = /^(btn|line|skip|top|strip|t-[a-z]+)$/;
+const FOR_SITES = /^(btn|line|words|skip|top|strip|t-[a-z]+)$/;
 
-test("no partner site's stylesheet reaches the insides of a shared panel by accident", async () => {
-  const inside = new Set(scripts.filter(({ folder }) => folder === "ui").flatMap(({ text }) => [...text.matchAll(/class: [`"]([^`"$]+)/g)].flatMap(([, names]) => names.trim().split(/\s+/)))
+test("no site's stylesheet reaches the insides of a shared panel by accident", async () => {
+  const inside = new Set(scripts.filter(({ folder }) => folder === "ui").flatMap(({ text }) => [...text.matchAll(/(?:class: |classList\.\w+\()[`"]([^`"$]+)/g)].flatMap(([, names]) => names.trim().split(/\s+/)))
     .filter((name) => !FOR_SITES.test(name)));
   assert.ok(inside.size > 30);
-  for (const site of ["evidence", "recovery", "desk"]) {
+  for (const site of ["main", "evidence", "recovery", "desk"]) {
     for (const { name, text } of await filesIn(".css", ["sites", site, "css"])) {
       for (const [, selectors] of bare(text).matchAll(/(?:^|[{}])\s*([^{}@]+)\{/g)) {
         for (const selector of selectors.split(",")) {

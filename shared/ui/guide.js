@@ -75,7 +75,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const spoken = el("div", { class: "ears", role: "log", "aria-label": say.who.guide });
   element.classList.add("guide", "floor");
   element.tabIndex = -1; // see keepFocus
-  asks?.classList.add("asks");
+  asks?.classList.add("guide-asks");
   fill(element, head, caption, form, asks, spoken);
   countOnce(element);
 
