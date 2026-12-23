@@ -148,7 +148,8 @@ export function tints(who, { wear, ground, quiet, accent, ink = "#1D1B2E", dark 
   return {
     ground, skin: own(who.skin), hair: own(who.hairColour), top: a, bottom: b, inner: c, trim: d, hat: wrapped ? cloth : d,
     shoe: dark, stocking: who.bare ? own(who.skin) : dark, line: dark, lens: light,
-    quiet, accent, seat, leaf, bloom, tool, white: light, steel: own("#DDE3E8"), crust: own("#C98544"), glass: own("#DCEBF5"), pole: own("#F9C22E"), sponge: own("#F9C22E"),
+    // Print in a newspaper and the like has the tone of the others too. On paper they are empty, so it takes a grey.
+    quiet: mono ? "#CDCDCD" : quiet, accent, seat, leaf, bloom, tool, white: light, steel: own("#DDE3E8"), crust: own("#C98544"), glass: own("#DCEBF5"), pole: own("#F9C22E"), sponge: own("#F9C22E"),
     blanket: bright, tub: bright, pattern: d,
   };
 }
