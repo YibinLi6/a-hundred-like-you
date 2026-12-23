@@ -97,6 +97,7 @@ export function openVoice(page, { base, saved = null }) {
   const asked = mountAsked(document.getElementById("asked"), {
     agents,
     words: ASKED,
+    card,
     desks: {
       count: () => desksIn(page.asked()), regions: () => page.asked({ withNames: true }),
       about: (regions) => aboutDesks(regions, desksIn(visit.count.regions)),

@@ -4,6 +4,7 @@
 import { describeGroup } from "../../count/groups.js";
 import { sayFigure, sayPeople } from "../../count/say.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
+import { NARROW } from "./narrow.js";
 import { aboutAge, aboutTrying, sayAge } from "./notes.js";
 import { forWhom } from "./wording.js";
 
@@ -27,7 +28,11 @@ export function limits(page) {
   const first = el("ul", { class: "ruled" });
   const rest = el("ul", { class: "ruled" });
   const groups = el("ul", { class: "groups" });
-  const wider = el("div", {}, el("h3", { class: "t-label" }, "The same question for wider groups"), groups);
+  const wider = el("div");
+  const WIDER = "The same question for wider groups";
+  const fold = () => fill(wider, NARROW.matches ? el("details", {}, el("summary", { class: "words" }, WIDER), groups) : [el("h3", { class: "t-label" }, WIDER), groups]);
+  NARROW.addEventListener("change", fold);
+  fold();
   const element = el("section", { class: "part pair", id: "limits" },
     el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, "How sure is this?")),
     el("div", {}, range, el("p", {}, "This is about chance only, not about who answered."), first,

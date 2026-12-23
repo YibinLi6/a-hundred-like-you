@@ -1,15 +1,16 @@
 import { readFileSync } from "node:fs";
 
 const file = readFileSync(new URL("origins.json", import.meta.url), "utf8");
-const { account, ...sets } = JSON.parse(file);
+const { account, source, ...sets } = JSON.parse(file);
 
 /**
  * Our twelve web addresses: { main, evidence, recovery, desks: { "north-east": ... } }.
- * `relay` is the address of our free AI allowance, where there is one.
+ * `relay` is the address of our free AI allowance, and `source` that of our public repository, without a
+ * slash at its end. Each is left out until there is one.
  */
 export function originsOf(env) {
   if (!sets[env]) throw new Error(`There is no set of addresses called "${env}". There are: ${Object.keys(sets).join(", ")}.`);
-  return JSON.parse(JSON.stringify(sets[env]).replaceAll("{account}", account));
+  return { ...JSON.parse(JSON.stringify(sets[env]).replaceAll("{account}", account)), ...(source && { source }) };
 }
 
 /** The folder that each web address serves, with the address: main, evidence, recovery, desks-north-east ... */
