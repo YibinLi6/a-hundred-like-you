@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFile } from "node:fs/promises";
-import { cast, drawPeople, drawPerson, icon, picture, POSES, posesOf, row, SCENES, SvgPen } from "../../shared/crowd/draw.js";
+import { cast, drawPeople, drawPerson, HATCH, icon, picture, POSES, posesOf, row, SCENES, SvgPen } from "../../shared/crowd/draw.js";
 import { GESTURES } from "../../shared/crowd/motion.js";
 import { costume } from "../../shared/crowd/stage.js";
 
@@ -90,11 +90,27 @@ test("a picture shows as many people as it says, in colour or in black and white
     assert.equal(svg.split(`fill="${SCENES.kneel.quiet}"`).length - 1, others);
     assert.ok(svg.includes(`aria-label="A hundred people. ${counted} are kneeling`));
   }
-  for (const scene of names) {
-    const svg = picture({ scene, counted: 13, width: 700, height: 160, mono: true });
-    sound(svg, scene);
-    for (const [, r, g, b] of svg.matchAll(/(?:fill|stroke)="#(..)(..)(..)"/g)) assert.ok(r === g && g === b, `${scene}: #${r}${g}${b} is not a grey`);
+});
+
+test("on paper without colour people are black, hatched, or an empty outline", () => {
+  for (const scene of names.filter((name) => name !== "arrive")) for (const [counted, partly] of [[12, 30], [30, 0], [40, 60], [0, 100]]) {
+    const svg = picture({ scene, counted, partly, width: 700, height: 160, mono: true }), about = `${scene}, ${counted} and ${partly}`;
+    sound(svg, about);
+    for (const [, r, g, b] of svg.matchAll(/(?:fill|stroke)="#(..)(..)(..)"/g)) assert.ok(r === g && g === b, `${about}: #${r}${g}${b} is not a grey`);
+    assert.equal(svg.split('fill="#FFFFFF" stroke="#333333"').length - 1, 100 - counted - partly, about);
+    const hatched = svg.split('<clipPath id="crowd-hatch-').length - 1;
+    if (partly) assert.ok(hatched >= partly, `${about}: ${hatched} hatched forms`); else assert.equal(hatched, 0, about);
+    assert.ok(!svg.includes("<pattern"), "browsers print a pattern as a coarse picture");
   }
+});
+
+test("single figures for counting on paper can be black, hatched or empty, too", () => {
+  const pen = new SvgPen(60, 40);
+  ["#000000", HATCH, "#FFFFFF"].forEach((quiet, i) => drawPerson(pen, { who: i, x: 10 + i * 20, y: 38, size: 33, quiet: true, edge: true, colours: { ...SCENES.arrive, ground: "#000000", quiet } }));
+  const svg = pen.toString();
+  sound(svg, "three figures");
+  assert.equal(svg.split('stroke="#000000" stroke-width="1.05"').length - 1, 1, "one of them has slanting lines");
+  assert.deepEqual([...svg.matchAll(/paint-order="stroke" fill="(.*?)"/g)].map(([, fill]) => fill), ["#000000", "#FFFFFF"]);
 });
 
 test("a hundred people as SVG stay small enough to put into a page", () => {
