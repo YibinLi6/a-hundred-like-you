@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { catalogueHash } from "../../kit/lib/catalogue.js";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
@@ -59,6 +60,32 @@ test("the Python in it adds up a region", { skip: python ? false : "needs Python
   const people = ["north", "south", "west"].flatMap((clinic) => readFileSync(path.join(KIT, "examples", "eyes", `made-up-${clinic}.csv`), "utf8").split("\n").filter((line) => line.includes("first eye")));
   const infected = people.filter((line) => line.endsWith(",Yes")).length;
   assert.deepEqual(JSON.parse(stdout), [infected, people.length - infected]);
+});
+
+// Only what the README says about the catalogue hash went into this.
+const HASH = `
+import hashlib, json, sys
+
+def ordered(value):
+    if isinstance(value, list):
+        return [ordered(part) for part in value]
+    if not isinstance(value, dict):
+        return value
+    whole = sorted((key for key in value if key.isdecimal() and str(int(key)) == key), key=int)
+    return {key: ordered(value[key]) for key in whole + [key for key in value if key not in whole]}
+
+compact = json.dumps(ordered(json.loads(sys.stdin.buffer.read())), separators=(",", ":"), ensure_ascii=False)
+print(hashlib.sha256(compact.encode()).hexdigest())
+`;
+
+test("a program in another language gets the same catalogue hash", { skip: python ? false : "needs Python" }, async () => {
+  const eyes = readFileSync(path.join(KIT, "examples", "eyes", "catalogue.json"), "utf8");
+  const mixed = '{"traits": {"ill": {"bins": ["a"], "answers": {"b": "für dich", "12": 1, "01": null, "2": {"9": [], "0": {}}, "-1": true}}}, "questions": [{"3": "", "id": "x"}]}';
+  for (const catalogue of [eyes, mixed]) {
+    const { stdout, stderr } = spawnSync(python, ["-c", HASH], { input: catalogue, encoding: "utf8" });
+    assert.equal(stderr, "");
+    assert.equal(stdout.trim(), await catalogueHash(JSON.parse(catalogue)));
+  }
 });
 
 /** Runs the README's JavaScript against a folder with a region. */
