@@ -3,7 +3,7 @@ export default {
   "warning signs": "wen … anrufen/anrufe/rufen/rufe | wann … arzt/ärztin/notarzt/anrufen/notaufnahme | notaufnahme/fieber/schüttelfrost/warnzeichen/alarmzeichen | schief gegangen/gelaufen | ausgekugelt/ausgerenkt",
   "living alone": "lebe/lebt/wohne/wohnt/bin/ist … allein/alleine | allein/alleine leben/wohnen/zuhause | niemand/niemanden … hause/hilft/helfen/da | witwe/witwer",
   "getting ready": "vorbereiten/vorbereite/vorbereitung/vorbereitungen/bereitlegen | was … brauche/kaufen/besorgen … hause/zuhause/wohnung",
-  "looking after": "pflegen/pflege/angehörige/angehörigen/betreuen | kümmere/kümmern … um | meiner/meinem/meine/mein mutter/vater/mann/frau … helfen/helfe/hause",
+  "looking after": "pflegen/pflege … mutter/vater/mann/frau/eltern/schwester/bruder | angehörige/angehörigen/betreuen | kümmere/kümmern … um | meiner/meinem/meine/mein mutter/vater/mann/frau … helfen/helfe/hause",
   "how long in hospital": "wie lange/viele … krankenhaus/klinik/bleiben/tage/nächte | tage im krankenhaus | entlassung/entlassen/klinikaufenthalt | wann … nach hause/heim",
   passenger: "einsteigen/aussteigen/beifahrer/beifahrerin/beifahrersitz/taxi | ins/aus … auto/wagen",
   stairs: "treppe/treppen/stufe/stufen/geländer/treppensteigen | welches bein | welcher/welchen fuß",

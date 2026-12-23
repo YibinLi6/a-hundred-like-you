@@ -2,7 +2,7 @@
 // The same search serves the desk's own page and, through the bridge, every other site.
 
 import { Agents } from "./agents.js";
-import { closestCards, findCards, NO_CARD } from "./cards.js";
+import { answersFrom, closestCards, findCards, NO_CARD, withReference } from "./cards.js";
 import { isAdvice, notOurs } from "./no-advice.js";
 import { referencesIn } from "../guard/references.js";
 
@@ -33,10 +33,12 @@ export const openShelf = once(async () => {
 
 const IN_REPORT = 3; // cards
 
-// What the desk says about cards: what stands on them, and nothing else.
-function sayCards(cards, fits) {
-  const titles = cards.slice(0, IN_REPORT).map(({ ref, title }) => `${title} [${ref}].`).join(" ");
-  return fits ? titles : `${NO_CARD} The closest: ${titles}`;
+// What the desk says about cards: what stands on them, and nothing else. With the words of the visitor
+// it is the sentences that answer them. Without, or when no card is about it, it is their titles.
+function sayCards(cards, { fits, words, typed }) {
+  const lines = fits && words ? answersFrom(cards, words, typed) : cards.slice(0, IN_REPORT).map(({ ref, title }) => ({ ref, text: title }));
+  const said = lines.map(({ ref, text }) => withReference(text, ref)).join(" ");
+  return fits ? said : `${NO_CARD} The closest: ${said}`;
 }
 
 /**
@@ -83,7 +85,7 @@ export function searchAction({ name, description, about: field, facts, found = (
       const link = ({ ref }) => (share ? { link: new URL(`../#${ref}`, import.meta.url).href } : {});
       if (!picked.length) return { ...report(NO_CARD), cards: [], next: `${NO_CARD} Say so.` };
       return {
-        ...report(sayCards(picked, fits)),
+        ...report(sayCards(picked, { fits })),
         cards: picked.map((card) => ({ reference: `[${card.ref}]`, title: card.title, ...facts(card), ...link(card) })),
         next: `${fits ? "Choose one to three." : `${NO_CARD} Say so, then name what comes closest.`} Answer with their references in square brackets, one or two short sentences${share ? ", and the links" : ""}.`,
       };
@@ -102,13 +104,14 @@ export class CardDesk extends Agents {
 
   /**
    * base is the desk's address, search the desk's own part of searchAction and the name of its
-   * agent. about is what the desk says when somebody asks about the desk itself
-   * (Words.asksAboutThePage), and notOurs what it says instead of advice.
+   * agent. topicsOnly is true when the titles of its cards are no answers but name a topic. about is
+   * what the desk says when somebody asks about the desk itself (Words.asksAboutThePage), and
+   * notOurs what it says instead of advice.
    */
-  static async open({ base, search: { agent, ...search }, about }) {
+  static async open({ base, search: { agent, topicsOnly = false, ...search }, about }) {
     let desk = null;
     // The visitor's last words, what we have for them, and what the agent found.
-    let last = { typed: "", fitting: [], known: null, asked: false, found: [], fits: true };
+    let last = { typed: "", words: null, fitting: [], known: null, asked: false, found: [], fits: true };
     const found = (cards, fits) => {
       Object.assign(last, { found: cards, fits });
       desk.show(cards.map((card) => card.ref));
@@ -117,9 +120,12 @@ export class CardDesk extends Agents {
     // study as it likes: 95 people in Spain became "one person". What it says about a study
     // without naming the card, and with a figure in it, says nothing.
     const inOurWords = (said, { isStruck }) => {
-      const cards = referencesIn(said).flatMap(({ ref }) => desk.cards.find((card) => card.ref === ref) ?? []);
-      if (cards.length) return sayCards([...new Set(cards)], last.fits);
-      if (isStruck()) return last.found.length ? sayCards(last.found, last.fits) : NO_CARD;
+      const named = new Set(referencesIn(said).map(({ ref }) => ref));
+      // In the order of the search, which has the best one first.
+      const cards = [...new Set([...last.found, ...desk.cards])].filter(({ ref }) => named.has(ref));
+      const say = (some) => sayCards(some, topicsOnly ? last : { fits: last.fits });
+      if (cards.length) return say(cards);
+      if (isStruck()) return last.found.length ? say(last.found) : NO_CARD;
       return isAdvice(said, { asked: last.asked, language: desk.language?.code, visitorText: desk.typed }) ? notOurs(about, desk.language) : null;
     };
     const actions = [searchAction({ ...search, found, typed: () => last.typed })];
@@ -172,6 +178,7 @@ export class CardDesk extends Agents {
     const words = await this.#shelf.words();
     await words.learn(typed);
     return {
+      words,
       fitting: findCards(this.cards, words, { joint: words.jointIn(typed) ?? undefined, about: typed }),
       known: words.asksWhetherToOperate(typed) ? notOurs(this.#about, this.language) : this.#about[words.asksAboutThePage(typed)] ?? null,
       asked: words.isAboutTheChoice(typed),

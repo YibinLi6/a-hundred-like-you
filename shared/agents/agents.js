@@ -20,6 +20,7 @@ import { plainFailure, PlainFailure } from "./errors.js";
 import { isEnglish, languageOf, languagesOf } from "./language.js";
 import { learnAdvice } from "./no-advice.js";
 import { offerActions } from "./page-actions.js";
+import { withReference } from "./cards.js";
 import { fitArguments, repairReply } from "./repair.js";
 import { withLinks } from "./with-links.js";
 import { isTranslationOf, withoutQuotes } from "./translation.js";
@@ -82,13 +83,15 @@ function inBrief({ told }) {
 const IN_DOUBT = /\b(?:not|no|never|unclear|still|less|hardly)\b|n['’]t\b/i;
 const isInDoubt = ({ title }) => IN_DOUBT.test(title);
 
-// What a desk's cards say, in their own titles: the best one, and one that says something else if
-// there is any. In brief there is only room for the second one if it does.
-function sayTitles(name, [first, ...others]) {
+// What a desk's cards say. Where a title is no answer, the site picks sentences from the cards. Else it
+// is the best title, and one that says something else if there is any. In brief there is only room for
+// the second one if it does.
+function sayCards(name, { shown: [first, ...others], says, brief = says }) {
+  const say = (lines) => `${name} says: ${lines.map(({ ref, text }) => withReference(text, ref)).join(" ")}`;
+  if (says?.length) return { text: say(says), brief: say(brief) };
   const balance = others.find((card) => isInDoubt(card) !== isInDoubt(first));
-  const second = balance ?? others[0];
-  const say = (cards) => `${name} says: ${cards.map(({ ref, title }) => `${title} [${ref}].`).join(" ")}`;
-  return { text: say([first, second].filter(Boolean)), brief: say([first, balance].filter(Boolean)) };
+  const titles = (cards) => say(cards.filter(Boolean).map(({ ref, title }) => ({ ref, text: title })));
+  return { text: titles([first, balance ?? others[0]]), brief: titles([first, balance]) };
 }
 
 export class Agents extends Emitter {
@@ -133,8 +136,10 @@ export class Agents extends Emitter {
    * siteOf(url)     { name, kind, short, url } of a partner, for the visitor. Captions use the short
    *                 name, and url is the page a visitor can open there
    * onPartnerReply({ site, request, refs, text, failed, declined })
-   *                 shows what the references stand for. Returns { shown: [{ ref, title }], tell }
-   *                 where tell is a sentence for the visitor, if the usual one does not fit.
+   *                 shows what the references stand for. Returns { shown: [{ ref, title }], says,
+   *                 brief, tell }. says is what the page tells of it, as [{ ref, text }], if the
+   *                 titles say too little, and brief the same with fewer words. tell is a whole
+   *                 sentence for the visitor, if the usual one does not fit.
    *                 failed: the site did not answer. declined: nothing went there, because the
    *                 visitor said no, or picked no site for a link slot (then site is null).
    *                 another: they meant another site for the link slot, and are asked which one
@@ -748,7 +753,7 @@ export class Agents extends Emitter {
     this.emit("partner-reply", { site, request, refs, parts, shown, failed });
     const name = shortOf(site);
     if (failed) this.#tellNoReply(site, answer.tell || `${name} did not answer.`);
-    const said = answer.tell ? { text: answer.tell } : shown.length ? sayTitles(name, shown) : { text: `${name} has nothing on this.` };
+    const said = answer.tell ? { text: answer.tell } : shown.length ? sayCards(name, answer) : { text: `${name} has nothing on this.` };
     if (!failed) this.#turn?.told.push(said);
     return failed ? `${name} did not answer.` : alreadyTold(said.text);
   }

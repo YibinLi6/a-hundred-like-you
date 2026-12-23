@@ -3,7 +3,7 @@ export default {
   "warning signs": "kimi … arama*/ara* | ne zaman … ara*/doktor*/acil* | acil/acile/ateş/ateşim/titreme | tehlike/uyarı/alarm işaret*/belirti* | ters gid*/gitti/giderse | yerinden çık*",
   "living alone": "yalnız/tek başıma/başına/yaşıyorum/yaşıyor/yaşayan | yalnız yaşı*/yaşa* | tek başıma | kimse/kimsem … yok/evde/yardım | dul",
   "getting ready": "hazırla*/hazırlık*/hazır | evde/eve … ne … lazım/almalı*/gerek*",
-  "looking after": "bakıcı*/bakıyorum/bakacağım/bakmak/refakatçi* | anneme/babama/eşime/karıma/kocama … yardım*/bak*",
+  "looking after": "bakıcı*/refakatçi* | anneme/babama/eşime/karıma/kocama/ona … yardım*/bak*",
   "how long in hospital": "kaç gün/gece … hastane* | hastanede … kaç/kadar/kalacağım/kalırım/kalmam/kalınıyor/yat* | taburcu/taburculuk | eve ne zaman | ne zaman eve",
   passenger: "arabaya/otomobile/taksiye … bin*/gir* | arabadan … in* | taksi/yolcu",
   stairs: "merdiven*/basamak*/trabzan*/tırabzan* | hangi ayağ*/ayak*/bacağ*",

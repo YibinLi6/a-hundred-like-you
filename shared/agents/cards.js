@@ -1,10 +1,14 @@
 // Finding cards at the evidence and the recovery desk. The search is plain code, so that
 // the desk's agent only chooses among cards that exist and fit.
 
+import { sentencesOf } from "./caption.js";
 import { contentWords } from "./quotes.js";
 import { topicsIn } from "./topics.js";
 
 const MOST = 4;
+
+/** A sentence with the reference it comes from, before the full stop: "… after 3 months [H21]." */
+export const withReference = (text, ref) => `${text.replace(/\.$/, "")} [${ref}].`;
 
 /** What a desk says when it has no card on a request. Our main page reads it, too. */
 export const NO_CARD = "There is no card on this.";
@@ -13,12 +17,24 @@ export const NO_CARD = "There is no card on this.";
 // as a job there is a topic of its own.
 const NO_TOPIC = new Set(`knee knees hip hips replacement replacements replaced operation op surgery people person help helps helped before after
   what which who when where why how many much time times long back even actually really still good better best first start thing things anything something
-  day days week weeks work works worked`.split(/\s+/));
+  day days week weeks work works worked need needs needed home`.split(/\s+/));
 // Somebody who tells this wants to hear about it first, whatever else they ask.
 const ABOUT_THEM = new Set(["living alone", "looking after"]);
+const BEFORE = "before the operation";
 const FEW_GOALS = 4; // a card with more is about everything
 
-const sameStart = (one, other) => one === other || (Math.min(one.length, other.length) >= 4 && (one.startsWith(other) || other.startsWith(one)));
+// "drive" and "driving", but not "council" and "counting".
+function sameWord(one, other) {
+  let same = 0;
+  while (same < one.length && one[same] === other[same]) same += 1;
+  return one === other || (same >= 4 && same >= Math.min(one.length, other.length) - 1);
+}
+// The words of a request that tell what it is about.
+const tellingWords = (request) => [...new Set(contentWords(request))].filter((word) => !NO_TOPIC.has(word));
+function hitsIn(text, asked) {
+  const there = tellingWords(text);
+  return asked.filter((word) => there.some((other) => sameWord(word, other))).length;
+}
 const suffixesOf = (ids) => new Set((ids ?? []).map((id) => id.slice(id.indexOf("-") + 1)));
 
 // How well the goals of a card fit those of the request. A card about one goal is not the best answer
@@ -31,22 +47,21 @@ function fitOfGoals(card, wanted) {
 }
 
 function pick(cards, { joint, about, questions }) {
-  const asked = [...new Set(contentWords(about))].filter((word) => !NO_TOPIC.has(word));
+  const asked = tellingWords(about);
   const named = topicsIn(about);
   // A card whose title is about the topic comes before one that only touches on it.
   const worthOf = (topic, title) => (ABOUT_THEM.has(topic) ? 14 : 6) + (title.includes(topic) ? 2 : 0);
   const wanted = suffixesOf(questions);
-  const hits = (text) => {
-    const there = contentWords(text);
-    return asked.filter((word) => there.some((other) => sameStart(word, other))).length;
-  };
+  // Exercise before the operation is not what somebody means who asks about exercise.
+  const isTooEarly = ({ topics }) => topics?.includes(BEFORE) && !named.includes(BEFORE);
+  const hits = (text) => hitsIn(text, asked);
   const found = cards
     .filter((card) => !joint || !card.joints?.length || card.joints.includes(joint))
     .map((card) => {
       const title = named.length ? topicsIn(card.title) : [];
       const topics = named.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + worthOf(topic, title), 0);
       const words = hits([...(card.topics || []), ...(card.situations || []), card.when || ""].join(" "));
-      const score = fitOfGoals(card, wanted) + topics + words * 4 + hits(card.title) * 3;
+      const score = fitOfGoals(card, wanted) + topics + words * 4 + hits(card.title) * 3 - (isTooEarly(card) ? 3 : 0);
       const inText = hits(card.says);
       // A card that says "put weight on the leg" is not about losing weight.
       return { card, score: score > 0 || inText > asked.length / 2 ? score + Math.min(inText, 2) : 0 };
@@ -73,4 +88,73 @@ export function findCards(cards, words, { joint, about = "" }) {
 export function closestCards(cards, words, { joint, about = "" }) {
   const { unasked } = words.readRequest(about, joint);
   return pick(cards, { joint, about: "", questions: unasked.flatMap(({ closest }) => closest.slice(0, 1)) });
+}
+
+// These sentences say nothing without the one before them.
+const GOES_ON = /^(?:It|They|That|This|These|Those|But|So|Then|Do the same|The same|If it|If they|If so|In another|The others|Another)\b/;
+const WARNS = /\b(?:999|111)\b/;
+// What somebody wants to hear who asks "When may I?"
+const SAYS_WHEN = /\b\d+ (?:hours?|days?|weeks?|months?)\b|\b(?:until|unless|wait|not to)\b|^Don't\b/;
+const ANSWER = 46; // words
+const WITH_A_WARNING = 50;
+const BRIEF = 28;
+const lengthOf = (sentences) => sentences.map(({ text }) => text).join(" ").split(/\s+/).length;
+
+// How much each sentence of a card has to do with a request. That it is about driving says nothing
+// on a card about driving, but a bath does on the card about washing and dressing.
+function weigh(card, { words, request }) {
+  const [title, subjects, topics] = [contentWords(card.title), topicsIn(card.title), topicsIn(request)];
+  const questions = sentencesOf(request).filter((sentence) => /[?？]\s*$/.test(sentence)).join(" ");
+  const asked = tellingWords(questions || request).filter((word) => !title.some((other) => sameWord(word, other)));
+  const named = subjects.every((topic) => topics.includes(topic)) ? topics.filter((topic) => !subjects.includes(topic)) : topics;
+  const asksWhen = words.asks("may", request) || /^(?:can|could|may)\b/i.test(request);
+  const worthOf = (text) => hitsIn(text, asked) * 3 + topicsIn(text).filter((topic) => named.includes(topic)).length * 1.5 + (asksWhen && SAYS_WHEN.test(text) ? 2 : 0);
+  const read = (field, weight) => sentencesOf(card[field] ?? "").map((text) => ({ text, warns: WARNS.test(text), worth: worthOf(text) * weight }));
+  // What it says about its limits is worth less, and only what somebody asked about, or goes on with it.
+  const limits = read("limits", 0.7).map((one, i, all) => ({ ...one, isLimit: true, worth: one.worth || (all[i - 1]?.worth ? 0 : -1) }));
+  return { says: read("says", 1), limits };
+}
+
+// What stands on a card that answers a request: one or more of its sentences as they are, next to each
+// other. A title such as "Driving again: when, and whom to ask first" is no answer yet.
+function answerOn(card, { words, request, isBrief }) {
+  const { says, limits } = weigh(card, { words, request });
+  const isUrgent = card.when === "urgent";
+  const all = isUrgent ? says : [...says, ...limits];
+  const mostOf = (sentences) => Math.max(0, ...sentences.map(({ worth }) => worth));
+  const inLimits = mostOf(limits) > mostOf(says) || mostOf(says) === 0;
+  // "Swelling is normal at first" never stands without the swelling that is not.
+  const isHalf = (some) => some.some(({ text }) => /\bnormal\b/.test(text)) && says.some(({ warns }) => warns) && !some.some(({ warns }) => warns);
+  const most = (some) => (isBrief ? BRIEF : some.some(({ warns }) => warns) ? WITH_A_WARNING : ANSWER);
+  // A card is read from its start, unless something speaks for another place. There signs that need a
+  // call are always told from the first one on.
+  const mayStart = (one, i) => i === 0 || (!isUrgent && one.worth > 0 && !GOES_ON.test(one.text) && (!one.isLimit || inLimits));
+  const worthOf = (some) => some.reduce((sum, one) => sum + one.worth, 0) + (some[0] === all[0] ? 0.8 : 0) + some.length * 0.05;
+
+  let best = null;
+  for (const [from, first] of all.entries()) {
+    if (!mayStart(first, from)) continue;
+    for (let to = from + 1; to <= all.length; to += 1) {
+      const some = all.slice(from, to);
+      if (isHalf(some) || (best && lengthOf(some) > most(some))) continue;
+      if (!best || worthOf(some) > worthOf(best) || lengthOf(best) > most(best)) best = some;
+    }
+  }
+  return (best ?? says).map(({ text }) => text).join(" ");
+}
+
+/**
+ * What the cards that were found say to a request, in their own sentences: [{ ref, text }]. It is the
+ * first card, and with it another one if they asked about two things and that one is about the second.
+ *
+ * :param cards: the cards, best first
+ * :param words: a Words that has learnt the request
+ * :param isBrief: true when there is little room
+ */
+export function answersFrom(cards, words, request, { isBrief = false } = {}) {
+  const [first, ...others] = cards;
+  if (!first) return [];
+  const missing = first.when === "urgent" ? [] : topicsIn(request).filter((topic) => !first.topics?.includes(topic));
+  const second = missing.length ? others.find((card) => card.when !== "urgent" && topicsIn(card.title).some((topic) => missing.includes(topic))) : undefined;
+  return [first, second].filter(Boolean).map((card) => ({ ref: card.ref, text: answerOn(card, { words, request, isBrief: isBrief || second !== undefined }) }));
 }

@@ -3,7 +3,7 @@ export default {
   "warning signs": "pe cine/cui … sun/sunăm/anunț/chem | când … sun/chem/doctor/urgență/urgențe | urgență/urgențe/febră/frisoane | semn/semne/simptome … alarmă/pericol | mers/merge/ceva prost/rău/greșit | ieșit/iasă din loc",
   "living alone": "trăiesc/trăiește/locuiesc/locuiește/stau/stă/sunt/voi fi singur/singură | nimeni … casă/ajute/ajuta/mine | văduv/văduvă",
   "getting ready": "pregăti/pregătesc/pregătit/pregătiri/pregătească | ce … trebuie/cumpăr/nevoie … casă/acasă",
-  "looking after": "îngrijesc/îngriji/îngrijitor/îngrijitoare | grijă de | ajut/ajuta/ajutor pe/soția/soțul/mama/tata/soției/soțului/mamei/tatălui",
+  "looking after": "îngrijesc/îngriji … mama/tata/soția/soțul/părinții/cineva | îngrijitor/îngrijitoare | grijă de mama/tata/soția/soțul/ea/el/cineva | ajut/ajuta/ajutor pe/soția/soțul/mama/tata/soției/soțului/mamei/tatălui",
   "how long in hospital": "cât/câte/câți … spital/internat/internată/internare/nopți | zile în/de spital | externare/externat/externată/externează | când … ajung/merg/întorc/mă acasă",
   passenger: "urc/urca/intru/intra/cobor/coborî/ies … mașină/mașina | taxi/pasager/pasageră",
   stairs: "scară/scări/scara/scările/treaptă/trepte/balustradă | care/ce picior",
