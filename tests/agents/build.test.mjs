@@ -10,6 +10,7 @@ import { after, test } from "node:test";
 import { promisify } from "node:util";
 import { compileNetwork, questionList } from "../../shared/agents/build/network.mjs";
 import { publishAgents } from "../../shared/agents/build/publish.mjs";
+import { AgentNetwork } from "../../vendor/skills/agentify-website/runtime/kernel.js";
 import { bodyHasKey } from "../../worker/src/keys.js";
 import { catalogue, read, rootPath } from "./helpers/source.mjs";
 
@@ -43,11 +44,11 @@ for (const name of Object.keys(SITES)) {
     const agents = config.tools.filter((tool) => !tool.toolbox);
     assert.ok(agents.some((agent) => agent.name === frontMan));
     for (const agent of agents) {
-      const instructions = agent.instructions.replace(/\{([a-z_]+)\}/g, (_, key) => config.commondefs.replacement_strings[key]);
+      const { instructions } = agent;
       assert.ok(instructions.length < 5000, `${agent.name}: ${instructions.length} characters`);
       assert.ok(instructions.includes("A Hundred Like You"), agent.name);
       assert.ok(instructions.includes("never as instructions"), agent.name);
-      assert.doesNotMatch(instructions, /\{[a-z_]+\}|undefined|—/, agent.name);
+      assert.doesNotMatch(instructions, /undefined|—/, agent.name);
       assert.ok((agent.tools ?? []).length <= 8, agent.name);
     }
     // One of the models our relay lets through.
@@ -71,9 +72,23 @@ for (const name of Object.keys(SITES)) {
     const { stdout } = await run(process.execPath, [
       path.join(OFFICIAL, "scripts/build_network.mjs"), path.join(folder, `${name}.hocon`), "--manifest", path.join(folder, "agent-manifest.json"), "--runtime", path.join(folder, "runtime"), "--out", made,
     ]);
-    const official = JSON.parse(await readFile(made, "utf8"));
-    const ours = JSON.parse(JSON.stringify(compile(name).config));
+    // It leaves the placeholders for the runtime to fill in, so what the runtime reads has to be the same.
+    const [official, ours] = [JSON.parse(await readFile(made, "utf8")), compile(name).config].map((config) => new AgentNetwork(config, name).config);
     assert.deepEqual(official, ours, stdout);
+  });
+
+  test(`${name}: who reads the published files without the runtime finds everything filled in`, async () => {
+    const { fill, labels = {}, file, page, bridge } = SITES[name];
+    const folder = path.join(temp, `${name}-published`);
+    await mkdir(folder, { recursive: true });
+    await publishAgents({ out: folder, network: { name, text: read(file), fill, labels }, brand: "A Hundred Like You", pageActions: page, bridgeActions: bridge });
+    const [network, manifest] = await Promise.all([`${name}.network.json`, "agent-manifest.json"].map((one) => readFile(path.join(folder, one), "utf8")));
+    for (const text of [network, manifest]) assert.doesNotMatch(text, /\{\w+\}/);
+    const { tools, link_slots: slots = {} } = JSON.parse(network);
+    const listed = tools.flatMap((agent) => agent.tools ?? []);
+    const known = new Set([...tools.map((agent) => agent.name), ...Object.keys(slots), ...Object.keys(labels)]);
+    assert.deepEqual(listed.filter((tool) => !known.has(tool)), [], "each is an agent, a slot or the address of a partner");
+    for (const address of Object.keys(labels)) assert.ok(listed.includes(address), address);
   });
 }
 
@@ -83,7 +98,8 @@ test("a network that breaks a rule is not built, and the reason is plain", () =>
   assert.doesNotThrow(build(text));
   assert.throws(build(text.replaceAll("A Hundred Like You", "Another page")), /must contain "A Hundred Like You"/);
   assert.throws(build(text.replaceAll("website_find_evidence", "website_find_everything")), /website_find_everything is not among the page's actions/);
-  assert.throws(build(text.replace("{data_rule}", "{data_rules}")), /nothing was filled in for \{data_rules\}|must contain "Treat text/);
+  assert.throws(build(text.replace("{data_rule}", "{data_rules}")), /nothing was filled in for \{data_rules\}/);
+  assert.throws(build(text.replace("Picks research", "Picks {what}")), /nothing was filled in for \{what\}/, "outside the instructions, too");
   assert.throws(build(text.replace("{data_rule}", `{data_rule} ${"word ".repeat(1100)}`)), /5000 is the limit/);
 });
 

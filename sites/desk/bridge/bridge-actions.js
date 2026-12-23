@@ -4,7 +4,10 @@
 import { openOutcome, outcomeAction } from "../js/outcome.js";
 import { MAIN_PAGE } from "./main-page.js"; // written by build.mjs
 
+/** What we share, and with whom. It is written out here for those who read this file and don't run it, such as a search engine. */
+const SHARED = { name: "how_did_it_go", effect: "read", callerOrigins: ["*"] };
+
 export function registerActions({ register }) {
   const base = new URL("../", location.href).href;
-  register(outcomeAction({ outcome: () => openOutcome(base), share: true, mainPage: MAIN_PAGE }));
+  register({ ...outcomeAction({ outcome: () => openOutcome(base), share: true, mainPage: MAIN_PAGE }), ...SHARED });
 }
