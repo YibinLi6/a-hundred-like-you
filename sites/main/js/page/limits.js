@@ -5,6 +5,7 @@ import { describeGroup } from "../../count/groups.js";
 import { sayFigure, sayPeople } from "../../count/say.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
 import { aboutAge, aboutTrying, sayAge } from "./notes.js";
+import { forWhom } from "./wording.js";
 
 const FIRST = [
   "It is what happened to other people, not a forecast for you.",
@@ -52,7 +53,7 @@ export function limits(page) {
     draw({ question, answer, chosen, counted, said }) {
       fill(range, said.range);
       const about = !aboutTrying(question) && !aboutAge(question) && said.note; // about the figure itself
-      fill(first, [about, ...FIRST, sayAge(question, counted.match)].filter(Boolean).map((text) => el("li", {}, text)));
+      fill(first, [about, ...FIRST, sayAge(question, counted.match)].filter(Boolean).map((text) => el("li", {}, forWhom(text, page.whose))));
       fill(rest, more(question, page.goals.length).map((text) => el("li", {}, text)));
       const narrowest = answer.chosen;
       wider.hidden = narrowest === "everyone";

@@ -54,6 +54,47 @@ export function whosePart(world) {
     assert.doesNotMatch(sheet.replace(/What I want to ask|I will be helping .*? the way home\.|\d+ more you could ask/g, ""), /\b(?:I|me|you|he|his|him)\b/);
   });
 
+  test("the answer speaks of people like mum wherever it speaks of people like the visitor", async (t) => {
+    const kept = visitWith([{ quote: SAID, question: "hip-socks" }, "hip-night"], { taps: { disability: "yes" } }), place = { scene: "answer", question: "hip-socks" };
+    const page = await openPage(t, world.sites, { kept, place, still: false });
+    await page.waitForFunction(() => /people like your mum so far/.test(document.querySelector("#answer .adding").textContent));
+    await answered(page);
+    assert.match(await titleOf(page), /^\d+ of 100 people like your mum could put on/);
+    assert.match(await textOf(page, "#answer .switch"), /^Like your mum \d+ Everyone \d+$/);
+    // All but the cards, which are in the words of their desks.
+    const whole = await page.locator("#answer").evaluate((all) => {
+      const page = all.cloneNode(true);
+      for (const cards of page.querySelectorAll("#help, #weeks")) cards.remove();
+      return page.textContent.replace(/\s+/g, " ");
+    });
+    assert.match(whole, /not a forecast for your mum\./);
+    assert.match(whole, /About six months after a new hip, \d+ of 100 people like your mum could/, "what a screen reader hears");
+    assert.doesNotMatch(whole, /\b(?:like|as|for|quite) (?:you|me)\b|\b(?:she|he|her|his|him)\b/i);
+    await page.locator("#answer [data-trait]").first().click();
+    assert.match(await textOf(page, "#answer dialog.tries"), /\? Answer for your mum\./);
+    await page.keyboard.press("Escape");
+
+    await page.locator("#answer .pain button").click();
+    await scene(page, "pain");
+    assert.match(await textOf(page, "#pain .sides"), /people who started out like your mum\. .* Your answers about your mum never leave this page\.$/);
+    await page.getByRole("button", { name: "Severe", exact: true }).click();
+    await page.waitForFunction(() => /^\d+ of 100 people like your mum had less pain/.test(document.querySelector("#pain h1").innerText.replace(/\s+/g, " ").trim()));
+  });
+
+  test("however long the word is for them, it stays on the line beside the number", async (t) => {
+    for (const person of ["Mum", "My grandmother", "My mother-in-law"]) {
+      const kept = visitWith([{ quote: `${person} can't kneel`, question: "knee-kneel" }]);
+      const page = await openPage(t, world.sites, { width: 1440, height: 900, kept, place: { scene: "answer", question: "knee-kneel" } });
+      await answered(page);
+      for (const [width, height] of [[1440, 900], [1366, 650], [1920, 1080], [1024, 768]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(100);
+        const { line, room, size } = await page.locator("#answer .sentence .t-say").evaluate((one) => ({ line: one.scrollWidth, room: one.clientWidth, size: parseFloat(getComputedStyle(one).fontSize) }));
+        assert.ok(line <= room && size >= 28, `${person} at ${width}x${height}: ${line} pixels in ${room}, letters of ${size}`);
+      }
+    }
+  });
+
   test("one tap says that it is for the visitor after all, and that stays so", async (t) => {
     const kept = visitWith([{ quote: SAID, question: "hip-socks" }], { state: "heard" });
     kept.visit.taps = [];
