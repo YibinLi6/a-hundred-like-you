@@ -1,0 +1,31 @@
+{
+  "name": "hundred-like-you-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+
+  "ai": { "binding": "AI" },
+
+  // About 30 model calls a minute for one visitor. Counted per Cloudflare location
+  // and only roughly, so it slows misuse down and does not stop it.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
+  ],
+
+  // Nothing about a request is recorded. New Workers have logs on unless told otherwise.
+  "observability": {
+    "enabled": false,
+    "logs": { "enabled": false, "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
+
+  "vars": {
+    // Exact origins that may call the relay, separated by commas. No paths, no trailing slash.
+    "ALLOWED_ORIGINS": "https://REPLACE-WITH-THE-MAIN-SITE.example",
+    // Every agent's instructions must contain this phrase.
+    "MARKER": "A Hundred Like You",
+    // Models the page may name. See README.md before changing.
+    "MODELS": "@cf/google/gemma-4-26b-a4b-it,@cf/zai-org/glm-4.7-flash,@cf/openai/gpt-oss-20b"
+  }
+}

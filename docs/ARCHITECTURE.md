@@ -1,0 +1,320 @@
+# Architecture and contracts
+
+Read `PRODUCT.md` first. This file fixes the seams between the parts, so that people can work on
+them at the same time. Inside a part its owner decides. A change to a seam changes this file in
+the same commit.
+
+## The parts
+
+```
+                         visitor's browser
+  +------------------------------------------------------------------+
+  | main site:  page (stage, captions, sheet)                        |
+  |   agents:   guide > goal finder, sheet writer   (official runtime)|
+  |   code:     catalogue, count, guard, crowd                       |
+  +---|--------------|-----------------|----------------|------------+
+      | tables       | [E07]           | [H03]          | [RRJ:knee-kneel]
+      v              v                 v                v
+  9 desk origins   evidence desk    recovery desk    the visitor's hospital desk
+  249 hidden       own origin       own origin       (one of the 249, an agentic
+  tables, files    agentic site     agentic site      site at its own address)
+```
+
+**Data plane.** 249 hidden tables per question, served as plain files. No model is involved.
+**Agent plane.** The page's agents and the desks' agents. No personal data and no counts pass
+through it, only references.
+
+## Folders
+
+| Folder | What | Shipped |
+| --- | --- | --- |
+| `kit/` | the outcome desk kit: CSV in, desk folder out, verifier. No dependencies | yes, for others to use |
+| `shared/` | browser code used by several sites: `catalogue/`, `count/`, `crowd/`, `guard/`, `agents/`, `ui/` | copied into each site |
+| `sites/main/` | the main site | origin 1 |
+| `sites/evidence/`, `sites/recovery/` | the two partner desks | origins 2 and 3 |
+| `sites/desk/` | the template of a hospital desk and of a region's index page | origins 4 to 12 |
+| `worker/` | the relay for our free AI allowance (Cloudflare Worker) | separate |
+| `research/` | Python: how the matching rule was chosen and tested | no |
+| `tools/` | get-data, build, serve, checks | no |
+| `tests/` | unit, exactness, tamper and browser tests | no |
+| `vendor/skills/agentify-website/`, `vendor/conformance/` | the official runtime, scripts and site check, unmodified, with the commit id | runtime copied into each site |
+| `data/raw/`, `.private/`, `dist/` | downloads, desk keys, build output | git-ignored |
+
+Plain JavaScript modules, Node 22 or later, no framework, no bundler, no runtime dependency.
+The only dev dependency is `playwright-core`, which drives the installed Chrome.
+
+## Origins
+
+`tools/origins.json` holds two sets, `local` and `prod`. Code never spells out an origin.
+
+| Site | Local |
+| --- | --- |
+| main | `http://localhost:8100` |
+| evidence | `http://localhost:8101` |
+| recovery | `http://localhost:8102` |
+| desks: north-east, north-west, yorkshire, east-midlands, west-midlands, east, london, south-east, south-west | `http://localhost:8111` to `8119` |
+
+`npm run build` writes `dist/<env>/<site>/`, each a complete static site with a `_headers` file.
+`npm run serve` serves all twelve, honouring `_headers`.
+
+## Source data and facts
+
+- NHS England PROMs, hip and knee, final releases for 2022/23 and 2023/24, record level, Open
+  Government Licence v3. `tools/get-data.mjs` downloads the four CSVs and checks their SHA-256.
+- Rows used: first-time operations (`Revision Flag` 0), both years, every provider. That gives
+  **249 desks and 75,436 operations** (40,690 knee, 34,746 hip). `data/hospitals.json` has the name
+  and region of each code. B3W is a shortened code of Sulis Hospital Bath, as NHS England explains
+  on the page of the 2023/24 release. NT3 is the code of a company, not of one hospital.
+- Field meanings come from the official PROMs data dictionary, version 3.4.
+- `npm run facts` writes `shared/catalogue/facts.json`. Every number in the pages, the README and
+  the submission text comes from there or from `research/results/`. A test looks for strays.
+
+## Catalogue (`shared/catalogue/catalogue.json`)
+
+One list for the kit, the page and the agents. Forty questions: twelve goals for each joint, two
+overall questions and six worries for each joint.
+
+```json
+{
+  "id": "knee-kneel", "joint": "knee", "kind": "goal", "scene": "kneel",
+  "before": "Knee Replacement Pre-Op Q Kneeling",
+  "after": "Knee Replacement Post-Op Q Kneeling",
+  "levels": ["0", "1", "2", "3", "4"], "counted": ["3", "4"],
+  "traits": ["now", "disability", "sex"],
+  "name": "Kneel down and get up again",
+  "can": "could kneel down and get up again easily or with a little difficulty",
+  "nowQuestion": "Can you kneel down and get up again now?",
+  "answers": ["No, not at all", "Only with great difficulty", "With some difficulty", "With a little difficulty", "Yes, easily"],
+  "words": ["kneel", "garden", "..."], "hint": "...", "leaveOut": []
+}
+```
+
+`counted` lists the answer levels behind the headline ("15 of 100 people like you *can*").
+`words` serve the keyword match without AI, `hint` the goal finder. `leaveOut` lists starts of
+desk codes whose answers to this question are not used: at one group of hospitals the answers
+about the knee giving way look reversed (`research/`).
+
+Ids: `<joint>-` plus
+
+- goals, knee: `kneel pain night wash transport walk stand limp work giveway shop stairs`
+- goals, hip: `pain sudden night wash transport walk stand limp work socks shop stairs`
+- overall: `better` (answered "much better"), `result` (excellent, very good or good)
+- worries: `again` (another operation there), `readmitted`, `wound`, `urine`, `bleeding`, `allergy`
+
+Traits and their bins, always in this order, `?` meaning not answered:
+
+| Trait | Bins | Source |
+| --- | --- | --- |
+| `now` | 0 1 2 3 4 ? | the same question before the operation |
+| `disability` | yes no ? | "Do you consider yourself to have a disability?" |
+| `anxious` | yes no ? | EQ-5D anxiety/depression 2 or 3 is yes |
+| `conditions` | 0 1 2+ | how many of eleven conditions a doctor had named (arthritis not counted) |
+| `sex` | woman man ? | as recorded |
+| `long` | yes no ? | joint a problem for six years or more |
+
+The order of a question's traits is the order in which they matter, chosen on 2022/23 and tested
+on 2023/24 (`research/`). Wording is our own. The official wording of the Oxford scores and
+EQ-5D belongs to its owners and is not reproduced.
+
+## Hidden tables
+
+A question's table has one cell for each combination of its traits' bins and its answer levels,
+in mixed-radix order, first trait slowest, level fastest. Kneeling: 6 x 3 x 3 x 5 = 270 cells.
+A row without an answer after the operation is not counted.
+
+Each desk holds two P-256 key pairs, one to agree on masks and one to sign. For every other desk
+in its region it derives a stream of numbers from the shared ECDH secret, the epoch, the
+question id and the catalogue hash (HKDF-SHA-256, then AES-CTR). The desk whose code sorts first
+adds the stream, the other subtracts it. All arithmetic is modulo 65,536. What a desk publishes
+looks random on its own. Added up over the region, the streams cancel and the exact region
+total remains.
+
+```
+<desk origin>/region.json                 id, name, epoch, catalogue hash, desks and their public keys
+<desk origin>/bundles/<question>.bin      the region's hidden tables, one after another, uint16 LE, in region.json order
+<desk origin>/bundles/<question>.json     SHA-256 of each desk's slice, to name a desk that does not match
+<desk origin>/<code>/desk.json            the desk's statement, public keys, table hashes, signature
+<desk origin>/<code>/own.json             figures the desk gives on its own (see below)
+<desk origin>/<code>/tables/<question>.bin
+<main origin>/epoch.json                  the nine regions, their origins and the SHA-256 of every bundle
+```
+
+Hashes form a chain. `epoch.json` pins every bundle, every `region.json` and the two card files.
+`region.json` pins each `desk.json`. `desk.json` pins the desk's tables and `own.json`, and is
+signed with the desk's key. The page checks whatever it fetches against that chain. A region that
+is missing, late or changed is left out and named, and the others still answer.
+
+**What a desk says on its own** (`own.json`): for each question the whole hospital's share, if at
+least 30 people answered, with the number of people rounded to the nearest 5. Never by trait.
+
+**What anyone can see.** Region totals per cell. That is fine for data that is already public.
+For data that is not, the kit can add noise that averages out (`--noise`), and its README says
+what that costs in accuracy.
+
+## Counting (`shared/count/`)
+
+```js
+import { Count } from "./count/count.js";
+const count = await Count.open({ base });            // reads epoch.json and the catalogue
+const table = await count.table("knee-kneel", { onRegion(r) {} });
+//   r: { id, name, desks, ok, reason?, wrongDesks?, people }
+const answer = count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
+//   { everyone: Step, steps: [Step], chosen: 2, regions: {answered, asked}, desks }
+//   Step: { traits: ["now","disability"], people, can, share, low, high, levels: [n,n,n,n,n] }
+```
+
+- A step uses the question's traits in order, up to the last one the visitor answered. A skipped
+  trait is left out of the match, and the next one still counts.
+- The page starts at the narrowest step with at least 100 people. Steps under 30 are not offered.
+- `share` is the fraction whose answer is one of `counted`, `low` and `high` the 95% Wilson interval.
+- `sayAnswer(question, answer)` gives the English sentences. No other code phrases a result.
+
+## References and the guard (`shared/guard/`)
+
+Text from a model may contain references in square brackets. The page replaces each one.
+
+| Reference | Stands for |
+| --- | --- |
+| `[count:knee-kneel]` `[everyone:knee-kneel]` `[people:knee-kneel]` | a number the page counted |
+| `[E07]`, `[H03]` | a card of the evidence or recovery desk |
+| `[RRJ:knee-kneel]` | one hospital's own figure |
+
+```js
+const parts = guard(text, { numbers, cards, visitorText });
+//   [{type:"text",text}, {type:"number",ref,value}, {type:"card",ref}, {type:"unknown",ref}, {type:"struck",text,why}]
+```
+
+The guard strikes any share or statistic the model wrote itself ("15%", "2 in 10", "2 von 10",
+"870 people") unless the visitor wrote it first. Cards and figures are fetched from the desk's
+own site by reference and checked, so what a visitor reads is the desk's text, not a retelling.
+All model text is set as text, never as HTML.
+
+## Agents and tools
+
+Runtime: the official one, unmodified, used through `Engine` with our own page around it.
+
+**Main network `hundred`**, front man `guide`.
+
+| Agent | Tools |
+| --- | --- |
+| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, evidence desk, recovery desk, link slot `my_hospital_desk` |
+| `goal_finder` | `website_propose_goals` |
+| `sheet_writer` | `website_look`, `website_write_sheet` |
+
+| Page action | Effect | Input | Result (never a count) |
+| --- | --- | --- | --- |
+| `look` | read | none | scene, joint, goals and their state, questions still to tap, cards shown, hospital chosen or not, sheet state |
+| `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]` | which were accepted, which refused and why (quote not found, unknown question) |
+| `show_answer` | write | `question`, `group`: `like_me` or `everyone` | shown, with the references to use; or which taps are still missing |
+| `write_sheet` | write | `language`, `questions: [{ask, ask_en, source, goal?}]` | which were accepted, which refused (unknown source) |
+| `count_people_like` | read, bridge, any site | `question`, traits | the answer in words, people, range, source and link, for other sites' agents |
+
+Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evidence`), `recovery`
+(front man `recovery_desk`, bridge read `first_weeks`), and on every hospital desk `desk` (front
+man `desk`, bridge read `how_did_it_go`). Bridge reads are open to every site. Each reply names
+its references. The page itself picks the references out of a desk's reply, fetches what they
+stand for from that desk's site, checks it and shows it. The guide need not, and cannot, retell it.
+
+Limits we keep: instructions under 5,000 characters per agent, under 16,000 for one model call
+with its tools, at most eight tools per agent, partner requests under 140 characters.
+
+**Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You" and
+name a model listed in `worker/wrangler.jsonc`; the relay refuses anything else. The main manifest's
+`llm_router` has `base_url` (the relay), `byok_router` and `publisher_funded: true`. The page never
+switches to the runtime's other runner, and it stops a message that looks like it holds a key before
+it is sent. When the relay can't use a model it answers with status 200 and a plain notice, and the
+call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `no-answer` or
+`unavailable`.
+
+## Cards (`cards.json` at the evidence and recovery desks)
+
+```json
+{ "ref": "E07", "title": "Being shown how to kneel helped people kneel", "says": "Two or three plain sentences.",
+  "joints": ["knee"], "goals": ["knee-kneel"], "situations": ["before", "after"],
+  "appliesTo": "whom it was tested on", "limits": "what it does not show",
+  "kind": "randomised trial", "people": 60, "year": 2008, "source": "Jenkins and others, Physical Therapy",
+  "url": "https://...", "strength": "one small trial",
+  "ask": "A question for the appointment, in the first person.", "checked": "2026-12-23" }
+```
+
+Recovery cards use refs `H01`, `H02` and so on. Instead of `kind`, `people`, `year` and `strength` they
+have `when` (`before`, `first days`, `weeks 1 to 2`, `weeks 2 to 6`, `weeks 6 to 12`, `later`,
+`urgent`) and `topics`. `situations` may hold `alone`, `stairs at home`, `carer`, `working`,
+`driving`, `before`, `after`.
+
+## Building a site
+
+`tools/build.mjs` writes `dist/<env>/<site>/`. For each folder in `sites/` it reads `site.json`:
+
+```json
+{ "name": "main", "origin": "main", "shared": ["catalogue", "count", "crowd", "guard", "agents", "ui"], "runtime": true }
+```
+
+It copies the site's files, the named `shared/` folders (to `/<folder>/`), the official runtime (to
+`/runtime/`) and a `_headers` file, then calls the default export of `sites/<site>/build.mjs` if
+there is one, with `{ env, origins, root, out, catalogue, facts, desks }`. `sites/desk/` is built once per region, and
+its `build.mjs` also gets `region`. Files that name another site use the origins passed in.
+
+## The visit and the agents layer (`sites/main/js/`)
+
+The page's state lives in `visit.js`, a plain class with no DOM. The page draws it, the agents'
+actions change it, and both go through the same methods, so an agent can do nothing a tap can't.
+
+```js
+const visit = new Visit({ catalogue, count, partners });
+visit.say(text)                    // what the visitor typed; kept in visit.words
+visit.propose({ joint, goals, unasked })   // from the goal finder: checks quotes and ids, returns {accepted, refused}
+visit.matchWords(text)             // the keyword match without AI, same result shape
+visit.keep(goalId), visit.drop(goalId), visit.add(questionId), visit.setJoint(joint)
+visit.goals     // [{ id, quote, question|null, closest: [questionId], state: "heard"|"kept"|"dropped", by: "agent"|"words"|"tap" }]
+visit.toAsk()   // [{ name: "now:knee-kneel" | "disability" | ..., ask, answers: [{value, label}], why }] still open, in asking order
+visit.tap(name, value), visit.skip(name)
+await visit.answer(questionId)     // the Answer of shared/count, or {missing: [names]}
+visit.choose(questionId, stepIndex | "everyone")
+visit.cards     // cards shown: [{ ref: "E07", goal, ... }];  await visit.showCards(["E07"])
+visit.hospital  // { code, name, town, url } | null;          visit.setHospital(code)
+await visit.showHospital("RRJ:knee-kneel")
+visit.sheet     // { language, questions: [{ ask, askEn, source, goal }] } | null;  visit.writeSheet({...})
+visit.scene     // "arrive" | "heard" | "about" | "answer" | "sheet";               visit.go(scene, questionId?)
+visit.on("change", fn)
+```
+
+Asking order: the `now` question of each kept goal, then disability, conditions, sex, how long,
+and anxiety last. This is only the order of asking. Matching always follows the catalogue.
+
+`shared/agents/agents.js` wraps the official `Engine` for all our sites. It knows nothing about a
+page or a visit: a site passes in its own page actions and what the guard needs. On the main site
+`sites/main/js/agents.js` binds it to `Visit`. The interface parts in `shared/ui/` (message bar,
+captions, AI set-up panel, the sheet that shows a request before it goes, the list of who was
+asked) are drawn from this class alone, so every desk uses the same ones.
+
+```js
+const agents = new Agents({ base, actions, guardData });
+await agents.start();              // manifest, network, page actions, hooks
+agents.mode                        // "free" (our allowance) | "own" (the visitor's key) | "none"
+await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts come from the guard
+agents.stop()
+agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
+agents.on("step" | "ask-partner" | "partner-reply" | "cost" | "error", fn)
+agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline"
+agents.log                         // everything that left the page: when, to whom, what, how large
+```
+
+## Security rules
+
+1. A visitor's key goes from the browser to the provider and nowhere else. The relay for our own
+   allowance refuses any request that carries an `Authorization` header or a key.
+2. No cookies, analytics, third-party scripts or fonts. A strict Content-Security-Policy.
+3. Taps never leave the page. A browser test records all requests and all model messages and
+   fails when a tap shows up in either.
+4. Partner text is data. Only references in it have an effect, and only if they resolve on the
+   partner that was asked.
+5. Everything that is fetched and shown as fact is checked against a pinned hash.
+
+## Definition of done, for every part
+
+- `npm test` passes, and the part has its own tests, including the ways it can fail.
+- The official check (`conformance/check_site.mjs`) passes for every origin it touches.
+- It was used in a real browser at 1440x900 and 390x844, by keyboard, and with reduced motion.
+- No number without a source, no claim that was not seen working.
+- Public files hold nothing about the author's machine, accounts or private notes.

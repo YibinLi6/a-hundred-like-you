@@ -1,0 +1,1844 @@
+{
+  "id": "joint-replacement-england",
+  "version": 1,
+  "wording": "Our own summary of the questions, not the official questionnaire. Oxford Knee Score and Oxford Hip Score: Oxford University Innovation. EQ-5D: EuroQol.",
+  "rows": {
+    "column": "Revision Flag",
+    "keep": [
+      "0"
+    ],
+    "deskColumn": "Provider Code",
+    "leaveOutDesks": [
+      "B3W"
+    ]
+  },
+  "traits": {
+    "now": {
+      "bins": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "?"
+      ],
+      "ask": null
+    },
+    "disability": {
+      "bins": [
+        "yes",
+        "no",
+        "?"
+      ],
+      "column": "Pre-Op Q Disability",
+      "map": {
+        "yes": [
+          "1"
+        ],
+        "no": [
+          "2"
+        ]
+      },
+      "ask": "Do you consider yourself to have a disability?",
+      "answers": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "short": {
+        "yes": "has a disability",
+        "no": "has no disability"
+      }
+    },
+    "anxious": {
+      "bins": [
+        "yes",
+        "no",
+        "?"
+      ],
+      "column": "Pre-Op Q Anxiety",
+      "map": {
+        "yes": [
+          "2",
+          "3"
+        ],
+        "no": [
+          "1"
+        ]
+      },
+      "ask": "Do you feel anxious or low today?",
+      "answers": {
+        "yes": "Yes, somewhat or a lot",
+        "no": "No"
+      },
+      "short": {
+        "yes": "feels anxious or low",
+        "no": "doesn't feel anxious or low"
+      }
+    },
+    "conditions": {
+      "bins": [
+        "0",
+        "1",
+        "2+"
+      ],
+      "countOf": [
+        "Heart Disease",
+        "High Bp",
+        "Stroke",
+        "Circulation",
+        "Lung Disease",
+        "Diabetes",
+        "Kidney Disease",
+        "Nervous System",
+        "Liver Disease",
+        "Cancer",
+        "Depression"
+      ],
+      "equals": "1",
+      "ask": "Has a doctor told you that you have any of these?",
+      "list": [
+        "Heart disease",
+        "High blood pressure",
+        "Effects of a stroke",
+        "Leg pain on walking from poor circulation",
+        "Lung disease, such as asthma or COPD",
+        "Diabetes",
+        "Kidney disease",
+        "A disease of the nervous system, such as Parkinson's",
+        "Liver disease",
+        "Cancer in the last five years",
+        "Depression"
+      ],
+      "answers": {
+        "0": "None of them",
+        "1": "One of them",
+        "2+": "Two or more"
+      },
+      "short": {
+        "0": "has no other condition",
+        "1": "has one other condition",
+        "2+": "has two or more other conditions"
+      }
+    },
+    "sex": {
+      "bins": [
+        "woman",
+        "man",
+        "?"
+      ],
+      "column": "Gender",
+      "map": {
+        "woman": [
+          "2"
+        ],
+        "man": [
+          "1"
+        ]
+      },
+      "ask": "Are you a woman or a man?",
+      "note": "The records hold only these two.",
+      "answers": {
+        "woman": "A woman",
+        "man": "A man"
+      },
+      "short": {
+        "woman": "is a woman",
+        "man": "is a man"
+      }
+    },
+    "long": {
+      "bins": [
+        "yes",
+        "no",
+        "?"
+      ],
+      "column": "Pre-Op Q Symptom Period",
+      "map": {
+        "yes": [
+          "3",
+          "4"
+        ],
+        "no": [
+          "1",
+          "2"
+        ]
+      },
+      "ask": "How long has this joint been a problem?",
+      "answers": {
+        "no": "Up to five years",
+        "yes": "Six years or more"
+      },
+      "short": {
+        "yes": "had the problem for six years or more",
+        "no": "had the problem for up to five years"
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "knee-kneel",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "kneel",
+      "before": "Knee Replacement Pre-Op Q Kneeling",
+      "after": "Knee Replacement Post-Op Q Kneeling",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "sex"
+      ],
+      "name": "Kneel down and get up again",
+      "can": "could kneel down and get up again easily or with a little difficulty",
+      "nowQuestion": "Can you kneel down and get up again now?",
+      "answers": [
+        "No, not at all",
+        "Only with great difficulty",
+        "With some difficulty",
+        "With a little difficulty",
+        "Yes, easily"
+      ],
+      "words": [
+        "kneel",
+        "kneeling",
+        "knees",
+        "garden",
+        "gardening",
+        "allotment",
+        "weeding",
+        "pray",
+        "praying",
+        "prayer",
+        "floor",
+        "grandchildren",
+        "grandkids"
+      ],
+      "hint": "getting down on the knees and up again: gardening, praying, playing or cleaning on the floor",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-pain",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "ease",
+      "before": "Knee Replacement Pre-Op Q Pain",
+      "after": "Knee Replacement Post-Op Q Pain",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "anxious",
+        "now",
+        "conditions"
+      ],
+      "name": "Have little or no pain in the knee",
+      "can": "had no pain or only very mild pain in the knee",
+      "nowQuestion": "How bad is the pain you usually have in your knee?",
+      "answers": [
+        "Severe",
+        "Moderate",
+        "Mild",
+        "Very mild",
+        "No pain"
+      ],
+      "words": [
+        "pain",
+        "painful",
+        "hurt",
+        "hurts",
+        "hurting",
+        "ache",
+        "aching",
+        "sore",
+        "agony"
+      ],
+      "hint": "the usual level of knee pain in the daytime",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-night",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "windows",
+      "before": "Knee Replacement Pre-Op Q Night Pain",
+      "after": "Knee Replacement Post-Op Q Night Pain",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability"
+      ],
+      "name": "Sleep without pain",
+      "can": "had knee pain in bed on no more than one or two nights in four weeks",
+      "nowQuestion": "In the last four weeks, how often did knee pain bother you in bed at night?",
+      "answers": [
+        "Every night",
+        "Most nights",
+        "Some nights",
+        "One or two nights",
+        "No nights"
+      ],
+      "words": [
+        "sleep",
+        "sleeping",
+        "asleep",
+        "night",
+        "nights",
+        "bed",
+        "awake",
+        "wake",
+        "waking"
+      ],
+      "hint": "knee pain in bed at night, sleeping through",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-wash",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "wash",
+      "before": "Knee Replacement Pre-Op Q Washing",
+      "after": "Knee Replacement Post-Op Q Washing",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "anxious"
+      ],
+      "name": "Wash and dry myself",
+      "can": "could wash and dry themselves with little or no trouble",
+      "nowQuestion": "Can you wash and dry yourself all over now?",
+      "answers": [
+        "No, I can't",
+        "Only with great difficulty",
+        "With some trouble",
+        "With very little trouble",
+        "Yes, no trouble at all"
+      ],
+      "words": [
+        "wash",
+        "washing",
+        "shower",
+        "showering",
+        "bath",
+        "bathing",
+        "dry myself"
+      ],
+      "hint": "washing and drying the whole body without help",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-transport",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "bus",
+      "before": "Knee Replacement Pre-Op Q Transport",
+      "after": "Knee Replacement Post-Op Q Transport",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "anxious"
+      ],
+      "name": "Get in and out of a car, or take the bus",
+      "can": "could get in and out of a car or use public transport with little or no trouble",
+      "nowQuestion": "Can you get in and out of a car, or use a bus or train, now?",
+      "answers": [
+        "No, I can't",
+        "Only with great difficulty",
+        "With some trouble",
+        "With very little trouble",
+        "Yes, no trouble at all"
+      ],
+      "words": [
+        "car",
+        "bus",
+        "train",
+        "drive",
+        "driving",
+        "transport",
+        "travel",
+        "travelling",
+        "taxi"
+      ],
+      "hint": "getting in and out of a car or on and off public transport (not driving itself)",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-walk",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "walk",
+      "before": "Knee Replacement Pre-Op Q Walking",
+      "after": "Knee Replacement Post-Op Q Walking",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "anxious"
+      ],
+      "name": "Walk for more than a quarter of an hour",
+      "can": "could walk for more than a quarter of an hour before the pain got bad",
+      "nowQuestion": "How long can you walk now before the pain gets bad?",
+      "answers": [
+        "I can't, the pain is severe at once",
+        "Only around the house",
+        "5 to 15 minutes",
+        "16 to 30 minutes",
+        "More than 30 minutes, or no pain"
+      ],
+      "words": [
+        "walk",
+        "walking",
+        "walks",
+        "hike",
+        "hiking",
+        "dog",
+        "stroll",
+        "ramble",
+        "golf"
+      ],
+      "hint": "how long someone can walk before pain gets severe, with or without a stick",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-stand",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "chair",
+      "before": "Knee Replacement Pre-Op Q Standing",
+      "after": "Knee Replacement Post-Op Q Standing",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "anxious"
+      ],
+      "name": "Stand up from a chair without it hurting",
+      "can": "could stand up from a chair after a meal with little or no pain",
+      "nowQuestion": "How much does it hurt now to stand up from a chair after a meal?",
+      "answers": [
+        "It's unbearable",
+        "Very much",
+        "Moderately",
+        "Slightly",
+        "Not at all"
+      ],
+      "words": [
+        "chair",
+        "stand up",
+        "standing up",
+        "get up",
+        "getting up",
+        "sofa",
+        "toilet"
+      ],
+      "hint": "pain when standing up from sitting at a table",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-limp",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "stride",
+      "before": "Knee Replacement Pre-Op Q Limping",
+      "after": "Knee Replacement Post-Op Q Limping",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "disability",
+        "anxious",
+        "now"
+      ],
+      "name": "Walk without a limp",
+      "can": "walked without a limp, or limped only now and then or just at first",
+      "nowQuestion": "How often do you limp now?",
+      "answers": [
+        "All the time",
+        "Most of the time",
+        "Often",
+        "Sometimes, or just at first",
+        "Rarely or never"
+      ],
+      "words": [
+        "limp",
+        "limping",
+        "hobble",
+        "hobbling",
+        "stick",
+        "cane"
+      ],
+      "hint": "limping when walking",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-work",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "work",
+      "before": "Knee Replacement Pre-Op Q Work",
+      "after": "Knee Replacement Post-Op Q Work",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "anxious"
+      ],
+      "name": "Get on with my usual work, housework included",
+      "can": "could get on with their usual work and housework with little or no pain in the way",
+      "nowQuestion": "How much does the pain get in the way of your usual work now, housework included?",
+      "answers": [
+        "Completely",
+        "A great deal",
+        "Moderately",
+        "A little",
+        "Not at all"
+      ],
+      "words": [
+        "work",
+        "job",
+        "housework",
+        "cleaning",
+        "cooking",
+        "hoover",
+        "hoovering",
+        "diy"
+      ],
+      "hint": "pain getting in the way of usual work or housework",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-giveway",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "steady",
+      "before": "Knee Replacement Pre-Op Q Confidence",
+      "after": "Knee Replacement Post-Op Q Confidence",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "anxious",
+        "disability"
+      ],
+      "name": "Trust my knee not to give way",
+      "can": "never, or only now and then, felt the knee might give way",
+      "nowQuestion": "How often does your knee feel as if it might give way now?",
+      "answers": [
+        "All the time",
+        "Most of the time",
+        "Often",
+        "Sometimes, or just at first",
+        "Rarely or never"
+      ],
+      "words": [
+        "give way",
+        "giving way",
+        "gives way",
+        "buckle",
+        "buckles",
+        "buckling",
+        "wobbly",
+        "unstable",
+        "trust",
+        "fall",
+        "falling"
+      ],
+      "hint": "the knee suddenly giving way or letting the person down",
+      "leaveOut": [
+        "NVC"
+      ]
+    },
+    {
+      "id": "knee-shop",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "shop",
+      "before": "Knee Replacement Pre-Op Q Shopping",
+      "after": "Knee Replacement Post-Op Q Shopping",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "anxious"
+      ],
+      "name": "Do my own shopping",
+      "can": "could do the household shopping on their own easily or with a little difficulty",
+      "nowQuestion": "Can you do the household shopping on your own now?",
+      "answers": [
+        "No, not at all",
+        "Only with great difficulty",
+        "With some difficulty",
+        "With a little difficulty",
+        "Yes, easily"
+      ],
+      "words": [
+        "shop",
+        "shops",
+        "shopping",
+        "supermarket",
+        "groceries",
+        "market"
+      ],
+      "hint": "doing the household shopping alone",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-stairs",
+      "joint": "knee",
+      "kind": "goal",
+      "scene": "stairs",
+      "before": "Knee Replacement Pre-Op Q Stairs",
+      "after": "Knee Replacement Post-Op Q Stairs",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "conditions"
+      ],
+      "name": "Walk down a flight of stairs",
+      "can": "could walk down a flight of stairs easily or with a little difficulty",
+      "nowQuestion": "Can you walk down a flight of stairs now?",
+      "answers": [
+        "No, not at all",
+        "Only with great difficulty",
+        "With some difficulty",
+        "With a little difficulty",
+        "Yes, easily"
+      ],
+      "words": [
+        "stairs",
+        "stair",
+        "steps",
+        "upstairs",
+        "downstairs",
+        "flight",
+        "floors"
+      ],
+      "hint": "walking down one flight of stairs",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-better",
+      "joint": "knee",
+      "kind": "overall",
+      "scene": "cheer",
+      "before": null,
+      "after": "Post-Op Q Sucess",
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [
+        "anxious",
+        "conditions"
+      ],
+      "name": "Feel much better overall",
+      "can": "said their knee problems were much better than before",
+      "nowQuestion": null,
+      "answers": [
+        "Much better",
+        "A little better",
+        "About the same",
+        "A little worse",
+        "Much worse"
+      ],
+      "words": [
+        "better",
+        "worth",
+        "improve",
+        "improvement"
+      ],
+      "hint": "whether the problems are much better overall, 'is it worth it'",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-result",
+      "joint": "knee",
+      "kind": "overall",
+      "scene": "cheer",
+      "before": null,
+      "after": "Post-Op Q Satisfaction",
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "counted": [
+        "1",
+        "2",
+        "3"
+      ],
+      "traits": [
+        "anxious",
+        "conditions"
+      ],
+      "name": "Be pleased with the result",
+      "can": "called the result good, very good or excellent",
+      "nowQuestion": null,
+      "answers": [
+        "Excellent",
+        "Very good",
+        "Good",
+        "Fair",
+        "Poor"
+      ],
+      "words": [
+        "pleased",
+        "happy",
+        "satisfied",
+        "satisfaction",
+        "regret",
+        "success"
+      ],
+      "hint": "how people rate the result of the operation",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-again",
+      "joint": "knee",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Further Surgery",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [],
+      "name": "Needing another operation on the same knee",
+      "can": "had had another operation on the same knee",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "again",
+        "second operation",
+        "another operation",
+        "redo",
+        "revision"
+      ],
+      "hint": "having to be operated on again in the same place",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-readmitted",
+      "joint": "knee",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Readmitted",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [],
+      "name": "Going back into hospital",
+      "can": "had been back in hospital since the operation",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "readmitted",
+        "back in hospital",
+        "back to hospital",
+        "complications",
+        "complication"
+      ],
+      "hint": "being admitted to hospital again after the operation, for whatever reason",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-wound",
+      "joint": "knee",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Wound",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [],
+      "name": "Trouble with the wound",
+      "can": "reported problems with the wound",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "wound",
+        "infection",
+        "infected",
+        "scar",
+        "stitches"
+      ],
+      "hint": "wound problems after the operation",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-urine",
+      "joint": "knee",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Urine",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [
+        "sex"
+      ],
+      "name": "Trouble passing water",
+      "can": "reported urinary problems",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "urine",
+        "urinary",
+        "catheter",
+        "bladder",
+        "pee",
+        "weeing"
+      ],
+      "hint": "urinary problems after the operation",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-bleeding",
+      "joint": "knee",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Bleeding",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [],
+      "name": "Bleeding",
+      "can": "reported bleeding",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "bleed",
+        "bleeding",
+        "blood"
+      ],
+      "hint": "bleeding after the operation",
+      "leaveOut": []
+    },
+    {
+      "id": "knee-allergy",
+      "joint": "knee",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Allergy",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [
+        "sex"
+      ],
+      "name": "A reaction to a drug",
+      "can": "reported an allergy or reaction to a drug",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "allergy",
+        "allergic",
+        "reaction",
+        "drug",
+        "painkiller",
+        "morphine"
+      ],
+      "hint": "allergic or other reaction to a drug",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-pain",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "ease",
+      "before": "Hip Replacement Pre-Op Q Pain",
+      "after": "Hip Replacement Post-Op Q Pain",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "anxious",
+        "disability"
+      ],
+      "name": "Have little or no pain in the hip",
+      "can": "had no pain or only very mild pain in the hip",
+      "nowQuestion": "How bad is the pain you usually have in your hip?",
+      "answers": [
+        "Severe",
+        "Moderate",
+        "Mild",
+        "Very mild",
+        "No pain"
+      ],
+      "words": [
+        "pain",
+        "painful",
+        "hurt",
+        "hurts",
+        "hurting",
+        "ache",
+        "aching",
+        "sore",
+        "agony"
+      ],
+      "hint": "the usual level of hip pain in the daytime",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-sudden",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "ease",
+      "before": "Hip Replacement Pre-Op Q Sudden Pain",
+      "after": "Hip Replacement Post-Op Q Sudden Pain",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "long"
+      ],
+      "name": "Be free of sudden sharp pains",
+      "can": "had sudden sharp hip pain on no more than one or two days in four weeks",
+      "nowQuestion": "In the last four weeks, how often did you get a sudden, sharp pain in the hip?",
+      "answers": [
+        "Every day",
+        "Most days",
+        "Some days",
+        "One or two days",
+        "No days"
+      ],
+      "words": [
+        "stabbing",
+        "shooting",
+        "spasm",
+        "spasms",
+        "sharp",
+        "sudden"
+      ],
+      "hint": "shooting, stabbing or sudden severe hip pain",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-night",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "windows",
+      "before": "Hip Replacement Pre-Op Q Night Pain",
+      "after": "Hip Replacement Post-Op Q Night Pain",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "anxious"
+      ],
+      "name": "Sleep without pain",
+      "can": "had hip pain in bed on no more than one or two nights in four weeks",
+      "nowQuestion": "In the last four weeks, how often did hip pain bother you in bed at night?",
+      "answers": [
+        "Every night",
+        "Most nights",
+        "Some nights",
+        "One or two nights",
+        "No nights"
+      ],
+      "words": [
+        "sleep",
+        "sleeping",
+        "asleep",
+        "night",
+        "nights",
+        "bed",
+        "awake",
+        "wake",
+        "waking"
+      ],
+      "hint": "hip pain in bed at night, sleeping through",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-wash",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "wash",
+      "before": "Hip Replacement Pre-Op Q Washing",
+      "after": "Hip Replacement Post-Op Q Washing",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "anxious"
+      ],
+      "name": "Wash and dry myself",
+      "can": "could wash and dry themselves with little or no trouble",
+      "nowQuestion": "Can you wash and dry yourself all over now?",
+      "answers": [
+        "No, I can't",
+        "Only with great difficulty",
+        "With some trouble",
+        "With very little trouble",
+        "Yes, no trouble at all"
+      ],
+      "words": [
+        "wash",
+        "washing",
+        "shower",
+        "showering",
+        "bath",
+        "bathing",
+        "dry myself"
+      ],
+      "hint": "washing and drying the whole body without help",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-transport",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "bus",
+      "before": "Hip Replacement Pre-Op Q Transport",
+      "after": "Hip Replacement Post-Op Q Transport",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "anxious"
+      ],
+      "name": "Get in and out of a car, or take the bus",
+      "can": "could get in and out of a car or use public transport with little or no trouble",
+      "nowQuestion": "Can you get in and out of a car, or use a bus or train, now?",
+      "answers": [
+        "No, I can't",
+        "Only with great difficulty",
+        "With some trouble",
+        "With very little trouble",
+        "Yes, no trouble at all"
+      ],
+      "words": [
+        "car",
+        "bus",
+        "train",
+        "drive",
+        "driving",
+        "transport",
+        "travel",
+        "travelling",
+        "taxi"
+      ],
+      "hint": "getting in and out of a car or on and off public transport (not driving itself)",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-walk",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "walk",
+      "before": "Hip Replacement Pre-Op Q Walking",
+      "after": "Hip Replacement Post-Op Q Walking",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "conditions"
+      ],
+      "name": "Walk for more than a quarter of an hour",
+      "can": "could walk for more than a quarter of an hour before the pain got bad",
+      "nowQuestion": "How long can you walk now before the pain gets bad?",
+      "answers": [
+        "I can't, the pain is severe at once",
+        "Only around the house",
+        "5 to 15 minutes",
+        "16 to 30 minutes",
+        "More than 30 minutes, or no pain"
+      ],
+      "words": [
+        "walk",
+        "walking",
+        "walks",
+        "hike",
+        "hiking",
+        "dog",
+        "stroll",
+        "ramble",
+        "golf"
+      ],
+      "hint": "how long someone can walk before pain gets severe, with or without a stick",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-stand",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "chair",
+      "before": "Hip Replacement Pre-Op Q Standing",
+      "after": "Hip Replacement Post-Op Q Standing",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "anxious"
+      ],
+      "name": "Stand up from a chair without it hurting",
+      "can": "could stand up from a chair after a meal with little or no pain",
+      "nowQuestion": "How much does it hurt now to stand up from a chair after a meal?",
+      "answers": [
+        "It's unbearable",
+        "Very much",
+        "Moderately",
+        "Slightly",
+        "Not at all"
+      ],
+      "words": [
+        "chair",
+        "stand up",
+        "standing up",
+        "get up",
+        "getting up",
+        "sofa",
+        "toilet"
+      ],
+      "hint": "pain when standing up from sitting at a table",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-limp",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "stride",
+      "before": "Hip Replacement Pre-Op Q Limping",
+      "after": "Hip Replacement Post-Op Q Limping",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "disability",
+        "anxious",
+        "conditions"
+      ],
+      "name": "Walk without a limp",
+      "can": "walked without a limp, or limped only now and then or just at first",
+      "nowQuestion": "How often do you limp now?",
+      "answers": [
+        "All the time",
+        "Most of the time",
+        "Often",
+        "Sometimes, or just at first",
+        "Rarely or never"
+      ],
+      "words": [
+        "limp",
+        "limping",
+        "hobble",
+        "hobbling",
+        "stick",
+        "cane"
+      ],
+      "hint": "limping when walking",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-work",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "work",
+      "before": "Hip Replacement Pre-Op Q Work",
+      "after": "Hip Replacement Post-Op Q Work",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "disability",
+        "now",
+        "anxious"
+      ],
+      "name": "Get on with my usual work, housework included",
+      "can": "could get on with their usual work and housework with little or no pain in the way",
+      "nowQuestion": "How much does the pain get in the way of your usual work now, housework included?",
+      "answers": [
+        "Completely",
+        "A great deal",
+        "Moderately",
+        "A little",
+        "Not at all"
+      ],
+      "words": [
+        "work",
+        "job",
+        "housework",
+        "cleaning",
+        "cooking",
+        "hoover",
+        "hoovering",
+        "diy"
+      ],
+      "hint": "pain getting in the way of usual work or housework",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-socks",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "socks",
+      "before": "Hip Replacement Pre-Op Q Dressing",
+      "after": "Hip Replacement Post-Op Q Dressing",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "conditions"
+      ],
+      "name": "Put on my own socks or tights",
+      "can": "could put on their own socks, stockings or tights easily or with a little difficulty",
+      "nowQuestion": "Can you put on your own socks, stockings or tights now?",
+      "answers": [
+        "No, not at all",
+        "Only with great difficulty",
+        "With some difficulty",
+        "With a little difficulty",
+        "Yes, easily"
+      ],
+      "words": [
+        "sock",
+        "socks",
+        "tights",
+        "stockings",
+        "shoes",
+        "shoe",
+        "laces",
+        "dress",
+        "dressed",
+        "dressing",
+        "toenails"
+      ],
+      "hint": "putting on socks, stockings or tights: reaching the feet",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-shop",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "shop",
+      "before": "Hip Replacement Pre-Op Q Shopping",
+      "after": "Hip Replacement Post-Op Q Shopping",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "conditions"
+      ],
+      "name": "Do my own shopping",
+      "can": "could do the household shopping on their own easily or with a little difficulty",
+      "nowQuestion": "Can you do the household shopping on your own now?",
+      "answers": [
+        "No, not at all",
+        "Only with great difficulty",
+        "With some difficulty",
+        "With a little difficulty",
+        "Yes, easily"
+      ],
+      "words": [
+        "shop",
+        "shops",
+        "shopping",
+        "supermarket",
+        "groceries",
+        "market"
+      ],
+      "hint": "doing the household shopping alone",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-stairs",
+      "joint": "hip",
+      "kind": "goal",
+      "scene": "stairs",
+      "before": "Hip Replacement Pre-Op Q Stairs",
+      "after": "Hip Replacement Post-Op Q Stairs",
+      "levels": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "counted": [
+        "3",
+        "4"
+      ],
+      "traits": [
+        "now",
+        "disability",
+        "conditions"
+      ],
+      "name": "Climb a flight of stairs",
+      "can": "could climb a flight of stairs easily or with a little difficulty",
+      "nowQuestion": "Can you climb a flight of stairs now?",
+      "answers": [
+        "No, not at all",
+        "Only with great difficulty",
+        "With some difficulty",
+        "With a little difficulty",
+        "Yes, easily"
+      ],
+      "words": [
+        "stairs",
+        "stair",
+        "steps",
+        "upstairs",
+        "downstairs",
+        "flight",
+        "floors"
+      ],
+      "hint": "climbing one flight of stairs",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-better",
+      "joint": "hip",
+      "kind": "overall",
+      "scene": "cheer",
+      "before": null,
+      "after": "Post-Op Q Sucess",
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [
+        "conditions"
+      ],
+      "name": "Feel much better overall",
+      "can": "said their hip problems were much better than before",
+      "nowQuestion": null,
+      "answers": [
+        "Much better",
+        "A little better",
+        "About the same",
+        "A little worse",
+        "Much worse"
+      ],
+      "words": [
+        "better",
+        "worth",
+        "improve",
+        "improvement"
+      ],
+      "hint": "whether the problems are much better overall, 'is it worth it'",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-result",
+      "joint": "hip",
+      "kind": "overall",
+      "scene": "cheer",
+      "before": null,
+      "after": "Post-Op Q Satisfaction",
+      "levels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "counted": [
+        "1",
+        "2",
+        "3"
+      ],
+      "traits": [
+        "anxious"
+      ],
+      "name": "Be pleased with the result",
+      "can": "called the result good, very good or excellent",
+      "nowQuestion": null,
+      "answers": [
+        "Excellent",
+        "Very good",
+        "Good",
+        "Fair",
+        "Poor"
+      ],
+      "words": [
+        "pleased",
+        "happy",
+        "satisfied",
+        "satisfaction",
+        "regret",
+        "success"
+      ],
+      "hint": "how people rate the result of the operation",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-again",
+      "joint": "hip",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Further Surgery",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [],
+      "name": "Needing another operation on the same hip",
+      "can": "had had another operation on the same hip",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "again",
+        "second operation",
+        "another operation",
+        "redo",
+        "revision"
+      ],
+      "hint": "having to be operated on again in the same place",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-readmitted",
+      "joint": "hip",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Readmitted",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [
+        "disability"
+      ],
+      "name": "Going back into hospital",
+      "can": "had been back in hospital since the operation",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "readmitted",
+        "back in hospital",
+        "back to hospital",
+        "complications",
+        "complication"
+      ],
+      "hint": "being admitted to hospital again after the operation, for whatever reason",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-wound",
+      "joint": "hip",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Wound",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [],
+      "name": "Trouble with the wound",
+      "can": "reported problems with the wound",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "wound",
+        "infection",
+        "infected",
+        "scar",
+        "stitches"
+      ],
+      "hint": "wound problems after the operation",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-urine",
+      "joint": "hip",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Urine",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [],
+      "name": "Trouble passing water",
+      "can": "reported urinary problems",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "urine",
+        "urinary",
+        "catheter",
+        "bladder",
+        "pee",
+        "weeing"
+      ],
+      "hint": "urinary problems after the operation",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-bleeding",
+      "joint": "hip",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Bleeding",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [],
+      "name": "Bleeding",
+      "can": "reported bleeding",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "bleed",
+        "bleeding",
+        "blood"
+      ],
+      "hint": "bleeding after the operation",
+      "leaveOut": []
+    },
+    {
+      "id": "hip-allergy",
+      "joint": "hip",
+      "kind": "worry",
+      "scene": "hands",
+      "before": null,
+      "after": "Post-Op Q Allergy",
+      "levels": [
+        "1",
+        "2"
+      ],
+      "counted": [
+        "1"
+      ],
+      "traits": [
+        "sex"
+      ],
+      "name": "A reaction to a drug",
+      "can": "reported an allergy or reaction to a drug",
+      "nowQuestion": null,
+      "answers": [
+        "Yes",
+        "No"
+      ],
+      "words": [
+        "allergy",
+        "allergic",
+        "reaction",
+        "drug",
+        "painkiller",
+        "morphine"
+      ],
+      "hint": "allergic or other reaction to a drug",
+      "leaveOut": []
+    }
+  ]
+}
