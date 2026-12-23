@@ -22,7 +22,7 @@ kneel or climb stairs, or how it went for people who started out badly.
 
 The NHS asks every patient the same questions before the operation and about six months after.
 The answers sit with 256 NHS trusts and independent hospitals. One hospital alone usually has
-too few people like you to say anything fair (the typical patient has 19 there, and about 3,000
+too few people like you to say anything fair (the typical patient has 28 there, and about 4,600
 across England). So each hospital gets its own **desk**. A desk never shows its table. It
 publishes the table hidden behind random numbers that cancel out only when a whole region's
 desks are added up. Too few alone, enough together.
