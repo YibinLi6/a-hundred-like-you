@@ -7,8 +7,8 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { answerFrom, ofHundred } from "../kit/lib/answer.js";
-import { leavesOut, parseCatalogue } from "../kit/lib/catalogue.js";
-import { layoutOf } from "../kit/lib/layout.js";
+import { isAnswerBefore, leavesOut, parseCatalogue } from "../kit/lib/catalogue.js";
+import { layoutOf, levelsOf } from "../kit/lib/layout.js";
 import { shareBefore } from "../kit/lib/own.js";
 import { tally } from "../kit/lib/tally.js";
 import { buildDesks } from "./build-desks.mjs";
@@ -34,6 +34,7 @@ export async function makeFacts() {
   addPeople(add, catalogue, desks, sheets);
   addBlanked(add, catalogue, sheets);
   addQuestions(add, catalogue, counts);
+  addPain(add, catalogue, counts);
   addExample(add, catalogue, counts);
   await addResearch(add);
   await addSizes(add, catalogue, desks);
@@ -149,6 +150,21 @@ function addQuestions(add, catalogue, counts) {
   }
 }
 
+/** Whether it hurt less than before: each person's answer after the operation, next to their own before it. */
+function addPain(add, catalogue, counts) {
+  for (const joint of ["knee", "hip"]) {
+    const question = catalogue.questions.find(({ id }) => id === `${joint}-pain`), layout = layoutOf(catalogue, question);
+    const { name: before } = layout.traits.find(({ name }) => isAnswerBefore(catalogue.traits[name])), sum = addUp([...counts.get(question.id).values()]);
+    const moved = [0, 0, 0]; // more pain, the same, less: the answers are listed from worst to best
+    layout.levels.forEach((level, from) => levelsOf(layout, sum, { [before]: level }).forEach((people, to) => { moved[Math.sign(to - from) + 1] += people; }));
+    const who = `people with a new ${joint} who said how bad the pain was both before the operation and after it`, people = total(moved);
+    add(`${joint}-pain-both`, people, `${who[0].toUpperCase()}${who.slice(1)}`);
+    for (const [end, said, i] of [["less", "less pain than before", 2], ["same", "the same", 1], ["more", "more", 0]]) {
+      add(`${joint}-pain-${end}`, ofHundred(moved[i] / people), `Of 100 ${who}, how many had ${said}`, `${ofHundred(moved[i] / people)} of 100`);
+    }
+  }
+}
+
 /** The example in our texts: a woman with a disability who could not kneel before. */
 function addExample(add, catalogue, counts) {
   const question = catalogue.questions.find(({ id }) => id === "knee-kneel");
@@ -181,6 +197,9 @@ async function addResearch(add) {
   for (const [id, where, share] of [["hospital", "at their own hospital", alone.all_goals.find_100_at_own_hospital], ["region", "in their region", alone.all_goals.find_100_in_region], ["england", "in all of England", alone.all_goals.find_100_in_england]]) {
     add(`find-hundred-${id}`, share, `${finds}, ${where}, over all goals (research/alone.py)`, `${share > 99 ? "more than 99" : Math.round(share)} of 100`);
   }
+
+  const { in_the_records_of_100_first_operations: { all: counted } } = await results("who_answers.json");
+  add("counted-share", counted, "Of 100 first operations in these years, by NHS England's own count, how many are in the records (research/who_answers.py)", `${Math.round(counted)} of 100`);
 
   const { typical_goal: goal } = await results("hospitals.json");
   const points = (number) => `about ${Math.round(number)}`;
