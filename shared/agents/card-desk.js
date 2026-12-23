@@ -2,8 +2,9 @@
 // The same search serves the desk's own page and, through the bridge, every other site.
 
 import { Agents } from "./agents.js";
-import { answersFrom, closestCards, findCards, NO_CARD, withReference } from "./cards.js";
+import { answersFrom, closestCards, findCards, NO_CARD } from "./cards.js";
 import { isAdvice, notHarmless, notOurs } from "./no-advice.js";
+import { withReference } from "./told.js";
 import { referencesIn } from "../guard/references.js";
 
 async function readJson(path) {

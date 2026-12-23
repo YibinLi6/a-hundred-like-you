@@ -16,7 +16,6 @@ import { findsKey } from "../guard/keys.js";
 import { completeSentences, plainText } from "../guard/plain-text.js";
 import { referencesIn } from "../guard/references.js";
 import { captionOf, isFull, joined, sentencesOf, startOf } from "./caption.js";
-import { withReference } from "./cards.js";
 import { Emitter } from "./emitter.js";
 import { plainFailure, PlainFailure } from "./errors.js";
 import { callsForHelp } from "./help.js";
@@ -28,6 +27,7 @@ import { withLinks } from "./with-links.js";
 import { isTranslationOf, withoutQuotes } from "./translation.js";
 import { Setup } from "./setup.js";
 import { inPlainText, newReport, tidy, toolsUsed } from "./steps.js";
+import { alreadyTold, sayDesk } from "./told.js";
 import { urgentSign } from "./urgent.js";
 
 const REMEMBERED_MESSAGES = 6;
@@ -68,9 +68,6 @@ const isCall = (written) => /^\s*(?:[{<]|\[\s*[{[]|\[TOOL|```)/i.test(written);
 // Scripts that need far fewer signs for the same sentence.
 const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
-// What an agent reads when it goes on after something the visitor was told.
-const alreadyTold = (text) => `The visitor has been told: ${text}`;
-
 // What a turn came to: one report, or the last two in brief. That one step found nothing is no
 // news once another one has.
 function inBrief({ told }) {
@@ -79,22 +76,6 @@ function inBrief({ told }) {
   const reports = (news.length ? news : all).slice(-2);
   const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : startOf(reports[0]?.text ?? "", REPORT);
   return { text, isSeen: reports.every(({ isSeen }) => isSeen) };
-}
-
-// Titles that say what is not known, or did not help. A title that sounds good must not stand alone
-// when one of these is there, nor the other way round.
-const IN_DOUBT = /\b(?:not|no|never|unclear|still|less|hardly)\b|n['’]t\b/i;
-const isInDoubt = ({ title }) => IN_DOUBT.test(title);
-
-// What a desk's cards say. Where a title is no answer, the site picks sentences from the cards. Else it
-// is the best title, and one that says something else if there is any. In brief there is only room for
-// the second one if it does.
-function sayCards(name, { shown: [first, ...others], says, brief = says }) {
-  const say = (lines) => `${name} says: ${lines.map(({ ref, text }) => withReference(text, ref)).join(" ")}`;
-  if (says?.length) return { text: say(says), brief: say(brief) };
-  const balance = others.find((card) => isInDoubt(card) !== isInDoubt(first));
-  const titles = (cards) => say(cards.filter(Boolean).map(({ ref, title }) => ({ ref, text: title })));
-  return { text: titles([first, balance ?? others[0]]), brief: titles([first, balance]) };
 }
 
 export class Agents extends Emitter {
@@ -801,7 +782,7 @@ export class Agents extends Emitter {
     this.emit("partner-reply", { site, request, refs, parts, shown, failed });
     const name = shortOf(site);
     if (failed) this.#tellNoReply(site, answer.tell || `${name} did not answer.`, request);
-    const said = answer.tell ? { text: answer.tell } : shown.length ? sayCards(name, answer) : { text: `${name} has nothing on this.` };
+    const said = answer.tell ? { text: answer.tell } : sayDesk(name, { ...answer, shown });
     if (!failed) this.#turn?.told.push({ ...said, request });
     return failed ? `${name} did not answer.` : alreadyTold(said.text);
   }

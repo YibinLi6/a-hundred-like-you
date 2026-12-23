@@ -146,8 +146,10 @@ export class Partners {
    * url is their own page.
    */
   siteOf(host, hospital) {
-    const desk = Object.keys(DESKS).map((kind) => this.desk(kind)).find((one) => one?.host === host);
-    if (desk) return desk;
+    for (const kind of Object.keys(DESKS)) {
+      const desk = this.desk(kind);
+      if (desk?.host === host) return desk;
+    }
     if (hospital && new URL(hospital.url).host === host) {
       return { kind: "hospital", name: `The desk for answers from people operated on at ${hospital.name}`, short: `The desk for ${hospital.short}`, code: hospital.code, url: hospital.url };
     }

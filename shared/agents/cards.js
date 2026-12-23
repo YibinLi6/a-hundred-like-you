@@ -7,9 +7,6 @@ import { topicsIn } from "./topics.js";
 
 const MOST = 4;
 
-/** A sentence with the reference it comes from, before the full stop: "… after 3 months [H21]." */
-export const withReference = (text, ref) => `${text.replace(/\.$/, "")} [${ref}].`;
-
 /** What a desk says when it has no card on a request. Our main page reads it, too. */
 export const NO_CARD = "There is no card on this.";
 
