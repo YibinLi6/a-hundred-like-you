@@ -28,6 +28,17 @@ Today every desk is built by us from records NHS England already publishes. That
 check that the hidden sum equals the direct count. The point of the design is what comes next:
 a hospital can run the same kit on answers it has never published.
 
+## Why now, and beyond England
+
+England shows what these answers can do because NHS England publishes them record by record. In
+the United States hospitals have had to collect the same kind of answers from Medicare patients
+since July 2024, before and about a year after a new hip or knee. The first results go public in
+summer 2027, as one figure for each hospital. A patient will then see how many people gained enough
+points on a score, and still not know whether people like them managed the stairs. The answers will
+sit in thousands of separate hospitals that can't simply hand them over. That is the gap the kit is
+made for. Its list of questions is a file, so another questionnaire, another country or another
+operation needs a new list and no new code.
+
 ## Three rules the product never breaks
 
 1. **AI finds the words, code does the counting.** No number and no medical claim on the page
