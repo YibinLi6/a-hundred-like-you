@@ -31,13 +31,13 @@ test("a message on the page says exactly what went over the bridge", () => {
   assert.ok(messages.slice(0, -1).every((message) => !json(message).includes(AGAIN)));
 });
 
-test("the large words hold everything a reply says before its first figure", () => {
+test("the large words hold each figure with what became of the others, and all that a reply says before it", () => {
   const source = "Source: A Hundred Like You, counted from NHS England patient questionnaires: https://example.org/#knee-kneel";
-  const [claim, closest] = ["About six months after a new knee, 12 of 100 women could kneel.", "People were not asked about that. This is the closest thing they were asked about."];
+  const [claim, closest] = ["About six months after a new knee, 12 of 100 women could kneel. 30 more could, but with more difficulty. 58 could not.", "People were not asked about that. This is the closest thing they were asked about."];
   assert.deepEqual(gist(`${claim} That was counted from 10,068 people. Of everyone, it was 30 of 100. ${source}`), { text: claim, counted: true });
   assert.deepEqual(gist(`${closest} ${claim} That was counted from 10,068 people. ${source}`), { text: `${closest} ${claim}`, counted: true });
-  const hip = "About six months after a new hip, 85 of 100 people could walk.";
-  assert.equal(gist(`${claim} ${hip} Each of these was counted from at least 10,068 people. Not known here: whether it is the knee or the hip. ${source}`).text, `${claim} ${hip}`, "who has not said which joint gets both figures");
+  const hip = "About six months after a new hip, 85 of 100 people could walk. 9 more could walk for 5 to 15 minutes. 6 could walk only around the house, or not at all.";
+  assert.equal(gist(`${claim} ${hip} Each of these was counted from at least 5,000 people. Not known here: whether it is the knee or the hip. It was 30 of 100 for women. ${source}`).text, `${claim} ${hip}`, "who has not said which joint gets both figures");
   assert.deepEqual(gist(`Only first operations on a hip or a knee are counted here. ${source}`), { text: "Only first operations on a hip or a knee are counted here.", counted: false });
 });
 
@@ -82,19 +82,21 @@ test("there is a fact for each strength of noise the page offers", () => {
   for (const noise of amounts.split(", ")) assert.match(facts[`noise-${noise}-guess`]?.text ?? "", /^\d+ of 100$/, `noise ${noise}`);
 });
 
-test("the page names everything another site's agent may say, and nothing else", () => {
+test("the page asks other sites for what the question needs, and for nothing else about a person", () => {
   const actions = read("sites/main/bridge/bridge-actions.js"), network = read("sites/main/agents/people_like.hocon");
   assert.match(actions, /name: "count_people_like"[\s\S]*?properties: \{ request: \{[^}]*\} \},\s*required: \["request"\]/, "one field, the question in plain words");
   assert.match(network, /"properties": \{ "request": \{[^}]*\} \},\s*"required": \["request"\]/);
-  const described = { now: "what they can do now", disability: "disability", conditions: "other illnesses", sex: "sex", long: "how long it has been a problem", anxious: "whether they feel anxious or low" };
-  assert.deepEqual(Object.keys(JSON.parse(read("shared/catalogue/catalogue.json")).traits).sort(), Object.keys(described).sort());
-  for (const words of Object.values(described)) assert.ok(seen.includes(words), words);
+  const asked = { now: "how that is now", disability: "whether they have a disability", sex: "woman or man" }, notAsked = ["anxious", "conditions", "long"];
+  assert.deepEqual(Object.keys(JSON.parse(read("shared/catalogue/catalogue.json")).traits).sort(), [...Object.keys(asked), ...notAsked].sort());
+  for (const words of Object.values(asked)) assert.ok(seen.includes(words), words);
+  assert.match(seen, /No names, ages, illnesses, places or dates\./);
+  assert.doesNotMatch(seen, /whole message/);
 });
 
-test("what to tell an agent is the paragraph from docs/ASK-US.md, word for word", () => {
-  const [, paragraph] = read("docs/ASK-US.md").match(/^\*\*3\. Tell it what to send\.[\s\S]*?^```text\r?\n(.+)\r?\n```$/m);
+test("what to tell an agent is what docs/ASK-US.md says, word for word", () => {
+  const [, paragraph] = read("docs/ASK-US.md").replaceAll("\r\n", "\n").match(/^\*\*3\. Tell it what to send\.[\s\S]*?^```text\n([\s\S]+?)\n```$/m);
   const [, shown] = html.match(/<p class="code" data-tell>([^<&]+)<\/p>/);
-  assert.equal(shown, paragraph);
+  assert.equal(shown.replaceAll("\r\n", "\n"), paragraph);
 });
 
 test("nothing on the page shouts, and no sentence hangs on a dash", () => {
