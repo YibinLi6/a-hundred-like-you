@@ -49,7 +49,7 @@ async function open() {
 function readDesk(document, text, texts) {
   const questions = [...document.querySelectorAll(".question")].map((node) => ({
     id: node.id, name: text(node.querySelector("h3, h4")), figures: texts(node, ".figures > span"), notes: texts(node, ".notes p"),
-    drawn: Number(node.querySelector(".hundred").dataset.count), whose: node.querySelector(".hundred").dataset.whose,
+    rest: texts(node, ":scope > p"), drawn: Number(node.querySelector(".hundred").dataset.count), whose: node.querySelector(".hundred").dataset.whose,
     band: node.querySelector(".hundred:has(.usual)")?.getAttribute("style") ?? null,
   }));
   const missing = [...document.querySelectorAll(".missing")].map((node) => ({ why: text(node.querySelector("p")), ids: [...node.querySelectorAll("li")].map(({ id }) => id) }));
@@ -232,6 +232,20 @@ test("beside a figure stand those who came close to it, where the catalogue know
   for (const { code, page } of desks) for (const { id, notes: [first] } of page.questions.filter(({ whose }) => whose === "here")) {
     assert.equal(/It leaves out those who (.+?\.)/.exec(first)?.[1], close.get(id), `${code} ${id}: ${first}`);
   }
+});
+
+test("where only England's figures stand, they say what became of all hundred", when, () => {
+  const { catalogue, facts } = sources, small = desks.filter(({ page }) => page.questions.some(({ whose }) => whose === "england"));
+  assert.ok(small.length > 0);
+  for (const { code, page } of small) for (const { id, rest, drawn } of page.questions.filter(({ whose }) => whose === "england")) {
+    const [next, last] = ["next", "last"].map((which) => facts[`${id}-${which}`].value), [close, others] = catalogue.questions.find((question) => question.id === id).others;
+    assert.equal(drawn + next + last, 100, id);
+    assert.equal(rest.length, 1, `${code} ${id}`);
+    assert.equal(rest[0].toLowerCase(), `${close.text.replace("{n}", next || "fewer than 1")} ${others.text.replace("{n}", last || "fewer than 1")}`.toLowerCase(), `${code} ${id}`);
+    assert.match(rest[0], /^[\dF].*\.$/, `${code} ${id}: ${rest[0]}`);
+  }
+  const { rest: [washing] } = small[0].page.questions.find(({ id }) => id.endsWith("-wash"));
+  assert.match(washing, /^\d+ more could, but with more trouble\. Fewer than 1 could not\.$/);
 });
 
 test("a hospital reads how many people NHS England had to blank out, and sees them", when, () => {

@@ -27,6 +27,7 @@ export const OF_100 = "of\u00A0100";
 const grouped = (number) => number.toLocaleString("en-GB");
 const sentences = (...parts) => bound(parts.filter(Boolean).join(" "));
 const inside = (share) => sayShare(share).toLowerCase();
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * Questions of one kind: first those this desk can speak for, then the others with the reason.
@@ -88,15 +89,18 @@ function questionPart({ question, figure, beside, facts, heading, first }) {
     </article>`;
 }
 
-/** England's figure alone, where the records hold too few people from here. */
+/** England's figure alone, where the records hold too few people from here, and what became of the others. */
 export function everyonePart({ question, facts }) {
-  const { id, name } = question, england = facts[`${id}-everyone`].value;
+  const { id, name, others } = question, england = facts[`${id}-everyone`].value;
+  // The facts have two groups of others for each goal: those who came close, and the last ones.
+  const rest = others.map(({ text }, i) => capital(text.replace("{n}", facts[`${id}-${["next", "last"][i]}`].value || "fewer than 1")));
   return html`<article class="question" id="${id}">
       <header>
         <h3 class="t-sub"><span>${name}</span></h3>
         <p class="figures"><span><b>${sayShare(england)}</b> ${OF_100} across England</span></p>
       </header>
       ${hundred({ question, count: england, whose: "england" })}
+      <p class="t-small">${rest.map((group, i) => html`${i > 0 && html` <br>`}${bound(group)}`)}</p>
     </article>`;
 }
 
