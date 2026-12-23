@@ -67,8 +67,7 @@ export class VisitAgents extends Agents {
       },
       prepare: (words) => prepare(visit, words),
       linkFor: async (slot, { asked }) => this.#hospitalFor({ asked }),
-      // The one they did not mean would fill the box again.
-      linkHint: () => (this.#notMeant.size ? "" : hospitalHint(visit)),
+      linkHint: () => hospitalHint(visit, { notMeant: this.#notMeant }),
       siteOf: (host) => {
         const site = partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host };
         return site.kind === "hospital" && site.code === this.#guessed ? { ...site, guessed: true } : site;

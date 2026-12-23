@@ -97,7 +97,7 @@ const WARNS = /\b(?:999|111)\b/;
 const SAYS_WHEN = /\b\d+ (?:hours?|days?|weeks?|months?)\b|\b(?:until|unless|wait|not to)\b|^Don't\b/;
 const ANSWER = 46; // words
 const WITH_A_WARNING = 50;
-const BRIEF = 28;
+const BRIEF = 30;
 const lengthOf = (sentences) => sentences.map(({ text }) => text).join(" ").split(/\s+/).length;
 
 // How much each sentence of a card has to do with a request. That it is about driving says nothing

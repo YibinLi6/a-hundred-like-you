@@ -47,7 +47,7 @@ test("signs that need a call are told from the first one on", () => {
 
 test("an answer is short", () => {
   for (const { card, request, isBrief, said } of EVERY) {
-    if (sentencesOf(said).length > 1 && !/\bnormal\b/.test(said)) assert.ok(count(said) <= (isBrief ? 28 : 50), `${card.ref} "${request}": ${count(said)}`);
+    if (sentencesOf(said).length > 1 && !/\bnormal\b/.test(said)) assert.ok(count(said) <= (isBrief ? 30 : 50), `${card.ref} "${request}": ${count(said)}`);
   }
 });
 
