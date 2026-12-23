@@ -2,21 +2,24 @@
 // another file. If that file changes, the page would say something untrue without any error.
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import buildCheck, { publicNumbers } from "../../sites/main/check/build.mjs";
+import { gunzipSync } from "node:zlib";
+import buildCheck, { packFiles, publicNumbers } from "../../sites/main/check/build.mjs";
 import { LINKED, RESULTS } from "../../sites/main/check/js/results.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { NEEDS_DATA } from "./helpers/site.mjs";
 
 const read = (...parts) => readFile(inRoot(...parts), "utf8");
-const script = (name) => read("sites", "main", "check", "js", name);
+const { files: SOURCES } = await readJson(inRoot("tools", "sources.json"));
+const numbersNow = async (options) => publicNumbers({ ...options, copies: await packFiles({ ...options, level: 1 }) });
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 
-/** A copy of what the build reads, without one of the files. */
+/** A copy of what the build reads, without one of the files if there is one to leave out. */
 async function projectWithout(t, file) {
   const root = await mkdtemp(path.join(tmpdir(), "check-build-"));
   t.after(() => rm(root, { recursive: true }));
@@ -30,7 +33,15 @@ test("the build puts the numbers and every research file next to the page", { sk
   const out = path.join(root, "site", "check");
   await buildCheck({ out, root });
   const numbers = await readJson(path.join(out, "numbers.json"));
-  assert.equal(numbers.sources.files.length, 4);
+  const inOrder = ["knee", "hip"].flatMap((joint) => SOURCES.filter((source) => source.joint === joint).toSorted((a, b) => a.year.localeCompare(b.year)));
+  assert.deepEqual(numbers.sources.files.map(({ url }) => url), inOrder.map(({ url }) => url), "the knee first, then the hip, and each year by year");
+  for (const { copy, bytes, sha256 } of numbers.sources.files) {
+    const packed = await readFile(path.join(out, copy.path));
+    assert.equal(packed.length, copy.bytes);
+    const file = gunzipSync(packed);
+    assert.equal(file.length, bytes);
+    assert.equal(createHash("sha256").update(file).digest("hex"), sha256, `${copy.path} is NHS England's file to the last byte`);
+  }
   for (const name of [...RESULTS, ...LINKED]) assert.ok(existsSync(path.join(out, "results", `${name}.json`)), name);
   assert.equal(numbers.models, existsSync(path.join(out, "results", "models.json")));
 });
@@ -54,7 +65,8 @@ test("the page links only to research files that the build puts there", async ()
 });
 
 test("the formulas for Excel give what the main page says", { skip: NEEDS_DATA }, async () => {
-  const { recipe } = await publicNumbers();
+  const { recipe } = await numbersNow();
+  assert.deepEqual(recipe.files.map(({ year }) => year), SOURCES.filter(({ joint }) => joint === "knee").map(({ year }) => year.replace("-", "/")).toSorted());
   const total = (what) => recipe.files.reduce((sum, file) => sum + file[what], 0);
   assert.equal(total("people"), facts["example-people"].value);
   assert.equal(total("can"), facts["example-can"].value);
@@ -62,15 +74,12 @@ test("the formulas for Excel give what the main page says", { skip: NEEDS_DATA }
   assert.ok(recipe.can.startsWith(recipe.people.slice(0, -1)), "the second formula asks the same and one thing more");
 });
 
-test("the four files the page asks for are the ones our numbers come from", { skip: NEEDS_DATA }, async () => {
-  const { sources } = await publicNumbers();
-  const own = await script("own-count.js");
-  assert.deepEqual(sources.files.map(({ joint, year }) => `${joint} ${year}`), ["knee 2022/23", "knee 2023/24", "hip 2022/23", "hip 2023/24"]);
-  for (const { joint, year } of sources.files) assert.ok(own.includes(`"${joint}"`) && own.includes(`"${year}"`), `${joint} ${year}`);
-  const [, publisher] = /const PUBLISHER = "([^"]+)"/.exec(own);
-  assert.ok(sources.releasePage.startsWith(`${publisher}/`), "the page of all years is one level above the page of our year");
-  const largest = Number(/const LARGEST = ([\de]+)/.exec(own)[1]);
-  assert.ok(sources.files.every(({ bytes }) => bytes * 2 < largest), "none of the files is near the limit");
+test("a year whose columns stand elsewhere stops the build, because one formula has to fit all", { skip: NEEDS_DATA }, async (t) => {
+  const root = await projectWithout(t);
+  const newest = path.join(root, "data", "raw", SOURCES.findLast(({ joint }) => joint === "knee").file);
+  const lines = (await readFile(newest, "utf8")).trimEnd().split("\r\n");
+  await writeFile(newest, `${lines.map((line, i) => `${i === 0 ? "New" : "1"},${line}`).join("\r\n")}\r\n`);
+  await assert.rejects(numbersNow({ root }), /The knee files have their columns in different places/);
 });
 
 test("the words on the page for the list of who was asked are the ones the main page uses", async () => {

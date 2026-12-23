@@ -2,26 +2,19 @@
 // and whoever has no age and no sex in the file is cut out of the picture, down to the paper. One
 // press puts them back, as a desk of the hospital's own could.
 
-import { cast, drawPerson } from "../../crowd/draw.js";
-import { random, shuffle } from "../../crowd/people.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
+import { cutOut } from "./cut-out.js";
 import { Frames, progress, smooth } from "./frames.js";
 
-const WALL = { ground: "#17807E", quiet: "#17807E", ink: "#1D1B2E", accent: "#F9C22E", wear: ["#F9C22E", "#D7301F", "#F4A9BC", "#1D1B2E"] };
-const PAPER = { ...WALL, quiet: "#FFFFFF" };
 /** The people come back from left to right, one picture after the other. They go faster than they come. */
 const COME = { one: 1000, step: 330 };
 const GO = { one: 320, step: 60 };
 /** The edge behind which they come back is soft: this wide, as a share of the picture. */
 const EDGE = 0.35;
-/** The ways a hundred people can stand: how many in a row, and how many rows. */
-const SHAPES = [[10, 10], [20, 5], [25, 4]];
-/** Room for one person, against their height: to the side, and up to the row behind. */
-const ROOM = { side: 0.27, deep: 0.45, head: 1.07 };
 
 export class Blank {
   #parts;
-  /** The smallest hospitals first: { words, blank, people, out, places, holes, everybody, number, move } */
+  /** The smallest hospitals first: { words, blank, places, holes, everybody, number, move } */
   #sizes;
   #back = false;
   /** Pictures that still have to be painted. */
@@ -36,10 +29,9 @@ export class Blank {
   constructor(section, facts) {
     this.#parts = Object.fromEntries(["file", "desk", "give", "yet", "sizes", "aloud"].map((name) => [name, section.querySelector(`[data-${name}]`)]));
     const { give, sizes } = this.#parts;
-    this.#sizes = sizesIn(facts).map((size, i) => ({
+    this.#sizes = sizesIn(facts).map((size) => ({
       ...size,
-      people: cast(11 + i),
-      out: new Set(shuffle([...Array(100).keys()], random(30 + i)).slice(0, size.blank)),
+      places: [],
       holes: el("canvas"),
       everybody: el("canvas", { class: "everybody" }),
       number: el("b", { class: "t-title" }, String(size.blank)),
@@ -83,18 +75,16 @@ export class Blank {
       const back = this.#at(size, now) * (1 + EDGE);
       size.everybody.style.setProperty("--back", back);
       // The number is always how many are still blank: whoever the middle of the edge has not reached.
-      size.number.textContent = [...size.out].filter((i) => size.places[i].share > back - EDGE / 2).length;
+      size.number.textContent = size.places.filter(({ blank, share }) => blank && share > back - EDGE / 2).length;
     }
     return this.#sizes.some((size) => this.#at(size, now) !== size.move.to);
   }
 
   #paint() {
-    const { width, height } = this.#sizes[0].holes.getBoundingClientRect();
-    if (width === 0) return;
-    for (const size of this.#sizes) size.places = stand(width, height);
+    if (this.#sizes[0].holes.clientWidth === 0) return;
     this.#todo = [
-      ...this.#sizes.map((size) => () => paint(size.holes, { width, height, ...size })),
-      ...this.#sizes.map((size) => () => paint(size.everybody, { width, height, ...size, out: new Set() })),
+      ...this.#sizes.map((size, i) => () => { [size.places] = cutOut(size.holes, [size.blank], { seed: i }); }),
+      ...this.#sizes.map((size, i) => () => { cutOut(size.everybody, [size.blank], { seed: i, everybody: true }); }),
     ];
     this.#work();
   }
@@ -114,42 +104,5 @@ function sizesIn(facts) {
     if (under) return { blank, words: `fewer than ${number(under)} people` };
     if (from) return { blank, words: `${number(from)} to ${number(to)} people` };
     return more ? { blank, words: `${number(more)} people or more` } : [];
-  });
-}
-
-/** Paints a hundred people in front of a wall. Those in `out` are holes in the picture. */
-function paint(canvas, { width, height, people, places, out }) {
-  canvas.width = Math.round(width * devicePixelRatio);
-  canvas.height = Math.round(height * devicePixelRatio);
-  const pen = canvas.getContext("2d");
-  pen.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-  pen.fillStyle = WALL.ground;
-  pen.fillRect(0, 0, width, height);
-  for (let i = people.length - 1; i >= 0; i -= 1) { // those at the back first
-    const who = people[i];
-    const { x, y, size } = places[i];
-    const at = { who, pose: who.habit, facing: who.left ? "left" : "right", edge: true, x, y, size };
-    if (out.has(i)) {
-      drawPerson(pen, { ...at, quiet: true, colours: WALL }); // a line around them, as around everybody
-      drawPerson(pen, { ...at, quiet: true, edge: false, colours: PAPER });
-    } else drawPerson(pen, { ...at, colours: WALL });
-  }
-}
-
-/**
- * Where a hundred people stand in a picture, in the shape in which they are largest: { x, y, size,
- * share }, `share` being how far from its left edge, 0 to 1.
- */
-function stand(width, height) {
-  const tries = SHAPES.map(([columns, rows]) => {
-    const pitch = width / (columns + 0.9);
-    return { columns, rows, pitch, size: Math.min(pitch / ROOM.side, height / (ROOM.head + (rows - 1) * ROOM.deep)) };
-  });
-  const { columns, rows, pitch, size } = tries.reduce((best, next) => (next.size > best.size ? next : best));
-  const deep = (height - size * ROOM.head) / (rows - 1);
-  return Array.from({ length: columns * rows }, (_, i) => {
-    const row = Math.floor(i / columns);
-    const x = ((i % columns) + (row % 2 ? 1.15 : 0.75)) * pitch;
-    return { x, y: height - size * 0.03 - row * deep, size, share: x / width };
   });
 }

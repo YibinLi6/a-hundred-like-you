@@ -4,9 +4,9 @@
 import { sayAnswer } from "../../count/say.js";
 import { ActionBridgeClient } from "../../runtime/action-transport.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
+import { GOAL } from "./example.js";
 import { breakable } from "./words.js";
 
-const GOAL = "knee-kneel";
 const DESK = "the evidence desk";
 
 export class Taps {

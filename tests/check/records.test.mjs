@@ -12,7 +12,8 @@ import { REGIONS } from "../../tools/regions.mjs";
 import { NEEDS_DATA } from "./helpers/site.mjs";
 
 const skip = NEEDS_DATA;
-const FILES = ["knee2223", "knee2324", "hip2223", "hip2324"];
+const { files: SOURCES } = await readJson(inRoot("tools", "sources.json"));
+const FILES = SOURCES.map(({ file }) => path.basename(file, ".csv"));
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 const texts = {};
@@ -50,7 +51,7 @@ test("both ways of counting agree on every single number", { skip }, async () =>
 });
 
 test("what is said about a file fits the file", { skip }, () => {
-  assert.deepEqual(FILES.map((name) => `${files[name].joint} ${files[name].year}`), ["knee 2022/23", "knee 2023/24", "hip 2022/23", "hip 2023/24"]);
+  assert.deepEqual(FILES.map((name) => `${files[name].joint} ${files[name].year}`), SOURCES.map(({ joint, year }) => `${joint} ${year.replace("-", "/")}`));
 });
 
 /** Reads a changed knee file. `change` gets its text. */
@@ -65,8 +66,8 @@ const wrong = (words) => (error) => {
 test("a file that can't be right is refused, in a sentence that says why", { skip }, () => {
   const line = (n) => (text) => { let at = 0; for (let i = 0; i < n; i += 1) at = text.indexOf("\n", at) + 1; return at; };
   assert.throws(reading(() => ""), wrong(/is empty\. Get it again\./));
-  assert.throws(reading(() => "\n\n"), wrong(/is not one of the four files/));
-  assert.throws(reading(() => "Name,Age\nAnna,71\n"), wrong(/is not one of the four files, or a column was taken out\. It has no "Provider Code"\./));
+  assert.throws(reading(() => "\n\n"), wrong(/is not one of the files listed here/));
+  assert.throws(reading(() => "Name,Age\nAnna,71\n"), wrong(/is not one of the files listed here, or a column was taken out\. It has no "Provider Code"\./));
   assert.throws(reading((text) => text.slice(0, line(1)(text))), wrong(/has column names but no records/));
   assert.throws(reading((text) => text.slice(0, line(500)(text) - 40)), wrong(/stops in the middle of its last line, so it was cut short/));
   assert.throws(reading((text) => `${text.slice(0, line(200)(text) - 3)}${text.slice(line(200)(text))}`), wrong(/^Line \d+ of/));

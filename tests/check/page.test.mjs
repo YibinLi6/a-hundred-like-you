@@ -75,7 +75,7 @@ async function useEverything(page) {
   await page.click("#blank [data-give]");
   await untilText(page, "#blank [data-aloud]", "With a desk of its own");
   await page.click("#change [data-change]");
-  await untilText(page, "#change [data-aloud]", "still count.");
+  await untilText(page, "#change [data-aloud]", "A missing desk does the same.");
   const name = "A-very-long-name-for-a-file-that-somebody-has-given-to-it-without-any-space.csv";
   await page.setInputFiles("#count [data-files]", { name, mimeType: "text/csv", buffer: Buffer.from("a,b\n1,2\n") });
   await untilText(page, "#count [data-aloud]", name);

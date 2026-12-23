@@ -1,5 +1,6 @@
-// Experiment 3: the reader's own copies of the four files are counted in the browser and compared
-// with what the hidden tables add up to. Also with files that are wrong, cut short or changed.
+// Experiment 3: NHS England's files are counted in the browser and compared with what the hidden
+// tables add up to. First our copies of them, then originals of the reader's own, also ones that are
+// wrong, cut short or changed.
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -10,18 +11,18 @@ import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 const world = sites();
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
-const ALL = facts["cells-compared"].text; // "54,900"
-const pathOf = (name) => inRoot("data", "raw", `${name}.csv`);
-const FOUR = ["knee2223", "knee2324", "hip2223", "hip2324"].map(pathOf);
+const { files: SOURCES } = await readJson(inRoot("tools", "sources.json"));
+const ALL = facts["cells-compared"].text;
+const pathOf = (name) => inRoot("data", "raw", name);
+/** "knee 2022/23" */
+const nameOf = ({ joint, year }) => `${joint} ${year.replace("-", "/")}`;
+const EVERY = SOURCES.map(({ file }) => pathOf(file));
 const file = (name, content) => ({ name, mimeType: "text/csv", buffer: Buffer.from(content) });
-let knee; // the text of the second knee file
-let first; // the first one, to be chosen together with a changed second
+const COPIES = /^GET http:\/\/localhost:\d+\/check\/files\//;
+const allEqual = (rest) => new RegExp(`^${ALL} compared, ${ALL} equal\\. ${rest}`);
+let knee; // the text of a knee file, for changing it
 
-before(async () => {
-  if (skip) return;
-  knee = await readFile(pathOf("knee2324"), "utf8");
-  first = file("knee2223.csv", await readFile(pathOf("knee2223")));
-});
+before(async () => { if (!skip) knee = await readFile(pathOf("knee2324.csv"), "utf8"); });
 const said = (page) => textOf(page, "#count [data-status]");
 async function open(t, options) {
   const page = await openPage(t, world.site, { hash: "#count", ...options });
@@ -29,30 +30,64 @@ async function open(t, options) {
   return page;
 }
 
-/** Chooses files and waits until the page says how it went. */
-async function choose(page, files) {
+/** Does something, and waits until the page says how the count went. */
+async function after(page, act) {
   await page.evaluate(() => { document.querySelector("#count [data-aloud]").textContent = ""; });
-  await page.setInputFiles("#count [data-files]", files);
+  await act();
   await untilText(page, "#count [data-aloud]", /./, 60_000);
+  await page.waitForSelector('#count [data-choose]:not([aria-disabled="true"])');
   return said(page);
 }
-const states = (page) => page.locator("#count [data-sources] li").allInnerTexts().then((all) => all.map((text) => text.replace(/\s+/g, " ")));
+const countCopies = (page) => after(page, () => page.click("#count [data-choose]"));
+const choose = (page, files) => after(page, () => page.setInputFiles("#count [data-files]", files));
+const tiles = (page) => page.locator("#count [data-sources] li").allInnerTexts().then((all) => all.map((text) => text.replace(/\s+/g, " ").trim()));
+/** "56,925 compared, 56,923 equal" as two numbers. */
+const totals = (words) => /^([\d,]+) compared, ([\d,]+) equal\./.exec(words).slice(1).map((number) => Number(number.replaceAll(",", "")));
+const copyOf = (source) => `${world.site.url}/check/files/${source.file}.gz`;
 
-test("the four files give every number of all the desks", { skip }, async (t) => {
+test("one press counts our copies, and every number of all the desks is equal", { skip }, async (t) => {
   const page = await open(t);
+  assert.match(await said(page), new RegExp(`^One press counts NHS England's files for ${facts.years.text} years, here in your browser`));
+  assert.match(await textOf(page, "#count .press small"), /^Our copies, \d\.\d MB\.$/);
   await page.waitForLoadState("networkidle");
-  const before = world.site.asked.length;
-  assert.match(await choose(page, FOUR), new RegExp(`^Counted here in \\d+\\.\\d seconds, .* ${ALL} compared, ${ALL} equal\\.$`));
-  const all = await states(page);
-  assert.equal(all.length, 4);
-  for (const state of all) assert.match(state, /operations as published$/);
+  const start = world.site.asked.length;
+  assert.match(await countCopies(page), allEqual("Counted in your browser in \\d+\\.\\d seconds and compared with the desks' tables\\. Our copies could be wrong, though\\. Get any of the originals and drop it on this page\\.$"));
+  assert.equal(await textOf(page, "#count [data-aloud]"), await said(page), "a screen reader hears what the others read");
+  const all = await tiles(page);
+  assert.equal(all.length, SOURCES.length);
+  for (const tile of all) assert.match(tile, /^(?:Knee|Hip), \d{4}\/\d\d [\d,]+ records Original ?, (?:Knee|Hip), \d{4}\/\d\d \d\.\d MB$/);
   assert.ok(await page.locator("#count [data-differences]").isHidden());
-  // Whatever was fetched while counting came in. Nothing of the files went out.
-  const asked = world.site.asked.slice(before);
-  assert.deepEqual(asked.filter((line) => !/^GET http:\/\/localhost:\d+\/(?:region\.json|bundles\/[a-z-]+\.bin|desks\.json|check\/js\/[a-z-]+\.js)$/.test(line)), []);
+  // Whatever was fetched while counting came in, and nothing went out.
+  const asked = world.site.asked.slice(start);
+  assert.equal(asked.filter((line) => COPIES.test(line)).length, SOURCES.length);
+  assert.deepEqual(asked.filter((line) => !COPIES.test(line) && !/^GET http:\/\/localhost:\d+\/(?:region\.json|bundles\/[a-z-]+\.bin|desks\.json|check\/js\/[a-z-]+\.js)$/.test(line)), []);
 });
 
-test("the files can be dropped anywhere on the page", { skip }, async (t) => {
+test("the originals are listed under the addresses our numbers come from", { skip }, async (t) => {
+  const page = await open(t);
+  const links = await page.locator("#count [data-sources] a").evaluateAll((all) => all.map((link) => link.href));
+  assert.deepEqual(links.toSorted(), SOURCES.map(({ url }) => url).toSorted());
+  assert.deepEqual((await tiles(page)).map((tile) => tile.split(" ")[0]), [...Array(SOURCES.length / 2).fill("Knee,"), ...Array(SOURCES.length / 2).fill("Hip,")], "the knee on the left, the hip on the right");
+});
+
+test("any one original takes the place of our copy, and is compared with it to the last byte", { skip }, async (t) => {
+  const page = await open(t);
+  // First without counting ours before. The page fetches our copies of the others by itself.
+  const [one, other] = [SOURCES.at(-1), SOURCES[0]];
+  assert.match(await choose(page, [pathOf(one.file)]), allEqual(`Your file for ${nameOf(one)} is the same as ours to the last byte\\. Counted in your browser in \\d+\\.\\d seconds and compared with the desks' tables\\.$`));
+  assert.equal((await tiles(page)).filter((tile) => /yours, same as ours$/.test(tile)).length, 1);
+  assert.match(await choose(page, [pathOf(other.file)]), allEqual("Your files for knee \\d{4}/\\d\\d and (?:knee|hip) \\d{4}/\\d\\d are the same as ours to the last byte\\."), "in the order of the list");
+});
+
+test("whoever has all the originals needs none of our copies", { skip }, async (t) => {
+  const page = await open(t);
+  const start = world.site.asked.length;
+  assert.match(await choose(page, EVERY), allEqual("All your files are the same as ours to the last byte\\."));
+  assert.deepEqual((await tiles(page)).filter((tile) => !/yours, same as ours$/.test(tile)), []);
+  assert.deepEqual(world.site.asked.slice(start).filter((line) => COPIES.test(line)), []);
+});
+
+test("a file can be dropped anywhere on the page", { skip }, async (t) => {
   const page = await open(t);
   const move = (kind) => page.evaluate(([kind, text]) => {
     const dataTransfer = new DataTransfer();
@@ -60,43 +95,35 @@ test("the files can be dropped anywhere on the page", { skip }, async (t) => {
     document.querySelector("#lie-title").dispatchEvent(new DragEvent(kind, { dataTransfer, bubbles: true, cancelable: true }));
     return document.querySelector("#count").classList.contains("over");
   }, [kind, knee]);
-  assert.equal(await move("dragover"), true, "the place to drop them lights up");
+  assert.equal(await move("dragover"), true, "the place to drop it lights up");
   assert.equal(await move("drop"), false);
-  await untilText(page, "#count [data-aloud]", "checked, none larger.");
+  await untilText(page, "#count [data-aloud]", "Your file for knee 2023/24 is the same as ours", 60_000);
 });
 
 test("nobody is asked to drop a file with a finger", { skip }, async (t) => {
-  const start = async (options) => textOf(await open(t, options), "#count [data-status]");
-  assert.match(await start({}), /^Get the four files from NHS England and drop them on this page\. It counts them/);
-  assert.match(await start({ width: 390, height: 844, isMobile: true, hasTouch: true }), /^Get the four files from NHS England and choose them here\. It counts them/);
-});
-
-test("with one year of two the page checks what can be checked, and says what is missing", { skip }, async (t) => {
-  const page = await open(t);
-  const one = await choose(page, [pathOf("knee2324")]);
-  assert.match(one, /Of the knee, only one year of two is here\. So the numbers can't be equal yet, but none may be larger than ours\. Still missing: knee 2022\/23, hip 2022\/23 and hip 2023\/24\. [\d,]+ checked, none larger\.$/);
-  const both = await choose(page, [pathOf("knee2223")]);
-  assert.match(both, /^Counted here in .* Still missing: hip 2022\/23 and hip 2023\/24\. ([\d,]+) compared, \1 equal\.$/, "the first file is still there");
+  const words = async (options) => countCopies(await open(t, options));
+  assert.match(await words({}), /Get any of the originals and drop it on this page\.$/);
+  assert.match(await words({ width: 390, height: 844, isMobile: true, hasTouch: true }), /Get any of the originals and choose it here\.$/);
 });
 
 test("one changed answer is found, and named", { skip }, async (t) => {
   const page = await open(t);
   const lines = knee.split("\r\n");
-  const after = lines[0].split(",").indexOf(catalogue.questions.find(({ id }) => id === "knee-kneel").after);
-  const before = lines[0].split(",").indexOf(catalogue.questions.find(({ id }) => id === "knee-kneel").before);
-  const kept = lines[0].split(",").indexOf(catalogue.rows.column);
-  const at = lines.findIndex((line, i) => { const values = line.split(","); return i > 3000 && catalogue.rows.keep.includes(values[kept]) && values[after] === "1" && values[before] === "0"; });
-  lines[at] = lines[at].split(",").with(after, "4").join(",");
-  const words = await choose(page, [first, file("knee.csv", lines.join("\r\n"))]);
-  const [, compared, equal] = /([\d,]+) compared, ([\d,]+) equal\.$/.exec(words).map((number) => Number(number.replaceAll(",", "")));
+  const { before: asked, after: answered } = catalogue.questions.find(({ id }) => id === "knee-kneel");
+  const [now, later, kept] = [asked, answered, catalogue.rows.column].map((name) => lines[0].split(",").indexOf(name));
+  const at = lines.findIndex((line, i) => { const values = line.split(","); return i > 3000 && catalogue.rows.keep.includes(values[kept]) && values[later] === "1" && values[now] === "0"; });
+  lines[at] = lines[at].split(",").with(later, "4").join(",");
+  const words = await choose(page, [file("knee.csv", lines.join("\r\n"))]);
+  assert.match(words, /Your file for knee 2023\/24 is not the same as ours\./);
+  const [compared, equal] = totals(words);
   assert.equal(compared - equal, 2, "one person fewer in one square, and one more in another");
   const differences = (await page.locator("#count [data-differences] li").allInnerTexts()).map((text) => text.replace(/\s+/g, " "));
   assert.equal(differences.length, 2);
-  for (const line of differences) assert.match(line, /^[A-Z][A-Za-z ]+: [\d,]+ in your file, [\d,]+ in ours .* who could not kneel down and get up again before the operation, and .* after it\.$/);
-  const [one, other] = differences.map((line) => /: ([\d,]+) in your file, ([\d,]+) in ours/.exec(line).slice(1).map((number) => Number(number.replaceAll(",", ""))));
+  for (const line of differences) assert.match(line, /^[A-Z][A-Za-z ]+: [\d,]+ in your files, [\d,]+ in ours .* who could not kneel down and get up again before the operation, and .* after it\.$/);
+  const [one, other] = differences.map((line) => /: ([\d,]+) in your files, ([\d,]+) in ours/.exec(line).slice(1).map((number) => Number(number.replaceAll(",", ""))));
   assert.deepEqual([one[0] - one[1], other[0] - other[1]].sort(), [-1, 1]);
-  assert.match((await states(page))[1], /not as published$/);
-  assert.match(await choose(page, [pathOf("knee2324")]), /([\d,]+) compared, \1 equal\.$/, "the right file takes its place");
+  assert.equal((await tiles(page)).filter((tile) => /yours, not the same$/.test(tile)).length, 1);
+  assert.match(await choose(page, [pathOf("knee2324.csv")]), allEqual("Your file"), "the right file takes its place");
 });
 
 test("a file that was cut short is noticed, wherever the cut is", { skip }, async (t) => {
@@ -104,34 +131,40 @@ test("a file that was cut short is noticed, wherever the cut is", { skip }, asyn
   const middle = Math.floor(knee.length * 0.6);
   assert.match(await choose(page, [file("cut.csv", knee.slice(0, middle))]), /"cut\.csv" stops in the middle of its last line, so it was cut short\. Get it again\./);
   const end = knee.indexOf("\r\n", middle) + 2;
-  const words = await choose(page, [first, file("cut.csv", knee.slice(0, end))]);
-  const [, compared, equal] = /([\d,]+) compared, ([\d,]+) equal\.$/.exec(words).map((number) => Number(number.replaceAll(",", "")));
+  const [compared, equal] = totals(await choose(page, [file("cut.csv", knee.slice(0, end))]));
   assert.ok(equal < compared);
-  assert.match((await states(page))[1], /shorter than published$/);
+  assert.equal((await tiles(page)).filter((tile) => /yours, shorter than ours$/.test(tile)).length, 1);
   assert.match((await page.locator("#count [data-differences] li").last().innerText()), /^And [\d,]+ more\.$/);
 });
 
 test("other files are refused in plain words, and do no harm", { skip }, async (t) => {
   const page = await open(t);
-  assert.match(await choose(page, [file("holiday.csv", "Place,Days\r\nRome,4\r\n")]), /^"holiday\.csv" is not one of the four files, or a column was taken out\./);
+  const start = world.site.asked.length;
+  assert.match(await choose(page, [file("holiday.csv", "Place,Days\r\nRome,4\r\n")]), /^"holiday\.csv" is not one of the files listed here, or a column was taken out\./);
   assert.match(await choose(page, [file("empty.csv", "")]), /^"empty\.csv" is empty\. Get it again\./);
-  assert.match(await choose(page, [{ name: "photo.png", mimeType: "image/png", buffer: Buffer.from(Array.from({ length: 5000 }, (_, i) => (i * 7919) % 256)) }]), /^"photo\.png" is not one of the four files/);
-  assert.match(await choose(page, [file("huge.csv", Buffer.alloc(25_000_001, "1"))]), /^"huge\.csv" is much larger than any of the four files/);
+  assert.match(await choose(page, [{ name: "photo.png", mimeType: "image/png", buffer: Buffer.from(Array.from({ length: 5000 }, (_, i) => (i * 7919) % 256)) }]), /^"photo\.png" is not one of the files/);
+  assert.match(await choose(page, [file("huge.csv", Buffer.alloc(30_000_000, "1"))]), /^"huge\.csv" is much larger than any of our files/);
   assert.match(await choose(page, [file("<img src=x onerror=alert(1)>.csv", "a,b\n1,2\n")]), /^"<img src=x onerror=alert\(1\)>\.csv" is not one/, "a name is text and nothing else");
-  assert.match(await choose(page, [file("old.csv", knee.replaceAll("2023/24", "2015/16"))]), /^"old\.csv" is about other operations than our numbers: knee, 2015\/16\. Use one of the four files\./);
-  assert.match(await choose(page, FOUR), new RegExp(`${ALL} compared, ${ALL} equal\\.$`));
+  assert.match(await choose(page, [file("old.csv", knee.replaceAll("2023/24", "2015/16"))]), /^"old\.csv" is about other operations than our numbers: knee, 2015\/16\. Use one of the files listed here\./);
+  assert.deepEqual(world.site.asked.slice(start).filter((line) => COPIES.test(line)), [], "for a file that can't be used nothing is fetched");
+  assert.equal(await textOf(page, "#count [data-choose]"), "Count the files");
+  assert.match(await countCopies(page), allEqual("Counted"));
+  assert.match(await choose(page, [file("holiday.csv", "Place,Days\r\nRome,4\r\n")]), allEqual('"holiday\\.csv" is not one of the files'), "what was counted stays");
 });
 
 test("it works by keyboard, and every block of the cloth can be read", { skip }, async (t) => {
   const page = await open(t);
-  const opened = page.waitForEvent("filechooser");
+  let asked = false;
+  const opened = page.waitForEvent("filechooser", { timeout: 60_000 }).then((chooser) => { asked = true; return chooser; });
   await page.focus("#count [data-choose]");
+  await after(page, () => page.keyboard.press("Enter"));
+  assert.equal(asked, false, "the first press needs no file");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Choose a file", "the same button now does the next thing");
   await page.keyboard.press("Enter");
   const chooser = await opened;
   assert.ok(chooser.isMultiple());
-  await chooser.setFiles(FOUR);
-  await untilText(page, "#count [data-aloud]", `${ALL} equal.`, 60_000);
-  assert.equal(await textOf(page, "#count [data-choose]"), "Choose files again");
+  await after(page, () => chooser.setFiles(EVERY));
+  assert.match(await said(page), allEqual("All your files"));
   await page.locator('#count [role=gridcell][tabindex="0"]').focus();
   const name = () => page.evaluate(() => document.activeElement.getAttribute("aria-label"));
   assert.match(await name(), /^North East Kneel down and get up again: [\d,]+ numbers, all equal\.$/);
@@ -141,14 +174,47 @@ test("it works by keyboard, and every block of the cloth can be read", { skip },
   assert.match(await name(), /^North West .*, all equal\.$/);
 });
 
-test("without our list of the files the count works all the same", { skip }, async (t) => {
+test("without the list of the files there is nothing to count, and the page says so", { skip }, async (t) => {
   const address = `${world.site.url}/check/numbers.json`;
   world.site.faults.set(address, 404);
   t.after(() => world.site.faults.delete(address));
-  const page = await open(t, { expected: /404/ });
-  assert.match(await said(page), /can't be loaded right now\. The count works without them\. .* at NHS England\. Then choose them here\.$/);
+  const page = await openPage(t, world.site, { hash: "#count", expected: /404/ });
+  await untilText(page, "#count [data-status]", "The list of the files can't be loaded right now. Load the page again.");
+  assert.equal(await page.locator("#count [data-choose]").isDisabled(), true);
   assert.match(await textOf(page, "[data-no-recipe]"), /^The formulas can't be loaded right now\./);
-  assert.match(await choose(page, FOUR), new RegExp(`${ALL} compared, ${ALL} equal\\.$`));
+});
+
+test("a copy of ours that doesn't arrive, or not whole, is named, and the original does as well", { skip }, async (t) => {
+  const { faults } = world.site;
+  const [gone, damaged] = [SOURCES.find(({ file }) => file === "knee2324.csv"), SOURCES.find(({ file }) => file === "hip2223.csv")];
+  t.after(() => [gone, damaged].forEach((source) => faults.delete(copyOf(source))));
+  faults.set(copyOf(gone), 503);
+  const page = await open(t, { expected: /503/ });
+  const [half] = totals(await countCopies(page));
+  assert.match(await said(page), /Our copy of knee 2023\/24 can't be loaded right now\. Get the original from NHS England instead\./);
+  assert.ok(half < facts["cells-compared"].value, "only the hip can be compared");
+  assert.match(await choose(page, [pathOf(gone.file)]), allEqual("Your file for knee 2023/24 is the same as ours"));
+
+  faults.delete(copyOf(gone));
+  faults.set(copyOf(damaged), (bytes) => bytes.subarray(0, bytes.length / 2));
+  assert.match(await countCopies(await open(t)), /Our copy of hip 2022\/23 can't be loaded right now\./);
+  faults.set(copyOf(damaged), await readFile(pathOf("hip2324.csv")).then((bytes) => { bytes[bytes.length - 20] ^= 1; return bytes; }));
+  assert.match(await countCopies(await open(t)), /Our copy of hip 2022\/23 can't be loaded right now\./, "another file in its place");
+  faults.set(copyOf(damaged), await readFile(pathOf(damaged.file)));
+  assert.match(await countCopies(await open(t)), allEqual("Counted"), "some hosts unpack a file on the way");
+});
+
+test("with none of our copies, one original is checked for what it can prove", { skip }, async (t) => {
+  const { faults } = world.site;
+  for (const source of SOURCES) faults.set(copyOf(source), 503);
+  t.after(() => SOURCES.forEach((source) => faults.delete(copyOf(source))));
+  const page = await open(t, { expected: /503/ });
+  assert.match(await countCopies(page), /^Our copies of .* and .* can't be loaded right now\. Get the originals from NHS England instead\.$/);
+  assert.equal(await textOf(page, "#count [data-choose]"), "Choose a file");
+  const words = await choose(page, [pathOf("knee2324.csv")]);
+  assert.match(words, /^([\d,]+) checked, none larger\. Your file for knee 2023\/24 is the same as ours to the last byte\./);
+  assert.match(words, /As long as a year is missing, the numbers can't be equal, but none may be larger than ours\.$/);
+  assert.match(await choose(page, EVERY), allEqual("All your files"));
 });
 
 test("a region that can't be reached is named, and the other eight are compared", { skip }, async (t) => {
@@ -157,8 +223,7 @@ test("a region that can't be reached is named, and the other eight are compared"
   for (const address of tables) faults.set(address, 503);
   t.after(() => tables.forEach((address) => faults.delete(address)));
   const page = await open(t, { expected: /503/ });
-  const words = await choose(page, FOUR);
-  const eight = (facts["cells-compared"].value * 8 / 9).toLocaleString("en-GB");
-  assert.ok(words.endsWith(`${eight} compared, ${eight} equal.`), words);
+  const words = await countCopies(page);
+  assert.deepEqual(totals(words), Array(2).fill(facts["cells-compared"].value * 8 / 9));
   assert.match(words, /London/);
 });

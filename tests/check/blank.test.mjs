@@ -20,7 +20,8 @@ async function open(t, options) {
   await page.waitForSelector("#blank [data-give]:not([disabled])");
   return page;
 }
-const numbers = (page) => page.locator("#blank .blanks b").evaluateAll((all) => all.map((node) => Number(node.textContent)));
+/** Waits until the five numbers are these. They follow the pictures, and those follow the press. */
+const untilNumbers = (page, expected) => page.waitForFunction((expected) => [...document.querySelectorAll("#blank .blanks b")].map((node) => node.textContent).join() === expected, expected.join(), { timeout: 5000 });
 
 test("NHS England's files have as many people without an age and a sex as the page says", { skip: NEEDS_DATA }, async () => {
   const { files } = await readJson(inRoot("tools", "sources.json"));
@@ -49,13 +50,13 @@ test("NHS England's files have as many people without an age and a sex as the pa
 
 test("each picture leaves out as many of its hundred people as the number under it says", { skip }, async (t) => {
   const page = await open(t);
-  assert.deepEqual(await numbers(page), EXPECTED);
+  await untilNumbers(page, EXPECTED);
   assert.match(await textOf(page, "#blank .sizes li"), /^100 of 100 blank Hospitals with fewer than 30 people$/);
   // How much of a picture is neither wall nor paper: the people who are still there.
   const inColour = () => page.locator("#blank .photo canvas:first-child").evaluateAll((all) => all.map((canvas) => {
     const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
     let coloured = 0;
-    // From the wall's green to the paper's white, red is always the smallest part. In clothes and skin it is the largest.
+    // Of the wall's green, red is the smallest part, and a hole has no colour. In clothes and skin red is the largest.
     for (let i = 0; i < data.length; i += 4) if (data[i] > data[i + 1] + 12 && data[i] > data[i + 2] + 12) coloured += 1;
     return (4 * coloured) / data.length;
   }));
@@ -71,11 +72,11 @@ test("one press gives everybody back, the next one shows the public file again",
   assert.match(await textOf(page, "#blank .do"), /^These records are public\..* Give each hospital a desk$/);
   await page.click("#blank [data-give]");
   await untilText(page, "#blank [data-aloud]", /With a desk of its own, a hospital could count everyone.*Our 256 desks can't show that yet/);
-  assert.deepEqual(await numbers(page), NOBODY);
+  await untilNumbers(page, NOBODY);
   assert.match(await textOf(page, "#blank .do"), /^With a desk of its own,.* Back to the public file$/);
   await page.click("#blank [data-give]");
   await untilText(page, "#blank [data-aloud]", /^These records are public/);
-  assert.deepEqual(await numbers(page), EXPECTED);
+  await untilNumbers(page, EXPECTED);
 });
 
 test("on the way the numbers only fall, and only one picture after the other", { skip }, async (t) => {
@@ -106,6 +107,27 @@ test("by keyboard: the button works with Enter and with the space bar, and keeps
   await page.keyboard.press("Space");
   await untilText(page, "#blank [data-aloud]", /^These records are public/);
   assert.equal(await page.evaluate(() => document.activeElement.matches("#blank [data-give]")), true);
+});
+
+test("the front page can use the drawing: one canvas, three numbers, and the holes show its ground", { skip }, async (t) => {
+  const page = await open(t);
+  const pictures = await page.evaluate(async () => {
+    const { cutOut } = await import("/check/js/cut-out.js");
+    const canvas = document.createElement("canvas");
+    canvas.style = "position: fixed; inset: 0; width: 900px; height: 300px";
+    document.body.append(canvas);
+    const places = cutOut(canvas, [100, 34, 4], { gap: 30 });
+    const pen = canvas.getContext("2d");
+    const seenAt = (x, y) => pen.getImageData(Math.round(x * devicePixelRatio), Math.round(y * devicePixelRatio), 1, 1).data[3] > 0;
+    const wide = (900 - 2 * 30) / 3;
+    return places.map((people, i) => ({
+      blank: people.filter(({ blank }) => blank).length,
+      // Nobody stands in front of the first ten. Is there something where their bodies are?
+      asDrawn: people.slice(0, 10).every(({ x, y, size, blank }) => seenAt(i * (wide + 30) + x, y - size / 2) !== blank),
+      gapAfter: i < 2 && seenAt((i + 1) * (wide + 30) - 15, 150),
+    }));
+  });
+  assert.deepEqual(pictures, [100, 34, 4].map((blank) => ({ blank, asDrawn: true, gapAfter: false })));
 });
 
 test("without the numbers there are no pictures, and the page says so", { skip }, async (t) => {

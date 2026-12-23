@@ -160,7 +160,16 @@
     <p class="ears" role="status" data-aloud></p>
   </section>
 
-  <section class="below prints" id="prints" aria-labelledby="prints-title">
+  <section class="below prints" id="prints" aria-labelledby="missing-desk">
+    <div class="tell">
+      <h2 class="t-say" id="missing-desk">A missing desk costs its region, not the answer</h2>
+      <p class="t-text">The noise in a region only goes away when all its desks are in. So if one of them is down, late or changed, the page leaves out the whole region. It adds up the others, and says how many people the answer now rests on.</p>
+      <p class="t-text" data-any-missing></p>
+    </div>
+    <table class="without" data-without>
+      <thead><tr><th scope="col">Without</th><th scope="col">The answer</th><th scope="col">People</th></tr></thead>
+      <tbody></tbody>
+    </table>
     <div class="tell">
       <h2 class="t-say" id="prints-title">How the page noticed</h2>
       <p class="t-text">Not by looking. One person more is one person more in the sum, and nobody would see that.</p>
@@ -181,15 +190,15 @@
     </header>
     <h2 class="t-title" id="count-title" tabindex="-1">Count it<br>yourself.</h2>
     <div class="do">
-      <p class="t-text" data-status>Get the four files from NHS England and <span class="by-mouse">drop them on this page</span><span class="by-finger">choose them here</span>. It counts them and compares every number with what the desks' tables add up to.</p>
+      <p class="t-text" data-status>One press counts NHS England's files for <span data-fact="years"></span> years, here in your browser, and compares every number with what the desks' tables add up to.</p>
       <div class="press">
-        <button class="btn" type="button" data-choose disabled>Choose the files</button>
-        <small>They stay on your computer.</small>
+        <button class="btn" type="button" data-choose disabled>Count the files</button>
+        <small data-small></small>
         <input type="file" data-files multiple accept=".csv,text/csv" hidden>
       </div>
     </div>
     <div class="loom">
-      <ul class="files" data-sources aria-label="The four files"></ul>
+      <div class="files" data-sources></div>
       <div class="cloth" data-cloth></div>
       <ul class="differences" data-differences hidden></ul>
     </div>
@@ -206,7 +215,7 @@
     </div>
     <dl class="what">
       <div><dt>The files</dt><dd>The same as above. NHS England publishes them under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/" rel="noreferrer">Open Government Licence</a>, so anyone may use them.</dd></div>
-      <div><dt>Open</dt><dd>One of the two knee files in Excel. Paste the formulas into empty cells on the right.</dd></div>
+      <div><dt>Open</dt><dd>One of the knee files in Excel. Paste the formulas into empty cells on the right.</dd></div>
       <div><dt>Who could not kneel before</dt><dd><code data-formula="people"></code> <span data-gives="people"></span> <button class="words" type="button" data-copy="people">Copy</button></dd></div>
       <div><dt>Who of them could afterwards</dt><dd><code data-formula="can"></code> <span data-gives="can"></span> <button class="words" type="button" data-copy="can">Copy</button></dd></div>
       <div><dt>Together</dt><dd class="t-sub" data-together></dd></div>
