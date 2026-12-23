@@ -42,7 +42,7 @@ const source = ({ url, source: name, year }) => el("a", { href: url, target: "_b
 const keepInMind = ({ limits }) => el("p", {}, el("b", {}, "Keep in mind: "), limits);
 
 /** A part of the page that shows one desk's cards for the goal on stage. */
-function shelf(page, { desk, element, list, about, empty, unreachable, draw }) {
+function shelf(page, { desk, element, list, situations = () => [], empty, unreachable, draw }) {
   const { visit } = page;
   let goal = null;
   let answered = false; // until the desk has answered, nobody knows that it has nothing
@@ -58,7 +58,7 @@ function shelf(page, { desk, element, list, about, empty, unreachable, draw }) {
     try {
       const partners = await page.partners();
       const all = await partners.cards(desk);
-      const picked = findCards(all, visit.finder, { joint: question.joint, about: about(question) }).filter((card) => card.when !== "urgent").slice(0, MOST);
+      const picked = findCards(all, visit.finder, { joint: question.joint, about: question.id, situations: situations() }).filter((card) => card.when !== "urgent").slice(0, MOST);
       const urgent = all.find((card) => card.when === "urgent" && card.joints.includes(question.joint));
       await visit.showCards([...picked, urgent].filter(Boolean).map((card) => card.ref));
       if (goal !== question.id) return;
@@ -132,7 +132,6 @@ export function help(page) {
     list);
   const cards = shelf(page, {
     desk: "evidence", element, list,
-    about: (question) => question.id,
     empty: ({ kind }) => (kind === "worry" ? "We have not looked for research on this. You can ask about it at your appointment."
       : "The evidence desk has found no good research on this yet. That is worth asking about too."),
     unreachable: "The evidence desk can't be reached right now.",
@@ -153,19 +152,18 @@ export function weeks(page) {
     el("h2", { class: "t-title", tabindex: "-1" }, "The first weeks at home"),
     el("p", { class: "t-lead" }, "From the recovery desk: what official advice in England says. Your hospital's own instructions come first."),
     list);
-  const said = () => SITUATIONS.filter(([words]) => words.test(page.visit.text)).map(([, situation]) => situation);
 
   // Such a list frightens people who only think about an operation, so it waits behind its own line. Once
   // anybody here has spoken of calling for help, it stands open.
   const calls = el("details", { class: "calls" });
-  const { agents } = page.voice;
+  const { visit, voice: { agents } } = page;
   const listen = ({ who, parts }) => { if (who !== "visitor" && callsForHelp(textOf(parts))) calls.open = true; };
   agents.transcript.forEach(listen);
   agents.on("said", listen);
 
   return shelf(page, {
     desk: "recovery", element, list,
-    about: (question) => [question.id, ...said()].join(" "),
+    situations: () => SITUATIONS.filter(([words]) => words.test(visit.text)).map(([, situation]) => situation),
     empty: () => "The recovery desk has nothing on this yet.",
     unreachable: "The recovery desk can't be reached right now.",
     draw(cards, fold) {

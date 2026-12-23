@@ -43,6 +43,8 @@ function fitOfGoals(card, wanted) {
   return both && (goals.size > FEW_GOALS ? 4 : 6) + (both - 1) * 2;
 }
 
+const isForJoint = (joint) => ({ joints }) => !joint || !joints?.length || joints.includes(joint);
+
 function pick(cards, { joint, about, questions }) {
   const asked = tellingWords(about);
   const named = topicsIn(about);
@@ -53,7 +55,7 @@ function pick(cards, { joint, about, questions }) {
   const isTooEarly = ({ topics }) => topics?.includes(BEFORE) && !named.includes(BEFORE);
   const hits = (text) => hitsIn(text, asked);
   const found = cards
-    .filter((card) => !joint || !card.joints?.length || card.joints.includes(joint))
+    .filter(isForJoint(joint))
     .map((card) => {
       const title = named.length ? topicsIn(card.title) : [];
       const topics = named.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + worthOf(topic, title), 0);
@@ -76,9 +78,13 @@ function pick(cards, { joint, about, questions }) {
  * :param words: a Words, which knows the questions of the catalogue
  * :param joint: "knee", "hip" or undefined
  * :param about: a goal or a topic in a few words, or a question id
+ * :param situations: what somebody has told about their life, as the cards call it: "alone", "carer".
+ *   Each brings the card about it along, right after the one that fits best
  */
-export function findCards(cards, words, { joint, about = "" }) {
-  return pick(cards, { joint, about, questions: words.readRequest(about, joint).asked });
+export function findCards(cards, words, { joint, about = "", situations = [] }) {
+  const [best, ...others] = pick(cards, { joint, about, questions: words.readRequest(about, joint).asked });
+  const theirs = situations.map((one) => cards.filter(isForJoint(joint)).find((card) => card.situations?.[0] === one));
+  return [...new Set([best, ...theirs, ...others])].filter(Boolean);
 }
 
 /** The cards on what comes closest to something no card is about: on walking, for "dancing". */
