@@ -242,7 +242,8 @@ Learning](https://doi.org/10.1145/3133956.3133982), 2017. This kit is a small ve
 tables that are published once. **No cryptographer has reviewed the code yet.** An AI model has read it
 the way a cryptographer would, and we closed the holes that it found. `docs/KIT-REVIEW.md` in our
 repository lists them. Have a person review the code before you use it for answers that are not public,
-and ask whoever is responsible for data protection.
+and ask whoever is responsible for data protection. We wrote [two pages for
+them](https://a-hundred.like-you.workers.dev/kit/for-hospitals/).
 
 ## Noise, for data that is not public
 
@@ -329,10 +330,11 @@ regions. Then a clinic that is late holds up its own region only.
 
 **Before it goes online**, everyone looks at the total. NHS England blanks out age and sex where five or
 fewer people of a hospital share them. Take the same rule: in each cell of the total there is nobody, or
-there are at least six people. `bundle` names the questions that break it. Then start again with fewer
-traits, more clinics or [noise](#noise-for-data-that-is-not-public). Questions with two or three traits
-will hardly ever pass. In our own regions none does, and we can live with that only because the records
-are public. So if yours are not, plan with noise, or with one trait at most.
+there are at least six people. `bundle` names the questions that break it. If your own rule is stricter,
+tell it so: with `--smallest 8` it names groups of up to seven. Then start again with fewer traits, more
+clinics or [noise](#noise-for-data-that-is-not-public). Questions with two or three traits will hardly ever
+pass. In our own regions none does, and we can live with that only because the records are public. So if
+yours are not, plan with noise, or with one trait at most.
 
 **A desk is missing on the closing day.** Without its table the random numbers don't cancel. So the
 others make new keys and a new list without it, and publish again. For each of them that is a few

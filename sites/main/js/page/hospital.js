@@ -1,12 +1,15 @@
 // "Your hospital": find it by name or town, and hear what its desk says on its own. One hospital at
-// a time, no ranking and no comparing.
+// a time, next to what would be usual for its own people, and never next to another one.
 
-import { sayOwn } from "../../count/say.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { panel } from "../../ui/panel.js";
 import { asListed, nearMisses } from "./spelling.js";
+import { ownWords } from "./usual.js";
 
 const MOST = 6;
+
+/** Says why a hospital is there that nobody has tapped. */
+const wrote = (place) => ["You wrote ", el("q", {}, place), ". "];
 
 /** A search box for the hospitals that forgives typing mistakes. `onPick` gets the one chosen. */
 function hospitalSearch(page, { id, onPick }) {
@@ -43,6 +46,10 @@ function hospitalSearch(page, { id, onPick }) {
   box.addEventListener("focus", () => element.scrollIntoView({ block: "start", behavior: calm() ? "instant" : "smooth" }));
   return {
     element,
+    /** Whether the visitor has begun to type, or is about to. */
+    get isInUse() {
+      return box.value !== "" || document.activeElement === box;
+    },
     clear() {
       box.value = "";
       look();
@@ -50,19 +57,26 @@ function hospitalSearch(page, { id, onPick }) {
     },
     /**
      * Begins with a place the visitor has named in a message, so that one tap is enough. It is still
-     * they who choose. The focus goes to the only hospital that fits, or stays above the names, where
-     * no phone puts its keyboard over them.
+     * they who choose. Returns the buttons with the names.
      */
     async heard(place) {
       box.value = place;
       await look();
-      const { length } = found.children;
-      if (box.value !== place) return;
-      if (length === 0) return box.focus();
-      status.prepend("You wrote ", el("q", {}, place), ". ", status.textContent ? "" : `Is it ${length === 1 ? "this one" : "one of these"}?`);
-      if (length === 1) found.firstElementChild.focus();
+      const names = [...found.children];
+      if (box.value === place && names.length > 0) status.prepend(...wrote(place), status.textContent ? "" : `Is it ${names.length === 1 ? "this one" : "one of these"}?`);
+      return names;
     },
   };
+}
+
+/**
+ * The hospitals that fit a place in the visitor's messages: { place, desks }. A message counts until
+ * they choose a hospital, or say that it is not the one the page took from it.
+ */
+async function named(page) {
+  const partners = await page.partners();
+  const place = page.visit.words.slice(page.hospitalAt).map((text) => partners.placeIn(text)).findLast(Boolean);
+  return { place, desks: place ? partners.hospitals(asListed(place)) : [] };
 }
 
 export function hospital(page) {
@@ -72,37 +86,74 @@ export function hospital(page) {
     name.focus();
   } });
   const name = el("h3", { class: "t-head", tabindex: "-1" });
+  const why = el("p");
   const says = el("div");
-  const said = el("div", { class: "own", hidden: true }, name, says);
+  const own = el("div", { class: "own" }, name, why, says);
   const element = el("section", { class: "part pair", id: "hospital" },
     el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, "Your hospital"), el("p", { class: "t-lead" }, "Every hospital has its own desk. Ask yours what it can say alone.")),
-    el("div", {}, search.element, said));
+    el("div", {}, search.element, own));
   let question = null;
+  let guessed = null; // { place, code }: what the visitor wrote, and the hospital the page took from it
+  let near = false, due = false; // whether the part is in sight or nearly, and whether it has something new to say
 
-  async function show() {
-    const chosen = visit.hospital;
-    search.element.hidden = Boolean(chosen);
-    said.hidden = !chosen;
-    if (!chosen) return;
-    const asked = question;
-    const other = el("button", { class: "words", type: "button", onClick: () => { visit.setHospital(null); search.clear(); } }, "Choose another hospital");
-    name.textContent = chosen.name;
-    fill(says, el("p", { class: "t-lead" }, "Asking its desk."), other);
-    const own = await visit.showHospital(`${chosen.code}:${question.id}`).catch(() => ({ name: chosen.name, ok: false, reason: "missing" }));
-    if (asked !== question || visit.hospital?.code !== chosen.code) return;
-    const { sentence, before, from } = sayOwn(question, own);
-    fill(says, el("p", { class: "t-sub" }, sentence), (before || from) && el("p", { class: "t-lead" }, [before, from].filter(Boolean).join(" ")),
-      el("p", {}, "The hospital does not run this desk and has not checked it. It is built from records NHS England publishes."),
-      el("p", { class: "ways" }, own.url && el("a", { class: "words", href: own.url }, "Open this desk"), other));
+  const button = (words, onClick) => el("button", { class: "words", type: "button", onClick }, words);
+  function another() {
+    visit.setHospital(null);
+    search.clear();
   }
 
-  visit.on("change", ({ what }) => { if (what === "hospital" && question) show(); });
+  /** If only one hospital fits what they wrote, it is theirs until they say no. If several do, one tap is enough. */
+  async function guess() {
+    const { place, desks } = await named(page).catch(() => ({ desks: [] })); // they can still type it
+    if (visit.hospital || search.isInUse || desks.length === 0) return;
+    if (desks.length > 1) return search.heard(place);
+    guessed = { place, code: desks[0].code };
+    visit.setHospital(guessed.code);
+  }
+
+  async function ask(chosen) {
+    const asked = question;
+    fill(says, el("p", { class: "t-lead" }, "Asking its desk."));
+    const told = await visit.showHospital(`${chosen.code}:${question.id}`).catch(() => null) ?? { name: chosen.name, question: question.id, ok: false, reason: "missing" };
+    const { sentence, here, usual, chance, facts } = await ownWords(page, told);
+    if (asked !== question || visit.hospital?.code !== chosen.code) return;
+    says.removeAttribute("aria-busy");
+    fill(says, here && el("div", { class: "beside" }, here, usual), el("p", { class: here ? null : "t-sub" }, sentence), chance && el("p", {}, chance), el("p", {}, facts),
+      el("p", { class: "ways" }, el("a", { class: "words", href: chosen.url }, "Open this desk"), !guessed && button("Choose another hospital", another)));
+  }
+
+  /** Before the visitor comes to this part no desk is asked, and nobody looks for a hospital in their words. */
+  function look() {
+    if (!near || !due) return;
+    due = false;
+    if (visit.hospital) ask(visit.hospital);
+    else guess();
+  }
+
+  function draw() {
+    const chosen = visit.hospital;
+    if (chosen?.code !== guessed?.code) guessed = null;
+    search.element.hidden = Boolean(chosen);
+    own.hidden = !chosen;
+    fill(name, chosen?.name);
+    fill(why, guessed && [...wrote(guessed.place), button("Not this one", another)]);
+    fill(says);
+    says.setAttribute("aria-busy", "true");
+    due = true;
+    look();
+  }
+
+  new IntersectionObserver(([{ isIntersecting }]) => { near = isIntersecting; look(); }, { rootMargin: "50%" }).observe(element);
+  visit.on("change", ({ what }) => {
+    if (what === "hospital") page.hospitalAt = visit.words.length;
+    if (question && (what === "hospital" || (what === "words" && !visit.hospital))) draw();
+  });
   return {
     element,
     draw(now) {
       if (question === now.question) return;
       question = now.question;
-      show();
+      draw();
     },
   };
 }
@@ -126,7 +177,9 @@ export function askForHospital(page, { heard, signal }) {
     fill(sheet.body, search.element);
     signal?.addEventListener("abort", () => sheet.close(), { once: true });
     sheet.open();
-    if (heard) search.heard(heard);
-    else search.clear();
+    if (!heard) return search.clear();
+    // The focus goes to the only one that fits. Among several it stays above them, where no phone puts
+    // its keyboard over the names.
+    search.heard(heard).then(([first, ...others]) => { if (!others.length) (first ?? sheet.body.querySelector("input")).focus(); });
   });
 }

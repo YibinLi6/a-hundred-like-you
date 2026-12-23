@@ -2,11 +2,11 @@
 // same person hands it over who took the request (shared/ui/request.js). A figure is one of a hundred
 // too, so the hundred show it.
 
-import { sayOwn } from "../../count/say.js";
 import { el, fill, list as listed } from "../../ui/dom.js";
 import { taker } from "../../ui/handover.js";
 import { evidenceCard, recoveryCard } from "./cards.js";
 import { SCENES } from "./figures.js";
+import { ownWords } from "./usual.js";
 
 const DESKS = { evidence: "the evidence desk", recovery: "the recovery desk" };
 
@@ -20,10 +20,14 @@ export function found(page) {
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "found-head" }, sender, title, back), list);
 
+  /** The words come together, with what is usual there, so that the figure never stands alone. */
   function figure(own) {
-    const { sentence, before, from } = sayOwn(visit.questions.get(own.question), own);
-    return el("article", { class: "card rule own-figure" }, el("h2", { class: "t-say" }, sentence),
-      el("div", {}, (before || from) && el("p", {}, [before, from].filter(Boolean).join(" ")), el("p", {}, "The hospital does not run this desk and has not checked it.")));
+    const counted = el("div"), compared = el("div");
+    ownWords(page, own).then(({ sentence, usual, chance, facts }) => {
+      fill(counted, el("h2", { class: "t-say" }, sentence), el("p", { class: "facts" }, facts));
+      fill(compared, usual && el("div", { class: "beside" }, usual), chance && el("p", { class: usual ? "chance" : null }, chance));
+    });
+    return el("article", { class: "card rule own-figure" }, counted, compared);
   }
 
   return {

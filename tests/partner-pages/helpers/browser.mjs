@@ -42,7 +42,7 @@ export const FINGER = { hasTouch: true, isMobile: true };
 /** As high as a finger needs it, in pixels. Links in running text are as high as their line. */
 export const TOUCH = 56;
 
-/** The sites, once they are open: { addresses }, with the address of each one by the name of its folder. */
+/** The sites, once they are open: { addresses, model }, with the address of each one by the name of its folder. */
 export let sites;
 let opening;
 
@@ -61,8 +61,10 @@ async function open() {
  * Opens a page, does something with it and closes it again. Errors on the way are failures.
  *
  * :param source: the address of our source code, as the main site will name it one day
+ * :param without: keeps back files of the page before it opens. Then nobody waits for all of it, and
+ *   errors are no failures.
  */
-export async function visit(name, viewport, visitor, { source, ...options } = {}) {
+export async function visit(name, viewport, visitor, { source, without, ...options } = {}) {
   const [site, place] = PAGES[name] ?? MORE[name], url = `${sites.addresses[site]}${place}`;
   const context = await browser.newContext({ viewport, ...options }), page = await context.newPage(), wrong = [];
   page.on("pageerror", (error) => wrong.push(error.message));
@@ -72,10 +74,11 @@ export async function visit(name, viewport, visitor, { source, ...options } = {}
     const response = await route.fetch();
     await route.fulfill({ response, json: { ...await response.json(), source } });
   });
+  await without?.(page);
   try {
-    await page.goto(url, { waitUntil: "networkidle" });
+    await page.goto(url, { waitUntil: without ? "commit" : "networkidle" });
     const result = await visitor(page);
-    assert.deepEqual(wrong, [], url);
+    if (!without) assert.deepEqual(wrong, [], url);
     return result;
   } finally {
     await context.close();
