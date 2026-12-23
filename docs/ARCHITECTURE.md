@@ -107,9 +107,9 @@ overall questions and six worries for each joint.
 }
 ```
 
-`counted` lists the answer levels behind the headline ("15 of 100 people like you *can*").
-`others` says what became of everybody else, from best to worst, because people read "12 of 100
-could" as "88 could not". `counted` and `others` cover every level once.
+`counted` lists the answer levels behind the headline. `others` says what became of everybody
+else, from best to worst, because people read "12 of 100 could" as "88 could not". Together they
+cover every level once.
 `words` serve the keyword match without AI, `hint` the goal finder. `leaveOut` lists starts of
 desk codes whose answers to this question are not used, because something went wrong when they were
 recorded. At one group of hospitals, for example, best and worst are swapped for the knee giving way.
