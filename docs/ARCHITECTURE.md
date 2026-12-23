@@ -175,6 +175,11 @@ what is usual elsewhere, so none signs `usual.json`. The page checks whatever it
 chain. A region that is missing, late or changed, or whose sum makes no sense, is left out and named,
 and the others still answer. `node kit/desk.mjs verify <main origin>` checks the same chain.
 
+We may put new files online while a page is open. So before it gives up on a changed file, it reads
+`epoch.json` once more, past what the browser has kept. If that is another one by now, the page goes on
+with the new files. It keeps its own words, so it does that only if the tables still have the same cells
+(`shared/count/edition.js`).
+
 `epoch.json` can have a `source`, too: the address of the public repository. *Check our work* shows its
 links to the code once it is there.
 
