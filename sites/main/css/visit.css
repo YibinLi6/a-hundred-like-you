@@ -7,8 +7,9 @@
 .crowd { position: relative; flex: 1; min-height: 12rem; margin-top: 1.5rem; }
 .crowd img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 .ill ul { margin-top: 1.25rem; }
-.ill li { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, auto) minmax(2.5rem, 1fr); align-items: end; column-gap: .5rem; min-height: 4.5rem; border-top: var(--line) solid var(--ink); }
+.ill li { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, auto) minmax(2.5rem, 1fr); align-items: end; column-gap: .5rem; min-height: 4.5rem; border-top: var(--line) solid var(--ink); position: relative; }
 .ill a { align-self: stretch; display: flex; align-items: flex-end; padding: .7rem 0 .8rem; text-wrap: balance; }
+.ill a::after { content: ""; position: absolute; inset: 0; } /* a tap on the people counts, too */
 .ill img { display: block; max-width: 100%; height: auto; }
 .ill b { padding-bottom: .5rem; font: 640 2.125rem/1 var(--display); }
 .ill > p { padding-bottom: 2.25rem; }
@@ -17,10 +18,20 @@
 @media (hover: hover) { .ill a:hover { text-decoration-thickness: 4px; } }
 @media (max-width: 62rem) { .both { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 62.01rem) and (max-width: 78rem) { .ill li { grid-template-columns: minmax(0, 10rem) minmax(0, auto) minmax(2.5rem, 1fr); } }
-/* On a phone the words stand above their people, as in the list of all answers. */
+/* On a phone the people begin where the longest row of them has room, and the words get the rest. */
 @media (max-width: 40rem) {
-  .ill li { grid-template-columns: minmax(0, auto) minmax(2.5rem, 1fr); min-height: 0; }
-  .ill a { grid-column: 1 / -1; min-height: var(--touch); padding: .7rem 0 .4rem; }
+  .ill ul { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: .5rem; }
+  .ill li { grid-column: 1 / -1; grid-template-columns: subgrid; min-height: 0; }
+  .ill a { align-items: center; min-height: var(--touch); padding: .4rem 0; font-size: var(--t-small); line-height: 1.25; }
+  .ill img { width: auto; max-width: none; height: 2.875rem; }
+  .ill b { justify-self: end; padding-bottom: .15rem; }
+}
+/* With larger letters there is no room beside them. Then the words stand above. */
+@media (max-width: 20rem) {
+  .ill li { grid-template-columns: minmax(0, auto) minmax(2.5rem, 1fr); }
+  .ill a { grid-column: 1 / -1; }
+  .ill img { height: min(4rem, 16.5vw); }
+  .ill b { justify-self: start; }
 }
 @media (forced-colors: active) { .both img { forced-color-adjust: none; background: var(--ground); } }
 @media print { .both > div { padding-top: 1.5rem; } .both > div + div { padding-inline-start: 2rem; } .ill li { break-inside: avoid; } }
@@ -34,6 +45,7 @@
 .beside > :has(.usual) { flex: 1 1 10.5rem; max-width: 19.5rem; }
 .beside b { display: block; width: max-content; margin-bottom: .1em; padding-block: .01em .06em; font: 700 var(--t-title)/1.05 var(--display); letter-spacing: -.02em; }
 .beside .usual { padding-inline: .14em; background: var(--ink); color: var(--ground); }
+@media (max-width: 19rem) { .beside b { font-size: min(var(--t-title), 18vw); } }
 @media print { .beside .usual { background: none; color: var(--ink); outline: var(--line) solid var(--ink); } }
 
 /* A sign that needs help now: the number is the poster. A white field with a number in it dials. */

@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- The icon that a phone shows on its home screen. Phones want a picture of fixed size, not an SVG. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Icon for a phone</title>
+<style>body { margin: 0; } img { display: block; width: 100vw; height: 100vh; }</style>
+<body>
+<img src="/shared/ui/icon.svg" alt="">
+<script type="module">
+await document.images[0].decode();
+document.documentElement.dataset.ready = "yes";
+</script>

@@ -3,11 +3,12 @@
 # addresses of the partner desks.
 {
     "metadata": {
-        "description": "Say what you want to be able to do again after a new hip or knee, and see how it went for a hundred people like you.",
+        "description": "Thinking about a hip or knee replacement? Say what you want to do again, such as kneel, climb stairs or sleep without pain, and see how it went for a hundred people like you.",
         "sample_queries": [
             "I want to kneel in my garden again and sleep through the night. Is a new knee worth it?",
-            "What helps people kneel after a new knee?",
-            "I live alone. What do I need in the first weeks at home?",
+            "Mum can't get her socks on. Will a hip replacement change that?",
+            "What helps people kneel after knee surgery?",
+            "I live alone. What do I need in the first weeks after the operation?",
             "Write the questions for my appointment."
         ]
     },
@@ -40,6 +41,8 @@
                     "required": ["request"]
                 }
             },
+            # A partner gets the question the visitor has allowed, and nothing else.
+            "allow": { "to_downstream": { "sly_data": [] } },
             "instructions": """
 You are the guide of the page "A Hundred Like You". It is for people who have been offered a first hip or knee replacement, and for those who help them. The page shows how it went for people like them, counted from answers patients gave the NHS.
 

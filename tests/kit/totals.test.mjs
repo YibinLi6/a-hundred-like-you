@@ -68,6 +68,7 @@ test("a few cells can look alike by chance, so they are not compared", () => {
 test("a group counts as small from one person to five", () => {
   const total = (...counts) => ({ counts });
   assert.deepEqual(withFewPeople([total(0, 6), total(0, 5), total(1, 100), total(0, 0)]), [total(0, 5), total(1, 100)]);
+  assert.deepEqual(withFewPeople([total(0, 8), total(0, 7), total(0, 0)], 8), [total(0, 7)], "or up to the number below the one that a region chose");
 });
 
 let clinics;
@@ -95,6 +96,18 @@ test("bundle names the totals in which a few people stand alone", () => {
   const out = clinics.must(...clinics.bundling());
   assert.match(out, /^In 2 of 3 totals, some combinations of answers were given by only 1 to 5 people: "read" and "steps"\.\nSomebody who knows such a person/m);
   assert.doesNotMatch(out, /last edition/, "this one, packed once more, is not the one before it");
+});
+
+test("a region can have a rule of its own for how small a group may be", () => {
+  const named = (smallest) => clinics.must(...clinics.bundling(), "--smallest", smallest).match(/^In (\d) of 3 totals, .* given by only (.*): /m)?.slice(1);
+  assert.deepEqual(named("1000"), ["3", "1 to 999 people"]);
+  assert.deepEqual(named("6"), ["2", "1 to 5 people"], "the same as without it");
+  assert.equal(named("2")?.[1], "1 person");
+  for (const wrong of ["1", "0", "2.5", "six", ""]) {
+    const { status, problem } = clinics.run(...clinics.bundling(), "--smallest", wrong);
+    assert.equal(status, 1, wrong);
+    assert.match(problem, /^--smallest is a whole number of people from 2 on, not /);
+  }
 });
 
 test("bundle warns when a clinic joins or leaves and the others publish the same answers again", async () => {

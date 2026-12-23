@@ -67,7 +67,7 @@ export function looks(world) {
       await scene(page, place.view ?? place.scene);
       if (name === "answer") await answered(page);
       if (place.refs) await page.locator("#found .card h2").first().waitFor();
-      await lookAround(page, name === "sheet" ? WINDOWS : [LARGE, ...WINDOWS], name);
+      await lookAround(page, [LARGE, ...WINDOWS], name);
     });
   }
 

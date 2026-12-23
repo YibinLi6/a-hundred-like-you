@@ -1,0 +1,13 @@
+// Pictures of the real pages. Each walks through them the way a visitor does, by tapping what is there.
+
+/** A button in the scene that is on the page now. */
+const button = (page, name) => page.locator("main > section:not([hidden])").getByRole("button", { name }).first();
+
+export const VISITS = {
+  /** The first example on the page, from a woman with a disability who can't kneel. Our texts have the same one. */
+  async answer(page) {
+    await page.locator("#arrive textarea").fill(await page.locator("[data-example]").first().textContent());
+    for (const name of ["Find people like me", /^Next/, "No, not at all", "Most nights", "Yes", "A woman"]) await button(page, name).click();
+    await button(page, /^Next: /).waitFor();
+  },
+};

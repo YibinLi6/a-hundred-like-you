@@ -119,7 +119,7 @@ export function openVoice(page, { base, saved = null }) {
 
   function follow(turn) {
     if (turn.urgent) {
-      guide.show(turn.parts, { ways: urgent.ways(turn.urgent) });
+      guide.show(turn.parts, urgent.bar(turn.urgent));
       urgent.open(turn.urgent);
       return;
     }
@@ -127,7 +127,7 @@ export function openVoice(page, { base, saved = null }) {
     if (!came) return page.afterTurn(turn);
     if (!turn.ok || !came.length) return;
     const everybody = came.length === turn.asked;
-    guide.show(everybody ? inTitles(came) : parts, { whole: everybody, ways: [toCards(came.flatMap(({ refs }) => refs))] });
+    guide.show(everybody ? inTitles(came) : parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
   }
 
   let replies = null; // what the desks send while the guide asks what it offered: [{ site, request, refs }]

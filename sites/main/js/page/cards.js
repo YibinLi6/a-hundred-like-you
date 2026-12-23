@@ -7,6 +7,7 @@ import { el, fill, number } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
+import { fromMe } from "./wording.js";
 
 const MOST = 3;
 
@@ -87,25 +88,25 @@ function shelf(page, { desk, element, list, about, empty, unreachable, draw }) {
 }
 
 /** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
-export function evidenceCard(card, { large = false, fold = null } = {}) {
+export function evidenceCard(card, { large = false, fold = null, whose = null } = {}) {
   const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-head" }, card.title);
   const strength = el("p", { class: "t-label" }, `${capital(card.strength)}${card.people ? `, ${number(card.people)} people` : ""}`);
   const says = el("p", {}, card.says);
-  const ask = card.ask && el("p", { class: "t-label" }, `Ask: ${card.ask}`);
+  const ask = card.ask && el("p", { class: "t-label" }, `Ask: ${fromMe(card.ask, whose)}`);
   const rest = [el("p", {}, el("b", {}, "Tried on: "), card.appliesTo), keepInMind(card), el("p", {}, source(card))];
   if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, title, strength, ask, fold(card, el("summary", { class: "words" }, "Read more", el("span", { class: "ears" }, `: ${card.title}`)), says, rest));
   return el("article", { class: `card pair rule${large ? " large" : ""}`, id: large ? null : `card-${card.ref}` }, el("div", {}, title, says, ask), el("div", {}, strength, rest));
 }
 
 /** One piece of advice for the time around the operation. */
-export function recoveryCard(card, { large = false, fold = null } = {}) {
+export function recoveryCard(card, { large = false, fold = null, whose = null } = {}) {
   if (card.when === "urgent") return signs(card, { large });
   const when = el("p", { class: "when" }, capital(card.when));
   const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-label" }, card.title);
   const says = [el("p", {}, card.says), keepInMind(card)];
   if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, when, fold(card, el("summary", {}, title), says, el("p", {}, source(card))));
   return el("article", { class: large ? "card rule large" : "rule", id: large ? null : `card-${card.ref}` },
-    when, title, says, large && card.ask && el("p", { class: "t-label" }, `Ask: ${card.ask}`), el("p", {}, source(card)));
+    when, title, says, large && card.ask && el("p", { class: "t-label" }, `Ask: ${fromMe(card.ask, whose)}`), el("p", {}, source(card)));
 }
 
 /** The signs that can't wait. Somebody who is frightened finds the number first, then what it is for. */
@@ -135,7 +136,7 @@ export function help(page) {
     empty: ({ kind }) => (kind === "worry" ? "We have not looked for research on this. You can ask about it at your appointment."
       : "The evidence desk has found no good research on this yet. That is worth asking about too."),
     unreachable: "The evidence desk can't be reached right now.",
-    draw: (all, fold) => all.map((card) => evidenceCard(card, { fold })),
+    draw: (all, fold) => all.map((card) => evidenceCard(card, { fold, whose: page.whose })),
   });
   return {
     element,

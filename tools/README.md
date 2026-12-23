@@ -10,6 +10,7 @@ how to start it.
 | `serve.mjs`, or `npm run serve` | serves them on this computer, the way the real host does |
 | `check-sites.mjs`, or `npm run check` | puts them through the challenge's own check |
 | `facts.mjs`, or `npm run facts` | works out the numbers in our texts and writes `shared/catalogue/facts.json`. `noise-facts.mjs` adds what noise costs |
+| `pictures.mjs`, or `npm run pictures` | takes all still pictures again: what a link to us shows in a chat, those in the README, and our tile on Devpost. `pictures/` holds the posters, which are pages, and the visits to our real pages |
 | `deploy.mjs`, or `npm run deploy` | puts the websites online, all of them at the same moment |
 | `build-desks.mjs` | runs the outcome desk kit for every hospital. The build does that by itself |
 | `check-numbers.mjs` | finds numbers in our texts that nobody can account for. `other-numbers.json` holds those that come from elsewhere |
@@ -25,6 +26,7 @@ They share these:
 | `epoch.mjs` | writes `epoch.json`, which names every file of this edition by its hash |
 | `headers.mjs` | the headers that our websites send |
 | `preload.mjs` | names in every page the files its scripts import, so that a browser fetches them all at once |
+| `heads.mjs` | writes whole addresses into the heads of our pages, for the picture that a link to them shows |
 | `missing.mjs` | finds files that a page asks for and nobody has made |
 | `leftovers.mjs` | finds what must never go online, such as a private key |
 | `replace.mjs` | uploads new versions of our websites, then switches all of them over, or none |

@@ -21,17 +21,19 @@ const button = (look, onClick, words) => el("button", { class: look, type: "butt
  * agents      the site's Agents, from its openDesk()
  * words       what the message box and the agents say, as in shared/ui/guide.js
  * asked       what the list of who was asked says, as in shared/ui/asked.js
+ * setup       what the settings for the AI say, as in shared/ui/setup.js
+ * offersSetup  false where onTurn() names a shorter way to an AI
  * first       a question to begin with, on a button beside the message box
  * card(ref)   what a reference in an answer leads to, as { title, href }
  * onTurn(turn)  hears of every answer and returns links or buttons that belong to it
  */
-export function speak({ agents, words, asked: askedWords, first, card, onTurn }) {
+export function speak({ agents, words, asked: askedWords, setup: setupWords, offersSetup = true, first, card, onTurn }) {
   let asked = ""; // the last words of the visitor
-  let offered = false; // the settings are offered once, not after every message
+  let offers = offersSetup; // the settings are offered once, not after every message
 
   const toBegin = first && button("btn small to-begin", begin, first);
   const guide = mountGuide(byId("guide"), { agents, words, card, onTurn: follow, head: toBegin });
-  const setup = mountSetup(byId("ai"), { agents, tell: (text) => guide.say(text) });
+  const setup = mountSetup(byId("ai"), { agents, words: setupWords, tell: (text) => guide.say(text) });
   mountAsked(byId("asked"), { agents, words: askedWords });
   const notice = panel({ name: "urgent", title: "", close: "" });
 
@@ -62,8 +64,8 @@ export function speak({ agents, words, asked: askedWords, first, card, onTurn })
       return;
     }
     const ways = onTurn(turn);
-    if (turn.error?.code === "no-ai" && !offered) {
-      offered = true;
+    if (turn.error?.code === "no-ai" && offers) {
+      offers = false;
       ways.push(button("btn small", setup.open, SET_UP));
     }
     if (ways.length > 0) guide.show(turn.parts, { ways });
