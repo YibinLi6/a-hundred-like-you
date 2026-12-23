@@ -24,9 +24,14 @@ export function compileNetwork({ text, name, fill = {}, labels = {}, agentTools 
   config.commondefs.replacement_strings = { ...config.commondefs.replacement_strings, ...fill };
   if (Object.keys(labels).length) config.link_labels = { ...config.link_labels, ...labels };
 
-  // An agent lists page actions by name. Each needs an entry of its own in the network.
-  const listed = new Set(config.tools.flatMap((agent) => agent.tools || []).filter((tool) => typeof tool === "string" && tool.startsWith("website_")));
-  for (const tool of listed) config.tools.push({ name: tool, toolbox: tool });
+  // An agent lists page actions by name. Each needs an entry of its own in the network. But a site
+  // whose copy of the runtime is older than such entries can't run a network that has them: it stops
+  // with "Duplicate website tool". In December 2026 that was so on 102 of 247 listed websites. When no
+  // agent lists any, every runtime gives each agent all the actions it may call. For a network with
+  // one agent that is the same, and all of them can ask it.
+  const listed = new Set(config.tools.flatMap((agent) => agent.tools || []).filter(isAction));
+  if (config.tools.length > 1) for (const tool of listed) config.tools.push({ name: tool, toolbox: tool });
+  else config.tools[0].tools = config.tools[0].tools?.filter((tool) => !isAction(tool)) ?? [];
 
   const published = filledIn(config);
   const network = new AgentNetwork(published, name);
@@ -34,6 +39,8 @@ export function compileNetwork({ text, name, fill = {}, labels = {}, agentTools 
   if (problems.length) throw new Error(`The network ${name} has problems:\n  ${problems.join("\n  ")}`);
   return { config: published, frontMan: network.findFrontMan() };
 }
+
+const isAction = (tool) => typeof tool === "string" && tool.startsWith("website_");
 
 /**
  * Writes the values in place of the {placeholders}. The runtime does that when it loads a network, and

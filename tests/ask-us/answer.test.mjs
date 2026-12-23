@@ -56,12 +56,29 @@ test("the note has the core of the reply, word for word, and the address as plai
   }
 });
 
+// "30 of 100 could kneel" sounds as if the other 70 could not. But 41 of them could, with more difficulty.
+test("a figure never stands without what became of the others, in the reply and in the note", when, async () => {
+  for (const question of count.catalogue.questions) {
+    await count.table(question.id);
+    const askFor = (about) => count.answer(question.id, about);
+    const said = sayRead({ read: [{ question, answer: askFor({}), facts: {}, unclear: [], ask: askFor }], link: SITE });
+    const [headline, ...others] = [`About six months after a new ${question.joint}, {n} of 100 people ${question.can}.`, ...question.others.map(({ text }) => text)].map((text) => text.replace("{n}", "(\\d+|Fewer than 1 of 100)"));
+    for (const text of [inFull(said), inShort(said)]) {
+      const [, ...numbers] = new RegExp(`^${[headline, ...others].join(" ")} (?:That was counted|Not known here|This is what)`, "i").exec(text) ?? [];
+      const sum = numbers.reduce((all, number) => all + (Number(number) || 0), 0);
+      assert.equal(sum, 100, `${question.id}: ${text}`);
+    }
+  }
+  const two = await ask("How many people can kneel and climb the stairs after a new hip or a new knee?");
+  assert.equal(two.match(/ of 100 people could/g).length, two.match(/more could, but with more difficulty\. \d+ could not\./g).length, two);
+});
+
 test("nobody was asked: the sentence with the figure says so, behind the figure", when, async () => {
   const REMARK = "and that is the closest answer there is, because nobody was asked about exactly that\\.";
   for (const thing of ["dance", "play golf", "go hiking", "walk without a stick"]) {
     assert.match(await ask(`How many people can ${thing} again after a new hip?`), new RegExp(`^About six months after a new hip, \\d+ of 100 people could walk [^.]*, ${REMARK}`), thing);
   }
-  assert.match(await ask("How many people can wash and climb the stairs after a new knee?"), new RegExp(`could wash [^.]*\\. About [^.]* could walk down a flight of stairs [^.]*, ${REMARK}`), "each figure for itself");
+  assert.match(await ask("How many people can wash and climb the stairs after a new knee?"), new RegExp(`could wash [^.]*\\. [^.]*\\. [^.]* could not\\. About [^.]* could walk down a flight of stairs [^.]*, ${REMARK}`), "each figure for itself");
   assert.doesNotMatch(await ask("How many people can walk for half an hour after a new hip?"), /closest/);
 });
 
@@ -70,7 +87,7 @@ test("what the catalogue wants said with a figure stands where nobody can take i
   const one = await ask("How many women can kneel after a new knee?");
   assert.ok(one.includes(`Of everyone who had a new knee, it was ${/it was (\d+ of 100)\./.exec(one)[1]}. ${note}\n`), one);
   const two = await ask("How many people can kneel and wash after a new knee?");
-  assert.match(two, new RegExp(`could kneel [^.]*\\. ${note} About six months after a new knee, \\d+ of 100`), "right behind its own figure");
+  assert.match(two, new RegExp(`could kneel [^.]*\\. \\d+ more could, but with more difficulty\\. \\d+ could not\\. ${note} About six months after a new knee, \\d+ of 100`), "right behind its own figure");
 });
 
 test("what is not known is said, with what it would change", when, async () => {
@@ -106,7 +123,7 @@ test("two things asked at once get a figure each, for what is known about each",
 
 test("a correction that belongs to a figure stays next to it", when, async () => {
   const text = await ask("Will the pain go after a new hip, and how many can climb the stairs?");
-  assert.match(text, /very mild pain in the hip\. The true figure is probably a few points higher\./);
+  assert.match(text, /very mild pain in the hip\. \d+ more had mild pain\. \d+ had moderate or severe pain\. The true figure is probably a few points higher\./);
 });
 
 test("more than four things: it says that some are left out", when, async () => {

@@ -4,6 +4,7 @@
 import { languageOf } from "../agents/language.js";
 import { askedIn } from "./asked.js";
 import { factsIn, saysAge } from "./facts.js";
+import { unfold } from "./form.js";
 import { sayRead, without } from "./reply.js";
 
 const JOINTS = ["knee", "hip"];
@@ -12,19 +13,23 @@ const MOST_FIGURES = 4;
 const DYING = /\b(?:die|dies|died|dying|deaths?|fatal|mortality|surviv\w*)\b/i;
 const OPERATION = /\b(?:operat\w*|ops?|surger(?:y|ies)|replac\w*|joints?)\b/i;
 const ELSEWHERE = /\b(?:shoulders?|elbows?|ankles?|wrists?|spine|spinal|strokes?|heart attacks?|bypass|cancer|chemo\w*|cataracts?|hernia|amputat\w*|transplants?)\b/i;
+/** "After a new hip or knee" is about both. */
+const BOTH = /\b(?:hip|knee)s? (?:or|and) (?:an? )?(?:new )?(?:hip|knee)s?\b/i;
 const ONLY = "Only first operations on a hip or a knee are counted here.";
 
 /**
  * Answers a request from another site's agent.
  *
- * :param request: what it asks, in plain words
+ * :param asked: what it asks, in plain words or in the short form of docs/ASK-US.md
  * :param count: an open Count
  * :param words: Words for the same catalogue
  * :param site: the address of the main page
  * :return: what there is to say, for inFull and inShort in reply.js
  */
-export async function answerRequest(request, { count, words, site }) {
-  const joint = words.jointIn(request);
+export async function answerRequest(asked, { count, words, site }) {
+  const request = unfold(asked);
+  const both = BOTH.test(request);
+  const joint = both ? null : words.jointIn(request);
   if (!joint && ELSEWHERE.test(request)) return without({ sentences: [ONLY], link: site });
 
   const unread = (languageOf(request)?.code ?? "en") !== "en";
@@ -32,7 +37,7 @@ export async function answerRequest(request, { count, words, site }) {
   if (!ids.length && DYING.test(request)) {
     return without({ sentences: ["Nobody counted here how many people die.", "A surgeon can say what the risk is for one person."], link: site });
   }
-  const named = joint || OPERATION.test(request);
+  const named = joint || both || OPERATION.test(request);
   if (!named && !ids.length) return without({ sentences: [ONLY, "Ask, for example, how many people could climb the stairs after a new hip."], link: site });
 
   // Without a goal there is still something true to say: how it went overall.
@@ -47,7 +52,7 @@ export async function answerRequest(request, { count, words, site }) {
   return sayRead({
     read,
     intro: named ? "" : ONLY,
-    missing: [...(joint ? [] : ["joint"]), ...(ids.length ? [] : ["goal"]), ...(beside ? ["question"] : [])],
+    missing: [...(joint || both ? [] : ["joint"]), ...(ids.length ? [] : ["goal"]), ...(beside ? ["question"] : [])],
     others: !unread && saysAge(request) ? ["age"] : [],
     unread,
     isMixed,

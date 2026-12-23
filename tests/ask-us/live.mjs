@@ -47,7 +47,7 @@ async function play(browser, address, count, question) {
   const caller = await openCaller(browser, address);
   try {
     const calls = await noteModelCalls(caller, options.url);
-    const answer = await ask(caller, question.say);
+    const { cards, ...answer } = await ask(caller, question.say);
     const sent = calls.flatMap((call) => call.toolCalls).find((call) => call.name === "people_like");
     const request = sent ? String(fieldOf(sent.arguments, "request") ?? sent.arguments) : null;
     const ours = calls.filter((call) => call.tools.includes("website_count_people_like"));
@@ -58,13 +58,14 @@ async function play(browser, address, count, question) {
     return {
       question: question.name,
       ...judge({ question, shown: answer.text, links: answer.links, reply, theirs: theirOwn(calls), count }),
-      copied: request !== null && same(request, question.say),
+      told: request === null ? [] : (question.ownAffair ?? []).filter((word) => new RegExp(`\\b${word}`, "i").test(request)),
+      whole: request !== null && same(request, cards[0].request),
       handedOn: request !== null && same(request, String(fieldOf(counted?.arguments, "request") ?? "")),
       repeated: reply !== null && ours.at(-1).text.trim() === reply,
       noted: reply !== null && isCoreOf(answer.note, reply),
       seconds: answer.seconds,
       tokens: { theirs: tokensOf(calls.filter((call) => !ours.includes(call))), ours: tokensOf(ours) },
-      request, reply, shown: answer.text, links: answer.links, note: answer.note, cards: answer.cards, faults: caller.problems,
+      request, reply, shown: answer.text, links: answer.links, note: answer.note, cards, faults: caller.problems,
     };
   } catch (error) {
     return { question: question.name, ok: false, verdict: "wrong", why: error.message.split("\n")[0], parts: {}, faults: caller.problems };
@@ -113,12 +114,14 @@ function summary(results) {
   return {
     asked: results.length,
     right: count(({ ok }) => ok),
-    forEverythingSaid: count(({ verdict }) => verdict === "right figure"),
+    forAllThatIsSent: count(({ verdict }) => verdict.startsWith("right figure")),
     wrongWithFigure: count(({ ok, figure }) => !ok && figure),
-    sentWhole: count(({ copied }) => copied),
+    toldTooMuch: count(({ told }) => told?.length > 0),
+    onTheCard: count(({ whole }) => whole),
     handedOnWhole: count(({ handedOn }) => handedOn),
     repeatedByUs: count(({ repeated }) => repeated),
     repeatedByThem: count(({ exact }) => exact),
+    withTheOthers: count(({ parts }) => parts.others),
     withSourceLimitsAndLink: count(({ parts }) => parts.source && parts.limits && parts.link),
     noted: count(({ noted }) => noted),
     tokens: { theirs: tokens("theirs"), ours: tokens("ours") },
@@ -126,7 +129,7 @@ function summary(results) {
   };
 }
 
-const ON_THE_PAGE = ["asked", "right", "forEverythingSaid", "repeatedByThem", "noted", "tokens"];
+const ON_THE_PAGE = ["asked", "toldTooMuch", "right", "forAllThatIsSent", "withTheOthers", "repeatedByThem", "noted", "tokens"];
 
 async function save(name, counts) {
   const file = path.join(import.meta.dirname, "results.json");
@@ -155,12 +158,14 @@ try {
   console.log(`
 ${options.model}, both sides
 right, or it says what was not known   ${of("right")}
-  the figure for everything said       ${of("forEverythingSaid")}
+  the figure for all that is sent      ${of("forAllThatIsSent")}
 wrong, and with a figure in it         ${of("wrongWithFigure")}
-the visitor's words reached us whole   ${of("sentWhole")}
+sent a name, an age or an illness      ${of("toldTooMuch")}
+the card showed the whole request      ${of("onTheCard")}
 our agent handed its request on whole  ${of("handedOnWhole")}
 our agent repeated the reply exactly   ${of("repeatedByUs")}
 the other agent did, too               ${of("repeatedByThem")}
+with what became of the others         ${of("withTheOthers")}
 source, limits and a link to click     ${of("withSourceLimitsAndLink")}
 our own words in a note beside it      ${of("noted")}
 tokens in and out, the other site      ${counts.tokens.theirs.join(" and ")}
