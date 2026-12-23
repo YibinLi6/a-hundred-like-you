@@ -5,8 +5,9 @@
 /* The sentences begin on one line with what stands in the right half. */
 .plate { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) calc(50% - var(--side)); column-gap: 2rem; align-items: start; padding: 5.5rem var(--side) 0; background: var(--ground); color: var(--ink); --ring: var(--ink); }
 .plate h2:focus { outline: none; }
+.plate h2 { font-size: min(var(--t-title), 18vw); } /* the longest word fits, however large the letters are */
 .plate h2 span { display: block; }
-.tell { display: grid; gap: 1rem; justify-items: start; padding-top: .35rem; font: 400 1.5rem/1.42 var(--text); }
+.tell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; justify-items: start; padding-top: .35rem; font: 400 1.5rem/1.42 var(--text); }
 .tell .btn { margin-top: .75rem; }
 .plate > [data-draw], .nights { grid-column: 1 / -1; }
 .plate canvas { width: 100%; height: 100%; }
@@ -128,6 +129,19 @@
   .photos figure > div { height: 10rem; }
   .photos figcaption { padding-top: .6rem; }
   .ends { grid-template-columns: minmax(0, 1fr); }
+}
+/* Large letters on a phone: beside a picture there is no room left for a word. */
+@media (max-width: 17rem) {
+  .plate .btn { padding-inline: 1rem; }
+  .notes .from { grid-template: "giver" auto "name" auto / minmax(0, 1fr); row-gap: .75rem; }
+  .notes .giver { justify-self: start; }
+  .notes blockquote { padding-inline: .75rem; font-size: min(var(--t-sub), 13vw); }
+  .notes li { grid-template: "words" auto "desk" auto "name" auto / minmax(0, 1fr); }
+  .notes .taker { justify-self: end; }
+  .guided > .t-say { font-size: var(--t-sub); }
+  .back { grid-template: "who" auto "question" auto "taker" auto "desk" auto "reply" auto / minmax(0, 1fr); }
+  .back .who { flex-direction: column; align-items: start; gap: .75rem; }
+  .ends li > a, .ends summary { font-size: 1.5rem; }
 }
 /* On paper a drawing keeps the shape that it had in the window. */
 @media print {
