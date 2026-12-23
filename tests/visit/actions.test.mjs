@@ -57,6 +57,17 @@ test("without a joint the page asks which one", async () => {
   assert.match(tools.propose_goals({ emergency: "no", joint: "not said", goals: [{ quote: "walk the dog", question: "knee-walk" }], unasked: [] }).report, /Is it about your knee or your hip\?$/);
 });
 
+test("without a joint, what only the other joint was asked about is no wish that nobody was asked about", async () => {
+  for (const [words, joint] of [["Mum can't get her socks on", "knee"], ["I want to kneel in my garden again", "hip"]]) {
+    const { visit, tools } = await openTools(words);
+    assert.match(tools.propose_goals(NOTHING).report, /^I heard "[^"]+"\. Is it about your knee or your hip\?$/);
+    visit.setJoint(joint);
+    assert.equal(visit.goals[0].question, null, "for the other one nobody was");
+  }
+  const { tools } = await openTools("I want to dance at my granddaughter's wedding");
+  assert.match(tools.propose_goals(NOTHING).report, /^Nobody was asked about /);
+});
+
 test("a proposal without anything falls back to key words, or says so once and for all", async () => {
   const known = await openTools(KNEE);
   const { by_key_words: byKeyWords, report } = known.tools.propose_goals(NOTHING);
