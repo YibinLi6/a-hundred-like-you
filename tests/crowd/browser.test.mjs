@@ -234,7 +234,7 @@ const send = (page, top, told = false) => page.evaluate(async ([top, told]) => {
   document.body.style.height = "2400px"; stage.style.cssText = "position:absolute;left:0;right:0;top:-60px";
   crowd.area({ top: 300, from: 300, to: 620 }); crowd.finish(); scrollTo(0, 40); await frame(); await frame();
   const before = head(), heads = [], begun = performance.now(); let double = 0;
-  stage.style.top = "-20px"; crowd.area({ top }, { walk: true }); scrollTo(0, 0); if (told) dispatchEvent(new Event("scroll"));
+  crowd.scene("arrive"); stage.style.top = "-20px"; crowd.area({ top }, { walk: true }); scrollTo(0, 0); if (told) dispatchEvent(new Event("scroll"));
   do { await frame(); heads.push([performance.now() - begun, head()]); double += stage.childElementCount - 1; } while (performance.now() - begun < 1800);
   crowd.finish();
   return { before, heads, double, rest: head(), limit: top - 20 };
@@ -341,11 +341,15 @@ test("the canvas follows the size of its place, and goes away with destroy", { s
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), canvas = stage.querySelector("canvas"), sizes = [[canvas.width, canvas.height]];
     crowd.finish();
     stage.style.width = "300px"; stage.style.height = "500px"; await wait(100); sizes.push([canvas.width, canvas.height]);
+    // A scroll bar goes and comes back at once. The browser says nothing about that, because the size is the old one again.
+    for (const measured of [() => crowd.finish(), () => { crowd.area({ top: 90 }, { walk: true }); crowd.finish(); }]) {
+      stage.style.width = "315px"; measured(); stage.style.width = "300px"; await wait(100); sizes.push([canvas.width, canvas.height]);
+    }
     crowd.destroy(); crowd.destroy(); await wait(50);
     frames = 0; await wait(300);
     return { sizes, left: stage.children.length, frames };
   });
-  assert.deepEqual(seen, { sizes: [[390, 844], [300, 500]], left: 0, frames: 0 });
+  assert.deepEqual(seen, { sizes: [[390, 844], [300, 500], [300, 500], [300, 500]], left: 0, frames: 0 });
 });
 
 test("people who stand are in their new places in the same frame, also when the canvas changes its size", { skip }, async (t) => {

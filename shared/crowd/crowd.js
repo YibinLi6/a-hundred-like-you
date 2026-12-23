@@ -157,7 +157,7 @@ export class Crowd {
 
   /** Everybody is where they are going, at once. Call it before printing or a screenshot. */
   finish() {
-    this.#resize(); // the browser tells a new size only with its next frame, and shows none in a tab behind others
+    this.#measure(); // in a tab behind others the browser has no next frame
     if (!this.#size.w) return;
     if (this.#walk) this.#send({ walk: true });
     this.#leaving = []; this.#change = this.#slide = null;
@@ -231,8 +231,8 @@ export class Crowd {
    */
   #place({ again = false } = {}) {
     if (!this.#size.w) return Promise.resolve();
-    const fading = this.#still ? this.#snapshot() : null;
-    if (!this.#walk) this.#send({ again }); // whoever is about to walk goes to what is wanted then
+    const changes = !this.#walk && this.#send({ again }); // whoever is about to walk goes to what is wanted then
+    const fading = this.#still && (changes || this.#change) ? this.#snapshot() : null;
     this.#settled();
     const settled = new Promise((done) => { this.#waiting.push(done); this.#run(true); });
     return fading ? Promise.all([settled, fading]).then(() => {}) : settled;
@@ -252,7 +252,7 @@ export class Crowd {
   /**
    * Puts everybody there `now`, or tells them when to go. With `walk` all of them stay in their file and
    * take the same time. `since` is when they were told, if meanwhile only their place has changed:
-   * everybody keeps their turn, so that it does not take longer.
+   * everybody keeps their turn, so that it does not take longer. False if everybody does all that already.
    */
   #send({ now = false, again = false, walk = false, since = performance.now() }) {
     this.#walk = false; this.#way = { again, walk, since };
@@ -261,24 +261,37 @@ export class Crowd {
     const goals = arrange({ name: this.#name, joint: this.#joint, question: this.#question, ...this.#state, cols: walk ? this.#cols : undefined }, this.#actors.map((a) => a.who), this.#order, box, this.#seed);
     this.#cols = goals.cols;
     const time = performance.now(), after = (wait) => Math.max(time, since + wait), moves = [];
+    let changes = false;
     this.#actors.forEach((actor, i) => {
       const goal = goals[i];
+      if (same(actor, goal)) return;
+      changes = true;
       if (now || this.#still) return actor.settle(goal);
       if (!actor.goal) { // not on stage yet: in from the nearer side, with empty hands
         const side = goal.x < box.x + box.w / 2 ? -1 : 1, out = (side < 0 ? goal.x - box.x : box.x + box.w - goal.x) + goal.k * 40;
         actor.settle({ ...goal, x: goal.x + side * out, hold: null, name: null });
       }
-      if (!same(actor, goal)) moves.push({ actor, goal, group: this.#group(i) });
+      moves.push({ actor, goal, group: this.#group(i) });
     });
     this.#calm = null;
     turns(moves, { again, together: walk }).forEach(({ start, early, within }, i) => { const { actor, goal } = moves[i]; actor.send(goal, after(start), { early: early === undefined ? null : after(early), within }); });
     if (now || this.#still) this.#leaving = [];
     for (const actor of this.#leaving) if (!actor.fading) { actor.fading = true; actor.go({ ...actor.goal, tone: -1, pale: 0 }, time + actor.who.temper * 200, { time: 500 }); }
+    return changes;
   }
 
   #settled() { for (const done of this.#waiting.splice(0)) done(); }
 
   // --- Frames ---------------------------------------------------------------------------------------------
+
+  /**
+   * Takes the size as it is now. The browser tells a new one only with its next frame, and then only if
+   * it is not the one that it told last. A scroll bar may go and come back until then, so it is asked again.
+   */
+  #measure() {
+    this.#resize();
+    this.#watch.unobserve(this.#element); this.#watch.observe(this.#element);
+  }
 
   #resize() {
     const w = this.#element.clientWidth, h = this.#element.clientHeight, d = Math.min(3, devicePixelRatio || 1);
@@ -303,7 +316,7 @@ export class Crowd {
     clearTimeout(this.#timer); this.#timer = 0;
     this.#frame = requestAnimationFrame((now) => {
       this.#frame = 0;
-      if (this.#walk) { this.#resize(); this.#keep(); this.#send({ walk: true }); } // the page may have scrolled since it told them to, or have become wider
+      if (this.#walk) { this.#measure(); this.#keep(); this.#send({ walk: true }); } // the page may have scrolled since it told them to, or have become wider
       if (this.#slide?.start === Infinity) this.#slide.start = now;
       this.#look();
       let moving = Boolean(this.#change || this.#slide);
