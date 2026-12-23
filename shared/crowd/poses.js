@@ -65,10 +65,12 @@ export const POSES = {
   kneelOne: side({ ...KNEES, lean: 18, curl: 14, nod: 16, thighR: -6, thighL: 86, shinL: 4, footL: 0, x: -10 }, { at: [[19, 18], [26, 34]], [R]: "trowel", before: "flowers", time: 1100, idle: "dig" }),
   kneelReach: side({ ...KNEES, lean: 34, curl: 15, nod: 6, thighR: 20, thighL: 26, x: -12 }, { at: [[21, 16], [28, 13]], [R]: "trowel", before: "flowers", via: "kneelOne", time: 1300, idle: "dig" }),
 
+  kneelPush: side({ ...KNEES, lean: 15, curl: 10, nod: 12, thighR: -4, thighL: 86, shinL: 4, footL: 0, x: -10 }, { at: [[11, 31], [15, 31]], time: 1500 }),
+
   // --- Asleep on the side, and awake -------------------------------------------------------------------
   sleep: front({ tilt: -104, roll: -32, wideR: -46, wideL: 42, thighR: 80, thighL: 80, shinR: -80, shinL: -80, outR: -80, inR: 100, outL: 78, inL: -62, lift: 10 }, { behind: "bed", before: "blanket", asleep: true, shift: 6, via: "sitDown", time: 2600, idle: "breathe" }),
   sitDown: front({ thighR: 84, thighL: 84, shinR: 0, shinL: 0, nod: 6, outR: 16, inR: -10, outL: 16, inL: -10 }),
-  awake: side({ yaw: 24, lean: -7, curl: 5, nod: 3, thighR: 91, shinR: 89, thighL: 90, shinL: 90, x: -37, lift: 10 }, { at: [[-13, 27], [-9, 27]], behind: "bedUpright", before: "lapBlanket" }),
+  awake: side({ yaw: 24, lean: -7, curl: 5, nod: 3, thighR: 91, shinR: 89, thighL: 90, shinL: 90, x: -37, lift: 10 }, { at: [[-13, 27], [-9, 27]], behind: "bedUpright", before: "lapBlanket", via: "sitDown", time: 2400 }),
 
   // --- Sitting and getting up --------------------------------------------------------------------------
   sit: side({ ...SEAT, yaw: 14, lean: -1, curl: 3 }, { at: [[14, 33], [16, 33]], behind: "chair" }),
@@ -77,41 +79,58 @@ export const POSES = {
   up: side({ yaw: 10, lean: -1, thighR: 9, shinR: 1, thighL: -3, shinL: -7 }, { at: [[-10, 45]], behind: "leftChair" }),
   upAside: front({ yaw: 40, outL: 40, inL: -50, foreL: 4 }, { behind: "leftChair" }),
   deckChair: side({ thighR: 82, shinR: 40, footR: 24, thighL: 82, shinL: 40, footL: 6, lean: -40, curl: 6, nod: 10, armR: 150, foreR: 250, armL: 150, foreL: 250 }, { behind: "deckChair" }),
+  pushUp: side({ lean: 27, curl: 9, nod: -12, thighR: 63, shinR: -4, thighL: 57, shinL: -14, footL: -2, x: -9 }, { at: [[-13, 37], [-13, 37]], behind: "leftChair" }),
+  deckKnee: side({ thighR: 88, shinR: 34, footR: 20, thighL: 82, shinL: 40, footL: 6, lean: -32, curl: 10, nod: 14 }, { at: [[15, 31], [12, 31]], behind: "deckChair" }),
+  deckHip: side({ thighR: 82, shinR: 40, footR: 24, thighL: 82, shinL: 40, footL: 6, lean: -32, curl: 10, nod: 14 }, { at: [[0, 29], [10, 31]], behind: "deckChair" }),
+  armchairHip: front({ ...READ, nod: 14 }, { at: [[-2, 33], [17, 33]], behind: "armchair" }),
   read: front(READ, { at: [[21, 50], [23, 50]], behind: "armchairTea", before: "paper", shift: -10, idle: "nod", clear: true }),
   readOnly: front(READ, { at: [[21, 50], [23, 50]], behind: "armchair", before: "paper", idle: "nod" }),
   ride: side({ ...SEAT, lean: 0, curl: 3, lift: -5 }, { at: [[14, 47], [9, 34]], behind: "busBack", before: "busFront", inside: true }),
+  rideHold: side({ ...SEAT, lean: 6, curl: 5, nod: 6, lift: -5 }, { at: [[14, 43], [14, 50]], behind: "busBack", before: "busFront", inside: true }),
 
   // --- On foot -----------------------------------------------------------------------------------------
   walk: side({ ...STRIDE, armR: -22, foreR: -4, armL: 20, foreL: 42 }),
   walkScarf: side({ ...STRIDE, armR: -22, foreR: -4, armL: 20, foreL: 42 }, { before: "scarf" }),
   walkDog: side({ ...STRIDE, armR: -22, foreR: -4 }, { at: [null, [19, 49]], [L]: "dog", clear: true }),
   walkStick: side({ thighR: 17, shinR: 8, footR: 8, thighL: -10, shinL: -28, footL: -20, lean: 3, armL: 12, foreL: 26 }, { at: [[19, 47]], [R]: "stick" }),
+  stroll: side({ thighR: 13, shinR: 5, footR: 6, thighL: -8, shinL: -23, footL: -16, lean: 2, armL: 10, foreL: 22 }, { at: [[-7, 50]] }),
+  shortStep: side({ yaw: 6, thighR: 12, shinR: 4, footR: 5, thighL: -7, shinL: -21, footL: -14, lean: 3, curl: 2, nod: 5, armL: -10, foreL: 6 }, { at: [[9, 45]] }),
   walkFrame: side({ thighR: 14, shinR: 4, thighL: -8, shinL: -22, footL: -12, lean: 7, curl: 5, nod: 4 }, { at: [[17, 46], [19, 46]], before: "walker" }),
   // With a limp one foot drags. People keep their backs straight, and a hand on the hip or on the leg.
   limp: side({ lean: 3, curl: 1, nod: 2, thighR: 11, shinR: -10, thighL: -6, shinL: -14 }, { at: [[17, 47]], [R]: "stick" }),
   limpHip: side({ yaw: 6, lean: 3, curl: 1, nod: 3, thighR: 12, shinR: 0, thighL: -6, shinL: -34, footL: -34, armL: 10, foreL: 24 }, { at: [[-6, 52]] }),
   limpLeg: side({ yaw: 6, lean: 4, curl: 1, nod: 3, thighR: 14, shinR: 6, footR: 2, thighL: -4, shinL: -26, footL: -26, armL: -14, foreL: 2 }, { at: [[9, 44]] }),
   carry: side({ ...STRIDE, armR: -5, foreR: 1, armL: 8, foreL: 12 }, { [R]: "shopping", [L]: "shopping" }),
+  pullTrolley: side({ thighR: 14, shinR: 6, footR: 6, thighL: -9, shinL: -25, footL: -18, lean: 5, armL: 10, foreL: 24 }, { at: [[-14, 41]], [R]: "trolley", shift: 10 }),
   emptyBag: front({ yaw: 56, nod: 8 }, { [R]: "emptyBag" }),
   down: side({ ...onStep([3, 46], [19, 0, -4], [-3, RISE]), lean: 1, curl: 2, nod: 10, armL: -8, foreL: 12 }, { at: [[24, 53]], behind: "steps" }),
   climb: side({ ...onStep([5, 47], [17, RISE], [-6, 0, -12]), lean: 5, curl: 3, armL: -10, foreL: 10 }, { at: [[22, 56]], behind: "steps" }),
+  // One step at a time: both feet on the same one, both hands on the rail. The front foot is a hair lower, or higher: that tells the stairs which way they go.
+  downHold: side({ ...onStep([0, 48 + RISE], [5, RISE - 0.4], [-3, RISE]), lean: 4, curl: 3, nod: 12 }, { at: [[16, 62], [22, 60]], behind: "steps" }),
+  climbHold: side({ ...onStep([0, 48], [5, 0.4], [-3, 0]), lean: 6, curl: 3, nod: 3 }, { at: [[16, 55], [22, 58]], behind: "steps" }),
 
   // --- The rest of the day -----------------------------------------------------------------------------
   holdKnee: side({ ...SEAT, lean: -6, curl: 5, nod: 13, thighR: 93, shinR: 40, footR: 28, thighL: 83, shinL: -3 }, { at: [[24, 35], [22, 33]], behind: "chair" }),
   holdHip: side({ yaw: 16, lean: 4, curl: 2, nod: 8 }, { at: [[-6, 52]] }),
   bath: side({ lean: -13, curl: 9, nod: 2, thighR: 128, shinR: 50, thighL: 124, shinL: 46, x: -13, lift: 9 }, { at: [[14, 48], [27, 53]], [R]: "sponge", before: "tub", inside: true, bare: true, time: 1700, idle: "scrub" }),
+  bathHold: side({ lean: 4, curl: 9, nod: 8, thighR: 128, shinR: 50, thighL: 124, shinL: 46, x: -13, lift: 9 }, { at: [[19, 38], [25, 38]], before: "tubOnly", inside: true, bare: true, time: 1700 }),
   towel: front({ yaw: 72, armR: 6, foreR: 80, outR: 10, inR: -30, armL: 2, foreL: 60, inL: -40 }, { [R]: "towel" }),
   sweep: side({ lean: 8, curl: 6, nod: 8, thighR: 12, shinR: 4, thighL: -10, shinL: -16 }, { at: [[20, 62], [27, 45]], before: "broom", idle: "sweep" }),
+  sweepOne: side({ lean: 5, curl: 4, nod: 8, thighR: 9, shinR: 3, thighL: -7, shinL: -13 }, { at: [[-7, 51], [23, 53]], before: "broomOne" }),
   barrow: side({ ...STRIDE, lean: 5, curl: 4 }, { at: [[14, 36], [16, 36]], before: "barrow", clear: true }),
   cook: front({ yaw: 40, armL: 4, outL: 34, inL: -44 }, { at: [[20, 56]], [R]: "pan" }),
   restBroom: front({ yaw: 76, armR: 12, outR: 56, foreR: 70, inR: 14 }, { [R]: "broomAside" }),
   firm: front({ wideR: 14, wideL: 14, outR: 46, inR: -40, foreR: 4, outL: 46, inL: -40, foreL: 4 }),
   balance: front({ yaw: 62, nod: 6, thighR: 30, shinR: -30, footR: -24, outR: 30, inR: 14, foreR: 6, outL: 34, inL: 18, foreL: 8 }), // on one leg, arms a little out
+  holdOn: side({ yaw: 14, lean: 4, curl: 2, nod: 8, thighR: 3, shinR: -1, thighL: -3, shinL: -6 }, { at: [[17, 55], [19, 55]], behind: "chairAhead", shift: -14 }),
   buckle: side({ lean: 4, curl: 3, nod: 6, thighR: 44, shinR: -34, footR: -10, thighL: 2, shinL: -20, footL: -4, armL: 22, foreL: 64 }, { at: [[15, 34]] }),
   pullSock: side({ ...SEAT, lean: 40, curl: 22, nod: 2, thighR: 98, shinR: 24, footR: 14 }, { at: [[33, 22], [36, 20]], behind: "stool", feet: { [R]: "sock", [L]: "sock" } }),
+  sockReach: side({ ...SEAT, lean: 24, curl: 14, nod: 6, thighR: 90, shinR: 34, footR: 30 }, { at: [[31, 31], [33, 30]], [R]: "sock", behind: "stool", feet: { [R]: "bare", [L]: "sock" } }),
   bareFoot: side({ ...SEAT, lean: 0, curl: 5, nod: 14 }, { at: [[17, 48], [16, 34]], [R]: "sock", behind: "stool", feet: { [R]: "bare", [L]: "sock" } }),
   dance: side({ yaw: 20, lean: -4, curl: 1, thighR: 6, shinR: -58, footR: -48, thighL: 0, shinL: -2 }, { at: [[19.6, 56], [16, 95]], idle: "sway" }),
   danceAlone: side({ yaw: 52, lean: -2, curl: 1, tilt: 3, thighR: 8, shinR: -52, footR: -44, thighL: 0, shinL: -2, armR: -14, foreR: 78, outR: 22, inR: -12, armL: 16, foreL: 96, outL: 20, inL: -10 }, { idle: "sway" }),
+  clap: front({ yaw: 56, lean: 1, nod: 4, armR: 16, foreR: 112, outR: 6, inR: -16, armL: 16, foreL: 112, outL: 6, inL: -16 }, { idle: "sway" }),
+  handHalf: front({ yaw: 80, armR: 8, outR: 22, foreR: 172, inR: 8 }),
   handUp: front({ yaw: 84, armR: 166, outR: 19, foreR: 180, inR: 3 }), // the arm goes up in front, not through the neighbours
   give: side({ yaw: 8, lean: 3, curl: 2, nod: 5, thighR: 5, shinR: -1, thighL: -7, shinL: -12, armR: 63, foreR: 86, armL: -6, foreL: 8 }), // holds something out
   holdBoard: front({ armR: 14, foreR: 62, outR: 16, inR: -4, armL: 14, foreL: 62, outL: 16, inL: -4 }),

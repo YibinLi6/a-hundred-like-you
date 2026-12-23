@@ -53,21 +53,25 @@ export class Actor {
   constructor(who) {
     this.who = who;
     this.pose = new Float64Array(SIZE);
-    this.x = this.y = this.z = this.tone = 0; this.k = 1;
-    this.goal = this.next = null; // where to: { x, y, z, k, tone, pose, hold, via, under, joined }, and where to after that
-    this.from = null; this.part = 0; // where they set off, and how much of the way is done
+    this.x = this.y = this.z = this.tone = this.pale = 0; this.k = 1; // `tone` and `pale` are explained in paint.js
+    this.goal = this.next = null; // where to: { x, y, z, k, tone, pale, pose, hold, via, under, joined }, and where to after that
+    this.from = null; this.part = 0; this.early = null; // where they set off, how much of the way is done, and since when they change colour if that is not when they set off
     this.hold = null; this.holds = ""; this.grip = 1; // the things around the person, from which stance, how much is there
-    this.moving = this.fresh = false; this.gesture = this.print = null; // `print` is a ready picture for while they stand still
+    this.moving = this.stays = this.fresh = false; this.gesture = this.print = null; // `print` is a ready picture for while they stand still
   }
 
-  /** Sets off for `goal` at the time `start`. Whoever is still on the move carries on until then. */
-  send(goal, start) { if (this.moving) this.next = { goal, start }; else this.go(goal, start); }
+  /**
+   * Sets off for `goal` at the time `start`. Whoever is still on the move carries on until then. With
+   * `early` they change colour from that time on, unless they are on their way to somewhere.
+   */
+  send(goal, start, early = null) { if (this.moving && (early === null || !this.stays)) this.next = { goal, start }; else this.go(goal, start, { early }); }
 
   /** `time` is how long a change on the spot takes. */
-  go(goal, start, time = 900) {
-    this.next = null;
+  go(goal, start, { time = 900, early = null } = {}) {
+    this.next = null; this.early = early;
     const far = hypot(goal.x - this.x, (goal.y - this.y) * 1.6) / goal.k;
-    this.from = { x: this.x, y: this.y, k: this.k, tone: this.tone, grip: this.grip, pose: Float64Array.from(this.pose), via: this.goal?.via, under: this.under };
+    this.stays = far < 1 && this.goal?.name === goal.name; // only the colours change
+    this.from = { x: this.x, y: this.y, k: this.k, tone: this.tone, pale: this.pale, grip: this.grip, pose: Float64Array.from(this.pose), via: this.goal?.via, under: this.under };
     this.goal = goal; this.start = start; this.part = 0; this.gesture = null;
     this.walks = far > 30;
     this.steps = far / STRIDE;
@@ -81,13 +85,14 @@ export class Actor {
     const { goal, from, moving, part } = this;
     if (!moving) return goal?.under ?? null;
     const t = ease(part * 2.2), old = from.under?.row.grown ?? (from.under ? 1 : 0), grown = goal.under ? old + (1 - old) * t : old * (1 - t), under = goal.under ?? from.under;
-    return under && grown > 0.02 ? { ...under, row: { ...under.row, grown } } : null;
+    const before = (from.under ?? under)?.tone;
+    return under && grown > 0.02 ? { ...under, tone: before + (under.tone - before) * t, row: { ...under.row, grown } } : null;
   }
 
   /** Is there at once. */
   settle(goal = this.goal) {
-    const { x, y, z, k, tone, hold, name } = goal;
-    Object.assign(this, { goal, x, y, z, k, tone, hold, holds: name, grip: 1, moving: false, gesture: null, next: null });
+    const { x, y, z, k, tone, pale = 0, hold, name } = goal;
+    Object.assign(this, { goal, x, y, z, k, tone, pale, hold, holds: name, grip: 1, moving: false, gesture: null, next: null });
     this.pose.set(goal.pose);
   }
 
@@ -96,7 +101,9 @@ export class Actor {
     if (this.gesture) return this.#gesture(now);
     if (!this.moving) return false;
     if (this.next && now >= this.next.start) this.go(this.next.goal, this.next.start);
-    const t = (now - this.start) / this.time;
+    const t = (now - this.start) / this.time, { from, goal, pose } = this, dyed = ease(this.early === null ? t * 1.7 : (now - this.early) / 530);
+    this.tone = from.tone + (goal.tone - from.tone) * dyed;
+    this.pale = from.pale + ((goal.pale ?? 0) - from.pale) * dyed;
     this.part = min(1, t);
     if (t <= 0) return true;
     if (t >= 1) {
@@ -105,12 +112,11 @@ export class Actor {
       if (next) this.go(next.goal, next.start);
       return true;
     }
-    const { from, goal, pose } = this, s = this.walks ? cruise(t) : ease(t), u = this.walks ? (t - 0.7) / 0.3 : t;
+    const s = this.walks ? cruise(t) : ease(t), u = this.walks ? (t - 0.7) / 0.3 : t;
     this.x = from.x + (goal.x - from.x) * s;
     this.y = from.y + (goal.y - from.y) * s;
     this.k = from.k + (goal.k - from.k) * s;
     this.z = this.y + goal.z - goal.y;
-    this.tone = from.tone + (goal.tone - from.tone) * ease(t * 1.7);
     // Some movements pass through another pose: down on one knee first, then on both.
     const via = goal.via ?? from.via;
     for (let i = 0; i < SIZE; i++) {

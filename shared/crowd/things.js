@@ -80,6 +80,11 @@ const THINGS = {
     });
     mark(side === R ? tint.white : tint.accent, -7.3, -12.6, 7.3, -12.6, 7.5, -16.6, -7.5, -16.6);
   },
+  trolley(side) {
+    const [x, y] = palm(side), up = -y;
+    from(x, 0);
+    apart(() => { line(tint.tool, 2, 1.8, up + 0.4, -4, up + 1.4, -14, 6); shape(tint.accent, -5.6, up - 5, -18.4, up - 9, -27, 8.4, -13, 5.4); dot(tint.tool, -17.6, 4.4, 4.4); });
+  },
   emptyBag(side) {
     from(...palm(side));
     apart(() => { line(tint.tool, 1.1, -2.2, -6, 0, 0, 2.2, -6); shape(tint.accent, -3.4, -5.6, 3.2, -5.6, 4.4, -13, 2.4, -22, -1.6, -20.4, -3.6, -22.6, -4.6, -13); });
@@ -131,6 +136,11 @@ const THINGS = {
     });
     detail(tint.skin, () => { disc(g, x0, y0, 3); disc(g, x1, y1, 3); }); // fists around the stick
   },
+  broomOne() {
+    const [x1, y1] = palm(L), u = 0.3, v = 0.95, far = (-7 - y1) / v;
+    apart(() => { paint(tint.tool, () => taper(g, x1 - u * 22, y1 - v * 22, 1.1, x1 + u * far, y1 + v * far, 1.1)); from(x1 + u * far, 0); shape(tint.accent, -4, 9, 4, 9, 9, 0, -7, 0); });
+    paint(tint.skin, () => disc(g, x1, y1, 3));
+  },
   broomAside(side) {
     const [x] = palm(side);
     from(x, 0);
@@ -163,6 +173,7 @@ const THINGS = {
   // --- to sit, lie and stand on ----------------------------------------------------------------------
   chair() { from(0, 0); seat([3.6, -12, 18, 15, 18], [3.4, -10.4, 17, -13.6, 53], [2.4, -10, 17, -11.4, 1.2], [2.4, 13.4, 17, 13.8, 1.2]); },
   leftChair() { from(-dir * 20, 0); seat([3.6, -12, 18, 13, 18], [3.4, -10.4, 17, -13.6, 53], [2.4, -10, 17, -11.4, 1.2], [2.4, 11.4, 17, 11.8, 1.2], [2.8, -12, 34, 8, 33, 8.6, 17]); },
+  chairAhead() { from(dir * 31, 0); seat([3.6, -12, 18, 15, 18], [3.4, -10.4, 17, -13.6, 53], [2.4, -10, 17, -11.4, 1.2], [2.4, 13.4, 17, 13.8, 1.2]); },
   stool() { from(0, 0); seat([4, -11, 18, 14, 18], [2.6, -8, 17, -10.4, 1.2], [2.6, 11, 17, 13.4, 1.2]); },
   bench() { from(0, 0); const w = cell ? cell.w / 2 + 1 : 26; seat([4.6, -w, 46, w, 46], [4.6, -w, 38.6, w, 38.6], [4, -w, 19, w, 19], [2.8, -14, 46, -14, 1.4], [2.8, 14, 46, 14, 1.4]); },
   armchair() {
@@ -239,12 +250,16 @@ const THINGS = {
   tub() {
     from(0, 0);
     apart(() => { for (const [x, y, r] of [[-7, 35, 5], [1, 37, 6], [10, 36, 5], [18, 37.4, 5.6], [27, 35.4, 5]]) dot(tint.white, x, y, r); });
+    THINGS.tubOnly();
+    if (who.temper < 0.4) for (const [x, y, r] of [[33, 47, 2.6], [39, 54, 1.8], [36, 61, 1.3]]) dot(tint.white, x, y, r);
+  },
+  tubOnly() {
+    from(0, 0);
     apart(() => {
       soft(tint.tub, -33, 32, -30, 16, -20, 6, 3, 5, 26, 6, 36, 16, 39, 32);
       line(tint.tub, 4.6, -38, 33.4, 44, 33.4);
       line(tint.tub, 4, -20, 7, -23, 1); line(tint.tub, 4, 26, 7, 29, 1);
     });
-    if (who.temper < 0.4) for (const [x, y, r] of [[33, 47, 2.6], [39, 54, 1.8], [36, 61, 1.3]]) dot(tint.white, x, y, r);
   },
   busStop() { from(0, 0); line(tint.tool, 2.4, -25, 0.6, -25, 104); shape(tint.accent, -25, 104, -44, 104, -44, 88, -25, 88); mark(tint.white, -41, 98, -28, 98, -28, 94, -41, 94); },
   /** The step a person stands on, joined to the steps beside it. Alone it is a short flight. */

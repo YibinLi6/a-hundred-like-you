@@ -35,8 +35,11 @@
   <label>Joint <select id="joint"><option value="knee">knee</option><option value="hip">hip</option></select></label>
   <label>Question <select id="question"><option value="">any</option></select></label>
   <label>Desks that have answered <input id="known" type="range" min="0" max="1" step="0.1" value="0"></label>
-  <label>How many do it: <output id="number">13</output>
-    <span class="row"><input id="counted" type="range" min="0" max="100" value="13" aria-label="How many do it"> <button type="button" data-counted="13">13</button> <button type="button" data-counted="30">30</button></span>
+  <label>How many do it: <output id="number">12</output>
+    <input id="counted" type="range" min="0" max="100" value="12" aria-label="How many do it">
+  </label>
+  <label>How many more do it with more trouble: <output id="more">30</output>
+    <span class="row"><input id="partly" type="range" min="0" max="100" value="30" aria-label="How many more do it with more trouble"> <button type="button" data-counted="12" data-partly="30">12 and 30</button> <button type="button" data-counted="30" data-partly="41">30 and 41</button> <button type="button" data-counted="12" data-partly="0">Only 12</button></span>
   </label>
   <fieldset><legend>Of everyone, people like you</legend>
     <span class="row"><button type="button" data-like="42">42</button> <button type="button" data-like="24">24</button> <button type="button" data-like="16">16</button> <button type="button" id="gather">Gather a hundred</button>
@@ -62,7 +65,9 @@
 
   const say = (text) => { $("says").textContent = text; };
   const options = () => ({ joint: $("joint").value, question: $("question").value });
-  const describe = (counted) => sceneOf($("scene").value, $("question").value).describe(Number(counted));
+  /** The numbers of the two sliders, never more than a hundred together. */
+  const chosen = () => { const counted = Number($("counted").value); return { counted, partly: Math.min(Number($("partly").value), 100 - counted) }; };
+  const describe = ({ counted, partly }) => sceneOf($("scene").value, $("question").value).describe(counted, partly);
   function dress() {
     const { ground, ink } = crowd.palette;
     root.setProperty("--ground", ground); root.setProperty("--ink", ink);
@@ -77,14 +82,15 @@
     const name = $("scene").value;
     if (name !== "arrive") crowd.scene(name, options()); else if (crowd.palette.ground !== SCENES.arrive.ground) crowd.scene(name);
     $("known").value = 0;
-    say(describe($("counted").value));
+    say(describe(chosen()));
     dress();
   }
-  function show(n) {
-    $("counted").value = $("number").value = n;
+  function show() {
+    const now = chosen();
+    $("number").value = now.counted; $("more").value = now.partly;
     if ($("scene").value === "arrive") { $("scene").value = "kneel"; change(); }
-    crowd.show({ counted: Number(n) });
-    say(describe(n));
+    crowd.show(now);
+    say(describe(now));
   }
   $("scene").onchange = $("joint").onchange = change;
   $("question").onchange = () => { // it brings its scene and its joint with it
@@ -94,10 +100,10 @@
   };
   $("seed").onchange = $("still").onchange = start;
   $("known").oninput = () => { crowd.known(Number($("known").value)); say(`${Math.round($("known").value * 100)} of a hundred known.`); };
-  $("counted").oninput = () => show($("counted").value);
+  $("counted").oninput = $("partly").oninput = show;
   $("controls").onsubmit = (event) => event.preventDefault();
   $("controls").onclick = ({ target }) => {
-    if (target.dataset.counted) show(target.dataset.counted);
+    if (target.dataset.counted) { $("counted").value = target.dataset.counted; $("partly").value = target.dataset.partly; show(); }
     if (target.dataset.like) { crowd.among({ like: Number(target.dataset.like), sex: $("sex").value || undefined }); say(`${target.dataset.like} of these hundred are like you.`); }
   };
   $("gather").onclick = () => { crowd.gather(); say("A hundred people like you."); };
@@ -106,13 +112,19 @@
     $("print").innerHTML = `<table>${figures.map(([name, id]) => `<tr><th>${id ?? name}</th>${both(name, id)}</tr>`).join("")}</table>`;
     $("sheet").showModal();
   };
-  $("lines").onclick = () => { // those who do it and those who don't, as in a table of answers
-    const line = (name, question, counted) => row(name, { joint: $("joint").value, question, counted, count: counted ? 13 : 9, from: counted ? 0 : 13 }).svg;
-    $("print").innerHTML = figures.map(([name, id]) => `<p style="background:${SCENES[name].ground};color:${SCENES[name].ink}">${line(name, id, true)}${line(name, id, false)}${id ?? name}</p>`).join("");
+  $("lines").onclick = () => { // those who do it, those with more trouble and those who don't, as in a table of answers
+    const groups = [{ count: 12 }, { from: 12, count: 14, partly: true, counted: false }, { from: 26, count: 9, counted: false }];
+    const lines = (name, question, mono) => groups.map((group) => row(name, { joint: $("joint").value, question, mono, ...group }).svg).join("");
+    const colours = (name) => `background:${SCENES[name].ground};color:${SCENES[name].ink}`;
+    $("print").innerHTML = figures.map(([name, id]) => `<p style="${colours(name)}">${lines(name, id, false)}${id ?? name}</p><p style="background:#fff">${lines(name, id, true)}</p>`).join("");
     $("sheet").showModal();
   };
   $("paper").onclick = () => { $("print").innerHTML = `<div class="paper">${crowd.toSVG({ width: 900, height: 260, mono: true })}</div>`; $("sheet").showModal(); };
-  $("stage").onpointermove = ({ clientX, clientY }) => crowd.point(crowd.at(clientX, clientY));
+  $("stage").onpointermove = ({ clientX, clientY }) => {
+    const found = crowd.at(clientX, clientY);
+    crowd.point(found?.place ?? null);
+    $("stage").title = { counted: "One of those who do it", partly: "One of those who do it with more trouble", others: "One of the others" }[found?.group] ?? "";
+  };
   addEventListener("resize", dress);
   start();
   window.ready = true;
