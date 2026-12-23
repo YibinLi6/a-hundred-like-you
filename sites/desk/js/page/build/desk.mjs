@@ -19,6 +19,9 @@ const grouped = (number) => number.toLocaleString("en-GB");
 /** "the West Midlands", "London" */
 export const called = (region) => (["London", "Yorkshire and the Humber"].includes(region) ? region : `the ${region}`);
 
+/** Whoever finds a mistake, first of all the hospital itself, can tell us where our source code is, once that is public. */
+const tellUs = (source) => source && html` <span class="tell">Is something wrong here? <a href="${source}/issues">Tell us</a></span>`;
+
 /** "between April 2022 and March 2025" */
 export const inTheseYears = (facts) => bound(`between ${facts["years-from"].text} and ${facts["years-to"].text}`);
 
@@ -30,8 +33,9 @@ export const inTheseYears = (facts) => bound(`between ${facts["years-from"].text
  *     usual.json holds, and as `operated` the number of operations there, in the records or not
  * :param region: { name, desks }
  * :param all: how all figures of all desks lie next to what is usual, from usual.mjs
+ * :param source: the address of our source code, once there is one
  */
-export function deskPage({ desk, region, catalogue, facts, all, main }) {
+export function deskPage({ desk, region, catalogue, facts, all, main, source }) {
   const { name, town } = desk;
   const title = name.toLowerCase().includes(town.toLowerCase()) ? name : `${name}, ${town}`;
   const joints = JOINTS.toSorted((a, b) => (peopleWith(b, desk) > 0) - (peopleWith(a, desk) > 0)); // its own figures first
@@ -43,20 +47,21 @@ export function deskPage({ desk, region, catalogue, facts, all, main }) {
     title,
     size: title.length <= 28 ? "t-poster" : title.length <= 48 ? "t-title" : "t-say",
     notice: desk.statement,
+    tell: tellUs(source),
     all: `all ${region.desks.length} desks in ${called(region.name)}`,
     lead: lead(desk, facts),
     cloth: cloth(desk.table, 18),
     // Where the hospital has no figures of its own, there is little else to say about it.
     first: !speaks && ownDesk,
     joints: joints.map((joint, i) => jointPart({ joint, desk, catalogue, facts, opens: i === 0 })),
-    limits: limits({ desk, all, speaks, compared, facts, main }),
+    limits: limits({ desk, all, speaks, compared, facts, main, source }),
     last: speaks && ownDesk,
     ways: waysPart({ facts, main }),
   };
 }
 
 /** What stands at the end about the figures: those of this hospital, or only England's. The three that matter most are in sight. */
-function limits({ desk, all, speaks, compared, facts, main }) {
+function limits({ desk, all, speaks, compared, facts, main, source }) {
   const say = (text) => html`<li>${bound(text)}</li>`;
   return html`<ul>
       ${say("It is what happened to other people, not a forecast for you.")}
@@ -75,7 +80,8 @@ function limits({ desk, all, speaks, compared, facts, main }) {
         ${compared && say(`Of the ${grouped(all.figures)} figures we compare on all our desks, ${grouped(all.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(all.byChance))} there. So some differences are real, and these figures can't say what they come from.`)}
         <li>Anyone can read what this desk publishes: ${speaks && html`<a href="own.json">its figures</a> and `}<a href="desk.json">its signed statement</a>, which names its hidden tables.${compared && html` We add <a href="usual.json">what is usual</a> next to its figures.`}</li>
       </ul>
-    </details>`;
+    </details>
+    ${source && html`<p class="t-label">${tellUs(source)}</p>`}`;
 }
 
 /** How many people the records hold: the largest number behind any figure for the joint. */

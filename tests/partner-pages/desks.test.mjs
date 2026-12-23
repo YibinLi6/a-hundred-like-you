@@ -78,7 +78,6 @@ function readDesk(document, text, texts) {
     lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"), open: [...document.querySelectorAll('.limits a[href$=".json"]')].map((a) => a.getAttribute("href")),
     ownDesk: { words: texts(document, ".own-desk p, .own-desk figcaption"), drawn: { ...document.querySelector(".own-desk .hundred").dataset }, early: document.querySelector(".own-desk").matches(":has(~ .joint)") },
     worries: titles.filter(({ id }) => id.endsWith("-worries")).map((title) => ({ id: title.id, title: text(title), about: text(title.nextElementSibling) })),
-    tell: [...document.querySelectorAll(".tell")].map((node) => ({ words: text(node), goesTo: node.querySelector("a").getAttribute("href"), asks: node.querySelector("a").dataset.epoch })),
   };
 }
 
@@ -340,10 +339,8 @@ test("a hospital reads how many people NHS England had to blank out, and sees th
   }
 });
 
-test("a hospital can answer us from its page, as soon as there is an address for it", when, () => {
-  for (const { code, page } of desks) {
-    assert.deepEqual(page.tell, Array(2).fill({ words: "Is something wrong here? Tell us", goesTo: null, asks: "https://main.example/epoch.json" }), code);
-  }
+test("while our source code has no address, no page says that one can tell us there", when, () => {
+  for (const { code, page } of desks) assert.doesNotMatch(page.everyWord, /something wrong here|Tell us/, code);
 });
 
 test("no desk promises an AI on our main page when these sites are built without our relay", when, async () => {
