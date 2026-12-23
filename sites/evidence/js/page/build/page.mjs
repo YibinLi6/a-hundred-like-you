@@ -50,7 +50,7 @@ export async function writePage({ out, origins, facts }) {
   });
   await writeFile(path.join(out, "index.html"), page);
   await writeNotes({ out, desk: "evidence", origins, ground: "#FA7F46", ink: "#14121F" });
-  await copyFile(new URL("../../../../desk/js/page/speak.js", import.meta.url), path.join(out, "js", "page", "speak.js"));
+  for (const same of ["early.js", "speak.js"]) await copyFile(new URL(`../../../../desk/js/page/${same}`, import.meta.url), path.join(out, "js", "page", same));
   await rm(path.join(out, "js", "page", "build"), { recursive: true });
 }
 

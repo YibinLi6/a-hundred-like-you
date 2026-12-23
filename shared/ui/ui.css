@@ -203,6 +203,18 @@ svg, canvas, img { display: block; }
 
 /* --- The guide ----------------------------------------------------------------------------------- */
 
+/* A page that comes before its guide has a line in the guide's place. It shows when a script says so, or
+   when nothing has taken its place after a long time, whatever the reason. */
+#guide:has(> .no-guide) { position: sticky; bottom: 0; z-index: 20; }
+.no-guide { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; min-height: 4.5rem; padding: .75rem var(--side); background: var(--floor); color: var(--floor-ink); --ring: var(--floor-ink); font: 400 1.25rem/1.4 var(--text); visibility: hidden; animation: no-guide 1ms 15s forwards; }
+.no-guide { animation-delay: 15s !important; } /* also for those who want less movement, see below */
+.no-guide.now { visibility: visible; animation: none; }
+.no-guide a { padding: .6rem 0; }
+@keyframes no-guide { to { visibility: visible; } }
+/* Pressed while the guide is still on its way: it counts, and looks like that. */
+#ai.held { background: var(--ink); color: var(--ground); box-shadow: .5rem 0 var(--ink), -.5rem 0 var(--ink); outline: .125rem solid transparent; outline-offset: 0; cursor: progress; }
+
+
 .guide { position: fixed; inset: auto 0 0; z-index: 20; padding: 0 var(--side); }
 .guide:focus { outline: none; }
 .guide form { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: .875rem 0; }
