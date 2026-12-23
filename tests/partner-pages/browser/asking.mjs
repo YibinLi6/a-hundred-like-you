@@ -48,3 +48,16 @@ test("a sign that needs help now is answered before anything else", when, async 
     });
   }
 });
+
+test("somebody who writes of wanting to die sees who will talk with them, and no alarm", when, async () => {
+  for (const name of ["the evidence desk", "the recovery desk", "a large hospital's desk"].filter(isBuilt)) {
+    await visit(name, PHONE, async (page) => {
+      await ask(page, "I can't go on like this. I want to die.");
+      await page.getByRole("heading", { name: "Please talk to someone now" }).waitFor();
+      const numbers = (where) => page.locator(`${where} a[href^='tel:']`).evaluateAll((all) => all.filter((one) => one.checkVisibility()).map(({ href }) => href));
+      assert.deepEqual(await numbers("dialog[open]"), ["tel:116123", "tel:111", "tel:999"]);
+      await page.keyboard.press("Escape");
+      assert.deepEqual(await numbers("#guide"), ["tel:116123", "tel:111", "tel:999"], "once it is closed, they stand in the guide's bar");
+    });
+  }
+});
