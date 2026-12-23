@@ -98,6 +98,7 @@ export default {
   whoseIsIt: "Ce n'est pas le NHS : c'est une page indépendante, et aucun hôpital ne la gère ni ne l'a vérifiée. Elle compte les réponses que des patients ont données au NHS et ne vend rien.",
   whoAmI: "Je suis un programme informatique, une IA, pas une personne ni un médecin. Je peux vous montrer comment cela s'est passé pour d'autres et vous aider à écrire les questions pour votre chirurgien.",
   whoSees: "L'IA lit ce que vous écrivez et les objectifs de votre liste. Vos réponses sur vous-même ne quittent jamais cette page, et je vous demande avant d'envoyer quoi que ce soit à un autre site.",
+  slow: "L'IA est lente en ce moment, alors j'ai cherché les mots que je connais.",
   nobodyCounted: "Personne n'a compté cela ici. Votre chirurgien peut vous dire quel est le risque pour quelqu'un dans votre état de santé.",
   notOurs: "C'est à vous et à votre chirurgien d'en décider. Cette page montre seulement comment cela s'est passé pour d'autres.",
   noRanking: "Cette page ne sait rien sur tel ou tel chirurgien et ne classe pas les hôpitaux. Dites-moi quel est votre hôpital, et je peux demander comment cela s'est passé pour les personnes qui y ont été opérées.",

@@ -99,6 +99,7 @@ export default {
   whoseIsIt: "Burası NHS değil: bağımsız bir sayfadır, hiçbir hastane onu yönetmiyor ya da denetlemedi. Hastaların NHS'ye verdiği yanıtları sayar ve hiçbir şey satmaz.",
   whoAmI: "Ben bir bilgisayar programıyım, bir yapay zekâyım, insan ya da doktor değilim. Başkalarında nasıl olduğunu gösterebilir ve cerrahınıza soracağınız soruları yazmanıza yardım edebilirim.",
   whoSees: "Yapay zekâ yazdıklarınızı ve listenizdeki hedefleri okur. Kendinizle ilgili yanıtlarınız bu sayfadan hiç çıkmaz ve başka bir siteye bir şey göndermeden önce size sorarım.",
+  slow: "Yapay zekâ şu anda yavaş, bu yüzden bildiğim sözcüklere göre baktım.",
   nobodyCounted: "Bunu burada kimse saymadı. Sizin sağlık durumunuzdaki biri için riski cerrahınız söyleyebilir.",
   notOurs: "Buna siz ve cerrahınız karar verirsiniz. Bu sayfa yalnızca başkalarında nasıl olduğunu gösterir.",
   noRanking: "Bu sayfa tek tek cerrahlar hakkında bir şey bilmez ve hastaneleri sıralamaz. Hastanenizin hangisi olduğunu söylerseniz, orada ameliyat olanlar için nasıl geçtiğini sorabilirim.",

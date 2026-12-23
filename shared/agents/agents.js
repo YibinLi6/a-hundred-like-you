@@ -107,6 +107,9 @@ export class Agents extends Emitter {
    * insist          { agent: (used, said) => { tool, input } | null } a tool the agent has to use
    *                 now. If it answers without (`said`), the tool is called for it. If it is the
    *                 only one on offer, no model has to choose it
+   * whenSlow        { agent: () => { after, tool, input, say } | null } what a specialist's tool does without
+   *                 it when its model needs more than `after` milliseconds, if the site can do that
+   *                 well just now. say is a sentence for the visitor about it
    * prepare(words)  what the site does before the agents start, such as loading what they need. After
    *                 askSites() there are no words
    * known           { agent: () => sentences | null } the answer, when the page has it already. It
@@ -133,11 +136,11 @@ export class Agents extends Emitter {
    *                 another: they meant another site for the link slot, and are asked which one
    */
   constructor({
-    base, actions = [], guardData = () => ({}), context = {}, toolNotes = {}, offer = {}, insist = {}, known = {}, instead = {}, requests = {}, prepare = async () => {},
+    base, actions = [], guardData = () => ({}), context = {}, toolNotes = {}, offer = {}, insist = {}, known = {}, instead = {}, requests = {}, whenSlow = {}, prepare = async () => {},
     slots = {}, linkFor = async () => null, linkHint = () => "", siteOf = (url) => ({ name: hostOf(url), kind: "partner" }), onPartnerReply = null,
   }) {
     super();
-    this.#options = { base: String(base).replace(/\/+$/, ""), actions, guardData, context, toolNotes, offer, insist, known, instead, requests, prepare, slots, linkFor, linkHint, siteOf, onPartnerReply };
+    this.#options = { base: String(base).replace(/\/+$/, ""), actions, guardData, context, toolNotes, offer, insist, known, instead, requests, whenSlow, prepare, slots, linkFor, linkHint, siteOf, onPartnerReply };
     /** Asked before anything goes to another site. Without a page to ask, nothing goes. */
     this.askVisitor = async () => "decline";
     /** Everything that left the page for an AI or another site, oldest first. */
@@ -477,9 +480,14 @@ export class Agents extends Emitter {
     if (isTopFrontMan && last && report.text) return finished(await this.#inTheirLanguage(report, { ask, turn }));
 
     const messages = tidy(this.#withContext(call, agent), alreadyTold);
-    const once = () => ask(messages, tools, { brief: isTopFrontMan ? CAPTION : 0 });
+    const sooner = this.#options.whenSlow[agent]?.();
+    const once = () => ask(messages, tools, { brief: isTopFrontMan ? CAPTION : 0, within: sooner ? AbortSignal.timeout(sooner.after) : null });
     let reply = await once();
-    if (!reply.content.trim() && !reply.toolCalls.length) reply = await once(); // small ones now and then say nothing
+    if (!reply) {
+      turn.told.push({ text: sooner.say });
+      return this.#prepared({ ...finished(""), toolCalls: [callOf(tools.find(({ function: { name } }) => name === sooner.tool), sooner.input)], finishReason: "tool_calls" }, tools);
+    }
+    if (!reply.content.trim() && !reply.toolCalls.length) reply = await once() ?? reply; // small ones now and then say nothing
     // Some want the same tool again although they have its result. Without tools they answer.
     if (isTopFrontMan && last && reply.toolCalls.length && !reply.content.trim()) reply = await ask(inPlainText(messages), [], { brief: CAPTION });
 

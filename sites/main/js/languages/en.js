@@ -64,6 +64,7 @@ export default {
   whoseIsIt: "This is not the NHS: it is an independent page, and no hospital runs it or has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
   whoAmI: "I am a computer program, an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
   whoSees: "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
+  slow: "The AI is slow right now, so I went by the words I know.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
   notOurs: "That is for you and your surgeon to decide. This page only shows how it went for others.",
   noRanking: "This page knows nothing about single surgeons, and it ranks no hospitals. Tell me which hospital is yours, and I can ask how it went for people operated on there.",

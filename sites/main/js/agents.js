@@ -11,7 +11,7 @@ import { learnLife } from "./life.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
+import { findsGoals, knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
 import { learn, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
 
 // Without an example to copy: a small model sends the example.
@@ -24,6 +24,12 @@ const TOOL_NOTES = {
 const KEEP = "Keep"; // the word on the page's button, which the guide may name in quotes
 const BY_WORDS = "I looked for key words in what you wrote. Please keep what fits and drop the rest.";
 const NO_AI = "No AI is set up, so I matched your words one by one. I may have missed something.";
+
+// The first call of an hour can take ten seconds, until the model is there. Nobody has to wait so long
+// for goals that our own words are sure of. An AI of the visitor's own may think first, or run on a slow
+// computer. In milliseconds.
+const PATIENCE = { free: 5_000, own: 12_000 };
+const NOTHING_NEW = { emergency: "no", joint: "not said", goals: [], unasked: [], also: [] }; // then the words count
 
 /** It has one more event than the others: "offers", when the guide offers to ask something else. */
 export class VisitAgents extends Agents {
@@ -71,6 +77,10 @@ export class VisitAgents extends Agents {
         my_hospital_desk: (request) => requestForHospital(visit, request),
         evidence: (request) => requestForDesk(visit, "evidence", request),
         recovery: (request) => requestForDesk(visit, "recovery", request),
+      },
+      whenSlow: {
+        goal_finder: () => (findsGoals(visit, { onlyStrong: true })
+          ? { after: PATIENCE[this.mode], tool: "website_propose_goals", input: NOTHING_NEW, say: sentencesIn(visit.finder.language).slow } : null),
       },
       prepare: async (words) => {
         await Promise.all([prepare(visit, words), learnLife(visit.finder, words)]);

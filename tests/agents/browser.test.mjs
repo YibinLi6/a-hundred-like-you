@@ -476,6 +476,33 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.deepEqual(everyRequest(model).map(({ tools }) => tools[0]), ["goal_finder", PROPOSE], "no AI puts it in other words");
   });
 
+  test("nobody waits for a slow goal finder when the page's own words are sure of a goal", async (t) => {
+    let wait = 20_000;
+    const slow = async ({ tools }) => {
+      if (tools.includes("goal_finder")) return { tool: "goal_finder", input: { request: "Find the goals." } };
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      return { tool: PROPOSE, input: { joint: "knee", emergency: "no", goals: [], unasked: [{ quote: "feel like myself", closest: ["knee-better"] }], also: [] } };
+    };
+    const { page, model } = await open(t, { step: slow });
+    await page.evaluate(() => Object.defineProperty(window.dev.agents, "mode", { configurable: true, value: "free" }));
+    const goals = () => page.evaluate(() => window.dev.visit.goals.map(({ question, by }) => [question, by]));
+    // Our words know nothing here, so it takes as long as it takes.
+    wait = 7_000;
+    const patient = await watched(page, "They want to give me a new knee. I would like to feel like myself.");
+    assert.ok(patient.ok && patient.read.at(-1).ms > 7_000, JSON.stringify(patient));
+    assert.deepEqual(await goals(), [[null, "agent"]]);
+
+    wait = 20_000;
+    const { ok, text, read } = await watched(page, "I want to kneel in my garden again and sleep through the night.");
+    assert.equal(ok, true);
+    assert.equal(text, 'The AI is slow right now, so I went by the words I know. I heard "kneel in my garden again" and "sleep through the night".');
+    assert.ok(read.at(-1).ms > 4_900 && read.at(-1).ms < 8_000, String(read.at(-1).ms));
+    assert.deepEqual((await goals()).slice(1), [["knee-kneel", "words"], ["knee-night", "words"]]);
+    const calls = await page.evaluate(() => window.dev.agents.log.map(({ agent, failed = null, reply = null }) => ({ agent, failed, reply })));
+    assert.deepEqual([calls.length, calls[2].agent, calls[2].failed, calls[2].reply], [3, "goal_finder", "It took too long, so nobody waited for it.", null]);
+    assert.equal(everyRequest(model).length, 3);
+  });
+
   test("words for a language that don't come hold nothing up", async (t) => {
     const spanish = "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.";
     const { lines, said } = await open(t, {
