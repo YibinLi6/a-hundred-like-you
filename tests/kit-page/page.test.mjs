@@ -93,6 +93,27 @@ test("the messy sample comes with everything that had to be put right", { skip }
   assert.match(await text(page, "proof"), /^1 request went out/);
 });
 
+test("what people only said before can be chosen as well, and the page says how far a scale goes", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  await page.setInputFiles("[data-picker]", { name: "a.csv", mimeType: "text/csv", buffer: Buffer.from(`Help before,Help after,Pain after\n${"none,none,7\na little,none,3\na lot,a lot,4\n".repeat(20)}`) });
+  await until(page, "opened", "60 people, 3 columns");
+  const counted = async () => {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save catalogue.json" }).click()]);
+    return JSON.parse(await readFile(await download.path(), "utf8")).questions[0].counted;
+  };
+  await page.selectOption('[aria-label="Afterwards"]', { label: "Help after (2 answers)" });
+  await page.selectOption('[aria-label="Before"]', { label: "Help before (3 answers)" });
+  await page.getByRole("button", { name: "none 40" }).click();
+  await page.getByRole("button", { name: "a little 0" }).click();
+  await until(page, "mine", "40 of 60 people");
+  assert.deepEqual(await counted(), ["none", "a little"], "nobody says it here, but somebody at another clinic may");
+  await page.selectOption('[aria-label="Before"]', { label: "Nobody asked" });
+  assert.equal(await page.getByRole("button", { name: "a little" }).count(), 0);
+  assert.deepEqual(await counted(), ["none"]);
+  await page.selectOption('[aria-label="Afterwards"]', { label: "Pain after (3 answers)" });
+  await until(page, "choices", "The catalogue will have the numbers from 3 to 7. If the scale is longer, add the rest there.");
+});
+
 test("a file can be dropped anywhere, and what is no table is named for what it is", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
   const drop = (files) => page.evaluate((files) => {

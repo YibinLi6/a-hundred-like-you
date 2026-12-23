@@ -5,8 +5,10 @@
 const MOST_ANSWERS = 12; // more different values than this and it is no longer a choice between answers
 const MOST_NUMBERS = 200; // more different numbers than this and it is a case number or a date
 const GROUPS = 3;
+const BEYOND = 100; // how far the first and the last group go on past the numbers in the file
+const WIDEST = 400; // between whole numbers that are further apart, gaps stay
 
-const NUMBER = /^-?\d+([.,]\d+)?$/;
+const NUMBER = /^-?\d+([.,]\d+)?$/, WHOLE = /^(0|[1-9]\d*)$/;
 const valueOf = (text) => Number(text.replace(",", "."));
 /** What people write when there is no answer. Everything else counts as one. */
 const NO_ANSWER = /^(\?|-+|n\/?a|#n\/a|null|nan|missing|unknown|not answered|not known)?$/i;
@@ -62,28 +64,64 @@ export function problemWith({ name, kind, values }) {
   return `"${name}" has ${values.length.toLocaleString("en-GB")} different values. A desk counts answers that many people share, so put these into a few groups first, or choose another column.`;
 }
 
+const range = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => String(first + i));
+
+/** Whole numbers, from low to high, that are close enough together to fill the gaps between them. */
+export const areWhole = (texts) => texts.every((text) => WHOLE.test(text)) && Number(texts.at(-1)) - Number(texts[0]) <= WIDEST;
+
 /**
- * Cuts a column of numbers into three groups of about the same size, at numbers that are in it.
+ * Another clinic may well have a number that nobody has here, such as 17 between 16 and 18, and a desk
+ * does not count what the catalogue leaves out. So whole numbers get no gaps.
+ */
+export const wholeNumbers = (texts) => (areWhole(texts) ? range(Number(texts[0]), Number(texts.at(-1))) : texts);
+
+/**
+ * Cuts a column of numbers into three groups of about the same size, or into two if most people have the
+ * same number.
  *
- * :return: a list of { name, texts }, such as { name: "60 to 71", texts: ["60", "61", ...] }
+ * :return: a list of { name, texts }, such as { name: "60 to 71", texts: ["60", "61", ...] }. Whole numbers
+ *   are all in there, for other clinics: "72 or more" goes on past the highest one in this file.
  */
 function groupsOf(values, people) {
   const groups = [];
-  let texts = [], passed = 0;
-  values.forEach(({ text, people: here }, i) => {
+  let texts = [], here = 0, left = people; // the group being filled, how many are in it, and how many are in no finished one
+  values.forEach(({ text, people: more }, i) => {
     texts.push(text);
-    passed += here;
-    const isLast = i === values.length - 1;
-    if (!isLast && (passed < (people * (groups.length + 1)) / GROUPS || groups.length === GROUPS - 1)) return;
+    here += more;
+    const toFill = GROUPS - groups.length, toCome = values.length - 1 - i;
+    const isFull = toFill > 1 && (here >= left / toFill || toCome === 1); // the last number is for the group after this one
+    if (toCome > 0 && !isFull) return;
     groups.push(texts);
-    texts = [];
+    [texts, here, left] = [[], 0, left - here];
   });
-  return groups.map((group, i) => {
-    const [first, last] = [group[0], group.at(-1)];
-    if (i === 0) return { name: `${last} or less`, texts: group };
-    if (i === groups.length - 1) return { name: `${first} or more`, texts: group };
-    return { name: first === last ? first : `${first} to ${last}`, texts: group };
+  const last = groups.length - 1, end = (group) => Number(group.at(-1));
+  const filled = !areWhole(values.map(({ text }) => text)) ? groups : groups.map((group, i) => range(
+    i === 0 ? Math.max(0, Number(group[0]) - BEYOND) : end(groups[i - 1]) + 1,
+    end(group) + (i === last ? BEYOND : 0),
+  ));
+  return filled.map((group, i) => {
+    const [from, to] = [group[0], group.at(-1)];
+    if (i === 0) return { name: `${to} or less`, texts: group };
+    if (i === last) return { name: `${from} or more`, texts: group };
+    return { name: from === to ? from : `${from} to ${to}`, texts: group };
   });
+}
+
+/** Do both columns hold answers to the same question? A score has too many answers for that. It is cut into groups. */
+export function isSameQuestion(after, before) {
+  if (after.kind !== "answers" || before?.kind !== "answers") return false;
+  return before.values.some(({ text }) => after.values.some((value) => value.text === text));
+}
+
+/**
+ * What people can say afterwards, as in `values` of a column. If they were asked the same before, that
+ * includes what they only said then: nobody says it afterwards here, but somebody at another clinic may.
+ */
+export function answersAfter({ after, before }) {
+  if (!isSameQuestion(after, before)) return after.values;
+  const known = new Set(after.values.map(({ text }) => text));
+  const values = [...after.values, ...before.values.filter(({ text }) => !known.has(text)).map(({ text }) => ({ text, people: 0 }))];
+  return values.sort(orderOf(values, after.areNumbers && before.areNumbers));
 }
 
 const AFTER = /\b(after|post|follow|later|afterwards|discharge|final|q2|t1|nachher)\b|follow-?up|_post|post_/i;
