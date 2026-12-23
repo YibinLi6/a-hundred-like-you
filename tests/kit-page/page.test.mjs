@@ -195,13 +195,15 @@ test("everything but the call works without a connection", { skip }, async (t) =
 test("the seven steps are tabs that work with the arrow keys", { skip }, async (t) => {
   const page = await open(t);
   await page.getByRole("tab", { name: "Keys" }).focus();
-  const seen = new Set();
+  const seen = new Set(), safe = [];
   for (let step = 0; step < 7; step += 1) {
     seen.add(await text(page, "command"));
+    if (await text(page, "safe")) safe.push(await page.evaluate(() => document.activeElement.textContent));
     assert.equal(await page.getByRole("tabpanel").getAttribute("aria-labelledby"), await page.evaluate(() => document.activeElement.id));
     await page.keyboard.press("ArrowRight");
   }
   assert.equal(seen.size, 7);
+  assert.deepEqual(safe, ["Publish"], "there it says what a clinic can show, and what not");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Keys", "back at the start");
 });
 
@@ -366,8 +368,8 @@ test("a part that can't load says so, and the others go on", { skip }, async (t)
   await until(page, "number", "76");
 });
 
-for (const width of [390, 320]) {
-  test(`nothing is wider than a phone of ${width} pixels, and every control is large enough for a thumb`, { skip }, async (t) => {
+for (const width of [390, 320, 260]) {
+  test(`nothing is wider than a window of ${width} pixels, and every control is large enough for a thumb`, { skip }, async (t) => {
     const page = await open(t, { width, height: 844, expected: REFUSED, hasTouch: true });
     const over = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     for (const door of await page.locator(".door").all()) await door.tap();
@@ -387,6 +389,34 @@ for (const width of [390, 320]) {
     assert.deepEqual(small, []);
   });
 }
+
+test("on paper there are only words, and all of them can be read without a background", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  for (const door of await page.locator(".door").all()) await door.click();
+  await until(page, "number", "76");
+  await page.click("[data-messy]");
+  await until(page, "leaves", "One table");
+  await page.emulateMedia({ media: "print" });
+  const { drawn, pale, crossed } = await page.evaluate(() => {
+    const seen = [...document.querySelectorAll("body *")].filter((node) => node.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !node.closest(".ears"));
+    const lines = seen.flatMap((node) => [...node.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE && child.data.trim()).map((child) => {
+      const range = document.createRange();
+      range.selectNodeContents(child);
+      return { node, words: child.data.trim().slice(0, 40), boxes: [...range.getClientRects()].filter(({ width }) => width > 0) };
+    })).filter(({ boxes }) => boxes.length > 0);
+    const isPale = ({ node }) => Math.max(...getComputedStyle(node).color.match(/[\d.]+/g).slice(0, 3)) > 110;
+    // The letters fill about the middle half of the height that a line has here.
+    const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.abs(a.top + a.bottom - b.top - b.bottom) < (a.height + b.height) / 2;
+    return {
+      drawn: seen.filter((node) => node.matches("canvas, svg, img")).map((node) => node.outerHTML.slice(0, 60)),
+      pale: lines.filter(isPale).map(({ words }) => words),
+      crossed: lines.flatMap((one, i) => lines.slice(i + 1).filter((other) => one.boxes.some((a) => other.boxes.some((b) => meet(a, b)))).map((other) => `${one.words} / ${other.words}`)),
+    };
+  });
+  assert.deepEqual(drawn, [], "the pictures are placed for the window, so on paper they would lie across the words");
+  assert.deepEqual(pale, []);
+  assert.deepEqual(crossed, [], "words lie on top of each other");
+});
 
 test("a desk that is down is a sentence, not a broken page", { skip }, async (t) => {
   const page = await open(t, { expected: /ERR_CONNECTION_REFUSED|Failed to load resource|chrome-error/ });

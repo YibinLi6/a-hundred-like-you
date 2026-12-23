@@ -138,5 +138,10 @@
     "number": "150 people",
     "source": "A limit chosen for the evidence cards: smaller trials are called small (sites/evidence/SOURCES.md, \"How we write\")",
     "in": ["sites/evidence/js/page/build/page.mjs"]
+  },
+  {
+    "number": "1,000 people",
+    "source": "A size we chose: where the group of the largest hospitals begins in tools/facts.mjs (SIZES)",
+    "in": ["sites/main/index.html"]
   }
 ]

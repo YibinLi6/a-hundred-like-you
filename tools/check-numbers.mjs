@@ -94,9 +94,7 @@ export function accountedFor(facts, others, file) {
   const known = { shares: new Set(), counts: new Set() };
   const add = (text) => {
     const share = /of 100$/.test(text);
-    for (const [number] of text.matchAll(new RegExp(NUMBER, "g"))) {
-      if (!(share && number === "100")) known[share ? "shares" : "counts"].add(number.replaceAll(",", ""));
-    }
+    for (const [number] of text.replace(/ of 100$/, "").matchAll(new RegExp(NUMBER, "g"))) known[share ? "shares" : "counts"].add(number.replaceAll(",", ""));
   };
   for (const { text } of Object.values(facts)) add(text);
   for (const { number, in: texts } of others) if (!texts || texts.includes(file)) add(number);

@@ -62,6 +62,7 @@ export function down(world) {
     await page.locator("#asked").click();
     const names = await page.locator("dialog.asked[open] summary b").allTextContents();
     assert.deepEqual(names, await page.evaluate(async () => (await (await fetch("epoch.json")).json()).regions.map(({ name }) => name)));
+    assert.match(await textOf(page, "dialog.asked"), / your browser fetched eight files, one for each region that answered\. .* London \d+ desks, left out /);
   });
 
   test("when one region is missing, the others still count and the page names the one that is not in it", async (t) => {
@@ -105,7 +106,7 @@ export function down(world) {
     await page.locator('#answer .whom [data-trait="sex"]').click();
     await page.locator("dialog.tries").getByRole("button", { name: "A man" }).click();
     await page.waitForFunction(() => document.querySelector("#answer .whom").innerText.includes(" men "));
-    await page.getByRole("button", { name: "Make my sheet" }).first().click();
+    await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await scene(page, "sheet");
     await page.locator("#sheet .table .paper img.deep").waitFor();
     await page.context().setOffline(false);

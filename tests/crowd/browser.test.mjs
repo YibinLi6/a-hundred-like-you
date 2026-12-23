@@ -155,6 +155,27 @@ test("pointing finds the person under the pointer", { skip }, async (t) => {
   assert.ok(found.asked.length >= 25 && found.asked.every((group) => group === null), "nobody belongs to a group while nothing is shown");
 });
 
+test("people who stand about leave a gap at once when they are asked to, and hurry to close it when they may walk", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const { apart, half, time, together, cut } = await page.evaluate(async () => {
+    /** So many of the places between 500 and 940 have somebody at the height of the front row's knees. */
+    const inside = () => { let n = 0; for (let x = 510; x < 940; x += 10) if (crowd.at(x, 850)) n++; return n; };
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    crowd.area({ top: 420 }); crowd.finish();
+    crowd.area({ top: 420, from: 500, to: 940 }); await frame(); await frame();
+    const apart = inside(), begun = performance.now();
+    crowd.area({ top: 420 }, { walk: true }); const done = crowd.scene("arrive");
+    await new Promise((resolve) => setTimeout(resolve, 500)); const half = inside();
+    await done; const time = performance.now() - begun, together = inside();
+    crowd.area({ top: 420, from: 500, to: 940 }); crowd.finish(); crowd.area({ top: 420 }); await frame(); await frame();
+    return { apart, half, time, together, cut: inside() };
+  });
+  assert.equal(apart, 0);
+  assert.ok(together > 25 && cut === together, `${together} and ${cut} places are taken again`);
+  assert.ok(half < together, "nobody jumps");
+  assert.ok(time > 400 && time < 2000, `${Math.round(time)} ms`);
+});
+
 test("a question with poses of its own shows them in the crowd too", { skip }, async (t) => {
   const page = await open(t, { still: true });
   const [scene, own] = await page.evaluate(async () => {
@@ -239,6 +260,26 @@ test("the canvas follows the size of its place, and goes away with destroy", { s
     return { sizes, left: stage.children.length, frames };
   });
   assert.deepEqual(seen, { sizes: [[390, 844], [300, 500]], left: 0, frames: 0 });
+});
+
+test("people who stand are in their new places in the same frame, also when the canvas changes its size", { skip }, async (t) => {
+  const page = await open(t, { width: 900, height: 600 });
+  const seen = await page.evaluate(async () => {
+    const canvas = stage.querySelector("canvas"), frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    /** The first row of the canvas, in pixels, that shows more than the ground. An empty canvas is black. */
+    const top = () => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height), ground = crowd.palette.ground.match(/[0-9A-F]{2}/gi).map((part) => parseInt(part, 16));
+      for (let i = 0; i < data.length; i += 4) if (ground.some((part, at) => data[i + at] !== part)) return Math.floor(i / 4 / canvas.width);
+      return canvas.height;
+    };
+    crowd.finish(); await frame();
+    crowd.area({ top: 300 }); const moved = top();
+    // Observers are asked after the layout and before the frame is painted, in the order in which they began.
+    const resized = new Promise((resolve) => { new ResizeObserver(([{ contentRect }]) => { if (contentRect.height === 500) resolve(top()); }).observe(stage); });
+    stage.style.height = "500px";
+    return { moved, resized: await resized };
+  });
+  for (const [when, top] of Object.entries(seen)) assert.ok(top > 250 && top < 400, `${when}: the first head is at ${top}`);
 });
 
 test("the page keeps moving with a hundred people on their feet", { skip, timeout: 60_000 }, async (t) => {

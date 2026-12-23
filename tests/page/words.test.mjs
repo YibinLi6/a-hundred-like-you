@@ -6,6 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { SCENES } from "../../shared/crowd/draw.js";
 import { asMe, askedOthers, inTwo, short, told } from "../../sites/main/js/page/wording.js";
+import { aboutAge, aboutTrying, sayAge } from "../../sites/main/js/page/notes.js";
 import { asListed, nearMisses } from "../../sites/main/js/page/spelling.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 
@@ -28,7 +29,7 @@ test("numbers in the page are those of facts.json", async () => {
 });
 
 test("no sentence of ours has a dash, an exclamation mark or a drawn face", () => {
-  const strings = scripts.flatMap(({ name, text }) => {
+  const strings = scripts.filter(({ name }) => name !== "whose.js").flatMap(({ name, text }) => { // that one has patterns, which nobody reads
     const code = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
     return [...code.matchAll(/"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].map(([, quoted, template]) => [name, (quoted ?? template).replace(/\$\{[^}]*\}/g, "")]);
   }).filter(([, text]) => /[a-z]+ [a-z]+/i.test(text));
@@ -40,7 +41,7 @@ test("no sentence of ours has a dash, an exclamation mark or a drawn face", () =
 test("what others were asked is told without the word now", () => {
   for (const question of catalogue.questions) {
     const { when, what } = askedOthers(question);
-    assert.match(when, /^People were asked\b/);
+    assert.equal(when, question.nowQuestion ? "" : "Asked only afterwards: ");
     assert.doesNotMatch(what, /\bnow\b/, question.id);
     if (question.nowQuestion) assert.match(what, /^[A-Z].*\?$/, question.id);
   }
@@ -60,8 +61,27 @@ test("every goal has a short name and a heading for its answers", () => {
   }
 });
 
+test("the page says for every goal what age changes, as the research found it", async () => {
+  const { goals } = await readJson(inRoot("research", "results", "age.json")), facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
+  const asked = catalogue.questions.filter(({ kind }) => kind === "goal");
+  assert.deepEqual(asked.map(({ id }) => id).sort(), Object.keys(goals).sort());
+  for (const question of asked) {
+    const most = Math.max(...Object.values(goals[question.id].by_age).map(({ points }) => Math.abs(points)));
+    if (most < 4) assert.equal(sayAge(question), "We don't ask your age, because it changes little here.", question.id);
+    else assert.ok(aboutAge(question) && sayAge(question) === question.note, `${question.id}: ${most} points, and nobody says so`);
+  }
+  const kneeling = asked.find(({ id }) => id === "knee-kneel"), example = { sex: "woman", disability: "yes", now: "0" };
+  assert.ok(sayAge(kneeling, example).endsWith(`Under 60 it was ${facts["example-under-60"].text}, and at 80 or over ${facts["example-80-or-over"].text}.`));
+  assert.equal(sayAge(kneeling, { ...example, sex: "man" }), sayAge(kneeling));
+});
+
+test("only of kneeling the page says that some people never try", () => {
+  assert.deepEqual(catalogue.questions.filter((question) => aboutTrying(question)).map(({ id }) => id), ["knee-kneel"]);
+});
+
 test("on the sheet the visitor speaks", () => {
   assert.equal(asMe("13 of 100 people like you could do it. You can do it now."), "13 of 100 people like me could do it. I can do it now.");
+  assert.equal(asMe("You have little or no trouble with this now."), "I have little or no trouble with this now.");
 });
 
 test("a hospital is found in spite of typing mistakes", async () => {
