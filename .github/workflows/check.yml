@@ -1,6 +1,7 @@
-# Builds everything from the public files of NHS England on a computer that has never seen this
-# project, and runs all our tests. Then it puts one agentic website at each of our twelve web addresses
-# through the challenge's own check.
+# Builds everything from the public files of NHS England on computers that have never seen this
+# project, and runs all our tests there: with the oldest version of Node that package.json allows and
+# with a newer one, on Linux and on Windows. Then it puts one agentic website at each of our twelve web
+# addresses through the challenge's own check.
 
 name: Check
 
@@ -11,13 +12,20 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: "22.15" }
+          - { os: ubuntu-latest, node: "24", everything: true }
+          - { os: windows-latest, node: "24" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
       - run: npm ci
 
       # The files change only when tools/sources.json names others.
@@ -30,7 +38,21 @@ jobs:
       - run: npm run build -- --strict
       - run: npm test
 
-      # Opens tables of our desks with code that shares nothing with the kit, and counts them again.
-      - run: python3 -I tests/second-look/second_look.py
+      # The last two look at what was built. That is the same on every computer, so once is enough.
+      # This one opens tables of our desks with code that shares nothing with the kit, and counts again.
+      - if: matrix.everything
+        run: python3 -I tests/second-look/second_look.py
+      - if: matrix.everything
+        run: npm run check
 
-      - run: npm run check
+  # Somebody who clones this and starts the tests at once doesn't have the files from NHS England yet.
+  without-the-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm test
