@@ -3,9 +3,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
+import { read } from "../agents/helpers/source.mjs";
 import { catalogue, dice, load, openVisit, PUBLISHED, tapAll } from "./helpers/world.mjs";
 
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
+const { readyQuestions } = await load("sites/main/js/sheet-questions.js");
 const KNEE = "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?";
 
 async function withGoals(words = KNEE, options = {}) {
@@ -245,6 +247,23 @@ test("the sheet has at most three questions for each goal, best first, and the r
   assert.ok(visit.sheet.more.some(({ id }) => id === "g1"));
   visit.draftSheet();
   assert.ok(!visit.sheet.questions.some(({ id }) => id === "g1"), "what they took off stays off");
+});
+
+test("of the advice that is for no goal, the question about what the visitor told comes first", async () => {
+  const advice = JSON.parse(read("sites/recovery/cards.json")).filter(({ goals }) => goals.length === 0).map((card) => ({ ...card, desk: "recovery" }));
+  const about = (title) => advice.find((card) => card.title.startsWith(title)).ref;
+  const [alone, helping] = [about("If you live alone"), about("For the carer")];
+  // Who asks for somebody else may help them. "I will be helping at home" is no question of those who are helped.
+  const forOthers = [["My mum lives alone and can't get her socks on. It's her hip.", alone], ["I look after my dad. He can't put his socks on. It's his hip.", helping], ["My wife can't kneel any more. I will be looking after her.", helping]];
+  const forMe = [["I live on my own. I want to kneel again.", alone], ["I live alone, but my daughter will help me. I want to kneel again.", alone], ["My husband will help me. I want to kneel again.", null]];
+  for (const [words, first] of [...forOthers, ...forMe]) {
+    const { visit } = await withGoals(words), isHelper = forOthers.some(([theirs]) => theirs === words);
+    for (const cards of [advice, advice.toReversed()]) {
+      const asked = readyQuestions({ goals: visit.goals, cards, figures: [], finder: visit.finder, told: visit.text }).filter(({ kind }) => kind === "weeks").map(({ source }) => source);
+      if (first) assert.equal(asked[0], first, words);
+      assert.deepEqual(asked.toSorted(), advice.map(({ ref }) => ref).filter((ref) => isHelper || ref !== helping).toSorted(), words);
+    }
+  }
 });
 
 test("what an agent writes for the sheet is checked", async () => {

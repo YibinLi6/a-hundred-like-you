@@ -35,7 +35,7 @@ const ABOUT_THEM = [
 
 /** What people say of themselves while they ask for somebody else: "I'm worried about her", "she lives with me". */
 const NEUTRAL = [
-  `\\b(?:i|we)(?:'m| am|'re| are| was|'ve been| have been)? ${HOW}(?:so |very |a bit |quite )?(?:asking|ask|writing|looking after|looking for|checking|worried|concerned|wondering|wonder|think|hope|hoping|wish|believe|guess|help|helping|care for|caring for|look after|live with|living with|visit|her|his|their|the)\\b`,
+  `\\b(?:i|we)(?:'m| am|'re| are| was|'ve been| have been|(?:'ll| will)(?: be)?)? ${HOW}(?:so |very |a bit |quite )?(?:asking|ask|writing|looking after|looking for|checking|worried|concerned|wondering|wonder|think|hope|hoping|wish|believe|guess|help|helping|care for|caring for|look after|live with|living with|visit|her|his|their|the)\\b`,
   `\\b(?:i|we)(?:'d| would)? ${HOW}(?:want|like|love|wish|hope|need) (?:to (?:know|help|ask|find out|understand|learn|support|check|read|look after)\\b|(?:that |for )?${MY}(?=${PERSON}\\b)|her\\b|him\\b|them\\b)`,
   "\\b(?:i|we) (?:don't|do not|can't) (?:know|tell|understand)\\b",
   "\\b(?:asks?|asked|asking|needs?|needed|wants?|tells?|told|tell|let|show|lives?|living|stays?|staying|relies|leans|depends|rings|rang|calls?|called|gives?|gave|sends?|sent) (?:(?:with|on|to|for) )?(?:me|us)\\b",
