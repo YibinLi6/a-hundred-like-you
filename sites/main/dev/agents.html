@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test page for the agents</title>
+<link rel="agent-manifest" href="/agent-manifest.json">
+<link rel="stylesheet" href="agents.css">
+<script type="module" src="agents.js"></script>
+</head>
+<body>
+<header>
+  <h1>Test page for the agents</h1>
+  <p>Everything the page and the agents know, without the drawings. It is not part of the published site.</p>
+</header>
+
+<main>
+  <section aria-labelledby="ai-title">
+    <h2 id="ai-title">AI: <span id="mode">starting</span></h2>
+    <form id="ai">
+      <label>Provider <select id="provider"></select></label>
+      <label>Key <input id="key" type="password" autocomplete="off" data-agent-check="key"></label>
+      <label>Model <input id="model" autocomplete="off"></label>
+      <label>Address <input id="address" autocomplete="off" placeholder="only for a program on this computer"></label>
+      <button data-agent-check="key-save">Save</button>
+      <button type="button" id="forget">Forget</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="say-title">
+    <h2 id="say-title">Message</h2>
+    <form id="ask">
+      <label for="say">What the visitor types</label>
+      <textarea id="say" rows="3" data-agent-check="input"></textarea>
+      <button data-agent-check="send">Send</button>
+      <button type="button" id="stop">Stop</button>
+      <button type="button" id="again">Start again</button>
+    </form>
+    <p id="step" role="status"></p>
+    <p id="caption" aria-live="polite"></p>
+    <div id="consent" hidden>
+      <p id="request"></p>
+      <button type="button" value="allow">Send it</button>
+      <button type="button" value="always">Send, and don't ask again today</button>
+      <button type="button" value="decline">Don't send</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="visit-title">
+    <h2 id="visit-title">Visit: <span id="scene"></span></h2>
+    <ul id="goals"></ul>
+    <div id="asks"></div>
+    <div id="answer"></div>
+    <p><label>Hospital <select id="hospital"><option value="">none</option></select></label></p>
+    <ul id="cards"></ul>
+    <ol id="sheet"></ol>
+  </section>
+
+  <section aria-labelledby="log-title">
+    <h2 id="log-title">What left the page: <span id="cost"></span></h2>
+    <ol id="log"></ol>
+  </section>
+</main>
+</body>
+</html>

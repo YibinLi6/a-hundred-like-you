@@ -1,0 +1,90 @@
+// From a request in plain words to what we say: which joint, which questions, what is known about
+// the person, and the count for it.
+
+import { languageOf } from "../agents/language.js";
+import { askedIn } from "./asked.js";
+import { factsIn, saysAge } from "./facts.js";
+import { sayRead, without } from "./reply.js";
+
+const JOINTS = ["knee", "hip"];
+/** So many still came through two small models whole. More would be too long to read, too. */
+const MOST_FIGURES = 4;
+const DYING = /\b(?:die|dies|died|dying|deaths?|fatal|mortality|surviv\w*)\b/i;
+const OPERATION = /\b(?:operat\w*|ops?|surger(?:y|ies)|replac\w*|joints?)\b/i;
+const ELSEWHERE = /\b(?:shoulders?|elbows?|ankles?|wrists?|spine|spinal|strokes?|heart attacks?|bypass|cancer|chemo\w*|cataracts?|hernia|amputat\w*|transplants?)\b/i;
+const ONLY = "Only first operations on a hip or a knee are counted here.";
+
+/**
+ * Answers a request from another site's agent.
+ *
+ * :param request: what it asks, in plain words
+ * :param count: an open Count
+ * :param words: Words for the same catalogue
+ * :param site: the address of the main page
+ * :return: what there is to say, for inFull and inShort in reply.js
+ */
+export async function answerRequest(request, { count, words, site }) {
+  const joint = words.jointIn(request);
+  if (!joint && ELSEWHERE.test(request)) return without({ sentences: [ONLY], link: site });
+
+  const unread = (languageOf(request)?.code ?? "en") !== "en";
+  const { ids, closest, beside, isMixed } = questionsIn(request, joint, { words, unread });
+  if (!ids.length && DYING.test(request)) {
+    return without({ sentences: ["Nobody counted here how many people die.", "A surgeon can say what the risk is for one person."], link: site });
+  }
+  const named = joint || OPERATION.test(request);
+  if (!named && !ids.length) return without({ sentences: [ONLY, "Ask, for example, how many people could climb the stairs after a new hip."], link: site });
+
+  // Without a goal there is still something true to say: how it went overall.
+  const chosen = ids.length ? ids : (joint ? [joint] : JOINTS).map((one) => `${one}-better`);
+  const read = await Promise.all(chosen.slice(0, MOST_FIGURES).map(async (id) => {
+    await count.table(id);
+    const question = words.byId.get(id);
+    const { facts, unclear } = unread ? { facts: {}, unclear: [] } : factsIn(request, question, words);
+    const ask = (about) => count.answer(id, Object.fromEntries(Object.entries(about).filter(([trait]) => question.traits.includes(trait))));
+    return { question, facts, unclear, ask, answer: ask(facts) };
+  }));
+  return sayRead({
+    read,
+    closest,
+    intro: named ? "" : ONLY,
+    missing: [...(joint ? [] : ["joint"]), ...(ids.length ? [] : ["goal"]), ...(beside ? ["question"] : [])],
+    others: !unread && saysAge(request) ? ["age"] : [],
+    unread,
+    isMixed,
+    isCut: chosen.length > MOST_FIGURES,
+    link: read.length === 1 ? `${site}#${chosen[0]}` : site,
+  });
+}
+
+/**
+ * Which of the catalogue's questions a request asks, for one joint or for both when it names none.
+ *
+ * :return: { ids, closest, beside, isMixed }, with `closest` and `isMixed` as sayRead takes them,
+ *   and `beside` as askedIn returns it
+ */
+function questionsIn(request, joint, { words, unread }) {
+  const found = (joint ? [joint] : JOINTS).map((one) => (unread ? inOtherWords : askedIn)(request, one, words));
+  const asked = found.flatMap((one) => one.asked);
+  // Of the closest questions one is enough for each joint: none of them is what was asked.
+  const near = found.flatMap((one) => one.near.slice(0, 1));
+  const kinds = [...new Set(asked.map(kindOf))];
+  return {
+    ids: asked.length ? asked.sort((a, b) => kinds.indexOf(kindOf(a)) - kinds.indexOf(kindOf(b))) : near,
+    closest: !asked.length && near.length > 0,
+    beside: asked.length > 0 && found.some((one) => one.beside),
+    isMixed: found.some((one) => one.asked.length > 0 && one.near.length > 0),
+  };
+}
+
+const kindOf = (id) => id.slice(id.indexOf("-") + 1);
+
+/**
+ * For other languages there are fewer words, and they are less exact. So only one match counts,
+ * and "sleep without pain" is about sleeping.
+ */
+function inOtherWords(request, joint, words) {
+  const { asked, unasked } = words.readRequest(request, joint);
+  const exact = asked.filter((id) => !["pain", "walk"].includes(kindOf(id)));
+  return { asked: [...exact, ...asked].slice(0, 1), near: unasked.flatMap(({ closest }) => closest), beside: false };
+}

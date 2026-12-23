@@ -1,0 +1,126 @@
+// The partner sites, as the page uses them. An agent only ever gives us a reference. What it
+// stands for is fetched here, from the site that owns it, and checked against the hashes in
+// epoch.json before anybody sees it.
+
+import { readReference } from "../guard/references.js";
+import { nameWords, placeIn, shortName } from "./hospital-names.js";
+
+const DESKS = {
+  evidence: { letter: "E", name: "The evidence desk" },
+  recovery: { letter: "H", name: "The recovery desk" },
+};
+const PATIENCE = 8000;
+
+const hex = (bytes) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+async function get(url) {
+  const reply = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(PATIENCE) });
+  if (!reply.ok) throw new Error(`${url} answered ${reply.status}`);
+  return reply.arrayBuffer();
+}
+
+export class Partners {
+  #count;
+  #epoch;
+  #desks = new Map();
+  #names = new Map(); // code > the words of a hospital's name and town
+  #cards = {};
+
+  /** `count` is an open Count. It knows the hospitals and checks their figures. */
+  static async open({ base = "./", count }) {
+    const partners = new Partners();
+    partners.#count = count;
+    partners.#epoch = JSON.parse(new TextDecoder().decode(await get(new URL("epoch.json", new URL(base, document.baseURI)))));
+    for (const desk of await count.desks()) {
+      partners.#desks.set(desk.code, { ...desk, short: shortName(desk.name) });
+      partners.#names.set(desk.code, nameWords(desk));
+    }
+    return partners;
+  }
+
+  // --- Cards ------------------------------------------------------------------------------
+
+  /** The card a reference such as "E07" stands for, from the desk that owns it, or null. */
+  async card(ref) {
+    const reference = readReference(ref);
+    const [desk] = Object.entries(DESKS).find(([, { letter }]) => reference?.kind === "card" && reference.ref.startsWith(letter)) || [];
+    if (!desk) return null;
+    const cards = await this.cards(desk);
+    const card = cards.find((one) => one.ref === reference.ref);
+    return card ? { ...card, desk } : null;
+  }
+
+  /** All cards of the "evidence" or the "recovery" desk. */
+  cards(desk) {
+    this.#cards[desk] ??= this.#load(this.#epoch.cards?.[desk]).catch((error) => {
+      delete this.#cards[desk]; // so that the next request tries again
+      throw error;
+    });
+    return this.#cards[desk];
+  }
+
+  async #load(pinned) {
+    if (!pinned) throw new Error("This desk has no cards yet.");
+    const bytes = await get(pinned.url);
+    if (hex(await crypto.subtle.digest("SHA-256", bytes)) !== pinned.sha256) throw new Error("The cards are not the ones the desk published.");
+    const file = JSON.parse(new TextDecoder().decode(bytes));
+    return Array.isArray(file) ? file : file.cards;
+  }
+
+  // --- Hospitals ----------------------------------------------------------------------------
+
+  /** One hospital: { code, name, short, town, region, url, ... }, or undefined. */
+  hospital(code) {
+    return this.#desks.get(code);
+  }
+
+  /** The hospitals whose name or town holds all the words, best first. All of them without words. */
+  hospitals(search = "") {
+    const plain = (words) => words.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/['’.]/g, "");
+    const wanted = plain(search).split(/[^a-z0-9]+/).filter(Boolean);
+    const place = (desk) => {
+      const words = `${plain(desk.name)} ${plain(desk.town)}`.split(/[^a-z0-9]+/);
+      if (!wanted.every((word) => words.some((one) => one.startsWith(word)))) return -1;
+      return wanted.length && plain(desk.town).startsWith(wanted[0]) ? 0 : 1;
+    };
+    return [...this.#desks.values()]
+      .map((desk) => ({ desk, rank: place(desk) }))
+      .filter(({ rank }) => rank >= 0)
+      .sort((one, other) => one.rank - other.rank || one.desk.name.localeCompare(other.desk.name))
+      .map(({ desk }) => desk);
+  }
+
+  /** The hospital or town a text names, as it stands there: "Epsom". Null when it names none of ours. */
+  placeIn(text) {
+    return placeIn(text, [...this.#names.values()]);
+  }
+
+  /** Whether words such as "Epsom" can mean this hospital. */
+  fits(code, words) {
+    return placeIn(words, [this.#names.get(code) ?? new Set()]) !== null;
+  }
+
+  /** What one hospital's desk says about a question, checked: see Count.own. */
+  figure(code, question) {
+    return this.#count.own(code, question);
+  }
+
+  // --- For the agents -------------------------------------------------------------------------
+
+  /** The address of the agent network at a hospital's desk. */
+  deskNetwork({ url }) {
+    return new URL("desk", url).href;
+  }
+
+  /** Who sits at an address: { kind, name, short }, where short is how a caption calls them. */
+  siteOf(host, hospital) {
+    for (const [kind, { name }] of Object.entries(DESKS)) {
+      const url = this.#epoch.cards?.[kind]?.url;
+      if (url && new URL(url).host === host) return { kind, name, short: name };
+    }
+    if (hospital && new URL(hospital.url).host === host) {
+      return { kind: "hospital", name: `The desk for answers from people operated on at ${hospital.name}`, short: `The desk for ${hospital.short}`, code: hospital.code };
+    }
+    return { kind: "partner", name: host, short: host };
+  }
+}

@@ -1,0 +1,168 @@
+// What a request says about a person must come from its words. The dangerous mistakes are facts
+// that nobody stated, so most of these lines try to make the reader find one.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { catalogue, load } from "../agents/helpers/source.mjs";
+
+const { Words } = await load("shared/agents/words.js");
+const { factsIn, saysAge } = await load("sites/main/bridge/facts.js");
+const words = new Words(catalogue);
+const read = (text, id = "knee-kneel") => factsIn(text, words.byId.get(id), words);
+
+/** Each line: what somebody wrote, and what it says about one trait. Null: nothing at all. "?": something, but not what. */
+const lines = (trait, id, table) => {
+  for (const [text, wanted] of table) {
+    test(`${trait}: ${text}`, () => {
+      const { facts, unclear } = read(text, id);
+      assert.equal(facts[trait] ?? (unclear.includes(trait) ? "?" : null), wanted);
+    });
+  }
+};
+
+lines("disability", "knee-kneel", [
+  ["Doreen is 74, has a disability and can't kneel any more.", "yes"],
+  ["How many women with a disability who can no longer kneel can do it afterwards?", "yes"],
+  ["Women with a disability who are not able to kneel.", "yes"],
+  ["She can't kneel because she is disabled.", "yes"],
+  ["She does not kneel because of a disability.", "yes"],
+  ["He is registered disabled and has no other illnesses.", "yes"],
+  ["Not only is she disabled, she is 80 too.", "yes"],
+  ["I am disabled, not ill.", "yes"],
+  ["Disability: yes. Sex: woman.", "yes"],
+  ["He isn't disabled.", "no"],
+  ["He is not disabled and wants to kneel.", "no"],
+  ["She has no disability.", "no"],
+  ["A woman without a disability who cannot kneel.", "no"],
+  ["She does not have a disability.", "no"],
+  ["I don't have any disability.", "no"],
+  ["She doesn't consider herself disabled.", "no"],
+  ["She has never been disabled.", "no"],
+  ["Disability: no.", "no"],
+  ["Disability: none", "no"],
+  ["She is non-disabled.", "no"],
+  ["No diabetes, asthma or disability.", "no"],
+  ["No diabetes, but a disability.", "yes"],
+  ["No diabetes and a disability.", "yes"],
+  ["No heart disease, has a disability.", "yes"],
+  ["Doreen can't kneel any more.", null],
+  ["No, she can't kneel.", null],
+  ["Disability: not said.", null],
+  ["Disability not mentioned.", null],
+  ["Disability status unknown.", null],
+  ["It is not known whether she has a disability.", null],
+  ["They did not say if she has a disability.", null],
+  ["No information about disability.", null],
+  ["She did not mention a disability.", null],
+  ["Disability: N/A", null],
+  ["Women with or without a disability.", null],
+  ["Does it matter whether she is disabled?", null],
+]);
+
+lines("sex", "knee-kneel", [
+  ["How many women like her can kneel?", "woman"],
+  ["My dad can't kneel.", "man"],
+  ["I am a man of 68.", "man"],
+  ["My wife can't kneel, and he worries.", "woman"],
+  ["A woman who looks after her husband. He is fine.", "woman"],
+  ["How many men and women can kneel?", null],
+  ["Doreen can't kneel.", null],
+  ["I can't kneel. How many people can?", null],
+  ["Sex: not said.", null],
+  ["Woman or man: not said.", null],
+]);
+
+lines("now", "knee-kneel", [
+  ["Doreen can't kneel any more.", "0"],
+  ["She can no longer kneel.", "0"],
+  ["She cannot kneel at all.", "0"],
+  ["She is unable to kneel now.", "0"],
+  ["He kneels with great difficulty.", "1"],
+  ["He can hardly kneel.", "1"],
+  ["I can kneel, but only with great difficulty.", "1"],
+  ["She kneels with some difficulty.", "2"],
+  ["She struggles to kneel.", "?"],
+  ["He kneels with a little difficulty.", "3"],
+  ["She can kneel easily now.", "4"],
+  ["I can still kneel without any trouble.", "4"],
+  ["She can't kneel easily.", "?"],
+  ["She can't kneel without holding on.", "?"],
+  ["She wants to kneel in her garden again.", null],
+  ["How many people can kneel easily after a new knee?", null],
+  ["Will she be able to kneel afterwards?", null],
+  ["She hopes to kneel without difficulty.", null],
+  ["She worries that she won't be able to kneel after a new knee.", null],
+  ["She can't climb stairs. How many can kneel afterwards?", null],
+  ["She can't climb stairs, and she kneels with some difficulty.", "2"],
+  ["How well she can kneel now: not said.", null],
+  ["Can she kneel now? Not said.", null],
+]);
+
+lines("now", "knee-walk", [
+  ["I can only walk around the house.", "1"],
+  ["He can walk for ten minutes.", "2"],
+  ["She walks 20 minutes, then the pain gets bad.", "3"],
+  ["I can walk for an hour.", "4"],
+  ["How many can walk for 30 minutes after a new knee?", null],
+  ["He wants to walk for an hour again.", null],
+]);
+lines("now", "hip-night", [
+  ["I wake with hip pain every night.", "0"],
+  ["Nearly every night the hip hurts in bed.", "1"],
+  ["Her hip hurts in bed some nights.", "2"],
+  ["How many people sleep every night without pain after a new hip?", null],
+]);
+lines("now", "knee-giveway", [
+  ["My knee feels as if it will give way all the time.", "0"],
+  ["My knee often gives way.", "2"],
+  ["My knee gives way now and then.", "3"],
+  ["Will my knee give way after the operation?", null],
+]);
+lines("now", "knee-pain", [
+  ["The pain in my knee is severe.", "0"],
+  ["I have moderate knee pain.", "1"],
+  ["How many have no pain after a new knee?", null],
+  ["I want to be without pain.", null],
+]);
+
+lines("conditions", "hip-stairs", [
+  ["He has diabetes and high blood pressure.", "2+"],
+  ["She has asthma.", "1"],
+  ["No other illnesses.", "0"],
+  ["He has no other health conditions.", "0"],
+  ["She is otherwise healthy.", "0"],
+  ["No diabetes, asthma or cancer.", null],
+  ["One other health condition.", "1"],
+  ["Several other conditions.", "2+"],
+  ["She has other illnesses.", "?"],
+  ["Other illnesses: none.", "0"],
+  ["Other illnesses: not said.", null],
+  ["Her hip is worn out.", null],
+]);
+
+lines("anxious", "hip-pain", [
+  ["Mum feels anxious and low.", "yes"],
+  ["I don't feel anxious or low.", "no"],
+  ["She is not anxious.", "no"],
+  ["He sits on a low chair.", null],
+  ["She worries about the stairs.", null],
+  ["Anxious or low: not said.", null],
+  ["She has low blood pressure.", null],
+]);
+
+lines("long", "hip-sudden", [
+  ["She has had it for ten years.", "yes"],
+  ["It has hurt for 2 years.", "no"],
+  ["She is 74 years old.", null],
+  ["It has hurt for years.", "?"],
+  ["It started 8 years ago.", "yes"],
+]);
+
+test("an age is noticed, a number of minutes is not", () => {
+  for (const text of ["Doreen is 74.", "a 74-year-old woman", "I'm a woman of 68", "He is in his seventies.", "aged 81"]) assert.equal(saysAge(text), true, text);
+  for (const text of ["He walks for 20 minutes.", "She has had it for 10 years.", "13 of 100"]) assert.equal(saysAge(text), false, text);
+});
+
+test("a request in another language says nothing we could check", () => {
+  assert.deepEqual(read("Ich habe eine Behinderung und kann nicht mehr knien."), { facts: {}, unclear: [] });
+});

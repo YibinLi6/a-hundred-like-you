@@ -1,0 +1,667 @@
+// One visit: what the visitor said, which goals they kept, what they tapped, what the page
+// shows. It has no DOM. The page draws it, and the agents' actions go through the same
+// methods, so an agent can do nothing that a tap can't.
+//
+// The visitor's taps live in a private field. Nothing here hands them to an agent.
+
+import { findCards } from "../agents/cards.js";
+import { Emitter } from "../agents/emitter.js";
+import { fold } from "../agents/quotes.js";
+import { Words } from "../agents/words.js";
+import { sayFigure, sayPeople } from "../count/say.js";
+import { findsKey } from "../guard/keys.js";
+import { readReference } from "../guard/references.js";
+import { readFinding } from "./proposal.js";
+import { Paper, pickQuestions, readyQuestions } from "./sheet-questions.js";
+
+export const SCENES = ["arrive", "heard", "about", "answer", "sheet"];
+export const MAX_GOALS = 6;
+
+// The order of asking. Matching follows the catalogue instead.
+const ASKING_ORDER = ["disability", "conditions", "sex", "long", "anxious"];
+
+const WHY = {
+  now: "People who started out like you are the fairest comparison.",
+  disability: "People with a disability had different results from people without one.",
+  conditions: "Other health conditions make a difference to the result. We only need to know how many.",
+  sex: "Women and men had different results for this.",
+  long: "How long a joint has been a problem makes a difference to the result.",
+  anxious: "How people felt before the operation went along with how they did after it.",
+};
+const STAYS = "What you tap stays on this page.";
+
+const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
+// The bare figures of the sentences in shared/count/say.js: "13", "6,457".
+const inHundred = (step) => sayFigure(step).replace(/ of 100$/, "");
+const howMany = (step) => sayPeople(step).replace(/ \p{L}+$/u, "");
+
+const overlap = (one, other) => {
+  const [a, b] = [one, other].map((quote) => fold(quote || "").text);
+  return a !== "" && b !== "" && (a.includes(b) || b.includes(a));
+};
+
+export class Visit extends Emitter {
+  #taps = new Map();
+  #goals = [];
+  #joint = null;
+  #jointByTap = false;
+  #nextGoal = 1;
+  #answers = new Map();
+  #choices = new Map(); // question id > the group the visitor chose, kept over a new count
+  #cards = [];
+  #figures = [];
+  #hospital = null;
+  #paper = new Paper();
+
+  /**
+   * catalogue  the parsed catalogue.json
+   * count      an open Count of shared/count, or null until there is one
+   * partners   the partner sites (js/partners.js), or null
+   */
+  constructor({ catalogue, count = null, partners = null }) {
+    super();
+    this.catalogue = catalogue;
+    this.count = count;
+    this.partners = partners;
+    this.finder = new Words(catalogue);
+    this.questions = this.finder.byId;
+    this.words = []; // everything the visitor typed, message by message
+    /** { language, by: "agent"|"page", questions: [{ id, kind, goal, source, ask, askEn }], more: [the same] } */
+    this.sheet = null;
+    this.scene = "arrive";
+    this.question = null; // the question on stage
+  }
+
+  #changed(what) {
+    this.emit("change", { what });
+  }
+
+  // --- What the visitor says -------------------------------------------------------
+
+  /** Everything the visitor typed, as one text. */
+  get text() {
+    return this.words.join("\n");
+  }
+
+  /** Keeps what the visitor typed, unless it holds an AI key. Returns whether it was kept. */
+  say(text) {
+    const typed = String(text ?? "").trim();
+    if (!typed || findsKey(typed)) return false;
+    this.words.push(typed);
+    this.finder.hear(typed);
+    const joint = this.finder.jointIn(typed);
+    if (joint && !this.#jointByTap) this.#useJoint(joint);
+    this.#changed("words");
+    return true;
+  }
+
+  /** Keeps another text in place of what was typed last, or none. */
+  reword(text) {
+    if (text === this.words.at(-1)) return;
+    this.words.splice(-1, 1, ...(text ? [text] : []));
+    this.#changed("words");
+  }
+
+  // --- The joint -------------------------------------------------------------------
+
+  /** "knee", "hip", or null while nobody has said. */
+  get joint() {
+    return this.#joint;
+  }
+
+  /** The visitor taps a joint. Goals move to the same question for that joint. */
+  setJoint(joint) {
+    if (joint !== "knee" && joint !== "hip") throw new RangeError("The joint is knee or hip.");
+    this.#jointByTap = true;
+    this.#useJoint(joint);
+    this.#changed("joint");
+  }
+
+  #useJoint(joint) {
+    if (this.#joint === joint) return;
+    this.#joint = joint;
+    for (const goal of this.#goals) {
+      const move = (id) => this.finder.forJoint(id, joint);
+      goal.closest = goal.closest.map(move).filter(Boolean);
+      if (!goal.question) continue;
+      const question = move(goal.question);
+      // Kneeling was asked about knees only, socks about hips only.
+      if (!question) goal.closest = this.finder.neverAsked(goal.quote || "", joint) || [];
+      goal.question = question;
+    }
+    this.#goals = this.#goals.filter((goal, i) => !goal.question || this.#goals.findIndex((other) => other.question === goal.question) === i);
+  }
+
+  // --- Goals -----------------------------------------------------------------------
+
+  /** [{ id, quote, question|null, closest, state: "heard"|"kept"|"dropped", by }] */
+  get goals() {
+    return this.#goals.map((goal) => ({ ...goal, closest: [...goal.closest] }));
+  }
+
+  #goal(id) {
+    const goal = this.#goals.find((item) => item.id === id);
+    if (!goal) throw new RangeError(`There is no goal ${id}.`);
+    return goal;
+  }
+
+  #open() {
+    return this.#goals.filter((goal) => goal.state !== "dropped");
+  }
+
+  #addGoal({ quote, question = null, closest = [], by, state = "heard", from = null }) {
+    const goal = { id: `g${this.#nextGoal}`, quote, question, closest, state, by };
+    if (from) goal.from = from;
+    this.#nextGoal += 1;
+    this.#goals.push(goal);
+    return goal;
+  }
+
+  // Puts one finding on the page. Returns the goal, or a reason why not.
+  #take({ quote, question = null, closest = [], by }) {
+    const same = question
+      ? this.#goals.find((goal) => goal.question === question)
+      : this.#goals.find((goal) => !goal.question && fold(goal.quote || "").text === fold(quote).text);
+    if (same?.state === "dropped") return { why: "The visitor dropped this one." };
+    if (same) {
+      same.quote ??= quote; // it was tapped first, now the visitor's own words are there too
+      if (!question) same.closest = [...new Set([...same.closest, ...closest])].slice(0, 3);
+      return { goal: same };
+    }
+    if (this.#open().length >= MAX_GOALS) return { why: `There are already ${MAX_GOALS} goals. That is enough for one page.` };
+    return { goal: this.#addGoal({ quote, question, closest: closest.slice(0, 3), by }) };
+  }
+
+  /**
+   * Takes what the goal finder proposes, repaired by js/proposal.js. A card always shows
+   * words the visitor typed.
+   *
+   * Returns { accepted: [goal], refused: [{ quote, why }], fellBack }.
+   * fellBack is true when nothing was usable and the key words were used instead.
+   */
+  propose({ joint = null, goals = [], unasked = [] } = {}) {
+    const { text, finder } = this;
+    const { knowsLanguage } = finder;
+    const offered = joint === "knee" || joint === "hip" ? joint : null;
+    // We would have seen the joint named, except in a language we know no words of.
+    if (!this.#joint && offered && !knowsLanguage) this.#useJoint(offered);
+    const work = this.#joint || offered || this.#jointOfIds(goals) || "knee";
+
+    const refused = [];
+    const accepted = new Map();
+    const uncertain = new Set(); // goals that may only be another way to say one of the others
+    const take = (finding) => {
+      // Said once as a goal, a quote is not also something nobody was asked about.
+      const said = !finding.question && !finder.neverAsked(finding.quote, work) && [...accepted.values()].some((goal) => goal.question && overlap(goal.quote, finding.quote));
+      if (said) return null;
+      const { goal, why } = this.#take({ ...finding, by: finding.by || "agent" });
+      if (goal) accepted.set(goal.id, goal);
+      else refused.push({ quote: finding.quote, why });
+      return goal;
+    };
+    const read = (item, asked) => {
+      const field = asked ? item?.question : item?.closest;
+      const { findings, why } = readFinding(finder, { quote: String(item?.quote ?? ""), field: list(field).join("; "), asked, joint: work, text });
+      for (const finding of findings) {
+        const goal = take(finding);
+        if (goal && !goal.question && (asked || knowsLanguage) && !finder.neverAsked(goal.quote, work)) uncertain.add(goal);
+      }
+      if (why) refused.push({ quote: String(item?.quote ?? ""), why });
+    };
+    for (const item of list(goals)) read(item, true);
+    for (const item of list(unasked)) read(item, false);
+    // Two quotes for one question: the plain one stands for both.
+    for (const goal of uncertain) {
+      if (!goal.closest.length || !goal.closest.every((id) => this.#goals.some((other) => other.question === id))) continue;
+      accepted.delete(goal.id);
+      this.#goals = this.#goals.filter((one) => one !== goal);
+    }
+
+    // What a small model overlooked, if the words leave no doubt.
+    const latest = this.words.at(-1) || "";
+    if (accepted.size && knowsLanguage) {
+      for (const { question, quote, strong } of finder.match(latest, work).goals) {
+        if (strong && !this.#goals.some((goal) => goal.question === question || goal.closest.includes(question))) take({ quote, question, by: "words" });
+      }
+    }
+    if (accepted.size) return { accepted: this.#heard(accepted), refused, fellBack: false };
+    const byWords = this.matchWords(latest);
+    return { accepted: byWords.accepted, refused: [...refused, ...byWords.refused], fellBack: byWords.accepted.length > 0 };
+  }
+
+  // New goals are on the page, and the visitor says whether they are right.
+  #heard(goals) {
+    const found = [...goals.values()];
+    this.#changed("goals");
+    if (found.some((goal) => goal.state === "heard") && this.scene !== "heard") this.go("heard");
+    return found.map((goal) => ({ ...goal, closest: [...goal.closest] }));
+  }
+
+  #jointOfIds(goals) {
+    for (const item of list(goals)) {
+      const [id] = this.finder.idsIn(item?.question);
+      if (id) return this.questions.get(id).joint;
+    }
+    return null;
+  }
+
+  /**
+   * Finds goals by key words, without AI: well in English, the plain cases in nine more
+   * languages. Returns { accepted, refused, understood, why, say } where why is "language" or "no-match"
+   * and say is a sentence for the visitor when nothing was understood.
+   */
+  matchWords(text = this.words.at(-1) || "") {
+    const { goals, unasked } = this.finder.match(text, this.#joint || "knee");
+    const refused = [];
+    const accepted = new Map();
+    for (const finding of [...goals, ...unasked]) {
+      const { goal, why } = this.#take({ quote: finding.quote, question: finding.question, closest: finding.closest, by: "words" });
+      if (goal) accepted.set(goal.id, goal);
+      else refused.push({ quote: finding.quote, why });
+    }
+    if (accepted.size) return { accepted: this.#heard(accepted), refused, understood: true, why: null, say: null };
+    const why = this.finder.knowsLanguage ? "no-match" : "language";
+    const say = why === "language"
+      ? "Without an AI this page can't read that language. Please tap what matters to you."
+      : "This page did not find a goal in that. Please tap what matters to you, or say it in other words.";
+    return { accepted: [], refused, understood: false, why, say };
+  }
+
+  keep(goalId) {
+    this.#goal(goalId).state = "kept";
+    this.#changed("goals");
+  }
+
+  drop(goalId) {
+    this.#goal(goalId).state = "dropped";
+    this.#changed("goals");
+  }
+
+  /**
+   * The visitor taps a question. `from` is the goal nobody was asked about that this one
+   * stands in for, `by` is "agent" when an agent did it for them. Returns the goal.
+   */
+  add(questionId, { from = null, by = "tap" } = {}) {
+    const question = this.questions.get(questionId);
+    if (!question) throw new RangeError(`There is no question ${questionId}.`);
+    if (!this.#joint) this.#useJoint(question.joint);
+    const known = this.#goals.find((goal) => goal.question === questionId);
+    if (known) known.state = "kept";
+    const goal = known || this.#addGoal({ quote: null, question: questionId, by, state: "kept", from });
+    this.#changed("goals");
+    return { ...goal };
+  }
+
+  // --- Taps ------------------------------------------------------------------------
+
+  /**
+   * The taps still open, in asking order: for one question, or for every kept goal.
+   * Returns [{ name, ask, answers: [{ value, label }], list?, note?, why }].
+   */
+  toAsk(questionId = null) {
+    const wanted = questionId ? [this.questions.get(questionId)] : this.#goals.filter((goal) => goal.state === "kept" && goal.question).map((goal) => this.questions.get(goal.question));
+    const asks = [];
+    for (const question of wanted) {
+      if (!question.traits.includes("now")) continue;
+      asks.push({
+        name: `now:${question.id}`,
+        ask: question.nowQuestion,
+        answers: question.answers.map((label, level) => ({ value: question.levels[level], label })),
+        why: `${WHY.now} ${STAYS}`,
+      });
+    }
+    for (const trait of ASKING_ORDER) {
+      if (!wanted.some((question) => question.traits.includes(trait))) continue;
+      const { ask, answers, list: choices, note, bins } = this.catalogue.traits[trait];
+      const values = bins.filter((bin) => bin !== "?" && Object.hasOwn(answers, bin));
+      asks.push({
+        name: trait,
+        ask,
+        answers: values.map((value) => ({ value, label: answers[value] })),
+        ...(choices ? { list: [...choices] } : {}),
+        ...(note ? { note } : {}),
+        why: `${WHY[trait]} ${STAYS}`,
+      });
+    }
+    return asks.filter((ask) => !this.#taps.has(ask.name));
+  }
+
+  #askNamed(name) {
+    const [trait, questionId] = String(name).split(":");
+    if (trait === "now") {
+      const question = this.questions.get(questionId);
+      return question?.nowQuestion ? question.levels : null;
+    }
+    const known = Object.hasOwn(this.catalogue.traits, trait) ? this.catalogue.traits[trait] : null;
+    return known?.answers ? known.bins.filter((bin) => bin !== "?") : null;
+  }
+
+  tap(name, value) {
+    const values = this.#askNamed(name);
+    if (!values) throw new RangeError(`There is nothing to tap called ${name}.`);
+    if (!values.includes(value)) throw new RangeError(`${value} is not an answer to ${name}.`);
+    this.#taps.set(name, value);
+    this.#forgetAnswers();
+    this.#changed("taps");
+  }
+
+  /** Skips a question about the visitor. It is then left out of the match. */
+  skip(name) {
+    if (!this.#askNamed(name)) throw new RangeError(`There is nothing to skip called ${name}.`);
+    this.#taps.set(name, null);
+    this.#forgetAnswers();
+    this.#changed("taps");
+  }
+
+  /** Opens a tap again, so that the visitor can change it. */
+  untap(name) {
+    this.#taps.delete(name);
+    this.#forgetAnswers();
+    this.#changed("taps");
+  }
+
+  /** What was tapped: a value, null when skipped, undefined when still open. For the page only. */
+  tapped(name) {
+    return this.#taps.get(name);
+  }
+
+  #forgetAnswers() {
+    this.#answers.clear();
+    this.#choices.clear();
+  }
+
+  // --- The answer ------------------------------------------------------------------
+
+  // The visitor's own answers for one question, for the count that runs in this page.
+  #aboutMe(question) {
+    const me = {};
+    for (const trait of question.traits) {
+      const value = this.#taps.get(trait === "now" ? `now:${question.id}` : trait);
+      if (value !== undefined && value !== null) me[trait] = value;
+    }
+    return me;
+  }
+
+  /**
+   * Counts the people like the visitor for one question. Returns the Answer of
+   * shared/count, or { missing: [names] } while taps are open. The count for everyone
+   * (group "everyone") needs no taps. Without a group it shows the one the visitor chose
+   * last, or "like_me". onRegion hears from each region as it answers.
+   */
+  async answer(questionId, { onRegion, group = null } = {}) {
+    const question = this.questions.get(questionId);
+    if (!question) throw new RangeError(`There is no question ${questionId}.`);
+    const missing = this.toAsk(questionId).map((ask) => ask.name);
+    if (missing.length && group !== "everyone") return { missing };
+    if (!this.count) throw new Error("The desks' tables are not open yet. Please wait a moment and try again.");
+    await this.count.table(questionId, { onRegion });
+    const answer = this.count.answer(questionId, this.#aboutMe(question));
+    const choice = this.#choices.get(questionId);
+    const step = answer.steps[choice?.step] ? choice.step : answer.chosen;
+    const asked = group || choice?.group || "like_me";
+    this.#answers.set(questionId, { answer, step, asked, group: step === "everyone" ? "everyone" : asked });
+    this.#changed("answer");
+    return answer;
+  }
+
+  /** Steps the group wider or narrower, or shows everyone. */
+  choose(questionId, step) {
+    const shown = this.#answers.get(questionId);
+    if (!shown) throw new RangeError("Count this question first.");
+    if (step === "everyone") Object.assign(shown, { group: "everyone", asked: "everyone" });
+    else if (shown.answer.steps[step]) Object.assign(shown, { step, group: "like_me", asked: "like_me" });
+    else throw new RangeError(`There is no step ${step}.`);
+    this.#choices.set(questionId, { step: shown.step, group: shown.group });
+    this.#changed("answer");
+  }
+
+  /**
+   * What is on stage for a question, or null: { answer, step, group, asked }. group is "like_me"
+   * or "everyone". asked is the group somebody asked for. The two differ when too few people
+   * started out like the visitor, and an agent may only know the second.
+   */
+  shown(questionId) {
+    const shown = this.#answers.get(questionId);
+    return shown ? { ...shown } : null;
+  }
+
+  /** The numbers behind the references, for the guard. For the page only. */
+  numbers() {
+    const numbers = {};
+    for (const { ref, question, figure, england } of this.#figures) {
+      if (figure) numbers[ref] = inHundred({ share: figure.of100 / 100 });
+      if (england) numbers[`everyone:${question}`] = inHundred(england);
+    }
+    for (const [id, { answer, step }] of this.#answers) {
+      const mine = answer.steps[step] || answer.everyone;
+      if (!answer.everyone.people) continue; // no region could be reached
+      numbers[`count:${id}`] = inHundred(mine);
+      numbers[`everyone:${id}`] = inHundred(answer.everyone);
+      numbers[`people:${id}`] = howMany(mine);
+    }
+    return numbers;
+  }
+
+  // --- Cards and the hospital --------------------------------------------------------
+
+  /** The cards on the page: [{ ref, goal, title, says, ... }]. */
+  get cards() {
+    return this.#cards.map((card) => ({ ...card }));
+  }
+
+  /** Fetches cards from the desk that owns them and shows them. Returns { shown, refused }. */
+  async showCards(refs) {
+    const shown = [];
+    const refused = [];
+    for (const ref of [...new Set(list(refs).map((raw) => readReference(raw)?.ref ?? String(raw)))]) {
+      if (this.#cards.some((card) => card.ref === ref)) {
+        shown.push(ref);
+        continue;
+      }
+      const card = await this.partners?.card(ref).catch(() => null);
+      if (!card) {
+        refused.push({ ref, why: "The desk has no such card." });
+        continue;
+      }
+      const goal = this.#open().find((item) => item.question && list(card.goals).includes(item.question));
+      this.#cards.push({ ...card, ref, goal: goal?.id ?? null });
+      shown.push(ref);
+    }
+    if (shown.length) this.#changed("cards");
+    return { shown, refused };
+  }
+
+  hideCard(ref) {
+    this.#cards = this.#cards.filter((card) => card.ref !== ref);
+    this.#changed("cards");
+  }
+
+  /** The hospital the visitor picked: { code, name, town, url }, or null. */
+  get hospital() {
+    return this.#hospital && { ...this.#hospital };
+  }
+
+  setHospital(code) {
+    const hospital = code === null ? null : this.partners?.hospital(code);
+    if (hospital === undefined) throw new RangeError(`There is no desk for ${code}.`);
+    this.#hospital = hospital;
+    this.#figures = this.#figures.filter((figure) => figure.code === code);
+    this.#changed("hospital");
+  }
+
+  /**
+   * What the chosen hospital's desk said: what Count.own returns, with ref and question, and
+   * england, the group of everyone in all regions ({ people, share, ... }), to put next to it.
+   * figure is null when too few people answered there, england when no region can be reached.
+   */
+  get figures() {
+    return this.#figures.map((figure) => ({ ...figure }));
+  }
+
+  /**
+   * Fetches one figure of the chosen hospital, such as "RRF:knee-kneel", and shows it.
+   * Null when the reference is not one of that hospital's. A desk that could not be read
+   * comes back with ok: false and is not shown.
+   */
+  async showHospital(ref) {
+    const reference = readReference(ref);
+    if (reference?.kind !== "hospital" || reference.code !== this.#hospital?.code || !this.questions.has(reference.question)) return null;
+    const known = this.#figures.find((figure) => figure.ref === reference.ref);
+    if (known) return { ...known };
+    const [own, england] = await Promise.all([this.partners.figure(reference.code, reference.question), this.#everyone(reference.question)]);
+    const figure = { ...own, england, ref: reference.ref, question: reference.question };
+    if (own.ok && !this.#figures.some((one) => one.ref === figure.ref)) {
+      this.#figures.push(figure);
+      this.#changed("figures");
+    }
+    return { ...figure };
+  }
+
+  async #everyone(questionId) {
+    try {
+      await this.count.table(questionId);
+      const { everyone } = this.count.answer(questionId);
+      return everyone.people ? everyone : null;
+    } catch {
+      return null; // the hospital's own figure stands without it
+    }
+  }
+
+  /** Every card and figure the page can show, for the guard. */
+  references() {
+    return [...this.#cards.map((card) => card.ref), ...this.#figures.map((figure) => figure.ref)];
+  }
+
+  // --- The sheet -------------------------------------------------------------------
+
+  #ready() {
+    return readyQuestions({ goals: this.#open(), cards: this.#cards, figures: this.#figures, finder: this.finder });
+  }
+
+  /**
+   * The lines an agent writes the sheet from, chosen by js/sheet-questions.js:
+   * [{ id, kind, goal, about, asked, ask }]. ask is a question in English that fits without any AI.
+   */
+  material() {
+    return pickQuestions(this.#ready(), this.#open(), this.#paper.wishes).questions;
+  }
+
+  /**
+   * Fetches the best research and the best advice for goals that have none on the page yet, so
+   * that the sheet has a question from each desk. A desk that can't be reached is left out.
+   */
+  async gather() {
+    const refs = await Promise.all(["evidence", "recovery"].map(async (desk) => {
+      const cards = await Promise.resolve(this.partners?.cards(desk)).catch(() => null);
+      return this.#open().filter(({ question }) => question && !this.#cards.some((card) => card.desk === desk && card.goals?.includes(question))).map(({ question }) => {
+        const { joint } = this.questions.get(question);
+        return findCards((cards ?? []).filter((card) => card.when !== "urgent" && card.goals?.includes(question)), this.finder, { joint, about: question })[0]?.ref;
+      });
+    }));
+    const missing = refs.flat().filter(Boolean);
+    if (missing.length) await this.showCards(missing);
+  }
+
+  /**
+   * Takes the questions an agent wrote for the appointment, one for each source.
+   * Returns { accepted: [{ ask, askEn, source, goal }], refused: [{ ask, why }] }.
+   */
+  writeSheet(proposal = {}) {
+    const result = this.#paper.write(proposal, this.#ready(), this.text);
+    if (result.accepted.length) this.#layOut();
+    return result;
+  }
+
+  /**
+   * Brings the sheet up to date with the goals and cards on the page, without AI. What an
+   * agent wrote and what the visitor added or took off stays.
+   */
+  draftSheet() {
+    this.#layOut();
+  }
+
+  /** The visitor puts one of `sheet.more` on the sheet, by its id. */
+  addToSheet(id) {
+    this.#paper.wish(id, true);
+    this.#layOut();
+  }
+
+  /** The visitor takes one of `sheet.questions` off the sheet, by its id. It goes to `sheet.more`. */
+  takeOffSheet(id) {
+    this.#paper.wish(id, false);
+    this.#layOut();
+  }
+
+  #layOut() {
+    this.sheet = this.#paper.layOut(this.#ready(), this.#open());
+    this.#changed("sheet");
+  }
+
+  // --- The stage --------------------------------------------------------------------
+
+  /** Moves the page to a scene, and to a question when one is given. */
+  go(scene, questionId = null) {
+    if (!SCENES.includes(scene)) throw new RangeError(`There is no scene ${scene}.`);
+    if (questionId && !this.questions.has(questionId)) throw new RangeError(`There is no question ${questionId}.`);
+    this.scene = scene;
+    if (questionId) this.question = questionId;
+    this.#changed("scene");
+  }
+
+  // --- Over a reload -----------------------------------------------------------------
+
+  /** The whole visit as plain data. It holds the taps, so it may only be kept in this browser. */
+  snapshot() {
+    return {
+      words: [...this.words],
+      joint: this.#joint,
+      jointByTap: this.#jointByTap,
+      goals: this.goals,
+      taps: [...this.#taps],
+      choices: [...this.#choices],
+      cards: this.#cards.map((card) => card.ref),
+      hospital: this.#hospital?.code ?? null,
+      figures: this.#figures.map((figure) => figure.ref),
+      sheet: this.sheet && this.#paper.snapshot(),
+      scene: this.scene,
+      question: this.question,
+    };
+  }
+
+  /** Puts a snapshot back. Cards and figures are fetched and checked again. */
+  async restore({ words = [], joint = null, jointByTap = false, goals = [], taps = [], choices = [], cards = [], hospital = null, figures = [], sheet = null, scene = "arrive", question = null }) {
+    this.words = [...words];
+    this.words.forEach((typed) => this.finder.hear(typed));
+    this.#joint = joint;
+    this.#jointByTap = jointByTap;
+    this.#goals = goals.filter((goal) => !goal.question || this.questions.has(goal.question)).map((goal) => ({ ...goal, closest: [...goal.closest] }));
+    this.#nextGoal = 1 + Math.max(0, ...this.#goals.map((goal) => Number(goal.id.slice(1))));
+    this.#taps = new Map(taps.filter(([name, value]) => value === null || this.#askNamed(name)?.includes(value)));
+    this.#answers.clear();
+    this.#choices = new Map(choices);
+    this.#cards = [];
+    this.#figures = [];
+    this.#hospital = (hospital && this.partners?.hospital(hospital)) || null;
+    this.#paper = new Paper(sheet ?? {});
+    this.sheet = null;
+    if (sheet) this.#layOut();
+    this.scene = SCENES.includes(scene) ? scene : "arrive";
+    this.question = this.questions.has(question) ? question : null;
+    for (const what of ["words", "goals", "taps", "hospital", "scene"]) this.#changed(what);
+    if (cards.length) await this.showCards(cards);
+    if (this.#hospital) await Promise.all(figures.map((ref) => this.showHospital(ref).catch(() => null)));
+    if (sheet) this.#layOut(); // now with the questions from the cards
+  }
+
+  /** What an agent may know about the page. No tap shows in it, not even the hospital, and no count. */
+  describe() {
+    return {
+      scene: this.scene,
+      joint: this.#joint || "not said yet",
+      question: this.question,
+      goals: this.#open().map((goal) => ({ id: goal.id, quote: goal.quote, question: goal.question, ...(goal.question ? {} : { never_asked: true, closest: goal.closest }), state: goal.state })),
+      cards: this.#cards.map((card) => ({ ref: card.ref, title: card.title })),
+      sheet: this.sheet ? "written" : "not written",
+    };
+  }
+}

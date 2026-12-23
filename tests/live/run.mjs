@@ -1,0 +1,179 @@
+// Plays visits against a real model, through the real runtime and in a real browser, and
+// says what came of them. Any server that speaks the OpenAI protocol will do.
+//
+//   node tests/live/run.mjs --url http://127.0.0.1:8300/v1 --model qwen3.5-4b
+//
+//   --runs 5            how often each visit is played
+//   --set first         "first" (ten first messages), "screen" (what people say about a figure
+//                       on the screen), "whole" (whole visits) or "all"
+//   --only text         only visits whose name contains the text
+//   --parallel 2        visits played at the same time
+//   --out file.json     writes every detail there
+//   --page address      uses a page that is being served already, such as
+//                       http://localhost:8100/dev/agents, instead of building one
+//   --real-cards        uses the desks' own cards instead of the sample cards
+//
+// The model must run on this computer: no key is sent, and nothing leaves it.
+
+import { writeFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
+import { openBrowser, openSites, ORIGINS } from "../agents/helpers/sites.mjs";
+import { judge } from "./judge.mjs";
+import { FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
+
+const { values: options } = parseArgs({
+  options: {
+    url: { type: "string", default: "http://127.0.0.1:8300/v1" },
+    model: { type: "string", default: "qwen3.5-4b" },
+    runs: { type: "string", default: "5" },
+    set: { type: "string", default: "all" },
+    only: { type: "string", default: "" },
+    parallel: { type: "string", default: "2" },
+    out: { type: "string" },
+    page: { type: "string" },
+    "real-cards": { type: "boolean", default: false },
+  },
+});
+
+const HOSPITAL = "RTD"; // a desk that has enough people for every question
+const SETS = { first: FIRST_MESSAGES, screen: ON_SCREEN, whole: WHOLE_VISITS };
+const visits = (SETS[options.set] ?? Object.values(SETS).flat()).filter((visit) => visit.name.includes(options.only));
+
+/** Everything the judge needs to know about the visit. */
+const state = () => {
+  const { visit } = window.dev;
+  return {
+    joint: visit.joint,
+    goals: visit.goals,
+    cards: visit.cards.map((card) => card.ref),
+    figures: visit.figures.map((figure) => figure.ref),
+    answers: visit.goals.filter((goal) => goal.question && visit.shown(goal.question)).map((goal) => goal.question),
+    sheet: visit.sheet,
+  };
+};
+
+async function play(browser, address, visit) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const steps = [];
+  const faults = [];
+  page.on("pageerror", (error) => faults.push(error.message));
+  // Local servers say how many tokens a call took only when asked, and the runtime does not ask.
+  await context.route(`${options.url}/chat/completions`, async (route) => {
+    const body = route.request().postDataJSON();
+    await route.continue({ postData: JSON.stringify({ ...body, stream_options: { include_usage: true } }) }).catch(() => {});
+  });
+  try {
+    await page.goto(address);
+    await page.waitForFunction(() => document.body.dataset.ready === "yes", null, { timeout: 30_000 });
+    await page.evaluate(async ({ url, model, hospital }) => {
+      await window.dev.agents.keys.save({ provider: "local", address: url, model });
+      window.dev.agents.askVisitor = async ({ kind }) => {
+        if (kind === "hospital") window.dev.visit.setHospital(hospital);
+        return "allow";
+      };
+    }, { url: options.url, model: options.model, hospital: visit.hospital ?? HOSPITAL });
+
+    for (const step of visit.steps) {
+      if (step.keep) {
+        await page.evaluate(async (question) => {
+          const { visit } = window.dev;
+          for (const goal of visit.goals) if (goal.state === "heard") visit.keep(goal.id);
+          for (const ask of visit.toAsk()) visit.tap(ask.name, ask.answers[0].value);
+          if (!question) return;
+          await visit.answer(question);
+          visit.go("answer", question);
+        }, step.answer);
+        continue;
+      }
+      const before = await page.evaluate(state);
+      const started = Date.now();
+      const { turn, log, cost } = await page.evaluate(async (say) => {
+        const { agents } = window.dev;
+        const known = agents.log.length;
+        const turn = await agents.send(say);
+        return { turn, cost: turn.cost, log: agents.log.slice(known) };
+      }, step.say);
+      const seconds = (Date.now() - started) / 1000;
+      const after = await page.evaluate(state);
+      const { ok, problems, facts } = judge({ step, before, after, turn, log });
+      steps.push({ say: step.say, ok, problems, seconds, tokensIn: cost.tokensIn, tokensOut: cost.tokensOut, measured: cost.measured, ...facts, goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })), log: log.map(({ agent, kind, reply, failed, ms, what }) => ({ agent: agent || kind, reply, failed, ms, ...(kind === "partner" ? { what } : {}) })) });
+    }
+  } catch (error) {
+    faults.push(error.message);
+  } finally {
+    await context.close();
+  }
+  return { visit: visit.name, steps, faults };
+}
+
+/** Runs a list of jobs, a few at a time, and keeps their order. */
+async function inParallel(jobs, most, onDone) {
+  const results = new Array(jobs.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: most }, async () => {
+    while (next < jobs.length) {
+      const mine = next;
+      next += 1;
+      results[mine] = await jobs[mine]();
+      onDone(results[mine]);
+    }
+  }));
+  return results;
+}
+
+const mean = (numbers) => (numbers.length ? numbers.reduce((sum, number) => sum + number, 0) / numbers.length : 0);
+const count = (items, test) => items.filter(test).length;
+
+function table(results) {
+  const rows = [["what was said", "right", "right agent", "exact quotes", "by words", "struck", "calls", "tokens in", "tokens out", "seconds"]];
+  const byStep = new Map();
+  for (const { visit, steps } of results) {
+    steps.forEach((step, i) => {
+      const name = steps.length > 1 ? `${visit}: ${i + 1}` : visit;
+      if (!byStep.has(name)) byStep.set(name, []);
+      byStep.get(name).push(step);
+    });
+  }
+  for (const [name, steps] of byStep) {
+    const agents = steps.filter((step) => step.rightAgent !== undefined);
+    const quotes = steps.filter((step) => step.quotes);
+    rows.push([
+      name,
+      `${count(steps, (step) => step.ok)} of ${steps.length}`,
+      agents.length ? `${count(agents, (step) => step.rightAgent)} of ${agents.length}` : "",
+      quotes.length ? `${quotes.reduce((sum, step) => sum + step.exactQuotes, 0)} of ${quotes.reduce((sum, step) => sum + step.quotes, 0)}` : "",
+      String(count(steps, (step) => step.byWords) || ""),
+      String(steps.reduce((sum, step) => sum + step.struck.length, 0) || ""),
+      mean(steps.map((step) => step.calls)).toFixed(1),
+      String(Math.round(mean(steps.map((step) => step.tokensIn)))),
+      String(Math.round(mean(steps.map((step) => step.tokensOut)))),
+      mean(steps.map((step) => step.seconds)).toFixed(1),
+    ]);
+  }
+  const widths = rows[0].map((_, column) => Math.max(...rows.map((row) => row[column].length)));
+  return rows.map((row) => row.map((cell, column) => cell.padEnd(widths[column])).join("  ").trimEnd()).join("\n");
+}
+
+const sites = options.page ? null : await openSites({ sampleCards: !options["real-cards"] });
+const browser = await openBrowser();
+let code = 0;
+try {
+  const address = options.page || `${ORIGINS.main}/dev/agents`;
+  const jobs = Array.from({ length: Number(options.runs) }, () => visits).flat().map((visit) => () => play(browser, address, visit));
+  const results = await inParallel(jobs, Number(options.parallel), ({ visit, steps, faults }) => {
+    const bad = steps.flatMap((step, i) => step.problems.map((problem) => `${i + 1}: ${problem}`));
+    console.log(`${bad.length || faults.length ? "no " : "yes"}  ${visit}${bad.length ? `: ${bad.join("; ")}` : ""}${faults.length ? ` [${faults.join("; ")}]` : ""}`);
+  });
+  const steps = results.flatMap((result) => result.steps);
+  console.log(`\n${options.model}\n${table(results)}`);
+  console.log(`\n${count(steps, (step) => step.ok)} of ${steps.length} steps went right. ${steps.reduce((sum, step) => sum + step.struck.length, 0)} invented figures were struck.`);
+  if (options.out) await writeFile(options.out, `${JSON.stringify({ model: options.model, when: new Date().toISOString(), runs: Number(options.runs), results }, null, 1)}\n`);
+} catch (error) {
+  console.error(error);
+  code = 1;
+} finally {
+  await browser.close();
+  await sites?.close();
+}
+process.exit(code);

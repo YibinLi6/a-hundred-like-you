@@ -1,0 +1,157 @@
+// One visit from the first screen to the sheet, the way different people go through it.
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { inRoot, readJson } from "../../../tools/files.mjs";
+import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { questions, visitWith } from "../helpers/visits.mjs";
+
+const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
+const KNEELING = { scene: "answer", question: "knee-kneel" };
+
+/** Waits until the desks have answered and the result stands. */
+export const answered = (page) => page.locator("#answer:not([hidden]):not(.asking) .whom:not(:empty)").waitFor();
+
+/** Presses Tab until this has the focus, as somebody without a mouse has to. */
+async function tabTo(page, name) {
+  for (let i = 0; i < 80; i++) {
+    await page.keyboard.press("Tab");
+    const { text, ring } = await page.evaluate(() => {
+      const { outlineStyle, outlineWidth } = getComputedStyle(document.activeElement);
+      return { text: document.activeElement.textContent.replace(/\s+/g, " ").trim(), ring: outlineStyle !== "none" && parseFloat(outlineWidth) >= 3 };
+    });
+    if (text !== name) continue;
+    assert.ok(ring, `nothing shows that "${name}" has the focus`);
+    return;
+  }
+  assert.fail(`"${name}" can't be reached with the Tab key`);
+}
+
+export function walk(world) {
+  test("somebody without a mouse gets from the first screen to a printed sheet", async (t) => {
+    const page = await openPage(t, world.sites, { before: (page) => page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed += 1; }; }) });
+    const press = async (name, key = "Enter") => { await tabTo(page, name); await page.keyboard.press(key); };
+    const lands = async (id) => {
+      await scene(page, id);
+      assert.equal(await page.evaluate(() => document.activeElement.tagName), "H1", `the focus is not on the title of ${id}`);
+    };
+    await press("My knee");
+    await lands("pictures");
+    await press(questions.get("knee-kneel").name, " ");
+    await press(questions.get("knee-night").name, " ");
+    await press("Go on");
+    await lands("about");
+    for (const answer of ["No, not at all", "Every night", "Yes", "A woman"]) {
+      await press(answer);
+      await page.waitForFunction((answer) => !document.activeElement.textContent.includes(answer), answer);
+    }
+    await lands("answer");
+    await answered(page);
+    await press("Next: sleep");
+    await answered(page);
+    await press("Make my sheet");
+    await lands("sheet");
+    await press("Print");
+    assert.equal(await page.evaluate(() => window.printed), 1);
+  });
+
+  test("the example of docs/PRODUCT.md shows the numbers that were counted without this page", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }), place: KNEELING });
+    await answered(page);
+    assert.match(await titleOf(page), new RegExp(`^${facts.example.value} of 100 people like you could kneel`));
+    const info = await textOf(page, "#answer .info");
+    for (const id of ["example-people", "example-low", "example-high"]) assert.ok(info.includes(facts[id].text), `${id} is not in: ${info}`);
+    assert.equal(await textOf(page, "#answer .switch"), `People like you ${facts.example.value} Everyone ${facts["knee-kneel-everyone"].value}`);
+    await page.getByRole("button", { name: /^Everyone/ }).click();
+    assert.match(await titleOf(page), new RegExp(`^${facts["knee-kneel-everyone"].value} of 100 people`));
+    assert.ok((await textOf(page, "#answer .info")).includes(facts["knee-kneel-people"].text));
+    assert.match(await textOf(page, "#asked"), new RegExp(`^${facts.desks.text}.desks`));
+  });
+
+  test("an answer about the visitor can be tried differently right in the sentence", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }), place: KNEELING });
+    await answered(page);
+    const before = await titleOf(page);
+    await page.locator('#answer .whom [data-trait="now"]').click();
+    const tries = page.locator("dialog.tries");
+    assert.equal(await tries.locator('[aria-pressed="true"]').innerText(), "No, not at all");
+    await page.keyboard.press("Escape");
+    assert.equal(await tries.isVisible(), false);
+    assert.equal(await titleOf(page), before);
+    await page.locator('#answer .whom [data-trait="now"]').click();
+    await tries.getByRole("button", { name: "Yes, easily" }).click();
+    await page.waitForFunction((before) => document.querySelector("#answer h1").innerText.replace(/\s+/g, " ").trim() !== before, before);
+    // Who can kneel already has something to lose, and the page says how many did.
+    assert.match(await textOf(page, "#answer .still"), /^You can do this now\. Of 100 people like you, \d+ still could, and \d+ could not/);
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.trait), "now");
+  });
+
+  test("loading the page again loses nothing, and back leads back", async (t) => {
+    const page = await openPage(t, world.sites);
+    const titles = [];
+    const again = async (id) => {
+      const whole = id === "answer" ? () => answered(page) : () => scene(page, id);
+      await whole();
+      await page.waitForFunction(() => !document.querySelector("main").innerText.includes("One moment."));
+      titles.push(await titleOf(page));
+      const before = await textOf(page, "main");
+      await page.reload();
+      await ready(page);
+      await whole();
+      await page.waitForFunction((length) => document.querySelector("main").innerText.length >= length, before.length).catch(() => {});
+      assert.equal(await textOf(page, "main"), before);
+    };
+    await page.getByRole("button", { name: "My hip" }).click();
+    await scene(page, "pictures");
+    await page.locator('.tile[data-id="hip-socks"]').click();
+    await again("pictures");
+    await page.getByRole("button", { name: "Go on", exact: true }).click();
+    for (const answer of ["No, not at all", "No", "None of them"]) {
+      await again("about");
+      const title = await page.locator("#about h1").innerText();
+      await page.getByRole("button", { name: answer, exact: true }).click();
+      await page.waitForFunction((title) => document.querySelector("main > section:not([hidden]) h1").innerText !== title, title);
+    }
+    await again("answer");
+    await page.getByRole("button", { name: "Make my sheet" }).first().click();
+    await again("sheet");
+    for (const title of titles.slice(0, -1).reverse()) {
+      await page.goBack();
+      await page.waitForFunction((title) => document.querySelector("main > section:not([hidden]) h1").innerText.replace(/\s+/g, " ").trim().startsWith(title.slice(0, 12)), title.startsWith("0") ? "" : title);
+    }
+    await page.goBack();
+    await scene(page, "arrive");
+    assert.match(await textOf(page, "#again"), /You were here before, in this tab\. Go on where you were Start again/);
+    await page.getByRole("button", { name: "Go on where you were" }).click();
+    await scene(page, "heard");
+    assert.match(await textOf(page, "#heard"), /Here is what you chose/);
+  });
+
+  test("Start again takes two taps and leaves nothing behind", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", { quote: "dance the polka", closest: ["knee-walk"] }]), place: { scene: "sheet" } });
+    await scene(page, "sheet");
+    await page.getByRole("button", { name: "Start again" }).click();
+    await page.getByRole("button", { name: "Keep it" }).click();
+    assert.match(await textOf(page, "#sheet .paper"), /dance the polka/);
+    await page.getByRole("button", { name: "Start again" }).click();
+    await page.getByRole("button", { name: "Clear it" }).click();
+    await scene(page, "arrive");
+    await ready(page);
+    assert.equal(await page.locator("#again").isVisible(), false);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify(sessionStorage)), /polka|knee-kneel/);
+    await page.goBack().catch(() => {});
+    assert.doesNotMatch(await page.locator("body").innerText(), /polka/);
+  });
+
+  test("skipping every question still leads to an answer", async (t) => {
+    const page = await openPage(t, world.sites, { path: "#knee-stairs" });
+    for (let left = 5; left > 0 && await page.locator("#about").isVisible(); left--) {
+      const title = await page.locator("#about h1").innerText();
+      await page.getByRole("button", { name: "Skip this one" }).click();
+      await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText !== title, title);
+    }
+    await answered(page);
+    assert.match(await titleOf(page), /^\d+ of 100 people/);
+    assert.equal(await page.locator("#answer .switch").isVisible(), false);
+  });
+}

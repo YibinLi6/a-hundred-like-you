@@ -1,0 +1,108 @@
+// Thousands of invented sentences. Each language writes a statistic its own ways, and none of
+// them may get through. Everyday numbers have to stay.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { load } from "../agents/helpers/source.mjs";
+
+const { guard } = await load("shared/guard/guard.js");
+const { valueOf } = await load("shared/guard/statistics.js");
+
+const DRAWS = 40;
+
+// The same numbers in every run.
+function numbers(seed) {
+  let state = seed;
+  const next = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 2 ** 32; };
+  return (from, to) => from + Math.floor(next() * (to - from + 1));
+}
+
+const grouped = (n, mark) => String(n).replace(/\B(?=(\d{3})+$)/g, mark);
+
+// {a} of {b} people, {p} per cent, {n} people.
+const MADE_UP = {
+  English: [
+    "{a} in {b} people could kneel.", "About {a} out of {b} had no pain.", "{a} out of every {b} go home within a week.", "{a} of {b} patients would do it again.", "Of every {b} people, {a} could do it.",
+    "Out of {b} patients, {a} were happy.", "{a}/{b} people said so.", "{p}% of patients are happy with it.", "Roughly {p} per cent walk further.", "There is a {p}% chance.", "Between {p} and 97 percent.", "They asked {n} people.",
+    "It worked for {n} patients.", "{n} older people took part.", "{a} times out of {b} it goes well.",
+  ],
+  Spanish: ["{a} de cada {b} personas podían arrodillarse.", "{a} de {b} pacientes no tenían dolor.", "De cada {b} personas, {a} caminan mejor.", "De cada {b} personas pudieron {a}.", "El {p}% de las personas está contento.", "El {p} por ciento mejora.", "Preguntaron a {n} personas.", "Lo lograron {n} pacientes."],
+  French: ["{a} personnes sur {b} pouvaient marcher.", "{a} sur {b} n'avaient plus mal.", "Sur {b} personnes, {a} dorment mieux.", "{p} % des patients sont contents.", "Environ {p} pour cent.", "On a interrogé {n} personnes.", "{n} patients ont répondu."],
+  German: ["{a} von {b} Menschen konnten knien.", "Von {b} Patienten hatten {a} keine Schmerzen.", "{a} aus {b} schlafen besser.", "{p} % der Patienten sind zufrieden.", "Rund {p} Prozent gehen weiter.", "Man hat {n} Menschen gefragt.", "{n} Patienten haben geantwortet."],
+  Italian: ["{a} persone su {b} riuscivano a inginocchiarsi.", "{a} su {b} non avevano dolore.", "Su {b} persone, {a} camminano meglio.", "Il {p}% dei pazienti è contento.", "Circa il {p} per cento.", "Hanno chiesto a {n} persone.", "{n} pazienti hanno risposto."],
+  Portuguese: ["{a} em cada {b} pessoas conseguiam ajoelhar.", "{a} em {b} não tinham dor.", "Em cada {b} pessoas, {a} dormem melhor.", "{p}% dos doentes estão contentes.", "Cerca de {p} por cento.", "Perguntaram a {n} pessoas.", "{n} doentes responderam."],
+  Polish: ["{a} na {b} osób mogło klękać.", "{a} z {b} pacjentów nie miało bólu.", "Na {b} osób {a} śpi lepiej.", "{p}% pacjentów jest zadowolonych.", "Około {p} procent.", "Zapytano {n} osób.", "{n} pacjentów odpowiedziało."],
+  Romanian: ["{a} din {b} persoane puteau îngenunchea.", "{a} din {b} nu aveau dureri.", "Din {b} pacienți, {a} dorm mai bine.", "{p}% dintre pacienți sunt mulțumiți.", "Cam {p} la sută.", "Au fost întrebate {n} persoane.", "{n} pacienți au răspuns."],
+  Turkish: ["{b} kişiden {a} kişi diz çökebiliyordu.", "{b} hastadan {a} hastanın ağrısı yoktu.", "Her {b} kişiden {a} kişi daha iyi uyuyor.", "Hastaların %{p} kadarı memnun.", "Yaklaşık yüzde {p}.", "{n} kişiye soruldu.", "{n} hasta cevap verdi."],
+  Chinese: ["每{b}个人中有{a}个人能跪下。", "{b}人中有{a}人不疼。", "{p}%的人很满意。", "大约{p}％的患者。", "百分之{p}的人睡得更好。"],
+};
+
+const fill = (template, draw, mark) => {
+  const b = [10, 20, 50, 100, 1000][draw(0, 4)];
+  const values = { a: draw(1, b - 1), b, p: draw(1, 99), n: grouped(draw(120, 98_000), mark) };
+  return template.replace(/\{(\w)\}/g, (_, name) => values[name]);
+};
+
+const textOf = (parts) => parts.filter(({ type }) => type === "text").map(({ text }) => text).join("");
+const allOf = (parts) => parts.map(({ text }) => text).join("");
+
+for (const [language, templates] of Object.entries(MADE_UP)) {
+  test(`${language}: no invented statistic gets through`, () => {
+    const draw = numbers(language.length * 7919);
+    for (const template of templates) {
+      for (let i = 0; i < DRAWS; i += 1) {
+        const sentence = fill(template, draw, ["", ",", ".", " ", "\u202f"][i % 5]);
+        const parts = guard(sentence);
+        // The hundredth may stay: it says of how many, and nobody can read a share from it alone.
+        assert.doesNotMatch(textOf(parts), /\d/, sentence);
+        assert.equal(allOf(parts), sentence, "nothing is lost or changed");
+        for (const { type, why } of parts) if (type === "struck") assert.match(why, /without a source$/);
+      }
+    }
+  });
+}
+
+const IN_WORDS = [
+  "Two in ten people can kneel.", "Two out of every ten people.", "Nine out of ten were happy.", "Seventy-five per cent of them.", "Dos de cada diez personas.", "De cada diez personas, una puede.", "Deux personnes sur dix.", "Zwei von zehn Menschen.", "Due su dieci.",
+  "Dois em cada dez.", "Dwie na dziesięć osób.", "Două din zece persoane.", "On kişiden iki kişi.", "十个人里有两个。", "三分之二的人。", "九成的人。", "Most people sleep better.", "The majority of patients were happy.", "Half of the patients.", "Two thirds of people.",
+  "Almost everyone can walk again.", "Hardly anyone regrets it.", "Every third patient has pain.", "La mayoría de las personas camina mejor.", "La plupart des patients dorment mieux.", "Die meisten Menschen schlafen besser.", "La maggior parte delle persone cammina meglio.",
+  "A maioria das pessoas anda melhor.", "Większość pacjentów śpi lepiej.", "Majoritatea pacienților dorm mai bine.", "大多数人睡得更好。", "You are twice as likely to kneel.", "It is 3 times more likely.", "The odds are 4 to 1.", "It is fifty-fifty.", "Hundreds of people can kneel.", "Miles de personas lo hicieron.",
+  "10 में से 2 लोग", "2 из 10 человек", "2 van de 10 mensen",
+];
+
+test("a statistic in words is struck as well", () => {
+  for (const sentence of IN_WORDS) assert.ok(guard(sentence).some(({ type }) => type === "struck"), sentence);
+});
+
+// {y} an age, {k} a small number, {m} a larger one, {d} a day of the month.
+const EVERYDAY = [
+  "You are {y} and live alone.", "She is {y} years old.", "In {k} months you may see.", "It takes about {k} to {m} weeks.", "Call 999 now, or 111 if you are not sure.", "Your operation is on {d} March 2027.", "You have {k} goals on the page.", "Step {k} of {m}.", "Question {k} of {m}.", "Take {k} in 24 hours.",
+  "Walk for half an hour, {k} times a day.", "A quarter of an hour is enough.", "{k} of your {m} cards are about kneeling.", "The bus leaves at {d}:30.", "Bring a chair {y} cm high.", "In 2024 people were asked.", "You had your left knee done {k} years ago.", "A hundred people like you.", "Is it knee or hip? One of the two.", "Most of your goals are on the page.",
+  "Tiene {y} años y vive sola.", "Hace {k} meses.", "Dura de {k} a {m} semanas.", "Dura de {d} hasta 30 semanas.", "Vous avez {y} ans.", "Il y a {k} ans.", "Pendant {k} à {m} semaines.", "Sie sind {y} Jahre alt.", "Seit {k} Monaten.", "Nach {k} bis {m} Wochen.", "Ha {y} anni.", "Da {k} mesi.", "Tem {y} anos.", "Há {k} meses.", "Ma Pani {y} lat.", "Od {k} miesięcy.", "Aveți {y} de ani.", "De {k} luni.", "{y} yaşındasınız.", "{k} aydır.", "您{y}岁。", "已经{k}个月了。",
+];
+
+test("everyday numbers stay", () => {
+  const draw = numbers(4242);
+  for (const template of EVERYDAY) {
+    for (let i = 0; i < DRAWS; i += 1) {
+      const k = draw(1, 9);
+      const values = { y: draw(48, 97), k, m: draw(k + 1, 14), d: draw(10, 28) };
+      const sentence = template.replace(/\{(\w)\}/g, (_, name) => values[name]);
+      assert.deepEqual(guard(sentence), [{ type: "text", text: sentence }]);
+    }
+  }
+});
+
+test("numbers are read in digits and in words", () => {
+  for (const [written, value] of [["12,228", 12228], ["12.228", 12228], ["12 228", 12228], ["40\u202f324", 40324], ["3.5", 3.5], ["3,5", 3.5], ["twenty-five", 25], ["two hundred", 200], ["siebzig", 70], ["dziesięć", 10], ["१२", 12], ["٣٥", 35], ["nothing", null]]) {
+    assert.equal(valueOf(written), value, written);
+  }
+});
+
+test("long and odd texts are quick and lose nothing", () => {
+  const long = "I want to kneel in my garden again, 2 of my friends can. ".repeat(400);
+  const started = performance.now();
+  assert.equal(allOf(guard(long)), long.trim());
+  assert.ok(performance.now() - started < 1500);
+  for (const odd of ["", " ", null, undefined, "\u0000", "🙂", "[]", "[[[", "((((", "%", "%%%", "1/", "/10", "a".repeat(5000), "9".repeat(5000), "de cada ".repeat(500), "of 10 people ".repeat(300)]) assert.ok(Array.isArray(guard(odd)));
+});

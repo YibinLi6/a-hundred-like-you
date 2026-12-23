@@ -1,0 +1,268 @@
+// The guide at the foot of a page. What it says stands there like a subtitle. While the agents work,
+// one plain line says who is doing what. Below it is the message box. Everything said so far is one
+// tap away.
+//
+//   const guide = mountGuide(element, { agents, words, card, waysOn, onTurn });
+//   await guide.send("What helps people kneel?");   the same as typing it
+//   guide.say("Tap at least one picture.");         a line from the page itself
+//   guide.hush();                                   takes the caption away
+//   guide.box(false);                               hides the message box, for a page with its own
+//
+// It knows the Agents class of shared/agents and nothing else about the site.
+
+import { calm, el, fill } from "./dom.js";
+import { panel } from "./panel.js";
+import { nodesOf, textOf, whyOf } from "./parts.js";
+
+export const GUIDE_WORDS = {
+  box: "Ask the guide, in any language",
+  boxNarrow: "Ask the guide",
+  send: "Send",
+  stop: "Please stop",
+  again: "Try again",
+  all: "Everything said so far",
+  more: "more",
+  hide: "Hide",
+  nothing: "Nothing has been said yet.",
+  who: { visitor: "You", guide: "The guide", page: "This page" },
+  /** While the agents are still on their way. */
+  loading: "One moment. The guide is still loading",
+  /** What each agent or page action does, by its name, while it does it. */
+  doing: { guide: "The guide is reading what you wrote" },
+  /** While another site answers. */
+  asking: (site, request) => `Asking ${site.replace(/^The /, "the ")}: ${request.charAt(0).toLowerCase()}${request.slice(1)}`,
+  declined: "You said no, so nothing was sent",
+  slow: "This one takes a while. You can go on by tapping in the meantime.",
+};
+
+/** What went wrong with an AI and may be over in a moment. The same words can go again. */
+const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "unknown"]);
+/** After this many milliseconds we say that it takes a while. */
+const SLOW = 9000;
+const TALLEST = 160;
+const NARROW = 560;
+
+/**
+ * agents   the site's Agents
+ * words    what to say instead of GUIDE_WORDS
+ * card     (ref) => what a reference in a caption stands for: { title, href?, onClick? } or null
+ * waysOn   (turn) => buttons that help on when the AI did not answer, or null
+ * onTurn   (turn, text) => hears of every finished turn, with what agents.send returned
+ * head     an element of the site's own that always stands at the top of the bar
+ * ready    a promise that settles when the agents have loaded. What is sent before that waits for it
+ */
+export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, ready = null }) {
+  const say = { ...GUIDE_WORDS, ...words, who: { ...GUIDE_WORDS.who, ...words.who }, doing: { ...GUIDE_WORDS.doing, ...words.doing } };
+  const id = element.id || "guide";
+
+  const along = el("span", { class: "along" }); // runs along the edge for a moment whenever somebody starts on something
+  const doing = el("p", { class: "doing", role: "status", hidden: true });
+  const line = el("p", { class: "sub", hidden: true });
+  const why = el("p", { class: "why", hidden: true });
+  const more = el("div", { class: "more-ways" });
+  const all = el("button", { class: "words", type: "button", onClick: openAll }, say.all);
+  const hide = el("button", { class: "words", type: "button", onClick: () => hush() }, say.hide);
+  const caption = el("div", { class: "caption", hidden: true }, el("div", {}, doing, line, why, more), el("div", { class: "caption-ways" }, all, hide));
+  const box = el("textarea", { id: `${id}-box`, rows: 1, maxlength: 2000, dir: "auto", autocomplete: "off", enterkeyhint: "send", placeholder: say.box, dataset: { agentCheck: "input" } });
+  const button = el("button", { class: "btn", type: "submit", dataset: { agentCheck: "send" } }, say.send);
+  const form = el("form", { method: "dialog" }, el("label", { class: "ears", for: box.id }, say.box), box, button);
+  // Every caption once more, whole and in order, for a screen reader. Captions being written are not read out.
+  const spoken = el("div", { class: "ears", role: "log", "aria-label": say.who.guide });
+  element.classList.add("guide", "floor");
+  element.tabIndex = -1; // see keepFocus
+  fill(element, head, caption, form, spoken);
+
+  // --- What stands there --------------------------------------------------------------------------
+
+  let slow = 0;
+
+  // The button with the focus is about to go. The bar takes the focus, not the message box, because
+  // on a phone that would bring up the keyboard.
+  function keepFocus(...going) {
+    if (going.some((part) => part.contains(document.activeElement))) element.focus({ preventScroll: true });
+  }
+
+  function working(text) {
+    clearTimeout(slow);
+    keepFocus(line, more);
+    caption.hidden = false;
+    line.hidden = why.hidden = true;
+    fill(more);
+    doing.hidden = false;
+    doing.textContent = `${text}.`.replace(/([.?!])\.$/, "$1");
+    element.prepend(along);
+    waitLong();
+  }
+
+  function waitLong() {
+    slow = setTimeout(() => {
+      // While a question to the visitor is open, it is not us they are waiting for.
+      if (document.querySelector("dialog[open]")) waitLong();
+      else doing.append(el("span", {}, ` ${say.slow}`));
+    }, SLOW);
+  }
+
+  /** Shows guarded parts as the caption. `ways` are the buttons that belong to it. */
+  function show(parts, { ways = [] } = {}) {
+    clearTimeout(slow);
+    keepFocus(line, more);
+    along.remove();
+    caption.hidden = false;
+    doing.hidden = true;
+    line.hidden = false;
+    shown = nodesOf(parts, { card });
+    fit();
+    why.textContent = whyOf(parts);
+    why.hidden = !why.textContent;
+    fill(more, ways);
+  }
+
+  // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
+  // cut at the end of a word, and the rest is one tap away.
+  let shown = [];
+
+  function fit() {
+    fill(line, shown);
+    const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
+    if (line.scrollHeight <= most) return;
+    const pieces = shown.flatMap((node) => (typeof node === "string" ? node.split(/(?<=\s)/) : [node]));
+    const rest = el("button", { type: "button", onClick: openAll }, say.more);
+    let fits = 0, tooMany = pieces.length;
+    while (tooMany - fits > 1) {
+      const some = Math.floor((fits + tooMany) / 2);
+      fill(line, pieces.slice(0, some), "… ", rest);
+      if (line.scrollHeight <= most) fits = some;
+      else tooMany = some;
+    }
+    const kept = pieces.slice(0, fits);
+    if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:]+$/, ""));
+    fill(line, kept, "… ", rest);
+  }
+
+  function hush() {
+    clearTimeout(slow);
+    keepFocus(caption);
+    along.remove();
+    caption.hidden = true;
+  }
+
+  // The page keeps this much room free at its foot. When the width changes, the words fall differently.
+  let wide = 0;
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+    if (wide === element.clientWidth) return;
+    wide = element.clientWidth;
+    box.placeholder = wide < NARROW ? say.boxNarrow : say.box;
+    if (!line.hidden && shown.length) fit();
+  }).observe(element);
+
+  // --- What the agents do -------------------------------------------------------------------------
+
+  agents.on("step", ({ agent, action, state }) => {
+    const text = say.doing[action ?? agent];
+    if (state === "working" && agents.busy && text) working(text);
+  });
+  // This stands ready behind the question whether it may go out.
+  agents.on("ask-partner", ({ site, request }) => working(say.asking(site.name, request)));
+  agents.on("partner-reply", ({ declined }) => { if (declined) working(say.declined); });
+  agents.on("change", ({ busy }) => {
+    if (busy === undefined) return;
+    element.classList.toggle("busy", busy);
+    button.textContent = busy ? say.stop : say.send;
+  });
+  agents.on("said", ({ who, parts }) => {
+    if (who !== "visitor") spoken.append(el("p", {}, textOf(parts, { card })));
+    if (everything.element.open) drawAll();
+  });
+
+  // --- The message box ----------------------------------------------------------------------------
+
+  let loading = ready, held = null; // the message that waits for the agents
+  ready?.finally(() => { loading = held = null; });
+
+  /** Sends the words to the guide. Returns what agents.send returned. */
+  function send(text, options) {
+    if (!loading) return sendNow(text, options);
+    working(say.loading);
+    held ??= loading.then(() => sendNow(text, options));
+    return held;
+  }
+
+  async function sendNow(text, { with: sendWith = (words, options) => agents.send(words, options) } = {}) {
+    if (!agents.busy && agents.mode !== "none") working(say.doing.guide);
+    const turn = await sendWith(text, { onCaption: (parts) => show(parts) });
+    if (turn.stopped) hush();
+    else if (turn.error) {
+      const again = PASSING.has(turn.error.code) && el("button", { class: "btn small", type: "button", onClick: () => send(text, { with: sendWith }) }, say.again);
+      show(turn.parts, { ways: [again, waysOn(turn)] });
+      // Nothing came of it, so the words go back into the box, to be changed and sent again.
+      if (!again && !turn.ok && !turn.byWords && !box.value) {
+        box.value = text;
+        grow();
+      }
+    }
+    await onTurn(turn, text);
+    return turn;
+  }
+
+  function grow() {
+    box.style.height = "";
+    box.style.height = `${Math.min(TALLEST, box.scrollHeight)}px`;
+  }
+
+  box.addEventListener("input", grow);
+  box.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    form.requestSubmit(button);
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (agents.busy) return agents.stop();
+    const text = box.value.trim();
+    if (!text) return box.focus();
+    if (held) return;
+    box.value = "";
+    grow();
+    send(text);
+  });
+
+  // --- Everything said so far ---------------------------------------------------------------------
+
+  const everything = panel({ name: `${id}-all`, title: say.all });
+
+  function drawAll() {
+    const time = (at) => new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    fill(everything.body, agents.transcript.length === 0
+      ? el("p", { class: "t-lead" }, say.nothing)
+      : el("ol", { class: "talk" }, agents.transcript.map(({ who, at, text, parts }) => el("li", { class: `by-${who}` },
+        el("p", { class: "talk-who" }, say.who[who], " ", el("time", { datetime: at }, time(at))),
+        el("div", {}, el("p", { dir: "auto" }, text ?? nodesOf(parts, { card })), parts && whyOf(parts) && el("p", { class: "why" }, whyOf(parts)))))));
+  }
+
+  function openAll() {
+    drawAll();
+    everything.open();
+    everything.element.scrollTo({ top: everything.element.scrollHeight, behavior: calm() ? "instant" : "smooth" });
+  }
+
+  // A link in the list leads to something on the page below it.
+  everything.body.addEventListener("click", (event) => { if (event.target.closest("a")) everything.close(); });
+
+  return {
+    element,
+    send,
+    show,
+    working,
+    hush,
+    /** A line from the page itself. It goes into the list too. */
+    say(text, options) {
+      agents.note(text);
+      show([{ type: "text", text }], options);
+    },
+    box(visible) {
+      form.hidden = !visible;
+    },
+    focus: () => box.focus(),
+  };
+}

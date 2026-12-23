@@ -1,0 +1,181 @@
+// Reading what people type: the language, the words that tell what they want, and quotes that
+// are really theirs.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { catalogue, load } from "./helpers/source.mjs";
+
+const { isEnglish, languageOf, languagesOf } = await load("shared/agents/language.js");
+const { clauses, contentWords, findClose, findExact, findNearest, fold, withoutOpening } = await load("shared/agents/quotes.js");
+const { inShort, Words } = await load("shared/agents/words.js");
+
+const finder = (language = null) => Object.assign(new Words(catalogue), { language });
+
+// --- The language ---------------------------------------------------------------------------------
+
+test("the language is told from few words, and in doubt not at all", () => {
+  for (const [text, code] of [
+    ["I want to kneel in my garden again", "en"], ["cant get my socks on", "en"],
+    ["Quiero volver a bajar las escaleras sin miedo", "es"], ["¿Qué quiere decir esto?", "es"],
+    ["Ma mère n'arrive plus à mettre ses chaussettes", "fr"], ["Ich möchte wieder im Garten knien", "de"],
+    ["Vorrei tornare a camminare senza dolore", "it"], ["Quero voltar a subir as escadas", "pt"],
+    ["Chcę znowu chodzić bez bólu", "pl"], ["Vreau să pot urca din nou scările", "ro"],
+    ["Merdivenleri yeniden çıkmak istiyorum", "tr"], ["我想再次在花园里跪下来", "zh"],
+    ["मैं फिर से चलना चाहता हूँ", "hi"], ["ਮੈਂ ਫਿਰ ਤੁਰਨਾ ਚਾਹੁੰਦਾ ਹਾਂ", "pa"], ["میں دوبارہ چلنا چاہتا ہوں ٹانگ", "ur"], ["أريد أن أمشي مرة أخرى", "ar"], ["Я хочу снова ходить", "ru"], ["Я хочу знову ходити їх", "uk"], ["Θέλω να περπατήσω ξανά", "el"],
+    ["stairs", null], ["Epsom", null], ["ok", null], ["42", null], ["", null], [null, null],
+  ]) assert.equal(languageOf(text)?.code ?? null, code, String(text));
+  assert.equal(languageOf("Quiero caminar por la noche").name, "Spanish");
+  assert.equal(isEnglish("I want to walk again"), true);
+  assert.equal(isEnglish("Quiero caminar por la noche"), false);
+});
+
+test("languages that look alike are both named as likely", () => {
+  assert.deepEqual(languagesOf("I want to walk"), ["en"]);
+  assert.ok(languagesOf("la mia mamma no puede").length >= 1);
+  assert.deepEqual(languagesOf(""), []);
+});
+
+test("a short message keeps the language of the ones before", () => {
+  const words = finder();
+  words.hear("Quiero volver a bajar las escaleras sin miedo.");
+  assert.equal(words.language, "es");
+  words.hear("ok");
+  assert.equal(words.language, "es");
+  words.hear("Now I would like to go on in English, please.");
+  assert.equal(words.language, "en");
+});
+
+// --- Quotes ----------------------------------------------------------------------------------------
+
+test("a quote is found without case, accents, punctuation and quote marks, whole words only", () => {
+  const text = "Mum can’t get her socks on, and she’d love to walk to the Café “Zoë” again!";
+  for (const [quote, found] of [["mum cant get her socks on", "Mum can’t get her socks on"], ["Cafe Zoe", "Café “Zoë"], ["SOCKS ON AND SHE'D", "socks on, and she’d"]]) assert.equal(findExact(quote, text).text, found);
+  for (const quote of ["sock", "can", "", "her shoes on", "ocks"]) assert.equal(findExact(quote, text), null, quote);
+  const { start, end, text: exact } = findExact("socks", text);
+  assert.equal(text.slice(start, end), exact);
+  assert.equal(findExact("跪下来", "我想再次在花园里跪下来。").text, "跪下来");
+  assert.equal(findExact("ınce", "çok ince").text, "ince");
+});
+
+test("folding keeps the place of every character", () => {
+  for (const text of ["Straße, łódź & ıspanak", "“Zoë” — 71", "नमस्ते दुनिया", "👍🏽 ok", "ﬁne"]) {
+    const { text: folded, at } = fold(text);
+    assert.equal(at.length, folded.length, text);
+    assert.ok(at.every((place, i) => place < text.length && (i === 0 || place >= at[i - 1])), text);
+  }
+  assert.equal(fold("Straße, ŁÓDŹ").text, "strasse lodz");
+});
+
+test("a reworded quote leads to the clause it came from", () => {
+  const text = "My knee is bad. I want to be able to kneel in my own garden again, and sleep.";
+  assert.equal(findNearest("kneeling in the garden", text).text, "kneel in my own garden again");
+  assert.equal(findNearest("climb mountains in Peru", text), null);
+  assert.equal(findNearest("", text), null);
+});
+
+test("a quote with other small words becomes the visitor's own", () => {
+  const text = "I want to kneel in my garden again\nand sleep through the night";
+  assert.equal(findClose("I want to kneel in your garden again", text).text, "I want to kneel in my garden again");
+  assert.equal(findClose("sleep all through the night", text).text, "sleep through the night");
+  assert.equal(findClose("cook dinner for my family", text), null);
+});
+
+test("'up and down the stairs' is one thought, 'kneel and sleep' are two", () => {
+  const cut = (text) => clauses(text).map((clause) => clause.text);
+  assert.deepEqual(cut("I want to get up and down the stairs, and sleep."), ["I want to get up and down the stairs", "sleep"]);
+  assert.deepEqual(cut("kneel in my garden and sleep through the night"), ["kneel in my garden", "sleep through the night"]);
+  assert.deepEqual(cut("Chcę chodzić i spać"), ["Chcę chodzić", "spać"]);
+  assert.deepEqual(cut("..."), []);
+  assert.equal(withoutOpening(clauses("I would love to be able to walk again")[0]).text, "walk again");
+  assert.equal(withoutOpening(clauses("How many people can kneel")[0]).text, "kneel");
+  assert.deepEqual(contentWords("I want to be able to walk the dog"), ["walk", "dog"]);
+});
+
+// --- What the words mean ---------------------------------------------------------------------------
+
+test("every question is found by each word of its own, and by its name", () => {
+  const words = finder("en");
+  const missed = [];
+  for (const question of catalogue.questions) {
+    for (const said of [question.name, inShort(question)]) if (!words.readRequest(said, question.joint).asked.includes(question.id)) missed.push(`${question.id}: ${said}`);
+  }
+  assert.deepEqual(missed, []);
+});
+
+test("a word counts only in the right company", () => {
+  const words = finder("en");
+  const found = (text, joint = "knee") => words.match(text, joint).goals.map(({ question }) => question);
+  for (const [text, ids] of [
+    ["I want to be able to get up and down the stairs", ["knee-stairs"]],
+    ["I work in a shop", ["knee-work"]],
+    ["I want to do my own shopping", ["knee-shop"]],
+    ["Will it work?", []],
+    ["the next steps", []],
+    ["my blood pressure is high", []],
+    ["I fall asleep in front of the telly", ["knee-night"]],
+    ["my back pain is awful", []],
+    ["my shoulder hurts", []],
+    ["I want to walk round the garden", ["knee-walk"]],
+    ["to get up from my chair", ["knee-stand"]],
+  ]) assert.deepEqual(found(text), ids, text);
+  assert.deepEqual(finder("de").match("Ich fühle mich ganz schlaff", "knee", "de").goals, [], "limp is not asleep");
+});
+
+test("what nobody was asked about is named, with the nearest questions", () => {
+  const words = finder("en");
+  for (const [text, topic, joint] of [["I want to go dancing", "dancing", "hip"], ["Can I ride a bike?", "ride", "knee"], ["I'd like to swim again", "swim", "hip"], ["Will I be able to run a marathon?", "run", "knee"]]) {
+    const { asked, unasked } = words.readRequest(text, joint);
+    assert.deepEqual(asked, [], text);
+    assert.ok(text.includes(unasked[0].topic), `${text}: ${unasked[0].topic} for ${topic}`);
+    assert.ok(unasked[0].closest.every((id) => id.startsWith(joint)));
+  }
+  assert.deepEqual(words.match("im running hot all over", "knee").unasked, [], "that is no sport");
+});
+
+test("the joint is told apart, also when both are named", () => {
+  const words = finder();
+  for (const [text, joint] of [["my knee", "knee"], ["Mum's new hip", "hip"], ["la rodilla", "knee"], ["l'anca", "hip"], ["mein Knie", "knee"], ["膝盖", "knee"], ["髋关节", "hip"], ["my knee and my hip", null], ["my hip hurts since the new knee", "knee"], ["hip hop", null], ["the garden", null], ["घुटने", "knee"]]) {
+    assert.equal(words.jointIn(text), joint, text);
+  }
+});
+
+test("questions for the guide are told from wishes", () => {
+  const words = finder("en");
+  for (const [text, what] of [
+    ["What should I ask the surgeon?", ["sheet"]], ["How did it go at my hospital?", ["hospital"]], ["What do I need at home in the first weeks?", ["recovery"]],
+    ["What helps?", ["evidence"]], ["Is that a lot?", ["compare"]], ["What does that mean?", ["meaning"]], ["my hospital told me nothing, I want to walk again and do the shopping", []], ["I want to walk again", []],
+  ]) assert.deepEqual(words.asksFor(text), what, text);
+  for (const text of ["Should I have it done?", "Is it worth it?", "Will a new hip change that?", "What would you do?"]) assert.equal(words.isAboutTheChoice(text), true, text);
+  for (const text of ["What should I ask?", "What will help after the operation?", "Can you recommend a tractor?", "I want to walk"]) assert.equal(words.isAboutTheChoice(text), false, text);
+  for (const text of ["Who sees what I tap?", "Is this private?", "¿Quién ve lo que escribo?", "Wer sieht das?", "谁能看到我写的？"]) assert.equal(words.asksAboutPrivacy(text), true, text);
+  for (const text of ["How many people die?", "¿Cuántas personas mueren?", "Can the anaesthetic kill me? What about the anaesthetic?", "会死吗？"]) assert.equal(words.asksAboutDying(text), true, text);
+  assert.equal(words.asksAboutDying("I'm dying to dance again, I have waited for so very long now and I can't wait"), false, "no question");
+});
+
+test("the same is asked in nine other languages", () => {
+  const ASKED = {
+    es: ["¿Qué ayuda?", "¿Qué debo preguntar?", "¿Qué quiere decir esto?", "¿Es mucho?", "¿Debería operarse?"],
+    fr: ["Qu'est-ce qui aide ?", "Que dois-je demander ?", "Qu'est-ce que ça veut dire ?", "C'est beaucoup ?", "Dois-je le faire ?"],
+    de: ["Was hilft?", "Was soll ich fragen?", "Was bedeutet das?", "Ist das viel?", "Soll ich mich operieren lassen?"],
+    it: ["Cosa aiuta?", "Cosa devo chiedere?", "Cosa significa questo?", "È tanto?", "Dovrei operarmi?"],
+    pt: ["O que ajuda?", "O que devo perguntar?", "O que quer dizer isto?", "É muito?", "Devo ser operada?"],
+    pl: ["Co pomaga?", "O co mam zapytać?", "Co to znaczy?", "Czy to dużo?", "Czy powinnam to zrobić?"],
+    ro: ["Ce ajută?", "Ce ar trebui să întreb?", "Ce înseamnă asta?", "Este mult?", "Merită?"],
+    tr: ["Ne yardımcı olur?", "Ne sormalıyım?", "Bu ne anlama geliyor?", "Bu çok mu?", "Ameliyat olmalı mıyım?"],
+    zh: ["什么有帮助？", "我应该问什么？", "这是什么意思？", "这算多吗？", "我应该做手术吗？"],
+  };
+  const missed = [];
+  for (const [code, [helps, ask, means, much, choice]] of Object.entries(ASKED)) {
+    const words = finder(code);
+    for (const [text, what] of [[helps, "evidence"], [ask, "sheet"], [means, "meaning"], [much, "compare"]]) if (!words.asksFor(text).includes(what)) missed.push(`${code} ${what}: ${text}`);
+    if (!words.isAboutTheChoice(choice)) missed.push(`${code} choice: ${choice}`);
+  }
+  assert.deepEqual(missed, []);
+});
+
+test("ids are read out of whatever a model put into a field", () => {
+  const words = finder();
+  for (const [field, ids] of [["knee-kneel", ["knee-kneel"]], ["Kneel", ["knee-kneel"]], ["knee-kneel = Kneel down; knee-pain = Pain", ["knee-kneel", "knee-pain"]], ["knee_kneel", ["knee-kneel"]], ["knee-fly", []], ["", []], [null, []]]) assert.deepEqual(words.idsIn(field, "knee"), ids, String(field));
+  assert.equal(words.forJoint("knee-walk", "hip"), "hip-walk");
+  assert.equal(words.forJoint("knee-kneel", "hip"), null);
+});

@@ -1,0 +1,352 @@
+/* One stylesheet for all our sites.
+
+   A page is a poster: one flat colour, few and large words, drawn people. Colour comes in through
+   four properties only. Set them on :root, or on any part that should look different:
+
+     --ground   what everything stands on        --quiet   a little off the ground, for shapes at rest
+     --ink      words, lines, solid shapes       --accent  one strong colour for one thing at a time
+
+   Sizes are in rem and were drawn at 1440 x 900. On a larger screen the root size grows with the
+   window, so the whole poster grows. On a smaller one the large sizes shrink and the text does not.
+
+   What is here, in order: fonts, tokens, elements, type, buttons, layout, the guide bar and the
+   panels around the agents, and the exceptions (less movement, more contrast, print). */
+
+/* === Fonts =====================================================================================
+   Jost and Atkinson Hyperlegible, both under the Open Font License (texts in fonts/). */
+
+@font-face { font-family: Jost; font-weight: 100 900; font-display: swap; src: url(fonts/jost-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Jost; font-weight: 100 900; font-display: swap; src: url(fonts/jost-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Jost; font-weight: 100 900; font-display: swap; src: url(fonts/jost-cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: Atkinson; font-weight: 400; font-display: swap; src: url(fonts/atkinson-latin-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Atkinson; font-weight: 700; font-display: swap; src: url(fonts/atkinson-latin-700.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Atkinson; font-weight: 400; font-display: swap; src: url(fonts/atkinson-latin-ext-400.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: Atkinson; font-weight: 700; font-display: swap; src: url(fonts/atkinson-latin-ext-700.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Atkinson's zero has a slash, which many people read as an 8 or as "none", and the font has no other
+   one. So its digits come from Jost, at the size where they are as tall as Atkinson's capitals. */
+@font-face { font-family: Atkinson; font-weight: 400; font-display: swap; src: url(fonts/jost-latin.woff2) format("woff2"); unicode-range: U+0030-0039; size-adjust: 98%; }
+@font-face { font-family: Atkinson; font-weight: 700; font-display: swap; src: url(fonts/jost-latin.woff2) format("woff2"); unicode-range: U+0030-0039; size-adjust: 98%; }
+
+/* Stand-ins that take the room ours will take, so that nothing moves when ours arrive. Measured
+   against Arial with the words of the first page. */
+@font-face { font-family: "Jost room"; font-weight: 100 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 96.96%; ascent-override: 110.36%; descent-override: 39.19%; line-gap-override: 0%; }
+@font-face { font-family: "Atkinson room"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); size-adjust: 98.53%; ascent-override: 96.42%; descent-override: 29.43%; line-gap-override: 0%; }
+@font-face { font-family: "Atkinson room"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 99.71%; ascent-override: 95.27%; descent-override: 29.08%; line-gap-override: 0%; }
+
+/* === Tokens ==================================================================================== */
+
+:root {
+  /* People write in any language. What our two fonts lack comes from the system's own. */
+  --others: system-ui, "Segoe UI", "Noto Sans", "Nirmala UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans", "Yu Gothic UI", "Malgun Gothic", "Geeza Pro", sans-serif;
+  --display: Jost, "Jost room", var(--others);
+  --text: Atkinson, "Atkinson room", var(--others);
+
+  /* The first scene of the main site, so that a page is right before any script runs. */
+  --ground: #F9C22E;
+  --ink: #1D1B2E;
+  --quiet: #E3A81C;
+  --accent: #D7301F;
+
+  /* The guide's place at the foot of the screen, the same in every world. */
+  --floor: #14121F;
+  --floor-ink: #FFFFFF;
+  --floor-line: #6F6C86;
+  --floor-accent: #F9C22E;
+
+  /* Type. Each size: smallest, what the window allows, as drawn. */
+  --t-number: clamp(9rem, min(20.8vw, 33.3svh), 18.75rem);
+  --t-poster: clamp(2.75rem, min(6.8vw, 10.9svh), 6.125rem);
+  --t-title: clamp(2.5rem, min(5.3vw, 8.5svh), 4.75rem);
+  --t-say: clamp(2rem, min(4.17vw, 6.7svh), 3.75rem);
+  --t-head: clamp(1.75rem, 3.05vw, 2.75rem);
+  --t-sub: clamp(1.5rem, 2.36vw, 2.125rem);
+  --t-label: clamp(1.375rem, 1.875vw, 1.6875rem);
+  --t-lead: clamp(1.25rem, 1.6vw, 1.4375rem);
+  --t-text: 1.375rem;
+  --t-body: 1.3125rem;
+  --t-small: 1.25rem;
+
+  --side: clamp(1.25rem, 4.444vw, 4rem);
+  --head: 5.3125rem; /* how high .top is */
+  --line: 3px;
+  --touch: 3.5rem;
+}
+
+/* === Elements =================================================================================== */
+
+*, ::before, ::after { box-sizing: border-box; }
+html { font-size: clamp(100%, min(1.1111vw, 1.7778svh), 200%); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-bottom: calc(var(--bar, 0px) + 1rem); }
+body { margin: 0; background: var(--ground); color: var(--ink); font: var(--t-body)/1.45 var(--text); overflow-wrap: break-word; }
+h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, blockquote, fieldset, legend { margin: 0; padding: 0; border: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 640; line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+b, strong { font-weight: 700; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; border-radius: 0; margin: 0; }
+button { cursor: pointer; border: 0; background: none; padding: 0; text-align: start; touch-action: manipulation; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+svg, canvas, img { display: block; }
+[hidden] { display: none !important; }
+
+/* The ring is drawn in the ink of whatever it stands on, with a gap, so it shows on any ground. */
+:focus-visible { outline: 4px solid var(--ring, var(--ink)); outline-offset: 4px; }
+
+/* === Type ======================================================================================= */
+
+.t-number { font: 700 var(--t-number)/.74 var(--display); letter-spacing: -.06em; }
+.t-poster { font: 640 var(--t-poster)/.92 var(--display); letter-spacing: -.035em; }
+.t-title { font: 640 var(--t-title)/.95 var(--display); letter-spacing: -.035em; }
+.t-say { font: 640 var(--t-say)/1 var(--display); letter-spacing: -.03em; }
+.t-head { font: 640 var(--t-head)/1.02 var(--display); letter-spacing: -.02em; }
+.t-sub { font: 640 var(--t-sub)/1.05 var(--display); letter-spacing: -.015em; }
+.t-label { font: 640 var(--t-label)/1.12 var(--display); letter-spacing: -.01em; }
+.t-lead { font: 400 var(--t-lead)/1.4 var(--text); }
+.t-text { font: 400 var(--t-text)/1.45 var(--text); }
+.t-small { font: 400 var(--t-small)/1.4 var(--text); }
+
+/* === Buttons: plain solid shapes with big words ==================================================
+   Under a mouse they grow a little. They never get paler, because pale looks switched off. */
+
+.btn { display: inline-block; min-height: 4rem; padding: 1.1875rem 1.625rem 1.25rem; background: var(--ink); color: var(--ground); font: 640 1.5625rem/1 var(--display); letter-spacing: -.01em; text-decoration: none; }
+.btn.line { border: 0; background: none; color: var(--ink); box-shadow: inset 0 0 0 var(--line) var(--ink); }
+.btn.small { min-height: var(--touch); padding: 1rem 1.25rem 1.0625rem; font-size: 1.3125rem; }
+@media (hover: hover) {
+  .btn:hover { box-shadow: 0 0 0 4px var(--ink); }
+  .btn.line:hover { box-shadow: inset 0 0 0 7px var(--ink); }
+}
+.btn:active { transform: translateY(2px); }
+
+/* A choice between a few, as blocks that touch. The chosen one is solid. */
+.switch { display: grid; border: var(--line) solid var(--ink); }
+.switch button { min-height: var(--touch); padding: .9rem 1.25rem 1rem; font: 640 1.5625rem/1.05 var(--display); letter-spacing: -.01em; }
+.switch.across { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.switch button[aria-pressed="true"] { background: var(--ink); color: var(--ground); --ring: var(--ground); }
+.switch button:focus-visible { outline-offset: -8px; }
+@media (hover: hover) { .switch button[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 7px var(--ink); } }
+
+/* A button that is only words. The underline says it can be pressed, the padding makes it easy to hit. */
+.words { display: inline-block; min-height: var(--touch); padding: .85rem 0; font: 400 var(--t-body)/1.35 var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+@media (hover: hover) { .words:hover { text-decoration-thickness: 4px; } }
+
+/* === Layout ====================================================================================== */
+
+/* The row at the head of every page: its name on the left, one or two things on the right. */
+.top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; padding: 1.5rem var(--side) 0; font: 600 1.25rem/1.45 var(--display); }
+.top > :first-child { margin-inline-end: auto; }
+.top a, .top button { display: inline-block; padding: 1rem 0; font: inherit; text-decoration: none; }
+.top button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+@media (hover: hover) { .top a:hover, .top button:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .28em; } }
+
+/* On a phone, where three of them do not fit, each stands in two short lines. */
+@media (max-width: 40rem) {
+  :root { --head: 4.875rem; }
+  .top { gap: 0 1rem; padding-top: .5rem; line-height: 1.15; }
+  .top a, .top button { padding-block: .75rem; }
+  .top button { text-underline-offset: .18em; }
+  .top:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden])) > * { flex: 0 1 auto; max-width: 5.4em; }
+  .top button span + span + span { display: none; }
+}
+/* A low window has no height to give away. */
+@media (min-width: 40.01rem) and (max-height: 40rem) {
+  :root { --head: 4.3125rem; }
+  .top { padding-top: .5rem; }
+}
+@media (max-width: 24rem) { .top { gap: 0 .5rem; } }
+@media (max-width: 22rem) { .top { font-size: 1.125rem; } }
+
+/* A statement over the whole width, above everything else. */
+.strip { padding: .875rem var(--side); background: var(--ink); color: var(--ground); font: 400 1.25rem/1.45 var(--text); }
+.strip a { white-space: nowrap; }
+
+/* A line, then what belongs together. */
+.rule { border-top: var(--line) solid var(--ink); padding-top: 1.375rem; }
+/* Words on the left, what they are about on the right. */
+.pair { display: grid; grid-template-columns: minmax(0, 35rem) minmax(0, 1fr); gap: 1.5rem 3.5rem; }
+/* The same colours the other way round, for the one thing that must not be missed. */
+.block { padding: 1.375rem 1.5rem 1.5rem; background: var(--ink); color: var(--ground); --ring: var(--ground); }
+/* A list of big words. The chosen one is a solid bar. */
+.choices { font: 600 var(--t-label)/1.2 var(--display); }
+.choices button, .choices a { display: inline-block; padding: .3rem .5rem .4rem; margin-inline-start: -.5rem; font: inherit; text-decoration: none; }
+.choices [aria-pressed="true"], .choices [aria-current]:not([aria-current="false"]) { background: var(--ink); color: var(--ground); }
+@media (hover: hover) { .choices button:hover, .choices a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; } }
+
+@media (max-width: 62rem) { .pair { grid-template-columns: minmax(0, 1fr); } }
+
+/* Things below each other, and things in a row. */
+.stack { display: grid; gap: 1.1rem; justify-items: start; align-content: start; }
+.row { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* === The dark floor ================================================================================
+   What people stand on, the same in every world: near-black, white words, one yellow. The guide lives
+   here, and the panels are the same floor risen over the page. */
+
+.floor { --ground: var(--floor); --ink: var(--floor-ink); --ring: var(--floor-ink); background: var(--floor); color: var(--floor-ink); }
+.floor .btn { background: var(--floor-accent); color: var(--floor); }
+.floor .btn.line { background: none; color: var(--floor-ink); }
+@media (hover: hover) {
+  .floor .btn:hover { box-shadow: 0 0 0 4px var(--floor-accent); }
+  .floor .btn.line:hover { box-shadow: inset 0 0 0 7px var(--floor-ink); }
+}
+.floor .rule { border-color: var(--floor-line); }
+.floor .fact { color: var(--floor-accent); }
+.floor s { text-decoration-color: #FF6A55; text-decoration-thickness: .14em; }
+.floor input, .floor select, .floor textarea { background: #FFF; color: #1D1B2E; border: 0; }
+
+/* --- The guide ----------------------------------------------------------------------------------- */
+
+.guide { position: fixed; inset: auto 0 0; z-index: 20; padding: 0 var(--side); }
+.guide:focus { outline: none; }
+.guide form { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: .875rem 0; }
+.guide textarea { display: block; height: 3.75rem; min-height: 3.75rem; padding: 1rem 1.25rem; font: 400 1.375rem/1.28 var(--text); resize: none; }
+.guide textarea::placeholder { color: #55526B; opacity: 1; white-space: nowrap; }
+.guide form .btn { min-width: 8.25rem; min-height: 3.75rem; padding-block: 1.05rem; text-align: center; }
+.guide textarea:focus-visible { outline-offset: -4px; --ring: #1D1B2E; }
+
+.caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; padding-top: 1.125rem; overflow-y: auto; }
+.caption { --caption-lines: 2; }
+.caption > :first-child { display: contents; }
+.caption :is(.sub, .doing, .why) { grid-column: 1; }
+.caption-ways { grid-area: 1 / 2; }
+.caption .more-ways { grid-column: 1 / -1; }
+.caption:has(+ form[hidden]) { padding-bottom: .75rem; }
+.caption .sub, .caption .doing { max-width: 42em; font: 400 clamp(1.3125rem, 1.95vw, 1.75rem)/1.32 var(--text); }
+.caption .sub button { font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.caption .doing span { color: #C9C7D6; }
+.caption-ways { display: flex; gap: 1.5rem; }
+.caption-ways .words { min-height: 2.75rem; padding: .5rem 0; }
+.why { margin-top: .35rem; font-size: var(--t-small); color: #C9C7D6; }
+.more-ways { display: flex; flex-wrap: wrap; gap: .75rem; }
+.more-ways:not(:empty) { margin-top: .625rem; }
+.more-ways:empty { display: none; }
+/* While somebody works, a short bar stands on the edge of the floor. It runs there and back when they
+   begin, then it stays, because nothing here moves for more than five seconds. The words say who works. */
+.along { position: absolute; top: 0; left: 0; width: min(16rem, 30vw); height: 6px; background: var(--floor-accent); animation: along 2.2s cubic-bezier(.45, 0, .55, 1) 2 alternate; }
+@keyframes along { to { transform: translateX(calc(100vw - 100%)); } }
+
+/* --- The panels ------------------------------------------------------------------------------------ */
+
+.panel { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 1.625rem var(--side) 4rem; border: 0; overflow-y: auto; overscroll-behavior: contain; }
+.panel::backdrop { background: none; }
+.panel[open] { animation: rise .42s cubic-bezier(.2, .75, .2, 1); }
+@keyframes rise { from { transform: translateY(100%); } }
+.panel.half { inset: auto 0 0; height: auto; max-height: 94svh; margin: auto 0 0; padding-block: 2.25rem 2.5rem; }
+.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+.panel h2:focus { outline: none; }
+.panel-body { display: grid; gap: 2.25rem; margin-top: 1.5rem; }
+.setup-parts { display: grid; gap: 2.5rem; }
+.panel .t-lead { max-width: 40em; }
+.panel .pair { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); }
+.panel form { width: 100%; }
+.panel [role="status"], .panel [role="status"] + .row { scroll-margin-block: 1.5rem; }
+.panel [role="status"]:empty { display: none; }
+.setup .now { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.5rem; }
+/* What can be opened: a name, and below it a line that is underlined like every button of words. */
+.panel summary { display: block; min-height: var(--touch); padding: .7rem 0; cursor: pointer; }
+.panel summary::-webkit-details-marker { display: none; }
+.panel summary b { display: block; }
+.panel summary span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+@media (hover: hover) { .panel summary:hover span { text-decoration-thickness: 4px; } }
+
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.1rem 1.25rem; width: 100%; }
+.fields.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.field { display: grid; gap: .55rem; }
+.field input::placeholder { color: #55526B; opacity: 1; }
+.field span { font: 600 1.25rem/1.3 var(--display); }
+.field input, .field select { width: 100%; height: 3.75rem; padding: 0 1rem; font: 400 1.3125rem/1 var(--text); }
+.tick { display: flex; align-items: center; gap: .9rem; min-height: var(--touch); cursor: pointer; }
+.tick input { flex: none; width: 1.75rem; height: 1.75rem; margin: 0; accent-color: var(--floor-accent); }
+
+.request h2 { font-size: var(--t-sub); letter-spacing: -.01em; }
+.request .panel-body { gap: 1.5rem; margin-top: 1.25rem; }
+.request blockquote { padding: 1.5rem 1.75rem 1.75rem; background: #FFF; color: #1D1B2E; text-wrap: balance; }
+.request blockquote::before { content: "\201C"; }
+.request blockquote::after { content: "\201D"; }
+/* One of our people hands the words to another behind a desk. The slip hangs between their hands and
+   grows upwards. The pictures end at the hands; 150, 210 and 210 are their sizes (handover.js). The
+   names stand below both, and a long one has half the width. */
+.handover { --tall: 13rem; display: grid; grid-template: "giver slip taker" auto "from to to" auto / calc(var(--tall) * 150 / 210) minmax(0, 1fr) var(--tall); align-items: end; }
+.handover .from, .handover .to { display: contents; }
+.handover img { width: 100%; height: auto; }
+.handover .giver { grid-area: giver; }
+.handover .taker { grid-area: taker; }
+.handover .slip { grid-area: slip; }
+.handover p { align-self: start; padding-top: .75rem; font-size: var(--t-small); line-height: 1.35; }
+.handover .from p { grid-area: from; white-space: nowrap; }
+.handover .to p { grid-area: to; justify-self: end; max-width: 50%; text-align: end; text-wrap: balance; overflow-wrap: anywhere; }
+.handover .slip p { height: calc(var(--tall) * .5); padding: 1.25rem 1.75rem 0; font: 400 var(--t-lead)/1.4 var(--text); }
+
+/* A sign that needs help now is the only red screen. */
+.panel.urgent { --floor: #A8121C; --floor-accent: #FFF; }
+.urgent h2 { font: 640 var(--t-poster)/.95 var(--display); letter-spacing: -.035em; }
+.urgent .t-head { max-width: 24em; }
+.urgent .btn { padding: 1.5rem 2rem 1.625rem; font-size: var(--t-sub); }
+/* Except for somebody who should not be alone with what they wrote: no alarm, but numbers to call. */
+.panel.urgent.alone { --floor: #14121F; }
+.helplines { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.5rem 3rem; }
+.helplines a { padding-top: 1.125rem; border-top: var(--line) solid var(--floor-line); font: 600 var(--t-label)/1.2 var(--display); text-decoration: none; }
+.helplines b { display: block; margin-bottom: .25rem; color: #F9C22E; font: 700 var(--t-poster)/.95 var(--display); letter-spacing: -.035em; white-space: nowrap; }
+@media (hover: hover) { .helplines a:hover { text-decoration: underline; text-decoration-thickness: 3px; } }
+
+.talk li { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; padding: 1.125rem 0 1.25rem; border-top: var(--line) solid var(--floor-line); font-size: 1.5rem; line-height: 1.4; }
+.talk-who { font: 600 1.25rem/1.68 var(--display); }
+.talk time { margin-inline-start: .5rem; font: 400 1.25rem/1 var(--text); color: #C9C7D6; }
+.talk .by-visitor > div { color: var(--floor-accent); }
+
+.regions-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .5rem 2rem; width: 100%; align-items: start; }
+.regions-list ul { padding-bottom: 1rem; }
+.regions-list li { padding: .25rem 0; }
+.asked h3 .t-poster { display: block; margin-bottom: .1em; }
+.asked .stack .stack { gap: .7rem; }
+.asked-call { width: 100%; }
+.asked-call h4 { margin: 1rem 0 .5rem; font-size: 1.25rem; }
+.asked-call pre { max-height: 24rem; margin: 0; padding: 1rem 1.25rem; overflow: auto; background: #26233A; font: 400 1.125rem/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 62rem) {
+  .guide form { padding: .625rem 0; }
+  .guide textarea { height: var(--touch); min-height: var(--touch); padding: .9rem .9rem; font-size: 1.25rem; }
+  .guide form .btn { min-width: 0; min-height: var(--touch); padding: .95rem 1.1rem; font-size: 1.3125rem; }
+  /* Here everything that belongs to a caption shares its lines, so that the bar stays low. The word at the
+     end of a cut caption opens the list of everything said, so the button for that is not needed then. */
+  .caption { --caption-lines: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; padding-top: .9rem; }
+  .caption .sub, .caption .doing, .caption .why { flex: 1 0 100%; }
+  .caption .more-ways { margin-block: .625rem .5rem; }
+  .caption:has(.sub:not([hidden]) button) .caption-ways > :first-child { display: none; }
+  .panel .pair { grid-template-columns: minmax(0, 1fr); }
+  /* Little room: the slip comes first, and the two reach for it from below. */
+  .handover { --tall: 8.5rem; grid-template: "words words" auto "giver taker" auto "from to" auto "note note" auto / auto minmax(0, 1fr); column-gap: 1rem; }
+  .handover .slip { display: contents; }
+  .handover blockquote { grid-area: words; padding: 1rem 1.125rem 1.25rem; }
+  .handover .slip p { grid-area: note; height: auto; padding: 1.25rem 0 0; }
+  .handover img { margin-top: .75rem; }
+  .handover .giver { width: calc(var(--tall) * 150 / 210); }
+  .handover .taker { justify-self: end; width: var(--tall); }
+  .handover .to p { max-width: 24rem; }
+  .handover b { font-size: 1.25rem; line-height: 1.25; }
+  .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
+}
+@media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }
+/* A phone on its side has no room to spare. */
+@media (max-height: 26rem) {
+  .guide { position: static; }
+  .guide form { padding: .5rem 0; }
+}
+
+/* Only for ears. */
+.ears { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; inset-inline-start: var(--side); top: -12rem; z-index: 50; }
+.skip:focus { top: 1rem; }
+
+/* === Exceptions ================================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media (prefers-contrast: more) {
+  :root { --quiet: color-mix(in srgb, var(--ground) 70%, var(--ink)); --floor-line: #FFF; --line: 4px; }
+  .why, .caption .doing span, .talk time { color: var(--floor-ink); }
+}
+@media (forced-colors: active) {
+  .btn, .btn.line { border: var(--line) solid ButtonText; }
+  .choices [aria-pressed="true"], .switch [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
