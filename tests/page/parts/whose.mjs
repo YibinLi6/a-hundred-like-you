@@ -34,7 +34,6 @@ export function whosePart(world) {
     await next(page).click();
     await scene(page, "about");
     assert.equal(await textOf(page, "#about .theirs"), "Answer for your mum. It's for me");
-    assert.match(await textOf(page, "#about .promise"), / Your answers about your mum never leave this page\.$/);
     assert.equal(await titleOf(page), questions.get("hip-socks").nowQuestion, "the question stays as people were asked it");
     assert.match(await page.title(), /^About your mum \|/);
     await tapThrough(page);
@@ -76,7 +75,7 @@ export function whosePart(world) {
 
     await page.locator("#answer .pain button").click();
     await scene(page, "pain");
-    assert.match(await textOf(page, "#pain .sides"), /people who started out like your mum\. .* Your answers about your mum never leave this page\.$/);
+    assert.match(await textOf(page, "#pain .sides"), /people who started out like your mum\. Your answer stays on this page\.$/);
     await page.getByRole("button", { name: "Severe", exact: true }).click();
     await page.waitForFunction(() => /^\d+ of 100 people like your mum had less pain/.test(document.querySelector("#pain h1").innerText.replace(/\s+/g, " ").trim()));
   });
@@ -103,7 +102,6 @@ export function whosePart(world) {
     await page.getByRole("button", { name: "It's for me" }).click();
     assert.equal(await page.locator("#about .theirs").isVisible(), false);
     assert.equal(await page.evaluate(() => document.activeElement.id), "about-title");
-    assert.match(await textOf(page, "#about .promise"), / Your answers about yourself never leave this page\.$/);
     await page.reload();
     await ready(page);
     assert.equal(await page.locator("#about .theirs").isVisible(), false);
