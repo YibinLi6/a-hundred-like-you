@@ -114,6 +114,18 @@ export function whosePart(world) {
     assert.match(await paper(page), /^For my appointment .* of 100 people like me could put on/);
   });
 
+  test("once they have tapped knee or hip, the guide's question for it is gone", async (t) => {
+    const page = await openPage(t, world.sites);
+    await page.locator("#say").fill(SAID);
+    await page.keyboard.press("Enter");
+    const hip = page.getByRole("button", { name: "My mum's hip" });
+    await hip.waitFor();
+    assert.match(await caption(page), /Is it about your knee or your hip\?/);
+    await hip.click();
+    await next(page).waitFor();
+    assert.equal(await page.locator("#guide .caption").isVisible(), false);
+  });
+
   test("the AI reads that it is about mum in what the visitor typed, and nowhere else", async (t) => {
     const first = "Mum can't get her socks on because of her hip", then = "Is there anything else about socks that we should ask about?", { model } = world.sites;
     const requests = [];

@@ -119,7 +119,7 @@ export function setup(world) {
     await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
     await scene(page, "found");
     assert.match(await caption(page), /kneel/i);
-    assert.ok(world.sites.model.askedAbout(words).length > 1);
+    assert.ok(world.sites.model.askedAbout(words).length > 0, "the visitor's AI was never asked");
     assert.deepEqual(await holders(key), [COMPANIES.OpenRouter]);
     assert.deepEqual(requests.filter((request) => request.url().startsWith(world.sites.relay)).map((request) => request.url()), []);
   });

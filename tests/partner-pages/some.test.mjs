@@ -16,7 +16,12 @@ const desk = ({ figures = true } = {}) => ({
   words: new Words(catalogue), catalogue, name: "Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
   figures: figures ? Object.fromEntries(catalogue.questions.map(({ id }) => [id, { of100: 50, people: 500 }])) : {},
 });
-const planOf = (text, options) => aboutSome(desk(options), text);
+/** What the desk makes of a text, once it has the words of its language, as on the page. */
+async function planOf(text, options) {
+  const here = desk(options);
+  await here.words.learn(text);
+  return aboutSome(here, text);
+}
 
 const HERE = "This figure is for everybody operated on here.";
 const NO_AGES = "No desk counts by age, because what people could do before says most of what their age would.";

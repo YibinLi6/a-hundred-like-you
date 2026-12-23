@@ -68,7 +68,7 @@ export async function aboutSome(desk, typed) {
   const group = await groupIn(typed, question, words);
   if (!group) return null;
   if (question.kind !== "overall") return asked ? planFor(desk, questions, group) : null;
-  return asked || isGeneral(typed, desk, isOfGroups) || words.asks("went", typed) ? planOverall(desk, questions, group) : null;
+  return asked || isGeneral(typed, desk, isOfGroups) || ["went", "worse"].some((kind) => words.asks(kind, typed)) ? planOverall(desk, questions, group) : null;
 }
 
 /** For a question about one thing. */
