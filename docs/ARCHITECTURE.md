@@ -70,6 +70,9 @@ come with `npx playwright-core install webkit firefox`.
 
 `npm run build` writes `dist/<env>/<site>/`, each a complete static site with a `_headers` file.
 `npm run serve` serves all twelve web addresses, honouring `_headers`.
+`npm run deploy` puts them online. `epoch.json` on the main site names the files of all the others by
+their hashes, so they only work together. That is why all twelve are uploaded first, and then
+switched over at the same moment, or none of them (`tools/replace.mjs`).
 
 ## Source data and facts
 
