@@ -168,3 +168,57 @@ function whatIf({ question, facts, unclear, ask }) {
   }
   return sentences.join(" ");
 }
+
+/** Which answers to a missing question somebody wants to hear about next. */
+const NEXT = { now: ["0"], disability: ["yes", "no"], conditions: ["2+", "0"], sex: ["woman", "man"], anxious: ["yes", "no"], long: ["yes", "no"] };
+
+/**
+ * For the page of one of our own desks: a finished `report`, and as `counted` everything as numbers. The
+ * page words them itself, next to its own figure, so that it never has to show the text of another site.
+ *
+ *   question   the id of the question
+ *   group      whom it counted, such as { sex: "woman" }. When too few people were like those it was asked
+ *              about, this is a wider group
+ *   of100, others   of 100 of them, how many did what the question is about, and what became of the others
+ *   people     how many they are
+ *   range      from and to: where the figure would most likely land with many more people
+ *   everyone   of 100 of all people who answered
+ *   next       what one more fact would change: [{ group, of100 }]
+ *   desks      how many desks were added up
+ *   missing    the regions that did not answer
+ *
+ * Without any region there is only a `report` that says so.
+ *
+ * :param said: what sayRead returned for one figure
+ * :param question: that question, from the catalogue
+ * :param answer: what Count.answer returned for it
+ * :param ask: ask(facts) counts again for other facts
+ */
+export function forDesk(said, { question, answer, ask }) {
+  if (!said.figures) return { report: said.limits };
+  const step = stepOf(answer);
+  return {
+    report: join([said.figures, `That was counted by ${answer.desks} hospital desks together.`]),
+    counted: {
+      question: question.id,
+      group: step.match,
+      of100: of100(step),
+      others: step.others.map((group) => group.of100),
+      people: step.people,
+      range: [Math.floor(step.low * 100), Math.ceil(step.high * 100)],
+      everyone: of100(answer.everyone),
+      next: nextOf({ question, step, ask }),
+      desks: answer.desks,
+      missing: answer.regions.leftOut.map(({ name }) => name),
+    },
+  };
+}
+
+/** Those who did it, and the others of a step, are 100 together. */
+const of100 = ({ others }) => 100 - others.reduce((sum, group) => sum + group.of100, 0);
+
+function nextOf({ question, step, ask }) {
+  const trait = question.traits.find((one) => !step.match[one]);
+  const steps = (NEXT[trait] ?? []).map((value) => stepOf(ask({ ...step.match, [trait]: value })));
+  return steps.every(({ match }) => match[trait]) ? steps.map((one) => ({ group: one.match, of100: of100(one) })) : [];
+}

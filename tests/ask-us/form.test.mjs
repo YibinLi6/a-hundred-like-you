@@ -9,7 +9,7 @@ import { catalogue, load } from "../agents/helpers/source.mjs";
 const { unfold } = await load("sites/main/bridge/form.js");
 const { Words } = await load("shared/agents/words.js");
 const { askedIn } = await load("sites/main/bridge/asked.js");
-const { factsIn } = await load("sites/main/bridge/facts.js");
+const { factsIn } = await load("shared/agents/facts.js");
 const words = new Words(catalogue);
 
 test("the form becomes plain sentences, the question first", () => {

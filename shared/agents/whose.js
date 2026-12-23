@@ -2,7 +2,7 @@
 // knee" has a disability in it, but it is not hers. A fact counts only for the person the request
 // asks about. When several people could be meant, no fact about any of them counts.
 
-import { fold } from "../agents/quotes.js";
+import { fold } from "./quotes.js";
 
 const PEOPLE = {
   woman: "wife|mother|mum|mom|mummy|grandmother|grandma|gran|granny|nan|nana|aunt|auntie|sister|daughter|granddaughter|girlfriend|niece",
