@@ -345,7 +345,7 @@ svg, canvas, img { display: block; }
   .caption { --caption-lines: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; padding-top: .9rem; }
   .caption .sub, .caption .doing, .caption .why { flex: 1 0 100%; }
   .caption .more-ways { margin-block: .625rem .5rem; }
-  .caption:has(.sub:not([hidden]) button) .caption-ways > :first-child { display: none; }
+  .caption:is(.in-full, :has(.sub:not([hidden]) button)) .caption-ways > :first-child { display: none; }
   .panel .pair { grid-template-columns: minmax(0, 1fr); }
   /* Little room: the slip comes first, and the two reach for it from below. */
   .handover { --tall: 8.5rem; grid-template: "words words" auto "giver taker" auto "from to" auto "note note" auto / auto minmax(0, 1fr); column-gap: 1rem; }

@@ -34,7 +34,7 @@ export function found(page) {
     section,
     title: "What came back",
     show({ refs, question }) {
-      const cards = visit.cards.filter(({ ref }) => refs.includes(ref));
+      const cards = refs.flatMap((ref) => visit.cards.find((card) => card.ref === ref) ?? []); // in the order they were sent
       const figures = visit.figures.filter(({ ref }) => refs.includes(ref));
       const own = cards.length === 0 && figures.length === 1 ? figures[0] : null;
       const goal = visit.questions.get(own?.question ?? question);
