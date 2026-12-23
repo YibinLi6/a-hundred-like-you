@@ -10,7 +10,8 @@ lines](#run-it-yourself) make it all again, this page included.
   off. Chance alone would leave 0.6.
 - **The counting is right.** NHS England publishes some of the same figures for 2023/24 and 2024/25. Ours are within 1 point of
   them.
-- **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps.
+- **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one
+  person.
 - **We see 24 of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But how the
   others did, nobody can tell from these records.
 - **Some answers in the records look wrong.** We found six such places, always at particular hospitals. The page leaves all of

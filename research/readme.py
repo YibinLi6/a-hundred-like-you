@@ -38,7 +38,7 @@ def in_short():
   {typical["off_by"]} points off. Chance alone would leave {typical["chance_would_leave"]}.
 - **The counting is right.** NHS England publishes some of the same figures for {TESTED_ON} and {LAST}. Ours are within
   {apart:.0f} point{"s" * (round(apart) != 1)} of them.
-- **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps.
+- **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one person.
 - **We see {100 - unseen} of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But
   how the others did, nobody can tell from these records.
 - **Some answers in the records look wrong.** We found {spelled(len(found))} such places, always at particular hospitals.
