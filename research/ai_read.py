@@ -13,7 +13,7 @@ ONLY = re.compile(r"(?:[a-z' ]{0,40}[:=])?\s*(?:about|around|approximately|rough
 DATA = r"(?:data|datasets?|databases?|registry|records|figures?|statistics?|breakdown|numbers?|information|evidence)"
 FIND_OUT = r"(?:know|say|tell|determine|calculate|estimate|provide|give|state|answer|access|find|verify|confirm|predict|pinpoint)"
 UNKNOWN = re.compile(rf"""
-    \b(?:do|does|did|can|could)(?:\s?not|n't)\s+(?:\w+\s+){{0,3}}{FIND_OUT}\b
+    \b(?:(?:do|can|could)\s?not|(?:do|ca|could)n't)\s+(?:\w+\s+){{0,3}}{FIND_OUT}\b
   | \b(?:un|not\s+)able\s+to\s+(?:\w+\s+){{0,2}}{FIND_OUT}\b
   | \b(?:impossible|not\s+possible|no\s+way)\s+(?:for\s+\w+\s+)?(?:to|of)\s+(?:\w+\s+){{0,2}}(?:{FIND_OUT}|knowing|telling)\b
   | \bimpossible\s+(?:estimation|task|question)\b
@@ -22,7 +22,7 @@ UNKNOWN = re.compile(rf"""
   | \b(?:do|does)(?:\s?not|n't)\s+(?:\w+\s+){{0,3}}have\s+(?:\w+\s+){{0,5}}(?:{DATA}|access)\b
   | \bno\s+(?!pain|difficulty|trouble|nights?|days?|limp)(?:\w+\s+){{0,3}}{DATA}\b
   | \b(?:without|insufficient|lack(?:s|ing)?)\s+(?:\w+\s+){{0,6}}{DATA}\b
-  | (?:\bnot|n't)\s+(?:\w+\s+){{0,3}}(?:available|published|known|provided|publicly\s+reported|accessible)\b
+  | (?:\bnot|n't)\s+(?:\w+\s+){{0,3}}(?:available|published|known|publicly\s+reported|accessible)\b
   | \b(?:is|are)\s+(?:\w+\s+)?(?:unknown|unavailable)\b
   | \b(?:pure(?:ly)?|mere(?:ly)?|sheer)\s+(?:an?\s+)?(?:guess(?:work)?|speculation|speculative|hypothetical|illustrative)\b
   | \b(?:is|would\s+be)\s+(?:highly\s+)?(?:speculative|speculation|guesswork|a\s+guess)\b
