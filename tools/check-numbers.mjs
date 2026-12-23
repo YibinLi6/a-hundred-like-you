@@ -129,7 +129,7 @@ export function straysOnCards(cards, sources) {
  * is itself the list of where numbers come from.
  */
 export async function publicTexts() {
-  const listed = ["README.md", "kit/README.md", "docs/PRODUCT.md", "docs/ARCHITECTURE.md"];
+  const listed = ["README.md", "kit/README.md", "docs/PRODUCT.md", "docs/ARCHITECTURE.md", "docs/ASK-US.md"];
   const there = await Promise.all(listed.map((file) => exists(inRoot(file))));
   const isText = (file) => /\.(html|js|mjs|md)$|(^|\/)cards\.json$/.test(file) && !/(^|\/)SOURCES\.md$/.test(file);
   const inFolder = async (folder) => (await filesIn(inRoot(folder))).filter(isText).map((file) => `${folder}/${file}`);

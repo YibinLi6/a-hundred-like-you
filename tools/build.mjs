@@ -33,7 +33,7 @@ const isForUs = (file) => file === "site.json" || path.basename(file) === "build
  * :param origins: other addresses than those in origins.json
  * :param out: the folder to build into
  * :param sites: the folder with their own files
- * :param strict: whether to look at every table and follow every link, too
+ * :param strict: whether to follow every link, too
  * :return: { built, problems }, two lists of sentences
  */
 export async function build({ env = "local", origins = originsOf(env), out = inRoot("dist", env), sites = inRoot("sites"), strict = false } = {}) {
@@ -43,7 +43,7 @@ export async function build({ env = "local", origins = originsOf(env), out = inR
     // The main site comes last: its epoch.json names files of all the others.
     await work.try("evidence", () => work.site({ folder: "evidence", name: "evidence", shared }));
     await work.try("recovery", () => work.site({ folder: "recovery", name: "recovery", shared }));
-    const data = await work.try("the desks", () => buildDesks({ strict }));
+    const data = await work.try("the desks", () => buildDesks());
     if (data) {
       for (const region of REGIONS) await work.try(`desks-${region.id}`, () => work.region({ region, data: path.join(data, region.id), shared }));
       await work.try("main", () => work.main({ data, shared }));
@@ -157,6 +157,7 @@ async function main() {
   const { values } = parseArgs({ options: { env: { type: "string", default: "local" }, strict: { type: "boolean", default: false }, relay: { type: "string" } } });
   const origins = originsOf(values.env);
   if (values.relay) origins.relay = values.relay;
+  if (values.strict) await buildDesks({ strict: true });
   const { built, problems } = await build({ env: values.env, origins, strict: values.strict });
   problems.push(...await unknownSites());
   console.log(built.join("\n"));
