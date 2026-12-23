@@ -33,7 +33,8 @@
 /* The next step stands below the number, and one line about the pain below the sentence. */
 .go { grid-area: go; display: flex; flex-flow: row-reverse; align-items: center; justify-content: flex-end; align-self: end; padding-top: 1.25rem; }
 .answer .next { grid-area: next; min-width: min(calc(var(--figure, 0px) + var(--gap)), 100% - 31rem); padding-inline-end: 1.75rem; }
-.next .btn { max-width: 19rem; line-height: 1.05; }
+/* A label of two lines is no higher than one of one line, or people would lose that room. */
+.next .btn { display: inline-flex; align-items: center; max-width: 15.5rem; padding-block: .3125rem .375rem; line-height: 1.05; text-align: start; }
 .pain { grid-area: pain; }
 .pain.later { visibility: hidden; }
 .pain button { min-height: var(--touch); padding: .6rem 0 .7rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
@@ -206,6 +207,7 @@
 /* On its side it has the width for all three in one row. */
 @media (min-width: 60.01rem) and (max-width: 78rem) {
   .look { grid-template: "result result result" auto "sides next pain" auto "stand stand stand" minmax(13rem, 1fr) / auto auto minmax(0, 1fr); }
+  .next .btn { max-width: 13.5rem; padding-inline: 1.25rem; font-size: 1.375rem; }
   .rest { font-size: 1.75rem; }
   .pain { align-self: end; }
   .pain button { font-size: 1.375rem; line-height: 1.2; }

@@ -124,7 +124,12 @@ export class Visit extends Emitter {
     for (const goal of this.#goals) {
       const move = (id) => this.finder.forJoint(id, joint);
       goal.closest = goal.closest.map(move).filter(Boolean);
-      if (!goal.question) continue;
+      if (!goal.question) {
+        // Socks are no question for a knee. For a hip they are one, and it is the visitor's own.
+        const asked = this.finder.match(goal.quote || "", joint).goals.find(({ strong }) => strong);
+        if (asked) Object.assign(goal, { question: asked.question, closest: [] });
+        continue;
+      }
       const question = move(goal.question);
       // Kneeling was asked about knees only, socks about hips only.
       if (!question) goal.closest = this.finder.neverAsked(goal.quote || "", joint) || [];
