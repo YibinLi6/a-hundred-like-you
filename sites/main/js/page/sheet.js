@@ -3,15 +3,16 @@
 // some wait below it. The visitor can put any of them on the page and take any off.
 
 import { el, fill } from "../../ui/dom.js";
+import { startingAgain } from "./again.js";
 import { arrange, drawPaper, sources } from "./paper.js";
 
 /** The size of the type on paper, in points. As large as the page has room for. */
-const LARGE = [12, 11, 10.2, 9.6], SMALL = 9, SMALLEST = [8.4, 8];
+const LARGE = [12, 11, 10.2, 9.6], SMALL = 9, SMALLEST = [8.4, 8, 7.7];
 /** The room for writing an answer, as a multiple of that. The page takes as much as it has. */
 const ROOM = [7, 5.6, 4.6, 3.8, 3, 2.5, 2.1];
 
 /** What a printed page holds, A4 and Letter, without the margins in sheet.css. */
-const PAGES = [["184mm", "274mm"], ["189mm", "257mm"]];
+const PAGES = [["188mm", "274mm"], ["193mm", "257mm"]];
 
 const idOf = ({ id }) => id;
 
@@ -26,7 +27,8 @@ export function sheet(page) {
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   const waiting = el("p", { role: "status" });
   const long = el("p", { role: "status" });
-  const again = el("div", { class: "again" });
+  const again = el("div", { class: "again", id: "sheet-again" });
+  const calm = startingAgain(again, page);
   let on = []; // the questions on the paper
   let busy = false;
   fill(section,
@@ -40,20 +42,10 @@ export function sheet(page) {
         el("p", {}, "It is only in this browser tab. Nobody else has it."), again)),
     frame, stand);
 
-  /** Starting again can't be taken back, so it takes two taps. */
-  function askAgain(sure = false) {
-    const button = (label, look, onClick) => el("button", { class: look, type: "button", onClick }, label);
-    if (!sure) return fill(again, button("Start again", "words", () => askAgain(true)));
-    fill(again, el("p", { id: "again-says" }, "This clears everything you said and tapped, and this sheet."),
-      el("div", { class: "do" }, button("Clear it", "btn", () => page.startAgain()), button("Keep it", "btn line", () => { askAgain(); again.querySelector("button").focus(); })));
-    again.querySelector("button").setAttribute("aria-describedby", "again-says");
-    again.querySelector("button").focus();
-  }
-
   /**
    * Finds out what fits on one page. Before the type gets small, the third question of a goal goes,
-   * from the last goal up, then what belongs to no goal, then the second. What the visitor put on the
-   * page stays.
+   * from the last goal up. Then the lines move closer to each other, what belongs to no goal goes, and
+   * the second question of each. What the visitor put on the page stays.
    * Returns { wait, fits }: the questions that have to wait, and whether the rest fits.
    */
   function fit() {
@@ -77,7 +69,8 @@ export function sheet(page) {
 
     drawPaper(trial, { visit, on: questions, note });
     set("--room", ROOM.at(-1));
-    const steps = [...LARGE.map(type), ...leave(nth(2)), type(SMALL), ...leave(questions.filter((one) => one.goal === null)), ...leave(nth(1)), ...SMALLEST.map(type)];
+    section.classList.remove("tight");
+    const steps = [...LARGE.map(type), ...leave(nth(2)), type(SMALL), () => section.classList.add("tight"), ...leave(questions.filter((one) => one.goal === null)), ...leave(nth(1)), ...SMALLEST.map(type)];
     do steps.shift()(); while (full() && steps.length);
     const fits = !full();
     // Next to a tall neighbour a short part may have had room all the time.
@@ -155,7 +148,7 @@ export function sheet(page) {
     show() {
       stage.arrive();
       stage.stand(stand);
-      askAgain();
+      calm();
       visit.draftSheet();
       for (const work of [count(), gather(), document.fonts.ready]) work.then(() => { if (!section.hidden) visit.draftSheet(); });
     },

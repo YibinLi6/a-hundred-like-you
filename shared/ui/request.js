@@ -25,18 +25,21 @@ export const REQUEST_WORDS = {
 
 /** A request with more letters than this is set smaller. */
 const LONG = 90;
+// Two questions in a row look like one that did not take the answer, and a double click would
+// answer both. So the panel is gone for a moment in between.
+const BETWEEN = 600; // ms
 
 export function mountRequest({ agents, words = {}, other = {} }) {
   const say = { ...REQUEST_WORDS, ...words };
-  let answer = null;
-  const done = (decision) => {
-    answer?.(decision);
-    answer = null;
+  let decision, answer;
+  // The answer goes out when the browser reports the panel closed. An agent that had it sooner could
+  // put its next question first, and the late report would then answer that one, unseen.
+  const sheet = panel({ name: "request", title: say.title, half: true, close: "", onClose: () => answer(decision) });
+  const decide = (chosen) => {
+    decision = chosen;
     sheet.close();
   };
-  // Closing it with Escape means no.
-  const sheet = panel({ name: "request", title: say.title, half: true, close: "", onClose: () => done("decline") });
-  const button = (label, decision, look = "btn line") => el("button", { class: look, type: "button", onClick: () => done(decision) }, label);
+  const button = (label, chosen, look = "btn line") => el("button", { class: look, type: "button", onClick: () => decide(chosen) }, label);
   const party = ([name, ...where]) => el("p", {}, el("b", { class: "t-label" }, name), where.map((one) => [el("br"), one]));
 
   function draw({ kind, site, request }) {
@@ -55,14 +58,21 @@ export function mountRequest({ agents, words = {}, other = {} }) {
         : [button(say.allow, "allow", "btn"), button(say.refuse, "decline")]));
   }
 
+  function put(question) {
+    if (question.signal?.aborted) return "decline";
+    question.signal?.addEventListener("abort", () => sheet.close(), { once: true });
+    draw(question);
+    decision = "decline"; // closing it with Escape means no
+    sheet.open();
+    return new Promise((resolve) => { answer = resolve; });
+  }
+
+  const pause = () => new Promise((go) => setTimeout(go, BETWEEN));
+  let before = Promise.resolve(); // the question before the next one, and the moment after it
   agents.askVisitor = (question) => {
     if (other[question.kind]) return other[question.kind](question);
-    if (question.signal?.aborted) return Promise.resolve("decline");
-    return new Promise((resolve) => {
-      answer = resolve;
-      question.signal?.addEventListener("abort", () => done("decline"), { once: true });
-      draw(question);
-      sheet.open();
-    });
+    const answered = before.then(() => put(question));
+    before = answered.then(pause, pause);
+    return answered;
   };
 }

@@ -6,7 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { SCENES } from "../../shared/crowd/draw.js";
 import { asMe, askedOthers, inTwo, short, told } from "../../sites/main/js/page/wording.js";
-import { nearMisses } from "../../sites/main/js/page/spelling.js";
+import { asListed, nearMisses } from "../../sites/main/js/page/spelling.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
@@ -73,6 +73,16 @@ test("a hospital is found in spite of typing mistakes", async () => {
   assert.equal(names("qqqqqqqq"), "");
 });
 
+test("a hospital is found by what people call it", async () => {
+  const desks = await readJson(inRoot("data", "desks.json"));
+  const first = (typed) => nearMisses(asListed(typed), desks)[0]?.name ?? "nothing";
+  assert.match(first("guys hospital"), /^Guy's and St Thomas'/);
+  assert.match(first("Saint Thomas"), /^Guy's and St Thomas'/);
+  assert.match(first("Leeds General Infirmary"), /^Leeds Teaching Hospitals/);
+  assert.match(first("Addenbrookes, Cambridge"), /^Cambridge University Hospitals/);
+  assert.equal(first("the hospital"), "nothing");
+});
+
 // --- Colours -------------------------------------------------------------------------------------
 
 function contrast(one, other) {
@@ -106,13 +116,22 @@ test("a poster below the first scene has the colours of one of the crowd's scene
 
 // --- Stylesheets ---------------------------------------------------------------------------------
 
+/** Without what it says about paper and contrast themes, where page.css speaks for the parts of every scene. */
+function onScreen(css) {
+  const from = css.search(/@media (?:print|\(forced-colors)/);
+  if (from < 0) return css;
+  let to = css.indexOf("{", from), depth = 0;
+  do depth += { "{": 1, "}": -1 }[css[to++]] ?? 0; while (depth);
+  return css.slice(0, from) + onScreen(css.slice(to));
+}
+
 /** Classes that several stylesheets speak of on purpose: the first names them, the others place them. */
 const SHARED_CLASSES = new Set(["guide", "switch", "skip", "top", "stand", "btn", "narrow"]);
 
 test("no two stylesheets mean different things by one class", () => {
   const owners = new Map();
   for (const { name, text } of styles) {
-    for (const [, selectors] of bare(text).matchAll(/(?:^|[{}])\s*([^{}@]+)\{/g)) {
+    for (const [, selectors] of onScreen(bare(text)).matchAll(/(?:^|[{}])\s*([^{}@]+)\{/g)) {
       for (const [, own] of selectors.split(",").map((one) => /^\.([\w-]+)$/.exec(one.trim())).filter(Boolean)) {
         if (!SHARED_CLASSES.has(own)) owners.set(own, (owners.get(own) ?? new Set()).add(name));
       }

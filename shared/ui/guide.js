@@ -11,6 +11,7 @@
 // It knows the Agents class of shared/agents and nothing else about the site.
 
 import { calm, el, fill } from "./dom.js";
+import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
 import { nodesOf, textOf, whyOf } from "./parts.js";
 
@@ -71,6 +72,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   element.classList.add("guide", "floor");
   element.tabIndex = -1; // see keepFocus
   fill(element, head, caption, form, spoken);
+  countOnce(element);
 
   // --- What stands there --------------------------------------------------------------------------
 
@@ -214,7 +216,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   box.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
     event.preventDefault();
-    form.requestSubmit(button);
+    // Whoever presses Enter once more wants an answer. Only the button stops the guide.
+    if (!agents.busy) form.requestSubmit(button);
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
