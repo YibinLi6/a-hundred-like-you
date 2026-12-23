@@ -6,13 +6,12 @@
 // The evidence desk, the recovery desk and the hospital desks have the same copy of this file.
 
 import { mountAsked } from "../../ui/asked.js";
-import { el, fill } from "../../ui/dom.js";
+import { el } from "../../ui/dom.js";
 import { mountGuide } from "../../ui/guide.js";
-import { panel } from "../../ui/panel.js";
 import { mountSetup } from "../../ui/setup.js";
+import { urgentNotice } from "../../ui/urgent.js";
 
 const SET_UP = "Set up the AI guide";
-const GO_ON = "It is not happening now. Go on";
 
 const byId = (id) => document.getElementById(id);
 const button = (look, onClick, words) => el("button", { class: look, type: "button", onClick }, words);
@@ -35,7 +34,7 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
   const guide = mountGuide(byId("guide"), { agents, words, card, onTurn: follow, head: toBegin });
   const setup = mountSetup(byId("ai"), { agents, words: setupWords, tell: (text) => guide.say(text) });
   mountAsked(byId("asked"), { agents, words: askedWords });
-  const notice = panel({ name: "urgent", title: "", close: "" });
+  const urgent = urgentNotice({ goOn: () => guide.send(asked, { with: (text, options) => agents.send(text, { ...options, goOn: true }) }) });
 
   function begin() {
     guide.element.focus({ preventScroll: true }); // the button is about to go
@@ -47,20 +46,11 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
     new IntersectionObserver(([{ isIntersecting }]) => toBegin.classList.toggle("passed", !isIntersecting)).observe(document.querySelector("h1"));
   }
 
-  function goOn() {
-    notice.close();
-    guide.send(asked, { with: (text, options) => agents.send(text, { ...options, goOn: true }) });
-  }
-
   function follow(turn, text) {
     asked = text;
     if (turn.urgent) {
-      const { call, say } = turn.urgent;
-      guide.show(turn.parts, { ways: [button("btn small", goOn, GO_ON)] });
-      fill(notice.title, `Call ${call} now`);
-      fill(notice.body, el("p", { class: "t-head" }, say),
-        el("div", { class: "row" }, el("a", { class: "btn", href: `tel:${call}` }, `Call ${call}`), button("btn line", goOn, GO_ON)));
-      notice.open();
+      guide.show(turn.parts, urgent.bar(turn.urgent));
+      urgent.open(turn.urgent);
       return;
     }
     const ways = onTurn(turn);

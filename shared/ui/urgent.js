@@ -1,8 +1,8 @@
-// The one thing that is more important than this page: a sign that needs help now. The numbers to call
-// come first and are the largest thing there is. On a phone a tap on one dials it, here and in the bar.
+// The one thing that is more important than any page of ours: a sign that needs help now. The numbers to
+// call come first and are the largest thing there is. On a phone a tap on one dials it, here and in the bar.
 
-import { el, fill } from "../../ui/dom.js";
-import { panel } from "../../ui/panel.js";
+import { el, fill } from "./dom.js";
+import { panel } from "./panel.js";
 
 const NUMBER = /(?<!\d)(999|111|116 123)(?!\d)/;
 const dial = (number, words = number, look = null) => el("a", { class: look, href: `tel:${number.replace(/\s/g, "")}` }, words);

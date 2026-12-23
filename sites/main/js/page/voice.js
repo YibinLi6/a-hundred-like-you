@@ -6,12 +6,12 @@ import { el } from "../../ui/dom.js";
 import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
 import { mountSetup } from "../../ui/setup.js";
+import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { shortName } from "../hospital-names.js";
 import { aboutDesks, ASKED, askedOne, whileAsking } from "./asking.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
-import { urgentNotice } from "./urgent.js";
 
 const DOING = {
   guide: "The guide is reading what you wrote",
