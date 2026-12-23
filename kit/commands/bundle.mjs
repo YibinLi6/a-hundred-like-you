@@ -5,7 +5,8 @@ import { catalogueHash, parseCatalogue } from "../lib/catalogue.js";
 import { checkRegion } from "../lib/check.js";
 import { PlainError } from "../lib/plain-error.js";
 import { folderOf, rosterOf } from "../lib/region.js";
-import { howMany, printable } from "../lib/text.js";
+import { howMany, printable, shown } from "../lib/text.js";
+import { ENOUGH } from "../lib/totals.js";
 import { jsonBytes, readBytes, readRoster, readText, refusePrivateFiles, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
 import { folderReader } from "./places.mjs";
@@ -20,6 +21,8 @@ export const HELP = `Packs the published desks of a region into one site, once e
   --site       the folder that holds one folder for each desk
   --last       the last edition, as a folder or a web address, if there is one. Without this, the
                command takes the one that is still in --site, if any.
+  --smallest   how many people a group in the totals has to have, by your own rule. ${ENOUGH} if you leave
+               it out. The command names the questions with smaller groups.
 
 Adds region.json, catalogue.json and bundles/ to the folder. A page can then read a question of
 the whole region with one request. Before you upload the folder, the command tells you what its
@@ -31,7 +34,10 @@ export async function run(args) {
     catalogue: { needed: "the file with the questions" },
     site: { needed: "the folder of the region's site" },
     last: {},
+    smallest: {},
   });
+  const smallest = values.smallest ?? String(ENOUGH), enough = Number(smallest);
+  if (!/^\d+$/.test(smallest) || enough < 2) throw new PlainError(`--smallest is a whole number of people from 2 on, not ${shown(smallest)}.`);
   const roster = await readRoster(values.roster);
   const catalogueText = await readText(values.catalogue, "The catalogue");
   const catalogue = parseCatalogue(catalogueText);
@@ -62,7 +68,7 @@ export async function run(args) {
   }
   await writeWhole(list, listBytes);
   console.log(`${roster.name}: packed ${desks.length} desks and ${howMany(catalogue.questions.length, "question")} into ${values.site}, and checked that they add up.
-${await aboutTotals(inSite, earlier)}
+${await aboutTotals(inSite, earlier, enough)}
 Upload the folder to any web host. If pages on other sites should read it, the host must send
 "Access-Control-Allow-Origin: *" with the .json and .bin files.
 Anyone can then check it: node desk.mjs verify <folder or web address>

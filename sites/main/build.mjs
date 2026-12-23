@@ -8,9 +8,11 @@ import { questionList } from "../../shared/agents/build/network.mjs";
 import { dropBuildFiles, publishAgents } from "../../shared/agents/build/publish.mjs";
 import buildCheck from "./check/build.mjs";
 import { IN_THE_NETWORK } from "./js/action-list.js";
+import buildForHospitals from "./kit/for-hospitals/build.mjs";
 
 export default async function buildMain({ env, origins, out, catalogue }) {
   await buildCheck({ out: path.join(out, "check") });
+  await buildForHospitals({ out: path.join(out, "kit", "for-hospitals"), address: `${origins.main}/kit/for-hospitals/` });
   const evidence = `${origins.evidence}/evidence`;
   const recovery = `${origins.recovery}/recovery`;
   await publishAgents({

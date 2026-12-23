@@ -202,8 +202,12 @@ data that is already public. For data that is not:
 
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and
-worst swapped (`kit/lib/odd.js`). `bundle` names the totals in which a few people stand alone, and
-notices when an edition holds mostly the same people as the one before it (`kit/lib/totals.js`).
+worst swapped (`kit/lib/odd.js`). `bundle` names the totals in which a few people stand alone, where
+each region can say how few (`--smallest`). It also notices when an edition holds mostly the same people
+as the one before it (`kit/lib/totals.js`).
+
+**Who has to agree.** `docs/FOR-HOSPITALS.md` answers what a hospital's data protection officer asks
+about all this. The page `/kit/for-hospitals/` is made from it, so both say the same.
 
 ## Counting (`shared/count/`)
 
