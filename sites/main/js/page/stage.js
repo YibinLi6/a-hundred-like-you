@@ -158,9 +158,9 @@ export class Stage {
 
   /** The place where people may stand from now on. Without one the crowd is away for a while. */
   stand(place) {
-    if (place !== this.#stand && this.#stays) this.crowd.finish(); // nobody walks on into the words of the next scene
     // Only the scene that waits for an AI has the time and the room for a gap to close before one's eyes.
     this.#together = this.#apart && place?.parentElement.parentElement.id === "listening";
+    if (place !== this.#stand && this.#stays && !this.#together) this.crowd.finish(); // nobody walks on into the words of the next scene
     if (this.#stand) this.#watch.unobserve(this.#stand);
     this.#stand = place;
     this.#element.hidden = !place;

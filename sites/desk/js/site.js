@@ -3,11 +3,15 @@
 
 import { Agents } from "../agents/agents.js";
 import { isAdvice, notOurs } from "../agents/no-advice.js";
-import { aboutSome, WHY } from "./about-some.js";
 import { aboutDesk, asksAboutPeople, openOutcome, outcomeAction, questionsFor, sayNone } from "./outcome.js";
-import { askAll, sayTogether } from "./together.js";
 
 const ALL = "A Hundred Like You";
+const NOT_LOADED = "The part of this desk that reads your words could not be loaded. Check your connection, then load the page again.";
+
+// Only a question needs these, and the page has enough to load without them. So they come when
+// somebody turns to the desk.
+let some = null;
+const forSome = () => (some ??= Promise.all([import("./about-some.js"), import("./together.js")]).then(([about, together]) => ({ ...about, ...together })));
 
 /**
  * Besides everything Agents offers:
@@ -15,7 +19,8 @@ const ALL = "A Hundred Like You";
  * shown     the ids of the questions the last answer is about; event "shown" when that changes
  *
  * A question about some of the people here comes as the event "some", with what aboutSome returned as
- * its plan. When all desks together have answered it, the event comes again, with the answer.
+ * its plan. When all desks together have answered it, the event comes again, with the answer and what
+ * sayTogether says about it.
  */
 export class OutcomeDesk extends Agents {
   /**
@@ -49,13 +54,18 @@ export class OutcomeDesk extends Agents {
   shown = [];
   #main = "";
   #said = null; // what this desk says by itself to the last message, once it knows
-  #some = null; // the last question about some of the people: { plan, state, answer }
+  #some = null; // the last question about some of the people: { plan, state, answer, said }
   #asking = null; // stops the question to all desks
   #always = false; // the visitor said yes for the rest of the visit
 
   /** Everything the visitor typed here. */
   get typed() {
     return this.transcript.filter((line) => line.who === "visitor").map((line) => line.text).join("\n");
+  }
+
+  start() {
+    forSome().catch(() => {}); // it is said when somebody asks something
+    return super.start();
   }
 
   show(questionIds) {
@@ -65,8 +75,8 @@ export class OutcomeDesk extends Agents {
 
   /**
    * Sends the visitor's words, and shows the figures the answer names. When they were about some of the
-   * people here, the turn says so: `some` is { plan, state, answer }, with "said", "declined", "failed"
-   * or "answered" as the state.
+   * people here, the turn says so: `some` is { plan, state, answer, said }, with "said", "declined",
+   * "failed" or "answered" as the state.
    */
   async send(text, options) {
     this.#said = this.#some = null;
@@ -101,25 +111,27 @@ export class OutcomeDesk extends Agents {
 
   // About women, people with a disability, people over 80. Or null.
   async #aboutSome(typed) {
-    const plan = await aboutSome(this.outcome, typed);
+    const parts = await forSome().catch(() => null);
+    if (!parts) return NOT_LOADED; // without them the figure for everybody would look like the answer
+    const plan = await parts.aboutSome(this.outcome, typed);
     if (!plan) return null;
     this.#some = { plan, state: "said" };
     this.show(plan.shown);
     this.emit("some", this.#some);
     if (!plan.ask) return plan.say;
-    this.#some = { plan, ...await this.#askAll(plan.ask) };
+    this.#some = { plan, ...await this.#askAll(plan.ask, parts) };
     this.emit("some", this.#some);
     const here = `The figure on this page is for everybody ${this.outcome.figures[plan.ask.question.id] ? "operated on here" : "across England"}.`;
     return {
-      answered: () => sayTogether(this.#some.answer).caption,
+      answered: () => this.#some.said.caption,
       declined: () => `Nothing was sent. ${here}`,
       failed: () => `${ALL} can't say it right now. ${here}`,
     }[this.#some.state]();
   }
 
   // Asks the visitor first, and all desks together then. Every word of it goes into the log.
-  async #askAll(ask) {
-    const { host } = new URL(this.#main), site = { name: ALL, host, kind: "partner" }, title = `Shall I ask ${ALL}?`;
+  async #askAll(ask, { WHY, askAll, sayTogether }) {
+    const { host } = new URL(this.#main), site = { name: ALL, host, kind: "people" }, title = `Shall I ask ${ALL}?`;
     this.#asking = new AbortController();
     const { signal } = this.#asking, about = { site, request: ask.text };
     this.note(`${WHY} ${this.#always ? `So I ask ${ALL}.` : title}`);
@@ -131,7 +143,7 @@ export class OutcomeDesk extends Agents {
       return { state: "declined" };
     }
     this.#always ||= decision === "always";
-    const entry = { id: 1 + Math.max(0, ...this.log.map(({ id }) => id)), at: new Date().toISOString(), kind: "partner", to: host, site: ALL, what: ask.text, size: ask.text.length };
+    const entry = { id: 1 + Math.max(0, ...this.log.map(({ id }) => id)), at: new Date().toISOString(), kind: "partner", to: host, site: ALL, whose: site.kind, what: ask.text, size: ask.text.length };
     this.log.push(entry);
     let answer = null;
     try {
@@ -144,7 +156,7 @@ export class OutcomeDesk extends Agents {
     } finally {
       this.emit("partner-reply", { ...about, refs: [], parts: [], shown: [], failed: !answer });
     }
-    return answer ? { state: "answered", answer } : { state: "failed" };
+    return answer ? { state: "answered", answer, said: sayTogether(answer) } : { state: "failed" };
   }
 
   /** Without an AI, key words still find the question. */

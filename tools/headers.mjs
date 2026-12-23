@@ -48,6 +48,8 @@ const RULES = {
   "/*.json": ["Access-Control-Allow-Origin: *"],
   // The manifest names it as the module with a page's actions. Checkers compare the two.
   "/agents/page-actions.js": ["Access-Control-Allow-Origin: *"],
+  // The official program that runs our agents. Some of them look whether it is there.
+  "/runtime/index.js": ["Access-Control-Allow-Origin: *"],
   // A region has these folders once more for each desk, one level down.
   "/bridge/*": BRIDGE,
   "/:desk/bridge/*": BRIDGE,

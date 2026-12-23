@@ -109,6 +109,9 @@ test("a word counts only in the right company", () => {
   for (const [text, ids] of [
     ["I want to be able to get up and down the stairs", ["knee-stairs"]],
     ["I work in a shop", ["knee-work"]],
+    ["I want to do my usual work again", ["knee-work"]],
+    ["How many can do their work again?", ["knee-work"]],
+    ["Does my new knee work?", []],
     ["I want to do my own shopping", ["knee-shop"]],
     ["Will it work?", []],
     ["the next steps", []],
