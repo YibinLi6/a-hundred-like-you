@@ -97,7 +97,7 @@ function checkTrait(name, trait) {
 }
 
 function checkQuestion(catalogue, question) {
-  const { id, levels, counted, traits, after, before, leaveOut } = question;
+  const { id, levels, counted, best, traits, after, before, leaveOut } = question;
   if (!isId(id)) {
     throw new PlainError(`${shown(id)} can't be a question id, because it becomes a file name. Use at most 60 small letters, digits and hyphens.`);
   }
@@ -112,6 +112,7 @@ function checkQuestion(catalogue, question) {
   if (!areDifferent(counted) || counted.length === 0 || !counted.every((level) => levels.includes(level))) {
     throw wrong("needs \"counted\": the levels behind the headline, each of them one of its levels and none of them twice.");
   }
+  if (best !== undefined && best !== null && best !== levels[0] && best !== levels.at(-1)) throw wrong("needs \"best\" to be the first or the last of its levels, or no \"best\" at all.");
   if (!areDifferent(traits)) throw wrong("needs \"traits\": a list of their names, none of them twice. It may be empty.");
   for (const name of traits) {
     if (!Object.hasOwn(catalogue.traits ?? {}, name)) throw wrong(`uses the trait "${name}", which is not described under "traits".`);

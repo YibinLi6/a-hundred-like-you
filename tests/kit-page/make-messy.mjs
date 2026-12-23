@@ -1,6 +1,8 @@
 // Makes the messy file that the page offers to people who have none at hand: an export from a shoulder
 // clinic that does not exist, with everything that goes wrong in real exports. The same file each time.
 
+import { numbersFrom } from "../numbers.mjs";
+
 const COAT = ["not at all", "only with help", "slowly", "easily"];
 const NOTES = ["", "", "", "", "", "", "", "", "Came late; wants mornings", "Said \"much better\"", "Left-handed", "Call back\nin spring"];
 const HEADINGS = ["No.", "Therapist", "Age", "Diabetes", "Put on a coat, before", "Put on a coat, after", "Pain, before", "Pain, after", "Note"];
@@ -32,14 +34,3 @@ export function messyFile() {
 }
 
 const quoted = (value) => (/[";,\n]/.test(String(value)) ? `"${String(value).replaceAll("\"", "\"\"")}"` : String(value));
-
-/** Random numbers from 0 to 1 that are the same on every computer (mulberry32). */
-function numbersFrom(seed) {
-  let state = seed;
-  return () => {
-    state = (state + 0x6D2B79F5) | 0;
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
-  };
-}

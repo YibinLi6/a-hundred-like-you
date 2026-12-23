@@ -38,6 +38,13 @@ export function nameFrom(text, whose) {
 /** A number of things, such as "1 table" or "3 tables". */
 export const howMany = (number, thing) => `${number} ${thing}${number === 1 ? "" : "s"}`;
 
+const AND = new Intl.ListFormat("en-GB");
+/** With more names than this, a list has only the first few. */
+const MOST_TO_LIST = 12;
+
+/** Names in a sentence, such as "a, b and c". */
+export const listed = (names) => AND.format(names.length > MOST_TO_LIST ? [...names.slice(0, 3), `${names.length - 3} more`] : names);
+
 const byNumber = (sign) => `\\u{${sign.codePointAt(0).toString(16)}}`;
 
 /** A line for a terminal. A control sign in it could wipe out other lines, or make up new ones. */

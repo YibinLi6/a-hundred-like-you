@@ -91,8 +91,8 @@ prints a **list number**.
 
 **3. The desks make sure that they all have the same list.** When a desk runs `publish` without
 `--list`, it sees its own copy of the list, with the number. It also sees what was counted, and which
-answers in its file are not in the catalogue. Nothing is written yet, so everything can still be put
-right. Then every desk does two things itself:
+answers in its file are not in the catalogue or don't look right. Nothing is written yet, so everything
+can still be put right. Then every desk does two things itself:
 
 - It makes sure that every name in the list is a real clinic.
 - It reads the list number to every other desk, for example in a video call.
@@ -108,13 +108,22 @@ node desk.mjs publish --private try/south/desk.private.json --roster try/roster.
 node desk.mjs publish --private try/west/desk.private.json --roster try/roster.json --catalogue example/catalogue.json --answers example/made-up-west.csv --site try/site --list "LIST NUMBER"
 ```
 
-The command counts the answers and shows the counts to you, so you can see whether they make sense.
-Then it writes the desk's folder, such as `try/site/north`. Everything in that folder is safe to
-send around.
+The command writes the desk's folder, such as `try/site/north`. Everything in that folder is safe to
+send around. Before that, it shows you how many people answered each question, and how many of 100 gave
+an answer that counts, before and after treatment. Look at these numbers. Once they are hidden, nobody
+can notice a mistake in them any more. The command itself stops and asks you in two cases:
 
-An answer that is not in the catalogue counts as no answer. If that happens to more than 5 of 100
-answers in a column, the command stops and shows you one of them. Most often it is only spelled in
-another way. If all is as it should be, add `--accept-unknown`.
+- **Answers are not in the catalogue.** They count as no answer. If that happens to more than 5 of 100
+  answers in a column, you see one of them. Most often it is only spelled in another way. If all is as
+  it should be, add `--accept-unknown`.
+- **Answers don't look right.** People with good answers to the other questions have bad ones in this
+  column, more than two in three have none, or all have the same one. Best and worst may be swapped in
+  your file, or a "no" was left blank. Both happened in the records that this kit was made for. If all is
+  as it should be, add `--accept-odd`.
+
+It can't notice everything. In files like ours, with twelve questions, it finds nearly every swapped
+column from 50 people on. With three questions it takes about 200. At our 256 hospitals it asks about no
+column that is sound.
 
 **5. One person packs the region.** Put the folders of all desks side by side, then:
 
@@ -164,6 +173,7 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `levels` | All possible answers after treatment. Anything else in the column counts as no answer, and `publish` tells you about it. |
 | `counted` | The levels that the headline counts, such as "with a little difficulty" and "easily". |
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
+| `best` | Only if `counted` holds the bad answers, such as "still in severe pain". The best of the levels, which is the first or the last of them. `publish` needs it to notice when best and worst are swapped. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
 | `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. |
 | `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. |

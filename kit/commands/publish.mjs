@@ -11,7 +11,7 @@ import { PlainError } from "../lib/plain-error.js";
 import { editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
 import { tally } from "../lib/tally.js";
 import { cleanName, howMany } from "../lib/text.js";
-import { aboutFiles, readAnswers, refuseUnknown } from "./answers.mjs";
+import { aboutFiles, readAnswers, refuseOdd, refuseUnknown } from "./answers.mjs";
 import { alone, isInside, jsonBytes, readKitFile, readRoster, readText, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
 
@@ -31,6 +31,8 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
                     Leave it out for a first look at the counts, the list and its number.
   --accept-unknown  go on when more than 5 of 100 answers in a column are not in the catalogue, or
                     when none of a file's rows is one to count
+  --accept-odd      go on when some answers don't look right: best and worst swapped, nearly all of
+                    them missing, or everybody's the same
   --statement       one or two sentences on who runs this desk and where the answers come from
   --own-figures     also give this desk's own share for each question, for everybody to read. README.md
                     says what can be worked out from it. Leave it out if the answers are not public.`;
@@ -44,6 +46,7 @@ export async function run(args) {
     site: { needed: "the folder of the region's site" },
     list: {},
     "accept-unknown": { type: "boolean", default: false },
+    "accept-odd": { type: "boolean", default: false },
     statement: {},
     "own-figures": { type: "boolean", default: false },
   });
@@ -55,8 +58,10 @@ export async function run(args) {
 
   const sheets = await readAnswers(values.answers, catalogue, secret.code);
   if (!values["accept-unknown"]) refuseUnknown(sheets);
+  if (!values["accept-odd"]) refuseOdd(sheets);
   const counts = countAll(catalogue, sheets, secret.code);
-  console.log(aboutCounts({ secret, roster, catalogue, counts, sheets }));
+  const shares = ownFigures(catalogue, (id) => counts.get(id), secret.code);
+  console.log(aboutCounts({ secret, roster, catalogue, counts, shares, sheets }));
   await checkList(roster, values.list);
 
   // Up to here nothing was written. The first thing is a note of what is about to be published.
@@ -72,7 +77,7 @@ export async function run(args) {
   }
   await removeStrayTables(path.join(folder, "tables"), catalogue);
 
-  const figures = values["own-figures"] ? ownFigures(catalogue, (id) => counts.get(id), secret.code) : null;
+  const figures = values["own-figures"] ? shares : null;
   const own = jsonBytes({ format: FORMAT, code: secret.code, epoch: roster.epoch, figures });
   await writeWhole(path.join(folder, "own.json"), own);
 
@@ -212,13 +217,14 @@ async function removeStrayTables(folder, catalogue) {
 }
 
 /** What was read and counted. The desk sees it before anything is written, so it can still turn back. */
-function aboutCounts({ secret, roster, catalogue, counts, sheets }) {
+function aboutCounts({ secret, roster, catalogue, counts, shares, sheets }) {
   const width = Math.max(...catalogue.questions.map(({ id }) => id.length));
+  const line = (id, ...numbers) => `  ${id.padEnd(width)}${numbers.map((number) => String(number ?? "").padStart(8)).join("")}`;
   const lines = catalogue.questions.map((question) => {
-    const people = counts.get(question.id).reduce((sum, count) => sum + count, 0);
-    let note = people === 0 ? "  nobody. If you expected people here, check the column and its values." : "";
-    if (leavesOut(question, secret.code)) note = "  left out, as the catalogue says";
-    return `  ${question.id.padEnd(width)} ${String(people).padStart(6)}${note}`;
+    const people = counts.get(question.id).reduce((sum, count) => sum + count, 0), { before, of100 } = shares[question.id] ?? {};
+    if (leavesOut(question, secret.code)) return `${line(question.id, 0)}  left out, as the catalogue says`;
+    if (people === 0) return `${line(question.id, 0)}  nobody. If you expected people here, check the column and its values.`;
+    return line(question.id, people, before, of100);
   });
   // Nobody can check this for the whole region without knowing everyone's counts, so each desk is told.
   const share = Math.floor(MOST_IN_TOTAL / roster.desks.length);
@@ -232,7 +238,10 @@ make smaller regions if that could happen.`;
 
 ${aboutFiles(sheets)}
 
-People who answered each question. Only you see these numbers:
+How many people answered each question, and how many of 100 gave an answer that counts, before and
+after treatment. Only you see these numbers. Do they look right?
+
+${line("", "people", "before", "after")}
 ${lines.join("\n")}${tooLarge}
 `;
 }
