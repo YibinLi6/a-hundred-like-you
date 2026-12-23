@@ -1,0 +1,79 @@
+/* What all five experiments share. Each is a poster of its own: one ground, one thing to do. The
+   statement stands on the left, what happens and what to press on the right, the picture below. */
+
+:root { --ground: #16224E; --ink: #FFE9B0; }
+
+.try { position: relative; display: grid; grid-template: "top top" auto "title do" auto "scene scene" 1fr "note note" auto / minmax(max-content, 1fr) minmax(0, 48.5rem); column-gap: 3rem; min-height: 100svh; background: var(--ground); color: var(--ink); }
+.try > .top { grid-area: top; align-items: center; }
+/* What goes over the whole width has no say in how wide the columns are. */
+.try > div:not(.do), .try > .note { contain: inline-size; }
+.try > h1, .try > h2 { grid-area: title; margin: .625rem 0 0 var(--side); }
+.try h1:focus, .try h2:focus { outline: none; }
+.top > span { display: flex; align-items: center; gap: .75rem; padding: 1rem 0; }
+.top .home { padding: .375rem; margin: -.725rem -.375rem; }
+.top > a { min-width: 2.75rem; text-align: end; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+/* The three things in this row are short enough to stay on one line, except on the narrowest phones. */
+#main .top > * { max-width: none; white-space: nowrap; }
+@media (max-width: 22rem) {
+  #main .top > :first-child { white-space: normal; }
+  .try > :is(h1, h2) { font-size: 2.3rem; }
+}
+
+.do { grid-area: do; display: flex; justify-content: space-between; gap: 2rem; margin: .625rem var(--side) 0 0; }
+.do > p { flex: 1; }
+.press { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
+.press .btn { min-width: 16.3rem; text-align: center; }
+.press small { padding: .5rem 0 0; font: 400 1.125rem/1.3 var(--text); }
+/* A button that can't do anything yet. */
+.press :is(:disabled, [aria-disabled="true"]) { opacity: .45; box-shadow: none; cursor: default; }
+
+@media (max-width: 62rem) {
+  .try { grid-template: "top" auto "title" auto "do" auto "scene" 1fr "note" auto / minmax(0, 1fr); }
+  .do { margin: 1.25rem var(--side) 0; }
+}
+@media (max-width: 44rem) {
+  .try { grid-template: "top" auto "title" auto "scene" auto "note" auto "do" auto / minmax(0, 1fr); align-content: start; }
+  .try > h1, .try > h2 { margin-top: 0; }
+  .do { flex-direction: column; gap: .75rem; margin: 0; padding: .75rem var(--side) .5rem; }
+  .do > p { font-size: 1.1875rem; line-height: 1.35; }
+  /* Two buttons fit into one row down to a width of 320. With larger letters the second goes below. */
+  .press { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; }
+  .press .btn { flex: 1 0 auto; min-width: 0; max-width: 100%; min-height: 3.5rem; padding: .9rem .5rem 1rem; font-size: clamp(1.0625rem, 5.7vw - .08rem, 1.3125rem); }
+  .press .words { font-size: clamp(1rem, 4.6vw, 1.125rem); }
+  .press small { flex: 1 0 100%; padding: .4rem 0; text-align: center; }
+}
+/* On a phone the sentence and the button stay at the foot of the screen, under the picture they change.
+   In a low window, or with very large letters, they would cover it. There they stand below it. */
+@media (max-width: 44rem) and (min-height: 32rem) {
+  .do { position: sticky; bottom: 0; z-index: 4; border-top: var(--line) solid var(--ink); background: var(--ground); }
+  /* Walking through the page by keyboard, nobody ends up on something that lies behind that foot. */
+  .try > :not(.do) :is(a, button, select, [tabindex]) { scroll-margin-bottom: 17rem; }
+}
+
+/* The block of words that belongs to a square or a person of a picture. */
+.tag { position: absolute; left: 0; top: 0; z-index: 5; width: max-content; max-width: min(29rem, 100%); padding: .8rem 1rem .95rem; background: var(--ink); color: var(--ground); font: 400 var(--t-small)/1.35 var(--text); pointer-events: none; }
+.tag b { display: block; font: 640 1.375rem/1.1 var(--display); letter-spacing: -.01em; margin-bottom: .3rem; }
+.tag span { display: block; text-wrap: pretty; }
+.tag span + span { margin-top: .45rem; padding-top: .45rem; border-top: 2px solid var(--ground); }
+@media (forced-colors: active) { .tag { outline: 2px solid; } }
+
+/* A choice from a list, as solid as the buttons. */
+label:has(select) { display: grid; gap: .35rem; min-width: 0; max-width: 100%; font: 600 1.1875rem/1.2 var(--display); }
+select { min-height: var(--touch); width: 100%; text-overflow: ellipsis; padding: .75rem 2.75rem .8rem 1rem; border: var(--line) solid var(--ink); background-color: var(--ground); background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(-45deg, transparent 50%, var(--ink) 50%); background-position: right 1.4rem center, right .95rem center; background-size: .5rem .5rem; background-repeat: no-repeat; color: var(--ink); font: 400 var(--t-body)/1.2 var(--text); appearance: none; cursor: pointer; }
+select option { background: #FFF; color: #1D1B2E; }
+
+/* The part below a picture that explains it: a statement on the left, what shows it on the right. */
+.below { display: grid; grid-template-columns: minmax(0, 34rem) minmax(29rem, 1fr); gap: 4rem clamp(2rem, 6vw, 6rem); align-items: start; padding: 4rem var(--side) 4.5rem; background: var(--ground); color: var(--ink); }
+.tell { display: flex; flex-direction: column; gap: 1.1rem; }
+/* What to say if something can't be loaded has no place on the page until then. */
+.t-text:empty { display: none; }
+/* What happens, one thing after another: its name on the left, what it is on the right, or below if that would be narrow. */
+.what { display: grid; container-type: inline-size; }
+.what > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: .25rem 1.5rem; padding: 1rem 0 1.2rem; border-top: var(--line) solid var(--ink); }
+.what dt { font: 640 var(--t-label)/1.15 var(--display); letter-spacing: -.01em; }
+.what q { quotes: '"' '"'; display: block; margin-top: .4rem; overflow-wrap: anywhere; }
+.what code { font: 400 1.125rem/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.what .words { padding: .6rem .5rem; margin: -.6rem .5rem; }
+
+@media (max-width: 62rem) { .below { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: 3rem; } }
+@container (max-width: 32rem) { .what > div { grid-template-columns: minmax(0, 1fr); } }

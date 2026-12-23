@@ -1,0 +1,122 @@
+// Starts the experiments of "Check our work". Each one stands alone: if one fails, the others work.
+
+import { Count } from "../../count/count.js";
+import { PlainError } from "../../kit/lib/plain-error.js";
+import { el, fill, number } from "../../ui/dom.js";
+import { Change } from "./change.js";
+import { five } from "./five.js";
+import { hostile } from "./hostile.js";
+import { Leaving } from "./leaving.js";
+import { Lie } from "./lie.js";
+import { load } from "./load.js";
+import { OwnCount } from "./own-count.js";
+import { Partners } from "./partners.js";
+import { keepPlace } from "./place.js";
+import { Published, SITE } from "./published.js";
+import { drawModels, MODELS, reading } from "./reading.js";
+import { recipe } from "./recipe.js";
+import { Taps } from "./taps.js";
+import { Together } from "./together.js";
+import { two } from "./two.js";
+import { sayError } from "./words.js";
+
+const REGION = "north-east";
+const QUESTION = "knee-kneel";
+const find = (selector) => document.querySelector(selector);
+
+const started = [];
+/** Starts one part of the page. If it fails, `place` says why, and the other parts go on. */
+const start = (place, work) => started.push(work().catch((error) => {
+  const aloud = find(place).closest(".try")?.querySelector("[data-aloud]");
+  for (const node of [find(place), aloud]) if (node) node.textContent = sayError(error);
+}));
+
+const letPlaceGo = keepPlace();
+
+// The last experiment lists what leaves this page, so its recorder starts before anything else.
+let taps;
+const leaving = new Leaving({ onEntry: () => taps?.refresh() });
+
+const counting = Count.open({ base: SITE.href });
+const partnering = counting.then((count) => Partners.open(count));
+const numbers = load("check/numbers.json");
+
+two(find("[data-two]"));
+
+start("#together [data-status]", async () => {
+  const published = await Published.open();
+  const together = new Together(find("#together"), published);
+  offerOtherTables(published, together);
+  if (published.source) showSource(published.source);
+  await together.open(REGION, QUESTION);
+});
+
+start("[data-five]", async () => five({ table: find("[data-five]"), sure: find("[data-sure]") }, await (await counting).table(QUESTION), REGION));
+
+start("#change [data-status]", () => new Change(find("#change"), find("#prints")).open());
+
+// Without the numbers only the links to the four files are missing. Counting needs nothing of them.
+start("#count [data-status]", async () => {
+  const [count, read] = await Promise.all([counting, numbers.catch(() => null)]);
+  new OwnCount(find("#count"), { count, published: read?.sources.files });
+});
+
+start("[data-no-recipe]", async () => {
+  const { recipe: about } = await numbers.catch((cause) => {
+    find("[data-recipe] dl").hidden = true;
+    throw new PlainError("The formulas can't be loaded right now. The count above works without them. To see them, load the page again.", { cause });
+  });
+  recipe(find("[data-recipe]"), about);
+});
+
+start("#lie [data-verdict]", async () => {
+  const [count, partners] = await Promise.all([counting, partnering]);
+  new Lie(find("#lie"), { count, partners });
+  hostile(find("[data-hostile]"), partners);
+});
+
+start("#tap [data-status]", async () => {
+  const [count, partners] = await Promise.all([counting, partnering]);
+  taps = new Taps(find("#tap"), { count, partners, leaving });
+  await taps.open();
+});
+
+start("[data-no-results]", async () => {
+  await reading(find("[data-reading]")).catch((cause) => {
+    for (const part of document.querySelectorAll("[data-reading] .part:not(.answers, .floor), .answers ul")) part.hidden = true;
+    throw new PlainError("The results of our tests can't be loaded right now. Load the page again.", { cause });
+  });
+  // The build says whether our tests of the AI models are there.
+  const { models } = await numbers.catch(() => ({}));
+  if (models) drawModels(find("[data-models]"), await load(`check/${MODELS}`));
+});
+
+load("catalogue/facts.json").catch(() => ({})).then((facts) => {
+  for (const node of document.querySelectorAll("[data-fact]")) node.textContent = facts[node.dataset.fact]?.text ?? "(a number that can't be loaded right now)";
+});
+
+// The last thing to change its height by itself is the first experiment, when its opening is over.
+Promise.all([...started, document.fonts.ready]).then(() => setTimeout(letPlaceGo, 3000));
+
+/** Shows the links to our source code. Until it is published they stay hidden. */
+function showSource(address) {
+  for (const link of document.querySelectorAll("[data-source]")) {
+    link.href = `${address}${link.dataset.source}`;
+    link.parentElement.hidden = false;
+  }
+}
+
+/** The first experiment works with every region and every question, not only with the ones we chose. */
+function offerOtherTables({ regions, catalogue }, together) {
+  const form = find("[data-other-table]");
+  find("[data-all-desks]").textContent = number(regions.reduce((total, region) => total + region.desks, 0));
+  fill(form.elements.region, regions.map(({ id, name, desks }) => el("option", { value: id }, `${name}, ${desks} desks`)));
+  fill(form.elements.question, [["knee", "Knee"], ["hip", "Hip"]].map(([joint, label]) => el("optgroup", { label },
+    catalogue.questions.filter((question) => question.joint === joint).map(({ id, name }) => el("option", { value: id }, name)))));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    find("#together").scrollIntoView();
+    find("#together-title").focus({ preventScroll: true });
+    together.open(form.elements.region.value, form.elements.question.value);
+  });
+}

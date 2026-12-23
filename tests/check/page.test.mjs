@@ -1,0 +1,229 @@
+// What holds for "Check our work" as a whole: it fits every screen, everything can be reached by
+// keyboard, it is quiet until somebody does something, and no figure is typed into it.
+
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
+import { FULL } from "../../sites/main/check/js/scale.js";
+import { visibleText } from "../../tools/check-numbers.mjs";
+import { inRoot, readJson } from "../../tools/files.mjs";
+import { faults, NONE, picture, WHOLE } from "./helpers/layout.mjs";
+import { openPage, settled, sites, skip, untilText } from "./helpers/page.mjs";
+
+const world = sites();
+const shared = (name) => readJson(inRoot("shared", "catalogue", `${name}.json`));
+const [facts, catalogue] = await Promise.all(["facts", "catalogue"].map(shared));
+const cards = await readJson(inRoot("sites", "evidence", "cards.json"));
+const PHONE = { width: 390, height: 844, hasTouch: true, isMobile: true };
+const SECTIONS = ["together", "change", "count", "lie", "tap"];
+
+/** Opens the page and waits until all five experiments and the reading part are there. */
+async function open(t, options) {
+  const page = await openPage(t, world.site, options);
+  await page.waitForFunction(() => [
+    "#together [data-next]:not([disabled])", "#change [data-change]:not([disabled])", "#count [data-choose]:not([disabled])",
+    "#lie [data-counted]:not([hidden])", "#tap [data-ask]:not([disabled])", "[data-faults] dt", "[data-five] *",
+  ].every((selector) => document.querySelector(selector)));
+  return page;
+}
+
+test("no figure is typed into the page", async () => {
+  let text = visibleText(await readFile(inRoot("sites", "main", "check", "index.html"), "utf8")).replace(/\s+/g, " ");
+  const typed = [
+    ...SECTIONS.map((_, i) => `${i + 1} of ${SECTIONS.length}`),
+    "from 0 to 65,535", "after 65,535 comes 0", // what fits into the two bytes of a square, see below
+    "3 people,", "5 people,", // the example with one square, see js/two.js
+    "experiment 3",
+    "noise of 5 people moves a figure from 100 to 299 people by", "one from 3,000 or more by", // the names of the two facts
+    "About 95% of women like you can kneel afterwards.", // made up, and crossed out
+    "[E99]", // no such card, see below
+    "in 2022/23.", "In 2023/24 only", "in 2023/24.", "for 2022 to 2024,", // the two years of the files
+    "What came true, of 100", "What we would have told them, of 100", // axes
+    "is at least 10 points away", // people_10_points_apart in against_model.json
+    "0 is no closer. 100 would be knowing", // what the score means
+    "75 of 100 people felt much better after a new knee in 2020/21", // tools/other-numbers.json has the source
+  ];
+  for (const words of typed) {
+    assert.ok(text.includes(words), `"${words}" is not on the page any more`);
+    text = text.replace(words, " ");
+  }
+  assert.deepEqual(text.replace(/\bof 100\b/gi, "").match(/.{0,40}\d.{0,40}/g) ?? [], []);
+
+  assert.equal(FULL - 1, 65_535);
+  assert.ok(facts["noise-5-off-100-to-299"] && facts["noise-5-off-3000-or-more"]);
+  assert.equal(cards.some(({ ref }) => ref === "E99"), false);
+  assert.ok(catalogue.questions.every(({ traits }) => traits.length <= 3), 'the page says "up to three questions"');
+});
+
+test("when the page opens only the first experiment speaks", { skip }, async (t) => {
+  const page = await open(t);
+  await untilText(page, "#together [data-aloud]", "1 of 12 desks");
+  await page.waitForTimeout(1500); // longer than any pause before something is said
+  const spoken = await page.locator("[role=status], [role=alert], [aria-live]").evaluateAll((nodes) => nodes.filter((node) => node.textContent).map((node) => node.closest("section").id));
+  assert.deepEqual(spoken, ["together"]);
+});
+
+/** Uses all five experiments, so that everything they can show is on the page. */
+async function useEverything(page) {
+  await page.click("#together [data-more]");
+  await untilText(page, "#together [data-aloud]", "11 of 12 desks");
+  await page.click("#together [data-next]");
+  await untilText(page, "#together [data-aloud]", "The last desk is in");
+  await page.click("#change [data-change]");
+  await untilText(page, "#change [data-aloud]", "still count.");
+  const name = "A-very-long-name-for-a-file-that-somebody-has-given-to-it-without-any-space.csv";
+  await page.setInputFiles("#count [data-files]", { name, mimeType: "text/csv", buffer: Buffer.from("a,b\n1,2\n") });
+  await untilText(page, "#count [data-aloud]", name);
+  await page.fill("#lie [data-said]", `95% ${"kneel".repeat(60)}`);
+  await untilText(page, "#lie [data-aloud]", "A visitor sees:");
+  await page.click('#tap [data-answer="now 0"]');
+  await page.click("#tap [data-ask]");
+  await untilText(page, "#tap [data-aloud]", "One message has left this page.");
+  await page.locator("[data-faults] summary").evaluateAll((all) => all.forEach((summary) => summary.click()));
+}
+
+/** Gives experiment 3 the four files, one of them cut short. Then it has the most to show. */
+async function countFiles(page) {
+  const files = await Promise.all(["knee2223", "knee2324", "hip2223", "hip2324"].map(async (name) => (
+    { name: `${name}.csv`, mimeType: "text/csv", buffer: await readFile(inRoot("data", "raw", `${name}.csv`)) })));
+  files[0].buffer = files[0].buffer.subarray(0, files[0].buffer.indexOf("\n", 1_000_000) + 1);
+  await page.setInputFiles("#count [data-files]", files);
+  await untilText(page, "#count [data-aloud]", "equal.", 60_000);
+}
+
+/** Gives the window another size, and waits until what `look` finds in the page is as it should be. The page follows in a few steps. */
+async function resize(page, [width, height], look, expected, about = "") {
+  await page.setViewportSize({ width, height });
+  let found;
+  for (let tries = 0; tries < 30 && !isDeepStrictEqual(found, expected); tries += 1) {
+    await page.waitForTimeout(tries === 0 ? 300 : 100);
+    found = await page.evaluate(look, width);
+  }
+  assert.deepEqual(found, expected, `${about}at ${width} pixels`);
+}
+
+test("at any width nothing sticks out, no word is cut off and no text lies on other text", { skip }, async (t) => {
+  const page = await open(t);
+  for (const [when, use] of [["at the start", async () => {}], ["after everything was used", useEverything], ["with the files counted", countFiles]]) {
+    await use(page);
+    for (const size of [[1920, 1080], [1440, 810], [1280, 720], [1024, 768], [820, 1180], [744, 1133], [390, 844], [360, 740], [320, 568]]) {
+      await resize(page, size, faults, NONE, `${when}, `);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+});
+
+test("the words over the table never run into its numbers", { skip }, async (t) => {
+  const page = await open(t);
+  for (const size of [[1920, 1080], [1440, 810], [1366, 768], [1280, 720], [1024, 768], [820, 1180], [744, 1133], [600, 900], [390, 844], [360, 740], [320, 568]]) {
+    await resize(page, size, picture, WHOLE);
+  }
+});
+
+for (const [name, size] of [["a phone", PHONE], ["a tablet", { width: 820, height: 1180, hasTouch: true, isMobile: true }], ["a large screen", {}]]) {
+  test(`with letters half as large again nothing gets lost on ${name}`, { skip }, async (t) => {
+    const page = await open(t, { ...size, letters: 24 });
+    assert.deepEqual(await page.evaluate(picture), WHOLE);
+    await useEverything(page);
+    assert.deepEqual(await page.evaluate(faults, size.width ?? 1440), NONE);
+  });
+}
+
+test("on the size we film, every experiment is one full screen", { skip }, async (t) => {
+  const page = await open(t, { height: 810 });
+  const heights = () => page.locator(".try").evaluateAll((all) => all.map((section) => Math.round(section.getBoundingClientRect().height)));
+  assert.deepEqual(await heights(), SECTIONS.map(() => 810));
+  for (const name of ["The same in Spanish", "Advice", "A vague promise"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await untilText(page, "#lie [data-aloud]", "A visitor sees:");
+    assert.deepEqual(await heights(), SECTIONS.map(() => 810), name);
+  }
+});
+
+for (const [name, size] of [["a large screen", {}], ["a phone", PHONE]]) {
+  test(`a link to one part leads there on ${name}, although the parts above it still grow`, { skip }, async (t) => {
+    for (const id of ["change", "count", "lie", "tap", "read", "left-out"]) {
+      const page = await open(t, { hash: `#${id}`, ...size });
+      await page.waitForTimeout(500);
+      assert.ok(Math.abs(await page.locator(`#${id}`).evaluate((part) => part.getBoundingClientRect().top)) <= 1, id);
+      await page.close();
+    }
+  });
+}
+
+test("the links to our source code appear as soon as its address is published", { skip }, async (t) => {
+  const { faults, origins } = world.site;
+  const epoch = `${origins.main}/epoch.json`;
+  t.after(() => faults.delete(epoch));
+  const linksWith = async (source) => {
+    faults.set(epoch, (bytes) => Buffer.from(JSON.stringify({ ...JSON.parse(bytes), source })));
+    return (await open(t)).locator("[data-source]").evaluateAll((all) => all.map((link) => (link.checkVisibility() ? link.href : "hidden")));
+  };
+  assert.deepEqual(await linksWith(undefined), ["hidden", "hidden", "hidden"]);
+  const source = "https://example.org/somebody/a-hundred-like-you";
+  assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, source, `${source}/tree/HEAD/research`]);
+});
+
+test("whoever asked for less movement sees none", { skip }, async (t) => {
+  const page = await open(t, { still: true });
+  await page.evaluate(() => {
+    globalThis.long = new Set();
+    document.addEventListener("transitionrun", ({ target, propertyName }) => {
+      const { duration } = target.getAnimations().find((one) => one.transitionProperty === propertyName)?.effect.getTiming() ?? {};
+      if (duration > 1) globalThis.long.add(`${target.className} ${propertyName}`);
+    }, true);
+    document.addEventListener("animationstart", ({ target, animationName }) => {
+      const { duration } = target.getAnimations().find((one) => one.animationName === animationName)?.effect.getTiming() ?? {};
+      if (duration > 1) globalThis.long.add(`${target.className} ${animationName}`);
+    }, true);
+  });
+  await useEverything(page);
+  assert.deepEqual(await page.evaluate(() => [...globalThis.long]), []);
+});
+
+for (const [name, size] of [["a large screen", {}], ["a low window", { width: 1366, height: 600 }], ["a phone", PHONE], ["a screen at 400 percent", { width: 320, height: 256 }]]) {
+  test(`by keyboard every stop can be seen and is not covered, on ${name}`, { skip }, async (t) => {
+    const page = await open(t, size);
+    await useEverything(page);
+    await page.locator(".skip").focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab"); // now the browser knows that it is a keyboard
+    const stops = [];
+    for (let i = 0; i < 250; i += 1) {
+      await settled(page);
+      const stop = await page.evaluate(() => {
+        const node = document.activeElement;
+        if (node === document.body) return null;
+        const { left, top, right, bottom } = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        // A square has its ring as a shadow, around it or around the row it belongs to.
+        const frame = node.getAttribute("role") === "gridcell" ? [node, node.closest("[role=grid]").nextElementSibling] : [];
+        const inside = (x, y) => { const on = document.elementFromPoint(x, y); return on !== null && (node.contains(on) || on.contains(node) || on.getRootNode() !== document); };
+        const points = [0.1, 0.5, 0.9].flatMap((x) => [0.15, 0.5, 0.85].map((y) => [left + (right - left) * x, top + (bottom - top) * y]));
+        return {
+          name: `${node.closest("[id]")?.id ?? ""}: ${node.tagName.toLowerCase()} "${(node.getAttribute("aria-label") ?? node.textContent).trim().slice(0, 40)}"`,
+          ring: (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2) || frame.some((one) => !one.hidden && getComputedStyle(one).boxShadow !== "none"),
+          seen: points.filter(([x, y]) => inside(x, y)).length,
+          enough: bottom - top > innerHeight ? 3 : 5,
+        };
+      });
+      if (!stop) break;
+      stops.push(stop);
+      await page.keyboard.press("Tab");
+    }
+    assert.ok(stops.length > 60, `${stops.length} stops`);
+    assert.deepEqual(stops.filter(({ ring }) => !ring).map((stop) => stop.name), [], "no ring");
+    assert.deepEqual(stops.filter(({ seen, enough }) => seen < enough).map((stop) => `${stop.name} ${stop.seen} of 9`), [], "covered or outside");
+  });
+}
+
+test("on a phone everything to press is large enough for a finger", { skip }, async (t) => {
+  const page = await open(t, PHONE);
+  await useEverything(page);
+  const small = await page.locator("button, select, summary, textarea, .btn, .top a").evaluateAll((all) => all.filter((node) => node.getClientRects().length > 0).map((node) => {
+    const { width, height } = node.getBoundingClientRect();
+    return { name: `${node.closest("[id]")?.id}: ${node.textContent.trim().slice(0, 30)}`, width: Math.round(width), height: Math.round(height) };
+  }).filter(({ width, height }) => width < 44 || height < 44));
+  assert.deepEqual(small, []);
+});

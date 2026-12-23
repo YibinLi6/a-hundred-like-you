@@ -1,0 +1,62 @@
+/* Experiment 5: three questions and a figure, and below them, on the dark floor, all that left. */
+
+.tap, .tap + .below { --ground: #125E39; --ink: #FFF6E0; --quiet: #0C4629; --accent: #F9C22E; }
+.tap { grid-template: "top top" auto "title do" auto "scene scene" auto "note note" 1fr / minmax(max-content, 1fr) minmax(0, 48.5rem); }
+
+.you { grid-area: scene; display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 1rem 4rem; margin: clamp(.75rem, 4.5svh - .95rem, 1.6rem) var(--side) clamp(1rem, 2.7svh, 1.5rem); }
+.asks { display: grid; grid-template: "now disability" auto "now sex" 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 1.1rem 2.5rem; align-items: start; }
+.question { display: grid; gap: .6rem; }
+.question.now { grid-area: now; } .question.disability { grid-area: disability; } .question.sex { grid-area: sex; }
+.question .switch button { min-height: clamp(2.4rem, 5.16svh, 3.25rem); padding: .4rem 1rem .5rem; font-size: 1.3125rem; }
+.question .switch button + button { border-top: var(--line) solid var(--ink); }
+.question h3 { min-height: 2.24em; align-content: end; }
+.figure { align-self: end; }
+.figure .fact { display: block; color: var(--accent); font-size: clamp(7rem, min(13vw, 21svh), 12rem); margin-bottom: 1.1rem; }
+.figure p + p { margin-top: .5rem; font-size: var(--t-small); line-height: 1.35; }
+
+.left { grid-area: note; display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: .5rem 3rem; align-content: start; padding: 1.35rem var(--side) 1.4rem; }
+.left h3 small { display: block; margin-top: .4rem; font: 400 var(--t-small)/1.3 var(--text); letter-spacing: 0; color: #C9C7D6; }
+.left li { display: grid; gap: .45rem; }
+.left li + li { margin-top: 1.25rem; }
+.left code { margin-inline-end: .75rem; font: 400 1.25rem/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+
+@media (max-width: 62rem) {
+  .tap { grid-template: "top" auto "title" auto "do" auto "scene" auto "note" 1fr / minmax(0, 1fr); }
+  .you { grid-template-columns: minmax(0, 1fr); }
+  .left { grid-template-columns: minmax(0, 1fr); }
+}
+/* On a phone the figure comes first, so that it is in sight for the first tap, and the foot of the
+   screen says all the time what has left. */
+@media (max-width: 44rem) {
+  .tap { grid-template: "top" auto "title" auto "do" auto "scene" auto "note" auto "press" auto / minmax(0, 1fr); }
+  .tap .do { display: contents; }
+  .tap .do > p { grid-area: do; margin: .75rem var(--side) 0; }
+  .tap .press { grid-area: press; flex-wrap: nowrap; margin: 0; padding: .25rem var(--side) .75rem; background: var(--floor); }
+  .tap .press .btn { flex-shrink: 1; } /* one row in any case, because the list stands right above it */
+  .you { gap: 1.5rem; }
+  .figure { order: -1; display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: end; }
+  .figure .fact { margin: 0 0 .3rem; font-size: 6rem; }
+  .figure p { flex: 1 1 8rem; } /* beside the figure, or below it if the letters are very large */
+  .figure p + p { flex-basis: 100%; }
+  .asks { grid-template: "now" auto "disability" auto "sex" auto / minmax(0, 1fr); gap: 1.5rem; }
+  .question h3 { min-height: 0; }
+  .question:not(.now) .switch { grid-template-columns: 1fr 1fr; }
+  .question:not(.now) .switch button + button { border-top: 0; border-inline-start: var(--line) solid var(--ink); }
+  .left:not(.sent) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding-block: 1rem .75rem; }
+  .left:not(.sent) .t-title { font-size: 2.25rem; }
+  .left ol { scroll-margin-bottom: 5.5rem; }
+}
+
+/* Where the experiment is taller than the screen, the list stays in sight at the foot of it while the
+   questions pass behind, as long as nothing has left. In a very low window, or with very large
+   letters, it would cover them, and so would a long list. Then it stands below them. Whoever walks
+   through the questions by keyboard never ends up on one that is hidden there. */
+@media (min-height: 32rem) and (max-height: 44rem), (min-height: 32rem) and (max-height: 70rem) and (max-width: 62rem) {
+  .left:not(.sent) { position: sticky; bottom: 0; z-index: 4; }
+  .tap > :not(.left) :is(a, button) { scroll-margin-bottom: 18rem; }
+}
+@media (max-width: 44rem) and (min-height: 32rem) {
+  .left:not(.sent) { bottom: 4.5rem; }
+  .tap .press { position: sticky; bottom: 0; z-index: 4; }
+  .tap .press button { scroll-margin-bottom: 0; }
+}

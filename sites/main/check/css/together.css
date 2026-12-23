@@ -1,0 +1,103 @@
+/* Experiment 1: the field of squares and the people with their boards.
+   --clear says how clearly the counts show: 0 while the sum is noise, 1 when it is complete. */
+
+.together, .together + .below { --ground: #1C2A5E; --ink: #FFE9B0; --quiet: #16224E; --accent: #F9C22E; }
+.together { --clear: 0; }
+
+.scene { grid-area: scene; position: relative; min-height: 30rem; margin: .625rem var(--side) 0; }
+.scene canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+
+.legend { position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: .6rem; height: var(--strip, 2rem); font: 400 var(--t-small)/1 var(--text); opacity: calc(1 - 3 * var(--clear)); }
+.steps { display: flex; gap: 2px; }
+.steps i { width: min(1.125rem, 4.75vw); height: 1.125rem; }
+.steps i:nth-child(1) { background: #16224E; box-shadow: inset 0 0 0 1px #5A6592; }
+.steps i:nth-child(2) { background: #1F5FA8; } .steps i:nth-child(3) { background: #4E8FD0; }
+.steps i:nth-child(4) { background: #D7301F; } .steps i:nth-child(5) { background: #E4572E; }
+.steps i:nth-child(6) { background: #F9C22E; } .steps i:nth-child(7) { background: #FFE9B0; }
+.steps i:nth-child(8) { background: #FFF6E0; }
+
+/* The counts, as text over the squares. They come up in the same sweep in which the squares went
+   dark. The ones that count for the answer are yellow on a lighter ground, like the answer itself. */
+.grid { position: absolute; inset: 0; color: transparent; }
+.grid.coming, .grid.clear, .grid.going { color: var(--ink); --between: #7D86AB; }
+.grid.coming { mask-image: linear-gradient(100deg, #000 calc(130% * var(--clear) - 30%), transparent calc(130% * var(--clear))); }
+.grid.going { opacity: var(--clear); }
+.grid [role="gridcell"] { position: absolute; left: 0; top: 0; display: grid; place-items: center; font: 600 var(--figure)/1 var(--display); letter-spacing: -.01em; outline: none; cursor: default; }
+.grid:is(.coming, .clear, .going) .counts { background: #2A3B7C; color: var(--accent); }
+.together b { color: var(--accent); }
+.tag b { color: inherit !important; }
+.heads [role="columnheader"] { position: absolute; left: 0; top: 0; display: flex; align-items: end; padding: .125rem .75rem .3rem 0; font: 400 1.125rem/1.1 var(--text); text-wrap: balance; }
+/* A line in the gap between two blocks of columns, as high as the squares below. */
+.heads [role="columnheader"]:not(.first)::before { content: ""; position: absolute; left: calc(-1 * var(--gap)); top: 100%; width: var(--gap); height: var(--deep); background: var(--between, transparent); }
+
+/* The square someone looks at, and around it the row of people who started out alike. */
+.grid .at { box-shadow: 0 0 0 4px var(--ink); z-index: 1; opacity: 1 !important; }
+.alike { position: absolute; left: 0; top: 0; box-shadow: 0 0 0 3px var(--ink); pointer-events: none; }
+
+.desks li { position: absolute; left: 0; top: 0; }
+.desks button { display: block; width: 100%; height: 100%; }
+.desks button:focus-visible { outline-offset: -4px; }
+
+.do :is(b, span) { display: block; }
+.do b { margin-top: .45rem; }
+.together .do b { opacity: var(--clear); }
+
+.note { grid-area: note; padding: .35rem var(--side) .9rem; font: 400 1.0625rem/1.35 var(--text); opacity: var(--clear); visibility: hidden; }
+.together:is([data-counts="coming"], [data-counts="clear"]) .note { visibility: visible; }
+
+@media (max-width: 44rem) {
+  .scene { min-height: 0; }
+  .legend { left: 0; right: auto; }
+  .legend .long { display: none; }
+  .heads [role="columnheader"] { padding-right: .5rem; font-size: min(1rem, 5.3vw); }
+}
+
+/* The high contrast mode of Windows takes grounds and shadows away. The squares keep their colours,
+   and the one someone looks at gets a line. */
+@media (forced-colors: active) {
+  .steps i, .two output { forced-color-adjust: none; }
+  .grid .at, .alike { outline: 4px solid Highlight; }
+  .grid:is(.coming, .clear, .going) .counts { forced-color-adjust: none; background: Mark; color: MarkText; } /* so "the yellow columns" are yellow there too */
+}
+
+/* The two examples below follow the room they have, not the size of the window. */
+.together + .below { --ground: #16224E; --quiet: #1C2A5E; }
+.two, .five { container-type: inline-size; }
+
+/* Two desks and one square. */
+.two .sum { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: .75rem 1rem; align-items: end; margin: 1.25rem 0 1.5rem; }
+.two .sum > span { font: 640 var(--t-say)/1 var(--display); padding-bottom: 2.6rem; }
+.two .sum p { font: 400 var(--t-small)/1.3 var(--text); margin-bottom: .6rem; }
+.two .sum b { display: block; font: 640 var(--t-label)/1.15 var(--display); }
+.two output { display: grid; place-items: center; height: 8.5rem; font: 640 clamp(1.5rem, 2.8vw, 2.5rem)/1 var(--display); letter-spacing: -.02em; box-shadow: inset 0 0 0 1px #5A6592; }
+.two .btn { margin-top: 1.25rem; }
+
+/* Five squares and the answer they give, for one region and for all nine. */
+.five [role="row"] { display: grid; grid-template-columns: 6rem repeat(5, minmax(0, 1fr)) 9.5rem; gap: 3px; margin-bottom: 3px; }
+.five [role="columnheader"] { align-self: end; padding: 0 .25rem .4rem 0; font: 400 var(--t-small)/1.2 var(--text); position: relative; }
+.five [role="rowheader"] { align-self: center; padding-right: .5rem; font: 640 var(--t-small)/1.2 var(--display); }
+.five [role="cell"] { display: grid; place-items: center; height: 4.75rem; background: var(--quiet); font: 600 clamp(1.125rem, 1.7vw, 1.5rem)/1 var(--display); }
+.five .counts { background: #2A3B7C; color: var(--accent); }
+.five .answer { background: none; place-items: center start; padding-left: 1rem; color: var(--accent); font: 640 1.75rem/1 var(--display); white-space: nowrap; }
+
+.other { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem 1.5rem; border-top: var(--line) solid var(--ink); padding-top: 1.75rem; }
+.other p { flex: 1 0 100%; }
+
+@container (max-width: 26rem) {
+  .two .sum { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; }
+  .two .sum > div { display: contents; }
+  .two .sum > span { grid-column: 2; justify-self: center; padding: 0; line-height: .8; }
+  .two .sum p { margin: 0; align-self: center; font-size: min(var(--t-small), 7cqi); }
+  .two .sum b { font-size: min(var(--t-label), 8cqi); }
+  .two output { width: min(9rem, 45cqi); height: 4.5rem; }
+}
+@container (max-width: 40rem) {
+  .five [role="row"] { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 1.25rem; }
+  .five .heads { margin-bottom: 0; }
+  .five .heads > :is(:first-child, :last-child) { position: absolute; }
+  .five [role="columnheader"] { font-size: min(1.0625rem, 4.6cqi); padding-right: 0; } /* the longest word is as wide as its square */
+  .five [role="rowheader"], .five .answer { grid-column: 1 / -1; height: auto; padding: .25rem 0; }
+  .five [role="rowheader"] { font-size: var(--t-label); }
+  .five [role="cell"] { height: 3.75rem; font-size: min(1.25rem, 5.6cqi); }
+  .five .answer { height: auto; font-size: 1.75rem; }
+}

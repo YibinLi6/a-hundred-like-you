@@ -1,0 +1,282 @@
+// Experiment 1: the desks' hidden tables are added up one by one. What the page shows is held
+// against the files of the desks and of NHS England, read and added up here.
+
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { before, test } from "node:test";
+import { countAnswers, readRecords } from "../../sites/main/check/js/records.js";
+import { inRoot, readJson, sha256 } from "../../tools/files.mjs";
+import { REGIONS } from "../../tools/regions.mjs";
+import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+
+const QUESTION = "knee-kneel";
+const REGION = "north-east";
+const world = sites();
+const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
+const hospitals = await readJson(inRoot("data", "desks.json"));
+/** How many people of each kind gave each answer, by region, straight from the files of NHS England. */
+let people;
+
+before(async () => {
+  if (skip) return;
+  const files = await Promise.all(["knee2223.csv", "knee2324.csv"].map(async (name) => readRecords(await readFile(inRoot("data", "raw", name), "utf8"), name)));
+  people = countAnswers(catalogue.questions.find(({ id }) => id === QUESTION), catalogue, files, Object.fromEntries(hospitals.map(({ code, region }) => [code, region])));
+});
+
+/** The hidden tables of a region as they lie on the disk: one list of numbers for each desk. */
+async function tablesOf(region) {
+  const folder = path.join(world.site.desks, region);
+  const [{ desks }, bundle] = await Promise.all([readJson(path.join(folder, "region.json")), readFile(path.join(folder, "bundles", `${QUESTION}.bin`))]);
+  const size = bundle.length / 2 / desks.length;
+  return desks.map((_, desk) => Array.from({ length: size }, (__, cell) => bundle.readUInt16LE((desk * size + cell) * 2)));
+}
+const sumOf = (tables) => tables[0].map((_, cell) => tables.reduce((sum, table) => sum + table[cell], 0) % 65_536);
+
+const pressed = (page, name) => page.click(`#together [data-${name}]`);
+/** Waits until nothing moves any more and the page has said so. */
+const says = (page, words) => untilText(page, "#together [data-aloud]", words);
+const open = async (t, options) => {
+  const page = await openPage(t, world.site, options);
+  await says(page, "1 of 12 desks");
+  return page;
+};
+
+/** Every square, in the order of the table: the words in it, and the colour painted under it. */
+const squares = (page) => page.evaluate(async () => {
+  const [{ Published }, { Cells }, { colourOf }] = await Promise.all(["published", "cells", "scale"].map((name) => import(`/check/js/${name}.js`)));
+  const published = await Published.open();
+  const cells = new Cells(published.catalogue, published.question("knee-kneel"));
+  const rows = [...document.querySelectorAll("#together [role=row]:not(.heads)")];
+  const canvas = document.querySelector("#together canvas");
+  const pen = canvas.getContext("2d");
+  const from = canvas.getBoundingClientRect();
+  const steps = Array.from({ length: 8 }, (_, step) => colourOf(step * 8192).toLowerCase());
+  return Array.from({ length: cells.layout.size }, (_, cell) => {
+    const { column, row } = cells.place(cell);
+    const node = rows[row].children[column];
+    const { x, y, width, height } = node.getBoundingClientRect();
+    const [r, g, b] = pen.getImageData((x + width / 2 - from.x) * devicePixelRatio, (y + height / 2 - from.y) * devicePixelRatio, 1, 1).data;
+    return { text: node.textContent, step: steps.indexOf(`#${[r, g, b].map((one) => one.toString(16).padStart(2, "0")).join("")}`) };
+  });
+});
+const stepOf = (value) => Math.floor(value / 8192);
+
+test("each picture is the true sum of the desks that are in, and the last one gives the counts", { skip }, async (t) => {
+  const page = await open(t);
+  const tables = await tablesOf(REGION);
+  for (let desks = 1; desks <= tables.length; desks += 1) {
+    if (desks > 1) await pressed(page, "next");
+    await says(page, desks === tables.length ? "The last desk is in" : desks === tables.length - 1 ? `${desks} of ${tables.length} desks are in. One is missing` : `${desks} of ${tables.length} desks`);
+    const shown = await squares(page);
+    const sum = sumOf(tables.slice(0, desks));
+    assert.deepEqual(shown.map(({ step }) => step), sum.map(stepOf), `with ${desks} desks`);
+    if (desks < tables.length) assert.ok(shown.every(({ text }) => text === ""), "noise has no numbers in it");
+    else {
+      assert.deepEqual(sum, people[REGION], "the sum is what NHS England's files say");
+      assert.deepEqual(shown.map(({ text }) => Number(text.replace(",", ""))), sum);
+    }
+  }
+});
+
+test("the sentence at the end is counted from the same squares", { skip }, async (t) => {
+  const page = await open(t);
+  await pressed(page, "more");
+  await says(page, "One is missing, and the sum is still noise.");
+  await pressed(page, "next");
+  await says(page, "The last desk is in and the noise is gone.");
+  const all = people[REGION].reduce((sum, count) => sum + count, 0);
+  const could = people[REGION].filter((_, cell) => cell % 5 >= 3).reduce((sum, count) => sum + count, 0);
+  const said = await textOf(page, "#together [data-status]");
+  assert.ok(said.includes(`${could.toLocaleString("en-GB")} of ${all.toLocaleString("en-GB")} people: ${Math.round((100 * could) / all)} of 100 could kneel`), said);
+});
+
+test("any desk can be taken out, and the noise is back until it returns", { skip }, async (t) => {
+  const page = await open(t);
+  const tables = await tablesOf(REGION);
+  await pressed(page, "more");
+  await says(page, "One is missing");
+  await pressed(page, "next");
+  await says(page, "The last desk is in");
+  await page.locator("#together [data-desks] button").nth(4).click();
+  await says(page, "One desk is out, and the sum is noise again.");
+  assert.deepEqual((await squares(page)).map(({ step }) => step), sumOf(tables.toSpliced(4, 1)).map(stepOf));
+  assert.equal(await textOf(page, "#together [data-next]"), "Put it back");
+  await pressed(page, "next");
+  await says(page, "The last desk is in");
+  await pressed(page, "next");
+  await says(page, "One desk is out");
+  await pressed(page, "more");
+  await says(page, "1 of 12 desks");
+});
+
+test("by keyboard: every desk in, a square read as a sentence, and a desk out again", { skip }, async (t) => {
+  const page = await open(t);
+  const focused = () => page.evaluate(() => ({ data: { ...document.activeElement.dataset }, role: document.activeElement.getAttribute("role"), name: document.activeElement.getAttribute("aria-label"), pressed: document.activeElement.getAttribute("aria-pressed") }));
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to the first experiment");
+  let steps = 0;
+  while ((await focused()).data.next === undefined) {
+    await page.keyboard.press("Tab");
+    assert.ok((steps += 1) < 6, "the button comes soon");
+  }
+  for (let desk = 2; desk <= 12; desk += 1) {
+    await page.keyboard.press("Enter");
+    await says(page, desk === 12 ? "The last desk is in" : `${desk} of 12 desks`);
+  }
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  const first = await focused();
+  assert.equal(first.role, "gridcell");
+  assert.match(first.name, /^(\d+|No) (women|men|people|woman|man|person)\b.* who .* before the operation, and .* after it\. Of the [\d,]+ who started out like that, \d+ could .*: \d+ of 100\./);
+  const tag = () => page.locator("#together .tag").evaluate((node) => (node.hidden ? "" : [...node.children].map((line) => line.textContent).join(" ")));
+  assert.equal(await tag(), first.name, "whoever sees it reads the same sentence");
+  await page.keyboard.press("ArrowRight");
+  const second = await focused();
+  assert.notEqual(second.name, first.name);
+  assert.equal(await tag(), second.name);
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowRight");
+  assert.equal((await focused()).role, "gridcell", "the walk ends at the edge");
+  await page.keyboard.press("Tab");
+  const person = await focused();
+  assert.ok(hospitals.some(({ name, region }) => region === REGION && name === person.name), person.name);
+  assert.match(await tag(), /In the sum\. Press to take it out\./);
+  await page.keyboard.press("Enter");
+  await says(page, "One desk is out");
+  assert.equal((await focused()).pressed, "false");
+});
+
+test("no hospital is named until somebody points at its person", { skip }, async (t) => {
+  const page = await open(t);
+  await pressed(page, "more");
+  await says(page, "One is missing");
+  const names = hospitals.filter(({ region }) => region === REGION).map(({ name }) => name);
+  const seen = await page.locator("#together").innerText();
+  assert.deepEqual(names.filter((name) => seen.includes(name)), []);
+  await page.locator("#together [data-desks] button").first().hover();
+  assert.ok(names.includes(await page.locator("#together .tag b").textContent()));
+});
+
+/** How long it takes from the last press until the counts are there, on a screen with few or many frames. */
+async function lengthOf(t, waitBetweenFrames) {
+  const page = await open(t, {
+    still: false,
+    before: (window) => window.addInitScript((wait) => {
+      const real = globalThis.requestAnimationFrame.bind(globalThis);
+      if (wait > 0) globalThis.requestAnimationFrame = (draw) => setTimeout(() => real(draw), wait);
+    }, waitBetweenFrames),
+  });
+  // All others at once, because their turn is not what is measured here.
+  await page.evaluate(() => [...document.querySelectorAll("#together [data-desks] button")].slice(1, -1).forEach((desk) => desk.click()));
+  await says(page, "One is missing");
+  return page.evaluate(() => new Promise((resolve) => {
+    const section = document.querySelector("#together");
+    const start = performance.now();
+    let frames = 0;
+    const real = globalThis.requestAnimationFrame;
+    globalThis.requestAnimationFrame = (draw) => real((now) => { frames += 1; draw(now); });
+    new MutationObserver((_, watch) => {
+      if (section.dataset.counts !== "clear") return;
+      watch.disconnect();
+      resolve({ took: performance.now() - start, frames });
+    }).observe(section, { attributes: true, attributeFilter: ["data-counts"] });
+    section.querySelector("[data-next]").click();
+  }));
+}
+
+test("the movement follows the clock, so it takes as long on a slow screen", { skip }, async (t) => {
+  const fast = await lengthOf(t, 0);
+  const slow = await lengthOf(t, 100);
+  assert.ok(slow.frames < fast.frames / 2, `${slow.frames} frames against ${fast.frames}`);
+  for (const { took } of [fast, slow]) assert.ok(took > 2500 && took < 4500, `${Math.round(took)} ms`);
+});
+
+test("with less movement everything is there at once", { skip }, async (t) => {
+  const page = await open(t);
+  await pressed(page, "more");
+  await says(page, "One is missing");
+  const took = await page.evaluate(() => new Promise((resolve) => {
+    const start = performance.now();
+    const look = () => (document.querySelector("#together").dataset.counts === "clear" ? resolve(performance.now() - start) : requestAnimationFrame(look));
+    document.querySelector("#together [data-next]").click();
+    look();
+  }));
+  assert.ok(took < 1000, `${Math.round(took)} ms`);
+});
+
+/** Asks for the same question of another region, in the form below. */
+async function choose(page, region) {
+  await page.selectOption('[data-other-table] [name="region"]', region);
+  await page.click('[data-other-table] [type="submit"]');
+}
+
+test("it works with every region", { skip }, async (t) => {
+  const page = await open(t);
+  for (const { id, name } of REGIONS) {
+    await choose(page, id);
+    await untilText(page, "#together [data-status]", new RegExp(`^1 of \\d+ desks in (the )?${name} is in`));
+    await pressed(page, "more");
+    await says(page, "One is missing");
+    await pressed(page, "next");
+    await says(page, "The last desk is in");
+    assert.deepEqual((await squares(page)).map(({ text }) => Number(text.replace(",", ""))), people[id], name);
+  }
+});
+
+test("a file that was changed on its way is not added up, and the page says so", { skip }, async (t) => {
+  const { faults, origins } = world.site;
+  const address = `${origins.desks[REGION]}/bundles/${QUESTION}.bin`;
+  faults.set(address, (bytes) => { const changed = Buffer.from(bytes); changed[1000] ^= 1; return changed; });
+  t.after(() => faults.delete(address));
+  const page = await openPage(t, world.site);
+  const refused = /knee-kneel\.bin is not the file that was published, so it is not used\. .+ Load the page again in a minute\. Another region may work\.$/;
+  await untilText(page, "#together [data-status]", refused);
+  assert.ok(await page.locator("#together [data-next]").isDisabled());
+  await untilText(page, "#change [data-nine] .out b", "North East");
+  assert.match(await textOf(page, "#change [data-before]"), /in eight regions$/, "the count goes on without that region");
+
+  await page.click("#together [data-status] a");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.name), "region", "the link leads to the choice");
+  await choose(page, "london");
+  await untilText(page, "#together [data-status]", "desks in London is in");
+  await choose(page, REGION);
+  await untilText(page, "#together [data-status]", refused);
+  await pressed(page, "more");
+  await says(page, "One is missing"); // London is still there, and goes on
+});
+
+test("a file that nobody can check is not used, and the page says which one", { skip }, async (t) => {
+  const { faults, origins, desks } = world.site;
+  const [epoch, list] = [`${origins.main}/epoch.json`, `${origins.desks[REGION]}/region.json`];
+  t.after(() => [epoch, list].forEach((address) => faults.delete(address)));
+  const change = (edit) => (bytes) => { const file = JSON.parse(bytes); edit(file); return Buffer.from(JSON.stringify(file)); };
+  const changeRegion = (edit) => change(({ regions }) => edit(regions.find(({ id }) => id === REGION)));
+  const refuses = async (words) => {
+    const page = await openPage(t, world.site);
+    await untilText(page, "#together [data-status]", words);
+    assert.ok(await page.locator("#together [data-next]").isDisabled());
+  };
+
+  faults.set(epoch, changeRegion((region) => { delete region.bundles[QUESTION]; }));
+  await refuses(/^No fingerprint was published for .+knee-kneel\.bin, so it is not used\./);
+  faults.set(epoch, changeRegion((region) => { region.sha256 = "not a fingerprint"; }));
+  await refuses("The list of desks can't be loaded.");
+
+  // This one is exactly the file that was published. But behind its noise stands a sign that nobody can see.
+  const strange = change((region) => { region.noise = "0\u200b"; })(await readFile(path.join(desks, REGION, "region.json")));
+  faults.set(list, strange);
+  faults.set(epoch, changeRegion((region) => { region.sha256 = sha256(strange); }));
+  await refuses(/^region\.json says "noise": .+ That has to be a number/);
+});
+
+test("on a phone a finger on a square brings its sentence", { skip }, async (t) => {
+  const page = await open(t, { width: 390, height: 844, hasTouch: true, isMobile: true });
+  await page.locator("#together [data-more]").tap();
+  await says(page, "One is missing");
+  await page.locator("#together [data-next]").tap();
+  await says(page, "The last desk is in");
+  await page.locator("#together [role=row]:not(.heads)").nth(2).locator("[role=gridcell]").nth(3).tap();
+  assert.match(await textOf(page, "#together .tag"), /who started out like that/);
+});
