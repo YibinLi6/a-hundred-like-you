@@ -260,6 +260,7 @@ test("a catalogue with something else in it than it should have gets a sentence,
     [(all, one) => { one.after = 6; }, /^Question "walk" in the catalogue needs "after"/],
     [(all, one) => { one.traits = ["constructor"]; }, /uses the trait "constructor", which is not described/],
     ...["name", "can", "joint", "before"].map((field) => [(all, one) => { one[field] = 5; }, new RegExp(`^Question "walk" in the catalogue needs "${field}" in quotation marks`)]),
+    [(all, one) => { one.joint = null; }, /^Question "walk" in the catalogue needs "joint" in quotation marks/],
     ...["RN", [5]].map((codes) => [(all, one) => { one.leaveOut = codes; }, /^Question "walk" in the catalogue needs "leaveOut" to be a list/]),
     [(all) => { all.rows = "first"; }, /^"rows" in the catalogue needs "column"/],
     [(all) => { all.rows = { colum: "Kind", keep: ["first"] }; }, /^"rows" in the catalogue needs "column"/],
@@ -267,5 +268,6 @@ test("a catalogue with something else in it than it should have gets a sentence,
     [(all) => { all.rows.keep = []; }, /^"rows" in the catalogue needs "keep"/],
     [(all) => { all.rows.deskColumn = 6; }, /^"rows" in the catalogue needs "deskColumn" in quotation marks/],
   ]) assert.throws(change(work), { name: "PlainError", message });
-  assert.doesNotThrow(change((all) => { all.rows = { deskColumn: "Desk" }; }), "a file may hold several desks and only rows to count");
+  assert.doesNotThrow(change((all) => { all.rows = { deskColumn: "Desk" }; }), "every row counts, as long as it is this desk's");
+  assert.doesNotThrow(change((all, one) => { [one.name, one.before, one.leaveOut, one.traits] = [null, null, null, ["sex"]]; }), "null is another word for nothing");
 });

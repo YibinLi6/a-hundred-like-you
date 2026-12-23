@@ -103,9 +103,10 @@ function checkQuestion(catalogue, question) {
   }
   const wrong = (what) => new PlainError(`Question "${id}" in the catalogue ${what}`);
   if (!isText(after)) throw wrong("needs \"after\" in quotation marks: the column with the answers after treatment.");
-  for (const field of ["name", "can", "joint", "before"]) {
-    if (question[field] !== undefined && typeof question[field] !== "string") throw wrong(`needs "${field}" in quotation marks.`);
+  for (const field of ["name", "can", "before"]) {
+    if (typeof (question[field] ?? "") !== "string") throw wrong(`needs "${field}" in quotation marks.`);
   }
+  if (question.joint !== undefined && !isText(question.joint)) throw wrong("needs \"joint\" in quotation marks, or none at all.");
   if (!areTexts(leaveOut ?? [])) throw wrong("needs \"leaveOut\" to be a list of desks' codes, each in quotation marks.");
   if (!areDifferent(levels) || levels.length < 2) throw wrong("needs \"levels\": the list of possible answers, at least two, each in quotation marks and none of them twice.");
   if (!areDifferent(counted) || counted.length === 0 || !counted.every((level) => levels.includes(level))) {
