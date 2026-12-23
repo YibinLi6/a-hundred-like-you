@@ -47,6 +47,9 @@ export default {
   notUsed: (place) => `Răspunsurile oamenilor operați la ${place} nu sunt folosite aici, pentru că ceva nu a mers bine când au fost înregistrate.`,
   unreadable: "Cifrele acelui spital nu pot fi citite acum. Încercați din nou peste puțin timp.",
   noneReadable: "Acum nu se poate citi nicio cifră. Încercați din nou peste puțin timp.",
+  notSent: (site) => `Nu s-a trimis nimic, așa că nu știu ce ar spune acel site. Mă puteți întreba din nou sau puteți deschide singur pagina lui: ${site}.`,
+  noAnswer: (site) => `Acel site nu a răspuns, așa că nu știu ce ar spune. Încercați din nou peste puțin timp sau deschideți singur pagina lui: ${site}.`,
+  noHospital: "Nu ați ales niciun spital, așa că nu a fost întrebat nimeni. Întrebați-mă din nou când vreți să alegeți unul.",
 
   helpNow: "Dacă cineva este în pericol acum, sunați la 999 (în afara Regatului Unit, la numărul dumneavoastră de urgență) sau la 111 dacă nu sunteți sigur. Dacă aveți nevoie să vorbiți cu cineva, sunați la Samaritans, 116 123, gratuit, zi și noapte.",
   whatThisIs: "Pagina aceasta arată cum a fost pentru oameni din Anglia care au primit un șold sau un genunchi nou. Spuneți-mi ce ați vrea să puteți face din nou și vedeți câți din 100 de oameni ca dumneavoastră puteau.",

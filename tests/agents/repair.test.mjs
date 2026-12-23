@@ -105,9 +105,9 @@ const TURN = [
 
 test("a report of an action is read out of the runtime's messages", () => {
   assert.deepEqual(newResults(TURN), [{ name: "website_show_answer", result: { report: "[count:knee-kneel] of 100 people." } }]);
-  assert.deepEqual(newReport(TURN), { text: "[count:knee-kneel] of 100 people.", more: false });
+  assert.deepEqual(newReport(TURN), { text: "[count:knee-kneel] of 100 people.", more: false, isSeen: false });
   assert.equal(newReport(TURN.slice(0, 5)), null);
-  assert.deepEqual(newReport([...TURN.slice(0, 5), result("1", { report: "One.", more: true })]), { text: "One.", more: true });
+  assert.deepEqual(newReport([...TURN.slice(0, 5), result("1", { report: "One.", more: true, isSeen: true })]), { text: "One.", more: true, isSeen: true });
   assert.equal(newReport([...TURN.slice(0, 5), result("1", { ok: false, next: "Try again." })]), null);
   assert.equal(newReport([...TURN.slice(0, 5), { role: "tool", tool_call_id: "1", content: "not JSON" }]), null);
 });

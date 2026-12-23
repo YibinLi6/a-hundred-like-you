@@ -47,6 +47,9 @@ export default {
   notUsed: (place) => `Las respuestas de las personas operadas en ${place} no se usan para esto, porque algo falló al registrarlas.`,
   unreadable: "Ahora mismo no se pueden leer las cifras de ese hospital. Inténtelo de nuevo dentro de un momento.",
   noneReadable: "Ahora mismo no se puede leer ninguna cifra. Inténtelo de nuevo dentro de un momento.",
+  notSent: (site) => `No se ha enviado nada, así que no sé qué diría ese sitio. Puede volver a preguntármelo o abrir usted mismo su página: ${site}.`,
+  noAnswer: (site) => `Ese sitio no ha respondido, así que no sé qué diría. Inténtelo de nuevo dentro de un momento o abra usted mismo su página: ${site}.`,
+  noHospital: "No ha elegido ningún hospital, así que no se ha preguntado a nadie. Vuelva a preguntármelo cuando quiera elegir uno.",
 
   helpNow: "Si alguien está en peligro ahora mismo, llame al 999 (fuera del Reino Unido, a su número de emergencias), o al 111 si no está seguro. Si necesita hablar con alguien, llame a Samaritans, 116 123, gratis, de día y de noche.",
   whatThisIs: "Esta página muestra cómo les fue a personas de Inglaterra que recibieron una cadera o una rodilla nueva. Dígame qué quiere volver a poder hacer y vea cuántas de 100 personas como usted podían hacerlo.",

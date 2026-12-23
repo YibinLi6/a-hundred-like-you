@@ -66,7 +66,7 @@ export class VisitAgents extends Agents {
       linkHint: () => hospitalHint(visit),
       siteOf: (host) => partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host },
       onPartnerReply: (reply) => {
-        if (reply.site.kind === "hospital") this.#askedAt.add(reply.site.code);
+        if (reply.site?.kind === "hospital" && !reply.declined) this.#askedAt.add(reply.site.code);
         return showReply(visit, reply);
       },
     });
@@ -91,7 +91,7 @@ export class VisitAgents extends Agents {
     this.#isCalm = options.goOn === true;
     const turn = await super.send(text, options);
     if (turn.urgent) visit.reword(turn.urgent.rest);
-    if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || callsForHelp(turn.text)) return turn;
+    if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
     if (!visit.matchWords().understood) return turn;
     this.note(BY_WORDS);

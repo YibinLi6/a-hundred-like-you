@@ -1,0 +1,67 @@
+// Whether a translation still says what our sentence said. Small models drop a source or a figure,
+// turn it around, count other people, or answer in English after all. Then our sentence stands.
+
+import { referencesIn, splitReferences } from "../guard/references.js";
+import { sentencesOf } from "./caption.js";
+import { isEnglish } from "./language.js";
+import { fold } from "./quotes.js";
+
+const HUNDRED = "(?:(?<!\\p{Nd})(?:100|١٠٠|۱۰۰|१००|১০০|੧੦੦|૧૦૦|௧௦௦)(?!\\p{Nd})|(?<!\\p{L})(?:hundred|cien|cent|hundert|cento|cem|stu|sto|ста|сто|sut[ăa]|yüz|honderd|hundra|hundre|boqol|سو|صد|مئة|مائة|सौ|ਸੌ|સો|একশ|εκατό)(?!\\p{L})|百)";
+const HUNDRED_BEFORE = new RegExp(`${HUNDRED}[^.!?]{0,120}$`, "iu");
+const HUNDRED_AFTER = new RegExp(`^[\\s(/]*(?:[\\p{L}\\p{M}]+\\s+){0,3}${HUNDRED}`, "iu"); // "out of every 100", "van de 100"
+const GOES_ON = /^['’]?\s*[\p{Ll}\p{Lo}]/u;
+const CLAUSE_END = /[,;:.!?，；。！？]|\s(?:but|pero|mais|aber|ma|mas|ale|dar|ama)\s/u;
+// "Without help" turns nothing around, and "no joelho" is Portuguese for "in the knee".
+const NOT = /(?<!\p{L})(?:not|never|no(?! (?:joelho|quadril|máximo|início|hospital))|none|cannot|unable|pas|nicht|kein\p{L}*|niet|geen|non|não|nao|nie|nu|değil|yok)(?!\p{L})|n['’]t(?!\p{L})|[不没沒]/iu;
+
+// "People like you" are a group of their own. A hospital's figure is about everyone there.
+const LIKE_THEM = /(?<!\p{L})(?:like (?:you|her|him|them|me|your|my)|como (?:tú|tu|usted|ella|él|su|mi|yo|você|ele|a sua|a dela|a dele|o seu|a minha)|comme (?:vous|elle|lui|toi|votre|ta|ton|ma|moi)|wie (?:sie|du|er|ihr|ihre|ihrer|deine|deiner|meine|meiner)|come (?:lei|te|lui|voi|sua|tua|mia)|(?:jak|co) (?:pani|pan|ty|ona|on|twoja|moja)|podobn\p{L}*|ca (?:și )?(?:dumneavoastră|ea|el|tine|mama|mine)|gibi|benzer)(?!\p{L})|像.{1,8}[一这這][样樣]|相似|[类類]似/iu;
+
+/** A text without the visitor's quoted words and without references. */
+export const withoutQuotes = (text) => text.replace(/["“«][^"”»]*["”»]/g, " ").replace(/\[[^\]]*\]/g, " ");
+
+// Numbers to call stay as they are.
+const TO_CALL = /(?<!\d)(?:999|111|116 ?123)(?!\d)/g;
+const keepsNumbersToCall = (translation, original) => (original.match(TO_CALL) ?? []).every((number) => translation.includes(number));
+
+const figuresIn = (text) => referencesIn(text).filter(({ kind }) => kind !== "card");
+// "[cant:1] of [count:knee-kneel] of 100 people": the first one stands for nothing.
+const namesNothing = (text) => splitReferences(text).some(({ odd }) => odd !== undefined);
+
+function namesTheSame(translation, original) {
+  const named = new Set(referencesIn(translation).map(({ ref }) => ref));
+  return referencesIn(original).every(({ ref }) => named.has(ref));
+}
+
+// The number of "[count:hip-socks] of 100 people like you could ..." has to stay a share of a
+// hundred who could, and not become one of those who could not.
+function keepsShare(sentence, ref, told) {
+  const pieces = splitReferences(sentence);
+  const at = pieces.findIndex((piece) => piece.refs?.some((one) => one.ref === ref));
+  const before = pieces.slice(0, at).map((piece) => piece.text ?? "").join(" ");
+  const after = pieces.slice(at + 1).map((piece) => piece.text ?? "").join(" ");
+  if (!HUNDRED_AFTER.test(after) && !(HUNDRED_BEFORE.test(before) && GOES_ON.test(after))) return false;
+  const rest = after.replace(HUNDRED_AFTER, "");
+  const clause = rest.slice(0, rest.search(CLAUSE_END) < 0 ? undefined : rest.search(CLAUSE_END));
+  return !NOT.test(`${before.split(CLAUSE_END).at(-1)} ${clause}`) || NOT.test(told);
+}
+
+function keepsShares(translation, original) {
+  const told = sentencesOf(original);
+  return sentencesOf(translation).every((sentence) => figuresIn(sentence).every(({ ref }) => {
+    const ours = told.find((one) => one.includes(`[${ref}]`));
+    return !ours || (keepsShare(sentence, ref, ours) && (LIKE_THEM.test(ours) || !LIKE_THEM.test(sentence)));
+  }));
+}
+
+// Quotes are in the visitor's language already, so they stay letter by letter.
+function keepsQuotes(translation, original) {
+  const said = fold(translation).text;
+  return [...original.matchAll(/"([^"]+)"/g)].every(([, quote]) => said.includes(fold(quote).text));
+}
+
+/** Whether a text in another language can stand for the English one it was made from. */
+export function isTranslationOf(translation, original) {
+  return translation !== "" && !isEnglish(withoutQuotes(translation)) && !namesNothing(translation) && namesTheSame(translation, original)
+    && keepsNumbersToCall(translation, original) && keepsShares(translation, original) && keepsQuotes(translation, original);
+}

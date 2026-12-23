@@ -1,7 +1,7 @@
 // What the page's own agents can do on it. Each action goes through the same methods of
 // the visit as a tap. A result says what to do next, or holds a report: a sentence for the
-// visitor (shared/agents/steps.js). Small models pass a report on word for word, so it never
-// holds an instruction. It never holds a count or a tap either.
+// visitor (shared/agents/steps.js), which the page says word for word. It never holds an
+// instruction, a count or a tap.
 
 import { findCards } from "../agents/cards.js";
 import { PERIOD } from "../count/say.js";
@@ -81,10 +81,10 @@ export function visitActions(visit, { isCalm = () => false } = {}) {
       const problems = refused.map(({ quote, why }) => ({ quote, why }));
       if (accepted.length) {
         emptyTries = 0;
-        if (accepted.every((goal) => before.has(goal.id))) return { ok: true, more: true, report: say().thereAlready };
+        if (accepted.every((goal) => before.has(goal.id))) return { ok: true, more: true, isSeen: true, report: say().thereAlready };
         // A question for a desk came with it, so the guide may go on to that desk.
         const more = toolsWanted(visit).length > 0;
-        return { ok: true, by_key_words: fellBack, refused: problems, report: heard(accepted, visit), ...(more ? { more } : {}) };
+        return { ok: true, by_key_words: fellBack, refused: problems, report: heard(accepted, visit), isSeen: true, ...(more ? { more } : {}) };
       }
       emptyTries += 1;
       if (problems.length && emptyTries < 2) return { ok: false, refused: problems, next: "Call it once more with their exact words and ids from the list." };

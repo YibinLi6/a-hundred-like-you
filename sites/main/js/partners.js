@@ -112,14 +112,17 @@ export class Partners {
     return new URL("desk", url).href;
   }
 
-  /** Who sits at an address: { kind, name, short }, where short is how a caption calls them. */
+  /**
+   * Who sits at an address: { kind, name, short, url }, where short is how a caption calls them and
+   * url is their own page.
+   */
   siteOf(host, hospital) {
     for (const [kind, { name }] of Object.entries(DESKS)) {
       const url = this.#epoch.cards?.[kind]?.url;
-      if (url && new URL(url).host === host) return { kind, name, short: name };
+      if (url && new URL(url).host === host) return { kind, name, short: name, url: new URL("./", url).href };
     }
     if (hospital && new URL(hospital.url).host === host) {
-      return { kind: "hospital", name: `The desk for answers from people operated on at ${hospital.name}`, short: `The desk for ${hospital.short}`, code: hospital.code };
+      return { kind: "hospital", name: `The desk for answers from people operated on at ${hospital.name}`, short: `The desk for ${hospital.short}`, code: hospital.code, url: hospital.url };
     }
     return { kind: "partner", name: host, short: host };
   }

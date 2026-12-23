@@ -21,7 +21,8 @@ import { isEnglish, languageOf, languagesOf } from "./language.js";
 import { learnAdvice } from "./no-advice.js";
 import { offerActions } from "./page-actions.js";
 import { fitArguments, repairReply } from "./repair.js";
-import { tellsTheSame, withoutQuotes } from "./retelling.js";
+import { withLinks } from "./with-links.js";
+import { isTranslationOf, withoutQuotes } from "./translation.js";
 import { Setup } from "./setup.js";
 import { inPlainText, newReport, tidy, toolsUsed } from "./steps.js";
 import { callsForHelp, urgentSign } from "./urgent.js";
@@ -33,6 +34,9 @@ const TOLD = 2; // so many of the shown cards go into the caption
 const CAPTION = 2; // sentences
 const TIME_LIMIT = 90_000;
 const TIME_LIMIT_ON_THIS_COMPUTER = 300_000;
+const TRANSLATION_LIMIT = 6_000; // then the English stays
+// Every request says which page it is for: our relay takes no other.
+const TRANSLATOR = 'You translate single sentences of the page "A Hundred Like You" for its visitors.';
 
 // The guard and the check for advice know the words of ten languages. They are fetched with the
 // first message, so that a page opens fast, and no word of an AI is shown before they are here.
@@ -60,21 +64,17 @@ const isCall = (written) => /^\s*(?:[{<]|\[\s*[{[]|\[TOOL|```)/i.test(written);
 // Scripts that need far fewer signs for the same sentence.
 const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
-// What an agent reads after something happened on the page. Small models copy what they
-// read, so reports are written the way a visitor should hear them. They also answer in
-// English unless they are told not to, so the language has its name here.
-function inTheirWords(text, language) {
-  const how = needsTranslating(text, language) ? ` in ${language.name}` : "";
-  return `Tell the visitor this${how}${text.includes("[") ? ", and copy what stands in square brackets as it is" : ""}: ${text}`;
-}
+// What an agent reads when it goes on after something the visitor was told.
+const alreadyTold = (text) => `The visitor has been told: ${text}`;
 
 // What a turn came to, in two sentences: one report, or the start of the last two. That one step
 // found nothing is no news once another one has.
-function inBrief({ told, minor }) {
-  const all = [...new Set(told)];
-  const news = all.filter((report) => !minor.has(report));
-  const reports = news.length ? news : all;
-  return reports.length > 1 ? joined(reports.slice(-2).map((report) => startOf(report, 1))) : startOf(reports[0] ?? "");
+function inBrief({ told }) {
+  const all = told.filter(({ text }, i) => told.findIndex((other) => other.text === text) === i);
+  const news = all.filter(({ minor }) => !minor);
+  const reports = (news.length ? news : all).slice(-2);
+  const text = reports.length > 1 ? joined(reports.map((report) => startOf(report.text, 1))) : startOf(reports[0]?.text ?? "");
+  return { text, isSeen: reports.every(({ isSeen }) => isSeen) };
 }
 
 export class Agents extends Emitter {
@@ -107,9 +107,8 @@ export class Agents extends Emitter {
    *                 now. If it answers without (`said`), the tool is called for it. If it is the
    *                 only one on offer, no model has to choose it
    * prepare(words)  what the site does before the agents start, such as loading what they need
-   * known           { agent: () => sentences | null } the answer, when the page has it already. The
-   *                 agent gets no tools then and only puts it in the visitor's words, in one call.
-   *                 Without a figure in it, it goes to the visitor as it is, and no model is called
+   * known           { agent: () => sentences | null } the answer, when the page has it already. It
+   *                 goes to the visitor as it is
    * instead         { agent: (said) => sentence | null } what has to stand in for its answer, when
    *                 that is something it may never say
    * requests        { tool: (request) => request } the last word on what goes to another site
@@ -117,10 +116,13 @@ export class Agents extends Emitter {
    *                 the address a link slot stands for right now, or null. asked is true right
    *                 after the visitor was asked for it
    * linkHint(slot)  what the visitor wrote that may name it already, for the page's question
-   * siteOf(url)     { name, kind, short } of a partner, for the visitor. Captions use the short name
-   * onPartnerReply({ site, request, refs, text, failed })
+   * siteOf(url)     { name, kind, short, url } of a partner, for the visitor. Captions use the short
+   *                 name, and url is the page a visitor can open there
+   * onPartnerReply({ site, request, refs, text, failed, declined })
    *                 shows what the references stand for. Returns { shown: [{ ref, title }], tell }
-   *                 where tell is a sentence for the visitor, if the usual one does not fit
+   *                 where tell is a sentence for the visitor, if the usual one does not fit.
+   *                 failed: the site did not answer. declined: nothing went there, because the
+   *                 visitor said no, or picked no site for a link slot (then site is null)
    */
   constructor({
     base, actions = [], guardData = () => ({}), context = {}, toolNotes = {}, offer = {}, insist = {}, known = {}, instead = {}, requests = {}, prepare = async () => {},
@@ -236,6 +238,7 @@ export class Agents extends Emitter {
    * Returns { ok, parts, text, cost } and, when it applies:
    *   urgent   { call, say, lines, … } as in urgent.js: the words hold a sign that needs help
    *            now. Nothing was sent. When the visitor wants to go on, goOn() sends them
+   *   asked    true when it came to asking another site, also when the visitor said no
    *   byWords  true when code answered from key words, because no AI did
    *   stopped  true when the visitor stopped it
    *   error    { code, message } with a sentence for the visitor
@@ -249,7 +252,7 @@ export class Agents extends Emitter {
     this.#language = languageOf(typed) ?? this.#language;
     if (!goOn) this.#say({ who: "visitor", text: typed });
 
-    const turn = { words: typed, abort: new AbortController(), onCaption, agent: "", steps: 0, written: "", shown: "", read: "", known: null, told: [], minor: new Set(), settled: false, cost: emptyCost(), failure: null };
+    const turn = { words: typed, abort: new AbortController(), onCaption, agent: "", steps: 0, written: "", shown: "", told: [], links: new Map(), asked: false, settled: false, cost: emptyCost(), failure: null };
     this.#turn = turn;
     const stop = () => turn.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
     signal?.addEventListener("abort", stop, { once: true });
@@ -296,17 +299,17 @@ export class Agents extends Emitter {
     if (!parts.length) throw new PlainFailure("empty");
     this.#say({ who: "guide", parts });
     turn.onCaption(parts, { final: true });
-    return { ok: true, text, parts, cost: turn.cost };
+    return { ok: true, text, parts, cost: turn.cost, asked: turn.asked };
   }
 
-  #guarded(text, turn) {
+  #guarded(text, { told, links }) {
     const data = this.#options.guardData();
-    return guard(this.finished(text), { ...data, told: [data.told, ...turn.told].join("\n") });
+    return withLinks(guard(this.finished(text), { ...data, told: [data.told, ...told.map((report) => report.text)].join("\n") }), links);
   }
 
   // The whole answer is a sentence of the page's own. A figure in it stands there as a reference.
   #tellAll(text, turn) {
-    const parts = referencesIn(text).length ? this.#guarded(text, { ...turn, told: [text] }) : asParts(text);
+    const parts = referencesIn(text).length ? this.#guarded(text, { ...turn, told: [{ text }] }) : asParts(text);
     this.#say({ who: "page", parts });
     turn.onCaption(parts, { final: true });
     return { ok: true, text, parts, cost: turn.cost };
@@ -414,12 +417,11 @@ export class Agents extends Emitter {
     const turn = this.#turn;
     if (!turn) throw new DOMException("This message is over", "AbortError");
     if (news) {
-      turn.told.push(news.text);
-      if (news.more) turn.minor.add(news.text);
-      else turn.settled = true;
+      turn.told.push({ text: news.text, minor: news.more, isSeen: news.isSeen });
+      turn.settled ||= !news.more;
     }
     // A specialist with a report is done. Another model call would only repeat it.
-    if (news && !isTopFrontMan) return finished(news.more ? news.text : this.#tell(news.text));
+    if (news && !isTopFrontMan) return finished(news.text);
     if (isTopFrontMan) this.#nextStep(turn, agent);
 
     const { offered, last } = this.#offered(call, agent, isTopFrontMan && turn.settled);
@@ -427,27 +429,24 @@ export class Agents extends Emitter {
     const insists = (said) => (last ? null : this.#insistsOn(agent, call, tools, said));
     const only = tools.length === 1 && insists();
     if (only) return this.#prepared({ ...finished(""), toolCalls: [only], finishReason: "tool_calls" }, tools);
+    // What an action, a desk or the page itself has for the visitor is the answer, word for word.
+    // A model would only repeat it, and nobody should wait for that.
     const report = inBrief(turn);
-    // The numbers to call for help are nothing to put in other words, and neither is what the page
-    // knows without a figure in it: whose it is, or who sees what somebody writes.
-    const isSaidAsItIs = callsForHelp(report) || (turn.known && !referencesIn(turn.known).length);
-    if (isTopFrontMan && last && isSaidAsItIs && !needsTranslating(report, this.#language)) return finished(report);
-    // Small models lose a reference or the visitor's language on the way. The same sentence
-    // mostly comes out right in a conversation with nothing else in it.
-    if (isTopFrontMan && last && report && needsTranslating(report, this.#language)) return finished(await this.#translate(report, { ask, system: call.messages[0] }));
+    if (isTopFrontMan && last && report.text) return finished(await this.#inTheirLanguage(report, { ask, turn }));
 
-    const messages = tidy(this.#withContext(call, agent, turn), (text) => this.#tell(text));
-    if (isTopFrontMan) turn.read = messages.slice(messages.findLastIndex((message) => message.role === "user")).map((message) => message.content).join(" ");
+    const messages = tidy(this.#withContext(call, agent), alreadyTold);
     const once = () => ask(messages, tools, { brief: isTopFrontMan ? CAPTION : 0 });
     let reply = await once();
     if (!reply.content.trim() && !reply.toolCalls.length) reply = await once(); // small ones now and then say nothing
     // Some want the same tool again although they have its result. Without tools they answer.
-    if (isTopFrontMan && last && !report && reply.toolCalls.length && !reply.content.trim()) reply = await ask(inPlainText(messages), [], { brief: CAPTION });
+    if (isTopFrontMan && last && reply.toolCalls.length && !reply.content.trim()) reply = await ask(inPlainText(messages), [], { brief: CAPTION });
 
     const missing = !reply.toolCalls.length && insists(reply.content);
     if (missing) return this.#prepared({ ...reply, content: "", toolCalls: [missing] }, tools);
     if (!isTopFrontMan) return this.#prepared(reply, tools);
-    if (last || !reply.toolCalls.length) return { ...reply, content: await this.#lastWord(reply.content, { ask, messages, turn }), toolCalls: [] };
+    // One that would rather talk than go on to another desk says nothing new.
+    if (!reply.toolCalls.length && report.text) return finished(await this.#inTheirLanguage(report, { ask, turn }));
+    if (last || !reply.toolCalls.length) return { ...reply, content: await this.#lastWord(reply.content, { ask, turn }), toolCalls: [] };
     return this.#prepared({ ...reply, toolCalls: oncePerStep(reply.toolCalls) }, tools);
   }
 
@@ -464,23 +463,23 @@ export class Agents extends Emitter {
 
   #nextStep(turn, agent) {
     Object.assign(turn, { agent, steps: turn.steps + 1, written: "" });
-    if (turn.steps > 1) return;
-    turn.known = this.#options.known[agent]?.() ?? null;
-    if (!turn.known) return;
-    turn.told.push(turn.known);
+    const text = turn.steps === 1 && this.#options.known[agent]?.();
+    if (!text) return;
+    turn.told.push({ text });
     turn.settled = true;
   }
 
   // One request to the model, in the log and on the bill. Returns its repaired reply. With
   // `brief` it is cut off as soon as it has a caption of so many sentences. The runtime can't send
   // max_tokens, and a limit on tokens would leave nothing over from a model that thinks first.
-  async #ask(llm, call, { messages, tools, agent, network, origin, brief = 0, quiet = false }) {
+  // With `within`, a signal, it returns null when that comes first.
+  async #ask(llm, call, { messages, tools, agent, network, origin, brief = 0, quiet = false, within = null }) {
     const turn = this.#turn;
     const size = JSON.stringify({ model: call.model, messages, tools }).length;
     const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), agent, network, site: origin, model: call.model, what: messages, tools: tools.map((tool) => tool.function.name), size });
     const started = performance.now();
     const enough = new AbortController();
-    const stops = [call.signal, turn?.abort.signal].filter(Boolean);
+    const stops = [call.signal, turn?.abort.signal, within].filter(Boolean);
     let written = "";
     const onContentDelta = (text) => {
       written += text;
@@ -500,21 +499,21 @@ export class Agents extends Emitter {
       return repaired;
     } catch (error) {
       entry.ms ??= Math.round(performance.now() - started);
+      if (within?.aborted && !turn?.abort.signal.aborted) {
+        entry.failed = "It took too long, so nobody waited for it.";
+        return null;
+      }
       entry.failed = plainFailure(error, { local: this.keys.current?.local, free: this.mode === "free" }).message;
       throw error;
     }
   }
 
-  // Whether the guide's words can be shown: nothing it may never say, in the visitor's language,
-  // and the same as what it was told. That somebody should call for help goes before all of it:
-  // the guide may see a sign that urgent.js has no phrase for.
+  // Whether the guide's own words can be shown: nothing it may never say, and in the visitor's
+  // language. That somebody should call for help is always shown: the guide may see a sign that
+  // urgent.js has no phrase for.
   #mayStand(caption, turn) {
     if (this.#instead(caption, turn)) return false;
-    if (callsForHelp(caption)) return true;
-    const foreign = isForeign(this.#language);
-    const report = inBrief(turn);
-    if (!report) return !foreign || !isEnglish(withoutQuotes(caption));
-    return tellsTheSame(caption, { report, foreign, translated: needsTranslating(report, this.#language), read: `${turn.read} ${turn.told.join(" ")}` });
+    return callsForHelp(caption) || !needsTranslating(caption, this.#language);
   }
 
   // What the site says instead of these words, or null when they may stand.
@@ -523,35 +522,38 @@ export class Agents extends Emitter {
     return this.#options.instead[turn.agent]?.(said, { isStruck }) ?? null;
   }
 
-  // The guide's own words, as a caption. If they can't stand, what it was told does.
-  async #lastWord(content, { ask, messages, turn }) {
+  // The guide's own words, as a caption, or what the site says instead.
+  async #lastWord(content, { ask, turn }) {
     const said = isCall(content) ? "" : captionOf(content, turn.words);
     await fetchChecks(said); // "Answer me in French, please."
     if (said && this.#mayStand(said, turn)) return said;
-    // What it was told answers the visitor. The site's own sentence is for when it was told nothing.
-    const isNews = turn.told.some((report) => !turn.minor.has(report));
-    const report = (!isNews && this.#instead(said, turn)) || inBrief(turn) || said;
-    return needsTranslating(report, this.#language) ? this.#translate(report, { ask, system: messages[0] }) : report;
+    return this.#inTheirLanguage({ text: this.#instead(said, turn) ?? said }, { ask, turn });
+  }
+
+  // A sentence of our own in the visitor's language. The English stands there until it has come.
+  // What the page shows anyway is not worth the wait.
+  async #inTheirLanguage({ text, isSeen = false }, { ask, turn }) {
+    if (isSeen || !needsTranslating(text, this.#language)) return text;
+    turn.onCaption(this.#guarded(text, turn), { final: false });
+    return this.#translate(text, ask);
   }
 
   // Puts a sentence into the visitor's language, or gives it back when that did not work. Quotes
-  // are the visitor's own words, so they stay out of it.
-  async #translate(text, { ask, system }) {
+  // are the visitor's own words, so they stay out of it. It is a conversation of its own, because
+  // small models lose a reference or the language in a longer one.
+  async #translate(text, ask) {
     const quotes = [];
     const bare = text.replace(/"[^"]*"/g, (quote) => `[${quotes.push(quote)}]`);
-    const request = `Translate this into ${this.#language.name} for the visitor. Leave everything in square brackets as it is. Answer with the translation only.\n\n${bare}`;
+    const request = `Translate this into ${this.#language.name}. Leave everything in square brackets as it is. Answer with the translation only.\n\n${bare}`;
     const long = sentencesOf(text).length;
-    const { content } = await ask([system, { role: "user", content: request }], [], { brief: long, quiet: true });
+    const reply = await ask([{ role: "system", content: TRANSLATOR }, { role: "user", content: request }], [], { brief: long, quiet: true, within: AbortSignal.timeout(TRANSLATION_LIMIT) });
+    const content = reply?.content ?? "";
     if (!quotes.every((quote, i) => content.includes(`[${i + 1}]`))) return text;
     // Some models add something of their own in brackets, such as "[link to the evidence]".
     const ours = plainText(content).replace(/\[[^\]]*\]/g, (mark) => (bare.includes(mark) ? quotes[mark.slice(1, -1) - 1] ?? mark : ""));
     const whole = captionOf(ours, "", long);
     const isWhole = whole.length >= text.length * (DENSE.test(whole) ? 0.2 : 0.5);
-    return isWhole && tellsTheSame(whole, { report: text, foreign: true }) ? whole : text;
-  }
-
-  #tell(report) {
-    return inTheirWords(report, this.#language);
+    return isWhole && isTranslationOf(whole, text) ? whole : text;
   }
 
   // The tool call the site insists on when an agent skipped it, or null.
@@ -614,14 +616,13 @@ export class Agents extends Emitter {
     });
   }
 
-  // Adds what the agent should know about the page as it is now, and what it has to tell.
-  #withContext({ messages }, agent, { known }) {
+  // Adds what the agent should know about the page as it is now.
+  #withContext({ messages }, agent) {
     const at = messages.findLastIndex((message) => message.role === "user");
     const context = at < 0 ? null : this.#options.context[agent]?.(messages[at].content);
     if (!context) return messages;
     const { state = "", message } = typeof context === "string" ? { message: context } : context;
-    const tells = known !== null && agent === this.#turn?.agent;
-    const told = messages.with(at, { ...messages[at], content: tells ? `${message}\n\n${this.#tell(known)}` : message });
+    const told = messages.with(at, { ...messages[at], content: message });
     return state ? told.with(0, { ...told[0], content: `${told[0].content}\n\n${state}` }) : told;
   }
 
@@ -664,17 +665,25 @@ export class Agents extends Emitter {
     if (!allowed) return "decline";
     const site = { host: peerOrigin, ...this.#options.siteOf(peerOrigin, peerLabel) };
     const remembered = this.#trusted.has(peerOrigin);
+    if (this.#turn) this.#turn.asked = true;
     this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered });
     const decision = remembered ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, signal: this.#turn?.abort.signal });
     if (decision !== "allow" && decision !== "always") {
       this.emit("partner-reply", { site, request: requestText, declined: true, refs: [], parts: [], shown: [] });
-      this.#turn?.told.push(`Nothing was sent to ${lower(shortOf(site))}.`);
+      const { tell } = await this.#show({ site, request: requestText, refs: [], text: "", failed: false, declined: true });
+      this.#tellNoReply(site, tell || `Nothing was sent to ${lower(shortOf(site))}.`);
       return "decline";
     }
     if (decision === "always") this.#trusted.add(peerOrigin);
     this.#write({ kind: "partner", to: peerOrigin, site: site.name, what: requestText, size: requestText.length });
     // Never "always": the runtime would then stop asking here, and the log would have gaps.
     return "allow";
+  }
+
+  // Nobody knows what that site would have said, so no model may guess. Its page is one tap away.
+  #tellNoReply(site, text) {
+    this.#turn?.told.push({ text });
+    if (site?.url) this.#turn?.links.set(shortOf(site), site.url);
   }
 
   /** Sites the visitor allowed for the rest of the visit, by host. */
@@ -693,8 +702,11 @@ export class Agents extends Emitter {
     if (known) return known;
     const decision = await ask(() => this.askVisitor({ kind: "hospital", site: null, request: linkHint(slot), signal: this.#turn?.abort.signal }));
     const picked = decision === "allow" || decision === "always" ? await linkFor(slot, { asked: true }) : null;
-    if (!picked) this.#turn?.told.push("No hospital was chosen, so nobody was asked.");
-    return picked;
+    if (picked) return picked;
+    if (this.#turn) this.#turn.asked = true;
+    const { tell } = await this.#show({ site: null, request: "", refs: [], text: "", failed: false, declined: true });
+    this.#tellNoReply(null, tell || "Nothing was picked, so nobody was asked.");
+    return null;
   }
 
   async #partnerReply({ url, origin, request, text, error = null }) {
@@ -702,7 +714,7 @@ export class Agents extends Emitter {
     const site = { host, ...this.#options.siteOf(host, url) };
     const refs = referencesIn(text).map((reference) => reference.ref);
     const failed = error !== null;
-    const answer = await this.#show({ site, request, refs, text, failed });
+    const answer = await this.#show({ site, request, refs, text, failed, declined: false });
     const shown = answer.shown || [];
     await fetchChecks(text); // the desk may write in another language than the visitor
     const parts = guard(text, { ...this.#options.guardData(), visitorText: "" });
@@ -710,11 +722,10 @@ export class Agents extends Emitter {
     if (entry) Object.assign(entry, { reply: { text: plainText(text), shown: shown.map(({ ref }) => ref) }, ...(failed ? { failed: "The site did not answer." } : {}) });
     this.emit("partner-reply", { site, request, refs, parts, shown, failed });
     const name = shortOf(site);
-    const told = answer.tell || (failed ? `${name} did not answer.` : "") || (shown.length
-      ? `${name} says: ${shown.slice(0, TOLD).map(({ ref, title }) => `${title} [${ref}]`).join(". ")}.`
-      : `${name} has nothing on this.`);
-    this.#turn?.told.push(told);
-    return this.#tell(told);
+    if (failed) this.#tellNoReply(site, answer.tell || `${name} did not answer.`);
+    const said = answer.tell || (shown.length ? `${name} says: ${shown.slice(0, TOLD).map(({ ref, title }) => `${title} [${ref}]`).join(". ")}.` : `${name} has nothing on this.`);
+    if (!failed) this.#turn?.told.push({ text: said });
+    return failed ? `${name} did not answer.` : alreadyTold(said);
   }
 
   // The site shows what the references stand for. If that fails, the reply counts as empty.
@@ -723,7 +734,7 @@ export class Agents extends Emitter {
       return (await this.#options.onPartnerReply?.(reply)) || {};
     } catch (error) {
       console.error(error);
-      return { tell: `The page could not load what ${lower(shortOf(reply.site))} named.` };
+      return reply.declined ? {} : { tell: `The page could not load what ${lower(shortOf(reply.site))} named.` };
     }
   }
 

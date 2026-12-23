@@ -47,6 +47,9 @@ export default {
   notUsed: (place) => `As respostas das pessoas operadas em ${place} não são usadas para isto, porque algo correu mal quando foram registadas.`,
   unreadable: "Neste momento não é possível ler os números desse hospital. Tente de novo daqui a pouco.",
   noneReadable: "Neste momento não é possível ler nenhum número. Tente de novo daqui a pouco.",
+  notSent: (site) => `Não foi enviado nada, por isso não sei o que esse site diria. Pode voltar a perguntar-me ou abrir a página dele: ${site}.`,
+  noAnswer: (site) => `Esse site não respondeu, por isso não sei o que diria. Tente de novo daqui a pouco ou abra a página dele: ${site}.`,
+  noHospital: "Não escolheu nenhum hospital, por isso não se perguntou a ninguém. Volte a perguntar-me quando quiser escolher um.",
 
   helpNow: "Se alguém está em perigo agora, ligue para o 999 (fora do Reino Unido, para o seu número de emergência), ou para o 111 se não tiver a certeza. Se precisa de falar com alguém, ligue para os Samaritans, 116 123, grátis, dia e noite.",
   whatThisIs: "Esta página mostra como correu com pessoas em Inglaterra que receberam uma anca ou um joelho novo. Diga-me o que quer voltar a conseguir fazer, e veja quantas em 100 pessoas em situação parecida o conseguiam.",

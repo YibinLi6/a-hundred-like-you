@@ -10,9 +10,12 @@ const LETTERS = { evidence: "E", recovery: "H" };
 const MOST_CARDS = 4;
 const MOST_FIGURES = 2;
 
-/** Shows what a reply stands for. Returns { shown: [{ ref, title }], tell } as in Agents. */
-export async function showReply(visit, { site, request, refs, text, failed }) {
-  if (failed) return {};
+/** Shows what a reply stands for, or says why there is none. Returns { shown: [{ ref, title }], tell } as in Agents. */
+export async function showReply(visit, { site, request, refs, text, failed, declined }) {
+  const say = sentencesIn(visit.finder.language);
+  if (!site) return { tell: say.noHospital };
+  if (declined) return { tell: say.notSent(site.short) };
+  if (failed) return { tell: say.noAnswer(site.short) };
   return site.kind === "hospital" ? showFigures(visit, site, { request, refs }) : showCards(visit, site, { refs, text });
 }
 

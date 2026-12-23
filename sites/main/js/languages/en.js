@@ -25,6 +25,9 @@ export default {
   notUsed: (place) => `The answers of people operated on at ${place} are not used for this, because something went wrong when they were recorded.`,
   unreadable: "The figures of that hospital could not be read just now. Please try again in a moment.",
   noneReadable: "None of the desks can be reached right now. Please try again in a moment.",
+  notSent: (site) => `Nothing was sent to ${site.replace(/^The /, "the ")}, so I don't know what it would say. You can ask me again, or open its page yourself.`,
+  noAnswer: (site) => `${site} did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself.`,
+  noHospital: "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.",
 
   helpNow: "If anyone is in danger right now, call 999 (outside the UK, your own emergency number), or 111 if you are not sure. If you need someone to talk to, call Samaritans on 116 123, free, day and night.",
   whatThisIs: "This page shows how it went for people in England who had a new hip or knee. Tell me what you want to be able to do again, and see how many of 100 people like you could.",

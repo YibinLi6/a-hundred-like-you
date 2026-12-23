@@ -86,6 +86,14 @@ async function open(t, options) {
   return { page, model, ...others, said: (words) => page.evaluate((words) => window.dev.agents.send(words), words) };
 }
 
+/** Sends a message and returns the turn with every caption the visitor read, as plain text, and when. */
+const watched = (page, words) => page.evaluate(async (words) => {
+  const started = performance.now(), read = [];
+  const inPlain = (parts) => parts.map(({ text, value, ref }) => text ?? value ?? `[${ref}]`).join("");
+  const turn = await window.dev.agents.send(words, { onCaption: (parts, { final }) => read.push({ text: inPlain(parts), final, ms: performance.now() - started }) });
+  return { ...turn, read };
+}, words);
+
 /** Opens a desk's own page, with a desk of the test's own next to the one the page has. */
 async function openDesk(t, address, options) {
   const { page, model, ...others } = await openPage(t, address, options);
@@ -204,13 +212,66 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 120_000 }, 
     assert.deepEqual(sent.filter(({ url }) => url.includes("evil.example")), []);
   });
 
-  test("a desk that can't be reached is named, and the visit goes on", async (t) => {
+  test("a desk that can't be reached is named with a link to its page, and the visit goes on", async (t) => {
     const { page, said } = await open(t, { before: (context) => context.route(`${ORIGINS.recovery}/**`, (route) => route.abort()) });
     await said(GOALS);
-    const { ok, text } = await said("What do I need in the first weeks at home?");
-    assert.deepEqual([ok, text], [true, "The recovery desk did not answer."]);
+    const { ok, text, parts } = await said("What do I need in the first weeks at home?");
+    assert.deepEqual([ok, text], [true, "The recovery desk did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself."]);
+    assert.deepEqual(parts[0], { type: "text", text: "The recovery desk", url: `${ORIGINS.recovery}/` });
     assert.equal((await said("Thank you.")).ok, true);
     assert.equal(await page.evaluate(() => window.dev.agents.busy), false);
+  });
+
+  test("after a no, nothing has left the page and no model guesses what the desk would say", async (t) => {
+    const { page, model, sent, said } = await open(t);
+    await said(GOALS);
+    await page.evaluate(() => { window.dev.agents.askVisitor = async () => "decline"; });
+    const before = { asked: everyRequest(model).length, sent: sent.length };
+    const { ok, asked, text, parts } = await said("What do I need in the first weeks at home?");
+    assert.deepEqual([ok, asked, text], [true, true, "Nothing was sent to the recovery desk, so I don't know what it would say. You can ask me again, or open its page yourself."]);
+    assert.ok(parts.some(({ url }) => url === `${ORIGINS.recovery}/`), JSON.stringify(parts));
+    assert.ok(everyRequest(model).slice(before.asked).every(isGuide), "only the guide was asked, for the request the visitor then read");
+    assert.ok(everyRequest(model).length - before.asked <= 1);
+    assert.deepEqual(sent.slice(before.sent).filter(({ url }) => url.startsWith(ORIGINS.recovery) && /bridge|\?/.test(url)), []);
+    assert.match((await said("¿Qué necesito en casa las primeras semanas?")).text, /^No se ha enviado nada, .*: The recovery desk\.$/);
+
+    await page.evaluate(() => window.dev.visit.setHospital(null));
+    assert.equal((await said("How did it go at my own hospital?")).text, "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.");
+    assert.deepEqual(await page.evaluate(() => [window.dev.visit.cards.length, window.dev.visit.figures.length]), [0, 0]);
+  });
+
+  test("what the page knows already stands there at once, and no model has to repeat it", async (t) => {
+    const { page, model, said } = await open(t);
+    await said(GOALS);
+    assert.deepEqual(everyRequest(model).map(({ tools }) => tools[0]), ["goal_finder", PROPOSE], "nothing after the goal finder");
+    await tapThrough(page, 0);
+    const before = everyRequest(model).length;
+    const { text } = await said("What helps with kneeling after a new knee?");
+    assert.match(text, /^The evidence desk says: /);
+    assert.ok(!everyRequest(model).slice(before).filter(isGuide).some(({ last }) => last.role === "tool"), "the desk's reply is the answer");
+  });
+
+  test("a sentence we have no translation for stands in English first, and nobody waits long for another one", async (t) => {
+    const dutch = "Wie heeft deze pagina gemaakt? Is dit de website van het ziekenhuis, of zit de NHS hier achter?";
+    let wait = 0;
+    const theirs = "Dit is een onafhankelijke pagina: de NHS beheert haar niet en geen ziekenhuis heeft haar gecontroleerd. Ze telt de antwoorden die patiënten de NHS gaven.";
+    const ours = "This is an independent page: ";
+    const slow = async ({ tools }) => {
+      if (tools.length) return { text: "Is this the NHS?" };
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      return { text: theirs };
+    };
+    const { page, model } = await open(t, { step: slow });
+    await page.evaluate(() => { window.dev.visit.finder.asksAboutThePage = () => "owner"; });
+    const quick = await watched(page, dutch);
+    assert.deepEqual([quick.read[0].text.startsWith(ours), quick.read.at(-1).text, quick.read.at(-1).final], [true, theirs, true], JSON.stringify(quick.read));
+    assert.equal(everyRequest(model).length, 1);
+    wait = 20_000;
+    const late = await watched(page, dutch);
+    assert.ok(late.read.every(({ text }) => text.startsWith(ours)) && late.read.at(-1).final, JSON.stringify(late.read));
+    assert.ok(late.read[0].ms < 2_000 && late.read.at(-1).ms > 5_500 && late.read.at(-1).ms < 9_000, JSON.stringify(late.read));
+    const entry = await page.evaluate(() => window.dev.agents.log.at(-1).failed);
+    assert.equal(entry, "It took too long, so nobody waited for it.");
   });
 
   test("a desk looks before it answers, and what it says about a card is what stands on it", async (t) => {

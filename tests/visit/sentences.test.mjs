@@ -10,7 +10,7 @@ const { guard, plainText } = await load("shared/guard/guard.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const { captionOf, sentencesOf } = await load("shared/agents/caption.js");
 const { languageOf } = await load("shared/agents/language.js");
-const { tellsTheSame } = await load("shared/agents/retelling.js");
+const { isTranslationOf } = await load("shared/agents/translation.js");
 const { callsForHelp } = await load("shared/agents/urgent.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { shortName } = await load("sites/main/js/hospital-names.js");
@@ -61,7 +61,6 @@ for (const code of LANGUAGES) {
         assert.doesNotMatch(plainText(text), /undefined|null|\bNaN\b/, text);
         assert.ok(plainText(text).length <= 400, text);
         assert.ok(sentencesOf(text).length <= 2, text);
-        assert.equal(tellsTheSame(text, { report: text, read: text }), true, text);
       }
       const closest = say.closestTo(question);
       assert.deepEqual(wrongIn(closest), [], closest);
@@ -100,8 +99,20 @@ for (const code of LANGUAGES) {
     assert.match(say.whatWasHeard([long], []), /"I want to walk with my dog along the river to the old mill…"/);
   });
 
-  if (code !== "en") test(`${code}: not the English sentence by mistake`, () => {
-    for (const question of catalogue.questions) assert.notEqual(say.figureOf(question), english.figureOf(question), question.id);
+  test(`${code}: names the site that was not asked or did not answer`, () => {
+    for (const site of ["The recovery desk", "The desk for Epsom"]) {
+      for (const text of [say.notSent(site), say.noAnswer(site)]) {
+        assert.ok(text.toLowerCase().includes(site.toLowerCase()), text);
+        assert.deepEqual(wrongIn(text), [], text);
+        assert.equal(captionOf(text), text);
+      }
+    }
+  });
+
+  if (code !== "en") test(`${code}: right translations of the English sentences`, () => {
+    for (const question of catalogue.questions) {
+      for (const [ours, model] of figures(say, question).map((text, i) => [text, figures(english, question)[i]])) assert.ok(isTranslationOf(ours, model), `${ours} | ${model}`);
+    }
   });
 }
 
