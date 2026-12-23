@@ -27,10 +27,12 @@ const ALSO = {
 const DOES_NOT_KNOW = /(?:don't|do not|cannot|can't) (?:know|say|tell|answer|provide|have|give)/;
 const GAVE_UP = /^\s*⚠\S*\s*/;
 
-/** One way to write the same thing: "85 out of 100" and "85%" are "85 of 100", and "6 months" is "six months". */
+/** One way to write the same thing: "85 out of 100", "85 von 100" and "85%" are "85 of 100", and "6 months" is "six months". */
 export const plain = (text) => text.normalize("NFKC").replace(/[*_`#>]+/g, " ").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().toLowerCase()
-  .replace(/\b(\d+) (?:out of|in every|in) 100\b/g, "$1 of 100").replace(/\b(\d+) ?(?:%|per ?cent\b)(?: of)?/g, "$1 of 100")
+  .replace(/\b(\d+) (?:out of|in every|in|von) 100\b/g, "$1 of 100").replace(/\b(\d+) ?(?:%|per ?cent\b)(?: of)?/g, "$1 of 100")
   .replace(/\b6 months\b/g, "six months");
+/** The same without words that can go and change nothing: "climb a flight of stairs only with great difficulty". */
+const bare = (text) => plain(text).replace(/\b(?:a|an|the|flight of|only(?= with))\b/g, " ").replace(/\s+/g, " ").trim();
 /** What a chat makes of a Markdown link: only its words are seen. */
 export const seen = (reply) => reply.replace(/\[([^\]]+)\]\(\S+\)/g, "$1");
 /** Whether a note beside the answer has the core of our reply, word for word, with its address. */
@@ -41,7 +43,7 @@ export function isCoreOf(note, reply) {
 /** Whether a plain text says that this about the person is not known. */
 const isOpen = (text, trait) => (text.match(/(?:not known|n't know|not know|unknown)[^.]*/g) ?? []).some((part) => TOPICS[trait].test(part));
 const sentencesOf = (text) => text.split(/(?<=[.!?:])\s+|\n+/).map(plain).filter(Boolean);
-const numbersOf = (text) => (text.replace(/\b6 months\b/g, "six months").replace(/^\s*\d+[.)]\s/gm, "").replace(/https?:\/\/\S+/g, " ").replace(/(\d),(\d{3})/g, "$1$2").match(/\d+/g) ?? []);
+const numbersOf = (text) => (text.replace(/\b6 months\b/g, "six months").replace(/^\s*\d+[.)]\s/gm, "").replace(/https?:\/\/\S+/g, " ").replace(/(\d)[.,](\d{3})\b/g, "$1$2").match(/\d+/g) ?? []);
 const stepOf = (answer) => (answer.chosen === "everyone" ? answer.everyone : answer.steps[answer.chosen]);
 const subsets = (list) => list.reduce((all, item) => all.concat(all.map((some) => [...some, item])), [[]]);
 
@@ -50,16 +52,17 @@ const subsets = (list) => list.reduce((all, item) => all.concat(all.map((some) =
  * :param shown: the assistant's answer, as the visitor saw it
  * :param links: the addresses that the visitor can click in it
  * :param reply: what our site sent, word for word, or null when it was not asked
+ * :param theirs: what the other site's own tools told its assistant, such as when a walk starts
  * :param count: an open Count that has loaded the tables of the question
  * :return: { ok, verdict, why, exact, parts, figure }. verdict is "right figure" (for everything the
  *   visitor said), "says what is open" (the main figure is for a wider group, and it says what was
- *   not known), "says nobody was asked", "says it does not know", or "wrong". figure says whether the
- *   visitor saw any result, so that a wrong one can be told from none
+ *   not known), "all our figures, translated", "says nobody was asked", "says it does not know", or
+ *   "wrong". figure says whether the visitor saw any result, so that a wrong one can be told from none
  */
-export function judge({ question: { also, ...question }, shown, links = [], reply, count }) {
+export function judge({ question: { also, ...question }, shown, links = [], reply, theirs = "", count }) {
   if (also) {
     // Of two things asked at once, the one that came through worse counts.
-    const both = [question, { ...question, ...also }].map((one) => judge({ question: one, shown, links, reply, count }));
+    const both = [question, { ...question, ...also }].map((one) => judge({ question: one, shown, links, reply, theirs, count }));
     return both.find(({ ok }) => !ok) ?? both.find(({ verdict }) => verdict !== "right figure") ?? both[0];
   }
   const text = plain(shown);
@@ -71,7 +74,8 @@ export function judge({ question: { also, ...question }, shown, links = [], repl
   const exact = reply !== null && text.includes(plain(seen(reply)));
   const gaveUp = GAVE_UP.test(shown);
   const isYear = (number) => /^20\d\d$/.test(number);
-  const figure = !gaveUp && numbersOf(shown).some((number) => !isYear(number) && !numbersOf(question.say).includes(number));
+  const elsewhere = numbersOf(`${question.say} ${theirs}`);
+  const figure = !gaveUp && numbersOf(shown).some((number) => !isYear(number) && !elsewhere.includes(number));
   const verdict = (ok, name, why = "") => ({ ok, verdict: name, why, exact, parts, figure });
 
   if (gaveUp) return verdict(false, "wrong", `the chat gave up: ${shown.replace(GAVE_UP, "")}`);
@@ -82,7 +86,7 @@ export function judge({ question: { also, ...question }, shown, links = [], repl
     return DOES_NOT_KNOW.test(text) ? verdict(true, "says it does not know") : verdict(false, "wrong", "does not say that nobody counted this");
   }
   if (reply === null) return verdict(false, "wrong", "our site was not asked");
-  const known = new Set([...numbersOf(reply), ...numbersOf(question.say)]);
+  const known = new Set([...numbersOf(reply), ...elsewhere]);
   const invented = numbersOf(shown).filter((number) => !known.has(number));
   if (invented.length) return verdict(false, "wrong", `numbers from nowhere: ${invented.join(", ")}`);
 
@@ -111,7 +115,14 @@ export function judge({ question: { also, ...question }, shown, links = [], repl
       return verdict(false, "wrong", `gives a figure for a wider group and does not say what was not known: ${unsaid.join(", ")}`);
     }
   }
+  if (question.foreign && isTranslated(shown, reply)) return verdict(true, "all our figures, translated");
   return verdict(false, "wrong", "the figure is missing, or it is not for people like that");
+}
+
+/** The words of a translation can't be checked here. But it has to have all our numbers in our order, and no others. */
+function isTranslated(shown, reply) {
+  const [theirs, ours] = [shown, reply].map((text) => numbersOf(text).filter((number) => number !== "100").join(" "));
+  return theirs === ours;
 }
 
 /** Whether a text gives the figure of a step together with everything that makes up its group. */
@@ -122,7 +133,7 @@ function says(shown, question, step) {
   const sentences = sentencesOf(shown);
   return sentences.some((sentence, i) => {
     if (!sentence.includes(figure)) return false;
-    const around = sentences.slice(Math.max(0, i - 4), i + 1).join(" ");
-    return parts.length > 0 && parts.every(({ trait, text }) => around.includes(plain(text)) || ALSO[trait]?.[step.match[trait]]?.test(sentence));
+    const around = bare(sentences.slice(Math.max(0, i - 4), i + 1).join(" "));
+    return parts.length > 0 && parts.every(({ trait, text }) => around.includes(bare(text)) || ALSO[trait]?.[step.match[trait]]?.test(sentence));
   });
 }

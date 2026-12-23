@@ -2,19 +2,18 @@
   "Qwen 3.5 4B": {
     "when": "2026-12-23",
     "asked": 60,
-    "right": 60,
-    "forEverythingSaid": 54,
-    "wrongWithFigure": 0,
-    "repeatedByThem": 58,
-    "noted": 60,
+    "right": 59,
+    "forEverythingSaid": 47,
+    "repeatedByThem": 54,
+    "noted": 58,
     "tokens": {
       "theirs": [
-        1978,
-        257
+        2008,
+        263
       ],
       "ours": [
-        1210,
-        260
+        1218,
+        267
       ]
     }
   },
@@ -23,7 +22,6 @@
     "asked": 20,
     "right": 1,
     "forEverythingSaid": 0,
-    "wrongWithFigure": 0,
     "repeatedByThem": 0,
     "noted": 6,
     "tokens": {
