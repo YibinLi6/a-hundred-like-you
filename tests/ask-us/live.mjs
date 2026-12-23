@@ -18,8 +18,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { Count } from "../../shared/count/count.js";
+import { openSites } from "../sites.mjs";
 import { ask, noteModelCalls, openCaller } from "./helpers/caller.mjs";
-import { openBrowser, openExample, openOurs } from "./helpers/world.mjs";
+import { openBrowser, openExample } from "./helpers/world.mjs";
 import { isCoreOf, judge, plain, seen } from "./judge.mjs";
 import { idsOf, QUESTIONS } from "./questions.mjs";
 
@@ -134,8 +135,8 @@ async function save(name, counts) {
   await writeFile(file, `${JSON.stringify(saved, null, 2)}\n`);
 }
 
-const ours = options.ask ? null : await openOurs();
-const address = new URL(options.ask ?? ours.main).origin;
+const ours = options.ask ? null : await openSites();
+const address = new URL(options.ask ?? ours.origins.main).origin;
 let example, browser, code = 0;
 try {
   example = await openExample({ ask: address, router: options.url, model: options.model });
