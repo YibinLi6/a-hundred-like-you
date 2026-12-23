@@ -38,7 +38,7 @@ main:focus, #cards:focus { outline: none; }
 .advice figure { height: auto; }
 .card figcaption { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: baseline; padding-bottom: .75rem; }
 .card figcaption b { text-wrap: balance; }
-.people canvas { width: calc(100% + 80px); height: 100%; margin: 0 -40px; }
+.people canvas { height: 100%; } /* people.js makes it wider than its place, for knees and hands at both ends */
 .card .people { flex: 1; min-height: 0; }
 /* A large crowd and the line it stands on go over the whole window. */
 .many .people, .many::before { margin-inline: calc(var(--side) * -1); }
@@ -80,18 +80,19 @@ main:focus, #cards:focus { outline: none; }
 
 /* On paper: the cards about the chosen goal, dark on white, and nothing to press. */
 @media print {
-  @page { margin: 12mm 14mm; }
-  :root { --ground: #FFF; --side: 0px; }
+  @page { margin: 12mm 4mm; }
+  :root { --ground: #FFF; --side: 10mm; } /* the ends of a crowd reach into it */
   html { font-size: 13px; }
   .skip, .top button, .goals label:not(:has(:checked)), #guide, .ways { display: none !important; }
   .goals :checked + span { padding: 0; background: none; color: inherit; }
   .card { break-inside: avoid; padding-bottom: 2rem; }
   .card .people { height: auto !important; }
+  .many .people, .many::before { margin-inline: 0; }
   .card::before { margin-bottom: .9rem; }
   .card header p { margin-top: .6rem; }
   .card dl { display: grid; grid-template: "who limits" auto "ask limits" 1fr "source source" auto / minmax(0, 1fr) minmax(0, 1fr); gap: .6rem 2.5rem; margin-top: .75rem; }
   .card dl > * { margin: 0 !important; }
   .card .source { display: flex; }
-  .people canvas { width: 100%; height: auto; margin: 0; }
+  .people canvas { height: auto; }
 }
 @media (forced-colors: active) { .goals :checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

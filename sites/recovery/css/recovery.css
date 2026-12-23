@@ -101,7 +101,7 @@ details li { padding: .3rem 0; }
   .call p { padding: 0 var(--side) .75rem; font-size: 1.1875rem; }
   .call .at-once { position: sticky; top: 0; z-index: 10; display: flex; align-items: baseline; gap: 0 1.25rem; padding-block: 0; border-bottom: var(--line) solid #14121F; }
   .call .at-once + p { padding-top: .9rem; }
-  .at-once b { margin-inline-end: auto; font-size: 1.375rem; }
+  .at-once b { margin-inline-end: auto; padding-block: .35rem; font-size: 1.375rem; }
   .at-once a, .at-once .back { display: block; padding: 1.05rem 0; font-weight: 600; }
 }
 @media (max-width: 62rem) {
@@ -120,6 +120,8 @@ details li { padding: .3rem 0; }
   .lists, .signs { display: block; }
   .signs + .signs { margin-top: 3.5rem; }
 }
+/* When a phone enlarges the page to 150%, the two links get a line of their own. */
+@media (max-width: 18rem) { .call .at-once { flex-wrap: wrap; padding-top: .35rem; } }
 @media (scripting: none) { #guide, #ai { display: none; } }
 
 /* On paper: dark on white, the signs on a page of their own, and nothing to press. */

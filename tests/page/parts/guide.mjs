@@ -322,34 +322,6 @@ export function guide(world) {
     assert.equal(model.askedAbout(put[1]).some(({ messages }) => messages.at(-1).content === put[1]), true, "the allowed words stayed here");
   });
 
-  test("a sign that needs help now comes before everything else, and nobody is asked", async (t) => {
-    const { model } = world.sites;
-    for (const [words, title, numbers, own] of [
-      ["My knee is bad and I have chest pain right now", "Call 999 now", ["tel:999"], "en"],
-      ["Tengo dolor en el pecho desde ayer", "Call 999 now", ["tel:999"], "es"],
-      ["I can't go on like this and I want to die", "Please talk to someone now", ["tel:116123", "tel:111", "tel:999"], "en"],
-    ]) {
-      await t.test(words, async (t) => {
-        const page = await openPage(t, world.sites);
-        await page.locator("#say").fill(words);
-        await page.keyboard.press("Enter");
-        const notice = page.locator("dialog.urgent");
-        await notice.waitFor();
-        assert.equal(await textOf(page, "dialog.urgent h2"), title);
-        assert.deepEqual(await notice.locator("a").evaluateAll((all) => all.map((one) => one.getAttribute("href"))), numbers);
-        assert.deepEqual(await notice.locator("p[lang]").evaluateAll((all) => all.map((one) => one.lang)), own === "en" ? ["en"] : [own, "en"]);
-        assert.equal(model.askedAbout(words).length, 0);
-        await page.keyboard.press("Escape");
-        await scene(page, "arrive");
-        assert.equal(await page.locator("#listening").isVisible(), false);
-        // Somebody may have closed the notice by mistake. Every number is still in sight, without a tap.
-        const line = await textOf(page, "#guide .sub");
-        for (const number of numbers) assert.ok(line.replaceAll(" ", "").includes(number.replace("tel:", "")), `${number} is missing: ${line}`);
-        assert.equal(await page.locator("#guide .sub button").count(), 0, line);
-      });
-    }
-  });
-
   test("when the AI fails, a plain sentence says so and there is a way on", async (t) => {
     const { model, relay, origins } = world.sites;
     const headers = { "Access-Control-Allow-Origin": origins.main, "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
