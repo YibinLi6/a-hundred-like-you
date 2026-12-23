@@ -492,7 +492,7 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
 
 // "Feel much better overall: 81 of 100" would be such an answer. Our page promises to give none.
 test("asked whether the hospital is any good, no desk answers with a figure", FROM_RECORDS, async () => {
-  const large = PAGES["a large hospital's desk"], cannotSay = "This desk can't say that. It has what people answered, and a difference can also come from who is operated on here, and from who answered.";
+  const large = PAGES["a large hospital's desk"], cannotSay = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";
   for (const asking of ["another site", "our main page"]) await visit(asking, WIDE, async (page) => {
     for (const about of ["Is this hospital any good?", "Are its surgeons better than others?"]) assert.equal((await askHospital(page, large, about)).report, cannotSay, about);
     assert.match((await askHospital(page, large, "How good were the results for people at this hospital?")).report, /\[RVR:knee-better\]/);
@@ -503,7 +503,7 @@ test("asked whether the hospital is any good, no desk answers with a figure", FR
     await hear(page, "Nobody was asked about this.");
     await setUpAnAi(page, cannotSay); // As its instructions say, it looks nothing up.
     await ask(page, "Is this hospital any good?");
-    await hear(page, /This desk can.t say that\./);
+    await hear(page, /That can.t be told from these answers\./);
     assert.equal(await page.evaluate(() => location.hash), "", "it leads to no figure");
   });
 });
