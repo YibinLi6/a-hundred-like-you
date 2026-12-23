@@ -45,7 +45,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
     sheet.close();
   };
   const button = (label, chosen, look = "btn line") => el("button", { class: look, type: "button", onClick: () => decide(chosen) }, label);
-  const party = ([name, whose, address]) => el("p", {}, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)]);
+  const party = ([name, whose, address], more) => el("p", {}, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)], more && [el("br"), more]);
 
   function draw({ kind, site, request, title, why }) {
     const partner = kind === "partner";
@@ -59,7 +59,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
         ? el("div", { class: "handover" },
           el("div", { class: "from" }, giver(), party(say.from)),
           el("div", { class: "slip" }, words, el("p", { class: "t-lead" }, say.only)),
-          el("div", { class: "to" }, taker(), party(say.to(site)), site.guessed && button(say.another, "another", "words")))
+          el("div", { class: "to" }, taker(), party(say.to(site), site.guessed && button(say.another, "another", "words"))))
         : words,
       el("div", { class: "row" }, partner
         ? [button(say.send, "allow", "btn"), button(say.decline, "decline"), button(say.always, "always")]
