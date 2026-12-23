@@ -20,14 +20,20 @@ const VERDICT = /\b(better|worse|best|worst|poor(ly)?|rank\w*|scor\w+|rating|out
 const said = (share) => (share <= 0 ? "Under 1" : share >= 100 ? "Over 99" : String(share));
 const grouped = (number) => number.toLocaleString("en-GB");
 
-let browser, sources, desks, regions, again;
-const when = { skip: NEEDS_DATA };
+const browser = NEEDS_DATA ? null : await openBrowser().catch(() => null);
+const when = { skip: NEEDS_DATA || (browser ? false : "needs Google Chrome") };
+let sources, desks, regions, again, opening;
 
-before(async () => {
-  if (NEEDS_DATA) return;
+before(() => (opening = open()), PATIENCE);
+after(async () => {
+  await opening.catch(() => {}); // Node doesn't wait for `before` when none of these tests is chosen, so this does.
+  await browser?.close();
+});
+
+async function open() {
+  if (when.skip) return;
   await buildSites();
   sources = await readSources();
-  browser = await openBrowser();
   desks = [];
   for (const region of sources.regions) {
     const here = sources.desks.filter((desk) => desk.region === region), folders = here.map(({ code }) => code.toLowerCase());
@@ -37,8 +43,7 @@ before(async () => {
   }
   regions = await readAll(browser, await Promise.all(sources.regions.map((region) => readPage(folderOf(region), "index.html"))), readRegion);
   again = await countAgain(sources.catalogue);
-}, PATIENCE);
-after(() => browser?.close());
+}
 
 function readDesk(document, text, texts) {
   const questions = [...document.querySelectorAll(".question")].map((node) => ({

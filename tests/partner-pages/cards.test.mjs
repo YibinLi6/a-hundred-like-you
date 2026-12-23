@@ -11,17 +11,24 @@ import { inRoot } from "../../tools/files.mjs";
 import { buildSites, NOWHERE, openBrowser, PATIENCE, readAll, readPage, readSources } from "./helpers/sites.mjs";
 
 const grouped = (number) => number.toLocaleString("en-GB");
-let browser, sources, evidence, recovery, notes;
+const browser = await openBrowser().catch(() => null);
+const when = { skip: browser ? false : "needs Google Chrome" };
+let sources, evidence, recovery, notes, opening;
 
-before(async () => {
+before(() => (opening = open()), PATIENCE);
+after(async () => {
+  await opening.catch(() => {}); // Node doesn't wait for `before` when none of these tests is chosen, so this does.
+  await browser?.close();
+});
+
+async function open() {
+  if (when.skip) return;
   await buildSites();
   sources = await readSources();
-  browser = await openBrowser();
   [evidence] = await readAll(browser, [await readPage("evidence", "index.html")], readEvidence);
   [recovery] = await readAll(browser, [await readPage("recovery", "index.html")], readRecovery);
   notes = await readAll(browser, [await readPage("evidence", "sources.html"), await readPage("recovery", "sources.html")], readNotes);
-}, PATIENCE);
-after(() => browser?.close());
+}
 
 function readEvidence(document, text, texts) {
   const cards = [...document.querySelectorAll(".card")].map((node) => ({
@@ -55,7 +62,7 @@ const LOOSE = /\d (?:to|of|out of|in|or) \d|\d (?:people|years?|months?|weeks?|d
 /** The numbers to call that some words name. */
 const callsIn = (words) => [...words.matchAll(/(?<![\d,.])(?:999|111)(?![,.]?\d)/g)].map(([number]) => number);
 
-test("each study has as many people on the page as took part", () => {
+test("each study has as many people on the page as took part", when, () => {
   assert.deepEqual(evidence.cards.map(({ ref }) => ref), sources.evidence.map(({ ref }) => ref));
   evidence.cards.forEach(({ ref, people, caption }, i) => {
     const card = sources.evidence[i];
@@ -78,12 +85,12 @@ test("each study has as many people on the page as took part", () => {
   });
 });
 
-test("no figure on a card breaks over two lines", () => {
+test("no figure on a card breaks over two lines", when, () => {
   for (const { ref, raw } of [...evidence.cards, ...recovery.cards]) assert.deepEqual(raw.match(LOOSE), null, ref);
   assert.ok(sources.evidence.some(({ says }) => says.match(LOOSE))); // the cards themselves have figures that could
 });
 
-test("each research card says whom it was tried on, what it doesn't show, and where it comes from", () => {
+test("each research card says whom it was tried on, what it doesn't show, and where it comes from", when, () => {
   evidence.cards.forEach(({ ref, words, links }, i) => {
     const card = sources.evidence[i];
     for (const part of ["title", "says", "appliesTo", "limits", "ask", "source"]) assert.ok(words.includes(card[part]), `${ref} doesn't show its ${part}`);
@@ -93,7 +100,7 @@ test("each research card says whom it was tried on, what it doesn't show, and wh
   });
 });
 
-test("the notes have a place for every card, and nothing of them gets lost", () => {
+test("the notes have a place for every card, and nothing of them gets lost", when, () => {
   notes.forEach(({ parts, words, links }, i) => {
     const name = ["evidence", "recovery"][i], text = sources.notes[name];
     const ofCards = parts.filter(({ ref }) => ref);
@@ -108,7 +115,7 @@ test("the notes have a place for every card, and nothing of them gets lost", () 
   });
 });
 
-test("the number of a card in the notes leads to that card, at the other desk too", () => {
+test("the number of a card in the notes leads to that card, at the other desk too", when, () => {
   const desks = ["evidence", "recovery"];
   notes.forEach(({ cards, notLinked }, i) => {
     const own = new Set(sources[desks[i]].map(({ ref }) => ref)), others = new Set(sources[desks[1 - i]].map(({ ref }) => ref));
@@ -135,13 +142,13 @@ test("a number in the notes that is no card stops the build", async () => {
   }
 });
 
-test("a number to call stands out on a card, and a phone can dial it", () => {
+test("a number to call stands out on a card, and a phone can dial it", when, () => {
   const named = new Map([...sources.evidence, ...sources.recovery].map(({ ref, says, limits }) => [ref, callsIn(`${says} ${limits}`)]));
   assert.ok([...named.values()].flat().length > 10);
   for (const { ref, calls } of [...evidence.cards, ...recovery.cards]) assert.deepEqual(calls.map((words) => words.slice(-3)), named.get(ref), ref);
 });
 
-test("every choice on the evidence desk leads to cards", () => {
+test("every choice on the evidence desk leads to cards", when, () => {
   assert.ok(evidence.choices.length > 10);
   for (const id of evidence.choices.filter((id) => !["all", "found"].includes(id))) {
     assert.ok(evidence.cards.some(({ classes }) => classes.includes(id)), `nothing for ${id}`);
@@ -149,7 +156,7 @@ test("every choice on the evidence desk leads to cards", () => {
   }
 });
 
-test("advice stands in the week it is for", () => {
+test("advice stands in the week it is for", when, () => {
   assert.deepEqual(recovery.stages, recovery.weeks);
   const advice = sources.recovery.filter(({ when }) => when !== "urgent");
   assert.equal(recovery.cards.length, advice.length);
@@ -161,7 +168,7 @@ test("advice stands in the week it is for", () => {
   }
 });
 
-test("every sign that needs a call is there, word for word, with its number", () => {
+test("every sign that needs a call is there, word for word, with its number", when, () => {
   const urgent = sources.recovery.filter(({ when }) => when === "urgent");
   assert.deepEqual(recovery.signs.map(({ ref }) => ref), urgent.map(({ ref }) => ref));
   recovery.signs.forEach(({ groups, notSure, title }, i) => {
@@ -174,11 +181,11 @@ test("every sign that needs a call is there, word for word, with its number", ()
   });
 });
 
-test("the recovery page begins with when to call", () => {
+test("the recovery page begins with when to call", when, () => {
   assert.match(recovery.call.first, /^Call at once if .*Call 999 .*Call 111$/);
   assert.deepEqual(recovery.call.dial, ["tel:999", "tel:111"]);
 });
 
-test("both pages keep to plain words", () => {
+test("both pages keep to plain words", when, () => {
   for (const { words } of [evidence, recovery]) assert.doesNotMatch(words, /[—!]|\bpatients?\b(?! (guide|information))/i);
 });

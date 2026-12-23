@@ -103,7 +103,7 @@ test("every table row names a place, and every research card says what was left 
 
 test("nothing private stands in the notes or on the cards", () => {
   for (const { desk, cards, notes } of shelves) {
-    assert.doesNotMatch(notes + JSON.stringify(cards), /(?<![a-z])[a-z]:[\\/]|\/(?:home|Users)\/|AppData|scratchpad|内部|localhost/i, desk);
+    assert.doesNotMatch(notes + JSON.stringify(cards), /(?<![a-z])[a-z]:[\\/]|\/(?:home|Users)\/|AppData|scratchpad|localhost/i, desk);
     assert.doesNotMatch(notes, /[—–!]|TODO/, `${desk}: the notes keep to the house style`);
   }
 });

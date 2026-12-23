@@ -14,12 +14,18 @@ import { walk } from "./parts/walk.mjs";
 
 const skip = !existsSync(inRoot("data", "raw", "knee2324.csv")) ? 'needs the source data: run "npm run data" first' : browser ? false : "needs Google Chrome";
 const world = { sites: null };
+let opening;
 
-before(async () => { if (!skip) world.sites = await openSites(); });
+before(() => (opening = open()));
 after(async () => {
+  await opening.catch(() => {}); // Node doesn't wait for `before` when none of these tests is chosen, so this does.
   await browser?.close();
   await world.sites?.close();
 });
+
+async function open() {
+  if (!skip) world.sites = await openSites();
+}
 
 // Several windows at once, but each part has its own turn.
 const part = (name, tests) => describe(name, { concurrency: 3, skip }, () => tests(world));

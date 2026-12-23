@@ -11,21 +11,23 @@ import { openBrowser, openExample, openOurs, ORIGINS } from "./helpers/world.mjs
 
 const ROUTER = "http://127.0.0.1:8449/v1"; // nothing listens there: the script answers
 const DOREEN = "Doreen is 74, has a disability and can't kneel any more. She is thinking about a new knee. How many women like her can kneel afterwards?";
-const when = { skip: NEEDS_DATA, timeout: 120_000 };
-let ours, example, browser;
+const browser = NEEDS_DATA ? null : await openBrowser().catch(() => null);
+const when = { skip: NEEDS_DATA || (browser ? false : "needs Google Chrome"), timeout: 120_000 };
+let ours, example, opening;
 
-before(async () => {
-  if (NEEDS_DATA) return;
-  ours = await openOurs();
-  example = await openExample({ ask: ours.main, router: ROUTER });
-  browser = await openBrowser();
-}, { timeout: 180_000 });
-
+before(() => (opening = open()), { timeout: 180_000 });
 after(async () => {
+  await opening.catch(() => {}); // Node doesn't wait for `before` when none of these tests is chosen, so this does.
   await browser?.close();
   await example?.close();
   await ours?.close();
 });
+
+async function open() {
+  if (when.skip) return;
+  ours = await openOurs();
+  example = await openExample({ ask: ours.main, router: ROUTER });
+}
 
 /** One visitor asks once. `asked` has every request to an address of ours: { address, method, body }. */
 async function visit(message, { script, consent } = {}) {

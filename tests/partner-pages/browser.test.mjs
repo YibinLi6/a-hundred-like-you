@@ -28,8 +28,10 @@ const MORE = {
   "another site": ["stranger", "/"],
   "our main page": ["main", "/"],
 };
+const browser = await openBrowser().catch(() => null);
+const when = { skip: browser ? false : "needs Google Chrome" };
 /** The pages of the hospitals and the regions, and our main page, can only be built from the records. */
-const FROM_RECORDS = { skip: NEEDS_DATA };
+const FROM_RECORDS = { skip: when.skip || NEEDS_DATA };
 const isRegions = (name) => PAGES[name][0].startsWith("desks-");
 const isHospitals = (name) => isRegions(name) && PAGES[name][1] !== "/";
 /** Whether a page is there to be looked at. */
@@ -37,16 +39,18 @@ const isBuilt = (name) => !NEEDS_DATA || !isRegions(name);
 /** Kilobytes that a page may load by itself, compressed and without the fonts. */
 const MOST = 200;
 
-let browser, sites;
+let sites, opening;
 
-before(async () => {
-  sites = await openSites();
-  browser = await openBrowser();
-}, PATIENCE);
+before(() => (opening = open()), PATIENCE);
 after(async () => {
+  await opening.catch(() => {}); // Node doesn't wait for `before` when none of these tests is chosen, so this does.
   await browser?.close();
   await sites?.close();
 });
+
+async function open() {
+  if (!when.skip) sites = await openSites();
+}
 
 /**
  * Opens a page, does something with it and closes it again. Errors on the way are failures.
@@ -88,7 +92,7 @@ const FINGER = { hasTouch: true, isMobile: true };
 const TOUCH = 56;
 
 for (const name of Object.keys(PAGES)) {
-  describe(name, isRegions(name) ? FROM_RECORDS : {}, () => {
+  describe(name, isRegions(name) ? FROM_RECORDS : when, () => {
     test("on a phone everything to tap is large enough", () => visit(name, PHONE, async (page) => {
       const small = await page.locator("button, .btn, summary, label, textarea, a").evaluateAll((all, touch) => all
         .filter((one) => one.checkVisibility() && !one.closest(".skip, .ears, .map") && getComputedStyle(one).display !== "inline")
@@ -206,7 +210,7 @@ function hardToRead(least) {
   return [...new Set(found)];
 }
 
-test("the first screen shows how sure anyone is, as people", async () => {
+test("the first screen shows how sure anyone is, as people", when, async () => {
   const room = (page) => page.evaluate(() => innerHeight - document.querySelector("#guide").getBoundingClientRect().height);
   await visit("the evidence desk", WIDE, async (page) => {
     const { top, bottom } = await page.locator(".card .people canvas").first().evaluate((crowd) => crowd.getBoundingClientRect().toJSON());
@@ -218,7 +222,7 @@ test("the first screen shows how sure anyone is, as people", async () => {
   }, FINGER);
 });
 
-test("a link to a research card shows all of it at once, with everyone who took part", () => visit("the evidence desk", WIDE, async (page) => {
+test("a link to a research card shows all of it at once, with everyone who took part", when, () => visit("the evidence desk", WIDE, async (page) => {
   const cut = await page.evaluate(() => [...document.querySelectorAll(".card")].map((card) => {
     location.hash = card.id;
     const [first, last, bar] = ["figure", ".source", "#guide"].map((part) => (card.querySelector(part) ?? document.querySelector(part)).getBoundingClientRect());
@@ -227,7 +231,7 @@ test("a link to a research card shows all of it at once, with everyone who took 
   assert.deepEqual(cut, []);
 }, { reducedMotion: "reduce" }));
 
-test("a card leads to our notes about it, and they lead back", () => visit("the evidence desk", PHONE, async (page) => {
+test("a card leads to our notes about it, and they lead back", when, () => visit("the evidence desk", PHONE, async (page) => {
   await page.click("#E02 a[href^=sources]");
   await page.waitForURL(/\/sources#E02$/);
   assert.match(await page.locator("section:target h2").innerText(), /^E02 /);
@@ -236,7 +240,7 @@ test("a card leads to our notes about it, and they lead back", () => visit("the 
   assert.ok(await inView(page, "#E02 h2"));
 }));
 
-test("a choice shows its cards, and a link to a card shows it in any case", () => visit("the evidence desk", WIDE, async (page) => {
+test("a choice shows its cards, and a link to a card shows it in any case", when, () => visit("the evidence desk", WIDE, async (page) => {
   const all = await shownCards(page);
   await page.locator("#sleeping").focus();
   await page.keyboard.press("Space");
@@ -247,7 +251,7 @@ test("a choice shows its cards, and a link to a card shows it in any case", () =
   assert.ok((await shownCards(page)).includes(other));
 }));
 
-test("when to call stays in view, wherever one reads", async () => {
+test("when to call stays in view, wherever one reads", when, async () => {
   for (const viewport of [WIDE, PHONE]) {
     await visit("the recovery desk", viewport, async (page) => {
       const height = await page.evaluate(() => document.scrollingElement.scrollHeight);
@@ -261,7 +265,7 @@ test("when to call stays in view, wherever one reads", async () => {
   }
 });
 
-test("a link to a stage or a card leaves all of its picture in view", async () => {
+test("a link to a stage or a card leaves all of its picture in view", when, async () => {
   for (const viewport of [WIDE, TABLET, PHONE]) {
     await visit("the recovery desk", viewport, async (page) => {
       const targets = await page.evaluate(() => [...document.querySelectorAll(".stage"), ...document.querySelectorAll(".card")].map(({ id }) => id));
@@ -277,7 +281,7 @@ test("a link to a stage or a card leaves all of its picture in view", async () =
   }
 });
 
-test("on a phone the button to call 999 is there before the signs", () => visit("the recovery desk", PHONE, async (page) => {
+test("on a phone the button to call 999 is there before the signs", when, () => visit("the recovery desk", PHONE, async (page) => {
   for (const ref of ["H01", "H02"]) {
     await page.evaluate((ref) => { location.hash = ref; }, ref);
     const { call, sign, bar } = await page.evaluate((ref) => {
@@ -288,7 +292,7 @@ test("on a phone the button to call 999 is there before the signs", () => visit(
   }
 }, { ...FINGER, reducedMotion: "reduce" }));
 
-test("in high contrast one sees what is chosen", async () => {
+test("in high contrast one sees what is chosen", when, async () => {
   for (const [name, choice] of [["the evidence desk", "#sleeping"], ["the recovery desk", "#show-hip"]]) {
     await visit(name, WIDE, async (page) => {
       await page.check(choice, { force: true });
@@ -306,7 +310,7 @@ test("in high contrast one sees what is chosen", async () => {
   }
 });
 
-test("without scripts every word is there, and the choices still work", async () => {
+test("without scripts every word is there, and the choices still work", when, async () => {
   const options = { javaScriptEnabled: false };
   await visit("the evidence desk", WIDE, async (page) => {
     await page.check("#sleeping", { force: true });
@@ -408,7 +412,7 @@ async function askDesk([desk, name, args]) {
   }
 }
 
-test("another site gets a card word for word, with its source and a link that leads to it", async () => {
+test("another site gets a card word for word, with its source and a link that leads to it", when, async () => {
   const { evidence, recovery } = await readSources();
   await visit("another site", WIDE, async (page) => {
     for (const [site, name, cards, ref] of [["recovery", "first_weeks", recovery, "H21"], ["evidence", "find_evidence", evidence, "E01"]]) {
@@ -454,7 +458,7 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
   });
 });
 
-test("without an AI the guide finds what the words are about", async () => {
+test("without an AI the guide finds what the words are about", when, async () => {
   for (const [name, words, title] of [
     ["the evidence desk", "Does anything help me to kneel after a new knee?", /kneel/i],
     ["the recovery desk", "When may I drive again?", /^Driving again/],
@@ -474,7 +478,7 @@ test("without an AI the guide finds what the words are about", async () => {
   }
 });
 
-test("a sign that needs help now is answered before anything else", async () => {
+test("a sign that needs help now is answered before anything else", when, async () => {
   for (const name of ["the evidence desk", "the recovery desk", "a large hospital's desk"].filter(isBuilt)) {
     await visit(name, PHONE, async (page) => {
       await ask(page, "My calf is swollen and it hurts");
