@@ -5,9 +5,11 @@ import { after, before, describe } from "node:test";
 import { NEEDS_DATA } from "../needs.mjs";
 import { openSites } from "./helpers/sites.mjs";
 import { browser } from "./helpers/window.mjs";
+import { answer } from "./parts/answer.mjs";
 import { down } from "./parts/down.mjs";
 import { first } from "./parts/first.mjs";
 import { guide } from "./parts/guide.mjs";
+import { how } from "./parts/how.mjs";
 import { looks } from "./parts/looks.mjs";
 import { movement } from "./parts/movement.mjs";
 import { paper } from "./parts/paper.mjs";
@@ -36,11 +38,13 @@ async function open() {
 const part = (name, tests) => describe(name, { concurrency: 3, skip }, () => tests(world));
 
 part("the first screen", first);
+part("how it works", how);
 part("movement", movement);
 part("what it looks like", looks);
 part("the AI settings", setup);
 part("the guide", guide);
 part("a visit from end to end", walk);
+part("the answer", answer);
 part("an unsure hand", twice);
 part("the forty questions", questionsOnPage);
 part("the sheet", sheet);

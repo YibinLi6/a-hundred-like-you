@@ -49,7 +49,7 @@ export class Crew {
     this.#canvas.width = Math.round(width * density); this.#canvas.height = Math.round(height * density);
     this.#canvas.style.cssText = `position: absolute; inset: 0; width: ${width}px; height: ${height}px`;
     pen.setTransform(density, 0, 0, density, 0, 0);
-    const t = smooth(progress(now, this.#start, CHANGE)), room = width * 0.315, size = Math.min(height * 0.62, room * 1.35);
+    const t = smooth(progress(now, this.#start, CHANGE)), room = width * 0.315, size = Math.min(height * 0.57, room * 1.35); // above their heads there is room for a table
     const reach = SCENES[this.#step].holds === "letter" ? size * 0.14 : 0; // what they hold out needs room on the right
     for (const place of [0, 2, 1]) this.#person(pen, place, { x: width / 2 + (place - 1) * room - reach, y: height - 8, size }, room, t);
     return now - this.#start < CHANGE;

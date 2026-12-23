@@ -2,36 +2,21 @@
   "Qwen 3.5 4B": {
     "when": "2026-12-23",
     "asked": 60,
-    "right": 59,
-    "forEverythingSaid": 47,
-    "repeatedByThem": 54,
-    "noted": 58,
+    "toldTooMuch": 7,
+    "onTheCard": 54,
+    "right": 51,
+    "forAllThatIsSent": 35,
+    "withTheOthers": 56,
+    "repeatedByThem": 56,
+    "noted": 60,
     "tokens": {
       "theirs": [
-        2008,
-        263
+        2176,
+        290
       ],
       "ours": [
-        1218,
-        267
-      ]
-    }
-  },
-  "Llama 3.2 3B": {
-    "when": "2026-12-23",
-    "asked": 20,
-    "right": 1,
-    "forEverythingSaid": 0,
-    "repeatedByThem": 0,
-    "noted": 6,
-    "tokens": {
-      "theirs": [
-        5085,
-        96
-      ],
-      "ours": [
-        1295,
-        90
+        1372,
+        297
       ]
     }
   }

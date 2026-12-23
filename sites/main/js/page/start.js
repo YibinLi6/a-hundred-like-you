@@ -10,6 +10,7 @@ import { found } from "./found.js";
 import { heard } from "./heard.js";
 import { listening } from "./listening.js";
 import { memory } from "./memory.js";
+import { pain } from "./pain.js";
 import { pictures } from "./pictures.js";
 import { Places } from "./places.js";
 import { sheet } from "./sheet.js";
@@ -121,7 +122,7 @@ export async function start({ stage, arrive, base, example = null }) {
       const asked = count.regions.map(({ id }) => regions.get(id)).filter(Boolean); // not in the order in which they answered
       if (!withNames) return asked;
       return count.desks().catch(() => []).then((desks) => asked.map((region) => ({
-        name: region.name, desks: region.desks, state: region.ok ? "answered" : "left out", list: desks.filter((desk) => desk.region === region.id),
+        name: region.name, desks: region.desks, ok: region.ok, state: region.ok ? "added up" : "left out", list: desks.filter((desk) => desk.region === region.id),
       })));
     },
 
@@ -188,7 +189,7 @@ export async function start({ stage, arrive, base, example = null }) {
   page.places = new Places({
     visit, fit, named,
     scenes: {
-      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), found: found(page), sheet: sheet(page),
+      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page),
     },
     onGo: (place, before) => {
       page.voice.moved(place, before);

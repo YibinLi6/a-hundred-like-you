@@ -52,6 +52,8 @@ const SAID = {
     "How many still limp after a new knee?": "limp",
     "How many walk without a limp after a new knee?": "limp",
     "How many can do their housework after a new knee?": "work",
+    "How many people could do their usual work again after a new knee?": "work",
+    "Of people who were self-employed, how many could do their work again after a new knee?": "work",
     "How many people are back at their job after a new knee?": "~work",
     "How many can trust the knee again after a new knee?": "giveway",
     "How often does a new knee give way?": "giveway",

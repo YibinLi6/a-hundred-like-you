@@ -1,6 +1,6 @@
 // Puts a count into a few sentences that another site's agent can pass on as they are: the figure
-// and its group in one sentence, how sure it is, everyone's figure, what the count did not know
-// about the person, the limits, the source and a link.
+// and its group in one sentence, what became of the others, how sure it is, everyone's figure, what
+// the count did not know about the person, the limits, the source and a link.
 //
 // Nothing here repeats what the caller wrote. So nobody can make us say a number of their own.
 
@@ -27,7 +27,7 @@ export function inFull({ figures, details, open, changes, limits, link }) {
   return join([join([figures, details]), join([open, changes]), join([limits, source])], "\n\n");
 }
 
-/** Its core as plain text, for a note beside the agent's answer: the figures, what was not known, the limits and where it is from. */
+/** Its core as plain text, for a note beside the agent's answer: the figures with what became of the others, what was not known, the limits and where it is from. */
 export const inShort = ({ figures, open, limits, link }) => join([figures, open, limits, `A Hundred Like You: ${link}`]);
 
 /** What a count may not know about somebody, and how to say so. */
@@ -65,10 +65,14 @@ const EITHER = {
 /** This stands behind the figure, in the same sentence. In front of it, a small model left it out one time in three. */
 const CLOSEST = ", and that is the closest answer there is, because nobody was asked about exactly that";
 
-/** "About six months after a new knee, 12 of 100 women with a disability who ... could kneel ..." */
-function headline({ question, answer, isClosest }) {
+/**
+ * "About six months after a new knee, 12 of 100 women with a disability who ... could kneel ..." On its
+ * own that sounds as if the other 88 could not. So what became of them always stands right behind it.
+ */
+function figureOf({ question, answer, isClosest }) {
   const step = stepOf(answer);
-  return `About six months after ${newJoint(question)}, ${sayFigure(step)} ${describeGroup(question, step)} ${question.can}${isClosest ? CLOSEST : ""}.`;
+  const headline = `About six months after ${newJoint(question)}, ${sayFigure(step)} ${describeGroup(question, step)} ${question.can}${isClosest ? CLOSEST : ""}.`;
+  return join([headline, ...sayAnswer(question, answer).others.map(({ text }) => text)]);
 }
 
 /**
@@ -99,7 +103,7 @@ export function sayRead({ read, intro = "", missing = [], others = [], unread = 
   const tooFew = unique(counted.flatMap(({ question, answer, facts }) => question.traits.filter((trait) => facts[trait] && !stepOf(answer).traits.includes(trait))));
   const notUsed = unique([...others, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) => counted.every(({ question }) => !question.traits.includes(trait)));
   return {
-    figures: join([intro, headline(first), more.length ? first.question.note : stillAble(first), ...more.flatMap((one) => [headline(one), one.question.note])]),
+    figures: join([intro, figureOf(first), more.length ? first.question.note : "", ...more.flatMap((one) => [figureOf(one), one.question.note])]),
     details: more.length ? `Each of these was counted from at least ${sayPeople(fewest(counted))}.` : detailsOf(first),
     open: join([
       tooFew.length ? `Too few people were the same in this, so it is left out: ${list(tooFew.map((trait) => TOPIC[trait]))}.` : "",
@@ -129,14 +133,6 @@ function detailsOf({ question, answer }) {
     answer.chosen === "everyone" ? "" : `Of everyone who had ${newJoint(question)}, it was ${sayFigure(answer.everyone)}.`,
     question.note, // last, because it can be about other people
   ]);
-}
-
-/** Somebody who can do it already wants to know how many lost that. */
-function stillAble({ question: { counted, can }, answer }) {
-  const { match, share } = stepOf(answer);
-  if (!counted.includes(match.now) || share > 0.99) return "";
-  const others = sayFigure({ share: 1 - Math.round(share * 100) / 100 });
-  return can.startsWith("could ") ? `The other ${others} could not, or not as easily.` : `For the other ${others} that was no longer true.`;
 }
 
 /** "Not known here: how it is for them today, and whether they have a disability." */

@@ -13,14 +13,15 @@ const PATIENCE = 8000;
 
 const hex = (bytes) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
-async function get(url) {
-  const reply = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(PATIENCE) });
+async function get(url, options = {}) {
+  const reply = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(PATIENCE), ...options });
   if (!reply.ok) throw new Error(`${url} answered ${reply.status}`);
   return reply.arrayBuffer();
 }
 
 export class Partners {
   #count;
+  #base;
   #epoch;
   #desks = new Map();
   #names = new Map(); // code > the words of a hospital's name and town
@@ -30,7 +31,8 @@ export class Partners {
   static async open({ base = "./", count }) {
     const partners = new Partners();
     partners.#count = count;
-    partners.#epoch = JSON.parse(new TextDecoder().decode(await get(new URL("epoch.json", new URL(base, document.baseURI)))));
+    partners.#base = new URL(base, document.baseURI);
+    await partners.#readEpoch();
     for (const desk of await count.desks()) {
       partners.#desks.set(desk.code, { ...desk, short: shortName(desk.name) });
       partners.#names.set(desk.code, nameWords(desk));
@@ -52,19 +54,26 @@ export class Partners {
 
   /** All cards of the "evidence" or the "recovery" desk. */
   cards(desk) {
-    this.#cards[desk] ??= this.#load(this.#epoch.cards?.[desk]).catch((error) => {
+    this.#cards[desk] ??= this.#load(desk).catch((error) => {
       delete this.#cards[desk]; // so that the next request tries again
       throw error;
     });
     return this.#cards[desk];
   }
 
-  async #load(pinned) {
-    if (!pinned) throw new Error("This desk has no cards yet.");
-    const bytes = await get(pinned.url);
-    if (hex(await crypto.subtle.digest("SHA-256", bytes)) !== pinned.sha256) throw new Error("The cards are not the ones the desk published.");
+  async #load(desk) {
+    const pinned = () => this.#epoch.cards?.[desk];
+    if (!pinned()) throw new Error("This desk has no cards yet.");
+    const bytes = await get(pinned().url), hash = hex(await crypto.subtle.digest("SHA-256", bytes));
+    // We may put new cards online while a page is open. Then epoch.json is another one, too.
+    if (hash !== pinned().sha256) await this.#readEpoch({ cache: "reload" });
+    if (hash !== pinned()?.sha256) throw new Error("The cards are not the ones the desk published.");
     const file = JSON.parse(new TextDecoder().decode(bytes));
     return Array.isArray(file) ? file : file.cards;
+  }
+
+  async #readEpoch(options) {
+    this.#epoch = JSON.parse(new TextDecoder().decode(await get(new URL("epoch.json", this.#base), options)));
   }
 
   // --- Hospitals ----------------------------------------------------------------------------

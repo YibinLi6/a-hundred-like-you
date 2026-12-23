@@ -17,8 +17,9 @@
 .took { margin-top: .75rem; font-size: var(--t-small); }
 
 .life .outside .t-lead { min-height: 4.2em; }
-.crew { position: relative; flex: 1; margin-inline: calc(-1 * var(--side)); }
-.who { padding: 1rem 0 2rem; }
+.crew { position: relative; flex: 1; margin: .75rem calc(-1 * var(--side)) 0; }
+.who { padding: 1rem 0 .5rem; }
+.safe { padding-bottom: 1.5rem; }
 
 @media (max-width: 62rem) {
   .life .inside { padding-bottom: 2rem; }
@@ -42,7 +43,7 @@
 @media (max-width: 62rem) {
   .limits .top { padding-top: .25rem; }
   .limits > .outside { padding-top: 3.75rem; }
-  .limits ul { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+  .limits ul { grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
   .picture { height: 12rem; }
   .limits > .inside { grid-template-columns: minmax(0, 1fr); }
   .limits > .inside p { font-size: var(--t-body); }
