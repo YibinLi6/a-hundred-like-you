@@ -12,8 +12,11 @@ A person in England who has been offered a first hip or knee replacement and has
 and the daughter, husband or friend who is helping them. Typical age: about 70. Often on a
 phone or an old laptop, often anxious, sometimes with little English.
 
-What they ask is not what the leaflets answer. Leaflets give an average score. The person asks
-"will I be able to kneel in my garden?", "will I sleep?", "can I manage the stairs on my own?"
+What they ask is not what the leaflets answer. The person asks "will I be able to kneel in my
+garden?", "will I sleep?", "can I manage the stairs on my own?" NHS England's decision aid for knee
+osteoarthritis (July 2022, made with experts in explaining risk) drew on these same records. It
+gives one figure for everybody: 75 of 100 people felt much better. It doesn't say how many could
+kneel or climb stairs, or how it went for people who started out badly.
 
 ## Why it needs many desks
 
