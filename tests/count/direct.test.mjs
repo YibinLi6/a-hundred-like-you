@@ -9,7 +9,8 @@ import { before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Count } from "../../shared/count/count.js";
 import { REGIONS } from "../../tools/regions.mjs";
-import { NEEDS_DATA, World } from "./world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
+import { World } from "./world.mjs";
 
 const inRoot = (file) => fileURLToPath(new URL(`../../${file}`, import.meta.url));
 const json = (file) => JSON.parse(readFileSync(inRoot(file), "utf8"));

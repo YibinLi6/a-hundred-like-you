@@ -7,7 +7,7 @@ import { inRoot, readJson } from "../../tools/files.mjs";
 import { readPrivate } from "../../tools/leftovers.mjs";
 import { firstOperations, peopleAt } from "../../tools/records.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
-import { NEEDS_DATA } from "../count/world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 
 const desks = await readJson(inRoot("data", "desks.json"));
 

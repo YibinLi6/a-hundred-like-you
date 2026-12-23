@@ -3,7 +3,8 @@ import { before, beforeEach, test } from "node:test";
 import { Count } from "../../shared/count/count.js";
 import { sayAnswer, sayOwn } from "../../shared/count/say.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
-import { NEEDS_DATA, World } from "./world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
+import { World } from "./world.mjs";
 
 const skip = NEEDS_DATA;
 let world;

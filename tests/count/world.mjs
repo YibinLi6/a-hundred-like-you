@@ -1,18 +1,15 @@
 // The published files of all our sites, without a network: a stand-in for fetch that reads them
 // from dist/desks and can be told to misbehave.
 
-import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
-import { sources } from "../../tools/records.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 
-/** The tests that count need the files from NHS England. Everything else runs without them. */
-export const NEEDS_DATA = (await sources()).files.every(({ file }) => existsSync(inRoot("data", "raw", file))) ? false : 'needs the source data: run "npm run data" first';
+export { NEEDS_DATA } from "../needs.mjs"; // tests/ask-us looks for it here
 
 export class World {
   asked = []; // every address that was fetched, in order

@@ -11,7 +11,7 @@ import { before, test } from "node:test";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
-import { NEEDS_DATA } from "./world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 
 const FAR = 6;
 let regions;

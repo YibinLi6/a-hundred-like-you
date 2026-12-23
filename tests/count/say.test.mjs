@@ -6,7 +6,8 @@ import { cellAt, layoutOf } from "../../kit/lib/layout.js";
 import { Count } from "../../shared/count/count.js";
 import { PERIOD, sayAnswer, sayFigure, sayOwn, sayPeople, sayRegion, saySame } from "../../shared/count/say.js";
 import { sources } from "../../tools/records.mjs";
-import { NEEDS_DATA, World } from "./world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
+import { World } from "./world.mjs";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../shared/catalogue/catalogue.json", import.meta.url), "utf8"));
 const question = (id) => catalogue.questions.find((entry) => entry.id === id);
