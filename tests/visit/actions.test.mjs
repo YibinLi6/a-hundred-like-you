@@ -7,7 +7,7 @@ import { read } from "../agents/helpers/source.mjs";
 import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { visitActions } = await load("sites/main/js/actions.js");
-const { pageState, VisitAgents } = await load("sites/main/js/agents.js");
+const { pageState } = await load("sites/main/js/agents.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const { findStatistics } = await load("shared/guard/statistics.js");
@@ -57,14 +57,15 @@ test("without a joint the page asks which one", async () => {
   assert.match(tools.propose_goals({ emergency: "no", joint: "not said", goals: [{ quote: "walk the dog", question: "knee-walk" }], unasked: [] }).report, /Is it about your knee or your hip\?$/);
 });
 
-test("whoever taps their hip while the guide is writing is not asked for it once more", async () => {
-  const { visit, tools } = await openTools("Mum can't get her socks on");
-  const { report } = tools.propose_goals({ emergency: "no", joint: "not said", goals: [{ quote: "Mum can't get her socks on", question: "hip-socks" }], unasked: [] });
-  const agents = new VisitAgents({ visit, base: "http://localhost/" });
-  assert.match(report, /^I heard "Mum can't get her socks on"\. Is it about your knee or your hip\?$/);
-  assert.equal(agents.finished(report), report);
-  visit.setJoint("hip");
-  assert.equal(agents.finished(report), 'I heard "Mum can\'t get her socks on". Please keep it if that is right.');
+test("without a joint, what only the other joint was asked about is no wish that nobody was asked about", async () => {
+  for (const [words, joint] of [["Mum can't get her socks on", "knee"], ["I want to kneel in my garden again", "hip"]]) {
+    const { visit, tools } = await openTools(words);
+    assert.match(tools.propose_goals(NOTHING).report, /^I heard "[^"]+"\. Is it about your knee or your hip\?$/);
+    visit.setJoint(joint);
+    assert.equal(visit.goals[0].question, null, "for the other one nobody was");
+  }
+  const { tools } = await openTools("I want to dance at my granddaughter's wedding");
+  assert.match(tools.propose_goals(NOTHING).report, /^Nobody was asked about /);
 });
 
 test("a proposal without anything falls back to key words, or says so once and for all", async () => {

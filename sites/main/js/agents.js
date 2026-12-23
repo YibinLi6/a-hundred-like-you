@@ -207,12 +207,9 @@ export class VisitAgents extends Agents {
   finished(text) {
     const known = withTheTaps(this.#visit, text);
     if (known !== text) return known;
-    const { finder, goals, joint } = this.#visit;
-    const say = sentencesIn(finder.language);
-    // Whoever has tapped "My hip" while the guide was writing is not asked for it once more.
-    if (joint && text.includes(say.whichJoint)) return text.replace(say.whichJoint, say.keep(goals.filter(({ question }) => question).length > 1));
     const everyones = referencesIn(text).find(({ ref, question }) => ref.startsWith("count:") && this.#visit.shown(question)?.step === "everyone");
     if (!everyones) return text;
+    const say = sentencesIn(this.#visit.finder.language);
     return `${say.figureOf(this.#visit.questions.get(everyones.question), "everyone")} ${say.tooFew}`;
   }
 

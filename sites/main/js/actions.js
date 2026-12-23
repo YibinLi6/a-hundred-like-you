@@ -14,8 +14,10 @@ import { sentencesIn } from "./sentences.js";
 // What was heard, in two sentences a visitor can be told.
 function heard(goals, visit) {
   const say = sentencesIn(visit.finder.language);
-  const asked = goals.filter((goal) => goal.question).map(({ quote, question }) => quote ?? visit.questions.get(question).name.toLowerCase());
-  const never = goals.filter((goal) => !goal.question);
+  // About socks only people with a new hip were asked. Until the joint is known, nobody says "never".
+  const isAsked = ({ quote, question }) => question || (!visit.joint && ["knee", "hip"].some((joint) => visit.finder.match(quote, joint).goals.some(({ strong }) => strong)));
+  const asked = goals.filter(isAsked).map(({ quote, question }) => quote ?? visit.questions.get(question).name.toLowerCase());
+  const never = goals.filter((goal) => !isAsked(goal));
   const [closest] = never.flatMap((goal) => goal.closest);
   const next = !visit.joint ? say.whichJoint
     : visit.finder.isAboutTheChoice(latestWords(visit)) ? say.choice
