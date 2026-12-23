@@ -1,0 +1,53 @@
+/* One hospital's desk: who is speaking, then a hundred people in a line for each question. */
+
+/* --- Who is speaking, and the hidden table --------------------------------------------------------
+   The table floats at the side, and the words run past it. The first line of people clears it. */
+
+.who { float: left; width: calc(100% - 26.6rem - var(--side)); padding-left: var(--side); }
+.who h1 { margin: .5rem 0 1rem; }
+.who .t-label { text-wrap: balance; }
+.who p { max-width: 36em; }
+.who p + p { margin-top: .75rem; }
+
+.hidden-table { float: right; width: 22.5rem; margin: .5rem var(--side) 1.5rem 4rem; font-size: var(--t-small); }
+.hidden-table svg { width: 100%; }
+.hidden-table path { stroke: var(--ground); stroke-width: .07; }
+.hidden-table h2 { margin: .75rem 0 .3rem; font-size: 1.5rem; line-height: 1.1; letter-spacing: -.01em; }
+
+/* --- What it says, for a knee and for a hip -------------------------------------------------------- */
+
+.joint { clear: left; padding: var(--above) var(--side) 0; }
+.joint > p { max-width: 46em; margin-top: .75rem; }
+.joint > h3 { margin: 4rem 0 0; }
+
+.question { padding: 1.5rem 0 2.5rem; }
+/* The one an answer is about gets the solid bar that marks a choice everywhere on our sites. */
+:target :is(h3, h4, b) > span { display: inline-block; margin-left: -.3em; padding: .15em .3em .25em; background: var(--ink); color: var(--ground); }
+.notes, .missing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 3.5rem; }
+
+/* Questions without a figure here: why, and what people across England said. */
+.missing { margin-top: 1.5rem; }
+.missing li + li { margin-top: .5rem; }
+.missing b { display: block; font: 640 var(--t-label)/1.2 var(--display); letter-spacing: -.01em; }
+
+/* Where hardly anyone answered: England's figures, side by side. */
+.everyone { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem 3.5rem; clear: both; padding-top: 2.5rem; }
+.everyone .question { display: grid; grid-template-rows: subgrid; grid-row: span 2; gap: 1rem; padding: 0; }
+.everyone header { display: block; }
+.everyone .hundred { --rows: 4; aspect-ratio: 100 / 53.7; margin: 0; }
+
+.limits { margin-top: var(--above); padding: 0 var(--side); }
+.limits li + li { margin-top: .9rem; }
+
+@media (max-width: 62rem) {
+  .who { float: none; width: auto; padding-right: var(--side); }
+  .hidden-table { float: none; width: auto; max-width: 30rem; margin: 2rem var(--side) 0; }
+  .notes, .missing { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+}
+@media print {
+  .who { float: left; width: 30rem; }
+  .hidden-table { float: right; width: 18rem; margin: 0; }
+  .notes, .missing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.5rem; }
+  .joint > h3 { margin-top: 2rem; }
+}
+@media (forced-colors: active) { :target :is(h3, h4, b) > span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

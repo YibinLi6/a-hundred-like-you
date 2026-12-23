@@ -1,0 +1,97 @@
+/* The evidence desk: orange, and everyone who took part. */
+
+:root { --ground: #FA7F46; --ink: #14121F; --quiet: #E2642A; --accent: #FFF6E0; }
+main { padding-bottom: var(--bar, 0px); overflow-x: clip; }
+main:focus, #cards:focus { outline: none; }
+
+/* --- The question, and what it can be about --------------------------------------------------------- */
+
+.opening { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3.5rem; padding: .5rem var(--side) 1.5rem; }
+.opening .t-lead { max-width: 34em; margin-top: 1.5rem; text-wrap: balance; }
+.goals { display: grid; grid-template-rows: repeat(6, auto); grid-auto-flow: column; gap: 0 2rem; align-content: start; justify-items: start; }
+.goals label { position: relative; cursor: pointer; }
+.goals input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.goals span { display: block; padding: .3rem .5rem .45rem; }
+.goals :checked + span { background: var(--ink); color: var(--ground); }
+.goals :focus-visible + span { outline: 4px solid var(--ink); outline-offset: 2px; }
+@media (pointer: coarse) { .goals span { padding-block: .9rem .95rem; } }
+@media (hover: hover) { .goals label:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; } }
+
+/* --- A card ------------------------------------------------------------------------------------------- */
+
+/* People first: everyone who took part stands on the card's line, and what was found stands below it.
+   On a usual screen all of a card is in view at once, so the source is a footnote and not a column. */
+#cards, .card { scroll-margin-top: 1rem; }
+.card { display: grid; grid-template: "people people people" auto "line line line" auto "words who limits" auto "words ask limits" 1fr "source source source" auto / minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.75rem; margin: 0 var(--side); padding-bottom: 3.5rem; }
+.card::before { content: ""; grid-area: line; margin-bottom: 1.375rem; border-top: var(--line) solid var(--ink); }
+/* The card a link leads to. */
+.card:target::before { border-top-width: 14px; }
+.card header { grid-area: words; }
+.card header p { margin-top: 1rem; }
+.card a[href^="tel:"] { font-weight: 700; white-space: nowrap; }
+
+.card dl { display: contents; }
+/* The words above the people and the people share one height. */
+.card figure { grid-area: people; display: flex; flex-direction: column; height: 15.25rem; }
+.few figure { height: 14.25rem; }
+.nobody figure { height: 9.75rem; } /* an empty floor */
+.advice figure { height: auto; }
+.card figcaption { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: baseline; padding-bottom: .75rem; }
+.card figcaption b { text-wrap: balance; }
+.people canvas { width: calc(100% + 80px); height: 100%; margin: 0 -40px; }
+.card .people { flex: 1; min-height: 0; }
+/* A large crowd and the line it stands on go over the whole window. */
+.many .people, .many::before { margin-inline: calc(var(--side) * -1); }
+
+.card dl > :first-child { grid-area: who; }
+.card dl > :nth-child(2) { grid-area: limits; }
+.card dl > :nth-child(3) { grid-area: ask; margin-top: 1.25rem; }
+.card .source { grid-area: source; display: flex; gap: 0 1rem; align-items: baseline; margin-top: 1rem; }
+.card dt { font: 640 var(--t-label)/1.2 var(--display); letter-spacing: -.01em; }
+.card dd { margin-top: .3rem; }
+
+/* --- The end -------------------------------------------------------------------------------------------- */
+
+.choosing { padding: 1.375rem 0 5rem; margin: 0 var(--side); border-top: var(--line) solid var(--ink); }
+.choosing li + li { margin-top: .9rem; }
+.ways { padding: 4.5rem var(--side) 0; background: #F9C22E; --ground: #F9C22E; }
+.ways h2 { max-width: 12em; }
+.ways p { max-width: 38em; margin-top: 1.5rem; }
+/* A hundred people in one line, on the floor where the guide is. */
+.ways .people { height: 5.5rem; margin-top: 3rem; }
+
+@media (max-width: 62rem) {
+  .opening { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding-bottom: .75rem; }
+  .opening .t-lead { margin-top: 1rem; }
+  .goals { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
+  .card { display: flex; flex-direction: column; padding-bottom: 4.5rem; }
+  .card figure { display: block; height: auto; order: -2; }
+  .card::before { order: -1; }
+  .card .people { height: 20rem; }
+  .card.many .people { height: 26rem; }
+  .card.nobody .people { height: 7rem; }
+  .card dl { display: block; margin-top: 1.25rem; }
+  .card div + div { margin-top: 1.25rem; }
+  .card .source { display: block; }
+  .ways .people { height: 14rem; }
+}
+/* Without scripts nobody is drawn, so nothing says that they are here. */
+@media (scripting: none) { .people, .here, #guide, #ai { display: none; } }
+
+/* On paper: the cards about the chosen goal, dark on white, and nothing to press. */
+@media print {
+  @page { margin: 12mm 14mm; }
+  :root { --ground: #FFF; --side: 0px; }
+  html { font-size: 13px; }
+  .skip, .top button, .goals label:not(:has(:checked)), #guide, .ways { display: none !important; }
+  .goals :checked + span { padding: 0; background: none; color: inherit; }
+  .card { break-inside: avoid; padding-bottom: 2rem; }
+  .card .people { height: auto !important; }
+  .card::before { margin-bottom: .9rem; }
+  .card header p { margin-top: .6rem; }
+  .card dl { display: grid; grid-template: "who limits" auto "ask limits" 1fr "source source" auto / minmax(0, 1fr) minmax(0, 1fr); gap: .6rem 2.5rem; margin-top: .75rem; }
+  .card dl > * { margin: 0 !important; }
+  .card .source { display: flex; }
+  .people canvas { width: 100%; height: auto; margin: 0; }
+}
+@media (forced-colors: active) { .goals :checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

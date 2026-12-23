@@ -1,0 +1,38 @@
+// The recovery desk's agent on its own page. After an answer the card it is about comes into view.
+
+import { el } from "../../ui/dom.js";
+import { openDesk } from "../site.js";
+import { speak } from "./speak.js";
+
+const WORDS = {
+  box: "Ask about the first weeks, in any language",
+  boxNarrow: "Ask about these weeks",
+  who: { guide: "The recovery desk" },
+  doing: {
+    guide: "The recovery desk is reading what you wrote",
+    recovery_desk: "The recovery desk is reading what you wrote",
+    first_weeks: "The recovery desk is looking through its cards",
+  },
+};
+
+export async function openVoice() {
+  const agents = await openDesk();
+  let found = [];
+  agents.on("shown", ({ cards }) => { found = cards; });
+  speak({
+    agents,
+    words: WORDS,
+    card(ref) {
+      const card = agents.cards.find((card) => card.ref === ref);
+      return card ? { title: card.title, href: `#${ref}` } : null;
+    },
+    onTurn(turn) {
+      const [first, ...others] = found;
+      found = [];
+      if (!first) return [];
+      location.hash = first.ref; // marks it, and brings it into view
+      // An answer in words has links to the other cards already.
+      return turn.byWords ? others.map(({ ref, title }) => el("a", { class: "btn small", href: `#${ref}` }, title)) : [];
+    },
+  });
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: answers from people with a new hip or knee</title>
+<meta name="description" content="{{title}}, each with the answers of people who had a new hip or knee at one hospital. The hospitals do not run them.">
+<meta name="theme-color" content="#F4EBD8">
+<link rel="icon" href="ui/icon.svg" type="image/svg+xml">
+<link rel="preload" href="ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui/ui.css">
+<link rel="stylesheet" href="css/paper.css">
+<link rel="stylesheet" href="css/region.css">
+<script type="module" src="js/page/lines.js"></script>
+</head>
+<body>
+<a class="btn skip" href="#main">Skip to the text</a>
+<header>
+  <p class="strip" id="notice">These desks were built from records NHS England publishes. The hospitals do not run them and have not checked them.</p>
+  <div class="top"><a href="{{main}}/">One of the nine regions that answer A Hundred Like You</a></div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="where">
+    <div>
+      <h1 class="t-poster">{{title}}</h1>
+      <p class="t-lead">Each one has the answers of people who got a new hip or knee at one hospital. There were {{operations}} such operations between April 2022 and March 2024.</p>
+      <p>Each patch on the map is the hidden table of one desk, made from the numbers it publishes. It looks like noise, and that is good: on its own, it gives away nobody's answers.</p>
+      <p><a class="btn" href="#names">Find a hospital by name</a></p>
+    </div>
+    {{map}}
+  </section>
+
+  <section class="together" aria-labelledby="together-title">
+    <h2 class="t-title" id="together-title">Added up, the noise is gone.</h2>
+    <div class="question">
+      <header><h3 class="t-sub">{{question}}</h3> <p class="figures">{{told}}</p></header>
+      {{line}}
+      <p>{{counted}} <a href="{{main}}/check/">Add them up yourself</a></p>
+    </div>
+  </section>
+
+  <section class="names" id="names" aria-labelledby="names-title">
+    <h2 class="t-title" id="names-title" tabindex="-1">By name</h2>
+    <p>We don't rank hospitals. In a list from best to worst, {{chance}} in 100 of the differences would be chance for a typical question. Others come from who was operated on there, and who answered.</p>
+    <ul>{{list}}</ul>
+  </section>
+
+  <section class="open pair" aria-labelledby="open-title">
+    <h2 class="t-title" id="open-title">Anyone can read all of it</h2>
+    <dl class="t-text">
+      <dt><a href="region.json">The list of desks</a></dt>
+      <dd>It names every desk with its public keys, and the fingerprint of what it signed.</dd>
+      <dt><a href="bundles/{{question_id}}.bin">The hidden tables for kneeling</a></dt>
+      <dd>All of them in one file, two bytes for each number. There is a file like it for every question.</dd>
+      <dt>Each desk's own files</dt>
+      <dd>In the folder of a desk are its figures in own.json, its signed statement in desk.json, and its hidden tables.</dd>
+    </dl>
+  </section>
+
+  {{ways}}
+</main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>The first weeks at home after a new hip or knee</title>
+<meta name="description" content="What official advice in England says about getting ready and about the weeks after a new hip or knee, and the signs that need a call at once.">
+<meta name="theme-color" content="#1A5595">
+<link rel="icon" href="ui/icon.svg" type="image/svg+xml">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="preload" href="ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui/ui.css">
+<link rel="stylesheet" href="css/recovery.css">
+<script type="module" src="js/page/recovery.js"></script>
+</head>
+<body>
+<a class="btn skip" href="#main">Skip to the text</a>
+{{figures}}
+<aside class="call" aria-label="When to call at once">
+  <p class="at-once"><b>Call at once if</b> <a href="#urgent">All signs</a> <a class="back" href="#weeks">The weeks</a></p>
+  {{call}}
+</aside>
+
+<header class="top">
+  <a href="{{main}}/">The recovery desk of A Hundred Like You</a>
+  <button type="button" id="asked" hidden>Who was asked</button>
+  <button type="button" id="ai">Set up the AI guide</button>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="opening">
+    <h1 class="t-poster">The first weeks at home.</h1>
+    <p class="t-lead">What official advice in England says about a new hip or knee, in the order it happens. Your hospital's own instructions come first.</p>
+  </div>
+  <nav id="weeks" aria-label="The weeks">
+    <ol class="weeks">{{weeks}}</ol>
+  </nav>
+
+  {{stages}}
+
+  <section class="urgent-signs" id="urgent" aria-labelledby="signs-title">
+    <header>
+      <div>
+        <h2 class="t-title" id="signs-title" tabindex="-1">Call at once if</h2>
+        <p>999 and 111 are the numbers in England. In another country, call the emergency number there.</p>
+      </div>
+      <fieldset class="choices joints">
+        <legend class="ears">Show the signs for</legend>
+        <label><input type="radio" name="joint" id="show-knee"><span>A new knee</span></label>
+        <label><input type="radio" name="joint" id="show-hip"><span>A new hip</span></label>
+      </fieldset>
+    </header>
+    <div class="lists">{{signs}}</div>
+  </section>
+
+  <section class="whose-advice pair" aria-labelledby="whose-title">
+    <h2 class="t-title" id="whose-title">Whose advice is this?</h2>
+    <ul class="t-text">
+      <li>We read pages of {{whose}}. The link on each card leads to the page itself.</li>
+      <li>The words on the cards are ours, and shorter. We read the pages on {{checked}}. <a href="sources">Our notes</a> say where on a page each statement stands.</li>
+      <li>Hospitals differ. Where yours tells you something else, do what yours says.</li>
+      <li>We are not doctors, and this desk doesn't know you. If something worries you, ask your hospital or your GP, or <a href="tel:111">call 111</a>.</li>
+    </ul>
+  </section>
+
+  <section class="ways" aria-labelledby="ways-title">
+    <h2 class="t-poster" id="ways-title">And after six months?</h2>
+    <p class="t-lead">The NHS asked people again about six months after the operation. {{desks}} hospital desks can tell you together how it went for people who started out like you.</p>
+    <p><a class="btn" href="{{main}}/">Ask A Hundred Like You</a></p>
+    <img src="people.svg" alt="" width="1312" height="150" loading="lazy">
+  </section>
+</main>
+<aside id="guide" aria-label="Ask the recovery desk"></aside>
+</body>
+</html>

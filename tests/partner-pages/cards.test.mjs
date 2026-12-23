@@ -1,0 +1,184 @@
+// The pages of the evidence desk and the recovery desk, read against their cards. The crowd of a
+// study must be exactly as large as the study, and no sign that needs a call may get lost.
+
+import assert from "node:assert/strict";
+import { appendFile, cp, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { pathToFileURL } from "node:url";
+import { inRoot } from "../../tools/files.mjs";
+import { buildSites, NOWHERE, openBrowser, readAll, readPage, readSources } from "./helpers/sites.mjs";
+
+const grouped = (number) => number.toLocaleString("en-GB");
+let browser, sources, evidence, recovery, notes;
+
+before(async () => {
+  await buildSites();
+  sources = await readSources();
+  browser = await openBrowser();
+  [evidence] = await readAll(browser, [await readPage("evidence", "index.html")], readEvidence);
+  [recovery] = await readAll(browser, [await readPage("recovery", "index.html")], readRecovery);
+  notes = await readAll(browser, [await readPage("evidence", "sources.html"), await readPage("recovery", "sources.html")], readNotes);
+}, { timeout: 180_000 });
+after(() => browser?.close());
+
+function readEvidence(document, text, texts) {
+  const cards = [...document.querySelectorAll(".card")].map((node) => ({
+    ref: node.id, words: text(node), raw: node.textContent, caption: text(node.querySelector("figcaption")), classes: [...node.classList],
+    links: [...node.querySelectorAll("a:not([href^='tel:'])")].map((a) => a.href), calls: texts(node, "a[href^='tel:']"), people: node.querySelector(".people") ? { ...node.querySelector(".people").dataset } : null,
+  }));
+  return { cards, words: text(document.body), choices: [...document.querySelectorAll(".goals input:not([hidden])")].map(({ id }) => id), styles: text(document.querySelector("style")) };
+}
+
+function readRecovery(document, text, texts) {
+  const cards = [...document.querySelectorAll(".card")].map((node) => ({ ref: node.id, stage: node.closest(".stage").id, words: text(node), raw: node.textContent, links: [...node.querySelectorAll("a:not([href^='tel:'])")].map((a) => a.href), calls: texts(node, "a[href^='tel:']") }));
+  const signs = [...document.querySelectorAll(".signs")].map((node) => ({
+    ref: node.id, title: text(node.querySelector("h3")),
+    notSure: { words: text(node.querySelector(".group:last-child .t-text")), dial: node.querySelector(".group:last-child .dial a").getAttribute("href") },
+    groups: [...node.querySelectorAll(".group:not(:last-child)")].map((group) => ({ call: text(group.querySelector("h4")), signs: texts(group, "ul > li"), why: text(group.querySelector(".reason")), dial: group.querySelector(".dial a").getAttribute("href") })),
+  }));
+  return { cards, signs, words: text(document.body), call: { first: text(document.querySelector("body > :not(.skip, svg)")), dial: [...document.querySelectorAll(".call [href^='tel:']")].map((a) => a.getAttribute("href")) }, weeks: [...document.querySelectorAll(".weeks a")].map((a) => a.hash.slice(1)), stages: [...document.querySelectorAll(".stage")].map(({ id }) => id) };
+}
+
+function readNotes(document, text, texts) {
+  const parts = [...document.querySelectorAll(".notes section")].map((node) => ({ ref: node.id, title: text(node.querySelector("h2")), rows: node.querySelectorAll("tbody tr").length, back: node.querySelector("a")?.getAttribute("href") }));
+  const main = document.querySelector("main"), words = text(main), isCard = (a) => /^[EH]\d\d$/.test(text(a)), all = [...main.querySelectorAll("a")];
+  const cards = all.filter(isCard).map((a) => ({ ref: text(a), to: a.getAttribute("href") }));
+  const links = all.filter((a) => !isCard(a) && a.href.startsWith("https:")).length;
+  for (const node of main.querySelectorAll("h2, a")) node.remove();
+  return { parts, words, cards, links, notLinked: text(main).match(/\b[EH]\d\d\b/g) ?? [] };
+}
+
+/** "6 to 12", "81 of 100" and "12 weeks" with a space at which a line can break. */
+const LOOSE = /\d (?:to|of|out of|in|or) \d|\d (?:people|years?|months?|weeks?|days?|hours?|minutes?)\b/g;
+/** The numbers to call that some words name. */
+const callsIn = (words) => [...words.matchAll(/(?<![\d,.])(?:999|111)(?![,.]?\d)/g)].map(([number]) => number);
+
+test("each study has as many people on the page as took part", () => {
+  assert.deepEqual(evidence.cards.map(({ ref }) => ref), sources.evidence.map(({ ref }) => ref));
+  evidence.cards.forEach(({ ref, people, caption }, i) => {
+    const card = sources.evidence[i];
+    if (card.people === null) { // advice was not tested on anyone
+      assert.equal(people, null, ref);
+      assert.match(caption, /This is advice and not a test/, ref);
+    } else if (card.people === 0) {
+      assert.deepEqual(people, {}, ref);
+      assert.match(caption, /Nobody stands here\./, ref);
+    } else {
+      const [, each = "1"] = caption.match(/Each figure stands for ([\d,]+)\./) ?? [], stands = Number(each.replace(",", ""));
+      assert.ok(caption.includes(`${grouped(card.people)} people`), `${ref}: ${caption}`);
+      assert.equal(Number(people.figures), Math.round(card.people / stands), ref);
+      assert.equal(caption.includes("all of them here"), stands === 1, ref);
+      if (card.treated) {
+        assert.equal(Number(people.treated), Math.round(card.treated / stands), ref);
+        assert.match(caption, new RegExp(`The ${grouped(card.treated)} .* were picked by chance to get what was tested\\. The other ${grouped(card.people - card.treated)} were not\\.`), ref);
+      }
+    }
+  });
+});
+
+test("no figure on a card breaks over two lines", () => {
+  for (const { ref, raw } of [...evidence.cards, ...recovery.cards]) assert.deepEqual(raw.match(LOOSE), null, ref);
+  assert.ok(sources.evidence.some(({ says }) => says.match(LOOSE))); // the cards themselves have figures that could
+});
+
+test("each research card says whom it was tried on, what it doesn't show, and where it comes from", () => {
+  evidence.cards.forEach(({ ref, words, links }, i) => {
+    const card = sources.evidence[i];
+    for (const part of ["title", "says", "appliesTo", "limits", "ask", "source"]) assert.ok(words.includes(card[part]), `${ref} doesn't show its ${part}`);
+    const [own, ...others] = links.toReversed();
+    assert.deepEqual(others.reverse(), [card, ...card.also ?? []].map(({ url }) => new URL(url).href), ref);
+    assert.ok(own.endsWith(`sources#${ref}`), own);
+  });
+});
+
+test("the notes have a place for every card, and nothing of them gets lost", () => {
+  notes.forEach(({ parts, words, links }, i) => {
+    const name = ["evidence", "recovery"][i], text = sources.notes[name];
+    const ofCards = parts.filter(({ ref }) => ref);
+    assert.deepEqual(ofCards.map(({ title }) => title), sources[name].map(({ ref, title }) => `${ref} ${title}`));
+    for (const { ref, rows, back } of ofCards) {
+      assert.ok(rows > 1, ref);
+      assert.equal(back, `./#${ref}`);
+    }
+    assert.equal(links, text.match(/\]\(https:/g).length);
+    assert.equal(parts.reduce((sum, { rows }) => sum + rows, 0), text.match(/^\|(?!---)/gm).length - text.match(/^\|---/gm).length);
+    assert.doesNotMatch(words, /[`|]|\*\*|\]\(/);
+  });
+});
+
+test("the number of a card in the notes leads to that card, at the other desk too", () => {
+  const desks = ["evidence", "recovery"];
+  notes.forEach(({ cards, notLinked }, i) => {
+    const own = new Set(sources[desks[i]].map(({ ref }) => ref)), others = new Set(sources[desks[1 - i]].map(({ ref }) => ref));
+    assert.ok(cards.length > 0);
+    for (const { ref, to } of cards) {
+      assert.ok(own.has(ref) || others.has(ref), ref);
+      assert.equal(to, own.has(ref) ? `#${ref}` : `${NOWHERE[desks[1 - i]]}/#${ref}`);
+    }
+    assert.deepEqual(notLinked, []);
+  });
+});
+
+test("a number in the notes that is no card stops the build", async () => {
+  const home = await mkdtemp(path.join(tmpdir(), "partner-notes-"));
+  try {
+    for (const site of ["desk", "evidence", "recovery"]) await cp(inRoot("sites", site), path.join(home, site), { recursive: true });
+    const { writeNotes } = await import(pathToFileURL(path.join(home, "evidence", "js", "page", "build", "notes.mjs")).href);
+    const write = () => writeNotes({ out: home, desk: "recovery", origins: NOWHERE, ground: "#FFF", ink: "#000" });
+    await write();
+    await appendFile(path.join(home, "recovery", "SOURCES.md"), "\nMore is on card E99.\n");
+    await assert.rejects(write, /E99/);
+  } finally {
+    await rm(home, { recursive: true, force: true });
+  }
+});
+
+test("a number to call stands out on a card, and a phone can dial it", () => {
+  const named = new Map([...sources.evidence, ...sources.recovery].map(({ ref, says, limits }) => [ref, callsIn(`${says} ${limits}`)]));
+  assert.ok([...named.values()].flat().length > 10);
+  for (const { ref, calls } of [...evidence.cards, ...recovery.cards]) assert.deepEqual(calls.map((words) => words.slice(-3)), named.get(ref), ref);
+});
+
+test("every choice on the evidence desk leads to cards", () => {
+  assert.ok(evidence.choices.length > 10);
+  for (const id of evidence.choices.filter((id) => !["all", "found"].includes(id))) {
+    assert.ok(evidence.cards.some(({ classes }) => classes.includes(id)), `nothing for ${id}`);
+    assert.ok(evidence.styles.includes(`:has(#${id}:checked) .card:not(.${id})`), `choosing ${id} changes nothing`);
+  }
+});
+
+test("advice stands in the week it is for", () => {
+  assert.deepEqual(recovery.stages, recovery.weeks);
+  const advice = sources.recovery.filter(({ when }) => when !== "urgent");
+  assert.equal(recovery.cards.length, advice.length);
+  for (const card of advice) {
+    const shown = recovery.cards.find(({ ref }) => ref === card.ref);
+    assert.equal(shown.stage, card.when.replaceAll(" ", "-"), card.ref);
+    for (const part of ["title", "says", "limits", "ask", "appliesTo", "source"]) assert.ok(shown.words.includes(card[part]), `${card.ref} doesn't show its ${part}`);
+    assert.deepEqual(shown.links, [card, ...card.also ?? []].map(({ url }) => new URL(url).href), card.ref);
+  }
+});
+
+test("every sign that needs a call is there, word for word, with its number", () => {
+  const urgent = sources.recovery.filter(({ when }) => when === "urgent");
+  assert.deepEqual(recovery.signs.map(({ ref }) => ref), urgent.map(({ ref }) => ref));
+  recovery.signs.forEach(({ groups, notSure, title }, i) => {
+    const card = urgent[i];
+    assert.equal(title, `After a new ${card.joints[0]}`);
+    assert.deepEqual(groups.map(({ call, signs, why }) => ({ call, if: signs, why })), card.signs.map(({ call, if: signs, why }) => ({ call: `${call} if`, if: signs, why })));
+    for (const { call, dial } of groups) assert.ok(call.includes(dial.replace("tel:", "")), `${call} dials ${dial}`);
+    assert.equal(notSure.words, card.limits);
+    assert.ok(notSure.words.includes(`not sure whether to call 999, call ${notSure.dial.replace("tel:", "")}`), notSure.dial);
+  });
+});
+
+test("the recovery page begins with when to call", () => {
+  assert.match(recovery.call.first, /^Call at once if .*Call 999 .*Call 111$/);
+  assert.deepEqual(recovery.call.dial, ["tel:999", "tel:111"]);
+});
+
+test("both pages keep to plain words", () => {
+  for (const { words } of [evidence, recovery]) assert.doesNotMatch(words, /[—!]|\bpatients?\b(?! (guide|information))/i);
+});

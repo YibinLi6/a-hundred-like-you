@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>What might help after a new hip or knee, and how sure is anyone?</title>
+<meta name="description" content="Research on new hips and knees in plain words: who took part, what was found, and what it doesn't show. The people who took part are drawn.">
+<meta name="theme-color" content="#FA7F46">
+<link rel="icon" href="ui/icon.svg" type="image/svg+xml">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="preload" href="ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui/ui.css">
+<link rel="stylesheet" href="css/evidence.css">
+<style>{{filters}}</style>
+<script type="module" src="js/page/evidence.js"></script>
+</head>
+<body>
+<a class="btn skip" href="#cards">Skip to the cards</a>
+
+<header class="top">
+  <a href="{{main}}/">The evidence desk of A Hundred Like You</a>
+  <button type="button" id="asked" hidden>Who was asked</button>
+  <button type="button" id="ai">Set up the AI guide</button>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="opening">
+    <div>
+      <h1 class="t-title">What might help, and how sure is anyone?</h1>
+      <p class="t-lead">Research on new hips and knees: who took&nbsp;part, what was found, and what it doesn't show.</p>
+    </div>
+    <fieldset class="choices goals">
+      <legend class="ears">Show the cards about</legend>
+      {{goals}}
+    </fieldset>
+  </div>
+  <p class="ears" id="count" role="status"></p>
+
+  <div id="cards" tabindex="-1">{{cards}}</div>
+
+  <section class="choosing pair" aria-labelledby="choosing-title">
+    <h2 class="t-title" id="choosing-title">How we choose</h2>
+    <ul class="t-text">{{choosing}}</ul>
+  </section>
+
+  <section class="ways" aria-labelledby="ways-title">
+    <h2 class="t-poster" id="ways-title">How did it go for people like you?</h2>
+    <p class="t-lead">These cards say what was tried. {{desks}} hospital desks can tell you together how it went for people who started out like you.</p>
+    <p><a class="btn" href="{{main}}/">Ask A Hundred Like You</a></p>
+    <div class="people" aria-hidden="true" data-figures="100" data-scene="arrive"></div>
+  </section>
+</main>
+<aside id="guide" aria-label="Ask the evidence desk"></aside>
+</body>
+</html>

@@ -1,0 +1,48 @@
+/* A region: its desks on a map, what they say together, and their names. */
+
+.where { display: grid; grid-template-columns: minmax(0, 31fr) minmax(0, 35fr); gap: 2rem 3.5rem; padding: 1rem 0 0 var(--side); }
+.where h1 { margin: .5rem 0 1.5rem; }
+.where p { max-width: 28em; margin-top: 1.1rem; }
+
+/* The places are in percent of the map, and a patch is as large as the room build/map.mjs gives it. */
+.map { position: relative; max-width: 43.75rem; aspect-ratio: 700 / 600; container-type: inline-size; }
+.map i { position: absolute; width: 2.1%; aspect-ratio: 1; margin: -1.05%; background: var(--quiet); }
+.map a { position: absolute; width: 6.3%; aspect-ratio: 18 / 15; transform: translate(-50%, -50%); }
+.map img { width: 100%; height: 100%; image-rendering: pixelated; }
+.map b { position: absolute; font: 500 1.125rem/1.1 var(--display); white-space: nowrap; }
+.map .right { left: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+.map .left { right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+.map .below { top: 100%; left: 50%; transform: translateX(-50%); }
+.map .above { bottom: calc(100% + 1px); left: 50%; transform: translateX(-50%); }
+.map a { color: var(--ink); text-decoration: none; }
+.map span { position: absolute; z-index: 1; left: 50%; bottom: calc(100% + 10px); width: max-content; max-width: 18rem; padding: .5rem .75rem .55rem; transform: translateX(-50%); background: var(--ink); color: var(--ground); font: 600 1.25rem/1.15 var(--display); visibility: hidden; }
+@media (hover: hover) {
+  .map a:hover { z-index: 2; outline: 4px solid var(--ink); }
+  .map a:hover span { visibility: visible; }
+}
+
+.together, .names { padding: var(--above) var(--side) 0; }
+.together .question { padding: 1.5rem 0 0; }
+.together p, .names p { max-width: 44em; }
+.names p { margin-top: 1rem; }
+
+.names ul { columns: 2 28rem; column-gap: 3.5rem; margin-top: 1.5rem; }
+.names li { break-inside: avoid; padding: .8rem 0; }
+.names li span { display: block; margin-top: .2rem; }
+
+.open { margin-top: var(--above); padding: 0 var(--side); }
+.open dt { font-weight: 700; }
+.open dd + dt { margin-top: 1rem; }
+
+@media (max-width: 62rem) {
+  .where { grid-template-columns: minmax(0, 1fr); padding-right: var(--side); }
+}
+/* On a smaller map there is room for fewer names. */
+@container (max-width: 42rem) { .map .wide { display: none; } }
+@media (max-width: 46rem) {
+  /* A patch is too small for a finger here. The list below leads to the same desks. */
+  .map a { pointer-events: none; }
+  .together .figures span { flex: 1; }
+}
+@media print { .names ul { columns: 2; } }
+@media (forced-colors: active) { .map span { border: var(--line) solid; } }
