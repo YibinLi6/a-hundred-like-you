@@ -12,7 +12,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression, LogisticRegressionCV
 
 from common import (CHOSEN_ON, REGIONS, TESTED_ON, answered, by_hospital, codes, in_parallel, interval, label, listed,
-                    match, pick, points, questions, records, regions, resample_hospitals, trait_bins, write)
+                    match, pick, points, records, regions, resample_hospitals, tested_questions, trait_bins, write)
 
 # scikit-learn announces what later versions will change. We use the version in requirements.txt.
 warnings.filterwarnings("ignore", category=FutureWarning, module="sklearn")
@@ -22,10 +22,12 @@ CONDITIONS = ["Arthritis", "Heart Disease", "High Bp", "Stroke", "Circulation", 
 ABOUT_PERSON = ["Pre-Op Q Mobility", "Pre-Op Q Self-Care", "Pre-Op Q Activity", "Pre-Op Q Discomfort",
                 "Pre-Op Q Anxiety", "Pre-Op Q Disability", "Pre-Op Q Living Arrangements", "Pre-Op Q Previous Surgery",
                 "Pre-Op Q Symptom Period", "Pre-Op Q Assisted"]
+# These hospitals came into our register after both tests. The tests go on without knowing their region.
+ADDED_AFTER_THE_TESTS = {"NN804", "NT318", "NT344", "NT3X3", "NT431", "RAN", "RH5"}
 
 
 @lru_cache
-def everything_known(joint, years, taught_by):
+def everything_known(joint, years, taught_by, in_a_test=False):
     """All that was known before the operation in these years: as yes/no columns, and as plain numbers.
 
     Whoever left out their general health gets the average of the years that a model is taught by.
@@ -35,7 +37,8 @@ def everything_known(joint, years, taught_by):
     choices = rows[items + ABOUT_PERSON + ["Gender"]].copy()
     # Very few people are under 50 or over 90, so they join the next band.
     choices["Age"] = rows["Age Band"].replace({"20 to 29": "40 to 49", "30 to 39": "40 to 49", "90 to 120": "80 to 89"})
-    choices["Region"] = rows["Provider Code"].map(regions())
+    desks = rows["Provider Code"]
+    choices["Region"] = desks.mask(in_a_test & desks.isin(ADDED_AFTER_THE_TESTS)).map(regions())
     ticked = (rows[CONDITIONS] == "1").astype(float)
     health = pd.to_numeric(rows["Pre-Op Q EQ VAS"], errors="coerce").where(lambda s: s <= 100)
 
@@ -57,7 +60,7 @@ def full_models(question, taught_by, tested_on):
     rows, outcome = answered(question, years)
     first = rows["Year"].isin(taught_by).to_numpy()
     switches, numbers = (known.loc[rows.index].to_numpy()
-                         for known in everything_known(question["joint"], years, taught_by))
+                         for known in everything_known(question["joint"], years, taught_by, in_a_test=True))
     linear = LogisticRegressionCV(Cs=[0.003, 0.01, 0.03, 0.1, 0.3], cv=4, scoring="neg_brier_score", max_iter=2000)
     trees = HistGradientBoostingClassifier(learning_rate=0.04, max_iter=500, max_leaf_nodes=8, min_samples_leaf=80,
                                            l2_regularization=10, early_stopping=True, random_state=0)
@@ -98,8 +101,8 @@ def study(question):
 
 
 def main():
-    results = dict(in_parallel(study, questions()))
-    goals = {q["id"]: results[q["id"]] for q in questions(["goal"])}
+    results = dict(in_parallel(study, tested_questions()))
+    goals = {q["id"]: results[q["id"]] for q in tested_questions(["goal"])}
     middle = lambda key: round(np.median([key(r) for r in goals.values()]), 1)
     typical = {
         "ours": middle(lambda r: r["skill"]["ours"]),
