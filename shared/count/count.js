@@ -25,6 +25,7 @@ export class Count {
   #epoch;
   #answers = new Map(); // question id > region id > promise of what that region answered
   #tables = new Map(); // question id > the table made of all regions that are in
+  #lists = new Map(); // region id > promise of its list of desks
   #desks;
 
   /**
@@ -178,23 +179,41 @@ export class Count {
    */
   async own(code, questionId) {
     const question = questionOf(this.catalogue, questionId);
-    const desk = (await this.desks()).find((entry) => entry.code === code);
-    if (!desk) throw new PlainError(`There is no desk with the code "${code}".`);
-    const told = { code, name: desk.name, url: desk.url };
+    const { name, url, region } = await this.#desk(code);
+    const told = { code, name, url };
     if (leavesOut(question, code)) return { ...told, ok: true, figure: null, leftOut: true };
-    const region = this.#epoch.regions.find(({ id }) => id === desk.region);
-    const at = (file) => new URL(`${folderOf(code)}/${file}`, `${region.origin}/`);
     try {
-      const list = await this.#listOf(region);
-      const listed = list.desks.find((entry) => entry.code === code);
-      const statement = await this.#pinnedFile(at("desk.json"), listed.sha256);
+      const listed = await this.#entryOf(code, region);
+      const statement = await this.#pinnedFile(new URL("desk.json", url), listed.sha256);
       if (!(await signatureFits(statement, listed.sign))) throw new Unusable("changed");
       await checkStatement(statement);
-      const { figures } = await this.#pinnedFile(at("own.json"), statement.own);
+      const { figures } = await this.#pinnedFile(new URL("own.json", url), statement.own);
       checkFigures(figures);
       return { ...told, ok: true, figure: figures?.[questionId] ?? null };
     } catch (error) {
       return { ...told, ok: false, reason: reasonOf(error) };
+    }
+  }
+
+  /**
+   * What would be usual at one hospital, to say next to its own figure (see say-chance.js). No desk can
+   * know what is usual elsewhere, so none signs this. We add it, and the region's list pins it.
+   *
+   * :return: { ok: true, figure } where figure is { usual, low, high, where, maybeTheForm? }. It is null
+   *   if the desk has no figure for this question, or if the hospital is not compared with others. Then
+   *   `notCompared` says why, in words for people. When the file can't be used: { ok: false, reason:
+   *   "late" | "missing" | "changed" }, and nobody can say what would be usual there.
+   */
+  async usual(code, questionId) {
+    questionOf(this.catalogue, questionId);
+    const { url, region } = await this.#desk(code);
+    try {
+      const { extra } = await this.#entryOf(code, region);
+      if (!extra?.["usual.json"]) throw new Unusable("missing");
+      const { figures, notCompared } = JSON.parse(toText(await this.#pinned(new URL("usual.json", url), extra["usual.json"])));
+      return { ok: true, figure: figures[questionId] ?? null, ...(notCompared && { notCompared }) };
+    } catch (error) {
+      return { ok: false, reason: reasonOf(error) };
     }
   }
 
@@ -209,6 +228,12 @@ export class Count {
     });
     const originOf = new Map(this.#epoch.regions.map(({ id, origin }) => [id, origin]));
     return (await this.#desks).map((desk) => ({ ...desk, url: `${originOf.get(desk.region)}/${folderOf(desk.code)}/` }));
+  }
+
+  async #desk(code) {
+    const desk = (await this.desks()).find((entry) => entry.code === code);
+    if (desk) return desk;
+    throw new PlainError(`There is no desk with the code "${code}".`);
   }
 
   #tableOf(questionId) {
@@ -245,11 +270,21 @@ export class Count {
     }
   }
 
-  /** A region's list of desks. */
-  async #listOf({ origin, sha256: hash }) {
-    const list = await this.#pinnedFile(new URL("region.json", `${origin}/`), hash);
-    await checkRegionFile(list);
-    return list;
+  /** A region's list of desks. It is fetched once, unless that fails. */
+  #listOf({ id, origin, sha256: hash }) {
+    const load = async () => {
+      const list = await this.#pinnedFile(new URL("region.json", `${origin}/`), hash);
+      await checkRegionFile(list);
+      return list;
+    };
+    if (!this.#lists.has(id)) this.#lists.set(id, load().catch((error) => { this.#lists.delete(id); throw error; }));
+    return this.#lists.get(id);
+  }
+
+  /** What a region's list says about one of its desks. */
+  async #entryOf(code, regionId) {
+    const { desks } = await this.#listOf(this.#epoch.regions.find(({ id }) => id === regionId));
+    return desks.find((entry) => entry.code === code);
   }
 
   async #pinnedFile(url, hash) {

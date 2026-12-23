@@ -384,6 +384,10 @@ site/
 All hashes are SHA-256 in hex. Every JSON file apart from the catalogue and the lists in `bundles/`
 names its `format`, `outcome-desk/1`.
 
+Whoever packs the region can put more files into the desks' folders, such as what is usual in other
+hospitals. No desk signs those. So give their hashes in the desk's entry in `region.json`, as
+`"extra": { "usual.json": "6f0c..." }`, and `verify` checks them as well.
+
 A **table** has one cell for each combination of trait bins and answer level. The first trait turns
 slowest and the level fastest, in the order of the catalogue. A cell is two bytes, low byte first.
 With `now` (6 bins), `conditions` (3 bins) and 5 levels, a table has 90 cells and 180 bytes.
@@ -423,7 +427,7 @@ other questions or other noise, all random numbers are different ones. The hash 
 roster as JSON without spaces, in UTF-8, with letters such as ü as they are. The roster has these
 fields in this order: `format`, `id`, `name`, `epoch`, `catalogue`, `noise`, `desks`, and each desk has
 `code`, `name`, `agree`, `sign`. All of that is in `region.json`. Leave out what `region.json` has on
-top: `bundles`, and the `sha256` of each desk. Every `desk.json` names the same hash as `roster`. The
+top: `bundles`, and the `sha256` and `extra` of each desk. Every `desk.json` names the same hash as `roster`. The
 list number is its first 40 digits.
 
 The catalogue hash is taken over the catalogue in the same compact form, exactly as `JSON.stringify`
