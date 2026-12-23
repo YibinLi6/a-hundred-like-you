@@ -1,7 +1,7 @@
 // Makes every hospital's desk of one region an agentic site at its own address, such as
 // /rrf/. All of them share one copy of the runtime and of the code at the region's address.
 
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { dropBuildFiles, publishAgents } from "../../shared/agents/build/publish.mjs";
 import { writePages } from "./js/page/build/pages.mjs";
@@ -18,6 +18,8 @@ export default async function buildRegion({ out, region, ...built }) {
     bridgeActions: [],
     bridgeModule: "../../bridge/bridge-actions.js",
   })));
+  // The bridge gives our own main page another answer than the rest of the web.
+  await writeFile(path.join(out, "bridge", "main-page.js"), `export const MAIN_PAGE = ${JSON.stringify(built.origins.main)};\n`);
   await writePages({ out, region, ...built });
   await dropBuildFiles(out);
 }

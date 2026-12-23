@@ -25,7 +25,7 @@
   <section class="where">
     <div>
       <h1 class="t-poster">{{title}}</h1>
-      <p class="t-lead">Each one has the answers of people who got a new hip or knee at one hospital. There were {{operations}} such operations between April 2022 and March 2024.</p>
+      <p class="t-lead">Each one has the answers of people who got a new hip or knee at one hospital. Together that is {{operations}} such operations that NHS England counted there {{years}}.</p>
       <p>Each patch on the map is the hidden table of one desk, made from the numbers it publishes. It looks like noise, and that is good: on its own, it gives away nobody's answers.</p>
       <p><a class="btn" href="#names">Find a hospital by name</a></p>
     </div>
@@ -37,8 +37,9 @@
     <div class="question">
       <header><h3 class="t-sub">{{question}}</h3> <p class="figures">{{told}}</p></header>
       {{line}}
-      <p>{{counted}} <a href="{{main}}/check/">Add them up yourself</a></p>
+      <p>{{counted}} <a href="{{main}}/check/">Add&nbsp;them&nbsp;up&nbsp;yourself</a></p>
     </div>
+    {{without}}
   </section>
 
   <section class="names" id="names" aria-labelledby="names-title">

@@ -1,5 +1,12 @@
 /* One hospital's desk: who is speaking, then a hundred people in a line for each question. */
 
+/* The way to answer us shows as soon as its link has an address (js/page/tell.js). Its place is kept
+   free until then, so that nothing moves. */
+.tell { display: inline-block; visibility: hidden; }
+.tell:has([href]) { visibility: visible; }
+.strip { text-wrap: wrap; } /* the notice in as few lines as it needs, with this right behind it */
+.limits .tell { margin-top: 1.5rem; }
+
 /* --- Who is speaking, and the hidden table --------------------------------------------------------
    The table floats at the side, and the words run past it. The first line of people clears it. */
 
@@ -9,14 +16,14 @@
 .who p { max-width: 36em; }
 .who p + p { margin-top: .75rem; }
 
-.hidden-table { float: right; width: 22.5rem; margin: .5rem var(--side) 1.5rem 4rem; font-size: var(--t-small); }
-.hidden-table svg { width: 100%; }
-.hidden-table path { stroke: var(--ground); stroke-width: .07; }
+.hidden-table { float: right; width: 22.5rem; margin: .5rem var(--side) .5rem 4rem; font-size: var(--t-small); }
 .hidden-table h2 { margin: .75rem 0 .3rem; font-size: 1.5rem; line-height: 1.1; letter-spacing: -.01em; }
 
 /* --- What it says, for a knee and for a hip -------------------------------------------------------- */
 
 .joint { clear: left; padding: var(--above) var(--side) 0; }
+/* The first figures follow at once, so that they are on the first screen. */
+.hidden-table + .joint { padding-top: 2.75rem; }
 .joint > p { max-width: 46em; margin-top: .75rem; }
 .joint > h3 { margin: 4rem 0 0; }
 
@@ -39,15 +46,38 @@
 .limits { margin-top: var(--above); padding: 0 var(--side); }
 .limits li + li { margin-top: .9rem; }
 
+/* --- What a desk of the hospital's own could add ----------------------------------------------------
+   The people as the public file shows them. Those without age and sex are blank. */
+
+.own-desk { display: grid; grid-template-columns: minmax(0, 35rem) minmax(0, 1fr); gap: 2.5rem 3.5rem; margin-top: var(--above); padding: 0 var(--side); }
+.own-desk figure { grid-area: 2 / 1 / auto / -1; }
+.own-desk figcaption { font-size: var(--t-small); }
+.own-desk p + p { margin-top: .9rem; }
+.own-desk .hundred { --rows: var(--deep); --tall: 3.6; --files: calc(var(--of) / var(--rows)); max-width: calc(var(--files) * 2.75rem); aspect-ratio: calc(var(--files) / (var(--tall) * 1.1 * (1 + .62 * (var(--rows) - 1)))); margin: .75rem 0 0; }
+/* At a small hospital it stands at the top, beside the hidden table. */
+.own-desk.early { clear: left; display: flow-root; margin-top: 0; padding-top: 2.75rem; padding-right: 0; }
+.own-desk.early > * + * { margin-top: 1.5rem; }
+.own-desk.early > figure { margin-top: .5rem; }
+
 @media (max-width: 62rem) {
   .who { float: none; width: auto; padding-right: var(--side); }
   .hidden-table { float: none; width: auto; max-width: 30rem; margin: 2rem var(--side) 0; }
   .notes, .missing { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .own-desk { display: block; }
+  .own-desk > * + * { margin-top: 1.5rem; }
+  .own-desk.early { padding-right: var(--side); }
 }
+@media (max-width: 46rem) { .own-desk .hundred { --rows: var(--deeper); } }
+/* On the smallest phones "Buckinghamshire" has to fit in one line. */
+@media (max-width: 22rem) { .who h1 { font-size: 2.1rem; } }
+/* Nobody is drawn there, so the words about the picture go with it. */
+@media print, (scripting: none) { .own-desk figure { display: none; } }
 @media print {
   .who { float: left; width: 30rem; }
   .hidden-table { float: right; width: 18rem; margin: 0; }
   .notes, .missing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.5rem; }
   .joint > h3 { margin-top: 2rem; }
+  .tell:not(:has([href])) { display: none; }
+  .tell a::after { content: ": " attr(href); }
 }
 @media (forced-colors: active) { :target :is(h3, h4, b) > span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

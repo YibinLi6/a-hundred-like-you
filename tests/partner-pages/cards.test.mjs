@@ -8,7 +8,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { inRoot } from "../../tools/files.mjs";
-import { buildSites, NOWHERE, openBrowser, readAll, readPage, readSources } from "./helpers/sites.mjs";
+import { buildSites, NOWHERE, openBrowser, PATIENCE, readAll, readPage, readSources } from "./helpers/sites.mjs";
 
 const grouped = (number) => number.toLocaleString("en-GB");
 let browser, sources, evidence, recovery, notes;
@@ -20,7 +20,7 @@ before(async () => {
   [evidence] = await readAll(browser, [await readPage("evidence", "index.html")], readEvidence);
   [recovery] = await readAll(browser, [await readPage("recovery", "index.html")], readRecovery);
   notes = await readAll(browser, [await readPage("evidence", "sources.html"), await readPage("recovery", "sources.html")], readNotes);
-}, { timeout: 180_000 });
+}, PATIENCE);
 after(() => browser?.close());
 
 function readEvidence(document, text, texts) {

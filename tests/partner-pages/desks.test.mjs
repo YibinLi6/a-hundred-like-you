@@ -1,23 +1,30 @@
-// Every page of all 249 hospital desks and nine regions, read against the published figures. A page
-// that says a wrong number about a hospital, or passes a verdict on it, must not go online.
+// Every page of all hospital desks and of the nine regions, read against the published figures and the
+// records. A page that says a wrong number about a hospital, or passes a verdict on it, must not go
+// online.
 
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { leavesOut } from "../../kit/lib/catalogue.js";
-import { buildSites, folderOf, openBrowser, readAll, readBuilt, readPage, readSources } from "./helpers/sites.mjs";
+import { besideChance } from "../../sites/desk/js/page/build/chance.mjs";
+import { countAgain, operatedAgain } from "./helpers/count-again.mjs";
+import { buildSites, folderOf, NEEDS_DATA, openBrowser, PATIENCE, readAll, readBuilt, readPage, readSources } from "./helpers/sites.mjs";
 
 const NOTICE = "This desk was built from records NHS England publishes. The hospital does not run it and has not checked it.";
-const NOT_CHANCE = "Chance alone hardly explains the difference. It can also come from who answered.";
+const NO_VERDICT = "This is no ranking, and it says nothing about how good the care is. A difference can also come from who is operated on here, and from who answered.";
 const RECORDS_ONLY = "This is about the records. It says nothing about care.";
+const THE_FORM = "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.";
 const VERDICT = /\b(better|worse|best|worst|poor(ly)?|rank\w*|scor\w+|rating|outstanding|excellent|failing|safest|above average|below average|league)\b/i;
 
 /** As a page says it. */
 const said = (share) => (share <= 0 ? "Under 1" : share >= 100 ? "Over 99" : String(share));
 const grouped = (number) => number.toLocaleString("en-GB");
 
-let browser, sources, desks, regions;
+let browser, sources, desks, regions, again;
+const when = { skip: NEEDS_DATA };
 
 before(async () => {
+  if (NEEDS_DATA) return;
   await buildSites();
   sources = await readSources();
   browser = await openBrowser();
@@ -29,13 +36,15 @@ before(async () => {
     desks.push(...here.map((desk, i) => ({ ...desk, page: pages[i], own: own[i].figures })));
   }
   regions = await readAll(browser, await Promise.all(sources.regions.map((region) => readPage(folderOf(region), "index.html"))), readRegion);
-}, { timeout: 180_000 });
+  again = await countAgain(sources.catalogue);
+}, PATIENCE);
 after(() => browser?.close());
 
 function readDesk(document, text, texts) {
   const questions = [...document.querySelectorAll(".question")].map((node) => ({
     id: node.id, name: text(node.querySelector("h3, h4")), figures: texts(node, ".figures > span"), notes: texts(node, ".notes p"),
     drawn: Number(node.querySelector(".hundred").dataset.count), whose: node.querySelector(".hundred").dataset.whose,
+    band: node.querySelector(".hundred:has(.usual)")?.getAttribute("style") ?? null,
   }));
   const missing = [...document.querySelectorAll(".missing")].map((node) => ({ why: text(node.querySelector("p")), ids: [...node.querySelectorAll("li")].map(({ id }) => id) }));
   // The names of questions may say "better", because that is what people were asked.
@@ -44,8 +53,10 @@ function readDesk(document, text, texts) {
   return {
     questions, missing, words: text(copy), title: document.title, h1: text(document.querySelector("h1")), label: text(document.querySelector(".who .t-label")),
     first: text(document.body.querySelector(":scope > :not(.skip)")?.firstElementChild), robots: document.querySelector("meta[name=robots]")?.content,
-    limits: texts(document, "#limits-title"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
-    reason: texts(document, ".joint > p"),
+    limits: texts(document, ".limits li"), unseen: document.querySelector(".limits li a").getAttribute("href"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
+    lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"),
+    ownDesk: { words: texts(document, ".own-desk p, .own-desk figcaption"), drawn: { ...document.querySelector(".own-desk .hundred").dataset }, early: document.querySelector(".own-desk").matches(":has(~ .joint)") },
+    tell: [...document.querySelectorAll(".tell")].map((node) => ({ words: text(node), goesTo: node.querySelector("a").getAttribute("href"), asks: node.querySelector("a").dataset.epoch })),
   };
 }
 
@@ -54,23 +65,39 @@ function readRegion(document, text, texts) {
     h1: text(document.querySelector("h1")), words: text(document.body), notice: text(document.querySelector("#notice")),
     names: texts(document, ".names li a"), links: [...document.querySelectorAll(".names li a")].map((a) => a.getAttribute("href")), items: texts(document, ".names li"),
     figures: texts(document, ".together .figures > span"),
+    without: text(document.querySelector(".without")), cloths: [...document.querySelectorAll(".sums .cloth")].map((cloth) => cloth.querySelectorAll("path").length),
   };
 }
 
-test("every desk says at the top who runs it, and asks search engines to leave it out", () => {
+test("every desk says at the top who runs it, and asks search engines to leave it out", when, () => {
   assert.equal(desks.length, Number(sources.facts.desks.text));
   for (const { code, name, page } of desks) {
-    assert.equal(page.first, NOTICE, code);
+    assert.ok(page.first.startsWith(NOTICE), `${code}: ${page.first}`);
     assert.equal(page.label, "Answers from people operated on at", code);
     assert.ok(page.h1.startsWith(name), `${code}: ${page.h1}`);
     assert.ok(page.title.startsWith("Answers from people operated on at"), `${code}: ${page.title}`);
     assert.equal(page.robots, "noindex", code);
-    assert.equal(page.limits.length, 1, code);
+    assert.ok(page.limits.includes("It is what happened to other people, not a forecast for you."), code);
     assert.ok(page.check.some((href) => href.endsWith("/check/")), `${code} does not lead to the check`);
   }
 });
 
-test("every figure is the published one, with the number of people and England's figure", () => {
+test("every desk says how few of those operated on are in the records, and leads to what we know about the others", when, async () => {
+  const { facts } = sources, years = `between ${facts["years-from"].text} and ${facts["years-to"].text}`, operated = await operatedAgain();
+  for (const { code, page } of desks) {
+    const all = grouped(operated.get(code)), { people } = again.get(code);
+    assert.ok(page.limits.includes(`NHS England counted ${all} new hips and knees at this hospital in these years. The records hold ${grouped(people)} of them. For the others, a form is missing or could not be matched, or it was not the first operation on that joint. Across England, the records hold ${facts["counted-share"].text} first operations. What we know about the others`), `${code}: ${page.limits.join(" ")}`);
+    if (page.questions.some(({ whose }) => whose === "here")) assert.ok(page.lead[0].endsWith(`That is out of ${all} new hips and knees here ${years}.`), `${code}: ${page.lead[0]}`);
+    assert.ok(page.unseen.endsWith("/check/#unseen"), `${code}: ${page.unseen}`);
+  }
+  assert.ok((await readFile(new URL("../../sites/main/check/index.html", import.meta.url), "utf8")).includes('id="unseen"'), "the check page has no such part");
+  sources.regions.forEach((region, i) => {
+    const here = desks.filter((desk) => desk.region === region), sum = (of) => grouped(here.reduce((all, desk) => all + of(desk), 0));
+    assert.ok(regions[i].words.includes(`Together that is ${sum(({ code }) => again.get(code).people)} of the ${sum(({ code }) => operated.get(code))} such operations that NHS England counted there ${years}.`), region);
+  });
+});
+
+test("every figure is the published one, with the number of people and England's figure", when, () => {
   let checked = 0;
   for (const { code, own, page } of desks) {
     for (const { id, figures, notes, drawn, whose } of page.questions) {
@@ -86,14 +113,14 @@ test("every figure is the published one, with the number of people and England's
       assert.equal(drawn, of100, `${code} ${id}`);
       assert.ok(notes[0].startsWith(`About ${grouped(people)} people answered here.`), `${code} ${id}: ${notes[0]}`);
       if (before !== undefined) assert.match(notes[0], new RegExp(`Before the operation it was ${said(before)} of 100\\.`, "i"), `${code} ${id}`);
-      assert.match(all, new RegExp(`(${said(england)} of 100 across England|Across England it was ${said(england)} of 100\\.)`, "i"), `${code} ${id} has no figure for England`);
+      assert.match(all, new RegExp(`(?<!\\d)(${said(england)} of 100 across England|${said(england)} is usual across England|Across England it was ${said(england)} of 100\\.)`, "i"), `${code} ${id} has no figure for England`);
       checked += 1;
     }
   }
   assert.ok(checked > 4000, `only ${checked} figures`);
 });
 
-test("a question without a figure is still named, with the reason", () => {
+test("a question without a figure is still named, with the reason", when, () => {
   for (const { code, own, page } of desks) {
     const shown = new Set(page.questions.map(({ id }) => id)), missing = new Map(page.missing.flatMap(({ why, ids }) => ids.map((id) => [id, why])));
     for (const question of sources.catalogue.questions) {
@@ -109,35 +136,86 @@ test("a question without a figure is still named, with the reason", () => {
   }
 });
 
-test("what we expect, and what chance can do, comes from the research alone", () => {
-  let outside = 0, large = 0;
+test("a hospital reads near the top what its page is and what it is not", when, () => {
   for (const { code, own, page } of desks) {
-    const reason = sources.limits.do_not_compare[code];
-    if (reason) assert.ok(page.reason.some((words) => words.includes(reason) && words.endsWith(RECORDS_ONLY)), code);
-    for (const { id, figures, notes } of page.questions.filter(({ whose }) => whose === "here")) {
-      const [, , expected, lower, upper, side] = (!reason && sources.limits.hospitals[code]?.[id]) || [];
-      const { traits, kind } = sources.catalogue.questions.find((question) => question.id === id), alike = traits.length > 0;
-      const second = expected !== undefined && alike ? `${said(expected)} expected for people who started out like these` : /^(Under \d+|Over \d+|\d+) of 100 across England$/;
-      typeof second === "string" ? assert.equal(figures[1], second, `${code} ${id}`) : assert.match(figures[1], second, `${code} ${id}`);
-      assert.equal(notes.join(" ").includes(NOT_CHANCE), Boolean(side), `${code} ${id}`);
-      outside += Boolean(side);
-      // A large difference that chance could make comes with how far chance alone can go.
-      const [here, other] = figures.map((figure) => parseInt(figure.replace("Under 1", "0").replace("Over 99", "100"), 10));
-      const range = !reason && !side && Math.abs(here - other) >= (kind === "worry" ? 5 : 10);
-      assert.equal(notes[1].startsWith(`With this number of people, chance alone can put the figure anywhere from ${lower} to ${upper} of 100.`), range, `${code} ${id}`);
-      assert.equal(/anywhere from/.test(notes[1]), range, `${code} ${id}`);
-      if (range) assert.ok(own[id].of100 >= lower && own[id].of100 <= upper, `${code} ${id} lies outside`);
-      large += range;
-    }
+    assert.equal(page.lead.includes(NO_VERDICT), Object.keys(own).length > 0, code); // without figures there is nothing to compare
+    assert.equal(page.words.split(NO_VERDICT).length - 1, Object.keys(own).length > 0 ? 1 : 0, `${code} says it once`);
   }
-  assert.ok(outside > 0 && large > 0);
 });
 
-test("no desk passes a verdict", () => {
-  for (const { code, page } of desks) assert.doesNotMatch(page.words, VERDICT, code);
+test("the range that is usual, and what we say about it, comes from the records, counted a second time", when, () => {
+  const { hospitals, questions } = sources.limits.maybe_lower_because_of_the_form;
+  const seen = { figures: 0, outside: 0, far: 0, byChance: 0, theForm: 0, notLower: 0, notListed: 0 }, sums = new Set();
+  for (const { code, page } of desks) {
+    const reason = sources.limits.do_not_compare[code], here = page.questions.filter(({ whose }) => whose === "here");
+    if (reason) {
+      const words = `For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`;
+      assert.equal(page.reason.filter((one) => one === words).length, new Set(here.map(({ id }) => id.split("-")[0])).size, code);
+    }
+    for (const { id, figures, notes, band, drawn } of here) {
+      const england = said(sources.facts[`${id}-everyone`].value), where = `${code} ${id}`;
+      if (reason) {
+        assert.deepEqual([figures[1], band], [`${england} of 100 across England`, null], where);
+        assert.doesNotMatch(notes.join(" "), /usual (for|across)|be usual|chance/, where);
+        assert.ok(notes.length === 1 || notes[1].toLowerCase().startsWith(`across england it was ${england} of 100.`.toLowerCase()), `${where}: the note is not about people here`);
+        continue;
+      }
+      const beside = besideChance(again.get(code).answers[id]), { usual, low, high } = beside;
+      const alike = sources.catalogue.questions.find((question) => question.id === id).traits.length > 0;
+      assert.equal(figures[1], `${low} to ${high} usual ${alike ? "for people who started out alike" : "across England"}`, where);
+      assert.equal(band, `--from:${low};--to:${high}`, `${where}: the picture says something else than the words`);
+      if (!alike) assert.equal(said(usual), england, `${where}: two figures for England`);
+      const middle = alike ? `${said(usual)} would be usual` : `${said(usual)} is usual across England`;
+      const listed = hospitals.includes(code) && questions.includes(id), lower = drawn < low, theForm = listed && lower;
+      const expected = {
+        inside: `${said(drawn)} is within what chance does: ${middle}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
+        outside: `${said(drawn)} is outside what chance usually does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}. But with ${desks.length} hospitals and more than twenty goals each, it puts some outside.${theForm ? ` ${THE_FORM}` : ""}`,
+        far: `Chance alone hardly explains the difference: ${middle}, and chance puts most hospitals with this many answers between ${low} and ${high}. ${theForm ? THE_FORM : "These figures can't say what does."}`,
+      }[beside.where];
+      assert.ok(notes[1].toLowerCase().startsWith(expected.toLowerCase()), `${where}: ${notes[1]}\n${expected}`);
+      assert.equal(notes.join(" ").includes("collected in another way"), theForm, `${where}: only a low figure may come from the form`);
+      seen.figures += 1;
+      seen.outside += beside.where !== "inside";
+      seen.far += beside.where === "far";
+      seen.byChance += beside.byChance.outside;
+      seen.theForm += theForm;
+      seen.notLower += listed && !lower;
+      seen.notListed += lower && questions.includes(id) && !listed;
+    }
+    const compared = here.some(({ band }) => band), sum = page.limits.find((limit) => /figures we compare/.test(limit));
+    assert.equal(Boolean(sum), compared, `${code}: only a hospital that is compared reads how often chance does it`);
+    assert.equal(page.limits.some((limit) => limit.includes("so far out")), compared, code);
+    if (sum) sums.add(sum);
+  }
+  // Every page says the same about all pages together, and that is what they show.
+  assert.deepEqual([...sums], [`Of the ${grouped(seen.figures)} figures we compare on all our desks, ${grouped(seen.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(seen.byChance))} there. So some differences are real, and these figures can't say what they come from.`]);
+  assert.ok(seen.figures > 8000 && seen.far > 0 && seen.far < seen.outside, JSON.stringify(seen));
+  assert.ok(seen.theForm > 0 && seen.notLower > 0 && seen.notListed > 0, JSON.stringify(seen));
 });
 
-test("a region lists its desks by name, and never by a figure", () => {
+test("a hospital reads how many people NHS England had to blank out, and sees them", when, () => {
+  for (const { code, own, page: { ownDesk: { words, drawn, early } } } of desks) {
+    const { people, blanked } = again.get(code), all = blanked === people;
+    assert.ok(words.some((one) => one.startsWith(`NHS England's files hold ${grouped(people)} people from this hospital. They leave out the age and sex of ${all ? "all" : grouped(blanked)} of them, so that nobody is recognised. That is right`)), `${code}: ${words.join(" ")}`);
+    assert.equal(words[0], `${people > 100 ? "A hundred" : `The ${people}`} people from this hospital as the public file shows them, blank where age and sex are left out.`, code);
+    const count = Math.min(people, 100), blank = Number(drawn.blank);
+    assert.deepEqual([drawn.of, drawn.count], [String(count), String(count)], code);
+    assert.ok(blank > 0 && (all ? blank === count : blank < count && (Math.abs(blank - (count * blanked) / people) <= .5 || blank === 1)), `${code}: ${blank} of ${count} blank, ${blanked} of ${people} in the files`);
+    assert.equal(early, Object.keys(own).length === 0, `${code}: only a page without figures begins with it`);
+  }
+});
+
+test("a hospital can answer us from its page, as soon as there is an address for it", when, () => {
+  for (const { code, page } of desks) {
+    assert.deepEqual(page.tell, Array(2).fill({ words: "Is something wrong here? Tell us", goesTo: null, asks: "https://main.example/epoch.json" }), code);
+  }
+});
+
+test("no desk passes a verdict", when, () => {
+  for (const { code, page } of desks) assert.doesNotMatch(page.words.replace(NO_VERDICT, ""), VERDICT, code);
+});
+
+test("a region lists its desks by name, and never by a figure", when, () => {
   const byName = (name) => name.replace(/^The /, "");
   regions.forEach((page, i) => {
     const here = sources.desks.filter(({ region }) => region === sources.regions[i]);
@@ -150,7 +228,17 @@ test("a region lists its desks by name, and never by a figure", () => {
   });
 });
 
-test("the hidden tables of a region add up to what its hospitals say one by one", () => {
+test("a region says what happens when one of its desks is missing", when, () => {
+  regions.forEach((page, i) => {
+    const count = sources.desks.filter(({ region }) => region === sources.regions[i]).length, region = page.h1.replace(/^\d+ desks in /, "");
+    assert.ok(page.without.includes(`The noise only goes away when all ${count} desks are in. With one missing, nobody can read the sum of ${region}, and neither can we.`), page.without);
+    assert.ok(page.without.includes(`It is counted from the other eight regions, and it says that ${region} is left out.`), page.without);
+    const [sum, noise] = page.cloths;
+    assert.ok(page.cloths.length === 2 && sum === 1 && noise > 5, `${region}: ${sum} colour in the sum, ${noise} with one desk missing`);
+  });
+});
+
+test("the hidden tables of a region add up to what its hospitals say one by one", when, () => {
   regions.forEach((page, i) => {
     const own = desks.filter(({ region }) => region === sources.regions[i]).map((desk) => desk.own["knee-kneel"]).filter(Boolean);
     const people = own.reduce((sum, one) => sum + one.people, 0), average = own.reduce((sum, one) => sum + one.of100 * one.people, 0) / people;
