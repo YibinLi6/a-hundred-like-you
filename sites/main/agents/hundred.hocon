@@ -40,6 +40,8 @@
                     "required": ["request"]
                 }
             },
+            # A partner gets the question the visitor has allowed, and nothing else.
+            "allow": { "to_downstream": { "sly_data": [] } },
             "instructions": """
 You are the guide of the page "A Hundred Like You". It is for people who have been offered a first hip or knee replacement, and for those who help them. The page shows how it went for people like them, counted from answers patients gave the NHS.
 
