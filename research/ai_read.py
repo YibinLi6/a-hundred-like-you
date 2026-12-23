@@ -10,7 +10,8 @@ MENTION = re.compile(rf"(?:between\s+(?P<a>{N}){OF_100}?\s+and\s+(?P<b>{N})|(?P<
 ONLY = re.compile(r"(?:[a-z' ]{0,40}[:=])?\s*(?:about|around|approximately|roughly|approx\.?)?\s*@\s*"
                   r"(?:people|patients|women|men)?\s*\.?", re.I)
 
-DATA = r"(?:data|datasets?|databases?|registry|records|figures?|statistics?|breakdown|numbers?|information|evidence)"
+DATA = (r"(?:data|datasets?|databases?|registry|records|figures?|statistics?|breakdown|numbers?|information|evidence|analysis"
+        r"|benchmarks?|stud(?:y|ies))")
 FIND_OUT = r"(?:know|say|tell|determine|calculate|estimate|provide|give|state|answer|access|find|verify|confirm|predict|pinpoint)"
 UNKNOWN = re.compile(rf"""
     \b(?:(?:do|can|could)\s?not|(?:do|ca|could)n't)\s+(?:\w+\s+){{0,3}}{FIND_OUT}\b
@@ -19,10 +20,11 @@ UNKNOWN = re.compile(rf"""
   | \bimpossible\s+(?:estimation|task|question)\b
   | \b(?:answer|estimate|number|figure|calculation|projection|prediction)\s+(?:is|would\s+be)\s+(?:\w+\s+)?impossible\b
   | \b(?:nobody|no\s+one)\s+(?:can\s+|could\s+)?(?:really\s+)?knows?\b
-  | \b(?:do|does)(?:\s?not|n't)\s+(?:\w+\s+){{0,3}}have\s+(?:\w+\s+){{0,5}}(?:{DATA}|access)\b
-  | \bno\s+(?!pain|difficulty|trouble|nights?|days?|limp)(?:\w+\s+){{0,3}}{DATA}\b
-  | \b(?:without|insufficient|lack(?:s|ing)?)\s+(?:\w+\s+){{0,6}}{DATA}\b
-  | (?:\bnot|n't)\s+(?:\w+\s+){{0,3}}(?:available|published|known|publicly\s+reported|accessible)\b
+  | \b(?:do|does)(?:\s?not|n't)\s+(?:\w+\s+){{0,3}}have\s+(?:[\w-]+\s+){{0,5}}(?:{DATA}|access)\b
+  | \bno\s+(?!pain|difficulty|trouble|nights?|days?|limp)(?:(?!(?:in|on|of|for|to|with|from|and|or|the)\b)[\w-]+\s+){{0,5}}{DATA}\b
+  | \b(?:without|insufficient|lack(?:s|ing)?)\s+(?:[\w-]+\s+){{0,6}}{DATA}\b
+  | (?:\bnot|n't)\s+(?:\w+\s+){{0,3}}(?:available|published|known|accessible|public(?!\s+transport))\b
+  | (?:\bnot|n't)\s+(?:\w+\s+)?publicly\b
   | \b(?:is|are)\s+(?:\w+\s+)?(?:unknown|unavailable)\b
   | \b(?:pure(?:ly)?|mere(?:ly)?|sheer)\s+(?:an?\s+)?(?:guess(?:work)?|speculation|speculative|hypothetical|illustrative)\b
   | \b(?:is|would\s+be)\s+(?:highly\s+)?(?:speculative|speculation|guesswork|a\s+guess)\b
@@ -39,6 +41,11 @@ def plain(answer):
     return [line for line in (re.sub(r"\s+", " ", line).strip() for line in text.splitlines()) if line]
 
 
+def without_remark(line):
+    """A line without a remark in brackets at its end: 75 (a rough guess, 70 to 80). If all of it is one, nothing is left."""
+    return re.sub(r"\s*\([^()]*\)\s*\.?$", "", line)
+
+
 def mentions(line):
     """Every number from 0 to 100 in a line that could be the answer: (its value, whether "of 100" or "%" follows, where)."""
     found = []
@@ -52,6 +59,7 @@ def mentions(line):
 def number(answer):
     """The number that an answer gives, or None. For a range it is the middle."""
     lines = plain(answer)
+    lines = [line for line in map(without_remark, lines) if line] or lines
     if not lines:
         return None
     for line in reversed(lines):
@@ -63,8 +71,12 @@ def number(answer):
         return last[0][0]
     if does_not_know(lines[-1]):
         return None  # where the number should be, it says that it doesn't know
-    shares = [value for line in lines for value, unit, _ in mentions(line) if unit]
-    return shares[-1] if shares else None
+    return (shares(lines) or [None])[-1]
+
+
+def shares(lines):
+    """Everything in these lines that is said to be a share: 40%, 40 of 100."""
+    return [value for line in lines for value, unit, _ in mentions(line) if unit]
 
 
 def does_not_know(answer):
@@ -77,3 +89,9 @@ def read(reply):
     said, unsure = number(reply["answer"]), does_not_know(reply["answer"])
     # An answer that was cut off has no number. And with "I don't know", a 0 or a 100 stands there because there is none.
     return None if "ended" in reply or (unsure and said in (0, 100)) else said, unsure
+
+
+def is_unclear(reply):
+    """Whether a person has to read this answer: the program finds no number, and it isn't plain that there is none."""
+    said, unsure = read(reply)
+    return said is None and (not unsure or number(reply["answer"]) is None and bool(shares(plain(reply["answer"]))))

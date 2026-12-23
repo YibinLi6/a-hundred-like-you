@@ -13,7 +13,7 @@ from statistics import median
 import numpy as np
 
 from ai_ask import DATA, TIMES
-from ai_read import read
+from ai_read import is_unclear, read
 from common import DRAWS, OneLine, interval, label, write
 
 NAMES = {"llama-3.2-3b": "Llama 3.2 3B", "ministral-3-3b": "Ministral 3 3B", "qwen3.5-4b": "Qwen3.5 4B",
@@ -46,8 +46,10 @@ HOW_TO_READ = {
 
 def kept(ai):
     """What was kept of one AI: how it ran, and its answers with the number in each and whether it says that it doesn't know."""
-    lines = [json.loads(line) for line in (DATA / "answers" / f"{ai}.jsonl").read_text(encoding="utf-8").splitlines()]
-    return lines[0], [{**line, "number": said, "unsure": unsure} for line in lines[1:] for said, unsure in [read(line)]]
+    about, *answers = map(json.loads, (DATA / "answers" / f"{ai}.jsonl").read_text(encoding="utf-8").splitlines())
+    for answer in answers:
+        (answer["number"], answer["unsure"]), answer["unclear"] = read(answer), is_unclear(answer)
+    return about, answers
 
 
 def ais():
@@ -59,8 +61,7 @@ def ais():
 def to_read(answers):
     """What we read ourselves: every answer that the program can't make out, and some others drawn at random."""
     numbered = [a for a in answers if a["round"] in ROUNDS]
-    unclear = [a for a in numbered if a["number"] is None and not a["unsure"]]
-    others = [a for a in numbered if a not in unclear]
+    unclear, others = ([a for a in numbered if a["unclear"] is wanted] for wanted in (True, False))
     drawn = np.random.default_rng(2026).choice(len(others), min(CHECKED, len(others)), replace=False)
     return unclear, [others[i] for i in sorted(drawn)]
 

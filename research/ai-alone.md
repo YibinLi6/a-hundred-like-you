@@ -168,6 +168,14 @@ All 96 questions as the AIs get them are in [data/ai-alone/questions.json](data/
 two figures. [ai_questions.py](ai_questions.py) drew them, [ai_ask.py](ai_ask.py) asks them, [ai_read.py](ai_read.py) reads the
 answers, and [ai_alone.py](ai_alone.py) counts. All of this was committed before the first of the 96 was asked.
 
-**12:35, the rehearsal with Llama 3.2 3B.** The program took a few remarks for "I don't know" that were none, such as "people who
-did not answer" and "the anxiety results are not provided", and it didn't know the word "can't". We corrected both before its
-run. For the 72 answers from the rehearsal with Qwen3.5 4B this makes no difference.
+**12:30, the rehearsal with Llama 3.2 3B.** The program took a few remarks for "I don't know" that were none, such as "people
+who did not answer" and "the anxiety results are not provided", and it didn't know the word "can't". We corrected both before
+its run. For the 72 answers from the rehearsal with Qwen3.5 4B this makes no difference.
+
+**13:03, the rehearsal with Ministral 3 3B.** It likes to add a remark after its number, such as "25 (a rough guess, about half do
+better)". The program took numbers out of such remarks, and it missed some ways of saying that there is no figure, such as "this
+isn't tracked publicly". We corrected both before its run. We also read one more kind of answer ourselves: those that end with "I
+don't know", but have a percentage before it. None of this changes how the rehearsal answers of the other two are read.
+
+This AI comes with instructions of its own, and the program puts them before every question. They tell it, among other things, to
+say clearly when it doesn't have the information. We left that as it is.
