@@ -6,10 +6,11 @@ been shown? Each group must be large enough to tell.
 """
 import numpy as np
 
-from common import (CHOSEN_ON, MINIMUM, answered, by_hospital, codes, in_parallel, interval, label, listed, match,
-                    more_or_fewer, pick, points, questions, resample_hospitals, trait_bins, write)
+from common import (LAST, MINIMUM, OneLine, answered, before_the_last, by_hospital, codes, in_parallel, interval, label,
+                    like_the_example, listed, match, more_or_fewer, pick, points, question, questions, resample_hospitals,
+                    trait_bins, trait_codes, wilson, write)
 
-CLEAR_GAP = 4.5  # points: from here on we name an age group, and say "5 or more"
+CLEAR_GAP = 4  # points: from here on we name an age group
 
 
 def left_over(rows, outcome, shown, groups, names):
@@ -26,8 +27,8 @@ def left_over(rows, outcome, shown, groups, names):
 
 
 def skill_added(rows, outcome, coded, order, trait):
-    """Skill on 2023/24 if the page asked for this as one more trait, less its skill now."""
-    first = (rows["Year"] == CHOSEN_ON).to_numpy()
+    """Skill on the last year if the page asked for this as one more trait, less its skill now."""
+    first = before_the_last(rows)
     known, asked, truth = pick(coded, first), pick(coded, ~first), outcome[~first]
     now, then = (match(known, outcome[first], {t: asked[t] for t in o}, o)[0] for o in (order, order + [trait]))
     losses = np.column_stack([(truth - outcome[first].mean()) ** 2, (truth - now) ** 2, (truth - then) ** 2])
@@ -60,6 +61,17 @@ def exceptions(question, coded, outcome):
     return found
 
 
+def our_example():
+    """The people of our example, by age: how many of them could kneel afterwards. All of their ages are given."""
+    rows, yes = answered(question("knee-kneel"))
+    like, age, found = like_the_example(rows, question("knee-kneel")), trait_codes(rows, "age", None), {}
+    for name, here in [("all", like)] + [(name, like & (age == a)) for a, name in enumerate(trait_bins("age")) if name != "?"]:
+        could, people = int(yes[here].sum()), int(here.sum())
+        found[name] = OneLine(people=people, could=could, of_100=points(could / people),
+                              range=[points(end) for end in wilson(could, people)])
+    return found
+
+
 def study(question):
     rows, yes = answered(question)
     outcome, order = yes.astype(float), question["traits"]
@@ -78,19 +90,23 @@ def main():
     studied = in_parallel(study, questions(["goal"]))
     goals = {q: r for q, r, _ in studied}
     known = [(q, age, g) for q, r in goals.items() for age, g in r["by_age"].items() if age != "not given"]
-    largest = sorted((x for x in known if abs(x[2]["points"]) >= CLEAR_GAP), key=lambda x: -abs(x[2]["points"]))
+    behind = sorted((x for x in known if x[2]["points"] <= -CLEAR_GAP), key=lambda x: x[2]["points"])
+    ahead = sorted((x for x in known if x[2]["points"] >= CLEAR_GAP), key=lambda x: -x[2]["points"])
     small = sum(abs(g["points"]) < 3 for _, _, g in known)
     by_group = sorted((e for _, _, found in studied for e in found), key=lambda e: -e["sure_of_at_least"])
     sexes = sorted(((q, r["by_sex"]) for q, r in goals.items() if "by_sex" in r),
                    key=lambda x: -abs(x[1]["woman"]["points"] - x[1]["man"]["points"]))
-    q, age, worst = largest[0]
+    example = our_example()
+    q, age, worst = behind[0]
+    in_words = lambda groups: listed(label(k, f"{a}: {more_or_fewer(g['points'])}") for k, a, g in groups)
     return write(
         "age",
         "What age and sex would add once people are matched on the traits the page asks for, goal by goal.",
         how_to_read={
             "points": "How many more (or, with a minus, fewer) of 100 people in this group did it than the page "
                       "would have shown them. The range is the middle 95% when whole hospitals are drawn again.",
-            "skill_age_would_add": "Gain in skill out of 100 on 2023/24 if the page asked for age as well.",
+            "skill_age_would_add": f"Gain in skill out of 100 on {LAST}, learned from the years before, if the page asked for "
+                                   "age as well.",
             "not given": "Age and sex are withheld in the published files where so few people share them at a "
                          "hospital that someone could be recognised.",
         },
@@ -100,14 +116,19 @@ def main():
             "of what age tells us.",
             f"There are {len(known)} pairs of a goal and an age group. In {small} of them the figure shown is within 3 points "
             "of what people of that age reported.",
-            f"The largest exception is {label(q)} for people aged {age}: {more_or_fewer(worst['points'])} in 100 did it than the "
-            "page shows.",
-            "Others are " + listed(label(k, f"{a}: {more_or_fewer(g['points'])}") for k, a, g in largest[1:]) + ".",
+            f"The largest exception is {label(q)} for people aged {age}: {more_or_fewer(worst['points'])} in 100 did it than "
+            "the page shows.",
+            f"Others are {in_words(behind[1:])}." + (f" The other way round it is {in_words(ahead)}." if ahead else ""),
+            f"In our example, a woman with a disability who can't kneel, the page says {example['all']['of_100']:.0f} of 100. "
+            f"For those under 60 it was {example['under 60']['of_100']:.0f}, and for those aged 80 or over "
+            f"{example['80 or over']['of_100']:.0f}.",
             f"Where the page does not ask for sex, it matters most for {label(sexes[0][0])}. Of 100 women, "
             f"{more_or_fewer(sexes[0][1]['woman']['points'], 1)} did it than the page shows. Of 100 men, "
             f"{more_or_fewer(sexes[0][1]['man']['points'], 1)}.",
         ],
-        largest_by_age=[{"question": k, "age": a, **g} for k, a, g in largest],
+        largest_by_age=[{"question": k, "age": a, **g} for k, a, g in behind],
+        did_better_than_shown=[{"question": k, "age": a, **g} for k, a, g in ahead],
+        our_example=example,
         largest_in_one_matched_group=[{k: v for k, v in e.items() if k != "sure_of_at_least"} for e in by_group[:6]],
         goals=goals,
     )

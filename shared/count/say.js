@@ -90,7 +90,8 @@ export function sayAnswer(question, answer) {
     range,
     everyone,
     regions,
-    aloud: [sentence, how, still, note, from, unused, range, compare, missing].filter(Boolean).join(" "),
+    // The note can be about other people. Between two sentences about these, it would mix them up.
+    aloud: [sentence, how, still, from, unused, range, compare, note, missing].filter(Boolean).join(" "),
   };
 }
 

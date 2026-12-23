@@ -1,11 +1,14 @@
 """What every script here shares: the records, the catalogue's traits, and the matching rule.
 
 The questions, the traits and what is left out all come from shared/catalogue/catalogue.json.
-Change the catalogue, run `python research/run_all.py`, and every result follows.
+Change the catalogue, run `python research/run_all.py`, and every result follows. Only the two tests
+(rule.py with against_model.py, and unseen_year.py) keep the catalogue they were made with.
 """
 import json
 import os
+import re
 import sys
+import textwrap
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -18,10 +21,12 @@ HERE = Path(__file__).resolve().parent
 RAW = ROOT / "data" / "raw"
 RESULTS = Path(os.environ.get("RESEARCH_RESULTS", HERE / "results"))
 CATALOGUE = Path(os.environ.get("RESEARCH_CATALOGUE", ROOT / "shared" / "catalogue" / "catalogue.json"))
+AS_TESTED = HERE / "data" / "catalogue-tested-on-2024-25.json"  # the catalogue of both tests
 
 CHOSEN_ON, TESTED_ON, UNSEEN = "2022/23", "2023/24", "2024/25"
 YEARS = {CHOSEN_ON: "2223", TESTED_ON: "2324", UNSEEN: "2425"}
-COUNTED = (CHOSEN_ON, TESTED_ON)  # the years behind the figures on the page
+COUNTED = tuple(YEARS)  # the years behind the figures on the page
+LAST = COUNTED[-1]  # further checks learn from the years before this one and are tested on it
 MINIMUM = 100  # the page starts at the narrowest group with at least this many people
 OFFERED = 30  # and never offers a group smaller than this
 DRAWS = 2000  # how often whole hospitals are drawn again to see how sure a result is
@@ -44,6 +49,11 @@ def catalogue():
 
 def questions(kinds=("goal", "overall", "worry")):
     return [q for q in catalogue()["questions"] if q["kind"] in kinds]
+
+
+def tested_questions(kinds=("goal", "overall", "worry")):
+    """The questions as they were when the tests were made. A test that changes afterwards is no test."""
+    return [q for q in json.loads(AS_TESTED.read_text(encoding="utf-8"))["questions"] if q["kind"] in kinds]
 
 
 def question(question_id):
@@ -91,6 +101,16 @@ def answered(question, years=COUNTED):
     rows = records(question["joint"], years)
     rows = rows[rows[question["after"]].isin(question["levels"]) & ~left_out(rows["Provider Code"], question)]
     return rows, rows[question["after"]].isin(question["counted"]).to_numpy()
+
+
+def before_the_last(rows):
+    """Which rows are from the years before the last one."""
+    return (rows["Year"] != LAST).to_numpy()
+
+
+def fingerprint(rows, columns):
+    """These columns of a form as one text. Some files write 48.000 or 0.620 where others write 48 or 0.62."""
+    return rows[columns].apply(lambda c: c.str.replace(r"(?:(\.\d*[1-9])|\.)0+$", r"\1", regex=True)).agg("|".join, axis=1)
 
 
 # --- traits ----------------------------------------------------------------------------------
@@ -185,6 +205,17 @@ def pick(coded, mask):
     return {t: c[mask] for t, c in coded.items()}
 
 
+# --- our example -----------------------------------------------------------------------------
+
+# On the page: a woman with a disability who can't kneel now, and wants to after a new knee.
+EXAMPLE = {"now": "0", "disability": "yes", "sex": "woman"}
+
+
+def like_the_example(rows, question):
+    """The people behind our example. The question is the one about kneeling."""
+    return np.all([trait_codes(rows, t, question) == trait_bins(t).index(EXAMPLE[t]) for t in question["traits"]], axis=0)
+
+
 # --- small statistics ------------------------------------------------------------------------
 
 def wilson(yes, people, z=1.959964):
@@ -276,8 +307,30 @@ def write(name, about, **data):
 def write_page(name, text):
     """Write a page for people next to these scripts, or next to the results if those go to another folder."""
     path = (HERE if RESULTS == HERE / "results" else RESULTS) / name
-    path.write_text(text + "\n", encoding="utf-8", newline="\n")
+    path.write_text(even_lines(text) + "\n", encoding="utf-8", newline="\n")
     return path
+
+
+def even_lines(text, width=128):
+    """Break the lines of paragraphs and lists evenly, but not inside `code`. Tables, headings and addresses stay as they are."""
+    lines, in_code = [], False
+    for line in text.split("\n"):
+        in_code ^= line.startswith("```")
+        starts = re.match(r"(- |\d+\. |)(?=\S)", line)
+        fixed = in_code or not line or line.startswith(("|", "#", "```")) or re.match(r"\[[^]]+\]: ", line)
+        if fixed or starts and (starts[1] or not lines or not lines[-1][1]):
+            lines.append([line, not fixed])
+        else:  # the paragraph or the point goes on
+            lines[-1][0] += " " + line.strip()
+    broken = []
+    for line, breaks in lines:
+        if not breaks:
+            broken.append(line)
+            continue
+        together = re.sub(r"`[^`]+`", lambda code: code[0].replace(" ", "\0"), line)
+        broken += textwrap.wrap(together, width, subsequent_indent=" " * len(re.match(r"- |\d+\. |", line)[0]),
+                                break_long_words=False, break_on_hyphens=False)
+    return "\n".join(broken).replace("\0", " ")
 
 
 def result(name, needed=True):

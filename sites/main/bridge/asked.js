@@ -26,6 +26,32 @@ const ASIDE = {
   stand: /\bget(?:ting)? up\b/g,
   pain: /\bwithout (?:\w+ ){0,4}?(?:pain\w*|hurt\w*|ach\w+|sore)\b/g,
 };
+/**
+ * Words that lead to a question although people were asked something a little different: there is a
+ * figure for walking, but none for golf. On our own page visitors see which question was taken, and
+ * can change it. On another site they can't, so there the reply has to say it.
+ */
+const NEARLY = {
+  kneel: /\b(?:garden\w*|allotments?|weed\w*|pray\w*|floors?|grandchildren|grandkids)\b/g,
+  night: /\bsleep\w* (?:\w+ ){0,2}on (?:\w+ ){1,2}sides?\b/g,
+  wash: /\b(?:in|into|out of) (?:\w+ )?baths?\b/g,
+  transport: /\btravel\w*/g,
+  walk: /\b(?:golf\w*|hik(?:es?|ing)|rambl\w*)\b|\b(?:the|a|my|our|your|his|her|their) dogs?\b|\bon (?:my|your|his|her|their) feet\b|\bwalk\w* (?:\w+ ){0,3}(?:hills?|uphill)\b|\bwalk\w* (?:(?!down|up|stairs|steps)\w+ ){0,4}without (?:\w+ )?(?:sticks?|canes?|crutch\w*|frames?|aids?|help)\b/g,
+  // With a new knee, getting up from the floor is closer to kneeling.
+  stand: { knee: /\btoilets?\b/g, hip: /\bget(?:ting)? (?:back )?up (?:\w+ ){0,2}floor\b|\btoilets?\b/g },
+  limp: /\b(?:sticks?|canes?)\b/g,
+  work: /\b(?:back|return\w*) to (?:(?!usual|normal)\w+ ){0,2}(?:work|job)\b|\b(?:jobs?|diy|decorating)\b/g,
+  giveway: /\b(?:fall(?:s|ing)?|fell)\b/g,
+  // Those with a new knee were asked about the way down, those with a new hip about the way up.
+  stairs: {
+    knee: /(?<!\bdown (?:and|or) )\b(?:climb\w*|up) (?:(?!down)\w+ ){0,3}(?:stairs?|staircase|steps|flight)\b|\bupstairs\b/g,
+    hip: /(?<!\bup (?:and|or) )\bdown (?:(?!up)\w+ ){0,3}(?:stairs?|staircase|steps|flight)\b|\bdownstairs\b/g,
+  },
+  socks: /\b(?:shoes?|boots|laces|dress\w*|toenails?)\b/g,
+  pain: /\bpain ?killers?\b/g,
+  readmitted: /\bcomplications?\b/g,
+  wound: /\b(?:infect\w*|scars?|stitch\w*)\b/g,
+};
 /** "Keep going for twenty minutes" is about walking, unless the clause names something else. */
 const A_WHILE = /\b(?:\w+ minutes?|quarter of an hour|half an hour)\b|\bhow far\b/;
 /** "Kneel again after the operation" is not about a second operation. */
@@ -41,8 +67,9 @@ const unique = (found) => [...new Set(found.map(({ id }) => id))];
  * :param request: what somebody wrote, in English
  * :param joint: "knee" or "hip"
  * :param words: Words for the catalogue
- * :return: { asked, near, beside }. The first two are lists of question ids in the order of the
- *   text. `near` has the closest ones to what nobody was asked about, such as dancing. `beside` is
+ * :return: { asked, nearly, near, beside }. The first three are lists of question ids in the order
+ *   of the text. `nearly` has those of `asked` that people were asked a little differently, as with
+ *   golf. `near` has the closest ones to what nobody was asked about, such as dancing. `beside` is
  *   true when only the story around the question names them, and the question doesn't point there
  */
 export function askedIn(request, joint, words) {
@@ -54,18 +81,19 @@ export function askedIn(request, joint, words) {
   const asking = questions.length ? questions : sentences.filter((one) => START.test(one));
   const parts = asking.map((one) => one.slice(Math.max(0, one.search(START))));
   const found = [parts, asking, sentences].map((texts) => ({ texts, ...inTexts(texts, joint, words) }));
-  const { asked, near, texts } = found.find((one) => one.asked.length || one.near.length) ?? found.at(-1);
-  return { asked, near, beside: texts === sentences && asking.length > 0 && !POINTS_BACK.test(asking.join(" ")) };
+  const { asked, nearly, near, texts } = found.find((one) => one.asked.length || one.near.length) ?? found.at(-1);
+  return { asked, nearly, near, beside: texts === sentences && asking.length > 0 && !POINTS_BACK.test(asking.join(" ")) };
 }
 
 /** What some sentences are about. A word in another role counts only when there is nothing else. */
 function inTexts(texts, joint, words) {
   const found = texts.flatMap((text) => clauses(text)).flatMap((clause) => inClause(fold(clause.text).text, joint, words));
-  const [asked, near, aside] = ["asked", "near", "aside"].map((role) => unique(found.filter((one) => one.role === role)));
-  return { asked: asked.length || near.length ? asked : aside.slice(0, 1), near };
+  const [exactly, nearly, near, aside] = ["asked", "nearly", "near", "aside"].map((role) => unique(found.filter((one) => one.role === role)));
+  const asked = unique(found.filter(({ role }) => role === "asked" || role === "nearly"));
+  return { asked: asked.length || near.length ? asked : aside.slice(0, 1), nearly: nearly.filter((id) => !exactly.includes(id)), near };
 }
 
-/** What one folded clause is about: [{ id, role }], where role is "asked", "near" or "aside". */
+/** What one folded clause is about: [{ id, role }], where role is "asked", "nearly", "near" or "aside". */
 function inClause(text, joint, words) {
   const fits = words.questions
     .filter((question) => question.joint === joint)
@@ -74,17 +102,21 @@ function inClause(text, joint, words) {
   const [strong, weak, aside] = ["strong", "weak", "aside"].map((how) => fits.filter(({ fit }) => fit === how));
   const near = words.neverAsked(text, joint, { weak: !strong.length });
   if (near && strong.every(({ id }) => near.includes(id))) return near.map((id) => ({ id, role: "near" }));
-  if (strong.length || weak.length) return (strong.length ? strong : weak.slice(0, 1)).map(({ id }) => ({ id, role: "asked" }));
+  if (strong.length || weak.length) return (strong.length ? strong : weak.slice(0, 1)).map(({ id, isNearly }) => ({ id, role: isNearly ? "nearly" : "asked" }));
   if (!aside.length && A_WHILE.test(text)) return [{ id: `${joint}-walk`, role: "asked" }];
   return aside.map(({ id }) => ({ id, role: "aside" }));
 }
 
-/** How well a folded clause fits a question, and where in it: { fit: "strong", "weak", "aside" or null, at }. */
+/**
+ * How well a folded clause fits a question, and where in it: { fit, isNearly, at }. `fit` is
+ * "strong", "weak", "aside" or null. isNearly says that people were asked a little differently.
+ */
 function howItFits(id, text, words) {
   const kind = kindOf(id);
   if (kind === "again") return { fit: SECOND_OPERATION.test(text) ? "strong" : null, at: text.search(SECOND_OPERATION) };
   const fit = words.fit(id, text, "en");
-  const isAside = fit && ASIDE[kind] && !words.fit(id, text.replace(ASIDE[kind], " "), "en");
+  const isOnly = (these) => Boolean(fit && these) && !words.fit(id, text.replace(these, " "), "en");
   const at = Math.min(...words.lists.get(id).map(({ find }) => text.search(find)).filter((place) => place >= 0));
-  return { fit: isAside ? "aside" : fit, at };
+  const isNearly = isOnly(NEARLY[kind]?.[id.slice(0, id.indexOf("-"))] ?? NEARLY[kind]);
+  return { fit: !isNearly && isOnly(ASIDE[kind]) ? "aside" : fit, isNearly, at };
 }

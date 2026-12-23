@@ -8,11 +8,9 @@ One cell for each combination of a question's traits and its answer levels. The 
 changes slowest and the answer level fastest. A row without an answer after the operation is not
 counted.
 """
-import hashlib
-
 import numpy as np
 
-from common import CATALOGUE, answered, codes, questions, records, regions, trait_bins, write
+from common import answered, codes, questions, records, regions, trait_bins, write
 
 
 def region_tables(question, region_ids):
@@ -52,7 +50,6 @@ def main():
         "the hidden tables add up to the same numbers.",
         layout="One number per combination of the question's traits and answer levels, first trait "
                "slowest, answer level fastest. 'shape' gives the number of bins of each trait, then of levels.",
-        catalogue_sha256=hashlib.sha256(CATALOGUE.read_bytes()).hexdigest(),
         operations={joint: len(records(joint)) for joint in ("knee", "hip")},
         desks={region: len(desks[region]) for region in region_ids},
         questions=tables,

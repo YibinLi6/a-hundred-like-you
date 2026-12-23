@@ -1,7 +1,7 @@
 """Every kind of visitor the page can meet, and what the page would show each of them.
 
 For one question at a time: what happens when someone's starting point is rare, when they skip a
-question, when they hesitate between two answers, and when the next year is counted. Answers we
+question, when they hesitate between two answers, and when another year is counted. Answers we
 think were recorded wrongly (faults.py) are left out throughout. Used by watch_out.py.
 """
 import itertools
@@ -9,8 +9,8 @@ import itertools
 import numpy as np
 from scipy.stats import norm
 
-from common import (CHOSEN_ON, MINIMUM, answered, by_hospital, codes, interval, match, not_answered, pick, points,
-                    resample_hospitals, trait_bins, trait_codes, wilson)
+from common import (COUNTED, MINIMUM, answered, before_the_last, by_hospital, codes, interval, match, not_answered, pick,
+                    points, resample_hospitals, trait_bins, trait_codes, wilson)
 from faults import doubtful
 
 BEYOND_CHANCE = 2  # in standard errors
@@ -71,9 +71,9 @@ def starting_point(coded, outcome, order):
 
 
 def now_first(rows, coded, outcome, order):
-    """The same with the answer about today in first place, and what that does to the skill on 2023/24."""
+    """The same with the answer about today in first place, and what that does to the skill on the last year."""
     other = ["now"] + [t for t in order if t != "now"]
-    first = (rows["Year"] == CHOSEN_ON).to_numpy()
+    first = before_the_last(rows)
     losses = [(outcome[~first] - outcome[first].mean()) ** 2]
     losses += [(outcome[~first] - match(pick(coded, first), outcome[first], pick(coded, ~first), o)[0]) ** 2
                for o in (order, other)]
@@ -111,9 +111,9 @@ def one_answer_apart(coded, outcome, order):
     return moves
 
 
-def two_years(rows, coded, outcome, order):
-    """Matched groups with at least 100 people in both years: how far did each move, beyond what all moved?"""
-    first, key = (rows["Year"] == CHOSEN_ON).to_numpy(), cells(coded, order)
+def moved(rows, coded, outcome, order):
+    """Matched groups with at least 100 people in the last year and before it: how far did each move, beyond what all moved?"""
+    first, key = before_the_last(rows), cells(coded, order)
     n1, n2 = (np.bincount(key[f], minlength=key.max() + 1) for f in (first, ~first))
     big = np.flatnonzero(np.minimum(n1, n2) >= MINIMUM)
     y1, y2 = (np.bincount(key[f], weights=outcome[f], minlength=key.max() + 1)[big] for f in (first, ~first))
@@ -125,13 +125,13 @@ def two_years(rows, coded, outcome, order):
 
 def direction(rows, coded, outcome, order):
     """The effect of each trait, one answer against the next, in each year, among people alike in the rest."""
-    first, found = (rows["Year"] == CHOSEN_ON).to_numpy(), []
+    found = []
     for t in order:
         rest = cells(coded, [x for x in order if x != t]) if len(order) > 1 else np.zeros(len(outcome), int)
         bins = [b for b in trait_bins(t) if b != "?"]
         for low, high in zip(bins, bins[1:]):
             effect = []
-            for year in (first, ~first):
+            for year in [(rows["Year"] == name).to_numpy() for name in COUNTED]:
                 top = weight = var = 0
                 for cell in np.unique(rest[year]):
                     a, b = (year & (rest == cell) & (coded[t] == bins.index(x)) for x in (low, high))
@@ -143,26 +143,35 @@ def direction(rows, coded, outcome, order):
                     var += w * w * (pa * (1 - pa) / a.sum() + pb * (1 - pb) / b.sum())
                 effect.append((100 * top / weight, 100 * np.sqrt(var) / weight) if weight else (np.nan, np.nan))
             found.append({"trait": t, "from": low, "to": high, "points": [round(e, 1) for e, _ in effect],
-                          "beyond_chance": bool(all(abs(e) > BEYOND_CHANCE * s for e, s in effect))})
+                          "turns": any(e < 0 for e, _ in effect) and any(e > 0 for e, _ in effect),
+                          "turns_beyond_chance": any(e < -BEYOND_CHANCE * s for e, s in effect)
+                                                 and any(e > BEYOND_CHANCE * s for e, s in effect)})
     return found
 
 
-def next_year(rows, coded, outcome, order):
-    """Does the share of 2023/24 fall inside the 95% range stated from 2022/23, for every kind of visitor?
+def groups_shown(coded, asked, steps, order):
+    """The different groups that visitors are compared with: one visitor for each, and who is in the group."""
+    seen = set()
+    for i, used in enumerate(steps):
+        answers = tuple(int(asked[t][i]) for t in order[:used])
+        if answers not in seen:
+            seen.add(answers)
+            everyone = np.ones(len(coded[order[0]]), bool)
+            yield i, np.all([everyone, *(coded[t] == a for t, a in zip(order, answers))], axis=0)
 
-    How often it should do so by chance alone depends on the number of people in the second year. The
-    second count takes out what all matched people of the second year moved together.
+
+def next_year(rows, coded, outcome, order):
+    """Does the share of the last year fall inside the 95% range stated from the years before, for every kind of visitor?
+
+    How often it should do so by chance alone depends on the number of people in the last year. The
+    second count takes out what all matched people of the last year moved together.
     """
-    first = (rows["Year"] == CHOSEN_ON).to_numpy()
-    visitors, asked = every_visitor(order)
-    known = pick(coded, first)
+    first = before_the_last(rows)
+    asked, known = every_visitor(order)[1], pick(coded, first)
     share, steps, people = match(known, outcome[first], asked, order)
     shift = (outcome[~first] - match(known, outcome[first], pick(coded, ~first), order)[0]).mean()
     stated, shifted = [], []
-    for i in range(len(visitors)):
-        group = np.ones(len(outcome), bool)
-        for t in order[:steps[i]]:
-            group &= coded[t] == asked[t][i]
+    for i, group in groups_shown(coded, asked, steps, order):
         later = group & ~first
         if steps[i] and later.sum() >= 50:
             low, high = wilson(share[i] * people[i], people[i])
@@ -175,13 +184,10 @@ def next_year(rows, coded, outcome, order):
 
 def hospital_effect(rows, coded, outcome, order):
     """How much wider the range should be because people at one hospital are alike, by size of group."""
-    visitors, asked = every_visitor(order)
+    asked = every_visitor(order)[1]
     _, steps, _ = match(coded, outcome, asked, order)
     found, desk = [], by_hospital(rows["Provider Code"])
-    for i in range(len(visitors)):
-        group = np.ones(len(outcome), bool)
-        for t in order[:steps[i]]:
-            group &= coded[t] == asked[t][i]
+    for _, group in groups_shown(coded, asked, steps, order):
         rest = outcome[group] - outcome[group].mean()
         totals = np.bincount(np.unique(desk[group], return_inverse=True)[1], rest)
         plain = spread(outcome[group].mean(), group.sum())
@@ -192,8 +198,8 @@ def hospital_effect(rows, coded, outcome, order):
 
 
 def minimums(rows, coded, outcome, order, sizes=(50, 100, 200)):
-    """The skill on 2023/24 if the page asked for another number of people."""
-    first = (rows["Year"] == CHOSEN_ON).to_numpy()
+    """The skill on the last year if the page asked for another number of people."""
+    first = before_the_last(rows)
     truth, known, asked = outcome[~first], pick(coded, first), pick(coded, ~first)
     base = ((truth - outcome[first].mean()) ** 2).sum()
     return {n: points(1 - ((truth - match(known, outcome[first], asked, order, minimum=n)[0]) ** 2).sum() / base)
@@ -212,7 +218,7 @@ def study(question):
     rows, outcome, coded = load(question)
     order = question["traits"]
     found = {"can_already": can_already(rows, outcome, question), "skipped": skipped(coded, outcome, order),
-             "one_answer_apart": one_answer_apart(coded, outcome, order), "two_years": two_years(rows, coded, outcome, order),
+             "one_answer_apart": one_answer_apart(coded, outcome, order), "moved": moved(rows, coded, outcome, order),
              "direction": direction(rows, coded, outcome, order), "next_year": next_year(rows, coded, outcome, order),
              "hospital_effect": hospital_effect(rows, coded, outcome, order),
              "minimums": minimums(rows, coded, outcome, order)}

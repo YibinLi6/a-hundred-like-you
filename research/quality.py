@@ -1,20 +1,20 @@
 """How good are the records themselves? Everything here can be checked against the published files."""
-import re
-
 import numpy as np
 import pandas as pd
 
 import fault_evidence
 import misread
-from common import (CHOSEN_ON, COUNTED, HERE, TESTED_ON, YEARS, answered, by_hospital, codes, in_parallel, interval, label,
-                    match, pick, points, questions, read_raw, records, resample_hospitals, write)
+from common import (COUNTED, HERE, LAST, TESTED_ON, YEARS, OneLine, answered, codes, fingerprint, label, match, pick, points,
+                    question, questions, read_raw, records, spelled, write)
 from faults import DIFFERENT_PATTERN, FAULTS
 from find_faults import FEWEST_FORMS, hits, joint_answers, swaps
+from participation import england
 
 JOINTS = ("knee", "hip")
-# What NHS England says on the page of the final 2023/24 release, for first and repeat operations together:
-# digital.nhs.uk/data-and-information/publications/statistical/patient-reported-outcome-measures-proms/final-2023-24-data
-OFFICIAL_MUCH_BETTER = {"knee": 73.5, "hip": 84.8}
+# Of 100 people who said how the operation went, how many said "much better", first and repeat operations together. This is
+# from the pages of the final releases: digital.nhs.uk/data-and-information/publications/statistical/
+# patient-reported-outcome-measures-proms/final-2023-24-data, and final-2024-25-data for the last year.
+OFFICIAL_MUCH_BETTER = {TESTED_ON: {"knee": 73.5, "hip": 84.8}, LAST: {"knee": 72.8, "hip": 85.8}}
 
 
 def rows_used():
@@ -25,8 +25,10 @@ def rows_used():
         for year in COUNTED:
             rows = raw[raw["Year"] == year]
             first = rows[rows["Revision Flag"] == "0"]
+            operated = england(year, f"Primary {joint.title()} Replacement")["operated"]
             found[joint][year] = {"all_rows": len(rows), "first_time": len(first), "repeat_operations": len(rows) - len(first),
-                                  "hospitals": first["Provider Code"].nunique()}
+                                  "hospitals": first["Provider Code"].nunique(), "first_operations_in_england": operated,
+                                  "of_100_in_the_records": points(len(first) / operated)}
     return found
 
 
@@ -60,12 +62,23 @@ def published_scores():
     return found
 
 
+def in_two_years(rows):
+    """Which rows are also in the file of another year.
+
+    Everything is compared that a patient or a hospital wrote. Age and sex may be hidden in one year and not in the
+    other, and the scores that NHS England predicts are worked out anew each year.
+    """
+    form = fingerprint(rows, [c for c in rows if c not in ("Year", "Age Band", "Gender") and "Predicted" not in c])
+    return rows["Year"].groupby(form).transform("nunique") > 1
+
+
 def repeated_rows():
     found = {}
     for joint in JOINTS:
         rows = records(joint)
-        found[joint] = {"exact_repeats": int(rows.duplicated().sum()),
-                        "repeats_with_another_year": int(rows.duplicated(subset=[c for c in rows if c != "Year"]).sum())}
+        twice = rows[in_two_years(rows)]
+        found[joint] = {"twice_in_one_year": int(rows.duplicated().sum()), "in_the_files_of_two_years": len(twice) // 2,
+                        "years": sorted(twice["Year"].unique()), "hospitals": twice["Provider Code"].nunique()}
     return found
 
 
@@ -77,66 +90,24 @@ def withheld():
             for joint in JOINTS}
 
 
-def coverage():
-    """From everyone operated on to the rows we count. The first four numbers are NHS England's own."""
-    found = {}
-    for joint in JOINTS:
-        for year in COUNTED:
-            england = participation(year).loc["England"]
-            column = lambda name: int(england[f"Primary {joint.title()} Replacement - {name}"])
-            operated = column("Total HES Procedures")
-            rows = int((records(joint)["Year"] == year).sum())
-            sent, returned = column("Total Q2s sent to date"), column("Total Q2s returned to date")
-            found[f"{joint}, {year}"] = {
-                "operated": operated, "filled_in_the_first_form": column("Total Pre-Op Qs"), "sent_the_second_form": sent,
-                "returned_it": returned, "returned_of_100_sent": points(returned / sent), "rows_in_the_records": rows,
-                "rows_of_100_operated": points(rows / operated)}
-    return found
-
-
-def participation(year):
-    """NHS England's participation file for a year, one row per hospital and one for England."""
-    table = pd.read_csv(HERE / "data" / f"participation-20{YEARS[year][:2]}-{YEARS[year][2:]}.csv", dtype=str,
-                        encoding="utf-8-sig")
-    table.columns = [re.sub(r"\s+", " ", c).strip() for c in table]
-    return table.set_index("Organisation Code")
-
-
-def year_against_year(question):
-    """2023/24 against people who started out alike in 2022/23."""
-    rows, yes = answered(question)
-    outcome, first, order = yes.astype(float), (rows["Year"] == CHOSEN_ON).to_numpy(), question["traits"]
-    coded = codes(rows, order, question)
-    expected = (match(pick(coded, first), outcome[first], pick(coded, ~first), order)[0] if order
-                else np.full((~first).sum(), outcome[first].mean()))
-    hospital = by_hospital(rows["Provider Code"])
-    # Both years are drawn again together, by hospital.
-    first_mean = np.column_stack([np.where(first, outcome - outcome[first].mean(), 0), first])
-    gap = np.zeros(len(rows))
-    gap[~first] = outcome[~first] - expected
-    drawn = resample_hospitals(np.column_stack([gap, ~first, first_mean]), hospital)
-    change = drawn[:, 0] / drawn[:, 1] - drawn[:, 2] / drawn[:, 3]
-    return question["id"], {CHOSEN_ON: points(outcome[first].mean()), TESTED_ON: points(outcome[~first].mean()),
-                            "change_for_people_who_started_alike": points(gap[~first].mean()), "range": interval(100 * change)}
-
-
-def against_nhs_england():
+def against_nhs_england(year):
     """NHS England publishes how many people's joint score improved. We count the same thing."""
-    table = pd.read_csv(HERE / "data" / "key-facts-2023-24-england.csv", dtype=str)
+    start, end = YEARS[year][:2], YEARS[year][2:]
+    table = pd.read_csv(HERE / "data" / f"key-facts-20{start}-{end}-england.csv", dtype=str)
     found = {}
     for joint in JOINTS:
         official = table[(table["Procedure"] == f"{joint.title()} Replacement Primary")
                          & (table["Measure"] == f"Oxford {joint.title()} Score")].iloc[0]
-        rows = records(joint)[records(joint)["Year"] == TESTED_ON]
+        rows = records(joint)[records(joint)["Year"] == year]
         before, after = (pd.to_numeric(rows[f"{joint.title()} Replacement {when} Q Score"], errors="coerce")
                          for when in ("Pre-Op", "Post-Op"))
         gain = (after - before).dropna()
         every = read_raw(joint)
-        told = every[(every["Year"] == TESTED_ON) & (every["Post-Op Q Sucess"] != "9")]["Post-Op Q Sucess"]
+        told = every[(every["Year"] == year) & (every["Post-Op Q Sucess"] != "9")]["Post-Op Q Sucess"]
         found[joint] = {
             "official": {"people": int(official["Total"]), "improved": float(official["% Improved"].strip("%")),
                          "the_same": float(official["% Unchanged"].strip("%")), "worse": float(official["% Worsened"].strip("%")),
-                         "much_better_with_repeat_operations": OFFICIAL_MUCH_BETTER[joint]},
+                         "much_better_with_repeat_operations": OFFICIAL_MUCH_BETTER[year][joint]},
             "our_count": {"people": len(gain), "improved": points((gain > 0).mean()), "the_same": points((gain == 0).mean()),
                           "worse": points((gain < 0).mean()), "much_better_with_repeat_operations": points((told == "1").mean())}}
     return found
@@ -166,58 +137,69 @@ def different_pattern():
     return found
 
 
+def not_explained(found):
+    """What else the search for swapped answers has brought up, and how far a figure would move without those hospitals."""
+    known = lambda r: any(r.who.startswith(tuple(f["desks"])) and f"{r.joint}-{r.field}" in f["questions"] for f in FAULTS) \
+        or r.who in DIFFERENT_PATTERN
+    others = [r for r in found.itertuples() if not known(r)]
+    lines = [f"{label(f'{r.joint}-{r.field}')}, {r.when} the operation, codes starting with {r.who}, {r.year}: about "
+             f"{r.swapped} in 100 of {r.forms:,} forms" for r in others]
+    moves = []
+    for question_id in {f"{r.joint}-{r.field}" for r in others}:
+        q = question(question_id)
+        rows, yes = answered(q)
+        coded, outcome = codes(rows, q["traits"], q), yes.astype(float)
+        odd = tuple(r.who for r in others if f"{r.joint}-{r.field}" == question_id)
+        stay = ~rows["Provider Code"].str.startswith(odd).to_numpy()
+        moves.append(abs(outcome[stay].mean() - outcome.mean()))
+        if q["traits"]:
+            now, then = (match(pick(coded, use), outcome[use], coded, q["traits"])[0] for use in (np.ones(len(rows), bool), stay))
+            moves.append(abs(then - now).max())
+    return lines, points(max(moves, default=0))
+
+
 def main():
     tests = swaps()
     found = hits(tests)
     faults, effect = fault_evidence.study(tests)
-    known = lambda r: any(r.who.startswith(tuple(f["desks"])) and f"{r.joint}-{r.field}" in f["questions"] for f in FAULTS) \
-        or r.who in DIFFERENT_PATTERN
-    single = found[found["kind"] == "hospital"]
-    others = [r for r in single.itertuples() if not known(r)]
-    used, cover, misreading, official = rows_used(), coverage(), misread.study(), against_nhs_england()
-    years = dict(in_parallel(year_against_year, questions(["goal", "overall"])))
-    beyond = [q for q, r in years.items() if r["range"][0] > 0 or r["range"][1] < 0]
-    pattern = different_pattern()
+    others, most = not_explained(found)
+    used, misreading = rows_used(), misread.study()
+    official, year_before = against_nhs_england(LAST), against_nhs_england(TESTED_ON)
+    twice = repeated_rows()
     not_done = [f"{f['name']} at {f['where']}" for f in faults if not f["left_out_by_the_page"]]
     operations = {joint: sum(y["first_time"] for y in used[joint].values()) for joint in JOINTS}
-    share = {year: 100 * sum(cover[f"{j}, {year}"]["rows_in_the_records"] for j in JOINTS)
-             / sum(cover[f"{j}, {year}"]["operated"] for j in JOINTS) for year in COUNTED}
+    in_england = sum(y["first_operations_in_england"] for joint in JOINTS for y in used[joint].values())
 
     return write(
         "quality",
         "How good the published records are: what is in them, what is missing, and which answers look wrong.",
         in_plain_words=[
-            f"We count {sum(operations.values()):,} first operations: {operations['knee']:,} knees and {operations['hip']:,} "
-            f"hips. That is {share[CHOSEN_ON]:.0f} in 100 of all people operated on in {CHOSEN_ON} and "
-            f"{share[TESTED_ON]:.0f} in 100 in {TESTED_ON}.",
-            f"Our counts agree with NHS England's own. The joint score improved for {official['knee']['our_count']['improved']} "
-            f"in 100 people with a new knee in {TESTED_ON}. NHS England says {official['knee']['official']['improved']}. For "
-            f"hips it is {official['hip']['our_count']['improved']} and {official['hip']['official']['improved']}.",
-            "The twelve answers add up to the published score on every form where all twelve were given, and no row is in the "
-            "files twice.",
-            f"On {len(faults)} points the records look wrong, always at particular hospitals. See faults.",
-            "Some people misread the walking question, and more seem to have misunderstood the one about hip pain. Both figures "
-            "are probably too low. See misread.",
+            f"We count {sum(operations.values()):,} first operations in three years: {operations['knee']:,} knees and "
+            f"{operations['hip']:,} hips. That is {points(sum(operations.values()) / in_england, 0)} in 100 of all people "
+            "operated on.",
+            "Our counts agree with NHS England's own. The joint score improved for "
+            f"{official['knee']['our_count']['improved']} in 100 people with a new knee in {LAST}. NHS England says "
+            f"{official['knee']['official']['improved']}. For hips it is {official['hip']['our_count']['improved']} and "
+            f"{official['hip']['official']['improved']}.",
+            "The twelve answers add up to the published score on every form where all twelve were given.",
+            f"{sum(t['in_the_files_of_two_years'] for t in twice.values())} first operations are in the files of two years and "
+            "count twice. That is too few to change a figure.",
+            f"On {spelled(len(faults))} points the records look wrong, always at particular hospitals. See faults.",
+            "Some people misread the walking question, and more seem to have misunderstood the one about hip pain. Both "
+            "figures are probably too low. See misread.",
         ],
         rows=used,
-        coverage=cover,
         against_nhs_england={"what": f"People whose joint score was better, the same or worse after a first operation in "
-                                     f"{TESTED_ON}, out of 100. NHS England counts only people for whom it can also work out an "
+                                     f"{LAST}, out of 100. NHS England counts only people for whom it can also work out an "
                                      "expected score. Its figure for much better includes answers that could not be matched to "
-                                     "a hospital record.", **official},
-        missing_answers={"what": "Blank answers out of 100, first operations, both years.", **missing_answers()},
+                                     "a hospital record.",
+                             "year": LAST, **official, "the_year_before": {"year": TESTED_ON, **year_before}},
+        missing_answers={"what": "Blank answers out of 100, first operations, all years.", **missing_answers()},
         twelve_answers_and_the_score=published_scores(),
-        repeated_rows=repeated_rows(),
+        repeated_rows={"what": "First operations that are in the files twice. Numbers are compared as numbers, because 2022/23 "
+                               "writes 48.000 and the later years write 48.", **twice},
         age_and_sex_withheld={"what": "NHS England hides age and sex together where so few people share them at a hospital "
                                       "that someone could be recognised.", **withheld()},
-        the_two_years={
-            "what": f"The figure in each year, and the change for people who started out alike. The range is the middle 95% "
-                    "when whole hospitals are drawn again.",
-            "in_plain_words": f"People who started out alike did slightly worse in {TESTED_ON} for most goals, by "
-                              f"{abs(np.median([r['change_for_people_who_started_alike'] for r in years.values()])):.1f} points at the "
-                              f"median. For {len(beyond)} of {len(years)} questions the change is beyond chance. Fewer people "
-                              "sent the second form back that year, so this may be who answered and not how it went.",
-            "questions": years},
         faults={
             "in_plain_words": "These answers don't fit what the same people say on the rest of the form. We don't know why. It "
                               "says nothing about care at these hospitals. faults.md describes each one for NHS England.",
@@ -227,13 +209,17 @@ def main():
             "what": f"We tested every answer the page uses for swapped ends, before and after the operation, at every "
                     f"hospital and group of hospitals with at least {FEWEST_FORMS} forms in a year.",
             "tests": len(tests), "stand_out": len(found),
-            "not_explained_by_the_faults_above": [
-                f"{label(f'{r.joint}-{r.field}')}, {r.when} the operation, desk {r.who} in {r.year}: about {r.swapped} in 100 "
-                f"of {r.forms} forms" for r in others],
-            "what_it_means": "Too few forms to change any figure we show." if others else "Nothing else stands out."},
-        a_different_pattern={"desk": "RRJ", "what": DIFFERENT_PATTERN["RRJ"], **pattern},
+            "not_explained_by_the_faults_above": others,
+            "leaving_them_out_would_move_no_figure_by_more_than": most},
+        a_different_pattern={"desk": "RRJ", "what": DIFFERENT_PATTERN["RRJ"], **pattern_by_joint(different_pattern())},
         misread=misreading,
     )
+
+
+def pattern_by_joint(pattern):
+    """Each measure on one line."""
+    return {joint: {name: OneLine(value) if isinstance(value, dict) else value for name, value in found.items()}
+            for joint, found in pattern.items()}
 
 
 if __name__ == "__main__":

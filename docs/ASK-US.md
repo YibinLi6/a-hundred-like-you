@@ -11,7 +11,7 @@ Say a walking group has such an assistant. A visitor writes there:
 
 The group's assistant asks ours, and the visitor reads:
 
-> About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again easily or with a little difficulty. That was counted from 10,068 people. With many more people the figure would most likely land between 11 and 14. Of everyone who had a new knee, it was 30 of 100.
+> About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again easily or with a little difficulty. That was counted from 10,068 people. With many more people the figure would most likely land between 11 and 14. Of everyone who had a new knee, it was 30 of 100. Some people never try. In a study of 122 people with a full or partial new knee, more than twice as many could kneel when they tried as thought they could.
 >
 > Not part of the count: their age.
 >
@@ -83,7 +83,7 @@ A few finished sentences, in English. What your visitor doesn't say, we don't gu
 | says all that we can count with | has the figure for just that group |
 | leaves something out | has the figure for a wider group, and says what was not known and what it would change, such as "With a disability as well, 12 of 100." |
 | asks about several things | has a figure for each, up to four |
-| asks something that people were not asked, such as dancing | says so, and gives the closest answer there is |
+| asks something that people were not asked, such as golf | has the closest figure there is, and says that it is only that |
 | asks something that nobody counted, such as the risk of dying | says so, and has no figure |
 
 **Your visitor is asked first.** A card shows our name and the start of what will be sent. If they
@@ -101,11 +101,26 @@ short calls. The table below has the tokens.
 ## How well it works
 
 We put twenty questions to the example at the end of this page, in a real browser and in the words of
-different visitors. Both assistants ran on the same small model.
+different visitors. Both assistants ran on the model that stands above the column. Qwen got each
+question three times, Llama once. Not every question can get a figure for all that was said: some are
+about things that people were not asked or that nobody counted, and one is in German.
 
-(results follow)
+| | Qwen 3.5 4B | Llama 3.2 3B |
+| --- | --- | --- |
+| Questions asked | 60 | 20 |
+| The right figure, or an answer that says what was not known | 59 | 1 |
+| The figure for everything that the visitor had said | 47 | 0 |
+| Our reply, word for word | 54 | 0 |
+| Our own words in the note beside it | 58 | 6 |
+| Tokens in and out for your assistant | 2008 and 263 | 5085 and 96 |
+| Tokens in and out for ours | 1218 and 267 | 1295 and 90 |
 
-To try a model on your own computer, see [`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs).
+Qwen 3.5 4B does this well. The one answer that is missing from the second row had the right figures,
+too. But it said in its own words whom they are for, so our strict count left it out.
+
+Llama 3.2 3B doesn't do it well. It broke off requests in the middle, and mostly told its visitors
+that it didn't know, although it had our reply. So try your model before you offer this.
+[`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs) does that for a model on your own computer.
 
 ## What it can't do
 

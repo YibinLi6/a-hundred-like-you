@@ -9,10 +9,13 @@ const { Words } = await load("shared/agents/words.js");
 const { askedIn } = await load("sites/main/bridge/asked.js");
 const words = new Words(catalogue);
 
-/** "stairs, night" for the questions a request asks about, with "near" before the closest ones. */
+/**
+ * "~stairs, night" for the questions a request asks about. A "~" marks those that people were asked a
+ * little differently, and "near" stands before the closest ones to what nobody was asked about.
+ */
 function read(request, joint) {
-  const { asked, near } = askedIn(request, joint, words);
-  const kinds = (ids) => ids.map((id) => id.replace(`${joint}-`, "")).join(", ");
+  const { asked, nearly, near } = askedIn(request, joint, words);
+  const kinds = (ids) => ids.map((id) => id.replace(`${joint}-`, nearly.includes(id) ? "~" : "")).join(", ");
   return [kinds(asked), near.length ? `near ${kinds(near)}` : ""].filter(Boolean).join(", ");
 }
 
@@ -22,12 +25,12 @@ const SAID = {
     "How many people can kneel down and get up again after a new knee?": "kneel",
     "How many kneel and stand up again after a new knee?": "kneel",
     "Can people get down on their knees after a knee replacement?": "kneel",
-    "How many can garden again after a new knee?": "kneel",
-    "How many can get down on the floor with the grandchildren after a new knee?": "kneel",
+    "How many can garden again after a new knee?": "~kneel",
+    "How many can get down on the floor with the grandchildren after a new knee?": "~kneel",
     "How many people still have pain after a new knee?": "pain",
     "Will my knee still hurt six months after the operation?": "pain",
     "How many live without pain after a knee replacement?": "pain",
-    "How many people still need painkillers half a year after a new knee?": "pain",
+    "How many people still need painkillers half a year after a new knee?": "~pain",
     "How many can sleep through the night after a new knee?": "night",
     "How many people sleep without pain in the knee after a new knee?": "night",
     "How many still have pain at night after a new knee?": "night",
@@ -39,7 +42,7 @@ const SAID = {
     "How many can walk for more than a quarter of an hour after a new knee?": "walk",
     "How many can walk a mile after a new knee?": "walk",
     "How many can walk up to a mile after a new knee?": "walk",
-    "How many can walk up a hill again after a new knee?": "walk",
+    "How many can walk up a hill again after a new knee?": "~walk",
     "How far can people walk after a new knee?": "walk",
     "How many people walk without pain after a new knee?": "walk",
     "How many can keep going for half an hour after a new knee?": "walk",
@@ -49,31 +52,31 @@ const SAID = {
     "How many still limp after a new knee?": "limp",
     "How many walk without a limp after a new knee?": "limp",
     "How many can do their housework after a new knee?": "work",
-    "How many people are back at their job after a new knee?": "work",
+    "How many people are back at their job after a new knee?": "~work",
     "How many can trust the knee again after a new knee?": "giveway",
     "How often does a new knee give way?": "giveway",
     "How many can do their own shopping after a new knee?": "shop",
     "How many can walk down the stairs after a new knee?": "stairs",
-    "How many people can climb stairs without pain after a new knee?": "stairs",
+    "How many people can climb stairs without pain after a new knee?": "~stairs",
     "How many go up and down the stairs easily after a new knee?": "stairs",
-    "How many can walk up a flight of stairs after a new knee?": "stairs",
-    "How many can get upstairs to bed after a new knee?": "stairs",
+    "How many can walk up a flight of stairs after a new knee?": "~stairs",
+    "How many can get upstairs to bed after a new knee?": "~stairs",
     "How many people feel better after a new knee?": "better",
     "How many are pleased with the result of a new knee?": "result",
     "How many people regret having a new knee?": "result",
     "How many need another operation on the same knee?": "again",
     "How many have to have the knee done again?": "again",
     "How many people had to go back into hospital after a new knee?": "readmitted",
-    "How many have an infection after a new knee?": "wound",
+    "How many have an infection after a new knee?": "~wound",
     "How many had bleeding after a new knee?": "bleeding",
   },
   hip: {
     "How many people can put on their own socks after a new hip?": "socks",
-    "How many can tie their shoelaces again after a new hip?": "socks",
-    "How many can get dressed on their own after a new hip?": "socks",
+    "How many can tie their shoelaces again after a new hip?": "~socks",
+    "How many can get dressed on their own after a new hip?": "~socks",
     "How many can climb the stairs after a new hip?": "stairs",
     "How many still have sudden sharp pains after a new hip?": "sudden",
-    "How many sleep on that side again after a new hip?": "night",
+    "How many sleep on that side again after a new hip?": "~night",
     "How many can do the household shopping on their own after a new hip?": "shop",
     "What share of people had no pain after a new hip?": "pain",
     "Does anyone know if people limp after a new hip?": "limp",
@@ -92,14 +95,14 @@ const STORIES = {
     "He can't walk far now, so I wonder how many can sleep through the night after a new knee.": "night",
     "She can't kneel any more. How many women like her can do it again after a new knee?": "kneel",
     "She has trouble with the stairs. What happened to others like her after a new knee?": "stairs",
-    "I'm a keen walker and join the group every week. Can people climb the stairs after a new knee?": "stairs",
+    "I'm a keen walker and join the group every week. Can people climb the stairs after a new knee?": "~stairs",
     "My knee hurts in bed every night. I live upstairs. How many can walk the dog again after a new knee?": "walk",
     "Hello, Ron here. I walk with a stick and my wife does the shopping. I wondered whether people can use the bus after a new knee.": "transport",
-    "Will I be able to climb the stairs? I have a bad knee, and I can't sleep for the pain.": "stairs",
+    "Will I be able to climb the stairs? I have a bad knee, and I can't sleep for the pain.": "~stairs",
   },
   hip: {
     "Dad can't get his socks on and it hurts at night. How many people like him can walk for half an hour after a new hip?": "walk",
-    "I used to dance and swim. How many can put on their own shoes after a new hip?": "socks",
+    "I used to dance and swim. How many can put on their own shoes after a new hip?": "~socks",
   },
 };
 
@@ -111,14 +114,14 @@ for (const [joint, requests] of Object.entries(STORIES)) {
 const SHORTENED = {
   knee: {
     "Share of women with a disability who can kneel after a knee replacement": "kneel",
-    "Outcomes for climbing stairs after knee surgery, man, two other illnesses": "stairs",
+    "Outcomes for climbing stairs after knee surgery, man, two other illnesses": "~stairs",
     "Statistics on pain after a knee replacement": "pain",
     "The visitor asks whether people can walk their dog after a new knee.": "walk",
     "Please tell me about sleeping after a knee replacement.": "night",
     "knee replacement, kneeling, woman, disability": "kneel",
   },
   hip: {
-    "What are the outcomes for getting dressed after hip surgery?": "socks",
+    "What are the outcomes for getting dressed after hip surgery?": "~socks",
     "Find out how many people can do their own shopping after a new hip.": "shop",
   },
 };
@@ -129,9 +132,9 @@ for (const [joint, requests] of Object.entries(SHORTENED)) {
 
 const SEVERAL = {
   knee: {
-    "How many people can kneel and climb the stairs after a new knee?": "kneel, stairs",
-    "How many can climb the stairs and kneel after a new knee?": "stairs, kneel",
-    "How many can kneel after a new knee? And can they climb the stairs?": "kneel, stairs",
+    "How many people can kneel and climb the stairs after a new knee?": "kneel, ~stairs",
+    "How many can climb the stairs and kneel after a new knee?": "~stairs, kneel",
+    "How many can kneel after a new knee? And can they climb the stairs?": "kneel, ~stairs",
     "How do people get on after a new knee with sleeping, shopping, walking and housework?": "night, shop, walk, work",
     "Will the pain go after a new knee, and will she sleep again?": "pain, night",
   },
@@ -143,6 +146,32 @@ const SEVERAL = {
 
 for (const [joint, requests] of Object.entries(SEVERAL)) {
   for (const [request, kinds] of Object.entries(requests)) test(`several: ${request}`, () => assert.equal(read(request, joint), kinds));
+}
+
+// There is a figure close to these, but people were asked something a little different. On our own page
+// visitors see which question was taken. Here only the reply can tell them.
+const NEARLY = {
+  knee: {
+    "How many can play golf again after a new knee?": "~walk",
+    "How many go hiking again after a new knee?": "~walk",
+    "How many can walk without a stick after a new knee?": "~walk",
+    "How many can walk down the stairs without a stick after a new knee?": "stairs",
+    "How many can take the dog out again after a new knee?": "~walk",
+    "How many can walk the dog and do some gardening after a new knee?": "walk, ~kneel",
+    "How many can get up from the floor after a new knee?": "~kneel",
+    "How many can get out of the bath after a new knee?": "~wash",
+    "How many can go down on their knees to pray after a new knee?": "kneel",
+  },
+  hip: {
+    "How many can walk down the stairs after a new hip?": "~stairs",
+    "How many go up and down the stairs easily after a new hip?": "stairs",
+    "How many can get up from the floor after a new hip?": "~stand",
+    "How many can put on socks and shoes after a new hip?": "socks",
+  },
+};
+
+for (const [joint, requests] of Object.entries(NEARLY)) {
+  for (const [request, kinds] of Object.entries(requests)) test(`close to it: ${request}`, () => assert.equal(read(request, joint), kinds));
 }
 
 const UNASKED = {

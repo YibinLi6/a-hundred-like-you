@@ -56,7 +56,7 @@ def main():
     overall = summary(everything, np.concatenate([e for _, _, e in studied]))
     return write(
         "alone",
-        "How many people like you one hospital has, against all of England. Both years together, every person counted "
+        "How many people like you one hospital has, against all of England. All three years together, every person counted "
         "against the others.",
         how_to_read={
             "typical_number": "The median: half of all patients would find more, half fewer.",
