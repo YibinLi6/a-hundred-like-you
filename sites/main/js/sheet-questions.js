@@ -3,16 +3,24 @@
 // for the hospital or the first weeks. What is left over can still be added by hand.
 
 import { findCards } from "../agents/cards.js";
+import { isEnglish, languageOf } from "../agents/language.js";
 import { contentWords, findExact, fold } from "../agents/quotes.js";
-import { guard } from "../guard/guard.js";
 import { readReference } from "../guard/references.js";
+import { sentencesIn, speaks } from "./sentences.js";
 
 const MOST = 9;
 // The place of a question among the three of its goal.
 const PLACE = { goal: 0, evidence: 1, hospital: 2, weeks: 2 };
 
-const ABOUT_A_GOAL = "What could make this more or less likely for me?";
-const ABOUT_A_HOSPITAL = "How did this go for people like me that you operated on here?";
+// The question of a line in our own words, or null where we have none: a card brings its own, and
+// that is English.
+function ownWords({ kind, asked, about }, language) {
+  if (!speaks(language)) return null;
+  const say = sentencesIn(language);
+  if (kind === "hospital") return say.askHospital;
+  if (kind !== "goal") return null;
+  return asked ? say.askGoal : say.askNever(`"${about}"`);
+}
 
 // Two goals should not get the same question, so each card goes to one of them. First every goal
 // gets the card that fits it best.
@@ -44,17 +52,17 @@ function shareOut(cards, goals, finder) {
  */
 export function readyQuestions({ goals, cards, figures, finder }) {
   const name = (id) => finder.byId.get(id).name;
+  const inEnglish = (line) => ({ ...line, ask: ownWords(line, "en") });
   const asked = goals.filter((goal) => goal.question);
   const fromCards = (desk, kind) => shareOut(cards.filter((card) => card.desk === desk && card.ask), asked, finder)
     .map(({ card, goal }) => ({ id: card.ref, kind, goal, source: card.ref, about: card.title, asked: true, ask: card.ask }));
   return [
-    ...goals.map(({ id, quote, question }) => ({
+    ...goals.map(({ id, quote, question }) => inEnglish({
       id, kind: "goal", goal: id, source: question ? `count:${question}` : "words", about: quote ?? name(question), asked: question !== null,
-      ask: question ? ABOUT_A_GOAL : `I said: "${quote}". Is that realistic for me, and when?`,
     })),
     ...fromCards("evidence", "evidence"),
-    ...figures.map(({ ref, question }) => ({
-      id: `hospital:${question}`, kind: "hospital", goal: asked.find((goal) => goal.question === question)?.id ?? null, source: ref, about: name(question), asked: true, ask: ABOUT_A_HOSPITAL,
+    ...figures.map(({ ref, question }) => inEnglish({
+      id: `hospital:${question}`, kind: "hospital", goal: asked.find((goal) => goal.question === question)?.id ?? null, source: ref, about: name(question), asked: true,
     })),
     ...fromCards("recovery", "weeks"),
   ];
@@ -82,14 +90,24 @@ export function pickQuestions(ready, goals, wishes = new Map()) {
 
 const isSame = (one, other) => fold(one).text === fold(other).text;
 
-// Something to ask, not the visitor's own words sent back.
-function isQuestion(ask, { english, typed }) {
+// Something to ask, in the language of the sheet, and not the visitor's own words sent back.
+function isQuestion(ask, { english, typed, line }) {
   const repeated = contentWords(ask).length > 0 && findExact(ask.replace(/[?？]\s*$/, ""), typed);
-  return !repeated && (!english || /[?？]/.test(ask));
+  const isTranslated = english || !(isEnglish(ask) || fold(ask).text.includes(fold(line.ask).text));
+  return !repeated && isTranslated && /[?？؟;՞]/.test(ask);
+}
+
+// The language the sheet is in: the visitor's, unless they wanted another one. Small models give
+// the wrong code, so what they wrote decides.
+function languageFor({ language, questions }, theirs) {
+  const code = /^[a-z]{2}(?![a-z])/i.exec(String(language ?? "").trim())?.[0].toLowerCase();
+  const written = languageOf(questions.map((item) => item?.ask ?? "").join(" "))?.code;
+  if (theirs) return written === code && code !== "en" ? code ?? theirs : theirs;
+  return code ?? written ?? "en";
 }
 
 // An agent's text without references, or null when it holds a statistic.
-function plain(text, typed) {
+function plain(text, { typed, guard }) {
   const parts = guard(text, { visitorText: typed });
   if (parts.some((part) => part.type === "struck")) return null;
   return parts.filter((part) => part.type === "text").map((part) => part.text).join("").replace(/\s+([?.!,])/g, "$1").replace(/\s{2,}/g, " ").trim();
@@ -127,31 +145,37 @@ export class Paper {
    * Takes what an agent wrote: { language, questions: [{ ask, ask_en, source }] }, one question
    * for each source and no statistic in it. In another language each has its English beside it.
    * Returns { accepted: [{ ask, askEn, source, goal }], refused: [{ ask, why }] }.
+   *
+   * :param ready: what readyQuestions gave
+   * :param typed: everything the visitor typed
+   * :param theirs: the code of the language they write in, or null while it is not known
+   * :param guard: the function of shared/guard/guard.js
    */
-  write({ language = "en", questions = [] }, ready, typed) {
-    const english = /^en\b|^english$/i.test(String(language).trim());
+  write({ language, questions = [] }, ready, { typed, theirs = null, guard }) {
+    const items = Array.isArray(questions) ? questions : [questions];
+    const code = languageFor({ language, questions: items }, theirs);
+    const english = code === "en";
     const texts = new Map();
     const refused = [];
-    for (const item of Array.isArray(questions) ? questions : [questions]) {
+    for (const item of items) {
       const refuse = (why) => refused.push({ ask: String(item?.ask ?? "").slice(0, 80), why });
       const line = lineFor(item?.source, ready);
       if (!line) {
         refuse(`The source is not on the page. Use one of: ${ready.map(({ id }) => id).join(", ") || "none yet"}.`);
         continue;
       }
-      let ask = plain(item?.ask ?? "", typed);
+      let ask = plain(item?.ask ?? "", { typed, guard });
       // One question copied for two lines is wrong for one of them.
       const isCopy = ask && !isSame(ask, line.ask) && [...texts.values()].some((one) => isSame(ask, one.ask));
-      if (ask && (isCopy || !isQuestion(ask, { english, typed }))) ask = english ? line.ask : "";
-      const askEn = english ? ask : plain(item?.ask_en ?? "", typed) || line.ask;
+      if (ask && (isCopy || !isQuestion(ask, { english, typed, line }))) ask = english ? line.ask : ownWords(line, code) ?? "";
+      const askEn = english ? ask : plain(item?.ask_en ?? "", { typed, guard }) || line.ask;
       if (ask === null) refuse("Leave out numbers and shares.");
-      else if (!ask) refuse("Write a question for the surgeon, not what the visitor said.");
+      else if (!ask) refuse("Write a question for the surgeon in the visitor's language, not what the visitor said.");
       else if (ask.length > 300) refuse("Keep it to one sentence.");
       else if (texts.has(line.id)) refuse("There is a question for this source already.");
       else texts.set(line.id, { ask, askEn });
     }
     if (texts.size) {
-      const code = english ? "en" : String(language).trim();
       this.#texts = new Map([...(code === this.#language ? this.#texts : []), ...texts]);
       this.#language = code;
     }
@@ -159,19 +183,24 @@ export class Paper {
   }
 
   /**
-   * The sheet for the questions that are ready now. In another language, one that nobody has put
-   * into it yet waits in `more`. What nobody was asked about is on the sheet all the same,
-   * because only the surgeon can answer it.
+   * The sheet for the questions that are ready now. In another language, a card's question that
+   * nobody has put into it yet waits in `more`. What nobody was asked about is on the sheet all
+   * the same, because only the surgeon can answer it.
    */
   layOut(ready, goals) {
-    const { questions, more } = pickQuestions(ready, goals, this.wishes);
-    const canStand = ({ id, asked }) => this.#language === "en" || this.#texts.has(id) || !asked || this.wishes.get(id) === true;
-    const said = ({ id, kind, goal, source, ask }) => ({ id, kind, goal, source, ask, askEn: ask, ...this.#texts.get(id) });
+    const own = (line) => ownWords(line, this.#language);
+    const canStand = (line) => this.#language === "en" || this.#texts.has(line.id) || !line.asked || own(line) !== null || this.wishes.get(line.id) === true;
+    const said = (line) => {
+      const { id, kind, goal, source, ask } = line;
+      return { id, kind, goal, source, ask: own(line) ?? ask, askEn: ask, ...this.#texts.get(id) };
+    };
+    const { questions } = pickQuestions(ready.filter(canStand), goals, this.wishes);
+    const best = pickQuestions(ready, goals, this.wishes);
     return {
       language: this.#language,
       by: this.#texts.size ? "agent" : "page",
-      questions: questions.filter(canStand).map(said),
-      more: [...questions.filter((line) => !canStand(line)), ...more].map(said),
+      questions: questions.map(said),
+      more: [...best.questions, ...best.more].filter((line) => !questions.includes(line)).map(said),
     };
   }
 }

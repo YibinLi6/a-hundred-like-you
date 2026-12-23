@@ -66,6 +66,21 @@ export function questionsFor({ words, catalogue, name }, about, joint = words.jo
   return { ids: ids.map(({ id }) => id), asked: contentWords(about).every((word) => IN_GENERAL.has(word) || here.has(word)) };
 }
 
+/** Whether a text asks about the people operated on here, as far as its words tell. */
+export function asksAboutPeople(desk, text) {
+  const { asked, unasked } = desk.words.readRequest(text, desk.words.jointIn(text) ?? undefined);
+  return asked.length + unasked.length > 0 || (contentWords(text).length > 0 && questionsFor(desk, text).asked);
+}
+
+/** What the desk says about itself, by what a question about it is about (Words.asksAboutThePage). */
+export const aboutDesk = ({ name }) => ({
+  notOurs: "That is for you and your surgeon to decide. This desk only shows how it went for people operated on here.",
+  page: `This desk shows how it went for people operated on at ${name}. Ask about one thing, such as kneeling or shopping.`,
+  source: "People operated on here told the NHS how they were before a first new hip or knee, and again about six months after. NHS England publishes the answers without names, and this desk counts them.",
+  owner: `This is an independent desk. Neither the NHS nor ${name} runs it, and neither has checked it.`,
+  guide: "I am an AI, not a person and not a doctor. I look for the figures that fit your question.",
+});
+
 /**
  * The desk's one action. It gives references and never a number, because a hospital's figure must not
  * stand without what is usual and what chance can do. Our own pages fetch all of it, check it and show

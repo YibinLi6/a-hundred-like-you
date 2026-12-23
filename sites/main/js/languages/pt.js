@@ -49,6 +49,10 @@ export default {
   noneReadable: "Neste momento não é possível ler nenhum número. Tente de novo daqui a pouco.",
 
   helpNow: "Se alguém está em perigo agora, ligue para o 999 (fora do Reino Unido, para o seu número de emergência), ou para o 111 se não tiver a certeza. Se precisa de falar com alguém, ligue para os Samaritans, 116 123, grátis, dia e noite.",
+  whatThisIs: "Esta página mostra como correu com pessoas em Inglaterra que receberam uma anca ou um joelho novo. Diga-me o que quer voltar a conseguir fazer, e veja quantas em 100 pessoas em situação parecida o conseguiam.",
+  whereFrom: "Em Inglaterra, o NHS fez as mesmas perguntas antes da primeira prótese da anca ou do joelho e cerca de seis meses depois. O NHS England publica as respostas sem nomes, e esta página conta-as: operações de abril de 2022 a março de 2025.",
+  whoseIsIt: "Esta é uma página independente: não é gerida pelo NHS, e nenhum hospital a verificou. Conta as respostas que os doentes deram ao NHS.",
+  whoAmI: "Sou uma IA, não uma pessoa nem um médico. Posso mostrar-lhe como correu com outras pessoas e ajudar a escrever as perguntas para o seu cirurgião.",
   whoSees: "O que toca fica nesta página. O que escreve vai para a IA que lhe responde, e pergunto-lhe antes de enviar alguma coisa para outro site.",
   nobodyCounted: "Ninguém contou isso aqui. O seu cirurgião pode dizer-lhe qual é o risco para alguém com a sua saúde.",
   notOurs: "Isso decide-se entre si e o seu cirurgião. Esta página só mostra como correu com outras pessoas.",
@@ -67,4 +71,8 @@ export default {
   thereAlready: "Isso já está na página.",
   tapFirst: "Responda primeiro às perguntas sobre si na página, tocando nas respostas. Eu nunca vejo o que toca.",
   sheetReady: "A sua folha está na página. Leia-a, mude o que quiser e imprima-a.",
+
+  askGoal: "O que poderia tornar isto mais ou menos provável no meu caso?",
+  askHospital: "Como correu isto com as pessoas como eu que operaram aqui?",
+  askNever: (quote) => `Eu disse: ${quote}. É realista para mim, e quando?`,
 };

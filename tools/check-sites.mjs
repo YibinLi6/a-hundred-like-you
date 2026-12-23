@@ -110,12 +110,12 @@ export class Checks {
   }
 }
 
-/** Whether a website passed, and if not, why, in the check's own words. */
+/** Whether a website passed without a warning, and if not, why, in the check's own words. */
 function tell({ result, summary, checks }) {
-  if (result === "PASS") return { passed: true, words: [] };
-  const failed = (list) => (list ?? []).filter(({ status }) => status === "fail");
-  const reasons = failed(checks).flatMap(({ code, id, findings }) => failed(findings).map(({ message }) => `${code} ${id}: ${message}`));
-  return { passed: false, words: [summary, ...reasons] };
+  const bad = (list) => (list ?? []).filter(({ status }) => status === "fail" || status === "warn");
+  // On this computer every address is http, which is fine here.
+  const reasons = (checks ?? []).filter(({ code }) => code !== "S2").flatMap(({ code, id, findings }) => bad(findings).map(({ message }) => `${code} ${id}: ${message}`));
+  return result === "PASS" && !reasons.length ? { passed: true, words: [] } : { passed: false, words: [summary, ...reasons] };
 }
 
 /** Starts a server for each web address on a port that is free. The folders may still be empty. */

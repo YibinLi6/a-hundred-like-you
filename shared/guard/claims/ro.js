@@ -1,0 +1,35 @@
+// How Romanian says how many could do something. ../claims.js explains the lines.
+
+export default {
+  share: `aproape toată lumea | puțină lume | rareori cineva | este/e/sunt excepția/norma/regula | extrem/foarte de puțini/puține | aproape întotdeauna/mereu/niciodată | jumătate/majoritatea | marea majoritate | o majoritate/minoritate | o mare/mică parte/majoritate/minoritate | cea mai mare parte | cei/cele mai mulți/multe | o treime/pătrime/cincime/zecime | un sfert | două/trei/patru/nouă treimi/sferturi/pătrimi/cincimi/zecimi
+    aproape toți/toate/nimeni/niciunul/niciuna | puțini/puține femei/oameni/persoane/pacienți/paciente`,
+  of: "de/din/a/ale/o/un/dintre/lui",
+  thing: `zi/zile/zilele/zilelor/ziua/noap*/nopți*/dimin*/seri*/săptămân*/lun*/an/ani/anul/timp*/or*/minut*/drum* | pagin*/foai*/obiectiv*/card*/întreb*/răspuns*/cuvin*/propoz*/list*/ecran*/text*/punct*/pași*/trept* | articula*/genunch*/șold*/os/osul/oase*/picior*/greut*/corp*
+    pahar*/ceaș*/pastil*/doz*/preț* | studi*/spital* | asta/acestea`,
+  few: "puțini/puține | doar/numai câțiva/câteva",
+  many: "mulți/multe/numeroși/numeroase/câțiva/câteva/nenumărați/nenumărate/zeci/sute/mii/milioane | o mulțime",
+  people: "femeile/femei/femeie/bărbații/bărbați/bărbat/oamenii/oameni/persoanele/persoane/persoană/pacienții/pacienți/pacient/pacientele/paciente/pacientă/utilizatorii | femeile/femei/bărbații/bărbați/oamenii/oameni/persoanele/persoane/pacienții/pacienți ca dumneavoastră/tine/ea/el",
+  them: "dintre ei/ele/noi/voi/dumneavoastră | din ei/ele | dintre cei/cele",
+  all: "toți/toate/nimeni/niciunul/niciuna/fiecare | toată lumea",
+  every: "toți/toate/nicio/niciun/fiecare @people",
+  can: "poate/pot/putea/puteau/putut/reușește/reușesc/reușea/reușeau/reușit | sunt/erau în stare să",
+  again: "îngenunch* | merge/merg/meargă/mergea/mergeau/mers/umblă/umble/umbla/umblau | doarme/dorm/doarmă/dormi/dormea/dormeau | urcă/urce/urca/coboară/coboare/coborî | dansează/danseze/dansa/dansau | conduc/conduce/conducă | recuper*/vindec*",
+  felt: "sunt/este/e/era/erau/fost mulțumi*/fericit*/bine | regret*/mor/moare/murit",
+  fare: "au/are/avea/aveau dureri/probleme | au/are/avea/aveau mai puțin* | spun/spune/spuneau/spus/simt/simte/simțeau/recomand* | @felt",
+  small: "nu/se/să/îl/o/a/au/va/vor/și/apoi/din/nou/niciodată/încă/iar/mai/bine",
+  risk: `stați/fiți/dormiți liniștită/liniștit/fără | extrem/foarte de rar/rare/rară | extrem/foarte rar/rare/rară | nu aveți/ai de ce | nimic de temut | fără/niciun/zero risc/riscuri/pericol | risc mic/mare/scăzut/ridicat/minim | riscul/riscurile/pericolul este/e/sunt mic/mici/mare/mari/scăzut/scăzute/ridicat/minim/minime | riscul/riscurile/pericolul este/e/sunt foarte/destul mic/mici/mare/mari/scăzut/scăzute/ridicat
+    este/e/sunt sigură/periculo*/rară/rare/riscant* | este/e/sunt foarte/complet/perfect sigură/sigure/periculo*/rară/rare`,
+  usually: "adesea/deseori/rareori/frecvent | de obicei/regulă | în general",
+  ever: "mereu/întotdeauna/niciodată",
+  others: "ele/ei/alții/altele",
+  you: "dumneavoastră/tu/ea/el/eu",
+  danger: "risc*/pericul*/pericol*/complicați*/infecți*/cheag*/tromb*/hemoragi*/sângerar*/avc/mortal*/letal* | efecte secundare/adverse | merge/meargă/mers prost/rău",
+  talk: "întreb*/spune/spun/spus/spună/știe/știu/ști/știți/medic/medicul/medicului/medicii/chirurg/chirurgul/chirurgului/chirurgii/pagin*/cartonaș*/card*/foaie/foaia/număr*/dacă/scrie/scrieți/scris/vorb*/explic*/citi/citiți/sună/sunați",
+  told: "spus/spune/spun/povestit/povestește/relatat/explicat",
+  job: "medic/doctor/chirurg/asistentă/asistent/kinetoterapeut/specialist",
+  story: "cumnatul/cumnata/vecinul/vecina meu/mea | mama/tata/soția/soțul/sora/fratele/bunica/bunicul/mătușa/unchiul/soacra/fiica/fiul mea/meu | o/un/altă/alt doamnă/domn/femeie/bărbat/pacientă/pacient … care/a/poate/dansează/merge/aleargă/acum | din experiența mea | cunosc o/un/multe/mulți | o/un/alt/altă/unele/unii/câteva/câțiva @people/doamnă/domn … @told | ca/sunt @job | sunt un/o @job | vecina/vecinul/prietena/prietenul/pacienta/pacientul/pacienții mea/meu/mei",
+  expert: "studiu/studiul/studii/studiile/cercetare/cercetarea/cercetări/cercetările/cercetători/cercetătorii/știința/experți/experții/specialiști/specialiștii/medicii/chirurgii/nhs",
+  knows: "acord | spune/spun/arată/dovedește/dovedesc/confirmă/recomandă/sugerează/indică/arătat/dovedit/confirmat/descoperit/demonstrat/demonstrează",
+  source: "@expert … @knows | este/e/sunt dovedit/demonstrat | este/e științific/clinic dovedit/demonstrat | conform/potrivit unui/unor/nhs/studiilor/cercetărilor/experților/medicilor",
+  quiet: "nu sunt | niciun/nicio studiu/cercetare | dacă … sigură/sigur | prea puțini/puține/mulți/multe | nu toți/toate",
+};

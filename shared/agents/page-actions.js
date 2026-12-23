@@ -6,7 +6,7 @@
 
 let actions = [];
 
-/** The page hands over its actions before it starts the agents. */
+/** The page hands over its actions each time before its agents are loaded. */
 export function offerActions(list) {
   actions = [...list];
 }

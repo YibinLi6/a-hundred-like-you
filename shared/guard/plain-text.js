@@ -1,0 +1,30 @@
+// A model's words without what it adds around them, before the guard reads them.
+
+import { readReference } from "./references.js";
+
+// Characters nobody sees. Some scripts need two of them between letters, but no number does.
+const UNSEEN = /[\u00ad\u200b\u2060-\u2064\ufeff]|(?<=\p{N})[\u200c-\u200f\ufe00-\ufe0f\u20e3]+/gu;
+
+/**
+ * Takes away what a model adds around its words: hidden reasoning, tags, marks of markdown.
+ */
+export function plainText(text) {
+  return String(text ?? "")
+    .replace(UNSEEN, "")
+    .replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "")
+    .replace(/<\/?[a-z!][^<>]*>/gi, "")
+    .replace(/!?\[([^\]\n]+)\]\((?:https?:|mailto:|www\.|\/|#)[^)\s]*\)/gi, (whole, label) => (readReference(label) ? `[${label}]` : label))
+    .replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, "$2")
+    .replace(/^\s{0,3}(?:#{1,6}|[-*•])\s+/gm, "")
+    .trim();
+}
+
+// Chinese has no space after a full stop.
+const SENTENCE_END = /[.!?…।۔]["'”’»)\]]*(?=\s)|[。！？]["'”’»」』)\]]*(?=[^"'”’»」』)\]])|\n/gu;
+
+/** The part of a text still being written that ends with a finished sentence. */
+export function completeSentences(text) {
+  const ends = [...text.matchAll(SENTENCE_END)];
+  const last = ends.at(-1);
+  return last ? text.slice(0, last.index + last[0].length) : "";
+}

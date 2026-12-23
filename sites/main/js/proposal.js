@@ -1,15 +1,28 @@
 // Reads what the goal finder proposes. Models reword quotes and mix up ids, so this repairs what
 // is clear and refuses the rest. Every quote that comes out is what the visitor really typed.
 
-import { clauseAt, clauses, contentWords, findExact, findNearest, withoutOpening } from "../agents/quotes.js";
+import { isBackground } from "../agents/background.js";
+import { sentencesOf } from "../agents/caption.js";
+import { clauseAt, clauses, contentWords, findExact, findNearest, fold, withoutOpening } from "../agents/quotes.js";
 
-/** A card has room for one thought, so longer quotes are cut down to the clause that says it. */
+/** A card has room for so many characters. */
 export const LONG_QUOTE = 80;
 
-// The clause of a long quote that says it: the fullest one there is room for.
+// How people say what they want or miss. Small models also report the rest of a long message as
+// something nobody was asked about: "My husband passed two years ago". In English we can tell.
+const HOPE = /\b(?:want|wanna|wish|hop(?:e|ing)|dream|miss|long(?:ing)? to|(?:would|id) (?:like|love)|loves?|enjoys?|hobby|passion|my (?:whole )?life|able to|again|cant|cannot|couldnt|unable|struggl\w*|back to|g[ai]ven? up|stops me|stopped me|no longer|any ?more)\b/;
+function isTheirStory(finder, quote, text) {
+  const sentences = sentencesOf(text);
+  if (finder.language !== "en" || sentences.length < 2) return false;
+  return !HOPE.test(fold(sentences.find((sentence) => sentence.includes(quote)) ?? quote).text);
+}
+
+// A card holds one thought, so of several clauses it gets the one that says it: the fullest one
+// there is room for.
 function shorten(quote, fits) {
-  if (quote.length <= LONG_QUOTE) return quote;
-  const pieces = clauses(quote).map((clause) => withoutOpening(clause).text).filter(fits).sort((one, other) => other.length - one.length);
+  const thoughts = clauses(quote);
+  if (thoughts.length < 2 && quote.length <= LONG_QUOTE) return quote;
+  const pieces = thoughts.map((clause) => withoutOpening(clause).text).filter(fits).sort((one, other) => other.length - one.length);
   return pieces.find((piece) => piece.length <= LONG_QUOTE) ?? pieces.at(-1) ?? quote;
 }
 
@@ -49,10 +62,16 @@ export function readFinding(finder, { quote, field, asked, joint, text }) {
   if (never) return { findings: [{ quote: shorten(typed, (clause) => finder.neverAsked(clause, joint)), closest: [...new Set([...never, ...ids])] }] };
   const byWords = finder.questionsIn(typed, joint);
   if (byWords.strong) return { findings: byWords.ids.map(about) };
-  if (finder.isOnlyTheOperation(typed) || (finder.english && finder.isAboutThePerson(typed))) return { findings };
-  // We know few words of other languages, so there the model may know better.
-  if (!finder.english && asked && ids.length) return { findings: ids.map((question) => ({ quote: typed, question })) };
-  if (finder.isAboutThePerson(typed)) return { findings };
+  // The operation itself is never a goal, and neither is somebody's age.
+  const isNoGoal = isBackground(typed) || (finder.english && finder.isAboutThePerson(typed));
+  // We know few words of other languages, so there the model may know better. If a clause does
+  // name what it says they want, that one is the quote.
+  if (!finder.english && asked && ids.length) {
+    const naming = (id) => clauses(text).find((clause) => finder.fit(id, clause.text) === "strong");
+    return { findings: ids.filter((id) => naming(id) || !isNoGoal).map((question) => ({ quote: naming(question) ? withoutOpening(naming(question)).text : typed, question })) };
+  }
+  if (isNoGoal) return { findings };
+  if (finder.isAboutThePerson(typed) || isTheirStory(finder, typed, text)) return { findings };
   if (ids.length || !asked) return { findings: [{ quote: typed, closest: ids }] };
   return { findings, why: "That question is not on the list." };
 }

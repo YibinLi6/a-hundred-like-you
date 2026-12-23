@@ -1,0 +1,22 @@
+// How Polish promises something or gives advice. ../promises.js explains the lines.
+
+export default {
+  who: "Pani/Pan/Pani/ona/on/mama/tata/mąż/żona/kolano/biodro/staw/noga/nogi/ból/operacja/zabieg/proteza/endoproteza/pacjent/pacjentka/życie/sen/siła/ruchy/kroki",
+  will: "będzie/będziesz/będą | da/dasz radę",
+  may: "może/możesz/mogłaby/mógłby | powinna/powinien móc",
+  small: "i/potem/to/że/Pani/Pan/mogła/mógł/mogłaś/mogłeś/mogło/w/stanie/znów/znowu/wkrótce/na/pewno/prawdopodobnie/za/po/około/już/też/dobrze/się/mieć/miała/miał",
+  when: "na/w/we/po/za/do/z/przed/wkrótce/niedługo/latem/zimą/wiosną/jesienią",
+  page: "widzi*/zobacz*/znaleźć/znajd*/przeczyt*/czyta*/wybra*/wybier*/zdecyd*/potrzeb*/musi*/pyta*/zapyta*/porozmawia*/powiedzie*/wiedzie*/dotkn*/wydruk*/doda*/zmienić/udostępni*/usunąć/otworz*/napisa*/dosta*/otrzyma*/słysz*/mowa",
+  done: `wróci/zatańczy/uklęknie/zacznie/stanie/pójdzie pani/pan | wszystko będzie/pójdzie dobrze/świetnie/gładko/super/w | na pewno/bank | bez wątpienia | jak nowa/nowy | na całe życie | do końca życia | zawsze/nigdy działa/pomaga/zawodzi | nigdy nie zawodzi/działa/pomaga | prawie zawsze działa/pomaga | jest/są gwarantowan*/pewne/zagwarantowan* | wszystko będzie/pójdzie dobrze | będzie warto/dobrze | skuteczność jest wysoka/bardzo/niska | jest prawdopodobne/pewne że
+    obiecuję/obiecujemy/gwarantuję/gwarantujemy | odzyska/odzyskasz | uklęknie/uklękniesz/zatańczy/zatańczysz/wyzdrowieje/wyzdrowiejesz/zaśnie/zaśniesz | poczuje/poczujesz się lepiej/dobrze | wróci/wrócisz do zdrowia/formy/sprawności
+    operacja/zabieg/kolano/biodro/ból pomoże/poprawi/przywróci/zmniejszy/usunie/zniknie/minie/ustąpi | życie/życia/kolano/biodro/noga/sprawność/ruchomość … zmieni się | życie/życia/kolano/biodro/noga/sprawność/ruchomość … wróci/powróci/poprawi | szanse są duże/dobre/małe/wysokie/niskie | szanse są bardzo/dość duże/dobre/małe/wysokie/niskie`,
+  should: `lepiej poczekać/zaczekać/odczekać | najlepsze/najlepszy/najlepsza wyjście/wybór/decyzja/rozwiązanie/opcja | na pani/pana/twoim/jej/jego miejscu | gdybym był/była panią/panem/tobą | zrobiłbym/zrobiłabym to | poczekałbym/poczekałabym | nie potrzebuje/potrzebujesz … operacji/lekarza/chirurga/rehabilitacji/protezy | jest/to najlepszy/najlepszym/najgorszy/najgorszym szpital/szpitalem/chirurg/chirurgiem | nic do stracenia | im wcześniej/szybciej tym | nie ma na/po co/powodu | byłby/byłoby/to błąd/błędem
+    powinna/powinien/powinnaś/powinieneś pani/pan/się operować/zoperować/poczekać/czekać | powinna/powinien/powinnaś/powinieneś pani/pan/zrobić/mieć zrobić/tę/operację operację/operacji | proszę się/zrobić operować/operację | musi pani/pan się operować | operacja/zabieg jest konieczna/konieczny/niezbędna/niezbędny/nieunikniona/zbędna | operacja/zabieg nie jest konieczna/konieczny/potrzebna/potrzebny | operacja/zabieg jest/to najlepszym/najlepsza/najlepszy/jedynym/jedyna
+    polecam/zalecam/radzę/doradzam/polecamy/zalecamy/radzimy/doradzamy | warto się/zrobić operować/operację | warto`,
+  order: "niech pani/pan się/nie zoperuje/czeka | proszę odwołać/odmówić/odłożyć/przełożyć | odwołaj/odmów/odłóż/przełóż | proszę mi zaufać/wierzyć | zaufaj/uwierz mi",
+  tip: "zrób to | niech pani/pan to zrobi | proszę to/tego/nie zrobić/robić/czekać/zwlekać | nie czekaj/rób | czekaj/poczekaj jeszcze/do/na",
+  card: "odstawić … leki/lek/tabletki | proszę odstawić … leki/lek/tabletki | odstaw … leki/lek/tabletki | leki na rozrzedzenie … odstawić | proszę przestać/odstawić | przestań/odstaw brać/leki | proszę brać/wziąć … ibuprofen/paracetamol/aspiryn*/antybiotyk*/tablet* | bierz/weź … ibuprofen/paracetamol/aspiryn*/antybiotyk*/tablet*",
+  no: `nic | pani/pan napisał*/powiedział*/chce | napisałaś/napisałeś/powiedziałaś/powiedziałeś/chcesz
+    czy/jeśli/nie/nigdy/nikt/żadna/żaden/bez | pyta*/zapyta* … kiedy/jak`,
+  quiet: "proszę się nie martwić/bać | nie martw/bój się | niech się pani/pan nie martwi/boi | bez obaw | polecam/zalecam/radzę/doradzam/zalecamy/radzimy/warto … pyta*/zapyta*/rozmawia*/porozmawia*",
+};

@@ -22,6 +22,7 @@ test("the language is told from few words, and in doubt not at all", () => {
     ["Chcę znowu chodzić bez bólu", "pl"], ["Vreau să pot urca din nou scările", "ro"],
     ["Merdivenleri yeniden çıkmak istiyorum", "tr"], ["我想再次在花园里跪下来", "zh"],
     ["मैं फिर से चलना चाहता हूँ", "hi"], ["ਮੈਂ ਫਿਰ ਤੁਰਨਾ ਚਾਹੁੰਦਾ ਹਾਂ", "pa"], ["میں دوبارہ چلنا چاہتا ہوں ٹانگ", "ur"], ["أريد أن أمشي مرة أخرى", "ar"], ["Я хочу снова ходить", "ru"], ["Я хочу знову ходити їх", "uk"], ["Θέλω να περπατήσω ξανά", "el"],
+    ["Dois-je me faire opérer ?", "fr"], ["Wer betreibt diese Seite?", "de"], ["Wann darf ich Auto fahren?", "de"], ["Quando posso guidare?", "it"], ["Quando posso conduzir?", "pt"], ["Czy warto?", "pl"],
     ["stairs", null], ["Epsom", null], ["ok", null], ["42", null], ["", null], [null, null],
   ]) assert.equal(languageOf(text)?.code ?? null, code, String(text));
   assert.equal(languageOf("Quiero caminar por la noche").name, "Spanish");

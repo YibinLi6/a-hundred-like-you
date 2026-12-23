@@ -1,0 +1,67 @@
+// What the reply of another site does to the page: only references count, and only that site's own.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { load, openVisit } from "./helpers/world.mjs";
+
+const { showReply } = await load("sites/main/js/replies.js");
+const { referencesIn } = await load("shared/guard/references.js");
+const EVIDENCE = { kind: "evidence", name: "The evidence desk" };
+const RECOVERY = { kind: "recovery", name: "The recovery desk" };
+const HOSPITAL = { kind: "hospital", code: "RVR", name: "The desk for Epsom and St Helier" };
+
+const reply = (visit, site, text, request = "What helps with kneeling after a new knee?") =>
+  showReply(visit, { site, request, text, refs: referencesIn(text).map(({ ref }) => ref), failed: false });
+
+async function atHospital(joint) {
+  const { visit } = await openVisit();
+  visit.setJoint(joint);
+  visit.setHospital(HOSPITAL.code);
+  return visit;
+}
+
+test("each desk may show its own cards and no others", async () => {
+  const { visit } = await openVisit();
+  const { shown, tell } = await reply(visit, EVIDENCE, "One lesson helped [E07]. Stairs [H03]. [E99] [RVR:knee-kneel] [count:knee-kneel]");
+  assert.deepEqual([shown.map(({ ref }) => ref), tell], [["E07"], undefined]);
+  assert.deepEqual((await reply(visit, RECOVERY, "[E11] [H03]")).shown.map(({ ref }) => ref), ["H03"]);
+  assert.deepEqual((await reply(visit, { kind: "partner", name: "evil.example" }, "[E11] [H05]")).shown, []);
+  assert.deepEqual(visit.cards.map(({ ref }) => ref).sort(), ["E07", "H03"]);
+  assert.deepEqual(visit.figures, []);
+});
+
+test("cards that only come closest are told as that", async () => {
+  const { visit } = await openVisit();
+  const { shown, tell } = await reply(visit, EVIDENCE, "There is no card on this. The closest: Something [E11].", "What helps with dancing after a new hip?");
+  const [{ ref, title }] = shown;
+  assert.equal(ref, "E11");
+  assert.equal(tell, `The evidence desk has no card on this. The closest is "${title}" [E11].`);
+});
+
+test("a hospital's desk shows what our request asked for, whatever it answers", async () => {
+  const request = "How many people operated on here could put on their own socks, stockings or tights, about six months after a new hip?";
+  for (const [answer, why] of [
+    ["[RVR:hip-socks] shows how it went.", "the right one"],
+    ["[RVR:hip-better] shows how it went. [RVR:hip-result]", "it looked up something else"],
+    ["[RVR:hip-better] and [RVR:hip-socks]", "one of them is right"],
+    ["I do not have the specific data you are asking for.", "it did not look"],
+    ["[RRF:hip-walk] [E07]", "it named somebody else's"],
+  ]) {
+    const visit = await atHospital("hip");
+    const { shown, tell } = await reply(visit, HOSPITAL, answer, request);
+    assert.deepEqual(shown.map(({ ref }) => ref), ["RVR:hip-socks"], why);
+    assert.deepEqual(visit.figures.map(({ ref }) => ref), ["RVR:hip-socks"], why);
+    assert.match(tell, /\[RVR:hip-socks\]/, why);
+  }
+});
+
+test("a general question shows the two overall figures the desk names", async () => {
+  const visit = await atHospital("hip");
+  const { shown } = await reply(visit, HOSPITAL, "[RVR:hip-better] [RVR:hip-result] [RVR:hip-walk]", "How did it go overall for people operated on here, about six months after a new hip?");
+  assert.deepEqual(shown.map(({ ref }) => ref), ["RVR:hip-better", "RVR:hip-result"]);
+});
+
+test("a desk that failed shows nothing", async () => {
+  const { visit } = await openVisit();
+  assert.deepEqual(await showReply(visit, { site: EVIDENCE, request: "", text: "", refs: [], failed: true }), {});
+});

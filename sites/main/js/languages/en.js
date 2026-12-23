@@ -27,6 +27,10 @@ export default {
   noneReadable: "None of the desks can be reached right now. Please try again in a moment.",
 
   helpNow: "If anyone is in danger right now, call 999 (outside the UK, your own emergency number), or 111 if you are not sure. If you need someone to talk to, call Samaritans on 116 123, free, day and night.",
+  whatThisIs: "This page shows how it went for people in England who had a new hip or knee. Tell me what you want to be able to do again, and see how many of 100 people like you could.",
+  whereFrom: "The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and this page counts them: operations from April 2022 to March 2025.",
+  whoseIsIt: "This is an independent page: the NHS does not run it, and no hospital has checked it. It counts answers that patients gave the NHS.",
+  whoAmI: "I am an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
   whoSees: "What you tap stays on this page. What you type goes to the AI that answers you, and I ask you before anything goes to another website.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
   notOurs: "That is for you and your surgeon to decide. This page only shows how it went for others.",
@@ -45,4 +49,8 @@ export default {
   thereAlready: "That is on the page already.",
   tapFirst: "Please answer the questions about you on the page first, by tapping. I never see what you tap.",
   sheetReady: "Your sheet is on the page. Read it, change what you like, and print it.",
+
+  askGoal: "What could make this more or less likely for me?",
+  askHospital: "How did this go for people like me that you operated on here?",
+  askNever: (quote) => `I said: ${quote}. Is that realistic for me, and when?`,
 };

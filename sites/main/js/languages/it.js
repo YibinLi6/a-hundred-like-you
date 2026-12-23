@@ -49,6 +49,10 @@ export default {
   noneReadable: "In questo momento non si può leggere nessuna cifra. Riprovi fra poco.",
 
   helpNow: "Se qualcuno è in pericolo adesso, chiami il 999 (fuori dal Regno Unito, il suo numero di emergenza), o il 111 se non è sicuro. Se ha bisogno di parlare con qualcuno, chiami i Samaritans al 116 123, gratis, giorno e notte.",
+  whatThisIs: "Questa pagina mostra com'è andata a persone in Inghilterra che hanno ricevuto un'anca o un ginocchio nuovo. Mi dica che cosa vuole poter fare di nuovo, e veda quante persone su 100 come lei ci riuscivano.",
+  whereFrom: "In Inghilterra il NHS ha fatto le stesse domande prima di una prima protesi d'anca o di ginocchio e circa sei mesi dopo. NHS England pubblica le risposte senza nomi, e questa pagina le conta: operazioni da aprile 2022 a marzo 2025.",
+  whoseIsIt: "Questa è una pagina indipendente: non la gestisce il NHS, e nessun ospedale l'ha controllata. Conta le risposte che i pazienti hanno dato al NHS.",
+  whoAmI: "Sono un'IA, non una persona né un medico. Posso mostrarle com'è andata ad altri e aiutarla a scrivere le domande per il suo chirurgo.",
   whoSees: "Quello che tocca resta in questa pagina. Quello che scrive va all'IA che le risponde, e le chiedo prima di mandare qualcosa a un altro sito.",
   nobodyCounted: "Questo qui non l'ha contato nessuno. Il suo chirurgo può dirle qual è il rischio per chi ha la sua salute.",
   notOurs: "Questo lo decide lei con il suo chirurgo. Questa pagina mostra solo com'è andata ad altri.",
@@ -67,4 +71,8 @@ export default {
   thereAlready: "È già nella pagina.",
   tapFirst: "Risponda prima alle domande su di lei nella pagina, toccando le risposte. Io non vedo mai quello che tocca.",
   sheetReady: "Il suo foglio è nella pagina. Lo legga, cambi quello che vuole e lo stampi.",
+
+  askGoal: "Che cosa potrebbe renderlo più o meno probabile nel mio caso?",
+  askHospital: "Com'è andata in questo alle persone come me che avete operato qui?",
+  askNever: (quote) => `Ho detto: ${quote}. È realistico per me, e quando?`,
 };
