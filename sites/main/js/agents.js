@@ -68,6 +68,7 @@ export class VisitAgents extends Agents {
         recovery: (request) => requestForDesk(visit, "recovery", request),
       },
       prepare: (words) => prepare(visit, words),
+      slots: { guide: ["my_hospital_desk"] },
       linkFor: async (slot, { asked }) => this.#hospitalFor({ asked }),
       linkHint: () => hospitalHint(visit, { notMeant: this.#notMeant }),
       siteOf: (host) => {

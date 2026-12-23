@@ -7,6 +7,7 @@ import path from "node:path";
 import { questionList } from "../../shared/agents/build/network.mjs";
 import { dropBuildFiles, publishAgents } from "../../shared/agents/build/publish.mjs";
 import buildCheck from "./check/build.mjs";
+import { IN_THE_NETWORK } from "./js/action-list.js";
 
 export default async function buildMain({ env, origins, out, catalogue }) {
   await buildCheck({ out: path.join(out, "check") });
@@ -26,6 +27,7 @@ export default async function buildMain({ env, origins, out, catalogue }) {
     aliases: ["a_hundred_like_you", "people_like_you"],
     pageActions: ["look", "propose_goals", "show_answer", "write_sheet"],
     bridgeActions: ["count_people_like"],
+    about: IN_THE_NETWORK,
     peers: [origins.evidence, origins.recovery, ...Object.values(origins.desks)],
     relay: origins.relay || null,
     links: JSON.parse(await readFile(new URL("links.json", import.meta.url), "utf8")),

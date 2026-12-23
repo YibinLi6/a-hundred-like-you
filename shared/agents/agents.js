@@ -132,8 +132,10 @@ export class Agents extends Emitter {
    *                 answer, when that is something it may never say. isStruck() tells whether the
    *                 guard strikes something in it, isStruck("calm") whether it is of that kind
    * requests        { tool: (request) => request } the last word on what goes to another site
+   * slots           { agent: [slot] } its partners that only the page can name, such as the desk of
+   *                 the hospital the visitor picked. The published network can't have them
    * linkFor(slot, { asked })
-   *                 the address a link slot stands for right now, or null. asked is true right
+   *                 the address a slot stands for right now, or null. asked is true right
    *                 after the visitor was asked for it
    * linkHint(slot)  what the visitor wrote that may name it already, for the page's question
    * siteOf(url)     { name, kind, short, url } of a partner, for the visitor. Captions use the short
@@ -149,10 +151,10 @@ export class Agents extends Emitter {
    */
   constructor({
     base, actions = [], guardData = () => ({}), context = {}, toolNotes = {}, offer = {}, insist = {}, known = {}, instead = {}, requests = {}, prepare = async () => {},
-    linkFor = async () => null, linkHint = () => "", siteOf = (url) => ({ name: hostOf(url), kind: "partner" }), onPartnerReply = null,
+    slots = {}, linkFor = async () => null, linkHint = () => "", siteOf = (url) => ({ name: hostOf(url), kind: "partner" }), onPartnerReply = null,
   }) {
     super();
-    this.#options = { base: String(base).replace(/\/+$/, ""), actions, guardData, context, toolNotes, offer, insist, known, instead, requests, prepare, linkFor, linkHint, siteOf, onPartnerReply };
+    this.#options = { base: String(base).replace(/\/+$/, ""), actions, guardData, context, toolNotes, offer, insist, known, instead, requests, prepare, slots, linkFor, linkHint, siteOf, onPartnerReply };
     /** Asked before anything goes to another site. Without a page to ask, nothing goes. */
     this.askVisitor = async () => "decline";
     /** Everything that left the page for an AI or another site, oldest first. */
@@ -247,6 +249,7 @@ export class Agents extends Emitter {
       call: (llm, call, place) => this.#call(llm, call, place),
       askPartner: (info) => this.#askPartner(info),
       partnerReply: (reply) => this.#partnerReply(reply),
+      slots: this.#options.slots,
       linkFor: (slot, ask) => this.#linkFor(slot, ask),
       confirm: async (items) => (await this.askVisitor({ kind: "action", site: null, request: items.map((item) => item.description).join(" "), signal: this.#turn?.abort.signal })) !== "decline",
     };
