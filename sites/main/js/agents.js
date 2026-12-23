@@ -1,7 +1,7 @@
 // The agents of the main page: shared/agents bound to one visit.
 
 import { Agents } from "../agents/agents.js";
-import { speaksOfData } from "../agents/caption.js";
+import { joined, speaksOfData } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { referencesIn } from "../guard/references.js";
@@ -12,7 +12,7 @@ import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
 import { findsGoals, knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
-import { learn, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
+import { learn, named, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
 
 // Without an example to copy: a small model sends the example.
 const TOOL_NOTES = {
@@ -22,8 +22,6 @@ const TOOL_NOTES = {
 };
 
 const KEEP = "Keep"; // the word on the page's button, which the guide may name in quotes
-const BY_WORDS = "I looked for key words in what you wrote. Please keep what fits and drop the rest.";
-const NO_AI = "No AI is set up, so I matched your words one by one. I may have missed something.";
 
 // The first call of an hour can take ten seconds, until the model is there. Nobody has to wait so long
 // for goals that our own words are sure of. An AI of the visitor's own may think first, or run on a slow
@@ -90,7 +88,7 @@ export class VisitAgents extends Agents {
       linkFor: async (slot, { asked }) => this.#hospitalFor({ asked }),
       linkHint: () => hospitalHint(visit, { notMeant: this.#notMeant }),
       siteOf: (host) => {
-        const site = partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host };
+        const site = named(partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host }, visit.finder.language);
         return site.kind === "hospital" && site.code === this.#guessed ? { ...site, guessed: true } : site;
       },
       onPartnerReply: (reply) => {
@@ -117,9 +115,12 @@ export class VisitAgents extends Agents {
    * is. Without an AI there are none.
    */
   get offers() {
-    const { partners } = this.#visit;
+    const { partners, finder } = this.#visit;
     if (!partners || this.mode === "none") return [];
-    return this.#offers.open.map(({ desk, ...offer }) => ({ ...offer, site: partners.desk(desk) })).filter(({ site }) => site);
+    return this.#offers.open.flatMap(({ desk, ...offer }) => {
+      const site = partners.desk(desk);
+      return site ? { ...offer, site: named(site, finder.language) } : [];
+    });
   }
 
   /** Asks what the visitor said yes to: offers, by their ids. Returns what send() returns. */
@@ -196,10 +197,11 @@ export class VisitAgents extends Agents {
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
     if (!visit.matchWords().understood) return turn;
-    this.note(BY_WORDS);
-    const parts = [{ type: "text", text: BY_WORDS }];
+    const say = sentencesIn(visit.finder.language), found = joined([say.byWords, say.keepRest]);
+    this.note(found);
+    const parts = [{ type: "text", text: found }];
     options.onCaption?.(parts, { final: true });
-    return { ...turn, parts, text: BY_WORDS, byWords: true };
+    return { ...turn, parts, text: found, byWords: true };
   }
 
   // The guide speaks of people like the visitor. When there are too few of them, the figure is
@@ -215,13 +217,13 @@ export class VisitAgents extends Agents {
 
   /** Without an AI, or when it failed, key words still find goals, and the page knows a few answers. */
   async withoutAi(words, code) {
-    const { understood, say } = this.#visit.matchWords(words);
-    const wasAQuestion = code !== "no-ai" && this.#visit.goals.length > 0;
-    if (!understood) {
-      await prepare(this.#visit, words);
-      return knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt }) ?? (wasAQuestion ? null : say);
-    }
-    return code === "no-ai" ? `${NO_AI} Please keep what fits and drop the rest.` : BY_WORDS;
+    const visit = this.#visit, before = visit.goals.length;
+    await prepare(visit, words);
+    const { understood, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
+    if (!understood) return knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt }) ?? (isSetUp && before > 0 ? null : say);
+    const { byWords, keepRest, noAi, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
+    if (visit.goals.length > before) return joined([isSetUp ? byWords : noAi, keepRest]);
+    return isSetUp ? nothingNew : joined([noAi, thereAlready]);
   }
 }
 
