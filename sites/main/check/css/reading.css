@@ -108,7 +108,7 @@
   .groups th { grid-column: 1 / -1; width: auto; }
   .groups :is(th, td) { border: 0; padding: 0; }
   .groups td { padding-top: .6rem; }
-  .answers ul { grid-template-columns: repeat(auto-fit, minmax(max(8rem, 40%), 1fr)); gap: 2rem 1.25rem; } /* two in a row, one with very large letters */
+  .answers ul { grid-template-columns: repeat(auto-fit, minmax(max(8rem, 40%), 1fr)); gap: 2rem 1.25rem; align-items: start; } /* two in a row, one with very large letters */
   .answers li b { font-size: min(4.5rem, 22vw); }
   .answers .best b { font-size: min(11rem, 45vw); }
   .cards { grid-template-columns: minmax(0, 1fr); }

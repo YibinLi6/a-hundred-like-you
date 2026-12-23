@@ -75,6 +75,11 @@ test("asking the evidence desk sends one message, and the page shows it word for
   const link = page.locator("#tap [data-list] a");
   const [, ref] = /#(E\d\d)$/.exec(await link.getAttribute("href"));
   assert.equal(await link.innerText(), cards.find((card) => card.ref === ref).title, "the title is the one the desk published");
+
+  await page.click("#tap [data-ask]");
+  await untilText(page, "#tap [data-aloud]", "2 messages have left this page.");
+  assert.equal(heard.length, 2, "asked again, the other website hears it again, and the page counts it");
+  assert.deepEqual((await page.locator("#tap [data-list] code").allInnerTexts()).map((text) => JSON.parse(text)), heard);
 });
 
 test("without a connection the taps still work, and only the question fails", { skip }, async (t) => {
@@ -123,10 +128,14 @@ test("by keyboard: an answer keeps the focus, and can be taken back", { skip }, 
   assert.deepEqual(await focused(), { answer: "now 0", pressed: "false" });
   assert.equal(await figure(page), String(facts["knee-kneel-everyone"].value));
 
+  // The desk has to wait with its answer until the button was pressed a second time.
+  const twice = Promise.withResolvers();
+  await page.route("**/bridge/action-bridge.html", async (route) => { await twice.promise; await route.continue(); });
   await page.focus("#tap [data-ask]");
   await page.keyboard.press("Enter");
   assert.equal(await page.locator("#tap [data-ask]").getAttribute("aria-disabled"), "true", "while the desk is asked, the button is off");
   await page.keyboard.press("Enter"); // does nothing
+  twice.resolve();
   await untilText(page, "#tap [data-aloud]", "One message has left this page.");
   assert.deepEqual(await page.evaluate(() => [document.activeElement.textContent, document.activeElement.getAttribute("aria-disabled")]), ["Ask the evidence desk", null]);
   assert.equal(await page.locator("#tap [data-list] code").count(), 1);

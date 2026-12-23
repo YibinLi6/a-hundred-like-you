@@ -79,6 +79,7 @@ export class Taps {
   async #ask() {
     const { ask } = this.#parts;
     this.#since = Math.min(this.#since, performance.now());
+    this.#cards = null; // what came back the last time says nothing about this time
     ask.setAttribute("aria-disabled", "true");
     this.#say("Asking the evidence desk.");
     const page = new URL("bridge/action-bridge.html", this.#partners.addressOf("E01")).href;
@@ -138,7 +139,9 @@ export class Taps {
         : `${taps}, and nothing has left this page. Now ask another website what helps with kneeling.`);
     } else {
       fill(list, sites.map((site) => this.#sayOne(site)));
-      if (this.#cards) this.#say("One message has left this page. It says what you want to do again. None of your answers is in it.");
+      const messages = sites.flatMap(({ words }) => words).length;
+      if (this.#cards) this.#say(messages === 1 ? "One message has left this page. It says what you want to do again. None of your answers is in it."
+        : `${number(messages)} messages have left this page. Each says what you want to do again. None of your answers is in them.`);
     }
   }
 
