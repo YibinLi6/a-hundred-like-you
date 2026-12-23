@@ -62,7 +62,22 @@
     ["fever", "mama are 39 cu febra dupa proteza"],
     ["cantPee", "nu pot să urinez după operație"],
     ["cantPee", "nu pot sa urinez"],
-    ["cantPee", "tata n a mai facut pipi de aseara"]
+    ["cantPee", "tata n a mai facut pipi de aseara"],
+    ["chest", "Am pieptul strâns de azi dimineață"],
+    ["chest", "Simt o presiune în piept"],
+    ["chest", "Parcă am o bandă în jurul pieptului"],
+    ["chest", "Mă strânge în piept"],
+    ["breath", "Nu pot să-mi trag sufletul"],
+    ["breath", "Nu am aer"],
+    ["breath", "Respir greu"],
+    ["coughingBlood", "Tușesc sânge"],
+    ["coughingBlood", "Am tușit sânge azi dimineață"],
+    ["leg", "Gamba este fierbinte și umflată"],
+    ["leg", "Am gamba roșie și mă doare"],
+    ["wound", "Rana supurează"],
+    ["wound", "Curge lichid din cicatrice"],
+    ["faint", "Simt că leșin"],
+    ["faint", "Sunt pe cale să leșin"]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -108,6 +123,11 @@
     "am facut infarct in 2011 si acum sunt bine",
     "mama si a rupt mana cazand acum multi ani",
     "am lesinat o data cand eram fata",
-    "mi a puroiat rana de la apendicita acum treizeci de ani"
+    "mi a puroiat rana de la apendicita acum treizeci de ani",
+    "Șoldul e înțepenit dimineața",
+    "Mușchii sunt încordați după exerciții",
+    "Pantalonii mă strâng la șold",
+    "Pe scări rămân fără suflu",
+    "Port o bandă la genunchi"
   ]
 }

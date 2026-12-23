@@ -31,6 +31,7 @@ export async function epochFile({ data, origins, out, catalogue }) {
   }
   const epoch = {
     format: FORMAT,
+    source: origins.source ?? null, // Check our work links to the code once this is there
     catalogue: await catalogueHash(catalogue),
     desks: sha256(await readFile(inRoot("data", "desks.json"))),
     regions,

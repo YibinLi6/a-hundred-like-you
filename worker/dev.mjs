@@ -3,13 +3,15 @@
 //
 //   node worker/dev.mjs [--model-url http://127.0.0.1:8300] [--port 8290] [--origin http://localhost:8100]
 //
-// --model-url is any server that speaks the OpenAI chat completions form, such as
+// --origin names the site that may call it. Without that it is all of ours that have our free AI. Several
+// are separated by commas. --model-url is any server that speaks the OpenAI chat completions form, such as
 // llama.cpp's llama-server or Ollama. Whatever model it has loaded answers.
 
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { parseArgs } from "node:util";
 import { isStarted } from "../tools/files.mjs";
+import { originsOf, withFreeAi } from "../tools/origins.mjs";
 import relay from "./src/index.js";
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
@@ -27,7 +29,7 @@ export const localModel = (base) => ({
   },
 });
 
-export function serveRelay({ port = 8290, origin = "http://localhost:8100", modelUrl = "http://127.0.0.1:8300", timeout = 45_000 } = {}) {
+export function serveRelay({ port = 8290, origin = withFreeAi(originsOf("local")).join(), modelUrl = "http://127.0.0.1:8300", timeout = 45_000 } = {}) {
   const env = {
     AI: localModel(modelUrl.replace(/\/+$/, "")),
     ALLOWED_ORIGINS: origin,

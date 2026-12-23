@@ -1,0 +1,86 @@
+// What visitors tell about their life beside their goals: "I live on my own", "my bed is upstairs". It
+// may be worth asking one of the desks about, and offers.js says what. The goal finder reads the message
+// anyway and reports such things. These words check what it says, and find what a small model overlooks.
+//
+// life/ has one file per language, with the phrases for each of KINDS. Its other lines:
+//
+//   worked        a job that is over: then `works` doesn't count
+//   quiet         what only sounds like one of them
+//   who, month    parts of the others
+//
+// ../agents/phrases.js explains how the phrases are written.
+
+import { languagesOf } from "../agents/language.js";
+import { LanguageFiles } from "../agents/language-files.js";
+import { clauses, findExact, findNearest } from "../agents/quotes.js";
+import { Reading } from "../agents/urgent/reading.js";
+import { toldIn } from "../agents/words.js";
+import { ABOUT_THEIR_LIFE } from "./action-list.js";
+import en from "./life/en.js";
+
+const PHRASES = new LanguageFiles(en, (code) => import(`./life/${code}.js`), (code) => `The words for what people tell about their life in "${code}" did not load, so an AI has to notice it.`);
+
+/** What the page knows a question for, the most important first. */
+export const KINDS = ["alone", "caring", "upstairs", "tablets", "helped", "drives", "works", "waits", "planned"];
+
+// Of these somebody only tells. A job, a car and the stairs may be a goal in the same words, and what a
+// medicine did to them a worry.
+const NEVER_A_GOAL = new Set(["alone", "caring", "helped", "waits", "planned"]);
+
+/** A quote has room for so many characters. */
+const LONGEST = 80;
+
+/** Fetches the phrases of the languages a text may be in. It never fails. */
+export function learnLife(words, text) {
+  const codes = words.language === null ? languagesOf(text) : [words.language];
+  return PHRASES.learn(codes.length ? codes : undefined);
+}
+
+const says = (line, text, codes) => codes.some((code) => new Reading([text], PHRASES.get(code)).mentions(line));
+const kindsIn = (text, codes) => new Set(KINDS.filter((kind) => says(kind, text, codes) && !(kind === "works" && says("worked", text, codes))));
+
+// The visitor's own words for it: the clause that says it, if one does by itself.
+function quoteFrom(sentence, kind, codes) {
+  const { text } = clauses(sentence).find((clause) => kindsIn(clause.text, codes).has(kind)) ?? { text: sentence.trim().replace(/[.!。！]+$/u, "") };
+  return text.length <= LONGEST ? text : `${text.slice(0, text.lastIndexOf(" ", LONGEST) + 1 || LONGEST).trim()}…`;
+}
+
+const wordsHere = ({ language }) => PHRASES.among(language === null ? PHRASES.codes : [language]); // all of them, while it is not clear
+
+const namesAGoal = (words, quote) => ["knee", "hip"].some((joint) => {
+  const { goals, unasked } = words.match(quote, joint);
+  return goals.length + unasked.length > 0;
+});
+
+/**
+ * Whether words only say how somebody lives, or when the operation is. Small models take such words for
+ * something people want: "Me operan en febrero", "I live on my own". But "My wife puts my socks on" is a goal.
+ */
+export const isOnlyLife = (words, quote) => !words.asks("wish", quote) && !namesAGoal(words, quote) && [...kindsIn(quote, wordsHere(words))].some((kind) => NEVER_A_GOAL.has(kind));
+
+/**
+ * What somebody tells about their life: a Map of the kind to a quote. A question tells nothing.
+ *
+ * :param words: the Words of the visit
+ * :param text: what the visitor typed
+ * :param also: what the goal finder noticed in it, as in the schema of propose_goals
+ */
+export function lifeIn(words, text, also = []) {
+  const codes = wordsHere(words);
+  const told = toldIn(text).map((sentence) => ({ sentence, kinds: kindsIn(sentence, codes) }));
+  const found = new Map(told.flatMap(({ sentence, kinds }) => [...kinds].map((kind) => [kind, quoteFrom(sentence, kind, codes)])));
+  for (const { quote, about } of also) {
+    const kind = ABOUT_THEIR_LIFE[about], theirs = findExact(quote ?? "", text) ?? findNearest(quote ?? "", text);
+    if (!kind || !theirs || found.has(kind)) continue;
+    const here = told.find(({ sentence }) => sentence.includes(theirs.text));
+    // What we have words for is what our words say. And a small model takes a goal for more than that:
+    // "I can't put my socks on by myself any more" is nobody who looks after somebody.
+    if (!here || here.kinds.size || isGoal(words, kind, theirs.text) || (kind === "works" && says("worked", here.sentence, codes))) continue;
+    found.set(kind, quoteFrom(theirs.text, kind, codes));
+  }
+  return found;
+}
+
+// A job and a car are goals and part of somebody's life in the same words.
+const isGoal = (words, kind, text) => !["works", "drives"].includes(kind)
+  && (words.asks("wish", text) || ["knee", "hip"].some((joint) => words.questionsIn(text, joint).strong));

@@ -11,7 +11,7 @@ const { pageState } = await load("sites/main/js/agents.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const { findStatistics } = await load("shared/guard/statistics.js");
-const { callsForHelp } = await load("shared/agents/urgent.js");
+const { callsForHelp } = await load("shared/agents/help.js");
 // The first and the last month of the data.
 const [FROM, TO] = ["years-from", "years-to"].map((id) => JSON.parse(read("shared/catalogue/facts.json"))[id].text);
 
@@ -42,9 +42,30 @@ test("what nobody was asked about is said, with the closest question", async () 
   assert.match(report, /^Nobody was asked about "[^"]*dance at my granddaughter's wedding[^"]*"\. The closest question is "[^"]+"\.$/);
 });
 
+test("how somebody lives, or when the operation is, is no goal, but help with the socks is one", async () => {
+  const { visit, tools } = await openTools("I live on my own. My hip is done in March. My daughter helps me in the bath, and I want to do my own shopping.");
+  tools.propose_goals({
+    emergency: "no", joint: "hip",
+    goals: [{ quote: "My hip is done in March", question: "hip-result" }, { quote: "My daughter helps me in the bath", question: "hip-wash" }, { quote: "do my own shopping", question: "hip-shop" }],
+    unasked: [{ quote: "I live on my own", closest: ["hip-shop"] }],
+  });
+  assert.deepEqual(visit.goals.map(({ question, quote }) => [question, quote]), [["hip-wash", "My daughter helps me in the bath"], ["hip-shop", "do my own shopping"]]);
+});
+
 test("without a joint the page asks which one", async () => {
   const { tools } = await openTools("I want to walk the dog again.");
   assert.match(tools.propose_goals({ emergency: "no", joint: "not said", goals: [{ quote: "walk the dog", question: "knee-walk" }], unasked: [] }).report, /Is it about your knee or your hip\?$/);
+});
+
+test("without a joint, what only the other joint was asked about is no wish that nobody was asked about", async () => {
+  for (const [words, joint] of [["Mum can't get her socks on", "knee"], ["I want to kneel in my garden again", "hip"]]) {
+    const { visit, tools } = await openTools(words);
+    assert.match(tools.propose_goals(NOTHING).report, /^I heard "[^"]+"\. Is it about your knee or your hip\?$/);
+    visit.setJoint(joint);
+    assert.equal(visit.goals[0].question, null, "for the other one nobody was");
+  }
+  const { tools } = await openTools("I want to dance at my granddaughter's wedding");
+  assert.match(tools.propose_goals(NOTHING).report, /^Nobody was asked about /);
 });
 
 test("a proposal without anything falls back to key words, or says so once and for all", async () => {
@@ -211,7 +232,7 @@ test("reports hold no instruction and no count, and schemas are small and flat",
     assert.ok(description.length <= 160, name);
     assert.ok(["read", "write"].includes(effect), name);
     assert.equal(inputSchema.additionalProperties, false);
-    assert.ok(Object.keys(inputSchema.properties).length <= 4, name);
+    assert.ok(Object.keys(inputSchema.properties).length <= 5, name);
   }
 });
 

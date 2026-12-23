@@ -3,7 +3,7 @@
 // epoch.json before anybody sees it.
 
 import { readReference } from "../guard/references.js";
-import { nameWords, placeIn, shortName } from "./hospital-names.js";
+import { hospitalsIn, nameWords, placeIn, shortName } from "./hospital-names.js";
 
 const DESKS = {
   evidence: { letter: "E", name: "The evidence desk" },
@@ -104,6 +104,11 @@ export class Partners {
     return placeIn(text, [...this.#names.values()]);
   }
 
+  /** The hospitals a text can mean. One alone is the one it names. */
+  named(text) {
+    return hospitalsIn(text, this.#names).map((code) => this.hospital(code));
+  }
+
   /** Whether words such as "Epsom" can mean this hospital. */
   fits(code, words) {
     return placeIn(words, [this.#names.get(code) ?? new Set()]) !== null;
@@ -114,6 +119,14 @@ export class Partners {
     return this.#count.own(code, question);
   }
 
+  /**
+   * What would be usual at a hospital, and what chance alone can do there: { usual, low, high, where,
+   * maybeTheForm? }. Null when nobody can say: see Count.usual.
+   */
+  async usual(code, question) {
+    return (await this.#count.usual(code, question)).figure ?? null;
+  }
+
   // --- For the agents -------------------------------------------------------------------------
 
   /** The address of the agent network at a hospital's desk. */
@@ -121,14 +134,24 @@ export class Partners {
     return new URL("desk", url).href;
   }
 
-  /** Who sits at an address: { kind, name, short }, where short is how a caption calls them. */
+  /** The "evidence" or the "recovery" desk, as siteOf() tells it and with its host. Null while nobody knows where it is. */
+  desk(kind) {
+    const url = this.#epoch.cards?.[kind]?.url;
+    const { name } = DESKS[kind];
+    return url ? { host: new URL(url).host, kind, name, short: name, url: new URL("./", url).href } : null;
+  }
+
+  /**
+   * Who sits at an address: { kind, name, short, url }, where short is how a caption calls them and
+   * url is their own page.
+   */
   siteOf(host, hospital) {
-    for (const [kind, { name }] of Object.entries(DESKS)) {
-      const url = this.#epoch.cards?.[kind]?.url;
-      if (url && new URL(url).host === host) return { kind, name, short: name };
+    for (const kind of Object.keys(DESKS)) {
+      const desk = this.desk(kind);
+      if (desk?.host === host) return desk;
     }
     if (hospital && new URL(hospital.url).host === host) {
-      return { kind: "hospital", name: `The desk for answers from people operated on at ${hospital.name}`, short: `The desk for ${hospital.short}`, code: hospital.code };
+      return { kind: "hospital", name: `The desk for answers from people operated on at ${hospital.name}`, short: `The desk for ${hospital.short}`, code: hospital.code, url: hospital.url };
     }
     return { kind: "partner", name: host, short: host };
   }

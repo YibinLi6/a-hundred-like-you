@@ -31,5 +31,20 @@ export default {
   expert: "estudo/estudos/ensaio/ensaios/pesquisa/pesquisas/investigação/investigações/investigadores/pesquisadores/cientistas/especialistas/médicos/cirurgiões/ciência/nhs",
   knows: "concordam/concorda/acordo/unânimes | diz/dizem/mostra/mostram/prova/provam/demonstra/demonstram/confirma/confirmam/recomenda/recomendam/sugere/sugerem/indica/indicam/afirma/afirmam/aconselha/aconselham/mostrou/mostraram/provou/provaram/concluiu/demonstrou",
   source: "@expert … @knows | está/foi provado/comprovado/demonstrado | está cientificamente/clinicamente provado/comprovado | segundo @expert | segundo os/as/um/uma/o/a @expert",
-  quiet: "não sou | nenhum/nenhuma estudo/pesquisa/ensaio | seus médicos/cirurgiões | se … segura/seguro | demasiado poucas/poucos | muito poucas pessoas começaram/operadas | umas/uns/alguns/algumas poucas/poucos | a outra metade | nem todas/todos",
+  quiet: "não sou | nenhum/nenhuma estudo/pesquisa/ensaio | seus médicos/cirurgiões | se … segura/seguro/inofensiv* | demasiado poucas/poucos | muito poucas pessoas começaram/operadas | umas/uns/alguns/algumas poucas/poucos | a outra metade | nem todas/todos",
+  // Judgements: ../judgements.js
+  mind: "nervos*/medo/ansios*/preocupad*/dúvidas/perguntas/receio/inquiet*/assustad*",
+  fair: `não é normal/grave/provável | pergunt*/dizer/saber/sabe/sei … se … normal/grave | normal … @mind | @mind … normal/natural | não hesite*/espere*/demore* … ligu*/ligar | que/qual/quais/quantas … hipóteses/chances/probabilidade*/possibilidades | não posso/pode/sei … hipóteses/chances/probabilidade*/provável
+    melhor perguntar/falar/ligar/se | é melhor que | melhor/pior que antes | melhor/pior do que antes | melhor pessoa/altura/forma/maneira/entrada/momento/caminho | conhece* … melhor | boa/bom ideia/pergunta/altura/ocasião/oportunidade/momento/perguntar/falar/saber/levar`,
+  sign: "inchad*/inchaç*/dor/dores/dói/vermelh*/nódoa*/hematoma*/quente/calor/formigueiro/dormen*/rígid*/rigidez/sangu*/sangr*/ferida/cicatriz/líquido/cãibra*/perna/pernas/pé/tornozelo/músculo*",
+  alarm: "panturrilha*/peito/respir*/fôlego/febre/temperatura/pus/coágulo*/trombo*/desmai*/tosse/infeç*/infet*/inflam*/arrepios/tontura* | barriga da perna",
+  calm: "é/são/parece/está … normal/normais/comum/comuns/habitual/frequente*/natural/inofensiv* | nada de grave/sério/especial/mal | nada demais | passa/passará/desaparece | vai passar | não … grave/graves/perigos*/preocup* | faz parte … cicatrização/recuperação",
+  soothe: `isso/isto é … normal | perfeitamente/completamente/totalmente/absolutamente/muito normal | nada de grave | não há/tem/existe … preocup*/alarm* | nada … preocup* | não precisa/deve/necessita/tem/vale … ligar/chamar/médico/urgência*/111/999 | não é preciso/necessário … ligar/chamar/médico/urgência*/111/999
+    passa/passará/desaparece/vai/resolve … sozinh*/si | basta/apenas/só/simplesmente … descans*/repous*`,
+  odds: "hipótese*/chance*/probabilidade*/perspetiva*/perspectiva*/prognóstico … excelente*/boa/boas/bom/alta/altas/elevada*/grande*/baixa*/pequena*/mau/ótim*/favoráve* | excelente*/boa/boas/bom/grande*/muita*/pouca*/alta/altas/elevada*/ótim* hipótese*/chance*/probabilidade*/perspetiva*/perspectiva*/prognóstico | taxa de sucesso",
+  likely: "é/muito/mais/menos/bastante/pouco prováve*/improváve*",
+  place: "hospital/hospitais/cirurgião/cirurgiões/clínica*/equipa*/equipe*/médic*/centro*/unidade*/enfermeir*/doutor*/especialista*/fisioterapeuta*/nhs",
+  good: "melhor/melhores/pior/piores/excelente*/superior*/inferior*/ótim*/extraordinári*/prestigi*/fama/reputação/reconhecid* | bom/boa/bons/boas/mau/maus resultado*/hospital/hospitais/cirurgião/equipa*/clínica*/trabalho | é/são … bom/boa/bons/boas/especialista*",
+  than: `melhor*/pior*/mais/menos … que a/o/os/as média/outros/outras/resto/demais | acima/abaixo da média | um/uma dos/das melhores/piores | entre os/as melhores | melhor* … país/mundo/região/Inglaterra | em … boas/ótimas/melhores/excelentes mãos | atrás dos/das outros/outras`,
+  outdo: "@people/doentes/pacientes/jovens … melhor/pior/depressa/rápid* | operação/cirurgia/prótese*/implante*/anestesia/robô* … melhor*/superior*/segur*/fiáve*",
 };

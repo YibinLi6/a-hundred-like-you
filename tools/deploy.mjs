@@ -21,7 +21,7 @@ import { Cloudflare, workerName } from "./cloudflare.mjs";
 import { inRoot, isStarted } from "./files.mjs";
 import { leftoversIn, readPrivate } from "./leftovers.mjs";
 import { missingIn } from "./missing.mjs";
-import { originsOf, sitesOf } from "./origins.mjs";
+import { originsOf, sitesOf, withFreeAi } from "./origins.mjs";
 import { replaceTogether } from "./replace.mjs";
 
 const OUT = inRoot("dist", "prod");
@@ -46,8 +46,7 @@ async function main() {
   await buildCleanly(chosen, [...Object.values(all), origins.relay]);
   if (values.check) return report(await checkLive(chosen, OUT), origins);
 
-  const host = new Cloudflare(OUT), { origin: relay } = new URL(origins.relay);
-  const forRelay = ["--name", workerName(relay), "--var", `ALLOWED_ORIGINS:${origins.main}`];
+  const host = new Cloudflare(OUT), { origin: relay } = new URL(origins.relay), forRelay = relayOptions(origins);
   if (values["dry-run"]) {
     await inParallel(sites, 4, (site) => host.tryOut(site));
     if (values.relay) await host.send([...forRelay, "--dry-run"], relay, inRoot("worker"));
@@ -62,6 +61,9 @@ async function main() {
   console.log("\nComparing what is online with what was built.");
   return report(await checkLive(chosen, OUT, { patience: NEW_ADDRESS }), origins);
 }
+
+/** What Cloudflare's tool has to know about the relay that isn't in worker/wrangler.jsonc. */
+export const relayOptions = (origins) => ["--name", workerName(origins.relay), "--var", `ALLOWED_ORIGINS:${withFreeAi(origins)}`];
 
 /** With --only, the other websites stay as they are. Then they have to be of the same edition as this build. */
 async function makeSureTheRestFits(rest) {

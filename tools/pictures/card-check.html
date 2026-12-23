@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- The link card of /check/. Everybody holds up what their desk publishes: on its own, it is noise. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Link card of the page "Check our work"</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+:root { --ground: #1C2A5E; --ink: #FFE9B0; }
+h1 { font-size: 8.6vw; }
+</style>
+<body>
+<canvas></canvas>
+<h1>Too few alone,<br>enough together.</h1>
+<script type="module">
+import { drawPerson, SCENES } from "/shared/crowd/draw.js";
+import { mixed, poster } from "./poster.js";
+import { tables } from "./tables.js";
+
+const COLOURS = { ...SCENES.arrive, ground: "#1C2A5E", ink: "#FFF6E0", dark: "#14121F", accent: "#FFE9B0", wear: ["#FFF6E0", "#F9C22E", "#4C8FD0", "#D7301F"] };
+
+poster(async (pen, { width, height, top }) => {
+  const { paint } = await tables("desks-north-east"), size = (height - top) * .92;
+  let n = 12;
+  for (const { k, y, start, count } of [{ k: .74, y: height + size * .06, start: -.42, count: 9 }, { k: 1, y: height + size * .42, start: 0, count: 6 }]) {
+    const step = width / (count - (k < 1 ? .9 : 0)), wide = Math.min(step * .9, size * .56 * k), tall = wide * .62;
+    for (let i = 0; i < count; i++) {
+      const x = (start + i + .5) * step, { left, right } = drawPerson(pen, { who: mixed(n += 1), pose: "liftBoard", x, y, size: size * k, colours: COLOURS, edge: true });
+      paint(pen, n, { x: (left.x + right.x) / 2 - wide / 2, y: (left.y + right.y) / 2 - tall + size * k * .025, width: wide, height: tall, ground: COLOURS.ground });
+    }
+  }
+});
+</script>

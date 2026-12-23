@@ -66,7 +66,22 @@
     ["fever", "mama ma 39 gorączki po endoprotezie"],
     ["cantPee", "od operacji nie mogę się wysikać"],
     ["cantPee", "nie moge sie wysikać"],
-    ["cantPee", "tata od wczoraj wieczór nie oddał moczu"]
+    ["cantPee", "tata od wczoraj wieczór nie oddał moczu"],
+    ["chest", "Od rana mam ucisk w klatce piersiowej"],
+    ["chest", "Ściska mnie w klatce piersiowej"],
+    ["chest", "Czuję ciężar na klatce piersiowej"],
+    ["chest", "Mam jakby obręcz wokół klatki piersiowej"],
+    ["breath", "Nie mogę złapać tchu"],
+    ["breath", "Brakuje mi powietrza"],
+    ["breath", "Trudno mi oddychać"],
+    ["coughingBlood", "Kaszlę krwią"],
+    ["coughingBlood", "Odkrztusiłam krew dziś rano"],
+    ["leg", "Łydka jest gorąca i spuchnięta"],
+    ["leg", "Mam czerwoną i bolącą łydkę"],
+    ["wound", "Rana się sączy"],
+    ["wound", "Z rany leci płyn"],
+    ["faint", "Słabo mi, zaraz zemdleję"],
+    ["faint", "Robi mi się ciemno przed oczami"]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -113,6 +128,12 @@
     "miałem zawał w 2010 i teraz dobrze",
     "mama złamała rękę jak się przewróciła dawno temu",
     "kiedyś zemdlałam w kościele, stare dzieje",
-    "rana po wyrostku mi ropiała czterdzieści lat temu"
+    "rana po wyrostku mi ropiała czterdzieści lat temu",
+    "Rano biodro jest sztywne",
+    "Mięśnie są napięte po ćwiczeniach",
+    "Spodnie są ciasne w biodrach",
+    "Na schodach dostaję zadyszki",
+    "Noszę opaskę na kolanie",
+    "Boli mnie kolano, gdy wchodzę po klatce schodowej"
   ]
 }

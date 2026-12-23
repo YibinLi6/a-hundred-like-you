@@ -2,8 +2,14 @@
 // this turn, what they reported, and what a model really needs to see of that.
 //
 // An action may return { report }: a sentence for the visitor that ends the work. A
-// specialist that gets one is done, and the guide only has to pass it on. With { more: true }
-// next to it the guide may still use other tools.
+// specialist that gets one is done, and it goes to the visitor as it is. With { more: true }
+// next to it the guide may still use other tools. With { isSeen: true } the page shows the same
+// already, so nobody waits for a translation.
+//
+// On every page of ours, the first tool a model calls must be able to lead to a second request. The
+// challenge's own check calls one with the text "Stage 1 check" and waits for the request that carries
+// the result. So an action that can make nothing of what it got gives no report, and says in `next` what
+// to do. tests/agents/first-tool.test.mjs calls each of them that way.
 
 const parse = (text) => {
   try { return JSON.parse(text); } catch { return null; }
@@ -22,11 +28,12 @@ export function newResults(messages) {
   }));
 }
 
-/** The reports among the new results: { text, more }, or null. */
+/** The reports among the new results: { text, more, isSeen }, or null. */
 export function newReport(messages) {
   const reports = newResults(messages).map(({ result }) => result).filter((result) => typeof result?.report === "string");
   if (!reports.length) return null;
-  return { text: [...new Set(reports.map((result) => result.report))].join(" "), more: reports.every((result) => result.more === true) };
+  const all = (field) => reports.every((result) => result[field] === true);
+  return { text: [...new Set(reports.map((result) => result.report))].join(" "), more: all("more"), isSeen: all("isSeen") };
 }
 
 /**

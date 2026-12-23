@@ -33,4 +33,20 @@ export default {
   knows: "zgodni/zgadzają/zgodnie | mówi*/pokaz*/dowodz*/dowiod*/potwierdz*/zaleca*/sugeruj*/wskazuj*/twierdz*/wykaz*/udowodni*",
   source: "@expert … @knows | jest/zostało udowodnione/potwierdzone | naukowo/klinicznie udowodnione/potwierdzone | według badań/naukowców/ekspertów/lekarzy/chirurgów/nhs",
   quiet: "nie jestem | żadne badanie/badania | czy … bezpieczn* | zbyt/za mało/niewiele/niewielu/wiele/wielu | nie wszyscy/wszystkie/każda/każdy | w połowie | druga połowa",
+  // Judgements: ../judgements.js
+  mind: "nerw*/denerw*/bać/boi/boją/strach/lęk/lęku/lęki/niepok*/pytani*/wątpliw*/obaw*/stres*",
+  fair: `nie jest normaln*/groźn*/prawdopodobn* | czy … normaln*/groźn* | normaln* … @mind | @mind … normaln* | nie czeka*/zwleka*/waha* … zadzwoni*/dzwoni* | jakie/jaka/jakich … szans*/prawdopodobieństw* | nie mogę/może/wiem … szans*/prawdopodobieństw*/prawdopodobn* | lepiej/najlepiej zapytać/spytać/zadzwonić/porozmawiać/wejść/nie/jeśli
+    lepiej/gorzej niż przedtem/przed/wcześniej | najlepsz* osob*/por*/drog*/moment*/sposób | dobry/dobra/dobre pomysł/pytanie/okazja/moment`,
+  sign: "spuch*/opuch*/obrzęk*/ból/bóle/bólu/boli/bolą/czerwon*/zaczerwien*/siniak*/siniec/ciepł*/gorąc*/mrowi*/drętw*/sztywn*/krwaw*/krew/krwi/rana/rany/ranie/blizn*/płyn/sącz*/skurcz*/noga/nogi/nodze/stopa/stopy/kostka/kostki/mięś*",
+  alarm: "łydk*/klatce/klatka/piersi*/oddech*/oddych*/duszn*/gorączk*/temperatur*/rop*/zakrzep*/skrzep*/zemdl*/omdl*/kaszel/kaszl*/zakaż*/infekcj*/dreszcz*",
+  calm: "to/jest/są/wydaje/bywa … normaln*/zwykł*/częst*/naturaln*/niegroźn*/niewinn* | nic groźnego/poważnego/złego/strasznego/takiego | przejdzie/mija/minie/przechodzi/ustąpi | nie … groźn*/poważn*/niebezpieczn* | część/element … gojeni*/powrot*",
+  soothe: `to normaln* | zupełnie/całkowicie/całkiem/absolutnie/najbardziej/pełni normaln* | nic groźnego/poważnego/złego | nie ma … martwi*/obaw*/niepok* | nie ma potrzeby … dzwoni*/zadzwoni*/lekarz* | nie trzeba/musi/muszą/powinn* … dzwoni*/zadzwoni*/lekarz*/pogotowi*/111/999
+    samo/sama/samoistnie przejdzie/minie/zniknie/ustąpi/przechodzi | przejdzie/minie/zniknie/ustąpi/przechodzi … samo/sama/samoistnie | wystarczy/tylko/prostu … odpocz*/odpoczyw*`,
+  odds: "szans*/prawdopodobieństw*/perspektyw*/rokowani* … doskonał*/dobr*/duż*/wysok*/nisk*/mał*/słab*/świetn*/niewielk*/ogromn* | doskonał*/dobr*/duż*/wysok*/nisk*/mał*/słab*/świetn*/niewielk*/ogromn* szans*/prawdopodobieństw*/perspektyw*/rokowani* | wskaźnik*/odsetek sukces*/powodzeni*",
+  likely: "jest/bardzo/bardziej/mniej/dość/mało/raczej/wysoce prawdopodobn*/nieprawdopodobn*",
+  place: "szpital*/chirurg/chirurga/chirurgiem/chirurgowi/chirurdzy/chirurgów/klinik*/zespół/zespołu/zespole/lekarz*/oddział*/ośrod*/pielęgniar*/doktor*/specjalist*/fizjoterapeut*/placówk*/nhs",
+  good: "najlepsz*/lepsz*/gorsz*/najgorsz*/doskonał*/znakomit*/świetn*/wybitn*/renom*/reputacj*/słynn* | dobr*/słab*/zł* wynik*/opini*/szpital*/chirurg*/zespół/klinik* | jest/są … dobr*/słab*/ekspert* | wypada* … słabo/dobrze/lepiej/gorzej",
+  than: `lepiej/gorzej/lepsz*/gorsz*/bardziej/szybciej … niż inne/inni/inny/innych/przeciętn*/średni*/gdzie/pozostał*/reszta/większość | powyżej/poniżej średniej/przeciętnej | jeden/jedna/jedno/jednym/jedną z najlepszych/najgorszych/czołowych | najlepsz* … kraju/świecie/regionie/Anglii
+    w … dobrych/najlepszych/świetnych rękach | na tle innych`,
+  outdo: "@people/pacjenci/osoby/młodsi … lepiej/gorzej/szybciej | operacja/proteza/implant*/znieczulenie/zabieg/robot* … lepsz*/gorsz*/bezpieczniejsz*",
 };

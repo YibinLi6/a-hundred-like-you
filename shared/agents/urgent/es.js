@@ -1,4 +1,4 @@
-// How people write in Spanish that something urgent is happening. en.js says how such a file works.
+// Signs that need help now, as people write them in Spanish. See en.js.
 const words = {
   quiet: `cortarme las/el | muero/muerto/muerta/morir/morirme de/por | me mata | aire libre/fresco/puro | vivir así/en/sola/solo/con/sin | parte el corazón
     no puedo/puede andar/caminar/estar/doblar … mucho/lejos/bien/sin/largo/tanto | levantar* de la/una | falta/ahogo/respirar … subir/subo/escaleras/cuestas`,
@@ -11,12 +11,12 @@ const words = {
   sudden: "de repente/pronto/golpe | desde hoy/ayer/anoche/esta | hoy/ayer/anoche | esta mañana/tarde/noche",
   operated: "desde … operación/operaron/cirugía | me/le/la/lo operaron | operaron a/el/ayer | operado/operada hace/ayer/el | mi/su/la cadera/rodilla nueva | mi/su/la nueva cadera/rodilla/prótesis | dolor … en la prótesis | del hospital",
   after: "después/tras … operación/cirugía",
-  chest: "dolor/opresión/presión/pinchazos/peso … pecho | duele … pecho | pecho … duele/oprime",
-  breath: "@cant … respirar | me/le falta … aire | me ahogo | se ahoga | cuesta/dificultad … respirar | respira* … rápido/deprisa/agitad*",
+  chest: "dolor/opresión/presión/pinchazos/peso/tirantez/banda/cinturón/duele/aprieta … pecho | pecho … duele/oprim*/apretado/arde",
+  breath: "@cant … respirar/aliento | me/le falta … aire | quedo/queda sin aire | me ahogo | se ahoga | cuesta/dificultad … respirar | respira* … rápido/deprisa/agitad*",
   attack: "teniendo/dando/sufriendo … ictus/infarto/derrame | creo/parece … ictus/infarto/derrame",
   throat: "labio*/lengua/garganta/boca … hinch*/gord*/cierra/cerrando | hinch* … labio*/lengua/garganta",
   slurred: "arrastra … palabras | traba la lengua | no sabe dónde está | no me/nos reconoce",
-  confused: "confuso/confusa/confundido/confundida/desorientado/desorientada | habla … raro/mal | dice … tonterías/raras/sentido",
+  confused: "confus*/confundid*/desorientad* | habla … raro/mal | dice … tonterías/raras/sentido",
   faint: "desmay*/desvaneció | perdió/perdido/perdí el conocimiento/sentido | inconsciente | no se despierta | @cant … despertar*",
   colour: "labio*/cara/dedo* … azul*/morad*/gris*/pálid* | piel … azul*/gris*/pálid* | muy/toda/todo pálida/pálido | blanca/blanco como | puesto … gris/azul/pálid*",
   spots: "sarpullido/manchas/ronchas/puntitos",
@@ -36,7 +36,8 @@ const words = {
   harm: "quiero/quiere/pienso/piensa/pensando/ganas … hacerme/hacerse daño | ganas/quiero/pienso … cortarme | autolesion*",
   leg: "pantorrilla … hinchad*/roja/caliente | una pierna … hinchad*/gorda/gruesa | pierna … hinchad* … duele/roja/caliente",
   swollenJoint: "rodilla/cadera … hinchad*/roja/caliente",
-  wound: "herida/cicatriz/puntos … supura*/pus/abiert*/abrió/sangr*/líquido/huele/infectad* | abierto/abierta … herida/puntos/cicatriz | sale pus",
+  coughingBlood: "tos*/escup* … sangre",
+  wound: "herida/cicatriz/puntos … supura*/pus/abiert*/abrió/sangr*/líquido/huele/infectad* | líquido … herida/cicatriz | abierto/abierta … herida/puntos/cicatriz | sale pus",
   fever: "fiebre/calentura/escalofríos/tirit* | temperatura … 38/39",
   cantPee: "@cant … orinar/mear/pis | no he/ha … orinado/orinar | pis/orinar … no … sale",
 };
@@ -45,7 +46,7 @@ const names = {
   confusion: "confusión o dificultad para hablar", faint: "un desmayo", colour: "piel o labios azules, grises o pálidos", rash: "manchas que no desaparecen al apretar",
   heart: "un corazón muy acelerado", overdose: "una sobredosis", hipOut: "una cadera que quizá se ha salido", fall: "una mala caída", die: "querer morir", harm: "querer hacerse daño",
   legAfterFall: "una pierna que no aguanta tras una caída", legTurned: "una pierna que parece más corta o girada", hipCantStand: "una cadera que de repente no aguanta el peso",
-  wrong: "que algo va muy mal", leg: "una pierna hinchada", hotJoint: "una articulación hinchada con fiebre", wound: "una herida que supura o se abre", fever: "fiebre tras una operación", cantPee: "no poder orinar",
+  wrong: "que algo va muy mal", leg: "una pierna hinchada", coughingBlood: "tos con sangre", hotJoint: "una articulación hinchada con fiebre", wound: "una herida que supura o se abre", fever: "fiebre tras una operación", cantPee: "no poder orinar",
 };
 const say = {
   start: "Ha mencionado {sign}. Si está pasando ahora,",

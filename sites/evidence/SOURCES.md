@@ -32,19 +32,19 @@ Read: full text of Jenkins and others, Physical Therapy, 2008. [PubMed](https://
 | People judged their own kneeling | "Primary outcome measure": they answered a question. Nobody watched them |
 | People were told that kneeling would not harm their kind of knee | Method, "Randomization and Interventions" |
 | People with severe trouble in the other leg were left out | Method, "Setting and Participants" |
-| No fair test after a full new knee | See E02 |
+| No proper test after a full new knee | See E02 |
 
 "At least half" is our reading of the middle answers: half of a group is at or above its middle answer, and half at or below it. England comes from the hospital in the authors' address.
 
 Left out: the odds ratio of 7.5 (1.6 to 35.2), which the paper puts into words as "times more likely". One person of each group was missing after a year, so 29 and 29 were counted (Results, first paragraph).
 
-## E02 After a full new knee, kneeling lessons still need a fair test
+## E02 After a full new knee, kneeling lessons still need a proper test
 
 Read: full text of Wylde and others, EFORT Open Reviews, 2019. [PubMed](https://pubmed.ncbi.nlm.nih.gov/31423329/) · [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC6667980/). Summary of Wallace and Berger, Journal of Arthroplasty, 2019. [PubMed](https://pubmed.ncbi.nlm.nih.gov/30773356/)
 
 | On the card | Where it stands, and what the source says |
 |---|---|
-| No fair test of kneeling lessons after a full new knee | Wylde, "Healthcare services and unmet need", third paragraph: no randomised trial. Our own search of December 2026, "Kneeling lessons" at the end of this page, found 33 papers and no such trial either |
+| No proper test of kneeling lessons after a full new knee | Wylde, "Healthcare services and unmet need", third paragraph: no randomised trial. Our own search of December 2026, "Kneeling lessons" at the end of this page, found 33 papers and no such trial either |
 | Everyone who did all or most of a set of kneeling exercises could then kneel | Wallace, Results 7 |
 | 56 of 100 with trouble kneeling took part. Of 77 knees, 43 took part, and 36 of them did all or most of the exercises | Wallace, Results 3 (77 knees with at least some trouble), Results 5 (43 of them, 56%) and Results 6 (36 of the 43, 84%) |
 | Chicago, 18 to 24 months after a full new knee | Wallace, Methods 1: 18 to 24 months. The city stands in the authors' address |
@@ -273,7 +273,7 @@ Read: summaries of Jame Bozorgi and others, Occupational Therapy International, 
 | Both groups had ordinary occupational therapy | Jame Bozorgi, sentence 4 |
 | The summary does not say which aids were used | No sentence names one |
 | 3 trials with 492 people, too weak to tell | Smith, Main results, first sentence (3 trials, 492 people), and Authors' conclusions |
-| No fair test after a new knee | Our own search, "Aids" at the end of this page. Kim, Table 2, lists 51 studies. The only row that names bathing and dressing (row 3) is about a single person |
+| No proper test after a new knee | Our own search, "Aids" at the end of this page. Kim, Table 2, lists 51 studies. The only row that names bathing and dressing (row 3) is about a single person |
 
 Left out: the summary of the trial from Iran gives no figures for the difference. It also says that nobody knows whether the other group used aids (sentence 8).
 
@@ -408,7 +408,7 @@ Read: summaries of Skou and others, New England Journal of Medicine, 2015 ([PubM
 | For hips, 21 of 100 within 6 months in Denmark, and 38 within a year in Finland | Frydendal, Results 3: 12 people (21%) at 6 months. Talonpoika, Results 2: 23 people (38%) during the study, which ran for 12 months |
 | In the Danish hip trial there was no such gap, but most problems were known ones of a new hip | Frydendal, Results 4 |
 
-The Finnish trial is a fair test, with groups drawn by lot. But it was done at one hospital, and the other group did its exercises alone. Its summary says nothing about serious problems. In all three trials people knew whether they had been operated on, and that can colour their answers.
+The Finnish trial is a proper test, with groups drawn by lot. But it was done at one hospital, and the other group did its exercises alone. Its summary says nothing about serious problems. In all three trials people knew whether they had been operated on, and that can colour their answers.
 
 Not everyone got what the lot gave them. 163 people were to get a new joint at once: 50, 53 and 60 (the 60 follows from "23 participants (38%)", Talonpoika, Results 2). When the results were counted, 8 of them had not been operated on (1, 5 and 2), but 48 of the other 166 had (13, 12 and 23). These numbers stand in Skou 2015, Results 2, Frydendal, Results 3, and Talonpoika, Results 2.
 

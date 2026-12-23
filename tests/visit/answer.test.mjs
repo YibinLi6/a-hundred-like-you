@@ -3,9 +3,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
+import { read } from "../agents/helpers/source.mjs";
 import { catalogue, dice, load, openVisit, PUBLISHED, tapAll } from "./helpers/world.mjs";
 
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
+const { readyQuestions } = await load("sites/main/js/sheet-questions.js");
 const KNEE = "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?";
 
 async function withGoals(words = KNEE, options = {}) {
@@ -25,7 +27,7 @@ test("only what a kept goal needs is asked, in a kind order, with the reason", a
   for (const { ask, answers, why } of asked) {
     assert.ok(ask.length > 10);
     assert.ok(answers.length >= 2);
-    assert.match(why, /What you tap stays on this page\.$/);
+    assert.match(why, /Your answers about yourself never leave this page\.$/);
     assert.ok(answers.every(({ value }) => value !== "?"));
   }
   visit.keep("g2");
@@ -99,11 +101,13 @@ test("the numbers behind the references read the way the page says them", async 
   const { visit } = await withGoals();
   tapAll(visit);
   const { everyone, steps, chosen } = await visit.answer("knee-kneel");
-  assert.deepEqual(visit.numbers(), {
-    "count:knee-kneel": String(Math.round(steps[chosen].share * 100)),
-    "everyone:knee-kneel": String(Math.round(everyone.share * 100)),
-    "people:knee-kneel": steps[chosen].people.toLocaleString("en-GB"),
-  });
+  const numbers = visit.numbers();
+  const { "count:knee-kneel": count, "everyone:knee-kneel": all, "people:knee-kneel": people } = numbers;
+  assert.deepEqual([count, all, people], [String(Math.round(steps[chosen].share * 100)), String(Math.round(everyone.share * 100)), steps[chosen].people.toLocaleString("en-GB")]);
+  // The others, and how it was next to before the operation: each time a hundred in all.
+  const sum = (...kinds) => kinds.reduce((so, kind) => so + (Number(numbers[`${kind}:knee-kneel`]) || 0), 0);
+  assert.equal(sum("count", "partly", "rest"), 100);
+  assert.equal(sum("better", "same", "worse"), 100);
 });
 
 test("cards come from the desk that owns them, and only as it published them", async () => {
@@ -148,7 +152,7 @@ test("a hospital's figure stands next to England's, also when too few answered t
   const figure = await visit.showHospital("RRF:knee-kneel");
   assert.equal(figure.ok, true);
   assert.ok(figure.england.people > 0);
-  assert.deepEqual(Object.keys(visit.numbers()), ["RRF:knee-kneel", "everyone:knee-kneel"]);
+  assert.deepEqual(Object.keys(visit.numbers()).sort(), ["RRF:knee-kneel", "RRF:knee-kneel:high", "RRF:knee-kneel:low", "RRF:knee-kneel:usual", "everyone:knee-kneel"]);
 
   visit.setHospital("NT423");
   assert.deepEqual(visit.figures, [], "the other hospital's figure is gone");
@@ -160,6 +164,23 @@ test("a hospital's figure stands next to England's, also when too few answered t
   assert.equal((await visit.showHospital("RTD:knee-kneel")).ok, false);
   assert.deepEqual(visit.figures, [], "a desk that can't be read shows nothing");
   assert.throws(() => visit.setHospital("XXX"), /There is no desk for XXX/);
+});
+
+test("a hospital's figure says so when nobody can tell what would be usual there", async () => {
+  const { visit, count } = await withGoals();
+  const english = sentencesIn("en");
+  const question = visit.questions.get("knee-kneel");
+  visit.setHospital("RRF");
+  assert.match(english.atHospital(question, await visit.showHospital("RRF:knee-kneel")), /\[RRF:knee-kneel:usual\] of 100 would be usual for people who started out alike/);
+  for (const reply of [{ ok: false, reason: "changed" }, { ok: false, reason: "late" }, { ok: true, figure: null, notCompared: "No other hospital is like it." }]) {
+    count.usual = async () => reply;
+    visit.setHospital(null);
+    visit.setHospital("RRF");
+    const figure = await visit.showHospital("RRF:knee-kneel");
+    assert.equal(figure.usual, null, reply.reason);
+    assert.ok(english.atHospital(question, figure).endsWith(english.noUsual), reply.reason);
+    assert.ok(!Object.keys(visit.numbers()).some((ref) => /:(?:usual|low|high)$/.test(ref)));
+  }
 });
 
 test("the whole visit survives a reload", async () => {
@@ -226,6 +247,23 @@ test("the sheet has at most three questions for each goal, best first, and the r
   assert.ok(visit.sheet.more.some(({ id }) => id === "g1"));
   visit.draftSheet();
   assert.ok(!visit.sheet.questions.some(({ id }) => id === "g1"), "what they took off stays off");
+});
+
+test("of the advice that is for no goal, the question about what the visitor told comes first", async () => {
+  const advice = JSON.parse(read("sites/recovery/cards.json")).filter(({ goals }) => goals.length === 0).map((card) => ({ ...card, desk: "recovery" }));
+  const about = (title) => advice.find((card) => card.title.startsWith(title)).ref;
+  const [alone, helping] = [about("If you live alone"), about("For the carer")];
+  // Who asks for somebody else may help them. "I will be helping at home" is no question of those who are helped.
+  const forOthers = [["My mum lives alone and can't get her socks on. It's her hip.", alone], ["I look after my dad. He can't put his socks on. It's his hip.", helping], ["My wife can't kneel any more. I will be looking after her.", helping]];
+  const forMe = [["I live on my own. I want to kneel again.", alone], ["I live alone, but my daughter will help me. I want to kneel again.", alone], ["My husband will help me. I want to kneel again.", null]];
+  for (const [words, first] of [...forOthers, ...forMe]) {
+    const { visit } = await withGoals(words), isHelper = forOthers.some(([theirs]) => theirs === words);
+    for (const cards of [advice, advice.toReversed()]) {
+      const asked = readyQuestions({ goals: visit.goals, cards, figures: [], finder: visit.finder, told: visit.text }).filter(({ kind }) => kind === "weeks").map(({ source }) => source);
+      if (first) assert.equal(asked[0], first, words);
+      assert.deepEqual(asked.toSorted(), advice.map(({ ref }) => ref).filter((ref) => isHelper || ref !== helping).toSorted(), words);
+    }
+  }
 });
 
 test("what an agent writes for the sheet is checked", async () => {

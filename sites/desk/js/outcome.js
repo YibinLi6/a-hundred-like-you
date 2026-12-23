@@ -6,7 +6,7 @@ import { Words } from "../agents/words.js";
 
 const NOT_ASKED = "Nobody was asked about this.";
 /** To "Is this hospital any good?" The same words stand in agents/desk.hocon. */
-const NO_VERDICT = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";
+export const NO_VERDICT = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";
 /** Goes with every word about answers that were recorded wrongly. */
 const RECORDS_ONLY = "This is about the records. It says nothing about care.";
 
@@ -90,7 +90,7 @@ export const aboutDesk = ({ name }) => ({
   notOurs: "That is for you and your surgeon to decide. This desk only shows how it went for people operated on here.",
   page: `This desk shows how it went for people operated on at ${name}. Ask about one thing, such as kneeling or shopping.`,
   source: "People operated on here told the NHS how they were before a first new hip or knee, and again about six months after. NHS England publishes the answers without names, and this desk counts them.",
-  owner: `This is an independent desk. Neither the NHS nor ${name} runs it, and neither has checked it.`,
+  owner: `This is an independent desk. Neither the NHS nor ${name} runs it, and neither has checked it. It sells nothing.`,
   guide: "I am an AI, not a person and not a doctor. I look for the figures that fit your question.",
 });
 
@@ -125,9 +125,12 @@ export function outcomeAction({ outcome, found = () => {}, share = false, mainPa
       found(ids);
       if (!ids.length) return { found: false, report: sayNone(about) };
       const tell = share && callerOrigin !== mainPage ? tellOthers : tellOurs;
+      const report = tell(desk, ids, asked).filter(Boolean).join(" ");
+      // A report is the last word. Where nothing fits, the guide of our own page still has one.
+      if (!asked && !share) return { found: false, next: `Say this in the language of the question, and copy what stands in square brackets as it is: ${report}` };
       return {
         found: true,
-        report: tell(desk, ids, asked).filter(Boolean).join(" "),
+        report,
         ...(share ? { link: `${desk.url}#${ids[0]}` } : {}),
         next: "Give the report in the language of the question. You do not see how it went, so do not say that it went well or badly.",
       };

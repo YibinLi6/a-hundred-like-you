@@ -267,7 +267,10 @@
     "title": "Stairs: good leg first going up, operated leg first going down",
     "says": "Going up, start with the leg that was not operated on, then the other leg, then the stick or crutch. Going down, the stick or crutch goes first, then the operated leg, then the other. Hold the rail, and practise with a therapist before you go home.",
     "joints": ["knee", "hip"],
-    "goals": [],
+    "goals": [
+      "knee-stairs",
+      "hip-stairs"
+    ],
     "situations": ["stairs at home"],
     "when": "first days",
     "topics": ["stairs", "steps", "upstairs", "downstairs", "rail", "banister", "crutches"],
@@ -578,7 +581,7 @@
       { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
       { "source": "North Bristol NHS Trust, Preparation for your short stay knee replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement", "basis": "official advice" }
     ],
-    "ask": "When may I try to kneel, and who can show me how to get up again?",
+    "ask": "How soon may I try to kneel on the new knee, and how will I know that it is ready?",
     "checked": "2026-12-23"
   },
   {

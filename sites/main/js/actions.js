@@ -1,20 +1,23 @@
 // What the page's own agents can do on it. Each action goes through the same methods of
 // the visit as a tap. A result says what to do next, or holds a report: a sentence for the
-// visitor (shared/agents/steps.js). Small models pass a report on word for word, so it never
-// holds an instruction. It never holds a count or a tap either.
+// visitor (shared/agents/steps.js), which the page says word for word. It never holds an
+// instruction, a count or a tap.
 
 import { findCards } from "../agents/cards.js";
 import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
 import { LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
+import { isOnlyLife } from "./life.js";
 import { findsGoals, latestWords, toolsWanted } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 
 // What was heard, in two sentences a visitor can be told.
 function heard(goals, visit) {
   const say = sentencesIn(visit.finder.language);
-  const asked = goals.filter((goal) => goal.question).map(({ quote, question }) => quote ?? visit.questions.get(question).name.toLowerCase());
-  const never = goals.filter((goal) => !goal.question);
+  // About socks only people with a new hip were asked. Until the joint is known, nobody says "never".
+  const isAsked = ({ quote, question }) => question || (!visit.joint && ["knee", "hip"].some((joint) => visit.finder.match(quote, joint).goals.some(({ strong }) => strong)));
+  const asked = goals.filter(isAsked).map(({ quote, question }) => quote ?? visit.questions.get(question).name.toLowerCase());
+  const never = goals.filter((goal) => !isAsked(goal));
   const [closest] = never.flatMap((goal) => goal.closest);
   const next = !visit.joint ? say.whichJoint
     : visit.finder.isAboutTheChoice(latestWords(visit)) ? say.choice
@@ -35,8 +38,9 @@ const ABOUT = [
  * The actions for the agents of the main page, bound to one visit.
  *
  * :param isCalm: tells whether the visitor has said that nothing urgent is happening
+ * :param notice: gets what else the goal finder noticed, for what the guide offers to ask
  */
-export function visitActions(visit, { isCalm = () => false } = {}) {
+export function visitActions(visit, { isCalm = () => false, notice = () => {} } = {}) {
   let emptyTries = 0;
   const say = () => sentencesIn(visit.finder.language);
 
@@ -52,19 +56,21 @@ export function visitActions(visit, { isCalm = () => false } = {}) {
 
   const proposeGoals = {
     ...PROPOSE_GOALS,
-    execute: ({ emergency, ...proposal }) => {
+    execute: ({ emergency, also, ...proposal }) => {
       // urgent.js knows many signs, and the goal finder reads every message anyway. If it sees one
       // more, the page says whom to call. Small models see too many: a plain goal goes first.
       if (emergency === "yes" && !isCalm() && !findsGoals(visit, { onlyStrong: true })) return { ok: true, report: say().helpNow };
+      notice(also);
+      const isTheirs = ({ quote }) => !isOnlyLife(visit.finder, String(quote ?? ""));
       const before = new Set(visit.goals.map((goal) => goal.id));
-      const { accepted, refused, fellBack } = visit.propose(proposal);
+      const { accepted, refused, fellBack } = visit.propose({ ...proposal, goals: proposal.goals?.filter(isTheirs), unasked: proposal.unasked?.filter(isTheirs) });
       const problems = refused.map(({ quote, why }) => ({ quote, why }));
       if (accepted.length) {
         emptyTries = 0;
-        if (accepted.every((goal) => before.has(goal.id))) return { ok: true, more: true, report: say().thereAlready };
+        if (accepted.every((goal) => before.has(goal.id))) return { ok: true, more: true, isSeen: true, report: say().thereAlready };
         // A question for a desk came with it, so the guide may go on to that desk.
         const more = toolsWanted(visit).length > 0;
-        return { ok: true, by_key_words: fellBack, refused: problems, report: heard(accepted, visit), ...(more ? { more } : {}) };
+        return { ok: true, by_key_words: fellBack, refused: problems, report: heard(accepted, visit), isSeen: true, ...(more ? { more } : {}) };
       }
       emptyTries += 1;
       if (problems.length && emptyTries < 2) return { ok: false, refused: problems, next: "Call it once more with their exact words and ids from the list." };

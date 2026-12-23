@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For your data protection lead: A Hundred Like You</title>
+<meta name="description" content="Two pages for the people in a hospital who have to say yes: what we have not done, what leaves the building, and what a data protection officer asks.">
+<meta name="theme-color" content="#4A1638">
+<link rel="icon" href="../../ui/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../ui/ui.css">
+<link rel="stylesheet" href="../css/kit.css">
+<link rel="stylesheet" href="for-hospitals.css">
+<script type="module" src="for-hospitals.js"></script>
+</head>
+<body>
+<a class="btn skip" href="#main">Skip to the text</a>
+<header class="top inside"><a href="../">Our kit</a><a href="../../">A Hundred Like You</a></header>
+<main id="main" tabindex="-1">
+  <div class="inside first">
+    <div class="about">
+      <h1>{{title}}</h1>
+      {{about}}
+      <button class="btn line" type="button" hidden data-print>Print this on two pages</button>
+    </div>
+    <section class="not-done">{{notDone}}</section>
+  </div>
+  <section class="paper steps">{{steps}}</section>
+  <section class="leaves">{{leaves}}</section>
+  <section class="paper questions">{{questions}}</section>
+  <section class="inside whom">{{ask}}</section>
+  <section class="outside abroad">{{abroad}}</section>
+  <p class="on-paper">A Hundred Like You. These pages with all their links: {{address}}</p>
+</main>
+</body>
+</html>

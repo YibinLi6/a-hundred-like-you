@@ -26,17 +26,31 @@
 /* The first figures follow at once, so that they are on the first screen. */
 .hidden-table + .joint { padding-top: 2.75rem; }
 .joint > p { max-width: 46em; margin-top: .75rem; }
-.joint > h3 { margin: 4rem 0 0; }
+.joint > h3 { margin: 4rem 0 0; scroll-margin-top: 1.5rem; }
 
 .question { padding: 1.5rem 0 2.5rem; }
 /* The one an answer is about gets the solid bar that marks a choice everywhere on our sites. */
-:target :is(h3, h4, b) > span { display: inline-block; margin-left: -.3em; padding: .15em .3em .25em; background: var(--ink); color: var(--ground); }
+:target :is(h3, h4, b) > span, h3:target > span { display: inline-block; margin-left: -.3em; padding: .15em .3em .25em; background: var(--ink); color: var(--ground); }
 .notes, .missing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 3.5rem; }
 
 /* What all desks together said about some of the people, right under this hospital's own figure. */
 .together { margin-top: 1.75rem; padding-top: 1.25rem; border-top: var(--line) solid; scroll-margin-top: 1.5rem; }
+.together:focus-visible { outline-offset: .75rem; }
 .together header { display: flex; flex-wrap: wrap; gap: .75rem 3.5rem; align-items: baseline; }
 .together header > * { flex: 1 1 34rem; }
+
+/* A question to begin with. It stands beside the message box, and on a phone above it. */
+.guide:has(.to-begin) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.25rem; align-items: center; }
+.guide:has(.to-begin) .caption { grid-area: 1 / 1 / auto / -1; }
+.guide:has(.to-begin) form { grid-area: 2 / 2; }
+.to-begin { grid-area: 2 / 1; min-height: 3.75rem; }
+
+/* All problems people reported at a glance: how many, what, and what is usual. */
+.worries { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); gap: 0 3.5rem; margin-top: 1rem; }
+.worries li { position: relative; display: grid; grid-template-columns: minmax(2.75rem, max-content) minmax(0, 1fr) auto; gap: .35rem .75rem; align-items: baseline; padding: .7rem 0; border-top: var(--line) solid; }
+.worries a::after { content: ""; position: absolute; inset: 0; } /* a finger may tap anywhere in the line */
+.worries li > b, .worries .range { font: 640 var(--t-label)/1.1 var(--display); letter-spacing: -.01em; white-space: nowrap; }
+.worries .range { padding: 0 .35rem .1rem; background: #F9C22E; }
 
 /* Questions without a figure here: why, and what people across England said. */
 .missing { margin-top: 1.5rem; }
@@ -78,7 +92,15 @@
   .own-desk > * + * { margin-top: 1.5rem; }
   .own-desk.early { padding-right: var(--side); }
 }
-@media (max-width: 46rem) { .own-desk .hundred { --rows: var(--deeper); } }
+@media (max-width: 62rem) {
+  .guide:has(.to-begin) { display: block; }
+  .to-begin { margin-top: .875rem; }
+  .to-begin.passed:not(:focus) { display: none; }
+}
+@media (max-width: 46rem) {
+  .own-desk .hundred { --rows: var(--deeper); }
+  .worries li > :nth-child(3) { grid-column: 2; }
+}
 /* On the smallest phones "Buckinghamshire" has to fit in one line. */
 @media (max-width: 22rem) { .who h1 { font-size: 2.1rem; } }
 /* Nobody is drawn there, so the words about the picture go with it. */
@@ -91,4 +113,4 @@
   .tell:not(:has([href])) { display: none; }
   .tell a::after { content: ": " attr(href); }
 }
-@media (forced-colors: active) { :target :is(h3, h4, b) > span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+@media (forced-colors: active) { :target :is(h3, h4, b) > span, h3:target > span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

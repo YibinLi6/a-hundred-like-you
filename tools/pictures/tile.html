@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Our tile among hundreds of other projects: the question of one person, and a hundred who could answer it. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Tile</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+:root { --ground: #125E39; --ink: #FFF6E0; }
+h1 { top: 3.6vw; font-size: 11vw; }
+</style>
+<body>
+<canvas></canvas>
+<h1>Will I kneel<br>in my garden<br>again?</h1>
+<script type="module">
+import { cast, drawPerson, SCENES } from "/shared/crowd/draw.js";
+import { people, poster, rows, scatter } from "./poster.js";
+
+const LOOK = { colours: SCENES.kneel, edge: true }, hundred = cast();
+
+poster((pen, { width, height }) => {
+  const size = height * .27;
+  // Nobody has counted yet, so nobody in the crowd has a colour.
+  people(pen, rows({ left: -width * .02, right: width * 1.02, ground: height - size * .2, size, pitch: .29, deeper: .85 }), (i) => ({ ...LOOK, who: hundred[i], pose: hundred[i].habit, facing: scatter(i) > .5 ? "left" : "right", quiet: true }));
+  drawPerson(pen, { ...LOOK, who: 75, pose: "kneelOne", x: width * .715, y: height * .982, size: height * .93 });
+});
+</script>

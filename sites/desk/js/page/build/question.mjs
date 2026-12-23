@@ -108,14 +108,19 @@ export function everyonePart({ question, facts }) {
         <h3 class="t-sub"><span>${name}</span></h3>
         <p class="figures"><span><b>${sayShare(england)}</b> ${OF_100} across England</span></p>
       </header>
-      ${hundred({ question, count: england, whose: "england" })}
+      ${hundred({ question, count: england, partly: others.slice(0, -1).reduce((sum, some) => sum + some, 0), whose: "england" })}
       <p class="t-small">${sayOthers(question, others).map((group, i) => html`${i > 0 && html` <br>`}${group}`)}</p>
     </article>`;
 }
 
-/** The place where line.js draws a hundred people. The words above it say the same. `range` is the part of the line that is usual. */
-export const hundred = ({ question: { scene, joint }, count, whose, range }, marks) =>
-  html`<div class="hundred" aria-hidden="true"${range && html` style="--from:${range.low};--to:${range.high}"`} data-scene="${scene}" data-joint="${joint}" data-count="${count}" data-whose="${whose}">${marks}</div>`;
+/**
+ * The place where line.js draws a hundred people. The words beside it say the same.
+ *
+ * :param partly: how many more could, but with more trouble, where we know it
+ * :param range: the part of the line that is usual
+ */
+export const hundred = ({ question: { id, scene, joint }, count, partly, whose, range }, marks) =>
+  html`<div class="hundred" aria-hidden="true"${range && html` style="--from:${range.low};--to:${range.high}"`} data-scene="${scene}" data-question="${id}" data-joint="${joint}" data-count="${count}"${partly > 0 && html` data-partly="${partly}"`} data-whose="${whose}">${marks}</div>`;
 
 /** A figure's place in the line. Near the right edge its name stands on the left, because a phone has no room for it there. */
 const mark = (kind, at, name) => html`<i class="${kind}${at > 75 && " left"}" style="--at:${at}">${name}</i>`;

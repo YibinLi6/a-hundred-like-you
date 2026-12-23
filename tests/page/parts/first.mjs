@@ -30,12 +30,11 @@ const watchPeople = (page) => page.addInitScript(() => {
 });
 
 export function first(world) {
-  test("the first screen is light and nothing on it jumps", async (t) => {
-    const sizes = new Map();
-    const weight = () => [...sizes.values()].reduce((sum, size) => sum + size, 0) / 1000;
-    const { before, letGo } = holdBack("**/js/page/start.js");
-    const page = await opening(t, world.sites, async (page) => {
-      await before(page);
+  test("the first screen is light and nothing on it jumps, and the browser hears of all its scripts at once", async (t) => {
+    const asked = [], sizes = new Map();
+    const weight = (files) => files.reduce((sum, file) => sum + (sizes.get(file) ?? 0), 0) / 1000;
+    const page = await openPage(t, world.sites, { before: async (page) => {
+      page.on("request", (request) => asked.push(request.url()));
       page.on("response", async (response) => {
         const body = await response.body().catch(() => Buffer.alloc(0));
         // The host sends text packed.
@@ -45,15 +44,16 @@ export function first(world) {
         window.jumps = 0;
         new PerformanceObserver((list) => { for (const { value } of list.getEntries()) window.jumps += value; }).observe({ type: "layout-shift", buffered: true });
       });
-    });
-    await page.waitForLoadState("load");
-    await page.waitForTimeout(500);
-    assert.ok(sizes.size > 20 && weight() < 200, `the first look weighs ${weight()} KB in ${sizes.size} files`);
-    letGo();
-    await ready(page);
+    } });
     await page.waitForTimeout(1500);
+    // js/main.js runs as soon as the first look is there, and asks for the rest before it does anything else.
+    const look = asked.slice(0, asked.findIndex((file) => file.endsWith("/js/page/start.js")));
+    assert.ok(look.length > 20 && weight(look) < 200, `the first look weighs ${weight(look)} KB in ${look.length} files`);
     // The agents, their guard and the catalogue come once there is something to look at.
-    assert.ok(weight() < 600, `with the agents and the catalogue it weighs ${weight()} KB`);
+    assert.ok(weight([...sizes.keys()]) < 600, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
+    const { main } = world.sites.origins, html = await (await fetch(`${main}/`)).text(); // with the rest in a template
+    const named = [...html.replace(/<template[\s\S]*?<\/template>/, "").matchAll(/(?:src|href)="([^"]+\.js)"/g)].map(([, file]) => `${main}/${file}`);
+    assert.deepEqual(look.filter((file) => file.endsWith(".js") && !named.includes(file)), [], "the browser learns of these only from other scripts");
     const jumps = await page.evaluate(() => window.jumps);
     assert.ok(jumps < 0.02, `the page jumped by ${jumps}`);
   });
@@ -118,17 +118,40 @@ export function first(world) {
   });
 
   test("the hundred leave a place for the question among them, and the next part begins in sight", async (t) => {
-    const page = await openPage(t, world.sites, { before: watchPeople });
-    for (const [width, height, laptop = true] of [[1024, 768, false], [1280, 720, false], [1366, 768], [1440, 760], [1440, 900], [1512, 860], [1920, 950], [2560, 1300]]) {
-      const where = `at ${width} by ${height}`;
+    // Without an AI the words under the box take a second line.
+    for (const kept of [undefined, visitWith([], { off: true })]) await atEverySize(await openPage(t, world.sites, { kept, before: watchPeople }), kept ? ", without an AI" : "");
+  });
+  async function atEverySize(page, state) {
+    // Among them are the windows that the bars of a browser leave of a laptop with 1366 by 768 pixels, or of one with
+    // 1920 by 1080 whose letters are 125 or 150 percent large.
+    for (const [width, height] of [[1024, 690], [1024, 768], [1280, 593], [1280, 720], [1366, 641], [1366, 768], [1440, 760], [1440, 900], [1512, 860], [1536, 703], [1536, 730], [1920, 950], [2560, 1300]]) {
+      const where = `at ${width} by ${height}${state}`;
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(250);
-      const [question] = await boxes(page, "#ask"), [next] = await boxes(page, "#how > :first-child");
+      const lines = await page.locator("#ask [type=submit]").evaluate((button) => {
+        const words = document.createRange();
+        words.selectNodeContents(button);
+        return words.getClientRects().length;
+      });
+      assert.equal(lines, 1, `the words of the button stand on several lines ${where}`);
+      const [question] = await boxes(page, "#ask"), [next] = await boxes(page, "#how > :first-child"), examples = await boxes(page, "[data-example]");
       const covered = (left, width) => page.evaluate((part) => window.peopleBehind(part), { ...question, left, width });
       assert.equal(await covered(question.left, question.width), 0, `somebody stands behind the question ${where}`);
-      for (const beside of [question.left - 140, question.right + 40]) assert.ok(await covered(beside, 100) > .3, `nobody stands beside the question ${where}`);
-      if (laptop) assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
+      if (height > 624) for (const beside of [question.left - 140, question.right + 40]) assert.ok(await covered(beside, 100) > .3, `nobody stands beside the question ${where}`);
+      if (!state || [641, 690, 703, 720, 730].includes(height)) assert.ok(Math.max(...examples.map(({ bottom }) => bottom)) < height, `an example is out of sight ${where}`);
+      if (!state) assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
     }
+  }
+
+  test("where the question stands below the hundred, they stay, although a browser counts in tiny parts of a pixel", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, before: async (page) => {
+      await watchPeople(page);
+      // Firefox may put the words 0.00002 pixels into the place above them. The least that Chrome can do is a 64th.
+      await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { document.getElementById("ask").style.marginTop = "-.02px"; }));
+    } });
+    const [[place], [question]] = await Promise.all(["#arrive [data-stand]", "#ask"].map((part) => boxes(page, part)));
+    assert.ok(place.bottom > question.top && place.bottom - question.top < .1, `they overlap by ${place.bottom - question.top}`);
+    assert.ok(await page.evaluate((part) => window.peopleBehind(part), place) > .15, "nobody is there");
   });
 
   test("nobody stands behind the words of the next scene, not even for a moment", async (t) => {
@@ -166,6 +189,80 @@ export function first(world) {
     letGo();
     await scene(page, "pictures");
     assert.equal(await page.locator("#trouble").isVisible(), false);
+  });
+
+  test("a tap counts before the scripts are there, and of several the last one", async (t) => {
+    const { before, letGo } = holdBack("**/js/main.js");
+    const page = await opening(t, world.sites, before);
+    const held = page.locator(".held"), knee = page.getByRole("button", { name: "My knee" }), hip = page.getByRole("button", { name: "My hip" });
+    const looks = (button) => button.evaluate((one) => getComputedStyle(one).backgroundColor);
+    const plain = await looks(knee);
+    await knee.click();
+    assert.notEqual(await looks(knee), plain, "one can't see that the tap counts");
+    await hip.click();
+    assert.equal(await held.innerText(), "My hip");
+    assert.equal(await looks(knee), plain);
+    await page.getByText("One moment. The rest of the page is still on its way.").waitFor();
+    await hip.click();
+    assert.ok(await page.locator("#trouble").isVisible(), "the reason goes away when somebody taps again");
+    letGo();
+    await scene(page, "pictures");
+    assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.joint), "hip");
+    assert.equal(await held.count(), 0);
+    assert.equal(await page.locator("#trouble").isVisible(), false);
+  });
+
+  test("words that are typed and sent before the scripts are there go out later", async (t) => {
+    const { before, letGo } = holdBack("**/js/main.js");
+    const page = await opening(t, world.sites, before, undefined, { kept: visitWith([], { off: true }) });
+    const box = page.getByRole("textbox", { name: "What do you want to do again?" }), send = page.getByRole("button", { name: "Find people like me" });
+    await send.click();
+    assert.ok(await box.evaluate((one) => one === document.activeElement), "with nothing to send the box waits for words");
+    await box.fill("I want to kneel in my garden");
+    await box.press("Shift+Enter");
+    await box.pressSequentially("with my new knee");
+    await box.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+    await box.dispatchEvent("keydown", { key: "Enter", keyCode: 229 });
+    assert.equal(await page.locator(".held").count(), 0, "an Enter that only chooses a word sends the sentence");
+    await box.press("Enter");
+    assert.equal(await box.inputValue(), "I want to kneel in my garden\nwith my new knee");
+    assert.equal(await page.locator(".held").innerText(), "Find people like me");
+    letGo();
+    await scene(page, "heard");
+    assert.match(await textOf(page, "#heard"), /kneel/i);
+  });
+
+  test("somebody who goes on reading after an early tap is left alone", async (t) => {
+    const { before, letGo } = holdBack("**/js/main.js");
+    const page = await opening(t, world.sites, before);
+    await page.getByRole("button", { name: "My knee" }).click();
+    await page.getByRole("link", { name: "How it works" }).click();
+    letGo();
+    await ready(page);
+    await page.waitForTimeout(700);
+    assert.equal(await titleOf(page), FIRST);
+    assert.equal(await page.locator("#trouble").isVisible(), false);
+    assert.ok((await boxes(page, "#how"))[0].top < 100, "the page jumped back up");
+  });
+
+  test("a page whose first scripts are missing says so by itself", async (t) => {
+    let broken = true;
+    const page = await opening(t, world.sites, (page) => page.route("**/crowd/crowd.js", (route) => (broken ? route.abort() : route.continue())), /Failed to (load|fetch)|ERR_FAILED/);
+    await page.getByText("The page could not load all of its parts. Please check your connection.").waitFor();
+    broken = false;
+    await page.getByRole("link", { name: "Load it again" }).click();
+    await ready(page);
+    assert.equal(await page.locator("#trouble").isVisible(), false);
+  });
+
+  test("without scripts the page says at once why nothing happens, and leaves no place empty", async (t) => {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await opening(t, world.sites, undefined, undefined, { width, height, javaScriptEnabled: false });
+      await page.waitForLoadState("load");
+      const [notice] = await boxes(page, "noscript p");
+      assert.ok(notice?.top > 0 && notice.bottom <= height, `nobody sees it at ${width} by ${height}`);
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#how [data-draw]")].filter((place) => place.checkVisibility() && !place.innerText.trim()).map(({ dataset }) => dataset.draw)), []);
+    }
   });
 
   test("the first tap of a finger counts, also in the moment the page becomes whole", async (t) => {
@@ -231,8 +328,8 @@ export function first(world) {
   });
 
   /** The page as soon as its first look stands, whatever comes after it. */
-  async function opening(t, sites, before, expected) {
-    const page = await openPage(t, sites, { before, expected, whole: false });
+  async function opening(t, sites, before, expected, options) {
+    const page = await openPage(t, sites, { before, expected, whole: false, ...options });
     await page.locator("#arrive h1").waitFor();
     return page;
   }

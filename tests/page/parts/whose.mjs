@@ -60,7 +60,7 @@ export function whosePart(world) {
     await answered(page);
     assert.match(await titleOf(page), /^\d+ of 100 people like your mum could put on/);
     assert.match(await textOf(page, "#answer .switch"), /^Like your mum \d+ Everyone \d+$/);
-    // All but the cards, which are in the words of their desks.
+    // All but the cards: their advice is in the words of their desks.
     const whole = await page.locator("#answer").evaluate((all) => {
       const page = all.cloneNode(true);
       for (const cards of page.querySelectorAll("#help, #weeks")) cards.remove();
@@ -69,6 +69,9 @@ export function whosePart(world) {
     assert.match(whole, /not a forecast for your mum\./);
     assert.match(whole, /About six months after a new hip, \d+ of 100 people like your mum could/, "what a screen reader hears");
     assert.doesNotMatch(whole, /\b(?:like|as|for|quite) (?:you|me)\b|\b(?:she|he|her|his|him)\b/i);
+    await page.locator("#help article").first().waitFor();
+    const asks = (await page.locator("#help article p").allInnerTexts()).filter((text) => text.startsWith("Ask: "));
+    assert.ok(asks.length > 0 && asks.every((ask) => /\bmy mum\b/.test(ask) && !/\b(?:I|me)\b/.test(ask)), `what to ask the surgeon: ${asks.join(" ")}`);
     await page.locator("#answer [data-trait]").first().click();
     assert.match(await textOf(page, "#answer dialog.tries"), /\? Answer for your mum\./);
     await page.keyboard.press("Escape");
@@ -109,6 +112,18 @@ export function whosePart(world) {
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await scene(page, "sheet");
     assert.match(await paper(page), /^For my appointment .* of 100 people like me could put on/);
+  });
+
+  test("once they have tapped knee or hip, the guide's question for it is gone", async (t) => {
+    const page = await openPage(t, world.sites);
+    await page.locator("#say").fill(SAID);
+    await page.keyboard.press("Enter");
+    const hip = page.getByRole("button", { name: "My mum's hip" });
+    await hip.waitFor();
+    assert.match(await caption(page), /Is it about your knee or your hip\?/);
+    await hip.click();
+    await next(page).waitFor();
+    assert.equal(await page.locator("#guide .caption").isVisible(), false);
   });
 
   test("the AI reads that it is about mum in what the visitor typed, and nowhere else", async (t) => {

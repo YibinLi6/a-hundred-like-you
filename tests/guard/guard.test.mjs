@@ -50,6 +50,12 @@ test("a reference is never a number just because its name exists on every object
   }
 });
 
+test("a figure in words gets a capital at the start of a sentence, and only there", () => {
+  const values = (text) => guard(text, { numbers: { "count:hip-again": "fewer than 1", "count:knee-kneel": 14 } }).filter(({ type }) => type === "number").map(({ value }) => value);
+  assert.deepEqual(values("[count:hip-again] of 100 people had it. [count:hip-again] of 100, and [count:hip-again] here."), ["Fewer than 1", "Fewer than 1", "fewer than 1"]);
+  assert.deepEqual(values("[count:knee-kneel] of 100 could."), [14]);
+});
+
 test("the page's number stays out of a hundred", () => {
   assert.deepEqual(parts("[count:knee-kneel] in 10 people"), [{ number: 13 }, { struck: " in 10" }, " people"]);
   assert.deepEqual(parts("[count:knee-kneel] out of 100 people"), [{ number: 13 }, " out of 100 people"]);
@@ -79,6 +85,13 @@ test("stories of single patients are struck, questions are not", () => {
     "Una paziente ha raccontato che balla.", "Uma doente? Uma mulher disse que dança.", "Jedna pacjentka powiedziała, że tańczy.",
   ]) assert.ok(guard(story, PAGE).some(({ type }) => type === "struck"), story);
   assert.deepEqual(parts("Has another person told you about it?"), ["Has another person told you about it?"]);
+});
+
+test("what the visitor told of somebody may stand in quotation marks, and nothing may be added to it", () => {
+  const visitorText = "My mum can't get her socks on any more. Will a new hip help?";
+  const struck = (text) => guard(text, { ...PAGE, visitorText }).some(({ type }) => type === "struck");
+  for (const theirs of ['I heard "My mum can\'t get her socks on any more".', 'I heard "My mum can\'t get her socks on any more." Keep it if it fits.', "I heard “My mum can’t get her socks on any more”. Whether to have it is for you to decide."]) assert.equal(struck(theirs), false, theirs);
+  for (const more of ['"My mum can\'t get her socks on any more", and my sister could after a new hip.', "My mum could get her socks on after a new hip."]) assert.equal(struck(more), true, more);
 });
 
 test("a number the visitor wrote may stand as theirs, and never as a fact", () => {

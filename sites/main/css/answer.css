@@ -118,10 +118,30 @@
 .card p.t-label { font: 640 var(--t-label)/1.15 var(--display); }
 .card > :last-child p:first-child { margin-top: .2rem; }
 .weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem 2.5rem; }
-.weeks p { margin-top: .7rem; }
+.weeks p { max-width: 34em; margin-top: .7rem; }
 .weeks .when { margin: 0 0 .5rem; font: 600 1.25rem/1.3 var(--display); }
+/* In a single column a card shows its head, and a tap anywhere on it unfolds the rest (cards.js). */
+.folds { position: relative; padding-block: 1rem .25rem; }
+.folds p { margin-top: .5rem; font-size: 1.3125rem; }
+.folds p.t-label { font: 640 var(--t-label)/1.15 var(--display); }
+.folds details:not([open]) > summary::after { content: ""; position: absolute; inset: 0; }
+.folds details > :last-child { padding-bottom: 1.25rem; }
+.folds summary { display: block; }
+.folds summary::-webkit-details-marker { display: none; }
+.folds .words { width: fit-content; margin: -.4rem -1rem 0; padding-inline: 1rem; }
+.folds .when { margin: 0; }
+.folds .when + details > summary { min-height: var(--touch); margin: -.25rem -.75rem 0; padding: .5rem .75rem 1rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+/* A ring around them stays off the line above. */
+.folds .words:focus-visible { outline-offset: -8px; }
+.folds .when + details > summary:focus-visible { outline-offset: -4px; }
+.weeks:has(.folds) { row-gap: 0; }
+/* What to call for after the operation waits behind one line. */
+.calls { margin-top: 2.5rem; border-top: var(--line) solid var(--ink); }
+.calls > summary { display: block; min-height: var(--touch); padding: 1rem 0 1.25rem; font: 600 1.5rem/1.2 var(--display); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.calls > summary::-webkit-details-marker { display: none; }
+@media (hover: hover) { .calls > summary:hover { text-decoration-thickness: 4px; } }
 /* Signs that need a call: the page's colours turned round, as wide as the page, the numbers largest. */
-.signs { --ground: var(--ink-here); --ink: var(--ground-here); --ring: var(--ink); margin: 3.5rem calc(-1 * var(--side)) 0; padding: 3rem var(--side) 3.5rem; background: var(--ground); color: var(--ink); }
+.signs { --ground: var(--ink-here); --ink: var(--ground-here); --ring: var(--ink); margin: 1rem calc(-1 * var(--side)) 0; padding: 3rem var(--side) 3.5rem; background: var(--ground); color: var(--ink); }
 .signs section { display: grid; grid-template-columns: 18rem minmax(0, 1fr); column-gap: 3.5rem; margin-top: 1.75rem; padding-top: 1.25rem; border-top: var(--line) solid var(--ink); }
 .signs section > :first-child { font: 640 1.75rem/1.1 var(--display); letter-spacing: -.01em; }
 .signs section > :first-child span { display: block; }
@@ -146,7 +166,7 @@
 
 /* What comes next, as wide as the page. */
 .onward { margin-top: 5.5rem; background: var(--ground); color: var(--ink); --ring: var(--ink); }
-.part:has(.signs) + .onward { margin-top: 0; }
+.part:has(.calls[open]) + .onward { margin-top: 0; }
 .onward button { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; width: 100%; min-height: 17rem; padding: 0 var(--side); }
 .onward button:focus-visible { outline-offset: -12px; }
 .onward span { padding: 2.5rem 0 3rem; }
@@ -266,6 +286,11 @@
 @media (min-width: 48.01rem) and (max-width: 60rem) and (max-aspect-ratio: 5/4) {
   #pain .look { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 6rem); }
 }
+@media (min-width: 40.01rem) and (max-width: 70rem) and (max-height: 30rem) {
+  #pain .look { grid-template: "result stand" auto "next stand" auto "sides stand" 1fr / minmax(0, 1fr) minmax(0, 46%); }
+  #pain .look:is(*, :has(.sides[hidden])) { min-height: 0; }
+  #pain .sides { padding-top: 1.5rem; }
+}
 /* Where a tap can call. */
 @media (hover: none) and (pointer: coarse) { .signs .dial { display: inline-block; } }
 /* On a phone the switch is as wide as the page, and the answers come up from below. Most sentences about
@@ -277,6 +302,14 @@
   .sides .switch { grid-template-columns: auto minmax(min-content, 1fr); width: auto; }
   .tries { inset: auto 0 0; width: 100%; max-width: none; }
   .tries > div { padding: 1.5rem var(--side) 1.75rem; }
+  /* Below the people a thumb has eight screens to go, not sixteen. */
+  .part { padding-top: 2.75rem; }
+  .part .t-lead { margin-top: .75rem; }
+  .cards { margin-top: 1.25rem; }
+  .ruled li { padding-block: .8rem .9rem; }
+  .calls { margin-top: 1.25rem; }
+  .onward { margin-top: 2.75rem; }
+  .onward.paper-next button { min-height: 0; padding-bottom: 2.25rem; }
 }
 @media (min-width: 23.01rem) and (max-width: 40rem) { .pain { margin-block: -.4rem -.35rem; } } /* a finger needs more room than one line of words */
 @media (max-width: 24.3rem) {
@@ -295,6 +328,10 @@
 @media (min-width: 19.01rem) and (max-width: 22rem) { .sides .switch button { flex-direction: column; align-items: flex-start; gap: 0; } }
 /* A phone on which somebody has made the page larger: one thing below the other. */
 @media (max-width: 19rem) {
+  .next .btn { padding-inline: .75rem; font-size: 1.3125rem; }
+  .onward .t-title { font-size: min(var(--t-title), 14vw); }
+  .result .t-number { font-size: min(7.5rem, 56vw); }
+  .sides .switch button { white-space: normal; }
   .result { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .sentence .t-say { margin-bottom: 0; }
   .sides .switch { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }

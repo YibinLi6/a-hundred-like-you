@@ -50,7 +50,7 @@ export async function writePage({ out, origins, facts }) {
   });
   await writeFile(path.join(out, "index.html"), page);
   await writeNotes({ out, desk: "evidence", origins, ground: "#FA7F46", ink: "#14121F" });
-  await copyFile(new URL("../../../../desk/js/page/speak.js", import.meta.url), path.join(out, "js", "page", "speak.js"));
+  for (const same of ["early.js", "speak.js"]) await copyFile(new URL(`../../../../desk/js/page/${same}`, import.meta.url), path.join(out, "js", "page", same));
   await rm(path.join(out, "js", "page", "build"), { recursive: true });
 }
 
@@ -60,7 +60,7 @@ function choosing(cards) {
   const [day, ...others] = new Set(cards.map(({ checked }) => checked));
   if (others.length > 0) throw new Error("The cards were checked on different days. The page says one day for all of them.");
   return [
-    "We look for fair tests first. In a fair test, chance decides who gets the help and who doesn't. Where we found none, the card says so.",
+    "We look for proper tests first. In a proper test, chance decides who gets the help and who doesn't. Where we found none, the card says so.",
     "Whom it was tried on and what it doesn't show are part of every card. They always stay with it.",
     html`Of the ${studies.length} studies that lead a card we read ${whole} in full. Of the other ${studies.length - whole}, only the summary is free to read. The words on the cards are ours. <a href="sources">Our notes</a> say where in the source each statement stands.`,
     bound("A trial with fewer than 150 people is called small here. A difference is called clear only if chance alone would hardly make one like it."),

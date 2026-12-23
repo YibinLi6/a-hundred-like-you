@@ -1,28 +1,22 @@
 // Starts the page: the crowd first, so that there is something to see, then everything else.
-// Whatever the visitor does in between is done as soon as the rest is there.
+// Whatever the visitor taps in between, js/early.js keeps until the rest is there.
 
 import { countOnce } from "../ui/once.js";
+import { giveUp, release } from "./early.js";
 import { arrive } from "./page/arrive.js";
+import { hospitalIn } from "./page/from-hospital.js";
 import { Stage } from "./page/stage.js";
 
-const NOT_LOADED = "The page could not load all of its parts. Please check your connection.";
-/** After so many milliseconds somebody who waits for the rest of the page hears why, and later that it may be stuck. */
-const SLOW = 600, STUCK = 12000;
+// The names of all the other files stand in the page, where tools/preload.mjs has written them. So the
+// browser can fetch them at once, but not before those that the first look needs.
+document.head.append(document.getElementById("rest").content);
 
-let page = null, failed = false;
-const waiting = [];
+const hospital = hospitalIn(location.hash);
+if (hospital !== null) history.replaceState(history.state, "", location.pathname + location.search);
 
-function act(what) {
-  if (page) return what(page);
-  waiting.push(what);
-  if (waiting.length > 1) return;
-  const tell = (text, options) => { if (!page && !failed) first.trouble(text, options); };
-  setTimeout(tell, SLOW, "One moment. The rest of the page is still on its way.");
-  setTimeout(tell, STUCK, "This takes longer than it should. You can wait, or try again.", { again: true });
-}
-
+let page = null;
 countOnce(document);
-const first = arrive(act);
+const first = arrive();
 const stage = new Stage(document.getElementById("stage"), { bar: document.getElementById("guide") });
 stage.stand(first.stand);
 document.getElementById("name").addEventListener("click", (event) => {
@@ -30,8 +24,6 @@ document.getElementById("name").addEventListener("click", (event) => {
   event.preventDefault();
   page.places.go({ scene: "arrive" });
 });
-const settings = document.getElementById("ai");
-settings.addEventListener("click", () => { if (!page) act(() => settings.click()); });
 
 // The drawings further down the page wait until the visitor comes near.
 const below = document.getElementById("how");
@@ -59,12 +51,11 @@ async function openExample(base) {
 try {
   const base = new URL("../", import.meta.url).href;
   const [{ start }, example] = await Promise.all([import("./page/start.js"), openExample(base)]);
-  page = await start({ stage, arrive: first, base, example });
-  first.trouble("");
+  page = await start({ stage, arrive: first, base, example, hospital });
+  first.open(page);
   example?.play(page);
-  for (const what of waiting.splice(0)) what(page);
+  release();
 } catch (error) {
   console.error(error);
-  failed = true;
-  first.trouble(error.name === "PlainError" ? error.message : NOT_LOADED, { again: true });
+  giveUp(error.name === "PlainError" ? error.message : undefined);
 }

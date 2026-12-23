@@ -18,8 +18,10 @@ import { buildDesks } from "./build-desks.mjs";
 import { epochFile } from "./epoch.mjs";
 import { alone, bringUpToDate, exists, inRoot, isStarted, readJson } from "./files.mjs";
 import { headersFile } from "./headers.mjs";
+import { completeHeads } from "./heads.mjs";
 import { missingIn } from "./missing.mjs";
 import { originsOf, sitesOf } from "./origins.mjs";
+import { preload } from "./preload.mjs";
 import { REGIONS } from "./regions.mjs";
 
 const RUNTIME = inRoot("vendor", "skills", "agentify-website", "runtime");
@@ -139,6 +141,8 @@ class Work {
       const { default: buildSite } = await import(pathToFileURL(script).href);
       await buildSite({ env: this.env, origins: this.origins, root: inRoot(), out, ...shared, ...(region ? { region } : {}) });
     }
+    await preload(out);
+    await completeHeads(out, region?.origin ?? this.origins[folder]);
     if (!(await exists(path.join(out, "_headers")))) await writeFile(path.join(out, "_headers"), headersFile());
     if (!(await exists(path.join(out, "404.html")))) await cp(inRoot("tools", "not-found.html"), path.join(out, "404.html"));
 

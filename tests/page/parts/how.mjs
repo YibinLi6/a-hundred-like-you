@@ -13,16 +13,40 @@ async function wander(page) {
   }
 }
 
+/** Reads all of the page as carefully as one can, in one window after the other. */
+async function read(page, windows) {
+  await wander(page);
+  await page.evaluate(() => { document.getElementById("how").id = "below"; }); // the first screen's own test passes over what has this name
+  for (const [width, height] of windows) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(120);
+    assert.deepEqual(await faultsOf(page), [], `at ${width} by ${height}`);
+  }
+}
+
+/** The names of all pictures on which there is nothing. */
+const emptyIn = (page) => page.evaluate(() => [...document.querySelectorAll("#how [data-draw]")].filter((place) => {
+  const canvas = place.querySelector("canvas");
+  if (!canvas) return [...place.querySelectorAll("img")].some((image) => !image.naturalWidth);
+  return !canvas.height || !canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((part) => part);
+}).map((place) => place.dataset.draw));
+
 export function how(world) {
   test("every part has its picture, and none is empty", async (t) => {
     const page = await openPage(t, world.sites);
     await wander(page);
-    const empty = await page.evaluate(() => [...document.querySelectorAll("#how [data-draw]")].filter((place) => {
-      const canvas = place.querySelector("canvas");
-      if (!canvas) return [...place.querySelectorAll("img")].some((image) => !image.naturalWidth);
-      return !canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((part) => part);
-    }).map((place) => place.dataset.draw));
-    assert.deepEqual(empty, []);
+    assert.deepEqual(await emptyIn(page), []);
+  });
+
+  test("pictures survive a window that is one pixel large for a moment", { timeout: 30_000 }, async (t) => {
+    const page = await openPage(t, world.sites);
+    await wander(page);
+    await page.emulateMedia({ media: "print" }); // a drawing is then as high as its width allows
+    await page.setViewportSize({ width: 1, height: 1 });
+    await page.waitForTimeout(200);
+    await page.setViewportSize({ width: 718, height: 1000 });
+    await page.waitForTimeout(200);
+    assert.deepEqual(await emptyIn(page), []);
   });
 
   test("on paper every part has its picture, also when nobody has gone down to it", async (t) => {
@@ -50,13 +74,14 @@ export function how(world) {
 
   test("in every window its words are whole and clear, and its buttons easy to hit", async (t) => {
     const page = await openPage(t, world.sites);
-    await wander(page);
-    await page.evaluate(() => { document.getElementById("how").id = "below"; }); // the first screen's own test passes over what has this name
-    for (const [width, height] of [[260, 563], [320, 568], [390, 844], [641, 700], [768, 1024], [844, 390], [1000, 800], [1240, 800], [1440, 900], [1920, 1080], [2560, 1300]]) {
-      await page.setViewportSize({ width, height });
-      await page.waitForTimeout(120);
-      assert.deepEqual(await faultsOf(page), [], `at ${width} by ${height}`);
-    }
+    await read(page, [[260, 563], [320, 568], [390, 844], [641, 700], [768, 1024], [844, 390], [1000, 800], [1240, 800], [1440, 900], [1920, 1080], [2560, 1300]]);
+  });
+
+  test("so are they for somebody whose browser writes twice as large, also on a phone", async (t) => {
+    const page = await openPage(t, world.sites), browser = await page.context().newCDPSession(page);
+    await browser.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), "32px");
+    await read(page, [[320, 568], [390, 844], [768, 1024], [1440, 900]]);
   });
 
   test("from its end one tap leads back to the question", async (t) => {

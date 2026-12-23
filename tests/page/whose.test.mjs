@@ -20,7 +20,7 @@ const ABOUT = {
   dad: ["my dad's knee is bad, he wants to walk to the shops", "Dad needs a new hip", "I would like my dad to walk without a stick"],
   father: ["My father would like to sleep through the night"],
   husband: ["my husband struggles with stairs", "My husband's hip keeps him awake"],
-  wife: ["My wife has pain in her hip at night", "My wife has trouble sleeping because of her hip"],
+  wife: ["My wife has pain in her hip at night", "My wife has trouble sleeping because of her hip", "My wife needs a new hip, I will look after her", "My wife can't kneel any more. I'll be looking after her."],
   partner: ["My partner wants to walk the dog again"],
   gran: ["Gran wants to play with the kids on the floor"],
   nan: ["my nan is 82 and can't walk far"],
@@ -104,10 +104,12 @@ test("the questions for the surgeon can be about somebody else", async () => {
     assert.equal(fromMe(ask, null), ask);
     const theirs = fromMe(ask, "mum");
     if (/I will be helping/.test(ask)) assert.equal(theirs, ask, "the card for whoever helps is about the visitor");
-    else assert.doesNotMatch(theirs, /\b(?:I|me|my(?! mum)|mine|I'm)\b|(?<!(?:can|could|should|will|does|may|must) my )mum (?:have|am|do|want|live|limp|get)\b/, ask);
+    else assert.doesNotMatch(theirs, /\b(?:I|me|my(?! mum)|mine|I'm)\b|(?<!(?:can|could|should|will|does|may|must) my )mum (?:have|am|do|want|live|limp|get)\b/i, ask);
     assert.match(theirs, /^[A-Z]/, ask);
   }
   assert.equal(fromMe("Which exercises matter most for what I want to do, and whom can I call if I get stuck?", "mum"), "Which exercises matter most for what my mum wants to do, and whom can my mum call if my mum gets stuck?");
+  assert.equal(fromMe("Which movements should I avoid with my new hip, for how long, and why?", "mum"), "Which movements should my mum avoid with the new hip, for how long, and why?");
+  assert.equal(fromMe("I live alone. My stairs are steep, and my own bed is upstairs.", "dad"), "My dad lives alone. The stairs are steep, and my dad's own bed is upstairs.");
   assert.equal(fromMe("I said: “walk my dog”. Is that realistic for me, and when?", "dad"), "I said: “walk my dog”. Is that realistic for my dad, and when?");
   assert.equal(fromMe("For my appointment", "mother-in-law"), "For my mother-in-law's appointment");
   assert.equal(fromMe("Can my mum kneel?", "mum"), "Can my mum kneel?", "what is about them already stays");

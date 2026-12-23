@@ -2,15 +2,19 @@
 // stands, in the visitor's language when it is one of those in languages/. For other languages
 // an AI has to translate the English ones.
 //
-// They are the same for every visitor. A figure for "people like you" belongs to one group, so
-// the figure alone would tell an AI what somebody tapped.
+// They are the same for every visitor, because an AI may read them later in the visit, and a figure
+// for "people like you" would tell it what somebody tapped. Where the taps make a difference, a
+// second version is for the page alone: see withTheTaps().
 
 import { joined } from "../agents/caption.js";
 import { LanguageFiles } from "../agents/language-files.js";
+import { describeGroup } from "../count/say.js";
 import { shortName } from "./hospital-names.js";
 import english from "./languages/en.js";
 
 const LONGEST_QUOTE = 60; // characters. What is longer gets lost on the way through a model
+/** The worries people were asked about, in the order in which they are told. */
+const WORRIES = ["wound", "urine", "allergy", "bleeding", "readmitted", "again"];
 
 const learnt = new LanguageFiles(english, (code) => import(`./languages/${code}.js`), (code) => `The page's sentences in "${code}" did not load, so an AI has to translate them.`);
 
@@ -20,19 +24,34 @@ export const learn = (code) => learnt.learn([code]);
 /** Whether the sentences of a language are here. */
 export const speaks = (code) => learnt.get(code) !== undefined;
 
+/** The questions behind the answer to "What can go wrong?", for a joint or for both. */
+export const worriesOf = (joint) => (joint ? [joint] : ["knee", "hip"]).flatMap((one) => WORRIES.map((worry) => `${one}-${worry}`));
+
 // The start of a long quote, up to the last whole word.
 function inQuotes(quote) {
   const start = quote.length > LONGEST_QUOTE ? `${quote.slice(0, LONGEST_QUOTE).replace(/\s+\S*$/u, "")}…` : quote;
   return `"${start}"`;
 }
 
+const capital = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
+// How age mattered for a question. The catalogue has it as a note: "People under 60 said this a
+// little less often."
+const fewerWhen = ({ note = "" }) => (/^People under 60 /.test(note) ? "young" : /^People aged 80 or over /.test(note) ? "old" : null);
+
 /** The sentences for somebody who writes in a language: "es", or null while it is not known. */
 export function sentencesIn(code) {
   const own = learnt.get(code) ?? english;
-  const listed = (quotes, last) => {
-    const all = [...new Set(quotes.map(inQuotes))];
+  const listed = (items, last) => {
+    const all = [...new Set(items)];
     if (all.length < 2) return all.join("");
     return own.join?.(all, last) ?? `${all.slice(0, -1).join(", ")} ${last} ${all.at(-1)}`;
+  };
+  const quotes = (words, last) => listed(words.map(inQuotes), last);
+  // "30 more could, but with more difficulty, and 58 could not."
+  const inOne = (clauses) => {
+    const [comma, last, stop] = own.between;
+    return capital(`${[clauses.slice(0, -1).join(comma), clauses.at(-1)].filter(Boolean).join(last)}${stop}`);
   };
   // A question that is new in the catalogue has no words in the other languages yet.
   const about = (question, compose) => {
@@ -52,19 +71,66 @@ export function sentencesIn(code) {
     comparisonOf: (question) => about(question, (say, could) => say.compared(`[count:${question.id}]`, could, `[everyone:${question.id}]`)),
 
     /**
-     * What a hospital's own desk gave: its figure with all of England next to it, or why there
-     * is none, and all of England instead.
+     * What became of the others, and for how many it was better than before the operation: the answer
+     * to "Only 12?".
+     *
+     * :param people: what Visit.beyond returned, for the page alone. Then nobody is named of whom
+     *   there are none. Without it all groups are
+     */
+    behind: (question, people = null) => {
+      const say = own.could(question) ? own : english;
+      const texts = say.others(question);
+      const named = (pairs) => pairs.filter(([what]) => !people || people[what]?.people > 0).map(([what, text]) => text.replace("{n}", `[${what}:${question.id}]`));
+      const others = named(texts.map((text, i) => [i === texts.length - 1 ? "rest" : "partly", text]));
+      if (!question.traits.includes("now") || (people && !people.same)) return others.length ? inOne(others) : "";
+      const [better, same, worse, onlySame] = say.thanBefore;
+      const hasBetter = !people || people.better.people > 0;
+      const change = named([["better", better], ["same", hasBetter ? same : onlySame], ["worse", worse]]);
+      return joined([others, change].filter((clauses) => clauses.length).map(inOne));
+    },
+
+    /**
+     * Who "people like you" are: what they have in common, and how old they were.
+     *
+     * :param shown: what Visit.shown returned, for the page alone
+     */
+    alike: (question, shown = null) => {
+      const age = own.ages({ joint: question.joint, fewer: fewerWhen(question) });
+      if (shown?.tooFew) return joined([own.tooFew, age]);
+      const n = `[people:${question.id}]`;
+      const step = shown?.answer.steps[shown.step];
+      const traits = shown ? step?.traits ?? [] : question.traits;
+      if (!traits.length) return joined([own.everybody(n, question.joint), age]);
+      if (step && own === english) return joined([`These are ${n} ${describeGroup(question, step)}.`, age]);
+      return joined([own.sameAnswers(n, listed(traits.map((trait) => own.topics[trait]), own.and)), age]);
+    },
+
+    /** What can go wrong, and how often. While nobody has said which joint it is, for both. */
+    risks: (joint) => {
+      const of = (one) => Object.fromEntries(WORRIES.map((worry) => [worry, `[everyone:${one}-${worry}]`]));
+      const first = joint ?? "knee";
+      const when = capital(own.when({ kind: "goal", joint: first }));
+      return joined([own.wentWrong({ when, joint: first, ...of(first) }), joint ? own.notCounted : own.withHips(listed(Object.values(of("hip")), own.and))]);
+    },
+
+    /**
+     * What a hospital's own desk gave: its figure with what is usual next to it, or why there is
+     * none, and all of England instead. England's figure never stands next to a hospital's: people
+     * there may have started out differently, and chance alone moves the figure of one hospital.
      *
      * :param figure: what Visit.showHospital returned
-     * :param alone: whether it is the only figure, so that there is room for England's
      */
-    atHospital: (question, { ref, name, ok, figure, leftOut, england }, alone = true) => about(question, (say, could, when) => {
+    atHospital: (question, { ref, name, ok, figure, leftOut, england, usual }) => about(question, (say, could, when) => {
       const place = shortName(name);
       if (!ok) return say.unreadable;
-      const all = alone && england ? `[everyone:${question.id}]` : null;
       const why = leftOut ? say.notUsed(place) : !figure && say.tooFewThere(place);
-      if (why) return joined([why, ...(all ? [say.inEngland(all, could)] : [])]);
-      return joined([say.there(`[${ref}]`, place, could, when), ...(all ? [say.england(all)] : [])]);
+      if (why) return joined([why, ...(england ? [say.inEngland(`[everyone:${question.id}]`, could)] : [])]);
+      const [middle, low, high] = ["usual", "low", "high"].map((what) => `[${ref}:${what}]`);
+      const first = say.there(`[${ref}]`, place, could, when);
+      if (!usual) return joined([first, say.noUsual]);
+      const isUsual = say.usual(middle, question.traits.length > 0);
+      if (usual.maybeTheForm) return joined([first, capital(say.form(isUsual))]);
+      return joined([first, { inside: say.within, outside: say.outside, far: say.far }[usual.where](isUsual, low, high)]);
     }),
 
     /** The nearest question to something nobody was asked about. */
@@ -77,9 +143,23 @@ export function sentencesIn(code) {
      * :param never: what nobody was asked about
      */
     whatWasHeard: (asked, never) => {
-      const others = listed(never, own.or);
+      const others = quotes(never, own.or);
       if (!asked.length) return never.length ? own.nobodyAsked(others) : own.thereAlready;
-      return never.length ? own.heardBut(listed(asked, own.and), others) : own.heard(listed(asked, own.and));
+      return never.length ? own.heardBut(quotes(asked, own.and), others) : own.heard(quotes(asked, own.and));
     },
   };
+}
+
+/**
+ * A ready sentence as the page shows it. Some depend on the group on stage, which no AI hears of:
+ * there may be too few people like the visitor, or nobody who did worse than before. Any other text
+ * comes back as it is.
+ */
+export function withTheTaps(visit, text) {
+  const say = sentencesIn(visit.finder.language);
+  for (const question of visit.counted()) {
+    if (text === say.behind(question)) return say.behind(question, visit.beyond(question.id));
+    if (text === say.alike(question)) return say.alike(question, visit.shown(question.id));
+  }
+  return text;
 }

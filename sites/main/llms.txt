@@ -1,0 +1,22 @@
+# A Hundred Like You
+
+> Thinking about a new hip or knee? Say what you want to be able to do again, and see how it went for a hundred people like you. The figures are counted from answers that patients in England gave the NHS before a first hip or knee replacement and about six months after it. NHS England publishes the answers without names. The NHS does not run this site, and nothing here is medical advice.
+
+## For AI agents
+
+- [people_like]({main}/people_like): the agent that answers other websites. Ask it in plain English, for example: "My mother can't kneel any more. How many women like her can kneel after a new knee?" It counts how many of a hundred could kneel, manage the stairs, walk, sleep without pain or do their usual work. It runs in the visitor's browser, on the AI of the site that asks. Never send it a name, an age or a place.
+- [How to ask us from your own site]({main}/kit/): the three steps, and what to send.
+- [agent-manifest.json]({main}/agent-manifest.json): our agents by name, and whom they may ask.
+
+## Pages
+
+- [See how it went for people like you]({main}/): the main page.
+- [Check our work]({main}/check/): five things to try on the real files, to see whether the numbers are right.
+- [Run a desk of your own]({main}/kit/): for a clinic with answers of its own. The file never leaves the browser.
+- [For your data protection lead]({main}/kit/for-hospitals/): two pages for the people in a hospital who have to say yes.
+
+## Our other sites
+
+- [The evidence desk]({evidence}/): research on what might help after a new hip or knee, and whom it was tested on.
+- [The recovery desk]({recovery}/): official advice in England for the first weeks at home.
+- [The hospital desks]({main}/desks.json): the hospitals with a website of their own here. The hospitals don't run them.

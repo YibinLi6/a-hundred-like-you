@@ -6,20 +6,20 @@ const JOINT = {
 };
 
 const COULD = {
-  kneel: () => "conseguiam ajoelhar-se e voltar a levantar-se",
+  kneel: () => "conseguiam ajoelhar-se e voltar a levantar-se com pouca ou nenhuma dificuldade",
   pain: ({ inside }) => `não tinham dor ${inside}, ou só muito ligeira`,
-  sudden: ({ inside }) => `tinham dores súbitas e fortes ${inside} no máximo um ou dois dias em quatro semanas`,
-  night: ({ inside }) => `tinham dores ${inside} na cama no máximo uma ou duas noites em quatro semanas`,
+  sudden: ({ inside }) => `não tinham dores súbitas e fortes ${inside}, ou só um ou dois dias em quatro semanas`,
+  night: ({ inside }) => `não tinham dores ${inside} à noite na cama, ou só uma ou duas noites em quatro semanas`,
   wash: ({ inside }) => `conseguiam lavar-se e secar-se com pouco ou nenhum incómodo ${inside}`,
   transport: ({ inside }) => `conseguiam entrar e sair de um carro ou usar transportes públicos com pouco ou nenhum incómodo ${inside}`,
-  walk: () => "conseguiam andar mais de um quarto de hora antes de a dor ficar forte",
+  walk: () => "conseguiam andar mais de um quarto de hora sem dor forte",
   stand: ({ inside }) => `conseguiam levantar-se da cadeira depois de comer com pouca ou nenhuma dor ${inside}`,
-  limp: ({ because }) => `não coxeavam por causa ${because}, ou só às vezes ou só no início`,
+  limp: ({ because }) => `não coxeavam por causa ${because}, ou só de vez em quando`,
   work: () => "conseguiam fazer o seu trabalho habitual e as tarefas de casa com pouca ou nenhuma dor a atrapalhar",
-  giveway: () => "nunca, ou só de vez em quando, sentiam que o joelho podia falhar",
-  socks: () => "conseguiam calçar meias ou collants sem ajuda",
-  shop: () => "conseguiam fazer as compras da casa sem ajuda",
-  stairs: ({ inside }) => `conseguiam ${inside === JOINT.knee.inside ? "descer" : "subir"} um lance de escadas`,
+  giveway: () => "não sentiam que o joelho podia falhar, ou só de vez em quando",
+  socks: () => "conseguiam calçar sozinhas meias ou collants com pouca ou nenhuma dificuldade",
+  shop: () => "conseguiam fazer sozinhas as compras da casa com pouca ou nenhuma dificuldade",
+  stairs: ({ inside }) => `conseguiam ${inside === JOINT.knee.inside ? "descer" : "subir"} um lance de escadas com pouca ou nenhuma dificuldade`,
   better: ({ inside }) => `disseram que os seus problemas ${inside} estavam muito melhores do que antes`,
   result: () => "disseram que o resultado era bom, muito bom ou excelente",
   again: ({ same }) => `tinham feito outra operação ${same}`,
@@ -30,16 +30,57 @@ const COULD = {
   allergy: () => "disseram ter tido uma alergia ou reação a um medicamento",
 };
 
+// What became of the others: first those who came close. After a worry it is everybody else.
+const HARDER = ["outras {n} conseguiam, mas com mais dificuldade", "{n} não conseguiam"];
+const NOT_SO = ["com {n} isso não aconteceu"];
+const OTHERS = {
+  kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
+  pain: ["outras {n} tinham uma dor ligeira", "{n} tinham uma dor moderada ou forte"],
+  night: ["{n} tinham-nas algumas noites", "{n} tinham-nas quase todas as noites ou todas"],
+  sudden: ["{n} tinham-nas alguns dias", "{n} tinham-nas quase todos os dias ou todos"],
+  walk: ["outras {n} conseguiam andar 5 a 15 minutos", "{n} só conseguiam andar em casa, ou nada"],
+  stand: ["outras {n} conseguiam, mas com dor moderada", "{n} tinham muita dor"],
+  limp: ["{n} coxeavam muitas vezes", "{n} coxeavam quase sempre ou sempre"],
+  work: ["a {n} a dor atrapalhava um pouco mais", "a {n} atrapalhava muito ou por completo"],
+  giveway: ["{n} sentiam-no muitas vezes", "{n} sentiam-no quase sempre ou sempre"],
+  better: ["outras {n} disseram que estavam um pouco melhores", "{n} disseram que estavam iguais ou piores"],
+  result: ["{n} disseram que era razoável", "{n} disseram que era fraco"],
+};
+
+// How the age mattered, where it did.
+const FEWER = { young: "abaixo dos 60 anos este número era um pouco mais baixo", old: "a partir dos 80 anos este número era um pouco mais baixo" };
+
 export default {
+  label: { knee: "Prótese do joelho", hip: "Prótese da anca" },
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
   when: ({ kind, joint }) => `${kind === "worry" ? "segundo contaram " : ""}cerca de seis meses depois de uma prótese ${JOINT[joint].because}`,
+  others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
   likeYou: (n, could, when) => `Em 100 pessoas que começaram numa situação como a sua, ${n} ${could}, ${when}.`,
   everyone: (n, could, when) => `Em 100 pessoas, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Em 100 pessoas operadas em ${place}, ${n} ${could}, ${when}.`,
-  england: (n) => `Em toda a Inglaterra foram ${n} em 100.`,
   inEngland: (n, could) => `Em toda a Inglaterra, em 100 pessoas, ${n} ${could}.`,
   compared: (n, could, all) => `Em 100 pessoas que começaram numa situação como a sua, ${n} ${could}. Entre todas as pessoas foram ${all} em 100.`,
+
+  between: [", ", ", e ", "."],
+  thanBefore: ["para {n} em 100 foi melhor do que antes da operação", "para {n} foi igual", "para {n} foi pior", "para {n} em 100 foi como antes da operação"],
+
+  within: (usual, low, high) => `Isso cabe no que o acaso faz: ${usual}, e só por acaso um hospital com tantas respostas fica entre ${low} e ${high}.`,
+  outside: (usual, low, high) => `Isso fica um pouco fora do que o acaso costuma fazer: ${usual}, e só por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}, mas não todos.`,
+  far: (usual, low, high) => `O acaso sozinho mal explica a diferença: ${usual}, e por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}.`,
+  usual: (n, alike) => `${alike ? "entre quem começou da mesma forma" : "em toda a Inglaterra"} o habitual é ${n} em 100`,
+  form: (usual) => `${usual}, mas a diferença pode vir do formulário: muitos deste hospital parecem ter sido recolhidos de outra forma.`,
+  noUsual: "Esta página não pode dizer o que seria habitual ali, por isso o número sozinho diz pouco.",
+
+  topics: { now: "como era antes da operação", disability: "ter ou não uma deficiência", conditions: "outras doenças", sex: "ser mulher ou homem", long: "há quanto tempo tinham o problema", anxious: "sentir ansiedade ou desânimo" },
+  sameAnswers: (n, topics) => `São ${n} pessoas que deram as mesmas respostas sobre isto: ${topics}.`,
+  everybody: (n, joint) => `São todas as pessoas com ${{ knee: "um joelho novo", hip: "uma anca nova" }[joint]} que responderam a esta pergunta: ${n}.`,
+  ages: ({ joint, fewer }) => `A maioria de quem recebeu ${{ knee: "um joelho novo", hip: "uma anca nova" }[joint]} tinha entre 60 e 79 anos, e ${FEWER[fewer] ?? "a idade mudava pouco este número"}.`,
+
+  wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
+    `${when}, ${wound} em 100 pessoas disseram ter tido problemas com a ferida, ${urine} problemas urinários, ${allergy} uma reação a um medicamento e ${bleeding} hemorragias; ${readmitted} tinham voltado ao hospital e ${again} tinham feito outra operação ${JOINT[joint].same}.`,
+  withHips: (figures) => `Com uma anca nova foram ${figures}, e aqui ninguém contou quantas morreram.`,
+  notCounted: "Aqui ninguém contou quantas morreram, nem como correu com quem não respondeu.",
 
   notAForecast: "Foi assim com outras pessoas, e não diz o que lhe vai acontecer.",
   tooFew: "Muito poucas pessoas começaram numa situação como a sua para se dizer algo fiável, por isso este número é o de todas as pessoas.",
@@ -47,15 +88,22 @@ export default {
   notUsed: (place) => `As respostas das pessoas operadas em ${place} não são usadas para isto, porque algo correu mal quando foram registadas.`,
   unreadable: "Neste momento não é possível ler os números desse hospital. Tente de novo daqui a pouco.",
   noneReadable: "Neste momento não é possível ler nenhum número. Tente de novo daqui a pouco.",
+  notSent: (site) => `Não foi enviado nada, por isso não sei o que esse site diria. Pode voltar a perguntar-me ou abrir a página dele: ${site}.`,
+  noAnswer: (site) => `Esse site não respondeu, por isso não sei o que diria. Tente de novo daqui a pouco ou abra a página dele: ${site}.`,
+  noHospital: "Não escolheu nenhum hospital, por isso não se perguntou a ninguém. Volte a perguntar-me quando quiser escolher um.",
 
   helpNow: "Se alguém está em perigo agora, ligue para o 999 (fora do Reino Unido, para o seu número de emergência), ou para o 111 se não tiver a certeza. Se precisa de falar com alguém, ligue para os Samaritans, 116 123, grátis, dia e noite.",
   whatThisIs: "Esta página mostra como correu com pessoas em Inglaterra que receberam uma anca ou um joelho novo. Diga-me o que quer voltar a conseguir fazer, e veja quantas em 100 pessoas em situação parecida o conseguiam.",
   whereFrom: "Em Inglaterra, o NHS fez as mesmas perguntas antes da primeira prótese da anca ou do joelho e cerca de seis meses depois. O NHS England publica as respostas sem nomes, e esta página conta-as: operações de abril de 2022 a março de 2025.",
-  whoseIsIt: "Esta é uma página independente: não é gerida pelo NHS, e nenhum hospital a verificou. Conta as respostas que os doentes deram ao NHS.",
-  whoAmI: "Sou uma IA, não uma pessoa nem um médico. Posso mostrar-lhe como correu com outras pessoas e ajudar a escrever as perguntas para o seu cirurgião.",
-  whoSees: "O que toca fica nesta página. O que escreve vai para a IA que lhe responde, e pergunto-lhe antes de enviar alguma coisa para outro site.",
+  whoseIsIt: "Isto não é o NHS: é uma página independente, e nenhum hospital a gere nem a verificou. Conta as respostas que os doentes deram ao NHS e não vende nada.",
+  whoAmI: "Sou um programa de computador, uma IA, não uma pessoa nem um médico. Posso mostrar-lhe como correu com outras pessoas e ajudar a escrever as perguntas para o seu cirurgião.",
+  whoSees: "A IA lê o que escreve e os objetivos da sua lista. As suas respostas sobre si nunca saem desta página, e pergunto-lhe antes de enviar alguma coisa para outro site.",
+  slow: "A IA está lenta neste momento, por isso guiei-me pelas palavras que conheço.",
   nobodyCounted: "Ninguém contou isso aqui. O seu cirurgião pode dizer-lhe qual é o risco para alguém com a sua saúde.",
   notOurs: "Isso decide-se entre si e o seu cirurgião. Esta página só mostra como correu com outras pessoas.",
+  noRanking: "Esta página não sabe nada sobre cirurgiões em particular e não classifica hospitais. Diga-me qual é o seu hospital e posso perguntar como correu às pessoas operadas lá.",
+  noCoward: "Pensar bem antes de uma operação não é cobardia. Não posso dizer quem tem razão, mas posso mostrar-lhe como correu com outras pessoas ou ajudar a anotar o que perguntar ao cirurgião.",
+  afraid: "Não é vergonha nenhuma ter medo de uma operação. Posso mostrar-lhe como correu com outras pessoas ou ajudar a anotar o que perguntar ao cirurgião.",
 
   and: "e",
   or: "ou",
@@ -69,7 +117,7 @@ export default {
   keep: () => 'Toque em "Keep" no que estiver certo.',
   nothingHeard: "Não encontrei aí nada para contar: o que gostaria de voltar a conseguir fazer? Se alguém precisa de ajuda agora mesmo, ligue para o 999, ou para o 111 se não tiver a certeza.",
   thereAlready: "Isso já está na página.",
-  tapFirst: "Responda primeiro às perguntas sobre si na página, tocando nas respostas. Eu nunca vejo o que toca.",
+  tapFirst: "Responda primeiro às perguntas sobre si na página, tocando nas respostas. Essas respostas nunca saem desta página.",
   sheetReady: "A sua folha está na página. Leia-a, mude o que quiser e imprima-a.",
 
   askGoal: "O que poderia tornar isto mais ou menos provável no meu caso?",

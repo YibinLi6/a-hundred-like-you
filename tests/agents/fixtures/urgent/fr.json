@@ -65,7 +65,23 @@
     ["fever", "maman a 39 de fievre une semaine apres la prothese"],
     ["cantPee", "je n'arrive pas à uriner depuis l'opération"],
     ["cantPee", "je n arrive plus a faire pipi"],
-    ["cantPee", "mon pere n a pas uriné depuis hier soir, ça bloque"]
+    ["cantPee", "mon pere n a pas uriné depuis hier soir, ça bloque"],
+    ["chest", "J'ai la poitrine serrée depuis ce matin"],
+    ["chest", "Je sens une pression sur la poitrine"],
+    ["chest", "J'ai comme un étau autour de la poitrine"],
+    ["chest", "Ça serre dans la poitrine"],
+    ["chest", "J'ai une oppression dans la poitrine"],
+    ["breath", "Je n'arrive pas à reprendre mon souffle"],
+    ["breath", "J'ai du mal à respirer"],
+    ["breath", "Je suis essoufflée même assise"],
+    ["coughingBlood", "Je crache du sang"],
+    ["coughingBlood", "Je tousse du sang depuis hier"],
+    ["leg", "Mon mollet est chaud et gonflé"],
+    ["leg", "J'ai le mollet rouge et douloureux"],
+    ["wound", "Ma plaie suinte"],
+    ["wound", "Du liquide coule de la cicatrice"],
+    ["faint", "Je me sens défaillir"],
+    ["faint", "Je vais m'évanouir"]
   ],
   "quiet": [
     "Je n'ai pas de douleur dans la poitrine",
@@ -114,6 +130,11 @@
     "j ai fait un infarctus il y a dix ans, tout va bien depuis",
     "ma mere s est cassé le col du femur en 2012",
     "je me suis evanouie une fois enceinte, c est loin",
-    "mon appendicite avait mal cicatrisé quand j avais vingt ans"
+    "mon appendicite avait mal cicatrisé quand j avais vingt ans",
+    "Ma hanche est raide et serrée le matin",
+    "Mes muscles sont tendus après les exercices",
+    "Mon pantalon serre à la hanche",
+    "Je suis essoufflé dans les escaliers et les côtes",
+    "Je porte une bande autour du genou"
   ]
 }

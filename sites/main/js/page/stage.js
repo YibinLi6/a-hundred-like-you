@@ -180,10 +180,13 @@ export class Stage {
     return top > innerHeight - LOWEST ? Infinity : innerHeight - this.#bar.offsetHeight - top;
   }
 
-  /** Words with `data-gap` in the middle of the people's place: from where to where these leave it free. */
+  /**
+   * Words with `data-gap` in the middle of the people's place: from where to where these leave it free.
+   * Words right below that place are not in it, although Firefox may put them there by a tiny part of a pixel.
+   */
   #gap(place) {
     const words = this.#stand.parentElement.querySelector(":scope > [data-gap]")?.getBoundingClientRect();
-    const [from, to] = words && words.top < place.bottom && words.bottom > place.top ? [Math.max(place.left, words.left - ELBOWS), Math.min(place.right, words.right + ELBOWS)].map(Math.round) : [0, 0];
+    const [from, to] = words && place.bottom - words.top >= 1 && words.bottom - place.top >= 1 ? [Math.max(place.left, words.left - ELBOWS), Math.min(place.right, words.right + ELBOWS)].map(Math.round) : [0, 0];
     this.#apart = from < to;
     return { from, to };
   }
@@ -200,10 +203,11 @@ export class Stage {
     // A scene may let the crowd go on below the edge by a share of its place, to cut the front row off.
     const cut = Number(getComputedStyle(this.#stand).getPropertyValue("--cut")) || 0;
     this.#element.style.top = `${Math.round(bottom + scrollY - height)}px`;
-    // Whoever comes in does not walk across words that stand beside that place.
-    const words = [width - right, left].map((side) => Math.max(0, Math.round(side) - ELBOWS));
-    this.#element.style.clipPath = words.some(Boolean) ? `inset(0 ${words[0]}px 0 ${words[1]}px)` : "";
     this.#room = { top: height - (bottom - top), height: bottom - top, width };
+    // Whoever walks to that place does not cross the words beside it or above it. Nobody in it stands
+    // higher. When a gap closes, people come from above, and the crowd itself sees to it that they are quick.
+    const words = [this.#together ? 0 : this.#room.top, width - right - ELBOWS, left - ELBOWS].map((side) => `${Math.max(0, Math.round(side))}px`);
+    this.#element.style.clipPath = `inset(${words[0]} ${words[1]} 0 ${words[2]})`;
     this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)), ...this.#gap(place) }, { walk: this.#together });
   }
 }

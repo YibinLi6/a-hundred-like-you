@@ -81,12 +81,19 @@ export function heard(page) {
         }, lower(question.name)))));
   }
 
+  function sayJoint(joint) {
+    visit.setJoint(joint);
+    const { agents, guide } = page.voice;
+    if (!agents.busy) guide.hush(); // it asked the same, or said something before that
+    title.focus();
+  }
+
   function askJoint() {
     title.textContent = "Is it a knee or a hip?";
     fill(under);
     fill(bands);
     fill(foot, el("div", { class: "switch across huge" },
-      ["knee", "hip"].map((joint) => el("button", { type: "button", onClick: () => { visit.setJoint(joint); title.focus(); } }, fromMe(`My ${joint}`, page.whose)))),
+      ["knee", "hip"].map((joint) => el("button", { type: "button", onClick: () => sayJoint(joint) }, fromMe(`My ${joint}`, page.whose)))),
     el("p", { class: "t-lead" }, "People were asked different things about each."));
   }
 
