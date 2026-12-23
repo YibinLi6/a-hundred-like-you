@@ -49,10 +49,13 @@ test("a general question gets how they did overall", async () => {
 test("what nobody was asked about is said so, with the nearest question", async () => {
   const desk = hospital("RVR");
   for (const about of ["dancing", 'How did "dancing" go for people operated on here, about six months after a new hip?', "Can they ride a horse?"]) {
-    const { report } = await ask(desk, about, "hip");
-    assert.match(report, /^Nobody was asked about this\. The closest there is: \[RVR:hip-/, about);
+    // On the desk's own page the guide says it, so there is no report that would end its work.
+    const { report, next } = await ask(desk, about, "hip");
+    assert.equal(report, undefined, about);
+    assert.match(next, /: Nobody was asked about this\. The closest there is: \[RVR:hip-/, about);
   }
-  assert.match((await ask(desk, "parking", "hip")).report, /^Nobody was asked about this\. The closest there is: \[RVR:hip-better\]/);
+  assert.match((await ask(desk, "parking", "hip")).next, /: Nobody was asked about this\. The closest there is: \[RVR:hip-better\]/);
+  assert.match((await ask(desk, "dancing", "hip", true)).report, /^Nobody was asked about this\. The closest there is: /, "another site gets it as a report");
 });
 
 test("the question our main page sends leads to the figure it asks for", () => {
