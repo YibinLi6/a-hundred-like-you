@@ -6,8 +6,8 @@
 // --relay gives the main site our free AI allowance on this computer: see worker/dev.mjs.
 //
 // What is missing or can't be built is named and left out, and the rest is still built.
-// With --strict that ends with an error, and so does a link to a file that nobody has made. That is
-// what you want before putting anything online.
+// With --strict that ends with an error, and so does a link to a file that nobody has made. It also
+// looks at every table once more. That is what you want before putting anything online.
 
 import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -33,7 +33,7 @@ const isForUs = (file) => file === "site.json" || path.basename(file) === "build
  * :param origins: other addresses than those in origins.json
  * :param out: the folder to build into
  * :param sites: the folder with their own files
- * :param strict: whether to follow every link, too
+ * :param strict: whether to look at every table and follow every link, too
  * :return: { built, problems }, two lists of sentences
  */
 export async function build({ env = "local", origins = originsOf(env), out = inRoot("dist", env), sites = inRoot("sites"), strict = false } = {}) {
@@ -43,7 +43,7 @@ export async function build({ env = "local", origins = originsOf(env), out = inR
     // The main site comes last: its epoch.json names files of all the others.
     await work.try("evidence", () => work.site({ folder: "evidence", name: "evidence", shared }));
     await work.try("recovery", () => work.site({ folder: "recovery", name: "recovery", shared }));
-    const data = await work.try("the desks", () => buildDesks());
+    const data = await work.try("the desks", () => buildDesks({ strict }));
     if (data) {
       for (const region of REGIONS) await work.try(`desks-${region.id}`, () => work.region({ region, data: path.join(data, region.id), shared }));
       await work.try("main", () => work.main({ data, shared }));
