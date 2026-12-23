@@ -1,8 +1,8 @@
 # A year nobody had looked at
 
-Written on 23 December 2026 at 03:15 Eastern Time, before anybody opened the answers it is about.
+Written on 23 December 2026 at 03:01 Eastern Time, before anybody opened the answers it is about.
 
-**What has happened so far.** At 03:02 today we downloaded NHS England's final files for 2024/25. We counted the rows
+**What has happened so far.** At 02:59 today we downloaded NHS England's final files for 2024/25. We counted the rows
 (21,912 hips and 25,364 knees, first and repeat operations) and compared the names of the columns with the year before.
 They are the same. Nobody has looked at an answer in these files.
 
