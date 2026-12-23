@@ -5,6 +5,11 @@
 // specialist that gets one is done, and it goes to the visitor as it is. With { more: true }
 // next to it the guide may still use other tools. With { isSeen: true } the page shows the same
 // already, so nobody waits for a translation.
+//
+// On every page of ours, the first tool a model calls must be able to lead to a second request. The
+// challenge's own check calls one with the text "Stage 1 check" and waits for the request that carries
+// the result. So an action that can make nothing of what it got gives no report, and says in `next` what
+// to do. tests/agents/first-tool.test.mjs calls each of them that way.
 
 const parse = (text) => {
   try { return JSON.parse(text); } catch { return null; }

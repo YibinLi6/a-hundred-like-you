@@ -267,7 +267,10 @@
     "title": "Stairs: good leg first going up, operated leg first going down",
     "says": "Going up, start with the leg that was not operated on, then the other leg, then the stick or crutch. Going down, the stick or crutch goes first, then the operated leg, then the other. Hold the rail, and practise with a therapist before you go home.",
     "joints": ["knee", "hip"],
-    "goals": [],
+    "goals": [
+      "knee-stairs",
+      "hip-stairs"
+    ],
     "situations": ["stairs at home"],
     "when": "first days",
     "topics": ["stairs", "steps", "upstairs", "downstairs", "rail", "banister", "crutches"],

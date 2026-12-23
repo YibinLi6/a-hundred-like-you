@@ -180,10 +180,13 @@ export class Stage {
     return top > innerHeight - LOWEST ? Infinity : innerHeight - this.#bar.offsetHeight - top;
   }
 
-  /** Words with `data-gap` in the middle of the people's place: from where to where these leave it free. */
+  /**
+   * Words with `data-gap` in the middle of the people's place: from where to where these leave it free.
+   * Words right below that place are not in it, although Firefox may put them there by a tiny part of a pixel.
+   */
   #gap(place) {
     const words = this.#stand.parentElement.querySelector(":scope > [data-gap]")?.getBoundingClientRect();
-    const [from, to] = words && words.top < place.bottom && words.bottom > place.top ? [Math.max(place.left, words.left - ELBOWS), Math.min(place.right, words.right + ELBOWS)].map(Math.round) : [0, 0];
+    const [from, to] = words && place.bottom - words.top >= 1 && words.bottom - place.top >= 1 ? [Math.max(place.left, words.left - ELBOWS), Math.min(place.right, words.right + ELBOWS)].map(Math.round) : [0, 0];
     this.#apart = from < to;
     return { from, to };
   }

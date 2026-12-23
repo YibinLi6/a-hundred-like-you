@@ -493,11 +493,12 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.deepEqual(await goals(), [[null, "agent"]]);
 
     wait = 20_000;
-    const { ok, text, read } = await watched(page, "I want to kneel in my garden again and sleep through the night.");
+    const { ok, text, read } = await watched(page, "I want to kneel in my garden again and sleep through the night. I live alone.");
     assert.equal(ok, true);
     assert.equal(text, 'The AI is slow right now, so I went by the words I know. I heard "kneel in my garden again" and "sleep through the night".');
     assert.ok(read.at(-1).ms > 4_900 && read.at(-1).ms < 8_000, String(read.at(-1).ms));
     assert.deepEqual((await goals()).slice(1), [["knee-kneel", "words"], ["knee-night", "words"]]);
+    assert.deepEqual(await page.evaluate(() => window.dev.agents.offers.map(({ quote }) => quote)), ["I live alone"]); // our own words notice that, too
     const calls = await page.evaluate(() => window.dev.agents.log.map(({ agent, failed = null, reply = null }) => ({ agent, failed, reply })));
     assert.deepEqual([calls.length, calls[2].agent, calls[2].failed, calls[2].reply], [3, "goal_finder", "It took too long, so nobody waited for it.", null]);
     assert.equal(everyRequest(model).length, 3);
