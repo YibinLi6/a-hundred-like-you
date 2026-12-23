@@ -25,7 +25,8 @@ async function whole(page, figures) {
 
 const pagesOf = (pdf) => (pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length;
 const idsOn = (page) => page.locator("#sheet .table .asks > ul > li").evaluateAll((all) => all.map((one) => one.dataset.id));
-const paperOf = (page) => textOf(page, "#sheet .table .paper");
+/** What the sheet says. In print its apostrophes are curly ones, and here they are straight. */
+const paperOf = (page) => textOf(page, "#sheet .table .paper").then((text) => text.replaceAll("’", "'"));
 /** One question on the sheet, or one that waits below. */
 const line = (page, id) => page.locator(`#sheet .table [data-id="${id}"]`);
 /** "88 of 100 had less pain than before the operation. For 10 it was the same, and 2 had more pain." */
@@ -94,7 +95,7 @@ export function sheet(world) {
     assert.match(paper, /^For my appointment About a new knee/);
     assert.ok(paper.includes(`${example.value} of 100 people like me could kneel down and get up again with little or no difficulty. ${next.value} more could, but with more difficulty. ${last.value} could not. Give or take: ${low.value} to ${high.value}. Of everyone, it was ${facts["knee-kneel-everyone"].value}. Counted from ${facts["example-people"].text} women with a disability`), paper);
     assert.ok(paper.includes(questions.get("knee-walk").note), "what goes with a figure on the page is missing on paper");
-    assert.match(paper, /dance at my granddaughter['’]s wedding[”"]? Nobody has counted this, so I am asking you\./);
+    assert.match(paper, /dance at my granddaughter's wedding[”"]? Nobody has counted this, so I am asking you\./);
     assert.match(paper, /These are other people's results, not a forecast for me\./);
     // Here the visitor speaks. Only a question can say "you", to the surgeon.
     for (const part of [".goals", ".all", "footer"]) assert.doesNotMatch((await textOf(page, `#sheet .table ${part}`)).replace(/so I am asking you|A Hundred Like You/g, ""), /\byou\b/i);

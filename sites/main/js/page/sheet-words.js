@@ -3,7 +3,7 @@
 
 import { PERIOD, sayAnswer, sayChange } from "../../count/say.js";
 import { forEveryone } from "./facts.js";
-import { asMe, lower, SAY, short, wentWrong } from "./wording.js";
+import { asMe, fromMe, lower, SAY, short, wentWrong } from "./wording.js";
 
 /** The id of the one question that is the page's own: it is about what went wrong for some. */
 export const RISKS = "risks";
@@ -17,8 +17,8 @@ const together = (...sentences) => sentences.filter(Boolean).join(" ");
 /** The goals on the sheet. Those without a number come last. */
 const goalsOf = (visit) => visit.goals.filter(({ state }) => state !== "dropped").sort((one, other) => (one.question === null) - (other.question === null));
 
-/** How it went for people like the visitor, whatever the switch on the stage shows. */
-function figure(visit, question) {
+/** How it went for people like the visitor, or like whom they ask for, whatever the switch on the stage shows. */
+function figure(visit, question, whose) {
   const answer = visit.shown(question.id)?.answer;
   if (!answer?.everyone.people) return null;
   const mine = sayAnswer(question, answer), group = answer.steps[answer.chosen] ?? answer.everyone;
@@ -27,12 +27,12 @@ function figure(visit, question) {
   return {
     counted: Math.round(group.share * 100),
     partly: mine.partly,
-    of: asMe(`${mine.number} ${mine.of}`),
+    of: asMe(`${mine.number} ${mine.of}`, whose),
     did: together(`${mine.did}.`, ...mine.others.map(({ text }) => text)),
     change,
     range: together(`Give or take: ${Math.floor(group.low * 100)} to ${Math.ceil(group.high * 100)}.`, all),
     // What became of those who could do it already is said above. Here it is enough that the visitor can.
-    from: asMe(together(mine.from, mine.still.split(/(?<=\.) /)[0])),
+    from: asMe(together(mine.from, mine.still.split(/(?<=\.) /)[0]), whose),
     note: mine.note,
   };
 }
@@ -43,12 +43,14 @@ const LOOSE = { [RISKS]: "What can go wrong", weeks: "The first weeks", hospital
 /**
  * Every question there is to ask, in the order of the sheet:
  * [{ id, ids, kind, on, goals, topic, ask, askEn, card }]. `on` says whether the visit wants it on the
- * sheet. Goals with the very same question share it, so `ids` can be several.
+ * sheet. Goals with the very same question share it, so `ids` can be several. `whose` says for whom the
+ * sheet is, as page.whose does: "mum", or null.
  */
-export function linesOf(visit) {
+export function linesOf(visit, whose) {
   const goals = goalsOf(visit), { questions, more } = visit.sheet, lines = [];
   for (const one of [...questions, ...more]) {
-    const { id, kind, goal, ask, askEn, source } = one, on = questions.includes(one);
+    const { id, kind, goal, source } = one, on = questions.includes(one);
+    const askEn = fromMe(one.askEn, whose), ask = one.ask === one.askEn ? askEn : one.ask;
     const same = kind === "goal" && lines.find((line) => line.kind === kind && line.ask === ask && line.on === on);
     if (same) {
       same.ids.push(id);
@@ -56,7 +58,7 @@ export function linesOf(visit) {
     } else lines.push({ id, ids: [id], kind, on, goals: goal ? [goal] : [], ask, askEn, card: visit.cards.find(({ ref }) => ref === source) ?? null });
   }
   const wish = new Map(visit.snapshot().sheet.wishes).get(RISKS);
-  lines.push({ id: RISKS, ids: [RISKS], kind: RISKS, on: wish !== false, goals: [], ask: SAY.risks, askEn: SAY.risks, card: null });
+  lines.push({ id: RISKS, ids: [RISKS], kind: RISKS, on: wish !== false, goals: [], ask: fromMe(SAY.risks, whose), askEn: fromMe(SAY.risks, whose), card: null });
 
   const nameOf = (id) => {
     const { question } = goals.find((goal) => goal.id === id);
@@ -92,19 +94,20 @@ export function sources(lines) {
  * :param known: what facts() gave, or null while it is not there
  * :param pain: how people's pain changed, from count.change(), or null
  * :param note: a line that has to stand above everything else
+ * :param whose: for whom it is: "mum", or null for the visitor
  */
-export function saySheet(visit, { lines, known = null, pain = null, note = "" }) {
+export function saySheet(visit, { lines, known = null, pain = null, note = "", whose = null }) {
   const { joint } = visit, goals = goalsOf(visit), asked = goals.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
-  const figures = new Map(asked.map((question) => [question.id, figure(visit, question)]));
+  const figures = new Map(asked.map((question) => [question.id, figure(visit, question, whose)]));
   const counted = [...figures.values()].filter(Boolean);
   const all = known && joint && forEveryone(known, joint);
   const advised = withAdvice(lines);
   return {
     note,
-    title: "For my appointment",
+    title: fromMe("For my appointment", whose),
     about: `About a new ${joint ?? "joint"}`,
     date: today(),
-    gist: counted.length > 0 ? "What matters to me, and how it went for others after about six months" : "What matters to me",
+    gist: fromMe(counted.length > 0 ? "What matters to me, and how it went for others after about six months" : "What matters to me", whose),
     goals: goals.map(({ quote, question }) => ({ quote, name: quote ?? visit.questions.get(question).name, figure: figures.get(question) ?? null, asked: Boolean(question) })),
     everyone: all && {
       title: `Everyone with a new ${joint}`,
@@ -112,7 +115,7 @@ export function saySheet(visit, { lines, known = null, pain = null, note = "" })
       wrong: all.wrong.map(({ id, count }) => ({ count, what: lower(wentWrong(id)) })),
     },
     asks: lines.map((line) => ({ ...line, advice: line === advised ? advice(line) : "" })),
-    forecast: SAY.forecast,
+    forecast: fromMe(SAY.forecast, whose),
     source: counted.length > 0 ? `Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.` : "",
     sources: sources(lines),
     made: `Made with A Hundred Like You, ${location.host}.`,

@@ -47,7 +47,7 @@
 .asks li p:first-child { font: 640 calc(1.3125 * var(--u))/calc(1.25 - .05 * var(--close)) var(--display); }
 .asks li .english { font: 400 calc(1.1875 * var(--u))/1.35 var(--text); }
 .asks li .fine { margin-top: calc(.2 * var(--u)); }
-.topic.same { visibility: hidden; }
+.topic.repeated { visibility: hidden; }
 .answer-line { display: block; height: calc(var(--room-letter, 2.1) * var(--u)); border-bottom: 1px solid #000; }
 
 /* As large as a printed page. */
@@ -93,7 +93,7 @@
   .table .goals .flat { display: none; }
   .table .all ul { display: block; }
   .table .asks > ul > li { display: block; }
-  .table .topic.same { display: none; }
+  .table .topic.repeated { display: none; }
 }
 
 @media print {

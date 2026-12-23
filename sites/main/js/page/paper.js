@@ -3,6 +3,7 @@
 import { el, fill } from "../../ui/dom.js";
 import { curly } from "../../ui/parts.js";
 import { tally } from "./figures.js";
+import { everyText } from "./wording.js";
 
 function goal({ quote, name, figure, asked }) {
   const words = el("h3", {}, quote ? el("q", {}, quote) : name);
@@ -19,7 +20,7 @@ const everyone = ({ title, pain, wrong }) => el("section", { class: "all" }, el(
     el("p", {}, "What went wrong for some, of 100:"), el("ul", {}, wrong.map(({ count, what }) => el("li", {}, el("b", {}, count), " ", what)))));
 
 /**
- * Fills `paper`.
+ * Fills `paper`. In print every apostrophe is a curly one, also in what the visitor typed.
  *
  *   says       what saySheet() gave
  *   language   what the questions are written in
@@ -27,13 +28,14 @@ const everyone = ({ title, pain, wrong }) => el("section", { class: "all" }, el(
  *   below      what comes below the questions, or null
  *   titleId    the id of the headline
  */
-export function drawPaper(paper, says, { language = "en", button = () => null, below = null, titleId = null } = {}) {
+export function drawPaper(paper, said, { language = "en", button = () => null, below = null, titleId = null } = {}) {
+  const says = everyText(said, curly);
   // With room for the answer. In two languages when they wrote in another.
   const ask = (one, i) => el("li", { dataset: { id: one.id } },
-    el("span", { class: says.asks[i - 1]?.topic === one.topic ? "topic same" : "topic" }, one.topic),
+    el("span", { class: says.asks[i - 1]?.topic === one.topic ? "topic repeated" : "topic" }, one.topic),
     el("div", {},
-      el("p", { lang: one.ask === one.askEn ? null : language }, curly(one.ask)),
-      one.ask !== one.askEn && el("p", { class: "english" }, curly(one.askEn)),
+      el("p", { lang: one.ask === one.askEn ? null : language }, one.ask),
+      one.ask !== one.askEn && el("p", { class: "english" }, one.askEn),
       one.advice && el("p", { class: "fine" }, one.advice),
       el("span", { class: "answer-line" })),
     button(one));

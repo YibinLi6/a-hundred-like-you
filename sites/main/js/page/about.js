@@ -3,15 +3,22 @@
 
 import { saySame } from "../../count/say.js";
 import { el, fill } from "../../ui/dom.js";
-import { inTwo, SAY } from "./wording.js";
+import { forWhom, inTwo, SAY } from "./wording.js";
 
 /** So long the next question waits for people to step forward, in milliseconds. */
 const STEP = 60;
+
+/** Why these questions and no others. How they were chosen, and what age would add, is in research/README.md. */
+const REASON = "We ask only what changes the number most.";
+const MORE = "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them, because what somebody can do beforehand already says most of it. Where age still makes a difference, the answer says so.";
 
 export function about(page) {
   const { visit, stage } = page;
   const section = document.getElementById("about");
   const count = el("p", { class: "nth" });
+  // "Answer for your mum." The question itself stays as people were asked it.
+  const whom = el("b");
+  const theirs = el("p", { class: "theirs" }, whom, " ", el("button", { class: "words", type: "button", onClick: () => { page.itIsForMe(); drawWhom(); title.focus(); } }, "It's for me"));
   const title = el("h1", { class: "t-say", id: "about-title", tabindex: "-1" });
   const more = el("div", { class: "more" });
   const ballot = el("div", { class: "ballot", role: "group", "aria-labelledby": "about-title", onPointermove: ({ movementX, movementY }) => {
@@ -19,12 +26,19 @@ export function about(page) {
   } });
   const skip = el("button", { class: "words", type: "button" }, "Skip this one");
   const back = el("button", { class: "words", type: "button", onClick: () => history.back() }, "Back");
-  const [stays, nobody] = SAY.promise;
-  const promise = el("p", { class: "promise" }, stays, el("span", {}, ` ${nobody}`));
+  const because = el("p", { class: "because", id: "because" }, MORE);
+  const asksWhy = el("button", { class: "words", type: "button", "aria-controls": because.id, onClick: () => unfold(because.hidden) }, "Why these?");
+  const reason = el("span", {}, REASON, " ", asksWhy, " ");
+  const promise = el("p", { class: "promise" }, reason, el("b", {}, SAY.promise));
   const same = el("p", { class: "same t-label", role: "status" });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "first" },
-    count, title, more, ballot, el("div", { class: "ways" }, back, skip), promise, same, stand));
+    count, theirs, title, more, ballot, el("div", { class: "ways" }, back, skip), promise, because, same, stand));
+
+  function unfold(open) {
+    because.hidden = !open;
+    asksWhy.setAttribute("aria-expanded", String(open));
+  }
 
   /** The question whose table can say how many people gave the same answer. */
   function questionFor(name) {
@@ -58,12 +72,20 @@ export function about(page) {
     page.nextAsk();
   }
 
+  function drawWhom() {
+    whom.textContent = page.whose ? `Answer for your ${page.whose}.` : "";
+    theirs.hidden = !page.whose;
+  }
+
   function draw(place) {
+    drawWhom();
     const asks = page.rounds[place.round];
     const { name, ask, answers, list: conditions, note } = asks[place.ask];
     const before = visit.tapped(name);
     tapped = false;
     section.classList.toggle("begun", place.ask > 0);
+    reason.hidden = place.ask > 0;
+    unfold(false);
     count.textContent = `${place.ask + 1} of ${asks.length}`;
     const { ask: asked, rest } = inTwo(ask);
     title.textContent = asked;
@@ -80,7 +102,9 @@ export function about(page) {
   let inside = false; // the crowd stays as it is from question to question
   return {
     section,
-    title: "About you",
+    get title() {
+      return forWhom("About you", page.whose);
+    },
     show(place) {
       // All questions are asked in the world of the first goal. The colours change with the answers.
       const goal = visit.questions.get(place.question ?? page.goals[0].question);

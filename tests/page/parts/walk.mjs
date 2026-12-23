@@ -99,16 +99,18 @@ export function walk(world) {
     assert.equal(await focused(), "now");
   });
 
-  test("one goal matters, two matter, and with none the way leads back to the pictures", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { state: "heard" }), place: { scene: "heard" } });
+  test("fewer goals bring fewer questions, and with none the way leads back to the pictures", async (t) => {
+    const kept = visitWith(["knee-kneel", "knee-night"], { state: "heard" });
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
     const on = page.locator("#heard .foot .btn").first();
-    assert.equal(await on.innerText(), "These matter to me");
+    assert.equal(await on.innerText(), "Next: 4 short questions");
     await page.getByRole("button", { name: "Not this" }).last().click();
-    assert.equal(await on.innerText(), "This matters to me");
+    assert.equal(await on.innerText(), "Next: 3 short questions");
     await page.getByRole("button", { name: "Not this" }).click();
     assert.deepEqual(await page.locator("#heard .btn:visible").allInnerTexts(), ["Something else"]);
     await page.getByRole("button", { name: "Put it back" }).first().click();
-    assert.equal(await on.innerText(), "This matters to me");
+    assert.equal(await on.innerText(), "Next: 3 short questions");
     await page.getByRole("button", { name: "Not this" }).click();
     await on.click();
     await scene(page, "pictures");

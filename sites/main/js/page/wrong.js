@@ -4,7 +4,7 @@
 import { el, fill } from "../../ui/dom.js";
 import { facts, forEveryone } from "./facts.js";
 import { colours, hundred, line } from "./figures.js";
-import { wentWrong } from "./wording.js";
+import { forWhom, wentWrong } from "./wording.js";
 
 /** How tall people are in the lines, and how far from one to the next, in pixels. */
 const SIZE = 56, PITCH = 16;
@@ -21,6 +21,7 @@ export function wrong(page) {
     el("p", { class: "t-lead" }, "People said this themselves, about six months after the operation. Those who died or did not answer are not in it."),
     el("p", { class: "t-head" }, "Ask your surgeon for your own risk."));
   let shown = null; // the joint, and what stands there about it
+  let whose = null; // for whom it was written
   let opened = null; // { id, from }: the line whose answer is on stage, and the answer it was opened from
 
   /** One thing that went wrong, as a line. A tap opens all there is about it. */
@@ -45,7 +46,7 @@ export function wrong(page) {
   function draw() {
     const { joint, better, little, not, wrong: lines } = shown;
     let from = 0; // so that every line has other people
-    fill(whom, `This is everyone who had a new ${joint}, not only people like you.`);
+    fill(whom, forWhom(`This is everyone who had a new ${joint}, not only people like you.`, whose));
     fill(well, el("h3", { class: "t-head" }, `${better} of 100 said their ${joint} was much better than before.`),
       el("p", {}, `${little} more said a little better. ${not} said the same or worse.`), crowd);
     fill(ill, el("h3", { class: "t-head" }, "What went wrong for some"),
@@ -62,8 +63,9 @@ export function wrong(page) {
   new ResizeObserver(gather).observe(crowd);
 
   async function show(joint) {
-    if (shown?.joint === joint) return;
+    if (shown?.joint === joint && whose === page.whose) return;
     shown = { joint, ...forEveryone(await facts(), joint) };
+    whose = page.whose;
     draw();
   }
   return {

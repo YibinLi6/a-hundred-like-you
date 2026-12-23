@@ -8,6 +8,7 @@ import { facts } from "./facts.js";
 import { drawPaper } from "./paper.js";
 import { linesOf, RISKS, saySheet, sources, withAdvice } from "./sheet-words.js";
 import { waysToTake } from "./take.js";
+import { fromMe } from "./wording.js";
 
 /** The size of the type on paper, in points. As large as the page has room for. Below NOTES the notes are not to get. */
 const LARGE = [12, 11, 10.2, 9.6], SMALL = 9, SMALLEST = [8.4, 8, 7.7, 7.4], NOTES = [9, 8];
@@ -38,7 +39,7 @@ export function sheet(page) {
   let on = []; // those on the paper
   let known = null, pain = null; // what is the same for everyone: the facts, and how pain changed
   let busy = false;
-  const says = (some) => saySheet(visit, { lines: some, known, pain, note });
+  const says = (some) => saySheet(visit, { lines: some, known, pain, note, whose: page.whose });
   fill(section,
     el("div", { class: "table" }, paper,
       el("div", { class: "side" },
@@ -98,7 +99,7 @@ export function sheet(page) {
   }
 
   function draw() {
-    lines = linesOf(visit);
+    lines = linesOf(visit, page.whose);
     const wanted = lines.filter((one) => one.on);
     const { wait, fits } = fit(wanted);
     on = wanted.filter((one) => !wait.includes(one));
@@ -167,7 +168,9 @@ export function sheet(page) {
   visit.on("change", ({ what }) => { if (what === "sheet" && !busy && !section.hidden) draw(); });
   return {
     section,
-    title: "For my appointment",
+    get title() {
+      return fromMe("For my appointment", page.whose);
+    },
     show() {
       stage.arrive();
       stage.stand(stand);
