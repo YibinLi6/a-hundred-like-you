@@ -491,7 +491,7 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
   const large = PAGES["a large hospital's desk"], address = `${sites.addresses[large[0]]}${large[1]}`;
   await visit("another site", WIDE, async (page) => {
     const { report } = await askHospital(page, large, "kneeling");
-    assert.match(report, /^This desk can show how many people operated on here could kneel down and get up again easily or with a little difficulty \[RVR:knee-kneel\]\. It sends no number, because that must not stand without what is usual and what chance can do\. All of it is on the desk's page: \[[^\]]+, A Hundred Like You\]\(/);
+    assert.match(report, /^This desk can show how many people operated on here could kneel down and get up again with little or no difficulty \[RVR:knee-kneel\]\. It sends no number, because that must not stand without what is usual and what chance can do\. All of it is on the desk's page: \[[^\]]+, A Hundred Like You\]\(/);
     assert.ok(report.endsWith(`(${address}#knee-kneel).`), report);
     assert.doesNotMatch(report, /\d+ (of|out of) 100/);
     const overall = await askHospital(page, large, "How did it go for people here?");

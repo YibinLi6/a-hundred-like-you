@@ -71,7 +71,7 @@ export function sheet(world) {
     await whole(page, 2);
     const paper = await textOf(page, "#sheet .table .paper");
     assert.match(paper, /^For my appointment About a new knee/);
-    assert.match(paper, new RegExp(`${facts.example.value} of 100 people like me could kneel down and get up again, about six months after a new knee\\. Of everyone, it was ${facts["knee-kneel-everyone"].value}\\. Counted from ${facts["example-people"].text} women with a disability`));
+    assert.match(paper, new RegExp(`${facts.example.value} of 100 people like me could kneel down and get up again with little or no difficulty, about six months after a new knee\\. Of everyone, it was ${facts["knee-kneel-everyone"].value}\\. Counted from ${facts["example-people"].text} women with a disability`));
     assert.ok(paper.includes(questions.get("knee-walk").note), "what goes with a figure on the page is missing on paper");
     assert.match(paper, /dance at my granddaughter['’]s wedding Nobody has counted this, so I am asking you\./);
     assert.match(paper, /These are other people's results, not a forecast for me\. People who can do one of these can often do the other, too\./);

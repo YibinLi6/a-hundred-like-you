@@ -307,12 +307,12 @@
  "knee-kneel-everyone": {
   "value": 30,
   "text": "30 of 100",
-  "how": "Of 100 people who answered \"Kneel down and get up again\", knee, how many could kneel down and get up again easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Kneel down and get up again\", knee, how many could kneel down and get up again with little or no difficulty"
  },
  "knee-kneel-can": {
   "value": 19152,
   "text": "19,152",
-  "how": "People who could kneel down and get up again easily or with a little difficulty"
+  "how": "People who could kneel down and get up again with little or no difficulty"
  },
  "knee-kneel-people": {
   "value": 64676,
@@ -347,12 +347,12 @@
  "knee-night-everyone": {
   "value": 62,
   "text": "62 of 100",
-  "how": "Of 100 people who answered \"Sleep without pain\", knee, how many had knee pain in bed on no more than one or two nights in four weeks"
+  "how": "Of 100 people who answered \"Sleep without pain\", knee, how many had no knee pain in bed at night, or only on one or two nights in four weeks"
  },
  "knee-night-can": {
   "value": 40420,
   "text": "40,420",
-  "how": "People who had knee pain in bed on no more than one or two nights in four weeks"
+  "how": "People who had no knee pain in bed at night, or only on one or two nights in four weeks"
  },
  "knee-night-people": {
   "value": 64727,
@@ -407,12 +407,12 @@
  "knee-walk-everyone": {
   "value": 83,
   "text": "83 of 100",
-  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", knee, how many could walk for more than a quarter of an hour before the pain got bad"
+  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", knee, how many could walk for more than a quarter of an hour without severe pain"
  },
  "knee-walk-can": {
   "value": 53773,
   "text": "53,773",
-  "how": "People who could walk for more than a quarter of an hour before the pain got bad"
+  "how": "People who could walk for more than a quarter of an hour without severe pain"
  },
  "knee-walk-people": {
   "value": 64632,
@@ -447,12 +447,12 @@
  "knee-limp-everyone": {
   "value": 82,
   "text": "82 of 100",
-  "how": "Of 100 people who answered \"Walk without a limp\", knee, how many did not limp because of the knee, or only sometimes or just at first"
+  "how": "Of 100 people who answered \"Walk without a limp\", knee, how many walked without a limp from the knee, or limped only now and then"
  },
  "knee-limp-can": {
   "value": 53035,
   "text": "53,035",
-  "how": "People who did not limp because of the knee, or only sometimes or just at first"
+  "how": "People who walked without a limp from the knee, or limped only now and then"
  },
  "knee-limp-people": {
   "value": 64668,
@@ -487,12 +487,12 @@
  "knee-giveway-everyone": {
   "value": 90,
   "text": "90 of 100",
-  "how": "Of 100 people who answered \"Trust my knee not to give way\", knee, how many never, or only now and then, felt the knee might give way"
+  "how": "Of 100 people who answered \"Trust my knee not to give way\", knee, how many did not feel that the knee might give way, or only now and then"
  },
  "knee-giveway-can": {
   "value": 54710,
   "text": "54,710",
-  "how": "People who never, or only now and then, felt the knee might give way"
+  "how": "People who did not feel that the knee might give way, or only now and then"
  },
  "knee-giveway-people": {
   "value": 60496,
@@ -507,12 +507,12 @@
  "knee-shop-everyone": {
   "value": 78,
   "text": "78 of 100",
-  "how": "Of 100 people who answered \"Do my own shopping\", knee, how many could do the household shopping on their own easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Do my own shopping\", knee, how many could do the household shopping on their own with little or no difficulty"
  },
  "knee-shop-can": {
   "value": 50619,
   "text": "50,619",
-  "how": "People who could do the household shopping on their own easily or with a little difficulty"
+  "how": "People who could do the household shopping on their own with little or no difficulty"
  },
  "knee-shop-people": {
   "value": 64704,
@@ -527,12 +527,12 @@
  "knee-stairs-everyone": {
   "value": 73,
   "text": "73 of 100",
-  "how": "Of 100 people who answered \"Walk down a flight of stairs\", knee, how many could walk down a flight of stairs easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Walk down a flight of stairs\", knee, how many could walk down a flight of stairs with little or no difficulty"
  },
  "knee-stairs-can": {
   "value": 47474,
   "text": "47,474",
-  "how": "People who could walk down a flight of stairs easily or with a little difficulty"
+  "how": "People who could walk down a flight of stairs with little or no difficulty"
  },
  "knee-stairs-people": {
   "value": 64690,
@@ -577,12 +577,12 @@
  "knee-again-everyone": {
   "value": 3,
   "text": "3 of 100",
-  "how": "Of 100 people who answered \"Needing another operation on the same knee\", knee, how many had had another operation on the same knee"
+  "how": "Of 100 people who answered \"Needing another operation on the same knee\", knee, how many had already had another operation on the same knee"
  },
  "knee-again-can": {
   "value": 1829,
   "text": "1,829",
-  "how": "People who had had another operation on the same knee"
+  "how": "People who had already had another operation on the same knee"
  },
  "knee-again-people": {
   "value": 64291,
@@ -687,12 +687,12 @@
  "hip-sudden-everyone": {
   "value": 85,
   "text": "85 of 100",
-  "how": "Of 100 people who answered \"Be free of sudden sharp pains\", hip, how many had sudden sharp hip pain on no more than one or two days in four weeks"
+  "how": "Of 100 people who answered \"Be free of sudden sharp pains\", hip, how many had no sudden sharp hip pain, or only on one or two days in four weeks"
  },
  "hip-sudden-can": {
   "value": 43750,
   "text": "43,750",
-  "how": "People who had sudden sharp hip pain on no more than one or two days in four weeks"
+  "how": "People who had no sudden sharp hip pain, or only on one or two days in four weeks"
  },
  "hip-sudden-people": {
   "value": 51233,
@@ -707,12 +707,12 @@
  "hip-night-everyone": {
   "value": 77,
   "text": "77 of 100",
-  "how": "Of 100 people who answered \"Sleep without pain\", hip, how many had hip pain in bed on no more than one or two nights in four weeks"
+  "how": "Of 100 people who answered \"Sleep without pain\", hip, how many had no hip pain in bed at night, or only on one or two nights in four weeks"
  },
  "hip-night-can": {
   "value": 39385,
   "text": "39,385",
-  "how": "People who had hip pain in bed on no more than one or two nights in four weeks"
+  "how": "People who had no hip pain in bed at night, or only on one or two nights in four weeks"
  },
  "hip-night-people": {
   "value": 51233,
@@ -767,12 +767,12 @@
  "hip-walk-everyone": {
   "value": 86,
   "text": "86 of 100",
-  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", hip, how many could walk for more than a quarter of an hour before the pain got bad"
+  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", hip, how many could walk for more than a quarter of an hour without severe pain"
  },
  "hip-walk-can": {
   "value": 47321,
   "text": "47,321",
-  "how": "People who could walk for more than a quarter of an hour before the pain got bad"
+  "how": "People who could walk for more than a quarter of an hour without severe pain"
  },
  "hip-walk-people": {
   "value": 55304,
@@ -807,12 +807,12 @@
  "hip-limp-everyone": {
   "value": 84,
   "text": "84 of 100",
-  "how": "Of 100 people who answered \"Walk without a limp\", hip, how many did not limp because of the hip, or only sometimes or just at first"
+  "how": "Of 100 people who answered \"Walk without a limp\", hip, how many walked without a limp from the hip, or limped only now and then"
  },
  "hip-limp-can": {
   "value": 42804,
   "text": "42,804",
-  "how": "People who did not limp because of the hip, or only sometimes or just at first"
+  "how": "People who walked without a limp from the hip, or limped only now and then"
  },
  "hip-limp-people": {
   "value": 51180,
@@ -842,12 +842,12 @@
  "hip-socks-everyone": {
   "value": 73,
   "text": "73 of 100",
-  "how": "Of 100 people who answered \"Put on my own socks or tights\", hip, how many could put on their own socks, stockings or tights easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Put on my own socks or tights\", hip, how many could put on their own socks, stockings or tights with little or no difficulty"
  },
  "hip-socks-can": {
   "value": 40616,
   "text": "40,616",
-  "how": "People who could put on their own socks, stockings or tights easily or with a little difficulty"
+  "how": "People who could put on their own socks, stockings or tights with little or no difficulty"
  },
  "hip-socks-people": {
   "value": 55383,
@@ -862,12 +862,12 @@
  "hip-shop-everyone": {
   "value": 79,
   "text": "79 of 100",
-  "how": "Of 100 people who answered \"Do my own shopping\", hip, how many could do the household shopping on their own easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Do my own shopping\", hip, how many could do the household shopping on their own with little or no difficulty"
  },
  "hip-shop-can": {
   "value": 43959,
   "text": "43,959",
-  "how": "People who could do the household shopping on their own easily or with a little difficulty"
+  "how": "People who could do the household shopping on their own with little or no difficulty"
  },
  "hip-shop-people": {
   "value": 55358,
@@ -882,12 +882,12 @@
  "hip-stairs-everyone": {
   "value": 80,
   "text": "80 of 100",
-  "how": "Of 100 people who answered \"Climb a flight of stairs\", hip, how many could climb a flight of stairs easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Climb a flight of stairs\", hip, how many could climb a flight of stairs with little or no difficulty"
  },
  "hip-stairs-can": {
   "value": 44429,
   "text": "44,429",
-  "how": "People who could climb a flight of stairs easily or with a little difficulty"
+  "how": "People who could climb a flight of stairs with little or no difficulty"
  },
  "hip-stairs-people": {
   "value": 55346,
@@ -932,12 +932,12 @@
  "hip-again-everyone": {
   "value": 2,
   "text": "2 of 100",
-  "how": "Of 100 people who answered \"Needing another operation on the same hip\", hip, how many had had another operation on the same hip"
+  "how": "Of 100 people who answered \"Needing another operation on the same hip\", hip, how many had already had another operation on the same hip"
  },
  "hip-again-can": {
   "value": 1018,
   "text": "1,018",
-  "how": "People who had had another operation on the same hip"
+  "how": "People who had already had another operation on the same hip"
  },
  "hip-again-people": {
   "value": 54981,
@@ -1170,8 +1170,8 @@
   "how": "Files that all desks and regions publish, without their web pages"
  },
  "bytes-published": {
-  "value": 9493053,
-  "text": "9.5 MB",
+  "value": 9580182,
+  "text": "9.6 MB",
   "how": "Size of these files together"
  },
  "bytes-desk": {

@@ -77,7 +77,7 @@ export function paper(world) {
     assert.ok(share > .99, `the picture has ${Math.round(100 * share)} per cent of the width`);
     // Shapes of people who are not counted have a few colours of the ground, and clothes have many.
     assert.ok(colours > 50, `the picture has ${colours} colours, so nobody is in it`);
-    assert.match(await textOf(page, "main"), /^\d+ of 100 people like you had knee pain in bed on no more than one or two nights/);
+    assert.match(await textOf(page, "main"), /^\d+ of 100 people like you had no knee pain in bed at night, or only on one or two nights/);
     // The picture goes when the printer has it.
     await page.evaluate(() => dispatchEvent(new Event("afterprint")));
     assert.equal(await page.locator(".stand canvas").count(), 0);

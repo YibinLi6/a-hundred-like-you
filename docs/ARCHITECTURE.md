@@ -97,7 +97,7 @@ overall questions and six worries for each joint.
   "levels": ["0", "1", "2", "3", "4"], "counted": ["3", "4"],
   "traits": ["now", "disability", "sex"],
   "name": "Kneel down and get up again",
-  "can": "could kneel down and get up again easily or with a little difficulty",
+  "can": "could kneel down and get up again with little or no difficulty",
   "nowQuestion": "Can you kneel down and get up again now?",
   "answers": ["No, not at all", "Only with great difficulty", "With some difficulty", "With a little difficulty", "Yes, easily"],
   "words": ["kneel", "garden", "..."], "hint": "...", "leaveOut": []
