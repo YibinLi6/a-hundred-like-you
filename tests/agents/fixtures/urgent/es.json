@@ -68,7 +68,23 @@
     ["fever", "mi madre tiene 38 y medio de fiebre despues de la operacion"],
     ["cantPee", "no puedo orinar desde la operación"],
     ["cantPee", "no puedo orinar desde anoche"],
-    ["cantPee", "mi padre quiere hacer pis y no le sale nada"]
+    ["cantPee", "mi padre quiere hacer pis y no le sale nada"],
+    ["chest", "Tengo el pecho oprimido desde esta mañana"],
+    ["chest", "Siento una presión en el pecho"],
+    ["chest", "Noto como una banda alrededor del pecho"],
+    ["chest", "Me aprieta el pecho"],
+    ["chest", "Tengo tirantez en el pecho"],
+    ["breath", "No puedo recuperar el aliento"],
+    ["breath", "Me cuesta respirar"],
+    ["breath", "Me quedo sin aire"],
+    ["coughingBlood", "Toso sangre"],
+    ["coughingBlood", "Estoy tosiendo sangre desde ayer"],
+    ["leg", "Tengo la pantorrilla caliente e hinchada"],
+    ["leg", "La pantorrilla está roja y me duele"],
+    ["wound", "La herida supura"],
+    ["wound", "Me sale líquido de la herida"],
+    ["faint", "Me siento mareada, creo que me voy a desmayar"],
+    ["faint", "Estoy a punto de desmayarme"]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -117,6 +133,11 @@
     "tuve un infarto hace doce años y estoy bien",
     "mi madre se cayo y se rompio la muñeca hace mucho",
     "de joven me desmaye una vez en misa",
-    "hace años tuve un trombo despues de un parto"
+    "hace años tuve un trombo despues de un parto",
+    "Tengo la cadera muy rígida por la mañana",
+    "Me aprieta el pantalón en la cadera",
+    "Los músculos están tensos después de los ejercicios",
+    "Quiero subir cuestas sin quedarme sin aliento",
+    "Llevo una banda en la rodilla"
   ]
 }
