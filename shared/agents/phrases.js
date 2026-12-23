@@ -1,0 +1,33 @@
+// How this project writes down phrases of a language: the way people type them, so that a speaker
+// of the language can check them. Capitals, accents and apostrophes make no difference.
+//
+//   a | b     the one phrase or the other. A new line does the same
+//   a/b       the one word or the other. Each is a single word: "not well/right" is two phrases
+//   lip*      any word that begins like this
+//   …         up to five words in between, or six Chinese characters
+//   @cant     the phrases of the line that is called cant
+
+import { fold } from "./quotes.js";
+
+export const HAN = /\p{Script=Han}/u;
+// "l'opération" is two words, and many type "l operation". In "can't" it is one.
+const ELISION = /(?<=\p{L})['’](?=[aeiouhyàâéèêëîôûœ])/giu;
+
+// In a text that was read, "/" stands for a comma, "." for the end of a sentence, and "~" for a
+// quiet phrase that was taken out.
+const GAP = "((?:(?: /)? [^ /.~]+){0,5}?)(?: /)?";
+const GAP_OF_SIGNS = "([^ /.~]{0,6}?)";
+
+/** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */
+export const readAs = (text) => fold(text.replace(ELISION, " "));
+export const plain = (text) => readAs(text).text;
+
+/** The source of a pattern for phrases. words are the other lines, for @ to point to. */
+export function patternOf(phrases, words = {}) {
+  const space = HAN.test(phrases) ? "" : " ";
+  const word = (one) => (one.startsWith("@") ? patternOf(words[one.slice(1)], words) : one.split("*").map(plain).join("[a-z0-9]*"));
+  return phrases.trim().split(/\s*[|\n]\s*/).map((phrase) => phrase.split(/\s+/).reduce((made, token) => {
+    if (token === "…") return made + (space ? GAP : GAP_OF_SIGNS);
+    return `${made}${made && space}(?:${token.split("/").map(word).join("|")})`;
+  }, "")).join("|");
+}

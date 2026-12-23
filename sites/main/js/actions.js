@@ -75,7 +75,7 @@ export function visitActions(visit, { isCalm = () => false } = {}) {
     execute: ({ emergency, ...proposal }) => {
       // urgent.js knows many signs, and the goal finder reads every message anyway. If it sees one
       // more, the page says whom to call. Small models see too many: a plain goal goes first.
-      if (emergency === "yes" && !isCalm() && !findsGoals(visit)) return { ok: true, report: say().helpNow };
+      if (emergency === "yes" && !isCalm() && !findsGoals(visit, { onlyStrong: true })) return { ok: true, report: say().helpNow };
       const before = new Set(visit.goals.map((goal) => goal.id));
       const { accepted, refused, fellBack } = visit.propose(proposal);
       const problems = refused.map(({ quote, why }) => ({ quote, why }));
@@ -128,8 +128,8 @@ export function visitActions(visit, { isCalm = () => false } = {}) {
         source: text("The start of the line it comes from, such as g1 or E07.", { maxLength: 60 }),
       }, ["ask", "source"]), "One for each line of the list.", 12),
     }),
-    execute: (sheet) => {
-      const { accepted, refused } = visit.writeSheet(sheet);
+    execute: async (sheet) => {
+      const { accepted, refused } = await visit.writeSheet(sheet);
       if (!accepted.length) return { ok: false, refused, next: `Try once more. Sources you can use: ${visit.material().map(({ id }) => id).join(", ") || "none yet"}.` };
       visit.go("sheet");
       return { ok: true, refused, report: say().sheetReady };
@@ -142,14 +142,19 @@ export function visitActions(visit, { isCalm = () => false } = {}) {
 /**
  * The question an agent means by an id, a goal or a few words: { id }. When nobody was asked
  * about it: { id: null, closest }. When it says nothing, the visitor's words or the question on
- * stage decide.
+ * stage decide. Asked about socks, a small model showed the shopping: so when the visitor names
+ * something else, their words count.
  */
 export function questionMeant(visit, raw) {
   const words = String(raw ?? "").trim().replace(/^\[|\]$/g, "");
   const goal = visit.goals.find((one) => one.id === words.toLowerCase());
-  if (goal) return { id: goal.question, closest: goal.closest[0] };
-  const { question } = readReference(words) ?? {};
-  if (question && visit.questions.has(question)) return { id: question };
+  const id = goal?.question ?? readReference(words)?.question;
+  if (visit.questions.has(id)) {
+    const { asked } = visit.finder.readRequest(latestWords(visit), visit.joint ?? undefined);
+    const isWanted = (one) => visit.goals.some(({ question, state }) => question === one && state !== "dropped");
+    return { id: !asked.length || asked.includes(id) ? id : asked.find(isWanted) ?? asked[0] };
+  }
+  if (goal) return { id: null, closest: goal.closest[0] };
   for (const text of [words, latestWords(visit)]) {
     const { asked, unasked } = visit.finder.readRequest(text, visit.joint ?? undefined);
     if (asked.length) return { id: asked[0] };

@@ -5,7 +5,7 @@ h2 { margin: 0 0 .6rem; font-size: 1.15rem; }
 main { display: grid; gap: 1.5rem; }
 section { border-top: 3px solid #1b1b1b; padding-top: .8rem; min-width: 0; }
 form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
-label { display: grid; gap: .2rem; }
+label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; max-width: 100%; }
 #ask label, #ask textarea { width: 100%; }
 input, select, textarea, button { font: inherit; padding: .45rem .7rem; border: 2px solid #1b1b1b; border-radius: 0; background: #fff; color: inherit; }
 button { background: #1b1b1b; color: #fbf6e9; cursor: pointer; }
@@ -18,4 +18,5 @@ button[aria-pressed="false"], button[type="button"] { background: transparent; c
 ul, ol { padding-left: 1.3rem; }
 li { margin: .4rem 0; overflow-wrap: anywhere; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
-fieldset { border: 0; padding: 0; margin: .8rem 0; }
+fieldset { border: 0; padding: 0; margin: .8rem 0; min-width: 0; }
+select, input { max-width: 100%; }

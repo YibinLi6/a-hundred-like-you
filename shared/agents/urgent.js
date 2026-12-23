@@ -6,34 +6,20 @@
 // petto" has no word that only Italian has. A file that doesn't come never holds up the message:
 // the page shows the numbers to call anyway, and the guide knows them too.
 
+import { LanguageFiles } from "./language-files.js";
 import { languagesOf } from "./language.js";
 import en from "./urgent/en.js";
 import { Reading, sentencesIn } from "./urgent/reading.js";
 import { SIGNS } from "./urgent/signs.js";
 
+const PHRASES = new LanguageFiles(en, (lang) => import(`./urgent/${lang}.js`), (lang) => `The words for urgent signs in "${lang}" did not load, so this message was not checked for them.`);
 const ENGLISH = { lang: "en", ...en };
-const OTHERS = ["es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
-const PATIENCE = 3000; // ms to wait for a file
 const HELPLINES = [{ name: "Samaritans", call: "116 123" }, { name: "NHS 111, mental health option", call: "111" }];
-
-async function fileOf(lang) {
-  let timer;
-  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("it took too long")), PATIENCE); });
-  try {
-    const { default: language } = await Promise.race([import(`./urgent/${lang}.js`), late]);
-    return { lang, ...language };
-  } catch (error) {
-    console.warn(`The words for urgent signs in "${lang}" did not load, so this message was not checked for them. ${error.message}`);
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 async function otherLanguagesFor(text) {
   const likely = languagesOf(text);
-  const files = await Promise.all(OTHERS.filter((lang) => !likely.length || likely.includes(lang)).map(fileOf));
-  return files.filter(Boolean);
+  await PHRASES.learn(likely.length ? likely : undefined);
+  return PHRASES.codes.filter((lang) => lang !== "en" && (!likely.length || likely.includes(lang))).map((lang) => ({ lang, ...PHRASES.get(lang) }));
 }
 
 const isInTwo = (when) => when.includes(" "); // it may take two sentences to say

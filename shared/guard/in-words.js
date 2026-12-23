@@ -1,0 +1,98 @@
+// Finds a share that is said in words: "half of them", "most can kneel", "two thirds", "all
+// patients sleep better", "9 could climb stairs". "Half of the joint" and "a third question" are none.
+// It finds claims about risk as well: "there is no risk", "it is safe".
+
+import { languagesOf } from "../agents/language.js";
+import { HAN, patternOf, readAs } from "../agents/phrases.js";
+import { CLAIMS } from "./claims.js";
+import { NUMBER_WORDS } from "./number-words.js";
+
+const CLAUSE = /[^.!?…。！？,，;；:：()\n]+/gu;
+const SMALL_NUMBERS = `[02-9]|10|zero|cero|${[...NUMBER_WORDS].filter(([, value]) => value > 1 && value <= 10).map(([word]) => readAs(word).text).filter((word) => word !== "on").join("|")}`;
+const OR = "(?:or|to|and|o|a|y|ou|et|oder|bis|und|e|i|lub|albo|do|sau|la|si|ya da|veya)"; // "8 or 9 of them"
+// "The two can kneel together", "at 9 it goes on", "card 2 says". Several languages at once: they only keep the guard quiet.
+const NOT_COUNTED = "the|these|those|both|all|your|other|last|first|next|question|goal|step|card|page|number|at|by|until|after|before|since|to|from|las|los|estas|estos|les|ces|vos|die|diese|beide|um|le|gli|queste|questi|alle|as|os|estes|te|obie|oba|cele|cei|aceste|bu";
+// All hundred of a hundred. After one of these words it is the group a figure is out of.
+const A_HUNDRED = "(?:(?:all|every|todas|todos|toutes|tous|alle|tutte|tutti|wszystkie|wszyscy|toate|toti) )?(?:(?:a|one) )?(?:hundred|100|hundert|cien|cento|sto|yuz)";
+const GROUP_BEFORE = "of|every|each|in|per|the|among|from|for|de|cada|entre|sobre|sur|parmi|les|von|unter|aus|auf|je|pro|su|ogni|tra|em|na|kazde|z|sposrod|din|fiecare|dintre|la|her|van|op";
+// At the end it says how much somebody wants something: "what you miss most".
+const MOST_OF_ALL = /(?<!(?:^| )(?:for|by|among|to|with|in|from|and|but|than)) most$/;
+const hide = (words, ...groups) => (groups.at(-1)?.kept ? words : "~".repeat(words.length));
+
+function rulesOf(words) {
+  const gap = HAN.test(words.share) ? "" : " ";
+  const line = (name) => (words[name] ? `(?:${patternOf(words[name], words)})` : "(?!)");
+  const whole = (source) => new RegExp(gap ? `(?<=^| )(?:${source})(?= |$)` : source, "gu");
+  const some = (names, most) => `(?:(?:${names.map(line).join("|")})${gap}){0,${most}}`;
+  const any = (...names) => `(?:${names.map(line).join("|")})`;
+  const numbers = (few) => `(?<!(?:^| )(?:${NOT_COUNTED}) )(?<made>(?:(?:${few}) (?:${OR} )?)?(?:${few}))`;
+  const number = gap ? numbers(SMALL_NUMBERS) : "(?<![\\p{Nd}〇零一二三四五六七八九十百千])(?<made>[02-9二三四五六七八九十两兩][个個位名]人?|[02-9二三四五六七八九十两兩]人)";
+  const hundred = gap ? `(?<!(?:^| )(?:${GROUP_BEFORE}) )(?<made>${A_HUNDRED})` : "(?<made>(?:100|一百)[个個位名]?人)";
+  // Whom it is about: "of them", "women like you", "of the other patients".
+  const whom = `${some(["of"], 3)}${any("them", "people")}${gap}`;
+  const canDo = `${line("can")}(?:${gap}${line("small")}){0,3}(?:${gap}${line("again")}|(?= *$))`;
+  const between = gap ? "(?: [^ /~]+){0,3}? " : "[^/~]{0,6}?";
+  const quiet = [whole(`(?<kept>${line("loud")})|${line("quiet")}|${line("share")}${gap}${some(["of"], 3)}${line("thing")}`)];
+  return {
+    quiet,
+    without: (read) => [MOST_OF_ALL, ...quiet].reduce((left, words) => left.replace(words, hide), read),
+    alike: whole(line("alike")),
+    story: whole(`(?<made>${line("story")})`),
+    source: whole(`(?<made>${line("source")})`),
+    danger: whole(`(?<made>${line("danger")})`),
+    talk: whole(line("talk")),
+    risk: whole(`(?<made>${line("risk")})`),
+    often: [
+      `(?<made>${any("people", "others")}${between}${any("usually", "ever")})${gap}${some(["small"], 3)}${any("can", "again", "fare")}`,
+      `(?<made>${any("people", "others")}${gap}${some(["small"], 3)}${any("can", "again", "fare")}${gap}${some(["small"], 2)}${line("usually")})`,
+      `(?<made>${line("usually")}${between}${line("people")})${gap}${some(["small"], 3)}${any("can", "again", "fare")}`,
+      `(?<!(?:^| )(?:${line("you")}) )(?<made>${line("again")}${between}${line("usually")})`,
+    ].map(whole),
+    rules: [
+      `(?<made>${line("share")})`,
+      `(?<made>${line("few")}${gap}${line("them")})`,
+      `(?<made>${any("few", "many", "every")})${gap}(?:${whom})?${some(["small"], 3)}${any("can", "again", "fare")}`,
+      `(?<made>${line("all")})${gap}${some(["small", "can"], 4)}${any("again", "felt")}`,
+      `(?<made>${line("all")})${gap}${some(["small"], 3)}${canDo}`,
+      `${number}${gap}${whom}${some(["small"], 3)}${any("can", "again", "fare")}`,
+      ...(gap ? [`${numbers("1")} ${whom}${some(["small"], 3)}${any("can", "again", "fare")}`] : []), // "one of them" may be a card
+      `${number}${gap}${some(["small"], 2)}(?:${canDo}|${line("fare")})`,
+      `${hundred}${gap}(?:${whom})?${some(["small"], 3)}(?:${canDo}|${any("again", "fare")})`,
+    ].map(whole),
+  };
+}
+
+const made = {}; // a language's rules, once they were needed
+const rules = (code) => (made[code] ??= rulesOf(CLAIMS.get(code)));
+/**
+ * Those of the language a text is in, and English: small models slip into it. When the language
+ * isn't clear, all that are here. without(read) is a text that was read, without what is quiet.
+ */
+export function rulesFor(text) {
+  const known = CLAIMS.among(languagesOf(text));
+  if (!known.length) return CLAIMS.codes.map(rules);
+  const alike = known.includes("en") ? [] : known.map((code) => rules(code).alike);
+  const english = rules("en");
+  const without = (read) => alike.reduce((left, words) => left.replace(words, hide), english.without(read));
+  return [{ ...english, without }, ...known.filter((code) => code !== "en").map(rules)];
+}
+
+const AFTER_FIGURE = /[/⁄]\s*$/; // "12/100 can"
+
+/** Finds shares and claims about risk, whoever wrote them: [{ start, end, kind: "share" or "risk", key }]. */
+export function findShares(text) {
+  if (!/\p{L}/u.test(text)) return [];
+  const languages = rulesFor(text);
+  return [...text.matchAll(CLAUSE)].flatMap(({ 0: clause, index }) => {
+    const { text: read, at } = readAs(clause);
+    const isTalk = languages.some(({ talk }) => read.search(talk) >= 0);
+    return languages.flatMap(({ without, risk, often, rules }) => {
+      const loud = without(read);
+      const ways = isTalk ? rules : [...rules, ...often]; // "People often ask that" is no claim
+      const places = (way, kind) => [...loud.matchAll(way)].map(({ index: from, groups: { made } }) => ({
+        start: index + at[from], end: index + at[from + made.length - 1] + 1, kind, key: `${kind}:${made}`,
+      }));
+      return [...places(risk, "risk"), ...ways.flatMap((way) => places(way, "share"))].filter(({ start }) => !AFTER_FIGURE.test(text.slice(0, start)));
+    });
+  });
+}

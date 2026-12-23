@@ -4,22 +4,26 @@
 //   node tests/live/run.mjs --url http://127.0.0.1:8300/v1 --model qwen3.5-4b
 //
 //   --runs 5            how often each visit is played
-//   --set first         "first" (ten first messages), "screen" (what people say about a figure
-//                       on the screen), "whole" (whole visits) or "all"
+//   --set first         "first" (ten first messages), "page" (questions about the page itself),
+//                       "screen" (what people say about a figure on the screen), "whole" (whole
+//                       visits) or "all"
 //   --only text         only visits whose name contains the text
 //   --parallel 2        visits played at the same time
 //   --out file.json     writes every detail there
 //   --page address      uses a page that is being served already, such as
 //                       http://localhost:8100/dev/agents, instead of building one
 //   --real-cards        uses the desks' own cards instead of the sample cards
+//   --free              plays them on our free allowance: no key, and every call goes through
+//                       the relay in worker/, which this starts. At the end it runs out
 //
 // The model must run on this computer: no key is sent, and nothing leaves it.
 
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { openBrowser, openSites, ORIGINS } from "../agents/helpers/sites.mjs";
+import { openAllowance } from "./allowance.mjs";
 import { judge } from "./judge.mjs";
-import { FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
+import { ABOUT_THE_PAGE, FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -32,11 +36,13 @@ const { values: options } = parseArgs({
     out: { type: "string" },
     page: { type: "string" },
     "real-cards": { type: "boolean", default: false },
+    free: { type: "boolean", default: false },
   },
 });
 
 const HOSPITAL = "RTD"; // a desk that has enough people for every question
-const SETS = { first: FIRST_MESSAGES, screen: ON_SCREEN, whole: WHOLE_VISITS };
+const RELAY_PORT = 8284;
+const SETS = { first: FIRST_MESSAGES, page: ABOUT_THE_PAGE, screen: ON_SCREEN, whole: WHOLE_VISITS };
 const visits = (SETS[options.set] ?? Object.values(SETS).flat()).filter((visit) => visit.name.includes(options.only));
 
 /** Everything the judge needs to know about the visit. */
@@ -66,13 +72,14 @@ async function play(browser, address, visit) {
   try {
     await page.goto(address);
     await page.waitForFunction(() => document.body.dataset.ready === "yes", null, { timeout: 30_000 });
-    await page.evaluate(async ({ url, model, hospital }) => {
-      await window.dev.agents.keys.save({ provider: "local", address: url, model });
+    await page.evaluate(async ({ url, model, hospital, free }) => {
+      if (!free) await window.dev.agents.keys.save({ provider: "local", address: url, model });
+      if (free && window.dev.agents.mode !== "free") throw new Error("This page has no free allowance.");
       window.dev.agents.askVisitor = async ({ kind }) => {
         if (kind === "hospital") window.dev.visit.setHospital(hospital);
         return "allow";
       };
-    }, { url: options.url, model: options.model, hospital: visit.hospital ?? HOSPITAL });
+    }, { url: options.url, model: options.model, hospital: visit.hospital ?? HOSPITAL, free: options.free });
 
     for (const step of visit.steps) {
       if (step.keep) {
@@ -105,6 +112,26 @@ async function play(browser, address, visit) {
     await context.close();
   }
   return { visit: visit.name, steps, faults };
+}
+
+/** The allowance is used up in the middle of a visit: what the visitor reads, and what still works. */
+async function runOut(browser, address, allowance) {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.goto(address);
+    await page.waitForFunction(() => document.body.dataset.ready === "yes");
+    allowance.empty();
+    return await page.evaluate(async () => {
+      const { agents, visit } = window.dev;
+      const heard = [];
+      agents.on("relay", ({ state }) => heard.push(state));
+      const { text, byWords, error } = await agents.send("I want to kneel in my garden again. It is for a new knee.");
+      return { heard, text, byWords, error: error?.code, goals: visit.goals.map(({ question }) => question), mode: agents.mode };
+    });
+  } finally {
+    await context.close();
+  }
 }
 
 /** Runs a list of jobs, a few at a time, and keeps their order. */
@@ -155,7 +182,8 @@ function table(results) {
   return rows.map((row) => row.map((cell, column) => cell.padEnd(widths[column])).join("  ").trimEnd()).join("\n");
 }
 
-const sites = options.page ? null : await openSites({ sampleCards: !options["real-cards"] });
+const allowance = options.free && !options.page ? await openAllowance({ port: RELAY_PORT, origin: ORIGINS.main, modelUrl: options.url, model: options.model }) : null;
+const sites = options.page ? null : await openSites({ sampleCards: !options["real-cards"], relay: allowance?.address });
 const browser = await openBrowser();
 let code = 0;
 try {
@@ -168,6 +196,7 @@ try {
   const steps = results.flatMap((result) => result.steps);
   console.log(`\n${options.model}\n${table(results)}`);
   console.log(`\n${count(steps, (step) => step.ok)} of ${steps.length} steps went right. ${steps.reduce((sum, step) => sum + step.struck.length, 0)} invented figures were struck.`);
+  if (allowance) console.log("\nThe allowance is used up:", await runOut(browser, address, allowance));
   if (options.out) await writeFile(options.out, `${JSON.stringify({ model: options.model, when: new Date().toISOString(), runs: Number(options.runs), results }, null, 1)}\n`);
 } catch (error) {
   console.error(error);
@@ -175,5 +204,6 @@ try {
 } finally {
   await browser.close();
   await sites?.close();
+  await allowance?.close();
 }
 process.exit(code);

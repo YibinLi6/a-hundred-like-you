@@ -49,6 +49,10 @@ export default {
   noneReadable: "Acum nu se poate citi nicio cifră. Încercați din nou peste puțin timp.",
 
   helpNow: "Dacă cineva este în pericol acum, sunați la 999 (în afara Regatului Unit, la numărul dumneavoastră de urgență) sau la 111 dacă nu sunteți sigur. Dacă aveți nevoie să vorbiți cu cineva, sunați la Samaritans, 116 123, gratuit, zi și noapte.",
+  whatThisIs: "Pagina aceasta arată cum a fost pentru oameni din Anglia care au primit un șold sau un genunchi nou. Spuneți-mi ce ați vrea să puteți face din nou și vedeți câți din 100 de oameni ca dumneavoastră puteau.",
+  whereFrom: "În Anglia, NHS a pus aceleași întrebări înainte de prima proteză de șold sau de genunchi și la aproximativ șase luni după. NHS England publică răspunsurile fără nume, iar pagina aceasta le numără: operații din aprilie 2022 până în martie 2024.",
+  whoseIsIt: "Aceasta este o pagină independentă: nu este administrată de NHS și niciun spital nu a verificat-o. Numără răspunsurile pe care pacienții le-au dat NHS-ului.",
+  whoAmI: "Sunt o inteligență artificială, nu o persoană și nici medic. Vă pot arăta cum a fost pentru alții și vă pot ajuta să scrieți întrebările pentru chirurg.",
   whoSees: "Ce atingeți rămâne pe această pagină. Ce scrieți ajunge la AI-ul care vă răspunde, iar înainte să trimit ceva către alt site vă întreb.",
   nobodyCounted: "Nimeni nu a numărat asta aici. Chirurgul vă poate spune care este riscul pentru cineva cu sănătatea dumneavoastră.",
   notOurs: "Asta decideți dumneavoastră împreună cu chirurgul. Pagina aceasta arată doar cum a fost pentru alții.",
@@ -67,4 +71,8 @@ export default {
   thereAlready: "Este deja pe pagină.",
   tapFirst: "Răspundeți mai întâi la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile. Eu nu văd niciodată ce atingeți.",
   sheetReady: "Foaia dumneavoastră este pe pagină. Citiți-o, schimbați ce doriți și tipăriți-o.",
+
+  askGoal: "Ce ar putea face ca acest lucru să fie mai mult sau mai puțin probabil pentru mine?",
+  askHospital: "Cum a fost cu acest lucru pentru oamenii ca mine pe care i-ați operat aici?",
+  askNever: (quote) => `Am spus: ${quote}. Este realist pentru mine, și când?`,
 };

@@ -50,6 +50,10 @@ export default {
   noneReadable: "Şu anda hiçbir sayı okunamıyor. Lütfen biraz sonra yeniden deneyin.",
 
   helpNow: "Şu anda biri tehlikedeyse 999'u arayın (Birleşik Krallık dışında kendi acil numaranızı), emin değilseniz 111'i. Biriyle konuşmaya ihtiyacınız varsa Samaritans'ı 116 123'ten arayın, ücretsiz, gece gündüz.",
+  whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi yazın ve size benzeyen 100 kişiden kaçının bunu yapabildiğini görün.",
+  whereFrom: "İngiltere'de NHS, ilk kalça ya da diz protezinden önce ve yaklaşık altı ay sonra aynı soruları sordu. NHS England yanıtları isimsiz yayımlıyor, bu sayfa da onları sayıyor: Nisan 2022 ile Mart 2024 arasındaki ameliyatlar.",
+  whoseIsIt: "Bu bağımsız bir sayfa: onu NHS yönetmiyor ve hiçbir hastane denetlemedi. Hastaların NHS'ye verdiği yanıtları sayıyor.",
+  whoAmI: "Ben bir yapay zekâyım, insan ya da doktor değilim. Başkalarında nasıl olduğunu gösterebilir ve cerrahınıza soracağınız soruları yazmanıza yardım edebilirim.",
   whoSees: "Dokunduklarınız bu sayfada kalır. Yazdıklarınız size yanıt veren yapay zekâya gider ve başka bir siteye bir şey göndermeden önce size sorarım.",
   nobodyCounted: "Bunu burada kimse saymadı. Sizin sağlık durumunuzdaki biri için riski cerrahınız söyleyebilir.",
   notOurs: "Buna siz ve cerrahınız karar verirsiniz. Bu sayfa yalnızca başkalarında nasıl olduğunu gösterir.",
@@ -68,4 +72,8 @@ export default {
   thereAlready: "Bu zaten sayfada.",
   tapFirst: "Lütfen önce sayfadaki sizinle ilgili soruları dokunarak yanıtlayın. Neye dokunduğunuzu hiçbir zaman görmem.",
   sheetReady: "Soru kâğıdınız sayfada. Okuyun, istediğinizi değiştirin ve yazdırın.",
+
+  askGoal: "Benim durumumda bunu daha olası ya da daha az olası yapan ne olabilir?",
+  askHospital: "Burada ameliyat ettiğiniz, benim gibi kişilerde bu nasıl oldu?",
+  askNever: (quote) => `Şunu söyledim: ${quote}. Bu benim için gerçekçi mi, ne zaman?`,
 };

@@ -1,23 +1,25 @@
-// The phrases of a language are only fetched when somebody writes in it, and a file that does
-// not come never holds up a message. The steps build on each other, because a file that was
-// fetched once stays.
+// The words of a language are only fetched when somebody writes in it, and a file that does not
+// come never holds up a message. The steps build on each other, because a file that was fetched
+// once stays.
 
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { mock, test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
-const fetched = [];
+const fetched = []; // phrases for urgent signs
+const besides = []; // what the guard, the check for promises and the page itself need
 const broken = new Set();
 registerHooks({
   load(url, context, next) {
-    const lang = /\/urgent\/([a-z]{2})\.js$/.exec(url)?.[1];
+    const [, folder, lang] = /\/(urgent|claims|promises|languages)\/([a-z]{2})\.js$/.exec(url) ?? [];
     if (lang && broken.has(lang)) throw new Error("Failed to fetch dynamically imported module");
-    if (lang) fetched.push(lang);
+    if (lang) (folder === "urgent" ? fetched : besides).push(folder === "urgent" ? lang : `${folder}/${lang}`);
     return next(url, context);
   },
 });
 const newlyFetched = () => fetched.splice(0).sort();
+const andBesides = () => besides.splice(0).sort();
 
 const { urgentSign } = await load("shared/agents/urgent.js");
 const { Visit } = await load("sites/main/js/visit.js");
@@ -29,8 +31,9 @@ const newVisit = () => {
   return { visit, agents: new VisitAgents({ visit, base: "http://localhost/" }) };
 };
 
-test("the page's first load holds the English phrases only", () => {
+test("the page's first load holds the English words only, and none of the guard's", () => {
   assert.deepEqual(newlyFetched(), ["en"]);
+  assert.deepEqual(andBesides(), ["languages/en"]);
 });
 
 test("an English message fetches nothing more, with a sign and without", async () => {
@@ -44,6 +47,11 @@ test("a message in another language fetches that one", async () => {
   assert.deepEqual(newlyFetched(), ["es"]);
   assert.equal(await urgentSign("Ich möchte wieder im Garten knien können und nachts durchschlafen."), null);
   assert.deepEqual(newlyFetched(), ["de"]);
+});
+
+test("with the first message comes the guard, which reads that language as well", async () => {
+  await newVisit().agents.send("Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.");
+  assert.deepEqual([newlyFetched(), andBesides()], [[], ["claims/en", "claims/es", "promises/en", "promises/es"]]);
 });
 
 test("a file that does not come leaves a line in the console, and the message goes through", async () => {

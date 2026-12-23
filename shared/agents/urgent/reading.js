@@ -1,47 +1,20 @@
 // Finds the phrases of one language in what somebody typed. It knows when a phrase is denied,
-// asked about, or long past.
-//
-// The phrases are written the way people type them, so that a speaker of the language can check
-// them. Capitals, accents and apostrophes make no difference.
-//
-//   a | b     the one phrase or the other. A new line does the same
-//   a/b       the one word or the other. Each is a single word: "not well/right" is two phrases
-//   lip*      any word that begins like this
-//   …         up to five words in between, or six Chinese characters
-//   @cant     the phrases of the line that is called cant
+// asked about, or long past. phrases.js says how the phrases are written.
 //
 // Some lines have a job of their own: quiet (it only sounds like a sign), no, noAfter, turn (a
 // new thought starts), past, asks and maybe (it is a question or a fear).
 
-import { fold } from "../quotes.js";
+import { HAN, patternOf, plain } from "../phrases.js";
 
 const SENTENCE = /(?<=[.!?…])\s+|(?<=[。！？])|\n+/u;
 const CLAUSE = /[,;:()、，；：]+|\s[-–—]+\s|[–—]/u;
 const DENIED_WITHIN = 3; // words between "no" and what it is about. In Chinese it stands right before
 const DOUBTED_WITHIN = 4;
-const HAN = /\p{Script=Han}/u;
-// "l'opération" is two words, and many type "l operation". In "can't" it is one.
-const ELISION = /(?<=\p{L})['’](?=[aeiouhyàâéèêëîôûœ])/giu;
-
-// In a text that was read, "/" stands for a comma, "." for the end of a sentence, and "~" for a
-// quiet phrase that was taken out.
-const GAP = "((?:(?: /)? [^ /.~]+){0,5}?)(?: /)?";
-const GAP_OF_SIGNS = "([^ /.~]{0,6}?)";
 
 /** The sentences of a text, as they were typed. */
-export const sentencesIn = (text) => String(text ?? "").split(SENTENCE).filter((sentence) => fold(sentence).text);
+export const sentencesIn = (text) => String(text ?? "").split(SENTENCE).filter((sentence) => plain(sentence));
 
-const plain = (text) => fold(text.replace(ELISION, " ")).text;
 const readable = (sentence) => sentence.split(CLAUSE).map(plain).filter(Boolean).join(" / ");
-
-function patternOf(phrases, words) {
-  const space = HAN.test(phrases) ? "" : " ";
-  const word = (one) => (one.startsWith("@") ? patternOf(words[one.slice(1)], words) : one.split("*").map(plain).join("[a-z0-9]*"));
-  return phrases.trim().split(/\s*[|\n]\s*/).map((phrase) => phrase.split(/\s+/).reduce((made, token) => {
-    if (token === "…") return made + (space ? GAP : GAP_OF_SIGNS);
-    return `${made}${made && space}(?:${token.split("/").map(word).join("|")})`;
-  }, "")).join("|");
-}
 
 const made = new WeakMap(); // the patterns of a language, made when they are first needed
 

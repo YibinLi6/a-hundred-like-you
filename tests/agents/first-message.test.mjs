@@ -122,3 +122,12 @@ test("the visitor can stop while the page still looks for signs", async () => {
   assert.equal(turn.stopped, true);
   assert.equal(agents.busy, false);
 });
+
+test("after a reload the conversation goes on in the visitor's language", async () => {
+  const { agents, send } = newVisit();
+  await send("Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.");
+  await send("ok");
+  const later = newVisit().agents;
+  later.restore(structuredClone(agents.snapshot()));
+  assert.equal(later.language.code, "es");
+});
