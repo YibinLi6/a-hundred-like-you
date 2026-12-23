@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { FEWEST_PEOPLE } from "../../kit/lib/answer.js";
 import { gist } from "../../sites/main/kit/js/ask/gist.js";
 import { AGAIN, json } from "../../sites/main/kit/js/ask/json.js";
 import { whole } from "../../sites/main/kit/js/life/terminal.js";
@@ -36,7 +37,7 @@ test("the large words hold everything a reply says before its first figure", () 
   assert.deepEqual(gist(`${claim} That was counted from 10,068 people. Of everyone, it was 30 of 100. ${source}`), { text: claim, counted: true });
   assert.deepEqual(gist(`${closest} ${claim} That was counted from 10,068 people. ${source}`), { text: `${closest} ${claim}`, counted: true });
   const hip = "About six months after a new hip, 85 of 100 people could walk.";
-  assert.equal(gist(`${claim} ${hip} Not known here: whether it is the knee or the hip. It was 30 of 100 for women. ${source}`).text, `${claim} ${hip}`, "who has not said which joint gets both figures");
+  assert.equal(gist(`${claim} ${hip} Each of these was counted from at least 10,068 people. Not known here: whether it is the knee or the hip. ${source}`).text, `${claim} ${hip}`, "who has not said which joint gets both figures");
   assert.deepEqual(gist(`Only first operations on a hip or a knee are counted here. ${source}`), { text: "Only first operations on a hip or a knee are counted here.", counted: false });
 });
 
@@ -63,6 +64,11 @@ test("the seven steps are the seven commands of the kit's README", () => {
     if (step !== "compare") assert.ok(readme.includes(plain), `${plain} is not in kit/README.md any more`);
     assert.match(read("kit/desk.mjs"), new RegExp(`\\b${command.split(" ")[2]}\\b`));
   }
+});
+
+test("what the page calls safe to show is what the kit gives, and its README says the same", () => {
+  assert.match(read("sites/main/kit/js/life/steps.js"), new RegExp(`A figure about at least ${FEWEST_PEOPLE} people, with its likely range, is safe to show\\.`));
+  assert.match(read("kit/README.md"), new RegExp(`one figure for each question, if at least\\s+${FEWEST_PEOPLE} people answered it\\.`));
 });
 
 test("the second program that the page speaks of is there, and the kit's README says the same about it", () => {

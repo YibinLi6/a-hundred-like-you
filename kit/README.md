@@ -363,10 +363,22 @@ Normally a desk says nothing about itself. With `--own-figures`, `publish` also 
 | `of100` | How many of 100 gave one of the `counted` answers. |
 | `before` | How many of 100 of the same people could do it before treatment. It is only there if the question has a trait with that answer, such as `now`. |
 
-**Rounding does not make these numbers secret.** At a small desk, often only one or two exact results
+**What a real clinic can safely say about itself** is this: one figure for each question, if at least
+30 people answered it. Such a figure is about all of them together, so nobody can tell from it who said
+what. There is one exception. If all of them said the same, everybody knows what each one said. So look
+for 0 and 100 first. `publish` shows you the figures and writes nothing as long as you leave `--list`
+out. Put the likely range next to each figure, because with 30 people chance alone moves it a lot.
+`likelyRange` in `lib/answer.js` works it out.
+
+**Never publish counts of small groups**, such as drivers with both diabetes and glaucoma. Where only a
+few people are alike, somebody who knows one of them could find the rest of their answers. The hidden
+table is the place for such counts.
+
+**Rounding does not make a desk's figures secret.** At a small desk, often only one or two exact results
 fit them. And they say something about the others, too. When all other desks of a region give their
 figures, what is left of the exact totals shows roughly how the last desk did, even if that one said
 nothing. So use this only for answers that are public anyway, or if every desk of the region agrees.
+In a region with noise, `publish` refuses it, because such figures would undo the noise.
 
 ## The files
 

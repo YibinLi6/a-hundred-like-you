@@ -195,13 +195,15 @@ test("everything but the call works without a connection", { skip }, async (t) =
 test("the seven steps are tabs that work with the arrow keys", { skip }, async (t) => {
   const page = await open(t);
   await page.getByRole("tab", { name: "Keys" }).focus();
-  const seen = new Set();
+  const seen = new Set(), safe = [];
   for (let step = 0; step < 7; step += 1) {
     seen.add(await text(page, "command"));
+    if (await text(page, "safe")) safe.push(await page.evaluate(() => document.activeElement.textContent));
     assert.equal(await page.getByRole("tabpanel").getAttribute("aria-labelledby"), await page.evaluate(() => document.activeElement.id));
     await page.keyboard.press("ArrowRight");
   }
   assert.equal(seen.size, 7);
+  assert.deepEqual(safe, ["Publish"], "there it says what a clinic can show, and what not");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Keys", "back at the start");
 });
 

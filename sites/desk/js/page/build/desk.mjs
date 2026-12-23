@@ -11,7 +11,8 @@ import { waysPart } from "./ways.mjs";
 const JOINTS = ["knee", "hip"];
 const KINDS = { goal: null, overall: "How they felt about it", worry: "Problems people reported" };
 
-const OPEN = html`<p>Anyone can read what this desk publishes: <a href="own.json">its figures</a> and <a href="desk.json">its signed statement</a>, which names its hidden tables.</p>`;
+/** What anyone can read in this desk's folder. A desk with too few answers has no figures of its own. */
+const openTo = (speaks) => html`<p>Anyone can read what this desk publishes: ${speaks && html`<a href="own.json">its figures</a> and `}<a href="desk.json">its signed statement</a>, which names its hidden tables.${speaks && html` We add <a href="usual.json">what is usual</a> next to its figures.`}</p>`;
 
 const NO_VERDICT = "This is no ranking, and it says nothing about how good the care is. A difference can also come from who is operated on here, and from who answered.";
 
@@ -52,7 +53,7 @@ export function deskPage({ desk, region, catalogue, facts, all, main }) {
     joints: joints.map((joint) => jointPart({ joint, desk, catalogue, facts })),
     limits: limits({ desk, all, speaks, compared: speaks && !desk.usual.notCompared, facts, main }),
     last: speaks && ownDesk,
-    ways: waysPart({ facts, main, open: OPEN }),
+    ways: waysPart({ facts, main, open: openTo(speaks) }),
   };
 }
 
