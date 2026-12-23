@@ -17,11 +17,15 @@ const WORDS = {
     how_did_it_go: "The desk is looking for the question",
   },
 };
-/** For the question whether something may go to another website. */
+/** Whose website it is that this desk asks, by its kind. An address alone tells nobody that. */
+const WHOSE = { people: "our own website, where all desks count together" };
+/** For the question whether something may go there. */
 const REQUEST_WORDS = {
   title: "May this desk send this?",
   from: ["This desk", "on this page"],
+  to: ({ name, kind, host }) => [name, WHOSE[kind], host],
 };
+const ASKED_WORDS = { sites: { whose: ({ whose }) => WHOSE[whose] } };
 
 export async function openVoice() {
   const agents = await openDesk({ main: `${MAIN_PAGE}/` });
@@ -33,8 +37,8 @@ export async function openVoice() {
   let found = [], together = null;
   agents.on("shown", ({ questions: ids }) => { found = ids; });
   // The figure for everybody comes into view before the visitor is asked about the others.
-  agents.on("some", ({ plan, answer }) => {
-    if (answer) together = showTogether(answer, { left: plan.left, there: there(plan.ask.question.id) });
+  agents.on("some", ({ plan, answer, said }) => {
+    if (answer) together = showTogether(answer, { said, left: plan.left, there: there(plan.ask.question.id) });
     else goTo(here(plan.shown[0]));
   });
   mountRequest({ agents, words: REQUEST_WORDS });
@@ -42,6 +46,8 @@ export async function openVoice() {
   const guide = speak({
     agents,
     words: WORDS,
+    asked: ASKED_WORDS,
+    first: firstToAsk(figures),
     card(ref) {
       const question = ref.startsWith(`${code}:`) && questions.get(ref.slice(code.length + 1));
       // The desk's agent says the name of the question itself: "[RVR:knee-kneel] shows how ... went".
@@ -53,7 +59,11 @@ export async function openVoice() {
       together = null;
       // The guide has its new height a moment after its words. Until then it could cover the end.
       if (answer) setTimeout(() => answer.scrollIntoView({ block: "nearest" }), 100);
-      if (turn.some) return waysAfter(turn.some);
+      if (turn.some) {
+        // Whoever uses the keyboard goes on at the answer, or at what the bar offers instead of one.
+        if ([document.body, guide.element].includes(document.activeElement)) (answer ?? guide.element).focus({ preventScroll: true });
+        return waysAfter(turn.some);
+      }
       if (!first) return [];
       goTo(here(first));
       // Without an AI the words may fit two questions, for a knee and for a hip.
@@ -78,6 +88,12 @@ export async function openVoice() {
     }
   }
 }
+
+/**
+ * What to ask when one has no idea what to ask: about people that no desk can speak for alone. It is
+ * about kneeling, or about socks where only hips are operated on.
+ */
+const firstToAsk = (figures) => (figures["hip-socks"] && !figures["knee-kneel"] ? "How many people with a disability could put on their own socks?" : "How many women with a disability could kneel?");
 
 /** Shows a question, marked as the one it is about. */
 function goTo(id) {

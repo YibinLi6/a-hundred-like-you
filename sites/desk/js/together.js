@@ -58,16 +58,16 @@ const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * Everything about an answer, as sentences. `caption` is what the desk says, and the rest is for the
- * page. Who counted it and the figure come first in the caption, because its end is cut where there is
- * little room.
+ * page. Who counted it and the figure are its first sentence, because where there is little room only
+ * that one is shown.
  */
 export function sayTogether({ question, group, of100, others, people, range, everyone, next, desks, missing, isWider }) {
   const whom = (match) => describeGroup(question, { match });
   const rest = question.others.map(({ text }, i) => text.replace("{n}", others[i] || "fewer than 1 of 100").replace(/\.$/, ""));
   const counted = missing ? `The ${desks} desks that answered` : `All ${desks} desks`;
   return {
-    // Two sentences, because an agent's words are cut after them. "17 of 100 could" alone would sound as if the others could not.
-    caption: `${counted} together: ${some(of100)} of 100 ${whom(group)} ${[sayDid(question, group), ...rest.map(lower)].join("; ")}. They counted it because this desk asked, for about six months after a new ${question.joint}.`,
+    caption: [`${counted} together: ${some(of100)} of 100 ${whom(group)} ${sayDid(question, group)}`, capital(rest.map(lower).join("; ")),
+      `They counted it because this desk asked, for about six months after a new ${question.joint}`].map((one) => `${one}.`).join(" "),
     whom: capital(whom(group)),
     others: rest.map((one) => `${capital(one)}.`),
     counted: `${counted} counted this together from ${people.toLocaleString("en-GB")} people, because this one asked. With many more people the figure would most likely land between ${range[0]} and ${range[1]}.`,
