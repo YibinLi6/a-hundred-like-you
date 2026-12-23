@@ -53,6 +53,26 @@ async function count(catalogue, notCompared) {
   return { desks, all };
 }
 
+/**
+ * What stands in usual.json in a desk's folder. The desk's page is made from it, and the main page reads
+ * it, so that both show the same. It is not the desk's own and not signed by it: no desk knows what is
+ * usual elsewhere. So it names the epoch, and goes only with an own.json of the same one.
+ *
+ * :param epoch, figures: from the desk's own.json
+ * :param answers: what countUsual found for this desk
+ * :param formMatters: the ids of questions where a low figure here may come from the form
+ * :param notCompared: why this hospital is not compared with anything, in words for people, if it is not
+ * :return: for each question with a figure { usual, low, high, where, maybeTheForm? } as `figures`, or
+ *     none and the reason as `notCompared`. See besideChance for what they mean
+ */
+export function usualFile({ epoch, figures, answers, formMatters, notCompared }) {
+  const found = notCompared ? [] : Object.entries(figures).map(([id, { of100 }]) => {
+    const { usual, low, high, where } = answers[id].beside;
+    return [id, { usual, low, high, where, ...(formMatters.includes(id) && of100 < low && { maybeTheForm: true }) }];
+  });
+  return { format: "hundred-usual/1", epoch, ...(notCompared && { notCompared }), figures: Object.fromEntries(found) };
+}
+
 function addUp({ levels, counted: yes }, table, shares) {
   const sum = (worth) => table.reduce((all, people, cell) => all + people * worth(cell), 0);
   return { people: sum(() => 1), can: sum((cell) => Number(yes.includes(cell % levels.length))), usual: sum((cell) => shares[cell]) };

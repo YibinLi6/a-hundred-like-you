@@ -88,7 +88,7 @@ export function outcomeAction({ outcome, found = () => {}, share = false, mainPa
         const { name } = words.byId.get(id);
         if (figures[id]) return `[${code}:${id}] shows how "${name}" went for people operated on here.`;
         if (isLeftOut(id)) return `The answers to "${name}" from here are not used, because something seems to have gone wrong when they were recorded [${code}:${id}].`;
-        return `Too few people operated on here answered "${name}" to say something fair [${code}:${id}].`;
+        return `The records hold too few answers to "${name}" from here to say something fair [${code}:${id}].`;
       };
       const link = `${url}#${ids[0]}`;
       const where = `${ids.some((id) => figures[id]) ? "The figure is not sent, because it must not stand without what is usual and what chance can do. All of it" : "What people across England said"} is on the desk's page: [${hospital}, A Hundred Like You](${link}).`;

@@ -24,6 +24,7 @@ const PAGES = {
 /** Pages for single tests. The last two ask our desks: a site that is not ours, and our own main page. */
 const MORE = {
   "a hospital with wide ranges": ["desks-south-east", "/nt418/"],
+  "a small hospital with a note at the top": ["desks-south-west", "/rvj/"],
   "a hospital with a long word in its name": ["desks-south-east", "/rxq/"],
   "another site": ["stranger", "/"],
   "our main page": ["main", "/"],
@@ -147,27 +148,37 @@ for (const name of Object.keys(PAGES)) {
   });
 }
 
-test("figures that are too wide for one line stand below each other on a phone", FROM_RECORDS, async () => {
-  for (const viewport of [PHONE, NARROW]) await visit("a hospital with wide ranges", viewport, async (page) => {
-    assert.ok(await page.locator(".range", { hasText: "to 100" }).count(), "no range as wide as it can get");
-    assert.deepEqual(await page.evaluate(cutOff), []);
-  });
-});
+test("figures that are too wide for one line stand below each other", FROM_RECORDS, () => visit("a hospital with wide ranges", WIDE, async (page) => {
+  assert.ok(await page.locator(".range", { hasText: "to 100" }).count(), "no range as wide as it can get");
+  for (const width of [NARROW.width, PHONE.width, 740, 1000, 1100, 1240, WIDE.width]) {
+    await page.setViewportSize({ width, height: WIDE.height });
+    assert.deepEqual(await page.evaluate(cutOff), [], `${width} pixels wide`);
+  }
+}));
+
+test("words that go on below the hidden table keep to the margin", FROM_RECORDS, () => visit("a small hospital with a note at the top", WIDE, async (page) => {
+  const bottom = (selector) => page.locator(selector).evaluate((node) => node.getBoundingClientRect().bottom);
+  assert.ok(await bottom(".own-desk") > await bottom(".hidden-table") + 100, "they don't go on below it");
+  assert.deepEqual(await page.evaluate(cutOff), []);
+}));
 
 test("the longest word in a hospital's name has room on the smallest phone", FROM_RECORDS, () => visit("a hospital with a long word in its name", NARROW, async (page) => {
   assert.match(await page.locator("h1").textContent(), /Buckinghamshire/);
   assert.deepEqual(await page.evaluate(brokenWords), []);
 }));
 
-/** Runs in the page. Words that begin or end outside of it. The names on a map count, too: they show when somebody points at a patch. */
+/**
+ * Runs in the page. Words that come too near to the edge of the window or go past it. The names on a map
+ * count, too: they show when somebody points at a patch. Only a name in a picture may reach the edge.
+ */
 function cutOff() {
   const found = [], words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
   while (words.nextNode()) {
     const text = words.currentNode, node = text.parentElement;
     if (!text.data.trim() || !node.checkVisibility() || node.closest(".ears, .skip, script, style")) continue;
     range.selectNodeContents(text);
-    const { left, right } = range.getBoundingClientRect();
-    if (left < 0 || right > innerWidth) found.push(`${text.data.trim().slice(0, 40)}: ${Math.round(left)} to ${Math.round(right)}`);
+    const { left, right } = range.getBoundingClientRect(), room = node.closest(".hundred, .map") ? 0 : 16;
+    if (left < room || right > innerWidth - room) found.push(`${text.data.trim().slice(0, 40)}: ${Math.round(left)} to ${Math.round(right)}`);
   }
   return found;
 }
@@ -325,7 +336,7 @@ test("without scripts every word is there, and the choices still work", when, as
 });
 
 test("without scripts a hospital's page has its figures, and no words about a picture that isn't there", FROM_RECORDS, () => visit("a large hospital's desk", PHONE, async (page) => {
-  assert.match(await page.locator("#knee-kneel").innerText(), /\d+\s+of.100 here[\s\S]*About [\d,]+\speople answered here/);
+  assert.match(await page.locator("#knee-kneel").innerText(), /\d+\s+of.100 here[\s\S]*About [\d,]+\speople in the records answered this/);
   assert.equal(await page.locator("#guide:visible, .hundred:visible, .own-desk figcaption:visible").count(), 0);
   assert.ok(await page.locator(".own-desk p").first().isVisible());
 }, { javaScriptEnabled: false }));
@@ -450,13 +461,25 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
     const leftOut = await askHospital(page, ["desks-yorkshire", "/rcb/"], "the knee giving way");
     assert.match(leftOut.report, /are not used, because something seems to have gone wrong when they were recorded \[RCB:knee-giveway\]\. This is about the records\. It says nothing about care\. What people across England said is on the desk's page: /);
     const tooFew = await askHospital(page, PAGES["a desk with fewer than 30 people"], "kneeling");
-    assert.match(tooFew.report, /^Too few people operated on here answered "Kneel down and get up again" to say something fair \[NT445:knee-kneel\]\. What people across England said is on the desk's page: /);
+    assert.match(tooFew.report, /^The records hold too few answers to "Kneel down and get up again" from here to say something fair \[NT445:knee-kneel\]\. What people across England said is on the desk's page: /);
   });
   await visit("our main page", WIDE, async (page) => {
     const { report } = await askHospital(page, large, "kneeling");
     assert.equal(report, '[RVR:knee-kneel] shows how "Kneel down and get up again" went for people operated on here.', "our own page shows the figure, with all that belongs to it");
   });
 });
+
+test("our main page can read what is usual at a hospital, and has the words of that hospital's page for it", FROM_RECORDS, () => visit("our main page", WIDE, async (page) => {
+  const [region, place] = PAGES["a large hospital's desk"], address = `${sites.addresses[region]}${place}`;
+  const { range, label, sentence } = await page.evaluate(async (address) => {
+    const { sayChance } = await import(new URL("/count/say-chance.js", location.href).href);
+    const [{ questions }, own, usual] = await Promise.all(["/catalogue/catalogue.json", `${address}own.json`, `${address}usual.json`].map(async (file) => (await fetch(file)).json()));
+    return sayChance(questions.find(({ id }) => id === "knee-kneel"), own.figures["knee-kneel"].of100, usual.figures["knee-kneel"], 256);
+  }, address);
+  await page.goto(address);
+  const words = (await page.locator("#knee-kneel").textContent()).replace(/\s+/g, " ");
+  assert.ok(words.includes(`${range} ${label}`) && words.includes(sentence), `${words}\n${range} ${label}. ${sentence}`);
+}));
 
 test("without an AI the guide finds what the words are about", when, async () => {
   for (const [name, words, title] of [

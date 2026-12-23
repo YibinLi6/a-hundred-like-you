@@ -5,7 +5,7 @@ import { bound } from "../../../../recovery/js/page/build/words.mjs";
 import { cloth } from "./cloth.mjs";
 import { html } from "./html.mjs";
 import { ownDeskPart } from "./own-desk.mjs";
-import { everyonePart, questionsPart, RECORDS_ONLY, TOO_FEW } from "./question.mjs";
+import { everyonePart, questionsPart, TOO_FEW } from "./question.mjs";
 import { waysPart } from "./ways.mjs";
 
 const JOINTS = ["knee", "hip"];
@@ -13,7 +13,6 @@ const KINDS = { goal: null, overall: "How they felt about it", worry: "Problems 
 
 const OPEN = html`<p>Anyone can read what this desk publishes: <a href="own.json">its figures</a> and <a href="desk.json">its signed statement</a>, which names its hidden tables.</p>`;
 
-const TOLD = "told the NHS what they could do before the operation, and again about six months after.";
 const NO_VERDICT = "This is no ranking, and it says nothing about how good the care is. A difference can also come from who is operated on here, and from who answered.";
 
 const grouped = (number) => number.toLocaleString("en-GB");
@@ -28,14 +27,12 @@ export const inTheseYears = (facts) => `between ${facts["years-from"].text} and 
  * What the page of one desk shows, by the places in index.html.
  *
  * :param desk: an entry of data/desks.json, with the desk's own `figures`, its `statement`, the numbers
- *     of its hidden table for kneeling as `table`, what usual.mjs counted for it, and as `operated`
- *     the number of operations there, in the records or not
+ *     of its hidden table for kneeling as `table`, what usual.mjs counted for it, as `usual` what its
+ *     usual.json holds, and as `operated` the number of operations there, in the records or not
  * :param region: { name, desks }
  * :param all: how all figures of all desks lie next to what is usual, from usual.mjs
- * :param reason: why this hospital is not compared with anything, if it is not
- * :param formMatters: the ids of questions where a low figure here may come from the form
  */
-export function deskPage({ desk, region, catalogue, facts, all, reason, formMatters, main }) {
+export function deskPage({ desk, region, catalogue, facts, all, main }) {
   const { name, town } = desk;
   const title = name.toLowerCase().includes(town.toLowerCase()) ? name : `${name}, ${town}`;
   const joints = JOINTS.toSorted((a, b) => (peopleWith(b, desk) > 0) - (peopleWith(a, desk) > 0)); // its own figures first
@@ -52,8 +49,8 @@ export function deskPage({ desk, region, catalogue, facts, all, reason, formMatt
     cloth: cloth(desk.table, 18),
     // Where the hospital has no figures of its own, there is little else to say about it.
     first: !speaks && ownDesk,
-    joints: joints.map((joint) => jointPart({ joint, desk, catalogue, facts, reason, formMatters })),
-    limits: limits({ desk, all, speaks, compared: speaks && !reason, facts, main }),
+    joints: joints.map((joint) => jointPart({ joint, desk, catalogue, facts })),
+    limits: limits({ desk, all, speaks, compared: speaks && !desk.usual.notCompared, facts, main }),
     last: speaks && ownDesk,
     ways: waysPart({ facts, main, open: OPEN }),
   };
@@ -76,39 +73,45 @@ function limits({ desk, all, speaks, compared, facts, main }) {
   ];
 }
 
-/** How many people answered: the largest number behind any figure for the joint. */
+/** How many people the records hold: the largest number behind any figure for the joint. */
 export function peopleWith(joint, { figures }) {
   return Math.max(0, ...Object.entries(figures).filter(([id]) => id.startsWith(joint)).map(([, { people }]) => people));
 }
 
-/** Who answered, and when. The numbers of people lead to their answers. */
+/**
+ * Whose answers these are, out of how many operations. The numbers of people lead to their answers.
+ *
+ * More people answered than the records hold, because NHS England could not match every form with an
+ * operation. So this page says what the records hold, and nowhere how many people answered.
+ */
 function lead(desk, facts) {
   const [first, second] = JOINTS.map((joint) => ({ joint, people: peopleWith(joint, desk) })).filter(({ people }) => people > 0);
+  const outOf = `out of ${grouped(desk.operated)} new hips and knees here ${inTheseYears(facts)}.`;
   const said = first
-    ? html`<p class="t-lead">About <a href="#${first.joint}">${grouped(first.people)} people with a new ${first.joint}</a>${second && html` and <a href="#${second.joint}">${grouped(second.people)} with a new ${second.joint}</a>`} ${TOLD} That is out of ${grouped(desk.operated)} new hips and knees here ${inTheseYears(facts)}.</p>
+    ? html`<p class="t-lead">The records hold about <a href="#${first.joint}">${grouped(first.people)} people with a new ${first.joint}</a>${second && html` and <a href="#${second.joint}">${grouped(second.people)} with a new ${second.joint}</a>`}, ${outOf} They told the NHS what they could do before, and again about six months after.</p>
     <p class="t-lead">${NO_VERDICT}</p>`
-    : html`<p class="t-lead">People operated on ${inTheseYears(facts)} ${TOLD}</p>
-    <p class="t-lead">From this hospital, fewer than 30 people with a new knee and fewer than 30 with a new hip answered. ${TOO_FEW}</p>`;
+    : html`<p class="t-lead">People operated on here told the NHS what they could do before the operation, and again about six months after.</p>
+    <p class="t-lead">The records hold fewer than 30 people with a new knee and fewer than 30 with a new hip, ${outOf} ${TOO_FEW}</p>`;
   return html`${said}
     ${desk.note && html`<p>${desk.note}</p>`}`;
 }
 
-function jointPart({ joint, desk, catalogue, facts, reason, formMatters }) {
+function jointPart({ joint, desk, catalogue, facts }) {
   const questions = catalogue.questions.filter((question) => question.joint === joint);
   const of = (kind) => questions.filter((question) => question.kind === kind);
   if (peopleWith(joint, desk) === 0) {
     const alone = Object.keys(desk.figures).length > 0; // else the page has said so at the top
     return html`<section class="joint" id="${joint}" aria-labelledby="${joint}-title">
   <h2 class="t-head" id="${joint}-title" tabindex="-1">After a new ${joint}, across England</h2>
-  ${alone && html`<p class="t-lead">Fewer than 30 people with a new ${joint} answered here. ${TOO_FEW}</p>`}
+  ${alone && html`<p class="t-lead">The records hold fewer than 30 people with a new ${joint} from here. ${TOO_FEW}</p>`}
   <div class="everyone">${of("goal").map((question) => everyonePart({ question, facts }))}</div>
 </section>`;
   }
   return html`<section class="joint" id="${joint}" aria-labelledby="${joint}-title">
   <h2 class="t-head" id="${joint}-title" tabindex="-1">After a new ${joint}</h2>
-  ${reason && html`<p>For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}</p>`}
+  ${desk.usual.notCompared && html`<p>${desk.usual.notCompared}</p>`}
   ${Object.entries(KINDS).map(([kind, title]) => html`
     ${title && html`<h3 class="t-head">${title}</h3>`}
-    ${questionsPart({ questions: of(kind), desk, facts, formMatters, heading: title ? "h4" : "h3" })}`)}
+    ${questionsPart({ questions: of(kind), desk, facts, heading: title ? "h4" : "h3" })}`)}
 </section>`;
 }
