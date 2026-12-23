@@ -445,19 +445,40 @@ test("our own main page gets the references, because it shows the cards itself",
   await visit("our main page", WIDE, async (page) => {
     for (const [site, name, ref] of [["recovery", "first_weeks", "H21"], ["evidence", "find_evidence", "E01"]]) {
       const { report, cards } = await page.evaluate(askDesk, [`${sites.addresses[site]}/`, name, { joint: "knee", about: "kneeling" }]);
-      assert.ok(report.includes(`[${ref}]`) && cards.some(({ reference }) => reference === `[${ref}]`), report);
+      assert.ok(report.includes(`[${ref}]`) && cards.some(({ reference, reply }) => reference === `[${ref}]` && !reply), report);
     }
   });
 });
 
+// Where no card is about something, the search may still name the closest ones.
+test("another site hears that there is no card on something whenever our own main page does", FROM_RECORDS, async () => {
+  const requests = [["recovery", "first_weeks"], ["evidence", "find_evidence"]].flatMap(([site, name]) => ["kneeling", "dancing", "zebra"].map((about) => [`${sites.addresses[site]}/`, name, { joint: "knee", about }]));
+  const askAll = (from) => visit(from, WIDE, async (page) => {
+    const answers = [];
+    for (const request of requests) answers.push(await page.evaluate(askDesk, request));
+    return answers;
+  });
+  const ours = await askAll("our main page"), theirs = await askAll("another site"), isNone = (words) => words.startsWith("There is no card on this.");
+  requests.forEach((request, i) => {
+    const { replies = [theirs[i].report] } = theirs[i];
+    assert.ok(replies.length > 0 && replies.every((reply) => isNone(reply) === isNone(ours[i].report)), `${JSON.stringify(request)}\n${ours[i].report}\n${replies.join("\n")}`);
+  });
+});
+
+const askHospital = (page, [region, place], about) => page.evaluate(askDesk, [`${sites.addresses[region]}${place}`, "how_did_it_go", { joint: "knee", about }]);
+
 test("a hospital's desk sends no figure, and tells other sites why and where it stands", FROM_RECORDS, async () => {
-  const askHospital = (page, [region, place], about) => page.evaluate(askDesk, [`${sites.addresses[region]}${place}`, "how_did_it_go", { joint: "knee", about }]);
   const large = PAGES["a large hospital's desk"], address = `${sites.addresses[large[0]]}${large[1]}`;
   await visit("another site", WIDE, async (page) => {
     const { report } = await askHospital(page, large, "kneeling");
-    assert.match(report, /^\[RVR:knee-kneel\] shows how "Kneel down and get up again" went for people operated on here\. The figure is not sent, because it must not stand without what is usual and what chance can do\. All of it is on the desk's page: \[[^\]]+, A Hundred Like You\]\(/);
+    assert.match(report, /^This desk can show how many people operated on here could kneel down and get up again easily or with a little difficulty \[RVR:knee-kneel\]\. It sends no number, because that must not stand without what is usual and what chance can do\. All of it is on the desk's page: \[[^\]]+, A Hundred Like You\]\(/);
     assert.ok(report.endsWith(`(${address}#knee-kneel).`), report);
     assert.doesNotMatch(report, /\d+ (of|out of) 100/);
+    const overall = await askHospital(page, large, "How did it go for people here?");
+    assert.match(overall.report, /\[RVR:knee-better\]\..*\[RVR:knee-result\]\. It sends no number, .* It says nothing about how good the care is\.$/);
+    const { report: singing } = await askHospital(page, large, "singing in a choir");
+    assert.match(singing, /^Nobody was asked about this\. What people operated on here were asked is on the desk's page: \[/);
+    assert.ok(singing.endsWith(`(${address}).`), singing);
     const leftOut = await askHospital(page, ["desks-yorkshire", "/rcb/"], "the knee giving way");
     assert.match(leftOut.report, /are not used, because something seems to have gone wrong when they were recorded \[RCB:knee-giveway\]\. This is about the records\. It says nothing about care\. What people across England said is on the desk's page: /);
     const tooFew = await askHospital(page, PAGES["a desk with fewer than 30 people"], "kneeling");
@@ -468,6 +489,42 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
     assert.equal(report, '[RVR:knee-kneel] shows how "Kneel down and get up again" went for people operated on here.', "our own page shows the figure, with all that belongs to it");
   });
 });
+
+// "Feel much better overall: 81 of 100" would be such an answer. Our page promises to give none.
+test("asked whether the hospital is any good, no desk answers with a figure", FROM_RECORDS, async () => {
+  const large = PAGES["a large hospital's desk"], cannotSay = "This desk can't say that. It has what people answered, and a difference can also come from who is operated on here, and from who answered.";
+  for (const asking of ["another site", "our main page"]) await visit(asking, WIDE, async (page) => {
+    for (const about of ["Is this hospital any good?", "Are its surgeons better than others?"]) assert.equal((await askHospital(page, large, about)).report, cannotSay, about);
+    assert.match((await askHospital(page, large, "How good were the results for people at this hospital?")).report, /\[RVR:knee-better\]/);
+  });
+  const hear = (page, words) => page.locator(".caption", { hasText: words }).waitFor();
+  await visit("a large hospital's desk", WIDE, async (page) => {
+    await ask(page, "Is this hospital any good?");
+    await hear(page, "Nobody was asked about this.");
+    await setUpAnAi(page, cannotSay); // As its instructions say, it looks nothing up.
+    await ask(page, "Is this hospital any good?");
+    await hear(page, /This desk can.t say that\./);
+    assert.equal(await page.evaluate(() => location.hash), "", "it leads to no figure");
+  });
+});
+
+/** Sets up an AI on this computer that says the same to everything. */
+async function setUpAnAi(page, says) {
+  const address = "http://127.0.0.1:59999", headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+  await page.route(`${address}/**`, (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    if (route.request().url().endsWith("/models")) return route.fulfill({ headers, json: { data: [{ id: "a-model" }] } });
+    if (!route.request().url().endsWith("/chat/completions")) return route.fulfill({ headers, json: {} });
+    const choice = (part, finish_reason) => ({ choices: [{ index: 0, [part]: { role: "assistant", content: says }, finish_reason }] });
+    if (!route.request().postDataJSON().stream) return route.fulfill({ headers, json: choice("message", "stop") });
+    return route.fulfill({ headers, contentType: "text/event-stream", body: `data: ${JSON.stringify(choice("delta", "stop"))}\n\ndata: [DONE]\n\n` });
+  });
+  await page.click("#ai");
+  await page.fill("[name=address]", `${address}/v1`);
+  await page.getByRole("button", { name: "Show its models" }).click();
+  await page.getByRole("button", { name: "a-model" }).click();
+  await page.locator("#ai", { hasText: /guide: on/ }).waitFor();
+}
 
 test("our main page can read what is usual at a hospital, and has the words of that hospital's page for it", FROM_RECORDS, () => visit("our main page", WIDE, async (page) => {
   const [region, place] = PAGES["a large hospital's desk"], address = `${sites.addresses[region]}${place}`;
