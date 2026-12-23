@@ -1,0 +1,17 @@
+A Hundred Like You
+Copyright 2026 the authors of A Hundred Like You
+
+Licensed under the Apache License, Version 2.0. See the file LICENSE.
+
+This work includes
+
+- the browser runtime and the scripts of the Open Agentic Web (vendor/skills/agentify-website) and
+  its site check (vendor/conformance), by Cognizant AI Labs, unmodified, Apache License 2.0.
+  https://github.com/cognizant-ai-labs/agentic-web, at the commit named in vendor/COMMIT
+
+- the typefaces Jost and Atkinson Hyperlegible, under the SIL Open Font License 1.1. Their licences
+  are next to the font files, in shared/ui/fonts
+
+The records behind the numbers are not part of this repository. "npm run data" downloads them from
+NHS England. They contain information from NHS England, licensed under the current version of the
+Open Government Licence. https://www.nationalarchives.gov.uk/doc/open-government-licence/

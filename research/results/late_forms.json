@@ -1,0 +1,20 @@
+{
+  "about": "People whose forms were added between the provisional and the final release of 2023/24, next to the others of that year who started out alike. Points out of 100, averaged over the twelve goals of a joint.",
+  "in_plain_words": ["2,806 knee forms and 2,269 hip forms of 2023/24 were added late.", "People with a late form did not do worse. The difference is 0 points for knees (range -1.2 to 1.2) and +1.2 for hips (range 0.0 to 2.3).", "That is some comfort, but it is not proof. People who answer late still answer."],
+  "joints": {
+    "knee": {
+      "late": 2806,
+      "in_both_releases": 15093,
+      "only_in_the_provisional_release": 29,
+      "late_less_early": 0,
+      "range": [-1.2, 1.2]
+    },
+    "hip": {
+      "late": 2269,
+      "in_both_releases": 12364,
+      "only_in_the_provisional_release": 44,
+      "late_less_early": 1.2,
+      "range": [0, 2.3]
+    }
+  }
+}

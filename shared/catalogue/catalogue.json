@@ -64,7 +64,7 @@
       },
       "ask": "Do you feel anxious or low today?",
       "answers": {
-        "yes": "Yes, somewhat or a lot",
+        "yes": "Yes, moderately or a lot",
         "no": "No"
       },
       "short": {
@@ -268,6 +268,7 @@
         "agony"
       ],
       "hint": "the usual level of knee pain in the daytime",
+      "note": "People under 60 said this a little less often.",
       "leaveOut": []
     },
     {
@@ -433,7 +434,7 @@
       ],
       "name": "Walk for more than a quarter of an hour",
       "can": "could walk for more than a quarter of an hour before the pain got bad",
-      "nowQuestion": "How long can you walk now before the pain gets bad?",
+      "nowQuestion": "How long can you walk now, with a stick if you use one, before the pain gets severe?",
       "answers": [
         "I can't, the pain is severe at once",
         "Only around the house",
@@ -543,6 +544,7 @@
         "cane"
       ],
       "hint": "limping when walking",
+      "note": "People under 60 managed this a little less often.",
       "leaveOut": []
     },
     {
@@ -1261,6 +1263,7 @@
         "taxi"
       ],
       "hint": "getting in and out of a car or on and off public transport (not driving itself)",
+      "note": "People aged 80 or over managed this a little less often.",
       "leaveOut": []
     },
     {
@@ -1288,7 +1291,7 @@
       ],
       "name": "Walk for more than a quarter of an hour",
       "can": "could walk for more than a quarter of an hour before the pain got bad",
-      "nowQuestion": "How long can you walk now before the pain gets bad?",
+      "nowQuestion": "How long can you walk now, with a stick if you use one, before the pain gets severe?",
       "answers": [
         "I can't, the pain is severe at once",
         "Only around the house",
@@ -1499,6 +1502,7 @@
         "toenails"
       ],
       "hint": "putting on socks, stockings or tights: reaching the feet",
+      "note": "People aged 80 or over managed this a little less often.",
       "leaveOut": []
     },
     {
@@ -1589,6 +1593,7 @@
         "floors"
       ],
       "hint": "climbing one flight of stairs",
+      "note": "People aged 80 or over managed this a little less often.",
       "leaveOut": []
     },
     {

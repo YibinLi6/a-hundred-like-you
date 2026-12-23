@@ -1,0 +1,139 @@
+{
+  "about": "Visitors the page could mislead, with what the page does about each, and what we checked and found in order.",
+  "in_plain_words": ["We went through every kind of visitor the page can meet. Answers that seem recorded wrongly are left out here, and quality.json lists them. What we found, worst first:", "The figures for hip pain and for walking are probably too low.", "Four figures are only about the knee or hip.", "People who can already do it may lose it.", "A better start can get a lower figure.", "For some goals one age group does less well than the figure says.", "A close call between two answers can move the figure a lot.", "Two figures don't multiply.", "A better answer about walking is not always a better start.", "\"None of these conditions\" includes people who skipped the list."],
+  "findings": [
+    {
+      "what": "The figures for hip pain and for walking are probably too low.",
+      "found": "41 of 100 people who report severe hip pain after the operation say elsewhere on the form that they have no pain. They seem to have described the pain they used to have. So the figure of 73 of 100 is probably 2.5 to 4.6 points too low. Those for walking are 0.8 to 1.4 points too low, because some people seem to have read \"not at all\" as no pain at all.",
+      "what_to_do": "The page says so with these figures. The figures stay as counted."
+    },
+    {
+      "what": "Four figures are only about the knee or hip.",
+      "found": "For washing, getting in and out of a car, limping and standing up, the form asks only about trouble caused by the joint. After a new knee, 89 of 100 people had little or no such trouble washing. Only 79 also had no other problem washing or dressing.",
+      "what_to_do": "The page names the knee or hip, in the question and in the answer.",
+      "washing_after_the_operation": {
+        "knee": {"little_or_no_trouble_because_of_the_joint": 88.8, "and_no_trouble_washing_or_dressing_at_all": 79.1},
+        "hip": {"little_or_no_trouble_because_of_the_joint": 89.1, "and_no_trouble_washing_or_dressing_at_all": 77.5}
+      }
+    },
+    {
+      "what": "People who can already do it may lose it.",
+      "found": "Before their knee operation, 1,419 people could kneel down and get up again easily or with a little difficulty. Six months later, 33 of 100 of them could not, or not as easily. A share on its own hides that.",
+      "what_to_do": "When someone can already do it, the page says how many people like them still could, and how many could not.",
+      "still_could_of_100_who_could_before": {
+        "knee-kneel": {"people": 1419, "of_100_people": 4, "still_could": 67},
+        "knee-pain": {"people": 440, "of_100_people": 1, "still_could": 77},
+        "knee-night": {"people": 4604, "of_100_people": 11, "still_could": 85},
+        "knee-wash": {"people": 23030, "of_100_people": 57, "still_could": 95},
+        "knee-transport": {"people": 10548, "of_100_people": 26, "still_could": 86},
+        "knee-walk": {"people": 14084, "of_100_people": 35, "still_could": 92},
+        "knee-stand": {"people": 7095, "of_100_people": 18, "still_could": 90},
+        "knee-limp": {"people": 4347, "of_100_people": 11, "still_could": 91},
+        "knee-work": {"people": 4057, "of_100_people": 10, "still_could": 90},
+        "knee-giveway": {"people": 12523, "of_100_people": 33, "still_could": 96},
+        "knee-shop": {"people": 11868, "of_100_people": 29, "still_could": 94},
+        "knee-stairs": {"people": 7682, "of_100_people": 19, "still_could": 90},
+        "hip-pain": {"people": 328, "of_100_people": 1, "still_could": 86},
+        "hip-sudden": {"people": 4945, "of_100_people": 15, "still_could": 93},
+        "hip-night": {"people": 2229, "of_100_people": 7, "still_could": 92},
+        "hip-wash": {"people": 11196, "of_100_people": 32, "still_could": 95},
+        "hip-transport": {"people": 5136, "of_100_people": 15, "still_could": 93},
+        "hip-walk": {"people": 10277, "of_100_people": 30, "still_could": 94},
+        "hip-stand": {"people": 5219, "of_100_people": 16, "still_could": 95},
+        "hip-limp": {"people": 2235, "of_100_people": 7, "still_could": 92},
+        "hip-work": {"people": 2806, "of_100_people": 9, "still_could": 95},
+        "hip-socks": {"people": 4965, "of_100_people": 14, "still_could": 90},
+        "hip-shop": {"people": 9217, "of_100_people": 27, "still_could": 95},
+        "hip-stairs": {"people": 6955, "of_100_people": 20, "still_could": 95}
+      }
+    },
+    {
+      "what": "A better start can get a lower figure.",
+      "found": "An answer about today is not used when fewer than 100 people like you gave it. In \"Have little or no pain in the knee\" (knee), someone who doesn't feel anxious or low and has no other condition is shown 85 of 100 if they answer \"Very mild\", and 65 if they answer \"No pain\". Only 129 people in the records started like that.",
+      "what_to_do": "When an answer is not used, the page says so under the figure.",
+      "by_question": {
+        "knee-pain": {"kinds_of_visitor": 30, "answer_about_today_not_used": 9, "people_like_them": 129, "better_start_lower_figure": 14}
+      },
+      "with_today_first": {
+        "knee-pain": {"order": ["now", "anxious", "conditions"], "better_start_lower_figure": 14, "skill_gained": 0.01, "range": [-0.05, 0.06]}
+      }
+    },
+    {
+      "what": "For some goals one age group does less well than the figure says.",
+      "found": "The page does not ask for age, because it adds little. But for seven goals, people aged 80 or over or people under 60 are 5 or more points below the figure. The largest gap is in \"Do my own shopping\" (hip): 9 fewer of 100 people aged 80 or over did it than the page would say.",
+      "what_to_do": "The page says so with each of these figures.",
+      "age_groups": [
+        {"question": "hip-shop", "age": "80 or over", "points": -8.6, "people": 3802},
+        {"question": "knee-pain", "age": "under 60", "points": -5.7, "people": 2939},
+        {"question": "knee-limp", "age": "under 60", "points": -5, "people": 2943},
+        {"question": "hip-transport", "age": "80 or over", "points": -4.9, "people": 3802},
+        {"question": "hip-socks", "age": "80 or over", "points": -4.8, "people": 3808},
+        {"question": "hip-stairs", "age": "80 or over", "points": -4.8, "people": 3800},
+        {"question": "knee-shop", "age": "80 or over", "points": -4.7, "people": 3824}
+      ]
+    },
+    {
+      "what": "A close call between two answers can move the figure a lot.",
+      "found": "One step on the question about today moves the figure by 7 points or more for half of the people, and by more than 16 for one in ten.",
+      "what_to_do": "Every answer stays one tap away from the figure, so people can try another one and see the figure move.",
+      "points_by_question": {
+        "now": {"usual": 6.8, "one_in_ten_more_than": 15.7, "largest": 32.5},
+        "disability": {"usual": 7.9, "one_in_ten_more_than": 15.3, "largest": 35.3},
+        "sex": {"usual": 8.1, "one_in_ten_more_than": 11.6, "largest": 11.6},
+        "anxious": {"usual": 5.5, "one_in_ten_more_than": 9.3, "largest": 31.5},
+        "conditions": {"usual": 3.3, "one_in_ten_more_than": 7, "largest": 13.9},
+        "long": {"usual": 1.6, "one_in_ten_more_than": 10.2, "largest": 10.2}
+      }
+    },
+    {
+      "what": "Two figures don't multiply.",
+      "found": "After a new knee, 30 of 100 could kneel and 63 slept without pain. 26 could do both, where multiplying would give 19. Over all pairs of goals the gap is 3 to 13 points.",
+      "what_to_do": "When the page shows two goals, it says that people who can do one can often do the other.",
+      "gap_in_points": {"smallest": 2.6, "usual": 6.6, "largest": 13.4}
+    },
+    {
+      "what": "A better answer about walking is not always a better start.",
+      "found": "The answers mix how far people get with how much it hurts, and someone who hardly walks may have no pain. In \"Walk for more than a quarter of an hour\" (hip), someone who has a disability and has two or more other conditions is shown 86 of 100 if they answer \"16 to 30 minutes\", and 76 if they answer \"More than 30 minutes, or no pain\".",
+      "what_to_do": "Nothing. This is what people reported.",
+      "pairs_of_answers": [
+        {"question": "knee-walk", "others": {"disability": "no", "anxious": "no"}, "today": "0", "shown": 88, "people": 886, "better_today": "1", "shown_then": 82, "people_then": 1128},
+        {"question": "knee-walk", "others": {"disability": "yes", "anxious": "no"}, "today": "3", "shown": 91, "people": 1989, "better_today": "4", "shown_then": 88, "people_then": 512},
+        {"question": "hip-walk", "others": {"disability": "yes", "conditions": "2+"}, "today": "3", "shown": 86, "people": 531, "better_today": "4", "shown_then": 76, "people_then": 155},
+        {"question": "hip-walk", "others": {"disability": "yes", "conditions": "1"}, "today": "3", "shown": 92, "people": 898, "better_today": "4", "shown_then": 86, "people_then": 230},
+        {"question": "hip-walk", "others": {"disability": "no", "conditions": "1"}, "today": "0", "shown": 87, "people": 533, "better_today": "1", "shown_then": 83, "people_then": 705}
+      ]
+    },
+    {
+      "what": "\"None of these conditions\" includes people who skipped the list.",
+      "found": "The form records a condition only when it is ticked, so a skipped list looks the same as no condition. At a few hospitals far more people than usual have nothing ticked.",
+      "what_to_do": "Nothing on the page. It is explained here.",
+      "of_100_people_with_none": {
+        "knee": {"usual": 35.7, "at": [{"desk": "RGR", "year": "2022/23", "none_ticked": 61.1, "people": 252}, {"desk": "RJ1", "year": "2022/23", "none_ticked": 54.8, "people": 146}, {"desk": "RGR", "year": "2023/24", "none_ticked": 53.7, "people": 203}]},
+        "hip": {"usual": 41.4, "at": [{"desk": "RJ1", "year": "2022/23", "none_ticked": 62.1, "people": 116}, {"desk": "RRJ", "year": "2022/23", "none_ticked": 60.9, "people": 816}, {"desk": "NT317", "year": "2023/24", "none_ticked": 56.4, "people": 110}]}
+      }
+    }
+  ],
+  "in_order": [
+    {
+      "checked": "Do groups change from one year to the next more than chance allows?",
+      "found": "No. Of 467 matched groups with at least 100 people in both years, 1 moved far beyond what all groups moved together, about as many as chance gives."
+    },
+    {
+      "checked": "Does any answer help in one year and harm in the other?",
+      "found": "No. 5 of 143 effects change direction, all between two rare answers and none beyond chance."
+    },
+    {
+      "checked": "Does the range we state hold in the year after?",
+      "found": "Nearly. 75 of 100 groups fell inside in 2023/24; chance alone would give 80. The rest is the small drop of nearly all figures in 2023/24. Once that is taken out, 82 of 100 fall inside."
+    },
+    {
+      "checked": "Are people at one hospital so alike that the range is too narrow?",
+      "found": "Not for most groups. For groups of 3,000 people and more the range should be about 1.2 times as wide. It is then still only a point or two either way."
+    },
+    {"checked": "Why 100 people, and not 50 or 200?", "found": "It hardly matters. The average skill on 2023/24 is 7.71, 7.69 and 7.62."},
+    {
+      "checked": "Do people who skipped a question distort the wider groups?",
+      "found": "No. Leaving them out would move no figure by more than 0.16 points (the largest is \"Kneel down and get up again\" (knee), where the sex of 5,038 people is withheld)."
+    }
+  ]
+}

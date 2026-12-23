@@ -1,0 +1,414 @@
+{
+  "about": "What a full statistical model gains over counting people who match on up to three answers. Both learn from 2022/23 and are tested on 2023/24.",
+  "how_to_read": {
+    "skill": "How much closer the share comes to what people reported than giving everyone the average, out of 100.",
+    "same three answers": "A logistic regression on the same traits as our rule.",
+    "logistic regression, boosted trees": "Two full models. They see all twelve joint answers, the general health answers, twelve conditions, age, sex and region.",
+    "gain": "Skill of the better full model less ours, with the middle 95% when whole hospitals are drawn again.",
+    "people_10_points_apart": "Out of 100 people, how many would get a share at least 10 points away from ours."
+  },
+  "in_plain_words": ["For a typical goal, our rule has skill 6.5 out of 100 and the better full model 8.4.", "In points of skill, the full model gains most for \"Walk for more than a quarter of an hour\" (hip, 3.7), \"Do my own shopping\" (hip, 3.7) and \"Walk for more than a quarter of an hour\" (knee, 3.6).", "The two usually agree to within a few points. The typical difference is 5 points. For \"Have little or no pain in the knee\" (knee), 21 in 100 people would get an answer at least 10 points away from ours.", "That is the price of a rule anyone can check. Each of our answers is a count of real people."],
+  "typical_goal": {"ours": 6.5, "same_three_answers": 6.6, "best_full_model": 8.4, "gain": 2, "usual_difference_in_share": 4.6, "people_10_points_apart": 11.5},
+  "questions": {
+    "knee-kneel": {
+      "skill": {"ours": 10.1, "same three answers": 10.1, "logistic regression": 12, "boosted trees": 11.9},
+      "best_model": "logistic regression",
+      "gain": 1.8,
+      "gain_range": [1.3, 2.3],
+      "usual_difference_in_share": 5.3,
+      "people_10_points_apart": 13,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 11
+    },
+    "knee-pain": {
+      "skill": {"ours": 2.1, "same three answers": 2.2, "logistic regression": 4.5, "boosted trees": 4.4},
+      "best_model": "logistic regression",
+      "gain": 2.4,
+      "gain_range": [1.8, 3],
+      "usual_difference_in_share": 6.4,
+      "people_10_points_apart": 21,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 13
+    },
+    "knee-night": {
+      "skill": {"ours": 6.3, "same three answers": 6.3, "logistic regression": 7.8, "boosted trees": 7.8},
+      "best_model": "logistic regression",
+      "gain": 1.5,
+      "gain_range": [1.1, 1.9],
+      "usual_difference_in_share": 5.5,
+      "people_10_points_apart": 14,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 11.4
+    },
+    "knee-wash": {
+      "skill": {"ours": 7.9, "same three answers": 7.9, "logistic regression": 9.7, "boosted trees": 9.7},
+      "best_model": "boosted trees",
+      "gain": 1.8,
+      "gain_range": [1.2, 2.4],
+      "usual_difference_in_share": 3.5,
+      "people_10_points_apart": 8,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 8.8
+    },
+    "knee-transport": {
+      "skill": {"ours": 6.7, "same three answers": 7, "logistic regression": 8.7, "boosted trees": 8.7},
+      "best_model": "logistic regression",
+      "gain": 2,
+      "gain_range": [1.5, 2.4],
+      "usual_difference_in_share": 4.8,
+      "people_10_points_apart": 11,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 10.3
+    },
+    "knee-walk": {
+      "skill": {"ours": 7.8, "same three answers": 7.7, "logistic regression": 11.3, "boosted trees": 11.5},
+      "best_model": "boosted trees",
+      "gain": 3.6,
+      "gain_range": [2.7, 4.6],
+      "usual_difference_in_share": 5.8,
+      "people_10_points_apart": 18,
+      "people_20_points_apart": 4,
+      "furthest_tenth_apart": 14
+    },
+    "knee-stand": {
+      "skill": {"ours": 5.2, "same three answers": 5.2, "logistic regression": 6.9, "boosted trees": 7},
+      "best_model": "boosted trees",
+      "gain": 1.7,
+      "gain_range": [1.3, 2.2],
+      "usual_difference_in_share": 4.1,
+      "people_10_points_apart": 9,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 9.5
+    },
+    "knee-limp": {
+      "skill": {"ours": 3.8, "same three answers": 3.8, "logistic regression": 6.3, "boosted trees": 6.4},
+      "best_model": "boosted trees",
+      "gain": 2.6,
+      "gain_range": [1.9, 3.3],
+      "usual_difference_in_share": 4.8,
+      "people_10_points_apart": 12,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 10.9
+    },
+    "knee-work": {
+      "skill": {"ours": 7.2, "same three answers": 7.2, "logistic regression": 10.2, "boosted trees": 10},
+      "best_model": "logistic regression",
+      "gain": 3,
+      "gain_range": [2.4, 3.6],
+      "usual_difference_in_share": 5.4,
+      "people_10_points_apart": 15,
+      "people_20_points_apart": 2,
+      "furthest_tenth_apart": 11.9
+    },
+    "knee-giveway": {
+      "skill": {"ours": 3.8, "same three answers": 4, "logistic regression": 5.5, "boosted trees": 5.5},
+      "best_model": "logistic regression",
+      "gain": 1.6,
+      "gain_range": [1, 2.2],
+      "usual_difference_in_share": 3,
+      "people_10_points_apart": 5,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 7.3
+    },
+    "knee-shop": {
+      "skill": {"ours": 18.6, "same three answers": 18.6, "logistic regression": 22, "boosted trees": 22.2},
+      "best_model": "boosted trees",
+      "gain": 3.5,
+      "gain_range": [2.9, 4.2],
+      "usual_difference_in_share": 5.1,
+      "people_10_points_apart": 16,
+      "people_20_points_apart": 3,
+      "furthest_tenth_apart": 13
+    },
+    "knee-stairs": {
+      "skill": {"ours": 12.1, "same three answers": 12.2, "logistic regression": 14.5, "boosted trees": 14.5},
+      "best_model": "logistic regression",
+      "gain": 2.4,
+      "gain_range": [1.8, 2.9],
+      "usual_difference_in_share": 5.8,
+      "people_10_points_apart": 18,
+      "people_20_points_apart": 2,
+      "furthest_tenth_apart": 13.1
+    },
+    "knee-better": {
+      "skill": {"ours": 1.2, "same three answers": 1.2, "logistic regression": 3.2, "boosted trees": 3.4},
+      "best_model": "boosted trees",
+      "gain": 2.2,
+      "gain_range": [1.7, 2.8],
+      "usual_difference_in_share": 5.4,
+      "people_10_points_apart": 14,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 11.3
+    },
+    "knee-result": {
+      "skill": {"ours": 0.9, "same three answers": 1, "logistic regression": 1.8, "boosted trees": 2},
+      "best_model": "boosted trees",
+      "gain": 1.1,
+      "gain_range": [0.7, 1.5],
+      "usual_difference_in_share": 2.7,
+      "people_10_points_apart": 1,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 6
+    },
+    "knee-again": {
+      "skill": {"ours": 0, "logistic regression": 0.1, "boosted trees": 0.2},
+      "best_model": "boosted trees",
+      "gain": 0.2,
+      "gain_range": [0, 0.4],
+      "usual_difference_in_share": 0.7,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 1.4
+    },
+    "knee-readmitted": {
+      "skill": {"ours": 0, "logistic regression": 0.5, "boosted trees": 0.5},
+      "best_model": "boosted trees",
+      "gain": 0.5,
+      "gain_range": [0.2, 0.9],
+      "usual_difference_in_share": 1.6,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 2.9
+    },
+    "knee-wound": {
+      "skill": {"ours": 0, "logistic regression": 0.6, "boosted trees": 0.4},
+      "best_model": "logistic regression",
+      "gain": 0.6,
+      "gain_range": [0.4, 0.9],
+      "usual_difference_in_share": 1.7,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 3.4
+    },
+    "knee-urine": {
+      "skill": {"ours": 0.3, "same three answers": 0.3, "logistic regression": 0.8, "boosted trees": 0.7},
+      "best_model": "logistic regression",
+      "gain": 0.4,
+      "gain_range": [0.2, 0.7],
+      "usual_difference_in_share": 1.6,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 3.3
+    },
+    "knee-bleeding": {
+      "skill": {"ours": 0, "logistic regression": 0.3, "boosted trees": 0.2},
+      "best_model": "logistic regression",
+      "gain": 0.3,
+      "gain_range": [0.2, 0.5],
+      "usual_difference_in_share": 0.9,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 1.9
+    },
+    "knee-allergy": {
+      "skill": {"ours": 0.6, "same three answers": 0.6, "logistic regression": 0.6, "boosted trees": 0.7},
+      "best_model": "boosted trees",
+      "gain": 0.1,
+      "gain_range": [-0.1, 0.2],
+      "usual_difference_in_share": 1.1,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 2.3
+    },
+    "hip-pain": {
+      "skill": {"ours": 2, "same three answers": 2, "logistic regression": 3.5, "boosted trees": 3.5},
+      "best_model": "logistic regression",
+      "gain": 1.6,
+      "gain_range": [1.2, 1.9],
+      "usual_difference_in_share": 3.4,
+      "people_10_points_apart": 3,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 7.1
+    },
+    "hip-sudden": {
+      "skill": {"ours": 3.4, "same three answers": 3.3, "logistic regression": 5.1, "boosted trees": 5.1},
+      "best_model": "boosted trees",
+      "gain": 1.7,
+      "gain_range": [1.1, 2.4],
+      "usual_difference_in_share": 3.3,
+      "people_10_points_apart": 5,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 7.3
+    },
+    "hip-night": {
+      "skill": {"ours": 4.4, "same three answers": 4.4, "logistic regression": 6, "boosted trees": 6},
+      "best_model": "boosted trees",
+      "gain": 1.6,
+      "gain_range": [1.2, 2],
+      "usual_difference_in_share": 3.5,
+      "people_10_points_apart": 5,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 7.6
+    },
+    "hip-wash": {
+      "skill": {"ours": 5.7, "same three answers": 5.8, "logistic regression": 7.6, "boosted trees": 7.2},
+      "best_model": "logistic regression",
+      "gain": 1.8,
+      "gain_range": [1.2, 2.5],
+      "usual_difference_in_share": 3,
+      "people_10_points_apart": 4,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 7
+    },
+    "hip-transport": {
+      "skill": {"ours": 7, "same three answers": 7, "logistic regression": 8.9, "boosted trees": 9.1},
+      "best_model": "boosted trees",
+      "gain": 2.1,
+      "gain_range": [1.5, 2.7],
+      "usual_difference_in_share": 3.9,
+      "people_10_points_apart": 7,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 8.8
+    },
+    "hip-walk": {
+      "skill": {"ours": 8, "same three answers": 8, "logistic regression": 10.7, "boosted trees": 11.6},
+      "best_model": "boosted trees",
+      "gain": 3.7,
+      "gain_range": [2.9, 4.4],
+      "usual_difference_in_share": 4.7,
+      "people_10_points_apart": 13,
+      "people_20_points_apart": 2,
+      "furthest_tenth_apart": 11.7
+    },
+    "hip-stand": {
+      "skill": {"ours": 3.8, "same three answers": 3.9, "logistic regression": 5.6, "boosted trees": 5.3},
+      "best_model": "logistic regression",
+      "gain": 1.7,
+      "gain_range": [1.2, 2.3],
+      "usual_difference_in_share": 2.9,
+      "people_10_points_apart": 3,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 6.7
+    },
+    "hip-limp": {
+      "skill": {"ours": 3.6, "same three answers": 3.6, "logistic regression": 5.8, "boosted trees": 5.8},
+      "best_model": "boosted trees",
+      "gain": 2.2,
+      "gain_range": [1.5, 2.8],
+      "usual_difference_in_share": 4.6,
+      "people_10_points_apart": 10,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 10.1
+    },
+    "hip-work": {
+      "skill": {"ours": 5.5, "same three answers": 5.4, "logistic regression": 7.7, "boosted trees": 8},
+      "best_model": "boosted trees",
+      "gain": 2.5,
+      "gain_range": [1.9, 3.1],
+      "usual_difference_in_share": 4.1,
+      "people_10_points_apart": 9,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 9.4
+    },
+    "hip-socks": {
+      "skill": {"ours": 12.6, "same three answers": 12.8, "logistic regression": 14.4, "boosted trees": 14.7},
+      "best_model": "boosted trees",
+      "gain": 2.1,
+      "gain_range": [1.5, 2.6],
+      "usual_difference_in_share": 5,
+      "people_10_points_apart": 13,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 11.1
+    },
+    "hip-shop": {
+      "skill": {"ours": 20.6, "same three answers": 20.7, "logistic regression": 22.9, "boosted trees": 24.3},
+      "best_model": "boosted trees",
+      "gain": 3.7,
+      "gain_range": [3.1, 4.5],
+      "usual_difference_in_share": 5,
+      "people_10_points_apart": 15,
+      "people_20_points_apart": 3,
+      "furthest_tenth_apart": 12.8
+    },
+    "hip-stairs": {
+      "skill": {"ours": 16.4, "same three answers": 16.5, "logistic regression": 18, "boosted trees": 18.4},
+      "best_model": "boosted trees",
+      "gain": 2,
+      "gain_range": [1.4, 2.5],
+      "usual_difference_in_share": 4.5,
+      "people_10_points_apart": 12,
+      "people_20_points_apart": 1,
+      "furthest_tenth_apart": 10.7
+    },
+    "hip-better": {
+      "skill": {"ours": 0.8, "same three answers": 0.8, "logistic regression": 2.6, "boosted trees": 2.5},
+      "best_model": "logistic regression",
+      "gain": 1.8,
+      "gain_range": [1.4, 2.3],
+      "usual_difference_in_share": 3.3,
+      "people_10_points_apart": 3,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 7
+    },
+    "hip-result": {
+      "skill": {"ours": 0.4, "same three answers": 0.4, "logistic regression": 1.5, "boosted trees": 1.4},
+      "best_model": "logistic regression",
+      "gain": 1,
+      "gain_range": [0.7, 1.4],
+      "usual_difference_in_share": 1.7,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 3.6
+    },
+    "hip-again": {
+      "skill": {"ours": 0, "logistic regression": 0.1, "boosted trees": 0.2},
+      "best_model": "boosted trees",
+      "gain": 0.2,
+      "gain_range": [0, 0.3],
+      "usual_difference_in_share": 0.4,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 0.7
+    },
+    "hip-readmitted": {
+      "skill": {"ours": 0.4, "same three answers": 0.4, "logistic regression": 1, "boosted trees": 0.8},
+      "best_model": "logistic regression",
+      "gain": 0.6,
+      "gain_range": [0.4, 0.8],
+      "usual_difference_in_share": 1.1,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 2.3
+    },
+    "hip-wound": {
+      "skill": {"ours": 0, "logistic regression": 0.4, "boosted trees": 0.4},
+      "best_model": "logistic regression",
+      "gain": 0.4,
+      "gain_range": [0.2, 0.6],
+      "usual_difference_in_share": 1.1,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 2.1
+    },
+    "hip-urine": {
+      "skill": {"ours": 0, "logistic regression": 0.6, "boosted trees": 0.6},
+      "best_model": "boosted trees",
+      "gain": 0.6,
+      "gain_range": [0.2, 1],
+      "usual_difference_in_share": 2.4,
+      "people_10_points_apart": 1,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 4.4
+    },
+    "hip-bleeding": {
+      "skill": {"ours": 0, "logistic regression": 0, "boosted trees": 0},
+      "best_model": "logistic regression",
+      "gain": 0,
+      "gain_range": [-0.1, 0.2],
+      "usual_difference_in_share": 0.4,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 0.8
+    },
+    "hip-allergy": {
+      "skill": {"ours": 0.3, "same three answers": 0.2, "logistic regression": 0.5, "boosted trees": 0.5},
+      "best_model": "logistic regression",
+      "gain": 0.3,
+      "gain_range": [0.1, 0.5],
+      "usual_difference_in_share": 1.1,
+      "people_10_points_apart": 0,
+      "people_20_points_apart": 0,
+      "furthest_tenth_apart": 2.2
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "about": "What we can and can't say about people who did not answer. Points are out of 100, averaged over the twelve goals of a joint, next to people who started out alike.",
+  "in_plain_words": ["We see 28 in 100 of the people who had a first operation in 2022/23, and 20 in 100 in 2023/24. Some never got a form, some did not send it back, and some forms could not be matched to a hospital record.", "The files hold only people who sent back both forms. So nobody can check from these files how the others did.", "There is a hint that they did a little worse. People who sent the second form back but left out how they rate the result did worse than people who started out alike, by 6.5 points for knees and 7.5 for hips.", "There is no sign that few replies make a hospital look better. Where 10 more in 100 people are in the records, results are 0.4 points better (range -0.1 to 0.9).", "Replies fell from 70 to 51 in 100 people asked. Results for people who started out alike fell by 0.9 points. So losing many replies did not move the figures much.", "If the people we don't see did 10 points worse than the ones we see, the figure for everyone would be about 8 points lower than ours."],
+  "from_operation_to_answer": {
+    "note": "In 2023/24 the records hold more people than NHS England's own table counts as having returned the second form. We don't know why.",
+    "what": "First operations. The first four numbers are NHS England's own.",
+    "knee, 2022/23": {
+      "operated": 80901,
+      "filled_in_the_first_form": 35000,
+      "sent_the_second_form": 32716,
+      "returned_it": 22760,
+      "returned_of_100_sent": 69.6,
+      "rows_in_the_records": 22791,
+      "rows_of_100_operated": 28.2
+    },
+    "knee, 2023/24": {
+      "operated": 91789,
+      "filled_in_the_first_form": 39280,
+      "sent_the_second_form": 31919,
+      "returned_it": 16396,
+      "returned_of_100_sent": 51.4,
+      "rows_in_the_records": 17899,
+      "rows_of_100_operated": 19.5
+    },
+    "hip, 2022/23": {
+      "operated": 69856,
+      "filled_in_the_first_form": 30724,
+      "sent_the_second_form": 28689,
+      "returned_it": 20050,
+      "returned_of_100_sent": 69.9,
+      "rows_in_the_records": 20113,
+      "rows_of_100_operated": 28.8
+    },
+    "hip, 2023/24": {
+      "operated": 74317,
+      "filled_in_the_first_form": 32990,
+      "sent_the_second_form": 26564,
+      "returned_it": 13331,
+      "returned_of_100_sent": 50.2,
+      "rows_in_the_records": 14633,
+      "rows_of_100_operated": 19.7
+    }
+  },
+  "left_the_overall_questions_blank": {
+    "knee": {
+      "people": 712,
+      "points": -6.5,
+      "range": [-9.2, -4.4]
+    },
+    "hip": {
+      "people": 624,
+      "points": -7.5,
+      "range": [-10.4, -4.7]
+    }
+  },
+  "had_help_with_the_second_form": {
+    "knee": {
+      "people": 2613,
+      "points": -9.9,
+      "range": [-11.4, -8.5]
+    },
+    "hip": {
+      "people": 1945,
+      "points": -9.5,
+      "range": [-11.2, -7.8]
+    }
+  },
+  "had_help_with_the_first_form": {
+    "knee": {
+      "people": 4983,
+      "points": -3.1,
+      "range": [-4.3, -2]
+    },
+    "hip": {
+      "people": 4397,
+      "points": -3.5,
+      "range": [-4.7, -2.5]
+    }
+  },
+  "hospitals_with_more_and_fewer_replies": {
+    "four_groups": [
+      {
+        "in_the_records_of_100": [4, 21],
+        "hospitals": 123,
+        "people": 7903,
+        "points": 0.1
+      },
+      {
+        "in_the_records_of_100": [21, 28],
+        "hospitals": 122,
+        "people": 11933,
+        "points": -1.2
+      },
+      {
+        "in_the_records_of_100": [28, 37],
+        "hospitals": 122,
+        "people": 15050,
+        "points": -0.7
+      },
+      {
+        "in_the_records_of_100": [38, 74],
+        "hospitals": 123,
+        "people": 20816,
+        "points": 0.6
+      }
+    ],
+    "points_for_10_more_in_100": {
+      "points": 0.4,
+      "range": [-0.1, 0.9]
+    }
+  },
+  "change_from_one_year_to_the_next": {
+    "returned_of_100_asked": {"2022/23": 69.7, "2023/24": 50.8},
+    "points": {"knee": -1.2, "hip": -0.7}
+  },
+  "what_if": {
+    "of_100_operated_we_do_not_see": 76,
+    "if_they_did_this_many_points_worse": [5, 10, 20],
+    "the_figure_for_everyone_would_be_lower_by": [3.8, 7.6, 15.2]
+  },
+  "what_others_found": [
+    {
+      "finding": "In 2009/10, people under 55, people who were not white, people from the poorest areas and people who needed help with the first form sent the second one back less often.",
+      "source": "Hutchings and others, Health and Quality of Life Outcomes, 2012",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3344679/"
+    },
+    {
+      "finding": "In 19 Dutch hospitals, people who did not answer had had more complications.",
+      "source": "Journal of Arthroplasty, 2025",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38969293/"
+    },
+    {
+      "finding": "One British hospital reached many of the people who had not answered. They were as satisfied as the others.",
+      "source": "Bone and Joint Open, 2022",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35357243/"
+    }
+  ]
+}

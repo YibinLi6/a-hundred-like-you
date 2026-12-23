@@ -1,0 +1,1071 @@
+{
+  "about": "How good the published records are: what is in them, what is missing, and which answers look wrong.",
+  "in_plain_words": ["We count 75,436 first operations: 40,690 knees and 34,746 hips. That is 28 in 100 of all people operated on in 2022/23 and 20 in 100 in 2023/24.", "Our counts agree with NHS England's own. The joint score improved for 94.0 in 100 people with a new knee in 2023/24. NHS England says 93.9. For hips it is 97.4 and 97.4.", "The twelve answers add up to the published score on every form where all twelve were given, and no row is in the files twice.", "On 6 points the records look wrong, always at particular hospitals. See faults.", "Some people misread the walking question, and more seem to have misunderstood the one about hip pain. Both figures are probably too low. See misread."],
+  "rows": {
+    "knee": {
+      "2022/23": {"all_rows": 23634, "first_time": 22791, "repeat_operations": 843, "hospitals": 231},
+      "2023/24": {"all_rows": 18523, "first_time": 17899, "repeat_operations": 624, "hospitals": 226}
+    },
+    "hip": {
+      "2022/23": {"all_rows": 21024, "first_time": 20113, "repeat_operations": 911, "hospitals": 230},
+      "2023/24": {"all_rows": 15238, "first_time": 14633, "repeat_operations": 605, "hospitals": 226}
+    }
+  },
+  "coverage": {
+    "knee, 2022/23": {
+      "operated": 80901,
+      "filled_in_the_first_form": 35000,
+      "sent_the_second_form": 32716,
+      "returned_it": 22760,
+      "returned_of_100_sent": 69.6,
+      "rows_in_the_records": 22791,
+      "rows_of_100_operated": 28.2
+    },
+    "knee, 2023/24": {
+      "operated": 91789,
+      "filled_in_the_first_form": 39280,
+      "sent_the_second_form": 31919,
+      "returned_it": 16396,
+      "returned_of_100_sent": 51.4,
+      "rows_in_the_records": 17899,
+      "rows_of_100_operated": 19.5
+    },
+    "hip, 2022/23": {
+      "operated": 69856,
+      "filled_in_the_first_form": 30724,
+      "sent_the_second_form": 28689,
+      "returned_it": 20050,
+      "returned_of_100_sent": 69.9,
+      "rows_in_the_records": 20113,
+      "rows_of_100_operated": 28.8
+    },
+    "hip, 2023/24": {
+      "operated": 74317,
+      "filled_in_the_first_form": 32990,
+      "sent_the_second_form": 26564,
+      "returned_it": 13331,
+      "returned_of_100_sent": 50.2,
+      "rows_in_the_records": 14633,
+      "rows_of_100_operated": 19.7
+    }
+  },
+  "against_nhs_england": {
+    "what": "People whose joint score was better, the same or worse after a first operation in 2023/24, out of 100. NHS England counts only people for whom it can also work out an expected score. Its figure for much better includes answers that could not be matched to a hospital record.",
+    "knee": {
+      "official": {"people": 16079, "improved": 93.9, "the_same": 1.1, "worse": 5, "much_better_with_repeat_operations": 73.5},
+      "our_count": {"people": 17537, "improved": 94, "the_same": 1.1, "worse": 4.9, "much_better_with_repeat_operations": 73}
+    },
+    "hip": {
+      "official": {"people": 13096, "improved": 97.4, "the_same": 0.6, "worse": 2.1, "much_better_with_repeat_operations": 84.8},
+      "our_count": {"people": 14355, "improved": 97.4, "the_same": 0.6, "worse": 2, "much_better_with_repeat_operations": 83.8}
+    }
+  },
+  "missing_answers": {
+    "what": "Blank answers out of 100, first operations, both years.",
+    "knee-kneel": {"after": 0.9, "before": 0.7},
+    "knee-pain": {"after": 0.9, "before": 0.1},
+    "knee-night": {"after": 0.8, "before": 0.6},
+    "knee-wash": {"after": 0.9, "before": 0.1},
+    "knee-transport": {"after": 0.9, "before": 0.6},
+    "knee-walk": {"after": 1, "before": 0.7},
+    "knee-stand": {"after": 0.9, "before": 0.7},
+    "knee-limp": {"after": 0.9, "before": 0.7},
+    "knee-work": {"after": 0.9, "before": 0.6},
+    "knee-giveway": {"after": 0.8, "before": 0.6},
+    "knee-shop": {"after": 0.9, "before": 0.6},
+    "knee-stairs": {"after": 0.9, "before": 0.6},
+    "knee-better": {"after": 1.4},
+    "knee-result": {"after": 1.6},
+    "knee-again": {"after": 1.6},
+    "knee-readmitted": {"after": 1.7},
+    "knee-wound": {"after": 14.2},
+    "knee-urine": {"after": 15.1},
+    "knee-bleeding": {"after": 16.2},
+    "knee-allergy": {"after": 12.7},
+    "hip-pain": {"after": 0.4, "before": 0.1},
+    "hip-sudden": {"after": 0.8, "before": 0.6},
+    "hip-night": {"after": 0.8, "before": 0.6},
+    "hip-wash": {"after": 0.4, "before": 0.1},
+    "hip-transport": {"after": 0.8, "before": 0.7},
+    "hip-walk": {"after": 0.9, "before": 0.7},
+    "hip-stand": {"after": 0.8, "before": 0.7},
+    "hip-limp": {"after": 0.9, "before": 0.6},
+    "hip-work": {"after": 0.9, "before": 0.6},
+    "hip-socks": {"after": 0.8, "before": 0.7},
+    "hip-shop": {"after": 0.8, "before": 0.7},
+    "hip-stairs": {"after": 0.9, "before": 0.7},
+    "hip-better": {"after": 1.5},
+    "hip-result": {"after": 1.7},
+    "hip-again": {"after": 1.7},
+    "hip-readmitted": {"after": 1.7},
+    "hip-wound": {"after": 13},
+    "hip-urine": {"after": 12.7},
+    "hip-bleeding": {"after": 14.4},
+    "hip-allergy": {"after": 11},
+    "knee, about the person": {"disability": 3.4, "anxious": 3.2, "long": 1.1, "living alone": 1.3},
+    "hip, about the person": {"disability": 3.3, "anxious": 3.1, "long": 0.9, "living alone": 1.1}
+  },
+  "twelve_answers_and_the_score": {
+    "knee, before": {"all_twelve_answered": 40384, "add_up_to_the_score": 40384, "some_blank": 306, "of_these_without_a_score": 306},
+    "knee, after": {"all_twelve_answered": 40028, "add_up_to_the_score": 40028, "some_blank": 662, "of_these_without_a_score": 662},
+    "hip, before": {"all_twelve_answered": 34491, "add_up_to_the_score": 34491, "some_blank": 255, "of_these_without_a_score": 255},
+    "hip, after": {"all_twelve_answered": 34341, "add_up_to_the_score": 34341, "some_blank": 405, "of_these_without_a_score": 405}
+  },
+  "repeated_rows": {
+    "knee": {"exact_repeats": 0, "repeats_with_another_year": 0},
+    "hip": {"exact_repeats": 0, "repeats_with_another_year": 0}
+  },
+  "age_and_sex_withheld": {
+    "what": "NHS England hides age and sex together where so few people share them at a hospital that someone could be recognised.",
+    "knee": {"people": 5047, "of_100": 12.4, "age_without_sex_or_sex_without_age": 0},
+    "hip": {"people": 5419, "of_100": 15.6, "age_without_sex_or_sex_without_age": 0}
+  },
+  "the_two_years": {
+    "what": "The figure in each year, and the change for people who started out alike. The range is the middle 95% when whole hospitals are drawn again.",
+    "in_plain_words": "People who started out alike did slightly worse in 2023/24 for most goals, by 0.9 points at the median. For 12 of 28 questions the change is beyond chance. Fewer people sent the second form back that year, so this may be who answered and not how it went.",
+    "questions": {
+      "knee-kneel": {
+        "2022/23": 30.8,
+        "2023/24": 29.7,
+        "change_for_people_who_started_alike": -1.4,
+        "range": [-2.6, -0.2]
+      },
+      "knee-pain": {
+        "2022/23": 61.3,
+        "2023/24": 59.2,
+        "change_for_people_who_started_alike": -2.2,
+        "range": [-3.4, -0.9]
+      },
+      "knee-night": {
+        "2022/23": 63.6,
+        "2023/24": 62.3,
+        "change_for_people_who_started_alike": -1.5,
+        "range": [-2.6, -0.3]
+      },
+      "knee-wash": {
+        "2022/23": 88.9,
+        "2023/24": 88.6,
+        "change_for_people_who_started_alike": -0.5,
+        "range": [-1.5, 0.4]
+      },
+      "knee-transport": {
+        "2022/23": 74.2,
+        "2023/24": 72.7,
+        "change_for_people_who_started_alike": -2,
+        "range": [-3.4, -0.6]
+      },
+      "knee-walk": {
+        "2022/23": 83.3,
+        "2023/24": 82.8,
+        "change_for_people_who_started_alike": -0.8,
+        "range": [-1.9, 0.4]
+      },
+      "knee-stand": {
+        "2022/23": 79.8,
+        "2023/24": 78.9,
+        "change_for_people_who_started_alike": -1.4,
+        "range": [-2.5, -0.2]
+      },
+      "knee-limp": {
+        "2022/23": 82.4,
+        "2023/24": 81.5,
+        "change_for_people_who_started_alike": -1.1,
+        "range": [-2.1, -0.2]
+      },
+      "knee-work": {
+        "2022/23": 75.4,
+        "2023/24": 74.5,
+        "change_for_people_who_started_alike": -1.3,
+        "range": [-2.6, 0]
+      },
+      "knee-giveway": {
+        "2022/23": 90.4,
+        "2023/24": 90.3,
+        "change_for_people_who_started_alike": -0.2,
+        "range": [-1, 0.5]
+      },
+      "knee-shop": {
+        "2022/23": 78.3,
+        "2023/24": 77.3,
+        "change_for_people_who_started_alike": -1.5,
+        "range": [-2.8, -0.1]
+      },
+      "knee-stairs": {
+        "2022/23": 73.9,
+        "2023/24": 72.7,
+        "change_for_people_who_started_alike": -1.6,
+        "range": [-3, -0.2]
+      },
+      "knee-better": {
+        "2022/23": 75.2,
+        "2023/24": 73.6,
+        "change_for_people_who_started_alike": -1.5,
+        "range": [-2.4, -0.5]
+      },
+      "knee-result": {
+        "2022/23": 86.5,
+        "2023/24": 86,
+        "change_for_people_who_started_alike": -0.6,
+        "range": [-1.2, 0]
+      },
+      "hip-pain": {
+        "2022/23": 72.9,
+        "2023/24": 72.8,
+        "change_for_people_who_started_alike": -0.4,
+        "range": [-1.4, 0.6]
+      },
+      "hip-sudden": {
+        "2022/23": 85.6,
+        "2023/24": 85.3,
+        "change_for_people_who_started_alike": -0.5,
+        "range": [-1.4, 0.4]
+      },
+      "hip-night": {
+        "2022/23": 77.5,
+        "2023/24": 76.6,
+        "change_for_people_who_started_alike": -1.1,
+        "range": [-2.2, -0.1]
+      },
+      "hip-wash": {
+        "2022/23": 89.2,
+        "2023/24": 88.8,
+        "change_for_people_who_started_alike": -0.5,
+        "range": [-1.4, 0.3]
+      },
+      "hip-transport": {
+        "2022/23": 83.1,
+        "2023/24": 82.8,
+        "change_for_people_who_started_alike": -0.5,
+        "range": [-1.6, 0.5]
+      },
+      "hip-walk": {
+        "2022/23": 85.9,
+        "2023/24": 84.8,
+        "change_for_people_who_started_alike": -1.3,
+        "range": [-2.4, -0.3]
+      },
+      "hip-stand": {
+        "2022/23": 88.5,
+        "2023/24": 87.8,
+        "change_for_people_who_started_alike": -1,
+        "range": [-1.8, -0.2]
+      },
+      "hip-limp": {
+        "2022/23": 83.7,
+        "2023/24": 83.3,
+        "change_for_people_who_started_alike": -0.6,
+        "range": [-1.6, 0.4]
+      },
+      "hip-work": {
+        "2022/23": 84.6,
+        "2023/24": 84.3,
+        "change_for_people_who_started_alike": -0.7,
+        "range": [-1.7, 0.3]
+      },
+      "hip-socks": {
+        "2022/23": 73.4,
+        "2023/24": 73.3,
+        "change_for_people_who_started_alike": -0.5,
+        "range": [-1.9, 0.9]
+      },
+      "hip-shop": {
+        "2022/23": 79.3,
+        "2023/24": 78.6,
+        "change_for_people_who_started_alike": -1,
+        "range": [-2.3, 0.2]
+      },
+      "hip-stairs": {
+        "2022/23": 80.2,
+        "2023/24": 79.9,
+        "change_for_people_who_started_alike": -0.7,
+        "range": [-2, 0.6]
+      },
+      "hip-better": {
+        "2022/23": 86.9,
+        "2023/24": 86,
+        "change_for_people_who_started_alike": -0.9,
+        "range": [-1.7, 0]
+      },
+      "hip-result": {
+        "2022/23": 92.8,
+        "2023/24": 93.1,
+        "change_for_people_who_started_alike": 0.3,
+        "range": [-0.3, 0.9]
+      }
+    }
+  },
+  "faults": {
+    "in_plain_words": "These answers don't fit what the same people say on the rest of the form. We don't know why. It says nothing about care at these hospitals. faults.md describes each one for NHS England.",
+    "found": [
+      {
+        "name": "the knee giving way",
+        "where": "one private hospital group (NVC)",
+        "what": "Best and worst are swapped after the operation, on some forms of 2022/23 and nearly all of 2023/24.",
+        "desks_starting_with": ["NVC"],
+        "evidence": ["Take people who are fine in at least 10 of the other eleven answers. At NVC 84 in 100 of them say in 2023/24 that the knee feels all the time as if it might give way, and 8 in 100 in 2022/23. At all other hospitals it is 0.1 in 100.", "The answers fit best if they are the wrong way round on 9 in 100 forms of 2022/23 and 94 in 100 forms of 2023/24. Those from before the operation look sound."],
+        "left_out_by_the_page": true,
+        "what_to_do": "The page leaves these hospitals out for \"Trust my knee not to give way\" (knee)."
+      },
+      {
+        "name": "five answers about the hip",
+        "where": "one private hospital group (NVC)",
+        "what": "Best and worst are swapped on many forms of 2022/23, mostly before the operation.",
+        "desks_starting_with": ["NVC"],
+        "evidence": ["In 2022/23 the answers from before the operation fit best if they are the wrong way round on 34 to 39 in 100 forms, and those from after it on about 4 in 100.", "It is strongest at NVC04, NVC15, NVC20 and NVC28, with 74 to 97 in 100.", "In 2023/24 there is no sign of it: the best fit is 0 in 100. The other seven questions about the hip look sound in both years."],
+        "left_out_by_the_page": true,
+        "what_to_do": "The page leaves these hospitals out for \"Be free of sudden sharp pains\" (hip), \"Sleep without pain\" (hip), \"Stand up from a chair without it hurting\" (hip), \"Walk without a limp\" (hip) and \"Get on with my usual work, housework included\" (hip)."
+      },
+      {
+        "name": "feeling much better",
+        "where": "two private hospital groups (NT3, NT4)",
+        "what": "On most forms the column does not hold this answer. It holds a number for a complication.",
+        "desks_starting_with": ["NT3", "NT4"],
+        "evidence": ["Where the answer to \"much better\" should be, the column holds 1 if no complication was reported, 2 for a drug reaction, 3 for trouble passing water, 4 for bleeding and 5 for the wound. Read as an answer, 1 means much better and 5 much worse.", "At NT3 in 2022/23 it holds the number of the complication for 318 of the 319 people who reported one. In 2023/24 it does for 76 in 100 at NT3 and 56 in 100 at NT4. Elsewhere the two agree for 9 in 100, by coincidence.", "Of the 3,775 forms there with all four complications left blank, 3,775 hold a 1.", "At NT3 in 2022/23 the column hardly goes with how the knee was: the correlation with the score is 0.12. Elsewhere it is 0.67."],
+        "left_out_by_the_page": true,
+        "what_to_do": "The page leaves these hospitals out for \"Feel much better overall\" (knee) and \"Feel much better overall\" (hip)."
+      },
+      {
+        "name": "four things that can go wrong",
+        "where": "two private hospital groups (NT3, NT4)",
+        "what": "On most forms a no was left blank, so nearly everyone who counts as having answered said yes.",
+        "desks_starting_with": ["NT3", "NT4"],
+        "evidence": ["NT3 in 2022/23: 95 in 100 answers are blank and 96 in 100 of the others are a yes.", "NT3 in 2023/24: 73 in 100 answers are blank and 20 in 100 of the others are a yes.", "NT4 in 2023/24: 57 in 100 answers are blank and 14 in 100 of the others are a yes.", "Elsewhere 9 in 100 answers are blank and 9 in 100 of the others are a yes."],
+        "left_out_by_the_page": true,
+        "what_to_do": "The page leaves these hospitals out for \"Trouble with the wound\" (knee), \"Trouble passing water\" (knee), \"Bleeding\" (knee), \"A reaction to a drug\" (knee), \"Trouble with the wound\" (hip), \"Trouble passing water\" (hip), \"Bleeding\" (hip) and \"A reaction to a drug\" (hip)."
+      },
+      {
+        "name": "a reaction to a drug",
+        "where": "one NHS trust (RGR)",
+        "what": "Half the people are down as having had one, about five times as many as elsewhere.",
+        "desks_starting_with": ["RGR"],
+        "evidence": ["Knee: 52 in 100 of the 380 people there report a reaction to a drug. Elsewhere it is 9 in 100.", "Hip: 51 in 100 of the 393 people there report a reaction to a drug. Elsewhere it is 9 in 100."],
+        "left_out_by_the_page": true,
+        "what_to_do": "The page leaves these hospitals out for \"A reaction to a drug\" (knee) and \"A reaction to a drug\" (hip)."
+      },
+      {
+        "name": "feeling much better",
+        "where": "one NHS trust (RRJ)",
+        "what": "Many people with a nearly perfect score are down as only a little better, which hardly happens elsewhere.",
+        "desks_starting_with": ["RRJ"],
+        "evidence": ["Knee: 418 people there have a nearly perfect score (44 or more of 48). Only 71 in 100 of them are down as much better, against 99 in 100 elsewhere. 93 in 100 call the result excellent or very good, against 94 in 100 elsewhere.", "Hip: 826 people there have a nearly perfect score (44 or more of 48). Only 75 in 100 of them are down as much better, against 99 in 100 elsewhere. 94 in 100 call the result excellent or very good, against 95 in 100 elsewhere."],
+        "left_out_by_the_page": true,
+        "what_to_do": "The page leaves these hospitals out for \"Feel much better overall\" (knee) and \"Feel much better overall\" (hip)."
+      }
+    ],
+    "effect_on_the_figures": {
+      "knee-giveway": {
+        "with_every_answer": 89.3,
+        "without_the_faulty": 90.4,
+        "answers_left_out": 2459,
+        "largest_change_for_a_visitor": {"now": "4", "anxious": "yes", "disability": "no", "from": 93, "to": 96}
+      },
+      "hip-sudden": {
+        "with_every_answer": 85.4,
+        "without_the_faulty": 85.5,
+        "answers_left_out": 2388,
+        "largest_change_for_a_visitor": {"now": "4", "disability": "yes", "long": "yes", "from": 89, "to": 92}
+      },
+      "hip-night": {
+        "with_every_answer": 77.1,
+        "without_the_faulty": 77.1,
+        "answers_left_out": 2388,
+        "largest_change_for_a_visitor": {"now": "4", "disability": "yes", "anxious": "yes", "from": 76, "to": 89}
+      },
+      "hip-stand": {
+        "with_every_answer": 88.2,
+        "without_the_faulty": 88.2,
+        "answers_left_out": 2387,
+        "largest_change_for_a_visitor": {"now": "3", "disability": "yes", "anxious": "yes", "from": 87, "to": 91}
+      },
+      "hip-limp": {
+        "with_every_answer": 83.5,
+        "without_the_faulty": 83.5,
+        "answers_left_out": 2388,
+        "largest_change_for_a_visitor": {"disability": "no", "anxious": "yes", "conditions": "2+", "from": 84, "to": 84}
+      },
+      "hip-work": {
+        "with_every_answer": 84.4,
+        "without_the_faulty": 84.5,
+        "answers_left_out": 2390,
+        "largest_change_for_a_visitor": {"now": "4", "disability": "yes", "anxious": "no", "from": 76, "to": 95}
+      },
+      "knee-better": {
+        "with_every_answer": 74.3,
+        "without_the_faulty": 74.6,
+        "answers_left_out": 6018,
+        "largest_change_for_a_visitor": {"anxious": "no", "conditions": "0", "from": 79, "to": 80}
+      },
+      "hip-better": {
+        "with_every_answer": 85.3,
+        "without_the_faulty": 86.5,
+        "answers_left_out": 5098,
+        "largest_change_for_a_visitor": {"conditions": "0", "from": 87, "to": 89}
+      },
+      "knee-wound": {"with_every_answer": 12.3, "without_the_faulty": 12, "answers_left_out": 1946},
+      "knee-urine": {
+        "with_every_answer": 10.6,
+        "without_the_faulty": 10.3,
+        "answers_left_out": 1940,
+        "largest_change_for_a_visitor": {"sex": "woman", "from": 9, "to": 9}
+      },
+      "knee-bleeding": {"with_every_answer": 7.4, "without_the_faulty": 7.3, "answers_left_out": 1795},
+      "knee-allergy": {
+        "with_every_answer": 10.3,
+        "without_the_faulty": 9.4,
+        "answers_left_out": 2332,
+        "largest_change_for_a_visitor": {"sex": "woman", "from": 13, "to": 12}
+      },
+      "hip-wound": {"with_every_answer": 8.3, "without_the_faulty": 8, "answers_left_out": 1512},
+      "hip-urine": {"with_every_answer": 11.7, "without_the_faulty": 11.4, "answers_left_out": 1540},
+      "hip-bleeding": {"with_every_answer": 3.6, "without_the_faulty": 3.6, "answers_left_out": 1406},
+      "hip-allergy": {
+        "with_every_answer": 9.4,
+        "without_the_faulty": 8.5,
+        "answers_left_out": 1943,
+        "largest_change_for_a_visitor": {"sex": "woman", "from": 11, "to": 10}
+      }
+    },
+    "not_left_out_yet": []
+  },
+  "search_for_more": {
+    "what": "We tested every answer the page uses for swapped ends, before and after the operation, at every hospital and group of hospitals with at least 20 forms in a year.",
+    "tests": 26129,
+    "stand_out": 190,
+    "not_explained_by_the_faults_above": ["\"Wash and dry myself\" (knee), before the operation, desk RNQ in 2022/23: about 38 in 100 of 81 forms", "\"Trust my knee not to give way\" (knee), before the operation, desk RVW in 2023/24: about 44 in 100 of 154 forms"],
+    "what_it_means": "Too few forms to change any figure we show."
+  },
+  "a_different_pattern": {
+    "desk": "RRJ",
+    "what": "Many forms give the same answer to all twelve questions, and the same sets of answers come back again and again. We do not know why.",
+    "knee": {
+      "forms_there": 1490,
+      "same_answer_twelve_times_of_100": {"there": 17.2, "elsewhere": 4.1},
+      "the_same_but_not_the_best_of_100": {"there": 3.89, "elsewhere": 0.02},
+      "all_24_answers_like_another_form_at_the_hospital": {"there": 18, "elsewhere": 54}
+    },
+    "hip": {
+      "forms_there": 1603,
+      "same_answer_twelve_times_of_100": {"there": 33.9, "elsewhere": 17.4},
+      "the_same_but_not_the_best_of_100": {"there": 3.99, "elsewhere": 0.05},
+      "all_24_answers_like_another_form_at_the_hospital": {"there": 88, "elsewhere": 68}
+    }
+  },
+  "misread": {
+    "how": "Two signs of an answer given the wrong way round. First: the worst answer to one question and one of the two best answers to at least 10 of the other eleven. Second: the worst answer to one question and no problem at all in the general question about the same thing.",
+    "in_plain_words": ["\"Walk for more than a quarter of an hour\" (knee): 367 of the 1,058 worst answers (35 in 100) come from people who are fine in nearly everything else. 44 in 100 say elsewhere on the form that they have no problem walking about, against 7 of those who gave the next answer. The worst answer begins with \"not at all\", and many seem to have read it as no pain at all. The figure of 83.1 is probably 0.9 to 1.4 points too low.", "\"Walk for more than a quarter of an hour\" (hip): 290 of the 755 worst answers (38 in 100) come from people who are fine in nearly everything else. 41 in 100 say elsewhere on the form that they have no problem walking about, against 8 of those who gave the next answer. The worst answer begins with \"not at all\", and many seem to have read it as no pain at all. The figure of 85.4 is probably 0.8 to 1.1 points too low.", "Before the operation this was rare. Of the worst answers about walking, only 4 in 100 (knee) and 1 in 100 (hip) came with no problem walking about.", "Hip pain has a larger problem. 41 in 100 of the people who report severe hip pain after the operation say elsewhere that they have no pain at all, and 775 of the 861 who are fine in the rest call the result excellent or very good. They seem to have described the pain they used to have. The knee question has the same words and hardly shows this. The figure of 72.9 is probably 2.5 to 4.6 points too low.", "The other questions with a general counterpart come out clean, within 0.1 points.", "Kneeling and putting on socks are different. Many people who are well otherwise can't do these, and that is a real result."],
+    "figure_now": {"knee-walk": 83.1, "hip-walk": 85.4, "hip-pain": 72.9},
+    "severe_hip_pain_after_from_people_fine_in_the_rest": {"people": 861, "call_the_result_excellent_or_very_good": 775, "of_100_who_had_severe_pain_before": 5, "of_100_who_had_moderate_pain_before": 2.7},
+    "against_the_general_question": {
+      "knee-walk": {
+        "before": {
+          "worst_answer": 4279,
+          "of_100_without_a_problem": 3.9,
+          "of_100_who_gave_the_next_answer": 2.1,
+          "of_100_who_gave_the_best": 29.1,
+          "yardstick": "the next answer",
+          "seem_misread": 290,
+          "figure_too_low_by": 0.7,
+          "range": [0.5, 1]
+        },
+        "after": {
+          "worst_answer": 1031,
+          "of_100_without_a_problem": 44.4,
+          "of_100_who_gave_the_next_answer": 7.4,
+          "of_100_who_gave_the_best": 75.5,
+          "yardstick": "the next answer",
+          "seem_misread": 561,
+          "figure_too_low_by": 1.4,
+          "range": [1.3, 1.6]
+        }
+      },
+      "knee-pain": {
+        "before": {
+          "worst_answer": 19133,
+          "of_100_without_a_problem": 0.2,
+          "of_100_who_gave_the_next_answer": 0.8,
+          "of_100_who_gave_the_best": 51.8,
+          "yardstick": "the next answer",
+          "seem_misread": -223,
+          "figure_too_low_by": -0.6,
+          "range": [-0.8, -0.4]
+        },
+        "after": {
+          "worst_answer": 1276,
+          "of_100_without_a_problem": 4.5,
+          "of_100_who_gave_the_next_answer": 2.6,
+          "of_100_who_gave_the_best": 82.3,
+          "yardstick": "the next answer",
+          "seem_misread": 29,
+          "figure_too_low_by": 0.1,
+          "range": [0, 0.1]
+        }
+      },
+      "knee-wash": {
+        "before": {
+          "worst_answer": 189,
+          "of_100_without_a_problem": 5.3,
+          "of_100_who_gave_the_next_answer": 14.4,
+          "of_100_who_gave_the_best": 93.5,
+          "yardstick": "the next answer",
+          "seem_misread": -22,
+          "figure_too_low_by": -0.1,
+          "range": [-0.1, 0]
+        },
+        "after": {
+          "worst_answer": 60,
+          "of_100_without_a_problem": 5,
+          "of_100_who_gave_the_next_answer": 5.7,
+          "of_100_who_gave_the_best": 94.8,
+          "yardstick": "the next answer",
+          "seem_misread": 0,
+          "figure_too_low_by": 0,
+          "range": [0, 0]
+        }
+      },
+      "knee-work": {
+        "before": {
+          "worst_answer": 5529,
+          "of_100_without_a_problem": 1.3,
+          "of_100_who_gave_the_next_answer": 2.9,
+          "of_100_who_gave_the_best": 67.5,
+          "yardstick": "the next answer",
+          "seem_misread": -139,
+          "figure_too_low_by": -0.4,
+          "range": [-0.5, -0.2]
+        },
+        "after": {
+          "worst_answer": 695,
+          "of_100_without_a_problem": 2.3,
+          "of_100_who_gave_the_next_answer": 2.2,
+          "of_100_who_gave_the_best": 82,
+          "yardstick": "the next answer",
+          "seem_misread": 1,
+          "figure_too_low_by": 0,
+          "range": [0, 0]
+        }
+      },
+      "hip-walk": {
+        "before": {
+          "worst_answer": 5494,
+          "of_100_without_a_problem": 1.4,
+          "of_100_who_gave_the_next_answer": 1.3,
+          "of_100_who_gave_the_best": 31.3,
+          "yardstick": "the next answer",
+          "seem_misread": 14,
+          "figure_too_low_by": 0,
+          "range": [-0.2, 0.3]
+        },
+        "after": {
+          "worst_answer": 739,
+          "of_100_without_a_problem": 41.1,
+          "of_100_who_gave_the_next_answer": 7.8,
+          "of_100_who_gave_the_best": 76.8,
+          "yardstick": "the next answer",
+          "seem_misread": 357,
+          "figure_too_low_by": 1.1,
+          "range": [0.9, 1.2]
+        }
+      },
+      "hip-pain": {
+        "before": {
+          "worst_answer": 18679,
+          "of_100_without_a_problem": 0.1,
+          "of_100_who_gave_the_next_answer": 0.6,
+          "of_100_who_gave_the_best": 38.7,
+          "yardstick": "the next answer",
+          "seem_misread": -247,
+          "figure_too_low_by": -0.7,
+          "range": [-1.2, -0.5]
+        },
+        "after": {
+          "worst_answer": 2073,
+          "of_100_without_a_problem": 40.7,
+          "of_100_who_gave_the_next_answer": 16.7,
+          "of_100_who_gave_the_best": 81.1,
+          "yardstick": "the knee question",
+          "seem_misread": 1558,
+          "figure_too_low_by": 4.6,
+          "range": [4, 5.1]
+        }
+      },
+      "hip-wash": {
+        "before": {
+          "worst_answer": 807,
+          "of_100_without_a_problem": 1.7,
+          "of_100_who_gave_the_next_answer": 8.3,
+          "of_100_who_gave_the_best": 85.4,
+          "yardstick": "the next answer",
+          "seem_misread": -69,
+          "figure_too_low_by": -0.2,
+          "range": [-0.2, -0.2]
+        },
+        "after": {
+          "worst_answer": 102,
+          "of_100_without_a_problem": 4.9,
+          "of_100_who_gave_the_next_answer": 9.7,
+          "of_100_who_gave_the_best": 93.4,
+          "yardstick": "the next answer",
+          "seem_misread": -6,
+          "figure_too_low_by": 0,
+          "range": [0, 0]
+        }
+      },
+      "hip-work": {
+        "before": {
+          "worst_answer": 7275,
+          "of_100_without_a_problem": 0.5,
+          "of_100_who_gave_the_next_answer": 1.5,
+          "of_100_who_gave_the_best": 60.4,
+          "yardstick": "the next answer",
+          "seem_misread": -125,
+          "figure_too_low_by": -0.4,
+          "range": [-0.5, -0.3]
+        },
+        "after": {
+          "worst_answer": 448,
+          "of_100_without_a_problem": 4.5,
+          "of_100_who_gave_the_next_answer": 3.3,
+          "of_100_who_gave_the_best": 80,
+          "yardstick": "the next answer",
+          "seem_misread": 7,
+          "figure_too_low_by": 0,
+          "range": [0, 0.1]
+        }
+      }
+    },
+    "fine_in_the_rest": {
+      "knee-kneel": {
+        "before": {
+          "answered": 40425,
+          "worst_answer": 17110,
+          "of_these_fine_in_the_rest": 34,
+          "of_100_worst_answers": 0.2,
+          "of_100_people_fine_in_the_rest": 8.4,
+          "takes_off_the_figure": 0.08
+        },
+        "after": {
+          "answered": 40324,
+          "worst_answer": 11580,
+          "of_these_fine_in_the_rest": 3112,
+          "of_100_worst_answers": 26.9,
+          "of_100_people_fine_in_the_rest": 14.1,
+          "takes_off_the_figure": 7.72
+        }
+      },
+      "knee-pain": {
+        "before": {
+          "answered": 40655,
+          "worst_answer": 19894,
+          "of_these_fine_in_the_rest": 14,
+          "of_100_worst_answers": 0.1,
+          "of_100_people_fine_in_the_rest": 2.5,
+          "takes_off_the_figure": 0.03
+        },
+        "after": {
+          "answered": 40340,
+          "worst_answer": 1309,
+          "of_these_fine_in_the_rest": 43,
+          "of_100_worst_answers": 3.3,
+          "of_100_people_fine_in_the_rest": 0.2,
+          "takes_off_the_figure": 0.11
+        }
+      },
+      "knee-night": {
+        "before": {
+          "answered": 40448,
+          "worst_answer": 13333,
+          "of_these_fine_in_the_rest": 8,
+          "of_100_worst_answers": 0.1,
+          "of_100_people_fine_in_the_rest": 2.5,
+          "takes_off_the_figure": 0.02
+        },
+        "after": {
+          "answered": 40353,
+          "worst_answer": 2389,
+          "of_these_fine_in_the_rest": 64,
+          "of_100_worst_answers": 2.7,
+          "of_100_people_fine_in_the_rest": 0.3,
+          "takes_off_the_figure": 0.16
+        }
+      },
+      "knee-wash": {
+        "before": {
+          "answered": 40664,
+          "worst_answer": 199,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 40336,
+          "worst_answer": 61,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        }
+      },
+      "knee-transport": {
+        "before": {
+          "answered": 40429,
+          "worst_answer": 160,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 40327,
+          "worst_answer": 80,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        }
+      },
+      "knee-walk": {
+        "before": {
+          "answered": 40415,
+          "worst_answer": 4428,
+          "of_these_fine_in_the_rest": 6,
+          "of_100_worst_answers": 0.1,
+          "of_100_people_fine_in_the_rest": 2.5,
+          "takes_off_the_figure": 0.01
+        },
+        "after": {
+          "answered": 40284,
+          "worst_answer": 1058,
+          "of_these_fine_in_the_rest": 367,
+          "of_100_worst_answers": 34.7,
+          "of_100_people_fine_in_the_rest": 2,
+          "takes_off_the_figure": 0.91
+        }
+      },
+      "knee-stand": {
+        "before": {
+          "answered": 40414,
+          "worst_answer": 1490,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 40325,
+          "worst_answer": 131,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        }
+      },
+      "knee-limp": {
+        "before": {
+          "answered": 40418,
+          "worst_answer": 18138,
+          "of_these_fine_in_the_rest": 19,
+          "of_100_worst_answers": 0.1,
+          "of_100_people_fine_in_the_rest": 5.9,
+          "takes_off_the_figure": 0.05
+        },
+        "after": {
+          "answered": 40317,
+          "worst_answer": 1725,
+          "of_these_fine_in_the_rest": 43,
+          "of_100_worst_answers": 2.5,
+          "of_100_people_fine_in_the_rest": 0.2,
+          "takes_off_the_figure": 0.11
+        }
+      },
+      "knee-work": {
+        "before": {
+          "answered": 40437,
+          "worst_answer": 5687,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 40325,
+          "worst_answer": 702,
+          "of_these_fine_in_the_rest": 3,
+          "of_100_worst_answers": 0.4,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0.01
+        }
+      },
+      "knee-giveway": {
+        "before": {
+          "answered": 37980,
+          "worst_answer": 5585,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 37887,
+          "worst_answer": 463,
+          "of_these_fine_in_the_rest": 9,
+          "of_100_worst_answers": 1.9,
+          "of_100_people_fine_in_the_rest": 0.1,
+          "takes_off_the_figure": 0.02
+        }
+      },
+      "knee-shop": {
+        "before": {
+          "answered": 40443,
+          "worst_answer": 6502,
+          "of_these_fine_in_the_rest": 1,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0.4,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 40344,
+          "worst_answer": 2480,
+          "of_these_fine_in_the_rest": 132,
+          "of_100_worst_answers": 5.3,
+          "of_100_people_fine_in_the_rest": 0.7,
+          "takes_off_the_figure": 0.33
+        }
+      },
+      "knee-stairs": {
+        "before": {
+          "answered": 40446,
+          "worst_answer": 2068,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 40335,
+          "worst_answer": 876,
+          "of_these_fine_in_the_rest": 29,
+          "of_100_worst_answers": 3.3,
+          "of_100_people_fine_in_the_rest": 0.2,
+          "takes_off_the_figure": 0.07
+        }
+      },
+      "hip-pain": {
+        "before": {
+          "answered": 34723,
+          "worst_answer": 19332,
+          "of_these_fine_in_the_rest": 11,
+          "of_100_worst_answers": 0.1,
+          "of_100_people_fine_in_the_rest": 2.5,
+          "takes_off_the_figure": 0.03
+        },
+        "after": {
+          "answered": 34604,
+          "worst_answer": 2139,
+          "of_these_fine_in_the_rest": 861,
+          "of_100_worst_answers": 40.3,
+          "of_100_people_fine_in_the_rest": 3.8,
+          "takes_off_the_figure": 2.49
+        }
+      },
+      "hip-sudden": {
+        "before": {
+          "answered": 32136,
+          "worst_answer": 9440,
+          "of_these_fine_in_the_rest": 2,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0.9,
+          "takes_off_the_figure": 0.01
+        },
+        "after": {
+          "answered": 32086,
+          "worst_answer": 516,
+          "of_these_fine_in_the_rest": 19,
+          "of_100_worst_answers": 3.7,
+          "of_100_people_fine_in_the_rest": 0.1,
+          "takes_off_the_figure": 0.06
+        }
+      },
+      "hip-night": {
+        "before": {
+          "answered": 32140,
+          "worst_answer": 15302,
+          "of_these_fine_in_the_rest": 11,
+          "of_100_worst_answers": 0.1,
+          "of_100_people_fine_in_the_rest": 3.7,
+          "takes_off_the_figure": 0.03
+        },
+        "after": {
+          "answered": 32087,
+          "worst_answer": 981,
+          "of_these_fine_in_the_rest": 74,
+          "of_100_worst_answers": 7.5,
+          "of_100_people_fine_in_the_rest": 0.4,
+          "takes_off_the_figure": 0.23
+        }
+      },
+      "hip-wash": {
+        "before": {
+          "answered": 34722,
+          "worst_answer": 823,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 34603,
+          "worst_answer": 106,
+          "of_these_fine_in_the_rest": 2,
+          "of_100_worst_answers": 1.9,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0.01
+        }
+      },
+      "hip-transport": {
+        "before": {
+          "answered": 34516,
+          "worst_answer": 402,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 34467,
+          "worst_answer": 74,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        }
+      },
+      "hip-walk": {
+        "before": {
+          "answered": 34510,
+          "worst_answer": 5663,
+          "of_these_fine_in_the_rest": 3,
+          "of_100_worst_answers": 0.1,
+          "of_100_people_fine_in_the_rest": 1.3,
+          "takes_off_the_figure": 0.01
+        },
+        "after": {
+          "answered": 34420,
+          "worst_answer": 755,
+          "of_these_fine_in_the_rest": 290,
+          "of_100_worst_answers": 38.4,
+          "of_100_people_fine_in_the_rest": 1.3,
+          "takes_off_the_figure": 0.84
+        }
+      },
+      "hip-stand": {
+        "before": {
+          "answered": 32134,
+          "worst_answer": 2004,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 32065,
+          "worst_answer": 72,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        }
+      },
+      "hip-limp": {
+        "before": {
+          "answered": 32137,
+          "worst_answer": 18893,
+          "of_these_fine_in_the_rest": 29,
+          "of_100_worst_answers": 0.2,
+          "of_100_people_fine_in_the_rest": 10.1,
+          "takes_off_the_figure": 0.09
+        },
+        "after": {
+          "answered": 32046,
+          "worst_answer": 1641,
+          "of_these_fine_in_the_rest": 191,
+          "of_100_worst_answers": 11.6,
+          "of_100_people_fine_in_the_rest": 0.9,
+          "takes_off_the_figure": 0.6
+        }
+      },
+      "hip-work": {
+        "before": {
+          "answered": 32139,
+          "worst_answer": 7486,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 32046,
+          "worst_answer": 456,
+          "of_these_fine_in_the_rest": 3,
+          "of_100_worst_answers": 0.7,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0.01
+        }
+      },
+      "hip-socks": {
+        "before": {
+          "answered": 34517,
+          "worst_answer": 6576,
+          "of_these_fine_in_the_rest": 3,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 1.2,
+          "takes_off_the_figure": 0.01
+        },
+        "after": {
+          "answered": 34474,
+          "worst_answer": 1761,
+          "of_these_fine_in_the_rest": 334,
+          "of_100_worst_answers": 19,
+          "of_100_people_fine_in_the_rest": 1.5,
+          "takes_off_the_figure": 0.97
+        }
+      },
+      "hip-shop": {
+        "before": {
+          "answered": 34514,
+          "worst_answer": 8017,
+          "of_these_fine_in_the_rest": 0,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 34458,
+          "worst_answer": 2476,
+          "of_these_fine_in_the_rest": 311,
+          "of_100_worst_answers": 12.6,
+          "of_100_people_fine_in_the_rest": 1.4,
+          "takes_off_the_figure": 0.9
+        }
+      },
+      "hip-stairs": {
+        "before": {
+          "answered": 34510,
+          "worst_answer": 2821,
+          "of_these_fine_in_the_rest": 1,
+          "of_100_worst_answers": 0,
+          "of_100_people_fine_in_the_rest": 0.5,
+          "takes_off_the_figure": 0
+        },
+        "after": {
+          "answered": 34450,
+          "worst_answer": 823,
+          "of_these_fine_in_the_rest": 57,
+          "of_100_worst_answers": 6.9,
+          "of_100_people_fine_in_the_rest": 0.3,
+          "takes_off_the_figure": 0.17
+        }
+      }
+    }
+  }
+}
