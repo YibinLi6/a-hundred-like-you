@@ -8,6 +8,9 @@ The first line asks both rounds and the question in a visitor's words. With --re
 it reads the answers and keeps nothing. With --thinking it asks the first round once more, with the AI's thinking switched on.
 That works with llama.cpp only. If something interrupts it, the same line goes on where it stopped.
 
+For an AI that is too slow, --times and --people ask less. The four people of each goal were drawn one after the other, so the
+first one or two of them are a random draw, too. ai-alone.md says where we did that.
+
 Any server will do that speaks OpenAI's protocol. No key is sent from here. For an AI that needs one, start
 tests/live/with-key.mjs first and give the address that it shows. The answers go to data/ai-alone/answers.
 """
@@ -24,7 +27,7 @@ from pathlib import Path
 from ai_read import read
 
 DATA = Path(__file__).resolve().parent / "data" / "ai-alone"
-TIMES, VISITOR_TIMES = 5, 20
+TIMES, PEOPLE, VISITOR_TIMES = 5, 4, 20
 MOST_TOKENS, THINKING_TOKENS = 4000, 3000
 LONGEST = 900  # seconds for one answer
 PAUSES = (5, 10, 20, 40, 60)  # seconds between two tries, if the server is busy or has just been started
@@ -75,17 +78,19 @@ def settings(server):
         return {}
 
 
-def everything(asked, thinking):
+def everything(asked, thinking, times=TIMES, people=PEOPLE):
     """All there is to ask: the round, the number of the question (from 1), the how manieth time, and the words."""
-    numbered = [(n, question["text"]) for n, question in enumerate(asked["questions"], 1)]
+    before = [question["goal"] for question in asked["questions"]]
+    numbered = [(n, question["text"]) for n, question in enumerate(asked["questions"], 1)
+                if before[:n].count(question["goal"]) <= people]
     if thinking:
         return [("thinking", n, 1, text) for n, text in numbered]
     rounds = (("first", ""), ("second", asked["second_round_adds"]))
-    return [(name, n, again, text + more) for again in range(1, TIMES + 1) for name, more in rounds for n, text in numbered] \
+    return [(name, n, again, text + more) for again in range(1, times + 1) for name, more in rounds for n, text in numbered] \
         + [("visitor", 0, again, asked["in_a_visitors_words"]) for again in range(1, VISITOR_TIMES + 1)]
 
 
-def run(server, model, thinking, at_once):
+def run(server, model, thinking, at_once, times, people):
     """Ask what has not been answered yet, and write each answer down as soon as it comes."""
     asked = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
     path = DATA / "answers" / f"{model.replace('/', '-').replace(':', '-')}.jsonl"
@@ -95,7 +100,7 @@ def run(server, model, thinking, at_once):
         path.write_text(json.dumps(about) + "\n", encoding="utf-8", newline="\n")
     lines = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()[1:]]
     done = {(line["round"], line["question"], line["time"]) for line in lines}
-    left = [task for task in everything(asked, thinking) if task[:3] not in done]
+    left = [task for task in everything(asked, thinking, times, people) if task[:3] not in done]
     print(f"{model}: {len(left)} to ask, {len(done)} done before", flush=True)
     start = time.perf_counter()
     with ThreadPoolExecutor(at_once) as pool, path.open("a", encoding="utf-8", newline="\n") as file:
@@ -133,13 +138,15 @@ def main():
     options.add_argument("--rehearse", action="store_true", help="other questions, nothing is kept")
     options.add_argument("--thinking", action="store_true", help="the first round once more, with thinking switched on")
     options.add_argument("--at-once", type=int, default=1, help="how many questions at the same time (1)")
+    options.add_argument("--times", type=int, default=TIMES, help=f"how often each question is asked ({TIMES})")
+    options.add_argument("--people", type=int, default=PEOPLE, help=f"how many people for each goal ({PEOPLE})")
     chosen = options.parse_args()
     server = chosen.url.rstrip("/")
     try:
         if chosen.rehearse:
             rehearse(server, chosen.model, chosen.thinking)
         else:
-            print(run(server, chosen.model, chosen.thinking, chosen.at_once))
+            print(run(server, chosen.model, chosen.thinking, chosen.at_once, chosen.times, chosen.people))
     except Stop as why:
         sys.exit(f"{why}\nEvery answer so far is kept. The same line goes on from here.")
 

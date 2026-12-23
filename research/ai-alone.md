@@ -192,3 +192,14 @@ changes 4 of the 2,953 answers of these three.
 An answer of 0 or 100 weighs more than any other, and sometimes it is no estimate at all. So for every AI we now also read each
 0, 1, 99 or 100 that the program takes for an estimate. For the first three that made 63 answers, and 4 of them said something
 else. The first change helped Qwen3.5 4B a little. The second goes both ways.
+
+**13:45, a rule for the two largest AIs, before either of them has answered anything.** Gemma 4 26B A4B and gpt-oss 20B don't fit
+into the memory of our graphics card, so a part of each runs on the processor, and that is slow. They get the night, from 22:00
+to 08:00, and Gemma goes first. If the rehearsal shows that this won't do, we cut in this order, and settle it before their
+first answer:
+
+1. Each question is asked fewer than five times, but as often in the second round as in the first.
+2. Thinking is tried on the first of the four people of each goal only. That makes 24 questions.
+
+All 96 people stay in both rounds, so every AI is compared on the same people. How far the answers of such an AI lie apart can't
+be compared with the others then, and we leave it out.
