@@ -1,0 +1,66 @@
+// Writes the page of the recovery desk: the line of weeks, the advice for each stage in the order it
+// happens, and the signs that need a call. All of it is in the page before any script runs.
+
+import { copyFile, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fill, html } from "../../../../desk/js/page/build/html.mjs";
+import { writeNotes } from "../../../../evidence/js/page/build/notes.mjs";
+import { callPart, cardPart, pictureOf, signsPart } from "./cards.mjs";
+import { drawFigures, peopleFile } from "./figures.mjs";
+
+/**
+ * The stages in their order, by the word the cards have in `when`, and how the person walks by then.
+ * She keeps the stick until week 6, because that is what the advice says.
+ */
+const STAGES = [
+  { when: "before", name: "Before", note: "Get the house ready, freeze some meals", pose: "stick" },
+  { when: "first days", name: "First days", note: "On your feet, with help", pose: "walkFrame" },
+  { when: "weeks 1 to 2", name: "Weeks 1 to 2", note: "The wound, washing, sleeping", pose: "limp" },
+  { when: "weeks 2 to 6", name: "Weeks 2 to 6", note: "Walking further, with a stick", pose: "walkStick" },
+  { when: "weeks 6 to 12", name: "Weeks 6 to 12", note: "Driving, going back to work", pose: "walk" },
+  { when: "later", name: "Later", note: "It can take several months", pose: "walkDog" },
+];
+const idOf = ({ when }) => when.replaceAll(" ", "-");
+const day = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+export async function writePage({ out, origins, facts }) {
+  const at = (name) => new URL(`../../../${name}`, import.meta.url);
+  const all = JSON.parse(await readFile(at("cards.json"), "utf8"));
+  const urgent = all.filter(({ when }) => when === "urgent"), cards = all.filter(({ when }) => when !== "urgent");
+  const lost = cards.find(({ when }) => !STAGES.some((stage) => stage.when === when));
+  if (lost) throw new Error(`Card ${lost.ref} is for "${lost.when}", and the line of weeks has no such place.`);
+  const { sheet, onLine, onCard } = drawFigures([...STAGES.map(({ pose }) => pose), ...cards.map(pictureOf)]);
+
+  await writeFile(path.join(out, "index.html"), fill(await readFile(at("index.html"), "utf8"), {
+    main: origins.main,
+    desks: facts.desks.text,
+    figures: sheet,
+    call: callPart(urgent),
+    weeks: STAGES.map((stage) => html`<li><a href="#${idOf(stage)}">${onLine(stage.pose)}<b class="t-label">${stage.name}</b><span>${stage.note}</span></a></li>`),
+    stages: STAGES.map((stage, step) => html`<section class="stage" id="${idOf(stage)}" aria-labelledby="${idOf(stage)}-title" style="--step:${step};--long:${stage.name.length}">
+    <div class="line">${onLine(stage.pose)}</div>
+    <h2 class="t-title" id="${idOf(stage)}-title" tabindex="-1">${stage.name}</h2>
+    ${cards.filter(({ when }) => when === stage.when).map((card) => cardPart(card, onCard(pictureOf(card))))}
+  </section>
+  `),
+    signs: urgent.map(signsPart),
+    ...whose(all),
+  }));
+  await writeNotes({ out, desk: "recovery", origins, ground: "#1A5595", ink: "#FFF6E0" });
+  await writeFile(path.join(out, "people.svg"), peopleFile({ count: 23, width: 1312, height: 150 }));
+  await copyFile(new URL("../../../../desk/js/page/speak.js", import.meta.url), path.join(out, "js", "page", "speak.js"));
+  await rm(path.join(out, "js", "page", "build"), { recursive: true });
+}
+
+/** Everyone whose pages the cards use, the most used first, and when we read them. */
+function whose(cards) {
+  const times = new Map();
+  for (const { source, also = [] } of cards) {
+    for (const [name] of [source, ...also.map((one) => one.source)].map((text) => text.split(","))) times.set(name, (times.get(name) ?? 0) + 1);
+  }
+  const names = [...times].sort(([, a], [, b]) => b - a).map(([name]) => name);
+  return {
+    whose: `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`,
+    checked: day(cards.map(({ checked }) => checked).sort()[0]),
+  };
+}

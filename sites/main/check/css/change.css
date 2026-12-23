@@ -1,0 +1,49 @@
+/* Experiment 2: a desk's table on the left, the answer before and after on the right, and the nine
+   regions below. Whoever is left out becomes a shadow. */
+
+.change, .prints { --ground: #8F1D22; --ink: #FFF6E0; --quiet: #6B1217; --accent: #F9C22E; }
+
+.bench { grid-area: scene; display: grid; grid-template: "table answers" auto "nine nine" 1fr / minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem 4rem; margin: 1rem var(--side) .9rem; }
+.one-desk { grid-area: table; display: grid; gap: .8rem; }
+.one-desk select { min-height: 3rem; padding-block: .5rem .6rem; }
+.squares { position: relative; }
+.squares .grid [role="gridcell"] { cursor: pointer; }
+.squares .alike { display: none; }
+.squares .marked { z-index: 1; outline: 5px solid var(--ink); outline-offset: 2px; animation: land .4s cubic-bezier(.2, .8, .3, 1); }
+@keyframes land { from { outline-offset: 22px; } }
+@media (hover: hover) { .squares [role="gridcell"]:hover { box-shadow: 0 0 0 4px var(--ink); z-index: 1; } }
+.one-desk [data-number] { min-height: 1.45em; }
+
+.twice { grid-area: answers; align-self: end; display: grid; gap: 1rem; }
+.twice > div { border-top: var(--line) solid var(--ink); padding-top: .8rem; }
+.twice > div p + p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; font-size: var(--t-small); line-height: 1.25; text-wrap: balance; }
+.twice > div span { flex: 1 1 6.5rem; } /* beside the figure, or below it if the letters are very large */
+.twice b { white-space: nowrap; }
+.twice > div + div b { color: var(--accent); }
+.twice .idle { visibility: hidden; }
+
+.nine { grid-area: nine; align-self: end; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0 .5rem; font: 400 var(--t-small)/1.2 var(--text); text-align: center; }
+.nine li { display: grid; justify-items: center; align-content: start; }
+.nine .both { position: relative; }
+.nine img { width: auto; height: clamp(5.5rem, 14.2svh, 8.5rem); transition: opacity .3s; }
+.nine .shadow { position: absolute; inset: 0; opacity: 0; }
+.nine b { font: 640 var(--t-small)/1.1 var(--display); min-height: 2.2em; margin-top: .35rem; display: grid; place-content: center; }
+.nine .out .here { opacity: 0; }
+.nine .out .shadow { opacity: 1; }
+.nine .out b { text-decoration: line-through; text-decoration-thickness: 3px; }
+.nine .stamp { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%) rotate(-7deg); padding: .15rem .55rem .25rem; background: var(--ink); color: var(--ground); font: 640 var(--t-small)/1.1 var(--display); white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .squares [role="gridcell"] { forced-color-adjust: none; }
+  .squares .marked { outline-color: Highlight; }
+  .twice b { forced-color-adjust: none; color: CanvasText; } /* or its ground would cover the words above it */
+}
+
+@media (max-width: 62rem) {
+  .bench { grid-template: "table" auto "answers" auto "nine" auto / minmax(0, 1fr); }
+  .nine { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem .5rem; }
+}
+@media (max-width: 44rem) {
+  .nine { grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, 30%), 1fr)); gap: .75rem .5rem; } /* three in a row, two with very large letters */
+  .nine img { height: 6rem; }
+}

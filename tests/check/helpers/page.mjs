@@ -1,0 +1,94 @@
+// "Check our work" in the installed Chrome, on sites that are served the way they will be online.
+
+import assert from "node:assert/strict";
+import { after, before } from "node:test";
+import { chromium } from "playwright-core";
+import { NEEDS_DATA, openSite } from "./site.mjs";
+
+export const browser = NEEDS_DATA ? null : await chromium.launch({ channel: "chrome" }).catch(() => null);
+/** Why the tests of the page can't run here, or false. */
+export const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
+
+/** Of every window: { site, wrong }, the sites it is on and the errors its test did not expect. */
+const windows = new WeakMap();
+
+/** The sites for all tests of one file. They open before the first one and close after the last. */
+export function sites() {
+  const world = { site: null };
+  before(async () => { if (!skip) world.site = await openSite(); });
+  after(async () => {
+    await browser?.close();
+    await world.site?.close();
+  });
+  return world;
+}
+
+/**
+ * Opens the page in a window of its own.
+ *
+ * Whatever a test does, two things hold for all of them: the page asks nobody but our own sites, and
+ * nothing goes wrong that the test did not expect.
+ *
+ * :param t: the test, which closes the window when it ends
+ * :param site: what openSite returned
+ * :param hash: the part of the page to open, such as "#lie"
+ * :param still: whether the visitor asked for less movement
+ * :param letters: how large the letters are that somebody has set in the browser, 16 if nobody has
+ * :param expected: the errors in the console that belong to the test
+ * :param before: called with the window before the page opens
+ */
+export async function openPage(t, site, { hash = "", width = 1440, height = 900, still = true, letters = 16, expected = /$^/, before: prepare = async () => {}, ...options } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", ...options });
+  const page = await context.newPage();
+  const wrong = [];
+  windows.set(page, { site, wrong });
+  const strangers = new Set();
+  const own = [site.origins.main, site.origins.evidence, ...Object.values(site.origins.desks)];
+  page.on("console", (message) => { if (message.type() === "error" && !expected.test(message.text())) wrong.push(message.text()); });
+  page.on("pageerror", (error) => wrong.push(error.stack));
+  page.on("dialog", (dialog) => { wrong.push(`A dialog opened: ${dialog.message()}`); dialog.dismiss(); });
+  context.on("request", (request) => { if (/^(https?|wss?):/.test(request.url()) && !own.includes(new URL(request.url()).origin)) strangers.add(request.url()); });
+  t.after(async () => {
+    await context.close();
+    assert.deepEqual([...strangers], [], "the page asked a site that is not ours");
+    assert.deepEqual(wrong, []);
+  });
+  if (letters !== 16) await (await context.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: letters, fixed: letters } });
+  await prepare(page);
+  await page.goto(`${site.url}/check/${hash}`);
+  return page;
+}
+
+/** What a reader sees in an element: its text with single spaces. */
+export const textOf = async (page, selector) => (await page.locator(selector).first().innerText()).replace(/\s+/g, " ").trim();
+
+/** Waits until an element's text has these words in it, or matches, and until nothing moves any more. */
+export async function untilText(page, selector, words, timeout = 20_000) {
+  const { source, flags } = words instanceof RegExp ? words : { source: words.replace(/[\\^$.|?+*()[\]{}]/g, "\\$&"), flags: "" };
+  const wait = page.waitForFunction(
+    ([selector, source, flags]) => new RegExp(source, flags).test(document.querySelector(selector)?.textContent.replace(/\s+/g, " ")),
+    [selector, source, flags],
+    { timeout },
+  );
+  await wait.catch(async (error) => {
+    const found = await page.evaluate((selector) => document.querySelector(selector)?.textContent, selector).catch(() => "");
+    throw new Error([`${selector} should say: ${words}`, `It says: ${found}`, ...windows.get(page).wrong, await evidenceDesk(page)].join("\n"), { cause: error });
+  });
+  await settled(page);
+}
+
+/** If the code of the evidence desk doesn't load, the desk never answers and nobody says why. This does. */
+async function evidenceDesk(page) {
+  const desk = await page.context().newPage();
+  try {
+    await desk.goto(`${windows.get(page).site.origins.evidence}/bridge/action-bridge.html`);
+    return await desk.evaluate(() => import("/bridge/bridge-actions.js").then(() => "", (error) => `The evidence desk doesn't work: ${error}`));
+  } catch {
+    return "The evidence desk can't be reached.";
+  } finally {
+    await desk.close();
+  }
+}
+
+/** Waits until nothing moves. Even with less movement there are very short transitions, one after another down the tree. */
+export const settled = (page) => page.waitForFunction(() => document.getAnimations().every(({ playState }) => playState !== "running"));

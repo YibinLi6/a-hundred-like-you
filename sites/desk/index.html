@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Answers from people operated on at {{name}}</title>
+<meta name="description" content="What people who had a new hip or knee at {{name}} could do before the operation and about six months after. The hospital does not run this desk.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4EBD8">
+<link rel="icon" href="../ui/icon.svg" type="image/svg+xml">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="preload" href="../ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../ui/ui.css">
+<link rel="stylesheet" href="../css/paper.css">
+<link rel="stylesheet" href="../css/desk.css">
+<script type="module" src="../js/page/desk.js"></script>
+</head>
+<body>
+<a class="btn skip" href="#main">Skip to the text</a>
+<header>
+  <p class="strip" id="notice">{{notice}}</p>
+  <div class="top">
+    <a href="{{main}}/">One of the desks that answer A Hundred Like You</a>
+    <button type="button" id="asked" hidden>Who was asked</button>
+    <button type="button" id="ai">Set up the AI guide</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="who">
+    <p class="t-label">Answers from people operated on at</p>
+    <h1 class="{{size}}">{{title}}</h1>
+    {{lead}}
+  </div>
+
+  <aside class="hidden-table" id="hidden-table" aria-labelledby="hidden-title">
+    {{cloth}}
+    <h2 id="hidden-title">This is all this desk shows of its details.</h2>
+    <p>It looks like noise, and that is good: on its own, it gives away nobody's answers. Add up <a href="../">{{all}}</a>, and the noise cancels out. <a href="{{main}}/check/">Try&nbsp;it&nbsp;yourself</a></p>
+  </aside>
+
+  {{joints}}
+
+  <section class="limits pair" aria-labelledby="limits-title">
+    <h2 class="t-title" id="limits-title">What these figures can't say</h2>
+    <ul class="t-text">{{limits}}</ul>
+  </section>
+
+  {{ways}}
+</main>
+<aside id="guide" aria-label="Ask this desk"></aside>
+</body>
+</html>

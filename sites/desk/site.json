@@ -1,0 +1,1 @@
+{ "name": "desk", "origin": "desks", "shared": ["catalogue", "guard", "agents", "crowd", "ui"], "runtime": true }

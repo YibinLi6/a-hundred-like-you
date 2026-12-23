@@ -1,0 +1,109 @@
+/* The part for those who want to read: ink on cream, and one full picture of the people we miss. */
+
+#read { --ground: #FFF6E0; --ink: #1D1B2E; --quiet: #E6DAB8; --accent: #C22A17; background: var(--ground); color: var(--ink); }
+.part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.25rem 4rem; align-items: start; padding: 4rem var(--side) 4.5rem; }
+.part + .part:not(.missing, .floor, #left-out) { padding-top: 0; }
+.part + .part:not(.missing, .floor, #left-out)::before { content: ""; grid-column: 1 / -1; border-top: var(--line) solid var(--ink); margin-bottom: 1.5rem; }
+.from { font-size: var(--t-small); }
+
+/* Four answers before anything else, the bad news among them. */
+.answers { align-items: end; gap: 3rem 4rem; }
+.answers ul { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 4rem; }
+.answers li a { display: block; font-size: var(--t-body); line-height: 1.35; text-decoration-thickness: 1px; }
+.answers li a:hover { text-decoration-thickness: 3px; }
+.answers li b { display: inline-block; width: 100%; font: 700 clamp(4.5rem, 8.4vw, 7.5rem)/.8 var(--display); letter-spacing: -.055em; margin-bottom: 1.1rem; }
+
+/* One large picture to read. */
+.large { display: grid; margin: 0; width: 100%; max-width: 36rem; justify-self: end; }
+.large figcaption { margin-bottom: 1.1rem; }
+.large .t-lead { margin-top: .9rem; }
+.axis { font: 600 1.1875rem/1.2 var(--display); padding: .4rem 0; }
+.axis.said { text-align: right; }
+.field { position: relative; aspect-ratio: 1; background: var(--ground); color: var(--ink); touch-action: pan-y; }
+.held svg { display: block; width: 100%; height: 100%; }
+.held svg * { vector-effect: non-scaling-stroke; }
+.held svg .line { stroke: var(--ink); stroke-width: 2px; }
+.held svg .gap { stroke: var(--accent); stroke-width: 3px; }
+.held svg .guide { fill: none; stroke: var(--ink); stroke-width: 2px; }
+.held svg .dot { fill: var(--ink); stroke: var(--ground); stroke-width: 2px; }
+.held svg .chosen { fill: var(--accent); }
+.field .at { position: absolute; padding: .2rem .5rem .3rem; background: var(--ink); color: var(--ground); font: 640 1.5625rem/1 var(--display); }
+.field .at.said { left: calc(var(--at) * 1%); bottom: 0; transform: translateX(-50%); }
+.field .at.happened { left: 0; bottom: calc(var(--at) * 1%); transform: translateY(50%); }
+.field .right { position: absolute; left: 31%; bottom: 41%; transform: rotate(-45deg) translateY(-50%); transform-origin: left center; font: 400 min(1.125rem, 4.7vw)/1 var(--text); white-space: nowrap; }
+
+/* And every goal small, in the colours it has on the main page. */
+.every { grid-column: 1 / -1; }
+.every > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem 4rem; }
+.every > .t-lead { margin-bottom: 1.25rem; }
+.smalls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem 1.1rem; margin-top: .9rem; }
+.smalls button { display: grid; grid-row: span 3; grid-template-rows: subgrid; margin-bottom: 1rem; font: 600 1.125rem/1.15 var(--display); color: #1D1B2E; --ring: #1D1B2E; }
+.smalls svg { aspect-ratio: 1; background: var(--ground); }
+.smalls b { font: inherit; min-height: 3.45em; }
+.smalls small { font: 400 1.0625rem/1.2 var(--text); }
+.smalls [aria-pressed="true"] svg { outline: 6px solid #1D1B2E; }
+@media (hover: hover) { .smalls button:hover svg { outline: 6px solid #1D1B2E; } }
+
+/* The score, goal by goal. */
+.scores { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem 4rem; align-items: start; }
+.against { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.against caption { text-align: left; }
+.against th { text-align: left; font: 400 var(--t-small)/1.15 var(--text); padding: .55rem 0 .7rem; }
+.against td { width: 4.75rem; text-align: right; vertical-align: bottom; padding-bottom: .4rem; font: 400 1.3125rem/1 var(--display); }
+.against tbody tr { border-top: 1px solid var(--quiet); }
+.against tbody tr:last-child { background: var(--quiet); box-shadow: -1rem 0 var(--quiet), 1rem 0 var(--quiet); }
+.against thead th { font: 640 1.1875rem/1.1 var(--display); vertical-align: bottom; padding-block: 0 .6rem; }
+.against thead th + th { width: 4.75rem; text-align: right; }
+.against thead th + th::before { content: ""; display: block; width: 1.5rem; height: .75rem; margin: 0 0 .4rem auto; }
+.against .ours::before, .bar::after { background: var(--accent); }
+.against .model::before, .bar::before { border: 2px solid var(--ink); }
+.bar { position: relative; display: block; height: .75rem; margin-top: .4rem; }
+.bar::before, .bar::after { content: ""; position: absolute; left: 0; height: 100%; width: calc(100% * var(--model) / var(--end)); }
+.bar::after { width: calc(100% * var(--ours) / var(--end)); }
+@media (forced-colors: active) { .bar::after, .against .ours::before { forced-color-adjust: none; } }
+
+/* The people we miss: a full picture. */
+.missing { --ground: #8FC6E8; --quiet: #6FACD3; --accent: #D7301F; background: var(--ground); padding-bottom: 2.5rem; }
+.missing canvas { grid-column: 1 / -1; width: calc(100% + 2 * var(--side)); height: clamp(20rem, 46svh, 30rem); margin: 0 calc(-1 * var(--side)); }
+.what-if { grid-column: 1 / -1; display: grid; grid-template-columns: auto 16rem minmax(0, 1fr); gap: .75rem 1.75rem; align-items: center; }
+.what-if .switch button { padding-inline: .25rem; text-align: center; }
+.what-if .from { grid-column: 1 / -1; }
+
+/* Answers we don't use: three short pieces in a row. */
+.cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 4rem; }
+.cards > div { padding-top: 1rem; border-top: var(--line) solid var(--ink); }
+.cards dt { font: 640 var(--t-label)/1.12 var(--display); letter-spacing: -.01em; margin-bottom: .5rem; }
+.cards summary { width: fit-content; margin-top: .25rem; padding: .5rem 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; cursor: pointer; }
+.cards details p { margin-top: .6rem; font-size: var(--t-small); line-height: 1.4; }
+
+.agree { width: 100%; border-collapse: collapse; }
+.agree th, .agree td { padding: 1rem 0 1.2rem; border-top: var(--line) solid var(--ink); text-align: left; vertical-align: baseline; }
+.agree tr > * + * { padding-left: 1.5rem; }
+.agree tr > * { font: 640 var(--t-label)/1.15 var(--display); }
+.agree thead > tr > * { border: 0; padding-top: 0; vertical-align: bottom; }
+.agree tbody td { font: 640 var(--t-sub)/1 var(--display); }
+
+#limits > p { grid-column: 1 / -1; }
+#limits .ends { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; margin-top: 1rem; font: 640 var(--t-label)/1.2 var(--display); }
+.ends a { display: inline-block; padding: .6rem 0; }
+
+@media (max-width: 62rem) {
+  .part, .every > div, .scores { grid-template-columns: minmax(0, 1fr); }
+  .large { justify-self: start; }
+  .answers ul, .cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .what-if { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 44rem) {
+  .part { gap: 2rem; padding-block: 3rem; }
+  .answers ul { grid-template-columns: repeat(auto-fit, minmax(max(8rem, 40%), 1fr)); gap: 2rem 1.25rem; } /* two in a row, one with very large letters */
+  .answers li b { font-size: min(4.5rem, 22vw); }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .smalls { gap: .6rem; }
+  .smalls b, .smalls small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .smalls button { display: block; margin: 0; }
+  .against td, .against thead th + th { width: 4rem; }
+  .against tbody th { font-size: min(var(--t-small), 5.4vw); }
+  /* A table can't wrap like a sentence, so very large letters stop at what the screen allows. */
+  .agree tr > * { font-size: min(var(--t-label), 5.7vw); }
+  .agree tbody td { font-size: min(var(--t-sub), 8vw); }
+}
