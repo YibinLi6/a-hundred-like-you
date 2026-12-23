@@ -10,7 +10,7 @@ import { ownFigures } from "../lib/own.js";
 import { PlainError } from "../lib/plain-error.js";
 import { editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
 import { tally } from "../lib/tally.js";
-import { cleanName } from "../lib/text.js";
+import { cleanName, howMany } from "../lib/text.js";
 import { aboutFiles, readAnswers, refuseUnknown } from "./answers.mjs";
 import { alone, isInside, jsonBytes, readKitFile, readRoster, readText, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
@@ -240,7 +240,7 @@ ${lines.join("\n")}${tooLarge}
 const aboutFolder = ({ roster, counts, figures, folder, privateFile }) => `Written to ${folder}, all of it safe to publish:
   desk.json  who this desk is and what it published, signed
   own.json   ${figures ? "the desk's own shares, rounded, for questions that at least 30 people answered" : "says that this desk gives no figures of its own"}
-  tables/    ${counts.size} hidden tables${roster.noise ? ", with this desk's part of the noise" : ""}
+  tables/    ${howMany(counts.size, "hidden table")}${roster.noise ? ", with this desk's part of the noise" : ""}
 
 Keep your private key file until the region has been packed and checked. Then delete it, so that
 nobody can ever uncover these tables with it. The next edition gets new keys. The file is

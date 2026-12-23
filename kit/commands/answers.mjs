@@ -7,7 +7,7 @@ import { leavesOut } from "../lib/catalogue.js";
 import { parseCsv } from "../lib/csv.js";
 import { PlainError } from "../lib/plain-error.js";
 import { rowsToCount } from "../lib/tally.js";
-import { shown } from "../lib/text.js";
+import { howMany, shown } from "../lib/text.js";
 import { missingYes, unknownAnswers } from "../lib/unknown.js";
 import { readText } from "./files.mjs";
 
@@ -55,7 +55,7 @@ be, run this again with --accept-unknown`);
 
 /** What was read: a line for each file, and below it what is good to know about it. */
 export const aboutFiles = (sheets) => sheets.map(({ name, read, rows, asked, leftOut, separator, unknown, noYes }) => [
-  `  ${name}: ${read} rows, ${rows.length} of them to be counted`,
+  `  ${name}: ${howMany(read, "row")}, ${rows.length} of them to be counted`,
   ...(separator === "commas" ? [] : [`    Its values are separated by ${separator}.`]),
   ...(leftOut.length === 0 ? [] : [`    ${aboutLeftOut(asked, leftOut)}`]),
   ...unknown.map((entry) => `    ${aboutUnknown(entry)} ${entry.unknown === 1 ? "It counts" : "They count"} as no answer.`),

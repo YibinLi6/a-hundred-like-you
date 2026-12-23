@@ -8,7 +8,7 @@ import { after, before, test } from "node:test";
 import { fromTableFile } from "../../kit/lib/bytes.js";
 import { chanceIfRandom } from "../../kit/lib/random.js";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
-import { CLINICS, Clinics } from "./clinics.mjs";
+import { CLINICS, Clinics, sha256 } from "./clinics.mjs";
 
 let clinics;
 before(() => { clinics = new Clinics().publishAll(); });
@@ -175,16 +175,23 @@ test("5: adding up stops at a bundle that is too short, or that no hash speaks f
   assert.match(bare.out, /^Left out: unpinned: The entry of "read" in region\.json has no "bin"/m);
   assert.equal(bare.status, 1);
 
-  // A site that lists regions, and forgets to say which region.json is the right one.
+  // A site that lists regions says which region.json is the right one, and nobody uses another.
   const servers = [await serveSite(clinics.at("site"), 0)];
   mkdirSync(clinics.at("main"));
-  clinics.write("main/epoch.json", { format: "outcome-desk/1", regions: [{ id: "eyes", name: "Eye clinics", origin: addressOf(servers[0]) }] });
   servers.push(await serveSite(clinics.at("main"), 0));
-  try {
-    const { status, problem } = await new Promise((resolve) => {
-      execFile(process.execPath, ["kit/desk.mjs", "combine", addressOf(servers[1]), "--question", "read"], (error, stdout, stderr) => resolve({ status: error?.code ?? 0, problem: stderr }));
+  const combineFrom = (sha256) => {
+    clinics.write("main/epoch.json", { format: "outcome-desk/1", regions: [{ id: "eyes", name: "Eye clinics", origin: addressOf(servers[0]), sha256 }] });
+    return new Promise((resolve) => {
+      execFile(process.execPath, ["kit/desk.mjs", "combine", addressOf(servers[1]), "--question", "read"], (error, out, problem) => resolve({ status: error?.code ?? 0, out, problem }));
     });
-    assert.deepEqual([status, /^Region 1 in epoch\.json has no "sha256"/.test(problem)], [1, true], problem);
+  };
+  try {
+    const unnamed = await combineFrom(undefined);
+    assert.deepEqual([unnamed.status, /^Region 1 in epoch\.json has no "sha256"/.test(unnamed.problem)], [1, true], unnamed.problem);
+    const another = await combineFrom(sha256(clinics.read("site/north/desk.json")));
+    assert.deepEqual([another.status, /^Left out: \S+: region\.json is not the one that was published\./.test(another.out)], [1, true], another.out);
+    const right = await combineFrom(sha256(clinics.read("site/region.json")));
+    assert.deepEqual([right.status, right.out], [0, combine("site").out]);
   } finally {
     for (const server of servers) {
       server.closeAllConnections();

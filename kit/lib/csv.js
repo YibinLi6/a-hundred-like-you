@@ -1,4 +1,5 @@
 import { PlainError } from "./plain-error.js";
+import { howMany } from "./text.js";
 
 /** What can stand between two values. If two of them fit alike, the first one is right: commas are in texts, too. */
 const SEPARATORS = { "\t": "tabs", ";": "semicolons", ",": "commas" };
@@ -25,7 +26,7 @@ export function parseCsv(text) {
   const uneven = rows.findIndex((cells, i) => i > first && isFilled(cells) && cells.length !== headings.length);
   if (uneven >= 0) {
     const between = SEPARATORS[separator];
-    throw new PlainError(`Row ${uneven + 1} of the CSV has ${rows[uneven].length} values, but the first line names ${headings.length} columns, with ${between} between them. Look at that row. A value with ${between} in it needs quotation marks around it.`);
+    throw new PlainError(`Row ${uneven + 1} of the CSV has ${howMany(rows[uneven].length, "value")}, but the first line names ${headings.length} columns, with ${between} between them. Look at that row. A value with ${between} in it needs quotation marks around it.`);
   }
   return {
     columns: new Map(headings.map((heading, i) => [heading, i])),

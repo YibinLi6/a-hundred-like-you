@@ -2,6 +2,7 @@
 // don't keep to the rules. The clinics are made up, so none of this needs records from NHS England.
 
 import assert from "node:assert/strict";
+import { cpSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { FORMAT } from "../../kit/lib/region.js";
@@ -74,6 +75,20 @@ test("without the answer before, nobody can say who got better, and nothing is g
   await count.table("infection");
   assert.equal(count.change("infection"), null);
   assert.throws(() => count.change("read"), /Call table\("read"\)/);
+});
+
+test("a hospital's own figure counts only with the signature of its desk, even if every hash fits", async () => {
+  const count = await open(exact), { figures } = exact.json("site/north/own.json");
+  assert.deepEqual((await count.own("NORTH", "read")).figure, figures.read);
+
+  // Whoever packs a region can write what they like, and let every list name it. Only sign it they can't.
+  cpSync(exact.at("site"), exact.at("forged"), { recursive: true });
+  exact.write("forged/north/own.json", { ...exact.json("site/north/own.json"), figures: { ...figures, read: { people: 500, of100: 99 } } });
+  await exact.resign("forged", "north", { key: exact.json("west/desk.private.json").sign.private });
+  exact.repack("forged");
+  const forged = await open(exact, "forged");
+  assert.deepEqual(await forged.own("NORTH", "read"), { code: "NORTH", name: "north clinic", url: "http://eyes.test/north/", ok: false, reason: "changed" });
+  assert.ok((await forged.own("SOUTH", "read")).ok);
 });
 
 test("a region whose random numbers don't cancel is left out, although every hash fits", async () => {

@@ -108,9 +108,8 @@ function streamed(events, model, status) {
       controller.enqueue(encoder.encode(out));
       if (last) controller.close();
     },
-    cancel() {
-      events.return?.();
-    },
+    // The visitor has left, so the model need not go on.
+    cancel: () => events.return(),
   });
   return new Response(body, {
     headers: { ...statusHeaders(status), "Content-Type": "text/event-stream; charset=utf-8" },

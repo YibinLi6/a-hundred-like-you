@@ -3,7 +3,7 @@ import { questionOf } from "../lib/catalogue.js";
 import { layoutOf } from "../lib/layout.js";
 import { openRegion } from "../lib/open.js";
 import { PlainError } from "../lib/plain-error.js";
-import { printable } from "../lib/text.js";
+import { howMany, printable } from "../lib/text.js";
 import { readOptions } from "./options.mjs";
 import { regionsAt } from "./places.mjs";
 
@@ -44,7 +44,7 @@ export async function run(args) {
   print([
     question.name ?? question.id,
     `Counted: people who ${question.can ?? `answered ${question.counted.join(" or ")}`}`,
-    `Added up from ${desks} desks in ${counted.length} ${counted.length === 1 ? "region" : "regions"}${noise ? ", with noise" : ""}`,
+    `Added up from ${desks} desks in ${howMany(counted.length, "region")}${noise ? ", with noise" : ""}`,
     "",
     ...[["everyone", everyone], ...groups].map(([name, step]) => `  ${name.padEnd(width)}  ${inFigures(step)}`),
   ]);

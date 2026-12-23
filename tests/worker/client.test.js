@@ -174,6 +174,23 @@ test("a stream that breaks after it started ends cleanly", async () => {
   assert.equal(out.finishReason, "stop");
 });
 
+test("when the visitor leaves, the model may stop, too", async () => {
+  let pieces = 0, stopped;
+  const hasStopped = new Promise((resolve) => { stopped = resolve; });
+  const endless = new ReadableStream({
+    async pull(controller) {
+      pieces += 1;
+      controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: "on and on " } }] })}\n\n`));
+    },
+    cancel: () => stopped("the model's stream is closed"),
+  });
+  const reader = (await post(makeEnv(() => ({ raw: endless })).env, ask())).body.getReader();
+  await reader.read();
+  await reader.cancel();
+  assert.equal(await Promise.race([hasStopped, new Promise((resolve) => { setTimeout(resolve, 2000, "it goes on"); })]), "the model's stream is closed");
+  assert.ok(pieces < 10, "and nobody has read ahead");
+});
+
 test("too many requests from one visitor, without keeping the address", async () => {
   const keys = [];
   let allowed = 1;

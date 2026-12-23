@@ -5,7 +5,7 @@ import { parseCatalogue } from "../../kit/lib/catalogue.js";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { cellAt, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { noiseShare } from "../../kit/lib/noise.js";
-import { ownFigures, peopleBehind } from "../../kit/lib/own.js";
+import { checkFigures, ownFigures, peopleBehind } from "../../kit/lib/own.js";
 import { rowsToCount, tally } from "../../kit/lib/tally.js";
 import { missingYes, unknownAnswers } from "../../kit/lib/unknown.js";
 
@@ -71,6 +71,12 @@ test("people land in the cell for their answers", () => {
   assert.deepEqual(levelsOf(layout, counts), [1, 1, 2]);
   assert.deepEqual(levelsOf(layout, counts, { now: "no", sex: "woman" }), [0, 0, 2]);
   assert.deepEqual(levelsOf(layout, counts, { conditions: "2+" }), [1, 0, 1]);
+});
+
+test("a cell holds at most 32,767 people, and one more is an error instead of a wrong number", () => {
+  const crowd = (people) => tally(CATALOGUE, WALK, [sheet(...Array(people).fill("A,first,F,,,,no,yes"))]);
+  assert.equal(Math.max(...crowd(32_767)), 32_767);
+  assert.throws(() => crowd(32_768), /"walk" has more than 32767 people in one cell, which is more than the format can hold/);
 });
 
 test("only the rows the catalogue asks for are counted", () => {
@@ -178,6 +184,24 @@ test("the answer narrows step by step, and skips what was not said", () => {
   assert.deepEqual(answerFrom(layout, counts, { now: "no", conditions: "1" }).steps.length, 1, "20 people are too few to show");
   assert.equal(answerFrom(layout, counts, { now: "a bit" }).chosen, "everyone");
   assert.throws(() => answerFrom(layout, counts, { sex: "F" }), /"F" is not an answer for "sex". It can be woman, man, or left out/);
+});
+
+test("a group is shown from 30 people on, and the answer starts with it from 100 people on", () => {
+  const question = { ...WALK, traits: ["now"] }, layout = layoutOf(CATALOGUE, question);
+  const people = (number, others = 0) => { // `others` didn't say how it was before
+    const counts = new Array(layout.size).fill(0);
+    counts[cellAt(layout, [0], 2)] = number;
+    counts[cellAt(layout, [3], 2)] = others;
+    return counts;
+  };
+  const answers = [29, 30, 99, 100].map((number) => answerFrom(layout, people(number), { now: "no" }));
+  assert.deepEqual(answers.map(({ steps, chosen }) => [steps.length, chosen]), [[0, "everyone"], [1, "everyone"], [1, "everyone"], [1, 0]]);
+
+  // A desk's own figures have the same limit, and so has the share of those who could do it before.
+  const own = (...numbers) => ownFigures({ ...CATALOGUE, questions: [question] }, () => people(...numbers), "A");
+  assert.deepEqual([own(29), own(30), own(29, 1)], [{}, { walk: { people: 30, of100: 100, before: 0 } }, { walk: { people: 30, of100: 100 } }]);
+  assert.doesNotThrow(() => checkFigures(own(30)));
+  assert.throws(() => checkFigures({ walk: { people: 29, of100: 100 } }), /own\.json holds something else than figures/);
 });
 
 test("a desk's own figures are rounded, and small groups have none", () => {

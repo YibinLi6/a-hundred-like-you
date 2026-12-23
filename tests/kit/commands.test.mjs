@@ -1,8 +1,10 @@
 // The kit's commands on three made-up clinics: what works, and what they refuse and why.
 
 import assert from "node:assert/strict";
-import { chmodSync, cpSync, existsSync, readdirSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, readdirSync, statSync } from "node:fs";
 import { after, before, test } from "node:test";
+import { writeWhole } from "../../kit/commands/files.mjs";
+import { catalogueHash } from "../../kit/lib/catalogue.js";
 import { makeDesk } from "../../kit/lib/key-files.js";
 import { CLINICS, Clinics } from "./clinics.mjs";
 
@@ -86,6 +88,27 @@ test("a private file that can't be replaced leaves no copy of the keys behind", 
   } finally {
     chmodSync(clinics.at("north/desk.private.json"), 0o600);
   }
+});
+
+test("a file is written whole, or stays as it was", async () => {
+  clinics.write("whole.txt", "the old one");
+  const cutOff = async function* () {
+    yield "half of the new one";
+    throw new Error("the computer stopped");
+  };
+  await assert.rejects(writeWhole(clinics.at("whole.txt"), cutOff()), /the computer stopped/);
+  assert.equal(clinics.read("whole.txt").toString(), "the old one");
+  assert.deepEqual(readdirSync(clinics.home).filter((file) => file.endsWith(".new")), []);
+});
+
+test("nobody else on the computer can read a private key file", { skip: process.platform === "win32" ? "on Windows a file has the rights of its folder" : false }, () => {
+  const mayRead = () => (statSync(clinics.at("alone/desk.private.json")).mode & 0o777).toString(8);
+  clinics.must("keys", "--code", "NORTH", "--name", "north clinic", "--out", "alone");
+  assert.equal(mayRead(), "600", "as it was made");
+  const files = ["alone", "south", "west"].map((clinic) => `${clinic}/desk.public.json`);
+  clinics.must("roster", "--region", "eyes", "--name", "Eye clinics", "--catalogue", "catalogue.json", "--out", "alone.json", ...files);
+  clinics.must(...clinics.publishing("north", { private: "alone/desk.private.json", roster: "alone.json", site: "alone-site" }));
+  assert.equal(mayRead(), "600", "with the note of what was published");
 });
 
 test("the same answers under a new edition give other tables", () => {
@@ -293,6 +316,38 @@ test("bundling waits for every desk and names the missing ones", () => {
   refuses(clinics.bundling({ roster: "late.json", site: "late" }), /Not every desk has published yet. Missing:\n {2}south clinic \(SOUTH\).*\n {2}west clinic \(WEST\)/);
 });
 
+test("a region that does not add up is not packed, whatever the reason, and the desk is named", async () => {
+  clinics.roster("elsewhere.json");
+  const table = "south/tables/read.bin";
+  const cases = {
+    "a table was changed on the way": [(site) => clinics.write(`${site}/${table}`, clinics.read(site, table).map((byte, i) => (i === 7 ? byte ^ 1 : byte))), /south clinic: the table for "read" is not the one the desk signed/],
+    "somebody else signed": [(site) => clinics.resign(site, "south", { key: clinics.json("west/desk.private.json").sign.private }), /south clinic: the signature on desk\.json does not fit/],
+    "a desk published under another list": [(site) => clinics.must(...clinics.publishing("south", { roster: "elsewhere.json", site })), /south clinic: desk\.json was signed for another list of desks/],
+    "a desk signed a wrong table itself": [async (site) => {
+      clinics.write(`${site}/${table}`, crypto.getRandomValues(new Uint8Array(clinics.read(site, table).length)));
+      await clinics.resign(site, "south");
+    }, /"read": the sum makes no sense/],
+  };
+  for (const [what, [change, message]] of Object.entries(cases)) {
+    const site = `not-packed-${Object.keys(cases).indexOf(what)}`;
+    cpSync(clinics.at("site"), clinics.at(site), { recursive: true });
+    await change(site);
+    refuses(clinics.bundling({ site }), message);
+    assert.ok(!existsSync(clinics.at(site, "region.json")), `${what}: without its list, nobody takes the folder for a finished region`);
+  }
+});
+
+test("a desk hears when so many people are in one cell that a region's total could go wrong", () => {
+  // 49,151 is the most a total can hold, and three desks share it: 16,383 each.
+  const [headings, , row] = answersOf("north").split("\n");
+  const look = (people) => {
+    clinics.write("north/crowd.csv", [headings, ...Array(people).fill(row)].join("\n"));
+    return clinics.run(...clinics.publishing("north", { answers: "north/crowd.csv", list: null })).out;
+  };
+  assert.match(look(16_384), /^Careful: one cell holds 16384 people here\. .*go past 49151, the most the format can hold/ms);
+  assert.doesNotMatch(look(16_383), /Careful/);
+});
+
 test("mistakes at the keyboard get an answer that helps", () => {
   refuses(["pubish"], /There is no command "pubish". There are: keys, roster/);
   refuses(["keys", "--code", "NORTH"], /--name is missing: the name of this desk/);
@@ -315,6 +370,19 @@ test("a region counts once, even if it is given twice or in two editions", () =>
   const [once, twice] = [["site"], ["all"]].map((places) => clinics.must("combine", ...places, "--question", "read"));
   assert.match(twice, /^Left out: all.later: it is the region "Eye clinics" once more, and its people must not count twice\./);
   assert.equal(twice.split("\n").slice(1).join("\n"), once);
+});
+
+test("a region that counted with other questions is left out", async () => {
+  // The same cells, but the answers to "now" are in another order, so they mean something else.
+  cpSync(clinics.at("site"), clinics.at("both/first"), { recursive: true });
+  cpSync(clinics.at("site"), clinics.at("both/second"), { recursive: true });
+  const catalogue = clinics.json("catalogue.json");
+  catalogue.traits.now.bins.reverse();
+  clinics.write("both/second/catalogue.json", catalogue);
+  clinics.write("both/second/region.json", { ...clinics.json("site/region.json"), id: "ears", catalogue: await catalogueHash(catalogue) });
+  const [left, ...rest] = clinics.must("combine", "both", "--question", "read").split("\n");
+  assert.match(left, /^Left out: both.second: it was counted with another catalogue\.$/);
+  assert.equal(rest.join("\n"), clinics.must("combine", "site", "--question", "read"));
 });
 
 test("what other people wrote can't change the lines of a terminal", () => {
