@@ -138,7 +138,7 @@ export function openVoice(page, { base, saved = null }) {
    */
   function askOffered(ids) {
     const asked = agents.offers.filter(({ id }) => ids.includes(id));
-    guide.send("", { saying: whileAsking(asked), with: async (words, options) => {
+    return guide.send("", { saying: whileAsking(asked), with: async (words, options) => {
       replies = [];
       const turn = await agents.ask(ids, options);
       // In the order they stood in the offer, whoever was the first to answer.

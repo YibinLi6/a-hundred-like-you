@@ -1,6 +1,6 @@
 // The guide has noticed something in what the visitor wrote and offers to ask a website that knows about
 // it. The offer stands where the guide speaks: the exact words, held out to the one who would get them.
-// One tap sends just these words, so nobody is asked a second time.
+// One tap sends just these words, so nobody is asked a second time. They stay in sight until the answer.
 
 import { el, fill } from "../../ui/dom.js";
 import { giver, taker } from "../../ui/handover.js";
@@ -20,7 +20,7 @@ const TAKERS = [26, 41];
 /**
  * agents   the agents of the visit, with what they offer
  * stage    the stage above the bar, where people should stay in sight
- * ask      (ids) => sends these offers
+ * ask      (ids) => sends these offers. The promise settles when there is an answer, or none will come
  * write    () => opens the message box
  * read     (text) => says it to a screen reader
  */
@@ -34,7 +34,7 @@ export function offers({ agents, stage, ask, write, read }) {
     fit();
     element.parentElement.focus({ preventScroll: true });
   });
-  const yes = button("", "btn small yes", () => ask(drawn));
+  const yes = button("", "btn small yes", send);
   const no = button("No", "btn small line", () => agents.decline(drawn));
   const other = button("Something else", "words", () => {
     isLater = true;
@@ -47,16 +47,18 @@ export function offers({ agents, stage, ask, write, read }) {
   let isPlace = false, isTime = false;
   let isLater = false; // she would rather write something now
   let isWhole = false; // she wants to see the slips, whatever they cover
+  let isGoing = false; // they were sent, and nobody has answered yet
   let timer = 0;
   let drawn = []; // the ids of the offers that can be read there. No tap sends any other
   let since = Infinity; // when they came up
 
   function draw() {
-    const all = agents.mode === "none" ? [] : agents.offers ?? [], hidden = !(isPlace && isTime && !isLater && all.length);
-    if (hidden && element.contains(document.activeElement)) element.parentElement.focus({ preventScroll: true });
+    const all = agents.mode === "none" ? [] : agents.offers ?? [], hidden = !(isPlace && (isGoing || (isTime && !isLater && all.length)));
+    if ((hidden || isGoing) && element.contains(document.activeElement)) element.parentElement.focus({ preventScroll: true });
     element.hidden = hidden;
+    element.parentElement?.classList.toggle("handing", isGoing && !hidden);
     const ids = all.map(({ id }) => id);
-    if (hidden || String(ids) === String(drawn)) return;
+    if (hidden || isGoing || String(ids) === String(drawn)) return;
     drawn = ids;
     isWhole = false;
     const { say, to } = offerOf(all);
@@ -69,17 +71,30 @@ export function offers({ agents, stage, ask, write, read }) {
     if (since < Infinity) comesUp();
   }
 
+  // The guide's bar keeps its height, and with it the hundred theirs, until there is an answer.
+  async function send() {
+    const bar = element.parentElement;
+    bar.style.setProperty("--kept", `${bar.offsetHeight}px`);
+    isGoing = true;
+    const answered = ask(drawn);
+    draw();
+    await answered;
+    isGoing = false;
+    draw();
+  }
+
   function comesUp() {
     since = performance.now();
     fit();
     read([title, ...slips.querySelectorAll("blockquote")].map((part) => part.textContent).join(" "));
   }
 
-  /** In a low window the slips would cover the people. There they come with one more tap, and "Ask" with them. */
+  /** In a low window the slips would cover the people. There they come with one more tap, and "Ask" with them. In a very low one the quote does, too. */
   function fit() {
-    if (!element.offsetHeight) return;
-    element.classList.remove("brief");
+    if (!element.offsetHeight || isGoing) return;
+    element.classList.remove("brief", "briefest");
     element.classList.toggle("brief", !isWhole && stage.room < ENOUGH);
+    element.classList.toggle("briefest", !isWhole && stage.room < ENOUGH);
   }
   addEventListener("resize", fit);
 

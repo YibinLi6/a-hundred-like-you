@@ -4,7 +4,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
-import { offering } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, textOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
@@ -14,7 +13,7 @@ const cardsOf = async (desk) => new Map((await readJson(inRoot("sites", desk, "c
 const RESEARCH = await cardsOf("evidence"), ADVICE = await cardsOf("recovery");
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-const at = (question) => ({ kept: visitWith([question]), place: { scene: "answer", question } });
+const at = (question, told) => ({ kept: visitWith([question], { told }), place: { scene: "answer", question } });
 /** Waits for the answer and for the cards of both desks. */
 async function withCards(page) {
   await answered(page);
@@ -59,7 +58,7 @@ export function cards(world) {
   });
 
   test("on a phone a card that the guide asked for lies open, and the others stay as they are", async (t) => {
-    const page = await openPage(t, world.sites, { ...PHONE, ...at("knee-kneel"), before: (page) => offering(page, world.sites) });
+    const page = await openPage(t, world.sites, { ...PHONE, ...at("knee-kneel", [["alone", "I live alone"]]) });
     await withCards(page);
     const before = await idsIn(page, "#help");
     await page.locator(`#card-${before[1]} summary`).click();

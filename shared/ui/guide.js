@@ -55,7 +55,8 @@ const NARROW = 560;
  * onTurn   (turn, text) => hears of every finished turn, with what agents.send returned
  * head     an element of the site's own that always stands at the top of the bar
  * asks     another one, for a question of the guide's. As long as it is not hidden it stands in place of
- *          the message box, unless the guide is saying something or somebody is writing
+ *          the message box, unless the guide is saying something or somebody is writing. When the bar has
+ *          the class "handing" it stays while the guide works, and the site says where everything stands
  * ready    a promise that settles when the agents have loaded. What is sent before that waits for it
  */
 export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, asks = null, ready = null }) {

@@ -118,7 +118,21 @@ body[data-watch="off"] #watch-link { display: none; }
 .offer.brief :is(.slips, .yes, .words) { display: none; }
 .offer.brief .what { display: inline-block; }
 @media (min-width: 40.01rem) { .offer.brief { grid-template: "say row" auto / minmax(0, 1fr) auto; } }
-@media (max-width: 23.5rem) { .offer.brief .sub span:not(:last-child) { display: none; } }
+.offer.briefest .sub span:not(:last-child) { display: none; }
+/* Sent. The slips stay where they are, and beside them it says who is reading them. */
+.guide.handing { display: grid; grid-template: "head head" auto "who slips" 1fr "stop slips" auto / minmax(0, 25rem) minmax(0, 1fr); column-gap: 2.5rem; min-height: var(--kept); }
+.guide.handing > * { grid-area: head; }
+.guide.handing > .caption { grid-area: who; padding-top: 1rem; }
+.guide.handing > form { grid-area: stop; justify-self: start; display: block; padding: 0 0 1.125rem; }
+.guide.handing > .offer { grid-area: slips; display: block; align-self: center; }
+.guide.handing :is(.caption-ways, textarea, .offer > :first-child) { display: none; }
+@media (max-width: 78rem) { .guide.handing { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); column-gap: 2rem; } }
+@media (max-width: 62rem) {
+  .guide.handing { grid-template: "head" auto "who" 1fr "slips" auto "stop" auto / minmax(0, 1fr); }
+  .guide.handing > form { padding-bottom: 1rem; }
+  .guide.handing > .offer { padding-block: .5rem; }
+  .guide.handing .doing { font-size: 1.3125rem; line-height: 1.25; }
+}
 
 /* --- 1. Arrive ---------------------------------------------------------------------------------- */
 
