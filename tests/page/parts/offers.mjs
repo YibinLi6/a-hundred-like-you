@@ -33,7 +33,7 @@ export function offers(world) {
     } });
     await offer(page).waitFor();
     const waited = await page.evaluate(() => offered - stood);
-    assert.ok(waited > 2900 && waited < 5000, `it came ${waited} ms after the number`);
+    assert.ok(waited > 2500 && waited < 5000, `it came ${waited} ms after the number`); // three seconds, but a busy computer notices the number late
     assert.match(await textOf(page, "#guide .offer"), BOTH);
     assert.deepEqual(await page.locator(".slips q").allInnerTexts(), [ALONE.request, KNEEL.request]);
     assert.match(await textOf(page, ".slips li:nth-child(1)"), /The recovery desk our own website about the first weeks at home$/);

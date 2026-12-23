@@ -2,7 +2,8 @@
 
 import { el } from "../../ui/dom.js";
 import { mountRequest } from "../../ui/request.js";
-import { MAIN_PAGE } from "../../bridge/main-page.js"; // written by build.mjs
+import { SETUP_WORDS } from "../../ui/setup.js";
+import { HAS_FREE_AI, MAIN_PAGE } from "../../bridge/main-page.js"; // written by build.mjs
 import { openDesk } from "../site.js";
 import { speak } from "./speak.js";
 import { showTogether } from "./together.js";
@@ -17,24 +18,31 @@ const WORDS = {
     how_did_it_go: "The desk is looking for the question",
   },
 };
-/** For the question whether something may go to another website. */
+/** Whose website it is that this desk asks, by its kind. An address alone tells nobody that. */
+const WHOSE = { people: "our own website, where all desks count together" };
+/** For the question whether something may go there. */
 const REQUEST_WORDS = {
   title: "May this desk send this?",
   from: ["This desk", "on this page"],
+  to: ({ name, kind, host }) => [name, WHOSE[kind], host],
 };
+const ASKED_WORDS = { sites: { whose: ({ whose }) => WHOSE[whose] } };
+const INSTEAD = `Ask on A Hundred Like You instead${HAS_FREE_AI ? ": an AI is on there" : ""}`;
 
 export async function openVoice() {
   const agents = await openDesk({ main: `${MAIN_PAGE}/` });
   const { code, catalogue, figures } = agents.outcome;
   const questions = new Map(catalogue.questions.map((question) => [question.id, question]));
   const there = (id) => `${MAIN_PAGE}/#${id}`;
+  /** The way to an AI that needs no key. The hospital goes along behind the "#", which no server gets to see. */
+  const toAnAi = (look) => el("a", { class: look, href: there(`hospital=${code.toLowerCase()}`) }, INSTEAD);
   // Where hardly anyone answered, some questions are not on the page. Their joint is.
   const here = (id) => (document.getElementById(id) ? id : questions.get(id).joint);
   let found = [], together = null;
   agents.on("shown", ({ questions: ids }) => { found = ids; });
   // The figure for everybody comes into view before the visitor is asked about the others.
-  agents.on("some", ({ plan, answer }) => {
-    if (answer) together = showTogether(answer, { left: plan.left, there: there(plan.ask.question.id) });
+  agents.on("some", ({ plan, answer, said }) => {
+    if (answer) together = showTogether(answer, { said, left: plan.left, there: there(plan.ask.question.id) });
     else goTo(here(plan.shown[0]));
   });
   mountRequest({ agents, words: REQUEST_WORDS });
@@ -42,6 +50,10 @@ export async function openVoice() {
   const guide = speak({
     agents,
     words: WORDS,
+    asked: ASKED_WORDS,
+    setup: { now: { ...SETUP_WORDS.now, none: [SETUP_WORDS.now.none, toAnAi("words")] } },
+    offersSetup: !HAS_FREE_AI,
+    first: firstToAsk(figures),
     card(ref) {
       const question = ref.startsWith(`${code}:`) && questions.get(ref.slice(code.length + 1));
       // The desk's agent says the name of the question itself: "[RVR:knee-kneel] shows how ... went".
@@ -53,11 +65,17 @@ export async function openVoice() {
       together = null;
       // The guide has its new height a moment after its words. Until then it could cover the end.
       if (answer) setTimeout(() => answer.scrollIntoView({ block: "nearest" }), 100);
-      if (turn.some) return waysAfter(turn.some);
-      if (!first) return [];
-      goTo(here(first));
-      // Without an AI the words may fit two questions, for a knee and for a hip.
-      return turn.byWords ? others.map(linkTo) : [];
+      if (turn.some) {
+        // Whoever uses the keyboard goes on at the answer, or at what the bar offers instead of one.
+        if ([document.body, guide.element].includes(document.activeElement)) (answer ?? guide.element).focus({ preventScroll: true });
+        return waysAfter(turn.some);
+      }
+      if (first) goTo(here(first));
+      return [
+        // Without an AI the words may fit two questions, for a knee and for a hip.
+        ...(turn.byWords ? others.map(linkTo) : []),
+        ...(turn.error?.code === "no-ai" ? [toAnAi("btn small")] : []),
+      ];
     },
   });
 
@@ -78,6 +96,12 @@ export async function openVoice() {
     }
   }
 }
+
+/**
+ * What to ask when one has no idea what to ask: about people that no desk can speak for alone. It is
+ * about kneeling, or about socks where only hips are operated on.
+ */
+const firstToAsk = (figures) => (figures["hip-socks"] && !figures["knee-kneel"] ? "How many people with a disability could put on their own socks?" : "How many women with a disability could kneel?");
 
 /** Shows a question, marked as the one it is about. */
 function goTo(id) {
