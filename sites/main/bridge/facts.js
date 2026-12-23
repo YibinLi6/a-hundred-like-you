@@ -125,6 +125,26 @@ const ABOUT = {
 const kindOf = ({ id }) => id.slice(id.indexOf("-") + 1);
 const OFTEN = new Set(["limp", "giveway", "sudden"]);
 
+/**
+ * After "How many can kneel?" the words "She can't do it any more" are about kneeling, but "She
+ * can't climb the stairs" and "She can hardly dress" are not. So a part that doesn't name the
+ * activity may only have words that point back to it.
+ */
+const POINTS_BACK = "(?:do|does|doing|did|manage|manages|managed|cope|copes|be|able|to|it|that|this|them|those|these|so|at|any|anymore|because|on|alone|by|without|with|now|right|today|yet|currently|either|myself|himself|herself|themselves|and|but|or|though|more|for|as|in|since)";
+const STILL = "(?:no longer|longer|only|still|just|even|quite|always|hardly|barely|\\w+ly)";
+const CAN_ELSE = new RegExp(`\\b(?:cant|cannot|can not|couldnt|could not|unable to|able to|no longer|hardly|barely|scarcely|can)\\b(?: ${STILL})* (?!(?:${POINTS_BACK}|${STILL})\\b)\\w`);
+const DOES_ELSE = /\b(?!(?:does|manages|copes|always|sometimes|this|his|hers|is|as|has|days)\b)\w{2,}s (?:only |just )?with (?:\w+ ){0,3}(?:difficulty|trouble|effort|ease)\b/;
+const DOING_ELSE = /(?<!\bwithout )\b(?!(?:doing|managing|coping|being|having|going|during|morning|evening|(?:no|some|any|every)thing)\b)\w{2,}ing\b/;
+/** Things that are hard without a verb: "The stairs are very hard." */
+const THINGS = { ...ABOUT, walk: /\bwalk\w*/, night: /\bsleep\w*/, pain: null };
+const KEEPS_GOING = /\bcan (?:only |just |still )?(?:go|keep going|last)\b/;
+
+function isAboutElse(text, kind) {
+  if (kind === "walk" && KEEPS_GOING.test(text)) return false;
+  return [CAN_ELSE, DOES_ELSE, DOING_ELSE, ...CONDITIONS].some((words) => words.test(text))
+    || Object.entries(THINGS).some(([other, words]) => other !== kind && words?.test(text));
+}
+
 /** Words about what comes after, or what somebody wants. They say nothing about today. */
 const LATER = /\b(?:after|following|afterwards|afterward|again|will|wont|would|want|wants|wanting|hope|hopes|hoping|(?:like|love) to|how many|how often|how likely|how far|what share|once (?:they|he|she|i|we|you)|to be able)\b/;
 /** What used to be says nothing about today, either. "Before the operation" does. */
@@ -153,7 +173,7 @@ export function factsIn(text, question, words) {
   const parts = itemsOf(text);
   for (const [i, part] of parts.entries()) {
     part.fits = words.fit(question.id, part.text, "en") !== null || (ABOUT[kindOf(question)]?.test(part.text) ?? false);
-    part.goesOn = parts[i - 1]?.fits ?? false;
+    part.goesOn = (parts[i - 1]?.fits ?? false) && !isAboutElse(part.text, kindOf(question));
   }
   const able = (part) => { const says = abilityIn(part, question, words); return says && says.level !== "?" ? says.at : null; };
   const cast = new Cast(text, parts, able);
