@@ -23,7 +23,7 @@ before(async () => {
   regions = REGIONS.map(({ id }) => {
     const { desks, bundles } = JSON.parse(read(id, "region.json"));
     const files = Object.keys(bundles).map((question) => read(id, "bundles", `${question}.bin`));
-    // All 40 tables of one desk in a row: 6,100 numbers.
+    // All 40 tables of one desk in a row: 6,325 numbers.
     return { id, desks: desks.map((_, i) => files.flatMap((file) => numbersIn(file.subarray((file.length / desks.length) * i, (file.length / desks.length) * (i + 1))))) };
   });
 });

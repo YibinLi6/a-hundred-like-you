@@ -88,7 +88,7 @@ test("facts.json is what the records say today", { skip: NEEDS_DATA }, async () 
     "blanked-30-to-99": "68 of 100", "blanked-100-to-299": "34 of 100", "blanked-300-to-999": "12 of 100", "blanked-1000-or-more": "4 of 100",
     example: "12 of 100", "example-people": "10,068", "example-can": "1,258", "example-low": "11", "example-high": "14", "knee-kneel-everyone": "30 of 100", "typical-group-hospital": "23", "typical-group-england": "about 3,200",
     "typical-group-hospital-all-goals": "19", "typical-group-england-all-goals": "about 3,000", "tables-per-person": "20",
-    "cells-compared": "54,900", "knee-again-everyone": "3 of 100", "hip-again-everyone": "2 of 100",
+    "cells-compared": "56,925", "knee-again-everyone": "3 of 100", "hip-again-everyone": "2 of 100",
   };
   for (const [id, text] of Object.entries(known)) assert.equal(facts[id].text, text, id);
   for (const [id, { how }] of Object.entries(facts)) assert.ok(how.length > 10, `${id} says how it was made`);

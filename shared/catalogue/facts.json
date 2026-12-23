@@ -295,13 +295,13 @@
   "how": "Questions about one joint. One operation can be counted in the table of each of them"
  },
  "cells-per-desk": {
-  "value": 6100,
-  "text": "6,100",
+  "value": 6325,
+  "text": "6,325",
   "how": "Cells in the tables of all questions together"
  },
  "cells-compared": {
-  "value": 54900,
-  "text": "54,900",
+  "value": 56925,
+  "text": "56,925",
   "how": "Cells in the tables of all questions, in every region. Each hidden sum is compared with a direct count"
  },
  "knee-kneel-everyone": {
@@ -678,6 +678,11 @@
   "value": 55578,
   "text": "55,578",
   "how": "People who answered \"Have little or no pain in the hip\", hip, after the operation"
+ },
+ "hip-pain-before": {
+  "value": 0,
+  "text": "0 of 100",
+  "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "hip-sudden-everyone": {
   "value": 85,
@@ -1120,13 +1125,13 @@
   "how": "Files that all desks and regions publish, without their web pages"
  },
  "bytes-published": {
-  "value": 9257297,
-  "text": "9.3 MB",
+  "value": 9491496,
+  "text": "9.5 MB",
   "how": "Size of these files together"
  },
  "bytes-desk": {
-  "value": 19183,
-  "text": "19 KB",
+  "value": 19649,
+  "text": "20 KB",
   "how": "What one desk publishes: 42 files"
  },
  "noise-5-guess": {
@@ -1150,8 +1155,8 @@
   "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition"
  },
  "noise-5-off-30-to-99": {
-  "value": 16.5,
-  "text": "16.5",
+  "value": 17.9,
+  "text": "17.9",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: the middle case"
  },
  "noise-5-off-most-30-to-99": {
@@ -1165,18 +1170,18 @@
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: the middle case"
  },
  "noise-5-off-most-100-to-299": {
-  "value": 22.3,
-  "text": "22.3",
+  "value": 23.8,
+  "text": "23.8",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: 95 of 100 cases are at most this far off"
  },
  "noise-5-off-300-to-999": {
-  "value": 2.3,
-  "text": "2.3",
+  "value": 2.5,
+  "text": "2.5",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: the middle case"
  },
  "noise-5-off-most-300-to-999": {
-  "value": 11.2,
-  "text": "11.2",
+  "value": 12,
+  "text": "12",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: 95 of 100 cases are at most this far off"
  },
  "noise-5-off-1000-to-2999": {
@@ -1195,8 +1200,8 @@
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: the middle case"
  },
  "noise-5-off-most-3000-or-more": {
-  "value": 1.2,
-  "text": "1.2",
+  "value": 1.1,
+  "text": "1.1",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: 95 of 100 cases are at most this far off"
  },
  "noise-10-guess": {
@@ -1220,8 +1225,8 @@
   "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition"
  },
  "noise-10-off-30-to-99": {
-  "value": 25,
-  "text": "25",
+  "value": 25.1,
+  "text": "25.1",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: the middle case"
  },
  "noise-10-off-most-30-to-99": {
@@ -1240,8 +1245,8 @@
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: 95 of 100 cases are at most this far off"
  },
  "noise-10-off-300-to-999": {
-  "value": 4.6,
-  "text": "4.6",
+  "value": 4.7,
+  "text": "4.7",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: the middle case"
  },
  "noise-10-off-most-300-to-999": {
@@ -1265,8 +1270,8 @@
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: the middle case"
  },
  "noise-10-off-most-3000-or-more": {
-  "value": 2.2,
-  "text": "2.2",
+  "value": 2.1,
+  "text": "2.1",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: 95 of 100 cases are at most this far off"
  },
  "noise-20-guess": {
@@ -1290,18 +1295,18 @@
   "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition"
  },
  "noise-20-off-30-to-99": {
-  "value": 40.3,
-  "text": "40.3",
+  "value": 39.9,
+  "text": "39.9",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: the middle case"
  },
  "noise-20-off-most-30-to-99": {
-  "value": 71.1,
-  "text": "71.1",
+  "value": 77.1,
+  "text": "77.1",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-100-to-299": {
-  "value": 26.1,
-  "text": "26.1",
+  "value": 25.7,
+  "text": "25.7",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: the middle case"
  },
  "noise-20-off-most-100-to-299": {
@@ -1310,13 +1315,13 @@
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-300-to-999": {
-  "value": 8.8,
-  "text": "8.8",
+  "value": 9.1,
+  "text": "9.1",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: the middle case"
  },
  "noise-20-off-most-300-to-999": {
-  "value": 29.6,
-  "text": "29.6",
+  "value": 29.7,
+  "text": "29.7",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-1000-to-2999": {

@@ -232,9 +232,9 @@ What it costs and what it gives, measured on the data this kit was made for: 40 
 | Noise | How often somebody guesses right whether one person took part | Epsilon | "Of 100" is off by, for groups of 100 to 299 people | 300 to 999 | 1,000 to 2,999 | 3,000 or more |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | always | none | 0 | 0 | 0 | 0 |
-| 5 | 67 of 100 times | 3.8 | 6.0 | 2.3 | 1.0 | 0.2 |
-| 10 | 59 of 100 times | 1.8 | 15.8 | 4.6 | 1.9 | 0.5 |
-| 20 | 54 of 100 times | 0.8 | 26.1 | 8.8 | 3.6 | 1.0 |
+| 5 | 67 of 100 times | 3.8 | 6.0 | 2.5 | 1.0 | 0.2 |
+| 10 | 59 of 100 times | 1.8 | 15.8 | 4.7 | 1.9 | 0.5 |
+| 20 | 54 of 100 times | 0.8 | 25.7 | 9.1 | 3.6 | 1.0 |
 
 The guess is made by somebody who knows the answers of everyone else in the region. Tossing a coin
 is right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. Epsilon is

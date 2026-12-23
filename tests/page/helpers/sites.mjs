@@ -1,4 +1,4 @@
-// All twelve sites with our relay, built and served for one run of these tests at ports that are free.
+// All our websites with our relay, built and served for one run of these tests at ports that are free.
 
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";

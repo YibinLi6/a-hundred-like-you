@@ -11,11 +11,11 @@ Say a walking group has such an assistant. A visitor writes there:
 
 The group's assistant asks ours, and the visitor reads:
 
-> About six months after a new knee, 13 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again easily or with a little difficulty. That was counted from 6,457 people. With many more people the figure would most likely land between 12 and 15. Of everyone who had a new knee, it was 30 of 100.
+> About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again easily or with a little difficulty. That was counted from 10,068 people. With many more people the figure would most likely land between 11 and 14. Of everyone who had a new knee, it was 30 of 100.
 >
 > Not part of the count: their age.
 >
-> This is what happened to others after a first operation, not a forecast and not advice. Source: [A Hundred Like You](https://a-hundred.like-you.workers.dev/#knee-kneel), counted from NHS England patient questionnaires for operations from April 2022 to March 2024.
+> This is what happened to others after a first operation, not a forecast and not advice. Source: [A Hundred Like You](https://a-hundred.like-you.workers.dev/#knee-kneel), counted from NHS England patient questionnaires for operations from April 2022 to March 2025.
 
 ## Three steps
 
@@ -81,7 +81,7 @@ A few finished sentences, in English. What your visitor doesn't say, we don't gu
 | When your visitor | the reply |
 | --- | --- |
 | says all that we can count with | has the figure for just that group |
-| leaves something out | has the figure for a wider group, and says what was not known and what it would change, such as "With a disability as well, 13 of 100." |
+| leaves something out | has the figure for a wider group, and says what was not known and what it would change, such as "With a disability as well, 12 of 100." |
 | asks about several things | has a figure for each, up to four |
 | asks something that people were not asked, such as dancing | says so, and gives the closest answer there is |
 | asks something that nobody counted, such as the risk of dying | says so, and has no figure |
@@ -131,7 +131,7 @@ These answer with research, official advice, or a link to one hospital's results
 | How do I get ready, and what about the first weeks? | `https://recovery.like-you.workers.dev/recovery` |
 | How did it go at one hospital? | `https://desks-north-west.like-you.workers.dev/rrf/desk` |
 
-The last one is the desk for Wrightington, Wigan and Leigh. There is one for each of 249 NHS trusts
+The last one is the desk for Wrightington, Wigan and Leigh. There is one for each of 256 NHS trusts
 and independent hospitals, and none of them runs its desk. The form on
 [our page for site owners](https://a-hundred.like-you.workers.dev/kit/) finds the address of any of
 them.

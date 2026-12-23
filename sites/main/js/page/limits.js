@@ -11,7 +11,7 @@ const FIRST = [
 
 const more = ({ id, joint }, goals) => [
   goals > 1 && "People who could do one of these things could often do the others, too. So the figures don't multiply.",
-  "About three in ten of those operated on in 2022/23 are counted here, and two in ten in 2023/24. The others did not answer both times, or could not be matched to their hospital record.",
+  "About one in four of those operated on are counted here. The others did not answer both times, or could not be matched to their hospital record.",
   "Younger people, people from poorer areas and people who are not white answered less often.",
   "Nobody here was left without surgery, so this can't say what waiting would do.",
   `Each operation counts once, so someone with two new ${joint}s can be in here twice.`,

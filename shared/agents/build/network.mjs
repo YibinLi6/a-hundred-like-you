@@ -1,6 +1,6 @@
 // Turns a network file (HOCON) into the JSON that browsers load, the way the official
-// script build_network.mjs does, but inside our own build: 249 desks would mean 249
-// processes otherwise. It uses the runtime's own parser and checks, and adds ours.
+// script build_network.mjs does, but inside our own build: with hundreds of desks that would
+// mean hundreds of processes. It uses the runtime's own parser and checks, and adds ours.
 
 import { AgentNetwork, validateNetwork } from "../../../vendor/skills/agentify-website/runtime/kernel.js";
 import { parseHocon } from "../../../vendor/skills/agentify-website/runtime/hocon.js";

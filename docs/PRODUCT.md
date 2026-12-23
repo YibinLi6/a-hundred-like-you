@@ -21,7 +21,7 @@ kneel or climb stairs, or how it went for people who started out badly.
 ## Why it needs many desks
 
 The NHS asks every patient the same questions before the operation and about six months after.
-The answers sit with 249 NHS trusts and independent hospitals. One hospital alone usually has
+The answers sit with 256 NHS trusts and independent hospitals. One hospital alone usually has
 too few people like you to say anything fair (the typical patient has 19 there, and about 3,000
 across England). So each hospital gets its own **desk**. A desk never shows its table. It
 publishes the table hidden behind random numbers that cancel out only when a whole region's
@@ -93,12 +93,12 @@ the page.
 The crowd fills region by region as the desks answer. Then the figures move: those who could
 do it do it, the others don't. Full-bleed colour, one colour world per goal.
 
-- **13 of 100 people like you could kneel down and get up again** about six months after a new knee.
-- Counted from 6,457 people who started out like you: women with a disability who could not kneel
-  before. With many more people the figure would most likely land between 12 and 15.
+- **12 of 100 people like you could kneel down and get up again** about six months after a new knee.
+- Counted from 10,068 people who started out like you: women with a disability who could not kneel
+  before. With many more people the figure would most likely land between 11 and 14.
 - Everyone: 30 of 100. A switch moves the crowd between "people like you" and "everyone".
 - When someone can already do it, the answer says so, and how many lost it: of 100 people who could
-  kneel before, 33 no longer could, or not as easily.
+  kneel before, 35 no longer could, or not as easily.
 - *More like you* / *more people*: step the group narrower or wider, with its size shown.
 - *How easily?*: the five answer levels.
 - *What might help*: cards from the evidence desk.
@@ -119,7 +119,7 @@ another language, each question appears in that language and in English.
 | Sheet writer | our page | writes the questions for the appointment, each tied to a source |
 | Evidence desk | its own site | picks research cards that fit the goal and says whom they apply to |
 | Recovery desk | its own site | the first weeks at home: living alone, stairs, driving, when to call for help |
-| Your hospital's desk | one of 249 sites | speaks for the patients who answered there |
+| Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
 Every request to another site is shown word for word before it goes, and the visitor can say no.
 *Who was asked* keeps the full list: which desks, what was sent, what came back, what it cost.
@@ -154,9 +154,8 @@ rather than "patients" where possible. Say what we don't know.
 ## What we say about limits, wherever a number is shown
 
 - These are people who answered both times and could be matched to their hospital record: about
-  three in ten of those operated on in 2022/23 and two in ten in 2023/24. People who did badly may
-  have answered less, or more. We can't tell. Younger people, people from poorer areas and people
-  who are not white answered less often.
+  one in four of those operated on. People who did badly may have answered less, or more. We can't
+  tell. Younger people, people from poorer areas and people who are not white answered less often.
 - About six months after surgery. Many people go on improving after that.
 - Nobody here was left without surgery, so this can't say what waiting would do.
 - It was the first time that joint was replaced. The records don't say whether a knee was full or
