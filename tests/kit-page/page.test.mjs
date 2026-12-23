@@ -327,7 +327,8 @@ test("a stranger's site gets the same answers from the addresses that the page g
     return page.evaluate(() => navigator.clipboard.readText());
   };
   const england = await copied("the address for all of England"), desk = await copied("the address of this hospital's desk");
-  assert.equal(await copied("what to tell your agent"), await page.locator("[data-tell]").textContent());
+  // Windows keeps line ends of its own on the clipboard.
+  assert.equal((await copied("what to tell your agent")).replaceAll("\r\n", "\n"), await page.locator("[data-tell]").textContent());
   assert.equal(england, `${world.origins.main}/people_like`);
   assert.match(desk, /^http:\/\/localhost:\d+\/[a-z0-9]+\/desk$/);
   for (const address of [england, desk]) {

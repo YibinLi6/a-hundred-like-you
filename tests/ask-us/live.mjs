@@ -129,7 +129,7 @@ function summary(results) {
   };
 }
 
-const ON_THE_PAGE = ["asked", "toldTooMuch", "right", "forAllThatIsSent", "withTheOthers", "repeatedByThem", "noted", "tokens"];
+const ON_THE_PAGE = ["asked", "toldTooMuch", "onTheCard", "right", "forAllThatIsSent", "withTheOthers", "repeatedByThem", "noted", "tokens"];
 
 async function save(name, counts) {
   const file = path.join(import.meta.dirname, "results.json");
