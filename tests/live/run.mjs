@@ -20,7 +20,7 @@
 
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { openBrowser, openSites, ORIGINS } from "../agents/helpers/sites.mjs";
+import { openBrowser, openSites } from "../agents/helpers/sites.mjs";
 import { openAllowance } from "./allowance.mjs";
 import { judge } from "./judge.mjs";
 import { ABOUT_THE_PAGE, FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
@@ -182,12 +182,16 @@ function table(results) {
   return rows.map((row) => row.map((cell, column) => cell.padEnd(widths[column])).join("  ").trimEnd()).join("\n");
 }
 
-const allowance = options.free && !options.page ? await openAllowance({ port: RELAY_PORT, origin: ORIGINS.main, modelUrl: options.url, model: options.model }) : null;
-const sites = options.page ? null : await openSites({ sampleCards: !options["real-cards"], relay: allowance?.address });
+let allowance = null;
+const openRelay = async ({ main }) => {
+  allowance = await openAllowance({ port: RELAY_PORT, origin: main, modelUrl: options.url, model: options.model });
+  return { relay: allowance.address };
+};
+const sites = options.page ? null : await openSites({ sampleCards: !options["real-cards"], before: options.free ? openRelay : undefined });
 const browser = await openBrowser();
 let code = 0;
 try {
-  const address = options.page || `${ORIGINS.main}/dev/agents`;
+  const address = options.page || `${sites.origins.main}/dev/agents`;
   const jobs = Array.from({ length: Number(options.runs) }, () => visits).flat().map((visit) => () => play(browser, address, visit));
   const results = await inParallel(jobs, Number(options.parallel), ({ visit, steps, faults }) => {
     const bad = steps.flatMap((step, i) => step.problems.map((problem) => `${i + 1}: ${problem}`));

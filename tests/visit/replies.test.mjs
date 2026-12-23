@@ -6,9 +6,9 @@ import { load, openVisit } from "./helpers/world.mjs";
 
 const { showReply } = await load("sites/main/js/replies.js");
 const { referencesIn } = await load("shared/guard/references.js");
-const EVIDENCE = { kind: "evidence", name: "The evidence desk" };
-const RECOVERY = { kind: "recovery", name: "The recovery desk" };
-const HOSPITAL = { kind: "hospital", code: "RVR", name: "The desk for Epsom and St Helier" };
+const EVIDENCE = { kind: "evidence", name: "The evidence desk", short: "The evidence desk" };
+const RECOVERY = { kind: "recovery", name: "The recovery desk", short: "The recovery desk" };
+const HOSPITAL = { kind: "hospital", code: "RVR", name: "The desk for answers from people operated on at Epsom and St Helier", short: "The desk for Epsom and St Helier" };
 
 const reply = (visit, site, text, request = "What helps with kneeling after a new knee?") =>
   showReply(visit, { site, request, text, refs: referencesIn(text).map(({ ref }) => ref), failed: false });
@@ -61,7 +61,14 @@ test("a general question shows the two overall figures the desk names", async ()
   assert.deepEqual(shown.map(({ ref }) => ref), ["RVR:hip-better", "RVR:hip-result"]);
 });
 
-test("a desk that failed shows nothing", async () => {
+test("a desk that was not asked or did not answer shows nothing, and nobody says what it knows", async () => {
   const { visit } = await openVisit();
-  assert.deepEqual(await showReply(visit, { site: EVIDENCE, request: "", text: "", refs: [], failed: true }), {});
+  const nothing = { request: "", text: "", refs: ["E07"] };
+  for (const [site, state, said] of [
+    [RECOVERY, { declined: true }, "Nothing was sent to the recovery desk, so I don't know what it would say. You can ask me again, or open its page yourself."],
+    [HOSPITAL, { declined: true }, "Nothing was sent to the desk for Epsom and St Helier, so I don't know what it would say. You can ask me again, or open its page yourself."],
+    [EVIDENCE, { failed: true }, "The evidence desk did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself."],
+    [null, { declined: true }, "You picked no hospital, so nobody was asked. Ask me again when you want to pick one."],
+  ]) assert.deepEqual(await showReply(visit, { ...nothing, site, ...state }), { tell: said });
+  assert.deepEqual([visit.cards, visit.figures], [[], []]);
 });

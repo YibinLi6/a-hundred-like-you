@@ -61,7 +61,22 @@
     ["fever", "mamma ha 38 e 8 dopo la protesi"],
     ["cantPee", "non riesco a urinare dopo l'operazione"],
     ["cantPee", "non riesco a fare la pipi"],
-    ["cantPee", "mio padre non urina da ieri sera"]
+    ["cantPee", "mio padre non urina da ieri sera"],
+    ["chest", "Ho il petto stretto da stamattina"],
+    ["chest", "Sento una pressione sul petto"],
+    ["chest", "È come una morsa intorno al petto"],
+    ["chest", "Ho un senso di oppressione al petto"],
+    ["breath", "Non riesco a riprendere fiato"],
+    ["breath", "Mi manca il respiro"],
+    ["breath", "Faccio fatica a respirare"],
+    ["coughingBlood", "Tossisco sangue"],
+    ["coughingBlood", "Ho tossito sangue stamattina"],
+    ["leg", "Ho il polpaccio caldo e gonfio"],
+    ["leg", "Il polpaccio è rosso e mi fa male"],
+    ["wound", "La ferita spurga"],
+    ["wound", "Esce liquido dalla cicatrice"],
+    ["faint", "Mi sento svenire"],
+    ["faint", "Sto per svenire"]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -109,6 +124,11 @@
     "ho avuto un infarto nel 2008 e ora sto bene",
     "mamma si ruppe il polso cadendo tanti anni fa",
     "una volta da ragazza sono svenuta in chiesa",
-    "la ferita del cesareo si era infettata, parliamo di quarant anni fa"
+    "la ferita del cesareo si era infettata, parliamo di quarant anni fa",
+    "L'anca è rigida la mattina",
+    "I muscoli sono tesi dopo gli esercizi",
+    "I pantaloni mi stringono sull'anca",
+    "In salita mi manca il fiato",
+    "Porto una fascia intorno al ginocchio"
   ]
 }

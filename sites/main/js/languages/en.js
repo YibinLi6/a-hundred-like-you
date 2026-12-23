@@ -1,39 +1,75 @@
 // What the guide says in English. The files next to this one say the same in other languages.
 //
-// n and all are references such as [count:knee-kneel]: the page puts the figure there.
-// could is what people could do, when is when they were asked. words and others are quotes of
-// what the visitor wrote. "Keep" is the word on the page's button, so it stays English.
+// n, all and the names of the worries are references such as [count:knee-kneel]: the page puts the
+// figure there. {n} stands for one, too. could is what people could do, when is when they were asked.
+// words and others are quotes of what the visitor wrote. "Keep" is the word on the page's button, so
+// it stays English.
 
-import { inShort } from "../../agents/words.js";
-
-const AFTER = { knee: "about six months after a new knee", hip: "about six months after a new hip" };
+const NEW = { knee: "a new knee", hip: "a new hip" };
+// How the age mattered, where it did.
+const FEWER = { young: "for people under 60 this figure was a little lower", old: "for people aged 80 or over this figure was a little lower" };
 
 export default {
-  could: inShort,
-  when: ({ kind, joint }) => `${kind === "worry" ? "asked " : ""}${AFTER[joint]}`,
+  // What a request to another website is about: "New knee: When can I drive again?"
+  label: { knee: "New knee", hip: "New hip" },
+  could: ({ can }) => can,
+  when: ({ kind, joint }) => `${kind === "worry" ? "asked " : ""}about six months after ${NEW[joint]}`,
+  others: ({ others }) => others.map(({ text }) => text.replace(/\.$/, "").replace(/^For /, "for ")), // the catalogue says it: those who came close, and the rest
 
   likeYou: (n, could, when) => `${n} of 100 people like you ${could}, ${when}.`,
   everyone: (n, could, when) => `${n} of 100 people ${could}, ${when}.`,
   there: (n, place, could, when) => `${n} of 100 people operated on at ${place} ${could}, ${when}.`,
-  england: (n) => `In all of England it was ${n} of 100.`,
   inEngland: (n, could) => `In all of England, ${n} of 100 people ${could}.`,
   compared: (n, could, all) => `${n} of 100 people like you ${could}. Of everyone, it was ${all} of 100.`,
+
+  between: [", ", ", and ", "."], // what stands between clauses, before the last one, and at the end
+  // For how many it was better than before the operation, the same, and worse. The last one is for
+  // somebody who had nothing to gain, so that it starts with those who stayed the same.
+  thanBefore: ["for {n} of 100 it was better than before the operation", "for {n} it was the same", "for {n} it was worse", "for {n} of 100 it was the same as before the operation"],
+
+  // How one hospital's figure lies next to what chance does, as on the page of its desk.
+  within: (usual, low, high) => `That is within what chance does: ${usual}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
+  outside: (usual, low, high) => `That is a little outside what chance usually does: ${usual}, and chance alone puts most hospitals with this many answers between ${low} and ${high}, but not all of them.`,
+  far: (usual, low, high) => `Chance alone hardly explains the difference: ${usual}, and chance puts most hospitals with this many answers between ${low} and ${high}.`,
+  usual: (n, alike) => (alike ? `${n} of 100 would be usual for people who started out alike` : `${n} of 100 is usual across England`),
+  form: (usual) => `${usual}, but the difference may come from the form: many of this hospital's seem to have been collected in another way.`,
+  noUsual: "This page can't say what would be usual there, so the figure alone tells you little.",
+
+  // Who "people like you" are.
+  topics: { now: "how it was before the operation", disability: "having a disability or not", conditions: "other illnesses", sex: "being a woman or a man", long: "how long it had been a problem", anxious: "feeling anxious or low" },
+  sameAnswers: (n, topics) => `These are ${n} people who gave the same answers as you about ${topics}.`,
+  everybody: (n, joint) => `These are all ${n} people who had ${NEW[joint]} and answered this question.`,
+  ages: ({ joint, fewer }) => `Most people who had ${NEW[joint]} were between 60 and 79, and ${FEWER[fewer] ?? "age made little difference to this figure"}.`,
+
+  // What can go wrong. A second sentence goes with it: the same for hips while nobody has said which
+  // joint it is, or what nobody counted.
+  wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
+    `${when}, ${wound} of 100 people reported trouble with the wound, ${urine} trouble passing water, ${allergy} a reaction to a drug and ${bleeding} bleeding; ${readmitted} had been back in hospital, and ${again} had already had another operation on the same ${joint}.`,
+  withHips: (figures) => `With a new hip it was ${figures}, and nobody counted here how many died.`,
+  notCounted: "Nobody counted here how many died, or how it went for those who did not answer.",
 
   notAForecast: "That is how it went for others, not what will happen to you.",
   tooFew: "Too few people started out like you to say something fair, so this is the figure for everyone.",
   tooFewThere: (place) => `Too few people operated on at ${place} answered this to say something fair.`,
   notUsed: (place) => `The answers of people operated on at ${place} are not used for this, because something went wrong when they were recorded.`,
   unreadable: "The figures of that hospital could not be read just now. Please try again in a moment.",
-  noneReadable: "None of the desks can be reached right now. Please try again in a moment.",
+  noneReadable: "No figures can be read right now. Please try again in a moment.",
+  notSent: (site) => `Nothing was sent to ${site.replace(/^The /, "the ")}, so I don't know what it would say. You can ask me again, or open its page yourself.`,
+  noAnswer: (site) => `${site} did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself.`,
+  noHospital: "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.",
 
   helpNow: "If anyone is in danger right now, call 999 (outside the UK, your own emergency number), or 111 if you are not sure. If you need someone to talk to, call Samaritans on 116 123, free, day and night.",
   whatThisIs: "This page shows how it went for people in England who had a new hip or knee. Tell me what you want to be able to do again, and see how many of 100 people like you could.",
   whereFrom: "The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and this page counts them: operations from April 2022 to March 2025.",
-  whoseIsIt: "This is an independent page: the NHS does not run it, and no hospital has checked it. It counts answers that patients gave the NHS.",
-  whoAmI: "I am an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
-  whoSees: "What you tap stays on this page. What you type goes to the AI that answers you, and I ask you before anything goes to another website.",
+  whoseIsIt: "This is not the NHS: it is an independent page, and no hospital runs it or has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
+  whoAmI: "I am a computer program, an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
+  whoSees: "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
+  slow: "The AI is slow right now, so I went by the words I know.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
   notOurs: "That is for you and your surgeon to decide. This page only shows how it went for others.",
+  noRanking: "This page knows nothing about single surgeons, and it ranks no hospitals. Tell me which hospital is yours, and I can ask how it went for people operated on there.",
+  noCoward: "It is not cowardly to think hard about an operation. I can't say who is right, but I can show you how it went for others, or help you write down what to ask your surgeon.",
+  afraid: "Being afraid of an operation is nothing to be ashamed of. I can show you how it went for others, or help you write down what to ask your surgeon.",
 
   and: "and",
   or: "or",
@@ -47,7 +83,7 @@ export default {
   keep: (several) => (several ? "Please keep what fits." : "Please keep it if that is right."),
   nothingHeard: "I found nothing in that to count, so what do you want to be able to do again? If somebody needs help right now, call 999, or 111 if you are not sure.",
   thereAlready: "That is on the page already.",
-  tapFirst: "Please answer the questions about you on the page first, by tapping. I never see what you tap.",
+  tapFirst: "Please answer the questions about you on the page first, by tapping. Those answers never leave this page.",
   sheetReady: "Your sheet is on the page. Read it, change what you like, and print it.",
 
   askGoal: "What could make this more or less likely for me?",

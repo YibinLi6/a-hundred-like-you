@@ -20,6 +20,7 @@ registerHooks({
         const [, folder, rest] = inSite;
         if (SHARED.includes(folder)) return next(new URL(`shared/${folder}/${rest}`, root).href, context);
         if (folder === "runtime") return next(new URL(`vendor/skills/agentify-website/runtime/${rest}`, root).href, context);
+        if (folder === "kit") return next(new URL(`kit/${rest}`, root).href, context);
       }
     }
     return next(specifier, context);

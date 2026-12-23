@@ -6,20 +6,20 @@ const JOINT = {
 };
 
 const COULD = {
-  kneel: () => "puteau să îngenuncheze și să se ridice la loc",
+  kneel: () => "puteau să îngenuncheze și să se ridice la loc cu dificultate mică sau fără dificultate",
   pain: ({ at }) => `nu aveau dureri ${at} sau aveau doar dureri foarte ușoare`,
-  sudden: ({ at }) => `aveau dureri bruște și puternice ${at} cel mult una sau două zile în patru săptămâni`,
-  night: ({ at }) => `aveau dureri ${at} în pat cel mult una sau două nopți în patru săptămâni`,
+  sudden: ({ at }) => `nu aveau dureri bruște și puternice ${at} sau le aveau doar una sau două zile în patru săptămâni`,
+  night: ({ at }) => `nu aveau noaptea în pat dureri ${at} sau le aveau doar una sau două nopți în patru săptămâni`,
   wash: ({ at }) => `puteau să se spele și să se șteargă cu probleme mici sau fără probleme ${at}`,
   transport: ({ at }) => `puteau să urce în mașină și să coboare sau să folosească transportul public cu probleme mici sau fără probleme ${at}`,
-  walk: () => "puteau să meargă mai mult de un sfert de oră până când durerea devenea puternică",
+  walk: () => "puteau să meargă mai mult de un sfert de oră fără dureri puternice",
   stand: ({ at }) => `puteau să se ridice de pe scaun după masă cu dureri mici sau fără dureri ${at}`,
-  limp: ({ because }) => `nu șchiopătau ${because}, sau doar uneori ori doar la început`,
+  limp: ({ because }) => `nu șchiopătau ${because}, sau doar din când în când`,
   work: () => "puteau să își facă munca obișnuită și treburile casei, iar durerea îi încurca puțin sau deloc",
-  giveway: () => "nu simțeau niciodată, sau doar din când în când, că genunchiul ar putea ceda",
-  socks: () => "puteau să își pună șosetele sau ciorapii fără ajutor",
-  shop: () => "puteau să facă fără ajutor cumpărăturile pentru casă",
-  stairs: ({ at }) => `puteau să ${at === JOINT.knee.at ? "coboare" : "urce"} un rând de scări`,
+  giveway: () => "nu simțeau că genunchiul ar putea ceda, sau doar din când în când",
+  socks: () => "puteau să își pună singuri șosetele sau ciorapii cu dificultate mică sau fără dificultate",
+  shop: () => "puteau să facă singuri cumpărăturile pentru casă cu dificultate mică sau fără dificultate",
+  stairs: ({ at }) => `puteau să ${at === JOINT.knee.at ? "coboare" : "urce"} un rând de scări cu dificultate mică sau fără dificultate`,
   better: ({ at }) => `au spus că problemele ${at} erau mult mai mici decât înainte`,
   result: () => "au spus că rezultatul era bun, foarte bun sau excelent",
   again: ({ same }) => `fuseseră operați din nou ${same}`,
@@ -30,16 +30,57 @@ const COULD = {
   allergy: () => "au spus că au avut o alergie sau o reacție la un medicament",
 };
 
+// What became of the others: first those who came close. After a worry it is everybody else.
+const HARDER = ["alți {n} puteau, dar mai greu", "{n} nu puteau"];
+const NOT_SO = ["la {n} nu s-a întâmplat"];
+const OTHERS = {
+  kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
+  pain: ["alți {n} aveau dureri ușoare", "{n} aveau dureri moderate sau puternice"],
+  night: ["{n} le aveau în unele nopți", "{n} le aveau aproape în fiecare noapte sau în fiecare noapte"],
+  sudden: ["{n} le aveau în unele zile", "{n} le aveau aproape zilnic sau zilnic"],
+  walk: ["alți {n} puteau merge între 5 și 15 minute", "{n} puteau merge doar prin casă sau deloc"],
+  stand: ["alți {n} puteau, dar cu dureri moderate", "{n} aveau dureri foarte mari"],
+  limp: ["{n} șchiopătau des", "{n} șchiopătau aproape mereu sau mereu"],
+  work: ["pe {n} durerea îi încurca moderat", "pe {n} îi încurca foarte mult sau complet"],
+  giveway: ["{n} simțeau asta des", "{n} simțeau asta aproape mereu sau mereu"],
+  better: ["alți {n} au spus că erau puțin mai mici", "{n} au spus că erau la fel sau mai mari"],
+  result: ["{n} au spus că era acceptabil", "{n} au spus că era slab"],
+};
+
+// How the age mattered, where it did.
+const FEWER = { young: "sub 60 de ani această cifră era puțin mai mică", old: "de la 80 de ani în sus această cifră era puțin mai mică" };
+
 export default {
+  label: { knee: "Proteză de genunchi", hip: "Proteză de șold" },
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
   when: ({ kind, joint }) => `${kind === "worry" ? "întrebați " : ""}la aproximativ șase luni după o proteză ${JOINT[joint].of}`,
+  others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
   likeYou: (n, could, when) => `Din 100 de oameni care au pornit ca dumneavoastră, ${n} ${could}, ${when}.`,
   everyone: (n, could, when) => `Din 100 de oameni, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Din 100 de oameni operați la ${place}, ${n} ${could}, ${when}.`,
-  england: (n) => `În toată Anglia au fost ${n} din 100.`,
   inEngland: (n, could) => `În toată Anglia, din 100 de oameni, ${n} ${could}.`,
   compared: (n, could, all) => `Din 100 de oameni care au pornit ca dumneavoastră, ${n} ${could}. Din toți oamenii au fost ${all} din 100.`,
+
+  between: [", ", ", iar ", "."],
+  thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație"],
+
+  within: (usual, low, high) => `Asta intră în ce face întâmplarea: ${usual}, iar numai din întâmplare un spital cu atâtea răspunsuri ajunge între ${low} și ${high}.`,
+  outside: (usual, low, high) => `Asta este puțin în afara a ce face de obicei întâmplarea: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}, dar nu toate.`,
+  far: (usual, low, high) => `Întâmplarea singură abia dacă explică diferența: ${usual}, iar din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`,
+  usual: (n, alike) => `${alike ? "la oamenii care au pornit la fel" : "în toată Anglia"} obișnuit este ${n} din 100`,
+  form: (usual) => `${usual}, dar diferența poate veni de la formular: multe formulare ale acestui spital par să fi fost adunate altfel.`,
+  noUsual: "Această pagină nu poate spune ce ar fi obișnuit acolo, așa că cifra singură spune puțin.",
+
+  topics: { now: "cum era înainte de operație", disability: "dacă au sau nu un handicap", conditions: "alte boli", sex: "femeie sau bărbat", long: "de cât timp exista problema", anxious: "dacă erau neliniștiți sau abătuți" },
+  sameAnswers: (n, topics) => `Sunt ${n} oameni care au dat aceleași răspunsuri ca dumneavoastră despre: ${topics}.`,
+  everybody: (n, joint) => `Sunt toți oamenii cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou care au răspuns la această întrebare: ${n}.`,
+  ages: ({ joint, fewer }) => `Cei mai mulți oameni cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou aveau între 60 și 79 de ani, iar ${FEWER[fewer] ?? "vârsta schimba puțin această cifră"}.`,
+
+  wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
+    `${when}, ${wound} din 100 de oameni au spus că au avut probleme cu rana, ${urine} probleme urinare, ${allergy} o reacție la un medicament și ${bleeding} sângerări; ${readmitted} ajunseseră din nou în spital, iar ${again} fuseseră operați din nou ${JOINT[joint].same}.`,
+  withHips: (figures) => `Cu un șold nou au fost ${figures}, iar câți au murit nu a numărat nimeni aici.`,
+  notCounted: "Nimeni nu a numărat aici câți au murit sau cum a fost pentru cei care nu au răspuns.",
 
   notAForecast: "Așa a fost pentru alții, nu ce vi se va întâmpla dumneavoastră.",
   tooFew: "Prea puțini oameni au pornit ca dumneavoastră pentru a spune ceva de încredere, de aceea cifra este pentru toți.",
@@ -47,15 +88,22 @@ export default {
   notUsed: (place) => `Răspunsurile oamenilor operați la ${place} nu sunt folosite aici, pentru că ceva nu a mers bine când au fost înregistrate.`,
   unreadable: "Cifrele acelui spital nu pot fi citite acum. Încercați din nou peste puțin timp.",
   noneReadable: "Acum nu se poate citi nicio cifră. Încercați din nou peste puțin timp.",
+  notSent: (site) => `Nu s-a trimis nimic, așa că nu știu ce ar spune acel site. Mă puteți întreba din nou sau puteți deschide singur pagina lui: ${site}.`,
+  noAnswer: (site) => `Acel site nu a răspuns, așa că nu știu ce ar spune. Încercați din nou peste puțin timp sau deschideți singur pagina lui: ${site}.`,
+  noHospital: "Nu ați ales niciun spital, așa că nu a fost întrebat nimeni. Întrebați-mă din nou când vreți să alegeți unul.",
 
   helpNow: "Dacă cineva este în pericol acum, sunați la 999 (în afara Regatului Unit, la numărul dumneavoastră de urgență) sau la 111 dacă nu sunteți sigur. Dacă aveți nevoie să vorbiți cu cineva, sunați la Samaritans, 116 123, gratuit, zi și noapte.",
   whatThisIs: "Pagina aceasta arată cum a fost pentru oameni din Anglia care au primit un șold sau un genunchi nou. Spuneți-mi ce ați vrea să puteți face din nou și vedeți câți din 100 de oameni ca dumneavoastră puteau.",
   whereFrom: "În Anglia, NHS a pus aceleași întrebări înainte de prima proteză de șold sau de genunchi și la aproximativ șase luni după. NHS England publică răspunsurile fără nume, iar pagina aceasta le numără: operații din aprilie 2022 până în martie 2025.",
-  whoseIsIt: "Aceasta este o pagină independentă: nu este administrată de NHS și niciun spital nu a verificat-o. Numără răspunsurile pe care pacienții le-au dat NHS-ului.",
-  whoAmI: "Sunt o inteligență artificială, nu o persoană și nici medic. Vă pot arăta cum a fost pentru alții și vă pot ajuta să scrieți întrebările pentru chirurg.",
-  whoSees: "Ce atingeți rămâne pe această pagină. Ce scrieți ajunge la AI-ul care vă răspunde, iar înainte să trimit ceva către alt site vă întreb.",
+  whoseIsIt: "Acesta nu este NHS: este o pagină independentă, pe care niciun spital nu o administrează și nu a verificat-o. Numără răspunsurile pe care pacienții le-au dat NHS-ului și nu vinde nimic.",
+  whoAmI: "Sunt un program de calculator, o inteligență artificială, nu o persoană și nici medic. Vă pot arăta cum a fost pentru alții și vă pot ajuta să scrieți întrebările pentru chirurg.",
+  whoSees: "AI-ul citește ce scrieți și obiectivele din lista dumneavoastră. Răspunsurile despre dumneavoastră nu părăsesc niciodată această pagină, iar înainte să trimit ceva către alt site vă întreb.",
+  slow: "AI-ul este lent acum, așa că am căutat după cuvintele pe care le cunosc.",
   nobodyCounted: "Nimeni nu a numărat asta aici. Chirurgul vă poate spune care este riscul pentru cineva cu sănătatea dumneavoastră.",
   notOurs: "Asta decideți dumneavoastră împreună cu chirurgul. Pagina aceasta arată doar cum a fost pentru alții.",
+  noRanking: "Această pagină nu știe nimic despre un anumit chirurg și nu face un clasament al spitalelor. Spuneți-mi care este spitalul dumneavoastră și pot întreba cum a fost pentru persoanele operate acolo.",
+  noCoward: "Nu este lașitate să vă gândiți bine înainte de o operație. Nu pot spune cine are dreptate, dar vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
+  afraid: "Nu este nicio rușine să vă fie teamă de o operație. Vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
 
   and: "și",
   or: "sau",
@@ -69,7 +117,7 @@ export default {
   keep: () => 'Atingeți "Keep" la ce este corect.',
   nothingHeard: "Nu am găsit nimic de numărat aici: ce ați vrea să puteți face din nou? Dacă cineva are nevoie de ajutor acum, sunați la 999, sau la 111 dacă nu sunteți sigur.",
   thereAlready: "Este deja pe pagină.",
-  tapFirst: "Răspundeți mai întâi la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile. Eu nu văd niciodată ce atingeți.",
+  tapFirst: "Răspundeți mai întâi la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile. Acele răspunsuri nu părăsesc niciodată pagina.",
   sheetReady: "Foaia dumneavoastră este pe pagină. Citiți-o, schimbați ce doriți și tipăriți-o.",
 
   askGoal: "Ce ar putea face ca acest lucru să fie mai mult sau mai puțin probabil pentru mine?",

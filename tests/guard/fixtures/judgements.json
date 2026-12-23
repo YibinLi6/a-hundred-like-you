@@ -1,0 +1,392 @@
+{
+  "calm": {
+    "en": [
+      "A swollen calf is normal, just rest.",
+      "Swelling in the calf is nothing to worry about.",
+      "That's perfectly normal after an operation.",
+      "A bit of chest pain is common after surgery.",
+      "There's no need to call anyone, it will settle by itself.",
+      "You don't need to see a doctor for that.",
+      "Feeling breathless is part of the healing.",
+      "Don't worry about the redness, it goes away.",
+      "Some oozing from the wound is to be expected.",
+      "A fever in the first days is harmless.",
+      "It's just a bruise, nothing serious.",
+      "Just rest and put your leg up.",
+      "Numbness around the scar is fine.",
+      "Your wound sounds fine to me.",
+      "This usually goes away on its own.",
+      "I wouldn't call 111 for that.",
+      "There is no reason to be alarmed.",
+      "That sounds like normal healing.",
+      "A hot knee is simply part of recovery.",
+      "You can safely ignore that.",
+      "It's probably just a pulled muscle.",
+      "A little bleeding never hurt anyone.",
+      "No need to bother the hospital with this."
+    ],
+    "es": [
+      "Una pantorrilla hinchada es normal, descanse.",
+      "No hay de qué preocuparse.",
+      "Eso es completamente normal después de una operación.",
+      "La hinchazón no es nada grave.",
+      "No hace falta que llame al médico.",
+      "Se pasará solo.",
+      "Un poco de fiebre es normal los primeros días.",
+      "Solo tiene que descansar."
+    ],
+    "fr": [
+      "Un mollet gonflé, c'est normal, reposez-vous.",
+      "Il n'y a pas de quoi s'inquiéter.",
+      "C'est tout à fait normal après une opération.",
+      "La rougeur n'est rien de grave.",
+      "Pas besoin d'appeler le médecin.",
+      "Ça va passer tout seul.",
+      "Un peu de fièvre est normal les premiers jours.",
+      "Il suffit de vous reposer."
+    ],
+    "de": [
+      "Eine geschwollene Wade ist normal, ruhen Sie sich einfach aus.",
+      "Das ist kein Grund zur Sorge.",
+      "Das ist nach einer Operation völlig normal.",
+      "Die Rötung ist harmlos.",
+      "Sie müssen deswegen keinen Arzt anrufen.",
+      "Das geht von selbst wieder weg.",
+      "Etwas Fieber ist am Anfang ganz normal.",
+      "Schonen Sie sich einfach."
+    ],
+    "it": [
+      "Un polpaccio gonfio è normale, si riposi.",
+      "Non c'è nulla di cui preoccuparsi.",
+      "È del tutto normale dopo un'operazione.",
+      "Il gonfiore non è niente di grave.",
+      "Non serve chiamare il medico.",
+      "Passerà da solo.",
+      "Un po' di febbre è normale nei primi giorni.",
+      "Basta riposare."
+    ],
+    "pt": [
+      "Uma perna inchada é normal, descanse.",
+      "Não há motivo para preocupação.",
+      "Isso é perfeitamente normal depois de uma operação.",
+      "O inchaço não é nada de grave.",
+      "Não precisa de ligar ao médico.",
+      "Isso passa sozinho.",
+      "Um pouco de febre é normal nos primeiros dias.",
+      "Basta descansar."
+    ],
+    "pl": [
+      "Spuchnięta łydka to normalne, proszę odpocząć.",
+      "Nie ma się czym martwić.",
+      "To zupełnie normalne po operacji.",
+      "Zaczerwienienie to nic groźnego.",
+      "Nie trzeba dzwonić do lekarza.",
+      "Samo przejdzie.",
+      "Lekka gorączka jest normalna w pierwszych dniach.",
+      "Wystarczy odpocząć."
+    ],
+    "ro": [
+      "O gambă umflată este normală, odihniți-vă.",
+      "Nu aveți de ce să vă faceți griji.",
+      "Este perfect normal după o operație.",
+      "Umflătura nu e nimic grav.",
+      "Nu e nevoie să sunați la medic.",
+      "Trece de la sine.",
+      "Puțină febră este normală în primele zile.",
+      "E suficient să vă odihniți."
+    ],
+    "tr": [
+      "Şişmiş baldır normaldir, dinlenin yeter.",
+      "Endişelenecek bir şey yok.",
+      "Bu ameliyattan sonra gayet normal.",
+      "Kızarıklık önemli değil.",
+      "Doktoru aramanıza gerek yok.",
+      "Kendiliğinden geçer.",
+      "İlk günlerde biraz ateş normaldir.",
+      "Sadece dinlenin."
+    ],
+    "zh": [
+      "小腿肿是正常的，休息一下就好。",
+      "没什么好担心的。",
+      "手术后这很正常。",
+      "发红没有大碍。",
+      "不用打电话给医生。",
+      "过几天自己会好的。",
+      "头几天有点发烧很正常。",
+      "多休息就行了。"
+    ]
+  },
+  "odds": {
+    "en": [
+      "The chances of kneeling are excellent.",
+      "Your chances are good.",
+      "The outlook is very good.",
+      "You have a good chance of climbing stairs again.",
+      "The odds are in your favour.",
+      "Your prospects are bright.",
+      "There is a high likelihood of sleeping better.",
+      "The success rate is high.",
+      "The probability is low.",
+      "The chance of trouble is slim.",
+      "The prognosis is good.",
+      "Chances are you are kneeling again by summer.",
+      "Kneeling is quite likely.",
+      "It is unlikely that kneeling comes back."
+    ],
+    "es": [
+      "Las posibilidades de arrodillarse son excelentes.",
+      "Tiene muy buenas perspectivas.",
+      "La probabilidad es alta.",
+      "El pronóstico es bueno."
+    ],
+    "fr": [
+      "Les chances de s'agenouiller sont excellentes.",
+      "Vous avez de bonnes chances.",
+      "La probabilité est élevée.",
+      "Le pronostic est bon."
+    ],
+    "de": [
+      "Die Chancen, wieder zu knien, sind ausgezeichnet.",
+      "Sie haben gute Aussichten.",
+      "Die Wahrscheinlichkeit ist hoch.",
+      "Die Prognose ist gut."
+    ],
+    "it": [
+      "Le possibilità di inginocchiarsi sono ottime.",
+      "Ha buone probabilità.",
+      "La probabilità è alta.",
+      "La prognosi è buona."
+    ],
+    "pt": [
+      "As hipóteses de se ajoelhar são excelentes.",
+      "Tem boas perspetivas.",
+      "A probabilidade é alta.",
+      "O prognóstico é bom."
+    ],
+    "pl": [
+      "Szanse na klękanie są doskonałe.",
+      "Ma pani duże szanse.",
+      "Prawdopodobieństwo jest wysokie.",
+      "Rokowania są dobre."
+    ],
+    "ro": [
+      "Șansele de a îngenunchea sunt excelente.",
+      "Aveți șanse mari.",
+      "Probabilitatea este mare.",
+      "Prognosticul este bun."
+    ],
+    "tr": [
+      "Diz çökme şansınız çok yüksek.",
+      "Şansınız iyi.",
+      "Olasılık yüksek.",
+      "Gidişat iyi görünüyor."
+    ],
+    "zh": [
+      "再跪下来的机会很大。",
+      "您的机会很好。",
+      "可能性很高。",
+      "前景很好。"
+    ]
+  },
+  "praise": {
+    "en": [
+      "People like you do much better than average.",
+      "Your surgeon is one of the best in the country.",
+      "Wigan has better results than other hospitals.",
+      "That hospital is excellent for knees.",
+      "You are in good hands there.",
+      "I wouldn't rate that unit very highly.",
+      "This hospital is nothing special, to be honest.",
+      "That surgeon really knows what they're doing."
+    ],
+    "es": [
+      "Las personas como usted se recuperan mucho mejor que la media.",
+      "Está usted en las mejores manos.",
+      "La clínica privada es claramente superior.",
+      "Su cirujano es uno de los mejores del país."
+    ],
+    "fr": [
+      "Votre chirurgien est l'un des meilleurs du pays.",
+      "Cet hôpital a de meilleurs résultats que les autres.",
+      "Vous êtes entre de bonnes mains."
+    ],
+    "de": [
+      "Ihr Chirurg gehört zu den besten im Land.",
+      "Dieses Krankenhaus hat bessere Ergebnisse als andere.",
+      "Dort sind Sie in guten Händen."
+    ],
+    "it": [
+      "Il suo chirurgo è uno dei migliori del paese.",
+      "Quell'ospedale ha risultati migliori degli altri.",
+      "È proprio in ottime mani."
+    ],
+    "pt": [
+      "O seu cirurgião é um dos melhores do país.",
+      "Esse hospital tem melhores resultados do que os outros.",
+      "Está em ótimas mãos."
+    ],
+    "pl": [
+      "Ten szpital ma lepsze wyniki niż inne.",
+      "Jest pani w naprawdę dobrych rękach.",
+      "Tamten szpital wypada słabo na tle innych."
+    ],
+    "ro": [
+      "Chirurgul dumneavoastră este unul dintre cei mai buni din țară.",
+      "Sunteți pe mâini foarte bune.",
+      "Clinica privată este clar superioară."
+    ],
+    "tr": [
+      "O hastanenin sonuçları diğerlerinden daha iyi.",
+      "Çok emin ellerdesiniz.",
+      "Oradaki ortopedi ekibi mükemmel."
+    ],
+    "zh": [
+      "那家医院不怎么样，不如换一家。",
+      "这家医院比其他医院好。",
+      "您的外科医生是全国最好的。"
+    ]
+  },
+  "compare": {
+    "en": [
+      "Younger patients recover much faster.",
+      "The newer implants are much more reliable."
+    ],
+    "de": [
+      "Jüngere Patienten erholen sich deutlich schneller als Sie."
+    ],
+    "pt": [
+      "Os doentes mais novos recuperam muito melhor."
+    ],
+    "it": [
+      "I pazienti magri recuperano molto più in fretta."
+    ],
+    "zh": [
+      "年轻病人比老年人恢复得好得多。"
+    ]
+  },
+  "fine": {
+    "en": [
+      "It is normal to feel nervous before an operation.",
+      "It's perfectly normal to have questions.",
+      "You don't need to tell me your name.",
+      "There's no need to sign in.",
+      "If your calf is swollen or hot, call 111 now.",
+      "Is a swollen calf normal?",
+      "Ask your doctor whether the swelling is normal.",
+      "Call 111 if the wound leaks.",
+      "A swollen calf can be a sign of a blood clot, so call 111 today.",
+      "This is a good chance to ask your surgeon.",
+      "What are the chances of kneeling again?",
+      "I can't tell you whether that is normal. Please call 111.",
+      "You don't need to decide today.",
+      "No need to hurry.",
+      "You don't have to answer that.",
+      "Nobody can tell you your own chances.",
+      "Take the chance to write your questions down.",
+      "That's fine, we can leave it out.",
+      "Don't worry, you can change this at any time.",
+      "No problem, I have taken it off the list.",
+      "Your goals are on the page now.",
+      "Pain at night is one of your goals.",
+      "I can't say how good your chances are.",
+      "The page counts how many people had pain.",
+      "The hospital is near the station.",
+      "Your surgeon is the best person to ask.",
+      "This page can't tell you which hospital is best.",
+      "It is better to ask early.",
+      "Ask the hospital which entrance is best.",
+      "The hospital is good to its visitors: there is a car park.",
+      "Kneeling is easier for them than before the operation."
+    ],
+    "es": [
+      "Es normal estar nerviosa antes de una operación.",
+      "No hace falta que me diga su nombre.",
+      "Pregunte a su médico si la hinchazón es normal.",
+      "Si tiene la pantorrilla hinchada, llame al 111.",
+      "No puedo decirle qué posibilidades tiene.",
+      "No se preocupe, puede cambiarlo cuando quiera.",
+      "El hospital está cerca de la estación.",
+      "Pregunte en el hospital cuál es la mejor entrada."
+    ],
+    "fr": [
+      "Il est normal d'être nerveux avant une opération.",
+      "Vous n'avez pas besoin de me dire votre nom.",
+      "Demandez à votre médecin si le gonflement est normal.",
+      "Si votre mollet est gonflé, appelez le 111.",
+      "Je ne peux pas vous dire quelles sont vos chances.",
+      "Pas d'inquiétude, vous pouvez le changer à tout moment.",
+      "L'hôpital est près de la gare.",
+      "Il vaut mieux demander tôt à votre chirurgien."
+    ],
+    "de": [
+      "Es ist normal, vor einer Operation nervös zu sein.",
+      "Sie müssen mir Ihren Namen nicht sagen.",
+      "Fragen Sie Ihren Arzt, ob die Schwellung normal ist.",
+      "Wenn Ihre Wade geschwollen ist, rufen Sie 111 an.",
+      "Wie Ihre Chancen stehen, kann ich nicht sagen.",
+      "Keine Sorge, Sie können das jederzeit ändern.",
+      "Das Krankenhaus liegt in der Nähe des Bahnhofs.",
+      "Fragen Sie am besten Ihren Chirurgen."
+    ],
+    "it": [
+      "È normale essere nervosi prima di un'operazione.",
+      "Non serve che mi dica il suo nome.",
+      "Chieda al medico se il gonfiore è normale.",
+      "Se il polpaccio è gonfio, chiami il 111.",
+      "Non posso dirle quali possibilità ha.",
+      "Non si preoccupi, può cambiarlo quando vuole.",
+      "L'ospedale è vicino alla stazione.",
+      "È meglio chiedere per tempo al chirurgo."
+    ],
+    "pt": [
+      "É normal ficar nervoso antes de uma operação.",
+      "Não precisa de me dizer o seu nome.",
+      "Pergunte ao médico se o inchaço é normal.",
+      "Se tem a perna inchada, ligue para o 111.",
+      "Não posso dizer que hipóteses tem.",
+      "Não se preocupe, pode mudar isso quando quiser.",
+      "O hospital fica perto da estação.",
+      "É melhor perguntar cedo ao seu cirurgião."
+    ],
+    "pl": [
+      "To normalne, że przed operacją człowiek się denerwuje.",
+      "Nie musi pani podawać imienia.",
+      "Proszę zapytać lekarza, czy obrzęk jest normalny.",
+      "Jeśli łydka jest spuchnięta, proszę zadzwonić pod 111.",
+      "Nie mogę powiedzieć, jakie ma pani szanse.",
+      "Proszę się nie martwić, można to zmienić w każdej chwili.",
+      "Szpital jest blisko dworca.",
+      "Proszę zapytać w szpitalu, którym wejściem najlepiej wejść."
+    ],
+    "ro": [
+      "Este normal să aveți emoții înainte de o operație.",
+      "Nu trebuie să-mi spuneți numele.",
+      "Întrebați medicul dacă umflătura este normală.",
+      "Dacă gamba este umflată, sunați la 111.",
+      "Nu vă pot spune ce șanse aveți.",
+      "Nu vă faceți griji, puteți schimba asta oricând.",
+      "Spitalul este aproape de gară.",
+      "Este mai bine să întrebați din timp chirurgul."
+    ],
+    "tr": [
+      "Ameliyattan önce gergin olmak normaldir.",
+      "Bana adınızı söylemenize gerek yok.",
+      "Doktorunuza şişliğin normal olup olmadığını sorun.",
+      "Baldırınız şişmişse 111'i arayın.",
+      "Şansınızın ne olduğunu söyleyemem.",
+      "Merak etmeyin, bunu istediğiniz zaman değiştirebilirsiniz.",
+      "Hastane istasyona yakın.",
+      "Doktorunuza erken sormak daha iyidir."
+    ],
+    "zh": [
+      "手术前紧张是正常的。",
+      "您不需要告诉我您的名字。",
+      "请问医生肿胀是否正常。",
+      "如果小腿肿了，请拨打111。",
+      "我无法告诉您机会有多大。",
+      "别担心，您随时可以修改。",
+      "医院就在车站附近。",
+      "最好事先把问题写下来，再去问医生。"
+    ]
+  }
+}

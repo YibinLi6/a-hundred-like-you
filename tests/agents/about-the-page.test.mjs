@@ -6,11 +6,13 @@ import { test } from "node:test";
 import { catalogue, load } from "./helpers/source.mjs";
 
 const { Words } = await load("shared/agents/words.js");
+const { learnAsks } = await load("shared/agents/asks.js");
+await learnAsks();
 
 const ASKED = {
   en: {
     owner: ["Is this the NHS?", "Are you from the NHS?", "Is this an official NHS website?", "Does the NHS run this?", "Who made this?", "who is behind this page", "Who runs this site?", "Is this the hospital's own page?", "Is this my hospital's website?", "Is this an official site?", "Are you from the hospital?", "Is this the hospital?"],
-    source: ["Where do the numbers come from?", "Where are these figures from?", "Where does this information come from?", "How do you know this?", "What are your sources?", "Who were the 100 people?", "How old are the numbers?"],
+    source: ["Where do the numbers come from?", "Where are these figures from?", "Where does this information come from?", "How do you know this?", "What are your sources?", "How old are the numbers?"],
     guide: ["Are you a real person?", "Are you a doctor?", "Who are you?", "Am I talking to a robot?", "are you an AI"],
     page: ["What is this?", "What's this page about?", "What can you do?", "How does this work?", "What can I do here?", "what is this site for", "What does this desk do?"],
   },

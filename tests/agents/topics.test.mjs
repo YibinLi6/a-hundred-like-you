@@ -1,0 +1,54 @@
+// The right card for the words people use, in ten languages, before any model is asked.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { load, read } from "./helpers/source.mjs";
+
+const { findCards } = await load("shared/agents/cards.js");
+const { learnTopics, topicsIn, TOPICS } = await load("shared/agents/topics.js");
+const { Words } = await load("shared/agents/words.js");
+await learnTopics();
+
+const catalogue = JSON.parse(read("shared/catalogue/catalogue.json"));
+const cardsOf = (desk) => { const file = JSON.parse(read(`sites/${desk}/cards.json`)); return Array.isArray(file) ? file : file.cards; };
+const CARDS = { H: cardsOf("recovery"), E: cardsOf("evidence") };
+const LANGUAGES = ["es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
+
+function first(text, letter) {
+  const words = new Words(catalogue);
+  words.hear(text);
+  return findCards(CARDS[letter], words, { joint: words.jointIn(text) ?? undefined, about: text })[0]?.ref;
+}
+
+test("every topic we have words for stands on a card", () => {
+  const onCards = new Set([...CARDS.H, ...CARDS.E].flatMap(({ topics }) => topics));
+  assert.deepEqual(TOPICS.filter((topic) => !onCards.has(topic)), []);
+});
+
+test("each language has words for the same topics", async () => {
+  const special = ["approach", "groin", "goals"]; // English only: few people ask, and an AI puts it into English
+  for (const code of LANGUAGES) {
+    const { default: own } = await load(`shared/agents/topics/${code}.js`);
+    assert.deepEqual(TOPICS.filter((topic) => !special.includes(topic) && !own[topic]), [], code);
+    assert.deepEqual(Object.keys(own).filter((topic) => !TOPICS.includes(topic)), [], code);
+  }
+});
+
+test("somebody who lives alone reads about that first", () => {
+  for (const text of ["What do I need ready at home? I live on my own", "Who will help me the first days? I'll be on my own", "Je vis seule et je me fais opérer bientôt. Qui va s'occuper de moi ?", "Vivo sola. ¿Qué tengo que preparar?", "Ich lebe allein. Was muss ich vorbereiten?", "我一个人住，手术后怎么办？"]) assert.equal(first(text, "H"), "H04", text);
+});
+
+test("everyday words find the card that answers them", () => {
+  for (const [ref, text] of [
+    ["H01", "Who do I ring if the knee is hot and I'm shivery?"], ["H06", "How long will they keep me in for a new hip?"], ["H07", "How do I get into a car after the operation?"],
+    ["H08", "Which leg goes first on the stairs?"], ["H09", "What painkillers will I get?"], ["H10", "When do the staples come out?"], ["H12", "When can I have a shower?"], ["H15", "I can't wee since the operation"],
+    ["H16", "How far can I bend with my new hip?"], ["H17", "Should I use a stick at first?"], ["H19", "When can I drive again?"], ["H20", "When can I go back to my job?"], ["H21", "Is it safe to kneel on a new knee?"],
+    ["E04", "Does physio work after a new knee?"], ["E10", "Is there anything that gets people back to their hobbies sooner?"], ["E16", "Does a new knee help you sleep better?"], ["E20", "Is it worth doing exercises before my knee operation?"], ["E22", "Can I choose another hospital if the wait is too long?"], ["E23", "What happens if I do without the operation?"],
+    ["H08", "¿Qué pierna va primero en las escaleras?"], ["H19", "Wann darf ich wieder Auto fahren?"], ["H12", "Quand est-ce que je peux prendre une douche ?"], ["H10", "Quando mi tolgono i punti?"], ["H15", "Estou com prisão de ventre desde a operação."],
+    ["H17", "Jak długo będę chodzić o kulach?"], ["H20", "Când mă pot întoarce la serviciu?"], ["H08", "Ameliyattan sonra merdiven çıkarken hangi ayağımı önce atmalıyım?"], ["H19", "手术后多久可以开车？"],
+  ]) assert.equal(first(text, ref[0]), ref, text);
+});
+
+test("small talk has no topic", () => {
+  for (const text of ["She is my rock", "That is all right", "Is it normal to feel low?", "Am I alone in feeling this?", "Thank you, that helps", "Gracias por todo", "Das ist nett von Ihnen", "谢谢你"]) assert.deepEqual(topicsIn(text), [], text);
+});
