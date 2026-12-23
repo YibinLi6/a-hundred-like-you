@@ -200,6 +200,7 @@ test("another catalogue is noticed", async () => {
   const { problems } = await tamper((site) => {
     const catalogue = clinics.json(site, "catalogue.json");
     catalogue.questions[0].counted = ["not at all"];
+    delete catalogue.questions[0].others; // they would not fit any more, which is noticed before anything else
     clinics.write(`${site}/catalogue.json`, catalogue);
   });
   assert.deepEqual(problems, ["catalogue.json is not the one the desks agreed on, so their tables can't be read with it."]);

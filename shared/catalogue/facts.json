@@ -447,7 +447,7 @@
  "knee-wash-last": {
   "value": 0,
   "text": "fewer than 1 of 100",
-  "how": "Of 100 people who answered \"Wash and dry myself\", knee, after those in the headline: \"Fewer than 1 could not.\""
+  "how": "Of 100 people who answered \"Wash and dry myself\", knee, after those in the headline: \"Fewer than 1 of 100 could not.\""
  },
  "knee-wash-before": {
   "value": 57,
@@ -477,7 +477,7 @@
  "knee-transport-last": {
   "value": 0,
   "text": "fewer than 1 of 100",
-  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", knee, after those in the headline: \"Fewer than 1 could not.\""
+  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", knee, after those in the headline: \"Fewer than 1 of 100 could not.\""
  },
  "knee-transport-before": {
   "value": 26,
@@ -947,7 +947,7 @@
  "hip-wash-last": {
   "value": 0,
   "text": "fewer than 1 of 100",
-  "how": "Of 100 people who answered \"Wash and dry myself\", hip, after those in the headline: \"Fewer than 1 could not.\""
+  "how": "Of 100 people who answered \"Wash and dry myself\", hip, after those in the headline: \"Fewer than 1 of 100 could not.\""
  },
  "hip-wash-before": {
   "value": 33,
@@ -977,7 +977,7 @@
  "hip-transport-last": {
   "value": 0,
   "text": "fewer than 1 of 100",
-  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", hip, after those in the headline: \"Fewer than 1 could not.\""
+  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", hip, after those in the headline: \"Fewer than 1 of 100 could not.\""
  },
  "hip-transport-before": {
   "value": 15,

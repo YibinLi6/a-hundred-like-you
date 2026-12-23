@@ -118,7 +118,7 @@ test("a figure is shown with its reference, and asked for only once the question
   assert.equal(visit.scene, "about");
   tapAll(visit);
   const late = await tools.show_answer({ question: "g1" });
-  assert.equal(late.report, "[count:knee-kneel] of 100 people like you could kneel down and get up again, about six months after a new knee.");
+  assert.equal(late.report, "[count:knee-kneel] of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee.");
   assert.deepEqual([visit.scene, visit.question], ["answer", "knee-kneel"]);
   assert.match((await tools.show_answer({ question: "g1", group: "everyone" })).report, /^\[everyone:knee-kneel\] of 100 people could/);
 });
