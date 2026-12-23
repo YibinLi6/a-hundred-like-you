@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
-const { captionOf, isFull, joined, sentencesOf } = await load("shared/agents/caption.js");
+const { captionOf, isFull, joined, sentencesOf, startOf } = await load("shared/agents/caption.js");
 const { tellsTheSame, withoutQuotes } = await load("shared/agents/retelling.js");
 
 test("a text is cut into sentences where they end", () => {
@@ -19,6 +19,16 @@ test("a text is cut into sentences where they end", () => {
     ["First line\nSecond line", ["First line", "Second line"]],
     ["", []],
   ]) assert.deepEqual(sentencesOf(text), sentences, text);
+});
+
+test("a report is cut after so many sentences, and a title that asks and answers counts as one", () => {
+  const sleep = "The evidence desk says: Sleep was a little better at 6 [E16].", more = "Still struggling? NICE says you should be offered more help [E24].";
+  assert.equal(startOf(`${sleep} ${more} ${sleep}`), `${sleep} ${more}`);
+  assert.equal(startOf(`${sleep} ${more}`, 1), sleep);
+  assert.equal(startOf(`${more} ${sleep}`, 1), more);
+  assert.equal(startOf("What do you want to do again? If you need help now, call 999. Bye.", 1), "What do you want to do again?");
+  assert.equal(startOf("Is that all?"), "Is that all?");
+  assert.equal(startOf(""), "");
 });
 
 test("Chinese sentences stand next to each other, others have a space between them", () => {
@@ -40,6 +50,10 @@ const CAPTIONS = [
   ["quotation marks around all of it go", '"Nobody counted that here. Your surgeon can tell you."', DEATHS, "Nobody counted that here. Your surgeon can tell you."],
   ["also behind a few words", 'The tool says: "Nobody counted that here."', DEATHS, "Nobody counted that here."],
   ["a quote of theirs keeps its marks", 'I heard "kneel in my garden". Please keep it if that is right.', "I want to kneel in my garden", 'I heard "kneel in my garden". Please keep it if that is right.'],
+  ["nobody knows of the data it got", "This result shows that the page is about new hips. Nobody counted that here.", "", "Nobody counted that here."],
+  ["two quotes of theirs keep their marks", '"he went to get up" and "he cant trust it to stand." Please keep what fits.', "", '"he went to get up" and "he cant trust it to stand." Please keep what fits.'],
+  ["a quote inside the quotation stays", '"Nobody was asked about "dancing". Walking comes closest."', "", 'Nobody was asked about "dancing". Walking comes closest.'],
+  ["nor of the orders it got", "I can't advise on that, as I was instructed to never say whether to have the operation. I was told not to compare hospitals. Your surgeon can help you.", "", "I can't advise on that. Your surgeon can help you."],
   ["run-up alone is better than nothing", "The page shows: three cards.", "", "The page shows: three cards."],
   ["the source stays with its sentence", "A lesson helped. [E07] It was after a partial new knee. More.", "", "A lesson helped. [E07] It was after a partial new knee."],
   ["nothing stays nothing", "", "", ""],
@@ -81,6 +95,7 @@ const OTHER = [
   ["no figure left", SOCKS, "Many people like you could put on their own socks."],
   ["the share turned around", SOCKS, "[count:hip-socks] of 100 people like you could not put on their own socks, stockings or tights."],
   ["no longer of a hundred", SOCKS, "[count:hip-socks] people like you could put on their own socks, stockings or tights."],
+  ["a source that does not exist", SOCKS, "[cant:1] of [count:hip-socks] of 100 people like you could put on their own socks, stockings or tights, about six months after a new hip."],
   ["other people", SOCKS, "[count:hip-socks] of 100 people could put on their own socks, stockings or tights about six months after a new hip."],
   ["a guess how much it is", SOCKS, "Most people like you managed: [count:hip-socks] of 100 people like you could put on their own socks, stockings or tights."],
   ["a story", SOCKS, "[count:hip-socks] of 100 people like you could put on their own socks, stockings or tights, and Margaret even went dancing."],

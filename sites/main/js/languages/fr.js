@@ -49,6 +49,10 @@ export default {
   noneReadable: "Aucun chiffre ne peut être lu pour l'instant. Réessayez dans un moment.",
 
   helpNow: "Si quelqu'un est en danger en ce moment, appelez le 999 (hors du Royaume-Uni, votre numéro d'urgence), ou le 111 si vous n'êtes pas sûr. Si vous avez besoin de parler à quelqu'un, appelez les Samaritans au 116 123, gratuitement, jour et nuit.",
+  whatThisIs: "Cette page montre comment cela s'est passé pour des personnes en Angleterre qui ont reçu une nouvelle hanche ou un nouveau genou. Dites-moi ce que vous voulez pouvoir refaire, et voyez combien de personnes sur 100 comme vous y arrivaient.",
+  whereFrom: "En Angleterre, le NHS a posé les mêmes questions avant une première prothèse de hanche ou de genou et environ six mois après. NHS England publie les réponses sans les noms, et cette page les compte : opérations d'avril 2022 à mars 2024.",
+  whoseIsIt: "C'est une page indépendante : le NHS ne la gère pas, et aucun hôpital ne l'a vérifiée. Elle compte les réponses que des patients ont données au NHS.",
+  whoAmI: "Je suis une IA, pas une personne ni un médecin. Je peux vous montrer comment cela s'est passé pour d'autres et vous aider à écrire les questions pour votre chirurgien.",
   whoSees: "Ce que vous touchez reste sur cette page. Ce que vous écrivez va à l'IA qui vous répond, et je vous demande avant d'envoyer quoi que ce soit à un autre site.",
   nobodyCounted: "Personne n'a compté cela ici. Votre chirurgien peut vous dire quel est le risque pour quelqu'un dans votre état de santé.",
   notOurs: "C'est à vous et à votre chirurgien d'en décider. Cette page montre seulement comment cela s'est passé pour d'autres.",
@@ -67,4 +71,8 @@ export default {
   thereAlready: "C'est déjà sur la page.",
   tapFirst: "Répondez d'abord aux questions sur vous sur la page, en touchant les réponses. Je ne vois jamais ce que vous touchez.",
   sheetReady: "Votre feuille est sur la page. Relisez-la, changez ce que vous voulez et imprimez-la.",
+
+  askGoal: "Qu'est-ce qui pourrait rendre cela plus ou moins probable pour moi ?",
+  askHospital: "Comment cela s'est-il passé pour les personnes comme moi que vous avez opérées ici ?",
+  askNever: (quote) => `J'ai dit : ${quote}. Est-ce réaliste pour moi, et quand ?`,
 };

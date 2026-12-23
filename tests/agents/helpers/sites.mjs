@@ -29,10 +29,11 @@ const OUT = inRoot("dist", "agents-test");
  * Builds everything into dist/agents-test.
  *
  * :param sampleCards: false to use the cards in sites/ as they are
+ * :param relay: the address of a relay, for a main page with a free allowance
  * :return: what could not be built, as sentences
  */
-export async function buildSites({ sampleCards = true } = {}) {
-  const { problems } = await build({ env: "local", origins: ORIGINS, out: OUT });
+export async function buildSites({ sampleCards = true, relay } = {}) {
+  const { problems } = await build({ env: "local", origins: relay ? { ...ORIGINS, relay } : ORIGINS, out: OUT });
   if (sampleCards) await useSampleCards(OUT);
   return problems;
 }
@@ -40,12 +41,12 @@ export async function buildSites({ sampleCards = true } = {}) {
 /**
  * Builds and serves everything.
  *
- * :param sampleCards: see buildSites
+ * :param sampleCards, relay: see buildSites
  * :param only: names of the sites to serve, such as ["main", "evidence"]. All of them without it
  * :return: { out, origins, problems, close() }
  */
-export async function openSites({ sampleCards = true, only = null } = {}) {
-  const problems = await buildSites({ sampleCards });
+export async function openSites({ sampleCards = true, relay, only = null } = {}) {
+  const problems = await buildSites({ sampleCards, relay });
   const servers = [];
   const close = async () => {
     for (const server of servers) {

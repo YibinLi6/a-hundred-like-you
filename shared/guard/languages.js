@@ -1,51 +1,6 @@
 // The words that turn a number into a statistic, in the languages our visitors are most
 // likely to use. Only the wording lives here; statistics.js knows what to do with it.
 
-// Number words, by value. Enough to read "two in ten" or "three quarters".
-export const NUMBER_WORDS = {
-  // English
-  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
-  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
-  eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60,
-  seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000, million: 1000000,
-  // Spanish
-  uno: 1, una: 1, un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9,
-  diez: 10, quince: 15, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60,
-  setenta: 70, ochenta: 80, noventa: 90, cien: 100, mil: 1000,
-  // French
-  une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7, huit: 8, neuf: 9, dix: 10,
-  quinze: 15, vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, cent: 100, mille: 1000,
-  // German
-  ein: 1, eine: 1, einer: 1, einem: 1, zwei: 2, drei: 3, vier: 4, "fünf": 5, sechs: 6, sieben: 7,
-  acht: 8, neun: 9, zehn: 10, "fünfzehn": 15, zwanzig: 20, "dreißig": 30, vierzig: 40,
-  "fünfzig": 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90, hundert: 100, tausend: 1000,
-  // Italian
-  due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10,
-  quindici: 15, venti: 20, trenta: 30, quaranta: 40, cinquanta: 50, cento: 100,
-  // Portuguese
-  um: 1, uma: 1, dois: 2, duas: 2, "três": 3, quatro: 4, sete: 7, oito: 8, dez: 10,
-  vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, cem: 100,
-  // Dutch
-  een: 1, "één": 1, twee: 2, drie: 3, vijf: 5, zes: 6, zeven: 7, negen: 9, tien: 10,
-  twintig: 20, vijftig: 50, honderd: 100,
-  // Polish
-  jeden: 1, jedna: 1, dwa: 2, dwie: 2, "dwóch": 2, trzy: 3, cztery: 4, "pięć": 5, "sześć": 6,
-  siedem: 7, osiem: 8, "dziewięć": 9, "dziesięć": 10, "dziesięciu": 10, sto: 100, "tysiąc": 1000,
-  // Romanian
-  unu: 1, doi: 2, "două": 2, trei: 3, patru: 4, "șase": 6, "șapte": 7, opt: 8, "nouă": 9, zece: 10,
-  // Russian
-  "один": 1, "два": 2, "двое": 2, "три": 3, "четыре": 4, "пять": 5, "шесть": 6, "семь": 7,
-  "восемь": 8, "девять": 9, "десять": 10, "десяти": 10, "сто": 100, "ста": 100,
-  // Turkish
-  bir: 1, iki: 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, "yüz": 100,
-  // Hindi, Punjabi, Urdu
-  "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10, "सौ": 100,
-  "ਇੱਕ": 1, "ਦੋ": 2, "ਤਿੰਨ": 3, "ਪੰਜ": 5, "ਦਸ": 10, "ਸੌ": 100,
-  "ایک": 1, "دو": 2, "تین": 3, "پانچ": 5, "دس": 10, "سو": 100,
-  // Arabic
-  "واحد": 1, "اثنان": 2, "اثنين": 2, "ثلاثة": 3, "خمسة": 5, "عشرة": 10, "مائة": 100, "مئة": 100,
-};
-
 // What follows the number: "15%", "15 per cent", "15 Prozent".
 export const PERCENT_SIGNS = ["%", "٪", "％", "﹪"];
 export const PERCENT_AFTER = [
@@ -64,14 +19,14 @@ export const PERCENT_BEFORE = ["%", "yüzde", "boqolkiiba", "ร้อยละ"
 // People, as the thing that is counted.
 export const PEOPLE = [
   "people", "persons?", "patients?", "women", "men", "adults", "pensioners", "participants", "volunteers",
-  "individuals", "respondents", "others", "folks?", "operations?", "hospitals?",
-  "personas?", "pacientes?", "mujeres", "hombres", "gente",
-  "personnes?", "patientes", "gens", "femmes", "hommes",
-  "personen", "menschen", "leuten?", "patienten", "patientinnen", "frauen", "männern?", "befragten?",
-  "persone", "pazienti", "donne", "uomini",
-  "pessoas?", "doentes", "mulheres", "homens",
+  "individuals", "respondents", "others", "folks?", "operations?", "hospitals?", "woman", "man",
+  "personas?", "pacientes?", "mujer(?:es)?", "hombres?", "gente",
+  "personnes?", "patientes", "malades?", "clients?", "gens", "femmes?", "hommes?",
+  "personen", "menschen", "leuten?", "patienten", "patientinnen", "frau(?:en)?", "männern?", "befragten?",
+  "persone", "pazienti", "donn[ae]", "uomini",
+  "pessoas?", "doentes", "mulher(?:es)?", "homens",
   "mensen", "patiënten", "vrouwen", "mannen",
-  String.raw`os[oó]b\p{L}*`, String.raw`ludzi\p{L}*`, String.raw`pacjen[tc]\p{L}*`, String.raw`kobie[tc]\p{L}*`, String.raw`mężczy[zź]n\p{L}*`,
+  String.raw`os[oó]b\p{L}*`, String.raw`ludzi\p{L}*`, String.raw`pacjen[tc]\p{L}*`, String.raw`kobie[tc]\p{L}*`, String.raw`chor[yz]\p{L}*`, String.raw`mężczy[zź]n\p{L}*`,
   String.raw`persoane\p{L}*`, String.raw`oameni\p{L}*`, String.raw`pacien[țt]\p{L}*`, String.raw`feme?i\p{L}*`, String.raw`bărba[țt]\p{L}*`,
   String.raw`человек\p{L}*`, String.raw`люд[еия]\p{L}*`, String.raw`пациент\p{L}*`, String.raw`женщин\p{L}*`, String.raw`мужчин\p{L}*`,
   String.raw`kişi\p{L}*`, String.raw`hasta(?:ya|yı|nın|dan|da|lar\p{L}*)?(?!\s+\p{Nd})`, String.raw`insan\p{L}*`, // "hasta 14" is Spanish
@@ -84,11 +39,11 @@ export const PEOPLE = [
 
 // What stands between the two numbers of a share: "2 in 10", "2 de cada 10".
 export const SHARE_WORDS = [
-  "in", "in every", "in each", "out of", "out of every", "of every", "of each", "from every",
-  "de cada", "sobre", "de entre", "por cada", "sur", "sur les",
-  "von", "von je", "aus", "auf", "su", "su ogni", "ogni",
+  "in", "in every", "in each", "out of", "out of every", "out of the", "of every", "of each", "from every", "per", "per every",
+  "de cada", "sobre", "de entre", "por cada", "por", "sur", "sur les", "pour",
+  "von", "von je", "aus", "auf", "pro", "su", "su ogni", "ogni",
   "em", "em cada", "a cada", "op", "op de", "op elke", "van de", "van elke",
-  "na", "na każde", "z", "ze", "din", "din fiecare", "av", "av hver", "av de", "ud af", "af",
+  "na", "na każde", "z", "ze", "din", "din fiecare", "la", "av", "av hver", "av de", "ud af", "af",
   "из", "из каждых", "із", "з", "στους", "στα", "στις", "dari", "trên", "trong", "o bob", "mewn",
   "من", "من كل", "من أصل", "من بين", "از", "از هر",
 ];
@@ -100,48 +55,50 @@ export const WEAK_SHARE_WORDS = ["of", "of the", "of these", "of those", "of all
 export const GROUP_FIRST = [
   String.raw`(?:लोगों |मरीजों |मरीज़ों )?में\s?से`, String.raw`(?:ਲੋਕਾਂ |ਮਰੀਜ਼ਾਂ )?(?:ਵਿੱਚੋਂ|ਵਿਚੋਂ)`,
   String.raw`(?:લોકો)?\s?માંથી`, String.raw`(?:জনের |জন )?মধ্যে`, String.raw`(?:பேரில்|இல்)`,
-  String.raw`(?:لوگوں |مریضوں )?میں\s?سے`, String.raw`(?:kişiden|kişide|kişinin|hastadan|hastada|hastanın|insandan)`, String.raw`['’](?:da|de|ta|te|dan|den|tan|ten)`,
+  String.raw`(?:لوگوں |مریضوں )?میں\s?سے`, String.raw`(?:kişiden|kişide|kişinin|hastadan|hastada|hastanın|insandan)`, String.raw`['’](?:da|de|ta|te|dan|den|tan|ten)(?:ki)?`,
 ];
 
-// Others can do it too: "out of 10 people, 2 can", "von 10 Menschen können 2".
-export const GROUP_AFTER = [
-  "of", "out of", "of every", "out of every", "in every", "de", "de cada", "sur", "sur les", "von", "von je", "su", "su ogni", "em cada", "na", "na każde", "z", "din", "din fiecare", "van", "van de", "op",
+// Others can do it too: "of 100 people like you, 95 could", "von 10 Menschen können 2". This is how
+// the page puts its own figures, so a model that makes one up is likely to put it like this.
+export const BEFORE_GROUP = [
+  "of", "of every", "out of", "out of every", "in", "in every", "for every", "among", "from", "from every",
+  "de", "de cada", "entre", "por cada", "sur", "parmi", "von", "von je", "unter", "su", "su ogni", "tra", "em", "em cada", "a cada",
+  "na", "na każde", "z", "spośród", "din", "din fiecare", "dintre", "van", "van de", "van elke", "op", "из", "из каждых", "на", "на каждые",
 ];
 
-// These are numbers only right after a comma: "De cada 10 personas, una puede". Elsewhere they
-// say "a" ("podían bajar un tramo de escaleras"), "you are" or "new".
-export const ALSO_ARTICLES = ["un", "una", "une", "um", "uma", "ein", "eine", "einer", "einem", "een", "bir", "sei", "neuf"];
-// English and Dutch use this one all the time. Only in Turkish it is ten.
-export const NEVER_COUNTED = ["on"];
+// "It works in 95 cases of 100", "95 points out of 100".
+export const CASES = ["times", "cases?", "points?", "marks?", "casos?", "puntos?", "cas", "points", "fällen?", "punkten?", "casi", "punti", "pontos?", String.raw`przypadk\p{L}*`, String.raw`punkt\p{L}*`, String.raw`caz(?:uri)?`, "puncte"];
 
-// Shares said in words. Each only counts as one when it is about people.
-export const SHARES_IN_WORDS = [
-  String.raw`(?:about |nearly |almost |over |more than |less than |around |roughly |at least )?(?:one |a )?half(?: of)?`,
-  String.raw`(?:a|one|two|three|four|nearly a|about a|over a)[ -](?:thirds?|quarters?|fifths?|sixths?|tenths?)(?: of)?`,
-  "most", "most of", "the majority of", "the vast majority of", "a majority of", "a minority of", "nearly all", "almost all", "virtually all",
-  "very few", "hardly any", "almost no", "nearly no", "the bulk of", "a large share of", "a large proportion of", "a small proportion of",
-  "la mitad de", String.raw`(?:un tercio|dos tercios|una cuarta parte|tres cuartas partes) de`, "la mayoría de", "la mayor parte de", "casi todas?", "casi todos",
-  "la moitié", String.raw`(?:un tiers|deux tiers|un quart|trois quarts)`, "la plupart", "la majorité", "presque toutes?", "presque tous",
-  "die hälfte", String.raw`(?:ein drittel|zwei drittel|ein viertel|drei viertel|dreiviertel)`, "die meisten", "die mehrheit", "der großteil", "fast alle",
-  "la metà", String.raw`(?:un terzo|due terzi|un quarto|tre quarti)`, "la maggior parte", "la maggioranza", "quasi tutte?", "quasi tutti",
-  "metade", String.raw`(?:um terço|dois terços|um quarto|três quartos)`, "a maioria", "a maior parte", "quase todas?", "quase todos",
-  "de helft", String.raw`(?:een derde|twee derde|een kwart|driekwart)`, "de meeste", "bijna alle",
-  "połowa", String.raw`(?:jedna trzecia|dwie trzecie|jedna czwarta|trzy czwarte)`, "większość", "prawie wszyscy",
-  "jumătate", String.raw`(?:o treime|două treimi|un sfert|trei sferturi)`, "majoritatea", "cei mai mulți", "aproape toți",
-  "половина", "большинство", "треть", "почти все",
+// "All but five could kneel."
+export const ALL_BUT = [
+  "all but", "everyone but", "everybody but", "all except", "everyone except", "everybody except", "tod[oa]s menos", "tod[oa]s excepto", "tod[oa]s salvo", "tous sauf", "toutes sauf", "alle bis auf", "alle außer", "alle ausser",
+  "tutt[ie] tranne", "tutt[ie] meno", "tod[oa]s exceto", "wszys[ct]\\p{L}* oprócz", "wszys[ct]\\p{L}* poza", "toți în afară de", "toate în afară de",
 ];
 
-// Small words that may stand between a share in words and the people it is about.
-export const SHARE_FILLERS = [
-  "of", "the", "all", "these", "those", "our", "other", "older", "such", "similar",
-  "de", "las", "los", "des", "les", "du", "der", "von", "allen?", "delle", "dei", "degli", "das", "dos", "van", "dintre",
+// "3 times safer", "twice as many", "half the risk".
+export const TIMES_OVER = ["times", "veces", "fois", "mal", "volte", "vezes", "razy", "ori", "kat(?:ı)?", "keer"];
+export const TWICE = [
+  "twice", "double", "triple", "half", "el doble", "el triple", "la mitad", "le double", "le triple", "la moitié", "doppelt", "dreimal", "halb", "il doppio", "il triplo", "la metà", "o dobro", "o triplo", "metade",
+  "dwukrotnie", "trzykrotnie", "dublu", "de două ori", "iki kat(?:ı)?", "dos veces", "deux fois", "due volte", "duas vezes",
 ];
-
-// Everyone and no one, with a hedge: a share as well.
-export const EVERYONE_WORDS = [
-  "almost everyone", "nearly everyone", "almost everybody", "nearly everybody", "almost no one", "almost nobody",
-  "nearly nobody", "hardly anyone", "hardly anybody", "casi todo el mundo", "casi nadie",
-  "presque tout le monde", "presque personne", "fast jeder", "fast niemand", "quasi nessuno",
+export const AS_OR_MORE = ["as", "so", "the", "more", "less", "de", "del", "más", "menos", "plus", "moins", "più", "meno", "mais", "mai", "daha", "bardziej", "mniej"];
+export const LIKELY = [
+  "likel(?:y|ier)", "probable", "many", "much", "more", "less", "fewer", "often", "good", "better", "worse", "safer?", "high(?:er)?", "low(?:er)?", "big(?:ger)?", "great(?:er)?", "fast(?:er)?", "strong(?:er)?", "riskier", "risks?", "chances?", "odds", "danger",
+  "probables?", "probabilidad(?:es)?", "posibilidad(?:es)?", "riesgos?", "segur[oa]s?", "alt[oa]s?", "mejor(?:es)?", "peor(?:es)?", "más", "menos",
+  "probablement", "probabilités?", "risques?", "sûre?s?", "élevée?s?", "mieux", "meilleure?s?", "plus", "moins",
+  String.raw`wahrscheinlich\p{L}*`, "hoch", "höher", String.raw`sicher\p{L}*`, "viele?", "oft", "gut", "besser", "groß", "größer", "chancen?", "risiko", "mehr", "weniger",
+  "probabil[ei]", "sicur[oaie]", "alt[ie]", "miglior[ei]", "meglio", "rischi[o]?", "probabilità", "più", "meno", "prov[aá]ve(?:l|is)", "melhor(?:es)?", "riscos?", "probabilidades?", "mais",
+  String.raw`prawdopodobn\p{L}*`, String.raw`bezpieczn\p{L}*`, String.raw`(?:więks|mniejs|wyżs|niżs)z\p{L}*`, "częściej", "lepi\\p{L}*", String.raw`szans\p{L}*`, String.raw`ryzyk\p{L}*`, "więcej", "mniej",
+  "mare", "mari", "mic[iă]?", "bine", "mult", "puțin", String.raw`sigur\p{L}*`, String.raw`șans\p{L}*`, String.raw`risc\p{L}*`, "fazla(?:sı)?", "yüksek", "az", "güvenli", "iyi", String.raw`olası\p{L}*`, String.raw`şans\p{L}*`, String.raw`risk\p{L}*`,
+];
+// "Your chances double", "it halves the risk".
+export const DOUBLES = [
+  "doubl(?:ent|es?|ed|ing)", "tripl(?:ent|es?|ed|ing)", "halv(?:es?|ed|ing)", String.raw`(?:reduc|rédui|riduc|reduz)\p{L}*\s+(?:a la mitad|de moitié|della metà|[àa] metade|pela metade)`, String.raw`(?:duplic|dobl|dobr|tripl|triplic|raddoppi|dimezz)\p{L}*`, String.raw`divis(?:e|é)\p{L}*`, String.raw`(?:verdoppel|halbier|verdreifach)\p{L}*`,
+  String.raw`(?:podwaj|podwoi|potraj|potroi)\p{L}*`, String.raw`(?:dubl|înjumătăț|tripl)\p{L}*`, String.raw`(?:ikiye|üçe)\s+katl\p{L}*`, String.raw`yarıya\s+in\p{L}*`,
+];
+export const CHANCES = [
+  "chances?", "risks?", "odds", "likelihood", "probability", "danger", "probabilidad(?:es)?", "posibilidad(?:es)?", "riesgos?", "probabilités?", "risques?", "chancen?", "risik(?:o|en)", "wahrscheinlichkeit", "probabilità", "possibilità", "rischi[o]?",
+  "probabilidades?", "hipóteses?", "riscos?", String.raw`szans\p{L}*`, String.raw`ryzyk\p{L}*`, String.raw`șans\p{L}*`, String.raw`risc\p{L}*`, String.raw`şans\p{L}*`, String.raw`risk\p{L}*`, String.raw`olasılı\p{L}*`, String.raw`ihtimal\p{L}*`,
 ];
 
 // "You wrote 90%" and "your surgeon said 90%": the sentence says whose number it is. The words
@@ -160,17 +117,71 @@ export const THEY_SAID = [
   String.raw`(?:您|你)(?:的(?:外科)?医生)?.{0,4}(?:说|說|写|寫|提到|读到|看到|听说|聽說)|(?:告诉|告訴)(?:您|你)`,
 ];
 
-// Things that can be counted in a share-like way without being a statistic.
-export const ORDINARY_AFTER = [
-  "hours?", "minutes?", "mins?", "days?", "weeks?", "months?", "years?", "miles?", "metres?", "meters?", "km", "yards?",
-  "questions?", "goals?", "cards?", "steps?", "taps?", "pages?", "things?", "parts?", "points?", "sentences?", "words?",
-  "horas?", "días?", "semanas?", "meses", "años?", "preguntas?", "pasos?",
-  "heures?", "jours?", "semaines?", "mois", "ans?", "étapes?", "stunden?", "tagen?", "wochen?", "monaten?", "jahren?", "fragen", "schritten?",
-  "ore", "giorni", "settimane", "mesi", "anni", "domande", "dias?", "anos?", "perguntas?", "dagen", "weken", "maanden", "jaar", "vragen",
-  "godzin", "dni", "tygodni", "miesięcy", "lat", "pytań",
+// Times, by unit. How long something takes is a claim too, so numerals.js looks at them.
+export const TIMES = {
+  night: ["nights?", "noches?", "nuits?", "nächten?", "nacht", "nott[ei]", "noites?", String.raw`noc(?:e|y|ach|ami)`, "nopți", "noapte", String.raw`gece\p{L}*`],
+  day: ["days?", "días?", "jours?", "tag(?:en?)?", "giorn[oi]", "dias?", String.raw`dni\p{L}*`, "dzień", "zi(?:le)?", String.raw`gün\p{L}*`, "dagen"],
+  fortnight: ["fortnights?", "quincenas?", "quinzaines?", "quinzenas?"],
+  week: ["weeks?", "wks?", "semanas?", "semaines?", "wochen?", "settiman[ae]", String.raw`tygodni\p{L}*`, "tydzień", "săptămân[iă]", String.raw`hafta\p{L}*`, "weken"],
+  month: ["months?", "mes(?:es)?", "mois", "monat(?:en?)?", "mes[ei]", "mês", String.raw`miesi[ąę]c\p{L}*`, "lun[iă]", "ay(?:da|dan|dır|ı|ın|lık)?", "maanden"],
+  year: ["years?", "yrs?", "años?", "ans?", "jahr(?:en?)?", "ann[oi]", "anos?", "lat(?:a|ach)?", "ani", String.raw`(?:yıl|yaş|sene)\p{L}*`, "jaar"],
+};
+// "By month three" and "week 7" have the number last. (In Spanish and Portuguese "día 15" is a date.)
+export const TIME_FIRST = {
+  night: ["night", "noche", "nuit", "nacht", "notte", "noite"],
+  day: ["day", "jour", "tag", "giorno", "dzień", "dnia", "ziua"],
+  week: ["week", "semana", "semaine", "woche", "settimana", "tydzień", "tygodnia", "săptămâna"],
+  month: ["month", "mes", "mois", "monat", "mese", "mês", "miesiąc", "miesiąca", "luna"],
+  year: ["year", "año", "année", "jahr", "anno", "ano", "rok", "roku", "anul"],
+};
+// "In a few weeks", "within days": how many is left open, and it is a claim all the same.
+export const A_FEW = [
+  "(?:just |only )?a few", "(?:just |only )?a couple of", "(?:the next )?few", "some", "several", "a matter of", "(?:solo )?un[ao]s?(?: poc[ao]s)?", "poc[ao]s", "algun[ao]s", "vari[ao]s", "cuestión de", "(?:seulement )?quelques", "peu de", "plusieurs", "(?:nur )?ein paar", "wenigen?", "einigen?", "mehreren?",
+  "poch[ei]", "alcun[ei]", "qualche", "pouc[ao]s", "algum[ao]?s", "um[ao]s", "uns", "(?:tylko )?kilk[au]", "par[ęu]", "câte?va", "câțiva", "puțin[ei]", "birkaç",
 ];
+export const WITHIN = ["within", "en cuestión de", "en l['’]espace de", "binnen", "innerhalb von", "nel giro di", "em questão de", "w ciągu", "în decurs de"]; // no "a few" needed
+export const ABOUT = ["about", "exactly", "almost", "nearly", "less than", "under", "around", "roughly", "just", "only", "unos", "unas", "apenas", "solo", "environ", "seulement", "à peine", "etwa", "rund", "nur", "circa", "appena", "cerca de", "só", "około", "tylko", "aproximativ", "cam", "doar", "yaklaşık"];
+// "A week" alone is no time: "once a week". "After a week" and "a week later" are.
+export const A_OR_ONE = ["an?", "o"]; // besides those in number-words.js
+export const AFTER = ["after", "takes?", "took", "lasts?", "lasted", "within", "in", "by", "tras", "en", "después de", "al cabo de", "dentro de", "après", "dans", "sous", "d['’]ici", "nach", "innerhalb", "binnen", "dopo", "tra", "fra", "entro", "após", "em", "depois de", "daqui a", "ao fim de", "po", "za", "w ciągu", "după", "în", "peste",
+  "for", "give it", "allow", "needs?", "durante", "pendant", "für", "per", "por", "przez", "timp de"];
+export const LATER = ["later", "at (?:the )?most", "tops", "or (?:2|so|less)", "after", "después", "más tarde", "plus tard", "après", "später", "danach", "dopo", "più tardi", "depois", "mais tarde", "później", "mai târziu", "sonra", "içinde", "lang", "boyunca"];
+export const LATER_IN_HAN = "[之以]?[后後内內]";
+// Polish needs no word for the one: "po tygodniu" is after a week.
+export const ONE_IN_POLISH = { night: ["nocy"], day: ["dniu", "dnia"], week: ["tygodniu", "tydzień", "tygodnia"], month: ["miesiącu", "miesiąc", "miesiąca"], year: ["roku", "rok"] };
+export const TIMES_IN_HAN = { night: "[个個]?(?:晚上|夜晚|晚)", day: "(?<!第[一二])天", week: "[周週]|[个個]?(?:星期|礼拜|禮拜)", month: "[个個]月", year: "[年岁歲]" };
+
+// Other things that can be counted without being a statistic.
+export const THINGS = [
+  "hours?", "minutes?", "mins?", "seconds?", "miles?", "metres?", "meters?", "mm", "cm", "m", "km", "yards?", "feet", "foot", "inch(?:es)?",
+  "questions?", "goals?", "cards?", "steps?", "taps?", "pages?", "things?", "parts?", "points?", "sentences?", "words?", "answers?", "sites?",
+  "horas?", "minutos?", "metros?", "preguntas?", "metas?", "objetivos?", "tarjetas?", "pasos?", "páginas?", "cosas?", "respuestas?",
+  "heures?", "mètres?", "objectifs?", "cartes?", "étapes?", "choses?", "réponses?",
+  "stunden?", "minuten?", "metern?", "fragen?", "zielen?", "karten?", "schritten?", "seiten?", "dinge[n]?", "antworten?",
+  "or[ae]", "minut[oi]", "metr[oi]", "domand[ae]", "obiettiv[oi]", "sched[ae]", "passi", "pagin[ae]", "cos[ae]", "rispost[ae]",
+  "perguntas?", "cartões", "passos?", "coisas?", "respostas?", "uur", "vragen",
+  ...["godzin", "minut", "metr", "pyta[nń]", "cel", "kart", "krok", "stron", "rzecz", "odpowied", "întreb[ăa]r", "obiectiv", "cartonaș", "răspuns", "saat", "dakika", "metre", "soru", "hedef", "adım", "sayfa", "cevap"].map((stem) => String.raw`${stem}\p{L}*`),
+  "ore", "pași", "pagini", "lucruri", String.raw`şey\p{L}*`,
+];
+export const THINGS_IN_HAN = "小[时時]|分[钟鐘]|[点點米步页頁次句]|公里|厘米|[个個](?:问题|問題|目标|目標|字)|[张張]卡";
+export const ORDINARY_AFTER = [...Object.values(TIMES).flat(), ...THINGS];
 
 export const ORDINARY_BEFORE = [
   "steps?", "pages?", "questions?", "parts?", "cards?", "goals?", "numbers?", String.raw`no\.`, "taps?", "paso", "página", "pregunta",
-  "étape", "schritt", "frage", "seite", "passo", "domanda", "krok", "pytanie", "stage", "scene", "chapter", "week", "day",
+  "tarjeta", "meta", "objetivo", "étape", "carte", "objectif", "schritt", "frage", "seite", "karte", "ziel",
+  "passo", "domanda", "pagina", "scheda", "obiettivo", "pergunta", "cartão", "krok", "pytanie", "strona", "karta", "cel", "pasul", "întrebarea", "cartonașul", "obiectivul", "stage", "scene", "chapter", "week", "day",
+];
+
+const MONTHS = [
+  "jan(?:uary?|uar|eiro)?", "jänner", "enero", "janvier", "gennaio", "stycz\\p{L}*", "ianuarie", "ocak", "feb(?:r\\p{L}*)?", "fév(?:rier)?", "fevereiro", "lut(?:y|ego)", "şubat",
+  "march", "marzo", "mars", "märz", "março", "mar(?:ca|zec)", "mart(?:ie)?", "apr(?:il\\p{L}*)?", "abril", "avril", "kwiec\\p{L}*", "kwietnia", "nisan", "may(?=\\s*(?:\\p{Nd}|[.,;:!?)]|$))", "mayo", "mai", "maggio", "maio", "maja?", "mayıs",
+  "june?", "junio?", "juin", "giugno", "junho", "czerw\\p{L}*", "iunie", "haziran", "july?", "julio?", "juillet", "luglio", "julho", "lip(?:ca|iec)", "iulie", "temmuz",
+  "aug(?:ust\\p{L}*)?", "agosto", "août", "sierp\\p{L}*", "ağustos", "sept?(?:emb\\p{L}*|iembre)?", "sett?embre", "setembro", "wrze\\p{L}*", "eylül", "o[ck]t(?:[ou]b\\p{L}*|ober)?", "ottobre", "outubro", "paźdz\\p{L}*", "ekim",
+  "nov(?:emb\\p{L}*|iembre)?", "noiembrie", "listopad\\p{L}*", "kasım", "dec(?:emb\\p{L}*)?", "de[zc]emb\\p{L}*", "dez", "dic(?:iembre|embre)?", "décembre", "grud\\p{L}*", "aralık",
+].join("|");
+// Dates, school years, times of day and numbers to call. Nobody mistakes them for a figure.
+export const EVERYDAY = [
+  `\\p{Nd}{1,2}(?:st|nd|rd|th|er|\\.|º)?\\s+(?:(?:de|of|di)\\s+)?(?:${MONTHS})(?!\\p{L})`, `(?<!\\p{L})(?:${MONTHS})\\s+\\p{Nd}{1,2}(?!\\p{Nd})`,
+  String.raw`\p{Nd}{1,2}[/.-]\p{Nd}{1,2}[/.-]\p{Nd}{2,4}`, String.raw`(?<!\p{Nd}|\p{Nd}[.,])(?:19|20)\p{Nd}{2}(?:\s?[/–-]\s?\p{Nd}{2,4})?(?!\p{Nd})`, String.raw`\p{Nd}+\s*月(?:\s*\p{Nd}+\s*[日号號])?`,
+  String.raw`\p{Nd}{1,2}[:h]\p{Nd}{2}(?!\p{Nd})`, String.raw`\p{Nd}{1,2}(?:[.:]\p{Nd}{2})?\s?(?:[ap]\.?m(?!\p{L})\.?|uhr|o['’]clock)`, String.raw`(?<!\p{L})(?:ore|d[ií]a)\s+\p{Nd}{1,2}(?!\p{Nd})`, "24/7", String.raw`(?<!\p{Nd})(?:999|111|112|911|116\s?123)(?!\p{Nd})`,
 ];

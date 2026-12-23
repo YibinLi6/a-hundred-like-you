@@ -46,7 +46,7 @@ function codeOf(error, { local, free }) {
   if (/used all \d+ of its steps/.test(message)) return "stuck";
   if (/provider key is required/i.test(message)) return "no-ai";
   if (/A model is required/i.test(message)) return "model";
-  if (/manifest fetch|^fetch \d|failed validation|dynamically imported/i.test(message)) return "files";
+  if (/manifest fetch|^fetch \d|failed validation|dynamically imported|importing a module/i.test(message)) return "files";
   return "unknown";
 }
 

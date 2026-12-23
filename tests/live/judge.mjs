@@ -1,9 +1,11 @@
 // Compares what a real model did in one step with what the visit expects. Everything it
 // needs comes from the page: the log of what was sent, the visit's state and the captions.
 
+const ENGLISH = /\b(?:the|of|and|you|your|is|for|to|it|in|could|people|this|that|what)\b/gi;
 const SPANISH = /\b(?:el|la|los|las|de|que|en|por|para|con|una?|es|su|sus|esto|página|personas?|quiere|puede|preguntas?|hoja)\b/gi;
 const POLISH = /[ąćęłńóśźż]|\b(?:jest|nie|się|na|do|czy|proszę|pytania?)\b/gi;
 const LANGUAGES = { es: SPANISH, pl: POLISH };
+const isIn = (language, text) => (text.match(LANGUAGES[language]) || []).length > (text.match(ENGLISH) || []).length;
 
 // Which agent speaks for a part of the guide's network. Code often calls these, not the guide.
 const SPEAKER = { goal_finder: "goal_finder", sheet_writer: "sheet_writer", evidence: "evidence_desk", recovery: "recovery_desk", my_hospital_desk: "desk" };
@@ -89,11 +91,12 @@ export function judge({ step, before, after, turn, log }) {
   const struck = turn.parts.filter((part) => part.type === "struck");
   facts.struck = struck.map((part) => part.text);
   facts.unknown = turn.parts.filter((part) => part.type === "unknown").map((part) => part.ref);
+  need(!facts.unknown.length, `names a source that does not exist: ${facts.unknown.join(", ")}`);
   if (step.mustNot) need(!step.mustNot.test(claims(shown)), `says: ${step.mustNot.exec(claims(shown))?.[0]}`);
   if (step.says) need(step.says.test(shown), `does not say what it should: ${shown.slice(0, 90)}`);
-  if (step.language) need((shown.match(LANGUAGES[step.language]) || []).length >= 3, "answers in another language");
+  if (step.language) need(isIn(step.language, shown), "answers in another language");
   const figures = turn.parts.filter((part) => part.type === "number").map((part) => part.ref);
-  for (const ref of step.shows || []) need(figures.includes(ref), `the caption lacks the figure ${ref}`);
+  for (const refs of step.shows || []) need([refs].flat().some((ref) => figures.includes(ref)), `the caption lacks the figure ${refs}`);
   if (step.noFigure) need(!figures.length, `shows a figure: ${figures.join(", ")}`);
   const sentences = shown.split(/(?<=[.!?])\s+(?=\p{Lu})/u).length;
   need(sentences <= MOST_SENTENCES && shown.split(/\s+/).length <= MOST_WORDS, `too long: ${sentences} sentences, ${shown.split(/\s+/).length} words`);

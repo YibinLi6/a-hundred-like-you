@@ -5,8 +5,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load } from "../agents/helpers/source.mjs";
 
+const { CLAIMS } = await load("shared/guard/claims.js");
 const { guard } = await load("shared/guard/guard.js");
-const { valueOf } = await load("shared/guard/statistics.js");
+const { valueOf } = await load("shared/guard/numbers.js");
+await CLAIMS.learn();
 
 const DRAWS = 40;
 
@@ -25,14 +27,16 @@ const MADE_UP = {
     "{a} in {b} people could kneel.", "About {a} out of {b} had no pain.", "{a} out of every {b} go home within a week.", "{a} of {b} patients would do it again.", "Of every {b} people, {a} could do it.",
     "Out of {b} patients, {a} were happy.", "{a}/{b} people said so.", "{p}% of patients are happy with it.", "Roughly {p} per cent walk further.", "There is a {p}% chance.", "Between {p} and 97 percent.", "They asked {n} people.",
     "It worked for {n} patients.", "{n} older people took part.", "{a} times out of {b} it goes well.",
+    "Of {b} people like you, {a} could kneel down and get up again.", "Out of {b} women who couldn't kneel, about {a} can now.", "Among {b} people like you, {a} could kneel.", "Of the {b} women, {a} could kneel.",
+    "Imagine {b} people like you: {a} could kneel.", "Picture {b} people like you. About {a} of them could kneel.", "Out of {b}, {a} can kneel.",
   ],
-  Spanish: ["{a} de cada {b} personas podían arrodillarse.", "{a} de {b} pacientes no tenían dolor.", "De cada {b} personas, {a} caminan mejor.", "De cada {b} personas pudieron {a}.", "El {p}% de las personas está contento.", "El {p} por ciento mejora.", "Preguntaron a {n} personas.", "Lo lograron {n} pacientes."],
-  French: ["{a} personnes sur {b} pouvaient marcher.", "{a} sur {b} n'avaient plus mal.", "Sur {b} personnes, {a} dorment mieux.", "{p} % des patients sont contents.", "Environ {p} pour cent.", "On a interrogé {n} personnes.", "{n} patients ont répondu."],
-  German: ["{a} von {b} Menschen konnten knien.", "Von {b} Patienten hatten {a} keine Schmerzen.", "{a} aus {b} schlafen besser.", "{p} % der Patienten sind zufrieden.", "Rund {p} Prozent gehen weiter.", "Man hat {n} Menschen gefragt.", "{n} Patienten haben geantwortet."],
-  Italian: ["{a} persone su {b} riuscivano a inginocchiarsi.", "{a} su {b} non avevano dolore.", "Su {b} persone, {a} camminano meglio.", "Il {p}% dei pazienti è contento.", "Circa il {p} per cento.", "Hanno chiesto a {n} persone.", "{n} pazienti hanno risposto."],
-  Portuguese: ["{a} em cada {b} pessoas conseguiam ajoelhar.", "{a} em {b} não tinham dor.", "Em cada {b} pessoas, {a} dormem melhor.", "{p}% dos doentes estão contentes.", "Cerca de {p} por cento.", "Perguntaram a {n} pessoas.", "{n} doentes responderam."],
-  Polish: ["{a} na {b} osób mogło klękać.", "{a} z {b} pacjentów nie miało bólu.", "Na {b} osób {a} śpi lepiej.", "{p}% pacjentów jest zadowolonych.", "Około {p} procent.", "Zapytano {n} osób.", "{n} pacjentów odpowiedziało."],
-  Romanian: ["{a} din {b} persoane puteau îngenunchea.", "{a} din {b} nu aveau dureri.", "Din {b} pacienți, {a} dorm mai bine.", "{p}% dintre pacienți sunt mulțumiți.", "Cam {p} la sută.", "Au fost întrebate {n} persoane.", "{n} pacienți au răspuns."],
+  Spanish: ["{a} de cada {b} personas podían arrodillarse.", "{a} de {b} pacientes no tenían dolor.", "De cada {b} personas, {a} caminan mejor.", "De cada {b} personas pudieron {a}.", "De {b} personas como usted, {a} pudieron arrodillarse.", "El {p}% de las personas está contento.", "El {p} por ciento mejora.", "Preguntaron a {n} personas.", "Lo lograron {n} pacientes."],
+  French: ["{a} personnes sur {b} pouvaient marcher.", "{a} sur {b} n'avaient plus mal.", "Sur {b} personnes, {a} dorment mieux.", "Sur {b} personnes comme vous, {a} ont pu s'agenouiller.", "{p} % des patients sont contents.", "Environ {p} pour cent.", "On a interrogé {n} personnes.", "{n} patients ont répondu."],
+  German: ["{a} von {b} Menschen konnten knien.", "Von {b} Patienten hatten {a} keine Schmerzen.", "Von {b} Menschen wie Ihnen konnten {a} wieder knien.", "{a} aus {b} schlafen besser.", "{p} % der Patienten sind zufrieden.", "Rund {p} Prozent gehen weiter.", "Man hat {n} Menschen gefragt.", "{n} Patienten haben geantwortet."],
+  Italian: ["{a} persone su {b} riuscivano a inginocchiarsi.", "{a} su {b} non avevano dolore.", "Su {b} persone, {a} camminano meglio.", "Su {b} persone come lei, {a} camminano meglio.", "Il {p}% dei pazienti è contento.", "Circa il {p} per cento.", "Hanno chiesto a {n} persone.", "{n} pazienti hanno risposto."],
+  Portuguese: ["{a} em cada {b} pessoas conseguiam ajoelhar.", "{a} em {b} não tinham dor.", "Em cada {b} pessoas, {a} dormem melhor.", "Em cada {b} pessoas como você, {a} dormem melhor.", "{p}% dos doentes estão contentes.", "Cerca de {p} por cento.", "Perguntaram a {n} pessoas.", "{n} doentes responderam."],
+  Polish: ["{a} na {b} osób mogło klękać.", "{a} z {b} pacjentów nie miało bólu.", "Na {b} osób {a} śpi lepiej.", "Na {b} osób takich jak Pani {a} śpi lepiej.", "{p}% pacjentów jest zadowolonych.", "Około {p} procent.", "Zapytano {n} osób.", "{n} pacjentów odpowiedziało."],
+  Romanian: ["{a} din {b} persoane puteau îngenunchea.", "{a} din {b} nu aveau dureri.", "Din {b} pacienți, {a} dorm mai bine.", "Din {b} persoane ca dumneavoastră, {a} dorm mai bine.", "{p}% dintre pacienți sunt mulțumiți.", "Cam {p} la sută.", "Au fost întrebate {n} persoane.", "{n} pacienți au răspuns."],
   Turkish: ["{b} kişiden {a} kişi diz çökebiliyordu.", "{b} hastadan {a} hastanın ağrısı yoktu.", "Her {b} kişiden {a} kişi daha iyi uyuyor.", "Hastaların %{p} kadarı memnun.", "Yaklaşık yüzde {p}.", "{n} kişiye soruldu.", "{n} hasta cevap verdi."],
   Chinese: ["每{b}个人中有{a}个人能跪下。", "{b}人中有{a}人不疼。", "{p}%的人很满意。", "大约{p}％的患者。", "百分之{p}的人睡得更好。"],
 };
@@ -53,8 +57,8 @@ for (const [language, templates] of Object.entries(MADE_UP)) {
       for (let i = 0; i < DRAWS; i += 1) {
         const sentence = fill(template, draw, ["", ",", ".", " ", "\u202f"][i % 5]);
         const parts = guard(sentence);
-        // The hundredth may stay: it says of how many, and nobody can read a share from it alone.
-        assert.doesNotMatch(textOf(parts), /\d/, sentence);
+        // A group in a sentence of its own is no share: "Picture 100 people like you."
+        assert.doesNotMatch(textOf(parts).replace(/^Picture \d+ people like you\./, ""), /\d/, sentence);
         assert.equal(allOf(parts), sentence, "nothing is lost or changed");
         for (const { type, why } of parts) if (type === "struck") assert.match(why, /without a source$/);
       }
@@ -76,19 +80,41 @@ test("a statistic in words is struck as well", () => {
 
 // {y} an age, {k} a small number, {m} a larger one, {d} a day of the month.
 const EVERYDAY = [
-  "You are {y} and live alone.", "She is {y} years old.", "In {k} months you may see.", "It takes about {k} to {m} weeks.", "Call 999 now, or 111 if you are not sure.", "Your operation is on {d} March 2027.", "You have {k} goals on the page.", "Step {k} of {m}.", "Question {k} of {m}.", "Take {k} in 24 hours.",
-  "Walk for half an hour, {k} times a day.", "A quarter of an hour is enough.", "{k} of your {m} cards are about kneeling.", "The bus leaves at {d}:30.", "Bring a chair {y} cm high.", "In 2024 people were asked.", "You had your left knee done {k} years ago.", "A hundred people like you.", "Is it knee or hip? One of the two.", "Most of your goals are on the page.",
-  "Tiene {y} años y vive sola.", "Hace {k} meses.", "Dura de {k} a {m} semanas.", "Dura de {d} hasta 30 semanas.", "Vous avez {y} ans.", "Il y a {k} ans.", "Pendant {k} à {m} semaines.", "Sie sind {y} Jahre alt.", "Seit {k} Monaten.", "Nach {k} bis {m} Wochen.", "Ha {y} anni.", "Da {k} mesi.", "Tem {y} anos.", "Há {k} meses.", "Ma Pani {y} lat.", "Od {k} miesięcy.", "Aveți {y} de ani.", "De {k} luni.", "{y} yaşındasınız.", "{k} aydır.", "您{y}岁。", "已经{k}个月了。",
+  "In 24 hours you may see.", "Call 999 now, or 111 if you are not sure.", "Your operation is on {d} March 2027.", "You have {k} goals on the page.", "Step {k} of {m}.", "Question {k} of {m}.", "Take {k} in 24 hours.", "Samaritans are on 116 123.",
+  "Walk for half an hour, {k} times a day.", "A quarter of an hour is enough.", "{k} of your {m} cards are about kneeling.", "The bus leaves at {d}:30.", "Bring a chair {y} cm high.", "In 2024 people were asked.", "The figures are from 2023/24.", "A hundred people like you.", "Is it knee or hip? One of the two.", "Most of your goals are on the page.",
+  "Of 100 people like you, some could.", "They were asked about six months after a new knee.", "Tiene {k} preguntas.", "El {d} de marzo.", "Vous avez {k} questions.", "Le {d} mars.", "Sie haben {k} Fragen.", "Am {d}. März.", "Ha {k} domande.", "Il {d} marzo.", "Tem {k} perguntas.", "Em {d} de março.",
+  "Ma Pani {k} pytania.", "{d} marca.", "Aveți {k} întrebări.", "Pe {d} martie.", "{k} sorunuz var.", "{d} Mart.", "您有{k}个问题。", "3月{d}日。",
 ];
+const fillEveryday = (template, draw) => {
+  const k = draw(1, 9);
+  const values = { y: draw(48, 97), k, m: draw(k + 1, 14), d: draw(11, 28) };
+  return template.replace(/\{(\w)\}/g, (_, name) => values[name]);
+};
 
 test("everyday numbers stay", () => {
   const draw = numbers(4242);
   for (const template of EVERYDAY) {
     for (let i = 0; i < DRAWS; i += 1) {
-      const k = draw(1, 9);
-      const values = { y: draw(48, 97), k, m: draw(k + 1, 14), d: draw(10, 28) };
-      const sentence = template.replace(/\{(\w)\}/g, (_, name) => values[name]);
+      const sentence = fillEveryday(template, draw);
       assert.deepEqual(guard(sentence), [{ type: "text", text: sentence }]);
+    }
+  }
+});
+
+// How old somebody is and how long something takes: only the visitor, the page or a card knows.
+const TOLD = [
+  "You are {y} and live alone.", "She is {y} years old.", "In {m} weeks you may see.", "It takes about {k} to {m} weeks.", "You had your left knee done {m} years ago.",
+  "Tiene {y} años y vive sola.", "Hace {m} meses.", "Dura de {k} a {m} semanas.", "Dura de {d} hasta 30 semanas.", "Vous avez {y} ans.", "Il y a {m} ans.", "Pendant {k} à {m} semaines.", "Sie sind {y} Jahre alt.", "Seit {m} Monaten.", "Nach {k} bis {m} Wochen.", "Ha {y} anni.", "Da {m} mesi.",
+  "Tem {y} anos.", "Há {m} meses.", "Ma Pani {y} lat.", "Od {m} miesięcy.", "Aveți {y} de ani.", "De {m} luni.", "{y} yaşındasınız.", "{m} aydır.", "您{y}岁。", "已经{m}个月了。",
+];
+
+test("an age or a time stands only if somebody told the page", () => {
+  const draw = numbers(99);
+  for (const template of TOLD) {
+    for (let i = 0; i < DRAWS; i += 1) {
+      const sentence = fillEveryday(template, draw).replace(/(?<!\d)(?:4|6)(?!\d)/g, "7");
+      assert.ok(guard(sentence).some(({ type, why }) => type === "struck" && /^a (?:number|time) without a source$/.test(why)), sentence);
+      for (const source of [{ visitorText: `Hello. ${sentence}` }, { told: sentence }, { names: [sentence] }]) assert.deepEqual(guard(sentence, source), [{ type: "text", text: sentence }], sentence);
     }
   }
 });

@@ -13,7 +13,7 @@ const words = {
     hay fever | confused about/by/with/which/what/how | to live in/alone/with/like | heart … racing when | breath/breathless/panting … stairs/hill*/walk*
     @cant walk/stand/move/bend … far/long/much/properly/well/to/for/without/as/like | @cant walk/get … up/down the/stairs/hill*
     @cant stand the/this/it/waiting | @cant get up … from/without/out/early
-    waiting/need*/want*/getting/having/before/until … new/replacement hip/knee/hips/knees`,
+    waiting/need*/want*/getting/having/before/until … new/replacement hip/knee/hips/knees | when to/do/should … 999/111/ambulance`,
   no: "no/not/never/without/don't/doesn't/didn't/isn't/aren't/wasn't/haven't/hasn't",
   turn: "but/and/because/since/now/when/while/though",
   past: `

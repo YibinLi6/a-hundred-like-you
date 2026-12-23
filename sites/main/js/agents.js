@@ -1,11 +1,13 @@
 // The agents of the main page: shared/agents bound to one visit.
 
 import { Agents } from "../agents/agents.js";
+import { speaksOfData } from "../agents/caption.js";
+import { isAdvice } from "../agents/no-advice.js";
 import { callsForHelp } from "../agents/urgent.js";
-import { readReference, referencesIn } from "../guard/references.js";
+import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
-import { advises } from "./advice.js";
 import { hospitalHint, hospitalLink, requestForHospital } from "./hospital-desk.js";
+import { showReply } from "./replies.js";
 import { knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
 import { learn, sentencesIn } from "./sentences.js";
 
@@ -31,7 +33,13 @@ export class VisitAgents extends Agents {
     super({
       base,
       actions: visitActions(visit, { isCalm: () => this.#isCalm }),
-      guardData: () => ({ numbers: visit.numbers(), cards: visit.references(), visitorText: visit.text, names: [KEEP, ...[...visit.catalogue.questions, ...visit.cards].map(({ name, title }) => name ?? title)] }),
+      guardData: () => ({
+        numbers: visit.numbers(),
+        cards: cardsOf(visit),
+        visitorText: visit.text,
+        names: [KEEP, ...[...visit.catalogue.questions, ...visit.cards].map(({ name, title }) => name ?? title)],
+        told: sentencesOnPage(visit).join("\n"),
+      }),
       context: {
         guide: (message) => ({ message, state: [pageState(visit), this.#answerIn()].filter(Boolean).join("\n") }),
         goal_finder: () => `${visit.joint ? `It is about the ${visit.joint}.\n` : ""}The visitor wrote:\n"""\n${latestWords(visit)}\n"""`,
@@ -41,7 +49,14 @@ export class VisitAgents extends Agents {
       offer: { guide: (tools, used) => toolsFor(visit, tools, { used, named: this.#named }) },
       insist: { guide: (used, said) => toolNeeded(visit, { used, said, named: this.#named }) },
       known: { guide: () => knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt }) },
-      instead: { guide: (said) => (advises(said, visit.finder.isAboutTheChoice(latestWords(visit))) ? sentencesIn(visit.finder.language).notOurs : null) },
+      instead: {
+        guide: (said) => {
+          const { finder, text: visitorText } = visit;
+          const { notOurs, whatThisIs } = sentencesIn(finder.language);
+          if (speaksOfData(said)) return whatThisIs;
+          return isAdvice(said, { asked: finder.isAboutTheChoice(latestWords(visit)), language: finder.language, visitorText }) ? notOurs : null;
+        },
+      },
       requests: { my_hospital_desk: (request) => requestForHospital(visit, request) },
       prepare: async (words) => {
         await learn(visit.finder.language);
@@ -94,14 +109,19 @@ export class VisitAgents extends Agents {
     return `${say.figureOf(this.#visit.questions.get(everyones.question), "everyone")} ${say.tooFew}`;
   }
 
-  /** Without an AI, or when it failed, key words still find goals. */
-  withoutAi(words, code) {
+  /** Without an AI, or when it failed, key words still find goals, and the page knows a few answers. */
+  async withoutAi(words, code) {
     const { understood, say } = this.#visit.matchWords(words);
     const wasAQuestion = code !== "no-ai" && this.#visit.goals.length > 0;
-    if (!understood) return wasAQuestion ? null : say;
+    if (!understood) {
+      await learn(this.#visit.finder.language);
+      return knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt }) ?? (wasAQuestion ? null : say);
+    }
     return code === "no-ai" ? `${NO_AI} Please keep what fits and drop the rest.` : BY_WORDS;
   }
 }
+
+const cardsOf = (visit) => new Map([...visit.references().map((ref) => [ref, null]), ...visit.cards.map((card) => [card.ref, card])]);
 
 // --- What the agents know about the page ---------------------------------------------------------
 
@@ -118,6 +138,13 @@ export function pageState(visit) {
     visit.cards.length ? `Cards: ${visit.cards.map(({ ref, title }) => `[${ref}] ${title}`).join("; ")}.` : "",
     `Sheet: ${sheet}.`,
   ].filter(Boolean).join("\n");
+}
+
+// What the page says of the goals and of the question on stage. Some have a time in them: "on no
+// more than one or two nights in four weeks".
+function sentencesOnPage(visit) {
+  const ids = new Set([...visit.goals.map(({ question }) => question), visit.question]);
+  return [...ids].flatMap((id) => visit.questions.get(id) ?? []).map((question) => sentencesIn("en").figureOf(question, "everyone"));
 }
 
 function onScreen(visit) {
@@ -138,30 +165,4 @@ function forTheSheet(visit) {
     "The list:",
     ...visit.material().map(({ id, about, asked, ask }) => `${id} | ${about}${asked ? "" : ", nobody was asked about this"} | ${ask}`),
   ].join("\n");
-}
-
-// --- What a partner's reply does to the page ------------------------------------------------------
-
-// Only references count, and only those the asked site may give: E cards from the evidence
-// desk, H cards from the recovery desk, a hospital's own figures from its own desk.
-async function showReply(visit, { site, request, refs, failed }) {
-  if (failed) return {};
-  if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
-  const letter = { evidence: "E", recovery: "H" }[site.kind];
-  const { shown } = await visit.showCards(refs.filter((ref) => letter && readReference(ref)?.kind === "card" && ref.startsWith(letter)).slice(0, 4));
-  return { shown: visit.cards.filter((card) => shown.includes(card.ref)).map(({ ref, title }) => ({ ref, title })) };
-}
-
-async function showFigures(visit, site, { request, refs }) {
-  const say = sentencesIn(visit.finder.language);
-  const named = refs.filter((ref) => ref.startsWith(`${site.code}:`));
-  // Our request names a question, so the page knows which figure to fetch when the desk forgot it.
-  const { asked, unasked } = visit.finder.readRequest(request, visit.joint ?? undefined);
-  const [closest] = asked.length ? [] : unasked.flatMap((one) => one.closest);
-  const wanted = named.length ? named.slice(0, 2) : asked.slice(0, 1).map((id) => `${site.code}:${id}`);
-  const figures = (await Promise.all(wanted.map((ref) => visit.showHospital(ref)))).filter(Boolean);
-  const shown = figures.filter(({ ok }) => ok).map(({ ref, question }) => ({ ref, title: visit.questions.get(question).name }));
-  if (closest) return { shown, tell: `${say.notAsked} ${say.closestTo(visit.questions.get(closest))}` };
-  if (!figures.length) return {};
-  return { shown, tell: [...new Set(figures.map((figure) => say.atHospital(visit.questions.get(figure.question), figure, figures.length === 1)))].join(" ") };
 }

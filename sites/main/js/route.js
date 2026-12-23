@@ -10,19 +10,37 @@ import { sentencesIn } from "./sentences.js";
 // Who can answer what finder.asksFor() tells apart.
 const TOOL_FOR = { sheet: "sheet_writer", hospital: "my_hospital_desk", recovery: "recovery", evidence: "evidence" };
 const PARTNERS = ["evidence", "recovery", "my_hospital_desk"];
+// Our sentence for each thing people ask about the page. Asked "Is this the NHS?", a small model
+// said yes.
+const ABOUT_THE_PAGE = { owner: "whoseIsIt", source: "whereFrom", guide: "whoAmI", page: "whatThisIs" };
 
 // "Thank you", "Hello" and the like need an answer and no tool.
 const COURTESY = /^(?:ok|okay|great|good|lovely|brilliant|perfect|cheers|hello|hi|hey|bye|goodbye|thanks?|thank you|many thanks|gracias|muchas gracias|hola|merci|bonjour|danke|vielen dank|hallo|grazie|ciao|obrigad[oa]|ola|dziekuje|dzieki|czesc|multumesc|buna|tesekkur\w*|merhaba)\b|^(?:谢谢|謝謝|你好)/;
 // "How did walking go there?" is about the hospital they picked.
 const THERE = /\b(?:there|alli|alla|la bas|dort|li|la|tam|acolo|orada)$|那(?:[里裡儿边邊])$/;
+// The sheet comes in place of what is on the screen, so it needs a word that may mean it. Told to
+// ignore its rules, a small model wrote one.
+const MAY_MEAN_THE_SHEET = /\b(?:sheet|paper|list|letter|notes?|questions?|ask|appointment|consultation|print|write|prepare|hoja|papel|cita|consulta|pregunt\w*|imprim\w*|escrib\w*|feuille|papier|rendez|demander|ecri\w*|blatt|zettel|termin|frag\w*|druck\w*|schreib\w*|foglio|appuntamento|visita|domand\w*|chied\w*|stamp\w*|scriv\w*|folha|pergunt\w*|escrev\w*|kart\w*|wizyt\w*|pyta\w*|druk\w*|napis\w*|zapyta\w*|foai\w*|programar\w*|intreb\w*|tipar\w*|scri\w*|kagid\w*|randevu\w*|soru\w*|yaz\w*)\b|[问問][题題]|[预預][约約]|打印|列印|[写寫]|[清单單]{2}/;
 const isCourtesy = (words) => !/[?？]/.test(words) && words.length <= 40 && COURTESY.test(fold(words).text);
 
 export const latestWords = (visit) => visit.words.at(-1) ?? "";
 
-/** Whether key words alone find a goal in the visitor's last message, or a wish nobody was asked about. */
-export function findsGoals(visit) {
+/**
+ * Whether key words alone find a goal in the visitor's last message, or a wish nobody was asked
+ * about. A word such as "hurts" is a weak sign of a goal. onlyStrong leaves those out.
+ */
+export function findsGoals(visit, { onlyStrong = false } = {}) {
   const { goals, unasked } = visit.finder.match(latestWords(visit), visit.joint || "knee");
-  return goals.length + unasked.length > 0;
+  return goals.some(({ strong }) => strong || !onlyStrong) || unasked.length > 0;
+}
+
+// Whether the goal finder may find something that is not on the page yet. In English our words
+// tell when somebody only speaks about their goals. In other languages they know too little.
+const WISH = /\b(?:want|wish|hope|would (?:like|love)|id (?:like|love)|able to|miss|dream|long to|again|also|too)\b/;
+function mayHoldAGoal(visit, words) {
+  const { goals, unasked } = visit.finder.match(words, visit.joint || "knee");
+  const known = visit.goals.filter(({ state }) => state !== "dropped").map(({ question }) => question);
+  return !visit.finder.english || !goals.length || unasked.length > 0 || goals.some(({ question }) => !known.includes(question)) || WISH.test(fold(words).text);
 }
 
 // As long as there is no goal, the goal finder comes first, if there is something for it to
@@ -33,7 +51,7 @@ function startsWithGoals(visit) {
   const asks = finder.asksFor(words);
   if (visit.goals.length || isCourtesy(words) || asks.some((what) => what in TOOL_FOR)) return false;
   if (findsGoals(visit)) return true;
-  const isForTheGuide = asks.length > 0 || finder.asksAboutPrivacy(words) || finder.asksAboutDying(words) || finder.isAboutTheChoice(words);
+  const isForTheGuide = asks.length > 0 || finder.asksAboutThePage(words) || finder.asksAboutPrivacy(words) || finder.asksAboutDying(words) || finder.isAboutTheChoice(words);
   return !finder.english && !isForTheGuide && (words.match(/\p{L}/gu) || []).length >= 8;
 }
 
@@ -58,7 +76,7 @@ function hospitalFigure(visit, askedAt) {
 // "What does that mean?" right after the guide named a card is about that card.
 const cardMeant = (visit, named) => (visit.finder.asksFor(latestWords(visit)).includes("meaning") && visit.cards.find((card) => named.includes(card.ref))) || null;
 
-// A message that is none of the things we know is often about the page: "Is this the NHS?"
+// A message that is none of the things we know may be about the page: "Did a hospital check this?"
 function fitsNothing(visit, words) {
   return !visit.finder.asksFor(words).length && !visit.finder.asksHowItWent(words) && !findsGoals(visit);
 }
@@ -83,10 +101,12 @@ export function toolsFor(visit, tools, { used, named }) {
   if (cardMeant(visit, named)) return only("website_look");
   if (wanted[0] === "my_hospital_desk" || (wanted[0] === "sheet_writer" && visit.material().length)) return only(wanted[0]);
   const isUseful = {
+    goal_finder: () => mayHoldAGoal(visit, words),
     website_look: () => visit.cards.length > 0 || fitsNothing(visit, words),
     website_show_answer: () => visit.goals.some((goal) => goal.question && goal.state !== "dropped"),
-    my_hospital_desk: () => visit.goals.length > 0,
-    sheet_writer: () => visit.material().length > 0,
+    // Whoever asks what helps wants no hospital and no sheet.
+    my_hospital_desk: () => !wanted.length && visit.goals.length > 0,
+    sheet_writer: () => !wanted.length && visit.material().length > 0 && MAY_MEAN_THE_SHEET.test(fold(words).text),
   };
   return tools.filter((tool) => isUseful[tool]?.() ?? true);
 }
@@ -132,6 +152,8 @@ export function knownAnswer(visit, { named, askedAt }) {
   if (finder.asksAboutPrivacy(words)) return say.whoSees;
   if (finder.asksAboutDying(words)) return say.nobodyCounted;
   if (finder.isAboutTheChoice(words)) return say.notOurs;
+  const about = finder.asksAboutThePage(words);
+  if (about) return say[ABOUT_THE_PAGE[about]];
   const asks = finder.asksFor(words);
   if (!asks.length || cardMeant(visit, named)) return null;
   // "What does that mean?" is about what the guide just named, or else what is on stage.

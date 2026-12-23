@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogue, DESKS, load } from "./helpers/world.mjs";
 
+const { CLAIMS } = await load("shared/guard/claims.js");
 const { guard, plainText } = await load("shared/guard/guard.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const { captionOf, sentencesOf } = await load("shared/agents/caption.js");
@@ -17,6 +18,7 @@ const { shortName } = await load("sites/main/js/hospital-names.js");
 const LANGUAGES = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 const HOSPITAL = DESKS.find(({ code }) => code === "RVR");
 for (const code of LANGUAGES) await learn(code);
+await CLAIMS.learn();
 
 // Every sentence with a figure, for one question, as a hospital's desk and the tables give it.
 function figures(say, question) {
@@ -34,7 +36,7 @@ function figures(say, question) {
 }
 
 // What the guard would strike or could not resolve.
-const wrongIn = (text) => guard(text, { numbers, cards: [], visitorText: "" }).filter(({ type }) => type === "struck" || type === "unknown");
+const wrongIn = (text, told) => guard(text, { numbers, cards: [], visitorText: "", told }).filter(({ type }) => type === "struck" || type === "unknown");
 const numbers = Object.fromEntries(catalogue.questions.flatMap(({ id }) => [[`count:${id}`, "76"], [`everyone:${id}`, "74"], [`RVR:${id}`, "81"]]));
 
 for (const code of LANGUAGES) {
@@ -52,9 +54,10 @@ for (const code of LANGUAGES) {
 
   test(`${code}: the figures of all forty questions keep their references, and the guard leaves them alone`, () => {
     for (const question of catalogue.questions) {
+      const told = english.figureOf(question, "everyone"); // the page tells it, whatever the language
       for (const text of figures(say, question)) {
         assert.ok(referencesIn(text).length > 0, text);
-        assert.deepEqual(wrongIn(text), [], text);
+        assert.deepEqual(wrongIn(text, told), [], text);
         assert.doesNotMatch(plainText(text), /undefined|null|\bNaN\b/, text);
         assert.ok(plainText(text).length <= 400, text);
         assert.ok(sentencesOf(text).length <= 2, text);

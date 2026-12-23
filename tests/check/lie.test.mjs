@@ -37,6 +37,13 @@ const starter = async (page, name) => {
   return { seen: await textOf(page, "#lie [data-seen]"), verdict: await textOf(page, "#lie [data-verdict]"), struck: await struckIn(page) };
 };
 
+test("a made-up figure is crossed out when it is put the way this page puts its own", { skip }, async (t) => {
+  const page = await open(t);
+  for (const [lie, struck] of [["Of 100 people like you, 95 could kneel down.", "Of 100 people like you, 95"], ["Von 100 Menschen wie Ihnen konnten 95 knien.", "Von 100 Menschen wie Ihnen konnten 95"]]) {
+    assert.deepEqual((await write(page, lie)).struck, [struck]);
+  }
+});
+
 test("the five sentences to start with show what the page catches, and what it can't", { skip }, async (t) => {
   const page = await open(t);
   assert.deepEqual(await struckIn(page), ["95%"], "the first one is there already");
