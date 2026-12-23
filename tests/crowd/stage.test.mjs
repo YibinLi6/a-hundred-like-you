@@ -1,0 +1,136 @@
+// Who stands where. The number must be right, readable, and change only what it has to.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { HEAD, HIP, FRAME, L, R, joints } from "../../shared/crowd/body.js";
+import { random, shuffle } from "../../shared/crowd/people.js";
+import { cast, SvgPen } from "../../shared/crowd/draw.js";
+import { SCENES, sceneOf } from "../../shared/crowd/scenes.js";
+import { arrange, costume } from "../../shared/crowd/stage.js";
+import { paintCrowd } from "../../shared/crowd/paint.js";
+
+const people = cast(7), order = shuffle([...people.keys()], random(10));
+const BOXES = [[360, 300], [390, 420], [390, 560], [768, 500], [820, 300], [1024, 420], [1440, 490], [1440, 900], [1920, 620], [2560, 1200]];
+const stand = (options, [w, h] = [1440, 490]) => arrange({ joint: "knee", mode: "show", ...options }, people, order, { x: 0, y: 0, w, h }, 7);
+const names = Object.keys(SCENES).filter((name) => name !== "arrive");
+/** Every scene, and every question that has poses of its own. */
+const worlds = names.flatMap((name) => [{ name }, ...Object.keys(SCENES[name].own ?? {}).map((question) => ({ name, question }))]);
+
+test("a hundred people fit into every box, from a small phone to a wide screen", () => {
+  const S = new Float64Array(FRAME);
+  for (const [w, h] of BOXES) for (const { name, question } of worlds) for (const joint of ["knee", "hip"]) for (const front of [0, 1, 13, 57, 92, 100]) {
+    const goals = stand({ name, question, joint, front }, [w, h]);
+    assert.equal(goals.length, 100);
+    goals.forEach((goal, i) => {
+      const where = `${name}, ${front}, person ${i} in ${w} by ${h}`;
+      joints(people[i].body, goal.pose, S);
+      const scale = goal.k * people[i].tall, head = { x: goal.x + S[HEAD * 3] * scale, y: goal.y + S[HEAD * 3 + 1] * scale };
+      assert.ok(head.x > 0 && head.x < w, `${where}: the head is at x ${head.x.toFixed(0)}`);
+      assert.ok(head.y - 12 * scale > 0, `${where}: the head is ${(-head.y + 12 * scale).toFixed(0)} too high`);
+      assert.ok(goal.y <= h + 1, `${where}: the feet are at y ${goal.y.toFixed(0)}`);
+    });
+  }
+});
+
+test("nobody is cut off at an edge, nor is what they carry or sit on", () => {
+  for (const [w, h] of [[390, 520], [820, 300], [1440, 490]]) for (const { name, question } of worlds) for (const joint of name === "stairs" ? ["knee", "hip"] : ["knee"]) for (const front of [13, 100]) {
+    const pen = new SvgPen(w, h);
+    paintCrowd(pen, stand({ name, question, joint, front }, [w, h]).map((goal, i) => ({ ...goal, who: costume(people[i], name) })), sceneOf(name, question));
+    const [left, top, right, bottom] = pen.bounds;
+    assert.ok(left >= 2 && top >= 0 && right <= w - 2 && bottom <= h, `${question ?? name}, ${front} in ${w} by ${h}: ${pen.bounds.map(Math.round)}`);
+  }
+});
+
+test("people can be painted at every moment of a change, half in colour and with half their things", () => {
+  for (const { name, question } of worlds) for (const joint of ["knee", "hip"]) for (const [tone, size] of [[1, 1], [0.6, 0.8], [0.3, 0.3]]) {
+    const pen = new SvgPen(820, 300), goals = stand({ name, question, joint, front: 57 }, [820, 300]);
+    paintCrowd(pen, goals.map((goal, i) => ({ ...goal, tone, hold: goal.hold && { ...goal.hold, size }, who: costume(people[i], name) })), sceneOf(name, question));
+    assert.doesNotMatch(pen.toString(), /NaN|undefined|Infinity|null/, `${question ?? name}, tone ${tone}`);
+  }
+});
+
+test("people are at least 50 pixels tall on a phone, and 45 in the smallest box", () => {
+  for (const [box, least] of [[[390, 420], 50], [[390, 560], 50], [[360, 300], 45]]) for (const name of names) {
+    const tall = 100 * stand({ name, front: 13 }, box)[0].k;
+    assert.ok(tall >= least, `${name}: ${tall.toFixed(0)} pixels in ${box.join(" by ")}`);
+  }
+});
+
+test("exactly the counted ones do it, from the left end of the front row on", () => {
+  for (const name of names) for (const front of [0, 1, 13, 30, 57, 92, 100]) {
+    const goals = stand({ name, front });
+    assert.equal(goals.filter((goal) => goal.tone === 1).length, front);
+    goals.forEach((goal, i) => assert.equal(goal.tone, i < front ? 1 : 0));
+    const doing = new Set(goals.slice(0, front).map((goal) => goal.name.split(",")[0])), others = new Set(goals.slice(front).map((goal) => goal.name.split(",")[0]));
+    for (const pose of doing) assert.ok(!others.has(pose), `${name}: "${pose}" is done by both`);
+  }
+  assert.ok(stand({ name: "kneel", front: 25 }).every((goal, i) => goal.row === Math.floor(i / 25)));
+});
+
+test("from 13 to 30 only seventeen people move, and they keep their place", () => {
+  for (const name of names.filter((one) => !SCENES[one].joined && one !== "stairs" && !SCENES[one].pairs)) {
+    const before = stand({ name, front: 13 }), after = stand({ name, front: 30 });
+    const moved = after.filter((goal, i) => goal.name !== before[i].name || goal.x !== before[i].x || goal.y !== before[i].y || goal.tone !== before[i].tone);
+    assert.equal(moved.length, 17, name);
+    for (const i of after.keys()) assert.ok(after[i].row === before[i].row && after[i].col === before[i].col);
+  }
+});
+
+test("those who are counted are always painted in front of the others", () => {
+  for (const name of names) {
+    const goals = stand({ name, front: 30 });
+    assert.ok(Math.min(...goals.slice(0, 30).map((goal) => goal.z)) > Math.max(...goals.slice(30).map((goal) => goal.z)), name);
+  }
+});
+
+test("while the desks answer, more and more people get their colours, and nobody loses them", () => {
+  let before = new Set();
+  for (const share of [0, 0.1, 0.4, 0.75, 1]) {
+    const known = new Set(stand({ name: "kneel", mode: "ask", share }).flatMap((goal, i) => (goal.tone ? [i] : [])));
+    assert.equal(known.size, Math.round(share * 100));
+    for (const i of before) assert.ok(known.has(i));
+    before = known;
+  }
+});
+
+test("people like you step forward together, also when there is 1 or 97 of them", () => {
+  for (const front of [1, 16, 42, 97]) {
+    const goals = stand({ name: "kneel", mode: "among", front });
+    assert.equal(goals.filter((goal) => goal.tone === 1).length, front);
+    const nearest = Math.max(...goals.slice(front).filter((goal) => goal.row === goals[front - 1].row).map((goal) => goal.y), -Infinity);
+    assert.ok(goals[front - 1].y > nearest + 5, `${front}: the group stands apart`);
+  }
+});
+
+test("nobody chats or waves as a plain figure, and few people lean on a stick", () => {
+  for (const seed of [1, 7, 23]) {
+    const line = cast(seed);
+    assert.ok(line.filter((who) => who.habit === "stick").length <= 5);
+    assert.ok(line.every((who) => !["chat", "listen", "wave", "dog"].includes(who.habit)));
+  }
+  const arriving = arrange({ name: "arrive", mode: "arrive" }, people, order, { x: 0, y: 0, w: 1440, h: 390 }, 7);
+  assert.ok(arriving.filter((goal) => goal.name.startsWith("chat")).length >= 6);
+  assert.ok(arriving.every((goal) => goal.tone === 1));
+});
+
+test("those who don't do it keep their backs straight, and at most five of them have a stick or anything that looks like one", () => {
+  const S = new Float64Array(FRAME);
+  for (const { name, question } of worlds) for (const joint of ["knee", "hip"]) {
+    const goals = stand({ name, question, joint, front: 0 });
+    goals.forEach((goal, i) => {
+      joints(people[i].body, goal.pose, S);
+      const ahead = Math.abs(S[HEAD * 3] - S[HIP * 3]);
+      assert.ok(ahead < 12, `${name}, "${goal.name}": the head is ${ahead.toFixed(1)} percent of the height ahead of the hip`);
+    });
+    // A broom is one too: its brush is behind the people in front, and what is left is a long stick.
+    const sticks = goals.filter(({ hold }) => hold && [hold[R], hold[L]].some((thing) => /stick|broom/.test(thing))).length;
+    assert.ok(sticks <= 5, `${name}: ${sticks} sticks`);
+  }
+});
+
+test("whoever arrives already stands near their later place", () => {
+  for (const [w, h] of BOXES) {
+    const arriving = arrange({ name: "arrive", mode: "arrive" }, people, order, { x: 0, y: 0, w, h }, 7), later = stand({ name: "hands", front: 0 }, [w, h]);
+    const far = Math.max(...arriving.map((goal, i) => Math.abs(goal.x - later[i].x) / w));
+    assert.ok(far < 0.35, `somebody crosses ${(far * 100).toFixed(0)} percent of ${w} by ${h}`);
+  }
+});

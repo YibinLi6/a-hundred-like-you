@@ -1,0 +1,148 @@
+// How a person gets from one pose and place to the next, and the small things people do while waiting.
+import { K, SIZE, mix, turned } from "./body.js";
+
+const { cos, sin, floor, min, hypot, PI } = Math;
+export const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+// --- Walking --------------------------------------------------------------------------------------------
+
+// One double step, for one leg: when, thigh, bend of the knee, foot.
+const STEP = [[0, 23, 4, 18], [0.12, 18, 14, 0], [0.3, 3, 6, 0], [0.5, -13, 8, -10], [0.62, -7, 40, -38], [0.76, 16, 58, -14], [0.9, 25, 20, 10], [1, 23, 4, 18]];
+function leg(p, first, phase) {
+  phase -= floor(phase);
+  let i = 1;
+  while (STEP[i][0] < phase) i++;
+  const a = STEP[i - 1], b = STEP[i], k = ease((phase - a[0]) / (b[0] - a[0]));
+  const thigh = a[1] + (b[1] - a[1]) * k, bend = a[2] + (b[2] - a[2]) * k;
+  p[first] = thigh; p[first + 1] = 0; p[first + 2] = thigh - bend; p[first + 3] = a[3] + (b[3] - a[3]) * k;
+}
+/** The body at a moment of the double step, 0 to 1. Facing right. */
+function gait(phase, p) {
+  p.fill(0);
+  p[K.lean] = 3; p[K.curl] = 3;
+  leg(p, K.thighR, phase); leg(p, K.thighL, phase + 0.5);
+  const swing = cos(phase * 2 * PI);
+  p[K.armR] = -4 - 20 * swing; p[K.foreR] = 12 - 24 * swing;
+  p[K.armL] = -4 + 20 * swing; p[K.foreL] = 12 + 24 * swing;
+  return p;
+}
+const STRIDE = 78; // how far a double step carries, in body units
+const walking = new Float64Array(SIZE);
+
+// --- Moving -----------------------------------------------------------------------------------------------
+
+// The body does not move all at once: the head first, then the back, the legs, the arms.
+const LAG = new Float64Array(SIZE);
+LAG[K.yaw] = 0.04; LAG[K.x] = LAG[K.lift] = 0.1;
+for (const key of ["lean", "curl", "tilt", "roll", "twist"]) LAG[K[key]] = 0.06;
+for (const key of ["thigh", "wide", "shin", "foot"]) { LAG[K[key + "R"]] = 0.08; LAG[K[key + "L"]] = 0.14; }
+for (const key of ["arm", "out", "fore", "in"]) { LAG[K[key + "R"]] = 0.2; LAG[K[key + "L"]] = 0.16; }
+
+/** Even speed with a gentle start and stop. */
+const cruise = (t) => { const e = 0.14, v = 1 / (1 - e); return t < e ? (v * t * t) / (2 * e) : t > 1 - e ? 1 - (v * (1 - t) ** 2) / (2 * e) : v * (t - e / 2); };
+
+// Small gestures: what moves, by how much, and how often it goes to and fro.
+export const GESTURES = {
+  look: [1700, 0.5, { look: 34, nod: 2 }], nod: [1100, 1, { nod: 9 }], sway: [2100, 1, { tilt: 2.4, roll: -2 }],
+  dig: [1500, 1.5, { armR: -7, foreR: -15, lean: 2 }], sweep: [1500, 1, { armR: 9, foreR: 10, armL: 9, foreL: 12, lean: 3 }],
+  wave: [1500, 2.5, { inR: 17 }], talk: [1500, 1.5, { foreL: 20, nod: -4 }], breathe: [2600, 0.5, { roll: 3 }], scrub: [1700, 2, { armR: 9, foreR: 13, nod: 3 }],
+};
+
+/** One person on the stage: where they are now and where they are going. */
+export class Actor {
+  constructor(who) {
+    this.who = who;
+    this.pose = new Float64Array(SIZE);
+    this.x = this.y = this.z = this.tone = 0; this.k = 1;
+    this.goal = this.next = null; // where to: { x, y, z, k, tone, pose, hold, via, under, joined }, and where to after that
+    this.from = null; this.part = 0; // where they set off, and how much of the way is done
+    this.hold = null; this.holds = ""; this.grip = 1; // the things around the person, from which stance, how much is there
+    this.moving = this.fresh = false; this.gesture = this.print = null; // `print` is a ready picture for while they stand still
+  }
+
+  /** Sets off for `goal` at the time `start`. Whoever is still on the move carries on until then. */
+  send(goal, start) { if (this.moving) this.next = { goal, start }; else this.go(goal, start); }
+
+  /** `time` is how long a change on the spot takes. */
+  go(goal, start, time = 900) {
+    this.next = null;
+    const far = hypot(goal.x - this.x, (goal.y - this.y) * 1.6) / goal.k;
+    this.from = { x: this.x, y: this.y, k: this.k, tone: this.tone, grip: this.grip, pose: Float64Array.from(this.pose), via: this.goal?.via, under: this.under };
+    this.goal = goal; this.start = start; this.part = 0; this.gesture = null;
+    this.walks = far > 30;
+    this.steps = far / STRIDE;
+    this.time = this.walks ? min(3400, 500 + far * 13) + (goal.time ?? 0) * 0.5 : goal.time ?? time;
+    this.moving = true; this.fresh = this.fresh && this.holds === goal.name && this.grip < 1;
+    if (this.holds === goal.name) this.hold = goal.hold;
+  }
+
+  /** The steps somebody stands on. New ones rise before they get there, old ones sink when they leave. */
+  get under() {
+    const { goal, from, moving, part } = this;
+    if (!moving) return goal?.under ?? null;
+    const t = ease(part * 2.2), old = from.under?.row.grown ?? (from.under ? 1 : 0), grown = goal.under ? old + (1 - old) * t : old * (1 - t), under = goal.under ?? from.under;
+    return under && grown > 0.02 ? { ...under, row: { ...under.row, grown } } : null;
+  }
+
+  /** Is there at once. */
+  settle(goal = this.goal) {
+    const { x, y, z, k, tone, hold, name } = goal;
+    Object.assign(this, { goal, x, y, z, k, tone, hold, holds: name, grip: 1, moving: false, gesture: null, next: null });
+    this.pose.set(goal.pose);
+  }
+
+  /** Moves on to the time `now`. True while there is something new to paint. */
+  update(now) {
+    if (this.gesture) return this.#gesture(now);
+    if (!this.moving) return false;
+    if (this.next && now >= this.next.start) this.go(this.next.goal, this.next.start);
+    const t = (now - this.start) / this.time;
+    this.part = min(1, t);
+    if (t <= 0) return true;
+    if (t >= 1) {
+      const { next } = this;
+      this.settle();
+      if (next) this.go(next.goal, next.start);
+      return true;
+    }
+    const { from, goal, pose } = this, s = this.walks ? cruise(t) : ease(t), u = this.walks ? (t - 0.7) / 0.3 : t;
+    this.x = from.x + (goal.x - from.x) * s;
+    this.y = from.y + (goal.y - from.y) * s;
+    this.k = from.k + (goal.k - from.k) * s;
+    this.z = this.y + goal.z - goal.y;
+    this.tone = from.tone + (goal.tone - from.tone) * ease(t * 1.7);
+    // Some movements pass through another pose: down on one knee first, then on both.
+    const via = goal.via ?? from.via;
+    for (let i = 0; i < SIZE; i++) {
+      const e = ease((u - LAG[i]) / (1 - LAG[i])), a = from.pose[i], b = goal.pose[i], middle = via ? 2 * via[i] - (a + b) / 2 : (a + b) / 2;
+      pose[i] = (1 - e) * (1 - e) * a + 2 * e * (1 - e) * middle + e * e * b;
+    }
+    if (this.walks) {
+      gait(s * this.steps + this.who.temper, walking);
+      mix(pose, goal.x < from.x ? turned(walking) : walking, min(ease(t / 0.12), 1 - ease((t - 0.8) / 0.2)), pose);
+    }
+    // Things are put away first and picked up last.
+    if (this.holds !== goal.name) {
+      this.grip = this.hold ? from.grip * (1 - ease(t * 5)) : 0;
+      if (this.grip <= 0) { this.holds = goal.name; this.hold = goal.hold; this.fresh = true; }
+    } else if (this.fresh) this.grip = ease((u - 0.3) / 0.7);
+    return true;
+  }
+
+  /** Starts a small gesture on the spot. */
+  fidget(now) {
+    const name = this.goal.idle ?? (this.who.temper < 0.45 ? "look" : this.who.temper < 0.75 ? "nod" : "sway");
+    this.gesture = { name, start: now };
+  }
+  #gesture(now) {
+    const [time, times, change] = GESTURES[this.gesture.name], t = (now - this.gesture.start) / time;
+    if (t >= 1) { this.gesture = null; this.pose.set(this.goal.pose); return true; }
+    const swing = sin(t * times * 2 * PI) * (times === 0.5 ? 1 : sin(t * PI)), side = this.goal.pose[K.yaw] > 90 ? -1 : 1;
+    for (const key in change) {
+      // Somebody who faces left has swapped hands.
+      const at = side < 0 && /[RL]$/.test(key) ? key.slice(0, -1) + (key.endsWith("R") ? "L" : "R") : key;
+      this.pose[K[at]] = this.goal.pose[K[at]] + change[key] * swing * (key === "look" ? side : 1);
+    }
+    return true;
+  }
+}

@@ -1,0 +1,122 @@
+// The drawing itself: every pose with every thing, single figures, whole pictures, and black and white.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFile } from "node:fs/promises";
+import { cast, drawPeople, drawPerson, icon, picture, POSES, posesOf, row, SCENES, SvgPen } from "../../shared/crowd/draw.js";
+import { GESTURES } from "../../shared/crowd/motion.js";
+import { costume } from "../../shared/crowd/stage.js";
+
+const names = Object.keys(SCENES);
+
+/** Fails for a picture that a browser could not read. */
+function sound(svg, about) {
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" /, about);
+  assert.doesNotMatch(svg, /NaN|undefined|Infinity|null/, about);
+  const open = [];
+  for (const [, end, name, self] of svg.matchAll(/<(\/?)([a-z]+)[^>]*?(\/?)>/g)) {
+    if (end) assert.equal(open.pop(), name, about); else if (!self) open.push(name);
+  }
+  assert.deepEqual(open, [], about);
+}
+
+test("every pose can be drawn, both ways round, by people of all sorts", () => {
+  const people = [0, 7, 21, 33, 48, 60, 81, 95].map((i) => cast()[i]);
+  for (const pose of Object.keys(POSES)) for (const facing of ["right", "left"]) for (const who of [...people, costume(people[1], "windows"), costume(people[4], "wash")]) for (const quiet of [false, true]) {
+    const pen = new SvgPen(300, 300), hands = drawPerson(pen, { who, pose, facing, x: 150, y: 290, size: 200, colours: SCENES.kneel, quiet, edge: true });
+    sound(pen.toString(), `${pose}, ${facing}`);
+    for (const { x, y } of Object.values(hands)) assert.ok(Number.isFinite(x) && Number.isFinite(y));
+  }
+});
+
+test("every small gesture that a pose asks for exists", () => {
+  for (const [name, { idle }] of Object.entries(POSES)) assert.ok(!idle || GESTURES[idle], `${name} asks for "${idle}"`);
+});
+
+test("one figure says each scene, for both joints, with and without colour, inside its square", () => {
+  for (const name of names) for (const joint of ["knee", "hip"]) for (const counted of [true, false]) for (const mono of [false, true]) {
+    const svg = icon(name, { joint, counted, mono, size: 96 }), about = `${name}, ${joint}, ${counted}`;
+    sound(svg, about);
+    assert.match(svg, /viewBox="0 0 96 96"/);
+    const [x, y] = /M(-?[\d.]+) (-?[\d.]+)/.exec(svg.replace(/<mask.*?<\/mask>/g, "").replace(/([\d.])-/g, "$1 -")).slice(1).map(Number);
+    assert.ok(x > -2 && x < 98 && y > -2 && y < 98, `${about} starts at ${x}, ${y}`);
+    if (mono) for (const [, r, g, b] of svg.matchAll(/(?:fill|stroke)="#(..)(..)(..)"/g)) assert.ok(r === g && g === b, `${about}: #${r}${g}${b} is not a grey`);
+  }
+  assert.notEqual(icon("stairs", { joint: "knee" }), icon("stairs", { joint: "hip" }));
+  assert.throws(() => icon("swim"), /There is no scene "swim"\. There are: arrive, kneel,/);
+});
+
+test("a question may have a figure of its own, and every other question takes the scene's", async () => {
+  const options = { joint: "hip", ground: "#F68A5A" }, scene = icon("ease", options), own = icon("ease", { ...options, question: "hip-sudden" });
+  sound(own, "hip-sudden");
+  assert.notEqual(own, scene);
+  assert.equal(icon("ease", { ...options, question: "hip-pain" }), scene);
+  assert.equal(icon("ease", { ...options, question: "no such question" }), scene);
+  assert.ok(posesOf("ease", { joint: "hip", question: "hip-sudden" }).includes("read"));
+  assert.deepEqual(posesOf("ease", { joint: "hip", question: "hip-sudden", counted: false }), ["holdHip"]);
+  assert.deepEqual(posesOf("ease", { joint: "hip" }), ["deckChair"]);
+  assert.match(picture({ scene: "ease", joint: "hip", question: "hip-sudden", counted: 92 }), /aria-label="A hundred people\. 92 sit at ease in armchairs with the newspaper\. 8 stand/);
+  const { questions } = JSON.parse(await readFile(new URL("../../shared/catalogue/catalogue.json", import.meta.url), "utf8"));
+  for (const [name, { own }] of Object.entries(SCENES)) for (const id in own) assert.equal(questions.find((one) => one.id === id)?.scene, name, `${id} is a question of the scene ${name}`);
+});
+
+test("a line of small figures is as long as the people in it, and nobody is cut off", () => {
+  const questions = names.flatMap((name) => [[name], ...Object.keys(SCENES[name].own ?? {}).map((id) => [name, id])]);
+  for (const [name, question] of questions) for (const joint of ["knee", "hip"]) for (const [size, pitch] of [[62, 17], [50, 4]]) for (const count of [1, 13, 57]) for (const counted of [true, false]) {
+    const { svg, width, height } = row(name, { joint, question, from: 60, count, counted, size, pitch }), about = `${count} in a line, ${question ?? name}, ${joint}, ${size}/${pitch}, ${counted}`;
+    sound(svg, about);
+    const [left, top, w, h] = /viewBox="(-?\d+) (-?\d+) (\d+) (\d+)" width="(\d+)" height="(\d+)"/.exec(svg).slice(1).map(Number);
+    assert.deepEqual([w, h], [width, height], about);
+    assert.ok(width >= (count - 3) * pitch && width <= count * pitch + 1.2 * size, `${about}: ${width} wide`);
+    assert.ok(height <= size * 1.35, `${about}: ${height} high`);
+    for (const [, x, y] of svg.replace(/([\d.])-/g, "$1 -").matchAll(/M(-?[\d.]+) (-?[\d.]+)/g)) assert.ok(x > left - 2 && x < left + w + 2 && y > top - 2 && y < top + h + 2, `${about}: a form starts at ${x}, ${y}`);
+  }
+});
+
+test("in a line of sleepers every face shows, and where there is no room for beds the same people stand", () => {
+  const size = 62, pitch = 17, bed = SCENES.windows.beds * pitch; // from one bed to the next at the same height
+  for (const who of cast()) {
+    const pen = new SvgPen(0, 0), { head } = drawPerson(pen, { who: costume(who, "windows"), pose: "sleep", size, colours: SCENES.windows });
+    assert.ok(head.x + 0.08 * size < pen.bounds[0] + bed, `the next bed covers ${head.x} at ${pen.bounds[0] + bed}`);
+  }
+  const high = (options) => row("windows", { count: 30, size, ...options }).height, standing = high({ counted: false });
+  assert.notEqual(high({ pitch }), standing);
+  assert.equal(high({ pitch: 3 }), standing);
+});
+
+test("a picture shows as many people as it says, in colour or in black and white", () => {
+  for (const [counted, others] of [[0, 100], [13, 87], [30, 70], [100, 0]]) {
+    const svg = picture({ scene: "kneel", counted, width: 700, height: 160 });
+    sound(svg, `${counted}`);
+    assert.equal(svg.split(`fill="${SCENES.kneel.quiet}"`).length - 1, others);
+    assert.ok(svg.includes(`aria-label="A hundred people. ${counted} are kneeling`));
+  }
+  for (const scene of names) {
+    const svg = picture({ scene, counted: 13, width: 700, height: 160, mono: true });
+    sound(svg, scene);
+    for (const [, r, g, b] of svg.matchAll(/(?:fill|stroke)="#(..)(..)(..)"/g)) assert.ok(r === g && g === b, `${scene}: #${r}${g}${b} is not a grey`);
+  }
+});
+
+test("a hundred people as SVG stay small enough to put into a page", () => {
+  const { length } = picture({ scene: "kneel", counted: 13, width: 700, height: 160 });
+  assert.ok(length < 330_000, `${length} characters`);
+});
+
+test("a few people can be drawn beside a text, and other things with them", () => {
+  const pen = new SvgPen(820, 300);
+  drawPeople(pen, { count: 60, doing: 30, pose: ["kneel", "kneelOne"], width: 820, height: 300, rows: 3, colours: SCENES.kneel });
+  pen.fillStyle = "#123456"; pen.fillRect(10, 20, 30, 40);
+  const svg = pen.toString();
+  sound(svg, "sixty people");
+  assert.equal(svg.split(`fill="${SCENES.kneel.quiet}"`).length - 1, 30);
+  assert.ok(svg.includes('<path fill="#123456" d="M10 20l30 0l0 40l-30 0l0-40"/>'));
+});
+
+test("the same seed gives the same people, another seed others", () => {
+  assert.equal(picture({ seed: 3, scene: "shop", counted: 5 }), picture({ seed: 3, scene: "shop", counted: 5 }));
+  assert.notEqual(picture({ seed: 3, scene: "shop", counted: 5 }), picture({ seed: 4, scene: "shop", counted: 5 }));
+});
+
+test("a wrong name says which names there are", () => {
+  assert.throws(() => drawPerson(new SvgPen(10, 10), { pose: "jump" }), /There is no pose "jump"\. There are: stand,/);
+});

@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Everything the crowd can do, with a control for each. Start it with: node tests/crowd/demo.mjs -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The crowd, scene by scene</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font: 16px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  #stage { position: fixed; inset: 0; }
+  #controls { position: relative; padding: 14px 20px 10px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: end; }
+  #controls p { flex-basis: 100%; margin: 0; font-size: 26px; font-weight: 700; min-height: 1.4em; }
+  label, fieldset { display: grid; gap: 2px; border: 0; margin: 0; padding: 0; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .check { display: flex; gap: 8px; align-items: center; min-height: 40px; }
+  select, button, input[type="number"] { font: inherit; font-size: 16px; min-height: 40px; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--ink); color: var(--ground); }
+  button { cursor: pointer; white-space: nowrap; }
+  input[type="number"] { width: 5.5em; }
+  input[type="range"] { width: 190px; min-height: 40px; accent-color: var(--ink); }
+  input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  dialog { width: min(1100px, 94vw); border: 0; border-radius: 10px; padding: 20px; color: #1D1B2E; background: #F4EBD8; }
+  dialog table { border-collapse: collapse; width: 100%; }
+  dialog td, dialog th { padding: 6px 10px; text-align: left; vertical-align: bottom; }
+  dialog button { background: #1D1B2E; color: #F4EBD8; border-color: #1D1B2E; }
+  #print .paper svg { width: 100%; height: auto; background: #fff; }
+  #print p { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: end; margin: 0; padding: 8px 12px; font-weight: 700; }
+  #print p svg { max-width: 100%; }
+</style>
+
+<div id="stage"></div>
+<form id="controls">
+  <p id="says" role="status"></p>
+  <label>Scene <select id="scene"></select></label>
+  <label>Joint <select id="joint"><option value="knee">knee</option><option value="hip">hip</option></select></label>
+  <label>Question <select id="question"><option value="">any</option></select></label>
+  <label>Desks that have answered <input id="known" type="range" min="0" max="1" step="0.1" value="0"></label>
+  <label>How many do it: <output id="number">13</output>
+    <span class="row"><input id="counted" type="range" min="0" max="100" value="13" aria-label="How many do it"> <button type="button" data-counted="13">13</button> <button type="button" data-counted="30">30</button></span>
+  </label>
+  <fieldset><legend>Of everyone, people like you</legend>
+    <span class="row"><button type="button" data-like="42">42</button> <button type="button" data-like="24">24</button> <button type="button" data-like="16">16</button> <button type="button" id="gather">Gather a hundred</button>
+    <select id="sex" aria-label="Who steps forward"><option value="">anybody</option><option value="woman">women</option><option value="man">men</option></select></span>
+  </fieldset>
+  <label>Seed <input id="seed" type="number" min="1" value="7"></label>
+  <label class="check"><input id="still" type="checkbox"> Reduced motion</label>
+  <button type="button" id="icons">Icons</button>
+  <button type="button" id="lines">Lines</button>
+  <button type="button" id="paper">Print</button>
+</form>
+<dialog id="sheet"><form method="dialog"><button>Close</button></form><div id="print"></div></dialog>
+
+<script type="module">
+  import { Crowd, SCENES, icon, row, sceneOf } from "/crowd/crowd.js";
+  const $ = (id) => document.getElementById(id), root = document.documentElement.style;
+  $("scene").append(...Object.keys(SCENES).map((name) => new Option(name)));
+  // The questions that have a figure of their own.
+  $("question").append(...Object.values(SCENES).flatMap(({ own }) => Object.keys(own ?? {})).map((id) => new Option(id)));
+  $("still").checked = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const figures = Object.keys(SCENES).flatMap((name) => [[name], ...Object.keys(SCENES[name].own ?? {}).map((id) => [name, id])]);
+  let crowd;
+
+  const say = (text) => { $("says").textContent = text; };
+  const options = () => ({ joint: $("joint").value, question: $("question").value });
+  const describe = (counted) => sceneOf($("scene").value, $("question").value).describe(Number(counted));
+  function dress() {
+    const { ground, ink } = crowd.palette;
+    root.setProperty("--ground", ground); root.setProperty("--ink", ink);
+    crowd.area({ top: $("controls").offsetHeight + 10 });
+  }
+  function start() {
+    crowd?.destroy();
+    crowd = window.crowd = new Crowd($("stage"), { seed: Number($("seed").value) || 7, reducedMotion: $("still").checked });
+    change();
+  }
+  function change() {
+    const name = $("scene").value;
+    if (name !== "arrive") crowd.scene(name, options()); else if (crowd.palette.ground !== SCENES.arrive.ground) crowd.scene(name);
+    $("known").value = 0;
+    say(describe($("counted").value));
+    dress();
+  }
+  function show(n) {
+    $("counted").value = $("number").value = n;
+    if ($("scene").value === "arrive") { $("scene").value = "kneel"; change(); }
+    crowd.show({ counted: Number(n) });
+    say(describe(n));
+  }
+  $("scene").onchange = $("joint").onchange = change;
+  $("question").onchange = () => { // it brings its scene and its joint with it
+    const id = $("question").value, name = Object.keys(SCENES).find((one) => SCENES[one].own?.[id]);
+    if (name) { $("scene").value = name; $("joint").value = id.split("-")[0]; }
+    change();
+  };
+  $("seed").onchange = $("still").onchange = start;
+  $("known").oninput = () => { crowd.known(Number($("known").value)); say(`${Math.round($("known").value * 100)} of a hundred known.`); };
+  $("counted").oninput = () => show($("counted").value);
+  $("controls").onsubmit = (event) => event.preventDefault();
+  $("controls").onclick = ({ target }) => {
+    if (target.dataset.counted) show(target.dataset.counted);
+    if (target.dataset.like) { crowd.among({ like: Number(target.dataset.like), sex: $("sex").value || undefined }); say(`${target.dataset.like} of these hundred are like you.`); }
+  };
+  $("gather").onclick = () => { crowd.gather(); say("A hundred people like you."); };
+  $("icons").onclick = () => {
+    const both = (name, question) => [96, 48].flatMap((size) => [true, false].map((counted) => `<td>${icon(name, { joint: $("joint").value, question, counted, size })}</td>`)).join("");
+    $("print").innerHTML = `<table>${figures.map(([name, id]) => `<tr><th>${id ?? name}</th>${both(name, id)}</tr>`).join("")}</table>`;
+    $("sheet").showModal();
+  };
+  $("lines").onclick = () => { // those who do it and those who don't, as in a table of answers
+    const line = (name, question, counted) => row(name, { joint: $("joint").value, question, counted, count: counted ? 13 : 9, from: counted ? 0 : 13 }).svg;
+    $("print").innerHTML = figures.map(([name, id]) => `<p style="background:${SCENES[name].ground};color:${SCENES[name].ink}">${line(name, id, true)}${line(name, id, false)}${id ?? name}</p>`).join("");
+    $("sheet").showModal();
+  };
+  $("paper").onclick = () => { $("print").innerHTML = `<div class="paper">${crowd.toSVG({ width: 900, height: 260, mono: true })}</div>`; $("sheet").showModal(); };
+  $("stage").onpointermove = ({ clientX, clientY }) => crowd.point(crowd.at(clientX, clientY));
+  addEventListener("resize", dress);
+  start();
+  window.ready = true;
+</script>
+</html>

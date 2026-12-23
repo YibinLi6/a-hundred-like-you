@@ -1,0 +1,90 @@
+// How a whole crowd is painted, those further back first. On the screen, in SVG and on paper alike.
+import { FRAME, joints } from "./body.js";
+import { figure } from "./figure.js";
+import { tints } from "./people.js";
+import { SvgPen } from "./pen.js";
+
+const S = new Float64Array(FRAME);
+const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const hex = (v) => Math.round(v).toString(16).padStart(2, "0");
+const blend = (a, b, t) => { const p = rgb(a), q = rgb(b); return `#${p.map((v, i) => hex(v + (q[i] - v) * t)).join("")}`; };
+
+const isColour = (value) => typeof value === "string" && value[0] === "#";
+/** The colours of a moment between two scenes. What only the old one has a colour for keeps it until it is put away. */
+export function between(from, to, t) {
+  const mixed = { ...from, ...to };
+  for (const key in from) {
+    const a = from[key], b = to[key];
+    if (isColour(a) && isColour(b)) mixed[key] = blend(a, b, t);
+    else if (isColour(a?.[0]) && isColour(b?.[0])) mixed[key] = b.map((colour, i) => blend(a[i % a.length], colour, t));
+  }
+  return mixed;
+}
+
+/** The gaps stay visible when people are small, and stay thin when they are large. */
+export const gapAt = (scale) => Math.min(2.2, Math.max(1.5, 1.1 / scale));
+
+const colours = new WeakMap(); // person -> { scene, tint }
+/** The colours of a person in a scene, worked out once. */
+export function tintsOf(who, scene) {
+  let known = colours.get(who);
+  if (known?.scene !== scene) colours.set(who, (known = { scene, tint: tints(who, scene) }));
+  return known.tint;
+}
+
+function settle(pen, item, d) {
+  const scale = item.k * item.who.tall;
+  joints(item.who.body, item.pose, S);
+  pen.setTransform(scale * d, 0, 0, scale * d, item.x * d, item.y * d);
+  return gapAt(scale * d > 0.6 ? scale : scale * d);
+}
+
+function drawEdge(pen, item, tint, d) {
+  const gap = settle(pen, item, d);
+  figure(pen, item.who, S, tint, { gap, hold: item.hold, silhouette: tint.ground, edge: true });
+}
+
+function paintPerson(pen, item, tint, d, scene) {
+  const { hold, tone, joined } = item;
+  if (tone < 0.02) return figure(pen, item.who, S, tint, { gap: settle(pen, item, d), hold, silhouette: scene.quiet, edge: !joined });
+  if (!joined) drawEdge(pen, item, tint, d);
+  if (tone < 0.98) {
+    const mixed = {};
+    for (const key in tint) mixed[key] = key === "ground" || key === "bloom" ? tint[key] : blend(scene.quiet, tint[key], tone);
+    tint = { ...mixed, bloom: tint.bloom.map((c) => blend(scene.quiet, c, tone)) };
+  }
+  figure(pen, item.who, S, tint, { gap: settle(pen, item, d), hold });
+}
+
+/** What people stand on has its own place, so that it stays there while they walk. */
+function drawUnder(pen, { who, under }, tint, d) {
+  settle(pen, { who, ...under }, d);
+  figure(pen, who, S, tint, { only: under });
+}
+
+/**
+ * A picture of somebody who stands still, so that they need not be drawn anew in every frame. It
+ * lands on whole pixels, exactly where the person would.
+ */
+export function print(item, scene, d) {
+  const tint = tintsOf(item.who, scene), ruler = new SvgPen(0, 0), pad = Math.ceil(3 * item.k * d) + 1;
+  paintPerson(ruler, item, tint, d, scene);
+  const [l, t, r, b] = ruler.bounds.map(Math.round), x = l - pad, y = t - pad, image = document.createElement("canvas");
+  image.width = r - x + pad; image.height = b - y + pad;
+  paintPerson(image.getContext("2d"), { ...item, x: item.x - x / d, y: item.y - y / d }, tint, d, scene);
+  return { image, x, y };
+}
+function paste(pen, { print: { image, x, y } }) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.drawImage(image, x, y); }
+
+/** Paints everybody, those further back first. `scene` gives the colours, `density` pixels per unit. */
+export function paintCrowd(pen, items, scene, density = 1) {
+  const list = [];
+  for (const item of items) {
+    const tint = tintsOf(item.who, scene);
+    if (item.under) list.push([item.under.z - item.k * 7, drawUnder, item, tint]);
+    if (item.joined) list.push([item.z - item.k * 7, drawEdge, item, tint]);
+    list.push([item.z, item.print ? paste : paintPerson, item, tint]);
+  }
+  list.sort((a, b) => a[0] - b[0]);
+  for (const [, draw, item, tint] of list) draw(pen, item, tint, density, scene);
+}

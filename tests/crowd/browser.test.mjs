@@ -1,0 +1,210 @@
+// The moving crowd in a real browser: every call, also while the last one is still moving, and no work
+// when nothing happens.
+import assert from "node:assert/strict";
+import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { chromium } from "playwright-core";
+import { headersFile } from "../../tools/headers.mjs";
+import { inRoot } from "../../tools/files.mjs";
+import { serveSite } from "../../tools/serve.mjs";
+import { SCENES } from "../../shared/crowd/scenes.js";
+import { serveDemo } from "./demo.mjs";
+
+const PORT = 8251;
+const browser = await chromium.launch({ channel: "chrome" }).catch(() => null);
+const skip = browser ? false : "needs Google Chrome";
+let site, server;
+
+before(async () => {
+  if (skip) return;
+  site = await mkdtemp(path.join(tmpdir(), "crowd-page-"));
+  await cp(inRoot("shared", "crowd"), path.join(site, "crowd"), { recursive: true });
+  await writeFile(path.join(site, "index.html"), '<!doctype html><title>Crowd</title><style>body{margin:0}#stage{height:100vh}</style><div id="stage"></div>');
+  server = await serveSite(site, PORT, { headers: headersFile() }); // with the security policy of the real site
+});
+
+after(async () => {
+  await browser?.close();
+  server?.closeAllConnections(); server?.close();
+  if (site) await rm(site, { recursive: true });
+});
+
+/** A page with `crowd` on it. Anything that goes wrong in the page fails the test. */
+async function open(t, { width = 1440, height = 900, still = false, options = "" } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference" }), page = await context.newPage(), wrong = [];
+  page.on("pageerror", (error) => wrong.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error" && !/favicon|404/.test(message.text())) wrong.push(message.text()); });
+  t.after(async () => { await context.close(); assert.deepEqual(wrong, []); });
+  await page.goto(`http://localhost:${PORT}/`);
+  await page.evaluate(`(async () => {
+    const { Crowd } = await import("/crowd/crowd.js");
+    window.frames = 0;
+    const next = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (work) => next((now) => { frames++; work(now); });
+    await new Promise((onReady) => { window.crowd = new Crowd(stage, { onReady${options} }); });
+    /** How many people are in colour, by looking at the SVG of what is on stage. */
+    window.inColour = () => 100 - crowd.toSVG({ width: 700, height: 160 }).split('fill="' + crowd.palette.quiet + '"').length + 1;
+  })()`);
+  return page;
+}
+
+test("people walk in, kneel down, step forward and gather, and each call says when it is done", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const { shown, coloured, gathered, times } = await page.evaluate(async () => {
+    const times = [], timed = async (work) => { const begun = performance.now(); await work(); times.push(performance.now() - begun); };
+    await timed(() => crowd.scene("kneel", { joint: "knee" }));
+    await timed(() => crowd.show({ counted: 13 }));
+    const shown = inColour();
+    await timed(() => crowd.among({ like: 42 }));
+    const coloured = inColour();
+    await timed(() => crowd.gather());
+    return { shown, coloured, gathered: inColour(), times };
+  });
+  assert.deepEqual([shown, coloured, gathered], [13, 42, 100]);
+  for (const time of times) assert.ok(time > 300 && time < 7000, `${times.map(Math.round)} ms`);
+});
+
+test("a new call may come at any moment, and the last one wins", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const { early, after } = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), early = [];
+    const call = (name, work) => { const begun = performance.now(); work().then(() => early.push([name, performance.now() - begun])); };
+    call("scene", () => crowd.scene("shop")); await wait(120);
+    call("known", () => crowd.known(0.4)); await wait(90);
+    call("show 30", () => crowd.show({ counted: 30 })); await wait(400);
+    call("among 97", () => crowd.among({ like: 97 })); await wait(50);
+    call("among 1", () => crowd.among({ like: 1 })); await wait(250);
+    call("gather", () => crowd.gather()); await wait(300);
+    call("cheer", () => crowd.scene("cheer")); await wait(30);
+    await crowd.show({ counted: 57 });
+    return { early, after: inColour() };
+  });
+  assert.equal(after, 57);
+  assert.deepEqual(early.map(([name]) => name), ["scene", "known", "show 30", "among 97", "among 1", "gather", "cheer"]);
+  for (const [name, time] of early) assert.ok(time < 1200, `${name} let go after ${Math.round(time)} ms`);
+});
+
+test("odd numbers and sizes do no harm", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t, { width: 360, height: 300, still: true });
+  const seen = await page.evaluate(async () => {
+    const seen = [];
+    for (const counted of [-5, 0, 0.4, 12.6, 100, 250, NaN, "7", undefined]) { await crowd.scene("windows"); await crowd.show({ counted }); seen.push(inColour()); }
+    crowd.area({ top: 5000 }); await crowd.show({ counted: 3 }); crowd.area(); crowd.known(7); crowd.point(500); crowd.point(-1); crowd.point("x");
+    stage.style.height = "0"; await new Promise((resolve) => setTimeout(resolve, 60)); await crowd.show({ counted: 5 }); stage.style.height = "";
+    await crowd.among({ like: 0 }); await crowd.gather(); await crowd.gather();
+    return seen;
+  });
+  assert.deepEqual(seen, [0, 0, 0, 13, 100, 100, 0, 7, 0]);
+  const message = await page.evaluate(() => { try { crowd.scene("swim"); return ""; } catch (error) { return error.message; } });
+  assert.match(message, /^There is no scene "swim"\. There are: arrive, /);
+});
+
+test("pointing finds the person under the pointer", { skip }, async (t) => {
+  const page = await open(t, { still: true });
+  const found = await page.evaluate(async () => {
+    crowd.area({ top: 420 }); await crowd.scene("hands"); await crowd.show({ counted: 30 });
+    const row = []; // along the knees of the front row, from left to right
+    for (let x = 0; x < 1440; x += 6) { const i = crowd.at(x, 850); if (i !== null && row.at(-1) !== i) row.push(i); }
+    crowd.point(4);
+    return { row, above: crowd.at(700, 20) };
+  });
+  assert.deepEqual(found.row, [...Array(25).keys()]);
+  assert.equal(found.above, null);
+});
+
+test("a question with poses of its own shows them in the crowd too", { skip }, async (t) => {
+  const page = await open(t, { still: true });
+  const [scene, own] = await page.evaluate(async () => {
+    const says = async (question) => { await crowd.scene("ease", { joint: "hip", question }); await crowd.show({ counted: 92 }); return crowd.toSVG({ width: 700, height: 160 }); };
+    return [await says("hip-pain"), await says("hip-sudden")];
+  });
+  assert.match(scene, /92 rest at ease in deck chairs/);
+  assert.match(own, /92 sit at ease in armchairs with the newspaper/);
+});
+
+test("with reduced motion nobody walks: the pictures change with a short fade", { skip }, async (t) => {
+  const page = await open(t, { still: true });
+  const { time, old, left, count } = await page.evaluate(async () => {
+    const begun = performance.now(), done = crowd.scene("kneel"), old = stage.querySelectorAll("canvas").length;
+    await done; await crowd.show({ counted: 13 });
+    const time = performance.now() - begun, left = stage.querySelectorAll("canvas").length;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    frames = 0; await new Promise((resolve) => setTimeout(resolve, 5500));
+    return { time, old, left, count: frames };
+  });
+  assert.equal(old, 2); assert.equal(left, 1);
+  assert.ok(time < 1200, `${Math.round(time)} ms`);
+  assert.equal(count, 0, "nothing is drawn while nothing changes");
+});
+
+test("a crowd at rest draws nothing but a rare small gesture, and nothing at all when paused or out of sight", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const count = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), during = async (ms) => { frames = 0; await wait(ms); return frames; };
+    await crowd.scene("kneel"); await crowd.show({ counted: 13 }); await wait(100);
+    const second = await during(1000);
+    const long = await during(6200);
+    crowd.pause(); const paused = await during(6200); crowd.resume(); await wait(100);
+    stage.style.marginTop = "300vh"; await wait(1000); const away = await during(6200);
+    return { second, long, paused, away };
+  });
+  assert.ok(count.second <= 2, `${count.second} frames in the first second of rest`);
+  assert.ok(count.long > 0, "somebody moves a little now and then");
+  assert.equal(count.paused, 0); assert.equal(count.away, 0);
+});
+
+test("small gestures end by themselves when the page asks for that, and come back with the next change", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t, { options: ", idleFor: 7" });
+  const count = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), during = async (ms) => { frames = 0; await wait(ms); return frames; };
+    await crowd.scene("kneel"); await crowd.show({ counted: 13 }); await wait(100);
+    const first = await during(7000); await wait(3000); // the last gesture may still be going on
+    const later = await during(7000);
+    await crowd.show({ counted: 14 }); await wait(100);
+    return { first, later, again: await during(7000) };
+  });
+  assert.ok(count.first > 0 && count.again > 0, `${count.first} and ${count.again} frames`);
+  assert.equal(count.later, 0);
+});
+
+test("the canvas follows the size of its place, and goes away with destroy", { skip }, async (t) => {
+  const page = await open(t, { width: 390, height: 844 });
+  const seen = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), canvas = stage.querySelector("canvas"), sizes = [[canvas.width, canvas.height]];
+    crowd.finish();
+    stage.style.width = "300px"; stage.style.height = "500px"; await wait(100); sizes.push([canvas.width, canvas.height]);
+    crowd.destroy(); crowd.destroy(); await wait(50);
+    frames = 0; await wait(300);
+    return { sizes, left: stage.children.length, frames };
+  });
+  assert.deepEqual(seen, { sizes: [[390, 844], [300, 500]], left: 0, frames: 0 });
+});
+
+test("the page keeps moving with a hundred people on their feet", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const rate = await page.evaluate(async () => {
+    crowd.finish(); await crowd.scene("kneel");
+    frames = 0; const begun = performance.now();
+    await crowd.show({ counted: 100 });
+    return (frames * 1000) / (performance.now() - begun);
+  });
+  assert.ok(rate > 25, `${rate.toFixed(0)} frames a second`);
+});
+
+test("the demo page shows every figure and every line, and serves nothing but itself and the crowd", { skip, timeout: 60_000 }, async (t) => {
+  const port = PORT + 1, address = `http://localhost:${port}/`, demo = await serveDemo(port), page = await browser.newPage(), wrong = [];
+  t.after(async () => { await page.close(); demo.closeAllConnections(); demo.close(); });
+  page.on("pageerror", (error) => wrong.push(error.message));
+  await page.goto(address);
+  await page.waitForFunction("window.ready");
+  const pictures = async (button) => { await page.click(button); const count = await page.locator("#print svg").count(); await page.keyboard.press("Escape"); return count; };
+  const figures = Object.values(SCENES).reduce((n, { own }) => n + 1 + Object.keys(own ?? {}).length, 0);
+  assert.deepEqual([await pictures("#icons"), await pictures("#lines"), await pictures("#paper")], [figures * 4, figures * 2, 1]);
+  for (const button of ['[data-counted="30"]', '[data-like="16"]', "#gather"]) await page.click(button);
+  await page.selectOption("#question", "hip-sudden");
+  assert.deepEqual([await page.inputValue("#scene"), await page.inputValue("#joint")], ["ease", "hip"]);
+  assert.deepEqual(wrong, []);
+  for (const path of ["package.json", "tests/crowd/demo.mjs", "crowd/../package.json", "crowd/%2e%2e/%2e%2e/package.json"]) assert.equal((await fetch(address + path)).status, 404, path);
+});
