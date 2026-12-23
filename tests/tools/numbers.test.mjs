@@ -23,6 +23,8 @@ test("numbers that are no statistics are left alone", () => {
 test("a known number passes, and the same number in another role does not", () => {
   assert.deepEqual(strays("13 of 100, from 6,457 people at 249 desks. About 3,200 people. The leaflet says 75 of 100."), []);
   assert.deepEqual(strays("14 of 100.\n249 of 100. 13 desks."), ["14 in line 1", "249 in line 2", "13 in line 2"]);
+  assert.deepEqual(strays("100 of 100."), ["100 in line 1"], "every share is of 100, and that alone says nothing");
+  assert.ok(accountedFor({ all: { text: "100 of 100" } }, [])({ number: "100", share: true }));
 });
 
 test("an excuse for one text does not hold for another", () => {

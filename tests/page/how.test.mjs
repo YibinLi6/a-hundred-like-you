@@ -15,10 +15,10 @@ const words = (part) => part.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
 test("another website gets the answer that stands in the example", { skip: NEEDS_DATA, timeout: 120_000 }, async () => {
   const [question, reply] = [...how.matchAll(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/g)].map(([, part]) => words(part));
   const { Count } = await load("shared/count/count.js"), { Words } = await load("shared/agents/words.js");
-  const { answerRequest } = await load("sites/main/bridge/answer.js"), { inFull } = await load("sites/main/bridge/reply.js");
+  const { answerRequest } = await load("sites/main/bridge/answer.js");
   const site = "http://main.test/", { fetch } = await World.open(), count = await Count.open({ base: site, fetch, patience: 500 });
-  const answer = inFull(await answerRequest(question, { count, words: new Words(count.catalogue), site }));
-  assert.ok(answer.startsWith(`${reply} `), answer);
+  const { figures } = await answerRequest(question, { count, words: new Words(count.catalogue), site });
+  assert.equal(reply, figures);
 });
 
 test("its links lead to parts of our own pages that are there", async () => {
