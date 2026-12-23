@@ -19,7 +19,7 @@
 <body>
 <a class="btn skip" href="#main">Skip to the text</a>
 <header>
-  <p class="strip" id="notice">{{notice}}</p>
+  <p class="strip"><span id="notice">{{notice}}</span> <span class="tell">Is something wrong here? <a data-epoch="{{main}}/epoch.json">Tell us</a></span></p>
   <div class="top">
     <a href="{{main}}/">One of the desks that answer A Hundred Like You</a>
     <button type="button" id="asked" hidden>Who was asked</button>
@@ -36,16 +36,23 @@
 
   <aside class="hidden-table" id="hidden-table" aria-labelledby="hidden-title">
     {{cloth}}
-    <h2 id="hidden-title">This is all this desk shows of its details.</h2>
+    <h2 id="hidden-title">All this desk shows in detail</h2>
     <p>It looks like noise, and that is good: on its own, it gives away nobody's answers. Add up <a href="../">{{all}}</a>, and the noise cancels out. <a href="{{main}}/check/">Try&nbsp;it&nbsp;yourself</a></p>
   </aside>
+
+  {{first}}
 
   {{joints}}
 
   <section class="limits pair" aria-labelledby="limits-title">
-    <h2 class="t-title" id="limits-title">What these figures can't say</h2>
+    <div>
+      <h2 class="t-title" id="limits-title">What these figures can't say</h2>
+      <p class="tell t-label">Is something wrong here? <a data-epoch="{{main}}/epoch.json">Tell us</a></p>
+    </div>
     <ul class="t-text">{{limits}}</ul>
   </section>
+
+  {{last}}
 
   {{ways}}
 </main>

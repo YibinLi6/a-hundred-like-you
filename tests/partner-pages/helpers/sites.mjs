@@ -1,6 +1,6 @@
 // Builds the partner sites for these tests, and reads their pages or serves them to a browser.
 
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright-core";
@@ -9,6 +9,10 @@ import { inRoot, readJson } from "../../../tools/files.mjs";
 import { sitesOf } from "../../../tools/origins.mjs";
 import { REGIONS } from "../../../tools/regions.mjs";
 import { addressOf, serveSite } from "../../../tools/serve.mjs";
+import { NEEDS_DATA } from "../../count/world.mjs";
+
+/** Why there are no hospital desks here, or false. The evidence desk and the recovery desk need no records. */
+export { NEEDS_DATA };
 
 /** The name of the folder that the site of a region is built into. */
 export const folderOf = (region) => `desks-${region}`;
@@ -24,8 +28,8 @@ function originsFrom(address) {
 }
 
 async function buildInto(out, origins) {
-  const { problems } = await build({ origins, out });
-  if (problems.length > 0) throw new Error(`The sites could not be built.\n${problems.join("\n")}`);
+  const { problems } = await build({ origins, out }), wrong = problems.filter((problem) => !(NEEDS_DATA && problem.startsWith("the desks:")));
+  if (wrong.length > 0) throw new Error(`The sites could not be built.\n${wrong.join("\n")}`);
 }
 
 export const buildSites = () => buildInto(OUT, NOWHERE);
@@ -33,7 +37,8 @@ export const buildSites = () => buildInto(OUT, NOWHERE);
 /**
  * Builds a copy of its own and serves it at ports that are free, so that it is in nobody's way.
  *
- * :return: { addresses, close }, with the address of each site by the name of its folder
+ * :return: { addresses, close }, with the address of each site by the name of its folder. "stranger"
+ *     is a site that is not ours: an empty page with the official runtime
  */
 export async function openSites() {
   const home = await mkdtemp(path.join(tmpdir(), "partner-pages-")), out = path.join(home, "sites"), servers = new Map();
@@ -46,8 +51,10 @@ export async function openSites() {
   };
   try {
     // A server starts before there is anything to serve: its address belongs into the pages.
-    for (const name of Object.keys(sitesOf(NOWHERE))) servers.set(name, await serveSite(path.join(out, name), 0));
+    for (const name of [...Object.keys(sitesOf(NOWHERE)), "stranger"]) servers.set(name, await serveSite(path.join(out, name), 0));
     await buildInto(out, originsFrom((name) => addressOf(servers.get(name))));
+    await cp(path.join(out, "recovery", "runtime"), path.join(out, "stranger", "runtime"), { recursive: true });
+    await writeFile(path.join(out, "stranger", "index.html"), "<!doctype html><title>A site that is not ours</title><link rel=icon href=data:,>");
   } catch (error) {
     await close();
     throw error;

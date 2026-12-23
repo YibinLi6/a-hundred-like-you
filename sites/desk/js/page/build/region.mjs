@@ -4,8 +4,9 @@
 import { answerFrom } from "../../../../../kit/lib/answer.js";
 import { addUp, toCounts } from "../../../../../kit/lib/hide.js";
 import { layoutOf } from "../../../../../kit/lib/layout.js";
+import { cloth } from "./cloth.mjs";
+import { called, inTheseYears, peopleWith } from "./desk.mjs";
 import { html } from "./html.mjs";
-import { inRegion, peopleWith } from "./desk.mjs";
 import { MAP, mapOf } from "./map.mjs";
 import { patch } from "./patch.mjs";
 import { hundred, OF_100 } from "./question.mjs";
@@ -22,27 +23,43 @@ const sortName = ({ name }) => name.replace(/^The /, "");
  * :param region: { id, name, desks }, each desk with its `figures` and its hidden table as `table`
  * :param question: the question whose tables the map shows
  * :param all: all desks of England
- * :param ranking: what a list from best to worst would show, from research/results/hospitals.json
  */
-export function regionPage({ region, question, catalogue, facts, all, ranking, main }) {
-  const { desks } = region, where = inRegion(region.name);
-  const { everyone } = answerFrom(layoutOf(catalogue, question), toCounts(addUp(desks.map(({ table }) => table))));
+export function regionPage({ region, question, catalogue, facts, all, main }) {
+  const { desks } = region, where = `in ${called(region.name)}`, sum = addUp(desks.map(({ table }) => table));
+  const { everyone } = answerFrom(layoutOf(catalogue, question), toCounts(sum));
   const of100 = Math.round(everyone.share * 100);
   const byName = [...desks].sort((a, b) => sortName(a).localeCompare(sortName(b), "en"));
   return {
     main,
     title: `${desks.length} desks ${where}`,
     operations: facts[`operations-${region.id}`].text,
+    years: inTheseYears(facts),
     map: map(desks, all),
     question: question.name,
     told: html`<span><b>${of100}</b> ${OF_100} ${where}</span> <span><b>${facts[`${question.id}-everyone`].value}</b> ${OF_100} across England</span>`,
     line: hundred({ question, count: of100, whose: "here" }),
     counted: `Added up, the ${desks.length} hidden tables hold the answers of ${grouped(everyone.people)} people with a new ${question.joint}. The figure counts everyone who ${question.can}.`,
+    without: withoutOne(region, sum),
     list: byName.map(listItem),
-    chance: ranking.of_100_due_to_chance,
+    chance: facts["hospital-list-chance"].value,
     question_id: question.id,
     ways: waysPart({ facts, main }),
   };
+}
+
+/** What happens when a desk is missing: nobody can read the sum, and a visitor's answer goes on without this region. */
+function withoutOne({ name, desks }, sum) {
+  const missing = addUp(desks.slice(1).map(({ table }) => table)), region = called(name);
+  return html`<div class="without">
+      <div>
+        <h3 class="t-sub">With one desk missing, the noise stays.</h3>
+        <p>The noise only goes away when all ${desks.length} desks are in. With one missing, nobody can read the sum of ${region}, and neither can we.</p>
+        <p>A visitor still gets an answer. It is counted from the other eight regions, and it says that ${region} is left out.</p>
+      </div>
+      <div class="sums">${[[sum, `All ${desks.length} added up: small numbers`], [missing, "One missing: still noise"]].map(([numbers, caption]) => html`
+        <figure>${cloth(numbers, 18)}<figcaption>${caption}</figcaption></figure>`)}
+      </div>
+    </div>`;
 }
 
 /** The list below the map leads to the same places, so the map is for eyes only. */

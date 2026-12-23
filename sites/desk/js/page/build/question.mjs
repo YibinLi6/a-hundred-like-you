@@ -1,21 +1,10 @@
-// Writes the questions of a hospital's page. Three rules hold here. A figure never stands alone:
-// what we would expect, England's figure and the number of people are always with it. Under 30 people
+// Writes the questions of a hospital's page. Three rules hold here. A figure never stands alone: the
+// range that is usual, England's figure and the number of people are always with it. Under 30 people
 // there is no figure. And nothing says better or worse.
 
 import { leavesOut } from "../../../../../kit/lib/catalogue.js";
+import { bound } from "../../../../recovery/js/page/build/words.mjs";
 import { html } from "./html.mjs";
-
-/** Goes with a figure that lies outside the limits of chance in research/. */
-const NOT_CHANCE = "Chance alone hardly explains the difference. It can also come from who answered.";
-
-/**
- * From this many of 100 on, a difference looks large to a reader. Problems are rarer, so there half
- * of that does. Where chance could still make one, the page says how far chance alone can go.
- */
-const LARGE = { goal: 10, overall: 10, worry: 5 };
-
-/** Stands once for each joint, with its first figure. */
-const EXPECTED = "What we expect is how it went for people across England who gave the same answers before their operation. Where chance alone hardly explains a difference, we say so.";
 
 export const TOO_FEW = "That is too few to say something fair. That is why the desks add up.";
 
@@ -28,62 +17,84 @@ const WHY = {
   tooFew: (which) => `Fewer than 30 people answered ${which} here. ${TOO_FEW}`,
 };
 
+/** Goes with a figure below the range, for the questions and hospitals where research/way_of_asking.py found this. */
+const THE_FORM = "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.";
+
+/** Stands once for each joint, with its first figure. */
+const HOW_TO_READ = "What is usual comes from everybody across England who gave the same answers before the operation. The range is where chance alone puts 95 of 100 hospitals with this many answers.";
+
 /** Next to a large figure these two words never part. */
 export const OF_100 = "of\u00A0100";
 
 const grouped = (number) => number.toLocaleString("en-GB");
-const sentences = (...parts) => parts.filter(Boolean).join(" ");
+const sentences = (...parts) => bound(parts.filter(Boolean).join(" "));
 /** A share under 1 or over 99 of 100 is said as such, never as 0 or 100. */
-const ofHundred = (share) => (share <= 0 ? "Under 1" : share >= 100 ? "Over 99" : share);
+const ofHundred = (share) => (share <= 0 ? "Under 1" : share >= 100 ? "Over 99" : String(share));
+const inside = (share) => ofHundred(share).toLowerCase();
 
 /**
  * Questions of one kind: first those this desk can speak for, then the others with the reason.
  *
- * :param desk: { code, figures }
- * :param told: what the research says about this hospital, as { limits, reason }
+ * :param desk: { code, figures, answers }, the last from usual.mjs
+ * :param formMatters: the ids of questions where a low figure here may come from the form
  * :param heading: "h3", or "h4" where the questions of a kind have a title of their own
  */
-export function questionsPart({ questions, desk, facts, told, heading }) {
-  const state = (question) => {
-    // The research names answers that seem to have been recorded wrongly by having no limits for them.
-    if (leavesOut(question, desk.code) || (desk.figures[question.id] && told.limits && !told.limits[question.id])) return "leftOut";
-    return desk.figures[question.id] ? "shown" : "tooFew";
-  };
+export function questionsPart({ questions, desk, facts, formMatters, heading }) {
+  const state = (question) => (leavesOut(question, desk.code) ? "leftOut" : desk.figures[question.id] ? "shown" : "tooFew");
   const { shown = [], ...missing } = Object.groupBy(questions, state);
   return html`
-    ${shown.map((question, i) => questionPart({ question, figure: desk.figures[question.id], england: facts[`${question.id}-everyone`].value, told, heading, first: i === 0 }))}
+    ${shown.map((question, i) => questionPart({
+      question, facts, heading,
+      figure: desk.figures[question.id],
+      beside: desk.answers[question.id].beside,
+      formMatters: formMatters.includes(question.id),
+      first: i === 0,
+    }))}
     ${Object.entries(missing).map(([why, those]) => html`<div class="missing">
       <p>${WHY[why](those.length === 1 ? "this question" : "these questions")}</p>
       <ul>${those.map(({ id, name }) => html`<li id="${id}"><b><span>${name}</span></b> ${facts[`${id}-everyone`].text} across England</li>`)}</ul>
     </div>`)}`;
 }
 
-function questionPart({ question, figure, england, told, heading, first }) {
-  const { id, name, can, kind, traits, note } = question;
-  const [, , expected, lower, upper, outside] = (!told.reason && told.limits?.[id]) || [];
-  // Some worries have nothing to do with how people started out. There England's figure is what we expect.
-  const alike = expected !== undefined && traits.length > 0;
-  const large = expected !== undefined && Math.abs(figure.of100 - (alike ? expected : england)) >= LARGE[kind];
-  const chance = outside ? NOT_CHANCE : large && `With this number of people, chance alone can put the figure anywhere from ${lower} to ${upper} of 100.`;
+/** `beside` is where the figure lies next to what is usual, or undefined at a hospital that is not compared. */
+function questionPart({ question, figure, beside, facts, formMatters, heading, first }) {
+  const { id, name, can, kind, traits, note } = question, england = facts[`${id}-everyone`].value;
+  // Some worries have nothing to do with how people started out. There England's figure is what is usual.
+  const alike = traits.length > 0;
   return html`<article class="question" id="${id}">
       <header>
         <${heading} class="t-sub"><span>${name}</span></${heading}>
         <p class="figures">
           <span><b>${ofHundred(figure.of100)}</b> ${OF_100} here</span>
-          <span>${alike ? html`<b>${ofHundred(expected)}</b> expected for people who started out like these` : html`<b>${ofHundred(england)}</b> ${OF_100} across England`}</span>
+          <span>${beside ? html`<b class="range">${beside.low} to ${beside.high}</b> usual ${alike ? "for people who started out alike" : "across England"}` : html`<b>${ofHundred(england)}</b> ${OF_100} across England`}</span>
         </p>
       </header>
-      ${hundred({ question, count: figure.of100, whose: "here" }, html`
-        ${alike ? mark("expected", expected, "Expected") : mark("expected", england, "England")}
+      ${hundred({ question, count: figure.of100, whose: "here", range: beside }, html`
+        ${beside ? html`<i class="usual"><b>Usual</b></i>` : mark("england", england, "England")}
         ${figure.before !== undefined && mark("before", figure.before, "Before")}`)}
       <div class="notes">
         <p>${sentences(
           `About ${grouped(figure.people)} people answered here. The figure counts everyone who ${can}.`,
-          figure.before !== undefined && `Before the operation it was ${String(ofHundred(figure.before)).toLowerCase()} of 100.`,
+          figure.before !== undefined && `Before the operation it was ${inside(figure.before)} of 100.`,
+          beside && alike && first && kind === "goal" && HOW_TO_READ,
         )}</p>
-        <p>${sentences(chance, (alike || note) && `Across England it was ${String(ofHundred(england)).toLowerCase()} of 100.`, note, alike && first && kind === "goal" && EXPECTED)}</p>
+        ${(beside || note) && html`<p>${sentences(
+          beside && sayChance({ here: ofHundred(figure.of100), alike, desks: facts.desks.text, maybeTheForm: formMatters && figure.of100 < beside.low, ...beside }),
+          beside && alike && `Across England it was ${inside(england)} of 100.`, // elsewhere the figures say so already
+          note,
+        )}</p>`}
       </div>
     </article>`;
+}
+
+/** Whether chance alone can explain a figure. Being outside the range is not enough to say that it can't: see chance.mjs. */
+function sayChance({ here, where, usual, low, high, alike, desks, maybeTheForm }) {
+  const middle = alike ? `${inside(usual)} would be usual` : `${inside(usual)} is usual across England`;
+  return {
+    inside: `${here} is within what chance does: ${middle}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
+    outside: `${here} is outside what chance usually does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}. But with ${desks} hospitals and more than twenty goals each, it puts some outside.${maybeTheForm ? ` ${THE_FORM}` : ""}`,
+    far: `Chance alone hardly explains the difference: ${middle}, and chance puts most hospitals with this many answers between ${low} and ${high}. ${maybeTheForm ? THE_FORM : "These figures can't say what does."}`,
+  }[where];
 }
 
 /** England's figure alone, where hardly anyone answered here. */
@@ -98,9 +109,9 @@ export function everyonePart({ question, facts }) {
     </article>`;
 }
 
-/** The place where line.js draws a hundred people. The words above it say the same. */
-export const hundred = ({ question: { scene, joint }, count, whose }, marks) =>
-  html`<div class="hundred" aria-hidden="true" data-scene="${scene}" data-joint="${joint}" data-count="${count}" data-whose="${whose}">${marks}</div>`;
+/** The place where line.js draws a hundred people. The words above it say the same. `range` is the part of the line that is usual. */
+export const hundred = ({ question: { scene, joint }, count, whose, range }, marks) =>
+  html`<div class="hundred" aria-hidden="true"${range && html` style="--from:${range.low};--to:${range.high}"`} data-scene="${scene}" data-joint="${joint}" data-count="${count}" data-whose="${whose}">${marks}</div>`;
 
 /** A figure's place in the line. Near the right edge its name stands on the left. */
 const mark = (kind, at, name) => html`<i class="${kind}${at > 90 && " left"}" style="--at:${at}">${name}</i>`;

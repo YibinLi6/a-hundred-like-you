@@ -1,10 +1,10 @@
 // The partner pages in a real browser: on a wide screen and on a phone, by keyboard, without
-// scripts and without an AI.
+// scripts and without an AI. And what the desks tell the agents of other sites.
 
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { gzipSync } from "node:zlib";
-import { openBrowser, openSites } from "./helpers/sites.mjs";
+import { NEEDS_DATA, openBrowser, openSites, readSources } from "./helpers/sites.mjs";
 
 const WIDE = { width: 1440, height: 900 }, TABLET = { width: 1024, height: 768 }, PHONE = { width: 390, height: 844 };
 /** What a sheet of A4 has room for between the margins. */
@@ -18,6 +18,14 @@ const PAGES = {
   "a desk with fewer than 30 people": ["desks-west-midlands", "/nt445/"],
   "a region": ["desks-london", "/"],
 };
+/** From where our desks are asked: a site that is not ours, and our own main page. */
+const ASKING = { "another site": ["stranger", "/"], "our main page": ["main", "/"] };
+/** For the tests about hospitals and regions: without the records, nobody can build their pages. */
+const HOSPITALS = { skip: NEEDS_DATA };
+const isRegions = (name) => PAGES[name][0].startsWith("desks-");
+const isHospitals = (name) => isRegions(name) && PAGES[name][1] !== "/";
+/** Whether a page is there to be looked at. */
+const isBuilt = (name) => !NEEDS_DATA || !isRegions(name);
 /** Kilobytes that a page may load by itself, compressed and without the fonts. */
 const MOST = 200;
 
@@ -26,19 +34,27 @@ let browser, sites;
 before(async () => {
   sites = await openSites();
   browser = await openBrowser();
-}, { timeout: 180_000 });
+}, { timeout: 300_000 });
 after(async () => {
   await browser?.close();
   await sites?.close();
 });
 
-/** Opens a page, does something with it and closes it again. Errors on the way are failures. */
-async function visit(name, viewport, visitor, options = {}) {
-  const [site, place] = PAGES[name], url = `${sites.addresses[site]}${place}`;
+/**
+ * Opens a page, does something with it and closes it again. Errors on the way are failures.
+ *
+ * :param source: the address of our source code, as the main site will name it one day
+ */
+async function visit(name, viewport, visitor, { source, ...options } = {}) {
+  const [site, place] = PAGES[name] ?? ASKING[name], url = `${sites.addresses[site]}${place}`;
   const context = await browser.newContext({ viewport, ...options }), page = await context.newPage(), wrong = [];
   page.on("pageerror", (error) => wrong.push(error.message));
   page.on("console", (message) => message.type() === "error" && wrong.push(message.text()));
   page.on("response", (response) => response.status() >= 400 && wrong.push(`${response.status()} ${response.url()}`));
+  if (source) await page.route(`${sites.addresses.main}/epoch.json`, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...await response.json(), source } });
+  });
   try {
     await page.goto(url, { waitUntil: "networkidle" });
     const result = await visitor(page);
@@ -64,7 +80,7 @@ const FINGER = { hasTouch: true, isMobile: true };
 const TOUCH = 56;
 
 for (const name of Object.keys(PAGES)) {
-  describe(name, () => {
+  describe(name, isRegions(name) ? HOSPITALS : {}, () => {
     test("on a phone everything to tap is large enough", () => visit(name, PHONE, async (page) => {
       const small = await page.locator("button, .btn, summary, label, textarea, a").evaluateAll((all, touch) => all
         .filter((one) => one.checkVisibility() && !one.closest(".skip, .ears, .map") && getComputedStyle(one).display !== "inline")
@@ -104,15 +120,16 @@ for (const name of Object.keys(PAGES)) {
     }));
 
     test("it loads little, and only from here", () => visit(name, WIDE, async (page) => {
-      const loading = [], from = new Set();
+      const loading = [], elsewhere = [], here = new URL(page.url()).origin;
       page.on("response", (response) => {
-        from.add(new URL(response.url()).origin);
+        if (new URL(response.url()).origin !== here) elsewhere.push(response.url());
         if (!response.url().endsWith(".woff2")) loading.push(response.body().then((body) => gzipSync(body).length));
       });
       await page.reload({ waitUntil: "networkidle" });
       const kilobytes = (await Promise.all(loading)).reduce((sum, size) => sum + size, 0) / 1000;
       assert.ok(kilobytes < MOST, `${Math.round(kilobytes)} KB`);
-      assert.deepEqual([...from], [new URL(page.url()).origin]);
+      // A hospital's page asks our main site where one can write to us.
+      assert.deepEqual(elsewhere, isHospitals(name) ? [`${sites.addresses.main}/epoch.json`] : []);
     }));
   });
 }
@@ -267,10 +284,140 @@ test("without scripts every word is there, and the choices still work", async ()
     await page.check("#show-hip", { force: true });
     assert.deepEqual([await page.locator("#H01").isVisible(), await page.locator("#H02").isVisible()], [false, true]);
   }, options);
-  await visit("a large hospital's desk", PHONE, async (page) => {
-    assert.match(await page.locator("#knee-kneel").innerText(), /\d+\s+of.100 here[\s\S]*About [\d,]+ people answered here/);
-    assert.equal(await page.locator("#guide:visible, .hundred:visible").count(), 0);
-  }, options);
+});
+
+test("without scripts a hospital's page has its figures, and no words about a picture that isn't there", HOSPITALS, () => visit("a large hospital's desk", PHONE, async (page) => {
+  assert.match(await page.locator("#knee-kneel").innerText(), /\d+\s+of.100 here[\s\S]*About [\d,]+\speople answered here/);
+  assert.equal(await page.locator("#guide:visible, .hundred:visible, .own-desk figcaption:visible").count(), 0);
+  assert.ok(await page.locator(".own-desk p").first().isVisible());
+}, { javaScriptEnabled: false }));
+
+test("the yellow field and the people stand where the words say", HOSPITALS, async () => {
+  for (const viewport of [WIDE, PHONE]) {
+    await visit("a large hospital's desk", viewport, async (page) => {
+      await page.evaluate(lookAtAll);
+      const pictures = await page.locator(".question").evaluateAll(measure);
+      assert.ok(pictures.length > 30, `${pictures.length} questions`);
+      for (const { id, count, low, high, field, crowd, place } of pictures) {
+        const where = `${id}, ${viewport.width} wide`;
+        assert.ok(Math.abs(field[0] - low) < .3 && Math.abs(field[1] - high) < .3, `${where}: the words say ${low} to ${high}, and the field goes from ${field.join(" to ")}`);
+        assert.ok(Math.abs(crowd - count) < place + 3, `${where}: ${count} of 100 in the words, and people in colour up to ${crowd}`);
+      }
+    });
+  }
+});
+
+/** Runs in the page. A picture is only drawn when somebody comes near it. */
+async function lookAtAll() {
+  for (const line of document.querySelectorAll(".hundred")) {
+    line.scrollIntoView({ behavior: "instant" });
+    for (let frames = 0; !line.matches(".drawn"); frames += 1) {
+      if (frames > 600) throw new Error(`The picture in #${line.closest("[id]").id} is never drawn.`);
+      await new Promise(requestAnimationFrame);
+    }
+  }
+}
+
+/** Runs in the page. For each question what its words say, and up to where its picture has the field and the people, all out of 100. */
+function measure(questions) {
+  return questions.filter((question) => question.querySelector(".usual")).map((question) => {
+    const line = question.querySelector(".hundred"), canvas = line.querySelector("canvas"), box = line.getBoundingClientRect(), field = question.querySelector(".usual").getBoundingClientRect();
+    const of100 = (x) => Math.round(((x - box.left) / box.width) * 1000) / 10;
+    const { data, width, height } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+    // The pale people and the field are light. Of the others, nearly everybody wears something dark.
+    const isDark = (at) => data[at + 3] > 200 && data[at] * .3 + data[at + 1] * .6 + data[at + 2] * .1 < 90;
+    const dark = Array.from({ length: width }, (_, x) => Array.from({ length: height }, (_, y) => isDark((y * width + x) * 4)).filter(Boolean).length);
+    // Arms and dogs reach far out. So the crowd ends where it is half as dense as it usually is.
+    const last = dark.findLastIndex((some) => some > 0), usually = dark.slice(0, last + 1).toSorted((a, b) => a - b)[Math.floor(last / 2)];
+    const end = dark.findLastIndex((some) => some > usually / 2);
+    const { left, width: wide } = canvas.getBoundingClientRect(), [low, high] = question.querySelector(".range").textContent.match(/\d+/g).map(Number);
+    return { id: question.id, count: Number(line.dataset.count), low, high, field: [of100(field.left), of100(field.right)], crowd: end < 0 ? 0 : of100(left + (end / width) * wide), place: Number(getComputedStyle(line).getPropertyValue("--rows")) };
+  });
+}
+
+test("where a hospital has no figures, its people as the public file shows them come first", HOSPITALS, async () => {
+  for (const [viewport, room] of [[WIDE, 1], [PHONE, 2]]) {
+    await visit("a desk with fewer than 30 people", viewport, async (page) => {
+      const { bottom } = await page.locator(".own-desk canvas").evaluate((canvas) => canvas.getBoundingClientRect().toJSON());
+      assert.ok(bottom < viewport.height * room, `${viewport.width} wide: down to ${Math.round(bottom)}`);
+    });
+  }
+});
+
+test("a hospital can answer us as soon as our source code has an address, and nothing moves for it", HOSPITALS, async () => {
+  const places = (page) => page.evaluate(() => [...document.querySelectorAll("h1, h2, .question")].map((node) => Math.round(node.getBoundingClientRect().top)));
+  for (const name of ["a large hospital's desk", "a desk with fewer than 30 people"]) {
+    for (const viewport of [WIDE, PHONE]) {
+      const without = await visit(name, viewport, async (page) => {
+        assert.equal(await page.locator(".tell").evaluateAll((lines) => lines.filter((line) => line.checkVisibility({ visibilityProperty: true })).length), 0, "without an address there is nothing to press");
+        return places(page);
+      });
+      await visit(name, viewport, async (page) => {
+        const links = page.getByRole("link", { name: "Tell us", exact: true });
+        await links.first().waitFor();
+        assert.deepEqual(await links.evaluateAll((all) => all.map((link) => link.href)), Array(2).fill("https://example.com/someone/our-code/issues"));
+        assert.deepEqual(await places(page), without);
+      }, { source: "https://example.com/someone/our-code" });
+    }
+  }
+});
+
+/** Runs in the page of any site, and asks one of our desks the way the official runtime does. */
+async function askDesk([desk, name, args]) {
+  const { ActionBridgeClient } = await import("/runtime/action-transport.js");
+  const client = new ActionBridgeClient(new URL("bridge/action-bridge.html", desk).href);
+  try {
+    await client.connect();
+    return await client.request("execute", { name, args, requestId: crypto.randomUUID(), slyData: {} });
+  } finally {
+    client.dispose();
+  }
+}
+
+test("another site gets a card word for word, with its source and a link that leads to it", async () => {
+  const { evidence, recovery } = await readSources();
+  await visit("another site", WIDE, async (page) => {
+    for (const [site, name, cards, ref] of [["recovery", "first_weeks", recovery, "H21"], ["evidence", "find_evidence", evidence, "E01"]]) {
+      const desk = `${sites.addresses[site]}/`, { says, appliesTo, source } = cards.find((card) => card.ref === ref);
+      const { replies, ...rest } = await page.evaluate(askDesk, [desk, name, { joint: "knee", about: "kneeling" }]);
+      assert.deepEqual(Object.keys(rest), ["next"], "a small model copies whatever else there is");
+      const reply = replies.find((one) => one.startsWith(`${says} `));
+      assert.ok(reply, `${ref} is not among the replies:\n${replies.join("\n")}`);
+      assert.equal(reply.slice(says.length), `${site === "evidence" ? ` Who it is about: ${appliesTo}` : ""} Source: ${source}, on [A Hundred Like You](${desk}#${ref}).`);
+      const nothing = await page.evaluate(askDesk, [desk, name, { joint: "knee", about: "zebra" }]);
+      assert.equal(nothing.next, "There is no card on this. Say so.");
+    }
+    await page.goto(`${sites.addresses.recovery}/#H21`);
+    assert.ok(await inView(page, "#H21 h3"));
+  });
+});
+
+test("our own main page gets the references, because it shows the cards itself", async () => {
+  await visit("our main page", WIDE, async (page) => {
+    for (const [site, name, ref] of [["recovery", "first_weeks", "H21"], ["evidence", "find_evidence", "E01"]]) {
+      const { report, cards } = await page.evaluate(askDesk, [`${sites.addresses[site]}/`, name, { joint: "knee", about: "kneeling" }]);
+      assert.ok(report.includes(`[${ref}]`) && cards.some(({ reference }) => reference === `[${ref}]`), report);
+    }
+  });
+});
+
+test("a hospital's desk sends no figure, and tells other sites why and where it stands", HOSPITALS, async () => {
+  const askHospital = (page, [region, place], about) => page.evaluate(askDesk, [`${sites.addresses[region]}${place}`, "how_did_it_go", { joint: "knee", about }]);
+  const large = PAGES["a large hospital's desk"], address = `${sites.addresses[large[0]]}${large[1]}`;
+  await visit("another site", WIDE, async (page) => {
+    const { report } = await askHospital(page, large, "kneeling");
+    assert.match(report, /^\[RVR:knee-kneel\] shows how "Kneel down and get up again" went for people operated on here\. The figure is not sent, because it must not stand without what is usual and what chance can do\. All of it is on the desk's page: \[[^\]]+, A Hundred Like You\]\(/);
+    assert.ok(report.endsWith(`(${address}#knee-kneel).`), report);
+    assert.doesNotMatch(report, /\d+ (of|out of) 100/);
+    const leftOut = await askHospital(page, ["desks-yorkshire", "/rcb/"], "the knee giving way");
+    assert.match(leftOut.report, /are not used, because something seems to have gone wrong when they were recorded \[RCB:knee-giveway\]\. This is about the records\. It says nothing about care\. What people across England said is on the desk's page: /);
+    const tooFew = await askHospital(page, PAGES["a desk with fewer than 30 people"], "kneeling");
+    assert.match(tooFew.report, /^Too few people operated on here answered "Kneel down and get up again" to say something fair \[NT445:knee-kneel\]\. What people across England said is on the desk's page: /);
+  });
+  await visit("our main page", WIDE, async (page) => {
+    const { report } = await askHospital(page, large, "kneeling");
+    assert.equal(report, '[RVR:knee-kneel] shows how "Kneel down and get up again" went for people operated on here.', "our own page shows the figure, with all that belongs to it");
+  });
 });
 
 test("without an AI the guide finds what the words are about", async () => {
@@ -278,7 +425,7 @@ test("without an AI the guide finds what the words are about", async () => {
     ["the evidence desk", "Does anything help me to kneel after a new knee?", /kneel/i],
     ["the recovery desk", "When may I drive again?", /^Driving again/],
     ["a large hospital's desk", "How many could kneel after a new knee?", /^Kneel down/],
-  ]) {
+  ].filter(([name]) => isBuilt(name))) {
     await visit(name, WIDE, async (page) => {
       await ask(page, words);
       await page.locator(".caption", { hasText: "No AI is set up" }).waitFor();
@@ -294,7 +441,7 @@ test("without an AI the guide finds what the words are about", async () => {
 });
 
 test("a sign that needs help now is answered before anything else", async () => {
-  for (const name of ["the evidence desk", "the recovery desk", "a large hospital's desk"]) {
+  for (const name of ["the evidence desk", "the recovery desk", "a large hospital's desk"].filter(isBuilt)) {
     await visit(name, PHONE, async (page) => {
       await ask(page, "My calf is swollen and it hurts");
       await page.getByRole("heading", { name: "Call 111 now" }).waitFor();

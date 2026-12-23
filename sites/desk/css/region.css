@@ -26,6 +26,12 @@
 .together p, .names p { max-width: 44em; }
 .names p { margin-top: 1rem; }
 
+/* What is left when one desk is missing: words, and the two sums as cloths. */
+.without { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 3.5rem; margin-top: 3.5rem; }
+.without p { margin-top: 1rem; }
+.sums { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+.sums figcaption { margin-top: .6rem; font: 600 var(--t-small)/1.2 var(--display); text-wrap: balance; }
+
 .names ul { columns: 2 28rem; column-gap: 3.5rem; margin-top: 1.5rem; }
 .names li { break-inside: avoid; padding: .8rem 0; }
 .names li span { display: block; margin-top: .2rem; }
@@ -36,6 +42,7 @@
 
 @media (max-width: 62rem) {
   .where { grid-template-columns: minmax(0, 1fr); padding-right: var(--side); }
+  .without { grid-template-columns: minmax(0, 1fr); margin-top: 3rem; }
 }
 /* On a smaller map there is room for fewer names. */
 @container (max-width: 42rem) { .map .wide { display: none; } }
@@ -44,5 +51,9 @@
   .map a { pointer-events: none; }
   .together .figures span { flex: 1; }
 }
-@media print { .names ul { columns: 2; } }
+@media print {
+  .without { grid-template-columns: minmax(0, 1fr) 24rem; gap: 1.5rem 2rem; margin-top: 2.5rem; break-inside: avoid; }
+  .sums { gap: 1.25rem; }
+  .names ul { columns: 2; }
+}
 @media (forced-colors: active) { .map span { border: var(--line) solid; } }

@@ -5,6 +5,8 @@ import { contentWords } from "../agents/quotes.js";
 import { Words } from "../agents/words.js";
 
 const NOT_ASKED = "Nobody was asked about this.";
+/** Goes with every word about answers that were recorded wrongly. */
+const RECORDS_ONLY = "This is about the records. It says nothing about care.";
 
 async function readJson(url) {
   const reply = await fetch(url, { credentials: "omit" });
@@ -51,14 +53,16 @@ export function questionsFor({ words, catalogue, name }, about, joint = words.jo
 }
 
 /**
- * The desk's one action. It gives references and never a number: the page that asked fetches
- * the figure itself and checks it.
+ * The desk's one action. It gives references and never a number, because a hospital's figure must not
+ * stand without what is usual and what chance can do. Our own pages fetch all of it, check it and show
+ * it. Any other site is told where it stands.
  *
  * :param outcome(): what openOutcome returns
  * :param found(questionIds): called with what was asked about, for the desk's own page
  * :param share: true for the bridge, where any site may use it
+ * :param mainPage: the address of our own main page, for the bridge
  */
-export function outcomeAction({ outcome, found = () => {}, share = false }) {
+export function outcomeAction({ outcome, found = () => {}, share = false, mainPage }) {
   return {
     name: "how_did_it_go",
     description: "Looks up how one goal or worry went for the people operated on at this hospital, or how they did overall.",
@@ -73,22 +77,28 @@ export function outcomeAction({ outcome, found = () => {}, share = false }) {
       required: ["about"],
       additionalProperties: false,
     },
-    execute: async ({ joint, about }) => {
+    execute: async ({ joint, about }, { callerOrigin } = {}) => {
       const desk = await outcome();
-      const { code, url, words, figures } = desk;
+      const { code, name: hospital, url, words, figures } = desk;
       const { ids, asked } = questionsFor(desk, about, joint === "not said" ? undefined : joint);
       found(ids);
       if (!ids.length) return { found: false, report: NOT_ASKED };
+      const isLeftOut = (id) => !figures[id] && (words.byId.get(id).leaveOut ?? []).some((start) => code.startsWith(start));
       const say = (id) => {
-        const { name, leaveOut = [] } = words.byId.get(id);
+        const { name } = words.byId.get(id);
         if (figures[id]) return `[${code}:${id}] shows how "${name}" went for people operated on here.`;
-        if (leaveOut.some((start) => code.startsWith(start))) return `The answers to "${name}" from here are not used, because something went wrong when they were recorded [${code}:${id}].`;
+        if (isLeftOut(id)) return `The answers to "${name}" from here are not used, because something seems to have gone wrong when they were recorded [${code}:${id}].`;
         return `Too few people operated on here answered "${name}" to say something fair [${code}:${id}].`;
       };
+      const link = `${url}#${ids[0]}`;
+      const where = `${ids.some((id) => figures[id]) ? "The figure is not sent, because it must not stand without what is usual and what chance can do. All of it" : "What people across England said"} is on the desk's page: [${hospital}, A Hundred Like You](${link}).`;
       return {
         found: true,
-        report: [...(asked ? [] : [NOT_ASKED, "The closest there is:"]), ...ids.map(say)].join(" "),
-        ...(share ? { link: `${url}#${ids[0]}` } : {}),
+        report: [
+          ...(asked ? [] : [NOT_ASKED, "The closest there is:"]), ...ids.map(say), ...(ids.some(isLeftOut) ? [RECORDS_ONLY] : []),
+          ...(share && callerOrigin !== mainPage ? [where] : []),
+        ].join(" "),
+        ...(share ? { link } : {}),
         next: "Give the report in the language of the question. You do not see how it went, so do not say that it went well or badly.",
       };
     },

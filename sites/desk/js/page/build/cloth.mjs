@@ -15,14 +15,14 @@ export function numbersIn(file) {
 /**
  * Draws a table as SVG.
  *
- * :param numbers: the published numbers
+ * :param numbers: the published numbers, or what several tables add up to
  * :param columns: how many squares go in a row
  */
 export function cloth(numbers, columns) {
   const rows = Math.ceil(numbers.length / columns);
   const threads = STEPS.map((colour, step) => {
-    const squares = numbers.map((number, i) => (stepOf(number) === step ? `M${i % columns} ${Math.floor(i / columns)}h1v1h-1z` : "")).join("");
+    const squares = Array.from(numbers, (number, i) => (stepOf(number) === step ? `M${i % columns} ${Math.floor(i / columns)}h1v1h-1z` : "")).join("");
     return squares && html`<path fill="${colour}" d="${squares}"/>`;
   });
-  return html`<svg viewBox="0 0 ${columns} ${rows}" aria-hidden="true">${threads}</svg>`;
+  return html`<svg class="cloth" viewBox="0 0 ${columns} ${rows}" aria-hidden="true">${threads}</svg>`;
 }
