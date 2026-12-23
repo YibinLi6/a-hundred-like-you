@@ -65,15 +65,15 @@ test("the question our main page sends leads to the figure it asks for", () => {
 
 test("the desk knows a question about its people from small talk", () => {
   const desk = hospital("RVR");
-  for (const text of ["How did it go for people here?", "How good is this hospital?", "Could they kneel?", "How many can dance again?", "¿Podían subir escaleras?"]) assert.equal(asksAboutPeople(desk, text), true, text);
-  for (const text of ["Who runs this desk?", "Thank you!", "Hello", "What are your opening hours?", ""]) assert.equal(asksAboutPeople(desk, text), false, text);
+  for (const text of ["How did it go for people here?", "Could they kneel?", "How many can dance again?", "¿Podían subir escaleras?"]) assert.equal(asksAboutPeople(desk, text), true, text);
+  for (const text of ["Who runs this desk?", "How good is this hospital?", "Thank you!", "Hello", "What are your opening hours?", ""]) assert.equal(asksAboutPeople(desk, text), false, text);
 });
 
 test("too few answers and answers that are not used are told apart", async () => {
-  assert.match((await ask(hospital("RVR", ["hip-socks"]), "socks", "hip")).report, /^Too few people operated on here answered "[^"]+" to say something fair \[RVR:hip-socks\]\.$/);
+  assert.match((await ask(hospital("RVR", ["hip-socks"]), "socks", "hip")).report, /^The records hold too few answers to "[^"]+" from here to say something fair \[RVR:hip-socks\]\.$/);
   const open = catalogue.questions.find(({ leaveOut }) => leaveOut?.length);
   const { code } = DESKS.find((desk) => open.leaveOut.some((start) => desk.code.startsWith(start)));
-  assert.match((await ask(hospital(code, [open.id]), open.name, open.joint)).report, /are not used, because something went wrong when they were recorded/);
+  assert.match((await ask(hospital(code, [open.id]), open.name, open.joint)).report, /are not used, because something seems to have gone wrong when they were recorded/);
 });
 
 test("other sites get a link next to the report, and anybody may ask", async () => {

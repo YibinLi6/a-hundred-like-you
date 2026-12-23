@@ -5,6 +5,8 @@ import { contentWords } from "../agents/quotes.js";
 import { Words } from "../agents/words.js";
 
 const NOT_ASKED = "Nobody was asked about this.";
+/** To "Is this hospital any good?" The same words stand in agents/desk.hocon. */
+const NO_VERDICT = "This desk can't say that. It has what people answered, and a difference can also come from who is operated on here, and from who answered.";
 /** Goes with every word about answers that were recorded wrongly. */
 const RECORDS_ONLY = "This is about the records. It says nothing about care.";
 
@@ -35,15 +37,27 @@ const IN_GENERAL = new Set(contentWords(`
   six months month year years later afterwards since after before about
 `));
 
+// Asking whether the hospital, its care or its surgeons are good. No figure here answers that.
+const JUDGES = /\b(good|bad|better|best|worse|worst|safer?|safest|excellent|quality|reputation|recommend\w*|trustworthy|skilled|experienced|competent|rated|known for|(can|could|should|do) (i|we|you) trust)\b/;
+const THE_CARE = /\b(hospitals?|clinics?|surgeons?|doctors?|consultants?|nurses?|staff|care)\b/;
+const HOW_IT_WENT = /\b(people|patients|results?)\b/;
+
+function asksForVerdict(text) {
+  const words = text.toLowerCase();
+  return JUDGES.test(words) && THE_CARE.test(words) && !HOW_IT_WENT.test(words);
+}
+
 /**
  * What a request is about: { ids, asked }. asked is false when nobody was asked about it, and
- * ids are then the closest questions there are.
+ * ids are then the closest questions there are. A verdict on the hospital has none that are close.
  *
  * :param outcome: what openOutcome returned
  * :param joint: "knee", "hip" or undefined
  */
 export function questionsFor({ words, catalogue, name }, about, joint = words.jointIn(about) ?? undefined) {
   const { asked, unasked } = words.readRequest(about, joint);
+  const isGeneral = !unasked.length && asked.every((id) => words.byId.get(id).kind === "overall");
+  if (isGeneral && asksForVerdict(about)) return { ids: [], asked: false };
   if (asked.length) return { ids: asked.slice(0, 2), asked: true };
   if (unasked.length) return { ids: unasked.flatMap(({ closest }) => closest).slice(0, 1), asked: false };
   const overall = catalogue.questions.filter(({ kind }) => kind === "overall");
@@ -94,28 +108,52 @@ export function outcomeAction({ outcome, found = () => {}, share = false, mainPa
     },
     execute: async ({ joint, about }, { callerOrigin } = {}) => {
       const desk = await outcome();
-      const { code, name: hospital, url, words, figures } = desk;
       const { ids, asked } = questionsFor(desk, about, joint === "not said" ? undefined : joint);
       found(ids);
-      if (!ids.length) return { found: false, report: NOT_ASKED };
-      const isLeftOut = (id) => !figures[id] && (words.byId.get(id).leaveOut ?? []).some((start) => code.startsWith(start));
-      const say = (id) => {
-        const { name } = words.byId.get(id);
-        if (figures[id]) return `[${code}:${id}] shows how "${name}" went for people operated on here.`;
-        if (isLeftOut(id)) return `The answers to "${name}" from here are not used, because something seems to have gone wrong when they were recorded [${code}:${id}].`;
-        return `Too few people operated on here answered "${name}" to say something fair [${code}:${id}].`;
-      };
-      const link = `${url}#${ids[0]}`;
-      const where = `${ids.some((id) => figures[id]) ? "The figure is not sent, because it must not stand without what is usual and what chance can do. All of it" : "What people across England said"} is on the desk's page: [${hospital}, A Hundred Like You](${link}).`;
+      if (!ids.length) return { found: false, report: asksForVerdict(about) ? NO_VERDICT : NOT_ASKED };
+      const tell = share && callerOrigin !== mainPage ? tellOthers : tellOurs;
       return {
         found: true,
-        report: [
-          ...(asked ? [] : [NOT_ASKED, "The closest there is:"]), ...ids.map(say), ...(ids.some(isLeftOut) ? [RECORDS_ONLY] : []),
-          ...(share && callerOrigin !== mainPage ? [where] : []),
-        ].join(" "),
-        ...(share ? { link } : {}),
+        report: tell(desk, ids, asked).filter(Boolean).join(" "),
+        ...(share ? { link: `${desk.url}#${ids[0]}` } : {}),
         next: "Give the report in the language of the question. You do not see how it went, so do not say that it went well or badly.",
       };
     },
   };
+}
+
+const CLOSEST = `${NOT_ASKED} The closest there is:`;
+
+/** Sentences for our own pages, which show the figure right next to them. */
+function tellOurs(desk, ids, asked) {
+  const say = (id) => `[${desk.code}:${id}] shows how "${desk.words.byId.get(id).name}" went for people operated on here.`;
+  return [!asked && CLOSEST, ...ids.map((id) => whyNone(desk, id) ?? say(id)), ids.some((id) => isLeftOut(desk, id)) && RECORDS_ONLY];
+}
+
+/**
+ * Sentences for other sites. A small model there soon makes a result out of a question's name: "people
+ * operated on here feel much better overall". So these speak of a number, and say that it isn't sent.
+ */
+function tellOthers(desk, ids, asked) {
+  const { code, name, url, words, figures } = desk;
+  const link = (address) => `[${name}, A Hundred Like You](${address})`, isOverall = ids.every((id) => words.byId.get(id).kind === "overall");
+  if (!asked && isOverall) return [NOT_ASKED, `What people operated on here were asked is on the desk's page: ${link(url)}.`]; // Nothing comes close.
+  const say = (id) => `This desk can show how many people operated on here ${words.byId.get(id).can} [${code}:${id}].`;
+  return [
+    !asked && CLOSEST, ...ids.map((id) => whyNone(desk, id) ?? say(id)), ids.some((id) => isLeftOut(desk, id)) && RECORDS_ONLY,
+    ids.some((id) => figures[id])
+      ? `It sends no number, because that must not stand without what is usual and what chance can do. All of it is on the desk's page: ${link(`${url}#${ids[0]}`)}.`
+      : `What people across England said is on the desk's page: ${link(`${url}#${ids[0]}`)}.`,
+    isOverall && "It says nothing about how good the care is.",
+  ];
+}
+
+const isLeftOut = ({ code, words, figures }, id) => !figures[id] && (words.byId.get(id).leaveOut ?? []).some((start) => code.startsWith(start));
+
+/** Why there is no figure for a question here, or null if there is one. */
+function whyNone(desk, id) {
+  const { name } = desk.words.byId.get(id);
+  if (desk.figures[id]) return null;
+  if (isLeftOut(desk, id)) return `The answers to "${name}" from here are not used, because something seems to have gone wrong when they were recorded [${desk.code}:${id}].`;
+  return `The records hold too few answers to "${name}" from here to say something fair [${desk.code}:${id}].`;
 }

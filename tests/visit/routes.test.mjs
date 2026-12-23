@@ -238,3 +238,12 @@ test("the other languages know every way to ask", () => {
     for (const suffix of ["kneel", "pain", "night", "walk", "stairs", "socks", "shop"]) assert.ok(goals[suffix], `${code} ${suffix}`);
   }
 });
+
+test("every language names the years that the numbers come from", async () => {
+  const { PERIOD } = await load("shared/count/say.js");
+  const years = PERIOD.match(/\d{4}/g);
+  for (const code of ["en", ...Object.keys(OTHER_LANGUAGES)]) {
+    await learn(code);
+    assert.deepEqual(sentencesIn(code).whereFrom.match(/\d{4}/g), years, code);
+  }
+});

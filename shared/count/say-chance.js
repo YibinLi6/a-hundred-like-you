@@ -1,0 +1,39 @@
+// Says how one hospital's figure lies next to what is usual, and what chance alone can do. The page of
+// the hospital's desk and the main page both take their words from here, so that they say the same.
+
+/** Goes once with the first range, where it is about people who started out alike. */
+export const HOW_TO_READ = "What is usual comes from everybody across England who gave the same answers before the operation. The range is where chance alone puts 95 of 100 hospitals with this many answers.";
+
+/** Goes with a figure below the range, for the questions and hospitals where research/way_of_asking.py found this. */
+const THE_FORM = "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.";
+
+/** A share under 1 or over 99 of 100 is said as such, never as 0 or 100. */
+export const sayShare = (of100) => (of100 <= 0 ? "Under 1" : of100 >= 100 ? "Over 99" : String(of100));
+
+/**
+ * Whether chance alone can explain a figure. Being outside the range is not enough to say that it
+ * can't: with so many hospitals and questions, chance puts some figures there.
+ *
+ * :param question: the question from the catalogue
+ * :param of100: the hospital's own figure
+ * :param beside: what usual.json in the desk's folder has for this question: { usual, low, high,
+ *     where, maybeTheForm? }
+ * :param desks: how many hospitals there are
+ * :return: { range, label, sentence }, such as "24 to 36", "usual for people who started out alike"
+ *     and "30 is within what chance does: 29 would be usual, and chance alone puts a hospital with
+ *     this many answers anywhere from 24 to 36."
+ */
+export function sayChance({ traits }, of100, { usual, low, high, where, maybeTheForm = false }, desks) {
+  // Some worries have nothing to do with how people started out. There England's figure is what is usual.
+  const alike = traits.length > 0, here = sayShare(of100), share = sayShare(usual).toLowerCase();
+  const middle = alike ? `${share} would be usual` : `${share} is usual across England`;
+  return {
+    range: `${low} to ${high}`,
+    label: alike ? "usual for people who started out alike" : "usual across England",
+    sentence: {
+      inside: `${here} is within what chance does: ${middle}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
+      outside: `${here} is outside what chance usually does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}. But with ${desks} hospitals and more than twenty goals each, it puts some outside.${maybeTheForm ? ` ${THE_FORM}` : ""}`,
+      far: `Chance alone hardly explains the difference: ${middle}, and chance puts most hospitals with this many answers between ${low} and ${high}. ${maybeTheForm ? THE_FORM : "These figures can't say what does."}`,
+    }[where],
+  };
+}

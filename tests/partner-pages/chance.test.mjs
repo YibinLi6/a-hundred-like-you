@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ofHundred } from "../../kit/lib/answer.js";
+import { sayChance } from "../../shared/count/say-chance.js";
 import { besideChance, chances, reach } from "../../sites/desk/js/page/build/chance.mjs";
 
 /** scipy.stats.binom.interval: people, share, then where 95 of 100 and where 998 of 1,000 lie. */
@@ -70,6 +71,21 @@ test("a figure can be far outside only where chance would hardly ever put it", (
       assert.ok(byChance.outside <= .05 && byChance.far <= .002 && byChance.far <= byChance.outside, `${people} people at ${share}: ${JSON.stringify(byChance)}`);
     }
   }
+});
+
+test("the words say what chance can do, and never more than that", () => {
+  const goal = { traits: ["now"] }, worry = { traits: [] }, say = (question, of100, beside) => sayChance(question, of100, beside, 256);
+  assert.deepEqual(say(goal, 23, { usual: 28, low: 22, high: 34, where: "inside" }), {
+    range: "22 to 34", label: "usual for people who started out alike",
+    sentence: "23 is within what chance does: 28 would be usual, and chance alone puts a hospital with this many answers anywhere from 22 to 34.",
+  });
+  assert.deepEqual(say(worry, 0, { usual: 2, low: 0, high: 4, where: "inside" }), {
+    range: "0 to 4", label: "usual across England",
+    sentence: "Under 1 is within what chance does: 2 is usual across England, and chance alone puts a hospital with this many answers anywhere from 0 to 4.",
+  });
+  assert.match(say(goal, 20, { usual: 28, low: 22, high: 34, where: "outside" }).sentence, /^20 is outside what chance usually does: .* But with 256 hospitals and more than twenty goals each, it puts some outside\.$/);
+  assert.match(say(goal, 100, { usual: 80, low: 72, high: 88, where: "far" }).sentence, /^Chance alone hardly explains the difference: 80 would be usual, .* between 72 and 88\. These figures can't say what does\.$/);
+  for (const where of ["outside", "far"]) assert.match(say(goal, 10, { usual: 28, low: 22, high: 34, where, maybeTheForm: true }).sentence, /So the difference may come from the form\.$/);
 });
 
 test("where nobody or everybody could do it, there is nothing for chance to move", () => {

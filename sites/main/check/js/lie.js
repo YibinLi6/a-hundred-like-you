@@ -5,7 +5,7 @@
 import { sayAnswer, sayFigure, sayPeople } from "../../count/say.js";
 import { guard } from "../../guard/guard.js";
 import { referencesIn } from "../../guard/references.js";
-import { advises, NOT_OURS } from "../../js/advice.js";
+import { advises, learnToRead, NOT_OURS } from "../../js/advice.js";
 import { fill } from "../../ui/dom.js";
 import { nodesOf, whyOf } from "../../ui/parts.js";
 import { GOAL, VISITOR as EXAMPLE } from "./example.js";
@@ -77,6 +77,7 @@ export class Lie {
       const card = kind === "card" && (await this.#partners.card(ref).catch(() => null));
       if (card) cards.set(ref, card);
     }));
+    await learnToRead(); // the words of all ten languages
     if (turn !== this.#asked) return;
     const advice = advises(text);
     const names = [...this.#count.catalogue.questions.map(({ name }) => name), ...[...cards.values()].map(({ title }) => title)];
