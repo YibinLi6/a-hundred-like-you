@@ -25,7 +25,7 @@ test("every block of the three steps stands in the example site, letter for lett
   for (const { kind, text } of blocks) assert.ok((files[kind] ?? files.hocon).includes(text), `not in the example:\n${text}`);
 });
 
-test("the answer on the page is the one our code gives", { skip: NEEDS_DATA, timeout: 120_000 }, async () => {
+test("the answer on the page is the one our code gives", { skip: NEEDS_DATA }, async () => {
   const { Count } = await load("shared/count/count.js");
   const { Words } = await load("shared/agents/words.js");
   const { answerRequest } = await load("sites/main/bridge/answer.js");

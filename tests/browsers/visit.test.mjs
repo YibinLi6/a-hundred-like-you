@@ -38,7 +38,6 @@ const FINE = [
   /: AES-CBC and AES-CTR do not provide authentication by default/, // Safari's advice for secret messages. The kit makes random numbers with it
   /preloaded with link preload was not used within a few seconds/, // Firefox still has this font from the page before
   /downloadable font: download failed .* status=2152398850 /, // that is Firefox's number for a file it gave up, because the visitor went on
-  /\(\/\): ResizeObserver loop completed with undelivered notifications\.$/, // Safari on the main page, until shared/ui/guide.js sets --bar one frame later
 ];
 /** The most that anything may take. On a busy computer Safari's engine sometimes stands still for half a minute. */
 const PATIENCE = 90_000;
@@ -166,7 +165,7 @@ function visit(visitor, screen) {
   const on = `on ${SCREENS[screen].name}`;
 
   test(`from the first screen to the sheet, ${on}`, async (t) => {
-    const { page, step } = await openWindow(t, visitor, screen);
+    const { page, step } = await openWindow(t, visitor, screen), keep = page.getByRole("button", { name: /matters? to me$/ });
     await step("first screen", async () => {
       await page.goto(`${at.main}/`);
       await page.waitForFunction(isCrowded);
@@ -174,10 +173,10 @@ function visit(visitor, screen) {
     await step("a wish", async () => {
       await page.locator("#say").fill("I'm 71 and they've offered me a new knee. Will I kneel in my garden again?");
       await page.getByRole("button", { name: "Find people like me" }).click();
-      await page.getByRole("button", { name: "These matter to me" }).waitFor();
+      await keep.waitFor();
     });
     await step("three taps", async () => {
-      await page.getByRole("button", { name: "These matter to me" }).click();
+      await keep.click();
       for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).click();
       await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you could kneel`));
     });

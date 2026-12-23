@@ -1,15 +1,24 @@
 // The published files of all our sites, without a network: a stand-in for fetch that reads them
 // from dist/desks and can be told to misbehave.
 
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
-import { inRoot, readJson } from "../../tools/files.mjs";
+import { inRoot, readJson, sha256 } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 
 export { NEEDS_DATA } from "../needs.mjs"; // tests/ask-us looks for it here
+
+/**
+ * What our build adds to the folders of two desks in the North West, made up for these tests. The real
+ * files need all the pages: tests/partner-pages/desks.test.mjs reads them.
+ */
+export const USUAL = {
+  RRF: { figures: { "knee-kneel": { usual: 28, low: 22, high: 34, where: "inside" } } },
+  R0A: { notCompared: "For this hospital we can't say what would be usual.", figures: {} },
+};
 
 export class World {
   asked = []; // every address that was fetched, in order
@@ -19,14 +28,15 @@ export class World {
     const world = new World();
     world.data = await buildDesks();
     const origins = { main: "http://main.test", desks: Object.fromEntries(REGIONS.map(({ id }) => [id, `http://${id}.test`])) };
-    const nothingElse = await mkdtemp(path.join(tmpdir(), "count-test-"));
+    const built = await mkdtemp(path.join(tmpdir(), "count-test-"));
     const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
-    world.main = {
-      "/epoch.json": Buffer.from(await epochFile({ data: world.data, origins, out: nothingElse, catalogue })),
+    world.made = await addUsual(world.data, built);
+    world.made["http://main.test"] = {
+      "/epoch.json": Buffer.from(await epochFile({ data: world.data, origins, out: built, catalogue })),
       "/desks.json": await readFile(inRoot("data", "desks.json")),
       "/catalogue/catalogue.json": await readFile(inRoot("shared", "catalogue", "catalogue.json")),
     };
-    await rm(nothingElse, { recursive: true });
+    await rm(built, { recursive: true });
     return world;
   }
 
@@ -55,8 +65,20 @@ export class World {
     return new Response(fault ? await fault(new Uint8Array(bytes)) : bytes);
   };
 
-  #read({ hostname, pathname }) {
-    if (hostname === "main.test") return this.main[pathname] ? Promise.resolve(this.main[pathname]) : Promise.reject(new Error("missing"));
-    return readFile(path.join(this.data, hostname.replace(".test", ""), pathname));
+  async #read({ origin, hostname, pathname }) {
+    return this.made[origin]?.[pathname] ?? readFile(path.join(this.data, hostname.replace(".test", ""), pathname));
   }
+}
+
+/** Puts the files of USUAL in place and names them in the region's list, as our build does. */
+async function addUsual(data, built) {
+  const list = await readJson(path.join(data, "north-west", "region.json")), files = {};
+  for (const [code, content] of Object.entries(USUAL)) {
+    files[`/${code.toLowerCase()}/usual.json`] = Buffer.from(JSON.stringify(content));
+    list.desks.find((desk) => desk.code === code).extra = { "usual.json": sha256(JSON.stringify(content)) };
+  }
+  files["/region.json"] = Buffer.from(JSON.stringify(list));
+  await mkdir(path.join(built, "desks-north-west"));
+  await writeFile(path.join(built, "desks-north-west", "region.json"), files["/region.json"]);
+  return { "http://north-west.test": files };
 }

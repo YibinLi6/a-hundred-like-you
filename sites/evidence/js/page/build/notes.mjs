@@ -4,6 +4,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fill, html } from "../../../../desk/js/page/build/html.mjs";
+import { bound } from "../../../../recovery/js/page/build/words.mjs";
 
 /** What our notes are written with, inside a line: a link, bold words, the number of another card. */
 const INSIDE = /\[(?<words>[^\]]+)\]\((?<address>https:\/\/[^\s)]+)\)|\*\*(?<bold>[^*]+)\*\*|\b(?<card>[EH]\d\d)\b/g;
@@ -51,7 +52,7 @@ async function placesFor({ desk, origins, refs }) {
 function sectionPart([heading, ...blocks], places) {
   const ref = refOf(heading);
   return html`<section${ref && html` id="${ref}"`}>
-    <h2 class="t-sub">${heading.replace("## ", "")}</h2>
+    <h2 class="t-sub">${bound(heading.replace("## ", ""))}</h2>
     ${ref && html`<p><a href="./#${ref}">Back to the card</a></p>`}
     ${blocks.map((block) => blockPart(block, places))}
   </section>
@@ -80,8 +81,8 @@ function line(text, places) {
   let from = 0;
   for (const { 0: all, index, groups: { words, address, bold, card } } of text.matchAll(INSIDE)) {
     if (card && !places.has(card)) throw new Error(`The notes name ${card}, and there is no such card: ${text.slice(0, 80)}`);
-    pieces.push(text.slice(from, index), words ? html`<a href="${address}">${words}</a>` : bold ? html`<b>${bold}</b>` : html`<a href="${places.get(card)}">${card}</a>`);
+    pieces.push(bound(text.slice(from, index)), words ? html`<a href="${address}">${bound(words)}</a>` : bold ? html`<b>${bound(bold)}</b>` : html`<a href="${places.get(card)}">${card}</a>`);
     from = index + all.length;
   }
-  return [...pieces, text.slice(from)];
+  return [...pieces, bound(text.slice(from))];
 }

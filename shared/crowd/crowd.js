@@ -20,7 +20,7 @@
 // further apart.
 import { FRAME, HEAD, HIP, KNEE, L, R, joints } from "./body.js";
 import { hundred, random, shuffle } from "./people.js";
-import { Actor, ease } from "./motion.js";
+import { Actor, ease, turns } from "./motion.js";
 import { COUNT, arrange, costume } from "./stage.js";
 import { between, bolder, paintCrowd, print } from "./paint.js";
 import { SCENES } from "./scenes.js";
@@ -195,18 +195,10 @@ export class Crowd {
         const side = goal.x < box.x + box.w / 2 ? -1 : 1, out = (side < 0 ? goal.x - box.x : box.x + box.w - goal.x) + goal.k * 40;
         actor.settle({ ...goal, x: goal.x + side * out, hold: null, name: null });
       }
-      if (!same(actor, goal)) moves.push([actor, goal, this.#group(i)]);
+      if (!same(actor, goal)) moves.push({ actor, goal, group: this.#group(i) });
     });
     this.#calm = null;
-    // Those who count begin one after the other, the rest nearly together. The middle group gets its
-    // tone with the rest, so that one sees at once who belongs together. They move when most of the
-    // counted ones have, closer together.
-    const many = (group) => moves.filter(([, , one]) => one === group).length, first = many("counted"), pause = Math.min(45, 1300 / Math.max(1, first)), after = first ? first * pause + 500 : 0, next = Math.min(20, 500 / Math.max(1, many("partly")));
-    let turn = 0, second = 0;
-    for (const [actor, goal, group] of moves) {
-      const start = time + actor.who.temper * 260, soon = start + (goal.col ?? 0) * 9;
-      if (group === "counted") actor.send(goal, start + turn++ * pause); else if (group === "partly") actor.send(goal, start + after + second++ * next, soon); else actor.send(goal, soon);
-    }
+    turns(moves).forEach(({ start, early }, i) => { const { actor, goal } = moves[i]; actor.send(goal, time + start, early === undefined ? null : time + early); });
     for (const actor of this.#leaving) if (now || this.#still) actor.gone = true; else if (!actor.fading) { actor.fading = true; actor.go({ ...actor.goal, tone: -1, pale: 0 }, time + actor.who.temper * 200, { time: 500 }); }
     this.#settled();
     const settled = new Promise((done) => { this.#waiting.push(done); this.#run(true); });

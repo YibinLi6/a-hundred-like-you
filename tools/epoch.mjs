@@ -10,11 +10,14 @@ import { REGIONS } from "./regions.mjs";
  * says exactly which files to accept from our other eleven web addresses.
  *
  * :param data: the folder with the nine regions, from build-desks.mjs
- * :param out: the folder with what is built so far, for the cards of the two partner desks
+ * :param out: the folder with what is built so far. In a region's site, our build has named the files
+ *   it added in the list of desks, so that list counts before the one in `data`. The cards of the two
+ *   partner desks are there, too
  */
 export async function epochFile({ data, origins, out, catalogue }) {
+  const built = (...file) => readFile(path.join(out, ...file)).catch(() => null);
   const regions = await Promise.all(REGIONS.map(async ({ id, name }) => {
-    const file = await readFile(path.join(data, id, "region.json"));
+    const file = await built(`desks-${id}`, "region.json") ?? await readFile(path.join(data, id, "region.json"));
     const region = parseFile(file.toString("utf8"), "region.json");
     await checkRegionFile(region);
     const { epoch, noise, desks, bundles } = region;
@@ -23,7 +26,7 @@ export async function epochFile({ data, origins, out, catalogue }) {
   }));
   const cards = {};
   for (const partner of ["evidence", "recovery"]) {
-    const file = await readFile(path.join(out, partner, "cards.json")).catch(() => null);
+    const file = await built(partner, "cards.json");
     if (file) cards[partner] = { url: `${origins[partner]}/cards.json`, sha256: sha256(file) };
   }
   const epoch = {

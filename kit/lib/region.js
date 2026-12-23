@@ -41,8 +41,17 @@ export async function checkRoster(roster, what = "The roster") {
 export async function checkRegionFile(region) {
   await checkRoster(region, "region.json");
   await checkEach(region.desks, (desk) => checkFields(desk, ["sha256"], `The entry of ${desk.name} in region.json`));
+  await checkEach(extraFiles(region), ({ desk, file, hash }) => checkFields({ file, sha256: hash }, ["file", "sha256"], `The entry of ${desk.name} in region.json`));
   await checkEach(byQuestion(region, "bundles", "region.json"), ([id, hashes]) => checkFields(hashes, ["bin", "json"], `The entry of "${id}" in region.json`));
 }
+
+/**
+ * Files that somebody else put into the desks' folders, such as what is usual in other hospitals. No
+ * desk signs them, so the region's list names their hashes, under `extra` in the entry of the desk.
+ *
+ * :return: a list of { desk, file, hash }
+ */
+export const extraFiles = ({ desks }) => desks.flatMap((desk) => Object.entries(desk.extra ?? {}).map(([file, hash]) => ({ desk, file, hash })));
 
 /** Makes sure that desk.json is sound: what a desk says about itself, and the hash of each of its tables. */
 export async function checkStatement(statement) {

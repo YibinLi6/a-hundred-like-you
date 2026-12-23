@@ -1,6 +1,7 @@
 // What a desk that the hospital runs itself could add to a file that everybody can read. The numbers
 // are this hospital's own: of how many people NHS England has to leave out the age and the sex.
 
+import { bound } from "../../../../recovery/js/page/build/words.mjs";
 import { html } from "./html.mjs";
 
 /** Up to so many people are drawn one by one. Of a larger hospital a hundred stand for all. */
@@ -25,7 +26,7 @@ export function ownDeskPart({ desk: { people, blanked }, facts, early }) {
     </figure>
     <div class="t-text">
       <p>NHS England's files hold ${grouped(people)} people from this hospital. They leave out the age and sex of ${blanked === people ? "all of them" : `${grouped(blanked)} of them`}, so that nobody is recognised. That is right for a file that everybody can read. A desk run by the hospital would know both, and would hide them in the noise.</p>
-      <p>It could also be quicker, and say more. The file for operations up to ${facts["years-to"].text} came out in ${facts["files-newest-published"].text}, and it doesn't say whether a new knee was full or partial.</p>
+      <p>It could also be quicker, and say more. The file for operations up to ${bound(facts["years-to"].text)} came out in ${bound(facts["files-newest-published"].text)}, and it doesn't say whether a new knee was full or partial.</p>
     </div>
   </section>`;
 }

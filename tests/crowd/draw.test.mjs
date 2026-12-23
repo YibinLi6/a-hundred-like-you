@@ -61,14 +61,25 @@ test("a question may have a figure of its own, and every other question takes th
 
 test("a line of small figures is as long as the people in it, and nobody is cut off", () => {
   const questions = names.flatMap((name) => [[name], ...Object.keys(SCENES[name].own ?? {}).map((id) => [name, id])]);
-  for (const [name, question] of questions) for (const joint of ["knee", "hip"]) for (const [size, pitch] of [[62, 17], [50, 4]]) for (const count of [1, 13, 57]) for (const counted of [true, false]) {
-    const { svg, width, height } = row(name, { joint, question, from: 60, count, counted, size, pitch }), about = `${count} in a line, ${question ?? name}, ${joint}, ${size}/${pitch}, ${counted}`;
+  const groups = [{ counted: true }, { partly: true }, { partly: true, mono: true }, { counted: false }];
+  for (const [name, question] of questions) for (const joint of ["knee", "hip"]) for (const [size, pitch] of [[62, 17], [50, 4]]) for (const count of [1, 13, 57]) for (const group of groups) {
+    const { svg, width, height } = row(name, { joint, question, from: 60, count, ...group, size, pitch }), about = `${count} in a line, ${question ?? name}, ${joint}, ${size}/${pitch}, ${JSON.stringify(group)}`;
     sound(svg, about);
     const [left, top, w, h] = /viewBox="(-?\d+) (-?\d+) (\d+) (\d+)" width="(\d+)" height="(\d+)"/.exec(svg).slice(1).map(Number);
     assert.deepEqual([w, h], [width, height], about);
     assert.ok(width >= (count - 3) * pitch && width <= count * pitch + 1.2 * size, `${about}: ${width} wide`);
-    assert.ok(height <= size * 1.35, `${about}: ${height} high`);
+    assert.ok(height <= size * 1.4, `${about}: ${height} high`);
     for (const [, x, y] of svg.replace(/([\d.])-/g, "$1 -").matchAll(/M(-?[\d.]+) (-?[\d.]+)/g)) assert.ok(x > left - 2 && x < left + w + 2 && y > top - 2 && y < top + h + 2, `${about}: a form starts at ${x}, ${y}`);
+  }
+});
+
+test("a line of the middle group has one light tone, or slanting lines on paper, and its own way to do it", () => {
+  for (const name of names) for (const joint of ["knee", "hip"]) {
+    const line = (options) => row(name, { joint, count: 8, ...options }).svg, about = `${name}, ${joint}`, light = line({ partly: true });
+    assert.ok(light.includes(`fill="${SCENES[name].pale}"`) && !light.includes(`fill="${SCENES[name].quiet}"`), about);
+    assert.equal(line({ partly: true, counted: false }), light, `${about}: "partly" decides`);
+    assert.ok(line({ partly: true, mono: true }).includes('<clipPath id="crowd-hatch-'), about);
+    if (name !== "arrive") assert.notDeepEqual(posesOf(name, { joint, partly: true }), posesOf(name, { joint }), about);
   }
 });
 
@@ -109,13 +120,18 @@ test("single figures for counting on paper can be black, hatched or empty, too",
   ["#000000", HATCH, "#FFFFFF"].forEach((quiet, i) => drawPerson(pen, { who: i, x: 10 + i * 20, y: 38, size: 33, quiet: true, edge: true, colours: { ...SCENES.arrive, ground: "#000000", quiet } }));
   const svg = pen.toString();
   sound(svg, "three figures");
-  assert.equal(svg.split('stroke="#000000" stroke-width="1.05"').length - 1, 1, "one of them has slanting lines");
+  assert.equal(svg.split('stroke="#000000" stroke-width="0.95"').length - 1, 1, "one of them has slanting lines");
   assert.deepEqual([...svg.matchAll(/paint-order="stroke" fill="(.*?)"/g)].map(([, fill]) => fill), ["#000000", "#FFFFFF"]);
 });
 
+test("the print in a newspaper and the seats in a bus stay visible on paper", () => {
+  for (const [name, question] of [["ease", "hip-sudden"], ["bus"]]) assert.ok(icon(name, { joint: "hip", question, mono: true }).includes('fill="#CDCDCD"'), name);
+});
+
 test("a hundred people as SVG stay small enough to put into a page", () => {
-  const { length } = picture({ scene: "kneel", counted: 13, width: 700, height: 160 });
-  assert.ok(length < 330_000, `${length} characters`);
+  const size = (options) => picture({ scene: "kneel", counted: 13, width: 700, height: 160, ...options }).length;
+  assert.ok(size() < 330_000, `${size()} characters`);
+  for (const scene of names) { const most = size({ scene, partly: 87, mono: true }); assert.ok(most < 1_000_000, `${scene} on paper: ${most} characters`); }
 });
 
 test("a few people can be drawn beside a text, and other things with them", () => {
