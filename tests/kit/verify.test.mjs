@@ -198,8 +198,9 @@ test("missing and mangled files are named, and nothing breaks", async () => {
 
 test("another catalogue is noticed", async () => {
   const { problems } = await tamper((site) => {
-    const catalogue = clinics.json(site, "catalogue.json");
-    catalogue.questions[0].counted = ["not at all"];
+    const catalogue = clinics.json(site, "catalogue.json"), [question] = catalogue.questions;
+    question.counted = ["not at all"];
+    delete question.others; // they would not fit any more, and that would be noticed first
     clinics.write(`${site}/catalogue.json`, catalogue);
   });
   assert.deepEqual(problems, ["catalogue.json is not the one the desks agreed on, so their tables can't be read with it."]);
