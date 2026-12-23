@@ -25,7 +25,7 @@ const SITES = {
     file: "sites/main/agents/hundred.hocon", page: ["look", "propose_goals", "show_answer", "write_sheet"], bridge: ["count_people_like"],
     fill: { questions: questionList(catalogue), evidence_url: EVIDENCE, recovery_url: RECOVERY }, labels: { [EVIDENCE]: "The evidence desk", [RECOVERY]: "The recovery desk" },
   },
-  people_like: { file: "sites/main/agents/people_like.hocon", page: [], bridge: ["count_people_like"] },
+  people_like: { file: "sites/main/agents/people_like.hocon", fill: { site: "http://localhost:8260/" }, page: [], bridge: ["count_people_like"] },
   evidence: { file: "sites/evidence/agents/evidence.hocon", page: ["find_evidence"], bridge: [] },
   recovery: { file: "sites/recovery/agents/recovery.hocon", page: ["first_weeks"], bridge: [] },
   desk: { file: "sites/desk/agents/desk.hocon", fill: { hospital: LONGEST_NAME }, page: ["how_did_it_go"], bridge: [] },
@@ -34,6 +34,9 @@ const compile = (name) => {
   const { file, fill, labels, page, bridge } = SITES[name];
   return compileNetwork({ text: read(file), name, fill, labels, agentTools: [...page, ...bridge] });
 };
+
+/** A network with one agent, without its list of page actions and their entries. */
+const unlisted = (config) => ({ ...config, tools: config.tools.filter(({ toolbox }) => !toolbox).map((agent) => ({ ...agent, tools: agent.tools.filter((tool) => !String(tool).startsWith("website_")) })) });
 
 const temp = await mkdtemp(path.join(os.tmpdir(), "hundred-build-"));
 after(() => rm(temp, { recursive: true, force: true }));
@@ -74,8 +77,19 @@ for (const name of Object.keys(SITES)) {
     ]);
     // It leaves the placeholders for the runtime to fill in, so what the runtime reads has to be the same.
     const [official, ours] = [JSON.parse(await readFile(made, "utf8")), compile(name).config].map((config) => new AgentNetwork(config, name).config);
-    assert.deepEqual(official, ours, stdout);
+    if (ours.tools.length > 1) assert.deepEqual(official, ours, stdout);
+    else assert.deepEqual(unlisted(official), ours, stdout);
   });
+
+  // An older runtime gives an agent all actions that it may call. If the network lists them as well, it stops.
+  if (name !== "hundred") {
+    test(`${name}: sites with an older runtime can ask it, too`, () => {
+      const { config } = compile(name);
+      assert.equal(config.tools.length, 1);
+      assert.deepEqual(config.tools[0].tools, []);
+      assert.match(config.tools[0].instructions, /website_[a-z_]+/, "the agent still knows the name of its action");
+    });
+  }
 
   test(`${name}: who reads the published files without the runtime finds everything filled in`, async () => {
     const { fill, labels = {}, file, page, bridge } = SITES[name];
@@ -115,7 +129,7 @@ test("the manifests say what the runtime and other sites need", async () => {
   const { file, fill, labels, page, bridge } = SITES.hundred;
   const base = {
     out: folder, brand: "A Hundred Like You", network: { name: "hundred", text: read(file), fill, labels }, pageActions: page, bridgeActions: bridge,
-    more: [{ name: "people_like", text: read(SITES.people_like.file) }],
+    more: [{ name: "people_like", text: read(SITES.people_like.file), fill: SITES.people_like.fill }],
   };
   const { manifest: own } = await publishAgents(base);
   assert.deepEqual(own.llm_router, { base_url: "https://api.otari.ai/api/v1", mock: false, byok_router: "https://api.otari.ai/api/v1" });

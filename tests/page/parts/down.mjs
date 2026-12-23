@@ -26,11 +26,29 @@ export function down(world) {
     const line = cutOff(Object.values(world.sites.origins.desks));
     const page = await opening(t, line);
     await page.getByRole("button", { name: "Ask them again" }).waitFor();
-    assert.match(await titleOf(page), /^0 desks can be reached /);
+    assert.match(await titleOf(page), /^0 desks can be used None of the regions can be reached right now\./);
     line.restore();
     await page.getByRole("button", { name: "Ask them again" }).click();
     await answered(page);
     assert.match(await titleOf(page), new RegExp(`^${facts.example.value} of 100 people like you could kneel`));
+  });
+
+  test("while we put new files online, an open page says so, and goes on with them", async (t) => {
+    let isDone = false; // until then, epoch.json names other files than the regions and the evidence desk send
+    const page = await opening(t, { before: (page) => page.context().route(`${world.sites.origins.main}/epoch.json`, async (route) => {
+      if (isDone) return route.continue();
+      const epoch = await (await route.fetch()).json(), other = (hash) => [...hash].reverse().join("");
+      for (const { bundles } of epoch.regions) for (const id of Object.keys(bundles)) bundles[id] = other(bundles[id]);
+      epoch.cards.evidence.sha256 = other(epoch.cards.evidence.sha256);
+      return route.fulfill({ json: epoch });
+    }) });
+    await page.getByRole("button", { name: "Ask them again" }).waitFor();
+    assert.equal(await titleOf(page), "0 desks can be used Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.");
+    isDone = true;
+    await page.getByRole("button", { name: "Ask them again" }).click();
+    await answered(page);
+    assert.match(await titleOf(page), new RegExp(`^${facts.example.value} of 100 people like you could kneel`));
+    await page.locator("#help .rule").first().waitFor();
   });
 
   test("whichever region answers first, the page lists them in the same order", async (t) => {

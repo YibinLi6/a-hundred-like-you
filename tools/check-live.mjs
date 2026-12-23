@@ -10,6 +10,8 @@ const AT_ONCE = 16;
 /** Files that others vouch for by their hash. The rest is looked at in samples. */
 const PINNED = /^(cards|desks|epoch|region)\.json$|^bundles\/|^catalogue\//;
 const SAMPLE = 10;
+/** The file that ties a website to the others. For the desks of a region it is region.json. */
+const TIES = { main: "epoch.json", evidence: "cards.json", recovery: "cards.json" };
 
 /**
  * :param sites: { name: origin }
@@ -20,6 +22,19 @@ const SAMPLE = 10;
 export async function checkLive(sites, out, { patience = 0 } = {}) {
   const results = await Promise.all(Object.entries(sites).map(([name, origin]) => checkSite(name, origin, path.join(out, name), patience)));
   return { checked: results.reduce((sum, { checked }) => sum + checked, 0), problems: results.flatMap(({ problems }) => problems) };
+}
+
+/**
+ * Which of these websites are online in another edition than the one we built. The hashes in epoch.json
+ * tie them together, so websites from two editions don't fit each other.
+ *
+ * :param sites, out: as for checkLive
+ * :return: a list of names
+ */
+export async function otherEditions(sites, out) {
+  const names = Object.keys(sites);
+  const found = await Promise.all(names.map((name) => checkFile(sites[name], path.join(out, name), TIES[name] ?? "region.json", [])));
+  return names.filter((_, i) => found[i]);
 }
 
 async function checkSite(name, origin, folder, patience) {

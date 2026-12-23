@@ -1,6 +1,7 @@
 // What the visitor taps, what is counted for it, and what stands on the page and on the sheet.
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { catalogue, dice, load, openVisit, PUBLISHED, tapAll } from "./helpers/world.mjs";
 
@@ -116,12 +117,25 @@ test("cards come from the desk that owns them, and only as it published them", a
 
   const address = "http://localhost/evidence/cards.json";
   const published = PUBLISHED.get(address);
-  PUBLISHED.set(address, published.replace("helped people kneel", "cures everybody"));
+  const changed = published.replace("helped people kneel", "cures everybody");
+  PUBLISHED.set(address, changed);
   try {
     const other = await withGoals();
     assert.deepEqual((await other.visit.showCards(["E07"])).shown, [], "a changed file shows nothing");
   } finally {
     PUBLISHED.set(address, published);
+  }
+
+  // Unless we have put it online, with a new epoch.json, since the page was opened.
+  const EPOCH = "http://localhost/epoch.json", epoch = PUBLISHED.get(EPOCH), open = await withGoals();
+  const sha256 = (text) => createHash("sha256").update(text).digest("hex");
+  PUBLISHED.set(address, changed);
+  PUBLISHED.set(EPOCH, epoch.replace(sha256(published), sha256(changed)));
+  try {
+    assert.deepEqual((await open.visit.showCards(["E07"])).shown, ["E07"]);
+    assert.match(JSON.stringify(open.visit.cards), /cures everybody/);
+  } finally {
+    PUBLISHED.set(address, published).set(EPOCH, epoch);
   }
 });
 

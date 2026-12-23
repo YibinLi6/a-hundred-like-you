@@ -100,6 +100,23 @@ test("odd numbers and sizes do no harm", { skip, timeout: 60_000 }, async (t) =>
   assert.match(message, /^There is no scene "swim"\. There are: arrive, /);
 });
 
+test("before it has a size nothing fails, and finish() does not wait to be told the size", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const seen = await page.evaluate(async () => {
+    const { Crowd } = await import("/crowd/crowd.js"), wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const place = document.createElement("div"); place.style.cssText = "position: fixed; inset: 0; display: none"; document.body.append(place);
+    const early = new Crowd(place);
+    early.area({ top: 300 }); await early.scene("kneel"); early.known(1); early.finish(); early.point(3); await early.among({ like: 10, sex: "woman" }); await early.gather(); early.at(5, 5); early.point(null); early.resume();
+    await wait(80);
+    // An answer may be opened in a tab behind others. There the browser tells no sizes and shows no frames.
+    place.style.display = "block"; early.show({ counted: 12, partly: 30 }); early.finish();
+    const seen = [850, 700, 400].map((y) => { const groups = new Set(); for (let x = 0; x < 1440; x += 10) groups.add(early.at(x, y)?.group); return [...groups].filter(Boolean).sort().join(" and "); });
+    early.destroy(); place.remove();
+    return seen;
+  });
+  assert.deepEqual(seen, ["counted and partly", "others and partly", "others"], "in front, in the middle and at the back");
+});
+
 test("a middle group comes and goes with its number, and odd numbers do no harm", { skip, timeout: 60_000 }, async (t) => {
   const page = await open(t, { still: true });
   const cases = [[12, 30, [12, 30, 58]], [30, 41, [30, 41, 29]], [12, undefined, [12, 0, 88]], [80, 60, [80, 20, 0]], [100, 5, [100, 0, 0]], [0, 100, [0, 100, 0]], [12, -5, [12, 0, 88]], [12, NaN, [12, 0, 88]], ["12", "30", [12, 30, 58]]];

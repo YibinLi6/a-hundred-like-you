@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { makeKeys } from "../../kit/lib/keys.js";
-import { checkLive } from "../../tools/check-live.mjs";
-import { inOrder, settingsFor, workerName } from "../../tools/deploy.mjs";
+import { checkLive, otherEditions } from "../../tools/check-live.mjs";
+import { settingsFor, workerName } from "../../tools/cloudflare.mjs";
 import { headersFile } from "../../tools/headers.mjs";
 import { foldersOnlyHere, leftoversIn, readPrivate } from "../../tools/leftovers.mjs";
 import { missingIn } from "../../tools/missing.mjs";
@@ -91,12 +91,8 @@ test("a site without a front page is found, and so is a file that a page asks fo
   assert.equal((await missingIn({ main: sites.main }, at("links"))).length, 2, "a site that is not sent now is not looked at");
 });
 
-test("the main site goes last, and each Worker has the name in its address", () => {
+test("each Worker has the name in its address", () => {
   const sites = sitesOf(originsOf("prod"));
-  const order = inOrder(sites);
-  assert.equal(order.length, 12);
-  assert.equal(order.at(-1)[0], "main");
-  assert.deepEqual(inOrder({ evidence: sites.evidence }), [["evidence", sites.evidence]]);
   assert.deepEqual(settingsFor("desks-london", sites["desks-london"]), {
     name: "desks-london", compatibility_date: "2026-12-01", workers_dev: true, preview_urls: false, send_metrics: false,
     assets: { directory: "desks-london", not_found_handling: "404-page" },
@@ -110,6 +106,7 @@ test("what is online is compared with what was built", async () => {
   for (const site of ["main", "evidence"]) {
     put(`built/${site}/index.html`, `${site}: first page`);
     put(`built/${site}/epoch.json`, `{"of":"${site}"}`);
+    put(`built/${site}/cards.json`, "[]");
     put(`built/${site}/js/main.js`, "export {}");
     put(`built/${site}/_headers`, headersFile());
     put(`built/${site}/404.html`, "not here");
@@ -119,11 +116,14 @@ test("what is online is compared with what was built", async () => {
   for (const site of ["main", "evidence"]) servers[site] = await serveSite(at("online", site), 0);
   const addresses = { main: addressOf(servers.main), evidence: addressOf(servers.evidence) };
   const problems = async () => (await checkLive(addresses, at("built"))).problems;
+  const unlike = () => otherEditions(addresses, at("built"));
   try {
     assert.deepEqual(await problems(), []);
+    assert.deepEqual(await unlike(), []);
 
     put("online/main/epoch.json", '{"of":"an older build"}');
     assert.deepEqual(await problems(), [`main: ${addresses.main}/epoch.json is not the file we built. An older version may be online.`]);
+    assert.deepEqual(await unlike(), ["main"], "with --only evidence, this would not fit");
     put("online/main/epoch.json", '{"of":"main"}');
 
     put("online/evidence/_headers", "/*\n  X-Content-Type-Options: nosniff\n");
@@ -137,7 +137,7 @@ test("what is online is compared with what was built", async () => {
     servers.evidence.closeAllConnections();
     await new Promise((resolve) => servers.evidence.close(resolve));
     delete servers.evidence;
-    assert.deepEqual(await problems(), [`evidence: ${addresses.evidence}/epoch.json does not answer.`]);
+    assert.deepEqual(await problems(), [`evidence: ${addresses.evidence}/cards.json does not answer.`]);
   } finally {
     for (const server of Object.values(servers)) server.closeAllConnections(), server.close();
   }

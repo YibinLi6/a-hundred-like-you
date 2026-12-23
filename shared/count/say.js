@@ -244,6 +244,7 @@ export function sayRegion({ name, ok, reason, wrongDesks = [] }) {
 
 function sayRegions({ answered, asked, leftOut }) {
   if (leftOut.length === 0) return `All ${inWords(asked)} regions answered.`;
+  if (answered === 0 && leftOut.every(({ reason }) => reason === "changed")) return "Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.";
   if (answered === 0) return "None of the regions can be reached right now. Check your connection and try again.";
   const others = answered === 1 ? "One region answered." : `The other ${inWords(answered)} regions answered.`;
   return `${leftOut.map(sayRegion).join(" ")} ${others}`;

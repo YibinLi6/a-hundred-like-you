@@ -33,7 +33,7 @@
 .address p { font: 700 1.5rem/1.3 ui-monospace, Consolas, "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
 .tell { align-items: start; }
 .tell p { font-weight: 400; font-size: 1.0625rem; line-height: 1.45; }
-.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 2.5rem; margin-top: 2.5rem; }
+.ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 2.5rem; margin-top: 2.5rem; }
 .ways p { margin-top: .5rem; font-size: var(--t-body); line-height: 1.4; }
 
 @media (max-width: 62rem) {

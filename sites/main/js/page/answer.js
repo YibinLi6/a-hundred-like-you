@@ -223,12 +223,12 @@ export function answer(page) {
     fill(toHelp, "What might help?", cards > 0 && ` ${cards} ${cards === 1 ? "card" : "cards"}`);
   }
 
-  /** No region can be reached. Everything the visitor said and tapped is still there. */
+  /** No region can be used. Everything the visitor said and tapped is still there. */
   function nothing(question, said) {
     words = null;
     freeRoom();
     first.classList.remove("loss");
-    result.write({ number: "0", of: "desks can be reached", what: said.regions });
+    result.write({ number: "0", of: "desks can be used", what: said.regions });
     for (const part of [close, sure, regions]) fill(part);
     beside.hidden = pain.element.hidden = down.hidden = true;
     counted.draw(question, { from: "" });
