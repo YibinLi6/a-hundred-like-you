@@ -33,8 +33,8 @@ async function print(page) {
     return {
       pale: told.filter((one) => contrast(1, light(getComputedStyle(one).color)) < 7).map((one) => one.textContent.trim()),
       lost: told.filter((one) => contrast(behind(one), light(getComputedStyle(one).color)) < 7).map((one) => one.textContent.trim()),
-      // The two halves of the switch are figures too, and pictures and answers are what the page shows.
-      press: seen.filter((one) => one.matches("button, .btn, input, textarea, select") && !one.closest(".switch, .ballot, .tile")).map((one) => one.textContent.trim() || one.id),
+      // Some buttons hold a figure, and pictures and answers are what the page shows.
+      press: seen.filter((one) => one.matches("button, .btn, input, textarea, select") && !one.closest(".switch, .pain, .groups, .ballot, .tile")).map((one) => one.textContent.trim() || one.id),
     };
   });
 }
@@ -44,10 +44,11 @@ export function paper(world) {
 
   test("every scene can be printed: dark words on white, and nothing to press", async (t) => {
     const clean = { pale: [], lost: [], press: [] };
-    for (const [place, visit] of [[null, null], [{ scene: "heard", view: "pictures" }, kept], [{ scene: "heard" }, kept], [NIGHT, kept], [{ scene: "sheet" }, kept]]) {
+    for (const [place, visit] of [[null, null], [{ scene: "heard", view: "pictures" }, kept], [{ scene: "heard" }, kept], [NIGHT, kept], [{ ...NIGHT, view: "pain" }, kept], [{ scene: "sheet" }, kept]]) {
       const page = await openPage(t, world.sites, { kept: visit, place });
-      await scene(page, place?.view ?? place?.scene ?? "arrive");
-      if (place === NIGHT) await page.locator("#answer .whom:not(:empty)").waitFor();
+      const id = place?.view ?? place?.scene ?? "arrive";
+      await scene(page, id);
+      if (place?.question) await page.locator(`#${id} .whom:not(:empty)`).waitFor();
       assert.deepEqual(await print(page), clean, JSON.stringify(place));
     }
     // A question about the visitor, and the same one again when they come back to their answer.

@@ -14,8 +14,9 @@ import { panel } from "./panel.js";
 export const REQUEST_WORDS = {
   title: "May the guide send this?",
   from: ["The guide", "on this page"],
-  to: (site) => [site.name, "another website", site.host],
-  only: "Only these words go there. Everything else you wrote or tapped stays here.",
+  /** Who gets the words, whose website that is, and its address. */
+  to: (site) => [site.name, "somebody else's website", site.host],
+  only: "Only these words go there.",
   send: "Send it",
   decline: "Don't send",
   always: "Send, and don't ask again today",
@@ -41,7 +42,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
     sheet.close();
   };
   const button = (label, chosen, look = "btn line") => el("button", { class: look, type: "button", onClick: () => decide(chosen) }, label);
-  const party = ([name, ...where]) => el("p", {}, el("b", { class: "t-label" }, name), where.map((one) => [el("br"), one]));
+  const party = ([name, whose, address]) => el("p", {}, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)]);
 
   function draw({ kind, site, request, title, why }) {
     const partner = kind === "partner";

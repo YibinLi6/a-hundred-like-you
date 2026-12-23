@@ -147,7 +147,7 @@ svg, canvas, img { display: block; }
   .top a, .top button { min-height: var(--touch); margin-block: -.3rem; padding-block: 1.05rem; }
   .top button { text-underline-offset: .18em; }
   .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex: 0 1 auto; max-width: 5.4em; }
-  .top button span + span { display: none; } /* of what was counted, the first. A tap shows the rest */
+  .top button span { display: block; } /* "256 desks," above "2 websites" */
 }
 /* A low window has no height to give away. */
 @media (min-width: 40.01rem) and (max-height: 40rem) {
@@ -289,6 +289,7 @@ svg, canvas, img { display: block; }
 .handover .taker { grid-area: taker; }
 .handover .slip { grid-area: slip; }
 .handover p { align-self: start; padding-top: .75rem; font-size: var(--t-small); line-height: 1.35; }
+.handover .address { color: #C9C7D6; }
 .handover .from p { grid-area: from; white-space: nowrap; }
 .handover .to p { grid-area: to; justify-self: end; max-width: 50%; text-align: end; text-wrap: balance; overflow-wrap: anywhere; }
 .handover .slip p { height: calc(var(--tall) * .5); padding: 1.25rem 1.75rem 0; font: 400 var(--t-lead)/1.4 var(--text); }
@@ -370,7 +371,7 @@ svg, canvas, img { display: block; }
 }
 @media (prefers-contrast: more) {
   :root { --quiet: color-mix(in srgb, var(--ground) 70%, var(--ink)); --floor-line: #FFF; --line: 4px; }
-  .why, .caption .doing span, .talk time { color: var(--floor-ink); }
+  .why, .caption .doing span, .talk time, .handover .address { color: var(--floor-ink); }
 }
 @media (forced-colors: active) {
   .btn, .btn.line, .floor :is(input, select, textarea) { border: var(--line) solid ButtonText; }

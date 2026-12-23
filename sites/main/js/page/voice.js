@@ -7,6 +7,7 @@ import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
 import { mountSetup } from "../../ui/setup.js";
 import { readReference } from "../../guard/references.js";
+import { aboutDesks, ASKED, askedOne } from "./asking.js";
 import { askForHospital } from "./hospital.js";
 import { urgentNotice } from "./urgent.js";
 
@@ -88,11 +89,15 @@ export function openVoice(page, { base, saved = null }) {
 
   const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING }, card, waysOn, onTurn, ready, head: example?.strip });
   const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: example ? null : (off) => agents.rest(off) });
-  mountRequest({ agents, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
+  mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
+  const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
   const asked = mountAsked(document.getElementById("asked"), {
     agents,
-    words: { taps: "What you tapped is in none of it. This page keeps your visit in this browser tab only, until you close the tab or start again." },
-    desks: { count: () => page.asked().reduce((sum, region) => sum + region.desks, 0), regions: () => page.asked({ withNames: true }) },
+    words: ASKED,
+    desks: {
+      count: () => desksIn(page.asked()), regions: () => page.asked({ withNames: true }),
+      about: (regions) => aboutDesks(regions, desksIn(visit.count.regions)),
+    },
   });
   const urgent = urgentNotice({ goOn: () => guide.send(visit.words.at(-1), { with: (words, options) => agents.goOn(options) }) });
 

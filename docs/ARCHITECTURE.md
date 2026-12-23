@@ -154,8 +154,8 @@ Each desk holds two P-256 key pairs, one to agree on masks and one to sign. For 
 in its region it derives a stream of numbers from the shared ECDH secret, the epoch, the
 question id and the hash of the region's list of desks (HKDF-SHA-256, then AES-CTR). That hash
 covers the catalogue, all public keys and the noise. The desk whose code sorts first adds the
-stream, the other subtracts it. All arithmetic is modulo 65,536. What a desk publishes looks
-random on its own. Added up over the region, the streams cancel and the exact region total remains.
+stream, the other subtracts it. All arithmetic is modulo 65,536. A hidden table looks random on its
+own. Added up over the region, the streams cancel and the exact region total remains.
 
 ```
 <desk origin>/region.json                 id, name, epoch, catalogue hash, desks and their public keys
@@ -188,9 +188,17 @@ as our build does. Then, for each question that at least 30 people answered: the
 share (`of100`), the number of people rounded to the nearest 5 (`people`), and the share of the same
 people who could do it before (`before`). Never by trait.
 
-**What anyone can see.** Region totals per cell. That is fine for data that is already public.
-For data that is not, the desks can agree on noise (`--noise`, set in the roster). Every total is
-then off by about that many people, and the README says what that costs in accuracy.
+**What anyone can see.** Region totals per cell, and what each desk says on its own. That is fine for
+data that is already public. For data that is not:
+
+- A figure about at least 30 people, with its likely range, is safe to show. Nobody can tell from it
+  who said what, unless all of them said the same. It also tells a little about the other desks, so
+  they have to agree.
+- Counts of small groups are not safe. Whoever knows one of the people could find the rest of their
+  answers. So a desk never publishes any, except in its hidden table.
+- The totals can hold small groups, too. Against that, the desks can agree on noise (`--noise`, set in
+  the roster). Every total is then off by about that many people, and no desk gives figures of its own,
+  because those would undo it. The README says what noise costs in accuracy.
 
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and

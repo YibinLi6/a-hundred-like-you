@@ -4,24 +4,27 @@
 import { drawPerson, SCENES, SvgPen } from "../../crowd/draw.js";
 import { el, fill } from "../../ui/dom.js";
 import { FLOOR, giver, picture, taker } from "../../ui/handover.js";
+import { cutOut } from "../../check/js/cut-out.js";
 
-const { windows: NIGHT, walk: ORANGE, kneel: GREEN, stride: LILAC } = SCENES;
-const TOSSING = 8;
+const { windows: NIGHT, walk: ORANGE, kneel: GREEN, stride: LILAC, hands: SCHOOL } = SCENES;
+const TOSSING = 8, GUIDE = 33, ELSEWHERE = 57;
 
 /** A canvas as large as its place, drawn again when the place changes. */
 function canvas(place, draw) {
   const surface = el("canvas"), pen = surface.getContext("2d");
   fill(place, surface);
   let drawn = 0;
-  new ResizeObserver(() => {
+  const paint = () => {
     const width = place.clientWidth, height = place.clientHeight, fine = Math.min(2, devicePixelRatio || 1);
     if (!width || drawn === width * fine) return;
     drawn = width * fine;
     surface.width = Math.round(width * fine);
     surface.height = Math.round(height * fine);
     pen.scale(fine, fine);
-    draw(pen, width, height);
-  }).observe(place);
+    draw(pen, width, height, fine);
+  };
+  paint();
+  new ResizeObserver(paint).observe(place);
 }
 
 /** The same person in the same bed, on two nights. */
@@ -36,11 +39,15 @@ function bed(place, pose, words) {
 /** Always the same irregularity, between 0 and 1, so that people don't stand in ranks. */
 const scatter = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
 
+/** So many people are drawn for a row in the distance. The others in it look like one of these. */
+const DRAWN = 20;
+
 /** As many people as the sentence says, up to the horizon. In front, at the only desk, those from one hospital. */
 function field(place) {
   const says = (fact) => Number(place.closest(".plate").querySelector(`[data-fact="${fact}"]`).textContent.replace(/\D/g, ""));
   const here = says("typical-group-hospital-all-goals"), all = says("typical-group-england-all-goals");
-  canvas(place, (pen, width, height) => {
+  const stamps = el("canvas"), draft = stamps.getContext("2d");
+  canvas(place, (pen, width, height, fine) => {
     const near = Math.min(150, height * .36, width * .25), step = near * .36, ground = height - near * .62, horizon = height * .06 + near * .12;
     // Each row is a little further away, so its people are smaller and there are more of them.
     const rows = [];
@@ -50,10 +57,15 @@ function field(place) {
       left -= count;
     }
     rows.reverse().forEach(({ away, count, gap }, row) => {
-      const y = horizon + (ground - horizon) / away, shift = scatter(row);
+      const y = horizon + (ground - horizon) / away, shift = scatter(row), size = near * .92 / away, looks = Math.min(count, DRAWN);
+      // Each is drawn once, beside the canvas, and then put wherever somebody like that stands.
+      const wide = Math.ceil(size * .7 * fine), tall = Math.ceil(size * 1.3 * fine), feet = Math.floor(tall * .95);
+      stamps.width = wide * looks;
+      stamps.height = tall;
+      for (let i = 0; i < looks; i++) drawPerson(draft, { who: (row * 37 + i * 17) % 100, pose: "stand", x: (i + .5) * wide, y: feet, size: size * fine, colours: ORANGE, quiet: true, edge: true });
       for (let i = 0; i < count; i++) {
-        const who = (row * 37 + i * 17) % 100, x = (i + shift + scatter(row * 100 + i) * .3) * gap;
-        drawPerson(pen, { who, pose: "stand", x, y, size: near * .92 / away, colours: ORANGE, quiet: true, edge: true });
+        const x = (i + shift + scatter(row * 100 + i) * .3) * gap;
+        pen.drawImage(stamps, i % looks * wide, 0, wide, tall, Math.round(x * fine - wide / 2) / fine, Math.round(y * fine - feet) / fine, wide / fine, tall / fine);
       }
     });
     queue(pen, { width, height, here, size: near * 1.12 });
@@ -79,22 +91,47 @@ function queue(pen, { width, height, here, size }) {
   box(x + size * .06, ground - size * .4, desk - size * .12, size * .4 + 4, ORANGE.ink);
 }
 
+/** A hundred people from hospitals of one size. Whoever is blanked out in the public list is cut out of the picture. */
+function photo(place) {
+  const figure = place.closest("figure"), blank = parseInt(figure.querySelector("[data-fact]").textContent, 10);
+  canvas(place, ({ canvas: surface }) => cutOut(surface, [blank], { seed: [...figure.parentElement.children].indexOf(figure) }));
+}
+
 const party = (name, about) => el("p", {}, el("b", { class: "t-label" }, name), " ", about);
 
 /** One guide, three desks, and between them what the guide is allowed to say. */
 function notes(place) {
   const desk = (name, about, words, who) => el("li", {},
     el("blockquote", { class: "t-sub" }, words), taker({ who, colours: GREEN, desk: GREEN.accent }), party(name, about));
-  fill(place, el("div", { class: "from" }, party("The guide", "on this page"), giver({ colours: GREEN })), el("ul", {},
+  fill(place, el("div", { class: "from" }, party("The guide", "on this page"), giver({ who: GUIDE, colours: GREEN })), el("ul", {},
     desk("The evidence desk", "knows the research", "What helps with kneeling after a new knee?", 26),
     desk("The recovery desk", "knows the first weeks at home", "When can someone drive again after a new knee?", 41),
     desk("A hospital's desk", "speaks for one hospital", "How did it go for people operated on at Epsom?", 14)));
+}
+
+/** The other way round: somebody else asks, and our guide sits at the desk. */
+function back(place) {
+  place.querySelector(".who").append(giver({ who: ELSEWHERE, colours: GREEN }));
+  place.querySelector(".desk").before(taker({ who: GUIDE, colours: GREEN, desk: GREEN.accent }));
 }
 
 function home(place) {
   const pen = new SvgPen(424, 420);
   drawPerson(pen, { who: 14, pose: "read", x: 170, y: 416, size: 520, colours: { ...LILAC, seat: "#7B52C2" } });
   fill(place, picture(pen, "chair"));
+}
+
+const PUPILS = [[54, "handUp"], [3, "handUp"], [82, "handHalf"], [62, "handUp"], [36, "handUp"], [30, "handHalf"], [72, "handUp"], [68, "handUp"], [20, "handHalf"], [31, "handUp"], [6, "handUp"], [45, "handHalf"], [86, "handUp"]];
+const TEACHERS = [[65, "paper"], [48, "chat"]];
+
+/** Everybody knows it, and two teachers stand in front. */
+function lesson(place) {
+  canvas(place, (pen, width, height) => {
+    const size = height * .74, step = size * .36, apart = size * .72, side = Math.max(20, width * .0444), last = width - side - size * .27;
+    const stand = (who, pose, x, more) => drawPerson(pen, { who, pose, x, y: height - 3, size, colours: SCHOOL, edge: true, ...more });
+    PUPILS.forEach(([who, pose], i) => { const x = side + (i + .5) * step; if (x < last - apart * 2) stand(who, pose, x); });
+    TEACHERS.forEach(([who, pose], i) => stand(who, pose, last - apart * i, { facing: "left", size: size * 1.2 }));
+  });
 }
 
 const OFF = ["walk", "walkDog", "walkScarf", "walk", "walkStick", "walkDog", "walk"];
@@ -111,7 +148,7 @@ function leaving(place) {
   });
 }
 
-const DRAW = { before: (place) => bed(place, "awake", "Someone sits up in bed, awake."), after: (place) => bed(place, "sleep", "The same person is asleep."), field, notes, home, leaving };
+const DRAW = { before: (place) => bed(place, "awake", "Someone sits up in bed, awake."), after: (place) => bed(place, "sleep", "The same person is asleep."), field, photo, notes, back, home, lesson, leaving };
 
 /** Our other sites, as the list says that pins what they publish. A site without an address stays out. */
 async function links(root) {
@@ -123,14 +160,23 @@ async function links(root) {
   }
 }
 
-/** Draws whatever comes near. */
+/** Draws whatever comes near, one drawing in a frame, and everything that is still missing when the page is printed. */
 export function how(root) {
   links(root).catch((error) => console.error(error));
+  const empty = new Set(root.querySelectorAll("[data-draw]")), near = [];
+  const draw = (place) => { if (empty.delete(place)) DRAW[place.dataset.draw](place); };
+  const next = () => {
+    draw(near.shift());
+    if (near.length) requestAnimationFrame(next);
+  };
   const watch = new IntersectionObserver((seen) => {
+    const waiting = near.length;
     for (const { target, isIntersecting } of seen) if (isIntersecting) {
       watch.unobserve(target);
-      DRAW[target.dataset.draw](target);
+      near.push(target);
     }
+    if (!waiting && near.length) requestAnimationFrame(next);
   }, { rootMargin: "60% 0%" });
-  for (const place of root.querySelectorAll("[data-draw]")) watch.observe(place);
+  for (const place of empty) watch.observe(place);
+  addEventListener("beforeprint", () => empty.forEach(draw));
 }

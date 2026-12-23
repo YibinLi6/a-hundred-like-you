@@ -1,0 +1,167 @@
+// The answer: what somebody reads in the first look, what is one tap away, and what stands below.
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { boxes, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { goTo } from "../helpers/looks.mjs";
+import { catalogue, facts, visitWith } from "../helpers/visits.mjs";
+import { answered } from "./walk.mjs";
+
+const KNEELING = { scene: "answer", question: "knee-kneel" };
+const EXAMPLE = { kept: visitWith(["knee-kneel", "knee-night"], { taps: { sex: "woman", disability: "yes" } }), place: KNEELING };
+const value = (id) => facts[id].value;
+
+/** The lines about everybody who is not in the big number. */
+const others = (page) => page.locator("#answer .others > span").allInnerTexts();
+const pain = (page) => page.locator("#answer .pain");
+/** What the picture of the pain says once its tables are here. */
+const painTold = (page) => page.locator("#pain:not([hidden]) .whom:not(:empty)").waitFor();
+
+export function answer(world) {
+  test("the first look says what became of all hundred, how the pain went, and how sure it is", async (t) => {
+    const page = await openPage(t, world.sites, EXAMPLE);
+    await answered(page);
+    assert.equal(await titleOf(page), `${value("example")} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. `
+      + `${value("example-next")} more could, but with more difficulty. ${value("example-last")} could not. Some people never try.`);
+    assert.equal(value("example") + value("example-next") + value("example-last"), 100);
+    assert.equal(await textOf(page, "#answer .pain"), `And the pain? ${facts["knee-pain-less"].text} had less than before.`);
+    const info = await textOf(page, "#answer .info");
+    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. One in four who had the operation is counted. How sure is this?`), info);
+    assert.ok(Math.abs(value("counted-share") - 25) < 2, "one in four is no longer true");
+
+    const [first] = await boxes(page, "#answer .stand");
+    for (const part of [".switch", ".next", ".pain", ".info"]) for (const { top, bottom } of await boxes(page, `#answer ${part}`)) assert.ok(top >= 0 && bottom <= first.bottom, `${part} is not in the first look`);
+    // A screen reader gets it as sentences.
+    assert.match(await page.locator("#answer > .ears").textContent(), new RegExp(`^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example-next")} more could, .+ ${value("example-last")} could not\\.$`));
+
+    await page.getByRole("button", { name: /^Everyone/ }).click();
+    assert.deepEqual(await others(page), [`${value("knee-kneel-next")} more could, but with more difficulty.`, `${value("knee-kneel-last")} could not. Some people never try.`]);
+  });
+
+  test("below, the levels add up to the same numbers, and it says how many found it easier than before", async (t) => {
+    const page = await openPage(t, world.sites, EXAMPLE);
+    await answered(page);
+    const rows = (await page.locator("#levels li b").allInnerTexts()).map(Number);
+    assert.deepEqual([rows[0], rows[1] + rows[2], rows[3] + rows[4]], [value("example-last"), value("example-next"), value("example")]);
+    assert.match(await textOf(page, "#levels"), new RegExp(`${facts["example-easier"].text} found it easier than before the operation\\. For ${100 - value("example-easier")} it was the same\\.$`));
+    const sure = await textOf(page, "#limits");
+    for (const words of ["This is about chance only, not about who answered.", "About one in four who had the operation are counted.", `Under 60 it was ${facts["example-under-60"].text}, and at 80 or over ${facts["example-80-or-over"].text}.`]) assert.ok(sure.includes(words), words);
+    assert.match(await textOf(page, "#help"), /^What might help\? Some people never try\. In a study of 122 people/);
+  });
+
+  test("one tap turns the hundred to the pain, one more to people with the same pain, and one leads back", async (t) => {
+    const page = await openPage(t, world.sites, EXAMPLE);
+    await answered(page);
+    await pain(page).getByRole("button").click();
+    await painTold(page);
+    assert.equal(await titleOf(page), `${value("knee-pain-less")} of 100 people had less pain than before the operation, about six months after a new knee. `
+      + `For ${value("knee-pain-same")} it was the same, and ${value("knee-pain-more")} had more pain. ${value("knee-pain-everyone")} had no pain or only very mild pain in the knee.`);
+    assert.equal(await textOf(page, "#pain .whom"), `Counted from ${facts["knee-pain-both"].text} people who said before and after how bad the pain was.`);
+
+    await page.getByRole("button", { name: "Severe", exact: true }).click();
+    await page.locator('#pain .whom [data-trait="now"]').waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.trait), "now");
+    const [mine] = /^\d+ of 100 people like you had less pain than before the operation/.exec(await titleOf(page));
+    assert.ok(parseInt(mine) > value("knee-pain-less"), mine);
+    assert.ok((await textOf(page, "#pain .info")).includes(`Everyone: ${facts["knee-pain-less"].text} had less pain than before the operation.`));
+    assert.equal(await page.locator("#pain .degrees").isVisible(), false);
+
+    await page.getByRole("button", { name: "Back to kneeling" }).click();
+    await scene(page, "answer");
+    await answered(page);
+    assert.match(await titleOf(page), new RegExp(`^${value("example")} of 100`));
+    assert.equal(await textOf(page, "#answer .pain"), `And the pain? ${parseInt(mine)} of 100 had less than before.`);
+    await page.reload();
+    await answered(page);
+    await page.waitForFunction(([less]) => document.querySelector("#answer .pain").innerText.includes(less), [`${parseInt(mine)} of 100`]);
+  });
+
+  test("every goal has its line about the pain, but for those who have none there is nothing to say", async (t) => {
+    for (const joint of ["knee", "hip"]) {
+      const asked = catalogue.questions.filter((question) => question.joint === joint && question.id !== `${joint}-pain`), ids = asked.map(({ id }) => id);
+      const kept = visitWith(ids.slice(0, 6));
+      kept.visit.taps = visitWith(ids).visit.taps;
+      const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" } });
+      for (const { id, kind } of asked) {
+        await goTo(page, { scene: "answer", question: id });
+        await answered(page);
+        if (kind !== "worry") await page.waitForFunction(() => /^And the pain\?\s+8\d of 100 had less than before\.$/.test(document.querySelector("#answer .pain").innerText.trim()));
+        else assert.equal(await pain(page).isVisible(), false, id);
+        assert.equal(await page.locator("#answer .aside").count(), id === "knee-kneel" ? 1 : 0, id);
+        // With the big number, those behind it, and nobody twice: a hundred.
+        const counts = [await textOf(page, "#answer .figure"), ...await others(page)].map((line) => (/fewer than/i.test(line) ? 0 : /more than/i.test(line) ? 100 : Number(/\d+/.exec(line)[0])));
+        assert.equal(counts.reduce((a, b) => a + b), 100, `${id}: ${counts}`);
+      }
+    }
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-pain", "knee-kneel"]), place: { scene: "answer", question: "knee-pain" } });
+    await answered(page);
+    assert.equal(await pain(page).isVisible(), false, "the answer about pain has a line about pain");
+    await goTo(page, { ...KNEELING, view: "pain" });
+    await painTold(page);
+    await page.locator('#pain .whom [data-trait="now"]').click();
+    await page.locator("#pain dialog.tries").getByRole("button", { name: "No pain", exact: true }).click();
+    await page.getByRole("button", { name: "Back to kneeling" }).click();
+    await answered(page);
+    assert.equal(await pain(page).isVisible(), false);
+  });
+
+  test("when people like the visitor did much the same as everyone, a sentence says so and there is nothing to switch", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["hip-stand"], { start: 1, taps: { sex: "man", disability: "no" } }), place: { scene: "answer", question: "hip-stand" } });
+    await answered(page);
+    assert.equal(await textOf(page, "#answer .close"), `Much the same as for everyone: ${facts["hip-stand-everyone"].text}.`);
+    assert.equal(await page.locator("#answer .switch").isVisible(), false);
+    assert.equal(await page.locator("#answer .next button").isVisible(), true);
+  });
+
+  test("on a phone something of the next step can be seen, so nobody takes the switch for the end", async (t) => {
+    const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844 });
+    await answered(page);
+    for (const [width, height] of [[390, 844], [360, 740], [412, 785], [430, 932]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(150);
+      const [[next], [bar], [people]] = await Promise.all(["#answer .next .btn", "#guide", "#answer .stand"].map((part) => boxes(page, part)));
+      assert.ok(bar.top - next.top >= 14, `${width}x${height}: ${Math.round(bar.top - next.top)} pixels of the next step`);
+      assert.ok(people.height >= 130, `${width}x${height}: people have ${people.height} pixels`);
+      await page.locator("#answer .next .btn").click({ trial: true });
+    }
+  });
+
+  test("the desks are added up before the visitor's eyes, true to the last person, and only the first time in full", async (t) => {
+    const watch = (page) => page.addInitScript(() => {
+      window.told = [];
+      const look = () => {
+        const sum = document.querySelector("#answer.asking .adding");
+        if (!sum) return;
+        const text = sum.innerText.replace(/\s+/g, " ").trim();
+        if (text && window.told.at(-1)?.text !== text) window.told.push({ text, at: performance.now() });
+      };
+      addEventListener("DOMContentLoaded", () => new MutationObserver(look).observe(document.querySelector("#answer"), { subtree: true, childList: true, characterData: true, attributes: true }));
+    });
+    const number = (text) => Number(text.replaceAll(",", ""));
+    /** The people of each region and the sums below them, as they were shown, and how long all of it took. */
+    const read = async (page) => {
+      const told = await page.evaluate(() => window.told.splice(0));
+      const steps = told.map(({ text }) => /^Adding up 256 hospital desks, region by region: (.+), ([\d,]+)\. ([\d,]+) people like you so far$/.exec(text)).filter(Boolean);
+      const from = told.findIndex(({ text }) => / so far$/.test(text));
+      return { told, steps: steps.map(([, region, people, sum]) => ({ region, people: number(people), sum: number(sum) })), end: told.at(-1).text, time: told.at(-1).at - told[from]?.at };
+    };
+    const page = await openPage(t, world.sites, { ...EXAMPLE, still: false, before: watch });
+    await answered(page);
+    const { steps, end, time } = await read(page);
+    assert.equal(new Set(steps.map(({ region }) => region)).size, 9);
+    steps.reduce((sum, step) => { assert.equal(sum + step.people, step.sum, step.region); return step.sum; }, 0);
+    assert.equal(steps.at(-1).sum, value("example-people"));
+    assert.equal(end, `One hospital alone has about ${Math.round(value("example-people") / value("desks"))} people like you. Too few. Together ${facts["example-people"].text}.`);
+    assert.ok(time <= 1500, `the sum ran for ${Math.round(time)} ms`);
+
+    await page.locator("#answer .next button").click();
+    await answered(page);
+    const second = await read(page);
+    assert.ok(second.steps.length > 0 && second.time < 800, `the second sum ran for ${Math.round(second.time)} ms`);
+    assert.ok(!/Too few/.test(second.end), second.end);
+
+    const quiet = await openPage(t, world.sites, { ...EXAMPLE, before: watch });
+    await answered(quiet);
+    assert.deepEqual((await read(quiet)).steps, []);
+  });
+}

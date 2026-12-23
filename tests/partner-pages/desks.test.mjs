@@ -61,7 +61,7 @@ function readDesk(document, text, texts) {
     questions, missing, words: text(copy), everyWord: text(document.body), title: document.title, h1: text(document.querySelector("h1")), label: text(document.querySelector(".who .t-label")),
     first: text(document.body.querySelector(":scope > :not(.skip)")?.firstElementChild), robots: document.querySelector("meta[name=robots]")?.content,
     limits: texts(document, ".limits li"), unseen: document.querySelector(".limits li a").getAttribute("href"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
-    lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"),
+    lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"), open: [...document.querySelectorAll('.ways a[href$=".json"]')].map((a) => a.getAttribute("href")),
     ownDesk: { words: texts(document, ".own-desk p, .own-desk figcaption"), drawn: { ...document.querySelector(".own-desk .hundred").dataset }, early: document.querySelector(".own-desk").matches(":has(~ .joint)") },
     tell: [...document.querySelectorAll(".tell")].map((node) => ({ words: text(node), goesTo: node.querySelector("a").getAttribute("href"), asks: node.querySelector("a").dataset.epoch })),
   };
@@ -226,6 +226,16 @@ test("usual.json, which the main page reads, says the same as the page of every 
       assert.ok(notes[1].startsWith(sentence), `${code} ${id}: ${notes[1]}\n${sentence}`);
     }
   }
+});
+
+test("a desk leads to all that anyone can read in its folder, and to nothing that it doesn't have", when, () => {
+  const kinds = new Set();
+  for (const { code, own, usual, page } of desks) {
+    const has = (figures) => Object.keys(figures).length > 0, there = [has(own) && "own.json", "desk.json", has(usual.figures) && "usual.json"].filter(Boolean);
+    assert.deepEqual(page.open, there, code);
+    kinds.add(there.length);
+  }
+  assert.deepEqual([...kinds].toSorted(), [1, 2, 3], "some desks have no figures, and of some we can't say what is usual");
 });
 
 // "30 of 100 could kneel down" sounds as if the other 70 could not.
