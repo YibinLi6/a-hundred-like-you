@@ -15,7 +15,7 @@
 .numbers { --ground: #1C2A5E; --ink: #FFE9B0; }
 .nights { display: grid; grid-template-columns: 1fr 1fr; margin: 4rem calc(-1 * var(--side)) 0; }
 .nights figure { display: grid; align-content: space-between; min-height: 30rem; padding: 1.75rem var(--side) 0; }
-.nights figure:first-child { background: #14204A; }
+@media screen { .nights figure:first-child { background: #14204A; } }
 .nights .bed { width: 100%; max-width: 40rem; height: auto; }
 
 .desks { --ground: #F59A23; --ink: #1D1B2E; }

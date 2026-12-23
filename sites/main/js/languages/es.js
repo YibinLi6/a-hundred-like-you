@@ -50,7 +50,7 @@ export default {
 
   helpNow: "Si alguien está en peligro ahora mismo, llame al 999 (fuera del Reino Unido, a su número de emergencias), o al 111 si no está seguro. Si necesita hablar con alguien, llame a Samaritans, 116 123, gratis, de día y de noche.",
   whatThisIs: "Esta página muestra cómo les fue a personas de Inglaterra que recibieron una cadera o una rodilla nueva. Dígame qué quiere volver a poder hacer y vea cuántas de 100 personas como usted podían hacerlo.",
-  whereFrom: "El NHS de Inglaterra hizo las mismas preguntas antes de la primera prótesis de cadera o de rodilla y unos seis meses después. NHS England publica las respuestas sin nombres, y esta página las cuenta: operaciones de abril de 2022 a marzo de 2024.",
+  whereFrom: "El NHS de Inglaterra hizo las mismas preguntas antes de la primera prótesis de cadera o de rodilla y unos seis meses después. NHS England publica las respuestas sin nombres, y esta página las cuenta: operaciones de abril de 2022 a marzo de 2025.",
   whoseIsIt: "Esta es una página independiente: no la gestiona el NHS, y ningún hospital la ha revisado. Cuenta las respuestas que los pacientes dieron al NHS.",
   whoAmI: "Soy una IA, no una persona ni un médico. Puedo mostrarle cómo les fue a otras personas y ayudarle a escribir las preguntas para su cirujano.",
   whoSees: "Lo que usted toca se queda en esta página. Lo que escribe va a la IA que le responde, y le pregunto antes de enviar algo a otro sitio web.",

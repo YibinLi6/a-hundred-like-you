@@ -1,5 +1,6 @@
 // Writes the page of a region: its desks on a map, what they say when they are added up, and the
-// list by name. The list says how many people answered, and it is never sorted by anything but names.
+// list by name. The list says how many people the records hold, and it is never sorted by anything
+// but names.
 
 import { answerFrom } from "../../../../../kit/lib/answer.js";
 import { addUp, toCounts } from "../../../../../kit/lib/hide.js";

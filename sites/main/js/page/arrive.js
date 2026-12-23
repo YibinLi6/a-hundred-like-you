@@ -5,7 +5,7 @@ const WITHOUT_AI = "No AI is on. The page looks for words it knows, and what you
 
 /**
  * `act(fn)` calls fn with the page as soon as the rest of it has loaded.
- * Returns { section, stand, readBy(ai), again(visited), trouble(text, { again }) }.
+ * Returns { section, stand, readBy(ai), trouble(text, { again }) }.
  */
 export function arrive(act) {
   const section = document.getElementById("arrive");
@@ -37,9 +37,6 @@ export function arrive(act) {
     }));
   }
   const help = document.getElementById("say-help"), withAi = help.textContent;
-  const examples = document.getElementById("examples-strip"), again = document.getElementById("again");
-  document.getElementById("go-on").addEventListener("click", () => act((page) => page.places.go({ scene: "heard" })));
-  document.getElementById("start-again").addEventListener("click", () => act((page) => page.startAgain()));
 
   return {
     section,
@@ -47,11 +44,6 @@ export function arrive(act) {
     /** Who reads what is typed: an AI, or only this page. */
     readBy(ai) {
       help.textContent = ai ? withAi : WITHOUT_AI;
-    },
-    /** Someone who comes back in the same tab can go on where they were. */
-    again(visited) {
-      again.hidden = !visited;
-      examples.hidden = visited;
     },
     /** What went wrong while loading, in one sentence, or "" when it is over. */
     trouble(text, { again = false } = {}) {

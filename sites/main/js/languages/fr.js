@@ -50,7 +50,7 @@ export default {
 
   helpNow: "Si quelqu'un est en danger en ce moment, appelez le 999 (hors du Royaume-Uni, votre numéro d'urgence), ou le 111 si vous n'êtes pas sûr. Si vous avez besoin de parler à quelqu'un, appelez les Samaritans au 116 123, gratuitement, jour et nuit.",
   whatThisIs: "Cette page montre comment cela s'est passé pour des personnes en Angleterre qui ont reçu une nouvelle hanche ou un nouveau genou. Dites-moi ce que vous voulez pouvoir refaire, et voyez combien de personnes sur 100 comme vous y arrivaient.",
-  whereFrom: "En Angleterre, le NHS a posé les mêmes questions avant une première prothèse de hanche ou de genou et environ six mois après. NHS England publie les réponses sans les noms, et cette page les compte : opérations d'avril 2022 à mars 2024.",
+  whereFrom: "En Angleterre, le NHS a posé les mêmes questions avant une première prothèse de hanche ou de genou et environ six mois après. NHS England publie les réponses sans les noms, et cette page les compte : opérations d'avril 2022 à mars 2025.",
   whoseIsIt: "C'est une page indépendante : le NHS ne la gère pas, et aucun hôpital ne l'a vérifiée. Elle compte les réponses que des patients ont données au NHS.",
   whoAmI: "Je suis une IA, pas une personne ni un médecin. Je peux vous montrer comment cela s'est passé pour d'autres et vous aider à écrire les questions pour votre chirurgien.",
   whoSees: "Ce que vous touchez reste sur cette page. Ce que vous écrivez va à l'IA qui vous répond, et je vous demande avant d'envoyer quoi que ce soit à un autre site.",

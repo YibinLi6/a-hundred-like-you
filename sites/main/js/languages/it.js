@@ -50,7 +50,7 @@ export default {
 
   helpNow: "Se qualcuno è in pericolo adesso, chiami il 999 (fuori dal Regno Unito, il suo numero di emergenza), o il 111 se non è sicuro. Se ha bisogno di parlare con qualcuno, chiami i Samaritans al 116 123, gratis, giorno e notte.",
   whatThisIs: "Questa pagina mostra com'è andata a persone in Inghilterra che hanno ricevuto un'anca o un ginocchio nuovo. Mi dica che cosa vuole poter fare di nuovo, e veda quante persone su 100 come lei ci riuscivano.",
-  whereFrom: "In Inghilterra il NHS ha fatto le stesse domande prima di una prima protesi d'anca o di ginocchio e circa sei mesi dopo. NHS England pubblica le risposte senza nomi, e questa pagina le conta: operazioni da aprile 2022 a marzo 2024.",
+  whereFrom: "In Inghilterra il NHS ha fatto le stesse domande prima di una prima protesi d'anca o di ginocchio e circa sei mesi dopo. NHS England pubblica le risposte senza nomi, e questa pagina le conta: operazioni da aprile 2022 a marzo 2025.",
   whoseIsIt: "Questa è una pagina indipendente: non la gestisce il NHS, e nessun ospedale l'ha controllata. Conta le risposte che i pazienti hanno dato al NHS.",
   whoAmI: "Sono un'IA, non una persona né un medico. Posso mostrarle com'è andata ad altri e aiutarla a scrivere le domande per il suo chirurgo.",
   whoSees: "Quello che tocca resta in questa pagina. Quello che scrive va all'IA che le risponde, e le chiedo prima di mandare qualcosa a un altro sito.",

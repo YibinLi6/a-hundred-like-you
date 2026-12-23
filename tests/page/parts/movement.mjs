@@ -3,7 +3,11 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { openPage } from "../helpers/window.mjs";
+import { visitWith } from "../helpers/visits.mjs";
+import { boxes, openPage, titleOf } from "../helpers/window.mjs";
+import { answered } from "./walk.mjs";
+
+const EXAMPLE = { kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }), place: { scene: "answer", question: "knee-kneel" } };
 
 /** Remembers when the crowd paints. It begins every picture with its ground. */
 const watchPaints = (page) => page.addInitScript(() => {
@@ -24,6 +28,19 @@ const movements = (page) => page.evaluate(() => {
   }
   return spans;
 });
+
+/** How much of the crowd's picture is light. Those who do it wear light colours, the others are dark. */
+const lightIn = (page) => page.evaluate(() => {
+  const people = document.querySelector("#stage canvas"), copy = new OffscreenCanvas(people.width, people.height).getContext("2d");
+  copy.drawImage(people, 0, 0);
+  const dots = copy.getImageData(0, 0, people.width, people.height).data;
+  let light = 0;
+  for (let i = 0; i < dots.length; i += 4) if (dots[i] > 200) light += 1;
+  return light;
+});
+
+/** Waits until nobody has moved for a second. */
+const untilStill = (page) => page.waitForFunction(() => window.paints.length > 0 && performance.now() - window.paints.at(-1) > 1000);
 
 export function movement(world) {
   test("people come in within five seconds, then stand still until somebody does something", async (t) => {
@@ -48,6 +65,57 @@ export function movement(world) {
     await page.mouse.click(700, 60);
     await page.waitForTimeout(7000);
     assert.deepEqual(await movements(page), []);
+  });
+
+  // A key or a tap starts a frame in which nobody moves, and the new picture must not get lost in it.
+  test("with less movement asked for, the crowd still shows what the number says", async (t) => {
+    const page = await openPage(t, world.sites, EXAMPLE);
+    await answered(page);
+    const everyone = page.locator("#answer .switch button").last(), mine = page.locator("#answer .switch button").first();
+    const settledLight = async () => { await page.waitForTimeout(500); return lightIn(page); };
+    const few = await settledLight();
+    await everyone.focus();
+    await page.keyboard.press("Enter");
+    const many = await settledLight();
+    assert.ok(few > 0 && many > 1.5 * few, `${few} light points for the smaller number, ${many} for the larger one`);
+    await mine.click();
+    assert.equal(await settledLight(), few);
+    await everyone.click();
+    assert.equal(await settledLight(), many);
+  });
+
+  test("with less movement asked for, people like the visitor step forward all the same", async (t) => {
+    const kept = visitWith(["knee-kneel"]);
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { kept, place: { scene: "about", question: "knee-kneel" } });
+    const answer = page.getByRole("button", { name: "No, not at all" });
+    await answer.waitFor();
+    await page.waitForTimeout(500);
+    const nobody = await lightIn(page);
+    await answer.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(400);
+    assert.ok(await lightIn(page) > nobody + 1000, "nobody has stepped forward");
+  });
+
+  test("whoever switches between people like them and everyone need not wait, and nothing else moves", async (t) => {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height, still: false, before: watchPaints });
+      await answered(page);
+      await untilStill(page);
+      const places = () => Promise.all(["#answer .switch", "#answer .stand"].map((part) => boxes(page, part)));
+      const before = await places(), title = await titleOf(page);
+      for (const button of [page.locator("#answer .switch button").last(), page.locator("#answer .switch button").first()]) {
+        await page.evaluate(() => { window.paints.length = 0; });
+        await button.click();
+        await untilStill(page);
+        const [{ from, to }] = await movements(page);
+        assert.ok(to - from <= 3000, `they moved for ${Math.round(to - from)} ms at ${width} by ${height}`);
+        assert.deepEqual(await places(), before);
+      }
+      assert.equal(await titleOf(page), title);
+      await page.close();
+    }
   });
 
   test("the line that says who is working stops moving too", async (t) => {

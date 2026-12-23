@@ -1,15 +1,13 @@
 // Where the visitor is, and how they get from one place to another. A place is
-// { scene, view?, question?, round?, ask?, refs? }: one of the five scenes of a visit, or a view that
-// belongs to one (the pictures, the visitor's words while an AI reads them, what a desk sent back).
+// { scene, view?, question?, round?, ask?, refs?, everyone? }: one of the five scenes of a visit, or a
+// view that belongs to one (the pictures, the visitor's words while an AI reads them, what a desk sent
+// back). `everyone` marks an answer that can't be about people like the visitor yet.
 //
 // Every place is a step in the browser's history. The address names the scene only, so nobody who
 // looks at the history can tell what somebody was asking about. `part` is a part of a scene further
 // down the page, by its id.
 
 import { calm } from "../../ui/dom.js";
-
-/** So long after a step a second click counts as part of the first, in milliseconds. */
-const TWICE = 450;
 
 const sectionOf = ({ scene, view }) => view || scene;
 const same = (a, b) => sectionOf(a) === sectionOf(b) && a.part === b.part && a.question === b.question && a.round === b.round && a.ask === b.ask && String(a.refs) === String(b.refs);
@@ -24,7 +22,6 @@ export class Places {
   #onGo;
   #now = null;
   #going = false;
-  #since = 0;
 
   /**
    * scenes   { name: { section, title, show(place), leave?() } }
@@ -35,19 +32,14 @@ export class Places {
   constructor({ visit, scenes, fit, named, onGo }) {
     this.#visit = visit;
     this.#scenes = scenes;
-    this.#fit = fit;
+    // A tab can remember a place from an earlier version of this page that is gone.
+    this.#fit = (place) => (scenes[sectionOf(place)] ? fit(place) : { scene: "arrive" });
     this.#named = named;
     this.#onGo = onGo;
     addEventListener("popstate", ({ state }) => {
       if (state?.place) this.#show(this.#fit(state.place));
       else setTimeout(() => this.#open()); // after the browser has moved the focus in its own way
     });
-    // Many people click twice. The second click must not press what the new place shows there.
-    addEventListener("click", (event) => {
-      if (performance.now() - this.#since > TWICE || (event.detail < 2 && event.pointerType !== "touch")) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }, { capture: true });
     // The guide can move the visit too. Then the page goes after it.
     visit.on("change", ({ what }) => {
       if (what === "scene" && !this.#going && this.#now) this.go({ scene: visit.scene, question: visit.question ?? undefined });
@@ -85,7 +77,6 @@ export class Places {
     const scene = this.#scenes[sectionOf(place)];
     const old = before && this.#scenes[sectionOf(before)];
     this.#now = place;
-    this.#since = performance.now();
     if (old !== scene) old?.leave?.();
     for (const { section } of Object.values(this.#scenes)) section.hidden = section !== scene.section;
     this.#going = true;

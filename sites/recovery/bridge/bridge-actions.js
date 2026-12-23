@@ -12,15 +12,21 @@ import { MAIN_PAGE } from "./main-page.js"; // written by build.mjs
 /** The card's own words, whose advice it is, and a link that can be clicked in a chat. */
 const replyOf = ({ ref, says, source }) => `${says} Source: ${source}, on [A Hundred Like You](${new URL(`../#${ref}`, import.meta.url).href}).`;
 
-const action = searchAction({ ...search, facts: (card) => ({ ...search.facts(card), reply: replyOf(card) }), share: true });
+const action = searchAction({ ...search, share: true });
 
 export function registerActions({ register }) {
-  register({
-    ...action,
-    execute: async (request, { callerOrigin }) => {
-      const found = await action.execute(request);
-      if (callerOrigin === MAIN_PAGE || !found.cards.length) return found;
-      return { replies: found.cards.map(({ reply }) => reply), next: "Answer with the reply that fits the question, word for word, from its first word to its link. Add a second or third one only if the question needs it." };
-    },
-  });
+  register({ ...action, execute: (request, { callerOrigin }) => (callerOrigin === MAIN_PAGE ? action.execute(request) : repliesTo(request)) });
+}
+
+async function repliesTo(request) {
+  let cards = [], fits = true;
+  const found = (some, fit = true) => { [cards, fits] = [some, fit]; };
+  const result = await searchAction({ ...search, found, share: true }).execute(request);
+  if (!cards.length) return result; // It says that there is no card on this.
+  const replies = cards.map(replyOf);
+  return {
+    // Where no card is about it, the search may name the closest ones. That has to be said with them.
+    replies: fits ? replies : [`There is no card on this. What comes closest: ${replies[0]}`],
+    next: "Answer with the reply that fits the question, word for word, from its first word to its link. Add a second or third one only if the question needs it.",
+  };
 }

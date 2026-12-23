@@ -5,13 +5,20 @@
 // colours from the crowd's world.
 
 import { Crowd } from "../../crowd/crowd.js";
+import { calm } from "../../ui/dom.js";
 
 /** People do not move up any further than to a stage of this height, in pixels. */
 const LOWEST = 88;
+/** So far a person or a tool may stick out of that place at its sides, in pixels. */
+const ELBOWS = 20;
 /** Whoever does one of these has done something on the page. */
 const DEEDS = ["pointerdown", "keydown", "wheel", "touchmove"];
 /** So long after a deed the crowd may still plan a gesture for it, in milliseconds. */
 const AT_ONCE = 250;
+/** How long the last picture takes to fade when other people stand in the same places, in milliseconds. */
+const FADE = 450;
+/** The crowd lets one begin after the other. When a number changes, no more than this many wait for each other. */
+const IN_A_ROW = 6;
 
 export class Stage {
   #element;
@@ -21,6 +28,8 @@ export class Stage {
   #world = null; // the id of the question whose world it is, null for the first scene
   #cast = null; // "woman" or "man" while all hundred are that, null for everyone
   #forward = null; // { like, sex } while some people stand in front of the others
+  #room = null; // where they may stand on their canvas: { top, height, width } in pixels
+  #counted = null; // how many show that they do it, null as long as nobody shows anything
 
   /** `element` is hidden at first, so that people do not come in before they know where to stand. */
   constructor(element, { bar }) {
@@ -39,6 +48,23 @@ export class Stage {
     }
     this.#watch = new ResizeObserver(() => this.fit());
     for (const part of [document.body, bar]) this.#watch.observe(part);
+    let picture = null;
+    addEventListener("beforeprint", () => { picture = this.#picture(); });
+    addEventListener("afterprint", () => picture?.remove());
+  }
+
+  /** On paper people stand between the words as a picture, just as they are now. */
+  #picture() {
+    if (this.#element.hidden || !this.#room) return null;
+    const people = this.#element.querySelector("canvas"), dots = people.width / this.#room.width;
+    const copy = new OffscreenCanvas(people.width, Math.round(this.#room.height * dots));
+    copy.getContext("2d").drawImage(people, 0, -Math.round(this.#room.top * dots));
+    // Chrome prints a canvas a little too small, unless it holds a finished picture.
+    const picture = document.createElement("canvas");
+    Object.assign(picture, { width: copy.width, height: copy.height });
+    picture.getContext("bitmaprenderer").transferFromImageBitmap(copy.transferToImageBitmap());
+    this.#stand.append(picture);
+    return picture;
   }
 
   /** Everybody stands about in the first scene. */
@@ -55,8 +81,9 @@ export class Stage {
   /** Changes the crowd's world, and the colours of the page with it. */
   #enter(name, options) {
     this.crowd.scene(name, options);
+    this.#remind();
     this.#world = options?.question ?? null;
-    this.#forward = null;
+    this.#forward = this.#counted = null;
     const root = document.documentElement.style;
     for (const [key, colour] of Object.entries(this.crowd.palette)) root.setProperty(`--${key}`, colour);
     document.querySelector('meta[name="theme-color"]').content = this.crowd.palette.ground;
@@ -67,6 +94,7 @@ export class Stage {
     this.#forward = { like, sex };
     this.#cast = null;
     this.crowd.among({ like, sex });
+    this.#remind();
   }
 
   /**
@@ -86,11 +114,51 @@ export class Stage {
     return this.crowd.gather();
   }
 
-  /** `counted` of the hundred do it. With `sex` all of them are women or men, as those who were counted. */
+  /**
+   * `counted` of the hundred do it. With `sex` all of them are women or men, as those who were counted.
+   *
+   * Nobody walks in for that. When it takes other people, or when the words leave another place for the
+   * second number than for the first, they are there at once, just as those before them stood, and the last
+   * picture fades. Then only those move who make the difference, so that somebody can switch to and fro.
+   */
   show({ counted, sex = null }) {
-    if (sex !== this.#cast) this.crowd.among({ like: 100, sex });
+    const last = this.#counted, room = this.#room, others = sex !== this.#cast;
+    this.fit();
+    const elsewhere = last !== null && Object.keys(room).some((side) => Math.abs(room[side] - this.#room[side]) >= 1);
+    const change = (others || elsewhere) && !calm();
+    if (change) this.#fade();
+    if (others) this.crowd.among({ like: 100, sex });
+    if (change) {
+      if (last === null) this.crowd.known(1);
+      else this.crowd.show({ counted: last });
+      this.crowd.finish();
+    }
     this.#cast = sex;
+    this.#counted = counted;
+    if (last !== null) for (let n = last + IN_A_ROW; n < counted; n += IN_A_ROW) this.crowd.show({ counted: n });
     this.crowd.show({ counted });
+    this.#remind();
+  }
+
+  /**
+   * While a frame is on its way in which nobody moves, the crowd forgets that there is something new to
+   * paint. Then somebody who asked for less movement would go on seeing the old picture. So it hears it
+   * again when that frame is over.
+   */
+  #remind() {
+    requestAnimationFrame(() => this.crowd.point(null));
+  }
+
+  /** What there is to see now stays in front of whatever comes, and fades. */
+  #fade() {
+    const people = this.#element.querySelector("canvas"), last = document.createElement("canvas");
+    Object.assign(last, { width: people.width, height: people.height });
+    last.style.cssText = people.style.cssText;
+    last.setAttribute("aria-hidden", "true");
+    last.getContext("2d").drawImage(people, 0, 0);
+    this.#element.append(last);
+    const away = () => last.remove();
+    last.animate({ opacity: [1, 0] }, { duration: FADE, easing: "ease-in-out", fill: "forwards" }).finished.then(away, away);
   }
 
   /** The place where people may stand from now on. Without one the crowd is away for a while. */
@@ -107,13 +175,19 @@ export class Stage {
     if (!this.#stand?.isConnected) return;
     const { left, right, top, bottom: end } = this.#stand.getBoundingClientRect();
     if (end - top < 1) return;
-    // Where the bar begins when nobody has scrolled. A place further down is the whole height for people.
-    const bar = innerHeight - this.#bar.offsetHeight - scrollY;
+    // Where the bar begins when nobody has scrolled. A place further down is the whole height for people,
+    // and so it is where the bar does not stay in sight.
+    const bar = getComputedStyle(this.#bar).position === "static" ? end : innerHeight - this.#bar.offsetHeight - scrollY;
     const bottom = top < bar ? Math.min(end, Math.max(bar, top + LOWEST)) : end;
     const { offsetWidth: width, offsetHeight: height } = this.#element;
     // A scene may let the crowd go on below the edge by a share of its place, to cut the front row off.
     const cut = Number(getComputedStyle(this.#stand).getPropertyValue("--cut")) || 0;
     this.#element.style.top = `${Math.round(bottom + scrollY - height)}px`;
-    this.crowd.area({ top: Math.round(height - (bottom - top)), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)) });
+    // Whoever comes in does not walk across words that stand beside that place.
+    const words = [width - right, left].map((side) => Math.max(0, Math.round(side) - ELBOWS));
+    this.#element.style.clipPath = words.some(Boolean) ? `inset(0 ${words[0]}px 0 ${words[1]}px)` : "";
+    this.#room = { top: height - (bottom - top), height: bottom - top, width };
+    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)) });
+    this.#remind();
   }
 }

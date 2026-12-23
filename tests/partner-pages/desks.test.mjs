@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { leavesOut } from "../../kit/lib/catalogue.js";
+import { sayChance } from "../../shared/count/say-chance.js";
 import { besideChance } from "../../sites/desk/js/page/build/chance.mjs";
 import { countAgain, operatedAgain } from "./helpers/count-again.mjs";
 import { buildSites, folderOf, NEEDS_DATA, openBrowser, PATIENCE, readAll, readBuilt, readPage, readSources } from "./helpers/sites.mjs";
@@ -38,8 +39,8 @@ async function open() {
   for (const region of sources.regions) {
     const here = sources.desks.filter((desk) => desk.region === region), folders = here.map(({ code }) => code.toLowerCase());
     const pages = await readAll(browser, await Promise.all(folders.map((folder) => readPage(folderOf(region), folder, "index.html"))), readDesk);
-    const own = await Promise.all(folders.map((folder) => readBuilt(folderOf(region), folder, "own.json")));
-    desks.push(...here.map((desk, i) => ({ ...desk, page: pages[i], own: own[i].figures })));
+    const [own, usual] = await Promise.all(["own.json", "usual.json"].map((file) => Promise.all(folders.map((folder) => readBuilt(folderOf(region), folder, file)))));
+    desks.push(...here.map((desk, i) => ({ ...desk, page: pages[i], own: own[i].figures, epoch: own[i].epoch, usual: usual[i] })));
   }
   regions = await readAll(browser, await Promise.all(sources.regions.map((region) => readPage(folderOf(region), "index.html"))), readRegion);
   again = await countAgain(sources.catalogue);
@@ -56,7 +57,7 @@ function readDesk(document, text, texts) {
   const copy = document.body.cloneNode(true);
   for (const node of copy.querySelectorAll(".question h3, .question h4, .missing li, .notes p:first-child")) node.remove();
   return {
-    questions, missing, words: text(copy), title: document.title, h1: text(document.querySelector("h1")), label: text(document.querySelector(".who .t-label")),
+    questions, missing, words: text(copy), everyWord: text(document.body), title: document.title, h1: text(document.querySelector("h1")), label: text(document.querySelector(".who .t-label")),
     first: text(document.body.querySelector(":scope > :not(.skip)")?.firstElementChild), robots: document.querySelector("meta[name=robots]")?.content,
     limits: texts(document, ".limits li"), unseen: document.querySelector(".limits li a").getAttribute("href"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
     lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"),
@@ -89,10 +90,14 @@ test("every desk says at the top who runs it, and asks search engines to leave i
 
 test("every desk says how few of those operated on are in the records, and leads to what we know about the others", when, async () => {
   const { facts } = sources, years = `between ${facts["years-from"].text} and ${facts["years-to"].text}`, operated = await operatedAgain();
-  for (const { code, page } of desks) {
+  for (const { code, own, page } of desks) {
     const all = grouped(operated.get(code)), { people } = again.get(code);
+    const held = ["knee", "hip"].map((joint) => [joint, Math.max(0, ...Object.keys(own).filter((id) => id.startsWith(joint)).map((id) => own[id].people))]).filter(([, count]) => count > 0);
+    const outOf = `out of ${all} new hips and knees here ${years}.`;
+    assert.deepEqual(page.lead.slice(0, 2), held.length
+      ? [`The records hold about ${held.map(([joint, count], i) => `${grouped(count)}${i === 0 ? " people" : ""} with a new ${joint}`).join(" and ")}, ${outOf} They told the NHS what they could do before, and again about six months after.`, NO_VERDICT]
+      : ["People operated on here told the NHS what they could do before the operation, and again about six months after.", `The records hold fewer than 30 people with a new knee and fewer than 30 with a new hip, ${outOf} That is too few to say something fair. That is why the desks add up.`], code);
     assert.ok(page.limits.includes(`NHS England counted ${all} new hips and knees at this hospital in these years. The records hold ${grouped(people)} of them. For the others, a form is missing or could not be matched, or it was not the first operation on that joint. Across England, the records hold ${facts["counted-share"].text} first operations. What we know about the others`), `${code}: ${page.limits.join(" ")}`);
-    if (page.questions.some(({ whose }) => whose === "here")) assert.ok(page.lead[0].endsWith(`That is out of ${all} new hips and knees here ${years}.`), `${code}: ${page.lead[0]}`);
     assert.ok(page.unseen.endsWith("/check/#unseen"), `${code}: ${page.unseen}`);
   }
   assert.ok((await readFile(new URL("../../sites/main/check/index.html", import.meta.url), "utf8")).includes('id="unseen"'), "the check page has no such part");
@@ -100,6 +105,12 @@ test("every desk says how few of those operated on are in the records, and leads
     const here = desks.filter((desk) => desk.region === region), sum = (of) => grouped(here.reduce((all, desk) => all + of(desk), 0));
     assert.ok(regions[i].words.includes(`Together that is ${sum(({ code }) => again.get(code).people)} of the ${sum(({ code }) => operated.get(code))} such operations that NHS England counted there ${years}.`), region);
   });
+});
+
+// At most hospitals more people sent both forms back than could be matched with an operation. So "220
+// people answered here" would be untrue, and "fewer than 30 people answered" even more so.
+test("no desk says how many people answered, only how many of those in the records did", when, () => {
+  for (const { code, page } of desks) assert.doesNotMatch(page.everyWord, /\bpeople (with a new (knee|hip) )?(answered|told)|\banswered (this |these questions )?here\b/, code);
 });
 
 test("every figure is the published one, with the number of people and England's figure", when, () => {
@@ -116,7 +127,7 @@ test("every figure is the published one, with the number of people and England's
       assert.ok(people >= 30, `${code} ${id} has ${people} people`);
       assert.equal(figures[0], `${said(of100)} of 100 here`, `${code} ${id}`);
       assert.equal(drawn, of100, `${code} ${id}`);
-      assert.ok(notes[0].startsWith(`About ${grouped(people)} people answered here.`), `${code} ${id}: ${notes[0]}`);
+      assert.ok(notes[0].startsWith(`About ${grouped(people)} people in the records answered this.`), `${code} ${id}: ${notes[0]}`);
       if (before !== undefined) assert.match(notes[0], new RegExp(`Before the operation it was ${said(before)} of 100\\.`, "i"), `${code} ${id}`);
       assert.match(all, new RegExp(`(?<!\\d)(${said(england)} of 100 across England|${said(england)} is usual across England|Across England it was ${said(england)} of 100\\.)`, "i"), `${code} ${id} has no figure for England`);
       checked += 1;
@@ -136,7 +147,7 @@ test("a question without a figure is still named, with the reason", when, () => 
       }
       assert.ok(shown.has(id) !== missing.has(id), `${code} ${id} must be shown or explained, and not both`);
       if (leavesOut(question, code)) assert.match(missing.get(id) ?? "", /something seems to have gone wrong when they were recorded\. This is about the records\. It says nothing about care\.$/, `${code} ${id}`);
-      else if (!own[id]) assert.match(missing.get(id), /^Fewer than 30 people answered/, `${code} ${id}`);
+      else if (!own[id]) assert.match(missing.get(id), /^Fewer than 30 people in the records answered th/, `${code} ${id}`);
     }
   }
 });
@@ -196,6 +207,22 @@ test("the range that is usual, and what we say about it, comes from the records,
   assert.deepEqual([...sums], [`Of the ${grouped(seen.figures)} figures we compare on all our desks, ${grouped(seen.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(seen.byChance))} there. So some differences are real, and these figures can't say what they come from.`]);
   assert.ok(seen.figures > 8000 && seen.far > 0 && seen.far < seen.outside, JSON.stringify(seen));
   assert.ok(seen.theForm > 0 && seen.notLower > 0 && seen.notListed > 0, JSON.stringify(seen));
+});
+
+test("usual.json, which the main page reads, says the same as the page of every hospital", when, () => {
+  const byId = new Map(sources.catalogue.questions.map((question) => [question.id, question]));
+  for (const { code, epoch, usual, page } of desks) {
+    const here = page.questions.filter(({ whose }) => whose === "here"), reason = sources.limits.do_not_compare[code];
+    assert.deepEqual([usual.format, usual.epoch], ["hundred-usual/1", epoch], code);
+    assert.equal(usual.notCompared, reason && `For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`, code);
+    if (reason) assert.ok(page.reason.includes(usual.notCompared), code);
+    assert.deepEqual(Object.keys(usual.figures).toSorted(), reason ? [] : here.map(({ id }) => id).toSorted(), code);
+    for (const { id, figures, notes, band, drawn } of reason ? [] : here) {
+      const { range, label, sentence } = sayChance(byId.get(id), drawn, usual.figures[id], desks.length), { low, high } = usual.figures[id];
+      assert.deepEqual([figures[1], band], [`${range} ${label}`, `--from:${low};--to:${high}`], `${code} ${id}`);
+      assert.ok(notes[1].startsWith(sentence), `${code} ${id}: ${notes[1]}\n${sentence}`);
+    }
+  }
 });
 
 test("a hospital reads how many people NHS England had to blank out, and sees them", when, () => {

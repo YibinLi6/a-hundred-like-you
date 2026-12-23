@@ -1,15 +1,18 @@
 // Puts the pages of a region in place: one for the region at its address, and one for each desk in
-// the desk's folder. The templates and these modules are not part of the site.
+// the desk's folder, with usual.json next to it. The templates and these modules are not part of the
+// site.
 
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { ofHundred } from "../../../../../kit/lib/answer.js";
+import { jsonText } from "../../../../../kit/lib/bytes.js";
 import { numbersIn } from "./cloth.mjs";
 import { deskPage } from "./desk.mjs";
 import { fill } from "./html.mjs";
 import { countOperated } from "./operated.mjs";
+import { sayNotCompared } from "./question.mjs";
 import { regionPage } from "./region.mjs";
-import { countUsual } from "./usual.mjs";
+import { countUsual, usualFile } from "./usual.mjs";
 
 /** The question whose hidden tables are on show. */
 const SHOWN = "knee-kneel";
@@ -21,24 +24,28 @@ const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 export async function writePages({ out, root, origins, region, catalogue, facts, desks: all }) {
   const main = origins.main;
   const { do_not_compare: notCompared, maybe_lower_because_of_the_form: otherForms } = await readJson(path.join(root, "research", "results", "hospital_limits.json"));
-  const usual = await countUsual(catalogue, Object.keys(notCompared)), operated = await countOperated(root);
+  const beside = await countUsual(catalogue, Object.keys(notCompared)), operated = await countOperated(root);
   const desks = await Promise.all(region.desks.map(async (desk) => {
     const from = path.join(region.data, desk.folder);
-    const { figures } = await readJson(path.join(from, "own.json"));
+    const { epoch, figures } = await readJson(path.join(from, "own.json"));
     const { statement } = await readJson(path.join(from, "desk.json"));
-    const counted = { ...usual.desks.get(desk.code), operated: operated.get(desk.code) };
+    const counted = { ...beside.desks.get(desk.code), operated: operated.get(desk.code) };
     checkSame(desk, figures, counted.answers);
     if (!(counted.operated >= counted.people)) throw new Error(`${desk.code} has ${counted.people} people in the records, but ${counted.operated} operations in research/data/participation-*.csv.`);
-    return { ...desk, ...counted, figures, statement, table: numbersIn(await readFile(path.join(from, "tables", `${SHOWN}.bin`))) };
+    const usual = usualFile({
+      epoch, figures,
+      answers: counted.answers,
+      formMatters: otherForms.hospitals.includes(desk.code) ? otherForms.questions : [],
+      notCompared: notCompared[desk.code] && sayNotCompared(notCompared[desk.code]),
+    });
+    return { ...desk, ...counted, figures, usual, statement, table: numbersIn(await readFile(path.join(from, "tables", `${SHOWN}.bin`))) };
   }));
 
   const page = await template("index.html");
-  await Promise.all(desks.map((desk) => writeFile(path.join(out, desk.folder, "index.html"),
-    fill(page, deskPage({
-      desk, region, catalogue, facts, all: usual.all, main,
-      reason: notCompared[desk.code],
-      formMatters: otherForms.hospitals.includes(desk.code) ? otherForms.questions : [],
-    })))));
+  await Promise.all(desks.flatMap((desk) => [
+    writeFile(path.join(out, desk.folder, "index.html"), fill(page, deskPage({ desk, region, catalogue, facts, all: beside.all, main }))),
+    writeFile(path.join(out, desk.folder, "usual.json"), jsonText(desk.usual)),
+  ]));
 
   const question = catalogue.questions.find(({ id }) => id === SHOWN);
   await writeFile(path.join(out, "index.html"), fill(await template("region.html"), regionPage({ region: { ...region, desks }, question, catalogue, facts, all, main })));
