@@ -279,6 +279,10 @@ test("a hospital can answer us from its page, as soon as there is an address for
   }
 });
 
+test("no desk promises an AI on our main page when these sites are built without our relay", when, async () => {
+  for (const region of sources.regions) assert.match(await readPage(folderOf(region), "bridge", "main-page.js"), /^export const HAS_FREE_AI = false;$/m, region);
+});
+
 test("no desk passes a verdict", when, () => {
   for (const { code, page } of desks) assert.doesNotMatch(page.words.replace(NO_VERDICT, ""), VERDICT, code);
 });
