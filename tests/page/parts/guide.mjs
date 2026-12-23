@@ -125,18 +125,25 @@ export function guide(world) {
       await scene(page, "answer");
       await page.locator("#answer:not(.asking) .t-number").waitFor();
       const number = await textOf(page, "#answer h1");
+      await page.locator("#answer .pain button").click();
+      await page.locator("#pain .degrees button").nth(start).click();
+      await page.locator("#pain .whom:not(:empty)").waitFor();
+      const pain = await textOf(page, "#pain h1");
+      await page.getByRole("button", { name: "Back to kneeling" }).click();
+      await scene(page, "answer");
       await tell(page, mine);
       await caption(page);
       // The page tells two visits apart by a mark in the words, and nothing else may differ.
       // Which desk sends its cards first is chance, so their order is as well.
       const plain = (text) => String(text ?? "").replaceAll(mine, words).replace(/(?<=Cards: )[^\\"]+(?=\.)/g, (cards) => cards.split("; ").sort().join("; "));
       return {
-        number,
+        number, pain,
         sent: requests.map((request) => `${request.method()} ${request.url()} ${plain(request.postData())}`).filter((line) => !line.includes("blob:")).sort(),
         read: world.sites.model.askedAbout(mine).map(({ messages }) => plain(JSON.stringify(messages))),
       };
     }));
     assert.notEqual(visits[0].number, visits[1].number);
+    assert.notEqual(visits[0].pain, visits[1].pain);
     assert.ok(visits[0].read.length > 0);
     assert.deepEqual(visits[0].read, visits[1].read);
     assert.deepEqual([...new Set(visits[0].sent)], [...new Set(visits[1].sent)]);

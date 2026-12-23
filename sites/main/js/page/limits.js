@@ -4,26 +4,13 @@
 import { describeGroup } from "../../count/groups.js";
 import { sayFigure, sayPeople } from "../../count/say.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
-import { aboutAge, aboutTrying } from "./notes.js";
+import { aboutAge, aboutTrying, sayAge } from "./notes.js";
 
 const FIRST = [
   "It is what happened to other people, not a forecast for you.",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Those who did badly may have answered less, or more. We can't tell.",
   "It is about six months after the operation. Many people go on improving after that.",
 ];
-
-/** Age changes these goals by less than four of a hundred, whoever is asked (research/results/age.json). */
-const LITTLE = "We don't ask your age, because it changes little here.";
-/** The example of our first page: women with a disability who could not kneel. The numbers are facts of the catalogue. */
-const EXAMPLE = { now: "0", disability: "yes", sex: "woman" };
-const EXAMPLE_BY_AGE = "Under 60 it was 10 of 100, and at 80 or over 15 of 100.";
-
-/** What age changes for a goal, in one line. */
-export function sayAge(question, match) {
-  if (question.kind !== "goal") return "";
-  const isExample = question.id === "knee-kneel" && Object.keys(EXAMPLE).length === Object.keys(match ?? {}).length && Object.entries(EXAMPLE).every(([trait, value]) => match[trait] === value);
-  return aboutAge(question) || [LITTLE, isExample && EXAMPLE_BY_AGE].filter(Boolean).join(" ");
-}
 
 const more = ({ id, joint }, goals) => [
   goals > 1 && "People who could do one of these things could often do the others, too. So the figures don't multiply.",
