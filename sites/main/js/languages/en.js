@@ -10,6 +10,8 @@ const NEW = { knee: "a new knee", hip: "a new hip" };
 const FEWER = { young: "for people under 60 this figure was a little lower", old: "for people aged 80 or over this figure was a little lower" };
 
 export default {
+  // What a request to another website is about: "New knee: When can I drive again?"
+  label: { knee: "New knee", hip: "New hip" },
   could: ({ can }) => can,
   when: ({ kind, joint }) => `${kind === "worry" ? "asked " : ""}about six months after ${NEW[joint]}`,
   others: ({ others }) => others.map(({ text }) => text.replace(/\.$/, "").replace(/^For /, "for ")), // the catalogue says it: those who came close, and the rest

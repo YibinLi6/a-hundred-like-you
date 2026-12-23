@@ -52,6 +52,7 @@ const OTHERS = {
 const FEWER = { young: "60 yaşın altında bu sayı biraz daha düşüktü", old: "80 yaş ve üzerinde bu sayı biraz daha düşüktü" };
 
 export default {
+  label: { knee: "Diz protezi", hip: "Kalça protezi" },
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
   when: ({ joint }) => `${JOINT[joint].word} protezinden yaklaşık altı ay sonra`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,

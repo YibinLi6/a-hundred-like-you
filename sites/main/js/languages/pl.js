@@ -51,6 +51,7 @@ const OTHERS = {
 const FEWER = { young: "poniżej 60 lat ta liczba była trochę niższa", old: "od 80 lat ta liczba była trochę niższa" };
 
 export default {
+  label: { knee: "Endoproteza kolana", hip: "Endoproteza biodra" },
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
   when: ({ kind, joint }) => `${kind === "worry" ? "zapytane " : ""}około pół roku po wszczepieniu endoprotezy ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,

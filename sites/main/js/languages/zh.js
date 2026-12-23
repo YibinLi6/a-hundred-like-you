@@ -48,6 +48,7 @@ const OTHERS = {
 const FEWER = { young: "60岁以下的人这个数字稍低一些", old: "80岁及以上的人这个数字稍低一些" };
 
 export default {
+  label: { knee: "人工膝关节", hip: "人工髋关节" },
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
   when: ({ joint }) => `换${JOINT[joint]}约六个月后`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,

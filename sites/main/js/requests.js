@@ -1,0 +1,57 @@
+// What the guide asks the evidence desk and the recovery desk: the visitor's own words, with the
+// joint in front. A small model that had to word it left out "I live on my own", and put in the name
+// of a surgeon. Whoever is named stays here: then code words the request, from the catalogue and
+// the desks' topics. The visitor reads it before it goes.
+
+import { sentencesOf } from "../agents/caption.js";
+import { isPersonal } from "../agents/personal.js";
+import { topicsIn } from "../agents/topics.js";
+import { sentencesIn } from "./sentences.js";
+
+const LONGEST = 140; // characters, as in shared/agents/agents.js
+const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
+const ABOUT = {
+  evidence: (topics, joint) => `What helps with ${topics || "daily life"} after ${joint}?`,
+  recovery: (topics, joint) => `What should somebody know about ${topics || "the first weeks"} with ${joint}?`,
+};
+
+const oneLine = (text) => text.replace(/\s+/g, " ").trim();
+
+// The goal somebody means when their words name none: "What helps?"
+function goalMeant(visit) {
+  const kept = visit.goals.filter(({ question, state }) => question && state !== "dropped");
+  const goal = kept.find(({ question }) => question === visit.question) ?? kept[0];
+  if (!goal) return "";
+  return (visit.finder.english ? null : goal.quote) ?? visit.questions.get(goal.question).name.toLowerCase();
+}
+
+// What a text is about, in words of ours: "driving, living alone".
+function topicsOf({ finder, questions, joint }, text) {
+  const topics = topicsIn(text);
+  if (topics.length) return topics;
+  const { asked, unasked } = finder.readRequest(text, joint ?? undefined);
+  return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => topic)].filter((name) => !isPersonal(name));
+}
+
+/**
+ * :param desk: "evidence" or "recovery"
+ * :param request: what the guide's model would ask, if one chose the desk
+ */
+export function requestForDesk(visit, desk, request = "") {
+  const { finder, joint } = visit;
+  const words = oneLine(visit.words.at(-1) ?? "");
+  const topics = topicsOf(visit, words);
+  const asks = (text) => finder.asksFor(text).includes(desk);
+  // "New knee: When can I drive again?" "New knee, kneel down and get up again: What helps?"
+  const withLabel = (text) => {
+    const label = [joint && !finder.jointIn(text) && sentencesIn(finder.language).label[joint], !topics.length && goalMeant(visit)].filter(Boolean).join(", ");
+    return label ? `${label}: ${text}` : text;
+  };
+  const isFit = (text) => text.length > 0 && text.length <= LONGEST && !isPersonal(text, finder.language);
+
+  const own = topics.length || asks(words) ? [words, sentencesOf(words).filter(asks).join(" ")] : [];
+  const inOurs = () => ABOUT[desk](topics.slice(0, 3).join(" and "), NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee");
+  const fitting = own.filter(Boolean).map(withLabel).find(isFit);
+  if (fitting) return fitting;
+  return topics.length || !isFit(oneLine(request)) ? inOurs() : oneLine(request);
+}

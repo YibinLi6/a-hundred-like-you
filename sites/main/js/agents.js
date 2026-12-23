@@ -6,8 +6,9 @@ import { isAdvice } from "../agents/no-advice.js";
 import { callsForHelp } from "../agents/urgent.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
-import { hospitalHint, hospitalLink, requestForHospital } from "./hospital-desk.js";
+import { hospitalHint, hospitalMeant, requestForHospital } from "./hospital-desk.js";
 import { showReply } from "./replies.js";
+import { requestForDesk } from "./requests.js";
 import { knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
 import { learn, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
 
@@ -27,6 +28,8 @@ export class VisitAgents extends Agents {
   #named = []; // the references in the guide's last answer, until the visitor goes on
   #askedAt = new Set(); // the hospitals whose desks the guide has asked
   #isCalm = false; // the visitor has said that nothing urgent is happening
+  #guessed = null; // the code of the hospital that only their words named so far
+  #notMeant = new Set(); // hospitals they said they did not mean
 
   /** base is the address of the page's folder, partners an open Partners. */
   constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners }) {
@@ -57,19 +60,49 @@ export class VisitAgents extends Agents {
           return isAdvice(said, { asked: finder.isAboutTheChoice(latestWords(visit)), language: finder.language, visitorText }) ? notOurs : null;
         },
       },
-      requests: { my_hospital_desk: (request) => requestForHospital(visit, request) },
+      requests: {
+        my_hospital_desk: (request) => requestForHospital(visit, request),
+        evidence: (request) => requestForDesk(visit, "evidence", request),
+        recovery: (request) => requestForDesk(visit, "recovery", request),
+      },
       prepare: (words) => prepare(visit, words),
-      linkFor: async (slot, { asked }) => hospitalLink(visit, partners, { asked }),
-      linkHint: () => hospitalHint(visit),
-      siteOf: (host) => partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host },
+      linkFor: async (slot, { asked }) => this.#hospitalFor({ asked }),
+      // The one they did not mean would fill the box again.
+      linkHint: () => (this.#notMeant.size ? "" : hospitalHint(visit)),
+      siteOf: (host) => {
+        const site = partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host };
+        return site.kind === "hospital" && site.code === this.#guessed ? { ...site, guessed: true } : site;
+      },
       onPartnerReply: (reply) => {
-        if (reply.site?.kind === "hospital" && !reply.declined) this.#askedAt.add(reply.site.code);
+        if (reply.site?.kind === "hospital") this.#settleHospital(reply);
         return showReply(visit, reply);
       },
     });
     this.#visit = visit;
     this.on("said", ({ who, parts }) => { if (who === "guide") this.#named = parts.flatMap(({ ref }) => ref ?? []); });
     visit.on("change", ({ what }) => { if (what === "scene") this.#named = []; });
+  }
+
+  // The address of the desk for the hospital they mean, or null when the page has to ask for it.
+  #hospitalFor({ asked }) {
+    const meant = hospitalMeant(this.#visit, { asked, notMeant: this.#notMeant });
+    if (!meant) return null;
+    if (asked) this.#guessed = null;
+    if (meant.code !== this.#visit.hospital?.code) {
+      this.#visit.setHospital(meant.code);
+      this.#guessed = meant.code;
+    }
+    return this.#visit.partners.deskNetwork(meant);
+  }
+
+  // A hospital that was only guessed is the right one when they send something there.
+  #settleHospital({ site: { code }, declined, another }) {
+    if (!declined) this.#askedAt.add(code);
+    if (another) {
+      this.#notMeant.add(code);
+      this.#visit.setHospital(null);
+    }
+    if (another || !declined) this.#guessed = null;
   }
 
   // Small models answer in English unless the language has a name.

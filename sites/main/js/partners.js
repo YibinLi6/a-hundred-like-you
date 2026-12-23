@@ -3,7 +3,7 @@
 // epoch.json before anybody sees it.
 
 import { readReference } from "../guard/references.js";
-import { nameWords, placeIn, shortName } from "./hospital-names.js";
+import { hospitalsIn, nameWords, placeIn, shortName } from "./hospital-names.js";
 
 const DESKS = {
   evidence: { letter: "E", name: "The evidence desk" },
@@ -93,6 +93,11 @@ export class Partners {
   /** The hospital or town a text names, as it stands there: "Epsom". Null when it names none of ours. */
   placeIn(text) {
     return placeIn(text, [...this.#names.values()]);
+  }
+
+  /** The hospitals a text can mean. One alone is the one it names. */
+  named(text) {
+    return hospitalsIn(text, this.#names).map((code) => this.hospital(code));
   }
 
   /** Whether words such as "Epsom" can mean this hospital. */

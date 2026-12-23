@@ -51,6 +51,7 @@ const OTHERS = {
 const FEWER = { young: "sub 60 de ani această cifră era puțin mai mică", old: "de la 80 de ani în sus această cifră era puțin mai mică" };
 
 export default {
+  label: { knee: "Proteză de genunchi", hip: "Proteză de șold" },
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
   when: ({ kind, joint }) => `${kind === "worry" ? "întrebați " : ""}la aproximativ șase luni după o proteză ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,

@@ -6,8 +6,8 @@ import { test } from "node:test";
 import { catalogue, DESKS, load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { findsGoals, knownAnswer, toolNeeded, toolsFor } = await load("sites/main/js/route.js");
-const { hospitalHint, hospitalLink, requestForHospital } = await load("sites/main/js/hospital-desk.js");
-const { nameWords, placeIn } = await load("sites/main/js/hospital-names.js");
+const { hospitalHint, hospitalMeant, requestForHospital } = await load("sites/main/js/hospital-desk.js");
+const { hospitalsIn, nameWords, placeIn, shortName } = await load("sites/main/js/hospital-names.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { Words } = await load("shared/agents/words.js");
 const { OTHER_LANGUAGES } = await load("shared/agents/other-languages.js");
@@ -199,18 +199,24 @@ test("their own words go before what is on the page, and what nobody was asked a
   assert.equal(requestForHospital(empty, ""), "How did it go overall for people operated on here, about six months after the operation?");
 });
 
-test("the page is asked which hospital, unless one is chosen and still meant", async () => {
+test("the page asks which hospital, unless one is chosen or only one fits their words", async () => {
   const visit = await standing();
-  const partners = { deskNetwork: ({ code }) => `http://localhost/${code}/desk` };
+  const meant = (options) => hospitalMeant(visit, options)?.code ?? null;
+  visit.say("How did it go at my hospital?");
+  assert.equal(meant(), null);
   visit.say("She would have it done at Epsom. How did it go for people there?");
-  assert.equal(hospitalLink(visit, partners, { asked: false }), null);
+  assert.equal(meant(), "RVR");
+  assert.equal(meant({ notMeant: new Set(["RVR"]) }), null, "they said that it is another one");
   assert.equal(hospitalHint(visit), "Epsom");
+  visit.say("And how did walking go there?");
+  assert.equal(meant(), "RVR", "they named it before");
   visit.setHospital("RVR");
-  assert.equal(hospitalLink(visit, partners, { asked: false }), "http://localhost/RVR/desk");
-  visit.say("And in York?");
-  assert.equal(hospitalLink(visit, partners, { asked: false }), null, "another one is meant");
-  assert.equal(hospitalHint(visit), "York");
-  assert.equal(hospitalLink(visit, partners, { asked: true }), "http://localhost/RVR/desk", "the visitor has just chosen");
+  visit.say("And in Leeds?");
+  assert.equal(meant(), null, "there are several");
+  assert.equal(hospitalHint(visit), "Leeds");
+  assert.equal(meant({ asked: true }), "RVR", "the visitor has just chosen");
+  visit.say("How is it at Leeds General Infirmary?");
+  assert.equal(meant(), "RR8");
 });
 
 // --- Names of places -------------------------------------------------------------------------------
@@ -221,7 +227,8 @@ test("a hospital or its town is found in what people write", () => {
   for (const [text, place] of [
     ["She would have it done at Epsom.", "Epsom"], ["at epsom hospital", "epsom"], ["In York, I think", "York"], ["King's Lynn", "King's Lynn"],
     ["How did it go at the Royal Wolverhampton?", "Royal Wolverhampton"], ["Me operan en Oxford", "Oxford"], ["Epsom'da ameliyat olacak", "Epsom"], ["在Epsom做手术", "Epsom"],
-    ["I'll go to Bath for it", "Bath"], ["Oxford", "Oxford"],
+    ["I'll go to Bath for it", "Bath"], ["Oxford", "Oxford"], ["my hospital is Leeds General Infirmary", "Leeds"], ["Manchester Royal", "Manchester"], ["at Saint Helier", "Saint Helier"],
+    ["is wigan any good", "wigan"], ["It is at Queen Elizabeth Hospital Birmingham.", "Birmingham"],
   ]) assert.equal(placeIn(text, names), place, text);
 });
 
@@ -231,9 +238,20 @@ test("ordinary words are no places", () => {
   }
 });
 
-test("every hospital is found by the first words of its name", () => {
-  const missed = DESKS.filter(({ name }) => !placeIn(`How did it go at ${name}?`, names)).map(({ name }) => name);
-  assert.deepEqual(missed, []);
+const byCode = new Map(DESKS.map((desk) => [desk.code, nameWords(desk)]));
+
+test("a hospital's full name means that hospital, and no other", () => {
+  const wrong = DESKS.filter(({ code, name }) => {
+    const [full, short] = [name, shortName(name)].map((one) => hospitalsIn(`How did it go at ${one}?`, byCode));
+    // Two trusts share a name with a private hospital in the same town: "Salisbury". Then the page asks.
+    return !full.includes(code) || !short.includes(code) || (/Hospital|University|Infirmary/.test(name) && full.length > 1);
+  }).map(({ name }) => name);
+  assert.deepEqual(wrong, []);
+});
+
+test("nobody guesses between hospitals of the same name", () => {
+  for (const text of ["at the Nuffield", "How is Bristol?", "I live in Epsom but it's at Wigan", "It is at Queen Elizabeth Hospital Birmingham.", "at Queen Elizabeth"]) assert.ok(hospitalsIn(text, byCode).length > 1, text);
+  for (const [text, code] of [["at Nuffield Leeds", 1], ["Is Guy's worse?", 1], ["Manchester Royal", 1]]) assert.equal(hospitalsIn(text, byCode).length, code, text);
 });
 
 test("the other languages know every way to ask", async () => {

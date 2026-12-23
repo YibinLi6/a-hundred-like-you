@@ -35,24 +35,34 @@ export function findsGoals(visit, { onlyStrong = false } = {}) {
   return goals.some(({ strong }) => strong || !onlyStrong) || unasked.length > 0;
 }
 
+const isOnPage = (visit, id) => visit.goals.some(({ question, state }) => question === id && state !== "dropped");
+
+// "I also want to dance again", when dancing is not on the page yet.
+function wishesMore(visit, words) {
+  const { goals, unasked } = visit.finder.wishesIn(words, visit.joint || "knee");
+  const quotes = visit.goals.map(({ quote }) => fold(quote ?? "").text);
+  return goals.some(({ question }) => !isOnPage(visit, question)) || unasked.some(({ quote }) => !quotes.includes(fold(quote).text));
+}
+
 // Whether the goal finder may find something that is not on the page yet. In English our words
 // tell when somebody only speaks about their goals. In other languages they know too little.
 function mayHoldAGoal(visit, words) {
   const { goals, unasked } = visit.finder.match(words, visit.joint || "knee");
-  const known = visit.goals.filter(({ state }) => state !== "dropped").map(({ question }) => question);
-  return !visit.finder.english || !goals.length || unasked.length > 0 || goals.some(({ question }) => !known.includes(question)) || visit.finder.asks("wish", words);
+  return !visit.finder.english || !goals.length || unasked.length > 0 || goals.some(({ question }) => !isOnPage(visit, question)) || visit.finder.asks("wish", words);
 }
 
 // What the page itself can say something to, by its words in shared/agents/asks.
 const FOR_THE_PAGE = ["safe", "coward", "afraid", "behind", "alike", "compare", "meaning"];
 
-// As long as there is no goal, the goal finder comes first, if there is something for it to
-// find. For languages with few words in our lists only an AI can tell.
+// The goal finder comes first when somebody says what they want and it is not on the page yet. As
+// long as there is no goal at all, it is enough that there may be something for it to find. For
+// languages with few words in our lists only an AI can tell.
 function startsWithGoals(visit) {
-  const { finder, joint } = visit;
+  const { finder } = visit;
   const words = latestWords(visit);
-  if (visit.goals.length || isCourtesy(words)) return false;
-  if (finder.wishesIn(words, joint || "knee").length) return true;
+  if (isCourtesy(words)) return false;
+  if (wishesMore(visit, words)) return true;
+  if (visit.goals.length) return false;
   if (finder.asksFor(words).some((what) => what in TOOL_FOR)) return false;
   if (finder.asks("wrong", words) || finder.asks("privacy", words) || finder.asksAboutDying(words) || finder.asksAboutThePage(words)) return false;
   if (findsGoals(visit)) return true;
@@ -104,14 +114,14 @@ export function toolsFor(visit, tools, { used, named }) {
   if (startsWithGoals(visit)) return only("goal_finder");
   if (isCourtesy(words)) return [];
   if (cardMeant(visit, named)) return only("website_look");
-  if (wanted[0] === "my_hospital_desk" || (wanted[0] === "sheet_writer" && visit.material().length)) return only(wanted[0]);
+  // What they ask for is plain, so no model has to choose.
+  if (PARTNERS.includes(wanted[0]) || (wanted[0] === "sheet_writer" && visit.material().length)) return only(wanted[0]);
   const isUseful = {
     goal_finder: () => mayHoldAGoal(visit, words),
     website_look: () => visit.cards.length > 0 || fitsNothing(visit, words),
     website_show_answer: () => visit.goals.some((goal) => goal.question && goal.state !== "dropped"),
-    // Whoever asks what helps wants no hospital and no sheet.
     my_hospital_desk: () => !wanted.length && visit.goals.length > 0,
-    sheet_writer: () => !wanted.length && visit.material().length > 0 && MAY_MEAN_THE_SHEET.test(fold(words).text),
+    sheet_writer: () => visit.material().length > 0 && MAY_MEAN_THE_SHEET.test(fold(words).text),
   };
   return tools.filter((tool) => isUseful[tool]?.() ?? true);
 }

@@ -2,7 +2,7 @@
 // nothing about the page: the site passes in what is its own, and draws from the events.
 //
 //   const agents = new Agents({ base, actions, guardData });
-//   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "always" | "decline";
+//   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "always" | "decline" | "another";
 //   agents.on("step" | "ask-partner" | "partner-reply" | "said" | "cost" | "error" | "relay" | "change", fn);
 //   await agents.start();
 //   const turn = await agents.send(text, { onCaption(parts, { final }) {} });
@@ -136,7 +136,8 @@ export class Agents extends Emitter {
    *                 shows what the references stand for. Returns { shown: [{ ref, title }], tell }
    *                 where tell is a sentence for the visitor, if the usual one does not fit.
    *                 failed: the site did not answer. declined: nothing went there, because the
-   *                 visitor said no, or picked no site for a link slot (then site is null)
+   *                 visitor said no, or picked no site for a link slot (then site is null).
+   *                 another: they meant another site for the link slot, and are asked which one
    */
   constructor({
     base, actions = [], guardData = () => ({}), context = {}, toolNotes = {}, offer = {}, insist = {}, known = {}, instead = {}, requests = {}, prepare = async () => {},
@@ -266,7 +267,7 @@ export class Agents extends Emitter {
     this.#language = languageOf(typed) ?? this.#language;
     if (!goOn) this.#say({ who: "visitor", text: typed });
 
-    const turn = { words: typed, abort: new AbortController(), onCaption, agent: "", steps: 0, written: "", shown: "", told: [], links: new Map(), asked: false, settled: false, cost: emptyCost(), failure: null };
+    const turn = { words: typed, abort: new AbortController(), onCaption, agent: "", steps: 0, written: "", shown: "", told: [], links: new Map(), slot: null, again: null, asked: false, settled: false, cost: emptyCost(), failure: null };
     this.#turn = turn;
     const stop = () => turn.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
     signal?.addEventListener("abort", stop, { once: true });
@@ -439,6 +440,10 @@ export class Agents extends Emitter {
     // A specialist with a report is done. Another model call would only repeat it.
     if (news && !isTopFrontMan) return finished(news.text);
     if (isTopFrontMan) this.#nextStep(turn, agent);
+    // They meant another site for a link slot. The same call goes out again, and asks which one.
+    const again = isTopFrontMan && call.tools?.find((tool) => tool.function.name === turn.again);
+    turn.again = null;
+    if (again) return this.#prepared({ ...finished(""), toolCalls: [callOf(again, { request: turn.words })], finishReason: "tool_calls" }, this.#describe([again]));
 
     const { offered, last } = this.#offered(call, agent, isTopFrontMan && turn.settled);
     const tools = this.#describe(offered);
@@ -468,13 +473,14 @@ export class Agents extends Emitter {
 
   // The agent of a desk, ours or another site's. A small model answers without looking anything
   // up, or looks for "knee" when it was asked about kneeling. Then its tool gets the request itself.
+  // A field called "about", as our desks have it, always gets the request as well.
   async #askDesk({ messages, tools = [] }, ask, news) {
     const itself = withTheRequest(messages, tools);
     const lookUp = (reply) => ({ ...reply, content: "", toolCalls: [itself] });
     if (news) return itself && !referencesIn(news.text).length ? lookUp({ ...finished(""), finishReason: "tool_calls" }) : finished(news.text);
     const reply = await ask(messages, tools);
     const isGuess = !reply.toolCalls.length && !toolsUsed(messages).used.size && !referencesIn(reply.content).length;
-    return itself && isGuess ? lookUp(reply) : reply;
+    return itself && isGuess ? lookUp(reply) : { ...reply, toolCalls: reply.toolCalls.map((one) => withTheRequestAdded(one, messages, tools)) };
   }
 
   #nextStep(turn, agent) {
@@ -685,9 +691,11 @@ export class Agents extends Emitter {
     this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered });
     const decision = remembered ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, signal: this.#turn?.abort.signal });
     if (decision !== "allow" && decision !== "always") {
-      this.emit("partner-reply", { site, request: requestText, declined: true, refs: [], parts: [], shown: [] });
-      const { tell } = await this.#show({ site, request: requestText, refs: [], text: "", failed: false, declined: true });
-      this.#tellNoReply(site, tell || `Nothing was sent to ${lower(shortOf(site))}.`);
+      const another = decision === "another" && this.#turn?.slot !== null;
+      this.emit("partner-reply", { site, request: requestText, declined: true, another, refs: [], parts: [], shown: [] });
+      const { tell } = await this.#show({ site, request: requestText, refs: [], text: "", failed: false, declined: true, another });
+      if (another) this.#turn.again = this.#turn.slot;
+      else this.#tellNoReply(site, tell || `Nothing was sent to ${lower(shortOf(site))}.`);
       return "decline";
     }
     if (decision === "always") this.#trusted.add(peerOrigin);
@@ -714,6 +722,7 @@ export class Agents extends Emitter {
 
   async #linkFor(slot, ask) {
     const { linkFor, linkHint } = this.#options;
+    if (this.#turn) this.#turn.slot = slot;
     const known = await linkFor(slot, { asked: false });
     if (known) return known;
     const decision = await ask(() => this.askVisitor({ kind: "hospital", site: null, request: linkHint(slot), signal: this.#turn?.abort.signal }));
@@ -780,6 +789,16 @@ function withTheRequest(messages, tools) {
   const call = callOf(tool, { [field]: messages.findLast(({ role }) => role === "user")?.content ?? "" });
   const had = messages.some(({ tool_calls: calls = [] }) => calls?.some(({ function: { arguments: input } }) => input.includes(JSON.parse(call.function.arguments)[field])));
   return had ? null : call;
+}
+
+// A search by code finds more with the whole request than with the two words a model made of it.
+function withTheRequestAdded(call, messages, tools) {
+  const { about: field } = tools.find((tool) => tool.function.name === call.function.name)?.function.parameters?.properties ?? {};
+  if (!field?.maxLength) return call;
+  const input = JSON.parse(call.function.arguments);
+  const [request, words] = [messages.findLast(({ role }) => role === "user")?.content ?? "", String(input.about ?? "")];
+  const both = words.includes(request) ? words : request.includes(words) ? request : `${request} ${words}`;
+  return { ...call, function: { ...call.function, arguments: JSON.stringify({ ...input, about: both.slice(0, field.maxLength) }) } };
 }
 
 // The page can show one thing at a time.
