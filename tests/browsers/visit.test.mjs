@@ -38,7 +38,6 @@ const FINE = [
   /: AES-CBC and AES-CTR do not provide authentication by default/, // Safari's advice for secret messages. The kit makes random numbers with it
   /preloaded with link preload was not used within a few seconds/, // Firefox still has this font from the page before
   /downloadable font: download failed .* status=2152398850 /, // that is Firefox's number for a file it gave up, because the visitor went on
-  /\(\/\): ResizeObserver loop completed with undelivered notifications\.$/, // Safari on the main page, until shared/ui/guide.js sets --bar one frame later
 ];
 /** The most that anything may take. On a busy computer Safari's engine sometimes stands still for half a minute. */
 const PATIENCE = 90_000;

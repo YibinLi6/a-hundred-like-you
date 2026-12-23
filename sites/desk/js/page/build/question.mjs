@@ -27,6 +27,7 @@ export const OF_100 = "of\u00A0100";
 const grouped = (number) => number.toLocaleString("en-GB");
 const sentences = (...parts) => bound(parts.filter(Boolean).join(" "));
 const inside = (share) => sayShare(share).toLowerCase();
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * Questions of one kind: first those this desk can speak for, then the others with the reason.
@@ -50,6 +51,23 @@ export function questionsPart({ questions, desk, facts, heading }) {
     </div>`)}`;
 }
 
+/**
+ * What became of those a figure does not count: "41 more could, but with more difficulty.", "29 could not."
+ * No number is left alone at the end of a line.
+ *
+ * :param of100: how many of 100 are in each group of others, in the order of the catalogue
+ */
+export const sayOthers = ({ others }, of100) => others.map(({ text }, i) => {
+  const number = of100[i] || "fewer than 1 of 100";
+  return bound(capital(text.replace("{n} ", `${number}\u00a0`).replace("{n}", number)));
+});
+
+/** "30 of 100 could kneel down" sounds as if the other 70 could not. So those who came close are named, where the catalogue knows of some. */
+function cameClose({ others = [] }) {
+  const [, did] = /^\{n\} more (.+)$/.exec(others[0]?.text ?? "") ?? [];
+  return did && `It leaves out those who ${did}`;
+}
+
 /** `beside` is where the figure lies next to what is usual, or undefined at a hospital that is not compared. */
 function questionPart({ question, figure, beside, facts, heading, first }) {
   const { id, name, can, kind, traits, note } = question, england = facts[`${id}-everyone`].value;
@@ -68,6 +86,7 @@ function questionPart({ question, figure, beside, facts, heading, first }) {
       <div class="notes">
         <p>${sentences(
           `About ${grouped(figure.people)} people in the records answered this. The figure counts everyone who ${can}.`,
+          cameClose(question),
           figure.before !== undefined && `Before the operation it was ${inside(figure.before)} of 100.`,
           beside && alike && first && kind === "goal" && HOW_TO_READ,
         )}</p>
@@ -81,15 +100,16 @@ function questionPart({ question, figure, beside, facts, heading, first }) {
     </article>`;
 }
 
-/** England's figure alone, where the records hold too few people from here. */
+/** England's figure alone, where the records hold too few people from here, and what became of the others. */
 export function everyonePart({ question, facts }) {
-  const { id, name } = question, england = facts[`${id}-everyone`].value;
+  const { id, name } = question, [england, ...others] = ["everyone", "next", "last"].map((which) => facts[`${id}-${which}`].value);
   return html`<article class="question" id="${id}">
       <header>
         <h3 class="t-sub"><span>${name}</span></h3>
         <p class="figures"><span><b>${sayShare(england)}</b> ${OF_100} across England</span></p>
       </header>
       ${hundred({ question, count: england, whose: "england" })}
+      <p class="t-small">${sayOthers(question, others).map((group, i) => html`${i > 0 && html` <br>`}${group}`)}</p>
     </article>`;
 }
 

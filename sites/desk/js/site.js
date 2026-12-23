@@ -3,7 +3,7 @@
 
 import { Agents } from "../agents/agents.js";
 import { isAdvice, notOurs } from "../agents/no-advice.js";
-import { aboutDesk, asksAboutPeople, openOutcome, outcomeAction, questionsFor } from "./outcome.js";
+import { aboutDesk, asksAboutPeople, openOutcome, outcomeAction, questionsFor, sayNone } from "./outcome.js";
 
 /**
  * Besides everything Agents offers:
@@ -65,7 +65,7 @@ export class OutcomeDesk extends Agents {
     if (about) return about;
     const { ids } = questionsFor(this.outcome, words);
     this.show(ids);
-    if (!ids.length) return "Nobody was asked about this. All questions are on this page.";
+    if (!ids.length) return `${sayNone(words)} All questions are on this page.`;
     return `${code === "no-ai" ? "No AI is set up, so" : "Meanwhile"} I looked for key words. This comes closest.`;
   }
 }
