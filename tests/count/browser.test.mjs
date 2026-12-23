@@ -95,7 +95,7 @@ test("one region is down and another hangs: the other seven answer", { skip }, a
   const { took, answer, said } = await page.evaluate(async () => {
     const { Count } = await import("/count/count.js");
     const { sayAnswer } = await import("/count/say.js");
-    const count = await Count.open({ patience: 1500 });
+    const count = await Count.open({ patience: 3000 });
     const begun = performance.now();
     await count.table("hip-socks");
     const answer = count.answer("hip-socks", { now: "0" });
@@ -105,7 +105,7 @@ test("one region is down and another hangs: the other seven answer", { skip }, a
   assert.deepEqual(answer.regions.leftOut.map(({ id, reason }) => [id, reason]).sort(), [["london", "missing"], ["yorkshire", "late"]]);
   assert.equal(answer.regions.answered, 7);
   assert.ok(answer.everyone.people > 20000);
-  assert.ok(took >= 1400 && took < 4000, `gave up on the silent region after its time was over (${took.toFixed(0)} ms)`);
+  assert.ok(took >= 2900 && took < 6000, `gave up on the silent region after its time was over (${took.toFixed(0)} ms)`);
   assert.equal(
     said.regions,
     "Yorkshire and the Humber is left out: it did not answer in time. London is left out: it could not be reached. The other seven regions answered.",

@@ -1,0 +1,63 @@
+// What "bundle" says about a region's totals before they go online: whom they could give away.
+
+import { openRegion } from "../lib/open.js";
+import { PlainError } from "../lib/plain-error.js";
+import { listed } from "../lib/text.js";
+import { areMostlyTheSame, withFewPeople } from "../lib/totals.js";
+import { regionsAt } from "./places.mjs";
+
+const withTotals = async ({ region, catalogue, total }) => ({ region, totals: await Promise.all(catalogue.questions.map(({ id }) => total(id))) });
+
+/**
+ * The edition before this one. Without --last it may still be in the folder that this one goes to.
+ *
+ * :return: a list of { region, totals }. A place can hold several regions, and only the one with the
+ *   same people will look like this one
+ */
+export async function readLast({ last, site }, { epoch }) {
+  try {
+    const opened = await Promise.all((await regionsAt(last ?? site)).map(({ read, options }) => openRegion(read, options)));
+    const others = opened.filter(({ region }) => region.epoch !== epoch);
+    if (others.length === 0) throw new PlainError(`${last} holds this same edition. Give the one before it, or leave out --last.`);
+    return await Promise.all(others.map(withTotals));
+  } catch (error) {
+    if (last) throw error;
+    return []; // nothing there yet, or nothing that could still be read
+  }
+}
+
+/**
+ * :param read: reads the files of the region that was just packed
+ * :param earlier: what readLast found
+ * :return: a text, or "" if there is nothing to say. Noise is there to blur just these things
+ */
+export async function aboutTotals(read, earlier) {
+  const { region, totals } = await withTotals(await openRegion(read));
+  if (region.noise > 0) return "";
+  const few = withFewPeople(totals), same = earlier.filter((other) => other.region.noise === 0 && areMostlyTheSame(other.totals, totals));
+  const notes = [
+    ...(few.length === 0 ? [] : [`In ${few.length} of ${totals.length} totals, some combinations of answers were given by only 1 to 5 people: ${listed(few.map(({ question }) => `"${question.id}"`))}.
+Somebody who knows such a person well could find the rest of their answers there. Fewer traits, more
+desks or noise make that rarer.`]),
+    ...same.map((other) => `More than half of the answers seem to be the same ones as in the last edition, ${other.region.epoch.split(".")[0]}.
+Anyone who has both can take one total away from the other, and only what changed is left.
+${whatIsLeft(other.region, region)}`),
+  ];
+  return notes.length === 0 ? "" : `
+If these answers are not public anyway, think about this before you put the folder online. README.md
+says more, under "Starting a group, leaving it, joining it".
+
+${notes.join("\n\n")}
+`;
+}
+
+function whatIsLeft(last, now) {
+  const [joined, gone] = [[now, last], [last, now]].map(([one, other]) => one.desks.filter(({ code }) => other.desks.every((desk) => desk.code !== code)));
+  if (joined.length + gone.length === 0) return "The desks are the same ones, so that is whatever they put right. It may be one person's answers.";
+  const named = (what, desks) => (desks.length === 0 ? [] : [`${what}: ${listed(desks.map(({ name, code }) => `${name} (${code})`))}.`]);
+  return [
+    ...named("New in the list", joined),
+    ...named("Not in the list any more", gone),
+    ...(joined.length + gone.length === 1 ? ["So what is left is the table of this one desk."] : []),
+  ].join(" ");
+}

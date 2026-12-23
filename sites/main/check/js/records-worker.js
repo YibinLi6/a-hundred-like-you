@@ -1,54 +1,61 @@
-// Reads the files and counts them in a thread of its own, so that the page never stands still.
+// Counts files in a thread of its own, so that the page never stands still. Of each file only the
+// counts are kept, not the records: all of them together would be too much for a phone.
 //
 // In come { catalogue, regionOf, files, largest } once, the files being those our numbers come from,
-// and then { chosen, run } for each time somebody chooses files. Out go, each
-// with its `run`: { reading }, { file } or { wrong } for each file, { question, years, counts } for
-// each question that can be counted now, and { done }.
+// and then { id, file } for a file of the reader's own or { id, copy } for the address of one of our
+// copies. Out goes for each its { id } with { joint, year, records, bytes, sha256, counts }, or with
+// { wrong }, a sentence that says why it can't be used.
 
 import { countAnswers, readRecords, WrongFile } from "./records.js";
 
-const kept = new Map(); // "knee 2022/23" > what readRecords returned
 let known;
-let before = Promise.resolve();
 
-addEventListener("message", ({ data }) => {
+addEventListener("message", async ({ data }) => {
   if (data.catalogue) known = data;
-  else before = before.then(() => work(data));
+  else postMessage({ id: data.id, ...(await (data.file ? countFile(data.file) : countCopy(data.copy))) });
 });
 
-async function work({ chosen, run }) {
-  const say = (message) => postMessage({ ...message, run });
-  const joints = new Set();
-  for (const file of chosen) {
-    say({ reading: file.name });
-    try {
-      const { records, bytes } = await take(file);
-      kept.set(`${records.joint} ${records.year}`, records);
-      joints.add(records.joint);
-      say({ file: { name: file.name, joint: records.joint, year: records.year, people: records.records.length, bytes: file.size, sha256: await fingerprint(bytes) } });
-    } catch (error) {
-      say({ wrong: error instanceof WrongFile ? error.message : `"${file.name}" can't be read. Choose it again.` });
-    }
-  }
+async function countFile(file) {
   try {
-    for (const question of known.catalogue.questions.filter(({ joint }) => joints.has(joint))) {
-      const own = [...kept.values()].filter(({ joint }) => joint === question.joint);
-      say({ question: question.id, years: own.length, counts: countAnswers(question, known.catalogue, own, known.regionOf) });
-    }
+    if (file.size > known.largest) throw new WrongFile(`"${file.name}" is much larger than any of our files, so it can't be one of them.`);
+    return await count(await file.arrayBuffer(), file.name);
   } catch (error) {
-    if (!(error instanceof WrongFile)) throw error;
-    say({ wrong: error.message });
+    return { wrong: error instanceof WrongFile ? error.message : `"${file.name}" can't be read. Choose it again.` };
   }
-  say({ done: true });
 }
 
-/** Reads a file, but only one that belongs to our numbers. */
-async function take(file) {
-  if (file.size > known.largest) throw new WrongFile(`"${file.name}" is much larger than any of the four files, so it can't be one of them.`);
-  const bytes = await file.arrayBuffer();
-  const records = readRecords(new TextDecoder().decode(bytes), file.name);
-  if (known.files.some(({ joint, year }) => joint === records.joint && year === records.year)) return { records, bytes };
-  throw new WrongFile(`"${file.name}" is about other operations than our numbers: ${records.joint}, ${records.year}. Use one of the four files.`);
+async function countCopy(address) {
+  try {
+    const reply = await fetch(address);
+    if (!reply.ok) throw new Error(`${address} answered ${reply.status}`);
+    return await count(await unpacked(await reply.arrayBuffer()), address);
+  } catch (error) {
+    return { wrong: String(error) };
+  }
+}
+
+async function count(bytes, name) {
+  const file = readRecords(new TextDecoder().decode(bytes), name);
+  const { joint, year } = file;
+  if (!known.files.some((ours) => ours.joint === joint && ours.year === year)) {
+    throw new WrongFile(`"${name}" is about other operations than our numbers: ${joint}, ${year}. Use one of the files listed here.`);
+  }
+  const questions = known.catalogue.questions.filter((question) => question.joint === joint);
+  return {
+    joint,
+    year,
+    records: file.records.length,
+    bytes: bytes.byteLength,
+    sha256: await fingerprint(bytes),
+    counts: Object.fromEntries(questions.map((question) => [question.id, countAnswers(question, known.catalogue, [file], known.regionOf)])),
+  };
+}
+
+/** Our copies are packed with gzip. Some hosts unpack them on the way, and then there is nothing left to do. */
+async function unpacked(bytes) {
+  const [first, second] = new Uint8Array(bytes);
+  if (first !== 0x1f || second !== 0x8b) return bytes;
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 
 async function fingerprint(bytes) {

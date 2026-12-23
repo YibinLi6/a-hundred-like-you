@@ -11,12 +11,15 @@ visitor included. It has not run at Cloudflare itself yet.
 ## What it does
 
 - `POST /v1/chat/completions`, OpenAI form, with tools, streamed or not.
-- `GET /v1/models` and `GET /health`.
-- Answers only the origins in `ALLOWED_ORIGINS`, and only requests whose first system message
-  contains the `MARKER` phrase.
+- `GET /v1/models`, and `GET /health`, which says `{"ok":true}` to anybody.
+- Answers everything else only for the origins in `ALLOWED_ORIGINS`, and calls a model only if the
+  first system message contains the `MARKER` phrase.
 - Limits: 64 KB a request, 60 messages, 12 tools, 1,200 tokens of answer, 45 seconds,
   30 model calls a minute for one visitor.
-- Keeps only the fields it knows. Turns model reasoning off or down and never passes it on.
+- Keeps only the fields it knows.
+- Turns model reasoning off or down, and takes out what comes all the same. One gap is left: if a
+  model streams its reasoning without a start tag, only the end tag gives it away, and the words
+  before that have gone out by then.
 
 When the model cannot answer, the visitor still gets an ordinary reply with status 200. The
 reply says so in plain words. The page can tell from the `X-Relay-Status` header, the
@@ -107,8 +110,9 @@ calls with it. `@cf/qwen/qwen3-30b-a3b-fp8` was retired on 20 November 2026.
 - The allowance is small: a few dozen visits a day at most.
 - A script can copy the origin and the marker phrase, and so use up the day's allowance. It
   cannot cost money. The visitor limit is counted per Cloudflare location and is approximate.
-- The Worker gets 10 ms of processing time per request. An ordinary call of ours takes 1 to 2 ms, the
-  longest one it accepts about 8.
+- The Worker gets 10 ms of processing time per request. Measured on our computer, an ordinary call
+  takes less than 1 ms and the longest message 1 to 2. Only a request made of thousands of tiny
+  fields comes near the limit, with 6 to 13 ms, and our page sends none like that.
 
 ## Test
 

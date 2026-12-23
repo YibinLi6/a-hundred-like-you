@@ -1,6 +1,6 @@
 // Reading and writing files, with messages that say which file is meant.
 
-import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { jsonText, toBytes } from "../lib/bytes.js";
 import { PlainError } from "../lib/plain-error.js";
@@ -42,10 +42,10 @@ export function isInside(folder, file) {
   return !way.startsWith("..") && !path.isAbsolute(way);
 }
 
-/** A folder that gets published must not hold anybody's private keys, however they got there. */
+/** A folder that gets published must not hold anybody's private keys, however they got there. A copy counts, too. */
 export async function refusePrivateFiles(folder) {
   const files = await readdir(folder, { recursive: true });
-  const found = files.filter((file) => file.endsWith(".private.json"));
+  const found = files.filter((file) => file.includes(".private.json"));
   if (found.length === 0) return;
   throw new PlainError(`${path.join(folder, found[0])} looks like a private key file. Whoever gets it can uncover that desk's tables. Take it out of the folder. If the folder was online already, the desk needs new keys.`);
 }
@@ -56,8 +56,33 @@ export async function refusePrivateFiles(folder) {
  * permission model a program must not wait for the disk, so there it goes on without.
  */
 export async function writeWhole(file, bytes, { flush = false, ...options } = {}) {
-  await mkdir(path.dirname(file), { recursive: true });
   const draft = `${file}.${process.pid}.new`;
-  await writeFile(draft, bytes, { ...options, flush: flush && !process.permission });
-  await rename(draft, file);
+  try {
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(draft, bytes, { ...options, flush: flush && !process.permission });
+    await rename(draft, file);
+  } catch (error) {
+    await rm(draft, { force: true }).catch(() => {}); // it may hold private keys
+    throw notWritten(file, error);
+  }
+}
+
+/** Does something that no two runs may do at the same time. The file `lock` is there while one of them does it. */
+export async function alone(lock, work) {
+  try {
+    await writeFile(lock, "", { flag: "wx" });
+  } catch (error) {
+    if (error.code !== "EEXIST") throw notWritten(lock, error);
+    throw new PlainError(`Another "publish" with this key file is running right now. Wait until it has ended, then try again. If there is none, one was cut off earlier. Then delete ${lock} and try again.`);
+  }
+  try {
+    return await work();
+  } finally {
+    await rm(lock, { force: true });
+  }
+}
+
+function notWritten(file, error) {
+  if (!error.syscall) return error; // not the disk's fault but ours
+  return new PlainError(`${file} can't be written (${error.code}). Another program may be using it, or it may be protected against changes.`);
 }

@@ -49,7 +49,7 @@ test("an output loses its line breaks only where a terminal's width made them", 
 });
 
 test("the claim is about what the catalogue counts", () => {
-  const { questions } = JSON.parse(read("kit/example/catalogue.json")), { can } = questions.find(({ id }) => id === "read");
+  const { questions } = JSON.parse(read("kit/examples/eyes/catalogue.json")), { can } = questions.find(({ id }) => id === "read");
   assert.equal(can, "could read a newspaper easily or with a little difficulty");
   assert.match(seen, /of 100 could read a newspaper/);
   assert.match(read("sites/main/kit/js/three/three.js"), /Easily or with a little difficulty, after the operation\./);
@@ -83,6 +83,12 @@ test("the page names everything another site's agent may say, and nothing else",
   const described = { now: "what they can do now", disability: "disability", conditions: "other illnesses", sex: "sex", long: "how long it has been a problem", anxious: "whether they feel anxious or low" };
   assert.deepEqual(Object.keys(JSON.parse(read("shared/catalogue/catalogue.json")).traits).sort(), Object.keys(described).sort());
   for (const words of Object.values(described)) assert.ok(seen.includes(words), words);
+});
+
+test("what to tell an agent is the paragraph from docs/ASK-US.md, word for word", () => {
+  const [, paragraph] = read("docs/ASK-US.md").match(/^\*\*3\. Tell it what to send\.[\s\S]*?^```text\r?\n(.+)\r?\n```$/m);
+  const [, shown] = html.match(/<p class="code" data-tell>([^<&]+)<\/p>/);
+  assert.equal(shown, paragraph);
 });
 
 test("nothing on the page shouts, and no sentence hangs on a dash", () => {

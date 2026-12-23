@@ -8,11 +8,11 @@ import { referencesIn } from "../../guard/references.js";
 import { advises, NOT_OURS } from "../../js/advice.js";
 import { fill } from "../../ui/dom.js";
 import { nodesOf, whyOf } from "../../ui/parts.js";
+import { GOAL, VISITOR as EXAMPLE } from "./example.js";
 
 /** Whom the AI talks to in this experiment. Of other goals we know only what she told about herself. */
-const VISITOR = { disability: "yes", sex: "woman" };
-const GOAL = "knee-kneel";
-const NOW = { [GOAL]: "0" };
+const { now, ...VISITOR } = EXAMPLE;
+const NOW = { [GOAL]: now };
 
 /** After the last key, before a screen reader hears the result. */
 const PAUSE = 900;

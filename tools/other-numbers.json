@@ -50,6 +50,31 @@
     "in": ["kit/README.md"]
   },
   {
+    "number": "19 and 56 people",
+    "source": "What the made-up example gives. tests/kit/readme.test.mjs runs it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "59 of 100",
+    "source": "What the example with real answers about varicose veins gives. tests/kit/examples.test.mjs runs it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "94 and 160 people",
+    "source": "What the example with real answers about varicose veins gives. tests/kit/examples.test.mjs runs it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "122 people",
+    "source": "Hassaballa and others, a study of kneeling after a new knee: see card E03 in sites/evidence/SOURCES.md",
+    "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md"]
+  },
+  {
+    "number": "50 and 200 people",
+    "source": "From how many people on \"publish\" finds nearly every swapped column, with twelve questions (tests/tools/odd-answers.test.mjs) and with three (tests/kit/odd.test.mjs)",
+    "in": ["kit/README.md"]
+  },
+  {
     "number": "90 cells",
     "source": "An example of a table's size: 6 times 3 times 5",
     "in": ["kit/README.md"]

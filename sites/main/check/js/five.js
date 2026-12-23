@@ -3,9 +3,7 @@
 import { levelsOf } from "../../kit/lib/layout.js";
 import { likelyRange, ofHundred } from "../../kit/lib/answer.js";
 import { el, fill, number } from "../../ui/dom.js";
-
-/** The person in our example: a woman with a disability who can't kneel now. */
-const ALIKE = { now: "0", disability: "yes", sex: "woman" };
+import { VISITOR } from "./example.js";
 
 /**
  * :param table: the element for the squares
@@ -16,7 +14,7 @@ export function five({ table, sure }, { question, layout, counts, regions }, reg
   const region = regions.find(({ id }) => id === regionId);
   const isWhole = regions.every(({ ok }) => ok);
   const count = (cells) => {
-    const levels = levelsOf(layout, cells, ALIKE);
+    const levels = levelsOf(layout, cells, VISITOR);
     return {
       levels,
       people: levels.reduce((sum, people) => sum + people, 0),

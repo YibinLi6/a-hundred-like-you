@@ -69,7 +69,7 @@ test("a number on a card has to stand in the part of the sources about that card
 
 test("every statistic in our public texts can be accounted for", async () => {
   const texts = (await publicTexts()).map((file) => file.replaceAll("\\", "/"));
-  assert.ok(["kit/README.md", "shared/count/say.js", "sites/evidence/cards.json"].every((name) => texts.some((file) => file.endsWith(`/${name}`))));
+  assert.ok(["kit/README.md", "docs/ASK-US.md", "examples/walking-group/README.md", "shared/catalogue/catalogue.json", "shared/count/say.js", "sites/evidence/cards.json"].every((name) => texts.some((file) => file.endsWith(`/${name}`))));
   const strays = await straysIn(texts);
   assert.equal(strays.length, 0, `\n${strays.join("\n")}\n${WHAT_TO_DO}`);
 });
@@ -89,6 +89,8 @@ test("facts.json is what the records say today", { skip: NEEDS_DATA }, async () 
     example: "12 of 100", "example-people": "10,068", "example-can": "1,258", "example-low": "11", "example-high": "14", "knee-kneel-everyone": "30 of 100", "typical-group-hospital": "35", "typical-group-england": "about 5,300",
     "typical-group-hospital-all-goals": "28", "typical-group-england-all-goals": "about 4,600", "tables-per-person": "20",
     "cells-compared": "56,925", "knee-again-everyone": "3 of 100", "hip-again-everyone": "2 of 100",
+    "knee-pain-both": "64,644", "knee-pain-less": "88 of 100", "knee-pain-same": "10 of 100", "knee-pain-more": "2 of 100",
+    "hip-pain-both": "55,536", "hip-pain-less": "89 of 100", "hip-pain-same": "9 of 100", "hip-pain-more": "2 of 100", "counted-share": "24 of 100",
   };
   for (const [id, text] of Object.entries(known)) assert.equal(facts[id].text, text, id);
   for (const [id, { how }] of Object.entries(facts)) assert.ok(how.length > 10, `${id} says how it was made`);

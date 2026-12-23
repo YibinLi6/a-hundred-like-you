@@ -14,6 +14,7 @@ export function recipe(section, about) {
     find(`gives="${what}"`).textContent = `It gives ${list(about.files.map((file) => `${number(file[what])} for ${file.year}`))}.`;
     find(`copy="${what}"`).addEventListener("click", ({ currentTarget }) => copy(find(`formula="${what}"`), currentTarget, find("aloud")));
   }
+  find("twice").textContent = number(about.twice);
   find("together").textContent = `${number(total("can"))} of ${number(total("people"))} is ${ofHundred(total("can") / total("people"))} of 100, as on the main page.`;
 }
 

@@ -76,6 +76,30 @@ test("think tags split across pieces are removed", async () => {
   assert.equal((await chat(env, { messages })).content, "Yes <b>some</b> can <");
 });
 
+test("reasoning is left out under either name, and when a model begins it without saying so", async () => {
+  const said = async (text, stream) => {
+    const { env } = makeEnv(() => ({ text }));
+    return stream ? (await chat(env, { messages })).content : (await (await post(env, ask("hi", { stream: false }))).json()).choices[0].message.content;
+  };
+  for (const stream of [true, false]) {
+    assert.equal(await said("<thinking>secret</thinking>Some can.", stream), "Some can.");
+    assert.equal(await said("Some <think>secret <think>twice</think>can.<thinking>and never ended", stream), "Some can.");
+    assert.equal(await said("a < b, <b>bold</b>, </b>, <thin> and <thinker>", stream), "a < b, <b>bold</b>, </b>, <thin> and <thinker>");
+  }
+  // GLM's own template opens the tag before the model writes a word, so only the end tag arrives.
+  assert.equal(await said("The visitor is anxious, I must not say so.</think>Some can.", false), "Some can.");
+  // In a stream those words are gone by then. At least nobody sees the tag.
+  assert.equal(await said("I must not say so.</think>Some can.", true), "I must not say so.Some can.");
+});
+
+test("calls in pieces that share an index are told apart by their ids", async () => {
+  const piece = (...tool_calls) => ({ choices: [{ delta: { tool_calls } }] });
+  const calls = (id, name, q) => [piece({ index: 0, id, function: { name, arguments: `{"question":` } }), piece({ index: 0, function: { arguments: `"${q}"}` } })];
+  const { env } = makeEnv(() => ({ raw: sse([...calls("a", "website_show_answer", "knee-kneel"), ...calls("b", "website_look", "knee-pain")]) }));
+  const out = await chat(env, { messages, tools });
+  assert.deepEqual(parsed(out.toolCalls), two);
+});
+
 test("not streamed: OpenAI shape", async () => {
   const { env, seen } = makeEnv(() => ({ calls: two }));
   const response = await post(env, ask("hi", { stream: false, tools }));
@@ -148,6 +172,19 @@ test("a stream that breaks after it started ends cleanly", async () => {
   const out = await chat(makeEnv(part).env, { messages });
   assert.equal(out.content, "Some people The answer stopped early. Please try again.");
   assert.equal(out.finishReason, "stop");
+});
+
+test("when the visitor leaves, the model may stop, too, however much they have read", async () => {
+  const word = new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: "on and on " } }] })}\n\n`);
+  for (const pieces of [0, 1, 5]) {
+    let closed;
+    const isClosed = new Promise((resolve) => { closed = resolve; });
+    const endless = new ReadableStream({ pull: (controller) => controller.enqueue(word), cancel: () => closed("the model may stop") });
+    const reader = (await post(makeEnv(() => ({ raw: endless })).env, ask())).body.getReader();
+    for (let i = 0; i < pieces; i += 1) await reader.read();
+    await reader.cancel();
+    assert.equal(await Promise.race([isClosed, new Promise((resolve) => { setTimeout(resolve, 2000, "the model goes on"); })]), "the model may stop", `after ${pieces} pieces`);
+  }
 });
 
 test("too many requests from one visitor, without keeping the address", async () => {

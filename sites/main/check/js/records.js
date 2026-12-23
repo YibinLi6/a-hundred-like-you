@@ -27,7 +27,7 @@ export function readRecords(text, name) {
   const [headings, ...records] = lines.map((line) => line.replaceAll('"', "").split(mark));
   const column = (heading) => {
     const place = headings.indexOf(heading);
-    if (place < 0) throw new WrongFile(`"${name}" is not one of the four files, or a column was taken out. It has no "${heading}".`);
+    if (place < 0) throw new WrongFile(`"${name}" is not one of the files listed here, or a column was taken out. It has no "${heading}".`);
     return place;
   };
   [HOSPITAL, OPERATION, YEAR].forEach(column);

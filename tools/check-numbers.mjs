@@ -129,11 +129,11 @@ export function straysOnCards(cards, sources) {
  * is itself the list of where numbers come from.
  */
 export async function publicTexts() {
-  const listed = ["README.md", "kit/README.md", "docs/PRODUCT.md", "docs/ARCHITECTURE.md"];
-  const there = await Promise.all(listed.map((file) => exists(inRoot(file))));
-  const isText = (file) => /\.(html|js|mjs|md)$|(^|\/)cards\.json$/.test(file) && !/(^|\/)SOURCES\.md$/.test(file);
+  const listed = ["README.md", "kit/README.md"], there = await Promise.all(listed.map((file) => exists(inRoot(file))));
+  const isText = (file) => /\.(html|js|mjs|md)$|(^|\/)(cards|catalogue)\.json$/.test(file) && !/(^|\/)SOURCES\.md$/.test(file);
   const inFolder = async (folder) => (await filesIn(inRoot(folder))).filter(isText).map((file) => `${folder}/${file}`);
-  return [...listed.filter((_, i) => there[i]), ...await inFolder("sites"), ...await inFolder("shared")].map((file) => inRoot(file));
+  const texts = await Promise.all(["docs", "examples", "shared", "sites"].map(inFolder));
+  return [...listed.filter((_, i) => there[i]), ...texts.flat()].map((file) => inRoot(file));
 }
 
 /** The numbers in these files that nobody can account for, one line of words for each. */

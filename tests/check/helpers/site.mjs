@@ -13,7 +13,7 @@ import { inRoot, readJson } from "../../../tools/files.mjs";
 import { headersFile, headersFor, parseHeaders } from "../../../tools/headers.mjs";
 import { REGIONS } from "../../../tools/regions.mjs";
 import buildEvidence from "../../../sites/evidence/build.mjs";
-import { publicNumbers } from "../../../sites/main/check/build.mjs";
+import { packFiles, publicNumbers } from "../../../sites/main/check/build.mjs";
 
 const TYPES = {
   ".bin": "application/octet-stream",
@@ -24,13 +24,14 @@ const TYPES = {
   ".json": "application/json",
   ".mjs": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
   ".woff2": "font/woff2",
 };
 const RULES = parseHeaders(headersFile());
 const SHARED = ["agents", "catalogue", "count", "crowd", "guard", "ui"];
 const RUNTIME = inRoot("vendor", "skills", "agentify-website", "runtime");
 
-/** Why there is nothing to test yet, or false. Everything here rests on the four files. */
+/** Why there is nothing to test yet, or false. Everything here rests on NHS England's files. */
 export const NEEDS_DATA = existsSync(inRoot("data", "raw", "knee2324.csv")) ? false : 'needs the source data: run "npm run data" first';
 
 /** The folder a path of the main site comes from, the way tools/build.mjs puts the site together. */
@@ -40,6 +41,7 @@ function mainFile(pathname) {
   if (first === "kit" && rest[0] === "lib") return inRoot("kit", ...rest);
   if (first === "runtime") return path.join(RUNTIME, ...rest);
   if (pathname === "/desks.json") return inRoot("data", "desks.json");
+  if (pathname === "/check/results/unseen-year.txt") return inRoot("research", "unseen-year.md");
   if (pathname.startsWith("/check/results/")) return inRoot("research", "results", path.basename(pathname));
   return inRoot("sites", "main", ...pathname.split("/"));
 }
@@ -107,7 +109,9 @@ export async function openSite({ port = 0 } = {}) {
   const [catalogue, facts] = await Promise.all(["catalogue", "facts"].map((name) => readJson(inRoot("shared", "catalogue", `${name}.json`))));
   evidenceSite = await evidenceFolder({ origins, catalogue, facts, desks: await readJson(inRoot("data", "desks.json")) });
   made["/epoch.json"] = Buffer.from(await epochFile({ data: desks, origins, out: inRoot("sites"), catalogue }));
-  made["/check/numbers.json"] = Buffer.from(JSON.stringify(await publicNumbers()));
+  const copies = await packFiles({ level: 1 }); // the build packs them harder, and that takes longer
+  for (const [name, bytes] of copies) made[`/check/${name}`] = bytes;
+  made["/check/numbers.json"] = Buffer.from(JSON.stringify(await publicNumbers({ copies })));
 
   return {
     url: origins.main,

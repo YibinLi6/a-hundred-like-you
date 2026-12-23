@@ -3,7 +3,7 @@
 // out. So a desk has to hear of them before it publishes.
 
 import { valuesOf } from "./catalogue.js";
-import { positionOf } from "./csv.js";
+import { valuesIn } from "./csv.js";
 
 /** More unknown answers than this, of 100 in one column, are no slips any more. */
 const MOST_UNKNOWN = 5;
@@ -63,15 +63,6 @@ function answersTo(catalogue, questions) {
 }
 
 /** What stands for a missing answer in every column. */
-const noAnswerIn = ({ noAnswer = [] }) => new Set(["", "?", ...noAnswer]);
-
-/** Every value in these columns once, with the number of times it is there. The most frequent comes first. */
-function valuesIn(sheet, columns) {
-  const times = new Map();
-  for (const at of columns.map((column) => positionOf(sheet, column))) {
-    for (const row of sheet.rows) times.set(row[at], (times.get(row[at]) ?? 0) + 1);
-  }
-  return [...times].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
-}
+export const noAnswerIn = ({ noAnswer = [] }) => new Set(["", "?", ...noAnswer]);
 
 const total = (values) => values.reduce((sum, { count }) => sum + count, 0);

@@ -51,7 +51,7 @@ test("by keyboard alone: three presses, and the third brings the answer", { skip
 
 test("a file is counted in the page, and from then on no request leaves it", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
-  await page.locator("#own").scrollIntoViewIfNeeded();
+  await page.locator("#your-file").scrollIntoViewIfNeeded();
   await page.waitForLoadState("networkidle");
   const before = world.asked.length;
   await page.setInputFiles("[data-picker]", { name: "клиника.csv", mimeType: "text/csv", buffer: Buffer.from("Пол,Вес до,Вес после\nж,много,мало\nм,много,много\nж,мало,мало\nм,мало,мало\n") });
@@ -93,6 +93,65 @@ test("the messy sample comes with everything that had to be put right", { skip }
   assert.match(await text(page, "proof"), /^1 request went out/);
 });
 
+test("what people only said before can be chosen as well, and the page says how far a scale goes", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  await page.setInputFiles("[data-picker]", { name: "a.csv", mimeType: "text/csv", buffer: Buffer.from(`Help before,Help after,Pain after\n${"none,none,7\na little,none,3\na lot,a lot,4\n".repeat(20)}`) });
+  await until(page, "opened", "60 people, 3 columns");
+  const counted = async () => {
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save catalogue.json" }).click()]);
+    return JSON.parse(await readFile(await download.path(), "utf8")).questions[0].counted;
+  };
+  await page.selectOption('[aria-label="Afterwards"]', { label: "Help after (2 answers)" });
+  await page.selectOption('[aria-label="Before"]', { label: "Help before (3 answers)" });
+  await page.getByRole("button", { name: "none 40" }).click();
+  await page.getByRole("button", { name: "a little 0" }).click();
+  await until(page, "mine", "40 of 60 people");
+  assert.deepEqual(await counted(), ["none", "a little"], "nobody says it here, but somebody at another clinic may");
+  await page.selectOption('[aria-label="Before"]', { label: "Nobody asked" });
+  assert.equal(await page.getByRole("button", { name: "a little" }).count(), 0);
+  assert.deepEqual(await counted(), ["none"]);
+  await page.selectOption('[aria-label="Afterwards"]', { label: "Pain after (3 answers)" });
+  await until(page, "choices", "The catalogue will have the numbers from 3 to 7. If the scale is longer, add the rest there.");
+});
+
+test("a count that takes longer doesn't overwrite what was chosen after it", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  await page.setInputFiles("[data-picker]", { name: "a.csv", mimeType: "text/csv", buffer: Buffer.from(`Pain after,Age\n${"low,61\nlow,62\nlow,63\nhigh,64\n".repeat(25)}`) });
+  await until(page, "opened", "100 people, 2 columns");
+  await page.selectOption('[aria-label="Afterwards"]', { label: "Pain after (2 answers)" });
+  const low = page.getByRole("button", { name: "low 75" }), high = page.getByRole("button", { name: "high 25" });
+  await low.click();
+  await until(page, "mine", "75 of 100 people");
+
+  await page.evaluate(() => { // the next count stops in the middle until it is let go
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = async (...bytes) => {
+      if (window.hold) await new Promise((resolve) => { window.hold = false; window.letGo = resolve; });
+      return digest(...bytes);
+    };
+  });
+  const clickSlowly = async (button) => {
+    await page.evaluate(() => { window.hold = true; });
+    await button.click();
+    await page.waitForFunction(() => window.letGo);
+  };
+  const letGo = async () => {
+    await page.evaluate(() => { window.letGo(); window.letGo = null; });
+    await page.waitForTimeout(300);
+  };
+  await clickSlowly(high); // now both count
+  await low.click(); // and now only the high ones
+  await until(page, "mine", "25 of 100 people");
+  await letGo();
+  assert.match(await text(page, "mine"), /25 of 100 people/);
+
+  await clickSlowly(low);
+  await page.setInputFiles("[data-picker]", { name: "b.csv", mimeType: "text/csv", buffer: Buffer.from("just words") });
+  await until(page, "problem", "We found only one column.");
+  await letGo();
+  assert.deepEqual([await text(page, "leaves"), await page.locator("[data-mine]").textContent()], ["Nothing yet.", ""]);
+});
+
 test("a file can be dropped anywhere, and what is no table is named for what it is", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
   const drop = (files) => page.evaluate((files) => {
@@ -115,7 +174,7 @@ test("a file can be dropped anywhere, and what is no table is named for what it 
 
 test("everything but the call works without a connection", { skip }, async (t) => {
   const page = await open(t, { expected: /Content Security Policy|ERR_INTERNET_DISCONNECTED|Failed to load resource/ });
-  await page.locator("#own").scrollIntoViewIfNeeded();
+  await page.locator("#your-file").scrollIntoViewIfNeeded();
   await page.waitForLoadState("networkidle");
   await page.context().setOffline(true);
   for (const door of await page.locator(".door").all()) await door.click();
@@ -166,6 +225,62 @@ test("a real call goes to a hospital's desk on another site, and both messages a
   assert.ok(world.asked.slice(before).some((line) => line.includes("/bridge/action-bridge.html") && !line.includes(world.origins.main)), "the other site was asked for its bridge");
 });
 
+/** Lets every hospital's desk answer with `told.value` instead of what its own page would say. */
+const answerWith = (page, told) => page.context().route(({ port, pathname }) => port !== "8350" && pathname === "/bridge/bridge-actions.js", (route) => route.fulfill({
+  contentType: "text/javascript",
+  body: `export const registerActions = ({ register }) => register({
+    name: "how_did_it_go", description: "Looks something up.", effect: "read", availability: "bridge", callerOrigins: ["*"],
+    inputSchema: { type: "object", properties: { joint: { type: "string" }, about: { type: "string" } }, required: ["about"], additionalProperties: false },
+    execute: async () => (${JSON.stringify(told.value)}),
+  });`,
+}));
+
+test("a desk can only speak for itself: a reference to anything else has no effect", { skip }, async (t) => {
+  const page = await open(t), told = {};
+  await answerWith(page, told);
+  const [code, other] = await page.$$eval("#whom optgroup", (regions) => regions.slice(0, 2).map((region) => region.querySelector("option").value));
+  await page.selectOption("#whom", code);
+  await page.selectOption("#what", "knee-kneel");
+  const ask = async (value, words) => {
+    told.value = value;
+    await page.click("[data-ask-now]");
+    await until(page, "answer", words);
+  };
+  const report = (reference) => ({ found: true, report: `[${reference}] shows how "Kneel down" went for people operated on here.` });
+  for (const value of [report(`${other}:knee-kneel`), report(`${code}:knee-stairs`), report("NOPE:knee-kneel"), { found: false, report: "Nobody was asked about this." }, { found: true }, { report: 5 }, "yes", null]) {
+    await ask(value, "The desk could not answer.");
+    assert.match(await text(page, "about-answer"), /^It sent something else than a reference to its own figure for this question\./, JSON.stringify(value));
+  }
+  await ask(report(`${code}:knee-kneel`), "of 100 people operated on at");
+});
+
+test("an answer that comes too late does not stand under another question", { skip }, async (t) => {
+  const page = await open(t);
+  // The desk's page reads own.json to find the reference. Then this page reads it, for the figure.
+  for (const isLate of [(frame) => frame !== page.mainFrame(), (frame) => frame === page.mainFrame()]) {
+    let letGo, hold;
+    const free = new Promise((resolve) => { letGo = resolve; }), held = new Promise((resolve) => { hold = resolve; });
+    await page.route("**/own.json", async (route) => {
+      if (isLate(route.request().frame())) {
+        hold();
+        await free;
+      }
+      await route.continue();
+    });
+    await page.selectOption("#what", "knee-kneel");
+    await page.click("[data-ask-now]");
+    await held;
+    await page.selectOption("#what", "hip-stairs");
+    const came = page.waitForResponse("**/own.json");
+    letGo();
+    await came;
+    await page.waitForTimeout(300);
+    assert.equal(await text(page, "answer"), "Nothing yet. Press Ask.");
+    assert.equal(await text(page, "reply"), "");
+    await page.unroute("**/own.json");
+  }
+});
+
 test("all of England is asked in the visitor's own words, and they stay in the browser", { skip }, async (t) => {
   const page = await open(t);
   await page.getByRole("button", { name: "All of England", exact: true }).click();
@@ -205,6 +320,7 @@ test("a stranger's site gets the same answers from the addresses that the page g
     return page.evaluate(() => navigator.clipboard.readText());
   };
   const england = await copied("the address for all of England"), desk = await copied("the address of this hospital's desk");
+  assert.equal(await copied("what to tell your agent"), await page.locator("[data-tell]").textContent());
   assert.equal(england, `${world.origins.main}/people_like`);
   assert.match(desk, /^http:\/\/localhost:\d+\/[a-z0-9]+\/desk$/);
   for (const address of [england, desk]) {

@@ -1,14 +1,14 @@
 /* "Your own file": what is read on the dark side, what would leave on the pink one. */
 
-.own { --wall: 52%; }
-.own .t-lead { margin-top: .75rem; }
-.own [tabindex="-1"]:focus { outline: none; }
+.your-file { --wall: 52%; }
+.your-file .t-lead { margin-top: .75rem; }
+.your-file [tabindex="-1"]:focus { outline: none; }
 
 /* Before a file is open, and after. */
-.own:not(.is-open) :is(.counting, .foot), .own.is-open .opening { display: none; }
+.your-file:not(.is-open) :is(.counting, .foot), .your-file.is-open .opening { display: none; }
 
 /* The place to drop a file is the floor of the dark side. */
-.own .inside { display: flex; flex-direction: column; }
+.your-file .inside { display: flex; flex-direction: column; }
 .opening { flex: 1; display: flex; flex-direction: column; }
 .drop { flex: 1; display: grid; justify-items: start; align-content: center; gap: 1.25rem; min-height: 24rem; margin: 2.25rem calc(-1 * var(--side)) 0; padding: 2.5rem var(--side); background: var(--quiet); }
 .dragging .drop { background: var(--ink); color: var(--ground); }
@@ -18,7 +18,7 @@
 .dragging .wrong { color: inherit; }
 
 .counting { padding-bottom: 1rem; }
-.own .foot { padding-bottom: 2.5rem; justify-items: start; }
+.your-file .foot { padding-bottom: 2.5rem; justify-items: start; }
 .opened { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1.5rem; }
 .opened .t-lead { overflow-wrap: anywhere; }
 .opened .words { margin-block: -.375rem -.75rem; } /* easy to hit without standing apart */

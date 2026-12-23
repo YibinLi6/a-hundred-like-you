@@ -14,6 +14,7 @@
 .top > a { min-width: 2.75rem; text-align: end; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 /* The three things in this row are short enough to stay on one line, except on the narrowest phones. */
 #main .top > * { max-width: none; white-space: nowrap; }
+@media (max-width: 44rem) { .top .long { display: none; } }
 @media (max-width: 22rem) {
   #main .top > :first-child { white-space: normal; }
   .try > :is(h1, h2) { font-size: 2.3rem; }
@@ -55,7 +56,10 @@
 .tag b { display: block; font: 640 1.375rem/1.1 var(--display); letter-spacing: -.01em; margin-bottom: .3rem; }
 .tag span { display: block; text-wrap: pretty; }
 .tag span + span { margin-top: .45rem; padding-top: .45rem; border-top: 2px solid var(--ground); }
-@media (forced-colors: active) { .tag { outline: 2px solid; } }
+@media (forced-colors: active) {
+  .tag { outline: 2px solid; }
+  .switch button[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+}
 
 /* A choice from a list, as solid as the buttons. */
 label:has(select) { display: grid; gap: .35rem; min-width: 0; max-width: 100%; font: 600 1.1875rem/1.2 var(--display); }

@@ -17,12 +17,14 @@ const [facts, catalogue] = await Promise.all(["facts", "catalogue"].map(shared))
 const cards = await readJson(inRoot("sites", "evidence", "cards.json"));
 const PHONE = { width: 390, height: 844, hasTouch: true, isMobile: true };
 const SECTIONS = ["together", "change", "count", "lie", "tap"];
+/** The five experiments, and the pictures of what a public file has to leave out. */
+const POSTERS = SECTIONS.length + 1;
 
 /** Opens the page and waits until all five experiments and the reading part are there. */
 async function open(t, options) {
   const page = await openPage(t, world.site, options);
   await page.waitForFunction(() => [
-    "#together [data-next]:not([disabled])", "#change [data-change]:not([disabled])", "#count [data-choose]:not([disabled])",
+    "#together [data-next]:not([disabled])", "#blank [data-give]:not([disabled])", "#change [data-change]:not([disabled])", "#count [data-choose]:not([disabled])",
     "#lie [data-counted]:not([hidden])", "#tap [data-ask]:not([disabled])", "[data-faults] dt", "[data-five] *",
   ].every((selector) => document.querySelector(selector)));
   return page;
@@ -38,7 +40,6 @@ test("no figure is typed into the page", async () => {
     "noise of 5 people moves a figure from 100 to 299 people by", "one from 3,000 or more by", // the names of the two facts
     "About 95% of women like you can kneel afterwards.", // made up, and crossed out
     "[E99]", // no such card, see below
-    "in 2022/23.", "In 2023/24 only", "in 2023/24.", "for 2022 to 2024,", // the two years of the files
     "What came true, of 100", "What we would have told them, of 100", // axes
     "is at least 10 points away", // people_10_points_apart in against_model.json
     "0 is no closer. 100 would be knowing", // what the score means
@@ -70,8 +71,10 @@ async function useEverything(page) {
   await untilText(page, "#together [data-aloud]", "11 of 12 desks");
   await page.click("#together [data-next]");
   await untilText(page, "#together [data-aloud]", "The last desk is in");
+  await page.click("#blank [data-give]");
+  await untilText(page, "#blank [data-aloud]", "With a desk of its own");
   await page.click("#change [data-change]");
-  await untilText(page, "#change [data-aloud]", "still count.");
+  await untilText(page, "#change [data-aloud]", "A missing desk does the same.");
   const name = "A-very-long-name-for-a-file-that-somebody-has-given-to-it-without-any-space.csv";
   await page.setInputFiles("#count [data-files]", { name, mimeType: "text/csv", buffer: Buffer.from("a,b\n1,2\n") });
   await untilText(page, "#count [data-aloud]", name);
@@ -83,10 +86,10 @@ async function useEverything(page) {
   await page.locator("[data-faults] summary").evaluateAll((all) => all.forEach((summary) => summary.click()));
 }
 
-/** Gives experiment 3 the four files, one of them cut short. Then it has the most to show. */
+/** Gives experiment 3 all the files, one of them cut short. Then it has the most to show. */
 async function countFiles(page) {
-  const files = await Promise.all(["knee2223", "knee2324", "hip2223", "hip2324"].map(async (name) => (
-    { name: `${name}.csv`, mimeType: "text/csv", buffer: await readFile(inRoot("data", "raw", `${name}.csv`)) })));
+  const { files: sources } = await readJson(inRoot("tools", "sources.json"));
+  const files = await Promise.all(sources.map(async ({ file }) => ({ name: file, mimeType: "text/csv", buffer: await readFile(inRoot("data", "raw", file)) })));
   files[0].buffer = files[0].buffer.subarray(0, files[0].buffer.indexOf("\n", 1_000_000) + 1);
   await page.setInputFiles("#count [data-files]", files);
   await untilText(page, "#count [data-aloud]", "equal.", 60_000);
@@ -130,20 +133,20 @@ for (const [name, size] of [["a phone", PHONE], ["a tablet", { width: 820, heigh
   });
 }
 
-test("on the size we film, every experiment is one full screen", { skip }, async (t) => {
+test("on the size we film, every experiment and the pictures are one full screen", { skip }, async (t) => {
   const page = await open(t, { height: 810 });
   const heights = () => page.locator(".try").evaluateAll((all) => all.map((section) => Math.round(section.getBoundingClientRect().height)));
-  assert.deepEqual(await heights(), SECTIONS.map(() => 810));
+  assert.deepEqual(await heights(), Array(POSTERS).fill(810));
   for (const name of ["The same in Spanish", "Advice", "A vague promise"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await untilText(page, "#lie [data-aloud]", "A visitor sees:");
-    assert.deepEqual(await heights(), SECTIONS.map(() => 810), name);
+    assert.deepEqual(await heights(), Array(POSTERS).fill(810), name);
   }
 });
 
 for (const [name, size] of [["a large screen", {}], ["a phone", PHONE]]) {
   test(`a link to one part leads there on ${name}, although the parts above it still grow`, { skip }, async (t) => {
-    for (const id of ["change", "count", "lie", "tap", "read", "left-out"]) {
+    for (const id of ["blank", "change", "count", "lie", "tap", "read", "left-out"]) {
       const page = await open(t, { hash: `#${id}`, ...size });
       await page.waitForTimeout(500);
       assert.ok(Math.abs(await page.locator(`#${id}`).evaluate((part) => part.getBoundingClientRect().top)) <= 1, id);
@@ -160,9 +163,9 @@ test("the links to our source code appear as soon as its address is published", 
     faults.set(epoch, (bytes) => Buffer.from(JSON.stringify({ ...JSON.parse(bytes), source })));
     return (await open(t)).locator("[data-source]").evaluateAll((all) => all.map((link) => (link.checkVisibility() ? link.href : "hidden")));
   };
-  assert.deepEqual(await linksWith(undefined), ["hidden", "hidden", "hidden"]);
+  assert.deepEqual(await linksWith(undefined), Array(6).fill("hidden"));
   const source = "https://example.org/somebody/a-hundred-like-you";
-  assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, source, `${source}/tree/HEAD/research`]);
+  assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `${source}/commits/HEAD/research/${file}`), source, `${source}/tree/HEAD/research`]);
 });
 
 test("whoever asked for less movement sees none", { skip }, async (t) => {

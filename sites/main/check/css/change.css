@@ -33,6 +33,15 @@
 .nine .out b { text-decoration: line-through; text-decoration-thickness: 3px; }
 .nine .stamp { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%) rotate(-7deg); padding: .15rem .55rem .25rem; background: var(--ink); color: var(--ground); font: 640 var(--t-small)/1.1 var(--display); white-space: nowrap; }
 
+.without { width: 100%; border-collapse: collapse; font: 400 var(--t-body)/1.2 var(--text); }
+.without tr { border-top: var(--line) solid var(--ink); }
+.without tbody tr + tr { border-top-width: 1px; }
+.without :is(th, td) { padding: .6rem 1rem .65rem 0; text-align: left; font-weight: 400; }
+.without :is(th, td):last-child { padding-right: 0; text-align: right; }
+.without thead th { font-size: var(--t-small); }
+.without tbody th, .without b { font: 640 var(--t-label)/1.1 var(--display); letter-spacing: -.01em; }
+.without b { color: var(--accent); white-space: nowrap; }
+
 @media (forced-colors: active) {
   .squares [role="gridcell"] { forced-color-adjust: none; }
   .squares .marked { outline-color: Highlight; }
@@ -44,6 +53,8 @@
   .nine { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem .5rem; }
 }
 @media (max-width: 44rem) {
+  .without :is(th, td) { padding-right: .6rem; font-size: min(var(--t-body), 5vw); }
+  .without :is(tbody th, b) { font-size: min(var(--t-label), 5.4vw); }
   .nine { grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, 30%), 1fr)); gap: .75rem .5rem; } /* three in a row, two with very large letters */
   .nine img { height: 6rem; }
 }

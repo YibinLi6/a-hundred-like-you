@@ -11,6 +11,8 @@ before(async () => { if (!skip) world = await World.open(); });
 beforeEach(() => world?.repair());
 
 const open = (options = {}) => Count.open({ base: "http://main.test/", fetch: world.fetch, ...options });
+/** Milliseconds for a region that never answers. The others have to be in by then, on a busy computer, too. */
+const SHORT = 3000;
 const KNEEL = "knee-kneel";
 const bundle = (region, question = KNEEL) => `http://${region}.test/bundles/${question}.bin`;
 const ALL = { now: "0", disability: "yes", sex: "woman" };
@@ -44,6 +46,22 @@ test("known answers come out exactly", { skip }, async () => {
     const step = steps.at(-1) ?? everyone;
     assert.deepEqual([id, step.can, step.people], [id, can, people]);
     if (levels) assert.deepEqual(step.levels, levels);
+  }
+});
+
+test("every question with the answer before lists its answers from worst to best, as change() needs it", async () => {
+  const best = {
+    "No, not at all": "Yes, easily", "No, I can't": "Yes, no trouble at all", "I can't, the pain is severe at once": "More than 30 minutes, or no pain",
+    "Severe": "No pain", "Every night": "No nights", "Every day": "No days", "It's unbearable": "Not at all", "Completely": "Not at all", "All the time": "Rarely or never",
+  };
+  const { questions, traits } = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
+  const both = questions.filter((question) => question.traits.includes("now"));
+  assert.ok(both.length >= 23);
+  for (const { id, levels, counted, answers } of both) {
+    assert.deepEqual(levels, ["0", "1", "2", "3", "4"], id);
+    assert.deepEqual(traits.now.bins, [...levels, "?"]);
+    assert.deepEqual(counted, levels.slice(-counted.length), `${id}: the headline counts the better end`);
+    assert.equal(answers.at(-1), best[answers[0]], id);
   }
 });
 
@@ -132,7 +150,7 @@ for (const [what, fault, reason] of [
   ["an empty file", () => new Uint8Array(), "changed"],
 ]) {
   test(`${what} is left out and the others answer`, { skip }, async () => {
-    const count = await open({ patience: 300 });
+    const count = await open(fault === "never" ? { patience: SHORT } : {});
     world.break(bundle("south-east"), fault);
     const region = await withoutOne(count, "south-east");
     assert.equal(region.reason, reason);
@@ -141,7 +159,7 @@ for (const [what, fault, reason] of [
 }
 
 test("a changed table is still left out when the files that would name the desk are broken too", { skip }, async () => {
-  const count = await open({ patience: 300 });
+  const count = await open();
   const flip = (bytes) => { bytes[0] ^= 255; return bytes; };
   world.break(bundle("east"), flip);
   world.break("http://east.test/region.json", flip);
@@ -150,17 +168,17 @@ test("a changed table is still left out when the files that would name the desk 
 });
 
 test("a slow region holds nobody up", { skip }, async () => {
-  const count = await open({ patience: 600 });
-  world.break(bundle("yorkshire"), "never");
+  const count = await open();
+  let answerNow;
+  world.break(bundle("yorkshire"), (bytes) => new Promise((resolve) => { answerNow = () => resolve(bytes); }));
   const order = [];
-  const begun = performance.now();
-  await count.table(KNEEL, { onRegion: ({ id }) => order.push([id, performance.now() - begun]) });
-  assert.equal(order.at(-1)[0], "yorkshire");
-  assert.ok(order.at(-2)[1] < 500, "the other eight are in before the slow one is given up");
+  const { regions } = await count.table(KNEEL, { onRegion: ({ id }) => { if (order.push(id) === 8) answerNow(); } });
+  assert.deepEqual([order.length, order.at(-1)], [9, "yorkshire"], "it answers only after the other eight");
+  assert.ok(regions.every(({ ok }) => ok));
 });
 
 test("asking again tries only the regions that were missing", { skip }, async () => {
-  const count = await open({ patience: 300 });
+  const count = await open();
   world.break(bundle("east-midlands"), "missing");
   await withoutOne(count, "east-midlands");
   world.repair();
@@ -170,7 +188,7 @@ test("asking again tries only the regions that were missing", { skip }, async ()
 });
 
 test("when no region can be reached, that is said and nothing breaks", { skip }, async () => {
-  const count = await open({ patience: 300 });
+  const count = await open();
   for (const { id } of count.regions) world.break(bundle(id), "no network");
   await count.table(KNEEL);
   const answer = count.answer(KNEEL, ALL);
@@ -190,8 +208,10 @@ test("mistakes in a call are named", { skip }, async () => {
   const count = await open();
   await assert.rejects(count.table("knee-dance"), /The catalogue has no question "knee-dance"/);
   assert.throws(() => count.answer(KNEEL, {}), /Call table\("knee-kneel"\)/);
+  assert.throws(() => count.change(KNEEL, {}), /Call table\("knee-kneel"\)/);
   await count.table(KNEEL);
   assert.throws(() => count.answer(KNEEL, { sex: "robot" }), /"robot" is not an answer for "sex"/);
+  assert.throws(() => count.change(KNEEL, { sex: "robot" }), /"robot" is not an answer for "sex"/);
   assert.throws(() => count.spread(KNEEL, "long"), /has no trait "long"/);
 });
 
@@ -221,7 +241,7 @@ test("a list of hospitals that was changed is refused, and a later call tries ag
 });
 
 test("one hospital's own figure, checked down to its signature", { skip }, async () => {
-  const count = await open({ patience: 300 });
+  const count = await open({ patience: SHORT });
   const own = await count.own("RRJ", KNEEL);
   assert.equal(own.ok, true);
   assert.equal(own.name, "The Royal Orthopaedic Hospital NHS Foundation Trust");

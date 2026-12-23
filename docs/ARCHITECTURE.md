@@ -173,6 +173,11 @@ people who could do it before (`before`). Never by trait.
 For data that is not, the desks can agree on noise (`--noise`, set in the roster). Every total is
 then off by about that many people, and the README says what that costs in accuracy.
 
+**The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
+file any more. So `publish` stops and asks when answers can't be right, such as a column with best and
+worst swapped (`kit/lib/odd.js`). `bundle` names the totals in which a few people stand alone, and
+notices when an edition holds mostly the same people as the one before it (`kit/lib/totals.js`).
+
 ## Counting (`shared/count/`)
 
 ```js

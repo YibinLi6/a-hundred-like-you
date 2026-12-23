@@ -45,7 +45,7 @@ What a region's total can still tell about somebody is
 ## See it work
 
 ```sh
-node example/run.mjs
+node examples/eyes/run.mjs
 ```
 
 Three eye clinics make their keys, publish their answers and get added up. The script shows every
@@ -83,7 +83,7 @@ whoever makes the region's list, by any means, such as email.
 **2. One person joins the shared files into a list, the roster.**
 
 ```sh
-node desk.mjs roster --region example --name "Example clinics" --catalogue example/catalogue.json --out try/roster.json try/north/desk.public.json try/south/desk.public.json try/west/desk.public.json
+node desk.mjs roster --region example --name "Example clinics" --catalogue examples/eyes/catalogue.json --out try/roster.json try/north/desk.public.json try/south/desk.public.json try/west/desk.public.json
 ```
 
 The roster goes to every desk, together with the catalogue, which holds the questions. The command
@@ -91,8 +91,8 @@ prints a **list number**.
 
 **3. The desks make sure that they all have the same list.** When a desk runs `publish` without
 `--list`, it sees its own copy of the list, with the number. It also sees what was counted, and which
-answers in its file are not in the catalogue. Nothing is written yet, so everything can still be put
-right. Then every desk does two things itself:
+answers in its file are not in the catalogue or don't look right. Nothing is written yet, so everything
+can still be put right. Then every desk does two things itself:
 
 - It makes sure that every name in the list is a real clinic.
 - It reads the list number to every other desk, for example in a video call.
@@ -103,28 +103,38 @@ desk a list with false keys, or with clinics that do not exist, can uncover that
 **4. Each desk publishes.** Put in the list number where it says so.
 
 ```sh
-node desk.mjs publish --private try/north/desk.private.json --roster try/roster.json --catalogue example/catalogue.json --answers example/made-up-north.csv --site try/site --list "LIST NUMBER"
-node desk.mjs publish --private try/south/desk.private.json --roster try/roster.json --catalogue example/catalogue.json --answers example/made-up-south.csv --site try/site --list "LIST NUMBER"
-node desk.mjs publish --private try/west/desk.private.json --roster try/roster.json --catalogue example/catalogue.json --answers example/made-up-west.csv --site try/site --list "LIST NUMBER"
+node desk.mjs publish --private try/north/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-north.csv --site try/site --list "LIST NUMBER"
+node desk.mjs publish --private try/south/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-south.csv --site try/site --list "LIST NUMBER"
+node desk.mjs publish --private try/west/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-west.csv --site try/site --list "LIST NUMBER"
 ```
 
-The command counts the answers and shows the counts to you, so you can see whether they make sense.
-Then it writes the desk's folder, such as `try/site/north`. Everything in that folder is safe to
-send around.
+The command writes the desk's folder, such as `try/site/north`. Everything in that folder is safe to
+send around. Before that, it shows you how many people answered each question, and how many of 100 gave
+an answer that counts, before and after treatment. Look at these numbers. Once they are hidden, nobody
+can notice a mistake in them any more. The command itself stops and asks you in two cases:
 
-An answer that is not in the catalogue counts as no answer. If that happens to more than 5 of 100
-answers in a column, the command stops and shows you one of them. Most often it is only spelled in
-another way. If all is as it should be, add `--accept-unknown`.
+- **Answers are not in the catalogue.** They count as no answer. If that happens to more than 5 of 100
+  answers in a column, you see one of them. Most often it is only spelled in another way. If all is as
+  it should be, add `--accept-unknown`.
+- **Answers don't look right.** People with good answers to the other questions have bad ones in this
+  column, more than two in three have none, or all have the same one. Best and worst may be swapped in
+  your file, or a "no" was left blank. Both happened in the records that this kit was made for. If all is
+  as it should be, add `--accept-odd`.
+
+It can't notice everything. In files like ours, with twelve questions, it finds nearly every swapped
+column from 50 people on. With three questions it takes about 200. At our 256 hospitals it asks about no
+column that is sound.
 
 **5. One person packs the region.** Put the folders of all desks side by side, then:
 
 ```sh
-node desk.mjs bundle --roster try/roster.json --catalogue example/catalogue.json --site try/site
+node desk.mjs bundle --roster try/roster.json --catalogue examples/eyes/catalogue.json --site try/site
 ```
 
 This puts the tables of all desks for one question into one file, so that a page can fetch them in
-one go. It also checks everything, and says which desk is missing or wrong. Once all is well, each
-desk deletes its `desk.private.json`. The next edition gets new keys.
+one go. It also checks everything, and says which desk is missing or wrong. And it tells you what the
+totals could give away once they are online. Once all is well, each desk deletes its
+`desk.private.json`. The next edition gets new keys.
 
 **6. Put the folder `try/site` online**, on any web host. If pages on other sites should read it,
 the host has to send the header `Access-Control-Allow-Origin: *` with the `.json` and `.bin` files.
@@ -151,7 +161,7 @@ The likely range is where the figure would most likely land if many more people 
 ## Your own questions
 
 The catalogue is a JSON file that says which questions to count and how. Every desk of a region
-uses the same one. [`example/catalogue.json`](example/catalogue.json) is a complete one to start
+uses the same one. [`examples/eyes/catalogue.json`](examples/eyes/catalogue.json) is a complete one to start
 from. Texts must match the CSV letter by letter. All of them need quotation marks, numbers too.
 
 **`questions`** is a list. Each question has:
@@ -163,6 +173,7 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `before` | The column with the answers before treatment, if there is one. |
 | `levels` | All possible answers after treatment. Anything else in the column counts as no answer, and `publish` tells you about it. |
 | `counted` | The levels that the headline counts, such as "with a little difficulty" and "easily". |
+| `best` | Only if `counted` holds the bad answers, such as "still in severe pain". The best of the levels, which is the first or the last of them. `publish` needs it to notice when best and worst are swapped. |
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
 | `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. |
@@ -316,10 +327,10 @@ regions. Then a clinic that is late holds up its own region only.
 
 **Before it goes online**, everyone looks at the total. NHS England blanks out age and sex where five or
 fewer people of a hospital share them. Take the same rule: in each cell of the total there is nobody, or
-there are at least six people. Otherwise start again with fewer traits, more clinics or
-[noise](#noise-for-data-that-is-not-public). Questions with two or three traits will hardly ever pass. In
-our own regions none does, and we can live with that only because the records are public. So if yours are
-not, plan with noise, or with one trait at most.
+there are at least six people. `bundle` names the questions that break it. Then start again with fewer
+traits, more clinics or [noise](#noise-for-data-that-is-not-public). Questions with two or three traits
+will hardly ever pass. In our own regions none does, and we can live with that only because the records
+are public. So if yours are not, plan with noise, or with one trait at most.
 
 **A desk is missing on the closing day.** Without its table the random numbers don't cancel. So the
 others make new keys and a new list without it, and publish again. For each of them that is a few
@@ -331,8 +342,9 @@ in the region's folder. Do not make a second edition of the same answers without
 minus the new one would be its table. It simply does not take part in the next period.
 
 **A new desk wants to join.** It joins with the next period. If the others published the same answers
-again, the new total minus the old one would be the newcomer's table. Its older answers can go into a
-region of newcomers, if there are enough of them.
+again, the new total minus the old one would be the newcomer's table. `bundle` mostly notices that, if you
+show it the last edition with `--last`. The newcomer's older answers can go into a region of newcomers,
+if there are enough of them.
 
 **A desk finds a mistake.** A corrected edition shows everybody what was corrected, in the same way. If
 that would give people away, let the edition stand, say next to the figure what is wrong with it, and do it

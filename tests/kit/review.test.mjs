@@ -8,7 +8,7 @@ import { after, before, test } from "node:test";
 import { fromTableFile } from "../../kit/lib/bytes.js";
 import { chanceIfRandom } from "../../kit/lib/random.js";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
-import { CLINICS, Clinics } from "./clinics.mjs";
+import { CLINICS, Clinics, sha256 } from "./clinics.mjs";
 
 let clinics;
 before(() => { clinics = new Clinics().publishAll(); });
@@ -96,6 +96,8 @@ test("1: one key written in two ways, a name with an invisible sign, and false h
     "no point on the curve": [({ desks }) => { desks[1].sign = `B${"A".repeat(86)}`; }, /says "sign": .*That has to be a public key/],
     "a second north clinic": [({ desks }) => { desks[1].name = "north\u200b clinic"; }, /says "name": "north\\u\{200b\} clinic"\. That has to be a name/],
     "a made-up one with the name of a real one": [({ desks }) => { desks[1].name = "North clinic"; }, /North clinic \(SOUTH\) and north clinic \(NORTH\) have the same name/],
+    "the same name in wide letters": [({ desks }) => { desks[1].name = "\uff4eorth clinic"; }, /orth clinic \(SOUTH\) and north clinic \(NORTH\) have the same name/],
+    "the same name with another accent": [({ desks }) => { desks[1].name = "Clinique \u00c9toile"; desks[2].name = "Clinique E\u0301toile"; }, /toile \(WEST\) and Clinique .toile \(SOUTH\) have the same name/],
     "a region's name that turns around": [(list) => { list.name = "Eye\u202e clinics"; }, /The roster says "name"/],
     "an id with a path in it": [(list) => { list.id = "../eyes"; }, /The roster says "id"/],
     "an edition without its random part": [(list) => { list.epoch = "2027-spring"; }, /The roster says "epoch"/],
@@ -175,16 +177,23 @@ test("5: adding up stops at a bundle that is too short, or that no hash speaks f
   assert.match(bare.out, /^Left out: unpinned: The entry of "read" in region\.json has no "bin"/m);
   assert.equal(bare.status, 1);
 
-  // A site that lists regions, and forgets to say which region.json is the right one.
+  // A site that lists regions says which region.json is the right one, and nobody uses another.
   const servers = [await serveSite(clinics.at("site"), 0)];
   mkdirSync(clinics.at("main"));
-  clinics.write("main/epoch.json", { format: "outcome-desk/1", regions: [{ id: "eyes", name: "Eye clinics", origin: addressOf(servers[0]) }] });
   servers.push(await serveSite(clinics.at("main"), 0));
-  try {
-    const { status, problem } = await new Promise((resolve) => {
-      execFile(process.execPath, ["kit/desk.mjs", "combine", addressOf(servers[1]), "--question", "read"], (error, stdout, stderr) => resolve({ status: error?.code ?? 0, problem: stderr }));
+  const combineFrom = (sha256) => {
+    clinics.write("main/epoch.json", { format: "outcome-desk/1", regions: [{ id: "eyes", name: "Eye clinics", origin: addressOf(servers[0]), sha256 }] });
+    return new Promise((resolve) => {
+      execFile(process.execPath, ["kit/desk.mjs", "combine", addressOf(servers[1]), "--question", "read"], (error, out, problem) => resolve({ status: error?.code ?? 0, out, problem }));
     });
-    assert.deepEqual([status, /^Region 1 in epoch\.json has no "sha256"/.test(problem)], [1, true], problem);
+  };
+  try {
+    const unnamed = await combineFrom(undefined);
+    assert.deepEqual([unnamed.status, /^Region 1 in epoch\.json has no "sha256"/.test(unnamed.problem)], [1, true], unnamed.problem);
+    const another = await combineFrom(sha256(clinics.read("site/north/desk.json")));
+    assert.deepEqual([another.status, /^Left out: \S+: region\.json is not the one that was published\./.test(another.out)], [1, true], another.out);
+    const right = await combineFrom(sha256(clinics.read("site/region.json")));
+    assert.deepEqual([right.status, right.out], [0, combine("site").out]);
   } finally {
     for (const server of servers) {
       server.closeAllConnections();

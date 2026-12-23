@@ -1,7 +1,7 @@
-// Three made-up eye clinics from kit/example, each in a folder of its own, and the kit's command
+// Three made-up eye clinics from kit/examples/eyes, each in a folder of its own, and the kit's command
 // line to run on them, the way a person would.
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,9 +19,9 @@ export class Clinics {
     this.home = mkdtempSync(path.join(tmpdir(), "clinics-"));
     for (const clinic of CLINICS) {
       mkdirSync(this.at(clinic));
-      cpSync(path.join(KIT, "example", `made-up-${clinic}.csv`), this.at(clinic, "answers.csv"));
+      cpSync(path.join(KIT, "examples", "eyes", `made-up-${clinic}.csv`), this.at(clinic, "answers.csv"));
     }
-    cpSync(path.join(KIT, "example", "catalogue.json"), this.at("catalogue.json"));
+    cpSync(path.join(KIT, "examples", "eyes", "catalogue.json"), this.at("catalogue.json"));
   }
 
   at = (...parts) => path.join(this.home, ...parts);
@@ -29,17 +29,26 @@ export class Clinics {
   json = (...parts) => JSON.parse(this.read(...parts));
   write = (file, content) => writeFileSync(this.at(file), typeof content === "string" || content instanceof Uint8Array ? content : JSON.stringify(content));
   drop = (file) => rmSync(this.at(file));
+  copy = (from, to) => cpSync(this.at(from), this.at(to), { recursive: true });
   remove = () => rmSync(this.home, { recursive: true });
 
   /** Runs a command. Returns its exit status and everything it printed. */
   run = (...args) => this.#node("desk.mjs", ...args);
 
   /** Runs the script that takes the clinics all the way. */
-  example = () => this.#node("example/run.mjs", this.at("example"));
+  example = () => this.#node("examples/eyes/run.mjs", this.at("example"));
 
   #node(script, ...args) {
     const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, script), ...args], { cwd: this.home, encoding: "utf8" });
     return { status, out: stdout, problem: stderr };
+  }
+
+  /** Starts a command and does not wait. The promise is for its exit status and what it complained about. */
+  start(...args) {
+    const child = spawn(process.execPath, [path.join(KIT, "desk.mjs"), ...args], { cwd: this.home, stdio: ["ignore", "ignore", "pipe"] });
+    let problem = "";
+    child.stderr.setEncoding("utf8").on("data", (text) => { problem += text; });
+    return new Promise((resolve) => child.on("close", (status) => resolve({ status, problem })));
   }
 
   /** Runs a command that has to work. */

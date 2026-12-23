@@ -21,7 +21,7 @@ test("the page's example is the kit's example", () => {
 test("the ZIP is the kit as it is now, and holds no private key", () => {
   assert.ok(page("outcome-desk-kit.zip").equals(pack()), STALE);
   const names = kitFiles().map(({ name }) => name);
-  for (const needed of ["README.md", "LICENSE", "desk.mjs", "lib/hide.js", "example/run.mjs"]) assert.ok(names.includes(needed), needed);
+  for (const needed of ["README.md", "LICENSE", "desk.mjs", "lib/hide.js", "examples/eyes/run.mjs", "examples/veins/run.mjs"]) assert.ok(names.includes(needed), needed);
   assert.deepEqual(names.filter((name) => /private|^try\/|node_modules/.test(name)), []);
 });
 

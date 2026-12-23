@@ -1,20 +1,26 @@
 // Counting: from the rows of a CSV to a question's table. This happens at the desk, in private.
 
 import { valuesOf } from "./catalogue.js";
-import { positionOf } from "./csv.js";
+import { positionOf, valuesIn } from "./csv.js";
 import { layoutOf } from "./layout.js";
 import { PlainError } from "./plain-error.js";
 
 /** The most people one cell can hold. Half the range is kept free, so that noise can go below zero. */
 const MOST_IN_CELL = 32_767;
 
-/** Keeps the rows the catalogue asks for, such as first-time operations only. */
+/**
+ * Keeps the rows the catalogue asks for, such as first-time operations only.
+ *
+ * :return: the sheet with these rows, and in `leftOut` what the others say instead, each { value, count }.
+ *   One of them may be another spelling of what was asked for, so a desk has to hear of them
+ */
 export function rowsToCount(catalogue, sheet, code) {
   const { column, keep, deskColumn } = catalogue.rows ?? {};
-  let { rows } = sheet;
+  let { rows } = sheet, leftOut = [];
   if (column) {
     const at = positionOf(sheet, column);
     rows = rows.filter((row) => keep.includes(row[at]));
+    leftOut = valuesIn(sheet, [column]).filter(({ value }) => !keep.includes(value));
   }
   // An export for several hospitals must not be counted by each of them.
   if (deskColumn && sheet.columns.has(deskColumn)) {
@@ -24,7 +30,7 @@ export function rowsToCount(catalogue, sheet, code) {
       throw new PlainError(`${strangers.length} rows of ${sheet.name} belong to other desks, such as "${strangers[0][at]}". A desk counts only its own answers: give ${code} a file with nothing else in it.`);
     }
   }
-  return { ...sheet, rows };
+  return { ...sheet, rows, leftOut };
 }
 
 /** One question's table: how many people fall in each cell. People who did not answer are not in it. */

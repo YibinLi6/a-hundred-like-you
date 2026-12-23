@@ -1,7 +1,7 @@
 /* Experiment 1: the field of squares and the people with their boards.
    --clear says how clearly the counts show: 0 while the sum is noise, 1 when it is complete. */
 
-.together, .together + .below { --ground: #1C2A5E; --ink: #FFE9B0; --quiet: #16224E; --accent: #F9C22E; }
+.together, #why { --ground: #1C2A5E; --ink: #FFE9B0; --quiet: #16224E; --accent: #F9C22E; }
 .together { --clear: 0; }
 
 .scene { grid-area: scene; position: relative; min-height: 30rem; margin: .625rem var(--side) 0; }
@@ -38,9 +38,8 @@
 .desks button { display: block; width: 100%; height: 100%; }
 .desks button:focus-visible { outline-offset: -4px; }
 
-.do :is(b, span) { display: block; }
-.do b { margin-top: .45rem; }
-.together .do b { opacity: var(--clear); }
+.together .do :is(b, span) { display: block; }
+.together .do b { margin-top: .45rem; opacity: var(--clear); }
 
 .note { grid-area: note; padding: .35rem var(--side) .9rem; font: 400 1.0625rem/1.35 var(--text); opacity: var(--clear); visibility: hidden; }
 .together:is([data-counts="coming"], [data-counts="clear"]) .note { visibility: visible; }
@@ -61,7 +60,7 @@
 }
 
 /* The two examples below follow the room they have, not the size of the window. */
-.together + .below { --ground: #16224E; --quiet: #1C2A5E; }
+#why { --ground: #16224E; --quiet: #1C2A5E; }
 .two, .five { container-type: inline-size; }
 
 /* Two desks and one square. */

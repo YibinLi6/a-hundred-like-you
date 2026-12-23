@@ -1,5 +1,5 @@
-// Did the figures hold? For each goal, the figure the page would have told people, counted from one
-// year, against what came true in the next. One large picture to read, and a small one of every goal.
+// Did the figures hold? For each goal, the figure the page would have told people in a year that
+// nobody had looked at, against what came true. One large picture to read, and a small one of every goal.
 
 import { sceneOf } from "../../crowd/draw.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
@@ -19,11 +19,11 @@ export class Held {
   /**
    * :param part: the element of this part
    * :param questions: the questions of the catalogue
-   * :param rule: research/results/rule.json
+   * :param tests: how each goal went, by its id: { off_by, chance_would_leave, tenths }
    */
-  constructor(part, { questions, rule }) {
+  constructor(part, { questions, tests }) {
     this.#parts = Object.fromEntries(["name", "field", "told", "off", "goals", "aloud"].map((name) => [name, part.querySelector(`[data-${name}]`)]));
-    this.#goals = questions.filter(({ kind }) => kind === "goal").map((question) => ({ question, ...rule.questions[question.id] }));
+    this.#goals = questions.filter(({ kind }) => kind === "goal").map((question) => ({ question, ...tests[question.id] }));
     fill(this.#parts.goals, [["knee", "A new knee"], ["hip", "A new hip"]].map(([joint, title]) => el("div", { class: "joint" },
       el("h3", { class: "t-sub" }, title),
       el("div", { class: "smalls" }, this.#goals.filter(({ question }) => question.joint === joint).map((goal) => this.#small(goal))))));
@@ -37,7 +37,7 @@ export class Held {
       this.#choose(goal);
       this.#parts.aloud.textContent = [this.#parts.name, this.#parts.off, this.#parts.told].map((node) => node.textContent).join(" ");
       this.#parts.name.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
-    } }, picture(goal, RADIUS.small), el("b", {}, goal.question.name), el("small", {}, `${goal.usual_gap.toFixed(1)} points off`));
+    } }, picture(goal, RADIUS.small), el("b", {}, goal.question.name), el("small", {}, `${goal.off_by.toFixed(1)} points off`));
     paint(goal.button, goal);
     return goal.button;
   }
@@ -49,7 +49,7 @@ export class Held {
     const { name, field, off } = this.#parts;
     paint(field, goal);
     name.textContent = `${goal.question.name}, a new ${goal.question.joint}.`;
-    off.textContent = `Usually ${goal.usual_gap.toFixed(1)} points off. By chance alone it would be ${goal.gap_chance_would_leave.toFixed(1)}.`;
+    off.textContent = `Usually ${goal.off_by.toFixed(1)} points off. By chance alone it would be ${goal.chance_would_leave.toFixed(1)}.`;
     field.setAttribute("aria-valuemax", goal.tenths.length);
     // The first dot to look at is the one we got most wrong.
     const gaps = goal.tenths.map(({ said, happened }) => Math.abs(said - happened));

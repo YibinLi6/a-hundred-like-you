@@ -60,12 +60,13 @@ export async function checkEpoch(epoch) {
 /**
  * A desk hides behind the numbers it shares with the others. If one of them were in the list twice,
  * there would be fewer to hide behind than it seems. And a desk that somebody made up must not pass
- * for a real clinic by taking its name.
+ * for a real clinic by taking its name, in whatever way that is written. A letter from another alphabet
+ * that looks the same gets past this. But then people see the name twice in the list.
  */
 function checkDifferent(desks) {
   const seen = new Map();
   for (const { code, name, agree, sign } of desks) {
-    for (const [what, mark] of [["code", folderOf(code)], ["name", name.toLowerCase()], ["keys", agree], ["keys", sign]]) {
+    for (const [what, mark] of [["code", folderOf(code)], ["name", name.normalize("NFKC").toLowerCase()], ["keys", agree], ["keys", sign]]) {
       const same = seen.get(`${what} ${mark}`);
       if (same) throw new PlainError(`${name} (${code}) and ${same} have the same ${what}. Every desk needs its own.`);
       seen.set(`${what} ${mark}`, `${name} (${code})`);
