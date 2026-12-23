@@ -4,11 +4,15 @@
 import { countOnce } from "../ui/once.js";
 import { giveUp, release } from "./early.js";
 import { arrive } from "./page/arrive.js";
+import { hospitalIn } from "./page/from-hospital.js";
 import { Stage } from "./page/stage.js";
 
 // The names of all the other files stand in the page, where tools/preload.mjs has written them. So the
 // browser can fetch them at once, but not before those that the first look needs.
 document.head.append(document.getElementById("rest").content);
+
+const hospital = hospitalIn(location.hash);
+if (hospital !== null) history.replaceState(history.state, "", location.pathname + location.search);
 
 let page = null;
 countOnce(document);
@@ -47,7 +51,7 @@ async function openExample(base) {
 try {
   const base = new URL("../", import.meta.url).href;
   const [{ start }, example] = await Promise.all([import("./page/start.js"), openExample(base)]);
-  page = await start({ stage, arrive: first, base, example });
+  page = await start({ stage, arrive: first, base, example, hospital });
   first.open(page);
   example?.play(page);
   release();

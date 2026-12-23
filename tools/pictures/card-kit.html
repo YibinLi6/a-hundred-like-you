@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- The link card of /kit/: the records stay on the dark side, and only a table of noise leaves. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Link card of the page "Run a desk of your own"</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+:root { --ground: #F5A9BD; --ink: #FFF6E0; }
+body::before { content: ""; position: absolute; inset: 0 54vw 0 0; background: #4A1638; }
+h1 { font-size: 7.4vw; }
+</style>
+<body>
+<canvas></canvas>
+<h1>Run a desk<br>of your own</h1>
+<script type="module">
+import { drawPerson, SCENES } from "/shared/crowd/draw.js";
+import { mixed, people, poster, rows, scatter } from "./poster.js";
+import { tables } from "./tables.js";
+
+const DARK = "#4A1638", PINK = "#F5A9BD";
+const INSIDE = { ...SCENES.arrive, ground: DARK, dark: "#14121F", accent: "#F9C22E", wear: ["#F9C22E", "#FFF6E0", "#F5A9BD", "#D7301F"] };
+const OUTSIDE = { ...SCENES.arrive, ground: PINK, quiet: "#E38FA7" };
+
+poster(async (pen, { width, height, top }) => {
+  const { paint } = await tables("desks-london"), size = (height - top) * 1.12, edge = width * .46, y = height + size * .16;
+  people(pen, rows({ count: 58, left: edge + size * .12, right: width * 1.02, ground: height + size * .04, size: size * .5, pitch: .34, up: .34, deeper: .86 }), (i) => ({ who: mixed(i), pose: "stand", colours: OUTSIDE, quiet: true }));
+  // What stays: a cabinet full of records.
+  const box = (left, up, wide, tall, colour) => { pen.fillStyle = colour; pen.fillRect(left, y - up - tall, wide, tall); };
+  const cabinet = width * .045, broad = size * .34;
+  for (let i = 0; i < 7; i++) box(cabinet + size * (.03 + scatter(i) * .02), size * (.62 + i * .022), broad - size * .09, size * .014, "#FFF6E0");
+  for (let i = 0; i < 3; i++) {
+    box(cabinet, size * i * .205, broad, size * .19, "#F5A9BD");
+    box(cabinet + broad * .32, size * (i * .205 + .115), broad * .36, size * .022, DARK);
+  }
+  const { right } = drawPerson(pen, { who: 48, pose: "give", x: edge - size * .52, y, size, colours: INSIDE });
+  const wide = size * .5, tall = wide * .62;
+  paint(pen, 3, { x: right.x - size * .02, y: right.y - tall * .5, width: wide, height: tall, ground: PINK });
+});
+</script>

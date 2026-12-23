@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- The picture that a link to the main site shows in a chat. One person meets the first of a hundred. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Link card</title>
+<link rel="stylesheet" href="poster.css">
+<body>
+<canvas></canvas>
+<h1>Before you say yes, meet<br>a hundred people like you.</h1>
+<script type="module">
+import { drawPerson, SCENES } from "/shared/crowd/draw.js";
+import { mixed, people, poster, rows } from "./poster.js";
+
+const RED = "#D7301F", FIRST = 66;
+const WAITING = ["profile", "clasped", "stand", "look", "bag", "folded", "profile", "stick", "behind", "listen", "stand", "three"];
+// Only the one who asks wears red.
+const THEIRS = { ...SCENES.arrive, accent: "#FFFFFF", wear: ["#FFFFFF", "#1F5FA8", "#1D1B2E", "#FFFFFF"] };
+const YOURS = { ...SCENES.arrive, accent: "#FFFFFF", wear: [RED, RED, RED, RED] };
+
+poster((pen, { width, height, top }) => {
+  const size = (height - top) * .8, places = rows({ count: 99, left: width * .43, right: width * 1.03, ground: height + size * .36, size, lean: .3 });
+  // The hundredth is the one who has stepped forward, so somebody else stands in that place.
+  people(pen, places, (i, { row }) => ({ who: mixed(i) === FIRST ? mixed(99) : mixed(i), pose: WAITING[(i * 5 + row * 3) % WAITING.length], facing: "left", colours: THEIRS }));
+
+  const near = { pose: "give", size: size * 1.3, edge: true }, y = height + size * .57, away = -2 * width;
+  const you = { ...near, who: 33, seed: 9, colours: YOURS, facing: "right" }, first = { ...near, who: FIRST, colours: THEIRS, facing: "left" };
+  // Drawn out of sight, to see where the hands are. Then both stand so that these meet.
+  const hand = drawPerson(pen, { ...you, x: away, y }).right, other = drawPerson(pen, { ...first, x: away, y }).left, x = width * .1;
+  drawPerson(pen, { ...first, x: x + hand.x - other.x + size * .05, y: y + hand.y - other.y });
+  drawPerson(pen, { ...you, x, y });
+});
+</script>
