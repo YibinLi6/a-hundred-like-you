@@ -84,7 +84,6 @@ export function drawPaper(paper, { visit, on, button = () => null, below = () =>
     el("footer", {},
       el("p", {}, el("b", {}, SAY.forecast), counted.length > 1 && ` People who can do one of these can often do the ${counted.length > 2 ? "others" : "other"}, too.`),
       counted.length > 0 && el("p", {}, "The black figures are the people each sentence counts. Counted from answers NHS England publishes about first operations in 2022/23 and 2023/24. Only people who answered both before and about six months after are in it."),
-      el("p", { class: "sources" }, sources(visit, on)),
-      el("p", {}, "Made with A Hundred Like You, ", location.host, ".")));
+      el("p", {}, el("span", { class: "sources" }, sources(visit, on)), " Made with A Hundred Like You, ", location.host, ".")));
   arrange(paper);
 }

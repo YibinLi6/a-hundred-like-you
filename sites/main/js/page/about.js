@@ -26,11 +26,12 @@ export function about(page) {
   fill(section, el("div", { class: "first" },
     count, title, more, ballot, el("div", { class: "ways" }, back, skip), promise, same, stand));
 
-  /** The goal whose table can say how many people gave the same answer. */
+  /** The question whose table can say how many people gave the same answer. */
   function questionFor(name) {
     const [trait, id] = name.split(":");
     if (id) return visit.questions.get(id);
-    return page.goals.map((goal) => visit.questions.get(goal.question)).find((question) => question.traits.includes(trait));
+    const asked = [page.places.now.question, ...page.goals.map((goal) => goal.question)].filter(Boolean);
+    return asked.map((question) => visit.questions.get(question)).find((question) => question.traits.includes(trait));
   }
 
   /** Shows how many others said the same. Without the tables the taps still count, so nothing is said. */

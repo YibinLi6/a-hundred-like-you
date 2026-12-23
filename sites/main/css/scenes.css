@@ -41,7 +41,7 @@
 .said .brought { margin-top: 0; }
 .switch.huge { flex: 1 1 100%; }
 .switch.huge button { padding: 3.25rem 2rem 3.5rem; font-size: var(--t-poster); }
-.heard .stand { min-height: 17rem; --cut: .25; }
+.heard .stand { flex: 1 0 auto; min-height: 17rem; --cut: .25; }
 @media (min-width: 56.01rem) { .narrow-only { display: none; } }
 
 /* --- 3. About you --------------------------------------------------------------------------------- */
@@ -60,6 +60,12 @@
 .ballot button + button { border-inline-start: var(--line) solid var(--ink); }
 .ballot button[aria-pressed="true"] { background: var(--ink); color: var(--ground); --ring: var(--ground); }
 .ballot button:focus-visible { outline-offset: -10px; }
+/* On paper a chosen picture or answer has a frame instead of a solid ground. */
+@media print {
+  .tile[aria-pressed="true"], .ballot button[aria-pressed="true"] { outline: var(--line) solid var(--ink); outline-offset: calc(-1 * var(--line)); box-shadow: none; }
+  .tile[aria-pressed="true"] span, .ballot button[aria-pressed="true"] { background: none; color: var(--ink); }
+  .tile[aria-pressed="true"]::after { border-color: var(--ink); }
+}
 /* When the next question comes, the mouse still rests where the last answer was. */
 @media (hover: hover) { .ballot:not(.fresh) button[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 7px var(--ink); } }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2rem; margin-top: .5rem; }
@@ -88,7 +94,8 @@
   .band { grid-template-columns: 6rem minmax(0, 1fr); column-gap: 1.25rem; padding-inline: var(--side); }
   .band > img { grid-row: 1; width: 7rem; }
   .said { display: contents; }
-  .band h2 { align-self: center; padding-top: 1rem; font-size: 1.875rem; }
+  /* The widest word (see widest.js) has to fit beside the person. */
+  .band h2 { align-self: center; padding-top: 1rem; font-size: clamp(1.25rem, (100vw - 2 * var(--side) - 7.25rem) / var(--widest), 1.875rem); }
   .said p, .closest { grid-column: 1 / -1; }
   .said p { margin: 0; padding-top: .75rem; border-top: var(--line) solid var(--ink); }
   .said p + p { padding-top: 0; border: 0; }
@@ -148,11 +155,36 @@
   .about.begun .first > .promise { margin: 0 0 .75rem; }
 }
 
+/* A phone on which somebody has made the page larger: one thing below the other, one goal in a line. */
+@media (max-width: 19rem) {
+  .tiles { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .tile { flex-direction: row; }
+  .tile span { flex: 1; min-width: 0; min-height: 0; }
+  .tile span, .tile[aria-pressed="true"] span { padding-inline-end: .75rem; }
+  .tile[aria-pressed="true"] span { padding-bottom: 2.5rem; }
+  .tile[aria-pressed="true"]::after { top: auto; bottom: 1.25rem; inset-inline: 1.25rem auto; }
+  .tile img { width: 6.5rem; }
+  .band { grid-template-columns: minmax(0, 1fr); }
+  .band > img { padding-top: 1rem; }
+  .band h2 { padding: .5rem 0 .25rem; font-size: clamp(1.25rem, (100vw - 2 * var(--side)) / var(--widest), 1.875rem); }
+  .about .first, .about.begun .first { grid-template: "nth" auto "title" auto "more" auto "ballot" auto "ways" auto "promise" auto "stand" minmax(8.5rem, 1fr) "same" auto / minmax(0, 1fr); }
+  .about .first > .ways { justify-content: flex-start; margin-block: 0; }
+  .sender img { height: 4.5rem; }
+  .found-head .btn { padding-inline: 1rem; }
+  .found-head .t-label { font-size: 1.25rem; }
+}
+
 /* --- While an AI reads ----------------------------------------------------------------------------- */
 
 .listening .first { grid-template-rows: auto minmax(15rem, 1fr); align-content: stretch; padding-top: .8125rem; }
-.listening h1 { max-width: 19em; }
-.listening h1.t-head { max-width: 30em; }
+.listening h1 { max-width: 19em; line-height: 1.06; overflow-wrap: anywhere; }
+.listening h1.high { line-height: 1.25; }
+.listening q { display: block; font-size: clamp(1.25rem, (100vw - 2 * var(--side)) / var(--widest), 1em); }
+.listening q::before, .listening q::after { content: none; }
+.listening q span { display: block; }
+.listening q span:first-child::before { content: open-quote; }
+.listening q span:last-child::after { content: close-quote; }
+.listening h1:is(.t-head, .t-sub) { max-width: 30em; }
 .listening .stand { --cut: .3; margin-top: 1.5rem; }
 
 /* --- What another site sent back ------------------------------------------------------------------- */
@@ -173,13 +205,17 @@
 .found .card h2 { max-width: 17em; }
 .found .card p { font-size: var(--t-lead); }
 .found .card p.t-label { font-size: var(--t-label); }
-/* A hospital's figure is short, so there is room below it for the hundred. */
+/* A hospital's figure is short, so there is room below it for the hundred. With too few answers for a
+   figure there is nobody to show. */
 .found .cards:has(.stand) { flex: 1; display: grid; padding-bottom: 0; }
-.own-figure:has(.stand) { display: grid; grid-template: "says more" auto "stand stand" minmax(17rem, 1fr) / minmax(0, 1fr) 25rem; column-gap: 2rem; padding-bottom: 0; }
+.own-figure { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: .75rem 2rem; }
+.own-figure:has(.stand) { grid-template: "says more" auto "stand stand" minmax(17rem, 1fr) / minmax(0, 1fr) 25rem; row-gap: 0; padding-bottom: 0; }
+.own-figure h2 { text-wrap: pretty; } /* it is too long to be balanced */
 .own-figure:has(.stand) h2 { max-width: 24em; font-size: min(var(--t-say), 2.5rem); }
 .own-figure .stand { grid-area: stand; min-height: 0; margin: .75rem calc(-1 * var(--side)) 0; }
 .own-figure p:first-child { margin-top: .2rem; }
 @media (max-width: 62rem) {
+  .own-figure { grid-template-columns: minmax(0, 1fr); }
   .own-figure:has(.stand) { grid-template: "says" auto "stand" minmax(15rem, 1fr) "more" auto / minmax(0, 1fr); }
-  .own-figure > :nth-child(2) { grid-area: more; padding-block: 1.25rem 2rem; }
+  .own-figure:has(.stand) > :nth-child(2) { grid-area: more; padding-block: 1.25rem 2rem; }
 }

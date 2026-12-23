@@ -5,6 +5,7 @@
 import { el, fill } from "../../ui/dom.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
+import { widestIn } from "./widest.js";
 import { askedOthers, lower } from "./wording.js";
 
 const COUNT = ["", "", "two", "three", "four", "five", "six"];
@@ -41,7 +42,7 @@ export function heard(page) {
     return el("li", { class: "band", dataset: { goal: goal.id }, style: colours(question.scene) },
       person(question, { size: 190 }),
       el("div", { class: "said" },
-        el("h2", {}, words),
+        el("h2", { style: { "--widest": widestIn(goal.quote || words) } }, words),
         el("p", {}, when, ": ", el("b", {}, what)),
         broughtBy(page, (card) => card.goal === goal.id)),
       choice);
@@ -53,7 +54,7 @@ export function heard(page) {
     return el("li", { class: "band unasked", dataset: { goal: goal.id } },
       handUp({ size: 190 }),
       el("div", { class: "said" },
-        el("h2", {}, words),
+        el("h2", { style: { "--widest": widestIn(goal.quote || words) } }, words),
         el("p", {}, el("b", {}, "Nobody was asked about this, so there is no number for it."), " It goes on your sheet as a question for the surgeon.")),
       choice,
       closest.length > 0 && el("div", { class: "closest" }, el("p", {}, closest.length === 1 ? "The closest question is" : "The closest questions are"),
@@ -74,10 +75,12 @@ export function heard(page) {
     if (!visit.joint) return askJoint();
     title.textContent = titleFor(visit.goals);
     // On a phone the foot has room for one button only, so the other one is the end of the list there.
-    const other = (look) => el("button", { class: `btn line ${look}`, type: "button", onClick: () => page.places.go({ scene: "heard", view: "pictures" }) }, "Something else");
-    const loose = broughtBy(page, (card) => !card.goal);
-    fill(bands, visit.goals.map(band), el("li", { class: `band more${loose ? "" : " narrow-only"}` }, other("small narrow-only"), loose));
-    fill(foot, el("button", { class: "btn", type: "button", onClick: () => page.goOn() }, "These matter to me"), other("wide-only"));
+    const kept = visit.goals.filter((goal) => goal.state !== "dropped").length;
+    const other = (look) => el("button", { class: `btn ${look}`, type: "button", onClick: () => page.places.go({ scene: "heard", view: "pictures" }) }, "Something else");
+    const loose = broughtBy(page, (card) => !card.goal), more = kept > 0 && other("line small narrow-only");
+    fill(bands, visit.goals.map(band), (more || loose) && el("li", { class: `band more${loose ? "" : " narrow-only"}` }, more, loose));
+    fill(foot, kept > 0 && el("button", { class: "btn", type: "button", onClick: () => page.goOn() }, kept === 1 ? "This matters to me" : "These matter to me"),
+      other(kept > 0 ? "line wide-only" : ""));
   }
 
   let watching = null;

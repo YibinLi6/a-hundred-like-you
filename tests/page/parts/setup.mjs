@@ -67,7 +67,10 @@ export function setup(world) {
       await page.locator(".setup .field").first().waitFor();
       const fields = await page.locator(".setup .field").evaluateAll((all) => all.map((field) => {
         const label = field.querySelector("span"), control = field.querySelector("input, select");
-        const above = label.getBoundingClientRect(), below = control.getBoundingClientRect();
+        // Its words and not its box, which may be stretched and still end at the control.
+        const words = document.createRange();
+        words.selectNodeContents(label);
+        const above = words.getBoundingClientRect(), below = control.getBoundingClientRect();
         return { name: label.textContent, gap: below.top - above.bottom, wide: below.right > innerWidth, cut: control.scrollWidth - control.clientWidth };
       }));
       assert.deepEqual(fields.map(({ name }) => name), ["Company", "Key", "Model (may stay empty)", "Program", "Address"]);

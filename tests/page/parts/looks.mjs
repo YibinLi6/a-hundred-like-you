@@ -1,0 +1,344 @@
+// What a reader sees: people in sight, words that stand clear of each other, and controls that can be hit.
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { faultsOf, goTo } from "../helpers/looks.mjs";
+import { gate } from "../helpers/model.mjs";
+import { catalogue, visitWith } from "../helpers/visits.mjs";
+import { boxes, caption, openPage, ready, scene, textOf } from "../helpers/window.mjs";
+import { answered } from "./walk.mjs";
+
+const GOALS = [
+  { quote: "kneel in my garden again", question: "knee-kneel" },
+  { quote: "sleep through the night without waking up", question: "knee-night" },
+  { quote: "dance at my granddaughter's wedding", closest: ["knee-walk", "knee-stand"] },
+];
+const SCENES = {
+  arrive: { scene: "arrive" },
+  pictures: { scene: "arrive", view: "pictures" },
+  heard: { scene: "heard" },
+  about: { scene: "about", question: "knee-kneel" },
+  answer: { scene: "answer", question: "knee-kneel" },
+  found: { scene: "answer", view: "found", refs: ["E01"], question: "knee-kneel" },
+  hospital: { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" },
+  "a small hospital": { scene: "answer", view: "found", refs: ["NT215:knee-kneel"], question: "knee-kneel" },
+  sheet: { scene: "sheet" },
+};
+/** Phones upright and on their side, tablets, laptops with little height, large screens, and pages zoomed to twice their size.
+    The first two are phones on which somebody has made the page larger by a half. */
+const WINDOWS = [
+  [260, 563], [280, 653], [320, 568], [360, 640], [375, 553], [390, 664], [390, 844], [430, 932], [540, 720], [640, 900], [641, 700], [768, 1024], [834, 1194], [900, 700],
+  [960, 600], [1000, 800], [1024, 768], [1180, 820], [1240, 800], [1280, 600], [1280, 720], [1366, 768], [1440, 760], [1440, 900], [1920, 950], [1920, 1080], [2560, 1300],
+  [667, 375], [844, 390], [932, 430], [720, 450],
+];
+/** So many pixels of people have to be in sight for a crowd. */
+const CROWD = 88;
+
+/** How much of the place for people is in sight, above the guide's bar. */
+const peopleIn = (page) => page.evaluate(() => {
+  const { top, bottom } = document.querySelector("main > section:not([hidden]) .stand").getBoundingClientRect(), bar = document.getElementById("guide");
+  return Math.round(Math.min(bottom, innerHeight, bar.offsetHeight && getComputedStyle(bar).position === "fixed" ? bar.getBoundingClientRect().top : innerHeight) - top);
+});
+
+/** Two pictures of the page, so that everything has found its place. */
+const settled = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+/** Looks at the same scene or panel in one window after the other. */
+async function lookAround(page, windows, what = "") {
+  for (const [width, height] of windows) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(120);
+    await settled(page);
+    assert.deepEqual(await faultsOf(page), [], `${what} at ${width} by ${height}`);
+  }
+}
+
+export function looks(world) {
+  for (const [name, place] of Object.entries(SCENES)) {
+    test(`in every window the words of "${name}" are whole and clear, and its controls easy to hit`, async (t) => {
+      const [code, ofHospital] = place.refs?.[0].split(":") ?? [];
+      const kept = visitWith(name === "arrive" ? [] : GOALS, { cards: ["E01", "E02", "H01"], ...(ofHospital && { hospital: code, figures: place.refs }) });
+      if (name === "about") kept.visit.taps = [];
+      const page = await openPage(t, world.sites, { kept, place });
+      await scene(page, place.view ?? place.scene);
+      if (name === "answer") await answered(page);
+      if (place.refs) await page.locator("#found .card h2").first().waitFor();
+      await lookAround(page, WINDOWS, name);
+    });
+  }
+
+  test("the visitor's own words fit into every window, also when they are long", async (t) => {
+    for (const words of ["I want to dance at my granddaughter's wedding", "Ich will wieder Spaziergänge mit meinen Urgroßenkelkindern machen"]) {
+      const { open, step } = gate();
+      world.sites.model.when(words, step);
+      const page = await openPage(t, world.sites);
+      await page.locator("#say").fill(words);
+      await page.keyboard.press("Enter");
+      await scene(page, "listening");
+      await lookAround(page, WINDOWS, "while the AI reads");
+      open();
+      const later = await openPage(t, world.sites, { kept: visitWith([{ quote: words, question: "knee-kneel" }, { quote: words, closest: ["knee-walk"] }]), place: SCENES.heard });
+      await lookAround(later, WINDOWS.filter(([width]) => width >= 360), "as a goal");
+    }
+  });
+
+  test("the visitor's words are the poster: a sentence is a line, lines don't touch, and people listen", async (t) => {
+    const said = {
+      "They've offered me a new knee. Will I be able to kneel in my garden again?": ["They've offered me a new knee.", "Will I be able to kneel in my garden again?"],
+      "Dr. Smith says I need a new hip. What about my socks?": ["Dr. Smith says I need a new hip.", "What about my socks?"],
+      "I'm 72. I live alone. I garden. I walk the dog. I climb stairs. I kneel. I dance. Will all of that come back after the operation?": null,
+    };
+    for (const [words, lines] of Object.entries(said)) {
+      for (const [width, height] of [[1440, 900], [390, 844], [390, 664], [844, 390]]) {
+        const { open, step } = gate();
+        world.sites.model.when(words, step);
+        const page = await openPage(t, world.sites, { width, height });
+        await page.locator("#say").fill(words);
+        await page.keyboard.press("Enter");
+        await scene(page, "listening");
+        await settled(page);
+        const at = `${words.slice(0, 12)} at ${width} by ${height}`;
+        const { spans, space } = await page.locator("#listening h1").evaluate((title) => {
+          const { lineHeight, fontSize } = getComputedStyle(title.querySelector("q"));
+          return { spans: [...title.querySelectorAll("span")].map((one) => one.textContent.trim()), space: parseFloat(lineHeight) / parseFloat(fontSize) };
+        });
+        assert.equal(spans.join(" "), words, at);
+        if (lines && width >= 844) assert.deepEqual(spans, lines, at);
+        assert.ok(space >= 1.05, at);
+        assert.ok(await peopleIn(page) >= CROWD, `${at}: ${await peopleIn(page)} pixels of people`);
+        open();
+      }
+    }
+  });
+
+  test("in every window the panels are whole and clear, and their controls easy to hit", async (t) => {
+    const words = "Has anybody found out how to kneel again?", request = "What helps people kneel down and get up again after a new knee replacement?";
+    world.sites.model.when(words, ({ tools, last }) => (last.role === "user" && tools.includes("evidence") ? { tool: "evidence", input: { request } } : null));
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer });
+    await answered(page);
+    const panels = {
+      setup: () => page.locator("#ai").click(),
+      asked: () => page.locator("#asked").click(),
+      request: async () => {
+        await page.locator("#guide-box").fill(words);
+        await page.keyboard.press("Enter");
+      },
+      "guide-all": async () => {
+        await caption(page);
+        await page.getByRole("button", { name: "Everything said so far" }).click();
+      },
+    };
+    for (const [name, open] of Object.entries(panels)) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open();
+      await page.locator(`dialog.${name}[open]`).waitFor();
+      await lookAround(page, WINDOWS, name);
+      await page.keyboard.press("Escape");
+    }
+  });
+
+  test("people are in sight in the first look of the first screen and of an answer", async (t) => {
+    const first = await openPage(t, world.sites);
+    const later = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer });
+    await answered(later);
+    for (const [width, height] of [[1440, 900], [1920, 1080], [1366, 650], [1280, 600], [1024, 768], [768, 1024], [390, 844], [390, 664], [360, 640], [844, 390], [720, 450]]) {
+      for (const [name, page] of Object.entries({ first, later })) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(120);
+        await settled(page);
+        const least = height < 460 ? 60 : CROWD; // on a phone on its side there is little of anything
+        assert.ok(await peopleIn(page) >= least, `${name}, ${width} by ${height}: ${await peopleIn(page)} pixels`);
+      }
+    }
+  });
+
+  test("however little is left of what was heard, people stand on the guide's bar", async (t) => {
+    for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
+      const page = await openPage(t, world.sites, { width, height, kept: visitWith(["knee-kneel", "knee-night"], { state: "heard" }), place: { scene: "heard" } });
+      for (const left of [2, 1, 0]) {
+        const [people] = await boxes(page, "#heard .stand"), [bar] = await boxes(page, "#guide");
+        assert.ok(people.bottom >= bar.top - 1, `${left} goals at ${width} by ${height}: people end at ${people.bottom}, the bar begins at ${bar.top}`);
+        if (left) await page.getByRole("button", { name: "Not this" }).first().click();
+      }
+    }
+  });
+
+  test("whoever comes back to the first screen sees at once how to go on, and nothing moves when they want to start again", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: SCENES.arrive });
+    const inSight = async (name) => {
+      const { y, height } = await page.getByRole("button", { name, exact: true }).boundingBox();
+      return y >= 0 && y + height <= page.viewportSize().height;
+    };
+    for (const [width, height] of WINDOWS) {
+      await page.setViewportSize({ width, height });
+      await settled(page);
+      for (const name of ["Go on where you were", "Start again"]) assert.ok(await inSight(name), `${name} at ${width} by ${height}`);
+      const { x, y, width: wide, height: high } = await page.getByRole("button", { name: "Start again" }).boundingBox();
+      await page.mouse.click(x + wide / 2, y + high / 2);
+      for (const name of ["Clear it", "Keep it"]) assert.ok(await inSight(name), `${name} at ${width} by ${height}`);
+      assert.equal(await page.evaluate(() => scrollY), 0, `${width} by ${height}`);
+      await page.getByRole("button", { name: "Keep it" }).click();
+      await page.evaluate(() => scrollTo(0, 0));
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), "Start again");
+    }
+  });
+
+  test("on a phone people step forward where they can be seen, also after a reload", async (t) => {
+    const page = await openPage(t, world.sites, { path: "#knee-kneel", width: 390, height: 664 });
+    await scene(page, "about");
+    await page.getByRole("button", { name: "No, not at all" }).click();
+    await page.waitForFunction(() => document.querySelector("#about .nth").textContent.startsWith("2"));
+    assert.match(await textOf(page, "#about .same"), /^“No, not at all.” Of 100/);
+    assert.ok(await peopleIn(page) >= CROWD, `${await peopleIn(page)} pixels`);
+    await page.reload();
+    await ready(page);
+    await page.waitForFunction(() => document.querySelector("#about .same").textContent.startsWith("“No, not at all.”"));
+    assert.ok(await peopleIn(page) >= CROWD);
+  });
+
+  test("when somebody switches to everyone, the switch stays under the finger and people where they stand", async (t) => {
+    const ids = ["knee-kneel", "knee-night", "hip-sudden", "knee-transport"];
+    /** So many pixels of people there are at least in the answer, in windows of all kinds. */
+    const least = {
+      "1920x1080": 340, "1440x900": 300, "1440x760": 240, "1366x650": 170, "1280x720": 190, "1180x820": 280, "1024x768": 220,
+      "834x1194": 330, "768x1024": 220, "390x844": 220, "844x390": 200,
+    };
+    for (const start of [0, -1]) {
+      const kept = visitWith(ids.slice(0, 2), { start });
+      kept.visit.taps = visitWith(ids, { start, taps: { sex: "woman", disability: "yes" } }).visit.taps;
+      const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" } });
+      let shown = 0; // which side of the switch
+      for (const id of ids) {
+        await goTo(page, { scene: "answer", question: id });
+        await answered(page);
+        shown = 0;
+        for (const [size, enough] of [...Object.entries(least), ...Object.entries(least).slice(0, 4)]) {
+          const [width, height] = size.split("x").map(Number), at = `${id} at ${size}, ${start ? "already true" : "not yet"}, ${shown ? "from everyone" : "to everyone"}`;
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(80);
+          const [people] = await boxes(page, "#answer .stand");
+          assert.ok(people.height >= enough, `${at}: people have ${people.height} pixels`);
+          const places = () => Promise.all(["#answer .switch", "#answer .stand"].map((part) => boxes(page, part)));
+          const before = await places();
+          shown = 1 - shown;
+          await page.locator("#answer .switch button").nth(shown).evaluate((one) => one.click());
+          await settled(page);
+          assert.deepEqual(await places(), before, at);
+        }
+      }
+    }
+  });
+
+  test("before any tap everyone's answer has no switch, and the next step stands on the page's left line", async (t) => {
+    const kept = visitWith(["knee-kneel"]);
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { kept, place: { ...SCENES.answer, everyone: true } });
+    await answered(page);
+    assert.equal(await page.locator("#answer .switch").isVisible(), false);
+    for (const [width, height] of WINDOWS) {
+      await lookAround(page, [[width, height]], "everyone's answer");
+      const [[next], [line], [sentence]] = await Promise.all(["#answer .next .btn", "#name", "#answer .rest"].map((part) => boxes(page, part)));
+      const at = `${width} by ${height}`;
+      assert.ok(Math.abs(next.left - line.left) < 1, `${at}: the button begins at ${next.left}, the page's line is at ${line.left}`);
+      if (next.top < sentence.bottom + 200) assert.ok(next.top - sentence.bottom >= 8, `${at}: ${next.top - sentence.bottom} pixels below the sentence`);
+    }
+  });
+
+  test("however much was asked, the name at the top stands in one line or two", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer });
+    await answered(page);
+    await page.locator("#asked").evaluate((button) => {
+      button.replaceChildren(...["249 desks", ", 12 sites", ", 34 AI calls"].map((text) => Object.assign(document.createElement("span"), { textContent: text })));
+    });
+    for (const [width, height] of WINDOWS) {
+      await lookAround(page, [[width, height]], "after many questions");
+      const lines = await page.locator("#name").evaluate((name) => {
+        const words = document.createRange();
+        words.selectNodeContents(name);
+        return new Set([...words.getClientRects()].map(({ top }) => Math.round(top / 6))).size;
+      });
+      assert.ok(lines <= 2, `${lines} lines at ${width} by ${height}`);
+    }
+  });
+
+  test("the switch has room for every figure there can be", async (t) => {
+    const page = await openPage(t, world.sites, { width: 1440, height: 900, kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
+    await answered(page);
+    for (const figures of [["94", "90"], ["Fewer than 1", "48"], ["More than 99", "More than 99"]]) {
+      await page.locator("#answer .switch b").evaluateAll((all, figures) => all.forEach((one, i) => { one.textContent = figures[i]; }), figures);
+      await lookAround(page, WINDOWS, figures.join(" and "));
+    }
+    // Two digits stand beside their name, also on a small phone.
+    await page.locator("#answer .switch b").evaluateAll((all) => all.forEach((one) => { one.textContent = "94"; }));
+    for (const width of [353, 360, 375, 385, 390, 430, 768, 1130, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const beside = await page.locator("#answer .switch button").evaluateAll((all) => all.map(({ firstElementChild: name, lastElementChild: figure }) => figure.offsetTop < name.offsetTop + name.offsetHeight / 2));
+      assert.deepEqual(beside, [true, true], `${width} pixels wide`);
+    }
+  });
+
+  // The hundred are the answer. Whatever else there is to say, they stay large.
+  for (const joint of ["knee", "hip"]) {
+    test(`the hundred stay large in the answer to every question about a ${joint}`, async (t) => {
+      const ids = catalogue.questions.filter((question) => question.joint === joint).map(({ id }) => id);
+      const longest = { disability: "yes", anxious: "yes", conditions: "2+", long: "6+" };
+      // Somebody who can do it already hears two things at once.
+      for (const start of [0, -1]) {
+        const kept = visitWith(ids.slice(0, 6), { start });
+        kept.visit.taps = visitWith(ids, { start, taps: longest }).visit.taps;
+        const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" } });
+        for (const id of ids) {
+          await goTo(page, { scene: "answer", question: id });
+          await answered(page);
+          assert.ok(await peopleIn(page) >= 300, `${id}: ${await peopleIn(page)} pixels`);
+          assert.deepEqual(await faultsOf(page), [], id);
+        }
+      }
+    });
+  }
+
+  // On the reader's own black, the black figures of those who are counted would vanish, and the white
+  // outlines of the others would look like the ones who are meant.
+  test("in the colours of a contrast theme a count can't be misread, and every field has an outline", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"]), place: { scene: "sheet" }, forcedColors: "active", colorScheme: "dark" });
+    const figures = page.locator("#sheet .table .goals img.deep");
+    await page.waitForFunction(() => document.querySelectorAll("#sheet .table .goals img.deep").length === 2);
+    const behind = (images) => images.evaluateAll((all) => all.map((one) => getComputedStyle(one).backgroundColor));
+    assert.deepEqual(await behind(figures), Array(2).fill("rgb(255, 255, 255)"));
+    await goTo(page, { scene: "answer", question: "knee-kneel" });
+    await answered(page);
+    const grounds = new Set(await behind(page.locator("#levels img")));
+    assert.ok(grounds.size === 1 && !grounds.has("rgb(0, 0, 0)") && !grounds.has("rgba(0, 0, 0, 0)"), [...grounds].join());
+    // What is chosen wears the colours that the theme has for it.
+    const [chosen, theme] = await page.locator('#answer .switch [aria-pressed="true"]').evaluate((button) => {
+      const look = ({ backgroundColor, color }) => `${color} on ${backgroundColor}`, probe = document.body.appendChild(document.createElement("i"));
+      probe.style.cssText = "forced-color-adjust: none; color: HighlightText; background: Highlight";
+      return [look(getComputedStyle(button)), look(getComputedStyle(probe))];
+    });
+    assert.equal(chosen, theme);
+    await page.locator("#ai").click();
+    const open = await page.locator("#guide-box, .setup .field :is(input, select)").evaluateAll((all) => all.filter((one) => parseFloat(getComputedStyle(one).borderTopWidth) < 2).map((one) => one.id || one.name));
+    assert.deepEqual(open, []);
+  });
+
+  test("the wall of pictures has no gap, nobody twice, and no feet behind the bar", async (t) => {
+    for (const joint of ["knee", "hip"]) {
+      const page = await openPage(t, world.sites);
+      await page.getByRole("button", { name: `My ${joint}` }).click();
+      await scene(page, "pictures");
+      const people = await page.locator(".tile img").evaluateAll((all) => all.map((one) => one.src));
+      assert.equal(people.length, 12);
+      assert.equal(new Set(people).size, 12, `somebody stands there twice for a ${joint}`);
+      for (const [width, height] of [[1440, 900], [1920, 1080], [1024, 768], [834, 1194], [768, 1024], [540, 720], [390, 844]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(150);
+        const tiles = await boxes(page, ".tile");
+        const across = tiles.filter(({ top }) => top === tiles[0].top).length;
+        assert.equal(tiles.length % across, 0, `${tiles.length % across} pictures alone in the last row at ${width} by ${height}`);
+        if (width < 1440) continue;
+        const [bar] = await boxes(page, "#pictures .foot"), feet = (await boxes(page, ".tile img")).map(({ bottom }) => bottom);
+        assert.ok(Math.max(...feet) <= bar.top + 1, `the bar hides ${Math.round(Math.max(...feet) - bar.top)} pixels of somebody's feet at ${width} by ${height}, ${joint}`);
+      }
+    }
+  });
+}
