@@ -55,6 +55,8 @@ test("the years are those of the files", async () => {
 });
 
 test("the answer of the product's example, word for word", { skip: NEEDS_DATA }, () => {
+  const note = "Some people never try. In a study of 122 people with a full or partial new knee, "
+    + "more than twice as many could kneel when they tried as thought they could.";
   const said = sayAnswer(question("knee-kneel"), count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" }));
   assert.deepEqual(said, {
     number: "12",
@@ -64,7 +66,7 @@ test("the answer of the product's example, word for word", { skip: NEEDS_DATA },
     sentence: "About six months after a new knee, 12 of 100 people like you could kneel down and get up again.",
     counts: 'That counts everyone who answered "With a little difficulty" or "Yes, easily".',
     still: "",
-    note: "",
+    note,
     from: "Counted from 10,068 women with a disability who could not kneel down and get up again before the operation.",
     fromParts: [
       "Counted from 10,068 ", { trait: "sex", text: "women" }, " with ", { trait: "disability", text: "a disability" },
@@ -78,7 +80,7 @@ test("the answer of the product's example, word for word", { skip: NEEDS_DATA },
       + "That means easily or with a little difficulty. "
       + "Counted from 10,068 women with a disability who could not kneel down and get up again before the operation. "
       + "With many more people the figure would most likely land between 11 and 14. "
-      + "Of everyone who had a new knee, it was 30 of 100.",
+      + `Of everyone who had a new knee, it was 30 of 100. ${note}`,
   });
 });
 
@@ -202,7 +204,7 @@ test("an answer that too few people gave is left out, and the visitor hears why"
 test("what belongs with a question's figure is said with it", { skip: NEEDS_DATA }, () => {
   const said = sayAnswer(question("hip-pain"), count.answer("hip-pain", {}));
   assert.equal(said.note, question("hip-pain").note);
-  assert.match(said.aloud, /pain in the hip\. The true figure is probably a few points higher\. .* before the operation\. Counted from/);
+  assert.match(said.aloud, /land between \d+ and \d+\. The true figure is probably a few points higher\. [^.]* before the operation\.$/, "at the end");
   const plain = catalogue.questions.find(({ note }) => !note);
   assert.equal(sayAnswer(plain, count.answer(plain.id, {})).note, "");
 });

@@ -61,8 +61,16 @@ test("nobody was asked: the sentence with the figure says so, behind the figure"
   for (const thing of ["dance", "play golf", "go hiking", "walk without a stick"]) {
     assert.match(await ask(`How many people can ${thing} again after a new hip?`), new RegExp(`^About six months after a new hip, \\d+ of 100 people could walk [^.]*, ${REMARK}`), thing);
   }
-  assert.match(await ask("How many people can kneel and climb the stairs after a new knee?"), new RegExp(`could kneel [^.]*difficulty\\. About [^.]* could walk down a flight of stairs [^.]*, ${REMARK}`), "each figure for itself");
+  assert.match(await ask("How many people can wash and climb the stairs after a new knee?"), new RegExp(`could wash [^.]*\\. About [^.]* could walk down a flight of stairs [^.]*, ${REMARK}`), "each figure for itself");
   assert.doesNotMatch(await ask("How many people can walk for half an hour after a new hip?"), /closest/);
+});
+
+test("what the catalogue wants said with a figure stands where nobody can take it for the figure's own people", when, async () => {
+  const { note } = count.catalogue.questions.find(({ id }) => id === "knee-kneel");
+  const one = await ask("How many women can kneel after a new knee?");
+  assert.ok(one.includes(`Of everyone who had a new knee, it was ${/it was (\d+ of 100)\./.exec(one)[1]}. ${note}\n`), one);
+  const two = await ask("How many people can kneel and wash after a new knee?");
+  assert.match(two, new RegExp(`could kneel [^.]*\\. ${note} About six months after a new knee, \\d+ of 100`), "right behind its own figure");
 });
 
 test("what is not known is said, with what it would change", when, async () => {
