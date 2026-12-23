@@ -1,1 +1,1 @@
-{ "name": "desk", "origin": "desks", "shared": ["catalogue", "guard", "agents", "crowd", "ui"], "runtime": true }
+{ "name": "desk", "origin": "desks", "shared": ["catalogue", "guard", "agents", "count", "crowd", "ui"], "runtime": true }

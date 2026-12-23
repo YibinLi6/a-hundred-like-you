@@ -3,7 +3,8 @@
 //
 //   mountRequest({ agents, words, other });
 //
-// From then on it answers agents.askVisitor. `other` can take over a kind of question the site
+// From then on it answers agents.askVisitor. A question to another site may bring a `title` of its own,
+// and a sentence that says `why` it is asked. `other` can take over a kind of question the site
 // wants to ask in its own way: { hospital: ({ request, signal }) => "allow" | "decline" }.
 
 import { el, fill } from "./dom.js";
@@ -42,11 +43,14 @@ export function mountRequest({ agents, words = {}, other = {} }) {
   const button = (label, chosen, look = "btn line") => el("button", { class: look, type: "button", onClick: () => decide(chosen) }, label);
   const party = ([name, ...where]) => el("p", {}, el("b", { class: "t-label" }, name), where.map((one) => [el("br"), one]));
 
-  function draw({ kind, site, request }) {
+  function draw({ kind, site, request, title, why }) {
     const partner = kind === "partner";
     const words = el("blockquote", { class: request.length > LONG ? "t-head" : "t-say", dir: "auto" }, request);
-    fill(sheet.title, partner ? say.title : say.action);
+    fill(sheet.title, partner ? title ?? say.title : say.action);
+    if (why) sheet.element.setAttribute("aria-describedby", "request-why");
+    else sheet.element.removeAttribute("aria-describedby");
     fill(sheet.body,
+      why && el("p", { class: "t-lead", id: "request-why" }, why),
       partner
         ? el("div", { class: "handover" },
           el("div", { class: "from" }, giver(), party(say.from)),
