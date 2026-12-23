@@ -13,6 +13,7 @@
 - [See how it went for people like you]({main}/): the main page.
 - [Check our work]({main}/check/): five things to try on the real files, to see whether the numbers are right.
 - [Run a desk of your own]({main}/kit/): for a clinic with answers of its own. The file never leaves the browser.
+- [For your data protection lead]({main}/kit/for-hospitals/): two pages for the people in a hospital who have to say yes.
 
 ## Our other sites
 

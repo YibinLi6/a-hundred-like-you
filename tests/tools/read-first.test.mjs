@@ -14,7 +14,7 @@ const text = Object.fromEntries(READ_FIRST.map((name) => [name, withAddresses(re
 const addresses = (name) => [...text[name].matchAll(/https:\/\/[^\s<>)"]+/g)].map(([address]) => address).filter((address) => !address.includes("sitemaps.org"));
 
 /** Files that the build makes, and what it makes them from. */
-const MADE = { "/agent-manifest.json": inMain("build.mjs"), "/desks.json": inRoot("data", "desks.json"), "/people_like": inMain("agents", "people_like.hocon"), "/sitemap.xml": inMain("sitemap.xml") };
+const MADE = { "/agent-manifest.json": inMain("build.mjs"), "/desks.json": inRoot("data", "desks.json"), "/people_like": inMain("people_like.html"), "/sitemap.xml": inMain("sitemap.xml") };
 
 test("every address in them is one of ours and leads somewhere", () => {
   for (const name of READ_FIRST) {
@@ -31,8 +31,8 @@ test("every address in them is one of ours and leads somewhere", () => {
 
 test("the site map has every page of the main site", () => {
   // dev/ is for us. It never goes online.
-  const folders = readdirSync(inMain(), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== "dev" && existsSync(inMain(entry.name, "index.html")));
-  assert.deepEqual(addresses("sitemap.xml").sort(), [`${ORIGINS.main}/`, ...folders.map(({ name }) => `${ORIGINS.main}/${name}/`)].sort());
+  const pages = readdirSync(inMain(), { recursive: true }).map((file) => file.replaceAll("\\", "/")).filter((file) => /(^|\/)index\.html$/.test(file) && !file.startsWith("dev/"));
+  assert.deepEqual(addresses("sitemap.xml").sort(), pages.map((page) => `${ORIGINS.main}/${page.replace("index.html", "")}`).sort());
 });
 
 test("they turn no search engine and no AI agent away, and tell them the limits", () => {
