@@ -52,7 +52,8 @@ We never call the twelve "sites". The tools count what is really there: `npm run
 | `vendor/skills/agentify-website/`, `vendor/conformance/` | the official runtime, scripts and site check, unmodified, with the commit id | runtime copied into each site |
 | `data/raw/`, `.private/`, `dist/` | downloads, desk keys, build output | git-ignored |
 
-Plain JavaScript modules, Node 22 or later, no framework, no bundler, no runtime dependency.
+Plain JavaScript modules, Node 22.15 or later, no framework, no bundler, no runtime dependency.
+The kit by itself runs with any Node 22.
 The only dev dependency is `playwright-core`, which drives the installed Chrome.
 
 ## Origins

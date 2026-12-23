@@ -10,9 +10,9 @@ your own site.
 
 ## Try it on this computer
 
-You need Node 22 or later. Run every command in the project's main folder.
+You need Node 22.15 or later. Run every command in the project's main folder.
 
-**1. Start A Hundred Like You.** The first command downloads the four data files from NHS England.
+**1. Start A Hundred Like You.** The first command downloads the six data files from NHS England.
 Leave the last one running.
 
 ```sh
