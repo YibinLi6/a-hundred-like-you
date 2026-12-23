@@ -48,6 +48,10 @@ body[data-watch="off"] #watch-link { display: none; }
   .stand { min-height: 0 !important; margin: 1rem 0 !important; }
   .stand > canvas { width: 100%; height: auto; }
   .result, .info { --spare: 0px !important; } /* the room that a switch to and fro keeps */
+  #pain .sides { display: none; }
+  .pain span { text-decoration: none !important; }
+  .groups button { min-height: 0 !important; }
+  .groups button[aria-pressed="true"] { background: none !important; color: var(--ink) !important; outline: var(--line) solid var(--ink); }
   h2, h3, h4, h2 + .t-lead { break-after: avoid; }
   h2 + .t-lead, #levels, .cards article:not(.signs), .signs section, .plate { break-inside: avoid; }
 }

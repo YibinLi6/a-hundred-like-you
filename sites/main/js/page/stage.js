@@ -29,7 +29,7 @@ export class Stage {
   #cast = null; // "woman" or "man" while all hundred are that, null for everyone
   #forward = null; // { like, sex } while some people stand in front of the others
   #room = null; // where they may stand on their canvas: { top, height, width } in pixels
-  #counted = null; // how many show that they do it, null as long as nobody shows anything
+  #shown = null; // { counted, partly }: how many show that they do it, and with more trouble. Null as long as nobody shows anything
 
   /** `element` is hidden at first, so that people do not come in before they know where to stand. */
   constructor(element, { bar }) {
@@ -81,9 +81,8 @@ export class Stage {
   /** Changes the crowd's world, and the colours of the page with it. */
   #enter(name, options) {
     this.crowd.scene(name, options);
-    this.#remind();
     this.#world = options?.question ?? null;
-    this.#forward = this.#counted = null;
+    this.#forward = this.#shown = null;
     const root = document.documentElement.style;
     for (const [key, colour] of Object.entries(this.crowd.palette)) root.setProperty(`--${key}`, colour);
     document.querySelector('meta[name="theme-color"]').content = this.crowd.palette.ground;
@@ -94,7 +93,6 @@ export class Stage {
     this.#forward = { like, sex };
     this.#cast = null;
     this.crowd.among({ like, sex });
-    this.#remind();
   }
 
   /**
@@ -115,14 +113,15 @@ export class Stage {
   }
 
   /**
-   * `counted` of the hundred do it. With `sex` all of them are women or men, as those who were counted.
+   * `counted` of the hundred do it, and the next `partly` do it with more trouble. With `sex` all of them
+   * are women or men, as those who were counted.
    *
    * Nobody walks in for that. When it takes other people, or when the words leave another place for the
    * second number than for the first, they are there at once, just as those before them stood, and the last
    * picture fades. Then only those move who make the difference, so that somebody can switch to and fro.
    */
-  show({ counted, sex = null }) {
-    const last = this.#counted, room = this.#room, others = sex !== this.#cast;
+  show({ counted, partly = 0, sex = null }) {
+    const last = this.#shown, room = this.#room, others = sex !== this.#cast;
     this.fit();
     const elsewhere = last !== null && Object.keys(room).some((side) => Math.abs(room[side] - this.#room[side]) >= 1);
     const change = (others || elsewhere) && !calm();
@@ -130,23 +129,15 @@ export class Stage {
     if (others) this.crowd.among({ like: 100, sex });
     if (change) {
       if (last === null) this.crowd.known(1);
-      else this.crowd.show({ counted: last });
+      else this.crowd.show(last);
       this.crowd.finish();
     }
     this.#cast = sex;
-    this.#counted = counted;
-    if (last !== null) for (let n = last + IN_A_ROW; n < counted; n += IN_A_ROW) this.crowd.show({ counted: n });
-    this.crowd.show({ counted });
-    this.#remind();
-  }
-
-  /**
-   * While a frame is on its way in which nobody moves, the crowd forgets that there is something new to
-   * paint. Then somebody who asked for less movement would go on seeing the old picture. So it hears it
-   * again when that frame is over.
-   */
-  #remind() {
-    requestAnimationFrame(() => this.crowd.point(null));
+    this.#shown = { counted, partly };
+    // Those with more trouble begin at once. Whoever is still to be counted is one of them meanwhile, so
+    // that nobody gets up only to kneel down again.
+    if (last !== null) for (let n = last.counted; n < counted; n += IN_A_ROW) this.crowd.show({ counted: n, partly: counted + partly - n });
+    this.crowd.show({ counted, partly });
   }
 
   /** What there is to see now stays in front of whatever comes, and fades. */
@@ -188,6 +179,5 @@ export class Stage {
     this.#element.style.clipPath = words.some(Boolean) ? `inset(0 ${words[0]}px 0 ${words[1]}px)` : "";
     this.#room = { top: height - (bottom - top), height: bottom - top, width };
     this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)) });
-    this.#remind();
   }
 }
