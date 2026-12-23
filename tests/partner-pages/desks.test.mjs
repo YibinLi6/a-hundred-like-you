@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { leavesOut } from "../../kit/lib/catalogue.js";
 import { besideChance } from "../../sites/desk/js/page/build/chance.mjs";
-import { countAgain } from "./helpers/count-again.mjs";
+import { countAgain, operatedAgain } from "./helpers/count-again.mjs";
 import { buildSites, folderOf, NEEDS_DATA, openBrowser, PATIENCE, readAll, readBuilt, readPage, readSources } from "./helpers/sites.mjs";
 
 const NOTICE = "This desk was built from records NHS England publishes. The hospital does not run it and has not checked it.";
@@ -83,12 +83,18 @@ test("every desk says at the top who runs it, and asks search engines to leave i
 });
 
 test("every desk says how few of those operated on are in the records, and leads to what we know about the others", when, async () => {
-  const { text } = sources.facts["counted-share"], check = await readFile(new URL("../../sites/main/check/index.html", import.meta.url), "utf8");
-  assert.ok(check.includes('id="unseen"'), "the check page has no such part");
+  const { facts } = sources, years = `between ${facts["years-from"].text} and ${facts["years-to"].text}`, operated = await operatedAgain();
   for (const { code, page } of desks) {
-    assert.ok(page.limits.includes(`Across England, ${text} people with a first operation are in the records. The others did not answer both times, or could not be matched to their hospital record. What we know about them`), `${code}: ${page.limits.join(" ")}`);
+    const all = grouped(operated.get(code)), { people } = again.get(code);
+    assert.ok(page.limits.includes(`NHS England counted ${all} new hips and knees at this hospital in these years. The records hold ${grouped(people)} of them. For the others, a form is missing or could not be matched, or it was not the first operation on that joint. Across England, the records hold ${facts["counted-share"].text} first operations. What we know about the others`), `${code}: ${page.limits.join(" ")}`);
+    if (page.questions.some(({ whose }) => whose === "here")) assert.ok(page.lead[0].endsWith(`In all, NHS England counted ${all} new hips and knees here ${years}.`), `${code}: ${page.lead[0]}`);
     assert.ok(page.unseen.endsWith("/check/#unseen"), `${code}: ${page.unseen}`);
   }
+  assert.ok((await readFile(new URL("../../sites/main/check/index.html", import.meta.url), "utf8")).includes('id="unseen"'), "the check page has no such part");
+  sources.regions.forEach((region, i) => {
+    const here = desks.filter((desk) => desk.region === region), sum = (of) => grouped(here.reduce((all, desk) => all + of(desk), 0));
+    assert.ok(regions[i].words.includes(`Together that is ${sum(({ code }) => again.get(code).people)} of the ${sum(({ code }) => operated.get(code))} such operations that NHS England counted there ${years}.`), region);
+  });
 });
 
 test("every figure is the published one, with the number of people and England's figure", when, () => {

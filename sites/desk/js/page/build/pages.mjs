@@ -7,6 +7,7 @@ import { ofHundred } from "../../../../../kit/lib/answer.js";
 import { numbersIn } from "./cloth.mjs";
 import { deskPage } from "./desk.mjs";
 import { fill } from "./html.mjs";
+import { countOperated } from "./operated.mjs";
 import { regionPage } from "./region.mjs";
 import { countUsual } from "./usual.mjs";
 
@@ -20,13 +21,14 @@ const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 export async function writePages({ out, root, origins, region, catalogue, facts, desks: all }) {
   const main = origins.main;
   const { do_not_compare: notCompared, maybe_lower_because_of_the_form: otherForms } = await readJson(path.join(root, "research", "results", "hospital_limits.json"));
-  const usual = await countUsual(catalogue, Object.keys(notCompared));
+  const usual = await countUsual(catalogue, Object.keys(notCompared)), operated = await countOperated(root);
   const desks = await Promise.all(region.desks.map(async (desk) => {
     const from = path.join(region.data, desk.folder);
     const { figures } = await readJson(path.join(from, "own.json"));
     const { statement } = await readJson(path.join(from, "desk.json"));
-    const counted = usual.desks.get(desk.code);
+    const counted = { ...usual.desks.get(desk.code), operated: operated.get(desk.code) };
     checkSame(desk, figures, counted.answers);
+    if (!(counted.operated >= counted.people)) throw new Error(`${desk.code} has ${counted.people} people in the records, but ${counted.operated} operations in research/data/participation-*.csv.`);
     return { ...desk, ...counted, figures, statement, table: numbersIn(await readFile(path.join(from, "tables", `${SHOWN}.bin`))) };
   }));
 

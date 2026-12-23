@@ -2,14 +2,27 @@
 // do it: here from person to person, with the matching rule written out a second time. If the two
 // ways agree, a mistake would have to be made twice.
 
-import { firstOperations } from "../../../tools/records.mjs";
+import { readFile } from "node:fs/promises";
+import { inRoot } from "../../../tools/files.mjs";
+import { firstOperations, sources } from "../../../tools/records.mjs";
+
+/** How many new hips and knees NHS England counted at each hospital in these years: the third column of its own tables. */
+export async function operatedAgain() {
+  const operated = new Map();
+  for (const year of (await sources()).years) {
+    const [head, ...rows] = (await readFile(inRoot("research", "data", `participation-${year}.csv`), "utf8")).trim().split("\r\n").map((line) => line.replace(/"[^"]*"/g, "").split(","));
+    if (head[2] !== "All Procedures - Total HES Procedures") throw new Error(`Another column stands third in ${year}: ${head[2]}`);
+    for (const [code, , count] of rows) operated.set(code, (operated.get(code) ?? 0) + Number(count));
+  }
+  return operated;
+}
 
 /** A group needs this many people besides oneself. If it has fewer, the last thing one said no longer counts. */
 const ENOUGH = 100;
 
 /**
- * :return: a map from a hospital's code to { people, blanked, answers }: how many were operated on
- *     there, of how many of them both the age and the sex are a star in the files, and for each
+ * :return: a map from a hospital's code to { people, blanked, answers }: how many people it has in the
+ *     records, of how many of them both the age and the sex are a star in the files, and for each
  *     question { people, can, usual }
  */
 export async function countAgain(catalogue) {

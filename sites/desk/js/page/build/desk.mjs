@@ -28,7 +28,8 @@ export const inTheseYears = (facts) => `between ${facts["years-from"].text} and 
  * What the page of one desk shows, by the places in index.html.
  *
  * :param desk: an entry of data/desks.json, with the desk's own `figures`, its `statement`, the numbers
- *     of its hidden table for kneeling as `table`, and what usual.mjs counted for it
+ *     of its hidden table for kneeling as `table`, what usual.mjs counted for it, and as `operated`
+ *     the number of operations there, in the records or not
  * :param region: { name, desks }
  * :param all: how all figures of all desks lie next to what is usual, from usual.mjs
  * :param reason: why this hospital is not compared with anything, if it is not
@@ -52,21 +53,21 @@ export function deskPage({ desk, region, catalogue, facts, all, reason, formMatt
     // Where the hospital has no figures of its own, there is little else to say about it.
     first: !speaks && ownDesk,
     joints: joints.map((joint) => jointPart({ joint, desk, catalogue, facts, reason, formMatters })),
-    limits: limits({ all, speaks, compared: speaks && !reason, facts, main }),
+    limits: limits({ desk, all, speaks, compared: speaks && !reason, facts, main }),
     last: speaks && ownDesk,
     ways: waysPart({ facts, main, open: OPEN }),
   };
 }
 
 /** What stands at the end about the figures: those of this hospital, or only England's. */
-function limits({ all, speaks, compared, facts, main }) {
+function limits({ desk, all, speaks, compared, facts, main }) {
   const say = (text, link) => html`<li>${bound(text)}${link && html` ${link}`}</li>`;
   return [
     say("It is what happened to other people, not a forecast for you."),
     speaks && say("Hospitals can also differ in how the forms were filled in, and in things about people that the forms don't ask."),
     say("Only people who answered both times are counted. Those who did badly may have answered less, or more. We can't tell."),
-    say(`Across England, ${facts["counted-share"].text} people with a first operation are in the records. The others did not answer both times, or could not be matched to their hospital record.`,
-      html`<a href="${main}/check/#unseen">What we know about them</a>`),
+    say(`NHS England counted ${grouped(desk.operated)} new hips and knees at this hospital in these years. The records hold ${grouped(desk.people)} of them. For the others, a form is missing or could not be matched, or it was not the first operation on that joint. Across England, the records hold ${facts["counted-share"].text} first operations.`,
+      html`<a href="${main}/check/#unseen">What we know about the others</a>`),
     say("It is about six months after the operation. Many people go on improving after that."),
     say("Only operations paid for by the NHS are in the records."),
     speaks && say("The number of people is rounded to the nearest five. A figure from fewer than 30 people is not shown."),
@@ -84,7 +85,7 @@ export function peopleWith(joint, { figures }) {
 function lead(desk, facts) {
   const [first, second] = JOINTS.map((joint) => ({ joint, people: peopleWith(joint, desk) })).filter(({ people }) => people > 0);
   const said = first
-    ? html`<p class="t-lead">About <a href="#${first.joint}">${grouped(first.people)} people with a new ${first.joint}</a>${second && html` and <a href="#${second.joint}">${grouped(second.people)} with a new ${second.joint}</a>`} ${TOLD} They were operated on ${inTheseYears(facts)}.</p>
+    ? html`<p class="t-lead">About <a href="#${first.joint}">${grouped(first.people)} people with a new ${first.joint}</a>${second && html` and <a href="#${second.joint}">${grouped(second.people)} with a new ${second.joint}</a>`} ${TOLD} In all, NHS England counted ${grouped(desk.operated)} new hips and knees here ${inTheseYears(facts)}.</p>
     <p class="t-lead">${NO_VERDICT}</p>`
     : html`<p class="t-lead">People operated on ${inTheseYears(facts)} ${TOLD}</p>
     <p class="t-lead">From this hospital, fewer than 30 people with a new knee and fewer than 30 with a new hip answered. ${TOO_FEW}</p>`;

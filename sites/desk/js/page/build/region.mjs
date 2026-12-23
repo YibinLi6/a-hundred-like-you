@@ -32,7 +32,7 @@ export function regionPage({ region, question, catalogue, facts, all, main }) {
   return {
     main,
     title: `${desks.length} desks ${where}`,
-    operations: facts[`operations-${region.id}`].text,
+    operations: `${facts[`operations-${region.id}`].text} of the ${grouped(desks.reduce((all, { operated }) => all + operated, 0))}`,
     years: inTheseYears(facts),
     map: map(desks, all),
     question: question.name,
