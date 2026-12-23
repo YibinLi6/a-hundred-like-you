@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { gzip } from "node:zlib";
 import { GOAL, VISITOR } from "./js/example.js";
 import { countAnswers, readRecords } from "./js/records.js";
-import { LINKED, RESULTS } from "./js/results.js";
+import { RESULTS } from "./js/results.js";
 
 /** What we wrote down before the test on a year that nobody had looked at. */
 const PLAN = "research/unseen-year.md";
@@ -31,14 +31,13 @@ const copyOf = (file) => `${COPIES}/${file}.gz`;
  * :param root: the project's folder
  */
 export default async function buildCheck({ out, root = ROOT }) {
+  const missing = [];
+  for (const file of [...RESULTS.map(result), PLAN]) if (!(await isThere(path.join(root, file)))) missing.push(file);
+  if (missing.length > 0) throw new Error(`"Check our work" needs ${missing.join(" and ")}. research/README.md says how to make the results.`);
   const copies = await packFiles({ root });
   const numbers = await publicNumbers({ root, copies });
-  const names = [...RESULTS, ...LINKED, ...(numbers.models ? [MODELS] : [])];
-  const missing = [];
-  for (const file of [...names.map(result), PLAN]) if (!(await isThere(path.join(root, file)))) missing.push(file);
-  if (missing.length > 0) throw new Error(`"Check our work" needs ${missing.join(" and ")}. research/README.md says how to make the results.`);
   await mkdir(path.join(out, "results"), { recursive: true });
-  for (const name of names) await cp(path.join(root, result(name)), path.join(out, "results", `${name}.json`));
+  for (const name of [...RESULTS, ...(numbers.models ? [MODELS] : [])]) await cp(path.join(root, result(name)), path.join(out, "results", `${name}.json`));
   await cp(path.join(root, PLAN), path.join(out, "results", "unseen-year.txt")); // as text, which every browser shows
   await mkdir(path.join(out, COPIES), { recursive: true });
   for (const [name, bytes] of copies) await writeFile(path.join(out, name), bytes);
@@ -58,7 +57,7 @@ export async function packFiles({ root = ROOT, level = 9 } = {}) {
  */
 export async function publicNumbers({ root = ROOT, copies }) {
   const read = async (file) => JSON.parse(await readFile(path.join(root, file), "utf8"));
-  const [sources, catalogue] = await Promise.all([read("tools/sources.json"), read("shared/catalogue/catalogue.json")]);
+  const [sources, catalogue, { repeated_rows: repeated }] = await Promise.all(["tools/sources.json", "shared/catalogue/catalogue.json", result("quality")].map(read));
   const raw = (file) => path.join(root, "data", "raw", file);
   // In the order of the questions: first the knee, then the hip, and each year by year.
   const inOrder = sources.files.toSorted((a, b) => b.joint.localeCompare(a.joint) || a.year.localeCompare(b.year));
@@ -72,7 +71,7 @@ export async function publicNumbers({ root = ROOT, copies }) {
   })));
   return {
     sources: { publisher: sources.publisher, licence: sources.licence, releasePage: sources.releasePage, files },
-    recipe: await recipe({ files: inOrder, catalogue, raw }),
+    recipe: { ...(await recipe({ files: inOrder, catalogue, raw })), twice: ["knee", "hip"].reduce((sum, joint) => sum + repeated[joint].in_the_files_of_two_years, 0) },
     models: await isThere(path.join(root, result(MODELS))),
   };
 }

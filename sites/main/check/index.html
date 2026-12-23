@@ -214,7 +214,7 @@
       <p class="t-text">What neither can tell you is whether an answer was written down rightly. <a href="#left-out">Some were not</a>.</p>
     </div>
     <dl class="what">
-      <div><dt>The files</dt><dd>The same as above. NHS England publishes them under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/" rel="noreferrer">Open Government Licence</a>, so anyone may use them.</dd></div>
+      <div><dt>The files</dt><dd>The same as above. NHS England publishes them under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/" rel="noreferrer">Open Government Licence</a>, so anyone may use them. <span data-twice></span> first operations are in the files of two years, and count twice.</dd></div>
       <div><dt>Open</dt><dd>One of the knee files in Excel. Paste the formulas into empty cells on the right.</dd></div>
       <div><dt>Who could not kneel before</dt><dd><code data-formula="people"></code> <span data-gives="people"></span> <button class="words" type="button" data-copy="people">Copy</button></dd></div>
       <div><dt>Who of them could afterwards</dt><dd><code data-formula="can"></code> <span data-gives="can"></span> <button class="words" type="button" data-copy="can">Copy</button></dd></div>
@@ -333,10 +333,11 @@
       <div class="tell">
         <h2 class="t-say" id="held-title">The plan came first</h2>
         <p class="t-text">Before any of us opened the answers of <span data-read="new-year"></span>, we wrote down the rule behind every figure, how we would test it, and what would count as failing. <a href="results/unseen-year.txt">Read the plan</a></p>
-        <p class="t-text">Then we gave everyone in that year the figure the page would have shown them, and looked at what came true. For a typical goal we were <b data-read="off"></b> points off. One point is one person in a hundred. Chance alone would have made <b data-read="chance"></b>.</p>
-        <p class="t-text">Furthest off was "<span data-read="worst-goal"></span>" after a new <span data-read="worst-joint"></span>, by <b data-read="worst-off"></b> points. The test would have failed with more than <b data-read="failing"></b> points for a typical goal, or if for any goal it had been better to tell everyone the average. <span data-read="failed"></span></p>
+        <p class="t-text"><span hidden>You can check the order in the history of our code: first came <a data-source="/commits/HEAD/research/unseen-year.md">the plan</a>, then <a data-source="/commits/HEAD/research/unseen_year.py">the script</a>, then <a data-source="/commits/HEAD/research/results/unseen_year.json">the result</a>.</span> That none of us had looked before, you have only our word for.</p>
+        <p class="t-text">Then we gave everyone in that year the figure the page would have shown them, and looked at what came true. For a typical goal we were <b data-read="off"></b> points off. One point is one person in a hundred. Chance alone would have made <b data-read="chance"></b>. The test would have failed with more than <b data-read="failing"></b>, or if for any goal it had been better to tell everyone the average. <span data-read="failed"></span></p>
+        <p class="t-text">Furthest off was "<span data-read="worst-goal"></span>" after a new <span data-read="worst-joint"></span>, by <b data-read="worst-off"></b> points. One reason may be that <span data-read="changed"></span> hospitals had changed how they collect the second form. There this figure fell by <b data-read="changed-fell"></b> points more than where nothing had changed. But it was lower where nothing had changed too, by <b data-read="unchanged-fell"></b> points, and we don't know why. <a href="results/way_of_asking.json">What we looked at</a></p>
         <p class="t-text">Each dot is about a tenth of the people. The further right, the higher the figure we would have told them. The higher up, the more of them could do it. On the line, we were right.</p>
-        <p class="from"><a href="results/unseen_year.json">The file behind this</a><span hidden><br><a data-source="/commits/HEAD/research/unseen-year.md">When each line of the plan was written</a></span></p>
+        <p class="from"><a href="results/unseen_year.json">The file behind this</a></p>
       </div>
       <figure class="large">
         <figcaption><h3 class="t-sub" data-name></h3><p data-off></p></figcaption>
@@ -359,9 +360,9 @@
     <section class="part" id="against" aria-labelledby="against-title">
       <div class="tell">
         <h2 class="t-say" id="against-title">A statistical model does better</h2>
-        <p class="t-text">How much closer does a figure for people like you come to what they later reported than telling everyone the average? That is the score. 0 is no closer. 100 would be knowing everyone's result beforehand, which nobody can. Our files call it skill.</p>
-        <p class="t-text">Two models saw all the answers on the first form, and people's age, sex and region. For a typical goal the better one scores <b data-read="model"></b>. We ask up to three questions and score <b data-read="ours"></b>.</p>
-        <p class="t-text">A model that sees only our three answers scores <b data-read="same-answers"></b>. So counting costs almost nothing. Asking less does.</p>
+        <p class="t-text">Our score says how much closer a figure for people like you comes to what they later reported than telling everyone the average. 0 is no closer. 100 would be knowing everyone's result beforehand, which nobody can. Our files call it skill.</p>
+        <p class="t-text">Two models saw all the answers on the first form, and people's age, sex and region. In our first test, the better one scored <b data-read="model"></b> for a typical goal. We ask up to three questions and scored <b data-read="ours"></b>. In the year we hadn't looked at, it was <span data-read="model-later"></span> and <span data-read="ours-later"></span>.</p>
+        <p class="t-text">A model that saw only our three answers scored <b data-read="same-answers"></b>. So counting costs almost nothing. Asking less does.</p>
         <p class="t-text">We still count, because anyone can check a count, and we ask for no more than three things, so that it stays short. The price: <b data-read="apart"></b> of 100 people would get a figure from the full model that is at least 10 points away from ours.</p>
       </div>
       <div class="tell">
@@ -389,17 +390,29 @@
         <p class="t-text">The NHS asks before the operation, and again about six months after it. Only people who answered both times are in the records. Nobody can tell from them how the other <b data-read="unseen"></b> are.</p>
       </div>
       <div class="tell">
-        <p class="t-text">There is a hint that they did a little worse. People who sent the second form back but didn't rate the result did worse than others who started out alike, by <b data-read="blank-knee"></b> points for knees and <b data-read="blank-hip"></b> for hips.</p>
-        <p class="t-text">And there is a hint that it matters little. In 2023/24 only <b data-read="forms-second"></b> of 100 forms came back, not <b data-read="forms-first"></b> as the year before. The results fell by just <b data-read="fell-knee"></b> points for knees and <b data-read="fell-hip"></b> for hips. And people whose <a href="results/late_forms.json">forms came in late</a> did no worse than the others.</p>
+        <p class="t-text">Here are a hundred women like the one in our example, and say that we see <span data-read="seen"></span> of them too. They are in colour, and <b data-read="seen-kneel"></b> of them could kneel. The others are shadows. How many of those could kneel is for you to say, because nobody knows.</p>
       </div>
       <canvas data-crowd role="img"></canvas>
       <div class="what-if">
-        <p class="t-label" id="worse">Say the others did this many points worse</p>
-        <div class="switch across" role="group" aria-labelledby="worse" data-worse></div>
+        <p class="t-label" id="of-the-others">Of the others</p>
+        <div class="switch across" role="group" aria-labelledby="of-the-others" data-others></div>
         <p class="t-lead" data-then></p>
         <p class="ears" role="status" data-aloud></p>
+      </div>
+    </section>
+
+    <section class="part" id="unseen" aria-labelledby="unseen-title">
+      <h2 class="t-say" id="unseen-title">What we know about the other <span data-read="unseen"></span></h2>
+      <div class="tell">
+        <p class="t-text">If they had done much worse, the answer to our example would be lower at hospitals where we see more people. It isn't. Here are all hospitals in four groups, each with a quarter of the people.</p>
         <p class="from"><a href="results/who_answers.json">The file behind this</a></p>
       </div>
+      <table class="groups"><tbody data-groups></tbody></table>
+      <dl class="cards">
+        <div><dt>Most were lost in another way</dt><dd>Of 100 people operated on, about <b data-read="lost-before"></b> never filled in the first form. That was before the operation. <b data-read="lost-match"></b> sent back both, but the two couldn't be matched to a hospital record. So how it went can have kept at most <b data-read="lost-after"></b> silent, the ones who filled in the first form and sent no second.</dd></div>
+        <div><dt>Far fewer forms, nearly the same results</dt><dd>In <span data-read="year-fewer"></span> only <b data-read="forms-second"></b> of 100 forms came back, not <b data-read="forms-first"></b> as the year before. The results fell by <b data-read="fell-knee"></b> points for knees and <b data-read="fell-hip"></b> for hips. When the same hospital got <span data-read="more-forms"></span> more of 100 back in another year, its figure for kneeling moved by just <b data-read="more-moved"></b> points, and that can be chance.</dd></div>
+        <div><dt>A hint that they did a little worse</dt><dd>People who sent the second form back but didn't rate the result did worse than others who started out alike, by <b data-read="blank-knee"></b> points for knees and <b data-read="blank-hip"></b> for hips. If everyone we don't see did <span data-read="if-worse"></span> points worse, the figure for all would be about <b data-read="then-lower"></b> points lower than ours.</dd></div>
+      </dl>
     </section>
 
     <section class="part" id="left-out" aria-labelledby="left-out-title">
@@ -420,9 +433,9 @@
     <section class="part" id="others" aria-labelledby="others-title">
       <div class="tell">
         <h2 class="t-say" id="others-title">What others counted</h2>
-        <p class="t-text">Where NHS England publishes a figure too, we counted the same thing from the public files, for operations in 2023/24. The score adds up the twelve answers about the joint.</p>
+        <p class="t-text">Where NHS England publishes a figure too, we counted the same thing from the public files, for operations in <span data-read="official-year"></span>. The score adds up the twelve answers about the joint.</p>
         <p class="t-text">"Much better" is not quite the same. Theirs also counts answers that couldn't be matched to a hospital record, and those are not in the public files.</p>
-        <p class="t-text"><a href="https://www.england.nhs.uk/publication/decision-support-tool-making-a-decision-about-knee-osteoarthritis/" rel="noreferrer">NHS England's guide for patients</a> says that 75 of 100 people felt much better after a new knee in 2020/21. We count <span data-read="guide-ours"></span> of 100 for 2022 to 2024, first operations only.</p>
+        <p class="t-text"><a href="https://www.england.nhs.uk/publication/decision-support-tool-making-a-decision-about-knee-osteoarthritis/" rel="noreferrer">NHS England's guide for patients</a> says that 75 of 100 people felt much better after a new knee in 2020/21. We count <span data-read="guide-ours"></span> of 100 from <span data-read="years-from"></span> to <span data-read="years-to"></span>, first operations only.</p>
         <p class="from"><a href="results/quality.json">The file behind this</a></p>
       </div>
       <table class="agree">

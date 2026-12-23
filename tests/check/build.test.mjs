@@ -10,7 +10,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import buildCheck, { packFiles, publicNumbers } from "../../sites/main/check/build.mjs";
-import { LINKED, RESULTS } from "../../sites/main/check/js/results.js";
+import { RESULTS } from "../../sites/main/check/js/results.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { NEEDS_DATA } from "./helpers/site.mjs";
 
@@ -42,15 +42,15 @@ test("the build puts the numbers and every research file next to the page", { sk
     assert.equal(file.length, bytes);
     assert.equal(createHash("sha256").update(file).digest("hex"), sha256, `${copy.path} is NHS England's file to the last byte`);
   }
-  for (const name of [...RESULTS, ...LINKED]) assert.ok(existsSync(path.join(out, "results", `${name}.json`)), name);
+  for (const name of RESULTS) assert.ok(existsSync(path.join(out, "results", `${name}.json`)), name);
   assert.equal(await readFile(path.join(out, "results", "unseen-year.txt"), "utf8"), await read("research", "unseen-year.md"), "the plan, word for word");
   assert.equal(numbers.models, existsSync(path.join(out, "results", "models.json")));
 });
 
 test("without one of the research files there is no page, and the error names the file", { skip: NEEDS_DATA }, async (t) => {
-  const root = await projectWithout(t, "research/results/rule.json");
+  const root = await projectWithout(t, "research/results/unseen_year.json");
   const out = path.join(root, "site", "check");
-  await assert.rejects(buildCheck({ out, root }), /needs research\/results\/rule\.json\. research\/README\.md says how/);
+  await assert.rejects(buildCheck({ out, root }), /needs research\/results\/unseen_year\.json\. research\/README\.md says how/);
   assert.equal(existsSync(path.join(out, "numbers.json")), false);
 });
 
@@ -61,8 +61,8 @@ test("the main site's build calls ours", async () => {
 test("the page links only to research files that the build puts there", async () => {
   const linked = [...(await read("sites", "main", "check", "index.html")).matchAll(/href="results\/([^"]+)\.json"/g)].map(([, name]) => name);
   assert.ok(linked.length > 4);
-  assert.deepEqual(linked.filter((name) => ![...RESULTS, ...LINKED].includes(name)), [], 'a build with "--strict" would end with an error');
-  assert.deepEqual(LINKED.filter((name) => !linked.includes(name)), [], "there for nothing");
+  assert.deepEqual(linked.filter((name) => !RESULTS.includes(name)), [], 'a build with "--strict" would end with an error');
+  assert.deepEqual(RESULTS.filter((name) => !linked.includes(name)), [], "whoever reads a number can open its file");
 });
 
 test("the formulas for Excel give what the main page says", { skip: NEEDS_DATA }, async () => {
@@ -73,6 +73,8 @@ test("the formulas for Excel give what the main page says", { skip: NEEDS_DATA }
   assert.equal(total("can"), facts["example-can"].value);
   assert.match(recipe.people, /^=COUNTIFS\((?:[A-Z]+:[A-Z]+,[^,]+,?)+\)$/);
   assert.ok(recipe.can.startsWith(recipe.people.slice(0, -1)), "the second formula asks the same and one thing more");
+  const quality = JSON.parse(await read("research", "results", "quality.json"));
+  assert.match(quality.in_plain_words.join(" "), new RegExp(`\\b${recipe.twice} first operations are in the files of two years and count twice\\.`));
 });
 
 test("a year whose columns stand elsewhere stops the build, because one formula has to fit all", { skip: NEEDS_DATA }, async (t) => {

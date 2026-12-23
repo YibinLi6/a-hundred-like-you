@@ -40,7 +40,6 @@ test("no figure is typed into the page", async () => {
     "noise of 5 people moves a figure from 100 to 299 people by", "one from 3,000 or more by", // the names of the two facts
     "About 95% of women like you can kneel afterwards.", // made up, and crossed out
     "[E99]", // no such card, see below
-    "In 2023/24 only", "in 2023/24.", "for 2022 to 2024,", // the two years of the files
     "What came true, of 100", "What we would have told them, of 100", // axes
     "is at least 10 points away", // people_10_points_apart in against_model.json
     "0 is no closer. 100 would be knowing", // what the score means
@@ -87,10 +86,10 @@ async function useEverything(page) {
   await page.locator("[data-faults] summary").evaluateAll((all) => all.forEach((summary) => summary.click()));
 }
 
-/** Gives experiment 3 the four files, one of them cut short. Then it has the most to show. */
+/** Gives experiment 3 all the files, one of them cut short. Then it has the most to show. */
 async function countFiles(page) {
-  const files = await Promise.all(["knee2223", "knee2324", "hip2223", "hip2324"].map(async (name) => (
-    { name: `${name}.csv`, mimeType: "text/csv", buffer: await readFile(inRoot("data", "raw", `${name}.csv`)) })));
+  const { files: sources } = await readJson(inRoot("tools", "sources.json"));
+  const files = await Promise.all(sources.map(async ({ file }) => ({ name: file, mimeType: "text/csv", buffer: await readFile(inRoot("data", "raw", file)) })));
   files[0].buffer = files[0].buffer.subarray(0, files[0].buffer.indexOf("\n", 1_000_000) + 1);
   await page.setInputFiles("#count [data-files]", files);
   await untilText(page, "#count [data-aloud]", "equal.", 60_000);
@@ -164,9 +163,9 @@ test("the links to our source code appear as soon as its address is published", 
     faults.set(epoch, (bytes) => Buffer.from(JSON.stringify({ ...JSON.parse(bytes), source })));
     return (await open(t)).locator("[data-source]").evaluateAll((all) => all.map((link) => (link.checkVisibility() ? link.href : "hidden")));
   };
-  assert.deepEqual(await linksWith(undefined), Array(4).fill("hidden"));
+  assert.deepEqual(await linksWith(undefined), Array(6).fill("hidden"));
   const source = "https://example.org/somebody/a-hundred-like-you";
-  assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, `${source}/commits/HEAD/research/unseen-year.md`, source, `${source}/tree/HEAD/research`]);
+  assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `${source}/commits/HEAD/research/${file}`), source, `${source}/tree/HEAD/research`]);
 });
 
 test("whoever asked for less movement sees none", { skip }, async (t) => {

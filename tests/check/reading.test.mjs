@@ -2,9 +2,11 @@
 // down by itself, which come from the same runs but were put into words by other code.
 
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { promisify } from "node:util";
 import { layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { RESULTS } from "../../sites/main/check/js/results.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
@@ -12,9 +14,10 @@ import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const result = (name) => readJson(inRoot("research", "results", `${name}.json`));
-const [unseen, rule, model, quality, who, age, watch] = await Promise.all(RESULTS.map(result));
+const [unseen, asking, model, quality, who, age, watch] = await Promise.all(RESULTS.map(result));
+const rule = await result("rule");
 const words = (file) => file.in_plain_words.join(" ");
-const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
+const [catalogue, facts] = await Promise.all(["catalogue", "facts"].map((name) => readJson(inRoot("shared", "catalogue", `${name}.json`))));
 const { questions } = catalogue;
 
 async function open(t, options) {
@@ -29,7 +32,7 @@ test("every number in the text is there, and the text never says undefined", { s
   const page = await open(t);
   const read = await page.locator("[data-read]").evaluateAll((nodes) => nodes.map((node) => [node.dataset.read, node.textContent]));
   assert.ok(read.length > 30);
-  const words = ["faults-in-words", "age-goals", "age-goal", "age-joint", "age-group", "worst-goal", "worst-joint", "failed"];
+  const words = ["faults-in-words", "age-goals", "age-goal", "age-joint", "age-group", "worst-goal", "worst-joint", "failed", "years-from", "years-to"];
   for (const [name, text] of read) assert.match(text, words.includes(name) ? /^[\w ,.']+$/ : /^\d[\d,./]*$/, `${name} is "${text}"`);
   assert.doesNotMatch(await textOf(page, "[data-reading]"), /undefined|NaN|null|\[object|Infinity/);
 });
@@ -40,16 +43,23 @@ test("the figures are the ones our research says in its own words", { skip }, as
   const both = async (names, pattern, text) => {
     const found = pattern.exec(text);
     assert.ok(found, `the research has other words now: ${pattern}`);
-    assert.deepEqual(await Promise.all(names.map(said)), found.slice(1));
+    const plain = (text) => (text === "" || Number.isNaN(Number(text)) ? text : Number(text)); // 7 is 7.0
+    assert.deepEqual((await Promise.all(names.map(said))).map(plain), found.slice(1).map(plain));
   };
   await both(["off", "chance"], /For a typical goal the figure was ([\d.]+) points off\. Chance alone would leave ([\d.]+)\./, words(unseen));
   await both(["worst-goal", "worst-joint", "worst-off"], /Furthest off: "([^"]+)" \((\w+), ([\d.]+) points\)/, words(unseen));
   await both(["pain-knee", "pain-hip"], /For pain, matching hardly helps: skill ([\d.]+) for knees and ([\d.]+) for hips\./, words(rule));
   await both(["worries-alike", "worries"], /For (\d+) of the (\d+) worries nothing people said before/, words(rule));
   await both(["ours", "model"], /our rule has skill ([\d.]+) out of 100 and the better full model ([\d.]+)\./, words(model));
-  await both(["score-knee-ours", "score-knee-theirs", "score-hip-ours", "score-hip-theirs"], /improved for ([\d.]+) in 100 people with a new knee in 2023\/24\. NHS England says ([\d.]+)\. For hips it is ([\d.]+) and ([\d.]+)\./, words(quality));
-  await both(["blank-knee", "blank-hip"], /by ([\d.]+) points for knees and ([\d.]+) for hips/, words(who));
-  await both(["forms-first", "forms-second"], /Replies fell from (\d+) to (\d+) in 100 people asked/, words(who));
+  await both(["score-knee-ours", "official-year", "score-knee-theirs", "score-hip-ours", "score-hip-theirs"], /improved for ([\d.]+) in 100 people with a new knee in ([\d/]+)\. NHS England says ([\d.]+)\. For hips it is ([\d.]+) and ([\d.]+)\./, words(quality));
+  await both(["seen"], /Of 100 people with a first operation, (\d+) are in the records\./, words(who));
+  await both(["lost-before", "lost-after", "lost-match"], /about (\d+) never filled in the first form, before the operation\. (\d+) filled it in, but no second one came back\. (\d+) sent back both, but these could not be matched/, words(who));
+  await both(["blank-knee", "blank-hip"], /by ([\d.]+) points for knees and ([\d.]+) for hips\./, words(who));
+  await both(["forms-first", "forms-second", "year-fewer", "fell-knee", "fell-hip"], /Replies fell from (\d+) to (\d+) in 100 people asked, from [\d/]+ to ([\d/]+)\. Results for people who started out alike fell by ([\d.]+) points for knees and ([\d.]+) for hips\./, words(who));
+  await both(["more-forms", "more-moved"], /For (\d+) more of 100 people who replied, the one for kneeling moved by -?([\d.]+) points/, words(who));
+  await both(["if-worse", "then-lower"], /If the people we don't see did (\d+) points worse than the ones we see, the figure for everyone would be about (\d+) points lower than ours\./, words(who));
+  await both(["changed", "changed-fell", "worst-goal"], /(\d+) hospitals changed to this way.*? fell by ([\d.]+) points in "([^"]+)"/, words(asking));
+  await both(["unchanged-fell", "worst-goal"], /At hospitals that always kept the usual one it was ([\d.]+) points in "([^"]+)"/, words(asking));
   await both(["age-adds"], /Asking for age would add at most ([\d.]+) points of skill/, words(age));
   await both(["age-goal", "age-joint", "age-group", "age-gap"], /The largest exception is "([^"]+)" \((\w+)\) for people aged ([\w ]+): (\d+) fewer in 100/, words(age));
   const warned = questions.filter(({ note = "" }) => /^People (?:aged|under) .* less (?:well|often)\.$/.test(note));
@@ -67,8 +77,18 @@ test("the plan of the test is on the site, word for word, and the page tells its
 
   const [, points, skill] = /\*\*It has failed\*\* if the figures for a typical goal are off by more than (\d+) points, or if the skill of any goal is below (\d+)\./.exec(plan).map(Number);
   assert.equal(skill, 0, "a skill of 0 is telling everyone the average, which is how the page says it");
-  assert.match(await textOf(page, "#held"), new RegExp(`would have failed with more than ${points} points for a typical goal, or if for any goal it had been better to tell everyone the average\\. ${unseen.failed ? "It did fail" : "Neither happened"}\\.`));
+  assert.match(await textOf(page, "#held"), new RegExp(`would have failed with more than ${points}, or if for any goal it had been better to tell everyone the average\\. ${unseen.failed ? "It did fail" : "Neither happened"}\\.`));
   assert.equal(unseen.failed, unseen.typical_goal.off_by > points || Object.values(unseen.goals).some((goal) => goal.skill < skill));
+});
+
+test("the history of our code has the plan first, then the script, then the result, as the page says", async (t) => {
+  const git = (...words) => promisify(execFile)("git", words, { cwd: inRoot() }).then(({ stdout }) => stdout.trim());
+  const whole = await git("rev-parse", "--is-shallow-repository").catch(() => "true");
+  if (whole !== "false") return t.skip("needs the project with its whole history");
+  const [plan, script, outcome] = await Promise.all(["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => git("log", "--diff-filter=A", "--format=%H", "--", `research/${file}`)));
+  assert.equal(new Set([plan, script, outcome]).size, 3, "each came in a commit of its own");
+  await git("merge-base", "--is-ancestor", plan, script);
+  await git("merge-base", "--is-ancestor", script, outcome);
 });
 
 test("the row of large numbers has the test in it and no score, which could be taken for a mark out of 100", { skip }, async (t) => {
@@ -86,13 +106,22 @@ test("what the text says without a number is what the files say", async () => {
   assert.deepEqual(skillsOf(idsOf("goal")).toSorted((a, b) => a - b).slice(0, 2).sort(), pain.toSorted(), "For pain, nothing helps much");
   assert.ok(Math.max(...skillsOf(idsOf("worry"))) < Math.min(...pain), "For what can go wrong, it helps even less.");
 
-  for (const joint of ["knee", "hip"]) {
-    assert.ok(who.left_the_overall_questions_blank[joint].range[1] < 0, "There is a hint that they did a little worse.");
-    const fell = -who.change_from_one_year_to_the_next.points[joint];
-    assert.ok(fell > 0 && fell < 2, "The results fell by just");
-  }
-  const late = await result("late_forms");
-  assert.ok(Object.values(late.joints).every(({ late_less_early: more }) => more >= 0), "People whose forms came in late did no worse than the others.");
+  const [knee, hip] = ["knee", "hip"].map((joint) => -who.change_from_one_year_to_the_next.points[joint]);
+  assert.ok([knee, hip].every((fell) => fell > 0 && fell < 2), "Far fewer forms, nearly the same results");
+  assert.ok(["knee", "hip"].every((joint) => who.left_the_overall_questions_blank[joint].range[1] < 0), "A hint that they did a little worse");
+  const { never_filled_in_the_first_form: before, sent_back_both_but_could_not_be_matched: unmatched, filled_in_the_first_form_only: silent } = who.of_100_people_operated_on;
+  assert.ok(before + unmatched > silent, "Most were lost in another way");
+  const { in_the_files: seen, returned } = who.hospitals_with_many_and_with_few;
+  const [low, high] = returned.kneeling["10_more_in_100"].same_hospital_from_year_to_year.range;
+  assert.ok(low < 0 && high > 0, "and that can be chance");
+  const { four_groups: four } = seen.our_example;
+  assert.ok(four.at(-1).points >= four[0].points, "the answer would be lower at hospitals where we see more people. It isn't.");
+  const quarter = four.reduce((sum, { people }) => sum + people, 0) / 4;
+  assert.ok(four.length === 4 && four.every(({ people }) => Math.abs(people / quarter - 1) < 0.02), "four groups, each with a quarter of the people");
+
+  const [[furthest]] = Object.entries(unseen.goals).toSorted((a, b) => b[1].off_by - a[1].off_by);
+  const { hospitals_that_changed_less_the_others: changed, last_year_less_the_years_before: { never_the_other_way: unchanged } } = asking.goals[furthest];
+  assert.ok(changed.range[1] < 0 && unchanged.range[1] < 0, "it fell where something had changed, and it was lower where nothing had changed too");
 });
 
 test("people who felt anxious before did less well with every goal, as the page says", async () => {
@@ -167,27 +196,67 @@ test("the two tables show every goal's score as it stands in the file, best firs
   }
 });
 
-test("the people we don't see: the crowd is counted right, and the switch says what if", { skip }, async (t) => {
-  const page = await open(t);
-  const { of_100_operated_we_do_not_see: unseen, if_they_did_this_many_points_worse: worse, the_figure_for_everyone_would_be_lower_by: lower } = who.what_if;
-  await page.locator("#missing canvas").scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelector("#missing canvas").getAttribute("aria-label"));
-  assert.equal(await page.locator("#missing canvas").getAttribute("aria-label"), `A hundred people. ${100 - unseen} of them can be seen, the other ${unseen} are shadows.`);
+test("the people we don't see: the reader says how many of them could kneel, and that many kneel", { skip }, async (t) => {
+  const { value: people } = facts["example-people"], { value: can } = facts["example-can"], { value: figure } = facts.example;
+  const unseen = who.what_if.of_100_operated_we_do_not_see, seen = 100 - unseen;
+  const kneel = Math.round((seen * can) / people);
+  const button = (page, name) => page.getByRole("group", { name: "Of the others" }).getByRole("button", { name });
+  const drawn = (page) => page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done(document.querySelector("#missing canvas").toDataURL()))); }));
 
-  const [, everyone] = numbersIn(await textOf(page, "#missing [data-then]")); // not X of 100 but Y
-  assert.equal(everyone, "100");
-  const [now] = numbersIn(await textOf(page, "#missing [data-then]"));
-  for (const [i, points] of worse.entries()) {
-    await page.locator("#missing [data-worse] button").nth(i).focus();
-    await page.keyboard.press("Enter");
-    assert.deepEqual(await page.evaluate(() => [document.activeElement.textContent, document.activeElement.getAttribute("aria-pressed")]), [String(points), "true"]);
-    const then = await textOf(page, "#missing [data-then]");
-    assert.match(then, /^Then it was not \d+ of 100 people who could kneel after a new knee, but \d+\.$/);
-    const [before, , after] = numbersIn(then).map(Number);
-    assert.equal(String(before), now);
-    assert.ok(Math.abs(before - after - lower[i]) <= 1, `${then} The file says ${lower[i]} lower.`);
-    assert.equal(await page.locator("#missing [data-aloud]").textContent(), then);
+  // Chrome draws on the graphics card until somebody reads the picture, and then does it a little
+  // differently. Here it never uses the card, so that pictures can be compared.
+  const before = (window) => window.addInitScript(() => {
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function (kind) { return getContext.call(this, kind, { willReadFrequently: true }); };
+  });
+
+  const still = await open(t, { before });
+  assert.equal(await textOf(still, '#missing [data-read="seen-kneel"]'), String(kneel));
+  const crowd = still.locator("#missing canvas");
+  await crowd.scrollIntoViewIfNeeded();
+  const pictures = {};
+  for (const [name, kneeling, sentence] of [
+    ["none could", kneel, `Then ${kneel} of 100 could kneel, not ${figure}.`],
+    ["all could", kneel + unseen, `Then ${kneel + unseen} of 100 could kneel, not ${figure}.`],
+    ["just as many", figure, `Then it is ${figure} of 100, the figure we show.`],
+  ]) {
+    await button(still, name).focus();
+    await still.keyboard.press("Enter");
+    assert.deepEqual(await still.evaluate(() => [document.activeElement.textContent, document.activeElement.getAttribute("aria-pressed")]), [name, "true"]);
+    assert.equal(await textOf(still, "#missing [data-then]"), sentence);
+    assert.equal(await still.locator("#missing [data-aloud]").textContent(), sentence);
+    assert.equal(await crowd.getAttribute("aria-label"), `A hundred women. ${seen} of them are in the records, and ${kneel} of those kneel. The other ${unseen} are shadows, and ${kneeling - kneel} of them kneel.`);
+    pictures[name] = await drawn(still);
+    // Whoever kneels has flowers in front of her. Only those of the people we see are in colour.
+    const flowers = await crowd.evaluate((canvas) => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      const green = new Set();
+      for (let i = 0; i < data.length; i += 4) if (data[i + 1] > data[i] + 60 && data[i + 1] > data[i + 2] + 40) green.add((i / 4) % canvas.width);
+      return [...green].sort((a, b) => a - b).filter((x, i, all) => i === 0 || x - all[i - 1] > 40).length;
+    });
+    assert.equal(flowers, kneel);
   }
+  assert.equal(new Set(Object.values(pictures)).size, 3);
+
+  // Whoever didn't ask for less movement ends up with the same pictures, also after a change of mind halfway.
+  const moving = await open(t, { before, still: false });
+  await moving.locator("#missing canvas").scrollIntoViewIfNeeded();
+  await button(moving, "all could").click();
+  assert.notEqual(await drawn(moving), pictures["all could"], "people take their time to kneel down");
+  await button(moving, "just as many").click();
+  for (const name of ["all could", "none could", "just as many"]) {
+    await button(moving, name).click();
+    await moving.waitForFunction((picture) => document.querySelector("#missing canvas").toDataURL() === picture, pictures[name], { timeout: 5000 });
+  }
+});
+
+test("where we see more people, the answer to our example is not lower, and the table says so", { skip }, async (t) => {
+  const page = await open(t);
+  const rows = await page.locator("#unseen [data-groups] tr").evaluateAll((all) => all.map((row) => [...row.cells].slice(1).map((cell) => cell.innerText.trim())));
+  const { four_groups: four } = who.hospitals_with_many_and_with_few.in_the_files.our_example;
+  assert.deepEqual(rows, [four.map(({ of_100: of }) => String(Math.round(of))), four.map(({ points }) => String(Math.round(points)))]);
+  const [, lowest, few, highest, many] = /In our example it is (\d+) of 100 at hospitals where we see about (\d+) of 100 people, and (\d+) where we see about (\d+)\./.exec(words(who));
+  assert.deepEqual([rows[0][0], rows[0].at(-1), rows[1][0], rows[1].at(-1)], [few, many, lowest, highest]);
 });
 
 test("every fault is told with its reasons, by code and never by a hospital's name", { skip }, async (t) => {
@@ -209,12 +278,12 @@ test("every fault is told with its reasons, by code and never by a hospital's na
 });
 
 test("if a result file can't be loaded, the page says so, and the experiments work", { skip }, async (t) => {
-  const address = `${world.site.url}/check/results/rule.json`;
+  const address = `${world.site.url}/check/results/unseen_year.json`;
   world.site.faults.set(address, 404);
   t.after(() => world.site.faults.delete(address));
   const page = await openPage(t, world.site, { hash: "#read", expected: /404/ });
   await untilText(page, "[data-no-results]", "The results of our tests can't be loaded right now. Load the page again.");
-  for (const id of ["held", "against", "missing", "left-out", "others"]) assert.ok(await page.locator(`#${id}`).isHidden(), id);
+  for (const id of ["held", "against", "checked", "missing", "unseen", "left-out", "others"]) assert.ok(await page.locator(`#${id}`).isHidden(), id);
   assert.ok(await page.locator("#limits").isVisible(), "what no figure can tell needs no figure");
   await page.waitForSelector("#change [data-change]:not([disabled])");
   await untilText(page, "#lie [data-verdict]", "Crossed out:");
