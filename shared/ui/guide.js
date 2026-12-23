@@ -150,13 +150,13 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   // The page keeps this much room free at its foot. When the width changes, the words fall differently.
   let wide = 0;
-  new ResizeObserver(() => {
+  new ResizeObserver(() => requestAnimationFrame(() => {
     document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
     box.placeholder = wide < NARROW ? say.boxNarrow : say.box;
     if (!line.hidden && shown.length) fit();
-  }).observe(element);
+  })).observe(element);
 
   // --- What the agents do -------------------------------------------------------------------------
 
