@@ -274,6 +274,36 @@
   "text": "4 of 100",
   "how": "Of 100 people at desks with 1,000 or more of them: how many have their age and sex blanked out by NHS England"
  },
+ "aged-under-60-knee": {
+  "value": 9,
+  "text": "9 of 100",
+  "how": "Of 100 people with a first new knee whose age NHS England does not blank out, how many were under 60"
+ },
+ "aged-60-to-79-knee": {
+  "value": 81,
+  "text": "81 of 100",
+  "how": "Of 100 people with a first new knee whose age NHS England does not blank out, how many were between 60 and 79"
+ },
+ "aged-80-or-over-knee": {
+  "value": 10,
+  "text": "10 of 100",
+  "how": "Of 100 people with a first new knee whose age NHS England does not blank out, how many were 80 or over"
+ },
+ "aged-under-60-hip": {
+  "value": 12,
+  "text": "12 of 100",
+  "how": "Of 100 people with a first new hip whose age NHS England does not blank out, how many were under 60"
+ },
+ "aged-60-to-79-hip": {
+  "value": 75,
+  "text": "75 of 100",
+  "how": "Of 100 people with a first new hip whose age NHS England does not blank out, how many were between 60 and 79"
+ },
+ "aged-80-or-over-hip": {
+  "value": 13,
+  "text": "13 of 100",
+  "how": "Of 100 people with a first new hip whose age NHS England does not blank out, how many were 80 or over"
+ },
  "questions": {
   "value": 40,
   "text": "40",
@@ -307,17 +337,27 @@
  "knee-kneel-everyone": {
   "value": 30,
   "text": "30 of 100",
-  "how": "Of 100 people who answered \"Kneel down and get up again\", knee, how many could kneel down and get up again easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Kneel down and get up again\", knee, how many could kneel down and get up again with little or no difficulty"
  },
  "knee-kneel-can": {
   "value": 19152,
   "text": "19,152",
-  "how": "People who could kneel down and get up again easily or with a little difficulty"
+  "how": "People who could kneel down and get up again with little or no difficulty"
  },
  "knee-kneel-people": {
   "value": 64676,
   "text": "64,676",
   "how": "People who answered \"Kneel down and get up again\", knee, after the operation"
+ },
+ "knee-kneel-next": {
+  "value": 41,
+  "text": "41 of 100",
+  "how": "Of 100 people who answered \"Kneel down and get up again\", knee, after those in the headline: \"41 more could, but with more difficulty.\""
+ },
+ "knee-kneel-last": {
+  "value": 29,
+  "text": "29 of 100",
+  "how": "Of 100 people who answered \"Kneel down and get up again\", knee, after those in the headline: \"29 could not.\""
  },
  "knee-kneel-before": {
   "value": 4,
@@ -339,6 +379,16 @@
   "text": "64,703",
   "how": "People who answered \"Have little or no pain in the knee\", knee, after the operation"
  },
+ "knee-pain-next": {
+  "value": 21,
+  "text": "21 of 100",
+  "how": "Of 100 people who answered \"Have little or no pain in the knee\", knee, after those in the headline: \"21 more had mild pain.\""
+ },
+ "knee-pain-last": {
+  "value": 20,
+  "text": "20 of 100",
+  "how": "Of 100 people who answered \"Have little or no pain in the knee\", knee, after those in the headline: \"20 had moderate or severe pain.\""
+ },
  "knee-pain-before": {
   "value": 1,
   "text": "1 of 100",
@@ -347,17 +397,27 @@
  "knee-night-everyone": {
   "value": 62,
   "text": "62 of 100",
-  "how": "Of 100 people who answered \"Sleep without pain\", knee, how many had knee pain in bed on no more than one or two nights in four weeks"
+  "how": "Of 100 people who answered \"Sleep without pain\", knee, how many had no knee pain in bed at night, or only on one or two nights in four weeks"
  },
  "knee-night-can": {
   "value": 40420,
   "text": "40,420",
-  "how": "People who had knee pain in bed on no more than one or two nights in four weeks"
+  "how": "People who had no knee pain in bed at night, or only on one or two nights in four weeks"
  },
  "knee-night-people": {
   "value": 64727,
   "text": "64,727",
   "how": "People who answered \"Sleep without pain\", knee, after the operation"
+ },
+ "knee-night-next": {
+  "value": 23,
+  "text": "23 of 100",
+  "how": "Of 100 people who answered \"Sleep without pain\", knee, after those in the headline: \"23 had it on some nights.\""
+ },
+ "knee-night-last": {
+  "value": 15,
+  "text": "15 of 100",
+  "how": "Of 100 people who answered \"Sleep without pain\", knee, after those in the headline: \"15 had it on most nights or every night.\""
  },
  "knee-night-before": {
   "value": 11,
@@ -379,6 +439,16 @@
   "text": "64,694",
   "how": "People who answered \"Wash and dry myself\", knee, after the operation"
  },
+ "knee-wash-next": {
+  "value": 11,
+  "text": "11 of 100",
+  "how": "Of 100 people who answered \"Wash and dry myself\", knee, after those in the headline: \"11 more could, but with more trouble.\""
+ },
+ "knee-wash-last": {
+  "value": 0,
+  "text": "fewer than 1 of 100",
+  "how": "Of 100 people who answered \"Wash and dry myself\", knee, after those in the headline: \"Fewer than 1 could not.\""
+ },
  "knee-wash-before": {
   "value": 57,
   "text": "57 of 100",
@@ -399,6 +469,16 @@
   "text": "64,682",
   "how": "People who answered \"Get in and out of a car, or take the bus\", knee, after the operation"
  },
+ "knee-transport-next": {
+  "value": 26,
+  "text": "26 of 100",
+  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", knee, after those in the headline: \"26 more could, but with more trouble.\""
+ },
+ "knee-transport-last": {
+  "value": 0,
+  "text": "fewer than 1 of 100",
+  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", knee, after those in the headline: \"Fewer than 1 could not.\""
+ },
  "knee-transport-before": {
   "value": 26,
   "text": "26 of 100",
@@ -407,17 +487,27 @@
  "knee-walk-everyone": {
   "value": 83,
   "text": "83 of 100",
-  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", knee, how many could walk for more than a quarter of an hour before the pain got bad"
+  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", knee, how many could walk for more than a quarter of an hour without severe pain"
  },
  "knee-walk-can": {
   "value": 53773,
   "text": "53,773",
-  "how": "People who could walk for more than a quarter of an hour before the pain got bad"
+  "how": "People who could walk for more than a quarter of an hour without severe pain"
  },
  "knee-walk-people": {
   "value": 64632,
   "text": "64,632",
   "how": "People who answered \"Walk for more than a quarter of an hour\", knee, after the operation"
+ },
+ "knee-walk-next": {
+  "value": 11,
+  "text": "11 of 100",
+  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", knee, after those in the headline: \"11 more could walk for 5 to 15 minutes.\""
+ },
+ "knee-walk-last": {
+  "value": 6,
+  "text": "6 of 100",
+  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", knee, after those in the headline: \"6 could walk only around the house, or not at all.\""
  },
  "knee-walk-before": {
   "value": 35,
@@ -439,6 +529,16 @@
   "text": "64,682",
   "how": "People who answered \"Stand up from a chair without it hurting\", knee, after the operation"
  },
+ "knee-stand-next": {
+  "value": 16,
+  "text": "16 of 100",
+  "how": "Of 100 people who answered \"Stand up from a chair without it hurting\", knee, after those in the headline: \"16 more could, but with moderate pain.\""
+ },
+ "knee-stand-last": {
+  "value": 5,
+  "text": "5 of 100",
+  "how": "Of 100 people who answered \"Stand up from a chair without it hurting\", knee, after those in the headline: \"5 had very bad pain.\""
+ },
  "knee-stand-before": {
   "value": 18,
   "text": "18 of 100",
@@ -447,17 +547,27 @@
  "knee-limp-everyone": {
   "value": 82,
   "text": "82 of 100",
-  "how": "Of 100 people who answered \"Walk without a limp\", knee, how many did not limp because of the knee, or only sometimes or just at first"
+  "how": "Of 100 people who answered \"Walk without a limp\", knee, how many walked without a limp from the knee, or limped only now and then"
  },
  "knee-limp-can": {
   "value": 53035,
   "text": "53,035",
-  "how": "People who did not limp because of the knee, or only sometimes or just at first"
+  "how": "People who walked without a limp from the knee, or limped only now and then"
  },
  "knee-limp-people": {
   "value": 64668,
   "text": "64,668",
   "how": "People who answered \"Walk without a limp\", knee, after the operation"
+ },
+ "knee-limp-next": {
+  "value": 7,
+  "text": "7 of 100",
+  "how": "Of 100 people who answered \"Walk without a limp\", knee, after those in the headline: \"7 often limped.\""
+ },
+ "knee-limp-last": {
+  "value": 11,
+  "text": "11 of 100",
+  "how": "Of 100 people who answered \"Walk without a limp\", knee, after those in the headline: \"11 limped most of the time or all the time.\""
  },
  "knee-limp-before": {
   "value": 11,
@@ -479,6 +589,16 @@
   "text": "64,683",
   "how": "People who answered \"Get on with my usual work, housework included\", knee, after the operation"
  },
+ "knee-work-next": {
+  "value": 17,
+  "text": "17 of 100",
+  "how": "Of 100 people who answered \"Get on with my usual work, housework included\", knee, after those in the headline: \"For 17, pain got in the way moderately.\""
+ },
+ "knee-work-last": {
+  "value": 8,
+  "text": "8 of 100",
+  "how": "Of 100 people who answered \"Get on with my usual work, housework included\", knee, after those in the headline: \"For 8, it got in the way a great deal or completely.\""
+ },
  "knee-work-before": {
   "value": 10,
   "text": "10 of 100",
@@ -487,17 +607,27 @@
  "knee-giveway-everyone": {
   "value": 90,
   "text": "90 of 100",
-  "how": "Of 100 people who answered \"Trust my knee not to give way\", knee, how many never, or only now and then, felt the knee might give way"
+  "how": "Of 100 people who answered \"Trust my knee not to give way\", knee, how many did not feel that the knee might give way, or only now and then"
  },
  "knee-giveway-can": {
   "value": 54710,
   "text": "54,710",
-  "how": "People who never, or only now and then, felt the knee might give way"
+  "how": "People who did not feel that the knee might give way, or only now and then"
  },
  "knee-giveway-people": {
   "value": 60496,
   "text": "60,496",
   "how": "People who answered \"Trust my knee not to give way\", knee, after the operation"
+ },
+ "knee-giveway-next": {
+  "value": 6,
+  "text": "6 of 100",
+  "how": "Of 100 people who answered \"Trust my knee not to give way\", knee, after those in the headline: \"6 often felt it.\""
+ },
+ "knee-giveway-last": {
+  "value": 4,
+  "text": "4 of 100",
+  "how": "Of 100 people who answered \"Trust my knee not to give way\", knee, after those in the headline: \"4 felt it most of the time or all the time.\""
  },
  "knee-giveway-before": {
   "value": 33,
@@ -507,17 +637,27 @@
  "knee-shop-everyone": {
   "value": 78,
   "text": "78 of 100",
-  "how": "Of 100 people who answered \"Do my own shopping\", knee, how many could do the household shopping on their own easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Do my own shopping\", knee, how many could do the household shopping on their own with little or no difficulty"
  },
  "knee-shop-can": {
   "value": 50619,
   "text": "50,619",
-  "how": "People who could do the household shopping on their own easily or with a little difficulty"
+  "how": "People who could do the household shopping on their own with little or no difficulty"
  },
  "knee-shop-people": {
   "value": 64704,
   "text": "64,704",
   "how": "People who answered \"Do my own shopping\", knee, after the operation"
+ },
+ "knee-shop-next": {
+  "value": 16,
+  "text": "16 of 100",
+  "how": "Of 100 people who answered \"Do my own shopping\", knee, after those in the headline: \"16 more could, but with more difficulty.\""
+ },
+ "knee-shop-last": {
+  "value": 6,
+  "text": "6 of 100",
+  "how": "Of 100 people who answered \"Do my own shopping\", knee, after those in the headline: \"6 could not.\""
  },
  "knee-shop-before": {
   "value": 30,
@@ -527,17 +667,27 @@
  "knee-stairs-everyone": {
   "value": 73,
   "text": "73 of 100",
-  "how": "Of 100 people who answered \"Walk down a flight of stairs\", knee, how many could walk down a flight of stairs easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Walk down a flight of stairs\", knee, how many could walk down a flight of stairs with little or no difficulty"
  },
  "knee-stairs-can": {
   "value": 47474,
   "text": "47,474",
-  "how": "People who could walk down a flight of stairs easily or with a little difficulty"
+  "how": "People who could walk down a flight of stairs with little or no difficulty"
  },
  "knee-stairs-people": {
   "value": 64690,
   "text": "64,690",
   "how": "People who answered \"Walk down a flight of stairs\", knee, after the operation"
+ },
+ "knee-stairs-next": {
+  "value": 25,
+  "text": "25 of 100",
+  "how": "Of 100 people who answered \"Walk down a flight of stairs\", knee, after those in the headline: \"25 more could, but with more difficulty.\""
+ },
+ "knee-stairs-last": {
+  "value": 2,
+  "text": "2 of 100",
+  "how": "Of 100 people who answered \"Walk down a flight of stairs\", knee, after those in the headline: \"2 could not.\""
  },
  "knee-stairs-before": {
   "value": 19,
@@ -559,6 +709,16 @@
   "text": "53,189",
   "how": "People who answered \"Feel much better overall\", knee, after the operation"
  },
+ "knee-better-next": {
+  "value": 16,
+  "text": "16 of 100",
+  "how": "Of 100 people who answered \"Feel much better overall\", knee, after those in the headline: \"16 more said a little better.\""
+ },
+ "knee-better-last": {
+  "value": 10,
+  "text": "10 of 100",
+  "how": "Of 100 people who answered \"Feel much better overall\", knee, after those in the headline: \"10 said the same or worse.\""
+ },
  "knee-result-everyone": {
   "value": 87,
   "text": "87 of 100",
@@ -574,15 +734,25 @@
   "text": "64,268",
   "how": "People who answered \"Be pleased with the result\", knee, after the operation"
  },
+ "knee-result-next": {
+  "value": 10,
+  "text": "10 of 100",
+  "how": "Of 100 people who answered \"Be pleased with the result\", knee, after those in the headline: \"10 called it fair.\""
+ },
+ "knee-result-last": {
+  "value": 3,
+  "text": "3 of 100",
+  "how": "Of 100 people who answered \"Be pleased with the result\", knee, after those in the headline: \"3 called it poor.\""
+ },
  "knee-again-everyone": {
   "value": 3,
   "text": "3 of 100",
-  "how": "Of 100 people who answered \"Needing another operation on the same knee\", knee, how many had had another operation on the same knee"
+  "how": "Of 100 people who answered \"Needing another operation on the same knee\", knee, how many had already had another operation on the same knee"
  },
  "knee-again-can": {
   "value": 1829,
   "text": "1,829",
-  "how": "People who had had another operation on the same knee"
+  "how": "People who had already had another operation on the same knee"
  },
  "knee-again-people": {
   "value": 64291,
@@ -679,6 +849,16 @@
   "text": "55,578",
   "how": "People who answered \"Have little or no pain in the hip\", hip, after the operation"
  },
+ "hip-pain-next": {
+  "value": 12,
+  "text": "12 of 100",
+  "how": "Of 100 people who answered \"Have little or no pain in the hip\", hip, after those in the headline: \"12 more had mild pain.\""
+ },
+ "hip-pain-last": {
+  "value": 15,
+  "text": "15 of 100",
+  "how": "Of 100 people who answered \"Have little or no pain in the hip\", hip, after those in the headline: \"15 had moderate or severe pain.\""
+ },
  "hip-pain-before": {
   "value": 0,
   "text": "0 of 100",
@@ -687,17 +867,27 @@
  "hip-sudden-everyone": {
   "value": 85,
   "text": "85 of 100",
-  "how": "Of 100 people who answered \"Be free of sudden sharp pains\", hip, how many had sudden sharp hip pain on no more than one or two days in four weeks"
+  "how": "Of 100 people who answered \"Be free of sudden sharp pains\", hip, how many had no sudden sharp hip pain, or only on one or two days in four weeks"
  },
  "hip-sudden-can": {
   "value": 43750,
   "text": "43,750",
-  "how": "People who had sudden sharp hip pain on no more than one or two days in four weeks"
+  "how": "People who had no sudden sharp hip pain, or only on one or two days in four weeks"
  },
  "hip-sudden-people": {
   "value": 51233,
   "text": "51,233",
   "how": "People who answered \"Be free of sudden sharp pains\", hip, after the operation"
+ },
+ "hip-sudden-next": {
+  "value": 11,
+  "text": "11 of 100",
+  "how": "Of 100 people who answered \"Be free of sudden sharp pains\", hip, after those in the headline: \"11 had it on some days.\""
+ },
+ "hip-sudden-last": {
+  "value": 4,
+  "text": "4 of 100",
+  "how": "Of 100 people who answered \"Be free of sudden sharp pains\", hip, after those in the headline: \"4 had it on most days or every day.\""
  },
  "hip-sudden-before": {
   "value": 16,
@@ -707,17 +897,27 @@
  "hip-night-everyone": {
   "value": 77,
   "text": "77 of 100",
-  "how": "Of 100 people who answered \"Sleep without pain\", hip, how many had hip pain in bed on no more than one or two nights in four weeks"
+  "how": "Of 100 people who answered \"Sleep without pain\", hip, how many had no hip pain in bed at night, or only on one or two nights in four weeks"
  },
  "hip-night-can": {
   "value": 39385,
   "text": "39,385",
-  "how": "People who had hip pain in bed on no more than one or two nights in four weeks"
+  "how": "People who had no hip pain in bed at night, or only on one or two nights in four weeks"
  },
  "hip-night-people": {
   "value": 51233,
   "text": "51,233",
   "how": "People who answered \"Sleep without pain\", hip, after the operation"
+ },
+ "hip-night-next": {
+  "value": 15,
+  "text": "15 of 100",
+  "how": "Of 100 people who answered \"Sleep without pain\", hip, after those in the headline: \"15 had it on some nights.\""
+ },
+ "hip-night-last": {
+  "value": 8,
+  "text": "8 of 100",
+  "how": "Of 100 people who answered \"Sleep without pain\", hip, after those in the headline: \"8 had it on most nights or every night.\""
  },
  "hip-night-before": {
   "value": 7,
@@ -739,6 +939,16 @@
   "text": "55,576",
   "how": "People who answered \"Wash and dry myself\", hip, after the operation"
  },
+ "hip-wash-next": {
+  "value": 11,
+  "text": "11 of 100",
+  "how": "Of 100 people who answered \"Wash and dry myself\", hip, after those in the headline: \"11 more could, but with more trouble.\""
+ },
+ "hip-wash-last": {
+  "value": 0,
+  "text": "fewer than 1 of 100",
+  "how": "Of 100 people who answered \"Wash and dry myself\", hip, after those in the headline: \"Fewer than 1 could not.\""
+ },
  "hip-wash-before": {
   "value": 33,
   "text": "33 of 100",
@@ -759,6 +969,16 @@
   "text": "55,372",
   "how": "People who answered \"Get in and out of a car, or take the bus\", hip, after the operation"
  },
+ "hip-transport-next": {
+  "value": 17,
+  "text": "17 of 100",
+  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", hip, after those in the headline: \"17 more could, but with more trouble.\""
+ },
+ "hip-transport-last": {
+  "value": 0,
+  "text": "fewer than 1 of 100",
+  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", hip, after those in the headline: \"Fewer than 1 could not.\""
+ },
  "hip-transport-before": {
   "value": 15,
   "text": "15 of 100",
@@ -767,17 +987,27 @@
  "hip-walk-everyone": {
   "value": 86,
   "text": "86 of 100",
-  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", hip, how many could walk for more than a quarter of an hour before the pain got bad"
+  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", hip, how many could walk for more than a quarter of an hour without severe pain"
  },
  "hip-walk-can": {
   "value": 47321,
   "text": "47,321",
-  "how": "People who could walk for more than a quarter of an hour before the pain got bad"
+  "how": "People who could walk for more than a quarter of an hour without severe pain"
  },
  "hip-walk-people": {
   "value": 55304,
   "text": "55,304",
   "how": "People who answered \"Walk for more than a quarter of an hour\", hip, after the operation"
+ },
+ "hip-walk-next": {
+  "value": 8,
+  "text": "8 of 100",
+  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", hip, after those in the headline: \"8 more could walk for 5 to 15 minutes.\""
+ },
+ "hip-walk-last": {
+  "value": 6,
+  "text": "6 of 100",
+  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", hip, after those in the headline: \"6 could walk only around the house, or not at all.\""
  },
  "hip-walk-before": {
   "value": 31,
@@ -799,6 +1029,16 @@
   "text": "51,200",
   "how": "People who answered \"Stand up from a chair without it hurting\", hip, after the operation"
  },
+ "hip-stand-next": {
+  "value": 9,
+  "text": "9 of 100",
+  "how": "Of 100 people who answered \"Stand up from a chair without it hurting\", hip, after those in the headline: \"9 more could, but with moderate pain.\""
+ },
+ "hip-stand-last": {
+  "value": 3,
+  "text": "3 of 100",
+  "how": "Of 100 people who answered \"Stand up from a chair without it hurting\", hip, after those in the headline: \"3 had very bad pain.\""
+ },
  "hip-stand-before": {
   "value": 17,
   "text": "17 of 100",
@@ -807,17 +1047,27 @@
  "hip-limp-everyone": {
   "value": 84,
   "text": "84 of 100",
-  "how": "Of 100 people who answered \"Walk without a limp\", hip, how many did not limp because of the hip, or only sometimes or just at first"
+  "how": "Of 100 people who answered \"Walk without a limp\", hip, how many walked without a limp from the hip, or limped only now and then"
  },
  "hip-limp-can": {
   "value": 42804,
   "text": "42,804",
-  "how": "People who did not limp because of the hip, or only sometimes or just at first"
+  "how": "People who walked without a limp from the hip, or limped only now and then"
  },
  "hip-limp-people": {
   "value": 51180,
   "text": "51,180",
   "how": "People who answered \"Walk without a limp\", hip, after the operation"
+ },
+ "hip-limp-next": {
+  "value": 5,
+  "text": "5 of 100",
+  "how": "Of 100 people who answered \"Walk without a limp\", hip, after those in the headline: \"5 often limped.\""
+ },
+ "hip-limp-last": {
+  "value": 11,
+  "text": "11 of 100",
+  "how": "Of 100 people who answered \"Walk without a limp\", hip, after those in the headline: \"11 limped most of the time or all the time.\""
  },
  "hip-work-everyone": {
   "value": 85,
@@ -834,6 +1084,16 @@
   "text": "51,178",
   "how": "People who answered \"Get on with my usual work, housework included\", hip, after the operation"
  },
+ "hip-work-next": {
+  "value": 10,
+  "text": "10 of 100",
+  "how": "Of 100 people who answered \"Get on with my usual work, housework included\", hip, after those in the headline: \"For 10, pain got in the way moderately.\""
+ },
+ "hip-work-last": {
+  "value": 5,
+  "text": "5 of 100",
+  "how": "Of 100 people who answered \"Get on with my usual work, housework included\", hip, after those in the headline: \"For 5, it got in the way a great deal or completely.\""
+ },
  "hip-work-before": {
   "value": 9,
   "text": "9 of 100",
@@ -842,17 +1102,27 @@
  "hip-socks-everyone": {
   "value": 73,
   "text": "73 of 100",
-  "how": "Of 100 people who answered \"Put on my own socks or tights\", hip, how many could put on their own socks, stockings or tights easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Put on my own socks or tights\", hip, how many could put on their own socks, stockings or tights with little or no difficulty"
  },
  "hip-socks-can": {
   "value": 40616,
   "text": "40,616",
-  "how": "People who could put on their own socks, stockings or tights easily or with a little difficulty"
+  "how": "People who could put on their own socks, stockings or tights with little or no difficulty"
  },
  "hip-socks-people": {
   "value": 55383,
   "text": "55,383",
   "how": "People who answered \"Put on my own socks or tights\", hip, after the operation"
+ },
+ "hip-socks-next": {
+  "value": 22,
+  "text": "22 of 100",
+  "how": "Of 100 people who answered \"Put on my own socks or tights\", hip, after those in the headline: \"22 more could, but with more difficulty.\""
+ },
+ "hip-socks-last": {
+  "value": 5,
+  "text": "5 of 100",
+  "how": "Of 100 people who answered \"Put on my own socks or tights\", hip, after those in the headline: \"5 could not.\""
  },
  "hip-socks-before": {
   "value": 15,
@@ -862,17 +1132,27 @@
  "hip-shop-everyone": {
   "value": 79,
   "text": "79 of 100",
-  "how": "Of 100 people who answered \"Do my own shopping\", hip, how many could do the household shopping on their own easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Do my own shopping\", hip, how many could do the household shopping on their own with little or no difficulty"
  },
  "hip-shop-can": {
   "value": 43959,
   "text": "43,959",
-  "how": "People who could do the household shopping on their own easily or with a little difficulty"
+  "how": "People who could do the household shopping on their own with little or no difficulty"
  },
  "hip-shop-people": {
   "value": 55358,
   "text": "55,358",
   "how": "People who answered \"Do my own shopping\", hip, after the operation"
+ },
+ "hip-shop-next": {
+  "value": 14,
+  "text": "14 of 100",
+  "how": "Of 100 people who answered \"Do my own shopping\", hip, after those in the headline: \"14 more could, but with more difficulty.\""
+ },
+ "hip-shop-last": {
+  "value": 7,
+  "text": "7 of 100",
+  "how": "Of 100 people who answered \"Do my own shopping\", hip, after those in the headline: \"7 could not.\""
  },
  "hip-shop-before": {
   "value": 27,
@@ -882,17 +1162,27 @@
  "hip-stairs-everyone": {
   "value": 80,
   "text": "80 of 100",
-  "how": "Of 100 people who answered \"Climb a flight of stairs\", hip, how many could climb a flight of stairs easily or with a little difficulty"
+  "how": "Of 100 people who answered \"Climb a flight of stairs\", hip, how many could climb a flight of stairs with little or no difficulty"
  },
  "hip-stairs-can": {
   "value": 44429,
   "text": "44,429",
-  "how": "People who could climb a flight of stairs easily or with a little difficulty"
+  "how": "People who could climb a flight of stairs with little or no difficulty"
  },
  "hip-stairs-people": {
   "value": 55346,
   "text": "55,346",
   "how": "People who answered \"Climb a flight of stairs\", hip, after the operation"
+ },
+ "hip-stairs-next": {
+  "value": 18,
+  "text": "18 of 100",
+  "how": "Of 100 people who answered \"Climb a flight of stairs\", hip, after those in the headline: \"18 more could, but with more difficulty.\""
+ },
+ "hip-stairs-last": {
+  "value": 2,
+  "text": "2 of 100",
+  "how": "Of 100 people who answered \"Climb a flight of stairs\", hip, after those in the headline: \"2 could not.\""
  },
  "hip-stairs-before": {
   "value": 21,
@@ -914,6 +1204,16 @@
   "text": "45,947",
   "how": "People who answered \"Feel much better overall\", hip, after the operation"
  },
+ "hip-better-next": {
+  "value": 9,
+  "text": "9 of 100",
+  "how": "Of 100 people who answered \"Feel much better overall\", hip, after those in the headline: \"9 more said a little better.\""
+ },
+ "hip-better-last": {
+  "value": 5,
+  "text": "5 of 100",
+  "how": "Of 100 people who answered \"Feel much better overall\", hip, after those in the headline: \"5 said the same or worse.\""
+ },
  "hip-result-everyone": {
   "value": 93,
   "text": "93 of 100",
@@ -929,15 +1229,25 @@
   "text": "54,954",
   "how": "People who answered \"Be pleased with the result\", hip, after the operation"
  },
+ "hip-result-next": {
+  "value": 5,
+  "text": "5 of 100",
+  "how": "Of 100 people who answered \"Be pleased with the result\", hip, after those in the headline: \"5 called it fair.\""
+ },
+ "hip-result-last": {
+  "value": 2,
+  "text": "2 of 100",
+  "how": "Of 100 people who answered \"Be pleased with the result\", hip, after those in the headline: \"2 called it poor.\""
+ },
  "hip-again-everyone": {
   "value": 2,
   "text": "2 of 100",
-  "how": "Of 100 people who answered \"Needing another operation on the same hip\", hip, how many had had another operation on the same hip"
+  "how": "Of 100 people who answered \"Needing another operation on the same hip\", hip, how many had already had another operation on the same hip"
  },
  "hip-again-can": {
   "value": 1018,
   "text": "1,018",
-  "how": "People who had had another operation on the same hip"
+  "how": "People who had already had another operation on the same hip"
  },
  "hip-again-people": {
   "value": 54981,
@@ -1062,7 +1372,37 @@
  "example": {
   "value": 12,
   "text": "12 of 100",
-  "how": "Of 100 women with a disability who could not kneel before the operation, how many could kneel easily or with a little difficulty afterwards"
+  "how": "Of 100 women with a disability who could not kneel before the operation, how many could kneel with little or no difficulty afterwards"
+ },
+ "example-next": {
+  "value": 30,
+  "text": "30 of 100",
+  "how": "Of 100 women with a disability who could not kneel before the operation, after those in the headline: \"30 more could, but with more difficulty.\""
+ },
+ "example-last": {
+  "value": 58,
+  "text": "58 of 100",
+  "how": "Of 100 women with a disability who could not kneel before the operation, after those in the headline: \"58 could not.\""
+ },
+ "example-easier": {
+  "value": 42,
+  "text": "42 of 100",
+  "how": "Of 100 women with a disability who could not kneel before the operation, how many found it easier afterwards than before"
+ },
+ "example-under-60": {
+  "value": 10,
+  "text": "10 of 100",
+  "how": "Of 100 women with a disability who could not kneel before the operation and were under 60, how many could kneel with little or no difficulty afterwards. Those whose age NHS England blanks out are left out"
+ },
+ "example-60-to-79": {
+  "value": 12,
+  "text": "12 of 100",
+  "how": "Of 100 women with a disability who could not kneel before the operation and were between 60 and 79, how many could kneel with little or no difficulty afterwards. Those whose age NHS England blanks out are left out"
+ },
+ "example-80-or-over": {
+  "value": 15,
+  "text": "15 of 100",
+  "how": "Of 100 women with a disability who could not kneel before the operation and were 80 or over, how many could kneel with little or no difficulty afterwards. Those whose age NHS England blanks out are left out"
  },
  "example-can": {
   "value": 1258,
@@ -1170,8 +1510,8 @@
   "how": "Files that all desks and regions publish, without their web pages"
  },
  "bytes-published": {
-  "value": 9493053,
-  "text": "9.5 MB",
+  "value": 9580182,
+  "text": "9.6 MB",
   "how": "Size of these files together"
  },
  "bytes-desk": {

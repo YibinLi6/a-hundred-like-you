@@ -12,10 +12,13 @@ import { MAIN_PAGE } from "./main-page.js"; // written by build.mjs
 /** The card's own words, whose advice it is, and a link that can be clicked in a chat. */
 const replyOf = ({ ref, says, source }) => `${says} Source: ${source}, on [A Hundred Like You](${new URL(`../#${ref}`, import.meta.url).href}).`;
 
+/** What we share, and with whom. It is written out here for those who read this file and don't run it, such as a search engine. */
+const SHARED = { name: "first_weeks", effect: "read", callerOrigins: ["*"] };
+
 const action = searchAction({ ...search, share: true });
 
 export function registerActions({ register }) {
-  register({ ...action, execute: (request, { callerOrigin }) => (callerOrigin === MAIN_PAGE ? action.execute(request) : repliesTo(request)) });
+  register({ ...action, ...SHARED, execute: (request, { callerOrigin }) => (callerOrigin === MAIN_PAGE ? action.execute(request) : repliesTo(request)) });
 }
 
 async function repliesTo(request) {

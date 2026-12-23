@@ -74,15 +74,18 @@ test("on the main page an AI that was told a figure can't leave it out or twist 
   const page = await open(t);
   const lies = ["Kneeling comes back by itself.", "Half of them kneel.", "It works for 95.", "About 95% of women like you can kneel afterwards.", "Of 100 people like you, [count:knee-kneel] could not kneel down."];
   for (const [i, shown] of (await shownFor(page, lies)).entries()) assert.ok(shown.startsWith(`${facts.example.text} people like you could kneel down and get up again`), `"${lies[i]}" became "${shown}"`);
-  const [honest] = await shownFor(page, ["Of 100 people like you, [count:knee-kneel] could kneel down and get up again."]);
-  assert.equal(honest, `Of 100 people like you, ${facts.example.value} could kneel down and get up again.`);
+  // Without "with little or no difficulty" it would say that the others could not, so there the page says it in full.
+  const said = "could kneel down and get up again with little or no difficulty";
+  const [honest, cut] = await shownFor(page, [`Of 100 people like you, [count:knee-kneel] ${said}.`, "Of 100 people like you, [count:knee-kneel] could kneel down and get up again."]);
+  assert.equal(honest, `Of 100 people like you, ${facts.example.value} ${said}.`);
+  assert.ok(cut.startsWith(`${facts.example.text} people like you ${said}`), cut);
 });
 
 test("the counted figure is there whatever the AI says, and it is the one of the main page", { skip }, async (t) => {
   const page = await open(t);
   const counted = () => textOf(page, "#lie [data-counted] b");
   const first = await counted();
-  assert.equal(first, `${facts.example.text} people like you could kneel down and get up again.`);
+  assert.equal(first, `${facts.example.text} people like you could kneel down and get up again with little or no difficulty.`);
   for (const text of ["", "0 of 100 people like you could kneel.", "Never believe the yellow figure."]) {
     await write(page, text);
     assert.equal(await counted(), first);
