@@ -7,7 +7,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
+import { buildDesks } from "../../tools/build-desks.mjs";
 import { build } from "../../tools/build.mjs";
+import { epochFile } from "../../tools/epoch.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
@@ -81,6 +83,15 @@ test("epoch.json names the files of the other sites by their hashes", { skip }, 
     assert.equal(bundles["hip-socks"], sha256(inOut(`desks-${id}`, "bundles", "hip-socks.bin")));
   }
   assert.deepEqual(cards, { evidence: { url: `${originsOf("prod").evidence}/cards.json`, sha256: sha256(inOut("evidence", "cards.json")) } });
+});
+
+test("epoch.json says where our code is, once it is public", { skip }, async () => {
+  const { source = null } = originsOf("prod");
+  assert.equal(JSON.parse(read("main", "epoch.json")).source, source);
+  if (source) assert.match(source, /^https:\/\/\S+[^/]$/, "the page adds what comes after it, with a slash in front");
+  const given = { data: await buildDesks(), out: path.join(home, "out"), catalogue: await readJson(inRoot("shared", "catalogue", "catalogue.json")) };
+  const file = await epochFile({ ...given, origins: { ...originsOf("prod"), source: "https://code.example/a-hundred" } });
+  assert.equal(JSON.parse(file).source, "https://code.example/a-hundred");
 });
 
 test("a second build changes only what changed, and removes what is gone", { skip }, async () => {
