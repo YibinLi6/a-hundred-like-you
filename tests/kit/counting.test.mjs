@@ -198,12 +198,14 @@ test("a desk's own figures are rounded, and small groups have none", () => {
   assert.deepEqual(peopleBehind(null, "walk"), { least: 0, most: Infinity });
 });
 
+/** Reads the catalogue with something changed in it. `work` gets the catalogue and its question. */
+const change = (work) => {
+  const catalogue = structuredClone(CATALOGUE);
+  work(catalogue, catalogue.questions[0]);
+  return () => parseCatalogue(JSON.stringify(catalogue));
+};
+
 test("a catalogue with a mistake in it says where", () => {
-  const change = (work) => {
-    const catalogue = structuredClone(CATALOGUE);
-    work(catalogue, catalogue.questions[0]);
-    return () => parseCatalogue(JSON.stringify(catalogue));
-  };
   assert.doesNotThrow(change(() => {}));
   assert.throws(() => parseCatalogue("{ no"), /The catalogue is not valid JSON/);
   assert.throws(change((all) => { all.questions = []; }), /has no questions/);
@@ -227,4 +229,43 @@ test("a catalogue with a mistake in it says where", () => {
   assert.throws(change((all) => { all.rows.keep = "first"; }), /"rows" in the catalogue needs "keep": the list of values in "Kind"/);
   assert.throws(change((all) => { all.noAnswer = [9]; }), /"noAnswer" in the catalogue has to be a list/);
   assert.throws(change((all) => { all.traits.now.bins = Array.from({ length: 900 }, (_, i) => `${i}`).concat("?"); }), /would need a table of 24327 cells/);
+});
+
+test("a catalogue that would count somebody twice, or in the wrong place, is refused", () => {
+  for (const [work, message] of [
+    [(all, one) => { one.counted = ["yes", "yes"]; }, /^Question "walk" in the catalogue needs "counted".* none of them twice/],
+    [(all, one) => { one.levels = ["no", "a bit", "yes", "no"]; }, /^Question "walk" in the catalogue needs "levels".* none of them twice/],
+    [(all, one) => { one.traits = ["sex", "sex"]; }, /^Question "walk" in the catalogue needs "traits".* none of them twice/],
+    [(all) => { all.traits.sex.bins = ["woman", "man", "man", "?"]; }, /^Trait "sex" in the catalogue needs a list called "bins".* none of them twice/],
+    [(all) => { all.traits.sex.map.man = ["M", "F"]; }, /^Trait "sex" in the catalogue has "F" in its "map" twice/],
+    [(all) => { all.traits.conditions.countOf = ["Heart", "Lungs", "Heart"]; }, /^Trait "conditions" in the catalogue counts columns.* none of them twice/],
+    [(all) => { all.traits.conditions.countOf = []; }, /^Trait "conditions" in the catalogue counts columns, so "countOf" has to be a list/],
+  ]) assert.throws(change(work), { name: "PlainError", message });
+
+  // Three columns to count. Whoever has a number that no bin is for would end up in the last one.
+  const withBins = (bins) => change((all) => { all.traits.conditions.bins = bins; });
+  for (const bins of [["0", "1+"], ["0", "1", "2", "3+"], ["0", "1", "2", "3"], ["0", "1", "2", "3", "4"]]) assert.doesNotThrow(withBins(bins), bins.join());
+  for (const bins of [["2+", "1", "0"], ["0", "1"], ["0", "1+", "2"], ["1", "2+"], ["0", "2+"], ["00", "1+"], ["0", "1", "2"]]) {
+    assert.throws(withBins(bins), { name: "PlainError", message: /its bins must look like 0, 1 or 2\+, in this order and without a gap/ }, bins.join());
+  }
+});
+
+test("a catalogue with something else in it than it should have gets a sentence, not a stack trace", () => {
+  for (const text of ["null", "[]", '"walk"', "5"]) assert.throws(() => parseCatalogue(text), { name: "PlainError", message: /^The catalogue has no questions/ }, text);
+  for (const [work, message] of [
+    [(all) => { all.questions = [null]; }, /^Question 1 in the catalogue is empty/],
+    [(all) => { all.traits.sex = null; }, /^Trait "sex" in the catalogue is empty/],
+    [(all) => { all.traits.sex.column = 6; }, /^Trait "sex" in the catalogue needs "column" in quotation marks/],
+    [(all) => { all.traits.sex.map = "M"; }, /^Trait "sex" in the catalogue needs a "map"/],
+    [(all, one) => { one.after = 6; }, /^Question "walk" in the catalogue needs "after"/],
+    [(all, one) => { one.traits = ["constructor"]; }, /uses the trait "constructor", which is not described/],
+    ...["name", "can", "joint", "before"].map((field) => [(all, one) => { one[field] = 5; }, new RegExp(`^Question "walk" in the catalogue needs "${field}" in quotation marks`)]),
+    ...["RN", [5]].map((codes) => [(all, one) => { one.leaveOut = codes; }, /^Question "walk" in the catalogue needs "leaveOut" to be a list/]),
+    [(all) => { all.rows = "first"; }, /^"rows" in the catalogue needs "column"/],
+    [(all) => { all.rows = { colum: "Kind", keep: ["first"] }; }, /^"rows" in the catalogue needs "column"/],
+    [(all) => { all.rows.column = 6; }, /^"rows" in the catalogue needs "column"/],
+    [(all) => { all.rows.keep = []; }, /^"rows" in the catalogue needs "keep"/],
+    [(all) => { all.rows.deskColumn = 6; }, /^"rows" in the catalogue needs "deskColumn" in quotation marks/],
+  ]) assert.throws(change(work), { name: "PlainError", message });
+  assert.doesNotThrow(change((all) => { all.rows = { deskColumn: "Desk" }; }), "a file may hold several desks and only rows to count");
 });
