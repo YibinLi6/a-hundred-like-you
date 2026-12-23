@@ -64,9 +64,9 @@ describe("all desks together answer for people that one desk can't speak for", F
   }, options));
 
   test("the hospital's own figure stays above it, and is not mixed up with it", () => visit(LARGE, WIDE, async (page) => {
-    const own = await page.locator("#knee-kneel .figures").first().innerText();
+    const own = await page.locator("#knee-kneel > summary").innerText();
     await askAll(page);
-    assert.equal(await page.locator("#knee-kneel .figures").first().innerText(), own);
+    assert.equal(await page.locator("#knee-kneel > summary").innerText(), own);
     assert.match(own, /of.100 here/);
     assert.deepEqual(await page.locator("#knee-kneel .hundred").evaluateAll((all) => all.map(({ dataset }) => dataset.whose)), ["here", "england"]);
     assert.equal(await page.locator("#knee-kneel .together h4").innerText(), "Women with a disability");
@@ -101,20 +101,20 @@ describe("all desks together answer for people that one desk can't speak for", F
     assert.equal(new Set(await page.locator("[id]").evaluateAll((all) => all.map(({ id }) => id))).size, await page.locator("[id]").count(), "no name is given twice");
   }));
 
-  test("a question that has no figure on this page finds its place all the same", async () => {
+  test("a question that has no figure from here finds its place all the same", async () => {
     await visit("a hospital with answers left out", WIDE, async (page) => {
       await ask(page, "How many people with a disability said their knee gave way?");
       await card(page);
       await press(page, "Send it");
       await answered(page);
-      assert.match(await page.locator(".missing + .together h3").innerText(), /^Trust my knee[^:]*: people with a disability$/);
+      assert.equal(await page.locator(".missing #knee-giveway .together h4").innerText(), "People with a disability");
     });
     await visit(SMALL, WIDE, async (page) => {
-      await ask(page, "How many men had problems passing urine after a new knee?"); // a small hospital's page has only the goals
+      await ask(page, "How many men had problems passing urine after a new knee?");
       await card(page);
       await press(page, "Send it");
       await answered(page);
-      assert.match(await page.locator("#knee > .together h3").innerText(), /: men$/);
+      assert.equal(await page.locator("#knee-urine .together h5").innerText(), "Men");
     });
   });
 

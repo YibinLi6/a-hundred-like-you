@@ -3,7 +3,7 @@
 // there is no figure. And nothing says better or worse.
 
 import { leavesOut } from "../../../../../kit/lib/catalogue.js";
-import { HOW_TO_READ, sayChance, sayShare } from "../../../../../shared/count/say-chance.js";
+import { sayChance, sayShare, WHAT_IS_USUAL } from "../../../../../shared/count/say-chance.js";
 import { bound } from "../../../../recovery/js/page/build/words.mjs";
 import { html } from "./html.mjs";
 
@@ -15,10 +15,10 @@ const RECORDS_ONLY = "This is about the records. It says nothing about care.";
 /** Stands in the place of every range at a hospital that is not compared with anything. */
 export const sayNotCompared = (reason) => `For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`;
 
-/** Why a question has no figure here, for one question or for several. */
+/** Why questions have no figure here, in a few words and in full. */
 const WHY = {
-  leftOut: (which) => `The answers to ${which} from this hospital are not used, because something seems to have gone wrong when they were recorded. ${RECORDS_ONLY}`,
-  tooFew: (which) => `Fewer than 30 people in the records answered ${which}. ${TOO_FEW}`,
+  leftOut: { short: "Not used here", inFull: (which) => `The answers to ${which} from this hospital are not used, because something seems to have gone wrong when they were recorded. ${RECORDS_ONLY}` },
+  tooFew: { short: "Too few here", inFull: (which) => `Fewer than 30 people in the records answered ${which}. ${TOO_FEW}` },
 };
 
 /** Next to a large figure these two words never part. */
@@ -28,28 +28,52 @@ const grouped = (number) => number.toLocaleString("en-GB");
 const sentences = (...parts) => bound(parts.filter(Boolean).join(" "));
 const inside = (share) => sayShare(share).toLowerCase();
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const lower = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /**
- * Questions of one kind: first those this desk can speak for, then the others with the reason.
+ * A list of questions: first those this desk can speak for. The others follow in a line of their own,
+ * and behind it are the reason and England's figures.
  *
  * :param desk: { code, figures, usual }, the last being what its usual.json holds
- * :param heading: "h3", or "h4" where the questions of a kind have a title of their own
+ * :param speaks: whether it has any figure for this joint. If not, the page has said why above the list.
+ * :param heading: "h3", or "h4" where the list has a title of its own
+ * :param opens: whether this is the first list of the page. Its first line is unfolded from the start, so
+ *     that everybody sees what is behind a line.
  */
-export function questionsPart({ questions, desk, facts, heading }) {
+export function questionsPart({ questions, desk, speaks, facts, heading, opens }) {
+  if (!speaks) return questions.map((question, i) => everyonePart({ question, facts, heading, open: opens && i === 0 }));
   const state = (question) => (leavesOut(question, desk.code) ? "leftOut" : desk.figures[question.id] ? "shown" : "tooFew");
   const { shown = [], ...missing } = Object.groupBy(questions, state);
+  const england = (why, those) => html`<p>${WHY[why].inFull(those.length === 1 ? "this question" : "these questions")} Across England it was like this:</p>
+    ${those.map((question) => everyonePart({ question, facts, heading }))}`;
+  if (!shown.length) return Object.entries(missing).map(([why, those]) => england(why, those));
   return html`
-    ${shown.map((question, i) => questionPart({
+    ${shown.map((question, i) => ownPart({
       question, facts, heading,
       figure: desk.figures[question.id],
       beside: desk.usual.figures[question.id],
       first: i === 0,
+      open: opens && i === 0,
     }))}
-    ${Object.entries(missing).map(([why, those]) => html`<div class="missing">
-      <p>${WHY[why](those.length === 1 ? "this question" : "these questions")}</p>
-      <ul>${those.map(({ id, name }) => html`<li id="${id}"><b><span>${name}</span></b> ${facts[`${id}-everyone`].text} across England</li>`)}</ul>
-    </div>`)}`;
+    ${Object.entries(missing).map(([why, those]) => html`<details class="fold missing">
+      <summary><b class="t-label">${WHY[why].short}:</b> ${those.map(({ name }) => lower(name)).join(", ")}</summary>
+      ${england(why, those)}
+    </details>`)}`;
 }
+
+/**
+ * One line of a list: how many, what, and what is usual. A tap unfolds the rest below it.
+ *
+ * :param figure: how many of 100, and :param of: of which people
+ * :param beside: what stands next to it, as markup. A part with the class "more" is for an unfolded line only.
+ * :param range: the part of all shares from 0 to 100 that is usual, where we know it
+ * :param rest: what is only there once the line is unfolded
+ */
+const line = ({ question: { id, name }, heading, open, figure, of, beside, range }, rest) => html`<details class="fold question" id="${id}"${range && html` style="--at:${figure};--from:${range.low};--to:${range.high}"`}${open && html` open`}>
+      <summary><${heading}><span class="figure"><b>${sayShare(figure)}</b><span class="of"> ${OF_100} ${of}</span></span> <span class="what"><span class="name">${name}</span>${beside && html` <span class="beside">${beside}</span>`}</span></${heading}></summary>
+      ${rest}
+    </details>
+    `;
 
 /**
  * What became of those a figure does not count: "41 more could, but with more difficulty.", "29 could not."
@@ -69,18 +93,15 @@ function cameClose({ others = [] }) {
 }
 
 /** `beside` is where the figure lies next to what is usual, or undefined at a hospital that is not compared. */
-function questionPart({ question, figure, beside, facts, heading, first }) {
-  const { id, name, can, kind, traits, note } = question, england = facts[`${id}-everyone`].value;
+function ownPart({ question, figure, beside, facts, heading, first, open }) {
+  const { id, can, kind, traits, note } = question, england = facts[`${id}-everyone`].value;
   const chance = beside && sayChance(question, figure.of100, beside, facts.desks.text), alike = traits.length > 0;
-  return html`<article class="question" id="${id}">
-      <header>
-        <${heading} class="t-sub"><span>${name}</span></${heading}>
-        <p class="figures">
-          <span><b>${sayShare(figure.of100)}</b> ${OF_100} here</span>
-          <span>${chance ? html`<b class="range">${chance.range}</b> ${chance.label}` : html`<b>${sayShare(england)}</b> ${OF_100} across England`}</span>
-        </p>
-      </header>
-      ${hundred({ question, count: figure.of100, whose: "here", range: beside }, html`
+  return line({
+    question, heading, open, figure: figure.of100, of: "here", range: beside,
+    beside: chance
+      ? html`<b class="range">${chance.range}</b> <span>usual<span class="more">${chance.label.replace("usual", "")}</span></span>`
+      : html`<b>${sayShare(england)}</b> <span><span class="more">${OF_100} </span>across England</span>`,
+  }, html`${hundred({ question, count: figure.of100, whose: "here" }, html`
         ${beside ? html`<i class="usual"><b>Usual</b></i>` : mark("england", england, "England")}
         ${figure.before !== undefined && mark("before", figure.before, "Before")}`)}
       <div class="notes">
@@ -88,7 +109,7 @@ function questionPart({ question, figure, beside, facts, heading, first }) {
           `About ${grouped(figure.people)} people in the records answered this. The figure counts everyone who ${can}.`,
           cameClose(question),
           figure.before !== undefined && `Before the operation it was ${inside(figure.before)} of 100.`,
-          beside && alike && first && kind === "goal" && HOW_TO_READ,
+          beside && alike && first && kind === "goal" && WHAT_IS_USUAL,
         )}</p>
         ${(beside || note) && html`<p>${sentences(
           chance?.sentence,
@@ -96,31 +117,24 @@ function questionPart({ question, figure, beside, facts, heading, first }) {
           (note || (beside && alike)) && `Across England it was ${inside(england)} of 100.`,
           note,
         )}</p>`}
-      </div>
-    </article>`;
+      </div>`);
 }
 
-/** England's figure alone, where the records hold too few people from here, and what became of the others. */
-export function everyonePart({ question, facts }) {
-  const { id, name } = question, [england, ...others] = ["everyone", "next", "last"].map((which) => facts[`${id}-${which}`].value);
-  return html`<article class="question" id="${id}">
-      <header>
-        <h3 class="t-sub"><span>${name}</span></h3>
-        <p class="figures"><span><b>${sayShare(england)}</b> ${OF_100} across England</span></p>
-      </header>
-      ${hundred({ question, count: england, partly: others.slice(0, -1).reduce((sum, some) => sum + some, 0), whose: "england" })}
-      <p class="t-small">${sayOthers(question, others).map((group, i) => html`${i > 0 && html` <br>`}${group}`)}</p>
-    </article>`;
+/** England's figure alone, and what became of the others. */
+function everyonePart({ question, facts, heading, open }) {
+  const { id, note } = question, england = facts[`${id}-everyone`].value;
+  const others = question.others.length === 1 ? [100 - england] : ["next", "last"].map((which) => facts[`${id}-${which}`].value);
+  return line({ question, heading, open, figure: england, of: "across England" }, html`${hundred({ question, count: england, partly: others.slice(0, -1).reduce((sum, some) => sum + some, 0), whose: "england" })}
+      <div class="notes"><p>${sentences(...sayOthers(question, others))}</p>${note && html`<p>${bound(note)}</p>`}</div>`);
 }
 
 /**
  * The place where line.js draws a hundred people. The words beside it say the same.
  *
  * :param partly: how many more could, but with more trouble, where we know it
- * :param range: the part of the line that is usual
  */
-export const hundred = ({ question: { id, scene, joint }, count, partly, whose, range }, marks) =>
-  html`<div class="hundred" aria-hidden="true"${range && html` style="--from:${range.low};--to:${range.high}"`} data-scene="${scene}" data-question="${id}" data-joint="${joint}" data-count="${count}"${partly > 0 && html` data-partly="${partly}"`} data-whose="${whose}">${marks}</div>`;
+export const hundred = ({ question: { id, scene, joint }, count, partly, whose }, marks) =>
+  html`<div class="hundred" aria-hidden="true" data-scene="${scene}" data-question="${id}" data-joint="${joint}" data-count="${count}"${partly > 0 && html` data-partly="${partly}"`} data-whose="${whose}">${marks}</div>`;
 
 /** A figure's place in the line. Near the right edge its name stands on the left, because a phone has no room for it there. */
 const mark = (kind, at, name) => html`<i class="${kind}${at > 75 && " left"}" style="--at:${at}">${name}</i>`;
