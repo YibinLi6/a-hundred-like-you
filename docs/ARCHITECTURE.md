@@ -251,8 +251,10 @@ Text from a model may contain references in square brackets. The page replaces e
 | `[RRF:knee-kneel]` | one hospital's own figure |
 
 ```js
-const parts = guard(text, { numbers, cards, visitorText });
+const parts = guard(text, { numbers, cards, visitorText, names, told });
 //   [{type:"text",text}, {type:"number",ref,value}, {type:"card",ref}, {type:"unknown",ref}, {type:"struck",text,why}]
+//   names: titles of cards and names of questions, which stand as they are
+//   told:  what the page told the model to say
 ```
 
 The guard strikes any share or statistic the model wrote itself ("15%", "2 in 10", "2 von 10",
@@ -279,7 +281,7 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 | Page action | Effect | Input | Result (only the last one holds a count) |
 | --- | --- | --- | --- |
 | `look` | read | none | scene, joint, goals and their state, questions still to tap, cards shown, hospital chosen or not, sheet state |
-| `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]` | which were accepted, which refused and why (quote not found, unknown question) |
+| `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]`, `also: [{quote, about}]` for what they told of their life, `emergency` | which were accepted, which refused and why (quote not found, unknown question) |
 | `show_answer` | write | `question`, `group`: `like_me` or `everyone` | shown, with the references to use; or which taps are still missing |
 | `write_sheet` | write | `language`, `questions: [{ask, ask_en, source, goal?}]` | which were accepted, which refused (unknown source) |
 | `count_people_like` | read, bridge, any site | `request`: the whole question in plain words | `reply`, in finished sentences: the figure, its group and range, what was not known, limits, source and link. Its core also goes past all models, as the private value `a_hundred_like_you` |
@@ -293,6 +295,19 @@ Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evide
 man `desk`, bridge read `how_did_it_go`). Bridge reads are open to every site. Each reply names
 its references. The page itself picks the references out of a desk's reply, fetches what they
 stand for from that desk's site, checks it and shows it. The guide need not, and cannot, retell it.
+
+**The guide asks by itself, after a yes.** "I live alone" is no goal, but the recovery desk knows what to
+do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
+model overlooks (`sites/main/js/life.js`). Code also writes the request (`sites/main/js/offers.js`), so the
+visitor reads the exact words before they go, and no model can put more about somebody into them. A tap sends
+at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
+`agents.decline(ids)` drops them for good.
+
+**What others read.** A published network file is complete: no address in braces, and no link slot that only
+our page can fill. Each has a sentence `cannot_do`. A network with one agent does not list its page actions,
+because many sites run an older runtime that stops there with "Duplicate website tool" (102 of the 247
+listed sites we could read). `/bridge/*`, `/agents/page-actions.js` and `/runtime/index.js` may be read from
+other sites, because other teams' checkers do.
 
 Limits we keep: instructions under 5,000 characters per agent, under 16,000 for one model call
 with its tools, at most eight tools per agent, partner requests under 140 characters.
@@ -346,6 +361,8 @@ It copies the site's files, the named `shared/` folders (to `/<folder>/`), the o
 `/runtime/`) and a `_headers` file, then calls the default export of `sites/<site>/build.mjs` if
 there is one, with `{ env, origins, root, out, catalogue, facts, desks }`. `sites/desk/` is built once per region, and
 its `build.mjs` also gets `region`. Files that name another site use the origins passed in.
+`sites/main/build.mjs` also fills our addresses into `robots.txt`, `sitemap.xml` and `llms.txt`. A new page
+on the main site belongs in the site map.
 
 ## The visit and the agents layer (`sites/main/js/`)
 
@@ -392,11 +409,16 @@ agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, requ
 agents.log                         // everything that left the page: when, to whom, what, how large
 ```
 
+On the main site `agents.offers`, `agents.ask(ids)` and `agents.decline(ids)` come on top, as above. And
+nobody waits long for a machine there: when our free AI has not found the goals after 5 seconds and the page's
+own words are sure of one, the page goes on with those and says so. The visitor's own AI gets 12.
+
 ## Security rules
 
 1. A visitor's key goes from the browser to the provider and nowhere else. The relay for our own
    allowance refuses any request that carries an `Authorization` header or a key.
-2. No cookies, analytics, third-party scripts or fonts. A strict Content-Security-Policy.
+2. No cookies, analytics, third-party scripts or fonts. A strict Content-Security-Policy. Every page
+   tells browsers to come back only with encryption.
 3. Taps never leave the page. A browser test records all requests and all model messages and
    fails when a tap shows up in either.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
