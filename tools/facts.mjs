@@ -14,7 +14,7 @@ import { tally } from "../kit/lib/tally.js";
 import { buildDesks } from "./build-desks.mjs";
 import { exists, filesIn, inRoot, isStarted, readJson, writeJson } from "./files.mjs";
 import { noiseFacts } from "./noise-facts.mjs";
-import { deskOf, firstOperations, sources } from "./records.mjs";
+import { deskOf, firstOperations, peopleAt, sources } from "./records.mjs";
 import { originsOf, sitesOf } from "./origins.mjs";
 import { REGIONS } from "./regions.mjs";
 
@@ -32,6 +32,7 @@ export async function makeFacts() {
   const counts = countEverything(catalogue, desks, sheets);
   await addYears(add);
   addPeople(add, catalogue, desks, sheets);
+  addBlanked(add, catalogue, sheets);
   addQuestions(add, catalogue, counts);
   addExample(add, catalogue, counts);
   await addResearch(add);
@@ -59,11 +60,13 @@ const addUp = (tables) => tables.reduce((sum, table) => sum.map((people, cell) =
 
 /** The years our numbers come from, so that no text has to spell them out. */
 async function addYears(add) {
-  const { files, years, from, to } = await sources();
+  const { files, years, from, to, published } = await sources();
   add("files", files.length, "Files from NHS England that everything is counted from: one for each joint and year (tools/sources.json)", inWords(files.length));
   add("years", years.length, "Years in these files, each from April to March", inWords(years.length));
   add("years-from", Number(from.slice(-4)), "The month in which the first of these operations took place", from);
   add("years-to", Number(to.slice(-4)), "The month in which the last of these operations took place", to);
+  const month = new Date(published).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  add("files-newest-published", Number(published.slice(0, 4)), `The month in which NHS England published the newest of these files, on ${published} (tools/sources.json)`, month);
 }
 
 function addPeople(add, catalogue, desks, sheets) {
@@ -100,6 +103,26 @@ function addPeople(add, catalogue, desks, sheets) {
     const members = desks.filter(({ region }) => region === id);
     add(`desks-${id}`, members.length, `Desks in the region ${name}`);
     add(`operations-${id}`, total(members.map(({ code }) => all.get(code))), `First-time operations at the desks in the region ${name}`);
+  }
+}
+
+/** Desks by the number of people operated on there: { id, from, to }. */
+const SIZES = [{ id: "under-30", from: 1, to: 29 }, { id: "30-to-99", from: 30, to: 99 }, { id: "100-to-299", from: 100, to: 299 }, { id: "300-to-999", from: 300, to: 999 }, { id: "1000-or-more", from: 1000, to: Infinity }];
+
+/** What a public file of records has to do to protect people, and a hidden table does not. */
+function addBlanked(add, catalogue, sheets) {
+  const desks = [...peopleAt(catalogue, sheets).values()];
+  const share = (list) => ofHundred(total(list.map(({ blanked }) => blanked)) / total(list.map(({ people }) => people)));
+  const whom = "First-time operations where NHS England blanks out the person's age and sex in its files, because five or fewer people of the hospital share them";
+  add("blanked", total(desks.map(({ blanked }) => blanked)), whom);
+  add("blanked-share", share(desks), `${whom}: of 100 people`, `${share(desks)} of 100`);
+  add("blanked-half", desks.filter(({ people, blanked }) => blanked * 2 > people).length, "Desks where NHS England blanks out the age and sex of more than half of the people");
+  add("blanked-everybody", desks.filter(({ people, blanked }) => blanked === people).length, "Desks where NHS England blanks out the age and sex of everybody");
+  for (const { id, from, to } of SIZES) {
+    const some = desks.filter(({ people }) => people >= from && people <= to);
+    const size = to === Infinity ? `${grouped(from)} or more` : `${from} to ${to}`;
+    add(`desks-${id}`, some.length, `Desks with ${size} first-time operations in all years together`);
+    add(`blanked-${id}`, share(some), `Of 100 people at desks with ${size} of them: how many have their age and sex blanked out by NHS England`, `${share(some)} of 100`);
   }
 }
 

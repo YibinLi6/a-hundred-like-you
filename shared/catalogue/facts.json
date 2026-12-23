@@ -19,6 +19,11 @@
   "text": "March 2025",
   "how": "The month in which the last of these operations took place"
  },
+ "files-newest-published": {
+  "value": 2026,
+  "text": "April 2026",
+  "how": "The month in which NHS England published the newest of these files, on 2026-04-02 (tools/sources.json)"
+ },
  "operations": {
   "value": 121124,
   "text": "121,124",
@@ -198,6 +203,76 @@
   "value": 14687,
   "text": "14,687",
   "how": "First-time operations at the desks in the region South West"
+ },
+ "blanked": {
+  "value": 16021,
+  "text": "16,021",
+  "how": "First-time operations where NHS England blanks out the person's age and sex in its files, because five or fewer people of the hospital share them"
+ },
+ "blanked-share": {
+  "value": 13,
+  "text": "13 of 100",
+  "how": "First-time operations where NHS England blanks out the person's age and sex in its files, because five or fewer people of the hospital share them: of 100 people"
+ },
+ "blanked-half": {
+  "value": 51,
+  "text": "51",
+  "how": "Desks where NHS England blanks out the age and sex of more than half of the people"
+ },
+ "blanked-everybody": {
+  "value": 14,
+  "text": "14",
+  "how": "Desks where NHS England blanks out the age and sex of everybody"
+ },
+ "desks-under-30": {
+  "value": 11,
+  "text": "11",
+  "how": "Desks with 1 to 29 first-time operations in all years together"
+ },
+ "blanked-under-30": {
+  "value": 100,
+  "text": "100 of 100",
+  "how": "Of 100 people at desks with 1 to 29 of them: how many have their age and sex blanked out by NHS England"
+ },
+ "desks-30-to-99": {
+  "value": 33,
+  "text": "33",
+  "how": "Desks with 30 to 99 first-time operations in all years together"
+ },
+ "blanked-30-to-99": {
+  "value": 68,
+  "text": "68 of 100",
+  "how": "Of 100 people at desks with 30 to 99 of them: how many have their age and sex blanked out by NHS England"
+ },
+ "desks-100-to-299": {
+  "value": 70,
+  "text": "70",
+  "how": "Desks with 100 to 299 first-time operations in all years together"
+ },
+ "blanked-100-to-299": {
+  "value": 34,
+  "text": "34 of 100",
+  "how": "Of 100 people at desks with 100 to 299 of them: how many have their age and sex blanked out by NHS England"
+ },
+ "desks-300-to-999": {
+  "value": 116,
+  "text": "116",
+  "how": "Desks with 300 to 999 first-time operations in all years together"
+ },
+ "blanked-300-to-999": {
+  "value": 12,
+  "text": "12 of 100",
+  "how": "Of 100 people at desks with 300 to 999 of them: how many have their age and sex blanked out by NHS England"
+ },
+ "desks-1000-or-more": {
+  "value": 26,
+  "text": "26",
+  "how": "Desks with 1,000 or more first-time operations in all years together"
+ },
+ "blanked-1000-or-more": {
+  "value": 4,
+  "text": "4 of 100",
+  "how": "Of 100 people at desks with 1,000 or more of them: how many have their age and sex blanked out by NHS England"
  },
  "questions": {
   "value": 40,

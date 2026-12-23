@@ -2,6 +2,7 @@
   "publisher": "NHS England, Patient Reported Outcome Measures (PROMs) in England",
   "licence": "Open Government Licence v3.0",
   "releasePage": "https://digital.nhs.uk/data-and-information/publications/statistical/patient-reported-outcome-measures-proms/final-2024-25-data",
+  "published": "2026-04-02",
   "files": [
     {
       "file": "hip2223.csv", "joint": "hip", "year": "2022-23",
