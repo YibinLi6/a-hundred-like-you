@@ -48,13 +48,14 @@ We never call the twelve "sites". The tools count what is really there: `npm run
 | `worker/` | the relay for our free AI allowance (Cloudflare Worker) | separate |
 | `research/` | Python: how the matching rule was chosen and tested | no |
 | `tools/` | get-data, build, serve, checks. [Its README](../tools/README.md) lists them all | no |
-| `tests/` | unit, exactness, tamper and browser tests | no |
+| `tests/` | unit, exactness, tamper and browser tests. `browsers/` is one visit to our pages in Safari's engine and in Firefox, here or at any address | no |
 | `vendor/skills/agentify-website/`, `vendor/conformance/` | the official runtime, scripts and site check, unmodified, with the commit id | runtime copied into each site |
 | `data/raw/`, `.private/`, `dist/` | downloads, desk keys, build output | git-ignored |
 
 Plain JavaScript modules, Node 22.15 or later, no framework, no bundler, no runtime dependency.
 The kit by itself runs with any Node 22.
-The only dev dependency is `playwright-core`, which drives the installed Chrome.
+The only dev dependency is `playwright-core`, which drives the installed Chrome. Safari's engine and Firefox
+come with `npx playwright-core install webkit firefox`.
 
 ## Origins
 
