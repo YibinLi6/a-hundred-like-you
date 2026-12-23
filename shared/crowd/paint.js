@@ -21,6 +21,13 @@ export function between(from, to, t) {
   return mixed;
 }
 
+const strong = new WeakMap();
+/** The same scene with its three groups further apart, for people who need more contrast. */
+export function bolder(scene) {
+  if (!strong.has(scene)) strong.set(scene, { ...scene, quiet: blend(scene.quiet, "#000000", 0.35), pale: blend(scene.pale, "#FFFFFF", 0.6) });
+  return strong.get(scene);
+}
+
 /** The gaps stay visible when people are small, and stay thin when they are large. */
 export const gapAt = (scale) => Math.min(2.2, Math.max(1.5, 1.1 / scale));
 
@@ -44,22 +51,36 @@ function drawEdge(pen, item, tint, d) {
   figure(pen, item.who, S, tint, { gap, hold: item.hold, silhouette: tint.ground, edge: true });
 }
 
+/** One of two colours, or something between them. The ends stay as they are, also if they are no colours. */
+const part = (a, b, t) => (t <= 0.02 ? a : t >= 0.98 ? b : blend(a, b, t));
+
+/**
+ * The colours of somebody whose own ones show only in part. `tone` is how much of them, the rest is
+ * one plain tone for the whole person: the quiet one, or with `pale` the light one of those who find
+ * it harder. The gaps stay open, so that one can see the arms and legs, and how they manage.
+ */
+export function faint(tint, scene, { tone = 0, pale = 1 } = {}) {
+  const plain = part(scene.quiet, scene.pale, pale), window = part(scene.quiet, tint.ground, pale), mixed = { ground: tint.ground, bloom: tint.bloom.map((colour) => part(plain, colour, tone)) };
+  for (const key in tint) mixed[key] ??= part(key === "glass" ? window : plain, tint[key], tone);
+  return mixed;
+}
+
+/** The colours of somebody who is a flat shape. On paper the shape is empty, with a dark `line` around it. */
+export const flat = (tint, { line }) => (line ? { ...tint, ground: line } : tint);
+
+/** With neither colours nor the light tone people are a flat shape. */
 function paintPerson(pen, item, tint, d, scene) {
-  const { hold, tone, joined } = item;
-  if (tone < 0.02) return figure(pen, item.who, S, tint, { gap: settle(pen, item, d), hold, silhouette: scene.quiet, edge: !joined });
+  const { hold, tone, pale = 0, joined } = item;
+  if (tone < 0.02 && pale < 0.02) return figure(pen, item.who, S, flat(tint, scene), { gap: settle(pen, item, d), hold, silhouette: scene.quiet, edge: !joined });
   if (!joined) drawEdge(pen, item, tint, d);
-  if (tone < 0.98) {
-    const mixed = {};
-    for (const key in tint) mixed[key] = key === "ground" || key === "bloom" ? tint[key] : blend(scene.quiet, tint[key], tone);
-    tint = { ...mixed, bloom: tint.bloom.map((c) => blend(scene.quiet, c, tone)) };
-  }
-  figure(pen, item.who, S, tint, { gap: settle(pen, item, d), hold });
+  figure(pen, item.who, S, tone < 0.98 ? faint(tint, scene, { tone, pale }) : tint, { gap: settle(pen, item, d), hold });
 }
 
 /** What people stand on has its own place, so that it stays there while they walk. */
-function drawUnder(pen, { who, under }, tint, d) {
+function drawUnder(pen, { who, under }, tint, d, scene) {
   settle(pen, { who, ...under }, d);
-  figure(pen, who, S, tint, { only: under });
+  const dim = (colour) => blend(scene.ground, colour, 0.3 + 0.7 * under.tone);
+  figure(pen, who, S, under.tone < 0.98 ? { ...tint, seat: dim(tint.seat), accent: dim(tint.accent) } : tint, { only: under });
 }
 
 /**

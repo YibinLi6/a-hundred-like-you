@@ -104,13 +104,22 @@ test("pointing finds the person under the pointer", { skip }, async (t) => {
   const page = await open(t, { still: true });
   const found = await page.evaluate(async () => {
     crowd.area({ top: 420 }); await crowd.scene("hands"); await crowd.show({ counted: 30 });
-    const row = []; // along the knees of the front row, from left to right
-    for (let x = 0; x < 1440; x += 6) { const i = crowd.at(x, 850); if (i !== null && row.at(-1) !== i) row.push(i); }
+    const along = () => { // the knees of the front row, from left to right
+      const row = [];
+      for (let x = 0; x < 1440; x += 6) { const one = crowd.at(x, 850); if (one && row.at(-1)?.place !== one.place) row.push(one); }
+      return row;
+    };
+    const row = along(), above = crowd.at(700, 20);
     crowd.point(4);
-    return { row, above: crowd.at(700, 20) };
+    await crowd.show({ counted: 10, partly: 8 }); const groups = along().map(({ group }) => group);
+    await crowd.known(0.5); const asked = along().map(({ group }) => group);
+    return { places: row.map(({ place }) => place), group: [...new Set(row.map(({ group }) => group))], above, groups, asked };
   });
-  assert.deepEqual(found.row, [...Array(25).keys()]);
+  assert.deepEqual(found.places, [...Array(25).keys()]);
+  assert.deepEqual(found.group, ["counted"]);
   assert.equal(found.above, null);
+  assert.deepEqual(found.groups, [...Array(10).fill("counted"), ...Array(8).fill("partly"), ...Array(7).fill("others")]);
+  assert.ok(found.asked.length >= 25 && found.asked.every((group) => group === null), "nobody belongs to a group while nothing is shown");
 });
 
 test("a question with poses of its own shows them in the crowd too", { skip }, async (t) => {
@@ -136,6 +145,24 @@ test("with reduced motion nobody walks: the pictures change with a short fade", 
   assert.equal(old, 2); assert.equal(left, 1);
   assert.ok(time < 1200, `${Math.round(time)} ms`);
   assert.equal(count, 0, "nothing is drawn while nothing changes");
+});
+
+test("with reduced motion a new picture also comes when a frame is already waiting, or after a pause", { skip }, async (t) => {
+  const page = await open(t, { still: true });
+  const old = await page.evaluate(async () => {
+    const canvas = stage.querySelector("canvas"), old = [];
+    await crowd.scene("kneel");
+    for (const [when, first] of [["a frame was waiting", () => crowd.resume()], ["paused", () => crowd.pause()]]) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const before = canvas.toDataURL();
+      first();
+      const done = crowd.show({ counted: old.length + (when === "paused" ? 30 : 12), partly: 30 });
+      crowd.resume(); await done;
+      if (canvas.toDataURL() === before) old.push(when);
+    }
+    return old;
+  });
+  assert.deepEqual(old, [], "the old picture stays when");
 });
 
 test("a crowd at rest draws nothing but a rare small gesture, and nothing at all when paused or out of sight", { skip, timeout: 60_000 }, async (t) => {
@@ -200,8 +227,10 @@ test("the demo page shows every figure and every line, and serves nothing but it
   await page.waitForFunction("window.ready");
   const pictures = async (button) => { await page.click(button); const count = await page.locator("#print svg").count(); await page.keyboard.press("Escape"); return count; };
   const figures = Object.values(SCENES).reduce((n, { own }) => n + 1 + Object.keys(own ?? {}).length, 0);
-  assert.deepEqual([await pictures("#icons"), await pictures("#lines"), await pictures("#paper")], [figures * 4, figures * 2, 1]);
+  assert.deepEqual([await pictures("#icons"), await pictures("#lines"), await pictures("#paper")], [figures * 4, figures * 6, 1]);
   for (const button of ['[data-counted="30"]', '[data-like="16"]', "#gather"]) await page.click(button);
+  await page.fill("#counted", "80"); await page.fill("#partly", "60");
+  assert.match(await page.textContent("#says"), /^A hundred people\. 80 are .* 20 more /, "never more than a hundred");
   await page.selectOption("#question", "hip-sudden");
   assert.deepEqual([await page.inputValue("#scene"), await page.inputValue("#joint")], ["ease", "hip"]);
   assert.deepEqual(wrong, []);
