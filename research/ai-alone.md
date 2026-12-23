@@ -184,7 +184,7 @@ to say clearly when it doesn't have the information. We left that as it is.
 the rule about a 0 or a 100 after "I don't know" now also covers a 1 and a 99. Everything else was read rightly, and the
 rehearsal answers of the other three are read as before.
 
-**13:35, a look at the answers that were furthest off.** This was after the runs of the first three AIs, and before those of
+**13:34, a look at the answers that were furthest off.** This was after the runs of the first three AIs, and before those of
 Gemma 4 26B A4B and gpt-oss 20B. The worst answer of Qwen3.5 4B was a 0 where the truth is 97. We read it, and it said that any
 number would be a pure guess. The program had missed these words, because a stray sign stood behind them. We corrected that. It
 changes 4 of the 2,953 answers of these three.
@@ -193,10 +193,10 @@ An answer of 0 or 100 weighs more than any other, and sometimes it is no estimat
 0, 1, 99 or 100 that the program takes for an estimate. For the first three that made 63 answers, and 4 of them said something
 else. The first change helped Qwen3.5 4B a little. The second goes both ways.
 
-**13:45, a rule for the two largest AIs, before either of them has answered anything.** Gemma 4 26B A4B and gpt-oss 20B don't fit
-into the memory of our graphics card, so a part of each runs on the processor, and that is slow. They get the night, from 22:00
-to 08:00, and Gemma goes first. If the rehearsal shows that this won't do, we cut in this order, and settle it before their
-first answer:
+**13:38, a rule for the two largest AIs, before either of them has answered anything.** Gemma 4 26B A4B and gpt-oss 20B don't
+fit into the memory of our graphics card, so a part of each runs on the processor, and that is slow. They get the night, from
+22:00 to 08:00, and Gemma goes first. If the rehearsal shows that this won't do, we cut in this order, and settle it before
+their first answer:
 
 1. Each question is asked fewer than five times, but as often in the second round as in the first.
 2. Thinking is tried on the first of the four people of each goal only. That makes 24 questions.
