@@ -87,6 +87,6 @@ test("a year whose columns stand elsewhere stops the build, because one formula 
 
 test("the words on the page for the list of who was asked are the ones the main page uses", async () => {
   const [asked, page] = await Promise.all([read("shared", "ui", "asked.js"), read("sites", "main", "check", "index.html")]);
-  const [, title] = /title: "([^"]+)"/.exec(asked);
+  const [, title] = /title: t`([^`]+)`/.exec(asked);
   assert.ok(page.includes(`"${title}"`), title);
 });
