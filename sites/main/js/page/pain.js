@@ -111,6 +111,7 @@ export function pain(page) {
     fill(everyone, likeYou && `Everyone: ${sayChange(about, visit.count.change(about.id)).split(".")[0]}.`);
     fill(listen, reader.button(sentence));
     stage.show({ counted: inPicture(both.number), sex: null });
+    page.voice.stands();
   }
 
   return {

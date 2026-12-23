@@ -203,6 +203,7 @@ export function answer(page) {
     below.hidden = false;
     for (const part of parts) part.draw(all);
     stage.show({ counted: inPicture(all.said.number), partly: all.said.partly, sex: all.counted.match?.sex });
+    page.voice.stands();
   }
 
   /** The number, its sentence, and who was counted, for one side of the switch. */
