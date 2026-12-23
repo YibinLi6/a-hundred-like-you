@@ -1,10 +1,11 @@
-// Builds all twelve sites into dist/<env>/<site>/, each a folder that any static host can serve.
+// Builds all our agentic websites into dist/<env>/. There is one folder for each of our twelve web
+// addresses, and any static host can serve it.
 //
 //   node tools/build.mjs [--env local|prod] [--strict] [--relay http://localhost:8290/v1]
 //
 // --relay gives the main site our free AI allowance on this computer: see worker/dev.mjs.
 //
-// A site that is missing or can't be built is named and left out, and the others are still built.
+// What is missing or can't be built is named and left out, and the rest is still built.
 // With --strict that ends with an error, and so does a link to a file that nobody has made. That is
 // what you want before putting anything online.
 
@@ -12,6 +13,7 @@ import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { sayWebsites } from "./agentic.mjs";
 import { buildDesks } from "./build-desks.mjs";
 import { epochFile } from "./epoch.mjs";
 import { alone, bringUpToDate, exists, inRoot, isStarted, readJson } from "./files.mjs";
@@ -25,12 +27,12 @@ const RUNTIME = inRoot("vendor", "skills", "agentify-website", "runtime");
 const isForUs = (file) => file === "site.json" || path.basename(file) === "build.mjs";
 
 /**
- * Builds every site.
+ * Builds everything.
  *
  * :param env: which set of addresses to use, "local" or "prod"
  * :param origins: other addresses than those in origins.json
  * :param out: the folder to build into
- * :param sites: the folder with the sites' own files
+ * :param sites: the folder with their own files
  * :param strict: whether to follow every link, too
  * :return: { built, problems }, two lists of sentences
  */
@@ -47,7 +49,7 @@ export async function build({ env = "local", origins = originsOf(env), out = inR
       await work.try("main", () => work.main({ data, shared }));
     }
     await rm(work.staging, { recursive: true, force: true });
-    // Links go from one site to another, so all sites have to be there first.
+    // Links go from one web address to another, so all of them have to be there first.
     if (strict && work.problems.length === 0) work.problems.push(...await missingIn(sitesOf(origins), out));
     return { built: work.built, problems: work.problems };
   });
@@ -75,10 +77,10 @@ class Work {
     if (!this.problems.includes(problem)) this.problems.push(problem);
   }
 
-  /** What every site's own build gets to see. */
+  /** What every build script in sites/ gets to see. */
   async readShared() {
     const optional = async (...parts) => readJson(inRoot(...parts)).catch(() => {
-      this.report(`${parts.join("/")} is not there yet, so the sites are built without it.`);
+      this.report(`${parts.join("/")} is not there yet, so everything is built without it.`);
       return null;
     });
     const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
@@ -106,13 +108,13 @@ class Work {
   }
 
   /**
-   * Builds one site.
+   * Builds what one web address serves.
    *
-   * :param folder: the site's folder in sites/
+   * :param folder: its folder in sites/
    * :param name: the name of the folder to build
-   * :param region: for a region's site, which one
-   * :param also: a folder whose files become part of the site as they are, such as a region's tables
-   * :param prepare: adds files before the site's own build runs
+   * :param region: for the desks of a region, which one
+   * :param also: a folder whose files are taken over as they are, such as a region's tables
+   * :param prepare: adds files before the folder's own build script runs
    */
   async site({ folder, name, shared, region, also, prepare }) {
     const from = path.join(this.sites, folder);
@@ -128,7 +130,7 @@ class Work {
       if (settings.shared?.includes("count")) await cp(inRoot("kit", "lib"), path.join(out, "kit", "lib"), { recursive: true });
       if (settings.runtime) await cp(RUNTIME, path.join(out, "runtime"), { recursive: true });
     } else {
-      this.report(`sites/${folder}/site.json is missing, so ${region ? "the regions' sites have" : `${name} has`} no pages yet.`);
+      this.report(`sites/${folder}/site.json is missing, so ${region ? "the desks have" : `${name} has`} no pages yet.`);
     }
     await prepare?.(out);
     const script = path.join(from, "build.mjs");
@@ -144,11 +146,11 @@ class Work {
   }
 }
 
-/** Sites in sites/ that nothing here knows about would be forgotten without a word. */
+/** A folder in sites/ that nothing here knows about would be forgotten without a word. */
 async function unknownSites() {
   const known = new Set(["main", "evidence", "recovery", "desk"]);
   const found = await readdir(inRoot("sites"), { withFileTypes: true });
-  return found.filter((entry) => entry.isDirectory() && !known.has(entry.name)).map(({ name }) => `sites/${name} is not one of the sites this tool knows.`);
+  return found.filter((entry) => entry.isDirectory() && !known.has(entry.name)).map(({ name }) => `sites/${name} is not one of the folders this tool knows.`);
 }
 
 async function main() {
@@ -159,7 +161,8 @@ async function main() {
   problems.push(...await unknownSites());
   console.log(built.join("\n"));
   if (problems.length > 0) console.log(`\nNot everything is there:\n${problems.map((problem) => `  ${problem}`).join("\n")}`);
-  console.log(`\nBuilt into dist/${values.env}. ${values.env === "local" ? 'Run "npm run serve" to see it.' : ""}`.trimEnd());
+  const websites = await sayWebsites(inRoot("dist", values.env), Object.keys(sitesOf(origins)));
+  console.log(`\nBuilt into dist/${values.env}: ${websites}. ${values.env === "local" ? 'Run "npm run serve" to see them.' : ""}`.trimEnd());
   if (values.strict && problems.length > 0) process.exitCode = 1;
 }
 

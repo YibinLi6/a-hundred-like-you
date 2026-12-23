@@ -1,5 +1,6 @@
 # Builds everything from the public files of NHS England on a computer that has never seen this
-# project, and runs all our tests. Then it puts twelve of our sites through the challenge's own check.
+# project, and runs all our tests. Then it puts one agentic website at each of our twelve web addresses
+# through the challenge's own check.
 
 name: Check
 

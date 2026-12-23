@@ -4,7 +4,7 @@ const file = readFileSync(new URL("origins.json", import.meta.url), "utf8");
 const { account, ...sets } = JSON.parse(file);
 
 /**
- * The addresses of all twelve sites: { main, evidence, recovery, desks: { "north-east": ... } }.
+ * Our twelve web addresses: { main, evidence, recovery, desks: { "north-east": ... } }.
  * `relay` is the address of our free AI allowance, where there is one.
  */
 export function originsOf(env) {
@@ -12,7 +12,7 @@ export function originsOf(env) {
   return JSON.parse(JSON.stringify(sets[env]).replaceAll("{account}", account));
 }
 
-/** The folder each site is built into, with its address: main, evidence, recovery, desks-north-east ... */
+/** The folder that each web address serves, with the address: main, evidence, recovery, desks-north-east ... */
 export function sitesOf({ main, evidence, recovery, desks }) {
   const regions = Object.entries(desks).map(([region, origin]) => [`desks-${region}`, origin]);
   return { main, evidence, recovery, ...Object.fromEntries(regions) };

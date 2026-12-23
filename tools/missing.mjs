@@ -1,4 +1,4 @@
-// What a built site lacks: its front page, or a file that one of its pages asks for.
+// What is missing in a build: a front page, or a file that one of the pages asks for.
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -10,7 +10,7 @@ const ADDRESS = /<[a-z][^>]*?\s(?:href|src)="([^"]+)"/gi;
 /**
  * Looks at links, pictures, styles and scripts. What a script fetches later is not looked at.
  *
- * :param sites: the sites to look at, { name: origin }. Links between two of them are followed.
+ * :param sites: the web addresses to look at, { name: origin }. Links between two of them are followed.
  * :param out: the folder that holds a folder for each of them
  * :return: a sentence for each thing that is missing
  */
@@ -31,7 +31,7 @@ export async function missingIn(sites, out) {
   return [...missing];
 }
 
-/** Whether a host has something to send for an address. Of addresses on other sites we know nothing, so they pass. */
+/** Whether a host has something to send for an address. Of addresses that are not ours we know nothing, so they pass. */
 function isThere({ origin, pathname }, filesOf) {
   const files = filesOf.get(origin);
   if (!files) return true;

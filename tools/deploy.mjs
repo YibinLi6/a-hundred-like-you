@@ -1,19 +1,21 @@
-// Puts all twelve sites online at Cloudflare, each as a Worker that only serves files.
+// Puts all our agentic websites online at Cloudflare. Each of the twelve web addresses is a Worker
+// that only serves files.
 //
 //   node tools/deploy.mjs --dry-run         builds and checks everything, and sends nothing
 //   node tools/deploy.mjs                   builds, checks, sends, and compares what is online
-//   node tools/deploy.mjs --only evidence   one site only. Repeat it for more.
+//   node tools/deploy.mjs --only evidence   one web address only. Repeat it for more.
 //   node tools/deploy.mjs --relay           also the relay for our free AI allowance, from worker/
 //   node tools/deploy.mjs --check           only compares what is online with a fresh build
 //
 // You need a Cloudflare account that is signed in on this computer. Its name must be the "account"
-// in tools/origins.json, because every site is built with the addresses of the others.
+// in tools/origins.json, because every website is built with the addresses of the others.
 
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { sayWebsites } from "./agentic.mjs";
 import { build } from "./build.mjs";
 import { checkLive } from "./check-live.mjs";
 import { inRoot, isStarted, writeJson } from "./files.mjs";
@@ -55,7 +57,7 @@ async function main() {
   const origins = originsOf("prod");
   const all = sitesOf(origins);
   const unknown = values.only.filter((name) => !all[name]);
-  if (unknown.length > 0) throw new Error(`There is no site called "${unknown[0]}". There are: ${Object.keys(all).join(", ")}.`);
+  if (unknown.length > 0) throw new Error(`There is no web address called "${unknown[0]}". There are: ${Object.keys(all).join(", ")}.`);
 
   const chosen = Object.fromEntries(Object.entries(all).filter(([name]) => values.only.length === 0 || values.only.includes(name)));
 
@@ -79,7 +81,7 @@ async function main() {
   return report(await checkLive(chosen, OUT, { patience: NEW_ADDRESS }), origins);
 }
 
-/** Builds all twelve sites, because they name each other's files, and looks through the ones to send. */
+/** Builds everything, because our websites name each other's files, and looks through what is to be sent. */
 async function buildCleanly(sites, addresses) {
   const { problems } = await build({ env: "prod" });
   if (problems.length > 0) throw new Error(`The build is not complete:\n${indented(problems)}`);
@@ -92,7 +94,7 @@ async function buildCleanly(sites, addresses) {
     ...(missing.length > 0 ? [`Something is still missing:\n${indented(missing)}`] : []),
   ];
   if (wrong.length > 0) throw new Error(wrong.join("\n\n"));
-  console.log("The sites are built. Nothing that goes online is private, and every link between their pages leads somewhere.");
+  console.log(`Built: ${await sayWebsites(OUT, Object.keys(sites))}. Nothing that goes online is private, and every link between their pages leads somewhere.`);
 }
 
 const indented = (lines) => [...lines.slice(0, 20), ...(lines.length > 20 ? [`and ${lines.length - 20} more`] : [])].map((line) => `  ${line}`).join("\n");
@@ -109,7 +111,7 @@ async function makeSureSomebodyIsSignedIn() {
   throw new Error(`Nobody is signed in to Cloudflare on this computer. Run "npx ${WRANGLER} login" yourself, then start this again. To try everything without an account, add --dry-run.`);
 }
 
-/** Sends one Worker, and makes sure that it ended up at the address the other sites know. */
+/** Sends one Worker, and makes sure that it ended up at the web address the others know. */
 async function send(args, folder, origin, dryRun) {
   const notes = await mkdtemp(path.join(tmpdir(), "deploy-"));
   const file = path.join(notes, "output.ndjson");
@@ -120,7 +122,7 @@ async function send(args, folder, origin, dryRun) {
     const lines = (await readFile(file, "utf8").catch(() => "")).split("\n").filter(Boolean).map((line) => JSON.parse(line));
     const targets = lines.flatMap(({ targets: addresses }) => addresses ?? []);
     if (targets.length > 0 && !targets.some((target) => target.includes(new URL(origin).host))) {
-      throw new Error(`Cloudflare put this site at ${targets[0]}, but it was built for ${origin}. Change "account" in tools/origins.json to the name in Cloudflare's address, and start again.`);
+      throw new Error(`Cloudflare put this at ${targets[0]}, but it was built for ${origin}. Change "account" in tools/origins.json to the name in Cloudflare's address, and start again.`);
     }
   } finally {
     await rm(notes, { recursive: true, force: true });

@@ -7,10 +7,10 @@ import { REGIONS } from "./regions.mjs";
 
 /**
  * epoch.json, the start of the chain of hashes. The page trusts what comes with it, and this file
- * says exactly which files to accept from the other eleven sites.
+ * says exactly which files to accept from our other eleven web addresses.
  *
  * :param data: the folder with the nine regions, from build-desks.mjs
- * :param out: the folder with the sites built so far, for the cards of the two partner desks
+ * :param out: the folder with what is built so far, for the cards of the two partner desks
  */
 export async function epochFile({ data, origins, out, catalogue }) {
   const regions = await Promise.all(REGIONS.map(async ({ id, name }) => {

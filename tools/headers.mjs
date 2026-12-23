@@ -1,7 +1,8 @@
-// The headers our sites send, written the way Cloudflare and Netlify read them from a file called
-// _headers. tools/serve.mjs reads the same file, so what works here works there.
+// The headers our web addresses send, written the way Cloudflare and Netlify read them from a file
+// called _headers. tools/serve.mjs reads the same file, so what works here works there.
 //
-// Few general rules serve all sites: a host takes at most 100, and a region has up to 49 desks.
+// A few general rules do for all of them. A host takes at most 100, and a region can have so many desks
+// that rules for each would not fit.
 
 /** An AI the visitor chooses may be any company, or a model on their own computer. */
 const ANY_SERVICE = "'self' https: http://localhost:* http://127.0.0.1:*";
@@ -38,8 +39,8 @@ const RULES = {
   // Public files that other sites and their agents read.
   "/*.bin": ["Access-Control-Allow-Origin: *"],
   "/*.json": ["Access-Control-Allow-Origin: *"],
-  // Other sites load a bridge in a hidden frame, so framing is allowed there. A region's site has
-  // these folders once more for each desk, one level down.
+  // Other sites load a bridge in a hidden frame, so framing is allowed there. A region has these
+  // folders once more for each desk, one level down.
   "/bridge/*": instead("Content-Security-Policy", PAGE_POLICY),
   "/:desk/bridge/*": instead("Content-Security-Policy", PAGE_POLICY),
   "/runtime/sandbox-worker.js": instead("Content-Security-Policy", WORKER_POLICY),
