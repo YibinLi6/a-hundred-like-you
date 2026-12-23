@@ -160,7 +160,8 @@ random on its own. Added up over the region, the streams cancel and the exact re
 Hashes form a chain. `epoch.json` pins every bundle, every `region.json` and the two card files.
 `region.json` pins each `desk.json`. `desk.json` pins the desk's tables and `own.json`, and is
 signed with the desk's key. The page checks whatever it fetches against that chain. A region that
-is missing, late or changed is left out and named, and the others still answer.
+is missing, late or changed, or whose sum makes no sense, is left out and named, and the others still
+answer.
 
 `epoch.json` can have a `source`, too: the address of the public repository. *Check our work* shows its
 links to the code once it is there.
