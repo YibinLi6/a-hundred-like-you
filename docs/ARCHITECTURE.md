@@ -13,7 +13,7 @@ the same commit.
   |   agents:   guide > goal finder, sheet writer   (official runtime)|
   |   code:     catalogue, count, guard, crowd                       |
   +---|--------------|-----------------|----------------|------------+
-      | tables       | [E07]           | [H03]          | [RRJ:knee-kneel]
+      | tables       | [E07]           | [H03]          | [RRF:knee-kneel]
       v              v                 v                v
   9 desk origins   evidence desk    recovery desk    the visitor's hospital desk
   249 hidden       own origin       own origin       (one of the 249, an agentic
@@ -91,8 +91,10 @@ overall questions and six worries for each joint.
 
 `counted` lists the answer levels behind the headline ("15 of 100 people like you *can*").
 `words` serve the keyword match without AI, `hint` the goal finder. `leaveOut` lists starts of
-desk codes whose answers to this question are not used: at one group of hospitals the answers
-about the knee giving way look reversed (`research/`).
+desk codes whose answers to this question are not used, because something went wrong when they were
+recorded. At one group of hospitals, for example, best and worst are swapped for the knee giving way.
+`research/results/quality.json` shows why for each. `note`, where there is one, is a sentence that
+always goes with the figure of that question.
 
 Ids: `<joint>-` plus
 
@@ -177,7 +179,7 @@ Text from a model may contain references in square brackets. The page replaces e
 | --- | --- |
 | `[count:knee-kneel]` `[everyone:knee-kneel]` `[people:knee-kneel]` | a number the page counted |
 | `[E07]`, `[H03]` | a card of the evidence or recovery desk |
-| `[RRJ:knee-kneel]` | one hospital's own figure |
+| `[RRF:knee-kneel]` | one hospital's own figure |
 
 ```js
 const parts = guard(text, { numbers, cards, visitorText });
@@ -273,7 +275,7 @@ await visit.answer(questionId)     // the Answer of shared/count, or {missing: [
 visit.choose(questionId, stepIndex | "everyone")
 visit.cards     // cards shown: [{ ref: "E07", goal, ... }];  await visit.showCards(["E07"])
 visit.hospital  // { code, name, town, url } | null;          visit.setHospital(code)
-await visit.showHospital("RRJ:knee-kneel")
+await visit.showHospital("RRF:knee-kneel")
 visit.sheet     // { language, questions: [{ ask, askEn, source, goal }] } | null;  visit.writeSheet({...})
 visit.scene     // "arrive" | "heard" | "about" | "answer" | "sheet";               visit.go(scene, questionId?)
 visit.on("change", fn)

@@ -22,7 +22,7 @@ kneel or climb stairs, or how it went for people who started out badly.
 
 The NHS asks every patient the same questions before the operation and about six months after.
 The answers sit with 249 NHS trusts and independent hospitals. One hospital alone usually has
-too few people like you to say anything fair (the typical patient has 19 there, and about 3,200
+too few people like you to say anything fair (the typical patient has 19 there, and about 3,000
 across England). So each hospital gets its own **desk**. A desk never shows its own count. It
 publishes its table hidden behind random numbers that cancel out only when a whole region's
 desks are added up. Too few alone, enough together.
@@ -84,7 +84,7 @@ surgeon.
 ### 3. "Three quick taps about you"
 
 Only the traits that change the answer for the chosen goals, at most three per goal, one per
-screen, big buttons, always a Skip. The first is always the same thing before the operation
+screen, big buttons, always a Skip. The first is usually the same thing before the operation
 ("Can you kneel down and get up again now?"). A line says why we ask and that the tap stays in
 the page.
 
@@ -97,6 +97,8 @@ do it do it, the others don't. Full-bleed colour, one colour world per goal.
 - Counted from 6,457 people who started out like you: women with a disability who could not kneel
   before. With many more people the figure would most likely land between 12 and 15.
 - Everyone: 30 of 100. A switch moves the crowd between "people like you" and "everyone".
+- When someone can already do it, the answer says so, and how many lost it: of 100 people who could
+  kneel before, 33 no longer could, or not as easily.
 - *More like you* / *more people*: step the group narrower or wider, with its size shown.
 - *How easily?*: the five answer levels.
 - *What might help*: cards from the evidence desk.
@@ -157,10 +159,14 @@ rather than "patients" where possible. Say what we don't know.
   who are not white answered less often.
 - About six months after surgery. Many people go on improving after that.
 - Nobody here was left without surgery, so this can't say what waiting would do.
-- A first operation on that joint. The records don't say whether a knee was full or partial.
+- It was the first time that joint was replaced. The records don't say whether a knee was full or
+  partial.
 - The kneeling question asks about kneeling down and getting up again. It doesn't ask on what
   ground or for how long, so it isn't a question about gardening.
-- Some people seem to have misread the walking question, so that figure may be a little too low.
+- Some people seem to have misread the walking question, so that figure is probably about one point
+  too low. The figure for hip pain is probably a few points too low, for a similar reason.
+- Some answers were recorded wrongly at some hospitals. Those we found are left out
+  (`research/results/quality.json`).
 - It is what happened to others, not a forecast for you.
 
 ## Not in the product

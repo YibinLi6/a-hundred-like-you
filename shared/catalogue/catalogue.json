@@ -7,10 +7,7 @@
     "keep": [
       "0"
     ],
-    "deskColumn": "Provider Code",
-    "leaveOutDesks": [
-      "B3W"
-    ]
+    "deskColumn": "Provider Code"
   },
   "traits": {
     "now": {
@@ -343,8 +340,8 @@
         "anxious"
       ],
       "name": "Wash and dry myself",
-      "can": "could wash and dry themselves with little or no trouble",
-      "nowQuestion": "Can you wash and dry yourself all over now?",
+      "can": "could wash and dry themselves with little or no trouble from the knee",
+      "nowQuestion": "Can you wash and dry yourself all over now? Count only trouble because of your knee.",
       "answers": [
         "No, I can't",
         "Only with great difficulty",
@@ -388,8 +385,8 @@
         "anxious"
       ],
       "name": "Get in and out of a car, or take the bus",
-      "can": "could get in and out of a car or use public transport with little or no trouble",
-      "nowQuestion": "Can you get in and out of a car, or use a bus or train, now?",
+      "can": "could get in and out of a car or use public transport with little or no trouble from the knee",
+      "nowQuestion": "Can you get in and out of a car, or use a bus or train, now? Count only trouble because of your knee.",
       "answers": [
         "No, I can't",
         "Only with great difficulty",
@@ -456,6 +453,7 @@
         "golf"
       ],
       "hint": "how long someone can walk before pain gets severe, with or without a stick",
+      "note": "The true figure is probably about one point higher. Some people seem to have misread this question.",
       "leaveOut": []
     },
     {
@@ -482,8 +480,8 @@
         "anxious"
       ],
       "name": "Stand up from a chair without it hurting",
-      "can": "could stand up from a chair after a meal with little or no pain",
-      "nowQuestion": "How much does it hurt now to stand up from a chair after a meal?",
+      "can": "could stand up from a chair after a meal with little or no pain in the knee",
+      "nowQuestion": "How much does your knee hurt now when you stand up from a chair after a meal?",
       "answers": [
         "It's unbearable",
         "Very much",
@@ -522,13 +520,13 @@
         "4"
       ],
       "traits": [
+        "now",
         "disability",
-        "anxious",
-        "now"
+        "anxious"
       ],
       "name": "Walk without a limp",
-      "can": "walked without a limp, or limped only now and then or just at first",
-      "nowQuestion": "How often do you limp now?",
+      "can": "did not limp because of the knee, or only sometimes or just at first",
+      "nowQuestion": "How often do you limp now because of your knee?",
       "answers": [
         "All the time",
         "Most of the time",
@@ -686,6 +684,7 @@
         "market"
       ],
       "hint": "doing the household shopping alone",
+      "note": "People aged 80 or over managed this a little less often.",
       "leaveOut": []
     },
     {
@@ -771,7 +770,11 @@
         "improvement"
       ],
       "hint": "whether the problems are much better overall, 'is it worth it'",
-      "leaveOut": []
+      "leaveOut": [
+        "NT3",
+        "NT4",
+        "RRJ"
+      ]
     },
     {
       "id": "knee-result",
@@ -911,7 +914,10 @@
         "stitches"
       ],
       "hint": "wound problems after the operation",
-      "leaveOut": []
+      "leaveOut": [
+        "NT3",
+        "NT4"
+      ]
     },
     {
       "id": "knee-urine",
@@ -946,7 +952,10 @@
         "weeing"
       ],
       "hint": "urinary problems after the operation",
-      "leaveOut": []
+      "leaveOut": [
+        "NT3",
+        "NT4"
+      ]
     },
     {
       "id": "knee-bleeding",
@@ -976,7 +985,10 @@
         "blood"
       ],
       "hint": "bleeding after the operation",
-      "leaveOut": []
+      "leaveOut": [
+        "NT3",
+        "NT4"
+      ]
     },
     {
       "id": "knee-allergy",
@@ -1011,7 +1023,11 @@
         "morphine"
       ],
       "hint": "allergic or other reaction to a drug",
-      "leaveOut": []
+      "leaveOut": [
+        "NT3",
+        "NT4",
+        "RGR"
+      ]
     },
     {
       "id": "hip-pain",
@@ -1057,6 +1073,7 @@
         "agony"
       ],
       "hint": "the usual level of hip pain in the daytime",
+      "note": "The true figure is probably a few points higher. Some people seem to have described the pain they had before the operation.",
       "leaveOut": []
     },
     {
@@ -1101,7 +1118,9 @@
         "sudden"
       ],
       "hint": "shooting, stabbing or sudden severe hip pain",
-      "leaveOut": []
+      "leaveOut": [
+        "NVC"
+      ]
     },
     {
       "id": "hip-night",
@@ -1148,7 +1167,9 @@
         "waking"
       ],
       "hint": "hip pain in bed at night, sleeping through",
-      "leaveOut": []
+      "leaveOut": [
+        "NVC"
+      ]
     },
     {
       "id": "hip-wash",
@@ -1174,8 +1195,8 @@
         "anxious"
       ],
       "name": "Wash and dry myself",
-      "can": "could wash and dry themselves with little or no trouble",
-      "nowQuestion": "Can you wash and dry yourself all over now?",
+      "can": "could wash and dry themselves with little or no trouble from the hip",
+      "nowQuestion": "Can you wash and dry yourself all over now? Count only trouble because of your hip.",
       "answers": [
         "No, I can't",
         "Only with great difficulty",
@@ -1219,8 +1240,8 @@
         "anxious"
       ],
       "name": "Get in and out of a car, or take the bus",
-      "can": "could get in and out of a car or use public transport with little or no trouble",
-      "nowQuestion": "Can you get in and out of a car, or use a bus or train, now?",
+      "can": "could get in and out of a car or use public transport with little or no trouble from the hip",
+      "nowQuestion": "Can you get in and out of a car, or use a bus or train, now? Count only trouble because of your hip.",
       "answers": [
         "No, I can't",
         "Only with great difficulty",
@@ -1287,6 +1308,7 @@
         "golf"
       ],
       "hint": "how long someone can walk before pain gets severe, with or without a stick",
+      "note": "The true figure is probably about one point higher. Some people seem to have misread this question.",
       "leaveOut": []
     },
     {
@@ -1313,8 +1335,8 @@
         "anxious"
       ],
       "name": "Stand up from a chair without it hurting",
-      "can": "could stand up from a chair after a meal with little or no pain",
-      "nowQuestion": "How much does it hurt now to stand up from a chair after a meal?",
+      "can": "could stand up from a chair after a meal with little or no pain in the hip",
+      "nowQuestion": "How much does your hip hurt now when you stand up from a chair after a meal?",
       "answers": [
         "It's unbearable",
         "Very much",
@@ -1332,7 +1354,9 @@
         "toilet"
       ],
       "hint": "pain when standing up from sitting at a table",
-      "leaveOut": []
+      "leaveOut": [
+        "NVC"
+      ]
     },
     {
       "id": "hip-limp",
@@ -1358,8 +1382,8 @@
         "conditions"
       ],
       "name": "Walk without a limp",
-      "can": "walked without a limp, or limped only now and then or just at first",
-      "nowQuestion": "How often do you limp now?",
+      "can": "did not limp because of the hip, or only sometimes or just at first",
+      "nowQuestion": "How often do you limp now because of your hip?",
       "answers": [
         "All the time",
         "Most of the time",
@@ -1376,7 +1400,9 @@
         "cane"
       ],
       "hint": "limping when walking",
-      "leaveOut": []
+      "leaveOut": [
+        "NVC"
+      ]
     },
     {
       "id": "hip-work",
@@ -1397,8 +1423,8 @@
         "4"
       ],
       "traits": [
-        "disability",
         "now",
+        "disability",
         "anxious"
       ],
       "name": "Get on with my usual work, housework included",
@@ -1422,7 +1448,9 @@
         "diy"
       ],
       "hint": "pain getting in the way of usual work or housework",
-      "leaveOut": []
+      "leaveOut": [
+        "NVC"
+      ]
     },
     {
       "id": "hip-socks",
@@ -1515,6 +1543,7 @@
         "market"
       ],
       "hint": "doing the household shopping alone",
+      "note": "People aged 80 or over managed this less often.",
       "leaveOut": []
     },
     {
@@ -1599,7 +1628,11 @@
         "improvement"
       ],
       "hint": "whether the problems are much better overall, 'is it worth it'",
-      "leaveOut": []
+      "leaveOut": [
+        "NT3",
+        "NT4",
+        "RRJ"
+      ]
     },
     {
       "id": "hip-result",
@@ -1740,7 +1773,10 @@
         "stitches"
       ],
       "hint": "wound problems after the operation",
-      "leaveOut": []
+      "leaveOut": [
+        "NT3",
+        "NT4"
+      ]
     },
     {
       "id": "hip-urine",
@@ -1773,7 +1809,10 @@
         "weeing"
       ],
       "hint": "urinary problems after the operation",
-      "leaveOut": []
+      "leaveOut": [
+        "NT3",
+        "NT4"
+      ]
     },
     {
       "id": "hip-bleeding",
@@ -1803,7 +1842,10 @@
         "blood"
       ],
       "hint": "bleeding after the operation",
-      "leaveOut": []
+      "leaveOut": [
+        "NT3",
+        "NT4"
+      ]
     },
     {
       "id": "hip-allergy",
@@ -1838,7 +1880,11 @@
         "morphine"
       ],
       "hint": "allergic or other reaction to a drug",
-      "leaveOut": []
+      "leaveOut": [
+        "NT3",
+        "NT4",
+        "RGR"
+      ]
     }
   ]
 }
