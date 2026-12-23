@@ -51,27 +51,27 @@ function combinations(traits) {
 test("the answer of the product's example, word for word", { skip: NEEDS_DATA }, () => {
   const said = sayAnswer(question("knee-kneel"), count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" }));
   assert.deepEqual(said, {
-    number: "13",
+    number: "12",
     of: "of 100 people like you",
     did: "could kneel down and get up again",
     when: "about six months after a new knee",
-    sentence: "About six months after a new knee, 13 of 100 people like you could kneel down and get up again.",
+    sentence: "About six months after a new knee, 12 of 100 people like you could kneel down and get up again.",
     counts: 'That counts everyone who answered "With a little difficulty" or "Yes, easily".',
     still: "",
     note: "",
-    from: "Counted from 6,457 women with a disability who could not kneel down and get up again before the operation.",
+    from: "Counted from 10,068 women with a disability who could not kneel down and get up again before the operation.",
     fromParts: [
-      "Counted from 6,457 ", { trait: "sex", text: "women" }, " with ", { trait: "disability", text: "a disability" },
+      "Counted from 10,068 ", { trait: "sex", text: "women" }, " with ", { trait: "disability", text: "a disability" },
       " who ", { trait: "now", text: "could not kneel down and get up again" }, " before the operation.",
     ],
     unused: "",
-    range: "With many more people the figure would most likely land between 12 and 15.",
+    range: "With many more people the figure would most likely land between 11 and 14.",
     everyone: "Everyone: 30 of 100.",
     regions: "All nine regions answered.",
-    aloud: "About six months after a new knee, 13 of 100 people like you could kneel down and get up again. "
+    aloud: "About six months after a new knee, 12 of 100 people like you could kneel down and get up again. "
       + "That means easily or with a little difficulty. "
-      + "Counted from 6,457 women with a disability who could not kneel down and get up again before the operation. "
-      + "With many more people the figure would most likely land between 12 and 15. "
+      + "Counted from 10,068 women with a disability who could not kneel down and get up again before the operation. "
+      + "With many more people the figure would most likely land between 11 and 14. "
       + "Of everyone who had a new knee, it was 30 of 100.",
   });
 });
@@ -80,7 +80,7 @@ test("a worry, for everyone", { skip: NEEDS_DATA }, () => {
   const said = sayAnswer(question("knee-readmitted"), count.answer("knee-readmitted", {}));
   assert.equal(said.sentence, "About six months after a new knee, 7 of 100 people had been back in hospital since the operation.");
   assert.equal(said.when, "asked about six months after a new knee");
-  assert.equal(said.from, "Counted from 40,010 people in England who had a new knee.");
+  assert.equal(said.from, "Counted from 64,257 people in England who had a new knee.");
   assert.equal(said.counts, 'That counts everyone who answered "Yes".');
 });
 
@@ -145,8 +145,8 @@ test("shares below 1 and above 99 of 100 are never said as none or all", () => {
   assert.equal(nearlyAll.sentence, "About six months after a new hip, more than 99 of 100 people called the result good, very good or excellent.");
   assert.equal(nearlyAll.range, "With many more people the figure would most likely land between 99 and 100.");
   assert.equal(sayFigure({ share: 0.004 }), "fewer than 1 of 100");
-  assert.equal(sayFigure({ share: 0.13 }), "13 of 100");
-  assert.equal(sayPeople({ people: 6457 }), "6,457 people");
+  assert.equal(sayFigure({ share: 0.12 }), "12 of 100");
+  assert.equal(sayPeople({ people: 10068 }), "10,068 people");
 });
 
 test("a group that is too small gives way to everyone, and says so", () => {
@@ -159,8 +159,8 @@ test("a group that is too small gives way to everyone, and says so", () => {
 
 test("somebody who can do it already hears how many could not keep it", { skip: NEEDS_DATA }, () => {
   const still = (id, about, change = {}) => sayAnswer(question(id), { ...count.answer(id, about), ...change }).still;
-  assert.equal(still("knee-kneel", { now: "4" }), "You can do this now. Of 100 people like you, 73 still could, and 27 could not, or not as easily.");
-  assert.equal(still("knee-pain", { anxious: "no", now: "3", conditions: "0" }), "This is already true for you. Of 100 people like you, it was still true for 85, and no longer for 15.");
+  assert.equal(still("knee-kneel", { now: "4" }), "You can do this now. Of 100 people like you, 71 still could, and 29 could not, or not as easily.");
+  assert.equal(still("knee-pain", { anxious: "no", now: "3", conditions: "0" }), "This is already true for you. Of 100 people like you, it was still true for 82, and no longer for 18.");
   assert.equal(still("knee-kneel", { now: "2" }), "", "somebody who can't do it yet has nothing to lose");
   assert.equal(still("knee-kneel", { now: "4" }, { chosen: "everyone" }), "", "everyone is not a group like the visitor");
   assert.equal(still("knee-pain", { anxious: "no", now: "4" }), "", "the group leaves out what they said about today");
@@ -181,9 +181,9 @@ test("an answer that too few people gave is left out, and the visitor hears why"
   assert.equal(unused("knee-pain", { anxious: "no", now: "3", conditions: "0" }), "", "every answer is used");
   assert.equal(unused("knee-pain", { anxious: "no", now: "4", conditions: "?" }), unused("knee-pain", { anxious: "no", now: "4" }), "a skipped question is no answer");
 
-  // 1,218 people, 248 of them with a disability, 62 of those women. The answer starts with the 248.
+  // 2,006 people, 376 of them with a disability, 92 of those women. The answer starts with the 376.
   const woman = { now: "3", disability: "yes", sex: "woman" };
-  assert.deepEqual(count.answer("knee-kneel", woman).steps.map(({ people }) => people), [1218, 248, 62]);
+  assert.deepEqual(count.answer("knee-kneel", woman).steps.map(({ people }) => people), [2006, 376, 92]);
   assert.equal(unused("knee-kneel", woman), "Too few women said the same as you, so this figure counts women and men together.");
   assert.equal(unused("knee-kneel", woman, { chosen: 2 }), "", "the visitor asked for the smaller group");
   assert.equal(unused("knee-kneel", woman, { chosen: 0 }), "", "the visitor asked for more people");
@@ -219,7 +219,7 @@ test("how many others gave the same answer", { skip: NEEDS_DATA }, () => {
   const same = (id, trait, value) => saySame(question(id), trait, value, count.spread(id, trait));
   assert.equal(same("knee-kneel", "now", "0"), "Of 100 people who had a new knee, 42 said the same before the operation.");
   assert.equal(same("knee-kneel", "sex", "woman"), "Of 100 people who had a new knee, 56 were women.");
-  assert.equal(same("knee-stairs", "conditions", "0"), "Of 100 people who had a new knee, 37 had none of these either.");
+  assert.equal(same("knee-stairs", "conditions", "0"), "Of 100 people who had a new knee, 36 had none of these either.");
   assert.equal(same("knee-kneel", "now", "4"), "Of 100 people who had a new knee, fewer than 1 said the same before the operation.");
 });
 

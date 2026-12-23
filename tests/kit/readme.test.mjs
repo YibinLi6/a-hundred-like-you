@@ -106,7 +106,7 @@ test("its table about noise holds what facts.json says, and so do the words belo
     assert.deepEqual(off.map(Number), ["100-to-299", "300-to-999", "1000-to-2999", "3000-or-more"].map((size) => facts[`noise-${amount}-off-${size}`].value), amount);
     for (const size of ["100-to-299", "300-to-999", "1000-to-2999", "3000-or-more"]) {
       const times = facts[`noise-${amount}-off-most-${size}`].value / facts[`noise-${amount}-off-${size}`].value;
-      assert.ok(times > 2.5 && times < 5, `the worst cases are ${times} times as far off`);
+      assert.ok(times > 1.5 && times < 6.5, `the worst cases are ${times} times as far off`);
     }
   }
 });

@@ -210,20 +210,20 @@ difference of two draws from a Poisson distribution. Each draw has a mean of the
 divided by 2 and by the number of desks.)
 
 What it costs and what it gives, measured on the data this kit was made for: 40 questions about
-75,436 hip and knee operations, from 249 desks in 9 regions.
+121,124 hip and knee operations, from 256 desks in 9 regions.
 
 | Noise | How often somebody guesses right whether one person took part | Epsilon | "Of 100" is off by, for groups of 100 to 299 people | 300 to 999 | 1,000 to 2,999 | 3,000 or more |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | always | none | 0 | 0 | 0 | 0 |
-| 5 | 67 of 100 times | 3.8 | 6.9 | 3.1 | 0.9 | 0.3 |
-| 10 | 59 of 100 times | 1.8 | 13.9 | 5.1 | 1.9 | 0.6 |
-| 20 | 54 of 100 times | 0.8 | 21.7 | 9.3 | 3.3 | 1.3 |
+| 5 | 67 of 100 times | 3.8 | 6.0 | 2.3 | 1.0 | 0.2 |
+| 10 | 59 of 100 times | 1.8 | 15.8 | 4.6 | 1.9 | 0.5 |
+| 20 | 54 of 100 times | 0.8 | 26.1 | 8.8 | 3.6 | 1.0 |
 
 The guess is made by somebody who knows the answers of everyone else in the region. Tossing a coin
 is right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. Epsilon is
 the measure that researchers use for the same thing (differential privacy, with a delta of 0.00001).
 The smaller it is, the better a person is hidden. The other columns show the middle case. In the
-worst 5 of 100 cases, the figure is off by about three to five times as much, or more.
+worst 5 of 100 cases, the figure is off by about two to six times as much, or more.
 
 So noise works for large groups and ruins small ones. If you need it, use few traits.
 

@@ -32,9 +32,9 @@ test("a message on the page says exactly what went over the bridge", () => {
 
 test("the large words hold everything a reply says before its first figure", () => {
   const source = "Source: A Hundred Like You, counted from NHS England patient questionnaires: https://example.org/#knee-kneel";
-  const [claim, closest] = ["About six months after a new knee, 13 of 100 women could kneel.", "People were not asked about that. This is the closest thing they were asked about."];
-  assert.deepEqual(gist(`${claim} That was counted from 6,457 people. Of everyone, it was 30 of 100. ${source}`), { text: claim, counted: true });
-  assert.deepEqual(gist(`${closest} ${claim} That was counted from 6,457 people. ${source}`), { text: `${closest} ${claim}`, counted: true });
+  const [claim, closest] = ["About six months after a new knee, 12 of 100 women could kneel.", "People were not asked about that. This is the closest thing they were asked about."];
+  assert.deepEqual(gist(`${claim} That was counted from 10,068 people. Of everyone, it was 30 of 100. ${source}`), { text: claim, counted: true });
+  assert.deepEqual(gist(`${closest} ${claim} That was counted from 10,068 people. ${source}`), { text: `${closest} ${claim}`, counted: true });
   const hip = "About six months after a new hip, 85 of 100 people could walk.";
   assert.equal(gist(`${claim} ${hip} Not known here: whether it is the knee or the hip. It was 30 of 100 for women. ${source}`).text, `${claim} ${hip}`, "who has not said which joint gets both figures");
   assert.deepEqual(gist(`Only first operations on a hip or a knee are counted here. ${source}`), { text: "Only first operations on a hip or a knee are counted here.", counted: false });
