@@ -127,7 +127,9 @@ function sayOthers(question, step) {
   return othersOf(question).map((group, i) => {
     const { people, of100 } = step.others[i];
     const text = group.text ?? `{n} answered ${answersAt(question, group.levels)}.`;
-    return { of100, text: people > 0 ? capital(text.replace("{n}", inFull(of100))) : "" };
+    // After "89 of 100 could", "5 could not" is clear. "Fewer than 1 could not" needs the hundred once more.
+    const number = of100 > 0 && of100 < 100 ? of100 : `${inFull(of100)} of 100`;
+    return { of100, text: people > 0 ? capital(text.replace("{n}", number)) : "" };
   });
 }
 
