@@ -12,7 +12,7 @@
 .plate canvas { width: 100%; height: 100%; }
 
 /* One bed on two nights. */
-.numbers { --ground: #1C2A5E; --ink: #FFE9B0; }
+.numbers { --ground: #1C2A5E; --ink: #FFE9B0; padding-top: 2.25rem; }
 .nights { display: grid; grid-template-columns: 1fr 1fr; margin: 4rem calc(-1 * var(--side)) 0; }
 .nights figure { display: grid; align-content: space-between; min-height: 30rem; padding: 1.75rem var(--side) 0; }
 @media screen { .nights figure:first-child { background: #14204A; } }
@@ -21,15 +21,22 @@
 .desks { --ground: #F59A23; --ink: #1D1B2E; }
 .waiting { height: 30rem; margin: 2rem calc(-1 * var(--side)) 0; }
 
+/* Three photographs of a hundred people each. Whoever is blank in the public list is cut out, down to the paper. */
+.gaps { --ground: #8FC6E8; --ink: #1D1B2E; padding-bottom: 5rem; }
+.photos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 3.5rem 0 4rem; }
+.photos figure > div { height: max(27rem, 30vw); background: #FFF; }
+.photos figcaption { padding-top: 1rem; font-size: var(--t-text); text-wrap: balance; }
+.photos b { display: block; }
+
 /* Three notes hang between the guide and the desks. The pictures end at the hands, a third of the way
    down (shared/ui/handover.js), and the guide stands so that its hand is at the middle note. */
 .guided { --ground: #125E39; --ink: #FFF6E0; padding-bottom: 5rem; }
-.notes { --tall: 9.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 33.5rem; margin-top: 3.5rem; }
-.notes .from { display: grid; grid-template-rows: 7.3rem auto; }
-.notes .giver { width: auto; height: 26rem; }
-.notes ul { display: grid; gap: 1.75rem; }
+.notes { --tall: 8rem; display: grid; grid-template-columns: 15.75rem minmax(0, 1fr); margin-top: 3.5rem; }
+.notes .from { display: grid; grid-template-rows: 5.9rem auto; }
+.notes .giver { justify-self: end; width: auto; height: 22rem; }
+.notes ul { display: grid; gap: 1.25rem; align-content: start; }
 .notes li { display: grid; grid-template-columns: minmax(0, 1fr) var(--tall) 12rem; align-items: center; }
-.notes blockquote { padding: 1.15rem 1.75rem 1.4rem; background: #FFF; color: #1D1B2E; font-size: 2.5rem; text-wrap: balance; }
+.notes blockquote { padding: .9rem 1.75rem 1.15rem; background: #FFF; color: #1D1B2E; font-size: 2.125rem; text-wrap: balance; }
 .notes blockquote::before { content: "\201C"; }
 .notes blockquote::after { content: "\201D"; }
 .notes .taker { width: var(--tall); height: auto; }
@@ -37,12 +44,28 @@
 .notes li p { padding-inline-start: 1.5rem; }
 .notes b { display: block; }
 
+/* And the other way round. What our guide says comes back on a note of its own. */
+.guided > .t-say { margin-top: 4.5rem; }
+.guided > .t-say + .btn { justify-self: start; margin-top: 4.5rem; }
+.back { grid-template: "who question taker desk" auto "who reply reply desk" 1fr / 15.75rem minmax(0, 1fr) var(--tall) 12rem; row-gap: 1rem; margin-top: 2rem; }
+.back .who { grid-area: who; display: flex; justify-content: space-between; }
+.back .who b { width: min-content; }
+.back .giver { height: 14.5rem; }
+.back .taker { grid-area: taker; }
+.back .desk { grid-area: desk; padding-inline-start: 1.5rem; }
+.back blockquote:first-of-type { grid-area: question; align-self: center; }
+.back blockquote:last-of-type { grid-area: reply; place-self: start end; max-width: 45rem; background: #F9C22E; font: 400 var(--t-lead)/1.4 var(--text); text-wrap: auto; }
+
 /* At home, and everything stays there. */
 .stays { --ground: #C3A8EA; --ink: #1D1B2E; grid-template: "title art" auto "tell art" 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 1.75rem 4rem; padding-top: 0; }
 .stays h2 { grid-area: title; padding-top: 7rem; }
 .stays .tell { grid-area: tell; max-width: 33rem; padding-bottom: 5rem; }
 .stays > .home { grid-area: art; place-self: end center; width: 100%; max-width: 39.4rem; aspect-ratio: 424 / 420; margin-top: 3.5rem; }
 .home .chair { width: 100%; height: 100%; }
+
+/* The class knows it. */
+.teachers { --ground: #4A4266; --ink: #FFF6E0; }
+.lesson { height: 22rem; margin: 3rem calc(-1 * var(--side)) 0; }
 
 .end { padding-bottom: 0; }
 .ends { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4rem; margin-top: 3.5rem; }
@@ -59,10 +82,12 @@
 @media (max-width: 80rem) {
   .notes li { grid-template-columns: minmax(0, 1fr) var(--tall) 10.5rem; }
   .notes blockquote { font-size: var(--t-sub); }
+  .back { grid-template-columns: 15.75rem minmax(0, 1fr) var(--tall) 10.5rem; }
   .ends { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 62rem) {
   .plate, .stays { display: flex; flex-direction: column; gap: 1.5rem; padding-top: 3.5rem; }
+  .numbers { padding-top: 2.25rem; }
   .plate > * { align-self: stretch; }
   .plate h2, .stays h2 { padding: 0; }
   .tell { padding: 0; font-size: 1.3125rem; }
@@ -75,18 +100,36 @@
   .end > .t-small { margin-top: 0; }
   .stays .tell { padding-bottom: 0; }
   .stays > .home { align-self: center; max-width: 24rem; margin-top: .5rem; }
+  .gaps, .guided { padding-bottom: 3.5rem; }
+  .photos { margin: .5rem 0 1rem; }
+  .gaps .tell + .tell { margin-top: 1.25rem; }
   /* One below the other: the slip across, and the desk that takes it below. */
-  .guided { padding-bottom: 3.5rem; }
-  .notes { --tall: 8rem; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; min-height: 0; margin-top: .5rem; }
+  .notes, .back { --tall: 7rem; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: .5rem; }
   .notes .from { grid-template: "giver name" auto / auto 1fr; column-gap: 1.25rem; align-items: end; }
   .notes .giver { grid-area: giver; height: 10rem; }
   .notes .from p { grid-area: name; }
-  .notes ul { gap: 2.25rem; }
+  .notes ul { gap: 1.75rem; }
   .notes li { grid-template: "words words" auto "name desk" auto / minmax(0, 1fr) var(--tall); }
   .notes blockquote { grid-area: words; padding: 1rem 1.125rem 1.25rem; }
-  .notes .taker { grid-area: desk; margin-top: .75rem; }
+  .notes .taker { margin-top: .5rem; }
+  .notes li .taker { grid-area: desk; }
   .notes li p { grid-area: name; align-self: end; padding: 0; }
+  .guided > .t-say { margin-top: 2.5rem; }
+  .guided > .t-say + .btn { align-self: start; margin-top: 0; }
+  .back { grid-template: "who who" auto "question question" auto "desk taker" auto "reply reply" auto / minmax(0, 1fr) var(--tall); gap: 0; }
+  .back .who { justify-content: start; align-items: end; gap: 1.25rem; margin-bottom: 1.25rem; }
+  .back .who b { order: 1; }
+  .back .desk { align-self: end; padding: 0; }
+  .back blockquote:last-of-type { margin-top: 1.25rem; }
+  .lesson { height: clamp(10rem, 38vw, 22rem); margin-top: 1rem; }
 }
 @media (max-width: 40rem) {
+  .photos { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .photos figure > div { height: 10rem; }
+  .photos figcaption { padding-top: .6rem; }
   .ends { grid-template-columns: minmax(0, 1fr); }
+}
+/* On paper a drawing keeps the shape that it had in the window. */
+@media print {
+  .plate canvas, .waiting, .lesson, .leaving, .photos figure > div { height: auto !important; }
 }
