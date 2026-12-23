@@ -38,12 +38,14 @@ export async function openVoice() {
   const toAnAi = (look) => el("a", { class: look, href: there(`hospital=${code.toLowerCase()}`) }, INSTEAD);
   // Where hardly anyone answered, some questions are not on the page. Their joint is.
   const here = (id) => (document.getElementById(id) ? id : questions.get(id).joint);
+  const told = new Set(); // the questions that all desks have answered here
   let found = [], together = null;
   agents.on("shown", ({ questions: ids }) => { found = ids; });
   // The figure for everybody comes into view before the visitor is asked about the others.
   agents.on("some", ({ plan, answer, said }) => {
-    if (answer) together = showTogether(answer, { said, left: plan.left, there: there(plan.ask.question.id) });
-    else goTo(here(plan.shown[0]));
+    if (!answer) return goTo(here(plan.shown[0]));
+    told.add(plan.ask.text);
+    together = showTogether(answer, { said, left: plan.left, there: there(plan.ask.question.id) });
   });
   mountRequest({ agents, words: REQUEST_WORDS });
 
@@ -88,11 +90,13 @@ export async function openVoice() {
   function waysAfter({ plan, state }) {
     const ask = ({ label, text }) => el("button", { class: "btn small", type: "button", onClick: () => guide.send(text) }, label);
     const look = el("a", { class: "btn small", href: there(plan.shown[0]) }, "Look on A Hundred Like You");
+    const isNew = ({ text }) => !told.has(text), ways = plan.ways.filter(isNew);
+    const next = (ways.length ? ways : plan.more.filter(isNew).slice(0, 1)).map(ask);
     switch (state) {
-      case "answered": return plan.ways.map(ask); // The way there stands next to the answer.
+      case "answered": return next; // The way there stands next to the answer.
       case "declined": return [look];
       case "failed": return [ask({ label: "Try again", text: plan.ask.text }), look];
-      default: return [...(plan.ways.length ? plan.ways.map(ask) : plan.shown.slice(1).map(linkTo)), look];
+      default: return [...(next.length ? next : plan.shown.slice(1).map(linkTo)), look];
     }
   }
 }
