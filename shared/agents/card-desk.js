@@ -3,7 +3,7 @@
 
 import { Agents } from "./agents.js";
 import { answersFrom, closestCards, findCards, NO_CARD, withReference } from "./cards.js";
-import { isAdvice, notOurs } from "./no-advice.js";
+import { isAdvice, notHarmless, notOurs } from "./no-advice.js";
 import { referencesIn } from "../guard/references.js";
 
 async function readJson(path) {
@@ -125,7 +125,8 @@ export class CardDesk extends Agents {
       const cards = [...new Set([...last.found, ...desk.cards])].filter(({ ref }) => named.has(ref));
       const say = (some) => sayCards(some, topicsOnly ? last : { fits: last.fits });
       if (cards.length) return say(cards);
-      if (isStruck()) return last.found.length ? say(last.found) : NO_CARD;
+      if (isStruck() && last.found.length) return say(last.found);
+      if (isStruck()) return isStruck("calm") ? notHarmless(desk.language?.code) : NO_CARD;
       return isAdvice(said, { asked: last.asked, language: desk.language?.code, visitorText: desk.typed }) ? notOurs(about, desk.language) : null;
     };
     const actions = [searchAction({ ...search, found, typed: () => last.typed })];

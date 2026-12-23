@@ -100,7 +100,6 @@ export default {
   whoSees: "AI-ul citește ce scrieți și obiectivele din lista dumneavoastră. Răspunsurile despre dumneavoastră nu părăsesc niciodată această pagină, iar înainte să trimit ceva către alt site vă întreb.",
   nobodyCounted: "Nimeni nu a numărat asta aici. Chirurgul vă poate spune care este riscul pentru cineva cu sănătatea dumneavoastră.",
   notOurs: "Asta decideți dumneavoastră împreună cu chirurgul. Pagina aceasta arată doar cum a fost pentru alții.",
-  notHarmless: "Nu pot să știu dacă este ceva inofensiv. Sunați la 111, ziua sau noaptea, sau la 999 dacă este o urgență.",
   noRanking: "Această pagină nu știe nimic despre un anumit chirurg și nu face un clasament al spitalelor. Spuneți-mi care este spitalul dumneavoastră și pot întreba cum a fost pentru persoanele operate acolo.",
   noCoward: "Nu este lașitate să vă gândiți bine înainte de o operație. Nu pot spune cine are dreptate, dar vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
   afraid: "Nu este nicio rușine să vă fie teamă de o operație. Vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",

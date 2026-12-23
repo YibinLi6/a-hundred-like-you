@@ -115,7 +115,8 @@ test("our servers get no word about the person", when, async () => {
   const { asked } = await visit(DOREEN);
   assert.ok(asked.length > 10, "the tables of nine regions were fetched");
   for (const { address, method, body } of asked) {
-    assert.doesNotMatch(decodeURIComponent(address), /doreen|74|disab|woman|women|\?/i, address);
+    const { pathname, search } = new URL(address); // without the port, which may hold any figure
+    assert.doesNotMatch(decodeURIComponent(pathname + search), /doreen|74|disab|woman|women|\?/i, address);
     assert.deepEqual([method, body], ["GET", null], address);
   }
 });

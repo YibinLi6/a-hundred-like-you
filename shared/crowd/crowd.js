@@ -2,25 +2,29 @@
 //
 //   const crowd = new Crowd(element, { seed, reducedMotion, idleFor, onReady });   they walk in and stand about
 //   crowd.area({ top: 400 });                       keep this many pixels free of people
+//   crowd.area({ from: 500, to: 940 });             leave a gap for somebody while people arrive
+//   crowd.area({}, { walk: true });                 and close it: they hurry together
 //   crowd.scene("kneel", { joint: "knee" });        change place and colours; everyone is unknown again
 //   crowd.scene("ease", { joint: "hip", question: "hip-sudden" });      a few questions have poses of their own
 //   crowd.known(0.4);                               share of the desks that have answered
 //   await crowd.show({ counted: 13 });              13 do it, 87 don't
+//   await crowd.show({ counted: 12, partly: 30 });  12 do it, 30 more do it with more trouble, 58 don't
 //   await crowd.among({ like: 42 });                42 step forward, the others step back
 //   await crowd.gather();                           those in front stay, others like them come in
-//   crowd.point(4); crowd.at(x, y);                 mark one person; find the one at a point
+//   crowd.point(4); crowd.at(x, y);                 mark one person; find the one at a point, and their group
 //   crowd.toSVG({ width, height, mono });           the same picture for print
-//   crowd.palette                                   { ground, ink, accent, quiet } of the scene
+//   crowd.palette                                   { ground, ink, accent, quiet, pale } of the scene
 //
 // Every call may come while the last one is still moving. Its promise resolves when people have
 // settled, or as soon as a newer call has taken over. At rest one of them looks round or digs on now
 // and then. With `idleFor` that ends so many seconds after the last change, for readers who find
-// movement beside a text hard.
+// movement beside a text hard. Whoever has asked their computer for more contrast gets the groups
+// further apart.
 import { FRAME, HEAD, HIP, KNEE, L, R, joints } from "./body.js";
 import { hundred, random, shuffle } from "./people.js";
-import { Actor, ease } from "./motion.js";
+import { Actor, ease, turns } from "./motion.js";
 import { COUNT, arrange, costume } from "./stage.js";
-import { between, paintCrowd, print } from "./paint.js";
+import { between, bolder, paintCrowd, print } from "./paint.js";
 import { SCENES } from "./scenes.js";
 import { picture } from "./draw.js";
 
@@ -29,16 +33,20 @@ export { icon, picture, row } from "./draw.js";
 
 const whole = (n) => Math.min(COUNT, Math.max(0, Math.round(Number(n) || 0)));
 const FADE = 420; // how long the colours of one scene take to become those of the next
+const SLIDE = 240; // how long the picture slides if people were seen where words are now
+const NEAR = 24; // so many pixels above their place heads are still clear of the words there
 
 export class Crowd {
   #element; #canvas; #pen; #watch; #sight; #ready; #still; #seed;
-  #everyone; #actors; #leaving = []; #order; #waiting = [];
+  #everyone; #actors; #leaving = []; #order; #waiting = []; #bold;
   #name = "arrive"; #joint = "knee"; #question; #state = { mode: "arrive", share: 1, front: 0 };
-  #free = { top: 0, left: 0, right: 0, bottom: 0 }; #size = { w: 0, h: 0, d: 1 };
-  #frame = 0; #timer = 0; #paused = false; #hidden = false; #change = null; #marked = null; #calm = null; #idleFor;
+  #free = { top: 0, left: 0, right: 0, bottom: 0, from: 0, to: 0 }; #size = { w: 0, h: 0, d: 1 };
+  #frame = 0; #due = false; #timer = 0; #paused = false; #hidden = false; #change = null; #marked = null; #calm = null; #idleFor;
+  #seen = 0; #look; // how far down the screen the element was seen last, and what notes that
+  #walk = false; #way = {}; #slide = null; #cols; // whether people close a gap from the next frame on, how they were sent last, the slide of the picture, the number of files
 
-  constructor(element, { seed = 7, reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches, idleFor = Infinity, onReady } = {}) {
-    this.#element = element; this.#seed = seed; this.#still = reducedMotion; this.#idleFor = idleFor; this.#ready = onReady;
+  constructor(element, { seed = 7, reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches, moreContrast = matchMedia("(prefers-contrast: more), (forced-colors: active)").matches, idleFor = Infinity, onReady } = {}) {
+    this.#element = element; this.#seed = seed; this.#still = reducedMotion; this.#bold = moreContrast; this.#idleFor = idleFor; this.#ready = onReady;
     this.#canvas = document.createElement("canvas");
     this.#canvas.setAttribute("aria-hidden", "true");
     Object.assign(this.#canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block" });
@@ -52,17 +60,28 @@ export class Crowd {
     this.#watch.observe(element);
     this.#sight = new IntersectionObserver(([entry]) => { this.#hidden = !entry.isIntersecting; if (!this.#hidden) this.#run(); });
     this.#sight.observe(element);
+    this.#look = () => { if (!this.#walk) this.#seen = element.getBoundingClientRect().top; }; // whoever is about to walk sets off from where they were seen
+    addEventListener("scroll", this.#look, { capture: true, passive: true });
     this.#resize();
   }
 
-  get palette() { const { ground, ink, accent, quiet } = SCENES[this.#name]; return { ground, ink, accent, quiet }; }
+  get palette() { const { ground, ink, accent, quiet, pale } = SCENES[this.#name]; return { ground, ink, accent, quiet, pale }; }
 
-  /** Pixels along each edge that stay free of people. The ground still fills the whole element. */
-  area({ top = 0, left = 0, right = 0, bottom = 0 } = {}) {
-    const now = { top, left, right, bottom };
-    if (Object.keys(now).every((edge) => now[edge] === this.#free[edge])) return;
-    this.#free = now;
-    if (this.#actors.some((actor) => actor.moving)) this.#place(); else this.#place(true);
+  /**
+   * Pixels along each edge that stay free of people. The ground still fills the whole element. While
+   * people arrive they also leave a gap, if there is one: `from` and `to` pixels from the left edge.
+   * Whoever stands is at once where they belong now, and whoever moves goes on to there. With `walk`
+   * they hurry there, so that one sees how a gap closes. They set off from where they were seen last,
+   * even if the page has moved the element since then, or scrolls in the same moment. With reduced
+   * motion they are there at once.
+   */
+  area({ top = 0, left = 0, right = 0, bottom = 0, from = 0, to = 0 } = {}, { walk = false } = {}) {
+    const next = { top, left, right, bottom, from, to }, changes = Object.keys(next).some((edge) => next[edge] !== this.#free[edge]);
+    this.#free = next;
+    if (walk && !this.#still) {
+      if (this.#keep() || changes) { this.#walk = true; this.#run(true); }
+    } else if (changes) this.#refit();
+    else this.#look();
   }
 
   /** Changes place and colours. In every scene but `arrive` the hundred are still unknown. */
@@ -81,8 +100,12 @@ export class Crowd {
     return this.#place();
   }
 
-  /** `counted` people do it, the others don't. */
-  show({ counted }) { this.#state = { mode: "show", share: 1, front: whole(counted) }; return this.#place(); }
+  /** `counted` people do it, the next `partly` do it with more trouble, the others don't. */
+  show({ counted, partly = 0 }) {
+    const front = whole(counted), again = this.#state.mode === "show";
+    this.#state = { mode: "show", share: 1, front, partly: Math.min(whole(partly), COUNT - front) };
+    return this.#place({ again });
+  }
   /** Short for show({ counted }). */
   split(counted) { return this.show({ counted }); }
 
@@ -119,19 +142,25 @@ export class Crowd {
     this.#marked = Number.isInteger(index) && index >= 0 && index < COUNT ? index : null;
     this.#run(true);
   }
-  /** The place of the person at a point of the element, or null. */
+  /**
+   * The person at a point of the element, or null: { place, group }. While the hundred show something,
+   * `group` is "counted", "partly" or "others", at other times null.
+   */
   at(x, y) {
-    let found = null, z = -Infinity;
+    let place = null, z = -Infinity;
     this.#actors.forEach((actor, i) => {
       const { left, right, top } = extent(actor);
-      if (x > left && x < right && y > top && y < actor.y + 4 && actor.z > z) { z = actor.z; found = i; }
+      if (x > left && x < right && y > top && y < actor.y + 4 && actor.z > z) { z = actor.z; place = i; }
     });
-    return found;
+    return place === null ? null : { place, group: this.#group(place) };
   }
 
   /** Everybody is where they are going, at once. Call it before printing or a screenshot. */
   finish() {
-    this.#leaving = []; this.#change = null;
+    this.#measure(); // in a tab behind others the browser has no next frame
+    if (!this.#size.w) return;
+    if (this.#walk) this.#send({ walk: true });
+    this.#leaving = []; this.#change = this.#slide = null;
     this.#element.querySelector("[data-crowd-old]")?.remove();
     for (const actor of this.#actors) actor.settle(actor.next?.goal);
     this.#draw(performance.now()); this.#settled();
@@ -139,13 +168,43 @@ export class Crowd {
 
   /** The picture on the stage as SVG, laid out again for this size. `mono` is for black and white print. */
   toSVG({ width = this.#size.w, height = this.#size.h, mono = false, ground = !mono } = {}) {
-    const { mode, share, front } = this.#state;
-    return picture({ scene: this.#name, joint: this.#joint, question: this.#question, mode, share, front, width, height, mono, ground, people: this.#actors.map((a) => a.who), order: this.#order, seed: this.#seed });
+    const { mode, share, front, partly } = this.#state;
+    return picture({ scene: this.#name, joint: this.#joint, question: this.#question, mode, share, front, partly, width, height, mono, ground, people: this.#actors.map((a) => a.who), order: this.#order, seed: this.#seed });
   }
 
   pause() { this.#paused = true; this.#stop(); }
   resume() { this.#paused = false; this.#run(); }
-  destroy() { this.pause(); this.#watch.disconnect(); this.#sight.disconnect(); this.#canvas.remove(); this.#settled(); }
+  destroy() { this.pause(); this.#watch.disconnect(); this.#sight.disconnect(); removeEventListener("scroll", this.#look, { capture: true }); this.#canvas.remove(); this.#settled(); }
+
+  /** What the person in a place belongs to while the hundred show something, otherwise null. */
+  #group(place) {
+    const { mode, front, partly = 0 } = this.#state;
+    return mode !== "show" ? null : place < front ? "counted" : place < front + partly ? "partly" : "others";
+  }
+
+  /**
+   * The page has moved the element, but people stay where they were seen, and walk from there. Where
+   * words are now they can't stay: then they walk from below these, and the picture slides there. So
+   * nobody jumps, and nobody is behind the words for longer than a glance. False if the element is
+   * where it was.
+   */
+  #keep() {
+    const seen = this.#seen, now = performance.now(), everybody = [...this.#actors, ...this.#leaving];
+    this.#seen = this.#element.getBoundingClientRect().top;
+    if (this.#hidden || !this.#size.w || Math.abs(seen - this.#seen) < 0.5) return false;
+    const by = seen - this.#seen + this.#offset(now), high = this.#free.top - NEAR - by - Math.min(...everybody.map((actor) => extent(actor).top));
+    for (const actor of everybody) actor.shift(by + Math.max(0, high));
+    this.#slide = high > 0 ? { by: -high, start: Infinity } : null; // it starts with the next frame
+    this.#draw(now);
+    return true;
+  }
+
+  /** So far from their place the whole picture is while it slides, in pixels. */
+  #offset(now) {
+    const left = this.#slide ? Math.min(1, 1 - (now - this.#slide.start) / SLIDE) : 0;
+    if (left <= 0) this.#slide = null;
+    return left > 0 ? this.#slide.by * left ** 3 : 0;
+  }
 
   // --- Who is on stage ------------------------------------------------------------------------------------
 
@@ -166,36 +225,73 @@ export class Crowd {
     this.#actors = [...line];
   }
 
-  /** Sends everybody to where the present state wants them. */
-  #place(now = false) {
-    const { w, h } = this.#size, f = this.#free;
-    if (!w || !h) return Promise.resolve();
-    const box = { x: f.left, y: f.top, w: Math.max(80, w - f.left - f.right), h: Math.max(80, h - f.top - f.bottom) };
-    const goals = arrange({ name: this.#name, joint: this.#joint, question: this.#question, ...this.#state }, this.#actors.map((a) => a.who), this.#order, box, this.#seed);
-    const time = performance.now(), { mode, front } = this.#state, fading = this.#still && !now ? this.#snapshot() : null, moves = [];
-    this.#actors.forEach((actor, i) => {
-      const goal = goals[i];
-      if (now || this.#still) return actor.settle(goal);
-      if (!actor.goal) { // not on stage yet: in from the nearer side, with empty hands
-        const side = goal.x < box.x + box.w / 2 ? -1 : 1, out = (side < 0 ? goal.x - box.x : box.x + box.w - goal.x) + goal.k * 40;
-        actor.settle({ ...goal, x: goal.x + side * out, hold: null, name: null });
-      }
-      if (!same(actor, goal)) moves.push([actor, goal, mode === "show" && i < front]);
-    });
-    this.#calm = null;
-    // Those who count begin one after the other, the rest nearly together.
-    const pause = Math.min(45, 1300 / Math.max(1, moves.filter(([, , first]) => first).length));
-    let turn = 0;
-    for (const [actor, goal, first] of moves) actor.send(goal, time + actor.who.temper * 260 + (first ? turn++ * pause : (goal.col ?? 0) * 9));
-    for (const actor of this.#leaving) if (now || this.#still) actor.gone = true; else if (!actor.fading) { actor.fading = true; actor.go({ ...actor.goal, tone: -1 }, time + actor.who.temper * 200, 500); }
+  /**
+   * Sends everybody to where the present state wants them. `again` is for another number of the same
+   * picture. The promise resolves when all of them have settled.
+   */
+  #place({ again = false } = {}) {
+    if (!this.#size.w) return Promise.resolve();
+    const changes = !this.#walk && this.#send({ again }); // whoever is about to walk goes to what is wanted then
+    const fading = this.#still && (changes || this.#change) ? this.#snapshot() : null;
     this.#settled();
     const settled = new Promise((done) => { this.#waiting.push(done); this.#run(true); });
     return fading ? Promise.all([settled, fading]).then(() => {}) : settled;
   }
 
+  /** The same picture in another place, for instance because the words beside it have become more. */
+  #refit() {
+    if (!this.#size.w) return;
+    if (this.#walk || this.#actors.some((actor) => actor.moving)) {
+      this.#walk ||= this.#way.walk;
+      if (!this.#walk) this.#send(this.#way);
+    } else this.#send({ now: true });
+    this.#draw(performance.now()); // in the same frame as whatever has taken their place. And a canvas is empty once its size has changed
+    this.#run();
+  }
+
+  /**
+   * Puts everybody there `now`, or tells them when to go. With `walk` all of them stay in their file and
+   * take the same time. `since` is when they were told, if meanwhile only their place has changed:
+   * everybody keeps their turn, so that it does not take longer. False if everybody does all that already.
+   */
+  #send({ now = false, again = false, walk = false, since = performance.now() }) {
+    this.#walk = false; this.#way = { again, walk, since };
+    const { w, h } = this.#size, f = this.#free;
+    const box = { x: f.left, y: f.top, w: Math.max(80, w - f.left - f.right), h: Math.max(80, h - f.top - f.bottom), gap: f.to > f.from ? { from: f.from, to: f.to } : null };
+    const goals = arrange({ name: this.#name, joint: this.#joint, question: this.#question, ...this.#state, cols: walk ? this.#cols : undefined }, this.#actors.map((a) => a.who), this.#order, box, this.#seed);
+    this.#cols = goals.cols;
+    const time = performance.now(), after = (wait) => Math.max(time, since + wait), moves = [];
+    let changes = false;
+    this.#actors.forEach((actor, i) => {
+      const goal = goals[i];
+      if (same(actor, goal)) return;
+      changes = true;
+      if (now || this.#still) return actor.settle(goal);
+      if (!actor.goal) { // not on stage yet: in from the nearer side, with empty hands
+        const side = goal.x < box.x + box.w / 2 ? -1 : 1, out = (side < 0 ? goal.x - box.x : box.x + box.w - goal.x) + goal.k * 40;
+        actor.settle({ ...goal, x: goal.x + side * out, hold: null, name: null });
+      }
+      moves.push({ actor, goal, group: this.#group(i) });
+    });
+    this.#calm = null;
+    turns(moves, { again, together: walk }).forEach(({ start, early, within }, i) => { const { actor, goal } = moves[i]; actor.send(goal, after(start), { early: early === undefined ? null : after(early), within }); });
+    if (now || this.#still) this.#leaving = [];
+    for (const actor of this.#leaving) if (!actor.fading) { actor.fading = true; actor.go({ ...actor.goal, tone: -1, pale: 0 }, time + actor.who.temper * 200, { time: 500 }); }
+    return changes;
+  }
+
   #settled() { for (const done of this.#waiting.splice(0)) done(); }
 
   // --- Frames ---------------------------------------------------------------------------------------------
+
+  /**
+   * Takes the size as it is now. The browser tells a new one only with its next frame, and then only if
+   * it is not the one that it told last. A scroll bar may go and come back until then, so it is asked again.
+   */
+  #measure() {
+    this.#resize();
+    this.#watch.unobserve(this.#element); this.#watch.observe(this.#element);
+  }
 
   #resize() {
     const w = this.#element.clientWidth, h = this.#element.clientHeight, d = Math.min(3, devicePixelRatio || 1);
@@ -203,22 +299,30 @@ export class Crowd {
     const first = !this.#size.w;
     this.#size = { w, h, d };
     this.#canvas.width = Math.round(w * d); this.#canvas.height = Math.round(h * d);
-    this.#place(!first && !this.#actors.some((actor) => actor.moving));
-    if (first) { this.#draw(performance.now()); this.#ready?.(); }
+    if (!first) return this.#refit();
+    this.#place(); this.#draw(performance.now()); this.#ready?.();
   }
 
   #stop() { cancelAnimationFrame(this.#frame); clearTimeout(this.#timer); this.#frame = this.#timer = 0; }
 
-  /** Runs frames for as long as somebody moves, then waits for the next small gesture. */
+  /**
+   * Runs frames for as long as somebody moves, then waits for the next small gesture. With `draw` the
+   * next frame is painted even if nobody moves, also when that frame is already waiting or comes only
+   * after a pause.
+   */
   #run(draw = false) {
+    this.#due ||= draw;
     if (this.#paused || this.#frame) return;
     clearTimeout(this.#timer); this.#timer = 0;
     this.#frame = requestAnimationFrame((now) => {
       this.#frame = 0;
-      let moving = Boolean(this.#change);
+      if (this.#walk) { this.#measure(); this.#keep(); this.#send({ walk: true }); } // the page may have scrolled since it told them to, or have become wider
+      if (this.#slide?.start === Infinity) this.#slide.start = now;
+      this.#look();
+      let moving = Boolean(this.#change || this.#slide);
       for (const actor of this.#actors) moving = actor.update(now) || moving;
-      this.#leaving = this.#leaving.filter((actor) => { actor.update(now); if (!actor.moving) actor.fading = false; return actor.moving && !actor.gone; });
-      if (moving || draw) this.#draw(now);
+      this.#leaving = this.#leaving.filter((actor) => { actor.update(now); if (!actor.moving) actor.fading = false; return actor.moving; });
+      if (moving || this.#due) this.#draw(now);
       if (moving) return this.#run();
       this.#settled();
       this.#calm ??= now; // since when everybody has been where they belong
@@ -240,8 +344,11 @@ export class Crowd {
     }, wait);
   }
 
+  /** The colours of the scene, as this visitor needs them. */
+  get #scene() { return this.#bold ? bolder(SCENES[this.#name]) : SCENES[this.#name]; }
+
   #colours(now) {
-    const scene = SCENES[this.#name];
+    const scene = this.#scene;
     if (!this.#change) return scene;
     const t = (now - this.#change.start) / FADE;
     if (t < 1 && !this.#still) return between(this.#change.from, scene, ease(t));
@@ -250,12 +357,15 @@ export class Crowd {
   }
 
   #draw(now) {
-    const { w, h, d } = this.#size, g = this.#pen, base = SCENES[this.#name], scene = this.#colours(now);
+    this.#due = false;
+    if (!this.#size.w) return; // nobody has a place yet
+    const { w, h, d } = this.#size, g = this.#pen, base = this.#scene, scene = this.#colours(now), off = this.#offset(now), lower = (thing) => thing && { ...thing, y: thing.y + off, z: thing.z + off };
     g.setTransform(d, 0, 0, d, 0, 0);
     g.fillStyle = scene.ground; g.fillRect(0, 0, w, h);
     let prints = 8; // new ones in this frame, so that no frame takes long
     const items = [...this.#leaving, ...this.#actors].map((a) => {
-      const item = { who: costume(a.who, this.#name), pose: a.pose, x: a.x, y: a.y, z: a.z, k: a.k, tone: a.tone, hold: a.hold && { ...a.hold, size: a.grip }, under: a.under, joined: a.goal.joined && a.grip > 0.5 };
+      const item = { who: costume(a.who, this.#name), pose: a.pose, x: a.x, y: a.y, z: a.z, k: a.k, tone: a.tone, pale: a.pale, hold: a.hold && { ...a.hold, size: a.grip }, under: a.under, joined: a.goal.joined && a.grip > 0.5 };
+      if (off) return { ...lower(item), under: lower(a.under) };
       if (a.moving || a.gesture || scene !== base) return item;
       if (a.print?.goal !== a.goal || a.print.scene !== base || a.print.d !== d) a.print = prints-- > 0 ? { ...print(item, base, d), goal: a.goal, scene: base, d } : null;
       return { ...item, print: a.print };
@@ -297,7 +407,7 @@ function extent({ who, pose, x, y, k }) {
 /** Is this person already doing just that? */
 const same = (actor, goal) => {
   const old = actor.next?.goal ?? actor.goal;
-  if (!old || old.name !== goal.name || old.tone !== goal.tone || old.x !== goal.x || old.y !== goal.y || old.k !== goal.k) return false;
+  if (!old || old.name !== goal.name || old.tone !== goal.tone || old.pale !== goal.pale || old.under?.tone !== goal.under?.tone || old.x !== goal.x || old.y !== goal.y || old.k !== goal.k) return false;
   Object.assign(old, { z: goal.z, hold: goal.hold, under: goal.under, joined: goal.joined });
   if (!actor.moving) Object.assign(actor, { z: goal.z, hold: goal.hold });
   actor.print = null;

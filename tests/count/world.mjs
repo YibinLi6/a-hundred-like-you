@@ -22,6 +22,7 @@ export const USUAL = {
 
 export class World {
   asked = []; // every address that was fetched, in order
+  afresh = []; // those of them that were not to come from what the browser has kept
   faults = new Map(); // address > what goes wrong there
 
   static async open() {
@@ -53,10 +54,12 @@ export class World {
   repair() {
     this.faults.clear();
     this.asked.length = 0;
+    this.afresh.length = 0;
   }
 
-  fetch = async (address) => {
+  fetch = async (address, { cache } = {}) => {
     this.asked.push(address);
+    if (cache === "reload") this.afresh.push(address);
     const fault = this.faults.get(address);
     if (fault === "never") return new Promise(() => {});
     if (fault === "no network") throw new TypeError("Failed to fetch");

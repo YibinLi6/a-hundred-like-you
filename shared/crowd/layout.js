@@ -3,17 +3,19 @@
 import { random } from "./people.js";
 
 const { min, max, round, floor, sqrt } = Math;
+const ELBOW = 0.17; // from the middle of somebody who stands about to their elbow, in heights
 
 /**
  * Three or more overlapping rows, larger towards the front, cut off by the edges: people arriving.
- * Everybody already stands close to the place they will have later, in rows of `cols` people.
+ * Everybody already stands close to the place they will have later, in rows of `cols` people. Between
+ * `box.gap.from` and `box.gap.to` there is a place that is not theirs, and they leave it free.
  */
 export function loose(box, cols, seed) {
-  const rnd = random(seed + 1), grow = 1.45;
+  const rnd = random(seed + 1), grow = 1.45, { from, to } = box.gap ?? { from: 0, to: 0 }, free = box.w - (to - from);
   let n = 3, front;
   for (; n < 8; n++) {
     front = box.h * [0, 0, 0, 0.66, 0.56, 0.48, 0.42, 0.37, 0.33][n];
-    if ((box.w * n) / 100 >= front * 0.17) break;
+    if ((free * n) / 100 >= front * 0.17) break;
   }
   const size = Array.from({ length: n }, (_, i) => front / grow ** (1 - i / (n - 1))); // back to front
   const share = (box.h - size[0] * 1.1) / size.slice(1).reduce((a, b) => a + b, 0);
@@ -24,9 +26,11 @@ export function loose(box, cols, seed) {
   let y = box.y + size[0] * 1.1;
   for (let r = 0; r < n; r++) {
     if (r) y += size[r] * share;
-    all.push(Array.from({ length: counts[r] }, (_, c) => ({
-      x: box.x + ((c + 0.5 + (rnd() - 0.5) * 0.4) * box.w) / counts[r], y: y + (rnd() - 0.5) * size[r] * 0.04 + size[r] * 0.03, k: size[r] / 100, row: n - 1 - r, col: c,
-    })));
+    const side = box.gap ? size[r] * ELBOW : 0, left = from - side - box.x; // so much of the row stands to the left of the gap
+    all.push(Array.from({ length: counts[r] }, (_, c) => {
+      const at = ((c + 0.5 + (rnd() - 0.5) * 0.4) * (free - 2 * side)) / counts[r];
+      return { x: box.x + at + (box.gap && at > left ? to - from + 2 * side : 0), y: y + (rnd() - 0.5) * size[r] * 0.04 + size[r] * 0.03, k: size[r] / 100, row: n - 1 - r, col: c };
+    }));
   }
   const places = Array(100);
   let next = 0, waiting = [];

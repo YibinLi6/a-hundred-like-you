@@ -72,7 +72,7 @@ test("a new call may come at any moment, and the last one wins", { skip, timeout
     const call = (name, work) => { const begun = performance.now(); work().then(() => early.push([name, performance.now() - begun])); };
     call("scene", () => crowd.scene("shop")); await wait(120);
     call("known", () => crowd.known(0.4)); await wait(90);
-    call("show 30", () => crowd.show({ counted: 30 })); await wait(400);
+    call("show 30", () => crowd.show({ counted: 30, partly: 41 })); await wait(400);
     call("among 97", () => crowd.among({ like: 97 })); await wait(50);
     call("among 1", () => crowd.among({ like: 1 })); await wait(250);
     call("gather", () => crowd.gather()); await wait(300);
@@ -100,17 +100,166 @@ test("odd numbers and sizes do no harm", { skip, timeout: 60_000 }, async (t) =>
   assert.match(message, /^There is no scene "swim"\. There are: arrive, /);
 });
 
+test("before it has a size nothing fails, and finish() does not wait to be told the size", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const seen = await page.evaluate(async () => {
+    const { Crowd } = await import("/crowd/crowd.js"), wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const place = document.createElement("div"); place.style.cssText = "position: fixed; inset: 0; display: none"; document.body.append(place);
+    const early = new Crowd(place);
+    early.area({ top: 300 }); await early.scene("kneel"); early.known(1); early.finish(); early.point(3); await early.among({ like: 10, sex: "woman" }); await early.gather(); early.at(5, 5); early.point(null); early.resume();
+    await wait(80);
+    // An answer may be opened in a tab behind others. There the browser tells no sizes and shows no frames.
+    place.style.display = "block"; early.show({ counted: 12, partly: 30 }); early.finish();
+    const seen = [850, 700, 400].map((y) => { const groups = new Set(); for (let x = 0; x < 1440; x += 10) groups.add(early.at(x, y)?.group); return [...groups].filter(Boolean).sort().join(" and "); });
+    early.destroy(); place.remove();
+    return seen;
+  });
+  assert.deepEqual(seen, ["counted and partly", "others and partly", "others"], "in front, in the middle and at the back");
+});
+
+test("a middle group comes and goes with its number, and odd numbers do no harm", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t, { still: true });
+  const cases = [[12, 30, [12, 30, 58]], [30, 41, [30, 41, 29]], [12, undefined, [12, 0, 88]], [80, 60, [80, 20, 0]], [100, 5, [100, 0, 0]], [0, 100, [0, 100, 0]], [12, -5, [12, 0, 88]], [12, NaN, [12, 0, 88]], ["12", "30", [12, 30, 58]]];
+  const said = await page.evaluate(async (cases) => {
+    const said = [];
+    await crowd.scene("kneel");
+    for (const [counted, partly] of cases) {
+      await crowd.show({ counted, partly });
+      const [, first, more, rest] = crowd.toSVG({ width: 700, height: 160 }).match(/aria-label="A hundred people\. (\d+) [^.]+\. (?:(\d+) more [^.]+\. )?(\d+) /);
+      said.push([Number(first), Number(more ?? 0), Number(rest)]);
+    }
+    return said;
+  }, cases);
+  assert.deepEqual(said, cases.map(([, , wanted]) => wanted));
+});
+
 test("pointing finds the person under the pointer", { skip }, async (t) => {
   const page = await open(t, { still: true });
   const found = await page.evaluate(async () => {
     crowd.area({ top: 420 }); await crowd.scene("hands"); await crowd.show({ counted: 30 });
-    const row = []; // along the knees of the front row, from left to right
-    for (let x = 0; x < 1440; x += 6) { const i = crowd.at(x, 850); if (i !== null && row.at(-1) !== i) row.push(i); }
+    const along = () => { // the knees of the front row, from left to right
+      const row = [];
+      for (let x = 0; x < 1440; x += 6) { const one = crowd.at(x, 850); if (one && row.at(-1)?.place !== one.place) row.push(one); }
+      return row;
+    };
+    const row = along(), above = crowd.at(700, 20);
     crowd.point(4);
-    return { row, above: crowd.at(700, 20) };
+    await crowd.show({ counted: 10, partly: 8 }); const groups = along().map(({ group }) => group);
+    await crowd.known(0.5); const asked = along().map(({ group }) => group);
+    return { places: row.map(({ place }) => place), group: [...new Set(row.map(({ group }) => group))], above, groups, asked };
   });
-  assert.deepEqual(found.row, [...Array(25).keys()]);
+  assert.deepEqual(found.places, [...Array(25).keys()]);
+  assert.deepEqual(found.group, ["counted"]);
   assert.equal(found.above, null);
+  assert.deepEqual(found.groups, [...Array(10).fill("counted"), ...Array(8).fill("partly"), ...Array(7).fill("others")]);
+  assert.ok(found.asked.length >= 25 && found.asked.every((group) => group === null), "nobody belongs to a group while nothing is shown");
+});
+
+test("people who stand about leave a gap at once when they are asked to, and hurry to close it when they may walk", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const { apart, half, time, together, cut } = await page.evaluate(async () => {
+    /** So many of the places between 500 and 940 have somebody at the height of the front row's knees. */
+    const inside = () => { let n = 0; for (let x = 510; x < 940; x += 10) if (crowd.at(x, 850)) n++; return n; };
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    crowd.area({ top: 420 }); crowd.finish();
+    crowd.area({ top: 420, from: 500, to: 940 }); await frame(); await frame();
+    const apart = inside(), begun = performance.now();
+    crowd.area({ top: 420 }, { walk: true }); const done = crowd.scene("arrive");
+    await new Promise((resolve) => setTimeout(resolve, 500)); const half = inside();
+    await done; const time = performance.now() - begun, together = inside();
+    crowd.area({ top: 420, from: 500, to: 940 }); crowd.finish(); crowd.area({ top: 420 }); await frame(); await frame();
+    return { apart, half, time, together, cut: inside() };
+  });
+  assert.equal(apart, 0);
+  assert.ok(together > 25 && cut === together, `${together} and ${cut} places are taken again`);
+  assert.ok(half < together, "nobody jumps");
+  assert.ok(time > 400 && time < 2000, `${Math.round(time)} ms`);
+});
+
+test("a number is there as soon when the place changes meanwhile, and whoever waits for it is told in the end", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const [first, again, plain] = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), times = [];
+    crowd.area({ top: 420 }); crowd.scene("kneel"); crowd.known(1); crowd.finish();
+    for (const [counted, partly, after] of [[12, 30, 1500], [30, 41, 100], [12, 30]]) { // the guide begins to speak, the headline gets one more line, nothing happens
+      const begun = performance.now(), done = crowd.show({ counted, partly });
+      if (after) { await wait(after); crowd.area({ top: 420 + after / 20 }); }
+      await done; times.push(Math.round(performance.now() - begun));
+    }
+    return times;
+  });
+  assert.ok(first > 2500 && first < 5000, `the first number took ${first} ms`);
+  assert.ok(again > 1500 && again < 3000 && plain > 1500 && plain < 3000, `another one took ${again} ms with a new place, ${plain} ms without`);
+});
+
+test("when a scroll bar goes while people close a gap, they go on walking", { skip, timeout: 60_000 }, async (t) => {
+  for (const late of [0, 300]) { // the crowd gets wider just when they are to set off, or when they are on their way
+    const page = await open(t, { width: 900, height: 600 });
+    const { before, way, rest } = await page.evaluate(async (late) => {
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve)), wide = (w) => { stage.style.width = `${w}px`; };
+      /** The widest stretch without anybody at the height of the front row's knees, in pixels. */
+      const gap = () => { let widest = 0, free = 0; for (let x = 10; x < 880; x += 6) widest = Math.max(widest, free = crowd.at(x, 560) ? 0 : free + 6); return widest; };
+      wide(885); crowd.area({ top: 300, from: 300, to: 620 }); crowd.finish(); await frame(); await frame();
+      const before = gap(), way = [[0, before]], begun = performance.now();
+      crowd.area({ top: 300 }, { walk: true });
+      for (let now = 0, wider = false; now < 2400;) {
+        if (!wider && now >= late) { wide(900); wider = true; }
+        await frame(); now = performance.now() - begun; way.push([now, gap()]);
+      }
+      crowd.finish();
+      return { before, way, rest: gap() };
+    }, late);
+    assert.ok(before > 250 && rest < 60, `a gap of ${before}, then of ${rest}`);
+    way.reduce(([then, old], [now, wide]) => { assert.ok(old - wide < 60 + (now - then), `wider after ${late} ms: a gap of ${old} at ${Math.round(then)} ms, of ${wide} at ${Math.round(now)} ms`); return [now, wide]; });
+    const shut = way.find(([, wide]) => wide <= rest + 12)[0];
+    assert.ok(shut > 500 && shut < 2000, `wider after ${late} ms: closed after ${Math.round(shut)} ms`);
+  }
+});
+
+/**
+ * A page that is longer than the screen has the crowd on it, with a gap for a question, and somebody has
+ * scrolled down a little. Then other words come: the page moves the stage, lets the crowd close the gap
+ * down from `top`, and scrolls up, all at once. A browser tells everybody about that before or after the
+ * next frame; with `told` it is before it. Returns how far down the screen the first head is seen, before
+ * that and in every frame after it, and how many frames show two pictures.
+ */
+const send = (page, top, told = false) => page.evaluate(async ([top, told]) => {
+  const canvas = stage.querySelector("canvas"), frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+  const ground = crowd.palette.ground.match(/[0-9A-F]{2}/gi).map((part) => parseInt(part, 16));
+  const head = () => {
+    const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < data.length; i += 4) if (ground.some((part, at) => Math.abs(data[i + at] - part) > 20)) return Math.floor(i / 4 / canvas.width) + stage.getBoundingClientRect().top;
+    return Infinity;
+  };
+  document.body.style.height = "2400px"; stage.style.cssText = "position:absolute;left:0;right:0;top:-60px";
+  crowd.area({ top: 300, from: 300, to: 620 }); crowd.finish(); scrollTo(0, 40); await frame(); await frame();
+  const before = head(), heads = [], begun = performance.now(); let double = 0;
+  crowd.scene("arrive"); stage.style.top = "-20px"; crowd.area({ top }, { walk: true }); scrollTo(0, 0); if (told) dispatchEvent(new Event("scroll"));
+  do { await frame(); heads.push([performance.now() - begun, head()]); double += stage.childElementCount - 1; } while (performance.now() - begun < 1800);
+  crowd.finish();
+  return { before, heads, double, rest: head(), limit: top - 20 };
+}, [top, told]);
+
+test("when the page moves the stage and scrolls while people close a gap, nobody jumps", { skip, timeout: 60_000 }, async (t) => {
+  for (const told of [false, true]) {
+    const page = await open(t, { width: 900, height: 600 }), { before, heads, double, rest } = await send(page, 330, told);
+    assert.ok(Math.abs(heads[0][1] - before) <= 1, `the first head was at ${before}, then at ${heads[0][1]}`);
+    assert.ok(rest - before > 60, `they have a way to go: from ${before} to ${rest}`);
+    heads.reduce(([, old], [now, head]) => { assert.ok(head >= old - 3 && head <= rest + 3, `${Math.round(now)} ms: from ${old} to ${head}`); return [now, head]; });
+    assert.ok(Math.abs(heads.at(-1)[1] - rest) <= 1 && double === 0, `at the end at ${heads.at(-1)[1]}, not at ${rest}; ${double} frames with two pictures`);
+  }
+});
+
+test("nobody is behind words for longer than a glance when these come where people were", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t, { width: 900, height: 600 }), { before, heads, rest, limit } = await send(page, 450);
+  assert.ok(Math.abs(heads[0][1] - before) <= 1 && before < limit - 100, `the first head was at ${before}, then at ${heads[0][1]}`);
+  for (const [now, head] of heads) if (now - heads[0][0] > 260) assert.ok(head >= limit - 26, `${Math.round(now)} ms: a head at ${head}, words to ${limit}`);
+  assert.ok(Math.abs(heads.at(-1)[1] - rest) <= 1);
+});
+
+test("with reduced motion a gap is closed in the same frame", { skip }, async (t) => {
+  const page = await open(t, { width: 900, height: 600, still: true }), { heads, rest, double } = await send(page, 330);
+  assert.ok(heads.every(([, head]) => Math.abs(head - rest) <= 1) && double === 0, `${heads[0]} and ${rest}, ${double} frames with two pictures`);
 });
 
 test("a question with poses of its own shows them in the crowd too", { skip }, async (t) => {
@@ -136,6 +285,24 @@ test("with reduced motion nobody walks: the pictures change with a short fade", 
   assert.equal(old, 2); assert.equal(left, 1);
   assert.ok(time < 1200, `${Math.round(time)} ms`);
   assert.equal(count, 0, "nothing is drawn while nothing changes");
+});
+
+test("with reduced motion a new picture also comes when a frame is already waiting, or after a pause", { skip }, async (t) => {
+  const page = await open(t, { still: true });
+  const old = await page.evaluate(async () => {
+    const canvas = stage.querySelector("canvas"), old = [];
+    await crowd.scene("kneel");
+    for (const [when, first] of [["a frame was waiting", () => crowd.resume()], ["paused", () => crowd.pause()]]) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const before = canvas.toDataURL();
+      first();
+      const done = crowd.show({ counted: old.length + (when === "paused" ? 30 : 12), partly: 30 });
+      crowd.resume(); await done;
+      if (canvas.toDataURL() === before) old.push(when);
+    }
+    return old;
+  });
+  assert.deepEqual(old, [], "the old picture stays when");
 });
 
 test("a crowd at rest draws nothing but a rare small gesture, and nothing at all when paused or out of sight", { skip, timeout: 60_000 }, async (t) => {
@@ -174,22 +341,50 @@ test("the canvas follows the size of its place, and goes away with destroy", { s
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), canvas = stage.querySelector("canvas"), sizes = [[canvas.width, canvas.height]];
     crowd.finish();
     stage.style.width = "300px"; stage.style.height = "500px"; await wait(100); sizes.push([canvas.width, canvas.height]);
+    // A scroll bar goes and comes back at once. The browser says nothing about that, because the size is the old one again.
+    for (const measured of [() => crowd.finish(), () => { crowd.area({ top: 90 }, { walk: true }); crowd.finish(); }]) {
+      stage.style.width = "315px"; measured(); stage.style.width = "300px"; await wait(100); sizes.push([canvas.width, canvas.height]);
+    }
     crowd.destroy(); crowd.destroy(); await wait(50);
     frames = 0; await wait(300);
     return { sizes, left: stage.children.length, frames };
   });
-  assert.deepEqual(seen, { sizes: [[390, 844], [300, 500]], left: 0, frames: 0 });
+  assert.deepEqual(seen, { sizes: [[390, 844], [300, 500], [300, 500], [300, 500]], left: 0, frames: 0 });
+});
+
+test("people who stand are in their new places in the same frame, also when the canvas changes its size", { skip }, async (t) => {
+  const page = await open(t, { width: 900, height: 600 });
+  const seen = await page.evaluate(async () => {
+    const canvas = stage.querySelector("canvas"), frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    /** The first row of the canvas, in pixels, that shows more than the ground. An empty canvas is black. */
+    const top = () => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height), ground = crowd.palette.ground.match(/[0-9A-F]{2}/gi).map((part) => parseInt(part, 16));
+      for (let i = 0; i < data.length; i += 4) if (ground.some((part, at) => data[i + at] !== part)) return Math.floor(i / 4 / canvas.width);
+      return canvas.height;
+    };
+    crowd.finish(); await frame();
+    crowd.area({ top: 300 }); const moved = top();
+    // Observers are asked after the layout and before the frame is painted, in the order in which they began.
+    const resized = new Promise((resolve) => { new ResizeObserver(([{ contentRect }]) => { if (contentRect.height === 500) resolve(top()); }).observe(stage); });
+    stage.style.height = "500px";
+    return { moved, resized: await resized };
+  });
+  for (const [when, top] of Object.entries(seen)) assert.ok(top > 250 && top < 400, `${when}: the first head is at ${top}`);
 });
 
 test("the page keeps moving with a hundred people on their feet", { skip, timeout: 60_000 }, async (t) => {
   const page = await open(t);
-  const rate = await page.evaluate(async () => {
+  const rates = await page.evaluate(async () => {
+    const rate = async (numbers) => {
+      crowd.known(1); crowd.finish();
+      frames = 0; const begun = performance.now();
+      await crowd.show(numbers);
+      return (frames * 1000) / (performance.now() - begun);
+    };
     crowd.finish(); await crowd.scene("kneel");
-    frames = 0; const begun = performance.now();
-    await crowd.show({ counted: 100 });
-    return (frames * 1000) / (performance.now() - begun);
+    return [await rate({ counted: 100 }), await rate({ counted: 30, partly: 70 })];
   });
-  assert.ok(rate > 25, `${rate.toFixed(0)} frames a second`);
+  for (const rate of rates) assert.ok(rate > 25, `${rates.map(Math.round)} frames a second`);
 });
 
 test("the demo page shows every figure and every line, and serves nothing but itself and the crowd", { skip, timeout: 60_000 }, async (t) => {
@@ -200,8 +395,10 @@ test("the demo page shows every figure and every line, and serves nothing but it
   await page.waitForFunction("window.ready");
   const pictures = async (button) => { await page.click(button); const count = await page.locator("#print svg").count(); await page.keyboard.press("Escape"); return count; };
   const figures = Object.values(SCENES).reduce((n, { own }) => n + 1 + Object.keys(own ?? {}).length, 0);
-  assert.deepEqual([await pictures("#icons"), await pictures("#lines"), await pictures("#paper")], [figures * 4, figures * 2, 1]);
+  assert.deepEqual([await pictures("#icons"), await pictures("#lines"), await pictures("#paper")], [figures * 4, figures * 6, 1]);
   for (const button of ['[data-counted="30"]', '[data-like="16"]', "#gather"]) await page.click(button);
+  await page.fill("#counted", "80"); await page.fill("#partly", "60");
+  assert.match(await page.textContent("#says"), /^A hundred people\. 80 are .* 20 more /, "never more than a hundred");
   await page.selectOption("#question", "hip-sudden");
   assert.deepEqual([await page.inputValue("#scene"), await page.inputValue("#joint")], ["ease", "hip"]);
   assert.deepEqual(wrong, []);

@@ -3,7 +3,7 @@
 import { Agents } from "../agents/agents.js";
 import { speaksOfData } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
-import { isAdvice } from "../agents/no-advice.js";
+import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
 import { hospitalHint, hospitalMeant, requestForHospital } from "./hospital-desk.js";
@@ -55,9 +55,9 @@ export class VisitAgents extends Agents {
       instead: {
         guide: (said, { isStruck }) => {
           const { finder, text: visitorText } = visit;
-          const { notOurs, whatThisIs, notHarmless, noRanking } = sentencesIn(finder.language);
+          const { notOurs, whatThisIs, noRanking } = sentencesIn(finder.language);
           if (speaksOfData(said)) return whatThisIs;
-          if (isStruck("calm")) return notHarmless;
+          if (isStruck("calm")) return notHarmless(finder.language);
           if (isStruck("praise")) return noRanking;
           return isAdvice(said, { asked: finder.isAboutTheChoice(latestWords(visit)), language: finder.language, visitorText }) ? notOurs : null;
         },

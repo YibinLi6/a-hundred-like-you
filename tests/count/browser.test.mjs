@@ -82,6 +82,30 @@ test("a hospital's own figure can be read from its own address", { skip }, async
   assert.equal(own.url, `${addressOf(servers["west-midlands"])}/rrj/`);
 });
 
+test("a page that is open while we put new files online goes on with them, whatever the browser has kept", { skip }, async () => {
+  const file = path.join(site, "epoch.json"), now = await readJson(file), before = structuredClone(now);
+  for (const { bundles } of before.regions) for (const id of Object.keys(bundles)) bundles[id] = [...bundles[id]].reverse().join("");
+  const main = await serveSite(site, 0, { headers: `${headersFile()}\n/epoch.json\n  ! Cache-Control\n  Cache-Control: max-age=3600\n` });
+  const visitor = await browser.newPage();
+  try {
+    await writeFile(file, JSON.stringify(before));
+    await visitor.goto(`${addressOf(main)}/`);
+    await visitor.evaluate(async () => { globalThis.count = await (await import("/count/count.js")).Count.open(); });
+    await writeFile(file, JSON.stringify(now));
+    const { kept, answered } = await visitor.evaluate(async () => {
+      const kept = await (await fetch("/epoch.json", { credentials: "omit" })).json(); // what the same request gets now
+      await globalThis.count.table("knee-kneel");
+      return { kept, answered: globalThis.count.answer("knee-kneel").regions.answered };
+    });
+    assert.deepEqual(kept, before, "the browser would have given us the old one");
+    assert.equal(answered, 9);
+  } finally {
+    await visitor.close();
+    main.closeAllConnections();
+    main.close();
+  }
+});
+
 test("one region is down and another hangs: the other seven answer", { skip }, async () => {
   const { port } = servers.yorkshire.address();
   for (const id of ["london", "yorkshire"]) {

@@ -16,9 +16,11 @@ export default async function buildRegion({ out, region, ...built }) {
     aliases: ["my_hospital_desk", "outcome_desk", code.toLowerCase()],
     pageActions: ["how_did_it_go"],
     bridgeActions: [],
+    peers: [built.origins.main],
     bridgeModule: "../../bridge/bridge-actions.js",
   })));
-  // The bridge gives our own main page another answer than the rest of the web.
+  // The bridge gives our own main page another answer than the rest of the web. And the desk's own page
+  // asks that site when a question is about people that only all desks together can speak for.
   await writeFile(path.join(out, "bridge", "main-page.js"), `export const MAIN_PAGE = ${JSON.stringify(built.origins.main)};\n`);
   await writePages({ out, region, ...built });
   await dropBuildFiles(out);

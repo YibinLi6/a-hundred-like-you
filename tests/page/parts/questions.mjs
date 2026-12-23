@@ -31,13 +31,15 @@ export function questionsOnPage(world) {
         await goTo(page, { scene: "answer", question: id });
         await answered(page);
         const everyone = facts[`${id}-everyone`].value;
+        const close = await page.locator("#answer .close").textContent();
         if (await page.locator("#answer .switch").isVisible()) assert.match(await textOf(page, "#answer .switch"), new RegExp(`Everyone ${everyone}$`), id);
+        else if (close) assert.equal(close, `Much the same as for everyone: ${everyone} of 100.`, id);
         else assert.match(await titleOf(page), new RegExp(`^${everyone} of 100 people`), id);
 
         const sure = await textOf(page, "#limits");
         assert.match(sure, /^How sure is this\? With many more people the figure would most likely land between \d+ and \d+\./, id);
         assert.match(sure, /It is what happened to other people, not a forecast for you\./, id);
-        if (note) assert.ok(sure.includes(note), `${id}: ${note}`);
+        if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);
 
         await desksHaveSpoken(page);
         const help = await textOf(page, "#help"), cards = page.locator("#help .card");
@@ -64,9 +66,8 @@ export function questionsOnPage(world) {
           assert.match(await textOf(page, "#answer .info"), /Too few people said the same about today as you/, id);
           continue;
         }
-        const [, still, not] = /(\d+)\D+(\d+)\D*$/.exec(says.replace("Of 100 people", ""));
-        assert.equal(Number(still) + Number(not), 100, id);
-        assert.match(await titleOf(page), new RegExp(`^${still} of 100 `), id);
+        const [, lost] = /Afterwards, (\d+) of 100 people like you/.exec(says);
+        assert.match(await titleOf(page), new RegExp(`^${100 - lost} of 100 `), id); // both together are all hundred
       }
     });
   }

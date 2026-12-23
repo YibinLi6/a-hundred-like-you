@@ -1,0 +1,58 @@
+// While the tables of all hospital desks are added up, the visitor sees how many people like them have
+// been found so far, region by region. A few dozen in one hospital, thousands together: that is why the
+// desks add up at all, and it is worth a breath of everybody's time, once.
+
+import { calm, el, fill, number } from "../../ui/dom.js";
+import { forWhom } from "./wording.js";
+
+/** Each region has its moment, in milliseconds. After the first answer everybody knows how it works. */
+const FIRST = 125, LATER = 55;
+/** How long the last sentence stands there before the answer comes. */
+const BREATH = 1100;
+/** With fewer people than this in a hospital, a share says next to nothing. The desks keep to it, too (kit/lib/answer.js). */
+const TOO_FEW = 100;
+
+const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
+
+export function adding() {
+  const line = el("p", { class: "rest" });
+  const total = el("p", { class: "t-title" });
+  // A screen reader gets the answer itself, as soon as it is there.
+  const element = el("div", { class: "adding", "aria-hidden": "true" }, line, total);
+  let known = false; // whether the visitor has seen this before
+
+  return {
+    element,
+
+    /** The tables are on their way from `desks` desks. */
+    begin(desks) {
+      fill(line, `Adding up ${number(desks)} hospital desks, region by region.`);
+      fill(total);
+    },
+
+    /**
+     * Adds the regions up. `regions` is what Count.byRegion returned, and `like` says whether these are
+     * people like the visitor, or like the one they ask for (`whose`, see whose.js). `onStep` hears of the
+     * share found so far. Resolves when the answer may take over, at once for somebody who asked for less
+     * movement.
+     */
+    async run(regions, { like, desks, whose = null, onStep = () => {} }) {
+      if (calm()) return;
+      const all = regions.reduce((sum, { people }) => sum + people, 0);
+      let found = 0;
+      for (const { name, people } of regions) {
+        found += people;
+        fill(line, `Adding up ${number(desks)} hospital desks, region by region: ${name}, ${number(people)}.`);
+        fill(total, forWhom(`${number(found)} ${like ? "people like you" : "people"} so far`, whose));
+        onStep(found / all);
+        await pause(known ? LATER : FIRST);
+      }
+      const alone = Math.round(all / desks);
+      if (known || !like || alone >= TOO_FEW) return;
+      known = true;
+      fill(line, forWhom(alone < 1 ? "Most hospitals have nobody like you." : `One hospital alone has about ${alone === 1 ? "one person" : `${number(alone)} people`} like you. Too few.`, whose));
+      fill(total, `Together ${number(all)}.`);
+      await pause(BREATH);
+    },
+  };
+}

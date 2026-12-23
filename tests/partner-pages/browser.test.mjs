@@ -450,7 +450,6 @@ test("our own main page gets the references, because it shows the cards itself",
   });
 });
 
-// Where no card is about something, the search may still name the closest ones.
 // A search engine for agentic websites does that in its visitors' browsers, before it sends anybody to us.
 test("another site can read what a bridge shares and with whom, without running it", when, async () => {
   for (const name of ["the evidence desk", "the recovery desk", "a large hospital's desk", "our main page"].filter(isBuilt)) {
@@ -471,6 +470,7 @@ test("another site can read what a bridge shares and with whom, without running 
   }
 });
 
+// Where no card is about something, the search may still name the closest ones.
 test("another site hears that there is no card on something whenever our own main page does", FROM_RECORDS, async () => {
   const requests = [["recovery", "first_weeks"], ["evidence", "find_evidence"]].flatMap(([site, name]) => ["kneeling", "dancing", "zebra"].map((about) => [`${sites.addresses[site]}/`, name, { joint: "knee", about }]));
   const askAll = (from) => visit(from, WIDE, async (page) => {
@@ -520,10 +520,10 @@ test("asked whether the hospital is any good, no desk answers with a figure", FR
   const hear = (page, words) => page.locator(".caption", { hasText: words }).waitFor();
   await visit("a large hospital's desk", WIDE, async (page) => {
     await ask(page, "Is this hospital any good?");
-    await hear(page, "Nobody was asked about this.");
-    await setUpAnAi(page, cannotSay); // As its instructions say, it looks nothing up.
-    await ask(page, "Is this hospital any good?");
     await hear(page, /That can.t be told from these answers\./);
+    await setUpAnAi(page, "I can't judge that."); // It looks nothing up, and our page doesn't insist.
+    await ask(page, "Is this hospital any good?");
+    await hear(page, /I can.t judge that\./);
     assert.equal(await page.evaluate(() => location.hash), "", "it leads to no figure");
   });
 });

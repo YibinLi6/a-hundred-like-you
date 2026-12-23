@@ -3,17 +3,40 @@
 const TAU = Math.PI * 2;
 /** Painting with this instead of a colour cuts a hole, so that the page shows through. */
 export const HOLE = "hole";
+/** Painting with this fills the form with black slanting lines on white. They survive a poor copier, a grey does not. */
+export const HATCH = "hatch";
 let count = 0;
+
+const NOWHERE = [Infinity, Infinity, -Infinity, -Infinity];
+/** Makes a box [left, top, right, bottom] large enough for these points. */
+const widen = (box, points) => points.forEach((v, i) => { const side = i % 2; if (v < box[side]) box[side] = v; if (v > box[2 + side]) box[2 + side] = v; });
+
+const LINE = 0.95, EVERY = 2.6 * Math.SQRT2; // how thick the slanting lines are, and how far apart along an edge
+/**
+ * A form in slanting lines that run on from one form to the next. They fall to the right: most people
+ * lean the other way, so the lines cross them. Real lines, because a browser prints an SVG pattern as
+ * a coarse picture.
+ */
+function hatched(path, box) {
+  const id = `crowd-hatch-${++count}`, at = (v) => Math.round(v * 10) / 10;
+  const [left, top, right, bottom] = box.map((v, i) => (i < 2 ? Math.floor(v) - 1 : Math.ceil(v) + 1)); // a curve may reach a little beyond its ends
+  let lines = "";
+  for (let drop = Math.ceil((top - right) / EVERY) * EVERY; drop < bottom - left; drop += EVERY) {
+    const from = Math.max(left, top - drop), to = Math.min(right, bottom - drop);
+    lines += `M${at(from)} ${at(from + drop)}L${at(to)} ${at(to + drop)}`;
+  }
+  return `<clipPath id="${id}"><path d="${path}"/></clipPath><g clip-path="url(#${id})"><path fill="#FFFFFF" d="M${left} ${top}H${right}V${bottom}H${left}"/><path stroke="#000000" stroke-width="${LINE}" d="${lines}"/></g>`;
+}
 
 export class SvgPen {
   fillStyle = "#000"; strokeStyle = "#000"; lineWidth = 1;
   /** How far the picture reaches: [left, top, right, bottom], holes and gaps left out. */
-  bounds = [Infinity, Infinity, -Infinity, -Infinity];
+  bounds = [...NOWHERE];
   left = 0; top = 0; // where the picture begins
   #m = [1, 0, 0]; #out = ""; #digits;
   #path = ""; #reach = []; #at = [0, 0]; // the present path, all its points, and where it ends
   #line = null; // a stroke that waits for the fill of the same path
-  #fill = null; #run = ""; // paths of one colour that follow each other
+  #fill = null; #run = ""; #box; // paths of one colour that follow each other, and how far they reach
 
   /** `ground` paints the background, null leaves it open. `digits` is the precision of the outline. */
   constructor(width, height, { ground = null, digits = 1, label = "" } = {}) {
@@ -74,15 +97,15 @@ export class SvgPen {
   }
   fill() {
     if (this.fillStyle === HOLE) return;
-    this.#reach.forEach((v, i) => { const b = this.bounds, side = i % 2; if (v < b[side]) b[side] = v; if (v > b[2 + side]) b[2 + side] = v; });
-    if (this.#line?.path === this.#path) { // the same form with a line around it is one element
+    widen(this.bounds, this.#reach);
+    if (this.#line?.path === this.#path && this.fillStyle !== HATCH) { // the same form with a line around it is one element
       this.#out += `<path paint-order="stroke" fill="${this.fillStyle}" ${this.#line.look} d="${this.#path}"/>`;
       this.#line = null;
       return;
     }
     // Forms of one colour that follow each other are one element: smaller, and without hairlines.
-    if (this.fillStyle !== this.#fill || this.#line) { this.#flush(); this.#fill = this.fillStyle; }
-    this.#run += this.#path;
+    if (this.fillStyle !== this.#fill || this.#line) { this.#flush(); this.#fill = this.fillStyle; this.#box = [...NOWHERE]; }
+    this.#run += this.#path; widen(this.#box, this.#reach);
   }
 
   /** Everything painted so far loses a line along the present path. */
@@ -93,7 +116,7 @@ export class SvgPen {
     this.#out = `<mask id="${id}" maskUnits="userSpaceOnUse" ${area}><rect ${area} fill="#fff"/><path fill="none" stroke="#000" stroke-width="${width}" stroke-linejoin="round" d="${this.#path}"/></mask><g mask="url(#${id})">${this.#out}</g>`;
   }
   #flush() {
-    if (this.#run) this.#out += `<path fill="${this.#fill}" d="${this.#run}"/>`;
+    if (this.#run) this.#out += this.#fill === HATCH ? hatched(this.#run, this.#box) : `<path fill="${this.#fill}" d="${this.#run}"/>`;
     if (this.#line) this.#out += `<path fill="none" ${this.#line.look} d="${this.#line.path}"/>`;
     this.#run = ""; this.#fill = this.#line = null;
   }

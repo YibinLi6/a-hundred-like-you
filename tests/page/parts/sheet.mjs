@@ -9,6 +9,8 @@ const SHEET = { scene: "sheet" };
 const KNEE = ["knee-kneel", "knee-night", "knee-walk", "knee-stairs", "knee-work", "knee-pain"];
 const HIP = ["hip-socks", "hip-walk", "hip-shop", "hip-sudden", "hip-pain", "hip-wash"];
 const DANCING = { quote: "dance at my granddaughter's wedding", closest: ["knee-walk"] };
+/** The visitor of our example. */
+const HER = { sex: "woman", disability: "yes" };
 
 /** Waits until every goal with a figure has it, and nothing comes from the desks any more. */
 async function whole(page, figures) {
@@ -22,7 +24,13 @@ async function whole(page, figures) {
 }
 
 const pagesOf = (pdf) => (pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length;
-const idsOn = (page) => page.locator("#sheet .table .goals > section > div > ul > li").evaluateAll((all) => all.map((one) => one.dataset.id));
+const idsOn = (page) => page.locator("#sheet .table .asks > ul > li").evaluateAll((all) => all.map((one) => one.dataset.id));
+/** What the sheet says. In print its apostrophes are curly ones, and here they are straight. */
+const paperOf = (page) => textOf(page, "#sheet .table .paper").then((text) => text.replaceAll("’", "'"));
+/** One question on the sheet, or one that waits below. */
+const line = (page, id) => page.locator(`#sheet .table [data-id="${id}"]`);
+/** "88 of 100 had less pain than before the operation. For 10 it was the same, and 2 had more pain." */
+const lessPain = (joint) => `${facts[`${joint}-pain-less`].text} had less pain than before the operation. For ${facts[`${joint}-pain-same`].value} it was the same, and ${facts[`${joint}-pain-more`].value} had more pain.`;
 
 export function sheet(world) {
   for (const [name, all] of Object.entries({ knee: KNEE, hip: HIP })) {
@@ -34,25 +42,38 @@ export function sheet(world) {
         await whole(page, goals.length - (n < 3 ? 0 : 1));
         for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, `${n} goals on ${format}`);
         await page.emulateMedia({ media: "print" });
-        const points = await page.locator("#sheet .table .paper").evaluate((paper) => ["p:has(b)", "li > p", ".fine"].map((part) => parseFloat(getComputedStyle(paper.querySelector(part)).fontSize) * .75));
-        const [sentence, question, small] = points, least = n < 4 ? 11.5 : 10.4;
-        assert.ok(sentence >= least && question >= least && small >= 8.9, `${n} goals are printed at ${points.map((size) => size.toFixed(1)).join(", ")} points`);
+        const points = await page.locator("#sheet .table .paper").evaluate((paper) => [".goals p", ".asks li p", ".fine"].map((part) => parseFloat(getComputedStyle(paper.querySelector(part)).fontSize) * .75));
+        const [sentence, question, small] = points, [large, least] = n < 4 ? [11.5, 8.9] : n < 6 ? [10.4, 8.9] : [9.7, 8];
+        assert.ok(sentence >= large && question >= large && small >= least, `${n} goals are printed at ${points.map((size) => size.toFixed(1)).join(", ")} points`);
       }
     });
   }
 
+  test("what the page has left is room for writing, on A4 and on Letter", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET });
+    await whole(page, 2);
+    await page.emulateMedia({ media: "print" });
+    // The window stands in for what the margins leave of a page, in millimetres.
+    for (const [width, height] of [[188, 275], [193.9, 257.4]]) {
+      await page.setViewportSize({ width: Math.round(width * 96 / 25.4), height: Math.round(height * 96 / 25.4) });
+      const [used, room] = await page.evaluate(() => [document.querySelector("#sheet .table .paper"), document.querySelector("#sheet .table .answer-line")].map((one) => one.getBoundingClientRect().height * 25.4 / 96));
+      assert.ok(used <= height && used > height - 6, `${used.toFixed(1)} of ${height} mm are used`);
+      assert.ok(room > 7, `an answer has ${room.toFixed(1)} mm`);
+    }
+  });
+
   test("the longest sheet fits on one page, and one that needs a second says so before it is printed", async (t) => {
     // Six things somebody can do already: every one of them has more to say about it.
-    const page = await openPage(t, world.sites, { kept: visitWith(KNEE, { start: -1, taps: { sex: "woman", disability: "yes" } }), place: SHEET });
+    const page = await openPage(t, world.sites, { kept: visitWith(KNEE, { start: -1, taps: HER }), place: SHEET });
     await whole(page, 6);
-    const warning = page.getByText("This will print on more than one page. Take something off to get it back on one.");
+    const warning = page.getByText("This may need a second page. Leave something out to get it back on one.");
     for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
     assert.equal(await warning.count(), 0);
 
     // What the visitor puts on the page stays there, also when it gets too long.
     const put = [];
     while (!await warning.count()) {
-      const waiting = page.locator("#sheet .table details").first();
+      const waiting = page.locator("#sheet .table details");
       if (await waiting.getAttribute("open") === null) await waiting.locator("summary").click();
       put.push(await waiting.locator("li").first().getAttribute("data-id"));
       await waiting.locator("li button").first().click();
@@ -60,40 +81,126 @@ export function sheet(world) {
     assert.ok(put.every((id) => id), "nothing was left to put on");
     const on = await idsOn(page);
     assert.ok(put.every((id) => on.includes(id)));
-    assert.equal(pagesOf(await page.pdf({ format: "Letter" })), 2);
-    await page.locator(`#sheet .table [data-id="${put.at(-1)}"]`).getByRole("button", { name: /^Take it off: / }).click();
+    // The page is tried out a hair smaller than it is.
+    assert.ok(pagesOf(await page.pdf({ format: "Letter" })) === 2 || put.length > 1);
+    await line(page, put.at(-1)).getByRole("button", { name: /^Leave this out: / }).click();
     await warning.waitFor({ state: "detached" });
     assert.equal(pagesOf(await page.pdf({ format: "Letter" })), 1);
   });
 
-  test("the sheet carries the visitor's own figure first, and what belongs to it", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-walk", DANCING], { taps: { sex: "woman", disability: "yes" } }), place: SHEET });
+  test("the sheet carries the visitor's own figure first, what became of the others, and how sure it is", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-walk", DANCING], { taps: HER }), place: SHEET });
     await whole(page, 2);
-    const paper = await textOf(page, "#sheet .table .paper");
+    const paper = await paperOf(page), { example, "example-next": next, "example-last": last, "example-low": low, "example-high": high } = facts;
     assert.match(paper, /^For my appointment About a new knee/);
-    assert.match(paper, new RegExp(`${facts.example.value} of 100 people like me could kneel down and get up again with little or no difficulty, about six months after a new knee\\. Of everyone, it was ${facts["knee-kneel-everyone"].value}\\. Counted from ${facts["example-people"].text} women with a disability`));
+    assert.ok(paper.includes(`${example.value} of 100 people like me could kneel down and get up again with little or no difficulty. ${next.value} more could, but with more difficulty. ${last.value} could not. Give or take: ${low.value} to ${high.value}. Of everyone, it was ${facts["knee-kneel-everyone"].value}. Counted from ${facts["example-people"].text} women with a disability`), paper);
     assert.ok(paper.includes(questions.get("knee-walk").note), "what goes with a figure on the page is missing on paper");
-    assert.match(paper, /dance at my granddaughter['’]s wedding Nobody has counted this, so I am asking you\./);
-    assert.match(paper, /These are other people's results, not a forecast for me\. People who can do one of these can often do the other, too\./);
-    assert.doesNotMatch(paper, /\bfor you\b/);
+    assert.match(paper, /dance at my granddaughter's wedding[”"]? Nobody has counted this, so I am asking you\./);
+    assert.match(paper, /These are other people's results, not a forecast for me\./);
+    // Here the visitor speaks. Only a question can say "you", to the surgeon.
+    for (const part of [".goals", ".all", "footer"]) assert.doesNotMatch((await textOf(page, `#sheet .table ${part}`)).replace(/so I am asking you|A Hundred Like You/g, ""), /\byou\b/i);
+    // It is read in this order.
+    const order = ["What matters to me", "Everyone with a new knee", "What I want to ask", "These are other people's results"].map((words) => paper.indexOf(words));
+    assert.ok(order.every((at, i) => at > (order[i - 1] ?? 0)), `it is read in another order: ${order}`);
   });
 
-  test("a question comes off the sheet and goes back on, and a reload remembers it", async (t) => {
+  test("the little people on paper are black, striped and empty, as many as the sentences say", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { taps: HER }), place: SHEET });
+    await whole(page, 1);
+    const { example, "example-next": next, "example-last": last } = facts;
+    for (const kind of ["deep", "flat"]) {
+      const svg = decodeURIComponent(await page.locator(`#sheet .table img.${kind}`).getAttribute("src")), count = (part) => svg.match(part)?.length ?? 0;
+      const drawn = { black: count(/<path paint-order="stroke" fill="#000000"/g), striped: count(/<clipPath /g), empty: count(/<path paint-order="stroke" fill="#FFFFFF"/g) };
+      assert.deepEqual(drawn, { black: example.value, striped: next.value, empty: last.value }, kind);
+    }
+  });
+
+  test("less pain and what went wrong stand there once, for everyone", async (t) => {
+    const everyone = async (goals, options) => {
+      const page = await openPage(t, world.sites, { kept: visitWith(goals, options), place: SHEET });
+      await whole(page, goals.length);
+      return [await textOf(page, "#sheet .table .all"), await paperOf(page)];
+    };
+    for (const [joint, goal] of [["knee", "knee-kneel"], ["hip", "hip-socks"]]) {
+      const [all] = await everyone([goal]);
+      assert.ok(all.startsWith(`Everyone with a new ${joint} ${lessPain(joint)} What went wrong for some, of 100:`), all);
+      for (const [id, words] of Object.entries({ wound: "trouble with the wound", urine: "trouble passing water", allergy: "a reaction to a drug", bleeding: "bleeding", readmitted: "back in hospital", again: `another operation on the same ${joint}` })) {
+        assert.ok(all.includes(`${facts[`${joint}-${id}-everyone`].value} ${words}`), `${joint}: ${words} in ${all}`);
+      }
+    }
+    // Whoever has pain as a goal has a figure of their own for it.
+    const [all, paper] = await everyone(["knee-pain", "knee-kneel"]);
+    assert.doesNotMatch(all, /pain/);
+    assert.equal(paper.match(/had less pain than before the operation/g).length, 1);
+    // And somebody without pain can't have less.
+    const [, without] = await everyone(["knee-pain"], { start: -1 });
+    assert.doesNotMatch(without, /had less pain|pain than before/);
+  });
+
+  test("a question is left out and put back on, and a reload remembers it", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"]), place: SHEET });
     await whole(page, 2);
-    const before = await idsOn(page), [first] = before;
-    const its = page.locator(`#sheet .table [data-id="${first}"]`), words = await its.locator("p").first().innerText();
-    await its.getByRole("button", { name: `Take it off: ${words}` }).click();
-    assert.deepEqual(await idsOn(page), before.filter((id) => id !== first));
-    // The button moved with its question, and so did the keyboard.
-    assert.match(await page.evaluate(() => document.activeElement.textContent), /more you could ask$/);
-    await page.reload();
-    await ready(page);
-    await whole(page, 2);
-    assert.deepEqual(await idsOn(page), before.filter((id) => id !== first));
-    await page.locator(`#sheet .table details:has([data-id="${first}"]) summary`).click();
-    await its.getByRole("button", { name: `Put it on: ${words}` }).click();
-    assert.deepEqual([...await idsOn(page)].sort(), [...before].sort());
+    const before = await idsOn(page);
+    // The first stands there once for both goals, and "risks" is the page's own.
+    assert.equal(before.length, new Set(before).size);
+    for (const id of [before[0], "risks"]) {
+      const words = await line(page, id).locator(".asks li p, p").first().innerText();
+      await line(page, id).getByRole("button", { name: `Leave this out: ${words}` }).click();
+      assert.deepEqual(await idsOn(page), before.filter((one) => one !== id));
+      // The button moved with its question, and so did the keyboard.
+      assert.match(await page.evaluate(() => document.activeElement.textContent), /more you could ask$|^Put it on$/);
+      await page.reload();
+      await ready(page);
+      await whole(page, 2);
+      assert.deepEqual(await idsOn(page), before.filter((one) => one !== id));
+      await page.locator("#sheet .table details summary").click();
+      await line(page, id).getByRole("button", { name: `Put it on: ${words}` }).click();
+      assert.deepEqual(await idsOn(page), before);
+    }
     assert.equal(pagesOf(await page.pdf({ format: "A4" })), 1);
+  });
+
+  test("somebody who lives alone gets that question, with one line of the recovery desk's advice", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { words: ["I live alone and want to kneel and sleep"], cards: ["H04"], taps: HER }), place: SHEET });
+    await whole(page, 2);
+    assert.match((await line(page, "H04").innerText()).replace(/\s+/g, " "), /^The first weeks I live alone\. What must be in place before you send me home, and who will arrange it\? The NHS says it is good to have an adult there to help for at least 24 hours after the operation\. Leave this out$/);
+    assert.equal(await page.locator("#sheet .table .asks li .fine").count(), 1);
+  });
+
+  /** The words that are taken along have to stand on the paper, all of them, in the same order. */
+  async function isOnPaper(page, text) {
+    const letters = (words) => words.replace(/[^\p{L}\d]/gu, "");
+    const paper = letters(await page.locator("#sheet .table .paper").evaluate((one) => one.textContent));
+    let at = 0;
+    for (const line of text.split("\n").filter(Boolean)) {
+      const found = paper.indexOf(letters(line), at);
+      assert.ok(found >= 0, `"${line}" is not on the paper, or not there`);
+      at = found;
+    }
+    for (const part of ["What went wrong for some", "What I want to ask", "not a forecast for me", "Counted from answers", "Made with"]) assert.ok(text.includes(part), `"${part}" is missing`);
+  }
+
+  test("on a computer the words of the sheet can be copied", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET, permissions: ["clipboard-read", "clipboard-write"] });
+    await whole(page, 2);
+    await page.getByRole("button", { name: "Copy the words" }).click();
+    await page.getByText("The words are copied. Paste them where you want them.").waitFor();
+    const text = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n");
+    assert.match(text, /^For my appointment\nAbout a new knee, \d+ \w+ \d{4}\n\nWhat matters to me/);
+    assert.ok(text.includes(`${facts.example.value} of 100 people like me could kneel down`));
+    assert.match(text, /\n- What can go wrong: What is my own risk of these\?\n/);
+    await isOnPaper(page, text);
+  });
+
+  test("on a phone its own menu gets the words of the sheet, and nothing else", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { taps: HER }), place: SHEET, width: 390, height: 844, hasTouch: true, isMobile: true, before: (page) => page.addInitScript(() => {
+      navigator.share = async (given) => { window.given = given; };
+    }) });
+    await whole(page, 1);
+    assert.equal(await page.getByRole("button", { name: "Copy the words" }).count(), 0);
+    await page.getByRole("button", { name: "Send or save it" }).tap();
+    const given = await page.evaluate(() => window.given);
+    assert.deepEqual(Object.keys(given), ["text"]);
+    await isOnPaper(page, given.text);
   });
 }

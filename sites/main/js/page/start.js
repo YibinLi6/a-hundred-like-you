@@ -10,10 +10,12 @@ import { found } from "./found.js";
 import { heard } from "./heard.js";
 import { listening } from "./listening.js";
 import { memory } from "./memory.js";
+import { pain } from "./pain.js";
 import { pictures } from "./pictures.js";
 import { Places } from "./places.js";
 import { sheet } from "./sheet.js";
 import { openVoice } from "./voice.js";
+import { whose } from "./whose.js";
 import { short } from "./wording.js";
 
 /** Loads the page as if for the first time. The browser must forget the place, or it brings it back. */
@@ -46,6 +48,16 @@ export async function start({ stage, arrive, base, example = null }) {
     rounds: saved?.rounds ?? [],
     /** Cards the guide has asked a desk for. */
     brought: saved?.brought ?? [],
+    /** Whether the visitor has said that it is about themselves, whatever their words sound like. */
+    forMe: saved?.forMe ?? false,
+    /** Whose joint it is: "mum", or null for the visitor's own. It stays on this page, like the taps. */
+    get whose() {
+      return whose(this);
+    },
+    itIsForMe() {
+      this.forMe = true;
+      keep();
+    },
 
     /** The partner sites. After a failure the next call tries again. */
     partners() {
@@ -108,7 +120,7 @@ export async function start({ stage, arrive, base, example = null }) {
     /** What comes after the answer to a question: the next goal, or the sheet. */
     after(question) {
       const next = this.goals[this.goals.findIndex((goal) => goal.question === question) + 1];
-      if (!next) return { place: { scene: "sheet" }, say: "Make my sheet" };
+      if (!next) return { place: { scene: "sheet" }, say: "Make a page for my appointment" };
       return { place: { scene: "answer", question: next.question }, say: `Next: ${short(visit.questions.get(next.question))}` };
     },
 
@@ -121,7 +133,7 @@ export async function start({ stage, arrive, base, example = null }) {
       const asked = count.regions.map(({ id }) => regions.get(id)).filter(Boolean); // not in the order in which they answered
       if (!withNames) return asked;
       return count.desks().catch(() => []).then((desks) => asked.map((region) => ({
-        name: region.name, desks: region.desks, state: region.ok ? "answered" : "left out", list: desks.filter((desk) => desk.region === region.id),
+        name: region.name, desks: region.desks, ok: region.ok, state: region.ok ? "added up" : "left out", list: desks.filter((desk) => desk.region === region.id),
       })));
     },
 
@@ -165,7 +177,7 @@ export async function start({ stage, arrive, base, example = null }) {
   function keep() {
     if (example) return;
     const { agents } = page.voice;
-    memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought });
+    memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, forMe: page.forMe });
   }
 
   try {
@@ -188,7 +200,7 @@ export async function start({ stage, arrive, base, example = null }) {
   page.places = new Places({
     visit, fit, named,
     scenes: {
-      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), found: found(page), sheet: sheet(page),
+      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page),
     },
     onGo: (place, before) => {
       page.voice.moved(place, before);

@@ -6,11 +6,12 @@ export const lower = (text) => first(text, (letter) => letter.toLowerCase());
 
 /**
  * What people were asked about a goal: { when, what }. Most questions were asked before and after, and
- * the visitor will be asked them about now. Worries and the overall result came up only afterwards.
+ * the visitor will be asked them about now. Worries and the overall result came up only afterwards, and
+ * then `when` says so.
  */
 export function askedOthers({ nowQuestion, name }) {
-  if (!nowQuestion) return { when: "People were asked about this only afterwards", what: name };
-  return { when: "People were asked, before and after", what: inTwo(nowQuestion).ask.replace(/,? now\b/, "") };
+  if (!nowQuestion) return { when: "Asked only afterwards: ", what: name };
+  return { when: "", what: inTwo(nowQuestion).ask.replace(/,? now\b/, "") };
 }
 
 /** "Can you wash now? Count only trouble because of your knee.": the question, and what goes with it. */
@@ -30,6 +31,13 @@ const IN_SHORT = {
 const topic = (id) => id.slice(id.indexOf("-") + 1);
 export const short = ({ id, name }) => IN_SHORT[topic(id)] ?? lower(name);
 
+/** What went wrong for some, for a line with their number. */
+const WRONG = {
+  wound: "Trouble with the wound", urine: "Trouble passing water", allergy: "A reaction to a drug", bleeding: "Bleeding",
+  readmitted: "Back in hospital", again: "Another operation on the same",
+};
+export const wentWrong = (id) => (topic(id) === "again" ? `${WRONG.again} ${id.split("-")[0]}` : WRONG[topic(id)]);
+
 /** What all the answers together tell, as a heading above them. */
 const TOLD = {
   pain: "How much pain?", sudden: "How often?", night: "How often?", walk: "How long?", stand: "How painful?", limp: "How often?",
@@ -37,11 +45,61 @@ const TOLD = {
 };
 export const told = ({ id, answers }) => TOLD[topic(id)] ?? (answers.length > 2 ? "How easily?" : "How many?");
 
-/** Our sentences speak to the visitor. On the sheet the visitor speaks. */
-export const asMe = (text) => text.replace(/\bYou can\b/g, "I can").replace(/\byou said\b/g, "I said").replace(/\byou\b/g, "me");
+/** The same with every text in it changed, whether it is one, a list or an object with some in it. */
+export function everyText(said, change) {
+  if (typeof said === "string") return change(said);
+  if (Array.isArray(said)) return said.map((one) => everyText(one, change));
+  return said && typeof said === "object" ? Object.fromEntries(Object.entries(said).map(([name, one]) => [name, everyText(one, change)])) : said;
+}
+
+/**
+ * Our sentences speak of "people like you". To somebody who asks for their mum they say "people like
+ * your mum". What the visitor said is still what they said.
+ *
+ * :param said: a sentence, or anything with sentences in it, such as what sayAnswer() gave
+ * :param whose: "mum", or null when the visitor asks for themselves (see whose.js)
+ */
+export function forWhom(said, whose) {
+  if (!whose) return said;
+  return everyText(said, (text) => text
+    .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`).replace(/\byou\b(?! said\b)/g, `your ${whose}`));
+}
+
+/** The same sentences on the sheet, where the visitor speaks: "people like me", "people like my mum". */
+export const asMe = (text, whose = null) => (whose ? forWhom(text, whose).replaceAll(`your ${whose}`, `my ${whose}`).replaceAll(`Your ${whose}`, `My ${whose}`) : text)
+  .replace(/\bYou (can|have)\b/g, "I $1").replace(/\byou said\b/g, "I said").replace(/\byou\b/g, "me");
+
+/** What somebody does, in the words of our cards: "I live alone", "if I limp". */
+const DOES = { want: "wants", live: "lives", limp: "limps", get: "gets", choose: "chooses", hope: "hopes", know: "knows", go: "goes", take: "takes", need: "needs", forget: "forgets" };
+
+/**
+ * What the patient says or asks, on a sheet for somebody else: "What could make this more likely for
+ * me?" becomes "... for my mum?". What the visitor said is quoted as it is, and the one card for those
+ * who help at home is about the visitor.
+ */
+export function fromMe(text, whose) {
+  if (!whose || new RegExp(`\\b${whose}\\b`, "i").test(text) || /\bI will be helping\b/.test(text)) return text;
+  const them = `my ${whose}`;
+  const said = (words) => words
+    .replace(/\bI said\b/g, "\0")
+    .replace(/\b([Mm])y\b/g, (_, m) => `${m}y ${whose}'s`)
+    .replace(/\bme\b/g, them)
+    .replace(/\b(can|could|did|may|must|should|will|would) I\b/gi, (_, verb) => `${verb} ${them}`)
+    .replace(/\b([Dd])o I\b/g, (_, d) => `${d}oes ${them}`).replace(/\b([Aa])m I\b/g, (_, a) => `${a === "A" ? "I" : "i"}s ${them}`)
+    .replace(/\bI(?:'m| am)\b/g, `${them} is`).replace(/\bI have\b/g, `${them} has`)
+    .replace(new RegExp(`\\bI (most )?(${Object.keys(DOES).join("|")})\\b`, "g"), (_, most = "", verb) => `${them} ${most}${DOES[verb]}`)
+    .replace(/\bI\b/g, them)
+    .replace(/(^|[.?] )my\b/g, "$1My")
+    .replace(/\0/g, "I said");
+  return text.split(/(“[^”]*”|"[^"]*")/).map((part, i) => (i % 2 ? part : said(part))).join("");
+}
 
 /** What the page says in more than one place. */
 export const SAY = {
-  promise: ["Your tap stays on this page.", "The guide doesn't see it, the desks don't, and neither do we."],
+  /** At every question about the visitor. */
+  stays: "Your answer stays on this page.",
+  /** Everywhere else. */
+  promise: "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.",
   forecast: "These are other people's results, not a forecast for me.",
+  risks: "What is my own risk of these?",
 };

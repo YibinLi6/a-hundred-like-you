@@ -100,7 +100,6 @@ export default {
   whoSees: "L'IA legge quello che scrive e gli obiettivi della sua lista. Le sue risposte su di sé non lasciano mai questa pagina, e le chiedo prima di mandare qualcosa a un altro sito.",
   nobodyCounted: "Questo qui non l'ha contato nessuno. Il suo chirurgo può dirle qual è il rischio per chi ha la sua salute.",
   notOurs: "Questo lo decide lei con il suo chirurgo. Questa pagina mostra solo com'è andata ad altri.",
-  notHarmless: "Non posso sapere se è una cosa innocua. Chiami il 111, di giorno o di notte, o il 999 se è un'emergenza.",
   noRanking: "Questa pagina non sa nulla dei singoli chirurghi e non fa classifiche degli ospedali. Mi dica qual è il suo ospedale e posso chiedere come è andata alle persone operate lì.",
   noCoward: "Pensarci bene prima di un'operazione non è da vigliacchi. Non posso dire chi ha ragione, ma posso mostrarle com'è andata ad altri o aiutarla a scrivere che cosa chiedere al chirurgo.",
   afraid: "Non c'è da vergognarsi di avere paura di un'operazione. Posso mostrarle com'è andata ad altri o aiutarla a scrivere che cosa chiedere al chirurgo.",

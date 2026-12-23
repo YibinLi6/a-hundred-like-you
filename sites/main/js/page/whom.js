@@ -8,7 +8,13 @@ import { inTwo, lower } from "./wording.js";
 /** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
 const EDGE = 12, BELOW = 6;
 
-const nameOf = (question, trait) => (trait === "now" ? `now:${question.id}` : trait);
+/** The name under which a visit keeps what somebody tapped about a trait. */
+export const nameOf = (question, trait) => (trait === "now" ? `now:${question.id}` : trait);
+
+/** What the visitor has said that the count of a question uses, such as { now: "0", disability: "yes" }. */
+export function toldBy(visit, question) {
+  return Object.fromEntries(question.traits.map((trait) => [trait, visit.tapped(nameOf(question, trait))]).filter(([, value]) => value));
+}
 
 /** What the visitor was asked about a trait, with all the answers to choose from. */
 function asked({ traits }, question, trait) {
@@ -18,24 +24,27 @@ function asked({ traits }, question, trait) {
   return { ask, rest: note ?? (names ? `${names}.` : ""), answers: bins.filter((value) => Object.hasOwn(answers, value)).map((value) => ({ value, label: answers[value] })) };
 }
 
-/** `onTry` hears of a new answer: (name, value) as Visit.tap takes them. It resolves when it is on stage. */
-export function whom(page, { onTry }) {
+/**
+ * `onTry` hears of a new answer: (name, value) as Visit.tap takes them. It resolves when it is on stage.
+ * `id` tells apart the views that have such a sentence.
+ */
+export function whom(page, { id, onTry }) {
   const { visit } = page;
   const sentence = el("p", { class: "whom", tabindex: "-1" });
-  const hint = el("p", { class: "hint" }, "Not quite you? Tap what's underlined.");
-  const title = el("p", { class: "t-sub", id: "tries-title" });
+  const hint = el("p", { class: "hint" });
+  const title = el("p", { class: "t-sub", id: `${id}-tries` });
   const rest = el("p");
-  const ballot = el("div", { class: "ballot", role: "group", "aria-labelledby": "tries-title" });
+  const ballot = el("div", { class: "ballot", role: "group", "aria-labelledby": title.id });
   // What lies behind it can't be used meanwhile. Escape closes it, and so does a tap next to it.
-  const tries = el("dialog", { class: "tries", "aria-labelledby": "tries-title", onClick: ({ target }) => { if (target === tries) tries.close(); } }, el("div", {}, title, rest, ballot));
+  const tries = el("dialog", { class: "tries", "aria-labelledby": title.id, onClick: ({ target }) => { if (target === tries) tries.close(); } }, el("div", {}, title, rest, ballot));
   const element = el("div", {}, sentence, hint, tries);
   let question = null;
 
   function open(trait) {
     const name = nameOf(question, trait), { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
     title.textContent = ask;
-    rest.textContent = more;
-    rest.hidden = !more;
+    rest.textContent = [page.whose && `Answer for your ${page.whose}.`, more].filter(Boolean).join(" ");
+    rest.hidden = !rest.textContent;
     fill(ballot, answers.map(({ value, label }) => el("button", { type: "button", "aria-pressed": String(visit.tapped(name) === value), onClick: () => choose(trait, name, value) }, label)));
     tries.showModal();
     // Below the sentence, which stays readable, with its words on the same line, and never out of the window.
@@ -69,6 +78,7 @@ export function whom(page, { onTry }) {
     draw(now, { from, fromParts = [from] }) {
       question = now;
       fill(sentence, fromParts.map((part) => (typeof part === "string" ? part : phrase(part))));
+      hint.textContent = `Not quite ${page.whose ? "right" : "you"}? Tap what's underlined.`;
       hint.hidden = !sentence.querySelector("[data-trait]");
     },
     close() {

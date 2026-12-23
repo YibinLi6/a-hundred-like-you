@@ -147,7 +147,7 @@ svg, canvas, img { display: block; }
   .top a, .top button { min-height: var(--touch); margin-block: -.3rem; padding-block: 1.05rem; }
   .top button { text-underline-offset: .18em; }
   .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex: 0 1 auto; max-width: 5.4em; }
-  .top button span + span { display: none; } /* of what was counted, the first. A tap shows the rest */
+  .top button span { display: block; } /* "256 desks," above "2 websites" */
 }
 /* A low window has no height to give away. */
 @media (min-width: 40.01rem) and (max-height: 40rem) {
@@ -210,6 +210,9 @@ svg, canvas, img { display: block; }
 .guide textarea::placeholder { color: #55526B; opacity: 1; white-space: nowrap; }
 .guide form .btn { min-width: 8.25rem; min-height: 3.75rem; padding-block: 1.05rem; text-align: center; }
 .guide textarea:focus-visible { outline-offset: -4px; --ring: #1D1B2E; }
+/* Either the guide asks something or it can be asked. What somebody is writing stays in sight. */
+.guide.busy > .guide-asks, .guide > .caption:not([hidden]) ~ .guide-asks, .guide > form:is(:focus-within, :has(textarea:not(:placeholder-shown))) ~ .guide-asks { display: none; }
+.guide:not(.busy) > .caption[hidden] ~ form:not(:focus-within, :has(textarea:not(:placeholder-shown))):has(~ .guide-asks:not([hidden])) { display: none; }
 
 .caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; padding-top: 1.125rem; overflow-y: auto; }
 .caption { --caption-lines: 2; }
@@ -289,6 +292,7 @@ svg, canvas, img { display: block; }
 .handover .taker { grid-area: taker; }
 .handover .slip { grid-area: slip; }
 .handover p { align-self: start; padding-top: .75rem; font-size: var(--t-small); line-height: 1.35; }
+.handover .address { color: #C9C7D6; }
 .handover .from p { grid-area: from; white-space: nowrap; }
 .handover .to p { grid-area: to; justify-self: end; max-width: 50%; text-align: end; text-wrap: balance; overflow-wrap: anywhere; }
 .handover .slip p { height: calc(var(--tall) * .5); padding: 1.25rem 1.75rem 0; font: 400 var(--t-lead)/1.4 var(--text); }
@@ -340,6 +344,9 @@ svg, canvas, img { display: block; }
   .handover .taker { justify-self: end; width: var(--tall); }
   .handover .to p { max-width: 24rem; }
   .handover b { font-size: 1.25rem; line-height: 1.25; }
+  /* With a reason above it, the two are smaller, so that the buttons are still on the screen. */
+  .request:has(#request-why) .handover { --tall: 5rem; }
+  .request:has(#request-why) .panel-body { gap: 1rem; }
   .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
 }
 @media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }
@@ -367,7 +374,7 @@ svg, canvas, img { display: block; }
 }
 @media (prefers-contrast: more) {
   :root { --quiet: color-mix(in srgb, var(--ground) 70%, var(--ink)); --floor-line: #FFF; --line: 4px; }
-  .why, .caption .doing span, .talk time { color: var(--floor-ink); }
+  .why, .caption .doing span, .talk time, .handover .address { color: var(--floor-ink); }
 }
 @media (forced-colors: active) {
   .btn, .btn.line, .floor :is(input, select, textarea) { border: var(--line) solid ButtonText; }

@@ -6,7 +6,7 @@ import { Words } from "../agents/words.js";
 
 const NOT_ASKED = "Nobody was asked about this.";
 /** To "Is this hospital any good?" The same words stand in agents/desk.hocon. */
-const NO_VERDICT = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";
+export const NO_VERDICT = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";
 /** Goes with every word about answers that were recorded wrongly. */
 const RECORDS_ONLY = "This is about the records. It says nothing about care.";
 
@@ -42,10 +42,23 @@ const JUDGES = /\b(good|bad|better|best|worse|worst|safer?|safest|excellent|qual
 const THE_CARE = /\b(hospitals?|clinics?|surgeons?|doctors?|consultants?|nurses?|staff|care)\b/;
 const HOW_IT_WENT = /\b(people|patients|results?)\b/;
 
+/**
+ * Whether a text asks how it went as a whole, because it is made of nothing but words for that.
+ *
+ * :param mayHave: (word) => whether another word may be in it, too
+ */
+export function isGeneral(text, { name }, mayHave = () => false) {
+  const here = new Set(contentWords(name));
+  return contentWords(text).every((word) => IN_GENERAL.has(word) || here.has(word) || mayHave(word));
+}
+
 function asksForVerdict(text) {
   const words = text.toLowerCase();
   return JUDGES.test(words) && THE_CARE.test(words) && !HOW_IT_WENT.test(words);
 }
+
+/** What to say when no question here comes close to a request. */
+export const sayNone = (about) => (asksForVerdict(about) ? NO_VERDICT : NOT_ASKED);
 
 /**
  * What a request is about: { ids, asked }. asked is false when nobody was asked about it, and
@@ -54,16 +67,16 @@ function asksForVerdict(text) {
  * :param outcome: what openOutcome returned
  * :param joint: "knee", "hip" or undefined
  */
-export function questionsFor({ words, catalogue, name }, about, joint = words.jointIn(about) ?? undefined) {
+export function questionsFor(desk, about, joint = desk.words.jointIn(about) ?? undefined) {
+  const { words, catalogue } = desk;
   const { asked, unasked } = words.readRequest(about, joint);
-  const isGeneral = !unasked.length && asked.every((id) => words.byId.get(id).kind === "overall");
-  if (isGeneral && asksForVerdict(about)) return { ids: [], asked: false };
+  const isOverall = !unasked.length && asked.every((id) => words.byId.get(id).kind === "overall");
+  if (isOverall && asksForVerdict(about)) return { ids: [], asked: false };
   if (asked.length) return { ids: asked.slice(0, 2), asked: true };
   if (unasked.length) return { ids: unasked.flatMap(({ closest }) => closest).slice(0, 1), asked: false };
   const overall = catalogue.questions.filter(({ kind }) => kind === "overall");
   const ids = joint ? overall.filter((question) => question.joint === joint) : ["knee", "hip"].map((one) => overall.find((question) => question.joint === one));
-  const here = new Set(contentWords(name));
-  return { ids: ids.map(({ id }) => id), asked: contentWords(about).every((word) => IN_GENERAL.has(word) || here.has(word)) };
+  return { ids: ids.map(({ id }) => id), asked: isGeneral(about, desk) };
 }
 
 /** Whether a text asks about the people operated on here, as far as its words tell. */
@@ -110,7 +123,7 @@ export function outcomeAction({ outcome, found = () => {}, share = false, mainPa
       const desk = await outcome();
       const { ids, asked } = questionsFor(desk, about, joint === "not said" ? undefined : joint);
       found(ids);
-      if (!ids.length) return { found: false, report: asksForVerdict(about) ? NO_VERDICT : NOT_ASKED };
+      if (!ids.length) return { found: false, report: sayNone(about) };
       const tell = share && callerOrigin !== mainPage ? tellOthers : tellOurs;
       return {
         found: true,

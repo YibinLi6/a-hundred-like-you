@@ -31,7 +31,7 @@ export const OTHER_LANGUAGES = {
   },
   fr: {
     goals: {
-      kneel: words("agenouill\\w*|a genoux|jardin\\w*|potager|prier"),
+      kneel: words("[mst]?agenouill\\w*|a genoux|jardin\\w*|potager|prier"),
       pain: words("douleurs?|douloureu\\w*|souffr\\w*|(?:jai|avoir|fait|font) mal"),
       night: words("dorm\\w*|nuits?|sommeil"),
       wash: words("(?:me|se) laver|douch\\w*|bain"),
@@ -53,7 +53,7 @@ export const OTHER_LANGUAGES = {
   },
   de: {
     goals: {
-      kneel: words("hinknien|(?:wieder|zu|nicht|beim) knien|^knien$|knien (?:kann|konnen|mochte|will|nach)|garten\\w*|beten"),
+      kneel: words("hinknien|(?:wieder|zu|nicht|mehr|beim|kann|konnen|konnte|konnten) knien|^knien$|knien (?:kann|konnen|konnte|konnten|mochte|will|nach)|garten\\w*|beten"),
       pain: words("\\w*schmerz\\w*|(?:tut|tun) (?:\\w+ )?weh|weh(?:tut| tut)"),
       night: words("schlaf(?!f)\\w*|durchschlaf\\w*|nachts?|nachte"),
       wash: words("(?:mich|sich) waschen|dusch\\w*|badewanne"),

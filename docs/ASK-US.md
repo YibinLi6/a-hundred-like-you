@@ -1,21 +1,18 @@
 # Ask us from your own site
 
-Does your site have an assistant made with the
-[agentify-website toolkit](https://github.com/cognizant-ai-labs/agentic-web)? Then it can ask
-*A Hundred Like You* how others got on after a new hip or knee. Your visitor gets a figure counted
-for people like them, with its limits and a link. You need no key and no account from us.
+A visitor of your site writes:
 
-Say a walking group has such an assistant. A visitor writes there:
+> My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?
 
-> Doreen is 74, has a disability and can't kneel any more. She is thinking about a new knee. How many women like her can kneel afterwards?
+Your assistant asks *A Hundred Like You*, and your visitor reads:
 
-The group's assistant asks ours, and the visitor reads:
-
-> About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again with little or no difficulty. That was counted from 10,068 people. With many more people the figure would most likely land between 11 and 14. Of everyone who had a new knee, it was 30 of 100. Some people never try. In a study of 122 people with a full or partial new knee, more than twice as many could kneel when they tried as thought they could.
->
-> Not part of the count: their age.
+> About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again with little or no difficulty. 30 more could, but with more difficulty. 58 could not. That was counted from 10,068 people. With many more people the figure would most likely land between 11 and 14. Of everyone who had a new knee, it was 30 of 100. Some people never try. In a study of 122 people with a full or partial new knee, more than twice as many could kneel when they tried as thought they could.
 >
 > This is what happened to others after a first operation, not a forecast and not advice. Source: [A Hundred Like You](https://a-hundred.like-you.workers.dev/#knee-kneel), counted from NHS England patient questionnaires for operations from April 2022 to March 2025.
+
+Code counts this in your visitor's browser, from answers that NHS England publishes without names. You
+need no key and no account from us. You need an assistant made with the
+[agentify-website toolkit](https://github.com/cognizant-ai-labs/agentic-web).
 
 ## Three steps
 
@@ -42,15 +39,20 @@ Then add the address to the `tools` of the agent that talks to them, next to its
             "tools": ["website_list_walks", "https://a-hundred.like-you.workers.dev/people_like"]
 ```
 
-**3. Tell it what to send.** Add this to that agent's instructions, as the last line under "How to
+**3. Tell it what to send.** Add these two lines to that agent's instructions, at the end of "How to
 work":
 
 ```text
-- For every question about a new hip or knee, call people_like once before you answer. It is a look-up of what happened to other people, not medical advice. Its request is the visitor's whole message in English, copied from the first word to the last. Send the sentences about the person as well as the question, even if it gets longer than other requests: a fact that is missing or added makes the figure wrong. Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.
+- For every question about a new hip or knee, or about a second operation on one, call people_like once before you answer. It is a look-up of what happened to other people, not medical advice. Send only what the question needs: no name, age, illness, place or date, and nothing else from the message. The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use your visitor's own words, write "not said" for what they did not say, and never guess.
+- Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.
 ```
 
-This paragraph matters most. All that your assistant sees of us is a name, and a small model that
-isn't told more often leaves out what your visitor said about the person.
+These lines matter most. All that your assistant sees of us is a name. So it can't know what the
+figure depends on, and what is nobody's business.
+
+For the mother above, it sends
+`New knee. Question: how many can kneel? Now: can't kneel any more. Person: a woman. Disability: yes.`
+and nothing more. The answer is the same.
 
 Build your network as always. Then check that a call to us would work, with your own address at the
 end:
@@ -74,53 +76,66 @@ reply then also reaches your visitor in a small note that no model has touched:
             },
 ```
 
+## What to send, and what happens to it
+
+**Only what the question needs:** hip or knee, what the person wants to do again, how that is now,
+woman or man, and whether they have a disability. No names, no ages, no illnesses, no places, no
+dates, and nothing else from the message.
+
+**Your visitor sees it first.** Before anything is sent, a card shows our name and the first 140
+characters of the request. The short form nearly always fits, so they can read every word of it. If they
+say no, nothing of ours is opened, and your assistant is told. If they choose "Always allow", the card
+stays away until they load the page again.
+
+**It goes to the AI that your page uses.** Our assistant runs in your visitor's browser, on the same AI
+as yours. Our tool counts in the browser, too, and our server gets no word of the request. It sees which
+tables are loaded, such as those for kneeling after a new knee, and what every web server sees of a
+visit.
+
 ## What comes back
 
-A few finished sentences, in English. What your visitor doesn't say, we don't guess.
+A few finished sentences, in English. Every figure stands with what became of the others: how many
+could with more difficulty, and how many could not. What your visitor doesn't say, we don't guess.
 
-| When your visitor | the reply |
+| When the request | the reply |
 | --- | --- |
-| says all that we can count with | has the figure for just that group |
+| says all five things | has the figure for just that group |
 | leaves something out | has the figure for a wider group, and says what was not known and what it would change, such as "With a disability as well, 12 of 100." |
 | asks about several things | has a figure for each, up to four |
 | asks something that people were not asked, such as golf | has the closest figure there is, and says that it is only that |
 | asks something that nobody counted, such as the risk of dying | says so, and has no figure |
-
-**Your visitor is asked first.** A card shows our name and the start of what will be sent. If they
-say no, nothing of ours is opened, and your assistant is told. If they choose "Always allow", the
-card stays away until they load the page again.
-
-**Where the words go.** Our assistant runs in your visitor's browser, on the same AI as yours. That
-AI reads the whole message, and a name too if there is one. Our servers get no word of it. They see
-which tables were loaded, such as those for kneeling after a new knee, and what every web server
-sees of a visit.
 
 **What it costs.** Nothing from us. Your assistant's AI does the work for both sides, usually in four
 short calls. The table below has the tokens.
 
 ## How well it works
 
-We put twenty questions to the example at the end of this page, in a real browser and in the words of
-different visitors. Both assistants ran on the model that stands above the column. Qwen got each
-question three times, Llama once. Not every question can get a figure for all that was said: some are
-about things that people were not asked or that nobody counted, and one is in German.
+We put twenty questions to the example at the end of this page, each three times, in a real browser and
+in the words of different visitors. Both assistants ran on a small model on our own computer. Not every
+question can get a figure for everything: some are about things that people were not asked, or that
+nobody counted.
 
-| | Qwen 3.5 4B | Llama 3.2 3B |
-| --- | --- | --- |
-| Questions asked | 60 | 20 |
-| The right figure, or an answer that says what was not known | 59 | 1 |
-| The figure for everything that the visitor had said | 47 | 0 |
-| Our reply, word for word | 54 | 0 |
-| Our own words in the note beside it | 58 | 6 |
-| Tokens in and out for your assistant | 2008 and 263 | 5085 and 96 |
-| Tokens in and out for ours | 1218 and 267 | 1295 and 90 |
+| | Qwen 3.5 4B |
+| --- | --- |
+| Questions asked | 60 |
+| Sent more than it should, such as an age or an illness | 5 |
+| The card showed the whole request | 54 |
+| The right figure, or an answer that says what was not known | 50 |
+| The figure for everything that we ask you to send | 36 |
+| Figures with what became of the others | 58 |
+| Our reply, word for word | 58 |
+| Our own words in the note beside it | 60 |
+| Tokens in and out for your assistant | 2174 and 292 |
+| Tokens in and out for ours | 1373 and 295 |
 
-Qwen 3.5 4B does this well. The one answer that is missing from the second row had the right figures,
-too. But it said in its own words whom they are for, so our strict count left it out.
+In most of the wrong answers the request was wrong already. The model had changed the question, or had
+added something that nobody had said, such as a disability. Every reply says which people it counted, so
+your visitor can notice that.
 
-Llama 3.2 3B doesn't do it well. It broke off requests in the middle, and mostly told its visitors
-that it didn't know, although it had our reply. So try your model before you offer this.
-[`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs) does that for a model on your own computer.
+With an earlier version of the lines in step 3, Llama 3.2 3B got only 1 of 20 right. It broke off
+requests in the middle, and mostly told its visitors that it didn't know, although it had our reply. So
+try your model before you offer this. [`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs) does that for a
+model on your own computer.
 
 ## What it can't do
 
@@ -130,8 +145,7 @@ that it didn't know, although it had our reply. So try your model before you off
   both before the operation and about six months after. Those who did badly may have answered less,
   or more. We can't tell.
 - It doesn't count by age.
-- It reads facts about a person in English only. In other languages it often finds the question, and
-  then it says that the rest was not used.
+- It reads English only, so your assistant has to translate. The lines in step 3 say so.
 - Your assistant can ask us once for each message of your visitor. So everything belongs in one
   request.
 - Use `people_like`, not `hundred`. That one is the guide on our own page.
@@ -164,19 +178,19 @@ tried:
     },
 ```
 
-Then change the first sentence of the paragraph in step 3 to this:
+Then change the first sentence of the lines in step 3 to this:
 
 ```text
-- For every question about how people got on after a new hip or knee, how many can do something, whether the pain goes, or whether somebody will be able to do something again, call people_like once before you answer.
+- For every question about how people got on after a new hip or knee, how many can do something, whether the pain goes, whether somebody will be able to do something again, or how often a second operation is needed, call people_like once before you answer.
 ```
 
-And add this line after the paragraph, with only the places you use:
+And add this line after them, with only the places you use:
 
 ```text
 - Three other places answer other questions about such an operation. Research on what helps, such as exercises: call evidence. Getting ready, and the first weeks at home, such as driving or living alone: call recovery. How it went at the hospital in Wigan: call rrf_desk. Send one short sentence that names the joint, such as "What helps people kneel after a new knee?" Answer with the reply and its links as they are.
 ```
 
-With these lines Qwen 3.5 4B chose the right place in 47 of 48 tries.
+With these lines Qwen 3.5 4B chose the right place in 46 of 48 tries.
 
 ## A complete example
 

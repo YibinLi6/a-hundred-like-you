@@ -14,4 +14,8 @@ const resized = new ResizeObserver((entries) => {
 const near = new IntersectionObserver((entries) => {
   for (const { isIntersecting, target } of entries) isIntersecting ? resized.observe(target) : resized.unobserve(target);
 }, { rootMargin: "800px" });
-for (const line of document.querySelectorAll(".hundred")) near.observe(line);
+
+/** Draws a line as soon as it is near the screen. */
+export const watch = (line) => near.observe(line);
+
+document.querySelectorAll(".hundred").forEach(watch);

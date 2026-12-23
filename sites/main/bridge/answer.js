@@ -1,10 +1,11 @@
 // From a request in plain words to what we say: which joint, which questions, what is known about
 // the person, and the count for it.
 
+import { factsIn, saysAge } from "../agents/facts.js";
 import { languageOf } from "../agents/language.js";
 import { askedIn } from "./asked.js";
-import { factsIn, saysAge } from "./facts.js";
-import { sayRead, without } from "./reply.js";
+import { unfold } from "./form.js";
+import { forDesk, sayRead, without } from "./reply.js";
 
 const JOINTS = ["knee", "hip"];
 /** So many still came through two small models whole. More would be too long to read, too. */
@@ -12,19 +13,23 @@ const MOST_FIGURES = 4;
 const DYING = /\b(?:die|dies|died|dying|deaths?|fatal|mortality|surviv\w*)\b/i;
 const OPERATION = /\b(?:operat\w*|ops?|surger(?:y|ies)|replac\w*|joints?)\b/i;
 const ELSEWHERE = /\b(?:shoulders?|elbows?|ankles?|wrists?|spine|spinal|strokes?|heart attacks?|bypass|cancer|chemo\w*|cataracts?|hernia|amputat\w*|transplants?)\b/i;
+/** "After a new hip or knee" is about both. */
+const BOTH = /\b(?:hip|knee)s? (?:or|and) (?:an? )?(?:new )?(?:hip|knee)s?\b/i;
 const ONLY = "Only first operations on a hip or a knee are counted here.";
 
 /**
  * Answers a request from another site's agent.
  *
- * :param request: what it asks, in plain words
+ * :param asked: what it asks, in plain words or in the short form of docs/ASK-US.md
  * :param count: an open Count
  * :param words: Words for the same catalogue
  * :param site: the address of the main page
  * :return: what there is to say, for inFull and inShort in reply.js
  */
-export async function answerRequest(request, { count, words, site }) {
-  const joint = words.jointIn(request);
+export async function answerRequest(asked, { count, words, site }) {
+  const request = unfold(asked);
+  const both = BOTH.test(request);
+  const joint = both ? null : words.jointIn(request);
   if (!joint && ELSEWHERE.test(request)) return without({ sentences: [ONLY], link: site });
 
   const unread = (languageOf(request)?.code ?? "en") !== "en";
@@ -32,28 +37,43 @@ export async function answerRequest(request, { count, words, site }) {
   if (!ids.length && DYING.test(request)) {
     return without({ sentences: ["Nobody counted here how many people die.", "A surgeon can say what the risk is for one person."], link: site });
   }
-  const named = joint || OPERATION.test(request);
+  const named = joint || both || OPERATION.test(request);
   if (!named && !ids.length) return without({ sentences: [ONLY, "Ask, for example, how many people could climb the stairs after a new hip."], link: site });
 
   // Without a goal there is still something true to say: how it went overall.
   const chosen = ids.length ? ids : (joint ? [joint] : JOINTS).map((one) => `${one}-better`);
-  const read = await Promise.all(chosen.slice(0, MOST_FIGURES).map(async (id) => {
-    await count.table(id);
+  const read = await Promise.all(chosen.slice(0, MOST_FIGURES).map((id) => {
     const question = words.byId.get(id);
-    const { facts, unclear } = unread ? { facts: {}, unclear: [] } : factsIn(request, question, words);
-    const ask = (about) => count.answer(id, Object.fromEntries(Object.entries(about).filter(([trait]) => question.traits.includes(trait))));
-    return { question, facts, unclear, ask, answer: ask(facts), isClosest: closest.includes(id) };
+    return readFor(question, unread ? {} : factsIn(request, question, words), count, closest.includes(id));
   }));
   return sayRead({
     read,
     intro: named ? "" : ONLY,
-    missing: [...(joint ? [] : ["joint"]), ...(ids.length ? [] : ["goal"]), ...(beside ? ["question"] : [])],
+    missing: [...(joint || both ? [] : ["joint"]), ...(ids.length ? [] : ["goal"]), ...(beside ? ["question"] : [])],
     others: !unread && saysAge(request) ? ["age"] : [],
     unread,
     isMixed,
     isCut: chosen.length > MOST_FIGURES,
     link: read.length === 1 ? `${site}#${chosen[0]}` : site,
   });
+}
+
+/**
+ * Answers one of our own desks, which asks in one of the sentences of count/ask.js.
+ *
+ * :param question: what it asks about, from the catalogue
+ * :param facts: about whom
+ */
+export async function answerDesk({ question, facts }, { count, site }) {
+  const read = await readFor(question, { facts }, count);
+  return forDesk(sayRead({ read: [read], link: `${site}#${question.id}` }), read);
+}
+
+/** One entry of the list that sayRead takes. */
+async function readFor(question, { facts = {}, unclear = [] }, count, isClosest = false) {
+  await count.table(question.id);
+  const ask = (about) => count.answer(question.id, Object.fromEntries(Object.entries(about).filter(([trait]) => question.traits.includes(trait))));
+  return { question, facts, unclear, ask, answer: ask(facts), isClosest };
 }
 
 /**

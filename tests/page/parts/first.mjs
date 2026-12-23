@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
-import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { boxes, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
 
 const FIRST = "Before you say yes, meet a hundred people like you.";
@@ -15,6 +15,19 @@ function holdBack(file) {
   const late = new Promise((resolve) => { letGo = resolve; });
   return { letGo, before: (page) => page.route(file, async (route) => { await late; await route.continue(); }) };
 }
+
+/** Gives the page peopleBehind({ left, top, width, height }): how much of that part of the window people cover, 0 to 1. */
+const watchPeople = (page) => page.addInitScript(() => {
+  window.peopleBehind = (part) => {
+    const people = document.querySelector("#stage canvas"), all = people.getBoundingClientRect(), dots = people.width / all.width;
+    const copy = new OffscreenCanvas(Math.round(part.width * dots), Math.round(part.height * dots)).getContext("2d");
+    copy.drawImage(people, Math.round((all.left - part.left) * dots), Math.round((all.top - part.top) * dots));
+    const { data } = copy.getImageData(0, 0, copy.canvas.width, copy.canvas.height);
+    let theirs = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] && (data[i] !== 0xF9 || data[i + 1] !== 0xC2 || data[i + 2] !== 0x2E)) theirs += 1; // not the yellow ground
+    return theirs / (data.length / 4);
+  };
+});
 
 export function first(world) {
   test("the first screen is light and nothing on it jumps", async (t) => {
@@ -81,11 +94,67 @@ export function first(world) {
     await scene(page, "answer");
   });
 
-  test("an example is sent like words of the visitor's own", async (t) => {
+  test("every example goes out letter by letter as it stands there, and is understood", async (t) => {
+    for (const [i, question] of ["knee-kneel", "hip-socks", "knee-stairs"].entries()) {
+      const page = await openPage(t, world.sites);
+      const example = page.locator("#arrive [data-example]").nth(i), words = await example.textContent();
+      await example.click();
+      await scene(page, "heard");
+      assert.ok(world.sites.model.askedAbout(words).length > 0, words);
+      const [goal] = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.goals);
+      assert.equal(goal.question, question, words);
+      assert.ok(words.includes(goal.quote), goal.quote);
+    }
+  });
+
+  test("who made this page is one tap away, at its end", async (t) => {
     const page = await openPage(t, world.sites);
-    await page.getByRole("button", { name: "Mum can't get her socks on" }).click();
+    await page.getByRole("link", { name: "Who made it?" }).click();
+    await page.waitForFunction(() => {
+      const { top, bottom } = document.getElementById("end-title").getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight;
+    });
+    assert.equal(await titleOf(page), FIRST);
+  });
+
+  test("the hundred leave a place for the question among them, and the next part begins in sight", async (t) => {
+    const page = await openPage(t, world.sites, { before: watchPeople });
+    for (const [width, height, laptop = true] of [[1024, 768, false], [1280, 720, false], [1366, 768], [1440, 760], [1440, 900], [1512, 860], [1920, 950], [2560, 1300]]) {
+      const where = `at ${width} by ${height}`;
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(250);
+      const [question] = await boxes(page, "#ask"), [next] = await boxes(page, "#how > :first-child");
+      const covered = (left, width) => page.evaluate((part) => window.peopleBehind(part), { ...question, left, width });
+      assert.equal(await covered(question.left, question.width), 0, `somebody stands behind the question ${where}`);
+      for (const beside of [question.left - 140, question.right + 40]) assert.ok(await covered(beside, 100) > .3, `nobody stands beside the question ${where}`);
+      if (laptop) assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
+    }
+  });
+
+  test("nobody stands behind the words of the next scene, not even for a moment", async (t) => {
+    // Without an AI the next scene comes at once.
+    const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }), still: false, before: watchPeople });
+    await page.evaluate(() => {
+      window.seen = [];
+      let shown = false; // whether the page on the screen is the one that a script sees
+      new MutationObserver(() => { shown = false; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+      const look = () => {
+        shown = true;
+        requestAnimationFrame(look);
+        setTimeout(() => {
+          const words = [...document.querySelectorAll("#heard h1, #heard .foot .btn")].filter((one) => one.checkVisibility());
+          if (shown && words.length) window.seen.push(Math.max(...words.map((one) => window.peopleBehind(one.getBoundingClientRect()))));
+        });
+      };
+      look();
+    });
+    // While people are still walking in, so that somebody is on the way everywhere.
+    await page.locator("#arrive [data-example]").first().click();
     await scene(page, "heard");
-    assert.ok((await textOf(page, "#heard")).includes("socks, stockings or tights?"));
+    await page.waitForTimeout(1500);
+    const seen = await page.evaluate(() => window.seen);
+    assert.ok(seen.length > 5);
+    assert.equal(Math.max(...seen), 0, `covered, frame by frame: ${seen.map((share) => share.toFixed(2))}`);
   });
 
   test("somebody who taps before the page is whole hears why nothing happens yet", async (t) => {

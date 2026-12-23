@@ -30,6 +30,8 @@ export const GUIDE_WORDS = {
   loading: "One moment. The guide is still loading",
   /** What each agent or page action does, by its name, while it does it. */
   doing: { guide: "The guide is reading what you wrote" },
+  /** Once somebody has brought something, and the one who sent them says it in words. */
+  writing: (who) => `${who} is writing its answer`,
   /** While another site answers. */
   asking: (site, request) => `Asking ${site.replace(/^The /, "the ")}: ${request.charAt(0).toLowerCase()}${request.slice(1)}`,
   declined: "You said no, so nothing was sent",
@@ -50,9 +52,11 @@ const NARROW = 560;
  * waysOn   (turn) => buttons that help on when the AI did not answer, or null
  * onTurn   (turn, text) => hears of every finished turn, with what agents.send returned
  * head     an element of the site's own that always stands at the top of the bar
+ * asks     another one, for a question of the guide's. As long as it is not hidden it stands in place of
+ *          the message box, unless the guide is saying something or somebody is writing
  * ready    a promise that settles when the agents have loaded. What is sent before that waits for it
  */
-export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, ready = null }) {
+export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, asks = null, ready = null }) {
   const say = { ...GUIDE_WORDS, ...words, who: { ...GUIDE_WORDS.who, ...words.who }, doing: { ...GUIDE_WORDS.doing, ...words.doing } };
   const id = element.id || "guide";
 
@@ -71,7 +75,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const spoken = el("div", { class: "ears", role: "log", "aria-label": say.who.guide });
   element.classList.add("guide", "floor");
   element.tabIndex = -1; // see keepFocus
-  fill(element, head, caption, form, spoken);
+  asks?.classList.add("guide-asks");
+  fill(element, head, caption, form, asks, spoken);
   countOnce(element);
 
   // --- What stands there --------------------------------------------------------------------------
@@ -150,25 +155,33 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   // The page keeps this much room free at its foot. When the width changes, the words fall differently.
   let wide = 0;
-  new ResizeObserver(() => {
+  new ResizeObserver(() => requestAnimationFrame(() => {
     document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
     box.placeholder = wide < NARROW ? say.boxNarrow : say.box;
     if (!line.hidden && shown.length) fit();
-  }).observe(element);
+  })).observe(element);
 
   // --- What the agents do -------------------------------------------------------------------------
 
-  agents.on("step", ({ agent, action, state }) => {
+  const atWork = new Map(); // who is at it just now, by the id of their step: what they are doing
+  agents.on("step", ({ id, agent, action, state }) => {
     const text = say.doing[action ?? agent];
-    if (state === "working" && agents.busy && text) working(text);
+    if (state === "working" && agents.busy && text) {
+      atWork.set(id, text);
+      working(text);
+    } else if (state !== "working" && atWork.delete(id) && atWork.size > 0 && !doing.hidden) {
+      // What they brought may be on the page by now, so nobody is still looking for it.
+      working(atWork.size === 1 ? say.writing(say.who.guide) : [...atWork.values()].at(-1));
+    }
   });
   // This stands ready behind the question whether it may go out.
-  agents.on("ask-partner", ({ site, request }) => working(say.asking(site.name, request)));
+  agents.on("ask-partner", ({ site, request }) => { if (!allowed) working(say.asking(site.name, request)); });
   agents.on("partner-reply", ({ declined }) => { if (declined) working(say.declined); });
   agents.on("change", ({ busy }) => {
     if (busy === undefined) return;
+    atWork.clear();
     element.classList.toggle("busy", busy);
     button.textContent = busy ? say.stop : say.send;
   });
@@ -182,7 +195,12 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   let loading = ready, held = null; // the message that waits for the agents
   ready?.finally(() => { loading = held = null; });
 
-  /** Sends the words to the guide. Returns what agents.send returned. */
+  let allowed = false; // true while something is on its way that the visitor has read before
+
+  /**
+   * Sends the words to the guide. Returns what agents.send returned. `with` sends something else than
+   * the words, and then `saying` tells who is at work on it.
+   */
   function send(text, options) {
     if (!loading) return sendNow(text, options);
     working(say.loading);
@@ -190,12 +208,14 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     return held;
   }
 
-  async function sendNow(text, { with: sendWith = (words, options) => agents.send(words, options) } = {}) {
-    if (!agents.busy && agents.mode !== "none") working(say.doing.guide);
+  async function sendNow(text, { with: sendWith = (words, options) => agents.send(words, options), saying = "" } = {}) {
+    if (!agents.busy && agents.mode !== "none") working(saying || say.doing.guide);
+    allowed = Boolean(saying);
     const turn = await sendWith(text, { onCaption: (parts) => show(parts) });
+    allowed = false;
     if (turn.stopped) hush();
     else if (turn.error) {
-      const again = PASSING.has(turn.error.code) && el("button", { class: "btn small", type: "button", onClick: () => send(text, { with: sendWith }) }, say.again);
+      const again = PASSING.has(turn.error.code) && el("button", { class: "btn small", type: "button", onClick: () => send(text, { with: sendWith, saying }) }, say.again);
       show(turn.parts, { ways: [again, waysOn(turn)] });
       // Nothing came of it, so the words go back into the box, to be changed and sent again.
       if (!again && !turn.ok && !turn.byWords && !box.value) {
@@ -262,6 +282,10 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     say(text, options) {
       agents.note(text);
       show([{ type: "text", text }], options);
+    },
+    /** A line for a screen reader only. */
+    read(text) {
+      spoken.append(el("p", {}, text));
     },
     box(visible) {
       form.hidden = !visible;

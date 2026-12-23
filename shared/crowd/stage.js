@@ -6,8 +6,9 @@ import { loose, rows } from "./layout.js";
 import { SCENES, sceneOf } from "./scenes.js";
 
 export const COUNT = 100;
-const FRONT = 1e4; // people who are counted are always painted after the others
+const FRONT = 1e4, MIDDLE = 5e3; // the counted are always painted last, those in the middle after the others
 const FLIGHT = 5; // steps in a flight, windows in a bus
+const APART = 0.2; // so far behind their place the middle group stands, in heights of a person: a strip of ground sets off the counted ones
 
 const choose = (list, who, i) => list[Math.floor(who.temper * 89 + i) % list.length];
 
@@ -22,67 +23,76 @@ const about = (who) => stance(who.habit, who.left ? "left" : "right");
 const WAVING = [80, 87, 96], TALKING = [3, 9, 16, 24, 33, 41, 52, 60, 71, 84], DOG = 20;
 function arriving(people, box, cols, seed) {
   const places = loose(box, cols, seed), line = places.map((_, i) => i).sort((a, b) => places[a].row - places[b].row || places[a].col - places[b].col);
-  const goals = places.map((place, i) => ({ ...place, z: place.y, tone: 1, ...about(people[i]) }));
+  const beyond = ({ x }) => x > box.gap?.from; // to the right of a gap
+  // Where they leave a gap for somebody, they turn towards it.
+  const goals = places.map((place, i) => ({ ...place, z: place.y, tone: 1, ...(box.gap ? stance(people[i].habit, beyond(place) ? "left" : "right") : about(people[i])) }));
   for (const at of WAVING) Object.assign(goals[line[at]], stance("wave"));
   for (const at of TALKING) {
     const [a, b] = [goals[line[at]], goals[line[at + 1]]];
-    if (a.row === b.row) { Object.assign(a, stance("chat")); Object.assign(b, stance(people[line[at + 1]].temper < 0.5 ? "listen" : "chat", "left")); }
+    if (a.row === b.row && b.x - a.x < a.k * 100) { Object.assign(a, stance("chat")); Object.assign(b, stance(people[line[at + 1]].temper < 0.5 ? "listen" : "chat", "left")); }
   }
   const walker = goals[line[DOG]];
-  Object.assign(walker, stance("dog", "left"), { z: walker.z + 99 }); // the dog must not get lost behind legs
-  return goals;
+  Object.assign(walker, stance("dog", beyond(walker) ? "right" : "left"), { z: walker.z + 99 }); // the dog must not get lost behind legs, nor stand in the gap
+  return Object.assign(goals, { cols });
 }
 
-/** Steps for the counted: they walk to the left, down for a knee and up for a hip. */
-function onStairs(place, goal, down, counted, wide) {
+/** Steps for those who take the stairs: they walk to the left, down for a knee and up for a hip. A flight that begins with one of the middle group is faint. */
+function onStairs(place, goal, down, { does, bright }, wide) {
   const c = place.col % FLIGHT, tread = down ? (c + 1) * RISE : (FLIGHT - 1 - c) * RISE, w = (wide * 0.94) / place.k;
-  const foot = counted && down ? tread - RISE : tread; // the foot in front is already a step below
+  const foot = does && down ? tread - RISE : tread; // the foot in front is already a step below
   goal.x = place.at.x + (2 - c) * wide * 0.06;
   goal.y = place.at.y - foot * place.k;
-  goal.under = { name: "steps", x: goal.x, y: place.at.y, z: goal.z, k: goal.k, pose: goal.pose, row: { w, top: tread, rise: down ? -RISE : RISE, landing: !down && c === 0 } };
-  if (counted) goal.hold = { ...goal.hold, behind: null };
+  goal.under = { name: "steps", x: goal.x, y: place.at.y, z: goal.z, k: goal.k, pose: goal.pose, tone: bright ? 1 : 0, row: { w, top: tread, rise: down ? -RISE : RISE, landing: !down && c === 0 } };
+  if (does) goal.hold = { ...goal.hold, behind: null };
 }
 
-/** Buses of five windows. The last one is as long as it needs to be. */
-function onBus(place, goal, i, front, wide) {
-  const c = place.col % FLIGHT, last = c === FLIGHT - 1 || i === front - 1 || place.col === place.cols - 1;
+/** Buses of five windows. The first and the last one of a group, who sit in the places `from` to `to`, are as long as they need to be. */
+function onBus(place, goal, i, [from, to], wide) {
+  const c = place.col % FLIGHT, first = c === 0 || i === from, last = c === FLIGHT - 1 || i === to || place.col === place.cols - 1;
   goal.x = place.at.x + (2 - c) * wide * 0.09 - wide * 0.05;
   goal.y = place.at.y;
-  goal.hold = { ...goal.hold, row: { w: (wide * 0.91) / place.k, first: c === 0, last } };
+  goal.hold = { ...goal.hold, row: { w: (wide * 0.91) / place.k, first, last } };
   goal.joined = true;
 }
 
 /**
  * What a hundred `people` should be doing, and where. `mode` is "arrive" (a loose crowd), "ask"
- * (`share` of them known by their colours), "show" (the first `front` do it, the others don't) or
- * "among" (the first `front` step forward). `order` says who becomes known first.
+ * (`share` of them known by their colours), "show" (the first `front` do it, the next `partly` do it
+ * with more trouble, the others don't) or "among" (the first `front` step forward). `order` says who
+ * becomes known first. Of people who arrive the result also says in how many files they stand, `cols`:
+ * whoever gets the same number again has a short way.
  */
-export function arrange({ name, joint = "knee", question, mode, share = 1, front = 0 }, people, order, box, seed) {
+export function arrange({ name, joint = "knee", question, mode, share = 1, front = 0, partly = 0, cols: files }, people, order, box, seed) {
   const scene = sceneOf(name, question), margin = Math.min(40, box.w * 0.03), inner = { x: box.x + margin, y: box.y, w: box.w - 2 * margin, h: box.h };
-  if (mode === "arrive") return arriving(people, box, rows(inner).cols, seed);
+  if (mode === "arrive") return arriving(people, box, files ?? rows(inner).cols, seed);
   const known = Math.round(share * COUNT), rank = new Map(order.map((i, n) => [i, n]));
   const places = rows(inner, { gap: mode === "among" ? 0.16 : 0, split: front, need: scene.room, reach: scene.reach, over: margin * 0.8, above: scene.above, seed }), { wide, step, cols } = places;
-  const can = scene.can[joint] ?? scene.can, cannot = scene.cannot[joint] ?? scene.cannot;
+  const can = scene.can[joint] ?? scene.can, some = scene.partly[joint] ?? scene.partly, cannot = scene.cannot[joint] ?? scene.cannot;
+  const showing = mode === "show", doing = showing ? front + partly : 0;
   return places.map((place, i) => {
     place.cols = cols;
-    const who = people[i], ahead = i < front, showing = mode === "show", counted = showing && ahead;
+    const who = people[i], ahead = i < front, counted = showing && ahead, does = i < doing, middle = does && !counted;
+    const begins = i - (place.col % FLIGHT), climbs = name === "stairs" && begins < doing; // on the stairs a whole flight belongs to whoever stands at its foot
+    const last = place.row === places.rows - 1; // there is no room behind them
+    if (!last && (climbs ? begins >= front : middle)) { place.y -= APART * 100 * place.k; place.at.y -= APART * 100 * place.k; }
     const alone = scene.pairs && place.col % 2 === 0 && (place.col === cols - 1 || i === front - 1); // no partner left
-    const back = counted && step > 0 && (scene.pairs ? place.col >> 1 : place.col) % 2; // half a row behind the neighbours
-    let pose = showing ? (counted && alone ? "danceAlone" : choose(counted ? can : cannot, who, i)) : "about";
+    const back = does && step > 0 && (scene.pairs ? place.col >> 1 : place.col) % 2; // half a row behind the neighbours
+    let pose = showing ? (counted && alone ? "danceAlone" : choose(counted ? can : middle ? some : cannot, who, i)) : "about";
     if ((back || place.col === cols - 1) && POSES[pose]?.clear) pose = can.find((name) => !POSES[name].clear);
     const pair = scene.pairs && place.col % 2, goal = { x: place.x, y: place.y, k: place.k, row: place.row, col: place.col };
     goal.tone = (mode === "ask" ? rank.get(i) < known : ahead) ? 1 : 0;
-    Object.assign(goal, pose === "about" ? about(who) : stance(pose, (counted && name === "stairs") || pair || (showing && !counted && who.left) ? "left" : "right"));
-    if (counted) {
+    goal.pale = middle ? 1 : 0;
+    Object.assign(goal, pose === "about" ? about(who) : stance(pose, (does && name === "stairs") || pair || (showing && !does && who.left) ? "left" : "right"));
+    if (does) {
       goal.x += goal.shift * place.k;
       // Partners dance at arm's length, however wide the places are.
       if (scene.pairs) goal.x += ((wide - 37 * place.k) / 2) * (pair ? -1 : 1);
-      if (step) goal.y = place.at.y - (back ? step : 0);
+      if (step) goal.y = place.at.y - (back ? step * (middle && last ? 0.85 : 1) : 0);
     }
-    goal.z = goal.y + (ahead ? FRONT + place.col * (scene.can.includes?.("sleep") ? 0.01 : -0.01) : 0);
-    if (showing && name === "stairs" && i - (place.col % FLIGHT) < front) onStairs(place, goal, joint === "knee", counted, wide);
-    if (counted && scene.joined) onBus(place, goal, i, front, wide);
-    if (showing && name === "bus" && i === front) goal.hold = { ...goal.hold, behind: "busStop" };
+    goal.z = goal.y + (ahead || middle ? (ahead ? FRONT : MIDDLE) + place.col * (scene.can.includes?.("sleep") ? 0.01 : -0.01) : 0);
+    if (climbs) onStairs(place, goal, joint === "knee", { does, bright: begins < front }, wide);
+    if (does && scene.joined) onBus(place, goal, i, counted ? [0, front - 1] : [front, doing - 1], wide);
+    if (showing && name === "bus" && i === doing) goal.hold = { ...goal.hold, behind: "busStop" };
     return goal;
   });
 }

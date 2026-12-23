@@ -1,25 +1,51 @@
-/* 4. The answer: the number is the largest thing on the screen. */
+/* 4. The answer: the number is the largest thing on the screen, then come the people, then the words. */
 
-.answer .first { grid-template: "result sides" auto "result info" auto "next info" auto "stand stand" minmax(18.75rem, 1fr) / minmax(0, 1fr) 25rem; column-gap: 2rem; padding-top: .5rem; }
+.answer .first { position: relative; grid-template: "result sides" auto "result info" auto "go info" auto "stand stand" minmax(18.75rem, 1fr) / minmax(0, 1fr) 25rem; column-gap: 2rem; padding-top: .5rem; --gap: 2.125rem; }
 .look { display: contents; } /* what belongs to the first look. In some windows it has a grid of its own */
-.result { grid-area: result; display: flex; align-items: flex-end; align-self: start; gap: 2.125rem; margin-bottom: var(--spare, 0); letter-spacing: 0; text-wrap: initial; }
+.answer .first:has(.sides[hidden]) { grid-template-areas: "result info" "result info" "go info" "stand stand"; }
+.result { grid-area: result; display: flex; align-items: flex-end; align-self: start; gap: var(--gap); margin-bottom: var(--spare, 0); letter-spacing: 0; text-wrap: initial; }
 .figure { flex: none; }
 .than { display: block; margin-bottom: 1rem; }
 .than:empty { display: none; }
 /* "of 100 people like you" stays on one line, also next to the widest number. */
 .sentence { flex: 1; min-width: 0; container-type: inline-size; }
-.sentence .t-say { display: block; font-size: min(calc(var(--t-say) * .93), 9.9cqi); white-space: nowrap; }
-.rest { display: block; max-width: 16em; margin: .5rem 0 -.2rem; font: 560 2.5rem/1.06 var(--display); letter-spacing: -.02em; text-wrap: pretty; }
+.sentence .t-say { display: block; font-size: min(calc(var(--t-say) * .93), calc(97cqi / var(--wide, 9.8))); white-space: nowrap; }
+.rest { display: block; max-width: 17.5em; margin-top: .4rem; font: 560 2rem/1.1 var(--display); letter-spacing: -.015em; text-wrap: pretty; }
+/* What became of everybody else, each group on a line of its own. */
+.others { display: block; margin-top: .6rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
+.others > span { display: block; text-wrap: pretty; }
 /* What somebody could lose who can do it now. As large as what the others could win. */
 .still { display: block; margin-top: .7rem; padding: .55rem .9rem .7rem; background: var(--ink); color: var(--ground); font: 600 1.75rem/1.14 var(--display); letter-spacing: -.012em; text-wrap: balance; }
 .still:empty { display: none; }
-.result:has(.still:not(:empty)) .rest { max-width: none; font-size: 1.75rem; line-height: 1.1; }
+.loss .rest { max-width: none; font-size: 1.75rem; line-height: 1.1; }
+/* With the width for it, it stands beside what the others could win. */
+@media (min-width: 60.01rem) {
+  .loss .sentence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .loss :is(.t-say, .rest) { grid-column: 1 / -1; }
+  .still { align-self: end; font-size: 1.5rem; }
+}
+@media (min-width: 78.01rem) { .wordy .rest { font-size: 1.75rem; } .wordy .others { font-size: 1.375rem; } }
 .sides { grid-area: sides; padding-top: .5rem; }
+.close { text-wrap: balance; }
 .sides .switch { grid-auto-flow: column; }
 /* Two figures side by side. One in words, "more than 99", goes below its name. */
 .sides .switch button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .5rem; padding: .8rem .875rem .9rem; font-size: 1.4375rem; white-space: nowrap; }
+/* The next step stands below the number, and one line about the pain below the sentence. */
+.go { grid-area: go; display: flex; flex-flow: row-reverse; align-items: center; justify-content: flex-end; align-self: end; padding-top: 1.25rem; }
+.answer .next { grid-area: next; min-width: min(calc(var(--figure, 0px) + var(--gap)), 100% - 31rem); padding-inline-end: 1.75rem; }
+/* A label of two lines is no higher than one of one line, or people would lose that room. */
+.next .btn { display: inline-flex; align-items: center; max-width: 15.5rem; padding-block: .3125rem .375rem; line-height: 1.05; text-align: start; }
+.pain { grid-area: pain; }
+.pain.later { visibility: hidden; }
+.pain button { min-height: var(--touch); padding: .6rem 0 .7rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
+.pain span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.pain i { font-style: normal; }
+.pain .tight { display: none; }
+@media (hover: hover) { .pain button:hover span { text-decoration-thickness: 4px; } }
+/* How bad the visitor's own pain is: asked in the view about pain, and nowhere else. */
+.degrees { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem .85rem; }
+.degrees ~ p { font-size: var(--t-small); line-height: 1.35; }
 .info { grid-area: info; align-self: start; margin-bottom: var(--spare, 0); padding-top: 1rem; font-size: var(--t-small); line-height: 1.35; }
-.answer .next { grid-area: next; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; padding-top: 1.75rem; align-self: start; }
 .answer .stand { grid-area: stand; min-height: 0; margin: .5rem calc(-1 * var(--side)) 0; }
 /* Who was counted. What the visitor said is underlined and can be changed there. */
 .whom:focus { outline: none; }
@@ -35,24 +61,29 @@
 .tries .ballot { grid-auto-flow: row; margin-top: 1rem; }
 .tries .ballot button { min-height: var(--touch); padding: .75rem 1.1rem .85rem; font-size: 1.4375rem; }
 .tries .ballot button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
-.steps { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
-.info .words { margin-block: -.45rem; padding: .95rem 0; font: inherit; }
-/* While the desks answer, the names of the regions stand where the switch will be. */
-.meanwhile { display: none; }
-.asking .meanwhile { display: block; font: 560 var(--t-label)/1.2 var(--display); }
-.asking .switch { display: none; }
-.asking .info, .asking .next { visibility: hidden; }
+.down { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.info .words { padding: .95rem 0; font: inherit; }
+.info :not(.down) > .words { margin-block: -1rem; } /* in a sentence it does not push the lines apart */
+.info :not(.down) > .words::before { content: none; }
+/* While the desks are added up, the answer is written already, but nobody sees it yet. So everything has
+   its place, and a screen reader need not wait. */
+.adding { display: none; position: absolute; top: 0; inset-inline: var(--side); padding-top: .75rem; }
+.adding .rest { max-width: none; margin: 0 0 .9rem; }
+.asking .adding { display: block; }
+.asking .result { opacity: 0; }
+.asking .look > :not(.result, .stand), .asking .info { visibility: hidden; }
 .asking .below { display: none; }
 
 /* A laptop with a low window: less air, so that the people keep their place. */
 @media (min-width: 78.01rem) and (max-height: 50rem) {
   .answer .first { grid-template-rows: repeat(3, auto) minmax(11rem, 1fr); padding-top: 0; }
-  .rest { font-size: 2.125rem; }
+  .rest { font-size: 1.75rem; max-width: 20em; }
+  .others { margin-top: .4rem; font-size: 1.375rem; }
   .info { padding-top: .6rem; }
-  .answer .next { padding-top: 1rem; }
+  .go { padding-top: .75rem; }
 }
 @media (min-width: 78.01rem) and (max-height: 43rem) {
-  .answer .first { grid-template-areas: "result sides" "result info" "next info" "stand info"; }
+  .answer .first { grid-template-areas: "result sides" "result info" "go info" "stand info"; }
   .answer .stand { margin-inline-end: 1rem; }
 }
 
@@ -61,6 +92,7 @@
 .part { padding: 5.5rem var(--side) 0; }
 .part h2:focus { outline: none; }
 .part .t-lead { max-width: 34em; margin-top: 1rem; }
+.part h2 + .t-label { max-width: 34em; margin-top: 1rem; line-height: 1.25; }
 .ruled { margin-top: 1.5rem; }
 .ruled li { padding: 1rem 0 1.1rem; border-top: var(--line) solid var(--ink); font-size: 1.3125rem; }
 .part summary { cursor: pointer; }
@@ -70,6 +102,15 @@
 .levels li > span { padding-bottom: .9rem; }
 .levels b { padding-bottom: .55rem; font: 640 2.125rem/1 var(--display); }
 .levels .counts span { font-weight: 700; }
+.levels + .t-head { margin-top: 1.5rem; }
+/* The wider groups behind the number, each with its size and its figure. A tap shows one on the stage. */
+.groups { margin-block: .75rem 2rem; }
+#limits h3 { margin-top: 2rem; }
+#limits .t-head + p { margin-top: .75rem; font-size: 1.3125rem; }
+.groups button { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; width: 100%; min-height: var(--touch); padding: .7rem 0 .8rem; border-top: var(--line) solid var(--ink); text-align: start; font-size: 1.3125rem; line-height: 1.3; }
+.groups b { flex: none; font: 640 1.5rem/1 var(--display); }
+.groups button[aria-pressed="true"] { margin-inline: -1rem; width: calc(100% + 2rem); padding-inline: 1rem; background: var(--ink); color: var(--ground); --ring: var(--ground); }
+@media (hover: hover) { .groups button[aria-pressed="false"]:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 
 .cards { margin-top: 2rem; }
 .card { padding-bottom: 2.75rem; }
@@ -113,25 +154,33 @@
 .onward.paper-next { --ground: #FFF; --ink: #1D1B2E; }
 @media (hover: hover) { .onward button:hover span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 
-/* One column: the number, the switch, the people, and only then where the number comes from. */
+/* One column: the number and what it says, the people, and only then where the number comes from. The
+   first look ends with the switch, and the next step peeps out from behind the guide's bar, so that nobody
+   takes this for the end of the page. */
 @media (max-width: 78rem) {
-  .answer .first { grid-template: "result" auto "sides" auto "stand" minmax(15rem, 1fr) "next" auto "info" auto / minmax(0, 1fr); padding-top: .25rem; }
-  .rest { max-width: none; font-size: 2.125rem; }
-  .sides { min-height: 4.75rem; padding-top: 1rem; }
+  .answer .first { display: block; min-height: 0; padding-top: 0; --gap: 1.75rem; }
+  .look { display: grid; grid-template: "result" auto "pain" auto "stand" minmax(8.5rem, 1fr) "sides" auto "next" auto / minmax(0, 1fr); min-height: calc(100svh - var(--bar, 0px) - var(--head) + 2.6rem); }
+  .go { display: contents; }
+  .rest { max-width: none; }
+  .sides { padding-top: .5rem; }
   .sides .switch { width: fit-content; }
   .sides .switch button { justify-content: flex-start; column-gap: .4rem; padding: .85rem .8rem .95rem; font-size: 1.25rem; }
-  .answer .next { padding-top: 1.25rem; }
+  .answer .next { min-width: 0; padding: .75rem 0 0; }
 }
 /* On phones, and on tablets held upright, the words stand below the number and not beside it. */
 @media (max-width: 48rem), (max-width: 60rem) and (max-aspect-ratio: 5/4), (max-width: 70rem) and (max-height: 30rem) {
-  .result { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: .9rem 1rem; }
+  .result { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: .6rem 1rem; }
   .result .t-number { font-size: clamp(8.5rem, 26vw, 13rem); }
-  .asking .result .t-number { font-size: clamp(7rem, 22vw, 13rem); }
   .sentence { display: contents; }
   .sentence .t-say { margin-bottom: -.12em; font-size: clamp(1.75rem, 5vw, 2.75rem); white-space: normal; text-wrap: balance; }
   .rest { grid-column: 1 / -1; margin: 0; font-size: clamp(1.5rem, 3.6vw, 2.125rem); }
-  .still { grid-column: 1 / -1; margin: 0; font-size: clamp(1.4375rem, 3.6vw, 2.125rem); }
-  .result:has(.still:not(:empty)) .rest { font-size: clamp(1.4375rem, 3.6vw, 2.125rem); }
+  .others { grid-column: 1 / -1; margin: 0; font-size: clamp(1.25rem, 2.8vw, 1.5rem); }
+  .still { grid-column: 1 / -1; margin: 0; padding: .35rem .75rem .5rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); text-wrap: pretty; }
+  .loss .rest { font-size: clamp(1.4375rem, 3.6vw, 2.125rem); }
+  .loss .t-number { font-size: clamp(7.25rem, 26vw, 13rem); }
+  .pain button { padding: .45rem 0 .3rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); }
+  .answer .stand { margin-top: 0; }
+  .adding .rest { min-height: 3.3em; } /* the sum below it stays where it is, however long the region's name */
 }
 @media (max-width: 70rem) {
   .part { padding-top: 3.5rem; }
@@ -146,23 +195,23 @@
   .onward span { padding-bottom: 0; }
   .onward img { align-self: flex-end; width: 13rem; }
 }
-/* A tablet: the next step stands beside the switch. People have all the height that is left above the
-   guide's bar, and where the number comes from is below it. */
+/* A tablet: the next step stands beside the switch, and people have all the height that is left. */
 @media (min-width: 48.01rem) and (max-width: 78rem) {
-  .answer .first { display: block; min-height: 0; }
-  .look { display: grid; grid-template: "result result" auto "sides next" auto "stand stand" minmax(15rem, 1fr) "read help" auto / auto minmax(0, 1fr); column-gap: 1.75rem; min-height: calc(100svh - var(--bar, 0px) - var(--head) - .25rem); }
-  .answer .next { display: contents; }
-  .next .btn { grid-area: next; place-self: end start; }
-  .next .words { grid-area: read; }
-  .next .words + .words { grid-area: help; justify-self: start; }
-  .sides[hidden] ~ .next .btn { grid-column: 1 / -1; margin-top: 1rem; } /* before any tap there is no switch */
+  .look { grid-template: "result result" auto "pain pain" auto "sides next" auto "stand stand" minmax(13rem, 1fr) / auto minmax(0, 1fr); column-gap: 1.75rem; min-height: calc(100svh - var(--bar, 0px) - var(--head) - .25rem); }
+  .answer .next { align-self: end; padding: .75rem 0 0; }
+  .sides[hidden] ~ .go .next { grid-column: 1 / -1; margin-top: .75rem; } /* before any tap there is no switch */
 }
-/* A large one on its side has the width for all of the next steps. */
-@media (min-width: 71.01rem) and (max-width: 78rem) {
-  .look { grid-template: "result result" auto "sides next" auto "stand stand" minmax(15rem, 1fr) / auto minmax(0, 1fr); }
-  .answer .next { display: flex; align-self: end; padding: 1rem 0 0; }
-  .sides[hidden] ~ .next { grid-column: 1 / -1; }
-  .sides[hidden] ~ .next .btn { margin-top: 0; }
+@media (min-width: 48.01rem) and (max-width: 60rem) and (min-aspect-ratio: 5/4) {
+  .pain { margin: -.625rem 0 0 calc(var(--figure, 0px) + var(--gap)); } /* close below the sentence */
+}
+/* On its side it has the width for all three in one row. */
+@media (min-width: 60.01rem) and (max-width: 78rem) {
+  .look { grid-template: "result result result" auto "sides next pain" auto "stand stand stand" minmax(13rem, 1fr) / auto auto minmax(0, 1fr); }
+  .next .btn { max-width: 13.5rem; padding-inline: 1.25rem; font-size: 1.375rem; }
+  .rest { font-size: 1.75rem; }
+  .pain { align-self: end; }
+  .pain button { font-size: 1.375rem; line-height: 1.2; }
+  .sides[hidden] ~ .go .next { grid-column: 1 / 3; }
 }
 /* One line about who was counted stays in sight there, like the plate below a picture. */
 @media (min-width: 71.01rem) and (max-width: 78rem) and (min-height: 45rem) {
@@ -172,47 +221,77 @@
 @media (min-width: 48.01rem) and (max-width: 60rem) and (min-height: 60rem) {
   .look { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 9rem); }
 }
-/* So it is in a low window of any width when there is much to say, or no height would be left for people. */
-@media (min-width: 78.01rem) and (max-height: 50rem) {
+/* So it is in any wide window when there is much to say, or too little height would be left for people. */
+@media (min-width: 78.01rem) {
   .answer .first.much { display: block; min-height: 0; }
-  .much .look { display: grid; grid-template: "result result" auto "sides next" auto "stand stand" minmax(11rem, 1fr) / auto minmax(0, 1fr); column-gap: 1.75rem; min-height: calc(100svh - var(--bar, 0px) - var(--head)); }
-  .much .sides { padding-top: .75rem; }
+  .much .look { display: grid; grid-template: "result result" auto "sides go" auto "stand stand" minmax(11rem, 1fr) / auto minmax(0, 1fr); column-gap: 1.75rem; min-height: calc(100svh - var(--bar, 0px) - var(--head) - var(--plate, 3.5rem)); }
+  .much .sides, .much .go { align-self: end; padding-top: .75rem; }
   .much .sides .switch { width: fit-content; }
-  .answer .much .next { align-self: end; padding: .75rem 0 0; }
-  .much .sides[hidden] ~ .next { grid-column: 1 / -1; }
+  .answer .much .next { min-width: 0; }
+  .much .sides[hidden] ~ .go { grid-column: 1 / -1; }
   .answer .much .stand { margin-inline: calc(-1 * var(--side)); }
   .much .info { max-width: 50em; }
 }
+@media (min-width: 78.01rem) and (max-height: 50rem) { .much .look { --plate: 0px; } }
 /* A low window: a smaller number, so that the people keep their place. */
 @media (min-width: 40.01rem) and (max-width: 78rem) and (max-height: 40rem) {
   .answer .first { padding-top: 0; }
-  .look { grid-template-rows: auto auto minmax(9rem, 1fr) auto; }
-  .result .t-number, .asking .result .t-number { font-size: clamp(7rem, 26svh, 13rem); }
-  .sides { min-height: 0; padding-top: .75rem; }
+  .result .t-number { font-size: clamp(7rem, 26svh, 13rem); }
+  .rest { font-size: 1.5rem; }
+  .others, .pain button { font-size: 1.25rem; }
+  .sides { padding-top: .5rem; }
 }
 /* A phone on its side: the people stand beside the words, or nobody would see who does it. */
 @media (min-width: 40.01rem) and (max-width: 70rem) and (max-height: 30rem) {
-  .look { display: contents; }
-  .answer .first { display: grid; grid-template: "result stand" auto "sides stand" auto "next stand" 1fr "info info" auto / minmax(0, 1fr) minmax(0, 46%); column-gap: 1.5rem; }
+  .look { grid-template: "result stand" auto "pain stand" auto "sides stand" auto "next stand" 1fr / minmax(0, 1fr) minmax(0, 46%); column-gap: 1.5rem; min-height: 0; }
   .answer .stand { align-self: start; height: calc(100svh - var(--bar, 0px) - var(--head) - .5rem); margin-inline: 0 calc(-1 * var(--side)); }
-  .answer .next { display: flex; padding-top: .75rem; }
-  .sides[hidden] ~ .next .btn { margin-top: 0; }
-  .next .words { margin-top: 0; }
+  .pain { margin: 0; }
+  .answer .next { align-self: start; padding-top: .75rem; }
   .sentence .t-say { font-size: 1.5rem; }
+  .loss .rest { font-size: 1.5rem; }
+}
+/* The view about pain has a question instead of the switch. The way back stays in sight above it. */
+@media (min-width: 78.01rem) and (max-height: 50rem) {
+  #pain .first:not(:has(.sides[hidden])) { grid-template-areas: "result sides" "go sides" "stand sides" "stand info"; }
+  #pain .stand { margin-inline-end: 1rem; }
+}
+@media (min-width: 48.01rem) and (max-width: 78rem) {
+  #pain .look { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (max-width: 48rem), (max-width: 60rem) and (max-aspect-ratio: 5/4) {
+  #pain .look { grid-template: "result" auto "stand" minmax(10rem, 1fr) "next" auto "sides" auto / minmax(0, 1fr); min-height: calc(100svh - var(--bar, 0px) - var(--head) + 7rem); }
+  #pain .look:has(.sides[hidden]) { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 1rem); }
+  #pain .sides { padding-top: 1.75rem; }
+}
+@media (min-width: 48.01rem) and (max-width: 60rem) and (max-aspect-ratio: 5/4) {
+  #pain .look { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 6rem); }
 }
 /* Where a tap can call. */
 @media (hover: none) and (pointer: coarse) { .signs .dial { display: inline-block; } }
-/* On a phone the switch is as wide as the page, and the answers come up from below. */
+/* On a phone the switch is as wide as the page, and the answers come up from below. Most sentences about
+   the others fit on one line by a hair. */
 @media (max-width: 40rem) {
+  .others, .pain button { letter-spacing: -.02em; }
+  .pain .roomy { display: none; }
+  .pain .tight { display: inline; }
   .sides .switch { grid-template-columns: auto minmax(min-content, 1fr); width: auto; }
   .tries { inset: auto 0 0; width: 100%; max-width: none; }
   .tries > div { padding: 1.5rem var(--side) 1.75rem; }
 }
+@media (min-width: 23.01rem) and (max-width: 40rem) { .pain { margin-block: -.4rem -.35rem; } } /* a finger needs more room than one line of words */
 @media (max-width: 24.3rem) {
   .sides .switch button { column-gap: .3rem; padding-inline: .5rem; }
   .sides .switch b { white-space: normal; }
 }
 @media (min-width: 22.01rem) and (max-width: 23.4rem) { .sides .switch button { font-size: 1.1875rem; } }
+/* On a small phone every line of words costs people their height. What is left out here stands below. */
+@media (max-width: 23.5rem) {
+  .result .t-number { font-size: 7.5rem; }
+  .aside { display: none; }
+}
+@media (max-width: 40rem) and (max-height: 36rem) {
+  .look { grid-template: "result" auto "stand" minmax(8rem, 1fr) "pain" auto "sides" auto "next" auto / minmax(0, 1fr); }
+}
 @media (min-width: 19.01rem) and (max-width: 22rem) { .sides .switch button { flex-direction: column; align-items: flex-start; gap: 0; } }
 /* A phone on which somebody has made the page larger: one thing below the other. */
 @media (max-width: 19rem) {
