@@ -11,7 +11,8 @@ const NEVER = [
   [/\b(?:localhost|127\.0\.0\.1):8[12]\d\d\b/, "an address of the test servers on this computer"],
   [/REPLACE-WITH|(?:RELAY|PROVIDER)-ADDRESS/, "a gap that somebody still has to fill"],
   [/\.private\//, "the name of a private folder"],
-  [/[a-z]:[\\/]+users[\\/]|\/c\/users\/|\/(?:home|Users)\/[\w-]+\//i, "a path on somebody's computer"],
+  // A list of words such as "patient/users/user" is no path: before "/users/" stands a word there.
+  [/[a-z]:[\\/]+users[\\/]|\/c\/users\/|(?<!\w)\/(?:home|users)\/[\w-]+\//i, "a path on somebody's computer"],
 ];
 /** In a page, "{{name}}" is a gap that a build forgot to fill. In a script it can be there for a reason. */
 const GAP = [/\{\{\s*[\w-]+\s*\}\}/, "a gap that the build did not fill"];

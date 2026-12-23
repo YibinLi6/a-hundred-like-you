@@ -35,6 +35,7 @@ test("a clean folder passes the scan, and every kind of leftover is found", asyn
   put("site/index.html", '<a href="https://a-hundred.like-you.workers.dev/check/">Ask a model at http://localhost:11434</a>');
   put("site/_headers", headersFile());
   put("site/js/fill.js", 'export const fill = (text, name) => text.replace("{{name}}", name);');
+  put("site/js/words.js", 'export const WHO = "patients/patient/users/user/people";');
   assert.deepEqual(await scan(), []);
 
   const plants = {
@@ -44,6 +45,7 @@ test("a clean folder passes the scan, and every kind of leftover is found", asyn
     "c.md": ["see .private/desks/A", /the name of a private folder/],
     "c/a.js": ["// as in plans/today.md", /the name of a private folder: .*as in plans\/today\.md/],
     "d.txt": ["C:\\Users\\somebody\\project", /a path on somebody's computer/],
+    "d.md": ["see file:///home/somebody/project", /a path on somebody's computer/],
     "e.json": [JSON.stringify({ key: secret.key }), /a desk's private key$/],
     "f.bin": ["a,b\n1,2\n", /the same as the private file desks\/A\/knee\.csv/],
     "g/desk.private.json": ["{}", /private settings, by its name/],
