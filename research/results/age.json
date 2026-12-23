@@ -2,192 +2,208 @@
   "about": "What age and sex would add once people are matched on the traits the page asks for, goal by goal.",
   "how_to_read": {
     "points": "How many more (or, with a minus, fewer) of 100 people in this group did it than the page would have shown them. The range is the middle 95% when whole hospitals are drawn again.",
-    "skill_age_would_add": "Gain in skill out of 100 on 2023/24 if the page asked for age as well.",
+    "skill_age_would_add": "Gain in skill out of 100 on 2024/25, learned from the years before, if the page asked for age as well.",
     "not given": "Age and sex are withheld in the published files where so few people share them at a hospital that someone could be recognised."
   },
-  "in_plain_words": ["Asking for age would add at most 0.4 points of skill out of 100 to any goal. What people could do before the operation already carries most of what age tells us.", "There are 96 pairs of a goal and an age group. In 82 of them the figure shown is within 3 points of what people of that age reported.", "The largest exception is \"Do my own shopping\" (hip) for people aged 80 or over: 9 fewer in 100 did it than the page shows.", "Others are \"Have little or no pain in the knee\" (knee, under 60: 6 fewer), \"Walk without a limp\" (knee, under 60: 5 fewer), \"Get in and out of a car, or take the bus\" (hip, 80 or over: 5 fewer), \"Put on my own socks or tights\" (hip, 80 or over: 5 fewer), \"Climb a flight of stairs\" (hip, 80 or over: 5 fewer) and \"Do my own shopping\" (knee, 80 or over: 5 fewer).", "Where the page does not ask for sex, it matters most for \"Walk down a flight of stairs\" (knee). Of 100 women, 2.4 fewer did it than the page shows. Of 100 men, 2.9 more."],
+  "in_plain_words": ["Asking for age would add at most 0.4 points of skill out of 100 to any goal. What people could do before the operation already carries most of what age tells us.", "There are 96 pairs of a goal and an age group. In 82 of them the figure shown is within 3 points of what people of that age reported.", "The largest exception is \"Do my own shopping\" (hip) for people aged 80 or over: 8 fewer in 100 did it than the page shows.", "Others are \"Have little or no pain in the knee\" (knee, under 60: 6 fewer), \"Climb a flight of stairs\" (hip, 80 or over: 6 fewer), \"Walk without a limp\" (knee, under 60: 6 fewer), \"Get in and out of a car, or take the bus\" (hip, 80 or over: 5 fewer), \"Put on my own socks or tights\" (hip, 80 or over: 5 fewer) and \"Do my own shopping\" (knee, 80 or over: 4 fewer). The other way round it is \"Have little or no pain in the knee\" (knee, 80 or over: 5 more).", "In our example, a woman with a disability who can't kneel, the page says 12 of 100. For those under 60 it was 10, and for those aged 80 or over 15.", "Where the page does not ask for sex, it matters most for \"Walk down a flight of stairs\" (knee). Of 100 women, 2.2 fewer did it than the page shows. Of 100 men, 2.9 more."],
   "largest_by_age": [
     {
       "question": "hip-shop",
       "age": "80 or over",
-      "points": -8.6,
-      "range": [-10.4, -6.9],
-      "people": 3802
+      "points": -8,
+      "range": [-9.5, -6.5],
+      "people": 5945
     },
     {
       "question": "knee-pain",
       "age": "under 60",
-      "points": -5.7,
-      "range": [-8.2, -3.5],
-      "people": 2939
+      "points": -6.1,
+      "range": [-8.1, -4.4],
+      "people": 4904
+    },
+    {
+      "question": "hip-stairs",
+      "age": "80 or over",
+      "points": -5.6,
+      "range": [-6.9, -4.2],
+      "people": 5942
     },
     {
       "question": "knee-limp",
       "age": "under 60",
-      "points": -5,
-      "range": [-7.8, -2.5],
-      "people": 2943
+      "points": -5.5,
+      "range": [-7.2, -3.9],
+      "people": 4908
     },
     {
       "question": "hip-transport",
       "age": "80 or over",
       "points": -4.9,
-      "range": [-6.4, -3.5],
-      "people": 3802
+      "range": [-6.3, -3.4],
+      "people": 5943
     },
     {
       "question": "hip-socks",
       "age": "80 or over",
       "points": -4.8,
-      "range": [-6.8, -3],
-      "people": 3808
-    },
-    {
-      "question": "hip-stairs",
-      "age": "80 or over",
-      "points": -4.8,
-      "range": [-6.4, -3.4],
-      "people": 3800
+      "range": [-6.2, -3.4],
+      "people": 5952
     },
     {
       "question": "knee-shop",
       "age": "80 or over",
-      "points": -4.7,
-      "range": [-6.5, -3.1],
-      "people": 3824
+      "points": -4.1,
+      "range": [-5.6, -2.7],
+      "people": 5906
     }
   ],
+  "did_better_than_shown": [
+    {
+      "question": "knee-pain",
+      "age": "80 or over",
+      "points": 4.9,
+      "range": [3.3, 6.5],
+      "people": 5897
+    }
+  ],
+  "our_example": {
+    "all": {"people": 10068, "could": 1258, "of_100": 12.5, "range": [11.9, 13.2]},
+    "under 60": {"people": 1000, "could": 96, "of_100": 9.6, "range": [7.9, 11.6]},
+    "60s": {"people": 3014, "could": 296, "of_100": 9.8, "range": [8.8, 10.9]},
+    "70s": {"people": 4553, "could": 636, "of_100": 14, "range": [13, 15]},
+    "80 or over": {"people": 1501, "could": 230, "of_100": 15.3, "range": [13.6, 17.2]}
+  },
   "largest_in_one_matched_group": [
     {
       "question": "hip-shop",
       "group": {"now": "0", "disability": "no", "conditions": "1"},
       "age": "80 or over",
-      "people": 107,
-      "share": 45,
-      "shown_by_the_page": 66
+      "people": 164,
+      "share": 46,
+      "shown_by_the_page": 69
+    },
+    {
+      "question": "hip-shop",
+      "group": {"now": "0", "disability": "no", "conditions": "0"},
+      "age": "80 or over",
+      "people": 137,
+      "share": 52,
+      "shown_by_the_page": 75
+    },
+    {
+      "question": "knee-shop",
+      "group": {"now": "0", "disability": "no", "anxious": "yes"},
+      "age": "80 or over",
+      "people": 106,
+      "share": 36,
+      "shown_by_the_page": 59
     },
     {
       "question": "hip-shop",
       "group": {"now": "0", "disability": "yes", "conditions": "0"},
       "age": "80 or over",
-      "people": 289,
-      "share": 39,
+      "people": 424,
+      "share": 40,
       "shown_by_the_page": 54
     },
     {
       "question": "hip-shop",
-      "group": {"now": "0", "disability": "no", "conditions": "0"},
+      "group": {"now": "0", "disability": "no", "conditions": "2+"},
       "age": "60s",
-      "people": 190,
-      "share": 86,
-      "shown_by_the_page": 74
+      "people": 126,
+      "share": 78,
+      "shown_by_the_page": 64
     },
     {
       "question": "hip-shop",
       "group": {"now": "0", "disability": "yes", "conditions": "1"},
       "age": "80 or over",
-      "people": 438,
-      "share": 36,
+      "people": 651,
+      "share": 37,
       "shown_by_the_page": 47
-    },
-    {
-      "question": "knee-wash",
-      "group": {"now": "1", "disability": "yes", "anxious": "yes"},
-      "age": "80 or over",
-      "people": 172,
-      "share": 76,
-      "shown_by_the_page": 63
-    },
-    {
-      "question": "hip-sudden",
-      "group": {"now": "0", "disability": "yes", "long": "no"},
-      "age": "under 60",
-      "people": 374,
-      "share": 65,
-      "shown_by_the_page": 77
     }
   ],
   "goals": {
     "knee-kneel": {
       "by_age": {
         "under 60": {
-          "points": -2.2,
-          "range": [-4.4, -0.3],
-          "people": 2945
+          "points": -2.6,
+          "range": [-4.6, -0.7],
+          "people": 4910
         },
         "60s": {
-          "points": -2.1,
-          "range": [-3.3, -0.9],
-          "people": 12448
+          "points": -2,
+          "range": [-3.2, -0.9],
+          "people": 20554
         },
         "70s": {
           "points": 1.6,
-          "range": [0.5, 2.6],
-          "people": 16111
+          "range": [0.6, 2.6],
+          "people": 25719
         },
         "80 or over": {
-          "points": 1.9,
-          "range": [0.1, 3.8],
-          "people": 3820
+          "points": 2.9,
+          "range": [0.9, 4.8],
+          "people": 5901
         },
         "not given": {
-          "points": -1.7,
-          "range": [-3, -0.4],
-          "people": 5000
+          "points": -1.2,
+          "range": [-2.3, -0.1],
+          "people": 7592
         }
       },
       "skill_age_would_add": {
-        "points": 0,
-        "range": [-0.2, 0.1]
+        "points": 0.2,
+        "range": [0, 0.3]
       }
     },
     "knee-pain": {
       "by_age": {
         "under 60": {
-          "points": -5.7,
-          "range": [-8.2, -3.5],
-          "people": 2939
+          "points": -6.1,
+          "range": [-8.1, -4.4],
+          "people": 4904
         },
         "60s": {
-          "points": -2.1,
-          "range": [-3.3, -1],
-          "people": 12451
+          "points": -2,
+          "range": [-3, -1],
+          "people": 20566
         },
         "70s": {
-          "points": 2.5,
-          "range": [1.5, 3.4],
-          "people": 16120
+          "points": 2.3,
+          "range": [1.3, 3.1],
+          "people": 25735
         },
         "80 or over": {
-          "points": 3.5,
-          "range": [1.6, 5.3],
-          "people": 3819
+          "points": 4.9,
+          "range": [3.3, 6.5],
+          "people": 5897
         },
         "not given": {
-          "points": -2.2,
-          "range": [-3.6, -0.7],
-          "people": 5011
+          "points": -2.5,
+          "range": [-3.8, -1.3],
+          "people": 7601
         }
       },
       "skill_age_would_add": {
-        "points": 0.1,
-        "range": [-0.1, 0.3]
+        "points": 0.2,
+        "range": [0, 0.4]
       },
       "by_sex": {
         "woman": {
-          "points": -0.8,
-          "range": [-1.9, 0.3],
-          "people": 19684
+          "points": -0.9,
+          "range": [-1.9, 0],
+          "people": 31820
         },
         "man": {
-          "points": 1.7,
-          "range": [0.6, 2.7],
-          "people": 15609
+          "points": 1.8,
+          "range": [0.8, 2.8],
+          "people": 25119
         },
         "not given": {
-          "points": -2.2,
-          "range": [-3.6, -0.8],
-          "people": 5047
+          "points": -2.3,
+          "range": [-3.6, -1.1],
+          "people": 7764
         }
       },
       "skill_sex_would_add": {
@@ -198,50 +214,50 @@
     "knee-night": {
       "by_age": {
         "under 60": {
-          "points": -1.9,
-          "range": [-4.4, 0.2],
-          "people": 2945
+          "points": -2.7,
+          "range": [-4.7, -0.9],
+          "people": 4910
         },
         "60s": {
-          "points": -1.8,
-          "range": [-3, -0.7],
-          "people": 12455
+          "points": -1.5,
+          "range": [-2.6, -0.5],
+          "people": 20565
         },
         "70s": {
-          "points": 1.5,
-          "range": [0.5, 2.3],
-          "people": 16121
+          "points": 1.3,
+          "range": [0.4, 2],
+          "people": 25743
         },
         "80 or over": {
-          "points": 2.3,
-          "range": [0.9, 3.7],
-          "people": 3826
+          "points": 2.9,
+          "range": [1.5, 4.1],
+          "people": 5912
         },
         "not given": {
-          "points": -1.1,
-          "range": [-2.5, 0.4],
-          "people": 5006
+          "points": -0.7,
+          "range": [-2, 0.5],
+          "people": 7597
         }
       },
       "skill_age_would_add": {
         "points": 0.1,
-        "range": [0, 0.2]
+        "range": [-0.1, 0.2]
       },
       "by_sex": {
         "woman": {
-          "points": -0.9,
-          "range": [-2, 0.1],
-          "people": 19702
+          "points": -0.8,
+          "range": [-1.8, 0.1],
+          "people": 31844
         },
         "man": {
-          "points": 1.5,
-          "range": [0.4, 2.4],
-          "people": 15607
+          "points": 1.2,
+          "range": [0.2, 2],
+          "people": 25121
         },
         "not given": {
-          "points": -1.1,
-          "range": [-2.5, 0.4],
-          "people": 5044
+          "points": -0.5,
+          "range": [-1.8, 0.7],
+          "people": 7762
         }
       },
       "skill_sex_would_add": {
@@ -252,104 +268,158 @@
     "knee-wash": {
       "by_age": {
         "under 60": {
-          "points": -1.8,
-          "range": [-3.1, -0.5],
-          "people": 2939
+          "points": -1.9,
+          "range": [-2.9, -0.9],
+          "people": 4904
         },
         "60s": {
-          "points": -1.8,
-          "range": [-2.6, -0.9],
-          "people": 12450
+          "points": -1.5,
+          "range": [-2.2, -0.7],
+          "people": 20564
         },
         "70s": {
-          "points": 1.6,
-          "range": [1, 2.1],
-          "people": 16120
+          "points": 1.5,
+          "range": [1, 1.9],
+          "people": 25731
         },
         "80 or over": {
-          "points": 1.7,
-          "range": [0.6, 2.8],
-          "people": 3818
+          "points": 1.6,
+          "range": [0.6, 2.5],
+          "people": 5895
         },
         "not given": {
           "points": -1,
-          "range": [-1.9, -0.1],
-          "people": 5009
+          "range": [-1.8, -0.3],
+          "people": 7600
         }
       },
       "skill_age_would_add": {
-        "points": 0.4,
-        "range": [0.1, 0.6]
+        "points": 0.2,
+        "range": [0, 0.5]
       },
       "by_sex": {
         "woman": {
-          "points": 0.8,
-          "range": [0, 1.5],
-          "people": 19683
+          "points": 0.9,
+          "range": [0.2, 1.5],
+          "people": 31814
         },
         "man": {
-          "points": -0.7,
-          "range": [-1.4, -0.1],
-          "people": 15608
+          "points": -0.8,
+          "range": [-1.4, -0.2],
+          "people": 25117
         },
         "not given": {
-          "points": -0.9,
-          "range": [-1.8, 0],
-          "people": 5045
+          "points": -1,
+          "range": [-1.8, -0.3],
+          "people": 7763
         }
       },
       "skill_sex_would_add": {
-        "points": 0,
-        "range": [-0.2, 0.1]
+        "points": 0.1,
+        "range": [0, 0.1]
       }
     },
     "knee-transport": {
       "by_age": {
         "under 60": {
-          "points": -1.5,
-          "range": [-3.6, 0.7],
-          "people": 2940
+          "points": -1.8,
+          "range": [-3.5, -0.1],
+          "people": 4906
         },
         "60s": {
-          "points": -0.9,
-          "range": [-2, 0.2],
-          "people": 12447
+          "points": -0.8,
+          "range": [-1.8, 0.1],
+          "people": 20562
         },
         "70s": {
           "points": 1.2,
-          "range": [0.3, 2.1],
-          "people": 16116
+          "range": [0.3, 1.9],
+          "people": 25722
         },
         "80 or over": {
-          "points": -1.7,
-          "range": [-3.2, -0.3],
-          "people": 3817
+          "points": -0.9,
+          "range": [-2.2, 0.3],
+          "people": 5894
         },
         "not given": {
-          "points": -0.2,
-          "range": [-1.4, 1],
-          "people": 5007
+          "points": -0.3,
+          "range": [-1.4, 0.8],
+          "people": 7598
         }
       },
       "skill_age_would_add": {
-        "points": 0,
-        "range": [-0.2, 0.1]
+        "points": 0.2,
+        "range": [0.1, 0.3]
       },
       "by_sex": {
         "woman": {
-          "points": -0.1,
-          "range": [-1.2, 0.9],
-          "people": 19680
+          "points": 0,
+          "range": [-1, 0.9],
+          "people": 31810
         },
         "man": {
           "points": 0,
-          "range": [-1, 0.9],
-          "people": 15604
+          "range": [-0.9, 0.8],
+          "people": 25111
         },
         "not given": {
           "points": -0.2,
-          "range": [-1.3, 1.1],
-          "people": 5043
+          "range": [-1.3, 0.9],
+          "people": 7761
+        }
+      },
+      "skill_sex_would_add": {
+        "points": -0.1,
+        "range": [-0.1, 0]
+      }
+    },
+    "knee-walk": {
+      "by_age": {
+        "under 60": {
+          "points": -2.8,
+          "range": [-4.3, -1.3],
+          "people": 4904
+        },
+        "60s": {
+          "points": -0.3,
+          "range": [-1.5, 0.6],
+          "people": 20540
+        },
+        "70s": {
+          "points": 1.6,
+          "range": [0.8, 2.5],
+          "people": 25706
+        },
+        "80 or over": {
+          "points": -3,
+          "range": [-4.4, -1.6],
+          "people": 5893
+        },
+        "not given": {
+          "points": -0.9,
+          "range": [-1.9, 0.1],
+          "people": 7589
+        }
+      },
+      "skill_age_would_add": {
+        "points": 0.1,
+        "range": [-0.1, 0.2]
+      },
+      "by_sex": {
+        "woman": {
+          "points": -0.4,
+          "range": [-1.6, 0.7],
+          "people": 31786
+        },
+        "man": {
+          "points": 0.6,
+          "range": [-0.1, 1.4],
+          "people": 25093
+        },
+        "not given": {
+          "points": -0.8,
+          "range": [-1.9, 0.2],
+          "people": 7753
         }
       },
       "skill_sex_would_add": {
@@ -357,107 +427,215 @@
         "range": [-0.1, 0]
       }
     },
-    "knee-walk": {
-      "by_age": {
-        "under 60": {
-          "points": -2.6,
-          "range": [-4.7, -0.5],
-          "people": 2941
-        },
-        "60s": {
-          "points": -0.6,
-          "range": [-1.8, 0.5],
-          "people": 12435
-        },
-        "70s": {
-          "points": 1.9,
-          "range": [1, 2.8],
-          "people": 16099
-        },
-        "80 or over": {
-          "points": -3.4,
-          "range": [-5.2, -1.8],
-          "people": 3812
-        },
-        "not given": {
-          "points": -0.7,
-          "range": [-1.9, 0.5],
-          "people": 4997
-        }
-      },
-      "skill_age_would_add": {
-        "points": 0.1,
-        "range": [-0.1, 0.3]
-      },
-      "by_sex": {
-        "woman": {
-          "points": -0.4,
-          "range": [-1.8, 0.8],
-          "people": 19659
-        },
-        "man": {
-          "points": 0.6,
-          "range": [-0.3, 1.4],
-          "people": 15590
-        },
-        "not given": {
-          "points": -0.7,
-          "range": [-1.9, 0.6],
-          "people": 5035
-        }
-      },
-      "skill_sex_would_add": {
-        "points": 0,
-        "range": [-0.1, 0.1]
-      }
-    },
     "knee-stand": {
       "by_age": {
         "under 60": {
           "points": -2.7,
-          "range": [-4.5, -1.1],
-          "people": 2944
+          "range": [-4, -1.4],
+          "people": 4909
         },
         "60s": {
-          "points": -1.2,
-          "range": [-2.2, -0.2],
-          "people": 12448
+          "points": -1.1,
+          "range": [-2, -0.1],
+          "people": 20556
         },
         "70s": {
           "points": 1.3,
-          "range": [0.6, 2.1],
-          "people": 16109
+          "range": [0.6, 2],
+          "people": 25718
         },
         "80 or over": {
-          "points": 0.7,
-          "range": [-0.6, 1.9],
-          "people": 3823
+          "points": 1.3,
+          "range": [0.1, 2.4],
+          "people": 5906
         },
         "not given": {
-          "points": -0.4,
-          "range": [-1.6, 0.8],
-          "people": 5001
+          "points": -0.9,
+          "range": [-2, 0.1],
+          "people": 7593
         }
       },
       "skill_age_would_add": {
+        "points": 0.1,
+        "range": [0, 0.3]
+      },
+      "by_sex": {
+        "woman": {
+          "points": 0.2,
+          "range": [-0.6, 1.1],
+          "people": 31812
+        },
+        "man": {
+          "points": 0,
+          "range": [-0.8, 0.6],
+          "people": 25113
+        },
+        "not given": {
+          "points": -0.9,
+          "range": [-2, 0.1],
+          "people": 7757
+        }
+      },
+      "skill_sex_would_add": {
         "points": 0,
-        "range": [-0.1, 0.1]
+        "range": [0, 0.1]
+      }
+    },
+    "knee-limp": {
+      "by_age": {
+        "under 60": {
+          "points": -5.5,
+          "range": [-7.2, -3.9],
+          "people": 4908
+        },
+        "60s": {
+          "points": -1.2,
+          "range": [-2, -0.3],
+          "people": 20555
+        },
+        "70s": {
+          "points": 2.2,
+          "range": [1.5, 2.9],
+          "people": 25713
+        },
+        "80 or over": {
+          "points": 1.3,
+          "range": [0.2, 2.4],
+          "people": 5900
+        },
+        "not given": {
+          "points": -2.3,
+          "range": [-3.4, -1.3],
+          "people": 7592
+        }
+      },
+      "skill_age_would_add": {
+        "points": 0.4,
+        "range": [0.3, 0.6]
       },
       "by_sex": {
         "woman": {
           "points": 0.1,
-          "range": [-0.9, 1],
-          "people": 19681
+          "range": [-0.8, 1],
+          "people": 31809
         },
         "man": {
-          "points": -0.1,
-          "range": [-0.9, 0.8],
-          "people": 15605
+          "points": 0.3,
+          "range": [-0.3, 1],
+          "people": 25103
         },
         "not given": {
-          "points": -0.4,
-          "range": [-1.7, 0.8],
-          "people": 5039
+          "points": -2.2,
+          "range": [-3.3, -1.2],
+          "people": 7756
+        }
+      },
+      "skill_sex_would_add": {
+        "points": 0,
+        "range": [-0.1, 0]
+      }
+    },
+    "knee-work": {
+      "by_age": {
+        "under 60": {
+          "points": -3,
+          "range": [-4.6, -1.4],
+          "people": 4909
+        },
+        "60s": {
+          "points": -1.4,
+          "range": [-2.4, -0.4],
+          "people": 20559
+        },
+        "70s": {
+          "points": 1.9,
+          "range": [1.1, 2.5],
+          "people": 25725
+        },
+        "80 or over": {
+          "points": 0.5,
+          "range": [-0.6, 1.6],
+          "people": 5897
+        },
+        "not given": {
+          "points": -1.1,
+          "range": [-2.3, 0],
+          "people": 7593
+        }
+      },
+      "skill_age_would_add": {
+        "points": 0.1,
+        "range": [0, 0.2]
+      },
+      "by_sex": {
+        "woman": {
+          "points": 0.1,
+          "range": [-0.8, 1.1],
+          "people": 31819
+        },
+        "man": {
+          "points": 0.1,
+          "range": [-0.6, 0.8],
+          "people": 25106
+        },
+        "not given": {
+          "points": -1,
+          "range": [-2.1, 0.2],
+          "people": 7758
+        }
+      },
+      "skill_sex_would_add": {
+        "points": 0,
+        "range": [-0.1, 0]
+      }
+    },
+    "knee-giveway": {
+      "by_age": {
+        "under 60": {
+          "points": -3.1,
+          "range": [-4.2, -2.1],
+          "people": 4641
+        },
+        "60s": {
+          "points": -0.9,
+          "range": [-1.5, -0.4],
+          "people": 19285
+        },
+        "70s": {
+          "points": 1.2,
+          "range": [0.8, 1.6],
+          "people": 24117
+        },
+        "80 or over": {
+          "points": 1.1,
+          "range": [0.4, 1.9],
+          "people": 5688
+        },
+        "not given": {
+          "points": -1.4,
+          "range": [-2.3, -0.5],
+          "people": 6765
+        }
+      },
+      "skill_age_would_add": {
+        "points": 0.1,
+        "range": [-0.1, 0.4]
+      },
+      "by_sex": {
+        "woman": {
+          "points": 0,
+          "range": [-0.5, 0.6],
+          "people": 30011
+        },
+        "man": {
+          "points": 0.1,
+          "range": [-0.3, 0.5],
+          "people": 23556
+        },
+        "not given": {
+          "points": -1.3,
+          "range": [-2.2, -0.4],
+          "people": 6929
         }
       },
       "skill_sex_would_add": {
@@ -465,32 +643,194 @@
         "range": [-0.2, 0]
       }
     },
-    "knee-limp": {
+    "knee-shop": {
       "by_age": {
         "under 60": {
-          "points": -5,
-          "range": [-7.8, -2.5],
-          "people": 2943
+          "points": -2.4,
+          "range": [-3.9, -0.9],
+          "people": 4909
         },
         "60s": {
-          "points": -1.4,
-          "range": [-2.5, -0.4],
-          "people": 12449
+          "points": -0.1,
+          "range": [-0.9, 0.8],
+          "people": 20560
         },
         "70s": {
-          "points": 2.2,
-          "range": [1.4, 3],
-          "people": 16105
+          "points": 1.5,
+          "range": [0.8, 2.3],
+          "people": 25734
         },
         "80 or over": {
-          "points": 0.8,
-          "range": [-0.6, 2.2],
-          "people": 3820
+          "points": -4.1,
+          "range": [-5.6, -2.7],
+          "people": 5906
         },
         "not given": {
-          "points": -2,
-          "range": [-3.2, -0.8],
-          "people": 5000
+          "points": -0.9,
+          "range": [-1.8, 0],
+          "people": 7595
+        }
+      },
+      "skill_age_would_add": {
+        "points": 0.2,
+        "range": [0, 0.3]
+      },
+      "by_sex": {
+        "woman": {
+          "points": -1.5,
+          "range": [-2.6, -0.5],
+          "people": 31835
+        },
+        "man": {
+          "points": 1.9,
+          "range": [1.3, 2.6],
+          "people": 25109
+        },
+        "not given": {
+          "points": -0.8,
+          "range": [-1.8, 0.1],
+          "people": 7760
+        }
+      },
+      "skill_sex_would_add": {
+        "points": 0.1,
+        "range": [0, 0.3]
+      }
+    },
+    "knee-stairs": {
+      "by_age": {
+        "under 60": {
+          "points": -3.8,
+          "range": [-5.2, -2.5],
+          "people": 4909
+        },
+        "60s": {
+          "points": -0.8,
+          "range": [-1.7, 0.1],
+          "people": 20560
+        },
+        "70s": {
+          "points": 1.7,
+          "range": [1, 2.4],
+          "people": 25725
+        },
+        "80 or over": {
+          "points": -1.2,
+          "range": [-2.4, 0.1],
+          "people": 5902
+        },
+        "not given": {
+          "points": -0.5,
+          "range": [-1.5, 0.4],
+          "people": 7594
+        }
+      },
+      "skill_age_would_add": {
+        "points": 0.2,
+        "range": [0, 0.3]
+      },
+      "by_sex": {
+        "woman": {
+          "points": -2.2,
+          "range": [-3.1, -1.4],
+          "people": 31822
+        },
+        "man": {
+          "points": 2.9,
+          "range": [2.3, 3.5],
+          "people": 25109
+        },
+        "not given": {
+          "points": -0.5,
+          "range": [-1.4, 0.5],
+          "people": 7759
+        }
+      },
+      "skill_sex_would_add": {
+        "points": 0.2,
+        "range": [0.1, 0.4]
+      }
+    },
+    "hip-pain": {
+      "by_age": {
+        "under 60": {
+          "points": 0.2,
+          "range": [-1.6, 1.9],
+          "people": 5603
+        },
+        "60s": {
+          "points": 1.8,
+          "range": [0.9, 2.6],
+          "people": 15714
+        },
+        "70s": {
+          "points": -0.9,
+          "range": [-1.9, 0],
+          "people": 19940
+        },
+        "80 or over": {
+          "points": -2.6,
+          "range": [-4.2, -1.2],
+          "people": 5993
+        },
+        "not given": {
+          "points": -0.1,
+          "range": [-1.2, 1],
+          "people": 8328
+        }
+      },
+      "skill_age_would_add": {
+        "points": 0.1,
+        "range": [-0.1, 0.2]
+      },
+      "by_sex": {
+        "woman": {
+          "points": -1.5,
+          "range": [-2.4, -0.7],
+          "people": 29773
+        },
+        "man": {
+          "points": 2.2,
+          "range": [1.3, 3],
+          "people": 17340
+        },
+        "not given": {
+          "points": 0,
+          "range": [-1.1, 1],
+          "people": 8465
+        }
+      },
+      "skill_sex_would_add": {
+        "points": 0.1,
+        "range": [0, 0.2]
+      }
+    },
+    "hip-sudden": {
+      "by_age": {
+        "under 60": {
+          "points": -3.2,
+          "range": [-4.6, -1.7],
+          "people": 5191
+        },
+        "60s": {
+          "points": -0.2,
+          "range": [-1.1, 0.7],
+          "people": 14401
+        },
+        "70s": {
+          "points": 1.1,
+          "range": [0.5, 1.8],
+          "people": 18389
+        },
+        "80 or over": {
+          "points": 0.9,
+          "range": [-0.1, 1.9],
+          "people": 5790
+        },
+        "not given": {
+          "points": -1.6,
+          "range": [-2.5, -0.7],
+          "people": 7462
         }
       },
       "skill_age_would_add": {
@@ -499,343 +839,19 @@
       },
       "by_sex": {
         "woman": {
-          "points": 0.1,
-          "range": [-1.2, 1.2],
-          "people": 19680
+          "points": -0.5,
+          "range": [-1.1, 0.1],
+          "people": 27555
         },
         "man": {
-          "points": 0.3,
-          "range": [-0.6, 1],
-          "people": 15599
+          "points": 1.2,
+          "range": [0.4, 2],
+          "people": 16079
         },
         "not given": {
-          "points": -1.9,
-          "range": [-3.1, -0.8],
-          "people": 5038
-        }
-      },
-      "skill_sex_would_add": {
-        "points": -0.1,
-        "range": [-0.2, -0.1]
-      }
-    },
-    "knee-work": {
-      "by_age": {
-        "under 60": {
-          "points": -3.2,
-          "range": [-5.4, -1],
-          "people": 2944
-        },
-        "60s": {
-          "points": -1.4,
-          "range": [-2.5, -0.3],
-          "people": 12447
-        },
-        "70s": {
-          "points": 1.9,
-          "range": [1.2, 2.6],
-          "people": 16114
-        },
-        "80 or over": {
-          "points": -0.4,
-          "range": [-1.8, 1],
-          "people": 3819
-        },
-        "not given": {
-          "points": -1,
-          "range": [-2.4, 0.4],
-          "people": 5001
-        }
-      },
-      "skill_age_would_add": {
-        "points": 0.1,
-        "range": [-0.1, 0.3]
-      },
-      "by_sex": {
-        "woman": {
-          "points": 0.1,
-          "range": [-1.1, 1.1],
-          "people": 19683
-        },
-        "man": {
-          "points": 0.1,
-          "range": [-0.8, 0.8],
-          "people": 15603
-        },
-        "not given": {
-          "points": -1,
-          "range": [-2.4, 0.4],
-          "people": 5039
-        }
-      },
-      "skill_sex_would_add": {
-        "points": -0.1,
-        "range": [-0.2, 0]
-      }
-    },
-    "knee-giveway": {
-      "by_age": {
-        "under 60": {
-          "points": -3.1,
-          "range": [-4.4, -1.9],
-          "people": 2787
-        },
-        "60s": {
-          "points": -0.9,
-          "range": [-1.6, -0.3],
-          "people": 11747
-        },
-        "70s": {
-          "points": 1.3,
-          "range": [0.9, 1.8],
-          "people": 15167
-        },
-        "80 or over": {
-          "points": 0.6,
-          "range": [-0.4, 1.6],
-          "people": 3678
-        },
-        "not given": {
-          "points": -1.4,
-          "range": [-2.6, -0.3],
-          "people": 4508
-        }
-      },
-      "skill_age_would_add": {
-        "points": 0.1,
-        "range": [-0.1, 0.3]
-      },
-      "by_sex": {
-        "woman": {
-          "points": 0.1,
-          "range": [-0.6, 0.8],
-          "people": 18647
-        },
-        "man": {
-          "points": 0.1,
-          "range": [-0.4, 0.5],
-          "people": 14694
-        },
-        "not given": {
-          "points": -1.3,
-          "range": [-2.5, -0.3],
-          "people": 4546
-        }
-      },
-      "skill_sex_would_add": {
-        "points": 0,
-        "range": [-0.1, 0.1]
-      }
-    },
-    "knee-shop": {
-      "by_age": {
-        "under 60": {
-          "points": -1.8,
-          "range": [-3.6, 0],
-          "people": 2945
-        },
-        "60s": {
-          "points": -0.3,
-          "range": [-1.3, 0.6],
-          "people": 12449
-        },
-        "70s": {
-          "points": 1.7,
-          "range": [0.8, 2.5],
-          "people": 16122
-        },
-        "80 or over": {
-          "points": -4.7,
-          "range": [-6.5, -3.1],
-          "people": 3824
-        },
-        "not given": {
-          "points": -0.7,
-          "range": [-1.9, 0.5],
-          "people": 5004
-        }
-      },
-      "skill_age_would_add": {
-        "points": 0.2,
-        "range": [0, 0.3]
-      },
-      "by_sex": {
-        "woman": {
-          "points": -1.5,
-          "range": [-2.8, -0.4],
-          "people": 19697
-        },
-        "man": {
-          "points": 2,
-          "range": [1.3, 2.6],
-          "people": 15605
-        },
-        "not given": {
-          "points": -0.7,
-          "range": [-1.9, 0.5],
-          "people": 5042
-        }
-      },
-      "skill_sex_would_add": {
-        "points": 0.2,
-        "range": [0, 0.3]
-      }
-    },
-    "knee-stairs": {
-      "by_age": {
-        "under 60": {
-          "points": -3.4,
-          "range": [-5.1, -1.8],
-          "people": 2946
-        },
-        "60s": {
-          "points": -0.9,
-          "range": [-1.9, 0.2],
-          "people": 12449
-        },
-        "70s": {
-          "points": 1.7,
-          "range": [0.8, 2.5],
-          "people": 16115
-        },
-        "80 or over": {
-          "points": -2.1,
-          "range": [-3.7, -0.7],
-          "people": 3821
-        },
-        "not given": {
-          "points": -0.3,
-          "range": [-1.5, 0.8],
-          "people": 5004
-        }
-      },
-      "skill_age_would_add": {
-        "points": -0.1,
-        "range": [-0.2, 0.1]
-      },
-      "by_sex": {
-        "woman": {
-          "points": -2.4,
-          "range": [-3.5, -1.3],
-          "people": 19688
-        },
-        "man": {
-          "points": 2.9,
-          "range": [2.2, 3.6],
-          "people": 15605
-        },
-        "not given": {
-          "points": -0.4,
-          "range": [-1.5, 0.7],
-          "people": 5042
-        }
-      },
-      "skill_sex_would_add": {
-        "points": 0.3,
-        "range": [0.1, 0.5]
-      }
-    },
-    "hip-pain": {
-      "by_age": {
-        "under 60": {
-          "points": 0.5,
-          "range": [-1.3, 2.6],
-          "people": 3438
-        },
-        "60s": {
-          "points": 2,
-          "range": [0.8, 3],
-          "people": 9410
-        },
-        "70s": {
-          "points": -1.2,
-          "range": [-2.3, -0.1],
-          "people": 12524
-        },
-        "80 or over": {
-          "points": -2.5,
-          "range": [-4.4, -0.7],
-          "people": 3830
-        },
-        "not given": {
-          "points": 0.2,
-          "range": [-1.1, 1.4],
-          "people": 5402
-        }
-      },
-      "skill_age_would_add": {
-        "points": 0.1,
-        "range": [-0.1, 0.3]
-      },
-      "by_sex": {
-        "woman": {
-          "points": -1.7,
-          "range": [-2.7, -0.7],
-          "people": 18421
-        },
-        "man": {
-          "points": 2.6,
-          "range": [1.4, 3.5],
-          "people": 10761
-        },
-        "not given": {
-          "points": 0.2,
-          "range": [-1.1, 1.4],
-          "people": 5422
-        }
-      },
-      "skill_sex_would_add": {
-        "points": 0.1,
-        "range": [0, 0.3]
-      }
-    },
-    "hip-sudden": {
-      "by_age": {
-        "under 60": {
-          "points": -3.1,
-          "range": [-4.8, -1.1],
-          "people": 3223
-        },
-        "60s": {
-          "points": -0.4,
-          "range": [-1.4, 0.6],
-          "people": 8701
-        },
-        "70s": {
-          "points": 1.1,
-          "range": [0.3, 1.8],
-          "people": 11637
-        },
-        "80 or over": {
-          "points": 1.1,
-          "range": [0, 2],
-          "people": 3690
-        },
-        "not given": {
-          "points": -1.4,
-          "range": [-2.5, -0.4],
-          "people": 4835
-        }
-      },
-      "skill_age_would_add": {
-        "points": -0.1,
-        "range": [-0.4, 0.2]
-      },
-      "by_sex": {
-        "woman": {
-          "points": -0.4,
-          "range": [-1.1, 0.3],
-          "people": 17163
-        },
-        "man": {
-          "points": 1,
-          "range": [0.1, 1.9],
-          "people": 10068
-        },
-        "not given": {
-          "points": -1.4,
-          "range": [-2.5, -0.4],
-          "people": 4855
+          "points": -1.6,
+          "range": [-2.5, -0.7],
+          "people": 7599
         }
       },
       "skill_sex_would_add": {
@@ -846,158 +862,158 @@
     "hip-night": {
       "by_age": {
         "under 60": {
-          "points": -1.5,
-          "range": [-3.8, 1.1],
-          "people": 3223
+          "points": -1.8,
+          "range": [-3.6, 0.3],
+          "people": 5192
         },
         "60s": {
-          "points": -0.5,
-          "range": [-1.6, 0.6],
-          "people": 8701
+          "points": -0.2,
+          "range": [-1.2, 0.8],
+          "people": 14400
         },
         "70s": {
           "points": 0.1,
-          "range": [-0.9, 1],
-          "people": 11637
+          "range": [-0.7, 0.9],
+          "people": 18389
         },
         "80 or over": {
-          "points": 0.8,
-          "range": [-0.6, 2.2],
-          "people": 3691
+          "points": 1,
+          "range": [-0.3, 2.2],
+          "people": 5789
         },
         "not given": {
-          "points": 0.1,
-          "range": [-1, 1.2],
-          "people": 4835
+          "points": -0.2,
+          "range": [-1.1, 0.8],
+          "people": 7463
         }
       },
       "skill_age_would_add": {
-        "points": -0.1,
-        "range": [-0.3, 0.1]
+        "points": 0.2,
+        "range": [0, 0.3]
       },
       "by_sex": {
         "woman": {
-          "points": -1.3,
-          "range": [-2.3, -0.4],
-          "people": 17164
+          "points": -1.4,
+          "range": [-2.3, -0.6],
+          "people": 27555
         },
         "man": {
-          "points": 1.7,
-          "range": [0.7, 2.7],
-          "people": 10068
+          "points": 2.3,
+          "range": [1.4, 3.1],
+          "people": 16078
         },
         "not given": {
-          "points": 0.1,
-          "range": [-1, 1.2],
-          "people": 4855
+          "points": -0.2,
+          "range": [-1.1, 0.7],
+          "people": 7600
         }
       },
       "skill_sex_would_add": {
-        "points": 0,
-        "range": [-0.1, 0.1]
+        "points": 0.2,
+        "range": [0.1, 0.3]
       }
     },
     "hip-wash": {
       "by_age": {
         "under 60": {
-          "points": -2.2,
-          "range": [-3.8, -0.3],
-          "people": 3437
+          "points": -2.3,
+          "range": [-3.9, -0.7],
+          "people": 5602
         },
         "60s": {
-          "points": 0.7,
-          "range": [-0.1, 1.5],
-          "people": 9410
+          "points": 0.4,
+          "range": [-0.3, 1.1],
+          "people": 15718
         },
         "70s": {
-          "points": 0.5,
-          "range": [-0.2, 1.2],
-          "people": 12525
+          "points": 0.6,
+          "range": [0, 1.2],
+          "people": 19939
         },
         "80 or over": {
           "points": -0.4,
-          "range": [-1.5, 0.6],
-          "people": 3828
+          "range": [-1.4, 0.6],
+          "people": 5989
         },
         "not given": {
-          "points": -0.9,
-          "range": [-1.8, 0],
-          "people": 5403
+          "points": -0.8,
+          "range": [-1.7, 0],
+          "people": 8328
         }
       },
       "skill_age_would_add": {
-        "points": 0,
-        "range": [-0.2, 0.2]
+        "points": 0.1,
+        "range": [-0.1, 0.2]
       },
       "by_sex": {
         "woman": {
-          "points": 0.5,
-          "range": [-0.2, 1.2],
-          "people": 18424
+          "points": 0.4,
+          "range": [-0.3, 1],
+          "people": 29777
         },
         "man": {
-          "points": -0.5,
+          "points": -0.4,
           "range": [-1.3, 0.3],
-          "people": 10757
+          "people": 17335
         },
         "not given": {
-          "points": -0.9,
-          "range": [-1.8, 0],
-          "people": 5422
+          "points": -0.8,
+          "range": [-1.7, 0],
+          "people": 8464
         }
       },
       "skill_sex_would_add": {
-        "points": -0.2,
-        "range": [-0.3, 0]
+        "points": 0,
+        "range": [-0.1, 0]
       }
     },
     "hip-transport": {
       "by_age": {
         "under 60": {
-          "points": -0.6,
-          "range": [-2.9, 1.8],
-          "people": 3430
+          "points": -0.7,
+          "range": [-2.8, 1.2],
+          "people": 5587
         },
         "60s": {
-          "points": 2.2,
-          "range": [1.2, 3.1],
-          "people": 9374
+          "points": 1.8,
+          "range": [1.1, 2.6],
+          "people": 15669
         },
         "70s": {
-          "points": 0,
-          "range": [-0.9, 0.9],
-          "people": 12476
+          "points": 0.1,
+          "range": [-0.7, 0.9],
+          "people": 19870
         },
         "80 or over": {
           "points": -4.9,
-          "range": [-6.4, -3.5],
-          "people": 3802
+          "range": [-6.3, -3.4],
+          "people": 5943
         },
         "not given": {
           "points": -0.1,
-          "range": [-1.2, 0.9],
-          "people": 5385
+          "range": [-1, 0.8],
+          "people": 8303
         }
       },
       "skill_age_would_add": {
-        "points": 0.3,
-        "range": [0.1, 0.4]
+        "points": 0.2,
+        "range": [-0.1, 0.4]
       },
       "by_sex": {
         "woman": {
-          "points": -0.2,
-          "range": [-1.2, 0.7],
-          "people": 18337
+          "points": -0.4,
+          "range": [-1.2, 0.5],
+          "people": 29644
         },
         "man": {
-          "points": 0.4,
-          "range": [-0.7, 1.4],
-          "people": 10726
+          "points": 0.5,
+          "range": [-0.6, 1.4],
+          "people": 17289
         },
         "not given": {
           "points": -0.1,
-          "range": [-1.2, 0.9],
-          "people": 5404
+          "range": [-1, 0.8],
+          "people": 8439
         }
       },
       "skill_sex_would_add": {
@@ -1008,104 +1024,104 @@
     "hip-walk": {
       "by_age": {
         "under 60": {
-          "points": -2.3,
-          "range": [-4.7, 0.2],
-          "people": 3430
+          "points": -2.4,
+          "range": [-4.5, -0.3],
+          "people": 5589
         },
         "60s": {
-          "points": 1.2,
-          "range": [0.1, 2.2],
-          "people": 9366
+          "points": 1,
+          "range": [0.2, 1.9],
+          "people": 15657
         },
         "70s": {
-          "points": 0.8,
-          "range": [0, 1.6],
-          "people": 12451
+          "points": 0.9,
+          "range": [0.1, 1.7],
+          "people": 19831
         },
         "80 or over": {
-          "points": -3.9,
-          "range": [-5.9, -2.3],
-          "people": 3793
+          "points": -3.6,
+          "range": [-5.2, -2.1],
+          "people": 5932
         },
         "not given": {
-          "points": -0.7,
-          "range": [-1.8, 0.3],
-          "people": 5380
+          "points": -0.9,
+          "range": [-1.9, 0.1],
+          "people": 8295
         }
       },
       "skill_age_would_add": {
-        "points": -0.2,
-        "range": [-0.4, 0]
+        "points": 0.1,
+        "range": [-0.1, 0.3]
       },
       "by_sex": {
         "woman": {
-          "points": -0.5,
-          "range": [-1.7, 0.5],
-          "people": 18309
+          "points": -0.6,
+          "range": [-1.6, 0.3],
+          "people": 29604
         },
         "man": {
-          "points": 0.8,
-          "range": [-0.4, 1.8],
-          "people": 10712
+          "points": 1,
+          "range": [-0.1, 1.9],
+          "people": 17269
         },
         "not given": {
           "points": -0.8,
-          "range": [-1.9, 0.2],
-          "people": 5399
+          "range": [-1.9, 0.1],
+          "people": 8431
         }
       },
       "skill_sex_would_add": {
         "points": -0.1,
-        "range": [-0.3, 0]
+        "range": [-0.2, 0]
       }
     },
     "hip-stand": {
       "by_age": {
         "under 60": {
-          "points": -1.5,
-          "range": [-3.5, 0.9],
-          "people": 3221
+          "points": -1.6,
+          "range": [-3.2, 0.3],
+          "people": 5187
         },
         "60s": {
           "points": 0.5,
-          "range": [-0.5, 1.4],
-          "people": 8696
+          "range": [-0.2, 1.2],
+          "people": 14395
         },
         "70s": {
-          "points": 0.1,
-          "range": [-0.6, 0.8],
-          "people": 11635
+          "points": 0.2,
+          "range": [-0.4, 0.7],
+          "people": 18382
         },
         "80 or over": {
-          "points": -0.4,
-          "range": [-1.7, 0.8],
-          "people": 3680
+          "points": -0.6,
+          "range": [-1.6, 0.5],
+          "people": 5777
         },
         "not given": {
-          "points": -0.6,
-          "range": [-1.6, 0.4],
-          "people": 4833
+          "points": -0.4,
+          "range": [-1.3, 0.5],
+          "people": 7459
         }
       },
       "skill_age_would_add": {
-        "points": -0.1,
-        "range": [-0.4, 0.1]
+        "points": 0.1,
+        "range": [-0.1, 0.2]
       },
       "by_sex": {
         "woman": {
-          "points": 0,
-          "range": [-0.8, 0.7],
-          "people": 17149
+          "points": -0.1,
+          "range": [-0.8, 0.5],
+          "people": 27535
         },
         "man": {
-          "points": 0,
-          "range": [-0.9, 0.9],
-          "people": 10064
+          "points": 0.2,
+          "range": [-0.6, 1],
+          "people": 16070
         },
         "not given": {
-          "points": -0.6,
-          "range": [-1.6, 0.4],
-          "people": 4852
+          "points": -0.4,
+          "range": [-1.3, 0.4],
+          "people": 7595
         }
       },
       "skill_sex_would_add": {
@@ -1116,104 +1132,158 @@
     "hip-limp": {
       "by_age": {
         "under 60": {
-          "points": -2.3,
-          "range": [-5.2, 0.8],
-          "people": 3223
+          "points": -2.4,
+          "range": [-4.9, 0.2],
+          "people": 5191
         },
         "60s": {
           "points": 1.1,
-          "range": [-0.2, 2.2],
-          "people": 8694
+          "range": [0.1, 2],
+          "people": 14393
         },
         "70s": {
-          "points": 0.4,
-          "range": [-0.8, 1.5],
-          "people": 11624
+          "points": 0.7,
+          "range": [-0.3, 1.5],
+          "people": 18371
         },
         "80 or over": {
-          "points": -1.3,
-          "range": [-3.2, 0.4],
-          "people": 3670
+          "points": -1.6,
+          "range": [-3.2, -0.1],
+          "people": 5765
         },
         "not given": {
-          "points": -1,
-          "range": [-2.1, 0.3],
-          "people": 4835
+          "points": -1.3,
+          "range": [-2.4, -0.3],
+          "people": 7460
         }
       },
       "skill_age_would_add": {
-        "points": -0.1,
-        "range": [-0.4, 0.1]
+        "points": 0.2,
+        "range": [0, 0.4]
       },
       "by_sex": {
         "woman": {
-          "points": -0.4,
-          "range": [-1.6, 0.7],
-          "people": 17135
+          "points": -0.5,
+          "range": [-1.5, 0.5],
+          "people": 27520
         },
         "man": {
-          "points": 0.8,
-          "range": [-0.5, 2.1],
-          "people": 10057
+          "points": 1.2,
+          "range": [0.1, 2.3],
+          "people": 16064
         },
         "not given": {
-          "points": -1,
-          "range": [-2.1, 0.3],
-          "people": 4854
+          "points": -1.2,
+          "range": [-2.3, -0.2],
+          "people": 7596
         }
       },
       "skill_sex_would_add": {
-        "points": -0.1,
-        "range": [-0.2, 0]
+        "points": 0.1,
+        "range": [0, 0.1]
       }
     },
     "hip-work": {
       "by_age": {
         "under 60": {
-          "points": -0.9,
-          "range": [-3.1, 1.8],
-          "people": 3221
+          "points": -0.8,
+          "range": [-2.9, 1.3],
+          "people": 5187
         },
         "60s": {
-          "points": 1.1,
-          "range": [0.1, 2.1],
-          "people": 8693
+          "points": 1,
+          "range": [0.1, 1.8],
+          "people": 14391
         },
         "70s": {
-          "points": 0.1,
-          "range": [-0.8, 1],
-          "people": 11626
+          "points": 0.3,
+          "range": [-0.5, 1],
+          "people": 18376
         },
         "80 or over": {
           "points": -2.8,
-          "range": [-4.1, -1.4],
-          "people": 3676
+          "range": [-4, -1.7],
+          "people": 5768
         },
         "not given": {
-          "points": -0.3,
-          "range": [-1.3, 0.8],
-          "people": 4830
+          "points": -0.5,
+          "range": [-1.5, 0.4],
+          "people": 7456
         }
       },
       "skill_age_would_add": {
-        "points": -0.1,
-        "range": [-0.3, 0.2]
+        "points": 0,
+        "range": [-0.1, 0.2]
       },
       "by_sex": {
         "woman": {
-          "points": -0.6,
-          "range": [-1.6, 0.3],
-          "people": 17141
+          "points": -0.7,
+          "range": [-1.5, 0.1],
+          "people": 27523
         },
         "man": {
-          "points": 0.9,
-          "range": [0, 1.8],
-          "people": 10056
+          "points": 1.1,
+          "range": [0.2, 1.9],
+          "people": 16063
         },
         "not given": {
+          "points": -0.6,
+          "range": [-1.5, 0.3],
+          "people": 7592
+        }
+      },
+      "skill_sex_would_add": {
+        "points": 0.1,
+        "range": [0, 0.2]
+      }
+    },
+    "hip-socks": {
+      "by_age": {
+        "under 60": {
+          "points": 0.3,
+          "range": [-1.8, 2.5],
+          "people": 5587
+        },
+        "60s": {
+          "points": 2,
+          "range": [1.2, 2.7],
+          "people": 15672
+        },
+        "70s": {
           "points": -0.3,
-          "range": [-1.3, 0.7],
-          "people": 4849
+          "range": [-1.1, 0.5],
+          "people": 19867
+        },
+        "80 or over": {
+          "points": -4.8,
+          "range": [-6.2, -3.4],
+          "people": 5952
+        },
+        "not given": {
+          "points": -0.9,
+          "range": [-1.9, 0.1],
+          "people": 8305
+        }
+      },
+      "skill_age_would_add": {
+        "points": 0.1,
+        "range": [0, 0.3]
+      },
+      "by_sex": {
+        "woman": {
+          "points": 1,
+          "range": [0.2, 1.8],
+          "people": 29654
+        },
+        "man": {
+          "points": -1.8,
+          "range": [-2.7, -1],
+          "people": 17288
+        },
+        "not given": {
+          "points": -0.9,
+          "range": [-1.8, 0.1],
+          "people": 8441
         }
       },
       "skill_sex_would_add": {
@@ -1221,165 +1291,111 @@
         "range": [-0.1, 0.1]
       }
     },
-    "hip-socks": {
-      "by_age": {
-        "under 60": {
-          "points": 0.3,
-          "range": [-1.8, 2.6],
-          "people": 3428
-        },
-        "60s": {
-          "points": 2.2,
-          "range": [1.2, 3.1],
-          "people": 9374
-        },
-        "70s": {
-          "points": -0.3,
-          "range": [-1.4, 0.7],
-          "people": 12476
-        },
-        "80 or over": {
-          "points": -4.8,
-          "range": [-6.8, -3],
-          "people": 3808
-        },
-        "not given": {
-          "points": -1.1,
-          "range": [-2.2, -0.1],
-          "people": 5388
-        }
-      },
-      "skill_age_would_add": {
-        "points": 0,
-        "range": [-0.2, 0.1]
-      },
-      "by_sex": {
-        "woman": {
-          "points": 1.1,
-          "range": [0.1, 2.1],
-          "people": 18342
-        },
-        "man": {
-          "points": -1.9,
-          "range": [-3.1, -0.9],
-          "people": 10725
-        },
-        "not given": {
-          "points": -1.2,
-          "range": [-2.2, -0.1],
-          "people": 5407
-        }
-      },
-      "skill_sex_would_add": {
-        "points": 0,
-        "range": [-0.1, 0.2]
-      }
-    },
     "hip-shop": {
       "by_age": {
         "under 60": {
           "points": -0.9,
-          "range": [-2.7, 1.1],
-          "people": 3429
+          "range": [-2.6, 0.9],
+          "people": 5586
         },
         "60s": {
-          "points": 2,
-          "range": [1.2, 2.9],
-          "people": 9375
+          "points": 1.9,
+          "range": [1.2, 2.7],
+          "people": 15671
         },
         "70s": {
-          "points": 1.2,
-          "range": [0.3, 2.1],
-          "people": 12468
+          "points": 0.9,
+          "range": [0.1, 1.8],
+          "people": 19855
         },
         "80 or over": {
-          "points": -8.6,
-          "range": [-10.4, -6.9],
-          "people": 3802
+          "points": -8,
+          "range": [-9.5, -6.5],
+          "people": 5945
         },
         "not given": {
-          "points": -0.6,
-          "range": [-1.7, 0.5],
-          "people": 5384
+          "points": -0.4,
+          "range": [-1.4, 0.5],
+          "people": 8301
         }
       },
       "skill_age_would_add": {
-        "points": 0.4,
-        "range": [0.1, 0.6]
+        "points": 0.3,
+        "range": [0, 0.5]
       },
       "by_sex": {
         "woman": {
-          "points": -1.6,
-          "range": [-2.6, -0.5],
-          "people": 18332
+          "points": -1.7,
+          "range": [-2.7, -0.8],
+          "people": 29639
         },
         "man": {
-          "points": 2.6,
-          "range": [1.7, 3.4],
-          "people": 10723
+          "points": 2.7,
+          "range": [1.9, 3.6],
+          "people": 17282
         },
         "not given": {
-          "points": -0.6,
-          "range": [-1.7, 0.4],
-          "people": 5403
+          "points": -0.4,
+          "range": [-1.3, 0.5],
+          "people": 8437
         }
       },
       "skill_sex_would_add": {
-        "points": 0,
-        "range": [-0.2, 0.2]
+        "points": 0.4,
+        "range": [0.3, 0.6]
       }
     },
     "hip-stairs": {
       "by_age": {
         "under 60": {
-          "points": -1.2,
-          "range": [-3.1, 1.1],
-          "people": 3430
+          "points": -0.9,
+          "range": [-2.7, 0.9],
+          "people": 5590
         },
         "60s": {
           "points": 1.6,
-          "range": [0.6, 2.6],
-          "people": 9373
+          "range": [0.8, 2.4],
+          "people": 15668
         },
         "70s": {
-          "points": 0.3,
-          "range": [-0.7, 1.1],
-          "people": 12465
+          "points": 0.1,
+          "range": [-0.7, 0.9],
+          "people": 19848
         },
         "80 or over": {
-          "points": -4.8,
-          "range": [-6.4, -3.4],
-          "people": 3800
+          "points": -5.6,
+          "range": [-6.9, -4.2],
+          "people": 5942
         },
         "not given": {
-          "points": 0.1,
-          "range": [-1, 1.1],
-          "people": 5382
+          "points": 0.3,
+          "range": [-0.6, 1.2],
+          "people": 8298
         }
       },
       "skill_age_would_add": {
-        "points": -0.3,
-        "range": [-0.5, 0]
+        "points": 0.2,
+        "range": [0, 0.4]
       },
       "by_sex": {
         "woman": {
-          "points": -1.5,
-          "range": [-2.6, -0.6],
-          "people": 18328
+          "points": -1.7,
+          "range": [-2.5, -0.8],
+          "people": 29630
         },
         "man": {
           "points": 2.3,
-          "range": [1.4, 3],
-          "people": 10721
+          "range": [1.5, 3],
+          "people": 17282
         },
         "not given": {
-          "points": 0.1,
-          "range": [-1, 1.1],
-          "people": 5401
+          "points": 0.3,
+          "range": [-0.6, 1.2],
+          "people": 8434
         }
       },
       "skill_sex_would_add": {
-        "points": 0.2,
+        "points": 0.1,
         "range": [0, 0.3]
       }
     }

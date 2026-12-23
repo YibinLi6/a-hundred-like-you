@@ -1,0 +1,288 @@
+{
+  "about": "For every goal, how many people were better off than before the operation, the same or worse off. First operations, all years.",
+  "how_to_read": {
+    "of_100": "Better, the same and worse, of 100 people who answered both times. People said how it was before the operation and again at least six months after it, so nobody had to remember."
+  },
+  "in_plain_words": ["88.4 of 100 people had less pain than before their knee operation, 10.0 the same and 1.6 more. For hips it is 89.4, 8.6 and 1.9.", "The mistakes we can see make these figures too low. Some people are down with the same pain or more, but say elsewhere on the form that they have no pain at all now. They seem to have described the pain they used to have. Counting them as having less would add 0.6 points for knees and 3.2 for hips.", "The figures could also be too high, because someone whose pain has not changed may tick the answer next to it. That is unlikely to be more than a point or two: of people with moderate pain before, only 1.8 of 100 (knee) and 1.9 (hip) are one step worse afterwards.", "52.9 of 100 found kneeling easier than before, 35.0 the same and 12.1 harder. Much of \"harder\" may be people who never tried or were told not to, but the form has no box for that. 72 of 100 people who found it harder now say it is impossible. For stairs it is 18. Yet 5.7 of their other ten answers got better. In two studies, about twice as many people could kneel when they tried as had said so.", "So that the page can count less pain for people like you, it also asks people with a painful hip how bad it is now. Our rule would not have asked, because it hardly changes the figure for little or no pain: skill 1.7 without it and 1.74 with it."],
+  "goals": {
+    "knee-kneel": {
+      "everyone": {"people": 64335, "better": 34052, "the_same": 22528, "worse": 7755, "of_100": [52.9, 35, 12.1]},
+      "by_answer_before": {
+        "No, not at all": {"people": 26955, "better": 13928, "the_same": 13027, "worse": 0, "of_100": [51.7, 48.3, 0]},
+        "Only with great difficulty": {"people": 22925, "better": 13835, "the_same": 4878, "worse": 4212, "of_100": [60.3, 21.3, 18.4]},
+        "With some difficulty": {"people": 12130, "better": 5808, "the_same": 3703, "worse": 2619, "of_100": [47.9, 30.5, 21.6]},
+        "With a little difficulty": {"people": 2006, "better": 481, "the_same": 798, "worse": 727, "of_100": [24, 39.8, 36.2]},
+        "Yes, easily": {"people": 319, "better": 0, "the_same": 122, "worse": 197, "of_100": [0, 38.2, 61.8]}
+      }
+    },
+    "knee-pain": {
+      "everyone": {"people": 64644, "better": 57133, "the_same": 6486, "worse": 1025, "of_100": [88.4, 10, 1.6]},
+      "by_answer_before": {
+        "Severe": {"people": 31514, "better": 29938, "the_same": 1576, "worse": 0, "of_100": [95, 5, 0]},
+        "Moderate": {"people": 29576, "better": 24868, "the_same": 4149, "worse": 559, "of_100": [84.1, 14, 1.9]},
+        "Mild": {"people": 2875, "better": 2077, "the_same": 513, "worse": 285, "of_100": [72.2, 17.8, 9.9]},
+        "Very mild": {"people": 590, "better": 250, "the_same": 203, "worse": 137, "of_100": [42.4, 34.4, 23.2]},
+        "No pain": {"people": 89, "better": 0, "the_same": 45, "worse": 44, "of_100": [0, 50.6, 49.4]}
+      }
+    },
+    "knee-night": {
+      "everyone": {"people": 64420, "better": 49400, "the_same": 11272, "worse": 3748, "of_100": [76.7, 17.5, 5.8]},
+      "by_answer_before": {
+        "Every night": {"people": 21259, "better": 18703, "the_same": 2556, "worse": 0, "of_100": [88, 12, 0]},
+        "Most nights": {"people": 19188, "better": 16496, "the_same": 1784, "worse": 908, "of_100": [86, 9.3, 4.7]},
+        "Some nights": {"people": 16599, "better": 11985, "the_same": 3329, "worse": 1285, "of_100": [72.2, 20.1, 7.7]},
+        "One or two nights": {"people": 3440, "better": 2216, "the_same": 615, "worse": 609, "of_100": [64.4, 17.9, 17.7]},
+        "No nights": {"people": 3934, "better": 0, "the_same": 2988, "worse": 946, "of_100": [0, 76, 24]}
+      }
+    },
+    "knee-wash": {
+      "everyone": {"people": 64645, "better": 37935, "the_same": 22577, "worse": 4133, "of_100": [58.7, 34.9, 6.4]},
+      "by_answer_before": {
+        "No, I can't": {"people": 300, "better": 284, "the_same": 16, "worse": 0, "of_100": [94.7, 5.3, 0]},
+        "Only with great difficulty": {"people": 5887, "better": 5418, "the_same": 417, "worse": 52, "of_100": [92, 7.1, 0.9]},
+        "With some trouble": {"people": 21431, "better": 18044, "the_same": 2969, "worse": 418, "of_100": [84.2, 13.9, 2]},
+        "With very little trouble": {"people": 18634, "better": 14189, "the_same": 3254, "worse": 1191, "of_100": [76.1, 17.5, 6.4]},
+        "Yes, no trouble at all": {"people": 18393, "better": 0, "the_same": 15921, "worse": 2472, "of_100": [0, 86.6, 13.4]}
+      }
+    },
+    "knee-transport": {
+      "everyone": {"people": 64342, "better": 43958, "the_same": 15865, "worse": 4519, "of_100": [68.3, 24.7, 7]},
+      "by_answer_before": {
+        "No, I can't": {"people": 263, "better": 247, "the_same": 16, "worse": 0, "of_100": [93.9, 6.1, 0]},
+        "Only with great difficulty": {"people": 13786, "better": 12364, "the_same": 1365, "worse": 57, "of_100": [89.7, 9.9, 0.4]},
+        "With some trouble": {"people": 33444, "better": 24843, "the_same": 7568, "worse": 1033, "of_100": [74.3, 22.6, 3.1]},
+        "With very little trouble": {"people": 12367, "better": 6504, "the_same": 3999, "worse": 1864, "of_100": [52.6, 32.3, 15.1]},
+        "Yes, no trouble at all": {"people": 4482, "better": 0, "the_same": 2917, "worse": 1565, "of_100": [0, 65.1, 34.9]}
+      }
+    },
+    "knee-walk": {
+      "everyone": {"people": 64279, "better": 48311, "the_same": 11897, "worse": 4071, "of_100": [75.2, 18.5, 6.3]},
+      "by_answer_before": {
+        "I can't, the pain is severe at once": {"people": 6936, "better": 6566, "the_same": 370, "worse": 0, "of_100": [94.7, 5.3, 0]},
+        "Only around the house": {"people": 8445, "better": 7341, "the_same": 845, "worse": 259, "of_100": [86.9, 10, 3.1]},
+        "5 to 15 minutes": {"people": 26214, "better": 21805, "the_same": 3194, "worse": 1215, "of_100": [83.2, 12.2, 4.6]},
+        "16 to 30 minutes": {"people": 17311, "better": 12599, "the_same": 3271, "worse": 1441, "of_100": [72.8, 18.9, 8.3]},
+        "More than 30 minutes, or no pain": {"people": 5373, "better": 0, "the_same": 4217, "worse": 1156, "of_100": [0, 78.5, 21.5]}
+      }
+    },
+    "knee-stand": {
+      "everyone": {"people": 64329, "better": 52311, "the_same": 9727, "worse": 2291, "of_100": [81.3, 15.1, 3.6]},
+      "by_answer_before": {
+        "It's unbearable": {"people": 2280, "better": 2227, "the_same": 53, "worse": 0, "of_100": [97.7, 2.3, 0]},
+        "Very much": {"people": 25963, "better": 23918, "the_same": 1929, "worse": 116, "of_100": [92.1, 7.4, 0.4]},
+        "Moderately": {"people": 24529, "better": 20393, "the_same": 3415, "worse": 721, "of_100": [83.1, 13.9, 2.9]},
+        "Slightly": {"people": 10299, "better": 5773, "the_same": 3466, "worse": 1060, "of_100": [56.1, 33.7, 10.3]},
+        "Not at all": {"people": 1258, "better": 0, "the_same": 864, "worse": 394, "of_100": [0, 68.7, 31.3]}
+      }
+    },
+    "knee-limp": {
+      "everyone": {"people": 64318, "better": 56039, "the_same": 6391, "worse": 1888, "of_100": [87.1, 9.9, 2.9]},
+      "by_answer_before": {
+        "All the time": {"people": 28603, "better": 26690, "the_same": 1913, "worse": 0, "of_100": [93.3, 6.7, 0]},
+        "Most of the time": {"people": 20506, "better": 18590, "the_same": 1338, "worse": 578, "of_100": [90.7, 6.5, 2.8]},
+        "Often": {"people": 7991, "better": 7019, "the_same": 539, "worse": 433, "of_100": [87.8, 6.7, 5.4]},
+        "Sometimes, or just at first": {"people": 6277, "better": 3740, "the_same": 1963, "worse": 574, "of_100": [59.6, 31.3, 9.1]},
+        "Rarely or never": {"people": 941, "better": 0, "the_same": 638, "worse": 303, "of_100": [0, 67.8, 32.2]}
+      }
+    },
+    "knee-work": {
+      "everyone": {"people": 64363, "better": 54205, "the_same": 8052, "worse": 2106, "of_100": [84.2, 12.5, 3.3]},
+      "by_answer_before": {
+        "Completely": {"people": 8945, "better": 8382, "the_same": 563, "worse": 0, "of_100": [93.7, 6.3, 0]},
+        "A great deal": {"people": 26590, "better": 24155, "the_same": 1986, "worse": 449, "of_100": [90.8, 7.5, 1.7]},
+        "Moderately": {"people": 22175, "better": 18196, "the_same": 3162, "worse": 817, "of_100": [82.1, 14.3, 3.7]},
+        "A little": {"people": 5781, "better": 3472, "the_same": 1712, "worse": 597, "of_100": [60.1, 29.6, 10.3]},
+        "Not at all": {"people": 872, "better": 0, "the_same": 629, "worse": 243, "of_100": [0, 72.1, 27.9]}
+      }
+    },
+    "knee-giveway": {
+      "everyone": {"people": 60188, "better": 49512, "the_same": 8786, "worse": 1890, "of_100": [82.3, 14.6, 3.1]},
+      "by_answer_before": {
+        "All the time": {"people": 8735, "better": 8389, "the_same": 346, "worse": 0, "of_100": [96, 4, 0]},
+        "Most of the time": {"people": 16732, "better": 15718, "the_same": 803, "worse": 211, "of_100": [93.9, 4.8, 1.3]},
+        "Often": {"people": 14590, "better": 13524, "the_same": 707, "worse": 359, "of_100": [92.7, 4.8, 2.5]},
+        "Sometimes, or just at first": {"people": 15445, "better": 11881, "the_same": 2934, "worse": 630, "of_100": [76.9, 19, 4.1]},
+        "Rarely or never": {"people": 4686, "better": 0, "the_same": 3996, "worse": 690, "of_100": [0, 85.3, 14.7]}
+      }
+    },
+    "knee-shop": {
+      "everyone": {"people": 64392, "better": 47440, "the_same": 13756, "worse": 3196, "of_100": [73.7, 21.4, 5]},
+      "by_answer_before": {
+        "No, not at all": {"people": 10032, "better": 7428, "the_same": 2604, "worse": 0, "of_100": [74, 26, 0]},
+        "Only with great difficulty": {"people": 12384, "better": 10856, "the_same": 885, "worse": 643, "of_100": [87.7, 7.1, 5.2]},
+        "With some difficulty": {"people": 22880, "better": 19337, "the_same": 2565, "worse": 978, "of_100": [84.5, 11.2, 4.3]},
+        "With a little difficulty": {"people": 12647, "better": 9819, "the_same": 1913, "worse": 915, "of_100": [77.6, 15.1, 7.2]},
+        "Yes, easily": {"people": 6449, "better": 0, "the_same": 5789, "worse": 660, "of_100": [0, 89.8, 10.2]}
+      }
+    },
+    "knee-stairs": {
+      "everyone": {"people": 64379, "better": 49096, "the_same": 12098, "worse": 3185, "of_100": [76.3, 18.8, 4.9]},
+      "by_answer_before": {
+        "No, not at all": {"people": 3177, "better": 2432, "the_same": 745, "worse": 0, "of_100": [76.6, 23.4, 0]},
+        "Only with great difficulty": {"people": 20859, "better": 18306, "the_same": 2155, "worse": 398, "of_100": [87.8, 10.3, 1.9]},
+        "With some difficulty": {"people": 27914, "better": 22124, "the_same": 4706, "worse": 1084, "of_100": [79.3, 16.9, 3.9]},
+        "With a little difficulty": {"people": 10016, "better": 6234, "the_same": 2674, "worse": 1108, "of_100": [62.2, 26.7, 11.1]},
+        "Yes, easily": {"people": 2413, "better": 0, "the_same": 1818, "worse": 595, "of_100": [0, 75.3, 24.7]}
+      }
+    },
+    "hip-pain": {
+      "everyone": {"people": 55536, "better": 49671, "the_same": 4791, "worse": 1074, "of_100": [89.4, 8.6, 1.9]},
+      "by_answer_before": {
+        "Severe": {"people": 30740, "better": 28412, "the_same": 2328, "worse": 0, "of_100": [92.4, 7.6, 0]},
+        "Moderate": {"people": 21991, "better": 19154, "the_same": 2077, "worse": 760, "of_100": [87.1, 9.4, 3.5]},
+        "Mild": {"people": 2265, "better": 1835, "the_same": 227, "worse": 203, "of_100": [81, 10, 9]},
+        "Very mild": {"people": 421, "better": 270, "the_same": 90, "worse": 61, "of_100": [64.1, 21.4, 14.5]},
+        "No pain": {"people": 119, "better": 0, "the_same": 69, "worse": 50, "of_100": [0, 58, 42]}
+      }
+    },
+    "hip-sudden": {
+      "everyone": {"people": 50950, "better": 42950, "the_same": 6595, "worse": 1405, "of_100": [84.3, 12.9, 2.8]},
+      "by_answer_before": {
+        "Every day": {"people": 14855, "better": 14414, "the_same": 441, "worse": 0, "of_100": [97, 3, 0]},
+        "Most days": {"people": 13871, "better": 13259, "the_same": 385, "worse": 227, "of_100": [95.6, 2.8, 1.6]},
+        "Some days": {"people": 14257, "better": 12637, "the_same": 1267, "worse": 353, "of_100": [88.6, 8.9, 2.5]},
+        "One or two days": {"people": 3193, "better": 2640, "the_same": 320, "worse": 233, "of_100": [82.7, 10, 7.3]},
+        "No days": {"people": 4774, "better": 0, "the_same": 4182, "worse": 592, "of_100": [0, 87.6, 12.4]}
+      }
+    },
+    "hip-night": {
+      "everyone": {"people": 50953, "better": 45471, "the_same": 4516, "worse": 966, "of_100": [89.2, 8.9, 1.9]},
+      "by_answer_before": {
+        "Every night": {"people": 24049, "better": 22900, "the_same": 1149, "worse": 0, "of_100": [95.2, 4.8, 0]},
+        "Most nights": {"people": 13980, "better": 13110, "the_same": 601, "worse": 269, "of_100": [93.8, 4.3, 1.9]},
+        "Some nights": {"people": 9338, "better": 7969, "the_same": 1052, "worse": 317, "of_100": [85.3, 11.3, 3.4]},
+        "One or two nights": {"people": 1869, "better": 1492, "the_same": 205, "worse": 172, "of_100": [79.8, 11, 9.2]},
+        "No nights": {"people": 1717, "better": 0, "the_same": 1509, "worse": 208, "of_100": [0, 87.9, 12.1]}
+      }
+    },
+    "hip-wash": {
+      "everyone": {"people": 55534, "better": 43671, "the_same": 9969, "worse": 1894, "of_100": [78.6, 18, 3.4]},
+      "by_answer_before": {
+        "No, I can't": {"people": 1275, "better": 1229, "the_same": 46, "worse": 0, "of_100": [96.4, 3.6, 0]},
+        "Only with great difficulty": {"people": 11954, "better": 11457, "the_same": 422, "worse": 75, "of_100": [95.8, 3.5, 0.6]},
+        "With some trouble": {"people": 24045, "better": 21619, "the_same": 2110, "worse": 316, "of_100": [89.9, 8.8, 1.3]},
+        "With very little trouble": {"people": 11758, "better": 9366, "the_same": 1752, "worse": 640, "of_100": [79.7, 14.9, 5.4]},
+        "Yes, no trouble at all": {"people": 6502, "better": 0, "the_same": 5639, "worse": 863, "of_100": [0, 86.7, 13.3]}
+      }
+    },
+    "hip-transport": {
+      "everyone": {"people": 55068, "better": 46987, "the_same": 6849, "worse": 1232, "of_100": [85.3, 12.4, 2.2]},
+      "by_answer_before": {
+        "No, I can't": {"people": 622, "better": 583, "the_same": 39, "worse": 0, "of_100": [93.7, 6.3, 0]},
+        "Only with great difficulty": {"people": 18623, "better": 17723, "the_same": 852, "worse": 48, "of_100": [95.2, 4.6, 0.3]},
+        "With some trouble": {"people": 27535, "better": 23906, "the_same": 3258, "worse": 371, "of_100": [86.8, 11.8, 1.3]},
+        "With very little trouble": {"people": 6689, "better": 4775, "the_same": 1454, "worse": 460, "of_100": [71.4, 21.7, 6.9]},
+        "Yes, no trouble at all": {"people": 1599, "better": 0, "the_same": 1246, "worse": 353, "of_100": [0, 77.9, 22.1]}
+      }
+    },
+    "hip-walk": {
+      "everyone": {"people": 54991, "better": 44484, "the_same": 8165, "worse": 2342, "of_100": [80.9, 14.8, 4.3]},
+      "by_answer_before": {
+        "I can't, the pain is severe at once": {"people": 8925, "better": 8545, "the_same": 380, "worse": 0, "of_100": [95.7, 4.3, 0]},
+        "Only around the house": {"people": 9595, "better": 8556, "the_same": 823, "worse": 216, "of_100": [89.2, 8.6, 2.3]},
+        "5 to 15 minutes": {"people": 19665, "better": 17263, "the_same": 1612, "worse": 790, "of_100": [87.8, 8.2, 4]},
+        "16 to 30 minutes": {"people": 12508, "better": 10120, "the_same": 1660, "worse": 728, "of_100": [80.9, 13.3, 5.8]},
+        "More than 30 minutes, or no pain": {"people": 4298, "better": 0, "the_same": 3690, "worse": 608, "of_100": [0, 85.9, 14.1]}
+      }
+    },
+    "hip-stand": {
+      "everyone": {"people": 50914, "better": 45706, "the_same": 4420, "worse": 788, "of_100": [89.8, 8.7, 1.5]},
+      "by_answer_before": {
+        "It's unbearable": {"people": 3070, "better": 3028, "the_same": 42, "worse": 0, "of_100": [98.6, 1.4, 0]},
+        "Very much": {"people": 22055, "better": 21206, "the_same": 795, "worse": 54, "of_100": [96.2, 3.6, 0.2]},
+        "Moderately": {"people": 17309, "better": 15796, "the_same": 1268, "worse": 245, "of_100": [91.3, 7.3, 1.4]},
+        "Slightly": {"people": 7544, "better": 5676, "the_same": 1522, "worse": 346, "of_100": [75.2, 20.2, 4.6]},
+        "Not at all": {"people": 936, "better": 0, "the_same": 793, "worse": 143, "of_100": [0, 84.7, 15.3]}
+      }
+    },
+    "hip-limp": {
+      "everyone": {"people": 50898, "better": 45797, "the_same": 4065, "worse": 1036, "of_100": [90, 8, 2]},
+      "by_answer_before": {
+        "All the time": {"people": 29753, "better": 27762, "the_same": 1991, "worse": 0, "of_100": [93.3, 6.7, 0]},
+        "Most of the time": {"people": 13155, "better": 12077, "the_same": 684, "worse": 394, "of_100": [91.8, 5.2, 3]},
+        "Often": {"people": 4271, "better": 3806, "the_same": 205, "worse": 260, "of_100": [89.1, 4.8, 6.1]},
+        "Sometimes, or just at first": {"people": 3201, "better": 2152, "the_same": 814, "worse": 235, "of_100": [67.2, 25.4, 7.3]},
+        "Rarely or never": {"people": 518, "better": 0, "the_same": 371, "worse": 147, "of_100": [0, 71.6, 28.4]}
+      }
+    },
+    "hip-work": {
+      "everyone": {"people": 50896, "better": 46685, "the_same": 3426, "worse": 785, "of_100": [91.7, 6.7, 1.5]},
+      "by_answer_before": {
+        "Completely": {"people": 11587, "better": 11157, "the_same": 430, "worse": 0, "of_100": [96.3, 3.7, 0]},
+        "A great deal": {"people": 21166, "better": 20111, "the_same": 861, "worse": 194, "of_100": [95, 4.1, 0.9]},
+        "Moderately": {"people": 13518, "better": 12233, "the_same": 985, "worse": 300, "of_100": [90.5, 7.3, 2.2]},
+        "A little": {"people": 4081, "better": 3184, "the_same": 683, "worse": 214, "of_100": [78, 16.7, 5.2]},
+        "Not at all": {"people": 544, "better": 0, "the_same": 467, "worse": 77, "of_100": [0, 85.8, 14.2]}
+      }
+    },
+    "hip-socks": {
+      "everyone": {"people": 55078, "better": 44168, "the_same": 8387, "worse": 2523, "of_100": [80.2, 15.2, 4.6]},
+      "by_answer_before": {
+        "No, not at all": {"people": 10093, "better": 8225, "the_same": 1868, "worse": 0, "of_100": [81.5, 18.5, 0]},
+        "Only with great difficulty": {"people": 20166, "better": 18275, "the_same": 1273, "worse": 618, "of_100": [90.6, 6.3, 3.1]},
+        "With some difficulty": {"people": 16557, "better": 13655, "the_same": 2192, "worse": 710, "of_100": [82.5, 13.2, 4.3]},
+        "With a little difficulty": {"people": 6636, "better": 4013, "the_same": 1870, "worse": 753, "of_100": [60.5, 28.2, 11.3]},
+        "Yes, easily": {"people": 1626, "better": 0, "the_same": 1184, "worse": 442, "of_100": [0, 72.8, 27.2]}
+      }
+    },
+    "hip-shop": {
+      "everyone": {"people": 55050, "better": 42074, "the_same": 10857, "worse": 2119, "of_100": [76.4, 19.7, 3.8]},
+      "by_answer_before": {
+        "No, not at all": {"people": 12322, "better": 9461, "the_same": 2861, "worse": 0, "of_100": [76.8, 23.2, 0]},
+        "Only with great difficulty": {"people": 10341, "better": 9376, "the_same": 506, "worse": 459, "of_100": [90.7, 4.9, 4.4]},
+        "With some difficulty": {"people": 17278, "better": 15213, "the_same": 1452, "worse": 613, "of_100": [88, 8.4, 3.5]},
+        "With a little difficulty": {"people": 9803, "better": 8024, "the_same": 1190, "worse": 589, "of_100": [81.9, 12.1, 6]},
+        "Yes, easily": {"people": 5306, "better": 0, "the_same": 4848, "worse": 458, "of_100": [0, 91.4, 8.6]}
+      }
+    },
+    "hip-stairs": {
+      "everyone": {"people": 55035, "better": 45273, "the_same": 8290, "worse": 1472, "of_100": [82.3, 15.1, 2.7]},
+      "by_answer_before": {
+        "No, not at all": {"people": 4181, "better": 3271, "the_same": 910, "worse": 0, "of_100": [78.2, 21.8, 0]},
+        "Only with great difficulty": {"people": 16774, "better": 15467, "the_same": 1112, "worse": 195, "of_100": [92.2, 6.6, 1.2]},
+        "With some difficulty": {"people": 22755, "better": 19747, "the_same": 2572, "worse": 436, "of_100": [86.8, 11.3, 1.9]},
+        "With a little difficulty": {"people": 8969, "better": 6788, "the_same": 1627, "worse": 554, "of_100": [75.7, 18.1, 6.2]},
+        "Yes, easily": {"people": 2356, "better": 0, "the_same": 2069, "worse": 287, "of_100": [0, 87.8, 12.2]}
+      }
+    }
+  },
+  "less_pain_is_it_fair": {
+    "knee": {"less_pain_is_probably_too_low_by": 0.6, "one_step_worse_of_100_who_could_go_either_way": 1.8},
+    "hip": {"less_pain_is_probably_too_low_by": 3.2, "one_step_worse_of_100_who_could_go_either_way": 1.9}
+  },
+  "kneeling_harder_than_before": {
+    "now_at_the_worst_answer": {
+      "knee-kneel": {"of_100_who_found_it_harder": 72, "of_100_who_could_do_it_before": 8.3},
+      "knee-stairs": {"of_100_who_found_it_harder": 18, "of_100_who_could_do_it_before": 0.2},
+      "knee-shop": {"of_100_who_found_it_harder": 38, "of_100_who_could_do_it_before": 0.7},
+      "knee-work": {"of_100_who_found_it_harder": 28, "of_100_who_could_do_it_before": 0.4}
+    },
+    "of_their_other_ten_answers_better_than_before": 5.7,
+    "what_others_found": [
+      {
+        "finding": "Of 122 people with a new knee, 37 in 100 thought they could kneel. When they were watched trying, 81 in 100 could. 38 of them had a full knee replacement, 53 a partial one and 31 a new kneecap joint. The authors conclude that questionnaires don't measure kneeling well.",
+        "source": "Hassaballa and others, Knee Surgery, Sports Traumatology, Arthroscopy, 2004",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/12897983/"
+      },
+      {
+        "finding": "Of 100 full new knees, people said that they could kneel on 32. When asked to show it, they could on 64. With 54 they had avoided it, because they were unsure or because others had advised them not to.",
+        "source": "Palmer and others, Journal of Bone and Joint Surgery, British volume, 2002",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/11922363/"
+      }
+    ]
+  },
+  "hip_pain_asks_one_thing_more": {
+    "asked": ["now", "anxious", "disability"],
+    "our_rule_chose": ["anxious", "disability"],
+    "of_100_errors_removed_by_todays_pain": 0,
+    "our_rule_asks_for_at_least": 0.2,
+    "skill": {
+      "told from 2022/23, tested on 2023/24": {"as_chosen": 1.97, "with_todays_pain": 2.18, "gained": 0.21, "range": [0.1, 0.32]},
+      "told from the years before, tested on 2024/25": {"as_chosen": 1.7, "with_todays_pain": 1.74, "gained": 0.04, "range": [-0.08, 0.17]}
+    },
+    "why_it_comes_first": {
+      "first": {"kinds_of_visitor": 20, "answer_about_today_not_used": 0, "people_like_them": 0, "better_start_lower_figure": 0},
+      "last": {"kinds_of_visitor": 20, "answer_about_today_not_used": 7, "people_like_them": 262, "better_start_lower_figure": 10}
+    }
+  }
+}

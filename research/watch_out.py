@@ -2,17 +2,19 @@
 
 We went through every kind of visitor the page can meet and looked for figures that would mislead.
 What we found comes first, worst first, each with what the page does. Then what we checked and found
-to be in order. `visitors.py` does the measuring. Run age.py first: the finding about age is taken
-from its result.
+to be in order. `visitors.py` does the measuring. Run age.py, than_before.py, way_of_asking.py and
+years_together.py first: the findings about age, kneeling and the way of asking are taken from their
+results.
 """
 from itertools import combinations
 
 import numpy as np
+from scipy.stats import norm
 
 import misread
 from age import CLEAR_GAP
-from common import (MINIMUM, OneLine, TESTED_ON, catalogue, in_parallel, label, listed, points, question, questions, records,
-                    result, spelled, trait_codes, write)
+from common import (CHOSEN_ON, LAST, MINIMUM, OneLine, catalogue, in_parallel, label, listed, points, question, questions,
+                    records, result, spelled, trait_codes, write)
 from visitors import load, study
 
 JOINTS = ("knee", "hip")
@@ -48,6 +50,47 @@ def too_low():
     }
 
 
+def kneeling():
+    """A form can't tell who can't kneel from who never tried."""
+    measured = result("than_before")
+    harder, kneel = measured["goals"]["knee-kneel"]["everyone"]["of_100"][2], measured["kneeling_harder_than_before"]
+    return {
+        "what": "More people may be able to kneel than say so.",
+        "found": f"For {harder:.0f} of 100 people, kneeling was harder than before they had a new knee, and "
+                 f"{kneel['now_at_the_worst_answer']['knee-kneel']['of_100_who_found_it_harder']} of 100 of these now say that "
+                 "it is impossible. Some may never have tried, but the form has no box for that. In two studies people were "
+                 "asked to show it. In one, 81 of 100 could, though only 37 had thought so. In the other it worked with 64 of "
+                 "100 new knees, though people had said so of only 32. Many had avoided it because they were unsure or had "
+                 "been told not to.",
+        "what_to_do": if_noted(["knee-kneel"], "The page says so with this figure. The figure stays as counted."),
+        "sources": [study["url"] for study in kneel["what_others_found"]],
+    }
+
+
+def way_of_asking():
+    """Two figures that seem to depend on how the form was collected. way_of_asking.py measured this."""
+    asking = result("way_of_asking")
+    goals, clear, lower = asking["goals"], asking["beyond_chance"], asking["lower_everywhere_in_the_last_year"]
+    if not clear:
+        return []
+    changed = goals[clear[0]]["hospitals_that_changed_less_the_others"]
+    fell = listed(f"{-goals[q]['hospitals_that_changed_less_the_others']['points']:g}" for q in clear)
+    years = result("years_together")["questions"]
+    above = [years[q]["on_the_page"]["everyone"] - years[q]["everyone"][LAST] for q in lower]
+    now, then = (listed(f"{goals[q]['without_the_other_way'][f'everyone_{end}']:g}" for q in clear) for end in ("from", "to"))
+    return [{
+        "what": f"{spelled(len(clear)).title()} figures seem to depend a little on how people were asked.",
+        "found": f"Some hospitals seem to collect the second form in another way than most. For {listed(map(label, clear))}, "
+                 f"people report less there. At {changed['changed']} hospitals that changed to that way after {CHOSEN_ON}, "
+                 f"these figures fell by {fell} points more than at the ones that kept the usual way. That is no proof, "
+                 "because nearly all of them belong to four private groups. Without those forms the figures for everyone "
+                 f"would be {then} of 100 instead of {now}. {LAST} was a little lower at the other hospitals, too, for these "
+                 f"and for {listed(label(q) for q in lower if q not in clear)}.",
+        "what_to_do": f"Nothing on the page, which shows figures only {min(above):.1f} to {max(above):.1f} points above those "
+                      f"of {LAST} alone. It is explained here.",
+    }]
+
+
 def because_of_the_joint():
     """Four questions on the form ask about trouble caused by the joint. Do ours say so?"""
     found = {}
@@ -61,10 +104,11 @@ def because_of_the_joint():
     silent = [q["id"] for q in asked if q["joint"] not in q["nowQuestion"] or q["joint"] not in q["can"]]
     return {
         "what": "Four figures are only about the knee or hip.",
-        "found": "For washing, getting in and out of a car, limping and standing up, the form asks only about trouble caused by "
-                 f"the joint. After a new knee, {found['knee']['little_or_no_trouble_because_of_the_joint']:.0f} of 100 people had "
-                 "little or no such trouble washing. Only "
-                 f"{found['knee']['and_no_trouble_washing_or_dressing_at_all']:.0f} also had no other problem washing or dressing.",
+        "found": "For washing, getting in and out of a car, limping and standing up, the form asks only about trouble caused "
+                 f"by the joint. After a new knee, {found['knee']['little_or_no_trouble_because_of_the_joint']:.0f} of 100 "
+                 "people had little or no such trouble washing. Only "
+                 f"{found['knee']['and_no_trouble_washing_or_dressing_at_all']:.0f} also had no other problem washing or "
+                 "dressing.",
         "what_to_do": f"Not everywhere yet: the words for {listed(silent)} don't name the joint." if silent else
                       "The page names the knee or hip, in the question and in the answer.",
         "washing_after_the_operation": found,
@@ -80,7 +124,8 @@ def lose_it(results):
         "what": "People who can already do it may lose it.",
         "found": f"Before their {question(q)['joint']} operation, {a['people']:,} people {question(q)['can']}. Six months "
                  f"later, {100 - a['still_could']} of 100 of them could not, or not as easily. A share on its own hides that.",
-        "what_to_do": "When someone can already do it, the page says how many people like them still could, and how many could not.",
+        "what_to_do": "When someone can already do it, the page says how many people like them still could, and how many "
+                      "could not.",
         "still_could_of_100_who_could_before": already,
     }
 
@@ -95,10 +140,11 @@ def rare_starts(results):
     worst, words = odd[q]["largest"], question(q)["answers"]
     return [{
         "what": "A better start can get a lower figure.",
-        "found": f"An answer about today is not used when fewer than {MINIMUM} people like you gave it. In {label(q)}, someone who "
-                 f"{in_words(worst['others'])} is shown {worst['shown']} of 100 if they answer \"{words[int(worst['today'])]}\", and "
-                 f"{worst['shown_then']} if they answer \"{words[int(worst['better_today'])]}\". Only "
-                 f"{sum(s['people_like_them'] for s in starts.values())} people in the records started like that.",
+        "found": f"An answer about today is not used when fewer than {MINIMUM} people like you gave it. In {label(q)}, someone "
+                 f"who {in_words(worst['others'])} is shown {worst['shown']} of 100 if they answer "
+                 f"\"{words[int(worst['today'])]}\", and {worst['shown_then']} if they answer "
+                 f"\"{words[int(worst['better_today'])]}\". Only {sum(s['people_like_them'] for s in starts.values())} people "
+                 "in the records started like that.",
         "what_to_do": "When an answer is not used, the page says so under the figure.",
         "by_question": {t: OneLine({k: v for k, v in s.items() if k not in ("largest", "really_did_worse")})
                         for t, s in odd.items()},
@@ -124,10 +170,10 @@ def age_groups():
         does = f"The page says so with the figures for {listed(map(label, noted))}." if noted else "Nothing yet."
     return [{
         "what": "For some goals one age group does less well than the figure says.",
-        "found": f"The page does not ask for age, because it adds little. But for {spelled(len(behind))} goals, people aged 80 or "
-                 "over or people under 60 are 5 or more points below the figure. The largest gap is in "
-                 f"{label(most['question'])}: {-most['points']:.0f} fewer of 100 people aged {most['age']} did it than the page "
-                 "would say.",
+        "found": f"The page does not ask for age, because it adds little. But for {spelled(len(behind))} goals, people aged 80 "
+                 f"or over or people under 60 are {CLEAR_GAP} or more points below the figure. The largest gap is in "
+                 f"{label(most['question'])}: {-most['points']:.0f} fewer of 100 people aged {most['age']} did it than the "
+                 "page would say.",
         "what_to_do": does,
         "age_groups": behind,
     }]
@@ -147,8 +193,8 @@ def one_step(results):
     today = found["now"]
     return {
         "what": "A close call between two answers can move the figure a lot.",
-        "found": f"One step on the question about today moves the figure by {today['usual']:.0f} points or more for half of the "
-                 f"people, and by more than {today['one_in_ten_more_than']:.0f} for one in ten.",
+        "found": f"One step on the question about today moves the figure by {today['usual']:.0f} points or more for half of "
+                 f"the people, and by more than {today['one_in_ten_more_than']:.0f} for one in ten.",
         "what_to_do": "Every answer stays one tap away from the figure, so people can try another one and see the figure move.",
         "points_by_question": found,
     }
@@ -171,11 +217,11 @@ def together(joint):
 def two_goals():
     pairs = [p for joint in JOINTS for p in together(joint)]
     gap = [both - x * y / 100 for _, _, x, y, both in pairs]
-    a, b, x, y, both = next(p for p in pairs if p[0] == "knee-kneel" and p[1] == "knee-night")
+    *_, x, y, both = next(p for p in pairs if p[:2] == ("knee-kneel", "knee-night"))
     return {
         "what": "Two figures don't multiply.",
-        "found": f"After a new knee, {x:.0f} of 100 could kneel and {y:.0f} slept without pain. {both:.0f} could do both, where "
-                 f"multiplying would give {x * y / 100:.0f}. Over all pairs of goals the gap is {min(gap):.0f} to "
+        "found": f"After a new knee, {x:.0f} of 100 could kneel and {y:.0f} slept without pain. {both:.0f} could do both, "
+                 f"where multiplying would give {x * y / 100:.0f}. Over all pairs of goals the gap is {min(gap):.0f} to "
                  f"{max(gap):.0f} points.",
         "what_to_do": "When the page shows two goals, it says that people who can do one can often do the other.",
         "gap_in_points": {"smallest": round(min(gap), 1), "usual": round(float(np.median(gap)), 1), "largest": round(max(gap), 1)},
@@ -185,15 +231,19 @@ def two_goals():
 def mixed_answers(results):
     """Where people who gave a better answer about today really did worse."""
     pairs = [(q, p) for q, r in results.items() if "starting_point" in r for p in r["starting_point"]["really_did_worse"]]
-    if not pairs:
+    walking, others = ([(q, p) for q, p in pairs if q.endswith("walk") == is_walking] for is_walking in (True, False))
+    if not walking:
         return []
-    q, p = max(pairs, key=lambda x: x[1]["drop"])
-    words = question(q)["answers"]
+    q, p = max(walking, key=lambda x: x[1]["drop"])
+    words, few = question(q)["answers"], {o: min(p["people_then"] for x, p in others if x == o) for o, _ in others}
     return [{
-        "what": "A better answer about walking is not always a better start.",
-        "found": "The answers mix how far people get with how much it hurts, and someone who hardly walks may have no pain. In "
-                 f"{label(q)}, someone who {in_words(p['others'])} is shown {p['shown']} of 100 if they answer "
-                 f"\"{words[int(p['today'])]}\", and {p['shown_then']} if they answer \"{words[int(p['better_today'])]}\".",
+        "what": "A better answer is not always a better start.",
+        "found": "The answers about walking mix how far people get with how much it hurts, and someone who hardly walks may "
+                 f"have no pain. In {label(q)}, someone who {in_words(p['others'])} is shown {p['shown']} of 100 if they "
+                 f"answer \"{words[int(p['today'])]}\", and {p['shown_then']} if they answer "
+                 f"\"{words[int(p['better_today'])]}\"."
+                 + (f" It also happens in {listed(map(label, few))}, where only {listed(map(str, few.values()))} people gave "
+                    "the best answer before." if few else ""),
         "what_to_do": "Nothing. This is what people reported.",
         "pairs_of_answers": [OneLine(question=q, **{k: v for k, v in p.items() if k != "drop"}) for q, p in pairs],
     }]
@@ -209,11 +259,12 @@ def nothing_ticked():
         usual = by[by["size"] >= 100]["mean"].median()
         odd = by[(by["size"] >= 100) & (by["mean"] > usual + .15)].sort_values("mean", ascending=False)
         found[joint] = OneLine(usual=points(usual), at=[
-            OneLine(desk=desk, year=year, none_ticked=points(r["mean"]), people=int(r["size"])) for (desk, year), r in odd.iterrows()])
+            OneLine(desk=desk, year=year, none_ticked=points(r["mean"]), people=int(r["size"]))
+            for (desk, year), r in odd.iterrows()])
     return {
         "what": "\"None of these conditions\" includes people who skipped the list.",
-        "found": "The form records a condition only when it is ticked, so a skipped list looks the same as no condition. At a few "
-                 "hospitals far more people than usual have nothing ticked.",
+        "found": "The form records a condition only when it is ticked, so a skipped list looks the same as no condition. At a "
+                 "few hospitals far more people than usual have nothing ticked.",
         "what_to_do": "Nothing on the page. It is explained here.",
         "of_100_people_with_none": found,
     }
@@ -221,9 +272,9 @@ def nothing_ticked():
 
 def held_up(results):
     """What we looked for and did not find."""
-    z = np.concatenate([r["two_years"] for r in results.values()])
+    z = np.concatenate([r["moved"] for r in results.values()])
     effects = [e for r in results.values() for e in r["direction"]]
-    turned = [e for e in effects if e["points"][0] * e["points"][1] < 0]
+    turned, for_sure = ([e for e in effects if e[key]] for key in ("turns", "turns_beyond_chance"))
     ranges = [x for r in results.values() for x in r["next_year"]["as_stated"]]
     shifted = [x for r in results.values() for x in r["next_year"]["without_the_shift"]]
     wider = [x for r in results.values() for x in r["hospital_effect"]]
@@ -231,23 +282,26 @@ def held_up(results):
     worst = max(blanks, key=lambda x: abs(x[2]["moves_the_figure_for_everyone_by"]))
     size = {n: round(float(np.mean([r["minimums"][n] for r in results.values()])), 2) for n in (50, 100, 200)}
     large, small = ([w for n, w in wider if (n >= LARGE) == big] for big in (True, False))
+    moved = int((abs(z) > 3).sum())
     return [
         {"checked": "Do groups change from one year to the next more than chance allows?",
-         "found": f"No. Of {len(z)} matched groups with at least 100 people in both years, {int((abs(z) > 3).sum())} moved far "
-                  "beyond what all groups moved together, about as many as chance gives."},
-        {"checked": "Does any answer help in one year and harm in the other?",
-         "found": f"No. {len(turned)} of {len(effects)} effects change direction, all between two rare answers and none "
-                  "beyond chance."},
+         "found": f"No. We compared {LAST} with the years before for {len(z)} matched groups with at least {MINIMUM} people "
+                  f"both times. {spelled(moved).title()} moved far beyond what all groups moved together. Chance alone would "
+                  f"give about {spelled(round(2 * norm.sf(3) * len(z)))}."},
+        {"checked": "Does any answer help in one year and harm in another?",
+         "found": f"No. {len(turned)} of {len(effects)} effects change direction between years, and "
+                  + ("none" if not for_sure else spelled(len(for_sure))) + " beyond chance."},
         {"checked": "Does the range we state hold in the year after?",
-         "found": f"Nearly. {points(np.mean([hit for hit, _ in ranges]), 0):.0f} of 100 groups fell inside in {TESTED_ON}; "
-                  f"chance alone would give {points(np.mean([c for *_, c in ranges]), 0):.0f}. The rest is the small drop of "
-                  f"nearly all figures in {TESTED_ON}. Once that is taken out, "
+         "found": f"Nearly. {points(np.mean([hit for hit, _ in ranges]), 0):.0f} of 100 groups fell inside in {LAST}. We would "
+                  f"expect {points(np.mean([c for *_, c in ranges]), 0):.0f} and not 95, because the new year has chance of its "
+                  f"own. Most of the rest is the small drop of nearly all figures in {LAST}. Once that is taken out, "
                   f"{points(np.mean([hit for *_, hit in shifted]), 0):.0f} of 100 fall inside."},
         {"checked": "Are people at one hospital so alike that the range is too narrow?",
-         "found": f"Not for most groups. For groups of {LARGE:,} people and more the range should be about "
-                  f"{np.median(large):.1f} times as wide. It is then still only a point or two either way."},
+         "found": f"A little, in large groups. With {LARGE:,} people or more the range should be about {np.median(large):.1f} "
+                  f"times as wide. It is then still only a point or two either way. In smaller groups it is about right "
+                  f"({np.median(small):.2f} times)."},
         {"checked": "Why 100 people, and not 50 or 200?",
-         "found": f"It hardly matters. The average skill on {TESTED_ON} is {size[50]}, {size[100]} and {size[200]}."},
+         "found": f"It hardly matters. The average skill on {LAST} is {size[50]}, {size[100]} and {size[200]}."},
         {"checked": "Do people who skipped a question distort the wider groups?",
          "found": f"No. Leaving them out would move no figure by more than {abs(worst[2]['moves_the_figure_for_everyone_by'])} "
                   f"points (the largest is {label(worst[0])}, where the sex of {worst[2]['people']:,} people is withheld)."},
@@ -256,8 +310,8 @@ def held_up(results):
 
 def main():
     results = dict(in_parallel(study, questions(["goal"])))
-    findings = [too_low(), because_of_the_joint(), lose_it(results), *rare_starts(results), *age_groups(), one_step(results),
-                two_goals(), *mixed_answers(results), nothing_ticked()]
+    findings = [too_low(), kneeling(), *way_of_asking(), because_of_the_joint(), lose_it(results), *rare_starts(results),
+                *age_groups(), one_step(results), two_goals(), *mixed_answers(results), nothing_ticked()]
     return write(
         "watch_out",
         "Visitors the page could mislead, with what the page does about each, and what we checked and found in order.",

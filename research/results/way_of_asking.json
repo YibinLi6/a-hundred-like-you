@@ -1,0 +1,654 @@
+{
+  "about": "Some hospitals seem to collect the second form in another way. What that does to the answers, goal by goal.",
+  "how_to_read": {
+    "other_way": "Hospitals for which NHS England's participation file has exactly as many second forms sent as returned. That can hardly be a count of what was sent, so they seem to collect the form in another way.",
+    "next_to_people_who_started_out_alike": "How many more (or, with a minus, fewer) of 100 people did it than the page would have shown them.",
+    "mostly_the_other_way": "Hospitals where at least half of the forms we count were collected that way.",
+    "hospitals_that_changed_less_the_others": "From 2022/23 to 2024/25, how far the figure moved at hospitals that changed to the other way, less how far it moved where the usual way stayed. The range is the middle 95% when whole hospitals are drawn again."
+  },
+  "in_plain_words": ["At most hospitals about half of the second forms come back. At 118 of 257, NHS England's file for 2024/25 has exactly as many sent as returned. So these seem to collect the form in another way. 11 of 100 forms came from such places in 2022/23, and 39 of 100 in 2024/25.", "Their forms look different too. 2.0 of 100 leave a question blank, elsewhere 7.9. The health score from 0 to 100 is not a multiple of 5 on 37 of 100, elsewhere 20. That would fit a form on a screen, but the files don't say.", "51 hospitals changed to this way, and 118 kept the usual one. Next to those, and for people who started out alike, the ones that changed fell by 4.5 points in \"Kneel down and get up again\" (knee, range 2 to 6.7) and 3.9 points in \"Have little or no pain in the knee\" (knee, range 1.5 to 6.2). None of the other 22 goals moved beyond chance.", "That is no proof. Nearly all the hospitals that changed belong to four private groups, and something else may have changed there at the same time.", "For the page it matters little. Without those forms no figure for everyone would move by more than 1.8 points, and our example would be 12.7 of 100 instead of 12.5.", "In 2024/25, people with a new knee reported a little less than people who had started out alike before, and not only where the way had changed. At hospitals that always kept the usual one it was 1.6 points in \"Kneel down and get up again\" (knee), 1.3 points in \"Have little or no pain in the knee\" (knee) and 1.5 points in \"Sleep without pain\" (knee). Over all hospitals it was 2.4, 2.4 and 1.7."],
+  "where": {
+    "2022/23": {
+      "hospitals": 48,
+      "of": 253,
+      "of_100_forms": 11,
+      "codes": ["B3M", "DLY", "NT301", "NT302", "NT304", "NT305", "NT308", "NT30A", "NT310", "NT312", "NT313", "NT314", "NT315", "NT316", "NT317", "NT318", "NT319", "NT320", "NT321", "NT322", "NT324", "NT325", "NT327", "NT332", "NT333", "NT337", "NT339", "NT343", "NT344", "NT345", "NT347", "NT348", "NT350", "NT351", "NT364", "NVC04", "NVC15", "NVC20", "NVC28", "NVC35", "RGR", "RHW", "RJ1", "RJZ", "RN3", "RRJ", "RWA", "RYJ"]
+    },
+    "2023/24": {
+      "hospitals": 64,
+      "of": 245,
+      "of_100_forms": 20,
+      "codes": ["B3M", "NT211", "NT301", "NT302", "NT304", "NT305", "NT308", "NT30A", "NT310", "NT312", "NT313", "NT314", "NT315", "NT316", "NT317", "NT318", "NT319", "NT320", "NT321", "NT322", "NT324", "NT325", "NT327", "NT332", "NT333", "NT337", "NT339", "NT343", "NT347", "NT348", "NT350", "NT351", "NT364", "NT406", "NT447", "NVC04", "NVC06", "NVC07", "NVC08", "NVC09", "NVC11", "NVC12", "NVC13", "NVC14", "NVC15", "NVC16", "NVC17", "NVC18", "NVC20", "NVC21", "NVC22", "NVC23", "NVC25", "NVC28", "NVC35", "NVC40", "R1K", "RGR", "RHW", "RJ1", "RJZ", "RN3", "RRJ", "RYJ"]
+    },
+    "2024/25": {
+      "hospitals": 118,
+      "of": 257,
+      "of_100_forms": 39,
+      "codes": ["B3M", "NT204", "NT206", "NT211", "NT216", "NT222", "NT229", "NT244", "NT301", "NT302", "NT304", "NT305", "NT308", "NT30A", "NT312", "NT313", "NT314", "NT315", "NT316", "NT317", "NT318", "NT319", "NT320", "NT321", "NT322", "NT324", "NT325", "NT327", "NT332", "NT333", "NT337", "NT339", "NT343", "NT344", "NT345", "NT347", "NT348", "NT350", "NT351", "NT364", "NT3X3", "NT401", "NT402", "NT403", "NT404", "NT405", "NT406", "NT408", "NT409", "NT410", "NT411", "NT412", "NT417", "NT418", "NT419", "NT420", "NT422", "NT423", "NT424", "NT427", "NT429", "NT431", "NT433", "NT434", "NT436", "NT440", "NT441", "NT443", "NT446", "NT447", "NT448", "NT449", "NT450", "NT451", "NT457", "NTP11", "NTP13", "NTP15", "NTPH1", "NTPH2", "NTPH5", "NV323", "NVC01", "NVC02", "NVC04", "NVC05", "NVC06", "NVC07", "NVC08", "NVC09", "NVC11", "NVC12", "NVC13", "NVC14", "NVC15", "NVC16", "NVC17", "NVC18", "NVC19", "NVC20", "NVC21", "NVC22", "NVC23", "NVC25", "NVC28", "NVC35", "NVC40", "R1K", "RA4", "RAN", "RGR", "RHW", "RJ1", "RN3", "RRJ", "RWA", "RWG", "RYJ"]
+    }
+  },
+  "mostly_the_other_way": ["NT301", "NT302", "NT304", "NT305", "NT308", "NT30A", "NT310", "NT312", "NT313", "NT314", "NT315", "NT316", "NT317", "NT318", "NT319", "NT320", "NT321", "NT322", "NT324", "NT325", "NT327", "NT332", "NT333", "NT337", "NT339", "NT343", "NT344", "NT345", "NT347", "NT348", "NT350", "NT351", "NT364", "NT3X3", "NT402", "NT405", "NT406", "NT408", "NT409", "NT417", "NT418", "NT419", "NT422", "NT424", "NT431", "NT436", "NT440", "NT446", "NT447", "NT449", "NT451", "NTP13", "NTPH5", "NVC01", "NVC02", "NVC04", "NVC06", "NVC11", "NVC12", "NVC14", "NVC15", "NVC18", "NVC20", "NVC23", "NVC28", "R1K", "RAN", "RGR", "RHW", "RJ1", "RJZ", "RN3", "RRJ", "RWA", "RYJ"],
+  "how_the_forms_look": {
+    "everywhere": {
+      "usual_way": {"forms": 91198, "with_a_blank_of_100": 7.9, "health_score_not_a_multiple_of_5_of_100": 19.6},
+      "other_way": {"forms": 28855, "with_a_blank_of_100": 2, "health_score_not_a_multiple_of_5_of_100": 36.6}
+    },
+    "nhs_trusts": {
+      "usual_way": {"forms": 66429, "with_a_blank_of_100": 8.4, "health_score_not_a_multiple_of_5_of_100": 18.6},
+      "other_way": {"forms": 8724, "with_a_blank_of_100": 4.4, "health_score_not_a_multiple_of_5_of_100": 36.2}
+    },
+    "private_hospitals": {
+      "usual_way": {"forms": 24769, "with_a_blank_of_100": 6.5, "health_score_not_a_multiple_of_5_of_100": 22.3},
+      "other_way": {"forms": 20131, "with_a_blank_of_100": 0.9, "health_score_not_a_multiple_of_5_of_100": 36.8}
+    }
+  },
+  "beyond_chance": ["knee-kneel", "knee-pain"],
+  "lower_everywhere_in_the_last_year": ["knee-kneel", "knee-pain", "knee-night"],
+  "goals": {
+    "knee-kneel": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": 0.4, "other_way": -5.1},
+        "private_hospitals": {"usual_way": 1.9, "other_way": -5.6}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": -4.5,
+        "range": [-6.7, -2],
+        "standard_errors": -3.7
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -2.4,
+          "range": [-3.4, -1.4]
+        },
+        "never_the_other_way": {
+          "points": -1.6,
+          "range": [-2.6, -0.7]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15433, "everyone_from": 29.6, "everyone_to": 30.2, "half_of_visitors_move_less_than": 1.1, "19_in_20_move_less_than": 4.2},
+      "without_the_four_groups": {"forms_left_out": 16476, "everyone_from": 29.6, "everyone_to": 29.3, "half_of_visitors_move_less_than": 0.3, "19_in_20_move_less_than": 1.4},
+      "our_example": {
+        "now": {"people": 10068, "could": 1258, "of_100": 12.5},
+        "without_the_other_way": {"people": 8402, "could": 1070, "of_100": 12.7},
+        "without_the_four_groups": {"people": 8271, "could": 1035, "of_100": 12.5}
+      }
+    },
+    "knee-pain": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": 1, "other_way": -7.6},
+        "private_hospitals": {"usual_way": 2.7, "other_way": -5.9}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": -3.9,
+        "range": [-6.2, -1.5],
+        "standard_errors": -3.2
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -2.4,
+          "range": [-3.4, -1.6]
+        },
+        "never_the_other_way": {
+          "points": -1.3,
+          "range": [-2.3, -0.2]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15441, "everyone_from": 59.5, "everyone_to": 60.7, "half_of_visitors_move_less_than": 1.6, "19_in_20_move_less_than": 2.8},
+      "without_the_four_groups": {"forms_left_out": 16490, "everyone_from": 59.5, "everyone_to": 59, "half_of_visitors_move_less_than": 0.5, "19_in_20_move_less_than": 0.9}
+    },
+    "knee-night": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": 0.2, "other_way": -7.5},
+        "private_hospitals": {"usual_way": 1.9, "other_way": -2.2}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": 0.6,
+        "range": [-1.6, 3.1],
+        "standard_errors": 0.5
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -1.7,
+          "range": [-2.5, -0.9]
+        },
+        "never_the_other_way": {
+          "points": -1.5,
+          "range": [-2.7, -0.4]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15434, "everyone_from": 62.4, "everyone_to": 62.9, "half_of_visitors_move_less_than": 0.6, "19_in_20_move_less_than": 1.6},
+      "without_the_four_groups": {"forms_left_out": 16484, "everyone_from": 62.4, "everyone_to": 61.8, "half_of_visitors_move_less_than": 0.5, "19_in_20_move_less_than": 0.7}
+    },
+    "knee-wash": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -0.1, "other_way": -2.8},
+        "private_hospitals": {"usual_way": 0.9, "other_way": 0.2}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": 1.3,
+        "range": [0.1, 2.6],
+        "standard_errors": 2
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.2,
+          "range": [-0.7, 0.3]
+        },
+        "never_the_other_way": {
+          "points": -0.4,
+          "range": [-1, 0.2]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15441, "everyone_from": 88.8, "everyone_to": 88.5, "half_of_visitors_move_less_than": 0.3, "19_in_20_move_less_than": 1.4},
+      "without_the_four_groups": {"forms_left_out": 16492, "everyone_from": 88.8, "everyone_to": 88, "half_of_visitors_move_less_than": 0.3, "19_in_20_move_less_than": 1.1}
+    },
+    "knee-transport": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -0.4, "other_way": -5.7},
+        "private_hospitals": {"usual_way": 2.3, "other_way": -0.4}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": 0.7,
+        "range": [-1.4, 2.8],
+        "standard_errors": 0.7
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.2,
+          "range": [-0.9, 0.6]
+        },
+        "never_the_other_way": {
+          "points": 0.1,
+          "range": [-0.9, 1]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15440, "everyone_from": 73.5, "everyone_to": 73.2, "half_of_visitors_move_less_than": 0.6, "19_in_20_move_less_than": 1.6},
+      "without_the_four_groups": {"forms_left_out": 16487, "everyone_from": 73.5, "everyone_to": 72.1, "half_of_visitors_move_less_than": 0.9, "19_in_20_move_less_than": 1.6}
+    },
+    "knee-walk": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -1.1, "other_way": -4.5},
+        "private_hospitals": {"usual_way": 2.9, "other_way": 2.3}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": 1.5,
+        "range": [-0.2, 3.1],
+        "standard_errors": 1.8
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.3,
+          "range": [-0.9, 0.5]
+        },
+        "never_the_other_way": {
+          "points": -0.8,
+          "range": [-1.6, 0.1]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15435, "everyone_from": 83.2, "everyone_to": 82.8, "half_of_visitors_move_less_than": 0.2, "19_in_20_move_less_than": 1.3},
+      "without_the_four_groups": {"forms_left_out": 16471, "everyone_from": 83.2, "everyone_to": 81.5, "half_of_visitors_move_less_than": 1.1, "19_in_20_move_less_than": 2.2}
+    },
+    "knee-stand": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": 0.2, "other_way": -6.7},
+        "private_hospitals": {"usual_way": 2.4, "other_way": -1.7}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": -0.8,
+        "range": [-2.8, 1.2],
+        "standard_errors": -0.8
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -1.2,
+          "range": [-1.8, -0.5]
+        },
+        "never_the_other_way": {
+          "points": -0.6,
+          "range": [-1.4, 0.3]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15432, "everyone_from": 79.1, "everyone_to": 79.4, "half_of_visitors_move_less_than": 0.8, "19_in_20_move_less_than": 1.5},
+      "without_the_four_groups": {"forms_left_out": 16482, "everyone_from": 79.1, "everyone_to": 78.2, "half_of_visitors_move_less_than": 0.5, "19_in_20_move_less_than": 0.9}
+    },
+    "knee-limp": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -0.6, "other_way": -5},
+        "private_hospitals": {"usual_way": 2.6, "other_way": 0.1}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": 1.1,
+        "range": [-0.6, 2.7],
+        "standard_errors": 1.2
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.4,
+          "range": [-1.2, 0.4]
+        },
+        "never_the_other_way": {
+          "points": -0.6,
+          "range": [-1.5, 0.3]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15433, "everyone_from": 82, "everyone_to": 82, "half_of_visitors_move_less_than": 0.4, "19_in_20_move_less_than": 1.6},
+      "without_the_four_groups": {"forms_left_out": 16479, "everyone_from": 82, "everyone_to": 81, "half_of_visitors_move_less_than": 0.8, "19_in_20_move_less_than": 1}
+    },
+    "knee-work": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": 0, "other_way": -5.5},
+        "private_hospitals": {"usual_way": 2.2, "other_way": -1.2}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": 0.2,
+        "range": [-1.8, 2],
+        "standard_errors": 0.2
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.9,
+          "range": [-1.7, -0.2]
+        },
+        "never_the_other_way": {
+          "points": -0.4,
+          "range": [-1.3, 0.5]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15434, "everyone_from": 74.9, "everyone_to": 74.8, "half_of_visitors_move_less_than": 0.8, "19_in_20_move_less_than": 1.9},
+      "without_the_four_groups": {"forms_left_out": 16482, "everyone_from": 74.9, "everyone_to": 73.9, "half_of_visitors_move_less_than": 0.6, "19_in_20_move_less_than": 0.8}
+    },
+    "knee-giveway": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -0.4, "other_way": -2.7},
+        "private_hospitals": {"usual_way": 1.3, "other_way": 0.2}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 33,
+        "kept_the_usual_way": 118,
+        "points": 0,
+        "range": [-1.4, 1.3],
+        "standard_errors": 0
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.2,
+          "range": [-0.7, 0.3]
+        },
+        "never_the_other_way": {
+          "points": -0.2,
+          "range": [-0.7, 0.4]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 13125, "everyone_from": 90.4, "everyone_to": 90.3, "half_of_visitors_move_less_than": 0.3, "19_in_20_move_less_than": 0.9},
+      "without_the_four_groups": {"forms_left_out": 12325, "everyone_from": 90.4, "everyone_to": 89.8, "half_of_visitors_move_less_than": 0.3, "19_in_20_move_less_than": 0.6}
+    },
+    "knee-shop": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -1.1, "other_way": -5.6},
+        "private_hospitals": {"usual_way": 3, "other_way": 1.9}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": 0,
+        "range": [-1.4, 1.4],
+        "standard_errors": 0
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": 0.1,
+          "range": [-0.5, 0.6]
+        },
+        "never_the_other_way": {
+          "points": 0.1,
+          "range": [-0.6, 0.9]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15435, "everyone_from": 78.2, "everyone_to": 77.4, "half_of_visitors_move_less_than": 0.4, "19_in_20_move_less_than": 1.4},
+      "without_the_four_groups": {"forms_left_out": 16488, "everyone_from": 78.2, "everyone_to": 76.1, "half_of_visitors_move_less_than": 1, "19_in_20_move_less_than": 2}
+    },
+    "knee-stairs": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -0.9, "other_way": -7.1},
+        "private_hospitals": {"usual_way": 3.3, "other_way": 0.8}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 51,
+        "kept_the_usual_way": 118,
+        "points": -0.4,
+        "range": [-2.4, 2.1],
+        "standard_errors": -0.3
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.7,
+          "range": [-1.4, 0.1]
+        },
+        "never_the_other_way": {
+          "points": -0.6,
+          "range": [-1.6, 0.4]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 15439, "everyone_from": 73.4, "everyone_to": 72.8, "half_of_visitors_move_less_than": 0.5, "19_in_20_move_less_than": 1.2},
+      "without_the_four_groups": {"forms_left_out": 16483, "everyone_from": 73.4, "everyone_to": 71.5, "half_of_visitors_move_less_than": 0.9, "19_in_20_move_less_than": 2.1}
+    },
+    "hip-pain": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -1.6, "other_way": -1.2},
+        "private_hospitals": {"usual_way": 1.7, "other_way": 2.3}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 47,
+        "kept_the_usual_way": 114,
+        "points": 0.8,
+        "range": [-1.9, 3.3],
+        "standard_errors": 0.6
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": 0.7,
+          "range": [-0.1, 1.7]
+        },
+        "never_the_other_way": {
+          "points": 0.7,
+          "range": [-0.4, 1.7]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 13116, "everyone_from": 73.3, "everyone_to": 72.2, "half_of_visitors_move_less_than": 0.5, "19_in_20_move_less_than": 1.2},
+      "without_the_four_groups": {"forms_left_out": 14029, "everyone_from": 73.3, "everyone_to": 72, "half_of_visitors_move_less_than": 1, "19_in_20_move_less_than": 1.3}
+    },
+    "hip-sudden": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -0.5, "other_way": -3.9},
+        "private_hospitals": {"usual_way": 1.9, "other_way": 0.4}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 29,
+        "kept_the_usual_way": 114,
+        "points": -1.7,
+        "range": [-3.8, 0],
+        "standard_errors": -1.7
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.5,
+          "range": [-1.2, 0.2]
+        },
+        "never_the_other_way": {
+          "points": -0.4,
+          "range": [-1.2, 0.4]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 10716, "everyone_from": 85.4, "everyone_to": 85.2, "half_of_visitors_move_less_than": 0.2, "19_in_20_move_less_than": 0.8},
+      "without_the_four_groups": {"forms_left_out": 9841, "everyone_from": 85.4, "everyone_to": 84.7, "half_of_visitors_move_less_than": 0.4, "19_in_20_move_less_than": 0.8}
+    },
+    "hip-night": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -0.6, "other_way": -4.1},
+        "private_hospitals": {"usual_way": 2.6, "other_way": -0.2}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 29,
+        "kept_the_usual_way": 114,
+        "points": -2.7,
+        "range": [-5.3, -0.5],
+        "standard_errors": -2.2
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -1,
+          "range": [-1.9, -0.1]
+        },
+        "never_the_other_way": {
+          "points": -1,
+          "range": [-2, 0]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 10716, "everyone_from": 76.9, "everyone_to": 76.6, "half_of_visitors_move_less_than": 0.6, "19_in_20_move_less_than": 1.2},
+      "without_the_four_groups": {"forms_left_out": 9845, "everyone_from": 76.9, "everyone_to": 76, "half_of_visitors_move_less_than": 0.5, "19_in_20_move_less_than": 0.9}
+    },
+    "hip-wash": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -0.7, "other_way": -3.4},
+        "private_hospitals": {"usual_way": 1.7, "other_way": 1.6}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 47,
+        "kept_the_usual_way": 114,
+        "points": -0.1,
+        "range": [-1.9, 1.5],
+        "standard_errors": -0.2
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.4,
+          "range": [-0.9, 0.2]
+        },
+        "never_the_other_way": {
+          "points": -0.3,
+          "range": [-1.1, 0.4]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 13115, "everyone_from": 89.1, "everyone_to": 88.5, "half_of_visitors_move_less_than": 0.3, "19_in_20_move_less_than": 0.5},
+      "without_the_four_groups": {"forms_left_out": 14034, "everyone_from": 89.1, "everyone_to": 88, "half_of_visitors_move_less_than": 0.6, "19_in_20_move_less_than": 1.7}
+    },
+    "hip-transport": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -1.3, "other_way": -3},
+        "private_hospitals": {"usual_way": 2.5, "other_way": 2.8}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 47,
+        "kept_the_usual_way": 114,
+        "points": 1.6,
+        "range": [-0.4, 3.6],
+        "standard_errors": 1.5
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": 0.1,
+          "range": [-0.6, 0.9]
+        },
+        "never_the_other_way": {
+          "points": -0.2,
+          "range": [-1.1, 0.8]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 13115, "everyone_from": 83.2, "everyone_to": 82.1, "half_of_visitors_move_less_than": 0.5, "19_in_20_move_less_than": 0.9},
+      "without_the_four_groups": {"forms_left_out": 13999, "everyone_from": 83.2, "everyone_to": 81.6, "half_of_visitors_move_less_than": 0.9, "19_in_20_move_less_than": 1.8}
+    },
+    "hip-walk": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -1.2, "other_way": -4.3},
+        "private_hospitals": {"usual_way": 2.6, "other_way": 2.8}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 47,
+        "kept_the_usual_way": 114,
+        "points": 0,
+        "range": [-1.8, 1.7],
+        "standard_errors": 0
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": 0,
+          "range": [-0.7, 0.7]
+        },
+        "never_the_other_way": {
+          "points": -0.1,
+          "range": [-0.9, 0.8]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 13113, "everyone_from": 85.6, "everyone_to": 84.8, "half_of_visitors_move_less_than": 0.4, "19_in_20_move_less_than": 2.2},
+      "without_the_four_groups": {"forms_left_out": 13987, "everyone_from": 85.6, "everyone_to": 83.8, "half_of_visitors_move_less_than": 0.8, "19_in_20_move_less_than": 2.1}
+    },
+    "hip-stand": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -0.3, "other_way": -3.3},
+        "private_hospitals": {"usual_way": 1.7, "other_way": 0.8}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 29,
+        "kept_the_usual_way": 114,
+        "points": -1.6,
+        "range": [-4.2, 0.5],
+        "standard_errors": -1.3
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.4,
+          "range": [-1.1, 0.3]
+        },
+        "never_the_other_way": {
+          "points": -0.2,
+          "range": [-1, 0.6]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 10715, "everyone_from": 88.2, "everyone_to": 87.9, "half_of_visitors_move_less_than": 0.3, "19_in_20_move_less_than": 0.9},
+      "without_the_four_groups": {"forms_left_out": 9842, "everyone_from": 88.2, "everyone_to": 87.5, "half_of_visitors_move_less_than": 0.3, "19_in_20_move_less_than": 0.7}
+    },
+    "hip-limp": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -1.1, "other_way": -2.7},
+        "private_hospitals": {"usual_way": 3.5, "other_way": 1.8}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 29,
+        "kept_the_usual_way": 114,
+        "points": -2.2,
+        "range": [-4.5, 0.1],
+        "standard_errors": -1.9
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": 0.1,
+          "range": [-0.7, 0.8]
+        },
+        "never_the_other_way": {
+          "points": 0.4,
+          "range": [-0.5, 1.3]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 10716, "everyone_from": 83.6, "everyone_to": 83.1, "half_of_visitors_move_less_than": 0.4, "19_in_20_move_less_than": 0.7},
+      "without_the_four_groups": {"forms_left_out": 9838, "everyone_from": 83.6, "everyone_to": 82.4, "half_of_visitors_move_less_than": 0.8, "19_in_20_move_less_than": 1.1}
+    },
+    "hip-work": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -0.8, "other_way": -2.8},
+        "private_hospitals": {"usual_way": 2.4, "other_way": 1.2}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 29,
+        "kept_the_usual_way": 114,
+        "points": -1.9,
+        "range": [-4.9, 0.4],
+        "standard_errors": -1.4
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.4,
+          "range": [-1.1, 0.4]
+        },
+        "never_the_other_way": {
+          "points": -0.3,
+          "range": [-1.1, 0.6]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 10716, "everyone_from": 84.5, "everyone_to": 83.8, "half_of_visitors_move_less_than": 0.2, "19_in_20_move_less_than": 0.8},
+      "without_the_four_groups": {"forms_left_out": 9841, "everyone_from": 84.5, "everyone_to": 83.5, "half_of_visitors_move_less_than": 0.4, "19_in_20_move_less_than": 1}
+    },
+    "hip-socks": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -1.1, "other_way": -8.3},
+        "private_hospitals": {"usual_way": 3.2, "other_way": 0.9}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 47,
+        "kept_the_usual_way": 114,
+        "points": -2.6,
+        "range": [-5.5, 0.4],
+        "standard_errors": -1.8
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -1.1,
+          "range": [-2, -0.1]
+        },
+        "never_the_other_way": {
+          "points": -0.7,
+          "range": [-1.8, 0.4]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 13117, "everyone_from": 73.3, "everyone_to": 72.3, "half_of_visitors_move_less_than": 0.4, "19_in_20_move_less_than": 1.5},
+      "without_the_four_groups": {"forms_left_out": 14003, "everyone_from": 73.3, "everyone_to": 71.6, "half_of_visitors_move_less_than": 0.7, "19_in_20_move_less_than": 1.6}
+    },
+    "hip-shop": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -1.8, "other_way": -4},
+        "private_hospitals": {"usual_way": 2.7, "other_way": 4.1}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 47,
+        "kept_the_usual_way": 114,
+        "points": 0.7,
+        "range": [-1.2, 2.6],
+        "standard_errors": 0.7
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": 0.2,
+          "range": [-0.4, 1]
+        },
+        "never_the_other_way": {
+          "points": -0.1,
+          "range": [-1, 0.8]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 13114, "everyone_from": 79.4, "everyone_to": 77.6, "half_of_visitors_move_less_than": 0.5, "19_in_20_move_less_than": 2.5},
+      "without_the_four_groups": {"forms_left_out": 14000, "everyone_from": 79.4, "everyone_to": 76.9, "half_of_visitors_move_less_than": 0.9, "19_in_20_move_less_than": 2.3}
+    },
+    "hip-stairs": {
+      "next_to_people_who_started_out_alike": {
+        "nhs_trusts": {"usual_way": -1.4, "other_way": -5.2},
+        "private_hospitals": {"usual_way": 2.4, "other_way": 3.5}
+      },
+      "hospitals_that_changed_less_the_others": {
+        "changed": 47,
+        "kept_the_usual_way": 114,
+        "points": 0.6,
+        "range": [-1.5, 2.7],
+        "standard_errors": 0.5
+      },
+      "last_year_less_the_years_before": {
+        "all_hospitals": {
+          "points": -0.4,
+          "range": [-1.1, 0.4]
+        },
+        "never_the_other_way": {
+          "points": -0.9,
+          "range": [-1.8, 0.1]
+        }
+      },
+      "without_the_other_way": {"forms_left_out": 13112, "everyone_from": 80.3, "everyone_to": 78.7, "half_of_visitors_move_less_than": 0.5, "19_in_20_move_less_than": 1.2},
+      "without_the_four_groups": {"forms_left_out": 13996, "everyone_from": 80.3, "everyone_to": 78, "half_of_visitors_move_less_than": 0.7, "19_in_20_move_less_than": 2}
+    }
+  }
+}

@@ -1,12 +1,13 @@
 """How each question's traits were chosen, and how the matching did on a year it had not seen.
 
 Choosing uses 2022/23 only. Testing uses 2023/24 only. The rule tested is the one on the page:
-the narrowest group of at least 100 people that shares the visitor's answers.
+the narrowest group of at least 100 people that shares the visitor's answers. This was the first of
+two tests. unseen_year.py is the second, and years_together.py says what the page counts now.
 """
 import numpy as np
 
 from common import (CHOSEN_ON, DRAWS, EXTRA_TRAITS, TESTED_ON, answered, by_hospital, catalogue, codes, in_parallel,
-                    interval, label, listed, match, pick, points, questions, resample_hospitals, write)
+                    interval, label, listed, match, pick, points, resample_hospitals, tested_questions, write)
 
 WORTH_IT = 0.002  # a trait must remove at least 0.2% of the error, and a question asks for at most three
 MOST_TRAITS = 3
@@ -119,11 +120,11 @@ def study(question):
 
 
 def main():
-    results = dict(in_parallel(study, questions()))
-    goals = {q["id"]: results[q["id"]] for q in questions(["goal"])}
+    results = dict(in_parallel(study, tested_questions()))
+    goals = {q["id"]: results[q["id"]] for q in tested_questions(["goal"])}
     strong = sorted(goals, key=lambda q: -goals[q]["skill"])[:3]
-    others = max(results[q["id"]]["skill"] for q in questions(["overall", "worry"]))
-    worries = [q["id"] for q in questions(["worry"])]
+    others = max(results[q["id"]]["skill"] for q in tested_questions(["overall", "worry"]))
+    worries = [q["id"] for q in tested_questions(["worry"])]
     unmatched = [q for q in worries if not results[q]["order"]]
     differ = [q for q in results if not results[q]["same_order"]]
     usual, chance = (np.median([r[k] for r in goals.values()]) for k in ("usual_gap", "gap_chance_would_leave"))
@@ -148,8 +149,8 @@ def main():
             f"For pain, matching hardly helps: skill {goals['knee-pain']['skill']} for knees and "
             f"{goals['hip-pain']['skill']} for hips. People who start out alike can end up with very different pain.",
             f"It helps even less for the two questions about the result as a whole and for the worries: skill {others:.1f} at "
-            f"most. For {len(unmatched)} of the {len(worries)} worries nothing people said before the operation helped enough, so "
-            "everyone gets the same figure.",
+            f"most. For {len(unmatched)} of the {len(worries)} worries nothing people said before the operation helped enough, "
+            "so everyone gets the same figure.",
             f"Where the page would have said about {said:.0f} in 100, {happened:.0f} in 100 reported it. The usual "
             f"gap for a goal is {usual:.1f} points. Chance alone would leave about {chance:.1f}.",
             "Even the best of these describes a group. It is not a forecast for one person.",

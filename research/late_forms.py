@@ -18,13 +18,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from common import TESTED_ON, YEARS, by_hospital, catalogue, interval, records, resample_hospitals, write
+from common import TESTED_ON, YEARS, by_hospital, catalogue, fingerprint, interval, records, resample_hospitals, write
 from who_answers import JOINTS, usual_gap
-
-
-def fingerprint(rows, columns):
-    """All answers of a form as one text. Some numbers are written 14 in one release and 14.000 in the other."""
-    return rows[columns].apply(lambda c: c.str.replace(r"\.0+$", "", regex=True)).agg("|".join, axis=1)
 
 
 def came_late(joint, folder):
@@ -64,9 +59,9 @@ def main(folder):
         "that year who started out alike. Points out of 100, averaged over the twelve goals of a joint.",
         in_plain_words=[
             f"{knee['late']:,} knee forms and {hip['late']:,} hip forms of {TESTED_ON} were added late.",
-            f"People with a late form did not do worse. The difference is {signed(knee['late_less_early'])} points for knees (range "
-            f"{knee['range'][0]} to {knee['range'][1]}) and {signed(hip['late_less_early'])} for hips (range {hip['range'][0]} to "
-            f"{hip['range'][1]}).",
+            f"People with a late form did not do worse. The difference is {signed(knee['late_less_early'])} points for knees "
+            f"(range {knee['range'][0]} to {knee['range'][1]}) and {signed(hip['late_less_early'])} for hips (range "
+            f"{hip['range'][0]} to {hip['range'][1]}).",
             "That is some comfort, but it is not proof. People who answer late still answer.",
         ],
         joints=found,

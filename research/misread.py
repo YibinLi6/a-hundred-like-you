@@ -145,14 +145,14 @@ def study():
                 f"{second[q]['before']['of_100_without_a_problem']:.0f} in 100 ({question(q)['joint']})"
                 for q in ("knee-walk", "hip-walk")) + " came with no problem walking about.",
             f"Hip pain has a larger problem. {pain['of_100_without_a_problem']:.0f} in 100 of the people who report severe hip "
-            f"pain after the operation say elsewhere that they have no pain at all, and {hip['call_the_result_excellent_or_very_good']} "
-            f"of the {hip['people']} who are fine in the rest call the result excellent or very good. They seem to have "
-            "described the pain they used to have. The knee question has the same words and hardly shows this. The figure of "
-            f"{figure['hip-pain']} is probably {plain['takes_off_the_figure']:.1f} to {pain['figure_too_low_by']} points too "
-            "low.",
+            "pain after the operation say elsewhere that they have no pain at all, and "
+            f"{hip['call_the_result_excellent_or_very_good']:,} of the {hip['people']:,} who are fine in the rest call the "
+            "result excellent or very good. They seem to have described the pain they used to have. The knee question has the "
+            f"same words and hardly shows this. The figure of {figure['hip-pain']} is probably "
+            f"{plain['takes_off_the_figure']:.1f} to {pain['figure_too_low_by']} points too low.",
             f"The other questions with a general counterpart come out clean, within {max(map(abs, clean))} points.",
-            "Kneeling and putting on socks are different. Many people who are well otherwise can't do these, and that is "
-            "a real result.",
+            "Kneeling and putting on socks are different. Many people who are well otherwise say they can't do these, and "
+            "nothing suggests that they misread the question.",
         ],
         "figure_now": figure,
         "severe_hip_pain_after_from_people_fine_in_the_rest": hip,
