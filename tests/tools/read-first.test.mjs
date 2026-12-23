@@ -14,7 +14,7 @@ const text = Object.fromEntries(READ_FIRST.map((name) => [name, withAddresses(re
 const addresses = (name) => [...text[name].matchAll(/https:\/\/[^\s<>)"]+/g)].map(([address]) => address).filter((address) => !address.includes("sitemaps.org"));
 
 /** Files that the build makes, and what it makes them from. */
-const MADE = { "/agent-manifest.json": inMain("build.mjs"), "/desks.json": inRoot("data", "desks.json"), "/people_like": inMain("agents", "people_like.hocon"), "/sitemap.xml": inMain("sitemap.xml") };
+const MADE = { "/agent-manifest.json": inMain("build.mjs"), "/desks.json": inRoot("data", "desks.json"), "/people_like": inMain("people_like.html"), "/sitemap.xml": inMain("sitemap.xml") };
 
 test("every address in them is one of ours and leads somewhere", () => {
   for (const name of READ_FIRST) {
