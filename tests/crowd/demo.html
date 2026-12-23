@@ -19,6 +19,7 @@
   input[type="range"] { width: 190px; min-height: 40px; accent-color: var(--ink); }
   input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--ink); }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  @media (max-width: 700px) { #controls { max-height: 50vh; overflow-y: auto; } #controls p { font-size: 20px; } }
   dialog { width: min(1100px, 94vw); border: 0; border-radius: 10px; padding: 20px; color: #1D1B2E; background: #F4EBD8; }
   dialog table { border-collapse: collapse; width: 100%; }
   dialog td, dialog th { padding: 6px 10px; text-align: left; vertical-align: bottom; }

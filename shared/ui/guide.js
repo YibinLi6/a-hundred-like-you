@@ -30,6 +30,8 @@ export const GUIDE_WORDS = {
   loading: "One moment. The guide is still loading",
   /** What each agent or page action does, by its name, while it does it. */
   doing: { guide: "The guide is reading what you wrote" },
+  /** Once somebody has brought something, and the one who sent them says it in words. */
+  writing: (who) => `${who} is writing its answer`,
   /** While another site answers. */
   asking: (site, request) => `Asking ${site.replace(/^The /, "the ")}: ${request.charAt(0).toLowerCase()}${request.slice(1)}`,
   declined: "You said no, so nothing was sent",
@@ -150,25 +152,33 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   // The page keeps this much room free at its foot. When the width changes, the words fall differently.
   let wide = 0;
-  new ResizeObserver(() => {
+  new ResizeObserver(() => requestAnimationFrame(() => {
     document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
     box.placeholder = wide < NARROW ? say.boxNarrow : say.box;
     if (!line.hidden && shown.length) fit();
-  }).observe(element);
+  })).observe(element);
 
   // --- What the agents do -------------------------------------------------------------------------
 
-  agents.on("step", ({ agent, action, state }) => {
+  const atWork = new Map(); // who is at it just now, by the id of their step: what they are doing
+  agents.on("step", ({ id, agent, action, state }) => {
     const text = say.doing[action ?? agent];
-    if (state === "working" && agents.busy && text) working(text);
+    if (state === "working" && agents.busy && text) {
+      atWork.set(id, text);
+      working(text);
+    } else if (state !== "working" && atWork.delete(id) && atWork.size > 0 && !doing.hidden) {
+      // What they brought may be on the page by now, so nobody is still looking for it.
+      working(atWork.size === 1 ? say.writing(say.who.guide) : [...atWork.values()].at(-1));
+    }
   });
   // This stands ready behind the question whether it may go out.
   agents.on("ask-partner", ({ site, request }) => working(say.asking(site.name, request)));
   agents.on("partner-reply", ({ declined }) => { if (declined) working(say.declined); });
   agents.on("change", ({ busy }) => {
     if (busy === undefined) return;
+    atWork.clear();
     element.classList.toggle("busy", busy);
     button.textContent = busy ? say.stop : say.send;
   });

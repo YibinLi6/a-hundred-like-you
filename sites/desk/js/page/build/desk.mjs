@@ -11,7 +11,8 @@ import { waysPart } from "./ways.mjs";
 const JOINTS = ["knee", "hip"];
 const KINDS = { goal: null, overall: "How they felt about it", worry: "Problems people reported" };
 
-const OPEN = html`<p>Anyone can read what this desk publishes: <a href="own.json">its figures</a> and <a href="desk.json">its signed statement</a>, which names its hidden tables.</p>`;
+/** What anyone can read in this desk's folder. Some desks have no figures, and of some we can't say what is usual. */
+const openPart = ({ speaks, compared }) => html`<p>Anyone can read what this desk publishes: ${speaks && html`<a href="own.json">its figures</a> and `}<a href="desk.json">its signed statement</a>, which names its hidden tables.${compared && html` We add <a href="usual.json">what is usual</a> next to its figures.`}</p>`;
 
 const NO_VERDICT = "This is no ranking, and it says nothing about how good the care is. A difference can also come from who is operated on here, and from who answered.";
 
@@ -21,7 +22,7 @@ const grouped = (number) => number.toLocaleString("en-GB");
 export const called = (region) => (["London", "Yorkshire and the Humber"].includes(region) ? region : `the ${region}`);
 
 /** "between April 2022 and March 2025" */
-export const inTheseYears = (facts) => `between ${facts["years-from"].text} and ${facts["years-to"].text}`;
+export const inTheseYears = (facts) => bound(`between ${facts["years-from"].text} and ${facts["years-to"].text}`);
 
 /**
  * What the page of one desk shows, by the places in index.html.
@@ -36,7 +37,7 @@ export function deskPage({ desk, region, catalogue, facts, all, main }) {
   const { name, town } = desk;
   const title = name.toLowerCase().includes(town.toLowerCase()) ? name : `${name}, ${town}`;
   const joints = JOINTS.toSorted((a, b) => (peopleWith(b, desk) > 0) - (peopleWith(a, desk) > 0)); // its own figures first
-  const speaks = joints.some((joint) => peopleWith(joint, desk) > 0);
+  const speaks = joints.some((joint) => peopleWith(joint, desk) > 0), compared = speaks && !desk.usual.notCompared;
   const ownDesk = ownDeskPart({ desk, facts, early: !speaks });
   return {
     name,
@@ -50,9 +51,9 @@ export function deskPage({ desk, region, catalogue, facts, all, main }) {
     // Where the hospital has no figures of its own, there is little else to say about it.
     first: !speaks && ownDesk,
     joints: joints.map((joint) => jointPart({ joint, desk, catalogue, facts })),
-    limits: limits({ desk, all, speaks, compared: speaks && !desk.usual.notCompared, facts, main }),
+    limits: limits({ desk, all, speaks, compared, facts, main }),
     last: speaks && ownDesk,
-    ways: waysPart({ facts, main, open: OPEN }),
+    ways: waysPart({ facts, main, open: openPart({ speaks, compared }) }),
   };
 }
 
@@ -93,7 +94,7 @@ function lead(desk, facts) {
     : html`<p class="t-lead">People operated on here told the NHS what they could do before the operation, and again about six months after.</p>
     <p class="t-lead">The records hold fewer than 30 people with a new knee and fewer than 30 with a new hip, ${outOf} ${TOO_FEW}</p>`;
   return html`${said}
-    ${desk.note && html`<p>${desk.note}</p>`}`;
+    ${desk.note && html`<p>${bound(desk.note)}</p>`}`;
 }
 
 function jointPart({ joint, desk, catalogue, facts }) {

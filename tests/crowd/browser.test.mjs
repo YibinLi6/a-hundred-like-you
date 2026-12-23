@@ -72,7 +72,7 @@ test("a new call may come at any moment, and the last one wins", { skip, timeout
     const call = (name, work) => { const begun = performance.now(); work().then(() => early.push([name, performance.now() - begun])); };
     call("scene", () => crowd.scene("shop")); await wait(120);
     call("known", () => crowd.known(0.4)); await wait(90);
-    call("show 30", () => crowd.show({ counted: 30 })); await wait(400);
+    call("show 30", () => crowd.show({ counted: 30, partly: 41 })); await wait(400);
     call("among 97", () => crowd.among({ like: 97 })); await wait(50);
     call("among 1", () => crowd.among({ like: 1 })); await wait(250);
     call("gather", () => crowd.gather()); await wait(300);
@@ -98,6 +98,39 @@ test("odd numbers and sizes do no harm", { skip, timeout: 60_000 }, async (t) =>
   assert.deepEqual(seen, [0, 0, 0, 13, 100, 100, 0, 7, 0]);
   const message = await page.evaluate(() => { try { crowd.scene("swim"); return ""; } catch (error) { return error.message; } });
   assert.match(message, /^There is no scene "swim"\. There are: arrive, /);
+});
+
+test("before it has a size nothing fails, and finish() does not wait to be told the size", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const seen = await page.evaluate(async () => {
+    const { Crowd } = await import("/crowd/crowd.js"), wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const place = document.createElement("div"); place.style.cssText = "position: fixed; inset: 0; display: none"; document.body.append(place);
+    const early = new Crowd(place);
+    early.area({ top: 300 }); await early.scene("kneel"); early.known(1); early.finish(); early.point(3); await early.among({ like: 10, sex: "woman" }); await early.gather(); early.at(5, 5); early.point(null); early.resume();
+    await wait(80);
+    // An answer may be opened in a tab behind others. There the browser tells no sizes and shows no frames.
+    place.style.display = "block"; early.show({ counted: 12, partly: 30 }); early.finish();
+    const seen = [850, 700, 400].map((y) => { const groups = new Set(); for (let x = 0; x < 1440; x += 10) groups.add(early.at(x, y)?.group); return [...groups].filter(Boolean).sort().join(" and "); });
+    early.destroy(); place.remove();
+    return seen;
+  });
+  assert.deepEqual(seen, ["counted and partly", "others and partly", "others"], "in front, in the middle and at the back");
+});
+
+test("a middle group comes and goes with its number, and odd numbers do no harm", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t, { still: true });
+  const cases = [[12, 30, [12, 30, 58]], [30, 41, [30, 41, 29]], [12, undefined, [12, 0, 88]], [80, 60, [80, 20, 0]], [100, 5, [100, 0, 0]], [0, 100, [0, 100, 0]], [12, -5, [12, 0, 88]], [12, NaN, [12, 0, 88]], ["12", "30", [12, 30, 58]]];
+  const said = await page.evaluate(async (cases) => {
+    const said = [];
+    await crowd.scene("kneel");
+    for (const [counted, partly] of cases) {
+      await crowd.show({ counted, partly });
+      const [, first, more, rest] = crowd.toSVG({ width: 700, height: 160 }).match(/aria-label="A hundred people\. (\d+) [^.]+\. (?:(\d+) more [^.]+\. )?(\d+) /);
+      said.push([Number(first), Number(more ?? 0), Number(rest)]);
+    }
+    return said;
+  }, cases);
+  assert.deepEqual(said, cases.map(([, , wanted]) => wanted));
 });
 
 test("pointing finds the person under the pointer", { skip }, async (t) => {
@@ -251,13 +284,17 @@ test("people who stand are in their new places in the same frame, also when the 
 
 test("the page keeps moving with a hundred people on their feet", { skip, timeout: 60_000 }, async (t) => {
   const page = await open(t);
-  const rate = await page.evaluate(async () => {
+  const rates = await page.evaluate(async () => {
+    const rate = async (numbers) => {
+      crowd.known(1); crowd.finish();
+      frames = 0; const begun = performance.now();
+      await crowd.show(numbers);
+      return (frames * 1000) / (performance.now() - begun);
+    };
     crowd.finish(); await crowd.scene("kneel");
-    frames = 0; const begun = performance.now();
-    await crowd.show({ counted: 100 });
-    return (frames * 1000) / (performance.now() - begun);
+    return [await rate({ counted: 100 }), await rate({ counted: 30, partly: 70 })];
   });
-  assert.ok(rate > 25, `${rate.toFixed(0)} frames a second`);
+  for (const rate of rates) assert.ok(rate > 25, `${rates.map(Math.round)} frames a second`);
 });
 
 test("the demo page shows every figure and every line, and serves nothing but itself and the crowd", { skip, timeout: 60_000 }, async (t) => {

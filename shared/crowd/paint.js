@@ -22,9 +22,15 @@ export function between(from, to, t) {
 }
 
 const strong = new WeakMap();
-/** The same scene with its three groups further apart, for people who need more contrast. */
+/**
+ * The same scene with its three groups further apart, for people who need more contrast. On a dark
+ * ground there is a lot of room above it, and the light ones must not outshine the counted ones.
+ */
 export function bolder(scene) {
-  if (!strong.has(scene)) strong.set(scene, { ...scene, quiet: blend(scene.quiet, "#000000", 0.35), pale: blend(scene.pale, "#FFFFFF", 0.6) });
+  if (!strong.has(scene)) {
+    const [r, g, b] = rgb(scene.ground), dark = 0.3 * r + 0.59 * g + 0.11 * b < 128;
+    strong.set(scene, { ...scene, quiet: blend(scene.quiet, "#000000", 0.35), pale: blend(scene.pale, "#FFFFFF", dark ? 0.35 : 0.65) });
+  }
   return strong.get(scene);
 }
 

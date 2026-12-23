@@ -16,7 +16,7 @@ const browser = NEEDS_DATA ? null : await openBrowser().catch(() => null);
 const when = { skip: NEEDS_DATA || (browser ? false : "needs Google Chrome"), timeout: 120_000 };
 let ours, example, opening;
 
-before(() => (opening = open()), { timeout: 180_000 });
+before(() => (opening = open()));
 after(async () => {
   await opening.catch(() => {}); // Node doesn't wait for `before` when none of these tests is chosen, so this does.
   await browser?.close();
@@ -115,7 +115,8 @@ test("our servers get no word about the person", when, async () => {
   const { asked } = await visit(DOREEN);
   assert.ok(asked.length > 10, "the tables of nine regions were fetched");
   for (const { address, method, body } of asked) {
-    assert.doesNotMatch(decodeURIComponent(address), /doreen|74|disab|woman|women|\?/i, address);
+    const { pathname, search } = new URL(address); // without the port, which may hold any figure
+    assert.doesNotMatch(decodeURIComponent(pathname + search), /doreen|74|disab|woman|women|\?/i, address);
     assert.deepEqual([method, body], ["GET", null], address);
   }
 });

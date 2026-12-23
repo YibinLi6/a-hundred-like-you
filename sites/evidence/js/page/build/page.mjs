@@ -5,6 +5,7 @@
 import { copyFile, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fill, html } from "../../../../desk/js/page/build/html.mjs";
+import { bound, dayOf } from "../../../../recovery/js/page/build/words.mjs";
 import { cardPart } from "./card.mjs";
 import { writeNotes } from "./notes.mjs";
 
@@ -58,12 +59,11 @@ function choosing(cards) {
   const whole = studies.filter(({ basis }) => basis === "full text").length;
   const [day, ...others] = new Set(cards.map(({ checked }) => checked));
   if (others.length > 0) throw new Error("The cards were checked on different days. The page says one day for all of them.");
-  const date = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   return [
     "We look for fair tests first. In a fair test, chance decides who gets the help and who doesn't. Where we found none, the card says so.",
     "Whom it was tried on and what it doesn't show are part of every card. They always stay with it.",
     html`Of the ${studies.length} studies that lead a card we read ${whole} in full. Of the other ${studies.length - whole}, only the summary is free to read. The words on the cards are ours. <a href="sources">Our notes</a> say where in the source each statement stands.`,
-    "A trial with fewer than 150 people is called small here. A difference is called clear only if chance alone would hardly make one like it.",
-    `We searched on ${date}. A search can miss something. So we say that we found no test, and not that there is none.`,
+    bound("A trial with fewer than 150 people is called small here. A difference is called clear only if chance alone would hardly make one like it."),
+    `We searched on ${dayOf(day)}. A search can miss something. So we say that we found no test, and not that there is none.`,
   ];
 }

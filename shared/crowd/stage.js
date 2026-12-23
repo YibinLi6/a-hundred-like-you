@@ -72,7 +72,8 @@ export function arrange({ name, joint = "knee", question, mode, share = 1, front
     place.cols = cols;
     const who = people[i], ahead = i < front, counted = showing && ahead, does = i < doing, middle = does && !counted;
     const begins = i - (place.col % FLIGHT), climbs = name === "stairs" && begins < doing; // on the stairs a whole flight belongs to whoever stands at its foot
-    if ((climbs ? begins >= front : middle) && place.row < places.rows - 1) { place.y -= APART * 100 * place.k; place.at.y -= APART * 100 * place.k; } // behind the last row there is no room
+    const last = place.row === places.rows - 1; // there is no room behind them
+    if (!last && (climbs ? begins >= front : middle)) { place.y -= APART * 100 * place.k; place.at.y -= APART * 100 * place.k; }
     const alone = scene.pairs && place.col % 2 === 0 && (place.col === cols - 1 || i === front - 1); // no partner left
     const back = does && step > 0 && (scene.pairs ? place.col >> 1 : place.col) % 2; // half a row behind the neighbours
     let pose = showing ? (counted && alone ? "danceAlone" : choose(counted ? can : middle ? some : cannot, who, i)) : "about";
@@ -85,7 +86,7 @@ export function arrange({ name, joint = "knee", question, mode, share = 1, front
       goal.x += goal.shift * place.k;
       // Partners dance at arm's length, however wide the places are.
       if (scene.pairs) goal.x += ((wide - 37 * place.k) / 2) * (pair ? -1 : 1);
-      if (step) goal.y = place.at.y - (back ? step : 0);
+      if (step) goal.y = place.at.y - (back ? step * (middle && last ? 0.85 : 1) : 0);
     }
     goal.z = goal.y + (ahead || middle ? (ahead ? FRONT : MIDDLE) + place.col * (scene.can.includes?.("sleep") ? 0.01 : -0.01) : 0);
     if (climbs) onStairs(place, goal, joint === "knee", { does, bright: begins < front }, wide);

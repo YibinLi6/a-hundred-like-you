@@ -18,8 +18,8 @@ const RED = "#D7301F", ORANGE = "#F0703A", YELLOW = "#F9C22E", BLUE = "#1F5FA8",
 
 /** The words of a scene for one and for more people: the counted ones, those in the middle, the others. */
 const tell = ([does, doThis], [half, halves], [stays, stay]) => (n, middle = 0) => {
-  const rest = 100 - n - middle;
-  return `A hundred people. ${n} ${n === 1 ? does : doThis}. ${middle > 0 ? `${middle} more ${middle === 1 ? half : halves}. ` : ""}${rest} ${rest === 1 ? stays : stay}.`;
+  const more = Math.min(middle, 100 - n), rest = 100 - n - more;
+  return `A hundred people. ${n} ${n === 1 ? does : doThis}. ${more > 0 ? `${more} more ${more === 1 ? half : halves}. ` : ""}${rest} ${rest === 1 ? stays : stay}.`;
 };
 const standing = ["stays standing", "stay standing"];
 
@@ -70,7 +70,7 @@ export const SCENES = {
   },
   walk: {
     ground: "#F59A23", ink: INK, accent: WHITE, quiet: "#DB800D", pale: "#FACF95", wear: [WHITE, WINE, GREEN, INK], seat: "#9A4A12",
-    can: ["walkDog", "walk", "walkScarf", "walk", "walkDog", "walkScarf", "walk"], partly: ["stroll", "stroll", "walkStick", "stroll", "stroll"], cannot: ["bench"], room: 58, reach: [39, 39], above: 0.5,
+    can: ["walkDog", "walk", "walkScarf", "walk", "walkDog", "walkScarf", "walk"], partly: ["stroll", "stroll", "walkStick", "stroll", "stroll", "stroll"], cannot: ["bench"], room: 58, reach: [39, 39], above: 0.5,
     icon: ["walkDog", "bench"],
     describe: tell(["strides out for a walk", "stride out for a walk"], ["walks with short steps", "walk with short steps"], ["sits on a bench", "sit on benches"]),
   },

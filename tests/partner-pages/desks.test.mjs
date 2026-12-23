@@ -8,6 +8,7 @@ import { after, before, test } from "node:test";
 import { leavesOut } from "../../kit/lib/catalogue.js";
 import { sayChance } from "../../shared/count/say-chance.js";
 import { besideChance } from "../../sites/desk/js/page/build/chance.mjs";
+import { sha256 } from "../../tools/files.mjs";
 import { countAgain, operatedAgain } from "./helpers/count-again.mjs";
 import { buildSites, folderOf, NEEDS_DATA, openBrowser, PATIENCE, readAll, readBuilt, readPage, readSources } from "./helpers/sites.mjs";
 
@@ -49,7 +50,7 @@ async function open() {
 function readDesk(document, text, texts) {
   const questions = [...document.querySelectorAll(".question")].map((node) => ({
     id: node.id, name: text(node.querySelector("h3, h4")), figures: texts(node, ".figures > span"), notes: texts(node, ".notes p"),
-    drawn: Number(node.querySelector(".hundred").dataset.count), whose: node.querySelector(".hundred").dataset.whose,
+    rest: texts(node, ":scope > p"), drawn: Number(node.querySelector(".hundred").dataset.count), whose: node.querySelector(".hundred").dataset.whose,
     band: node.querySelector(".hundred:has(.usual)")?.getAttribute("style") ?? null,
   }));
   const missing = [...document.querySelectorAll(".missing")].map((node) => ({ why: text(node.querySelector("p")), ids: [...node.querySelectorAll("li")].map(({ id }) => id) }));
@@ -60,7 +61,7 @@ function readDesk(document, text, texts) {
     questions, missing, words: text(copy), everyWord: text(document.body), title: document.title, h1: text(document.querySelector("h1")), label: text(document.querySelector(".who .t-label")),
     first: text(document.body.querySelector(":scope > :not(.skip)")?.firstElementChild), robots: document.querySelector("meta[name=robots]")?.content,
     limits: texts(document, ".limits li"), unseen: document.querySelector(".limits li a").getAttribute("href"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
-    lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"),
+    lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"), open: [...document.querySelectorAll('.ways a[href$=".json"]')].map((a) => a.getAttribute("href")),
     ownDesk: { words: texts(document, ".own-desk p, .own-desk figcaption"), drawn: { ...document.querySelector(".own-desk .hundred").dataset }, early: document.querySelector(".own-desk").matches(":has(~ .joint)") },
     tell: [...document.querySelectorAll(".tell")].map((node) => ({ words: text(node), goesTo: node.querySelector("a").getAttribute("href"), asks: node.querySelector("a").dataset.epoch })),
   };
@@ -209,9 +210,11 @@ test("the range that is usual, and what we say about it, comes from the records,
   assert.ok(seen.theForm > 0 && seen.notLower > 0 && seen.notListed > 0, JSON.stringify(seen));
 });
 
-test("usual.json, which the main page reads, says the same as the page of every hospital", when, () => {
+test("usual.json, which the main page reads, says the same as the page of every hospital, and the list of desks pins it", when, async () => {
   const byId = new Map(sources.catalogue.questions.map((question) => [question.id, question]));
-  for (const { code, epoch, usual, page } of desks) {
+  const lists = await Promise.all(sources.regions.map((region) => readBuilt(folderOf(region), "region.json"))), listed = new Map(lists.flatMap((list) => list.desks.map((desk) => [desk.code, desk])));
+  for (const { code, region, epoch, usual, page } of desks) {
+    assert.deepEqual(listed.get(code).extra, { "usual.json": sha256(await readPage(folderOf(region), code.toLowerCase(), "usual.json")) }, code);
     const here = page.questions.filter(({ whose }) => whose === "here"), reason = sources.limits.do_not_compare[code];
     assert.deepEqual([usual.format, usual.epoch], ["hundred-usual/1", epoch], code);
     assert.equal(usual.notCompared, reason && `For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`, code);
@@ -223,6 +226,39 @@ test("usual.json, which the main page reads, says the same as the page of every 
       assert.ok(notes[1].startsWith(sentence), `${code} ${id}: ${notes[1]}\n${sentence}`);
     }
   }
+});
+
+test("a desk leads to all that anyone can read in its folder, and to nothing that it doesn't have", when, () => {
+  const kinds = new Set();
+  for (const { code, own, usual, page } of desks) {
+    const has = (figures) => Object.keys(figures).length > 0, there = [has(own) && "own.json", "desk.json", has(usual.figures) && "usual.json"].filter(Boolean);
+    assert.deepEqual(page.open, there, code);
+    kinds.add(there.length);
+  }
+  assert.deepEqual([...kinds].toSorted(), [1, 2, 3], "some desks have no figures, and of some we can't say what is usual");
+});
+
+// "30 of 100 could kneel down" sounds as if the other 70 could not.
+test("beside a figure stand those who came close to it, where the catalogue knows of some", when, () => {
+  const close = new Map(sources.catalogue.questions.filter(({ others }) => others[0].text.startsWith("{n} more ")).map(({ id, others }) => [id, others[0].text.slice("{n} more ".length)]));
+  assert.equal(close.get("knee-kneel"), "could, but with more difficulty.");
+  for (const { code, page } of desks) for (const { id, notes: [first] } of page.questions.filter(({ whose }) => whose === "here")) {
+    assert.equal(/It leaves out those who (.+?\.)/.exec(first)?.[1], close.get(id), `${code} ${id}: ${first}`);
+  }
+});
+
+test("where only England's figures stand, they say what became of all hundred", when, () => {
+  const { catalogue, facts } = sources, small = desks.filter(({ page }) => page.questions.some(({ whose }) => whose === "england"));
+  assert.ok(small.length > 0);
+  for (const { code, page } of small) for (const { id, rest, drawn } of page.questions.filter(({ whose }) => whose === "england")) {
+    const [next, last] = ["next", "last"].map((which) => facts[`${id}-${which}`].value), [close, others] = catalogue.questions.find((question) => question.id === id).others;
+    assert.equal(drawn + next + last, 100, id);
+    assert.equal(rest.length, 1, `${code} ${id}`);
+    assert.equal(rest[0].toLowerCase(), `${close.text.replace("{n}", next || "fewer than 1 of 100")} ${others.text.replace("{n}", last || "fewer than 1 of 100")}`.toLowerCase(), `${code} ${id}`);
+    assert.match(rest[0], /^[\dF].*\.$/, `${code} ${id}: ${rest[0]}`);
+  }
+  const { rest: [washing] } = small[0].page.questions.find(({ id }) => id.endsWith("-wash"));
+  assert.match(washing, /^\d+ more could, but with more trouble\. Fewer than 1 of 100 could not\.$/);
 });
 
 test("a hospital reads how many people NHS England had to blank out, and sees them", when, () => {
@@ -277,5 +313,7 @@ test("the hidden tables of a region add up to what its hospitals say one by one"
     const [, summed] = page.figures[0].match(/^(\d+) of 100 in /);
     // The hospitals' own figures are rounded, and those under 30 people are not among them.
     assert.ok(Math.abs(summed - average) <= 1.5, `${page.h1}: ${summed} summed, ${average.toFixed(1)} on average`);
+    const [, close, last] = /with little or no difficulty\. (\d+) more could, but with more difficulty\. (\d+) could not\. Add them up yourself/.exec(page.words);
+    assert.equal(Number(summed) + Number(close) + Number(last), 100, page.h1);
   });
 });

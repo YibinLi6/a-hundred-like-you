@@ -47,6 +47,9 @@ function asksForVerdict(text) {
   return JUDGES.test(words) && THE_CARE.test(words) && !HOW_IT_WENT.test(words);
 }
 
+/** What to say when no question here comes close to a request. */
+export const sayNone = (about) => (asksForVerdict(about) ? NO_VERDICT : NOT_ASKED);
+
 /**
  * What a request is about: { ids, asked }. asked is false when nobody was asked about it, and
  * ids are then the closest questions there are. A verdict on the hospital has none that are close.
@@ -110,7 +113,7 @@ export function outcomeAction({ outcome, found = () => {}, share = false, mainPa
       const desk = await outcome();
       const { ids, asked } = questionsFor(desk, about, joint === "not said" ? undefined : joint);
       found(ids);
-      if (!ids.length) return { found: false, report: asksForVerdict(about) ? NO_VERDICT : NOT_ASKED };
+      if (!ids.length) return { found: false, report: sayNone(about) };
       const tell = share && callerOrigin !== mainPage ? tellOthers : tellOurs;
       return {
         found: true,

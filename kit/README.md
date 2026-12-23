@@ -363,10 +363,22 @@ Normally a desk says nothing about itself. With `--own-figures`, `publish` also 
 | `of100` | How many of 100 gave one of the `counted` answers. |
 | `before` | How many of 100 of the same people could do it before treatment. It is only there if the question has a trait with that answer, such as `now`. |
 
-**Rounding does not make these numbers secret.** At a small desk, often only one or two exact results
+**What a real clinic can safely say about itself** is this: one figure for each question, if at least
+30 people answered it. Such a figure is about all of them together, so nobody can tell from it who said
+what. There is one exception. If all of them said the same, everybody knows what each one said. So look
+for 0 and 100 first. `publish` shows you the figures and writes nothing as long as you leave `--list`
+out. Put the likely range next to each figure, because with 30 people chance alone moves it a lot.
+`likelyRange` in `lib/answer.js` works it out.
+
+**Never publish counts of small groups**, such as drivers with both diabetes and glaucoma. Where only a
+few people are alike, somebody who knows one of them could find the rest of their answers. The hidden
+table is the place for such counts.
+
+**Rounding does not make a desk's figures secret.** At a small desk, often only one or two exact results
 fit them. And they say something about the others, too. When all other desks of a region give their
 figures, what is left of the exact totals shows roughly how the last desk did, even if that one said
 nothing. So use this only for answers that are public anyway, or if every desk of the region agrees.
+In a region with noise, `publish` refuses it, because such figures would undo the noise.
 
 ## The files
 
@@ -383,6 +395,10 @@ site/
 
 All hashes are SHA-256 in hex. Every JSON file apart from the catalogue and the lists in `bundles/`
 names its `format`, `outcome-desk/1`.
+
+Whoever packs the region can put more files into the desks' folders, such as what is usual in other
+hospitals. No desk signs those. So give their hashes in the desk's entry in `region.json`, as
+`"extra": { "usual.json": "6f0c..." }`, and `verify` checks them as well.
 
 A **table** has one cell for each combination of trait bins and answer level. The first trait turns
 slowest and the level fastest, in the order of the catalogue. A cell is two bytes, low byte first.
@@ -423,7 +439,7 @@ other questions or other noise, all random numbers are different ones. The hash 
 roster as JSON without spaces, in UTF-8, with letters such as ü as they are. The roster has these
 fields in this order: `format`, `id`, `name`, `epoch`, `catalogue`, `noise`, `desks`, and each desk has
 `code`, `name`, `agree`, `sign`. All of that is in `region.json`. Leave out what `region.json` has on
-top: `bundles`, and the `sha256` of each desk. Every `desk.json` names the same hash as `roster`. The
+top: `bundles`, and the `sha256` and `extra` of each desk. Every `desk.json` names the same hash as `roster`. The
 list number is its first 40 digits.
 
 The catalogue hash is taken over the catalogue in the same compact form, exactly as `JSON.stringify`

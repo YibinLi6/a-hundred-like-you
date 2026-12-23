@@ -11,16 +11,21 @@ const NOWHERE = [Infinity, Infinity, -Infinity, -Infinity];
 /** Makes a box [left, top, right, bottom] large enough for these points. */
 const widen = (box, points) => points.forEach((v, i) => { const side = i % 2; if (v < box[side]) box[side] = v; if (v > box[2 + side]) box[2 + side] = v; });
 
-const LINE = 1.05, EVERY = 2.8 * Math.SQRT2; // how thick the slanting lines are, and how far apart along an edge
-/** A form in slanting lines that run on from one form to the next. Real lines, because a browser prints an SVG pattern as a coarse picture. */
-function hatched(path, [left, top, right, bottom]) {
+const LINE = 0.95, EVERY = 2.6 * Math.SQRT2; // how thick the slanting lines are, and how far apart along an edge
+/**
+ * A form in slanting lines that run on from one form to the next. They fall to the right: most people
+ * lean the other way, so the lines cross them. Real lines, because a browser prints an SVG pattern as
+ * a coarse picture.
+ */
+function hatched(path, box) {
   const id = `crowd-hatch-${++count}`, at = (v) => Math.round(v * 10) / 10;
+  const [left, top, right, bottom] = box.map((v, i) => (i < 2 ? Math.floor(v) - 1 : Math.ceil(v) + 1)); // a curve may reach a little beyond its ends
   let lines = "";
-  for (let sum = Math.ceil((left + top - 1) / EVERY) * EVERY; sum < right + bottom + 1; sum += EVERY) {
-    const from = Math.max(left, sum - bottom) - 1, to = Math.min(right, sum - top) + 1;
-    lines += `M${at(from)} ${at(sum - from)}L${at(to)} ${at(sum - to)}`;
+  for (let drop = Math.ceil((top - right) / EVERY) * EVERY; drop < bottom - left; drop += EVERY) {
+    const from = Math.max(left, top - drop), to = Math.min(right, bottom - drop);
+    lines += `M${at(from)} ${at(from + drop)}L${at(to)} ${at(to + drop)}`;
   }
-  return `<clipPath id="${id}"><path d="${path}"/></clipPath><path fill="#FFFFFF" d="${path}"/><path clip-path="url(#${id})" stroke="#000000" stroke-width="${LINE}" d="${lines}"/>`;
+  return `<clipPath id="${id}"><path d="${path}"/></clipPath><g clip-path="url(#${id})"><path fill="#FFFFFF" d="M${left} ${top}H${right}V${bottom}H${left}"/><path stroke="#000000" stroke-width="${LINE}" d="${lines}"/></g>`;
 }
 
 export class SvgPen {

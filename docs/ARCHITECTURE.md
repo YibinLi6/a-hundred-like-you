@@ -70,6 +70,9 @@ come with `npx playwright-core install webkit firefox`.
 
 `npm run build` writes `dist/<env>/<site>/`, each a complete static site with a `_headers` file.
 `npm run serve` serves all twelve web addresses, honouring `_headers`.
+`npm run deploy` puts them online. `epoch.json` on the main site names the files of all the others by
+their hashes, so they only work together. That is why all twelve are uploaded first, and then
+switched over at the same moment, or none of them (`tools/replace.mjs`).
 
 ## Source data and facts
 
@@ -151,8 +154,8 @@ Each desk holds two P-256 key pairs, one to agree on masks and one to sign. For 
 in its region it derives a stream of numbers from the shared ECDH secret, the epoch, the
 question id and the hash of the region's list of desks (HKDF-SHA-256, then AES-CTR). That hash
 covers the catalogue, all public keys and the noise. The desk whose code sorts first adds the
-stream, the other subtracts it. All arithmetic is modulo 65,536. What a desk publishes looks
-random on its own. Added up over the region, the streams cancel and the exact region total remains.
+stream, the other subtracts it. All arithmetic is modulo 65,536. A hidden table looks random on its
+own. Added up over the region, the streams cancel and the exact region total remains.
 
 ```
 <desk origin>/region.json                 id, name, epoch, catalogue hash, desks and their public keys
@@ -161,14 +164,21 @@ random on its own. Added up over the region, the streams cancel and the exact re
 <desk origin>/<code>/desk.json            the desk's statement, public keys, table hashes, signature
 <desk origin>/<code>/own.json             figures the desk gives on its own (see below)
 <desk origin>/<code>/tables/<question>.bin
+<desk origin>/<code>/usual.json           what is usual next to each of these figures. We add it, not the desk
 <main origin>/epoch.json                  the nine regions, their origins and the SHA-256 of every bundle
 ```
 
 Hashes form a chain. `epoch.json` pins every bundle, every `region.json` and the two card files.
-`region.json` pins each `desk.json`. `desk.json` pins the desk's tables and `own.json`, and is
-signed with the desk's key. The page checks whatever it fetches against that chain. A region that
-is missing, late or changed, or whose sum makes no sense, is left out and named, and the others still
-answer.
+`region.json` pins each `desk.json`, and each `usual.json` as `extra` in the desk's entry.
+`desk.json` pins the desk's tables and `own.json`, and is signed with the desk's key. No desk knows
+what is usual elsewhere, so none signs `usual.json`. The page checks whatever it fetches against that
+chain. A region that is missing, late or changed, or whose sum makes no sense, is left out and named,
+and the others still answer. `node kit/desk.mjs verify <main origin>` checks the same chain.
+
+We may put new files online while a page is open. So before it gives up on a changed file, it reads
+`epoch.json` once more, past what the browser has kept. If that is another one by now, the page goes on
+with the new files. It keeps its own words, so it does that only if the tables still have the same cells
+(`shared/count/edition.js`).
 
 `epoch.json` can have a `source`, too: the address of the public repository. *Check our work* shows its
 links to the code once it is there.
@@ -178,9 +188,17 @@ as our build does. Then, for each question that at least 30 people answered: the
 share (`of100`), the number of people rounded to the nearest 5 (`people`), and the share of the same
 people who could do it before (`before`). Never by trait.
 
-**What anyone can see.** Region totals per cell. That is fine for data that is already public.
-For data that is not, the desks can agree on noise (`--noise`, set in the roster). Every total is
-then off by about that many people, and the README says what that costs in accuracy.
+**What anyone can see.** Region totals per cell, and what each desk says on its own. That is fine for
+data that is already public. For data that is not:
+
+- A figure about at least 30 people, with its likely range, is safe to show. Nobody can tell from it
+  who said what, unless all of them said the same. It also tells a little about the other desks, so
+  they have to agree.
+- Counts of small groups are not safe. Whoever knows one of the people could find the rest of their
+  answers. So a desk never publishes any, except in its hidden table.
+- The totals can hold small groups, too. Against that, the desks can agree on noise (`--noise`, set in
+  the roster). Every total is then off by about that many people, and no desk gives figures of its own,
+  because those would undo it. The README says what noise costs in accuracy.
 
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and
@@ -202,6 +220,8 @@ const change = count.change("knee-kneel", { now: "0", disability: "yes", sex: "w
 //   { people, better, same, worse }: each one's answer next to their own from before the operation, or null
 const where = count.byRegion("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
 //   [{ id, name, desks, people }]: the people of the chosen step, region by region, exactly
+const own = await count.own("RRF", "knee-kneel");      // { ok, figure?, reason?, ... }: what the desk says on its own
+const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, reason? }: what would be usual there
 ```
 
 - A step uses the question's traits in order, up to the last one the visitor answered. A skipped
@@ -377,7 +397,8 @@ agents.log                         // everything that left the page: when, to wh
    fails when a tap shows up in either.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
    partner that was asked.
-5. Everything that is fetched and shown as fact is checked against a pinned hash.
+5. Everything that is fetched and shown as fact is checked against a pinned hash. That holds for
+   `usual.json`, too. If it does not fit, the page says that it can't tell what would be usual there.
 
 ## Definition of done, for every part
 

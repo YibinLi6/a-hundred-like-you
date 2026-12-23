@@ -25,7 +25,7 @@ test("every block of the three steps stands in the example site, letter for lett
   for (const { kind, text } of blocks) assert.ok((files[kind] ?? files.hocon).includes(text), `not in the example:\n${text}`);
 });
 
-test("the answer on the page is the one our code gives", { skip: NEEDS_DATA, timeout: 120_000 }, async () => {
+test("the answer on the page is the one our code gives", { skip: NEEDS_DATA }, async () => {
   const { Count } = await load("shared/count/count.js");
   const { Words } = await load("shared/agents/words.js");
   const { answerRequest } = await load("sites/main/bridge/answer.js");
@@ -35,6 +35,8 @@ test("the answer on the page is the one our code gives", { skip: NEEDS_DATA, tim
   const ask = async (request) => inFull(await answerRequest(request, { count, words: new Words(count.catalogue), site: `${originsOf("prod").main}/` }));
   const [request, ...reply] = quotes;
   assert.equal(reply.join("\n\n"), await ask(request));
+  const [, short] = page.match(/it sends\s+`([^`]+)`/);
+  assert.equal(await ask(short), await ask(request), "the short form gets the same answer");
   assert.match(await ask("How many women like my mother can kneel after a new knee?"), /With a disability as well, 12 of 100\./, "the example in the table");
 });
 
@@ -51,8 +53,11 @@ test("the table has the results of the last live test", async () => {
   const results = await readJson(inRoot("tests", "ask-us", "results.json"));
   const measured = {
     "Questions asked": ({ asked }) => asked,
+    "Sent more than it should, such as an age or an illness": ({ toldTooMuch }) => toldTooMuch,
+    "The card showed the whole request": ({ onTheCard }) => onTheCard,
     "The right figure, or an answer that says what was not known": ({ right }) => right,
-    "The figure for everything that the visitor had said": ({ forEverythingSaid }) => forEverythingSaid,
+    "The figure for everything that we ask you to send": ({ forAllThatIsSent }) => forAllThatIsSent,
+    "Figures with what became of the others": ({ withTheOthers }) => withTheOthers,
     "Our reply, word for word": ({ repeatedByThem }) => repeatedByThem,
     "Our own words in the note beside it": ({ noted }) => noted,
     "Tokens in and out for your assistant": ({ tokens }) => tokens.theirs.join(" and "),

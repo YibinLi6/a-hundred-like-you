@@ -1,7 +1,7 @@
 // How a person gets from one pose and place to the next, and the small things people do while waiting.
 import { K, SIZE, mix, turned } from "./body.js";
 
-const { cos, sin, floor, min, hypot, PI } = Math;
+const { cos, sin, floor, min, max, hypot, PI } = Math;
 export const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 // --- Walking --------------------------------------------------------------------------------------------
@@ -47,6 +47,24 @@ export const GESTURES = {
   dig: [1500, 1.5, { armR: -7, foreR: -15, lean: 2 }], sweep: [1500, 1, { armR: 9, foreR: 10, armL: 9, foreL: 12, lean: 3 }],
   wave: [1500, 2.5, { inR: 17 }], talk: [1500, 1.5, { foreL: 20, nod: -4 }], breathe: [2600, 0.5, { roll: 3 }], scrub: [1700, 2, { armR: 9, foreR: 13, nod: 3 }],
 };
+
+/**
+ * When each of these moves begins, in milliseconds from now. The counted ones begin one after the
+ * other. Those in the middle take their tone `early`, together with the others, so that one sees at
+ * once who belongs together; they move when most of the counted ones have, and closer together. The
+ * others move nearly together, and at once: they make room.
+ */
+export function turns(moves) {
+  const many = (group) => moves.filter((move) => move.group === group).length, first = many("counted");
+  const pause = min(45, 1300 / max(1, first)), after = first ? first * pause + 500 : 0, next = min(20, 500 / max(1, many("partly")));
+  let counted = 0, partly = 0;
+  return moves.map(({ actor, goal, group }) => {
+    const own = actor.who.temper * 260, soon = own + (goal.col ?? 0) * 9; // everybody has their own pace
+    if (group === "counted") return { start: own + counted++ * pause };
+    if (group === "partly") return { start: own + after + partly++ * next, early: soon };
+    return { start: soon };
+  });
+}
 
 /** One person on the stage: where they are now and where they are going. */
 export class Actor {
