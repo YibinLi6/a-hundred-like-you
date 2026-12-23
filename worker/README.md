@@ -4,7 +4,8 @@ A small Cloudflare Worker. It lets visitors talk to the guide without an AI key,
 the page's model requests to an open model on Cloudflare Workers AI. Visitors who add their
 own key never reach it.
 
-It has been tested against a stand-in for Workers AI, not yet against Cloudflare itself.
+It has been tested against a stand-in for Workers AI and against a real model on our own
+computer (`dev.mjs`), not yet against Cloudflare itself.
 
 ## What it does
 
@@ -79,8 +80,10 @@ then reached our server. The page should stop it first, with `findsKey` from `sr
    `/health`, send one message from the site, and check in the dashboard that the Worker's
    logs and traces are off.
 
-For local work: `npx wrangler dev --port 8290 --var ALLOWED_ORIGINS:http://localhost:8100`
-(Workers AI still needs the login and uses the real allowance).
+For local work without an account, run the same code with a model on your own computer in
+place of Workers AI: `node worker/dev.mjs --model-url http://127.0.0.1:8300`. With the account,
+`npx wrangler dev --port 8290 --var ALLOWED_ORIGINS:http://localhost:8100` uses the real
+allowance.
 
 ## Change the model
 
