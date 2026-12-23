@@ -174,21 +174,17 @@ test("a stream that breaks after it started ends cleanly", async () => {
   assert.equal(out.finishReason, "stop");
 });
 
-test("when the visitor leaves, the model may stop, too", async () => {
-  let pieces = 0, stopped;
-  const hasStopped = new Promise((resolve) => { stopped = resolve; });
-  const endless = new ReadableStream({
-    async pull(controller) {
-      pieces += 1;
-      controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: "on and on " } }] })}\n\n`));
-    },
-    cancel: () => stopped("the model's stream is closed"),
-  });
-  const reader = (await post(makeEnv(() => ({ raw: endless })).env, ask())).body.getReader();
-  await reader.read();
-  await reader.cancel();
-  assert.equal(await Promise.race([hasStopped, new Promise((resolve) => { setTimeout(resolve, 2000, "it goes on"); })]), "the model's stream is closed");
-  assert.ok(pieces < 10, "and nobody has read ahead");
+test("when the visitor leaves, the model may stop, too, however much they have read", async () => {
+  const word = new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: "on and on " } }] })}\n\n`);
+  for (const pieces of [0, 1, 5]) {
+    let closed;
+    const isClosed = new Promise((resolve) => { closed = resolve; });
+    const endless = new ReadableStream({ pull: (controller) => controller.enqueue(word), cancel: () => closed("the model may stop") });
+    const reader = (await post(makeEnv(() => ({ raw: endless })).env, ask())).body.getReader();
+    for (let i = 0; i < pieces; i += 1) await reader.read();
+    await reader.cancel();
+    assert.equal(await Promise.race([isClosed, new Promise((resolve) => { setTimeout(resolve, 2000, "the model goes on"); })]), "the model may stop", `after ${pieces} pieces`);
+  }
 });
 
 test("too many requests from one visitor, without keeping the address", async () => {

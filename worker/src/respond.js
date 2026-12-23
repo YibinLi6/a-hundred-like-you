@@ -44,8 +44,12 @@ async function open(answer) {
 }
 
 async function* joined(first, rest) {
-  yield first;
-  if (!first.done) yield* rest;
+  try {
+    yield first;
+    if (!first.done) yield* rest;
+  } finally {
+    await rest.return(); // a visitor may leave before anybody has asked for the rest
+  }
 }
 
 export async function respond(answer, { model, stream, status: known }) {

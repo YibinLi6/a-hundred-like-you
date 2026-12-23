@@ -38,12 +38,13 @@ export function serveRelay({ port = 8290, origin = "http://localhost:8100", mode
   const server = createServer(async (incoming, outgoing) => {
     const request = requestFrom(incoming, port);
     if (!request) return outgoing.writeHead(400).end();
+    const left = new Promise((resolve) => outgoing.on("close", resolve));
     const response = await relay.fetch(request, env);
     outgoing.writeHead(response.status, Object.fromEntries(response.headers));
     if (!response.body) return outgoing.end();
-    // A visitor who leaves stops the model too.
+    // A visitor who leaves stops the model too, even before its first word.
     const body = Readable.fromWeb(response.body);
-    outgoing.on("close", () => body.destroy());
+    left.then(() => body.destroy());
     body.on("error", () => outgoing.destroy());
     return body.pipe(outgoing);
   });
