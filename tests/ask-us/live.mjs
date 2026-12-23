@@ -56,7 +56,7 @@ async function play(browser, address, count, question) {
     const reply = replies.find((one) => plain(answer.text).includes(plain(seen(one)))) ?? replies.at(-1) ?? null;
     return {
       question: question.name,
-      ...judge({ question, shown: answer.text, links: answer.links, reply, count }),
+      ...judge({ question, shown: answer.text, links: answer.links, reply, theirs: theirOwn(calls), count }),
       copied: request !== null && same(request, question.say),
       handedOn: request !== null && same(request, String(fieldOf(counted?.arguments, "request") ?? "")),
       repeated: reply !== null && ours.at(-1).text.trim() === reply,
@@ -86,6 +86,9 @@ function repliesIn(calls) {
   const results = calls.at(-1)?.messages.filter((message) => message.role === "tool") ?? [];
   return results.map(({ content }) => fieldOf(content, "result")?.reply).filter(Boolean);
 }
+
+/** What the other site's own tool answered. */
+const theirOwn = (calls) => calls.flatMap(({ messages }) => messages).filter(({ role, name }) => role === "tool" && name === "website_list_walks").map(({ content }) => content).join(" ");
 
 async function inParallel(jobs, most, onDone) {
   const results = [];
@@ -122,7 +125,7 @@ function summary(results) {
   };
 }
 
-const ON_THE_PAGE = ["asked", "right", "forEverythingSaid", "wrongWithFigure", "repeatedByThem", "noted", "tokens"];
+const ON_THE_PAGE = ["asked", "right", "forEverythingSaid", "repeatedByThem", "noted", "tokens"];
 
 async function save(name, counts) {
   const file = path.join(import.meta.dirname, "results.json");

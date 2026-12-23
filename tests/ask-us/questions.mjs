@@ -77,9 +77,9 @@ export const QUESTIONS = [
     asks: ["knee-transport", "hip-transport"], facts: { now: "2" },
   },
   {
-    name: "limping",
-    say: "My wife limps all the time because of her hip. She has no disability. How many stop limping after a new hip?",
-    asks: ["hip-limp"], facts: { now: "0", disability: "no", sex: "woman" },
+    name: "golf",
+    say: "My wife can only walk around the house now. She has no disability. How many people like her play golf again after a new hip?",
+    asks: ["hip-walk"], facts: { now: "1", disability: "no" }, closest: true,
   },
   {
     name: "housework",

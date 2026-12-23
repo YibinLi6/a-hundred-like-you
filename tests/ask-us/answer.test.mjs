@@ -56,9 +56,13 @@ test("the note has the core of the reply, word for word, and the address as plai
   }
 });
 
-test("nobody was asked: the sentence with the figure says so, too", when, async () => {
-  const text = await ask("How many people can dance again after a new hip?");
-  assert.match(text, /^People were not asked about that\. The closest answer is this: about six months after a new hip, \d+ of 100 people could walk /);
+test("nobody was asked: the sentence with the figure says so, behind the figure", when, async () => {
+  const REMARK = "and that is the closest answer there is, because nobody was asked about exactly that\\.";
+  for (const thing of ["dance", "play golf", "go hiking", "walk without a stick"]) {
+    assert.match(await ask(`How many people can ${thing} again after a new hip?`), new RegExp(`^About six months after a new hip, \\d+ of 100 people could walk [^.]*, ${REMARK}`), thing);
+  }
+  assert.match(await ask("How many people can kneel and climb the stairs after a new knee?"), new RegExp(`could kneel [^.]*difficulty\\. About [^.]* could walk down a flight of stairs [^.]*, ${REMARK}`), "each figure for itself");
+  assert.doesNotMatch(await ask("How many people can walk for half an hour after a new hip?"), /closest/);
 });
 
 test("what is not known is said, with what it would change", when, async () => {

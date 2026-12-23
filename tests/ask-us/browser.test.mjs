@@ -71,7 +71,7 @@ test("a model that fills in facts of its own changes nothing", when, async () =>
 
 test("something nobody was asked about: the closest question, and it says so", when, async () => {
   const { text } = await visit("How many people can dance again after a new hip?");
-  assert.match(text, /^People were not asked about that\. The closest answer is this: about six months after a new hip, 86 of 100 people could walk/);
+  assert.match(text, /^About six months after a new hip, 86 of 100 people could walk [^.]*, and that is the closest answer there is, because nobody was asked about exactly that\./);
   const dying = await visit("What is the risk of dying in a hip operation?");
   assert.match(dying.text, /^Nobody counted here how many people die\./);
   assert.doesNotMatch(dying.text, /\d+ of 100/);

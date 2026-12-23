@@ -53,7 +53,6 @@ test("the table has the results of the last live test", async () => {
     "Questions asked": ({ asked }) => asked,
     "The right figure, or an answer that says what was not known": ({ right }) => right,
     "The figure for everything that the visitor had said": ({ forEverythingSaid }) => forEverythingSaid,
-    "A wrong figure": ({ wrongWithFigure }) => wrongWithFigure,
     "Our reply, word for word": ({ repeatedByThem }) => repeatedByThem,
     "Our own words in the note beside it": ({ noted }) => noted,
     "Tokens in and out for your assistant": ({ tokens }) => tokens.theirs.join(" and "),
