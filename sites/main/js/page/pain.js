@@ -7,7 +7,7 @@ import { calm, el, fill, number } from "../../ui/dom.js";
 import { aloud } from "./aloud.js";
 import { headline, inPicture } from "./headline.js";
 import { nameOf, toldBy, whom } from "./whom.js";
-import { lower, SAY, short } from "./wording.js";
+import { forWhom, lower, SAY, short } from "./wording.js";
 
 /** "88 of 100 had less pain than before the operation. For 10 it was the same, and 2 had more pain." */
 const CHANGE = /^(.+?) of 100 (had less pain[^.]*)\.\s*(.*)$/;
@@ -15,11 +15,11 @@ const CHANGE = /^(.+?) of 100 (had less pain[^.]*)\.\s*(.*)$/;
 const painOf = (visit, { joint }) => visit.questions.get(`${joint}-pain`);
 
 /** What became of the pain, for people like the visitor as far as this page knows them. Its tables have to be here. */
-function told(visit, pain) {
+function told({ visit, whose }, pain) {
   const about = toldBy(visit, pain);
   const answer = visit.count.answer(pain.id, about), change = visit.count.change(pain.id, about);
   const [, less, did, rest] = CHANGE.exec(sayChange(pain, change)) ?? [];
-  return { answer, change, less, did, rest, said: sayAnswer(pain, answer), likeYou: answer.chosen !== "everyone" };
+  return { answer, change, less, did, rest, said: forWhom(sayAnswer(pain, answer), whose), likeYou: answer.chosen !== "everyone" };
 }
 
 /** One line for the first look at another answer. A tap on it leads to the hundred. */
@@ -44,7 +44,7 @@ export function painLine(page) {
     element.hidden = question.id === pain.id || question.kind === "worry" || visit.tapped(nameOf(pain, "now")) === pain.levels.at(-1);
     if (element.hidden) return;
     if (!tables.has(pain.id)) load(pain.id);
-    const { less = "0" } = tables.get(pain.id) ? told(visit, pain) : {};
+    const { less = "0" } = tables.get(pain.id) ? told(page, pain) : {};
     element.classList.toggle("later", less === "0"); // without a number there is no line, but its room is kept
     fill(words, el("i", { class: "roomy" }, "And the pain? "), el("i", { class: "tight" }, "Pain? "), el("span", {}, el("b", {}, `${lower(less)} of 100`), " had less than before."));
   }
@@ -59,7 +59,8 @@ export function pain(page) {
   const title = headline("pain-title");
   const ask = el("p", { class: "t-label", id: "how-bad" });
   const degrees = el("div", { class: "degrees", role: "group", "aria-labelledby": "how-bad" });
-  const question = el("div", { class: "sides" }, ask, degrees, el("p", {}, `Then these are people who started out like you. ${SAY.promise[0]}`));
+  const then = el("p");
+  const question = el("div", { class: "sides" }, ask, degrees, then);
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   const back = el("button", { class: "btn", type: "button", onClick: () => history.back() });
   const counted = whom(page, { id: "pain", onTry: tell });
@@ -84,7 +85,7 @@ export function pain(page) {
 
   function draw() {
     const goal = visit.questions.get(page.places.now.question), about = painOf(visit, goal), name = nameOf(about, "now");
-    const { answer, change, less, did, rest, said, likeYou } = told(visit, about);
+    const { answer, change, less, did, rest, said, likeYou } = told(page, about);
     fill(back, `Back to ${short(goal)}`);
     if (!answer.everyone.people) {
       title.write({ number: "0", of: "desks can be reached", what: said.regions });
@@ -102,6 +103,7 @@ export function pain(page) {
     // Once the picture shows people with the same pain, the sentence that says so has the other answers behind it.
     question.hidden = likeYou && said.fromParts.some(({ trait }) => trait === "now");
     fill(ask, about.nowQuestion);
+    fill(then, forWhom(`Then these are people who started out like you. ${SAY.promise}`, page.whose));
     fill(degrees, about.answers.map((label, i) => {
       const level = about.levels[i];
       return el("button", { class: "btn small line", type: "button", "aria-pressed": String(visit.tapped(name) === level), onClick: () => tell(name, level) }, label);

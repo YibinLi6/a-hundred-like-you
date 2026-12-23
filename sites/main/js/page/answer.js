@@ -15,7 +15,8 @@ import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
 import { painLine } from "./pain.js";
 import { whom } from "./whom.js";
-import { lower } from "./wording.js";
+import { forWhom, fromMe, lower } from "./wording.js";
+import { wrong } from "./wrong.js";
 
 /** No answer waits longer than this for the last people to come in, in milliseconds. */
 const PATIENCE = 2600;
@@ -49,7 +50,8 @@ export function answer(page) {
   const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, "How sure is this?");
   const down = el("p", { class: "down" });
   const reader = aloud();
-  const parts = [levels(page), limits(page), help(page), hospital(page), weeks(page), onward(page)];
+  const both = wrong(page); // what went well, what went wrong
+  const parts = [levels(page), limits(page), both, help(page), hospital(page), weeks(page), onward(page)];
   const below = el("div", { class: "below" }, parts.map(({ element }) => element));
   const info = el("div", { class: "info" }, counted.element, sure, regions, down);
   const beside = el("div", { class: "sides" }, sides, close);
@@ -151,7 +153,7 @@ export function answer(page) {
     if (answer.everyone.people) {
       say();
       await sum.run(visit.count.byRegion(question.id, group === "everyone" ? {} : about), {
-        like: group !== "everyone", desks: answer.desks,
+        like: group !== "everyone", desks: answer.desks, whose: page.whose,
         onStep: (part) => { if (mine === run && !coming) stage.crowd.known(part); },
       });
     }
@@ -163,7 +165,7 @@ export function answer(page) {
   function onStage(question) {
     const { answer, step, group } = visit.shown(question.id);
     const chosen = group === "everyone" ? "everyone" : step;
-    return { answer, step, chosen, counted: chosen === "everyone" ? answer.everyone : answer.steps[chosen], said: (side) => sayAnswer(question, { ...answer, chosen: side }) };
+    return { answer, step, chosen, counted: chosen === "everyone" ? answer.everyone : answer.steps[chosen], said: (side) => forWhom(sayAnswer(question, { ...answer, chosen: side }), page.whose) };
   }
 
   /** Writes the answer that is on stage. Returns what the picture needs. */
@@ -176,7 +178,8 @@ export function answer(page) {
     sides.hidden = alone || Boolean(mine.close);
     beside.hidden = sides.hidden && !mine.close;
     if (!sides.hidden) {
-      for (const [button, name, side] of [[like, "People like you ", step], [everyone, "Everyone ", "everyone"]]) {
+      const alike = page.whose ? `Like your ${page.whose} ` : "People like you ";
+      for (const [button, name, side] of [[like, alike, step], [everyone, "Everyone ", "everyone"]]) {
         fill(button, el("span", {}, name), el("b", {}, lower(said(side).number)));
         button.setAttribute("aria-pressed", String(side === chosen));
       }
@@ -239,8 +242,9 @@ export function answer(page) {
   const askAgain = (looks) => el("button", { class: looks, type: "button", onClick: () => ask(visit.questions.get(page.places.now.question), { again: true }) }, "Ask them again");
 
   function ways(question) {
-    const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: "Find people like me" } : page.after(question.id);
-    return el("button", { class: "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say);
+    const back = both.wayBack(question);
+    const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: fromMe("Find people like me", page.whose) } : !back && page.after(question.id);
+    return [back, way && el("button", { class: back ? "btn line" : "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say)];
   }
 
   function toPart(name) {

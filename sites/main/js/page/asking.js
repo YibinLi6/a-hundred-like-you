@@ -3,6 +3,7 @@
 
 import { inWords } from "../../count/say.js";
 import { el } from "../../ui/dom.js";
+import { SAY } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
 export const WHOSE = {
@@ -17,7 +18,7 @@ export const askedOne = ({ name, short = name, kind, host }) => [short, WHOSE[ki
 
 export const ASKED = {
   sites: { whose: ({ whose }) => WHOSE[whose] },
-  ai: { reads: "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page." },
+  ai: { reads: SAY.promise },
 };
 
 /** What there is to know about the desks before the list of them. `all` is how many there are. */
