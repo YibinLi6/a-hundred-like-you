@@ -9,7 +9,11 @@
 const asText = (value) =>
   typeof value === "string" ? value : typeof value === "number" ? String(value) : "";
 
-// Removes <think>...</think>, also when a tag is split over several pieces.
+const TAGS = ["<think>", "</think>", "<thinking>", "</thinking>"];
+const TAG = new RegExp(TAGS.join("|"));
+
+// Removes <think>...</think>, also when a tag is split over several pieces. An end tag alone
+// means that all before it was reasoning, too. What was passed on earlier can't be taken back.
 export class ThinkFilter {
   #held = "";
   #inside = false;
@@ -17,22 +21,17 @@ export class ThinkFilter {
   push(piece) {
     this.#held += piece;
     let out = "";
-    for (;;) {
-      const tag = this.#inside ? "</think>" : "<think>";
-      const at = this.#held.indexOf(tag);
-      if (at >= 0) {
-        if (!this.#inside) out += this.#held.slice(0, at);
-        this.#held = this.#held.slice(at + tag.length);
-        this.#inside = !this.#inside;
-        continue;
-      }
-      // Keep back only an ending that could be the start of the tag.
-      let keep = Math.min(tag.length - 1, this.#held.length);
-      while (keep && !tag.startsWith(this.#held.slice(-keep))) keep -= 1;
-      if (!this.#inside) out += this.#held.slice(0, this.#held.length - keep);
-      this.#held = this.#held.slice(this.#held.length - keep);
-      return out;
+    for (let tag; (tag = TAG.exec(this.#held)); this.#held = this.#held.slice(tag.index + tag[0].length)) {
+      const ends = tag[0].startsWith("</");
+      if (!this.#inside) out = ends ? "" : out + this.#held.slice(0, tag.index);
+      this.#inside = !ends;
     }
+    // Keep back only an ending that could be the start of a tag.
+    let from = this.#held.lastIndexOf("<");
+    if (from < 0 || !TAGS.some((tag) => tag.startsWith(this.#held.slice(from)))) from = this.#held.length;
+    if (!this.#inside) out += this.#held.slice(0, from);
+    this.#held = this.#held.slice(from);
+    return out;
   }
 
   end() {
@@ -80,10 +79,11 @@ export class Reply {
     return this.#think.push(text);
   }
 
-  // Streamed calls arrive in pieces that share an index. Whole calls have none.
+  // Streamed calls arrive in pieces that share an index. Whole calls have none. Some models give
+  // every call the same index. Then a new id begins a new call, and what follows belongs to that.
   #addCall(piece) {
     const fn = piece.function || piece;
-    let call = Number.isInteger(piece.index) ? this.#calls.find((c) => c.index === piece.index) : null;
+    let call = Number.isInteger(piece.index) ? this.#calls.findLast((c) => c.index === piece.index) : null;
     if (call && piece.id && call.id && piece.id !== call.id) call = null;
     if (!call) this.#calls.push(call = { index: piece.index, id: "", name: "", arguments: "" });
     call.id ||= piece.id || "";

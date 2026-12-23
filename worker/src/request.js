@@ -78,6 +78,7 @@ const within = (value, low, high, fallback) =>
   Number.isFinite(value) ? Math.min(high, Math.max(low, value)) : fallback;
 
 export async function readChatRequest(request, config) {
+  // Looked at twice: as it is written, and then every string as it is meant. Each finds keys that the other misses.
   const text = await readText(request);
   if (findsKey(text)) throw new Refusal(400, KEY_SENT);
   let body;
