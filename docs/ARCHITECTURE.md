@@ -47,7 +47,7 @@ We never call the twelve "sites". The tools count what is really there: `npm run
 | `sites/desk/` | the template of a hospital desk and of a region's index page | origins 4 to 12 |
 | `worker/` | the relay for our free AI allowance (Cloudflare Worker) | separate |
 | `research/` | Python: how the matching rule was chosen and tested | no |
-| `tools/` | get-data, build, serve, checks | no |
+| `tools/` | get-data, build, serve, checks. [Its README](../tools/README.md) lists them all | no |
 | `tests/` | unit, exactness, tamper and browser tests | no |
 | `vendor/skills/agentify-website/`, `vendor/conformance/` | the official runtime, scripts and site check, unmodified, with the commit id | runtime copied into each site |
 | `data/raw/`, `.private/`, `dist/` | downloads, desk keys, build output | git-ignored |
@@ -190,6 +190,9 @@ const table = await count.table("knee-kneel", { onRegion(r) {} });
 const answer = count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
 //   { everyone: Step, steps: [Step], chosen: 2, regions: {answered, asked}, desks }
 //   Step: { traits: ["now","disability"], people, can, share, low, high, levels: [n,n,n,n,n] }
+const change = count.change("knee-kneel", { sex: "woman" });
+//   { people, better, same, worse }: each one's answer next to their own before the operation.
+//   null if the question has no answer before
 ```
 
 - A step uses the question's traits in order, up to the last one the visitor answered. A skipped
