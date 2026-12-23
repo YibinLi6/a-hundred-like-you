@@ -65,10 +65,10 @@ test("a question is counted in well under a second", { skip }, async (t) => {
   });
   const sorted = others.sort((a, b) => a - b);
   t.diagnostic(`list of desks and catalogue: ${opened.toFixed(0)} ms`);
-  t.diagnostic(`first question, 249 desks: ${first.toFixed(0)} ms`);
+  t.diagnostic(`first question, ${result.desks} desks: ${first.toFixed(0)} ms`);
   t.diagnostic(`other questions: ${sorted[19].toFixed(0)} ms in the middle, ${sorted.at(-1).toFixed(0)} ms at most`);
   t.diagnostic(`answer for one person: ${answer.toFixed(1)} ms`);
-  assert.deepEqual([result.steps.at(-1).can, result.steps.at(-1).people, result.desks], [865, 6457, 249]);
+  assert.deepEqual([result.steps.at(-1).can, result.steps.at(-1).people, result.desks], [1258, 10068, (await readJson(inRoot("data", "desks.json"))).length]);
   assert.ok(first < 1000, "the first question takes less than a second");
   assert.ok(sorted.at(-1) < 1000, "so does every other one");
 });

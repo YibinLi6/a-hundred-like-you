@@ -9,6 +9,10 @@
     ],
     "deskColumn": "Provider Code"
   },
+  "noAnswer": [
+    "9",
+    "*"
+  ],
   "traits": {
     "now": {
       "bins": [
@@ -130,6 +134,10 @@
         ],
         "man": [
           "1"
+        ],
+        "?": [
+          "0",
+          "X"
         ]
       },
       "ask": "Are you a woman or a man?",
@@ -641,7 +649,8 @@
       ],
       "hint": "the knee suddenly giving way or letting the person down",
       "leaveOut": [
-        "NVC"
+        "NVC",
+        "RCB"
       ]
     },
     {
@@ -1050,6 +1059,7 @@
         "4"
       ],
       "traits": [
+        "now",
         "anxious",
         "disability"
       ],

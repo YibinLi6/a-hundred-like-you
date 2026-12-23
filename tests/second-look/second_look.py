@@ -203,8 +203,8 @@ def open_table(hidden, code, secrets, region, question_id):
 @functools.cache
 def operations(joint):
     rows = []
-    for year in ("2223", "2324"):
-        with open(ROOT / f"data/raw/{joint}{year}.csv", encoding="utf-8-sig", newline="") as file:
+    for source in (one for one in read_json(ROOT / "tools/sources.json")["files"] if one["joint"] == joint):
+        with open(ROOT / "data/raw" / source["file"], encoding="utf-8-sig", newline="") as file:
             rows += [row for row in csv.DictReader(file) if row["Revision Flag"] == "0"]
     return rows
 

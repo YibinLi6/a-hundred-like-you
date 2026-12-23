@@ -8,10 +8,11 @@ import path from "node:path";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
+import { sources } from "../../tools/records.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 
-/** The tests that count need the four files from NHS England. Everything else runs without them. */
-export const NEEDS_DATA = existsSync(inRoot("data", "raw", "knee2324.csv")) ? false : 'needs the source data: run "npm run data" first';
+/** The tests that count need the files from NHS England. Everything else runs without them. */
+export const NEEDS_DATA = (await sources()).files.every(({ file }) => existsSync(inRoot("data", "raw", file))) ? false : 'needs the source data: run "npm run data" first';
 
 export class World {
   asked = []; // every address that was fetched, in order

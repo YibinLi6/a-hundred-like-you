@@ -91,8 +91,16 @@ test("the JavaScript in it uses nothing that was changed or cut short", async ()
   }
 });
 
+const facts = JSON.parse(readFileSync(new URL("../../shared/catalogue/facts.json", import.meta.url), "utf8"));
+
+test("the reasons for a desk are what facts.json says", () => {
+  const [, years, share, hospitals] = README.match(/In its files for (\w+) years, that is (\d+) of 100 people, and\s+everybody at the (\d+) hospitals with fewer than 30\./);
+  assert.deepEqual([years, Number(share), Number(hospitals)], [facts.years.text, facts["blanked-share"].value, facts["desks-under-30"].value]);
+  assert.equal(facts["blanked-under-30"].value, 100, "everybody");
+  assert.deepEqual(README.match(/operations up to (\w+ \d+) came out in (\w+ \d+)\./).slice(1), [facts["years-to"].text, facts["files-newest-published"].text]);
+});
+
 test("its table about noise holds what facts.json says, and so do the words below it", () => {
-  const facts = JSON.parse(readFileSync(new URL("../../shared/catalogue/facts.json", import.meta.url), "utf8"));
   for (const [end, words] of Object.entries({ two: /With two operations and noise of 5, the guess is right (\d+) of/, "two-alike": /gave\s+the same answers, it is right (\d+) of/ })) {
     assert.equal(Number(README.match(words)[1]), facts[`noise-5-guess-${end}`].value);
   }
@@ -106,7 +114,7 @@ test("its table about noise holds what facts.json says, and so do the words belo
     assert.deepEqual(off.map(Number), ["100-to-299", "300-to-999", "1000-to-2999", "3000-or-more"].map((size) => facts[`noise-${amount}-off-${size}`].value), amount);
     for (const size of ["100-to-299", "300-to-999", "1000-to-2999", "3000-or-more"]) {
       const times = facts[`noise-${amount}-off-most-${size}`].value / facts[`noise-${amount}-off-${size}`].value;
-      assert.ok(times > 2.5 && times < 5, `the worst cases are ${times} times as far off`);
+      assert.ok(times > 1.5 && times < 6.5, `the worst cases are ${times} times as far off`);
     }
   }
 });

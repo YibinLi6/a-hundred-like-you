@@ -6,6 +6,9 @@ import { describeGroup, groupParts, inOne } from "./groups.js";
 
 export { describeGroup };
 
+/** When the operations took place that everything is counted from. A test compares it with tools/sources.json. */
+export const PERIOD = "from April 2022 to March 2025";
+
 const AFTER = "about six months after";
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
@@ -19,12 +22,12 @@ const TOO_FEW = {
   long: ["said the same as you about how long it has been a problem", "how long it has been a problem"],
 };
 
-/** "13 of 100", for the middle of a sentence. */
+/** "12 of 100", for the middle of a sentence. */
 export function sayFigure({ share }) {
   return `${sayNumber(share)} of 100`;
 }
 
-/** "6,457 people". */
+/** "10,068 people". */
 export const sayPeople = ({ people }) => `${grouped(people)} ${people === 1 ? "person" : "people"}`;
 
 /**
@@ -33,7 +36,7 @@ export const sayPeople = ({ people }) => `${grouped(people)} ${people === 1 ? "p
  * :param question: the question from the catalogue
  * :param answer: what Count.answer returned. To say it for another group, change its `chosen`.
  * :return: parts for a page to lay out, and `aloud` for a voice to read:
- *   number    "13"
+ *   number    "12"
  *   of        "of 100 people like you"
  *   did       "could kneel down and get up again"
  *   when      "about six months after a new knee"
@@ -41,7 +44,7 @@ export const sayPeople = ({ people }) => `${grouped(people)} ${people === 1 ? "p
  *   counts    what counts: 'That counts everyone who answered "With a little difficulty" or "Yes, easily".'
  *   still     for somebody who can do it already: how many still could, and how many could not
  *   note      what the catalogue wants said with this question's figure
- *   from      "Counted from 6,457 women with a disability who could not kneel ... before the operation."
+ *   from      "Counted from 10,068 women with a disability who could not kneel ... before the operation."
  *   fromParts the same sentence in pieces: strings, and { trait: "sex", text: "women" } for each
  *             thing the visitor said about themselves, so that a page can let them change it there
  *   unused    which of the visitor's answers are left out because too few people gave the same

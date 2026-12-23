@@ -14,12 +14,13 @@ import { tally } from "../kit/lib/tally.js";
 import { buildDesks } from "./build-desks.mjs";
 import { exists, filesIn, inRoot, isStarted, readJson, writeJson } from "./files.mjs";
 import { noiseFacts } from "./noise-facts.mjs";
-import { deskOf, firstOperations } from "./records.mjs";
+import { deskOf, firstOperations, peopleAt, sources } from "./records.mjs";
+import { originsOf, sitesOf } from "./origins.mjs";
 import { REGIONS } from "./regions.mjs";
 
 const grouped = (number) => number.toLocaleString("en-GB");
 const total = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
-const ROWS = "First-time operations (Revision Flag 0) in the four files from NHS England";
+const inWords = (number) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][number] ?? grouped(number);
 
 export async function makeFacts() {
   const catalogue = parseCatalogue(await readFile(inRoot("shared", "catalogue", "catalogue.json"), "utf8"));
@@ -29,7 +30,9 @@ export async function makeFacts() {
   const add = (id, value, how, text = grouped(value)) => { facts[id] = { value, text, how }; };
 
   const counts = countEverything(catalogue, desks, sheets);
+  await addYears(add);
   addPeople(add, catalogue, desks, sheets);
+  addBlanked(add, catalogue, sheets);
   addQuestions(add, catalogue, counts);
   addExample(add, catalogue, counts);
   await addResearch(add);
@@ -50,9 +53,24 @@ function countEverything(catalogue, desks, sheets) {
   }))]));
 }
 
+/** The middle one of sorted numbers. Between two in the middle it is halfway, rounded to a whole number. */
+const middleOf = (sorted) => Math.round((sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.ceil((sorted.length - 1) / 2)]) / 2);
+
 const addUp = (tables) => tables.reduce((sum, table) => sum.map((people, cell) => people + table[cell]), new Array(tables[0].length).fill(0));
 
+/** The years our numbers come from, so that no text has to spell them out. */
+async function addYears(add) {
+  const { files, years, from, to, published } = await sources();
+  add("files", files.length, "Files from NHS England that everything is counted from: one for each joint and year (tools/sources.json)", inWords(files.length));
+  add("years", years.length, "Years in these files, each from April to March", inWords(years.length));
+  add("years-from", Number(from.slice(-4)), "The month in which the first of these operations took place", from);
+  add("years-to", Number(to.slice(-4)), "The month in which the last of these operations took place", to);
+  const month = new Date(published).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  add("files-newest-published", Number(published.slice(0, 4)), `The month in which NHS England published the newest of these files, on ${published} (tools/sources.json)`, month);
+}
+
 function addPeople(add, catalogue, desks, sheets) {
+  const rowsFrom = "First-time operations (Revision Flag 0) in the files from NHS England";
   const codeOf = deskOf(catalogue);
   const perDesk = (joint) => {
     const people = new Map(desks.map(({ code }) => [code, 0]));
@@ -65,23 +83,46 @@ function addPeople(add, catalogue, desks, sheets) {
   const all = perDesk();
   const sizes = [...all.values()].sort((a, b) => a - b);
 
-  add("operations", total(sizes), ROWS);
+  add("operations", total(sizes), rowsFrom);
   for (const joint of ["knee", "hip"]) {
     const rows = sheets.filter((sheet) => sheet.joint === joint);
-    add(`operations-${joint}`, total(rows.map((sheet) => sheet.rows.length)), `${ROWS}, ${joint} only`);
-    for (const { year, rows: own } of rows) add(`operations-${joint}-${year}`, own.length, `${ROWS}, ${joint}, April ${year.slice(0, 4)} to March 20${year.slice(5)}`);
+    add(`operations-${joint}`, total(rows.map((sheet) => sheet.rows.length)), `${rowsFrom}, ${joint} only`);
+    for (const { year, rows: own } of rows) add(`operations-${joint}-${year}`, own.length, `${rowsFrom}, ${joint}, April ${year.slice(0, 4)} to March 20${year.slice(5)}`);
     const under = [...perDesk(joint).values()].filter((people) => people < 30).length;
-    add(`desks-under-30-${joint}`, under, `Desks with fewer than 30 first-time ${joint} operations in both years together`);
+    add(`desks-under-30-${joint}`, under, `Desks with fewer than 30 first-time ${joint} operations in all years together`);
   }
-  add("desks", desks.length, "Provider codes with at least one first-time operation in the four files");
+  add("desks", desks.length, "Provider codes with at least one first-time operation in these files");
   add("regions", REGIONS.length, "Regions of England in which the desks lie");
-  add("desk-median", sizes[(sizes.length - 1) / 2], "Operations per desk: half of the desks have fewer, half have more");
+  const addresses = Object.keys(sitesOf(originsOf("local"))).length;
+  add("agentic-websites", addresses - REGIONS.length + desks.length, "Our agentic websites, each with a page, a manifest and an agent of its own: the main site, the evidence desk, the recovery desk, and one desk for every provider code");
+  add("web-addresses", addresses, "Where these are served from: one web address each for the main site and the two partner desks, and one for the desks of each region");
+  add("desk-median", middleOf(sizes), "Operations per desk: half of the desks have fewer, half have more");
   add("desk-smallest", sizes[0], "Operations at the smallest desk");
   add("desk-largest", sizes.at(-1), "Operations at the largest desk");
   for (const { id, name } of REGIONS) {
     const members = desks.filter(({ region }) => region === id);
     add(`desks-${id}`, members.length, `Desks in the region ${name}`);
     add(`operations-${id}`, total(members.map(({ code }) => all.get(code))), `First-time operations at the desks in the region ${name}`);
+  }
+}
+
+/** Desks by the number of people operated on there: { id, from, to }. */
+const SIZES = [{ id: "under-30", from: 1, to: 29 }, { id: "30-to-99", from: 30, to: 99 }, { id: "100-to-299", from: 100, to: 299 }, { id: "300-to-999", from: 300, to: 999 }, { id: "1000-or-more", from: 1000, to: Infinity }];
+
+/** What a public file of records has to do to protect people, and a hidden table does not. */
+function addBlanked(add, catalogue, sheets) {
+  const desks = [...peopleAt(catalogue, sheets).values()];
+  const share = (list) => ofHundred(total(list.map(({ blanked }) => blanked)) / total(list.map(({ people }) => people)));
+  const whom = "First-time operations where NHS England blanks out the person's age and sex in its files, because five or fewer people of the hospital share them";
+  add("blanked", total(desks.map(({ blanked }) => blanked)), whom);
+  add("blanked-share", share(desks), `${whom}: of 100 people`, `${share(desks)} of 100`);
+  add("blanked-half", desks.filter(({ people, blanked }) => blanked * 2 > people).length, "Desks where NHS England blanks out the age and sex of more than half of the people");
+  add("blanked-everybody", desks.filter(({ people, blanked }) => blanked === people).length, "Desks where NHS England blanks out the age and sex of everybody");
+  for (const { id, from, to } of SIZES) {
+    const some = desks.filter(({ people }) => people >= from && people <= to);
+    const size = to === Infinity ? `${grouped(from)} or more` : `${from} to ${to}`;
+    add(`desks-${id}`, some.length, `Desks with ${size} first-time operations in all years together`);
+    add(`blanked-${id}`, share(some), `Of 100 people at desks with ${size} of them: how many have their age and sex blanked out by NHS England`, `${share(some)} of 100`);
   }
 }
 
@@ -165,13 +206,13 @@ async function addSizes(add, catalogue, desks) {
 }
 
 /**
- * How many of our sites pass the challenge's own check. "npm run check -- --all" writes the file.
- * As long as there is none, or a site in it has failed, there is no such fact, and no text can say it.
+ * How many of our agentic websites pass the challenge's own check. "npm run check -- --all" writes the
+ * file. As long as there is none, or one of them has failed, there is no such fact, and no text can say it.
  */
 export async function addOfficialCheck(add, file) {
   if (!(await exists(file))) return;
   const { sites, passed, date } = await readJson(file);
-  if (passed === sites) add("sites-pass-official-check", passed, `Our sites that pass the challenge's own check, vendor/conformance: every one of them, on ${date}`);
+  if (passed === sites) add("sites-pass-official-check", passed, `Our agentic websites that pass the challenge's own check, vendor/conformance: every one of them, on ${date}`);
 }
 
 if (isStarted(import.meta)) {

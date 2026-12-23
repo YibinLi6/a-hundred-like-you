@@ -44,7 +44,7 @@ before(() => {
 });
 after(() => rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
-test("every site gets one line, and a failure is told in the check's own words", async () => {
+test("every website gets one line, and a failure is told in the check's own words", async () => {
   const lines = [];
   const passed = await new Checks(home, { check }).run(["good", "bad", "busy", "down", "broken"].map(site), { atOnce: 2, print: (line) => lines.push(line) });
   assert.equal(passed, 2, "the busy one passes on its second try");
@@ -80,19 +80,19 @@ test("without a Chrome it says what to do", () => {
   assert.doesNotThrow(() => needChrome({ CHROME: process.execPath }), "any file that is there will do");
 });
 
-test("twelve sites are checked, or all of them", async () => {
+test("one website at each web address is checked, or all of them", async () => {
   const desks = await readJson(inRoot("data", "desks.json"));
   const origins = originsOf("local");
   const some = sitesToCheck(origins, desks, false);
   assert.equal(some.length, 12);
-  assert.equal(new Set(some.map(({ url }) => new URL(url).origin)).size, 12, "one on each address");
+  assert.equal(new Set(some.map(({ url }) => new URL(url).origin)).size, 12, "one at each web address");
   const all = sitesToCheck(origins, desks, true);
   assert.equal(all.length, desks.length + 3);
   assert.equal(new Set(all.map(({ url }) => url)).size, all.length);
   assert.ok(all.some(({ name, url }) => name === "The Royal Orthopaedic Hospital NHS Foundation Trust" && url === "http://localhost:8115/rrj/"));
 });
 
-test("nobody can quote the check before every site has passed it", async () => {
+test("nobody can quote the check before every website has passed it", async () => {
   const file = path.join(home, "official-check.json");
   const factsFrom = async () => {
     const facts = {};
@@ -100,8 +100,8 @@ test("nobody can quote the check before every site has passed it", async () => {
     return facts;
   };
   assert.deepEqual(await factsFrom(), {});
-  writeFileSync(file, JSON.stringify({ sites: 252, passed: 251, date: "2026-12-23", commit: "0" }));
+  writeFileSync(file, JSON.stringify({ sites: 259, passed: 258, date: "2026-12-23", commit: "0" }));
   assert.deepEqual(await factsFrom(), {});
-  writeFileSync(file, JSON.stringify({ sites: 252, passed: 252, date: "2026-12-23", commit: "0" }));
-  assert.deepEqual(await factsFrom(), { "sites-pass-official-check": 252 });
+  writeFileSync(file, JSON.stringify({ sites: 259, passed: 259, date: "2026-12-23", commit: "0" }));
+  assert.deepEqual(await factsFrom(), { "sites-pass-official-check": 259 });
 });

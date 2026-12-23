@@ -1,10 +1,12 @@
-// Puts our sites through the challenge's own check, vendor/conformance/check_site.mjs, which is what
-// the judges run. It builds a fresh copy into a temporary folder and serves it on free ports, so it
-// never gets in the way of "npm run serve" or of another build. Afterwards nothing is left of it.
+// Puts our agentic websites through the challenge's own check, vendor/conformance/check_site.mjs,
+// which is what the judges run. It builds a fresh copy into a temporary folder and serves it on free
+// ports, so it never gets in the way of "npm run serve" or of another build. Afterwards nothing is
+// left of it.
 //
-//   npm run check              the main site, both partner desks, and one hospital's desk in each region
-//   npm run check -- --all     every site, with the desks of all hospitals. This takes 20 minutes or
-//                              more, and writes docs/checks/official-check.json.
+//   npm run check              one at each web address: the main site, both partner desks, and one
+//                              hospital's desk in each region
+//   npm run check -- --all     every agentic website, with the desks of all hospitals. This takes 20
+//                              minutes or more, and writes docs/checks/official-check.json.
 //
 // It needs Chrome. If yours isn't in the usual place, put its path into the variable CHROME.
 // The check asks a real model only if you give it a key for that: see "Keys" in
@@ -26,13 +28,13 @@ import { REGIONS } from "./regions.mjs";
 import { addressOf, serveSite } from "./serve.mjs";
 
 const CHECK = inRoot("vendor", "conformance", "check_site.mjs");
-/** Every site needs a Chrome of its own. Four at once leave a computer with 16 processors some room. */
+/** Every website needs a Chrome of its own. Four at once leave a computer with 16 processors some room. */
 const AT_ONCE = Math.min(4, Math.max(2, Math.floor(availableParallelism() / 4)));
 const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"];
 
 /**
- * The sites to check, as { name, url }: the main site, the two partner desks, and one hospital's
- * desk in each region. With `all`, the desks of all hospitals.
+ * The agentic websites to check, as { name, url }: the main site, the two partner desks, and one
+ * hospital's desk in each region. With `all`, the desks of all hospitals.
  */
 export function sitesToCheck(origins, desks, all) {
   const hospitals = REGIONS.flatMap(({ id }) => {
@@ -61,7 +63,7 @@ export class Checks {
   }
 
   /**
-   * Checks sites, a few at a time, and prints a line for each as soon as it is done.
+   * Checks agentic websites, a few at a time, and prints a line for each as soon as it is done.
    *
    * :return: how many passed. After stop() there is no answer, so that nobody takes half a count for a whole one.
    */
@@ -108,7 +110,7 @@ export class Checks {
   }
 }
 
-/** Whether a site passed, and if not, why, in the check's own words. */
+/** Whether a website passed, and if not, why, in the check's own words. */
 function tell({ result, summary, checks }) {
   if (result === "PASS") return { passed: true, words: [] };
   const failed = (list) => (list ?? []).filter(({ status }) => status === "fail");
@@ -116,7 +118,7 @@ function tell({ result, summary, checks }) {
   return { passed: false, words: [summary, ...reasons] };
 }
 
-/** Starts a server for each site on a port that is free. The folders may still be empty. */
+/** Starts a server for each web address on a port that is free. The folders may still be empty. */
 async function serveOnFreePorts(out) {
   const address = {};
   for (const name of Object.keys(sitesOf(originsOf("local")))) {
@@ -160,16 +162,19 @@ async function main() {
   }
 
   try {
-    console.log("Building a fresh copy of all sites.");
+    console.log("Building a fresh copy of everything.");
     const out = path.join(home, "sites");
     const origins = await serveOnFreePorts(out);
     const { problems } = await build({ origins, out });
     if (problems.length > 0) throw new Error(`The build is not complete:\n  ${problems.join("\n  ")}`);
 
-    const sites = sitesToCheck(origins, await readJson(inRoot("data", "desks.json")), all);
-    console.log(`\nChecking ${sites.length} sites, ${AT_ONCE} at a time.\n`);
+    const desks = await readJson(inRoot("data", "desks.json"));
+    const sites = sitesToCheck(origins, desks, all);
+    const which = all ? "the main site, both partner desks and the desks of all hospitals" : "the main site, both partner desks, and one hospital's desk in each region";
+    console.log(`\nChecking ${sites.length} agentic websites, ${AT_ONCE} at a time: ${which}.\n`);
     const passed = await checks.run(sites);
-    console.log(`\n${passed} of ${sites.length} sites pass.`);
+    console.log(`\n${passed} of ${sites.length} agentic websites pass.`);
+    if (!all) console.log(`That was one at each of our ${sites.length} web addresses. "npm run check -- --all" checks all ${sitesToCheck(origins, desks, true).length}.`);
     if (all) {
       const commit = (await readFile(inRoot("vendor", "COMMIT"), "utf8")).trim();
       await writeJson(inRoot("docs", "checks", "official-check.json"), { sites: sites.length, passed, date: new Date().toISOString().slice(0, 10), commit });

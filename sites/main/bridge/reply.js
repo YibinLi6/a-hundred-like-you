@@ -4,7 +4,7 @@
 //
 // Nothing here repeats what the caller wrote. So nobody can make us say a number of their own.
 
-import { describeGroup, sayAnswer, sayFigure, sayPeople } from "../count/say.js";
+import { describeGroup, PERIOD, sayAnswer, sayFigure, sayPeople } from "../count/say.js";
 
 const LIMITS = "This is what happened to others after a first operation, not a forecast and not advice.";
 const UNREAD = "What the request says about the person is not used, because only English can be read here.";
@@ -23,7 +23,7 @@ const unique = (items) => [...new Set(items)];
  * is Markdown, because the official chat makes nothing else clickable.
  */
 export function inFull({ figures, details, open, changes, limits, link }) {
-  const source = `Source: [A Hundred Like You](${link}), counted from NHS England patient questionnaires for operations from April 2022 to March 2024.`;
+  const source = `Source: [A Hundred Like You](${link}), counted from NHS England patient questionnaires for operations ${PERIOD}.`;
   return join([join([figures, details]), join([open, changes]), join([limits, source])], "\n\n");
 }
 

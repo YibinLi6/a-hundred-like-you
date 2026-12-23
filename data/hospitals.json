@@ -48,6 +48,18 @@
   "nhs_ha": "South East Coast",
   "icb": "NHS Kent and Medway Integrated Care Board"
  },
+ "NN804": {
+  "name": "SPENCER PRIVATE HOSPITALS - CANTERBURY",
+  "town": "CANTERBURY",
+  "postcode": "CT1 3NG",
+  "status": "Active",
+  "region": "South East",
+  "country": "England",
+  "latitude": 51.266593,
+  "longitude": 1.087113,
+  "nhs_ha": "South East Coast",
+  "icb": "NHS Kent and Medway Integrated Care Board"
+ },
  "NQM01": {
   "name": "ORTHOPAEDICS & SPINE SPECIALIST HOSPITAL SITE",
   "town": "PETERBOROUGH",
@@ -371,7 +383,7 @@
   "longitude": -0.105661,
   "nhs_ha": "London",
   "icb": "NHS North East London Integrated Care Board",
-  "note": "The code of the company, not of one hospital. The files do not say which of its hospitals."
+  "note": "The code of the company, not of one hospital. The files do not say which of its hospitals. It may be one that has a desk of its own."
  },
  "NT301": {
   "name": "SPIRE SOUTH BANK HOSPITAL",
@@ -529,6 +541,18 @@
   "nhs_ha": "East of England",
   "icb": "NHS Central East Integrated Care Board"
  },
+ "NT318": {
+  "name": "SPIRE NORWICH HOSPITAL",
+  "town": "NORWICH",
+  "postcode": "NR4 7TD",
+  "status": "Active",
+  "region": "East of England",
+  "country": "England",
+  "latitude": 52.627147,
+  "longitude": 1.225771,
+  "nhs_ha": "East of England",
+  "icb": "NHS Norfolk and Suffolk Integrated Care Board"
+ },
  "NT319": {
   "name": "SPIRE HARTSWOOD HOSPITAL",
   "town": "BRENTWOOD",
@@ -673,6 +697,18 @@
   "nhs_ha": "South Central",
   "icb": "NHS Thames Valley Integrated Care Board"
  },
+ "NT344": {
+  "name": "SPIRE DUNEDIN HOSPITAL",
+  "town": "READING",
+  "postcode": "RG1 6NS",
+  "status": "Active",
+  "region": "South East",
+  "country": "England",
+  "latitude": 51.450221,
+  "longitude": -0.9868,
+  "nhs_ha": "South Central",
+  "icb": "NHS Thames Valley Integrated Care Board"
+ },
  "NT345": {
   "name": "SPIRE CLARE PARK HOSPITAL",
   "town": "FARNHAM",
@@ -744,6 +780,18 @@
   "longitude": -0.154872,
   "nhs_ha": "South East Coast",
   "icb": "NHS Surrey and Sussex Integrated Care Board"
+ },
+ "NT3X3": {
+  "name": "SPIRE ST ANTHONY'S HOSPITAL",
+  "town": "SUTTON",
+  "postcode": "SM3 9DW",
+  "status": "Active",
+  "region": "London",
+  "country": "England",
+  "latitude": 51.37992,
+  "longitude": -0.220794,
+  "nhs_ha": "London",
+  "icb": "NHS South West London Integrated Care Board"
  },
  "NT401": {
   "name": "ALEXANDRA HOSPITAL",
@@ -1020,6 +1068,18 @@
   "longitude": -1.786151,
   "nhs_ha": "South West",
   "icb": "NHS Bath and North East Somerset, Swindon and Wiltshire Integrated Care Board"
+ },
+ "NT431": {
+  "name": "RUNNYMEDE HOSPITAL",
+  "town": "CHERTSEY",
+  "postcode": "KT16 0RQ",
+  "status": "Active",
+  "region": "South East",
+  "country": "England",
+  "latitude": 51.377974,
+  "longitude": -0.524106,
+  "nhs_ha": "South East Coast",
+  "icb": "NHS Surrey and Sussex Integrated Care Board"
  },
  "NT433": {
   "name": "SARUM ROAD HOSPITAL",
@@ -1725,7 +1785,8 @@
   "latitude": 51.459476,
   "longitude": -2.593021,
   "nhs_ha": "South West",
-  "icb": "NHS Bristol, North Somerset and South Gloucestershire Integrated Care Board"
+  "icb": "NHS Bristol, North Somerset and South Gloucestershire Integrated Care Board",
+  "note": "North Bristol NHS Trust became part of this trust on 1 July 2026. It has a desk of its own, because these operations are from the time before."
  },
  "RA9": {
   "name": "TORBAY AND SOUTH DEVON NHS FOUNDATION TRUST",
@@ -1762,6 +1823,18 @@
   "longitude": 0.688646,
   "nhs_ha": "East of England",
   "icb": "NHS Essex Integrated Care Board"
+ },
+ "RAN": {
+  "name": "ROYAL NATIONAL ORTHOPAEDIC HOSPITAL NHS TRUST",
+  "town": "STANMORE",
+  "postcode": "HA7 4LP",
+  "status": "Active",
+  "region": "London",
+  "country": "England",
+  "latitude": 51.632569,
+  "longitude": -0.310412,
+  "nhs_ha": "London",
+  "icb": "NHS West and North London Integrated Care Board"
  },
  "RAP": {
   "name": "NORTH MIDDLESEX UNIVERSITY HOSPITAL NHS TRUST",
@@ -1833,7 +1906,8 @@
   "latitude": 53.420485,
   "longitude": -2.784953,
   "nhs_ha": "North West",
-  "icb": "NHS Cheshire and Merseyside Integrated Care Board"
+  "icb": "NHS Cheshire and Merseyside Integrated Care Board",
+  "note": "Southport and Ormskirk Hospital NHS Trust became part of this trust on 1 July 2023. It has a desk of its own for the time before."
  },
  "RBT": {
   "name": "MID CHESHIRE HOSPITALS NHS FOUNDATION TRUST",
@@ -2074,6 +2148,18 @@
   "longitude": 0.14065,
   "nhs_ha": "East of England",
   "icb": "NHS Central East Integrated Care Board"
+ },
+ "RH5": {
+  "name": "SOMERSET NHS FOUNDATION TRUST",
+  "town": "TAUNTON",
+  "postcode": "TA1 5DA",
+  "status": "Active",
+  "region": "South West",
+  "country": "England",
+  "latitude": 51.011569,
+  "longitude": -3.121702,
+  "nhs_ha": "South West",
+  "icb": "NHS Somerset Integrated Care Board"
  },
  "RH8": {
   "name": "ROYAL DEVON UNIVERSITY HEALTHCARE NHS FOUNDATION TRUST",
@@ -2673,7 +2759,8 @@
   "latitude": 51.494806,
   "longitude": -2.591016,
   "nhs_ha": "South West",
-  "icb": "NHS Bristol, North Somerset and South Gloucestershire Integrated Care Board"
+  "icb": "NHS Bristol, North Somerset and South Gloucestershire Integrated Care Board",
+  "note": "This trust became part of Bristol NHS Foundation Trust on 1 July 2026. These operations are from the time before."
  },
  "RVR": {
   "name": "EPSOM AND ST HELIER UNIVERSITY HOSPITALS NHS TRUST",
@@ -2721,7 +2808,8 @@
   "latitude": 53.63357,
   "longitude": -2.978821,
   "nhs_ha": "North West",
-  "icb": "NHS Cheshire and Merseyside Integrated Care Board"
+  "icb": "NHS Cheshire and Merseyside Integrated Care Board",
+  "note": "This trust became part of Mersey and West Lancashire Teaching Hospitals NHS Trust on 1 July 2023. That trust has a desk of its own."
  },
  "RWA": {
   "name": "HULL UNIVERSITY TEACHING HOSPITALS NHS TRUST",

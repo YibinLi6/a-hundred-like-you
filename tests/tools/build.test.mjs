@@ -1,5 +1,5 @@
-// Building the twelve sites from folders that are complete, missing or broken. A broken one must
-// not take the others with it, and has to be named.
+// Building everything from folders that are complete, missing or broken. A broken one must not take
+// the others with it, and has to be named.
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { build } from "../../tools/build.mjs";
+import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 import { NEEDS_DATA } from "../count/world.mjs";
@@ -63,9 +64,10 @@ test("a site gets its files, the shared parts and the headers, but not its build
   assert.equal(existsSync(inOut("evidence", "runtime")), false, "only sites that ask for the runtime get it");
 });
 
-test("a site's build is told what the contract promises", { skip }, () => {
+test("a site's build is told what the contract promises", { skip }, async () => {
   const given = JSON.parse(read("main", "given.json"));
-  assert.deepEqual({ ...given, root: undefined }, { env: "prod", evidence: originsOf("prod").evidence, root: undefined, questions: 40, desks: 249 });
+  const { length } = await readJson(inRoot("data", "desks.json"));
+  assert.deepEqual({ ...given, root: undefined }, { env: "prod", evidence: originsOf("prod").evidence, root: undefined, questions: 40, desks: length });
   assert.match(read("desks-west-midlands", "rrj", "index.html"), /Royal Orthopaedic Hospital.* https:\/\/desks-west-midlands\.[a-z-]+\.workers\.dev\/rrj\/$/);
   assert.ok(existsSync(inOut("desks-west-midlands", "rrj", "tables", "knee-kneel.bin")), "the desk's tables are there as well");
 });
@@ -101,7 +103,7 @@ test("a strict build follows every link, once all sites are there", { skip }, as
   assert.deepEqual((await run({ strict: true })).problems, []);
 });
 
-test("every region has an address, and no two sites share one", () => {
+test("every region has a web address of its own", () => {
   for (const env of ["local", "prod"]) {
     const sites = sitesOf(originsOf(env));
     assert.deepEqual(Object.keys(sites), ["main", "evidence", "recovery", ...REGIONS.map(({ id }) => `desks-${id}`)]);

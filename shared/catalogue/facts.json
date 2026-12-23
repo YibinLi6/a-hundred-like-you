@@ -1,62 +1,107 @@
 {
+ "files": {
+  "value": 6,
+  "text": "six",
+  "how": "Files from NHS England that everything is counted from: one for each joint and year (tools/sources.json)"
+ },
+ "years": {
+  "value": 3,
+  "text": "three",
+  "how": "Years in these files, each from April to March"
+ },
+ "years-from": {
+  "value": 2022,
+  "text": "April 2022",
+  "how": "The month in which the first of these operations took place"
+ },
+ "years-to": {
+  "value": 2025,
+  "text": "March 2025",
+  "how": "The month in which the last of these operations took place"
+ },
+ "files-newest-published": {
+  "value": 2026,
+  "text": "April 2026",
+  "how": "The month in which NHS England published the newest of these files, on 2026-04-02 (tools/sources.json)"
+ },
  "operations": {
-  "value": 75436,
-  "text": "75,436",
-  "how": "First-time operations (Revision Flag 0) in the four files from NHS England"
+  "value": 121124,
+  "text": "121,124",
+  "how": "First-time operations (Revision Flag 0) in the files from NHS England"
  },
  "operations-knee": {
-  "value": 40690,
-  "text": "40,690",
-  "how": "First-time operations (Revision Flag 0) in the four files from NHS England, knee only"
+  "value": 65271,
+  "text": "65,271",
+  "how": "First-time operations (Revision Flag 0) in the files from NHS England, knee only"
  },
  "operations-knee-2022-23": {
   "value": 22791,
   "text": "22,791",
-  "how": "First-time operations (Revision Flag 0) in the four files from NHS England, knee, April 2022 to March 2023"
+  "how": "First-time operations (Revision Flag 0) in the files from NHS England, knee, April 2022 to March 2023"
  },
  "operations-knee-2023-24": {
   "value": 17899,
   "text": "17,899",
-  "how": "First-time operations (Revision Flag 0) in the four files from NHS England, knee, April 2023 to March 2024"
+  "how": "First-time operations (Revision Flag 0) in the files from NHS England, knee, April 2023 to March 2024"
+ },
+ "operations-knee-2024-25": {
+  "value": 24581,
+  "text": "24,581",
+  "how": "First-time operations (Revision Flag 0) in the files from NHS England, knee, April 2024 to March 2025"
  },
  "desks-under-30-knee": {
-  "value": 36,
-  "text": "36",
-  "how": "Desks with fewer than 30 first-time knee operations in both years together"
+  "value": 21,
+  "text": "21",
+  "how": "Desks with fewer than 30 first-time knee operations in all years together"
  },
  "operations-hip": {
-  "value": 34746,
-  "text": "34,746",
-  "how": "First-time operations (Revision Flag 0) in the four files from NHS England, hip only"
+  "value": 55853,
+  "text": "55,853",
+  "how": "First-time operations (Revision Flag 0) in the files from NHS England, hip only"
  },
  "operations-hip-2022-23": {
   "value": 20113,
   "text": "20,113",
-  "how": "First-time operations (Revision Flag 0) in the four files from NHS England, hip, April 2022 to March 2023"
+  "how": "First-time operations (Revision Flag 0) in the files from NHS England, hip, April 2022 to March 2023"
  },
  "operations-hip-2023-24": {
   "value": 14633,
   "text": "14,633",
-  "how": "First-time operations (Revision Flag 0) in the four files from NHS England, hip, April 2023 to March 2024"
+  "how": "First-time operations (Revision Flag 0) in the files from NHS England, hip, April 2023 to March 2024"
+ },
+ "operations-hip-2024-25": {
+  "value": 21107,
+  "text": "21,107",
+  "how": "First-time operations (Revision Flag 0) in the files from NHS England, hip, April 2024 to March 2025"
  },
  "desks-under-30-hip": {
-  "value": 45,
-  "text": "45",
-  "how": "Desks with fewer than 30 first-time hip operations in both years together"
+  "value": 26,
+  "text": "26",
+  "how": "Desks with fewer than 30 first-time hip operations in all years together"
  },
  "desks": {
-  "value": 249,
-  "text": "249",
-  "how": "Provider codes with at least one first-time operation in the four files"
+  "value": 256,
+  "text": "256",
+  "how": "Provider codes with at least one first-time operation in these files"
  },
  "regions": {
   "value": 9,
   "text": "9",
   "how": "Regions of England in which the desks lie"
  },
+ "agentic-websites": {
+  "value": 259,
+  "text": "259",
+  "how": "Our agentic websites, each with a page, a manifest and an agent of its own: the main site, the evidence desk, the recovery desk, and one desk for every provider code"
+ },
+ "web-addresses": {
+  "value": 12,
+  "text": "12",
+  "how": "Where these are served from: one web address each for the main site and the two partner desks, and one for the desks of each region"
+ },
  "desk-median": {
-  "value": 206,
-  "text": "206",
+  "value": 324,
+  "text": "324",
   "how": "Operations per desk: half of the desks have fewer, half have more"
  },
  "desk-smallest": {
@@ -65,8 +110,8 @@
   "how": "Operations at the smallest desk"
  },
  "desk-largest": {
-  "value": 3093,
-  "text": "3,093",
+  "value": 4749,
+  "text": "4,749",
   "how": "Operations at the largest desk"
  },
  "desks-north-east": {
@@ -75,8 +120,8 @@
   "how": "Desks in the region North East"
  },
  "operations-north-east": {
-  "value": 5840,
-  "text": "5,840",
+  "value": 8403,
+  "text": "8,403",
   "how": "First-time operations at the desks in the region North East"
  },
  "desks-north-west": {
@@ -85,8 +130,8 @@
   "how": "Desks in the region North West"
  },
  "operations-north-west": {
-  "value": 10736,
-  "text": "10,736",
+  "value": 16845,
+  "text": "16,845",
   "how": "First-time operations at the desks in the region North West"
  },
  "desks-yorkshire": {
@@ -95,8 +140,8 @@
   "how": "Desks in the region Yorkshire and the Humber"
  },
  "operations-yorkshire": {
-  "value": 7917,
-  "text": "7,917",
+  "value": 12848,
+  "text": "12,848",
   "how": "First-time operations at the desks in the region Yorkshire and the Humber"
  },
  "desks-east-midlands": {
@@ -105,8 +150,8 @@
   "how": "Desks in the region East Midlands"
  },
  "operations-east-midlands": {
-  "value": 7113,
-  "text": "7,113",
+  "value": 11621,
+  "text": "11,621",
   "how": "First-time operations at the desks in the region East Midlands"
  },
  "desks-west-midlands": {
@@ -115,49 +160,119 @@
   "how": "Desks in the region West Midlands"
  },
  "operations-west-midlands": {
-  "value": 10067,
-  "text": "10,067",
+  "value": 15743,
+  "text": "15,743",
   "how": "First-time operations at the desks in the region West Midlands"
  },
  "desks-east": {
-  "value": 27,
-  "text": "27",
+  "value": 28,
+  "text": "28",
   "how": "Desks in the region East of England"
  },
  "operations-east": {
-  "value": 7938,
-  "text": "7,938",
+  "value": 12947,
+  "text": "12,947",
   "how": "First-time operations at the desks in the region East of England"
  },
  "desks-london": {
-  "value": 25,
-  "text": "25",
+  "value": 27,
+  "text": "27",
   "how": "Desks in the region London"
  },
  "operations-london": {
-  "value": 6057,
-  "text": "6,057",
+  "value": 9901,
+  "text": "9,901",
   "how": "First-time operations at the desks in the region London"
  },
  "desks-south-east": {
-  "value": 49,
-  "text": "49",
+  "value": 52,
+  "text": "52",
   "how": "Desks in the region South East"
  },
  "operations-south-east": {
-  "value": 11297,
-  "text": "11,297",
+  "value": 18129,
+  "text": "18,129",
   "how": "First-time operations at the desks in the region South East"
  },
  "desks-south-west": {
-  "value": 30,
-  "text": "30",
+  "value": 31,
+  "text": "31",
   "how": "Desks in the region South West"
  },
  "operations-south-west": {
-  "value": 8471,
-  "text": "8,471",
+  "value": 14687,
+  "text": "14,687",
   "how": "First-time operations at the desks in the region South West"
+ },
+ "blanked": {
+  "value": 16021,
+  "text": "16,021",
+  "how": "First-time operations where NHS England blanks out the person's age and sex in its files, because five or fewer people of the hospital share them"
+ },
+ "blanked-share": {
+  "value": 13,
+  "text": "13 of 100",
+  "how": "First-time operations where NHS England blanks out the person's age and sex in its files, because five or fewer people of the hospital share them: of 100 people"
+ },
+ "blanked-half": {
+  "value": 51,
+  "text": "51",
+  "how": "Desks where NHS England blanks out the age and sex of more than half of the people"
+ },
+ "blanked-everybody": {
+  "value": 14,
+  "text": "14",
+  "how": "Desks where NHS England blanks out the age and sex of everybody"
+ },
+ "desks-under-30": {
+  "value": 11,
+  "text": "11",
+  "how": "Desks with 1 to 29 first-time operations in all years together"
+ },
+ "blanked-under-30": {
+  "value": 100,
+  "text": "100 of 100",
+  "how": "Of 100 people at desks with 1 to 29 of them: how many have their age and sex blanked out by NHS England"
+ },
+ "desks-30-to-99": {
+  "value": 33,
+  "text": "33",
+  "how": "Desks with 30 to 99 first-time operations in all years together"
+ },
+ "blanked-30-to-99": {
+  "value": 68,
+  "text": "68 of 100",
+  "how": "Of 100 people at desks with 30 to 99 of them: how many have their age and sex blanked out by NHS England"
+ },
+ "desks-100-to-299": {
+  "value": 70,
+  "text": "70",
+  "how": "Desks with 100 to 299 first-time operations in all years together"
+ },
+ "blanked-100-to-299": {
+  "value": 34,
+  "text": "34 of 100",
+  "how": "Of 100 people at desks with 100 to 299 of them: how many have their age and sex blanked out by NHS England"
+ },
+ "desks-300-to-999": {
+  "value": 116,
+  "text": "116",
+  "how": "Desks with 300 to 999 first-time operations in all years together"
+ },
+ "blanked-300-to-999": {
+  "value": 12,
+  "text": "12 of 100",
+  "how": "Of 100 people at desks with 300 to 999 of them: how many have their age and sex blanked out by NHS England"
+ },
+ "desks-1000-or-more": {
+  "value": 26,
+  "text": "26",
+  "how": "Desks with 1,000 or more first-time operations in all years together"
+ },
+ "blanked-1000-or-more": {
+  "value": 4,
+  "text": "4 of 100",
+  "how": "Of 100 people at desks with 1,000 or more of them: how many have their age and sex blanked out by NHS England"
  },
  "questions": {
   "value": 40,
@@ -180,13 +295,13 @@
   "how": "Questions about one joint. One operation can be counted in the table of each of them"
  },
  "cells-per-desk": {
-  "value": 6100,
-  "text": "6,100",
+  "value": 6325,
+  "text": "6,325",
   "how": "Cells in the tables of all questions together"
  },
  "cells-compared": {
-  "value": 54900,
-  "text": "54,900",
+  "value": 56925,
+  "text": "56,925",
   "how": "Cells in the tables of all questions, in every region. Each hidden sum is compared with a direct count"
  },
  "knee-kneel-everyone": {
@@ -195,13 +310,13 @@
   "how": "Of 100 people who answered \"Kneel down and get up again\", knee, how many could kneel down and get up again easily or with a little difficulty"
  },
  "knee-kneel-can": {
-  "value": 12228,
-  "text": "12,228",
+  "value": 19152,
+  "text": "19,152",
   "how": "People who could kneel down and get up again easily or with a little difficulty"
  },
  "knee-kneel-people": {
-  "value": 40324,
-  "text": "40,324",
+  "value": 64676,
+  "text": "64,676",
   "how": "People who answered \"Kneel down and get up again\", knee, after the operation"
  },
  "knee-kneel-before": {
@@ -210,18 +325,18 @@
   "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "knee-pain-everyone": {
-  "value": 60,
-  "text": "60 of 100",
+  "value": 59,
+  "text": "59 of 100",
   "how": "Of 100 people who answered \"Have little or no pain in the knee\", knee, how many had no pain or only very mild pain in the knee"
  },
  "knee-pain-can": {
-  "value": 24348,
-  "text": "24,348",
+  "value": 38483,
+  "text": "38,483",
   "how": "People who had no pain or only very mild pain in the knee"
  },
  "knee-pain-people": {
-  "value": 40340,
-  "text": "40,340",
+  "value": 64703,
+  "text": "64,703",
   "how": "People who answered \"Have little or no pain in the knee\", knee, after the operation"
  },
  "knee-pain-before": {
@@ -230,18 +345,18 @@
   "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "knee-night-everyone": {
-  "value": 63,
-  "text": "63 of 100",
+  "value": 62,
+  "text": "62 of 100",
   "how": "Of 100 people who answered \"Sleep without pain\", knee, how many had knee pain in bed on no more than one or two nights in four weeks"
  },
  "knee-night-can": {
-  "value": 25427,
-  "text": "25,427",
+  "value": 40420,
+  "text": "40,420",
   "how": "People who had knee pain in bed on no more than one or two nights in four weeks"
  },
  "knee-night-people": {
-  "value": 40353,
-  "text": "40,353",
+  "value": 64727,
+  "text": "64,727",
   "how": "People who answered \"Sleep without pain\", knee, after the operation"
  },
  "knee-night-before": {
@@ -255,13 +370,13 @@
   "how": "Of 100 people who answered \"Wash and dry myself\", knee, how many could wash and dry themselves with little or no trouble from the knee"
  },
  "knee-wash-can": {
-  "value": 35787,
-  "text": "35,787",
+  "value": 57428,
+  "text": "57,428",
   "how": "People who could wash and dry themselves with little or no trouble from the knee"
  },
  "knee-wash-people": {
-  "value": 40336,
-  "text": "40,336",
+  "value": 64694,
+  "text": "64,694",
   "how": "People who answered \"Wash and dry myself\", knee, after the operation"
  },
  "knee-wash-before": {
@@ -270,18 +385,18 @@
   "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "knee-transport-everyone": {
-  "value": 73,
-  "text": "73 of 100",
+  "value": 74,
+  "text": "74 of 100",
   "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", knee, how many could get in and out of a car or use public transport with little or no trouble from the knee"
  },
  "knee-transport-can": {
-  "value": 29640,
-  "text": "29,640",
+  "value": 47572,
+  "text": "47,572",
   "how": "People who could get in and out of a car or use public transport with little or no trouble from the knee"
  },
  "knee-transport-people": {
-  "value": 40327,
-  "text": "40,327",
+  "value": 64682,
+  "text": "64,682",
   "how": "People who answered \"Get in and out of a car, or take the bus\", knee, after the operation"
  },
  "knee-transport-before": {
@@ -295,13 +410,13 @@
   "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", knee, how many could walk for more than a quarter of an hour before the pain got bad"
  },
  "knee-walk-can": {
-  "value": 33477,
-  "text": "33,477",
+  "value": 53773,
+  "text": "53,773",
   "how": "People who could walk for more than a quarter of an hour before the pain got bad"
  },
  "knee-walk-people": {
-  "value": 40284,
-  "text": "40,284",
+  "value": 64632,
+  "text": "64,632",
   "how": "People who answered \"Walk for more than a quarter of an hour\", knee, after the operation"
  },
  "knee-walk-before": {
@@ -315,13 +430,13 @@
   "how": "Of 100 people who answered \"Stand up from a chair without it hurting\", knee, how many could stand up from a chair after a meal with little or no pain in the knee"
  },
  "knee-stand-can": {
-  "value": 32014,
-  "text": "32,014",
+  "value": 51172,
+  "text": "51,172",
   "how": "People who could stand up from a chair after a meal with little or no pain in the knee"
  },
  "knee-stand-people": {
-  "value": 40325,
-  "text": "40,325",
+  "value": 64682,
+  "text": "64,682",
   "how": "People who answered \"Stand up from a chair without it hurting\", knee, after the operation"
  },
  "knee-stand-before": {
@@ -335,13 +450,13 @@
   "how": "Of 100 people who answered \"Walk without a limp\", knee, how many did not limp because of the knee, or only sometimes or just at first"
  },
  "knee-limp-can": {
-  "value": 33058,
-  "text": "33,058",
+  "value": 53035,
+  "text": "53,035",
   "how": "People who did not limp because of the knee, or only sometimes or just at first"
  },
  "knee-limp-people": {
-  "value": 40317,
-  "text": "40,317",
+  "value": 64668,
+  "text": "64,668",
   "how": "People who answered \"Walk without a limp\", knee, after the operation"
  },
  "knee-limp-before": {
@@ -355,13 +470,13 @@
   "how": "Of 100 people who answered \"Get on with my usual work, housework included\", knee, how many could get on with their usual work and housework with little or no pain in the way"
  },
  "knee-work-can": {
-  "value": 30264,
-  "text": "30,264",
+  "value": 48455,
+  "text": "48,455",
   "how": "People who could get on with their usual work and housework with little or no pain in the way"
  },
  "knee-work-people": {
-  "value": 40325,
-  "text": "40,325",
+  "value": 64683,
+  "text": "64,683",
   "how": "People who answered \"Get on with my usual work, housework included\", knee, after the operation"
  },
  "knee-work-before": {
@@ -375,13 +490,13 @@
   "how": "Of 100 people who answered \"Trust my knee not to give way\", knee, how many never, or only now and then, felt the knee might give way"
  },
  "knee-giveway-can": {
-  "value": 34234,
-  "text": "34,234",
+  "value": 54710,
+  "text": "54,710",
   "how": "People who never, or only now and then, felt the knee might give way"
  },
  "knee-giveway-people": {
-  "value": 37887,
-  "text": "37,887",
+  "value": 60496,
+  "text": "60,496",
   "how": "People who answered \"Trust my knee not to give way\", knee, after the operation"
  },
  "knee-giveway-before": {
@@ -395,13 +510,13 @@
   "how": "Of 100 people who answered \"Do my own shopping\", knee, how many could do the household shopping on their own easily or with a little difficulty"
  },
  "knee-shop-can": {
-  "value": 31414,
-  "text": "31,414",
+  "value": 50619,
+  "text": "50,619",
   "how": "People who could do the household shopping on their own easily or with a little difficulty"
  },
  "knee-shop-people": {
-  "value": 40344,
-  "text": "40,344",
+  "value": 64704,
+  "text": "64,704",
   "how": "People who answered \"Do my own shopping\", knee, after the operation"
  },
  "knee-shop-before": {
@@ -415,13 +530,13 @@
   "how": "Of 100 people who answered \"Walk down a flight of stairs\", knee, how many could walk down a flight of stairs easily or with a little difficulty"
  },
  "knee-stairs-can": {
-  "value": 29594,
-  "text": "29,594",
+  "value": 47474,
+  "text": "47,474",
   "how": "People who could walk down a flight of stairs easily or with a little difficulty"
  },
  "knee-stairs-people": {
-  "value": 40335,
-  "text": "40,335",
+  "value": 64690,
+  "text": "64,690",
   "how": "People who answered \"Walk down a flight of stairs\", knee, after the operation"
  },
  "knee-stairs-before": {
@@ -430,33 +545,33 @@
   "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "knee-better-everyone": {
-  "value": 75,
-  "text": "75 of 100",
+  "value": 74,
+  "text": "74 of 100",
   "how": "Of 100 people who answered \"Feel much better overall\", knee, how many said their knee problems were much better than before"
  },
  "knee-better-can": {
-  "value": 25420,
-  "text": "25,420",
+  "value": 39307,
+  "text": "39,307",
   "how": "People who said their knee problems were much better than before"
  },
  "knee-better-people": {
-  "value": 34096,
-  "text": "34,096",
+  "value": 53189,
+  "text": "53,189",
   "how": "People who answered \"Feel much better overall\", knee, after the operation"
  },
  "knee-result-everyone": {
-  "value": 86,
-  "text": "86 of 100",
+  "value": 87,
+  "text": "87 of 100",
   "how": "Of 100 people who answered \"Be pleased with the result\", knee, how many called the result good, very good or excellent"
  },
  "knee-result-can": {
-  "value": 34542,
-  "text": "34,542",
+  "value": 55614,
+  "text": "55,614",
   "how": "People who called the result good, very good or excellent"
  },
  "knee-result-people": {
-  "value": 40036,
-  "text": "40,036",
+  "value": 64268,
+  "text": "64,268",
   "how": "People who answered \"Be pleased with the result\", knee, after the operation"
  },
  "knee-again-everyone": {
@@ -465,13 +580,13 @@
   "how": "Of 100 people who answered \"Needing another operation on the same knee\", knee, how many had had another operation on the same knee"
  },
  "knee-again-can": {
-  "value": 1092,
-  "text": "1,092",
+  "value": 1829,
+  "text": "1,829",
   "how": "People who had had another operation on the same knee"
  },
  "knee-again-people": {
-  "value": 40035,
-  "text": "40,035",
+  "value": 64291,
+  "text": "64,291",
   "how": "People who answered \"Needing another operation on the same knee\", knee, after the operation"
  },
  "knee-readmitted-everyone": {
@@ -480,13 +595,13 @@
   "how": "Of 100 people who answered \"Going back into hospital\", knee, how many had been back in hospital since the operation"
  },
  "knee-readmitted-can": {
-  "value": 2830,
-  "text": "2,830",
+  "value": 4539,
+  "text": "4,539",
   "how": "People who had been back in hospital since the operation"
  },
  "knee-readmitted-people": {
-  "value": 40010,
-  "text": "40,010",
+  "value": 64257,
+  "text": "64,257",
   "how": "People who answered \"Going back into hospital\", knee, after the operation"
  },
  "knee-wound-everyone": {
@@ -495,13 +610,13 @@
   "how": "Of 100 people who answered \"Trouble with the wound\", knee, how many reported problems with the wound"
  },
  "knee-wound-can": {
-  "value": 3970,
-  "text": "3,970",
+  "value": 6182,
+  "text": "6,182",
   "how": "People who reported problems with the wound"
  },
  "knee-wound-people": {
-  "value": 32986,
-  "text": "32,986",
+  "value": 51367,
+  "text": "51,367",
   "how": "People who answered \"Trouble with the wound\", knee, after the operation"
  },
  "knee-urine-everyone": {
@@ -510,13 +625,13 @@
   "how": "Of 100 people who answered \"Trouble passing water\", knee, how many reported urinary problems"
  },
  "knee-urine-can": {
-  "value": 3350,
-  "text": "3,350",
+  "value": 5237,
+  "text": "5,237",
   "how": "People who reported urinary problems"
  },
  "knee-urine-people": {
-  "value": 32619,
-  "text": "32,619",
+  "value": 50901,
+  "text": "50,901",
   "how": "People who answered \"Trouble passing water\", knee, after the operation"
  },
  "knee-bleeding-everyone": {
@@ -525,13 +640,13 @@
   "how": "Of 100 people who answered \"Bleeding\", knee, how many reported bleeding"
  },
  "knee-bleeding-can": {
-  "value": 2370,
-  "text": "2,370",
+  "value": 3702,
+  "text": "3,702",
   "how": "People who reported bleeding"
  },
  "knee-bleeding-people": {
-  "value": 32321,
-  "text": "32,321",
+  "value": 50461,
+  "text": "50,461",
   "how": "People who answered \"Bleeding\", knee, after the operation"
  },
  "knee-allergy-everyone": {
@@ -540,13 +655,13 @@
   "how": "Of 100 people who answered \"A reaction to a drug\", knee, how many reported an allergy or reaction to a drug"
  },
  "knee-allergy-can": {
-  "value": 3130,
-  "text": "3,130",
+  "value": 4878,
+  "text": "4,878",
   "how": "People who reported an allergy or reaction to a drug"
  },
  "knee-allergy-people": {
-  "value": 33175,
-  "text": "33,175",
+  "value": 51958,
+  "text": "51,958",
   "how": "People who answered \"A reaction to a drug\", knee, after the operation"
  },
  "hip-pain-everyone": {
@@ -555,14 +670,19 @@
   "how": "Of 100 people who answered \"Have little or no pain in the hip\", hip, how many had no pain or only very mild pain in the hip"
  },
  "hip-pain-can": {
-  "value": 25217,
-  "text": "25,217",
+  "value": 40718,
+  "text": "40,718",
   "how": "People who had no pain or only very mild pain in the hip"
  },
  "hip-pain-people": {
-  "value": 34604,
-  "text": "34,604",
+  "value": 55578,
+  "text": "55,578",
   "how": "People who answered \"Have little or no pain in the hip\", hip, after the operation"
+ },
+ "hip-pain-before": {
+  "value": 0,
+  "text": "0 of 100",
+  "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "hip-sudden-everyone": {
   "value": 85,
@@ -570,13 +690,13 @@
   "how": "Of 100 people who answered \"Be free of sudden sharp pains\", hip, how many had sudden sharp hip pain on no more than one or two days in four weeks"
  },
  "hip-sudden-can": {
-  "value": 27428,
-  "text": "27,428",
+  "value": 43750,
+  "text": "43,750",
   "how": "People who had sudden sharp hip pain on no more than one or two days in four weeks"
  },
  "hip-sudden-people": {
-  "value": 32086,
-  "text": "32,086",
+  "value": 51233,
+  "text": "51,233",
   "how": "People who answered \"Be free of sudden sharp pains\", hip, after the operation"
  },
  "hip-sudden-before": {
@@ -590,13 +710,13 @@
   "how": "Of 100 people who answered \"Sleep without pain\", hip, how many had hip pain in bed on no more than one or two nights in four weeks"
  },
  "hip-night-can": {
-  "value": 24738,
-  "text": "24,738",
+  "value": 39385,
+  "text": "39,385",
   "how": "People who had hip pain in bed on no more than one or two nights in four weeks"
  },
  "hip-night-people": {
-  "value": 32087,
-  "text": "32,087",
+  "value": 51233,
+  "text": "51,233",
   "how": "People who answered \"Sleep without pain\", hip, after the operation"
  },
  "hip-night-before": {
@@ -610,18 +730,18 @@
   "how": "Of 100 people who answered \"Wash and dry myself\", hip, how many could wash and dry themselves with little or no trouble from the hip"
  },
  "hip-wash-can": {
-  "value": 30820,
-  "text": "30,820",
+  "value": 49514,
+  "text": "49,514",
   "how": "People who could wash and dry themselves with little or no trouble from the hip"
  },
  "hip-wash-people": {
-  "value": 34603,
-  "text": "34,603",
+  "value": 55576,
+  "text": "55,576",
   "how": "People who answered \"Wash and dry myself\", hip, after the operation"
  },
  "hip-wash-before": {
-  "value": 32,
-  "text": "32 of 100",
+  "value": 33,
+  "text": "33 of 100",
   "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "hip-transport-everyone": {
@@ -630,13 +750,13 @@
   "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", hip, how many could get in and out of a car or use public transport with little or no trouble from the hip"
  },
  "hip-transport-can": {
-  "value": 28596,
-  "text": "28,596",
+  "value": 46070,
+  "text": "46,070",
   "how": "People who could get in and out of a car or use public transport with little or no trouble from the hip"
  },
  "hip-transport-people": {
-  "value": 34467,
-  "text": "34,467",
+  "value": 55372,
+  "text": "55,372",
   "how": "People who answered \"Get in and out of a car, or take the bus\", hip, after the operation"
  },
  "hip-transport-before": {
@@ -645,23 +765,23 @@
   "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "hip-walk-everyone": {
-  "value": 85,
-  "text": "85 of 100",
+  "value": 86,
+  "text": "86 of 100",
   "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", hip, how many could walk for more than a quarter of an hour before the pain got bad"
  },
  "hip-walk-can": {
-  "value": 29407,
-  "text": "29,407",
+  "value": 47321,
+  "text": "47,321",
   "how": "People who could walk for more than a quarter of an hour before the pain got bad"
  },
  "hip-walk-people": {
-  "value": 34420,
-  "text": "34,420",
+  "value": 55304,
+  "text": "55,304",
   "how": "People who answered \"Walk for more than a quarter of an hour\", hip, after the operation"
  },
  "hip-walk-before": {
-  "value": 30,
-  "text": "30 of 100",
+  "value": 31,
+  "text": "31 of 100",
   "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "hip-stand-everyone": {
@@ -670,18 +790,18 @@
   "how": "Of 100 people who answered \"Stand up from a chair without it hurting\", hip, how many could stand up from a chair after a meal with little or no pain in the hip"
  },
  "hip-stand-can": {
-  "value": 28291,
-  "text": "28,291",
+  "value": 45166,
+  "text": "45,166",
   "how": "People who could stand up from a chair after a meal with little or no pain in the hip"
  },
  "hip-stand-people": {
-  "value": 32065,
-  "text": "32,065",
+  "value": 51200,
+  "text": "51,200",
   "how": "People who answered \"Stand up from a chair without it hurting\", hip, after the operation"
  },
  "hip-stand-before": {
-  "value": 16,
-  "text": "16 of 100",
+  "value": 17,
+  "text": "17 of 100",
   "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "hip-limp-everyone": {
@@ -690,28 +810,28 @@
   "how": "Of 100 people who answered \"Walk without a limp\", hip, how many did not limp because of the hip, or only sometimes or just at first"
  },
  "hip-limp-can": {
-  "value": 26763,
-  "text": "26,763",
+  "value": 42804,
+  "text": "42,804",
   "how": "People who did not limp because of the hip, or only sometimes or just at first"
  },
  "hip-limp-people": {
-  "value": 32046,
-  "text": "32,046",
+  "value": 51180,
+  "text": "51,180",
   "how": "People who answered \"Walk without a limp\", hip, after the operation"
  },
  "hip-work-everyone": {
-  "value": 84,
-  "text": "84 of 100",
+  "value": 85,
+  "text": "85 of 100",
   "how": "Of 100 people who answered \"Get on with my usual work, housework included\", hip, how many could get on with their usual work and housework with little or no pain in the way"
  },
  "hip-work-can": {
-  "value": 27064,
-  "text": "27,064",
+  "value": 43247,
+  "text": "43,247",
   "how": "People who could get on with their usual work and housework with little or no pain in the way"
  },
  "hip-work-people": {
-  "value": 32046,
-  "text": "32,046",
+  "value": 51178,
+  "text": "51,178",
   "how": "People who answered \"Get on with my usual work, housework included\", hip, after the operation"
  },
  "hip-work-before": {
@@ -725,18 +845,18 @@
   "how": "Of 100 people who answered \"Put on my own socks or tights\", hip, how many could put on their own socks, stockings or tights easily or with a little difficulty"
  },
  "hip-socks-can": {
-  "value": 25302,
-  "text": "25,302",
+  "value": 40616,
+  "text": "40,616",
   "how": "People who could put on their own socks, stockings or tights easily or with a little difficulty"
  },
  "hip-socks-people": {
-  "value": 34474,
-  "text": "34,474",
+  "value": 55383,
+  "text": "55,383",
   "how": "People who answered \"Put on my own socks or tights\", hip, after the operation"
  },
  "hip-socks-before": {
-  "value": 14,
-  "text": "14 of 100",
+  "value": 15,
+  "text": "15 of 100",
   "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "hip-shop-everyone": {
@@ -745,13 +865,13 @@
   "how": "Of 100 people who answered \"Do my own shopping\", hip, how many could do the household shopping on their own easily or with a little difficulty"
  },
  "hip-shop-can": {
-  "value": 27213,
-  "text": "27,213",
+  "value": 43959,
+  "text": "43,959",
   "how": "People who could do the household shopping on their own easily or with a little difficulty"
  },
  "hip-shop-people": {
-  "value": 34458,
-  "text": "34,458",
+  "value": 55358,
+  "text": "55,358",
   "how": "People who answered \"Do my own shopping\", hip, after the operation"
  },
  "hip-shop-before": {
@@ -765,33 +885,33 @@
   "how": "Of 100 people who answered \"Climb a flight of stairs\", hip, how many could climb a flight of stairs easily or with a little difficulty"
  },
  "hip-stairs-can": {
-  "value": 27581,
-  "text": "27,581",
+  "value": 44429,
+  "text": "44,429",
   "how": "People who could climb a flight of stairs easily or with a little difficulty"
  },
  "hip-stairs-people": {
-  "value": 34450,
-  "text": "34,450",
+  "value": 55346,
+  "text": "55,346",
   "how": "People who answered \"Climb a flight of stairs\", hip, after the operation"
  },
  "hip-stairs-before": {
-  "value": 20,
-  "text": "20 of 100",
+  "value": 21,
+  "text": "21 of 100",
   "how": "Of 100 of these same people, how many could do it before the operation"
  },
  "hip-better-everyone": {
-  "value": 87,
-  "text": "87 of 100",
+  "value": 86,
+  "text": "86 of 100",
   "how": "Of 100 people who answered \"Feel much better overall\", hip, how many said their hip problems were much better than before"
  },
  "hip-better-can": {
-  "value": 25197,
-  "text": "25,197",
+  "value": 39623,
+  "text": "39,623",
   "how": "People who said their hip problems were much better than before"
  },
  "hip-better-people": {
-  "value": 29119,
-  "text": "29,119",
+  "value": 45947,
+  "text": "45,947",
   "how": "People who answered \"Feel much better overall\", hip, after the operation"
  },
  "hip-result-everyone": {
@@ -800,13 +920,13 @@
   "how": "Of 100 people who answered \"Be pleased with the result\", hip, how many called the result good, very good or excellent"
  },
  "hip-result-can": {
-  "value": 31749,
-  "text": "31,749",
+  "value": 51124,
+  "text": "51,124",
   "how": "People who called the result good, very good or excellent"
  },
  "hip-result-people": {
-  "value": 34166,
-  "text": "34,166",
+  "value": 54954,
+  "text": "54,954",
   "how": "People who answered \"Be pleased with the result\", hip, after the operation"
  },
  "hip-again-everyone": {
@@ -815,13 +935,13 @@
   "how": "Of 100 people who answered \"Needing another operation on the same hip\", hip, how many had had another operation on the same hip"
  },
  "hip-again-can": {
-  "value": 627,
-  "text": "627",
+  "value": 1018,
+  "text": "1,018",
   "how": "People who had had another operation on the same hip"
  },
  "hip-again-people": {
-  "value": 34163,
-  "text": "34,163",
+  "value": 54981,
+  "text": "54,981",
   "how": "People who answered \"Needing another operation on the same hip\", hip, after the operation"
  },
  "hip-readmitted-everyone": {
@@ -830,13 +950,13 @@
   "how": "Of 100 people who answered \"Going back into hospital\", hip, how many had been back in hospital since the operation"
  },
  "hip-readmitted-can": {
-  "value": 1945,
-  "text": "1,945",
+  "value": 3111,
+  "text": "3,111",
   "how": "People who had been back in hospital since the operation"
  },
  "hip-readmitted-people": {
-  "value": 34140,
-  "text": "34,140",
+  "value": 54942,
+  "text": "54,942",
   "how": "People who answered \"Going back into hospital\", hip, after the operation"
  },
  "hip-wound-everyone": {
@@ -845,13 +965,13 @@
   "how": "Of 100 people who answered \"Trouble with the wound\", hip, how many reported problems with the wound"
  },
  "hip-wound-can": {
-  "value": 2303,
-  "text": "2,303",
+  "value": 3734,
+  "text": "3,734",
   "how": "People who reported problems with the wound"
  },
  "hip-wound-people": {
-  "value": 28702,
-  "text": "28,702",
+  "value": 44936,
+  "text": "44,936",
   "how": "People who answered \"Trouble with the wound\", hip, after the operation"
  },
  "hip-urine-everyone": {
@@ -860,13 +980,13 @@
   "how": "Of 100 people who answered \"Trouble passing water\", hip, how many reported urinary problems"
  },
  "hip-urine-can": {
-  "value": 3285,
-  "text": "3,285",
+  "value": 5166,
+  "text": "5,166",
   "how": "People who reported urinary problems"
  },
  "hip-urine-people": {
-  "value": 28782,
-  "text": "28,782",
+  "value": 45010,
+  "text": "45,010",
   "how": "People who answered \"Trouble passing water\", hip, after the operation"
  },
  "hip-bleeding-everyone": {
@@ -875,63 +995,63 @@
   "how": "Of 100 people who answered \"Bleeding\", hip, how many reported bleeding"
  },
  "hip-bleeding-can": {
-  "value": 1010,
-  "text": "1,010",
+  "value": 1594,
+  "text": "1,594",
   "how": "People who reported bleeding"
  },
  "hip-bleeding-people": {
-  "value": 28336,
-  "text": "28,336",
+  "value": 44339,
+  "text": "44,339",
   "how": "People who answered \"Bleeding\", hip, after the operation"
  },
  "hip-allergy-everyone": {
-  "value": 8,
-  "text": "8 of 100",
+  "value": 9,
+  "text": "9 of 100",
   "how": "Of 100 people who answered \"A reaction to a drug\", hip, how many reported an allergy or reaction to a drug"
  },
  "hip-allergy-can": {
-  "value": 2452,
-  "text": "2,452",
+  "value": 3969,
+  "text": "3,969",
   "how": "People who reported an allergy or reaction to a drug"
  },
  "hip-allergy-people": {
-  "value": 28974,
-  "text": "28,974",
+  "value": 45747,
+  "text": "45,747",
   "how": "People who answered \"A reaction to a drug\", hip, after the operation"
  },
  "example": {
-  "value": 13,
-  "text": "13 of 100",
+  "value": 12,
+  "text": "12 of 100",
   "how": "Of 100 women with a disability who could not kneel before the operation, how many could kneel easily or with a little difficulty afterwards"
  },
  "example-can": {
-  "value": 865,
-  "text": "865",
+  "value": 1258,
+  "text": "1,258",
   "how": "How many of these women with a disability who could not kneel before the operation could kneel afterwards"
  },
  "example-people": {
-  "value": 6457,
-  "text": "6,457",
+  "value": 10068,
+  "text": "10,068",
   "how": "How many women with a disability who could not kneel before the operation answered"
  },
  "example-low": {
-  "value": 12,
-  "text": "12",
+  "value": 11,
+  "text": "11",
   "how": "Lower end of the 95% interval (Wilson) for the example, rounded down"
  },
  "example-high": {
-  "value": 15,
-  "text": "15",
+  "value": 14,
+  "text": "14",
   "how": "Upper end of the 95% interval (Wilson) for the example, rounded up"
  },
  "example-could-not-kneel": {
-  "value": 16933,
-  "text": "16,933",
+  "value": 26955,
+  "text": "26,955",
   "how": "People who could not kneel before the operation"
  },
  "example-with-disability": {
-  "value": 9832,
-  "text": "9,832",
+  "value": 15359,
+  "text": "15,359",
   "how": "Those of them who also consider themselves to have a disability"
  },
  "typical-group-hospital": {
@@ -995,23 +1115,23 @@
   "how": "Cells in the table for kneeling: 6 answers before, 3 for disability, 3 for sex, 5 answers after"
  },
  "bytes-question": {
-  "value": 134460,
-  "text": "134 KB",
+  "value": 138240,
+  "text": "138 KB",
   "how": "What the page fetches to count kneeling: the nine bundles, two bytes for each cell of each desk"
  },
  "files-published": {
-  "value": 11196,
-  "text": "11,196",
+  "value": 11490,
+  "text": "11,490",
   "how": "Files that all desks and regions publish, without their web pages"
  },
  "bytes-published": {
-  "value": 8976064,
-  "text": "9.0 MB",
+  "value": 9491496,
+  "text": "9.5 MB",
   "how": "Size of these files together"
  },
  "bytes-desk": {
-  "value": 19182,
-  "text": "19 KB",
+  "value": 19649,
+  "text": "20 KB",
   "how": "What one desk publishes: 42 files"
  },
  "noise-5-guess": {
@@ -1035,53 +1155,53 @@
   "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition"
  },
  "noise-5-off-30-to-99": {
-  "value": 17.5,
-  "text": "17.5",
+  "value": 17.9,
+  "text": "17.9",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: the middle case"
  },
  "noise-5-off-most-30-to-99": {
-  "value": 50.8,
-  "text": "50.8",
+  "value": 54.3,
+  "text": "54.3",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: 95 of 100 cases are at most this far off"
  },
  "noise-5-off-100-to-299": {
-  "value": 6.9,
-  "text": "6.9",
+  "value": 6,
+  "text": "6",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: the middle case"
  },
  "noise-5-off-most-100-to-299": {
-  "value": 31.9,
-  "text": "31.9",
+  "value": 23.8,
+  "text": "23.8",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: 95 of 100 cases are at most this far off"
  },
  "noise-5-off-300-to-999": {
-  "value": 3.1,
-  "text": "3.1",
+  "value": 2.5,
+  "text": "2.5",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: the middle case"
  },
  "noise-5-off-most-300-to-999": {
-  "value": 10.6,
-  "text": "10.6",
+  "value": 12,
+  "text": "12",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: 95 of 100 cases are at most this far off"
  },
  "noise-5-off-1000-to-2999": {
-  "value": 0.9,
-  "text": "0.9",
+  "value": 1,
+  "text": "1",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 1000 to 2999 people: the middle case"
  },
  "noise-5-off-most-1000-to-2999": {
-  "value": 3.5,
-  "text": "3.5",
+  "value": 3.7,
+  "text": "3.7",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 1000 to 2999 people: 95 of 100 cases are at most this far off"
  },
  "noise-5-off-3000-or-more": {
-  "value": 0.3,
-  "text": "0.3",
+  "value": 0.2,
+  "text": "0.2",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: the middle case"
  },
  "noise-5-off-most-3000-or-more": {
-  "value": 1.4,
-  "text": "1.4",
+  "value": 1.1,
+  "text": "1.1",
   "how": "How far noise of 5 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: 95 of 100 cases are at most this far off"
  },
  "noise-10-guess": {
@@ -1105,33 +1225,33 @@
   "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition"
  },
  "noise-10-off-30-to-99": {
-  "value": 28.9,
-  "text": "28.9",
+  "value": 25.1,
+  "text": "25.1",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: the middle case"
  },
  "noise-10-off-most-30-to-99": {
-  "value": 60.1,
-  "text": "60.1",
+  "value": 54.3,
+  "text": "54.3",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: 95 of 100 cases are at most this far off"
  },
  "noise-10-off-100-to-299": {
-  "value": 13.9,
-  "text": "13.9",
+  "value": 15.8,
+  "text": "15.8",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: the middle case"
  },
  "noise-10-off-most-100-to-299": {
-  "value": 45.5,
-  "text": "45.5",
+  "value": 41,
+  "text": "41",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: 95 of 100 cases are at most this far off"
  },
  "noise-10-off-300-to-999": {
-  "value": 5.1,
-  "text": "5.1",
+  "value": 4.7,
+  "text": "4.7",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: the middle case"
  },
  "noise-10-off-most-300-to-999": {
-  "value": 21,
-  "text": "21",
+  "value": 21.6,
+  "text": "21.6",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: 95 of 100 cases are at most this far off"
  },
  "noise-10-off-1000-to-2999": {
@@ -1140,18 +1260,18 @@
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 1000 to 2999 people: the middle case"
  },
  "noise-10-off-most-1000-to-2999": {
-  "value": 7.2,
-  "text": "7.2",
+  "value": 7,
+  "text": "7",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 1000 to 2999 people: 95 of 100 cases are at most this far off"
  },
  "noise-10-off-3000-or-more": {
-  "value": 0.6,
-  "text": "0.6",
+  "value": 0.5,
+  "text": "0.5",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: the middle case"
  },
  "noise-10-off-most-3000-or-more": {
-  "value": 2.5,
-  "text": "2.5",
+  "value": 2.1,
+  "text": "2.1",
   "how": "How far noise of 10 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: 95 of 100 cases are at most this far off"
  },
  "noise-20-guess": {
@@ -1175,53 +1295,53 @@
   "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition"
  },
  "noise-20-off-30-to-99": {
-  "value": 38.2,
-  "text": "38.2",
+  "value": 39.9,
+  "text": "39.9",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: the middle case"
  },
  "noise-20-off-most-30-to-99": {
-  "value": 64.3,
-  "text": "64.3",
+  "value": 77.1,
+  "text": "77.1",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 30 to 99 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-100-to-299": {
-  "value": 21.7,
-  "text": "21.7",
+  "value": 25.7,
+  "text": "25.7",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: the middle case"
  },
  "noise-20-off-most-100-to-299": {
-  "value": 55.8,
-  "text": "55.8",
+  "value": 50.9,
+  "text": "50.9",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 100 to 299 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-300-to-999": {
-  "value": 9.3,
-  "text": "9.3",
+  "value": 9.1,
+  "text": "9.1",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: the middle case"
  },
  "noise-20-off-most-300-to-999": {
-  "value": 32.4,
-  "text": "32.4",
+  "value": 29.7,
+  "text": "29.7",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 300 to 999 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-1000-to-2999": {
-  "value": 3.3,
-  "text": "3.3",
+  "value": 3.6,
+  "text": "3.6",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 1000 to 2999 people: the middle case"
  },
  "noise-20-off-most-1000-to-2999": {
-  "value": 14.8,
-  "text": "14.8",
+  "value": 13.8,
+  "text": "13.8",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 1000 to 2999 people: 95 of 100 cases are at most this far off"
  },
  "noise-20-off-3000-or-more": {
-  "value": 1.3,
-  "text": "1.3",
+  "value": 1,
+  "text": "1",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: the middle case"
  },
  "noise-20-off-most-3000-or-more": {
-  "value": 5.2,
-  "text": "5.2",
+  "value": 4.2,
+  "text": "4.2",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: 95 of 100 cases are at most this far off"
  }
 }

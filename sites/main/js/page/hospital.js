@@ -8,7 +8,7 @@ import { nearMisses } from "./spelling.js";
 
 const MOST = 6;
 
-/** A search box for the 249 hospitals that forgives typing mistakes. `onPick` gets the one chosen. */
+/** A search box for the hospitals that forgives typing mistakes. `onPick` gets the one chosen. */
 function hospitalSearch(page, { id, onPick }) {
   const box = el("input", { type: "search", id, autocomplete: "off", spellcheck: "false" });
   const found = el("div", { class: "choices names", role: "group", "aria-label": "Hospitals" });

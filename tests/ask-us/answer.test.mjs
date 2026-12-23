@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
+import { PERIOD } from "../../shared/count/say.js";
 import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, World } from "../count/world.mjs";
 import { isCoreOf, judge, seen } from "./judge.mjs";
@@ -41,7 +42,7 @@ test("every reply names its limits, its source and a link without a word about t
   for (const { say, uncounted } of QUESTIONS) {
     const text = await ask(say);
     if (!uncounted) assert.match(text, /This is what happened to others after a first operation, not a forecast and not advice\./);
-    assert.match(text, /Source: \[A Hundred Like You\]\(http:\/\/main\.test\/(?:#(?:hip|knee)-[a-z]+)?\), counted from NHS England patient questionnaires for operations from April 2022 to March 2024\.$/, say);
+    assert.match(text, new RegExp(`Source: \\[A Hundred Like You\\]\\(http://main\\.test/(?:#(?:hip|knee)-[a-z]+)?\\), counted from NHS England patient questionnaires for operations ${PERIOD}\\.$`), say);
   }
 });
 

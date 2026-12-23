@@ -1,12 +1,13 @@
-// Serves all twelve sites at once from dist/local, each at its own address from origins.json, the
+// Serves all our agentic websites from dist/local, at the twelve web addresses in origins.json, the
 // way the real host does: with the headers from _headers, addresses without .html, and 404.html.
 //
-//   node tools/serve.mjs              all sites
-//   node tools/serve.mjs main london  only the sites whose names contain one of these words
+//   node tools/serve.mjs              all of them
+//   node tools/serve.mjs main london  only the web addresses whose names contain one of these words
 
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
+import { sayWebsites } from "./agentic.mjs";
 import { inRoot, isStarted } from "./files.mjs";
 import { headersFor, parseHeaders } from "./headers.mjs";
 import { originsOf, sitesOf } from "./origins.mjs";
@@ -103,8 +104,8 @@ async function readInside(folder, wanted) {
 
 if (isStarted(import.meta)) {
   const words = process.argv.slice(2);
-  const sites = Object.entries(sitesOf(originsOf("local"))).filter(([name]) => words.length === 0 || words.some((word) => name.includes(word)));
-  for (const [name, origin] of sites) {
+  const chosen = Object.entries(sitesOf(originsOf("local"))).filter(([name]) => words.length === 0 || words.some((word) => name.includes(word)));
+  for (const [name, origin] of chosen) {
     try {
       await serveSite(inRoot("dist", "local", name), Number(new URL(origin).port));
       console.log(`${name.padEnd(22)} ${origin}`);
@@ -113,5 +114,5 @@ if (isStarted(import.meta)) {
       process.exitCode = 1;
     }
   }
-  console.log("Press Ctrl+C to stop.");
+  console.log(`\n${await sayWebsites(inRoot("dist", "local"), chosen.map(([name]) => name))}. Press Ctrl+C to stop.`);
 }

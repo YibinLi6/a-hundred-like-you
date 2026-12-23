@@ -38,7 +38,7 @@ export async function readPrivate(folder = inRoot(".private")) {
  * Looks through a folder that is about to be published.
  *
  * :param secrets, files: what readPrivate returned
- * :param addresses: our own sites. Any other address on the same host is a mistake.
+ * :param addresses: our own web addresses. Any other one on the same host is a mistake.
  * :return: a list of sentences, empty when everything is clean
  */
 export async function leftoversIn(folder, { secrets, files }, addresses) {

@@ -5,31 +5,45 @@ import { test } from "node:test";
 import { deskList } from "../../tools/desk-names.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { readPrivate } from "../../tools/leftovers.mjs";
+import { firstOperations, peopleAt } from "../../tools/records.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
+import { NEEDS_DATA } from "../count/world.mjs";
 
 const desks = await readJson(inRoot("data", "desks.json"));
 
 test("names get the spelling people know, and two hospitals of one name are told apart", () => {
   const place = { region: "East Midlands", latitude: 53, longitude: -1 };
+  const people = new Map([["X1", { people: 3, blanked: 1 }], ["X2", { people: 6, blanked: 6 }], ["X3", { people: 900, blanked: 12 }]]);
   const named = deskList({
     X1: { name: "THE QUEEN'S HOSPITAL OF ST. MARY & JOHN NHS TRUST", town: "ST. LEONARDS-ON-SEA", ...place },
     X3: { name: "SPIRE - NORTH CLINIC", town: "YORK", ...place },
     X2: { name: "SPIRE - NORTH CLINIC", town: "NEWCASTLE UNDER LYME", ...place, note: "Moved." },
-  });
-  assert.deepEqual(named.map(({ code, name, town, region, note }) => [code, name, town, region, note]), [
-    ["X1", "The Queen's Hospital of St Mary and John NHS Trust", "St Leonards-on-Sea", "east-midlands", undefined],
-    ["X2", "Spire, North Clinic, Newcastle-under-Lyme", "Newcastle-under-Lyme", "east-midlands", "Moved."],
-    ["X3", "Spire, North Clinic, York", "York", "east-midlands", undefined],
+  }, people);
+  assert.deepEqual(named.map(({ code, name, town, region, blanked, note }) => [code, name, town, region, blanked, note]), [
+    ["X1", "The Queen's Hospital of St Mary and John NHS Trust", "St Leonards-on-Sea", "east-midlands", 33, undefined],
+    ["X2", "Spire, North Clinic, Newcastle-under-Lyme", "Newcastle-under-Lyme", "east-midlands", 100, "Moved."],
+    ["X3", "Spire, North Clinic, York", "York", "east-midlands", 1, undefined],
   ]);
 });
 
-test("the list is what the rules make of the register", async () => {
-  assert.deepEqual(deskList(await readJson(inRoot("data", "hospitals.json"))), desks, 'run "node tools/desk-names.mjs"');
+test("the list is what the rules make of the register and of the records", { skip: NEEDS_DATA }, async () => {
+  const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
+  const people = peopleAt(catalogue, await firstOperations(catalogue));
+  assert.deepEqual(deskList(await readJson(inRoot("data", "hospitals.json")), people), desks, 'run "node tools/desk-names.mjs"');
+  // Counted before in Python, from the same files.
+  assert.deepEqual([people.get("RRJ"), people.get("RVJ")], [{ people: 4749, blanked: 59 }, { people: 24, blanked: 24 }]);
+  assert.ok(desks.every(({ blanked }) => blanked >= 1 && blanked <= 100));
 });
 
-test("249 desks, each with a code and a name of its own", () => {
-  assert.equal(desks.length, 249);
-  for (const key of ["code", "name"]) assert.equal(new Set(desks.map((desk) => desk[key].toLowerCase())).size, 249, key);
+test("every desk has a code and a name of its own", () => {
+  for (const key of ["code", "name"]) assert.equal(new Set(desks.map((desk) => desk[key].toLowerCase())).size, desks.length, key);
+});
+
+test("two desks whose hospitals are one organisation by now say so, each about the other", () => {
+  const desk = (code) => desks.find((one) => one.code === code);
+  for (const [gone, now] of [["RVY", "RBN"], ["RVJ", "RA7"]]) {
+    assert.ok(desk(gone).note.includes(desk(now).name) && desk(now).note.includes(desk(gone).name), `${gone} and ${now}`);
+  }
 });
 
 test("every desk has a proper name, a town, a region and a place in England", () => {

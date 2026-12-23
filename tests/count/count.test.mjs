@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { before, beforeEach, test } from "node:test";
 import { Count } from "../../shared/count/count.js";
 import { sayAnswer, sayOwn } from "../../shared/count/say.js";
+import { inRoot, readJson } from "../../tools/files.mjs";
 import { NEEDS_DATA, World } from "./world.mjs";
 
 const skip = NEEDS_DATA;
@@ -21,17 +22,19 @@ const replacing = (from, to) => (bytes) => {
   return new TextEncoder().encode(text.replace(from, to));
 };
 
-/** Counted with other tools straight from the four files, before this code existed. */
+/** Counted with other tools, straight from the files of NHS England. */
 const KNOWN = [
-  [KNEEL, {}, 12228, 40324, [11580, 7134, 9382, 8772, 3456]],
-  [KNEEL, { now: "0" }, 3044, 16933],
-  [KNEEL, { now: "0", disability: "yes" }, 1445, 9832],
-  [KNEEL, ALL, 865, 6457, [3692, 1064, 836, 598, 267]],
-  ["hip-shop", { now: "0", disability: "yes", conditions: "2+" }, 839, 2160],
-  ["hip-socks", { now: "1", disability: "no", conditions: "0" }, 2171, 2626],
-  ["knee-giveway", {}, 34234, 37887],
-  ["knee-again", {}, 1092, 40035],
+  [KNEEL, {}, 19152, 64676, [18731, 11294, 15499, 13831, 5321]],
+  [KNEEL, { now: "0" }, 4728, 26955],
+  [KNEEL, { now: "0", disability: "yes" }, 2130, 15359],
+  [KNEEL, ALL, 1258, 10068, [5809, 1676, 1325, 881, 377]],
+  ["hip-shop", { now: "0", disability: "yes", conditions: "2+" }, 1325, 3408],
+  ["hip-socks", { now: "1", disability: "no", conditions: "0" }, 3526, 4293],
+  ["knee-giveway", {}, 54710, 60496],
+  ["knee-again", {}, 1829, 64291],
 ];
+const PEOPLE = KNOWN[0][3];
+const DESKS = (await readJson(inRoot("data", "desks.json"))).length;
 
 test("known answers come out exactly", { skip }, async () => {
   const count = await open();
@@ -72,10 +75,10 @@ test("every region is reported once, with the people who answered there", { skip
   const table = await count.table(KNEEL, { onRegion: (region) => heard.push(region) });
   assert.equal(heard.length, 9);
   assert.ok(heard.every((region) => region.ok && region.people > 0 && !("counts" in region)));
-  assert.equal(heard.reduce((sum, { people }) => sum + people, 0), 40324);
-  assert.equal(heard.reduce((sum, { desks }) => sum + desks, 0), 249);
+  assert.equal(heard.reduce((sum, { people }) => sum + people, 0), PEOPLE);
+  assert.equal(heard.reduce((sum, { desks }) => sum + desks, 0), DESKS);
   assert.equal(table.regions.length, 9);
-  assert.equal(table.counts.reduce((sum, people) => sum + people, 0), 40324);
+  assert.equal(table.counts.reduce((sum, people) => sum + people, 0), PEOPLE);
 });
 
 /** What must hold whenever exactly one region is out. */
@@ -85,7 +88,7 @@ async function withoutOne(count, region) {
   const answer = count.answer(KNEEL, ALL);
   assert.deepEqual(answer.regions.leftOut.map(({ id }) => id), [region]);
   assert.equal(answer.regions.answered, 8);
-  assert.ok(answer.everyone.people > 30000 && answer.everyone.people < 40324);
+  assert.ok(answer.everyone.people > PEOPLE / 2 && answer.everyone.people < PEOPLE);
   assert.equal(heard.filter(({ ok }) => ok).length, 8);
   assert.equal(table.counts.reduce((sum, people) => sum + people, 0), answer.everyone.people);
   const said = sayAnswer(count.catalogue.questions[0], answer);
@@ -163,7 +166,7 @@ test("asking again tries only the regions that were missing", { skip }, async ()
   world.repair();
   await count.table(KNEEL);
   assert.deepEqual(world.asked, [bundle("east-midlands")]);
-  assert.equal(count.answer(KNEEL, {}).everyone.people, 40324);
+  assert.equal(count.answer(KNEEL, {}).everyone.people, PEOPLE);
 });
 
 test("when no region can be reached, that is said and nothing breaks", { skip }, async () => {
@@ -197,14 +200,14 @@ test("the spread of a trait: who else started there", { skip }, async () => {
   await count.table(KNEEL);
   const { people, bins } = count.spread(KNEEL, "now");
   assert.deepEqual(bins.map(({ value }) => value), ["0", "1", "2", "3", "4"]);
-  assert.deepEqual([bins[0].people, bins[0].of100], [16933, 42]);
+  assert.deepEqual([bins[0].people, bins[0].of100], [26955, 42]);
   assert.equal(people, bins.reduce((sum, bin) => sum + bin.people, 0));
 });
 
-test("all 249 desks are listed with their addresses", { skip }, async () => {
+test("all desks are listed with their addresses", { skip }, async () => {
   const count = await open();
   const desks = await count.desks();
-  assert.equal(desks.length, 249);
+  assert.equal(desks.length, DESKS);
   assert.equal(desks.find(({ code }) => code === "RRJ").url, "http://west-midlands.test/rrj/");
   assert.ok(desks.find(({ code }) => code === "B3W").note);
 });
@@ -214,7 +217,7 @@ test("a list of hospitals that was changed is refused, and a later call tries ag
   world.break("http://main.test/desks.json", replacing("Kettering", "Ketterin"));
   await assert.rejects(count.desks(), /The list of hospitals can't be loaded/);
   world.repair();
-  assert.equal((await count.desks()).length, 249);
+  assert.equal((await count.desks()).length, DESKS);
 });
 
 test("one hospital's own figure, checked down to its signature", { skip }, async () => {
@@ -249,7 +252,7 @@ test("a hospital with too few answers says so, and one whose answers are not use
   const few = told.filter(({ ok, figure, leftOut }) => ok && !figure && !leftOut);
   assert.ok(few.length > 0 && few.every((own) => /^Fewer than 30 people/.test(sayOwn(question, own).aloud)));
   const leftOut = told.filter((own) => own.leftOut);
-  assert.ok(leftOut.length > 0 && leftOut.every(({ code }) => code.startsWith("NVC")));
+  assert.ok(leftOut.length > 0 && leftOut.every(({ code }) => question.leaveOut.some((start) => code.startsWith(start))));
   assert.match(sayOwn(question, leftOut[0]).aloud, /are not used/);
   await assert.rejects(count.own("XYZ", KNEEL), /There is no desk with the code "XYZ"/);
 });

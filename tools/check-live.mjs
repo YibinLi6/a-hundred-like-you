@@ -1,4 +1,4 @@
-// Compares the sites online with the ones we built: the same files, and the headers we asked for.
+// Compares what is online with what we built: the same files, and the headers we asked for.
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -13,8 +13,8 @@ const SAMPLE = 10;
 
 /**
  * :param sites: { name: origin }
- * :param out: the folder with one folder for each site
- * :param patience: how long to wait for a site to appear, in milliseconds. A new address takes a while.
+ * :param out: the folder with one folder for each of them
+ * :param patience: how long to wait for a web address to answer, in milliseconds. A new one takes a while.
  * :return: { checked, problems }, the number of files looked at and a list of sentences
  */
 export async function checkLive(sites, out, { patience = 0 } = {}) {

@@ -1,7 +1,8 @@
 {
   "publisher": "NHS England, Patient Reported Outcome Measures (PROMs) in England",
   "licence": "Open Government Licence v3.0",
-  "releasePage": "https://digital.nhs.uk/data-and-information/publications/statistical/patient-reported-outcome-measures-proms/final-2023-24-data",
+  "releasePage": "https://digital.nhs.uk/data-and-information/publications/statistical/patient-reported-outcome-measures-proms/final-2024-25-data",
+  "published": "2026-04-02",
   "files": [
     {
       "file": "hip2223.csv", "joint": "hip", "year": "2022-23",
@@ -22,6 +23,16 @@
       "file": "knee2324.csv", "joint": "knee", "year": "2023-24",
       "url": "https://files.digital.nhs.uk/9B/B9F725/Knee%20Replacement%20Provider%202324%20upload.csv",
       "sha256": "f0197f5c4153f66cb2ef460f60a9211017bfc31510024a0e82a528a07a3a177f"
+    },
+    {
+      "file": "hip2425.csv", "joint": "hip", "year": "2024-25",
+      "url": "https://files.digital.nhs.uk/C8/A0517C/Hip%20Replacement%20Provider%202425.csv",
+      "sha256": "caad2a3e6c8dfe0f7a39b5b0e98bd794b53adc8f7bcbb2f06fa227d546d3ad7a"
+    },
+    {
+      "file": "knee2425.csv", "joint": "knee", "year": "2024-25",
+      "url": "https://files.digital.nhs.uk/B6/2A97EF/Knee%20Replacement%20Provider%202425.csv",
+      "sha256": "47bf3ff27bf872c2a83f948b00f023228e77be4d28dbdbca24c0d19f1849a635"
     }
   ]
 }

@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { before, test } from "node:test";
 import { buildDesks } from "../../tools/build-desks.mjs";
+import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 import { NEEDS_DATA } from "./world.mjs";
 
@@ -22,7 +23,7 @@ before(async () => {
   regions = REGIONS.map(({ id }) => {
     const { desks, bundles } = JSON.parse(read(id, "region.json"));
     const files = Object.keys(bundles).map((question) => read(id, "bundles", `${question}.bin`));
-    // All 40 tables of one desk in a row: 6,100 numbers.
+    // All 40 tables of one desk in a row: 6,325 numbers.
     return { id, desks: desks.map((_, i) => files.flatMap((file) => numbersIn(file.subarray((file.length / desks.length) * i, (file.length / desks.length) * (i + 1))))) };
   });
 });
@@ -69,9 +70,9 @@ function looksRandom(t, what, results) {
   assert.ok(Math.abs(spread - 1) < FAR / Math.sqrt(2 * results.length), `${what}: as spread out as chance makes them`);
 }
 
-test("each of the 249 desks looks random on its own", { skip: NEEDS_DATA }, (t) => {
+test("each desk looks random on its own", { skip: NEEDS_DATA }, async (t) => {
   const tables = regions.flatMap(({ desks }) => desks);
-  assert.equal(tables.length, 249);
+  assert.equal(tables.length, (await readJson(inRoot("data", "desks.json"))).length);
   looksRandom(t, "bytes used evenly", tables.map(unevenness));
   looksRandom(t, "a number and the next", tables.map(linkToNext));
 });

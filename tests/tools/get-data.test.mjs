@@ -54,12 +54,15 @@ test("anything else than the exact file is refused, and the others still come", 
 });
 
 test("the list names each file with its source and its hash", async () => {
-  const { files, publisher, licence } = await readJson(inRoot("tools", "sources.json"));
-  assert.equal(files.length, 4);
+  const { files, publisher, licence, releasePage, published } = await readJson(inRoot("tools", "sources.json"));
+  const years = new Set(files.map(({ year }) => year));
+  assert.deepEqual(files.map(({ joint, year }) => `${joint} ${year}`).sort(), ["hip", "knee"].flatMap((joint) => [...years].sort().map((year) => `${joint} ${year}`)), "both joints for every year");
   for (const { url, sha256: hash, joint, year } of files) {
     assert.match(url, /^https:\/\/files\.digital\.nhs\.uk\//);
     assert.match(hash, /^[0-9a-f]{64}$/);
     assert.ok(["knee", "hip"].includes(joint) && /^20\d\d-\d\d$/.test(year));
   }
   assert.ok(publisher && licence);
+  const [newest] = [...years].sort().reverse();
+  assert.ok(releasePage.includes(newest) && published > `20${newest.slice(5)}-04`, "the page and the day are those of the newest files");
 });
