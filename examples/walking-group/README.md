@@ -61,9 +61,9 @@ node examples/walking-group/build.mjs --ask https://a-hundred.like-you.workers.d
 - **The card.** Before anything is sent, a card names A Hundred Like You and shows the first 140
   characters of the request. "Allow" sends it once. "Always allow" also skips the card for every
   network on that host, until you load the page again. "Decline" sends nothing.
-- **What a request contains:** the visitor's own message. The figure depends on what it says about the
-  person. The assistant is told to send no emails, phone numbers or booking codes, but nothing filters
-  them out. So read the card.
+- **What a request contains:** a short form. It has the joint, the question, how things are now, woman or
+  man, and whether the person has a disability. The assistant is told to send no names, ages, illnesses,
+  places or dates. A model can still get that wrong, and nothing filters it. So read the card.
 - **Where it runs.** The partner's agent runs in this browser, with the visitor's own AI. It can use one
   action of A Hundred Like You. That runs in the browser, too, and changes nothing. It fetches public
   tables, and no word of the request goes with that.

@@ -25,7 +25,7 @@ before(async () => {
   ask = async (...request) => inFull(await answer(...request));
 });
 
-const open = () => Count.open({ base: SITE, fetch: world.fetch, patience: 500 });
+const open = () => Count.open({ base: SITE, fetch: world.fetch });
 const when = { skip: NEEDS_DATA };
 
 for (const question of QUESTIONS) {

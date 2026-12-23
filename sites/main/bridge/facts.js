@@ -16,8 +16,8 @@ const DENIED = new RegExp(`\\b${NO}(?: ${SMALL}){0,6} $`);
 const DENIES = new RegExp(`\\b${NO}\\b`);
 /** After one of these a sentence starts anew, and a "no" before it is about something else. */
 const ANEW = /\b(?:who|that|which|because|since|as|due|with)\b/;
-/** "Disability: none". */
-const DENIED_AFTER = /^(?: status)? (?:no|none|nil|false|negative)$/;
+/** "Disability: none", "Anxiety: not anxious". */
+const DENIED_AFTER = /^(?: status)? (?:no|none|nil|false|negative|not (?:at all|any|anxious|low|depressed|disabled|present|a problem))$/;
 /** Words about not knowing something say nothing about the person. */
 const NOT_KNOWN = /\b(?:not|never|isnt|wasnt|didnt|doesnt|dont|havent|hasnt)\b(?: \w+){0,3} (?:said|say|stated?|mention\w*|specif\w*|known?|given|told|tell|clear|sure|provided|disclosed|recorded|asked)\b|\b(?:unknown|unspecified|unclear|unsure|unstated|undisclosed)\b|\b(?:whether|if) (?:or not )?(?:i|he|she|they|the \w+) (?:is|has|have|am|are|was|feels?|considers?)\b|\bno (?:information|info|details?|mention|word|data|idea)\b|\bn a$/;
 
@@ -101,6 +101,7 @@ const NOW = {
     ["2", /\b(?:moderate\w*|somewhat|to some extent)\b/],
     ["0", /\b(?:completely|cant|cannot|can not|can no longer|unable|not able|no longer|impossible|gave up|given up|had to stop)\b/],
     ["0", STOPS],
+    ["0", /(?<!\b(?:not|never|no longer|doesnt|dont|didnt|wont|cant|to) )\b(?:stops|prevents) (?:(?:all|any|my|her|his|their|normal|usual) )*(?:house)?work\b/],
     ["4", /\bnot at all\b|\bno (?:trouble|problems?|difficulty)\b/],
   ],
   night: [
@@ -151,7 +152,7 @@ function isAboutElse(text, kind) {
 }
 
 /** Words about what comes after, or what somebody wants. They say nothing about today. */
-const LATER = /\b(?:after|following|afterwards|afterward|again|will|wont|would|want|wants|wanting|hope|hopes|hoping|(?:like|love) to|how many|how often|how likely|how far|what share|once (?:they|he|she|i|we|you)|to be able)\b/;
+const LATER = /\b(?:after|following|afterwards|afterward|again|will|wont|would|want|wants|wanting|hope|hopes|hoping|(?:like|love) to|how (?:many|often|likely|far|difficult|hard|easy|easily|well|painful)|what share|once (?:they|he|she|i|we|you)|to be able)\b/;
 /** What used to be says nothing about today, either. "Before the operation" does. */
 const PAST = /\bused to\b|\bbefore\b(?! (?:(?:the|an?|my|her|his|their) )?(?:\w+ )?(?:operation|op|surgery|replacement|new)\b)|\bin the past\b|\bback then\b|\bwhen (?:i|he|she|they) (?:was|were)\b|\byears? ago\b|\blast (?:year|summer|winter|spring|autumn)\b|\bcould (?!not\b)|\b(?:was|were)\b.*\bwhen\b/;
 const TODAY = /\b(?:now|today|at the moment|at present|currently|these days|any more|anymore|no longer|before (?:the|an?|my|her|his|their) (?:\w+ )?(?:operation|op|surgery|replacement)|who (?:\w+ )?(?:cant|cannot|can not|can only|can hardly|can barely|could not|couldnt|(?:is|are) (?:unable|not able)))\b/;
