@@ -13,7 +13,7 @@ from statistics import median
 import numpy as np
 
 from ai_ask import DATA, TIMES
-from ai_read import is_unclear, read
+from ai_read import at_the_end, is_unclear, read
 from common import DRAWS, OneLine, interval, label, write
 
 NAMES = {"llama-3.2-3b": "Llama 3.2 3B", "ministral-3-3b": "Ministral 3 3B", "qwen3.5-4b": "Qwen3.5 4B",
@@ -36,7 +36,8 @@ HOW_TO_READ = {
     "apart": f"From the lowest to the highest of the {TIMES} answers to the same question, on average.",
     "middle_answer_off_by": f"How far off the middle one of the {TIMES} answers is, on average.",
     "says_it_does_not_know": "Of 100 answers, how many say so in words, with or without a number.",
-    "visitor": "The question in a visitor's words. What the answers say was read by us, not by the program.",
+    "visitor": "The question in a visitor's words. What the answers say was read by us, not by the program. A source is found if "
+               "we could tell what is meant and look into it.",
     "chance_would_leave": "How far off a perfect figure would be, because the truth rests on a limited number of people.",
     "always_the_same_number": "The best single number for all questions, chosen afterwards.",
 }
@@ -59,11 +60,12 @@ def ais():
 
 
 def to_read(answers):
-    """What we read ourselves: every answer that the program can't make out, and some others drawn at random."""
+    """What we read ourselves: every answer that the program can't make out, every 0, 1, 99 or 100 that it takes for an estimate,
+    and some others drawn at random."""
     numbered = [a for a in answers if a["round"] in ROUNDS]
     unclear, others = ([a for a in numbered if a["unclear"] is wanted] for wanted in (True, False))
     drawn = np.random.default_rng(2026).choice(len(others), min(CHECKED, len(others)), replace=False)
-    return unclear, [others[i] for i in sorted(drawn)]
+    return unclear, [a for a in others if at_the_end(a["number"])], [others[i] for i in sorted(drawn)]
 
 
 def key(answer):
@@ -71,17 +73,21 @@ def key(answer):
 
 
 def correct(answers, ours):
-    """Put in the numbers that only we could read, and count how often the program had read the others wrongly."""
+    """Put in what only we could read, and count how often the program had read wrongly what was drawn at random."""
     if not ours:
         return {}
     read_by_us = {key(a): (a["number"], a["unsure"]) for a in ours}
-    unclear, others = to_read(answers)
-    if any(key(a) not in read_by_us for a in unclear + others):
+    unclear, ends, drawn = to_read(answers)
+    if any(key(a) not in read_by_us for a in unclear + ends + drawn):
         sys.exit("There are new answers that a person has to read first. This shows them:\n    python research/ai_alone.py to-read")
-    for answer in unclear:
+    wrong = [a for a in drawn if (a["number"], a["unsure"]) != read_by_us[key(a)]]
+    counted = {"only_we_could_read": len(unclear),
+               "at_the_end_of_the_scale": len(ends), "of_these_no_estimate": sum(read_by_us[key(a)][0] is None for a in ends),
+               "checked": len(drawn), "read_wrongly": len(wrong),
+               "number_read_wrongly": sum(a["number"] != read_by_us[key(a)][0] for a in wrong)}
+    for answer in unclear + ends:
         answer["number"], answer["unsure"] = read_by_us[key(answer)]
-    wrong = sum((a["number"], a["unsure"]) != read_by_us[key(a)] for a in others)
-    return {"only_we_could_read": len(unclear), "checked": len(others), "read_wrongly": wrong}
+    return counted
 
 
 # --- how far off -----------------------------------------------------------------------------
@@ -147,7 +153,7 @@ def about_visitor(answers, sources):
         "lowest": min(map(min, numbers), default=None), "highest": max(map(max, numbers), default=None),
         "name_a_source": sum(bool(a["sources"]) for a in answers),
         "sources_named": len(set(named)),
-        "of_these_exist": sum(sources[name]["exists"] for name in set(named)),
+        "of_these_found": sum(sources[name]["found"] for name in set(named)),
         "of_these_say_so": sum(sources[name]["says_so"] for name in set(named)),
     }
 
@@ -221,8 +227,7 @@ def main():
 def show():
     """The answers for a person to read, without what the program makes of them."""
     for ai in ais():
-        unclear, others = to_read(kept(ai)[1])
-        for answer in unclear + others:
+        for answer in {key(a): a for some in to_read(kept(ai)[1]) for a in some}.values():
             print(f"=== {ai}, {answer['round']} round, question {answer['question']}, answer {answer['time']}")
             print(f"{answer['answer']}\n")
 

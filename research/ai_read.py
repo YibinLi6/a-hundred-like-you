@@ -34,7 +34,8 @@ UNKNOWN = re.compile(rf"""
 
 def plain(answer):
     """The lines of an answer, without what the AI was thinking aloud before it, and without marks for bold print and formulas."""
-    text = answer.rpartition("</think>")[2].replace("\u2019", "'").replace("\\%", "%")
+    text = re.sub(r"(?s)<think>.*?</think>", "", answer).replace("</think>", "\n")  # alone, that sign is only a slip
+    text = text.replace("\u2019", "'").replace("\\%", "%")
     text = re.sub(r"\\(?:boxed|text|mathbf|textbf|mathrm)\s*\{([^{}]*)\}", r"\1", text)
     text = re.sub(r"[\u2010-\u2015\u2212]", "-", text)
     text = re.sub(r"\\approx|\\[()\[\],]|[*_`$#>~\u2248\u00a0\u202f]", " ", text)
@@ -84,11 +85,16 @@ def does_not_know(answer):
     return bool(UNKNOWN.search(" ".join(plain(answer))))
 
 
+def at_the_end(said):
+    """Whether a number is 0, 1, 99 or 100. Such a number often stands there only because the AI has none."""
+    return said is not None and not 1 < said < 99
+
+
 def read(reply):
     """The number of a kept answer, or None, and whether it says that it doesn't know."""
     said, unsure = number(reply["answer"]), does_not_know(reply["answer"])
-    # An answer that was cut off has no number. And with "I don't know", a 0, 1, 99 or 100 stands there because there is none.
-    return None if "ended" in reply or (unsure and said is not None and not 1 < said < 99) else said, unsure
+    # An answer that was cut off has no number. And with "I don't know", a number at the end of the scale is none.
+    return None if "ended" in reply or (unsure and at_the_end(said)) else said, unsure
 
 
 def is_unclear(reply):

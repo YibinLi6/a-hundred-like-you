@@ -172,14 +172,23 @@ answers, and [ai_alone.py](ai_alone.py) counts. All of this was committed before
 who did not answer" and "the anxiety results are not provided", and it didn't know the word "can't". We corrected both before
 its run. For the 72 answers from the rehearsal with Qwen3.5 4B this makes no difference.
 
-**13:03, the rehearsal with Ministral 3 3B.** It likes to add a remark after its number, such as "25 (a rough guess, about half do
+**13:03, the rehearsal with Ministral 3 3B.** It often adds a remark after its number, such as "25 (a rough guess, about half do
 better)". The program took numbers out of such remarks, and it missed some ways of saying that there is no figure, such as "this
-isn't tracked publicly". We corrected both before its run. We also read one more kind of answer ourselves: those that end with "I
-don't know", but have a percentage before it. None of this changes how the rehearsal answers of the other two are read.
+isn't tracked publicly". We corrected both before its run. We also read one more kind of answer ourselves: those that end with
+"I don't know", but have a percentage before it. None of this changes how the rehearsal answers of the other two are read.
 
-This AI comes with instructions of its own, and the program puts them before every question. They tell it, among other things, to
-say clearly when it doesn't have the information. We left that as it is.
+This AI comes with instructions of its own, and the program puts them before every question. They tell it, among other things,
+to say clearly when it doesn't have the information. We left that as it is.
 
-**13:24, the rehearsal with Qwen3.5 9B.** One answer said that it had no access to the figures, and then put a 1 at its end. So the
-rule about a 0 or a 100 after "I don't know" now also covers a 1 and a 99. Everything else was read rightly, and the rehearsal
-answers of the other three are read as before.
+**13:24, the rehearsal with Qwen3.5 9B.** One answer said that it had no access to the figures, and then put a 1 at its end. So
+the rule about a 0 or a 100 after "I don't know" now also covers a 1 and a 99. Everything else was read rightly, and the
+rehearsal answers of the other three are read as before.
+
+**13:35, a look at the answers that were furthest off.** This was after the runs of the first three AIs, and before those of
+Gemma 4 26B A4B and gpt-oss 20B. The worst answer of Qwen3.5 4B was a 0 where the truth is 97. We read it, and it said that any
+number would be a pure guess. The program had missed these words, because a stray sign stood behind them. We corrected that. It
+changes 4 of the 2,953 answers of these three.
+
+An answer of 0 or 100 weighs more than any other, and sometimes it is no estimate at all. So for every AI we now also read each
+0, 1, 99 or 100 that the program takes for an estimate. For the first three that made 63 answers, and 4 of them said something
+else. The first change helped Qwen3.5 4B a little. The second goes both ways.
