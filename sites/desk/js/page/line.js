@@ -1,9 +1,10 @@
-// A hundred people in a line, the counted ones in colour and doing it. The line is a scale, too: the
-// thirtieth person stands at 30 of 100, so other figures can be marked along it. Where there is little
-// room they stand four deep. They are counted from the left there as well, one file after the other,
-// so the scale stays the same.
+// A hundred people in a line, the counted ones in colour and doing it. Those who could do it, too, but
+// with more trouble, come next, in a light tone. The line is a scale, too: the thirtieth person stands
+// at 30 of 100, so other figures can be marked along it. Where there is little room they stand four
+// deep. They are counted from the left there as well, one file after the other, so the scale stays the
+// same.
 
-import { cast, drawPerson, SCENES } from "../../crowd/draw.js";
+import { cast, drawPerson, sceneOf, SCENES } from "../../crowd/draw.js";
 import { costume } from "../../crowd/stage.js";
 
 const PAPER = {
@@ -11,7 +12,7 @@ const PAPER = {
   wear: ["#D7301F", "#F9C22E", "#1F5FA8", "#1D1B2E"], seat: "#B9A27C", leaf: "#1F7A4D", bloom: ["#D7301F", "#F9C22E", "#1F5FA8"],
 };
 /** People from all of England wear blue, so that nobody takes them for the people of this hospital. */
-const ENGLAND = { ...PAPER, accent: "#1F5FA8", wear: ["#1F5FA8", "#8FB9E3", "#16224E", "#4E8FD0"], bloom: ["#1F5FA8", "#4E8FD0", "#16224E"] };
+const ENGLAND = { ...PAPER, pale: "#9CC3E6", accent: "#1F5FA8", wear: ["#1F5FA8", "#8FB9E3", "#16224E", "#4E8FD0"], bloom: ["#1F5FA8", "#4E8FD0", "#16224E"] };
 
 /** The range that is usual is a yellow field. Whatever of the pale people lies in it is a darker yellow. */
 const FIELD = { ground: "#F9C22E", quiet: "#E3A81C" };
@@ -29,7 +30,7 @@ const AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1
 
 /** Draws the line into its element, or draws it again after the width has changed. */
 export function drawLine(element) {
-  const { scene, joint, count, of = 100, blank = 0, whose } = element.dataset;
+  const { scene, question, joint, count, partly = 0, of = 100, blank = 0, whose } = element.dataset;
   const width = element.clientWidth, height = element.clientHeight;
   const style = getComputedStyle(element), given = (name) => Number(style.getPropertyValue(name));
   const deep = given("--rows"), place = width / Math.ceil(of / deep), size = place * given("--tall");
@@ -45,12 +46,14 @@ export function drawLine(element) {
   const field = new Path2D();
   field.rect(OVER + width * given("--from") / 100, 0, width * (given("--to") - given("--from")) / 100, height);
 
-  const does = SCENES[scene].can[joint] ?? SCENES[scene].can, steps = STEPS_BACK[scene] ?? 1;
+  const { can, partly: almost } = sceneOf(scene, question), steps = STEPS_BACK[scene] ?? 1;
+  const first = Number(count), last = first + Number(partly);
   const people = cast().slice(0, of).map((who, i) => {
-    const row = i % deep, file = Math.floor(i / deep), counted = i < Number(count), back = counted ? file % steps : 0;
+    const row = i % deep, file = Math.floor(i / deep), counted = i < last, pale = i >= first && counted, back = counted ? file % steps : 0;
+    const poses = pale ? almost : can, does = poses[joint] ?? poses;
     const doing = counted ? does[i % does.length] : "about", pose = doing === "about" ? who.habit : doing;
     return {
-      who: counted ? costume(who, scene) : who, counted, row, back, file, blank: isBlank(i, of, blank),
+      who: counted ? costume(who, scene) : who, counted, pale, row, back, file, blank: isBlank(i, of, blank),
       x: OVER + (file + .5) * place,
       y: height - 2 - row * size * BEHIND - back * size * .2,
       pose,
@@ -60,8 +63,8 @@ export function drawLine(element) {
   // The back comes first. In a row everyone covers the next, but sleepers lie the other way round.
   const next = scene === "windows" ? 1 : -1;
   people.sort((a, b) => b.row - a.row || a.counted - b.counted || b.back - a.back || (a.file - b.file) * (a.counted ? next : -1));
-  for (const { who, x, y, pose, facing, counted, blank } of people) {
-    const person = { who, x, y, pose, facing, size, colours: WORLDS[whose], quiet: !counted, edge: true };
+  for (const { who, x, y, pose, facing, counted, pale, blank } of people) {
+    const person = { who, x, y, pose, facing, size, colours: WORLDS[whose], quiet: !counted, pale, edge: true };
     if (blank) drawBlank(pen, person);
     else drawPerson(pen, person);
     if (counted) continue;

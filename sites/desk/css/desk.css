@@ -35,8 +35,15 @@
 
 /* What all desks together said about some of the people, right under this hospital's own figure. */
 .together { margin-top: 1.75rem; padding-top: 1.25rem; border-top: var(--line) solid; scroll-margin-top: 1.5rem; }
+.together:focus-visible { outline-offset: .75rem; }
 .together header { display: flex; flex-wrap: wrap; gap: .75rem 3.5rem; align-items: baseline; }
 .together header > * { flex: 1 1 34rem; }
+
+/* A question to begin with. It stands beside the message box, and on a phone above it. */
+.guide:has(.to-begin) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.25rem; align-items: center; }
+.guide:has(.to-begin) .caption { grid-area: 1 / 1 / auto / -1; }
+.guide:has(.to-begin) form { grid-area: 2 / 2; }
+.to-begin { grid-area: 2 / 1; min-height: 3.75rem; }
 
 /* Questions without a figure here: why, and what people across England said. */
 .missing { margin-top: 1.5rem; }
@@ -77,6 +84,11 @@
   .own-desk { display: block; }
   .own-desk > * + * { margin-top: 1.5rem; }
   .own-desk.early { padding-right: var(--side); }
+}
+@media (max-width: 62rem) {
+  .guide:has(.to-begin) { display: block; }
+  .to-begin { margin-top: .875rem; }
+  .to-begin.passed:not(:focus) { display: none; }
 }
 @media (max-width: 46rem) { .own-desk .hundred { --rows: var(--deeper); } }
 /* On the smallest phones "Buckinghamshire" has to fit in one line. */

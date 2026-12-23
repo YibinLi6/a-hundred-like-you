@@ -108,7 +108,7 @@ svg, canvas, img { display: block; }
 /* === Buttons: plain solid shapes with big words ==================================================
    Under a mouse they grow a little. They never get paler, because pale looks switched off. */
 
-.btn { display: inline-block; min-height: 4rem; padding: 1.1875rem 1.625rem 1.25rem; background: var(--ink); color: var(--ground); font: 640 1.5625rem/1 var(--display); letter-spacing: -.01em; text-decoration: none; }
+.btn { display: inline-block; min-height: 4rem; padding: 1.1875rem 1.625rem 1.25rem; background: var(--ink); color: var(--ground); font: 640 1.5625rem/1 var(--display); letter-spacing: -.01em; text-decoration: none; text-wrap: balance; }
 .btn.line { border: 0; background: none; color: var(--ink); box-shadow: inset 0 0 0 var(--line) var(--ink); }
 .btn.small { min-height: var(--touch); padding: 1rem 1.25rem 1.0625rem; font-size: 1.3125rem; }
 @media (hover: hover) {
@@ -216,6 +216,7 @@ svg, canvas, img { display: block; }
 
 .caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; padding-top: 1.125rem; overflow-y: auto; }
 .caption { --caption-lines: 2; }
+.caption.in-full { max-height: max(50svh, 100svh - 11rem); }
 .caption > :first-child { display: contents; }
 .caption :is(.sub, .doing, .why) { grid-column: 1; }
 .caption-ways { grid-area: 1 / 2; }

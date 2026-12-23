@@ -306,13 +306,14 @@ export function looks(world) {
   // outlines of the others would look like the ones who are meant.
   test("in the colours of a contrast theme a count can't be misread, and every field has an outline", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"]), place: { scene: "sheet" }, forcedColors: "active", colorScheme: "dark" });
-    const figures = page.locator("#sheet .table .goals img.deep");
-    await page.waitForFunction(() => document.querySelectorAll("#sheet .table .goals img.deep").length === 2);
-    const behind = (images) => images.evaluateAll((all) => all.map((one) => getComputedStyle(one).backgroundColor));
+    const figures = "#sheet .table .goals img.deep";
+    await page.waitForFunction((which) => document.querySelectorAll(which).length === 2, figures);
+    // Found and looked at in one go, because the sheet may be drawn again meanwhile.
+    const behind = (images) => page.evaluate((which) => [...document.querySelectorAll(which)].map((one) => getComputedStyle(one).backgroundColor), images);
     assert.deepEqual(await behind(figures), Array(2).fill("rgb(255, 255, 255)"));
     await goTo(page, { scene: "answer", question: "knee-kneel" });
     await answered(page);
-    const grounds = new Set(await behind(page.locator("#levels img")));
+    const grounds = new Set(await behind("#levels img"));
     assert.ok(grounds.size === 1 && !grounds.has("rgb(0, 0, 0)") && !grounds.has("rgba(0, 0, 0, 0)"), [...grounds].join());
     // What is chosen wears the colours that the theme has for it.
     const [chosen, theme] = await page.locator('#answer .switch [aria-pressed="true"]').evaluate((button) => {

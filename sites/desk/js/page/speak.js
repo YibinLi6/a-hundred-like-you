@@ -20,17 +20,30 @@ const button = (look, onClick, words) => el("button", { class: look, type: "butt
 /**
  * agents      the site's Agents, from its openDesk()
  * words       what the message box and the agents say, as in shared/ui/guide.js
+ * asked       what the list of who was asked says, as in shared/ui/asked.js
+ * first       a question to begin with, on a button beside the message box
  * card(ref)   what a reference in an answer leads to, as { title, href }
  * onTurn(turn)  hears of every answer and returns links or buttons that belong to it
  */
-export function speak({ agents, words, card, onTurn }) {
+export function speak({ agents, words, asked: askedWords, first, card, onTurn }) {
   let asked = ""; // the last words of the visitor
   let offered = false; // the settings are offered once, not after every message
 
-  const guide = mountGuide(byId("guide"), { agents, words, card, onTurn: follow });
+  const toBegin = first && button("btn small to-begin", begin, first);
+  const guide = mountGuide(byId("guide"), { agents, words, card, onTurn: follow, head: toBegin });
   const setup = mountSetup(byId("ai"), { agents, tell: (text) => guide.say(text) });
-  mountAsked(byId("asked"), { agents });
+  mountAsked(byId("asked"), { agents, words: askedWords });
   const notice = panel({ name: "urgent", title: "", close: "" });
+
+  function begin() {
+    guide.element.focus({ preventScroll: true }); // the button is about to go
+    guide.send(first);
+  }
+  if (first) {
+    agents.on("said", () => toBegin.remove());
+    // On a phone it would cover too much of what comes further down.
+    new IntersectionObserver(([{ isIntersecting }]) => toBegin.classList.toggle("passed", !isIntersecting)).observe(document.querySelector("h1"));
+  }
 
   function goOn() {
     notice.close();
