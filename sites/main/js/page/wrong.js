@@ -1,0 +1,61 @@
+// "What went well, what went wrong": both sides next to each other, because one alone misleads. It is
+// about everyone with the new joint, not about people like the visitor, and it says so.
+
+import { el, fill } from "../../ui/dom.js";
+import { facts, forEveryone } from "./facts.js";
+import { colours, hundred, line } from "./figures.js";
+import { wentWrong } from "./wording.js";
+
+/** How tall people are in the lines, and how far from one to the next, in pixels. */
+const SIZE = 56, PITCH = 16;
+
+export function wrong(page) {
+  const { visit } = page;
+  const whom = el("p", { class: "t-lead" });
+  const well = el("div", { class: "well", style: colours("cheer") });
+  const ill = el("div", { class: "ill", style: colours("hands") });
+  const crowd = el("div", { class: "crowd" }); // the hundred, as large as there is room
+  const element = el("section", { class: "part", id: "wrong", hidden: true },
+    el("h2", { class: "t-title", tabindex: "-1" }, "What went well, what went wrong"), whom,
+    el("div", { class: "both" }, well, ill),
+    el("p", { class: "t-lead" }, "People said this themselves, about six months after the operation. Those who died or did not answer are not in it."),
+    el("p", { class: "t-head" }, "Ask your surgeon for your own risk."));
+  let shown = null; // the joint, and what stands there about it
+
+  /** One thing that went wrong, as a line. A tap opens all there is about it. */
+  function row({ id, count }, from) {
+    const open = (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      page.places.go({ scene: "answer", question: id, everyone: true });
+    };
+    return el("li", {}, el("a", { href: `#${id}`, onClick: open }, wentWrong(id)), " ",
+      line(visit.questions.get(id), { from, count, doing: true, pitch: PITCH, size: SIZE }), " ", el("b", {}, count));
+  }
+
+  function draw() {
+    const { joint, better, little, not, wrong: lines } = shown;
+    let from = 0; // so that every line has other people
+    fill(whom, `This is everyone who had a new ${joint}, not only people like you.`);
+    fill(well, el("h3", { class: "t-head" }, `${better} of 100 said their ${joint} was much better than before.`),
+      el("p", {}, `${little} more said a little better. ${not} said the same or worse.`), crowd);
+    fill(ill, el("h3", { class: "t-head" }, "What went wrong for some"),
+      el("ul", {}, lines.map((one) => { from += one.count; return row(one, from - one.count); })),
+      el("p", {}, "Of 100 people. One person can be in more than one line."));
+    element.hidden = false;
+    gather();
+  }
+
+  function gather() {
+    const { clientWidth: width, clientHeight: height } = crowd;
+    if (shown && width && height) fill(crowd, hundred(visit.questions.get(`${shown.joint}-better`), { counted: shown.better, partly: shown.little, width, height }));
+  }
+  new ResizeObserver(gather).observe(crowd);
+
+  async function show(joint) {
+    if (shown?.joint === joint) return;
+    shown = { joint, ...forEveryone(await facts(), joint) };
+    draw();
+  }
+  return { element, draw: ({ question }) => { show(question.joint).catch(() => {}); } }; // without its numbers there is nothing to say
+}

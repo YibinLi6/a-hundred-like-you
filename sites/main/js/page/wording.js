@@ -30,6 +30,13 @@ const IN_SHORT = {
 const topic = (id) => id.slice(id.indexOf("-") + 1);
 export const short = ({ id, name }) => IN_SHORT[topic(id)] ?? lower(name);
 
+/** What went wrong for some, for a line with their number. */
+const WRONG = {
+  wound: "Trouble with the wound", urine: "Trouble passing water", allergy: "A reaction to a drug", bleeding: "Bleeding",
+  readmitted: "Back in hospital", again: "Another operation on the same",
+};
+export const wentWrong = (id) => (topic(id) === "again" ? `${WRONG.again} ${id.split("-")[0]}` : WRONG[topic(id)]);
+
 /** What all the answers together tell, as a heading above them. */
 const TOLD = {
   pain: "How much pain?", sudden: "How often?", night: "How often?", walk: "How long?", stand: "How painful?", limp: "How often?",
@@ -44,4 +51,5 @@ export const asMe = (text) => text.replace(/\bYou can\b/g, "I can").replace(/\by
 export const SAY = {
   promise: ["Your tap stays on this page.", "The guide doesn't see it, the desks don't, and neither do we."],
   forecast: "These are other people's results, not a forecast for me.",
+  risks: "What is my own risk of these?",
 };

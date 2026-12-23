@@ -11,6 +11,7 @@ import { limits } from "./limits.js";
 import { onward } from "./onward.js";
 import { whom } from "./whom.js";
 import { lower } from "./wording.js";
+import { wrong } from "./wrong.js";
 
 /** The regions often answer all at once. This gives each its moment, in milliseconds. It is longer while people come in. */
 const BEAT = 130, COMING = 230;
@@ -48,7 +49,7 @@ export function answer(page) {
   const heard = el("p", { class: "ears", role: "status" }); // the result as a sentence, for a screen reader
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
   const reader = aloud();
-  const parts = [levels(page), limits(page), help(page), hospital(page), weeks(page), onward(page)];
+  const parts = [levels(page), limits(page), wrong(page), help(page), hospital(page), weeks(page), onward(page)];
   const below = el("div", { class: "below" }, parts.map(({ element }) => element));
   const info = el("div", { class: "info" }, counted.element, sure, steps, regions);
   const first = el("div", { class: "first" }, el("div", { class: "look" }, title, sides, stand, next), info);
