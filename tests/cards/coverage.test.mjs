@@ -13,7 +13,7 @@ const words = new Words(catalogue);
 
 /** Most cards of a desk that the main page shows for one goal, besides the urgent one. */
 const SHOWN = 3;
-const shownFor = (cards, { id, joint }, situation = "") => findCards(cards, words, { joint, about: `${id} ${situation}`.trim() })
+const shownFor = (cards, { id, joint }, situations = []) => findCards(cards, words, { joint, about: id, situations })
   .filter(({ when }) => when !== "urgent")
   .slice(0, SHOWN);
 
@@ -143,8 +143,9 @@ test("the main page finds recovery cards for every question", () => {
 
 test("whatever the goal, the situation a visitor tells us about brings its card", () => {
   for (const situation of ["alone", "stairs at home", "carer", "working", "driving"]) for (const question of questions) {
-    const shown = shownFor(recovery.cards, question, situation);
-    assert.ok(shown.some((card) => card.situations[0] === situation), `${question.id} with "${situation}" leads to ${shown.map(({ ref }) => ref).join(", ")}`);
+    const shown = shownFor(recovery.cards, question, [situation]), refs = shown.map(({ ref }) => ref).join(", ");
+    assert.ok(shown.some((card) => card.situations[0] === situation), `${question.id} with "${situation}" leads to ${refs}`);
+    assert.ok(shown.some((card) => card.goals.includes(question.id)), `${question.id} with "${situation}" leads to ${refs}, and none is about the goal`);
   }
 });
 
