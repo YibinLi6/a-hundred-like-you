@@ -72,7 +72,7 @@ export class Actor {
     this.who = who;
     this.pose = new Float64Array(SIZE);
     this.x = this.y = this.z = this.tone = this.pale = 0; this.k = 1; // `tone` and `pale` are explained in paint.js
-    this.goal = this.next = null; // where to: { x, y, z, k, tone, pale, pose, hold, via, under, joined }, and where to after that
+    this.goal = this.next = null; // where to: { x, y, z, k, tone, pale, pose, hold, via, under, joined, haste }, and where to after that
     this.from = null; this.part = 0; this.early = null; // where they set off, how much of the way is done, and since when they change colour if that is not when they set off
     this.hold = null; this.holds = ""; this.grip = 1; // the things around the person, from which stance, how much is there
     this.moving = this.stays = this.fresh = false; this.gesture = this.print = null; // `print` is a ready picture for while they stand still
@@ -93,7 +93,7 @@ export class Actor {
     this.goal = goal; this.start = start; this.part = 0; this.gesture = null;
     this.walks = far > 30;
     this.steps = far / STRIDE;
-    this.time = this.walks ? min(3400, 500 + far * 13) + (goal.time ?? 0) * 0.5 : goal.time ?? time;
+    this.time = (this.walks ? min(3400, 500 + far * 13) + (goal.time ?? 0) * 0.5 : goal.time ?? time) / (goal.haste ?? 1);
     this.moving = true; this.fresh = this.fresh && this.holds === goal.name && this.grip < 1;
     if (this.holds === goal.name) this.hold = goal.hold;
   }
