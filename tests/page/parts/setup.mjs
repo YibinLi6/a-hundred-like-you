@@ -1,0 +1,261 @@
+// The panel that sets up the AI. A judge with a key of their own goes through it first, and a key may
+// only ever reach the company that the visitor has read on the button.
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { visitWith } from "../helpers/visits.mjs";
+import { caption, openPage, scene, textOf } from "../helpers/window.mjs";
+
+const COMPANIES = {
+  Otari: "https://api.otari.ai", OpenRouter: "https://openrouter.ai", Anthropic: "https://api.anthropic.com", OpenAI: "https://api.openai.com",
+  Groq: "https://api.groq.com", "Google AI Studio": "https://generativelanguage.googleapis.com",
+};
+const NOT_A_REAL_KEY = "for-this-test-only-0000000000000000";
+const KEY = '[data-agent-check="key"]', SAVE = '[data-agent-check="key-save"]', COMPANY = '.setup select[name="provider"]', STATUS = ".setup form [role=status]";
+
+const refused = async () => ({ status: 401, contentType: "application/json", body: '{"error":{"message":"No such key","code":401}}' });
+
+/** Opens the page. The test itself answers for every company, so nothing leaves this computer. */
+async function open(t, world, { before = async () => {}, company = refused, ...options } = {}) {
+  const requests = [], strangers = Object.values(COMPANIES);
+  const page = await openPage(t, world.sites, {
+    strangers, expected: /Failed to load resource/, ...options,
+    before: async (page) => {
+      page.context().on("request", (request) => requests.push(request));
+      for (const origin of strangers) await page.route(`${origin}/**`, async (route) => route.fulfill({ ...await company(route.request()), headers: { "Access-Control-Allow-Origin": "*" } }));
+      await before(page);
+    },
+  });
+  /** Who got to see this key: the origins of all requests that hold it. */
+  const holders = async (key) => {
+    const found = new Set();
+    for (const request of requests) if (JSON.stringify([request.url(), request.postData(), await request.allHeaders()]).includes(key)) found.add(new URL(request.url()).origin);
+    return [...found];
+  };
+  return { page, holders, requests };
+}
+
+/** The list of companies comes when the test says so, every time somebody asks for it. */
+async function holdTheList(page) {
+  await page.route("**/agents/setup.js", async (route) => {
+    const response = await route.fetch(), source = await response.text(), start = "async providers() {";
+    assert.ok(source.includes(start), "the list of companies comes from another place now");
+    await route.fulfill({ response, body: source.replace(start, `${start} await new Promise((go) => (globalThis.lists ??= []).push(go));`) });
+  });
+}
+/** Now everybody who waits for the list gets it. */
+const listComes = async (page) => {
+  await page.evaluate(() => { for (const go of globalThis.lists.splice(0)) go(); });
+  await page.evaluate(() => new Promise((go) => setTimeout(go, 150)));
+};
+/** The companies whose keys are kept in this tab, and on this computer. */
+const saved = (page) => page.evaluate(() => [sessionStorage.getItem("hundred-ai"), localStorage.getItem("hundred-ai")].map((one) => JSON.parse(one)?.provider ?? null));
+
+/** Asks the guide something, so that the key is used. */
+async function ask(page) {
+  await page.locator("dialog.setup").waitFor({ state: "hidden" });
+  await page.locator("#say").fill("Climbing the stairs with my bad knee");
+  await page.keyboard.press("Enter");
+  await scene(page, "heard");
+}
+
+export function setup(world) {
+  for (const [width, height] of [[1440, 900], [1024, 768], [390, 844], [320, 568]]) {
+    test(`every control of the AI settings stands right below its label at ${width} by ${height}`, async (t) => {
+      const page = await openPage(t, world.sites, { width, height });
+      await page.locator("#ai").click();
+      await page.locator(".setup .field").first().waitFor();
+      const fields = await page.locator(".setup .field").evaluateAll((all) => all.map((field) => {
+        const label = field.querySelector("span"), control = field.querySelector("input, select");
+        const above = label.getBoundingClientRect(), below = control.getBoundingClientRect();
+        return { name: label.textContent, gap: below.top - above.bottom, wide: below.right > innerWidth, cut: control.scrollWidth - control.clientWidth };
+      }));
+      assert.deepEqual(fields.map(({ name }) => name), ["Company", "Key", "Model (may stay empty)", "Program", "Address"]);
+      for (const { name, gap, wide, cut } of fields) {
+        assert.ok(gap >= 0 && gap <= 40, `${name}: ${gap} px below its label`);
+        assert.ok(!wide, `${name} goes over the edge`);
+        assert.ok(name === "Model (may stay empty)" || cut <= 0, `${name} cuts its text`);
+      }
+    });
+  }
+
+  test("a key goes to its company and nowhere else", async (t) => {
+    const { page, holders } = await open(t, world), key = `test-key-${NOT_A_REAL_KEY}`;
+    await page.locator("#ai").click();
+    await page.locator(COMPANY).selectOption({ label: "OpenRouter" });
+    await page.locator(KEY).fill(key);
+    await page.locator(SAVE).click();
+    await ask(page);
+    assert.match(await caption(page), /key/);
+    assert.ok((await page.locator("#guide .more-ways button").allInnerTexts()).includes("AI settings"));
+    assert.deepEqual(await holders(key), [COMPANIES.OpenRouter]);
+    assert.equal(world.sites.model.askedAbout("Climbing the stairs with my bad knee").length, 0);
+    await page.locator("#asked").click();
+    assert.match(await textOf(page, "dialog.asked"), /\d calls? to an AI No answer came back\./);
+    const [seen, kept] = await page.evaluate(() => [document.documentElement.textContent, sessionStorage.getItem("hundred-visit")]);
+    assert.ok(!seen.includes(key) && !kept.includes(key));
+  });
+
+  test("a whole conversation on a key of the visitor's own shows it to no other website and not to us", async (t) => {
+    const words = "What does research say about kneeling on my own account?", key = `test-key-${NOT_A_REAL_KEY}`;
+    const { page, holders, requests } = await open(t, world, {
+      kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" },
+      company: async (request) => {
+        if (request.method() !== "POST") return { status: 404 };
+        const answer = await fetch(world.sites.model.url, { method: "POST", body: request.postData() });
+        return { status: answer.status, contentType: answer.headers.get("content-type"), body: await answer.text() };
+      },
+    });
+    await page.locator("#ai").click();
+    await page.locator(COMPANY).selectOption({ label: "OpenRouter" });
+    await page.locator(KEY).fill(key);
+    await page.locator(SAVE).click();
+    await page.locator("dialog.setup").waitFor({ state: "hidden" });
+    await page.locator("#guide-box").fill(words);
+    await page.keyboard.press("Enter");
+    await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
+    await scene(page, "found");
+    assert.match(await caption(page), /kneel/i);
+    assert.ok(world.sites.model.askedAbout(words).length > 1);
+    assert.deepEqual(await holders(key), [COMPANIES.OpenRouter]);
+    assert.deepEqual(requests.filter((request) => request.url().startsWith(world.sites.relay)).map((request) => request.url()), []);
+  });
+
+  test("a key stays in this tab unless it is to be kept, and goes when the visitor says so", async (t) => {
+    const { page } = await open(t, world), panel = page.locator("dialog.setup");
+    const save = async () => {
+      await page.locator("#ai").click();
+      await page.locator(KEY).fill(`gsk_${NOT_A_REAL_KEY}`);
+      await page.locator(SAVE).click();
+      await panel.waitFor({ state: "hidden" });
+      assert.match(await caption(page), /^The AI guide is on: Groq, /);
+    };
+    await save();
+    assert.deepEqual(await saved(page), ["groq", null]);
+    await page.locator("#ai").click();
+    assert.equal(await page.locator(KEY).inputValue(), "");
+    assert.match(await textOf(page, ".setup .now"), /^On now: Groq, .+ Stop using it$/);
+    await page.getByRole("button", { name: "Stop using it" }).click();
+    await page.waitForFunction(() => document.activeElement.id === "setup-title");
+    assert.deepEqual(await saved(page), [null, null]);
+    await page.locator('.setup input[name="remember"]').check();
+    await page.keyboard.press("Escape");
+    await save();
+    assert.deepEqual(await saved(page), ["groq", "groq"]);
+    await page.locator("#ai").click();
+    await page.getByRole("button", { name: "Go on without an AI" }).click();
+    await panel.waitFor({ state: "hidden" });
+    assert.deepEqual(await saved(page), [null, null]);
+  });
+
+  test("a list of companies that arrives late changes nothing somebody chose or typed", async (t) => {
+    let agentsLoad;
+    const { page, holders } = await open(t, world, { before: async (page) => {
+      await holdTheList(page);
+      const held = new Promise((go) => { agentsLoad = go; });
+      await page.route(`${world.sites.origins.main}/agent-manifest.json`, async (route) => { await held; await route.continue(); });
+    } });
+    const key = `test-key-${NOT_A_REAL_KEY}`;
+    await page.locator("#ai").click();
+    await page.waitForFunction(() => globalThis.lists?.length === 1);
+    assert.equal(await page.locator(KEY).count(), 0, "there is a form before the companies are known");
+    assert.match(await textOf(page, "dialog.setup .setup-parts"), /^One moment\.$/);
+    await listComes(page);
+    await page.locator(KEY).waitFor();
+    agentsLoad(); // the panel has news now, and may ask for the list once more
+    await page.waitForFunction(() => document.getElementById("ai").textContent.includes("on"));
+    await page.locator(COMPANY).selectOption({ label: "OpenRouter" });
+    await page.locator(KEY).fill(key);
+    await listComes(page);
+    assert.equal(await page.locator(SAVE).innerText(), "Save and use it with OpenRouter");
+    await page.locator(SAVE).click();
+    await ask(page);
+    assert.deepEqual(await holders(key), [COMPANIES.OpenRouter]);
+  });
+
+  test("nor does closing the panel and opening it again", async (t) => {
+    const { page, holders } = await open(t, world, { before: holdTheList }), key = `test-key-${NOT_A_REAL_KEY}`;
+    const openPanel = async () => { await page.locator("#ai").click(); await page.locator("dialog.setup").waitFor(); };
+    await openPanel();
+    await page.waitForFunction(() => globalThis.lists?.length === 1);
+    await listComes(page);
+    await page.locator(KEY).waitFor();
+    await page.keyboard.press("Escape");
+    await openPanel();
+    await page.locator(COMPANY).selectOption({ label: "Groq" });
+    await page.locator(KEY).fill(key);
+    await listComes(page);
+    await page.keyboard.press("Escape");
+    await openPanel();
+    await listComes(page);
+    assert.equal(await page.locator(KEY).inputValue(), key);
+    assert.equal(await page.locator(SAVE).innerText(), "Save and use it with Groq");
+    await page.locator(SAVE).click();
+    await ask(page);
+    assert.deepEqual(await holders(key), [COMPANIES.Groq]);
+  });
+
+  test("a key that begins like the keys of another company is not saved for the chosen one", async (t) => {
+    const { page, holders } = await open(t, world);
+    const beginnings = await page.evaluate(async () => {
+      const { API_KEY_PROVIDERS } = await import(new URL("runtime/ui.js", document.baseURI));
+      return API_KEY_PROVIDERS.flatMap(({ name, keyPrefixes }) => keyPrefixes.map((start) => [name.replace(/ EU$/, ""), start]));
+    });
+    assert.deepEqual([...new Set(beginnings.map(([name]) => name))].sort(), Object.keys(COMPANIES).sort());
+    await page.locator("#ai").click();
+    for (const [owner, start] of beginnings) {
+      const chosen = owner === "Groq" ? "OpenRouter" : "Groq";
+      await page.locator(COMPANY).selectOption({ label: chosen });
+      for (const wrapping of ["", "KEY="]) {
+        await page.locator(KEY).fill(`${wrapping}${start}${NOT_A_REAL_KEY}`);
+        await page.locator(SAVE).click();
+        assert.equal(await textOf(page, STATUS), `This looks like a key from ${owner}, not from ${chosen}. It was not saved.`);
+        assert.deepEqual(await saved(page), [null, null]);
+      }
+      await page.getByRole("button", { name: `Save and use it with ${owner}` }).waitFor();
+    }
+    await page.locator(KEY).fill(`hf_${NOT_A_REAL_KEY}`);
+    await page.locator(SAVE).click();
+    assert.equal(await textOf(page, STATUS), "This looks like a key from Hugging Face. The guide can't use that company, so the key was not saved.");
+    assert.equal(await page.locator(".setup form .row button").count(), 0);
+
+    await page.locator(KEY).fill(`sk-ant-${NOT_A_REAL_KEY}`);
+    await page.locator('.setup input[name="model"]').fill("a-model-of-another-company");
+    await page.locator(SAVE).click();
+    await page.getByRole("button", { name: "Save and use it with Anthropic" }).click();
+    await ask(page);
+    assert.deepEqual(await saved(page), ["anthropic", null]);
+    assert.deepEqual(await holders(NOT_A_REAL_KEY), [COMPANIES.Anthropic]);
+    assert.deepEqual(await holders("a-model-of-another-company"), []);
+  });
+
+  test("no company is chosen until the visitor or the key names it", async (t) => {
+    const { page, holders } = await open(t, world);
+    await page.locator("#ai").click();
+    const company = () => page.locator(`${COMPANY} option:checked`).innerText();
+    assert.equal(await company(), "Choose the company");
+    assert.equal(await page.locator(SAVE).innerText(), "Save and use it");
+    await page.locator(KEY).fill(`tk-${NOT_A_REAL_KEY}`);
+    await page.locator(SAVE).click();
+    assert.equal(await textOf(page, STATUS), "Please choose the company first. The key goes only there.");
+    // What a key begins with fills in what is still empty.
+    await page.locator(KEY).fill(`otk_${NOT_A_REAL_KEY}`);
+    assert.deepEqual([await company(), await page.locator(SAVE).innerText()], ["Otari", "Save and use it with Otari"]);
+    await page.locator(KEY).fill(`tk-${NOT_A_REAL_KEY}`);
+    assert.equal(await company(), "Choose the company");
+    // A key in the wrong field, or one that a word processor has changed.
+    for (const [key, model, says] of [[`gsk_${NOT_A_REAL_KEY}`, `gsk_${NOT_A_REAL_KEY}`, /^There is a key in the field for the model\./], [`sk\u2013ant\u2013${NOT_A_REAL_KEY}`, "", /^That does not look like a whole key\./], ["gsk_a key", "", /^That does not look like a whole key\./]]) {
+      await page.locator(KEY).fill(key);
+      await page.locator('.setup input[name="model"]').fill(model);
+      await page.locator(SAVE).click();
+      assert.match(await textOf(page, STATUS), says);
+    }
+    assert.deepEqual(await saved(page), [null, null]);
+    assert.deepEqual(await holders(NOT_A_REAL_KEY), []);
+    for (const name of (await page.locator(`${COMPANY} option`).allInnerTexts()).slice(1)) {
+      await page.locator(COMPANY).selectOption({ label: name });
+      assert.equal(await page.locator(SAVE).innerText(), `Save and use it with ${name}`);
+      assert.match(await textOf(page, ".setup form p a"), new RegExp(`^Get a key from ${name}$`));
+    }
+  });
+}

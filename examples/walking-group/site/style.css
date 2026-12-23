@@ -1,0 +1,65 @@
+/* The look of the walking group's page: large type, dark green on white. */
+:root {
+  --green: #2f6b3a;
+  --ink: #22281f;
+  --soft: #55604f;
+  --line: #cfd8c8;
+  --leaf: #f1f6ee;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 18px/1.55 system-ui, sans-serif; }
+body > header, main { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+.made-up { margin: 0; padding: 8px 24px; color: #fff; background: var(--green); text-align: center; font-size: 16px; }
+body > header { padding-top: 40px; }
+h1 { margin: 0; color: var(--green); font-size: 40px; line-height: 1.15; }
+body > header p { max-width: 36em; margin: 12px 0 0; }
+h2 { margin: 48px 0 12px; font-size: 26px; line-height: 1.2; }
+main > section > p { max-width: 38em; margin: 0 0 12px; }
+a { color: var(--green); }
+:focus-visible { outline: 3px solid #b8860b; outline-offset: 2px; }
+
+.walks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.walks li { padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--leaf); }
+.walks .when { margin: 0; color: var(--green); font-weight: 600; }
+.walks h3 { margin: 2px 0 6px; font-size: 20px; line-height: 1.25; }
+.walks p { margin: 0; }
+
+/* The assistant, from the official template's assistant.css, in this page's colors. */
+.assistant { margin: 48px 0 64px; }
+.assistant-note { color: var(--soft); }
+#agent-app {
+  --ns-font: system-ui, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: var(--ink);
+  --ns-primary: var(--green);
+  --ns-accent: var(--green);
+  --ns-border: var(--line);
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: var(--leaf);
+  --ns-muted: var(--soft);
+}
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; margin-top: 16px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app button { margin: 0; }
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-msg { font-size: 17px; overflow-wrap: break-word; }
+/* The card that asks the visitor first. While it waits, the runtime's status line already says
+   "Contacting", though nothing has been sent, so that line is hidden. */
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+@media (max-width: 760px) {
+  body > header, main { padding: 0 16px; }
+  body > header { padding-top: 24px; }
+  h1 { font-size: 32px; }
+  .assistant-panels { grid-template-columns: 1fr; }
+}

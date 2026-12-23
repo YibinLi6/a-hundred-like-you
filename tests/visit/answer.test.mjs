@@ -1,0 +1,265 @@
+// What the visitor taps, what is counted for it, and what stands on the page and on the sheet.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { catalogue, dice, openVisit, PUBLISHED, tapAll } from "./helpers/world.mjs";
+
+const KNEE = "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?";
+
+async function withGoals(words = KNEE, options = {}) {
+  const world = await openVisit({ words: [words], ...options });
+  world.visit.matchWords();
+  for (const { id } of world.visit.goals) world.visit.keep(id);
+  return world;
+}
+
+test("only what a kept goal needs is asked, in a kind order, with the reason", async () => {
+  const { visit } = await openVisit({ words: [KNEE] });
+  visit.matchWords();
+  assert.deepEqual(visit.toAsk(), [], "nothing is asked before a goal is kept");
+  visit.keep("g1");
+  const asked = visit.toAsk();
+  assert.deepEqual(asked.map(({ name }) => name), ["now:knee-kneel", "disability", "sex"]);
+  for (const { ask, answers, why } of asked) {
+    assert.ok(ask.length > 10);
+    assert.ok(answers.length >= 2);
+    assert.match(why, /What you tap stays on this page\.$/);
+    assert.ok(answers.every(({ value }) => value !== "?"));
+  }
+  visit.keep("g2");
+  assert.equal(new Set(visit.toAsk().map(({ name }) => name)).size, visit.toAsk().length, "nothing is asked twice");
+});
+
+test("a tap has to be one of the answers", async () => {
+  const { visit } = await withGoals();
+  assert.throws(() => visit.tap("now:knee-kneel", "9"), RangeError);
+  assert.throws(() => visit.tap("shoe size", "8"), RangeError);
+  assert.throws(() => visit.tap("constructor", "x"), RangeError);
+  assert.throws(() => visit.skip("weather"), RangeError);
+  visit.tap("disability", "yes");
+  assert.equal(visit.tapped("disability"), "yes");
+  visit.skip("sex");
+  assert.equal(visit.tapped("sex"), null);
+  assert.ok(!visit.toAsk().some(({ name }) => name === "disability" || name === "sex"));
+  visit.untap("disability");
+  assert.equal(visit.tapped("disability"), undefined);
+  assert.ok(visit.toAsk().some(({ name }) => name === "disability"));
+});
+
+test("people like the visitor are counted once every question is answered, everyone at any time", async () => {
+  const { visit } = await withGoals();
+  assert.deepEqual(await visit.answer("knee-kneel"), { missing: ["now:knee-kneel", "disability", "sex"] });
+  assert.equal(visit.shown("knee-kneel"), null);
+  await visit.answer("knee-kneel", { group: "everyone" });
+  assert.equal(visit.shown("knee-kneel").group, "everyone");
+  tapAll(visit);
+  const answer = await visit.answer("knee-kneel", { group: "like_me" });
+  const shown = visit.shown("knee-kneel");
+  assert.deepEqual([shown.group, shown.step], ["like_me", answer.chosen]);
+  assert.ok(answer.steps[answer.chosen].people < answer.everyone.people);
+  await assert.rejects(visit.answer("knee-fly"), /There is no question knee-fly/);
+});
+
+test("a skipped question is left out of the match", async () => {
+  const { visit } = await withGoals();
+  for (const { name } of visit.toAsk()) visit.skip(name);
+  await visit.answer("knee-kneel");
+  const { step, group, asked } = visit.shown("knee-kneel");
+  assert.deepEqual([step, group, asked], ["everyone", "everyone", "like_me"]);
+});
+
+test("with too few people like the visitor, everyone's figure stands and the page can tell", async () => {
+  const { visit } = await withGoals(KNEE, { most: 2 });
+  tapAll(visit);
+  await visit.answer("knee-kneel");
+  const { step, group, asked } = visit.shown("knee-kneel");
+  assert.deepEqual([step, group, asked], ["everyone", "everyone", "like_me"]);
+  const numbers = visit.numbers();
+  assert.equal(numbers["count:knee-kneel"], numbers["everyone:knee-kneel"]);
+});
+
+test("the visitor can widen the group, and the choice stays over a new count", async () => {
+  const { visit } = await withGoals();
+  tapAll(visit);
+  await visit.answer("knee-kneel");
+  visit.choose("knee-kneel", 0);
+  await visit.answer("knee-kneel");
+  assert.equal(visit.shown("knee-kneel").step, 0);
+  visit.choose("knee-kneel", "everyone");
+  await visit.answer("knee-kneel");
+  assert.equal(visit.shown("knee-kneel").group, "everyone");
+  visit.tap("sex", "man");
+  assert.equal(visit.shown("knee-kneel"), null, "a new tap makes the old answer wrong");
+  assert.throws(() => visit.choose("knee-kneel", 0), /Count this question first/);
+});
+
+test("the numbers behind the references read the way the page says them", async () => {
+  const { visit } = await withGoals();
+  tapAll(visit);
+  const { everyone, steps, chosen } = await visit.answer("knee-kneel");
+  assert.deepEqual(visit.numbers(), {
+    "count:knee-kneel": String(Math.round(steps[chosen].share * 100)),
+    "everyone:knee-kneel": String(Math.round(everyone.share * 100)),
+    "people:knee-kneel": steps[chosen].people.toLocaleString("en-GB"),
+  });
+});
+
+test("cards come from the desk that owns them, and only as it published them", async () => {
+  const { visit } = await withGoals();
+  const { shown, refused } = await visit.showCards(["E07", "e7", "E99", "nonsense", "H03"]);
+  assert.deepEqual(shown, ["E07", "H03"]);
+  assert.deepEqual(refused.map(({ ref }) => ref), ["E99", "nonsense"]);
+  assert.deepEqual(visit.cards.map(({ ref, desk, goal }) => [ref, desk, goal]), [["E07", "evidence", "g1"], ["H03", "recovery", null]]);
+  visit.hideCard("E07");
+  assert.deepEqual(visit.references(), ["H03"]);
+
+  const address = "http://localhost/evidence/cards.json";
+  const published = PUBLISHED.get(address);
+  PUBLISHED.set(address, published.replace("helped people kneel", "cures everybody"));
+  try {
+    const other = await withGoals();
+    assert.deepEqual((await other.visit.showCards(["E07"])).shown, [], "a changed file shows nothing");
+  } finally {
+    PUBLISHED.set(address, published);
+  }
+});
+
+test("a hospital's figure stands next to England's, also when too few answered there", async () => {
+  const { visit } = await withGoals();
+  assert.equal(await visit.showHospital("RRF:knee-kneel"), null, "no hospital was chosen");
+  visit.setHospital("RRF");
+  assert.equal(await visit.showHospital("RVR:knee-kneel"), null, "that is another one");
+  assert.equal(await visit.showHospital("RRF:knee-fly"), null);
+  const figure = await visit.showHospital("RRF:knee-kneel");
+  assert.equal(figure.ok, true);
+  assert.ok(figure.england.people > 0);
+  assert.deepEqual(Object.keys(visit.numbers()), ["RRF:knee-kneel", "everyone:knee-kneel"]);
+
+  visit.setHospital("NT423");
+  assert.deepEqual(visit.figures, [], "the other hospital's figure is gone");
+  const few = await visit.showHospital("NT423:knee-kneel");
+  assert.equal(few.figure, null);
+  assert.deepEqual(Object.keys(visit.numbers()), ["everyone:knee-kneel"]);
+
+  visit.setHospital("RTD");
+  assert.equal((await visit.showHospital("RTD:knee-kneel")).ok, false);
+  assert.deepEqual(visit.figures, [], "a desk that can't be read shows nothing");
+  assert.throws(() => visit.setHospital("XXX"), /There is no desk for XXX/);
+});
+
+test("the whole visit survives a reload", async () => {
+  const { visit } = await withGoals();
+  tapAll(visit, dice(3));
+  await visit.answer("knee-kneel");
+  visit.choose("knee-kneel", 0);
+  await visit.showCards(["E07", "H03"]);
+  visit.setHospital("RRF");
+  await visit.showHospital("RRF:knee-kneel");
+  visit.writeSheet({ language: "en", questions: [{ source: "g1", ask: "Which kind of new knee makes kneeling more likely?" }] });
+  visit.addToSheet("H03");
+  visit.go("answer", "knee-kneel");
+  const kept = JSON.parse(JSON.stringify(visit.snapshot()));
+
+  const { visit: later } = await openVisit();
+  await later.restore(kept);
+  await later.answer("knee-kneel");
+  for (const what of ["words", "goals", "scene", "question", "joint", "sheet"]) assert.deepEqual(later[what], visit[what], what);
+  assert.deepEqual(later.numbers(), visit.numbers());
+  assert.deepEqual(later.cards.map(({ ref }) => ref), ["E07", "H03"]);
+  assert.equal(later.hospital.code, "RRF");
+  assert.deepEqual(JSON.parse(JSON.stringify(later.snapshot())), kept);
+});
+
+test("a snapshot from an older page brings nothing in that does not exist", async () => {
+  const { visit } = await openVisit();
+  await visit.restore({
+    words: ["hello"], joint: "knee", goals: [{ id: "g3", quote: "fly", question: "knee-fly", closest: [], state: "kept" }, { id: "g4", quote: null, question: "knee-kneel", closest: [], state: "kept" }],
+    taps: [["disability", "purple"], ["shoe", "1"], ["sex", "woman"]], cards: ["E98"], hospital: "ZZZ", figures: ["ZZZ:knee-kneel"], scene: "moon", question: "knee-fly",
+  });
+  assert.deepEqual(visit.goals.map(({ id }) => id), ["g4"]);
+  assert.deepEqual([visit.tapped("disability"), visit.tapped("sex"), visit.hospital, visit.scene, visit.question], [undefined, "woman", null, "arrive", null]);
+  assert.equal(visit.add("knee-pain").id, "g5", "new goals get new names");
+});
+
+// --- The sheet ------------------------------------------------------------------------------------
+
+test("the sheet has at most three questions for each goal, best first, and the rest is on offer", async () => {
+  const { visit } = await withGoals("With my new knee I want to climb down the stairs, sleep at night and do my own shopping. I live alone.");
+  await visit.showCards(["E11", "E14", "E19", "H02", "H03", "H05", "H14"]);
+  visit.setHospital("RRF");
+  await visit.showHospital("RRF:knee-stairs");
+  visit.draftSheet();
+  const { questions, more, language, by } = visit.sheet;
+  assert.deepEqual([language, by], ["en", "page"]);
+  assert.ok(questions.length <= 9);
+  for (const goal of visit.goals) {
+    const kinds = questions.filter((question) => question.goal === goal.id).map(({ kind }) => kind);
+    assert.ok(kinds.length <= 3, goal.quote);
+    assert.equal(kinds[0], "goal");
+    assert.equal(new Set(kinds).size, kinds.length, "one of each kind");
+  }
+  assert.ok(questions.every(({ ask }) => ask.length > 10));
+  assert.ok(!more.some(({ id }) => questions.some((question) => question.id === id)));
+
+  const [first] = more;
+  if (first) {
+    visit.addToSheet(first.id);
+    assert.ok(visit.sheet.questions.some(({ id }) => id === first.id));
+  }
+  visit.takeOffSheet("g1");
+  assert.ok(!visit.sheet.questions.some(({ id }) => id === "g1"));
+  assert.ok(visit.sheet.more.some(({ id }) => id === "g1"));
+  visit.draftSheet();
+  assert.ok(!visit.sheet.questions.some(({ id }) => id === "g1"), "what they took off stays off");
+});
+
+test("what an agent writes for the sheet is checked", async () => {
+  const { visit } = await withGoals();
+  const { accepted, refused } = visit.writeSheet({
+    language: "en",
+    questions: [
+      { source: "g1", ask: "Which kind of new knee makes kneeling more likely for me?" },
+      { source: "g2", ask: "Is it true that 80% of people sleep better?" },
+      { source: "g7", ask: "What about swimming?" },
+      { source: "g1", ask: "A second one for the same goal?" },
+      null,
+    ],
+  });
+  assert.deepEqual(accepted.map(({ source, goal }) => [source, goal]), [["count:knee-kneel", "g1"]]);
+  assert.deepEqual(refused.map(({ why }) => why.split(/[.:]/)[0]), ["Leave out numbers and shares", "The source is not on the page", "There is a question for this source already", "The source is not on the page"]);
+  assert.equal(visit.sheet.by, "agent");
+  const own = visit.sheet.questions.find(({ id }) => id === "g2");
+  assert.equal(own.ask, "What could make this more or less likely for me?", "the page's own question stands in");
+  assert.deepEqual(visit.writeSheet({ language: "en", questions: [{ source: "g1", ask: "I want to kneel in my garden again?" }] }).accepted[0].ask, "What could make this more or less likely for me?", "the visitor's sentence is no question");
+});
+
+test("a sheet in another language has the English next to it", async () => {
+  const { visit } = await withGoals("Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.");
+  await visit.showCards(["E14"]);
+  visit.writeSheet({ language: "es", questions: [{ source: "g1", ask: "¿Qué puede hacer más probable que baje bien las escaleras?" }] });
+  const { language, questions, more } = visit.sheet;
+  assert.equal(language, "es");
+  assert.deepEqual(questions.map(({ ask, askEn }) => [ask, askEn]), [["¿Qué puede hacer más probable que baje bien las escaleras?", "What could make this more or less likely for me?"]]);
+  assert.ok(more.some(({ id }) => id === "E14"), "what is only there in English waits");
+});
+
+test("the best cards are fetched for goals that have none", async () => {
+  const { visit } = await withGoals();
+  await visit.gather();
+  const refs = visit.cards.map(({ ref }) => ref);
+  assert.ok(refs.includes("E07") && refs.includes("E11"), refs.join(" "));
+  const before = refs.length;
+  await visit.gather();
+  assert.equal(visit.cards.length, before);
+});
+
+test("every question of the catalogue can be asked, tapped and counted", async () => {
+  for (const { id } of catalogue.questions) {
+    const { visit } = await openVisit();
+    visit.add(id);
+    tapAll(visit, dice(id.length));
+    const answer = await visit.answer(id);
+    assert.ok(answer.everyone.people > 0, id);
+    assert.match(visit.numbers()[`count:${id}`], /^(?:\d+|fewer than 1|more than 99)$/, id);
+  }
+});

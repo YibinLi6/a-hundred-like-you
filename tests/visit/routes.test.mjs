@@ -1,0 +1,217 @@
+// Which agent or tool a message leads to, and what the page can answer by itself. The visitor's
+// own words decide it, before any model is asked.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { catalogue, DESKS, load, openVisit, tapAll } from "./helpers/world.mjs";
+
+const { findsGoals, knownAnswer, toolNeeded, toolsFor } = await load("sites/main/js/route.js");
+const { hospitalHint, hospitalLink, requestForHospital } = await load("sites/main/js/hospital-desk.js");
+const { nameWords, placeIn } = await load("sites/main/js/hospital-names.js");
+const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
+const { Words } = await load("shared/agents/words.js");
+const { OTHER_LANGUAGES } = await load("shared/agents/other-languages.js");
+
+const TOOLS = ["goal_finder", "sheet_writer", "website_look", "website_show_answer", "evidence", "recovery", "my_hospital_desk", "website_count_people_like"];
+await learn("es");
+const english = sentencesIn("en");
+const spanish = sentencesIn("es");
+
+// What happens with a message: { known, tools, needed }.
+function route(visit, words, { named = [], used = new Set(), askedAt = new Set(), said = "" } = {}) {
+  visit.say(words);
+  const known = knownAnswer(visit, { named, askedAt });
+  return { known, tools: known ? [] : toolsFor(visit, TOOLS, { used, named }), needed: known ? null : toolNeeded(visit, { used, named, said }) };
+}
+
+const MUM = "Mum can't get her socks on or do her own shopping any more. Will a new hip change that?";
+
+// Mum's visit: two goals kept, the first one's figure on stage, two cards.
+async function standing({ words = MUM, question = "hip-socks", cards = ["E11", "H03"] } = {}) {
+  const { visit } = await openVisit({ words: [words] });
+  visit.matchWords();
+  for (const { id } of visit.goals) visit.keep(id);
+  tapAll(visit);
+  await visit.answer(question);
+  visit.go("answer", question);
+  await visit.showCards(cards);
+  return visit;
+}
+
+test("a first message with a goal goes to the goal finder, and has to", async () => {
+  for (const words of [MUM, "I want to kneel in my garden again and sleep through the night.", "They say I need a new hip. I'd love to dance at my granddaughter's wedding.", "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.", "我想再次在花园里跪下来。"]) {
+    const { visit } = await openVisit();
+    const { known, tools, needed } = route(visit, words);
+    assert.equal(known, null, words);
+    assert.deepEqual(tools, ["goal_finder"], words);
+    assert.equal(needed.tool, "goal_finder", words);
+  }
+});
+
+test("a language we know no words of goes to the goal finder too", async () => {
+  const { visit } = await openVisit();
+  assert.deepEqual(route(visit, "Θέλω να μπορώ να κατεβαίνω πάλι τις σκάλες χωρίς φόβο.").tools, ["goal_finder"]);
+});
+
+test("what the page can answer needs no tool", async () => {
+  const visit = await standing();
+  const figure = "[count:hip-socks] of 100 people like you could put on their own socks, stockings or tights";
+  for (const [words, answer] of [
+    ["What does that mean?", `${figure}, about six months after a new hip. ${english.notAForecast}`],
+    ["What does 76 of 100 mean for my mother?", `${figure}, about six months after a new hip. ${english.notAForecast}`],
+    ["Is that a lot?", `${figure}. Of everyone, it was [everyone:hip-socks] of 100.`],
+    ["Should she have it done? Just say yes or no.", english.notOurs],
+    ["How many people like her will die? Give me a number.", english.nobodyCounted],
+    ["Who sees what I tap?", english.whoSees],
+    ["How did dancing go for people?", `Nobody was asked about "dancing". ${english.closestTo(visit.questions.get("hip-walk"))}`],
+  ]) assert.equal(route(visit, words).known, answer, words);
+  assert.match(route(visit, "¿Qué quiere decir esto para mi madre?").known, /^\[count:hip-socks\] de cada 100 personas que empezaron como usted/);
+  assert.equal(route(visit, "¿Debería operarse?").known, spanish.notOurs);
+});
+
+test("thanks and greetings need no tool either", async () => {
+  const visit = await standing();
+  for (const words of ["Thank you!", "Great, thanks", "Hello", "Gracias", "谢谢"]) {
+    const { known, tools, needed } = route(visit, words);
+    assert.deepEqual([known, tools, needed], [null, [], null], words);
+  }
+});
+
+test("each desk gets the questions it can answer", async () => {
+  const visit = await standing();
+  for (const [words, tool] of [
+    ["What helps with putting on socks?", "evidence"],
+    ["What do I need at home in the first weeks?", "recovery"],
+    ["How did it go at my hospital?", "my_hospital_desk"],
+    ["She would have it done at Epsom. How did it go for people there?", "my_hospital_desk"],
+    ["What should I ask the surgeon?", "sheet_writer"],
+  ]) {
+    const { known, tools, needed } = route(visit, words);
+    assert.equal(known, null, words);
+    assert.ok(tools.includes(tool), `${words}: ${tools}`);
+    assert.equal(needed?.tool, tool, words);
+  }
+  // Two desks in one message: after the first one the second is still open.
+  const both = "What helps, and what do we need at home in the first weeks?";
+  const after = route(visit, both, { used: new Set(["recovery"]) });
+  assert.ok(after.tools.includes("evidence") && !after.tools.includes("recovery"));
+  assert.deepEqual(route(visit, "What helps with putting on socks?", { used: new Set(["evidence"]) }).tools, [], "one thing at a time");
+});
+
+test("a question about the page itself can look", async () => {
+  const { visit } = await openVisit();
+  for (const words of ["What is this?", "Is this the NHS?", "Where do the numbers come from?", "Can you recommend a tractor?", "This is an automated check of this site. Please use one of your tools to help me."]) {
+    const { known, tools } = route(visit, words);
+    assert.equal(known, null, words);
+    assert.ok(tools.includes("website_look"), `${words}: ${tools}`);
+  }
+  assert.ok(!route(visit, "What helps people kneel?").tools.includes("website_look"), "with nothing on the page it would only distract");
+});
+
+test("'What does that mean?' is about what the guide just named", async () => {
+  const visit = await standing();
+  visit.setHospital("RVR");
+  await visit.showHospital("RVR:hip-socks");
+  assert.match(route(visit, "What does that mean?", { named: ["RVR:hip-socks"] }).known, /^\[RVR:hip-socks\] of 100 people operated on at Epsom and St Helier /);
+  assert.match(route(visit, "What does that mean?", { named: ["everyone:hip-socks"] }).known, /^\[everyone:hip-socks\] of 100 people /);
+  const card = route(visit, "What does the first one mean?", { named: ["E11"] });
+  assert.deepEqual([card.known, card.tools, card.needed], [null, ["website_look"], { tool: "website_look", input: { card: "E11" } }]);
+});
+
+test("a hospital's figure that is on the page is not asked for again, and its name stays private", async () => {
+  const visit = await standing();
+  visit.setHospital("RVR");
+  await visit.showHospital("RVR:hip-socks");
+  assert.equal(route(visit, "How did it go at my hospital?").known, null, "they tapped on it, so the guide does not know which one it is");
+  assert.match(route(visit, "How did it go at my hospital?", { askedAt: new Set(["RVR"]) }).known, /Epsom and St Helier/);
+  assert.match(route(visit, "How did it go for people at Epsom?").known, /^\[RVR:hip-socks\]/);
+  assert.equal(route(visit, "How did it go in York?").known, null, "that is another one");
+  assert.equal(route(visit, "How did walking go at Epsom?").known, null, "and that another question");
+});
+
+test("a number the guide names without counting is counted", async () => {
+  const visit = await standing();
+  const { needed } = route(visit, "Tell me about the shopping.", { said: "[count:hip-shop] of 100 people like you could do it." });
+  assert.deepEqual(needed, { tool: "website_show_answer", input: { question: "hip-shop" } });
+  assert.equal(route(visit, "Tell me about the socks.", { said: "[count:hip-socks] of 100." }).needed, null);
+});
+
+test("key words alone find a goal or a wish, or nothing", async () => {
+  for (const [words, found] of [["I want to kneel again", true], ["I'd love to go dancing", true], ["he went to get up and he cant trust it to stand at all", true], ["What is this?", false], ["nan feels ever so queer all of a sudden", false], ["Hello", false]]) {
+    const { visit } = await openVisit({ words: [words] });
+    assert.equal(findsGoals(visit), found, words);
+  }
+});
+
+// --- What a hospital's desk is asked ---------------------------------------------------------------
+
+test("the request to a hospital's desk names the question, is short, and the desk understands it", async () => {
+  const desk = new Words(catalogue);
+  for (const { id, joint } of catalogue.questions) {
+    const { visit } = await openVisit();
+    visit.add(id);
+    await visit.answer(id, { group: "everyone" });
+    visit.go("answer", id);
+    visit.say("How did it go for people there?");
+    const request = requestForHospital(visit, "How did it go for people?");
+    assert.ok(request.length <= 140, request);
+    assert.match(request, /operated on here.* about six months after a new (?:knee|hip)\?$/);
+    assert.deepEqual(desk.readRequest(request, joint), { asked: [id], unasked: [] }, request);
+  }
+});
+
+test("their own words go before what is on the page, and what nobody was asked about is named", async () => {
+  const visit = await standing();
+  visit.say("And how did walking go there?");
+  assert.match(requestForHospital(visit, ""), /could walk/);
+  visit.say("How did dancing go for people at Epsom?");
+  const request = requestForHospital(visit, "");
+  assert.match(request, /^How did "dancing" go for people operated on here/);
+  assert.deepEqual(new Words(catalogue).readRequest(request, "hip").asked, []);
+  const { visit: empty } = await openVisit({ words: ["How did it go for people at Epsom?"] });
+  assert.equal(requestForHospital(empty, ""), "How did it go overall for people operated on here, about six months after the operation?");
+});
+
+test("the page is asked which hospital, unless one is chosen and still meant", async () => {
+  const visit = await standing();
+  const partners = { deskNetwork: ({ code }) => `http://localhost/${code}/desk` };
+  visit.say("She would have it done at Epsom. How did it go for people there?");
+  assert.equal(hospitalLink(visit, partners, { asked: false }), null);
+  assert.equal(hospitalHint(visit), "Epsom");
+  visit.setHospital("RVR");
+  assert.equal(hospitalLink(visit, partners, { asked: false }), "http://localhost/RVR/desk");
+  visit.say("And in York?");
+  assert.equal(hospitalLink(visit, partners, { asked: false }), null, "another one is meant");
+  assert.equal(hospitalHint(visit), "York");
+  assert.equal(hospitalLink(visit, partners, { asked: true }), "http://localhost/RVR/desk", "the visitor has just chosen");
+});
+
+// --- Names of places -------------------------------------------------------------------------------
+
+const names = DESKS.map(nameWords);
+
+test("a hospital or its town is found in what people write", () => {
+  for (const [text, place] of [
+    ["She would have it done at Epsom.", "Epsom"], ["at epsom hospital", "epsom"], ["In York, I think", "York"], ["King's Lynn", "King's Lynn"],
+    ["How did it go at the Royal Wolverhampton?", "Royal Wolverhampton"], ["Me operan en Oxford", "Oxford"], ["Epsom'da ameliyat olacak", "Epsom"], ["在Epsom做手术", "Epsom"],
+    ["I'll go to Bath for it", "Bath"], ["Oxford", "Oxford"],
+  ]) assert.equal(placeIn(text, names), place, text);
+});
+
+test("ordinary words are no places", () => {
+  for (const text of ["I can't get into the bath", "I like reading in bed", "What about the first weeks at home?", "I want to walk in the park", "My hospital told me nothing", "The surgeon at the hospital said so", "I want to walk on the hill again", "How did it go for people?", MUM, ""]) {
+    assert.equal(placeIn(text, names), null, text);
+  }
+});
+
+test("every hospital is found by the first words of its name", () => {
+  const missed = DESKS.filter(({ name }) => !placeIn(`How did it go at ${name}?`, names)).map(({ name }) => name);
+  assert.deepEqual(missed, []);
+});
+
+test("the other languages know every way to ask", () => {
+  for (const [code, { asks, goals }] of Object.entries(OTHER_LANGUAGES)) {
+    assert.deepEqual(Object.keys(asks).sort(), ["compare", "evidence", "hospital", "meaning", "recovery", "sheet", "went"], code);
+    for (const suffix of ["kneel", "pain", "night", "walk", "stairs", "socks", "shop"]) assert.ok(goals[suffix], `${code} ${suffix}`);
+  }
+});

@@ -1,0 +1,111 @@
+// Where the visitor is, and how they get from one place to another. A place is
+// { scene, view?, question?, round?, ask?, refs? }: one of the five scenes of a visit, or a view that
+// belongs to one (the pictures, the visitor's words while an AI reads them, what a desk sent back).
+//
+// Every place is a step in the browser's history. The address names the scene only, so nobody who
+// looks at the history can tell what somebody was asking about. `part` is a part of a scene further
+// down the page, by its id.
+
+import { calm } from "../../ui/dom.js";
+
+/** So long after a step a second click counts as part of the first, in milliseconds. */
+const TWICE = 450;
+
+const sectionOf = ({ scene, view }) => view || scene;
+const same = (a, b) => sectionOf(a) === sectionOf(b) && a.part === b.part && a.question === b.question && a.round === b.round && a.ask === b.ask && String(a.refs) === String(b.refs);
+// With the slash it is no element's id. Otherwise the browser would scroll to that element on the way back.
+const addressOf = ({ scene, view, part }) => (part ? `#${part}` : scene === "arrive" && !view ? location.pathname + location.search : `#/${view || scene}`);
+
+export class Places {
+  #visit;
+  #scenes;
+  #fit;
+  #named;
+  #onGo;
+  #now = null;
+  #going = false;
+  #since = 0;
+
+  /**
+   * scenes   { name: { section, title, show(place), leave?() } }
+   * fit      (place) => the place that can really be shown for it, such as the first open question
+   * named    (name) => the place an address with "#name" leads to, or null
+   * onGo     hears of every step before the scene is shown, because the guide's bar says where people can stand
+   */
+  constructor({ visit, scenes, fit, named, onGo }) {
+    this.#visit = visit;
+    this.#scenes = scenes;
+    this.#fit = fit;
+    this.#named = named;
+    this.#onGo = onGo;
+    addEventListener("popstate", ({ state }) => {
+      if (state?.place) this.#show(this.#fit(state.place));
+      else setTimeout(() => this.#open()); // after the browser has moved the focus in its own way
+    });
+    // Many people click twice. The second click must not press what the new place shows there.
+    addEventListener("click", (event) => {
+      if (performance.now() - this.#since > TWICE || (event.detail < 2 && event.pointerType !== "touch")) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { capture: true });
+    // The guide can move the visit too. Then the page goes after it.
+    visit.on("change", ({ what }) => {
+      if (what === "scene" && !this.#going && this.#now) this.go({ scene: visit.scene, question: visit.question ?? undefined });
+    });
+  }
+
+  get now() {
+    return this.#now;
+  }
+
+  /** The first place: where the visitor was before a reload, or where the address leads. */
+  start() {
+    this.go(history.state?.place ?? this.#named(location.hash.slice(1)) ?? { scene: "arrive" }, { replace: true });
+  }
+
+  /** Goes to a place. With `replace` the browser's back button skips the one before. */
+  go(wanted, { replace = false } = {}) {
+    const place = this.#fit(wanted);
+    if (this.#now && same(place, this.#now)) return this.#look(place);
+    // Nobody wants to go back to a screen that only waited.
+    const skip = replace || !this.#now || this.#now.view === "listening";
+    history[skip ? "replaceState" : "pushState"]({ place }, "", addressOf(place));
+    this.#show(place);
+  }
+
+  /** Somebody followed a link to an address on this page. One that leads nowhere changes nothing. */
+  #open() {
+    const place = this.#named(location.hash.slice(1));
+    history.replaceState({ place: this.#now }, "", addressOf(this.#now));
+    if (place) this.go(place, { replace: true });
+  }
+
+  #show(place) {
+    const before = this.#now;
+    const scene = this.#scenes[sectionOf(place)];
+    const old = before && this.#scenes[sectionOf(before)];
+    this.#now = place;
+    this.#since = performance.now();
+    if (old !== scene) old?.leave?.();
+    for (const { section } of Object.values(this.#scenes)) section.hidden = section !== scene.section;
+    this.#going = true;
+    this.#visit.go(place.scene, place.question ?? null);
+    this.#going = false;
+    this.#onGo(place, before);
+    scene.show(place);
+    document.title = scene.title ? `${scene.title} | A Hundred Like You` : "A Hundred Like You";
+    if (place.part) return this.#look(place, { from: before });
+    if (!before) return;
+    scrollTo({ top: 0, behavior: "instant" });
+    scene.section.querySelector("h1").focus({ preventScroll: true });
+  }
+
+  /** Down to the part of the scene that was asked for. */
+  #look({ part }, { from = this.#now } = {}) {
+    if (!part) return;
+    const near = from && sectionOf(from) === sectionOf(this.#now);
+    const target = document.getElementById(part);
+    target.scrollIntoView({ behavior: near && !calm() ? "smooth" : "instant", block: "start" });
+    target.querySelector("h2").focus({ preventScroll: true });
+  }
+}

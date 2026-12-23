@@ -1,0 +1,92 @@
+/* How it works: posters below the first screen. Each has one ground, one big line, a few sentences and
+   one large drawing (js/page/how.js). The colours are those of the crowd's scenes. */
+
+.how { overflow: hidden; }
+/* The sentences begin on one line with what stands in the right half. */
+.plate { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) calc(50% - var(--side)); column-gap: 2rem; align-items: start; padding: 5.5rem var(--side) 0; background: var(--ground); color: var(--ink); --ring: var(--ink); }
+.plate h2:focus { outline: none; }
+.plate h2 span { display: block; }
+.tell { display: grid; gap: 1rem; justify-items: start; padding-top: .35rem; font: 400 1.5rem/1.42 var(--text); }
+.tell .btn { margin-top: .75rem; }
+.plate > [data-draw], .nights { grid-column: 1 / -1; }
+.plate canvas { width: 100%; height: 100%; }
+
+/* One bed on two nights. */
+.numbers { --ground: #1C2A5E; --ink: #FFE9B0; }
+.nights { display: grid; grid-template-columns: 1fr 1fr; margin: 4rem calc(-1 * var(--side)) 0; }
+.nights figure { display: grid; align-content: space-between; min-height: 30rem; padding: 1.75rem var(--side) 0; }
+.nights figure:first-child { background: #14204A; }
+.nights .bed { width: 100%; max-width: 40rem; height: auto; }
+
+.desks { --ground: #F59A23; --ink: #1D1B2E; }
+.waiting { height: 30rem; margin: 2rem calc(-1 * var(--side)) 0; }
+
+/* Three notes hang between the guide and the desks. The pictures end at the hands, a third of the way
+   down (shared/ui/handover.js), and the guide stands so that its hand is at the middle note. */
+.guided { --ground: #125E39; --ink: #FFF6E0; padding-bottom: 5rem; }
+.notes { --tall: 9.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 33.5rem; margin-top: 3.5rem; }
+.notes .from { display: grid; grid-template-rows: 7.3rem auto; }
+.notes .giver { width: auto; height: 26rem; }
+.notes ul { display: grid; gap: 1.75rem; }
+.notes li { display: grid; grid-template-columns: minmax(0, 1fr) var(--tall) 12rem; align-items: center; }
+.notes blockquote { padding: 1.15rem 1.75rem 1.4rem; background: #FFF; color: #1D1B2E; font-size: 2.5rem; text-wrap: balance; }
+.notes blockquote::before { content: "\201C"; }
+.notes blockquote::after { content: "\201D"; }
+.notes .taker { width: var(--tall); height: auto; }
+.notes p { font-size: var(--t-small); line-height: 1.35; }
+.notes li p { padding-inline-start: 1.5rem; }
+.notes b { display: block; }
+
+/* At home, and everything stays there. */
+.stays { --ground: #C3A8EA; --ink: #1D1B2E; grid-template: "title art" auto "tell art" 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 1.75rem 4rem; padding-top: 0; }
+.stays h2 { grid-area: title; padding-top: 7rem; }
+.stays .tell { grid-area: tell; max-width: 33rem; padding-bottom: 5rem; }
+.stays > .home { grid-area: art; place-self: end center; width: 100%; max-width: 39.4rem; aspect-ratio: 424 / 420; margin-top: 3.5rem; }
+.home .chair { width: 100%; height: 100%; }
+
+.end { padding-bottom: 0; }
+.ends { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4rem; margin-top: 3.5rem; }
+.ends li { border-top: var(--line) solid var(--floor-line); }
+.ends li > a, .ends summary { display: block; padding: .8rem 0 1.1rem; font: 600 2rem/1.2 var(--display); text-decoration: none; cursor: pointer; }
+.ends summary::-webkit-details-marker { display: none; }
+@media (hover: hover) { .ends li > a:hover, .ends summary:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .16em; } }
+/* Open, it takes the whole width. */
+.ends li:has([open]) { grid-column: 1 / -1; order: 1; }
+.ends .tell { max-width: 44em; padding: 0 0 1.5rem; font-size: var(--t-small); }
+.end > .t-small { grid-column: 1 / -1; margin-top: 3rem; }
+.leaving { height: 13rem; margin: 3rem calc(-1 * var(--side)) 0; }
+
+@media (max-width: 80rem) {
+  .notes li { grid-template-columns: minmax(0, 1fr) var(--tall) 10.5rem; }
+  .notes blockquote { font-size: var(--t-sub); }
+  .ends { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 62rem) {
+  .plate, .stays { display: flex; flex-direction: column; gap: 1.5rem; padding-top: 3.5rem; }
+  .plate > * { align-self: stretch; }
+  .plate h2, .stays h2 { padding: 0; }
+  .tell { padding: 0; font-size: 1.3125rem; }
+  .nights { margin-top: 1rem; }
+  .nights { grid-template-columns: minmax(0, 1fr); }
+  .nights figure { gap: .5rem; min-height: 0; padding: 1.25rem var(--side) 0; }
+  .waiting { height: 24rem; margin-top: 0; }
+  .leaving { height: 9rem; margin-top: 1rem; }
+  .ends { margin-top: 1rem; }
+  .end > .t-small { margin-top: 0; }
+  .stays .tell { padding-bottom: 0; }
+  .stays > .home { align-self: center; max-width: 24rem; margin-top: .5rem; }
+  /* One below the other: the slip across, and the desk that takes it below. */
+  .guided { padding-bottom: 3.5rem; }
+  .notes { --tall: 8rem; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; min-height: 0; margin-top: .5rem; }
+  .notes .from { grid-template: "giver name" auto / auto 1fr; column-gap: 1.25rem; align-items: end; }
+  .notes .giver { grid-area: giver; height: 10rem; }
+  .notes .from p { grid-area: name; }
+  .notes ul { gap: 2.25rem; }
+  .notes li { grid-template: "words words" auto "name desk" auto / minmax(0, 1fr) var(--tall); }
+  .notes blockquote { grid-area: words; padding: 1rem 1.125rem 1.25rem; }
+  .notes .taker { grid-area: desk; margin-top: .75rem; }
+  .notes li p { grid-area: name; align-self: end; padding: 0; }
+}
+@media (max-width: 40rem) {
+  .ends { grid-template-columns: minmax(0, 1fr); }
+}

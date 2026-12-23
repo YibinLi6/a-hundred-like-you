@@ -1,0 +1,57 @@
+// How people write in Romanian that something urgent is happening. en.js says how such a file works.
+const words = {
+  quiet: `pot face un | mor/moară/muri de | mă omoară | rupe/frânge inima | aer liber/curat/condiționat | trăiesc/trăi/trăiască în/cu/singur*/așa/fără
+    nu … merg/stau/umblu/îndoi … mult/departe/bine/fără/prea | ridic*/scol*/scoal* … scaun/pat/fotoliu/canapea | aer/respir* … scări/scările/urc*`,
+  no: "nu/fără/nici/niciodată",
+  turn: "dar/și/fiindcă/când",
+  past: "acum … ani/an/luni | anul/vara/iarna/luna trecut/trecută | în 19*/20* | în copilărie/tinerețe | când eram/eram fată | născut/născută/naștere",
+  asks: "câți/câte/cât de | risc/riscul/pericolul | frică/teamă/tem să/că/de | pot face",
+  maybe: "dacă/ar/oare/poate",
+  cant: "nu pot/poate/reușesc/reușește | nu mai pot/poate | nu se/mă/îl/o poate/pot",
+  sudden: "brusc/deodată/subit | dintr-odată | dintr-o dată | de azi/ieri/aseară | azi/astăzi/ieri/aseară",
+  operated: "de la operație | operat/operată/operația/operație … zile/săptămâni/săptămână/ieri/luni/marți/miercuri/joi/vineri | șoldul/genunchiul meu/ei/lui nou | șoldul/genunchiul/noul/noua nou/șold/genunchi/proteză | din spital | fost operat/operată",
+  after: "după … operație/operația/intervenție/proteză/proteza",
+  chest: "durere/dureri/apăsare/apasă/presiune/junghi … piept/pieptul | doare … piept/pieptul | pieptul … doare/strânge",
+  breath: "@cant … respir* | respir* … greu/repede | lipsă de aer | nu am aer | mă/se sufoc/sufocă",
+  attack: "face/fac un infarct/AVC/accident/atac | cred/pare … infarct/AVC/vascular",
+  throat: "buzele/limba/gâtul/gura … umfl*/închide | umfl* … buzele/limba/gâtul",
+  slurred: "vorbește … neclar/împleticit | nu știe unde este/e/se află | nu mai știe unde | nu mă/ne … recunoaște",
+  confused: "confuz/confuză/dezorientat/dezorientată/delirează | vorbește … ciudat/greu/aiurea | spune … prostii/aiureli",
+  faint: "leșin* | pierdut cunoștința | inconștient* | nu se trezește",
+  colour: "buzele/fața/degetele … albastr*/vinet*/vineți/învinețit*/gri/cenuși*/palid* | pielea … gri/cenuși*/palid* | foarte/tare/așa palid/palidă | alb/albă ca | făcut cenuși*/albastr*/vânăt* la față",
+  spots: "pete/petele/erupție/bubițe/puncte",
+  pressed: "apăs/apăsat/apăsate/pahar*/sticlă/sticla",
+  heart: "inima … repede/tare/nebună",
+  overdose: "supradoz* | luat/înghițit toate … pastilele/medicamentele | luat/înghițit prea multe pastile/medicamente",
+  hipOut: "șoldul/șold/proteza … luxat*/dislocat* | șoldul/proteza … ieșit/sărit … loc/articulație | ieșit/sărit/luxat/dislocat șoldul/proteza",
+  fall: "căzut/căzută/cădere/căzătură/alunecat/împiedicat | mama/tata/soțul/soția e/este pe jos",
+  cantGetUp: "@cant … ridic*/scol*/scoal* | pe podea | e/este pe jos",
+  cantStand: "@cant … calc*/merg*/meargă/picioare/picior/mișc*/sprijin*",
+  hurtHead: "lovit/lovită/rănit/doare … cap/capul/gâtul",
+  legTurned: "piciorul/picior/laba … scurt/răsucit/strâmb/întors | scurtat … picior",
+  hip: "șold/șoldul/șoldului/proteza",
+  wrong: "ceva … nu … regulă | ceva … grav | simte foarte rău | este/e foarte rău | mama/tata/soțul/soția nu este/e … bine",
+  die: `vreau/vrea/aș … mor/moară/muri | nu … vreau/vrea … trăiesc/trăiască/trăi | sinucid*/sinucis* | vreau/vrea/gândesc … omor/omoare
+    iau/ia viața/zilele | mai bine … mort/moartă/muream | capăt … vieții/zilelor`,
+  harm: "vreau/vrea/gândesc/gândește … fac/facă rău | să mă tai | automutil*",
+  leg: "gamba/pulpa … umflat*/roșie/fierbinte | umflat gamba/pulpa | un picior … umflat*/gros | piciorul … umflat* … doare/roșu/fierbinte/cald",
+  swollenJoint: "genunchiul/șoldul … umflat/roșu/fierbinte/cald",
+  wound: "rana/plaga/cicatricea/copcile/pansamentul … curge/puroi/deschis*/sângerează/miroase/infectat*/lichid | curge … rană | rană curge | desfăcut/deschis … tăietura/rana",
+  fever: "febră/frisoane | temperatura … 38/39 | are/am temperatură",
+  cantPee: "@cant … urin*/pipi | nu/n-a/n-am … urinat/pipi",
+};
+const names = {
+  chest: "durere în piept", breath: "greutate la respirație", attack: "un accident vascular sau un infarct", throat: "buze, limbă sau gât umflate",
+  confusion: "confuzie sau vorbire neclară", faint: "un leșin", colour: "piele sau buze albastre, cenușii sau palide", rash: "pete care nu dispar la apăsare",
+  heart: "bătăi foarte rapide ale inimii", overdose: "o supradoză", hipOut: "un șold care poate a ieșit din loc", fall: "o căzătură gravă", die: "dorința de a muri", harm: "gândul de a-și face rău",
+  legAfterFall: "un picior care nu mai ține după o căzătură", legTurned: "un picior care pare mai scurt sau răsucit", hipCantStand: "un șold care brusc nu mai ține greutatea", wrong: "ceva grav",
+  leg: "un picior umflat", hotJoint: "o articulație umflată, cu febră", wound: "o rană care curge sau se deschide", fever: "febră după o operație", cantPee: "imposibilitatea de a urina",
+};
+const say = {
+  start: "Ați menționat {sign}. Dacă se întâmplă acum,",
+  999: "sunați la 999.", "999 or A&E": "sunați la 999 sau mergeți la urgențe (A&E).",
+  111: "sunați la 111, ziua sau noaptea.", "111 or GP": "cereți o programare urgentă la medicul dumneavoastră (GP) sau sunați la 111.",
+  end: "Această pagină poate aștepta. În afara Regatului Unit, sunați la numărul dumneavoastră de urgență.",
+  alone: "Ați scris despre {sign}. Vă rugăm să nu rămâneți fără ajutor. Dacă s-ar putea întâmpla ceva acum, sunați imediat la 999. Puteți suna și la Samaritans, 116 123, gratuit, ziua și noaptea, sau la 111 și să alegeți opțiunea pentru sănătate mintală (mental health).",
+};
+export default { words, names, say };
