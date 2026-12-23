@@ -30,7 +30,7 @@
 @media (max-width: 20rem) {
   .ill li { grid-template-columns: minmax(0, auto) minmax(2.5rem, 1fr); }
   .ill a { grid-column: 1 / -1; }
-  .ill img { height: auto; }
+  .ill img { height: min(4rem, 16.5vw); }
   .ill b { justify-self: start; }
 }
 @media (forced-colors: active) { .both img { forced-color-adjust: none; background: var(--ground); } }
@@ -45,6 +45,7 @@
 .beside > :has(.usual) { flex: 1 1 10.5rem; max-width: 19.5rem; }
 .beside b { display: block; width: max-content; margin-bottom: .1em; padding-block: .01em .06em; font: 700 var(--t-title)/1.05 var(--display); letter-spacing: -.02em; }
 .beside .usual { padding-inline: .14em; background: var(--ink); color: var(--ground); }
+@media (max-width: 19rem) { .beside b { font-size: min(var(--t-title), 18vw); } }
 @media print { .beside .usual { background: none; color: var(--ink); outline: var(--line) solid var(--ink); } }
 
 /* A sign that needs help now: the number is the poster. A white field with a number in it dials. */
