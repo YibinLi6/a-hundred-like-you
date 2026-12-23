@@ -87,7 +87,7 @@ test("every desk says how few of those operated on are in the records, and leads
   for (const { code, page } of desks) {
     const all = grouped(operated.get(code)), { people } = again.get(code);
     assert.ok(page.limits.includes(`NHS England counted ${all} new hips and knees at this hospital in these years. The records hold ${grouped(people)} of them. For the others, a form is missing or could not be matched, or it was not the first operation on that joint. Across England, the records hold ${facts["counted-share"].text} first operations. What we know about the others`), `${code}: ${page.limits.join(" ")}`);
-    if (page.questions.some(({ whose }) => whose === "here")) assert.ok(page.lead[0].endsWith(`In all, NHS England counted ${all} new hips and knees here ${years}.`), `${code}: ${page.lead[0]}`);
+    if (page.questions.some(({ whose }) => whose === "here")) assert.ok(page.lead[0].endsWith(`That is out of ${all} new hips and knees here ${years}.`), `${code}: ${page.lead[0]}`);
     assert.ok(page.unseen.endsWith("/check/#unseen"), `${code}: ${page.unseen}`);
   }
   assert.ok((await readFile(new URL("../../sites/main/check/index.html", import.meta.url), "utf8")).includes('id="unseen"'), "the check page has no such part");

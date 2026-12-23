@@ -85,7 +85,7 @@ export function peopleWith(joint, { figures }) {
 function lead(desk, facts) {
   const [first, second] = JOINTS.map((joint) => ({ joint, people: peopleWith(joint, desk) })).filter(({ people }) => people > 0);
   const said = first
-    ? html`<p class="t-lead">About <a href="#${first.joint}">${grouped(first.people)} people with a new ${first.joint}</a>${second && html` and <a href="#${second.joint}">${grouped(second.people)} with a new ${second.joint}</a>`} ${TOLD} In all, NHS England counted ${grouped(desk.operated)} new hips and knees here ${inTheseYears(facts)}.</p>
+    ? html`<p class="t-lead">About <a href="#${first.joint}">${grouped(first.people)} people with a new ${first.joint}</a>${second && html` and <a href="#${second.joint}">${grouped(second.people)} with a new ${second.joint}</a>`} ${TOLD} That is out of ${grouped(desk.operated)} new hips and knees here ${inTheseYears(facts)}.</p>
     <p class="t-lead">${NO_VERDICT}</p>`
     : html`<p class="t-lead">People operated on ${inTheseYears(facts)} ${TOLD}</p>
     <p class="t-lead">From this hospital, fewer than 30 people with a new knee and fewer than 30 with a new hip answered. ${TOO_FEW}</p>`;
