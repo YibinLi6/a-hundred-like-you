@@ -31,5 +31,6 @@ export default {
     stop/start/keep/continue/avoid taking | come off your/the/them | take … ibuprofen/paracetamol/aspirin/codeine/morphine/naproxen/antibiotic*/painkiller*/tablet*/pill*/steroid* | double/halve/increase/reduce your/the dose/tablets/medicine/medication`,
   no: `nothing | you/she/he/they/i said/wrote/told/mentioned/typed/want/wanted/hope/hoped/asked
     whether/if/cannot/cant/not/never/nobody/noone/dont/doesnt/didnt | no one | ask/know/say/tell … when/how`,
-  quiet: "dont/not/never/neednt worry/fret/panic/fear/mind | no worries/problem/need | will … drive yourself home | like/as/than you/her/him/she/he/me | knee/hip/joint/leg/pain wont | recommend/advise/suggest/better/best/wise … ask/asking/talk/talking/speak/speaking/discuss/discussing | will you | what/how … will",
+  quiet: "dont/not/never/neednt worry/fret/panic/fear/mind | no worries/problem/need | will … drive yourself home | like/as/than you/her/him/she/he/me | knee/hip/joint/leg/pain wont | recommend/advise/suggest/better/best/wise … ask/asking/talk/talking/speak/speaking/discuss/discussing | will you | what/how … will | will have/get a/the/your/another/every/more chance/chances to @talk | will have/get a/the/your/another good/great/real/better/best/first/last chance/chances to @talk | chance/chances to @talk",
+  talk: "ask/talk/speak/say/tell/write/read/check/find/hear",
 };

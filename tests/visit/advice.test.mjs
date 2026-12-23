@@ -46,6 +46,7 @@ test("a yes is advice only when that was the question", () => {
 });
 
 const FINE = [
+  "This is a good chance to ask your surgeon.", "You will have the chance to talk to the anaesthetist.",
   "Nobody can say whether you will kneel again.", "Will you kneel again?", "This page can't tell you if you will be better.", "That is how it went for others, not what will happen to you.",
   "Of 100 people like you, [count:knee-kneel] could kneel down and get up again, about six months after a new knee.", "You will see how it went for others.", "You will find your sheet below.",
   "If you want to kneel again, tap Keep.", "It is best to ask your surgeon.", "Your surgeon will tell you more.", "Ask your surgeon how soon you can walk again.", "You wrote that you can't walk far.", "You can kneel on something soft after 3 months [H16].",

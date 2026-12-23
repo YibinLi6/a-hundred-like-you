@@ -36,7 +36,7 @@ function rulesOf(code) {
   const words = PROMISES.get(code);
   const gap = HAN.test(words.should) ? "" : " ";
   const end = gap && "(?= |$)";
-  const line = (name) => (words[name] ? `(?:${patternOf(words[name])})` : "(?!)");
+  const line = (name) => (words[name] ? `(?:${patternOf(words[name], words)})` : "(?!)");
   const whole = (...sources) => new RegExp(gap ? `(?<=^| )(?:${sources.join("|")})${end}` : sources.join("|"), "gu");
 
   // All small words at once or none, so that "you will be able to see" stays about seeing.
