@@ -118,6 +118,26 @@ export function movement(world) {
     }
   });
 
+  test("while people walk to a new place, the answers above it stay clear", async (t) => {
+    const kept = visitWith(["hip-socks"]);
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { width: 390, height: 844, still: false, kept, place: { scene: "about" }, before: watchPaints });
+    const answers = page.locator("#about .ballot");
+    for (const nth of ["2 of 3", "3 of 3"]) {
+      await untilStill(page);
+      await answers.locator("button").first().click();
+      await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === nth, nth);
+      const looks = [];
+      for (let i = 0; i < 4; i += 1) {
+        looks.push(await answers.screenshot());
+        await page.waitForTimeout(250);
+      }
+      await untilStill(page);
+      const last = await answers.screenshot();
+      looks.forEach((look, i) => assert.ok(look.equals(last), `question ${nth}, picture ${i + 1}`));
+    }
+  });
+
   test("the line that says who is working stops moving too", async (t) => {
     const words = "Please never answer me";
     let letGo;

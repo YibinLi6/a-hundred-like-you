@@ -200,10 +200,11 @@ export class Stage {
     // A scene may let the crowd go on below the edge by a share of its place, to cut the front row off.
     const cut = Number(getComputedStyle(this.#stand).getPropertyValue("--cut")) || 0;
     this.#element.style.top = `${Math.round(bottom + scrollY - height)}px`;
-    // Whoever comes in does not walk across words that stand beside that place.
-    const words = [width - right, left].map((side) => Math.max(0, Math.round(side) - ELBOWS));
-    this.#element.style.clipPath = words.some(Boolean) ? `inset(0 ${words[0]}px 0 ${words[1]}px)` : "";
     this.#room = { top: height - (bottom - top), height: bottom - top, width };
+    // Whoever walks to that place does not cross the words beside it or above it. Nobody in it stands
+    // higher. When a gap closes, people come from above, and the crowd itself sees to it that they are quick.
+    const words = [this.#together ? 0 : this.#room.top, width - right - ELBOWS, left - ELBOWS].map((side) => `${Math.max(0, Math.round(side))}px`);
+    this.#element.style.clipPath = `inset(${words[0]} ${words[1]} 0 ${words[2]})`;
     this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)), ...this.#gap(place) }, { walk: this.#together });
   }
 }
