@@ -143,5 +143,20 @@
     "number": "1,000 people",
     "source": "A size we chose: where the group of the largest hospitals begins in tools/facts.mjs (SIZES)",
     "in": ["sites/main/index.html"]
+  },
+  {
+    "number": "32 of 100",
+    "source": "What our agent answered a visitor of Shop Around. tests/ask-us/other-teams.test.mjs asks again and compares",
+    "in": ["docs/checks/other-teams.md"]
+  },
+  {
+    "number": "72 of 100",
+    "source": "What our agent answered a visitor of OPC Fleet Studio. tests/ask-us/other-teams.test.mjs asks again and compares",
+    "in": ["docs/checks/other-teams.md"]
+  },
+  {
+    "number": "16,774 people",
+    "source": "How many people that answer was counted from. tests/ask-us/other-teams.test.mjs asks again and compares",
+    "in": ["docs/checks/other-teams.md"]
   }
 ]
