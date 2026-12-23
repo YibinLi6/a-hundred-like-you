@@ -169,6 +169,17 @@ export class Stage {
     this.fit();
   }
 
+  /** Whether the guide's bar stays in sight, wherever somebody scrolls. In a very low window it doesn't. */
+  get #isOver() {
+    return getComputedStyle(this.#bar).position !== "static";
+  }
+
+  /** How much of their place the guide's bar leaves people as high as it is now, in pixels. It takes nothing where they are not in sight. */
+  get room() {
+    const top = this.#stand && this.#isOver ? this.#stand.getBoundingClientRect().top + scrollY : Infinity;
+    return top > innerHeight - LOWEST ? Infinity : innerHeight - this.#bar.offsetHeight - top;
+  }
+
   /** Words with `data-gap` in the middle of the people's place: from where to where these leave it free. */
   #gap(place) {
     const words = this.#stand.parentElement.querySelector(":scope > [data-gap]")?.getBoundingClientRect();
@@ -183,7 +194,7 @@ export class Stage {
     if (end - top < 1) return;
     // Where the bar begins when nobody has scrolled. A place further down is the whole height for people,
     // and so it is where the bar does not stay in sight.
-    const bar = getComputedStyle(this.#bar).position === "static" ? end : innerHeight - this.#bar.offsetHeight - scrollY;
+    const bar = this.#isOver ? innerHeight - this.#bar.offsetHeight - scrollY : end;
     const bottom = top < bar ? Math.min(end, Math.max(bar, top + LOWEST)) : end;
     const { offsetWidth: width, offsetHeight: height } = this.#element;
     // A scene may let the crowd go on below the edge by a share of its place, to cut the front row off.
