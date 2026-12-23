@@ -1,0 +1,148 @@
+"""Asks one AI the questions of ai-alone.md, and keeps every answer word for word.
+
+    python research/ai_ask.py --url http://127.0.0.1:8301/v1 --model llama-3.2-3b
+    python research/ai_ask.py --url http://127.0.0.1:8301/v1 --model llama-3.2-3b --rehearse
+    python research/ai_ask.py --url http://127.0.0.1:8301/v1 --model qwen3.5-9b --thinking
+
+The first line asks both rounds and the question in a visitor's words. With --rehearse it asks a few other questions, shows how
+it reads the answers and keeps nothing. With --thinking it asks the first round once more, with the AI's thinking switched on.
+That works with llama.cpp only. If something interrupts it, the same line goes on where it stopped.
+
+Any server will do that speaks OpenAI's protocol. No key is sent from here. For an AI that needs one, start
+tests/live/with-key.mjs first and give the address that it shows. The answers go to data/ai-alone/answers.
+"""
+import argparse
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import date
+from pathlib import Path
+
+from ai_read import read
+
+DATA = Path(__file__).resolve().parent / "data" / "ai-alone"
+TIMES, VISITOR_TIMES = 5, 20
+MOST_TOKENS, THINKING_TOKENS = 4000, 3000
+LONGEST = 900  # seconds for one answer
+PAUSES = (5, 10, 20, 40, 60)  # seconds between two tries, if the server is busy or has just been started
+
+
+class Stop(Exception):
+    """Something that asking again won't mend."""
+
+
+def call(url, body=None):
+    """One request to the server. The reply, or None if it makes sense to try again."""
+    request = urllib.request.Request(url, body and json.dumps(body).encode(), {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=LONGEST) as reply:
+            return json.load(reply)
+    except urllib.error.HTTPError as error:
+        if error.code in (408, 429) or error.code >= 500:
+            return None
+        raise Stop(f"The server says no ({error.code}): {error.read().decode(errors='replace')[:300]}") from None
+    except (urllib.error.URLError, TimeoutError, ConnectionError):
+        return None
+
+
+def ask(server, model, text, thinking=False):
+    """The answer to one question in a new conversation. Nothing else is sent, so all settings are the server's own."""
+    body = {"model": model, "messages": [{"role": "user", "content": text}], "max_completion_tokens": MOST_TOKENS}
+    if thinking:
+        body |= {"chat_template_kwargs": {"enable_thinking": True}, "thinking_budget_tokens": THINKING_TOKENS}
+    for pause in (*PAUSES, None):
+        reply = call(f"{server}/chat/completions", body)
+        if reply:
+            choice = reply["choices"][0]
+            ended = {} if choice["finish_reason"] == "stop" else {"ended": choice["finish_reason"]}
+            return {"answer": choice["message"].get("content") or "", "tokens": reply["usage"]["completion_tokens"], **ended}
+        if pause:
+            time.sleep(pause)
+    raise Stop(f"{model} at {server} doesn't answer. Is it still running?")
+
+
+def settings(server):
+    """How llama.cpp runs this AI. Other servers don't say."""
+    try:
+        about = json.loads(urllib.request.urlopen(f"{server.removesuffix('/v1')}/props", timeout=10).read())
+        used = about["default_generation_settings"]["params"]
+        return {"program": f"llama.cpp {about['build_info']}", "file": Path(about["model_path"]).name,
+                **{name: round(used[name], 3) for name in ("temperature", "top_k", "top_p", "min_p")}}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def everything(asked, thinking):
+    """All there is to ask: the round, the number of the question (from 1), the how manieth time, and the words."""
+    numbered = [(n, question["text"]) for n, question in enumerate(asked["questions"], 1)]
+    if thinking:
+        return [("thinking", n, 1, text) for n, text in numbered]
+    rounds = (("first", ""), ("second", asked["second_round_adds"]))
+    return [(name, n, again, text + more) for again in range(1, TIMES + 1) for name, more in rounds for n, text in numbered] \
+        + [("visitor", 0, again, asked["in_a_visitors_words"]) for again in range(1, VISITOR_TIMES + 1)]
+
+
+def run(server, model, thinking, at_once):
+    """Ask what has not been answered yet, and write each answer down as soon as it comes."""
+    asked = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
+    path = DATA / "answers" / f"{model.replace('/', '-').replace(':', '-')}.jsonl"
+    path.parent.mkdir(exist_ok=True)
+    if not path.exists():
+        about = {"model": model, "asked": f"{date.today()}", **settings(server)}
+        path.write_text(json.dumps(about) + "\n", encoding="utf-8", newline="\n")
+    lines = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()[1:]]
+    done = {(line["round"], line["question"], line["time"]) for line in lines}
+    left = [task for task in everything(asked, thinking) if task[:3] not in done]
+    print(f"{model}: {len(left)} to ask, {len(done)} done before", flush=True)
+    start = time.perf_counter()
+    with ThreadPoolExecutor(at_once) as pool, path.open("a", encoding="utf-8", newline="\n") as file:
+        waiting = {pool.submit(ask, server, model, task[3], thinking): task for task in left}
+        try:
+            for answered, reply in enumerate(as_completed(waiting), 1):
+                name, question, again, _ = waiting[reply]
+                line = {"round": name, "question": question, "time": again, **reply.result()}
+                file.write(json.dumps(line, ensure_ascii=False) + "\n")
+                file.flush()
+                if answered % 50 == 0 or answered == len(left):
+                    print(f"{answered} of {len(left)} after {time.perf_counter() - start:.0f} seconds", flush=True)
+        except (Stop, KeyboardInterrupt):
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+    return path
+
+
+def rehearse(server, model, thinking):
+    """Other questions, about people from 2023/24, to see whether the answers are read rightly. Nothing is kept."""
+    asked = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
+    for question in asked["rehearsal"]:
+        for name, more in (("first round", ""), ("second round", asked["second_round_adds"])):
+            start = time.perf_counter()
+            reply = ask(server, model, question["text"] + more, thinking)
+            said, unsure = read(reply)
+            print(f"--- {question['goal']}, {name}: {said}{', does not know' if unsure else ''} ({reply['tokens']} tokens, "
+                  f"{time.perf_counter() - start:.1f} seconds, {reply.get('ended', 'complete')})\n{reply['answer']}\n", flush=True)
+
+
+def main():
+    options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    options.add_argument("--url", required=True, help="where the AI answers, up to and including /v1")
+    options.add_argument("--model", required=True, help="its name on that server")
+    options.add_argument("--rehearse", action="store_true", help="other questions, nothing is kept")
+    options.add_argument("--thinking", action="store_true", help="the first round once more, with thinking switched on")
+    options.add_argument("--at-once", type=int, default=1, help="how many questions at the same time (1)")
+    chosen = options.parse_args()
+    server = chosen.url.rstrip("/")
+    try:
+        if chosen.rehearse:
+            rehearse(server, chosen.model, chosen.thinking)
+        else:
+            print(run(server, chosen.model, chosen.thinking, chosen.at_once))
+    except Stop as why:
+        sys.exit(f"{why}\nEvery answer so far is kept. The same line goes on from here.")
+
+
+if __name__ == "__main__":
+    main()

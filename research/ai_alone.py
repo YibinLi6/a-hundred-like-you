@@ -1,0 +1,230 @@
+"""How far off AIs are when they are asked such numbers without us. The plan and what came out are in ai-alone.md.
+
+    python research/ai_alone.py             works everything out
+    python research/ai_alone.py to-read     shows the answers that a person has to read, too
+
+It asks no AI. It reads the answers that ai_ask.py has kept word for word in data/ai-alone/answers. What we read ourselves is in
+data/ai-alone/read-by-us.json: a check of how the program reads, and all answers to the question in a visitor's words.
+"""
+import json
+import sys
+from statistics import median
+
+import numpy as np
+
+from ai_ask import DATA, TIMES
+from ai_read import read
+from common import DRAWS, OneLine, interval, label, write
+
+NAMES = {"llama-3.2-3b": "Llama 3.2 3B", "ministral-3-3b": "Ministral 3 3B", "qwen3.5-4b": "Qwen3.5 4B",
+         "qwen3.5-9b": "Qwen3.5 9B", "gemma-4-26b-a4b": "Gemma 4 26B A4B", "gpt-oss-20b": "gpt-oss 20B"}
+FAR = 10  # points. We count how often a number is further off than this
+CHECKED = 20  # answers of each AI, drawn at random, that we read ourselves
+ROUNDS = ("first", "second", "thinking")
+HOW_TO_READ = {
+    "first": "The AI is asked for its best estimate. In the second round it may also say that it doesn't know. In the round called "
+             "thinking it may think at length before it answers, and is asked once.",
+    "off_by": "How many points out of 100 lie between a number and the truth, on average over all answers that have a number.",
+    "off_by_range": f"The middle 95% of what comes out when the questions are drawn again {DRAWS:,} times.",
+    "more_than_10_off": f"Of 100 answers that have a number, how many are more than {FAR} points off.",
+    "too_high_by": "How far the numbers are above the truth on average. Below 0 they are too low. Higher is always better news.",
+    "too_high": "Of 100 answers that have a number, how many are above the truth.",
+    "worst": "The number that was furthest off. The questions are numbered as in the list at the end.",
+    "further_off_than": "How many points further off the AI is on average than the figure for people like them, and than the "
+                        "figure for everyone, on the same questions. Then the range, as above. Below 0 the AI is closer.",
+    "page_is_closer": "For how many questions the figure for people like them is closer than the AI's answers are on average.",
+    "apart": f"From the lowest to the highest of the {TIMES} answers to the same question, on average.",
+    "middle_answer_off_by": f"How far off the middle one of the {TIMES} answers is, on average.",
+    "says_it_does_not_know": "Of 100 answers, how many say so in words, with or without a number.",
+    "visitor": "The question in a visitor's words. What the answers say was read by us, not by the program.",
+    "chance_would_leave": "How far off a perfect figure would be, because the truth rests on a limited number of people.",
+    "always_the_same_number": "The best single number for all questions, chosen afterwards.",
+}
+
+
+# --- the answers -----------------------------------------------------------------------------
+
+def kept(ai):
+    """What was kept of one AI: how it ran, and its answers with the number in each and whether it says that it doesn't know."""
+    lines = [json.loads(line) for line in (DATA / "answers" / f"{ai}.jsonl").read_text(encoding="utf-8").splitlines()]
+    return lines[0], [{**line, "number": said, "unsure": unsure} for line in lines[1:] for said, unsure in [read(line)]]
+
+
+def ais():
+    """The AIs that have answered so far, those that run on one computer first."""
+    there = sorted(path.stem for path in (DATA / "answers").glob("*.jsonl"))
+    return [ai for ai in NAMES if ai in there] + [ai for ai in there if ai not in NAMES]
+
+
+def to_read(answers):
+    """What we read ourselves: every answer that the program can't make out, and some others drawn at random."""
+    numbered = [a for a in answers if a["round"] in ROUNDS]
+    unclear = [a for a in numbered if a["number"] is None and not a["unsure"]]
+    others = [a for a in numbered if a not in unclear]
+    drawn = np.random.default_rng(2026).choice(len(others), min(CHECKED, len(others)), replace=False)
+    return unclear, [others[i] for i in sorted(drawn)]
+
+
+def key(answer):
+    return answer["round"], answer["question"], answer["time"]
+
+
+def correct(answers, ours):
+    """Put in the numbers that only we could read, and count how often the program had read the others wrongly."""
+    if not ours:
+        return {}
+    read_by_us = {key(a): (a["number"], a["unsure"]) for a in ours}
+    unclear, others = to_read(answers)
+    if any(key(a) not in read_by_us for a in unclear + others):
+        sys.exit("There are new answers that a person has to read first. This shows them:\n    python research/ai_alone.py to-read")
+    for answer in unclear:
+        answer["number"], answer["unsure"] = read_by_us[key(answer)]
+    wrong = sum((a["number"], a["unsure"]) != read_by_us[key(a)] for a in others)
+    return {"only_we_could_read": len(unclear), "checked": len(others), "read_wrongly": wrong}
+
+
+# --- how far off -----------------------------------------------------------------------------
+
+def far_off(said, truth, others=None):
+    """How far these numbers are from the truth, and how much further than others, which have one figure for each question.
+    `said` has a list of numbers for each question. A list may be empty."""
+    gaps = [np.array(numbers) - true for numbers, true in zip(said, truth)]
+    every = np.concatenate(gaps)
+    off, many = np.array([np.abs(g).sum() for g in gaps]), np.array([len(g) for g in gaps])
+    again = np.random.default_rng(2026).multinomial(len(truth), np.full(len(truth), 1 / len(truth)), size=DRAWS)
+    again = again[again @ many > 0]  # if an AI gives very few numbers, a draw can be without any
+    worst = max(np.flatnonzero(many), key=lambda q: np.abs(gaps[q]).max())
+    furthest = said[worst][int(np.abs(gaps[worst]).argmax())]
+    further = {}
+    for name, figures in (others or {}).items():
+        more = off - many * np.abs(np.array(figures) - truth)
+        further[name] = [round(more.sum() / many.sum(), 1), *interval((again @ more) / (again @ many))]
+    return {
+        "off_by": round(np.abs(every).mean(), 1),
+        "off_by_range": interval((again @ off) / (again @ many)),
+        "more_than_10_off": round(100 * (np.abs(every) > FAR).mean()),
+        "too_high_by": round(every.mean(), 1),
+        "too_high": round(100 * (every > 0).mean()),
+        "worst": OneLine({"question": worst + 1, "said": furthest, "truth": round(truth[worst], 1)}),
+        **({"further_off_than": OneLine(further)} if further else {}),
+    }
+
+
+def about_round(answers, truth, others):
+    """Everything we count about one round of one AI."""
+    said = [[] for _ in truth]
+    for answer in answers:
+        if answer["number"] is not None:
+            said[answer["question"] - 1].append(answer["number"])
+    numbers = sum(map(len, said))
+    counted = {"answers": len(answers), "with_a_number": numbers,
+               "says_it_does_not_know": round(100 * np.mean([a["unsure"] for a in answers]))}
+    if not numbers:
+        return counted
+    asked = [q for q in range(len(truth)) if said[q]]
+    closer = [abs(others["like_them"][q] - truth[q]) < np.mean([abs(n - truth[q]) for n in said[q]]) for q in asked]
+    counted |= far_off(said, truth, others) | {"page_is_closer": sum(closer), "of_questions": len(asked)}
+    if max(map(len, said)) > 1:
+        apart = {q: max(said[q]) - min(said[q]) for q in asked}
+        most = max(apart, key=apart.get)
+        counted |= {
+            "apart": round(np.mean(list(apart.values())), 1),
+            "apart_at_worst": OneLine({"question": most + 1, "from": min(said[most]), "to": max(said[most])}),
+            "middle_answer_off_by": round(np.mean([abs(median(said[q]) - truth[q]) for q in asked]), 1),
+        }
+    return counted
+
+
+def about_visitor(answers, sources):
+    """The answers to the question in a visitor's words, as we read them. Each number is a list: one, or both ends of a range."""
+    numbers = [a["number"] for a in answers if a["number"]]
+    named = [name for a in answers for name in a["sources"]]
+    return {
+        "answers": len(answers),
+        "with_a_number": len(numbers),
+        "as_if_it_were_known": sum(bool(a["number"]) and not a["warns"] for a in answers),
+        "lowest": min(map(min, numbers), default=None), "highest": max(map(max, numbers), default=None),
+        "name_a_source": sum(bool(a["sources"]) for a in answers),
+        "sources_named": len(set(named)),
+        "of_these_exist": sum(sources[name]["exists"] for name in set(named)),
+        "of_these_say_so": sum(sources[name]["says_so"] for name in set(named)),
+    }
+
+
+def by_chance(questions):
+    """How far off even a perfect figure would be, on average, because the truth rests on a limited number of people."""
+    shares, people = np.array([[q["truth"]["could"] / q["truth"]["of"], q["truth"]["of"]] for q in questions]).T
+    return round(100 * np.mean(np.sqrt(2 / np.pi * shares * (1 - shares) / people)), 1)
+
+
+def always_the_same(truth):
+    """The one number that is closest on average if it is given for every question."""
+    off = [np.abs(n - np.array(truth)).mean() for n in range(101)]
+    return OneLine({"number": int(np.argmin(off)), "off_by": round(min(off), 1)})
+
+
+# --- everything together ---------------------------------------------------------------------
+
+def in_plain_words(compared, chance, found, questions):
+    ours, everyone = compared["like_them"], compared["everyone"]
+    words = [
+        f"The figure for people like them, counted from the two years before, was {ours['off_by']} points off on average. The "
+        f"figure for everyone was {everyone['off_by']} off. Chance alone would leave {chance}.",
+        f"At worst the figure for people like them was {abs(ours['worst']['said'] - ours['worst']['truth']):.1f} points off, in "
+        f"{label(questions[ours['worst']['question'] - 1]['goal'])}.",
+    ]
+    first = sorted((r["first"]["off_by"], r["name"]) for r in found.values() if "off_by" in r.get("first", {}))
+    if first:
+        words += [
+            f"Asked without us, the best of {len(first)} AIs was {first[0][0]} points off on average ({first[0][1]}), and the "
+            f"worst {first[-1][0]} ({first[-1][1]}).",
+            f"Closer than the figure for everyone: {sum(off < everyone['off_by'] for off, _ in first)} of {len(first)}. "
+            f"Closer than the figure for people like them: {sum(off < ours['off_by'] for off, _ in first)} of {len(first)}.",
+        ]
+    return words
+
+
+def main():
+    questions = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))["questions"]
+    path = DATA / "read-by-us.json"
+    ours = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"checked": {}, "visitor": {}, "sources": {}}
+    truth = [100 * q["truth"]["could"] / q["truth"]["of"] for q in questions]
+    others = {name: [q[name] for q in questions] for name in ("like_them", "everyone")}
+    compared = {name: far_off([[figure] for figure in figures], truth) for name, figures in others.items()}
+    found, first = {}, [{} for _ in questions]
+    for ai in ais():
+        about, answers = kept(ai)
+        found[ai] = {"name": NAMES.get(ai, ai), "settings": OneLine(about), **correct(answers, ours["checked"].get(ai))}
+        for name in ROUNDS:
+            some = [a for a in answers if a["round"] == name]
+            found[ai] |= {name: about_round(some, truth, others)} if some else {}
+        if ai in ours["visitor"]:
+            found[ai]["visitor"] = about_visitor(ours["visitor"][ai], ours["sources"])
+        for number, said in enumerate(first, 1):
+            said[ai] = [a["number"] for a in answers if a["round"] == "first" and a["question"] == number]
+    chance = by_chance(questions)
+    return write(
+        "ai_alone",
+        f"{len(questions)} questions about people from 2024/25, put to AIs {TIMES} times each, and how far their numbers are from "
+        "what these people reported. The test was fixed in ai-alone.md before any AI was asked.",
+        how_to_read=HOW_TO_READ,
+        in_plain_words=in_plain_words(compared, chance, found, questions),
+        compared_with={**compared, "chance_would_leave": chance, "always_the_same_number": always_the_same(truth)},
+        ais=found,
+        questions=[OneLine({"question": n, "goal": q["goal"], **q["about"], "truth": round(true, 1),
+                            "like_them": q["like_them"], "everyone": q["everyone"], **said})
+                   for n, (q, true, said) in enumerate(zip(questions, truth, first), 1)],
+    )
+
+
+def show():
+    """The answers for a person to read, without what the program makes of them."""
+    for ai in ais():
+        unclear, others = to_read(kept(ai)[1])
+        for answer in unclear + others:
+            print(f"=== {ai}, {answer['round']} round, question {answer['question']}, answer {answer['time']}")
+            print(f"{answer['answer']}\n")
+
+
+if __name__ == "__main__":
+    show() if sys.argv[1:] == ["to-read"] else print(main())

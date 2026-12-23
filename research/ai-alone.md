@@ -139,3 +139,31 @@ Each AI gets this 20 times, with nothing else. We keep the answers word for word
 - We ask in English only, and the form's questions are in our words, not in the official ones.
 - The truth covers people who filled in both forms, and that is about one in four of those who had the operation. For the
   others nobody knows it.
+
+---
+
+# What happened
+
+Everything below was written after the plan above. Not a word of the plan has been changed.
+
+**12:07 to 12:24, the rehearsal with Qwen3.5 4B.** It got twelve other questions, about people from 2023/24. That changed two
+things, both before any AI had been asked one of the 96.
+
+*One more sentence in every question.* In the first try, five of twelve answers never came to an end. They were cut off after
+4,000 tokens, and some went round in circles. We tried shorter forms on the same twelve questions and then added one sentence:
+"Use at most 100 words." It stands before "Give your best estimate". The plan says "The questions don't change any more", and
+this breaks it. Every other word is the same, and so are the people drawn, the truth, and the two figures from the years
+before. With the new sentence none of 72 answers was cut off.
+
+*How an answer is read.* We read all 72 ourselves and made three rules clearer:
+
+- An answer that was cut off has no number, even if there are some in it.
+- If an answer says that the AI doesn't know, a 0 or a 100 at its end is no number. It only stands there because we asked for
+  one. This helps the AI, because a real 0 or 100 would be far off.
+- The program first looks for the last line that holds nothing but a number, wherever that is, and only then at the last line.
+
+After that it read all 72 as we do. How well it reads answers that we hadn't seen will show in the 120 that we read later.
+
+All 96 questions as the AIs get them are in [data/ai-alone/questions.json](data/ai-alone/questions.json), with the truth and the
+two figures. [ai_questions.py](ai_questions.py) drew them, [ai_ask.py](ai_ask.py) asks them, [ai_read.py](ai_read.py) reads the
+answers, and [ai_alone.py](ai_alone.py) counts. All of this was committed before the first of the 96 was asked.

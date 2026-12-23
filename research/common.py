@@ -296,12 +296,16 @@ def _text(value, indent=""):
     return "[\n" + ",\n".join(inner + _text(v, inner) for v in value) + f"\n{indent}]"
 
 
+def write_json(path, data):
+    """Write a file of data in a form that people can read, too."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_text(_plain(data)) + "\n", encoding="utf-8", newline="\n")
+    return path
+
+
 def write(name, about, **data):
     """Write one results file. Every file starts with a line that says what it is."""
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    path = RESULTS / f"{name}.json"
-    path.write_text(_text(_plain({"about": about, **data})) + "\n", encoding="utf-8", newline="\n")
-    return path
+    return write_json(RESULTS / f"{name}.json", {"about": about, **data})
 
 
 def write_page(name, text):
