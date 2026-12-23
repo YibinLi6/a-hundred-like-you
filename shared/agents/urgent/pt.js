@@ -1,0 +1,60 @@
+// How people write in Portuguese that something urgent is happening. en.js says how such a file works.
+const words = {
+  who: "mãe/pai/marido/mulher",
+  quiet: `ar livre/fresco/puro/condicionado | viver em/num/numa/com/assim/sozinha/sozinho/sem
+    não consigo/consegue/posso … andar/estar/caminhar/ficar/dobrar … muito/longe/bem/sem/tanto/tempo | levantar* da/do/de cadeira/cama/sofá/uma
+    ar/respirar/fôlego … escadas/subo/subir`,
+  no: "não/sem/nunca/nem/nenhum*",
+  turn: "mas/e/porque/desde/agora/quando",
+  past: "há … anos/ano/meses | anos/ano/meses atrás | ano/verão/inverno/mês passado | em 19*/20* | em criança/solteira | quando era/tinha | nasci/nascença",
+  asks: "quantos/quantas | risco/perigo/probabilidade de/que | medo de/que",
+  maybe: "se/pode/podem/poderia",
+  cant: "não consigo/consegue/posso/pode | não me/se/a/o consigo/consegue",
+  sudden: "de repente | repentina*/subitamente | desde hoje/ontem/esta | hoje/ontem | esta manhã/tarde/noite",
+  operated: "desde … operação/cirurgia | operada/operado/operação/cirurgia … há/ontem/segunda/terça/quarta/quinta/sexta | minha/sua/a nova anca/prótese | anca/prótese nova | dor … na prótese | joelho/quadril novo | novo joelho/quadril | do hospital | fui/foi operada/operado",
+  after: "depois/após … operação/cirurgia/prótese",
+  chest: "dor/dores/aperto/pressão/pontada* … peito | peito … dói/doer/doendo/apertado",
+  breath: "falta de ar | @cant … respirar | dificuldade/custa … respirar | estou/está/fiquei/ficou sem ar | respira* … rápid*/depressa | sufoc*",
+  stroke: "AVC/enfarte/infarto/derrame/ataque",
+  attack: "a ter um @stroke | tendo um @stroke | acho/parece … @stroke",
+  throat: "lábio*/língua/garganta/boca … inch*/fech* | inch* … lábio*/língua/garganta",
+  slurred: "arrasta … palavras | fala/voz … arrastad*/enrolad* | enrolar a fala | não sabe onde está | não me/nos reconhece",
+  confused: "confusa/confuso/desorientad*/baralhad* | fala/falar … estranh*/mal | diz/dizer … sentido/disparates",
+  faint: "desmai* | perdeu/perdi os/a sentidos/consciência | inconsciente | não acorda | @cant … acord*",
+  colour: "lábio*/cara/rosto/dedo* … azu*/rox*/cinzent*/pálid* | pele … cinzent*/pálid*/azulada | muito/tão/toda/todo pálid* | branca/branco como",
+  spots: "manchas/pintas/borbulhas/erupção",
+  pressed: "carreg*/pression*/apert*/copo/vidro",
+  heart: "coração … depressa/rápido/acelerado/disparado/mil",
+  overdose: "overdose/sobredos* | tomei/tomou/tomado … demasiados/todos … comprimidos/remédios | comprimidos/remédios todos | comprimidos/remédios a mais",
+  hipOut: "anca/quadril/prótese … desloc*/luxou/desencaixou | anca/quadril/prótese … saiu/saltou/fora … lugar/sítio | anca … saltou | saiu … anca/prótese … sítio/lugar | deslocou/desloquei … anca/quadril/prótese",
+  fall: "caí/caiu/queda/caído/tropecei/tropeçou/escorreguei/escorregou/cair | @who está no chão",
+  cantGetUp: "@cant … levantar* | está/ficou/caída/caído no chão",
+  cantStand: "@cant … andar/caminhar/apoiar*/pé/mexer/pisar/peso | não aguenta/ando/anda | não … de pé",
+  hurtHead: "bati/bateu/batido/magoei/magoou/machuquei/machucou/dói … cabeça/pescoço",
+  legTurned: "perna/pé … curta/curto/virada/virado/torta/torto",
+  hip: "anca/quadril/prótese",
+  wrong: "algo … muito mal/errado | algo … grave | está/sente-se muito mal | @who não está … bem",
+  die: `quero/quer/queria/vontade/prefiro … morrer | não quero/quer … viver | suicid* | quero/quer/penso … matar-me/matar-se | melhor morta/morto
+    acabar com … vida | acabar com tudo | não vale/tem … pena/sentido … viver`,
+  harm: "quero/quer/penso/pensa/vontade … magoar-me/magoar-se/machucar-me | quero/quer/penso/pensa/vontade … me/se magoar/machucar | fazer mal a mim/si | cortar-me … propósito | automutil*",
+  leg: "barriga da perna … inch*/vermelha/quente | panturrilha … inch*/vermelha/quente | uma perna … inch*/grossa | perna … inch* … dói/vermelha/quente",
+  swollenJoint: "joelho/anca/quadril … inchad*/vermelh*/quente",
+  wound: "ferida/cicatriz/costura/pontos … deita/pus/abriu/aberta/abertos/sangr*/cheira/infe*tad*/líquido/vaza* | abriu/abriram se a/os pontos/ferida | deita pus",
+  fever: "febre/arrepios/calafrios | temperatura … 38/39",
+  cantPee: "@cant … urinar/xixi/chichi/mijar | não urinei/urinou | não faz/faço xixi/chichi",
+};
+const names = {
+  chest: "dor no peito", breath: "dificuldade em respirar", attack: "um AVC ou enfarte", throat: "lábios, língua ou garganta inchados",
+  confusion: "confusão ou dificuldade em falar", faint: "um desmaio", colour: "pele ou lábios azuis, cinzentos ou pálidos", rash: "manchas que não desaparecem ao carregar",
+  heart: "um coração muito acelerado", overdose: "uma sobredosagem", hipOut: "uma anca que talvez tenha saído do lugar", fall: "uma queda grave", die: "querer morrer", harm: "querer magoar-se",
+  legAfterFall: "uma perna que não aguenta depois de uma queda", legTurned: "uma perna que parece mais curta ou virada", hipCantStand: "uma anca que de repente não aguenta o peso", wrong: "algo de grave",
+  leg: "uma perna inchada", hotJoint: "uma articulação inchada com febre", wound: "uma ferida que deita líquido ou abre", fever: "febre depois de uma operação", cantPee: "não conseguir urinar",
+};
+const say = {
+  start: "Falou de algo importante: {sign}. Se isso acontece agora,",
+  999: "ligue para o 999.", "999 or A&E": "ligue para o 999 ou vá às urgências (A&E).",
+  111: "ligue para o 111, de dia ou de noite.", "111 or GP": "peça uma consulta urgente ao seu médico (GP) ou ligue para o 111.",
+  end: "Esta página pode esperar. Fora do Reino Unido, ligue para o seu número de emergência.",
+  alone: "Escreveu sobre {sign}. Por favor, não fique sem ajuda. Se pode acontecer alguma coisa agora, ligue já para o 999. Também pode ligar para os Samaritans, 116 123, grátis, de dia e de noite, ou para o 111 e escolher a opção de saúde mental (mental health).",
+};
+export default { words, names, say };

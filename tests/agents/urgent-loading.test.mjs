@@ -1,0 +1,77 @@
+// The phrases of a language are only fetched when somebody writes in it, and a file that does
+// not come never holds up a message. The steps build on each other, because a file that was
+// fetched once stays.
+
+import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import { mock, test } from "node:test";
+import { load } from "./helpers/source.mjs";
+
+const fetched = [];
+const broken = new Set();
+registerHooks({
+  load(url, context, next) {
+    const lang = /\/urgent\/([a-z]{2})\.js$/.exec(url)?.[1];
+    if (lang && broken.has(lang)) throw new Error("Failed to fetch dynamically imported module");
+    if (lang) fetched.push(lang);
+    return next(url, context);
+  },
+});
+const newlyFetched = () => fetched.splice(0).sort();
+
+const { urgentSign } = await load("shared/agents/urgent.js");
+const { Visit } = await load("sites/main/js/visit.js");
+const { VisitAgents } = await load("sites/main/js/agents.js");
+const { catalogue } = await import("./helpers/source.mjs");
+
+const newVisit = () => {
+  const visit = new Visit({ catalogue });
+  return { visit, agents: new VisitAgents({ visit, base: "http://localhost/" }) };
+};
+
+test("the page's first load holds the English phrases only", () => {
+  assert.deepEqual(newlyFetched(), ["en"]);
+});
+
+test("an English message fetches nothing more, with a sign and without", async () => {
+  assert.equal(await urgentSign("I want to kneel in my garden again and sleep through the night."), null);
+  assert.equal((await urgentSign("I have chest pain and my arm hurts.")).id, "chest");
+  assert.deepEqual(newlyFetched(), []);
+});
+
+test("a message in another language fetches that one", async () => {
+  assert.equal(await urgentSign("Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla."), null);
+  assert.deepEqual(newlyFetched(), ["es"]);
+  assert.equal(await urgentSign("Ich möchte wieder im Garten knien können und nachts durchschlafen."), null);
+  assert.deepEqual(newlyFetched(), ["de"]);
+});
+
+test("a file that does not come leaves a line in the console, and the message goes through", async () => {
+  broken.add("fr");
+  const warn = mock.method(console, "warn", () => {});
+  try {
+    assert.equal(await urgentSign("J'ai mal à la poitrine depuis ce matin et je suis seule."), null);
+    assert.equal(warn.mock.callCount(), 1);
+    assert.match(warn.mock.calls[0].arguments[0], /urgent signs in "fr" did not load/);
+
+    const { visit, agents } = newVisit();
+    const turn = await agents.send("Je voudrais pouvoir m'agenouiller dans mon jardin et dormir la nuit.");
+    assert.equal(turn.error?.code, "no-ai");
+    assert.ok(turn.text.length > 20);
+    assert.ok(visit.goals.length > 0, "the key words still find a goal");
+    assert.equal(agents.busy, false);
+  } finally {
+    warn.mock.restore();
+  }
+  assert.deepEqual(newlyFetched(), []);
+});
+
+test("a short message that could be several languages is read in all of them, except the broken one", async () => {
+  const warn = mock.method(console, "warn", () => {});
+  try {
+    assert.equal((await urgentSign("dolore al petto")).lines[0].lang, "it");
+  } finally {
+    warn.mock.restore();
+  }
+  assert.deepEqual(newlyFetched(), ["it", "pl", "pt", "ro", "tr", "zh"]);
+});

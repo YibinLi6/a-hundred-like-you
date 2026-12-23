@@ -1,0 +1,57 @@
+// How people write in Spanish that something urgent is happening. en.js says how such a file works.
+const words = {
+  quiet: `cortarme las/el | muero/muerto/muerta/morir/morirme de/por | me mata | aire libre/fresco/puro | vivir así/en/sola/solo/con/sin | parte el corazón
+    no puedo/puede andar/caminar/estar/doblar … mucho/lejos/bien/sin/largo/tanto | levantar* de la/una | falta/ahogo/respirar … subir/subo/escaleras/cuestas`,
+  no: "no/sin/nunca/ni/tampoco",
+  turn: "pero/y/porque/aunque/ahora/cuando",
+  past: "hace … años/año/meses | año/verano/invierno/mes pasado | en 19*/20* | de niña/niño/joven/nacimiento/soltera | cuando era/tenía | nací",
+  asks: "cuántos/cuántas | riesgo*/peligro/posibilidad/probabilidad de | miedo a/de/que",
+  maybe: "si/puede/pueden/podría",
+  cant: "no puedo/puede/consigo/consigue/logro/logra | no me/se/la/lo puedo/puede",
+  sudden: "de repente/pronto/golpe | desde hoy/ayer/anoche/esta | hoy/ayer/anoche | esta mañana/tarde/noche",
+  operated: "desde … operación/operaron/cirugía | me/le/la/lo operaron | operaron a/el/ayer | operado/operada hace/ayer/el | mi/su/la cadera/rodilla nueva | mi/su/la nueva cadera/rodilla/prótesis | dolor … en la prótesis | del hospital",
+  after: "después/tras … operación/cirugía",
+  chest: "dolor/opresión/presión/pinchazos/peso … pecho | duele … pecho | pecho … duele/oprime",
+  breath: "@cant … respirar | me/le falta … aire | me ahogo | se ahoga | cuesta/dificultad … respirar | respira* … rápido/deprisa/agitad*",
+  attack: "teniendo/dando/sufriendo … ictus/infarto/derrame | creo/parece … ictus/infarto/derrame",
+  throat: "labio*/lengua/garganta/boca … hinch*/gord*/cierra/cerrando | hinch* … labio*/lengua/garganta",
+  slurred: "arrastra … palabras | traba la lengua | no sabe dónde está | no me/nos reconoce",
+  confused: "confuso/confusa/confundido/confundida/desorientado/desorientada | habla … raro/mal | dice … tonterías/raras/sentido",
+  faint: "desmay*/desvaneció | perdió/perdido/perdí el conocimiento/sentido | inconsciente | no se despierta | @cant … despertar*",
+  colour: "labio*/cara/dedo* … azul*/morad*/gris*/pálid* | piel … azul*/gris*/pálid* | muy/toda/todo pálida/pálido | blanca/blanco como | puesto … gris/azul/pálid*",
+  spots: "sarpullido/manchas/ronchas/puntitos",
+  pressed: "presiono/presionar/aprieto/apretar/aprietas/vaso/cristal",
+  heart: "corazón … rápido/rapidísimo/deprisa/acelerado/mil",
+  overdose: "sobredosis | tomado/tomé/tomó … todas/demasiadas … pastillas",
+  hipOut: "cadera/prótesis … disloc*/desencaj* | cadera/prótesis … salido/salió/fuera … sitio/lugar/hueco | se … salido/salió la cadera/prótesis",
+  fall: "caí/cayó/caído/caída/tropecé/tropezó/tropezado/resbalé/resbaló/resbalado | madre/padre/marido/mujer está en el suelo",
+  cantGetUp: "@cant … levantar* | en el suelo",
+  cantStand: "@cant … apoyar*/andar/caminar/pisar/mover*/pie",
+  hurtHead: "golpe*/golpeó/dado/di/daño/duele … cabeza/cuello",
+  legTurned: "pierna/pie … corta/corto/girada/girado/torcida/torcido",
+  hip: "cadera/prótesis",
+  wrong: "algo … muy/va mal | algo … grave | encuentra/siente muy mal | la/lo veo … mal/fatal | madre/padre/marido/mujer no está … bien",
+  die: `quiero/quiere/quisiera/ganas … morir/morirme/morirse | no quiero/quiere … vivir/viviendo | suicid* | quiero/pienso … matarme | mejor muerta/muerto
+    quitarme/quitarse la vida | acabar con mi/su vida | acabar con todo | no … pena/sentido … vivir`,
+  harm: "quiero/quiere/pienso/piensa/pensando/ganas … hacerme/hacerse daño | ganas/quiero/pienso … cortarme | autolesion*",
+  leg: "pantorrilla … hinchad*/roja/caliente | una pierna … hinchad*/gorda/gruesa | pierna … hinchad* … duele/roja/caliente",
+  swollenJoint: "rodilla/cadera … hinchad*/roja/caliente",
+  wound: "herida/cicatriz/puntos … supura*/pus/abiert*/abrió/sangr*/líquido/huele/infectad* | abierto/abierta … herida/puntos/cicatriz | sale pus",
+  fever: "fiebre/calentura/escalofríos/tirit* | temperatura … 38/39",
+  cantPee: "@cant … orinar/mear/pis | no he/ha … orinado/orinar | pis/orinar … no … sale",
+};
+const names = {
+  chest: "dolor en el pecho", breath: "dificultad para respirar", attack: "un ictus o un infarto", throat: "labios, lengua o garganta hinchados",
+  confusion: "confusión o dificultad para hablar", faint: "un desmayo", colour: "piel o labios azules, grises o pálidos", rash: "manchas que no desaparecen al apretar",
+  heart: "un corazón muy acelerado", overdose: "una sobredosis", hipOut: "una cadera que quizá se ha salido", fall: "una mala caída", die: "querer morir", harm: "querer hacerse daño",
+  legAfterFall: "una pierna que no aguanta tras una caída", legTurned: "una pierna que parece más corta o girada", hipCantStand: "una cadera que de repente no aguanta el peso",
+  wrong: "que algo va muy mal", leg: "una pierna hinchada", hotJoint: "una articulación hinchada con fiebre", wound: "una herida que supura o se abre", fever: "fiebre tras una operación", cantPee: "no poder orinar",
+};
+const say = {
+  start: "Ha mencionado {sign}. Si está pasando ahora,",
+  999: "llame al 999.", "999 or A&E": "llame al 999 o vaya a urgencias (A&E).",
+  111: "llame al 111, de día o de noche.", "111 or GP": "pida una cita urgente con su médico (GP) o llame al 111.",
+  end: "Esta página puede esperar. Fuera del Reino Unido, llame a su número de emergencias.",
+  alone: "Ha escrito sobre {sign}. Por favor, no se quede sin ayuda. Si puede pasar algo ahora, llame al 999 de inmediato. También puede llamar a Samaritans, 116 123, gratis, de día y de noche, o al 111 y elegir la opción de salud mental (mental health).",
+};
+export default { words, names, say };

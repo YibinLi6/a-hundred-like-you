@@ -1,0 +1,124 @@
+// The first thing somebody types, in ten languages, on a page without an AI: it always gets an
+// answer, the urgent notice comes first when there is a sign, and the visitor can go on from it.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { catalogue, load, read } from "./helpers/source.mjs";
+
+const { Visit } = await load("sites/main/js/visit.js");
+const { VisitAgents } = await load("sites/main/js/agents.js");
+const { Agents } = await load("shared/agents/agents.js");
+
+// { lang: [[text, the questions it is about]] }
+const FIRST = JSON.parse(read("tests/agents/fixtures/first-messages.json"));
+
+function newVisit() {
+  const visit = new Visit({ catalogue });
+  const agents = new VisitAgents({ visit, base: "http://localhost/" });
+  const heard = { captions: [], busy: [] };
+  agents.on("change", (change) => { if ("busy" in change) heard.busy.push(change.busy); });
+  const send = (text, options) => agents.send(text, { ...options, onCaption: (parts, { final }) => heard.captions.push({ parts, final }) });
+  return { visit, agents, heard, send };
+}
+
+const textOf = (parts) => parts.map((part) => part.text).join("");
+
+for (const [lang, messages] of Object.entries(FIRST)) {
+  for (const [words, expected] of messages) {
+    test(`${lang}: "${words.slice(0, 40)}…" gets an answer`, async () => {
+      const { visit, agents, heard, send } = newVisit();
+      const turn = await send(words);
+      assert.equal(turn.urgent, undefined);
+      assert.equal(turn.byWords, true);
+      assert.ok(textOf(turn.parts).length > 20, "there is a sentence for the visitor");
+      assert.deepEqual(heard.captions.map(({ parts, final }) => [textOf(parts), final]), [[turn.text, true]]);
+      assert.deepEqual(heard.busy, [true, false]);
+      assert.equal(agents.busy, false);
+      assert.equal(agents.language.code, lang);
+      assert.deepEqual(visit.goals.map((goal) => goal.question).sort(), expected);
+      for (const goal of visit.goals) assert.ok(words.includes(goal.quote), `${goal.quote} is what they typed`);
+      assert.deepEqual(agents.transcript.map(({ who }) => who), ["visitor", "page"]);
+      assert.deepEqual(agents.log, [], "nothing left the page");
+    });
+  }
+
+  test(`${lang}: a sign comes first, nothing is sent, and the visitor can go on`, async () => {
+    const [, sign] = JSON.parse(read(`tests/agents/fixtures/urgent/${lang}.json`)).signs.find(([id]) => id === "chest");
+    const [words, expected] = messages[0];
+    const { visit, agents, heard, send } = newVisit();
+    const first = await send(`${words}\n${sign}`);
+    assert.equal(first.urgent.call, "999");
+    assert.equal(first.text, first.urgent.say);
+    assert.equal(textOf(heard.captions.at(-1).parts), first.urgent.say);
+    assert.deepEqual(visit.goals, [], "nothing is on the page before they go on");
+    assert.equal(agents.busy, false);
+
+    const second = await agents.goOn();
+    assert.equal(second.urgent, undefined);
+    assert.ok(second.text.length > 20);
+    assert.deepEqual(visit.goals.map((goal) => goal.question).sort(), expected);
+    assert.deepEqual(agents.transcript.map(({ who }) => who), ["visitor", "page", "page"], "their words stand there once");
+    assert.equal(visit.words.length, 1);
+  });
+}
+
+test("going on after words about dying leaves those out, everywhere", async () => {
+  const { visit, agents, send } = newVisit();
+  const first = await send("I want to kneel in my garden again. Some days I just want to die.");
+  assert.equal(first.urgent.alone, true);
+  assert.deepEqual(visit.words, ["I want to kneel in my garden again."]);
+  const second = await agents.goOn();
+  assert.deepEqual(visit.goals.map((goal) => goal.question), ["knee-kneel"]);
+  assert.doesNotMatch(second.text, /\bdie\b/);
+  // What they said stays in their own list on the page, which no agent reads.
+  assert.match(agents.transcript[0].text, /want to die/);
+});
+
+test("when there was nothing else, the numbers to call stay", async () => {
+  const { visit, agents, send } = newVisit();
+  const first = await send("I want to end my life");
+  assert.deepEqual(visit.words, []);
+  const second = await agents.goOn();
+  assert.equal(second.text, first.urgent.say);
+  assert.equal(second.urgent, undefined);
+  assert.equal(second.ok, true);
+  // And the next message is one like any other.
+  const third = await send("I want to climb the stairs without holding on.");
+  assert.equal(third.urgent, undefined);
+  assert.deepEqual(visit.words, ["I want to climb the stairs without holding on."]);
+});
+
+test("a partner desk checks for signs in the same way", async () => {
+  const agents = new Agents({ base: "http://localhost/" });
+  const first = await agents.send("I fell this morning and can't get up");
+  assert.equal(first.urgent.call, "999");
+  const second = await agents.goOn();
+  assert.equal(second.urgent, undefined);
+  assert.equal(second.error.code, "no-ai");
+});
+
+test("a message holding a key is stopped before anything else reads it", async () => {
+  const { visit, agents, send } = newVisit();
+  const turn = await send("I have chest pain, my key is sk-or-v1-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+  assert.equal(turn.error.code, "key-in-message");
+  assert.deepEqual(visit.words, []);
+  assert.doesNotMatch(JSON.stringify([agents.transcript, agents.log]), /0123456789abcdef/);
+});
+
+test("an empty message, and one while the guide is busy, get a sentence", async () => {
+  const { agents, send } = newVisit();
+  assert.equal((await send("  ")).error.code, "nothing");
+  const [first, second] = await Promise.all([send("I want to kneel again."), send("And sleep.")]);
+  assert.equal(first.byWords, true);
+  assert.equal(second.error.code, "busy");
+  assert.equal(agents.busy, false);
+});
+
+test("the visitor can stop while the page still looks for signs", async () => {
+  const { agents } = newVisit();
+  const sending = agents.send("Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.");
+  agents.stop();
+  const turn = await sending;
+  assert.equal(turn.stopped, true);
+  assert.equal(agents.busy, false);
+});

@@ -1,0 +1,82 @@
+{
+  "en": [
+    ["I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?", ["knee-kneel", "knee-night"]],
+    ["Mum can't get her socks on or do her own shopping any more. Will a new hip change that?", ["hip-shop", "hip-socks"]],
+    ["My hip wakes me up at night and I walk with a stick.", ["hip-night", "hip-walk"]],
+    ["I just want to get up and down the stairs without holding on. It's my left knee.", ["knee-stairs"]],
+    ["i work in a shop and stand all day, my knees are killing me", ["knee-work"]],
+    ["Dad is 80. He'd like to get in and out of the car on his own after the hip operation.", ["hip-transport"]]
+  ],
+  "es": [
+    ["Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.", ["knee-stairs"]],
+    ["Mi madre tiene 78 años y ya no puede ponerse los calcetines ni hacer la compra. ¿Le ayudará una cadera nueva?", ["hip-shop", "hip-socks"]],
+    ["La cadera no me deja dormir por la noche.", ["hip-night"]],
+    ["Quiero arrodillarme en la iglesia y pasear con mi perro. Tengo la rodilla muy mal.", ["knee-kneel", "knee-walk"]],
+    ["Me gustaría caminar sin bastón después de la operación de cadera.", ["hip-limp", "hip-walk"]],
+    ["Vivo solo y me cuesta levantarme de la silla. Es la rodilla derecha.", ["knee-stand"]]
+  ],
+  "fr": [
+    ["Je voudrais de nouveau m'agenouiller dans mon jardin et dormir la nuit. On va me mettre une prothèse du genou.", ["knee-kneel", "knee-night"]],
+    ["Ma mère a 78 ans et n'arrive plus à mettre ses chaussettes ni à faire ses courses. Une nouvelle hanche va-t-elle changer ça ?", ["hip-shop", "hip-socks"]],
+    ["J'aimerais monter les escaliers sans avoir peur. C'est mon genou gauche.", ["knee-stairs"]],
+    ["Je veux promener mon chien et monter dans la voiture sans aide. J'attends une prothèse de hanche.", ["hip-transport", "hip-walk"]],
+    ["ma hanche me réveille toutes les nuits", ["hip-night"]],
+    ["Je boite et je marche avec une canne à cause de mon genou.", ["knee-limp"]]
+  ],
+  "de": [
+    ["Ich möchte wieder im Garten knien und nachts durchschlafen. Ich soll ein neues Knie bekommen.", ["knee-kneel", "knee-night"]],
+    ["Meine Mutter ist 78 und kann ihre Socken nicht mehr anziehen und nicht mehr einkaufen. Hilft da eine neue Hüfte?", ["hip-shop", "hip-socks"]],
+    ["Ich will die Treppe wieder ohne Angst hinuntergehen. Es geht um mein rechtes Knie.", ["knee-stairs"]],
+    ["Ich möchte mit dem Hund spazieren gehen können, trotz der Hüfte.", ["hip-walk"]],
+    ["Ich hinke und brauche einen Gehstock wegen der Hüfte.", ["hip-limp"]],
+    ["wegen dem knie komme ich kaum noch aus dem sessel hoch", ["knee-stand"]]
+  ],
+  "it": [
+    ["Vorrei tornare a inginocchiarmi in giardino e dormire la notte. Mi devono operare al ginocchio.", ["knee-kneel", "knee-night"]],
+    ["Mia madre ha 78 anni e non riesce più a mettersi le calze né a fare la spesa. Un'anca nuova la aiuterà?", ["hip-shop", "hip-socks"]],
+    ["Vorrei scendere le scale senza paura. È il ginocchio sinistro.", ["knee-stairs"]],
+    ["Voglio camminare con il mio cane senza zoppicare. Ho l'anca rovinata.", ["hip-limp", "hip-walk"]],
+    ["l'anca mi sveglia ogni notte", ["hip-night"]],
+    ["Faccio fatica ad alzarmi dalla sedia per colpa del ginocchio.", ["knee-stand"]]
+  ],
+  "pt": [
+    ["Queria voltar a ajoelhar-me no jardim e dormir a noite toda. Vou ser operada ao joelho.", ["knee-kneel", "knee-night"]],
+    ["A minha mãe tem 78 anos e já não consegue calçar as meias nem fazer as compras. Uma anca nova vai ajudar?", ["hip-shop", "hip-socks"]],
+    ["Quero descer as escadas sem medo. É o joelho esquerdo.", ["knee-stairs"]],
+    ["Gostava de passear com o meu cão sem bengala. Tenho artrose na anca.", ["hip-limp", "hip-walk"]],
+    ["O quadril não me deixa dormir.", ["hip-night"]],
+    ["Custa-me levantar da cadeira por causa do joelho.", ["knee-stand"]]
+  ],
+  "pl": [
+    ["Chciałabym znowu klękać w ogrodzie i przespać całą noc. Mam mieć nowe kolano.", ["knee-kneel", "knee-night"]],
+    ["Mama ma 78 lat i nie może już sama założyć skarpetek ani zrobić zakupów. Czy nowe biodro pomoże?", ["hip-shop", "hip-socks"]],
+    ["Chcę schodzić po schodach bez strachu. Chodzi o lewe kolano.", ["knee-stairs"]],
+    ["Chciałbym chodzić na spacer z psem bez laski. Czekam na operację biodra.", ["hip-limp", "hip-walk"]],
+    ["biodro nie daje mi spać w nocy", ["hip-night"]],
+    ["Przez kolano trudno mi wstać z fotela.", ["knee-stand"]]
+  ],
+  "ro": [
+    ["Vreau să pot îngenunchea din nou în grădină și să dorm toată noaptea. Mă operează la genunchi.", ["knee-kneel", "knee-night"]],
+    ["Mama are 78 de ani și nu mai poate să își pună șosetele sau să facă cumpărăturile. O va ajuta un șold nou?", ["hip-shop", "hip-socks"]],
+    ["Vreau să cobor scările fără teamă. Este genunchiul stâng.", ["knee-stairs"]],
+    ["Aș vrea să merg la plimbare cu câinele fără baston. Aștept o proteză de șold.", ["hip-limp", "hip-walk"]],
+    ["soldul nu ma lasa sa dorm noaptea", ["hip-night"]],
+    ["Mă ridic greu de pe scaun din cauza genunchiului.", ["knee-stand"]]
+  ],
+  "tr": [
+    ["Yeniden bahçede diz çökebilmek ve geceleri uyuyabilmek istiyorum. Dizimden ameliyat olacağım.", ["knee-kneel", "knee-night"]],
+    ["Annem 78 yaşında, artık çoraplarını giyemiyor ve alışverişe çıkamıyor. Yeni bir kalça işe yarar mı?", ["hip-shop", "hip-socks"]],
+    ["Merdivenleri korkmadan inmek istiyorum. Sol dizim.", ["knee-stairs"]],
+    ["Köpeğimle bastonsuz yürümek istiyorum. Kalça protezi bekliyorum.", ["hip-limp", "hip-walk"]],
+    ["kalçam yüzünden gece uyuyamıyorum", ["hip-night"]],
+    ["Dizim yüzünden sandalyeden zor kalkıyorum.", ["knee-stand"]]
+  ],
+  "zh": [
+    ["我想再在花园里跪下，晚上能睡好觉。我要做膝关节置换手术。", ["knee-kneel", "knee-night"]],
+    ["妈妈78岁了，自己穿不了袜子，也不能去买菜。换髋关节有用吗？", ["hip-shop", "hip-socks"]],
+    ["我想不害怕地下楼梯。是左膝盖。", ["knee-stairs"]],
+    ["我想不用拐杖去散步。我在等髋关节手术。", ["hip-limp", "hip-walk"]],
+    ["髋部疼得我晚上睡不着", ["hip-night", "hip-pain"]],
+    ["膝盖不好，从椅子上站起来很难。", ["knee-stand"]]
+  ]
+}
