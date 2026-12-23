@@ -187,6 +187,62 @@ test("a real call goes to a hospital's desk on another site, and both messages a
   assert.ok(world.asked.slice(before).some((line) => line.includes("/bridge/action-bridge.html") && !line.includes(world.origins.main)), "the other site was asked for its bridge");
 });
 
+/** Lets every hospital's desk answer with `told.value` instead of what its own page would say. */
+const answerWith = (page, told) => page.context().route(({ port, pathname }) => port !== "8350" && pathname === "/bridge/bridge-actions.js", (route) => route.fulfill({
+  contentType: "text/javascript",
+  body: `export const registerActions = ({ register }) => register({
+    name: "how_did_it_go", description: "Looks something up.", effect: "read", availability: "bridge", callerOrigins: ["*"],
+    inputSchema: { type: "object", properties: { joint: { type: "string" }, about: { type: "string" } }, required: ["about"], additionalProperties: false },
+    execute: async () => (${JSON.stringify(told.value)}),
+  });`,
+}));
+
+test("a desk can only speak for itself: a reference to anything else has no effect", { skip }, async (t) => {
+  const page = await open(t), told = {};
+  await answerWith(page, told);
+  const [code, other] = await page.$$eval("#whom optgroup", (regions) => regions.slice(0, 2).map((region) => region.querySelector("option").value));
+  await page.selectOption("#whom", code);
+  await page.selectOption("#what", "knee-kneel");
+  const ask = async (value, words) => {
+    told.value = value;
+    await page.click("[data-ask-now]");
+    await until(page, "answer", words);
+  };
+  const report = (reference) => ({ found: true, report: `[${reference}] shows how "Kneel down" went for people operated on here.` });
+  for (const value of [report(`${other}:knee-kneel`), report(`${code}:knee-stairs`), report("NOPE:knee-kneel"), { found: false, report: "Nobody was asked about this." }, { found: true }, { report: 5 }, "yes", null]) {
+    await ask(value, "The desk could not answer.");
+    assert.match(await text(page, "about-answer"), /^It sent something else than a reference to its own figure for this question\./, JSON.stringify(value));
+  }
+  await ask(report(`${code}:knee-kneel`), "of 100 people operated on at");
+});
+
+test("an answer that comes too late does not stand under another question", { skip }, async (t) => {
+  const page = await open(t);
+  // The desk's page reads own.json to find the reference. Then this page reads it, for the figure.
+  for (const isLate of [(frame) => frame !== page.mainFrame(), (frame) => frame === page.mainFrame()]) {
+    let letGo, hold;
+    const free = new Promise((resolve) => { letGo = resolve; }), held = new Promise((resolve) => { hold = resolve; });
+    await page.route("**/own.json", async (route) => {
+      if (isLate(route.request().frame())) {
+        hold();
+        await free;
+      }
+      await route.continue();
+    });
+    await page.selectOption("#what", "knee-kneel");
+    await page.click("[data-ask-now]");
+    await held;
+    await page.selectOption("#what", "hip-stairs");
+    const came = page.waitForResponse("**/own.json");
+    letGo();
+    await came;
+    await page.waitForTimeout(300);
+    assert.equal(await text(page, "answer"), "Nothing yet. Press Ask.");
+    assert.equal(await text(page, "reply"), "");
+    await page.unroute("**/own.json");
+  }
+});
+
 test("all of England is asked in the visitor's own words, and they stay in the browser", { skip }, async (t) => {
   const page = await open(t);
   await page.getByRole("button", { name: "All of England", exact: true }).click();

@@ -13,6 +13,7 @@ import { belowEntry, json } from "./json.js";
 
 const inLines = (message) => codeLines(json(message), belowEntry);
 const REFERENCE = /\[([A-Z0-9]+):([a-z0-9-]+)\]/;
+const NO_ANSWER = "The desk could not answer.";
 
 /**
  * :param lock: once it is closed, this page can't call anyone any more
@@ -45,8 +46,8 @@ export async function startAsk(part, { lock, showDesk }) {
     if (lock.isClosed) return say("You opened a file, so your browser lets this page call nobody any more.", "Load the page again, then ask.");
     if (!form.isReady()) return say("Please write a question first.");
     showReply();
-    const turn = asked, { desk, bridge, request } = form;
-    let reply, value;
+    const turn = asked, { desk, question, bridge, request } = form;
+    let reply, value, failed = false;
     say("Asking.");
     clerks.read();
     try {
@@ -56,14 +57,14 @@ export async function startAsk(part, { lock, showDesk }) {
         received: (message) => { reply = message; },
       });
     } catch {
-      if (turn !== asked) return;
-      clerks.wait(!desk);
-      say(reply ? "The desk could not answer." : "No reply.", "The desk may be down, or you may be offline. Try again in a minute, or ask another one.");
+      failed = true;
     }
     if (turn !== asked) return;
     if (reply) fill(find("reply"), inLines(reply));
-    if (!value) return;
-    if (desk) await lookUp(value, turn);
+    if (failed) {
+      clerks.wait(!desk);
+      say(reply ? NO_ANSWER : "No reply.", "The desk may be down, or you may be offline. Try again in a minute, or ask another one.");
+    } else if (desk) await lookUp(value?.report, desk, question, turn);
     else {
       const { text, counted } = gist(value.reply);
       if (counted) clerks.answer();
@@ -72,10 +73,17 @@ export async function startAsk(part, { lock, showDesk }) {
     }
   }
 
-  /** A hospital's desk gives a reference. The number for it comes from the desk's signed files. */
-  async function lookUp({ report }, turn) {
-    const [, code, id] = report.match(REFERENCE);
-    const { sentence, number } = sayOwn(count.catalogue.questions.find((question) => question.id === id), await count.own(code, id));
+  /**
+   * A hospital's desk gives a reference. The number for it comes from the desk's signed files. The other
+   * site can send anything, so only a reference to this very desk and question has an effect.
+   */
+  async function lookUp(report, desk, question, turn) {
+    const [, code, id] = REFERENCE.exec(report) ?? [];
+    if (code !== desk.code || id !== question.id) {
+      clerks.wait(false);
+      return say(NO_ANSWER, "It sent something else than a reference to its own figure for this question. Ask another one.");
+    }
+    const { sentence, number } = sayOwn(question, await count.own(code, id));
     if (turn !== asked) return;
     if (number) clerks.answer(number);
     say(sentence, "The desk sends a reference, never a number. This page looked the number up, checked the desk's signature, and put it in.");
