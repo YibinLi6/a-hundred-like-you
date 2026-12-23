@@ -17,7 +17,7 @@ test("without an AI the guide finds what the words are about", when, async () =>
       const found = await page.waitForFunction(() => {
         const all = [...document.querySelectorAll(".card")], shown = all.filter((card) => card.checkVisibility());
         const one = document.querySelector(":target") ?? (shown.length < all.length && shown[0]), top = one && one.getBoundingClientRect().top;
-        return one && top > -2 && top < innerHeight / 2 && one.querySelector("h2, h3").textContent;
+        return one && top > -2 && top < innerHeight / 2 && (one.querySelector(".name") ?? one.querySelector("h2, h3")).textContent;
       });
       assert.match(await found.jsonValue(), title);
     });
