@@ -1,7 +1,7 @@
 // Scene 1: what do you want to do again? The scene itself is in index.html, so it can be read before
 // any script is there. Until the page is whole, js/early.js keeps what is tapped.
 
-const WITHOUT_AI = "No AI is on. The page looks for words it knows, and what you type stays here.";
+const WITHOUT_AI = "No AI: the page looks for words it knows. What you type stays here.";
 
 /** Returns { section, stand, readBy(ai), open(page) }. */
 export function arrive() {

@@ -5,7 +5,9 @@
 import { findCards } from "../agents/cards.js";
 import { isEnglish, languageOf } from "../agents/language.js";
 import { contentWords, findExact, fold } from "../agents/quotes.js";
+import { topicsIn } from "../agents/topics.js";
 import { readReference } from "../guard/references.js";
+import { askedFor } from "./page/whose.js";
 import { sentencesIn, speaks } from "./sentences.js";
 
 const MOST = 9;
@@ -23,8 +25,9 @@ function ownWords({ kind, asked, about }, language) {
 }
 
 // Two goals should not get the same question, so each card goes to one of them. First every goal
-// gets the card that fits it best.
-function shareOut(cards, goals, finder) {
+// gets the card that fits it best. Of those for no goal, the first is about what the visitor told:
+// for "My mum lives alone" it is the one for people who live alone.
+function shareOut(cards, goals, finder, told) {
   const left = [...cards].sort((one, other) => (one.when === "urgent") - (other.when === "urgent"));
   const shared = [];
   const give = (card, goal) => {
@@ -37,7 +40,8 @@ function shareOut(cards, goals, finder) {
     const [best] = findCards(left.filter((card) => isFor(card, goal)), finder, { joint, about: goal.question });
     if (best) give(best, goal.id);
   }
-  for (const card of [...left]) give(card, goals.find((goal) => isFor(card, goal))?.id ?? null);
+  const loose = left.filter((card) => card.when !== "urgent" && !goals.some((goal) => isFor(card, goal)));
+  for (const card of new Set([...findCards(loose, finder, { about: told }), ...left])) give(card, goals.find((goal) => isFor(card, goal))?.id ?? null);
   return shared;
 }
 
@@ -49,12 +53,17 @@ function shareOut(cards, goals, finder) {
  *        which hospital it is
  * goal   the goal it belongs to, or null
  * asked  false for a goal nobody was asked about
+ *
+ * :param told: what the visitor typed
  */
-export function readyQuestions({ goals, cards, figures, finder }) {
+export function readyQuestions({ goals, cards, figures, finder, told }) {
   const name = (id) => finder.byId.get(id).name;
   const inEnglish = (line) => ({ ...line, ask: ownWords(line, "en") });
   const asked = goals.filter((goal) => goal.question);
-  const fromCards = (desk, kind) => shareOut(cards.filter((card) => card.desk === desk && card.ask), asked, finder)
+  // "I will be helping at home" is a question of those who help, and not of somebody who has a helper.
+  const helps = askedFor(told) !== null || topicsIn(told).includes("looking after");
+  const isTheirs = ({ ask, situations }) => ask && (helps || !situations?.includes("carer"));
+  const fromCards = (desk, kind) => shareOut(cards.filter((card) => card.desk === desk && isTheirs(card)), asked, finder, told)
     .map(({ card, goal }) => ({ id: card.ref, kind, goal, source: card.ref, about: card.title, asked: true, ask: card.ask }));
   return [
     ...goals.map(({ id, quote, question }) => inEnglish({
