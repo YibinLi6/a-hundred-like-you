@@ -87,8 +87,8 @@ def does_not_know(answer):
 def read(reply):
     """The number of a kept answer, or None, and whether it says that it doesn't know."""
     said, unsure = number(reply["answer"]), does_not_know(reply["answer"])
-    # An answer that was cut off has no number. And with "I don't know", a 0 or a 100 stands there because there is none.
-    return None if "ended" in reply or (unsure and said in (0, 100)) else said, unsure
+    # An answer that was cut off has no number. And with "I don't know", a 0, 1, 99 or 100 stands there because there is none.
+    return None if "ended" in reply or (unsure and said is not None and not 1 < said < 99) else said, unsure
 
 
 def is_unclear(reply):

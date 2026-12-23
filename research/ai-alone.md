@@ -179,3 +179,7 @@ don't know", but have a percentage before it. None of this changes how the rehea
 
 This AI comes with instructions of its own, and the program puts them before every question. They tell it, among other things, to
 say clearly when it doesn't have the information. We left that as it is.
+
+**13:24, the rehearsal with Qwen3.5 9B.** One answer said that it had no access to the figures, and then put a 1 at its end. So the
+rule about a 0 or a 100 after "I don't know" now also covers a 1 and a 99. Everything else was read rightly, and the rehearsal
+answers of the other three are read as before.
