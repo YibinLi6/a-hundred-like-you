@@ -23,14 +23,16 @@ const about = (who) => stance(who.habit, who.left ? "left" : "right");
 const WAVING = [80, 87, 96], TALKING = [3, 9, 16, 24, 33, 41, 52, 60, 71, 84], DOG = 20;
 function arriving(people, box, cols, seed) {
   const places = loose(box, cols, seed), line = places.map((_, i) => i).sort((a, b) => places[a].row - places[b].row || places[a].col - places[b].col);
-  const goals = places.map((place, i) => ({ ...place, z: place.y, tone: 1, ...about(people[i]) }));
+  const beyond = ({ x }) => x > box.gap?.from; // to the right of a gap
+  // Where they leave a gap for somebody, they turn towards it.
+  const goals = places.map((place, i) => ({ ...place, z: place.y, tone: 1, ...(box.gap ? stance(people[i].habit, beyond(place) ? "left" : "right") : about(people[i])) }));
   for (const at of WAVING) Object.assign(goals[line[at]], stance("wave"));
   for (const at of TALKING) {
     const [a, b] = [goals[line[at]], goals[line[at + 1]]];
-    if (a.row === b.row) { Object.assign(a, stance("chat")); Object.assign(b, stance(people[line[at + 1]].temper < 0.5 ? "listen" : "chat", "left")); }
+    if (a.row === b.row && b.x - a.x < a.k * 100) { Object.assign(a, stance("chat")); Object.assign(b, stance(people[line[at + 1]].temper < 0.5 ? "listen" : "chat", "left")); }
   }
   const walker = goals[line[DOG]];
-  Object.assign(walker, stance("dog", "left"), { z: walker.z + 99 }); // the dog must not get lost behind legs
+  Object.assign(walker, stance("dog", beyond(walker) ? "right" : "left"), { z: walker.z + 99 }); // the dog must not get lost behind legs, nor stand in the gap
   return goals;
 }
 

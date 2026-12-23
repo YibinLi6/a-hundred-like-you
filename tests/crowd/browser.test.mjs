@@ -122,6 +122,27 @@ test("pointing finds the person under the pointer", { skip }, async (t) => {
   assert.ok(found.asked.length >= 25 && found.asked.every((group) => group === null), "nobody belongs to a group while nothing is shown");
 });
 
+test("people who stand about leave a gap at once when they are asked to, and hurry to close it when they may walk", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const { apart, half, time, together, cut } = await page.evaluate(async () => {
+    /** So many of the places between 500 and 940 have somebody at the height of the front row's knees. */
+    const inside = () => { let n = 0; for (let x = 510; x < 940; x += 10) if (crowd.at(x, 850)) n++; return n; };
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    crowd.area({ top: 420 }); crowd.finish();
+    crowd.area({ top: 420, from: 500, to: 940 }); await frame(); await frame();
+    const apart = inside(), begun = performance.now();
+    crowd.area({ top: 420 }, { walk: true }); const done = crowd.scene("arrive");
+    await new Promise((resolve) => setTimeout(resolve, 500)); const half = inside();
+    await done; const time = performance.now() - begun, together = inside();
+    crowd.area({ top: 420, from: 500, to: 940 }); crowd.finish(); crowd.area({ top: 420 }); await frame(); await frame();
+    return { apart, half, time, together, cut: inside() };
+  });
+  assert.equal(apart, 0);
+  assert.ok(together > 25 && cut === together, `${together} and ${cut} places are taken again`);
+  assert.ok(half < together, "nobody jumps");
+  assert.ok(time > 400 && time < 2000, `${Math.round(time)} ms`);
+});
+
 test("a question with poses of its own shows them in the crowd too", { skip }, async (t) => {
   const page = await open(t, { still: true });
   const [scene, own] = await page.evaluate(async () => {

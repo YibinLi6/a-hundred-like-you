@@ -2,6 +2,8 @@
 //
 //   const crowd = new Crowd(element, { seed, reducedMotion, idleFor, onReady });   they walk in and stand about
 //   crowd.area({ top: 400 });                       keep this many pixels free of people
+//   crowd.area({ from: 500, to: 940 });             leave a gap for somebody while people arrive
+//   crowd.area({}, { walk: true });                 and close it: they hurry together
 //   crowd.scene("kneel", { joint: "knee" });        change place and colours; everyone is unknown again
 //   crowd.scene("ease", { joint: "hip", question: "hip-sudden" });      a few questions have poses of their own
 //   crowd.known(0.4);                               share of the desks that have answered
@@ -31,12 +33,13 @@ export { icon, picture, row } from "./draw.js";
 
 const whole = (n) => Math.min(COUNT, Math.max(0, Math.round(Number(n) || 0)));
 const FADE = 420; // how long the colours of one scene take to become those of the next
+const HASTE = 2.2; // so many times as fast as usual they close a gap
 
 export class Crowd {
   #element; #canvas; #pen; #watch; #sight; #ready; #still; #seed;
   #everyone; #actors; #leaving = []; #order; #waiting = []; #bold;
   #name = "arrive"; #joint = "knee"; #question; #state = { mode: "arrive", share: 1, front: 0 };
-  #free = { top: 0, left: 0, right: 0, bottom: 0 }; #size = { w: 0, h: 0, d: 1 };
+  #free = { top: 0, left: 0, right: 0, bottom: 0, from: 0, to: 0 }; #size = { w: 0, h: 0, d: 1 };
   #frame = 0; #due = false; #timer = 0; #paused = false; #hidden = false; #change = null; #marked = null; #calm = null; #idleFor;
 
   constructor(element, { seed = 7, reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches, moreContrast = matchMedia("(prefers-contrast: more), (forced-colors: active)").matches, idleFor = Infinity, onReady } = {}) {
@@ -59,12 +62,17 @@ export class Crowd {
 
   get palette() { const { ground, ink, accent, quiet, pale } = SCENES[this.#name]; return { ground, ink, accent, quiet, pale }; }
 
-  /** Pixels along each edge that stay free of people. The ground still fills the whole element. */
-  area({ top = 0, left = 0, right = 0, bottom = 0 } = {}) {
-    const now = { top, left, right, bottom };
+  /**
+   * Pixels along each edge that stay free of people. The ground still fills the whole element. While
+   * people arrive they also leave a gap, if there is one: `from` and `to` pixels from the left edge.
+   * Whoever stands is at once where they belong now. With `walk` they hurry there, so that one sees
+   * how a gap closes.
+   */
+  area({ top = 0, left = 0, right = 0, bottom = 0, from = 0, to = 0 } = {}, { walk = false } = {}) {
+    const now = { top, left, right, bottom, from, to };
     if (Object.keys(now).every((edge) => now[edge] === this.#free[edge])) return;
     this.#free = now;
-    if (this.#actors.some((actor) => actor.moving)) this.#place(); else this.#place(true);
+    if (walk || this.#actors.some((actor) => actor.moving)) this.#place(false, walk ? HASTE : 1); else this.#place(true);
   }
 
   /** Changes place and colours. In every scene but `arrive` the hundred are still unknown. */
@@ -181,15 +189,15 @@ export class Crowd {
     this.#actors = [...line];
   }
 
-  /** Sends everybody to where the present state wants them. */
-  #place(now = false) {
+  /** Sends everybody to where the present state wants them, or puts them there `now`. */
+  #place(now = false, haste = 1) {
     const { w, h } = this.#size, f = this.#free;
     if (!w || !h) return Promise.resolve();
-    const box = { x: f.left, y: f.top, w: Math.max(80, w - f.left - f.right), h: Math.max(80, h - f.top - f.bottom) };
+    const box = { x: f.left, y: f.top, w: Math.max(80, w - f.left - f.right), h: Math.max(80, h - f.top - f.bottom), gap: f.to > f.from ? { from: f.from, to: f.to } : null };
     const goals = arrange({ name: this.#name, joint: this.#joint, question: this.#question, ...this.#state }, this.#actors.map((a) => a.who), this.#order, box, this.#seed);
     const time = performance.now(), fading = this.#still && !now ? this.#snapshot() : null, moves = [];
     this.#actors.forEach((actor, i) => {
-      const goal = goals[i];
+      const goal = Object.assign(goals[i], { haste });
       if (now || this.#still) return actor.settle(goal);
       if (!actor.goal) { // not on stage yet: in from the nearer side, with empty hands
         const side = goal.x < box.x + box.w / 2 ? -1 : 1, out = (side < 0 ? goal.x - box.x : box.x + box.w - goal.x) + goal.k * 40;

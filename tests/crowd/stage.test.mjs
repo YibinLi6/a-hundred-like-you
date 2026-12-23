@@ -127,6 +127,20 @@ test("those who don't do it keep their backs straight, and at most five of them 
   }
 });
 
+test("while people arrive they leave a gap free, with everything they hold, and turn towards it", () => {
+  for (const [w, h, from, to] of [[1440, 346, 456, 984], [2560, 600, 900, 1660], [1024, 300, 248, 776], [641, 300, 60, 580], [800, 300, 0, 500]]) {
+    const goals = arrange({ name: "arrive", mode: "arrive" }, people, order, { x: 0, y: 0, w, h, gap: { from, to } }, 7), where = `${from} to ${to} in ${w} by ${h}`;
+    assert.ok(goals.every(({ x }) => x > -1 && x < w + 1), `${where}: somebody is outside`);
+    for (const [i, goal] of goals.entries()) {
+      const pen = new SvgPen(w, h), before = goal.x < (from + to) / 2;
+      paintCrowd(pen, [{ ...goal, who: costume(people[i], "arrive") }], sceneOf("arrive"));
+      const [left, , right] = pen.bounds, over = before ? right - from : to - left;
+      assert.ok(over < 6, `${where}: ${goal.name} stands ${over.toFixed(0)} pixels in the gap`);
+      if (goal.name.split(",")[0] === people[i].habit) assert.equal(goal.name.endsWith(", left"), !before, `${where}: person ${i} looks away`);
+    }
+  }
+});
+
 test("whoever arrives already stands near their later place", () => {
   for (const [w, h] of BOXES) {
     const arriving = arrange({ name: "arrive", mode: "arrive" }, people, order, { x: 0, y: 0, w, h }, 7), later = stand({ name: "hands", front: 0 }, [w, h]);
