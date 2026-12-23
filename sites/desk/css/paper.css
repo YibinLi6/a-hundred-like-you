@@ -56,9 +56,11 @@ main { display: flow-root; padding-bottom: var(--bar, 0px); overflow-x: clip; }
 @media (max-width: 46rem) {
   .hundred { --rows: 4; aspect-ratio: 100 / 53.7; margin: 3rem 0 1rem; }
   .ways .hundred { --rows: 2; aspect-ratio: 10 / 4.4; margin: 2rem 0 0; }
-  .figures { gap: 0 1.5rem; }
+  /* "Over 99" and "84 to 100" have no room beside each other. Then the second goes below the first. */
+  .figures { flex-wrap: wrap; gap: 1rem 1.5rem; }
   .figures span { display: block; }
   .figures span:first-child { min-width: 6rem; }
+  .figures span + span { flex: 1 0 10rem; }
   .figures b { display: block; margin-bottom: .2rem; }
   .figures .range { width: fit-content; margin: -.1rem 0 .3rem; }
 }

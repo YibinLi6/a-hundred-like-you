@@ -80,7 +80,8 @@ function questionPart({ question, figure, beside, facts, formMatters, heading, f
         )}</p>
         ${(beside || note) && html`<p>${sentences(
           beside && sayChance({ here: ofHundred(figure.of100), alike, desks: facts.desks.text, maybeTheForm: formMatters && figure.of100 < beside.low, ...beside }),
-          beside && alike && `Across England it was ${inside(england)} of 100.`, // elsewhere the figures say so already
+          // Where England's figure stands above already, only the note needs it: it is about people from everywhere.
+          (note || (beside && alike)) && `Across England it was ${inside(england)} of 100.`,
           note,
         )}</p>`}
       </div>
@@ -113,5 +114,5 @@ export function everyonePart({ question, facts }) {
 export const hundred = ({ question: { scene, joint }, count, whose, range }, marks) =>
   html`<div class="hundred" aria-hidden="true"${range && html` style="--from:${range.low};--to:${range.high}"`} data-scene="${scene}" data-joint="${joint}" data-count="${count}" data-whose="${whose}">${marks}</div>`;
 
-/** A figure's place in the line. Near the right edge its name stands on the left. */
-const mark = (kind, at, name) => html`<i class="${kind}${at > 90 && " left"}" style="--at:${at}">${name}</i>`;
+/** A figure's place in the line. Near the right edge its name stands on the left, because a phone has no room for it there. */
+const mark = (kind, at, name) => html`<i class="${kind}${at > 75 && " left"}" style="--at:${at}">${name}</i>`;

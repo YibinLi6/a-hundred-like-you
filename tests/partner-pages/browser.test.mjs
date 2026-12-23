@@ -7,6 +7,8 @@ import { gzipSync } from "node:zlib";
 import { NEEDS_DATA, openBrowser, openSites, readSources } from "./helpers/sites.mjs";
 
 const WIDE = { width: 1440, height: 900 }, TABLET = { width: 1024, height: 768 }, PHONE = { width: 390, height: 844 };
+/** The smallest phone, and a wide screen on which somebody has enlarged everything four times. */
+const NARROW = { width: 320, height: 640 };
 /** What a sheet of A4 has room for between the margins. */
 const PAPER = { width: 688, height: 1032 };
 /** Which site a page is on, and where there. */
@@ -16,10 +18,11 @@ const PAGES = {
   "the notes of the evidence desk": ["evidence", "/sources"],
   "a large hospital's desk": ["desks-london", "/rvr/"],
   "a desk with fewer than 30 people": ["desks-west-midlands", "/nt445/"],
+  "a hospital that is not compared": ["desks-west-midlands", "/rrj/"],
   "a region": ["desks-london", "/"],
 };
-/** From where our desks are asked: a site that is not ours, and our own main page. */
-const ASKING = { "another site": ["stranger", "/"], "our main page": ["main", "/"] };
+/** Pages for single tests. The last two ask our desks: a site that is not ours, and our own main page. */
+const MORE = { "a hospital with wide ranges": ["desks-south-east", "/nt418/"], "another site": ["stranger", "/"], "our main page": ["main", "/"] };
 /** The pages of the hospitals and the regions, and our main page, can only be built from the records. */
 const FROM_RECORDS = { skip: NEEDS_DATA };
 const isRegions = (name) => PAGES[name][0].startsWith("desks-");
@@ -46,7 +49,7 @@ after(async () => {
  * :param source: the address of our source code, as the main site will name it one day
  */
 async function visit(name, viewport, visitor, { source, ...options } = {}) {
-  const [site, place] = PAGES[name] ?? ASKING[name], url = `${sites.addresses[site]}${place}`;
+  const [site, place] = PAGES[name] ?? MORE[name], url = `${sites.addresses[site]}${place}`;
   const context = await browser.newContext({ viewport, ...options }), page = await context.newPage(), wrong = [];
   page.on("pageerror", (error) => wrong.push(error.message));
   page.on("console", (message) => message.type() === "error" && wrong.push(message.text()));
@@ -89,9 +92,10 @@ for (const name of Object.keys(PAGES)) {
       assert.deepEqual(small, []);
     }, FINGER));
 
-    for (const [size, viewport] of Object.entries({ "wide screen": WIDE, tablet: TABLET, phone: PHONE })) {
+    for (const [size, viewport] of Object.entries({ "wide screen": WIDE, tablet: TABLET, phone: PHONE, "small phone": NARROW })) {
       test(`${size}: nothing runs off the side, and every word is easy to read`, () => visit(name, viewport, async (page) => {
         assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth));
+        assert.deepEqual(await page.evaluate(cutOff), []);
         assert.deepEqual(await page.evaluate(brokenWords), []);
         assert.deepEqual(await page.evaluate(hardToRead, 18), []);
       }));
@@ -132,6 +136,26 @@ for (const name of Object.keys(PAGES)) {
       assert.deepEqual(elsewhere, isHospitals(name) ? [`${sites.addresses.main}/epoch.json`] : []);
     }));
   });
+}
+
+test("figures that are too wide for one line stand below each other on a phone", FROM_RECORDS, async () => {
+  for (const viewport of [PHONE, NARROW]) await visit("a hospital with wide ranges", viewport, async (page) => {
+    assert.ok(await page.locator(".range", { hasText: "to 100" }).count(), "no range as wide as it can get");
+    assert.deepEqual(await page.evaluate(cutOff), []);
+  });
+});
+
+/** Runs in the page. Words that begin or end outside of it. The names on a map count, too: they show when somebody points at a patch. */
+function cutOff() {
+  const found = [], words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+  while (words.nextNode()) {
+    const text = words.currentNode, node = text.parentElement;
+    if (!text.data.trim() || !node.checkVisibility() || node.closest(".ears, .skip, script, style")) continue;
+    range.selectNodeContents(text);
+    const { left, right } = range.getBoundingClientRect();
+    if (left < 0 || right > innerWidth) found.push(`${text.data.trim().slice(0, 40)}: ${Math.round(left)} to ${Math.round(right)}`);
+  }
+  return found;
 }
 
 /** Runs in the page. Words that are longer than their line, so that they break somewhere inside. */

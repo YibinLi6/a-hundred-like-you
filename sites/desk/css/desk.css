@@ -68,6 +68,8 @@
   .own-desk.early { padding-right: var(--side); }
 }
 @media (max-width: 46rem) { .own-desk .hundred { --rows: var(--deeper); } }
+/* On the smallest phones "Buckinghamshire" has to fit in one line. */
+@media (max-width: 22rem) { .who h1 { font-size: 2.1rem; } }
 /* Nobody is drawn there, so the words about the picture go with it. */
 @media print, (scripting: none) { .own-desk figure { display: none; } }
 @media print {

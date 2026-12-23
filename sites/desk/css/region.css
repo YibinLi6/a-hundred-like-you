@@ -6,8 +6,9 @@
 
 /* The places are in percent of the map, and a patch is as large as the room build/map.mjs gives it. */
 .map { position: relative; max-width: 43.75rem; aspect-ratio: 700 / 600; container-type: inline-size; }
-.map i { position: absolute; width: 2.1%; aspect-ratio: 1; margin: -1.05%; background: var(--quiet); }
-.map a { position: absolute; width: 6.3%; aspect-ratio: 18 / 15; transform: translate(-50%, -50%); }
+.map i, .map a { position: absolute; left: var(--x); top: var(--y); }
+.map i { width: 2.1%; aspect-ratio: 1; margin: -1.05%; background: var(--quiet); }
+.map a { width: 6.3%; aspect-ratio: 18 / 15; transform: translate(-50%, -50%); }
 .map img { width: 100%; height: 100%; image-rendering: pixelated; }
 .map b { position: absolute; font: 500 1.125rem/1.1 var(--display); white-space: nowrap; }
 .map .right { left: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
@@ -15,7 +16,8 @@
 .map .below { top: 100%; left: 50%; transform: translateX(-50%); }
 .map .above { bottom: calc(100% + 1px); left: 50%; transform: translateX(-50%); }
 .map a { color: var(--ink); text-decoration: none; }
-.map span { position: absolute; z-index: 1; left: 50%; bottom: calc(100% + 10px); width: max-content; max-width: 18rem; padding: .5rem .75rem .55rem; transform: translateX(-50%); background: var(--ink); color: var(--ground); font: 600 1.25rem/1.15 var(--display); visibility: hidden; }
+/* The further right a patch stands, the further left its name begins. So no name leaves the map. */
+.map span { position: absolute; z-index: 1; left: 50%; bottom: calc(100% + 10px); width: max-content; max-width: 18rem; padding: .5rem .75rem .55rem; transform: translateX(calc(-1 * var(--x))); background: var(--ink); color: var(--ground); font: 600 1.25rem/1.15 var(--display); visibility: hidden; }
 @media (hover: hover) {
   .map a:hover { z-index: 2; outline: 4px solid var(--ink); }
   .map a:hover span { visibility: visible; }

@@ -65,7 +65,7 @@ function withoutOne({ name, desks }, sum) {
 /** The list below the map leads to the same places, so the map is for eyes only. */
 function map(desks, all) {
   const { places, around, names } = mapOf(desks, all);
-  const at = ({ x, y }) => `left:${percent(x, MAP.width)};top:${percent(y, MAP.height)}`;
+  const at = ({ x, y }) => `--x:${percent(x, MAP.width)};--y:${percent(y, MAP.height)}`;
   return html`<div class="map" aria-hidden="true">
     ${around.map((place) => html`<i style="${at(place)}"></i>`)}
     ${desks.map(({ folder, name, table }, i) => html`<a href="${folder}/" tabindex="-1" style="${at(places[i])}"><img src="${patch(table, 18)}" alt="">${names.filter(({ desk }) => desk === i).map(({ town, side, small }) => html`<b class="${side}${!small && " wide"}">${town}</b>`)}<span>${name}</span></a>`)}

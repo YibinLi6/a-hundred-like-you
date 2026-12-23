@@ -141,6 +141,7 @@ test("the range that is usual, and what we say about it, comes from the records,
       if (reason) {
         assert.deepEqual([figures[1], band], [`${england} of 100 across England`, null], where);
         assert.doesNotMatch(notes.join(" "), /usual (for|across)|be usual|chance/, where);
+        assert.ok(notes.length === 1 || notes[1].toLowerCase().startsWith(`across england it was ${england} of 100.`.toLowerCase()), `${where}: the note is not about people here`);
         continue;
       }
       const beside = besideChance(again.get(code).answers[id]), { usual, low, high } = beside;
