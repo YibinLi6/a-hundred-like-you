@@ -67,7 +67,7 @@ test("the page says for every goal what age changes, as the research found it", 
   assert.deepEqual(asked.map(({ id }) => id).sort(), Object.keys(goals).sort());
   for (const question of asked) {
     const most = Math.max(...Object.values(goals[question.id].by_age).map(({ points }) => Math.abs(points)));
-    if (most < 4) assert.equal(sayAge(question), "We don't ask your age, because it changes little here.", question.id);
+    if (most < 4) assert.equal(sayAge(question), "We don't ask about age, because it changes little here.", question.id);
     else assert.ok(aboutAge(question) && sayAge(question) === question.note, `${question.id}: ${most} points, and nobody says so`);
   }
   const kneeling = asked.find(({ id }) => id === "knee-kneel"), example = { sex: "woman", disability: "yes", now: "0" };

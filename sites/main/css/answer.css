@@ -9,7 +9,7 @@
 .than:empty { display: none; }
 /* "of 100 people like you" stays on one line, also next to the widest number. */
 .sentence { flex: 1; min-width: 0; container-type: inline-size; }
-.sentence .t-say { display: block; font-size: min(calc(var(--t-say) * .93), 9.9cqi); white-space: nowrap; }
+.sentence .t-say { display: block; font-size: min(calc(var(--t-say) * .93), calc(97cqi / var(--wide, 9.8))); white-space: nowrap; }
 .rest { display: block; max-width: 17.5em; margin-top: .4rem; font: 560 2rem/1.1 var(--display); letter-spacing: -.015em; text-wrap: pretty; }
 /* What became of everybody else, each group on a line of its own. */
 .others { display: block; margin-top: .6rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }

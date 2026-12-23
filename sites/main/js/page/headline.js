@@ -7,6 +7,9 @@ const DIGITS = /^(\D*)(\d+)$/;
 /** How many people, in "For 10 it was the same, and 2 had more pain.", but not in "20 more could walk for 5 to 15 minutes." */
 const HOW_MANY = /(?<=^(?:For )?|, and )((?:fewer|more) than \d+|\d+)/i;
 
+/** How close the letters of "of 100 people like you" stand, in em. See .t-say in ui.css. */
+const CLOSE = .03;
+
 /** How many people of a hundred stand for a number in the picture: nobody for "fewer than 1". */
 export function inPicture(number) {
   const [, than, digits] = DIGITS.exec(number);
@@ -42,6 +45,9 @@ export function headline(id) {
       // The first digit starts exactly on the page's left line, whatever its shape.
       pen.font = "700 100px Jost";
       figure.style.marginInlineStart = `${pen.measureText(digits).actualBoundingBoxLeft / 100}em`;
+      // "of 100 people like you" has one line, and so has "of 100 people like your grandmother". The style needs its width for that.
+      pen.font = "640 100px Jost";
+      of100.style.setProperty("--wide", pen.measureText(of).width / 100 - CLOSE * of.length);
       fill(of100, of);
       fill(rest, what);
       fill(others, more.map(line));
