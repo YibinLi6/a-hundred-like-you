@@ -3,13 +3,13 @@
 //
 // A total is { question, layout, counts }, as openRegion adds it up.
 
-/** NHS England blanks out age and sex where five or fewer people of a hospital share them. */
-const FEW = 5;
+/** NHS England blanks out age and sex where five or fewer people of a hospital share them. So six are enough. */
+export const ENOUGH = 6;
 /** In fewer cells than this, the answers of other people can look much the same by chance. */
 const FEWEST_CELLS = 30;
 
-/** The totals that have a cell with only a few people in it. */
-export const withFewPeople = (totals) => totals.filter(({ counts }) => counts.some((people) => people > 0 && people <= FEW));
+/** The totals that have a cell with somebody in it, but not enough people. */
+export const withFewPeople = (totals, enough = ENOUGH) => totals.filter(({ counts }) => counts.some((people) => people > 0 && people < enough));
 
 /**
  * Whether more than half of the answers in two editions seem to be the same ones. Then anyone can take
