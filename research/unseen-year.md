@@ -34,3 +34,18 @@ with and without them.
 Whatever comes out is published here.
 
 **Afterwards** the page counts all three years together. If the new year turns out to be unusable, it doesn't, and we say why.
+
+---
+
+# What happened
+
+Everything below was written after the plan above. Not a word of the plan has been changed.
+
+**03:15, the script.** [unseen_year.py](unseen_year.py) was committed (`8193d81`) before it was ever run on the new year. In a
+rehearsal it learned from 2022/23, was tested on 2023/24, and gave the same 266 figures as `rule.json` and `against_model.json`.
+
+**03:15, a check before the test.** The script first looks for values that the earlier years never had, and stops if it finds
+one. It stopped. In 2024/25 the sex of 127 people with a new knee and 117 with a new hip is written as X. The earlier years
+never had an X. In 2023/24, 38 and 20 people had a 0 there, which NHS England's data dictionary explains as "not known". The
+dictionary does not mention X. We read it the same way, as not known. That is the only change we made before the test. It is in
+`common.py`, where the files are read. The test itself did not change.

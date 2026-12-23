@@ -62,7 +62,8 @@ def read_raw(joint, years=COUNTED):
     """These years as published: every row, every column, as text."""
     parts = [pd.read_csv(RAW / f"{joint}{YEARS[year]}.csv", dtype=str, keep_default_na=False).assign(Year=year)
              for year in years]
-    return pd.concat(parts, ignore_index=True)
+    # Where the sex of a person is not known, 2024/25 has an X and 2023/24 a 0.
+    return pd.concat(parts, ignore_index=True).replace({"Gender": {"X": "0"}})
 
 
 @lru_cache
