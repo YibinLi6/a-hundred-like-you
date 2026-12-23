@@ -3,11 +3,15 @@
 
 import { countOnce } from "../ui/once.js";
 import { arrive } from "./page/arrive.js";
+import { hospitalIn } from "./page/from-hospital.js";
 import { Stage } from "./page/stage.js";
 
 const NOT_LOADED = "The page could not load all of its parts. Please check your connection.";
 /** After so many milliseconds somebody who waits for the rest of the page hears why, and later that it may be stuck. */
 const SLOW = 600, STUCK = 12000;
+
+const hospital = hospitalIn(location.hash);
+if (hospital !== null) history.replaceState(history.state, "", location.pathname + location.search);
 
 let page = null, failed = false;
 const waiting = [];
@@ -59,7 +63,7 @@ async function openExample(base) {
 try {
   const base = new URL("../", import.meta.url).href;
   const [{ start }, example] = await Promise.all([import("./page/start.js"), openExample(base)]);
-  page = await start({ stage, arrive: first, base, example });
+  page = await start({ stage, arrive: first, base, example, hospital });
   first.trouble("");
   example?.play(page);
   for (const what of waiting.splice(0)) what(page);

@@ -1,4 +1,4 @@
-/* What came to the visit in its second round: both sides of the operation. */
+/* What came to the visit in its second round: both sides of the operation, and what is usual at a hospital. */
 
 /* Two worlds side by side, as wide as the page. */
 .both { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 2rem calc(-1 * var(--side)) 0; }
@@ -24,3 +24,14 @@
 }
 @media (forced-colors: active) { .both img { forced-color-adjust: none; background: var(--ground); } }
 @media print { .both > div { padding-top: 1.5rem; } .both > div + div { padding-inline-start: 2rem; } .ill li { break-inside: avoid; } }
+
+/* A hospital's figure and what would be usual there, one as large as the other. */
+.beside { display: flex; flex-wrap: wrap; gap: 1rem clamp(.75rem, 3vw, 3rem); }
+.own .beside { margin: 1.5rem 0; }
+.own q ~ .words { margin-block: -.85rem; }
+@media (min-width: 62.01rem) and (max-width: 78rem) { #hospital { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); } }
+.beside > div { font: 600 var(--t-label)/1.2 var(--display); }
+.beside > :has(.usual) { flex: 1 1 10.5rem; max-width: 19.5rem; }
+.beside b { display: block; width: max-content; margin-bottom: .1em; padding-block: .01em .06em; font: 700 var(--t-title)/1.05 var(--display); letter-spacing: -.02em; }
+.beside .usual { padding-inline: .14em; background: var(--ink); color: var(--ground); }
+@media print { .beside .usual { background: none; color: var(--ink); outline: var(--line) solid var(--ink); } }

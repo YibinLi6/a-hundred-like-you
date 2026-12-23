@@ -195,7 +195,7 @@
 
 .found-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.25rem; padding: 0 var(--side); }
 .sender { grid-row: span 2; align-self: end; }
-.sender img { width: auto; height: 7rem; transform: scaleX(-1); }
+.sender img { width: auto; height: min(7rem, 30vw); transform: scaleX(-1); } /* with large letters the words beside it need the room */
 .found-head .t-label, .found-head .btn { grid-row: span 2; }
 @media (max-width: 40rem) {
   .found-head { grid-template: 1fr auto / auto minmax(0, 1fr); gap: .5rem 1rem; }
@@ -213,13 +213,22 @@
    figure there is nobody to show. */
 .found .cards:has(.stand) { flex: 1; display: grid; padding-bottom: 0; }
 .own-figure { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: .75rem 2rem; }
-.own-figure:has(.stand) { grid-template: "says more" auto "stand stand" minmax(17rem, 1fr) / minmax(0, 1fr) 25rem; row-gap: 0; padding-bottom: 0; }
+.own-figure:has(.stand) { grid-template-rows: auto minmax(12rem, 1fr); padding-bottom: 0; }
 .own-figure h2 { text-wrap: pretty; } /* it is too long to be balanced */
 .own-figure:has(.stand) h2 { max-width: 24em; font-size: min(var(--t-say), 2.5rem); }
-.own-figure .stand { grid-area: stand; min-height: 0; margin: .75rem calc(-1 * var(--side)) 0; }
-.own-figure p:first-child { margin-top: .2rem; }
+.own-figure p { margin-top: .75rem; }
+.own-figure .stand { grid-column: 1 / -1; min-height: 0; margin-inline: calc(-1 * var(--side)); }
+@media (min-width: 62.01rem) and (max-width: 78rem) { .own-figure { grid-template-columns: minmax(0, 1fr) 20rem; } }
+/* In a narrow or a low window what is usual there comes right after the figure, and what explains both
+   after the people, so that these are in sight. */
+@media (max-width: 62rem), (max-height: 46rem) {
+  .own-figure:has(.stand) { grid-template-rows: auto minmax(12rem, 1fr) auto; padding-bottom: 2rem; }
+  .own-figure:has(.stand) > div:not(.stand) { display: contents; }
+  .own-figure:has(.stand) p { margin-top: 0; }
+  .own-figure .stand { order: 1; }
+  .own-figure:has(.stand) .chance { order: 2; }
+  .own-figure:has(.stand) .facts { order: 3; }
+}
 @media (max-width: 62rem) {
-  .own-figure { grid-template-columns: minmax(0, 1fr); }
-  .own-figure:has(.stand) { grid-template: "says" auto "stand" minmax(15rem, 1fr) "more" auto / minmax(0, 1fr); }
-  .own-figure:has(.stand) > :nth-child(2) { grid-area: more; padding-block: 1.25rem 2rem; }
+  .own-figure:has(.stand) { grid-template: auto auto minmax(15rem, 1fr) auto auto / minmax(0, 1fr); row-gap: 1rem; }
 }
