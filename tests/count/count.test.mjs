@@ -11,6 +11,8 @@ before(async () => { if (!skip) world = await World.open(); });
 beforeEach(() => world?.repair());
 
 const open = (options = {}) => Count.open({ base: "http://main.test/", fetch: world.fetch, ...options });
+/** Milliseconds for a region that never answers. The others have to be in by then, on a busy computer, too. */
+const SHORT = 3000;
 const KNEEL = "knee-kneel";
 const bundle = (region, question = KNEEL) => `http://${region}.test/bundles/${question}.bin`;
 const ALL = { now: "0", disability: "yes", sex: "woman" };
@@ -148,7 +150,7 @@ for (const [what, fault, reason] of [
   ["an empty file", () => new Uint8Array(), "changed"],
 ]) {
   test(`${what} is left out and the others answer`, { skip }, async () => {
-    const count = await open({ patience: 300 });
+    const count = await open(fault === "never" ? { patience: SHORT } : {});
     world.break(bundle("south-east"), fault);
     const region = await withoutOne(count, "south-east");
     assert.equal(region.reason, reason);
@@ -157,7 +159,7 @@ for (const [what, fault, reason] of [
 }
 
 test("a changed table is still left out when the files that would name the desk are broken too", { skip }, async () => {
-  const count = await open({ patience: 300 });
+  const count = await open();
   const flip = (bytes) => { bytes[0] ^= 255; return bytes; };
   world.break(bundle("east"), flip);
   world.break("http://east.test/region.json", flip);
@@ -166,17 +168,17 @@ test("a changed table is still left out when the files that would name the desk 
 });
 
 test("a slow region holds nobody up", { skip }, async () => {
-  const count = await open({ patience: 600 });
-  world.break(bundle("yorkshire"), "never");
+  const count = await open();
+  let answerNow;
+  world.break(bundle("yorkshire"), (bytes) => new Promise((resolve) => { answerNow = () => resolve(bytes); }));
   const order = [];
-  const begun = performance.now();
-  await count.table(KNEEL, { onRegion: ({ id }) => order.push([id, performance.now() - begun]) });
-  assert.equal(order.at(-1)[0], "yorkshire");
-  assert.ok(order.at(-2)[1] < 500, "the other eight are in before the slow one is given up");
+  const { regions } = await count.table(KNEEL, { onRegion: ({ id }) => { if (order.push(id) === 8) answerNow(); } });
+  assert.deepEqual([order.length, order.at(-1)], [9, "yorkshire"], "it answers only after the other eight");
+  assert.ok(regions.every(({ ok }) => ok));
 });
 
 test("asking again tries only the regions that were missing", { skip }, async () => {
-  const count = await open({ patience: 300 });
+  const count = await open();
   world.break(bundle("east-midlands"), "missing");
   await withoutOne(count, "east-midlands");
   world.repair();
@@ -186,7 +188,7 @@ test("asking again tries only the regions that were missing", { skip }, async ()
 });
 
 test("when no region can be reached, that is said and nothing breaks", { skip }, async () => {
-  const count = await open({ patience: 300 });
+  const count = await open();
   for (const { id } of count.regions) world.break(bundle(id), "no network");
   await count.table(KNEEL);
   const answer = count.answer(KNEEL, ALL);
@@ -239,7 +241,7 @@ test("a list of hospitals that was changed is refused, and a later call tries ag
 });
 
 test("one hospital's own figure, checked down to its signature", { skip }, async () => {
-  const count = await open({ patience: 300 });
+  const count = await open({ patience: SHORT });
   const own = await count.own("RRJ", KNEEL);
   assert.equal(own.ok, true);
   assert.equal(own.name, "The Royal Orthopaedic Hospital NHS Foundation Trust");

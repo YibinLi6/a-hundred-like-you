@@ -36,7 +36,8 @@ export class World {
   /**
    * Lets something go wrong at one address.
    *
-   * :param fault: a function that gets the file's bytes and returns others, or "missing", or "never"
+   * :param fault: a function that gets the file's bytes and returns others, now or later. Or "missing",
+   *   "no network" or "never"
    */
   break(address, fault) {
     this.faults.set(address, fault);
@@ -54,7 +55,7 @@ export class World {
     if (fault === "no network") throw new TypeError("Failed to fetch");
     const bytes = await this.#read(new URL(address)).catch(() => null);
     if (!bytes || fault === "missing") return new Response("Not found", { status: 404 });
-    return new Response(fault ? fault(new Uint8Array(bytes)) : bytes);
+    return new Response(fault ? await fault(new Uint8Array(bytes)) : bytes);
   };
 
   #read({ hostname, pathname }) {
