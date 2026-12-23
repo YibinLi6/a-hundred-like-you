@@ -50,6 +50,32 @@ test("the noise of several regions adds up, though less than the people do", asy
   assert.deepEqual([everyone.low, everyone.high], [low, high]);
 });
 
+test("better, the same and worse are sums of cells, with noise as well, and never below zero", async () => {
+  const count = await open(noisy);
+  const conditions = ["0", "1", "2+"], levels = 5;
+  for (const id of ["read", "steps"]) {
+    const { layout, counts } = await count.table(id), others = layout.traits[1].bins;
+    for (const about of [{}, { now: "not at all" }, ...conditions.map((some) => ({ conditions: some })), { drives: "yes" }, { drives: "no", now: "not at all" }]) {
+      const { everyone, steps, chosen } = count.answer(id, about), { match } = steps[chosen] ?? everyone;
+      const sums = { worse: 0, same: 0, better: 0 };
+      counts.forEach((people, cell) => {
+        const after = cell % levels, other = others[Math.floor(cell / levels) % others.length], before = Math.floor(cell / levels / others.length);
+        if (before === levels || (match.now && layout.levels[before] !== match.now) || (match[layout.traits[1].name] ?? other) !== other) return;
+        sums[["worse", "same", "better"][Math.sign(after - before) + 1]] += people;
+      });
+      for (const some of Object.keys(sums)) sums[some] = Math.max(0, sums[some]);
+      assert.deepEqual(count.change(id, about), { people: sums.worse + sums.same + sums.better, ...sums }, `${id}, ${JSON.stringify(about)}`);
+    }
+  }
+});
+
+test("without the answer before, nobody can say who got better, and nothing is guessed", async () => {
+  const count = await open(exact);
+  await count.table("infection");
+  assert.equal(count.change("infection"), null);
+  assert.throws(() => count.change("read"), /Call table\("read"\)/);
+});
+
 test("a region whose random numbers don't cancel is left out, although every hash fits", async () => {
   const clinics = new Clinics().publishAll();
   try {
@@ -60,6 +86,7 @@ test("a region whose random numbers don't cancel is left out, although every has
     await count.table("read");
     const { regions, everyone } = count.answer("read");
     assert.deepEqual([regions.leftOut.map(({ reason }) => reason), everyone.people], [["changed"], 0]);
+    assert.deepEqual(count.change("read"), { people: 0, better: 0, same: 0, worse: 0 });
     await count.table("steps");
     assert.equal(count.answer("steps").regions.answered, 1, "its other tables are sound");
   } finally {

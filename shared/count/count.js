@@ -7,10 +7,10 @@
 
 import { answerFrom, ofHundred } from "../../kit/lib/answer.js";
 import { fromTableFile, partsOf, sha256, toText } from "../../kit/lib/bytes.js";
-import { catalogueHash, leavesOut, parseCatalogue, questionOf } from "../../kit/lib/catalogue.js";
+import { catalogueHash, isAnswerBefore, leavesOut, parseCatalogue, questionOf } from "../../kit/lib/catalogue.js";
 import { addUp, canBeCounts, toCounts } from "../../kit/lib/hide.js";
 import { signatureFits } from "../../kit/lib/keys.js";
-import { binsOf, layoutOf } from "../../kit/lib/layout.js";
+import { binsOf, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { checkFigures } from "../../kit/lib/own.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { checkEpoch, checkRegionFile, checkStatement, folderOf, parseFile } from "../../kit/lib/region.js";
@@ -106,6 +106,33 @@ export class Count {
       regions: { answered: answered.length, asked: regions.length, leftOut: regions.filter(({ ok }) => !ok) },
       desks: answered.reduce((sum, { desks }) => sum + desks, 0),
     };
+  }
+
+  /**
+   * How many people like the visitor got better: each one's answer after the operation, next to their
+   * own answer before it. The group is the one that `answer` starts with. Call `table` first.
+   *
+   * It relies on our catalogue, which lists the answers from worst to best for every question that
+   * has the answer before.
+   *
+   * :param about: as for `answer`. If it says how it is now, everyone in the group started there.
+   * :return: { people, better, same, worse }, where `people` answered both times. It is null for a
+   *   question whose tables don't hold the answer before. Nobody can tell there.
+   */
+  change(questionId, about = {}) {
+    const { layout, counts } = this.#tableOf(questionId);
+    const before = layout.traits.find(({ name }) => isAnswerBefore(this.catalogue.traits[name]));
+    if (!before) return null;
+    const { everyone, steps, chosen } = this.answer(questionId, about);
+    const { match } = steps[chosen] ?? everyone;
+    const sums = [0, 0, 0]; // worse, same, better
+    for (const answer of match[before.name] ? [match[before.name]] : before.bins) {
+      const from = layout.levels.indexOf(answer);
+      if (from < 0) continue; // "?"
+      levelsOf(layout, counts, { ...match, [before.name]: answer }).forEach((people, to) => { sums[Math.sign(to - from) + 1] += people; });
+    }
+    const [worse, same, better] = sums.map((people) => Math.max(0, people)); // noise can go below zero
+    return { people: worse + same + better, better, same, worse };
   }
 
   /**
