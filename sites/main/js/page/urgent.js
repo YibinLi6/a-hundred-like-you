@@ -26,8 +26,8 @@ export function urgentNotice({ goOn }) {
     goOn();
   } }, alone ? "Go on with this page" : "It is not happening now. Go on");
   return {
-    /** For the guide's bar, when the notice was closed without an answer. */
-    ways: (notice) => [...numbersOf(notice).map((number) => dial(number, `Call ${number}`, "btn small")), onward(notice, "btn small line")],
+    /** For the guide's bar, when the notice was closed without an answer: the numbers before the words, the way on after them. */
+    bar: (notice) => ({ first: numbersOf(notice).map((number) => dial(number, `Call ${number}`, "btn small")), ways: [onward(notice, "btn small line")] }),
     /** Shows what shared/agents/urgent.js found. */
     open(notice) {
       const { call, alone } = notice;

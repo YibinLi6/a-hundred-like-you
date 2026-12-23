@@ -63,13 +63,14 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const id = element.id || "guide";
 
   const along = el("span", { class: "along" }); // runs along the edge for a moment whenever somebody starts on something
+  const before = el("div", { class: "more-ways ways-first" });
   const doing = el("p", { class: "doing", role: "status", hidden: true });
   const line = el("p", { class: "sub", hidden: true });
   const why = el("p", { class: "why", hidden: true });
   const more = el("div", { class: "more-ways" });
   const all = el("button", { class: "words", type: "button", onClick: openAll }, say.all);
   const hide = el("button", { class: "words", type: "button", onClick: () => hush() }, say.hide);
-  const caption = el("div", { class: "caption", hidden: true }, el("div", {}, doing, line, why, more), el("div", { class: "caption-ways" }, all, hide));
+  const caption = el("div", { class: "caption", hidden: true }, el("div", {}, before, doing, line, why, more), el("div", { class: "caption-ways" }, all, hide));
   const box = el("textarea", { id: `${id}-box`, rows: 1, maxlength: 2000, dir: "auto", autocomplete: "off", enterkeyhint: "send", placeholder: say.box, dataset: { agentCheck: "input" } });
   const button = el("button", { class: "btn", type: "submit", dataset: { agentCheck: "send" } }, say.send);
   const form = el("form", { method: "dialog" }, el("label", { class: "ears", for: box.id }, say.box), box, button);
@@ -93,9 +94,10 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   function working(text) {
     clearTimeout(slow);
-    keepFocus(line, more);
+    keepFocus(before, line, more);
     caption.hidden = false;
     line.hidden = why.hidden = true;
+    fill(before);
     fill(more);
     doing.hidden = false;
     doing.textContent = `${text}.`.replace(/([.?!])\.$/, "$1");
@@ -111,31 +113,35 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }, SLOW);
   }
 
-  /** Shows guarded parts as the caption. `ways` are the buttons that belong to it. */
-  function show(parts, { ways = [] } = {}) {
+  /**
+   * Shows guarded parts as the caption. `ways` are the buttons that belong to it, and `first` those
+   * that have to be seen before a word is read.
+   */
+  function show(parts, { first = [], ways = [] } = {}) {
     clearTimeout(slow);
-    keepFocus(line, more);
+    keepFocus(before, line, more);
     along.remove();
     caption.hidden = false;
     doing.hidden = true;
     line.hidden = false;
     shown = nodesOf(parts, { card });
+    fill(before, first);
+    fill(more, ways);
     fit();
     why.textContent = whyOf(parts);
     why.hidden = !why.textContent;
-    fill(more, ways);
   }
 
   // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
   // one tap away. It ends with a whole sentence where that is possible. But where somebody is told to
-  // call for help, every number stands there at once.
+  // call for help, every number stands there at once: on a button above, or the words are not cut.
   let shown = [];
 
   function fit() {
     fill(line, shown);
     const help = callsForHelp(line.textContent);
     caption.classList.toggle("in-full", help);
-    if (help) return;
+    if (help && !before.firstChild) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
     if (line.scrollHeight <= most) return;
     const pieces = shown.flatMap((node) => (typeof node === "string" ? node.split(/(?<=\s)/) : [node]));

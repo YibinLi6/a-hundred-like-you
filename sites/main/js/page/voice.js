@@ -119,7 +119,7 @@ export function openVoice(page, { base, saved = null }) {
 
   function follow(turn) {
     if (turn.urgent) {
-      guide.show(turn.parts, { ways: urgent.ways(turn.urgent) });
+      guide.show(turn.parts, urgent.bar(turn.urgent));
       urgent.open(turn.urgent);
       return;
     }

@@ -235,6 +235,16 @@ export function guide(world) {
     assert.match(replies[1], /It answered: Nothing yet\.$/);
   });
 
+  test("where the guide itself names a number to call, its words are not cut", async (t) => {
+    const words = "What would be a reason to phone somebody in the first weeks?";
+    world.sites.model.when(words, () => ({ text: "For a wound that leaks or smells, or a calf that swells and hurts, call 111 at any time of the day or night. For pain in the chest or trouble with breathing, call 999." }));
+    const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith(["knee-kneel"]), place: KNEELING });
+    await tell(page, words);
+    await page.locator("dialog.request").getByRole("button", { name: "Don't send" }).click();
+    await caption(page);
+    assert.match(await textOf(page, "#guide .sub"), /call 111 at any time .* call 999\.$/);
+  });
+
   test("the list says of the desks what the browser really did", async (t) => {
     const regions = Object.values(world.sites.origins.desks), fetched = [];
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING, before: (page) => page.context().on("request", (request) => {
