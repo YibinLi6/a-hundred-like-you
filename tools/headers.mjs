@@ -39,6 +39,7 @@ const BRIDGE = [...instead("Content-Security-Policy", PAGE_POLICY), ...instead("
 const RULES = {
   "/*": [
     `Content-Security-Policy: ${PAGE_POLICY}; frame-ancestors 'self'`,
+    "Strict-Transport-Security: max-age=31536000",
     "X-Content-Type-Options: nosniff",
     "Referrer-Policy: no-referrer",
     "Permissions-Policy: camera=(), display-capture=(), payment=(), usb=(), serial=(), bluetooth=(), hid=()",
@@ -46,6 +47,7 @@ const RULES = {
   // Public files that other sites and their agents read.
   "/*.bin": ["Access-Control-Allow-Origin: *"],
   "/*.json": ["Access-Control-Allow-Origin: *"],
+  "/llms.txt": ["Access-Control-Allow-Origin: *"],
   // The manifest names it as the module with a page's actions. Checkers compare the two.
   "/agents/page-actions.js": ["Access-Control-Allow-Origin: *"],
   // The official program that runs our agents. Some of them look whether it is there.
