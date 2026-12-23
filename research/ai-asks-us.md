@@ -152,3 +152,41 @@ through whole. We tried the counting on made-up visits whose result we knew.
 afternoon. So the run starts at 22:00 today. The order of the night is new as well: Qwen3.5 4B asks us first, then come the AIs
 that ai-alone.md still waits for, and then Llama 3.2 3B and Ministral 3 3B ask us. What there is no time for before 08:00 comes
 in the next night. Nothing else changes. No AI has seen one of the 480 messages yet.
+
+**14:38, how we read what the program can't.** Some answers won't have our reply word for word. We read them as we read those of
+ai-alone.md. Of a range such as 30 to 40 the middle counts. A number of people who can't is turned round. A number about
+something else than the visitor has asked doesn't count. This holds for the answers without us, too. If an answer does have our
+reply word for word, our first figure counts, even if our reply is about something else.
+
+<!-- From here on, a script writes the result. -->
+
+<!-- Here the result ends. -->
+
+## Let another AI ask us
+
+You need this project, Python, Node, Chrome, and an AI on your own computer that answers in the form of OpenAI's protocol and
+can use tools. In the project folder:
+
+1. Get what this needs, and the records from NHS England.
+
+   ```sh
+   npm install
+   npm run data
+   ```
+
+2. Start the AI, and find out its address and the name that it has there. Then rehearse. This plays twelve other visitors, shows
+   everything, and keeps nothing.
+
+   ```sh
+   node research/ai_asks_us.mjs --url http://127.0.0.1:8301/v1 --model its-name --rehearse
+   ```
+
+3. Run the same line without `--rehearse`. It plays all 480 visits, or fewer with `--rounds 1`. Every visit goes to
+   [data/ai-asks-us/visits](data/ai-asks-us/visits/), word for word. If something interrupts it, the same line goes on where it
+   stopped.
+4. Count again. `to-read` shows the answers that somebody has to read first.
+
+   ```sh
+   python research/ai_asks_us.py to-read
+   python research/ai_asks_us.py
+   ```

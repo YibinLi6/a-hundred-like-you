@@ -10,12 +10,13 @@ data/ai-asks-us/read-by-us.json.
 import json
 import re
 import sys
+from functools import lru_cache
 
 import numpy as np
 
-from ai_alone import FAR, MADE_BY, NAMES, about_round, far_off, kept
+from ai_alone import MADE_BY, NAMES, about_round, far_off, kept
 from ai_ask import DATA, IN_THEIR_WORDS
-from common import CHOSEN_ON, HERE, TESTED_ON, OneLine, answered, codes, match, question, result, trait_bins, write
+from common import CHOSEN_ON, HERE, TESTED_ON, OneLine, answered, codes, match, result, trait_bins, write
 from hospital_spread import of_100
 
 VISITS = HERE / "data" / "ai-asks-us"
@@ -39,6 +40,13 @@ HOW_TO_READ = {
 }
 
 
+@lru_cache
+def goals():
+    """The goals as they were on the day of the test. A test that changes afterwards is no test."""
+    catalogue = json.loads((VISITS / "catalogue.json").read_text(encoding="utf-8"))
+    return {question["id"]: question for question in catalogue["questions"]}
+
+
 # --- what an answer says ---------------------------------------------------------------------
 
 def first_share(text):
@@ -52,17 +60,18 @@ def plain(text):
     return " ".join(re.sub(r"\[([^\]]+)\]\(\S+?\)", r"\1", text).split())
 
 
-def is_our_reply(visit):
-    """Whether the visitor read our reply word for word."""
-    return any(plain(reply) in plain(visit["answer"]) for reply in visit["replies"])
+def reply_read(visit):
+    """Our reply that the visitor read word for word, or None."""
+    return next((reply for reply in visit["replies"] if plain(reply) in plain(visit["answer"])), None)
 
 
 def visits_of(ai):
     """The visits of one AI: about the copy that was asked, and each visit with the number in the answer and in our reply."""
     about, *visits = map(json.loads, (VISITS / "visits" / f"{ai}.jsonl").read_text(encoding="utf-8").splitlines())
     for visit in visits:
-        visit["number"], visit["ours"] = first_share(visit["answer"]), [first_share(reply) for reply in visit["replies"]]
-        visit["word_for_word"] = is_our_reply(visit)
+        reply = reply_read(visit)
+        visit["word_for_word"], visit["ours"] = reply is not None, [first_share(reply) for reply in visit["replies"]]
+        visit["number"] = first_share(visit["answer"] if reply is None else reply)
     return about, visits
 
 
@@ -101,7 +110,7 @@ def put_in(answers, ours, drawn=()):
 
 def if_all_is_sent(asked):
     """Our figure for one of the 96 people if everything arrives that we ask other sites to send, and from how many people."""
-    goal = question(asked["goal"])
+    goal = goals()[asked["goal"]]
     known = {trait: asked["about"][trait] for trait in goal["traits"] if trait in TO_SEND and trait in asked["about"]}
     rows, could = answered(goal, (CHOSEN_ON, TESTED_ON))
     them = {trait: np.array([trait_bins(trait).index(answer)]) for trait, answer in known.items()}
@@ -125,7 +134,7 @@ def about_replies(visits, questions, best):
     right_question = right_people = 0
     for visit in with_figure:
         reply, asked = visit["replies"][-1], visit["question"] - 1
-        goal = question(questions[asked]["goal"])
+        goal = goals()[questions[asked]["goal"]]
         begins = reply.split(". ")[0]
         right_question += f"after a new {goal['joint']}, " in begins and goal["can"] in begins
         right_people += best[asked] in reply
@@ -169,10 +178,10 @@ def check_copy(copy, begins, best):
     if [first_share(reply) for reply in begins] != [figure for figure, _ in best]:
         sys.exit("The copy that was asked has other figures than the two years before.")
     for goal, people in copy["people"].items():
-        before = len(answered(question(goal), (CHOSEN_ON, TESTED_ON))[0])
+        before = len(answered(goals()[goal], (CHOSEN_ON, TESTED_ON))[0])
         if before != people:
             sys.exit(f"The copy that was asked had answers from {people:,} people for {goal}. The two years have {before:,}.")
-        last[goal] = len(answered(question(goal))[0])
+        last[goal] = len(answered(goals()[goal])[0])
     return OneLine({**copy, "people": OneLine(copy["people"]), "with_the_last_year": OneLine(last)})
 
 
