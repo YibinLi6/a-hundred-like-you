@@ -2,17 +2,21 @@
 
 For every card of the evidence desk this page says what we read, when, and where in the source each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the place named in the table, compare.
 
-**How we read.** "Full text" means that we had the whole paper in front of us. "Summary" means that we read only the abstract that PubMed shows, because the paper itself is not free to read. We opened every source on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its card. PubMed is the library of medical research of the United States. PMC is its collection of papers that anyone can read in full.
+**How we read.** "Full text" means that we had the whole paper in front of us. "Summary" means that we read only the abstract that PubMed shows, because the paper itself is not free to read. We opened every source on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its card. Then a second reader, who had not seen the cards before, opened the sources and tried to prove the cards wrong. On the same day we read the sources behind every objection again, and some newer studies for the first time. We corrected twelve cards (E03, E04, E07, E10, E12, E13, E15, E17, E19, E20, E21 and E23) and added a line to E11. PubMed is the library of medical research of the United States. PMC is its collection of papers that anyone can read in full.
 
 **How to find the place.** In a full text we name the heading or the table. In a summary we name the part and count its sentences: "Results 2" is the second sentence of the part called "Results". Some summaries have no parts. There, "sentence 4" counts from the start.
 
 **How we write.** The words on the cards are ours. We round to whole people out of 100, and we say "about" where we round something else. "Small" means fewer than 150 people. "Not clear" means that chance alone could explain the difference: the range in which the true value probably lies also holds "no difference at all". We give that range in brackets below.
 
+**Whom the page draws.** The people on whom the main statement of the card rests, and not everyone in a review. Only where the groups were drawn by lot does the page set those apart who were to get what was tested. In most trials a few of them did not get it after all.
+
+**Who has a stake.** We read what the authors declare about their own interests, wherever PubMed or the paper gives it. Going by that, only two authors of the study on E10 have a stake in what they tested, and the card says so.
+
 **What a title may say.** A title or a first sentence says that something "helped" only where people were put into groups by lot. Everywhere else it says what was seen, and not what caused it.
 
 **What we do not turn into plain words.** Odds ratios and hazard ratios. They are easy to misread as "so many times more likely", so they appear only here, under "Left out".
 
-The word `basis` on each card repeats how much we read. `checked` is the day of our searches.
+The word `basis` on each card repeats how much we read. `checked` is the day on which we last read the sources and ran our searches.
 
 ## E01 One kneeling lesson helped after a partial new knee
 
@@ -56,35 +60,38 @@ Read: summaries of Hassaballa and others, Knee Surgery, Sports Traumatology, Art
 
 | On the card | Where it stands, and what the source says |
 |---|---|
-| 37 of 100 thought they could kneel, 81 of 100 could | Hassaballa, sentence 4: 37% and 81% |
-| 122 people with a full, partial or kneecap replacement | Hassaballa, sentence 3: 122 people, 38 with a full, 53 with a partial and 31 with a kneecap replacement |
+| 37 of 100 thought they could kneel, 81 of 100 could | Hassaballa, sentence 4: 37% and 81%, for all three kinds of operation together |
+| 122 people, 38 of them with a full new knee and the others with a partial or kneecap replacement | Hassaballa, sentence 3: 122 people, 38 with a full, 53 with a partial and 31 with a kneecap replacement |
 | They tried on a chair and on the floor while someone watched | Hassaballa, sentence 3 |
 | Kneeling low mostly went no better than expected | Hassaballa, sentence 6: with the knee bent to 120 degrees there was no difference between what people thought and what they did, except after a kneecap replacement. At 90 degrees they did better than they thought (sentence 5) |
 | The summary does not say whether people got up again | No sentence speaks of it |
 | Many held back because they were unsure or had been told not to kneel | Palmer, sentence 5: true of 54 knees. Sentence 2: 75 people with 100 new knees were asked |
-| In Edinburgh, 41 of 100 could not kneel on one leg, 2 to 4 years after a full new knee | Scott, Results 3: 62 people, 41%. Methods 5: 151 people, 2 to 4 years after the operation |
+| In Edinburgh, 2 to 4 years after a full new knee, 50 of 100 could not kneel on both knees and 41 not on one | Scott, Results 3: 76 people (50%) and 62 people (41%). Methods 5: 151 people, 2 to 4 years after the operation |
 
 England comes from the hospital in Hassaballa's address, in Bristol.
 
-Left out: 50 of 100 could not kneel on both legs (Scott, Results 3). At the Dutch hospital of card E18, 28 of 100 had gone back to kneeling within 6 months (Peters, Table 2: 27.7%). That says what people did, and not what they were able to do.
+Left out: in Edinburgh 68 of 100 could not kneel with the knee bent far (Scott, Results 3). At the Dutch hospital of card E18, 28 of 100 had gone back to kneeling within 6 months (Peters, Table 2: 27.7%). That says what people did, and not what they were able to do.
 
-## E04 Exercise lessons after a new knee helped early, but not clearly later
+## E04 It is not clear how much exercises help after a new knee
 
-Read: full texts of Artz and others, BMC Musculoskeletal Disorders, 2015 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/25886975/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC4333167/)), Barker and others, BMJ Open, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/34452970/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC8404435/)), and Hamilton and others, BMJ, 2020 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33051212/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7551789/)).
+Read: full texts of the two Danish trials, both by Mark-Christensen and others: Osteoarthritis and Cartilage Open, 2024 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/39507936/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC11539412/)), and Scientific Reports, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42270698/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13500714/)). Full texts of Artz and others, BMC Musculoskeletal Disorders, 2015 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/25886975/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC4333167/)), Barker and others, BMJ Open, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/34452970/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC8404435/)), and Hamilton and others, BMJ, 2020 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33051212/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7551789/)).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
-| 1,739 people in 18 trials, most of them small | Artz, "Included studies": 18 trials, 1,739 people, from 43 to 160 people each. Table 1 has two trials above 150 |
-| Less pain and easier movement 3 to 4 months after a new knee | Artz, "Physiotherapy exercise compared with minimal intervention", and Table 3, rows "3-4 months follow up". Movement was better by 0.37 (0.12 to 0.62) and pain by 0.45 (0.06 to 0.85), counted in standard deviations |
-| The early gain rests on 3 small trials with 254 people | The same rows: 3 trials with 254 people for movement, 2 trials with 103 people for pain. Table 1 has 48, 107 and 120 people for the 3 trials |
-| No clear difference after a year | Table 3, rows "12 month follow up": 4 trials with 397 people for movement, 0.21 better (from 0.29 worse to 0.70 better), and 4 trials with 281 people for pain, 0.15 better (from 0.35 worse to 0.64 better) |
-| Very little help in the other groups | "Physiotherapy exercise compared with minimal intervention", first paragraph: only what everyone got in hospital, or instructions for exercises at home |
-| At home, with some help from a therapist, about as well as in a clinic | Artz, Table 3, "Home-based compared with outpatient delivery": 4 trials with 310 people at 3 to 4 months, 0.03 apart (0.25 the one way to 0.19 the other). Barker, "Primary outcome analysis": 0.49 points apart on a scale of 100 (0.89 the one way to 1.88 the other). Hamilton, "Primary outcome": 1.91 points of 48 in favour of the clinic (0.18 the one way to 3.99 the other) |
-| Two later British trials had another 955 people | Barker, abstract: 621 people. Hamilton, abstract: 334 people. Together that makes 955 |
+| 337 people in two Danish trials, 168 with a new knee and 169 with a new hip | Our own sum. 2024, Table 1: 75 knees and 93 hips. 2026, abstract: 93 knees and 76 hips. That makes 168 and 169, together 337 |
+| 223 got exercises for 6 weeks at home, the others just went back to their daily tasks | In both trials the groups were drawn by lot. Table 1 of each: 113 and 110 people with exercises make 223, and 55 and 59 without make 114. "No physical rehabilitation" in each: they were told to go back to things like walking and vacuuming when they felt ready |
+| Daily life was about the same | 2024, "Primary outcome", on a scale of 100, with the exercises: 3.3 points better after 6 weeks (from 1.9 worse to 8.6 better), 1.9 better after 3 months (from 3.7 worse to 7.6 better) and 2.6 better after a year (from 4.4 worse to 9.6 better). 2026, Table 2: 0.5 worse (from 3.1 worse to 2.1 better), 0.8 better (from 1.7 worse to 3.4 better) and 0.4 better (from 2.2 worse to 2.9 better). Both trials take 10 points as the smallest difference that matters to people |
+| Pain was about the same | Table 2 of each, the rows on pain. With the exercises 2024: 1.4 points worse after 6 weeks, 1.1 better after 3 months and 1.4 better after a year. 2026: 1.7, 1.2 and 2.1 points worse. Every range holds "no difference" |
+| The Danish trials do not show knees and hips apart | The paragraph on limits in the Discussion of each |
+| The others still had advice on how to get going again | 2024, "No physical rehabilitation": all groups had the same leaflet. 2026, the same heading: advice, and nothing more |
+| People who went to a nursing home were left out | "Participants" of each. People whose home care did the training with them, and people who could not follow the exercises, were left out too |
+| In older, smaller trials, lessons with a therapist helped a little at 3 to 4 months, but not clearly after a year | Artz, "Physiotherapy exercise compared with minimal intervention", and Table 3, counted in standard deviations. At 3 to 4 months: movement 0.37 better (0.12 to 0.62) and pain 0.45 better (0.06 to 0.85). After 12 months: movement 0.21 better (from 0.29 worse to 0.70 better) and pain 0.15 better (from 0.35 worse to 0.64 better) |
+| The older gain in pain rests on only 2 trials with 103 people | Artz, the paragraph on pain under the same heading, and Table 3: 2 trials with 103 people. For movement it is 3 trials with 254 people. Table 1: the trials had 43 to 160 people each |
+| Training at home, with some help from a therapist, did about as well as lessons in a clinic | Artz, Table 3, "Home-based compared with outpatient delivery": 4 trials with 310 people at 3 to 4 months, 0.03 apart (0.25 the one way to 0.19 the other). Barker, "Primary outcome analysis": 0.49 points apart on a scale of 100 (0.89 the one way to 1.88 the other). Hamilton, "Primary outcome": 1.91 points of 48 in favour of the clinic (0.18 the one way to 3.99 the other) |
 
-"With some help from a therapist": in every home group of these trials a therapist came to the house, phoned, watched over the internet or saw the person at least once (Artz, Table 1; Barker and Hamilton, "Interventions").
+"Some help from a therapist": in every home group of Artz, Barker and Hamilton a therapist came to the house, phoned, watched over the internet or saw the person at least once (Artz, Table 1; Barker and Hamilton, "Interventions"). In the two Danish trials a therapist showed people the exercises once, and some of them then trained with an app that a therapist could follow. "Ask before you leave your exercises out" is our own sentence.
 
-Left out: the two British trials took people who were at risk of a poor result (Barker, who also took partial new knees) or were doing badly after 6 weeks (Hamilton). In both, every group got exercises of some kind, so they do not test exercise against none.
+Left out: the Danish authors go further than the card and doubt that everyone should be given such exercises (2026, last paragraph of the Discussion). That could be read as a reason to stop on one's own. 18 of 100 people were lost within a year in the first trial and 26 of 100 in the second ("Lost to follow up"). Setbacks were too few to compare: 10 among the 114 people without exercises, and 16 among the 223 with them ("Harms" of each). In the second trial, people with a written plan had a little more pain after 6 weeks than people without exercises (3.8 points of 100, Table 3). People with the app did not. Barker took people at risk of a poor result, and Hamilton people who were doing badly after 6 weeks. In both, every group got exercises of some kind.
 
 ## E05 Still in pain after 3 months? A full check eased it a little
 
@@ -93,7 +100,7 @@ Read: full texts of Wylde and others, Lancet Rheumatology, 2022 ([PubMed](https:
 | On the card | Where it stands, and what the source says |
 |---|---|
 | 363 people at 8 NHS hospitals, in pain 3 months after a full new knee | Wylde, abstract, "Methods" (8 hospitals, pain at 3 months) and "Findings" (363 people) |
-| 242 of them got the check | Wylde, abstract, "Findings": 242 with the check and 121 without. "Randomisation and masking": the groups were drawn by lot |
+| 242 of them were to get the check | Wylde, abstract, "Findings": 242 with the check and 121 without. "Randomisation and masking": the groups were drawn by lot. 233 of the 242 came to the check ("Results", second paragraph) |
 | A check, and treatment to match | Wylde, "Procedures": a visit of an hour, then referral to whoever could treat what was found, and up to 6 phone calls in a year |
 | A year later, pain of 3.1 out of 10 on average with the check and 3.7 without it | Wylde, Table 2, row "BPI severity": 3.14 and 3.67, rounded to 3.1 and 3.7, where 10 is worst. The difference, after allowing for how people started, was 0.65 (0.13 to 1.17) |
 | The gain was small | Wylde, "Outcomes": 1 point is the smallest difference that counts |
@@ -130,7 +137,7 @@ Read: full text of Bade and others, Arthritis Care and Research, 2025 ([PubMed](
 | After 6 months they used the new knee no more in walking | Bade, Results, "Primary Outcome": no difference at 6 months (P=0.61) in the force with which the new knee straightens in walking |
 | The others did the same exercises without it | Bade, "CONTROL Group" |
 | Near Denver, after a full new knee | Bade, "Participants" |
-| People with bad arthritis in the other knee were left out | Bade, "Participants" |
+| People who could not walk 30 metres without an aid, such as a stick, were left out, and people with bad arthritis in the other knee | Bade, "Participants", the list of who could not take part: among others, everyone who could not safely walk 30 metres without an aid |
 | The report does not say whether anyone's limp went | We searched the full text: the word "limp" does not occur |
 | A review of 11 studies, most of them small, was more hopeful about walking evenly | Pfeufer, Results 1 (11 studies), Results 2 (416 people, about 38 in each study) and Conclusions 1 |
 
@@ -181,12 +188,13 @@ Read: summary of Straat and others, Osteoarthritis and Cartilage, 2026. [PubMed]
 | An app, a step counter and one talk with an adviser | Design 3 |
 | How soon people got going, not how well the knee does in the end | Design 4 |
 | The other group had some help online too | Design 5 |
+| Two of the authors advise the firm behind the app and have a stake in it | PubMed, "Conflict of interest statement", below the summary: two authors are advisers and certificate holders of the company that brings out the app. In the Netherlands such a certificate stands for a share in a company |
 
 Left out: the hazard ratio of 1.6 (1.3 to 2.0, Results 2).
 
 ## E11 Extra exercise lessons after a new hip: trials do not all agree
 
-Read: full text of Saueressig and others, JAMA Network Open, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33635329/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7910817/)). Summary of Heiberg and others, Arthritis Care and Research, 2012 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/22170790/)).
+Read: full text of Saueressig and others, JAMA Network Open, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33635329/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7910817/)). Summary of Heiberg and others, Arthritis Care and Research, 2012 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/22170790/)). Full texts of the two Danish trials of card E04, by Mark-Christensen and others, 2024 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/39507936/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC11539412/)) and 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42270698/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13500714/)).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
@@ -195,43 +203,48 @@ Read: full text of Saueressig and others, JAMA Network Open, 2021 ([PubMed](http
 | Compared with the usual care or very little help | The same paragraph |
 | People with 12 walking lessons walked about 52 metres further in 6 minutes, a year after the operation, and anywhere from 24 to 80 | Heiberg, last sentence of the results: 52 metres (24 to 80) in a walk of 6 minutes, at 12 months. Objective: 12 lessons, begun 3 months after the operation |
 | 68 people in the walking trial | Heiberg, Methods 1: 35 with the lessons and 33 without physiotherapy |
+| Two newer Danish trials, in which half the people had a new hip, found no clear gain from exercises at home | The two trials of card E04: 169 of their 337 people had a new hip. The figures stand there |
 
 Left out: the review as a whole found 32 trials with 1,753 people and could add up 26 of them. Some of those are about exercise before the operation, which is on card E20. In Heiberg's trial people were also 1 second faster on stairs (from 3 seconds to no time at all).
 
-## E12 It is not clear how much bending rules protect a new hip
+## E12 It is not clear whether bending rules protect a new hip
 
-Read: full text of Korfitsen and others, Acta Orthopaedica, 2023. [PubMed](https://pubmed.ncbi.nlm.nih.gov/37039064/) · [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC10087740/)
+Read: full text of Korfitsen and others, Acta Orthopaedica, 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/37039064/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC10087740/)). Summary of Yadav and others, Journal of Arthroplasty, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42055222/)).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
-| About 1 of 100 new hips slipped out of place, with strict rules or with few or none | "Early hip dislocations", first paragraph, and Table 2: 10 of 810 people with the rules (1.2%), 5 of 806 without (0.6%) |
-| Within 3 months | Abstract, "Materials and methods", and Table 2, first row: within 3 months |
-| Too few to be sure | "Early hip dislocations": ratio 1.8 (0.6 to 5.2), and the authors have little trust in it |
-| 1,616 people in 4 trials | "Study characteristics", first sentence: 4 trials, 1,616 people |
-| All operated on from the back, nearly all with a ball of 32 millimetres or more | Table 1, columns "Posterior approach" (100% in all 4 trials) and "Femoral head size" (32 millimetres or more in 98 to 100%). "Eligibility criteria" asks for more than 90% in each study |
-| Better trials could change the answer | "Clinical implications", last paragraph |
-| Probably people at low risk, and perhaps different for frail or very old people | Discussion, first paragraph, and "Clinical implications", first paragraph |
+| About 1 of 100 new hips slipped out of place, with strict rules or with few or none | Korfitsen, "Early hip dislocations", first paragraph, and Table 2: 10 of 810 people with the rules (1.2%), 5 of 806 without (0.6%) |
+| Within 3 months | Korfitsen, abstract, "Materials and methods", and Table 2, first row: within 3 months |
+| Too few to be sure | Korfitsen, "Early hip dislocations": ratio 1.8 (0.6 to 5.2), and the authors have little trust in it. They say that better trials could change the answer ("Clinical implications", last paragraph) |
+| 1,616 people in 4 trials | Korfitsen, "Study characteristics", first sentence: 4 trials, 1,616 people |
+| All operated on from the back, nearly all with a ball of 32 millimetres or more | Korfitsen, Table 1, columns "Posterior approach" (100% in all 4 trials) and "Femoral head size" (32 millimetres or more in 98 to 100%). "Eligibility criteria" asks for more than 90% in each study |
+| One of the trials has since grown to 1,133 people: 6 hips slipped out with rules and 4 without | Yadav, Methods 2 (1,133 people, operated on from January 2016 to June 2025) and Results 1 (6 of 566 people with rules, 4 of 567 without) |
+| Still too few to settle it | Yadav, Results 1: the range in which the true value probably lies runs from far fewer slipped hips without the rules to about twice as many |
+| Probably people at low risk, and perhaps different for frail or very old people | Korfitsen, Discussion, first paragraph, and "Clinical implications", first paragraph |
+
+Yadav's trial is the finished form of one of Korfitsen's 4 trials, by [Tetreault and others](https://pubmed.ncbi.nlm.nih.gov/32146109/): the same hospital in Chicago, and people from the same month on. So its 1,133 people must not be added to the 1,616.
 
 "Keep to your own hospital's rules" is our own sentence. It follows the [NHS page on recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/), which still gives such rules.
 
-Left out: the authors go further than the card. They see no support for giving the rules to everyone ("Clinical implications", last paragraph). In one of the trials more people with strict rules found daily life hard, 37% against 21% in the review's words ("Patient-reported function"; its figure of 98 out of 288 would be 34%). Both could be read as a reason to ignore the rules of one's own hospital.
+Left out: the odds ratio in Yadav (0.60, from 0.17 to 2.17). And the authors go further than the card. Korfitsen sees no support for giving the rules to everyone ("Clinical implications", last paragraph), and Yadav thinks that they may do more harm than good (Conclusions 2). In Yadav's trial people without rules managed a little better in the first months (Results 2). In one of Korfitsen's trials more people with strict rules found daily life hard, 37% against 21% in the review's words ("Patient-reported function"; its figure of 98 out of 288 would be 34%). All this could be read as a reason to ignore the rules of one's own hospital.
 
 ## E13 How the surgeon reaches the hip may matter for a limp
 
-Read: full text of Rosenlund and others, Acta Orthopaedica, 2017 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/28464754/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC5434589/)). NICE guideline NG157, 2020, [rationale](https://www.nice.org.uk/guidance/ng157/chapter/Rationale-and-impact).
+Read: full texts of Rosenlund and others, Acta Orthopaedica, 2017 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/28464754/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC5434589/)), and Sun and others, BMC Musculoskeletal Disorders, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/41620722/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13014886/)). NICE guideline NG157, 2020, [rationale](https://www.nice.org.uk/guidance/ng157/chapter/Rationale-and-impact).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
-| A year later, a little less limping after going in from the back than from the side | Table 3, last row, "Limping Score": 0.4 of a step (0.0 to 0.7), P=0.02. "Limping" explains the 4 steps: none, slight, moderate, severe |
-| By one way of counting it was not clear | The paragraph below Table 3: not clear when only the people treated as planned are counted |
-| Pain and daily life were about the same | Table 3, rows "HOOS-Pain" and "HOOS-PS" |
-| People judged their own limp | "Limping" |
-| A small trial with 80 people in Denmark, 45 to 70 years old | Abstract, sentence 4: 80 people, and the way in was drawn by lot. Table 1: aged 45 to 70 |
+| A year later, a little less limping after going in from the back than from the side | Rosenlund, Table 3, last row, "Limping Score": 0.4 of a step (0.0 to 0.7), P=0.02. "Limping" explains the 4 steps: none, slight, moderate, severe |
+| By one way of counting it was not clear | Rosenlund, the paragraph below Table 3: not clear when only the people treated as planned are counted |
+| Pain and daily life were about the same | Rosenlund, Table 3, rows "HOOS-Pain" and "HOOS-PS" |
+| People judged their own limp | Rosenlund, "Limping" |
+| A small trial with 80 people in Denmark, 45 to 70 years old | Rosenlund, abstract, sentence 4: 80 people, and the way in was drawn by lot. Table 1: aged 45 to 70 |
+| After going in from the back, more new hips may slip out of place: about 12 in 1,000, against 5 from the side | Sun, Table 3, row "dislocation": 12 in 1,000 and 5 in 1,000 (3 to 9), from 14 studies with 244,159 people |
+| The studies on slipping are weak | Sun, Table 3, the same row: very low trust. "Study selection": only 2 of the 26 studies drew their groups by lot. "Dislocation": in the big registers alone the gap was not clear (ratio 0.59, from 0.34 to 1.01) |
+| In this trial 5 people had problems after going in from the back, and 1 from the side | Rosenlund, "Adverse effects": 2 broken bones, 1 hip out of place and 2 blood clots after the one way, and 1 loose implant after the other |
 | NICE found no way in that was clearly better | Rationale, "Surgical approaches for primary elective hip replacement": 5 ways compared, and none did more good than another |
 
-"Too small to compare the risks" is our own judgement.
-
-Left out: the paper names two older studies that do not agree with each other (Discussion, the paragraph on limping). A review found no difference when a limp was tested and not asked about. Another study asked people after 1 to 3 years, and found twice as many with a limp after going in from the side.
+Left out: after going in from the side, infections were a little more common, 9 in 1,000 against 7 (Sun, Table 3). The evidence is as weak as that on slipping. Rosenlund names two older studies that do not agree with each other (Discussion, the paragraph on limping). A review found no difference when a limp was tested and not asked about. Another study asked people after 1 to 3 years, and found twice as many with a limp after going in from the side.
 
 ## E14 Hip pain that stays or comes suddenly: the NHS says have it checked
 
@@ -280,22 +293,24 @@ Read: full text of Colomina Morales and others, Journal of Clinical Medicine, 20
 
 Left out: the gain of 1.11 points is below the 3 points that people are said to notice (Discussion). A second questionnaire about sleep also improved. People who slept badly may have been less likely to answer again. The paper cannot tell. Pilc says that melatonin may help some people in the first week. We do not name a medicine on a card.
 
-## E17 After about 6 weeks, people braked as fast as before the operation
+## E17 After 6 weeks, about 6 in 10 were driving again, and 4 in 10 not yet
 
-Read: full text of Patel and others, Hip International, 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33736494/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC9827492/)). Summary of Giannoudis and others, The Knee, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33945981/)).
+Read: full texts of Giannoudis and others, Arthroplasty Today, 2025 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/40313588/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC12044195/)), Danielsen and others, Acta Orthopaedica, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42781971/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13602197/)), and Patel and others, Hip International, 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33736494/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC9827492/)). Summary of Giannoudis and others, The Knee, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33945981/)). NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/) and [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
-| 2,423 people in 15 studies after a new hip, most of them small | Patel, "Search results": 15 studies, 2,423 people, of whom 1,738 were left at the end. The abstract says 14 studies. Table 1: 10 of the 15 began with fewer than 150 people |
-| Braking as fast as before after about 6 weeks | Patel, "All (right and left) THA": the same or just slower from 1 to 4 weeks, and faster than before the operation from 6 weeks on |
-| 81 of 100 said they were driving again within about 6 weeks | Patel, "patient-reported time to resume driving after THA": 960 of 1,189 people. By our own division that is 81 of 100 |
-| Some people needed more than a year | The same part: from 6 days to more than a year, and 2 people never drove again |
-| Most of the studies were weak | Patel, "Methodological quality": the quality of the evidence is low or very low throughout |
-| After a new knee, 12 studies with 368 people point the same way | Giannoudis, Results 1 (12 studies, 368 people), Results 4 (moving the foot was slower at 2 and 4 weeks, and not from 6 weeks on) and Conclusion 1 (the whole time to brake never became clearly slower) |
+| 592 drivers, 271 with a new hip and 321 with a full new knee, all on the right side | Giannoudis 2025, abstract, "Results", and "Material and methods", third paragraph: people at one British hospital who said that they drove a car before the operation, January 2019 to July 2023 |
+| After 6 weeks 57 of 100 with a new hip and 61 of 100 with a new knee were driving again, the others not yet | Giannoudis 2025, "Demographic information": 155 of 271 people (57%) and 196 of 321 (61%). The abstract: 116 and 125 people did not drive. Together 351 of 592 were driving, or 59 of 100, so the title says "about 6 in 10" |
+| Nobody checked whether they drove safely | Giannoudis 2025, "Driving status" (people were asked, yes or no), and the paragraph on limits in the Discussion |
+| The 592 drivers had been told much the same as the NHS says | Giannoudis 2025, "Material and methods", second paragraph. Their leaflet said: no driving until you can do an emergency stop, normally after 6 weeks, and check with your insurer |
+| In a Danish study, 77 of 100 with a new hip and 65 of 100 with a full new knee drove again within 6 weeks | Danielsen, "Driving resumption patterns following hip and knee arthroplasty": 77% (69 to 84) of 134 people and 65% (55 to 74) of 103 people, with the new joint on either side. They were asked 3 to 12 months after the operation ("Data sources") |
+| In tests, people took about 6 weeks to brake as fast as before the operation | New hips: Patel, abstract, "Results" and "Conclusions": as fast or slower in the first 3 weeks, and faster at 6 weeks. New knees: Giannoudis 2021, Results 4: moving the foot was slower at 2 and 4 weeks, and not from 6 weeks on. These are 12 studies with 368 people (Results 1) |
+| The NHS says to wait at least 6 weeks, and to check with your doctor first | Both NHS pages, the list "Do", for a new hip and for a full new knee. For a partial new knee the page says 3 weeks |
+| Do not drive until you could do an emergency stop, and ask your insurer first | The leaflet above. Card H19 says the same |
 
-"Ask your doctor and your insurer first" follows recovery card H19.
+"As fast as before the operation" is not the same as fit to drive. A bad hip can slow the braking before the operation too (Patel, Discussion). In one small study people were still slower afterwards than people without a bad hip.
 
-Left out: Patel also counts right and left hips apart, from few people each. The card does not repeat that, and its question asks about the leg.
+Left out: Patel's sum of 960 out of 1,189 people driving "within about 6 weeks". It rests on the average time of each study, and in one of them 149 of 196 people took 1 to 3 months (Table 2). Patel's 15 studies have 2,423 people, but only 577 took part in braking tests, and 88 of those had no new hip (our own count from Table 1). Two American studies in which half the people drove after 15 days with a [new hip](https://pubmed.ncbi.nlm.nih.gov/41985700/) and after 18 days with a [new knee](https://pubmed.ncbi.nlm.nih.gov/40146809/): they do not show that this was safe, and the NHS asks people to wait longer. In Denmark, too, 13 and 11 of 100 drove within 2 weeks.
 
 ## E18 We found no test of what helps with shopping bags or buses
 
@@ -311,43 +326,45 @@ Read: the summaries of all 25 papers that our own search found ("Shopping and tr
 
 Left out: the French surgeons all went in from the front of the hip (Fauré, Methods 1), so the figure may not hold for other ways in.
 
-## E19 With a plan for it, people were back at work about 2 weeks sooner
+## E19 With a plan for it, people were back at work 1 to 2 weeks sooner
 
-Read: full text of Kangas and others, Archives of Orthopaedic and Trauma Surgery, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/41998374/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13090294/)). Summary of Sheehan and others, BMJ Open, 2024 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/39284693/)).
+Read: full text of Kangas and others, Archives of Orthopaedic and Trauma Surgery, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/41998374/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13090294/)). Summaries of Lavikainen and others, Journal of Occupational Rehabilitation, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42360404/)), and Sheehan and others, BMJ Open, 2024 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/39284693/)).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
 | Four hospitals began to send people to the health service at their work | Kangas, "Coordinated Return-to-Work (CRTW) model": after the operation the surgeon sends people there, and the way back is planned with them and the employer. "Setting and study population": 4 hospitals in Finland |
-| About 2 weeks sooner | "Time to return to work", first two paragraphs. Hips: 87.8 days before and 74.9 after, 12.9 fewer (5.7 to 20.2). Knees: 107.8 days before and 93.4 after, 14.4 fewer (5.9 to 22.9) |
+| About 2 weeks sooner | Kangas, "Time to return to work", first two paragraphs. Hips: 87.8 days before and 74.9 after, 12.9 fewer (5.7 to 20.2). Knees: 107.8 days before and 93.4 after, 14.4 fewer (5.9 to 22.9) |
 | About 75 days with a new hip and about 93 days with a new knee | The same two paragraphs: 74.9 and 93.4 days on average, rounded to 75 and 93 |
-| 1,204 people with a job, 536 of them in the later group | Results, "Study population": 1,204 people. Abstract: 668 before and 536 after |
-| 25 to 62 years old, operated on in different years | "Setting and study population": 25 to 62 years old, operated on from November 2017 to October 2018, or in 2021 |
-| Surgeons also wrote shorter sick notes | "Coordinated Return-to-Work (CRTW) model": a sick note for one month |
-| Not everyone in the later group got the new help | "Subgroup analysis": the hospitals did not always keep to the new way |
+| 1,204 people with a job | Kangas, Results, "Study population": 1,204 people. Abstract: 668 before the change and 536 after it |
+| 25 to 62 years old, operated on in different years | Kangas, "Setting and study population": 25 to 62 years old, operated on from November 2017 to October 2018, or in 2021 |
+| Not everyone who was operated on after the change got the new help | Kangas, "Subgroup analysis": the hospitals did not always keep to the new way. The sick notes of 237 of the 536 people were known, and 157 of them were written the new way. So the page sets nobody apart |
+| Part of the plan was a shorter sick note | Kangas, "Coordinated Return-to-Work (CRTW) model": a sick note for one month |
+| Compared with other parts of Finland, about 10 days sooner for hips and 7 for knees | Lavikainen, Results 2: 9.8 days (3.9 to 15.8) and 6.9 days (1.2 to 12.6), rounded to 10 and 7. Methods 1: records from five regions. With the 2 weeks of Kangas this makes the "1 to 2 weeks" of the title |
 | A large British trial had not reported | Sheehan is its plan, for 742 people. PubMed showed no result on 22 December 2026, and none a day later |
 
-The title says "with a plan" and not "early planning", because people were sent to the health service at work after the operation, and not before it.
+The two Finnish studies come from the same group of researchers and are about the same way of working. The title says "with a plan" and not "early planning", because people were sent to the health service at work after the operation, and not before it.
 
 Left out: people with a partial new knee were not back sooner (94.3 days after the change and 87.6 before it, only 31 and 47 people; last paragraph of "Time to return to work"). People whose surgeon had kept to the new way were back sooner still ("Subgroup analyses"), but they may have differed from the rest. Other studies give averages of about 11 weeks for hips and 13 weeks for knees (Results 2 of the summaries on [hips](https://pubmed.ncbi.nlm.nih.gov/37549241/) and [knees](https://pubmed.ncbi.nlm.nih.gov/37499045/)), which fits.
 
-## E20 Exercise before surgery helped a little in the first months
+## E20 Exercise before surgery: a small gain for knees, not clear for hips
 
-Read: full texts of Punnoose and others, JAMA Network Open, 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/37052919/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC10102876/)), and Saueressig and others, JAMA Network Open, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33635329/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7910817/)). Summary of Hayashi and others, Physical Therapy, 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/37172124/)).
+Read: full texts of Punnoose and others, JAMA Network Open, 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/37052919/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC10102876/)), Saueressig and others, JAMA Network Open, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33635329/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7910817/)), and Svinøy and others, BMC Musculoskeletal Disorders, 2025 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/40050814/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC11884013/)). Summary of Hayashi and others, Physical Therapy, 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/37172124/)).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
-| Managed a little better for about 3 months | Punnoose, "Postoperative Phase (After Surgery)", first paragraph: new knees at 6 weeks (10 trials, 451 people) and at 3 months (17 trials, 1,086 people), new hips at 3 months (6 trials, 310 people) |
-| 1,396 people in 20 trials, 1,086 with a new knee and 310 with a new hip | Our own count from the same paragraph: 17 and 6 trials, 3 of which are in both lists, make 20. 1,086 and 310 people make 1,396 |
-| Less pain | Hayashi, Results 1 (23 trials of new joints) and Results 2 (less pain in the first 2 months and at 3 to 5 months) |
-| From 6 months on no clear difference after a new knee | Punnoose, the table "Summary of Evidence Favoring Prehabilitation" lists no gain for new knees after 3 months. Hayashi, Results 3 and 4, knees and hips together: no clear difference from 6 months on |
-| For new hips, reviews do not agree | Punnoose, the same paragraph: a small gain at 3 months and at 12 months (3 trials, 160 people). Saueressig, "Preoperative Exercise Interventions and the Primary Outcome of Self-Reported Function": no clear gain at 12 weeks or after a year |
-| Most trials were small and not very careful, and the exercises differed | Punnoose, "Strengths and Limitations", first paragraph. 1,396 people in 20 trials are 70 a trial on average |
+| After a new knee, managed a little better for about 3 months | Punnoose, "Postoperative Phase (After Surgery)", first paragraph, counted in standard deviations: 0.51 better at 6 weeks (0.17 to 0.85; 10 trials, 451 people) and 0.29 better at 3 months (0.08 to 0.51; 17 trials, 1,086 people) |
+| 1,086 people in 17 trials after a new knee, and 6 trials with 310 people for new hips | The same paragraph, the figures at 3 months: 17 trials with 1,086 people, and 6 trials with 310 people |
+| From 6 months on no clear difference | Punnoose, the table "Summary of Evidence Favoring Prehabilitation" lists no gain for new knees after 3 months. Hayashi, Results 3 and 4, knees and hips together: no clear difference from 6 months on |
+| Reviews do not agree about pain | Punnoose, the last sentence of the same paragraph: no clear difference in any other main result after the operation, and pain was one of them. Hayashi, Results 2, knees and hips together: less pain in the first 2 months and at 3 to 5 months |
+| Reviews do not agree about new hips | Punnoose, the same paragraph: a small gain at 3 months, and at 12 months (3 trials, 160 people). Saueressig, "Preoperative Exercise Interventions and the Primary Outcome of Self-Reported Function": no clear gain at 12 weeks or after a year |
+| Most trials were small and not very careful, and the exercises differed | Punnoose, "Strengths and Limitations", first paragraph. 1,086 people in 17 trials are 64 a trial on average |
+| A newer trial with 98 people aged 70 or over showed no clear gain after a new hip | Svinøy, "Study population" (aged 70 or over) and "Results", first paragraph: 98 people in Norway, in groups drawn by lot. "Between-group differences for primary outcome": after 3 months they walked 0.08 metres a second faster (from 0.06 slower to 0.21 faster). The next heading: nothing else was clearly better at any time after the operation. 27 of 100 had left the trial by then |
 
-Left out: Hayashi also reports fewer complications, but its summary gives no figure. Punnoose also counts back operations. Its total of 48 trials with 3,570 people is not on the card for that reason.
+Left out: Hayashi also reports fewer complications, but its summary gives no figure. Punnoose also counts back operations. Its total of 48 trials with 3,570 people is not on the card for that reason. Newer reviews of which we read the summaries do not settle it. [One](https://pubmed.ncbi.nlm.nih.gov/40357305/) finds less pain for 6 months after a new knee, but little change in what it can do. [Another](https://pubmed.ncbi.nlm.nih.gov/40298246/) finds gains for knees and hips, mostly in the first 6 months. [A third](https://pubmed.ncbi.nlm.nih.gov/38349251/) finds 24 of its 28 trials likely to be skewed and draws no conclusion. In the Norwegian trial, people who had kept to the exercises stood up from a chair about 2 times more in 30 seconds, 3 and 12 months after the operation ("Between-group differences for secondary outcomes"). They no longer compare like with like.
 
 ## E21 Talking about what to expect helped hopes match results
 
-Read: summaries of Tolk and others, Bone and Joint Journal, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33789470/)), and Bourne and others, Clinical Orthopaedics and Related Research, 2010 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/19844772/)).
+Read: summaries of Tolk and others, Bone and Joint Journal, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33789470/)), Bourne and others, Clinical Orthopaedics and Related Research, 2010 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/19844772/)), and two reports of one Korean trial in Knee Surgery, Sports Traumatology, Arthroscopy: Nam and others, 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/37355528/)), and Lee and others, 2025 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/40679267/)).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
@@ -356,6 +373,7 @@ Read: summaries of Tolk and others, Bone and Joint Journal, 2021 ([PubMed](https
 | The talk helped hopes match results a year later | Tolk, Results 5: hopes were met better by 11.4 points (2.3 to 20.5) at 12 months |
 | 70 of 100 with the talk and 59 of 100 without it were very pleased, which could be chance | Tolk, Results 2: 65 of 93 people (69.9%, so 70 of 100) and 55 of 94 (58.5%, so 59 of 100). The likely range of the odds ratio (0.90 to 3.29) holds "no difference" |
 | The talk made hopes a little smaller | Tolk, Results 4: 6.9 points (3.6 to 10.2) |
+| In a Korean trial with 172 people, such a talk left more people pleased after 1 year, but no longer after 2 | Nam, Methods 2 and 3 (172 people, drawn by lot) and Results 1 (after more than 1 year 65 of 78 people with the talk were pleased, and 52 of 80 without it). Lee, Results 1: a difference after 1 year, and none after 2 years |
 
 "Very pleased" means 8 or more out of 10 (Tolk, Methods 3).
 
@@ -376,18 +394,23 @@ Left out: the other exceptions, such as urgent care. The rules apply to England 
 
 ## E23 What the NHS records on new knees and hips can't tell you
 
-Read: summaries of Skou and others, New England Journal of Medicine, 2015 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/26488691/)), and Frydendal and others, New England Journal of Medicine, 2024 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/39476341/)).
+Read: summaries of Skou and others, New England Journal of Medicine, 2015 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/26488691/)), the same trial after 2 years, Osteoarthritis and Cartilage, 2018 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/29723634/)), Frydendal and others, New England Journal of Medicine, 2024 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/39476341/)), and Talonpoika and others, Bone and Joint Journal, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42061873/)). We also read the results of Skou's trial in the [register of trials](https://clinicaltrials.gov/study/NCT01410409).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
 | Everyone in the records had the operation | NHS England puts these questions only to people who have it |
-| 209 people with bad arthritis, 100 of the knee and 109 of the hip, all of whom could have had a new joint | Skou, Methods 1: 100 people. Frydendal, Methods 1 and Results 1: 109 people. Together that makes 209. Denmark stands in both addresses |
-| 2 small trials, and 103 of the people were given a new joint at once | In both, the groups were drawn by lot (Skou, Methods 2; Frydendal, Results 1). 50 in Skou and 53 in Frydendal (Results 1) make 103. Skou's summary does not print its 50. It follows from "13 patients (26%)" in Results 2 |
-| A new joint did more for pain and daily life | Skou, Results 3: 32.5 against 16.0 points of 100, after 12 months. Frydendal, Results 2: 15.9 against 4.5 points of 48, after 6 months |
-| 24 against 6 more serious problems, in groups of 50 people | Skou, Results 4: 24 and 6 serious events |
-| 21 to 26 of 100 had the operation within a year | Skou, Results 2: 13 people (26%) within 12 months. Frydendal, Results 3: 12 people (21%) within 6 months |
-| For hips there was no such gap in serious problems | Frydendal, Results 4 |
-| Followed for 6 to 12 months only | Frydendal, Methods 2: 6 months. Skou, Methods 3: 12 months |
+| 329 people with bad arthritis who could have had a new joint: in Denmark 100 with a bad knee and 109 with a bad hip, in Finland 120 with a bad hip | Skou 2015, Methods 1: 100 people. Frydendal, Methods 1 and Results 1: 109 people. Talonpoika, Methods 1: 120 people. Together that makes 329. The countries stand in the addresses |
+| 3 small trials | In all three the groups were drawn by lot: Skou 2015, Methods 2; Frydendal, Results 1; Talonpoika, Methods 2 |
+| A new joint did more for pain and daily life | Skou 2015, Results 3: 32.5 against 16.0 points of 100, after 12 months. Skou 2018, Results 1: still 18.3 points apart after 2 years (11.3 to 25.3). Frydendal, Results 2: 15.9 against 4.5 points of 48, after 6 months. Talonpoika, Results 1: 30.9 against 3.7 points, after 12 months |
+| 24 against 6 more serious health problems, in groups of 50 people | Skou 2015, Results 4: 24 and 6 serious events. The size of the groups is not printed. It follows from "13 patients (26%)" (Results 2) |
+| Of the 24 problems, 8 were at the knee | The register, "Serious Adverse Events Related to the Index Knee": 8 against 1. Its list of serious events holds every serious illness within the year, such as pneumonia and cancer |
+| 32 of 100 who tried exercise first had a new knee within 2 years | Skou 2018, Results 2: 16 people (32%) |
+| For hips, 21 of 100 within 6 months in Denmark, and 38 within a year in Finland | Frydendal, Results 3: 12 people (21%) at 6 months. Talonpoika, Results 2: 23 people (38%) during the study, which ran for 12 months |
+| In the Danish hip trial there was no such gap, but most problems were known ones of a new hip | Frydendal, Results 4 |
+
+The Finnish trial is a fair test, with groups drawn by lot. But it was done at one hospital, and the other group did its exercises alone. Its summary says nothing about serious problems. In all three trials people knew whether they had been operated on, and that can colour their answers.
+
+Not everyone got what the lot gave them. 163 people were to get a new joint at once: 50, 53 and 60 (the 60 follows from "23 participants (38%)", Talonpoika, Results 2). When the results were counted, 8 of them had not been operated on (1, 5 and 2), but 48 of the other 166 had (13, 12 and 23). These numbers stand in Skou 2015, Results 2, Frydendal, Results 3, and Talonpoika, Results 2.
 
 Left out: in Skou's trial the people with a new knee also got the exercise and other care afterwards (Methods 2). We also left out any advice on whether to have the operation. That is why the gains and the problems stand next to each other.
 

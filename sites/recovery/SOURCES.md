@@ -265,7 +265,7 @@ Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-trea
 | Don't cross your legs, bend past a right angle or bend down to your feet, and no low chairs or toilet seats | Recovering from a hip replacement, "Don't", first four lines |
 | Some hospitals set fewer rules | Royal National Orthopaedic Hospital, "Primary Hip Replacement Surgery": move as you feel comfortable, unless told otherwise |
 | The rules are meant to keep the hip in place while it heals | Arthritis UK, "Looking after your new hip joint" |
-| Research has not settled how much they help | A review by Korfitsen and others, [PubMed](https://pubmed.ncbi.nlm.nih.gov/37039064/): too few hips slipped out of place to be sure. More in the notes of the evidence desk, the file sites/evidence/SOURCES.md, under E12 |
+| Research has not settled whether they help | A review by Korfitsen and others, [PubMed](https://pubmed.ncbi.nlm.nih.gov/37039064/): too few hips slipped out of place to be sure. More in the notes of the evidence desk, the file sites/evidence/SOURCES.md, under E12 |
 | The leg suddenly looks shorter or turned, or you can't stand on it: 999 or A&E | As on card H02, where the notes say which page has what |
 
 Left out: for how long. The NHS page gives no time, Arthritis UK says the first 8 to 12 weeks, and the Royal National Orthopaedic Hospital says 6 to 12 weeks for those who need rules. The card turns it into a question.

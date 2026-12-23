@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { shelves, sourcesOf } from "./shelf.mjs";
+import { evidence, shelves, sourcesOf } from "./shelf.mjs";
 
 const NAMED = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
 const READ = { "full text": /\bfull texts?\b/i, abstract: /\bsummar(?:y|ies)\b/i, "official advice": /\b(?:NHS|NICE|GOV\.UK|Arthritis UK|Hospital|Trust)\b/, "our own search": /\bour own search\b/i };
@@ -70,6 +70,21 @@ test("where a card speaks of a trial, the notes say that the groups were drawn b
   for (const { card: { ref, kind, strength = "" }, section } of everyCard) {
     if (kind === "randomised trial") assert.match(aboutSources(section.text), /\bby lot\b/, ref);
     else if (/\btrials?\b/.test(strength)) assert.match(aboutSources(section.text), /\btrials?\b/, ref);
+  }
+});
+
+test("where authors have a stake in what they tested, the card says so too", () => {
+  const STAKE = /\bha(?:s|ve) a stake\b/;
+  const named = everyCard.filter(({ section }) => STAKE.test(section.text));
+  assert.ok(named.length > 0);
+  for (const { card, section } of everyCard) assert.equal(STAKE.test(card.limits), STAKE.test(section.text), card.ref);
+});
+
+test("a study that a card calls older or newer than its main one is just that", () => {
+  const NEWER = /\bnewer\b|\bhas since\b/i, OLDER = /\b(?:older|earlier)\b[^.]*\b(?:trials?|stud(?:y|ies)|reviews?)\b/i;
+  for (const { ref, says, limits, year, also = [] } of evidence.cards) {
+    if (NEWER.test(`${says} ${limits}`)) assert.ok(also.some((study) => study.year > year), `${ref} speaks of something newer than ${year}`);
+    if (OLDER.test(`${says} ${limits}`)) assert.ok(also.some((study) => study.year < year), `${ref} speaks of something older than ${year}`);
   }
 });
 

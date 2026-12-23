@@ -111,6 +111,22 @@ test("a card names the call that can't wait for its topic", () => {
   }
 });
 
+test("a card on driving names all that has to come first", () => {
+  const about = [...evidence.cards, ...recovery.cards].filter(({ title }) => /\bdriving\b/i.test(title));
+  assert.ok(about.length >= 2);
+  for (const { ref, says, limits } of about) {
+    assert.match(says, /\bThe NHS says to wait at least 6 weeks\b/, `${ref} has to say it where everyone reads it`);
+    for (const needed of [/\bdoctor\b/, /\binsurer\b/, /\bemergency stop\b/]) assert.match(`${says} ${limits}`, needed, ref);
+  }
+});
+
+test("a card that doubts exercises or rules never leaves it at that", () => {
+  // Read alone, such a title could make somebody stop what their hospital has told them to do.
+  const doubts = evidence.cards.filter(({ title }) => /\b(?:exercises?|rules)\b/i.test(title) && /\b(?:not clear|no clear|not all agree)\b/i.test(title));
+  assert.ok(doubts.length >= 3);
+  for (const { ref, says, limits } of doubts) assert.match(`${says} ${limits}`, /\bAsk before you leave\b|\bThis does not mean that you\b|\bKeep to your own hospital's rules\b/, ref);
+});
+
 test("the main page finds evidence for every goal, and a card that names the goal comes first", () => {
   for (const question of questions.filter(({ kind }) => kind !== "worry")) {
     const [first] = shownFor(evidence.cards, question);

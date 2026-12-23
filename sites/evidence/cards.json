@@ -18,7 +18,7 @@
     "strength": "one small trial",
     "basis": "full text",
     "ask": "Who could show me how to kneel down and get up again, and how soon after the operation?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E02",
@@ -41,7 +41,7 @@
       { "source": "Wallace and Berger, Journal of Arthroplasty", "year": 2019, "url": "https://pubmed.ncbi.nlm.nih.gov/30773356/", "basis": "abstract" }
     ],
     "ask": "What would you advise me about kneeling on a full new knee, and who could help me practise?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E03",
@@ -51,8 +51,8 @@
     "goals": ["knee-kneel"],
     "situations": ["after"],
     "topics": ["garden", "prayer", "fear", "afraid", "told not to"],
-    "appliesTo": "122 people in England with a full, partial or kneecap replacement. They tried on a chair and on the floor while someone watched.",
-    "limits": "Kneeling low, with the knee bent far, mostly went no better than expected. The summary does not say whether people got up again. In Edinburgh, 2 to 4 years after a full new knee, 41 of 100 could not kneel on one leg.",
+    "appliesTo": "122 people in England, 38 of them with a full new knee and the others with a partial or kneecap replacement. They tried on a chair and on the floor while someone watched.",
+    "limits": "Kneeling low, with the knee bent far, mostly went no better than expected. The summary does not say whether people got up again. In Edinburgh, 2 to 4 years after a full new knee, 50 of 100 could not kneel on both knees, and 41 not on one.",
     "kind": "study without comparison",
     "people": 122,
     "year": 2004,
@@ -65,31 +65,34 @@
       { "source": "Scott and others, Bone and Joint Journal", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/34465156/", "basis": "abstract" }
     ],
     "ask": "Who could watch me try to kneel, so that I know what I can really do?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E04",
-    "title": "Exercise lessons after a new knee helped early, but not clearly later",
-    "says": "With exercise lessons, people had less pain and moved more easily 3 to 4 months after a new knee than with very little help. After a year there was no clear difference. Exercising at home, with some help from a therapist, did about as well as lessons in a clinic.",
+    "title": "It is not clear how much exercises help after a new knee",
+    "says": "In two Danish trials, pain and daily life were about the same with or without 6 weeks of exercises at home. In older, smaller trials, lessons with a therapist helped a little at 3 to 4 months, but not clearly after a year. Training at home did about as well as lessons in a clinic.",
     "joints": ["knee"],
     "goals": ["knee-pain", "knee-walk", "knee-stand"],
     "situations": ["after"],
     "topics": ["exercise", "physiotherapy", "rehabilitation", "clinic", "home"],
-    "appliesTo": "1,739 people in 18 trials after a full new knee. Two later British trials of home or clinic had another 955 people.",
-    "limits": "The early gain rests on 3 small trials with 254 people. They compared more help with less help, so they do not show that you can leave your exercises out.",
-    "kind": "review",
-    "people": 1739,
-    "year": 2015,
-    "source": "Artz and others, BMC Musculoskeletal Disorders",
-    "url": "https://pubmed.ncbi.nlm.nih.gov/25886975/",
-    "strength": "18 trials, most of them small",
+    "appliesTo": "337 people in Denmark, 168 with a new knee and 169 with a new hip. Of these, 223 got exercises, and the others just went back to their daily tasks. People who went to a nursing home were left out.",
+    "limits": "The Danish trials do not show knees and hips apart. The older gain in pain rests on only 2 trials with 103 people. In Denmark the others still had advice on how to get going again. Training at home came with some help from a therapist. Ask before you leave your exercises out.",
+    "kind": "randomised trial",
+    "people": 337,
+    "treated": 223,
+    "year": 2026,
+    "source": "Mark-Christensen and others, Scientific Reports",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/42270698/",
+    "strength": "2 trials of exercises at home",
     "basis": "full text",
     "also": [
+      { "source": "Mark-Christensen and others, Osteoarthritis and Cartilage Open", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/39507936/", "basis": "full text" },
+      { "source": "Artz and others, BMC Musculoskeletal Disorders", "year": 2015, "url": "https://pubmed.ncbi.nlm.nih.gov/25886975/", "basis": "full text" },
       { "source": "Barker and others, BMJ Open", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/34452970/", "basis": "full text" },
       { "source": "Hamilton and others, BMJ", "year": 2020, "url": "https://pubmed.ncbi.nlm.nih.gov/33051212/", "basis": "full text" }
     ],
     "ask": "Which exercises matter most for what I want to do, and whom can I call if I get stuck?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E05",
@@ -113,7 +116,7 @@
       { "source": "Bertram and others, BMC Musculoskeletal Disorders (the same trial after 4 years)", "year": 2023, "url": "https://pubmed.ncbi.nlm.nih.gov/38102656/", "basis": "full text" }
     ],
     "ask": "If my knee still hurts after 3 months, who will look for the cause, and what can they check?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E06",
@@ -134,7 +137,7 @@
     "strength": "one small trial",
     "basis": "abstract",
     "ask": "How could I practise walking with a therapist, and how far should I try to walk each week?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E07",
@@ -145,7 +148,7 @@
     "situations": ["after"],
     "topics": ["limp", "limping", "exercise", "physiotherapy", "evenly", "stick", "app"],
     "appliesTo": "138 people near Denver in the United States, 64 years old on average, after a full new knee.",
-    "limits": "The report does not say whether anyone's limp went. People with bad arthritis in the other knee were left out. A review of 11 studies, most of them small, was more hopeful about walking evenly.",
+    "limits": "The report does not say whether anyone's limp went. People who could not walk 30 metres without an aid, such as a stick, were left out. So were people with bad arthritis in the other knee. A review of 11 studies, most of them small, was more hopeful about walking evenly.",
     "kind": "randomised trial",
     "people": 138,
     "treated": 68,
@@ -158,7 +161,7 @@
       { "source": "Pfeufer and others, Knee Surgery, Sports Traumatology, Arthroscopy", "year": 2019, "url": "https://pubmed.ncbi.nlm.nih.gov/30334150/", "basis": "abstract" }
     ],
     "ask": "If I limp, what is causing it, and who could work on it with me?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E08",
@@ -178,7 +181,7 @@
     "strength": "14 trials, most of them small",
     "basis": "full text",
     "ask": "What could make walking down stairs safer for me, and who could practise it with me?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E09",
@@ -202,7 +205,7 @@
       { "source": "NHS, Knee pain", "year": 2023, "url": "https://www.nhs.uk/symptoms/knee-pain/", "basis": "official advice" }
     ],
     "ask": "If my knee feels as if it might give way, what could cause it and what would you check?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E10",
@@ -213,7 +216,7 @@
     "situations": ["before", "after", "working"],
     "topics": ["plan", "goals", "app", "job", "back to work", "housework"],
     "appliesTo": "287 people in paid work, about 58 years old, after a full or partial new knee at 11 hospitals in the Netherlands.",
-    "limits": "Everyone was of working age and wanted to go back to work. The other group had some help online too. The trial asked how soon people got going, not how well the knee does in the end.",
+    "limits": "Two of the authors advise the firm behind the app and have a stake in it. Everyone was of working age and wanted to go back to work. The other group had some help online too. The trial asked how soon people got going, not how well the knee does in the end.",
     "kind": "randomised trial",
     "people": 287,
     "treated": 145,
@@ -223,7 +226,7 @@
     "strength": "one trial at 11 hospitals",
     "basis": "abstract",
     "ask": "These are the things I most want to do again. How could we plan my recovery around them?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E11",
@@ -234,7 +237,7 @@
     "situations": ["after"],
     "topics": ["exercise", "physiotherapy", "rehabilitation", "strength", "further"],
     "appliesTo": "677 people in 8 trials after a new hip. They compared exercise lessons with the usual care or with very little help.",
-    "limits": "This does not mean that you can leave out the exercises your hospital gives you. The walking trial had only 68 people, and the true gain could be anywhere from 24 to 80 metres.",
+    "limits": "This does not mean that you can leave out the exercises your hospital gives you. The walking trial had only 68 people, and the true gain could be anywhere from 24 to 80 metres. Two newer Danish trials, in which half the people had a new hip, found no clear gain from exercises at home.",
     "kind": "review",
     "people": 677,
     "year": 2021,
@@ -243,21 +246,23 @@
     "strength": "8 trials, most of them small",
     "basis": "full text",
     "also": [
-      { "source": "Heiberg and others, Arthritis Care and Research", "year": 2012, "url": "https://pubmed.ncbi.nlm.nih.gov/22170790/", "basis": "abstract" }
+      { "source": "Heiberg and others, Arthritis Care and Research", "year": 2012, "url": "https://pubmed.ncbi.nlm.nih.gov/22170790/", "basis": "abstract" },
+      { "source": "Mark-Christensen and others, Osteoarthritis and Cartilage Open", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/39507936/", "basis": "full text" },
+      { "source": "Mark-Christensen and others, Scientific Reports", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42270698/", "basis": "full text" }
     ],
     "ask": "If walking or stairs are still hard after 3 months, what more could I do, and with whom?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E12",
-    "title": "It is not clear how much bending rules protect a new hip",
+    "title": "It is not clear whether bending rules protect a new hip",
     "says": "With strict rules about bending, or with few or none, about 1 of 100 new hips slipped out of place within 3 months. That is too few to be sure the rules make no difference. Keep to your own hospital's rules until it tells you otherwise.",
     "joints": ["hip"],
     "goals": ["hip-socks", "hip-wash", "hip-again"],
     "situations": ["after"],
     "topics": ["bend", "bending", "precautions", "rules", "dislocation", "dress", "shoes", "tights"],
     "appliesTo": "1,616 people in 4 trials. All were operated on from the back of the hip, and nearly all got a ball of 32 millimetres or more.",
-    "limits": "The trials were too small to settle this, and their reviewers say better ones could change the answer. The people in them were probably at low risk. It may be different for frail or very old people, or with another way of operating.",
+    "limits": "One of the trials has since grown to 1,133 people: 6 hips slipped out with rules and 4 without. That is still too few to settle it. The people were probably at low risk. It may be different for frail or very old people, or with another way of operating.",
     "kind": "review",
     "people": 1616,
     "year": 2023,
@@ -265,19 +270,22 @@
     "url": "https://pubmed.ncbi.nlm.nih.gov/37039064/",
     "strength": "4 trials",
     "basis": "full text",
+    "also": [
+      { "source": "Yadav and others, Journal of Arthroplasty", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42055222/", "basis": "abstract" }
+    ],
     "ask": "Which movements should I avoid with my new hip, for how long, and why?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E13",
     "title": "How the surgeon reaches the hip may matter for a limp",
-    "says": "A year after a new hip, people limped a little less if the surgeon had gone in from the back and not from the side. The gap was small, and by one way of counting it was not clear. Pain and daily life were about the same.",
+    "says": "A year after a new hip, people limped a little less if the surgeon had gone in from the back and not from the side. Pain and daily life were about the same. But after going in from the back, more new hips may slip out of place: about 12 in 1,000, against 5 from the side.",
     "joints": ["hip"],
     "goals": ["hip-limp"],
     "situations": ["before"],
-    "topics": ["surgeon", "approach", "way in", "operation", "stick"],
+    "topics": ["surgeon", "approach", "way in", "operation", "stick", "dislocation"],
     "appliesTo": "80 people in Denmark, 45 to 70 years old.",
-    "limits": "People judged their own limp. The trial was too small to compare the risks of each way in. NICE, which advises the NHS, found none that was clearly better.",
+    "limits": "The gap in limping was small, and by one way of counting it was not clear. People judged their own limp. The studies on slipping are weak. In this trial 5 people had problems after going in from the back, and 1 from the side. NICE, which advises the NHS, found no way in that was clearly better.",
     "kind": "randomised trial",
     "people": 80,
     "year": 2017,
@@ -286,10 +294,11 @@
     "strength": "one small trial",
     "basis": "full text",
     "also": [
+      { "source": "Sun and others, BMC Musculoskeletal Disorders", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/41620722/", "basis": "full text" },
       { "source": "NICE guideline NG157", "year": 2020, "url": "https://www.nice.org.uk/guidance/ng157/chapter/Rationale-and-impact", "basis": "official advice" }
     ],
-    "ask": "Which way will you go in to reach my hip, and what could that mean for a limp?",
-    "checked": "2026-12-22"
+    "ask": "Which way will you go in to reach my hip? What could that mean for a limp, and for the hip slipping out of place?",
+    "checked": "2026-12-23"
   },
   {
     "ref": "E14",
@@ -313,7 +322,7 @@
       { "source": "NHS, Hip pain in adults", "year": 2025, "url": "https://www.nhs.uk/symptoms/hip-pain/", "basis": "official advice" }
     ],
     "ask": "If my new hip still hurts or gives me sudden sharp pains, who will look for the cause?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E15",
@@ -324,7 +333,7 @@
     "situations": ["before", "after"],
     "topics": ["aids", "equipment", "occupational therapy", "dress", "shoes", "tights", "bath", "shower"],
     "appliesTo": "40 people over 60 in Iran, all with a new hip. Both groups had ordinary occupational therapy.",
-    "limits": "The summary does not say which aids were used. An earlier review of 3 trials with 492 people was too weak to tell whether aids and advice help. That does not mean they are useless.",
+    "limits": "The summary does not say which aids were used. A review of 3 trials with 492 people was too weak to tell whether aids and advice help. That does not mean they are useless.",
     "kind": "randomised trial",
     "people": 40,
     "treated": 20,
@@ -338,7 +347,7 @@
       { "source": "Kim and others, Occupational Therapy International", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/41923488/", "basis": "full text" }
     ],
     "ask": "What could make washing and dressing easier for me in the first weeks, and who could show me before I go home?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E16",
@@ -361,30 +370,34 @@
       { "source": "Pilc and others, Clinical Orthopaedics and Related Research", "year": 2025, "url": "https://pubmed.ncbi.nlm.nih.gov/39255465/", "basis": "abstract" }
     ],
     "ask": "What could I do about pain at night, and which medicines are safe for me?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E17",
-    "title": "After about 6 weeks, people braked as fast as before the operation",
-    "says": "In tests, people with a new hip could brake as fast as before the operation after about 6 weeks. Tests after a new knee point the same way. Of people asked after a new hip, 81 of 100 said they were driving again within about 6 weeks.",
+    "title": "After 6 weeks, about 6 in 10 were driving again, and 4 in 10 not yet",
+    "says": "A British study asked 592 drivers 6 weeks after a new hip or a full new knee on the right side. With a new hip 57 of 100 were driving again, with a new knee 61 of 100, and the others not yet. The NHS says to wait at least 6 weeks, and to check with your doctor first.",
     "joints": ["knee", "hip"],
     "goals": ["knee-transport", "hip-transport"],
     "situations": ["driving", "after"],
     "topics": ["drive", "driving", "car", "brake", "insurance", "transport"],
-    "appliesTo": "2,423 people in 15 studies after a new hip. A review for new knees has 12 studies with 368 people.",
-    "limits": "Braking is only one part of driving, so this does not show that you are fit to drive. Most of the studies were weak, and some people needed more than a year. Ask your doctor and your insurer first.",
-    "kind": "review",
-    "people": 2423,
-    "year": 2023,
-    "source": "Patel and others, Hip International",
-    "url": "https://pubmed.ncbi.nlm.nih.gov/33736494/",
-    "strength": "15 studies, most of them small",
+    "appliesTo": "592 drivers, 271 with a new hip and 321 with a full new knee, all on the right side. In a Danish study, 77 of 100 with a new hip and 65 of 100 with a full new knee drove again within 6 weeks.",
+    "limits": "Nobody checked whether they drove safely. In tests, people took about 6 weeks to brake as fast as before the operation, and braking is only one part of driving. The 592 drivers had been told much the same as the NHS says. Do not drive until you could do an emergency stop, and ask your insurer first.",
+    "kind": "study without comparison",
+    "people": 592,
+    "year": 2025,
+    "source": "Giannoudis and others, Arthroplasty Today",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40313588/",
+    "strength": "one study with no comparison group",
     "basis": "full text",
     "also": [
-      { "source": "Giannoudis and others, The Knee", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/33945981/", "basis": "abstract" }
+      { "source": "Danielsen and others, Acta Orthopaedica", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42781971/", "basis": "full text" },
+      { "source": "Patel and others, Hip International", "year": 2023, "url": "https://pubmed.ncbi.nlm.nih.gov/33736494/", "basis": "full text" },
+      { "source": "Giannoudis and others, The Knee", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/33945981/", "basis": "abstract" },
+      { "source": "NHS, Recovering from a hip replacement", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/", "basis": "official advice" },
+      { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" }
     ],
     "ask": "When could I safely drive again, given which leg it is and the medicines I take?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E18",
@@ -408,55 +421,56 @@
       { "source": "Fauré and others, Orthopaedics and Traumatology: Surgery and Research", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42431260/", "basis": "abstract" }
     ],
     "ask": "How could I get my shopping home in the first weeks, and when is it safe to carry bags?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E19",
-    "title": "With a plan for it, people were back at work about 2 weeks sooner",
+    "title": "With a plan for it, people were back at work 1 to 2 weeks sooner",
     "says": "Four hospitals began to send people to the health service at their work. After that, people were back at work about 2 weeks sooner than before. It then took about 75 days with a new hip, and about 93 days with a new knee.",
     "joints": ["knee", "hip"],
     "goals": ["knee-work", "hip-work"],
     "situations": ["working", "before", "after"],
     "topics": ["job", "employer", "back to work", "sick leave", "sick note", "office"],
-    "appliesTo": "1,204 people with a job at 4 hospitals in Finland, 25 to 62 years old.",
-    "limits": "The two groups had their operations in different years, so other things may have changed too. Surgeons also wrote shorter sick notes, and not everyone in the later group got the new help. A large British trial of such help had not reported when we looked.",
+    "appliesTo": "1,204 people with a job at 4 hospitals in Finland, 25 to 62 years old. Not everyone who was operated on after the change got the new help.",
+    "limits": "The two groups had their operations in different years, so other things may have changed too. Part of the plan was a shorter sick note. Compared with other parts of Finland, it was about 10 days sooner for hips and 7 for knees. A large British trial of such help had not reported when we looked.",
     "kind": "comparison without random groups",
     "people": 1204,
-    "treated": 536,
     "year": 2026,
     "source": "Kangas and others, Archives of Orthopaedic and Trauma Surgery",
     "url": "https://pubmed.ncbi.nlm.nih.gov/41998374/",
     "strength": "one study that compared two different years",
     "basis": "full text",
     "also": [
+      { "source": "Lavikainen and others, Journal of Occupational Rehabilitation", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42360404/", "basis": "abstract" },
       { "source": "Sheehan and others, BMJ Open (plan of the British trial)", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/39284693/", "basis": "abstract" }
     ],
     "ask": "What in my job should wait, for how long, and who can help me plan the way back with my employer?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E20",
-    "title": "Exercise before surgery helped a little in the first months",
-    "says": "People who exercised before a new knee or hip had less pain and managed a little better for about 3 months after it. From 6 months on there was no clear difference after a new knee. For new hips, reviews do not agree.",
+    "title": "Exercise before surgery: a small gain for knees, not clear for hips",
+    "says": "People who exercised before a new knee managed a little better for about 3 months after it. From 6 months on there was no clear difference. Reviews do not agree about pain, or about new hips.",
     "joints": ["knee", "hip"],
     "goals": ["knee-pain", "knee-walk", "knee-stand", "knee-stairs", "hip-pain", "hip-walk", "hip-stand", "hip-stairs"],
     "situations": ["before"],
     "topics": ["exercise", "waiting list", "prepare", "getting ready", "strength", "physiotherapy", "before the operation"],
-    "appliesTo": "1,396 people in 20 trials who were asked at 3 months how they managed, 1,086 with a new knee and 310 with a new hip.",
-    "limits": "Most trials were small and not very careful, and the exercises differed. This does not mean that you will do badly if you cannot exercise.",
+    "appliesTo": "1,086 people in 17 trials who were asked 3 months after a new knee. For new hips there were 6 trials with 310 people.",
+    "limits": "Most trials were small and not very careful, and the exercises differed. In a newer trial with 98 people aged 70 or over, exercise before a new hip showed no clear gain after it. This does not mean that you will do badly if you cannot exercise.",
     "kind": "review",
-    "people": 1396,
+    "people": 1086,
     "year": 2023,
     "source": "Punnoose and others, JAMA Network Open",
     "url": "https://pubmed.ncbi.nlm.nih.gov/37052919/",
-    "strength": "20 trials, most of them small",
+    "strength": "17 trials, most of them small",
     "basis": "full text",
     "also": [
       { "source": "Hayashi and others, Physical Therapy", "year": 2023, "url": "https://pubmed.ncbi.nlm.nih.gov/37172124/", "basis": "abstract" },
-      { "source": "Saueressig and others, JAMA Network Open", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/33635329/", "basis": "full text" }
+      { "source": "Saueressig and others, JAMA Network Open", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/33635329/", "basis": "full text" },
+      { "source": "Svinøy and others, BMC Musculoskeletal Disorders", "year": 2025, "url": "https://pubmed.ncbi.nlm.nih.gov/40050814/", "basis": "full text" }
     ],
     "ask": "Which exercises should I start now, and who can show me?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E21",
@@ -467,7 +481,7 @@
     "situations": ["before"],
     "topics": ["hopes", "expect", "expectations", "disappointed", "satisfied", "realistic"],
     "appliesTo": "204 people in the Netherlands before a full new knee. The Canadian study asked about 1,703 new knees.",
-    "limits": "The Canadian study does not show that unmet hopes were the cause. The talk also made people's hopes a little smaller, which makes them easier to meet.",
+    "limits": "The Canadian study does not show that unmet hopes were the cause. The talk also made people's hopes a little smaller, which makes them easier to meet. In a Korean trial with 172 people, such a talk left more people pleased after 1 year, but no longer after 2.",
     "kind": "randomised trial",
     "people": 204,
     "year": 2021,
@@ -476,10 +490,12 @@
     "strength": "one trial",
     "basis": "abstract",
     "also": [
-      { "source": "Bourne and others, Clinical Orthopaedics and Related Research", "year": 2010, "url": "https://pubmed.ncbi.nlm.nih.gov/19844772/", "basis": "abstract" }
+      { "source": "Bourne and others, Clinical Orthopaedics and Related Research", "year": 2010, "url": "https://pubmed.ncbi.nlm.nih.gov/19844772/", "basis": "abstract" },
+      { "source": "Nam and others, Knee Surgery, Sports Traumatology, Arthroscopy", "year": 2023, "url": "https://pubmed.ncbi.nlm.nih.gov/37355528/", "basis": "abstract" },
+      { "source": "Lee and others, Knee Surgery, Sports Traumatology, Arthroscopy (the same trial after 2 years)", "year": 2025, "url": "https://pubmed.ncbi.nlm.nih.gov/40679267/", "basis": "abstract" }
     ],
     "ask": "Here is what I hope to do again. Which of these hopes are realistic for me?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E22",
@@ -499,31 +515,33 @@
     "strength": "official rules for England",
     "basis": "official advice",
     "ask": "Which hospitals could I choose from, and how long is the wait at each?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E23",
     "title": "What the NHS records on new knees and hips can't tell you",
-    "says": "All the people in these records had the operation, so they can't show what happens without it. In two small trials, a new joint did more for pain and daily life than exercise and other care. But a new knee also brought more serious problems, 24 against 6 in groups of 50 people.",
+    "says": "All the people in these records had the operation, so they can't show what happens without it. In three small trials, a new joint did more for pain and daily life than exercise and other care. But the group with a new knee had more serious health problems, 24 against 6 in groups of 50 people.",
     "joints": ["knee", "hip"],
     "goals": ["knee-better", "hip-better", "knee-result", "hip-result"],
     "situations": ["before"],
     "topics": ["without surgery", "without the operation", "exercise first", "wait", "alternatives", "records", "data"],
-    "appliesTo": "209 people in Denmark with bad arthritis, 100 of the knee and 109 of the hip. All of them could have had a new joint.",
-    "limits": "Of those who tried exercise first, 21 to 26 of 100 had the operation within a year. For hips there was no such gap in serious problems. People were followed for 6 to 12 months only.",
+    "appliesTo": "329 people with bad arthritis who could have had a new joint. In Denmark 100 had a bad knee and 109 a bad hip, and in Finland 120 had a bad hip.",
+    "limits": "Of those who tried exercise first, 32 of 100 had a new knee within 2 years. For hips it was 21 of 100 within 6 months in Denmark, and 38 within a year in Finland. Of the 24 problems, 8 were at the knee. In the Danish hip trial there was no such gap, but most problems were known ones of a new hip.",
     "kind": "randomised trial",
-    "people": 209,
-    "treated": 103,
+    "people": 329,
+    "treated": 163,
     "year": 2015,
     "source": "Skou and others, New England Journal of Medicine",
     "url": "https://pubmed.ncbi.nlm.nih.gov/26488691/",
-    "strength": "2 small trials",
+    "strength": "3 small trials",
     "basis": "abstract",
     "also": [
-      { "source": "Frydendal and others, New England Journal of Medicine", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/39476341/", "basis": "abstract" }
+      { "source": "Skou and others, Osteoarthritis and Cartilage (the same trial after 2 years)", "year": 2018, "url": "https://pubmed.ncbi.nlm.nih.gov/29723634/", "basis": "abstract" },
+      { "source": "Frydendal and others, New England Journal of Medicine", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/39476341/", "basis": "abstract" },
+      { "source": "Talonpoika and others, Bone and Joint Journal", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42061873/", "basis": "abstract" }
     ],
     "ask": "What could happen if I waited, or tried exercise first?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   },
   {
     "ref": "E24",
@@ -546,6 +564,6 @@
     "strength": "official advice for the NHS",
     "basis": "official advice",
     "ask": "What can I do if my own exercises are not enough, and who can send me for more help?",
-    "checked": "2026-12-22"
+    "checked": "2026-12-23"
   }
 ]

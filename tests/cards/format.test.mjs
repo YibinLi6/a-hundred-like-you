@@ -91,13 +91,18 @@ test("every question for the appointment is the visitor's own, and the guard let
 });
 
 test("the numbers of people make sense", () => {
-  for (const { ref, kind, people, treated, strength, year } of evidence.cards) {
+  for (const { ref, kind, people, treated, strength, year, appliesTo } of evidence.cards) {
     assert.ok(isWhole(year) && year >= 1990 && year <= 2026, `${ref} year`);
     assert.match(strength, /^[a-z\d]/, `${ref} strength begins small, because the page puts it into a line`);
     if (kind === "official advice") assert.equal(people, null, `${ref} is advice, and nobody was tested`);
     else if (kind === "not tested yet") assert.equal(people, 0, `${ref} has no fair test, so nobody took part in one`);
     else assert.ok(isWhole(people) && people > 0, `${ref} people`);
-    if (treated !== undefined) assert.ok(isWhole(treated) && treated > 0 && treated < people, `${ref} treated`);
+    // The page draws them all, so they have to be the people the card talks about.
+    if (people) assert.match(appliesTo, new RegExp(`(?<![\\d,])${people.toLocaleString("en-GB")}(?!,?\\d)`), `${ref} draws ${people} people, and says nothing about them`);
+    if (treated !== undefined) {
+      assert.ok(isWhole(treated) && treated > 0 && treated < people, `${ref} treated`);
+      assert.equal(kind, "randomised trial", `${ref} sets ${treated} people apart, although no lot decided who got what`);
+    }
     // The strength tells trials from other studies, and the check of the titles relies on it.
     if (kind !== "review") assert.equal(/\btrials?\b/.test(strength), kind === "randomised trial", `${ref} is a ${kind}, called "${strength}"`);
     if (kind !== "randomised trial") continue;

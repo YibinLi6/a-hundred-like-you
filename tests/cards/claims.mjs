@@ -117,6 +117,16 @@ export const CLAIMS = [
     bad: ["You don't need the rules about bending.", "Such precautions are out of date."],
   },
   {
+    claim: "the exercises after the operation can be left out",
+    makes: (sentence) => !/\b(?:does not mean|ask before)\b/i.test(sentence) && named(/\b(?:skip|leave out|drop|stop|don't need|do not need|needn't|no need)\b[^.]*\bexercis/i, /\bleave\b[^.]*\bexercis[^.]*\bout\b/i, /\bexercis[^.]*\b(?:useless|pointless|unnecessary|not needed|a waste)\b/i)(sentence),
+    bad: ["You can skip the exercises after a new knee.", "There is no need for exercises.", "You can leave your exercises out.", "Exercises at home are a waste of time."],
+  },
+  {
+    claim: "when it is safe to drive",
+    makes: (sentence) => !sentence.endsWith("?") && said(/\b(?:safe(?:ly)? (?:to )?(?:drive|driving)|driv(?:e|ing) (?:again )?(?:is )?safe(?:ly)?|fit to drive|you (?:can|may|will) (?:\w+ )?drive)\b/i)(sentence),
+    bad: ["After 6 weeks it is safe to drive.", "You can drive again after 6 weeks.", "By then most people are fit to drive.", "Driving is safe from week 6."],
+  },
+  {
     claim: "one exercise is the answer to stairs, shopping, bags or buses",
     makes: said(/\b(?:exercises?|training|lessons?)\b/i, /\b(?:fix(?:es)?|cures?|solves?|helps? with|helped with|makes?|made)\b/i, /\b(?:stairs|shopping|bags|carrying|buses|bus|trains?)\b/i),
     bad: ["Strength training helps with stairs.", "This exercise makes shopping easy."],
