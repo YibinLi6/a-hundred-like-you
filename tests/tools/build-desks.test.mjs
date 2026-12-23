@@ -17,14 +17,14 @@ const files = () => Object.fromEntries(readdirSync(at("site"), { recursive: true
 let home, region;
 before(async () => {
   home = mkdtempSync(path.join(tmpdir(), "build-desks-"));
-  const catalogue = JSON.parse(readFileSync(inRoot("kit", "example", "catalogue.json"), "utf8"));
+  const catalogue = JSON.parse(readFileSync(inRoot("kit", "examples", "eyes", "catalogue.json"), "utf8"));
   for (const question of catalogue.questions) question.joint = "eye";
   writeFileSync(at("catalogue.json"), JSON.stringify(catalogue));
   region = {
     region: { id: "eyes", name: "Eye clinics" }, edition: "test", kit: "the first kit", catalogueFile: at("catalogue.json"), agreement: at("region"), site: at("site"),
     desks: ["north", "south", "west"].map((name) => ({
       code: name.toUpperCase(), name: `${name} clinic`, home: at("desks", name),
-      answers: [{ joint: "eye", name: "eye.csv", text: readFileSync(inRoot("kit", "example", `made-up-${name}.csv`), "utf8") }],
+      answers: [{ joint: "eye", name: "eye.csv", text: readFileSync(inRoot("kit", "examples", "eyes", `made-up-${name}.csv`), "utf8") }],
     })),
   };
   await buildRegion(region);

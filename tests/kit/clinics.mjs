@@ -1,4 +1,4 @@
-// Three made-up eye clinics from kit/example, each in a folder of its own, and the kit's command
+// Three made-up eye clinics from kit/examples/eyes, each in a folder of its own, and the kit's command
 // line to run on them, the way a person would.
 
 import { spawn, spawnSync } from "node:child_process";
@@ -19,9 +19,9 @@ export class Clinics {
     this.home = mkdtempSync(path.join(tmpdir(), "clinics-"));
     for (const clinic of CLINICS) {
       mkdirSync(this.at(clinic));
-      cpSync(path.join(KIT, "example", `made-up-${clinic}.csv`), this.at(clinic, "answers.csv"));
+      cpSync(path.join(KIT, "examples", "eyes", `made-up-${clinic}.csv`), this.at(clinic, "answers.csv"));
     }
-    cpSync(path.join(KIT, "example", "catalogue.json"), this.at("catalogue.json"));
+    cpSync(path.join(KIT, "examples", "eyes", "catalogue.json"), this.at("catalogue.json"));
   }
 
   at = (...parts) => path.join(this.home, ...parts);
@@ -36,7 +36,7 @@ export class Clinics {
   run = (...args) => this.#node("desk.mjs", ...args);
 
   /** Runs the script that takes the clinics all the way. */
-  example = () => this.#node("example/run.mjs", this.at("example"));
+  example = () => this.#node("examples/eyes/run.mjs", this.at("example"));
 
   #node(script, ...args) {
     const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, script), ...args], { cwd: this.home, encoding: "utf8" });

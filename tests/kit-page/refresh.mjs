@@ -11,7 +11,7 @@ import { messyFile } from "./make-messy.mjs";
 import { pack } from "./pack.mjs";
 import { record } from "./record.mjs";
 
-export const EXAMPLE = fileURLToPath(new URL("../../kit/example/", import.meta.url));
+export const EXAMPLE = fileURLToPath(new URL("../../kit/examples/eyes/", import.meta.url));
 export const PAGE = fileURLToPath(new URL("../../sites/main/kit/", import.meta.url));
 export const COPIES = ["catalogue.json", "made-up-north.csv", "made-up-south.csv", "made-up-west.csv"];
 

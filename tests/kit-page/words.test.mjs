@@ -49,7 +49,7 @@ test("an output loses its line breaks only where a terminal's width made them", 
 });
 
 test("the claim is about what the catalogue counts", () => {
-  const { questions } = JSON.parse(read("kit/example/catalogue.json")), { can } = questions.find(({ id }) => id === "read");
+  const { questions } = JSON.parse(read("kit/examples/eyes/catalogue.json")), { can } = questions.find(({ id }) => id === "read");
   assert.equal(can, "could read a newspaper easily or with a little difficulty");
   assert.match(seen, /of 100 could read a newspaper/);
   assert.match(read("sites/main/kit/js/three/three.js"), /Easily or with a little difficulty, after the operation\./);

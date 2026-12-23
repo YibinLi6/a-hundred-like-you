@@ -45,7 +45,7 @@ What a region's total can still tell about somebody is
 ## See it work
 
 ```sh
-node example/run.mjs
+node examples/eyes/run.mjs
 ```
 
 Three eye clinics make their keys, publish their answers and get added up. The script shows every
@@ -83,7 +83,7 @@ whoever makes the region's list, by any means, such as email.
 **2. One person joins the shared files into a list, the roster.**
 
 ```sh
-node desk.mjs roster --region example --name "Example clinics" --catalogue example/catalogue.json --out try/roster.json try/north/desk.public.json try/south/desk.public.json try/west/desk.public.json
+node desk.mjs roster --region example --name "Example clinics" --catalogue examples/eyes/catalogue.json --out try/roster.json try/north/desk.public.json try/south/desk.public.json try/west/desk.public.json
 ```
 
 The roster goes to every desk, together with the catalogue, which holds the questions. The command
@@ -103,9 +103,9 @@ desk a list with false keys, or with clinics that do not exist, can uncover that
 **4. Each desk publishes.** Put in the list number where it says so.
 
 ```sh
-node desk.mjs publish --private try/north/desk.private.json --roster try/roster.json --catalogue example/catalogue.json --answers example/made-up-north.csv --site try/site --list "LIST NUMBER"
-node desk.mjs publish --private try/south/desk.private.json --roster try/roster.json --catalogue example/catalogue.json --answers example/made-up-south.csv --site try/site --list "LIST NUMBER"
-node desk.mjs publish --private try/west/desk.private.json --roster try/roster.json --catalogue example/catalogue.json --answers example/made-up-west.csv --site try/site --list "LIST NUMBER"
+node desk.mjs publish --private try/north/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-north.csv --site try/site --list "LIST NUMBER"
+node desk.mjs publish --private try/south/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-south.csv --site try/site --list "LIST NUMBER"
+node desk.mjs publish --private try/west/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-west.csv --site try/site --list "LIST NUMBER"
 ```
 
 The command writes the desk's folder, such as `try/site/north`. Everything in that folder is safe to
@@ -128,7 +128,7 @@ column that is sound.
 **5. One person packs the region.** Put the folders of all desks side by side, then:
 
 ```sh
-node desk.mjs bundle --roster try/roster.json --catalogue example/catalogue.json --site try/site
+node desk.mjs bundle --roster try/roster.json --catalogue examples/eyes/catalogue.json --site try/site
 ```
 
 This puts the tables of all desks for one question into one file, so that a page can fetch them in
@@ -161,7 +161,7 @@ The likely range is where the figure would most likely land if many more people 
 ## Your own questions
 
 The catalogue is a JSON file that says which questions to count and how. Every desk of a region
-uses the same one. [`example/catalogue.json`](example/catalogue.json) is a complete one to start
+uses the same one. [`examples/eyes/catalogue.json`](examples/eyes/catalogue.json) is a complete one to start
 from. Texts must match the CSV letter by letter. All of them need quotation marks, numbers too.
 
 **`questions`** is a list. Each question has:

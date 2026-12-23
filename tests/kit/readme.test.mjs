@@ -56,7 +56,7 @@ test("the Python in it adds up a region", { skip: python ? false : "needs Python
   writeFileSync(path.join(home, "add_up.py"), blocks("python")[0]);
   const { stdout, stderr } = spawnSync(python, ["add_up.py", "try/site", "infection"], { cwd: home, encoding: "utf8" });
   assert.equal(stderr, "");
-  const people = ["north", "south", "west"].flatMap((clinic) => readFileSync(path.join(KIT, "example", `made-up-${clinic}.csv`), "utf8").split("\n").filter((line) => line.includes("first eye")));
+  const people = ["north", "south", "west"].flatMap((clinic) => readFileSync(path.join(KIT, "examples", "eyes", `made-up-${clinic}.csv`), "utf8").split("\n").filter((line) => line.includes("first eye")));
   const infected = people.filter((line) => line.endsWith(",Yes")).length;
   assert.deepEqual(JSON.parse(stdout), [infected, people.length - infected]);
 });

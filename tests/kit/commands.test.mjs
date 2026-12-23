@@ -411,7 +411,7 @@ test("what other people wrote can't change the lines of a terminal", () => {
   }
 });
 
-test("the example in kit/example runs from start to end", () => {
+test("the example in kit/examples/eyes runs from start to end", () => {
   const { status, out } = clinics.example();
   assert.equal(status, 0);
   assert.match(out, /Everything that can be checked from outside is in order/);

@@ -19,7 +19,7 @@ import { openPractice } from "../../sites/main/kit/js/three/practice.js";
 import { messyFile } from "./make-messy.mjs";
 import { EXAMPLE } from "./refresh.mjs";
 
-const DESK = path.join(EXAMPLE, "..", "desk.mjs");
+const DESK = path.join(EXAMPLE, "..", "..", "desk.mjs");
 const example = (name) => readFileSync(path.join(EXAMPLE, name), "utf8");
 const run = JSON.parse(readFileSync(new URL("../../sites/main/kit/data/run.json", import.meta.url), "utf8"));
 
