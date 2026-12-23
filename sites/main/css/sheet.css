@@ -1,6 +1,7 @@
 /* 5. The sheet, on the screen and on paper. Everything on the paper is measured in --u, so that the
-   printed page can be tried out before it is printed (js/page/sheet.js). What stands outside of a
-   @media rule is the printed page. */
+   printed page can be tried out before it is printed (js/page/sheet.js). With --close at 1 the lines
+   stand closer to each other: that is the case when the page is tight, and so are its last words.
+   What stands outside of a @media rule is the printed page. */
 
 .table { display: grid; grid-template-columns: minmax(0, 54rem) minmax(17rem, 1fr); gap: 4rem; align-items: start; padding: .8125rem var(--side) 2.5rem; }
 .sheet .side { position: sticky; top: 2rem; }
@@ -10,7 +11,7 @@
 .again .do { margin-top: 1rem; }
 .sheet .stand { flex: 1; min-height: 20rem; --cut: .3; }
 
-.paper { --u: 1rem; --ink: #000; --ground: #FFF; --ring: #000; padding: 3.25rem 3.5rem 3rem; background: #FFF; color: #000; font-size: calc(1.3125 * var(--u)); line-height: 1.4; }
+.paper { --u: 1rem; --close: 0; --ink: #000; --ground: #FFF; --ring: #000; padding: 3.25rem 3.5rem 3rem; background: #FFF; color: #000; font-size: calc(1.3125 * var(--u)); line-height: calc(1.4 - .1 * var(--close)); }
 .paper p { margin-top: calc(.4 * var(--u)); }
 .paper header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: calc(1.1 * var(--u)); }
 .paper header p { text-align: end; }
@@ -21,7 +22,7 @@
 .paper .fine, .paper footer { font-size: calc(1.125 * var(--u)); }
 .paper .sources:empty { display: none; }
 .paper footer { padding-top: calc(.8 * var(--u)); border-top: var(--line) solid #000; }
-.paper section { padding: calc(1 * var(--u)) 0 calc(1.25 * var(--u)); border-top: var(--line) solid #000; }
+.paper section { padding: calc((1 - .3 * var(--close)) * var(--u)) 0 calc((1.25 - .45 * var(--close)) * var(--u)); border-top: var(--line) solid #000; }
 
 /* Two goals stand next to each other: what others could do, and below it what to ask. A goal that has
    the line for itself has its questions on the right (js/page/paper.js, arrange). */
@@ -31,11 +32,11 @@
 .goals > .wide { grid-column: 1 / -1; grid-row: span 2; grid-template: auto auto / subgrid; }
 .goals > .wide > :is(h2, div:only-of-type) { grid-row: auto; grid-column: 1 / -1; }
 .also.wide ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(21 * var(--u)), 1fr)); column-gap: calc(2 * var(--u)); }
-.goals img { display: block; width: calc(21 * var(--u)); max-width: 100%; height: auto; margin: calc(.7 * var(--u)) 0; }
+.goals img { display: block; width: calc(21 * var(--u)); max-width: 100%; height: auto; margin: calc((.7 - .2 * var(--close)) * var(--u)) 0; }
 .goals .flat, .many .deep { display: none; }
 .many .flat { display: block; width: 100%; }
 
-.paper li { padding-top: calc(.5 * var(--u)); font: 640 calc(1.3125 * var(--u))/1.25 var(--display); }
+.paper li { padding-top: calc(.5 * var(--u)); font: 640 calc(1.3125 * var(--u))/calc(1.25 - .05 * var(--close)) var(--display); }
 .paper li > p { margin: 0; }
 .paper li .english { font: 400 calc(1.1875 * var(--u))/1.35 var(--text); }
 .answer-line { display: block; height: calc(var(--room, 2.1) * var(--u)); border-bottom: 1px solid #000; }
@@ -43,6 +44,8 @@
 /* As large as a printed page. */
 .trial { position: fixed; left: 0; top: 0; z-index: -1; overflow: hidden; visibility: hidden; contain: strict; }
 .trial .paper { --u: var(--type); position: absolute; width: 100%; padding: 0; }
+.tight .trial .paper { --close: 1; }
+.tight .trial footer p { display: inline; }
 .trial .none { display: none; }
 
 /* On the screen every question has a button, at the end of its line. */
@@ -75,17 +78,18 @@
   .do .btn { padding-inline: 1.25rem; }
   .table .paper header { display: block; }
   .table .paper header p { margin-top: .6rem; text-align: start; }
-  .table .paper h1 { font-size: 2.5rem; }
+  .table .paper h1 { font-size: min(2.5rem, 13.5vw); }
   .table .goals, .table .goals > section { display: block; }
   .table .goals .deep { display: block; width: 100%; }
   .table .goals .flat { display: none; }
 }
 
 @media print {
-  @page { margin: 11mm 13mm; }
-  body { display: block; min-height: 0; padding: 0; background: #FFF; }
-  .top, #stage, .stand, .trial, .sheet .side, .paper button, .paper details, .also.none, #guide, .skip { display: none !important; }
+  @page { margin: 11mm; }
+  body:has(.sheet:not([hidden])) .top, .sheet .stand, .trial, .sheet .side, .paper button, .paper details, .also.none { display: none !important; }
   .table { display: block; padding: 0; }
   .paper { --u: var(--type, 9.6pt); padding: 0; }
+  .tight .paper { --close: 1; }
+  .tight footer p { display: inline; }
   .paper section, .paper li { break-inside: avoid; }
 }

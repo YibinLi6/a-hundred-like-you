@@ -2,11 +2,9 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inRoot, readJson } from "../../../tools/files.mjs";
 import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
-import { questions, visitWith } from "../helpers/visits.mjs";
+import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
-const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 const KNEELING = { scene: "answer", question: "knee-kneel" };
 
 /** Waits until the desks have answered and the result stands. */
@@ -86,6 +84,55 @@ export function walk(world) {
     assert.equal(await page.evaluate(() => document.activeElement.dataset.trait), "now");
   });
 
+  test("whoever asks for more people, or turns the tablet, keeps their place on the keyboard", async (t) => {
+    const page = await openPage(t, world.sites, { width: 1440, height: 900, kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes", anxious: "yes" } }), place: KNEELING });
+    await answered(page);
+    const focused = () => page.evaluate(() => document.activeElement.dataset.trait ?? document.activeElement.textContent.replace(/:.*/, ""));
+    const before = await textOf(page, "#answer .whom");
+    await page.locator("#answer .steps button").filter({ hasText: "More people" }).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((before) => document.querySelector("#answer .whom").innerText.replace(/\s+/g, " ").trim() !== before, before);
+    assert.match(await focused(), /^(More people|Closer to you)$/);
+    await page.locator('#answer .whom [data-trait="now"]').focus();
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.waitForTimeout(150);
+    assert.equal(await focused(), "now");
+  });
+
+  test("one goal matters, two matter, and with none the way leads back to the pictures", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { state: "heard" }), place: { scene: "heard" } });
+    const on = page.locator("#heard .foot .btn").first();
+    assert.equal(await on.innerText(), "These matter to me");
+    await page.getByRole("button", { name: "Not this" }).last().click();
+    assert.equal(await on.innerText(), "This matters to me");
+    await page.getByRole("button", { name: "Not this" }).click();
+    assert.deepEqual(await page.locator("#heard .btn:visible").allInnerTexts(), ["Something else"]);
+    await page.getByRole("button", { name: "Put it back" }).first().click();
+    assert.equal(await on.innerText(), "This matters to me");
+    await page.getByRole("button", { name: "Not this" }).click();
+    await on.click();
+    await scene(page, "pictures");
+  });
+
+  test("an answer that still needs a tap asks for it first", async (t) => {
+    const kept = visitWith(["knee-kneel", "knee-night"]);
+    kept.visit.taps = kept.visit.taps.filter(([name]) => name !== "now:knee-night");
+    const page = await openPage(t, world.sites, { kept, place: KNEELING });
+    await answered(page);
+    await page.getByRole("button", { name: "Next: sleep" }).first().click();
+    await scene(page, "about");
+    assert.equal(await textOf(page, "#about .nth"), "1 of 1");
+    assert.ok(questions.get("knee-night").nowQuestion.startsWith(await titleOf(page)));
+    await page.getByRole("button", { name: "Every night" }).click();
+    await answered(page);
+    assert.match(await titleOf(page), /^\d+ of 100 people like you had no knee pain in bed at night, or only on one or two nights/);
+    await page.goBack();
+    await scene(page, "about");
+    await page.goBack();
+    await answered(page);
+    assert.match(await titleOf(page), /could kneel/);
+  });
+
   test("loading the page again loses nothing, and back leads back", async (t) => {
     const page = await openPage(t, world.sites);
     const titles = [];
@@ -122,6 +169,8 @@ export function walk(world) {
     await page.goBack();
     await scene(page, "arrive");
     assert.match(await textOf(page, "#again"), /You were here before, in this tab\. Go on where you were Start again/);
+    await page.getByRole("button", { name: "Start again" }).click();
+    await page.getByRole("button", { name: "Keep it" }).click();
     await page.getByRole("button", { name: "Go on where you were" }).click();
     await scene(page, "heard");
     assert.match(await textOf(page, "#heard"), /Here is what you chose/);

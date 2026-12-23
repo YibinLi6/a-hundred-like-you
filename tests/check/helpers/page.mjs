@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { after, before } from "node:test";
 import { chromium } from "playwright-core";
-import { NEEDS_DATA, openSite } from "./site.mjs";
+import { NEEDS_DATA } from "../../needs.mjs";
+import { openSite } from "./site.mjs";
 
 export const browser = NEEDS_DATA ? null : await chromium.launch({ channel: "chrome" }).catch(() => null);
 /** Why the tests of the page can't run here, or false. */

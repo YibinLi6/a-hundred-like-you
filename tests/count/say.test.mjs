@@ -318,6 +318,7 @@ test("a region that is left out, in words", () => {
   assert.equal(sayRegion({ ...region, reason: "late" }), "The North West is left out: it did not answer in time.");
   assert.equal(sayRegion({ ...region, reason: "missing" }), "The North West is left out: it could not be reached.");
   assert.equal(sayRegion({ ...region, reason: "changed" }), "The North West is left out: its numbers are not the ones it published.");
+  assert.equal(sayRegion({ ...region, reason: "nonsense" }), "The North West is left out: the sum of its numbers makes no sense.");
   const wrongDesks = [{ name: "Bolton NHS Foundation Trust" }, { name: "Fairfield Hospital" }];
   assert.equal(
     sayRegion({ ...region, reason: "changed", wrongDesks }),

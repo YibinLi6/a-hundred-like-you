@@ -111,7 +111,7 @@ test("a region whose random numbers don't cancel is left out, although every has
     const count = await open(clinics);
     await count.table("read");
     const { regions, everyone } = count.answer("read");
-    assert.deepEqual([regions.leftOut.map(({ reason }) => reason), everyone.people], [["changed"], 0]);
+    assert.deepEqual([regions.leftOut.map(({ reason }) => reason), everyone.people], [["nonsense"], 0], "nobody changed what it published");
     assert.deepEqual(count.change("read"), { people: 0, better: 0, same: 0, worse: 0 });
     await count.table("steps");
     assert.equal(count.answer("steps").regions.answered, 1, "its other tables are sound");

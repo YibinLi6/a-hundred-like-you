@@ -4,6 +4,7 @@ import { Count } from "../../count/count.js";
 import { Partners } from "../partners.js";
 import { Visit } from "../visit.js";
 import { about } from "./about.js";
+import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
 import { found } from "./found.js";
 import { heard } from "./heard.js";
@@ -117,7 +118,7 @@ export async function start({ stage, arrive, base, example = null }) {
       this.voice.asked.update();
     },
     asked({ withNames = false } = {}) {
-      const asked = [...regions.values()];
+      const asked = count.regions.map(({ id }) => regions.get(id)).filter(Boolean); // not in the order in which they answered
       if (!withNames) return asked;
       return count.desks().catch(() => []).then((desks) => asked.map((region) => ({
         name: region.name, desks: region.desks, state: region.ok ? "answered" : "left out", list: desks.filter((desk) => desk.region === region.id),
@@ -137,7 +138,12 @@ export async function start({ stage, arrive, base, example = null }) {
     if (view === "listening" && !page.voice.agents.busy && !page.hearing) return { scene: "arrive" };
     if (view) return place;
     if (scene === "answer" && !visit.questions.has(question)) return { scene: "heard" };
-    if (scene === "answer") return { scene, question };
+    if (scene === "answer") {
+      if (!visit.toAsk(question).length) return { scene, question };
+      // Before the visitor has tapped, nobody can be like them. The guide can still show everyone.
+      const everyone = place.everyone || visit.shown(question)?.group === "everyone";
+      return everyone ? { scene, question, everyone } : fit({ scene: "about", question });
+    }
     if (scene !== "about") return part ? { scene, part } : { scene };
     if (place.ask !== undefined) return page.rounds[place.round]?.[place.ask] ? place : { scene: "heard" };
     const asks = visit.toAsk(question ?? null);
@@ -177,7 +183,8 @@ export async function start({ stage, arrive, base, example = null }) {
     return new Promise(() => {}); // this page is over
   }
   const early = ["watch-link", "how-link"].map((id) => document.getElementById(id));
-  const first = { section: arrive.section, title: "", show() { stage.arrive(); stage.stand(arrive.stand); arrive.again(visit.goals.length > 0); } };
+  const comeback = comingBack(page);
+  const first = { section: arrive.section, title: "", show() { stage.arrive(); stage.stand(arrive.stand); comeback(visit.goals.length > 0); } };
   page.places = new Places({
     visit, fit, named,
     scenes: {

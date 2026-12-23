@@ -235,6 +235,7 @@ export function sayRegion({ name, ok, reason, wrongDesks = [] }) {
   if (ok) return `${region} has answered.`;
   if (reason === "late") return `${region} is left out: it did not answer in time.`;
   if (reason === "missing") return `${region} is left out: it could not be reached.`;
+  if (reason === "nonsense") return `${region} is left out: the sum of its numbers makes no sense.`;
   if (wrongDesks.length === 0 || wrongDesks.length > 3) return `${region} is left out: its numbers are not the ones it published.`;
   const names = list(wrongDesks.map((desk) => desk.name));
   return `${region} is left out: the numbers of ${names} are not the ones published there.`;

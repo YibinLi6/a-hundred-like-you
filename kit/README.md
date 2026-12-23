@@ -187,11 +187,12 @@ groups that people are sorted into.
 | --- | --- | --- |
 | The same question, asked before treatment | `bins`: its levels, and `"?"` for no answer | `now` |
 | A column | `column`, and a `map` from each bin to the values that belong in it. One bin is `"?"`. | `drives` |
-| How many columns say yes | `countOf`: the columns. `equals`: the value that means yes. Anything else counts as no. The last bin may be open, such as `"2+"`. | `conditions` |
+| How many columns say yes | `countOf`: the columns. `equals`: the value that means yes. Anything else counts as no. The bins are `"0"`, `"1"` and so on, without a gap. The last one needs a `+`, such as `"2+"`, if somebody can have more than that. | `conditions` |
 
 **`rows`** is optional. `column` and `keep` say which rows to count, such as first operations only.
-`deskColumn` names a column with the desk's code. If the file has that column, publishing stops
-when it finds another desk's rows.
+`publish` tells you how many rows it left out, and what they say in that column. If no row is left to
+count, it stops. `deskColumn` names a column with the desk's code. If the file has that column,
+publishing stops when it finds another desk's rows.
 
 **`noAnswer`** is optional, too. It lists what your files say when somebody gave no answer, such as
 `["9", "n/a"]`. Then `publish` does not take that for an unknown answer. An empty cell always means
