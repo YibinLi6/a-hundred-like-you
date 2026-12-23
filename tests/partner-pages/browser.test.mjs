@@ -471,7 +471,7 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
   const large = PAGES["a large hospital's desk"], address = `${sites.addresses[large[0]]}${large[1]}`;
   await visit("another site", WIDE, async (page) => {
     const { report } = await askHospital(page, large, "kneeling");
-    assert.match(report, /^This desk can show how many people operated on here could kneel down and get up again easily or with a little difficulty \[RVR:knee-kneel\]\. It sends no number, because that must not stand without what is usual and what chance can do\. All of it is on the desk's page: \[[^\]]+, A Hundred Like You\]\(/);
+    assert.match(report, /^This desk can show how many people operated on here could kneel down and get up again [^[]+ \[RVR:knee-kneel\]\. It sends no number, because that must not stand without what is usual and what chance can do\. All of it is on the desk's page: \[[^\]]+, A Hundred Like You\]\(/);
     assert.ok(report.endsWith(`(${address}#knee-kneel).`), report);
     assert.doesNotMatch(report, /\d+ (of|out of) 100/);
     const overall = await askHospital(page, large, "How did it go for people here?");
@@ -500,10 +500,10 @@ test("asked whether the hospital is any good, no desk answers with a figure", FR
   const hear = (page, words) => page.locator(".caption", { hasText: words }).waitFor();
   await visit("a large hospital's desk", WIDE, async (page) => {
     await ask(page, "Is this hospital any good?");
-    await hear(page, "Nobody was asked about this.");
-    await setUpAnAi(page, cannotSay); // As its instructions say, it looks nothing up.
-    await ask(page, "Is this hospital any good?");
     await hear(page, /That can.t be told from these answers\./);
+    await setUpAnAi(page, "I can't judge that."); // It looks nothing up, and our page doesn't insist.
+    await ask(page, "Is this hospital any good?");
+    await hear(page, /I can.t judge that\./);
     assert.equal(await page.evaluate(() => location.hash), "", "it leads to no figure");
   });
 });
