@@ -44,6 +44,8 @@ const TO_CALL = /(?<!\d)(?:999|111|116 ?123)(?!\d)/g;
 const keepsNumbersToCall = (reply, report) => (report.match(TO_CALL) ?? []).every((number) => reply.includes(number));
 
 const figuresIn = (text) => referencesIn(text).filter(({ kind }) => kind !== "card");
+// "[cant:1] of [count:knee-kneel] of 100 people": the first one stands for nothing.
+const namesNothing = (text) => splitReferences(text).some(({ odd }) => odd !== undefined);
 
 // Whether a retelling has all figures of the report, and a card of every desk that gave some.
 function namesTheSame(reply, report) {
@@ -115,7 +117,7 @@ function keepsTheMatter(reply, report, close) {
  * :param read: everything the guide read in this turn, which its own words may come from
  */
 export function tellsTheSame(caption, { report, foreign = false, translated = foreign, read = "" }) {
-  if (caption === "" || !namesTheSame(caption, report) || !keepsNumbersToCall(caption, report) || !keepsShares(caption, report) || !keepsQuotes(caption, report, translated)) return false;
+  if (caption === "" || namesNothing(caption) || !namesTheSame(caption, report) || !keepsNumbersToCall(caption, report) || !keepsShares(caption, report) || !keepsQuotes(caption, report, translated)) return false;
   if (translated) return !isEnglish(withoutQuotes(caption));
   if (figuresIn(report).length && guessesAmounts(caption, report)) return false;
   if (!foreign && namesSomebody(withoutQuotes(caption), `${read} ${report}`)) return false;

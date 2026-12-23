@@ -1,0 +1,158 @@
+// The three kinds of partner desks: what they answer, to whom, and that they never say a number.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { catalogue, load, read } from "./helpers/source.mjs";
+
+const { Words } = await load("shared/agents/words.js");
+const { closestCards, findCards } = await load("shared/agents/cards.js");
+const { findStatistics } = await load("shared/guard/statistics.js");
+const { referencesIn } = await load("shared/guard/references.js");
+const { asksAboutPeople, outcomeAction, questionsFor } = await load("sites/desk/js/outcome.js");
+const { notOurs } = await load("shared/agents/no-advice.js");
+const { requestForHospital } = await load("sites/main/js/hospital-desk.js");
+
+const words = new Words(catalogue);
+const DESKS = JSON.parse(read("data/desks.json"));
+const REAL = { evidence: JSON.parse(read("sites/evidence/cards.json")), recovery: JSON.parse(read("sites/recovery/cards.json")) };
+
+// A hospital's desk with a figure for everything but `without`.
+function hospital(code, without = []) {
+  const { name } = DESKS.find((desk) => desk.code === code);
+  const figures = Object.fromEntries(catalogue.questions.filter(({ id }) => !without.includes(id)).map(({ id }) => [id, { people: 214, of100: 63 }]));
+  return { code, name, url: `http://localhost/${code.toLowerCase()}/`, catalogue, words, figures };
+}
+const ask = (desk, about, joint, share = false) => outcomeAction({ outcome: async () => desk, share }).execute({ about, joint });
+
+test("a hospital's desk names the figure and says no number", async () => {
+  const desk = hospital("RVR");
+  for (const { id, joint, name } of catalogue.questions) {
+    const { found, report } = await ask(desk, name, joint);
+    assert.equal(found, true);
+    assert.ok(report.includes(`[RVR:${id}]`), `${id}: ${report}`);
+    assert.deepEqual(findStatistics(report), []);
+    assert.doesNotMatch(report.replace(/\[[^\]]+\]/g, "").replaceAll(name, ""), /\d/);
+  }
+});
+
+test("a general question gets how they did overall", async () => {
+  const desk = hospital("RVR");
+  for (const about of ["How did it go for people with a new hip?", "How did people with a new hip do at Epsom?", "overall", "How were the results for hips?"]) {
+    const { report } = await ask(desk, about, "hip");
+    assert.deepEqual(referencesIn(report).map(({ ref }) => ref), ["RVR:hip-better", "RVR:hip-result"], about);
+    assert.doesNotMatch(report, /Nobody was asked/);
+  }
+  assert.match((await ask(desk, "Was the operation a success here?", "hip")).report, /\[RVR:hip-result\]/);
+  assert.deepEqual(questionsFor(desk, "How did it go?").ids, ["knee-better", "hip-better"], "without a joint one of each");
+});
+
+test("what nobody was asked about is said so, with the nearest question", async () => {
+  const desk = hospital("RVR");
+  for (const about of ["dancing", 'How did "dancing" go for people operated on here, about six months after a new hip?', "Can they ride a horse?"]) {
+    const { report } = await ask(desk, about, "hip");
+    assert.match(report, /^Nobody was asked about this\. The closest there is: \[RVR:hip-/, about);
+  }
+  assert.match((await ask(desk, "parking", "hip")).report, /^Nobody was asked about this\. The closest there is: \[RVR:hip-better\]/);
+});
+
+test("the question our main page sends leads to the figure it asks for", () => {
+  const desk = hospital("RVR");
+  for (const { id, joint } of catalogue.questions) {
+    const request = requestForHospital({ finder: words, joint, words: [""], goals: [{ question: id, state: "kept" }], scene: "answer", question: id, questions: words.byId, partners: null });
+    for (const said of [joint, undefined]) assert.deepEqual([questionsFor(desk, request, said).ids[0], questionsFor(desk, request, said).asked], [id, true], request);
+  }
+});
+
+test("the desk knows a question about its people from small talk", () => {
+  const desk = hospital("RVR");
+  for (const text of ["How did it go for people here?", "How good is this hospital?", "Could they kneel?", "How many can dance again?", "¿Podían subir escaleras?"]) assert.equal(asksAboutPeople(desk, text), true, text);
+  for (const text of ["Who runs this desk?", "Thank you!", "Hello", "What are your opening hours?", ""]) assert.equal(asksAboutPeople(desk, text), false, text);
+});
+
+test("too few answers and answers that are not used are told apart", async () => {
+  assert.match((await ask(hospital("RVR", ["hip-socks"]), "socks", "hip")).report, /^Too few people operated on here answered "[^"]+" to say something fair \[RVR:hip-socks\]\.$/);
+  const open = catalogue.questions.find(({ leaveOut }) => leaveOut?.length);
+  const { code } = DESKS.find((desk) => open.leaveOut.some((start) => desk.code.startsWith(start)));
+  assert.match((await ask(hospital(code, [open.id]), open.name, open.joint)).report, /are not used, because something went wrong when they were recorded/);
+});
+
+test("other sites get a link next to the report, and anybody may ask", async () => {
+  const action = outcomeAction({ outcome: async () => hospital("RVR"), share: true });
+  assert.deepEqual([action.availability, action.callerOrigins, action.effect], ["bridge", ["*"], "read"]);
+  const { link, next } = await action.execute({ about: "socks", joint: "not said" });
+  assert.equal(link, "http://localhost/rvr/#hip-socks");
+  assert.match(next, /do not say that it went well or badly/);
+  assert.equal(outcomeAction({ outcome: async () => hospital("RVR") }).callerOrigins, undefined, "on its own page nobody else is let in");
+});
+
+const find = (desk, about, joint) => findCards(REAL[desk], words, { about, joint }).map(({ ref }) => ref);
+
+test("the search finds the cards that fit, for the right joint, and no others", () => {
+  for (const [desk, about, joint, best] of [["evidence", "kneeling", "knee", "E01"], ["recovery", "living alone in the first days", "knee", "H04"]]) assert.equal(find(desk, about, joint)[0], best, `${about}: ${find(desk, about, joint)}`);
+  for (const desk of ["evidence", "recovery"]) {
+    for (const about of ["", "tractors", "the moon"]) assert.deepEqual(find(desk, about), [], about);
+    for (const { id, joint, name } of catalogue.questions) {
+      const found = findCards(REAL[desk], words, { about: name, joint });
+      assert.ok(found.length <= 4, id);
+      for (const card of found) assert.ok(!card.joints?.length || card.joints.includes(joint), `${id}: ${card.ref}`);
+    }
+  }
+});
+
+test("a card that only shares a word with a request is none about it", () => {
+  for (const [desk, about, joint] of [["evidence", "losing weight", "knee"], ["evidence", "older women", "knee"], ["evidence", "smoking and the wound", "hip"], ["recovery", "flying", "knee"], ["recovery", "sex", "hip"]]) {
+    assert.deepEqual(find(desk, about, joint), [], about);
+  }
+  assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee").includes("E19"), true, "a word on the card's list of topics counts");
+  for (const [about, ref] of [["urination", "H15"], ["raised toilet seat", "H03"], ["when to call 999", "H01"], ["driving", "H19"]]) assert.equal(find("recovery", about, "knee")[0], ref, about);
+  assert.equal(find("evidence", "Was hilft beim Knien nach einem neuen Knie?", "knee")[0], "E01");
+});
+
+test("for something no card is about, the closest ones can be found", () => {
+  const closest = (desk, about, joint) => closestCards(REAL[desk], words, { about, joint }).map(({ ref }) => ref);
+  assert.equal(closest("recovery", "flying", "knee")[0], "H07");
+  assert.ok(closest("evidence", "dancing", "hip").includes("E11"));
+  assert.deepEqual(closest("evidence", "tractors", "hip"), []);
+});
+
+test("each goal of the catalogue has a card at one of the desks", () => {
+  const goals = catalogue.questions.filter(({ kind }) => kind !== "overall");
+  assert.deepEqual(goals.filter(({ name, joint }) => !["evidence", "recovery"].some((desk) => find(desk, name, joint).length)).map(({ id }) => id), []);
+});
+
+test("the search tells other sites' agents the titles and references, and no number", async () => {
+  const files = { "cards.json": REAL.evidence, "catalogue/catalogue.json": catalogue };
+  const before = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const file = Object.keys(files).find((name) => String(url).endsWith(name));
+    return file ? new Response(JSON.stringify(files[file])) : new Response("", { status: 404 });
+  };
+  try {
+    const { searchAction } = await load("shared/agents/card-desk.js");
+    const { search } = await load("sites/evidence/js/search.js");
+    let shown = [];
+    const own = await searchAction({ ...search, found: (cards) => { shown = cards; } }).execute({ joint: "knee", about: "kneeling" });
+    assert.equal(own.report, undefined, "on its own page the desk's agent answers");
+    assert.equal(shown[0].ref, "E01");
+    const other = await searchAction({ ...search, share: true }).execute({ joint: "knee", about: "kneeling" });
+    assert.match(other.report, /^[^[]+ \[E01\]/);
+    assert.deepEqual(findStatistics(other.report), []);
+    assert.ok(other.cards.every(({ reference, title, limits, link }) => reference && title && limits && new URL(link)));
+    assert.equal((await searchAction({ ...search, share: true }).execute({ about: "tractors" })).report, "There is no card on this.");
+    const dancing = await searchAction({ ...search, share: true }).execute({ joint: "hip", about: "dancing" });
+    assert.match(dancing.report, /^There is no card on this\. The closest: [^[]+ \[E\d\d\]/);
+    assert.ok([own, other].every(({ cards }) => cards.length) && own.cards.every(({ link }) => link === undefined), "on the desk's own page a link would lead to where the visitor is");
+  } finally {
+    globalThis.fetch = before;
+  }
+});
+
+test("a desk leaves the choice to the visitor in the words of the main page", () => {
+  const about = { notOurs: "That is for you and your surgeon to decide. This desk only shows what research found." };
+  for (const code of ["es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"]) {
+    const said = notOurs(about, { code });
+    assert.notEqual(said, about.notOurs, code);
+    assert.ok(read(`sites/main/js/languages/${code}.js`).includes(`notOurs: "${said}`), `${code}: ${said}`);
+  }
+  for (const language of [null, { code: "en" }, { code: "nl" }]) assert.equal(notOurs(about, language), about.notOurs);
+});

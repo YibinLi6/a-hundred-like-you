@@ -2,7 +2,8 @@
 // such as /rrf/.
 
 import { Agents } from "../agents/agents.js";
-import { openOutcome, outcomeAction, questionsFor } from "./outcome.js";
+import { isAdvice, notOurs } from "../agents/no-advice.js";
+import { aboutDesk, asksAboutPeople, openOutcome, outcomeAction, questionsFor } from "./outcome.js";
 
 /**
  * Besides everything Agents offers:
@@ -14,9 +15,15 @@ export class OutcomeDesk extends Agents {
     const outcome = openOutcome(base);
     let desk = null;
     const actions = [outcomeAction({ outcome: () => outcome, found: (ids) => desk.show(ids) })];
+    let asked = "";
     desk = new OutcomeDesk({
       base,
       actions,
+      prepare: async (typed) => { asked = typed; },
+      known: { desk: () => desk.#aboutItself(asked) },
+      // Small models say that they have no figures, and do not look.
+      insist: { desk: (used, said) => (said && !used.size && asksAboutPeople(desk.outcome, asked) ? { tool: "website_how_did_it_go", input: { about: asked } } : null) },
+      instead: { desk: (said) => (isAdvice(said, { asked: desk.outcome.words.isAboutTheChoice(asked), language: desk.language?.code, visitorText: desk.typed }) ? notOurs(aboutDesk(desk.outcome), desk.language) : null) },
       guardData: () => ({ cards: desk.references, visitorText: desk.typed, names: desk.outcome.catalogue.questions.map(({ name }) => name) }),
     });
     desk.outcome = await outcome;
@@ -44,8 +51,18 @@ export class OutcomeDesk extends Agents {
     return turn;
   }
 
+  // What the desk says by itself: about the desk, and to somebody who asks whether to have the
+  // operation. Or null.
+  #aboutItself(typed) {
+    const { words } = this.outcome;
+    const about = aboutDesk(this.outcome);
+    return words.asksWhetherToOperate(typed) ? notOurs(about, this.language) : about[words.asksAboutThePage(typed)] ?? null;
+  }
+
   /** Without an AI, key words still find the question. */
   withoutAi(words, code) {
+    const about = this.#aboutItself(words);
+    if (about) return about;
     const { ids } = questionsFor(this.outcome, words);
     this.show(ids);
     if (!ids.length) return "Nobody was asked about this. All questions are on this page.";

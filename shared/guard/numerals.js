@@ -1,0 +1,74 @@
+// All the other numbers in a text. A page that counts knows where each of its figures comes
+// from. A number in a model's words has no such place, unless it is an everyday one: a date, a
+// number to call, "6 questions". guard.js lets those stand that the visitor or the page wrote.
+//
+// How long something takes is a claim as well: "You can drive after 6 weeks".
+
+import {
+  A_FEW, A_OR_ONE, ABOUT, AFTER, EVERYDAY, LATER, LATER_IN_HAN, ONE_IN_POLISH, ORDINARY_BEFORE, THINGS, THINGS_IN_HAN, TIME_FIRST, TIMES, TIMES_IN_HAN, WITHIN,
+} from "./languages.js";
+import { ORDINALS } from "./number-words.js";
+import { DIGITS, END, END_OF_DIGITS, HAN, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf } from "./numbers.js";
+
+// All of these are for a text in digits, which is in lower case.
+const NEAR = `(?:${oneOf(ABOUT)}\\s+)?`;
+const FEW = "few"; // stands for the number in "after a few weeks"
+const TIME = Object.keys(TIMES).map((unit) => ({
+  unit,
+  find: new RegExp([
+    `${START}(?<a>${RANGE}|${oneOf(A_OR_ONE)})(?:st|nd|rd|th|[.ºª])?(?:\\s+de\\s+|[\\s-]*)${oneOf(TIMES[unit])}${END}`,
+    `(?<han>(?:${HAN})+(?:${TO}(?:${HAN})+)?)\\s*(?:${TIMES_IN_HAN[unit] ?? "(?!)"})`,
+    ...(TIME_FIRST[unit] ? [`${START}${oneOf(TIME_FIRST[unit])}\\s+(?<last>${DIGITS})${END}`] : []),
+    `${START}${oneOf(TIMES[unit])}\\s+(?<span>${DIGITS}${TO}${DIGITS})${END}`, // "weeks 6 to 12"
+    `${START}(?<nth>${ORDINALS.map(({ written }) => written).join("|")})\\s+${oneOf(TIMES[unit])}${END}`,
+    ...(ONE_IN_POLISH[unit] ? [`(?<=${START}(?:po|za|w ciągu)\\s+)${oneOf(ONE_IN_POLISH[unit])}${END}`] : []),
+    `(?<few>${START}(?:${oneOf(AFTER)}\\s+${NEAR}${oneOf(A_FEW)}|${oneOf(WITHIN)})\\s+${oneOf(TIMES[unit])}${END}|${START}in\\s+${unit}s${END}(?!\\s*\\p{N})|${START}${oneOf(A_FEW)}\\s+${oneOf(TIMES[unit])}\\s+${oneOf(LATER)}${END}|[几幾数數]\\s*(?:${TIMES_IN_HAN[unit] ?? "(?!)"})${LATER_IN_HAN})`,
+  ].join("|"), "gu"),
+}));
+const NTH = ORDINALS.map(({ value, written }) => ({ value, is: new RegExp(`^(?:${written})$`, "u") }));
+const valuesAt = ({ han, a, last, span, nth, few }) => (few ? [FEW] : nth ? NTH.filter(({ is }) => is.test(nth)).map(({ value }) => value) : valuesOf(han ?? a ?? last ?? span ?? ""));
+const IS_AFTER = new RegExp(`${START}(?:${oneOf(AFTER)}\\s+${NEAR}|au\\s+bout\\s+d['’])$`, "u");
+const IS_LATER = new RegExp(`^\\s*(?:${oneOf(LATER)}${END}|${LATER_IN_HAN})`, "u");
+const PLAIN = new RegExp(EVERYDAY.join("|"), "gu");
+// ".9" is a number too. In "H05" and "COVID-19" the digits belong to a name.
+const ANY = new RegExp(`(?<![\\p{L}\\p{N}][-.,:]|[.,]\\p{N}*)(?:(?<=^|[^\\p{L}\\p{N}])[.,]\\p{Nd}+|${START}${DIGITS})${END_OF_DIGITS}`, "gu");
+// "❾" and "Ⅻ" are numbers nobody needs in a sentence. In "m²" it belongs to the letter.
+const ODD = /(?<![\p{L}\p{N}])[\p{No}\p{Nl}]+/gu;
+const HAS_UNIT = new RegExp(`^(?:${TO}${NUMBER})?(?:\\s+(?:de|an?|of\\s+an?)\\s+|[\\s-]*)(?:°|${oneOf(THINGS)}${END})|^\\s*(?:${THINGS_IN_HAN})`, "u");
+const IS_NAMED = new RegExp(`${START}${oneOf(ORDINARY_BEFORE)}\\s+(?:${NUMBER}\\s+(?:of|de|von|di|z|din|/)\\s+)?$`, "u"); // "page 12", "step 3 of 12"
+
+const SMALL = 10; // up to here a number is everyday talk: "one of the two"
+const placesOf = (pattern, text) => [...text.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length, groups: match.groups ?? {}, text: match[0] }));
+
+/** The text with blanks in these places. */
+export const without = (places, text) => places.reduce((left, { start, end }) => left.slice(0, start) + " ".repeat(end - start) + left.slice(end), text);
+
+// "One day" is no time. "1 day" and "after a day" are.
+const timesIn = (read, text, place) => TIME.flatMap(({ unit, find }) => placesOf(find, read).map(({ start, end, groups }) => {
+  const values = valuesAt(groups);
+  return { start, end, unit, values: values.length ? values : [1] };
+})).filter(({ start, end, values }) => values.some((value) => value !== 1) || /\p{Nd}/u.test(text[place(start, start + 1).start])
+  || IS_AFTER.test(read.slice(0, start)) || IS_LATER.test(read.slice(end)));
+
+/** How long things take or how old they are: [{ start, end, unit, values }]. */
+export function findTimes(text) {
+  const { text: read, place } = inDigits(text);
+  return timesIn(without(placesOf(PLAIN, read), read), text, place).map((time) => ({ ...time, ...place(time.start, time.end) })).sort((one, other) => one.start - other.start);
+}
+
+/** The values of all numbers in a text. */
+export const valuesIn = (text) => new Set(placesOf(ANY, inDigits(text).text).map((found) => valueOf(found.text)));
+
+/** Numbers that are neither a time nor everyday talk: [{ start, end, value }]. */
+export function findNumbers(text) {
+  const { text: read, place } = inDigits(text);
+  const dated = without(placesOf(PLAIN, read), read);
+  const free = without(timesIn(dated, text, place), dated);
+  const hasUnit = ({ end }) => HAS_UNIT.test(free.slice(end));
+  const odd = placesOf(ODD, free).filter((found) => !hasUnit(found)).map(({ start, end }) => ({ ...place(start, end), value: null }));
+  return placesOf(ANY, free).filter((found) => !hasUnit(found) && !IS_NAMED.test(free.slice(0, found.start)))
+    .map(({ start, end, text: number }) => ({ ...place(start, end), value: valueOf(number) }))
+    // A hundred is the group all figures here are out of. "A thousand thanks" is no count.
+    .filter(({ start, end, value }) => value !== 100 && (value > SMALL || !Number.isInteger(value)) && !/^(?:an?\s+)?(?:thousand|million|mil|mille|mila|tausend|millón|milhão|milione|milion|milyon)s?$/i.test(text.slice(start, end)))
+    .concat(odd);
+}

@@ -50,6 +50,21 @@ export function questionsFor({ words, catalogue, name }, about, joint = words.jo
   return { ids: ids.map(({ id }) => id), asked: contentWords(about).every((word) => IN_GENERAL.has(word) || here.has(word)) };
 }
 
+/** Whether a text asks about the people operated on here, as far as its words tell. */
+export function asksAboutPeople(desk, text) {
+  const { asked, unasked } = desk.words.readRequest(text, desk.words.jointIn(text) ?? undefined);
+  return asked.length + unasked.length > 0 || (contentWords(text).length > 0 && questionsFor(desk, text).asked);
+}
+
+/** What the desk says about itself, by what a question about it is about (Words.asksAboutThePage). */
+export const aboutDesk = ({ name }) => ({
+  notOurs: "That is for you and your surgeon to decide. This desk only shows how it went for people operated on here.",
+  page: `This desk shows how it went for people operated on at ${name}. Ask about one thing, such as kneeling or shopping.`,
+  source: "People operated on here told the NHS how they were before a first new hip or knee, and again about six months after. NHS England publishes the answers without names, and this desk counts them.",
+  owner: `This is an independent desk. Neither the NHS nor ${name} runs it, and neither has checked it.`,
+  guide: "I am an AI, not a person and not a doctor. I look for the figures that fit your question.",
+});
+
 /**
  * The desk's one action. It gives references and never a number: the page that asked fetches
  * the figure itself and checks it.
@@ -61,14 +76,14 @@ export function questionsFor({ words, catalogue, name }, about, joint = words.jo
 export function outcomeAction({ outcome, found = () => {}, share = false }) {
   return {
     name: "how_did_it_go",
-    description: "Looks up how one goal or worry went for the people operated on at this hospital, or how they did overall.",
+    description: "Finds the figure for a question about the people operated on at this hospital: how many could do something or had a problem, or how it went overall.",
     effect: "read",
     ...(share ? { availability: "bridge", callerOrigins: ["*"] } : {}),
     inputSchema: {
       type: "object",
       properties: {
         joint: { type: "string", enum: ["knee", "hip", "not said"], description: "knee, hip, or not said." },
-        about: { type: "string", description: "The goal as it stands in the question, such as kneeling, stairs or shopping. Without a goal: overall.", maxLength: 200 },
+        about: { type: "string", description: "The question as you got it, word for word.", maxLength: 300 },
       },
       required: ["about"],
       additionalProperties: false,

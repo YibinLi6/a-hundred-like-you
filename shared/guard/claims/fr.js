@@ -1,0 +1,36 @@
+// How French says how many could do something. ../claims.js explains the lines.
+
+export default {
+  share: `est/sont l exception | est la norme | rarement quelqu | très peu de gens/personnes/patients | presque/quasiment/pratiquement toujours/jamais | presque à chaque fois | la moitié | la plupart | la majorité | la grande/large majorité | la très grande majorité | une majorité/minorité | une grande/infime/petite/large/faible majorité/minorité/partie/part | un/le tiers/quart/cinquième/dixième
+    deux/trois/quatre/neuf tiers/quarts/cinquièmes/dixièmes | presque/quasi/quasiment/pratiquement tous/toutes/aucun/aucune/personne | à peu près tous/toutes/personne | presque/quasi/quasiment tout le monde
+    peu de femmes/hommes/personnes/patients/patientes/gens`,
+  of: "de/du/des/d/la/le/les/l/votre/vos/ta/tes/ce/cette/ces/un/une/mes/mon/ma",
+  thing: `jour*/journée*/nuit*/matin*/soir*/semaine*/mois/an/ans/année*/temps/heure*/minute*/chemin | page*/feuille*/objectif*/carte*/question*/réponse*/mot/mots/phrase*/liste*/écran/texte*/point*/étape*/marche/marches | articulation*/genou*/hanche*/jambe*/pied*/poids/corps/os
+    verre/tasse/comprimé*/dose/prix | étude*/hôpital/hôpitaux | cela/ça/ceci`,
+  few: "peu | très peu",
+  many: "beaucoup/plusieurs/nombreux/nombreuses/nombre/dizaines/centaines/milliers/millions/quelques | quelques unes/uns | seulement/juste quelques",
+  people: "femmes/femme/hommes/homme/personnes/personne/patients/patientes/patient/patiente/gens/usagers/utilisateurs | femmes/femme/hommes/homme/personnes/personne/patients/patientes/gens comme vous/elle/lui/toi",
+  them: "d entre elles/eux/vous/nous | d elles/eux | de ceux/celles qui",
+  all: "tous/toutes/chacun/chacune/personne/aucun/aucune | tout le monde",
+  every: "personne ne/n | tous/toutes les @people | aucun/aucune/chaque @people",
+  can: "peut/peuvent/pouvait/pouvaient/pourra/pourront/pourrait/pourraient/pu/arrive/arrivent/arrivait/arrivaient/arrivé/arrivés/arrivées/réussi*/parvien*/parven*/capable/capables",
+  again: "agenouill* | marche/marchent/marcher/marchait/marchaient/marché/remarch* | dort/dorment/dormir/dormait/dormaient/dormi | monte/montent/monter/descend/descendent/descendre | danse/dansent/danser/dansait | conduit/conduisent/conduire | récup*/guéri*",
+  felt: "est/sont/était/étaient content*/satisfait*/heureu*/ravi*/soulag*/mieux/mort/morts/mortes | va/vont/allait/allaient mieux/bien | regrett*/meurt/meurent/échou*",
+  fare: "a/ont/avait/avaient moins/plus/mal/des | sent/sentent/sentait/sentaient/dit/disent/disait/disaient/fait/font/faisait/faisaient | recommand* | @felt",
+  small: "ne/n/s/se/y/en/l/le/la/les/à/a/ont/est/sont/aussi/encore/jamais/ensuite/bien/nouveau/de/d/plus",
+  risk: `soyez/dormez tranquille/rassurée/rassuré/assurée/assuré | rarissime* | rien à craindre | aucun/sans/peu risque/risques/danger | aucun/peu/pas de risque/risques/danger | risque/risques est/sont faible*/élevé*/minime*/rare*/nul/nuls | risque/risques est/sont très/assez/plutôt faible*/élevé*/rare*
+    est/sont dangereu*/rare/rares/risqué* | est/sont sans danger/risque | est/sont très/assez/plutôt/parfaitement/tout dangereu*/rare/rares/sûre/sûres/sûr/sûrs`,
+  usually: "généralement/habituellement/normalement/fréquemment/souvent/rarement | en général/principe | d habitude | la plupart du temps | le plus souvent",
+  ever: "toujours/jamais",
+  others: "elles/ils/autres/on",
+  you: "vous/tu/elle/il/je",
+  danger: "risque*/risqué*/danger/dangers/dangereu*/complication*/infection*/caillot*/phlébite*/thrombose*/hémorragie*/saignement*/septicémie/avc/mortel* | effets secondaires/indésirables | mal tourner/tourne/passer/passe/finir/finit",
+  talk: "demand*/dit/dites/dire/dira/dis/sait/savoir/sais/savez/chirurgien*/médecin*/page/carte*/feuille/compte/compter/compté*/si/question*/écri*/parl*/expliqu*/lire/lisez/regard*/appel* | ce qu",
+  told: "dit/disent/raconte/racontent/raconté/explique/expliquent/expliqué/rapporte/rapportent/rapporté",
+  job: "médecin/docteur/docteure/chirurgien/chirurgienne/infirmière/infirmier/kiné/kinésithérapeute/spécialiste",
+  story: "mon/ma voisine/voisin/collègue | mon/ma/mes mère/maman/père/papa/mari/femme/épouse/époux/sœur/frère/grand/tante/oncle/belle/beau/fille/fils/cousine/cousin | une/un/autre dame/monsieur/femme/homme/patiente/patient/grand … qui/a/est/peut/danse/marche/court/maintenant | dans ma famille/pratique | dans mon expérience/service/cabinet | j ai connu/vu/soigné/opéré | je connais une/un/des/plusieurs | une/un/autre/certaines/certains/plusieurs/quelques @people/dame/dames … @told | en tant que @job | je suis @job | je suis un/une/votre @job | mon/ma/mes voisin*/ami/amie/amis/amies/patient*",
+  expert: "étude/études/essai/essais/recherche/recherches/chercheurs/scientifiques/experts/spécialistes/médecins/chirurgiens/science/nhs",
+  knows: "accordent/accord/unanimes | dit/disent/montre/montrent/prouve/prouvent/démontre/démontrent/confirme/confirment/recommande/recommandent/suggère/suggèrent/indique/indiquent/affirme/affirment/conseille/conseillent/montré/démontré/prouvé/confirmé/trouvé/révélé/révèle/révèlent",
+  source: "@expert … @knows | est prouvé/démontré | est scientifiquement/cliniquement prouvé/démontré | selon @expert | selon les/des/une/un/le/la/l @expert",
+  quiet: "aucune/aucun étude/essai/recherche | vos médecins/chirurgiens | si … sûr/sûre | trop peu | pas tous/toutes/tout | personne ne/n … dire/savoir/sait/prédire/promettre/posé/demandé/interrogé/compté | un/à/au peu | peu à peu | peu de temps/jours/mots | l autre moitié",
+};

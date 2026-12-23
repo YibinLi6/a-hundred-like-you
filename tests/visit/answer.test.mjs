@@ -2,8 +2,9 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { catalogue, dice, openVisit, PUBLISHED, tapAll } from "./helpers/world.mjs";
+import { catalogue, dice, load, openVisit, PUBLISHED, tapAll } from "./helpers/world.mjs";
 
+const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const KNEE = "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?";
 
 async function withGoals(words = KNEE, options = {}) {
@@ -155,7 +156,7 @@ test("the whole visit survives a reload", async () => {
   await visit.showCards(["E07", "H03"]);
   visit.setHospital("RRF");
   await visit.showHospital("RRF:knee-kneel");
-  visit.writeSheet({ language: "en", questions: [{ source: "g1", ask: "Which kind of new knee makes kneeling more likely?" }] });
+  await visit.writeSheet({ language: "en", questions: [{ source: "g1", ask: "Which kind of new knee makes kneeling more likely?" }] });
   visit.addToSheet("H03");
   visit.go("answer", "knee-kneel");
   const kept = JSON.parse(JSON.stringify(visit.snapshot()));
@@ -215,7 +216,7 @@ test("the sheet has at most three questions for each goal, best first, and the r
 
 test("what an agent writes for the sheet is checked", async () => {
   const { visit } = await withGoals();
-  const { accepted, refused } = visit.writeSheet({
+  const { accepted, refused } = await visit.writeSheet({
     language: "en",
     questions: [
       { source: "g1", ask: "Which kind of new knee makes kneeling more likely for me?" },
@@ -230,17 +231,54 @@ test("what an agent writes for the sheet is checked", async () => {
   assert.equal(visit.sheet.by, "agent");
   const own = visit.sheet.questions.find(({ id }) => id === "g2");
   assert.equal(own.ask, "What could make this more or less likely for me?", "the page's own question stands in");
-  assert.deepEqual(visit.writeSheet({ language: "en", questions: [{ source: "g1", ask: "I want to kneel in my garden again?" }] }).accepted[0].ask, "What could make this more or less likely for me?", "the visitor's sentence is no question");
+  assert.deepEqual((await visit.writeSheet({ language: "en", questions: [{ source: "g1", ask: "I want to kneel in my garden again?" }] })).accepted[0].ask, "What could make this more or less likely for me?", "the visitor's sentence is no question");
 });
 
 test("a sheet in another language has the English next to it", async () => {
   const { visit } = await withGoals("Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.");
   await visit.showCards(["E14"]);
-  visit.writeSheet({ language: "es", questions: [{ source: "g1", ask: "¿Qué puede hacer más probable que baje bien las escaleras?" }] });
+  await visit.writeSheet({ language: "es", questions: [{ source: "g1", ask: "¿Qué puede hacer más probable que baje bien las escaleras?" }] });
   const { language, questions, more } = visit.sheet;
   assert.equal(language, "es");
   assert.deepEqual(questions.map(({ ask, askEn }) => [ask, askEn]), [["¿Qué puede hacer más probable que baje bien las escaleras?", "What could make this more or less likely for me?"]]);
   assert.ok(more.some(({ id }) => id === "E14"), "what is only there in English waits");
+});
+
+// What Llama 3.2 3B wrote for a visitor in Spanish. Hardly any of it is a question.
+const MOTHER = "Mi madre tiene 74 años. Quiere volver a ponerse los calcetines sola y hacer la compra. Le van a operar de la cadera.";
+const LLAMA = [
+  { source: "g1", ask: "Quizús para la cita" },
+  { source: "g2", ask: "Mí madre tiene 74 | What could make this more or less likely for me?" },
+  { source: "E11", ask: "Cómo pude hacer para que no me vaya a complicar la cirugía de la cadera" },
+  { source: "E14", ask: "¿Quién buscará la causa si me sigue doliendo la cadera nueva?" },
+];
+
+test("what a small model garbles never gets on the sheet: a goal has a question of ours in ten languages", async () => {
+  await learn("es");
+  const { askGoal } = sentencesIn("es");
+  const { visit } = await withGoals(MOTHER);
+  await visit.showCards(["E11", "E14"]);
+  for (const language of ["es", "en", "Spanish", undefined]) {
+    await visit.writeSheet({ language, questions: LLAMA });
+    const { questions, more, language: written } = visit.sheet;
+    assert.equal(written, "es", `the model said ${language}`);
+    const asks = Object.fromEntries(questions.map(({ id, ask }) => [id, ask]));
+    assert.deepEqual([asks.g1, asks.g2, asks.E14], [askGoal, askGoal, "¿Quién buscará la causa si me sigue doliendo la cadera nueva?"]);
+    assert.ok(!asks.E11 && more.some(({ id }) => id === "E11"), "no question of ours, so it waits");
+    assert.ok(questions.every(({ askEn }) => /\?$/.test(askEn)));
+  }
+  const { visit: later } = await openVisit();
+  await later.restore(visit.snapshot());
+  assert.deepEqual(later.sheet, visit.sheet, "the same after a reload");
+});
+
+test("the sheet is in the visitor's language, or in the one they asked for", async () => {
+  const { visit } = await withGoals();
+  await learn("es");
+  assert.ok((await visit.writeSheet({ language: "es", questions: [{ source: "g1", ask: "What makes kneeling more likely for me?" }] })).accepted.length);
+  assert.equal(visit.sheet.language, "en", "a small model copied the example");
+  await visit.writeSheet({ language: "es", questions: [{ source: "g1", ask: "¿Qué puede hacer más probable que me arrodille en el jardín?" }] });
+  assert.equal(visit.sheet.language, "es", "for somebody who does not read English");
 });
 
 test("the best cards are fetched for goals that have none", async () => {

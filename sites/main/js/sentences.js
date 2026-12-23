@@ -6,21 +6,19 @@
 // the figure alone would tell an AI what somebody tapped.
 
 import { joined } from "../agents/caption.js";
+import { LanguageFiles } from "../agents/language-files.js";
 import { shortName } from "./hospital-names.js";
 import english from "./languages/en.js";
 
-const OTHERS = new Set(["es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"]);
 const LONGEST_QUOTE = 60; // characters. What is longer gets lost on the way through a model
 
-const learnt = new Map([["en", english]]);
+const learnt = new LanguageFiles(english, (code) => import(`./languages/${code}.js`), (code) => `The page's sentences in "${code}" did not load, so an AI has to translate them.`);
 
 /** Loads the sentences for a language, if there are any: "es" or null, from Words.language. */
-export async function learn(code) {
-  if (!OTHERS.has(code) || learnt.has(code)) return;
-  // Without them the guide translates the English ones, so there is nothing to report.
-  const file = await import(`./languages/${code}.js`).catch(() => null);
-  if (file) learnt.set(code, file.default);
-}
+export const learn = (code) => learnt.learn([code]);
+
+/** Whether the sentences of a language are here. */
+export const speaks = (code) => learnt.get(code) !== undefined;
 
 // The start of a long quote, up to the last whole word.
 function inQuotes(quote) {

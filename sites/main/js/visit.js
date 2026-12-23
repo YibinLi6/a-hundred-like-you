@@ -12,6 +12,7 @@ import { sayFigure, sayPeople } from "../count/say.js";
 import { findsKey } from "../guard/keys.js";
 import { readReference } from "../guard/references.js";
 import { readFinding } from "./proposal.js";
+import { learn } from "./sentences.js";
 import { Paper, pickQuestions, readyQuestions } from "./sheet-questions.js";
 
 export const SCENES = ["arrive", "heard", "about", "answer", "sheet"];
@@ -221,7 +222,8 @@ export class Visit extends Emitter {
     const latest = this.words.at(-1) || "";
     if (accepted.size && knowsLanguage) {
       for (const { question, quote, strong } of finder.match(latest, work).goals) {
-        if (strong && !this.#goals.some((goal) => goal.question === question || goal.closest.includes(question))) take({ quote, question, by: "words" });
+        const isHeard = (goal) => goal.question === question || (goal.closest.includes(question) && overlap(goal.quote, quote));
+        if (strong && !this.#goals.some(isHeard)) take({ quote, question, by: "words" });
       }
     }
     if (accepted.size) return { accepted: this.#heard(accepted), refused, fellBack: false };
@@ -566,8 +568,9 @@ export class Visit extends Emitter {
    * Takes the questions an agent wrote for the appointment, one for each source.
    * Returns { accepted: [{ ask, askEn, source, goal }], refused: [{ ask, why }] }.
    */
-  writeSheet(proposal = {}) {
-    const result = this.#paper.write(proposal, this.#ready(), this.text);
+  async writeSheet(proposal = {}) {
+    const { guard } = await import("../guard/guard.js"); // an agent writes it, so the guard is here by now
+    const result = this.#paper.write(proposal, this.#ready(), { typed: this.text, theirs: this.finder.language, guard });
     if (result.accepted.length) this.#layOut();
     return result;
   }
@@ -630,6 +633,7 @@ export class Visit extends Emitter {
 
   /** Puts a snapshot back. Cards and figures are fetched and checked again. */
   async restore({ words = [], joint = null, jointByTap = false, goals = [], taps = [], choices = [], cards = [], hospital = null, figures = [], sheet = null, scene = "arrive", question = null }) {
+    if (sheet && sheet.language !== "en") await learn(sheet.language);
     this.words = [...words];
     this.words.forEach((typed) => this.finder.hear(typed));
     this.#joint = joint;

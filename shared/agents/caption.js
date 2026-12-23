@@ -37,12 +37,21 @@ const LABEL = /^(?:(?:answer|guide|reply|response|translation)|tell the visitor 
 const CODE_NAME = /(?<![[\w:./-])[a-z]+(?:_[a-z]+)+(?![\]\w-])/i;
 const CODE_NAME_FIRST = new RegExp(`^(?:${CODE_NAME.source}(?:\\([^)]*\\))?[:.]?\\s*)+`, "i");
 const THE_PAGE = /^(?:(?:right )?now,? )?(?:(?:on )?(?:the|this|your) page\b[^:.!?]{0,30}|(?:the |your )?(?:joint|goals?|cards?|hospital|sheet|on screen|page state))\s*:/i;
+// A small model speaks of the data it got: "This result shows that the page is about ..."
+const THE_DATA = /^(?:this|the) (?:(?:(?:tool |function )?(?:result|output)|data) (?:shows?|says?|refers?|describes?|contains?|provides?|does|did|has|gives?|means?)|response|tool|function|prompt|json)\b/i;
+// Why it says no is between the model and us: "I can't advise on that, as I was instructed to ..."
+const TOLD_TO = "i(?: was| am| have been|['’]ve been|['’]m) (?:not )?(?:instructed|programmed|told|asked) (?:to|not to|never to)\\b";
+const ITS_ORDERS = new RegExp(`\\b(?:${TOLD_TO}|my (?:system )?(?:instructions|prompt)\\b|system (?:instructions|prompt)\\b|previous instructions\\b)`, "i");
+const BECAUSE_OF_THEM = new RegExp(`,? (?:as|because|since) ${TOLD_TO}[^.!?]*`, "i");
 const THEIR_WORDS = /^(?:you|the visitor|the user|they)\s+(?:have\s+|has\s+|just\s+|also\s+|now\s+)?(?:wrote|writes?|said|says?|asked|asks?|typed|wants? to know|(?:are|is) asking)\b/i;
 const HAS_AN_ANSWER = /,\s*(?:but|so|and|yet)\b|\bbut\b/i;
 
+/** Whether a caption is about the data a tool gave or the orders it got, which no visitor knows of. */
+export const speaksOfData = (caption) => THE_DATA.test(caption) || ITS_ORDERS.test(caption);
+
 // Whether a sentence only tells the visitor what they see or wrote.
 function isRunUp(sentence, asked) {
-  if (THE_PAGE.test(sentence)) return true;
+  if (THE_PAGE.test(sentence) || THE_DATA.test(sentence)) return true;
   if (THEIR_WORDS.test(sentence)) return !HAS_AN_ANSWER.test(sentence) && referencesIn(sentence).length === 0;
   const repeated = fold(sentence).text;
   if (repeated.length > 12 && asked.text.includes(repeated)) return true;
@@ -51,13 +60,15 @@ function isRunUp(sentence, asked) {
 }
 
 // A reply that stands in quotation marks as a whole, often after a few words such as "The tool
-// says:". What visitors wrote is quoted too, but it is no sentence with an end.
-const IN_QUOTES = /^(?:[^"“„«.!?\n]{0,40}:\s*)?["“„«]([^\n]*[.!?。！？])["”“»](?=\s|$)/u;
+// says:". What visitors wrote is quoted too, but it is no sentence with an end. In '"A" and "B."'
+// the first mark closes with the second one, which stands right after a word.
+const IN_QUOTES = /^(?:[^"“„«.!?\n]{0,40}:\s*)?["“„«](?=[^"“”„«»\n]*(?:[.!?。！？]["”“»](?:\s|$)|[\s(]["“„«]))([^\n]*[.!?。！？])["”“»](?=\s|$)/u;
 
 // The sentences from the answer on. If all of it is run-up, the last one has to do.
 function answerIn(text, asked) {
   const bare = text.trim().replace(CODE_NAME_FIRST, "").replace(LABEL, "").replace(IN_QUOTES, "$1");
-  const sentences = sentencesOf(bare).filter((sentence) => !CODE_NAME.test(sentence));
+  const said = sentencesOf(bare.replace(BECAUSE_OF_THEM, "")).filter((sentence) => !CODE_NAME.test(sentence));
+  const sentences = said.some((sentence) => !ITS_ORDERS.test(sentence)) ? said.filter((sentence) => !ITS_ORDERS.test(sentence)) : said;
   const theirs = { text: fold(asked).text, words: new Set(contentWords(asked)) };
   const first = sentences.findIndex((sentence) => !isRunUp(sentence, theirs));
   return first < 0 ? sentences.slice(-1) : sentences.slice(first);
@@ -71,19 +82,31 @@ function shorten(sentence) {
 /**
  * :param text: what the guide wrote
  * :param asked: what the visitor wrote
+ * :param most: how many sentences it may have
  */
-export function captionOf(text, asked = "") {
+export function captionOf(text, asked = "", most = SENTENCES) {
   const [first = "", ...others] = answerIn(text, asked);
   if (first.length > LONGEST) return shorten(first);
-  return others.slice(0, SENTENCES - 1).reduce((caption, next) => (caption.length + next.length < LONGEST ? joined([caption, next]) : caption), first);
+  return others.slice(0, most - 1).reduce((caption, next) => (caption.length + next.length < LONGEST ? joined([caption, next]) : caption), first);
 }
 
 /** Puts sentences next to each other. Chinese has no space between them. */
 export const joined = (sentences) => sentences.reduce((text, next) => `${text}${/[。！？]["”’»)\]]*$/u.test(text) || !text ? "" : " "}${next}`, "");
 
+/**
+ * The first sentences of a report of our own. The title of a card can be a question and its
+ * answer, and counts as one: "Still struggling? NICE says you should be offered more help [E24]."
+ */
+export function startOf(report, most = SENTENCES) {
+  const sentences = sentencesOf(report);
+  const isHalfATitle = (sentence, next = "") => /[?？]$/.test(sentence) && referencesIn(next).some(({ kind }) => kind === "card");
+  const ends = sentences.flatMap((sentence, i) => (isHalfATitle(sentence, sentences[i + 1]) ? [] : i + 1));
+  return joined(sentences.slice(0, ends[most - 1]));
+}
+
 /** Whether a text still being written holds its whole caption, so that the rest need not come. */
-export function isFull(text, asked = "") {
+export function isFull(text, asked = "", most = SENTENCES) {
   if (text.length > TOO_LONG) return true;
-  const next = answerIn(text, asked)[SENTENCES];
+  const next = answerIn(text, asked)[most];
   return next !== undefined && next.length > 3 && !/^\[[^\]]*\]?\s*$/.test(next);
 }

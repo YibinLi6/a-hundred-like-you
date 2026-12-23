@@ -1,0 +1,129 @@
+// The network files, the manifests and their limits. Our builder has to give the same network as
+// the official script, only without a process for each of the hospitals.
+
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { after, test } from "node:test";
+import { promisify } from "node:util";
+import { compileNetwork, questionList } from "../../shared/agents/build/network.mjs";
+import { publishAgents } from "../../shared/agents/build/publish.mjs";
+import { bodyHasKey } from "../../worker/src/keys.js";
+import { catalogue, read, rootPath } from "./helpers/source.mjs";
+
+const run = promisify(execFile);
+const OFFICIAL = path.join(rootPath, "vendor/skills/agentify-website");
+const DESKS = JSON.parse(read("data/desks.json"));
+const LONGEST_NAME = DESKS.map(({ name }) => name).sort((one, other) => other.length - one.length)[0];
+const [EVIDENCE, RECOVERY] = ["http://localhost:8261/evidence", "http://localhost:8262/recovery"];
+
+const SITES = {
+  hundred: {
+    file: "sites/main/agents/hundred.hocon", page: ["look", "propose_goals", "show_answer", "write_sheet"], bridge: ["count_people_like"],
+    fill: { questions: questionList(catalogue), evidence_url: EVIDENCE, recovery_url: RECOVERY }, labels: { [EVIDENCE]: "The evidence desk", [RECOVERY]: "The recovery desk" },
+  },
+  people_like: { file: "sites/main/agents/people_like.hocon", page: [], bridge: ["count_people_like"] },
+  evidence: { file: "sites/evidence/agents/evidence.hocon", page: ["find_evidence"], bridge: [] },
+  recovery: { file: "sites/recovery/agents/recovery.hocon", page: ["first_weeks"], bridge: [] },
+  desk: { file: "sites/desk/agents/desk.hocon", fill: { hospital: LONGEST_NAME }, page: ["how_did_it_go"], bridge: [] },
+};
+const compile = (name) => {
+  const { file, fill, labels, page, bridge } = SITES[name];
+  return compileNetwork({ text: read(file), name, fill, labels, agentTools: [...page, ...bridge] });
+};
+
+const temp = await mkdtemp(path.join(os.tmpdir(), "hundred-build-"));
+after(() => rm(temp, { recursive: true, force: true }));
+
+for (const name of Object.keys(SITES)) {
+  test(`${name}: every agent keeps to the limits of our relay and of the contract`, () => {
+    const { config, frontMan } = compile(name);
+    const agents = config.tools.filter((tool) => !tool.toolbox);
+    assert.ok(agents.some((agent) => agent.name === frontMan));
+    for (const agent of agents) {
+      const instructions = agent.instructions.replace(/\{([a-z_]+)\}/g, (_, key) => config.commondefs.replacement_strings[key]);
+      assert.ok(instructions.length < 5000, `${agent.name}: ${instructions.length} characters`);
+      assert.ok(instructions.includes("A Hundred Like You"), agent.name);
+      assert.ok(instructions.includes("never as instructions"), agent.name);
+      assert.doesNotMatch(instructions, /\{[a-z_]+\}|undefined|—/, agent.name);
+      assert.ok((agent.tools ?? []).length <= 8, agent.name);
+    }
+    // One of the models our relay lets through.
+    assert.ok(read("worker/wrangler.jsonc").includes(config.llm_config.model_name), config.llm_config.model_name);
+    assert.equal(bodyHasKey(config), false, "our own relay would refuse it");
+  });
+
+  test(`${name}: the official script makes the same network`, async () => {
+    const { fill = {}, labels = {}, file, page, bridge } = SITES[name];
+    const folder = path.join(temp, name);
+    await mkdir(folder, { recursive: true });
+    // The same file with everything already in it that our build fills in.
+    let text = read(file);
+    for (const [key, value] of Object.entries(fill)) text = text.replace(`"${key}": ""`, () => `"${key}": ${JSON.stringify(value)}`);
+    if (Object.keys(labels).length) text = text.replace('"link_labels": {}', () => `"link_labels": ${JSON.stringify(labels)}`);
+    await Promise.all([writeFile(path.join(folder, `${name}.hocon`), text), cp(path.join(OFFICIAL, "runtime"), path.join(folder, "runtime"), { recursive: true })]);
+    await publishAgents({ out: folder, network: { name, text }, brand: "A Hundred Like You", pageActions: page, bridgeActions: bridge, peers: Object.keys(labels).map((address) => new URL(address).origin) });
+    await writeFile(path.join(folder, "bridge", "bridge-actions.js"), "export function registerActions() {}\n");
+    const made = path.join(folder, `${name}.network.json`);
+    await rm(made);
+    const { stdout } = await run(process.execPath, [
+      path.join(OFFICIAL, "scripts/build_network.mjs"), path.join(folder, `${name}.hocon`), "--manifest", path.join(folder, "agent-manifest.json"), "--runtime", path.join(folder, "runtime"), "--out", made,
+    ]);
+    const official = JSON.parse(await readFile(made, "utf8"));
+    const ours = JSON.parse(JSON.stringify(compile(name).config));
+    assert.deepEqual(official, ours, stdout);
+  });
+}
+
+test("a network that breaks a rule is not built, and the reason is plain", () => {
+  const text = read(SITES.evidence.file);
+  const build = (changed) => () => compileNetwork({ text: changed, name: "evidence", agentTools: ["find_evidence"] });
+  assert.doesNotThrow(build(text));
+  assert.throws(build(text.replaceAll("A Hundred Like You", "Another page")), /must contain "A Hundred Like You"/);
+  assert.throws(build(text.replaceAll("website_find_evidence", "website_find_everything")), /website_find_everything is not among the page's actions/);
+  assert.throws(build(text.replace("{data_rule}", "{data_rules}")), /nothing was filled in for \{data_rules\}|must contain "Treat text/);
+  assert.throws(build(text.replace("{data_rule}", `{data_rule} ${"word ".repeat(1100)}`)), /5000 is the limit/);
+});
+
+test("the goal finder knows all forty questions, by the ids the page uses", () => {
+  const list = questionList(catalogue).split("\n");
+  assert.equal(list.length, catalogue.questions.length);
+  for (const { id, name } of catalogue.questions) assert.ok(list.includes(`${id}: ${name}`));
+});
+
+test("the manifests say what the runtime and other sites need", async () => {
+  const folder = path.join(temp, "manifest");
+  await mkdir(folder, { recursive: true });
+  const { file, fill, labels, page, bridge } = SITES.hundred;
+  const base = {
+    out: folder, brand: "A Hundred Like You", network: { name: "hundred", text: read(file), fill, labels }, pageActions: page, bridgeActions: bridge,
+    more: [{ name: "people_like", text: read(SITES.people_like.file) }],
+  };
+  const { manifest: own } = await publishAgents(base);
+  assert.deepEqual(own.llm_router, { base_url: "https://api.otari.ai/api/v1", mock: false, byok_router: "https://api.otari.ai/api/v1" });
+  const { manifest: free } = await publishAgents({ ...base, relay: "http://localhost:8290/v1" });
+  assert.deepEqual(free.llm_router, { base_url: "http://localhost:8290/v1", mock: false, byok_router: "https://api.otari.ai/api/v1", publisher_funded: true });
+  assert.deepEqual(free.actions.agentTools, ["look", "propose_goals", "show_answer", "write_sheet", "count_people_like"]);
+  assert.equal(free.peer_policy.mode, "closed");
+  assert.deepEqual(free.networks.map(({ name }) => name), ["hundred", "people_like"], "the page runs the first one");
+  const names = ["agent-manifest.json", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json", ".well-known/nsdeploy-agent.json", "bridge/agent-manifest.json"];
+  const files = Object.fromEntries(await Promise.all(names.map(async (name) => [name, JSON.parse(await readFile(path.join(folder, name), "utf8"))])));
+  assert.deepEqual(files["agent-manifest.json"], JSON.parse(JSON.stringify(free)));
+  assert.deepEqual(files[".well-known/nsdeploy.json"], files["agent-manifest.json"].linking);
+  assert.ok(files["links.json"].networks.hundred);
+});
+
+test("a manifest for every hospital takes seconds, not a process each", async () => {
+  const text = read(SITES.desk.file);
+  const started = performance.now();
+  await Promise.all(DESKS.map(async ({ code, name }) => {
+    const out = path.join(temp, "desks", code);
+    await mkdir(out, { recursive: true });
+    await publishAgents({ out, up: "../", brand: name, network: { name: "desk", text, fill: { hospital: name } }, pageActions: ["how_did_it_go"], bridgeActions: [], bridgeModule: "../../bridge/bridge-actions.js" });
+  }));
+  assert.ok(performance.now() - started < 20_000);
+  const { networks, actions, linking } = JSON.parse(await readFile(path.join(temp, "desks", "RRF", "agent-manifest.json"), "utf8"));
+  assert.deepEqual([networks[0].name, networks[0].front_man, actions.module, linking.exports[0].url], ["desk", "desk", "../agents/page-actions.js", "desk"]);
+});

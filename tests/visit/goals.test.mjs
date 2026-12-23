@@ -3,7 +3,10 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { catalogue, dice, openVisit } from "./helpers/world.mjs";
+import { FIRST_MESSAGES } from "../live/visits.mjs";
+import { catalogue, dice, load, openVisit } from "./helpers/world.mjs";
+
+const { isBackground } = await load("shared/agents/background.js");
 
 const KNEE = "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?";
 const MUM = "Mum can't get her socks on or do her own shopping any more. Will a new hip change that?";
@@ -33,6 +36,14 @@ const PROPOSED = [
   ["nonsense", KNEE, { joint: "elbow", goals: [{ quote: "win the lottery", question: "knee-fly" }, "x", null, 5], unasked: "no" }],
 ];
 
+const LONG = FIRST_MESSAGES.find(({ name }) => name === "long and rambling").steps[0].say;
+// What Llama 3.2 3B made of a long message: it reports whatever it does not know what to do with.
+const STORIES = [
+  { joint: "knee", goals: [{ quote: "Well where do I start. My husband passed two years ago and I", question: "knee-work" }, { quote: "The doctor says it", question: "knee-pain" }, { quote: "I used to manage the whole common", question: "knee-stand" }, { quote: "I go up on my bottom some nights", question: "knee-stairs" }, { quote: "But then our neighbour was in agony for months", question: "knee-readmitted" }, { quote: "I", question: "knee-again" }, { quote: "Anyway I", question: "knee-giveway" }, { quote: "My sister had hers done and says it was the best thing she ever did", question: "hip-result" }], unasked: [{ quote: "My husband passed two years ago and I", closest: ["knee-again", "knee-readmitted", "knee-again"] }, { quote: "The doctor says it", closest: ["knee-pain", "knee-work", "knee-work"] }, { quote: "I used to manage the whole common", closest: ["knee-stand", "knee-stairs", "knee-stand"] }, { quote: "I go up on my bottom some nights", closest: ["knee-stairs", "knee-stairs", "knee-stairs"] }] },
+  { goals: [{ quote: "Well where do I start.", question: "knee-work" }, { quote: "My husband passed two years ago.", question: "hip-pain" }, { quote: "I used to manage the whole common, now I", question: "knee-stairs" }, { quote: "My sister had hers done and says it was the", question: "hip-pain" }, { quote: "But then our neighbour was in agony for months.", question: "knee-readmitted" }, { quote: "Anyway I", question: "knee-transport" }, { quote: "I don", question: "knee-wash" }, { quote: "I go up on my bottom some nights.", question: "knee-stand" }], unasked: [{ quote: "I don", closest: ["knee-transport"] }, { quote: "The doctor says it", closest: ["knee-kneel"] }, { quote: "Now I", closest: ["knee-stand"] }, { quote: "I", closest: ["knee-wash"] }] },
+  { joint: "knee", goals: [], unasked: [{ quote: "I used to manage the whole common", closest: ["knee-work"] }, { quote: "I go up on my bottom some nights", closest: ["knee-limp"] }, { quote: "I don", closest: ["knee-transport"] }, { quote: "I don", closest: ["knee-wash"] }] },
+];
+
 const heard = (visit) => visit.goals.filter((goal) => goal.question).map((goal) => goal.question).sort();
 
 for (const [who, words, proposal] of PROPOSED) {
@@ -48,6 +59,82 @@ for (const [who, words, proposal] of PROPOSED) {
     assert.equal(visit.scene, "heard");
   });
 }
+
+test("somebody's story is nothing that nobody was asked about", async () => {
+  for (const proposal of STORIES) {
+    const { visit } = await openVisit({ words: [LONG] });
+    visit.propose(proposal);
+    assert.deepEqual(visit.goals.filter((goal) => !goal.question).map((goal) => goal.quote), []);
+    for (const question of ["knee-walk", "knee-stairs"]) assert.ok(heard(visit).includes(question), question);
+  }
+});
+
+test("in another language, the clause that names the goal is the quote", async () => {
+  // Llama 3.2 3B
+  const { visit } = await openVisit({ words: ["Mi madre tiene 74 años. Quiere volver a ponerse los calcetines sola y hacer la compra. Le van a operar de la cadera."] });
+  visit.propose({ emergency: "no", joint: "hip", goals: [{ quote: "Mi madre tiene 74", question: "hip-socks" }, { quote: "sola y hacer la compra", question: "hip-shop" }], unasked: [] });
+  const quotes = Object.fromEntries(visit.goals.map(({ question, quote }) => [question, quote]));
+  assert.match(quotes["hip-socks"], /calcetines/);
+  assert.match(quotes["hip-shop"], /compra/);
+});
+
+test("two goals in one quote get their own words each", async () => {
+  const cases = [
+    [MUM, ["Mum can't get her socks on or do her own shopping any more", "hip-socks"], ["do her own shopping any more", "hip-shop"], ["Mum can't get her socks on", "do her own shopping any more"]],
+    ["Quiere volver a ponerse los calcetines sola y hacer la compra. Le van a operar de la cadera.", ["Quiere volver a ponerse los calcetines sola y hacer la compra", "hip-socks"], ["volver a ponerse los calcetines sola y hacer la compra", "hip-shop"], ["Quiere volver a ponerse los calcetines sola", "hacer la compra"]],
+    ["I want to kneel in my garden again. I have a bad knee.", ["I want to kneel in my garden again. I have a bad knee.", "knee-kneel"], [], ["kneel in my garden again"]],
+  ];
+  for (const [words, one, other, quotes] of cases) {
+    const { visit } = await openVisit({ words: [words] });
+    visit.propose({ goals: [one, other].filter(([quote]) => quote).map(([quote, question]) => ({ quote, question })), unasked: [] });
+    assert.deepEqual(visit.goals.map(({ quote }) => quote).sort(), quotes.sort());
+  }
+});
+
+test("the operation is never a goal, and neither are somebody's age and home", async () => {
+  const offered = "I'm 71 and I live alone. They've offered me a new knee. Will I kneel in my garden again?";
+  const background = [{ quote: "offered me a new knee", question: "knee-better" }, { quote: "They've offered me a new knee", question: "knee-again" }, { quote: "I'm 71 and I live alone", question: "knee-wash" }, { quote: "a new knee", question: "" }];
+  for (const goals of [background, [...background, { quote: "kneel in my garden again", question: "knee-kneel" }]]) {
+    const { visit } = await openVisit({ words: [offered] });
+    visit.propose({ joint: "knee", goals, unasked: background.map(({ quote }) => ({ quote, closest: ["knee-walk"] })) });
+    assert.deepEqual(visit.goals.map(({ question }) => question), ["knee-kneel"], "the kneeling is found all the same");
+  }
+  // Llama 3.2 3B
+  const { visit } = await openVisit({ words: ["Mi madre tiene 74 años. Quiere volver a ponerse los calcetines sola y hacer la compra. Le van a operar de la cadera."] });
+  visit.propose({ emergency: "yes", goals: [{ quote: "Mi madre tiene 74                    ", question: "knee-wash" }], unasked: [{ quote: "Quiere volver a ponerse los calcetines sola y hacer la compra.", closest: ["knee-wash", "knee-stand"] }] });
+  assert.deepEqual(heard(visit), ["hip-shop", "hip-socks"]);
+});
+
+const BACKGROUND = {
+  en: ["They've offered me a new knee", "I'm on the waiting list for a new hip", "My surgeon suggested a total knee replacement", "My mum is 78"],
+  es: ["Me han ofrecido una rodilla nueva", "Estoy en lista de espera para una cadera nueva", "Tengo 71 años y vivo sola"],
+  fr: ["On m'a proposé un nouveau genou", "On va me mettre une nouvelle hanche", "J'ai 71 ans et je vis seule"],
+  de: ["Man hat mir ein neues Knie angeboten", "Ich stehe auf der Warteliste", "Ich bin 71 und lebe allein"],
+  it: ["Mi hanno offerto un ginocchio nuovo", "Mi devono mettere una protesi all'anca", "Mia madre ha 78 anni"],
+  pt: ["Ofereceram-me um joelho novo", "Vou ser operada à anca", "Tenho 71 anos e vivo sozinha"],
+  pl: ["Zaproponowano mi nowe kolano", "Czekam na operację biodra", "Mam 71 lat i mieszkam sama"],
+  ro: ["Mi s-a propus un genunchi nou", "Mă operez la șold", "Am 71 de ani și locuiesc singură"],
+  tr: ["Bana yeni bir diz önerdiler", "Kalça ameliyatı olacağım", "Annem 78 yaşında"],
+  zh: ["他们建议我换新膝盖", "我要做髋关节手术", "我71岁，一个人住"],
+};
+test("such background is told in all ten languages, and no wish is taken for it", () => {
+  assert.deepEqual(Object.values(BACKGROUND).flat().filter((quote) => !isBackground(quote)), []);
+  const wishes = ["get out more", "live without pain", "see my friends", "look after my husband", "vivir sin dolor", "marcher sans canne", "im Garten arbeiten", "ballare", "caminhar na praia", "klęczeć w kościele", "să merg fără baston", "diz çökmek", "自己穿袜子", "再也不痛"];
+  assert.deepEqual(wishes.filter(isBackground), []);
+});
+
+test("a wish we know no words for is kept, however long the message is", async () => {
+  for (const [words, quote] of [
+    ["My left hip is bad. I want to play the church organ again. My husband is the vicar.", "play the church organ"],
+    ["I'm 80. Playing the organ is my life. The pedals are the trouble with this hip.", "Playing the organ"],
+    ["Playing the organ", "Playing the organ"],
+  ]) {
+    const { visit } = await openVisit({ words: [words] });
+    visit.setJoint("hip");
+    visit.propose({ joint: "hip", goals: [], unasked: [{ quote, closest: ["hip-work"] }] });
+    assert.ok(visit.goals.some((goal) => !goal.question && goal.quote === quote), words);
+  }
+});
 
 for (const [words, expected] of Object.entries(GOALS)) {
   test(`without an AI "${words.slice(0, 32)}…" leads to the same goals`, async () => {

@@ -1,0 +1,36 @@
+// How a language says, without a number, how many could do something: "half of them", "most can
+// kneel", "nobody climbs stairs". There is a file for each of the ten languages of this page.
+// agents/phrases.js says how their phrases are written.
+//
+//   share   a part of a group. It counts wherever it stands, unless a `thing` follows
+//   of      words between the two: "most of your goals"
+//   thing   what can be halved without a claim about people: days, pages, joints
+//   few     shares that are small words as well. These count when people follow: "few of them",
+//           or when the sentence says what people can do, or how it went for them
+//   many    amounts that count only with what people can do, or how it went for them
+//   people  words for people
+//   them    what makes a number or a few a part of people
+//   all     everybody, or nobody
+//   every   the same with a word for people: "all patients"
+//   can     being able to
+//   again   what this page counts: what people do again after the operation
+//   felt    how it went for people
+//   fare    the same, and small words that say it after a number: "9 did"
+//   usually how often something is so: "people usually can". "Always" and "never" are in ever
+//   others  who may be meant besides people: "they usually can"
+//   you     whose state it is: "you often sleep badly"
+//   risk    how safe something is. Only a card can know that
+//   danger  words for what can go wrong. A sentence with one of them is a claim about risk as well,
+//   talk    unless it has one of these words, for asking, telling, knowing and counting
+//   story   what somebody told the guide, or what it says of itself: "as a surgeon"
+//   source  who is said to know: "studies show". The lines told, job, expert and knows belong to both
+//   small   words that may stand in between
+//   quiet   what only sounds like one of these
+//   loud    what is one of these although it sounds quiet: "only a few"
+//   alike   what would be a share in English, and means something else here
+
+import { LanguageFiles } from "../agents/language-files.js";
+import english from "./claims/en.js";
+
+/** Before a text in another language can be read, its words have to be fetched: CLAIMS.learn(["es"]). */
+export const CLAIMS = new LanguageFiles(english, (code) => import(`./claims/${code}.js`), (code) => `The guard does not know how "${code}" says a share in words, because the file did not load.`);

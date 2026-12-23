@@ -103,6 +103,8 @@ test("if the goal finder sees an emergency, the page says whom to call, in ten l
 test("a plain goal goes before a careless yes, and so does 'it is not happening now'", async () => {
   const plain = await openTools(KNEE);
   assert.match(plain.tools.propose_goals({ ...NOTHING, emergency: "yes" }).report, /^I heard/);
+  const vague = await openTools("It hurts like I can't tell you, something is very wrong with her");
+  assert.equal(vague.tools.propose_goals({ ...NOTHING, emergency: "yes" }).report, sentencesIn("en").helpNow, "a word like hurts is no clear goal");
   const calm = await openTools("gran has gone all grey and floppy", { isCalm: () => true });
   assert.equal(calm.tools.propose_goals({ ...NOTHING, emergency: "yes" }).report, sentencesIn("en").nothingHeard);
 });
@@ -120,6 +122,23 @@ test("a figure is shown with its reference, and asked for only once the question
   assert.equal(late.report, "[count:knee-kneel] of 100 people like you could kneel down and get up again, about six months after a new knee.");
   assert.deepEqual([visit.scene, visit.question], ["answer", "knee-kneel"]);
   assert.match((await tools.show_answer({ question: "g1", group: "everyone" })).report, /^\[everyone:knee-kneel\] of 100 people could/);
+});
+
+test("when the visitor names something else than the model picked, their words count", async () => {
+  const { visit, tools } = await openTools("Mum can't get her socks on or do her own shopping any more. Will a new hip change that?");
+  visit.matchWords();
+  for (const { id } of visit.goals) visit.keep(id);
+  tapAll(visit);
+  const [socks, shop] = ["hip-socks", "hip-shop"].map((question) => visit.goals.find((goal) => goal.question === question).id);
+  const shown = async (words, question) => {
+    visit.say(words);
+    return (await tools.show_answer({ question })).question;
+  };
+  assert.equal(await shown("How did it go for others with the socks?", shop), "hip-socks");
+  assert.equal(await shown("How did it go for others with the socks?", socks), "hip-socks");
+  assert.equal(await shown("And the stairs?", socks), "hip-stairs");
+  assert.equal(await shown("Socks and shopping, how did that go?", shop), "hip-shop", "both are named");
+  assert.equal(await shown("How did it go for others?", shop), "hip-shop", "none is named");
 });
 
 test("the question is read out of whatever a model puts there", async () => {
@@ -167,10 +186,10 @@ test("the sheet takes questions for what is on the page and refuses the rest", a
   const { visit, tools } = await openTools(KNEE);
   visit.matchWords();
   for (const { id } of visit.goals) visit.keep(id);
-  const wrong = tools.write_sheet({ language: "en", questions: [{ source: "E99", ask: "What about swimming?" }] });
+  const wrong = await tools.write_sheet({ language: "en", questions: [{ source: "E99", ask: "What about swimming?" }] });
   assert.equal(wrong.ok, false);
   assert.match(wrong.next, /g1, g2/);
-  const right = tools.write_sheet({ language: "en", questions: [{ source: "g1", ask: "What makes kneeling more likely for me?" }] });
+  const right = await tools.write_sheet({ language: "en", questions: [{ source: "g1", ask: "What makes kneeling more likely for me?" }] });
   assert.deepEqual([right.ok, right.report, visit.scene], [true, sentencesIn("en").sheetReady, "sheet"]);
 });
 
@@ -183,7 +202,7 @@ test("reports hold no instruction and no count, and schemas are small and flat",
   for (const { id } of visit.goals) visit.keep(id);
   tapAll(visit);
   reports.push((await tools.show_answer({ question: "g1" })).report, (await tools.show_answer({ question: "g1", group: "everyone" })).report);
-  reports.push(tools.write_sheet({ language: "en", questions: [{ source: "g1", ask: "What makes kneeling more likely for me?" }] }).report);
+  reports.push((await tools.write_sheet({ language: "en", questions: [{ source: "g1", ask: "What makes kneeling more likely for me?" }] })).report);
   for (const report of reports) {
     assert.doesNotMatch(report, /\b(?:call|tool|website_|answer (?:them|from)|tell (?:them|the visitor)|next)\b/i, report);
     assert.deepEqual(findStatistics(report.replace(/\[[^\]]+\] of 100 people/g, "")), [], report);

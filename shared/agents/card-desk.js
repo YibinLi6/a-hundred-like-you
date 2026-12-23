@@ -2,8 +2,9 @@
 // The same search serves the desk's own page and, through the bridge, every other site.
 
 import { Agents } from "./agents.js";
-import { findCards } from "./cards.js";
-import { Words } from "./words.js";
+import { closestCards, findCards, NO_CARD } from "./cards.js";
+import { isAdvice, notOurs } from "./no-advice.js";
+import { referencesIn } from "../guard/references.js";
 
 async function readJson(path) {
   const reply = await fetch(new URL(path, import.meta.url), { credentials: "omit" });
@@ -11,23 +12,32 @@ async function readJson(path) {
   return reply.json();
 }
 
-let shelf = null;
-
-/** Loads the desk's shelf once: { cards, words }. */
-export function openShelf() {
-  shelf ??= load().catch((error) => {
-    shelf = null; // so that the next request tries again
+// Loads something once, and tries again when that failed.
+function once(load) {
+  let loaded = null;
+  return () => (loaded ??= load().catch((error) => {
+    loaded = null;
     throw error;
-  });
-  return shelf;
+  }));
 }
 
-async function load() {
+/** Loads the desk's shelf: { cards, words() }. The key words follow when somebody asks something. */
+export const openShelf = once(async () => {
   const [file, catalogue] = await Promise.all([readJson("../cards.json"), readJson("../catalogue/catalogue.json")]);
-  return { cards: Array.isArray(file) ? file : file.cards, words: new Words(catalogue) };
-}
+  const words = once(async () => {
+    const { Words } = await import("./words.js").catch(() => { throw new Error("The desk's search could not be loaded. Please try again."); });
+    return new Words(catalogue);
+  });
+  return { cards: Array.isArray(file) ? file : file.cards, words };
+});
 
 const IN_REPORT = 3; // cards
+
+// What the desk says about cards: what stands on them, and nothing else.
+function sayCards(cards, fits) {
+  const titles = cards.slice(0, IN_REPORT).map(({ ref, title }) => `${title} [${ref}].`).join(" ");
+  return fits ? titles : `${NO_CARD} The closest: ${titles}`;
+}
 
 /**
  * The search as an action for agents. For other sites it ends with a report, so that on our own
@@ -38,10 +48,12 @@ const IN_REPORT = 3; // cards
  * :param description: what the search is for
  * :param about: what goes into the field "about"
  * :param facts(card): what the agent should know about a card besides its title
- * :param found(cards): called with what was found, for the desk's own page
+ * :param found(cards, fits): called with what was found, for the desk's own page. fits is false
+ *     when no card is about it and these only come closest
+ * :param meant(): the cards that fit what the visitor typed, for when the agent's words find none
  * :param share: true for the bridge, where any site may use it
  */
-export function searchAction({ name, description, about, facts, found = () => {}, share = false }) {
+export function searchAction({ name, description, about, facts, found = () => {}, meant = () => [], share = false }) {
   return {
     name,
     description,
@@ -58,14 +70,18 @@ export function searchAction({ name, description, about, facts, found = () => {}
     },
     execute: async ({ joint, about: request }) => {
       const { cards, words } = await openShelf();
-      const fitting = findCards(cards, words, { joint: joint === "not said" ? undefined : joint, about: request });
-      found(fitting);
+      const wanted = { joint: joint === "not said" ? undefined : joint, about: request };
+      const fitting = [findCards(cards, await words(), wanted), meant()].find((some) => some.length) ?? [];
+      const fits = fitting.length > 0;
+      const picked = fits ? fitting : closestCards(cards, await words(), wanted);
+      found(picked, fits);
       const report = (text) => (share ? { report: text } : {});
-      if (!fitting.length) return { ...report("There is no card on this."), cards: [], next: "There is no card on this. Say so." };
+      const link = ({ ref }) => (share ? { link: new URL(`../#${ref}`, import.meta.url).href } : {});
+      if (!picked.length) return { ...report(NO_CARD), cards: [], next: `${NO_CARD} Say so.` };
       return {
-        ...report(fitting.slice(0, IN_REPORT).map(({ ref, title }) => `${title} [${ref}].`).join(" ")),
-        cards: fitting.map((card) => ({ reference: `[${card.ref}]`, title: card.title, ...facts(card), link: new URL(`../#${card.ref}`, import.meta.url).href })),
-        next: "Choose one to three. Answer with their references in square brackets, one or two short sentences, and the links.",
+        ...report(sayCards(picked, fits)),
+        cards: picked.map((card) => ({ reference: `[${card.ref}]`, title: card.title, ...facts(card), ...link(card) })),
+        next: `${fits ? "Choose one to three." : `${NO_CARD} Say so, then name what comes closest.`} Answer with their references in square brackets, one or two short sentences${share ? ", and the links" : ""}.`,
       };
     },
   };
@@ -78,17 +94,47 @@ export function searchAction({ name, description, about, facts, found = () => {}
  */
 export class CardDesk extends Agents {
   #shelf;
+  #about = {};
 
-  /** base is the desk's address, search the desk's own part of searchAction. */
-  static async open({ base, search }) {
+  /**
+   * base is the desk's address, search the desk's own part of searchAction and the name of its
+   * agent. about is what the desk says when somebody asks about the desk itself
+   * (Words.asksAboutThePage), and notOurs what it says instead of advice.
+   */
+  static async open({ base, search: { agent, ...search }, about }) {
     let desk = null;
-    const actions = [searchAction({ ...search, found: (cards) => desk.show(cards.map((card) => card.ref)) })];
+    // The visitor's last words, what we have for them, and what the agent found.
+    let last = { typed: "", fitting: [], known: null, asked: false, found: [], fits: true };
+    const found = (cards, fits) => {
+      Object.assign(last, { found: cards, fits });
+      desk.show(cards.map((card) => card.ref));
+    };
+    // The agent picks cards, and the desk says what stands on them. A small model retells a
+    // study as it likes: 95 people in Spain became "one person". What it says about a study
+    // without naming the card, and with a figure in it, says nothing.
+    const inOurWords = (said, { isStruck }) => {
+      const cards = referencesIn(said).flatMap(({ ref }) => desk.cards.find((card) => card.ref === ref) ?? []);
+      if (cards.length) return sayCards([...new Set(cards)], last.fits);
+      if (isStruck()) return last.found.length ? sayCards(last.found, last.fits) : NO_CARD;
+      return isAdvice(said, { asked: last.asked, language: desk.language?.code, visitorText: desk.typed }) ? notOurs(about, desk.language) : null;
+    };
+    const actions = [searchAction({ ...search, found, meant: () => last.fitting })];
     desk = new CardDesk({
       base,
       actions,
-      guardData: () => ({ cards: desk.cards.map((card) => card.ref), visitorText: desk.typed, names: desk.cards.map((card) => card.title) }),
+      prepare: async (typed) => {
+        const have = await desk.#haveFor(typed).catch(() => ({ fitting: [], known: null, asked: false }));
+        last = { typed, found: [], fits: true, ...have };
+      },
+      known: { [agent]: () => last.known },
+      // Asked "How many people drive after 6 weeks?", small models say that they give no numbers,
+      // and do not look.
+      insist: { [agent]: (used, said) => (said && !used.size && last.fitting.length ? { tool: `website_${search.name}`, input: { about: last.typed } } : null) },
+      instead: { [agent]: inOurWords },
+      guardData: () => ({ cards: new Map(desk.cards.map((card) => [card.ref, card])), visitorText: desk.typed, names: desk.cards.map((card) => card.title) }),
     });
     desk.#shelf = await openShelf();
+    desk.#about = about;
     return desk;
   }
 
@@ -116,10 +162,21 @@ export class CardDesk extends Agents {
     return turn;
   }
 
+  // The cards that fit, or what the desk says by itself: about the desk, and to somebody who asks
+  // whether to have the operation. asked: whether that may be in what they ask.
+  async #haveFor(typed) {
+    const words = await this.#shelf.words();
+    return {
+      fitting: findCards(this.cards, words, { joint: words.jointIn(typed) ?? undefined, about: typed }),
+      known: words.asksWhetherToOperate(typed) ? notOurs(this.#about, this.language) : this.#about[words.asksAboutThePage(typed)] ?? null,
+      asked: words.isAboutTheChoice(typed),
+    };
+  }
+
   /** Without an AI the same search still finds cards by key words. */
-  withoutAi(words, code) {
-    const { cards, words: finder } = this.#shelf;
-    const fitting = findCards(cards, finder, { joint: finder.jointIn(words) || undefined, about: words });
+  async withoutAi(typed, code) {
+    const { fitting, known } = await this.#haveFor(typed).catch(() => ({}));
+    if (!fitting || known) return known ?? null;
     this.show(fitting.map((card) => card.ref));
     if (!fitting.length) return "I found no card for these words. All cards are on this page.";
     return `${code === "no-ai" ? "No AI is set up, so" : "Meanwhile"} I looked for your words in the cards. These come closest.`;

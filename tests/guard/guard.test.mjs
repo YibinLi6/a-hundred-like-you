@@ -8,6 +8,8 @@ import { load, read } from "../agents/helpers/source.mjs";
 const { completeSentences, guard, plainText } = await load("shared/guard/guard.js");
 const { readReference, referencesIn } = await load("shared/guard/references.js");
 const { findsKey } = await load("shared/guard/keys.js");
+const { CLAIMS } = await load("shared/guard/claims.js");
+await CLAIMS.learn();
 
 const PAGE = {
   numbers: { "count:knee-kneel": 13, "everyone:knee-kneel": 30, "people:knee-kneel": "6,457", "RRF:knee-kneel": 27 },
