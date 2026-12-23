@@ -10,7 +10,7 @@ anything with the teams. Words in quotation marks are theirs.
   two pay for their visitors' AI, and one uses no AI.
 - 32 tools looked at our sites, one of them the organisers' own. Below is what each one said, the bad marks
   too, with our answer.
-- We changed nine things because of them, all on the same day.
+- We changed ten things because of them, all on the same day.
 
 These are the addresses we gave them. A tool that checks one network gets the longer one.
 
@@ -104,6 +104,7 @@ no difficulty, 30 more could with more difficulty, and 58 could not.
 | Our own test with the program that Holovessel runs | It is an older version of the official one, as on 102 of the 247 sites that we could read. It could not load our agents. | Now it can. |
 | PQ Agent Trust | Our sites did not tell browsers to always come back with encryption. | They do now. |
 | Retrofit | The main site had no site map, and no text for AI agents. | It has both. |
+| ScopeGate, Shutdown Clerk | No file said that a partner site gets nothing private from ours. | The main site's file says it. |
 
 ## The tools, one by one
 
@@ -123,7 +124,7 @@ less. The rules of the challenge speak of two, and the organisers' own checker a
 | [Agent Customs](https://montbaga.github.io/agent-customs/), "Inspect a network" | Whether a partner site could trick a visitor's assistant | All five networks: "CLEARED", "No issues found." Before our changes, the main site was "CLEARED WITH CONDITIONS". |
 | [Glassbox](https://glassbox.kittenlabs.dev/), "Analyze" | The rules of the challenge | All four sites: "Trust 100/100 (A+)", "Stage 1: 21/21". Before our changes, the main site had 92. |
 | [Agent Porter](https://agent-porter-site.vercel.app/), "Check or export any network" | Whether a network can move to another agent program | All five networks: "Valid." |
-| [Shutdown Clerk](https://shutdown-clerk.pages.dev/), "Check another agentic website" | The rules of the challenge | All five networks: "Every MUST check passed." |
+| [Shutdown Clerk](https://shutdown-clerk.pages.dev/), "Check another agentic website" | The rules of the challenge | All five networks: "Every MUST check passed." It also advised one rule for our own page, and we have added it. |
 | [Knot Verified](https://connectknot.com/verified/submit), "Run live browser check" | Whether a site is up and a browser can use it | All four sites: "Browser vantage verdict: alive". We submitted nothing. |
 | [MeshWeave Studio](https://cocvn157.github.io/meshweave-studio/), "Probe Single Partner" | Whether the action we share can be called | `people_like`: "6 PASS · 0 FAIL" |
 | [OpenWeb Trust Hub](https://openweb-trust-hub-493778987621.us-central1.run.app/), "2. Safety Check" | A score before an agent makes contact | All five networks: "ALLOW (96/100)" |
@@ -145,7 +146,7 @@ less. The rules of the challenge speak of two, and the organisers' own checker a
 | [WayWeave](https://wayweave.mentarich.com/), "Protocol Inspector" | The files, against the rules | Main site, evidence, recovery: "PASS". Hospital: "FAIL", "Could not reach runtime/index.js". | The hospital desks of a region share one copy of that program, one folder further up. The tool looks for it in each desk's own folder. Before our changes, all four had "FAIL". |
 | [AgentGuard](https://ahmed-za55.github.io/agentguard/), "Audit Now" | Security, and the rules | Evidence, recovery, hospital: 97/100, "Grade A+", "GATE: ALLOW". Main site: 90/100, "Grade A", "GATE: WARN". | It looks for the number 140 in an agent's instructions, the most characters that a card shows. Our page's code cuts every request at 140 characters. |
 | [NandaSeal](https://cocvn157.github.io/nanda-seal/), "Verify Site" | The rules, and a signature | All four sites: 90/100, "9/10 checks passed", "UNSIGNED". | It wants a signature in a format of its own. It also wants a time limit in each network file, which the official program does not use. We limit the number of steps instead. |
-| [ScopeGate](https://cocvn157.github.io/scopegate-studio/), "Live Peer Audit" | What an agent may pass on | All four sites: 90/100, "9/10 checks passed". | It wants a rule about private data. The official program passes on nothing private unless a rule allows it, and we have no such rule. |
+| [ScopeGate](https://cocvn157.github.io/scopegate-studio/), "Live Peer Audit" | What an agent may pass on | All four sites: 90/100, "9/10 checks passed". | It wants a rule about private data. The official program passes on nothing private unless a rule allows it. We have written that down for the main site since. The other three have no agent that asks another site. |
 | [VoiceLoom](https://linhnguyen-gt.github.io/voiceloom/), "Audit URL" | Whether a site's texts are fit to be read aloud | Main site, evidence, recovery: 100/100. Hospital: 80/100, "The first network's description has 37 words." | It allows 35 words. The name of this hospital has nine, and must be in there. |
 | [RungLab](https://agentic.runglab.dev/), "2. Manifest & _headers Verifier" | Our manifest, and how our server sends files | Manifest: "A (100/100)". With our server's settings: "B (88/100)", "1 of 8 checks failed". | Other sites may read the files through which they ask us. RungLab would forbid it. Rayo, TrustDesk and MeshWeave need it, and there is nothing private in them. |
 | [PQ Agent Trust](https://pqtrust.hero-apps.com/check.html), "Check" | How a site is encrypted, and a signed card | `people_like`, evidence: "No card, refused", "Post-quantum, with legacy TLS, score 80/100", "No HSTS". | The card has a format of its own. Which old kinds of encryption still work is up to our host. "No HSTS" was right, and we have fixed it since. |
