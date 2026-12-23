@@ -132,8 +132,9 @@ node desk.mjs bundle --roster try/roster.json --catalogue example/catalogue.json
 ```
 
 This puts the tables of all desks for one question into one file, so that a page can fetch them in
-one go. It also checks everything, and says which desk is missing or wrong. Once all is well, each
-desk deletes its `desk.private.json`. The next edition gets new keys.
+one go. It also checks everything, and says which desk is missing or wrong. And it tells you what the
+totals could give away once they are online. Once all is well, each desk deletes its
+`desk.private.json`. The next edition gets new keys.
 
 **6. Put the folder `try/site` online**, on any web host. If pages on other sites should read it,
 the host has to send the header `Access-Control-Allow-Origin: *` with the `.json` and `.bin` files.
@@ -172,8 +173,8 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `before` | The column with the answers before treatment, if there is one. |
 | `levels` | All possible answers after treatment. Anything else in the column counts as no answer, and `publish` tells you about it. |
 | `counted` | The levels that the headline counts, such as "with a little difficulty" and "easily". |
-| `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `best` | Only if `counted` holds the bad answers, such as "still in severe pain". The best of the levels, which is the first or the last of them. `publish` needs it to notice when best and worst are swapped. |
+| `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
 | `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. |
 | `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. |
@@ -326,10 +327,10 @@ regions. Then a clinic that is late holds up its own region only.
 
 **Before it goes online**, everyone looks at the total. NHS England blanks out age and sex where five or
 fewer people of a hospital share them. Take the same rule: in each cell of the total there is nobody, or
-there are at least six people. Otherwise start again with fewer traits, more clinics or
-[noise](#noise-for-data-that-is-not-public). Questions with two or three traits will hardly ever pass. In
-our own regions none does, and we can live with that only because the records are public. So if yours are
-not, plan with noise, or with one trait at most.
+there are at least six people. `bundle` names the questions that break it. Then start again with fewer
+traits, more clinics or [noise](#noise-for-data-that-is-not-public). Questions with two or three traits
+will hardly ever pass. In our own regions none does, and we can live with that only because the records
+are public. So if yours are not, plan with noise, or with one trait at most.
 
 **A desk is missing on the closing day.** Without its table the random numbers don't cancel. So the
 others make new keys and a new list without it, and publish again. For each of them that is a few
@@ -341,8 +342,9 @@ in the region's folder. Do not make a second edition of the same answers without
 minus the new one would be its table. It simply does not take part in the next period.
 
 **A new desk wants to join.** It joins with the next period. If the others published the same answers
-again, the new total minus the old one would be the newcomer's table. Its older answers can go into a
-region of newcomers, if there are enough of them.
+again, the new total minus the old one would be the newcomer's table. `bundle` mostly notices that, if you
+show it the last edition with `--last`. The newcomer's older answers can go into a region of newcomers,
+if there are enough of them.
 
 **A desk finds a mistake.** A corrected edition shows everybody what was corrected, in the same way. If
 that would give people away, let the edition stand, say next to the figure what is wrong with it, and do it

@@ -1,0 +1,39 @@
+// What a region's totals can give away. They are public, so whoever packs a region should hear of it
+// while it is not online yet.
+//
+// A total is { question, layout, counts }, as openRegion adds it up.
+
+/** NHS England blanks out age and sex where five or fewer people of a hospital share them. */
+const FEW = 5;
+/** In fewer cells than this, the answers of other people can look much the same by chance. */
+const FEWEST_CELLS = 30;
+
+/** The totals that have a cell with only a few people in it. */
+export const withFewPeople = (totals) => totals.filter(({ counts }) => counts.some((people) => people > 0 && people <= FEW));
+
+/**
+ * Whether more than half of the answers in two editions seem to be the same ones. Then anyone can take
+ * one total away from the other, and what is left is only what is new, gone or corrected.
+ *
+ * The answers of other people differ from cell to cell as much as chance makes them. If all people are
+ * others, the measure below is about 1 (a chi-squared statistic for each cell). If half of them are the
+ * same, it is about one half.
+ */
+export function areMostlyTheSame(last, now) {
+  let cells = 0, sum = 0;
+  for (const { question, layout, counts } of now) {
+    const before = last.find((total) => total.question.id === question.id && hasSameCells(total.layout, layout));
+    const grown = before ? peopleIn(counts) / peopleIn(before.counts) : 0;
+    if (!(grown > 0 && grown < Infinity)) continue; // there are none to compare
+    counts.forEach((people, cell) => {
+      const both = people + before.counts[cell];
+      if (both === 0) return;
+      cells += 1;
+      sum += (people - grown * before.counts[cell]) ** 2 / (grown * both);
+    });
+  }
+  return cells >= FEWEST_CELLS && sum > 0 && sum < cells / 2;
+}
+
+const hasSameCells = (one, other) => JSON.stringify([one.traits, one.levels]) === JSON.stringify([other.traits, other.levels]);
+const peopleIn = (counts) => counts.reduce((sum, people) => sum + people, 0);

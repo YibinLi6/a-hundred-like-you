@@ -29,6 +29,7 @@ export class Clinics {
   json = (...parts) => JSON.parse(this.read(...parts));
   write = (file, content) => writeFileSync(this.at(file), typeof content === "string" || content instanceof Uint8Array ? content : JSON.stringify(content));
   drop = (file) => rmSync(this.at(file));
+  copy = (from, to) => cpSync(this.at(from), this.at(to), { recursive: true });
   remove = () => rmSync(this.home, { recursive: true });
 
   /** Runs a command. Returns its exit status and everything it printed. */
