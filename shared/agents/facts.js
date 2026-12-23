@@ -6,7 +6,7 @@
 // disability who can no longer kneel" has one.
 
 import { fold } from "./quotes.js";
-import { Cast } from "./whose.js";
+import { Cast, IF_BEFORE } from "./whose.js";
 
 // A "no", and the small words that may stand between it and what it denies: "does not have a
 // disability", "doesn't consider herself disabled".
@@ -156,7 +156,7 @@ const LATER = /\b(?:after|following|afterwards|afterward|again|will|wont|would|w
 /** What used to be says nothing about today, either. "Before the operation" does. */
 const PAST = /\bused to\b|\bbefore\b(?! (?:(?:the|an?|my|her|his|their) )?(?:\w+ )?(?:operation|op|surgery|replacement|new)\b)|\bin the past\b|\bback then\b|\bwhen (?:i|he|she|they) (?:was|were)\b|\byears? ago\b|\blast (?:year|summer|winter|spring|autumn)\b|\bcould (?!not\b)|\b(?:was|were)\b.*\bwhen\b/;
 const TODAY = /\b(?:now|today|at the moment|at present|currently|these days|any more|anymore|no longer|before (?:the|an?|my|her|his|their) (?:\w+ )?(?:operation|op|surgery|replacement)|who (?:\w+ )?(?:cant|cannot|can not|(?:can|could) (?:only|hardly|barely|easily)|could not|couldnt|(?:is|are) (?:unable|not able)|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)))\b/;
-const today = (text) => (!LATER.test(text) && !PAST.test(text)) || TODAY.test(text);
+const today = (text) => (!LATER.test(text) && !PAST.test(text)) || TODAY.test(text) || IF_BEFORE.test(text);
 /** "Your 30 minute walk" and "the walk takes an hour" are about a walk, not about somebody's legs. */
 const A_WALK = /\bwalks? (?:on \w+ )?(?:takes?|lasts?|is|was)\b|\b(?:your|the|this|that) (?:\w+ ){0,3}walks?\b/;
 /** How long only counts next to the trouble it is about: "a member for 12 years" does not. */

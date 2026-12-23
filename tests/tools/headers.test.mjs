@@ -24,7 +24,7 @@ test("a page may not be framed by others, and its text can't become code", () =>
 });
 
 test("other sites may read the public files, at any depth", () => {
-  for (const path of ["/epoch.json", "/region.json", "/bundles/knee-kneel.bin", "/rrj/tables/knee-kneel.bin", "/cards.json", "/agents/page-actions.js"]) {
+  for (const path of ["/epoch.json", "/region.json", "/bundles/knee-kneel.bin", "/rrj/tables/knee-kneel.bin", "/cards.json", "/agents/page-actions.js", "/runtime/index.js"]) {
     assert.equal(headersFor(rules, path)["access-control-allow-origin"], "*", path);
   }
 });

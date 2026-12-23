@@ -1,0 +1,119 @@
+// The evidence desk and the recovery desk.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { FINGER, inView, PHONE, shownCards, TABLET, TOUCH, visit, when, WIDE } from "../helpers/browser.mjs";
+
+test("the first screen shows how sure anyone is, as people", when, async () => {
+  const room = (page) => page.evaluate(() => innerHeight - document.querySelector("#guide").getBoundingClientRect().height);
+  await visit("the evidence desk", WIDE, async (page) => {
+    const { top, bottom } = await page.locator(".card .people canvas").first().evaluate((crowd) => crowd.getBoundingClientRect().toJSON());
+    assert.ok(top > 0 && bottom < await room(page));
+  });
+  await visit("the evidence desk", PHONE, async (page) => {
+    const { top } = await page.locator(".card .people canvas").first().evaluate((crowd) => crowd.getBoundingClientRect().toJSON());
+    assert.ok(top < await room(page));
+  }, FINGER);
+});
+
+test("a link to a research card shows all of it at once, with everyone who took part", when, () => visit("the evidence desk", WIDE, async (page) => {
+  const cut = await page.evaluate(() => [...document.querySelectorAll(".card")].map((card) => {
+    location.hash = card.id;
+    const [first, last, bar] = ["figure", ".source", "#guide"].map((part) => (card.querySelector(part) ?? document.querySelector(part)).getBoundingClientRect());
+    return { card: card.id, from: Math.round(first.top), to: Math.round(last.bottom), bar: Math.round(bar.top) };
+  }).filter(({ from, to, bar }) => from < 0 || to > bar));
+  assert.deepEqual(cut, []);
+}, { reducedMotion: "reduce" }));
+
+test("a card leads to our notes about it, and they lead back", when, () => visit("the evidence desk", PHONE, async (page) => {
+  await page.click("#E02 a[href^=sources]");
+  await page.waitForURL(/\/sources#E02$/);
+  assert.match(await page.locator("section:target h2").innerText(), /^E02 /);
+  await page.click("section:target a");
+  await page.waitForURL(/\/#E02$/);
+  assert.ok(await inView(page, "#E02 h2"));
+}));
+
+test("a choice shows its cards, and a link to a card shows it in any case", when, () => visit("the evidence desk", WIDE, async (page) => {
+  const all = await shownCards(page);
+  await page.locator("#sleeping").focus();
+  await page.keyboard.press("Space");
+  const sleeping = await shownCards(page);
+  assert.ok(sleeping.length > 0 && sleeping.length < all.length);
+  const other = all.find((id) => !sleeping.includes(id));
+  await page.evaluate((id) => { location.hash = id; }, other);
+  assert.ok((await shownCards(page)).includes(other));
+}));
+
+test("when to call stays in view, wherever one reads", when, async () => {
+  for (const viewport of [WIDE, PHONE]) {
+    await visit("the recovery desk", viewport, async (page) => {
+      const height = await page.evaluate(() => document.scrollingElement.scrollHeight);
+      for (const part of [0, .1, .35, .6, .8, 1]) {
+        await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), part * height);
+        assert.ok(await inView(page, ".at-once b"), `${viewport.width} wide, ${part * 100}% down`);
+      }
+      await page.click(".at-once a[href='#urgent']");
+      await page.waitForFunction(() => { const { top } = document.querySelector("#signs-title").getBoundingClientRect(); return top > 0 && top < innerHeight / 2; });
+    });
+  }
+});
+
+test("a link to a stage or a card leaves all of its picture in view", when, async () => {
+  for (const viewport of [WIDE, TABLET, PHONE]) {
+    await visit("the recovery desk", viewport, async (page) => {
+      const targets = await page.evaluate(() => [...document.querySelectorAll(".stage"), ...document.querySelectorAll(".card")].map(({ id }) => id));
+      for (const id of targets) {
+        const { strip, top } = await page.evaluate((id) => {
+          location.hash = id;
+          const strips = [...document.querySelectorAll(".call, .at-once")].filter((node) => getComputedStyle(node).position === "sticky" && getComputedStyle(node).display !== "contents");
+          return { strip: strips[0].getBoundingClientRect().bottom, top: document.getElementById(id).querySelector("svg use").getBoundingClientRect().top };
+        }, id);
+        assert.ok(top >= strip, `${viewport.width} wide, ${id}: the picture begins at ${Math.round(top)}, and the strip ends at ${Math.round(strip)}`);
+      }
+    }, { reducedMotion: "reduce" });
+  }
+});
+
+test("on a phone the button to call 999 is there before the signs", when, () => visit("the recovery desk", PHONE, async (page) => {
+  for (const ref of ["H01", "H02"]) {
+    await page.evaluate((ref) => { location.hash = ref; }, ref);
+    const { call, sign, bar } = await page.evaluate((ref) => {
+      const at = (selector) => document.querySelector(selector).getBoundingClientRect();
+      return { call: at(`#${ref} .dial a`), sign: at(`#${ref} li`), bar: at("#guide") };
+    }, ref);
+    assert.ok(call.height >= TOUCH && call.top > 0 && call.bottom <= sign.top && sign.bottom < bar.top, `${ref}: ${JSON.stringify({ call, sign, bar })}`);
+  }
+}, { ...FINGER, reducedMotion: "reduce" }));
+
+test("in high contrast one sees what is chosen", when, async () => {
+  for (const [name, choice] of [["the evidence desk", "#sleeping"], ["the recovery desk", "#show-hip"]]) {
+    await visit(name, WIDE, async (page) => {
+      await page.check(choice, { force: true });
+      const [chosen, ...others] = await page.evaluate((choice) => {
+        // What one sees: something transparent has the colour of what lies behind it.
+        const seen = (node) => {
+          const colour = getComputedStyle(node).backgroundColor;
+          return /, 0\)$/.test(colour) && node.parentElement ? seen(node.parentElement) : colour;
+        };
+        const input = document.querySelector(choice);
+        return [input, ...document.querySelectorAll(`[name=${input.name}]:not(:checked, [hidden])`)].map((one) => seen(one.nextElementSibling));
+      }, choice);
+      assert.ok(others.length > 0 && !others.includes(chosen), `${name}: ${chosen}`);
+    }, { forcedColors: "active" });
+  }
+});
+
+test("without scripts every word is there, and the choices still work", when, async () => {
+  const options = { javaScriptEnabled: false };
+  await visit("the evidence desk", WIDE, async (page) => {
+    await page.check("#sleeping", { force: true });
+    const shown = await page.locator(".card:visible").count();
+    assert.ok(shown > 0 && shown < await page.locator(".card").count());
+    assert.equal(await page.locator("#guide:visible, .people:visible, #ai:visible").count(), 0);
+  }, options);
+  await visit("the recovery desk", PHONE, async (page) => {
+    await page.check("#show-hip", { force: true });
+    assert.deepEqual([await page.locator("#H01").isVisible(), await page.locator("#H02").isVisible()], [false, true]);
+  }, options);
+});
