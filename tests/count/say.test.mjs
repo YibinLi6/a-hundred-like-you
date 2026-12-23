@@ -109,7 +109,7 @@ test("every question, with every answer a visitor can give", { skip: NEEDS_DATA 
       assert.doesNotMatch(text, /undefined|NaN|null|Infinity|\[object|\s\s|\s[.,]|[!\u2013\u2014]|people people/, where);
       if (["sentence", "counts", "from", "range", "everyone", "regions", "aloud"].includes(part)) assert.match(text, /^[A-Z].*\.$/, where);
       if (["still", "note", "unused", "close"].includes(part) && text) assert.match(text, /^[A-Z].*\.$/, where);
-      if (part === "others" && text) assert.match(text, /^([1-9]\d?|Fewer than 1|For ([1-9]\d?|fewer than 1)),? [a-z][^{}]*\.$/, where);
+      if (part === "others" && text) assert.match(text, /^([1-9]\d?|Fewer than 1 of 100|For ([1-9]\d?|fewer than 1 of 100)),? [a-z][^{}]*\.$/, where);
       if (part !== "aloud") continue;
       assert.ok(text.startsWith([parts.sentence, ...others.map((group) => group.text).filter(Boolean)].join(" ")), `the others come right after the headline: ${where}`);
       for (const extra of ["sentence", "still", "note", "from", "unused", "range", "close"]) assert.ok(text.includes(parts[extra]), `${where} lacks "${extra}"`);
@@ -141,9 +141,9 @@ test("the others, for shares our data doesn't have", () => {
   const others = (id, levels) => sayAnswer(question(id), madeUp(id, levels)).others.map(({ text }) => text);
   assert.deepEqual(others("knee-kneel", [100, 50, 50, 0, 0]), ["50 more could, but with more difficulty.", "50 could not."]);
   assert.deepEqual(others("knee-kneel", [1, 0, 1, 98, 0]), ["1 more could, but with more difficulty.", "1 could not."]);
-  assert.deepEqual(others("knee-kneel", [1, 0, 0, 0, 999]), ["", "Fewer than 1 could not."], "nobody is no number");
-  assert.deepEqual(others("knee-kneel", [999, 0, 0, 0, 1]), ["", "More than 99 could not."]);
-  assert.deepEqual(others("knee-work", [1, 0, 1, 499, 499]), ["For fewer than 1, pain got in the way moderately.", "For fewer than 1, it got in the way a great deal or completely."]);
+  assert.deepEqual(others("knee-kneel", [1, 0, 0, 0, 999]), ["", "Fewer than 1 of 100 could not."], "nobody is no number");
+  assert.deepEqual(others("knee-kneel", [999, 0, 0, 0, 1]), ["", "More than 99 of 100 could not."]);
+  assert.deepEqual(others("knee-work", [1, 0, 1, 499, 499]), ["For fewer than 1 of 100, pain got in the way moderately.", "For fewer than 1 of 100, it got in the way a great deal or completely."]);
   assert.deepEqual(others("knee-better", [40, 30, 10, 10, 10]), ["30 more said a little better.", "30 said the same or worse."]);
 });
 
@@ -243,8 +243,8 @@ test("a group that is too small gives way to everyone, and says so", () => {
 
 test("somebody who can do it already hears how many could not keep it", { skip: NEEDS_DATA }, () => {
   const still = (id, about, change = {}) => sayAnswer(question(id), { ...count.answer(id, about), ...change }).still;
-  assert.equal(still("knee-kneel", { now: "4" }), "You can do this now. Of 100 people like you, 71 still could, and 29 could not, or not as easily.");
-  assert.equal(still("knee-pain", { anxious: "no", now: "3", conditions: "0" }), "This is already true for you. Of 100 people like you, it was still true for 82, and no longer for 18.");
+  assert.equal(still("knee-kneel", { now: "4" }), "You can do this now. Of 100 people like you, 71 still could, and 29 could not, or not that well.");
+  assert.equal(still("knee-pain", { anxious: "no", now: "3", conditions: "0" }), "You have little or no trouble with this now. Of 100 people like you, 82 still had little or no trouble, and 18 had more.");
   assert.equal(still("knee-kneel", { now: "2" }), "", "somebody who can't do it yet has nothing to lose");
   assert.equal(still("knee-kneel", { now: "4" }, { chosen: "everyone" }), "", "everyone is not a group like the visitor");
   assert.equal(still("knee-pain", { anxious: "no", now: "4" }), "", "the group leaves out what they said about today");
@@ -253,8 +253,8 @@ test("somebody who can do it already hears how many could not keep it", { skip: 
 
 test("losses too rare or too common for a number are said in words", () => {
   const still = (levels) => sayAnswer(question("knee-kneel"), madeUp("knee-kneel", levels, { now: "4" })).still;
-  assert.equal(still([0, 0, 1, 0, 999]), "You can do this now. Of 100 people like you, more than 99 still could, and fewer than 1 could not, or not as easily.");
-  assert.equal(still([999, 0, 0, 0, 1]), "You can do this now. Of 100 people like you, fewer than 1 still could, and more than 99 could not, or not as easily.");
+  assert.equal(still([0, 0, 1, 0, 999]), "You can do this now. Of 100 people like you, more than 99 still could, and fewer than 1 could not, or not that well.");
+  assert.equal(still([999, 0, 0, 0, 1]), "You can do this now. Of 100 people like you, fewer than 1 still could, and more than 99 could not, or not that well.");
 });
 
 test("an answer that too few people gave is left out, and the visitor hears why", { skip: NEEDS_DATA }, () => {

@@ -1,11 +1,11 @@
 // Puts the pages of a region in place: one for the region at its address, and one for each desk in
-// the desk's folder, with usual.json next to it. The templates and these modules are not part of the
-// site.
+// the desk's folder, with usual.json next to it. No desk signs that file, so the region's list names
+// its hash. The templates and these modules are not part of the site.
 
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { ofHundred } from "../../../../../kit/lib/answer.js";
-import { jsonText } from "../../../../../kit/lib/bytes.js";
+import { jsonText, sha256, toBytes } from "../../../../../kit/lib/bytes.js";
 import { numbersIn } from "./cloth.mjs";
 import { deskPage } from "./desk.mjs";
 import { fill } from "./html.mjs";
@@ -41,11 +41,16 @@ export async function writePages({ out, root, origins, region, catalogue, facts,
     return { ...desk, ...counted, figures, usual, statement, table: numbersIn(await readFile(path.join(from, "tables", `${SHOWN}.bin`))) };
   }));
 
-  const page = await template("index.html");
-  await Promise.all(desks.flatMap((desk) => [
-    writeFile(path.join(out, desk.folder, "index.html"), fill(page, deskPage({ desk, region, catalogue, facts, all: beside.all, main }))),
-    writeFile(path.join(out, desk.folder, "usual.json"), jsonText(desk.usual)),
-  ]));
+  const page = await template("index.html"), pinned = new Map();
+  await Promise.all(desks.map(async (desk) => {
+    const usual = jsonText(desk.usual);
+    pinned.set(desk.code, await sha256(toBytes(usual)));
+    await writeFile(path.join(out, desk.folder, "usual.json"), usual);
+    await writeFile(path.join(out, desk.folder, "index.html"), fill(page, deskPage({ desk, region, catalogue, facts, all: beside.all, main })));
+  }));
+  const list = await readJson(path.join(region.data, "region.json"));
+  list.desks = list.desks.map((entry) => ({ ...entry, extra: { "usual.json": pinned.get(entry.code) } }));
+  await writeFile(path.join(out, "region.json"), jsonText(list));
 
   const question = catalogue.questions.find(({ id }) => id === SHOWN);
   await writeFile(path.join(out, "index.html"), fill(await template("region.html"), regionPage({ region: { ...region, desks }, question, catalogue, facts, all, main })));
