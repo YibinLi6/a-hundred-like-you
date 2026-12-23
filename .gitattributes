@@ -7,3 +7,5 @@
 *.pdf binary
 # Left as Windows writes it: the page about the kit shows that it can read such a file.
 sites/main/kit/example/messy.csv -text
+# Byte for byte as NHS Digital published it.
+kit/examples/veins/fina-prom-eng-apr-10-mar-11-pre-post-ta12.csv -text

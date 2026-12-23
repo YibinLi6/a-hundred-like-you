@@ -35,7 +35,7 @@ test("the answer on the page is the one our code gives", { skip: NEEDS_DATA, tim
   const ask = async (request) => inFull(await answerRequest(request, { count, words: new Words(count.catalogue), site: `${originsOf("prod").main}/` }));
   const [request, ...reply] = quotes;
   assert.equal(reply.join("\n\n"), await ask(request));
-  assert.match(await ask("How many women like my mother can kneel after a new knee?"), /With a disability as well, 13 of 100\./, "the example in the table");
+  assert.match(await ask("How many women like my mother can kneel after a new knee?"), /With a disability as well, 12 of 100\./, "the example in the table");
 });
 
 test("every address of ours is one that we publish", () => {
@@ -53,7 +53,6 @@ test("the table has the results of the last live test", async () => {
     "Questions asked": ({ asked }) => asked,
     "The right figure, or an answer that says what was not known": ({ right }) => right,
     "The figure for everything that the visitor had said": ({ forEverythingSaid }) => forEverythingSaid,
-    "A wrong figure": ({ wrongWithFigure }) => wrongWithFigure,
     "Our reply, word for word": ({ repeatedByThem }) => repeatedByThem,
     "Our own words in the note beside it": ({ noted }) => noted,
     "Tokens in and out for your assistant": ({ tokens }) => tokens.theirs.join(" and "),

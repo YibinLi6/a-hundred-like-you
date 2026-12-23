@@ -12,6 +12,8 @@ This work includes
 - the typefaces Jost and Atkinson Hyperlegible, under the SIL Open Font License 1.1. Their licences
   are next to the font files, in shared/ui/fonts
 
-The records behind the numbers are not part of this repository. "npm run data" downloads them from
-NHS England. They contain information from NHS England, licensed under the current version of the
-Open Government Licence. https://www.nationalarchives.gov.uk/doc/open-government-licence/
+- one file of records about varicose veins, from 2010/11, as an example for the kit (kit/examples/veins)
+
+The records behind the numbers on our pages are not part of this repository. "npm run data" downloads
+them from NHS England. All these records contain information from NHS England, licensed under the current
+version of the Open Government Licence. https://www.nationalarchives.gov.uk/doc/open-government-licence/

@@ -1,4 +1,4 @@
-// Our twelve sites and another site that asks them, on ports of their own. Ours are at localhost
+// Our twelve web addresses and another site that asks them, on ports of their own. Ours are at localhost
 // and the other one at 127.0.0.1, because a browser takes those for two different sites.
 
 import { spawn } from "node:child_process";

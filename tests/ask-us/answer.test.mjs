@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
+import { PERIOD } from "../../shared/count/say.js";
 import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, World } from "../count/world.mjs";
 import { isCoreOf, judge, seen } from "./judge.mjs";
@@ -41,7 +42,7 @@ test("every reply names its limits, its source and a link without a word about t
   for (const { say, uncounted } of QUESTIONS) {
     const text = await ask(say);
     if (!uncounted) assert.match(text, /This is what happened to others after a first operation, not a forecast and not advice\./);
-    assert.match(text, /Source: \[A Hundred Like You\]\(http:\/\/main\.test\/(?:#(?:hip|knee)-[a-z]+)?\), counted from NHS England patient questionnaires for operations from April 2022 to March 2024\.$/, say);
+    assert.match(text, new RegExp(`Source: \\[A Hundred Like You\\]\\(http://main\\.test/(?:#(?:hip|knee)-[a-z]+)?\\), counted from NHS England patient questionnaires for operations ${PERIOD}\\.$`), say);
   }
 });
 
@@ -55,9 +56,13 @@ test("the note has the core of the reply, word for word, and the address as plai
   }
 });
 
-test("nobody was asked: the sentence with the figure says so, too", when, async () => {
-  const text = await ask("How many people can dance again after a new hip?");
-  assert.match(text, /^People were not asked about that\. The closest answer is this: about six months after a new hip, \d+ of 100 people could walk /);
+test("nobody was asked: the sentence with the figure says so, behind the figure", when, async () => {
+  const REMARK = "and that is the closest answer there is, because nobody was asked about exactly that\\.";
+  for (const thing of ["dance", "play golf", "go hiking", "walk without a stick"]) {
+    assert.match(await ask(`How many people can ${thing} again after a new hip?`), new RegExp(`^About six months after a new hip, \\d+ of 100 people could walk [^.]*, ${REMARK}`), thing);
+  }
+  assert.match(await ask("How many people can kneel and climb the stairs after a new knee?"), new RegExp(`could kneel [^.]*difficulty\\. About [^.]* could walk down a flight of stairs [^.]*, ${REMARK}`), "each figure for itself");
+  assert.doesNotMatch(await ask("How many people can walk for half an hour after a new hip?"), /closest/);
 });
 
 test("what is not known is said, with what it would change", when, async () => {

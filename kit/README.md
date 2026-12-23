@@ -20,6 +20,7 @@ You need Node 22 or later. There is nothing to install.
 - [What the hiding protects, and what it does not](#what-the-hiding-protects-and-what-it-does-not)
 - [Noise, for data that is not public](#noise-for-data-that-is-not-public)
 - [Editions](#editions)
+- [Starting a group, leaving it, joining it](#starting-a-group-leaving-it-joining-it)
 - [A desk's own figures](#a-desks-own-figures)
 - [The files](#the-files)
 - [Use it in a page or a program](#use-it-in-a-page-or-a-program)
@@ -49,6 +50,19 @@ node example/run.mjs
 
 Three eye clinics make their keys, publish their answers and get added up. The script shows every
 command it runs. The clinics do not exist, and all answers are made up.
+
+**The kit does not care what is asked.** To show that, here are real answers to a questionnaire about
+varicose veins, published by NHS Digital, which is now part of NHS England. They are old: the operations
+were from April 2010 to March 2011. The ten hospitals with the most answers in the file play the desks.
+This is the last line of the output:
+
+```console
+$ node examples/veins/run.mjs
+  now=4      59 of 100          94 of 160 people   likely range 51 to 67
+```
+
+`now=4` stands for people whose veins had kept them from all sport, hobbies and social life. 59 of 100 of
+them were not held back any more after the operation.
 
 ## From a CSV to a published region
 
@@ -204,7 +218,8 @@ It does **not** protect against these:
   every hidden table looks like rubbish. All have to start again with new keys and a new list.
 - **A private file that gets out.** Whoever has it can uncover the tables that this desk published with
   it, also after years. That is why every edition gets new keys, and the old file gets deleted.
-- **Two editions compared.** What changed in between can be read. See [Editions](#editions).
+- **Two editions compared.** What changed in between can be read. There is
+  [a simple rule](#starting-a-group-leaving-it-joining-it) that avoids it.
 - **Time.** What is online stays online. If anyone ever builds a large quantum computer, it could
   work out the keys from the roster, and uncover old tables with them.
 
@@ -232,9 +247,9 @@ What it costs and what it gives, measured on the data this kit was made for: 40 
 | Noise | How often somebody guesses right whether one person took part | Epsilon | "Of 100" is off by, for groups of 100 to 299 people | 300 to 999 | 1,000 to 2,999 | 3,000 or more |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | always | none | 0 | 0 | 0 | 0 |
-| 5 | 67 of 100 times | 3.8 | 6.0 | 2.3 | 1.0 | 0.2 |
-| 10 | 59 of 100 times | 1.8 | 15.8 | 4.6 | 1.9 | 0.5 |
-| 20 | 54 of 100 times | 0.8 | 26.1 | 8.8 | 3.6 | 1.0 |
+| 5 | 67 of 100 times | 3.8 | 6.0 | 2.5 | 1.0 | 0.2 |
+| 10 | 59 of 100 times | 1.8 | 15.8 | 4.7 | 1.9 | 0.5 |
+| 20 | 54 of 100 times | 0.8 | 25.7 | 9.1 | 3.6 | 1.0 |
 
 The guess is made by somebody who knows the answers of everyone else in the region. Tossing a coin
 is right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. Epsilon is
@@ -282,16 +297,46 @@ that edition. The note can only help if there is one such file:
 - Never go back to an old copy of the private file. The note would be missing.
 - Never publish one edition from two computers. Each would know only half of it.
 
-You need a new edition when:
-
-- **A desk drops out, or finds a mistake.** The region can't be added up without it. All desks make new
-  keys, somebody makes a new roster, and everyone publishes again.
-- **New answers come in.** Same thing.
-
 **Anyone who keeps two editions can take one total away from the other.** What is left is what changed
-in between. If one person was added, it is that person. If one desk left, it is that desk's table. So
-wait until there are many new answers. And let every desk decide before the first edition is complete:
-after that, leaving gives its table away.
+in between. If one person was added, it is that person. If one desk was added or left, it is that
+desk's table. The next section says how to keep clear of that.
+
+## Starting a group, leaving it, joining it
+
+One rule makes most of this easy: **make one edition for each period, such as a year of operations,
+and count nobody's answers in two editions.** Then there is nothing to find by comparing them. They can
+still be added up, like regions. For that, keep the questions as they are, and give each edition an id of
+its own, such as `lakes-2026` and `lakes-2027`.
+
+**Before the first step**, the clinics agree on the questions, the period, the noise, a closing day, and
+who makes the list and packs the region. That person needs no special trust. They can't open a table, and
+every desk checks the list itself. Three clinics are the least that works. For answers that are not
+public, we suggest at least ten that belong to different owners. If you are many more, make several
+regions. Then a clinic that is late holds up its own region only.
+
+**Before it goes online**, everyone looks at the total. NHS England blanks out age and sex where five or
+fewer people of a hospital share them. Take the same rule: in each cell of the total there is nobody, or
+there are at least six people. Otherwise start again with fewer traits, more clinics or
+[noise](#noise-for-data-that-is-not-public). Questions with two or three traits will hardly ever pass. In
+our own regions none does, and we can live with that only because the records are public. So if yours are
+not, plan with noise, or with one trait at most.
+
+**A desk is missing on the closing day.** Without its table the random numbers don't cancel. So the
+others make new keys and a new list without it, and publish again. For each of them that is a few
+commands. What they had published under the old list stays hidden, as long as the missing desk does not
+publish under it later. So that desk deletes its private file.
+
+**A desk wants to leave.** What is online stays online. It also goes on working, because all files are
+in the region's folder. Do not make a second edition of the same answers without that desk: the old total
+minus the new one would be its table. It simply does not take part in the next period.
+
+**A new desk wants to join.** It joins with the next period. If the others published the same answers
+again, the new total minus the old one would be the newcomer's table. Its older answers can go into a
+region of newcomers, if there are enough of them.
+
+**A desk finds a mistake.** A corrected edition shows everybody what was corrected, in the same way. If
+that would give people away, let the edition stand, say next to the figure what is wrong with it, and do it
+right in the next period.
 
 ## A desk's own figures
 
@@ -367,9 +412,13 @@ fields in this order: `format`, `id`, `name`, `epoch`, `catalogue`, `noise`, `de
 top: `bundles`, and the `sha256` of each desk. Every `desk.json` names the same hash as `roster`. The
 list number is its first 40 digits.
 
-The catalogue hash is taken over the catalogue in the same compact form, with its keys in the order of
-the file. The signature is ECDSA on P-256 with SHA-256, over `desk.json` in that form without its
-`signature`. Public keys are raw points, private keys PKCS 8, all in base64url.
+The catalogue hash is taken over the catalogue in the same compact form, exactly as `JSON.stringify`
+writes it in JavaScript. That matters if you use another language, because JavaScript does not keep every
+key where the file has it. Keys that are whole numbers, such as `"0"` and `"12"`, come first, from small
+to large. All others follow in the order of the file.
+
+The signature is ECDSA on P-256 with SHA-256, over `desk.json` in compact form without its `signature`.
+Public keys are raw points, private keys PKCS 8, all in base64url.
 
 This section is enough to go by. `tests/second-look/second_look.py` in our repository was written
 from it alone, with nothing but Python's standard library. It opens tables of our desks, and finds
@@ -416,4 +465,11 @@ only to try things out. Whoever runs the page could keep a copy of the keys.
 
 ## Licence
 
-Apache License 2.0, see [LICENSE](LICENSE). The example data is made up and free to use.
+Apache License 2.0, see [LICENSE](LICENSE). The answers of the eye clinics are made up and free to use.
+
+`examples/veins` contains information from NHS Digital, now part of NHS England, licensed under the
+current version of the [Open Government
+Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/). It is the file "2010/11
+Finalised varicose vein patient-level data" from [this
+page](https://www.data.gov.uk/dataset/684bc07b-ff17-4f3d-8560-a52f52216353/finalised_patient_reported_outcome_measures_proms_in_england),
+unchanged.

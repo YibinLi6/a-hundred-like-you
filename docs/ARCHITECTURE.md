@@ -16,13 +16,25 @@ the same commit.
       | tables       | [E07]           | [H03]          | [RRF:knee-kneel]
       v              v                 v                v
   9 desk origins   evidence desk    recovery desk    the visitor's hospital desk
-  249 hidden       own origin       own origin       (one of the 249, an agentic
+  256 hidden       own origin       own origin       (one of the 256, an agentic
   tables, files    agentic site     agentic site      site at its own address)
 ```
 
-**Data plane.** 249 hidden tables per question, served as plain files. No model is involved.
+**Data plane.** 256 hidden tables per question, served as plain files. No model is involved.
 **Agent plane.** The page's agents and the desks' agents. No personal data and no counts pass
 through it, only references.
+
+## Two words
+
+- An **agentic website** has a page, a manifest and an agent of its own. We have 259: the main site,
+  the evidence desk, the recovery desk, and one desk for each of 256 NHS trusts and independent
+  hospitals.
+- A **web address** is where they are served from (in code: an origin). We have 12: one each for the
+  main site, the evidence desk and the recovery desk, and one for each of nine regions. The desks of a
+  region share its web address, and each is a folder there, such as `/rrj/`.
+
+We never call the twelve "sites". The tools count what is really there: `npm run build` ends with
+"Built into dist/local: 259 agentic websites at 12 web addresses."
 
 ## Folders
 
@@ -55,14 +67,15 @@ The only dev dependency is `playwright-core`, which drives the installed Chrome.
 | desks: north-east, north-west, yorkshire, east-midlands, west-midlands, east, london, south-east, south-west | `http://localhost:8111` to `8119` |
 
 `npm run build` writes `dist/<env>/<site>/`, each a complete static site with a `_headers` file.
-`npm run serve` serves all twelve, honouring `_headers`.
+`npm run serve` serves all twelve web addresses, honouring `_headers`.
 
 ## Source data and facts
 
-- NHS England PROMs, hip and knee, final releases for 2022/23 and 2023/24, record level, Open
-  Government Licence v3. `tools/get-data.mjs` downloads the four CSVs and checks their SHA-256.
-- Rows used: first-time operations (`Revision Flag` 0), both years, every provider. That gives
-  **249 desks and 75,436 operations** (40,690 knee, 34,746 hip). `data/hospitals.json` has the name
+- NHS England PROMs, hip and knee, final releases for 2022/23, 2023/24 and 2024/25, record level,
+  Open Government Licence v3. `tools/sources.json` lists the six CSVs, and a further year is two more
+  entries there. `tools/get-data.mjs` downloads them and checks their SHA-256.
+- Rows used: first-time operations (`Revision Flag` 0), all three years, every provider. That gives
+  **256 desks and 121,124 operations** (65,271 knee, 55,853 hip). `data/hospitals.json` has the name
   and region of each code. B3W is a shortened code of Sulis Hospital Bath, as NHS England explains
   on the page of the 2023/24 release. NT3 is the code of a company, not of one hospital.
 - Field meanings come from the official PROMs data dictionary, version 3.4.
@@ -94,7 +107,8 @@ overall questions and six worries for each joint.
 desk codes whose answers to this question are not used, because something went wrong when they were
 recorded. At one group of hospitals, for example, best and worst are swapped for the knee giving way.
 `research/results/quality.json` shows why for each. `note`, where there is one, is a sentence that
-always goes with the figure of that question.
+always goes with the figure of that question. At the top of the catalogue, `noAnswer` (optional) lists
+what the files say when somebody gave no answer.
 
 Ids: `<joint>-` plus
 
@@ -114,9 +128,10 @@ Traits and their bins, always in this order, `?` meaning not answered:
 | `sex` | woman man ? | as recorded |
 | `long` | yes no ? | joint a problem for six years or more |
 
-The order of a question's traits is the order in which they matter, chosen on 2022/23 and tested
-on 2023/24 (`research/`). Wording is our own. The official wording of the Oxford scores and
-EQ-5D belongs to its owners and is not reproduced.
+The order of a question's traits is the order in which they matter. It was chosen on 2022/23, tested
+on 2023/24, and tested again on 2024/25 before anybody had looked at that year
+(`research/unseen-year.md`). Wording is our own. The official wording of the Oxford scores and EQ-5D
+belongs to its owners and is not reproduced.
 
 ## Hidden tables
 
@@ -145,6 +160,9 @@ Hashes form a chain. `epoch.json` pins every bundle, every `region.json` and the
 `region.json` pins each `desk.json`. `desk.json` pins the desk's tables and `own.json`, and is
 signed with the desk's key. The page checks whatever it fetches against that chain. A region that
 is missing, late or changed is left out and named, and the others still answer.
+
+`epoch.json` can have a `source`, too: the address of the public repository. *Check our work* shows its
+links to the code once it is there.
 
 **What a desk says on its own** (`own.json`): nothing, unless it asks for that with `--own-figures`,
 as our build does. Then, for each question that at least 30 people answered: the whole hospital's
@@ -193,6 +211,10 @@ The guard strikes any share or statistic the model wrote itself ("15%", "2 in 10
 own site by reference and checked, so what a visitor reads is the desk's text, not a retelling.
 All model text is set as text, never as HTML.
 
+The guard reads what is about to be shown, not what the agents write to each other. A helper, such as
+the goal finder, can tell the guide something that is wrong. If the guide repeats it with a share or a
+number of people, the guard strikes that. If it repeats it without one, the guard lets it pass.
+
 ## Agents and tools
 
 Runtime: the official one, unmodified, used through `Engine` with our own page around it.
@@ -205,13 +227,17 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 | `goal_finder` | `website_propose_goals` |
 | `sheet_writer` | `website_look`, `website_write_sheet` |
 
-| Page action | Effect | Input | Result (never a count) |
+| Page action | Effect | Input | Result (only the last one holds a count) |
 | --- | --- | --- | --- |
 | `look` | read | none | scene, joint, goals and their state, questions still to tap, cards shown, hospital chosen or not, sheet state |
 | `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]` | which were accepted, which refused and why (quote not found, unknown question) |
 | `show_answer` | write | `question`, `group`: `like_me` or `everyone` | shown, with the references to use; or which taps are still missing |
 | `write_sheet` | write | `language`, `questions: [{ask, ask_en, source, goal?}]` | which were accepted, which refused (unknown source) |
-| `count_people_like` | read, bridge, any site | `question`, traits | the answer in words, people, range, source and link, for other sites' agents |
+| `count_people_like` | read, bridge, any site | `request`: the whole question in plain words | `reply`, in finished sentences: the figure, its group and range, what was not known, limits, source and link. Its core also goes past all models, as the private value `a_hundred_like_you` |
+
+**Network `people_like`**, for the agents of other sites. It is a single agent of the same name with one
+tool, `website_count_people_like`, and runs on the caller's model. `docs/ASK-US.md` is for the sites
+that call it. The page itself runs `hundred`.
 
 Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evidence`), `recovery`
 (front man `recovery_desk`, bridge read `first_weeks`), and on every hospital desk `desk` (front
