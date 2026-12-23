@@ -6,8 +6,8 @@
 // --relay gives the main site our free AI allowance on this computer: see worker/dev.mjs.
 //
 // What is missing or can't be built is named and left out, and the rest is still built.
-// With --strict that ends with an error, and so does a link to a file that nobody has made. That is
-// what you want before putting anything online.
+// With --strict that ends with an error, and so does a link to a file that nobody has made. It also
+// looks at every table once more. That is what you want before putting anything online.
 
 import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -157,6 +157,7 @@ async function main() {
   const { values } = parseArgs({ options: { env: { type: "string", default: "local" }, strict: { type: "boolean", default: false }, relay: { type: "string" } } });
   const origins = originsOf(values.env);
   if (values.relay) origins.relay = values.relay;
+  if (values.strict) await buildDesks({ strict: true });
   const { built, problems } = await build({ env: values.env, origins, strict: values.strict });
   problems.push(...await unknownSites());
   console.log(built.join("\n"));

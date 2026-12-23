@@ -1,7 +1,7 @@
 // Three made-up eye clinics from kit/example, each in a folder of its own, and the kit's command
 // line to run on them, the way a person would.
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -40,6 +40,14 @@ export class Clinics {
   #node(script, ...args) {
     const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, script), ...args], { cwd: this.home, encoding: "utf8" });
     return { status, out: stdout, problem: stderr };
+  }
+
+  /** Starts a command and does not wait. The promise is for its exit status and what it complained about. */
+  start(...args) {
+    const child = spawn(process.execPath, [path.join(KIT, "desk.mjs"), ...args], { cwd: this.home, stdio: ["ignore", "ignore", "pipe"] });
+    let problem = "";
+    child.stderr.setEncoding("utf8").on("data", (text) => { problem += text; });
+    return new Promise((resolve) => child.on("close", (status) => resolve({ status, problem })));
   }
 
   /** Runs a command that has to work. */

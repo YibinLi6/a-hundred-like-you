@@ -35,6 +35,9 @@ export function nameFrom(text, whose) {
   throw new PlainError(`${shown(text)} can't be the name of ${whose}. Use between 1 and ${LONGEST_NAME} signs that people can see.`);
 }
 
+/** A number of things, such as "1 table" or "3 tables". */
+export const howMany = (number, thing) => `${number} ${thing}${number === 1 ? "" : "s"}`;
+
 const byNumber = (sign) => `\\u{${sign.codePointAt(0).toString(16)}}`;
 
 /** A line for a terminal. A control sign in it could wipe out other lines, or make up new ones. */

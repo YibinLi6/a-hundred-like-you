@@ -8,12 +8,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { unknownAnswers } from "../../kit/lib/unknown.js";
-import { catalogueFrom } from "../../sites/main/kit/js/own/catalogue.js";
-import { columnsOf } from "../../sites/main/kit/js/own/columns.js";
-import { jsonText } from "../../sites/main/kit/js/kit.js";
-import { OwnDesk } from "../../sites/main/kit/js/own/desk.js";
-import { tableOf } from "../../sites/main/kit/js/own/table.js";
-import { textOf } from "../../sites/main/kit/js/own/text.js";
+import { catalogueFrom } from "../../sites/main/kit/js/your-file/catalogue.js";
+import { answersAfter, columnsOf } from "../../sites/main/kit/js/your-file/columns.js";
+import { answerFrom, jsonText, layoutOf, rowsToCount, tally } from "../../sites/main/kit/js/kit.js";
+import { YourDesk } from "../../sites/main/kit/js/your-file/desk.js";
+import { tableOf } from "../../sites/main/kit/js/your-file/table.js";
+import { textOf } from "../../sites/main/kit/js/your-file/text.js";
 import { rangeFor, worth } from "../../sites/main/kit/js/noise/range.js";
 import { openPractice } from "../../sites/main/kit/js/three/practice.js";
 import { messyFile } from "./make-messy.mjs";
@@ -53,6 +53,46 @@ test("a catalogue holds what the visitor chose, and a score has no gaps in it", 
   assert.deepEqual(pain.questions[0].traits, []);
 });
 
+/** A file as text, from its columns: { "Pain after": [0, 3, 1], ... }. */
+const fileOf = (columns) => [Object.keys(columns), ...Object.values(columns)[0].map((_, row) => Object.values(columns).map((values) => values[row]))].map((line) => line.join(",")).join("\n");
+
+/** How many people have an answer that counts at a clinic with this file, and how many answered. */
+function countAt(catalogue, file) {
+  const [question] = catalogue.questions, { headings, rows } = tableOf(file);
+  const sheet = { name: "other.csv", columns: new Map(headings.map((name, i) => [name, i])), rows };
+  const { can, people } = answerFrom(layoutOf(catalogue, question), tally(catalogue, question, [rowsToCount(catalogue, sheet, "OTHER")])).everyone;
+  return { can, people };
+}
+
+test("a number that nobody has here counts if the numbers on both sides of it do", () => {
+  const catalogueOf = (numbers, chosen) => {
+    const [, after] = columnsOf(tableOf(fileOf({ "No.": numbers.map((_, i) => i % 2), Score: numbers })));
+    return catalogueFrom({ after, before: null, counted: after.values.map(({ text }) => text).filter((text) => chosen(Number(text))), others: [] });
+  };
+  const counted = (...given) => catalogueOf(...given).questions[0].counted.map(Number);
+  assert.deepEqual(counted([0, 1, 2, 4, 5, 8], (number) => number >= 4), [4, 5, 6, 7, 8], "3 lies between one that counts and one that doesn't");
+  assert.deepEqual(counted([0, 1, 2, 4, 5, 8], (number) => number === 0 || number === 5), [0, 5], "the others are on show, and nobody chose them");
+
+  // Another clinic has every number from 10 to 40, and this one lacks a few on either side of 25.
+  const all = Array.from({ length: 31 }, (_, i) => 10 + i), here = all.filter((number) => ![13, 14, 24, 27, 38].includes(number));
+  const others = fileOf({ "No.": all, Score: all });
+  assert.deepEqual(countAt(catalogueOf(here, (number) => number >= 25), others), { can: 16, people: 31 }, "25 or more");
+  assert.deepEqual(countAt(catalogueOf(here, (number) => number <= 25), others), { can: 16, people: 31 }, "25 or less");
+});
+
+test("an answer that people only gave before is one that can be chosen", () => {
+  const read = (columns) => columnsOf(tableOf(fileOf(columns)));
+  const [pain, after] = read({ Before: [10, 9, 7, 8, 9], After: [7, 3, 2, 3, 5] });
+  assert.deepEqual(answersAfter({ after, before: pain }).map(({ text, people }) => [Number(text), people]), [[2, 1], [3, 2], [5, 1], [7, 1], [8, 0], [9, 0], [10, 0]]);
+  const { levels, counted } = catalogueFrom({ after, before: pain, counted: ["7", "8", "9", "10"], others: [] }).questions[0];
+  assert.deepEqual([levels, counted], [["2", "3", "4", "5", "6", "7", "8", "9", "10"], ["7", "8", "9", "10"]]);
+
+  const [help, coat] = read({ Before: ["alone", "with help", "with help"], After: ["alone", "alone", "not at all"] });
+  assert.deepEqual(answersAfter({ after: coat, before: help }).map(({ text }) => text), ["alone", "not at all", "with help"]);
+  const [age] = read({ Age: [61, 62, 63], After: ["alone", "alone", "not at all"] });
+  for (const before of [null, age]) assert.equal(answersAfter({ after: coat, before }), coat.values, "another question has other answers");
+});
+
 test("a table that would be too large is refused in the page's words", () => {
   const wide = { name: "Wide", kind: "answers", areNumbers: false, values: Array.from({ length: 200 }, (_, i) => ({ text: `answer ${i}`, people: 1 })), groups: null };
   assert.throws(() => catalogueFrom({ after: wide, before: null, counted: ["answer 1"], others: [{ ...wide, name: "Other" }] }), /table of 40,200 squares, and the kit stops at 20,000/);
@@ -73,14 +113,14 @@ test("a word that means no answer on the page means that to the kit, too", () =>
 });
 
 test("the name can change while the page is still counting", async () => {
-  const own = await OwnDesk.open("A clinic"), counting = own.count(coat(), table);
+  const own = await YourDesk.open("A clinic"), counting = own.count(coat(), table);
   own.rename("Another clinic");
   assert.ok((await counting).everyone.people > 0);
   assert.equal(JSON.parse(own.files().private).code, "ANOTHER-CLINIC");
 });
 
 test("a clinic without a usable name still gets a code", async () => {
-  const desk = await OwnDesk.open("");
+  const desk = await YourDesk.open("");
   assert.deepEqual([desk.code, desk.name], ["MY-CLINIC", "My clinic"]);
   for (const [name, code] of [["St. Anna, Füße", "ST-ANNA-FUSSE"], ["Клиника", "MY-CLINIC"], ["practice 1", "MY-CLINIC"], ["PRACTICE-1", "MY-CLINIC"], ["Bundles", "MY-CLINIC"], ["Zoë's eye clinic for the whole of the north", "ZOE-S-EYE-CLINIC-FOR-THE"]]) {
     desk.rename(name);
@@ -106,7 +146,7 @@ const shapeOf = (value) => (value === null || typeof value !== "object" ? `${typ
 
 test("the page's key files have the same form as those of the real command", async () => {
   desk("keys", "--code", "MY-CLINIC", "--name", "My clinic", "--out", "real");
-  const own = await OwnDesk.open("My clinic"), files = own.files();
+  const own = await YourDesk.open("My clinic"), files = own.files();
   for (const kind of ["private", "public"]) {
     const real = readFileSync(path.join(home, "real", `desk.${kind}.json`), "utf8");
     assert.deepEqual(shapeOf(JSON.parse(files[kind])), shapeOf(JSON.parse(real)), kind);
@@ -115,7 +155,7 @@ test("the page's key files have the same form as those of the real command", asy
 });
 
 test("with the page's files a clinic goes all the way through the real commands", async () => {
-  const catalogue = coat(), own = await OwnDesk.open("Shoulder clinic"), files = own.files();
+  const catalogue = coat(), own = await YourDesk.open("Shoulder clinic"), files = own.files();
   const { everyone } = await own.count(catalogue, table);
   const write = (name, text) => writeFileSync(path.join(home, name), text);
   mkdirSync(path.join(home, "own"));

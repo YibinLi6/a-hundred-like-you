@@ -44,8 +44,12 @@ async function open(answer) {
 }
 
 async function* joined(first, rest) {
-  yield first;
-  if (!first.done) yield* rest;
+  try {
+    yield first;
+    if (!first.done) yield* rest;
+  } finally {
+    await rest.return(); // a visitor may leave before anybody has asked for the rest
+  }
 }
 
 export async function respond(answer, { model, stream, status: known }) {
@@ -108,9 +112,8 @@ function streamed(events, model, status) {
       controller.enqueue(encoder.encode(out));
       if (last) controller.close();
     },
-    cancel() {
-      events.return?.();
-    },
+    // The visitor has left, so the model need not go on.
+    cancel: () => events.return(),
   });
   return new Response(body, {
     headers: { ...statusHeaders(status), "Content-Type": "text/event-stream; charset=utf-8" },

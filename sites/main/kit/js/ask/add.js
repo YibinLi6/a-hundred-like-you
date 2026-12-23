@@ -1,4 +1,4 @@
-// The addresses that other sites can add to their agents, ready to copy.
+// What other sites can add to their agents, ready to copy: our addresses, and what to tell an agent.
 
 import { el, fill } from "../../../ui/dom.js";
 

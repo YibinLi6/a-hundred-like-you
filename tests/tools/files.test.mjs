@@ -45,7 +45,8 @@ test("a lock that nobody holds any more is taken over", async () => {
   }
 });
 
-test("a lock that was made this moment is still empty, and is left alone", async () => {
+test("a lock that was made this moment is still empty, and is left alone", async (t) => {
+  const { mock } = t.mock.method(console, "log", () => {});
   const lock = lockCalled("new");
   writeFileSync(lock, "");
   let isMine = false;
@@ -55,6 +56,8 @@ test("a lock that was made this moment is still empty, and is left alone", async
   writeFileSync(lock, String(process.ppid)); // by now the other process has written its number
   await wait(700);
   assert.equal(isMine, false);
+  // The number may belong to another program by now. Then somebody has to help, and is told how.
+  assert.deepEqual(mock.calls.map(({ arguments: [line] }) => line), [`Waiting for another build (process ${process.ppid}) to finish. If there is none, delete ${lock}`]);
   assert.equal(readFileSync(lock, "utf8"), String(process.ppid));
   rmSync(lock);
   await mine;

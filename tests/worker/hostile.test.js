@@ -79,6 +79,10 @@ test("a key anywhere in the body is refused", async () => {
     ask("hi", { messages: [SYSTEM, call(`{"k":"\\u0073${key.slice(1)}"}`)] }),
     // Split by characters nobody can see.
     ask(`${key.slice(0, 2)}\u200b${key.slice(2)}`),
+    // At the start of a line. As the request is written, there is the n of "\n" in front of it.
+    ask(`This is my key:\n${key}`),
+    // In a field that is there twice. Whoever reads the request gets only the second one.
+    JSON.stringify(ask("hi")).replace('"content":"hi"', `"content":"${key}","content":"hi"`),
     // In a body that is not JSON at all.
     `{"messages": ${key}`,
   ];
@@ -89,6 +93,22 @@ test("ordinary words are not taken for keys", () => {
   for (const text of ["I find the risk-assessment-questionnaire-long hard", "a task-based-physiotherapy-programme",
     "Ask the desk-at-your-hospital-about-this", "[RRJ:knee-kneel] [count:knee-kneel]", "I am the bearer of bad news",
     "call_5f0c2b9e1d7a4c3f8e6b2a1d"]) assert.equal(findsKey(text), false, text);
+});
+
+test("a signed token is found wherever it stands, and what only begins like one is not", () => {
+  const token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abc";
+  for (const text of [token, `my key is ${token}`, `key-${token}`, `a_${token}`, `"${token}"`, `${token} ${token}`, `eyJ.eyJ.${token}`, `eyJhbGciOiJI-${token}`]) assert.ok(findsKey(text), text);
+  for (const text of [`x${token}`, `9${token}`, token.replace(".eyJ", ".eyj"), token.slice(0, 40), "eyJshort.eyJhbGciOiJIUzI1NiJ9.", "eyJhbGciOiJIUzI1NiJ9.eyJshort.", "eyJhbGciOiJIUzI1NiJ9 .eyJzdWIiOiIxMjM0NTY3ODkwIn0."]) assert.ok(!findsKey(text), text);
+});
+
+test("a text that is made to be slow takes no longer than any other", () => {
+  // The Worker gets 10 ms for a request. The first of these once took over 3 seconds.
+  for (const piece of ["-eyJ", "eyJ.", "-eyJabcdefghij.", ".eyJabcdefghij", "eyJabcdefghij.eyJabc-", "-sk-", "AIza-", "AQ.", "ghp_", "Bearer ", "Bearer/", "bearer a.", "\\u0065yJ-"]) {
+    const text = piece.repeat(Math.ceil(65_536 / piece.length)), begun = performance.now();
+    findsKey(text);
+    const took = performance.now() - begun;
+    assert.ok(took < 500, `${text.length} characters of ${piece}: ${Math.round(took)} ms`);
+  }
 });
 
 test("only our pages", async () => {

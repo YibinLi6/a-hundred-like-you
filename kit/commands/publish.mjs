@@ -10,9 +10,9 @@ import { ownFigures } from "../lib/own.js";
 import { PlainError } from "../lib/plain-error.js";
 import { editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
 import { tally } from "../lib/tally.js";
-import { cleanName } from "../lib/text.js";
+import { cleanName, howMany } from "../lib/text.js";
 import { aboutFiles, readAnswers, refuseUnknown } from "./answers.mjs";
-import { isInside, jsonBytes, readKitFile, readRoster, readText, writeWhole } from "./files.mjs";
+import { alone, isInside, jsonBytes, readKitFile, readRoster, readText, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
 
 export const HELP = `Turns a desk's answers into hidden tables, ready to upload. Run it at the desk.
@@ -29,7 +29,8 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
   --site            the folder of the region's site. The desk gets a folder of its own inside.
   --list            the list number, once all desks have told each other that they have the same one.
                     Leave it out for a first look at the counts, the list and its number.
-  --accept-unknown  go on when more than 5 of 100 answers in a column are not in the catalogue
+  --accept-unknown  go on when more than 5 of 100 answers in a column are not in the catalogue, or
+                    when none of a file's rows is one to count
   --statement       one or two sentences on who runs this desk and where the answers come from
   --own-figures     also give this desk's own share for each question, for everybody to read. README.md
                     says what can be worked out from it. Leave it out if the answers are not public.`;
@@ -46,8 +47,7 @@ export async function run(args) {
     statement: {},
     "own-figures": { type: "boolean", default: false },
   });
-  const secret = await readKitFile(values.private, "The private key file");
-  await checkSecret(secret, values.private);
+  const secret = await readSecret(values.private);
   const roster = await readRoster(values.roster);
   const catalogue = parseCatalogue(await readText(values.catalogue, "The catalogue"));
   const folder = path.join(values.site, folderOf(secret.code));
@@ -61,7 +61,7 @@ export async function run(args) {
 
   // Up to here nothing was written. The first thing is a note of what is about to be published.
   const edition = await editionOf(roster);
-  await noteEdition(values.private, secret, edition, counts);
+  await claimEdition(values.private, edition, counts);
 
   const tables = await hideAll(catalogue, counts, secret, roster, edition);
   const hashes = {};
@@ -93,6 +93,12 @@ export async function run(args) {
   });
 
   console.log(aboutFolder({ roster, counts, figures, folder, privateFile: values.private }));
+}
+
+async function readSecret(file) {
+  const secret = await readKitFile(file, "The private key file");
+  await checkSecret(secret, file);
+  return secret;
 }
 
 /** Everything that must fit before a single number leaves the desk. */
@@ -160,16 +166,19 @@ function countAll(catalogue, sheets, code) {
  * other answers, another catalogue, or another list of desks (the roster's hash covers both).
  *
  * The note is on the disk before the first table is written, in case the computer stops in between.
+ * Another run may have written one while this one was counting, so the file is read again here.
  */
-async function noteEdition(privateFile, secret, { epoch, roster }, counts) {
+async function claimEdition(privateFile, { epoch, roster }, counts) {
   const published = await sha256(compactJson({ roster, counts: [...counts].map(([id, table]) => [id, [...table]]) }));
-  const before = secret.published[epoch];
-  if (before === published) return;
-  if (before) {
-    throw new PlainError(`${secret.name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. Ask for a new roster, which starts a new edition, and have every desk publish again.`);
-  }
-  secret.published[epoch] = published;
-  await writeWhole(privateFile, jsonBytes(secret), { mode: 0o600, flush: true });
+  await alone(`${privateFile}.lock`, async () => {
+    const secret = await readSecret(privateFile), before = secret.published[epoch];
+    if (before === published) return;
+    if (before) {
+      throw new PlainError(`${secret.name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. Ask for a new roster, which starts a new edition, and have every desk publish again.`);
+    }
+    secret.published[epoch] = published;
+    await writeWhole(privateFile, jsonBytes(secret), { mode: 0o600, flush: true });
+  });
 }
 
 async function hideAll(catalogue, counts, secret, roster, edition) {
@@ -231,7 +240,7 @@ ${lines.join("\n")}${tooLarge}
 const aboutFolder = ({ roster, counts, figures, folder, privateFile }) => `Written to ${folder}, all of it safe to publish:
   desk.json  who this desk is and what it published, signed
   own.json   ${figures ? "the desk's own shares, rounded, for questions that at least 30 people answered" : "says that this desk gives no figures of its own"}
-  tables/    ${counts.size} hidden tables${roster.noise ? ", with this desk's part of the noise" : ""}
+  tables/    ${howMany(counts.size, "hidden table")}${roster.noise ? ", with this desk's part of the noise" : ""}
 
 Keep your private key file until the region has been packed and checked. Then delete it, so that
 nobody can ever uncover these tables with it. The next edition gets new keys. The file is

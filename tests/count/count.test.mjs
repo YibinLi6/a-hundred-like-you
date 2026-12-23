@@ -47,6 +47,22 @@ test("known answers come out exactly", { skip }, async () => {
   }
 });
 
+test("every question with the answer before lists its answers from worst to best, as change() needs it", async () => {
+  const best = {
+    "No, not at all": "Yes, easily", "No, I can't": "Yes, no trouble at all", "I can't, the pain is severe at once": "More than 30 minutes, or no pain",
+    "Severe": "No pain", "Every night": "No nights", "Every day": "No days", "It's unbearable": "Not at all", "Completely": "Not at all", "All the time": "Rarely or never",
+  };
+  const { questions, traits } = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
+  const both = questions.filter((question) => question.traits.includes("now"));
+  assert.ok(both.length >= 23);
+  for (const { id, levels, counted, answers } of both) {
+    assert.deepEqual(levels, ["0", "1", "2", "3", "4"], id);
+    assert.deepEqual(traits.now.bins, [...levels, "?"]);
+    assert.deepEqual(counted, levels.slice(-counted.length), `${id}: the headline counts the better end`);
+    assert.equal(answers.at(-1), best[answers[0]], id);
+  }
+});
+
 test("a trait that was skipped is left out, and the next one still counts", { skip }, async () => {
   const count = await open();
   await count.table(KNEEL);
@@ -190,8 +206,10 @@ test("mistakes in a call are named", { skip }, async () => {
   const count = await open();
   await assert.rejects(count.table("knee-dance"), /The catalogue has no question "knee-dance"/);
   assert.throws(() => count.answer(KNEEL, {}), /Call table\("knee-kneel"\)/);
+  assert.throws(() => count.change(KNEEL, {}), /Call table\("knee-kneel"\)/);
   await count.table(KNEEL);
   assert.throws(() => count.answer(KNEEL, { sex: "robot" }), /"robot" is not an answer for "sex"/);
+  assert.throws(() => count.change(KNEEL, { sex: "robot" }), /"robot" is not an answer for "sex"/);
   assert.throws(() => count.spread(KNEEL, "long"), /has no trait "long"/);
 });
 

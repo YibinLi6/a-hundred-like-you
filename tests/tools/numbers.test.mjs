@@ -69,7 +69,7 @@ test("a number on a card has to stand in the part of the sources about that card
 
 test("every statistic in our public texts can be accounted for", async () => {
   const texts = (await publicTexts()).map((file) => file.replaceAll("\\", "/"));
-  assert.ok(["kit/README.md", "shared/count/say.js", "sites/evidence/cards.json"].every((name) => texts.some((file) => file.endsWith(`/${name}`))));
+  assert.ok(["kit/README.md", "docs/ASK-US.md", "shared/count/say.js", "sites/evidence/cards.json"].every((name) => texts.some((file) => file.endsWith(`/${name}`))));
   const strays = await straysIn(texts);
   assert.equal(strays.length, 0, `\n${strays.join("\n")}\n${WHAT_TO_DO}`);
 });

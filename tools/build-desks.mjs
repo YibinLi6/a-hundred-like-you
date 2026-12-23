@@ -15,7 +15,9 @@ import { execFile } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { availableParallelism } from "node:os";
+import { folderReader } from "../kit/commands/places.mjs";
 import { catalogueHash, parseCatalogue } from "../kit/lib/catalogue.js";
+import { checkRegion } from "../kit/lib/check.js";
 import { inParallel } from "../kit/lib/parallel.js";
 import { listNumber, rosterHash } from "../kit/lib/region.js";
 import { alone, exists, folderHash, inRoot, isStarted, readJson, sha256, writeJson } from "./files.mjs";
@@ -28,12 +30,13 @@ const AT_ONCE = Math.max(2, Math.min(12, availableParallelism() - 2));
 const PERMISSION = process.allowedNodeEnvironmentFlags.has("--permission") ? "--permission" : "--experimental-permission";
 const STATEMENT = "This desk was built from records NHS England publishes. The hospital does not run it and has not checked it.";
 
-const homeOf = (code) => inRoot(".private", "desks", code);
-const privateFileOf = (code) => path.join(homeOf(code), "desk.private.json");
-const agreementOf = (region) => inRoot(".private", "regions", region);
+const privateFileOf = ({ home }) => path.join(home, "desk.private.json");
 
-/** Builds what is not up to date yet, and returns the folder with the nine regions. */
-export async function buildDesks({ out = inRoot("dist", "desks") } = {}) {
+/**
+ * Builds what is not up to date yet, and returns the folder with the nine regions. With `strict` it
+ * also looks at every table of those that are, the way a stranger can.
+ */
+export async function buildDesks({ out = inRoot("dist", "desks"), strict = false } = {}) {
   return alone(inRoot(".private", "build-desks.lock"), async () => {
     const catalogue = parseCatalogue(await readFile(CATALOGUE, "utf8"));
     const desks = await readJson(inRoot("data", "desks.json"));
@@ -42,8 +45,8 @@ export async function buildDesks({ out = inRoot("dist", "desks") } = {}) {
     const answers = await splitAnswers(files, desks, catalogue);
     const kit = await folderHash(path.join(KIT, "lib")) + await folderHash(path.join(KIT, "commands"));
     for (const region of REGIONS) {
-      const members = desks.filter((desk) => desk.region === region.id).map((desk) => ({ ...desk, answers: answers.get(desk.code) }));
-      await buildRegion({ region, edition, desks: members, catalogue, kit, site: path.join(out, region.id) });
+      const members = desks.filter((desk) => desk.region === region.id).map((desk) => ({ ...desk, home: inRoot(".private", "desks", desk.code), answers: answers.get(desk.code) }));
+      await buildRegion({ region, edition, desks: members, catalogueFile: CATALOGUE, kit, agreement: inRoot(".private", "regions", region.id), site: path.join(out, region.id), strict });
     }
     return out;
   });
@@ -65,68 +68,91 @@ async function splitAnswers(files, desks, catalogue) {
   return answers;
 }
 
-async function buildRegion({ region, edition, desks, catalogue, kit, site }) {
+/**
+ * Builds one region.
+ *
+ * :param desks: { code, name, home, answers } for each. `home` is the folder that stands for the
+ *   desk's own computer
+ * :param kit: a hash of the kit. Another one may write other files
+ * :param agreement: the folder for the list of desks
+ * :param site: the folder of the region's site
+ */
+export async function buildRegion({ region, edition, desks, catalogueFile, kit, agreement, site, strict = false }) {
   await inParallel(desks, AT_ONCE, putAnswers);
 
   // Everything the region's tables depend on. A new edition starts only when some of it changes.
+  const catalogue = parseCatalogue(await readFile(catalogueFile, "utf8"));
   const content = sha256(JSON.stringify([await catalogueHash(catalogue), desks.map(({ code, name, answers }) => [code, name, answers.map(({ text }) => sha256(text))])]));
-  const agreement = agreementOf(region.id);
   const roster = path.join(agreement, "roster.json");
   const agreedFor = await readFile(path.join(agreement, "made-for.txt"), "utf8").catch(() => null);
-  const haveKeys = (await Promise.all(desks.map(({ code }) => exists(privateFileOf(code))))).every(Boolean);
-  if (agreedFor !== content || !haveKeys) {
+  const haveKeys = (await Promise.all(desks.map((desk) => exists(privateFileOf(desk))))).every(Boolean);
+  const isNew = agreedFor !== content || !haveKeys;
+  if (isNew) {
     await rm(agreement, { recursive: true, force: true }); // if this stops halfway, the next build starts here again
     await inParallel(desks, AT_ONCE, makeKeys);
-    const sharedFiles = desks.map(({ code }) => path.join(homeOf(code), "desk.public.json"));
+    const sharedFiles = desks.map(({ home }) => path.join(home, "desk.public.json"));
     await mkdir(agreement, { recursive: true });
-    await runKit(["roster", "--region", region.id, "--name", region.name, "--catalogue", CATALOGUE, "--out", roster,
-      "--edition", edition, ...sharedFiles], { reads: sharedFiles, writes: [agreement] });
+    await runKit(["roster", "--region", region.id, "--name", region.name, "--catalogue", catalogueFile, "--out", roster,
+      "--edition", edition, ...sharedFiles], { reads: [catalogueFile, ...sharedFiles], writes: [agreement] });
     await writeFile(path.join(agreement, "made-for.txt"), content);
   }
 
   const stamp = { roster: await rosterHash(await readJson(roster)), kit };
   const stampFile = `${site}.stamp.json`;
   const built = await readJson(stampFile).catch(() => ({}));
-  if (built.roster === stamp.roster && built.kit === stamp.kit) {
-    console.log(`${region.name}: ${desks.length} desks, up to date`);
-    return;
+  // region.json is written last. A build that was stopped halfway doesn't have it.
+  if (built.roster === stamp.roster && built.kit === stamp.kit && await exists(path.join(site, "region.json"))) {
+    if (!strict || await isSound(site)) {
+      console.log(`${region.name}: ${desks.length} desks, up to date`);
+      return;
+    }
+    console.log(`${region.name}: the files are not as they were built, so they are built again`);
   }
   await rm(site, { recursive: true, force: true });
   // The hospitals would compare this number among themselves. Here there is only one of us.
   const list = await listNumber(await readJson(roster));
-  await inParallel(desks, AT_ONCE, (desk) => publish(desk, { roster, list, site }));
-  await runKit(["bundle", "--roster", roster, "--catalogue", CATALOGUE, "--site", site], { reads: [roster], writes: [site] });
+  const failures = await inParallel(desks, AT_ONCE, (desk) => publish(desk, { roster, list, site, catalogueFile }).then(() => null, (error) => error));
+  const failure = failures.find(Boolean);
+  if (failure) {
+    if (isNew) throw failure;
+    // Another kit may count in another way. Then the desks refuse to publish under an edition that they have used, as they should.
+    console.log(`${region.name}: the desks can't publish under their old edition any more, so a new edition starts`);
+    await rm(agreement, { recursive: true });
+    return buildRegion({ region, edition, desks, catalogueFile, kit, agreement, site, strict });
+  }
+  await runKit(["bundle", "--roster", roster, "--catalogue", catalogueFile, "--site", site], { reads: [roster, catalogueFile], writes: [site] });
   await writeJson(stampFile, stamp);
   console.log(`${region.name}: ${desks.length} desks published, packed and checked`);
 }
 
+const isSound = async (site) => (await checkRegion(folderReader(site))).findings.every(({ ok }) => ok);
+
 /** The desk's folder with its answers. */
-async function putAnswers({ code, answers }) {
-  await mkdir(homeOf(code), { recursive: true });
-  await Promise.all(answers.map((file) => writeFile(path.join(homeOf(code), file.name), file.text)));
+async function putAnswers({ home, answers }) {
+  await mkdir(home, { recursive: true });
+  await Promise.all(answers.map((file) => writeFile(path.join(home, file.name), file.text)));
 }
 
 /** New keys for a desk. The old ones go, because they belong to an old edition. */
-async function makeKeys({ code, name }) {
-  await rm(privateFileOf(code), { force: true });
-  await runKit(["keys", "--code", code, "--name", name, "--out", homeOf(code)], { writes: [homeOf(code)] });
+async function makeKeys({ code, name, home }) {
+  await rm(privateFileOf({ home }), { force: true });
+  await runKit(["keys", "--code", code, "--name", name, "--out", home], { writes: [home] });
 }
 
-async function publish({ code, answers }, { roster, list, site }) {
-  const home = homeOf(code);
+async function publish({ code, home, answers }, { roster, list, site, catalogueFile }) {
   const folder = path.join(site, code.toLowerCase());
   await mkdir(folder, { recursive: true });
   // Every desk gives its own figures, because these records are public.
-  await runKit(["publish", "--private", privateFileOf(code), "--roster", roster, "--catalogue", CATALOGUE, "--site", site,
+  await runKit(["publish", "--private", privateFileOf({ home }), "--roster", roster, "--catalogue", catalogueFile, "--site", site,
     "--list", list, "--own-figures", "--statement", STATEMENT, ...answers.flatMap(({ joint, name }) => ["--answers", `${joint}=${path.join(home, name)}`])],
-  { reads: [roster], writes: [home, folder] });
+  { reads: [roster, catalogueFile], writes: [home, folder] });
 }
 
 /** Runs one command of the kit in its own process. It can touch only the given files and folders. */
-function runKit(args, { reads = [], writes }) {
+export function runKit(args, { reads = [], writes }) {
   const flags = [
     PERMISSION,
-    ...[KIT, CATALOGUE, ...reads, ...writes].map((place) => `--allow-fs-read=${place}`),
+    ...[KIT, ...reads, ...writes].map((place) => `--allow-fs-read=${place}`),
     ...writes.map((place) => `--allow-fs-write=${place}`),
   ];
   return new Promise((resolve, reject) => {

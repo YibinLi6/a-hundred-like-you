@@ -1,7 +1,7 @@
 // The dark side of "Your own file": what was found in it, and what the visitor wants to count.
 
 import { el, fill, list, number } from "../../../ui/dom.js";
-import { problemWith } from "./columns.js";
+import { answersAfter, areWhole, problemWith } from "./columns.js";
 
 const NOTHING = "";
 
@@ -34,10 +34,12 @@ export class Choices {
 
   /** What to count, or null as long as something is missing. */
   get value() {
-    const { after, before, others, counted } = this.#value;
-    if (!after || problemWith(after) || counted.size === 0) return null;
-    const usable = (column) => column && !problemWith(column);
-    return { after, before: usable(before) ? before : null, others: [...new Set(others.filter(usable))].filter((column) => column !== after && column !== before), counted: [...counted] };
+    const usable = (column) => (column && !problemWith(column) ? column : null);
+    const after = usable(this.#value.after), before = usable(this.#value.before);
+    if (!after) return null;
+    const counted = answersAfter({ after, before }).map(({ text }) => text).filter((text) => this.#value.counted.has(text));
+    if (counted.length === 0) return null;
+    return { after, before, others: [...new Set(this.#value.others.filter(usable))].filter((column) => column !== after && column !== before), counted };
   }
 
   #row(question, ...controls) {
@@ -84,13 +86,13 @@ export class Choices {
   #explain() {
     const { after, before, others } = this.#value, { answers } = this.#parts;
     const problem = after && problemWith(after);
-    tell(this.#parts.after, problem, after && !problem ? peopleIn(after) : "");
+    tell(this.#parts.after, problem, after && !problem ? `${peopleIn(after)}${endsOf(answersAfter({ after, before }))}` : "");
     tell(this.#parts.before, before && problemWith(before), before ? sizesOf(before) : "");
     const wrong = others.find((column) => column && problemWith(column)), again = others.find((column) => column && (column === after || column === before));
     tell(this.#parts.others, wrong ? problemWith(wrong) : again && `"${again.name}" is already chosen above.`, others.filter(Boolean).map(sizesOf).filter(Boolean).join(" "));
     if (!after || problem) fill(answers, el("p", { class: "said" }, "First choose a column above."));
     else if (after.kind === "numbers") fill(answers, this.#threshold(after));
-    else fill(answers, after.values.map(({ text, people }) => el("button", { type: "button", "aria-pressed": String(this.#value.counted.has(text)), onclick: ({ currentTarget }) => this.#toggle(currentTarget, text) }, text, " ", el("span", {}, number(people)))));
+    else fill(answers, answersAfter({ after, before }).map(({ text, people }) => el("button", { type: "button", "aria-pressed": String(this.#value.counted.has(text)), onclick: ({ currentTarget }) => this.#toggle(currentTarget, text) }, text, " ", el("span", {}, number(people)))));
   }
 
   #toggle(button, text) {
@@ -125,5 +127,11 @@ function peopleIn({ people, blank, noAnswer }) {
   return `${number(people)} answered${blank > 0 ? `, ${number(blank)} did not` : ""}.${words}`;
 }
 
+/** Where a scale begins and ends can't be seen in one file: perhaps nobody here has the best or the worst of it. */
+function endsOf(values) {
+  const texts = values.map(({ text }) => text);
+  return areWhole(texts) ? ` The catalogue will have the numbers from ${texts[0]} to ${texts.at(-1)}. If the scale is longer, add the rest there.` : "";
+}
+
 /** A column of numbers is cut into groups, and the visitor should know where. */
-const sizesOf = (column) => (column.kind === "numbers" ? `"${column.name}" is cut into three groups: ${list(column.groups.map(({ name }) => name))}.` : "");
+const sizesOf = (column) => (column.kind === "numbers" ? `"${column.name}" is cut into groups: ${list(column.groups.map(({ name }) => name))}.` : "");

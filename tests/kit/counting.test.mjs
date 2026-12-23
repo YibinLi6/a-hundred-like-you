@@ -5,7 +5,7 @@ import { parseCatalogue } from "../../kit/lib/catalogue.js";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { cellAt, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { noiseShare } from "../../kit/lib/noise.js";
-import { ownFigures, peopleBehind } from "../../kit/lib/own.js";
+import { checkFigures, ownFigures, peopleBehind } from "../../kit/lib/own.js";
 import { rowsToCount, tally } from "../../kit/lib/tally.js";
 import { missingYes, unknownAnswers } from "../../kit/lib/unknown.js";
 
@@ -73,6 +73,12 @@ test("people land in the cell for their answers", () => {
   assert.deepEqual(levelsOf(layout, counts, { conditions: "2+" }), [1, 0, 1]);
 });
 
+test("a cell holds at most 32,767 people, and one more is an error instead of a wrong number", () => {
+  const crowd = (people) => tally(CATALOGUE, WALK, [sheet(...Array(people).fill("A,first,F,,,,no,yes"))]);
+  assert.equal(Math.max(...crowd(32_767)), 32_767);
+  assert.throws(() => crowd(32_768), /"walk" has more than 32767 people in one cell, which is more than the format can hold/);
+});
+
 test("only the rows the catalogue asks for are counted", () => {
   const mixed = sheet("A,first,F,,,,no,yes", "A,second,F,,,,no,yes");
   assert.equal(rowsToCount(CATALOGUE, mixed, "A").rows.length, 1);
@@ -126,7 +132,7 @@ test("with noise the likely range is wide enough", async () => {
   const layout = layoutOf(CATALOGUE, { ...WALK, traits: ["now"] });
   const rounds = 1500;
   const noise = 12;
-  const shares = await noiseShare(noise, 1, new Uint8Array(32).fill(3), { epoch: "test", catalogue: "test" }, "walk", layout.size * rounds);
+  const shares = await noiseShare(noise, 1, new Uint8Array(32).fill(3), { epoch: "test", roster: "test" }, "walk", layout.size * rounds);
   let state = 1;
   const random = () => { state = (state * 48_271) % 2_147_483_647; return state / 2_147_483_647; };
   let [inside, tooNarrow] = [0, 0];
@@ -180,6 +186,24 @@ test("the answer narrows step by step, and skips what was not said", () => {
   assert.throws(() => answerFrom(layout, counts, { sex: "F" }), /"F" is not an answer for "sex". It can be woman, man, or left out/);
 });
 
+test("a group is shown from 30 people on, and the answer starts with it from 100 people on", () => {
+  const question = { ...WALK, traits: ["now"] }, layout = layoutOf(CATALOGUE, question);
+  const people = (number, others = 0) => { // `others` didn't say how it was before
+    const counts = new Array(layout.size).fill(0);
+    counts[cellAt(layout, [0], 2)] = number;
+    counts[cellAt(layout, [3], 2)] = others;
+    return counts;
+  };
+  const answers = [29, 30, 99, 100].map((number) => answerFrom(layout, people(number), { now: "no" }));
+  assert.deepEqual(answers.map(({ steps, chosen }) => [steps.length, chosen]), [[0, "everyone"], [1, "everyone"], [1, "everyone"], [1, 0]]);
+
+  // A desk's own figures have the same limit, and so has the share of those who could do it before.
+  const own = (...numbers) => ownFigures({ ...CATALOGUE, questions: [question] }, () => people(...numbers), "A");
+  assert.deepEqual([own(29), own(30), own(29, 1)], [{}, { walk: { people: 30, of100: 100, before: 0 } }, { walk: { people: 30, of100: 100 } }]);
+  assert.doesNotThrow(() => checkFigures(own(30)));
+  assert.throws(() => checkFigures({ walk: { people: 29, of100: 100 } }), /own\.json holds something else than figures/);
+});
+
 test("a desk's own figures are rounded, and small groups have none", () => {
   const layout = layoutOf(CATALOGUE, WALK);
   const counts = new Array(layout.size).fill(0);
@@ -198,12 +222,14 @@ test("a desk's own figures are rounded, and small groups have none", () => {
   assert.deepEqual(peopleBehind(null, "walk"), { least: 0, most: Infinity });
 });
 
+/** Reads the catalogue with something changed in it. `work` gets the catalogue and its question. */
+const change = (work) => {
+  const catalogue = structuredClone(CATALOGUE);
+  work(catalogue, catalogue.questions[0]);
+  return () => parseCatalogue(JSON.stringify(catalogue));
+};
+
 test("a catalogue with a mistake in it says where", () => {
-  const change = (work) => {
-    const catalogue = structuredClone(CATALOGUE);
-    work(catalogue, catalogue.questions[0]);
-    return () => parseCatalogue(JSON.stringify(catalogue));
-  };
   assert.doesNotThrow(change(() => {}));
   assert.throws(() => parseCatalogue("{ no"), /The catalogue is not valid JSON/);
   assert.throws(change((all) => { all.questions = []; }), /has no questions/);
@@ -227,4 +253,45 @@ test("a catalogue with a mistake in it says where", () => {
   assert.throws(change((all) => { all.rows.keep = "first"; }), /"rows" in the catalogue needs "keep": the list of values in "Kind"/);
   assert.throws(change((all) => { all.noAnswer = [9]; }), /"noAnswer" in the catalogue has to be a list/);
   assert.throws(change((all) => { all.traits.now.bins = Array.from({ length: 900 }, (_, i) => `${i}`).concat("?"); }), /would need a table of 24327 cells/);
+});
+
+test("a catalogue that would count somebody twice, or in the wrong place, is refused", () => {
+  for (const [work, message] of [
+    [(all, one) => { one.counted = ["yes", "yes"]; }, /^Question "walk" in the catalogue needs "counted".* none of them twice/],
+    [(all, one) => { one.levels = ["no", "a bit", "yes", "no"]; }, /^Question "walk" in the catalogue needs "levels".* none of them twice/],
+    [(all, one) => { one.traits = ["sex", "sex"]; }, /^Question "walk" in the catalogue needs "traits".* none of them twice/],
+    [(all) => { all.traits.sex.bins = ["woman", "man", "man", "?"]; }, /^Trait "sex" in the catalogue needs a list called "bins".* none of them twice/],
+    [(all) => { all.traits.sex.map.man = ["M", "F"]; }, /^Trait "sex" in the catalogue has "F" in its "map" twice/],
+    [(all) => { all.traits.conditions.countOf = ["Heart", "Lungs", "Heart"]; }, /^Trait "conditions" in the catalogue counts columns.* none of them twice/],
+    [(all) => { all.traits.conditions.countOf = []; }, /^Trait "conditions" in the catalogue counts columns, so "countOf" has to be a list/],
+  ]) assert.throws(change(work), { name: "PlainError", message });
+
+  // Three columns to count. Whoever has a number that no bin is for would end up in the last one.
+  const withBins = (bins) => change((all) => { all.traits.conditions.bins = bins; });
+  for (const bins of [["0", "1+"], ["0", "1", "2", "3+"], ["0", "1", "2", "3"], ["0", "1", "2", "3", "4"]]) assert.doesNotThrow(withBins(bins), bins.join());
+  for (const bins of [["2+", "1", "0"], ["0", "1"], ["0", "1+", "2"], ["1", "2+"], ["0", "2+"], ["00", "1+"], ["0", "1", "2"]]) {
+    assert.throws(withBins(bins), { name: "PlainError", message: /its bins must look like 0, 1 or 2\+, in this order and without a gap/ }, bins.join());
+  }
+});
+
+test("a catalogue with something else in it than it should have gets a sentence, not a stack trace", () => {
+  for (const text of ["null", "[]", '"walk"', "5"]) assert.throws(() => parseCatalogue(text), { name: "PlainError", message: /^The catalogue has no questions/ }, text);
+  for (const [work, message] of [
+    [(all) => { all.questions = [null]; }, /^Question 1 in the catalogue is empty/],
+    [(all) => { all.traits.sex = null; }, /^Trait "sex" in the catalogue is empty/],
+    [(all) => { all.traits.sex.column = 6; }, /^Trait "sex" in the catalogue needs "column" in quotation marks/],
+    [(all) => { all.traits.sex.map = "M"; }, /^Trait "sex" in the catalogue needs a "map"/],
+    [(all, one) => { one.after = 6; }, /^Question "walk" in the catalogue needs "after"/],
+    [(all, one) => { one.traits = ["constructor"]; }, /uses the trait "constructor", which is not described/],
+    ...["name", "can", "joint", "before"].map((field) => [(all, one) => { one[field] = 5; }, new RegExp(`^Question "walk" in the catalogue needs "${field}" in quotation marks`)]),
+    [(all, one) => { one.joint = null; }, /^Question "walk" in the catalogue needs "joint" in quotation marks/],
+    ...["RN", [5]].map((codes) => [(all, one) => { one.leaveOut = codes; }, /^Question "walk" in the catalogue needs "leaveOut" to be a list/]),
+    [(all) => { all.rows = "first"; }, /^"rows" in the catalogue needs "column"/],
+    [(all) => { all.rows = { colum: "Kind", keep: ["first"] }; }, /^"rows" in the catalogue needs "column"/],
+    [(all) => { all.rows.column = 6; }, /^"rows" in the catalogue needs "column"/],
+    [(all) => { all.rows.keep = []; }, /^"rows" in the catalogue needs "keep"/],
+    [(all) => { all.rows.deskColumn = 6; }, /^"rows" in the catalogue needs "deskColumn" in quotation marks/],
+  ]) assert.throws(change(work), { name: "PlainError", message });
+  assert.doesNotThrow(change((all) => { all.rows = { deskColumn: "Desk" }; }), "every row counts, as long as it is this desk's");
+  assert.doesNotThrow(change((all, one) => { [one.name, one.before, one.leaveOut, one.traits] = [null, null, null, ["sex"]]; }), "null is another word for nothing");
 });

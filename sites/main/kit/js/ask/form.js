@@ -39,6 +39,11 @@ export class Form {
     return this.#all ? undefined : this.#desks.find(({ code }) => code === this.#find("whom").value);
   }
 
+  /** The question for that desk, as the catalogue has it. */
+  get question() {
+    return this.#questions.find(({ id }) => id === this.#find("what").value);
+  }
+
   /** Where the request goes: the bridge page of the other site. */
   get bridge() {
     return new URL("bridge/action-bridge.html", this.desk?.url ?? this.#home);
@@ -47,7 +52,7 @@ export class Form {
   /** What to ask there: { name, args }. */
   get request() {
     if (this.#all) return { name: "count_people_like", args: { request: this.#find("words").value } };
-    const { joint, name } = this.#questions.find(({ id }) => id === this.#find("what").value);
+    const { joint, name } = this.question;
     return { name: "how_did_it_go", args: { joint, about: name } };
   }
 

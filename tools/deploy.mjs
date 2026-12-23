@@ -17,6 +17,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { sayWebsites } from "./agentic.mjs";
 import { build } from "./build.mjs";
+import { buildDesks } from "./build-desks.mjs";
 import { checkLive } from "./check-live.mjs";
 import { inRoot, isStarted, writeJson } from "./files.mjs";
 import { leftoversIn, readPrivate } from "./leftovers.mjs";
@@ -83,6 +84,7 @@ async function main() {
 
 /** Builds everything, because our websites name each other's files, and looks through what is to be sent. */
 async function buildCleanly(sites, addresses) {
+  await buildDesks({ strict: true });
   const { problems } = await build({ env: "prod" });
   if (problems.length > 0) throw new Error(`The build is not complete:\n${indented(problems)}`);
   const secret = await readPrivate();

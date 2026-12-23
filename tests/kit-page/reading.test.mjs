@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deflateRawSync, gzipSync } from "node:zlib";
 import { parseCsv } from "../../kit/lib/csv.js";
-import { columnsOf, guess, problemWith } from "../../sites/main/kit/js/own/columns.js";
-import { tableOf } from "../../sites/main/kit/js/own/table.js";
-import { textOf } from "../../sites/main/kit/js/own/text.js";
+import { columnsOf, guess, problemWith } from "../../sites/main/kit/js/your-file/columns.js";
+import { tableOf } from "../../sites/main/kit/js/your-file/table.js";
+import { textOf } from "../../sites/main/kit/js/your-file/text.js";
 import { messyFile } from "./make-messy.mjs";
 
 const bytes = (text, encoding = "utf8") => new Uint8Array(Buffer.from(text, encoding));
@@ -108,10 +108,32 @@ test("a column of 40 different values is not a choice between answers", () => {
   assert.equal(numbers.kind, "numbers");
   assert.equal(problemWith(numbers), null);
   assert.equal(numbers.groups.length, 3);
-  assert.deepEqual(numbers.groups.flatMap(({ texts }) => texts), numbers.values.map(({ text }) => text), "every number is in one group");
+  assert.deepEqual(numbers.groups.flatMap(({ texts }) => texts).slice(0, 40), numbers.values.map(({ text }) => text), "every number is in one group");
   assert.equal(problemWith(answers), null);
   assert.match(problemWith(single), /Everyone has the same value in "Unit"/);
   assert.match(problemWith(empty), /"Note" is empty/);
+});
+
+test("a group of numbers holds everything that its name says", () => {
+  const groupsOf = (numbers) => columnsOf(read(`After,Age\n${numbers.map((number, i) => `${i % 2},${number}`).join("\n")}\n`))[1].groups;
+  const ages = Array.from({ length: 49 }, (_, i) => 40 + i).filter((age) => ![52, 56, 57, 71, 72].includes(age));
+  const groups = groupsOf(ages), names = groups.map(({ name }) => name);
+  assert.match(names.join(", "), /^\d+ or less, \d+ to \d+, \d+ or more$/);
+  for (const { name, texts } of groups) {
+    const [first, last] = name.match(/\d+/g).map(Number), numbers = texts.map(Number);
+    if (name.endsWith("or less")) assert.deepEqual([numbers[0], numbers.at(-1)], [0, first], name);
+    else if (name.endsWith("or more")) assert.ok(numbers[0] === first && numbers.at(-1) > 110, name);
+    else assert.deepEqual([numbers[0], numbers.at(-1)], [first, last], name);
+  }
+  const all = groups.flatMap(({ texts }) => texts.map(Number));
+  assert.deepEqual(all, all.map((_, i) => i), "somebody of 38, 57 or 90 at another clinic is in one of them");
+});
+
+test("no group of numbers is left empty, however many people share one number", () => {
+  const groupsOf = (numbers) => columnsOf(read(`After,Score\n${numbers.map((number, i) => `${i % 2},${number}`).join("\n")}\n`))[1].groups.map(({ name }) => name);
+  const few = Array.from({ length: 15 }, (_, i) => 50 + i), many = (number) => Array(60).fill(number);
+  assert.deepEqual(groupsOf([...few, ...many(100)]), ["64 or less", "65 or more"]);
+  assert.deepEqual(groupsOf([...many(0), ...few]), ["0 or less", "1 to 57", "58 or more"]);
 });
 
 test("words that mean no answer are not counted as one", () => {

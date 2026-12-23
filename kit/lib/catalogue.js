@@ -21,23 +21,21 @@ export function parseCatalogue(text) {
   } catch (error) {
     throw new PlainError(`The catalogue is not valid JSON: ${error.message}`);
   }
-  if (!Array.isArray(catalogue.questions) || catalogue.questions.length === 0) {
+  if (!Array.isArray(catalogue?.questions) || catalogue.questions.length === 0) {
     throw new PlainError("The catalogue has no questions. It needs a list called \"questions\" with at least one in it.");
   }
-  const { rows, noAnswer = [] } = catalogue;
-  if (rows?.column && !areTexts(rows.keep)) {
-    throw new PlainError(`"rows" in the catalogue needs "keep": the list of values in "${rows.column}" that count, each in quotation marks.`);
-  }
-  if (!areTexts(noAnswer)) {
+  if (catalogue.rows !== undefined) checkRows(catalogue.rows ?? {});
+  if (!areTexts(catalogue.noAnswer ?? [])) {
     throw new PlainError(`"noAnswer" in the catalogue has to be a list, with each entry in quotation marks, such as ["9", "not answered"].`);
   }
   for (const [name, trait] of Object.entries(catalogue.traits ?? {})) checkTrait(name, trait);
   const seen = new Set();
-  for (const question of catalogue.questions) {
+  catalogue.questions.forEach((question, i) => {
+    if (question === null) throw new PlainError(`Question ${i + 1} in the catalogue is empty.`);
     checkQuestion(catalogue, question);
     if (seen.has(question.id)) throw new PlainError(`Two questions are called "${question.id}". Give each its own id.`);
     seen.add(question.id);
-  }
+  });
   return catalogue;
 }
 
@@ -59,40 +57,65 @@ export const leavesOut = (question, code) => (question.leaveOut ?? []).some((sta
 
 /** A CSV holds nothing but text. A number without quotation marks would never be found in it. */
 const areTexts = (list) => Array.isArray(list) && list.every((entry) => typeof entry === "string");
+/** What stands in a list twice would be counted twice, or never. */
+const areDifferent = (list) => areTexts(list) && new Set(list).size === list.length;
+const isText = (value) => typeof value === "string" && value !== "";
+
+/** Without "column", every row would be counted. So a slip in that word must not go by in silence. */
+function checkRows({ column, keep, deskColumn }) {
+  const wrong = (what) => new PlainError(`"rows" in the catalogue needs ${what}`);
+  if (column !== undefined || keep !== undefined || deskColumn === undefined) {
+    if (!isText(column)) throw wrong("\"column\" in quotation marks: the column that says which rows count.");
+    if (!areTexts(keep) || keep.length === 0) throw wrong(`"keep": the list of values in "${column}" that count, each in quotation marks.`);
+  }
+  if (deskColumn !== undefined && !isText(deskColumn)) throw wrong("\"deskColumn\" in quotation marks: the column with the desk's code.");
+}
 
 function checkTrait(name, trait) {
   const wrong = (what) => new PlainError(`Trait "${name}" in the catalogue ${what}`);
-  if (!areTexts(trait.bins) || trait.bins.length < 2) throw wrong("needs a list called \"bins\" with at least two entries, each in quotation marks.");
-  if (trait.countOf) {
-    if (!areTexts(trait.countOf)) throw wrong("counts columns, so \"countOf\" has to be a list of their names, each in quotation marks.");
-    if (!trait.bins.every((bin) => /^\d+\+?$/.test(bin))) throw wrong("counts columns, so its bins must look like 0, 1 or 2+.");
-    if (typeof trait.equals !== "string") throw wrong("counts columns, so it needs \"equals\": the value that means yes, in quotation marks.");
+  if (trait === null) throw wrong("is empty.");
+  const { bins, column, map, countOf, equals } = trait;
+  if (!areDifferent(bins) || bins.length < 2) throw wrong("needs a list called \"bins\" with at least two entries, each in quotation marks and none of them twice.");
+  if (countOf) {
+    if (!areDifferent(countOf) || countOf.length === 0) throw wrong("counts columns, so \"countOf\" has to be a list of their names, each in quotation marks and none of them twice.");
+    const last = bins.length - 1;
+    // Everybody with more than the last number is counted there, so it has to say so.
+    const fits = bins.every((bin, i) => (i === last && bin === `${i}+`) || (bin === String(i) && (i < last || i >= countOf.length)));
+    if (!fits) throw wrong(`counts columns, so its bins must look like 0, 1 or 2+, in this order and without a gap. The last one needs the + if somebody can have more than that, and here it is up to ${countOf.length}.`);
+    if (typeof equals !== "string") throw wrong("counts columns, so it needs \"equals\": the value that means yes, in quotation marks.");
     return;
   }
-  if (!trait.bins.includes("?")) throw wrong("needs the bin \"?\" for people who did not answer.");
-  if (trait.column && !trait.map) throw wrong("needs a \"map\" from each bin to the values that belong in it.");
-  for (const [bin, values] of Object.entries(trait.map ?? {})) {
-    if (!trait.bins.includes(bin)) throw wrong(`maps values to "${bin}", which is not one of its bins.`);
+  if (!bins.includes("?")) throw wrong("needs the bin \"?\" for people who did not answer.");
+  if (column !== undefined && !isText(column)) throw wrong("needs \"column\" in quotation marks: the column with the answer.");
+  if (map === undefined ? column : typeof map !== "object" || map === null) throw wrong("needs a \"map\" from each bin to the values that belong in it.");
+  for (const [bin, values] of Object.entries(map ?? {})) {
+    if (!bins.includes(bin)) throw wrong(`maps values to "${bin}", which is not one of its bins.`);
     if (!areTexts(values)) throw wrong(`needs a list of values for "${bin}" in its "map", each in quotation marks.`);
   }
+  const values = Object.values(map ?? {}).flat(), twice = values.find((value, i) => values.indexOf(value) !== i);
+  if (twice !== undefined) throw wrong(`has ${shown(twice)} in its "map" twice. Each value belongs in one bin only.`);
 }
 
 function checkQuestion(catalogue, question) {
-  const { id, levels, counted, traits, after, before } = question;
+  const { id, levels, counted, traits, after, before, leaveOut } = question;
   if (!isId(id)) {
     throw new PlainError(`${shown(id)} can't be a question id, because it becomes a file name. Use at most 60 small letters, digits and hyphens.`);
   }
   const wrong = (what) => new PlainError(`Question "${id}" in the catalogue ${what}`);
-  if (!after) throw wrong("needs \"after\": the column with the answers after treatment.");
-  if (!areTexts(levels) || levels.length < 2) throw wrong("needs \"levels\": the list of possible answers, at least two, each in quotation marks.");
-  if (!Array.isArray(counted) || counted.length === 0 || !counted.every((level) => levels.includes(level))) {
-    throw wrong("needs \"counted\": the levels behind the headline, each of them one of its levels.");
+  if (!isText(after)) throw wrong("needs \"after\" in quotation marks: the column with the answers after treatment.");
+  for (const field of ["name", "can", "before"]) {
+    if (typeof (question[field] ?? "") !== "string") throw wrong(`needs "${field}" in quotation marks.`);
   }
-  if (!Array.isArray(traits)) throw wrong("needs \"traits\": a list, which may be empty.");
+  if (question.joint !== undefined && !isText(question.joint)) throw wrong("needs \"joint\" in quotation marks, or none at all.");
+  if (!areTexts(leaveOut ?? [])) throw wrong("needs \"leaveOut\" to be a list of desks' codes, each in quotation marks.");
+  if (!areDifferent(levels) || levels.length < 2) throw wrong("needs \"levels\": the list of possible answers, at least two, each in quotation marks and none of them twice.");
+  if (!areDifferent(counted) || counted.length === 0 || !counted.every((level) => levels.includes(level))) {
+    throw wrong("needs \"counted\": the levels behind the headline, each of them one of its levels and none of them twice.");
+  }
+  if (!areDifferent(traits)) throw wrong("needs \"traits\": a list of their names, none of them twice. It may be empty.");
   for (const name of traits) {
-    const trait = catalogue.traits?.[name];
-    if (!trait) throw wrong(`uses the trait "${name}", which is not described under "traits".`);
-    if (isAnswerBefore(trait) && !before) throw wrong(`uses the trait "${name}", which reads the answer before treatment, so it needs "before": the column with that answer.`);
+    if (!Object.hasOwn(catalogue.traits ?? {}, name)) throw wrong(`uses the trait "${name}", which is not described under "traits".`);
+    if (isAnswerBefore(catalogue.traits[name]) && !before) throw wrong(`uses the trait "${name}", which reads the answer before treatment, so it needs "before": the column with that answer.`);
   }
   const { size } = layoutOf(catalogue, question);
   if (size > MOST_CELLS) throw wrong(`would need a table of ${size} cells. Use fewer traits, or fewer bins.`);

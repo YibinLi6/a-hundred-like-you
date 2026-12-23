@@ -118,6 +118,10 @@ test("a desk that signs a wrong table itself is noticed, because nothing cancels
   });
   assert.equal(problems.length, 1);
   assert.match(problems[0], /^"read": the sum makes no sense, so the random numbers did not cancel/);
+  // Every hash fits, so whoever only adds up has to notice it by the sum, too.
+  const { status, out } = clinics.run("combine", "tampered", "--question", "read");
+  assert.match(out, /^Left out: tampered: The sum for "read" makes no sense, so the random numbers did not cancel\./);
+  assert.equal(status, 1);
 });
 
 test("a desk that forgot to hide its counts is named", async () => {
