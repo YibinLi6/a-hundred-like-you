@@ -248,7 +248,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   box.addEventListener("input", grow);
   box.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    // While somebody writes Japanese, say, Enter may only choose a word. Safari marks that with 229.
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
     event.preventDefault();
     // Whoever presses Enter once more wants an answer. Only the button stops the guide.
     if (!agents.busy) form.requestSubmit(button);

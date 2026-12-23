@@ -119,15 +119,18 @@ export function first(world) {
 
   test("the hundred leave a place for the question among them, and the next part begins in sight", async (t) => {
     const page = await openPage(t, world.sites, { before: watchPeople });
-    for (const [width, height, laptop = true] of [[1024, 768, false], [1280, 720, false], [1366, 768], [1440, 760], [1440, 900], [1512, 860], [1920, 950], [2560, 1300]]) {
+    // Among them are the windows that the bars of a browser leave of a laptop with 1366 by 768 pixels, or of one with
+    // 1920 by 1080 whose letters are 125 or 150 percent large.
+    for (const [width, height] of [[1024, 690], [1024, 768], [1280, 593], [1280, 720], [1366, 641], [1366, 768], [1440, 760], [1440, 900], [1512, 860], [1536, 703], [1536, 730], [1920, 950], [2560, 1300]]) {
       const where = `at ${width} by ${height}`;
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(250);
-      const [question] = await boxes(page, "#ask"), [next] = await boxes(page, "#how > :first-child");
+      const [question] = await boxes(page, "#ask"), [next] = await boxes(page, "#how > :first-child"), examples = await boxes(page, "[data-example]");
       const covered = (left, width) => page.evaluate((part) => window.peopleBehind(part), { ...question, left, width });
       assert.equal(await covered(question.left, question.width), 0, `somebody stands behind the question ${where}`);
-      for (const beside of [question.left - 140, question.right + 40]) assert.ok(await covered(beside, 100) > .3, `nobody stands beside the question ${where}`);
-      if (laptop) assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
+      if (height > 624) for (const beside of [question.left - 140, question.right + 40]) assert.ok(await covered(beside, 100) > .3, `nobody stands beside the question ${where}`);
+      assert.ok(Math.max(...examples.map(({ bottom }) => bottom)) < height, `an example is out of sight ${where}`);
+      assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
     }
   });
 

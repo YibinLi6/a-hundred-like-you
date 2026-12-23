@@ -125,9 +125,12 @@ export function outcomeAction({ outcome, found = () => {}, share = false, mainPa
       found(ids);
       if (!ids.length) return { found: false, report: sayNone(about) };
       const tell = share && callerOrigin !== mainPage ? tellOthers : tellOurs;
+      const report = tell(desk, ids, asked).filter(Boolean).join(" ");
+      // A report is the last word. Where nothing fits, the guide of our own page still has one.
+      if (!asked && !share) return { found: false, next: `Say this in the language of the question, and copy what stands in square brackets as it is: ${report}` };
       return {
         found: true,
-        report: tell(desk, ids, asked).filter(Boolean).join(" "),
+        report,
         ...(share ? { link: `${desk.url}#${ids[0]}` } : {}),
         next: "Give the report in the language of the question. You do not see how it went, so do not say that it went well or badly.",
       };
