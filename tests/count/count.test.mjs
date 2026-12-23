@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { before, beforeEach, test } from "node:test";
+import { answerFrom } from "../../kit/lib/answer.js";
+import { openRegion } from "../../kit/lib/open.js";
 import { Count } from "../../shared/count/count.js";
 import { sayAnswer, sayOwn } from "../../shared/count/say.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
@@ -210,10 +212,36 @@ test("mistakes in a call are named", { skip }, async () => {
   await assert.rejects(count.table("knee-dance"), /The catalogue has no question "knee-dance"/);
   assert.throws(() => count.answer(KNEEL, {}), /Call table\("knee-kneel"\)/);
   assert.throws(() => count.change(KNEEL, {}), /Call table\("knee-kneel"\)/);
+  assert.throws(() => count.byRegion(KNEEL, {}), /Call table\("knee-kneel"\)/);
   await count.table(KNEEL);
   assert.throws(() => count.answer(KNEEL, { sex: "robot" }), /"robot" is not an answer for "sex"/);
   assert.throws(() => count.change(KNEEL, { sex: "robot" }), /"robot" is not an answer for "sex"/);
   assert.throws(() => count.spread(KNEEL, "long"), /has no trait "long"/);
+});
+
+test("people like the visitor, region by region, add up to the group the answer starts with", { skip }, async () => {
+  const count = await open(), sum = (regions) => regions.reduce((all, { people }) => all + people, 0);
+  const chosen = ({ everyone, steps, chosen }) => steps[chosen] ?? everyone;
+  for (const [question, about] of [
+    [KNEEL, {}], [KNEEL, ALL], [KNEEL, { now: "0", sex: "woman" }], ["hip-socks", { now: "4", disability: "yes", conditions: "2+" }], ["knee-again", { sex: "woman" }],
+  ]) {
+    await count.table(question);
+    const byRegion = count.byRegion(question, about);
+    assert.deepEqual(byRegion.map(({ id, name, desks }) => [id, name, desks]), count.regions.map(({ id, name, desks }) => [id, name, desks]));
+    assert.equal(sum(byRegion), chosen(count.answer(question, about)).people, `${question} ${JSON.stringify(about)}`);
+  }
+
+  // London once more, from its own files and with the kit alone.
+  const region = await openRegion(async (name) => new Uint8Array(await (await world.fetch(`http://london.test/${name}`)).arrayBuffer()));
+  const { layout, counts } = await region.total(KNEEL), alone = answerFrom(layout, counts, ALL).steps.at(-1).people;
+  assert.equal(count.byRegion(KNEEL, ALL).find(({ id }) => id === "london").people, alone);
+
+  world.break(bundle("london"), "missing");
+  const without = await open();
+  await without.table(KNEEL);
+  const eight = without.byRegion(KNEEL, ALL);
+  assert.deepEqual(eight, count.byRegion(KNEEL, ALL).filter(({ id }) => id !== "london"));
+  assert.deepEqual([sum(eight), chosen(without.answer(KNEEL, ALL)).people], [10068 - alone, 10068 - alone]);
 });
 
 test("the spread of a trait: who else started there", { skip }, async () => {

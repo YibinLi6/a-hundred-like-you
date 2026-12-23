@@ -45,6 +45,12 @@ const BLANK = "*";
  */
 const isBlanked = (row, sheet) => ["Age Band", "Gender"].every((column) => row[positionOf(sheet, column)] === BLANK);
 
+/** How old somebody was, to the ten years that the records give: 60 for "60 to 69". Null where it is blanked out. */
+export function ageOf(row, sheet) {
+  const band = row[positionOf(sheet, "Age Band")];
+  return band === BLANK ? null : Number.parseInt(band, 10);
+}
+
 /** Which desk a row belongs to. */
 export const deskOf = (catalogue) => (row, sheet) => row[sheet.columns.get(catalogue.rows.deskColumn)];
 
