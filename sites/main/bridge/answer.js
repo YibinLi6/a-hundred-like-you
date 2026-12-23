@@ -66,7 +66,7 @@ export async function answerRequest(asked, { count, words, site }) {
  */
 export async function answerDesk({ question, facts }, { count, site }) {
   const read = await readFor(question, { facts }, count);
-  return forDesk(sayRead({ read: [read], link: `${site}#${question.id}` }), question, read.answer);
+  return forDesk(sayRead({ read: [read], link: `${site}#${question.id}` }), read);
 }
 
 /** One entry of the list that sayRead takes. */

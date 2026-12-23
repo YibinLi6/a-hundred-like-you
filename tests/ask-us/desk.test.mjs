@@ -8,7 +8,6 @@ import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, World } from "../count/world.mjs";
 
 const { Count } = await load("shared/count/count.js");
-const { describeGroup } = await load("shared/count/groups.js");
 const { readAsk, sayAsk } = await load("shared/count/ask.js");
 const { answerDesk } = await load("sites/main/bridge/answer.js");
 const { registerActions } = await load("sites/main/bridge/bridge-actions.js");
@@ -61,38 +60,39 @@ test("a request in other words is not taken for one of ours", () => {
   ]) assert.equal(readAsk(text, catalogue), null, text);
 });
 
-test("the numbers for the picture are those of the count, and of what is said", when, async () => {
-  for (const [id, facts] of [["knee-kneel", { disability: "yes", sex: "woman" }], ["knee-kneel", { now: "0", disability: "yes", sex: "woman" }], ["hip-shop", { disability: "yes" }], ["knee-urine", { sex: "man" }], ["hip-better", {}]]) {
-    const { report, counted, says, link } = await answerDesk({ question: question(id), facts }, { count, site: SITE });
+test("a desk gets the numbers of the count, and they are those of what is said", when, async () => {
+  for (const [id, facts, nextTrait] of [["knee-kneel", { disability: "yes", sex: "woman" }, "now"], ["knee-kneel", { now: "0", disability: "yes", sex: "woman" }, null], ["knee-kneel", { now: "0" }, "disability"], ["hip-shop", { disability: "yes" }, "now"], ["knee-urine", { sex: "man" }, null], ["hip-better", {}, "conditions"]]) {
+    const { report, counted, ...more } = await answerDesk({ question: question(id), facts }, { count, site: SITE });
     const { steps, chosen, everyone, desks } = count.answer(id, facts), step = steps[chosen] ?? everyone;
-    assert.deepEqual(counted, { question: id, group: describeGroup(question(id), { match: facts }), of100: Math.round(step.share * 100), others: step.others.map(({ of100 }) => of100), people: step.people, desks });
+    const { next, range: [from, to], ...rest } = counted;
+    assert.deepEqual(rest, { question: id, group: facts, of100: Math.round(step.share * 100), others: step.others.map(({ of100 }) => of100), people: step.people, everyone: Math.round(everyone.share * 100), desks, missing: [] });
+    assert.deepEqual(more, {}, "nothing but a report and numbers");
     assert.equal(counted.of100 + counted.others.reduce((sum, some) => sum + some, 0), 100);
-    assert.ok(says.figures.startsWith(`About six months after a new ${question(id).joint}, ${counted.of100} of 100 ${counted.group} `), says.figures);
-    assert.equal(report, `${says.figures} That was counted by ${desks} hospital desks together.`);
-    assert.ok(says.details.includes(`counted from ${counted.people.toLocaleString("en-GB")} people`), says.details);
-    assert.deepEqual([says.wider, says.missing, link], ["", "", `${SITE}#${id}`]);
+    assert.ok(from <= counted.of100 && counted.of100 <= to && to - from < 10, `${from} to ${to}`);
+    assert.ok(report.startsWith(`About six months after a new ${question(id).joint}, ${counted.of100} of 100 `), report);
+    assert.ok(report.endsWith(` That was counted by ${desks} hospital desks together.`), report);
+    assert.deepEqual([...new Set(next.flatMap(({ group }) => Object.keys(group).filter((trait) => !facts[trait])))], nextTrait ? [nextTrait] : []);
+    for (const { group, of100 } of next) assert.equal(of100, Math.round(count.answer(id, group).steps.at(-1).share * 100));
   }
 });
 
-test("too few people like that even in all of England: it counts a wider group, and says what it left out", when, async () => {
+test("too few people like that even in all of England: it counts a wider group, and says which", when, async () => {
   const facts = { now: "4", disability: "yes", conditions: "2+" };
-  const { counted, says } = await answerDesk({ question: question("hip-stairs"), facts }, { count, site: SITE });
+  const { counted } = await answerDesk({ question: question("hip-stairs"), facts }, { count, site: SITE });
   const { steps, chosen } = count.answer("hip-stairs", facts);
-  assert.ok(chosen < 3, "or this test needs a rarer group");
-  assert.equal(counted.group, describeGroup(question("hip-stairs"), steps[chosen]));
-  assert.match(says.wider, /^Too few people were the same in this, so it is left out: /);
+  assert.ok(Object.keys(steps[chosen].match).length < 3, "or this test needs a rarer group");
+  assert.deepEqual([counted.group, counted.people, counted.next], [steps[chosen].match, steps[chosen].people, []]);
 });
 
 test("a region that is missing is named, and without any region there is no figure", when, async () => {
   const facts = { sex: "woman" }, ask = async () => answerDesk({ question: question("knee-kneel"), facts }, { count: await Count.open({ base: SITE, fetch: world.fetch, patience: 500 }), site: SITE });
   try {
     world.break("http://london.test/bundles/knee-kneel.bin", "missing");
-    const { counted, says } = await ask();
-    assert.equal(says.missing, "London is left out: it could not be reached. The other eight regions answered.");
-    assert.ok(counted.desks < 256);
+    const { counted } = await ask();
+    assert.deepEqual([counted.missing, counted.desks < 256], [["London"], true]);
     for (const { id } of count.regions) world.break(`http://${id}.test/bundles/knee-kneel.bin`, "missing");
     const nothing = await ask();
-    assert.deepEqual(Object.keys(nothing), ["report", "link"]);
+    assert.deepEqual(Object.keys(nothing), ["report"]);
     assert.equal(nothing.report, "None of the regions can be reached right now. Check your connection and try again.");
     assert.doesNotMatch(nothing.report, /\d+ of 100|0 hospital/);
   } finally {
@@ -110,7 +110,7 @@ test("only our own desks get numbers for a picture, and they get a finished repo
     const request = sayAsk(question("knee-kneel"), { disability: "yes", sex: "woman" });
     const [{ origin }] = count.regions;
     const ours = await execute({ request }, { callerOrigin: origin });
-    assert.equal(ours.counted.group, "women with a disability");
+    assert.deepEqual(ours.counted.group, { disability: "yes", sex: "woman" });
     assert.equal(ours.reply, undefined);
     const stranger = await execute({ request }, { callerOrigin: "http://somebody.test" });
     assert.deepEqual(Object.keys(stranger), ["reply", "sly_data"]);

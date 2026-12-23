@@ -28,8 +28,13 @@ const AFTER_BEFORE = {
 };
 
 const goalOf = ({ id }) => id.slice(id.indexOf("-") + 1);
-/** "could kneel down and get up again". How hard it was stands in the answer. */
-const inShort = ({ can }) => can.replace(/ with (?:little or no|a little) difficulty$/, "");
+const HOW_HARD = / with (?:little or no|a little) difficulty$/;
+
+/** What these people could do, for the question: "could kneel down and get up again". How hard it was stands in the answer. */
+const shortFor = (question, facts) => (facts.now && AFTER_BEFORE[goalOf(question)]) || question.can.replace(HOW_HARD, "");
+
+/** What these people could do, for the answer: "could do it with little or no difficulty". */
+export const sayDid = (question, facts) => `${shortFor(question, facts)}${HOW_HARD.exec(question.can)?.[0] ?? ""}`;
 
 /**
  * The question for all desks together.
@@ -39,8 +44,7 @@ const inShort = ({ can }) => can.replace(/ with (?:little or no|a little) diffic
  *   it has to be among the question's traits
  */
 export function sayAsk(question, facts) {
-  const did = (facts.now && AFTER_BEFORE[goalOf(question)]) || inShort(question);
-  return `How many ${describeGroup(question, { match: facts })} ${did}, about six months after a new ${question.joint}?`;
+  return `How many ${describeGroup(question, { match: facts })} ${shortFor(question, facts)}, about six months after a new ${question.joint}?`;
 }
 
 const same = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
