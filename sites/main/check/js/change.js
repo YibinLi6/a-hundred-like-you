@@ -8,14 +8,13 @@ import { drawPerson, SvgPen } from "../../crowd/draw.js";
 import { sha256, toTableFile } from "../../kit/lib/bytes.js";
 import { el, fill, number } from "../../ui/dom.js";
 import { Cells } from "./cells.js";
+import { GOAL, VISITOR } from "./example.js";
 import { Grid } from "./grid.js";
 import { Published, SITE } from "./published.js";
 import { FULL } from "./scale.js";
 import { isNarrow, squares, unitNow } from "./squares.js";
 import { capital, theRegion } from "./words.js";
 
-const GOAL = "knee-kneel";
-const VISITOR = { now: "0", disability: "yes", sex: "woman" };
 /** The first desk shown. Any of the others can be chosen. */
 const FIRST_REGION = "london";
 const COLOURS = { ground: "#8F1D22", ink: "#FFF6E0", accent: "#F9C22E", quiet: "#6B1217", wear: ["#FFF6E0", "#F9C22E", "#F4A9BC", "#1D1B2E"] };
@@ -177,9 +176,9 @@ export class Change {
     const out = result.regions.filter(({ ok }) => !ok);
     if (this.#changed === null) {
       this.#before = result;
-      status.textContent = "This is one desk's table, just as the desk published it. Press the button, and one person more is added to one square. Or press a square yourself.";
+      status.textContent = "What if a desk is wrong, or missing? Press the button, and one person more is added to one square of this desk's table. Or press a square yourself.";
     } else {
-      fill(status, out.map((region) => `${sayRegion(region)} `), `The other ${IN_WORDS[9 - out.length]} still count.`);
+      fill(status, out.map((region) => `${sayRegion(region)} `), `The other ${IN_WORDS[9 - out.length]} still count. A missing desk does the same.`);
     }
     fill(this.#parts.before, this.#sayCount(this.#before));
     fill(now, this.#sayCount(result));

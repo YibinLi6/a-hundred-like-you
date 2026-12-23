@@ -63,6 +63,6 @@ function answersTo(catalogue, questions) {
 }
 
 /** What stands for a missing answer in every column. */
-const noAnswerIn = ({ noAnswer = [] }) => new Set(["", "?", ...noAnswer]);
+export const noAnswerIn = ({ noAnswer = [] }) => new Set(["", "?", ...noAnswer]);
 
 const total = (values) => values.reduce((sum, { count }) => sum + count, 0);

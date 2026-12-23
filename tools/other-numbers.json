@@ -67,7 +67,12 @@
   {
     "number": "122 people",
     "source": "Hassaballa and others, a study of kneeling after a new knee: see card E03 in sites/evidence/SOURCES.md",
-    "in": ["docs/ASK-US.md"]
+    "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md"]
+  },
+  {
+    "number": "50 and 200 people",
+    "source": "From how many people on \"publish\" finds nearly every swapped column, with twelve questions (tests/tools/odd-answers.test.mjs) and with three (tests/kit/odd.test.mjs)",
+    "in": ["kit/README.md"]
   },
   {
     "number": "90 cells",

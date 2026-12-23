@@ -25,8 +25,9 @@ export async function sha256(bytes) {
 export const jsonText = (value) => `${JSON.stringify(value, null, 1)}\n`;
 
 /**
- * JSON without spaces, keys in the order they were written. Signatures and the catalogue hash are
- * taken over this form, so a file may be indented or get other line endings without breaking them.
+ * JSON without spaces. The keys stay in the order they were written, only whole numbers come first,
+ * from small to large. Signatures and the catalogue hash are taken over this form, so a file may be
+ * indented or get other line endings without breaking them.
  */
 export const compactJson = (value) => toBytes(JSON.stringify(value));
 

@@ -20,7 +20,8 @@ let people;
 
 before(async () => {
   if (skip) return;
-  const files = await Promise.all(["knee2223.csv", "knee2324.csv"].map(async (name) => readRecords(await readFile(inRoot("data", "raw", name), "utf8"), name)));
+  const { files: sources } = await readJson(inRoot("tools", "sources.json"));
+  const files = await Promise.all(sources.filter(({ joint }) => joint === "knee").map(async ({ file }) => readRecords(await readFile(inRoot("data", "raw", file), "utf8"), file)));
   people = countAnswers(catalogue.questions.find(({ id }) => id === QUESTION), catalogue, files, Object.fromEntries(hospitals.map(({ code, region }) => [code, region])));
 });
 

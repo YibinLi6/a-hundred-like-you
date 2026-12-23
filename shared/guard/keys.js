@@ -9,7 +9,8 @@ const PATTERNS = [
   /(?<![A-Za-z0-9])AIza[0-9A-Za-z_-]{20,}/, // Google
   /(?<![A-Za-z0-9])AQ\.[A-Za-z0-9_-]{30,}/, // Google, newer keys
   /(?<![A-Za-z0-9])(?:ghp|gho|github_pat)_[A-Za-z0-9_]{20,}/,
-  /(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\./, // signed tokens
+  // Signed tokens. The search begins at the first dot: beginning at every "eyJ" can take seconds.
+  /\.(?<=(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.)eyJ[A-Za-z0-9_-]{10,}\./,
   /\bBearer\s+(?=[A-Za-z._~+/-]*[0-9])[A-Za-z0-9._~+/-]{20,}/i,
 ];
 

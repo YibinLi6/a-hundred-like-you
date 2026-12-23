@@ -3,7 +3,9 @@
 import { Count } from "../../count/count.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { el, fill, number } from "../../ui/dom.js";
+import { Blank } from "./blank.js";
 import { Change } from "./change.js";
+import { GOAL } from "./example.js";
 import { five } from "./five.js";
 import { hostile } from "./hostile.js";
 import { Leaving } from "./leaving.js";
@@ -18,10 +20,10 @@ import { recipe } from "./recipe.js";
 import { Taps } from "./taps.js";
 import { Together } from "./together.js";
 import { two } from "./two.js";
+import { without } from "./without.js";
 import { sayError } from "./words.js";
 
 const REGION = "north-east";
-const QUESTION = "knee-kneel";
 const find = (selector) => document.querySelector(selector);
 
 const started = [];
@@ -40,6 +42,7 @@ const leaving = new Leaving({ onEntry: () => taps?.refresh() });
 const counting = Count.open({ base: SITE.href });
 const partnering = counting.then((count) => Partners.open(count));
 const numbers = load("check/numbers.json");
+const facts = load("catalogue/facts.json");
 
 two(find("[data-two]"));
 
@@ -48,23 +51,31 @@ start("#together [data-status]", async () => {
   const together = new Together(find("#together"), published);
   offerOtherTables(published, together);
   if (published.source) showSource(published.source);
-  await together.open(REGION, QUESTION);
+  await together.open(REGION, GOAL);
 });
 
-start("[data-five]", async () => five({ table: find("[data-five]"), sure: find("[data-sure]") }, await (await counting).table(QUESTION), REGION));
+start("[data-five]", async () => five({ table: find("[data-five]"), sure: find("[data-sure]") }, await (await counting).table(GOAL), REGION));
+
+start("#blank [data-file]", async () => new Blank(find("#blank"), await facts.catch((cause) => {
+  throw new PlainError("The numbers for these pictures can't be loaded right now. Load the page again.", { cause });
+})));
 
 start("#change [data-status]", () => new Change(find("#change"), find("#prints")).open());
 
-// Without the numbers only the links to the four files are missing. Counting needs nothing of them.
+start("[data-any-missing]", async () => without({ table: find("[data-without]"), says: find("[data-any-missing]") }, await (await counting).table(GOAL)));
+
 start("#count [data-status]", async () => {
-  const [count, read] = await Promise.all([counting, numbers.catch(() => null)]);
-  new OwnCount(find("#count"), { count, published: read?.sources.files });
+  const { sources: { files } } = await numbers.catch((cause) => {
+    throw new PlainError("The list of the files can't be loaded right now. Load the page again.", { cause });
+  });
+  const sources = files.map(({ copy, ...file }) => ({ ...file, copy: { ...copy, address: new URL(`check/${copy.path}`, SITE).href } }));
+  new OwnCount(find("#count"), { count: await counting, sources });
 });
 
 start("[data-no-recipe]", async () => {
   const { recipe: about } = await numbers.catch((cause) => {
     find("[data-recipe] dl").hidden = true;
-    throw new PlainError("The formulas can't be loaded right now. The count above works without them. To see them, load the page again.", { cause });
+    throw new PlainError("The formulas can't be loaded right now. Load the page again.", { cause });
   });
   recipe(find("[data-recipe]"), about);
 });
@@ -91,8 +102,8 @@ start("[data-no-results]", async () => {
   if (models) drawModels(find("[data-models]"), await load(`check/${MODELS}`));
 });
 
-load("catalogue/facts.json").catch(() => ({})).then((facts) => {
-  for (const node of document.querySelectorAll("[data-fact]")) node.textContent = facts[node.dataset.fact]?.text ?? "(a number that can't be loaded right now)";
+facts.catch(() => ({})).then((known) => {
+  for (const node of document.querySelectorAll("[data-fact]")) node.textContent = known[node.dataset.fact]?.text ?? "(a number that can't be loaded right now)";
 });
 
 // The last thing to change its height by itself is the first experiment, when its opening is over.

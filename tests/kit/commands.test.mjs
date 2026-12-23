@@ -268,7 +268,7 @@ test("a desk hears of answers that are not in the catalogue before anything is w
   refuses(publish("north/letters.csv"), /"conditions": nobody has "Yes" in any of its 3 columns\. There is only "N" and "Y"\. So everybody counts as having none\./);
   nothingIsWritten();
 
-  assert.match(clinics.must(...publish("north/many.csv"), "--accept-unknown"), /"Reading after": 22 of 104 .* They count as no answer\..*read +82\n.*Written to spelling/s);
+  assert.match(clinics.must(...publish("north/many.csv"), "--accept-unknown"), /"Reading after": 22 of 104 .* They count as no answer\..*read +82 +30 +71\n.*Written to spelling/s);
 
   // A space that a website or a text program put in looks like any other. The message tells them apart.
   clinics.write("north/spaces.csv", answersOf("north").replaceAll("with a little difficulty", "with\u00a0a little difficulty"));
@@ -354,7 +354,7 @@ test("a desk hears when so many people are in one cell that a region's total cou
   const [headings, , row] = answersOf("north").split("\n");
   const look = (people) => {
     clinics.write("north/crowd.csv", [headings, ...Array(people).fill(row)].join("\n"));
-    return clinics.run(...clinics.publishing("north", { answers: "north/crowd.csv", list: null })).out;
+    return clinics.run(...clinics.publishing("north", { answers: "north/crowd.csv", list: null, "accept-odd": true })).out;
   };
   assert.match(look(16_384), /^Careful: one cell holds 16384 people here\. .*go past 49151, the most the format can hold/ms);
   assert.doesNotMatch(look(16_383), /Careful/);
@@ -411,7 +411,7 @@ test("what other people wrote can't change the lines of a terminal", () => {
   }
 });
 
-test("the example in kit/example runs from start to end", () => {
+test("the example in kit/examples/eyes runs from start to end", () => {
   const { status, out } = clinics.example();
   assert.equal(status, 0);
   assert.match(out, /Everything that can be checked from outside is in order/);

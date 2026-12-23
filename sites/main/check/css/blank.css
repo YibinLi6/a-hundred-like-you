@@ -1,0 +1,41 @@
+/* What the public file has to leave out: class photographs on white paper, out of which people were
+   cut, so that the paper shows. They hang side by side, on a phone one below the other. */
+
+.blank, #websites { --ground: #FFF; --ink: #1D1B2E; --quiet: #17807E; --accent: #17807E; }
+.blank { grid-template: "top" auto "title" auto "do" auto "scene" minmax(16rem, 1fr) "note" auto / minmax(0, 1fr); }
+.blank > h2 { margin-right: var(--side); }
+.blank .do { margin: 1rem var(--side) 0; }
+
+/* Two texts in one place, so that nothing moves when one takes the place of the other. */
+.either { flex: 1; display: grid; }
+.either > * { grid-area: 1 / 1; }
+.either > .off { visibility: hidden; }
+
+.sizes { grid-area: scene; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 .75rem; margin: 1.1rem var(--side) 0; }
+.sizes li { display: grid; grid-row: span 3; grid-template-rows: subgrid; text-align: center; }
+.photo { position: relative; }
+.photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.everybody { --back: 0; mask-image: linear-gradient(90deg, #000 calc(100% * var(--back) - 35%), transparent calc(100% * var(--back))); }
+.blanks { padding-top: .8rem; font: 640 1.3125rem/1 var(--display); letter-spacing: -.01em; white-space: nowrap; }
+.size { padding: .3rem .5rem 0; font: 400 var(--t-small)/1.2 var(--text); text-wrap: balance; }
+.blank .note { opacity: 1; visibility: visible; padding-top: .8rem; }
+
+.blank .press small { display: none; }
+@media (min-width: 44rem) and (max-width: 74rem) { .blanks b { display: block; } }
+
+/* On a phone the button stays at the foot of the screen, under the pictures it changes. */
+@media (max-width: 44rem) {
+  .blank { grid-template: "top" auto "title" auto "do" auto "scene" auto "note" auto "press" auto / minmax(0, 1fr); }
+  .blank .do { display: contents; }
+  .either { grid-area: do; margin: .75rem var(--side) 0; font-size: 1.1875rem; }
+  .either .t-text { font-size: inherit; line-height: 1.35; }
+  .blank .press { grid-area: press; z-index: 4; padding: .75rem var(--side); border-top: var(--line) solid var(--ink); background: var(--ground); }
+  .blank .press small { display: block; }
+  .sizes { grid-template-rows: none; grid-auto-flow: row; gap: 1.1rem; margin-inline: 0; }
+  .sizes li { grid-row: auto; grid-template: "size blanks" auto "photo photo" 8.75rem / minmax(0, 1fr) auto; align-items: end; gap: .5rem 1rem; text-align: start; }
+  .photo { grid-area: photo; align-self: stretch; }
+  .blanks { grid-area: blanks; padding: 0 var(--side) 0 0; font-size: 1.0625rem; }
+  .blanks .t-title { font-size: 2.25rem; }
+  .size { grid-area: size; padding: 0 0 .15rem var(--side); font-size: 1.125rem; }
+}
+@media (max-width: 44rem) and (min-height: 32rem) { .blank .press { position: sticky; bottom: 0; } }

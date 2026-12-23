@@ -2,16 +2,18 @@
 
 #read { --ground: #FFF6E0; --ink: #1D1B2E; --quiet: #E6DAB8; --accent: #C22A17; background: var(--ground); color: var(--ink); }
 .part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.25rem 4rem; align-items: start; padding: 4rem var(--side) 4.5rem; }
-.part + .part:not(.missing, .floor, #left-out) { padding-top: 0; }
-.part + .part:not(.missing, .floor, #left-out)::before { content: ""; grid-column: 1 / -1; border-top: var(--line) solid var(--ink); margin-bottom: 1.5rem; }
+.part + .part:not(.missing, .floor, #unseen) { padding-top: 0; }
+.part + .part:not(.missing, .floor, #unseen)::before { content: ""; grid-column: 1 / -1; border-top: var(--line) solid var(--ink); margin-bottom: 1.5rem; }
 .from { font-size: var(--t-small); }
 
-/* Four answers before anything else, the bad news among them. */
+/* The answers before anything else, the bad news among them. The first one took a test. */
 .answers { align-items: end; gap: 3rem 4rem; }
-.answers ul { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 4rem; }
+.answers ul { grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem 4rem; align-items: end; }
 .answers li a { display: block; font-size: var(--t-body); line-height: 1.35; text-decoration-thickness: 1px; }
 .answers li a:hover { text-decoration-thickness: 3px; }
 .answers li b { display: inline-block; width: 100%; font: 700 clamp(4.5rem, 8.4vw, 7.5rem)/.8 var(--display); letter-spacing: -.055em; margin-bottom: 1.1rem; }
+.answers .best a { font-size: var(--t-text); }
+.answers .best b { font-size: clamp(7rem, 21vw, 18.5rem); color: var(--accent); white-space: nowrap; }
 
 /* One large picture to read. */
 .large { display: grid; margin: 0; width: 100%; max-width: 36rem; justify-self: end; }
@@ -65,9 +67,19 @@
 /* The people we miss: a full picture. */
 .missing { --ground: #8FC6E8; --quiet: #6FACD3; --accent: #D7301F; background: var(--ground); padding-bottom: 2.5rem; }
 .missing canvas { grid-column: 1 / -1; width: calc(100% + 2 * var(--side)); height: clamp(20rem, 46svh, 30rem); margin: 0 calc(-1 * var(--side)); }
-.what-if { grid-column: 1 / -1; display: grid; grid-template-columns: auto 16rem minmax(0, 1fr); gap: .75rem 1.75rem; align-items: center; }
-.what-if .switch button { padding-inline: .25rem; text-align: center; }
-.what-if .from { grid-column: 1 / -1; }
+.what-if { grid-column: 1 / -1; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: .75rem 1.75rem; align-items: center; }
+.what-if .switch button { padding-inline: 1.25rem; text-align: center; }
+
+/* Four groups of hospitals, from those of which we see few people to those of which we see many. */
+.groups { grid-column: 1 / -1; width: 100%; border-collapse: collapse; }
+.groups :is(th, td) { padding: .75rem 0 .9rem; border-top: var(--line) solid var(--ink); vertical-align: baseline; }
+.groups th { width: 40%; padding-right: 2rem; text-align: left; font: 640 var(--t-label)/1.2 var(--display); }
+.groups td { font: 700 var(--t-title)/.9 var(--display); letter-spacing: -.045em; }
+.groups tr:last-child td { color: var(--accent); }
+@media (forced-colors: active) {
+  .groups { --ink: CanvasText; --accent: CanvasText; color: CanvasText; }
+  .groups td { forced-color-adjust: none; } /* or its ground would cover the line above it */
+}
 
 /* Answers we don't use: three short pieces in a row. */
 .cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 4rem; }
@@ -91,13 +103,21 @@
   .part, .every > div, .scores { grid-template-columns: minmax(0, 1fr); }
   .large { justify-self: start; }
   .answers ul, .cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .answers .best { grid-column: 1 / -1; }
   .what-if { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 44rem) {
   .part { gap: 2rem; padding-block: 3rem; }
-  .answers ul { grid-template-columns: repeat(auto-fit, minmax(max(8rem, 40%), 1fr)); gap: 2rem 1.25rem; } /* two in a row, one with very large letters */
+  .groups tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--line) solid var(--ink); padding: .75rem 0 1rem; }
+  .groups th { grid-column: 1 / -1; width: auto; }
+  .groups :is(th, td) { border: 0; padding: 0; }
+  .groups td { padding-top: .6rem; }
+  .answers ul { grid-template-columns: repeat(auto-fit, minmax(max(8rem, 40%), 1fr)); gap: 2rem 1.25rem; align-items: start; } /* two in a row, one with very large letters */
   .answers li b { font-size: min(4.5rem, 22vw); }
+  .answers .best b { font-size: min(11rem, 45vw); }
   .cards { grid-template-columns: minmax(0, 1fr); }
+  .what-if .switch { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr)); }
+  .what-if .switch button { padding-inline: .25rem; }
   .smalls { gap: .6rem; }
   .smalls b, .smalls small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .smalls button { display: block; margin: 0; }

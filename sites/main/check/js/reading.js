@@ -7,7 +7,7 @@ import { drawAgainst } from "./against.js";
 import { Held } from "./held.js";
 import { load } from "./load.js";
 import { RESULTS } from "./results.js";
-import { Unseen } from "./unseen.js";
+import { groups, inRecords, Unseen } from "./unseen.js";
 import { capital } from "./words.js";
 
 const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -15,16 +15,17 @@ const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven",
 /** Fills the whole part. */
 export async function reading(part) {
   const [catalogue, facts, ...results] = await Promise.all(["catalogue/catalogue.json", "catalogue/facts.json", ...RESULTS.map((name) => `check/results/${name}.json`)].map(load));
-  const [rule, against, quality, who, age, watch] = results;
+  const [unseen, asking, against, quality, who, age, watch] = results;
   const { questions } = catalogue;
   const find = (name) => part.querySelector(`[data-${name}]`);
 
-  const numbers = numbersOf({ questions, facts, rule, against, quality, who, age });
+  const numbers = numbersOf({ questions, facts, unseen, asking, against, quality, who, age });
   for (const node of part.querySelectorAll("[data-read]")) node.textContent = numbers[node.dataset.read];
 
-  new Held(find("held"), { questions, rule });
+  new Held(find("held"), { questions, tests: unseen.goals });
   drawAgainst(find("against"), { questions, against });
-  new Unseen(find("missing"), { who, everyone: (100 * facts["knee-kneel-can"].value) / facts["knee-kneel-people"].value });
+  new Unseen(find("missing"), { who, example: exampleOf(facts) });
+  fill(find("groups"), groups(who));
   fill(find("faults"), quality.faults.found.map(({ name, where, what, evidence }) => el("div", {},
     el("dt", {}, capital(name)),
     el("dd", {}, `${capital(where)}. ${what}`, el("details", {}, el("summary", {}, "How we know"), evidence.map((sentence) => el("p", {}, sentence)))))));
@@ -55,23 +56,40 @@ export function drawModels(part, { in_plain_words: words, table }) {
   part.hidden = false;
 }
 
+const exampleOf = (facts) => ({ people: facts["example-people"].value, can: facts["example-can"].value });
+
 /** The numbers in the sentences of index.html, by the name each has there. */
-function numbersOf({ questions, facts, rule, against, quality, who, age }) {
-  const goals = questions.filter(({ kind }) => kind === "goal").map(({ id }) => rule.questions[id]);
+function numbersOf({ questions, facts, unseen, asking, against, quality, who, age }) {
   const worries = questions.filter(({ kind }) => kind === "worry");
-  const typical = (key) => oneDecimal(middle(goals.map((goal) => goal[key])));
+  const { off_by: off, chance_would_leave: chance, skill: oursLater, skill_of_better_full_model: modelLater } = unseen.typical_goal;
+  const [worst, { off_by: worstOff, people: tested }] = Object.entries(unseen.goals).reduce((most, next) => (next[1].off_by > most[1].off_by ? next : most));
+  const worstGoal = questions.find(({ id }) => id === worst);
+  const { hospitals_that_changed_less_the_others: changed, last_year_less_the_years_before: { never_the_other_way: unchanged } } = asking.goals[worst];
   const { ours, same_three_answers: same, best_full_model: model, people_10_points_apart: apart } = against.typical_goal;
   const of = (id, whose) => against.questions[id].skill[whose === "ours" ? "ours" : against.questions[id].best_model].toFixed(1);
   const official = quality.against_nhs_england;
-  const { left_the_overall_questions_blank: blank, change_from_one_year_to_the_next: change } = who;
+  const { left_the_overall_questions_blank: blank, change_from_one_year_to_the_next: change, of_100_people_operated_on: lost, what_if: whatIf } = who;
+  const [[, formsFirst], [fewer, formsSecond]] = Object.entries(change.returned_of_100_asked);
+  const { same_hospital_from_year_to_year: moreForms } = who.hospitals_with_many_and_with_few.returned.kneeling["10_more_in_100"];
   const repeats = ["knee", "hip"].flatMap((joint) => Object.values(quality.rows[joint])).reduce((sum, { repeat_operations: rows }) => sum + rows, 0);
   const [widest] = age.largest_by_age;
   const widestGoal = questions.find(({ id }) => id === widest.question);
   return {
-    off: typical("usual_gap"),
-    chance: typical("gap_chance_would_leave"),
+    off: off.toFixed(1),
+    chance: chance.toFixed(1),
+    "new-year": Object.keys(tested).at(-1),
+    "worst-goal": worstGoal.name,
+    "worst-joint": worstGoal.joint,
+    "worst-off": worstOff.toFixed(1),
+    changed: changed.changed,
+    "changed-fell": (-changed.points).toFixed(1),
+    "unchanged-fell": (-unchanged.points).toFixed(1),
+    failing: /more than (\d+) points/.exec(unseen.how_to_read.failed)[1],
+    failed: unseen.failed ? "It did fail." : "Neither happened.",
     ours: ours.toFixed(1),
     model: model.toFixed(1),
+    "ours-later": oursLater.toFixed(1),
+    "model-later": modelLater.toFixed(1),
     "same-answers": same.toFixed(1),
     apart: Math.round(apart),
     "pain-knee": of("knee-pain", "ours"),
@@ -80,14 +98,23 @@ function numbersOf({ questions, facts, rule, against, quality, who, age }) {
     "pain-hip-model": of("hip-pain", "model"),
     worries: number(worries.length),
     "worries-alike": number(worries.filter(({ traits }) => traits.length === 0).length),
-    seen: 100 - who.what_if.of_100_operated_we_do_not_see,
-    unseen: who.what_if.of_100_operated_we_do_not_see,
-    "blank-knee": Math.abs(blank.knee.points),
-    "blank-hip": Math.abs(blank.hip.points),
+    seen: 100 - whatIf.of_100_operated_we_do_not_see,
+    unseen: whatIf.of_100_operated_we_do_not_see,
+    "seen-kneel": inRecords(who, exampleOf(facts)).kneeling,
+    "lost-before": lost.never_filled_in_the_first_form,
+    "lost-match": lost.sent_back_both_but_could_not_be_matched,
+    "lost-after": lost.filled_in_the_first_form_only,
+    "more-forms": 10, // as the name in the file says
+    "more-moved": Math.abs(moreForms.points),
+    "if-worse": whatIf.if_they_did_this_many_points_worse[1],
+    "then-lower": Math.round(whatIf.the_figure_for_everyone_would_be_lower_by[1]),
+    "blank-knee": Math.abs(blank.knee.points).toFixed(1),
+    "blank-hip": Math.abs(blank.hip.points).toFixed(1),
     faults: quality.faults.found.length,
     "faults-in-words": IN_WORDS[quality.faults.found.length],
-    "forms-first": Math.round(change.returned_of_100_asked["2022/23"]),
-    "forms-second": Math.round(change.returned_of_100_asked["2023/24"]),
+    "year-fewer": fewer,
+    "forms-first": Math.round(formsFirst),
+    "forms-second": Math.round(formsSecond),
     "fell-knee": Math.abs(change.points.knee),
     "fell-hip": Math.abs(change.points.hip),
     repeats: number(repeats),
@@ -102,20 +129,9 @@ function numbersOf({ questions, facts, rule, against, quality, who, age }) {
       [`score-${joint}-${whose}`, official[joint][key].improved.toFixed(1)],
       [`better-${joint}-${whose}`, official[joint][key].much_better_with_repeat_operations.toFixed(1)],
     ]))),
+    "official-year": official.year,
     "guide-ours": facts["knee-better-everyone"].value,
+    "years-from": facts["years-from"].text,
+    "years-to": facts["years-to"].text,
   };
-}
-
-/** The value in the middle: half are smaller, half are larger. */
-function middle(values) {
-  const sorted = [...values].sort((a, b) => a - b);
-  const half = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
-}
-
-/** One digit after the point. A half goes to the even digit, as in our research, so that both say 1.2 for 1.25. */
-function oneDecimal(value) {
-  const tenths = Number((value * 10).toFixed(6));
-  const near = Math.round(tenths);
-  return ((Math.abs(tenths - Math.trunc(tenths)) === 0.5 && near % 2 !== 0 ? near - 1 : near) / 10).toFixed(1);
 }
