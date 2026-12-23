@@ -1,176 +1,184 @@
-# A Hundred Like You: product spec
+# A Hundred Like You: what it does and why
 
-> Thinking about a new hip or knee? Say what you want to do again, and see how it went for a
-> hundred people like you.
+> Thinking about a new hip or knee? Say what you want to do again, and see how it went for a hundred
+> people like you.
 
-This file says what we build and why. `ARCHITECTURE.md` says how the parts fit together. When
-the two disagree with the code, fix one of them in the same change.
+This file says what the product does and why. [`ARCHITECTURE.md`](ARCHITECTURE.md) says how the parts
+fit together. Where one of them and the code disagree, fix one of them in the same change.
 
 ## Who it is for
 
-A person in England who has been offered a first hip or knee replacement and has to decide,
-and the daughter, husband or friend who is helping them. Typical age: about 70. Often on a
-phone or an old laptop, often anxious, sometimes with little English.
+A person in England who has been offered a first hip or knee replacement and has to decide, and the
+daughter, husband or friend who helps them. Many are about 70. Many use a phone or an old laptop. Most
+are worried, and some speak little English.
 
-What they ask is not what the leaflets answer. The person asks "will I be able to kneel in my
-garden?", "will I sleep?", "can I manage the stairs on my own?" NHS England's decision aid for knee
-osteoarthritis (July 2022, made with experts in explaining risk) drew on these same records. It
-gives one figure for everybody: 75 of 100 people felt much better. It doesn't say how many could
-kneel or climb stairs, or how it went for people who started out badly.
+They ask what the leaflets don't answer. Will I kneel in my garden again? Will I sleep? Can I manage the
+stairs on my own? NHS England's decision aid for knee osteoarthritis (July 2022, made with experts in
+explaining risk) drew on the same records as we do. It gives one figure for everybody: 75 of 100 people
+felt much better. It doesn't say how many could kneel or climb stairs, or how it went for people who
+started out badly.
 
 ## Why it needs many desks
 
-The NHS asks every patient the same questions before the operation and about six months after.
-The answers sit with 256 NHS trusts and independent hospitals. One hospital alone usually has
-too few people like you to say anything fair (the typical patient has 28 there, and about 4,600
-across England). So each hospital gets its own **desk**. A desk never shows its table. It
-publishes the table hidden behind random numbers that cancel out only when a whole region's
-desks are added up. Too few alone, enough together.
+The NHS asks every patient the same questions before the operation and about six months after. The
+answers belong to 256 NHS trusts and independent hospitals. A typical patient finds 28 people like them
+at their own hospital, and about 4,600 in all of England. So each hospital gets a **desk**: a small
+website with an agent of its own that speaks for the patients who answered there.
 
-Today every desk is built by us from records NHS England already publishes. That lets anyone
-check that the hidden sum equals the direct count. The point of the design is what comes next:
-a hospital can run the same kit on answers it has never published.
+A desk shows figures only for all its people together. Its table, the one that knows who started out
+like you, it publishes hidden behind random numbers. They cancel out only when a whole region's desks are
+added up. Too few alone, enough together.
+
+We made all 256 desks ourselves, from records that NHS England publishes. So anybody can check that the
+hidden sum equals the direct count. What comes next is the point: hospitals can use the same kit for
+answers that nobody publishes, such as another operation, this year's patients, or whether a new knee
+was full or partial.
 
 ## Why now, and beyond England
 
-England shows what these answers can do because NHS England publishes them record by record. In
-the United States hospitals have had to collect the same kind of answers from Medicare patients
-since July 2024, before and about a year after a new hip or knee. The first results go public in
-summer 2027, as one figure for each hospital. A patient will then see how many people gained enough
-points on a score, and still not know whether people like them managed the stairs. The answers will
-sit in thousands of separate hospitals that can't simply hand them over. That is the gap the kit is
-made for. Its list of questions is a file, so another questionnaire, another country or another
-operation needs a new list and no new code.
+England shows what such answers can do, because NHS England publishes them record by record. In the
+United States hospitals have had to collect the same kind of answers from Medicare patients since July
+2024, before and about a year after a new hip or knee. The first results go public in summer 2027, as one
+figure for each hospital. A patient will then see how many people gained enough points on a score, and
+still not know whether people like them managed the stairs. The answers will sit in thousands of
+hospitals that can't simply hand them over. That is the gap the kit is made for. Its questions are a
+file, so another questionnaire, another country or another operation needs a new list and no new code.
 
 ## Three rules the product never breaks
 
-1. **AI finds the words, code does the counting.** No number and no medical claim on the page
-   is written by a language model. Agents pass *references* in square brackets. Code fetches
-   what a reference stands for, checks it and shows it.
-2. **What you tap stays with you.** The answers about yourself are used in the page only. They
-   go to no desk, no server and no AI.
-3. **We show what happened to other people. We do not say what will happen to you, and never
-   whether to have the operation.**
+1. **AI finds the words. Code does the counting.** No language model writes a number or a medical claim
+   on the page. Agents pass *references* in square brackets, and code fetches, checks and shows what they
+   stand for. A number that an AI makes up is crossed out in front of the visitor.
+2. **What you tap stays with you.** The AI reads what you type and the goals on your list. Your answers
+   about yourself never leave the page: they go to no desk, no server and no AI.
+3. **We show what happened to other people.** We don't say what will happen to you, and never whether to
+   have the operation.
 
 ## The visit
 
-One page, five scenes. The same hundred people are on stage all the time.
+One page, and the same hundred people on it all the time.
 
-### 1. Arrive
+### Say what you want to do again
 
-*Thinking about a new hip or knee?* **Before you say yes, meet a hundred people like you.** The
-crowd walks in and leaves a place free among them. There the page asks its question over one large
-text box: *What do you want to do again?* Below stand three examples the visitor can tap. Each is
-sent as it stands there:
+"Before you say yes, meet a hundred people like you." The hundred stand left and right of one question:
+*What do you want to do again?* The visitor writes in any language, taps one of three examples, or taps
+*My knee* or *My hip* and then pictures. Below, the page says where the numbers come from, why it takes
+256 desks, and that it isn't the NHS.
 
-- "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee
-  right for me?"
-- "My mum can't get her socks on any more. Will a new hip help?"
-- "¿Podré volver a bajar las escaleras con una rodilla nueva?"
+While the AI reads, the two halves of the crowd walk towards each other and meet.
 
-Under the box, for people who don't want to type or have no AI set up: *Or tap*, *My knee* or
-*My hip*, then pictures of the things people were asked about. A tap counts from the first picture
-on: until the page is whole, `js/early.js` keeps the last one and says so.
+### "I heard two things"
 
-### 2. "Here is what I heard"
+Each thing stands there in the visitor's own words, with the question the NHS asked under it. Code checks
+that the words are really theirs. *Keep* or *Not this*.
 
-The goal finder splits the visitor's paragraph into goals. Each card quotes the visitor's own
-words and shows the question the NHS really asked. The code checks that the quote is in what
-the visitor wrote. The visitor keeps or drops each card.
+If nobody was ever asked about something, such as dancing at a wedding, the page says so and offers the
+closest question. The wish itself goes on the page for the appointment.
 
-Things nobody ever asked about get a card too: *"dance at my granddaughter's wedding": nobody
-asked about dancing. The closest questions were walking and standing up.* The visitor can use
-a closest question instead. The unasked goal still goes on the sheet as a question for the
-surgeon.
+Somebody who writes about their mother is asked about her: "Can your mother kneel down and get up again
+now?"
 
-### 3. "Three quick taps about you"
+### A few short questions
 
-Only the traits that change the answer for the chosen goals, at most three per goal, one per
-screen, big buttons, always a Skip. The first is usually the same thing before the operation
-("Can you kneel down and get up again now?"). A line says why we ask and that the tap stays in
-the page.
+Only what changes the answer for these goals: how it is now, a disability, being a woman or a man, and a
+few more. One at a time, with large buttons, and every one can be skipped. Next to them stands "Your
+answer stays on this page."
 
-### 4. The answer
+### The answer
 
-The crowd fills region by region as the desks answer. Then the figures move: those who could
-do it do it, the others don't. Full-bleed colour, one colour world per goal.
+> **12 of 100 people like you** could kneel down and get up again with little or no difficulty, about six
+> months after a new knee. 30 more could, but with more difficulty. 58 could not. Some people never try.
 
-- **12 of 100 people like you could kneel down and get up again** about six months after a new knee.
-- Counted from 10,068 people who started out like you: women with a disability who could not kneel
-  before. With many more people the figure would most likely land between 11 and 14.
-- Everyone: 30 of 100. A switch moves the crowd between "people like you" and "everyone".
-- When someone can already do it, the answer says so, and how many lost it: of 100 people who could
-  kneel before, 35 no longer could, or not as easily.
-- *More like you* / *more people*: step the group narrower or wider, with its size shown.
-- *How easily?*: the five answer levels.
-- *What might help*: cards from the evidence desk.
-- *Ask your hospital's desk*, *Add to my sheet*, *Next goal*, *Read this aloud*.
+Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the others stand.
 
-### 5. The sheet
+- **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
+  before the operation." Every underlined word can be tapped and changed.
+- **How sure.** "Give or take: 11 to 14. One in four who had the operation is counted."
+- **Everyone.** One tap, and 30 kneel. Then back.
+- **The pain.** It is what brings most people to the surgeon, so it stands under every answer: 88 of 100
+  had less than before.
+- **If you can do it now,** the page says that first, and then how many could not afterwards, or not as
+  well.
 
-One printed page for the appointment: the goals in the visitor's words, the counts, the
-questions to ask, where each comes from, and space for the answers. If the visitor writes in
-another language, each question appears in that language and in English.
+Below that the visitor finds how easily it went, what else went well and what went wrong, research on what
+might help, their own hospital's figure with what would be usual there, and official advice on the first
+weeks at home. *Read this aloud* reads the answer.
+
+### A page for the appointment
+
+One sheet of paper for the visitor and the surgeon: the goals in the visitor's words, the counts, a few
+questions with room to write down the answers, and where each figure comes from. Visitors who write in
+another language get each question in that language and in English.
+
+### When it can't wait
+
+If somebody writes of chest pain, a leaking wound or not wanting to live, no AI is asked first. The number
+to call fills the window, and a tap dials it.
 
 ## The agents
 
-| Agent | Where it runs from | Its one job |
+| Agent | Where it lives | Its one job |
 | --- | --- | --- |
-| Guide | our page | talks with the visitor, moves the page, asks the others |
-| Goal finder | our page | turns a messy paragraph into questions the NHS asked, and says which were never asked |
-| Sheet writer | our page | writes the questions for the appointment, each tied to a source |
-| Evidence desk | its own site | picks research cards that fit the goal and says whom they apply to |
-| Recovery desk | its own site | the first weeks at home: living alone, stairs, driving, when to call for help |
+| Guide | our page | talks with the visitor, moves the page, asks the other websites |
+| Goal finder | our page | finds the questions that people were asked in what somebody wrote |
+| Sheet writer | our page | writes the questions for the appointment |
+| Evidence desk | its own website | picks research cards, and says whom each was tried on |
+| Recovery desk | its own website | picks official advice for the first weeks at home |
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
-Every request to another site is shown word for word before it goes, and the visitor can say no.
-*Who was asked* keeps the full list: which desks, what was sent, what came back, what it cost.
+**The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to
+the answer the guide says: *You wrote "I live alone". Shall I ask two of our own websites?* Two slips show
+the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes without a yes.
+*Who was asked* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
+and wrote.
 
-## Without an AI key
+**Other websites can ask ours.** Any agent can put the same question to `people_like` for its own visitor,
+without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how, and
+[other teams' sites](checks/other-teams.md) already did.
 
-Everything in scenes 2 to 5 works by tapping, with no AI at all. Typed English text is matched
-by keywords, and the page says so. *Watch an example* plays a recorded conversation with a
-made-up person (Margaret, 72) through the live page: recorded words, live counts, labelled as
-such. If our free AI allowance is available the guide works without a key; when it runs out,
-the page says so and carries on by tapping.
+## Without an AI
 
-## Look and feel
+We pay for a daily amount of AI, so most visitors need no key. When it is used up, the page says so.
+Then everything works by tapping, and typed English is matched by the words the page knows. The figures
+are the same, because no AI ever counts. Visitors can also use a key of their own, which goes straight to
+the company it belongs to, or a model on their own computer.
 
-Pictograms in the tradition of Isotype (Otto and Marie Neurath, Gerd Arntz), who drew
-statistics as people so that anyone could read them. Ours are older people in ordinary clothes,
-the same hundred in every scene, each a little different. Flat colour, full-bleed grounds, no
-cards on white, no gradients, no glass, no emoji.
+## Look
 
-- Display type: Jost. Text: Atkinson Hyperlegible. Both self-hosted (OFL).
-- Body text 20 px or more, 7:1 contrast for text, touch targets 56 px or more.
-- Works by keyboard and screen reader, honours reduced motion, reads answers aloud.
-- The guide speaks in captions under the stage, like subtitles, with the full transcript one
-  tap away. The stage is the product, the chat is not.
+Our people follow Isotype: Otto and Marie Neurath and Gerd Arntz drew statistics as people, so that
+anybody could read them. Ours are older people in ordinary clothes, each a little different, and the
+crowd is the same from the first screen to the last. Every goal has a colour that fills the window.
+
+- Large type: Jost. Text: Atkinson Hyperlegible, made for people who see badly. Both are free fonts and
+  own address.
+- Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more.
+- Everything works by keyboard and with a screen reader, and stands still for those who ask their
+  computer for less movement.
+- The guide speaks in captions under the picture, like subtitles. What it said before is one tap away.
 
 ## Voice
 
-Plain English a 70-year-old reads once and understands. Short sentences. Sentence case. No
-em dashes, no exclamation marks, no "unlock", "empower", "journey" or "seamless". Say "people"
-rather than "patients" where possible. Say what we don't know.
+Words a 70-year-old reads once and understands. Short sentences. "People" rather than "patients". When we
+don't know something, we say so.
 
-## What we say about limits, wherever a number is shown
+## What the page says about its limits
 
-- These are people who answered both times and could be matched to their hospital record: about
-  one in four of those operated on. People who did badly may have answered less, or more. We can't
-  tell. Younger people, people from poorer areas and people who are not white answered less often.
-- About six months after surgery. Many people go on improving after that.
+- These people answered both times and could be matched to their hospital record: about one in four of
+  those operated on. Those who did badly may have answered less, or more. We can't tell. Younger people,
+  people from poorer areas and people who are not white answered less often.
+- The answers are from about six months after surgery. Many people go on improving after that.
 - Nobody here was left without surgery, so this can't say what waiting would do.
-- It was the first time that joint was replaced. The records don't say whether a knee was full or
+- It was the first time that this joint was replaced. The records don't say whether a knee was full or
   partial.
-- The kneeling question asks about kneeling down and getting up again. It doesn't ask on what
-  ground or for how long, so it isn't a question about gardening.
-- Some people seem to have misread the walking question, so that figure is probably about one point
-  too low. The figure for hip pain is probably a few points too low, for a similar reason.
-- Some answers were recorded wrongly at some hospitals. Those we found are left out
-  (`research/results/quality.json`).
-- It is what happened to others, not a forecast for you.
+- The kneeling question doesn't ask on what ground or for how long. So it isn't a question about
+  gardening.
+- Some people seem to have misread the walking question, so that figure is probably about one point too
+  low. The figure for hip pain is probably a few points too low, for a similar reason.
+- Some answers were recorded wrongly at some hospitals. We leave out those we found
+  ([`quality.json`](../research/results/quality.json)).
+- It is what happened to others, not a forecast.
 
-## Not in the product
+## What it doesn't do
 
-Rankings of hospitals or surgeons. Advice to operate or not. Accounts, analytics, cookies,
-a database of visitors. Any claim that a hospital runs or approves its desk.
+It ranks no hospital and no surgeon. It gives no advice for or against the operation. It has no accounts,
+no cookies and no list of visitors. And nowhere does it claim that a hospital runs or approves its desk.
