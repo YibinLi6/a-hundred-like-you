@@ -29,9 +29,13 @@ test("other sites may read the public files, at any depth", () => {
   }
 });
 
-test("other sites may frame a bridge, and nothing else changes for it", () => {
-  for (const path of ["/bridge/action-bridge", "/rrj/bridge/action-bridge"]) {
-    assert.equal(policyOf(path), policyOf("/").replace("; frame-ancestors 'self'", ""), path);
+test("other sites may frame a bridge and read what it shares, and nothing else changes for it", () => {
+  // The address with .html, too: the host sends its headers with the way to the shorter one.
+  for (const path of ["action-bridge", "action-bridge.html", "bridge-actions.js", "agent-manifest.json"].flatMap((file) => [`/bridge/${file}`, `/rrj/bridge/${file}`])) {
+    const { "content-security-policy": policy, "access-control-allow-origin": readers, ...others } = headersFor(rules, path);
+    assert.equal(policy, policyOf("/").replace("; frame-ancestors 'self'", ""), path);
+    assert.equal(readers, "*", `${path}: browsers refuse a header with two values`);
+    assert.deepEqual({ "content-security-policy": policyOf("/"), ...others }, headersFor(rules, "/"), path);
   }
 });
 

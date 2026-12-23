@@ -51,7 +51,7 @@ export async function publishAgents({
   const [{ name, frontMan, config }] = networks;
   const manifest = {
     brand,
-    networks: networks.map(({ name, frontMan, metadata }) => ({ name, front_man: frontMan, hocon: `./${name}.network.json`, description: metadata.description, tags: ["agentified-website", "health", "patient-reported-outcomes"], sample_queries: metadata.sample_queries })),
+    networks: networks.map(({ name, frontMan, config: { metadata } }) => ({ name, front_man: frontMan, hocon: `./${name}.network.json`, description: metadata.description, tags: ["agentified-website", "health", "patient-reported-outcomes"], sample_queries: metadata.sample_queries })),
     llm_router: { base_url: relay || BYOK_ROUTER, mock: false, byok_router: BYOK_ROUTER, ...(relay ? { publisher_funded: true } : {}) },
     allowed_peers: peers,
     peer_policy: { mode: "closed", deny_origins: [], note: peers.length ? "Only the partner desks of A Hundred Like You." : "This site calls no other site." },

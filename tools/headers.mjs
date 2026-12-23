@@ -29,6 +29,13 @@ const WORKER_POLICY = "default-src 'none'; script-src blob:; connect-src 'none';
 /** A header that a broader rule has set already must be taken off first, or both would apply. */
 const instead = (name, value) => [`! ${name}`, `${name}: ${value}`];
 
+/**
+ * Other sites load a bridge in a hidden frame, so framing is allowed there. And they may read its files:
+ * these say which of our actions we share, and with whom. Whoever looks after agentic websites, such as
+ * a search engine for them, reads that in a visitor's browser before it sends anybody to us.
+ */
+const BRIDGE = [...instead("Content-Security-Policy", PAGE_POLICY), ...instead("Access-Control-Allow-Origin", "*")];
+
 const RULES = {
   "/*": [
     `Content-Security-Policy: ${PAGE_POLICY}; frame-ancestors 'self'`,
@@ -39,10 +46,9 @@ const RULES = {
   // Public files that other sites and their agents read.
   "/*.bin": ["Access-Control-Allow-Origin: *"],
   "/*.json": ["Access-Control-Allow-Origin: *"],
-  // Other sites load a bridge in a hidden frame, so framing is allowed there. A region has these
-  // folders once more for each desk, one level down.
-  "/bridge/*": instead("Content-Security-Policy", PAGE_POLICY),
-  "/:desk/bridge/*": instead("Content-Security-Policy", PAGE_POLICY),
+  // A region has these folders once more for each desk, one level down.
+  "/bridge/*": BRIDGE,
+  "/:desk/bridge/*": BRIDGE,
   "/runtime/sandbox-worker.js": instead("Content-Security-Policy", WORKER_POLICY),
   "/:desk/runtime/sandbox-worker.js": instead("Content-Security-Policy", WORKER_POLICY),
 };
