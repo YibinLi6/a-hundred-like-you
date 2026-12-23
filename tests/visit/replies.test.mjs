@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load, openVisit } from "./helpers/world.mjs";
 
+const { sayDesk } = await load("shared/agents/told.js");
 const { showReply } = await load("sites/main/js/replies.js");
+const { learn, named } = await load("sites/main/js/sentences.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const EVIDENCE = { kind: "evidence", name: "The evidence desk", short: "The evidence desk" };
 const RECOVERY = { kind: "recovery", name: "The recovery desk", short: "The recovery desk" };
@@ -36,6 +38,24 @@ test("cards that only come closest are told as that", async () => {
   const [{ ref, title }] = shown;
   assert.equal(ref, "E11");
   assert.equal(tell, `The evidence desk has no card on this. The closest is "${title}" [E11].`);
+});
+
+test("a desk is called by its name in the visitor's language, and so is what it does not have", async () => {
+  const { visit } = await openVisit({ words: ["Quiero volver a arrodillarme en el jardín, es la rodilla izquierda"] });
+  await visit.finder.learn("Quiero volver a arrodillarme en el jardín, es la rodilla izquierda");
+  await learn("es");
+  assert.equal(visit.finder.language, "es");
+  const evidence = named(EVIDENCE, "es");
+  assert.deepEqual([evidence.short, evidence.name], ["El mostrador de estudios", "The evidence desk"], "the log keeps the name of the site");
+  const { shown, lead, nothing } = await reply(visit, evidence, "One lesson helped [E07].");
+  assert.deepEqual([shown.map(({ ref }) => ref), lead, nothing], [["E07"], "El mostrador de estudios dice:", "El mostrador de estudios no tiene nada sobre esto."]);
+  assert.equal(sayDesk(evidence.short, { shown, lead, nothing }).text, `${lead} ${shown[0].title} [E07].`);
+  assert.equal(sayDesk(evidence.short, { shown: [], lead, nothing }).text, nothing);
+  const { tell } = await reply(visit, evidence, "There is no card on this. The closest: Something [E11].", "What helps with dancing after a new hip?");
+  assert.match(tell, /^El mostrador de estudios no tiene ninguna ficha sobre esto\. La más cercana es ".+" \[E11\]\.$/);
+  assert.equal(named({ kind: "hospital", place: "Epsom and St Helier", short: HOSPITAL.short }, "es").short, "El mostrador de Epsom and St Helier");
+  assert.equal(named({ kind: "partner", short: "Sow Clock" }, "es").short, "Sow Clock", "other people's websites keep their name");
+  assert.equal(named(EVIDENCE, "nl").short, "The evidence desk", "a language without a file");
 });
 
 test("a hospital's desk shows what our request asked for, whatever it answers", async () => {

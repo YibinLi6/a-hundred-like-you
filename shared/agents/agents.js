@@ -24,7 +24,7 @@ import { learnAdvice } from "./no-advice.js";
 import { offerActions } from "./page-actions.js";
 import { fitArguments, repairReply } from "./repair.js";
 import { withLinks } from "./with-links.js";
-import { isTranslationOf, withoutQuotes } from "./translation.js";
+import { isTranslationOf, toTranslate, withMarks, withoutQuotes } from "./translation.js";
 import { Setup } from "./setup.js";
 import { inPlainText, newReport, tidy, toolsUsed } from "./steps.js";
 import { alreadyTold, sayDesk } from "./told.js";
@@ -40,16 +40,19 @@ const TIME_LIMIT_ON_THIS_COMPUTER = 300_000;
 const TRANSLATION_LIMIT = 6_000; // then the English stays
 // Every request says which page it is for: our relay takes no other.
 const TRANSLATOR = 'You translate single sentences of the page "A Hundred Like You" for its visitors.';
+// How each language speaks to somebody it doesn't know, where one word says it.
+const YOU = { es: "usted", fr: "vous", de: "Sie", it: "Lei", ro: "dumneavoastră", tr: "siz", zh: "您" };
 
 // The guard and the check for advice know the words of ten languages. They are fetched with the
 // first message, so that a page opens fast, and no word of an AI is shown before they are here.
 let guard = null;
 let why = null; // the reasons it gives, by their kind
+let hasTheSameNumbers = null;
 async function fetchChecks(text) {
   const codes = languagesOf(text);
   const [checks, { CLAIMS }] = await Promise.all([import("../guard/guard.js"), import("../guard/claims.js"), learnAdvice(codes)]);
   await CLAIMS.learn(codes);
-  ({ guard, WHY: why } = checks);
+  ({ guard, hasTheSameNumbers, WHY: why } = checks);
 }
 
 const emptyCost = () => ({ calls: 0, sent: 0, received: 0, tokensIn: 0, tokensOut: 0, measured: true, money: null });
@@ -60,8 +63,6 @@ const lower = (name) => name.replace(/^The /, "the ");
 const shortOf = (site) => site.short ?? site.name;
 
 const isForeign = (language) => language !== null && language.code !== "en";
-// Whether a sentence still has to be put into the visitor's language. A site may have it already.
-const needsTranslating = (text, language) => isForeign(language) && isEnglish(withoutQuotes(text));
 // Some models write their tool calls as text, or copy a result as it came. That is not for the visitor.
 const isCall = (written) => /^\s*(?:[{<]|\[\s*[{[]|\[TOOL|```)/i.test(written);
 
@@ -75,7 +76,7 @@ function inBrief({ told }) {
   const news = all.filter(({ minor }) => !minor);
   const reports = (news.length ? news : all).slice(-2);
   const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : startOf(reports[0]?.text ?? "", REPORT);
-  return { text, isSeen: reports.every(({ isSeen }) => isSeen) };
+  return { text, isSeen: reports.every(({ isSeen }) => isSeen), leads: reports.flatMap(({ lead }) => lead ?? []) };
 }
 
 export class Agents extends Emitter {
@@ -128,9 +129,10 @@ export class Agents extends Emitter {
    *                 name, and url is the page a visitor can open there
    * onPartnerReply({ site, request, refs, text, failed, declined })
    *                 shows what the references stand for. Returns { shown: [{ ref, title }], says,
-   *                 brief, tell }. says is what the page tells of it, as [{ ref, text }], if the
-   *                 titles say too little, and brief the same with fewer words. tell is a whole
-   *                 sentence for the visitor, if the usual one does not fit.
+   *                 brief, lead, nothing, tell }. says is what the page tells of it, as [{ ref, text }],
+   *                 if the titles say too little, and brief the same with fewer words. lead and nothing
+   *                 are as in told.js. tell is a whole sentence for the visitor, if the usual one does
+   *                 not fit.
    *                 failed: the site did not answer. declined: nothing went there, because the
    *                 visitor said no, or picked no site for a link slot (then site is null).
    *                 another: they meant another site for the link slot, and are asked which one
@@ -576,7 +578,7 @@ export class Agents extends Emitter {
   // urgent.js has no phrase for.
   #mayStand(caption, turn) {
     if (this.#instead(caption, turn)) return false;
-    return callsForHelp(caption) || !needsTranslating(caption, this.#language);
+    return callsForHelp(caption) || !isForeign(this.#language) || !isEnglish(withoutQuotes(caption));
   }
 
   // What the site says instead of these words, or null when they may stand.
@@ -593,30 +595,30 @@ export class Agents extends Emitter {
     return this.#inTheirLanguage({ text: this.#instead(said, turn) ?? said }, { ask, turn });
   }
 
-  // A sentence of our own in the visitor's language. The English stands there until it has come.
-  // What the page shows anyway is not worth the wait.
-  async #inTheirLanguage({ text, isSeen = false }, { ask, turn }) {
-    if (isSeen || !needsTranslating(text, this.#language)) return text;
+  // A text of our own in the visitor's language. What is English in it stands there until the translation
+  // has come. What the page shows anyway is not worth the wait.
+  async #inTheirLanguage({ text, isSeen = false, leads = [] }, { ask, turn }) {
+    const open = !isSeen && isForeign(this.#language) && toTranslate(text, leads);
+    if (!open) return text;
     turn.onCaption(this.#guarded(text, turn), { final: false });
-    return this.#translate(text, ask);
+    const translated = await this.#translate(open, ask);
+    return translated ? joined([open.head, translated, open.tail]) : text;
   }
 
-  // Puts a sentence into the visitor's language, or gives it back when that did not work. Quotes
-  // are the visitor's own words, so they stay out of it. It is a conversation of its own, because
-  // small models lose a reference or the language in a longer one.
-  async #translate(text, ask) {
-    const quotes = [];
-    const bare = text.replace(/"[^"]*"/g, (quote) => `[${quotes.push(quote)}]`);
-    const request = `Translate this into ${this.#language.name}. Leave everything in square brackets as it is. Answer with the translation only.\n\n${bare}`;
-    const long = sentencesOf(text).length;
+  // Puts what toTranslate() found into the visitor's language, or returns null when that did not work. It
+  // is a conversation of its own, because small models lose a reference or the language in a longer one.
+  async #translate(open, ask) {
+    const { english, marks } = open, { name, code } = this.#language;
+    const you = YOU[code] ? `, and say "${YOU[code]}" for "you"` : "";
+    const request = `Translate this into ${name}${you}. Leave everything in square brackets as it is. Answer with the translation only.\n\n${english}`;
+    const long = sentencesOf(english).length;
     const reply = await ask([{ role: "system", content: TRANSLATOR }, { role: "user", content: request }], [], { brief: long, quiet: true, within: AbortSignal.timeout(TRANSLATION_LIMIT) });
     const content = reply?.content ?? "";
-    if (!quotes.every((quote, i) => content.includes(`[${i + 1}]`))) return text;
+    if (!marks.every((_, i) => content.includes(`[${i + 1}]`))) return null;
     // Some models add something of their own in brackets, such as "[link to the evidence]".
-    const ours = plainText(content).replace(/\[[^\]]*\]/g, (mark) => (bare.includes(mark) ? quotes[mark.slice(1, -1) - 1] ?? mark : ""));
-    const whole = captionOf(ours, "", long);
-    const isWhole = whole.length >= text.length * (DENSE.test(whole) ? 0.2 : 0.5);
-    return isWhole && isTranslationOf(whole, text) ? whole : text;
+    const [whole, original] = [captionOf(withMarks(plainText(content), open), "", long), withMarks(english, open)];
+    const isWhole = whole.length >= original.length * (DENSE.test(whole) ? 0.2 : 0.5);
+    return isWhole && isTranslationOf(whole, original) && hasTheSameNumbers(withoutQuotes(whole), withoutQuotes(original)) ? whole : null;
   }
 
   // The tool call the site insists on when an agent skipped it, or null.

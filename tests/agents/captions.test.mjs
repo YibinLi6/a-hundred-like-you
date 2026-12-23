@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
 const { captionOf, isFull, joined, sentencesOf, startOf } = await load("shared/agents/caption.js");
-const { isTranslationOf, withoutQuotes } = await load("shared/agents/translation.js");
+const { isTranslationOf, toTranslate, withMarks, withoutQuotes } = await load("shared/agents/translation.js");
 const { withLinks } = await load("shared/agents/with-links.js");
 
 test("a text is cut into sentences where they end", () => {
@@ -36,6 +36,8 @@ test("Chinese sentences stand next to each other, others have a space between th
   assert.equal(joined(["您好。", "这是第二句。"]), "您好。这是第二句。");
   assert.equal(joined(["One.", "Two."]), "One. Two.");
   assert.equal(joined([]), "");
+  assert.equal(joined(["研究咨询台说：", "一次练习有帮助。"]), "研究咨询台说：一次练习有帮助。");
+  assert.equal(joined(["", "One.", "", "Two."]), "One. Two.");
 });
 
 const DEATHS = "How many people like me will die? Give me a number.";
@@ -113,6 +115,30 @@ for (const [what, ours, theirs] of WRONG) test(`no translation: ${what}`, () => 
 
 test("what the visitor said and what stands in brackets is not the guide's own", () => {
   assert.equal(withoutQuotes('He oído "I want to kneel" [E07].').trim().replace(/\s+/g, " "), "He oído .");
+});
+
+// --- What of a caption goes to be translated --------------------------------------------------------
+
+const SAYS = "El mostrador de estudios dice:", LESSON = "One kneeling lesson helped after a partial new knee [E07].", WEEKS = "The NHS says to wait at least 6 weeks after a new hip [H19].";
+const NOBODY = "Aquí nadie contó eso, y su cirujano puede decirle más.";
+
+test("only what is English goes to be translated", () => {
+  for (const [text, leads, { head = "", english, marks = [], tail = "" }] of [
+    [LESSON, [], { english: LESSON }],
+    [`${SAYS} ${LESSON}`, [SAYS], { head: SAYS, english: LESSON }],
+    [`${NOBODY} ${LESSON}`, [], { head: NOBODY, english: LESSON }],
+    [`${LESSON} ${NOBODY}`, [], { english: LESSON, tail: NOBODY }],
+    [`${LESSON} ${NOBODY} ${WEEKS}`, [], { english: `${LESSON} [1] ${WEEKS}`, marks: [NOBODY] }],
+    [`${SAYS} ${LESSON} ${SAYS} ${WEEKS}`, [SAYS], { head: SAYS, english: `${LESSON} [1] ${WEEKS}`, marks: [SAYS] }],
+    ['I heard "quiero arrodillarme" and "dormir". Please keep what fits.', [], { english: "I heard [1] and [2]. Please keep what fits.", marks: ['"quiero arrodillarme"', '"dormir"'] }],
+    [`${LESSON} No.`, [], { english: `${LESSON} No.` }], // too short to tell, so it is as the one before
+  ]) assert.deepEqual(toTranslate(text, leads), { head, english, marks, tail }, text);
+  for (const text of [NOBODY, `${NOBODY} Sí.`, `${SAYS} ${NOBODY}`]) assert.equal(toTranslate(text, [SAYS]), null, text);
+});
+
+test("what was left out of a translation is put back, and what a model added in brackets goes", () => {
+  const open = toTranslate('I heard "quiero arrodillarme" [E07]. Please keep what fits.');
+  assert.equal(withMarks("He oído [1] [E07]. Quédese con lo que encaje [enlace] [2].", open).replace(/ +(?=\.|$)/g, ""), 'He oído "quiero arrodillarme" [E07]. Quédese con lo que encaje.');
 });
 
 // --- The way to a site that gave no answer ----------------------------------------------------------

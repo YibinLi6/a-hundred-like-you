@@ -1,6 +1,8 @@
 // What a visitor and the guide are told of a desk's answer. The page "Make the AI lie" shows it with the
 // same code.
 
+import { joined } from "./caption.js";
+
 /** A sentence with the reference it comes from, before the full stop: "… after 3 months [H21]." */
 export const withReference = (text, ref) => `${text.replace(/\.$/, "")} [${ref}].`;
 
@@ -13,20 +15,22 @@ const IN_DOUBT = /\b(?:not|no|never|unclear|still|less|hardly)\b|n['’]t\b/i;
 const isInDoubt = ({ title }) => IN_DOUBT.test(title);
 
 /**
- * What a desk says, from the cards it named: { text, brief }. Where a title is no answer, the site picks
- * sentences from the cards. Else it is the best title, and one that says something else if there is any.
- * In brief there is only room for the second one if it does.
+ * What a desk says, from the cards it named: { text, brief, lead }. Where a title is no answer, the site
+ * picks sentences from the cards. Else it is the best title, and one that says something else if there is
+ * any. In brief there is only room for the second one if it does.
  *
  * :param name: how a caption calls the desk
  * :param shown: the cards the page shows, the best one first
  * :param says: what the site picked, [{ ref, text }], if it did. brief is the same in brief
+ * :param lead: what stands in front, in the visitor's language: "El mostrador de estudios dice:"
+ * :param nothing: the sentence for a desk without cards on this, in the visitor's language
  */
-export function sayDesk(name, { shown = [], says, brief = says }) {
-  if (!shown.length) return { text: `${name} has nothing on this.` };
-  const say = (lines) => `${name} says: ${lines.map(({ ref, text }) => withReference(text, ref)).join(" ")}`;
-  if (says?.length) return { text: say(says), brief: say(brief) };
+export function sayDesk(name, { shown = [], says, brief = says, lead, nothing = `${name} has nothing on this.` }) {
+  if (!shown.length) return { text: nothing };
+  const say = (lines) => joined([lead ?? `${name} says:`, ...lines.map(({ ref, text }) => withReference(text, ref))]);
+  if (says?.length) return { text: say(says), brief: say(brief), lead };
   const [first, ...others] = shown;
   const balance = others.find((card) => isInDoubt(card) !== isInDoubt(first));
   const titles = (cards) => say(cards.filter(Boolean).map(({ ref, title }) => ({ ref, text: title })));
-  return { text: titles([first, balance ?? others[0]]), brief: titles([first, balance]) };
+  return { text: titles([first, balance ?? others[0]]), brief: titles([first, balance]), lead };
 }
