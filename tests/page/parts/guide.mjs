@@ -399,7 +399,7 @@ export function guide(world) {
     await page.locator("#ai").click();
     await page.getByRole("button", { name: "Go on without an AI" }).click();
     assert.equal(await textOf(page, "#ai"), "Set up the AI guide");
-    assert.match(await textOf(page, "#say-help"), /what you type stays here/);
+    assert.match(await textOf(page, "#say-help"), /What you type stays here/);
     await page.locator("#say").fill(words);
     await page.keyboard.press("Enter");
     await scene(page, "heard");
