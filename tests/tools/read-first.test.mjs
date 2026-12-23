@@ -31,8 +31,8 @@ test("every address in them is one of ours and leads somewhere", () => {
 
 test("the site map has every page of the main site", () => {
   // dev/ is for us. It never goes online.
-  const folders = readdirSync(inMain(), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== "dev" && existsSync(inMain(entry.name, "index.html")));
-  assert.deepEqual(addresses("sitemap.xml").sort(), [`${ORIGINS.main}/`, ...folders.map(({ name }) => `${ORIGINS.main}/${name}/`)].sort());
+  const pages = readdirSync(inMain(), { recursive: true }).map((file) => file.replaceAll("\\", "/")).filter((file) => /(^|\/)index\.html$/.test(file) && !file.startsWith("dev/"));
+  assert.deepEqual(addresses("sitemap.xml").sort(), pages.map((page) => `${ORIGINS.main}/${page.replace("index.html", "")}`).sort());
 });
 
 test("they turn no search engine and no AI agent away, and tell them the limits", () => {
