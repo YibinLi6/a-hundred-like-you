@@ -19,6 +19,7 @@ const SCENES = {
   heard: { scene: "heard" },
   about: { scene: "about", question: "knee-kneel" },
   answer: { scene: "answer", question: "knee-kneel" },
+  pain: { scene: "answer", view: "pain", question: "knee-kneel" },
   found: { scene: "answer", view: "found", refs: ["E01"], question: "knee-kneel" },
   hospital: { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" },
   "a small hospital": { scene: "answer", view: "found", refs: ["NT215:knee-kneel"], question: "knee-kneel" },
@@ -217,7 +218,8 @@ export function looks(world) {
           await page.setViewportSize({ width, height });
           await page.waitForTimeout(80);
           const [people] = await boxes(page, "#answer .stand");
-          assert.ok(people.height >= enough, `${at}: people have ${people.height} pixels`);
+          // Whoever can do it already hears what they could lose, too, and that takes a line or two.
+          assert.ok(people.height >= (start ? enough - 35 : enough), `${at}: people have ${people.height} pixels`);
           const places = () => Promise.all(["#answer .switch", "#answer .stand"].map((part) => boxes(page, part)));
           const before = await places();
           shown = 1 - shown;

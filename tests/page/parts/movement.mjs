@@ -110,7 +110,7 @@ export function movement(world) {
         await button.click();
         await untilStill(page);
         const [{ from, to }] = await movements(page);
-        assert.ok(to - from <= 3000, `they moved for ${Math.round(to - from)} ms at ${width} by ${height}`);
+        assert.ok(to - from <= 3500, `they moved for ${Math.round(to - from)} ms at ${width} by ${height}`); // on a narrow stage some walk to their place first
         assert.deepEqual(await places(), before);
       }
       assert.equal(await titleOf(page), title);

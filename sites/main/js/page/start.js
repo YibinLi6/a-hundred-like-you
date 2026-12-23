@@ -10,6 +10,7 @@ import { found } from "./found.js";
 import { heard } from "./heard.js";
 import { listening } from "./listening.js";
 import { memory } from "./memory.js";
+import { pain } from "./pain.js";
 import { pictures } from "./pictures.js";
 import { Places } from "./places.js";
 import { sheet } from "./sheet.js";
@@ -188,7 +189,7 @@ export async function start({ stage, arrive, base, example = null }) {
   page.places = new Places({
     visit, fit, named,
     scenes: {
-      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), found: found(page), sheet: sheet(page),
+      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page),
     },
     onGo: (place, before) => {
       page.voice.moved(place, before);
