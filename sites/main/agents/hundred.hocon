@@ -3,11 +3,12 @@
 # addresses of the partner desks.
 {
     "metadata": {
-        "description": "Say what you want to be able to do again after a new hip or knee, and see how it went for a hundred people like you.",
+        "description": "Thinking about a hip or knee replacement? Say what you want to do again, such as kneel, climb stairs or sleep without pain, and see how it went for a hundred people like you.",
         "sample_queries": [
             "I want to kneel in my garden again and sleep through the night. Is a new knee worth it?",
-            "What helps people kneel after a new knee?",
-            "I live alone. What do I need in the first weeks at home?",
+            "Mum can't get her socks on. Will a hip replacement change that?",
+            "What helps people kneel after knee surgery?",
+            "I live alone. What do I need in the first weeks after the operation?",
             "Write the questions for my appointment."
         ]
     },
