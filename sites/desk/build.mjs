@@ -20,8 +20,11 @@ export default async function buildRegion({ out, region, ...built }) {
     bridgeModule: "../../bridge/bridge-actions.js",
   })));
   // The bridge gives our own main page another answer than the rest of the web. And the desk's own page
-  // asks that site when a question is about people that only all desks together can speak for.
-  await writeFile(path.join(out, "bridge", "main-page.js"), `export const MAIN_PAGE = ${JSON.stringify(built.origins.main)};\n`);
+  // asks that site when a question is about people that only all desks together can speak for. It also
+  // sends visitors there who would like to ask an AI, because the free one is not for the desks: see
+  // tools/origins.mjs.
+  const { main, relay } = built.origins;
+  await writeFile(path.join(out, "bridge", "main-page.js"), `export const MAIN_PAGE = ${JSON.stringify(main)};\nexport const HAS_FREE_AI = ${Boolean(relay)};\n`);
   await writePages({ out, region, ...built });
   await dropBuildFiles(out);
 }

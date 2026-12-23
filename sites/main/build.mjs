@@ -8,6 +8,7 @@ import { questionList } from "../../shared/agents/build/network.mjs";
 import { dropBuildFiles, publishAgents } from "../../shared/agents/build/publish.mjs";
 import buildCheck from "./check/build.mjs";
 import { IN_THE_NETWORK } from "./js/action-list.js";
+import buildForHospitals from "./kit/for-hospitals/build.mjs";
 
 /** What search engines and AI agents read first. {main} in them stands for the address of the main site. */
 export const READ_FIRST = ["robots.txt", "sitemap.xml", "llms.txt"];
@@ -15,6 +16,7 @@ export const withAddresses = (text, origins) => text.replace(/\{(main|evidence|r
 
 export default async function buildMain({ env, origins, out, catalogue }) {
   await buildCheck({ out: path.join(out, "check") });
+  await buildForHospitals({ out: path.join(out, "kit", "for-hospitals"), address: `${origins.main}/kit/for-hospitals/` });
   const evidence = `${origins.evidence}/evidence`;
   const recovery = `${origins.recovery}/recovery`;
   await publishAgents({

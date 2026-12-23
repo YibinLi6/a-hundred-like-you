@@ -1,0 +1,9 @@
+/* What all posters share. A poster is one flat colour, one line of words and our people. Its sizes are
+   parts of the window, so that it looks the same however large the picture is. */
+
+@import url("/shared/ui/ui.css");
+
+html { font-size: 16px; }
+body { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+h1 { position: absolute; left: 4.5vw; top: 3vw; font-size: 7.9vw; font-weight: 660; line-height: .98; letter-spacing: -.028em; white-space: nowrap; }

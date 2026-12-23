@@ -2,7 +2,8 @@
 
 import { el } from "../../ui/dom.js";
 import { mountRequest } from "../../ui/request.js";
-import { MAIN_PAGE } from "../../bridge/main-page.js"; // written by build.mjs
+import { SETUP_WORDS } from "../../ui/setup.js";
+import { HAS_FREE_AI, MAIN_PAGE } from "../../bridge/main-page.js"; // written by build.mjs
 import { openDesk } from "../site.js";
 import { speak } from "./speak.js";
 import { showTogether } from "./together.js";
@@ -26,12 +27,15 @@ const REQUEST_WORDS = {
   to: ({ name, kind, host }) => [name, WHOSE[kind], host],
 };
 const ASKED_WORDS = { sites: { whose: ({ whose }) => WHOSE[whose] } };
+const INSTEAD = `Ask on A Hundred Like You instead${HAS_FREE_AI ? ": an AI is on there" : ""}`;
 
 export async function openVoice() {
   const agents = await openDesk({ main: `${MAIN_PAGE}/` });
   const { code, catalogue, figures } = agents.outcome;
   const questions = new Map(catalogue.questions.map((question) => [question.id, question]));
   const there = (id) => `${MAIN_PAGE}/#${id}`;
+  /** The way to an AI that needs no key. The hospital goes along behind the "#", which no server gets to see. */
+  const toAnAi = (look) => el("a", { class: look, href: there(`hospital=${code.toLowerCase()}`) }, INSTEAD);
   // Where hardly anyone answered, some questions are not on the page. Their joint is.
   const here = (id) => (document.getElementById(id) ? id : questions.get(id).joint);
   let found = [], together = null;
@@ -47,6 +51,8 @@ export async function openVoice() {
     agents,
     words: WORDS,
     asked: ASKED_WORDS,
+    setup: { now: { ...SETUP_WORDS.now, none: [SETUP_WORDS.now.none, toAnAi("words")] } },
+    offersSetup: !HAS_FREE_AI,
     first: firstToAsk(figures),
     card(ref) {
       const question = ref.startsWith(`${code}:`) && questions.get(ref.slice(code.length + 1));
@@ -64,10 +70,12 @@ export async function openVoice() {
         if ([document.body, guide.element].includes(document.activeElement)) (answer ?? guide.element).focus({ preventScroll: true });
         return waysAfter(turn.some);
       }
-      if (!first) return [];
-      goTo(here(first));
-      // Without an AI the words may fit two questions, for a knee and for a hip.
-      return turn.byWords ? others.map(linkTo) : [];
+      if (first) goTo(here(first));
+      return [
+        // Without an AI the words may fit two questions, for a knee and for a hip.
+        ...(turn.byWords ? others.map(linkTo) : []),
+        ...(turn.error?.code === "no-ai" ? [toAnAi("btn small")] : []),
+      ];
     },
   });
 

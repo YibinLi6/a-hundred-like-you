@@ -49,6 +49,7 @@ export function questionsOnPage(world) {
           assert.match(await card.innerText(), /Tried on: [\s\S]+Keep in mind: /, id);
           assert.match(await card.getByRole("link").getAttribute("href"), /^https:\/\//, id);
         }
+        await page.locator("#weeks .calls").evaluate((one) => { one.open = true; }); // they wait behind one line
         assert.match(await textOf(page, "#weeks .signs"), new RegExp(`^After a new ${joint}: signs that need a call at once Call 999 .+ Call 111 `), id);
       }
     });
@@ -86,17 +87,5 @@ export function questionsOnPage(world) {
     const both = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"]), place: { scene: "answer", question: "knee-night" } });
     await answered(both);
     assert.ok((await both.locator("#limits").textContent()).includes(LINE));
-  });
-
-  test("a hospital says its own figure, or that it has too few answers for one", async (t) => {
-    const page = await openPage(t, world.sites, kneeling());
-    await answered(page);
-    await page.locator("#hospital input").fill("leeds general infirmary");
-    await page.getByRole("group", { name: "Hospitals" }).getByRole("button").first().click();
-    await page.getByText("The hospital does not run this desk").waitFor();
-    assert.match(await textOf(page, "#hospital .own"), /^Leeds Teaching Hospitals NHS Trust About six months after a new knee, \d+ of 100 people operated on at Leeds Teaching Hospitals NHS Trust could kneel down and get up again with little or no difficulty\./);
-    await page.getByRole("button", { name: "Choose another hospital" }).click();
-    await page.locator("#hospital input").fill("zzzzzz");
-    await page.getByText("No hospital here has that name. Try the town, or part of the name.").waitFor();
   });
 }

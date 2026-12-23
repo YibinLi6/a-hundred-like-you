@@ -3,6 +3,7 @@
 // file for the test runner, because every file has to build the sites for itself.
 
 import "./browser/every-page.mjs";
+import "./browser/loading.mjs";
 import "./browser/cards.mjs";
 import "./browser/hospitals.mjs";
 import "./browser/other-sites.mjs";

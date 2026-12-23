@@ -4,7 +4,8 @@
 //   mountRequest({ agents, words, other });
 //
 // From then on it answers agents.askVisitor. A question to another site may bring a `title` of its own,
-// and a sentence that says `why` it is asked. `other` can take over a kind of question the site
+// and a sentence that says `why` it is asked. The answer is "allow", "always", "decline" or "another":
+// the visitor means another site than this one. `other` can take over a kind of question the site
 // wants to ask in its own way: { hospital: ({ request, signal }) => "allow" | "decline" }.
 
 import { el, fill } from "./dom.js";
@@ -16,6 +17,8 @@ export const REQUEST_WORDS = {
   from: ["The guide", "on this page"],
   /** Who gets the words, whose website that is, and its address. */
   to: (site) => [site.name, "somebody else's website", site.host],
+  /** Next to a site that we only took from the visitor's words (site.guessed). */
+  another: "Not this one",
   only: "Only these words go there.",
   send: "Send it",
   decline: "Don't send",
@@ -42,7 +45,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
     sheet.close();
   };
   const button = (label, chosen, look = "btn line") => el("button", { class: look, type: "button", onClick: () => decide(chosen) }, label);
-  const party = ([name, whose, address]) => el("p", {}, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)]);
+  const party = ([name, whose, address], more) => el("p", {}, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)], more && [el("br"), more]);
 
   function draw({ kind, site, request, title, why }) {
     const partner = kind === "partner";
@@ -56,7 +59,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
         ? el("div", { class: "handover" },
           el("div", { class: "from" }, giver(), party(say.from)),
           el("div", { class: "slip" }, words, el("p", { class: "t-lead" }, say.only)),
-          el("div", { class: "to" }, taker(), party(say.to(site))))
+          el("div", { class: "to" }, taker(), party(say.to(site), site.guessed && button(say.another, "another", "words"))))
         : words,
       el("div", { class: "row" }, partner
         ? [button(say.send, "allow", "btn"), button(say.decline, "decline"), button(say.always, "always")]

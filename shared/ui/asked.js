@@ -1,15 +1,18 @@
 // "Who was asked": every desk, every other website and every AI call of this visit, with every word
 // that went out and came back.
 //
-//   const asked = mountAsked(button, { agents, words, desks });
+//   const asked = mountAsked(button, { agents, words, desks, card });
 //   asked.update();      when more desks have been asked
 //
+// `card(ref)` says what a reference in a reply stands for, as for the guide (guide.js).
 // `desks` is for a site that counts with hospital desks: { count(), regions(), about(regions) }. There
 // regions() resolves to [{ name, desks, state, list: [{ name, town, url }] }], and about() returns what
 // is to be said about them. Other sites leave it out.
 
+import { splitReferences } from "../guard/references.js";
 import { el, fill, number } from "./dom.js";
 import { panel } from "./panel.js";
+import { nodesOf } from "./parts.js";
 
 export const ASKED_WORDS = {
   title: "Who was asked",
@@ -17,7 +20,7 @@ export const ASKED_WORDS = {
   sites: {
     title: (n) => (n === 1 ? "other website" : "other websites"), none: "The guide asks you before it sends anything to one.",
     /** Whose website it is, for one entry of the log. */
-    whose: () => "somebody else's website", back: "It answered:",
+    whose: () => "somebody else's website", back: "It answered:", exact: "Its exact words",
   },
   ai: {
     title: (n) => (n === 1 ? "call to an AI" : "calls to an AI"),
@@ -36,7 +39,7 @@ const count = (n, one) => n > 0 && `${number(n)} ${n === 1 ? one : `${one}s`}`.r
 const time = (at) => el("time", { datetime: at }, new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
 const name = (agent) => (agent || "agent").replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 
-export function mountAsked(button, { agents, words = {}, desks = null }) {
+export function mountAsked(button, { agents, words = {}, desks = null, card = () => null }) {
   const say = { ...ASKED_WORDS, ...words, sites: { ...ASKED_WORDS.sites, ...words.sites }, ai: { ...ASKED_WORDS.ai, ...words.ai } };
   const sheet = panel({ name: "asked", title: say.title });
   const entriesOf = (kind) => agents.log.filter((entry) => entry.kind === kind);
@@ -61,11 +64,33 @@ export function mountAsked(button, { agents, words = {}, desks = null }) {
         el("ul", {}, region.list.map((desk) => el("li", {}, el("a", { href: desk.url }, desk.name), `, ${desk.town}`)))))));
   }
 
+  /** What a reference stands for. It is on the page below this panel. */
+  function below(ref) {
+    const known = card(ref);
+    return known && { ...known, onClick(event) {
+      sheet.close();
+      known.onClick?.(event);
+    } };
+  }
+
+  /**
+   * A reply the way people read it. Agents write a short name for each card, "[E07]", which is a riddle to
+   * anybody else. So the card's title stands there and leads to it, or nothing if the card isn't here.
+   */
+  function drawReply({ text }) {
+    const pieces = splitReferences(text);
+    const clear = pieces.map(({ text: words, refs = [] }) => words ?? refs.filter(({ ref }) => card(ref)).map(({ ref }) => `[${ref}]`).join(", "))
+      .join("").replace(/\s+(?=[.,;:?!])/g, "").replace(/ {2,}/g, " ").trim();
+    const parts = splitReferences(clear).flatMap(({ text: words, refs = [] }) => (words ? { type: "text", text: words } : refs.map(({ ref }) => ({ type: "card", ref }))));
+    return [el("p", {}, say.sites.back, " ", nodesOf(parts, { card: below })),
+      pieces.length > 1 && el("details", {}, el("summary", {}, el("span", {}, say.sites.exact)), el("p", {}, text))];
+  }
+
   const drawSites = (entries) => part(new Set(entries.map(({ to }) => to)).size, say.sites.title, entries.length === 0 ? el("p", {}, say.sites.none)
     : entries.map((entry) => el("div", { class: "stack" },
       el("p", {}, time(entry.at), " ", el("b", {}, entry.site), `, ${say.sites.whose(entry)}`, el("br"), entry.to),
       el("blockquote", { class: "t-sub" }, el("q", {}, entry.what)),
-      entry.failed ? el("p", {}, entry.failed) : entry.reply && el("p", {}, `${say.sites.back} ${entry.reply.text}`))));
+      entry.failed ? el("p", {}, entry.failed) : entry.reply && drawReply(entry.reply))));
 
   const written = ({ role, content, tool_calls: calls }) => `${role}:\n${content ?? ""}${calls ? `\n${JSON.stringify(calls.map((call) => call.function), null, 1)}` : ""}`;
 

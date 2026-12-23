@@ -108,7 +108,7 @@ svg, canvas, img { display: block; }
 /* === Buttons: plain solid shapes with big words ==================================================
    Under a mouse they grow a little. They never get paler, because pale looks switched off. */
 
-.btn { display: inline-block; min-height: 4rem; padding: 1.1875rem 1.625rem 1.25rem; background: var(--ink); color: var(--ground); font: 640 1.5625rem/1 var(--display); letter-spacing: -.01em; text-decoration: none; }
+.btn { display: inline-block; min-height: 4rem; padding: 1.1875rem 1.625rem 1.25rem; background: var(--ink); color: var(--ground); font: 640 1.5625rem/1 var(--display); letter-spacing: -.01em; text-decoration: none; text-wrap: balance; }
 .btn.line { border: 0; background: none; color: var(--ink); box-shadow: inset 0 0 0 var(--line) var(--ink); }
 .btn.small { min-height: var(--touch); padding: 1rem 1.25rem 1.0625rem; font-size: 1.3125rem; }
 @media (hover: hover) {
@@ -203,6 +203,18 @@ svg, canvas, img { display: block; }
 
 /* --- The guide ----------------------------------------------------------------------------------- */
 
+/* A page that comes before its guide has a line in the guide's place. It shows when a script says so, or
+   when nothing has taken its place after a long time, whatever the reason. */
+#guide:has(> .no-guide) { position: sticky; bottom: 0; z-index: 20; }
+.no-guide { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; min-height: 4.5rem; padding: .75rem var(--side); background: var(--floor); color: var(--floor-ink); --ring: var(--floor-ink); font: 400 1.25rem/1.4 var(--text); visibility: hidden; animation: no-guide 1ms 15s forwards; }
+.no-guide { animation-delay: 15s !important; } /* also for those who want less movement, see below */
+.no-guide.now { visibility: visible; animation: none; }
+.no-guide a { padding: .6rem 0; }
+@keyframes no-guide { to { visibility: visible; } }
+/* Pressed while the guide is still on its way: it counts, and looks like that. */
+#ai.held { background: var(--ink); color: var(--ground); box-shadow: .5rem 0 var(--ink), -.5rem 0 var(--ink); outline: .125rem solid transparent; outline-offset: 0; cursor: progress; }
+
+
 .guide { position: fixed; inset: auto 0 0; z-index: 20; padding: 0 var(--side); }
 .guide:focus { outline: none; }
 .guide form { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: .875rem 0; }
@@ -216,6 +228,7 @@ svg, canvas, img { display: block; }
 
 .caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; padding-top: 1.125rem; overflow-y: auto; }
 .caption { --caption-lines: 2; }
+.caption.in-full { max-height: max(50svh, 100svh - 11rem); }
 .caption > :first-child { display: contents; }
 .caption :is(.sub, .doing, .why) { grid-column: 1; }
 .caption-ways { grid-area: 1 / 2; }
@@ -350,6 +363,11 @@ svg, canvas, img { display: block; }
   .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
 }
 @media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }
+/* With letters twice as large there is only room for the box. The button comes below it once there is something to send or to stop. */
+@media (max-width: 17.5rem) {
+  .guide form { grid-template-columns: minmax(0, 1fr); }
+  .guide:not(.busy) form:not(:focus-within, :has(textarea:not(:placeholder-shown))) .btn { display: none; }
+}
 @media (max-width: 19rem) {
   .request blockquote { font-size: 1.5rem; }
   .handover { grid-template: "words words" auto "giver taker" auto "from from" auto "to to" auto "note note" auto / auto minmax(0, 1fr); }
