@@ -84,7 +84,7 @@ test("every hidden sum equals the direct count: 40 questions, nine regions, no d
     }
   }
   t.diagnostic(`${cells} cells compared, ${people} answers in them, 0 different`);
-  assert.equal(cells, 54_900);
+  assert.equal(cells, 56_925);
 });
 
 test("what the page counts is that same direct count", { skip: NEEDS_DATA }, async () => {

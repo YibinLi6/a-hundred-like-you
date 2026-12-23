@@ -1,4 +1,4 @@
-// Builds all twelve sites for the tests, at addresses of their own, and serves them the way
+// Builds all our websites for the tests, at twelve web addresses of their own, and serves them the way
 // the real host does. The two partner desks get the sample cards of tests/agents/fixtures.
 
 import { createHash } from "node:crypto";

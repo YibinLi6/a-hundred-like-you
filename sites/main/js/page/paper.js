@@ -1,7 +1,7 @@
 // The sheet of paper itself: what stands on it, in black and white. `sheet.js` decides which
 // questions are on it, and this draws them.
 
-import { sayAnswer } from "../../count/say.js";
+import { PERIOD, sayAnswer } from "../../count/say.js";
 import { el, fill } from "../../ui/dom.js";
 import { curly } from "../../ui/parts.js";
 import { tally } from "./figures.js";
@@ -83,7 +83,7 @@ export function drawPaper(paper, { visit, on, button = () => null, below = () =>
       loose.length > 0 && el("section", { class: "also" }, el("h2", {}, "Also"), el("div", {}, loose))),
     el("footer", {},
       el("p", {}, el("b", {}, SAY.forecast), counted.length > 1 && ` People who can do one of these can often do the ${counted.length > 2 ? "others" : "other"}, too.`),
-      counted.length > 0 && el("p", {}, "The black figures are the people each sentence counts. Counted from answers NHS England publishes about first operations in 2022/23 and 2023/24. Only people who answered both before and about six months after are in it."),
+      counted.length > 0 && el("p", {}, `The black figures are the people each sentence counts. Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both before and about six months after are in it.`),
       el("p", { class: "sources" }, sources(visit, on)),
       el("p", {}, "Made with A Hundred Like You, ", location.host, ".")));
   arrange(paper);

@@ -4,6 +4,7 @@
 // holds an instruction. It never holds a count or a tap either.
 
 import { findCards } from "../agents/cards.js";
+import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
 import { findsGoals, latestWords, toolsWanted } from "./route.js";
 import { sentencesIn } from "./sentences.js";
@@ -27,7 +28,7 @@ function heard(goals, visit) {
 
 // What the page is and where its figures come from, for a guide that is asked about that.
 const ABOUT = [
-  "This page shows how it went for people who had a first hip or knee replacement paid for by the NHS in England, from April 2022 to March 2024.",
+  `This page shows how it went for people who had a first hip or knee replacement paid for by the NHS in England, ${PERIOD}.`,
   "The NHS asked them the same questions before the operation and about six months after. NHS England publishes the answers without names, and this page counts them.",
   "Only people who answered both times are counted. It shows what happened to others. It is no forecast and no advice.",
   "The page is not run by the NHS, and no hospital has checked it.",
