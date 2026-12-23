@@ -166,6 +166,7 @@ export class CardDesk extends Agents {
   // whether to have the operation. asked: whether that may be in what they ask.
   async #haveFor(typed) {
     const words = await this.#shelf.words();
+    await words.learn(typed);
     return {
       fitting: findCards(this.cards, words, { joint: words.jointIn(typed) ?? undefined, about: typed }),
       known: words.asksWhetherToOperate(typed) ? notOurs(this.#about, this.language) : this.#about[words.asksAboutThePage(typed)] ?? null,

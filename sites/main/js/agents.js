@@ -9,7 +9,7 @@ import { visitActions } from "./actions.js";
 import { hospitalHint, hospitalLink, requestForHospital } from "./hospital-desk.js";
 import { showReply } from "./replies.js";
 import { knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
-import { learn, sentencesIn } from "./sentences.js";
+import { learn, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
 
 // Without an example to copy: a small model sends the example.
 const TOOL_NOTES = {
@@ -58,10 +58,7 @@ export class VisitAgents extends Agents {
         },
       },
       requests: { my_hospital_desk: (request) => requestForHospital(visit, request) },
-      prepare: async (words) => {
-        await learn(visit.finder.language);
-        if (visit.finder.asksFor(words).includes("sheet")) await visit.gather();
-      },
+      prepare: (words) => prepare(visit, words),
       linkFor: async (slot, { asked }) => hospitalLink(visit, partners, { asked }),
       linkHint: () => hospitalHint(visit),
       siteOf: (host) => partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host },
@@ -103,6 +100,8 @@ export class VisitAgents extends Agents {
   // The guide speaks of people like the visitor. When there are too few of them, the figure is
   // everyone's, and only the page may say so: it would tell the AI something about the taps.
   finished(text) {
+    const known = withTheTaps(this.#visit, text);
+    if (known !== text) return known;
     const everyones = referencesIn(text).find(({ ref, question }) => ref.startsWith("count:") && this.#visit.shown(question)?.step === "everyone");
     if (!everyones) return text;
     const say = sentencesIn(this.#visit.finder.language);
@@ -114,11 +113,19 @@ export class VisitAgents extends Agents {
     const { understood, say } = this.#visit.matchWords(words);
     const wasAQuestion = code !== "no-ai" && this.#visit.goals.length > 0;
     if (!understood) {
-      await learn(this.#visit.finder.language);
+      await prepare(this.#visit, words);
       return knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt }) ?? (wasAQuestion ? null : say);
     }
     return code === "no-ai" ? `${NO_AI} Please keep what fits and drop the rest.` : BY_WORDS;
   }
+}
+
+// Loads what code needs to answer by itself.
+async function prepare(visit, words) {
+  const { finder, joint } = visit;
+  await Promise.all([learn(finder.language), finder.learn(words)]);
+  if (finder.asksFor(words).includes("sheet")) await visit.gather();
+  if (finder.asks("wrong", words)) await visit.countEveryone(worriesOf(joint));
 }
 
 const cardsOf = (visit) => new Map([...visit.references().map((ref) => [ref, null]), ...visit.cards.map((card) => [card.ref, card])]);

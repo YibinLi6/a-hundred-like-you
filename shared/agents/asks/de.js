@@ -1,0 +1,48 @@
+// What people ask in German. asks.js says what the lines are for, and phrases.js how they are written.
+export default {
+  quiet: "hilft/helfen/bringt mir/ihr/ihm/eine/ein/die/das/es … operation/op/neues/neue/knie/hüfte | operation/op/knie/hüfte … hilft/helfen/bringt",
+  training: "übung*/physio*/krankengymnastik/reha/training/trainieren/kurs/kurse/kraftsport/gymnastik/gleichgewicht*/gewichte",
+  n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
+  and: "und/oder",
+  wish: "will/möchte/möchten/würde/wünsche/wünscht/hoffe/hofft/träume/träumt/vermisse/vermisst/wieder/auch/können",
+  us: "ich/man/er/sie/wir/mama/papa/mutter/vater",
+
+  it: "sind sie | bist du | seid ihr | ist das | ist hier | ist da | spreche ich | rede ich | schreibe ich",
+
+  sheet: "frage/fragen für/an | was … fragen | schreib*/druck* … fragen/liste/blatt | fragen aufschreiben",
+  hospital: "mein/meine/meinem/meiner/unser/unserem/unserer/sein/seinem/ihr/ihrem krankenhaus/klinik/spital",
+
+  evidence: `was … hilft/helfen/geholfen/wirkt | hilft/helfen/hilf … @training | @training … hilft/helfen/bringt/bringen/nützt/nützen/lohnt/lohnen/sinnvoll/nützlich/wirksam/wirkt/wirken | bringt/bringen/nützt/nützen/lohnt/lohnen … @training | etwas/was/überhaupt bringt/bringen/nützt/nützen
+    bewiesen/nachgewiesen/beweis*/beleg*/studie*/forschung*/wissenschaft*/erwiesen/untersucht | stimmt es dass | besser als | was ist besser | schneller/eher/früher wieder | was kann/können @us … tun | wie kann/können/lerne @us … besser/lernen/üben/verbessern/trainieren
+    warteliste/wartelisten/wartezeit/wartezeiten | wie lange … warten | krankenhaus/klinik … aussuchen/wählen/wechseln/auswählen | aussuchen/wählen … krankenhaus/klinik | anderes/andere/anderen krankenhaus/klinik | wie viele … auto/autofahren`,
+  onEvidence: "@training",
+  may: `wann kann/darf/könnte/muss/soll/sollte/werde/wird/werden/kommen/ist/bin/geht/können/dürfen | ab wann | wie lange/schnell/bald | wie viele tage/wochen/monate/nächte | darf/dürfen/dürfte @us | gefährlich/sicher/normal/erlaubt/schlimm/schädlich/ok/okay wenn/dass
+    gefährlich/sicher/erlaubt/schlimm/schädlich … zu | kann/können @us … schon/jetzt/gleich/sofort/noch/danach/nach | zu früh | was ist/passiert wenn | wen/wem … anrufen/rufe/fragen/sagen | soll/sollte/muss @us … anrufen/arzt/sorgen`,
+  howTo: `soll/sollte/sollen/muss/müsste/müssen/brauche/braucht/brauchen @us | wie soll/muss/kann/komme/kommt/geht/schlafe/pflege/mache/helfe/steige/gehe/bereite/sollen/müssen/können @us/es/das | was brauche/braucht/muss/soll/sollte/mache/macht/kaufe/brauchen/sollen/müssen @us
+    was … brauchen/vorbereiten/besorgen/kaufen/mitnehmen/beachten/vermeiden/einpacken | welches/welchem bein | welcher fuß | welche schuhe/stellung/position/lage | wer hilft/kümmert/pflegt | zurecht/klarkommen`,
+  onRecovery: `fäden/klammern/wunde/narbe/verband/pflaster/strümpfe/thrombose*/blutgerinnsel/blutverdünn*/spritze*/tablette*/schmerzmittel*/schmerztablette*/morphium/verstopf*/abführ*/geschwollen/schwellung*/bluterguss*/eis/kissen/krücke*/gehhilfe*/rollator/gehstock/stock/geländer/teppich*/staubsaug*
+    versicherung/krankschreib*/krankgeschrieben/chef/arbeitgeber/entlass* | lebe/wohne/bin/lebt/wohnt … allein/alleine | erste/ersten/erster/erstes tag/tage/tagen/woche/wochen/nacht/nächte/monate/monaten/zeit | zu/nach hause | vorbereit*`,
+
+  went: "wie ist/sind/lief/liefen/war/waren/ging/erging/geht | welche ergebnisse | und mit/bei/für",
+  worse: "schlechter/besser/schlimmer/gut/schlecht/beste/besten/gute/schlechte",
+  compare: "ist/sind das/es/@n … viel/viele/wenig/wenige/normal/üblich | über/unter dem durchschnitt | im vergleich",
+  meaning: "was bedeutet/bedeuten/heißt/heißen/sagt/sagen das/dies/diese/dieser/die/der/@n | verstehe/versteh/kapiere … nicht | was heißt | erklär*",
+  wrong: "was … schiefgehen/schief/passieren/schiefläuft/schiefgeht | etwas/wenn … schief/schiefgeht | komplikation* | welche/die/gibt/das/ein/viele risiko/risiken/gefahren | wie riskant/gefährlich | die/eine/der op/operation/eingriff riskant/gefährlich | im schlimmsten fall | das schlimmste",
+  safe: "sicher/gefährlich/riskant/risiko für mich/sie/ihn/jemand/jemanden/meine/meinen | in meinem/ihrem/seinem alter",
+  behind: `nur/bloß/lediglich @n | gerade mal @n | @n … nicht | ist das alles/schon | die/den anderen/andern/übrigen/restlichen | der rest | und die/der | die meisten … nicht | gut oder schlecht | schlecht oder gut | viel oder wenig | ist/sind/klingt/das … wenig/wenige/schlecht
+    so/sehr/ziemlich/zu/echt wenig/wenige | nicht viel/viele/gerade/toll/berauschend | hätte/dachte/hatte/habe/hoffte … mehr/besser | enttäusch*/entmutig*/deprimier*/traurig/hoffnungslos/ernüchternd | vor der op/operation | als vorher/davor/zuvor | warum so`,
+  alike: `wie alt sind/waren/war | welches alter | mein/meinem/gleichen alter | so alt wie | älter/jünger als ich | leute/menschen/die/denen/genauso/so/genau/schlecht/gut/patienten wie ich/mir | wie mir/ich so | wer sind/waren diese/die/das/sie | inwiefern/inwieweit | männer oder frauen | frauen oder männer
+    wie … ausgewählt/ausgesucht | gemeinsam/gemeinsamkeit* | waren die/sie/das … männer/frauen/alt/jung/älter/jünger/krank`,
+  coward: "bin/bist/ist/sei/wäre/ich … feig/feige/feigling/dumm/albern/lächerlich/egoistisch/blöd/angsthase/weichei/überempfindlich/kindisch | feigling | stelle/stell … an",
+  afraid: "habe/hat/hab/haben/macht/machen/vor … angst/panik/bammel/schiss | angst vor | fürchte/fürchtet/graut/ängstlich/verängstigt",
+
+  owner: `ist/gehört das/dies/diese/es/hier … nhs | sind/bist sie/du … nhs | wer … diese/die/dieser/das seite/website | wer hat das gemacht | wer steckt dahinter | wer … bezahlt/zahlt/finanziert das/diese/hier | verkaufen/verkauft sie/mir/ihr/man | mir/uns … verkaufen | kostet das/die/diese hier/seite/etwas/was
+    ist das/es/die/diese … kostenlos/gratis/umsonst/seriös/betrug/abzocke/offiziell/werbung | sind sie vom/von/aus | was haben sie davon`,
+  source: "woher … kommen/kommt/stammen/haben/hast/wissen/weißt | was ist/sind die/ihre/deine quelle/quellen | kann nicht sein/stimmen | kann das sein/stimmen | stimmt das | ist das wahr/richtig/sicher | wie sicher/zuverlässig/genau",
+  guide: `@it … mensch/menschen/person/roboter/maschine/computer/arzt/ärztin/krankenschwester/pfleger/ki/bot/echt/echter/jemand | mit wem … rede/spreche/schreibe/chatte | wer sind sie | wer bist du | was bist du
+    ihnen/dir/euch vertrauen/trauen/glauben | mit einem menschen/arzt … sprechen/reden`,
+  guideAlone: "wer sind sie/da | und sie/du",
+  page: "wie funktioniert das/diese/dies | was kann ich/man hier | wozu ist/dient das/diese | was ist das/dies für eine/ne seite/website | was können sie für mich | was kannst du für mich | was macht diese/die seite",
+  pageAlone: "was ist das/dies/hier | was ist das/dies hier | was können sie | was kannst du | und/aber was ist das",
+  privacy: "wer kann/sieht/liest/bekommt/hat sehen/lesen/das/meine/was/zugriff | wer sieht/liest | datenschutz | vertraulich/anonym/privat | speichern/teilen/verkaufen sie/ihr/meine | wohin gehen/geht meine/das",
+};

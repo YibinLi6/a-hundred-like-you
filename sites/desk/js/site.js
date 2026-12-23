@@ -19,7 +19,10 @@ export class OutcomeDesk extends Agents {
     desk = new OutcomeDesk({
       base,
       actions,
-      prepare: async (typed) => { asked = typed; },
+      prepare: async (typed) => {
+        asked = typed;
+        await desk.outcome.words.learn(typed);
+      },
       known: { desk: () => desk.#aboutItself(asked) },
       // Small models say that they have no figures, and do not look.
       insist: { desk: (used, said) => (said && !used.size && asksAboutPeople(desk.outcome, asked) ? { tool: "website_how_did_it_go", input: { about: asked } } : null) },
@@ -60,7 +63,8 @@ export class OutcomeDesk extends Agents {
   }
 
   /** Without an AI, key words still find the question. */
-  withoutAi(words, code) {
+  async withoutAi(words, code) {
+    await this.outcome.words.learn(words);
     const about = this.#aboutItself(words);
     if (about) return about;
     const { ids } = questionsFor(this.outcome, words);

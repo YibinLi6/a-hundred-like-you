@@ -41,5 +41,7 @@ async function showFigures(visit, site, { request, refs }) {
   const [closest] = asked.length ? [] : unasked.flatMap((one) => one.closest);
   if (closest) return { shown, tell: `${say.notAsked} ${say.closestTo(visit.questions.get(closest))}` };
   if (!figures.length) return {};
-  return { shown, tell: [...new Set(figures.map((figure) => say.atHospital(visit.questions.get(figure.question), figure, figures.length === 1)))].join(" ") };
+  // With what is usual next to it, one figure fills the caption. The page shows them all.
+  const [first] = figures;
+  return { shown, tell: say.atHospital(visit.questions.get(first.question), first) };
 }

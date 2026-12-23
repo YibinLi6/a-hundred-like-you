@@ -11,9 +11,13 @@ const { nameWords, placeIn } = await load("sites/main/js/hospital-names.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { Words } = await load("shared/agents/words.js");
 const { OTHER_LANGUAGES } = await load("shared/agents/other-languages.js");
+const { learnAsks } = await load("shared/agents/asks.js");
 
+// What asks.js can tell apart.
+const KINDS = ["sheet", "hospital", "went", "worse", "evidence", "onEvidence", "may", "howTo", "onRecovery", "compare", "meaning", "behind", "alike", "wrong", "safe", "coward", "afraid", "owner", "source", "guide", "page", "privacy"];
 const TOOLS = ["goal_finder", "sheet_writer", "website_look", "website_show_answer", "evidence", "recovery", "my_hospital_desk", "website_count_people_like"];
 await learn("es");
+await learnAsks();
 const english = sentencesIn("en");
 const spanish = sentencesIn("es");
 
@@ -232,11 +236,16 @@ test("every hospital is found by the first words of its name", () => {
   assert.deepEqual(missed, []);
 });
 
-test("the other languages know every way to ask", () => {
-  for (const [code, { asks, goals }] of Object.entries(OTHER_LANGUAGES)) {
-    assert.deepEqual(Object.keys(asks).sort(), ["compare", "evidence", "guide", "hospital", "meaning", "owner", "page", "recovery", "sheet", "source", "went"], code);
+test("the other languages know every way to ask", async () => {
+  const linesOf = async (code) => Object.keys((await load(`shared/agents/asks/${code}.js`)).default);
+  const isShared = (line) => !/Alone$/.test(line); // some languages need no line of that kind
+  const all = (await linesOf("en")).filter(isShared);
+  for (const [code, { goals }] of Object.entries(OTHER_LANGUAGES)) {
+    const own = await linesOf(code);
+    assert.deepEqual(all.filter((line) => KINDS.includes(line) && !own.includes(line)), [], code);
     for (const suffix of ["kneel", "pain", "night", "walk", "stairs", "socks", "shop"]) assert.ok(goals[suffix], `${code} ${suffix}`);
   }
+  assert.deepEqual(KINDS.filter((line) => !all.includes(line)), []);
 });
 
 test("every language names the years that the numbers come from", async () => {

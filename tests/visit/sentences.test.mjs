@@ -8,7 +8,7 @@ import { catalogue, DESKS, load } from "./helpers/world.mjs";
 const { CLAIMS } = await load("shared/guard/claims.js");
 const { guard, plainText } = await load("shared/guard/guard.js");
 const { referencesIn } = await load("shared/guard/references.js");
-const { captionOf, sentencesOf } = await load("shared/agents/caption.js");
+const { captionOf, joined, sentencesOf } = await load("shared/agents/caption.js");
 const { languageOf } = await load("shared/agents/language.js");
 const { isTranslationOf } = await load("shared/agents/translation.js");
 const { callsForHelp } = await load("shared/agents/urgent.js");
@@ -23,21 +23,32 @@ await CLAIMS.learn();
 // Every sentence with a figure, for one question, as a hospital's desk and the tables give it.
 function figures(say, question) {
   const there = { ref: `RVR:${question.id}`, name: HOSPITAL.name, ok: true, england: { people: 900 } };
+  const counted = { ...there, figure: { people: 214, of100: 81 } };
+  const usually = (where, more) => say.atHospital(question, { ...counted, usual: { usual: 74, low: 68, high: 80, where, ...more } });
   return [
     say.figureOf(question),
     say.figureOf(question, "everyone"),
     say.comparisonOf(question),
-    `${say.figureOf(question)} ${say.notAForecast}`,
-    say.atHospital(question, { ...there, figure: { people: 214, of100: 81 } }),
-    `${say.atHospital(question, { ...there, figure: { people: 214, of100: 81 } }, false)} ${say.notAForecast}`,
+    joined([say.figureOf(question), say.notAForecast]),
+    say.atHospital(question, counted),
+    ...["inside", "outside", "far"].map((where) => usually(where)),
+    usually("outside", { maybeTheForm: true }),
     say.atHospital(question, { ...there, figure: null }),
     say.atHospital(question, { ...there, figure: null, leftOut: true }),
   ];
 }
 
+// What became of the others, and who they all were. "Often" or "most people" in them would be struck
+// from a model's words. These stand because the page tells them.
+const behind = (say, question) => [say.behind(question), say.alike(question), say.alike({ ...question, traits: [] }), say.alike(question, { tooFew: true })];
+
 // What the guard would strike or could not resolve.
 const wrongIn = (text, told) => guard(text, { numbers, cards: [], visitorText: "", told }).filter(({ type }) => type === "struck" || type === "unknown");
-const numbers = Object.fromEntries(catalogue.questions.flatMap(({ id }) => [[`count:${id}`, "76"], [`everyone:${id}`, "74"], [`RVR:${id}`, "81"]]));
+const KINDS = { count: "76", everyone: "74", people: "3,204", partly: "13", rest: "11", better: "41", same: "35", worse: "9" };
+const numbers = Object.fromEntries(catalogue.questions.flatMap(({ id }) => [
+  ...Object.entries(KINDS).map(([kind, number]) => [`${kind}:${id}`, number]),
+  ...Object.entries({ "": "81", ":usual": "74", ":low": "68", ":high": "80" }).map(([part, number]) => [`RVR:${id}${part}`, number]),
+]));
 
 for (const code of LANGUAGES) {
   const say = sentencesIn(code);
@@ -59,8 +70,12 @@ for (const code of LANGUAGES) {
         assert.ok(referencesIn(text).length > 0, text);
         assert.deepEqual(wrongIn(text, told), [], text);
         assert.doesNotMatch(plainText(text), /undefined|null|\bNaN\b/, text);
-        assert.ok(plainText(text).length <= 400, text);
+        assert.ok(plainText(text.replace(/\[[^\]]*\]/g, "81")).length <= (code === "en" ? 400 : 500), text); // the others need more room
         assert.ok(sentencesOf(text).length <= 2, text);
+      }
+      for (const text of behind(say, question)) {
+        assert.deepEqual(wrongIn(text, `${told}\n${text}`), [], text);
+        assert.ok(!/undefined|null/.test(text) && sentencesOf(text).length <= 2, text);
       }
       const closest = say.closestTo(question);
       assert.deepEqual(wrongIn(closest), [], closest);
@@ -111,7 +126,8 @@ for (const code of LANGUAGES) {
 
   if (code !== "en") test(`${code}: right translations of the English sentences`, () => {
     for (const question of catalogue.questions) {
-      for (const [ours, model] of figures(say, question).map((text, i) => [text, figures(english, question)[i]])) assert.ok(isTranslationOf(ours, model), `${ours} | ${model}`);
+      const all = (language) => [...figures(language, question), ...behind(language, question)];
+      for (const [ours, model] of all(say).map((text, i) => [text, all(english)[i]])) assert.ok(isTranslationOf(ours, model), `${ours} | ${model}`);
     }
   });
 }

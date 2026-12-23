@@ -105,6 +105,14 @@ export class Partners {
     return this.#count.own(code, question);
   }
 
+  /**
+   * What would be usual at a hospital, and what chance alone can do there: { usual, low, high, where,
+   * maybeTheForm? }. Null when nobody can say: see Count.usual.
+   */
+  async usual(code, question) {
+    return (await this.#count.usual(code, question)).figure ?? null;
+  }
+
   // --- For the agents -------------------------------------------------------------------------
 
   /** The address of the agent network at a hospital's desk. */

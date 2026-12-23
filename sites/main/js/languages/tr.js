@@ -7,20 +7,20 @@ const JOINT = {
 };
 
 const COULD = {
-  kneel: () => "diz çöküp yeniden kalkabiliyordu",
+  kneel: () => "çok az zorlanarak ya da hiç zorlanmadan diz çöküp yeniden kalkabiliyordu",
   pain: ({ inside }) => `${inside} hiç ağrı duymuyordu ya da yalnızca çok hafif ağrı duyuyordu`,
-  sudden: ({ inside }) => `dört haftada en fazla bir iki gün ${inside} ani ve keskin ağrı duyuyordu`,
-  night: ({ word }) => `dört haftada en fazla bir iki gece yatakta ${word} ağrısı çekiyordu`,
+  sudden: ({ inside }) => `${inside} ani ve keskin ağrı duymuyordu ya da dört haftada yalnızca bir iki gün duyuyordu`,
+  night: ({ word }) => `geceleri yatakta ${word} ağrısı çekmiyordu ya da dört haftada yalnızca bir iki gece çekiyordu`,
   wash: ({ its }) => `${its} çok az sorun çıkararak ya da hiç çıkarmadan yıkanıp kurulanabiliyordu`,
   transport: ({ its }) => `${its} çok az sorun çıkararak ya da hiç çıkarmadan arabaya binip inebiliyor veya toplu taşıma kullanabiliyordu`,
-  walk: () => "ağrı şiddetlenmeden çeyrek saatten uzun yürüyebiliyordu",
+  walk: () => "şiddetli ağrı duymadan çeyrek saatten uzun yürüyebiliyordu",
   stand: ({ inside }) => `yemekten sonra ${inside} az ağrıyla ya da ağrısız sandalyeden kalkabiliyordu`,
-  limp: ({ its }) => `${its} yüzünden topallamıyordu ya da yalnızca bazen veya ilk başta topallıyordu`,
+  limp: ({ its }) => `${its} yüzünden topallamıyordu ya da yalnızca ara sıra topallıyordu`,
   work: () => "her zamanki işini ve ev işlerini çok az ağrıyla ya da ağrısız yapabiliyordu",
-  giveway: () => "dizinin boşalabileceğini hiç hissetmiyordu ya da yalnızca ara sıra hissediyordu",
-  socks: () => "çoraplarını yardım almadan giyebiliyordu",
-  shop: () => "evin alışverişini yardım almadan yapabiliyordu",
-  stairs: ({ word }) => `bir kat merdiven ${word === JOINT.knee.word ? "inebiliyordu" : "çıkabiliyordu"}`,
+  giveway: () => "dizinin boşalabileceğini hissetmiyordu ya da yalnızca ara sıra hissediyordu",
+  socks: () => "çoraplarını çok az zorlanarak ya da hiç zorlanmadan kendisi giyebiliyordu",
+  shop: () => "evin alışverişini çok az zorlanarak ya da hiç zorlanmadan kendi başına yapabiliyordu",
+  stairs: ({ word }) => `çok az zorlanarak ya da hiç zorlanmadan bir kat merdiven ${word === JOINT.knee.word ? "inebiliyordu" : "çıkabiliyordu"}`,
   better: ({ word }) => `${word} sorunlarının eskisinden çok daha iyi olduğunu söyledi`,
   result: () => "sonucun iyi, çok iyi ya da mükemmel olduğunu söyledi",
   again: ({ from }) => `aynı ${from} yeniden ameliyat olmuştu`,
@@ -31,16 +31,56 @@ const COULD = {
   allergy: () => "bir ilaca alerji ya da tepki gösterdiğini söyledi",
 };
 
+// What became of the others: first those who came close. After a worry it is everybody else.
+const HARDER = ["ayrıca {n} kişi daha çok zorlanarak yapabiliyordu", "{n} kişi yapamıyordu"];
+const NOT_SO = ["{n} kişide bu olmadı"];
+const OTHERS = {
+  kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
+  pain: ["ayrıca {n} kişi hafif ağrı duyuyordu", "{n} kişi orta ya da şiddetli ağrı duyuyordu"],
+  night: ["{n} kişi bazı geceler çekiyordu", "{n} kişi çoğu gece ya da her gece çekiyordu"],
+  sudden: ["{n} kişi bazı günler duyuyordu", "{n} kişi çoğu gün ya da her gün duyuyordu"],
+  walk: ["ayrıca {n} kişi 5 ile 15 dakika arası yürüyebiliyordu", "{n} kişi yalnızca evin içinde yürüyebiliyor ya da hiç yürüyemiyordu"],
+  stand: ["ayrıca {n} kişi orta şiddette ağrıyla yapabiliyordu", "{n} kişi çok şiddetli ağrı duyuyordu"],
+  limp: ["{n} kişi sık sık topallıyordu", "{n} kişi çoğu zaman ya da her zaman topallıyordu"],
+  work: ["{n} kişiyi ağrı orta derecede engelliyordu", "{n} kişiyi çok ya da tümüyle engelliyordu"],
+  giveway: ["{n} kişi bunu sık sık hissediyordu", "{n} kişi bunu çoğu zaman ya da her zaman hissediyordu"],
+  better: ["ayrıca {n} kişi biraz daha iyi dedi", "{n} kişi aynı ya da daha kötü dedi"],
+  result: ["{n} kişi orta dedi", "{n} kişi kötü dedi"],
+};
+
+// How the age mattered, where it did.
+const FEWER = { young: "60 yaşın altında bu sayı biraz daha düşüktü", old: "80 yaş ve üzerinde bu sayı biraz daha düşüktü" };
+
 export default {
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
   when: ({ joint }) => `${JOINT[joint].word} protezinden yaklaşık altı ay sonra`,
+  others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
   likeYou: (n, could, when) => `Sizinle benzer durumda başlayan 100 kişiden ${n} kişi, ${when} ${could}.`,
   everyone: (n, could, when) => `100 kişiden ${n} kişi, ${when} ${could}.`,
   there: (n, place, could, when) => `${place} hastanesinde ameliyat olan 100 kişiden ${n} kişi, ${when} ${could}.`,
-  england: (n) => `Tüm İngiltere'de bu, 100 kişiden ${n} kişiydi.`,
   inEngland: (n, could) => `Tüm İngiltere'de 100 kişiden ${n} kişi ${could}.`,
   compared: (n, could, all) => `Sizinle benzer durumda başlayan 100 kişiden ${n} kişi ${could}. Herkes arasında bu, 100 kişiden ${all} kişiydi.`,
+
+  between: [", ", ", ", "."],
+  thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi"],
+
+  within: (usual, low, high) => `Bu, rastlantının yaptığının içinde: ${usual} ve bu kadar yanıtı olan bir hastane yalnızca rastlantıyla ${low} ile ${high} arasında kalır.`,
+  outside: (usual, low, high) => `Bu, rastlantının genelde yaptığının biraz dışında: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır, ama hepsi değil.`,
+  far: (usual, low, high) => `Rastlantı tek başına farkı pek açıklamıyor: ${usual} ve bu kadar yanıtı olan hastaneler rastlantıyla genellikle ${low} ile ${high} arasında kalır.`,
+  usual: (n, alike) => `${alike ? "aynı durumda başlayanlarda" : "tüm İngiltere'de"} olağan olan 100 kişiden ${n} kişi`,
+  form: (usual) => `${usual}, ama fark formdan kaynaklanabilir: bu hastanenin birçok formu herhalde başka bir yolla toplanmış.`,
+  noUsual: "Bu sayfa orada neyin olağan olacağını söyleyemez, bu yüzden sayı tek başına az şey anlatır.",
+
+  topics: { now: "ameliyattan önce nasıl olduğu", disability: "engelli olup olmamak", conditions: "başka hastalıklar", sex: "kadın ya da erkek olmak", long: "sorunun ne zamandır sürdüğü", anxious: "kaygılı ya da keyifsiz hissetmek" },
+  sameAnswers: (n, topics) => `Bunlar, şu konularda sizinle aynı yanıtları veren ${n} kişi: ${topics}.`,
+  everybody: (n, joint) => `Bunlar, yeni ${JOINT[joint].word} takılan ve bu soruyu yanıtlayan herkes: ${n} kişi.`,
+  ages: ({ joint, fewer }) => `Yeni ${JOINT[joint].word} takılanların çoğu 60 ile 79 yaş arasındaydı ve ${FEWER[fewer] ?? "yaş bu sayıyı az değiştiriyordu"}.`,
+
+  wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
+    `${when} 100 kişiden ${wound} kişi yarayla ilgili sorun, ${urine} kişi idrarla ilgili sorun, ${allergy} kişi bir ilaca tepki, ${bleeding} kişi kanama bildirdi; ${readmitted} kişi yeniden hastaneye yatmış, ${again} kişi aynı ${JOINT[joint].from} yeniden ameliyat olmuştu.`,
+  withHips: (figures) => `Yeni kalçada bu sayılar ${figures} oldu ve kaç kişinin öldüğünü burada kimse saymadı.`,
+  notCounted: "Kaç kişinin öldüğünü ve yanıt vermeyenlerde nasıl olduğunu burada kimse saymadı.",
 
   notAForecast: "Bu, başkalarında nasıl olduğunu gösterir, size ne olacağını söylemez.",
   tooFew: "Güvenilir bir şey söylemek için sizinle benzer durumda başlayan çok az kişi var, bu yüzden bu sayı herkes için.",
@@ -55,11 +95,13 @@ export default {
   helpNow: "Şu anda biri tehlikedeyse 999'u arayın (Birleşik Krallık dışında kendi acil numaranızı), emin değilseniz 111'i. Biriyle konuşmaya ihtiyacınız varsa Samaritans'ı 116 123'ten arayın, ücretsiz, gece gündüz.",
   whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi yazın ve size benzeyen 100 kişiden kaçının bunu yapabildiğini görün.",
   whereFrom: "İngiltere'de NHS, ilk kalça ya da diz protezinden önce ve yaklaşık altı ay sonra aynı soruları sordu. NHS England yanıtları isimsiz yayımlıyor, bu sayfa da onları sayıyor: Nisan 2022 ile Mart 2025 arasındaki ameliyatlar.",
-  whoseIsIt: "Bu bağımsız bir sayfa: onu NHS yönetmiyor ve hiçbir hastane denetlemedi. Hastaların NHS'ye verdiği yanıtları sayıyor.",
-  whoAmI: "Ben bir yapay zekâyım, insan ya da doktor değilim. Başkalarında nasıl olduğunu gösterebilir ve cerrahınıza soracağınız soruları yazmanıza yardım edebilirim.",
-  whoSees: "Dokunduklarınız bu sayfada kalır. Yazdıklarınız size yanıt veren yapay zekâya gider ve başka bir siteye bir şey göndermeden önce size sorarım.",
+  whoseIsIt: "Burası NHS değil: bağımsız bir sayfadır, hiçbir hastane onu yönetmiyor ya da denetlemedi. Hastaların NHS'ye verdiği yanıtları sayar ve hiçbir şey satmaz.",
+  whoAmI: "Ben bir bilgisayar programıyım, bir yapay zekâyım, insan ya da doktor değilim. Başkalarında nasıl olduğunu gösterebilir ve cerrahınıza soracağınız soruları yazmanıza yardım edebilirim.",
+  whoSees: "Yapay zekâ yazdıklarınızı ve listenizdeki hedefleri okur. Kendinizle ilgili yanıtlarınız bu sayfadan hiç çıkmaz ve başka bir siteye bir şey göndermeden önce size sorarım.",
   nobodyCounted: "Bunu burada kimse saymadı. Sizin sağlık durumunuzdaki biri için riski cerrahınız söyleyebilir.",
   notOurs: "Buna siz ve cerrahınız karar verirsiniz. Bu sayfa yalnızca başkalarında nasıl olduğunu gösterir.",
+  noCoward: "Bir ameliyatı iyice düşünmek korkaklık değildir. Kimin haklı olduğunu söyleyemem, ama başkalarında nasıl olduğunu gösterebilir ya da cerrahınıza ne soracağınızı yazmanıza yardım edebilirim.",
+  afraid: "Ameliyattan korkmak utanılacak bir şey değildir. Başkalarında nasıl olduğunu gösterebilir ya da cerrahınıza ne soracağınızı yazmanıza yardım edebilirim.",
 
   and: "ve",
   or: "veya",
@@ -73,7 +115,7 @@ export default {
   keep: () => 'Doğru olanlarda "Keep" düğmesine dokunun.',
   nothingHeard: "Bunda sayılacak bir şey bulamadım: yeniden ne yapabilmek istiyorsunuz? Şu anda birinin yardıma ihtiyacı varsa 999'u arayın, emin değilseniz 111'i.",
   thereAlready: "Bu zaten sayfada.",
-  tapFirst: "Lütfen önce sayfadaki sizinle ilgili soruları dokunarak yanıtlayın. Neye dokunduğunuzu hiçbir zaman görmem.",
+  tapFirst: "Lütfen önce sayfadaki sizinle ilgili soruları dokunarak yanıtlayın. Bu yanıtlar sayfadan hiç çıkmaz.",
   sheetReady: "Soru kâğıdınız sayfada. Okuyun, istediğinizi değiştirin ve yazdırın.",
 
   askGoal: "Benim durumumda bunu daha olası ya da daha az olası yapan ne olabilir?",

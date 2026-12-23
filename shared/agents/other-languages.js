@@ -1,26 +1,13 @@
-// The goals in nine more languages, and what a visitor may ask for or about. With them the page can
-// check what an AI claims about a visitor's words, and find the plain cases without one. The
-// catalogue has the English words. `elsewhere` names the parts of the body whose pain is not the
-// joint's. The patterns read text as fold() leaves it: no capitals, accents or punctuation.
+// The goals in nine more languages. With them the page can check what an AI claims about a visitor's
+// words, and find the plain cases without one. The catalogue has the English words. `elsewhere` names
+// the parts of the body whose pain is not the joint's. The patterns read text as fold() leaves it: no
+// capitals, accents or punctuation.
 
 const words = (list) => new RegExp(`\\b(?:${list})\\b`);
 const signs = (list) => new RegExp(list); // for scripts without spaces
 
 export const OTHER_LANGUAGES = {
   es: {
-    asks: {
-      sheet: words("preguntas? (?:para|que (?:puedo|debo|debe))|que (?:\\w+ ){0,3}pregunt(?:o|e|ar|arle|arles|amos|en)"),
-      hospital: words("(?:mi|nuestro|su) hospital"),
-      recovery: words("primer[oa]s (?:dias|noches|semanas|meses)|preparar\\w*|en casa despues|vivo sol[oa]"),
-      evidence: words("que (?:me |le |nos )?(?:puede )?ayud\\w*|investigacion\\w*|estudios?|ejercicios?"),
-      meaning: words("que (?:quiere decir|significa|dice) (?:esto|eso|este|esta|ese|esa|la|el)|no (?:lo )?(?:entiendo|comprendo)|expli(?:ca|que)(?:me|lo)?"),
-      compare: words("es (?:esto |eso )?(?:muy )?(?:bueno|buena|malo|mala|mucho|muchos|poco|pocos|normal)|esta (?:bien|mal)"),
-      went: words("como (?:le |les )?(?:fue|ha ido|salio|resulto)|que tal|que resultados"),
-      owner: words("(?:es|son|eres|sois|pertenece) (?:\\w+ ){0,5}nhs|quien(?:es)? (?:\\w+ ){0,2}(?:hecho|creado|hizo|creo|lleva|gestiona|detras de) (?:esto|esta|la pagina|este sitio)"),
-      source: words("de donde (?:\\w+ )?(?:salen|sale|vienen|viene|son|proceden|saca\\w*)|como lo sabe[ns]?|cual(?:es)? (?:es|son) (?:la|las|sus?) fuentes?"),
-      guide: words("(?:eres|es usted) (?:un |una )?(?:persona|human[oa]|robot|bot|maquina|medic[oa]|doctora?|ia|inteligencia artificial)|quien (?:eres|es usted)|que eres|hablando con (?:un |una )?(?:persona|robot|maquina|medic[oa]|ia)"),
-      page: words("^(?:y )?que es (?:esto|eso|esta (?:pagina|web))|para que (?:sirve|es) (?:esto|esta)|como funciona (?:esto|esta)|que (?:puedo|se puede) hacer aqui|que puedes? hacer(?: por mi| tu| usted)?$"),
-    },
     goals: {
       kneel: words("arrodill\\w*|de rodillas|jardin\\w*|huerto|rezar"),
       pain: words("dolor\\w*|duelen?|doler"),
@@ -43,19 +30,6 @@ export const OTHER_LANGUAGES = {
     elsewhere: words("pecho|espalda|cuello|cabeza|hombros?|estomago|barriga|brazos?|manos?"),
   },
   fr: {
-    asks: {
-      sheet: words("questions? (?:pour|a poser)|que (?:\\w+ ){0,3}demander"),
-      hospital: words("(?:mon|notre|son) hopital"),
-      recovery: words("premier(?:e?s) (?:jours|nuits|semaines|mois)|prepar\\w*|a la maison apres|retour a la maison"),
-      evidence: words("(?:quest ce qui|qui|quoi) (?:peut )?(?:m |maide|aide|aider)\\w*|recherche|etudes?|exercices?"),
-      meaning: words("(?:que|quoi|ca|cela) (?:ca |cela )?(?:veut dire|signifie)|ne comprends? pas|expliqu(?:ez|e)(?: moi)?"),
-      compare: words("cest (?:tres )?(?:bien|bon|mauvais|mal|beaucoup|peu|normal)"),
-      went: words("comment (?:ca |cela )?(?:sest|cest|a ete|est ce que ca sest)|quels? (?:sont les )?resultats"),
-      owner: words("(?:cest|est ce|es tu|etes vous|fait partie|appartient) (?:\\w+ ){0,5}nhs|qui (?:\\w+ ){0,2}(?:fait|cree|gere|derriere) (?:ca|cela|cette page|ce site|la page|le site)"),
-      source: words("dou (?:\\w+ )?(?:viennent|vient|proviennent|sortent|tenez|tirez)|comment (?:le )?savez vous|quelles? (?:est|sont) (?:la|les|vos|votre) sources?"),
-      guide: words("(?:es tu|etes vous|tu es|vous etes) (?:un |une )?(?:vraie? )?(?:personne|humaine?|etre humain|robot|machine|medecin|docteur|ia|intelligence artificielle)|qui (?:es tu|etes vous)"),
-      page: words("^(?:quest ce que cest|cest quoi)(?: ca| que ca| ici| cette page| ce site)?$|a quoi (?:ca |cela )?sert|comment ca marche|que (?:puis je|peut on) faire ici|que pouvez vous faire"),
-    },
     goals: {
       kneel: words("agenouill\\w*|a genoux|jardin\\w*|potager|prier"),
       pain: words("douleurs?|douloureu\\w*|souffr\\w*|(?:jai|avoir|fait|font) mal"),
@@ -78,19 +52,6 @@ export const OTHER_LANGUAGES = {
     elsewhere: words("poitrine|dos|cou|tete|epaules?|ventre|estomac|bras|mains?"),
   },
   de: {
-    asks: {
-      sheet: words("fragen (?:fur|an)|was (?:\\w+ ){1,5}fragen"),
-      hospital: words("(?:mein|unser|sein|ihr)\\w* (?:krankenhaus|klinik|spital)"),
-      recovery: words("erste[nr]? (?:tage|nachte|wochen?|monate?)\\w*|vorbereit\\w*|zu hause nach"),
-      evidence: words("was (?:kann )?(?:mir )?h[ei]lf\\w*|forschung|studien?|ubungen"),
-      meaning: words("was (?:bedeutet|bedeuten|heisst|heissen|sagt) (?:das|dies\\w*|die|der)|versteh\\w* (?:ich )?(?:das |es )?nicht|erklar\\w*"),
-      compare: words("ist (?:das|es) (?:sehr )?(?:gut|schlecht|viel|wenig|normal)"),
-      went: words("wie (?:ist|sind|lief|liefen|war|waren|ging|erging)|welche ergebnisse"),
-      owner: words("(?:ist|sind|bist|gehort) (?:\\w+ ){0,5}nhs|wer (?:\\w+ ){1,2}(?:diese|die|dieser) (?:seite|website)|wer (?:hat das gemacht|steckt dahinter)"),
-      source: words("woher (?:\\w+ )?(?:kommen|kommt|stammen|haben|hast|wissen|weisst)|was (?:ist|sind) (?:die|ihre|deine) quellen?"),
-      guide: words("(?:sind sie|bist du|(?:spreche|rede|schreibe) ich mit) (?:ein\\w* )?(?:echt\\w* |richtig\\w* )?(?:mensch\\w*|person|roboter|maschine|computer|arzt|arztin|ki|bot)|wer (?:sind sie|bist du)|was bist du"),
-      page: words("^was ist (?:das|dies)(?: hier| fur eine (?:seite|website))?$|wie funktioniert (?:das|diese)|was kann (?:ich|man) hier|was (?:konnen sie|kannst du)$|wozu (?:ist|dient) (?:das|diese)"),
-    },
     goals: {
       kneel: words("hinknien|(?:wieder|zu|nicht|beim) knien|^knien$|knien (?:kann|konnen|mochte|will|nach)|garten\\w*|beten"),
       pain: words("\\w*schmerz\\w*|(?:tut|tun) (?:\\w+ )?weh|weh(?:tut| tut)"),
@@ -113,19 +74,6 @@ export const OTHER_LANGUAGES = {
     elsewhere: words("\\w*brust\\w*|\\w*rucken\\w*|nacken\\w*|\\w*kopf\\w*|schulter\\w*|bauch\\w*|arme?|hande?"),
   },
   it: {
-    asks: {
-      sheet: words("domande (?:per|da fare)|(?:cosa|che) (?:\\w+ ){0,3}chieder(?:e|gli|le)"),
-      hospital: words("(?:mio|nostro|suo) ospedale"),
-      recovery: words("prim[ie] (?:giorni|notti|settimane|mesi)|prepar\\w*|a casa dopo"),
-      evidence: words("cosa (?:mi |puo )?aiut\\w*|ricerc\\w*|stud[io]|esercizi"),
-      meaning: words("(?:cosa|che) (?:significa|vuol dire|vogliono dire)|non (?:lo )?capisco|spieg(?:a|hi|ami|atemi)"),
-      compare: words("(?:e|sono) (?:molto )?(?:buono|bene|male|tanto|tanti|molti|poco|pochi|normale)"),
-      went: words("com ?e (?:andat\\w*|stat\\w*)|come (?:e|sono) (?:andat\\w*|stat\\w*)|quali risultati"),
-      owner: words("(?:e|siete|sei|fa parte) (?:\\w+ ){0,5}nhs|chi (?:\\w+ ){0,2}(?:fatto|creato|gestisce|dietro)(?: a)? (?:questo|questa|la pagina|il sito)"),
-      source: words("da dove (?:\\w+ )?(?:vengono|viene|arrivano|provengono|prend\\w*)|come (?:lo )?(?:sai|sapete)|quali? (?:e|sono) (?:la|le) font[ei]"),
-      guide: words("(?:sei|e lei|lei e) (?:un |una )?(?:persona|essere umano|uman[oa]|robot|macchina|medico|dottore|dottoressa|ia|intelligenza artificiale)|chi (?:sei|e lei)|sto parlando con"),
-      page: words("^(?:che )?cose (?:questo|questa (?:pagina|cosa))|^(?:che )?cose$|come funziona (?:questo|questa)|a cosa serve|cosa (?:posso|si puo) fare qui|cosa (?:puoi|puo) fare"),
-    },
     goals: {
       kneel: words("inginocchi\\w*|in ginocchio|giardin\\w*|orto|pregare"),
       pain: words("dolor[ei]\\w*|fa(?:nno)? male"),
@@ -148,19 +96,6 @@ export const OTHER_LANGUAGES = {
     elsewhere: words("petto|schiena|collo|testa|spall[ae]|stomaco|pancia|bracci[ao]|man[io]"),
   },
   pt: {
-    asks: {
-      sheet: words("perguntas (?:para|a fazer)|o que (?:\\w+ ){0,3}perguntar"),
-      hospital: words("(?:meu|nosso|seu) hospital"),
-      recovery: words("primeir[oa]s (?:dias|noites|semanas|meses)|prepar\\w*|em casa depois"),
-      evidence: words("o que (?:me |pode )?ajud\\w*|investigacao|pesquisas?|estudos?|exercicios?"),
-      meaning: words("(?:o )?que (?:isso |isto )?(?:significa|quer dizer)|nao (?:percebo|entendo|compreendo)|expli(?:ca|que)(?: me)?"),
-      compare: words("(?:isto |isso )?e (?:muito )?(?:bom|boa|mau|ma|muito|pouco|normal)"),
-      went: words("como (?:foi|foram|correu|correram)|que resultados"),
-      owner: words("(?:e|sao|faz parte|pertence) (?:\\w+ ){0,5}nhs|quem (?:\\w+ ){0,2}(?:fez|criou|gere|por tras)(?: de)? (?:isto|disto|esta|desta|este|a pagina|o site)"),
-      source: words("de onde (?:\\w+ )?(?:vem|veem|sao|saem|tira\\w*)|como (?:e que )?sabe[ms]? isso|qua(?:l|is) (?:e|sao) (?:a|as) fontes?"),
-      guide: words("(?:es|voce e|o senhor e) (?:um |uma )?(?:pessoa|ser humano|human[oa]|robo|robot|maquina|medic[oa]|doutora?|ia|inteligencia artificial)|quem (?:es|e voce)|falar com (?:um |uma )?(?:pessoa|robo|maquina|medic[oa])"),
-      page: words("^(?:o )?que e (?:isto|isso|esta (?:pagina|coisa)|este site)|como (?:e que )?(?:isto )?funciona|para que serve (?:isto|esta)|que (?:posso|se pode) fazer aqui|que (?:podes|pode) fazer$"),
-    },
     goals: {
       kneel: words("ajoelh\\w*|de joelhos|jardi\\w*|horta|rezar"),
       pain: words("dor(?:es)?|doi|doem|dolorid\\w*"),
@@ -183,19 +118,6 @@ export const OTHER_LANGUAGES = {
     elsewhere: words("peito|costas|pescoco|cabeca|ombros?|barriga|estomago|bracos?|maos?"),
   },
   pl: {
-    asks: {
-      sheet: words("pytania (?:na|do|dla)|o co (?:\\w+ ){0,3}(?:za)?pytac"),
-      hospital: words("(?:mo|nasz|swo)\\w* szpital\\w*"),
-      recovery: words("pierwsz\\w* (?:dni|dniach|noce|tygodni\\w*|miesiac\\w*)|przygotow\\w*|w domu po"),
-      evidence: words("co (?:mi )?(?:moze )?pom(?:aga|oc|oze)|badani\\w*|cwiczeni\\w*"),
-      meaning: words("co (?:(?:to|ta|te|ten) )?(?:liczba |liczby |wynik )?(?:znacz\\w*|oznacza\\w*)|nie rozumiem|wyjasni\\w*|wytlumacz\\w*"),
-      compare: words("czy to (?:dobr\\w*|zl\\w*|duzo|malo|normaln\\w*)"),
-      went: words("jak (?:poszlo|bylo|wypadl\\w*|wyglad\\w*)|jakie (?:sa )?wyniki"),
-      owner: words("(?:jest|sa|nalezy|to) (?:\\w+ ){0,5}nhs|kto (?:to (?:zrobil|stworzyl|prowadzi)|(?:zrobil|stworzyl|prowadzi|stoi za) (?:to|tym|ta|te|tej))"),
-      source: words("skad (?:\\w+ )?(?:pochodz\\w*|sa|macie|masz|sie biora|wzie\\w*|wiecie|wiesz|wiadomo)|jakie sa zrodla"),
-      guide: words("(?:jestes|czy pan jest|czy pani jest|czy to) (?:prawdziw\\w* )?(?:czlowiek\\w*|osob\\w*|robot\\w*|maszyn\\w*|lekarz\\w*|ai|sztuczn\\w*|bot\\w*)|kim (?:jestes|pan jest|pani jest)|z kim (?:rozmawiam|pisze)"),
-      page: words("^(?:a )?co to(?: jest| za strona)?$|jak to dziala|do czego (?:to )?sluzy|co (?:moge|mozna) tu(?:taj)? (?:z)?robic|co (?:potrafisz|umiesz)$"),
-    },
     goals: {
       kneel: words("klek\\w*|uklek\\w*|klecz\\w*|ogrod\\w*|modlic"),
       pain: words("bol\\w*"),
@@ -218,19 +140,6 @@ export const OTHER_LANGUAGES = {
     elsewhere: words("klat\\w*|piers\\w*|plec\\w*|szyj\\w*|glow\\w*|rami\\w*|brzuch\\w*|reka|reke|rece"),
   },
   ro: {
-    asks: {
-      sheet: words("intrebari (?:pentru|de pus)|ce (?:\\w+ ){0,3}sa (?:il |o )?intreb\\w*"),
-      hospital: words("spital\\w* (?:meu|nostru)"),
-      recovery: words("primele (?:zile|nopti|saptamani|luni)|pregat\\w*|acasa dupa"),
-      evidence: words("ce (?:ma |poate )?ajut\\w*|cercetar\\w*|studi\\w*|exercitii\\w*"),
-      meaning: words("ce (?:inseamna|semnifica|vrea sa (?:zica|spuna))|nu inteleg|explic(?:a|ati)(?: mi)?"),
-      compare: words("(?:e|este) (?:asta )?(?:bine|bun|rau|mult|putin|normal)"),
-      went: words("cum (?:a fost|a mers|le a mers|s a)|ce rezultate"),
-      owner: words("(?:este|e|esti|sunteti|apartine) (?:\\w+ ){0,5}nhs|cine (?:\\w+ ){0,2}(?:facut|creat|administreaza|conduce|spatele) (?:asta|aceasta|acest\\w*|pagina|paginii|site\\w*)"),
-      source: words("de unde (?:\\w+ )?(?:vin|sunt|provin|aveti|ai|stiti|stii)|care (?:este|sunt) (?:sursa|sursele)"),
-      guide: words("(?:esti|sunteti) (?:un |o )?(?:persoana|om|fiinta umana|robot|masina|medic|doctor|ia|ai|inteligenta artificiala)|cine (?:esti|sunteti)|vorbesc cu (?:un |o )?(?:om|robot|persoana|medic)"),
-      page: words("^ce (?:este|e) (?:asta|aceasta|aici|pagina|acest site)|cum functioneaza (?:asta|aceasta|pagina)|la ce (?:foloseste|serveste)|ce (?:pot|se poate) face aici|ce (?:poti|puteti) (?:sa )?face"),
-    },
     goals: {
       kneel: words("ingenunch\\w*|in genunchi|gradin\\w*"),
       pain: words("durer[ei]\\w*|doare"),
@@ -253,19 +162,6 @@ export const OTHER_LANGUAGES = {
     elsewhere: words("piept\\w*|spate\\w*|gat|cap|capul|umar\\w*|burta|stomac\\w*|brat\\w*|main\\w*|mana"),
   },
   tr: {
-    asks: {
-      sheet: words("randevu\\w* (?:icin )?soru\\w*|soru\\w* (?:yaz|hazirla)\\w*|ne (?:\\w+ )?sor(?:mali|ma|sam|sun|abilir)\\w*"),
-      hospital: words("(?:benim )?hastane(?:m|miz)\\w*"),
-      recovery: words("ilk (?:gun|gece|hafta|ay)\\w*|hazirlan\\w*|evde"),
-      evidence: words("ne (?:yardimci|iyi gelir|ise yarar)\\w*|arastirma\\w*|egzersiz\\w*"),
-      meaning: words("ne (?:demek|anlama)|anla(?:miyorum|madim|yamadim)|acikla\\w*"),
-      compare: words("(?:bu )?(?:iyi|kotu|cok|az|normal) m[iu]"),
-      went: words("nasil (?:gecti|gitti|oldu|olmus)|sonuclar\\w*"),
-      owner: words("nhs (?:\\w+ ){0,2}m[iu]|(?:bunu|sayfayi|siteyi) kim(?:ler)? (?:yapti|hazirladi|yonetiyor|isletiyor)"),
-      source: words("nereden (?:geliyor\\w*|gelir|alin\\w*|aldi\\w*|biliyor\\w*|cikti\\w*)|kaynag\\w* (?:ne|nedir|nereden)"),
-      guide: words("(?:insan|kisi|robot|doktor|makine|zeka) m[iu]s[iu]n(?:[iu]z)?|kimsin(?:iz)?|kiminle (?:konusuyorum|yaziyorum)"),
-      page: words("^(?:bu|burasi)(?: sayfa| site)? (?:ne|nedir)$|nasil calis(?:iyor|ir)|ne ise yar(?:ar|iyor)|burada ne (?:yapabilirim|yapilir)|ne(?:ler)? yapabilirsin"),
-    },
     goals: {
       kneel: words("diz cok\\w*|dizlerimin uzerine|bahce\\w*|namaz\\w*|secde\\w*"),
       pain: words("agri\\w*|aciyor|aci|acisiz"),
@@ -288,19 +184,6 @@ export const OTHER_LANGUAGES = {
     elsewhere: words("gogus\\w*|gogs\\w*|sirt\\w*|boyn\\w*|basim\\w*|omuz\\w*|omz\\w*|karn\\w*|mide\\w*|kolum|kollarim"),
   },
   zh: {
-    asks: {
-      sheet: signs("[問问](?:[医醫]生)?(?:什[么麼]|哪些)|[問问][医醫]生|[問问][題题].*(?:[医醫]生|[预預][约約]|[门門][诊診])|(?:[医醫]生|[预預][约約]|[门門][诊診]).*[問问][題题]"),
-      hospital: signs("我(?:的|[们們]的?)?[医醫]院"),
-      recovery: signs("[头頭前最]初?几?[天周週個个].*(?:家|怎|需要)|[准準][备備]|回家"),
-      evidence: signs("什[么麼].*[帮幫]助|怎[么麼]才能|研究|[锻鍛][炼煉]|[练練][习習]"),
-      meaning: signs("什[么麼]意思|意味|[说說]明什[么麼]|看不懂|不太?(?:明白|懂)|解[释釋]"),
-      compare: signs("(?:多|少|高|低|好|正常|算好|算多)[吗嗎]"),
-      went: signs("怎[么麼][样樣]|如何|[结結]果"),
-      owner: signs("(?:是|[属屬][于於]).{0,8}nhs|nhs.{0,4}(?:[网網][站页頁]|[办辦]的|的)?[吗嗎]|(?:[这這]|本).{0,6}[谁誰](?:做|[办辦建]|[运運][营營]|[开開][发發])|[谁誰](?:做|[办辦建]|[运運][营營]|[开開][发發])了?(?:[这這]|本)"),
-      source: signs("(?:[数數][字据據]|[资資]料|[这這]些).{0,8}(?:哪[里裡儿來来]|[来來]自|[来來]源|怎[么麼][来來])|[来來]源是"),
-      guide: signs("你是(?:[谁誰]|真?人|机器|機器|ai|人工智能|[医醫]生|大夫)|(?:真人|[机機]器人)[吗嗎]"),
-      page: signs("^(?:[这這](?:[里裡])?|本)(?:[个個])?(?:[网網][站页頁]|[页頁]面)?(?:是什[么麼](?!意思)|是做什[么麼]|是[干幹]什[么麼])|怎[么麼]用|(?:能|可以)(?:做|[干幹])(?:什[么麼]|啥)"),
-    },
     goals: {
       kneel: signs("跪|花园|花園|园艺|園藝|祈[祷禱]|拜佛"),
       pain: signs("痛|疼"),

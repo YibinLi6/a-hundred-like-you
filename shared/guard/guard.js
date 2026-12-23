@@ -3,6 +3,7 @@
 // and patients' stories it made up, and hands the page plain parts.
 // The page sets each part as text, never as HTML.
 
+import { sentencesOf } from "../agents/caption.js";
 import { plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
 import { findShares } from "./in-words.js";
@@ -42,7 +43,7 @@ const isPartOf = (text) => {
   return match && { start: place(match.index, match.index + 1).start, end: text.length, kind: "share" };
 };
 const BARE_CARD = /(?<![\p{L}\p{N}:-])[EH]\d{2}(?![\p{L}\p{N}:-])/gu;
-const WRONG_WHOLE = /^\s*(?:in|out\s+of|of|\/|de\s+cada|sur|von|su|em\s+cada|na)\s*(?:every\s+)?(?!100(?!\d)|a\s+hundred|one\s+hundred|cien|cent|hundert|cento|cem|sto)(?:\d+|ten|twenty|five|diez|dix|zehn|dieci|dez|dziesięć)(?![\p{L}\p{N}])/iu;
+const WRONG_WHOLE = /^\s*(?:(?:in|out\s+of|of|de\s+cada|sur|von|su|em\s+cada|na)\s+|\/\s*)(?:every\s+)?(?!100(?!\d)|a\s+hundred|one\s+hundred|cien|cent|hundert|cento|cem|sto)(?:\d+|ten|twenty|five|diez|dix|zehn|dieci|dez|dziesięć)(?![\p{L}\p{N}])/iu;
 
 const has = (refs, ref) => {
   if (!refs) return false;
@@ -102,6 +103,13 @@ function placesOfNames(text, names) {
   });
 }
 
+// A sentence the page told stands as it is, or it would say something else with a part of it struck.
+// These are its pieces between the references.
+function toldWhole(text, told) {
+  const sentences = sentencesOf(plainText(String(told ?? ""))).filter((sentence) => text.includes(sentence));
+  return sentences.flatMap(splitReferences).flatMap((piece) => (piece.text?.trim().length > 12 ? [piece.text] : []));
+}
+
 const TO_THE_START = /[^.!?…。！？\n]*$/u;
 const TO_THE_END = /^[^.!?…。！？\n]*/u;
 const SAYS_WHOSE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${THEY_SAID.join("|")})`, "u");
@@ -144,7 +152,8 @@ function strikes(whole, names, own, sources, beside) {
  * data.visitorText  everything the visitor typed; a statistic of theirs may be repeated as theirs
  * data.names        what stands as it is, with its figures and in quotation marks: the titles of
  *                   cards and the names of questions
- * data.told         what the page told the model to say; its numbers may stand
+ * data.told         what the page told the model to say. Its sentences stand as they are, and its
+ *                   numbers may stand in others
  *
  * Returns [{type:"text",text}, {type:"number",ref,value}, {type:"card",ref},
  *          {type:"unknown",ref}, {type:"struck",text,why}].
@@ -179,6 +188,7 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
 
   const settled = settleQuotes(plainText(text), { visitorText, names });
   const sources = sourcesOf(settled, { cards, visitorText, told });
+  const whole = [...names, ...toldWhole(settled, told)];
   const pieces = splitReferences(settled);
   for (const [i, piece] of pieces.entries()) {
     if (piece.refs) {
@@ -196,8 +206,8 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
       parts.push({ type: "struck", text: wrongWhole[0], why: WHY.share });
       rest = rest.slice(wrongWhole[0].length);
     }
-    const isFigure = (one) => ["number", "hospital"].includes(one?.refs?.[0]?.kind);
-    const found = strikes(rest, names, own, sources, { before: isFigure(pieces[i - 1]), after: isFigure(pieces[i + 1]) });
+    const isFigure = (one) => ["number", "hospital", "beside"].includes(one?.refs?.[0]?.kind);
+    const found = strikes(rest, whole, own, sources, { before: isFigure(pieces[i - 1]), after: isFigure(pieces[i + 1]) });
     const glue = (side, isNext) => {
       const match = isNext && GLUED[side].exec(rest);
       if (match) found.push({ start: match.index, end: match.index + match[0].length, kind: "number" });

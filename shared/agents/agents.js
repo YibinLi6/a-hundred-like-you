@@ -30,8 +30,8 @@ import { callsForHelp, urgentSign } from "./urgent.js";
 const REMEMBERED_MESSAGES = 6;
 const REMEMBERED_LENGTH = 600;
 const LONGEST_REQUEST = 140;
-const TOLD = 2; // so many of the shown cards go into the caption
 const CAPTION = 2; // sentences
+const REPORT = 3; // sentences, when they are ours
 const TIME_LIMIT = 90_000;
 const TIME_LIMIT_ON_THIS_COMPUTER = 300_000;
 const TRANSLATION_LIMIT = 6_000; // then the English stays
@@ -67,14 +67,28 @@ const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Ha
 // What an agent reads when it goes on after something the visitor was told.
 const alreadyTold = (text) => `The visitor has been told: ${text}`;
 
-// What a turn came to, in two sentences: one report, or the start of the last two. That one step
-// found nothing is no news once another one has.
+// What a turn came to: one report, or the last two in brief. That one step found nothing is no
+// news once another one has.
 function inBrief({ told }) {
   const all = told.filter(({ text }, i) => told.findIndex((other) => other.text === text) === i);
   const news = all.filter(({ minor }) => !minor);
   const reports = (news.length ? news : all).slice(-2);
-  const text = reports.length > 1 ? joined(reports.map((report) => startOf(report.text, 1))) : startOf(reports[0]?.text ?? "");
+  const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : startOf(reports[0]?.text ?? "", REPORT);
   return { text, isSeen: reports.every(({ isSeen }) => isSeen) };
+}
+
+// Titles that say what is not known, or did not help. A title that sounds good must not stand alone
+// when one of these is there, nor the other way round.
+const IN_DOUBT = /\b(?:not|no|never|unclear|still|less|hardly)\b|n['’]t\b/i;
+const isInDoubt = ({ title }) => IN_DOUBT.test(title);
+
+// What a desk's cards say, in their own titles: the best one, and one that says something else if
+// there is any. In brief there is only room for the second one if it does.
+function sayTitles(name, [first, ...others]) {
+  const balance = others.find((card) => isInDoubt(card) !== isInDoubt(first));
+  const second = balance ?? others[0];
+  const say = (cards) => `${name} says: ${cards.map(({ ref, title }) => `${title} [${ref}].`).join(" ")}`;
+  return { text: say([first, second].filter(Boolean)), brief: say([first, balance].filter(Boolean)) };
 }
 
 export class Agents extends Emitter {
@@ -304,7 +318,9 @@ export class Agents extends Emitter {
 
   #guarded(text, { told, links }) {
     const data = this.#options.guardData();
-    return withLinks(guard(this.finished(text), { ...data, told: [data.told, ...told.map((report) => report.text)].join("\n") }), links);
+    const said = this.finished(text);
+    const ours = said === text ? [] : [said];
+    return withLinks(guard(said, { ...data, told: [data.told, ...told.map((report) => report.text), ...ours].join("\n") }), links);
   }
 
   // The whole answer is a sentence of the page's own. A figure in it stands there as a reference.
@@ -723,9 +739,9 @@ export class Agents extends Emitter {
     this.emit("partner-reply", { site, request, refs, parts, shown, failed });
     const name = shortOf(site);
     if (failed) this.#tellNoReply(site, answer.tell || `${name} did not answer.`);
-    const said = answer.tell || (shown.length ? `${name} says: ${shown.slice(0, TOLD).map(({ ref, title }) => `${title} [${ref}]`).join(". ")}.` : `${name} has nothing on this.`);
-    if (!failed) this.#turn?.told.push({ text: said });
-    return failed ? `${name} did not answer.` : alreadyTold(said);
+    const said = answer.tell ? { text: answer.tell } : shown.length ? sayTitles(name, shown) : { text: `${name} has nothing on this.` };
+    if (!failed) this.#turn?.told.push(said);
+    return failed ? `${name} did not answer.` : alreadyTold(said.text);
   }
 
   // The site shows what the references stand for. If that fails, the reply counts as empty.

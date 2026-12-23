@@ -59,6 +59,11 @@ export class Reading {
     return this.#find(line).length > 0;
   }
 
+  /** Whether a phrase of a line is all there is. */
+  isAll(line) {
+    return Boolean(this.#words[line]) && new RegExp(`^(?:${patternOf(this.#words[line], this.#words)})$`, "u").test(this.text);
+  }
+
   /** Whether a line is there and meant. With `doubt`, "what if" and "could" before it count as a question. */
   says(line, { doubt = false } = {}) {
     return this.#find(line).some((place) => this.#isMeant(place, doubt));
