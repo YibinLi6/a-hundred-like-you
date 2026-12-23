@@ -84,6 +84,11 @@ lines("now", "knee-kneel", [
   ["She struggles to kneel.", "?"],
   ["He kneels with a little difficulty.", "3"],
   ["She can kneel easily now.", "4"],
+  ["How many women who could easily kneel before could kneel after?", "4"],
+  ["How many people who could hardly kneel before could kneel after?", "1"],
+  ["How many people who had some difficulty kneeling before could do it afterwards?", "2"],
+  ["How many people could easily kneel afterwards?", null],
+  ["How many people who had a new knee could easily kneel?", null],
   ["I can still kneel without any trouble.", "4"],
   ["She can't kneel easily.", "?"],
   ["She can't kneel without holding on.", "?"],
@@ -167,6 +172,8 @@ lines("conditions", "hip-stairs", [
 ]);
 
 lines("anxious", "hip-pain", [
+  ["How many people with anxiety could walk without pain?", "yes"],
+  ["How many people who were anxious had no pain?", "yes"],
   ["Mum feels anxious and low.", "yes"],
   ["I don't feel anxious or low.", "no"],
   ["She is not anxious.", "no"],
