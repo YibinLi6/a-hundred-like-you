@@ -56,7 +56,8 @@ const NARROW = 560;
  * onTurn   (turn, text) => hears of every finished turn, with what agents.send returned
  * head     an element of the site's own that always stands at the top of the bar
  * asks     another one, for a question of the guide's. As long as it is not hidden it stands in place of
- *          the message box, unless the guide is saying something or somebody is writing
+ *          the message box, unless the guide is saying something or somebody is writing. When the bar has
+ *          the class "handing" it stays while the guide works, and the site says where everything stands
  * ready    a promise that settles when the agents have loaded. What is sent before that waits for it
  */
 export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, asks = null, ready = null }) {
@@ -168,10 +169,13 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.hidden = true;
   }
 
-  // The page keeps this much room free at its foot. When the width changes, the words fall differently.
+  /** The page keeps this much room free at its foot. */
+  const keepRoom = () => document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+
+  // When the width changes, the words fall differently.
   let wide = 0;
   new ResizeObserver(() => requestAnimationFrame(() => {
-    document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+    keepRoom();
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
     label(box, "placeholder", wide < NARROW ? say.boxNarrow : say.box);
@@ -307,5 +311,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       form.hidden = !visible;
     },
     focus: () => box.focus(),
+    /** The page learns at once how high the bar is now, not with the next picture. For whoever measures what is left of it. */
+    keepRoom,
   };
 }

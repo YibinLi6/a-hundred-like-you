@@ -22,12 +22,20 @@ const nameOf = ({ kind, name, short = name }) => (DESKS[kind] ? capital(DESKS[ki
 /** The websites that these offers go to, each of them once. */
 const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, site])).values()];
 
+/** So many characters of what they wrote are enough to know which sentence is meant. Of two sentences the first is. */
+const ENOUGH = 48;
+function reminder(quote) {
+  if (quote.length <= ENOUGH) return quote;
+  const [first] = quote.split(" … "), end = first.length <= ENOUGH ? first.length : first.lastIndexOf(" ", ENOUGH) + 1 || ENOUGH;
+  return `${first.slice(0, end).replace(/[\s.,;:…]+$/, "")}…`;
+}
+
 /**
  * What the guide says when it offers to send these requests: { say, to(site) }. `say` holds its sentences,
  * and to(site) the name of a site and whose website it is.
  */
 export function offerOf(offers) {
-  const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${quote}”`);
+  const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
   const sites = sitesOf(offers), [first] = sites;
   const whom = sites.length === 1 ? inSentence(first) : sites.some(({ kind }) => kind === "partner") ? t`two other websites` : t`two of our own websites`;
   return { say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${whom}?`].filter(Boolean), to: (site) => [nameOf(site), WHOSE[site.kind]] };

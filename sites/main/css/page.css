@@ -66,7 +66,7 @@ body[data-watch="off"] #watch-link { display: none; }
 .offer .sub span { display: inline-block; }
 .offer .row { align-items: center; margin-top: .875rem; }
 .offer .words { margin-inline-start: .5rem; }
-.offer .what { display: none; }
+.offer .what, .offer:not(.briefest) .what span + span, .offer.briefest .what span:first-child { display: none; }
 .slips { display: grid; grid-template-columns: calc(var(--tall) * 150 / 210) minmax(0, 1fr); align-items: center; }
 .slips img { width: 100%; height: auto; }
 .slips ul { display: grid; gap: .75rem; }
@@ -82,7 +82,7 @@ body[data-watch="off"] #watch-link { display: none; }
 @media (max-width: 78rem) {
   .offer { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 0 2rem; }
   .offer .row { gap: .5rem; }
-  .offer .btn { padding-inline: 1rem; }
+  .offer .btn { padding-inline: min(1rem, 5vw); }
   .slips { grid-template-columns: minmax(0, 1fr); }
   .slips .giver { display: none; }
   .slips li { grid-template: "words desk" auto "name desk" auto / minmax(0, 1fr) 7rem; }
@@ -94,7 +94,7 @@ body[data-watch="off"] #watch-link { display: none; }
 }
 /* One column: the words, then the slip, and the buttons in reach of a thumb. */
 @media (max-width: 62rem) {
-  .offer { grid-template: "say" auto "slips" auto "row" auto / minmax(0, 1fr); gap: .5rem; max-height: 65svh; padding-block: 1rem; overflow-y: auto; }
+  .offer { grid-template: "say" auto "slips" auto "row" auto / minmax(0, 1fr); gap: .5rem; max-height: 75svh; padding-block: 1rem; overflow-y: auto; }
   .offer > :first-child { display: contents; }
   .offer .sub { font-size: 1.3125rem; line-height: 1.25; }
   .offer .row { grid-area: row; margin-top: 0; }
@@ -118,4 +118,29 @@ body[data-watch="off"] #watch-link { display: none; }
 .offer.brief :is(.slips, .yes, .words) { display: none; }
 .offer.brief .what { display: inline-block; }
 @media (min-width: 40.01rem) { .offer.brief { grid-template: "say row" auto / minmax(0, 1fr) auto; } }
-@media (max-width: 23.5rem) { .offer.brief .sub span:not(:last-child) { display: none; } }
+/* In one row, as high as the message box. */
+.offer.briefest { grid-template: "row" auto / minmax(0, 1fr); padding-block: .875rem; }
+.offer.briefest .sub { display: none; }
+.offer.briefest .row { flex-wrap: nowrap; align-items: stretch; }
+.offer.briefest .btn { min-height: 3.75rem; padding-block: .5rem; line-height: 1.1; }
+.offer.briefest .what { flex: 1; }
+@media (max-width: 40rem) { .offer.briefest { padding-block: .5rem; } }
+@media (max-width: 19rem) {
+  .offer .btn { min-width: 3rem; }
+  .offer.briefest .btn { padding-inline: min(1rem, 4vw); font-size: min(1.3125rem, 9.6vw); }
+}
+@media (max-height: 26rem) { .offer { max-height: none; } } /* the bar covers nothing there (ui.css) */
+/* Sent. The slips stay where they are, and beside them it says who is reading them. */
+.guide.handing { display: grid; grid-template: "head head" auto "who slips" 1fr "stop slips" auto / minmax(0, 25rem) minmax(0, 1fr); column-gap: 2.5rem; min-height: var(--kept); }
+.guide.handing > * { grid-area: head; }
+.guide.handing > .caption { grid-area: who; padding-top: 1rem; }
+.guide.handing > form { grid-area: stop; justify-self: start; display: block; padding: 0 0 1.125rem; }
+.guide.handing > .offer { grid-area: slips; display: block; align-self: center; }
+.guide.handing :is(.caption-ways, textarea, .offer > :first-child) { display: none; }
+@media (max-width: 78rem) { .guide.handing { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); column-gap: 2rem; } }
+@media (max-width: 62rem) {
+  .guide.handing { grid-template: "head" auto "who" 1fr "slips" auto "stop" auto / minmax(0, 1fr); }
+  .guide.handing > form { padding-bottom: 1rem; }
+  .guide.handing > .offer { padding-block: .5rem; }
+  .guide.handing .doing { font-size: 1.3125rem; line-height: 1.25; }
+}
