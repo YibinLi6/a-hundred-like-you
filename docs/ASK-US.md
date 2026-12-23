@@ -11,7 +11,7 @@ Say a walking group has such an assistant. A visitor writes there:
 
 The group's assistant asks ours, and the visitor reads:
 
-> About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again easily or with a little difficulty. That was counted from 10,068 people. With many more people the figure would most likely land between 11 and 14. Of everyone who had a new knee, it was 30 of 100. Some people never try. In a study of 122 people with a full or partial new knee, more than twice as many could kneel when they tried as thought they could.
+> About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again with little or no difficulty. That was counted from 10,068 people. With many more people the figure would most likely land between 11 and 14. Of everyone who had a new knee, it was 30 of 100. Some people never try. In a study of 122 people with a full or partial new knee, more than twice as many could kneel when they tried as thought they could.
 >
 > Not part of the count: their age.
 >

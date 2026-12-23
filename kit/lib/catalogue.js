@@ -112,6 +112,7 @@ function checkQuestion(catalogue, question) {
   if (!areDifferent(counted) || counted.length === 0 || !counted.every((level) => levels.includes(level))) {
     throw wrong("needs \"counted\": the levels behind the headline, each of them one of its levels and none of them twice.");
   }
+  checkOthers(question, wrong);
   if (best !== undefined && best !== null && best !== levels[0] && best !== levels.at(-1)) throw wrong("needs \"best\" to be the first or the last of its levels, or no \"best\" at all.");
   if (!areDifferent(traits)) throw wrong("needs \"traits\": a list of their names, none of them twice. It may be empty.");
   for (const name of traits) {
@@ -120,4 +121,16 @@ function checkQuestion(catalogue, question) {
   }
   const { size } = layoutOf(catalogue, question);
   if (size > MOST_CELLS) throw wrong(`would need a table of ${size} cells. Use fewer traits, or fewer bins.`);
+}
+
+/** The headline and the others together have to be everybody, each of them once. */
+function checkOthers({ levels, counted, others }, wrong) {
+  if (others === undefined || others === null) return;
+  const isGroup = (group) => areTexts(group?.levels) && group.levels.length > 0 && isText(group.text) && group.text.includes("{n}");
+  if (!Array.isArray(others) || !others.every(isGroup)) {
+    throw wrong(`needs "others" to be a list of groups. Each has "levels", which is a list, and a "text" with {n} in it, such as { "levels": ["no"], "text": "{n} could not." }.`);
+  }
+  const named = [...counted, ...others.flatMap((group) => group.levels)];
+  const odd = [...levels, ...named].find((level) => !levels.includes(level) || named.filter((one) => one === level).length !== 1);
+  if (odd !== undefined) throw wrong(`needs every level once, either in "counted" or in the "levels" of "others". Look at ${shown(odd)}.`);
 }
