@@ -216,12 +216,12 @@ export function answer(page) {
     fill(toHelp, "What might help?", cards > 0 && ` ${cards} ${cards === 1 ? "card" : "cards"}`);
   }
 
-  /** No region can be reached. Everything the visitor said and tapped is still there. */
+  /** No region can be used. Everything the visitor said and tapped is still there. */
   function nothing(question, result) {
     words = null;
     freeRoom();
     show("0");
-    fill(of100, "desks can be reached");
+    fill(of100, "desks can be used");
     fill(what, result.regions);
     fill(still);
     sides.hidden = true;

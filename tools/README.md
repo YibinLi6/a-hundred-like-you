@@ -10,7 +10,7 @@ how to start it.
 | `serve.mjs`, or `npm run serve` | serves them on this computer, the way the real host does |
 | `check-sites.mjs`, or `npm run check` | puts them through the challenge's own check |
 | `facts.mjs`, or `npm run facts` | works out the numbers in our texts and writes `shared/catalogue/facts.json`. `noise-facts.mjs` adds what noise costs |
-| `deploy.mjs`, or `npm run deploy` | puts the websites online |
+| `deploy.mjs`, or `npm run deploy` | puts the websites online, all of them at the same moment |
 | `build-desks.mjs` | runs the outcome desk kit for every hospital. The build does that by itself |
 | `check-numbers.mjs` | finds numbers in our texts that nobody can account for. `other-numbers.json` holds those that come from elsewhere |
 | `desk-names.mjs` | writes `data/desks.json`, the hospitals with their names as people know them |
@@ -26,6 +26,8 @@ They share these:
 | `headers.mjs` | the headers that our websites send |
 | `missing.mjs` | finds files that a page asks for and nobody has made |
 | `leftovers.mjs` | finds what must never go online, such as a private key |
+| `replace.mjs` | uploads new versions of our websites, then switches all of them over, or none |
+| `cloudflare.mjs` | the commands of Cloudflare's own tool |
 | `check-live.mjs` | compares what is online with what was built |
 | `agentic.mjs` | says how many agentic websites there are at how many web addresses |
 | `files.mjs` | hashes, JSON, copies, and one build at a time |
