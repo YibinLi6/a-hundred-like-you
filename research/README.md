@@ -324,7 +324,8 @@ python research/run_all.py
 
 The first line downloads the six files of records from NHS England and checks them. The last takes about three minutes and
 writes everything again, this page and [faults.md](faults.md) included. In parts it can run side by side: `run_all.py` says how.
-Only `late_forms.json` is not made again. It needs two older files, and `late_forms.py` says where they are.
+Only two are not made again. `late_forms.json` needs two older files, and `late_forms.py` says where they are. For
+`languages.json` run `python research/languages.py`, which asks the Office for National Statistics for Census 2021.
 
 | In `results/` | What it says |
 | --- | --- |
@@ -343,6 +344,7 @@ Only `late_forms.json` is not made again. It needs two older files, and `late_fo
 | `who_answers.json` | what can be said about people who did not answer |
 | `late_forms.json` | people whose forms came in late |
 | `watch_out.json` | what could mislead a visitor |
+| `languages.json` | which languages people speak in England who speak little or no English |
 
 Each is made by the script of the same name. `hospital_spread.py` makes the two about hospitals. The questions, their order and
 what is left out come from `shared/catalogue/catalogue.json`. Change that file, run the last line again, and you see what

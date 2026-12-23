@@ -5,11 +5,14 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { SCENES } from "../../shared/crowd/draw.js";
-import { asMe, askedOthers, inTwo, short, told } from "../../sites/main/js/page/wording.js";
-import { aboutAge, aboutTrying, sayAge } from "../../sites/main/js/page/notes.js";
+import { inEnglish } from "../../shared/ui/translate.js";
 import { asListed, nearMisses } from "../../sites/main/js/page/spelling.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
+import { load } from "../agents/helpers/source.mjs";
+import { textsIn } from "./helpers/sentences.mjs";
 
+const { asMe, askedOthers, inTwo, short, told } = await load("sites/main/js/page/wording.js");
+const { aboutAge, aboutTrying, sayAge } = await load("sites/main/js/page/notes.js");
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
 const html = await readFile(inRoot("sites", "main", "index.html"), "utf8");
 
@@ -29,10 +32,8 @@ test("numbers in the page are those of facts.json", async () => {
 });
 
 test("no sentence of ours has a dash, an exclamation mark or a drawn face", () => {
-  const strings = scripts.filter(({ name }) => name !== "whose.js").flatMap(({ name, text }) => { // that one has patterns, which nobody reads
-    const code = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
-    return [...code.matchAll(/"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].map(([, quoted, template]) => [name, (quoted ?? template).replace(/\$\{[^}]*\}/g, "")]);
-  }).filter(([, text]) => /[a-z]+ [a-z]+/i.test(text));
+  const strings = scripts.filter(({ name }) => name !== "whose.js") // that one has patterns, which nobody reads
+    .flatMap(({ name, text }) => textsIn(text).map((one) => [name, one.text])).filter(([, text]) => /[a-z]+ [a-z]+/i.test(text));
   const words = html.replace(/<(script|style)[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, "").split(/<[^>]+>/).map((text) => ["index.html", text.trim()]).filter(([, text]) => text);
   assert.ok(strings.length > 150 && words.length > 60);
   for (const [name, text] of [...strings, ...words]) assert.doesNotMatch(text, /[–—!]|\p{Extended_Pictographic}/u, `${name}: ${text}`);
@@ -40,24 +41,24 @@ test("no sentence of ours has a dash, an exclamation mark or a drawn face", () =
 
 test("what others were asked is told without the word now", () => {
   for (const question of catalogue.questions) {
-    const { when, what } = askedOthers(question);
-    assert.equal(when, question.nowQuestion ? "" : "Asked only afterwards: ");
+    const { when, what } = inEnglish(askedOthers(question));
+    assert.equal(when, question.nowQuestion ? "" : "Asked only afterwards:");
     assert.doesNotMatch(what, /\bnow\b/, question.id);
     if (question.nowQuestion) assert.match(what, /^[A-Z].*\?$/, question.id);
   }
 });
 
 test("a question about today in two sentences is cut after the question", () => {
-  assert.deepEqual(inTwo("Can you wash now? Count only trouble because of your knee."), { ask: "Can you wash now?", rest: "Count only trouble because of your knee." });
-  for (const { id, nowQuestion } of catalogue.questions) if (nowQuestion) assert.match(inTwo(nowQuestion).ask, /\?$/, id);
+  assert.deepEqual(inEnglish(inTwo("Can you wash now? Count only trouble because of your knee.")), { ask: "Can you wash now?", rest: "Count only trouble because of your knee." });
+  for (const { id, nowQuestion } of catalogue.questions) if (nowQuestion) assert.match(inEnglish(inTwo(nowQuestion)).ask, /\?$/, id);
 });
 
 test("every goal has a short name and a heading for its answers", () => {
   for (const question of catalogue.questions) {
-    const name = short(question);
+    const name = inEnglish(short(question));
     assert.match(name, /^[a-z]/, question.id);
     assert.ok(name.split(" ").length <= 5, `${question.id}: ${name}`);
-    if (question.answers) assert.match(told(question), /^How .*\?$/, question.id);
+    if (question.answers) assert.match(inEnglish(told(question)), /^How .*\?$/, question.id);
   }
 });
 
@@ -65,14 +66,15 @@ test("the page says for every goal what age changes, as the research found it", 
   const { goals } = await readJson(inRoot("research", "results", "age.json")), facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
   const asked = catalogue.questions.filter(({ kind }) => kind === "goal");
   assert.deepEqual(asked.map(({ id }) => id).sort(), Object.keys(goals).sort());
+  const said = (question, match) => inEnglish(sayAge(question, match));
   for (const question of asked) {
     const most = Math.max(...Object.values(goals[question.id].by_age).map(({ points }) => Math.abs(points)));
-    if (most < 4) assert.equal(sayAge(question), "We don't ask about age, because it changes little here.", question.id);
-    else assert.ok(aboutAge(question) && sayAge(question) === question.note, `${question.id}: ${most} points, and nobody says so`);
+    if (most < 4) assert.equal(said(question), "We don't ask about age, because it changes little here.", question.id);
+    else assert.ok(aboutAge(question) && said(question) === question.note, `${question.id}: ${most} points, and nobody says so`);
   }
   const kneeling = asked.find(({ id }) => id === "knee-kneel"), example = { sex: "woman", disability: "yes", now: "0" };
-  assert.ok(sayAge(kneeling, example).endsWith(`Under 60 it was ${facts["example-under-60"].text}, and at 80 or over ${facts["example-80-or-over"].text}.`));
-  assert.equal(sayAge(kneeling, { ...example, sex: "man" }), sayAge(kneeling));
+  assert.ok(said(kneeling, example).endsWith(`Under 60 it was ${facts["example-under-60"].text}, and at 80 or over ${facts["example-80-or-over"].text}.`));
+  assert.equal(said(kneeling, { ...example, sex: "man" }), said(kneeling));
 });
 
 test("only of kneeling the page says that some people never try", () => {

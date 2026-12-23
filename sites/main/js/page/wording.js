@@ -1,8 +1,9 @@
-// The page's own short phrases. Results are never phrased here: they come from shared/count/say.js.
+// The page's own short phrases. Results are never phrased here: they come from shared/count/sentences.js.
 
-const first = (text, change) => change(text.charAt(0)) + text.slice(1);
+import { everyText, Sentence, t } from "../../ui/translate.js";
+
 /** "Kneel down and get up again" in the middle of a sentence. */
-export const lower = (text) => first(text, (letter) => letter.toLowerCase());
+export const lower = (sentence) => sentence.changed((text, i) => (i === 0 ? text.charAt(0).toLowerCase() + text.slice(1) : text));
 
 /**
  * What people were asked about a goal: { when, what }. Most questions were asked before and after, and
@@ -10,64 +11,71 @@ export const lower = (text) => first(text, (letter) => letter.toLowerCase());
  * then `when` says so.
  */
 export function askedOthers({ nowQuestion, name }) {
-  if (!nowQuestion) return { when: "Asked only afterwards: ", what: name };
-  return { when: "", what: inTwo(nowQuestion).ask.replace(/,? now\b/, "") };
+  if (!nowQuestion) return { when: t`Asked only afterwards:`, what: t(name) };
+  return { when: "", what: t(apart(nowQuestion).ask.replace(/,? now\b/, "")) };
 }
 
 /** "Can you wash now? Count only trouble because of your knee.": the question, and what goes with it. */
 export function inTwo(text) {
+  const { ask, rest } = apart(text);
+  return { ask: t(ask), rest: rest && t(rest) };
+}
+
+function apart(text) {
   const [, ask, rest] = /^(.*?\?)\s*(.*)$/s.exec(text) ?? [text, text, ""];
   return { ask, rest };
 }
 
 /** A goal in two or three words, for "Next: sleep", by what its id says after the joint. */
 const IN_SHORT = {
-  kneel: "kneeling", pain: "pain", sudden: "sudden pain", night: "sleep", wash: "washing", transport: "getting about",
-  walk: "walking", stand: "standing up", limp: "limping", work: "everyday work", giveway: "a knee that gives way",
-  shop: "shopping", stairs: "stairs", socks: "socks", better: "was it better?", result: "were they pleased?",
-  again: "another operation", readmitted: "back in hospital", wound: "the wound", urine: "passing water",
-  bleeding: "bleeding", allergy: "reactions to drugs",
+  kneel: t`kneeling`, pain: t`pain`, sudden: t`sudden pain`, night: t`sleep`, wash: t`washing`, transport: t`getting about`,
+  walk: t`walking`, stand: t`standing up`, limp: t`limping`, work: t`everyday work`, giveway: t`a knee that gives way`,
+  shop: t`shopping`, stairs: t`stairs`, socks: t`socks`, better: t`was it better?`, result: t`were they pleased?`,
+  again: t`another operation`, readmitted: t`back in hospital`, wound: t`the wound`, urine: t`passing water`,
+  bleeding: t`bleeding`, allergy: t`reactions to drugs`,
 };
 const topic = (id) => id.slice(id.indexOf("-") + 1);
-export const short = ({ id, name }) => IN_SHORT[topic(id)] ?? lower(name);
+export const short = ({ id, name }) => IN_SHORT[topic(id)] ?? lower(t(name));
 
 /** What went wrong for some, for a line with their number. */
 const WRONG = {
-  wound: "Trouble with the wound", urine: "Trouble passing water", allergy: "A reaction to a drug", bleeding: "Bleeding",
-  readmitted: "Back in hospital", again: "Another operation on the same",
+  wound: t`Trouble with the wound`, urine: t`Trouble passing water`, allergy: t`A reaction to a drug`, bleeding: t`Bleeding`,
+  readmitted: t`Back in hospital`, "knee-again": t`Another operation on the same knee`, "hip-again": t`Another operation on the same hip`,
 };
-export const wentWrong = (id) => (topic(id) === "again" ? `${WRONG.again} ${id.split("-")[0]}` : WRONG[topic(id)]);
+export const wentWrong = (id) => WRONG[id] ?? WRONG[topic(id)];
+
+/** The two joints as the visitor speaks of them, on buttons. */
+export const MY_JOINT = { knee: t`My knee`, hip: t`My hip` };
+
+/** The two partner desks in the middle of a sentence. */
+export const DESKS = { evidence: t`the evidence desk`, recovery: t`the recovery desk` };
 
 /** What all the answers together tell, as a heading above them. */
 const TOLD = {
-  pain: "How much pain?", sudden: "How often?", night: "How often?", walk: "How long?", stand: "How painful?", limp: "How often?",
-  giveway: "How often?", work: "How much?", better: "How much better?", result: "How good?",
+  pain: t`How much pain?`, sudden: t`How often?`, night: t`How often?`, walk: t`How long?`, stand: t`How painful?`, limp: t`How often?`,
+  giveway: t`How often?`, work: t`How much?`, better: t`How much better?`, result: t`How good?`,
 };
-export const told = ({ id, answers }) => TOLD[topic(id)] ?? (answers.length > 2 ? "How easily?" : "How many?");
+export const told = ({ id, answers }) => TOLD[topic(id)] ?? (answers.length > 2 ? t`How easily?` : t`How many?`);
 
-/** The same with every text in it changed, whether it is one, a list or an object with some in it. */
-export function everyText(said, change) {
-  if (typeof said === "string") return change(said);
-  if (Array.isArray(said)) return said.map((one) => everyText(one, change));
-  return said && typeof said === "object" ? Object.fromEntries(Object.entries(said).map(([name, one]) => [name, everyText(one, change)])) : said;
-}
+/** The same with the words of every text in it changed. */
+const reworded = (said, change) => everyText(said, (text) => (text instanceof Sentence ? text.changed(change) : change(text)));
 
 /**
  * Our sentences speak of "people like you". To somebody who asks for their mum they say "people like
  * your mum". What the visitor said is still what they said.
  *
- * :param said: a sentence, or anything with sentences in it, such as what sayAnswer() gave
+ * :param said: a text, or anything with texts in it, such as what sayAnswer() gave
  * :param whose: "mum", or null when the visitor asks for themselves (see whose.js)
  */
 export function forWhom(said, whose) {
   if (!whose) return said;
-  return everyText(said, (text) => text
+  return reworded(said, (text) => text
     .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`).replace(/\byou\b(?! said\b)/g, `your ${whose}`));
 }
 
 /** The same sentences on the sheet, where the visitor speaks: "people like me", "people like my mum". */
-export const asMe = (text, whose = null) => (whose ? forWhom(text, whose).replaceAll(`your ${whose}`, `my ${whose}`).replaceAll(`Your ${whose}`, `My ${whose}`) : text)
-  .replace(/\bYou (can|have)\b/g, "I $1").replace(/\byou said\b/g, "I said").replace(/\byou\b/g, "me");
+export const asMe = (said, whose = null) => reworded(forWhom(said, whose), (text) => (whose ? text.replaceAll(`your ${whose}`, `my ${whose}`).replaceAll(`Your ${whose}`, `My ${whose}`) : text)
+  .replace(/\bYou (can|have)\b/g, "I $1").replace(/\byou said\b/g, "I said").replace(/\byou\b/g, "me"));
 
 /** What somebody does, in the words of our cards: "I live alone", "if I limp". */
 const DOES = { want: "wants", live: "lives", limp: "limps", get: "gets", choose: "chooses", hope: "hopes", know: "knows", go: "goes", take: "takes", need: "needs", forget: "forgets" };
@@ -77,8 +85,10 @@ const DOES = { want: "wants", live: "lives", limp: "limps", get: "gets", choose:
  * me?" becomes "... for my mum?". What the visitor said is quoted as it is, and the one card for those
  * who help at home is about the visitor.
  */
-export function fromMe(text, whose) {
-  if (!whose || new RegExp(`\\b${whose}\\b`, "i").test(text) || /\bI will be helping\b/.test(text)) return text;
+export const fromMe = (said, whose) => (whose ? reworded(said, (text) => aboutThem(text, whose)) : said);
+
+function aboutThem(text, whose) {
+  if (new RegExp(`\\b${whose}\\b`, "i").test(text) || /\bI will be helping\b/.test(text)) return text;
   const them = `my ${whose}`;
   const said = (words) => words
     .replace(/\bI said\b/g, "\0")
@@ -104,9 +114,9 @@ export function fromMe(text, whose) {
 /** What the page says in more than one place. */
 export const SAY = {
   /** At every question about the visitor. */
-  stays: "Your answer stays on this page.",
+  stays: t`Your answer stays on this page.`,
   /** Everywhere else. */
-  promise: "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.",
-  forecast: "These are other people's results, not a forecast for me.",
-  risks: "What is my own risk of these?",
+  promise: t`The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.`,
+  forecast: t`These are other people's results, not a forecast for me.`,
+  risks: t`What is my own risk of these?`,
 };

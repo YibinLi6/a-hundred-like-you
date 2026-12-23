@@ -1,6 +1,7 @@
 // While an AI reads: the visitor's own words are the poster now, and the crowd listens.
 
 import { el, fill } from "../../ui/dom.js";
+import { t } from "../../ui/translate.js";
 import { widestIn } from "./widest.js";
 
 /** The largest letters for a text of up to so many characters. */
@@ -54,7 +55,7 @@ export function listening(page) {
 
   return {
     section,
-    title: "Listening",
+    title: t`Listening`,
     show() {
       const words = page.hearing;
       write(words);

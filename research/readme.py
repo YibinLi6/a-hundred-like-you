@@ -351,6 +351,7 @@ def run_it():
         ("who_answers", "what can be said about people who did not answer"),
         ("late_forms", "people whose forms came in late"),
         ("watch_out", "what could mislead a visitor"),
+        ("languages", "which languages people speak in England who speak little or no English"),
     ]
     catalogue = CATALOGUE.relative_to(ROOT).as_posix() if CATALOGUE.is_relative_to(ROOT) else CATALOGUE.name
     nhs = "https://files.digital.nhs.uk"
@@ -366,7 +367,8 @@ python research/run_all.py
 
 The first line downloads the six files of records from NHS England and checks them. The last takes about three minutes and
 writes everything again, this page and [faults.md](faults.md) included. In parts it can run side by side: `run_all.py` says how.
-Only `late_forms.json` is not made again. It needs two older files, and `late_forms.py` says where they are.
+Only two are not made again. `late_forms.json` needs two older files, and `late_forms.py` says where they are. For
+`languages.json` run `python research/languages.py`, which asks the Office for National Statistics for Census 2021.
 
 {table(["In `results/`", "What it says"], [[f"`{name}.json`", what] for name, what in files])}
 

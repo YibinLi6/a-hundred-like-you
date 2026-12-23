@@ -2,8 +2,9 @@
 // so that the first screen never waits for them. The words are in index.html.
 
 import { drawPerson, SCENES, SvgPen } from "../../crowd/draw.js";
-import { el, fill } from "../../ui/dom.js";
+import { el, fill, label } from "../../ui/dom.js";
 import { FLOOR, giver, picture, taker } from "../../ui/handover.js";
+import { t } from "../../ui/translate.js";
 import { cutOut } from "../../check/js/cut-out.js";
 
 const { windows: NIGHT, walk: ORANGE, kneel: GREEN, stride: LILAC, hands: SCHOOL } = SCENES;
@@ -32,7 +33,7 @@ function bed(place, pose, words) {
   const pen = new SvgPen(620, 370);
   drawPerson(pen, { who: TOSSING, pose, x: 310, y: 366, size: 500, colours: NIGHT });
   const image = picture(pen, "bed");
-  image.alt = words;
+  label(image, "alt", words);
   place.append(image);
 }
 
@@ -103,10 +104,10 @@ const party = (name, about) => el("p", {}, el("b", { class: "t-label" }, name), 
 function notes(place) {
   const desk = (name, about, words, who) => el("li", {},
     el("blockquote", { class: "t-sub" }, words), taker({ who, colours: GREEN, desk: GREEN.accent }), party(name, about));
-  fill(place, el("div", { class: "from" }, party("The guide", "on this page"), giver({ who: GUIDE, colours: GREEN })), el("ul", {},
-    desk("The evidence desk", "knows the research", "What helps with kneeling after a new knee?", 26),
-    desk("The recovery desk", "knows the first weeks at home", "When can someone drive again after a new knee?", 41),
-    desk("A hospital's desk", "speaks for one hospital", "How did it go for people operated on at Epsom?", 14)));
+  fill(place, el("div", { class: "from" }, party(t`The guide`, t`on this page`), giver({ who: GUIDE, colours: GREEN })), el("ul", {},
+    desk(t`The evidence desk`, t`knows the research`, t`What helps with kneeling after a new knee?`, 26),
+    desk(t`The recovery desk`, t`knows the first weeks at home`, t`When can someone drive again after a new knee?`, 41),
+    desk(t`A hospital's desk`, t`speaks for one hospital`, t`How did it go for people operated on at Epsom?`, 14)));
 }
 
 /** The other way round: somebody else asks, and our guide sits at the desk. */
@@ -148,7 +149,7 @@ function leaving(place) {
   });
 }
 
-const DRAW = { before: (place) => bed(place, "awake", "Someone sits up in bed, awake."), after: (place) => bed(place, "sleep", "The same person is asleep."), field, photo, notes, back, home, lesson, leaving };
+const DRAW = { before: (place) => bed(place, "awake", t`Someone sits up in bed, awake.`), after: (place) => bed(place, "sleep", t`The same person is asleep.`), field, photo, notes, back, home, lesson, leaving };
 
 /** Our other sites, as the list says that pins what they publish. A site without an address stays out. */
 async function links(root) {

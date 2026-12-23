@@ -1,10 +1,11 @@
 // "How easily?", "How often?": all the answers people could give, each as a line of the same hundred,
 // and how many did better than before their own operation.
 
-import { sayChange } from "../../count/say.js";
+import { sayChange } from "../../count/sentences.js";
 import { othersOf } from "../../kit/lib/layout.js";
 import { el, fill } from "../../ui/dom.js";
 import { curly } from "../../ui/parts.js";
+import { t, together } from "../../ui/translate.js";
 import { line } from "./figures.js";
 import { told } from "./wording.js";
 
@@ -19,14 +20,14 @@ export function levels(page) {
   /** Each one's answer next to their own from before. It is counted only for a group with enough people. */
   function change(question, group) {
     const { everyone, steps, chosen } = visit.count.answer(question.id, group.match);
-    return (steps[chosen] ?? everyone).people === group.people ? sayChange(question, visit.count.change(question.id, group.match)) : "";
+    return (steps[chosen] ?? everyone).people === group.people ? sayChange(question, visit.count.change(question.id, group.match)) : [];
   }
 
   function draw({ question, counted, said }) {
     last = { question, counted, said };
     fill(element.querySelector("h2"), told(question));
     fill(counts, curly(said.counts));
-    fill(better, change(question, counted));
+    fill(better, together(...change(question, counted)));
     const widest = Math.max(...counted.hundred);
     // The longest line, its number and the words before it share the width. The last person needs more than the others.
     const wide = rows.clientWidth > 700, size = wide ? 62 : 50, em = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -38,7 +39,7 @@ export function levels(page) {
       const count = counted.hundred[i], level = question.levels[i], doing = question.counted.includes(level);
       const people = count > 0 && line(question, { from, count, doing, partly: almost.includes(level), pitch, size });
       from += count;
-      return el("li", { class: doing ? "counts" : "" }, el("span", {}, label), people, " ", el("b", {}, count));
+      return el("li", { class: doing ? "counts" : "" }, el("span", {}, t(label)), people, " ", el("b", {}, count));
     }));
   }
 
