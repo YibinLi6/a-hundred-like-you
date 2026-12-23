@@ -6,7 +6,7 @@ from ai_alone import FAR
 from ai_alone_page import row
 from ai_asks_us import CHECKED
 from common import listed, result, table, write_result
-from without_us import asking_helped, far
+from without_us import asking_helped, far, pairs
 
 WAYS = {
     "asked_and_gave_our_figure": "It asked us and gave our figure",
@@ -17,14 +17,12 @@ WAYS = {
 }
 
 
-def how_far(asking, alone):
-    known, ais = asking["compared_with"], asking["ais"]
-    verdicts = " ".join(asking_helped(about, alone["ais"][ai]["first"], known["everyone"]) for ai, about in ais.items())
+def how_far(alone, asking):
+    known = asking["compared_with"]
     rows = [("The page: people like them", known["like_them"]),
             ("Our figure, if all that we ask for is sent and understood", known["if_all_is_sent"]),
             ("Everyone", known["everyone"])]
-    for ai, about in ais.items():
-        without = alone["ais"][ai]
+    for without, about in pairs(alone, asking):
         rows += [(f"**{about['name']}, when it asks us**", about["asks_us"]), (f"{about['name']}, on its own", without["first"])]
         rows += [("The same, thinking first", without["thinking"])] if "off_by" in without.get("thinking", {}) else []
         rows += [("The same, asked in the visitors' words", about["same_words_alone"])] if "same_words_alone" in about else []
@@ -32,7 +30,7 @@ def how_far(asking, alone):
     head = ["", "Off by, on average", "Range", "Off by, at worst", "Which way, on average", f"More than {FAR} points off"]
     return f"""## The result
 
-{verdicts}
+{asking_helped(alone, asking)}
 
 **How far off.** All figures of ours are counted from the two years before. The range is the middle 95% of what comes out when
 the questions are drawn again.
@@ -61,7 +59,7 @@ def how_long(asking):
     times = [f"{about['seconds']['middle']} seconds with {about['name']}, and at most {about['seconds']['nine_of_ten']} in nine of "
              "ten visits" for about in asking["ais"].values()]
     return f"""**How long it takes** from the question to the answer: the middle visit took {listed(times)}. That is on one desktop
-computer, where the AI plays both sides."""
+computer, where the AI plays both sides, and with a script that presses "Allow" at once."""
 
 
 def how_well_read(asking):
@@ -80,8 +78,8 @@ What it read is in [data/ai-asks-us/read-by-us.json](data/ai-asks-us/read-by-us.
 
 
 def main():
-    asking, alone = result("ai_asks_us"), result("ai_alone")
-    parts = [how_far(asking, alone), on_the_way(asking), how_long(asking), how_well_read(asking)]
+    alone, asking = result("ai_alone"), result("ai_asks_us")
+    parts = [how_far(alone, asking), on_the_way(asking), how_long(asking), how_well_read(asking)]
     return write_result("ai-asks-us.md", "\n\n".join(parts))
 
 

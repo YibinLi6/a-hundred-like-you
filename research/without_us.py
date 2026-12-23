@@ -18,6 +18,12 @@ def closest_first(found):
     return sorted(found["ais"].values(), key=lambda ai: ai["first"]["off_by"])
 
 
+def pairs(found, asking):
+    """Every AI that could ask us, once on its own and once when it asks us, in the same order."""
+    both = [(found["ais"][ai], about) for ai, about in asking["ais"].items()]
+    return sorted(both, key=lambda pair: pair[0]["first"]["off_by"])
+
+
 def whole(numbers):
     """From the lowest to the highest, in whole points."""
     return from_to([round(number) for number in numbers])
@@ -53,18 +59,21 @@ def verdict(found):
     return " ".join(text.format("all of them" if n == len(ais) else f"{spelled(n)} of them") for n, text in said if n)
 
 
-def asking_helped(ai, alone, everyone):
+def asking_helped(found, asking):
     """What ai-asks-us.md had promised to say about an AI that may ask us, and in the same breath how often our figure got lost."""
-    us, visits = ai["asks_us"], ai["asks_us"]["answers"]
-    lost = visits - ai["on_the_way"]["asked_and_gave_our_figure"]
-    if us["off_by"] < everyone["off_by"]:
-        said = f"Asking us took {ai['name']} from worse than one published figure for everyone to better than that."
-    elif us["off_by"] < alone["off_by"]:
-        said = f"Asking us helped {ai['name']}. But a table for everyone would still have been better."
-    else:
-        said = f"Asking us didn't help {ai['name']}."
-    share = f"{100 * lost / visits:.0f} of 100" if 100 * lost >= visits else f"{lost} of {visits}"
-    return f"{said} In {share} visits, the visitor got no figure, or another one than ours."
+    words, everyone = [], found["compared_with"]["everyone"]["off_by"]
+    for alone, about in pairs(found, asking):
+        us, visits = about["asks_us"], about["asks_us"]["answers"]
+        lost = visits - about["on_the_way"]["asked_and_gave_our_figure"]
+        if us["off_by"] < everyone:
+            words.append(f"Asking us took {about['name']} from worse than one published figure for everyone to better than that.")
+        elif us["off_by"] < alone["first"]["off_by"]:
+            words.append(f"Asking us helped {about['name']}. But a table for everyone would still have been better.")
+        else:
+            words.append(f"Asking us didn't help {about['name']}.")
+        share = f"{100 * lost / visits:.0f} of 100" if 100 * lost >= visits else f"{lost} of {visits}"
+        words.append(f"In {share} visits, the visitor got no figure, or another one than ours.")
+    return " ".join(words)
 
 
 # --- the page --------------------------------------------------------------------------------
@@ -110,17 +119,16 @@ each result was written down [before any AI had been asked]({ALONE}). The same f
 
 
 def when_it_asks(found, asking):
-    everyone, her = found["compared_with"]["everyone"], found["visitor_asks_about"]["question"]
+    her = found["visitor_asks_about"]["question"]
     visitors = json.loads((HERE / "data" / "ai-asks-us" / "visitors.json").read_text(encoding="utf-8"))["questions"]
     says = next(visit["says"] for visit in visitors if visit["question"] == her and visit["who"] == "my mother")
-    ais, rows, verdicts = list(asking["ais"].values()), [], []
-    for ai, about in asking["ais"].items():
-        alone, words = found["ais"][ai]["first"], about.get("same_words_alone")
-        rows.append([f"{about['name']}, on its own", round(alone["off_by"]), far(alone)])
+    rows, ais = [], [about for _, about in pairs(found, asking)]
+    for alone, about in pairs(found, asking):
+        words = about.get("same_words_alone")
+        rows.append([f"{about['name']}, on its own", round(alone["first"]["off_by"]), far(alone["first"])])
         if words:
             rows.append(["The same, asked in the visitors' words", round(words["off_by"]), far(words)])
         rows.append([f"**{about['name']}, when it asks us**", round(about["asks_us"]["off_by"]), far(about["asks_us"])])
-        verdicts.append(asking_helped(about, alone, everyone))
     in_turn = ", one after the other" if len(ais) > 1 else ""
     return f"""## The same AI, when it asks us
 
@@ -135,7 +143,7 @@ again counted from the two years before, so nobody could look the answers up.
 
 {table(["", "Off by, on average", f"More than {FAR} points off"], rows)}
 
-{" ".join(verdicts)}
+{asking_helped(found, asking)}
 
 From the question to the answer it took {ais[0]["seconds"]["middle"]:.0f} seconds on one desktop computer ({ais[0]["name"]}, the
 middle one of {ais[0]["asks_us"]["answers"]} visits). [The plan, and everything that happened]({ASKS_US})."""

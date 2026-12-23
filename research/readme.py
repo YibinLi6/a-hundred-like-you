@@ -10,7 +10,7 @@ from common import (CATALOGUE, CHOSEN_ON, COUNTED, DRAWS, LAST, MINIMUM, OFFERED
 from find_faults import SURE
 from hospital_spread import LIMITS
 from rule import MOST_TRAITS, WORTH_IT
-from without_us import asking_helped, closest_first, far, off, verdict, whole
+from without_us import asking_helped, closest_first, far, off, pairs, verdict, whole
 
 JOINTS = ("knee", "hip")
 
@@ -34,7 +34,7 @@ def in_short():
     left_out = f"The page still counts {spelled(len(waiting))} of them." if waiting else "The page leaves all of them out."
     typical = result("unseen_year")["typical_goal"]
     alone, asking = result("ai_alone"), result("ai_asks_us")
-    known, ais, ask = alone["compared_with"], closest_first(alone), asking["ais"].values()
+    known, ais, ask = alone["compared_with"], closest_first(alone), [about for _, about in pairs(alone, asking)]
     return f"""## In short
 
 - **We tested the figures twice, the second time on a year nobody had looked at.** For a typical goal the page was
@@ -174,7 +174,7 @@ worse."""
 
 def asked_without_us():
     alone, asking = result("ai_alone"), result("ai_asks_us")
-    known, ais = alone["compared_with"], closest_first(alone)
+    known, ais, ask = alone["compared_with"], closest_first(alone), [about for _, about in pairs(alone, asking)]
     here = sum(ai["ran_here"] for ai in ais)
     who = listed([f"{spelled(n)} {where}" for n, where in (
         (here, "AIs that run on one desktop computer"), (len(ais) - here, "in a data centre")) if n])
@@ -184,18 +184,16 @@ def asked_without_us():
             [f"The {spelled(len(ais))} AIs, on their own", of_them("off_by"), f"{of_them('more_than_10_off')} of 100"]]
     rows += [[f"{ai['name']}, thinking at length first", ai["thinking"]["off_by"], far(ai["thinking"])]
              for ai in ais if off([ai], "thinking")]
-    rows += [[f"{about['name']}, when it asks us", about["asks_us"]["off_by"], far(about["asks_us"])]
-             for about in asking["ais"].values()]
-    helped = " ".join(asking_helped(about, alone["ais"][ai]["first"], known["everyone"]) for ai, about in asking["ais"].items())
+    rows += [[f"{about['name']}, when it asks us", about["asks_us"]["off_by"], far(about["asks_us"])] for about in ask]
     return f"""## Why not ask a chatbot?
 
 You can, so we tested how good its answer is. We put {len(alone["questions"])} questions about people operated on in {UNSEEN} to
 {who}, and compared their numbers with what these people reported. Then we let
-{listed([about["name"] for about in asking["ais"].values()])} ask us. Our own figures were counted from the two years before.
+{listed([about["name"] for about in ask])} ask us. Our own figures were counted from the two years before.
 
 {table(["", "Off by, on average", "More than 10 points off"], rows)}
 
-{verdict(alone)} {helped}
+{verdict(alone)} {asking_helped(alone, asking)}
 
 [What we found, in plain words](../docs/WITHOUT-US.md), says more. Both tests, and what we would say for each result, were
 written down before: [on its own](ai-alone.md), and [when it asks us](ai-asks-us.md)."""
