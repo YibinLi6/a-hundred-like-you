@@ -26,7 +26,8 @@ export class SiteEngine extends Engine {
    * page.call(llm, call, { isTop })            runs one model call
    * page.askPartner(info)                      "allow", "always" or "decline"
    * page.partnerReply({ base, network, request, text, error })   returns the text our agent reads
-   * page.linkFor(reference, ask)               the address behind a link slot, or null
+   * page.slots                                 { agent: [name] } its partners that only the page can name
+   * page.linkFor(name, ask)                    the address of such a partner, or null
    * page.confirm(items)                        true when the visitor confirms an action
    * page.timeLimit                             milliseconds for one message
    */
@@ -41,11 +42,21 @@ export class SiteEngine extends Engine {
 
   async _compile(base, manifest, entry, { isTop = false } = {}) {
     const compiled = await super._compile(base, manifest, entry, { isTop });
-    if (!isTop) onlyReads(compiled.network);
+    if (isTop) this.#addSlots(compiled.network);
+    else onlyReads(compiled.network);
     const { llm } = compiled;
     const watched = Object.create(llm);
     watched.chat = (call) => this.page.call(llm, call, { isTop });
     return { ...compiled, llm: watched };
+  }
+
+  // The visitor picks a hospital, so only the page knows which desk that is. The published network
+  // leaves such a partner out: for other sites and their checkers it is a name that leads nowhere.
+  #addSlots(network) {
+    for (const [agent, slots] of Object.entries(this.page.slots)) {
+      for (const slot of slots) network.linkSlots.add(slot);
+      network.getAgentSpec(agent).tools.push(...slots);
+    }
   }
 
   _makeCtx(options) {

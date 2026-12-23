@@ -66,9 +66,8 @@ export function questionsOnPage(world) {
           assert.match(await textOf(page, "#answer .info"), /Too few people said the same about today as you/, id);
           continue;
         }
-        const [, still, not] = /(\d+)\D+(\d+)\D*$/.exec(says.replace("Of 100 people", ""));
-        assert.equal(Number(still) + Number(not), 100, id);
-        assert.match(await titleOf(page), new RegExp(`^${still} of 100 `), id);
+        const [, lost] = /Afterwards, (\d+) of 100 people like you/.exec(says);
+        assert.match(await titleOf(page), new RegExp(`^${100 - lost} of 100 `), id); // both together are all hundred
       }
     });
   }

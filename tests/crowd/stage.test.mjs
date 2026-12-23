@@ -182,6 +182,16 @@ test("while people arrive they leave a gap free, with everything they hold, and 
   }
 });
 
+test("whoever closes a gap stays in their file, however much larger the crowd becomes, and has a short way", () => {
+  for (const [w, h, from, to, later] of [[1440, 586, 456, 984, [762, 540]], [1280, 540, 376, 904, [620, 380]], [1024, 530, 248, 776, [640, 420]], [2560, 846, 908, 1652, [1160, 760]]]) {
+    const place = (h, more) => arrange({ name: "arrive", mode: "arrive", ...more }, people, order, { x: 0, y: 0, w, h, gap: more ? null : { from, to } }, 7), apart = place(h);
+    for (const high of later) {
+      const far = Math.max(...place(high, { cols: apart.cols }).map(({ x }, i) => Math.abs(x - apart[i].x)));
+      assert.ok(far < (to - from) * 0.7, `${w} by ${h}, then ${high}: somebody goes ${far.toFixed(0)} pixels to close a gap of ${to - from}`);
+    }
+  }
+});
+
 test("whoever arrives already stands near their later place", () => {
   for (const [w, h] of BOXES) {
     const arriving = arrange({ name: "arrive", mode: "arrive" }, people, order, { x: 0, y: 0, w, h }, 7), later = stand({ name: "hands", front: 0 }, [w, h]);

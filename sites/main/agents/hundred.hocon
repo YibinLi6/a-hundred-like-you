@@ -16,8 +16,6 @@
     "llm_config": { "model_name": "@cf/google/gemma-4-26b-a4b-it" },
     "max_steps": 6,
 
-    # Filled in by the page with the desk of the hospital the visitor picked.
-    "link_slots": { "my_hospital_desk": {} },
     "link_labels": {},
 
     "commondefs": {
@@ -70,6 +68,9 @@ Always
 - Say only what the page or a tool told you. If you do not know, say so. Never tell what one patient said or did.
 - {data_rule}
 """,
+            # On our page the guide has one partner more, my_hospital_desk. The visitor picks the hospital
+            # there, so only the page can name its desk, and js/agents.js adds it. For whoever reads this
+            # file elsewhere, it would be a name that leads nowhere.
             "tools": [
                 "goal_finder",
                 "sheet_writer",
@@ -77,7 +78,6 @@ Always
                 "website_show_answer",
                 "{evidence_url}",
                 "{recovery_url}",
-                "my_hospital_desk",
                 "website_count_people_like"
             ]
         },

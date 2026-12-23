@@ -193,6 +193,17 @@ test("a question for the other joint moves to the visitor's own", async () => {
   assert.deepEqual(visit.goals.map(({ question, closest }) => [question, closest]), [["hip-stairs", []], [null, ["hip-socks", "hip-stand"]]]);
 });
 
+test("somebody who says only later which joint it is gets the question for it", async () => {
+  const { visit } = await openVisit({ words: ["Mum can't get her socks on"] });
+  visit.matchWords();
+  const asked = () => visit.goals.map(({ question, closest }) => [question, closest]);
+  assert.deepEqual(asked(), [[null, ["knee-wash"]]], "nobody with a new knee was asked about socks");
+  visit.setJoint("hip");
+  assert.deepEqual(asked(), [["hip-socks", []]]);
+  visit.setJoint("knee");
+  assert.deepEqual(asked(), [[null, ["knee-wash"]]]);
+});
+
 test("the joint can be corrected by a tap, and then words don't change it", async () => {
   const { visit } = await openVisit({ words: ["I want to kneel in my garden and climb the stairs with my new knee."] });
   visit.matchWords();

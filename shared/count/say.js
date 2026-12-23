@@ -60,7 +60,8 @@ export const sayPeople = ({ people }) => `${grouped(people)} ${people === 1 ? "p
  *             "58 could not." }]. With the headline they make 100. A `text` is "" when it is nobody
  *   partly    how many of them came close, for a picture: all of `others` but the last, or 0
  *   counts    what counts: 'That counts everyone who answered "With a little difficulty" or "Yes, easily".'
- *   still     for somebody who can do it already: how many still could, and how many could not
+ *   still     for somebody who can do it already: how many could not afterwards. The headline has said how
+ *             many still could
  *   note      what the catalogue wants said with this question's figure
  *   from      "Counted from 10,068 women with a disability who could not kneel ... before the operation."
  *   fromParts the same sentence in pieces: strings, and { trait: "sex", text: "women" } for each
@@ -156,16 +157,13 @@ export function sayChange({ id }, change) {
 
 /**
  * A share alone hides that some people lose what they have. So somebody who can already do what the
- * question is about hears how many like them still could, and how many could not. It has to be clear
- * after the sentences about the others, too: there "This is already true for you" would mean the worst.
+ * question is about hears how many like them could not afterwards. It has to be clear after the sentences
+ * about the others, too: there "This is already true for you" would mean the worst.
  */
 function sayStill({ counted, can }, { match, share }) {
   if (!counted.includes(match.now)) return "";
-  const still = ofHundred(share);
-  const [kept, lost] = [still, 100 - still].map(inFull);
-  return can.startsWith("could ")
-    ? `You can do this now. Of 100 people like you, ${kept} still could, and ${lost} could not, or not that well.`
-    : `You have little or no trouble with this now. Of 100 people like you, ${kept} still had little or no trouble, and ${lost} had more.`;
+  const lost = `Afterwards, ${inFull(100 - ofHundred(share))} of 100 people like you`;
+  return can.startsWith("could ") ? `You can do this now. ${lost} could not, or not that well.` : `You have little or no trouble with this now. ${lost} had more.`;
 }
 
 /** Whether two figures say the same. In a small group chance alone moves the figure by more, so there nobody can tell. */

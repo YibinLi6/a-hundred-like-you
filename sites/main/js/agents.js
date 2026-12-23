@@ -62,6 +62,7 @@ export class VisitAgents extends Agents {
         await learn(visit.finder.language);
         if (visit.finder.asksFor(words).includes("sheet")) await visit.gather();
       },
+      slots: { guide: ["my_hospital_desk"] },
       linkFor: async (slot, { asked }) => hospitalLink(visit, partners, { asked }),
       linkHint: () => hospitalHint(visit),
       siteOf: (host) => partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host },

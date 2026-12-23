@@ -9,7 +9,7 @@
 .than:empty { display: none; }
 /* "of 100 people like you" stays on one line, also next to the widest number. */
 .sentence { flex: 1; min-width: 0; container-type: inline-size; }
-.sentence .t-say { display: block; font-size: min(calc(var(--t-say) * .93), 9.9cqi); white-space: nowrap; }
+.sentence .t-say { display: block; font-size: min(calc(var(--t-say) * .93), calc(97cqi / var(--wide, 9.8))); white-space: nowrap; }
 .rest { display: block; max-width: 17.5em; margin-top: .4rem; font: 560 2rem/1.1 var(--display); letter-spacing: -.015em; text-wrap: pretty; }
 /* What became of everybody else, each group on a line of its own. */
 .others { display: block; margin-top: .6rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
@@ -33,7 +33,8 @@
 /* The next step stands below the number, and one line about the pain below the sentence. */
 .go { grid-area: go; display: flex; flex-flow: row-reverse; align-items: center; justify-content: flex-end; align-self: end; padding-top: 1.25rem; }
 .answer .next { grid-area: next; min-width: min(calc(var(--figure, 0px) + var(--gap)), 100% - 31rem); padding-inline-end: 1.75rem; }
-.next .btn { max-width: 19rem; line-height: 1.05; }
+/* A label of two lines is no higher than one of one line, or people would lose that room. */
+.next .btn { display: inline-flex; align-items: center; max-width: 15.5rem; padding-block: .3125rem .375rem; line-height: 1.05; text-align: start; }
 .pain { grid-area: pain; }
 .pain.later { visibility: hidden; }
 .pain button { min-height: var(--touch); padding: .6rem 0 .7rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
@@ -206,6 +207,7 @@
 /* On its side it has the width for all three in one row. */
 @media (min-width: 60.01rem) and (max-width: 78rem) {
   .look { grid-template: "result result result" auto "sides next pain" auto "stand stand stand" minmax(13rem, 1fr) / auto auto minmax(0, 1fr); }
+  .next .btn { max-width: 13.5rem; padding-inline: 1.25rem; font-size: 1.375rem; }
   .rest { font-size: 1.75rem; }
   .pain { align-self: end; }
   .pain button { font-size: 1.375rem; line-height: 1.2; }
