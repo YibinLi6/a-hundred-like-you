@@ -243,8 +243,8 @@ test("a group that is too small gives way to everyone, and says so", () => {
 
 test("somebody who can do it already hears how many could not keep it", { skip: NEEDS_DATA }, () => {
   const still = (id, about, change = {}) => sayAnswer(question(id), { ...count.answer(id, about), ...change }).still;
-  assert.equal(still("knee-kneel", { now: "4" }), "You can do this now. Of 100 people like you, 71 still could, and 29 could not, or not as easily.");
-  assert.equal(still("knee-pain", { anxious: "no", now: "3", conditions: "0" }), "This is already true for you. Of 100 people like you, it was still true for 82, and no longer for 18.");
+  assert.equal(still("knee-kneel", { now: "4" }), "You can do this now. Of 100 people like you, 71 still could, and 29 could not, or not that well.");
+  assert.equal(still("knee-pain", { anxious: "no", now: "3", conditions: "0" }), "You have little or no trouble with this now. Of 100 people like you, 82 still had little or no trouble, and 18 had more.");
   assert.equal(still("knee-kneel", { now: "2" }), "", "somebody who can't do it yet has nothing to lose");
   assert.equal(still("knee-kneel", { now: "4" }, { chosen: "everyone" }), "", "everyone is not a group like the visitor");
   assert.equal(still("knee-pain", { anxious: "no", now: "4" }), "", "the group leaves out what they said about today");
@@ -253,8 +253,8 @@ test("somebody who can do it already hears how many could not keep it", { skip: 
 
 test("losses too rare or too common for a number are said in words", () => {
   const still = (levels) => sayAnswer(question("knee-kneel"), madeUp("knee-kneel", levels, { now: "4" })).still;
-  assert.equal(still([0, 0, 1, 0, 999]), "You can do this now. Of 100 people like you, more than 99 still could, and fewer than 1 could not, or not as easily.");
-  assert.equal(still([999, 0, 0, 0, 1]), "You can do this now. Of 100 people like you, fewer than 1 still could, and more than 99 could not, or not as easily.");
+  assert.equal(still([0, 0, 1, 0, 999]), "You can do this now. Of 100 people like you, more than 99 still could, and fewer than 1 could not, or not that well.");
+  assert.equal(still([999, 0, 0, 0, 1]), "You can do this now. Of 100 people like you, fewer than 1 still could, and more than 99 could not, or not that well.");
 });
 
 test("an answer that too few people gave is left out, and the visitor hears why", { skip: NEEDS_DATA }, () => {

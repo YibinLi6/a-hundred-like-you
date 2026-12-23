@@ -156,15 +156,16 @@ export function sayChange({ id }, change) {
 
 /**
  * A share alone hides that some people lose what they have. So somebody who can already do what the
- * question is about hears how many like them still could, and how many could not.
+ * question is about hears how many like them still could, and how many could not. It has to be clear
+ * after the sentences about the others, too: there "This is already true for you" would mean the worst.
  */
 function sayStill({ counted, can }, { match, share }) {
   if (!counted.includes(match.now)) return "";
   const still = ofHundred(share);
   const [kept, lost] = [still, 100 - still].map(inFull);
   return can.startsWith("could ")
-    ? `You can do this now. Of 100 people like you, ${kept} still could, and ${lost} could not, or not as easily.`
-    : `This is already true for you. Of 100 people like you, it was still true for ${kept}, and no longer for ${lost}.`;
+    ? `You can do this now. Of 100 people like you, ${kept} still could, and ${lost} could not, or not that well.`
+    : `You have little or no trouble with this now. Of 100 people like you, ${kept} still had little or no trouble, and ${lost} had more.`;
 }
 
 /** Whether two figures say the same. In a small group chance alone moves the figure by more, so there nobody can tell. */
