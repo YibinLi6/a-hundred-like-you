@@ -283,6 +283,11 @@
 @media (min-width: 48.01rem) and (max-width: 60rem) and (max-aspect-ratio: 5/4) {
   #pain .look { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 6rem); }
 }
+@media (min-width: 40.01rem) and (max-width: 70rem) and (max-height: 30rem) {
+  #pain .look { grid-template: "result stand" auto "next stand" auto "sides stand" 1fr / minmax(0, 1fr) minmax(0, 46%); }
+  #pain .look:is(*, :has(.sides[hidden])) { min-height: 0; }
+  #pain .sides { padding-top: 1.5rem; }
+}
 /* Where a tap can call. */
 @media (hover: none) and (pointer: coarse) { .signs .dial { display: inline-block; } }
 /* On a phone the switch is as wide as the page, and the answers come up from below. Most sentences about
