@@ -3,6 +3,7 @@
 // desks add up at all, and it is worth a breath of everybody's time, once.
 
 import { calm, el, fill, number } from "../../ui/dom.js";
+import { forWhom } from "./wording.js";
 
 /** Each region has its moment, in milliseconds. After the first answer everybody knows how it works. */
 const FIRST = 125, LATER = 55;
@@ -31,24 +32,25 @@ export function adding() {
 
     /**
      * Adds the regions up. `regions` is what Count.byRegion returned, and `like` says whether these are
-     * people like the visitor. `onStep` hears of the share found so far. Resolves when the answer may take
-     * over, at once for somebody who asked for less movement.
+     * people like the visitor, or like the one they ask for (`whose`, see whose.js). `onStep` hears of the
+     * share found so far. Resolves when the answer may take over, at once for somebody who asked for less
+     * movement.
      */
-    async run(regions, { like, desks, onStep = () => {} }) {
+    async run(regions, { like, desks, whose = null, onStep = () => {} }) {
       if (calm()) return;
       const all = regions.reduce((sum, { people }) => sum + people, 0);
       let found = 0;
       for (const { name, people } of regions) {
         found += people;
         fill(line, `Adding up ${number(desks)} hospital desks, region by region: ${name}, ${number(people)}.`);
-        fill(total, `${number(found)} ${like ? "people like you" : "people"} so far`);
+        fill(total, forWhom(`${number(found)} ${like ? "people like you" : "people"} so far`, whose));
         onStep(found / all);
         await pause(known ? LATER : FIRST);
       }
       const alone = Math.round(all / desks);
       if (known || !like || alone >= TOO_FEW) return;
       known = true;
-      fill(line, alone < 1 ? "Most hospitals have nobody like you." : `One hospital alone has about ${alone === 1 ? "one person" : `${number(alone)} people`} like you. Too few.`);
+      fill(line, forWhom(alone < 1 ? "Most hospitals have nobody like you." : `One hospital alone has about ${alone === 1 ? "one person" : `${number(alone)} people`} like you. Too few.`, whose));
       fill(total, `Together ${number(all)}.`);
       await pause(BREATH);
     },

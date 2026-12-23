@@ -67,7 +67,7 @@ test("the page says for every goal what age changes, as the research found it", 
   assert.deepEqual(asked.map(({ id }) => id).sort(), Object.keys(goals).sort());
   for (const question of asked) {
     const most = Math.max(...Object.values(goals[question.id].by_age).map(({ points }) => Math.abs(points)));
-    if (most < 4) assert.equal(sayAge(question), "We don't ask your age, because it changes little here.", question.id);
+    if (most < 4) assert.equal(sayAge(question), "We don't ask about age, because it changes little here.", question.id);
     else assert.ok(aboutAge(question) && sayAge(question) === question.note, `${question.id}: ${most} points, and nobody says so`);
   }
   const kneeling = asked.find(({ id }) => id === "knee-kneel"), example = { sex: "woman", disability: "yes", now: "0" };
@@ -162,13 +162,13 @@ test("no two stylesheets mean different things by one class", () => {
 });
 
 /** Classes of the shared stylesheet that a site puts on elements of its own, and may place as it likes. */
-const FOR_SITES = /^(btn|line|skip|top|strip|t-[a-z]+)$/;
+const FOR_SITES = /^(btn|line|words|skip|top|strip|t-[a-z]+)$/;
 
-test("no partner site's stylesheet reaches the insides of a shared panel by accident", async () => {
-  const inside = new Set(scripts.filter(({ folder }) => folder === "ui").flatMap(({ text }) => [...text.matchAll(/class: [`"]([^`"$]+)/g)].flatMap(([, names]) => names.trim().split(/\s+/)))
+test("no site's stylesheet reaches the insides of a shared panel by accident", async () => {
+  const inside = new Set(scripts.filter(({ folder }) => folder === "ui").flatMap(({ text }) => [...text.matchAll(/(?:class: |classList\.\w+\()[`"]([^`"$]+)/g)].flatMap(([, names]) => names.trim().split(/\s+/)))
     .filter((name) => !FOR_SITES.test(name)));
   assert.ok(inside.size > 30);
-  for (const site of ["evidence", "recovery", "desk"]) {
+  for (const site of ["main", "evidence", "recovery", "desk"]) {
     for (const { name, text } of await filesIn(".css", ["sites", site, "css"])) {
       for (const [, selectors] of bare(text).matchAll(/(?:^|[{}])\s*([^{}@]+)\{/g)) {
         for (const selector of selectors.split(",")) {

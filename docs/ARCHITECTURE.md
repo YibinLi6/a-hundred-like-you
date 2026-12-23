@@ -268,7 +268,7 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 
 | Agent | Tools |
 | --- | --- |
-| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, evidence desk, recovery desk, link slot `my_hospital_desk` |
+| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, evidence desk, recovery desk. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there |
 | `goal_finder` | `website_propose_goals` |
 | `sheet_writer` | `website_look`, `website_write_sheet` |
 

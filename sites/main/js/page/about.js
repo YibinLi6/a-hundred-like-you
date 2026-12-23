@@ -29,11 +29,10 @@ export function about(page) {
   const because = el("p", { class: "because", id: "because" }, MORE);
   const asksWhy = el("button", { class: "words", type: "button", "aria-controls": because.id, onClick: () => unfold(because.hidden) }, "Why these?");
   const reason = el("span", {}, REASON, " ", asksWhy, " ");
-  const promise = el("b");
   const same = el("p", { class: "same t-label", role: "status" });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "first" },
-    count, theirs, title, more, ballot, el("div", { class: "ways" }, back, skip), el("p", { class: "promise" }, reason, promise), because, same, stand));
+    count, theirs, title, more, ballot, el("div", { class: "ways" }, back, skip), el("p", { class: "promise" }, reason, el("b", {}, SAY.stays)), because, same, stand));
 
   function unfold(open) {
     because.hidden = !open;
@@ -74,7 +73,6 @@ export function about(page) {
 
   function drawWhom() {
     whom.textContent = page.whose ? `Answer for your ${page.whose}.` : "";
-    promise.textContent = page.whose ? SAY.promise.replace("yourself", `your ${page.whose}`) : SAY.promise;
     theirs.hidden = !page.whose;
   }
 

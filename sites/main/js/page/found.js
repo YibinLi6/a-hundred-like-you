@@ -3,12 +3,12 @@
 // too, so the hundred show it.
 
 import { sayOwn } from "../../count/say.js";
-import { el, fill } from "../../ui/dom.js";
+import { el, fill, list as listed } from "../../ui/dom.js";
 import { taker } from "../../ui/handover.js";
 import { evidenceCard, recoveryCard } from "./cards.js";
 import { SCENES } from "./figures.js";
 
-const FROM = { evidence: "From the evidence desk", recovery: "From the recovery desk" };
+const DESKS = { evidence: "the evidence desk", recovery: "the recovery desk" };
 
 export function found(page) {
   const { visit } = page;
@@ -38,7 +38,7 @@ export function found(page) {
       else page.stage.arrive();
       const colours = SCENES[goal?.scene ?? "arrive"];
       fill(sender, taker({ colours, desk: colours.accent }));
-      title.textContent = cards.length ? FROM[cards[0].desk] : "From the desk for your hospital";
+      title.textContent = `From ${cards.length ? listed([...new Set(cards.map(({ desk }) => DESKS[desk]))]) : "the desk for your hospital"}`;
       fill(list, figures.map(figure), cards.map((card) => (card.desk === "evidence" ? evidenceCard(card, { large: true }) : recoveryCard(card, { large: true }))));
       if (!own?.figure) return page.stage.stand(null);
       list.firstChild.append(stand);
