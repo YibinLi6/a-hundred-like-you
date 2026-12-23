@@ -20,8 +20,8 @@ const PAGES = {
 };
 /** From where our desks are asked: a site that is not ours, and our own main page. */
 const ASKING = { "another site": ["stranger", "/"], "our main page": ["main", "/"] };
-/** For the tests about hospitals and regions: without the records, nobody can build their pages. */
-const HOSPITALS = { skip: NEEDS_DATA };
+/** The pages of the hospitals and the regions, and our main page, can only be built from the records. */
+const FROM_RECORDS = { skip: NEEDS_DATA };
 const isRegions = (name) => PAGES[name][0].startsWith("desks-");
 const isHospitals = (name) => isRegions(name) && PAGES[name][1] !== "/";
 /** Whether a page is there to be looked at. */
@@ -80,7 +80,7 @@ const FINGER = { hasTouch: true, isMobile: true };
 const TOUCH = 56;
 
 for (const name of Object.keys(PAGES)) {
-  describe(name, isRegions(name) ? HOSPITALS : {}, () => {
+  describe(name, isRegions(name) ? FROM_RECORDS : {}, () => {
     test("on a phone everything to tap is large enough", () => visit(name, PHONE, async (page) => {
       const small = await page.locator("button, .btn, summary, label, textarea, a").evaluateAll((all, touch) => all
         .filter((one) => one.checkVisibility() && !one.closest(".skip, .ears, .map") && getComputedStyle(one).display !== "inline")
@@ -286,13 +286,13 @@ test("without scripts every word is there, and the choices still work", async ()
   }, options);
 });
 
-test("without scripts a hospital's page has its figures, and no words about a picture that isn't there", HOSPITALS, () => visit("a large hospital's desk", PHONE, async (page) => {
+test("without scripts a hospital's page has its figures, and no words about a picture that isn't there", FROM_RECORDS, () => visit("a large hospital's desk", PHONE, async (page) => {
   assert.match(await page.locator("#knee-kneel").innerText(), /\d+\s+of.100 here[\s\S]*About [\d,]+\speople answered here/);
   assert.equal(await page.locator("#guide:visible, .hundred:visible, .own-desk figcaption:visible").count(), 0);
   assert.ok(await page.locator(".own-desk p").first().isVisible());
 }, { javaScriptEnabled: false }));
 
-test("the yellow field and the people stand where the words say", HOSPITALS, async () => {
+test("the yellow field and the people stand where the words say", FROM_RECORDS, async () => {
   for (const viewport of [WIDE, PHONE]) {
     await visit("a large hospital's desk", viewport, async (page) => {
       await page.evaluate(lookAtAll);
@@ -335,7 +335,7 @@ function measure(questions) {
   });
 }
 
-test("where a hospital has no figures, its people as the public file shows them come first", HOSPITALS, async () => {
+test("where a hospital has no figures, its people as the public file shows them come first", FROM_RECORDS, async () => {
   for (const [viewport, room] of [[WIDE, 1], [PHONE, 2]]) {
     await visit("a desk with fewer than 30 people", viewport, async (page) => {
       const { bottom } = await page.locator(".own-desk canvas").evaluate((canvas) => canvas.getBoundingClientRect().toJSON());
@@ -344,7 +344,7 @@ test("where a hospital has no figures, its people as the public file shows them 
   }
 });
 
-test("a hospital can answer us as soon as our source code has an address, and nothing moves for it", HOSPITALS, async () => {
+test("a hospital can answer us as soon as our source code has an address, and nothing moves for it", FROM_RECORDS, async () => {
   const places = (page) => page.evaluate(() => [...document.querySelectorAll("h1, h2, .question")].map((node) => Math.round(node.getBoundingClientRect().top)));
   for (const name of ["a large hospital's desk", "a desk with fewer than 30 people"]) {
     for (const viewport of [WIDE, PHONE]) {
@@ -392,7 +392,7 @@ test("another site gets a card word for word, with its source and a link that le
   });
 });
 
-test("our own main page gets the references, because it shows the cards itself", async () => {
+test("our own main page gets the references, because it shows the cards itself", FROM_RECORDS, async () => {
   await visit("our main page", WIDE, async (page) => {
     for (const [site, name, ref] of [["recovery", "first_weeks", "H21"], ["evidence", "find_evidence", "E01"]]) {
       const { report, cards } = await page.evaluate(askDesk, [`${sites.addresses[site]}/`, name, { joint: "knee", about: "kneeling" }]);
@@ -401,7 +401,7 @@ test("our own main page gets the references, because it shows the cards itself",
   });
 });
 
-test("a hospital's desk sends no figure, and tells other sites why and where it stands", HOSPITALS, async () => {
+test("a hospital's desk sends no figure, and tells other sites why and where it stands", FROM_RECORDS, async () => {
   const askHospital = (page, [region, place], about) => page.evaluate(askDesk, [`${sites.addresses[region]}${place}`, "how_did_it_go", { joint: "knee", about }]);
   const large = PAGES["a large hospital's desk"], address = `${sites.addresses[large[0]]}${large[1]}`;
   await visit("another site", WIDE, async (page) => {
