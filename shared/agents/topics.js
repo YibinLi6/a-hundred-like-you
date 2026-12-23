@@ -16,7 +16,7 @@ const SAID = {
   stairs: "upstairs/downstairs/staircase/steps/bannister/banister/bungalow | which leg/foot | good/bad leg first",
   painkillers: "painkiller*/tablet/tablets/pills/paracetamol/ibuprofen/codeine/cocodamol/morphine/oramorph/tramadol/naproxen/medication/medicine/medicines | co codamol | pain relief",
   stitches: "stitch*/stich*/staples/clips/plaster/bandage/bandages/dressings/scar/oozing/weeping/leaking/wound | get it wet",
-  clots: "clot/clots/dvt/thrombosis/thinner/thinners/stockings/injections/aspirin/warfarin/apixaban | fly/flying/flight | tight socks",
+  clots: "clot/clots/dvt/thrombosis/thinner/thinners/stockings/injections/aspirin/warfarin/apixaban | tight socks",
   shower: "shower/showering/bath/baths/bathe/wash/washing/bathroom | clean myself",
   sleeping: "sleep/sleeping/slept/pillow/pillows/mattress | lie/lying/lay … side/front/back/stomach/tummy | on my/her/his side | in bed",
   swelling: "swelling/swollen/swell/puffy/bruise/bruises/bruised/bruising/ice/icing/purple | frozen peas | black and blue",
@@ -54,7 +54,7 @@ const SAID = {
   insomnia: "sleep/sleeping/slept/insomnia/sleepless/awake/wake/waking/wakes/nights",
 };
 
-const FINDS = Object.entries(SAID).map(([topic, phrases]) => ({ topic, find: new RegExp(`(?<= |^)(?:${patternOf(phrases)})(?= |$)`, "u") }));
+const FINDS = Object.entries(SAID).map(([topic, phrases]) => ({ topic, find: new RegExp(`(?<= |^)(?:${patternOf(`${topic} | ${phrases}`)})(?= |$)`, "u") }));
 
 /** All topics that have words of their own. */
 export const TOPICS = Object.keys(SAID);

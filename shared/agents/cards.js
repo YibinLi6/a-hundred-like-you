@@ -33,6 +33,8 @@ function fitOfGoals(card, wanted) {
 function pick(cards, { joint, about, questions }) {
   const asked = [...new Set(contentWords(about))].filter((word) => !NO_TOPIC.has(word));
   const named = topicsIn(about);
+  // A card whose title is about the topic comes before one that only touches on it.
+  const worthOf = (topic, title) => (ABOUT_THEM.has(topic) ? 14 : 6) + (title.includes(topic) ? 2 : 0);
   const wanted = suffixesOf(questions);
   const hits = (text) => {
     const there = contentWords(text);
@@ -41,7 +43,8 @@ function pick(cards, { joint, about, questions }) {
   const found = cards
     .filter((card) => !joint || !card.joints?.length || card.joints.includes(joint))
     .map((card) => {
-      const topics = named.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + (ABOUT_THEM.has(topic) ? 14 : 6), 0);
+      const title = named.length ? topicsIn(card.title) : [];
+      const topics = named.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + worthOf(topic, title), 0);
       const words = hits([...(card.topics || []), ...(card.situations || []), card.when || ""].join(" "));
       const score = fitOfGoals(card, wanted) + topics + words * 4 + hits(card.title) * 3;
       const inText = hits(card.says);
