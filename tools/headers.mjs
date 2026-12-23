@@ -39,6 +39,7 @@ const BRIDGE = [...instead("Content-Security-Policy", PAGE_POLICY), ...instead("
 const RULES = {
   "/*": [
     `Content-Security-Policy: ${PAGE_POLICY}; frame-ancestors 'self'`,
+    "Strict-Transport-Security: max-age=31536000",
     "X-Content-Type-Options: nosniff",
     "Referrer-Policy: no-referrer",
     "Permissions-Policy: camera=(), display-capture=(), payment=(), usb=(), serial=(), bluetooth=(), hid=()",

@@ -19,6 +19,7 @@ test("a page may not be framed by others, and its text can't become code", () =>
     assert.match(headers["content-security-policy"], /default-src 'self'.*require-trusted-types-for 'script'.*frame-ancestors 'self'$/);
     assert.doesNotMatch(headers["content-security-policy"], /script-src[^;]*unsafe/);
     assert.equal(headers["x-content-type-options"], "nosniff");
+    assert.equal(headers["strict-transport-security"], "max-age=31536000", "a browser never comes back without encryption");
     assert.equal(headers["access-control-allow-origin"], undefined);
   }
 });
