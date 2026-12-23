@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { accountedFor, publicTexts, statisticsIn, straysIn, straysOnCards, stringsIn, visibleText, WHAT_TO_DO, wrongFactsIn } from "../../tools/check-numbers.mjs";
 import { makeFacts } from "../../tools/facts.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
-import { NEEDS_DATA } from "../count/world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 
 const FACTS = { people: { value: 6457, text: "6,457" }, share: { value: 13, text: "13 of 100" }, desks: { value: 249, text: "249" }, england: { value: 3198, text: "about 3,200" } };
 const isKnown = accountedFor(FACTS, [{ number: "75 of 100", source: "a leaflet" }]);

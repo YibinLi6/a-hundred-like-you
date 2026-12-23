@@ -9,7 +9,7 @@ import { leavesOut, parseCatalogue } from "../../kit/lib/catalogue.js";
 import { oddColumns } from "../../kit/lib/odd.js";
 import { inRoot } from "../../tools/files.mjs";
 import { deskOf, firstOperations } from "../../tools/records.mjs";
-import { NEEDS_DATA } from "../count/world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
 
 let catalogue, files; // { code, sheet, questions } for the knees or the hips of one hospital in one year
 before(async () => {

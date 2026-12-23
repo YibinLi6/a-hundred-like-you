@@ -8,11 +8,10 @@ import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
 import { headersFile } from "../../tools/headers.mjs";
 import { inRoot } from "../../tools/files.mjs";
-import { serveSite } from "../../tools/serve.mjs";
+import { addressOf, serveSite } from "../../tools/serve.mjs";
 import { SCENES } from "../../shared/crowd/scenes.js";
 import { serveDemo } from "./demo.mjs";
 
-const PORT = 8251;
 const browser = await chromium.launch({ channel: "chrome" }).catch(() => null);
 const skip = browser ? false : "needs Google Chrome";
 let site, server;
@@ -22,7 +21,7 @@ before(async () => {
   site = await mkdtemp(path.join(tmpdir(), "crowd-page-"));
   await cp(inRoot("shared", "crowd"), path.join(site, "crowd"), { recursive: true });
   await writeFile(path.join(site, "index.html"), '<!doctype html><title>Crowd</title><style>body{margin:0}#stage{height:100vh}</style><div id="stage"></div>');
-  server = await serveSite(site, PORT, { headers: headersFile() }); // with the security policy of the real site
+  server = await serveSite(site, 0, { headers: headersFile() }); // with the security policy of the real site
 });
 
 after(async () => {
@@ -37,7 +36,7 @@ async function open(t, { width = 1440, height = 900, still = false, options = ""
   page.on("pageerror", (error) => wrong.push(error.message));
   page.on("console", (message) => { if (message.type() === "error" && !/favicon|404/.test(message.text())) wrong.push(message.text()); });
   t.after(async () => { await context.close(); assert.deepEqual(wrong, []); });
-  await page.goto(`http://localhost:${PORT}/`);
+  await page.goto(addressOf(server));
   await page.evaluate(`(async () => {
     const { Crowd } = await import("/crowd/crowd.js");
     window.frames = 0;
@@ -194,7 +193,7 @@ test("the page keeps moving with a hundred people on their feet", { skip, timeou
 });
 
 test("the demo page shows every figure and every line, and serves nothing but itself and the crowd", { skip, timeout: 60_000 }, async (t) => {
-  const port = PORT + 1, address = `http://localhost:${port}/`, demo = await serveDemo(port), page = await browser.newPage(), wrong = [];
+  const demo = await serveDemo(0), address = `${addressOf(demo)}/`, page = await browser.newPage(), wrong = [];
   t.after(async () => { await page.close(); demo.closeAllConnections(); demo.close(); });
   page.on("pageerror", (error) => wrong.push(error.message));
   await page.goto(address);
