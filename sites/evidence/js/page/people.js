@@ -33,6 +33,10 @@ export function drawCrowd(element, { onPaper = false } = {}) {
   const canvas = element.querySelector("canvas") ?? element.appendChild(document.createElement("canvas"));
   canvas.width = (width + OVER * 2) * sharp;
   canvas.height = height * sharp;
+  // In shares of the crowd's width, so that people keep their size in it on paper, too.
+  const share = (length) => `${(length / width) * 100}%`;
+  canvas.style.width = share(width + OVER * 2);
+  canvas.style.marginInline = share(-OVER);
   const sheet = onPaper ? new OffscreenCanvas(canvas.width, canvas.height) : canvas, pen = sheet.getContext("2d");
   pen.setTransform(sharp, 0, 0, sharp, OVER * sharp, 0);
 

@@ -7,11 +7,13 @@ import { after, before, test } from "node:test";
 import { makeKeys } from "../../kit/lib/keys.js";
 import { checkLive, otherEditions } from "../../tools/check-live.mjs";
 import { settingsFor, workerName } from "../../tools/cloudflare.mjs";
+import { relayOptions } from "../../tools/deploy.mjs";
 import { headersFile } from "../../tools/headers.mjs";
 import { foldersOnlyHere, leftoversIn, readPrivate } from "../../tools/leftovers.mjs";
 import { missingIn } from "../../tools/missing.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
+import relay from "../../worker/src/index.js";
 
 let home;
 let secret;
@@ -100,6 +102,20 @@ test("each Worker has the name in its address", () => {
   const names = Object.values(sites).map(workerName);
   assert.equal(new Set(names).size, 12);
   for (const name of names) assert.match(name, /^[a-z0-9-]{1,63}$/);
+});
+
+test("our free AI answers three of our websites, and no hospital's desk", async () => {
+  const origins = originsOf("prod"), [, name, , setting] = relayOptions(origins);
+  assert.equal(name, "hundred-like-you-relay");
+  assert.match(setting, /^ALLOWED_ORIGINS:https:/);
+  const env = { ALLOWED_ORIGINS: setting.slice(setting.indexOf(":") + 1), MARKER: "A Hundred Like You", MODELS: "a-model" };
+  const answers = {};
+  for (const [site, origin] of Object.entries(sitesOf(origins))) {
+    const { status } = await relay.fetch(new Request(`${origins.relay}/models`, { headers: { Origin: origin } }), env);
+    (answers[status] ??= []).push(site);
+  }
+  assert.deepEqual(answers[200], ["main", "evidence", "recovery"]);
+  assert.equal(answers[403].length, 9, "the desks of the nine regions");
 });
 
 test("what is online is compared with what was built", async () => {

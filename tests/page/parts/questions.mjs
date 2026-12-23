@@ -49,6 +49,7 @@ export function questionsOnPage(world) {
           assert.match(await card.innerText(), /Tried on: [\s\S]+Keep in mind: /, id);
           assert.match(await card.getByRole("link").getAttribute("href"), /^https:\/\//, id);
         }
+        await page.locator("#weeks .calls").evaluate((one) => { one.open = true; }); // they wait behind one line
         assert.match(await textOf(page, "#weeks .signs"), new RegExp(`^After a new ${joint}: signs that need a call at once Call 999 .+ Call 111 `), id);
       }
     });

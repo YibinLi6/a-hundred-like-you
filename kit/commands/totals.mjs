@@ -29,14 +29,15 @@ export async function readLast({ last, site }, { epoch }) {
 /**
  * :param read: reads the files of the region that was just packed
  * :param earlier: what readLast found
+ * :param enough: how many people a group has to have, by the rule of this region
  * :return: a text, or "" if there is nothing to say. Noise is there to blur just these things
  */
-export async function aboutTotals(read, earlier) {
+export async function aboutTotals(read, earlier, enough) {
   const { region, totals } = await withTotals(await openRegion(read));
   if (region.noise > 0) return "";
-  const few = withFewPeople(totals), same = earlier.filter((other) => other.region.noise === 0 && areMostlyTheSame(other.totals, totals));
+  const few = withFewPeople(totals, enough), same = earlier.filter((other) => other.region.noise === 0 && areMostlyTheSame(other.totals, totals));
   const notes = [
-    ...(few.length === 0 ? [] : [`In ${few.length} of ${totals.length} totals, some combinations of answers were given by only 1 to 5 people: ${listed(few.map(({ question }) => `"${question.id}"`))}.
+    ...(few.length === 0 ? [] : [`In ${few.length} of ${totals.length} totals, some combinations of answers were given by only ${enough === 2 ? "1 person" : `1 to ${enough - 1} people`}: ${listed(few.map(({ question }) => `"${question.id}"`))}.
 Somebody who knows such a person well could find the rest of their answers there. Fewer traits, more
 desks or noise make that rarer.`]),
     ...same.map((other) => `More than half of the answers seem to be the same ones as in the last edition, ${other.region.epoch.split(".")[0]}.

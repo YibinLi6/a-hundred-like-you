@@ -90,6 +90,11 @@
     "in": ["kit/README.md"]
   },
   {
+    "number": "10 people",
+    "source": "The amount of noise that the fact next to it is about (noise-10-guess)",
+    "in": ["docs/FOR-HOSPITALS.md"]
+  },
+  {
     "number": "1.4 people",
     "source": "Noise of 5 people shared by 12 desks: 5 divided by the square root of 12",
     "in": ["kit/README.md"]

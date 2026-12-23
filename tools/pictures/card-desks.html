@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- The link card of every hospital's desk and of the nine regions. All desks are here, each with the table it publishes. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Link card of the hospital desks</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+:root { --ground: #F4EBD8; --ink: #1D1B2E; }
+h1 { font-size: 8.4vw; }
+</style>
+<body>
+<canvas></canvas>
+<h1><span id="desks"></span> desks<br>count together.</h1>
+<script type="module">
+import { drawPerson, SCENES } from "/shared/crowd/draw.js";
+import { mixed, poster, rows } from "./poster.js";
+import { tables } from "./tables.js";
+
+const REGIONS = ["north-east", "north-west", "yorkshire", "east-midlands", "west-midlands", "east", "london", "south-east", "south-west"];
+const COLOURS = { ...SCENES.arrive, ground: "#F4EBD8", accent: "#F9C22E", quiet: "#DDD0B4", wear: ["#1F5FA8", "#D7301F", "#1D1B2E", "#F9C22E"] };
+
+const { count, paint } = await tables(...REGIONS.map((region) => `desks-${region}`));
+document.getElementById("desks").textContent = count;
+
+poster((pen, { width, height, top }) => {
+  const size = (height - top) * .68;
+  const places = rows({ count, left: -width * .03, right: width * 1.03, ground: height + size * .13, size, pitch: .74, deeper: .84, up: .21 });
+  for (let i = places.length - 1; i >= 0; i--) {
+    const { x, y, size } = places[i], wide = size * .6, tall = size * .4;
+    drawPerson(pen, { who: mixed(i), pose: "stand", x, y, size, colours: COLOURS, edge: true });
+    pen.fillStyle = COLOURS.ground;
+    pen.fillRect(x - wide / 2 - size * .02, y - tall - size * .07, wide + size * .04, tall + size * .09);
+    pen.fillStyle = COLOURS.ink;
+    pen.fillRect(x - wide / 2, y - tall - size * .05, wide, size * .05);
+    paint(pen, i, { x: x - wide * .45, y: y - tall + size * .015, width: wide * .9, height: tall - size * .015, ground: COLOURS.ink, edge: size * .012 });
+  }
+});
+</script>

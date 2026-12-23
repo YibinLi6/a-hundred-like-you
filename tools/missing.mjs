@@ -5,10 +5,11 @@ import path from "node:path";
 import { filesIn } from "./files.mjs";
 
 const NOT_SHOWN = /<!--[\s\S]*?-->|(?<=<script\b[^>]*>)[\s\S]*?(?=<\/script>)/gi;
-const ADDRESS = /<[a-z][^>]*?\s(?:href|src)="([^"]+)"/gi;
+const ADDRESS = /<[a-z][^>]*?\s(?:href|src|property="og:image" content)="([^"]+)"/gi;
 
 /**
- * Looks at links, pictures, styles and scripts. What a script fetches later is not looked at.
+ * Looks at links, pictures, styles and scripts, and at the picture that a chat shows for a link to the
+ * page. What a script fetches later is not looked at.
  *
  * :param sites: the web addresses to look at, { name: origin }. Links between two of them are followed.
  * :param out: the folder that holds a folder for each of them

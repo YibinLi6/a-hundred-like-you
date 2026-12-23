@@ -59,18 +59,22 @@ function sectionPart([heading, ...blocks], places) {
   `;
 }
 
-const blockPart = (block, places) => (block.startsWith("|") ? tablePart(block.split(/\r?\n/), places) : html`<p>${line(block.replace(/\r?\n/g, " "), places)}</p>`);
+const blockPart = (block, places) => (block.startsWith("|") ? tablePart(block, (cell) => line(cell, places)) : html`<p>${line(block.replace(/\r?\n/g, " "), places)}</p>`);
 
 /**
  * A phone shows the cells of a row below each other. The table keeps its roles there, and where a
  * row has more than two cells, each says what its column is called.
+ *
+ * :param block: the table as our notes have it, a line for each row
+ * :param line: makes HTML of what is written in a cell
  */
-function tablePart([head, , ...rows], places) {
+export function tablePart(block, line) {
+  const [head, , ...rows] = block.split(/\r?\n/);
   const cells = (row) => row.slice(1, -1).split("|").map((cell) => cell.trim());
   const [, ...names] = cells(head);
   return html`<table role="table">
     <thead role="rowgroup"><tr role="row">${cells(head).map((name) => html`<th role="columnheader" scope="col">${name}</th>`)}</tr></thead>
-    <tbody role="rowgroup">${rows.map(cells).map(([first, ...others]) => html`<tr role="row"><th role="rowheader" scope="row">${line(first, places)}</th>${others.map((cell, i) => html`<td role="cell"${names.length > 1 && html` data-name="${names[i]}"`}>${line(cell, places)}</td>`)}</tr>`)}</tbody>
+    <tbody role="rowgroup">${rows.map(cells).map(([first, ...others]) => html`<tr role="row"><th role="rowheader" scope="row">${line(first)}</th>${others.map((cell, i) => html`<td role="cell"${names.length > 1 && html` data-name="${names[i]}"`}>${line(cell)}</td>`)}</tr>`)}</tbody>
   </table>`;
 }
 
