@@ -76,7 +76,8 @@ then reached our server. The page should stop it first, with `findsKey` from `sr
 ## Deploy in five steps
 
 1. Make a free Cloudflare account. Stay on the Workers Free plan, so nothing can be charged.
-2. In `wrangler.jsonc`, put the main site's origin in `ALLOWED_ORIGINS`.
+2. In `wrangler.jsonc`, put the origins of the sites that may use it in `ALLOWED_ORIGINS`, separated by
+   commas: the main site, the evidence desk and the recovery desk. `tools/deploy.mjs --relay` does that.
 3. In this folder, run `npx wrangler login`.
 4. Run `npx wrangler deploy`, then `npx wrangler secret put RATE_SALT` and type any long
    random text.

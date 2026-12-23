@@ -22,7 +22,8 @@
 
   "vars": {
     // Exact origins that may call the relay, separated by commas. No paths, no trailing slash.
-    "ALLOWED_ORIGINS": "https://REPLACE-WITH-THE-MAIN-SITE.example",
+    // tools/deploy.mjs puts in the addresses of the sites that have our free AI.
+    "ALLOWED_ORIGINS": "https://REPLACE-WITH-THE-MAIN-SITE.example,https://REPLACE-WITH-THE-EVIDENCE-DESK.example,https://REPLACE-WITH-THE-RECOVERY-DESK.example",
     // Every agent's instructions must contain this phrase.
     "MARKER": "A Hundred Like You",
     // Models the page may name. See README.md before changing.

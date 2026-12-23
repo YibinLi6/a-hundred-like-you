@@ -12,6 +12,12 @@ export function originsOf(env) {
   return JSON.parse(JSON.stringify(sets[env]).replaceAll("{account}", account));
 }
 
+/**
+ * The web addresses whose guide may use our free AI allowance. The hospitals' desks are not among them:
+ * there are so many that a program which looks at each one would use it up for everybody.
+ */
+export const withFreeAi = ({ main, evidence, recovery }) => [main, evidence, recovery];
+
 /** The folder that each web address serves, with the address: main, evidence, recovery, desks-north-east ... */
 export function sitesOf({ main, evidence, recovery, desks }) {
   const regions = Object.entries(desks).map(([region, origin]) => [`desks-${region}`, origin]);
