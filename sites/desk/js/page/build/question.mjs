@@ -93,7 +93,8 @@ function questionPart({ question, figure, beside, facts, heading, first }) {
 export function everyonePart({ question, facts }) {
   const { id, name, others } = question, england = facts[`${id}-everyone`].value;
   // The facts have two groups of others for each goal: those who came close, and the last ones.
-  const rest = others.map(({ text }, i) => capital(text.replace("{n}", facts[`${id}-${["next", "last"][i]}`].value || "fewer than 1")));
+  const groups = ["next", "last"].map((which) => facts[`${id}-${which}`]);
+  const rest = others.map(({ text }, i) => capital(text.replace("{n}", groups[i].value || groups[i].text))); // "fewer than 1 of 100"
   return html`<article class="question" id="${id}">
       <header>
         <h3 class="t-sub"><span>${name}</span></h3>
