@@ -168,10 +168,13 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.hidden = true;
   }
 
-  // The page keeps this much room free at its foot. When the width changes, the words fall differently.
+  /** The page keeps this much room free at its foot. */
+  const keepRoom = () => document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+
+  // When the width changes, the words fall differently.
   let wide = 0;
   new ResizeObserver(() => requestAnimationFrame(() => {
-    document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+    keepRoom();
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
     box.placeholder = wide < NARROW ? say.boxNarrow : say.box;
@@ -307,5 +310,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       form.hidden = !visible;
     },
     focus: () => box.focus(),
+    /** The page learns at once how high the bar is now, not with the next picture. For whoever measures what is left of it. */
+    keepRoom,
   };
 }

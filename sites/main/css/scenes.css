@@ -174,8 +174,6 @@
   .tile[aria-pressed="true"]::after { top: auto; bottom: 1.25rem; inset-inline: 1.25rem auto; }
   .tile img { width: 6.5rem; }
   .sender img { height: 4.5rem; }
-  .foot .btn { padding-inline: 1rem; font-size: min(1.5625rem, 12vw); }
-  .found-head .btn { padding-inline: 1rem; }
   .found-head .t-label { font-size: 1.25rem; }
 }
 

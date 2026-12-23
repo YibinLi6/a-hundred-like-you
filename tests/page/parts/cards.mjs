@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
+import { openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, textOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
@@ -15,7 +16,7 @@ const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 const at = (question, told) => ({ kept: visitWith([question], { told }), place: { scene: "answer", question } });
 /** Waits for the answer and for the cards of both desks. */
-async function withCards(page) {
+export async function withCards(page) {
   await answered(page);
   await page.locator("#help article").first().waitFor();
   await page.locator("#weeks .calls").waitFor();
@@ -58,13 +59,12 @@ export function cards(world) {
   });
 
   test("on a phone a card that the guide asked for lies open, and the others stay as they are", async (t) => {
-    const page = await openPage(t, world.sites, { ...PHONE, ...at("knee-kneel", [["alone", "I live alone"]]) });
+    const page = await openPage(t, world.sites, { ...PHONE, ...at("knee-kneel", [["upstairs", "my bed is upstairs"]]) });
     await withCards(page);
     const before = await idsIn(page, "#help");
     await page.locator(`#card-${before[1]} summary`).click();
-    await page.locator("#guide .yes").waitFor();
-    await page.waitForTimeout(800); // a tap at once would have been meant for what stood there before
-    await page.locator("#guide .yes").click();
+    await openSlips(page);
+    await page.getByRole("button", { name: "Ask both" }).click();
     await page.getByRole("button", { name: /^See the \d cards$/ }).waitFor();
     const { brought } = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")));
     assert.ok(brought.length >= 2);

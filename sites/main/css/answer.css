@@ -128,9 +128,10 @@
 .folds details > :last-child { padding-bottom: 1.25rem; }
 .folds summary { display: block; }
 .folds summary::-webkit-details-marker { display: none; }
-.folds .words { width: fit-content; margin: -.4rem -1rem 0; padding-inline: 1rem; }
+.folds { --room: min(1rem, var(--side)); } /* around what can be tapped, never more than the page's own margin */
+.folds .words { width: fit-content; margin: -.4rem calc(-1 * var(--room)) 0; padding-inline: var(--room); }
 .folds .when { margin: 0; }
-.folds .when + details > summary { min-height: var(--touch); margin: -.25rem -.75rem 0; padding: .5rem .75rem 1rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.folds .when + details > summary { min-height: var(--touch); margin: -.25rem calc(-1 * var(--room)) 0; padding: .5rem var(--room) 1rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 /* A ring around them stays off the line above. */
 .folds .words:focus-visible { outline-offset: -8px; }
 .folds .when + details > summary:focus-visible { outline-offset: -4px; }
@@ -328,8 +329,6 @@
 @media (min-width: 19.01rem) and (max-width: 22rem) { .sides .switch button { flex-direction: column; align-items: flex-start; gap: 0; } }
 /* A phone on which somebody has made the page larger: one thing below the other. */
 @media (max-width: 19rem) {
-  .next .btn { padding-inline: .75rem; font-size: 1.3125rem; }
-  .onward .t-title { font-size: min(var(--t-title), 14vw); }
   .result .t-number { font-size: min(7.5rem, 56vw); }
   .sides .switch button { white-space: normal; }
   .result { grid-template-columns: minmax(0, 1fr); gap: .5rem; }

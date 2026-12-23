@@ -72,6 +72,23 @@
   --line: 3px;
   --touch: 3.5rem;
 }
+/* A phone on which somebody has made the letters much larger. They grow as long as the longest word of a
+   line still fits into it, and the margins give them room. */
+@media (max-width: 19rem) {
+  :root {
+    --t-poster: min(2.75rem, 16vw);
+    --t-title: min(2.5rem, 14vw);
+    --t-say: min(2rem, 13vw);
+    --t-head: min(1.75rem, 11.4vw);
+    --t-sub: min(1.5rem, 11vw);
+    --t-label: min(1.375rem, 10.5vw);
+    --t-lead: min(1.25rem, 10.5vw);
+    --t-text: min(1.375rem, 10.5vw);
+    --t-body: min(1.3125rem, 10.5vw);
+    --t-small: min(1.25rem, 10vw);
+    --side: min(1.25rem, 6.4vw);
+  }
+}
 
 /* === Elements =================================================================================== */
 
@@ -111,6 +128,10 @@ svg, canvas, img { display: block; }
 .btn { display: inline-block; min-height: 4rem; padding: 1.1875rem 1.625rem 1.25rem; background: var(--ink); color: var(--ground); font: 640 1.5625rem/1 var(--display); letter-spacing: -.01em; text-decoration: none; text-wrap: balance; }
 .btn.line { border: 0; background: none; color: var(--ink); box-shadow: inset 0 0 0 var(--line) var(--ink); }
 .btn.small { min-height: var(--touch); padding: 1rem 1.25rem 1.0625rem; font-size: 1.3125rem; }
+@media (max-width: 19rem) {
+  .btn { padding-inline: min(1rem, 5vw); font-size: min(1.5625rem, 11.5vw); }
+  .btn.small { padding-inline: min(1rem, 5vw); font-size: min(1.3125rem, 10.5vw); }
+}
 @media (hover: hover) {
   .btn:hover { box-shadow: 0 0 0 4px var(--ink); }
   .btn.line:hover { box-shadow: inset 0 0 0 7px var(--ink); }
