@@ -26,9 +26,11 @@ import { Reading } from "./urgent/reading.js";
 const PHRASES = new LanguageFiles(en, (code) => import(`./asks/${code}.js`), (code) => `The words for what people ask in "${code}" did not load, so an AI has to tell.`);
 
 // The most telling lines first: "When may I start the exercises?" is not about research. The
-// last three only count when nothing else does, and only in a real question.
+// last three only count when nothing else does, and only in a real question. Next to another question
+// "howTo" is one too: "What helps, and what do I need at home?"
 const DESKS = [["evidence", "evidence"], ["may", "recovery"], ["onEvidence", "evidence"], ["howTo", "recovery"], ["onRecovery", "recovery"]];
 const WAYS = 2; // of asking. The others are topics and everyday words
+const HOW_TO = 3;
 const COMMA = /[,;，；]\s*/u;
 
 /** Fetches the phrases of these languages, or of all of them. It never fails. */
@@ -67,6 +69,6 @@ export function desksFor(question, codes, isQuestion) {
     const found = partsOf(question, code).map((part) => rankOf(part, code));
     return (found.some((rank) => rank >= 0) ? found : [rankOf(question, code)]).filter((rank) => rank >= 0); // "bath or shower?"
   });
-  const ways = ranks.filter((rank) => rank < WAYS);
-  return [...new Set((ways.length ? ways : ranks.sort().slice(0, 1)).map((rank) => DESKS[rank][1]))];
+  const counting = ranks.some((rank) => rank < WAYS) ? ranks.filter((rank) => rank < WAYS || rank === HOW_TO) : ranks.sort().slice(0, 1);
+  return [...new Set(counting.map((rank) => DESKS[rank][1]))];
 }

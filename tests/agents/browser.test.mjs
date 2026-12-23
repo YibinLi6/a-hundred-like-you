@@ -66,7 +66,8 @@ async function openPage(t, address, { before: prepare = async () => {}, step = s
   await context.route(`${model.url}/**`, async (route) => {
     const request = route.request(), headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
     if (request.method() !== "POST") return route.fulfill({ status: request.method() === "OPTIONS" ? 204 : 404, headers });
-    const reply = await fetch(request.url(), { method: "POST", body: request.postData() });
+    const reply = await fetch(request.url(), { method: "POST", body: request.postData() }).catch(() => null);
+    if (!reply) return route.abort().catch(() => {}); // a call that was stopped may still be waiting when its test ends
     return route.fulfill({ status: reply.status, headers: { ...headers, "Content-Type": reply.headers.get("content-type") }, body: await reply.text() });
   });
   await prepare(context);
@@ -125,6 +126,24 @@ const tapThrough = (page, which) => page.evaluate(async (which) => {
   await visit.answer("knee-kneel");
   visit.go("answer", "knee-kneel");
 }, which);
+
+/** The ids of what the guide offers to ask. They are the requests, word for word. */
+const offered = (page) => page.evaluate(() => window.dev.agents.offers.map(({ id, request }) => (id === request ? id : `${id} is not ${request}`)));
+/** Says yes to these offers. Returns the turn, what the page heard meanwhile, the log of it, and what is still offered. */
+const askOffers = (page, ids, { stopAfter = 0 } = {}) => page.evaluate(async ({ ids, stopAfter }) => {
+  const { agents } = window.dev, events = [], from = agents.log.length;
+  const stops = ["change", "ask-partner", "partner-reply"].map((name) => agents.on(name, (detail) => events.push([name, detail])));
+  const usual = agents.askVisitor;
+  agents.askVisitor = async (question) => {
+    events.push(["asked the visitor", question]);
+    return "decline";
+  };
+  if (stopAfter) setTimeout(() => agents.stop(), stopAfter);
+  const turn = await agents.ask(ids);
+  agents.askVisitor = usual;
+  for (const stop of stops) stop();
+  return { turn, events: JSON.parse(JSON.stringify(events)), log: agents.log.slice(from).filter(({ kind }) => kind === "partner"), left: agents.offers.map(({ id }) => id) };
+}, { ids, stopAfter });
 
 const everyRequest = (model) => model.askedAbout("");
 const isGuide = ({ messages }) => messages[0].content.startsWith("You are the guide");
@@ -186,6 +205,78 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     const { ok, parts } = await said("What helps with kneeling, and what do I need in the first weeks at home?");
     const refs = refsIn(parts);
     assert.ok(ok && refs.some((ref) => ref.startsWith("E")) && refs.some((ref) => ref.startsWith("H")), JSON.stringify(parts));
+  });
+
+  test("what the guide offers to ask goes out in these words after one tap, to both desks at once", async (t) => {
+    const { page, model, sent, said } = await open(t);
+    await said(GOALS);
+    assert.deepEqual(await offered(page), ["What should somebody who lives alone get ready before a new knee?"], "no goal is kept yet");
+    await tapThrough(page, 0);
+    const both = await offered(page);
+    assert.deepEqual(both, ["What should somebody who lives alone get ready before a new knee?", "What helps people kneel after a new knee?"]);
+    const before = { asked: everyRequest(model).length, sent: sent.length };
+    const { turn, events, log, left } = await askOffers(page, both);
+
+    assert.equal(turn.ok, true, JSON.stringify(turn));
+    const refs = refsIn(turn.parts);
+    assert.ok(refs.some((ref) => ref.startsWith("H")) && refs.some((ref) => ref.startsWith("E")), JSON.stringify(turn.parts));
+    // One call for each desk, with the exact words. None for the guide: there was nothing to choose, and nothing to repeat.
+    const asked = everyRequest(model).slice(before.asked);
+    assert.deepEqual(asked.map(({ words }) => words).sort(), [...both].sort());
+    assert.ok(!asked.some(isGuide));
+    assert.deepEqual(log.map(({ what, whose }) => [what, whose]), [[both[0], "recovery"], [both[1], "evidence"]]);
+    assert.ok(log.every(({ reply }) => reply.shown.length), JSON.stringify(log));
+    // The visitor has read the words, so nobody asks again.
+    assert.deepEqual(events.filter(([name]) => name === "asked the visitor"), []);
+    assert.deepEqual(events.filter(([name]) => name === "ask-partner").map(([, { request, remembered }]) => [request, remembered]), both.map((request) => [request, true]));
+    assert.deepEqual(events.filter(([name]) => name === "partner-reply").map(([, { shown }]) => shown.length > 0), [true, true]);
+    assert.deepEqual([events[0], events.at(-1)], [["change", { busy: true }], ["change", { busy: false }]]);
+    assert.deepEqual(left, []);
+    // What they do next is a message like any other.
+    assert.equal((await said("Thank you.")).ok, true);
+  });
+
+  test("an offer that got no answer stands there again, and the other one doesn't", async (t) => {
+    let isDown = true;
+    const { page, said } = await open(t, { before: (context) => context.route(`${ORIGINS.recovery}/**`, (route) => (isDown && /bridge|\.hocon|recovery$/.test(route.request().url()) ? route.abort() : route.continue())) });
+    await said(GOALS);
+    await tapThrough(page, 0);
+    const [alone, kneel] = await offered(page);
+    const first = await askOffers(page, [alone, kneel]);
+    assert.match(first.turn.text, /The recovery desk did not answer/);
+    assert.ok(refsIn(first.turn.parts).some((ref) => ref.startsWith("E")), "what the other one said stands next to it");
+    assert.deepEqual(first.left, [alone]);
+    isDown = false;
+    const second = await askOffers(page, [alone]);
+    assert.ok(refsIn(second.turn.parts).some((ref) => ref.startsWith("H")), JSON.stringify(second.turn));
+    assert.deepEqual(second.left, []);
+  });
+
+  test("when the AI fails, the visitor reads why, and can ask the same again", async (t) => {
+    let isRefused = false;
+    const { page, said } = await open(t, { step: (call) => (isRefused ? { status: 401 } : sensible(call)) });
+    await said(GOALS);
+    await tapThrough(page, 0);
+    const both = await offered(page);
+    isRefused = true;
+    const { turn, left } = await askOffers(page, both);
+    assert.deepEqual([turn.ok, turn.error.code, left], [false, "key", both], JSON.stringify(turn));
+    assert.equal((await said("What helps people kneel after a new knee?")).error.code, "key", "nor is it the desk's fault when the visitor asked");
+    isRefused = false;
+    assert.equal((await askOffers(page, both)).turn.ok, true);
+  });
+
+  test("a visitor who stops the guide while it asks may ask again later", async (t) => {
+    const { page, said } = await open(t, { step: async (call) => {
+      if (!isGuide(call) && call.words.startsWith("What should somebody who lives alone")) await new Promise((resolve) => setTimeout(resolve, 3_000));
+      return sensible(call);
+    } });
+    await said(GOALS);
+    const [alone] = await offered(page);
+    const { turn, left } = await askOffers(page, [alone], { stopAfter: 500 });
+    assert.deepEqual([turn.ok, turn.stopped, left], [false, true, [alone]]);
+    await page.evaluate((ids) => window.dev.agents.decline(ids), [alone]);
+    assert.deepEqual(await offered(page), []);
   });
 
   test("a hostile desk gets nothing through: no order, no figure, no markup, no card of another site", async (t) => {
@@ -262,7 +353,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     const dutch = "Wie heeft deze pagina gemaakt? Is dit de website van het ziekenhuis, of zit de NHS hier achter?";
     let wait = 0;
     const theirs = "Dit is een onafhankelijke pagina: de NHS beheert haar niet en geen ziekenhuis heeft haar gecontroleerd. Ze telt de antwoorden die patiënten de NHS gaven.";
-    const ours = "This is an independent page: ";
+    const ours = "This is not the NHS: ";
     const slow = async ({ tools }) => {
       if (tools.length) return { text: "Is this the NHS?" };
       await new Promise((resolve) => setTimeout(resolve, wait));
@@ -349,8 +440,8 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     await tapThrough(page, 0);
     const { ok, parts, error } = await said("What does that mean?");
     assert.deepEqual([ok, error.code, parts[0].type, parts[0].ref], [true, "no-ai", "number", "count:knee-kneel"]);
-    assert.match((await said("Is this the NHS?")).text, /the NHS does not run it/);
-    assert.match((await said("¿Quién ve lo que escribo?")).text, /se queda en esta página/);
+    assert.match((await said("Is this the NHS?")).text, /^This is not the NHS: /);
+    assert.match((await said("¿Quién ve lo que escribo?")).text, /nunca salen de esta página/);
     assert.equal(everyRequest(model).length, 0);
   });
 

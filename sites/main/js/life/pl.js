@@ -1,0 +1,18 @@
+// What people tell about their life beside their goals, in Polish. ../life.js says what the lines are for.
+export default {
+  quiet: "opiekuję/zajmuję się … ogrodem/ogródkiem/działką/domem/psem/kotem/wnukami/wnuczką/wnukiem | pracuję w/na … ogrodzie/ogródku/działce | chodzić/spacerować … sama/sam",
+  who: "córka/córki/syn/synowie/mąż/żona/partner/partnerka/siostra/brat/synowa/zięć/wnuczka/wnuk/sąsiadka/sąsiad/przyjaciółka/przyjaciel/rodzina/dzieci/ktoś",
+  month: `styczniu/stycznia/lutym/lutego/marcu/marca/kwietniu/kwietnia/maju/maja/czerwcu/czerwca/lipcu/lipca/sierpniu/sierpnia/wrześniu/września/październiku/października/listopadzie/listopada/grudniu/grudnia`,
+
+  alone: "mieszkam/mieszka/żyję/żyje … sama/sam/samotnie | jestem/jest/zostałam/zostałem sama/sam | sama/sam w domu | nikt/nikogo … domu/pomoże/pomógł/pomóc/bliskiego/blisko | nie mam nikogo | wdowa/wdowiec/wdową/wdowcem/samotna/samotny",
+  caring: "opiekuję/opiekuje/opiekować się | opiekunem/opiekunką | zajmuję/zajmuje/zajmować się … mężem/żoną/mamą/tatą/matką/ojcem/nim/nią/nimi/siostrą/bratem/synem/córką/rodzicami/teściową | pod moją opieką | potrzebuje mojej opieki/pomocy",
+  helped: "@who … pomoże/pomogą/pomaga/pomóc/zostanie/przyjedzie/zaopiekuje/zajmie | @who … będzie ze/przy/u/mi mną/mnie/nas/pomagać/pomagał/pomagała",
+  upstairs: "sypialnia/łóżko/łazienka/toaleta/sypialnię/łazienkę/łazienki/sypialni … piętrze/górze/piętro/schodach | pierwszym/drugim/trzecim/czwartym/piątym/szóstym/ostatnim/1/2/3/4/5/6 piętrze | bez windy | nie ma/mam/mamy windy | winda … zepsuta | schody/schodów/schodach w domu",
+  drives: "muszę/musi/musiałabym/musiałbym … jeździć/prowadzić/dojeżdżać | jeżdżę/jeździ/dojeżdżam … samochodem/autem | prowadzę samochód/auto | prowadzić samochód/auto | jeździć samochodem/autem | za kierownicą/kierownicę/kółkiem/kółko | potrzebuję … samochodu/auta | bez samochodu/auta | samochód/auto … codziennie",
+  works: `pracuję/pracuje … w/na/jako/jeszcze/nadal/fizycznie | mojej/moja/moją/swojej/swoją/nowej pracy/praca/pracę | szef/szefowa/szefa/pracodawca | cały dzień … nogach/stoję/stojąco | stoję/stoi … cały/dzień/godzin | zwolnieniu lekarskim | na zwolnieniu/l4 | wrócić do pracy | wrócę do pracy | prowadzę … sklep/firmę
+    jestem/jest pielęgniarką/pielęgniarzem/nauczycielką/nauczycielem/sprzedawczynią/sprzedawcą/ekspedientką/kucharką/kucharzem/kelnerką/kelnerem/kierowcą/listonoszem/listonoszką/fryzjerką/fryzjerem/rolnikiem/murarzem/elektrykiem/sprzątaczką`,
+  worked: "emeryturze/emeryturę/emerytka/emeryt/emerytką/emerytem/rencie/rencistka/byłam/byłem/była/był/pracowałam/pracowałem/kiedyś",
+  waits: "kolejce/kolejka/kolejki/oczekujących | czekam/czeka/czekamy/czekania … miesięcy/miesiące/lat/lata/rok/roku/tygodni/dawna/długo | wciąż/nadal/ciągle czekam | odkłada/odkładają/przekłada/przekładają/przełożyli/przełożona/odwołali/odwołana/przesunęli/odmawia",
+  planned: "operację/operacja/operacji/zabieg/zabiegu … @month/zaplanowan*/umówion*/wyznaczon*/tygodni/tygodnie/tydzień/miesiąc/miesiącu/termin | termin … operacji/zabiegu/operację | @month … operację/operacja/zabieg",
+  tablets: "nie mogę/może brać/zażywać/przyjmować/wziąć | nie toleruję/toleruje | uczulona/uczulony/uczulenie/alergię/alergia/alergie | morfinie/kodeinie/narkozie/znieczuleniu/lekach/tabletkach … źle/niedobrze/wymiot*/wymiotuję/fatalnie/okropnie | źle/fatalnie/okropnie … znoszę/zniosłam/zniosłem/reaguję/po … leki/morfinę/narkozę/kodeinę/narkozie/znieczuleniu",
+};

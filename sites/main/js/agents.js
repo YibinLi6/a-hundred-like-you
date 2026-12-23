@@ -7,6 +7,8 @@ import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
 import { hospitalHint, hospitalMeant, requestForHospital } from "./hospital-desk.js";
+import { learnLife } from "./life.js";
+import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
 import { knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
@@ -23,8 +25,11 @@ const KEEP = "Keep"; // the word on the page's button, which the guide may name 
 const BY_WORDS = "I looked for key words in what you wrote. Please keep what fits and drop the rest.";
 const NO_AI = "No AI is set up, so I matched your words one by one. I may have missed something.";
 
+/** It has one more event than the others: "offers", when the guide offers to ask something else. */
 export class VisitAgents extends Agents {
   #visit;
+  #offers;
+  #offered = "[]"; // the offers, as the page last heard of them
   #named = []; // the references in the guide's last answer, until the visitor goes on
   #askedAt = new Set(); // the hospitals whose desks the guide has asked
   #isCalm = false; // the visitor has said that nothing urgent is happening
@@ -35,7 +40,7 @@ export class VisitAgents extends Agents {
   constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners }) {
     super({
       base,
-      actions: visitActions(visit, { isCalm: () => this.#isCalm }),
+      actions: visitActions(visit, { isCalm: () => this.#isCalm, notice: (also) => this.#offers.notice(latestWords(visit), also) }),
       guardData: () => ({
         numbers: visit.numbers(),
         cards: cardsOf(visit),
@@ -67,7 +72,10 @@ export class VisitAgents extends Agents {
         evidence: (request) => requestForDesk(visit, "evidence", request),
         recovery: (request) => requestForDesk(visit, "recovery", request),
       },
-      prepare: (words) => prepare(visit, words),
+      prepare: async (words) => {
+        await Promise.all([prepare(visit, words), learnLife(visit.finder, words)]);
+        this.#offers.notice(words);
+      },
       slots: { guide: ["my_hospital_desk"] },
       linkFor: async (slot, { asked }) => this.#hospitalFor({ asked }),
       linkHint: () => hospitalHint(visit, { notMeant: this.#notMeant }),
@@ -77,13 +85,65 @@ export class VisitAgents extends Agents {
       },
       onPartnerReply: (reply) => {
         if (reply.site?.kind === "hospital") this.#settleHospital(reply);
+        else if (reply.site && !reply.failed) this.#offers.settle(reply.site.kind, reply.request);
         return showReply(visit, reply);
       },
     });
     this.#visit = visit;
+    this.#offers = new Offers(visit);
     this.on("said", ({ who, parts }) => { if (who === "guide") this.#named = parts.flatMap(({ ref }) => ref ?? []); });
-    visit.on("change", ({ what }) => { if (what === "scene") this.#named = []; });
+    this.on("change", () => this.#tellOffers());
+    visit.on("change", ({ what }) => {
+      if (what === "scene") this.#named = [];
+      this.#tellOffers();
+    });
   }
+
+  // --- What it offers to ask ----------------------------------------------------------------------
+
+  /**
+   * What the guide would ask other sites, for a yes or a no: [{ id, quote, request, site }]. quote is what
+   * the visitor wrote that it is about, or null when it is about one of their goals. request goes out as it
+   * is. Without an AI there are none.
+   */
+  get offers() {
+    const { partners } = this.#visit;
+    if (!partners || this.mode === "none") return [];
+    return this.#offers.open.map(({ desk, ...offer }) => ({ ...offer, site: partners.desk(desk) })).filter(({ site }) => site);
+  }
+
+  /** Asks what the visitor said yes to: offers, by their ids. Returns what send() returns. */
+  async ask(ids, options = {}) {
+    const taken = this.busy ? [] : this.#offers.take(ids);
+    const { unanswered, ...turn } = await this.askSites(taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request })), options);
+    this.#offers.putBack(taken.filter(({ request }) => unanswered.some((one) => one.request === request)));
+    this.#tellOffers();
+    return turn;
+  }
+
+  /** The visitor would rather not ask these. */
+  decline(ids) {
+    this.#offers.decline(ids);
+    this.#tellOffers();
+  }
+
+  #tellOffers() {
+    const now = JSON.stringify(this.offers);
+    if (now === this.#offered) return;
+    this.#offered = now;
+    this.emit("offers", {});
+  }
+
+  snapshot() {
+    return { ...super.snapshot(), offers: this.#offers.snapshot() };
+  }
+
+  restore({ offers, ...rest }) {
+    super.restore(rest);
+    this.#offers.restore(offers);
+  }
+
+  // --- The hospital --------------------------------------------------------------------------------
 
   // The address of the desk for the hospital they mean, or null when the page has to ask for it.
   #hospitalFor({ asked }) {

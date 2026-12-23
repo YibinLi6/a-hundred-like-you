@@ -100,6 +100,18 @@ const WITH_A_WARNING = 50;
 const BRIEF = 30;
 const lengthOf = (sentences) => sentences.map(({ text }) => text).join(" ").split(/\s+/).length;
 
+// What a card says about the other joint, from there up to where it comes to ours: "With a new knee, …
+// That means no vacuuming. With a new hip, wait until …"
+const NAMES = { knee: /\bknees?\b/i, hip: /\bhips?\b/i };
+function markElsewhere(sentences, joint) {
+  let isElsewhere = false;
+  return sentences.map((one) => {
+    const named = Object.keys(NAMES).filter((name) => NAMES[name].test(one.text));
+    if (joint && named.length) isElsewhere = !named.includes(joint);
+    return { ...one, isElsewhere };
+  });
+}
+
 // How much each sentence of a card has to do with a request. That it is about driving says nothing
 // on a card about driving, but a bath does on the card about washing and dressing.
 function weigh(card, { words, request }) {
@@ -109,7 +121,7 @@ function weigh(card, { words, request }) {
   const named = subjects.every((topic) => topics.includes(topic)) ? topics.filter((topic) => !subjects.includes(topic)) : topics;
   const asksWhen = words.asks("may", request) || /^(?:can|could|may)\b/i.test(request);
   const worthOf = (text) => hitsIn(text, asked) * 3 + topicsIn(text).filter((topic) => named.includes(topic)).length * 1.5 + (asksWhen && SAYS_WHEN.test(text) ? 2 : 0);
-  const read = (field, weight) => sentencesOf(card[field] ?? "").map((text) => ({ text, warns: WARNS.test(text), worth: worthOf(text) * weight }));
+  const read = (field, weight) => markElsewhere(sentencesOf(card[field] ?? "").map((text) => ({ text, warns: WARNS.test(text), worth: worthOf(text) * weight })), words.jointIn(request));
   // What it says about its limits is worth less, and only what somebody asked about, or goes on with it.
   const limits = read("limits", 0.7).map((one, i, all) => ({ ...one, isLimit: true, worth: one.worth || (all[i - 1]?.worth ? 0 : -1) }));
   return { says: read("says", 1), limits };
@@ -121,20 +133,21 @@ function answerOn(card, { words, request, isBrief }) {
   const { says, limits } = weigh(card, { words, request });
   const isUrgent = card.when === "urgent";
   const all = isUrgent ? says : [...says, ...limits];
-  const mostOf = (sentences) => Math.max(0, ...sentences.map(({ worth }) => worth));
+  const mostOf = (sentences) => Math.max(0, ...sentences.map(({ worth, isElsewhere }) => (isElsewhere ? 0 : worth)));
   const inLimits = mostOf(limits) > mostOf(says) || mostOf(says) === 0;
   // "Swelling is normal at first" never stands without the swelling that is not.
   const isHalf = (some) => some.some(({ text }) => /\bnormal\b/.test(text)) && says.some(({ warns }) => warns) && !some.some(({ warns }) => warns);
   const most = (some) => (isBrief ? BRIEF : some.some(({ warns }) => warns) ? WITH_A_WARNING : ANSWER);
   // A card is read from its start, unless something speaks for another place. There signs that need a
   // call are always told from the first one on.
-  const mayStart = (one, i) => i === 0 || (!isUrgent && one.worth > 0 && !GOES_ON.test(one.text) && (!one.isLimit || inLimits));
-  const worthOf = (some) => some.reduce((sum, one) => sum + one.worth, 0) + (some[0] === all[0] ? 0.8 : 0) + some.length * 0.05;
+  const start = all.findIndex(({ isElsewhere }) => !isElsewhere);
+  const mayStart = (one, i) => i === start || (!isUrgent && one.worth > 0 && !GOES_ON.test(one.text) && (!one.isLimit || inLimits));
+  const worthOf = (some) => some.reduce((sum, one) => sum + one.worth, 0) + (some[0] === all[start] ? 0.8 : 0) + some.length * 0.05;
 
   let best = null;
   for (const [from, first] of all.entries()) {
     if (!mayStart(first, from)) continue;
-    for (let to = from + 1; to <= all.length; to += 1) {
+    for (let to = from + 1; to <= all.length && !all[to - 1].isElsewhere; to += 1) {
       const some = all.slice(from, to);
       if (isHalf(some) || (best && lengthOf(some) > most(some))) continue;
       if (!best || worthOf(some) > worthOf(best) || lengthOf(best) > most(best)) best = some;

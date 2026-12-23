@@ -6,6 +6,7 @@
 //   agents.on("step" | "ask-partner" | "partner-reply" | "said" | "cost" | "error" | "relay" | "change", fn);
 //   await agents.start();
 //   const turn = await agents.send(text, { onCaption(parts, { final }) {} });
+//   const turn = await agents.askSites([{ tool, host, request }], { onCaption }); // after a yes from the visitor
 //
 // What comes out of a model is guarded before anyone sees it: captions are parts from
 // shared/guard, to be set as text. A site that can do something with the visitor's words
@@ -125,7 +126,8 @@ export class Agents extends Emitter {
    * insist          { agent: (used, said) => { tool, input } | null } a tool the agent has to use
    *                 now. If it answers without (`said`), the tool is called for it. If it is the
    *                 only one on offer, no model has to choose it
-   * prepare(words)  what the site does before the agents start, such as loading what they need
+   * prepare(words)  what the site does before the agents start, such as loading what they need. After
+   *                 askSites() there are no words
    * known           { agent: () => sentences | null } the answer, when the page has it already. It
    *                 goes to the visitor as it is
    * instead         { agent: (said, { isStruck }) => sentence | null } what has to stand in for its
@@ -278,13 +280,7 @@ export class Agents extends Emitter {
     this.#language = languageOf(typed) ?? this.#language;
     if (!goOn) this.#say({ who: "visitor", text: typed });
 
-    const turn = { words: typed, abort: new AbortController(), onCaption, agent: "", steps: 0, written: "", shown: "", told: [], links: new Map(), slot: null, again: null, asked: false, settled: false, cost: emptyCost(), failure: null };
-    this.#turn = turn;
-    const stop = () => turn.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
-    signal?.addEventListener("abort", stop, { once: true });
-    if (signal?.aborted) stop();
-    this.emit("change", { busy: true });
-    try {
+    return this.#inTurn({ words: typed, onCaption, signal }, async (turn) => {
       const fetched = fetchChecks(typed);
       fetched.catch(() => {}); // a sign that needs help now does not wait for it
       const urgent = await urgentSign(typed);
@@ -300,9 +296,39 @@ export class Agents extends Emitter {
       turn.abort.signal.throwIfAborted();
       if (this.mode === "none") return await this.#withoutAi(new PlainFailure("no-ai"), turn);
       return await this.#answer(turn);
+    }, (failure, turn) => this.#withoutAi(failure, turn));
+  }
+
+  /**
+   * Asks other sites, all at once: [{ tool, host, request }], where tool is the name an agent of ours
+   * knows the site by. The visitor has read the requests and said yes, so nobody is asked again, and no
+   * model chooses anything. Returns what send() returns, and `unanswered`: those of the requests that
+   * got no answer. It never throws.
+   */
+  async askSites(requests, { onCaption = () => {}, signal } = {}) {
+    if (this.busy || !requests.length) return { ...this.#failed(new PlainFailure(this.busy ? "busy" : "nothing"), { onCaption }), unanswered: requests };
+    const answered = new Set(), words = `Please ask: ${requests.map(({ request }) => `"${request}"`).join(" ")}`;
+    const turn = await this.#inTurn({ words, onCaption, signal, agreed: requests, answered }, async (turn) => {
+      if (this.mode === "none") throw new PlainFailure("no-ai");
+      await fetchChecks(this.transcript.findLast(({ who }) => who === "visitor")?.text ?? "");
+      return this.#answer(turn);
+    }, (failure, turn) => this.#failed(failure, { ...turn, tell: true }));
+    return { ...turn, unanswered: requests.filter(({ request }) => !answered.has(request)) };
+  }
+
+  // One turn, from its start to its end. `work` does it, and `otherwise` has the last word when it fails.
+  async #inTurn({ signal, ...given }, work, otherwise) {
+    const turn = { answered: new Set(), ...given, abort: new AbortController(), agent: "", steps: 0, written: "", shown: "", told: [], links: new Map(), slot: null, again: null, asked: false, settled: false, cost: emptyCost(), broken: null, failure: null };
+    this.#turn = turn;
+    const stop = () => turn.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
+    signal?.addEventListener("abort", stop, { once: true });
+    if (signal?.aborted) stop();
+    this.emit("change", { busy: true });
+    try {
+      return await work(turn);
     } catch (error) {
       if (!turn.failure && turn.abort.signal.aborted) return { ok: false, stopped: true, parts: [], text: "", cost: turn.cost };
-      return await this.#withoutAi(turn.failure || this.#plain(error), turn);
+      return await otherwise(turn.failure || this.#plain(error), turn);
     } finally {
       signal?.removeEventListener("abort", stop);
       this.#turn = null;
@@ -318,7 +344,7 @@ export class Agents extends Emitter {
 
   async #answer(turn) {
     const engine = await this.#opened();
-    await this.#options.prepare(turn.words);
+    await this.#options.prepare(turn.agreed ? "" : turn.words);
     engine.history = engine.history.slice(-REMEMBERED_MESSAGES).map((message) => ({ ...message, content: cut(message.content, REMEMBERED_LENGTH) }));
     const { text } = await engine.runTurn(turn.words);
     const parts = this.#guarded(text, turn);
@@ -450,7 +476,10 @@ export class Agents extends Emitter {
     }
     // A specialist with a report is done. Another model call would only repeat it.
     if (news && !isTopFrontMan) return finished(news.text);
+    // The desks could not even try. That is no fault of theirs, and the visitor should know whose it is.
+    if (isTopFrontMan && turn.broken && !turn.answered.size) throw turn.broken;
     if (isTopFrontMan) this.#nextStep(turn, agent);
+    if (isTopFrontMan && turn.agreed && turn.steps === 1) return { ...finished(""), toolCalls: this.#agreedCalls(turn.agreed, call.tools), finishReason: "tool_calls" };
     // They meant another site for a link slot. The same call goes out again, and asks which one.
     const again = isTopFrontMan && call.tools?.find((tool) => tool.function.name === turn.again);
     turn.again = null;
@@ -494,9 +523,19 @@ export class Agents extends Emitter {
     return itself && isGuess ? lookUp(reply) : { ...reply, toolCalls: reply.toolCalls.map((one) => withTheRequestAdded(one, messages, tools)) };
   }
 
+  // The visitor has said yes to these words, so they go out as they are.
+  #agreedCalls(requests, tools = []) {
+    return requests.map(({ tool, request }) => callOf(this.#describe(tools).find((one) => one.function.name === tool), { request }));
+  }
+
   #nextStep(turn, agent) {
     Object.assign(turn, { agent, steps: turn.steps + 1, written: "" });
-    const text = turn.steps === 1 && this.#options.known[agent]?.();
+    if (turn.agreed) {
+      const place = ({ request }) => turn.agreed.findIndex((one) => one.request === request);
+      turn.told.sort((one, other) => place(one) - place(other)); // as the visitor read them, not as they came
+      turn.settled = true; // after the replies there is nothing left to do
+    }
+    const text = turn.steps === 1 && !turn.agreed && this.#options.known[agent]?.();
     if (!text) return;
     turn.told.push({ text });
     turn.settled = true;
@@ -536,7 +575,9 @@ export class Agents extends Emitter {
         entry.failed = "It took too long, so nobody waited for it.";
         return null;
       }
-      entry.failed = plainFailure(error, { local: this.keys.current?.local, free: this.mode === "free" }).message;
+      const failure = plainFailure(error, { local: this.keys.current?.local, free: this.mode === "free" });
+      entry.failed = failure.message;
+      if (turn) turn.broken = failure;
       throw error;
     }
   }
@@ -697,7 +738,7 @@ export class Agents extends Emitter {
     const allowed = (this.#manifest?.allowed_peers || []).some((origin) => hostOf(origin) === peerOrigin);
     if (!allowed) return "decline";
     const site = { host: peerOrigin, ...this.#options.siteOf(peerOrigin, peerLabel) };
-    const remembered = this.#trusted.has(peerOrigin);
+    const remembered = this.#trusted.has(peerOrigin) || Boolean(this.#turn?.agreed?.some(({ host, request }) => host === peerOrigin && request === requestText));
     if (this.#turn) this.#turn.asked = true;
     this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered });
     const decision = remembered ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, signal: this.#turn?.abort.signal });
@@ -716,8 +757,8 @@ export class Agents extends Emitter {
   }
 
   // Nobody knows what that site would have said, so no model may guess. Its page is one tap away.
-  #tellNoReply(site, text) {
-    this.#turn?.told.push({ text });
+  #tellNoReply(site, text, request) {
+    this.#turn?.told.push({ text, request });
     if (site?.url) this.#turn?.links.set(shortOf(site), site.url);
   }
 
@@ -750,6 +791,7 @@ export class Agents extends Emitter {
     const site = { host, ...this.#options.siteOf(host, url) };
     const refs = referencesIn(text).map((reference) => reference.ref);
     const failed = error !== null;
+    if (!failed) this.#turn?.answered.add(request);
     const answer = await this.#show({ site, request, refs, text, failed, declined: false });
     const shown = answer.shown || [];
     await fetchChecks(text); // the desk may write in another language than the visitor
@@ -758,9 +800,9 @@ export class Agents extends Emitter {
     if (entry) Object.assign(entry, { reply: { text: plainText(text), shown: shown.map(({ ref }) => ref) }, ...(failed ? { failed: "The site did not answer." } : {}) });
     this.emit("partner-reply", { site, request, refs, parts, shown, failed });
     const name = shortOf(site);
-    if (failed) this.#tellNoReply(site, answer.tell || `${name} did not answer.`);
+    if (failed) this.#tellNoReply(site, answer.tell || `${name} did not answer.`, request);
     const said = answer.tell ? { text: answer.tell } : shown.length ? sayCards(name, answer) : { text: `${name} has nothing on this.` };
-    if (!failed) this.#turn?.told.push(said);
+    if (!failed) this.#turn?.told.push({ ...said, request });
     return failed ? `${name} did not answer.` : alreadyTold(said.text);
   }
 

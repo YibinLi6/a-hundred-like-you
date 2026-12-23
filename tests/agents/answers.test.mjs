@@ -51,6 +51,13 @@ test("an answer is short", () => {
   }
 });
 
+test("what a card says about the other joint is left out", () => {
+  const { text } = ask("When can people carry shopping again after a new hip?").find(({ ref }) => ref === "H18");
+  assert.doesNotMatch(text, /knee/);
+  assert.match(text, /new hip/);
+  assert.doesNotMatch(ask("When can people carry shopping again after a new knee?").find(({ ref }) => ref === "H18").text, /hip/);
+});
+
 test("it is the part of the card that they asked about", () => {
   for (const [text, ref, part] of [
     ["Is it safe to kneel on a new knee? My friend was told never to.", "H21", /after 3 months/],

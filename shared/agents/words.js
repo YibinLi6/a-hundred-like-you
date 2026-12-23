@@ -144,6 +144,11 @@ const ABOUT_THE_PERSON = /\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:docto
 
 const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => sentence.trim());
 const isQuestion = (sentence) => QUESTION.test(sentence) || ASKS_INSIDE.test(fold(sentence).text);
+
+/** What a text tells: the sentences that ask nothing, and what a question says before it asks: "I live alone, can I manage?" */
+export const toldIn = (text) => sentencesIn(text).flatMap((sentence) => (QUESTION.test(sentence)
+  ? clauses(sentence).slice(0, -1).map((clause) => clause.text).filter((clause) => !QUESTION.test(clause))
+  : [sentence]));
 const requestsIn = (text) => sentencesIn(text).filter((sentence) => QUESTION.test(sentence) || text.trim().length <= SHORT);
 
 export class Words {

@@ -7,6 +7,7 @@ import { findCards } from "../agents/cards.js";
 import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
 import { LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
+import { isOnlyLife } from "./life.js";
 import { findsGoals, latestWords, toolsWanted } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 
@@ -35,8 +36,9 @@ const ABOUT = [
  * The actions for the agents of the main page, bound to one visit.
  *
  * :param isCalm: tells whether the visitor has said that nothing urgent is happening
+ * :param notice: gets what else the goal finder noticed, for what the guide offers to ask
  */
-export function visitActions(visit, { isCalm = () => false } = {}) {
+export function visitActions(visit, { isCalm = () => false, notice = () => {} } = {}) {
   let emptyTries = 0;
   const say = () => sentencesIn(visit.finder.language);
 
@@ -52,12 +54,14 @@ export function visitActions(visit, { isCalm = () => false } = {}) {
 
   const proposeGoals = {
     ...PROPOSE_GOALS,
-    execute: ({ emergency, ...proposal }) => {
+    execute: ({ emergency, also, ...proposal }) => {
       // urgent.js knows many signs, and the goal finder reads every message anyway. If it sees one
       // more, the page says whom to call. Small models see too many: a plain goal goes first.
       if (emergency === "yes" && !isCalm() && !findsGoals(visit, { onlyStrong: true })) return { ok: true, report: say().helpNow };
+      notice(also);
+      const isTheirs = ({ quote }) => !isOnlyLife(visit.finder, String(quote ?? ""));
       const before = new Set(visit.goals.map((goal) => goal.id));
-      const { accepted, refused, fellBack } = visit.propose(proposal);
+      const { accepted, refused, fellBack } = visit.propose({ ...proposal, goals: proposal.goals?.filter(isTheirs), unasked: proposal.unasked?.filter(isTheirs) });
       const problems = refused.map(({ quote, why }) => ({ quote, why }));
       if (accepted.length) {
         emptyTries = 0;
