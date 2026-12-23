@@ -223,3 +223,12 @@
   .own-figure:has(.stand) { grid-template: "says" auto "stand" minmax(15rem, 1fr) "more" auto / minmax(0, 1fr); }
   .own-figure:has(.stand) > :nth-child(2) { grid-area: more; padding-block: 1.25rem 2rem; }
 }
+/* Letters twice as large as usual: every word has the whole width. */
+@media (max-width: 15rem) {
+  .pictures .switch { grid-auto-flow: row; }
+  .pictures .switch button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
+  .tile { flex-direction: column; }
+  .found-head { grid-template: auto / minmax(0, 1fr); padding-bottom: 1rem; }
+  .found-head .sender { display: none; }
+  .found-head .t-label, .found-head .btn { grid-area: auto; margin: 0; }
+}

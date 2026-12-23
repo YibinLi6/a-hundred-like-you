@@ -320,6 +320,10 @@ export function guide(world) {
         await page.keyboard.press("Escape");
         await scene(page, "arrive");
         assert.equal(await page.locator("#listening").isVisible(), false);
+        // Somebody may have closed the notice by mistake. Every number is still in sight, without a tap.
+        const line = await textOf(page, "#guide .sub");
+        for (const number of numbers) assert.ok(line.replaceAll(" ", "").includes(number.replace("tel:", "")), `${number} is missing: ${line}`);
+        assert.equal(await page.locator("#guide .sub button").count(), 0, line);
       });
     }
   });

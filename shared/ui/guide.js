@@ -10,6 +10,7 @@
 //
 // It knows the Agents class of shared/agents and nothing else about the site.
 
+import { callsForHelp } from "../agents/urgent.js";
 import { calm, el, fill } from "./dom.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
@@ -125,11 +126,13 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   }
 
   // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
-  // cut at the end of a word, and the rest is one tap away.
+  // cut at the end of a word, and the rest is one tap away. But where somebody is told to call for help,
+  // every number stands there at once.
   let shown = [];
 
   function fit() {
     fill(line, shown);
+    if (callsForHelp(line.textContent)) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
     if (line.scrollHeight <= most) return;
     const pieces = shown.flatMap((node) => (typeof node === "string" ? node.split(/(?<=\s)/) : [node]));
