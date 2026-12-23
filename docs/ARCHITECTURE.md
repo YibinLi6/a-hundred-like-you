@@ -47,14 +47,15 @@ We never call the twelve "sites". The tools count what is really there: `npm run
 | `sites/desk/` | the template of a hospital desk and of a region's index page | origins 4 to 12 |
 | `worker/` | the relay for our free AI allowance (Cloudflare Worker) | separate |
 | `research/` | Python: how the matching rule was chosen and tested | no |
-| `tools/` | get-data, build, serve, checks | no |
-| `tests/` | unit, exactness, tamper and browser tests | no |
+| `tools/` | get-data, build, serve, checks. [Its README](../tools/README.md) lists them all | no |
+| `tests/` | unit, exactness, tamper and browser tests. `browsers/` is one visit to our pages in Safari's engine and in Firefox, here or at any address | no |
 | `vendor/skills/agentify-website/`, `vendor/conformance/` | the official runtime, scripts and site check, unmodified, with the commit id | runtime copied into each site |
 | `data/raw/`, `.private/`, `dist/` | downloads, desk keys, build output | git-ignored |
 
 Plain JavaScript modules, Node 22.15 or later, no framework, no bundler, no runtime dependency.
 The kit by itself runs with any Node 22.
-The only dev dependency is `playwright-core`, which drives the installed Chrome.
+The only dev dependency is `playwright-core`, which drives the installed Chrome. Safari's engine and Firefox
+come with `npx playwright-core install webkit firefox`.
 
 ## Origins
 
@@ -160,7 +161,8 @@ random on its own. Added up over the region, the streams cancel and the exact re
 Hashes form a chain. `epoch.json` pins every bundle, every `region.json` and the two card files.
 `region.json` pins each `desk.json`. `desk.json` pins the desk's tables and `own.json`, and is
 signed with the desk's key. The page checks whatever it fetches against that chain. A region that
-is missing, late or changed is left out and named, and the others still answer.
+is missing, late or changed, or whose sum makes no sense, is left out and named, and the others still
+answer.
 
 `epoch.json` can have a `source`, too: the address of the public repository. *Check our work* shows its
 links to the code once it is there.
@@ -189,6 +191,9 @@ const table = await count.table("knee-kneel", { onRegion(r) {} });
 const answer = count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
 //   { everyone: Step, steps: [Step], chosen: 2, regions: {answered, asked}, desks }
 //   Step: { traits: ["now","disability"], people, can, share, low, high, levels: [n,n,n,n,n] }
+const change = count.change("knee-kneel", { sex: "woman" });
+//   { people, better, same, worse }: each one's answer next to their own before the operation.
+//   null if the question has no answer before
 ```
 
 - A step uses the question's traits in order, up to the last one the visitor answered. A skipped

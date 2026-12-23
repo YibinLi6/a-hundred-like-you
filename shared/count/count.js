@@ -59,12 +59,13 @@ export class Count {
   /**
    * Fetches a question's tables from all regions at once and adds them up.
    *
-   * A region that is late, missing or changed is left out, and the others still count. Asking again
-   * tries only those regions again.
+   * A region that can't be used is left out, and the others still count. Asking again tries only those
+   * regions again.
    *
    * :param onRegion: called for each region as soon as it is in or given up:
    *   { id, name, desks, ok, people, noise } or { id, name, desks, ok, reason, wrongDesks, people: 0 }.
-   *   `reason` is "late", "missing" or "changed". `wrongDesks` lists { code, name }, if known.
+   *   `reason` is "late", "missing", "changed", or "nonsense" if it sent what it published and the
+   *   random numbers in there don't cancel. `wrongDesks` lists { code, name }, if known.
    * :return: { question, layout, counts, regions }, the last one with the counts of each region
    */
   async table(questionId, { onRegion = () => {} } = {}) {
@@ -209,7 +210,7 @@ export class Count {
         return { id, name, desks, ok: false, reason: "changed", wrongDesks: await this.#wrongDesks(region, questionId, bundle, size), people: 0 };
       }
       const counts = toCounts(addUp(partsOf(bundle, desks, size).map(fromTableFile)));
-      if (!canBeCounts(counts, noise)) throw new Unusable("changed"); // the random numbers did not cancel
+      if (!canBeCounts(counts, noise)) throw new Unusable("nonsense");
       return { id, name, desks, ok: true, people: counts.reduce((sum, people) => sum + people, 0), noise, counts };
     } catch (error) {
       return { id, name, desks, ok: false, reason: reasonOf(error), people: 0 };
@@ -273,7 +274,7 @@ export class Count {
   }
 }
 
-/** A file that is late, missing or changed. */
+/** A file that is late, missing or changed, or numbers that make no sense. */
 class Unusable extends Error {
   constructor(reason) {
     super(reason);

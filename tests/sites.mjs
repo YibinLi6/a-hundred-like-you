@@ -1,0 +1,47 @@
+// All our websites, built for one run of some tests and served at ports that are free. Each run has a
+// folder of its own, so that it is in nobody's way.
+
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { build } from "../tools/build.mjs";
+import { REGIONS } from "../tools/regions.mjs";
+import { addressOf, serveSite } from "../tools/serve.mjs";
+
+const folderOf = (region) => `desks-${region}`;
+
+/**
+ * Builds and serves them.
+ *
+ * :return: { origins, start(name), stop(name), close() }, with the names of the folders that the build
+ *   makes: stop("desks-london") lets the desks of London fall silent
+ */
+export async function openSites() {
+  const home = await mkdtemp(path.join(tmpdir(), "hundred-")), out = path.join(home, "sites"), servers = new Map(), at = {};
+  const start = async (name) => {
+    const server = await serveSite(path.join(out, name), at[name] ? Number(new URL(at[name]).port) : 0);
+    servers.set(name, server);
+    at[name] = addressOf(server);
+  };
+  const stop = async (name) => {
+    const server = servers.get(name);
+    servers.delete(name);
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  };
+  const close = async () => {
+    await Promise.all([...servers.keys()].map(stop));
+    await rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+  };
+  try {
+    // They are served before there is anything to serve, because their addresses belong into the pages.
+    for (const name of ["main", "evidence", "recovery", ...REGIONS.map(({ id }) => folderOf(id))]) await start(name);
+    const origins = { main: at.main, evidence: at.evidence, recovery: at.recovery, desks: Object.fromEntries(REGIONS.map(({ id }) => [id, at[folderOf(id)]])) };
+    const { problems } = await build({ origins, out });
+    if (problems.length > 0) throw new Error(`The sites could not be built.\n${problems.join("\n")}`);
+    return { origins, start, stop, close };
+  } catch (error) {
+    await close(); // an open server would keep the tests from ending
+    throw error;
+  }
+}

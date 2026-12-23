@@ -52,12 +52,13 @@ export function faults(screen) {
   }).sort((a, b) => a.top - b.top);
 
   const outside = ({ left, right }) => right > screen + 1 || left < -1;
+  // The crowds on the pages of our desks walk on beyond the edge, and a line that ends in "…" is cut off on purpose.
   const beyond = [
-    ...[...document.querySelectorAll("body *")].filter((node) => {
+    ...[...document.querySelectorAll("body :not(.people canvas, .hundred canvas)")].filter((node) => {
       const box = node.getBoundingClientRect();
       return box.width > 0 && outside(box) && shown(node);
     }).map((node) => `${placeOf(node)}: ${node.tagName}.${node.className}`),
-    ...lines.filter(outside).map(({ node, text }) => `${placeOf(node)}: "${text}"`),
+    ...lines.filter((line) => outside(line) && getComputedStyle(line.node).textOverflow !== "ellipsis").map(({ node, text }) => `${placeOf(node)}: "${text}"`),
   ];
 
   const over = lines.flatMap((a, i) => {
