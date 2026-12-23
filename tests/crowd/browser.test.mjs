@@ -176,6 +176,92 @@ test("people who stand about leave a gap at once when they are asked to, and hur
   assert.ok(time > 400 && time < 2000, `${Math.round(time)} ms`);
 });
 
+test("a number is there as soon when the place changes meanwhile, and whoever waits for it is told in the end", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const [first, again, plain] = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), times = [];
+    crowd.area({ top: 420 }); crowd.scene("kneel"); crowd.known(1); crowd.finish();
+    for (const [counted, partly, after] of [[12, 30, 1500], [30, 41, 100], [12, 30]]) { // the guide begins to speak, the headline gets one more line, nothing happens
+      const begun = performance.now(), done = crowd.show({ counted, partly });
+      if (after) { await wait(after); crowd.area({ top: 420 + after / 20 }); }
+      await done; times.push(Math.round(performance.now() - begun));
+    }
+    return times;
+  });
+  assert.ok(first > 2500 && first < 5000, `the first number took ${first} ms`);
+  assert.ok(again > 1500 && again < 3000 && plain > 1500 && plain < 3000, `another one took ${again} ms with a new place, ${plain} ms without`);
+});
+
+test("when a scroll bar goes while people close a gap, they go on walking", { skip, timeout: 60_000 }, async (t) => {
+  for (const late of [0, 300]) { // the crowd gets wider just when they are to set off, or when they are on their way
+    const page = await open(t, { width: 900, height: 600 });
+    const { before, way, rest } = await page.evaluate(async (late) => {
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve)), wide = (w) => { stage.style.width = `${w}px`; };
+      /** The widest stretch without anybody at the height of the front row's knees, in pixels. */
+      const gap = () => { let widest = 0, free = 0; for (let x = 10; x < 880; x += 6) widest = Math.max(widest, free = crowd.at(x, 560) ? 0 : free + 6); return widest; };
+      wide(885); crowd.area({ top: 300, from: 300, to: 620 }); crowd.finish(); await frame(); await frame();
+      const before = gap(), way = [[0, before]], begun = performance.now();
+      crowd.area({ top: 300 }, { walk: true });
+      for (let now = 0, wider = false; now < 2400;) {
+        if (!wider && now >= late) { wide(900); wider = true; }
+        await frame(); now = performance.now() - begun; way.push([now, gap()]);
+      }
+      crowd.finish();
+      return { before, way, rest: gap() };
+    }, late);
+    assert.ok(before > 250 && rest < 60, `a gap of ${before}, then of ${rest}`);
+    way.reduce(([then, old], [now, wide]) => { assert.ok(old - wide < 60 + (now - then), `wider after ${late} ms: a gap of ${old} at ${Math.round(then)} ms, of ${wide} at ${Math.round(now)} ms`); return [now, wide]; });
+    const shut = way.find(([, wide]) => wide <= rest + 12)[0];
+    assert.ok(shut > 500 && shut < 2000, `wider after ${late} ms: closed after ${Math.round(shut)} ms`);
+  }
+});
+
+/**
+ * A page that is longer than the screen has the crowd on it, with a gap for a question, and somebody has
+ * scrolled down a little. Then other words come: the page moves the stage, lets the crowd close the gap
+ * down from `top`, and scrolls up, all at once. A browser tells everybody about that before or after the
+ * next frame; with `told` it is before it. Returns how far down the screen the first head is seen, before
+ * that and in every frame after it, and how many frames show two pictures.
+ */
+const send = (page, top, told = false) => page.evaluate(async ([top, told]) => {
+  const canvas = stage.querySelector("canvas"), frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+  const ground = crowd.palette.ground.match(/[0-9A-F]{2}/gi).map((part) => parseInt(part, 16));
+  const head = () => {
+    const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < data.length; i += 4) if (ground.some((part, at) => Math.abs(data[i + at] - part) > 20)) return Math.floor(i / 4 / canvas.width) + stage.getBoundingClientRect().top;
+    return Infinity;
+  };
+  document.body.style.height = "2400px"; stage.style.cssText = "position:absolute;left:0;right:0;top:-60px";
+  crowd.area({ top: 300, from: 300, to: 620 }); crowd.finish(); scrollTo(0, 40); await frame(); await frame();
+  const before = head(), heads = [], begun = performance.now(); let double = 0;
+  stage.style.top = "-20px"; crowd.area({ top }, { walk: true }); scrollTo(0, 0); if (told) dispatchEvent(new Event("scroll"));
+  do { await frame(); heads.push([performance.now() - begun, head()]); double += stage.childElementCount - 1; } while (performance.now() - begun < 1800);
+  crowd.finish();
+  return { before, heads, double, rest: head(), limit: top - 20 };
+}, [top, told]);
+
+test("when the page moves the stage and scrolls while people close a gap, nobody jumps", { skip, timeout: 60_000 }, async (t) => {
+  for (const told of [false, true]) {
+    const page = await open(t, { width: 900, height: 600 }), { before, heads, double, rest } = await send(page, 330, told);
+    assert.ok(Math.abs(heads[0][1] - before) <= 1, `the first head was at ${before}, then at ${heads[0][1]}`);
+    assert.ok(rest - before > 60, `they have a way to go: from ${before} to ${rest}`);
+    heads.reduce(([, old], [now, head]) => { assert.ok(head >= old - 3 && head <= rest + 3, `${Math.round(now)} ms: from ${old} to ${head}`); return [now, head]; });
+    assert.ok(Math.abs(heads.at(-1)[1] - rest) <= 1 && double === 0, `at the end at ${heads.at(-1)[1]}, not at ${rest}; ${double} frames with two pictures`);
+  }
+});
+
+test("nobody is behind words for longer than a glance when these come where people were", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t, { width: 900, height: 600 }), { before, heads, rest, limit } = await send(page, 450);
+  assert.ok(Math.abs(heads[0][1] - before) <= 1 && before < limit - 100, `the first head was at ${before}, then at ${heads[0][1]}`);
+  for (const [now, head] of heads) if (now - heads[0][0] > 260) assert.ok(head >= limit - 26, `${Math.round(now)} ms: a head at ${head}, words to ${limit}`);
+  assert.ok(Math.abs(heads.at(-1)[1] - rest) <= 1);
+});
+
+test("with reduced motion a gap is closed in the same frame", { skip }, async (t) => {
+  const page = await open(t, { width: 900, height: 600, still: true }), { heads, rest, double } = await send(page, 330);
+  assert.ok(heads.every(([, head]) => Math.abs(head - rest) <= 1) && double === 0, `${heads[0]} and ${rest}, ${double} frames with two pictures`);
+});
+
 test("a question with poses of its own shows them in the crowd too", { skip }, async (t) => {
   const page = await open(t, { still: true });
   const [scene, own] = await page.evaluate(async () => {
