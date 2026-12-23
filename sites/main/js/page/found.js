@@ -34,7 +34,7 @@ export function found(page) {
     section,
     title: "What came back",
     show({ refs, question }) {
-      const cards = visit.cards.filter(({ ref }) => refs.includes(ref));
+      const cards = refs.flatMap((ref) => visit.cards.find((card) => card.ref === ref) ?? []); // in the order they were sent
       const figures = visit.figures.filter(({ ref }) => refs.includes(ref));
       const own = cards.length === 0 && figures.length === 1 ? figures[0] : null;
       const goal = visit.questions.get(own?.question ?? question);
@@ -43,7 +43,7 @@ export function found(page) {
       const colours = SCENES[goal?.scene ?? "arrive"];
       fill(sender, taker({ colours, desk: colours.accent }));
       title.textContent = `From ${cards.length ? listed([...new Set(cards.map(({ desk }) => DESKS[desk]))]) : "the desk for your hospital"}`;
-      fill(list, figures.map(figure), cards.map((card) => (card.desk === "evidence" ? evidenceCard(card, { large: true }) : recoveryCard(card, { large: true }))));
+      fill(list, figures.map(figure), cards.map((card) => (card.desk === "evidence" ? evidenceCard : recoveryCard)(card, { large: true, whose: page.whose })));
       if (!own?.figure) return page.stage.stand(null);
       list.firstChild.append(stand);
       page.stage.stand(stand);

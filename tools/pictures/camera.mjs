@@ -1,7 +1,7 @@
 // A window of the installed Chrome that sees our built sites and the posters, and nothing else.
 //
 // The pages know the web addresses they were built for, such as http://localhost:8100. Somebody may be
-// using these ports, perhaps for another build. So every site is served at a port that is free, and
+// using these ports, perhaps for another build. So each address is served at a port that is free, and
 // Chrome is told where to find it. Any other address leads nowhere, so nothing leaves this computer.
 
 import { readFile } from "node:fs/promises";

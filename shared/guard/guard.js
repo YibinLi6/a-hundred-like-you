@@ -3,9 +3,11 @@
 // and patients' stories it made up, and hands the page plain parts.
 // The page sets each part as text, never as HTML.
 
+import { sentencesOf } from "../agents/caption.js";
 import { plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
 import { findShares } from "./in-words.js";
+import { findJudgements } from "./judgements.js";
 import { THEY_SAID } from "./languages.js";
 import { findNumbers, findTimes, valuesIn, without } from "./numerals.js";
 import { plainText } from "./plain-text.js";
@@ -17,7 +19,8 @@ import { findStories } from "./stories.js";
 
 export { completeSentences, plainText } from "./plain-text.js";
 
-const WHY = {
+/** Why something was struck, by its kind. */
+export const WHY = {
   percent: "a percentage without a source",
   share: "a share without a source",
   count: "a number of people without a source",
@@ -29,6 +32,10 @@ const WHY = {
   story: "a story nobody told this page",
   source: "a study or an expert without a source",
   risk: "a claim about risk without a source",
+  calm: "a sign called harmless without a source",
+  likely: "a chance without a source",
+  praise: "praise or blame without a source",
+  compare: "a comparison without a source",
 };
 
 const LINK = /(?:https?:\/\/|www\.)[^\s<>()[\]]+|(?<![\p{L}\p{N}@])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
@@ -42,7 +49,7 @@ const isPartOf = (text) => {
   return match && { start: place(match.index, match.index + 1).start, end: text.length, kind: "share" };
 };
 const BARE_CARD = /(?<![\p{L}\p{N}:-])[EH]\d{2}(?![\p{L}\p{N}:-])/gu;
-const WRONG_WHOLE = /^\s*(?:in|out\s+of|of|\/|de\s+cada|sur|von|su|em\s+cada|na)\s*(?:every\s+)?(?!100(?!\d)|a\s+hundred|one\s+hundred|cien|cent|hundert|cento|cem|sto)(?:\d+|ten|twenty|five|diez|dix|zehn|dieci|dez|dziesięć)(?![\p{L}\p{N}])/iu;
+const WRONG_WHOLE = /^\s*(?:(?:in|out\s+of|of|de\s+cada|sur|von|su|em\s+cada|na)\s+|\/\s*)(?:every\s+)?(?!100(?!\d)|a\s+hundred|one\s+hundred|cien|cent|hundert|cento|cem|sto)(?:\d+|ten|twenty|five|diez|dix|zehn|dieci|dez|dziesięć)(?![\p{L}\p{N}])/iu;
 
 const has = (refs, ref) => {
   if (!refs) return false;
@@ -53,7 +60,7 @@ const has = (refs, ref) => {
 const valueFor = (numbers, ref) => (numbers instanceof Map ? numbers.get(ref) : numbers?.[ref]);
 
 const digitsOf = (text) => text.replace(/\D/g, "");
-const madeUp = (text) => [...findStatistics(text), ...findShares(text), ...findStories(text)];
+const madeUp = (text) => [...findStatistics(text), ...findShares(text), ...findStories(text), ...findJudgements(text)];
 
 // What the visitor may read back because they wrote it first.
 function visitorsOwn(visitorText) {
@@ -70,23 +77,26 @@ function visitorsOwn(visitorText) {
 const OUR_TIME = "6 month";
 const keysIn = (text) => findStatistics(text).map((item) => item.key);
 
-const NEEDS_A_CARD = new Set(["source", "risk"]);
+const NEEDS_A_CARD = new Set(["source", "risk", "likely", "compare"]);
+
+// The cards a text names as its source, and what is written on one.
+const cardsIn = (text, cards) => referencesIn(text).filter(({ kind, ref }) => kind === "card" && has(cards, ref)).map(({ ref }) => (cards instanceof Map && cards.get(ref)) || {});
+const textsOn = ({ title, when, says, appliesTo, limits }) => [title, when, says, appliesTo, limits].map((text) => String(text ?? ""));
 
 // Where a number may come from: what the visitor typed, what the page told the model to say, and
 // the cards the text names as its source. A figure in one of them is no number to do anything
 // with: "81 of 100 could" doesn't make "81 could" true. Only the title of a named card may be
 // told again with its figure, in any language.
 function sourcesOf(text, { cards, visitorText, told }) {
-  const refs = referencesIn(text).filter(({ kind, ref }) => kind === "card" && has(cards, ref)).map(({ ref }) => ref);
-  const named = refs.map((ref) => (cards instanceof Map && cards.get(ref)) || {});
-  const texts = [visitorText, told, ...named.flatMap(({ title, when, says, appliesTo, limits }) => [title, when, says, appliesTo, limits])].map((source) => String(source ?? ""));
+  const named = cardsIn(text, cards);
+  const texts = [visitorText, told, ...named.flatMap(textsOn)].map((source) => String(source ?? ""));
   const plain = texts.map((source) => without(findStatistics(source), source)).join("\n");
   const [values, keys] = [valuesIn(plain), new Set(named.flatMap(({ title }) => keysIn(title ?? "")))];
   const times = new Set(findTimes(plain).flatMap(({ unit, values: all }) => all.map((value) => `${value} ${unit}`)));
   const isUnread = named.some(({ title }) => !title); // a card whose text is not at hand
   const toldOf = new Set(madeUp(String(told ?? "")).filter(({ kind }) => NEEDS_A_CARD.has(kind)).map(({ key }) => key));
   return {
-    says: ({ kind, key }) => keys.has(key) || (NEEDS_A_CARD.has(kind) && (refs.length > 0 || toldOf.has(key))),
+    says: ({ kind, key }) => keys.has(key) || (NEEDS_A_CARD.has(kind) && (named.length > 0 || toldOf.has(key))),
     number: ({ value }) => values.has(value),
     time: ({ unit, values: all }) => isUnread || `${all} ${unit}` === OUR_TIME || all.every((value) => times.has(`${value} ${unit}`) || (unit === "year" && values.has(value))),
   };
@@ -102,6 +112,13 @@ function placesOfNames(text, names) {
   });
 }
 
+// A sentence of the page, or of a card the text names, stands as it is, or it would say something
+// else with a part of it struck. These are its pieces between the references.
+function toldWhole(text, told) {
+  const sentences = sentencesOf(plainText(String(told ?? ""))).filter((sentence) => text.includes(sentence));
+  return sentences.flatMap(splitReferences).flatMap((piece) => (piece.text?.trim().length > 12 ? [piece.text] : []));
+}
+
 const TO_THE_START = /[^.!?…。！？\n]*$/u;
 const TO_THE_END = /^[^.!?…。！？\n]*/u;
 const SAYS_WHOSE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${THEY_SAID.join("|")})`, "u");
@@ -109,13 +126,18 @@ const SAYS_WHOSE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${THEY_SAID.join("|")})`, "
 // "95% of women can kneel" is no fact because the visitor wrote it. Their number may only
 // stand as theirs: in quotation marks, or in a sentence that says who said it.
 function isGivenAsTheirs(text, { start, end }) {
-  if (quotesIn(text).some((quote) => quote.start < start && end < quote.end)) return true;
+  // What was found can reach to the end of its sentence, so past the quotation mark there may be a full stop.
+  if (quotesIn(text).some((quote) => quote.start < start && start < quote.end && !/[\p{L}\p{N}]/u.test(text.slice(quote.end, end)))) return true;
   return SAYS_WHOSE.test(fold(TO_THE_START.exec(text.slice(0, start))[0] + text.slice(start, end) + TO_THE_END.exec(text.slice(end))[0]).text);
 }
 
 const IS_ASKED = /^[^.!?…。！？\n]*[?？]/u; // "Can I drive after 6 weeks?" and "Is it safe?" claim nothing
 
 const ENDS = /[.!?…。！？\n]/u;
+
+// "Fewer than 1 of 100 people", at the start of a sentence.
+const startsSentence = (parts) => !parts.length || /[.!?…]["”»]?\s+$/u.test(parts.at(-1).text ?? "");
+const withCapital = (value) => (typeof value === "string" ? value.charAt(0).toUpperCase() + value.slice(1) : value);
 
 // beside: whether a figure of the page stands right before these words, or right after them.
 function strikes(whole, names, own, sources, beside) {
@@ -144,7 +166,8 @@ function strikes(whole, names, own, sources, beside) {
  * data.visitorText  everything the visitor typed; a statistic of theirs may be repeated as theirs
  * data.names        what stands as it is, with its figures and in quotation marks: the titles of
  *                   cards and the names of questions
- * data.told         what the page told the model to say; its numbers may stand
+ * data.told         what the page told the model to say. Its sentences stand as they are, like
+ *                   those of a card with its reference, and its numbers may stand in others
  *
  * Returns [{type:"text",text}, {type:"number",ref,value}, {type:"card",ref},
  *          {type:"unknown",ref}, {type:"struck",text,why}].
@@ -161,7 +184,7 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
   const addReference = ({ kind, ref }) => {
     const value = kind === "card" ? undefined : valueFor(numbers, ref);
     if (parts.at(-1)?.type === "number") addText(" ");
-    if (value !== undefined && value !== null) parts.push({ type: "number", ref, value });
+    if (value !== undefined && value !== null) parts.push({ type: "number", ref, value: startsSentence(parts) ? withCapital(value) : value });
     else if (kind !== "number" && has(cards, ref)) parts.push({ type: "card", ref });
     else parts.push({ type: "unknown", ref });
   };
@@ -179,6 +202,7 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
 
   const settled = settleQuotes(plainText(text), { visitorText, names });
   const sources = sourcesOf(settled, { cards, visitorText, told });
+  const whole = [...names, ...toldWhole(settled, [told, ...cardsIn(settled, cards).flatMap(textsOn)].join("\n"))];
   const pieces = splitReferences(settled);
   for (const [i, piece] of pieces.entries()) {
     if (piece.refs) {
@@ -196,8 +220,8 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
       parts.push({ type: "struck", text: wrongWhole[0], why: WHY.share });
       rest = rest.slice(wrongWhole[0].length);
     }
-    const isFigure = (one) => ["number", "hospital"].includes(one?.refs?.[0]?.kind);
-    const found = strikes(rest, names, own, sources, { before: isFigure(pieces[i - 1]), after: isFigure(pieces[i + 1]) });
+    const isFigure = (one) => ["number", "hospital", "beside"].includes(one?.refs?.[0]?.kind);
+    const found = strikes(rest, whole, own, sources, { before: isFigure(pieces[i - 1]), after: isFigure(pieces[i + 1]) });
     const glue = (side, isNext) => {
       const match = isNext && GLUED[side].exec(rest);
       if (match) found.push({ start: match.index, end: match.index + match[0].length, kind: "number" });

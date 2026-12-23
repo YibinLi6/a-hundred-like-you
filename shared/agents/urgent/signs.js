@@ -21,7 +21,7 @@
  */
 export const SIGNS = [
   { id: "chest", call: "999", or: "A&E", when: ["chest", "upperBack +operated"] },
-  { id: "breath", call: "999", or: "A&E", when: ["breath"] },
+  { id: "breath", call: "999", or: "A&E", when: ["breath", "outOfBreath sudden -usual"] },
   { id: "attack", call: "999", when: ["attack"] },
   { id: "throat", call: "999", when: ["throat"] },
   { id: "confusion", call: "999", or: "A&E", when: ["slurred", "nonsense -dementia", "confused sudden -dementia", "confused +operated -dementia", "confused +after -dementia"] },

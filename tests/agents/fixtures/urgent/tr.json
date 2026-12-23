@@ -61,7 +61,21 @@
     ["fever", "annemin protezden sonra ateşi 39"],
     ["cantPee", "ameliyattan beri idrar yapamıyorum"],
     ["cantPee", "idrarımı yapamıyorum"],
-    ["cantPee", "babam dün akşamdan beri çişini yapamadı"]
+    ["cantPee", "babam dün akşamdan beri çişini yapamadı"],
+    ["chest", "Sabahtan beri göğsüm sıkışıyor"],
+    ["chest", "Göğsümde baskı var"],
+    ["chest", "Göğsümün etrafında bir bant var gibi"],
+    ["chest", "Göğsümde sıkışma hissediyorum"],
+    ["breath", "Nefesim yetmiyor"],
+    ["breath", "Nefes almakta zorlanıyorum"],
+    ["coughingBlood", "Kan öksürüyorum"],
+    ["coughingBlood", "Bu sabah öksürünce kan geldi"],
+    ["leg", "Baldırım sıcak ve şiş"],
+    ["leg", "Baldırım kızardı ve ağrıyor"],
+    ["wound", "Yaramdan sıvı geliyor"],
+    ["wound", "Yaram akıntı yapıyor"],
+    ["faint", "Bayılacak gibiyim"],
+    ["faint", "Gözüm kararıyor"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -109,6 +123,11 @@
     "2012de kalp krizi geçirdim şimdi iyiyim",
     "annem yıllar önce düşüp bileğini kırmıştı",
     "bir kere kızken bayılmıştım",
-    "apandisit yaram o zaman iltihaplanmıştı otuz sene oldu"
+    "apandisit yaram o zaman iltihaplanmıştı otuz sene oldu",
+    "Kalçam sabahları tutuk",
+    "Egzersizden sonra kaslarım gergin",
+    "Pantolon kalçamı sıkıyor",
+    "Merdivende nefes nefese kalıyorum",
+    "Dizime bandaj takıyorum"
   ]
 }

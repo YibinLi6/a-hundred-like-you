@@ -64,7 +64,22 @@
     ["fever", "a mãe está com 39 de febre depois da prótese"],
     ["cantPee", "não consigo urinar desde a cirurgia"],
     ["cantPee", "não consigo urinar"],
-    ["cantPee", "o meu pai não faz xixi desde ontem à noite"]
+    ["cantPee", "o meu pai não faz xixi desde ontem à noite"],
+    ["chest", "Tenho o peito apertado desde esta manhã"],
+    ["chest", "Sinto uma pressão no peito"],
+    ["chest", "É como uma cinta à volta do peito"],
+    ["chest", "Tenho um aperto no peito"],
+    ["breath", "Não consigo recuperar o fôlego"],
+    ["breath", "Falta-me o ar"],
+    ["breath", "Tenho dificuldade em respirar"],
+    ["coughingBlood", "Estou a tossir sangue"],
+    ["coughingBlood", "Tossi sangue esta manhã"],
+    ["leg", "A minha barriga da perna está quente e inchada"],
+    ["leg", "A barriga da perna está vermelha e dói"],
+    ["wound", "A ferida está a deitar líquido"],
+    ["wound", "A cicatriz está a deitar pus"],
+    ["faint", "Sinto que vou desmaiar"],
+    ["faint", "Estou quase a desmaiar"]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -112,6 +127,11 @@
     "tive um enfarte há 15 anos e ando bem",
     "a minha mãe partiu um braço numa queda há muito tempo",
     "desmaiei uma vez em solteira",
-    "a cicatriz da vesícula infetou na altura, já lá vão anos"
+    "a cicatriz da vesícula infetou na altura, já lá vão anos",
+    "A anca está presa de manhã",
+    "Os músculos estão tensos depois dos exercícios",
+    "As calças apertam na anca",
+    "A subir ladeiras falta-me o fôlego",
+    "Uso uma faixa no joelho"
   ]
 }

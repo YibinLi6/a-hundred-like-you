@@ -3,16 +3,21 @@
 import { drawPerson } from "/shared/crowd/draw.js";
 
 /**
- * Calls `draw(pen, { width, height, top })` once the fonts are there. `top` is where the words end.
+ * Calls `draw(pen, { width, height, top, number })` once the fonts are there. `top` is where the words end.
  * Then the page says that it is ready to be taken.
+ *
+ * No poster knows a number by itself: `number("example")` is what facts.json of the built site says, and
+ * so is what stands in an element with data-number="example".
  */
 export async function poster(draw) {
   const canvas = document.querySelector("canvas"), pen = canvas.getContext("2d"), width = innerWidth, height = innerHeight;
+  const facts = await (await fetch("/built/main/catalogue/facts.json")).json(), number = (name) => facts[name].value;
+  for (const place of document.querySelectorAll("[data-number]")) place.textContent = number(place.dataset.number);
   await Promise.all(["660 80px Jost", "760 80px Jost", "400 40px Atkinson"].map((font) => document.fonts.load(font)));
   canvas.width = width * devicePixelRatio;
   canvas.height = height * devicePixelRatio;
   pen.scale(devicePixelRatio, devicePixelRatio);
-  await draw(pen, { width, height, top: document.querySelector("h1")?.getBoundingClientRect().bottom ?? 0 });
+  await draw(pen, { width, height, number, top: document.querySelector("h1")?.getBoundingClientRect().bottom ?? 0 });
   document.documentElement.dataset.ready = "yes";
 }
 

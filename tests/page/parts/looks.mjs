@@ -67,7 +67,7 @@ export function looks(world) {
       await scene(page, place.view ?? place.scene);
       if (name === "answer") await answered(page);
       if (place.refs) await page.locator("#found .card h2").first().waitFor();
-      await lookAround(page, name === "sheet" ? WINDOWS : [LARGE, ...WINDOWS], name);
+      await lookAround(page, [LARGE, ...WINDOWS], name);
     });
   }
 
@@ -141,17 +141,20 @@ export function looks(world) {
     }
   });
 
-  test("people are in sight in the first look of the first screen and of an answer", async (t) => {
+  test("people are in sight in the first look of the first screen, of an answer and of the pain behind it", async (t) => {
     const first = await openPage(t, world.sites);
-    const later = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer });
+    const [later, pain] = await Promise.all([SCENES.answer, SCENES.pain].map((place) => openPage(t, world.sites, { kept: visitWith(GOALS), place })));
     await answered(later);
+    await pain.locator("#pain .stand").waitFor();
     for (const [width, height] of [[1440, 900], [1920, 1080], [1366, 650], [1280, 600], [1024, 768], [768, 1024], [390, 844], [390, 664], [360, 640], [844, 390], [720, 450]]) {
-      for (const [name, page] of Object.entries({ first, later })) {
+      for (const [name, page] of Object.entries({ first, later, pain })) {
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(120);
         await settled(page);
         const least = height < 460 ? 60 : CROWD; // on a phone on its side there is little of anything
         assert.ok(await peopleIn(page) >= least, `${name}, ${width} by ${height}: ${await peopleIn(page)} pixels`);
+        const wide = await page.evaluate(() => document.querySelector("main > section:not([hidden]) .stand").offsetWidth);
+        assert.ok(wide >= width * .4, `${name}, ${width} by ${height}: people have ${wide} pixels from side to side`);
       }
     }
   });

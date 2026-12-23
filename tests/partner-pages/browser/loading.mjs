@@ -50,6 +50,29 @@ for (const [name, script] of Object.entries(GUIDED)) describe(`${name}, before i
     assert.equal(new URL(page.url()).hash, "#main", "the place on the page is kept");
   }, { without: missing(file) }));
 
+  // Firefox and Safari stop what is still loading as soon as somebody goes to another page. Chrome goes on
+  // with it, so this test does what they do.
+  test("somebody who leaves the page before the guide is there reads nothing of a fault, unless they come back", async () => {
+    let begin, stop;
+    const begun = new Promise((resolve) => { begin = resolve; }), stopped = new Promise((resolve) => { stop = resolve; });
+    await visit(name, WIDE, async (page) => {
+      const logged = [];
+      page.on("console", (message) => { if (!message.text().startsWith("Failed to load resource")) logged.push(message.text()); });
+      const tell = (event, persisted = true) => page.evaluate(([kind, options]) => { dispatchEvent(new PageTransitionEvent(kind, options)); }, [event, { persisted }]);
+      await begun;
+      await tell("beforeunload");
+      stop();
+      await page.waitForTimeout(500);
+      await tell("pagehide");
+      assert.deepEqual([await line(page).isVisible(), logged], [false, []]);
+      await tell("pageshow");
+      await says(page, `The guide could not be loaded. ${NOT_HERE}`);
+      await page.unroute(`**/${GUIDE}`);
+      await page.click("text=Try again");
+      await page.locator("#guide form").waitFor();
+    }, { without: (page) => page.route(`**/${GUIDE}`, async (route) => { begin(); await stopped; await route.abort(); }) });
+  });
+
   // Then no script can say anything. The line comes by itself, but not before the scripts had their time.
   for (const reducedMotion of ["no-preference", "reduce"]) test(`when nothing of it can run, the line comes by itself (movement: ${reducedMotion})`, () => visit(name, WIDE, async (page) => {
     await page.waitForLoadState();

@@ -177,14 +177,14 @@ export function guide(world) {
   });
 
   test("a request to another site waits for a yes, and goes word for word", async (t) => {
-    const words = "What does research say about kneeling lessons?", { model } = world.sites;
+    const words = "What does research say about kneeling lessons?", request = `New knee: ${words}`, { model } = world.sites;
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
     const question = page.locator("dialog.request");
     const sent = () => model.askedAbout(words).filter(({ tools }) => tools.includes("website_find_evidence")).length;
 
     await tell(page, words);
     await question.waitFor();
-    assert.equal(await textOf(page, "dialog.request blockquote"), words);
+    assert.equal(await textOf(page, "dialog.request blockquote"), request);
     const at = new URL(world.sites.origins.evidence).host;
     assert.equal(await textOf(page, "dialog.request .to"), `The evidence desk our own website about what research has found ${at}`);
     assert.equal(await textOf(page, "dialog.request .slip > p"), "Only these words go there.");
@@ -210,7 +210,7 @@ export function guide(world) {
     await page.locator("#asked").click();
     const log = await textOf(page, "dialog.asked");
     assert.match(log, /1 other website /);
-    assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at} ${words} It answered: `));
+    assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at} ${request} It answered: `));
     assert.doesNotMatch(log, /\[\w+\]/, "a short name for a card is a riddle to a visitor");
 
     // Its card is one tap away, and so are the exact words that came back.
@@ -233,6 +233,16 @@ export function guide(world) {
     const replies = await page.locator("dialog.asked .stack .stack").allInnerTexts();
     assert.match(replies[0], /It answered: A lesson helped a little \(One kneeling lesson helped after a partial new knee\)\. Nobody tested more\.\s+Its exact words$/);
     assert.match(replies[1], /It answered: Nothing yet\.$/);
+  });
+
+  test("where the guide itself names a number to call, its words are not cut", async (t) => {
+    const words = "What would be a reason to phone somebody in the first weeks?";
+    world.sites.model.when(words, () => ({ text: "For a wound that leaks or smells, or a calf that swells and hurts, call 111 at any time of the day or night. For pain in the chest or trouble with breathing, call 999." }));
+    const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith(["knee-kneel"]), place: KNEELING });
+    await tell(page, words);
+    await page.locator("dialog.request").getByRole("button", { name: "Don't send" }).click();
+    await caption(page);
+    assert.match(await textOf(page, "#guide .sub"), /call 111 at any time .* call 999\.$/);
   });
 
   test("the list says of the desks what the browser really did", async (t) => {
@@ -262,41 +272,40 @@ export function guide(world) {
     assert.match(await textOf(page, "dialog.asked"), /1 other website \d\d:\d\d A clock for gardeners, somebody else's website\. We don't run it and haven't checked it\. clock\.example What can be sown in June\? It answered: Beans\. /);
   });
 
-  test("a hospital the visitor has named is one tap away, and it is still theirs to choose", async (t) => {
-    const { model } = world.sites, which = "dialog.which[open]", names = `${which} .names button`;
+  test("a hospital the visitor has named is the one the guide asks, and they can say that it is another", async (t) => {
+    const { model } = world.sites, which = "dialog.which[open]", card = "dialog.request[open]", names = `${which} .names button`;
     const focused = (page) => page.evaluate(() => document.activeElement.id || document.activeElement.textContent);
-    async function ask(words) {
+    async function ask(words, panel) {
       model.when(words, ({ last, tools }) => (last.role === "user" && tools.includes("my_hospital_desk") ? { tool: "my_hospital_desk", input: { request: "How did kneeling go there?" } } : null));
       const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
       await answered(page);
       await tell(page, words);
-      await page.locator(which).waitFor();
+      await page.locator(panel).waitFor();
       return page;
     }
 
-    // One fits: Enter or a tap is enough, but nothing happens without it.
-    const one = await ask("I'm having it done in Wigan. How did it go there?");
-    await one.locator(names).waitFor();
-    assert.equal(await one.locator(`${which} input`).inputValue(), "Wigan");
-    assert.equal(await textOf(one, `${which} [role="status"]`), "You wrote Wigan. Is it this one?");
-    assert.match(await focused(one), /^Wrightington, Wigan and Leigh/);
-    await one.waitForTimeout(700);
-    assert.equal(await one.locator("dialog.request[open]").count(), 0);
-    await one.keyboard.press("Enter");
-    await one.locator("dialog.request[open]").waitFor();
-    assert.match(await textOf(one, "dialog.request .to"), /^The desk for Wrightington, Wigan and Leigh our own website, not run by the hospital localhost:\d+$/);
+    // One fits: the card for its desk is there at once. It says no to it, and is asked which one it is.
+    const one = await ask("I'm having it done in Wigan. How did it go there?", card);
+    assert.match(await textOf(one, `${card} .to`), /^The desk for Wrightington, Wigan and Leigh our own website, not run by the hospital localhost:\d+ Not this one$/);
+    await one.locator(card).getByRole("button", { name: "Not this one" }).click();
+    await one.locator(which).waitFor();
+    assert.equal(await one.locator(`${which} input`).inputValue(), "");
+    await one.locator(`${which} input`).fill("Exeter");
+    await one.locator(names, { hasText: "Royal Devon" }).click();
+    await one.locator(card).waitFor();
+    assert.match(await textOf(one, `${card} .to`), /^The desk for Royal Devon our own website, not run by the hospital localhost:\d+$/);
 
     // Several fit. They are in sight, and no phone puts its keyboard over them.
-    const several = await ask("I'm going to have it done in Derby. How did it go there?");
+    const several = await ask("I'm going to have it done in Derby. How did it go there?", which);
     await several.locator(names).nth(1).waitFor();
     assert.equal(await textOf(several, `${which} [role="status"]`), "You wrote Derby. Is it one of these?");
     assert.equal(await focused(several), "which-title");
     await several.locator(names, { hasText: "University Hospitals of Derby" }).click();
-    await several.locator("dialog.request[open]").waitFor();
-    assert.match(await textOf(several, "dialog.request .to"), /Derby and Burton/);
+    await several.locator(card).waitFor();
+    assert.match(await textOf(several, `${card} .to`), /Derby and Burton/);
 
     // Nothing heard: an empty box that waits for a name.
-    const none = await ask("How did kneeling go at my hospital?");
+    const none = await ask("How did kneeling go at my hospital?", which);
     assert.equal(await none.locator(`${which} input`).inputValue(), "");
     assert.equal(await focused(none), "hospital-asked");
     assert.equal(await none.locator(names).count(), 0);
@@ -304,8 +313,7 @@ export function guide(world) {
 
   test("when the guide wants to ask two desks at once, the visitor gets one question after the other", async (t) => {
     const words = "What helps with kneeling, and what do I need in the first weeks?", { model } = world.sites;
-    const [research, weeks] = ["What helps with kneeling after a new knee?", "What do people need in the first weeks after a new knee?"];
-    model.when(words, ({ last }) => (last.role === "user" ? { calls: [{ tool: "evidence", input: { request: research } }, { tool: "recovery", input: { request: weeks } }] } : null));
+    const [research, weeks] = ["New knee: What helps with kneeling?", "New knee: What do I need in the first weeks?"];
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
     await page.locator("#answer:not(.asking) .whom:not(:empty)").waitFor();
     await tell(page, words);

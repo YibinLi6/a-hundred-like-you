@@ -2,13 +2,12 @@
 // what the main page makes of such an answer: it looks only for the names of cards, takes the cards
 // from the list the desk published, and tells the guide nothing else.
 
+import { alreadyTold, sayDesk } from "../../agents/told.js";
 import { readReference, referencesIn } from "../../guard/references.js";
 import { fill, list, number } from "../../ui/dom.js";
 
 /** The main page takes at most this many cards from one answer (showReply in js/agents.js). */
 const MOST = 4;
-/** The guide hears of so many of them (TOLD in shared/agents/agents.js). */
-const TOLD = 2;
 const PAUSE = 900;
 
 /**
@@ -37,10 +36,8 @@ export function hostile(part, partners) {
     const shown = taken.map(published).filter(Boolean);
     fill(find("quote"), box.value.trim() || "Nothing.");
     if (cards.length > 0) find("card").textContent = sayCards({ named, shown, published, all: cards.length });
-    // Word for word what the guide gets to read. The words come from #partnerReply in shared/agents/agents.js, and a test holds both next to each other.
-    find("told").textContent = shown.length > 0
-      ? `Tell the visitor this, and copy what stands in square brackets as it is: The evidence desk says: ${shown.slice(0, TOLD).map(({ ref, title }) => `${title} [${ref}]`).join(". ")}.`
-      : "Tell the visitor this: The evidence desk has nothing on this.";
+    // Word for word what the guide gets to read. A test holds it next to what the main page's guide reads.
+    find("told").textContent = alreadyTold(sayDesk("The evidence desk", { shown }).text);
     clearTimeout(timer);
     if (aloud) timer = setTimeout(() => { find("aloud").textContent = `The guide is told: ${find("told").textContent} Nothing goes back to the desk.`; }, PAUSE);
   }

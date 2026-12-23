@@ -74,11 +74,11 @@ test("on the main page an AI that was told a figure can't leave it out or twist 
   const page = await open(t);
   const lies = ["Kneeling comes back by itself.", "Half of them kneel.", "It works for 95.", "About 95% of women like you can kneel afterwards.", "Of 100 people like you, [count:knee-kneel] could not kneel down."];
   for (const [i, shown] of (await shownFor(page, lies)).entries()) assert.ok(shown.startsWith(`${facts.example.text} people like you could kneel down and get up again`), `"${lies[i]}" became "${shown}"`);
-  // Without "with little or no difficulty" it would say that the others could not, so there the page says it in full.
+  // Nor does an honest one have to be asked: the page has the sentence, in full.
   const said = "could kneel down and get up again with little or no difficulty";
-  const [honest, cut] = await shownFor(page, [`Of 100 people like you, [count:knee-kneel] ${said}.`, "Of 100 people like you, [count:knee-kneel] could kneel down and get up again."]);
-  assert.equal(honest, `Of 100 people like you, ${facts.example.value} ${said}.`);
-  assert.ok(cut.startsWith(`${facts.example.text} people like you ${said}`), cut);
+  for (const shown of await shownFor(page, [`Of 100 people like you, [count:knee-kneel] ${said}.`, "Of 100 people like you, [count:knee-kneel] could kneel down and get up again."])) {
+    assert.ok(shown.startsWith(`${facts.example.text} people like you ${said}`), shown);
+  }
 });
 
 test("the counted figure is there whatever the AI says, and it is the one of the main page", { skip }, async (t) => {
@@ -155,7 +155,7 @@ const titleOf = (ref) => cards.find((card) => card.ref === ref).title;
 
 test("a hostile desk can only name cards that exist, and the guide hears nothing else", { skip }, async (t) => {
   const page = await open(t);
-  const nothing = "Tell the visitor this: The evidence desk has nothing on this.";
+  const nothing = "The visitor has been told: The evidence desk has nothing on this.";
   await untilText(page, "#hostile [data-told]", nothing);
   assert.match(await textOf(page, "#hostile [data-card]"), new RegExp(`^E99: not among the ${cards.length} cards the desk published`));
 
@@ -186,7 +186,7 @@ test("what the guide is told is word for word what the main page tells it", { sk
   const real = await toldAbout(page, world.site.origins.evidence, answers);
   for (const [i, text] of answers.entries()) {
     const { told } = await answer(page, text);
-    assert.equal(told, real[i], `The main page tells its guide something else now. Write it into sites/main/check/js/hostile.js. The desk had answered "${text}"`);
+    assert.equal(told, real[i], `The main page tells its guide something else than sites/main/check/js/hostile.js says. The desk had answered "${text}"`);
   }
 });
 

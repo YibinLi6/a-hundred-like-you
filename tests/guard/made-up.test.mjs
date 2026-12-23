@@ -46,9 +46,9 @@ test("six months, when people were asked, may be said anywhere, and other times 
 
 test("a share in words is crossed out wherever it stands, unless it is one of days, pages or joints", () => {
   const shares = [
-    "Half of the information here is about knees.", "None of our clients regret it.", "Few patients complain.", "Every second person sleeps better.", "For most of them it is worth it.",
+    "Half of the information here is about knees.", "None of our clients regret it.", "Few patients complain.", "Every second person sleeps well.", "For most of them it is worth it.",
     "La mitad de la gente vuelve a casa.", "Pocas personas se quejan.", "Personne ne peut encore grimper.", "Quasi tout le monde est content.", "Nur wenige Leute bereuen es.", "Pochi pazienti si lamentano.",
-    "Dificilmente alguém se queixa.", "Każda druga osoba śpi lepiej.", "Puțini oameni regretă.", "Neredeyse her hasta memnun.", "大多数人都满意。",
+    "Dificilmente alguém se queixa.", "Każda druga osoba śpi dobrze.", "Puțini oameni regretă.", "Neredeyse her hasta memnun.", "大多数人都满意。",
   ];
   const none = [
     "Half of the page is about you.", "It hurts most days.", "None of your goals was counted yet.", "Too few people answered this here.", "What matters most to you?", "La mitad de la página.", "Personne ne peut le dire.",

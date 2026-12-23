@@ -37,6 +37,7 @@ const FINE = [
   /: Viewport argument key "interactive-widget" not recognized and ignored\.$/, // Safari doesn't know it. It keeps the message box above the keyboard elsewhere
   /: AES-CBC and AES-CTR do not provide authentication by default/, // Safari's advice for secret messages. The kit makes random numbers with it
   /preloaded with link preload was not used within a few seconds/, // Firefox still has this font from the page before
+  /was preloaded using link preload but not used within a few seconds/, // Safari on a busy computer: it had not come to these scripts yet
   /downloadable font: download failed .* status=2152398850 /, // that is Firefox's number for a file it gave up, because the visitor went on
 ];
 /** The most that anything may take. On a busy computer Safari's engine sometimes stands still for half a minute. */

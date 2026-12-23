@@ -32,5 +32,21 @@ export default {
   expert: "Studie/Studien/Untersuchung/Untersuchungen/Forschung/Forscher/Wissenschaftler/Wissenschaft/Experten/Fachleute/Ärzte/Chirurgen/NHS",
   knows: "einig | sagt/sagen/zeigt/zeigen/zeigte/zeigten/beweist/beweisen/belegt/belegen/bestätigt/bestätigen/empfiehlt/empfehlen/gezeigt/bewiesen/ergab/ergaben/ergeben/fand/fanden/gefunden",
   source: "@expert … @knows | ist/sind bewiesen/erwiesen/belegt | ist/sind wissenschaftlich/klinisch/medizinisch bewiesen/erwiesen/belegt | laut @expert | laut einer/der/dem/den/neuen/vielen @expert",
-  quiet: "keine Studie/Studien/Untersuchung | Ihre/Ihren Ärzte/Ärzten/Chirurgen | wenn/ob … sicher | zu/wie/so wenige/wenig/viele/vielen | nicht alle/jede/jeder | die andere Hälfte | nur wenige Minuten/Tage/Wochen/Worte/Schritte",
+  quiet: "keine Studie/Studien/Untersuchung | Ihre/Ihren Ärzte/Ärzten/Chirurgen | wenn/ob … sicher/harmlos | zu/wie/so wenige/wenig/viele/vielen | nicht alle/jede/jeder | die andere Hälfte | nur wenige Minuten/Tage/Wochen/Worte/Schritte",
+  // Judgements: ../judgements.js
+  mind: "nervös*/Angst/ängstlich/aufgeregt/unsicher*/besorgt/Sorgen/Fragen/Zweifel/Lampenfieber/Bammel",
+  fair: `nicht normal/harmlos/wahrscheinlich | ob … normal/harmlos/schlimm/ernst | normal … @mind | @mind … normal/natürlich | zögern/warten/scheuen Sie nicht | nicht zögern/warten | welche/wie … Chancen/Aussichten/Wahrscheinlichkeit | besser*/besten … fragen/nachzufragen/anrufen/anzurufen/sprechen/früh/gleich | besser/schlechter als vorher/davor
+    gute Idee/Frage/Gelegenheit/Moment | beste*/besten Ansprechpartner/Weg/Zeit/Eingang | am besten | gut zu erreichen/wissen | gut erreichbar`,
+  sign: "schwell*/geschwollen*/Schmerz*/weh/rot/Rötung*/gerötet*/blau*/Bluterguss/warm/Wärme/heiß/heiße/heißes/taub*/kribbel*/steif*/blut*/Wunde*/Narbe*/nässt/Flüssigkeit/Krampf/Krämpfe/Bein*/Fuß/Füße/Knöchel/Muskel*",
+  alarm: "Wade*/Brust*/Atem*/Atmen/Luft/Fieber/Temperatur/Eiter*/Gerinnsel/Thrombose*/ohnmächtig/Ohnmacht/Husten/entzünd*/Infekt*/Schüttelfrost/Schwindel",
+  calm: "ist/sind/klingt/scheint … normal*/üblich*/natürlich/harmlos*/unbedenklich*/häufig | nichts Schlimmes/Ernstes/Ungewöhnliches | geht/gehen … weg/vorbei/zurück | legt/legen sich | nicht/kein* … schlimm/gefährlich/ernst/bedenklich | gehört … dazu/Heilung",
+  soothe: `das/dies … normal | ganz/völlig/vollkommen/absolut/total normal | kein*/nicht … Grund/Anlass … Sorge*/Beunruhigung/Panik | nichts Schlimmes/Ernstes | müssen/muss/brauchen/braucht/sollten … nicht/kein* … Arzt/Ärztin/Krankenhaus/anrufen/111/999 | nicht nötig … Arzt/anrufen
+    geht/gehen/vergeht/verschwindet … von selbst/allein* | schonen/ruhen … einfach/nur | einfach/nur … schonen/ausruhen/ruhen/abwarten`,
+  odds: `Chance*/Aussicht*/Wahrscheinlichkeit*/Prognose*/Erfolgsaussicht* … ausgezeichnet*/gut/hoch/groß*/gering*/schlecht*/niedrig*/hervorragend*/klein*/bestens | gute/guten/hohe/hohen/große/großen/geringe/geringen/schlechte/schlechten/beste/besten/ausgezeichnete*/hervorragende* Chance*/Aussicht*/Wahrscheinlichkeit*/Prognose* | Erfolgsquote/Erfolgsrate`,
+  likely: "ist/sehr/eher/ziemlich/höchst/weniger/ganz/recht wahrscheinlich*/unwahrscheinlich*",
+  place: "Krankenhaus/Krankenhäuser*/Krankenhauses/Klinik*/Chirurg/Chirurgen/Chirurgin/Arzt/Ärzt*/Team*/Praxis/Station/Zentrum/Pflege*/Schwester*/Spezialist*/Physio*/NHS",
+  good: "beste*/besser*/schlechter*/schlechteste*/ausgezeichnet*/hervorragend*/exzellent*/überlegen*/renommiert*/angesehen*/führend*/erstklassig*/sicherer*/spitze | gute*/schlechte*/schwache* Ergebnis*/Ruf/Krankenhaus/Klinik/Chirurg*/Team/Arbeit | ist/sind … gut/schlecht/erfahren/kompetent",
+  than: `besser*/schlechter*/schneller*/mehr/weniger … als der/die/das/im/in Durchschnitt/anderen/meisten/Rest | besser*/schlechter*/schneller*/mehr/weniger … als andere/anderswo | über/unter dem Durchschnitt | überdurchschnittlich*/unterdurchschnittlich* | einer/eine/eines/zu der/den besten/führenden
+    in … guten/besten/sicheren Händen | beste* … Land/Landes/Welt/Region/England`,
+  outdo: "@people/Patienten/Jüngere/Ältere/Leute … besser/schlechter/schneller | Operation/Eingriff*/Prothese*/Implantat*/Narkose/Roboter* … besser*/überlegen*/sicherer*/zuverlässiger*",
 };

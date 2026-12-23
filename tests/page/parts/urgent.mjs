@@ -67,6 +67,12 @@ export function urgentPart(world) {
           await page.keyboard.press("Escape");
           await page.locator("dialog.urgent").waitFor({ state: "hidden" });
           assert.deepEqual((await inSight(page, "#guide")).map((one) => one.dials), dials([...large, ...inWords]));
+          assert.deepEqual(await page.locator("#guide .caption").evaluate((caption) => {
+            const [numbers, words, onward] = [".ways-first", ".sub", ".btn.line"].map((one) => caption.querySelector(one).getBoundingClientRect());
+            return numbers.bottom <= words.top && words.bottom <= onward.top;
+          }), true, "the numbers come before the words, and the way on after them");
+          // "more" is the last word of the text, and like a link in a text it is no taller than its line.
+          assert.deepEqual((await faultsOf(page)).filter(({ words }) => !/ more$/.test(words)), []);
         });
       }
     });

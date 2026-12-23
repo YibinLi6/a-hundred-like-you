@@ -95,7 +95,7 @@ test("the numbers of people make sense", () => {
     assert.ok(isWhole(year) && year >= 1990 && year <= 2026, `${ref} year`);
     assert.match(strength, /^[a-z\d]/, `${ref} strength begins small, because the page puts it into a line`);
     if (kind === "official advice") assert.equal(people, null, `${ref} is advice, and nobody was tested`);
-    else if (kind === "not tested yet") assert.equal(people, 0, `${ref} has no fair test, so nobody took part in one`);
+    else if (kind === "not tested yet") assert.equal(people, 0, `${ref} has no proper test, so nobody took part in one`);
     else assert.ok(isWhole(people) && people > 0, `${ref} people`);
     // The page draws them all, so they have to be the people the card talks about.
     if (people) assert.match(appliesTo, new RegExp(`(?<![\\d,])${people.toLocaleString("en-GB")}(?!,?\\d)`), `${ref} draws ${people} people, and says nothing about them`);

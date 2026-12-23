@@ -2,7 +2,6 @@
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { test } from "node:test";
 import { inRoot } from "../../tools/files.mjs";
 import { withWholeAddresses } from "../../tools/heads.mjs";
@@ -36,9 +35,10 @@ test("addresses in the head become whole, and nothing else changes", () => {
     '<meta property="og:image" content="https://desks.example/card.png"><meta property="og:image:alt" content="card.png"><meta property="og:url" content="https://desks.example/rj1/"><a href="card.png">');
 });
 
-test("every picture of the project is there, in the size that the tool gives it", async () => {
-  for (const { name, width, height, density = 1, to } of PICTURES.filter(({ to }) => to)) {
-    assert.deepEqual(sizeOf(await readFile(inRoot(...to.split("/")))), { width: width * density, height: height * density }, `${name}: run "npm run pictures"`);
-    assert.equal(path.extname(to), ".png");
+test("every picture that is part of the project is there, in the size that the tool gives it", async () => {
+  for (const { name, width, height, density = 1, most, to } of PICTURES.filter(({ to }) => to)) {
+    const picture = await readFile(inRoot(to));
+    assert.deepEqual(sizeOf(picture), { width: width * density, height: height * density }, `${name}: run "npm run pictures"`);
+    assert.ok(picture.length <= most * 1000, `${name} is too large`);
   }
 });
