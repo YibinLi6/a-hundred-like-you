@@ -2,13 +2,15 @@
 // short lines for it in plan.json, written from their cards. Here code chooses those that fit a request of
 // one sentence, and puts them into words that the agent of any website can pass on. No AI has a part in it.
 //
-// A line is { ref, when, for, joint?, last?, do: { en, es, zh } }:
+// A line is { ref, when, for, joint?, tells?, last?, do: { en, es, zh }, from }:
 //   ref     the card that it comes from
 //   when    one of WHEN
 //   for     "everybody", or topics from topics.js. One of them has to be in the request
 //   joint   "knee" or "hip", if it is only for that one
 //   do      one short instruction, in the languages that our main page speaks
-//   last    true if it is only for some of them, such as those with a partial knee. It is the first to go
+//   from    the words of the card that it was made from. A test finds them on the card
+//   tells   true if it says how things are and asks for nothing. Then there is nothing to tick off
+//   last    true if it only stands there when nothing else needs its place, such as one that is for a few
 // In the file the most important lines come first.
 
 import { callFor } from "./for-others.js";

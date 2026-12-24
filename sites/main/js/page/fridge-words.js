@@ -14,10 +14,10 @@ const TIMES = {
 };
 const nameOf = (month) => capital(moment(new Date(Date.UTC(2026, month - 1, 15)), { month: "long", timeZone: "UTC" }));
 
-/** The name of a row: { title, below }. */
-export function timeOf({ when, after, month }) {
+/** The name of a row: { title, below }. `isNow` says that its month is over, and there is still something to do. */
+export function timeOf({ when, after, month }, isNow = false) {
   const { title, more = null, below = t`after ${after} months` } = TIMES[when] ?? {};
-  return month ? { title: nameOf(month), below } : { title, below: more };
+  return month ? { title: isNow ? t`Now` : nameOf(month), below } : { title, below: more };
 }
 
 const NEW = { knee: t`A new knee`, hip: t`A new hip` };
@@ -29,9 +29,9 @@ export const aboutOf = (joint, planned) => (planned ? NEW_IN[joint](dateOf(plann
 
 /** Whom to call, and when. In short what the cards H01 and H02 of the recovery desk say. It is there before anybody has been asked. */
 export const CALLS = {
-  knee: [["999", t`Suddenly hard to breathe, chest pain, or something is seriously wrong`], ["111", t`Leg throbs or swells more, wound leaks, fever, or the knee gives way`]],
-  hip: [["999", t`Suddenly hard to breathe, chest pain, or very bad hip pain and you can't stand`], ["111", t`Hip or leg throbs or swells more, wound leaks, fever, or more pain`]],
-  either: [["999", t`Suddenly hard to breathe, chest pain, or something is seriously wrong`], ["111", t`Leg throbs or swells more, wound leaks, or fever`]],
+  knee: [["999", t`Hard to breathe, chest pain, can't stop shivering, or something feels seriously wrong`], ["111", t`Leg throbs or swells more, wound leaks, fever, or the knee gives way`]],
+  hip: [["999", t`Hard to breathe, chest pain, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned`], ["111", t`Hip or leg throbs or swells more, wound leaks, fever, or more pain`]],
+  either: [["999", t`Hard to breathe, chest pain, can't stop shivering, or something feels seriously wrong`], ["111", t`Leg throbs or swells more, wound leaks, fever, or more pain`]],
 };
 
 /** Who says a line, as it stands at its end. */
@@ -41,11 +41,14 @@ export const desksOf = (count) => t`${count} hospital desks`;
 /** The same in a sentence. */
 const IN_SENTENCE = { recovery: t`our recovery desk`, evidence: t`our evidence desk` };
 
-const FILLED = [null, t`One website filled it in.`, t`Two websites filled it in.`, t`Three websites filled it in.`, t`Four websites filled it in.`];
-export const OWN_FIRST = t`Your hospital's own advice comes first.`;
+const FILLED = [null, t`One website filled it in.`, t`Two websites filled it in.`, t`Three websites filled it in.`];
+const WITH_DESKS = [(desks) => t`${desks} hospital desks filled it in.`, (desks) => t`One website and ${desks} hospital desks filled it in.`, (desks) => t`Two websites and ${desks} hospital desks filled it in.`, (desks) => t`Three websites and ${desks} hospital desks filled it in.`];
 
-/** "Four websites filled it in." `from` are the kinds of websites with a line on the page, "hospitals" for all their desks together. */
-export const sayFilled = (from, clock) => together(FILLED[from.length], from.includes("garden") && t`${clock} is another team's.`);
+/** "Three websites and 256 hospital desks filled it in." `from` are the kinds of websites with a line on the page, "hospitals" for all their desks together. */
+export function sayFilled({ from, desks }, clock) {
+  const sites = from.filter((kind) => kind !== "hospitals").length;
+  return together(from.includes("hospitals") ? WITH_DESKS[sites](desks) : FILLED[sites], from.includes("garden") && t`${clock} is another team's.`);
+}
 
 /** The small type at the foot: who filled it in, that the hospital's own advice comes first, and the date. */
 export function smallType({ from, clock, desks }) {
@@ -53,7 +56,7 @@ export function smallType({ from, clock, desks }) {
   return together(
     names.length > 0 && t`This page was filled in by ${list(names)}.`,
     from.includes("garden") && t`${clock} is another team's website. We don't run it and haven't checked it.`,
-    OWN_FIRST,
+    t`Your hospital's own advice comes first.`,
     t`Made on ${moment(new Date(), { day: "numeric", month: "long", year: "numeric" })} at ${location.host}.`,
   );
 }

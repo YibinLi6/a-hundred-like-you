@@ -65,6 +65,9 @@ export function sowingAfter(month) {
 /** What to do with these plants. Without the month of the operation it has to say when. */
 export const sayPlants = (plants, month) => (month ? t`After the last frost, sow ${list(plants.map((id) => PLANTS[id]))}.` : t`In May or June, sow ${list(plants.map((id) => PLANTS[id]))}.`);
 
+/** Whether the month before an operation is over. Then what there is to do before it is for now. */
+export const isForNow = ({ year, month }, today) => year * 12 + month - 2 < today.getFullYear() * 12 + today.getMonth();
+
 /** The rows of the page, with how many months after the operation each of them is. */
 export const ROWS = [["before", -1], ["first 2 weeks", 0], ["weeks 2 to 6", 1], ["weeks 6 to 12", 2], ["3 months", 3], ["6 months", 6]];
 const LAST = "6 months";
@@ -74,7 +77,7 @@ const LAST = "6 months";
  * operation it is, and `month` the month of the year, or null. A row can be empty.
  *
  * :param month: the month of the operation, 1 to 12, or null
- * :param lines: what the two desks say, as in their plan.json, each with anything else on it
+ * :param lines: what the two desks say, as in their plan.json, each with an `id` and anything else on it
  * :param garden: the line about sowing, or null. It stands where they may kneel again, in a row of its own if need be
  * :param count: the line about people like them, or null. It is the last thing to go
  */
@@ -85,9 +88,10 @@ export function rowsOf({ month, lines, garden = null, count = null }) {
   const kept = thatFit(theirs, { most: MOST - (count ? 1 : 0) });
   const rows = ROWS.map(([when, after]) => ({ when, after }));
   if (known === "sowing" && garden) rows.push({ when: known, after: sowing });
+  const isSowing = ({ id }) => id === garden?.id;
   return rows.sort((one, other) => one.after - other.after).map((row) => ({
     ...row,
     month: month ? monthAfter(month, row.after + 12) : null,
-    lines: [...kept.filter(({ when }) => when === row.when), ...(count && row.when === LAST ? [count] : [])],
+    lines: [...kept.filter(({ when }) => when === row.when).toSorted((one, other) => isSowing(one) - isSowing(other)), ...(count && row.when === LAST ? [count] : [])],
   }));
 }

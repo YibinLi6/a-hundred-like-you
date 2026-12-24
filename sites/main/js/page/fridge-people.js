@@ -12,7 +12,8 @@ function draw({ sex, pose, facing, size, colours, name }) {
   const pen = new SvgPen(1, 1);
   drawPerson(pen, { who: WHO[sex] ?? WHO.woman, pose, facing, size, colours });
   pen.crop();
-  return el("img", { class: name, alt: "", width: pen.width, height: pen.height, style: { "--w": pen.width }, draggable: "false", src: `data:image/svg+xml,${encodeURIComponent(pen.toString())}` });
+  const wide = pen.width * Math.min(1, size / pen.height); // on a stair somebody is taller than all the others
+  return el("img", { class: name, alt: "", width: pen.width, height: pen.height, style: { "--w": wide }, draggable: "false", src: `data:image/svg+xml,${encodeURIComponent(pen.toString())}` });
 }
 
 /** In a row, as high as 100 units for somebody who stands. */
