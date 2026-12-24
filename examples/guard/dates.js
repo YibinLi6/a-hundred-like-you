@@ -14,6 +14,26 @@ const namesOf = (part, count, short, dayOf) => LANGUAGES.flatMap((code) => ["lon
 // "1 set" is no 1 September.
 const MONTHS = new Map([...namesOf("month", 12, ["en", "es", "fr", "de", "it"], (i) => Date.UTC(2023, i, 15)), ["sept", 8]].filter(([name]) => name !== "set"));
 export const WEEKDAYS = new Map([...namesOf("weekday", 7, ["en"], (i) => Date.UTC(2023, 0, 1 + i)), ["tues", 2], ["thur", 4], ["thurs", 4], ["sonnabend", 6]]); // 1 January 2023 was a Sunday
+// In lists of opening hours the names are shorter: "Mo-Fr 9-18", "lun-ven 9h-18h". Some mean several days.
+const SHORT_DAYS = ["so su dom dim", "mo lun", "di tu mar", "mi we mié mie mer", "do th jue jeu gio", "fr vie ven", "sa sáb sab sam"].flatMap((names, day) => names.split(" ").map((name) => [name, [day]]));
+const SEVERAL_DAYS = [
+  [[1, 2, 3, 4, 5], "weekdays", "weekday", "werktags", "wochentags", "en semaine", "días laborables", "feriali"], [[6, 0], "weekend", "weekends", "wochenende", "week-end", "fin de semana", "fine settimana"],
+  [[0, 1, 2, 3, 4, 5, 6], "daily", "every day", "täglich", "tous les jours", "todos los días", "tutti i giorni"],
+].flatMap(([days, ...names]) => names.map((name) => [name, days]));
+/** Every name of a day in a list of opening hours, with the days it means. */
+const DAYS_IN_LISTS = new Map([...SHORT_DAYS, ...SEVERAL_DAYS, ...[...WEEKDAYS].map(([name, day]) => [name, [day]])]);
+const A_NAME = `(?:${oneOf([...DAYS_IN_LISTS.keys()])})`, TO_A_DAY = "\\s*(?:[-–_]|to|until|bis|au|al?|à)\\s*";
+const LIST = new RegExp(`(?<!\\p{L})(${A_NAME})s?\\.?(?:${TO_A_DAY}(${A_NAME})s?\\.?)?(?!\\p{L})`, "giu"), ONLY_DAYS = new RegExp(`^\\s*(${A_NAME})s?\\.?(?:${TO_A_DAY}(${A_NAME})s?\\.?)?\\s*$`, "iu");
+const daysFrom = (from, to) => {
+  const [first, last] = [from, to ?? from].map((name) => DAYS_IN_LISTS.get(name.toLowerCase()));
+  return to ? Array.from({ length: ((last.at(-1) - first[0] + 7) % 7) + 1 }, (_, i) => (first[0] + i) % 7) : first;
+};
+const AND_A_DAY = /^(?:[\s,&/+]|und|u\.|and|et|y|e)+$/u;
+/** The days in a list of opening hours, in order: [{ index, end, days }]. "Mo, Mi, Fr 9-12" has three days in one place. */
+export const daysInList = (text) => [...text.matchAll(LIST)].map(({ 0: all, 1: from, 2: to, index }) => ({ index, end: index + all.length, days: daysFrom(from, to) }))
+  .reduce((list, one) => (AND_A_DAY.test(text.slice(list.at(-1)?.end ?? one.index, one.index)) ? [...list.slice(0, -1), { ...list.at(-1), end: one.end, days: [...list.at(-1).days, ...one.days] }] : [...list, one]), []);
+/** The days that a name means, if it is nothing but a name of days: "sat", "mon-fri", "https://schema.org/Monday". */
+export const daysOfName = (name) => { const found = ONLY_DAYS.exec(name.replace(/^https?:\/\/schema\.org\//, "")); return found ? daysFrom(found[1], found[2]) : []; };
 const LONG_DAYS = [...WEEKDAYS.keys()].filter((name) => name.length > 4); // "sun" and "sat" are words like any other
 const [MONTH, WEEKDAY] = [oneOf([...MONTHS.keys()]), oneOf(LONG_DAYS)];
 

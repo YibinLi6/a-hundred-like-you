@@ -170,7 +170,7 @@ function find(text) {
   parts(findTimes(text.replace(BETWEEN, (word) => " ".repeat(word.length))), ({ unit, values }) => ({ kind: "time", unit, values }));
   parts(statistics.filter(({ kind }) => kind === "share" || kind === "odds"), ({ start, end, key }) => ({ kind: "share", key, values: [...valuesIn(text.slice(start, end))] }));
   for (const pattern of COUNTED) each(pattern, ({ a }) => ({ kind: "count", values: [valueOf(a) ?? 1] }));
-  each(AFTER_AT[0], (groups) => { const figure = AFTER_AT[1](groups); return figure && { ...figure, isTalk: isTalk(figure.or.values[0]) }; });
+  each(AFTER_AT[0], (groups) => { const figure = AFTER_AT[1](groups); return figure && { ...figure, isTalk: isTalk((figure.or ?? figure).values[0]) }; }); // "at 45" is no time
   each(ANY, (_, [number]) => { const value = valueOf(number.replace(/(?:st|nd|rd|th)$/, "")); return { kind: "number", values: [value], isTalk: isTalk(value) }; });
   return found.sort((one, other) => one.start - other.start).reduce((all, figure) => (isOneWith(all.at(-1), figure, text) ? [...all.slice(0, -1), together(all.at(-1), figure, text)] : [...all, figure]), []);
 }
