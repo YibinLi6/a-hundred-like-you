@@ -36,7 +36,7 @@ const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, sit
 /** So many characters of what they wrote are enough to know which sentence is meant. Of two sentences the first is. */
 const ENOUGH = 48;
 function reminder(quote) {
-  if (quote.length <= ENOUGH) return quote;
+  if (quote.length <= ENOUGH) return quote.replaceAll(" … ", "\u00A0… "); // no line begins with the dots
   const [first] = quote.split(" … "), end = first.length <= ENOUGH ? first.length : first.lastIndexOf(" ", ENOUGH) + 1 || ENOUGH;
   return `${first.slice(0, end).replace(/[\s.,;:…]+$/, "")}…`;
 }
