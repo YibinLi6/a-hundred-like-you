@@ -350,20 +350,42 @@ def keys(code, name, out):
           f"\n  {public}    goes to whoever makes the region's list")
 
 
-def publish(private, roster, catalogue, answers, site, list_number, statement, accept_unknown):
-    mine, region, catalogue = map(read_json, (private, roster, catalogue))
-    check_list(region, catalogue)
+def check_desk(mine, region, private, site):
+    """What has to be right before a desk counts at all. Gives the desk's own part of the list."""
+    code = mine["code"]
     need(Path(site).resolve() not in Path(private).resolve().parents,
          f"{private} lies inside {site}, the folder that gets published. Move it somewhere else first.")
-    code, agree, signing = mine["code"], mine["agree"], mine["sign"]
     me = next((desk for desk in region["desks"] if desk["code"] == code), {})
-    need((me.get("agree"), me.get("sign")) == (agree["public"], signing["public"]),
+    need((me.get("agree"), me.get("sign")) == (mine["agree"]["public"], mine["sign"]["public"]),
          f"The list of desks doesn't have {code} with the keys in {private}.")
+    last, editions = Path(site, code.lower(), "desk.json"), {region["epoch"], *mine["published"]}
+    if last.exists() and read_json(last)["region"] == region["id"]:
+        editions.add(read_json(last)["epoch"])
+    need(len(editions) == 1, f"{code} has published another edition before. If the same people are counted in both,\n"
+         "anybody can take one total away from the other. What changed is left, such as one hospital's table or\n"
+         "one patient's answers. For other people, use a list with an id of its own, new keys and a new folder.")
+    return me
+
+
+def publish(private, roster, catalogue, answers, site, list_number, statement, accept_unknown, accept_large):
+    mine, region, catalogue = map(read_json, (private, roster, catalogue))
+    check_list(region, catalogue)
+    me, code = check_desk(mine, region, private, site), mine["code"]
     print(f"{shown(me['name'])} ({code}), edition {shown(region['epoch'])}\n")
-    rows = read_answers(answers, catalogue, code)
+    rows, tables = read_answers(answers, catalogue, code), {}
     need(show_counts(rows, catalogue, code) or accept_unknown,
          "Too many answers are not in the catalogue. They would count as none. Every letter has to be the same,\n"
          "also capitals and spaces. If everything is as it should be, run this again with --accept-unknown")
+    room = MOST_PEOPLE - 10 * region["noise"]
+    share = room // len(region["desks"])
+    for question in catalogue["questions"]:
+        name, counted = question["id"], [] if is_left_out(question, code) else rows[question.get("joint")]
+        tables[name] = count(counted, question, catalogue)
+        need(max(tables[name]) <= share or accept_large,
+             f"{max(tables[name]):,} people here are alike in everything that {name} compares. This desk's share of\n"
+             f"the total is {share:,.0f}. A total that is too large starts again at 0, and nobody would notice. Use one\n"
+             "more trait, or count a shorter time. Or ask the others. If all desks together have at most\n"
+             f"{room:,.0f} people, run this again with --accept-large")
 
     number = list_hash(region)[:40]
     if not list_number:
@@ -373,36 +395,39 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
         print("\nList number:", *re.findall("....", number))
         print("\nNothing is written yet. Only you see the counts above. Do they look right? Once they are hidden,\n"
               "nobody can notice a mistake. This program doesn't notice when best and worst are swapped.\n\n"
+              "Did you ever publish the answers of these same people before? Then stop here.\n\n"
               "Make sure that every name in the list is a real clinic, and compare the number with each of them\n"
               "yourself. If all have the same one, run this again with --list and the number.")
         return 1
     need("".join(list_number.lower().split()) == number, "This list has another number. Don't publish with it.")
 
-    tables = {}
-    for question in catalogue["questions"]:
-        counted = [] if is_left_out(question, code) else rows[question.get("joint")]
-        tables[question["id"]] = count(counted, question, catalogue)
-    # Two tables behind the same random numbers show what changed. So the private file remembers what was published.
+    # Two tables behind the same random numbers show what changed. So the key file remembers what was published.
     published = {region["epoch"]: sha256(compact(tables))}
-    need(mine["published"] in ({}, published), "This key file has published before: other answers, another edition, "
-         "or with the\nprogram in JavaScript. Every edition needs new keys.")
+    need(mine["published"] in ({}, published), "This key file has published before, with other answers or with the "
+         "program in JavaScript.\nEvery edition needs new keys.")
     write(Path(private), {**mine, "published": published}, mode=0o600)
+    folder = Path(site, code.lower())
+    write_desk(folder, me, mine, region, tables, statement)
+    print(f"\nWritten to {folder}, all of it safe to publish. Delete {private}\nonce the region has been packed and "
+          "checked.")
 
-    folder, seed = Path(site, code.lower()), to_bytes(mine["noise"])
-    secrets = {desk["code"]: private_key(agree).exchange(ec.ECDH(), public_key(desk["agree"]))
+
+def write_desk(folder, me, mine, region, tables, statement):
+    """Hides the tables and signs what the desk says about them."""
+    code, seed, agree = me["code"], to_bytes(mine["noise"]), private_key(mine["agree"])
+    secrets = {desk["code"]: agree.exchange(ec.ECDH(), public_key(desk["agree"]))
                for desk in region["desks"] if desk is not me}
+    hashes = {}
     for name, counts in tables.items():
         blurred = [cell + extra for cell, extra in zip(counts, noise(len(counts), name, region, seed))]
-        tables[name] = write(folder / "tables" / f"{name}.bin", hide(blurred, name, region, code, secrets))
+        hashes[name] = write(folder / "tables" / f"{name}.bin", hide(blurred, name, region, code, secrets))
     own = write(folder / "own.json", {"format": FORMAT, "code": code, "epoch": region["epoch"], "figures": None})
     says = {"format": FORMAT, "code": code, "name": me["name"],
             "statement": statement or f"{me['name']} counted its own answers and published this desk.",
             "region": region["id"], "epoch": region["epoch"], "catalogue": region["catalogue"],
             "roster": list_hash(region), "noise": region["noise"], "agree": me["agree"], "sign": me["sign"],
-            "own": own, "tables": tables}
-    write(folder / "desk.json", {**says, "signature": sign(private_key(signing), says)})
-    print(f"\nWritten to {folder}, all of it safe to publish. Delete {private}\nonce the region has been packed and "
-          "checked.")
+            "own": own, "tables": hashes}
+    write(folder / "desk.json", {**says, "signature": sign(private_key(mine["sign"]), says)})
 
 
 # What anybody can do
@@ -470,6 +495,7 @@ def main():
     hidden.add_argument("--list", dest="list_number", help="the list number. Leave it out for a first look")
     hidden.add_argument("--statement", help="who runs this desk, and where the answers come from")
     hidden.add_argument("--accept-unknown", action="store_true", help="go on with many answers not in the catalogue")
+    hidden.add_argument("--accept-large", action="store_true", help="go on when so many people here are alike")
     whole.add_argument("site", help="a folder or a web address")
     whole.add_argument("--csv", dest="to_csv", help="write every cell of the totals to this file")
     options = vars(parser.parse_args())

@@ -57,7 +57,7 @@ For example, `{ "b": 1.0, "10": "ü", "9": null }` becomes `{"9":null,"10":"ü",
 | What | What it can be |
 | --- | --- |
 | `code` of a desk | 1 to 40 letters from A to Z, large or small, digits and hyphens. The first one is not a hyphen. It can't be `bundles`. In small letters it is the name of the desk's folder. |
-| `id` of a region or a question | 1 to 60 small letters from a to z, digits and hyphens. The first one is not a hyphen. |
+| `id` of a region or a question | 1 to 60 small letters from a to z, digits and hyphens. The first one is not a hyphen. The one of a region also stands for a period, as in `lakes-2027`. The next period gets another one. |
 | `epoch`, the name of an edition | A label, a dot and 32 random hex digits. The label looks like an `id`. The random part makes sure that no two editions have the same name. |
 | `name` of a desk or a region | 1 to 100 signs that people can see, with one space at a time. |
 | `noise` | A number from 0 to 100. |
@@ -220,7 +220,12 @@ the desks agreed on, because the roster hash is in it. Nobody signs `region.json
 5. All desks have the same list number. Only people can find that out.
 6. The desk has published nothing else under this `epoch`. If there are two different tables behind the same
    random numbers, the difference shows what changed.
-7. The private file is not in the folder that gets published.
+7. The key file was never used for another edition, and the desk's folder doesn't hold another edition with the
+   same `id`. If the same people are counted in two editions, the difference of the two totals shows what changed.
+8. No cell holds more than the desk's share of the total. Take 10 times the noise away from 49,151, and divide by
+   the number of desks. A total that is too large starts again at 0, and nobody would notice. If all desks
+   together have few enough people, this can't happen. Then people may decide to go on.
+9. The private file is not in the folder that gets published.
 
 **Whoever opens a region:**
 

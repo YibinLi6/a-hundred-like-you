@@ -229,6 +229,24 @@ test("a key file that one program has used for an edition is refused by the othe
   }
 });
 
+test("both programs stop before a desk publishes the same people in a second edition", { skip }, async () => {
+  const keys = Object.keys(DESKS).map((desk) => `${desk}/desk.public.json`);
+  await must("node", "roster", "--region", "both", "--name", "The same people", "--catalogue", "catalogue.json", "--out", "again.json", ...keys);
+  await must("node", "roster", "--region", "both-2027", "--name", "Other people", "--catalogue", "catalogue.json", "--out", "later.json", ...keys);
+  for (const [desk, program] of [["NORTH", "node"], ["east", "python"]]) {
+    const look = (keyFile, roster, site) => run(program, "publish", "--private", keyFile, "--roster", roster, "--catalogue", "catalogue.json", "--answers", `knee=${desk}/knee.csv`, "--answers", `hip=${desk}/hip.csv`, "--site", site);
+    const unused = `${desk}/unused.private.json`;
+    write(unused, { ...json(desk, "desk.private.json"), published: {} });
+    for (const [keyFile, site] of [[`${desk}/desk.private.json`, "elsewhere"], [unused, "site"]]) {
+      const { status, said } = await look(keyFile, "again.json", site);
+      assert.equal(status, 1, said);
+      assert.match(said, /has (already )?published another edition/);
+      assert.doesNotMatch(said, /List number/);
+    }
+    assert.match((await look(unused, "later.json", "site")).said, /List number/, "another id stands for other people");
+  }
+});
+
 test("a clinic can follow the README with Python, and the region is the one that the README shows", { skip }, () => {
   const kit = at("kit"), readme = readFileSync(path.join(KIT, "README.md"), "utf8");
   cpSync(KIT, kit, { recursive: true, filter: (file) => !file.startsWith(path.join(KIT, "try")) });
@@ -338,15 +356,38 @@ test("NORTH's signature in the protocol fits, and covers what the protocol says"
   assert.equal(fits(text.replace("North Clinic counted", "Nobody counted")), false);
 });
 
+/** The private file of a clinic in the example. */
+function writeKeys(file, { code, name }) {
+  const [agree, sign] = ["agree", "sign"].map((use) => keyPair(code, use).texts);
+  write(file, { format: "outcome-desk/1", keep: "A test.", code, name, agree, sign, noise: Buffer.alloc(32).toString("base64url"), published: {} });
+}
+
+test("both programs stop when a desk has more than its share in one cell, because a total can start again at 0", { skip }, async () => {
+  write("large/catalogue.json", CATALOGUE_TEXT);
+  write("large/roster.json", ROSTER_TEXT);
+  writeKeys("large/desk.private.json", ROSTER.desks[0]);
+  for (const program of ["node", "python"]) {
+    const look = (people, ...more) => {
+      write(`large/${people}.csv`, `Before,After\nyes,no\nno,no${"\nno,yes".repeat(people)}`);
+      return run(program, "publish", "--private", "large/desk.private.json", "--roster", "large/roster.json", "--catalogue", "large/catalogue.json", "--answers", `large/${people}.csv`, "--site", "large/site", ...more);
+    };
+    assert.match((await look(16_383)).said, /List number/, "three desks share 49,151");
+    const { said } = await look(16_384);
+    assert.match(said, /16,384 people[\s\S]* 16,383\b[\s\S]*nobody would notice[\s\S]* 49,151 people/);
+    assert.doesNotMatch(said, /List number/);
+    assert.match((await look(16_384, "--accept-large")).said, /List number/);
+  }
+});
+
 for (const [program, missing] of [["node", false], ["python", skip]]) {
   test(`${path.basename(PROGRAMS[program][1])} writes the files of the example byte by byte`, { skip: missing }, async () => {
     const from = `example-${program}`, answers = ["no", "yes", "?"].flatMap((was) => ["no", "yes"].map((is) => [was.replace("?", ""), is]));
     write(`${from}/catalogue.json`, CATALOGUE_TEXT);
     write(`${from}/roster.json`, ROSTER_TEXT);
     const number = sha256(JSON.stringify(ROSTER)).slice(0, 40);
-    for (const { code, name } of ROSTER.desks) {
-      const [agree, sign] = ["agree", "sign"].map((use) => keyPair(code, use).texts), file = `${from}/${code}/desk.private.json`;
-      write(file, { format: "outcome-desk/1", keep: "A test.", code, name, agree, sign, noise: Buffer.alloc(32).toString("base64url"), published: {} });
+    for (const desk of ROSTER.desks) {
+      const { code } = desk, file = `${from}/${code}/desk.private.json`;
+      writeKeys(file, desk);
       const rows = COUNTS[code].flatMap((people, cell) => Array(people).fill(answers[cell].join()));
       write(`${from}/${code}.csv`, code === "NORTH" ? blocks("csv")[0] : ["Before,After", ...rows].join("\n"));
       await must(program, "publish", "--private", file, "--roster", `${from}/roster.json`, "--catalogue", `${from}/catalogue.json`, "--answers", `${from}/${code}.csv`, "--site", `${from}/site`, "--list", number);
