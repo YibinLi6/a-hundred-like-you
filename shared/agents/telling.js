@@ -4,8 +4,9 @@
 const SEAT = "(?:chairs?|armchair|settee|sofa|couch|recliner|bench|stool|bed settee)";
 const PLACE = `(?:${SEAT}|shops?|market|supermarket|car|van|taxi|bus|bath|shower|garden|toilet|stairs)`;
 const PASSING = [
+  /\b(?:neighbou?rs?|friend|lady|man|woman|people|family|girl|boy) (?:from|on) (?:the )?(?:\w+ )?floor\b/g,
   // Where somebody is, and not what they do there.
-  new RegExp(`\\b(?:sit|sits|sitting|sat|sleep|sleeps|sleeping|slept|doz\\w+|nap|naps|napping|wait|waits|waiting|natter\\w*|chat\\w*|liv\\w+|spend\\w*|spent|stuck|offer\\w*|bring\\w*|brought|puts?|putting) (?:\\w+ ){0,4}?(?:in|on|at|by|from|me|him|her|us|outside) (?:(?:the|a|an|my|his|her|our|their|that|this|old|same) ){0,2}(?:\\w+ )?${PLACE}\\b(?: downstairs)?`, "g"),
+  new RegExp(`\\b(?:sit|sits|sitting|sat|sleep|sleeps|sleeping|slept|doz\\w+|nap|naps|napping|wait|waits|waiting|natter\\w*|chat\\w*|liv\\w+|spend\\w*|spent|offer\\w*|bring\\w*|brought|puts?|putting) (?:\\w+ ){0,4}?(?:in|on|at|by|from|me|him|her|us|outside) (?:(?:the|a|an|my|his|her|our|their|that|this|old|same) ){0,2}(?:\\w+ )?${PLACE}\\b(?: downstairs)?`, "g"),
   /\b(?:drive|drives|drove|driving) (?:a|the) (?:\w+ )?(?:cab|taxi|van|lorry|bus|truck|coach|tractor|hgv)(?: for a living)?\b/g,
   /\b(?:bloke|man|woman|lady|girl|boy|neighbou?rs?|friend|people|flat|couple|(?:mr|mrs|miss|ms) \w+) (?:\w+ )?(?:up|down)stairs\b/g,
   new RegExp(`\\b(?:slip\\w*|slid|fell|fallen|tripp\\w*|(?:went|goes|gone) (?:over|down)) (?:\\w+ ){0,4}?(?:in|on|at|by|off|getting|over|down) (?:\\w+ ){0,4}?${PLACE}\\b`, "g"),
@@ -27,26 +28,32 @@ const PASSING = [
   /\b(?:bought|sold)\b.*$/g,
   /\b(?:she|he|they|she s|he s|shes|hes|theyve) (?:has |have )?(?:been|went|gone) on (?:a|an|her|his|their)\b.*$/g,
   /\b(?:drives?|drove|driving) (?:me|us|him|her|them|over|round|past)\b.*$/g,
+  // Somebody who is back on their feet: "she's back at Zumba", "he was up a ladder by Easter".
+  /\b(?:hes|shes|he is|she is|he was|she was|he s|she s|they were|theyre) (?:already |now |all |well )?back (?:at|on|to|in|doing|playing|walking|running|dancing|driving)\b(?! (?:the list|hospital|bed|pain|tablets|painkillers|square)).*$/g,
+  /\b(?:was|were) (?:up|back|out|walking|dancing|running|playing|driving|on) .*\b(?:by|within|after|in) (?:easter|christmas|spring|summer|autumn|\w+ (?:weeks|months)|no time)\b.*$/g,
+  /\boutside (?:the |a |our )?(?:\w+ )?(?:shops?|supermarket|lidl|aldi|tesco|asda|sainsburys|morrisons|spar|chemist|cafe|pub|bank)\b|\b(?:tesco|asda|sainsburys|grocery|shopping|supermarket) (?:order|delivery|van|app)\b/g,
   // What they did for a living once.
   /\bworked (?:as|in|at|for|on|with)\b.*$/g,
   // A death, or something dead. Whether one dies of the operation is another question.
   /^.*\b(?:died|passed away|passed on|has died|have died)\b(?! (?:of|from|during|on|under|after|in) (?:\w+ )?(?:operation|op|surgery|anaesthetic|anesthetic|table|theatre|hospital)\b).*$/g,
+  /\bhad an? (?:\w+ )?(?:cousin|friend|uncle|aunt|auntie|brother|sister|mate|neighbou?r|colleague) (?:who )?(?:die|died|dies)\b.*$/g,
   /\bmy late (?:husband|wife|mother|father|mum|mom|dad|brother|sister)\b/g,
 ];
 // "I can't sit in the car" is a trouble, and "I want to sleep in a bed" a wish.
 const MATTERS = /\b(?:cant|cannot|can not|couldnt|unable|want|wants|wish|hope|love to|like to|again|without|struggl\w*|hard|difficult|hurts?|pain\w*|get|gets|getting)\b/;
-const ONLY_A_PLACE = 3; // the patterns before this one leave what matters alone
+const ONLY_A_PLACE = 4; // the patterns before this one leave what matters alone
 
 // Somebody does something or something is: "a girl pulled out in front of a bus", "I take the minibus". "The stairs at home" tells nothing.
-const TELLS = /\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b/;
+const TELLS = /\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|say|think|thinks|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b/;
 // A wish, a trouble, a fear or a question. Then the bus is not only a place.
 const SIGN = new RegExp(`\\b(?:${[
   "want\\w*|wanna|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
   "again|back|able|without|on (?:my|his|her) own|by (?:my|him|her)self|alone|myself|properly|finally|proper",
-  "cant|cannot|can not|couldnt|could not|wont|dont|doesnt|didnt|not|no|never|no longer|nor|hardly|barely|scarcely|nothing|nobody|isnt|wasnt|hasnt|havent|hadnt|arent|canna|cannae",
-  "struggl\\w*|hard|harder|difficult\\w*|hurts?|hurting|pain\\w*|sore|ache\\w*|aching|agony|kill\\w*|murder|worst|worse|nightmare|dread\\w*|hat(?:e|es|ing)|stuck|stiff\\w*|swell\\w*|swollen|limp\\w*|hobbl\\w*|bad|terrible|awful|horrible|embarrass\\w*|ashamed|afraid|scared|terrified|frighten\\w*|worr\\w*|fear\\w*|careful\\w*|tired|exhaust\\w*",
-  "stopp?\\w*|gave up|given up|giving up|giv(?:e|es) up|used to|only|nearly|almost|last time|slow\\w*|too|half ?way|minutes?|hours?|forever|ages|twice|three times|every time|each time|one at a time|sideways|backwards?|bottom|crawl\\w*|haul\\w*|drag\\w*|cling\\w*|hang(?:ing)? on|hold(?:ing)? (?:on|onto)|hands and knees|stick|crutch\\w*|frame|rail|wheelchair|help\\w*|since|until|till|til|had to|a lot of|lots of|all day|all night|(?:whole|full) (?:day|night|shift)|steep|far|heavy|high|low|long|old type|for a living|loves?|tries|trying|tried|carefully",
+  "cant|cannot|can not|couldnt|could not|wont|dont|doesnt|didnt|not|no(?! (?:computer|internet|email|phone)\\b)|never|no longer|nor|hardly|barely|scarcely|nothing|nobody|isnt|wasnt|hasnt|havent|hadnt|arent|canna|cannae",
+  "struggl\\w*|hard|harder|difficult\\w*|hurts?|hurting|pain\\w*|sore|ache\\w*|aching|agony|kill\\w*|murder|worst|worse|nightmare|dread\\w*|hat(?:e|es|ing)|stuck|stiff\\w*|swell\\w*|swollen|limp\\w*|hobbl\\w*|bad|terrible|awful|horrible|embarrass\\w*|ashamed|afraid|scared|terrified|asleep|frighten\\w*|worr\\w*|fear\\w*|careful\\w*|tired|exhaust\\w*",
+  "stopp?\\w*|gave up|given up|giving up|giv(?:e|es) up|used to|only|nearly|almost|last time|slow\\w*|too|half ?way|minutes?|hours?|forever|ages|twice|three times|every time|each time|one at a time|sideways|backwards?|bottom|crawl\\w*|haul\\w*|drag\\w*|cling\\w*|hang(?:ing)? on|hold(?:ing)? (?:on|onto)|hands and knees|stick|crutch\\w*|frame|rail|wheelchair|help\\w*|since|until|till|til|had to|a lot of|lots of|all day|all night|(?:whole|full) (?:day|night|shift)|steep|far|heavy|high|low|long|old type|for a living|waiting|loves?|tries|trying|tried|carefully",
   "can|could|will|how|when|where|what|which|if|whether|may|might|should",
+  "\\d+ (?:steps|stairs|flights|floors)|(?:walk|swim|danc|cycl|play|work|jump|climb|hik|us|do|march|visit|garden)\\w*ed (?:\\w+ ){0,8}?every|(?:went|swam|ran|rode|did|sang|bowled) (?:\\w+ ){0,8}?every|its (?:just |only )?(?:the|\\w+ing)|(?:thing|trouble|problem|bit) is|thats the (?:thing|trouble|problem|bit|one)", // "it's getting up them steps"
 ].join("|")})\\b`);
 
 /** Whether a folded clause only tells what is or was, in a sentence without a wish or a trouble: "I take the minibus to the end point". */
