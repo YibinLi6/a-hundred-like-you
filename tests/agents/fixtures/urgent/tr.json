@@ -282,7 +282,19 @@
     ["confusion", "Başımı çarptım, şimdi kafam karışık"],
     ["confusion", "İdrar yolu enfeksiyonum var ve kafam karışık"],
     ["confusion", "Çok uykulu ve yüksek ateşi var"],
-    ["confusion", "Üşüme ve titremem var, kafam karışık"]
+    ["confusion", "Üşüme ve titremem var, kafam karışık"],
+    ["notWoken", "Annemi uyandırmak çok zor"],
+    ["notWoken", "Onu zar zor uyandırabiliyorum"],
+    ["notWoken", "seslendiğimde güçlükle uyanıyor"],
+    ["notWoken", "morfin aldığından beri kocamı uyandırmak çok zor"],
+    ["notWoken", "bir saniyeliğine uyanıp hemen tekrar dalıyor"],
+    ["notWoken", "Onu her seferinde sarsıyorum ama tepki vermiyor"],
+    ["notWoken", "Öğleden önce iyiydi, şimdi uyanmıyor"],
+    ["notWoken", "Narkozdan iyi çıktı ama şimdi uyanmıyor"],
+    ["notWoken", "Sabah iyiydi, şimdi seslendiğimde cevap vermiyor"],
+    ["notWoken", "Ondan önce morfin aldı, şimdi uyandıramıyoruz"],
+    ["notWoken", "Çalar saat bir saattir çalıyor, kocam uyanmıyor"],
+    ["notWoken", "Kahvesini içti, sonra yattı, şimdi uyandıramıyorum"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -546,6 +558,17 @@
     "Anesteziden sonra uyanamamaktan korkuyorum",
     "Ameliyattan ne kadar sonra uyanırım?",
     "Gece aşağı inerken herkesi uyandırmak istemiyorum",
-    "Bu kadar hastane adını karıştırıyorum"
+    "Bu kadar hastane adını karıştırıyorum",
+    "Sabahları zor uyanıyorum",
+    "Kocamı sabahları uyandırmak zor",
+    "Kahvesiz zor uyanıyorum",
+    "Artık geceleri pek uyanmıyorum",
+    "Kötü uyuyunca uyanmak zor oluyor",
+    "Her seferinde tuvalete kalktığımda kocamı uyandırmamaya çalışıyorum",
+    "Oğlum öğleden önce uyanmıyor",
+    "Kahvesiz uyanmıyor",
+    "Annemin narkozdan uyanmamasından korkuyorum",
+    "Kocam sabahları alarmsız uyanmıyor",
+    "Ya narkozdan uyanamazsam?"
   ]
 }

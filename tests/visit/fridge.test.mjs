@@ -98,6 +98,19 @@ test("never more than ten lines, and whoever has something for them has a place"
   assert.deepEqual(rowsOf({ month: 9, lines: [], garden: null, count: null }).flatMap((row) => row.lines), []);
 });
 
+test("whoever answers late finds a place, and no line goes off the page for it", async () => {
+  const idsOf = (rows) => rows.flatMap((row) => row.lines).map(({ id }) => id);
+  for (const request of ["What should somebody do after a new knee? They want to kneel.", "What should somebody do before and after a new knee? They live alone, have to use stairs, have to drive and have to go back to work. They want to kneel, to sleep at night and to walk further."]) {
+    const lines = await fitting(request);
+    for (const month of [null, 3, 9]) for (const [first, second] of [["garden", "hospitals"], ["hospitals", "garden"]]) {
+      const withThose = (some) => idsOf(rowsOf({ month, lines, garden: some.includes("garden") ? GARDEN : null, count: some.includes("hospitals") ? COUNT : null, late: new Set(["garden", "hospitals"].filter((who) => !some.includes(who))) }));
+      const steps = [withThose([]), withThose([first]), withThose([first, second])];
+      assert.deepEqual(steps.map((step) => step.length), [steps[2].length - 2, steps[2].length - 1, steps[2].length], `${request} ${month} ${first}`);
+      steps.slice(1).forEach((step, i) => assert.deepEqual(steps[i].filter((id) => !step.includes(id)), [], `${request} ${month} ${first}`));
+    }
+  }
+});
+
 test("when the month before the operation is over, what to do before it is for now", () => {
   const today = new Date(2026, 11, 24);
   assert.deepEqual([[2026, 12], [2027, 1], [2027, 2], [2027, 11]].map(([year, month]) => isForNow({ year, month }, today)), [true, false, false, false]);

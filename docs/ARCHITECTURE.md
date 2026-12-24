@@ -534,9 +534,10 @@ own words are sure of one, the page goes on with those and says so. The visitor'
 2. No cookies, analytics, third-party scripts or fonts. The Content-Security-Policy lets no foreign script
    run. Requests may go to any `https` address, because visitors bring an AI of their own. Every page tells
    browsers to come back only with encryption.
-3. What somebody taps about themselves never leaves the page. A browser test makes the same visit twice with
-   different answers, and compares all requests and all messages to the model. Which goal or which hospital
-   somebody looks at does show, in the files that the page then fetches from our own sites.
+3. What somebody taps about themselves never leaves the page. A browser test (`tests/page/taps.test.mjs`)
+   makes the same visit twice with different answers, and compares all requests and all messages to the
+   model. Which goal or which hospital somebody looks at does show, in the files that the page then
+   fetches from our own sites.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
    partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they
    have none. Visitors read it under that website's name, and only those sentences that

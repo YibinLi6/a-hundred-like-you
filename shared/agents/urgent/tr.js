@@ -11,13 +11,14 @@ const words = {
     sıcaktan/gülmekten/işten/işlerden/kokudan boğuluyor* | yalnız/tek/evinde/evde/burada/böyle/orada/ağrıyla/ağrısıyla/ağrılarla/yakın/yakınında/yanında/birlikte/uzak/uzakta/normal/onsuz/onlarla/onunla/köyde/şehirde/huzurevinde … yaşamak | @stroke riski/ihtimali/olasılığı/riskini/ihtimalini
     kaç kişi/kişide/hasta/hastada/insan … @stroke geçir* | kaç kişi/kişide/hasta/hastada/insan … @stroke | kendimi/kendini … kanepeye/koltuğa/yatağa/dışarı/bahçeye/sokağa … at* | ölmek/ölmeyi … sürgü*/bez*/sonda* | gülmekten/sevinçten/heyecandan/ağlamaktan nefesim/nefessiz/nefesimiz`,
   quiet: `
-    uzun/çok/fazla/uzağa/iyi/rahat … yürüyemiyor*/duramıyor*/basamıyor* | sandalyeden/koltuktan/yataktan/kanepeden … kalkamıyor* | tedaviye/ilaca/ilaçlara/haplara/tabletlere/iğneye/iğnelere/telefon*/mektup*/mesaj*/doktor*/cerrah*/hastane*/klinik* … cevap/yanıt/tepki vermiyor | doktor*/hastane* … konuşamıyor*
+    uzun/çok/fazla/uzağa/iyi/rahat … yürüyemiyor*/duramıyor*/basamıyor* | sandalyeden/koltuktan/yataktan/kanepeden … kalkamıyor* | doktor*/hastane* … konuşamıyor*
     kan kaybeder*/kaybedilir/kaybedecek*/tahlil*/testi/verdim/aldılar/bağış* | kanar mı* | ne zaman … 999/112/ambulans*/acil* | ameliyatta … kan | ameliyat sırasında … kan | ne zaman … ambulans | eve … ambulans | ambulans … eve | acil durum nedir | yere otur* | yerdeyken
-    narkoz* … uyan* | uyanamamaktan | kan görünce/gördüğümde/görmek/görmeye | sırasında/ortasında … uyan*`,
+    narkoz* uyan* | narkoz* … uyanmaz*/uyanamaz*/uyanamam*/uyanmam* | uyanamamaktan | kan görünce/gördüğümde/görmek/görmeye | sırasında/ortasında … uyan*`,
   no: "ne … ne de | ne … ne | hiç/hiçbir",
   noAfter: "yok/yoktu/değil/değildi/olmadı/istemiyor*/istemem/hissetmiyor*/yaşamadım | hiç yok",
   asksAfter: "riski/ihtimali/olur/olursa/*arsa/*irse/önlemek/önlenir/önlenebilir | nasıl önlenir/önlerim/önleyebilirim | vermekten korkuyor*",
   turn: "ama/ve/çünkü/şimdi/artık",
+  goesOn: "çünkü",
   between: "de/da/bir/benim/onun/çok/ciddi/şiddetli/ağır/öyle/böyle/bile",
   or: "ne de/ne",
   wonders: "bilmiyor*/neden/niye/niçin/acaba/anlamıyor*",
@@ -50,24 +51,27 @@ const words = {
   effort: "merdiven*/yokuş*/yürü*/tırman*/koşu*/koşar*/dans*/bahçe*/spor*/egzersiz*/bisiklet*/alışveriş*/sıcak*/çıkarken/çıkınca | sigara*",
   attack: `
     @stroke geçiriyor* | @stroke … galiba/sanırım/belki | galiba/sanırım/belki … @stroke | bugün/dün/az/sabah … @stroke geçirdi* | @stroke geçirdi* bugün/dün | @stroke gibi | @stroke mi/mı/mu | @stroke belirti* | kalbi/kalbim … fena/sıkıştı/sıkışıyor/tekledi`,
-  face: "ağzı/ağız/yüzü/yüzünün/suratı/dudağı … kaydı/kaymış/çarpıldı/çarpılmış/çarpık/sarktı/sarkıyor/eğri/eğildi | vücud*/yüz*/beden* … yarısı/tarafı … uyuş*/hissetm*/hissedem*/tutmuyor | bir tarafım/tarafı … uyuş*/tutmuyor",
+  face: "ağzı/ağız/yüzü/yüzünün/suratı/dudağı … kaydı/kaymış/çarpıldı/çarpılmış/çarpık/sarktı/sarkıyor/eğri/eğildi | vücud*/yüz*/beden* … yarısı/tarafı … uyuş*/hissetm*/hissedem*/tutmuyor | bir tarafım/tarafı … uyuş*/tutmuyor | yüz*/ağz* … tarafı/yarısı … düştü/düşük/sarktı/kaydı",
   limp: `kolum/kolu/kolunu/kolumu/elim/eli/elini/elimi/tarafı/tarafım/tarafını … tutmuyor/tutmaz/uyuştu/uyuşuk/uyuşmuş/oynatam*/kaldıram*/hissetm*/hissedem*/kımıldatam*
     çift/bulanık görüyor* | göremiyor*/görmüyor* | kelime* … bulamıyor*/gelmiyor | gözüm/gözü/gözümle … görmüyor*/göremiyor*`,
   throat: "dudak*/dudağ*/dili/dilim/boğaz*/ağz* … @swollen/kapanıyor | boğazım/boğazı … tıkanıyor/kapandı/daraldı/daralıyor",
-  slurred: "konuşma* … bozuk/bozuldu/anlaşılm*/kaydı | peltek … konuşuyor | peltekleş* | dili dolan* | konuşamıyor*",
+  slurred: "konuşma* … bozuk/bozuldu/anlaşılm*/kaydı | peltek … konuşuyor | peltekleş* | dili dolan* | konuşamıyor* | konuşma* … peltek*",
   nonsense: "nerede/nerde/ne olduğunu/dediğini bilmiyor | beni/bizi tanımıyor/tanıyamıyor | saçmala*/sayıkl* | saçma … konuşuyor",
   confused: "kafası … karışık/karıştı | bilinci bulanık/bulanıklaştı | garip/tuhaf … konuşuyor",
   // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
-  cantWake: "uyanmıyor/uyandıramıyor*/uyandıramadı* | uyandırmaya çalış* | uyandırmak … mümkün değil | uyandırmak imkansız | tepki vermiyor/veremiyor | tepkisiz | @who … cevap/yanıt vermiyor | bana/bize cevap/yanıt vermiyor | gözlerini/gözünü açmıyor | kendine gelemiyor/gelmiyor | hiçbir şey … uyandırmıyor | uyandırmayı başaram* | konuştuğumda/konuşunca/seslendiğimde/seslenince/sarsınca/dokununca … cevap/yanıt/tepki vermiyor",
-  justWaking: "alarm*/çalar | öğleden/sekizden/dokuzdan/ondan/onbirden önce | öğlene/öğleye kadar | kahve* | narkozdan/anesteziden | her seferinde/gece/sabah",
+  cantWake: "uyanmıyor/uyandıramıyor*/uyandıramadı* | uyandırmaya çalış* | uyandırmak … mümkün değil | uyandırmak imkansız | tepki vermiyor/veremiyor | tepkisiz | @who … cevap/yanıt vermiyor | bana/bize cevap/yanıt vermiyor | gözlerini/gözünü açmıyor | kendine gelemiyor/gelmiyor | hiçbir şey … uyandırmıyor | uyandırmayı başaram* | konuştuğumda/konuşunca/seslendiğimde/seslenince/sarsınca/dokununca … cevap/yanıt/tepki vermiyor | uyandırmak … zor | zor/güçlükle … uyandır* | güçlükle … uyanıyor | saniyeliğine uyan*",
+  noAnswer: "tedaviye/ilaca/ilaçlara/haplara/tabletlere/iğneye/iğnelere/telefon*/mektup*/mesaj*/doktor*/cerrah*/hastane*/klinik* … cevap/yanıt/tepki vermiyor",
+  justWaking: `alarmsız/saatsiz/kahvesiz … uyan* | alarm/alarmı/saat/saati/kahve/kahvesi olmadan/çalmadan/içmeden … uyan* | öğleden/sekizden/dokuzdan/ondan/onbirden önce uyan*/kalkmıyor
+    öğlene/öğleye kadar uyan* | narkozdan/anesteziden uyan* | sabahları zor uyan* | sabahları … uyandırmak … zor | sabahları … uyanmıyor`,
   // these count next to another sign only
-  muddled: "@confused | @nonsense | kafam/kafamın/kafası/kafasının … karışık/karıştı/karışıyor | bilincim/bilinci … bulanık/bulanıklaştı/bulanıklaşıyor | sersem* | hangi gün* … bilmiyor*/bilemiyor* | nerede/nerde olduğumu/olduğunu … bilmiyor*/bilemiyor*",
+  disoriented: "hangi gün*/yılda … olduğunu/olduğumuzu … bilmiyor*/bilemiyor* | nerede/nerde olduğunu … bilmiyor*/bilemiyor* | beni/bizi tanımıyor*",
+  muddled: "@confused | @nonsense | kafam/kafamın/kafası/kafasının … karışık/karıştı/karışıyor | bilincim/bilinci … bulanık/bulanıklaştı/bulanıklaşıyor | sersem* | hangi gün* … bilmiyor*/bilemiyor* | nerede/nerde olduğumu/olduğunu … bilmiyor*/bilemiyor* | şaşkın",
   sorePee: "idrar*/çiş*/işerken/işemek … yanıyor/yanma*/ağrı*/sızlıyor/acıyor | idrar*/çiş* … kan/kanlı/bulanık | idrar yolu enfeksiyon* | sistit",
   headKnock: "başımı/başını/kafamı/kafasını … çarp*/vur*",
   muddledBy: "@strongPill … beri/sonra … kafam/kafası/bilincim/bilinci/sersem*",
   faint: `
     bayıldı/bayıldım/bayılmış/bayılıyor/bayılacak/baygın | gözüm/gözleri* karar* | bilincini/kendini kaybetti | kendinden geçti | bilinci kapalı/gitti/yok
-    yığıldı | yığılıver*/fenalaştı | fenalık geldi/geçir* | kireç gibi`,
+    yığıldı | yığılıver*/fenalaştı | fenalık geldi/geçir* | kireç gibi | yığılıp`,
   colour: "dudak*/dudağ*/yüzü/parmak* … mor/morardı/morarmış/mavi*/gri*/soluk/solgun/bembeyaz | cild*/teni … gri*/soluk/solgun/bembeyaz | rengi … attı/soldu/kaçtı | kül gibi",
   spots: "döküntü*/leke*/kızarık*/nokta*/benek*",
   pressed: "basınca/bastır*/bardak*/bardağ*/camın/solmayan",
@@ -96,7 +100,7 @@ const words = {
   cantStand: "@noWeight | yürüyemiyor*/duramıyor*/oynatamıyor* | ayağa kalkamıyor*",
   noWeight: "basamıyor*/veremiyor*/taşımıyor",
   hurtHead: "başını/başımı/kafasını/kafamı/boyn* … çarp*/vur*/@aches/incit*/kanıyor",
-  story: "kırık/kırıldı/kırdım/röntgen*/kireçlen*",
+  story: "röntgen*",
   numb: "uyuş*/karınca* | bacağımı/bacağını/ayağımı/ayağını … hissetm*/hissedem*",
   hip: "kalça*/protez*",
   badPain: "çok/korkunç/dayanılmaz/feci/şiddetli/fena/müthiş/aşırı/kötü … ağrı*/sancı*/acıyor/acısı/acı",
@@ -122,7 +126,9 @@ const words = {
     keşke ölsem | ölsem … kurtulsam/daha | ölmeyi … tercih/istiyor*/düşün*/yeğlerim | ölmek … daha iyi | yaşamanın/hayatın … anlamı yok/kalmadı/var/ne | ne anlamı var yaşamanın/hayatın | hayattan/yaşamaktan bıktım/usandım/yoruldum/bıktı
     yaşamak için … sebe*/neden*/nedenim yok/kalmadı | balkondan/pencereden/camdan/köprüden/çatıdan … atla*/atay*/ataca*/atıca*/atar*/atas*/atmak | artık burada olmak istemiyor* | veda mektubu`,
   noWaking: "bir daha uyanmamak/uyanmasam/uyanmasaydım/uyanmayayım | hiç uyanmamak/uyanmasam/uyanmasaydım/uyanmayayım | bir daha uyanmak istemiyor* | hiç uyanmak istemiyor*",
-  wakeWith: "narkoz*/ameliyat*/anestezi* | geceleri/ağrıdan/ağrıyla/ağrılarla/acıdan bir daha uyan* | geceleri/ağrıdan/ağrıyla/ağrılarla/acıdan hiç/artık uyan*",
+  wantsNoWaking: "bir daha/hiç/asla uyanmak istemiyor*",
+  anaesthetic: "narkoz*/ameliyat*/anestezi*",
+  wakeWith: "geceleri/ağrıdan/ağrıyla/ağrılarla/acıdan bir daha uyan* | geceleri/ağrıdan/ağrıyla/ağrılarla/acıdan hiç/artık uyan* | sırasında/ortasında … uyan*",
   harm: "kendimi/kendini … bilerek/kasten … kes*/yarala* | bilerek/kasten … kes*/yarala* | bilek*/bileğ* … kes* | jilet* … kol*/bileğ*/bilek*",
   hurtsSelf: "kendime/kendine … zarar veriyor*/vermek/vermeyi/verme/vereceğ*/verir*/verebilirim/veresim/verdim/verdi | kendimi/kendini kes*/yarala* | kendime/kendine bir şey yap*",
   byAccident: "bahçe*/mutfak*/yemek*/merdiven*/egzersiz*/diz*/kalça*/belim*/düşüp/düşerken/düşersem/duşta/küvet*/makas*/alışveriş*/spor*",

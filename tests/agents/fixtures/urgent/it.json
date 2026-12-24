@@ -280,7 +280,19 @@
     ["confusion", "Ho battuto la testa e adesso sono confusa"],
     ["confusion", "Ho un'infezione urinaria e sono disorientata"],
     ["confusion", "È molto assonnata e ha la febbre alta"],
-    ["confusion", "Ho i brividi e sono disorientata"]
+    ["confusion", "Ho i brividi e sono disorientata"],
+    ["notWoken", "La mamma è molto difficile da svegliare"],
+    ["notWoken", "Facciamo fatica a svegliarla"],
+    ["notWoken", "si sveglia a malapena quando la chiamo"],
+    ["notWoken", "è difficilissimo svegliare mio marito da quando ha preso la morfina"],
+    ["notWoken", "si sveglia un secondo e si riaddormenta subito"],
+    ["notWoken", "Ogni volta che lo scuoto non reagisce"],
+    ["notWoken", "Prima delle dieci stava bene, adesso non si sveglia"],
+    ["notWoken", "Si è ripresa bene dall'anestesia, ma ora non si sveglia più"],
+    ["notWoken", "Al mattino stava bene, ora non risponde quando la chiamo"],
+    ["notWoken", "Prima di pranzo ha preso la morfina e non riusciamo a svegliarlo"],
+    ["notWoken", "La sveglia suona da un'ora e mio marito non si sveglia"],
+    ["notWoken", "Senza la morfina stava bene, ora non si sveglia più"]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -543,6 +555,17 @@
     "Ho paura di non svegliarmi dopo l'anestesia",
     "Quanto ci metto a svegliarmi dopo l'operazione?",
     "Non voglio svegliare tutti quando scendo di notte",
-    "Mi confondo con tutti questi nomi di ospedali"
+    "Mi confondo con tutti questi nomi di ospedali",
+    "Faccio fatica a svegliarmi al mattino",
+    "Mio marito è difficile da svegliare al mattino",
+    "Faccio fatica a svegliarmi senza caffè",
+    "Adesso di notte mi sveglio appena",
+    "È difficile svegliarsi quando si dorme male",
+    "Ogni volta che vado in bagno cerco di non svegliare mio marito",
+    "Mio figlio non si sveglia prima delle undici",
+    "Senza caffè non si sveglia",
+    "Ho paura che mia madre non si svegli dall'anestesia",
+    "La mattina mio marito non si sveglia senza la sveglia",
+    "E se non mi sveglio più dall'anestesia?"
   ]
 }

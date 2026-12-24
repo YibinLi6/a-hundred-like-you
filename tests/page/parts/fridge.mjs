@@ -281,6 +281,25 @@ export function fridge(world) {
     assert.deepEqual(settledAt, await where(), "a line settles where it stands when nothing moves");
   });
 
+  // Once the others filled the page. Then the last one came, and a line went away that somebody had begun to read.
+  test("whoever comes late finds a place, and no line goes off the paper for it", async (t) => {
+    await Promise.all([CLOCK.origin, world.sites.origins.evidence].map(async (origin) => {
+      const { page } = await open(t, { still: false, kept: FULL(), before: (page) => page.context().route((url) => url.origin === origin, async (route) => {
+        await new Promise((done) => { setTimeout(done, 600); }); // for each of its files
+        await route.fallback();
+      }) });
+      await doing(page, "Ask three websites").waitFor();
+      await page.evaluate(() => {
+        globalThis.came = new Set();
+        new MutationObserver(() => { for (const line of document.querySelectorAll(".fridge-door li:not(.blank) > p")) came.add(line.textContent); }).observe(document.querySelector(".fridge-door"), { childList: true, characterData: true, subtree: true });
+      });
+      await doing(page, "Ask three websites").click();
+      await settled(page);
+      assert.deepEqual((await page.evaluate(() => [...came])).toSorted(), (await linesOnPaper(page)).toSorted(), `${origin} is late`);
+      assert.equal(await page.locator(".fridge-door li:not(.blank)").count(), 10);
+    }));
+  });
+
   test("by ear: every row is a heading with a list, and a sentence says when the lines have come", async (t) => {
     const { page } = await open(t, { before: listen });
     await doing(page, "Ask three websites").focus();

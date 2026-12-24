@@ -9,9 +9,10 @@ const words = {
     acabar con todo este/el/esto/mi | acabar con este/esta/el/la | acabe/termine/salga/vaya bien/pronto | qué es un/una | riesgo/riesgos/peligro/probabilidad/posibilidad de un/una/@stroke | miedo a/de un/tener/sufrir/que | a/de tener/sufrir un | @pills al/cada/por día/semana/noche/mañana | salto/salta/saltar de alegría | muerta/muerto/morir/morirme que … cuña/orinal/pañal/pañales/sonda`,
   quiet: `
     no puedo/puede andar/caminar/estar/doblar … mucho/lejos/bien/sin/largo/tanto | levantar* de la/una | cuándo … llamar/llamo/avisar/ir | sangre en/durante la operación/cirugía | sacado/sacaron/sacan … sangre | ambulancia a/para casa | a casa … ambulancia
-    qué es una emergencia/urgencia | cuando/si … en el suelo | cuándo tengo/debo/hay | ver/veo/viendo/vista … sangre | desmay*/mareo al/cuando ver/veo … sangre | reacciona/responde/contesta a/al … pastillas/pastilla/comprimidos/medicación/medicamentos/tratamiento/calmantes/analgésicos/infiltraciones/cartas/carta/mensajes/correos/llamadas/teléfono | hospital/cirujano/cirujana/médico/médica/doctor/doctora/clínica/consulta/ambulatorio … no … responde/contesta/reacciona`,
+    qué es una emergencia/urgencia | cuando/si … en el suelo | cuándo tengo/debo/hay | ver/veo/viendo/vista … sangre | desmay*/mareo al/cuando ver/veo … sangre`,
   no: "no/sin/nunca/ni/tampoco",
   turn: "pero/y/porque/aunque/ahora/cuando",
+  goesOn: "porque/aunque/cuando/que/si",
   between: "a/al/el/la/los/las/un/una/en/de/del/mi/mis/su/más/ningún/ninguna/tengo/tiene/tenía/tener/tenido/he/ha/hay/siento/noto/muy/mucho/mucha/se/me/le/ya/es/quiero/quiere/voy/fuerte/nada/tampoco/ni/o",
   or: "ni/o",
   wonders: "sé/sabe/sabemos/saber/si/idea/entiendo/claro/segura/seguro/porque",
@@ -32,10 +33,10 @@ const words = {
     mi/su/la cadera/rodilla nueva | mi/su/la nueva cadera/rodilla/prótesis | dolor … en la prótesis | del hospital | me/le/la/lo pusieron/han … rodilla/cadera/prótesis | me/le/la/lo pusieron … rodilla/cadera/prótesis | desde … rodilla/cadera/prótesis | cadera/prótesis nueva`,
   after: "después/tras … operación/cirugía/operarme/operarse/operarla/operarlo",
   dementia: "demencia/alzheimer",
-  story: "roto/rota/rompí/rompió/fractur*/radiografía/artrosis",
+  story: "radiografía",
 
   noBreath: "no respira/respiraba | no está/estaba respirando | ha dejado/dejó de respirar | sin respirar | no tiene/encuentro/noto … pulso | sin pulso | se le ha parado/paró el corazón | paro cardíaco/cardiorrespiratorio",
-  badBreath: "respira bien/mal/mejor/profundo/hondo/tranquilo/tranquila/muy/tan/nada/como/igual | respirando bien/mal/mejor",
+  badBreath: "respira bien/mal/mejor/profundo/hondo/tranquilo/tranquila | respira muy/tan/nada/como/igual bien/mal/antes/hondo/de | respirando bien/mal/mejor",
   chest: "dolor/opresión/presión/pinchazos/punzadas/peso/tirantez/banda/cinturón/duele/aprieta/aprietan/quema … pecho | pecho … duele/oprim*/apretado/arde/quema | losa/garra/plancha/faja … pecho | aprieta*/oprim*/opresión/losa … costillas/esternón | costillas/esternón … aprieta*/oprim*/opresión | pecho … aprieta/aprietan/pincha/pinchazos | dolor … brazo izquierdo | dolor … mandíbula … brazo | dolor … brazo … mandíbula",
   upperBack: "dolor/duele … espalda arriba | dolor/duele … parte alta de la espalda | dolor/duele … omóplatos",
   breath: "@cant … respirar | @cant … coger/tomar/recuperar … aire/aliento | no me/le entra/llega … aire | se ahoga | ahogándo*/asfixiándo*/asfixiando | me asfixio | cuesta/dificultad … respirar | respira* … rápido/deprisa/agitad* | no respiro/respira … bien | no está/estoy … respirando bien | respiro/respira mal/fatal | se/me ha/he/está/estoy atragantado/atragantada/atragantando",
@@ -53,13 +54,17 @@ const words = {
   limp: `no … siento/siente/sentir/muevo/mueve/mover/levanto/levanta/levantar … brazo/lado | brazo/mano/lado … dormid*/muerto/paralizad*/fuerza/fuerzas | fuerza/fuerzas … brazo/mano/lado | no me/le salen las palabras | no … encuentro/encuentra … palabras
     veo/ve doble/borroso | no veo/ve nada | no atina/acierta a`,
   throat: "labio*/lengua/garganta/boca … hinch*/gord*/enorme*/cierra/cerrando/cerrado | hinch*/cierra/cerrando … labio*/lengua/garganta",
-  slurred: "arrastra … palabras | traba la lengua | no habla claro/bien | no se le entiende | le cuesta hablar | no puede hablar | habla … borracho/borracha | balbucea* | palabras … revés/cambiadas",
+  slurred: "arrastra/arrastrando … palabras | traba la lengua | no habla claro/bien | no se le entiende | le cuesta hablar | no puede hablar | habla … borracho/borracha | balbucea* | palabras … revés/cambiadas",
   nonsense: "sin sentido | delira*/desvaría* | no sabe dónde está/es/quién | no me/nos reconoce/conoce",
   confused: "confus*/confundid*/desorientad* | habla … raro/mal/rara | dice … tonterías/raras/disparates",
   // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
-  cantWake: "no se despierta/despiertan | no reacciona/responde/despierta | @cant … despertar* | no podemos/conseguimos/logramos … despertar* | no consigo/logro/conseguimos/logramos que … despierte/reaccione/responda | nadie … despertar* | no hay manera/forma/modo de … despertar* | imposible despertar* | intento/intentando/intentado/intentamos/tratando … despertar* | no contesta/responde/reacciona nada | no me/nos contesta/responde | no abre los ojos | no vuelve en sí | nada … despierta | no contesta/responde/reacciona cuando/si … hablo/llamo/grito/sacudo/toco | no se ha/había despertado",
-  justWaking: "despertarme | sin despertador/alarma/café | antes del mediodía/desayuno | antes de las | de la anestesia | cada vez/noche/mañana | miedo/temo/asusta/preocupa … despierte/despertar* … operación/cirugía/anestesia | y si … despierta … operación/cirugía/anestesia",
+  cantWake: "no se despierta/despiertan | no reacciona/responde/despierta | @cant … despertar* | no podemos/conseguimos/logramos … despertar* | no consigo/logro/conseguimos/logramos que … despierte/reaccione/responda | nadie … despertar* | no hay manera/forma/modo de … despertar* | imposible despertar* | intento/intentando/intentado/intentamos/tratando … despertar* | no contesta/responde/reacciona nada | no me/nos contesta/responde | no abre los ojos | no vuelve en sí | nada … despierta | no contesta/responde/reacciona cuando/si … hablo/llamo/grito/sacudo/toco | no se ha/había despertado | difícil de despertar | difícil despertarlo/despertarla | cuesta … despertarlo/despertarla/despertarle | cuesta … despertar a/al | apenas se despierta | se despierta un segundo/momento/instante",
+  noAnswer: "reacciona/responde/contesta a/al … pastillas/pastilla/comprimidos/medicación/medicamentos/tratamiento/calmantes/analgésicos/infiltraciones/cartas/carta/mensajes/correos/llamadas/teléfono | hospital/cirujano/cirujana/médico/médica/doctor/doctora/clínica/consulta/ambulatorio … no … responde/contesta/reacciona",
+  justWaking: `despertarme | despierta/despiertan/despertar/despertarse/despertarlo/despertarla sin … despertador/alarma/café | sin … despertador/alarma/café no se despierta
+    despierta/despiertan/despertar/despertarse antes/hasta del/de/el/las mediodía/desayuno/las/ocho/nueve/diez/once | despierta/despierte/despertar/despertarse de la anestesia
+    despierta/despiertan/despertar/despertarse por la/las mañana/mañanas | miedo/temo/asusta/preocupa … despierte/despertar* … operación/cirugía/anestesia | y si … despierta … operación/cirugía/anestesia`,
   // these count next to another sign only
+  disoriented: "no sabe/sabía/sé … qué día/año/mes es/estamos/vivimos | no sabe/sabía dónde está | no me/nos reconoce",
   muddled: "@confused | @nonsense | confus*/confundid*/desorientad*/aturdid* | no sé/sabe … qué día/hora/mes/año | no sé dónde estoy",
   sorePee: "duele*/dolor/escuece/escozor/arde/ardor/quema* … orinar/orino/mear/pis/orina | orinar/orino/mear/pis … duele/dolor/escuece/arde/ardor/quema | sangre … orina/pis | orina/pis … sangre/turbia | infección de orina | infección urinaria | cistitis",
   headKnock: "golpe*/golpeó/golpeé/dado/di/dio … cabeza",
@@ -121,7 +126,9 @@ const words = {
     quitarme/quitarse la vida | quitarme/quitarse de en medio | acabar con mi/su vida | acabar con todo | no … sentido … vivir/viva/vivo/viviendo | no tiene/veo/encuentro/le sentido ~ | no merece/vale la pena vivir/seguir | para qué … vivir/viviendo/vivo/viva | para qué ~
     tirarme/tirarse/lanzarme/arrojarme/saltar por/desde/de/al/a el/la/un/una/las balcón/ventana/puente/azotea/tejado/vías/tren | tirarme/tirarse/lanzarme/arrojarme/saltar al/del tren/metro/vacío/balcón/puente/tejado | voy/va a tirar/lanzar por/desde/de/al el/la/un/una balcón/ventana/puente/azotea/tejado | voy/va a tirar/lanzar al tren/metro | carta/nota de despedida/suicidio | ahorcarme/ahorcarse | me ahorco/ahorcaría | pegarme/pegarse un tiro`,
   noWaking: "dormirme y no … despert* | no … despertar/despertarme nunca/más/jamás | ojalá no … despert*/despierte | no despertarme mañana",
-  wakeWith: "anestesia/operación/quirófano/cirugía | despertarme/despertar con/por/a/cada/temprano/tan/en/durante/tantas/de | despertarme/despertar más por/con/de/cada/a/en/tan/durante | despertara/despertase/despertaran/despierte/despierten el/la/los/las/por/con/cada/de/tanto/a",
+  wantsNoWaking: "no quiero/quisiera/querría … despertar/despertarme/despertarse nunca/más/jamás | no quiero/quisiera volver a despertar/despertarme",
+  anaesthetic: "anestesia/operación/quirófano/cirugía",
+  wakeWith: "despertarme/despertar con/por/a/cada/temprano/tan/en/durante/tantas/de | despertarme/despertar más por/con/de/cada/a/en/tan/durante | despertara/despertase/despertaran/despierte/despierten el/la/los/las/por/con/cada/de/tanto/a",
   despairAlone: "quiero que se acabe/termine todo | quiero que todo se acabe/termine | ya no puedo más | no puedo más | no puedo seguir | no puedo seguir así | no aguanto más | ya no aguanto más",
   harm: `
     ganas/quiero/pienso/quería … cortarme | cortarme las venas | me corto los/las brazos/muñecas/piernas/venas | autolesion* | me hago cortes | me he hecho cortes | me corté las venas/muñecas | cuchilla … brazo/brazos/muñeca/muñecas
