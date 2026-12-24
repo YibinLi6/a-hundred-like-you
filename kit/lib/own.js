@@ -16,7 +16,7 @@ import { binsOf, layoutOf, levelsOf } from "./layout.js";
 import { PlainError } from "./plain-error.js";
 
 /** The number of people is rounded to the nearest five. */
-const ROUNDED_TO = 5;
+const ROUNDED_TO = 5, ROUNDING = Math.floor(ROUNDED_TO / 2);
 /** A figure that the noise can move by more than this many of a hundred helps nobody. */
 export const MOST_OFF = 20;
 
@@ -132,11 +132,19 @@ export function checkFigures({ noise = 0, figures, heldBack = {} }, agreed = 0) 
  */
 export function peopleBehind(figures, questionId, noise = 0) {
   if (figures === null) return { least: 0, most: Infinity };
-  const rounding = Math.floor(ROUNDED_TO / 2);
-  if (!Object.hasOwn(figures, questionId)) return { least: 0, most: Math.max(FEWEST_PEOPLE - 1, Math.ceil((196 * noise) / MOST_OFF) + rounding) };
+  if (!Object.hasOwn(figures, questionId)) return { least: 0, most: mostWithout(noise) };
   const { people } = figures[questionId];
-  return { least: people - rounding, most: people + rounding };
+  return { least: people - ROUNDING, most: people + ROUNDING };
 }
+
+/** So many people can be behind a missing figure, as they look once they are blurred. */
+const mostWithout = (noise) => Math.max(FEWEST_PEOPLE - 1, Math.ceil((196 * noise) / MOST_OFF) + ROUNDING);
+
+/**
+ * Where a desk gives figures, but not for a question, fewer people than this answered it: 30 without noise. With noise it
+ * takes more to give one, and a group can be larger than it looks.
+ */
+export const fewerThan = (noise = 0) => (noise === 0 ? FEWEST_PEOPLE : Math.ceil((mostWithout(noise) + 5 * noise) / 10) * 10);
 
 /**
  * How far the noise can move what the desks' own figures say together from the total of the region. The first part is

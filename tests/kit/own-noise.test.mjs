@@ -121,7 +121,7 @@ test("somebody who knows everybody else's answers gets no further than the READM
 });
 
 test("the average of many blurred figures is the right one, and 95 of 100 lie within their give or take", async () => {
-  for (const [can, people] of [[45, 100], [120, 300], [60, 400]]) {
+  for (const [can, people] of [[90, 200], [120, 300], [60, 400]]) {
     const all = [];
     for (let edition = 0; edition < 3000; edition += 1) all.push(await says([can, people - can], await ownNoise(10, secretOf(edition), EDITION, "walk"), 10));
     const share = (100 * can) / people, mean = (of) => sum(all.map(of)) / all.length;
