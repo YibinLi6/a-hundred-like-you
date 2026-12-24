@@ -49,6 +49,8 @@ const overlap = (one, other) => {
   return a !== "" && b !== "" && (a.includes(b) || b.includes(a));
 };
 
+const namesOf = ({ leftOut }) => leftOut.map(({ name }) => name);
+
 // A picture that somebody tapped for one joint says nothing about the other when nobody was asked about it there.
 const hasWords = ({ quote, question }) => Boolean(quote || question);
 
@@ -412,15 +414,16 @@ export class Visit extends Emitter {
    * Counts the people like the visitor for one question. Returns the Answer of
    * shared/count, or { missing: [names] } while taps are open. The count for everyone
    * (group "everyone") needs no taps. Without a group it shows the one the visitor chose
-   * last, or "like_me". onRegion hears from each region as it answers.
+   * last, or "like_me". onRegion hears from each region as it answers. `again` asks the
+   * regions once more that did not. Without it nobody waits for them a second time.
    */
-  async answer(questionId, { onRegion, group = null } = {}) {
+  async answer(questionId, { onRegion, group = null, again = false } = {}) {
     const question = this.questions.get(questionId);
     if (!question) throw new RangeError(`There is no question ${questionId}.`);
     const missing = this.toAsk(questionId).map((ask) => ask.name);
     if (missing.length && group !== "everyone") return { missing };
     if (!this.count) throw new Error("The desks' tables are not open yet. Please wait a moment and try again.");
-    await this.count.table(questionId, { onRegion });
+    await this.count.table(questionId, { onRegion, again });
     const answer = this.count.answer(questionId, this.#aboutMe(question));
     const choice = this.#choices.get(questionId);
     const step = answer.steps[choice?.step] ? choice.step : answer.chosen;
@@ -586,18 +589,18 @@ export class Visit extends Emitter {
 
   /** Counts everybody's answers to some questions, for the references [everyone:...]. Returns whether all could be counted. */
   async countEveryone(ids) {
-    return (await Promise.all(ids.map((id) => this.#everyone(id)))).every(Boolean);
+    return (await Promise.all(ids.map((id) => this.#everyone(id, { again: true })))).every(Boolean);
   }
 
-  // What lacks a region has to do for now. The next time that region is asked again.
-  async #everyone(questionId) {
+  // What lacks a region has to do for now, and with `again` that region is asked once more.
+  async #everyone(questionId, { again = false } = {}) {
     const known = this.#everyones.get(questionId) ?? null;
-    if (known && !known.leftOut.length) return known;
+    if (known && !(again && known.leftOut.length)) return known;
     try {
-      await this.count.table(questionId);
+      await this.count.table(questionId, { again });
       const { everyone, regions } = this.count.answer(questionId);
       if (!everyone.people) return known;
-      const all = { ...everyone, leftOut: regions.leftOut.map(({ name }) => name) };
+      const all = { ...everyone, leftOut: namesOf(regions) };
       this.#everyones.set(questionId, all);
       return all;
     } catch {
@@ -605,9 +608,10 @@ export class Visit extends Emitter {
     }
   }
 
-  /** The names of the regions that are not in everybody's figures for some questions, as countEveryone counted them. */
+  /** The names of the regions that are not in everybody's figures for some questions, as numbers() has them. */
   leftOutOf(ids) {
-    return [...new Set(ids.flatMap((id) => this.#everyones.get(id)?.leftOut ?? []))];
+    const inAnswer = (id) => { const answer = this.#answers.get(id)?.answer; return answer?.everyone.people && namesOf(answer.regions); };
+    return [...new Set(ids.flatMap((id) => inAnswer(id) || this.#everyones.get(id)?.leftOut || []))];
   }
 
   /** Every card and figure the page can show, for the guard. */

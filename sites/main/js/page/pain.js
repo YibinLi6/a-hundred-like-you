@@ -32,7 +32,7 @@ export function painLine(page) {
   /** The tables for pain are asked for once the answer itself is there, and come while the visitor reads it. */
   async function load(id) {
     tables.set(id, false);
-    await visit.count.table(id);
+    await visit.count.table(id, { again: false });
     tables.set(id, true);
     const { question, view } = page.places.now;
     if (question && !view) draw(visit.questions.get(question));
@@ -131,7 +131,7 @@ export function pain(page) {
       // Mostly they came while the visitor read the answer. Then the title is there before it gets the focus.
       if (tables.get(about.id)) draw();
       else title.wait(visit.count.regions.reduce((all, { desks }) => all + desks, 0));
-      await visit.count.table(about.id, { onRegion: (region) => page.heardFrom(region) });
+      await visit.count.table(about.id, { onRegion: (region) => page.heardFrom(region), again: false });
       if (mine === run && !section.hidden) draw();
     },
     leave() {

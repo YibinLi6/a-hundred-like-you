@@ -94,6 +94,20 @@ test("a sheet that an AI wrote for the other joint is not taken", async () => {
   assert.equal((await tools.write_sheet({ ...written, questions: [{ source: "g1", ask: "Which kind of new hip makes stairs easier for me?" }] })).ok, true);
 });
 
+test("what they tap doesn't wait for a region that hangs, and only \"Ask them again\" does", async () => {
+  const { visit, count } = await openVisit(), asked = [];
+  visit.add("knee-stairs");
+  tapAll(visit);
+  const { table } = count;
+  count.table = async (id, options = {}) => { asked.push([id, options.again ?? true]); return table.call(count, id, options); };
+  await visit.answer("knee-stairs");
+  await visit.answer("knee-stairs", { again: true });
+  visit.setHospital("RRF");
+  await visit.showHospital("RRF:knee-stairs");
+  await visit.countEveryone(["knee-better"]);
+  assert.deepEqual(asked, [["knee-stairs", false], ["knee-stairs", true], ["knee-stairs", false], ["knee-better", true]]);
+});
+
 test("a region that is late when the guide tells a figure is named, and asked again the next time", async () => {
   const { visit, count } = await openVisit({ words: ["I want to climb the stairs with my new knee."] }), { answer, own } = count, english = sentencesIn("en");
   visit.matchWords();
