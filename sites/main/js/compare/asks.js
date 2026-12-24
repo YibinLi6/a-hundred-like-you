@@ -8,8 +8,8 @@
 //
 //   opens, asksInside         how a sentence begins that asks something, with or without a question mark, or what it holds
 //   others                    words of another question, which some desk can answer. Then nobody is compared
-//   why, whyAlone             they ask for the reason. A line that ends in Alone counts when it is all there is, but for
-//                             fillers. Next to "Why?" there may be a short remark, or one that is aboutIt
+//   why, whyAlone             they ask for the reason, or whether they are to blame. A line that ends in Alone counts when it
+//                             is all there is, but for fillers. Next to "Why?" there may be a short remark, or one that is aboutIt
 //   few                       the figure seems low to them
 //   compare                   they want both figures side by side
 //   hopeless, hopelessAlone   they have lost hope, unless one of notHopeless stands there, too
@@ -155,10 +155,16 @@ function readIn(language, words) {
     return { ...found, ending: found.by === UNASKED ? null : said.has("because") ? "noCause" : said.has("whatIf") ? "noPromise" : null, before: before && has(before) ? { stick: "noStick", illness: "howManyIllnesses", tooOld: "choice" }[before] : null };
   }
 
-  const isPlain = all.some((said) => said.has("compare"));
-  const isRemark = (said) => said.length <= REMARK || said.has("aboutIt"), isAlone = all.some((said) => said.isAll("whyAlone") && all.every((other) => other === said || isRemark(other)));
+  const isPlain = all.some((said) => said.has("compare") && !said.has("why"));
   if (isPlain) return { by: "why", isPlain };
-  return isAlone || all.some((said) => said.has("why")) ? { by: "why", few: all.some((said) => said.has("few")) } : null;
+  const few = all.some((said) => said.has("few")), isRemark = (said) => said.length <= REMARK || said.has("aboutIt");
+  if (all.some((said) => said.has("why"))) return { by: "why", few };
+  const clauses = all.flatMap(({ text }) => inClauses(text).split(" / ")).map((text) => new Said(text, language)); // "Only 12, why?"
+  for (const parts of [all, clauses]) {
+    const said = parts.find((one) => one.isAll("whyAlone")), others = parts.filter((one) => one !== said);
+    if (said && others.every(isRemark)) return { by: "why", few, nextTo: others.map(({ text }) => text).join(". ") };
+  }
+  return null;
 }
 
 const patterns = new Map();
@@ -178,6 +184,7 @@ function withoutGoals(language, words) {
  *   match    all of it, when they name several things: { sex: "woman", disability: "yes" }
  *   ending, before   sentences that belong to their way of asking (languages/): that nobody knows a cause, or that nobody was asked about a stick
  *   few      they say that the figure is low
+ *   nextTo   what else they say next to a mere "Why?", and that can be about something else: "It's swollen. Why?"
  *   isPlain  they only want both figures side by side
  *   hope     they have lost hope, so they hear how many could, and nothing is compared
  *   about    the words without those that only sound like a goal: in "Do men do better?" nobody asks who felt much better.

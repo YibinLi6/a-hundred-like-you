@@ -10,7 +10,7 @@ import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
 import { AskedBack, settled } from "./asked-back.js";
 import { hospitalHint, hospitalMeant, requestForHospital } from "./hospital-desk.js";
-import { learnLife } from "./life.js";
+import { getReady, learnLife } from "./life.js";
 import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
@@ -259,6 +259,7 @@ export class VisitAgents extends Agents {
   async #learn(words) {
     const visit = this.#visit, { finder } = visit;
     await Promise.all([learn(finder.language), finder.learn(words), learnLife(finder, words)]);
+    await getReady(finder);
     visit.lookAgain(words); // before a figure is looked for: it can depend on the joint
     await prepareFigure(visit, this.#named);
     this.#whichAi = finder.asksAboutThePage(questionBesides(visit) || words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
