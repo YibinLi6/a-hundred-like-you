@@ -41,7 +41,8 @@ const MORE = {
   again: ["another replacement", "operated on again", "operation again"],
 };
 
-// How people say it when they use none of these words.
+// How people tell it when they use none of these words. It counts only in what visitors say of themselves: they see
+// what was heard, and take it off with a tap. Nobody sees what a request from another website was taken for.
 const PLACES = "(?:road|street|lane|block|park|lake|village|prom|promenade|pier|beach|bank|hill|hills|fields?|corridor|path|track|drive|mall|corner|mailbox|letterbox|post office|bus stop|gate|front|town|allotment)";
 const OTHERWISE = {
   kneel: /\b(?:namaz|salah|sajda\w*|sujood|sujud|prostrat(?:e my|e him|e her|ing|ion)\w*|genuflect\w*|all fours|weed (?:my|the|our|his|her)|(?:down|up|off) (?:\w+ ){0,3}(?:carpet|rug|mat|lawn|grass)|(?:the|my|our|do|doing) weeds|tiling|(?:lay|laying|fit|fitting) (?:\w+ )?(?:floors?|flooring|carpets?|tiles))\b|\b(?:sit|sitting|get|getting|down|play|playing|crawl\w*) (?:\w+ ){0,3}?on (?:the )?(?:floor|carpet|rug|mat|grass|lawn)\b|\b(?:get|getting|down|up|off) (?:\w+ ){0,3}ground\b|\bget(?:ting)? back up\b(?! (?:on|onto|into|the|there|to)\b)/,
@@ -58,14 +59,16 @@ const OTHERWISE = {
   stairs: /\b(?:kerbs?|curbs?|escalators?|banisters?|bannisters?|up to bed|(?:first|second|third|fourth|1st|2nd|3rd|4th|top) floor|(?:two|three|four|2|3|4) up|climb\w* (?:up )?to the|up and down with)\b/,
   socks: /\b(?:trousers|underwear|knickers|underpants|shoelaces?|slippers on|toe nails?|(?:reach|touch|see|get to|cut) my (?:feet|toes|nails)|dress (?:my|him|her)self)\b/,
   sudden: /\b(?:electric shocks?|twinges?|catches me|jabs?|jabbing|like (?:a )?lightning)\b/,
-  better: /\b(?:feel|feeling|be|being) (?:\w+ )?(?:normal|like (?:myself|me|my old self)|myself|my old self|human)\b|\bback to normal\b|\b(?:my|his|her) old self\b|\b(?:myself|himself|herself) again\b|^everything (?:really|i suppose|please|again)$/,
+  // The question compares with before. So "like myself" needs "again".
+  better: /\b(?:feel|feeling|be|being) (?:\w+ )?(?:normal|human)\b|\bback to normal\b|\b(?:my|his|her) old self\b|\b(?:like me|myself|himself|herself) again\b|^everything (?:really|i suppose|please|again)$/,
   result: /\bregret(?:s|ted|ting)?\b/,
   wound: /\b(?:stuff|fluid|pus|yellow|leak\w*|ooz\w*|weep\w*|bleed\w*) (?:\w+ ){0,4}(?:dressing|bandage|wound|scar|cut)\b|\b(?:dressing|bandage|wound|scar|cut) (?:\w+ ){0,3}(?:leak\w*|ooz\w*|weep\w*|smells?|open(?:ed)? up)\b/,
   again: /\bwill (?:it|they|this) last\b|\b(?:go|gone|going|goes|went|been) back in(?:to theatre)? (?:twice|again|to fix)\b|\btook it out\b|\b(?:redone|redoing)\b|\bwear(?:s|ing)? out\b|\bcome loose\b|\bloosen\w*\b|\bdone (?:twice|again)\b/,
 };
 
-// Words that count only in some company (only), or not in some (not). A weak word gives way
-// to any other match in the same clause: "walk round the garden" is about walking.
+// Words that count only in some company (only), or not in some (not). In what visitors say of themselves some need
+// more company (told). A weak word gives way to any other match in the same clause: "walk round the garden" is
+// about walking.
 const IN_CASE = /\b(?:im|den|dem|der|diesem|jedem|einem|jeden|keinen|diesen|einen|welchem) fall\b|\bfalls (?:ich|sie|er|es|man|wir|ihr|du|die|der|das|ein|eine|mein|meine|jemand|notig|etwas|nicht)\b/; // in German
 const GETTING_UP = { only: /\b(?:up|out of|off|from|rise|rising|stand|standing) (?:\w+ ){0,4}?(?:chairs?|armchair|settee|sofa|couch|recliner)\b|\bstuck in (?:\w+ )?(?:chair|armchair|settee|sofa|couch|recliner)\b|\b(?:chairs?|armchair|settee|sofa|couch|recliner) (?:\w+ ){0,2}?(?:up|without)\b|^(?:(?:my|the|a|his|her|low|own|out|of|from|that|this|any) ){0,3}(?:chairs?|armchair|settee|sofa)$/, not: /\b(?:lift|lifts|lifted|lifting|carry|hoist\w*|help|helps|pull|pulls|get|gets) (?:him|her|them|(?:my|our|his|her|the) \w+) (?:\w+ ){0,4}(?:chairs?|armchair|settee|sofa)/ };
 const COMPANY = {
@@ -120,7 +123,7 @@ const COMPANY = {
   reaction: { only: /allerg|drug|medicine|tablet|anaesthetic|anesthetic|to the/ },
   painkiller: { not: /allerg|react|sick/ },
   morphine: { only: /allerg|react|sick|side effect/ },
-  blood: { only: /\b(?:los\w+|loss|much|lots?|need\w*|given?|transfus\w*) (?:\w+ ){0,3}blood\b|blood (?:loss|transfusion|everywhere|coming|on|through)/ },
+  blood: { not: /blood (?:clot|pressure|test|sugar|thinner)/, told: /\b(?:los\w+|loss|much|lots?|need\w*|given?|transfus\w*) (?:\w+ ){0,3}blood\b|blood (?:loss|transfusion|everywhere|coming|on|through)/ },
   allergic: { not: /allergic to (?:the |my |his |her )?(?:dogs?|cats?|horses?|nuts?|peanuts?|pollen|grass|dust|feathers?|wasps?|bees?|shellfish|eggs?|milk|hospitals?|exercise)\b/ },
   bed: { weak: true, not: /(?:in|into|out of|beside|by|next to|over|under|from) (?:\w+ )?bed/ },
   sleep: { not: /\b(?:put|puts|putting) (?:\w+ ){0,2}to sleep\b/ },
@@ -261,7 +264,7 @@ export class Words {
       question.id,
       [
         ...[...new Set([...question.words, ...(MORE[suffixOf(question.id)] || [])])].map((word) => ({ word, find: phrase(word) })),
-        ...(OTHERWISE[suffixOf(question.id)] ? [{ word: null, find: OTHERWISE[suffixOf(question.id)] }] : []),
+        ...(OTHERWISE[suffixOf(question.id)] ? [{ word: null, find: OTHERWISE[suffixOf(question.id)], isTold: true }] : []),
       ],
     ]));
     // The question in the catalogue's own words: its name, and what people could do.
@@ -456,18 +459,19 @@ export class Words {
     return ABOUT_THE_PERSON.test(fold(text).text);
   }
 
-  /** How well a clause fits a question: "strong", "weak" or null. */
-  fit(id, clause, language = this.language) {
+  /** How well a clause fits a question: "strong", "weak" or null. `openly` is for what visitors say of themselves. */
+  fit(id, clause, language = this.language, { openly = false } = {}) {
     const folded = fold(clause).text;
     const other = (language ?? "en") === "en" ? null : OTHER_LANGUAGES[language] ?? {};
     const isElsewhere = PAINS.has(suffixOf(id)) && (other ? other.elsewhere : ELSEWHERE)?.test(folded) && !this.jointIn(clause);
     if (isElsewhere) return null;
     if (other) return other.goals?.[suffixOf(id)]?.test(folded) ? "strong" : null;
     let best = null;
-    for (const { word, find } of this.lists.get(id) || []) {
-      if (!find.test(folded)) continue;
+    for (const { word, find, isTold } of this.lists.get(id) || []) {
+      if ((isTold && !openly) || !find.test(folded)) continue;
       const rule = COMPANY[word];
       if (rule?.only && !rule.only.test(folded)) continue;
+      if (openly && rule?.told && !rule.told.test(folded)) continue;
       if (rule?.not && rule.not.test(folded)) continue;
       if (!rule?.weak) return "strong";
       best = "weak";
@@ -511,8 +515,8 @@ export class Words {
   }
 
   /** Every question of a joint that fits a clause. Strong matches push weak ones out. */
-  questionsIn(clause, joint, language = this.language) {
-    const fits = this.questions.filter((question) => question.joint === joint).map((question) => [question.id, this.fit(question.id, clause, language)]);
+  questionsIn(clause, joint, language = this.language, { openly = false } = {}) {
+    const fits = this.questions.filter((question) => question.joint === joint).map((question) => [question.id, this.fit(question.id, clause, language, { openly })]);
     const strong = fits.filter(([, fit]) => fit === "strong").map(([id]) => id);
     if (strong.length) return { ids: strong, strong: true };
     // A weak match is the first in catalogue order: goals come before worries.
@@ -522,7 +526,8 @@ export class Words {
   /**
    * Reads a text without AI.
    * Returns { goals: [{ question, quote, strong }], unasked: [{ quote, closest }] }.
-   * Quotes are stretches of the text. `openly` also takes a wish that no list has a word for.
+   * Quotes are stretches of the text. `openly` is for what visitors say of themselves. It takes a wish that no list has a
+   * word for, and leaves out what they only tell. For the words of anybody else, in doubt a sentence is about our field.
    */
   match(text, joint, language = this.language, { openly = true } = {}) {
     const goals = new Map();
@@ -535,12 +540,12 @@ export class Words {
       const quote = withoutOpening(clause).text;
       const plain = isEnglish ? withoutSlips(fold(clause.text).text) : clause.text;
       answers = (answers || /[.!?\n]\s*$/.test(text.slice(0, clause.start))) && isAnAnswer(plain);
-      const said = isEnglish ? withoutPassing(plain) : plain;
+      const said = openly && isEnglish ? withoutPassing(plain) : plain;
       const sentence = sentenceAround(text, clause), around = isEnglish ? withoutSlips(fold(sentence).text) : "";
       if (openly && isEnglish && !bad && KILLING.test(plain)) bad = { question: `${joint}-pain`, quote, strong: false };
       if (openly && isEnglish && !job && tellsOfAJob(plain, around, whole)) job = { question: work, quote, strong: false };
-      const isStory = isEnglish && !answers && !isQuestion(sentence) && isOnlyTold(said, around, whole);
-      const found = this.questionsIn(said, joint, language), { strong } = found;
+      const isStory = openly && isEnglish && !answers && !isQuestion(sentence) && isOnlyTold(said, around, whole);
+      const found = this.questionsIn(said, joint, language, { openly }), { strong } = found;
       const ids = isStory ? found.ids.filter((id) => !IN_A_STORY.has(suffixOf(id))) : found.ids;
       if (this.isAboutTheChoice(clause.text) && !strong) continue;
       const closest = (isStory ? null : this.neverAsked(said, joint, { weak: !strong })) ?? (openly && isEnglish && !ids.length ? this.#nearestToAWish(said, joint, answers) : null);

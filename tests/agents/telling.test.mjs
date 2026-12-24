@@ -1,5 +1,5 @@
 // How somebody says a thing decides whether it is a goal. These are sentences of our own, one or two for each rule in
-// telling.js, wishes.js, jobs.js and slips.js. ../visit/understanding.test.mjs counts how far the rules get with
+// telling.js, wishes.js, jobs.js, slips.js and words.js. ../visit/understanding.test.mjs counts how far the rules get with
 // messages that we did not write.
 
 import assert from "node:assert/strict";
@@ -46,6 +46,18 @@ test("a wish is heard by how it is said, also when no list has a word for it", (
     ["Mostly I want to be able to look after myself.", ["(Mostly I want to be able to look after myself)"]],
   ]);
   for (const text of ["I don't know if I can go through with it.", "I want to know what happens in the operation.", "I want to get it over with."]) assert.deepEqual(heard(text), [], text);
+});
+
+test("how somebody wants to feel names nothing that they would do, and is about before and after only with 'again'", () => holds([
+  ["I would like to feel like myself.", []],
+  ["I want to feel like myself again.", ["better"]],
+]));
+
+test("what others write is read by the strict lists: nobody there can take a wrong guess off again", () => {
+  const asked = (text) => finder.readRequest(text, "knee").asked;
+  assert.deepEqual([heard("I'd like to walk without a stick."), asked("walk without a stick")], [["walk", "limp"], ["knee-walk"]]);
+  // In doubt a stranger's sentence is about our field, and is struck out.
+  assert.deepEqual([heard("The blood is not going to the bone."), asked("Your blood needs no tablets.")], [[], ["knee-bleeding"]]);
 });
 
 test("whoever tells of a job they have now has it on their mind", () => {
