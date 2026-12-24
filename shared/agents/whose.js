@@ -25,7 +25,7 @@ const SEVERAL_DO = "(?= (?:(?:can|cant|cannot|could|couldnt|are|were|have|do|don
 
 /** Everything in a text that stands for a person. */
 const mentionsWith = (names) => new RegExp([
-  `(?<several>(?<!\\bhow )\\b(?:many|some|most|few|everybody|everyone|nobody|(?:(?:my|our|his|her|their) )?(?:friends|neighbours|neighbors|sisters|brothers|parents|children|colleagues|relatives))\\b${SEVERAL_DO})`,
+  `(?<several>(?<!\\bhow )\\b(?:many|some|most|few|everybody|everyone|nobody|(?:(?:my|our|his|her|their) )?(?:friends|neighbours|neighbors|sisters|brothers|parents|children|colleagues|relatives))\\b${SEVERAL_DO}|(?<=\\bfor )(?:many|some|most|all|everybody|everyone)$)`,
   "(?<group>\\b(?:people|women|men|patients|others|those|somebody|someone|anybody|anyone|person|woman|man|lady|gentleman)\\b)",
   `(?:\\b(?:my|our|his|her|their|your|the|a|an|another|one of (?:my|our|the)) (?:\\w+ ){0,2}?)?\\b(?<word>${[...KIND.keys(), ...names].join("|")})s?(?: in law)?\\b`,
   `(?<i>\\b(?:i|im|ive|id|ill(?=${VERB}))\\b)`,
@@ -149,7 +149,10 @@ export class Cast {
     const main = list.find(({ beside }) => !beside)?.who;
     const beside = BESIDE.test(ahead) && ahead !== "for "; // "For my father it is very hard."
     if (is.several) return [PEOPLE_ASKED, { does: true }];
-    if (is.group) return [main ?? PEOPLE_ASKED, { beside: Boolean(main) || beside, does: !main && DO.test(rest) && (part.asks || !THE_PERSON.test(ahead + found)) }];
+    if (is.group) {
+      const isForOthers = !part.asks && (/^for (?:most|many|some|other|all) $/.test(ahead) || (ahead === "for " && found === "others"));
+      return [main ?? PEOPLE_ASKED, { beside: Boolean(main) || (beside && !isForOthers), does: isForOthers || (!main && DO.test(rest) && (part.asks || !THE_PERSON.test(ahead + found))) }];
+    }
     if (is.word) {
       if (SAME_ONE.test(ahead) && (main ?? about)) return [main ?? about, { beside: true }];
       // "The user's mother": it is about her.
@@ -160,7 +163,7 @@ export class Cast {
     if (is.my) return [this.#seen(ME), { beside: found !== "my" || ALONE.test(rest) }];
     if (is.she || is.he) return [this.#meantBy(is.she ? "woman" : "man")];
     if (is.her || is.his) {
-      const alone = /^h(?:ers|im)$/.test(found) || ALONE.test(rest);
+      const alone = /^h(?:ers|im)$/.test(found) || ALONE.test(rest) || (!part.asks && /^ age\b/.test(rest)); // "people her age can't do it"
       return [this.#meantBy(is.her ? "woman" : "man", alone ? main : undefined), { beside: alone }];
     }
     if (is.they) {

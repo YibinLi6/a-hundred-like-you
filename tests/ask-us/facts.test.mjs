@@ -544,7 +544,7 @@ const NOT_CLEAR = [
 ];
 const NOT_ABOUT_HER = [
   "It is easy to say that.", "He takes it easy.", "He can't be the only one.", "Most things are very difficult.", "Many can't do it.", "Everybody can do it easily.", "Her friends can do it easily.",
-  "It is very hard for others.", "It is easy for most people.",
+  "It is very hard for others.", "It is easy for most people.", "It is very hard for some.", "For most people it is very hard.", "For others it is very hard.", "People her age can't do it.",
 ];
 lines("now", "hip-stairs", NOT_CLEAR.map((said) => [`${AFTER_THE_QUESTION["hip-stairs"]} ${said}`, "?"]));
 lines("now", "hip-stairs", NOT_ABOUT_HER.map((said) => [`${AFTER_THE_QUESTION["hip-stairs"]} ${said}`, null]));
