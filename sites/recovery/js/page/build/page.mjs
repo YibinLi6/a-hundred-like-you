@@ -55,15 +55,20 @@ export async function writePage({ out, origins, facts }) {
   await rm(path.join(out, "js", "page", "build"), { recursive: true });
 }
 
-/** Everyone whose pages the cards use, the most used first, and when we read them. */
+/**
+ * Whose advice it is, in one sentence, and when we read it. Fourteen names in a row were a whole window on a
+ * phone, and nobody knows who "Kangas and others" are. They stand on the cards that use them.
+ */
 function whose(cards) {
   const times = new Map();
   for (const { source, also = [] } of cards) {
     for (const [name] of [source, ...also.map((one) => one.source)].map((text) => text.split(","))) times.set(name, (times.get(name) ?? 0) + 1);
   }
   const names = [...times].sort(([, a], [, b]) => b - a).map(([name]) => name);
+  const hospitals = names.filter((name) => /\b(?:Hospitals?|Trust)\b/.test(name)), studies = names.filter((name) => name.endsWith(" and others"));
+  const others = names.filter((name) => !hospitals.includes(name) && !studies.includes(name)).map((name) => name.replace(/ guideline .+/, ""));
   return {
-    whose: `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`,
+    whose: bound(`We read what the ${others.join(", ")} and ${hospitals.length} hospitals say, and ${studies.length} studies.`),
     checked: dayOf(cards.map(({ checked }) => checked).sort()[0]),
   };
 }
