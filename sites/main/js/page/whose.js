@@ -28,8 +28,8 @@ const inWords = (person) => (person && canSay(person) ? person : null);
  */
 export function whose({ visit, forMe, forThem }) {
   if (forMe) return null;
-  const words = aboutGoals(visit);
-  return inWords(visit.finder.openly?.askedFor(words) ?? spokenNow().asked?.(words) ?? forThem);
+  const words = aboutGoals(visit), { english, openly } = visit.finder;
+  return inWords((english ? openly?.askedFor(words) : null) ?? spokenNow().asked?.(words) ?? forThem);
 }
 
 /** Whom it may be about, where the words leave that open: then the page asks (for-whom.js). The rules for it are English. */

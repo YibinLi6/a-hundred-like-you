@@ -458,7 +458,7 @@ export function first(world) {
     await box.press("Enter");
     await scene(page, "heard");
     assert.match(await textOf(page, "#heard"), /walk/i);
-    assert.deepEqual(ours(), ["life/en.js", "openly/en.js", "openly/jobs.js", "openly/slips.js", "openly/telling.js", "openly/whose.js", "openly/wishes.js"]);
+    assert.deepEqual(ours(), ["life/en.js", "openly/en.js", "openly/english.js", "openly/jobs.js", "openly/slips.js", "openly/telling.js", "openly/whose.js", "openly/wishes.js"]);
   });
 
   test("somebody who goes on reading after an early tap is left alone", async (t) => {

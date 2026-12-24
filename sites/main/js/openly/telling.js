@@ -69,6 +69,16 @@ const SIGN = new RegExp(`\\b(?:${[
 
 const FEW = 5; // words. So short a message is an answer: "stairs beat me", "I love my garden"
 
+/** Reads the same long text only once in a row: the clauses of a sentence all ask for the same sentence. */
+export function once(read) {
+  let last = null, found;
+  return (text) => {
+    if (text !== last) [last, found] = [text, read(text)];
+    return found;
+  };
+}
+const hasSign = once((sentence) => SIGN.test(sentence)), isShort = once((all) => all.split(" ").length <= FEW);
+
 /**
  * Whether a folded clause only tells what is or was, in a sentence without a wish or a trouble: "I take the minibus to
  * the end point".
@@ -76,7 +86,7 @@ const FEW = 5; // words. So short a message is an answer: "stairs beat me", "I l
  * :param sentence: the sentence it stands in, folded
  * :param all: the whole message, folded
  */
-export const isOnlyTold = (clause, sentence, all = sentence) => TELLS.test(clause) && !SIGN.test(sentence) && all.split(" ").length > FEW;
+export const isOnlyTold = (clause, sentence, all = sentence) => TELLS.test(clause) && !hasSign(sentence) && !isShort(all);
 
 /** A folded clause without what it tells in passing. */
 export function withoutPassing(clause) {

@@ -9,13 +9,15 @@
 //   jobs.js      a job that somebody has now
 //   slips.js     slips of the keyboard
 //   whose.js     whose hip or knee it is
+//   english.js   whether so few words are English at all
 
 import { jointIn } from "../../agents/joints.js";
 import { clauses, fold, withoutOpening } from "../../agents/quotes.js";
 import { asksOpenly, COMPANY, ELSEWHERE, isQuestion, NEVER_ASKED, PAINS, phrase, sentencesIn, suffixOf } from "../../agents/words.js";
+import { isInEnglish } from "./english.js";
 import { tellsOfAJob } from "./jobs.js";
 import { withoutSlips } from "./slips.js";
-import { isOnlyTold, withoutPassing } from "./telling.js";
+import { isOnlyTold, once, withoutPassing } from "./telling.js";
 import { askedFor, mayAskFor } from "./whose.js";
 import { isAnAnswer, nearestToAWish } from "./wishes.js";
 
@@ -147,13 +149,28 @@ const POINTS_TO_THE_HIP = /^(?!.*\b(?:knee|hip)s?\b).*\b(?:groin|dysplasia)\b/;
 const ASKS_IN_PASSING = /\b(?:can|could|should|will|would|may|am|is|are|does|did|do) (?:i|we|she|he|they|you)\b|\b(?:does|will|would|is|can|could|should) it\b|\b(?:wonder\w*|(?:to|dont|not) know|tell me|asking|ask|sure|no idea|find out|curious) (?:\w+ ){0,3}(?:if|whether|what|when|how|who|which|where|why)\b/;
 const asks = (sentence) => asksOpenly(sentence) || ASKS_IN_PASSING.test(fold(sentence).text);
 
-const plainly = (text) => withoutSlips(fold(text).text);
-const sentenceAround = (text, { start, end }) => `${/[^.!?\n]*$/.exec(text.slice(0, start))[0]}${text.slice(start, end)}${/^[^.!?\n]*\??/.exec(text.slice(end))[0]}`.trim();
+const folded = (text) => fold(text).text;
+const mended = (text) => withoutSlips(folded(text));
+
+/** The clauses of a text, each with the sentence it stands in, and whether it comes first behind another one. */
+function* inSentences(text) {
+  const ends = [...text.matchAll(/[.!?\n]/g)].map(({ index }) => index);
+  let i = 0, from = -1, to = -1, sentence = "";
+  for (const clause of clauses(text)) {
+    while (ends[i] < clause.start) i += 1;
+    let last = i;
+    while (ends[last] < clause.end) last += 1; // "Mr. Alvarez" is in one clause
+    const start = i ? ends[i - 1] + 1 : 0, end = ends[last] ?? text.length;
+    if (start !== from || end !== to) [from, to, sentence] = [start, end, text.slice(start, text[end] === "?" ? end + 1 : end).trim()];
+    yield { clause, sentence, isFirst: start > 0 && !text.slice(start, clause.start).trim() };
+  }
+}
 
 /** Reads for one Words, which asks it as long as the visitor writes English. */
 export default class Openly {
   #words;
-  #lists; // question id > [{ word, find }]
+  #lists; // question id > [{ word, find }], and one pattern for all of them, because most clauses have none
+  #anyOf;
 
   constructor(words) {
     this.#words = words;
@@ -161,33 +178,35 @@ export default class Openly {
       const more = (MORE[suffixOf(id)] ?? []).map((word) => ({ word, find: phrase(word) })), find = OTHERWISE[suffixOf(id)];
       return [id, [...list, ...more, ...find ? [{ find }] : []]];
     }));
+    this.#anyOf = new Map([...this.#lists].map(([id, list]) => [id, either(...list.map(({ find }) => find))]));
   }
 
   /** The joint a text is about, or null. */
   jointIn(text) {
     const plain = fold(text).text, isMeant = /\bTHR\b/.test(text) && /\p{Ll}/u.test(text);
     const left = [NOT_THEIR_JOINT, ...isMeant ? [] : [THR]].reduce((rest, pattern) => rest.replace(pattern, " "), plain);
-    const mended = withoutSlips(left); // "nee" is "no" in Dutch, so what stands there counts first
-    return jointIn(left === plain ? text : left) ?? jointIn(mended) ?? (POINTS_TO_THE_HIP.test(mended) ? "hip" : null);
+    const right = isInEnglish(text) ? withoutSlips(left) : left; // "nee" is "no" in Dutch, so what stands there counts first
+    return jointIn(left === plain ? text : left) ?? jointIn(right) ?? (POINTS_TO_THE_HIP.test(right) ? "hip" : null);
   }
 
   /** What a text says about somebody's goals, as Words.match returns it. */
   match(text, joint) {
+    const isClear = isInEnglish(text), plainly = isClear ? mended : folded; // elsewhere only the lists count, as for a request
     const goals = new Map(), unasked = [], whole = plainly(text), work = `${joint}-work`;
     const named = new Set(); // "Quickstep! He still goes dancing": one wish
     let job = null, bad = null;
-    let answers = true; // "Walk without a stick, climb a gate, swim": a row of answers to what the box asks
-    for (const clause of clauses(text)) {
-      const quote = withoutOpening(clause).text, plain = plainly(clause.text), said = withoutPassing(plain);
-      const sentence = sentenceAround(text, clause), around = plainly(sentence);
-      answers = (answers || /[.!?\n]\s*$/.test(text.slice(0, clause.start))) && isAnAnswer(plain);
+    let answers = isClear; // "Walk without a stick, climb a gate, swim": a row of answers to what the box asks
+    const inPlain = once(plainly), isAsked = once(isQuestion);
+    for (const { clause, sentence, isFirst } of inSentences(text)) {
+      const quote = withoutOpening(clause).text, plain = plainly(clause.text), said = withoutPassing(plain), around = inPlain(sentence);
+      answers = (answers || isFirst) && isAnAnswer(plain);
       if (KILLING.test(plain)) bad ??= { question: `${joint}-pain`, quote, strong: false };
       if (!job && tellsOfAJob(plain, around, whole)) job = { question: work, quote, strong: false };
-      const isStory = !answers && !isQuestion(sentence) && isOnlyTold(said, around, whole);
+      const isStory = !answers && !isAsked(sentence) && isOnlyTold(said, around, whole);
       const { found, strong } = this.#questionsIn(said, joint), ids = isStory ? found.filter((id) => !IN_A_STORY.has(suffixOf(id))) : found;
       if (!strong && this.#words.isAboutTheChoice(fold(clause.text).text.replace(IF_THEY_CAN, " "))) continue;
       const entry = entryFor(said, joint, { weak: !strong });
-      const nearest = (isStory || !entry ? null : closestOf(entry, joint)) ?? (ids.length ? null : nearestToAWish(said, joint, { isAnswer: answers }));
+      const nearest = (isStory || !entry ? null : closestOf(entry, joint)) ?? (ids.length || !isClear ? null : nearestToAWish(said, joint, { isAnswer: answers }));
       const closest = nearest && this.#idsOf(nearest, joint), isKnown = named.has(entry);
       if (closest && entry) named.add(entry);
       if (closest && !(strong && ids.some((id) => !closest.includes(id) && !this.#isOnTheWay(id, said, joint)))) {
@@ -227,6 +246,7 @@ export default class Openly {
 
   // How well a folded clause fits a question: "strong", "weak" or null.
   #fit(id, said) {
+    if (!this.#anyOf.get(id).test(said)) return null;
     if (PAINS.has(suffixOf(id)) && ELSEWHERE.test(said) && !this.jointIn(said)) return null;
     let best = null;
     for (const { word, find } of this.#lists.get(id)) {

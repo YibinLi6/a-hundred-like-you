@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { catalogue, load } from "../agents/helpers/source.mjs";
 import { close, openPage } from "../agents/helpers/web.mjs";
+import { openHalf } from "./helpers/understanding.mjs";
 
 const { Words } = await load("shared/agents/words.js");
 const { learnAsks } = await load("shared/agents/asks.js");
@@ -99,4 +100,20 @@ test("the joint is the one they come with", () => {
     ["with my hop I can't stand for long", "hip"], ["there is an ache in the groin", "hip"], ["nothing, my knees are fine", null],
     ["my neighbour did both knees and is dancing", null], ["my knee is fine, it's the hip", "hip"],
   ]) assert.equal(finder.jointIn(text), joint, text);
+});
+
+// On a quiet computer none of these takes more than 50 ms. It was the same for every word of the rules on 24 December 2026.
+// Without what is remembered of a sentence, "because" 1,000 times took 1.7 seconds. The limit here allows for a busy computer.
+test("however strange a message is, the page doesn't stand still", () => {
+  const ordinary = openHalf().map(({ text }) => text).join(" ");
+  const strange = [ordinary.slice(0, 4000), ordinary.replace(/[.!?\n]/g, " ").slice(0, 4000), "a".repeat(4000), "knee".repeat(1000), "\u819D".repeat(4000), "' ".repeat(2000)];
+  for (const word of ["because", "and", "knee", "granddaughter", "her", "again", "it.", "teacher and", "my mum's", "to my uncle and he"]) strange.push(`${word} `.repeat(1000));
+  for (const text of strange) for (const does of ["match", "jointIn", "tellsAGoal", "tellsOfAJob", "askedFor", "mayAskFor"]) {
+    const took = [1, 2, 3].map(() => {
+      const from = performance.now();
+      finder.openly[does](text, does === "tellsOfAJob" ? text : "knee");
+      return performance.now() - from;
+    });
+    assert.ok(Math.min(...took) < 250, `${does} takes ${Math.round(Math.min(...took))} ms for ${text.slice(0, 40)}`);
+  }
 });

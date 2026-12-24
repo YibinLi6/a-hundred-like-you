@@ -369,11 +369,12 @@ the other.
 **When no AI answers, code finds the goals.** `shared/agents/words.js` goes through a message clause by clause. Its lists
 say which words name a question, and in which company. That is enough for a request from another website. What visitors
 write of themselves is read more openly, because they see what was heard and can take it off. For English this is
-`sites/main/js/openly/en.js`, with more words and four files that look at how somebody says it. `telling.js` leaves out
+`sites/main/js/openly/en.js`, with more words and six files that look at how somebody says it. `telling.js` leaves out
 what is only told, such as the bus they came with. `wishes.js` hears a wish that no list has a word for, and `jobs.js` a
-job they have now. `slips.js` mends typing mistakes first. The page fetches them when somebody begins to write
-(`learnEnglish` in `sites/main/js/life.js`), so the first screen stays light, and the desks never load them. How far it
-gets: ten AI helpers who did not know our questions wrote 400 first messages, and others
+job they have now. `whose.js` hears whose hip or knee it is, and where nobody can tell, the page asks: "Is this about
+you, or somebody else?" `slips.js` mends typing mistakes first, and `english.js` keeps all of this away from other
+languages: "mam 68 lat" is Polish for "I am 68". The page fetches them when somebody begins to write (`learnEnglish` in
+`sites/main/js/life.js`), so the first screen stays light, and the desks never load them. How far it gets: ten AI helpers who did not know our questions wrote 400 first messages, and others
 wrote down what a careful reader hears in them. In the half that nobody who works on it has read, it hears two of three
 things that people want, and in one message of five also something that nobody said. `tests/visit/understanding.test.mjs`
 counts again with every change, and its bar may only rise. `review/understanding.md` has the figures and what is still

@@ -1,6 +1,8 @@
 // A job that somebody has now: "I'm a driving instructor", "14 hours on my feet". Of the people who tell a page
 // about hips and knees what they work as, nearly all have their work on their mind. English only, on folded text.
 
+import { once } from "./telling.js";
+
 const TRADE = `(?:${`accountant architect baker barber barmaid barman bartender beautician binman brickie bricklayer builder butcher cabbie cabin_crew caretaker carpenter
   carpet_layer cashier chef childminder chippy cleaner coach conductor courier crofter decorator dentist docker dog_groomer dog_walker doorman driver electrician engineer farmer farrier firefighter fireman
   factory_worker farm_worker fisherman fitter flight_attendant floor_layer florist gardener groom guard guide hairdresser handyman housekeeper instructor janitor joiner journalist labourer laborer
@@ -23,6 +25,8 @@ const RELATIVE = "(?:mum|mummy|mom|mam|mother|dad|daddy|father|gran|granny|grand
 const FOR_ANOTHER = new RegExp(`\\b(?:asking|writing|this is|its|filling (?:this|it) in|doing this|on behalf) (?:\\w+ ){0,2}?(?:for|of) (?!me\\b|myself\\b|work\\b)|^our \\w+ (?:has|is|cant|needs|looks|wants|had|does|goes)\\b|\\b(?:for|about|of|with|asking) (?:my|our|a|an|the) (?:\\w+ ){0,2}${RELATIVE}\\b|\\b(?:my|our) (?:\\w+ )?${RELATIVE}s? (?:\\w+ )?(?:knees?|hips?|legs?|needs?|cant|cannot|\\d\\d|is (?:\\d\\d|in pain|waiting|on the)|has (?:a|got|been|both|had)|wants to|would like|walks|struggles)\\b`);
 const THEIR_OWN = /\b(?:my|me|mi|this|both my) (?:\w+ ){0,2}(?:knees?|hips?|legs?)\b/;
 
+const isOver = once((sentence) => NOT_NOW.test(sentence)), isForAnother = once((all) => FOR_ANOTHER.test(all)), hasTheirOwn = once((all) => THEIR_OWN.test(all));
+
 /**
  * Whether a folded clause tells of a job that the person with the hip or knee has now.
  *
@@ -30,4 +34,4 @@ const THEIR_OWN = /\b(?:my|me|mi|this|both my) (?:\w+ ){0,2}(?:knees?|hips?|legs
  * :param sentence: the sentence it stands in, folded: "we had the post office, standing all day" is over
  * :param all: the whole message, folded: "I'm a nurse, and it's for my mother" is not about work
  */
-export const tellsOfAJob = (clause, sentence = clause, all = sentence) => JOB.test(clause) && !NOT_NOW.test(sentence) && (!FOR_ANOTHER.test(all) || /\b(?:hes|he is|shes|she is)\b/.test(clause) || THEIR_OWN.test(all));
+export const tellsOfAJob = (clause, sentence = clause, all = sentence) => JOB.test(clause) && !isOver(sentence) && (!isForAnother(all) || /\b(?:hes|he is|shes|she is)\b/.test(clause) || hasTheirOwn(all));
