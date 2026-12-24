@@ -65,6 +65,16 @@ test("a number or somebody's age names no topic", () => {
   for (const text of ["How many years will it last?", "How long does a new hip last?", "¿Cuántos años dura una prótesis de cadera?", "人工髋关节能用几年？", "Combien d'années dure une prothèse ?"]) assert.equal(all(text, "E", "hip")[0], "E26", text);
 });
 
+test("a topic of several words is met only by all of them", () => {
+  for (const text of ["How can I make my home safe?", "Will it make me tired?", "How do I make an appointment?", "Should I stop smoking before the operation?", "When can I train again?"]) assert.ok(!["H24", "H25", "H29"].includes(first(text, "H")), text);
+  assert.equal(first("How can I make my home safe?", "H"), "H03");
+  assert.equal(first("When can I train again?", "H"), "H26");
+  assert.equal(first("When do I have to stop eating?", "H"), "H29");
+  assert.equal(first("When can I make love again?", "H"), "H25");
+  assert.equal(first("When can I put weight on my leg?", "H"), "H23");
+  assert.equal(first("When can I take the train again?", "H"), "H24");
+});
+
 test("the card on sex goes to nobody who did not name it", () => {
   const SEX = CARDS.H.find(({ topics }) => topics.includes("sex")).ref;
   const found = (text, joint = "hip") => { const words = new Words(catalogue); words.hear(text); return findCards(CARDS.H, words, { joint, about: text }).map(({ ref }) => ref); };
