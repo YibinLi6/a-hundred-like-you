@@ -26,7 +26,7 @@ export const MOST = 10, AT_ONE_TIME = 3;
 /** What a question of the catalogue is about, by what its id says after the joint. For some the topics have other words, for some none. */
 const GOALS = {
   kneel: "kneeling", pain: "lasting pain", sudden: "lasting pain", night: "sleeping", wash: "shower", socks: "shower", transport: "passenger",
-  walk: "further", limp: "limping", giveway: "balance", shop: "shopping", work: "housework", stairs: "stairs",
+  stand: "precautions", walk: "further", limp: "limping", giveway: "balance", shop: "shopping", work: "housework", stairs: "stairs",
 };
 
 /**

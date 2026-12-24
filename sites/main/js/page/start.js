@@ -2,6 +2,7 @@
 
 import { Count } from "../../count/count.js";
 import { t } from "../../ui/translate.js";
+import { opensFridge } from "../fridge-asks.js";
 import { Partners } from "../partners.js";
 import { Visit } from "../visit.js";
 import { about } from "./about.js";
@@ -106,6 +107,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     afterTurn(turn) {
       const { scene, view } = this.places.now;
       this.hearing = "";
+      if (opensFridge(turn.text)) return this.places.go({ scene: "sheet", view: "fridge" });
       if (view === "listening" || view === "pictures") {
         const heard = visit.goals.some((goal) => goal.state === "heard");
         this.places.go(heard ? { scene: "heard" } : { scene, view: "pictures" });

@@ -324,8 +324,8 @@ export function fridgePage(page, { section, kitchen, words }) {
     if (!isKnown) fill(doing, ["knee", "hip"].map((one) => button(MY_JOINT[one], () => visit.setJoint(one))));
     else fill(doing, now && button(ASK[now.asked.length], () => ask([...now.asked, HOSPITALS])));
     return fill(goesOut, now && [
-      el("p", {}, t`Only this goes to them: “${now.request}”`),
-      spokenNow().code !== "en" && el("p", { lang: "en" }, `“${inEnglish(now.request)}”`),
+      el("p", {}, t`Only this goes to them:`, SPACE, t`“${now.request}”`),
+      spokenNow().code !== "en" && el("p", {}, t`It goes out in English:`, SPACE, el("span", { lang: "en" }, `“${inEnglish(now.request)}”`)),
       now.asked.some(({ who }) => who === "garden") && el("p", {}, t`${clock.name} only gets asked for its list of plants. It is another team's website.`),
     ]);
   }

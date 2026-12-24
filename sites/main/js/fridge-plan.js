@@ -28,8 +28,8 @@ export const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
  */
 export function requestFor({ joint, life = [], goals = [] }) {
   const wanted = goals.map((id) => GOALS[suffixOf(id)]).filter(Boolean), wantsStairs = goals.some((id) => suffixOf(id) === "stairs");
-  const told = [...life.filter((kind) => !(kind === "upstairs" && wantsStairs)).map((kind) => LIFE[kind]).filter(Boolean), wanted.length > 0 && t`want ${list(wanted)}`].filter(Boolean);
-  return together(t`What should somebody do before and after ${NEW_JOINT[joint]}, month by month?`, told.length > 0 && t`They ${list(told)}.`);
+  const told = life.filter((kind) => !(kind === "upstairs" && wantsStairs)).map((kind) => LIFE[kind]).filter(Boolean);
+  return together(t`What should somebody do before and after ${NEW_JOINT[joint]}, month by month?`, told.length > 0 && t`They ${list(told)}.`, wanted.length > 0 && t`They want ${list(wanted)}.`);
 }
 
 /** Of what a gardener kneels for, the best known first. By their names in Sow Clock's catalogue. */
@@ -77,14 +77,16 @@ const LAST = "6 months";
  * operation it is, and `month` the month of the year, or null. A row can be empty.
  *
  * :param month: the month of the operation, 1 to 12, or null
- * :param lines: what the two desks say, as in their plan.json, each with an `id` and anything else on it
+ * :param lines: what the two desks say, as in their plan.json, each with an `id`, `who` says it and anything else
  * :param garden: the line about sowing, or null. It stands where they may kneel again, in a row of its own if need be
  * :param count: the line about people like them, or null. It is the last thing to go
  */
 export function rowsOf({ month, lines, garden = null, count = null }) {
   const sowing = garden && (month ? sowingAfter(month) : KNEELING);
   const known = ROWS.find(([, after]) => after === sowing)?.[0] ?? "sowing";
-  const theirs = [...(garden ? [{ ...garden, when: known, for: [] }] : []), ...lines];
+  // The first line of each website comes before the others: whoever has something for them has a place on the page.
+  const isFirst = (line) => lines.find(({ who }) => who === line.who) === line;
+  const theirs = [...(garden ? [{ ...garden, when: known, for: [] }] : []), ...lines.toSorted((one, other) => isFirst(other) - isFirst(one))];
   const kept = thatFit(theirs, { most: MOST - (count ? 1 : 0) });
   const rows = ROWS.map(([when, after]) => ({ when, after }));
   if (known === "sowing" && garden) rows.push({ when: known, after: sowing });

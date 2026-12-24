@@ -1267,6 +1267,108 @@ const sentences = {
   "sister-in-law": "家人",
   "brother-in-law": "家人",
 
+  // --- The page for the fridge -------------------------------------------------------------------
+
+  "live alone": "一个人住", // not read yet
+  "look after somebody": "要照顾别人", // not read yet
+  "have to use stairs": "要走楼梯", // not read yet
+  "have help at home": "家里有人帮忙", // not read yet
+  "have to drive": "需要开车", // not read yet
+  "have to go back to work": "要回去上班", // not read yet
+  "to kneel": "跪下", // not read yet
+  "to have less pain": "少疼一些", // not read yet
+  "to have no sudden pain": "不再突然疼", // not read yet
+  "to sleep at night": "夜里睡好觉", // not read yet
+  "to wash and dry themselves": "自己洗澡、擦干身体", // not read yet
+  "to get in and out of a car": "上下汽车", // not read yet
+  "to walk further": "走得更远", // not read yet
+  "to stand up from a chair": "从椅子上站起来", // not read yet
+  "to walk without a limp": "走路不跛", // not read yet
+  "to do their usual work": "做平常的活儿", // not read yet
+  "to trust the knee": "信得过膝关节", // not read yet
+  "to do the shopping": "出门买东西", // not read yet
+  "to use the stairs": "上下楼梯", // not read yet
+  "to put on socks": "穿袜子", // not read yet
+  "What should somebody do before and after {1}, month by month?": "{1}之前和之后，每个月应该做什么？", // not read yet
+  "They {1}.": "这个人的情况：{1}。", // not read yet
+  "They want {1}.": "这个人想要：{1}。", // not read yet
+  "beans": "豆角", // not read yet
+  "sunflowers": "向日葵", // not read yet
+  "basil": "罗勒", // not read yet
+  "courgettes": "西葫芦", // not read yet
+  "cucumbers": "黄瓜", // not read yet
+  "pumpkins": "南瓜", // not read yet
+  "sweetcorn": "甜玉米", // not read yet
+  "After the last frost, sow {1}.": "最后一次霜冻之后，播种{1}。", // not read yet
+  "In May or June, sow {1}.": "5月或6月，播种{1}。", // not read yet
+  "Ask one website": "问一个网站", // not read yet
+  "Ask two websites": "问两个网站", // not read yet
+  "Ask three websites": "问三个网站", // not read yet
+  "The hospital desks are still counting.": "各家医院的网页还在统计。", // not read yet
+  "One website is on it.": "一个网站正在准备回答。", // not read yet
+  "Two websites are on it.": "两个网站正在准备回答。", // not read yet
+  "Three websites are on it.": "三个网站正在准备回答。", // not read yet
+  "For the fridge": "贴在冰箱上", // not read yet
+  "For my fridge": "贴在我的冰箱上", // not read yet
+  "Which month?": "哪个月？", // not read yet
+  "I don't know yet": "还不知道", // not read yet
+  "the desks of the hospitals": "各家医院的网页", // not read yet
+  "{1} is writing.": "{1}正在填写。", // not read yet
+  "{1} hospital desks are writing.": "{1}家医院的网页正在填写。", // not read yet
+  "It is another team's website.": "它是另一个团队的网站。", // not read yet
+  "What to do before and after, month by month.": "手术前后，每个月该做什么。", // not read yet
+  "What to do before and after, month by month. Which joint is it?": "手术前后，每个月该做什么。是哪个关节？", // not read yet
+  "Only this goes to them:": "发给它们的只有这些：", // not read yet
+  "{1} only gets asked for its list of plants. It is another team's website.": "只向{1}要它的植物清单。它是另一个团队的网站。", // not read yet
+  "Nobody answered. Ask again, or print the page and write on it yourself.": "没有收到任何回答。可以再问一次，也可以把这一页打印出来自己写。", // not read yet
+  "No answer came from {1}. The page is good without it.": "没有收到回答：{1}。没有它，这一页也能用。", // not read yet
+  "Ask again": "再问一次", // not read yet
+  "Before it": "手术前", // not read yet
+  "before it": "手术前", // not read yet
+  "At first": "刚开始", // not read yet
+  "2 weeks": "2周", // not read yet
+  "first 2 weeks": "前2周", // not read yet
+  "Weeks 2 to 6": "第2到6周", // not read yet
+  "weeks 2 to 6": "第2到6周", // not read yet
+  "Weeks 6 to 12": "第6到12周", // not read yet
+  "weeks 6 to 12": "第6到12周", // not read yet
+  "3 months": "3个月", // not read yet
+  "after 3 months": "3个月后", // not read yet
+  "6 months": "6个月", // not read yet
+  "after 6 months": "6个月后", // not read yet
+  "after {1} months": "{1}个月后", // not read yet
+  "Now": "现在", // not read yet
+  "A new knee": "换膝关节", // not read yet
+  "A new hip": "换髋关节", // not read yet
+  "A new knee in {1}": "{1}换膝关节", // not read yet
+  "A new hip in {1}": "{1}换髋关节", // not read yet
+  "Hard to breathe, chest pain, can't stop shivering, or something feels seriously wrong": "呼吸困难、胸口疼、一直发抖停不下来，或觉得出了严重的问题", // not read yet
+  "Leg throbs or swells more, wound leaks, fever, or the knee gives way": "腿一跳一跳地痛或更肿、伤口渗液、发烧，或膝关节突然发软", // not read yet
+  "Hard to breathe, chest pain, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "呼吸困难、胸口疼、一直发抖停不下来、髋关节突然剧痛、那条腿撑不住身体，或腿看起来变短、歪了", // not read yet
+  "Hip or leg throbs or swells more, wound leaks, fever, or more pain": "髋部或腿一跳一跳地痛或更肿、伤口渗液、发烧，或更痛", // not read yet
+  "Leg throbs or swells more, wound leaks, fever, or more pain": "腿一跳一跳地痛或更肿、伤口渗液、发烧，或更痛", // not read yet
+  "Recovery desk": "康复网页", // not read yet
+  "Evidence desk": "医学研究网页", // not read yet
+  "another team's website": "另一个团队的网站", // not read yet
+  "our recovery desk": "我们的康复网页", // not read yet
+  "our evidence desk": "我们的医学研究网页", // not read yet
+  "One website filled it in.": "由一个网站填写。", // not read yet
+  "Two websites filled it in.": "由两个网站填写。", // not read yet
+  "Three websites filled it in.": "由三个网站填写。", // not read yet
+  "{1} hospital desks filled it in.": "由{1}家医院的网页填写。", // not read yet
+  "One website and {1} hospital desks filled it in.": "由一个网站和{1}家医院的网页填写。", // not read yet
+  "Two websites and {1} hospital desks filled it in.": "由两个网站和{1}家医院的网页填写。", // not read yet
+  "Three websites and {1} hospital desks filled it in.": "由三个网站和{1}家医院的网页填写。", // not read yet
+  "{1} is another team's.": "{1}是另一个团队的。", // not read yet
+  "the desks of {1} hospitals": "{1}家医院的网页", // not read yet
+  "This page was filled in by {1}.": "填写这一页的有：{1}。", // not read yet
+  "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。", // not read yet
+  "Your hospital's own advice comes first.": "请以您自己医院的建议为准。", // not read yet
+  "Made on {1} at {2}.": "{1}制作，网址{2}。", // not read yet
+  "And one for the fridge.": "还有一张贴在冰箱上。", // not read yet
+  "This page did not load.": "这一页没有加载出来。", // not read yet
+  "One for the fridge, too": "也做一张贴在冰箱上", // not read yet
+
   // --- What has no words in it, but other signs in Chinese ----------------------------------------
 
   ".": "。",

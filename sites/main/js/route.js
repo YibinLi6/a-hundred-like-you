@@ -6,6 +6,7 @@ import { joined } from "../agents/caption.js";
 import { fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { readReference, referencesIn } from "../guard/references.js";
+import { fridgeAnswer } from "./fridge-asks.js";
 import { placeNamed, questionForHospital } from "./hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "./sentences.js";
 
@@ -197,6 +198,8 @@ export function knownAnswer(visit, { named, askedAt }) {
   const words = latestWords(visit);
   const asks = (kind) => finder.asks(kind, words);
   const say = sentencesIn(finder.language);
+  const fridge = fridgeAnswer(words);
+  if (fridge && !(visit.goals.length ? wishesMore(visit, words) : findsGoals(visit))) return fridge;
   if (startsWithGoals(visit)) return null;
   const [wanted, ...others] = plainlyWanted(visit, words);
   // One of several questions may be for a desk.
