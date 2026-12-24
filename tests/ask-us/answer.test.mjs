@@ -171,6 +171,24 @@ test("without a goal it says how it went overall", when, async () => {
   assert.match(text, /Not known here: what they want to do again/);
 });
 
+test("a request without a goal that is known hears first that the figure is about how it went overall", when, async () => {
+  const first = /^This is how it went for others overall\. No figure was found here for anything else in the request\. About six months after a new (?:knee|hip), \d+ of 100 people said/;
+  for (const request of ["Should I have the operation?", "How long is the waiting list for a new hip?", "Which hospital is best for a new knee?", "What does a hip replacement cost?", "How do people get on the list for a new knee?",
+    "New knee. Question: should she have it? Now: not said. Person: a woman. Disability: not said.", "How did others get on with a new hip? Should she have one?", "How does it go for people after a new knee, and what does it cost?"]) {
+    const said = await answer(request);
+    assert.match(inFull(said), first, request);
+    assert.match(inShort(said), first, request); // it stands in front, so no cut can take it away
+    assert.ok(inFull(said).length < 1300, `${request}: ${inFull(said).length} characters`);
+  }
+});
+
+test("whoever asks how it went overall, or names a goal, gets the figure at once", when, async () => {
+  for (const request of ["How do people get on after a new hip?", "New knee. Question: how did it go for others? Now: not said. Person: a woman. Disability: yes.", "Will a new knee help my mum?", "What are her chances with a new hip?",
+    "She can't kneel. Should she have a new knee?", "Should he have a new hip? How many can climb the stairs?", "How many can play golf after a new knee?"]) {
+    assert.match(await ask(request), /^About six months after a new (?:knee|hip), \d+ of 100/, request);
+  }
+});
+
 test("things nobody counted get no figure", when, async () => {
   for (const request of ["What is the risk of dying in a knee operation?", "How do people get on after a new shoulder?", "How many people walk again after a stroke?", "Hello", "What is the weather like tomorrow?"]) {
     const text = await ask(request);
