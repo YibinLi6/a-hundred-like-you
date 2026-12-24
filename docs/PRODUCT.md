@@ -156,7 +156,7 @@ names 999 for everybody.
 | Goal finder | our page | finds the questions that people were asked in what somebody wrote |
 | Sheet writer | our page | writes the questions for the appointment |
 | Evidence desk | its own website | picks research cards, and says whom each was tried on |
-| Recovery desk | its own website | picks official advice for the first weeks at home |
+| Recovery desk | its own website | picks advice from the NHS and some of its hospitals for the first weeks at home |
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
 **The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to

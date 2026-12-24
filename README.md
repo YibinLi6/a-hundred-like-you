@@ -57,7 +57,7 @@ There are 259 agentic websites at 12 web addresses. They run on the official bro
 | Goal finder | our page | finds the questions that people were asked in what somebody wrote, and names what nobody asked |
 | Sheet writer | our page | writes the questions for the appointment, each with its source |
 | Evidence desk | its own website | knows the research, and whom each study was about |
-| Recovery desk | its own website | knows the official advice for the first weeks at home |
+| Recovery desk | its own website | knows what the NHS and some of its hospitals advise for the first weeks at home |
 | Hospital desk | one of 256 websites | speaks for the people operated on there |
 
 The hospital desks are not in the guide's network when the page loads. The visitor names a hospital, and the guide links to its desk while they talk.
