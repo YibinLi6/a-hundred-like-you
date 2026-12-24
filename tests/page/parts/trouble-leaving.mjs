@@ -35,7 +35,7 @@ const withVoices = (voices) => (page) => page.addInitScript((voices) => {
 export function troubleLeaving(world) {
   // Chrome sends what its "Google" voices read to a server, and says so: their localService is false. The words
   // are the visitor's answers: "Counted from 10,068 women with a disability who could not kneel down…".
-  test("what is read aloud is read by a voice on this computer", { todo: "a voice on the internet gets the visitor's answers" }, async (t) => {
+  test("what is read aloud is read by a voice on this computer", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], HER), place: KNEELING, before: withVoices(WINDOWS) });
     await answered(page);
     await page.locator("#answer").getByRole("button", { name: "Read this aloud" }).click();
@@ -44,7 +44,7 @@ export function troubleLeaving(world) {
     assert.ok(isHere, `“${voice}” is a voice on the internet`);
   });
 
-  test("where every voice is on the internet, nothing is read aloud", { todo: "it is read by one of them" }, async (t) => {
+  test("where every voice is on the internet, nothing is read aloud", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], HER), place: KNEELING, before: withVoices(WINDOWS.filter(([, , isHere]) => !isHere)) });
     await answered(page);
     assert.equal(await page.locator("#answer").getByRole("button", { name: "Read this aloud" }).count(), 0);
