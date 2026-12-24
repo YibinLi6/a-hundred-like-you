@@ -25,7 +25,10 @@
       "Why?",
       "why me",
       "Why is mine lower, and what could I do about it?",
-      "That's low, why is that?"
+      "That's low, why is that?",
+      "Is it my fault?",
+      "Did I do something wrong?",
+      "Is that my own fault?"
     ],
     "why few": [
       "Only 12? Why so few?",
@@ -41,13 +44,17 @@
       "why is the figure for me so bad",
       "Only 12, why?",
       "So few, why?",
-      "Why, only 12?"
+      "Why, only 12?",
+      "Why am I so low?"
     ],
     "why plain": [
       "How do people like me compare with everyone?",
       "compare me with everyone",
       "Compared with everyone, how do I do?",
-      "compared to the average how am I doing"
+      "compared to the average how am I doing",
+      "Am I worse than the others?",
+      "am i worse off than most",
+      "How do I compare?"
     ],
     "sex=man": [
       "Is it different for men?",
@@ -177,7 +184,8 @@
     ],
     "long=yes": [
       "Did I leave it too late?",
-      "How was it for people who had it for years?"
+      "How was it for people who had it for years?",
+      "I've had it for twenty years, is that bad?"
     ],
     "long=no noPromise": [
       "Would it have been better if I'd come sooner?"
@@ -320,7 +328,9 @@
       "What's the point of having it?",
       "I might as well not bother",
       "it all seems so pointless",
-      "I'll never dance again, will I"
+      "I'll never dance again, will I",
+      "So I won't be able to?",
+      "I won't be able to do it, then."
     ],
     "age=60 to 69": [
       "what about 65 year olds"
@@ -438,7 +448,17 @@
       "Is it better for my wife to sleep downstairs?",
       "Can my husband do the same exercises?",
       "Will my husband do well?",
-      "It's better for my husband to drive, isn't it?"
+      "It's better for my husband to drive, isn't it?",
+      "Is it my fault if the wound opens?",
+      "Did I do something wrong with the crutches?",
+      "Am I better than before?",
+      "I won't be able to drive, will I?",
+      "So I won't need a stick?",
+      "I've had my knee done, what now?",
+      "My surgeon compares hospitals"
+    ],
+    "anxious=no noPromise": [
+      "What if I was happier?"
     ]
   },
   "es": {
@@ -462,7 +482,10 @@
       "¿Por qué?",
       "¿Por qué yo?",
       "¿Por qué es menos en mi caso?",
-      "¿Por qué mi cifra es distinta?"
+      "¿Por qué mi cifra es distinta?",
+      "¿Qué me hace diferente?",
+      "¿Es culpa mía?",
+      "¿He hecho algo mal?"
     ],
     "why few": [
       "¿Solo 12? ¿Por qué tan pocos?",
@@ -481,7 +504,8 @@
     "why plain": [
       "¿Cómo están las personas como yo en comparación con todas?",
       "compáreme con todos",
-      "Comparado con todos, ¿cómo estoy?"
+      "Comparado con todos, ¿cómo estoy?",
+      "¿Estoy peor que los demás?"
     ],
     "sex=man": [
       "¿Es distinto para los hombres?",
@@ -590,7 +614,8 @@
     ],
     "long=yes": [
       "¿He esperado demasiado?",
-      "¿Cómo les fue a las personas que esperaron años?"
+      "¿Cómo les fue a las personas que esperaron años?",
+      "Llevo veinte años así, ¿es malo?"
     ],
     "long=no noPromise": [
       "¿Habría sido mejor si hubiera venido antes?"
@@ -682,7 +707,10 @@
       "¿Es demasiado tarde para mí?",
       "no vale la pena operarme",
       "Ya no podré arrodillarme nunca más",
-      "¿Tiene sentido?"
+      "¿Tiene sentido?",
+      "Entonces no podré.",
+      "Entonces no sirve de nada",
+      "¿Hay esperanza para mí?"
     ],
     "none of ours": [
       "¿Cuántas semanas con muletas?",
@@ -731,7 +759,9 @@
       "¿Puedo conducir con el bastón?",
       "¿Es tan malo como dicen?",
       "¿Está tan mal como parece?",
-      "¿Y si después no puedo arrodillarme nada?"
+      "¿Y si después no puedo arrodillarme nada?",
+      "¿Estoy mejor que antes?",
+      "No podré conducir, ¿verdad?"
     ],
     "age=70 to 79": [
       "Mi madre tiene setenta y ocho años. ¿Cómo les fue a otras personas de su edad?"
@@ -757,7 +787,10 @@
       "原因是什么？",
       "怎么会这样？",
       "这是为什么？",
-      "为什么我这样的人，和所有人不一样？"
+      "为什么我这样的人，和所有人不一样？",
+      "我为什么比别人低？",
+      "我和别人有什么不一样？",
+      "是我的错吗？"
     ],
     "why few": [
       "只有12？为什么这么少？",
@@ -779,7 +812,8 @@
       "把我和所有人比一比",
       "和所有人相比，我怎么样？",
       "像我这样的人，和所有人相比怎么样？",
-      "像我这样的人和所有人相比，怎么样？"
+      "像我这样的人和所有人相比，怎么样？",
+      "我是不是比别人差？"
     ],
     "sex=man": [
       "男性会不一样吗？",
@@ -884,7 +918,8 @@
     ],
     "long=yes": [
       "我是不是拖得太久了？",
-      "等了很多年的人呢？"
+      "等了很多年的人呢？",
+      "我痛了二十年了，是不是太晚了？"
     ],
     "long=no noPromise": [
       "如果我早点来做会更好吗？"
@@ -941,7 +976,8 @@
       "和年龄有关吗？",
       "他们多大年纪？",
       "同龄人呢？",
-      "像我这样，但更年轻的人呢？"
+      "像我这样，但更年轻的人呢？",
+      "跟我一样年纪的女人呢？"
     ],
     "age noCause": [
       "是因为我的年纪吗？",
@@ -975,7 +1011,9 @@
       "是不是太晚了？",
       "那就算了",
       "做手术还有用吗？",
-      "那何必呢"
+      "那何必呢",
+      "那我就不行了",
+      "那我就跪不下去了"
     ],
     "none of ours": [
       "要用几周拐杖？",
@@ -1037,7 +1075,9 @@
       "为什么要问我这些？",
       "有他们说的那么严重吗？",
       "严重吗？",
-      "手术后要是完全不能跪了怎么办？"
+      "手术后要是完全不能跪了怎么办？",
+      "我比以前好吗？",
+      "那我就不能开车了？"
     ],
     "age=70 to 79": [
       "我72岁了"
