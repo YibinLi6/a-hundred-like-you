@@ -41,7 +41,7 @@ export default {
   denied: "hiçbir @who … @who | hiçbir @who | hiçbir … @who | @who değil/için/hakkında | ne/eğer @who | göre değiş*/farklı* | göre … değiş*/farklı* | adına konuşmuyor*/konuşmam/konuşamam/yanıtlamıyor*/yazmıyor* | hiçbiri | ait değil*",
   // Judgements: ../judgements.js
   mind: "gergin*/kork*/endişe*/kaygı*/heyecan*/soru/sorular*/şüphe*/tedirgin*/stres*",
-  fair: `hangi … … @more | @more … … sor*/söyleyemem/bilemem/bilmiyor*/diyemem | daha az veya | daha iyi*/kötü*/güvenli* olup/mi/mı | normal değil* | normal … olup/olmadığını/mi | @mind … normal* | normal* … @mind | beklemeyin/çekinmeyin … arayın | şans*/olasılı*/ihtimal* … söyleyemem/bilemem/diyemem/söyleyemez/kaç | sormak/öğrenmek/aramak … daha iyi* | doktor*/hekim*/cerrah* … görün*/git*/göster*/sor*/konuş* … daha iyi* | öncekinden/öncesinden/öncesine … daha iyi/kötü | benden/bizden/sayfadan/sayfamızdan daha iyi | en iyi … kişi/zaman/yol | iyi bir fikir/soru/fırsat/zaman | en iyi … tanır*/bilir* | iyi şanslar`,
+  fair: `en güvenlisi/iyisi/doğrusu … doktor*/hekim*/hemşire* | hangi … … @more | @more … … sor*/söyleyemem/bilemem/bilmiyor*/diyemem | daha az veya | daha iyi*/kötü*/güvenli* olup/mi/mı | normal değil* | normal … olup/olmadığını/mi | @mind … normal* | normal* … @mind | beklemeyin/çekinmeyin … arayın | şans*/olasılı*/ihtimal* … söyleyemem/bilemem/diyemem/söyleyemez/kaç | sormak/öğrenmek/aramak … daha iyi* | doktor*/hekim*/cerrah* … görün*/git*/göster*/sor*/konuş* … daha iyi* | öncekinden/öncesinden/öncesine … daha iyi/kötü | benden/bizden/sayfadan/sayfamızdan daha iyi | en iyi … kişi/zaman/yol | iyi bir fikir/soru/fırsat/zaman | en iyi … tanır*/bilir* | iyi şanslar`,
   sign: "şiş*/ağrı*/acı/acısı/acıyor/kızar*/kırmızı*/morar*/morluk*/sıcak*/uyuş*/karıncalan*/sertlik/tutukluk/kanam*/kan/yara/yaram*/yaranız*/yarası*/yaranın/yaralar*/sızıntı/sıvı*/kramp*/bacak*/bacağ*/ayak*/ayağ*/bilek*/kas/kaslar*",
   alarm: "baldır*/göğüs*/göğs*/nefes*/solun*/ateş*/irin*/pıhtı*/bayıl*/öksür*/enfeksiyon*/titre* | baş dön*",
   calm: "normal*/olağan*/doğal*/yaygın*/zararsız*/sıradan* | önemli/ciddi/tehlikeli/sorun değil*/yok | ciddi bir şey değil*/yok | geçer/geçecek/kaybolur | iyileşmenin … parçası*",
@@ -57,8 +57,8 @@ export default {
   near: "için/bir/hiç/şimdi/hemen/bunun/bu/yüzden/da/de/bile/i/u/e/a/ı",
   medic: "doktor*/hekim*/hemşire*/cerrah*/hastane*/acil*/ambulans*/111/999/112/kimseyi/kimseye",
   calling: "aramanız*/aramana/aramaya/aramak/gitmeniz*/gitmene/gitmeye/gitmek/görünmeniz*/görünmeye/çağırmanız*/çağırmaya/çağırmak/başvurmanız*/başvurmaya",
-  needless: "@calling …near gerek/lüzum/ihtiyaç yok/duymayın/değil | @calling …near gerekmez/gerekmiyor/gereksiz/şart | @medic …near gerek/lüzum/ihtiyaç/ihtiyacınız yok",
-  uncall: "@medic …near aramayın/arama/çağırmayın/çağırma/gitmeyin/gitme/başvurmayın | endişelen*/kork*/merak … şey/gerek/neden yok",
+  needless: "@calling …near gerek/lüzum/ihtiyaç yok/duymayın/değil | @calling …near gerekmez/gerekmiyor/gereksiz/şart | @medic …near gerek/lüzum/ihtiyaç/ihtiyacınız yok | @medic …near haber/bilgi vermek/vermeniz*/vermeye gerek*/lüzum/şart/gereksiz",
+  uncall: "@medic …near rahatsız/meşgul etmeyin/etme | @medic …near haber/bilgi vermeyin/verme | @medic …near aramayın/arama/çağırmayın/çağırma/gitmeyin/gitme/başvurmayın | endişelen*/kork*/merak … şey/gerek/neden yok | @medic …near gitmemelisiniz/gitmemelisin/aramamalısınız/aramamalısın/gitmemeniz/aramamanız",
   sort: "seramik*/metal*/plastik*/titanyum*/çimentolu*/çimentosuz*/robot*/kısmi/yarım/parçalı | tam/total/modern diz*/kalça*/protez*/implant* | genel/spinal/epidural/lokal anestezi* | kapalı ameliyat*",
-  more: "daha uzun*/kısa*/çabuk/hızlı*/yavaş*/iyi*/kötü*/güvenli*/sağlam*/hafif*/ağır*/kolay*/zor*/az/seyrek/sık/doğal*/dayanıklı*/stabil*/rahat*/erken/üstün*/hassas* | üstün*",
+  more: "daha uzun*/kısa*/çabuk/hızlı*/yavaş*/iyi*/kötü*/güvenli*/sağlam*/hafif*/ağır*/kolay*/zor*/az/seyrek/sık/doğal*/dayanıklı*/stabil*/rahat*/erken/üstün*/hassas* | üstün* | daha çok/fazla yıl/ağrı/sorun/kan/zaman/hareket | daha risk*/tehlikeli*",
 };

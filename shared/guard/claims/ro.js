@@ -48,7 +48,7 @@ export default {
   denied: "niciun/nicio/nici @place … @place sau/nici/și … @place | niciun/nicio/nici @place … @place | niciun/nicio/nici parte/serviciu/instituție/membru … @place | exerciți*/instrucțiun*/sfatur* … care … @place | după/odată ce @place | niciun/nicio/niciunui/niciunei/nici/fără @place | nu/niciodată/nici … de/pentru/din/la/cu/al … @place | nu … în numele … @place | nu sunt … @place | nimeni … @place | niciunul/niciuna … @place | @place nu/nici | dacă/când/cum/până/decât @place | dacă/când/cum/până un/o @place | ce spune/spun/recomandă/crede @place | ce vă spune/spun/recomandă/cere @place | oameni/oamenii/oamenilor/persoane/persoanele/persoanelor/pacienți/pacienții/pacienților/femei*/bărbați*/operat*/operați/punct* … la/din/în/al/ai/a/pentru … @place | punct* de informare … @place | difer*/variaz*/depind* … potrivit/conform … @place | nu/nici/niciodată",
   // Judgements: ../judgements.js
   mind: "emoții/emoți*/teamă/frică/îngrijorat*/neliniști*/întrebări/îndoieli/anxio*/agitat*/nervos*/stres*",
-  fair: `întreb*/spune/spun/ști/știe/știu/decid* … dacă/care/cât/ce … … @more | mai mult sau | pagina/pagină/site/ghid/ghidul/program … nu … suna*/contact* | întreb*/spune/spun/ști/știe/știu … dacă … … mai bun*/bine/rău/sigur* | nu e/este normal*/grav*/probabil* | întreb*/spune/spun/ști/știe/știu … dacă … normal*/grav* | normal* … @mind | @mind … normal* | nu ezitați/așteptați/amânați … sunați | ce/care/câte … șans*/probabilitat* | nu pot/poate/știu … șans*/probabilitat*/probabil
+  fair: `întreb*/spune/spun/ști/știe/știu/decid* … dacă/care/cât/ce … … @more | mai mult sau | întreb*/spune/spun/ști/știe/știu … dacă … … mai bun*/bine/rău/sigur* | nu e/este normal*/grav*/probabil* | întreb*/spune/spun/ști/știe/știu … dacă … normal*/grav* | normal* … @mind | @mind … normal* | nu ezitați/așteptați/amânați … sunați | ce/care/câte … șans*/probabilitat* | nu pot/poate/știu … șans*/probabilitat*/probabil
     mai bine … întreb*/vorbi*/suna*/dacă | mai bine/rău decât înainte | mai bună/potrivită persoană/cale/intrare | mai bun moment/mod | bună/bun idee/întrebare/ocazie/moment`,
   sign: "umfl*/durer*/doare/roș*/vânăt*/cald*/căldur*/amorț*/furnicăt*/rigid*/sânge*/rana/rană/rănii/cicatric*/lichid/cramp*/picior*/glezn*/mușchi*",
   alarm: "gamb*/piept*/respir*/febr*/temperatur*/puroi/cheag*/tromb*/leșin*/tuse/tuș*/infec*/frison*/amețel*",
@@ -62,13 +62,14 @@ export default {
   than: `mai … decât media/alte/alți/alții/altele/ceilalți/celelalte/restul/majoritatea | peste/sub medie/media | unul/una/unii/unele dintre cei/cele mai | cel/cea/cei/cele mai bun* … țară/lume/regiune/Anglia | pe mâini … bune/excelente/sigure`,
   outdo: "șoldurile/genunchii … mai … decât … genunchii/șoldurile/genunchiul/șoldul | @people/pacienți* … mai bine/rău/repede/greu | operația/proteza/implant*/anestezia/robot* … mai bun*/sigur*/fiabil* | operația/proteza/implant*/anestezia/robot* … superio*",
   // Whether somebody has to call for help, and which kind of joint or operation does better: ../judgements.js
-  near: "să/sa/de/la/pe/un/o/niciun/nicio/pentru/asta/acum/deloc/chiar/nici/vă/te/mai/dumneavoastră/nevoie/cazul/motiv/rost/necesar/imediat",
+  near: "l/îl/o/pe/să/sa/de/la/pe/un/o/niciun/nicio/pentru/asta/acum/deloc/chiar/nici/vă/te/mai/dumneavoastră/nevoie/cazul/motiv/rost/necesar/imediat",
   medic: "medic/medicul/medicului/doctor/doctorul/asistenta/asistentă/chirurg/chirurgul/spital/spitalul/urgență/urgențe/urgențele/ambulanța/ambulanță/salvarea/111/999/112/nimeni",
-  calling: "suna/sunați/suni/telefona/telefonați/chema/chemați | merge/mergeți/mergi/vedea/vedeți/consulta/consultați/deranja/deranjați/contacta/contactați …near @medic",
-  needless: "nu e/este/aveți/ai/trebuie/merită/există/are …near @calling | nu aveți/ai/e/este nevoie …near @medic | fără …near @calling | inutil/degeaba …near @calling",
-  uncall: "nu/niciodată …near suna/sunați/suni/telefonați/telefona/chemați/chema | nu mergeți/merge/deranjați/deranja/consultați/contactați …near @medic | nu aveți/ai/există … griji/îngrijor*/alarm* | nimic … îngrijor*",
+  calling: "suna/sunați/suni/telefona/telefonați/chema/chemați | merge/mergeți/mergi/vedea/vedeți/consulta/consultați/deranja/deranjați/contacta/contactați/anunța/anunțați/informa/informați …near @medic",
+  unable: "pagina/pagină/site/ghid/ghidul/program … nu … suna*/contact*",
+  needless: "nu e/este/aveți/ai/merită/există/are …near @calling | nu aveți/ai/e/este nevoie …near @medic | fără …near @calling | inutil/degeaba …near @calling",
+  uncall: "nu/niciodată …near suna/sunați/suni/telefonați/telefona/chemați/chema | nu mergeți/merge/deranjați/deranja/consultați/contactați …near @medic | nu vă/te/îl/o deranjați/deranja/contactați/anunțați …near @medic | nu aveți/ai/există … griji/îngrijor*/alarm* | nimic … îngrijor* | nu trebuie/trebui/ar …near @calling",
   sort: `ceramic*/metal/metalic*/plastic/titan/cimentat*/necimentat*/robot*/robotic* | minim invaziv* | proteza/proteză/protezele/proteze/genunchi/genunchiul/genunchii/șold/șoldul/șoldurile parțial*/total*/complet*/modern*
     anestezia/anestezie generală/rahidiană/spinală/epidurală/locală`,
   more: `mai bun*/bine/rău/rea/puțin*/repede/rapid*/lent*/ușor/ușoar*/greu/grea/sigur*/rezistent*/durabil*/natural*/stabil*/precis*/confortabil*/rar/rare/des/devreme/dureros*/dureroas* | mai mult decât/timp/ani | superio*/inferio*
-    dur*/doare/dor/rezist*/țin/ține mai mult`,
+    dur*/doare/dor/rezist*/țin/ține mai mult | mai mulți/multe/puțini/puține ani/luni/probleme/complicații/sânge | mai riscant*/periculo*`,
 };

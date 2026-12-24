@@ -64,9 +64,9 @@ export default {
   // Whether somebody has to call for help, and which kind of joint or operation does better: ../judgements.js
   near: "de/que/para/a/ao/o/os/as/à/às/um/uma/seu/sua/nenhum/nenhuma/se/lhe/isso/isto/já/agora/nem/necessário/preciso/necessidade/motivo/razão/pena/ir",
   medic: "médico/médica/doutor/doutora/enfermeira/enfermeiro/cirurgião/cirurgiã/urgência/urgências/hospital/ambulância/111/999/112/ninguém",
-  calling: "ligar/ligue/ligues/telefon*/chamar/chame/chames | ir/vá/ver/consult*/incomod*/contact*/visit* …near @medic",
-  needless: "não precisa/precisas/deve/deves/necessita/tem/tens/há/é/vale/adianta …near @calling | não precisa/precisas/necessita …near @medic | sem necessidade/motivo …near @calling | desnecessário …near @calling | escusa/escusas …near @calling",
-  uncall: "não/nunca ligue/ligues/chame/chames/telefone/telefones | não vá/vás/incomode/consulte/contacte/visite …near @medic | não há/tem/existe … preocup*/alarm* | nada … preocup*",
+  calling: "ligar/ligue/ligues/telefon*/chamar/chame/chames | ir/vá/ver/consult*/incomod*/contact*/visit*/avis*/inform* …near @medic",
+  needless: "não precisa/precisas/necessita/tem/tens/há/é/vale/adianta …near @calling | não precisa/precisas/necessita …near @medic | sem necessidade/motivo …near @calling | desnecessário …near @calling | escusa/escusas/escusado …near @calling",
+  uncall: "não/nunca ligue/ligues/chame/chames/telefone/telefones | não vá/vás/incomode/consulte/contacte/visite …near @medic | não há/tem/existe … preocup*/alarm* | nada … preocup* | não deve/deves/devia/devias/deveria …near @calling",
   sort: `cerâmica/metal/metálic*/plástico/titânio/cimentad*/robô*/robótic* | minimamente invasiv* | prótese/próteses/joelho/joelhos/anca/ancas/implante/implantes parcial/parciais/total/totais/completa/completas/moderna/modernas/modernos/recentes
     anestesia geral/raquidiana/espinal/epidural/local | via anterior/posterior/lateral`,
   more: `melhor*/pior*/superior*/inferior* | mais/menos tempo/anos/depressa/rápid*/rapidamente/cedo/segur*/fort*/leve*/fáci*/difíci*/resistent*/durador*/natura*/estáve*/precis*/confortáve*/dor/dores/doloros*/problemas/complicações/vezes/prováv*/do/que

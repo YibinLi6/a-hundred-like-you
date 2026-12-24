@@ -30,6 +30,7 @@ const inFull = (sentence) => sentence.replace(/(?<=\p{L})['’]ll(?!\p{L})/giu, 
 // "Detrás", "bras" and "vous préférez" only look like it, and "can" is told by what follows.
 const NO_FUTURE = "podr|poder|potr|pourr|(?:de|a)?tr|br|gr|embarr|extr|camer|desir|esper|prefer|consider|oper|liber|respir|tir|retir|vir|montr|entr|rentr|assur|mesur|cour";
 const POLITE = "(?:please|just|so|then|yes|no|well|ok|okay|and|but|definitely|simply|por favor|si|pues|entonces|s il vous plait|oui|non|alors|donc|bitte|ja|nein|dann|also|einfach|per favore|quindi|allora|sim|nao|entao|prosze|tak|nie|wiec|va rog|da|nu|atunci|lutfen|evet|hayir)";
+const NOT_NO = POLITE.replace(/\|(?:no|non|nao|nie|nu|nein|hayir)(?=\|)/g, ""); // "Não espere até amanhã" says not to
 const MAY_LEAVE_OUT_WHO = ["es", "it", "pt", "pl", "ro"];
 
 function rulesOf(code) {
@@ -55,11 +56,11 @@ function rulesOf(code) {
   };
   const oneWord = words.will?.includes("rfut") ? `${who}${small()}${notPage}(?!${line("will")}${end}|(?:${NO_FUTURE})fut${end})[a-z]+fut` : "(?!)";
   // "Please just do it." An order in Chinese has no space before it.
-  const order = (name) => new RegExp(gap ? `(?<=^|/ )(?:${POLITE} )*${line(name)}${end}` : line(name), "gu");
+  const order = (name, before = POLITE) => new RegExp(gap ? `(?<=^|/ )(?:${before} )*${line(name)}${end}` : line(name), "gu");
   return {
     order: order("order"),
     tip: order("tip"),
-    wait: order("wait"),
+    wait: order("wait", NOT_NO),
     hurry: whole(line("hurry")),
     read: (sentence) => (FUTURE[code] ? sentence.replace(FUTURE[code], "fut") : code === "en" ? inFull(sentence) : sentence),
     never: whole(line("done"), saysThat("will"), oneWord),
@@ -118,8 +119,8 @@ export function advises(text, { asked = false, language = null, visitorText = ""
       const loud = loudIn(clauses);
       const [others, before] = called < 0 ? [loud, loud] : [clauses.filter((clause) => !callsForHelp(clause)), clauses.slice(0, called)].map(loudIn);
       const says = (pattern, words = loud) => [...words.matchAll(pattern)].some(({ index }) => words.slice(0, index).search(no) < 0);
-      if (says(never) || says(should, others) || says(order, others) || (says(hurry) && !isByHelp)) return true;
-      return !hasSource && (says(card) || (says(tip) && !isByHelp) || (says(wait, before) && !calls(at - 1)) || (loud.includes(A_TIME) && says(byThen)));
+      if (says(never) || says(should, others) || says(order, others)) return true;
+      return !hasSource && (says(card) || ((says(tip) || says(hurry)) && !isByHelp) || (says(wait, before) && !calls(at - 1)) || (loud.includes(A_TIME) && says(byThen)));
     });
   });
 }

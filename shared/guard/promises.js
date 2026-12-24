@@ -16,7 +16,8 @@
 //   advise   words that open advice, near words that may follow, and operate: having the operation. In
 //            this order they make "you should soon have it", with whatever small words stand between
 //   should   other advice for or against the operation
-//   hurry    advice not to wait. Beside a call for help it is right: "don't wait any longer. Call 999."
+//   hurry    advice not to wait, which only a card may give. Beside a call for help it is right: "Don't
+//            wait any longer. Call 999."
 //   wait     advice to wait, which only a card may give. After a call for help it is right, too: "Call
 //            999. Wait until they come." Before it, it is the worst there is
 //   order    the same as an order, which counts only at the start of a clause: "have the operation"
