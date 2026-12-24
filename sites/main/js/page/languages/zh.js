@@ -480,9 +480,9 @@ const sentences = {
   "Stop reading": "停止朗读",
 
   // While the hospitals' tables are added up, and when they can't be reached.
-  "Adding up {1} hospital desks": "正在把{1}家医院的数字加起来",
-  "Adding up {1} hospital desks, region by region.": "正在把{1}家医院的数字加起来，一个地区接一个地区。",
-  "Adding up {1} hospital desks, region by region: {2}, {3}.": "正在把{1}家医院的数字加起来，一个地区接一个地区：{2}，{3}。",
+  "Adding up {1} hospitals": "正在把{1}家医院的数字加起来",
+  "Adding up {1} hospitals, region by region.": "正在把{1}家医院的数字加起来，一个地区接一个地区。",
+  "Adding up {1} hospitals, region by region: {2}, {3}.": "正在把{1}家医院的数字加起来，一个地区接一个地区：{2}，{3}。",
   "{1} people like you so far": "目前有{1}个像您这样的人",
   "{1} people so far": "目前有{1}人",
   "One hospital alone has about one person like you. Too few.": "单独一家医院里，像您这样的人大约只有一个。太少了。",

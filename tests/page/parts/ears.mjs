@@ -11,7 +11,7 @@ import { answered } from "./walk.mjs";
 
 const WORDS = "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?";
 const SAME = "Of 100 people who had a new knee, # said the same before the operation.";
-const ADDING = `heading: Adding up ${facts.desks.text} hospital desks`;
+const ADDING = `heading: Adding up ${facts.desks.text} hospitals`;
 /** Where the buttons of an offer are, for whoever hears it somewhere else on the page. */
 const YES = "To say yes or no, use the link “Skip to the guide” at the top of the page.";
 /** The title of an answer that was counted before. It says as much as the sentence that comes after the counting. */

@@ -27,7 +27,7 @@ export function adding() {
 
     /** The tables are on their way from `desks` desks. */
     begin(desks) {
-      fill(line, t`Adding up ${desks} hospital desks, region by region.`);
+      fill(line, t`Adding up ${desks} hospitals, region by region.`);
       fill(total);
     },
 
@@ -43,7 +43,7 @@ export function adding() {
       let found = 0;
       for (const { name, people } of regions) {
         found += people;
-        fill(line, t`Adding up ${desks} hospital desks, region by region: ${t(name)}, ${people}.`);
+        fill(line, t`Adding up ${desks} hospitals, region by region: ${t(name)}, ${people}.`);
         fill(total, forWhom(like ? t`${found} people like you so far` : t`${found} people so far`, whose));
         onStep(found / all);
         await pause(known ? LATER : FIRST);

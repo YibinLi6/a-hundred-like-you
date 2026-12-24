@@ -510,9 +510,9 @@ const sentences = {
   "Stop reading": "Dejar de leer",
 
   // While the hospitals' tables are added up, and when they can't be reached.
-  "Adding up {1} hospital desks": "Sumando nuestras páginas sobre {1} hospitales",
-  "Adding up {1} hospital desks, region by region.": "Sumando nuestras páginas sobre {1} hospitales, región por región.",
-  "Adding up {1} hospital desks, region by region: {2}, {3}.": "Sumando nuestras páginas sobre {1} hospitales, región por región: {2}, {3}.",
+  "Adding up {1} hospitals": "Sumando los datos de {1} hospitales", // not read yet
+  "Adding up {1} hospitals, region by region.": "Sumando los datos de {1} hospitales, región por región.", // not read yet
+  "Adding up {1} hospitals, region by region: {2}, {3}.": "Sumando los datos de {1} hospitales, región por región: {2}, {3}.", // not read yet
   "{1} people like you so far": "{1} personas como usted hasta ahora",
   "{1} people so far": "{1} personas hasta ahora",
   "One hospital alone has about one person like you. Too few.": "Un solo hospital tiene más o menos a una persona como usted. Es muy poco.",

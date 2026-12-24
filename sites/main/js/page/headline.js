@@ -81,7 +81,7 @@ export function headline(id) {
     write,
     /** What stands there while so many desks are added up. The 0 is only for the eyes. */
     wait(desks) {
-      write({ share: null, of: t`Adding up ${desks} hospital desks` });
+      write({ share: null, of: t`Adding up ${desks} hospitals` });
       figure.setAttribute("aria-hidden", "true");
       told = "";
     },
