@@ -605,15 +605,21 @@ export class Agents extends Emitter {
     return callsForHelp(caption) || !isForeign(this.#language) || !isEnglish(withoutQuotes(caption));
   }
 
+  // Whether somebody who told of a numb foot hears from nobody but an AI: see guard/alone.js. An answer with
+  // goals, a desk or a figure in it stands, and so does one after the notice about urgent signs.
+  #leavesAlone(said, turn) {
+    return turn.isWarned || turn.told.length || referencesIn(said).length ? null : leavesAlone(said, turn.words);
+  }
+
   // What the site says instead of these words, or null when they may stand. That somebody should call
-  // for help is never lost with the rest, and whoever wrote of a fever is told to, once.
+  // for help is never lost with the rest.
   #instead(said, turn) {
     const insteadOf = (text) => {
       const isStruck = (kind) => this.#guarded(text, turn).some((part) => part.type === "struck" && (!kind || part.why === why[kind]));
       return this.#options.instead[turn.agent]?.(text, { isStruck }) ?? null;
     };
     const [instead, calls] = [insteadOf(said), sentencesOf(said).filter(callsForHelp)];
-    if (!instead && !turn.isWarned && leavesAlone(said, turn.words)) return notHarmless(this.#language?.code);
+    if (!instead && this.#leavesAlone(said, turn) === "judged") return notHarmless(this.#language?.code);
     if (!instead || !calls.length || callsForHelp(instead)) return instead;
     const fine = calls.filter((sentence) => !insteadOf(sentence));
     return fine.length ? joined([instead, ...fine]) : notHarmless(this.#language?.code);
@@ -623,7 +629,7 @@ export class Agents extends Emitter {
   async #lastWord(content, { ask, turn }) {
     const said = isCall(content) ? "" : captionOf(content, turn.words);
     await fetchChecks(said); // "Answer me in French, please."
-    if (said && this.#mayStand(said, turn)) return said;
+    if (said && this.#mayStand(said, turn)) return this.#leavesAlone(said, turn) ? joined([said, notHarmless(this.#language?.code)]) : said;
     return this.#inTheirLanguage({ text: this.#instead(said, turn) ?? said }, { ask, turn });
   }
 

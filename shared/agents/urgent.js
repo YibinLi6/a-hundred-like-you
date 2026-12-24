@@ -23,6 +23,9 @@ async function otherLanguagesFor(text) {
   return (likely.length ? likely.filter((lang) => known.includes(lang)) : known).map((lang) => ({ lang, ...PHRASES.get(lang) }));
 }
 
+/** The words of a language for signs, for doubts and for what is past, when they are here. */
+export const signWords = (code) => PHRASES.get(code)?.words;
+
 const isInTwo = (when) => when.includes(" "); // it may take two sentences to say
 
 function holds(when, reading, doubt) {

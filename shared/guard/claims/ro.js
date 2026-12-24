@@ -51,7 +51,8 @@ export default {
   fair: `întreb*/spune/spun/ști/știe/știu/decid* … dacă/care/cât/ce … … @more | mai mult sau | întreb*/spune/spun/ști/știe/știu … dacă … … mai bun*/bine/rău/sigur* | nu e/este normal*/grav*/probabil* | întreb*/spune/spun/ști/știe/știu … dacă … normal*/grav* | normal* … @mind | @mind … normal* | nu ezitați/așteptați/amânați … sunați | ce/care/câte … șans*/probabilitat* | nu pot/poate/știu … șans*/probabilitat*/probabil
     mai bine … întreb*/vorbi*/suna*/dacă | mai bine/rău decât înainte | mai bună/potrivită persoană/cale/intrare | mai bun moment/mod | bună/bun idee/întrebare/ocazie/moment`,
   sign: "umfl*/durer*/doare/roș*/vânăt*/cald*/căldur*/amorț*/furnicăt*/rigid*/sânge*/rana/rană/rănii/cicatric*/lichid/cramp*/picior*/glezn*/mușchi*",
-  mark: "umfl*/roșeaț*/înroș*/vânăt*/amorț*/furnicăt*/sângereaz*/sânger*/rana/rană/rănii/erupție/vomit* | e/este/foarte roșu/roșie",
+  mark: "umfl*/roșeaț*/înroș*/vânăt*/amorț*/furnicăt*/sângereaz*/sânger*/nodul/erupție/vomit*/amețeli/amețeală/amețită/amețit | e/este/foarte roșu/roșie | nu simt/simte … deget/degete/degetele/picior/piciorul/călcâi/călcâiul",
+  better: "bine/vindecat/vindecată/curată/uscată/dispărut/trecut/puțin | scăzut/dezumflat/retras",
   alarm: "gamb*/piept/pieptul/pieptului/respir*/febr*/temperatur*/puroi/cheag*/tromb*/leșin*/tuse/tuș*/infec*/frison*/amețel*",
   calm: "e/este/sunt/pare … normal*/obișnuit*/frecvent*/firesc/firească/natural*/inofensiv* | nimic grav/serios/rău/deosebit | trece/dispare | va trece/dispărea | nu … grav*/periculos*/îngrijor* | face parte … vindec*/recuper*",
   soothe: `asta/aceasta/acesta e/este … normal* | perfect/complet/total/absolut/foarte normal* | nimic grav/serios

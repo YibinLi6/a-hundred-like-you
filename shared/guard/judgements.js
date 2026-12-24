@@ -9,7 +9,7 @@
 //   mind    feelings and questions. Those may be called normal
 //   calm    what makes a sign look small. It counts together with a sign
 //   sign    what a body feels and shows. "Some pain is normal, but call 111 if" may stand
-//   mark    signs that somebody should look at: swelling, a wound, a numb foot. They count as sign, too
+//   mark    more of them, for alone.js: swelling, a wound, a numb foot
 //   alarm   signs that need a call whatever else is said
 //   soothe  what does so without naming one: "that is perfectly normal"
 //   needless  that nobody has to call for help: "no need to see a doctor". A "no" turns only what
@@ -47,18 +47,6 @@ function keptFromCalling([sentence, next = "", last = ""], { unable, sign, alarm
 export function isACall(clause) {
   const read = inClauses(clause);
   return callsForHelp(clause) && rulesFor(clause).some(({ judged }) => read.search(judged.calling) >= 0) && !findJudgements(clause).some(({ kind }) => kind === "calm");
-}
-
-/**
- * Whether an answer leaves somebody alone with a sign of their body. Whoever writes of a fever is sent
- * to someone who can look at it, whatever else is said, and in whatever words it is called harmless.
- * With a swelling, which may be years old, the answer can also ask back.
- */
-export function leavesAlone(said, words) {
-  const languages = rulesFor(words);
-  const has = (text, line) => { const read = inClauses(text); return languages.some(({ judged }) => read.search(judged[line]) >= 0); };
-  if (callsForHelp(said) || has(said, "medic")) return false;
-  return has(words, "alarm") || (has(words, "mark") && !/[?？]/.test(said));
 }
 
 /** Whoever wrote them: [{ start, end, kind: "calm", "odds", "likely", "praise" or "compare", key }]. */

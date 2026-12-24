@@ -43,7 +43,8 @@ export default {
   mind: "gergin*/kork*/endişe*/kaygı*/heyecan*/soru/sorular*/şüphe*/tedirgin*/stres*",
   fair: `en güvenlisi/iyisi/doğrusu … doktor*/hekim*/hemşire* | hangi … … @more | @more … … sor*/söyleyemem/bilemem/bilmiyor*/diyemem | daha az veya | daha iyi*/kötü*/güvenli* olup/mi/mı | normal değil* | normal … olup/olmadığını/mi | @mind … normal* | normal* … @mind | beklemeyin/çekinmeyin … arayın | şans*/olasılı*/ihtimal* … söyleyemem/bilemem/diyemem/söyleyemez/kaç | sormak/öğrenmek/aramak … daha iyi* | doktor*/hekim*/cerrah* … görün*/git*/göster*/sor*/konuş* … daha iyi* | öncekinden/öncesinden/öncesine … daha iyi/kötü | benden/bizden/sayfadan/sayfamızdan daha iyi | en iyi … kişi/zaman/yol | iyi bir fikir/soru/fırsat/zaman | en iyi … tanır*/bilir* | iyi şanslar`,
   sign: "şiş*/ağrı*/acı/acısı/acıyor/kızar*/kırmızı*/morar*/morluk*/sıcak*/uyuş*/karıncalan*/sertlik/tutukluk/kanam*/kan/yara/yaram*/yaranız*/yarası*/yaranın/yaralar*/sızıntı/sıvı*/kramp*/bacak*/bacağ*/ayak*/ayağ*/bilek*/kas/kaslar*",
-  mark: "şiş*/kızarık*/kızarm*/morluk*/morar*/uyuş*/karıncalan*/kanam*/kanıyor/yara/yaram*/yarası*/yaranız*/döküntü*/kusuyor*/kustum/kusma*",
+  mark: "şiş*/kızar*/morluk*/morar*/uyuş*/karıncalan*/kanam*/kanıyor/döküntü*/kusuyor*/kustum/kusma* | baş/başım/başı dön* | parmağımı/parmaklarımı/ayağımı/bacağımı/topuğumu … hissetmiyor*/hissedemiyor*",
+  better: "iyi/iyileşti/iyileşiyor/geçti/temiz/kuru/kayboldu/azaldı/indi | söndü/küçüldü/azalıyor",
   alarm: "baldır*/göğüs*/göğs*/nefes*/solun*/ateş*/irin*/pıhtı*/bayılacak*/baygın*/bayılma*/öksür*/enfeksiyon*/titre* | baş/başım/başı/başımın dön*",
   calm: "normal*/olağan*/doğal*/yaygın*/zararsız*/sıradan* | önemli/ciddi/tehlikeli/sorun değil*/yok | ciddi bir şey değil*/yok | geçer/geçecek/kaybolur | iyileşmenin … parçası*",
   soothe: `bu/bunlar … normal* | gayet/tamamen/derece/çok/oldukça/kesinlikle normal* | ciddi bir şey değil*/yok
