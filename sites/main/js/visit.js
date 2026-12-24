@@ -15,6 +15,7 @@ import { readFinding } from "./proposal.js";
 import { learn, sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 import { Paper, pickQuestions, readyQuestions } from "./sheet-questions.js";
+import { studiesBehind } from "./studies.js";
 
 export const SCENES = ["arrive", "heard", "about", "answer", "sheet"];
 /** Everything after these is about one question, and so about one joint. */
@@ -64,6 +65,7 @@ export class Visit extends Emitter {
   #partners = null;
   #cards = new Map(); // ref > the card, or null while its desk has not sent it
   #figures = new Map(); // ref > what the chosen hospital's desk said, or null after a reload until it has said it again
+  #studies = new Map(); // link of a study > what CiteGuard has said about it
   #everyones = new Map(); // question id > the count of everybody's answers, without the visitor's own. leftOut names the regions that are not in it
   #code = null; // of the hospital that the visitor picked. What it is called comes with the partners
   #paper = new Paper();
@@ -567,6 +569,26 @@ export class Visit extends Emitter {
     return Boolean(card);
   }
 
+  /**
+   * What CiteGuard, another team's website, has said about a study, by its link: { isWithdrawn, … } as in
+   * shared/agents/withdrawn.js. Undefined as long as nobody has asked, or got an answer.
+   */
+  saidOf(url) {
+    return this.#studies.get(url);
+  }
+
+  /** CiteGuard has answered: [[link, what it said]]. */
+  learnOf(studies) {
+    for (const [url, said] of studies) this.#studies.set(url, said);
+    this.#changed("studies");
+    if (this.sheet) this.#layOut();
+  }
+
+  /** Whether one of the studies behind a card has been withdrawn. Then nobody should rely on it. */
+  isWithdrawn(card) {
+    return studiesBehind([card]).some(({ url }) => this.saidOf(url)?.isWithdrawn);
+  }
+
   /** The hospital the visitor picked: { code, name, town, url }, or null. */
   get hospital() {
     const hospital = this.#code && this.partners?.hospital(this.#code);
@@ -658,9 +680,18 @@ export class Visit extends Emitter {
     return !ids.length || !this.#joint || ids.some((id) => this.questions.get(id)?.joint === this.#joint);
   }
 
+  // The cards that have a question for the sheet.
+  #asking() {
+    return this.cards.filter(({ joints, goals, ask }) => ask && (!this.#joint || joints.includes(this.#joint)) && this.#isWanted(list(goals)));
+  }
+
+  /** Those of them whose question is not on it, because a study behind them has been withdrawn. */
+  get takenOff() {
+    return this.#asking().filter((card) => this.isWithdrawn(card));
+  }
+
   #ready() {
-    const isTheirs = ({ joints }) => !this.#joint || joints.includes(this.#joint);
-    const cards = this.cards.filter((card) => isTheirs(card) && this.#isWanted(list(card.goals))), figures = this.figures.filter(({ question }) => this.#isWanted([question]));
+    const cards = this.#asking().filter((card) => !this.isWithdrawn(card)), figures = this.figures.filter(({ question }) => this.#isWanted([question]));
     return readyQuestions({ goals: this.#open(), cards, figures, finder: this.finder, told: this.text });
   }
 
@@ -753,6 +784,7 @@ export class Visit extends Emitter {
       cards: [...this.#cards.keys()],
       hospital: this.#code,
       figures: [...this.#figures.keys()],
+      studies: [...this.#studies],
       sheet: this.sheet && this.#paper.snapshot(),
       scene: this.scene,
       question: this.question,
@@ -764,7 +796,7 @@ export class Visit extends Emitter {
    * there. What can't be had now keeps its place, so that one reload without a desk forgets nothing.
    * Returns `restored`.
    */
-  restore({ words = [], joint = null, jointByTap = false, goals = [], taps = [], choices = [], cards = [], hospital = null, figures = [], sheet = null, scene = "arrive", question = null }) {
+  restore({ words = [], joint = null, jointByTap = false, goals = [], taps = [], choices = [], cards = [], hospital = null, figures = [], studies = [], sheet = null, scene = "arrive", question = null }) {
     this.words = [...words];
     this.words.forEach((typed) => this.finder.hear(typed));
     this.#joint = joint;
@@ -776,6 +808,7 @@ export class Visit extends Emitter {
     this.#choices = new Map(choices);
     this.#cards = new Map(cards.map((ref) => [ref, null]));
     this.#figures = new Map(figures.map((ref) => [ref, null]));
+    this.#studies = new Map(studies);
     this.#code = hospital;
     this.#paper = new Paper(sheet ?? {});
     this.sheet = null;

@@ -1,0 +1,66 @@
+// Asks CiteGuard, another team's website, whether the studies behind our cards have been withdrawn. Code asks and code
+// answers, so it works without an AI, too. Nothing of that website is loaded before somebody has tapped for it. What
+// goes out are the numbers of the studies, their DOIs, and "Who was asked" shows each of them.
+
+/** What the log says of a site without an answer, as for all others. */
+const NO_ANSWER = "The site did not answer.";
+
+/** One line of our own for each study, for the log: "10.2522/ptj.20070374: not withdrawn". */
+const lineOf = ([doi, { isWithdrawn, isHalf, bad, works }]) => `${doi}: ${isWithdrawn ? "withdrawn" : "not withdrawn"}${bad > 0 ? `, but ${bad} of the ${works} works that it cites` : ""}${isHalf ? ", by one of two registers" : ""}.`;
+
+export function citeGuard(page) {
+  const { visit } = page;
+  const silent = new Set(); // the links of the studies that it gave no answer about when it was asked last
+  const listeners = [];
+  let now = null; // what it is looking up: { studies, done, said }, with a Map of what it has said so far, by link
+  const changed = () => listeners.forEach((listener) => listener());
+
+  async function ask(studies) {
+    if (now) return;
+    now = { studies, done: 0, said: new Map() };
+    changed();
+    const { agents, asked } = page.voice;
+    let entry = null, found = new Map(), links = new Map(); // DOI > link
+    try {
+      const partners = await page.partners(), desks = [...new Set(studies.map(({ desk }) => desk))];
+      const [{ lookUp }, one, ...lists] = await Promise.all([import("../../agents/withdrawn.js"), partners.citeGuard(), ...desks.map((desk) => partners.studies(desk))]);
+      const numbers = Object.assign({}, ...lists), { site } = one;
+      links = new Map(studies.map(({ url }) => [numbers[url], url]));
+      found = await lookUp([...links.keys()], {
+        address: site.url, label: site.name,
+        onSend(doi) { // the log has what has gone out so far, and nothing that has not
+          if (entry) entry.what += `, ${doi}`;
+          else entry = agents.notes(site, doi);
+          entry.size = entry.what.length;
+          asked.update();
+        },
+        onAnswer(doi, said) {
+          now.done += 1;
+          if (said) now.said.set(links.get(doi), said);
+          changed();
+        },
+      });
+    } catch { /* without our own lists nobody can be asked, and that is the same to the visitor */ }
+    for (const { url } of studies) silent.add(url);
+    for (const doi of found.keys()) silent.delete(links.get(doi));
+    if (entry) Object.assign(entry, found.size > 0 ? { reply: { text: [...found].map(lineOf).join(" "), shown: [] } } : { failed: NO_ANSWER });
+    asked.update();
+    now = null;
+    visit.learnOf([...found].map(([doi, said]) => [links.get(doi), said]));
+    changed();
+  }
+
+  return {
+    /** Asks about some studies, as studiesBehind() has them. It never fails, and one round has to end before the next. */
+    ask,
+    get now() {
+      return now;
+    },
+    /** Whether it was asked about one of these studies and gave no answer. That says nothing about the study. */
+    isSilentOn: (studies) => studies.some(({ url }) => silent.has(url)),
+    /** Calls `listener` whenever one more study has been looked up, and when it begins and ends. */
+    onChange(listener) {
+      listeners.push(listener);
+    },
+  };
+}

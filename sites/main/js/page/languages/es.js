@@ -1041,6 +1041,36 @@ const sentences = {
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "Es una página web aparte, y también es nuestra. Las preguntas que envíe se añaden a esta hoja.", // not read yet
   "They are ours too. The questions they send come onto this page.": "También son nuestras. Las preguntas que envíen se añaden a esta hoja.", // not read yet
 
+  // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
+  "Has the study behind these questions been withdrawn?": "¿Se ha retirado el estudio en el que se basan estas preguntas?", // not read yet
+  "Has one of the {1} studies behind these questions been withdrawn?": "¿Se ha retirado alguno de los {1} estudios en los que se basan estas preguntas?", // not read yet
+  "CiteGuard, another team's website, can look it up. Only the number of the study goes there.": "CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envía el número del estudio.", // not read yet
+  "CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.": "CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envían los números de los estudios.", // not read yet
+  "Ask CiteGuard": "Preguntar a CiteGuard", // not read yet
+  "CiteGuard is looking.": "CiteGuard lo está consultando.", // not read yet
+  "CiteGuard has looked up {1} of {2}.": "CiteGuard ha consultado {1} de {2}.", // not read yet
+  "The study behind these questions has not been withdrawn.": "El estudio en el que se basan estas preguntas no ha sido retirado.", // not read yet
+  "Neither of the {1} studies behind these questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan estas preguntas ha sido retirado.", // not read yet
+  "None of the {1} studies behind these questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan estas preguntas ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basan estas preguntas, y no ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basan estas preguntas, y ninguno ha sido retirado.", // not read yet
+  "{1}, another team's website, looked on {2}.": "{1}, la página web de otro equipo, lo consultó el {2}.", // not read yet
+  "It cites a work that has been withdrawn.": "Cita un trabajo que ha sido retirado.", // not read yet
+  "One of them cites a work that has been withdrawn.": "Uno de ellos cita un trabajo que ha sido retirado.", // not read yet
+  "{1} of them cite a work that has been withdrawn.": "{1} de ellos citan un trabajo que ha sido retirado.", // not read yet
+  "It could only look in one of two registers of research.": "Solo pudo consultar uno de los dos registros de investigación.", // not read yet
+  "For {1} of them it could only look in one of two registers of research.": "Para {1} de ellos solo pudo consultar uno de los dos registros de investigación.", // not read yet
+  "It gave no answer about the other one. That says nothing about it.": "Sobre el otro no respondió. Eso no dice nada sobre él.", // not read yet
+  "It gave no answer about the other {1}. That says nothing about them.": "Sobre los otros {1} no respondió. Eso no dice nada sobre ellos.", // not read yet
+  "Ask about the other one": "Preguntar por el otro", // not read yet
+  "Ask about the other {1}": "Preguntar por los otros {1}", // not read yet
+  "CiteGuard can't be reached right now. That says nothing about the studies.": "Ahora mismo no se puede conectar con CiteGuard. Eso no dice nada sobre los estudios.", // not read yet
+  "This study has been withdrawn. Don't rely on it.": "Este estudio ha sido retirado. No se fíe de él.", // not read yet
+  "These studies have been withdrawn. Don't rely on them.": "Estos estudios han sido retirados. No se fíe de ellos.", // not read yet
+  "Its question is not on the page any more.": "Su pregunta ya no está en la hoja.", // not read yet
+  "Their questions are not on the page any more.": "Sus preguntas ya no están en la hoja.", // not read yet
+  "This study has been withdrawn: {1}. Don't rely on it. Its question is not on this page.": "Este estudio ha sido retirado: {1}. No se fíe de él. Su pregunta no está en esta hoja.", // not read yet
+
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
   "The guide": "La guía",

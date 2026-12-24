@@ -4,7 +4,7 @@
 
 import { readReference } from "../guard/references.js";
 import { countPlaces, hospitalsIn, nameWords, placeIn, shortName } from "../agents/hospital-names.js";
-import { neighboursAt } from "./neighbour-list.js";
+import { byCodeAt, neighboursAt } from "./neighbour-list.js";
 
 const DESKS = {
   evidence: { letter: "E", name: "The evidence desk" },
@@ -61,6 +61,11 @@ export class Partners {
   /** What one of them says to do in the months around the operation: the lines of its plan.json. */
   plan(desk) {
     return this.#file("plans", desk);
+  }
+
+  /** The numbers of the studies that the cards of one of them name, by their links: { "https://pubmed…": "10.2522/ptj…" }. */
+  studies(desk) {
+    return this.#file("studies", desk);
   }
 
   /**
@@ -169,6 +174,11 @@ export class Partners {
    */
   neighbours() {
     return neighboursAt(this.#base);
+  }
+
+  /** CiteGuard, which can tell whether a study has been withdrawn: { site, … }. No AI has a part in it. Null while neighbours.json can't be read. */
+  citeGuard() {
+    return byCodeAt(this.#base, "CiteGuard");
   }
 
   // --- For the agents -------------------------------------------------------------------------

@@ -11,7 +11,8 @@ import { nameOf } from "./asking.js";
 import { facts } from "./facts.js";
 import { letters } from "./letters.js";
 import { drawPaper } from "./paper.js";
-import { forSurgeon, linesOf, RISKS, saySheet, sources, withAdvice } from "./sheet-words.js";
+import { cardsOf, forSurgeon, fromWhere, linesOf, RISKS, saySheet, withAdvice } from "./sheet-words.js";
+import { stillStands } from "./still-stands.js";
 import { waysToTake } from "./take.js";
 import { fromMe } from "./wording.js";
 
@@ -49,8 +50,10 @@ export function sheet(page) {
   const theirs = el("h2", { tabindex: "-1" }), whose = el("p");
   const letter = letters({ agents: voice.agents, ask: voice.askHere, onAsk: () => theirs.focus({ preventScroll: true }), onAnswer: takeIn });
   const desks = el("section", { class: "other-sites floor" }, theirs, whose, letter.element);
+  const studies = stillStands(page);
   let lines = []; // every question there is
   let on = []; // those on the paper
+  let settled = []; // the ids of those that CiteGuard was asked about. They don't go because its answer needs a line
   let known = null, pain = null; // what is the same for everyone: the facts, and how pain changed
   let busy = false;
   const isAbroad = () => spokenNow().code !== "en";
@@ -65,6 +68,7 @@ export function sheet(page) {
       el("p", { class: "t-title" }, t`Take this with you.`),
       el("div", { class: "do" }, waysToTake({ sheets: () => sheets(on), tell: (text) => { fill(taken, text); tell(text); } })),
       taken, waiting, long),
+    studies.element,
     el("div", { class: "beneath" }, both,
       el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) }, t`Change something`),
       el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) }, t`One for the fridge, too`),
@@ -81,7 +85,7 @@ export function sheet(page) {
    */
   function fit(wanted) {
     const wished = new Map(visit.snapshot().sheet.wishes);
-    const stays = ({ ids }) => ids.some((id) => wished.get(id));
+    const stays = ({ ids }) => ids.some((id) => wished.get(id) || settled.includes(id));
     const wait = new Set(), advised = withAdvice(wanted);
     const trials = sheets(wanted).map((says) => {
       const trial = el("article", { class: "paper" });
@@ -92,10 +96,10 @@ export function sheet(page) {
     const set = (name, value) => section.style.setProperty(name, value);
     const show = (one, shown) => {
       wait[shown ? "delete" : "add"](one);
-      const left = sources(wanted.filter((other) => !wait.has(other)));
+      const from = Object.entries(fromWhere(visit, wanted.filter((other) => !wait.has(other))));
       trials.forEach((trial, i) => {
         trial.querySelector(`.asks [data-id="${CSS.escape(one.id)}"]`).hidden = !shown;
-        fill(trial.querySelector(".sources"), i ? inEnglish(left) : left);
+        for (const [what, left] of from) fill(trial.querySelector(`.${what}`), i ? inEnglish(left) : left);
       });
     };
     const left = ([width, height]) => { // of a page, in pixels
@@ -149,6 +153,7 @@ export function sheet(page) {
     copy.hidden = both.hidden = !english;
     fill(copy, english && [el("h2", { class: "t-say" }, t`The same in English, for the surgeon`), el("article", { class: "paper", lang: "en-GB" })]);
     if (english) drawPaper(copy.lastChild, english);
+    studies.draw(cardsOf(on));
     drawDesks();
     fill(long, !fits && TOO_LONG);
   }
@@ -241,7 +246,10 @@ export function sheet(page) {
     requestAnimationFrame(() => { isDue = false; if (!section.hidden) visit.draftSheet(); });
   }
 
-  visit.on("change", ({ what }) => { if (what === "sheet" && !busy && !section.hidden) redraw(); });
+  visit.on("change", ({ what }) => {
+    if (what === "studies") settled = on.flatMap(({ ids }) => ids);
+    if (what === "sheet" && !busy && !section.hidden) redraw();
+  });
   voice.agents.on("offers", () => { if (visit.sheet && !section.hidden) redraw(); }); // a word of theirs that a desk knows about. On the way to this scene there is no sheet yet
   return {
     section,
