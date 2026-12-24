@@ -48,6 +48,7 @@ const PATIENCE_ON_THIS_COMPUTER = { theirs: { toLoad: 8_000, toAnswer: 90_000 },
 const TRANSLATION_LIMIT = 6_000; // then the English stays
 const TIME_TO_LOAD = 8_000; // for our own agents, when somebody writes before they are here
 const TIME_FOR_THE_SHARE = 3_000; // to hear how much of our free AI is left today
+const today = () => new Date().toISOString().slice(0, 10);
 // Every request says which page it is for: our relay takes no other.
 const OUR_PAGE = "A Hundred Like You";
 const TRANSLATOR = `You translate single sentences of the page "${OUR_PAGE}" for its visitors.`;
@@ -129,7 +130,7 @@ export class Agents extends Emitter {
   #manifest = null;
   #opening = null;
   #isStarted = false;
-  #relayEmpty = false;
+  #emptyOn = ""; // the day on which our free AI was used up. The next one begins at 00:00 UTC, as the relay counts them
   #trusted = new Set(); // sites the visitor said yes to for the rest of the visit
   #history = [];
   #turn = null;
@@ -213,6 +214,10 @@ export class Agents extends Emitter {
     if (signIn?.ok) this.#open(); // with the new key, whatever was open before
     await this.#opened();
     return { mode: this.mode, signIn };
+  }
+
+  get #relayEmpty() {
+    return this.#emptyOn === today();
   }
 
   /** "own" with the visitor's AI, "free" with the site's allowance, "none" with neither. */
@@ -407,7 +412,7 @@ export class Agents extends Emitter {
 
   async #answer(turn) {
     if (this.#isStarted && !this.#manifest && !this.keys.current && !this.off) await this.#toBeHere();
-    if (this.mode === "none") throw new PlainFailure("no-ai");
+    if (this.mode === "none") throw new PlainFailure(this.#relayEmpty && !this.off && !turn.agreed ? "relay-used-up" : "no-ai");
     const engine = await this.#opened();
     await this.#options.prepare(turn.agreed ? "" : turn.words);
     engine.history = engine.history.slice(-REMEMBERED_MESSAGES).map((message) => ({ ...message, content: cut(message.content, REMEMBERED_LENGTH) }));
@@ -792,7 +797,7 @@ export class Agents extends Emitter {
     const route = this.#routes.get(parentSpan) || "";
     if (!route.startsWith("relay-")) return;
     const state = route.slice("relay-".length);
-    if (state === "used-up") this.#relayEmpty = true;
+    if (state === "used-up") this.#emptyOn = today();
     const failure = new PlainFailure(route, plainText(reply.content));
     this.emit("relay", { state, message: failure.message, mode: this.mode });
     if (this.#turn && !this.#turn.isOver) {
