@@ -62,7 +62,7 @@ async function lookAround(page, windows, what = "") {
 async function lookCloser(page, what) {
   await lettersOf(page, 32);
   await lookAround(page, PHONES, `${what} with large letters`);
-  await page.locator("main > section:not([hidden]) details").evaluateAll((all) => { for (const one of all) one.open = true; });
+  await page.locator("main > section:not([hidden]) details, dialog[open] details").evaluateAll((all) => { for (const one of all) one.open = true; });
   await lookAround(page, PHONES, `${what} with large letters and unfolded`);
   await lettersOf(page, 16);
 }
