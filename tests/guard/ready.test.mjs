@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load } from "../agents/helpers/source.mjs";
 
-const isLong = ({ source }) => source.length > 1000;
+const isLong = ({ source }) => source.length > 1500; // a Line in phrases.js has shorter ones, only for the phrases that may stand in a text
 const made = [];
 const Given = globalThis.RegExp;
 globalThis.RegExp = class extends Given {

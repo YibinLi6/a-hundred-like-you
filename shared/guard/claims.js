@@ -13,10 +13,12 @@
 //   all     everybody, or nobody
 //   every   the same with a word for people: "all patients"
 //   can     being able to
+//   goes    how it goes, when nobody is named who does it: "possible", "hard", "it works"
+//   forMany for whom, behind that or in front of it: "kneeling is possible for many"
 //   again   what this page counts: what people do again after the operation
 //   felt    how it went for people
 //   fare    the same, and small words that say it after a number: "9 did"
-//   usually how often something is so: "people usually can". "Always" and "never" are in ever
+//   usually how often something is so: "people usually can", "kneeling is common". "Always" and "never" are in ever
 //   others  who may be meant besides people: "they usually can"
 //   you     whose state it is: "you often sleep badly"
 //   risk    how safe something is. Only a card can know that

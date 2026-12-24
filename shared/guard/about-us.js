@@ -43,7 +43,8 @@ export function findAboutUs(text) {
   const languages = rulesFor(text), isDenied = (words) => languages.some(({ never }) => words.search(never) >= 0);
   return [...text.matchAll(SENTENCE)].filter(([sentence]) => !/[?？]/.test(sentence)).flatMap(({ 0: sentence, index }) => {
     const place = { start: index + sentence.search(/\S/), end: index + sentence.trimEnd().length, kind: "us" };
-    return languages.flatMap(({ us, own, fine, and, unless, given, hands, ...words }) => {
+    return languages.flatMap((words) => {
+      const { us, own, fine, and, unless, given, hands } = words;
       let isListed = false; // "No hospital, doctor or part of the NHS runs this page": the no of a list stands in front of it
       const clauses = sentence.split(CLAUSE).flatMap((part) => {
         const all = part.split(and).map(read), isFree = isListed || isDenied(all[0]);

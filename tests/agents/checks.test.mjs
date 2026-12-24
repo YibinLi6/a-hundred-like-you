@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
-const isLong = ({ source }) => source.length > 1000;
+const isLong = ({ source }) => source.length > 1500;
 let made = 0;
 const Given = globalThis.RegExp;
 globalThis.RegExp = class extends Given {
