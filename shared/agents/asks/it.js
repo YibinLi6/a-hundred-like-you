@@ -4,6 +4,10 @@ export default {
   training: "eserciz*/fisioterap*/fisioterapista/riabilitazione/ginnastica/allena*/lezion*/pesi/equilibrio",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "e/ed/o",
+  no: "non/mai/neanche/nemmeno",
+  noAfter: "alzo/sdraio/siedo/abbasso/piego/muovo/sveglio/giro/fermo/stendo/corico/inginocchio",
+  bare: `che/cosa/cos/quale/quali/chi/quando/come/quanto/quanta/quanti/quante/dove/perché/qualcosa/niente/tutto/altro/altri/altra/cose/modo | aiut*/funziona*/serve/servono/utile/utili/meglio/miglior*/bene/buono/fare/faccio/fa/fatto/possibile/provare/iniziare/comincio/cominciare
+    bisogna/occorre/succede/sapere/posso/può/possiamo/potrei | primi/prime/tempo/presto/prima/dopo/poi/adesso/ora/più/meno/molto/davvero/ancora/già/spesso/ci/vuole/si/è/giorno/giorni/volta/volte | gente/persone/qualcuno | studi/studio/ricerca/ricerche/prove/dimostrato | vita/quotidian*`,
   wish: "voglio/vuole/vorrei/vorrebbe/piacerebbe/spero/spera/sogno/sogna/manca/tornare/poter/potere/ancora/anche | di nuovo",
   doing: "inginocchiar*/dormire/guidare/camminare/salire/scendere/fare/piegar*/incrociare/alzar*/lavar*/prendere/avere/sentir*/essere/viaggiare/volare/nuotare/ballare/portare/mettere/mettermi/stare/togliere/togliermi",
 
@@ -12,8 +16,9 @@ export default {
   sheet: "domanda/domande per | domande da fare | cosa/che … chiedere/chiedergli/chiederle/domandare/chiedo | scriv*/prepar*/stamp* … foglio/domande/lista",
   hospital: "mio/nostro/suo ospedale",
 
+  science: "provato/dimostrato/prove/prova/studio/studi/ricerca/ricerche/sperimentazion*/scientific*",
   evidence: `cosa/qualcosa/niente/che … aiuta/aiutano/aiutato/aiutare/funziona/funzionano/migliora | @training … serve/servono/utile/utili/pena/aiuta/aiutano/funziona/funzionano | serve/servono/aiuta/aiutano/pena/utile/utili/funziona/funzionano … @training | serve/servono davvero/veramente
-    provato/dimostrato/prove/prova/studio/studi/ricerca/ricerche/sperimentazion*/scientific* | è vero che | meglio di | cosa/cos è meglio | qual è meglio/migliore | cosa posso/può/possiamo fare per | come posso/può/potrei … meglio/migliorare/imparare/allenarmi
+    @science | è vero che | meglio di | cosa/cos è meglio | qual è meglio/migliore | cosa posso/può/possiamo fare per | come posso/può/potrei … meglio/migliorare/imparare/allenarmi
     lista/liste/tempi/tempo di/d attesa | scegliere/cambiare … ospedale | altro ospedale | quanti/quante … guidano/guidare/guidavano`,
   onEvidence: "@training",
   may: `quando posso/potrò/potrà/può/potrei/devo/dovrò/mi/si/tolgono/torno/potremo/possiamo | quanto tempo/dura/ci | quanti giorni/mesi | quante settimane/notti | è/sarebbe pericoloso/sicuro/normale/permesso/vietato/consigliabile/prudente che/se/@doing

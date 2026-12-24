@@ -6,6 +6,9 @@ export default {
   training: "exercis*/excercis*/physio*/prehab*/rehab*/training/train/lesson/lessons/class/classes/practice/practise/practising/practicing/weights/massage/acupuncture/hydrotherapy/balance",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "and/or",
+  bare: `what/whats/which/who/whom/when/where/why/how/anything/something/nothing/everything/else/other/others/thing/things/way/ways | help*/work/works/worked/working/useful/use/good/better/best/well/improve*/make/makes/difference/matter/matters/possible/sure
+    try/tried/start/begin/take/takes/need/needed/happen*/expect/know/tell | long/soon/often/much/many/most/more/quickly/fast/sooner/faster/quicker/really/actually/now/then/first/next/later/afterwards/after/before/today/time/times | people/person/someone/anyone/everyone
+    research/study/studies/evidence/proof/proven/shown/science | few/early/life/daily/manage/cope/doesnt/dont/didnt/isnt`,
   wish: "want/wants/wish/wishes/hope/hopes/love/miss/misses/dream/dreams/dreaming/long | able to | again/also/too",
   us: "i/we/she/he/they/mum/mom/dad/mother/father/husband/wife/somebody/someone",
 
@@ -13,15 +16,16 @@ export default {
     write/make/print … sheet/questions/list`,
   hospital: "my/our/her/his/their hospital | my/our/her/his/their own/local hospital",
 
+  science: "proof/proven/proved/evidence/research/researched/study/studies/trial/trials/science/scientific",
   evidence: `what/anything/something/nothing … help/helps/helped | what works/worked/improves | anything/something … works/worked/improves/gets | does/did … help/helped/work/worked
     would/could/can/will/do @training … help/work/do/make | would/could/can/do it/that/they/these/those … help/work/do | make/makes/made a/any/much/no … difference | any/much good/use/point … for/to/in/doing/with/having
-    @training … worth/useful/pointless/point | worth … @training | in/to that/it really | there anything/something/any in/to | does it matter | does … actually/really | has/have anyone/anybody/somebody/they … found/tried/looked | be helped | proof/proven/proved/evidence/research/researched/study/studies/trial/trials/science/scientific
+    @training … worth/useful/pointless/point | worth … @training | in/to that/it really | there anything/something/any in/to | does it matter | if … dont/doesnt/not have it/the/this/an/surgery | does … actually/really | has/have anyone/anybody/somebody/they … found/tried/looked | be helped | @science
     been/was/were/actually shown/tested/tried/proven/studied | is it true that | @training … better | better than @training/nothing/without/having/doing/waiting | which/what is/are/works better/best | sooner/faster/quicker | how common/likely | show/shown/teach/taught/train me/him/her/us/them/people how/to
     what can/could i/we/she/he/they/you/people do | how can/could/do/to … better/improve/learn/practise/practice/train/strengthen/stronger | how many … drive/driving/drove | people … drive/driving/drove
     how long … wait/waiting | waiting list/lists/time/times | choose/pick/change/switch … hospital/hospitals | another/different/other hospital/hospitals | elsewhere`,
   onEvidence: `@training | muscles | approach/anterior/posterior/robot*/keyhole/cement* | instead of/without/avoid/avoiding surgery/operation/the/an/a/having/op | alternative/alternatives | disappointed/regret*/expectations
     still … pain/painful/painfull/sore/hurts/hurting | pain/painful/painfull/hurts … months/years | more help/support/appointments | second opinion | referr*/refer`,
-  may: `may @us | when can/may/could/will/would/should/do/does/is/are/did | when to/stitches/stiches/staples/clips | how soon | how long | how many days/weeks/months/nights | how quickly/fast
+  may: `may @us | when @us can/could/may/might/will/should | when can/may/could/will/would/should/do/does/is/are/did | when to/stitches/stiches/staples/clips | how soon | how long | how many days/weeks/months/nights | how quickly/fast
     safe/ok/okay/alright/fine/allowed/normal/dangerous/harmful/wise to/if/that/when/after | all right to/if | too soon/early to | am/is/are/was @us … allowed/supposed/meant/permitted | must @us
     can/could @us … yet/now/already/tonight/today/tomorrow/straightaway | can/could … straight/right away | can/could … at first | can/could … in the first | can/could … days/weeks after/later | do/does @us … have to
     what if i/we/she/he/it/the/my | what happens if/when | who/whom do/should/can/would/must i/we/she/he | who to ring/call/phone/tell/ask | should i/we/she/he be phoning/ringing/calling/worried | should i/we/she/he call/ring/phone/worry | i/we/she/he should ring/call/phone`,

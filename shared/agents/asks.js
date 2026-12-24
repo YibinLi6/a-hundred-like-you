@@ -3,6 +3,7 @@
 //
 //   evidence, onEvidence    for the desk that knows the research: ways to ask for it, such as "does
 //                           it help", and its topics, such as exercises
+//   science                 words for research itself. Who asks for a study always gets that desk
 //   may, howTo, onRecovery  for the desk that knows the weeks before and after: whether and when one
 //                           may do something, how to go about it, and its topics, such as stitches
 //   hospital, went, worse   for the hospital's own desk
@@ -11,19 +12,25 @@
 //   behind                  what a figure leaves out: "Only 12?", "And the others?"
 //   alike                   who "people like you" are
 //   wrong, safe             what can go wrong, and whether it is safe for somebody like them
+//   doctor                  what only a doctor can tell who knows them: whether they can have it with their
+//                           illness, and what to do about their other medicines
 //   lasts                   how long a new joint lasts, which nobody counted
 //   elsewhere               an operation on another part of the body
 //   coward, afraid          somebody needs a kind word first
 //   owner, source, guide, page, privacy   the page itself
 //   wish                    somebody tells what they want, which is no question
 //   hello, thanks           nothing but that: see Words.isOnly
+//   bare                    words that say nothing about a subject, as in "What helps most?"
+//   no, noAfter             before or after one of the line "may", they make a remark of it
 //   quiet, and, n, …        parts of the others, or how to read them. What is quiet doesn't count
 //
 // A line that ends in Alone counts only when it is all they wrote: "What is this?"
 
 import en from "./asks/en.js";
+import { isBackground } from "./background.js";
 import { LanguageFiles } from "./language-files.js";
-import { HAN, patternOf, readAs } from "./phrases.js";
+import { HAN, patternOf, plain, readAs } from "./phrases.js";
+import { contentWords } from "./quotes.js";
 import { Reading } from "./urgent/reading.js";
 
 const PHRASES = new LanguageFiles(en, (code) => import(`./asks/${code}.js`), (code) => `The words for what people ask in "${code}" did not load, so an AI has to tell.`);
@@ -32,6 +39,7 @@ const PHRASES = new LanguageFiles(en, (code) => import(`./asks/${code}.js`), (co
 // last three only count when nothing else does, and only in a real question. Next to another question
 // "howTo" is one too: "What helps, and what do I need at home?"
 const DESKS = [["evidence", "evidence"], ["may", "recovery"], ["onEvidence", "evidence"], ["howTo", "recovery"], ["onRecovery", "recovery"]];
+const RESEARCH = 0, WHEN = 1;
 const WAYS = 2; // of asking. The others are topics and everyday words
 const HOW_TO = 3;
 const counts = (rank) => rank === HOW_TO || (rank >= 0 && rank < WAYS);
@@ -51,6 +59,21 @@ export const isAsked = (line, question, codes) => here(codes).some((code) => {
   return read.mentions(line) || read.isAll(`${line}Alone`);
 });
 
+const bare = new Map(); // language > its words that say nothing about a subject
+function withoutBare(text, code) {
+  if (!bare.has(code)) {
+    const words = patternOf(PHRASES.get(code).bare);
+    bare.set(code, new RegExp(HAN.test(words) ? words : `(?<= |^)(?:${words})(?= |$)`, "gu"));
+  }
+  return plain(text).replace(bare.get(code), " ");
+}
+
+/** Whether a text only asks, without a word on what it is about: "What helps most after the operation?" */
+export const onlyAsks = (text, codes) => here(codes).some((code) => {
+  const rest = withoutBare(text, code);
+  return !contentWords(rest).length || isBackground(rest);
+});
+
 // "What helps, and when may I start?" is two questions. Where the parts of one stand: [{ from, to, text }].
 function partsOf(question, code) {
   const { and } = PHRASES.get(code);
@@ -63,10 +86,15 @@ function partsOf(question, code) {
   }).filter(({ text }) => /[\p{L}\p{N}]/u.test(text));
 }
 
-// The line of DESKS that a part has first, or -1.
+// The line of DESKS that a part has first, or -1. "What helps against constipation?" sounds like research, but
+// what it is about only the desk for the first weeks knows.
+const isOfTheFirstWeeks = (read) => read.mentions("onRecovery") && !["onEvidence", "science"].some((line) => read.mentions(line));
 function rankOf(part, code, isQuestion) {
   const read = reading(part, code);
-  return DESKS.findIndex(([line], i) => (i < WAYS || isQuestion) && read.mentions(line));
+  // "No puedo dormir" says what somebody can't do. "¿Puedo dormir de lado?" asks.
+  const has = (line) => (line === "may" && !isQuestion ? read.says(line) : read.mentions(line));
+  const rank = DESKS.findIndex(([line], i) => (i < WAYS || isQuestion) && has(line));
+  return rank === RESEARCH && isOfTheFirstWeeks(read) ? WHEN : rank;
 }
 
 /**

@@ -4,12 +4,15 @@ export default {
   training: "egzersiz*/fizik/fizyoterapi*/rehabilitasyon*/antrenman*/ders/dersi/dersler/jimnastik/denge/ağırlık*",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "ve/veya | ya da",
+  bare: `ne/neler/nesi/hangi/hangisi/kim/nasıl/nerede/neden/niçin/kaç/bir/şey/şeyler/başka/her/yol/yolu | yardım*/yara*/fayda*/işe/iyi/gelir/daha/en/yapabilir*/yapmalı*/yapayım/yaparım/yapılır/mümkün/dene*/başla*/gerek*/lazım/bil*/olur/olabilir | ilk/zaman/önce/sonra/şimdi/erken/çabuk/hızlı/çok
+    gerçekten/hâlâ/artık/sık/sürer/kadar/gün/günler/kez/kere | insan*/kişi*/biri/kimse | araştırma*/çalışma*/kanıt*/bilim*/mı/mi/mu/mü/ben/bana/benim | hayat*/günlük`,
   wish: "istiyor*/isterim/ister/isterdi*/umuyor*/özledim/özledi/özlüyor*/hayal*/yeniden/tekrar/yine",
 
   sheet: "randevu* … soru* | soru* … yaz*/hazırla* | ne sormalı*/sorma*/sormam/sorsam/sorabilir*/sorayım | neler sormalı*/sorabilir*/sorayım | doktora ne/neler",
   hospital: "hastanem*/hastanemiz* | benim/bizim hastane*",
 
-  evidence: `ne/neler/hangi … yardımcı/iyi/yarar/yarıyor/faydalı/geliyor/gelir | iyi gelir/geliyor | işe yarar/yarıyor/yarıyor | @training … işe/faydalı/faydası/yararlı/yarar/değer/yardımcı/gerekli | faydası/faydalı/yararlı/yararı var/mı/mi | kanıt*/kanıtlan*/araştırma*/çalışmalar*/bilimsel* | doğru mu | daha iyi … yoksa/mi/mı | hangisi daha
+  science: "kanıt*/kanıtlan*/araştırma*/çalışmalar*/bilimsel*",
+  evidence: `ne/neler/hangi … yardımcı/iyi/yarar/yarıyor/faydalı/geliyor/gelir | iyi gelir/geliyor | işe yarar/yarıyor/yarıyor | @training … işe/faydalı/faydası/yararlı/yarar/değer/yardımcı/gerekli | faydası/faydalı/yararlı/yararı var/mı/mi | @science | doğru mu | daha iyi … yoksa/mi/mı | hangisi daha
     daha hızlı/çabuk | nasıl daha/öğren*/geliştir*/güçlen* … | bekleme listesi*/süresi* | ne kadar bekle* | hastane* … seç*/değiştir* | başka hastane*/bir | kaç kişi … araba/direksiyon*`,
   onEvidence: "@training",
   may: `ne zaman | ne kadar sür*/zaman/süre/sonra/kalır*/kalacağ* | kaç gün/hafta/ay/gece | güvenli/tehlikeli/normal/sakıncalı/zararlı/yasak/serbest mi/mı/midir | sakıncası/zararı/tehlikesi var/olur | izin var/verir*/veriliyor | caiz mi | @can … hemen/artık/şimdi | çok erken | olursa/yaparsam ne | ne olur | kimi aramalı*/arayayım/ara* | aramalı/arasam mıyım/mı/iyi

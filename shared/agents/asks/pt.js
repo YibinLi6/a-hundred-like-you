@@ -4,14 +4,18 @@ export default {
   training: "exercíci*/fisio*/reabilita*/treino/treinar/aula/aulas/pesos/ginástica/equilíbrio/praticar",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "e/ou",
+  no: "não/nunca/nem",
+  bare: `que/quê/qual/quais/quem/quando/como/quanto/quanta/quantos/quantas/onde/porquê/porque/algo/alguma/nada/tudo/outra/outras/coisa/coisas/maneira/forma | ajud*/funciona*/resulta/serve/útil/melhor*/bem/bom/boa/fazer/faço/faz/possível/tentar/começar/começo/preciso
+    acontece/saber/posso/pode/podemos/poderia/devo/há | primeiros/primeiras/tempo/cedo/antes/depois/agora/mais/menos/muito/mesmo/realmente/ainda/já/dia/dias/vez/vezes/demora/leva | gente/pessoas/alguém/outros | estudo*/investigação/pesquisa*/prova*/provado/comprovado | vida/diária/diário`,
   wish: "quero/quer/queria/gostava/gostaria/adorava/adoraria/espero/espera/sonho/sonha/voltar/novamente/também/poder/saudades | de novo | outra vez",
   doing: "ajoelhar*/dormir/conduzir/dirigir/andar/caminhar/subir/descer/fazer/dobrar/cruzar/levantar*/lavar*/tomar/ter/sentir/estar/viajar/voar/nadar/dançar/usar/levar/tirar/pôr",
 
   sheet: "pergunta/perguntas para/ao/à | perguntas a fazer | que … perguntar/pergunto | escrev*/prepar*/imprim* … folha/perguntas/lista",
   hospital: "meu/nosso/seu hospital",
 
+  science: "provado/comprovado/provas/prova/estudo/estudos/investigação/pesquisa/pesquisas/ensaio/ensaios/científic*",
   evidence: `que/algo/alguma/nada … ajuda/ajudam/ajudou/ajudar/funciona/funcionam/melhora/melhoram | @training … serve/servem/útil/úteis/pena/ajuda/ajudam/funciona/funcionam/adianta | serve/servem/ajuda/ajudam/pena/útil/úteis/adianta … @training | serve/adianta de/para alguma/algo
-    provado/comprovado/provas/prova/estudo/estudos/investigação/pesquisa/pesquisas/ensaio/ensaios/científic* | é verdade que | melhor do que | melhor que | qual é melhor | que posso/pode/podemos fazer para | como posso/pode/poderia … melhor/melhorar/aprender/treinar
+    @science | é verdade que | melhor do que | melhor que | qual é melhor | que posso/pode/podemos fazer para | como posso/pode/poderia … melhor/melhorar/aprender/treinar
     lista/listas/tempo/tempos de espera | escolher/mudar/trocar … hospital | outro hospital | quantas/quantos … conduzem/conduzir/dirigir/conduziam`,
   onEvidence: "@training",
   may: `quando é/posso/pode/poderei/poderá/podia/devo/tenho/vou/começo/volto/podemos | a partir de quando | quanto tempo/demora/dura | quantos dias/meses | quantas semanas/noites | é/será/seria perigoso/seguro/normal/permitido/proibido/mau/recomendável/prudente que/se/@doing

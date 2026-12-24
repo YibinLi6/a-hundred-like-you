@@ -4,6 +4,9 @@ export default {
   training: "übung*/physio*/krankengymnastik/reha/training/trainieren/kurs/kurse/kraftsport/gymnastik/gleichgewicht*/gewichte",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "und/oder",
+  bare: `was/welche*/wer/wem/wen/wann/wie/wo/warum/wieso/etwas/nichts/alles/andere*/sache/sachen/dinge/möglichkeiten | hilft/hilf/helfen/geholfen/hilfreich/wirkt/wirken/nützt/nutzt/nützen/bringt/bringen/nützlich/besser/beste*/am/gut/gute/tun/tue/tut/machen/mache/macht
+    möglich/probieren/versuchen/anfangen/beginnen/brauch*/passiert/weiß/wissen/kann/können/könnte/darf/sollte | ersten/lange/bald/schnell/oft/viel/viele/mehr/meisten/wirklich/eigentlich/noch/jetzt/dann/danach/davor/vorher/nachher/zuerst/nach/vor/bis/dauert/dauern/tag/tage/tagen/zeit/mal
+    leute/leuten/menschen/anderen/jemand/es/ich/man/wir/gibt/da | studie*/forschung/beweis*/bewiesen/belegt | leben/alltag*/täglich*/zurecht`,
   wish: "will/möchte/möchten/würde/wünsche/wünscht/hoffe/hofft/träume/träumt/vermisse/vermisst/wieder/auch/können",
   us: "ich/man/er/sie/wir/mama/papa/mutter/vater",
 
@@ -12,8 +15,9 @@ export default {
   sheet: "frage/fragen für/an | was … fragen | schreib*/druck* … fragen/liste/blatt | fragen aufschreiben",
   hospital: "mein/meine/meinem/meiner/unser/unserem/unserer/sein/seinem/ihr/ihrem krankenhaus/klinik/spital",
 
+  science: "bewiesen/nachgewiesen/beweis*/beleg*/studie*/forschung*/wissenschaft*/erwiesen/untersucht",
   evidence: `was … hilft/helfen/geholfen/wirkt | hilft/helfen/hilf … @training | @training … hilft/helfen/bringt/bringen/nützt/nützen/lohnt/lohnen/sinnvoll/nützlich/wirksam/wirkt/wirken | bringt/bringen/nützt/nützen/lohnt/lohnen … @training | etwas/was/überhaupt bringt/bringen/nützt/nützen
-    bewiesen/nachgewiesen/beweis*/beleg*/studie*/forschung*/wissenschaft*/erwiesen/untersucht | stimmt es dass | besser als | was ist besser | schneller/eher/früher wieder | was kann/können @us … tun | wie kann/können/lerne @us … besser/lernen/üben/verbessern/trainieren
+    @science | stimmt es dass | besser als | was ist besser | schneller/eher/früher wieder | was kann/können @us … tun | wie kann/können/lerne @us … besser/lernen/üben/verbessern/trainieren
     warteliste/wartelisten/wartezeit/wartezeiten | wie lange … warten | krankenhaus/klinik … aussuchen/wählen/wechseln/auswählen | aussuchen/wählen … krankenhaus/klinik | anderes/andere/anderen krankenhaus/klinik | wie viele … auto/autofahren`,
   onEvidence: "@training",
   may: `wann kann/darf/könnte/muss/soll/sollte/werde/wird/werden/kommen/ist/bin/geht/können/dürfen | ab wann | wie lange/schnell/bald | wie viele tage/wochen/monate/nächte | darf/dürfen/dürfte @us | gefährlich/sicher/normal/erlaubt/schlimm/schädlich/ok/okay wenn/dass

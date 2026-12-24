@@ -184,7 +184,7 @@ export function knownAnswer(visit, { named, askedAt }) {
 
   if (asks("wrong")) return worriesOf(visit.joint).every((id) => `everyone:${id}` in visit.numbers()) ? say.risks(visit.joint) : say.noneReadable;
   if (asks("privacy")) return say.whoSees;
-  if (finder.asksAboutDying(words) || asks("safe")) return say.nobodyCounted;
+  if (finder.asksAboutDying(words) || asks("safe") || asks("doctor")) return say.nobodyCounted;
   if (finder.asksWhetherToOperate(words)) return say.notOurs;
   const about = finder.asksAboutThePage(words);
   if (about) return say[ABOUT_THE_PAGE[about]];

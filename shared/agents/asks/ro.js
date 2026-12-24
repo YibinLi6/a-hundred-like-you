@@ -4,12 +4,17 @@ export default {
   training: "exerciți*/fizioterap*/kinetoterap*/recuperare/antrenament*/gimnastică/lecți*/greutăți/echilibru*",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "și/sau",
+  no: "nu/nici",
+  noAfter: "ridic/așez/întind/aplec/mișc/trezesc/întorc/culc/îngenunchez/doare",
+  bare: `ce/care/cine/când/cum/cât/câtă/câți/câte/unde/ceva/nimic/tot/alt*/lucru/lucruri/mod | ajut*/funcționeaz*/folos*/util*/bine/bun*/face/fac/facem/făcut/posibil/încerc*/încep*/nevoie/trebuie/întâmpl*/ști/știu/pot/poate/putem/aș | primele/timp/repede/devreme/înainte/după/acum/apoi/mai/mult/foarte
+    chiar/încă/deja/des/durează/zi/zile/ori/dată | oameni*/persoane/cineva/alții | studii/studiu/cercetar*/dovezi/dovad*/dovedit | viața/viață/zilnic*`,
   wish: "vreau/vrea/doresc/dorește/sper/speră/visez/visează/iarăși/iar | aș/ar vrea/dori/plăcea | din nou | dor de/să",
 
   sheet: "întrebări/întrebare pentru | întrebări de pus | ce … întreb/întrebe/întrebăm/întreba | scrie*/pregăt*/tipăr* … foaia/foaie/întrebări*/lista",
   hospital: "spitalul/spitalului meu/nostru/ei/lui",
 
-  evidence: `ce/ceva/nimic … ajută/ajuta/ajutat/funcționează/merge | @training … ajută/ajuta/merită/folosesc/util*/funcționează/rost | ajută/merită/folosesc/util/utile/rost … @training | dovedit/dovadă/dovezi/demonstrat/studiu/studii/studiile/cercetare/cercetări*/științific* | e/este adevărat că
+  science: "dovedit/dovadă/dovezi/demonstrat/studiu/studii/studiile/cercetare/cercetări*/științific*",
+  evidence: `ce/ceva/nimic … ajută/ajuta/ajutat/funcționează/merge | @training … ajută/ajuta/merită/folosesc/util*/funcționează/rost | ajută/merită/folosesc/util/utile/rost … @training | @science | e/este adevărat că
     mai bine/bun/bună decât | ce/care e/este mai bun/bine | mai repede | ce pot/putem/poate … face ca/pentru | cum pot/putem/aș … mai/îmbunătăț*/învăț*/antren* | lista/listă/listele/timpul/timp de așteptare | aleg/alege/schimb/schimba … spital* | alt spital | câți/câte … conduc/conduce/volan`,
   onEvidence: "@training",
   may: `când pot/voi/am/aș/va/putem/trebuie/mă/îmi/se/ar/o | de când/după | cât timp/durează/de/va | câte zile/săptămâni/luni/nopți | e/este/ar … periculos/sigur/normal/permis/interzis/recomandat/grav să/dacă/că | am voie | are voie | mă lasă | pot/putem/poate … deja/acum/încă/imediat/după

@@ -4,12 +4,16 @@ export default {
   training: "ćwiczeni*/ćwiczyć/fizjoterap*/rehabilitac*/trening*/gimnastyk*/lekcj*/równowag*/ciężark*",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "i/oraz/albo/lub",
+  no: "nie/nigdy",
+  bare: `co/jaki*/jaka/który*/która/kto/kiedy/jak/ile/gdzie/dlaczego/czy/coś/nic/wszystko/inne*/inny*/rzecz*/sposób/sposoby | pomaga*/pomóc/pomoże/pomogło/działa*/skutkuj*/skuteczn*/warto/lepiej/lepsz*/najlep*/dobr*/dobrze/robić/zrobić/robię/można/mogę/może/możliwe/spróbować
+    zacząć/zaczynać/potrzeb*/trzeba/należy/dzieje/wiedzieć/powinnam/powinienem | pierwsz*/czas*/długo/szybko/wcześnie/przed/po/teraz/potem/bardziej/najbardziej/więcej/naprawdę/jeszcze/już/często/się/to/jest/dzień/dni/razy/raz | ludzi*/osob*/ktoś | badani*/badań/dowod*/dowód/udowodni* | życi*/codzienn*`,
   wish: "chcę/chce/chciałabym/chciałbym/chciałaby/chciałby/marzę/marzy/pragnę/pragnie/znowu/znów/ponownie/też/także/móc | brakuje mi/jej/mu",
 
   sheet: "pytania na/do/dla | o co … pytać/zapytać/spytać | co … zapytać/spytać | napisz*/przygotuj*/wydrukuj* … pytania/listę/kartkę",
   hospital: "mój/mojego/moim/nasz/naszym/naszego/swoim/swojego szpital*",
 
-  evidence: `co/coś … pomaga/pomoże/pomóc/pomogło/działa/działają | @training … pomaga/pomagają/pomogą/pomoże/warto/sens/dają/daje/działa/działają | warto/pomaga/pomagają/dają/daje/sens … @training | udowodnion*/dowód/dowody/dowodów/badania/badaniach/badań/naukow*/potwierdzon* | czy to prawda że
+  science: "udowodnion*/dowód/dowody/dowodów/badania/badaniach/badań/naukow*/potwierdzon*",
+  evidence: `co/coś … pomaga/pomoże/pomóc/pomogło/działa/działają | @training … pomaga/pomagają/pomogą/pomoże/warto/sens/dają/daje/działa/działają | warto/pomaga/pomagają/dają/daje/sens … @training | @science | czy to prawda że
     lepsze/lepszy/lepiej niż | co jest lepsze | szybciej | co mogę/można/możemy zrobić żeby | jak mogę/można … lepiej/nauczyć/poprawić/ćwiczyć | kolejka/kolejki/kolejce | czas/czasy oczekiwania | ile/jak długo … czeka/czekać | wybrać/zmienić … szpital* | inny/innym/innego szpital* | ile … prowadzi/prowadzić/kierowcą`,
   onEvidence: "@training",
   may: `kiedy mogę/będę/można/będzie/mam/muszę/powinnam/powinienem/wrócę/zdejmą/zdejmują/zacząć/mama/dzwonić | od kiedy | jak długo/szybko/prędko | ile dni/tygodni/miesięcy/nocy/czasu/trwa/to | czy wolno/można | wolno mi | czy to/jest … bezpieczne/niebezpieczne/normalne/dozwolone/groźne/złe że/jeśli/jest

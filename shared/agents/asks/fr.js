@@ -5,6 +5,10 @@ export default {
   training: "exercice*/kiné*/rééducation/entraîn*/cours/séance*/musculation/équilibre/gymnastique/gym",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "et/ou",
+  no: "ne/n",
+  noAfter: "pas/plus | marche/monte/descends/bouge/plie/dors/suis/reste/fais/tourne/force | me/m lève/couche/assieds/baisse/penche/agenouille/réveille/retourne",
+  bare: `quoi/que/quel/quelle/quels/quelles/qui/quand/comment/combien/où/pourquoi/chose/choses/autre/autres/rien/tout/façon/manière | aid*/marche*/fonctionne*/sert/servir/utile/utiles/mieux/meilleur*/bien/bon/bonne/faire/fait/fais/possible/essayer/commencer/commence
+    faut/passe/passer/savoir/sait/peut/peux/pourrait | premiers/premières/temps/tôt/vite/avant/après/ensuite/maintenant/plus/moins/très/beaucoup/vraiment/encore/déjà/souvent/jour/jours/fois | gens/personnes/personne/quelqu | étude*/recherche*/preuve*/prouvé | vie/quotidien*`,
   wish: "veux/veut/voudrais/voudrait/aimerais/aimerait/adorerais/adorerait/rêve/espère/souhaite/retrouver/pouvoir/manque/aussi | à/de nouveau",
   doing: "agenouiller/dormir/conduire/marcher/monter/descendre/faire/plier/croiser/lever/pencher/laver/doucher/prendre/avoir/sentir/être/voyager/nager/danser/porter/mettre/appuyer/m/me/s/se",
 
@@ -13,8 +17,9 @@ export default {
   sheet: "question/questions pour | question/questions à poser | que … demander | qu est ce que je … demander | écri*/prépar*/imprim* … feuille/questions/liste",
   hospital: "mon/notre/son hôpital",
 
+  science: "preuve/preuves/prouvé*/étude/études/recherche/recherches/essai/essais/scientifique*/démontré*",
   evidence: `qui/quoi/ce/quelque/rien … aide/aident/aidé/aider/aiderait/fonctionne/fonctionnent/améliore/efficace | m aide/aiderait … quoi | @training … utile/utiles/efficace/efficaces/sert/servent/aide/aident/peine/coup/marchent | utile/utiles/sert/servent/efficace/efficaces/peine … @training
-    preuve/preuves/prouvé*/étude/études/recherche/recherches/essai/essais/scientifique*/démontré* | est ce/il vrai que | mieux que | meilleur que | que puis je faire pour | que peut on faire pour | que je peux/pourrais faire pour | comment … mieux/améliorer/apprendre/progresser/entraîner
+    @science | est ce/il vrai que | mieux que | meilleur que | que puis je faire pour | que peut on faire pour | que je peux/pourrais faire pour | comment … mieux/améliorer/apprendre/progresser/entraîner
     liste/temps/délai/délais d attente | choisir/changer … hôpital | autre hôpital | combien … conduisent/conduire/conduisaient`,
   onEvidence: "@training",
   may: `quand puis/pourrai/pourra/pourrais/pourrait/peut/peux/pourrons/dois/doit/est/faut/je/on/a/aura/vais | à partir de quand | combien de temps/jours/semaines/nuits/mois | est/serait ce/il … dangereux/sûr/risqué/prudent/normal/autorisé/permis/interdit/grave de/que/si
