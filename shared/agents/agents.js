@@ -300,7 +300,7 @@ export class Agents extends Emitter {
     return this.#inTurn({ words: typed, onCaption, signal }, async (turn) => {
       const fetched = fetchChecks(typed);
       fetched.catch(() => {}); // a sign that needs help now does not wait for it
-      const urgent = await urgentSign(typed);
+      const urgent = await urgentSign(typed, this.language?.code);
       if (urgent && !goOn) {
         this.#waiting = typed;
         return { ...this.#tellAll(urgent.say, turn), urgent };
