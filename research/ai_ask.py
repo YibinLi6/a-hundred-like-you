@@ -11,8 +11,8 @@ switched on. That works with llama.cpp only. With --in-their-words it asks about
 do, once each. Every answer is written down as soon as it comes. If something interrupts it, the same line goes on where it
 stopped.
 
-For an AI that is too slow, --times and --people ask less. The four people of each goal were drawn one after the other, so the
-first one or two of them are a random draw, too. ai-alone.md says where we did that.
+For an AI that is too slow or costs money, --times, --people and --first-round ask less. The four people of each goal were drawn
+one after the other, so the first one or two of them are a random draw, too. ai-alone.md says where we did that.
 
 Any server will do that speaks OpenAI's protocol. No key is sent from here. For an AI that needs one, start
 tests/live/with-key.mjs first and give the address that it shows. The answers go to data/ai-alone/answers.
@@ -91,22 +91,23 @@ def settings(server):
         return {}
 
 
-def everything(asked, thinking, times=TIMES, people=PEOPLE):
+def everything(asked, thinking, times=TIMES, people=PEOPLE, first_only=False):
     """All there is to ask: the round, the number of the question (from 1), the how manieth time, and the words."""
     before = [question["goal"] for question in asked["questions"]]
     numbered = [(n, question["text"]) for n, question in enumerate(asked["questions"], 1)
                 if before[:n].count(question["goal"]) <= people]
     if thinking:
         return [("thinking", n, 1, text) for n, text in numbered]
-    rounds = (("first", ""), ("second", asked["second_round_adds"]))
+    rounds = (("first", ""), ("second", asked["second_round_adds"]))[:1 if first_only else 2]
+    visitor = [("visitor", 0, again, asked["in_a_visitors_words"]) for again in range(1, VISITOR_TIMES + 1)]
     return [(name, n, again, text + more) for again in range(1, times + 1) for name, more in rounds for n, text in numbered] \
-        + [("visitor", 0, again, asked["in_a_visitors_words"]) for again in range(1, VISITOR_TIMES + 1)]
+        + ([] if first_only else visitor)
 
 
 def in_their_words(asked, people=PEOPLE):
     """What the first 96 visitors of ai-asks-us.md say, or those of them who ask about the first people of each goal."""
     visits = json.loads((DATA.parent / "ai-asks-us" / "visitors.json").read_text(encoding="utf-8"))["questions"]
-    numbers = {n for name, n, *_ in everything(asked, False, 1, people) if name == "first"}
+    numbers = {n for _, n, *_ in everything(asked, False, 1, people, first_only=True)}
     return [(IN_THEIR_WORDS, visit["question"], 1, visit["says"])
             for visit in visits if visit["round"] == 1 and visit["question"] in numbers]
 
@@ -142,11 +143,11 @@ def run(server, model, tasks, thinking, at_once):
     return path
 
 
-def rehearse(server, model, thinking, many):
+def rehearse(server, model, thinking, many, first_only):
     """Other questions, about people from 2023/24, to see whether the answers are read rightly. Nothing is kept."""
     asked = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
     for question in asked["rehearsal"][:many]:
-        for name, more in (("first round", ""), ("second round", asked["second_round_adds"])):
+        for name, more in (("first round", ""), ("second round", asked["second_round_adds"]))[:1 if first_only else 2]:
             start = time.perf_counter()
             reply = ask(server, model, question["text"] + more, thinking)
             said, unsure = read(reply)
@@ -159,6 +160,7 @@ def main():
     options.add_argument("--url", required=True, help="where the AI answers, up to and including /v1")
     options.add_argument("--model", required=True, help="its name on that server")
     options.add_argument("--rehearse", type=int, metavar="N", help="so many of twelve other questions, nothing is kept")
+    options.add_argument("--first-round", action="store_true", help="the first round only: neither the second nor the visitor's")
     options.add_argument("--thinking", action="store_true", help="the first round once more, with thinking switched on")
     options.add_argument("--in-their-words", action="store_true", help="the same people in the words of ai-asks-us.md")
     options.add_argument("--at-once", type=int, default=1, help="how many questions at the same time (1)")
@@ -168,11 +170,11 @@ def main():
     server = chosen.url.rstrip("/")
     try:
         if chosen.rehearse:
-            rehearse(server, chosen.model, chosen.thinking, chosen.rehearse)
+            rehearse(server, chosen.model, chosen.thinking, chosen.rehearse, chosen.first_round)
         else:
             asked = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
             tasks = (in_their_words(asked, chosen.people) if chosen.in_their_words
-                     else everything(asked, chosen.thinking, chosen.times, chosen.people))
+                     else everything(asked, chosen.thinking, chosen.times, chosen.people, chosen.first_round))
             print(run(server, chosen.model, tasks, chosen.thinking, chosen.at_once))
     except (Stop, KeyboardInterrupt) as why:
         sys.exit(f"{why}\nEvery answer so far is kept. The same line goes on from here.")

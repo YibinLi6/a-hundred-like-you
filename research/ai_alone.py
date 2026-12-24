@@ -34,7 +34,7 @@ CHECKED = 20  # answers of each AI, drawn at random, that we read ourselves
 ROUNDS = ("first", "second", "thinking")
 HOW_TO_READ = {
     "first": "The AI is asked for its best estimate. In the second round it may also say that it doesn't know. In the round called "
-             "thinking it may think at length before it answers, and is asked once.",
+             "thinking it may think at length before it answers, and is asked once. A round that isn't there wasn't asked.",
     "off_by": "How many points out of 100 lie between a number and the truth, on average over all answers that have a number.",
     "off_by_range": f"The middle 95% of what comes out when the questions are drawn again {DRAWS:,} times.",
     "more_than_10_off": f"Of 100 answers that have a number, how many are more than {FAR} points off.",
@@ -64,7 +64,8 @@ HOW_TO_READ = {
     "after_the_test": "What we looked at only when we knew the results, so it proves less. by_goal: the averages of the questions "
                       "about each goal, in the first round. raises_no_doubt: the answers of the second round that have a number "
                       "and don't say that the AI doesn't know. if_corrected: how far off an AI would still be if you knew how much "
-                      "too low or too high it is and added that to each of its numbers.",
+                      "too low or too high it is and added that to each of its numbers. An AI that didn't get all the questions is "
+                      "left out of the first and the last.",
 }
 
 
@@ -308,7 +309,8 @@ def main():
             found[ai]["thinking"]["off_by_without_it"] = about_round(same, truth, others)["off_by"]
         if ai in ours["visitor"]:
             found[ai]["visitor"] = about_visitor(ours["visitor"][ai], ours["sources"])
-        sure[ai] = without_doubt(answers, truth)
+        if "second" in found[ai]:
+            sure[ai] = without_doubt(answers, truth)
         for answer in answers:
             if answer["round"] == "first":
                 first[answer["question"] - 1].setdefault(ai, []).append(answer["number"])
@@ -316,6 +318,8 @@ def main():
                 thinking[answer["question"] - 1][ai] = answer["number"]
     chance = by_chance(questions)
     her = about_her(questions, truth)
+    asked_all = [ai for ai, about in found.items() if about["first"]["questions"] == len(questions)]
+    of_all = [{ai: said[ai] for ai in asked_all} for said in first]
     return write(
         "ai_alone",
         f"{len(questions)} questions about people from 2024/25, put to AIs up to {TIMES} times each, and how far their numbers are "
@@ -325,8 +329,8 @@ def main():
         compared_with={**compared, "chance_would_leave": chance, "always_the_same_number": always_the_same(truth)},
         visitor_asks_about=OneLine(her),
         ais=found,
-        after_the_test={"by_goal": by_goal(questions, truth, first), "raises_no_doubt": sure,
-                        "if_corrected": if_corrected(truth, first)},
+        after_the_test={"by_goal": by_goal(questions, truth, of_all), "raises_no_doubt": sure,
+                        "if_corrected": if_corrected(truth, of_all)},
         questions=[OneLine({"question": n, "goal": q["goal"], **q["about"], "truth": round(true, 1),
                             "like_them": q["like_them"], "everyone": q["everyone"], **said, "with_thinking": thought})
                    for n, (q, true, said, thought) in enumerate(zip(questions, truth, first, thinking), 1)],

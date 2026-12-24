@@ -11,9 +11,8 @@ const spread = (i) => (i * .6180339887 + .5) % 1;
 
 /**
  * What the two tests found, as strips: { label, off, far, gaps, ours, partly }. `gaps` says for each answer
- * how many points it was too high or too low. A round in which an AI on its own got only some of the questions
- * is left out, because it can't be compared with the others. If it asked us about some of them only, `partly`
- * says how many, and so does the label.
+ * how many points it was too high or too low. If an AI got only some of the questions, `partly` says how many,
+ * and so does the label. Only a round with thinking is then left out.
  *
  * :return: { ours, everyone, ais: [{ name, maker, alone, thinking, asking }] }, the closest AI first. An AI
  *   has no `thinking` or no `asking` if it wasn't tried
@@ -25,18 +24,20 @@ export async function readStrips() {
     gaps: alone.questions.flatMap((question, i) => numbersFor(question, i).filter((number) => number !== null).map((number) => number - question.truth)),
   });
   const all = alone.questions.length, isWhole = (counted) => counted?.questions === all;
-  const asked = (ai, counted) => {
-    if (!counted) return null;
+  const named = (label, counted) => {
     const partly = isWhole(counted) ? 0 : counted.questions;
-    return strip(counted, (question, i) => asking.questions[i][ai], { label: `asking us${partly ? ` (${partly})` : ""}`, partly, ours: true });
+    return { label: `${label}${partly ? ` (${partly})` : ""}`, partly };
   };
   const always = (key, more) => strip(alone.compared_with[key], (question) => Array(TIMES).fill(question[key]), more);
-  const ais = Object.entries(alone.ais).filter(([, { first }]) => isWhole(first)).map(([ai, { name, made_by: maker, first, thinking }]) => ({
-    name, maker,
-    alone: strip(first, (question) => question[ai], { label: "on its own" }),
-    thinking: isWhole(thinking) ? strip(thinking, (question) => [question.with_thinking[ai]], { label: "thinking first" }) : null,
-    asking: asked(ai, asking.ais[ai]?.asks_us),
-  }));
+  const ais = Object.entries(alone.ais).map(([ai, { name, made_by: maker, first, thinking }]) => {
+    const us = asking.ais[ai]?.asks_us;
+    return {
+      name, maker,
+      alone: strip(first, (question) => question[ai] ?? [], named("on its own", first)),
+      thinking: isWhole(thinking) ? strip(thinking, (question) => [question.with_thinking[ai]], { label: "thinking first" }) : null,
+      asking: us ? strip(us, (question, i) => asking.questions[i][ai], { ...named("asking us", us), ours: true }) : null,
+    };
+  });
   return { ours: always("like_them", { ours: true }), everyone: always("everyone"), ais: ais.sort((a, b) => a.alone.off - b.alone.off) };
 }
 

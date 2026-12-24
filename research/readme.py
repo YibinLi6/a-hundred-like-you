@@ -184,12 +184,14 @@ def asked_without_us():
     who = listed([f"{spelled(n)} {where}" for n, where in (
         (here, "AIs that run on one desktop computer"), (len(ais) - here, "in a data centre")) if n])
     of_them = lambda key: f"{min(ai['first'][key] for ai in ais)} to {max(ai['first'][key] for ai in ais)}"
+    fewer = "".join(f", {ai['name']} with {ai['first']['questions']} of the questions" for ai in ais if some_of(ai["first"], alone))
     rows = [["The page: people like them", known["like_them"]["off_by"], far(known["like_them"])],
             ["One figure for everyone", known["everyone"]["off_by"], far(known["everyone"])],
-            [f"The {spelled(len(ais))} AIs, on their own", of_them("off_by"), f"{of_them('more_than_10_off')} of 100"]]
+            [f"The {spelled(len(ais))} AIs, on their own{fewer}", of_them("off_by"), f"{of_them('more_than_10_off')} of 100"]]
     rows += [[f"{ai['name']}, thinking at length first{some_of(ai['thinking'], alone)}", ai["thinking"]["off_by"],
               far(ai["thinking"])] for ai in ais if off([ai], "thinking")]
-    rows += [[f"{about['name']}, when it asks us", about["asks_us"]["off_by"], far(about["asks_us"])] for about in ask]
+    rows += [[f"{about['name']}, when it asks us{some_of(about['asks_us'], alone)}", about["asks_us"]["off_by"],
+              far(about["asks_us"])] for about in ask]
     return f"""## Why not ask a chatbot?
 
 You can, so we tested how good its answer is. We put {len(alone["questions"])} questions about people operated on in {UNSEEN} to

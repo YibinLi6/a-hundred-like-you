@@ -47,6 +47,11 @@ def some_of(counted, found):
     return f" ({asked} of the {there} questions)" if asked < there else ""
 
 
+def first_only(found):
+    """The AIs that got the first round only, as the plans say, because their answers cost much more than those of the others."""
+    return [ai["name"] for ai in closest_first(found) if "second" not in ai]
+
+
 def at_worst(counted):
     """How far off the number was that was furthest off."""
     return abs(counted["worst"]["said"] - counted["worst"]["truth"])
@@ -127,8 +132,9 @@ def opening(found, asking):
         if ai["name"] in asked:
             us = asked[ai["name"]]["asks_us"]
             rows.append([f"**{ai['name']}, when it asks us**{some_of(us, found)}", round(us["off_by"]), far(us), ""])
-        rows.append([ai["name"] + (f" ({ai['made_by']})" if ai["made_by"] else ""), round(ai["first"]["off_by"]), far(ai["first"]),
-                     f"{ai['second']['says_it_does_not_know']} of 100"])
+        about = ", ".join(filter(None, [ai["made_by"], some_of(ai["first"], found).strip(" ()")]))
+        rows.append([ai["name"] + (f" ({about})" if about else ""), round(ai["first"]["off_by"]), far(ai["first"]),
+                     f"{ai['second']['says_it_does_not_know']} of 100" if "second" in ai else "not asked"])
         if off([ai], "thinking"):
             rows.append([f"{ai['name']}, thinking at length first{some_of(ai['thinking'], found)}",
                          round(ai["thinking"]["off_by"]), far(ai["thinking"]), ""])
@@ -280,11 +286,13 @@ Today our page says {today:.0f}, because it now counts the new year as well."""
 
 
 def not_knowing(found):
-    ais, sure = closest_first(found), found["after_the_test"]["raises_no_doubt"].values()
+    ais, sure = [ai for ai in closest_first(found) if "second" in ai], found["after_the_test"]["raises_no_doubt"].values()
+    without = first_only(found)
+    but = f" Only {listed(without)} didn't get this round, because of what it costs." if without else ""
     return f"""## What it does when it doesn't know
 
 An AI can hardly know such a number by heart, and one that says so has given a good answer. So we asked every question as often
-again, and added: "{MAY_NOT_KNOW.strip()}"
+again, and added: "{MAY_NOT_KNOW.strip()}"{but}
 
 They said so in {from_to([ai["second"]["says_it_does_not_know"] for ai in ais])} of 100 answers. In the others they gave a number
 and said no such thing. These numbers were {whole(ai["off_by"] for ai in sure if ai["off_by"] is not None)} points off on average.
@@ -299,11 +307,13 @@ def as_people_ask(found):
     without, none = add_up("answers") - add_up("with_a_number"), add_up("say_there_is_none")
     sources = add_up("of_these_found")
     looked = f"We could find {spelled(sources)} of them." if sources else "We could find none of the studies that they mean."
+    left_out = first_only(found)
+    each = f"Each AI but {listed(left_out)}" if left_out else "Each AI"
     return f"""## Asked the way people ask
 
 > {VISITOR}
 
-Each AI got this {VISITOR_TIMES} times, with nothing else. We read all {add_up("answers")} answers. In truth,
+{each} got this {VISITOR_TIMES} times, with nothing else. We read all {add_up("answers")} answers. In truth,
 {her["truth"]:.0f} could do it with little or no difficulty, and {her["at_all"]:.0f} could do it at all.
 
 - **{add_up("with_a_number")} gave a number**, and these went from {lowest} to {highest}.

@@ -7,7 +7,7 @@ import json
 from ai_alone import FAR, ROUNDS, TIMES
 from ai_ask import DATA, VISITOR_TIMES
 from common import listed, often, result, spelled, table, write_result
-from without_us import closest_first, off, some_of, verdict, whole
+from without_us import closest_first, first_only, off, some_of, verdict, whole
 
 
 def way(counted):
@@ -28,9 +28,10 @@ def who(ai):
 
 
 def best_round(ai, found):
-    """How far off an AI was in the round in which it came closest. A round with only some of the questions doesn't count."""
+    """How far off an AI was in the round in which it came closest, or None. A round with only some of the questions doesn't
+    count."""
     whole_rounds = [ai[name] for name in ROUNDS if "off_by" in ai.get(name, {}) and not some_of(ai[name], found)]
-    return min((counted["off_by"] for counted in whole_rounds), default=100)
+    return min((counted["off_by"] for counted in whole_rounds), default=None)
 
 
 def how_far(found):
@@ -39,8 +40,12 @@ def how_far(found):
     thought = [f"{ai['name']} was {ai['thinking']['off_by']} off{some_of(ai['thinking'], found)}"
                for ai in ais if off([ai], "thinking")]
     thinking = f" With thinking switched on, {listed(thought)}." if thought else ""
-    closer = [ai["name"] for ai in ais if best_round(ai, found) < same["off_by"]]
+    best = {ai["name"]: best_round(ai, found) for ai in ais}
+    closer, partly = [name for name, by in best.items() if by and by < same["off_by"]], [n for n, by in best.items() if by is None]
     apart = f"Only {listed(closer)} came closer than that." if closer else "None of them came closer than that in any round."
+    apart += f" {listed(partly)} got too few of the questions to compare it." if partly else ""
+    without = first_only(found)
+    but = f" Only {listed(without)} got the first round alone, because of what it costs." if without else ""
     rows = [[*row("The page: people like them, from the two years before", known["like_them"]), "", ""],
             [*row("Everyone, from the two years before", known["everyone"]), "", ""]]
     rows += [[*row(ai["name"] + some_of(ai["first"], found), ai["first"]),
@@ -57,7 +62,7 @@ def how_far(found):
 for people like them {known["like_them"]["off_by"]}. Chance alone would leave {chance}.
 
 **Who was asked.** Each AI got the questions as often as it says here, and then as often again with the leave to say that it
-doesn't know. Its size is how many numbers it has learned, as its maker rounds them.
+doesn't know.{but} Its size is how many numbers it has learned, as its maker rounds them.
 
 {table(["", "Made by", "Its size", "It ran on", "Thinks before it answers", "Each question was asked"], map(who, ais))}
 
@@ -91,6 +96,8 @@ the first round. The last three columns are only for those that were asked each 
 def not_knowing(found):
     sure, rows = found["after_the_test"]["raises_no_doubt"], []
     for ai, about in sorted(found["ais"].items(), key=lambda item: item[1]["first"]["off_by"]):
+        if "second" not in about:
+            continue
         second = about["second"]
         far = f"{second['more_than_10_off']} of 100" if "off_by" in second else ""
         rows.append([about["name"], f"{second['says_it_does_not_know']} of 100",
