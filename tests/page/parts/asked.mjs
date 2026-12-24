@@ -141,7 +141,7 @@ export function asked(world) {
       await page.emulateMedia({ media: "print" });
       assert.equal(await band.isVisible(), false);
       assert.equal(pagesOf(await page.pdf({ format: "A4" })), 1);
-      await page.emulateMedia({ media: "screen" });
+      await page.emulateMedia({ media: null }); // with "screen" the next print would show the screen
 
       const before = await questions();
       await band.evaluate((one) => one.scrollIntoView({ block: "center" }));

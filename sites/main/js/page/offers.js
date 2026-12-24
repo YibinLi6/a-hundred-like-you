@@ -55,6 +55,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     el("div", {}, title, el("div", { class: "row" }, what, yes, no, other)), el("div", { class: "slips" }, giver(), slips));
 
   let isPlace = false, isTime = false;
+  let isCounted = false; // the number is there. While it is still added up, the guide asks nothing
   let isLater = false; // she would rather write something now
   let isWhole = false; // she wants to see the slips, whatever they cover
   let isGoing = false; // they were sent, and nobody has answered yet
@@ -65,7 +66,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let heard = "", unsay = () => {}; // those that a screen reader was told about, once in each language
 
   function draw() {
-    const all = agents.offers ?? [], isReady = isTime && !isLater && all.length > 0;
+    const all = agents.offers ?? [], isReady = isTime && isCounted && !isLater && all.length > 0;
     isWaiting = isReady && element.hidden && isReading();
     const hidden = !(isPlace && (isGoing || (isReady && !isWaiting)));
     if ((hidden || isGoing) && element.contains(document.activeElement)) element.parentElement.focus({ preventScroll: true });
@@ -145,6 +146,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   stage.onFit = () => { soon ||= requestAnimationFrame(() => { soon = 0; fit(); }); };
 
   function stands() {
+    isCounted = true;
+    draw();
     fit(); // these words may leave people another place
     if (!isTime) timer ||= setTimeout(() => { isTime = true; draw(); }, FIRST);
   }
@@ -165,10 +168,11 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
       element.hidden = true;
       draw();
     },
-    /** The page went to another place. */
-    moved(place) {
+    /** The page went to another place. `isKnown` says that its number has been counted before, so it is there at once. */
+    moved(place, { isKnown }) {
       timer = clearTimeout(timer);
       isPlace = isPlaceFor(place);
+      isCounted = isKnown;
       isLater = isWhole = false;
       draw();
     },

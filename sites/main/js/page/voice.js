@@ -235,7 +235,7 @@ export function openVoice(page, { base, saved = null }) {
     moved(place, before) {
       if (before?.view === "listening" && place.scene === "arrive" && !place.view) agents.stop(); // they went back to change their words
       guide.box(place.scene !== "arrive" || Boolean(place.view));
-      offer.moved(place);
+      offer.moved(place, { isKnown: Boolean(visit.shown(place.question)) });
       // When the visitor goes on by tapping, the last caption is old news.
       if (before && !agents.busy && !turning) guide.hush();
       guide.keepRoom(); // the scene comes next, and its first picture has to fit
