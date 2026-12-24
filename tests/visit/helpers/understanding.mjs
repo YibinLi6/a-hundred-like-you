@@ -23,7 +23,7 @@ const PERSON = {
   mother: ["mum", "mummy", "mam", "mom", "mommy", "mother"], father: ["dad", "daddy", "father"], husband: ["husband"], wife: ["wife"], partner: ["partner"],
   grandmother: ["gran", "granny", "grandma", "grandmother", "nan", "nana", "nanna"], grandfather: ["grandad", "granddad", "grandpa", "grandfather"],
   sister: ["sister"], brother: ["brother"], aunt: ["aunt", "auntie"], uncle: ["uncle"], friend: ["friend"], neighbour: ["neighbour", "neighbor"],
-  other: ["mother-in-law", "father-in-law", "sister-in-law", "brother-in-law"],
+  other: ["mother", "mum", "mam", "mom", "father", "dad", "sister", "brother"].map((one) => `${one}-in-law`),
 };
 
 /** Sends a text as somebody's first message, and tells what is on the page then. */
