@@ -150,7 +150,7 @@
     "hip": {"people": 8362, "of_100": 15, "age_without_sex_or_sex_without_age": 0}
   },
   "faults": {
-    "in_plain_words": "These answers don't fit what the same people say on the rest of the form. We don't know why. It says nothing about care at these hospitals. faults.md describes each one for NHS England.",
+    "in_plain_words": "These answers don't fit what the same people say on the rest of the form. We don't know why. It says nothing about care at these hospitals. faults.md describes each one.",
     "found": [
       {
         "name": "the knee giving way",

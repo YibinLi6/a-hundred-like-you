@@ -10,7 +10,8 @@ export const HELP = `Makes a desk's keys. Make new ones for every edition.
 
   node desk.mjs keys --code NORTH --name "North Eye Clinic" --out north
 
-  --code   a short code for the desk, letters and digits, unlike any other in the region
+  --code   a short code for the desk, unlike any other in the region: letters from A to Z, digits
+           and hyphens
   --name   the name people know it by
   --out    a new folder for the two files. It must not be a folder that gets published.
 

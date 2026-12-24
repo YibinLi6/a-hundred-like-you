@@ -17,8 +17,8 @@ import { calm, el, fill, fitToText, label, onResize } from "./dom.js";
 import { tell } from "./ears.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
-import { inWords, nodesOf, spokenOf, whyOf } from "./parts.js";
-import { moment, SPACE, t } from "./translate.js";
+import { inTheirLanguage, inWords, nodesOf, spokenOf, whyOf } from "./parts.js";
+import { langOf, moment, SPACE, t } from "./translate.js";
 
 /** While another site answers. The request is in the visitor's own words, and stays as it is. A long one was on the card a moment ago. */
 export const askingFor = (whom, request) => (request.length > 140 ? t`Asking ${whom}` : t`Asking ${whom}: ${request}`);
@@ -133,7 +133,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.hidden = false;
     doing.hidden = true;
     line.hidden = false;
-    shown = nodesOf(parts, { card });
+    shown = nodesOf(inTheirLanguage(parts), { card });
     fill(before, first);
     isWhole = whole;
     fill(more, ways);
@@ -165,7 +165,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
     const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));
     if (endsSentence(words[kept.length - 1])) return fill(line, kept, rest);
-    if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:(，、；：（]+$/, ""));
+    const last = kept.at(-1), bare = (text) => text.replace(/[\s.,;:(，、；：（]+$/, "");
+    if (last && !last.nodeType) kept.splice(-1, 1, last.changed?.(bare) ?? bare(last)); // words in another language are a sentence of their own
     fill(line, kept, "… ", rest);
   }
 
@@ -225,7 +226,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   });
   agents.on("said", ({ who, parts }) => {
     // Whole, and only once it is complete. A notice in front of the page (urgent.js) says the same itself.
-    if (who !== "visitor") tell(spokenOf(parts, { card }), () => !document.querySelector(".urgent[open]"));
+    if (who !== "visitor") tell(spokenOf(inTheirLanguage(parts), { card }), () => !document.querySelector(".urgent[open]"));
     if (everything.element.open) drawAll();
   });
 
@@ -304,7 +305,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       ? el("p", { class: "t-lead" }, say.nothing)
       : el("ol", { class: "talk" }, agents.transcript.map(({ who, at, text, parts }) => el("li", { class: `by-${who}` },
         el("p", { class: "talk-who" }, say.who[who], " ", el("time", { datetime: at }, time(at))),
-        el("div", {}, el("p", { dir: "auto" }, text ?? nodesOf(parts, { card })), parts && whyOf(parts) && el("p", { class: "why" }, whyOf(parts)))))));
+        el("div", {}, el("p", { dir: "auto", lang: text && langOf(text) }, text ?? nodesOf(inTheirLanguage(parts), { card })), parts && whyOf(parts) && el("p", { class: "why" }, whyOf(parts)))))));
   }
 
   function openAll() {

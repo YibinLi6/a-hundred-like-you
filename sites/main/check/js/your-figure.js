@@ -9,6 +9,9 @@ import { el, list, number } from "../../ui/dom.js";
 import { countAlike } from "./records.js";
 import { capital, theRegion } from "./words.js";
 
+/** From this share on, some are "nearly all". */
+const NEARLY_ALL = .9;
+
 const figureOf = ({ people, can }) => (people > 0 ? sayFigure({ share: can / people }) : "nobody");
 
 /** What the main page showed last: { question, about, match, people, can, leftOut }, or null for somebody who saw none. */
@@ -26,21 +29,22 @@ export const sayBefore = (seen) => `You saw ${figureOf(seen)} for "${seen.questi
  *
  * :param seen: what figureSeen returned
  * :param sums: what the files add up to for its question: { region id: [people in each square] }
+ * :param blanked: the same for those people only whose sex NHS England has blanked out
  * :param regions: all regions, each { id, name }
  * :return: { head: [two short lines], words: [sentences] }
  */
-export function countAgain(seen, { catalogue, sums, regions }) {
+export function countAgain(seen, { catalogue, sums, blanked, regions }) {
   const { question, about, match, leftOut } = seen;
-  const inIt = Object.entries(sums).filter(([id]) => !leftOut.includes(id)).map(([, counts]) => counts);
-  const count = (who) => countAlike(question, catalogue, inIt, who);
-  const now = count(match);
+  const count = (all, who) => countAlike(question, catalogue, Object.entries(all).filter(([id]) => !leftOut.includes(id)).map(([, counts]) => counts), who);
+  const now = count(sums, match);
   const [figure, before] = [now, seen].map(figureOf);
   const isSame = now.people === seen.people && now.can === seen.can;
+  const counted = `${number(now.can)} of ${number(now.people)} ${whom(question, match)}`;
 
-  const words = [];
-  if (!isSame) words.push(`You saw ${before}: ${number(seen.can)} of ${number(seen.people)} people. So these files and our page don't agree.`);
-  words.push(`These files have ${number(now.people)} ${whom(question, match)}. About six months later, ${number(now.can)} of them ${question.can}.`);
-  words.push(...sayBlanked(question, about, match, count));
+  const words = isSame ? [`That is ${counted}.`]
+    : [`You saw ${number(seen.can)} of ${number(seen.people)} people. These files give ${counted}. So our page and these files don't agree.`];
+  const others = { ...(match.sex ? match : about), sex: "?" };
+  words.push(...sayUnknown({ about, match, known: count(sums, about).people, unknown: count(sums, others).people, blanked: count(blanked, others).people }));
   if (leftOut.length > 0) {
     const names = list(regions.filter(({ id }) => leftOut.includes(id)).map(({ name }) => theRegion(name)));
     words.push(`The figure you saw was counted without ${names}, and so is this one.`);
@@ -51,19 +55,21 @@ export function countAgain(seen, { catalogue, sums, regions }) {
 const whom = (question, match) => (Object.keys(match).length > 0 ? describeGroup(question, { match }) : `people who had a new ${question.joint} and answered this question`);
 
 /**
- * The people whom the files can't tell apart. Where too few share their age and sex, NHS England has to blank out
- * both. So they are missing in a figure about women, and a small group can become too small for a figure at all.
+ * The people of whom the files don't say whether they are women or men. Where too few share their age and sex, NHS
+ * England has to blank out both. Of a few more nobody wrote it down. All of them are missing in a figure about women,
+ * and a small group can become too small for a figure at all.
+ *
+ * :param known: how many people like the reader the files have
+ * :param unknown: how many more would be like them, or not
+ * :param blanked: of how many of those NHS England has blanked it out
  */
-function sayBlanked({ traits }, about, match, count) {
-  const { sex, ...others } = about;
-  if (!sex || !traits.includes("sex")) return [];
-  const blanked = count({ ...(match.sex ? match : about), sex: "?" }).people;
-  if (blanked === 0) return [];
-  const had = el("a", { href: "#blank" }, "had to blank out");
-  if (match.sex) return [[`${number(blanked)} more started out the same, but NHS England `, had, " whether they are women or men, so only their hospitals could count them."]];
+function sayUnknown({ about: { sex, ...others }, match, known, unknown, blanked }) {
+  if (!sex || unknown === 0) return [];
+  const part = blanked === unknown ? "all" : blanked >= NEARLY_ALL * unknown ? "nearly all" : number(blanked);
+  const why = blanked > 0 && [` For ${part} of them NHS England `, el("a", { href: "#blank" }, "had to blank it out"), "."];
+  if (match.sex) return [[`${number(unknown)} more started out the same, but the files don't say whether they are women or men.`, why]];
 
-  const known = count(about).people;
   const isNext = Object.keys(others).every((trait) => match[trait]); // otherwise the reader wanted a wider group
   if (!isNext || known >= ENOUGH_PEOPLE) return [];
-  return [[`Only ${number(known)} of them are known to be ${sex === "woman" ? "women" : "men"}, too few for a fair figure: for ${number(blanked)} more, NHS England `, had, " which of the two they are, and only their hospitals know."]];
+  return [[`Only ${number(known)} of them are known to be ${sex === "woman" ? "women" : "men"}, too few for a fair figure. For ${number(unknown)} more, the files don't say whether they are women or men.`, why]];
 }

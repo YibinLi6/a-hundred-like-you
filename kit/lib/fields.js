@@ -29,7 +29,7 @@ const RULES = {
   name: [isName, `a name of at most ${LONGEST_NAME} signs, with none that nobody can see`],
   epoch: [fits(/^[a-z0-9][a-z0-9-]{0,59}\.[0-9a-f]{32}$/), "the name of an edition, just as \"roster\" makes it"],
   noise: [isNoise, `a number from 0 to ${MOST_NOISE}`],
-  code: [isCode, "at most 40 letters, digits and hyphens, and not \"bundles\""],
+  code: [isCode, "at most 40 letters from A to Z, digits and hyphens, and not \"bundles\""],
   statement: [isClean, "a text with no signs that nobody can see"],
   origin: [isAddress, "a web address"],
   agree: KEY,

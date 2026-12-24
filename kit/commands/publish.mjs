@@ -5,15 +5,17 @@ import { compactJson, fromBase64Url, sha256, toTableFile } from "../lib/bytes.js
 import { catalogueHash, leavesOut, parseCatalogue } from "../lib/catalogue.js";
 import { hide, secretsWith } from "../lib/hide.js";
 import { checkSecret } from "../lib/key-files.js";
-import { fingerprint, signatureFits, signed } from "../lib/keys.js";
+import { signatureFits, signed } from "../lib/keys.js";
 import { noiseShare } from "../lib/noise.js";
 import { ownFigures } from "../lib/own.js";
 import { PlainError } from "../lib/plain-error.js";
 import { checkLeftOut, editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
 import { noRoomFor, roomInTotal, tally } from "../lib/tally.js";
 import { cleanName, howMany, inEnglish } from "../lib/text.js";
+import { parseWords } from "../lib/words.js";
 import { aboutAgain, labelOf } from "./again.mjs";
 import { aboutFiles, readAnswers, refuseOdd, refuseUnknown } from "./answers.mjs";
+import { deskLines } from "./desks.mjs";
 import { alone, isInside, jsonBytes, readKitFile, readRoster, readText, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
 
@@ -28,6 +30,8 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
   --catalogue       the questions to count
   --answers         the desk's own answers, as CSV. Repeat it for several files. If the catalogue's
                     questions name a "joint", say which file is which: --answers knee=knees.csv
+  --words           a file with your own words, if your columns or answers have other names than in the
+                    catalogue. README.md has an example.
   --site            the folder of the region's site. The desk gets a folder of its own inside.
   --list            the list number, once all desks have told each other that they have the same one.
                     Leave it out for a first look at the counts, the list and its number.
@@ -51,6 +55,7 @@ export async function run(args) {
     roster: { needed: "the region's list of desks" },
     catalogue: { needed: "the file with the questions" },
     answers: { needed: "the CSV with the desk's answers", multiple: true },
+    words: {},
     site: { needed: "the folder of the region's site" },
     list: {},
     "accept-unknown": { type: "boolean", default: false },
@@ -67,7 +72,8 @@ export async function run(args) {
   await checkAgreement(secret, roster, catalogue, values);
   await refuseAgain(secret, roster, folder, values);
 
-  const sheets = await readAnswers(values.answers, catalogue, secret.code);
+  const words = values.words ? parseWords(await readText(values.words, "The file with your own words"), catalogue) : null;
+  const sheets = await readAnswers(values.answers, catalogue, secret.code, words);
   if (!values["accept-unknown"]) refuseUnknown(sheets);
   if (!values["accept-odd"]) refuseOdd(sheets);
   const counts = countAll(catalogue, sheets, secret.code);
@@ -174,7 +180,7 @@ async function checkList(roster, given) {
   if (given !== undefined) {
     throw new PlainError(`Your roster has another list number than the one you gave:\n\n  ${number}\n\nLook for a typing mistake first. If the other desks really have a different number, their list is not the same as yours, and somebody may have swapped keys. Do not publish then. Find out where the difference comes from.`);
   }
-  const desks = await Promise.all(roster.desks.map(async (desk) => `  ${desk.code.padEnd(8)} ${await fingerprint(desk)}  ${desk.name}`));
+  const desks = await deskLines(roster.desks);
   throw new PlainError(`Nothing is published yet. First make sure that every desk has the same list. This is yours:
 
 ${desks.join("\n")}

@@ -7,7 +7,7 @@ import { nothingToSend } from "../early.js";
 
 const WITHOUT_AI = t`No AI: the page looks for words it knows. What you type stays here.`;
 
-/** Returns { section, stand, readBy(ai), open(page) }. */
+/** Returns { section, stand, write(words), readBy(ai), open(page) }. */
 export function arrive() {
   const section = document.getElementById("arrive");
   const form = section.querySelector("form");
@@ -38,6 +38,7 @@ export function arrive() {
   return {
     section,
     stand: section.querySelector("[data-stand]"),
+    write,
     /** Who reads what is typed: an AI, or only this page. */
     readBy(ai) {
       fill(help, ai ? withAi : WITHOUT_AI);
@@ -47,7 +48,7 @@ export function arrive() {
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const words = box.value;
-        if (words.trim()) page.say(words).then(() => write(""));
+        if (words.trim()) page.say(words).then(({ stopped }) => { if (!stopped) write(""); });
         else nothingToSend();
       });
       for (const button of section.querySelectorAll("[data-example]")) {
