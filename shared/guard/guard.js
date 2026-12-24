@@ -13,7 +13,7 @@ import { findNumbers, findTimes, valuesIn, without } from "./numerals.js";
 import { plainText } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
 import { DIGITS, inDigits, START } from "./numbers.js";
-import { readReference, referencesIn, splitReferences } from "./references.js";
+import { referencesIn, splitReferences } from "./references.js";
 import { findStatistics, merged } from "./statistics.js";
 import { findStories } from "./stories.js";
 
@@ -91,9 +91,9 @@ const textsOn = ({ title, when, says, appliesTo, limits }) => [title, when, says
 function sourcesOf(text, { cards, visitorText, told }) {
   const named = cardsIn(text, cards);
   const texts = [visitorText, told, ...named.flatMap(textsOn)].map((source) => String(source ?? ""));
-  const plain = texts.map((source) => without(findStatistics(source), source)).join("\n");
-  const [values, keys] = [valuesIn(plain), new Set(named.flatMap(({ title }) => keysIn(title ?? "")))];
-  const times = new Set(findTimes(plain).flatMap(({ unit, values: all }) => all.map((value) => `${value} ${unit}`)));
+  const rest = texts.map((source) => without(findStatistics(source), source)).join("\n");
+  const [values, keys] = [valuesIn(rest), new Set(named.flatMap(({ title }) => keysIn(title ?? "")))];
+  const times = new Set(findTimes(rest).flatMap(({ unit, values: all }) => all.map((value) => `${value} ${unit}`)));
   const isUnread = named.some(({ title }) => !title); // a card whose text is not at hand
   const toldOf = new Set(madeUp(String(told ?? "")).filter(({ kind }) => NEEDS_A_CARD.has(kind)).map(({ key }) => key));
   return {
