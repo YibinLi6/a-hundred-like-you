@@ -37,8 +37,8 @@ const AS_SAID = {
   "before the operation": "getting fit before the operation", "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help",
 };
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
-const NO_CARD = /^There is no card on this/;
-const REPLY = /^(?<says>.+) Source: (?<source>.+), on \[[^\]]+\]\((?<url>https?:\/\/[^)\s]+)\)\.$/s;
+const NO_CARD = "There is no card on this.";
+const REPLY = /^(?<none>There is no card on this\. What comes closest: )?(?<says>.+) Source: (?<source>.+), on \[[^\]]+\]\((?<url>https?:\/\/[^)\s]+)\)\.$/s;
 
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 
@@ -60,17 +60,25 @@ export const generalRequest = ({ words }, who, typed, topics = []) =>
   OTHER_DESKS[who].request(topics.map((topic) => AS_SAID[topic] ?? topic).join(" and "), NEW_JOINT[words.jointIn(typed)] ?? "a new hip or knee");
 
 /**
- * Asks one of them. Returns { text, url }: what stands on the card that fits best, whose words these
- * are, and where the card is. Both are null when there is no card on it. This throws when no answer comes.
+ * What a reply of theirs holds, in words for this page: { text, url }, with the card's own sentences,
+ * whose they are, and where the card is. The address is null when there is no card on it. Nothing comes
+ * back for a reply that can't be read, or that leads elsewhere.
  *
  * :param address: of that desk's site
  */
+export function readReply(who, reply, address) {
+  const { name } = OTHER_DESKS[who];
+  if (reply.trim() === NO_CARD) return { text: `${name} has nothing on that.`, url: null };
+  const { none, says, source, url } = REPLY.exec(reply.trim())?.groups ?? {};
+  if (!says || new URL(url).origin !== new URL(address).origin) return null;
+  return { text: `${none ? `${name} has nothing on exactly that. What comes closest:` : `${name} says:`} ${says} That is from ${source}.`, url };
+}
+
+/** Asks one of them, and returns what readReply makes of it. This throws when no answer comes. */
 export async function askDesk({ who, address, request, signal }) {
   const { name, action } = OTHER_DESKS[who];
   const { replies = [], report = "" } = await askBridge({ address, label: name, action, args: { about: request }, signal });
-  const [reply = report] = replies;
-  if (NO_CARD.test(reply)) return { text: null, url: null };
-  const { says, source, url } = REPLY.exec(reply)?.groups ?? {};
-  if (!says || new URL(url).origin !== new URL(address).origin) throw new Error("The answer can't be read.");
-  return { text: `${name} says: ${says} That is from ${source}.`, url };
+  const answer = readReply(who, replies[0] ?? report, address);
+  if (!answer) throw new Error("The answer can't be read.");
+  return answer;
 }

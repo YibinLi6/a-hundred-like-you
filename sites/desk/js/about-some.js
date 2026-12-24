@@ -5,7 +5,7 @@
 import { groupIn } from "../agents/groups.js";
 import { contentWords } from "../agents/quotes.js";
 import { readAsk, sayAsk } from "../count/ask.js";
-import { isGeneral, overallOf, questionsFor } from "./reading.js";
+import { isGeneral, jointIn, overallOf, questionsFor } from "./reading.js";
 
 /** Why no desk says it by itself. This is true at every hospital, the largest included. */
 export const WHY = "At most hospitals too few people are like that to say it without giving somebody away, so no desk does. All of them together can.";
@@ -63,7 +63,7 @@ export async function aboutSome(desk, typed) {
   if (ours) return Object.keys(ours.facts).length ? planFor(desk, [ours.question], { facts: ours.facts, named: [] }) : null;
 
   const { ids, asked } = questionsFor(desk, typed);
-  const questions = (ids.length ? ids : overallOf(desk, words.jointIn(typed))).map((id) => words.byId.get(id)), [question] = questions;
+  const questions = (ids.length ? ids : overallOf(desk, jointIn(desk, typed))).map((id) => words.byId.get(id)), [question] = questions;
   const group = await groupIn(typed, question, words);
   if (!group) return null;
   if (question.kind !== "overall") return asked ? planFor(desk, questions, group) : null;

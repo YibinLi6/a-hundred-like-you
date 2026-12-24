@@ -1,9 +1,10 @@
-// The desk's agent on its own page. What an answer is about comes into view, marked.
+// The desk's agent on its own page. What an answer is about comes into view, marked, and what one can
+// do next stands on buttons.
 
 import { el } from "../../ui/dom.js";
 import { mountRequest } from "../../ui/request.js";
 import { SETUP_WORDS } from "../../ui/setup.js";
-import { HAS_FREE_AI, MAIN_PAGE } from "../../bridge/main-page.js"; // written by build.mjs
+import { HAS_FREE_AI, SITES } from "../../bridge/sites.js"; // written by build.mjs
 import { openDesk } from "../site.js";
 import { unfold } from "./fold.js";
 import { speak } from "./speak.js";
@@ -20,7 +21,11 @@ const WORDS = {
   },
 };
 /** Whose website it is that this desk asks, by its kind. An address alone tells nobody that. */
-const WHOSE = { people: "our own website, where all desks count together" };
+const WHOSE = {
+  people: "our own website, where all desks count together",
+  recovery: "our own website, with official advice",
+  evidence: "our own website, with what research found",
+};
 /** For the question whether something may go there. */
 const REQUEST_WORDS = {
   title: "May this desk send this?",
@@ -29,14 +34,20 @@ const REQUEST_WORDS = {
 };
 const ASKED_WORDS = { sites: { whose: ({ whose }) => WHOSE[whose] } };
 const INSTEAD = `Ask on A Hundred Like You instead${HAS_FREE_AI ? ": an AI is on there" : ""}`;
+/** Where an answer stands, and where one can look when there is none. */
+const THERE = {
+  main: { read: "Look on A Hundred Like You", look: "Look on A Hundred Like You" },
+  recovery: { read: "Read it at the recovery desk", look: "Look at the recovery desk" },
+  evidence: { read: "Read it at the evidence desk", look: "Look at the evidence desk" },
+};
 
 export async function openVoice() {
-  const agents = await openDesk({ main: `${MAIN_PAGE}/` });
+  const agents = await openDesk({ sites: SITES });
   const { code, catalogue, figures } = agents.outcome;
   const questions = new Map(catalogue.questions.map((question) => [question.id, question]));
-  const there = (id) => `${MAIN_PAGE}/#${id}`;
-  /** The way to an AI that needs no key. The hospital goes along behind the "#", which no server gets to see. */
-  const toAnAi = (look) => el("a", { class: look, href: there(`hospital=${code.toLowerCase()}`) }, INSTEAD);
+  /** This hospital, for the main page. It goes along behind the "#", which no server gets to see. */
+  const thisHospital = `#hospital=${code.toLowerCase()}`;
+  const onMainPage = (people) => `${SITES.main}/${people}`;
   const told = new Set(); // the questions that all desks have answered here
   let found = [], together = null;
   agents.on("shown", ({ questions: ids }) => { found = ids; });
@@ -44,7 +55,7 @@ export async function openVoice() {
   agents.on("some", ({ plan, answer, said }) => {
     if (!answer) return goTo(plan.shown[0]);
     told.add(plan.ask.text);
-    together = showTogether(answer, { said, left: plan.left, there: there(plan.ask.question.id) });
+    together = showTogether(answer, { said, left: plan.left, there: onMainPage(`#${plan.ask.question.id}`) });
   });
   mountRequest({ agents, words: REQUEST_WORDS });
 
@@ -52,7 +63,7 @@ export async function openVoice() {
     agents,
     words: WORDS,
     asked: ASKED_WORDS,
-    setup: { now: { ...SETUP_WORDS.now, none: [SETUP_WORDS.now.none, toAnAi("words")] } },
+    setup: { now: { ...SETUP_WORDS.now, none: [SETUP_WORDS.now.none, el("a", { class: "words", href: onMainPage(thisHospital) }, INSTEAD)] } },
     offersSetup: !HAS_FREE_AI,
     first: firstToAsk(figures),
     card(ref) {
@@ -61,42 +72,38 @@ export async function openVoice() {
       return question ? { title: figures[question.id] ? "This figure" : "England's figure", href: `#${question.id}` } : null;
     },
     onTurn(turn) {
-      const [first, ...others] = found, answer = together;
+      const [first] = found, block = together;
       found = [];
       together = null;
       // The guide has its new height a moment after its words. Until then it could cover the end.
-      if (answer) setTimeout(() => answer.scrollIntoView({ block: "nearest" }), 100);
-      if (turn.some) {
-        // Whoever uses the keyboard goes on at the answer, or at what the bar offers instead of one.
-        if ([document.body, guide.element].includes(document.activeElement)) (answer ?? guide.element).focus({ preventScroll: true });
-        return waysAfter(turn.some);
-      }
-      if (first) goTo(first);
-      return [
-        // Without an AI the words may fit two questions, for a knee and for a hip.
-        ...(turn.byWords ? others.map(linkTo) : []),
-        ...(turn.error?.code === "no-ai" ? [toAnAi("btn small")] : []),
-      ];
+      if (block) setTimeout(() => block.scrollIntoView({ block: "nearest" }), 100);
+      else if (!turn.asked && (turn.answer?.place ?? first)) goTo(turn.answer?.place ?? first);
+      // Whoever uses the keyboard goes on at the answer, or at what the bar offers next.
+      if (turn.asked && [document.body, guide.element].includes(document.activeElement)) (block ?? guide.element).focus({ preventScroll: true });
+      return waysAfter(turn).map(button);
     },
   });
 
-  function linkTo(id) {
-    const { name, joint } = questions.get(id);
-    return el("a", { class: "btn small", href: `#${id}` }, `${name}, after a new ${joint}`);
+  /** What helps on after an answer, as in answers.js. */
+  function waysAfter({ answer, asked, error }) {
+    const isNew = ({ text }) => !told.has(text), { ways = [], more = [], shown = [] } = answer ?? {};
+    const questionsLeft = ways.filter((way) => way.text && isNew(way)), others = ways.filter((way) => !way.text);
+    const next = [...(questionsLeft.length ? questionsLeft : more.filter(isNew).slice(0, 1)), ...others];
+    if (error?.code === "no-ai") return [...next.filter(({ people }) => people !== thisHospital), { label: INSTEAD, people: thisHospital }];
+    if (!asked) return next;
+    const { who, request, state, url } = asked, { read, look } = THERE[who];
+    const there = who === "main" ? { label: look, people: shown.length ? `#${shown[0]}` : "" } : { label: url ? read : look, url: url ?? `${SITES[who]}/` };
+    switch (state) {
+      case "answered": return who === "main" && answer ? next : [there]; // The way to the main page stands next to the answer.
+      case "failed": return [{ label: "Try again", ...(who === "main" ? { text: request } : { desk: who, request }) }, there];
+      default: return [there];
+    }
   }
 
-  /** What helps on after a question about some of the people. */
-  function waysAfter({ plan, state }) {
-    const ask = ({ label, text }) => el("button", { class: "btn small", type: "button", onClick: () => guide.send(text) }, label);
-    const look = el("a", { class: "btn small", href: there(plan.shown[0]) }, "Look on A Hundred Like You");
-    const isNew = ({ text }) => !told.has(text), ways = plan.ways.filter(isNew);
-    const next = (ways.length ? ways : plan.more.filter(isNew).slice(0, 1)).map(ask);
-    switch (state) {
-      case "answered": return next; // The way there stands next to the answer.
-      case "declined": return [look];
-      case "failed": return [ask({ label: "Try again", text: plan.ask.text }), look];
-      default: return [...(next.length ? next : plan.shown.slice(1).map(linkTo)), look];
-    }
+  function button({ label, text, place, url, people, desk, request }) {
+    if (text) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(text) }, label);
+    if (desk) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(request, { with: (words, options) => agents.send(words, { ...options, to: desk }) }) }, label);
+    return el("a", { class: "btn small", href: place ? `#${place}` : url ?? onMainPage(people) }, label);
   }
 }
 
@@ -106,7 +113,7 @@ export async function openVoice() {
  */
 const firstToAsk = (figures) => (figures["hip-socks"] && !figures["knee-kneel"] ? "How many people with a disability could put on their own socks?" : "How many women with a disability could kneel?");
 
-/** Unfolds a question and shows it, marked as the one it is about. */
+/** Shows a part of the page, marked as what the answer is about. A question unfolds. */
 function goTo(id) {
   unfold(id);
   location.hash = id;

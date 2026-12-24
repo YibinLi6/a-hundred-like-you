@@ -505,7 +505,9 @@ export class Agents extends Emitter {
   // The agent of a desk, ours or another site's. A small model answers without looking anything
   // up, or looks for "knee" when it was asked about kneeling. Then its tool gets the request itself.
   // A field called "about", as our desks have it, always gets the request as well.
-  async #askDesk({ messages, tools = [] }, ask, news) {
+  async #askDesk({ messages, tools: all = [] }, ask, news) {
+    // What such a desk asks others, it can't ask from here. It may only look at its own site.
+    const tools = all.filter((tool) => tool.function.name.startsWith("website_"));
     const itself = withTheRequest(messages, tools);
     const lookUp = (reply) => ({ ...reply, content: "", toolCalls: [itself] });
     if (news) return itself && !referencesIn(news.text).length ? lookUp({ ...finished(""), finishReason: "tool_calls" }) : finished(news.text);
@@ -756,6 +758,11 @@ export class Agents extends Emitter {
   /** Sites the visitor allowed for the rest of the visit, by host. */
   get trusted() {
     return [...this.#trusted];
+  }
+
+  /** The visitor doesn't want to be asked again before something goes to that site. */
+  trust(host) {
+    this.#trusted.add(host);
   }
 
   /** From now on the visitor is asked again before anything goes to that site. */

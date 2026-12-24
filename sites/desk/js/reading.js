@@ -23,6 +23,9 @@ const JUDGES = /\b(good|bad|better|best|worse|worst|safe|safer|safest|lower|lowe
 const THE_CARE = /\b(hospital\w*|clinics?|surgeons?|doctors?|consultants?|nurses?|staff|care|hopita\w*|cliniqu\w*|clinica\w*|krankenh\w*|klinik\w*|ospedal\w*|szpital\w*|spital\w*|hastane\w*|cirujan\w*|chirurg\w*|cirurgi(?:ao|oes)|cerrah\w*|arzt|arzte|lekarz\w*|doktor\w*)\b|医院|醫院|医生|醫生|外科/;
 const HOW_IT_WENT = /\b(people|patients|results?)\b/;
 
+/** "knee", "hip" or undefined: the joint that a text is about, or the one that somebody named besides. */
+export const jointIn = ({ words, joint }, text) => words.jointIn(text) ?? joint;
+
 /**
  * Whether a text asks how it went as a whole, because it is made of nothing but words for that.
  *
@@ -63,7 +66,7 @@ export function overallOf(desk, joint) {
  * :param desk: what openOutcome returned, with its words
  * :param joint: "knee", "hip" or undefined
  */
-export function questionsFor(desk, about, joint = desk.words.jointIn(about) ?? undefined) {
+export function questionsFor(desk, about, joint = jointIn(desk, about)) {
   const { words } = desk, { asked, unasked } = words.readRequest(about, joint);
   // "Is keyhole surgery better?" has a word for how it went overall, but is about something else.
   const isElse = words.english && asked.every((id) => words.byId.get(id).kind === "overall") && !isGeneral(about, desk);

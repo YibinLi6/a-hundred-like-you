@@ -18,8 +18,9 @@ export const isLeftOut = (desk, id) => !desk.figures[id] && (questionOf(desk, id
 export function whyNone(desk, id) {
   const { name } = questionOf(desk, id);
   if (desk.figures[id]) return null;
-  if (isLeftOut(desk, id)) return `The answers to "${name}" from here are not used, because something seems to have gone wrong when they were recorded. ${RECORDS_ONLY}`;
-  return `The records hold too few answers to "${name}" from here to say something fair.`;
+  return isLeftOut(desk, id)
+    ? `The answers to "${name}" from here are not used, because something seems to have gone wrong when they were recorded.`
+    : `The records hold too few answers to "${name}" from here to say something fair.`;
 }
 
 /**
@@ -30,7 +31,7 @@ export function whyNone(desk, id) {
  */
 export function sayFigure(desk, id) {
   const question = questionOf(desk, id), own = desk.figures[id], beside = desk.usual.figures[id];
-  if (!own) return `${whyNone(desk, id)} The page shows how it was across England.`;
+  if (!own) return `${whyNone(desk, id)} ${isLeftOut(desk, id) ? `${RECORDS_ONLY} ` : ""}The page shows how it was across England.`;
   const { range, label } = beside ? rangeOf(question, beside) : {};
   return `${sayShare(own.of100)} of 100 people operated on here ${question.can}, about six months after a new ${question.joint}. ${beside ? `${inEnglish(range)} is ${inEnglish(label)}.` : "For this hospital we can't say what would be usual."}`;
 }
