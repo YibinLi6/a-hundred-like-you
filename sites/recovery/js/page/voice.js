@@ -37,8 +37,9 @@ export async function openVoice() {
   /** What the desk asks back, in the language of its answer, with a button for a yes and one for a no. */
   function asksBack() {
     if (!agents.question || hasAsked) return null;
-    hasAsked = true;
     const { asks, yes, no, without } = QUESTIONS[agents.question], say = (text) => agents.inTheirs(text);
+    if (say(asks) === asks && (agents.language?.code ?? "en") !== "en") return null; // we have no words in their language
+    hasAsked = true;
     const button = (words, answer) => el("button", { class: "btn small", type: "button", onClick: () => {
       if (answer) leadTo(answer.card);
       guide.say(say(answer ? "Then take this card, too." : without));

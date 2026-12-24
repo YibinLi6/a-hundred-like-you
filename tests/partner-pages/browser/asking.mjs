@@ -59,6 +59,16 @@ test("it is the recovery desk's agent that decides whether anything is asked bac
   assert.equal(await page.locator("#guide .asks-back").count(), 0);
 }));
 
+test("nobody is asked back in English who writes in another language", when, () => visit("the recovery desk", PHONE, async (page) => {
+  await goWithoutAi(page);
+  await ask(page, "Ich wohne allein. Was brauche ich?");
+  await page.locator(":target#H04").waitFor();
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator("#guide .asks-back").count(), 0);
+  await ask(page, "I live alone. What do I need?");
+  await page.locator("#guide .asks-back").waitFor(); // it is still open
+}));
+
 test("a desk without an AI shows the way to a free one. The hospital goes along, and no word of the visitor", FROM_RECORDS, async () => {
   for (const [viewport, label] of [[WIDE, "Ask on A Hundred Like You instead: an AI is on there"], [PHONE, "On A Hundred Like You"]]) await visit("a large hospital's desk", viewport, async (page) => {
     const there = `${sites.addresses.main}/#hospital=rvr`, words = "Ask on A Hundred Like You instead: an AI is on there";

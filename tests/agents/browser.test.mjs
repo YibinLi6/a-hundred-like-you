@@ -140,6 +140,8 @@ const askOffers = (page, ids, { stopAfter = 0 } = {}) => page.evaluate(async ({ 
   };
   if (stopAfter) setTimeout(() => agents.stop(), stopAfter);
   const turn = await agents.ask(ids);
+  // Our guide may still be reading whether the visitor has told already what a desk asks back. No card waits for that.
+  while (agents.askedBack.entry?.asks.state === "open") await new Promise((resolve) => { setTimeout(resolve, 20); });
   agents.askVisitor = usual;
   for (const stop of stops) stop();
   return { turn, events: JSON.parse(JSON.stringify(events)), log: agents.log.slice(from).filter(({ kind }) => kind === "partner"), left: agents.offers.map(({ id }) => id) };
