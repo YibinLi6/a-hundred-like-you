@@ -166,12 +166,14 @@ function firstOf(patterns, text) {
 
 /** As firstOf, but a degree of something else doesn't count: "a severely disabled woman with moderate pain". */
 function firstOwn(patterns, text, kind) {
-  for (let rest = text; ;) {
+  // Nobody says it more often than that in one breath, and a text made to keep us busy ends here.
+  for (let rest = text, tries = 0; tries < 12; tries += 1) {
     const read = firstOf(patterns, rest);
     if (!read || isIts(rest, read.at, kind)) return read;
     const [start, end] = read.at;
     rest = rest.slice(0, start) + " ".repeat(end - start) + rest.slice(end); // the places stay the same
   }
+  return null;
 }
 /** "Your 30 minute walk" and "the walk takes an hour" are about a walk, not about somebody's legs. */
 const A_WALK = /\bwalks? (?:on \w+ )?(?:takes?|lasts?|is|was)\b|\b(?:your|the|this|that) (?:\w+ ){0,3}walks?\b/;

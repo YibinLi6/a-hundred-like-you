@@ -163,13 +163,13 @@ function carryOn(parts, i) {
 
 function partsOf(sentence, isQuestion) {
   const pieces = sentence.split(/\s*(,\s|\s[-–]\s|(?<![\p{L}\p{N}])(?:and|or|nor|but|because|although|though|while)(?![\p{L}\p{N}]))\s*/iu);
-  const parts = [];
+  const parts = [], asked = { asks: HOW_MANY.test(sentence), asksNow: asksNow(sentence) };
   let label = "";
   for (let i = 0; i < pieces.length; i += 2) {
     const { text } = fold(pieces[i]), [, named, rest] = LABEL.exec(pieces[i]) ?? [];
     if (named) label = fold(named).text;
     if (saysAnew(fold(rest ?? pieces[i]).text) && !NOW_LABEL.test(label)) label = "";
-    if (text) parts.push({ text, label, heading: named ? fold(named).text : "", asks: HOW_MANY.test(sentence), asksNow: asksNow(sentence), joined: (pieces[i - 1] || "").trim().toLowerCase() });
+    if (text) parts.push({ text, label, heading: named ? fold(named).text : "", ...asked, joined: (pieces[i - 1] || "").trim().toLowerCase() });
   }
   parts.forEach((part, i) => {
     part.isLast = i === parts.length - 1;
