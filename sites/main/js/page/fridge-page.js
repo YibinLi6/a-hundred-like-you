@@ -43,7 +43,7 @@ const PAPERS = { "--type-a4": ["188mm", "274mm"], "--type-letter": ["193.9mm", "
 const LARGEST = 13, SMALLEST = 6, STEP = 0.1; // points
 
 /** How the lines come in, in milliseconds: so long the page waits for both of our desks at most, and then for the others, a name stands there alone, comes after line, and the last one settles. */
-const DESKS_COME = 4000, GATHER = 700, NAME = 350, LINE = 150, SETTLES = 600;
+const DESKS_COME = 2000, GATHER = 700, NAME = 350, LINE = 150, SETTLES = 600;
 const pause = (time) => new Promise((done) => { setTimeout(done, time); });
 
 const ASK = [null, t`Ask one website`, t`Ask two websites`, t`Ask three websites`];
@@ -78,7 +78,7 @@ export function fridgePage(page, { section, kitchen, words }) {
   let life = []; // what they told about their life
   let waiting = new Set(), open = new Set(); // who has been asked and has not answered, and whose lines are not on the paper yet
   let writing = null; // whose lines come in just now
-  let late = new Set(); // whose place is kept until they answer. It is not, when they are asked again: other lines have it by then
+  let late = null; // whose place is kept until they answer, or null when somebody is asked again: other lines have it by then, and the last one gives way
   const rows = new Map(), lines = new Map(); // what is on the paper, by what it is for
 
   // --- What there is to ask, and whom ------------------------------------------------------------------
@@ -155,7 +155,7 @@ export function fridgePage(page, { section, kitchen, words }) {
     if (!isAgain) page.keepFridge({ id: now.id, said: {} });
     const { said: answers } = page.fridge, isStill = () => page.fridge.said === answers;
     [waiting, open, writing] = [new Set(some.map(({ who }) => who)), new Set(some.map(({ who }) => who)), null];
-    late = isAgain ? new Set() : waiting;
+    late = isAgain ? null : waiting;
     draw();
     title.focus({ preventScroll: true }); // the button is gone
     if (NARROW.matches) door.scrollIntoView({ behavior: calm() ? "instant" : "smooth", block: "start" });
@@ -231,7 +231,8 @@ export function fridgePage(page, { section, kitchen, words }) {
   /** The page as it is now: { title, about, rows, calls, from, small, desks }. A line of a website that has not had its turn is there, too. */
   function says() {
     const { joint } = visit, when = planned(), count = countLine();
-    const all = rowsOf({ month: when?.month ?? null, lines: ["recovery", "evidence"].flatMap(linesFrom), garden: gardenLine(when), count, late });
+    const there = new Set(late && [...lines].filter(([, element]) => element.isConnected).map(([id]) => id));
+    const all = rowsOf({ month: when?.month ?? null, lines: ["recovery", "evidence"].flatMap(linesFrom), garden: gardenLine(when), count, late: late ?? undefined, there });
     // When nobody has answered, the empty lines stay. They can be written on.
     const isFull = isAsked() && waiting.size === 0 && all.some((row) => row.lines.some((line) => line !== count));
     const isLate = when !== null && isForNow(when, new Date());
