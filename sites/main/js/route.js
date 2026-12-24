@@ -223,7 +223,7 @@ export function knownAnswer(visit, { named, askedAt }) {
   return aboutTheFigure(visit, { words, named, say, asks }) ?? (finder.isAboutTheChoice(words) ? say.notOurs : null);
 }
 
-const sayRisks = (visit, say) => (worriesOf(visit.joint).every((id) => `everyone:${id}` in visit.numbers()) ? say.risks(visit.joint) : say.noneReadable);
+const sayRisks = (visit, say) => (worriesOf(visit.joint).every((id) => `everyone:${id}` in visit.numbers()) ? say.risks(visit.joint, visit.leftOutOf(worriesOf(visit.joint))) : say.noneReadable);
 
 // What no desk knows more about: see BEFORE_THE_DESKS.
 function beforeTheDesks(visit, { words, named, say, asks }) {
@@ -251,7 +251,7 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   const isAboutACard = finder.isJust("works", words) && visit.cards.some(({ ref }) => named.includes(ref));
   if (!isWorse && (!asks("works") || isAboutACard)) return null;
   const ids = overallOf(joint), numbers = visit.numbers();
-  return ids.every((id) => `everyone:${id}` in numbers) ? say.worksFor(ids.map((id) => questions.get(id))) : say.noneReadable;
+  return ids.every((id) => `everyone:${id}` in numbers) ? say.worksFor(ids.map((id) => questions.get(id)), visit.leftOutOf(ids)) : say.noneReadable;
 }
 
 const sayNeverAsked = ({ questions }, { name, closest }, say) => joined([say.whatWasHeard([], [name]), say.closestTo(questions.get(closest))]);

@@ -96,6 +96,20 @@ for (const code of LANGUAGES) {
     }
   });
 
+  test(`${code}: a figure that lacks a region says which`, () => {
+    const some = ["London", "North East"], question = catalogue.questions.find(({ id }) => id === "knee-better");
+    const there = { ref: "RVR:knee-better", name: HOSPITAL.name, ok: true, figure: null, england: { people: 900, leftOut: some } };
+    const last = say.risks(null, []).slice(-20), all = [say.risks("knee", some), say.risks(null, some), say.worksFor([question], some), say.atHospital(question, there)];
+    for (const text of all) {
+      assert.ok(some.every((name) => text.includes(name)), text);
+      assert.deepEqual(wrongIn(text, text), [], text);
+      assert.ok(sentencesOf(text).length <= 3, text); // a caption of ours holds three
+    }
+    if (code !== "en") assert.notEqual(languageOf(say.missing("London"))?.code, "en");
+    assert.ok(say.risks(null, some).includes(last));
+    assert.equal(say.risks("knee", []), say.risks("knee"));
+  });
+
   test(`${code}: the numbers to call are there`, () => {
     for (const number of ["999", "111", "116 123"]) assert.ok(say.helpNow.includes(number), number);
     for (const number of ["999", "111"]) assert.ok(say.nothingHeard.includes(number), number);

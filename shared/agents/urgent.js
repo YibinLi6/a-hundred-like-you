@@ -30,18 +30,44 @@ export const signWords = (code) => PHRASES.get(code)?.words;
 
 const isInTwo = (when) => when.includes(" "); // it may take two sentences to say
 
-function holds(when, reading, doubt) {
-  const isThere = { "-": (line) => !reading.mentions(line), "+": (line) => reading.mentions(line) };
-  return when.split(" ").every((line) => isThere[line[0]]?.(line.slice(1)) ?? reading.says(line, { doubt }));
+function holds(when, reading, { doubt, isAll }) {
+  const isThere = { "-": (line) => !reading.mentions(line), "+": (line) => reading.mentions(line), "=": (line) => isAll && reading.isAll(line) };
+  return when.split(/[ ,]/).every((line) => isThere[line[0]]?.(line.slice(1)) ?? reading.says(line, { doubt }));
+}
+
+// Somebody frightened doesn't type as the phrases are written down. So each text is read in more ways than one:
+// - as it is
+// - with the short forms of a language that has them: "He is not breathing any more" as "He isn't breathing anymore"
+// - with one letter for two, in the phrases too: "stoped breathing", "non appogia". It is the commonest slip. Vowels
+//   stay as they are, because "wee" is not "we"
+const shortened = (text, short) => short.reduce((made, [long, to]) => made.replace(new RegExp(`\\b${long.replaceAll(" ", "\\s+")}\\b`, "gi"), to), text);
+const single = (text) => text.replace(/([b-df-hj-np-tv-z])\1/gi, "$1");
+
+const singled = new WeakMap(); // the phrases of a language, with one letter for two
+function singledWords(words) {
+  if (!singled.has(words)) {
+    const lines = Object.entries(words).map(([line, phrases]) => [line, line === "turn" ? phrases : single(phrases)]); // "denn" would become "den"
+    singled.set(words, Object.fromEntries(lines.flatMap(([line, phrases]) => [[line, phrases], [single(line), phrases]]))); // a phrase may name a line
+  }
+  return singled.get(words);
+}
+
+function readingsOf(sentences, { words, short = [] }) {
+  const inShort = sentences.map((sentence) => shortened(sentence, short));
+  const ways = [[sentences, words], ...(short.length ? [[inShort, words]] : []), [inShort.map(single), singledWords(words)]];
+  return {
+    alone: ways.flatMap(([way, lines]) => way.map((sentence) => new Reading([sentence], lines))),
+    pairs: ways.flatMap(([way, lines]) => way.slice(1).map((sentence, i) => new Reading([way[i], sentence], lines))),
+  };
 }
 
 // The most serious sign in a text, with the language it was found in.
 function find(text, languages, signs = SIGNS) {
   const sentences = sentencesIn(text);
   for (const language of languages) {
-    const single = sentences.map((sentence) => new Reading([sentence], language.words));
-    const pairs = sentences.slice(1).map((sentence, i) => new Reading([sentences[i], sentence], language.words));
-    const sign = signs.find(({ when, doubt }) => when.some((one) => [...single, ...(isInTwo(one) ? pairs : [])].some((reading) => holds(one, reading, doubt))));
+    const { alone, pairs } = readingsOf(sentences, language);
+    const isAll = sentences.length === 1;
+    const sign = signs.find(({ when, doubt }) => when.some((one) => [...alone, ...(isInTwo(one) ? pairs : [])].some((reading) => holds(one, reading, { doubt, isAll }))));
     if (sign) return { sign, language };
   }
   return null;

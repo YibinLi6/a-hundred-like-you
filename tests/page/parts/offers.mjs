@@ -61,7 +61,11 @@ export function offers(world) {
     await scene(page, "answer"); // still the number
     assert.equal(await textOf(page, "#asked"), "256 desks, 2 websites");
     const see = page.getByRole("button", { name: /^See the \d cards$/ }), many = Number(/\d/.exec(await see.innerText()));
-    await see.click();
+    const [told, high] = await see.evaluate((button) => {
+      button.click();
+      return [parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar")), document.getElementById("guide").offsetHeight];
+    });
+    assert.equal(told, high, "the cards come at once where they stay: they don't wait for the bar to say how high it is without its words");
     await scene(page, "found");
     assert.equal(await titleOf(page), "Two of our own websites have answered.");
     assert.equal(await textOf(page, "#asked"), "256 desks, 2 websites"); // the number at the top and the sentence below it agree

@@ -1,6 +1,7 @@
 // A bare page over Visit and Agents, for testing. It shows everything they know and has a
 // button for everything they can do.
 
+import { spentIn } from "../agents/spent.js";
 import { Count } from "../count/count.js";
 import { sayAnswer, sayOwn } from "../count/say.js";
 import { VisitAgents } from "../js/agents.js";
@@ -79,9 +80,9 @@ function drawCaption(parts) {
 }
 
 function drawLog() {
-  const { calls, sent, received, tokensIn, tokensOut, measured } = agents.cost;
+  const { answers, sent, received, tokensIn, tokensOut, measured } = spentIn(agents.log);
   $("mode").textContent = agents.mode + (agents.keys.current ? `, ${agents.keys.current.name}, ${agents.keys.current.model}` : "");
-  $("cost").textContent = `${calls} AI calls, ${sent} characters sent, ${received} received, ${tokensIn} + ${tokensOut} tokens${measured ? "" : " (estimated)"}`;
+  $("cost").textContent = `${answers} answers of an AI, ${sent} characters sent, ${received} received, ${tokensIn} + ${tokensOut} tokens${measured ? "" : " (estimated)"}`;
   $("log").replaceChildren(...agents.log.map(({ kind, to, agent, what, size, ms, reply, failed }) => {
     const text = typeof what === "string" ? what : what.map(({ role, content, tool_calls: calls }) => `${role}: ${content ?? ""}${calls ? JSON.stringify(calls.map((call) => call.function)) : ""}`).join("\n\n");
     return el("li", el("details", [el("summary", `${kind} ${agent || ""} to ${to}, ${size} characters${ms ? `, ${ms} ms` : ""}${failed ? `, failed: ${failed}` : ""}`), el("pre", text), el("pre", `Reply: ${JSON.stringify(reply, null, 1)}`)]));
@@ -100,7 +101,7 @@ agents.askVisitor = ({ kind, site, request, signal }) => new Promise((resolve) =
 });
 
 agents.on("step", ({ agent, action, site, state }) => { $("step").textContent = `${agent || action} (${site}): ${state}`; });
-for (const event of ["cost", "change", "partner-reply", "said"]) agents.on(event, drawLog);
+for (const event of ["answered", "change", "partner-reply", "said"]) agents.on(event, drawLog);
 
 $("ask").addEventListener("submit", async (event) => {
   event.preventDefault();

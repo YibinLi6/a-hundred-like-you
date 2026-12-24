@@ -1,6 +1,7 @@
 // Starts the experiments of "Check our work". Each one stands alone: if one fails, the others work.
 
 import { Count } from "../../count/count.js";
+import { memory } from "../../js/page/memory.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { el, fill, number } from "../../ui/dom.js";
 import { Blank } from "./blank.js";
@@ -22,7 +23,8 @@ import { Taps } from "./taps.js";
 import { Together } from "./together.js";
 import { two } from "./two.js";
 import { without } from "./without.js";
-import { sayError } from "./words.js";
+import { sayError, sayNobody } from "./words.js";
+import { figureSeen } from "./your-figure.js";
 
 const REGION = "north-east";
 const find = (selector) => document.querySelector(selector);
@@ -37,12 +39,23 @@ const start = (place, work) => started.push(work().catch((error) => {
 
 const letPlaceGo = keepPlace();
 
+// The browser's Back button can bring this page back as it was. If the reader has started again on the main page
+// since then, nothing of their visit may stand here any more.
+const shown = JSON.stringify(memory.shown);
+addEventListener("pageshow", ({ persisted }) => { if (persisted && JSON.stringify(memory.shown) !== shown) location.reload(); });
+
 // The last experiment lists what leaves this page, so its recorder starts before anything else.
 let taps;
 const leaving = new Leaving({ onEntry: () => taps?.refresh() });
 
 const counting = Count.open({ base: SITE.href });
 const partnering = counting.then((count) => Partners.open(count));
+/** What the regions add up to for the question of our example. Without a single region there is nothing to count with. */
+const example = counting.then(async (count) => {
+  const counted = await count.table(GOAL);
+  if (!counted.regions.some(({ ok }) => ok)) throw new PlainError(sayNobody(counted.regions));
+  return counted;
+});
 const numbers = load("check/numbers.json");
 const facts = load("catalogue/facts.json");
 
@@ -56,7 +69,7 @@ start("#together [data-status]", async () => {
   await together.open(REGION, GOAL);
 });
 
-start("[data-five]", async () => five({ table: find("[data-five]"), sure: find("[data-sure]") }, await (await counting).table(GOAL), REGION));
+start("[data-five]", async () => five({ table: find("[data-five]"), sure: find("[data-sure]") }, await example, REGION));
 
 start("#blank [data-file]", async () => new Blank(find("#blank"), await facts.catch((cause) => {
   throw new PlainError("The numbers for these pictures can't be loaded right now. Load the page again.", { cause });
@@ -64,14 +77,15 @@ start("#blank [data-file]", async () => new Blank(find("#blank"), await facts.ca
 
 start("#change [data-status]", () => new Change(find("#change"), find("#prints")).open());
 
-start("[data-any-missing]", async () => without({ table: find("[data-without]"), says: find("[data-any-missing]") }, await (await counting).table(GOAL)));
+start("[data-any-missing]", async () => without({ table: find("[data-without]"), says: find("[data-any-missing]") }, await example));
 
 start("#count [data-status]", async () => {
   const { sources: { files } } = await numbers.catch((cause) => {
     throw new PlainError("The list of the files can't be loaded right now. Load the page again.", { cause });
   });
   const sources = files.map(({ copy, ...file }) => ({ ...file, copy: { ...copy, address: new URL(`check/${copy.path}`, SITE).href } }));
-  new OwnCount(find("#count"), { count: await counting, sources });
+  const count = await counting;
+  new OwnCount(find("#count"), { count, sources, seen: figureSeen(count.catalogue) });
 });
 
 start("[data-no-recipe]", async () => {
@@ -85,11 +99,12 @@ start("[data-no-recipe]", async () => {
 start("#lie [data-verdict]", async () => {
   const [count, partners] = await Promise.all([counting, partnering]);
   new Lie(find("#lie"), { count, partners });
-  hostile(find("[data-hostile]"), partners);
 });
 
+start("[data-hostile] [data-card]", async () => hostile(find("[data-hostile]"), await partnering));
+
 start("#tap [data-status]", async () => {
-  const [count, partners] = await Promise.all([counting, partnering]);
+  const [count, partners] = await Promise.all([counting, partnering, example]);
   taps = new Taps(find("#tap"), { count, partners, leaving });
   await taps.open();
 });
