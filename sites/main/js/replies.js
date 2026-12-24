@@ -16,7 +16,7 @@ export async function showReply(visit, { site, request, refs, text, failed, decl
   if (another) return {}; // the next question is which one
   if (!site) return { tell: say.noHospital };
   if (declined) return { tell: say.notSent(site.short) };
-  if (failed) return { tell: say.noAnswer(site.short) };
+  if (failed) return { tell: visit.finder.asks("lasts", request) ? say.lasts : say.noAnswer(site.short) };
   if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
   const reply = await showCards(visit, site, { request, refs, text });
   return speaks(language) ? { ...reply, lead: say.says(site.short), nothing: say.nothingThere(site.short) } : reply;

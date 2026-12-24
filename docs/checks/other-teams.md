@@ -74,6 +74,8 @@ These are the three we asked. A card shows no more than 140 characters.
 
 ![OPC Fleet Studio's chat. A card shows the question that was sent. The answer has our figures in a small table, their limits, the source and a link to our site.](fleet-studio.png)
 
+The ranges in these answers are the ones we gave then. Since then we have made them wider.
+
 The second answer was our fault. Our agent had not understood "usual work" and sent a figure about something
 else, and the studio noticed. Today the same question gets the figure about work: 75 of 100.
 

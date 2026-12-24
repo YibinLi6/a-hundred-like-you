@@ -1,0 +1,250 @@
+{
+ "how much the figure depends on where you start": {
+  "knee-kneel": {
+   "everyone": 29.612220916568745,
+   "nine in ten are shown": {
+    "from": 12.495033770361541,
+    "to": 53.413224909052005
+   },
+   "of 100 visitors, more than 10 points away from everyone": 58.12820829983302
+  },
+  "knee-pain": {
+   "everyone": 59.476376674960974,
+   "nine in ten are shown": {
+    "from": 45.38415723645027,
+    "to": 67.2952913979803
+   },
+   "of 100 visitors, more than 10 points away from everyone": 19.836792729857965
+  },
+  "knee-night": {
+   "everyone": 62.44689233241151,
+   "nine in ten are shown": {
+    "from": 44.8272792022792,
+    "to": 83.82137628111273
+   },
+   "of 100 visitors, more than 10 points away from everyone": 44.36170377122375
+  },
+  "knee-wash": {
+   "everyone": 88.76866479117074,
+   "nine in ten are shown": {
+    "from": 64.28571428571429,
+    "to": 97.35085523571131
+   },
+   "of 100 visitors, more than 10 points away from everyone": 18.148514545398335
+  },
+  "knee-transport": {
+   "everyone": 73.54750935345228,
+   "nine in ten are shown": {
+    "from": 49.22935779816513,
+    "to": 87.43095984475295
+   },
+   "of 100 visitors, more than 10 points away from everyone": 35.32049101759377
+  },
+  "knee-walk": {
+   "everyone": 83.19872508973883,
+   "nine in ten are shown": {
+    "from": 60.66978193146417,
+    "to": 94.06510753320015
+   },
+   "of 100 visitors, more than 10 points away from everyone": 34.297252135165245
+  },
+  "knee-stand": {
+   "everyone": 79.1131999628954,
+   "nine in ten are shown": {
+    "from": 63.4356629653821,
+    "to": 91.13074204946996
+   },
+   "of 100 visitors, more than 10 points away from everyone": 29.884666522370985
+  },
+  "knee-limp": {
+   "everyone": 82.01119564545061,
+   "nine in ten are shown": {
+    "from": 67.95868772782502,
+    "to": 92.54072592169192
+   },
+   "of 100 visitors, more than 10 points away from everyone": 20.014535782767364
+  },
+  "knee-work": {
+   "everyone": 74.91149142742297,
+   "nine in ten are shown": {
+    "from": 50.24962556165752,
+    "to": 91.51629410180448
+   },
+   "of 100 visitors, more than 10 points away from everyone": 47.49625094692578
+  },
+  "knee-giveway": {
+   "everyone": 90.43573128801904,
+   "nine in ten are shown": {
+    "from": 74.52380952380952,
+    "to": 97.36540664375715
+   },
+   "of 100 visitors, more than 10 points away from everyone": 6.068169796350173
+  },
+  "knee-shop": {
+   "everyone": 78.23163946587538,
+   "nine in ten are shown": {
+    "from": 36.038027857616626,
+    "to": 97.52722323049002
+   },
+   "of 100 visitors, more than 10 points away from everyone": 65.02225519287835
+  },
+  "knee-stairs": {
+   "everyone": 73.38692224455093,
+   "nine in ten are shown": {
+    "from": 50.88975694444444,
+    "to": 91.2
+   },
+   "of 100 visitors, more than 10 points away from everyone": 62.99273458030608
+  },
+  "hip-pain": {
+   "everyone": 73.26280182806147,
+   "nine in ten are shown": {
+    "from": 64.10208988348437,
+    "to": 80.86393547017619
+   },
+   "of 100 visitors, more than 10 points away from everyone": 3.0155817049911837
+  },
+  "hip-sudden": {
+   "everyone": 85.39417953272304,
+   "nine in ten are shown": {
+    "from": 75.03176620076239,
+    "to": 94.95472186287192
+   },
+   "of 100 visitors, more than 10 points away from everyone": 7.073565865750591
+  },
+  "hip-night": {
+   "everyone": 76.87428024905823,
+   "nine in ten are shown": {
+    "from": 62.39940571994552,
+    "to": 90.18691588785047
+   },
+   "of 100 visitors, more than 10 points away from everyone": 31.454336072453305
+  },
+  "hip-wash": {
+   "everyone": 89.09241399165107,
+   "nine in ten are shown": {
+    "from": 73.78949336324546,
+    "to": 97.88519637462235
+   },
+   "of 100 visitors, more than 10 points away from everyone": 12.246293364042032
+  },
+  "hip-transport": {
+   "everyone": 83.20089575958968,
+   "nine in ten are shown": {
+    "from": 67.35798016230838,
+    "to": 94.88953952621773
+   },
+   "of 100 visitors, more than 10 points away from everyone": 25.928266994148668
+  },
+  "hip-walk": {
+   "everyone": 85.56523940402141,
+   "nine in ten are shown": {
+    "from": 64.0321817321344,
+    "to": 96.3855421686747
+   },
+   "of 100 visitors, more than 10 points away from everyone": 29.495154057572687
+  },
+  "hip-stand": {
+   "everyone": 88.21484375,
+   "nine in ten are shown": {
+    "from": 79.02306296968126,
+    "to": 96.12365063788027
+   },
+   "of 100 visitors, more than 10 points away from everyone": 3.5039062500000004
+  },
+  "hip-limp": {
+   "everyone": 83.63423212192262,
+   "nine in ten are shown": {
+    "from": 69.73094170403587,
+    "to": 91.43611525657215
+   },
+   "of 100 visitors, more than 10 points away from everyone": 10.304806565064478
+  },
+  "hip-work": {
+   "everyone": 84.50310680370472,
+   "nine in ten are shown": {
+    "from": 67.20872051465332,
+    "to": 95.76050576422462
+   },
+   "of 100 visitors, more than 10 points away from everyone": 19.623666419164483
+  },
+  "hip-socks": {
+   "everyone": 73.33658342812777,
+   "nine in ten are shown": {
+    "from": 42.692466035405516,
+    "to": 92.3725242309313
+   },
+   "of 100 visitors, more than 10 points away from everyone": 51.30996876297781
+  },
+  "hip-shop": {
+   "everyone": 79.40857689945446,
+   "nine in ten are shown": {
+    "from": 38.879107981220656,
+    "to": 97.59825327510917
+   },
+   "of 100 visitors, more than 10 points away from everyone": 65.3726651974421
+  },
+  "hip-stairs": {
+   "everyone": 80.27499728977703,
+   "nine in ten are shown": {
+    "from": 41.86046511627907,
+    "to": 95.90283874743928
+   },
+   "of 100 visitors, more than 10 points away from everyone": 58.43240703935244
+  }
+ },
+ "pain in the joint before the operation, of 100": {
+  "knee": {
+   "answered": 65208,
+   "severe": 48.75935468040731,
+   "moderate or severe": 94.49300699300699
+  },
+  "hip": {
+   "answered": 55810,
+   "severe": 55.34850385235621,
+   "moderate or severe": 94.93639132771905
+  }
+ },
+ "no problem at all in the general question, of 100 who gave the worst answer, the next one, and the best": {
+  "knee-pain": [
+   4.681647940074907,
+   2.707406691162251,
+   82.51580926337378
+  ],
+  "knee-walk": [
+   43.42186534898085,
+   7.105030891438659,
+   75.70924666162762
+  ],
+  "knee-wash": [
+   3.8461538461538463,
+   6.1845861084681255,
+   95.00232501494652
+  ],
+  "knee-work": [
+   2.0815264527320037,
+   2.0487551867219915,
+   82.2078115682767
+  ],
+  "hip-pain": [
+   39.51586522734708,
+   15.020535888910619,
+   81.30112087246289
+  ],
+  "hip-walk": [
+   40.651801029159515,
+   7.8795927401505095,
+   76.92963298354019
+  ],
+  "hip-wash": [
+   4.790419161676647,
+   9.417040358744394,
+   93.48268839103869
+  ],
+  "hip-work": [
+   3.6827195467422094,
+   4.247697031729785,
+   79.94912815020582
+  ]
+ }
+}

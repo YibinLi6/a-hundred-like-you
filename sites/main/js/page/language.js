@@ -90,10 +90,19 @@ export function ownLanguage() {
       if (!byMessage || scene !== "arrive") sayIt();
     }
 
-    button.addEventListener("click", () => turnTo(now === ENGLISH ? other : ENGLISH));
+    // A browser that translates the page takes our texts away and puts its own there, with its own language on <html>.
+    // None of ours could turn after that. So the page comes anew for the button, and a message leaves it as it is.
+    const isTranslated = () => root.lang !== now;
+
+    button.addEventListener("click", () => {
+      const code = now === ENGLISH ? other : ENGLISH, by = isTranslated();
+      if (by) memory.language = code;
+      if (by && memory.language === code) location.reload();
+      else turnTo(code);
+    });
     visit.on("change", ({ what }) => {
       const { language } = visit.finder, { scene, view } = places.now;
-      if (what === "words" && !memory.language && language !== ENGLISH && OFFERS[language]) turnTo(language, { byMessage: true });
+      if (what === "words" && !memory.language && language !== ENGLISH && OFFERS[language] && !isTranslated()) turnTo(language, { byMessage: true });
       if (what !== "scene" || view === "listening") return;
       sayIt();
       if (line.hidden) return;

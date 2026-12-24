@@ -5,11 +5,13 @@
 // The tool has one field, the request itself. With a field for every fact, small models filled in
 // what nobody had said. Here code reads the facts from the words, and says which ones it lacks.
 
+import { callFor, PASS_ON } from "../agents/for-others.js";
 import { Words } from "../agents/words.js";
 import { readAsk } from "../count/ask.js";
 import { Count } from "../count/count.js";
 import { answerDesk, answerRequest } from "./answer.js";
 import { inFull, inShort } from "./reply.js";
+import { SITES } from "./sites.js"; // written by build.mjs
 
 const SITE = new URL("../", import.meta.url).href;
 /** Under this name the figure also goes past all models, to callers that accept it. */
@@ -30,12 +32,15 @@ export function registerActions({ register }) {
       additionalProperties: false,
     },
     execute: async ({ request }, { callerOrigin } = {}) => {
+      // Somebody may need help now. That can't wait for our tables, or fail with them.
+      const call = await callFor(request);
+      if (call) return { reply: call, next: PASS_ON, sly_data: { [PRIVATE]: call } };
       const count = await Count.open({ base: SITE });
       const isOurs = count.regions.some(({ origin }) => new URL(origin).origin === callerOrigin);
       // Our desks ask in sentences that code can read, and show the answer on their own page.
       const asked = isOurs && readAsk(request, count.catalogue);
       if (asked) return answerDesk(asked, { count, site: SITE });
-      const said = await answerRequest(request, { count, words: new Words(count.catalogue), site: SITE });
+      const said = await answerRequest(request, { count, words: new Words(count.catalogue), site: SITE, sites: SITES });
       const reply = inFull(said);
       // A report ends the work of the agent that asked, so on our own pages no model has to repeat it.
       return { ...(isOurs ? { report: reply } : { reply }), sly_data: { [PRIVATE]: inShort(said) } };

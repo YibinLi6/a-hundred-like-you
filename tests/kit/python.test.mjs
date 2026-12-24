@@ -14,11 +14,12 @@ import { folderReader } from "../../kit/commands/places.mjs";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { openRegion } from "../../kit/lib/open.js";
 import { findPython, NEEDS_PYTHON } from "../needs.mjs";
+import { quiet } from "../programs.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
 const python = findPython(), skip = python ? false : NEEDS_PYTHON;
 const PROGRAMS = { node: [process.execPath, path.join(KIT, "desk.mjs")], python: [python, path.join(KIT, "python", "desk.py")] };
-const env = { ...process.env, PYTHONDONTWRITEBYTECODE: "1", PYTHONUTF8: "1" };
+const env = quiet({ PYTHONDONTWRITEBYTECODE: "1", PYTHONUTF8: "1" });
 
 const home = mkdtempSync(path.join(tmpdir(), "two-programs-"));
 after(() => rmSync(home, { recursive: true }));
