@@ -34,10 +34,11 @@ export function sayGroup(question, answer, step) {
   // "18 of 100 people" is what stands large. Behind it goes on: "who could not kneel down before the operation could ..."
   const group = groupOf(question, step), number = { text: capital(t`${sayNumber(step.share)}`) };
   const people = inWords(group, (words) => words.split(" ")[0]), rest = inWords(group, (words) => words.slice(words.split(" ")[0].length).trim());
-  const did = step.match.now ? AFTERWARDS[question.id.slice(question.joint.length + 1)] : t`${said.did}, ${said.when}`;
+  const after = step.match.now && AFTERWARDS[question.id.slice(question.joint.length + 1)];
+  const whole = after ? t`${after}.` : t`${said.did}, ${said.when}.`;
   const isPlain = Object.keys(step.match).every((fact) => fact === "sex");
   const among = byOrder(t`${number} of 100 ${people}`, t`${number} of 100 ${inWords(group)}`);
-  const what = isPlain ? t`${did}.` : byOrder(t`${rest} ${did}.`, t`${did}.`);
+  const what = isPlain ? whole : byOrder(after ? t`${rest} ${after}.` : t`${rest} ${said.did}, ${said.when}.`, whole);
   const sentence = beside(among, SPACE, what);
   return {
     ...said, among, what, sentence,

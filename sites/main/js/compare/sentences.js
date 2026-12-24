@@ -110,6 +110,9 @@ export function sentencesOn(question, code) {
       return joined([own[before] ?? main[before], told, own.everyone(all), !isFew && own[ending]].filter(Boolean));
     },
 
+    /** That there are no figures for each age while a region is left out. */
+    noAges: own.noAges,
+
     /** That a question can't be counted by a fact, and what it can be counted by. */
     notBy: (fact) => (question.traits.length ? own.notBy(topicOf(fact), theirTopics) : own.oneForAll(all)),
 

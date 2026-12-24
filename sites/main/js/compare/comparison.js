@@ -54,6 +54,11 @@ export class Comparison {
     return this.#groups.rows(question, what, this.#visit.shown(question.id));
   }
 
+  /** Whether the page can count a question by a fact, as Groups.canCount says it. */
+  canCount(question, fact) {
+    return this.#groups.canCount(question, fact);
+  }
+
   /** What somebody wants to have compared, as asks.js tells it, or null. */
   asked(words) {
     const { language } = this.#visit.finder;
@@ -85,17 +90,25 @@ export class Comparison {
    * :return: the sentence, or null when nobody can be compared, because the desks can't be read
    */
   async tell(question, { namesIt = false, ...asked }) {
-    if (asked.by === UNASKED) return this.#sentences(question).notAsked(asked.value);
-    const told = Object.entries(asked.match ?? { [asked.by]: asked.value ?? null }), held = told.filter(([fact]) => this.#groups.holds(question, fact));
-    const [missing] = told.find((one) => !held.includes(one)) ?? [];
+    const say = this.#sentences(question);
+    if (asked.by === UNASKED) return say.notAsked(asked.value);
+    const { missing, held } = this.#heldOf(question, asked);
     if (!missing) return this.#tellAll(question, asked);
-    const first = this.#sentences(question).notBy(missing);
-    if (!held.length) return namesIt && question.traits.length ? joined([first, sentencesIn(this.#visit.finder.language).figureOf(question, this.#visit.shown(question.id)?.asked ?? "everyone")]) : first;
-    const [[by, value]] = held, rest = await this.#tellAll(question, { ...asked, by, value, match: held.length > 1 ? Object.fromEntries(held) : null });
+    const first = missing === AGE ? say.noAges : say.notBy(missing);
+    if (!held) return namesIt && question.traits.length ? joined([first, sentencesIn(this.#visit.finder.language).figureOf(question, this.#visit.shown(question.id)?.asked ?? "everyone")]) : first;
+    const rest = await this.#tellAll(question, held);
     return rest && this.#tell(joined([first, rest]), () => joined([first, this.withTheTaps(rest)]));
   }
 
-  async #tellAll(question, { by, value = null, match = null, few = false, isPlain = false, ofAll = false, ending = null, before = null }) {
+  /** The first thing that a question can't be counted by, or null, and what is left of `asked` without it, or null. */
+  #heldOf(question, asked) {
+    const told = Object.entries(asked.match ?? { [asked.by]: asked.value ?? null }), held = told.filter(([fact]) => this.canCount(question, fact));
+    const [missing] = told.find((one) => !held.includes(one)) ?? [];
+    if (!missing) return { missing: null, held: asked };
+    return { missing, held: held.length ? { ...asked, by: held[0][0], value: held[0][1], match: held.length > 1 ? Object.fromEntries(held) : null } : null };
+  }
+
+  async #tellAll(question, { by, value = null, match = null, few = false, isPlain = false, ending = null, before = null }) {
     const { id } = question, say = this.#sentences(question), groups = this.#groups;
     const shown = () => this.#visit.shown(id), mine = () => shown()?.answer.steps[shown().step] ?? null;
     if (match && say.canName) {
@@ -114,7 +127,7 @@ export class Comparison {
     if (!ends.length) return null;
     const isHardly = by === AGE && isNamed && isClose(groups.everybody(question, by, value), this.#visit.count.answer(id).everyone);
     const how = { ends, isNamed, isHardly, hasAll: Object.keys(GROUPS[by]).every((one) => groups.everybody(question, by, one)), ending, before };
-    return this.#tell(say.by(by, how), () => say.by(by, { ...how, likeYou: ofAll ? null : this.#alike(question, by, isNamed ? value : null) }));
+    return this.#tell(say.by(by, how), () => say.by(by, { ...how, likeYou: this.#alike(question, by, isNamed ? value : null) }));
   }
 
   /**
@@ -153,10 +166,10 @@ export class Comparison {
     if (!report) return { shown: false, report: say.noneReadable };
     if (visit.shown(id)) {
       if (visit.scene !== "answer" || visit.question !== id) visit.go("answer", id);
-      const isByFact = asked.by in GROUPS && this.#groups.holds(question, asked.by) && !asked.match;
+      const { by, value = null, match = null } = this.#heldOf(question, asked).held ?? { by: WHY }, isByFact = by in GROUPS && !match;
       this.show({
-        question: id, by: isByFact ? asked.by : WHY, ...(asked.match && { match: asked.match }),
-        ...(isByFact && { ofAll: Boolean(asked.ofAll) || !this.#alike(question, asked.by, asked.value ?? null) }),
+        question: id, by: isByFact ? by : WHY, ...(match && { match }),
+        ...(isByFact && { ofAll: !this.#alike(question, by, value) }),
       }, { byGuide: true });
     }
     return { shown: true, question: id, report };

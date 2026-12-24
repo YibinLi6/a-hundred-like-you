@@ -89,7 +89,7 @@ export default {
   notUsed: (place) => `Die Antworten der Menschen, die in ${place} operiert wurden, werden hierfür nicht benutzt, weil beim Erfassen etwas schiefgegangen ist.`,
   unreadable: "Die Zahlen dieses Krankenhauses lassen sich gerade nicht lesen. Bitte versuchen Sie es gleich noch einmal.",
   noneReadable: "Gerade lassen sich keine Zahlen lesen. Bitte versuchen Sie es gleich noch einmal.",
-  missing: (regions) => `Das ist ohne ${regions} gezählt, denn die Zahlen von dort lassen sich gerade nicht lesen.`,
+  missing: (regions) => `Das ist ohne ${regions} gezählt, denn die Zahlen von dort lassen sich gerade nicht verwenden.`,
   notSent: (site) => `Es wurde nichts gesendet, deshalb weiß ich nicht, was diese Seite sagen würde. Fragen Sie mich gern noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   noAnswer: (site) => `Diese Seite hat nicht geantwortet, deshalb weiß ich nicht, was sie sagen würde. Versuchen Sie es gleich noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   tooMuch: (site) => `Diese Seite wollte mehr von der KI, als eine Frage wert ist, deshalb habe ich sie angehalten. Sie können sie selbst öffnen: ${site}.`, // not read yet

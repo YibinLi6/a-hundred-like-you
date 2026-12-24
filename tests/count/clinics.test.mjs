@@ -144,6 +144,7 @@ test("a region whose random numbers don't cancel is left out, although every has
     assert.deepEqual(count.change("read"), { people: 0, better: 0, same: 0, worse: 0 });
     await count.table("steps");
     assert.equal(count.answer("steps").regions.answered, 1, "its other tables are sound");
+    assert.equal(count.answer("steps").regions.compared, false, "and with nobody to compare it with, it doesn't look as if it had been compared");
   } finally {
     clinics.remove();
   }

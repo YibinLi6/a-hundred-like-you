@@ -3,6 +3,7 @@
 
 .compared { margin-top: 1.75rem; }
 .compared > :empty { display: none; }
+.compared.waiting { visibility: hidden; } /* what will stand there, with other numbers, until the ages are here */
 .compared .t-label { margin-bottom: .75rem; }
 .sets { --lines: 1; }
 .sets li + li { margin-top: .15rem; }
@@ -22,10 +23,10 @@
 .side-by-side i:nth-child(2) { --nth: 1; }
 .side-by-side i:nth-child(3) { --nth: 2; }
 .side-by-side i:nth-child(4) { --nth: 3; }
-.side-by-side i::before, .side-by-side i::after { content: ""; position: absolute; inset: 0; background: var(--quiet); print-color-adjust: exact; }
-.side-by-side i::after { background: var(--ink); transform: scaleX(clamp(0, var(--n) * var(--lines) / 100 - var(--nth), 1)); transform-origin: left; }
+.side-by-side i::before, .side-by-side i::after { content: ""; position: absolute; inset: 0; background: var(--ink); print-color-adjust: exact; }
+.side-by-side i::before { opacity: .3; } /* the others: 1.6 to 1 against every ground, or more, and the counted ones 3.6 to 1 against them */
+.side-by-side i::after { transform: scaleX(clamp(0, var(--n) * var(--lines) / 100 - var(--nth), 1)); transform-origin: left; }
 .set[aria-pressed="true"] { background: var(--ink-here); color: var(--ground-here); --ink: var(--ground-here); --ring: var(--ground-here); }
-.set[aria-pressed="true"] i::before { background: var(--ink); opacity: .22; }
 @media (hover: hover) { .set[aria-pressed="false"]:hover .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 
 .compared .t-head { max-width: 24em; margin-top: 1.5rem; text-wrap: balance; }

@@ -372,6 +372,7 @@ const sentences = {
   "how it was before": "cómo estaban antes", // not read yet
   "With and without a disability": "Con y sin discapacidad", // not read yet
   "With and without other illnesses": "Con y sin otras enfermedades", // not read yet
+  "disability": "discapacidad", // not read yet
   "other illnesses": "otras enfermedades", // not read yet
   "Women and men": "Mujeres y hombres", // not read yet
   "women and men": "mujeres y hombres", // not read yet
@@ -518,11 +519,16 @@ const sentences = {
   "{1} is left out: it did not answer in time.": "{1} queda fuera: no respondió a tiempo.",
   "{1} is left out: it could not be reached.": "{1} queda fuera: no se pudo conectar.",
   "{1} is left out: the sum of its numbers makes no sense.": "{1} queda fuera: la suma de sus números no tiene sentido.",
+  "{1} is left out, because its numbers don't fit those of all other regions.": "{1} queda fuera, porque sus números no encajan con los de todas las demás regiones.",
+  "{1} is left out, because its figures don't fit: {2} there, {3} in all other regions together.": "{1} queda fuera, porque sus cifras no encajan: {2} allí, {3} en todas las demás regiones juntas.",
+  "{1} is left out, because its figures for some people don't fit: {2} there, {3} in all other regions together.": "{1} queda fuera, porque sus cifras para algunas personas no encajan: {2} allí, {3} en todas las demás regiones juntas.",
   "{1} is left out: its numbers are not the ones it published.": "{1} queda fuera: sus números no son los que publicó.",
   "{1} is left out: the numbers of {2} are not the ones published there.": "{1} queda fuera: los números de {2} no son los publicados allí.",
   "All {1} regions answered.": "Las {1} regiones han respondido.",
   "One region answered.": "Una región ha respondido.",
   "The other {1} regions answered.": "Las otras {1} regiones han respondido.",
+  "Only the other {1} regions are counted.": "Solo se cuentan las otras {1} regiones.",
+  "With so few regions, nobody can see if one is wrong.": "Con tan pocas regiones, nadie puede ver si una está mal.",
   "Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.": "Puede que nuestros números estén cambiando en este momento, así que no se usa ninguno. Vuelva a preguntar dentro de un minuto o cargue la página otra vez.",
   "None of the regions can be reached right now. Check your connection and try again.": "Ahora mismo no se puede conectar con ninguna región. Compruebe su conexión y vuelva a intentarlo.",
   "none": "ninguna",

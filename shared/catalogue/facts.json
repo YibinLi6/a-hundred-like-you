@@ -1644,6 +1644,61 @@
   "text": "about 6",
   "how": "How much lower everyone's figure for a typical goal would be, in points out of 100, if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
  },
+ "liar-told": {
+  "value": 97,
+  "text": "97 of 100",
+  "how": "In our attack a desk of the North East said that all good results of its region came from people who could not use a car or bus, with a disability, and anxious or low. What the page told such a visitor then, where it should have been 36 of 100 (research/one_liar.py)"
+ },
+ "liar-truth": {
+  "value": 36,
+  "text": "36 of 100",
+  "how": "What the page tells the same visitor when nobody lies (research/one_liar.py)"
+ },
+ "liar-found": {
+  "value": 38,
+  "text": "38 of 100",
+  "how": "What it tells them now that this region is left out (research/one_liar.py)"
+ },
+ "liar-most": {
+  "value": 51,
+  "text": "51 of 100",
+  "how": "The most that a desk can make the page say there if it knows the rule (research/one_liar.py)"
+ },
+ "liar-least": {
+  "value": 20,
+  "text": "20 of 100",
+  "how": "The least that a desk can make the page say there if it knows the rule (research/one_liar.py)"
+ },
+ "liar-points-rule": {
+  "value": 5,
+  "text": "5",
+  "how": "How many points more than chance one region may move a figure before it is left out (research/one_liar.py)"
+ },
+ "liar-points-half": {
+  "value": 6.7,
+  "text": "7",
+  "how": "By how many points one lying desk can still move the figure of half of the visitors, over all goals (research/one_liar.py)"
+ },
+ "liar-points-most": {
+  "value": 18.2,
+  "text": "18",
+  "how": "The same for the group where it is most, of all that the page starts with (research/one_liar.py)"
+ },
+ "liar-points-small": {
+  "value": 27.3,
+  "text": "27",
+  "how": "The same for the group where it is most, of the smaller ones that a visitor can open (research/one_liar.py)"
+ },
+ "liars-points-half": {
+  "value": 12.5,
+  "text": "13",
+  "how": "By how many points two desks in two regions can move the figure of half of the visitors if they lie together (research/one_liar.py)"
+ },
+ "liars-points-most": {
+  "value": 28.1,
+  "text": "28",
+  "how": "The same for the group where it is most, of all that the page starts with (research/one_liar.py)"
+ },
  "points-between-hospitals": {
   "value": 3.95,
   "text": "about 4",

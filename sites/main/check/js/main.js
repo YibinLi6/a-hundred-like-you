@@ -7,8 +7,10 @@ import { el, fill, number } from "../../ui/dom.js";
 import { countOnce } from "../../ui/once.js";
 import { Blank } from "./blank.js";
 import { Change } from "./change.js";
-import { GOAL } from "./example.js";
+import { ATTACK, GOAL } from "./example.js";
 import { five } from "./five.js";
+import { openForLinks } from "./fold.js";
+import { Hospital } from "./hospital.js";
 import { hostile } from "./hostile.js";
 import { Leaving } from "./leaving.js";
 import { Lie } from "./lie.js";
@@ -42,9 +44,10 @@ const start = (place, work, rest = null) => started.push(work().catch((error) =>
   if (rest) for (const node of document.querySelectorAll(rest)) node.hidden = true;
 }));
 
-// Here a second tap would take the first one back. In the first experiment everybody may press as fast as they like.
-for (const id of ["blank", "change", "tap"]) countOnce(document.getElementById(id));
+// Here a second tap would take the first one back, or cut it short. In the first experiment everybody may press as fast as they like.
+for (const id of ["blank", "change", "hospital", "tap"]) countOnce(document.getElementById(id));
 
+openForLinks();
 const letPlaceGo = keepPlace();
 
 // The browser's Back button can bring this page back as it was. If the reader has started again on the main page
@@ -103,6 +106,8 @@ start("[data-no-recipe]", async () => {
   recipe(find("[data-recipe]"), about);
 }, "[data-recipe] dl");
 
+start("#hospital [data-status]", async () => new Hospital(find("#hospital"), await (await counting).table(ATTACK.goal)), "#hospital .court");
+
 start("#lie [data-verdict]", async () => {
   const [count, partners] = await Promise.all([counting, partnering]);
   new Lie(find("#lie"), { count, partners });
@@ -118,7 +123,7 @@ start("#tap [data-status]", async () => {
 
 start("[data-no-results]", async () => {
   await reading(find("[data-reading]")).catch((cause) => {
-    for (const part of document.querySelectorAll("[data-reading] .part:not(.answers, .floor), .answers ul")) part.hidden = true;
+    for (const part of document.querySelectorAll("[data-reading] .folds, .answers ul")) part.hidden = true;
     throw new PlainError("The results of our tests can't be loaded right now. Load the page again.", { cause });
   });
   // The build says whether our tests of the AI models are there.

@@ -73,8 +73,13 @@ export class Groups {
     return name;
   }
 
-  /** Whether a question can be counted by a fact. "why" goes for every question. */
-  holds = (question, fact) => fact === AGE || !(fact in GROUPS) || question.traits.includes(fact);
+  /**
+   * Whether a figure can be counted by a fact. "why" goes for every question. The file with the ages has all regions in
+   * it. So while one of them is left out of the figure on the page, there are none: they would be about other people.
+   */
+  canCount(question, fact) {
+    return fact === AGE ? this.#visit.leftOutOf([question.id]).length === 0 : !(fact in GROUPS) || question.traits.includes(fact);
+  }
 
   /** Fetches how it went at each age, for everybody and for the people of a step. Returns whether that file is here. */
   async learnAges(question, mine) {
@@ -117,7 +122,7 @@ export class Groups {
     const kept = this.#figures.get(count), learnt = this.#ages.size + this.#named.size;
     if (kept?.mine === mine && kept.learnt === learnt) return kept.all;
     const named = [...this.#named].map(([key, match]) => [...key.split(" "), match]).filter(([id]) => id === question.id);
-    const all = FACTS.filter((fact) => this.holds(question, fact)).flatMap((fact) => Object.entries(GROUPS[fact]).flatMap(([value, name]) => [
+    const all = FACTS.filter((fact) => this.canCount(question, fact)).flatMap((fact) => Object.entries(GROUPS[fact]).flatMap(([value, name]) => [
       [`everyone:${question.id}:${name}`, this.everybody(question, fact, value)],
       [`count:${question.id}:${name}`, mine && this.otherwise(question, mine, fact, value)],
     ])).concat(named.map(([, name, match]) => [`everyone:${question.id}:${name}`, this.whole(question, match)])).filter(([, step]) => step);

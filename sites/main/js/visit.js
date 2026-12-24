@@ -675,8 +675,10 @@ export class Visit extends Emitter {
       await this.count.table(questionId, { again });
       const { everyone, regions } = this.count.answer(questionId);
       if (!everyone.people) return known;
-      const all = { ...everyone, leftOut: namesOf(regions) };
+      const all = { ...everyone, leftOut: namesOf(regions) }, shown = this.#answers.get(questionId);
       this.#everyones.set(questionId, all);
+      // A region has come in since. All figures of a question on the page are about the same people, so the one on the stage is counted again.
+      if (shown && String(namesOf(shown.answer.regions)) !== String(all.leftOut)) await this.answer(questionId, { group: shown.asked });
       return all;
     } catch {
       return known; // the page says what it can without it

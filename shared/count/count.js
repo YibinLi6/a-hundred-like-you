@@ -5,7 +5,7 @@
 // at /count/count.js, and because an address can't climb above the site's root, "../../kit/lib/"
 // ends up at /kit/lib/ all the same.
 
-import { answerFrom, ofHundred } from "../../kit/lib/answer.js";
+import { ofHundred } from "../../kit/lib/answer.js";
 import { fromTableFile, partsOf, sha256, toText } from "../../kit/lib/bytes.js";
 import { isAnswerBefore, leavesOut, questionOf } from "../../kit/lib/catalogue.js";
 import { addUp, canBeCounts, toCounts } from "../../kit/lib/hide.js";
@@ -16,17 +16,12 @@ import { PlainError } from "../../kit/lib/plain-error.js";
 import { checkStatement, folderOf } from "../../kit/lib/region.js";
 import { AGES, nameOf } from "./ages.js";
 import { Edition, reasonOf, Unusable } from "./edition.js";
+import { answerOf, together } from "./regions.js";
+
+export { widened } from "./regions.js";
 
 /** A region that has not answered after this many milliseconds is left out. */
 const PATIENCE = 8000;
-
-/** Figures move from one year to the next by more than chance alone explains. research/ranges.py found how much. */
-const FROM_YEAR_TO_YEAR = 0.015;
-
-/** A figure from answerFrom, with a range that is meant to hold for the people of another year, too. */
-export const widened = (step) => (step.people > 0
-  ? { ...step, low: Math.max(0, step.low - FROM_YEAR_TO_YEAR), high: Math.min(1, step.high + FROM_YEAR_TO_YEAR) }
-  : step);
 
 export class Count {
   #edition;
@@ -64,10 +59,11 @@ export class Count {
    * :param onRegion: called once for each region, as soon as it is in or given up:
    *   { id, name, desks, ok, people, noise } or { id, name, desks, ok, reason, wrongDesks, people: 0 }.
    *   `reason` is "late", "missing", "changed", or "nonsense" if it sent what it published and the
-   *   random numbers in there don't cancel. `wrongDesks` lists { code, name }, if known.
+   *   random numbers in there don't cancel. `wrongDesks` lists { code, name }, if known. Called again with
+   *   the reason "apart" for a region that was in, once all are here and its numbers don't fit theirs.
    * :param again: false takes what is in already, so that nobody waits for a region that hangs. It asks
    *   only while no region is in
-   * :return: { question, layout, counts, regions }, the last one with the counts of each region
+   * :return: what `together` returns: { question, layout, counts, regions }
    */
   async table(questionId, { onRegion = () => {}, again = true } = {}) {
     const known = this.#tables.get(questionId);
@@ -88,11 +84,10 @@ export class Count {
       if (answer.reason !== "changed") tell(answer); // tables that don't fit may be new ones
       return answer;
     })));
-    regions.forEach(tell);
 
-    const counts = new Array(layout.size).fill(0);
-    for (const region of regions) region.counts?.forEach((people, cell) => { counts[cell] += people; });
-    const table = { question, layout, counts, regions };
+    const table = together(question, layout, regions);
+    for (const { id, reason } of table.regions) if (reason === "apart") waiting.add(id); // it was told that it is in
+    table.regions.forEach(tell);
     this.#tables.set(questionId, table);
     return table;
   }
@@ -102,21 +97,10 @@ export class Count {
    *
    * :param about: what the visitor tapped, such as { now: "0", disability: "yes" }. It is used here
    *   and goes nowhere else.
-   * :return: { everyone, steps, chosen, about, regions: { answered, asked, leftOut }, desks }
+   * :return: what `answerOf` returns: { everyone, steps, chosen, about, regions, desks }
    */
   answer(questionId, about = {}) {
-    const { layout, counts, regions } = this.#tableOf(questionId);
-    const answered = regions.filter(({ ok }) => ok);
-    const noise = Math.hypot(...answered.map((region) => region.noise)); // each region has its own, and they add up like this
-    const { everyone, steps, chosen } = answerFrom(layout, counts, about, noise);
-    return {
-      everyone: widened(everyone),
-      steps: steps.map(widened),
-      chosen,
-      about,
-      regions: { answered: answered.length, asked: regions.length, leftOut: regions.filter(({ ok }) => !ok) },
-      desks: answered.reduce((sum, { desks }) => sum + desks, 0),
-    };
+    return answerOf(this.#tableOf(questionId), about);
   }
 
   /**

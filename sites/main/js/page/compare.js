@@ -1,6 +1,6 @@
 // "Why 12 and not 30?": the figure on the stage, counted again for other people. Here is what the answer needs of that from
 // the beginning: its place right below the hundred, the quiet link to it in the first look, and the group that a tap on
-// one of its rows has put on the stage. The rows come when somebody is near, or when the guide has counted (compared.js).
+// one of its rows has put on the stage. The rows themselves (compared.js) are fetched while the regions are added up.
 
 import { CLOSE, sayNumber } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
@@ -16,6 +16,17 @@ export function firstTitle(page, { answer, step }) {
   return isClose ? t`How was it for others?` : t`Why ${sayNumber(mine.share)} and not ${sayNumber(everyone.share)}?`;
 }
 
+/**
+ * Rows can come late, or be others all at once, and then everything below them moves. Whoever is there by then, with the
+ * Tab key say, keeps their place in the window.
+ */
+export function keepingPlace(part, write) {
+  const { activeElement: at } = document, isFurther = part.nextElementSibling && at.closest(".part") !== part && Boolean(part.compareDocumentPosition(at) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const mark = isFurther ? at : part.getBoundingClientRect().bottom <= 0 ? part.nextElementSibling : null, topOf = () => mark?.getBoundingClientRect().top ?? 0, top = topOf();
+  write();
+  if (topOf() !== top) scrollBy({ top: topOf() - top, behavior: "instant" });
+}
+
 /** `draw` draws the whole answer anew, and `toPart` goes to one of its parts. */
 export function compare(page, { draw, toPart }) {
   const { visit } = page;
@@ -26,6 +37,15 @@ export function compare(page, { draw, toPart }) {
   let staged = null; // the other people who are on the stage: { step, said }
   let rows = null, coming = null;
 
+  /**
+   * Whether there is anything to compare. Whoever has told nothing about themselves gets the four ages, and the file with
+   * those can't leave a region out. So while one is missing they get this part only once the guide has counted by something else.
+   */
+  function hasRows({ id }) {
+    const { answer, step } = visit.shown(id), { question: asked, by, match } = visit.comparison?.open ?? {};
+    return Boolean(answer.steps[step]) || answer.regions.leftOut.length === 0 || (asked === id && Boolean(match || (by !== "why" && by !== "age")));
+  }
+
   /** Puts a group of other people on the stage, or takes them off again. What the visitor said about themselves stays as it is. */
   function stage(group) {
     staged = group;
@@ -34,41 +54,47 @@ export function compare(page, { draw, toPart }) {
     document.getElementById("answer-title").focus({ preventScroll: true });
   }
 
-  /** Draws the rows. The first time this fetches what that needs, and after a failure the next call tries again. */
+  /** Fetches what draws the rows. After a failure the next call tries again. */
+  const load = () => (coming ??= Promise.all([import("./compared.js"), visit.compared()]).then(([{ compared }]) => compared(page, { part: element, title, body, stage })));
+
   async function show() {
-    coming ??= Promise.all([import("./compared.js"), visit.compared()]).then(([{ compared }]) => compared(page, { title, body, stage }));
     try {
-      rows = await coming;
+      rows = await load();
       await rows.draw(question, staged);
     } catch {
-      coming = rows = null; // the next call begins anew
+      coming = rows = null;
       body.removeAttribute("aria-busy");
-      fill(body, el("p", {}, t`These figures can't be loaded right now. Check your connection.`, " ", el("button", { class: "words", type: "button", onClick: show }, t`Try again`)));
+      keepingPlace(element, () => {
+        body.classList.remove("waiting");
+        fill(body, el("p", {}, t`These figures can't be loaded right now. Check your connection.`, " ", el("button", { class: "words", type: "button", onClick: show }, t`Try again`)));
+      });
     }
   }
 
-  const near = new IntersectionObserver((entries) => {
-    if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
-    near.disconnect();
-    show();
-  }, { rootMargin: "50%" });
-  near.observe(element);
-
   visit.on("change", ({ what, byGuide }) => {
-    if (what !== "comparison" || !question || !element.offsetParent) return;
+    if (what !== "comparison" || !question || !visit.shown(question.id)) return;
+    element.hidden = !hasRows(question);
+    if (!element.offsetParent) return;
     show();
     if (byGuide) element.scrollIntoView({ behavior: calm() ? "instant" : "smooth", block: "start" });
   });
 
   return {
     element,
-    link,
+    /** The quiet link to this part, or null when there is nothing in it. */
+    linkFor: (one) => {
+      fill(link, el("span", {}, firstTitle(page, visit.shown(one.id))));
+      return hasRows(one) && link;
+    },
+    /** Fetches the rows in good time, so that they are there when the answer is. */
+    prepare: () => load().catch(() => { coming = null; }),
     draw(all) {
       question = all.question;
-      const first = firstTitle(page, visit.shown(question.id));
-      fill(link, el("span", {}, first));
-      if (rows) show();
-      else fill(title, first);
+      element.hidden = !hasRows(question);
+      const { answer, step } = visit.shown(question.id), facts = Object.keys(answer.steps[step]?.match ?? {}).length;
+      body.style.setProperty("--rows", facts > 1 ? facts + 2 : facts ? 2 : 4); // everyone, each fact, and people like the visitor. Or the ages
+      if (!rows) fill(title, firstTitle(page, visit.shown(question.id)));
+      if (!element.hidden) show();
     },
     /** The other people who are on the stage, or null for people like the visitor and everyone. */
     get onStage() {

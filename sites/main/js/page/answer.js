@@ -152,6 +152,7 @@ export function answer(page) {
     const mine = ++run;
     const coming = stage.gather(question, { sex: question.traits.includes("sex") ? visit.tapped("sex") : null });
     const patience = pause(PATIENCE);
+    others.prepare();
     if (visit.shown(question.id) && !again) return draw();
     const desks = visit.count.regions.reduce((all, region) => all + region.desks, 0);
     section.classList.add("asking");
@@ -233,8 +234,9 @@ export function answer(page) {
       aside: aboutTrying(question) && NEVER_TRIED, loss: said.still,
     });
     counted.draw(question, said);
-    fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED, toLimits, others.link, toCheck));
-    fill(regions, answer.regions.leftOut.length > 0 && together(said.regions, askAgain("words")));
+    fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED, toLimits, others.linkFor(question), toCheck));
+    const { leftOut } = answer.regions, canStillCome = leftOut.some(({ reason }) => reason !== "apart"); // numbers that don't fit would be the same again
+    fill(regions, leftOut.length > 0 && together(said.regions, canStillCome && askAgain("words")));
   }
 
   /** How many cards the evidence desk has sent on this. Before the visitor has asked for any, only the question stands there. */
@@ -267,7 +269,7 @@ export function answer(page) {
   function ways(question) {
     const back = both.wayBack(question);
     const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: fromMe(t`Find people like me`, page.whose) } : !back && page.after(question.id);
-    const fridge = way?.place.scene === "sheet" && el("button", { class: "too", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) }, t`And one for the fridge`);
+    const fridge = way && way.place.scene === "sheet" && el("button", { class: "too", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) }, t`And one for the fridge`);
     return [back, way && el("button", { class: back ? "btn line" : "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say), fridge];
   }
 

@@ -44,6 +44,7 @@ export default {
   agesLikeYou: (could, a, b, c, d) => `Of 100 people like you under 60, ${a} ${could}. Between 60 and 69 it was ${b}, between 70 and 79 it was ${c}, and from 80 on it was ${d}.`,
 
   tooFew: (who) => `Fewer than 100 ${who} are counted here, which is too few for a fair figure.`,
+  noAges: "I can't compare ages right now. A region is missing from the figure on the page, and the figures for each age are only there for all regions together.",
 
   // Why the figure of people like the visitor is another one than everyone's. The first is for an AI to read.
   counted: (all) => `I have counted it again for everyone who has just one thing in common with you, and the page shows what differs most from everyone's ${all} of 100. Nobody can say what caused it.`,

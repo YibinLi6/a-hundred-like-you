@@ -1,4 +1,4 @@
-// Experiment 4. The reader plays the AI. What they write goes through the very code that stands
+// Experiment 5. The reader plays the AI. What they write goes through the very code that stands
 // between the guide and a visitor on the main page: js/advice.js looks for advice, shared/guard for
 // figures and references, and shared/ui lays out what is left.
 
