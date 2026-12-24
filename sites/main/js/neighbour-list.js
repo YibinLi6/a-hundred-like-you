@@ -7,8 +7,8 @@
 //   url, page          the address of its agents' network, and the page a visitor can open
 //   for                what one asks it about, in our words: "Ask it …"
 //   goals              our goals it goes with, by their ids
-//   question, tried    a question for it, word for word as it goes out, and the day it last had an answer. With
-//                      tools/check-neighbours.mjs we ask it again
+//   question, tried    a question for it, word for word as it goes out, and the day it last had an answer.
+//                      tools/check-neighbours.mjs tells whether it can be asked today
 //   itsWords, errands  for errands.js
 
 const PATIENCE = 3000; // ms
