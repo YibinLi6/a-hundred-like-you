@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
-import { atFocus, faultsByEar } from "../helpers/ears.mjs";
+import { atFocus, faultsByEar, listen } from "../helpers/ears.mjs";
 import { LIE, liar } from "../helpers/liar.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
@@ -35,12 +35,14 @@ const rows = (page) => page.locator("#compare .set").evaluateAll((all) => all.ma
   return [name.textContent.trim(), Number(one.querySelector("b")?.textContent.match(/\d+/)[0] ?? NaN)];
 }));
 const pressed = (page) => page.locator('#compare .set[aria-pressed="true"] .name').allInnerTexts();
-/** Waits until the rows are there, and counted for what is chosen now. */
-const counted = (page) => page.locator("#compare:has(.set) .compared:not([aria-busy])").waitFor();
+/** Waits until the rows are there, and counted for what is chosen now. On a phone nobody has to see them yet when they are "attached". */
+const counted = (page, state = "visible") => page.locator("#compare:has(.set) .compared:not([aria-busy])").waitFor({ state });
 const countBy = async (page, words) => {
   await page.locator("#compare .by").getByRole("button", { name: words, exact: true }).click();
   await counted(page);
 };
+/** On a phone the rows wait behind one line. */
+const unfold = async (page) => { if (await page.locator("#compare .unfold").isVisible()) await page.locator("#compare .unfold").press("Enter"); };
 /** The example, in one of the three languages that the page speaks. */
 async function openIn(t, sites, code, { before = async () => {}, ...more } = {}) {
   const page = await openPage(t, sites, { ...EXAMPLE, ...more, before: async (page) => { await remember(page, code); await before(page); } });
@@ -68,7 +70,7 @@ async function ask(page, words) {
 }
 
 export function comparePart(world) {
-  test("the rows lead from everyone to the people like the visitor, one thing in common after the other", async (t) => {
+  test("the rows: everyone, then all with one thing in common with the visitor, as they were asked, and last the people like them", async (t) => {
     const asked = [];
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], HERS), before: (page) => page.on("request", (request) => asked.push(new URL(request.url()).pathname)) });
     const ofOurs = () => asked.filter((path) => /\/js\/compare\/|\/compared\.js$|\/compare\.css$/.test(path));
@@ -79,12 +81,12 @@ export function comparePart(world) {
     assert.equal(await page.evaluate(() => document.activeElement.textContent), `Why ${LIKE_HER.of100} and not ${EVERYONE.of100}?`);
     await counted(page);
     assert.deepEqual(await rows(page), [
-      ["Everyone", EVERYONE.of100], ["Women", WOMEN.of100], ["People with a disability", WITH_DISABILITY.of100],
-      ["People who could not kneel down and get up again before the operation", AS_BEFORE.of100], ["People like you", LIKE_HER.of100],
+      ["Everyone", EVERYONE.of100], ["People who could not kneel down and get up again before the operation", AS_BEFORE.of100],
+      ["People with a disability", WITH_DISABILITY.of100], ["Women", WOMEN.of100], ["People like you", LIKE_HER.of100],
     ]);
     assert.deepEqual(await pressed(page), ["People like you"]);
     const said = await textOf(page, "#compare");
-    assert.ok(said.includes("Nobody can say what caused it. These people only had this in common with you."), said);
+    assert.ok(said.includes("Nobody can say what caused it. Compare each row with the first one."), said);
     assert.ok(ofOurs().length > 2, "it comes with the answer");
   });
 
@@ -107,6 +109,31 @@ export function comparePart(world) {
     await page.locator("#compare .set", { hasText: "Everyone" }).dblclick({ delay: 60 }); // an unsure hand
     assert.match(await titleOf(page), new RegExp(`^${EVERYONE.of100} of 100 people could `));
     assert.deepEqual(await pressed(page), ["Everyone"]);
+  });
+
+  test("what stands below the rows fits how far they lie apart, and when chance could do it nobody asks why", async (t) => {
+    const openFor = async (id, taps) => {
+      const page = await openPage(t, world.sites, at(visitWith([id], { taps }), id));
+      await answered(page);
+      await counted(page);
+      return page;
+    };
+    // 579 people like the visitor. Their range has everyone's figure in it.
+    const few = await openFor("hip-pain", { "now:hip-pain": "2", disability: "yes", anxious: null }), [[, all], ...others] = await rows(few), mine = others.at(-1)[1];
+    assert.ok(mine - all > 2, `${mine} and ${all}`);
+    assert.equal(await textOf(few, "#compare h2"), "How was it for others?");
+    assert.match(await textOf(few, "#compare .compared"), /Nobody can say what caused the difference\. Compare each row with the first one\. The fewer people there are, the more chance moves a figure\./);
+    assert.match(await ask(few, "Why is my number higher than everyone's?"), new RegExp(`^${mine} of 100 people like you [^.]+\\. Of everyone, it was ${all} of 100\\. Chance alone could make that difference\\.`));
+
+    const pair = await openFor("knee-kneel", { "now:knee-kneel": "3", disability: "yes", sex: null });
+    await countBy(pair, "disability");
+    assert.deepEqual((await rows(pair)).map(([, number]) => number), ["3 yes any", "3 no any"].map((group) => kneeling(group).of100));
+    assert.match(await textOf(pair, "#compare .compared"), /Chance alone could make that difference\. The fewer people there are, the more chance moves a figure\./);
+
+    const same = await openFor("knee-wound", {}), of100 = ages["knee-wound"].any.map((group) => share(group).of100);
+    assert.deepEqual((await rows(same)).map(([, number]) => number), of100);
+    assert.ok(Math.max(...of100) - Math.min(...of100) <= 2, String(of100));
+    assert.match(await textOf(same, "#compare .compared"), /That is hardly a difference\. These four are counted from NHS England's files, not by the desks\./);
   });
 
   test("a few words count it again: by women and men, by how it was before, by age", async (t) => {
@@ -133,6 +160,32 @@ export function comparePart(world) {
     assert.doesNotMatch(await textOf(page, "#compare .compared"), /like you/);
   });
 
+  test("whoever listens hears what is counted now, with other people on the stage, too, and while the ages are on their way nothing old stands there", async (t) => {
+    let letCome;
+    const late = new Promise((resolve) => { letCome = resolve; });
+    const page = await openPage(t, world.sites, { ...EXAMPLE, before: async (page) => {
+      await listen(page);
+      await page.context().route("**/ages.json", async (route) => { await late; await route.continue(); });
+    } });
+    await answered(page);
+    await counted(page);
+    await page.locator("#compare .set", { hasText: "Women" }).click();
+    const press = async (words) => {
+      await page.evaluate(() => { globalThis.said.length = 0; });
+      await page.locator("#compare .by").getByRole("button", { name: words, exact: true }).focus();
+      await page.keyboard.press("Enter");
+      return page.evaluate(() => globalThis.said.filter((line) => line.startsWith("heading: ")));
+    };
+    assert.deepEqual(await press("women and men"), ["heading: Women and men"]);
+    await counted(page);
+    assert.deepEqual([await rows(page), await pressed(page)], [[["Women", LIKE_HER.of100], ["Men", kneeling("0 yes man").of100]], []], "all women are on the stage, and none of these rows is for all of them");
+    assert.deepEqual(await press("age"), ["heading: What was it at my age?"]);
+    assert.equal(await page.locator("#compare .sets").isVisible(), false);
+    letCome();
+    await counted(page);
+    assert.deepEqual([await page.locator("#compare .sets").isVisible(), (await rows(page)).map(([name]) => name)], [true, ["Under 60", "60 to 69", "70 to 79", "80 or over"]]);
+  });
+
   test("whoever has told nothing about themselves, and a question without such facts, get the four ages", async (t) => {
     for (const { group, question, kept } of [{ question: "knee-kneel", group: "any any any", kept: visitWith(["knee-kneel"], NOTHING) }, { question: "knee-again", group: "any", kept: visitWith(["knee-again"]) }]) {
       const page = await openPage(t, world.sites, at(kept, question));
@@ -151,6 +204,42 @@ export function comparePart(world) {
     await countBy(page, "age");
     assert.deepEqual((await rows(page)).map(([, number]) => number), ages["knee-kneel"]["3 no woman"].map(numberOf));
     assert.match(await textOf(page, "#compare .few"), /^\S.* Fewer than 100 people$/);
+  });
+
+  test("on a phone the rows wait behind one line, until somebody goes there or the guide counts again", async (t) => {
+    const openOnPhone = async (more = {}) => {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844, ...more });
+      await answered(page);
+      await counted(page, "attached");
+      assert.equal(await page.locator("#compare .set").first().isVisible(), false);
+      return page;
+    };
+    const page = await openOnPhone(), line = page.getByRole("button", { name: "See people who have one thing in common with you" });
+    const why = `Why ${LIKE_HER.of100} and not ${EVERYONE.of100}?`, focus = () => page.evaluate(() => document.activeElement.textContent);
+    assert.equal(await textOf(page, "#compare"), `${why} See people who have one thing in common with you`);
+    await line.click();
+    assert.equal(await line.isVisible(), false);
+    assert.equal(await focus(), why, "the line is gone, and here is what comes of it");
+    await page.waitForFunction(() => { const { top } = document.querySelector("#compare h2").getBoundingClientRect(); return top >= 0 && top < 24; }); // the title is the first in the window
+    assert.equal((await rows(page)).length, 5);
+    assert.ok(await page.locator("#compare .set").last().isVisible());
+    await goTo(page, { scene: "sheet" });
+    await goTo(page, EXAMPLE.place);
+    await answered(page);
+    assert.ok(await page.locator("#compare .set").last().isVisible(), "it is folded again");
+
+    const other = await openOnPhone();
+    await other.locator("#answer .info").getByRole("button", { name: why }).click();
+    assert.ok(await other.locator("#compare .set").last().isVisible(), "the link goes to a line instead of the rows");
+
+    const asks = await openOnPhone();
+    await ask(asks, WORDS.en[0]);
+    assert.ok(await asks.locator("#compare .set").last().isVisible(), "the guide speaks of rows that nobody sees");
+
+    const ages = await openOnPhone(at(visitWith(["knee-kneel"], NOTHING)));
+    assert.equal(await textOf(ages, "#compare"), "What was it at my age? See it at four ages");
+    const mum = await openOnPhone(at(visitWith([{ quote: "My mum wants to kneel in her garden", question: "knee-kneel" }], HERS)));
+    assert.equal(await textOf(mum, "#compare .unfold"), "See people who have one thing in common with your mum");
   });
 
   // The guide goes there by itself, and its words stand over the foot of the window.
@@ -210,6 +299,7 @@ export function comparePart(world) {
       const page = await openIn(t, world.sites, code, { ...at, width, height: 844, before: async (page) => {
         await page.context().route(file, async (route) => { await late; await route.continue(); });
       } });
+      await unfold(page);
       for (let i = 0; i < 60; i += 1) {
         await page.keyboard.press("Tab");
         if (await page.evaluate(() => document.activeElement.matches("#compare ~ .part ~ .part *"))) break;
@@ -241,6 +331,7 @@ export function comparePart(world) {
         const now = await atFocus(page);
         if (!now && i > 1) break;
         assert.deepEqual(now?.faults ?? [], [], now?.name);
+        if (now?.name.startsWith("See people")) await page.keyboard.press("Enter");
       }
     });
   }
@@ -254,6 +345,7 @@ export function comparePart(world) {
     await page.getByText("These figures can't be loaded right now. Check your connection.").waitFor();
     isDown = false;
     await page.locator("#compare").getByRole("button", { name: "Try again" }).click();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "What was it at my age?", "the button is gone, and nobody loses their place");
     await counted(page);
     assert.deepEqual((await rows(page)).map(([name]) => name), ["Under 60", "60 to 69", "70 to 79", "80 or over"]);
   });
@@ -275,21 +367,28 @@ export function comparePart(world) {
     for (const width of [390, 1440]) {
       const page = await openPage(t, world.sites, { ...EXAMPLE, width, height: 844 });
       await answered(page);
-      await counted(page);
+      await counted(page, "attached");
       await print(page);
       const said = await textOf(page, "#compare");
-      assert.ok(said.startsWith(`Why ${LIKE_HER.of100} and not ${EVERYONE.of100}? `) && said.endsWith("These people only had this in common with you."), `${width}: ${said}`);
-      assert.equal(await page.locator("#compare .by").isVisible(), false);
+      assert.ok(said.startsWith(`Why ${LIKE_HER.of100} and not ${EVERYONE.of100}? `) && said.endsWith("Compare each row with the first one."), `${width}: ${said}`);
+      assert.equal(await page.locator("#compare .by, #compare .unfold").filter({ visible: true }).count(), 0);
+      const looks = await page.locator("#compare .set").evaluateAll((all) => all.map((one) => { const { backgroundColor, outlineStyle, borderTopStyle, textDecorationLine } = getComputedStyle(one); return [backgroundColor, outlineStyle, borderTopStyle, textDecorationLine].join(); }));
+      assert.deepEqual(looks, Array(5).fill("rgba(0, 0, 0, 0),none,none,none"), "plain rows, and not one of them like a button");
     }
   });
 
   for (const code of ["en", "es", "zh"]) {
     test(`${code}: in every window the rows are whole and clear, and a screen reader gets them as they are`, async (t) => {
       const page = await openIn(t, world.sites, code, { width: 390, height: 844 });
-      await counted(page);
+      await counted(page, "attached");
       await page.waitForLoadState("networkidle");
-      const faults = await faultsByEar(page, ".pain");
-      assert.deepEqual(faults.filter(({ fault }) => code !== "zh" || fault !== "joined"), []); // Chinese words stand without spaces
+      const byEar = async () => (await faultsByEar(page, ".pain")).filter(({ fault }) => code !== "zh" || !["joined", "spoken"].includes(fault)); // Chinese words stand without spaces, and a Chinese sentence has the number at its end
+      assert.deepEqual(await byEar(), [], "folded");
+      await lookAround(page, [LARGE, [320, 568], [390, 844], [640, 360]], "folded");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await unfold(page);
+      await counted(page);
+      assert.deepEqual(await byEar(), []);
       await lookAround(page, [LARGE, ...WINDOWS], "why");
       for (const index of [2, 3]) { // women and men, age
         await page.setViewportSize({ width: 1440, height: 900 });

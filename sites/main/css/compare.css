@@ -3,7 +3,7 @@
 
 .compared { margin-top: 1.75rem; }
 .compared > :empty { display: none; }
-.compared.to-come { visibility: hidden; } /* what will stand there, with other numbers, until the ages are here */
+.compared.to-come { visibility: hidden; } /* what will stand there, with other numbers, or what stood there before, until the ages are here */
 .compared .t-label { margin-bottom: .75rem; }
 .sets { --lines: 1; }
 .sets li + li { margin-top: .15rem; }
@@ -83,6 +83,6 @@
 
 @media print {
   .sets li { opacity: 1 !important; animation: none !important; break-inside: avoid; }
-  .set[aria-pressed="true"] { background: none; color: var(--ink-here); --ink: var(--ink-here); outline: var(--line) solid; }
+  .set[aria-pressed="true"] { background: none; color: var(--ink-here); --ink: var(--ink-here); }
   .compared[aria-busy], .by { display: none !important; }
 }

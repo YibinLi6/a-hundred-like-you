@@ -70,22 +70,27 @@ let guard = null;
 let why = null; // the reasons it gives, by their kind
 let hasTheSameNumbers = null;
 let leavesAlone = null;
-let readers = [];
+let pieces = []; // of its work
 async function fetchChecks(text) {
   const codes = languagesOf(text);
   const [checks, { CLAIMS }] = await Promise.all([import("../guard/guard.js"), import("../guard/claims.js"), learnAdvice(codes)]);
   await CLAIMS.learn(codes);
-  ({ guard, hasTheSameNumbers, leavesAlone, READERS: readers, WHY: why } = checks);
+  ({ guard, hasTheSameNumbers, leavesAlone, PIECES: pieces, WHY: why } = checks);
 }
 
+const SLICE = 15; // ms of work after which the page has its turn again
 // Each check makes its patterns when it first reads something, and altogether that takes a slow phone seconds. So
-// they read the visitor's words while the AI thinks, one after the other, and the page still follows a finger.
-// The second time a browser makes the patterns fast. For letters like ’ it makes them once more, and our desks write
-// English with such letters: a phone stood still for a second when their first reply came. Some checks pass over a question.
+// they read the visitor's words while the AI thinks, piece by piece, and the page still follows a finger.
+// The second time a browser makes the patterns fast. For signs like – it makes them once more, and many models write
+// with such signs: a phone stood still for a second when their first answer came. Some checks pass over a question.
 async function getReady(words) {
   const told = words.slice(0, 300).replace(/[?？]/g, ".");
-  for (const text of [told, told, "It’s for people who live alone. Ask about help."]) for (const read of [...readers, isAdvice]) {
-    await new Promise((resolve) => { setTimeout(resolve, 30); });
+  let from = 0;
+  for (const text of [told, told, "It’s for people who live alone – ask about help."]) for (const read of [...pieces, isAdvice]) {
+    if (performance.now() - from > SLICE) {
+      await new Promise((resolve) => { setTimeout(resolve, 30); });
+      from = performance.now();
+    }
     read(text);
   }
 }

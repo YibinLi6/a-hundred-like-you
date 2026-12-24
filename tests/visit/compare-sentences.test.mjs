@@ -26,17 +26,17 @@ function everything(question, code) {
   const groupOf = (fact, end) => ({ fact, value: Object.keys(GROUPS[fact]).at(end), step: {} });
   const [first, second = first] = question.traits.map((fact, i) => groupOf(fact, i % 2 ? -1 : 0));
   if (first) {
-    for (const kind of ["largest", "alone", "both", "against", "mixed", "same", "few", "untold"]) said[`why ${kind}`] = say.why({ kind, first, second });
+    for (const kind of ["largest", "alone", "both", "against", "mixed", "same", "chance", "few", "untold"]) said[`why ${kind}`] = say.why({ kind, first, second });
     said["why mixed with one"] = say.why({ kind: "mixed", first });
   }
   for (const fact of [...question.traits, AGE]) {
     const values = Object.keys(GROUPS[fact]), ends = [values[0], values.at(-1)];
-    said[`by ${fact}`] = say.by(fact, { ends });
+    for (const away of [null, "hardly", "chance"]) said[`by ${fact}, ${away}`] = say.by(fact, { ends, away });
     said[`by ${fact}, only one is there`] = say.by(fact, { ends: [ends[0]], hasAll: false });
-    for (const value of values) said[`by ${fact}, ${value}`] = say.by(fact, { ends: [value, ends.find((end) => end !== value)], isNamed: true, isHardly: true });
+    for (const value of values) said[`by ${fact}, ${value}`] = say.by(fact, { ends: [value, ends.find((end) => end !== value)], isNamed: true, away: "hardly" });
     if (fact === "now" || !say.canBeLikeYou) continue;
-    said[`by ${fact}, like you`] = say.by(fact, { ends, likeYou: { isHardly: false } });
-    said[`by ${fact}, like you, one`] = say.by(fact, { ends: ends.toReversed(), isNamed: true, likeYou: { isHardly: true } });
+    for (const away of [null, "hardly", "chance"]) said[`by ${fact}, like you, ${away}`] = say.by(fact, { ends, likeYou: { away } });
+    said[`by ${fact}, like you, one`] = say.by(fact, { ends: ends.toReversed(), isNamed: true, likeYou: { away: "chance" } });
   }
   if (!say.canName) return said;
   for (const match of [{ sex: "woman", [AGE]: "80 or over" }, { disability: "yes", sex: "man", [AGE]: "under 60" }, { now: "0", sex: "man" }]) {

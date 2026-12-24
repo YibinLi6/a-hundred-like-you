@@ -207,7 +207,8 @@ export function whosePart(world) {
     assert.equal(await textOf(page, "#about .theirs"), "Answer for them. It's for me");
     await tapThrough(page);
     assert.match(await titleOf(page), /^\d+ of 100 people like them could put on/);
-    await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
+    assert.deepEqual(await page.getByRole("button", { name: /^Make a page for/ }).allInnerTexts(), Array(2).fill("Make a page for their appointment"));
+    await page.getByRole("button", { name: "Make a page for their appointment" }).first().click();
     await scene(page, "sheet");
     const sheet = await paper(page);
     assert.match(sheet, /^For their appointment .*What matters to them, and how it went for others.* of 100 people like them could put on .*What is their own risk of these\?/);

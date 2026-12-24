@@ -182,6 +182,7 @@ export function isIts(text, [start, end], kind) {
   // "She can do hardly any shopping" is about her, "there are hardly any stairs" isn't.
   if (CHANGED[degree]?.test(text.slice(end)) && !CAN_DO.test(text.slice(0, start)) && !/\b(?:possible|done)\b/.test(text.slice(end))) return false;
   if (bad?.trouble.test(degree) || /\bsleep/.test(degree)) return true;
+  if (DOING[kind] && HARDLY.test(degree) && VERB_AFTER.exec(text.slice(start))?.index === 0) return true; // "Disability: unable to wash himself"
   const [before, after] = [text.slice(0, start), text.slice(end)].map((side) => side.split(" ").filter(Boolean));
   const isOther = (word) => DISABLED.test(word) || (bad !== undefined && !JOINING.has(word) && !bad.its.test(word));
   // "She works a lot" is no trouble, and neither is "a lot of help" or a tablet every night.

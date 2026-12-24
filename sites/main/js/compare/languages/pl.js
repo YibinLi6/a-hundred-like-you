@@ -25,9 +25,10 @@ export default {
   everyone: (all) => `Wśród wszystkich było to ${all} na 100.`,
   ages: (could, a, b, c, d) => `${a} na 100 osób poniżej 60 lat ${could}. W wieku od 60 do 69 lat było to ${b}, od 70 do 79 lat ${c}, a od 80 lat ${d}.`,
   hardly: "To prawie żadna różnica.",
+  chance: "Taka różnica może być zwykłym przypadkiem.",
 
   bothLikeYou: (who, n, could, others, m) => `Wśród osób, które poza tym zaczynały w podobnej sytuacji, ${n} na 100 ${closed(who)} ${could}, a wśród 100 ${closed(others)} było to ${m}.`,
-  ofEveryone: (who, n, others, m) => `Wśród wszystkich było to ${n} na 100 ${closed(who)} i ${m} na 100 ${others}.`,
+  ofEveryone: (n, m) => `Wśród wszystkich było to ${n} i ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]}, ${ALIKE}`,
   everyoneLikeYou: (all) => `Wśród wszystkich osób, ${ALIKE}, było to ${all} na 100.`,
   agesLikeYou: (could, a, b, c, d) => `${a} na 100 osób poniżej 60 lat, ${ALIKE}, ${could}. W wieku od 60 do 69 lat było to ${b}, od 70 do 79 lat ${c}, a od 80 lat ${d}.`,
@@ -41,7 +42,7 @@ export default {
   butOf: (who, n) => `Ale wśród 100 ${closed(who)} było to ${n}.`,
   butOfBoth: (who, n, others, m) => `Ale wśród 100 ${closed(who)} było to ${n}, a wśród 100 ${closed(others)} było to ${m}.`,
   asEveryone: `U osób, ${ALIKE}, było prawie tak jak u wszystkich.`,
-  littleDifference: "To, co z nimi wspólne, niewiele tu zmieniało.",
+  littleDifference: "Przy liczeniu według jednej rzeczy naraz też było prawie tak samo.",
   untold: "Do tego nie ma jeszcze żadnej odpowiedzi o sobie, dlatego liczba na stronie dotyczy wszystkich.",
   oneForAll: (all) => `W tym pytaniu nic, co ludzie powiedzieli, ich nie rozróżnia, dlatego jest jedna liczba dla wszystkich: ${all} na 100.`,
 
