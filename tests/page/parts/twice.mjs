@@ -10,12 +10,13 @@ import { caption, openPage, ready, scene, textOf, titleOf, write } from "../help
 import { answered } from "./walk.mjs";
 
 const PHONE = { isMobile: true, hasTouch: true, width: 390, height: 844 };
+const finger = (page, x, y) => page.touchscreen.tap(x, y), mouse = (page, x, y) => page.mouse.click(x, y);
 /** Two taps in the same place, `gap` milliseconds apart. A slow finger needs 700, and by then something else can stand there. */
-export async function tapTwice(page, target, gap = 700) {
+export async function tapTwice(page, target, gap = 700, hand = finger) {
   await page.waitForTimeout(1100); // to read what is there now
   await target.scrollIntoViewIfNeeded();
   const { x, y, width, height } = await target.boundingBox();
-  const tap = () => page.touchscreen.tap(x + Math.min(width / 2, 60), y + height / 2);
+  const tap = () => hand(page, x + Math.min(width / 2, 60), y + height / 2);
   const first = tap(); // the page may take its time with it. The finger doesn't wait for that
   await page.waitForTimeout(gap);
   await Promise.all([first, tap()]);
@@ -24,6 +25,12 @@ export async function tapTwice(page, target, gap = 700) {
 const HANDS = {
   "a mouse": { options: {}, twice: (page, target) => target.dblclick({ delay: 60 }) },
   "a finger": { options: PHONE, twice: (page, target) => tapTwice(page, target, 150) },
+};
+/** Twice in the same place, so slowly that a browser takes it for two. */
+const SLOWLY = {
+  "a slow second tap": { options: PHONE, twice: (page, target) => tapTwice(page, target) },
+  "a second click after 600 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 600, mouse) },
+  "a second click after 900 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 900, mouse) },
 };
 
 /** A visit in which the short questions are still to come. */
@@ -58,18 +65,18 @@ export function twice(world) {
     });
   }
 
-  test("a slow second tap on an answer or on Skip this one leaves the next question open", async (t) => {
-    const page = await openPage(t, world.sites, { ...PHONE, kept: withoutTaps(["knee-kneel", "knee-night"]), place: { scene: "about" } });
+  for (const [name, { options, twice }] of Object.entries(SLOWLY)) test(`${name} on an answer or on Skip this one leaves the next question open`, async (t) => {
+    const page = await openPage(t, world.sites, { ...options, kept: withoutTaps(["knee-kneel", "knee-night"]), place: { scene: "about" } });
     await scene(page, "about");
     const at = () => textOf(page, "#about .nth");
     assert.equal(await at(), "1 of 4");
-    await tapTwice(page, page.locator("#about .ballot button").first());
+    await twice(page, page.locator("#about .ballot button").first());
     await page.waitForTimeout(500);
     assert.equal(await at(), "2 of 4");
-    await tapTwice(page, page.getByRole("button", { name: "Skip this one" }));
+    await twice(page, page.getByRole("button", { name: "Skip this one" }));
     await page.waitForTimeout(500);
     assert.equal(await at(), "3 of 4");
-    await tapTwice(page, page.getByRole("button", { name: "Back", exact: true }));
+    await twice(page, page.getByRole("button", { name: "Back", exact: true }));
     await page.waitForTimeout(500);
     assert.equal(await at(), "2 of 4");
   });
@@ -82,20 +89,20 @@ export function twice(world) {
     assert.deepEqual(await page.locator('.tile[aria-pressed="true"]').evaluateAll((all) => all.map((one) => one.dataset.id)), ["knee-night"]);
   });
 
-  test("a slow second tap on what the guide offers sends nothing that nobody has read, and stops nothing", async (t) => {
+  for (const [name, { options, twice }] of Object.entries(SLOWLY)) test(`${name} on what the guide offers sends nothing that nobody has read, and stops nothing`, async (t) => {
     const desk = gate(), asked = "What should somebody who lives alone get ready before a new hip?";
     world.sites.model.when(asked, desk.step);
     t.after(desk.open);
-    const page = await openPage(t, world.sites, { ...PHONE, kept: visitWith(["hip-stairs"], { told: [["alone", "I live alone"]] }), place: { scene: "answer", question: "hip-stairs" } });
+    const page = await openPage(t, world.sites, { ...options, kept: visitWith(["hip-stairs"], { told: [["alone", "I live alone"]] }), place: { scene: "answer", question: "hip-stairs" } });
     await offer(page).waitFor();
     const isGoing = () => page.locator("#guide .doing").isVisible();
     if (!await page.locator(".slips").isVisible()) {
-      await tapTwice(page, offer(page).locator(".what"));
+      await twice(page, offer(page).locator(".what"));
       await page.waitForTimeout(500);
       assert.equal(await isGoing(), false, "it went out unread");
     }
     await openSlips(page);
-    await tapTwice(page, offer(page).locator(".yes"));
+    await twice(page, offer(page).locator(".yes"));
     await page.waitForTimeout(500);
     assert.equal(await isGoing(), true, "it was stopped");
     desk.open();
@@ -144,12 +151,12 @@ export function twice(world) {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
     await answered(page);
     const ways = {
-      "a double click on Send": () => page.getByRole("button", { name: "Send", exact: true }).dblclick(),
+      "tapped twice on Send": () => page.getByRole("button", { name: "Send", exact: true }).dblclick(),
       "Enter pressed twice": async () => { for (let i = 0; i < 2; i++) await page.keyboard.press("Enter"); },
       "Enter held down": async () => { for (let i = 0; i < 5; i++) await page.keyboard.down("Enter"); await page.keyboard.up("Enter"); },
     };
     for (const [way, send] of Object.entries(ways)) {
-      const words = `Is kneeling hard for others too? (${way})`, said = "Kneeling is hard for many people.";
+      const words = `Say that once more, please (${way})`, said = "Kneeling is hard for many people."; // no question that the page answers by itself
       const { open, step } = gate({ text: said });
       world.sites.model.when(words, step);
       await write(page, words);

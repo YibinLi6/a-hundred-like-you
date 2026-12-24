@@ -26,7 +26,7 @@ export default {
   whoAll: (question, { age, ...match }) => (age ? named(question, match).replace(/^\S+/, (people) => aged(people)[age]) : named(question, match)),
   afterwards: ({ id, joint }) => AFTERWARDS[id.slice(joint.length + 1)] ?? EASILY,
   // "podían hacer solas la compra"
-  ofMen: (could) => could.replace("solas", "solos"),
+  bySex: (could, sex) => (sex === "man" ? could.replace("solas", "solos") : could),
 
   of: (who, n, could) => `De cada 100 ${who}, ${n} ${could}.`,
   was: (who, n) => `De cada 100 ${who}, fueron ${n}.`,

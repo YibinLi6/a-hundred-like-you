@@ -260,7 +260,7 @@ export class VisitAgents extends Agents {
     const visit = this.#visit, { finder } = visit;
     await Promise.all([learn(finder.language), finder.learn(words), learnLife(finder, words)]);
     visit.lookAgain(words); // before a figure is looked for: it can depend on the joint
-    await prepareFigure(visit);
+    await prepareFigure(visit, this.#named);
     this.#whichAi = finder.asksAboutThePage(questionBesides(visit) || words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
     this.#isAnswer = await this.askedBack.hear(words);
   }

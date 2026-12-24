@@ -6,7 +6,7 @@ import { cutByBar, faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { letter } from "../helpers/offers.mjs";
 import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
+import { answerWith, boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 import { remember, turned } from "./languages.mjs";
 import { answered } from "./walk.mjs";
 
@@ -153,7 +153,7 @@ export function looks(world) {
       await turned(page, code);
       while (!await page.locator("#about .conditions").isVisible()) {
         const title = await textOf(page, "#about h1");
-        await page.locator("#about .ballot button").first().click();
+        await answerWith(page);
         await page.waitForFunction((title) => document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
       }
       await settled(page);
@@ -279,9 +279,10 @@ export function looks(world) {
   });
 
   test("the visitor's words are the poster: a sentence is a line, lines don't touch, and people listen", async (t) => {
+    // Wishes: an AI reads those. A question such as "Will I be able to kneel again?" the page answers at once.
     const said = {
-      "They've offered me a new knee. Will I be able to kneel in my garden again?": ["They've offered me a new knee.", "Will I be able to kneel in my garden again?"],
-      "Dr. Smith says I need a new hip. What about my socks?": ["Dr. Smith says I need a new hip.", "What about my socks?"],
+      "They've offered me a new knee. I want to kneel in my garden again.": ["They've offered me a new knee.", "I want to kneel in my garden again."],
+      "Dr. Smith says I need a new hip. I want to put on my socks again.": ["Dr. Smith says I need a new hip.", "I want to put on my socks again."],
       "I'm 72. I live alone. I garden. I walk the dog. I climb stairs. I kneel. I dance. Will all of that come back after the operation?": null,
     };
     for (const [words, lines] of Object.entries(said)) {

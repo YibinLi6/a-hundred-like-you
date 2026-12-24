@@ -1182,6 +1182,7 @@ const sentences = {
   "The goal finder is looking for what you want to do again": "El buscador de objetivos busca lo que usted quiere volver a hacer",
   "The sheet writer is writing your questions": "El redactor de la hoja está escribiendo sus preguntas",
   "Asking the desks how it went for others": "Preguntando a nuestras páginas sobre los hospitales cómo les fue a otras personas",
+  "Counting it again for other people": "Contándolo otra vez para otras personas", // not read yet
   "The evidence desk is looking through its research": "Nuestra página sobre la investigación médica busca en sus estudios",
   "The recovery desk is looking through its advice": "Nuestra página sobre la recuperación busca en sus consejos",
   "Your hospital's desk is looking up its figure": "Nuestra página sobre su hospital busca la cifra",
@@ -1212,6 +1213,7 @@ const sentences = {
   "a claim about risk without a source": "una afirmación sobre riesgos sin fuente",
   "advice on a medicine, a wound or the first days without a source": "un consejo sobre un medicamento, una herida o los primeros días sin fuente", // not read yet
   "something about your data that no AI can know": "algo sobre sus datos que ninguna IA puede saber", // not read yet
+  "something about this page that isn't true": "algo sobre esta página que no es verdad", // not read yet
   "a sign called harmless without a source": "un síntoma que se da por inofensivo sin fuente",
   "a chance without a source": "una posibilidad sin fuente",
   "praise or blame without a source": "un elogio o una crítica sin fuente",
