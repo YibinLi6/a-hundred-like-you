@@ -230,7 +230,7 @@ export class VisitAgents extends Agents {
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
     if (!visit.matchWords().understood) return turn;
-    const say = sentencesIn(visit.finder.language), found = joined([say.byWords, say.keepRest]);
+    const found = joined([sentencesIn(visit.finder.language).byWords, this.keepRest]);
     this.note(found);
     const parts = [{ type: "text", text: found }];
     options.onCaption?.(parts, { final: true });
@@ -248,6 +248,12 @@ export class VisitAgents extends Agents {
     return `${say.figureOf(this.#visit.questions.get(everyones.question), "everyone")} ${say.tooFew}`;
   }
 
+  /** What to say of goals that key words found. Nobody sees them before the joint is known: the page asks for that first. */
+  get keepRest() {
+    const { joint, finder } = this.#visit;
+    return joint ? sentencesIn(finder.language).keepRest : "";
+  }
+
   /**
    * Without an AI, or when it failed, key words still find goals, and the page knows a few answers. A question for
    * one of our two desks goes there, if the visitor says yes: code answers it.
@@ -260,8 +266,8 @@ export class VisitAgents extends Agents {
     const desks = asksADesk && !knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt }) ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
     if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
     const { understood, why, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
-    const { byWords, keepRest, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
-    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, keepRest]);
+    const { byWords, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
+    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.keepRest]);
     const known = knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt });
     if (known) return known;
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);

@@ -26,7 +26,7 @@ before(async () => { if (!skip) knee = await readFile(pathOf("knee2324.csv"), "u
 const said = (page) => textOf(page, "#count [data-status]");
 async function open(t, options) {
   const page = await openPage(t, world.site, { hash: "#count", ...options });
-  await page.waitForSelector("#count [data-choose]:not([disabled])");
+  await page.waitForSelector("#count [data-choose]:not(.soon)");
   return page;
 }
 

@@ -159,6 +159,35 @@ test("no hospital is named until somebody points at its person", { skip }, async
   assert.ok(names.includes(await page.locator("#together .tag b").textContent()));
 });
 
+/** Holds a file back, so that a test can do something before it is there. */
+function holdBack(file) {
+  let letGo;
+  const until = new Promise((resolve) => { letGo = resolve; });
+  return { letGo, before: (window) => window.route(file, async (route) => { await until; await route.continue(); }) };
+}
+
+/** Which button looks as if its press counts, although it can't do anything yet. */
+const kept = (page) => page.locator(".kept").evaluateAll((buttons) => buttons.map((button) => button.textContent));
+
+for (const [what, file] of [["the page has its scripts", "**/check/js/main.js"], ["the tables are there", `**/bundles/${QUESTION}.bin`]]) {
+  test(`a press before ${what} counts, and of several the last one`, { skip }, async (t) => {
+    const { before, letGo } = holdBack(file);
+    const page = await openPage(t, world.site, { before, until: "commit" });
+    const opacity = (name) => page.locator(`#together [data-${name}]`).evaluate((button) => getComputedStyle(button).opacity);
+    assert.equal(await opacity("next"), "0.45", "it can't do anything yet, and looks like that");
+    await page.locator("#together [data-next]").click({ force: true });
+    assert.deepEqual(await kept(page), ["Add the next desk"]);
+    assert.equal(await opacity("next"), "1", "one can see that the press counts");
+    await page.locator("#together [data-more]").focus();
+    await page.keyboard.press("Enter");
+    assert.deepEqual(await kept(page), ["All but the last"]);
+    letGo();
+    await says(page, "One is missing, and the sum is still noise.");
+    assert.deepEqual(await kept(page), []);
+    assert.equal(await textOf(page, "#together [data-next]"), "Add the last desk");
+  });
+}
+
 /** How long it takes from the last press until the counts are there, on a screen with few or many frames. */
 async function lengthOf(t, waitBetweenFrames) {
   const page = await open(t, {
@@ -193,6 +222,54 @@ test("the movement follows the clock, so it takes as long on a slow screen", { s
   for (const { took } of [fast, slow]) assert.ok(took > 2500 && took < 4500, `${Math.round(took)} ms`);
 });
 
+/** Lets a test stop the drawing, as Safari's engine does by itself on a busy computer: `pause()` and `goOn()` in the page. */
+const canPause = (window) => window.addInitScript(() => {
+  const [draw, cancel] = [globalThis.requestAnimationFrame.bind(globalThis), globalThis.cancelAnimationFrame.bind(globalThis)];
+  const waiting = new Map();
+  let paused = false;
+  let last = 0;
+  globalThis.requestAnimationFrame = (work) => {
+    if (!paused) return draw(work);
+    waiting.set((last -= 1), work);
+    return last;
+  };
+  globalThis.cancelAnimationFrame = (frame) => { if (!waiting.delete(frame)) cancel(frame); };
+  globalThis.pause = () => { paused = true; };
+  globalThis.goOn = () => {
+    paused = false;
+    for (const work of waiting.values()) draw(work);
+    waiting.clear();
+  };
+});
+
+test("the words come although the browser stops drawing, and nothing goes back when it draws again", { skip }, async (t) => {
+  const page = await open(t, { still: false, before: canPause });
+  const tables = await tablesOf(REGION);
+  await page.evaluate(() => globalThis.pause());
+  await pressed(page, "more");
+  await says(page, "One is missing, and the sum is still noise.");
+  await pressed(page, "next");
+  await says(page, "The last desk is in and the noise is gone.");
+  assert.deepEqual((await squares(page)).map(({ text }) => Number(text.replace(",", ""))), sumOf(tables));
+  await page.evaluate(() => globalThis.goOn());
+  await page.waitForTimeout(500);
+  assert.match(await textOf(page, "#together [data-aloud]"), /^The last desk is in/);
+  assert.equal(await page.getAttribute("#together", "data-counts"), "clear");
+});
+
+test("every press counts, however quickly one follows the other", { skip }, async (t) => {
+  const page = await open(t);
+  await page.evaluate(() => { for (let i = 0; i < 3; i += 1) document.querySelector("#together [data-next]").click(); });
+  await says(page, "4 of 12 desks");
+  await page.evaluate(() => {
+    const desk = document.querySelectorAll("#together [data-desks] button")[1];
+    desk.click();
+    desk.click();
+    desk.click();
+  });
+  await says(page, "3 of 12 desks");
+});
+
 test("with less movement everything is there at once", { skip }, async (t) => {
   const page = await open(t);
   await pressed(page, "more");
@@ -204,6 +281,24 @@ test("with less movement everything is there at once", { skip }, async (t) => {
     look();
   }));
   assert.ok(took < 1000, `${Math.round(took)} ms`);
+});
+
+// Safari forgets a press if the text it began on is taken away while the button is down. Chrome doesn't, so
+// this looks at the texts themselves. tests/browsers/visit.test.mjs presses in Safari's engine.
+test("the buttons change their words, but never the piece of text that holds them", { skip }, async (t) => {
+  const page = await open(t);
+  const texts = await page.evaluateHandle(() => [...document.querySelectorAll("#together .press button")].map((button) => button.firstChild));
+  const words = () => page.evaluate((texts) => texts.map((text) => (text.isConnected && text.parentNode.childNodes.length === 1 ? text.data : "taken away")), texts);
+  assert.deepEqual(await words(), ["Add the next desk", "All but the last"]);
+  await pressed(page, "more");
+  await says(page, "One is missing");
+  assert.deepEqual(await words(), ["Add the last desk", "All but the last"]);
+  await pressed(page, "next");
+  await says(page, "The last desk is in");
+  assert.deepEqual(await words(), ["Take one away", "Start again"]);
+  await pressed(page, "next");
+  await says(page, "One desk is out");
+  assert.deepEqual(await words(), ["Put it back", "Start again"]);
 });
 
 /** Asks for the same question of another region, in the form below. */
