@@ -2,7 +2,7 @@
 // so that the first screen never waits for them. The words are in index.html.
 
 import { drawPerson, SCENES, SvgPen } from "../../crowd/draw.js";
-import { el, fill, label } from "../../ui/dom.js";
+import { el, fill, label, onResize } from "../../ui/dom.js";
 import { FLOOR, giver, picture, taker } from "../../ui/handover.js";
 import { t } from "../../ui/translate.js";
 import { cutOut } from "../../check/js/cut-out.js";
@@ -26,7 +26,7 @@ function canvas(place, draw) {
     draw(pen, width, height, fine);
   };
   paint();
-  new ResizeObserver(paint).observe(place);
+  onResize(place, paint);
 }
 
 /** The same person in the same bed, on two nights. */
