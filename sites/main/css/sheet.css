@@ -6,7 +6,7 @@
 .table { display: grid; grid-template-columns: minmax(0, 54rem) minmax(17rem, 1fr); gap: 4rem; align-items: start; padding: .8125rem var(--side) 2.5rem; }
 .sheet .side { position: sticky; top: 2rem; }
 .sheet .side > * + * { margin-top: 1.5rem; }
-.sheet [role="status"]:empty { display: none; }
+.sheet .side > p:empty { display: none; }
 .do { display: flex; flex-wrap: wrap; gap: .75rem; }
 .again .do { margin-top: 1rem; }
 .sheet .stand { flex: 1; min-height: 20rem; --cut: .3; }
