@@ -35,12 +35,14 @@ const rows = (page) => page.locator("#compare .set").evaluateAll((all) => all.ma
   return [name.textContent.trim(), Number(one.querySelector("b")?.textContent.match(/\d+/)[0] ?? NaN)];
 }));
 const pressed = (page) => page.locator('#compare .set[aria-pressed="true"] .name').allInnerTexts();
-/** Waits until the rows are there, and counted for what is chosen now. */
-const counted = (page) => page.locator("#compare:has(.set) .compared:not([aria-busy])").waitFor();
+/** Waits until the rows are there, and counted for what is chosen now. On a phone nobody has to see them yet when they are "attached". */
+const counted = (page, state = "visible") => page.locator("#compare:has(.set) .compared:not([aria-busy])").waitFor({ state });
 const countBy = async (page, words) => {
   await page.locator("#compare .by").getByRole("button", { name: words, exact: true }).click();
   await counted(page);
 };
+/** On a phone the rows wait behind one line. */
+const unfold = async (page) => { if (await page.locator("#compare .unfold").isVisible()) await page.locator("#compare .unfold").press("Enter"); };
 /** The example, in one of the three languages that the page speaks. */
 async function openIn(t, sites, code, { before = async () => {}, ...more } = {}) {
   const page = await openPage(t, sites, { ...EXAMPLE, ...more, before: async (page) => { await remember(page, code); await before(page); } });
@@ -178,6 +180,42 @@ export function comparePart(world) {
     assert.match(await textOf(page, "#compare .few"), /^\S.* Fewer than 100 people$/);
   });
 
+  test("on a phone the rows wait behind one line, until somebody goes there or the guide counts again", async (t) => {
+    const openOnPhone = async (more = {}) => {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844, ...more });
+      await answered(page);
+      await counted(page, "attached");
+      assert.equal(await page.locator("#compare .set").first().isVisible(), false);
+      return page;
+    };
+    const page = await openOnPhone(), line = page.getByRole("button", { name: "See people who have one thing in common with you" });
+    const why = `Why ${LIKE_HER.of100} and not ${EVERYONE.of100}?`, focus = () => page.evaluate(() => document.activeElement.textContent);
+    assert.equal(await textOf(page, "#compare"), `${why} See people who have one thing in common with you`);
+    await line.click();
+    assert.equal(await line.isVisible(), false);
+    assert.equal(await focus(), why, "the line is gone, and here is what comes of it");
+    await page.waitForFunction(() => { const { top } = document.querySelector("#compare h2").getBoundingClientRect(); return top >= 0 && top < 24; }); // the title is the first in the window
+    assert.equal((await rows(page)).length, 5);
+    assert.ok(await page.locator("#compare .set").last().isVisible());
+    await goTo(page, { scene: "sheet" });
+    await goTo(page, EXAMPLE.place);
+    await answered(page);
+    assert.ok(await page.locator("#compare .set").last().isVisible(), "it is folded again");
+
+    const other = await openOnPhone();
+    await other.locator("#answer .info").getByRole("button", { name: why }).click();
+    assert.ok(await other.locator("#compare .set").last().isVisible(), "the link goes to a line instead of the rows");
+
+    const asks = await openOnPhone();
+    await ask(asks, WORDS.en[0]);
+    assert.ok(await asks.locator("#compare .set").last().isVisible(), "the guide speaks of rows that nobody sees");
+
+    const ages = await openOnPhone(at(visitWith(["knee-kneel"], NOTHING)));
+    assert.equal(await textOf(ages, "#compare"), "What was it at my age? See it at four ages");
+    const mum = await openOnPhone(at(visitWith([{ quote: "My mum wants to kneel in her garden", question: "knee-kneel" }], HERS)));
+    assert.equal(await textOf(mum, "#compare .unfold"), "See people who have one thing in common with your mum");
+  });
+
   // The guide goes there by itself, and its words stand over the foot of the window.
   const WORDS = { en: ["Why is my number lower than everyone's?", "And for men?"], es: ["¿Por qué mi número es más bajo que el de todos?", "¿Y los hombres?"], zh: ["为什么我的数字比所有人的低？", "男的呢？"] };
   for (const [code, [why, men]] of Object.entries(WORDS)) {
@@ -235,6 +273,7 @@ export function comparePart(world) {
       const page = await openIn(t, world.sites, code, { ...at, width, height: 844, before: async (page) => {
         await page.context().route(file, async (route) => { await late; await route.continue(); });
       } });
+      await unfold(page);
       for (let i = 0; i < 60; i += 1) {
         await page.keyboard.press("Tab");
         if (await page.evaluate(() => document.activeElement.matches("#compare ~ .part ~ .part *"))) break;
@@ -266,6 +305,7 @@ export function comparePart(world) {
         const now = await atFocus(page);
         if (!now && i > 1) break;
         assert.deepEqual(now?.faults ?? [], [], now?.name);
+        if (now?.name.startsWith("See people")) await page.keyboard.press("Enter");
       }
     });
   }
@@ -300,21 +340,28 @@ export function comparePart(world) {
     for (const width of [390, 1440]) {
       const page = await openPage(t, world.sites, { ...EXAMPLE, width, height: 844 });
       await answered(page);
-      await counted(page);
+      await counted(page, "attached");
       await print(page);
       const said = await textOf(page, "#compare");
       assert.ok(said.startsWith(`Why ${LIKE_HER.of100} and not ${EVERYONE.of100}? `) && said.endsWith("Compare each row with the first one."), `${width}: ${said}`);
-      assert.equal(await page.locator("#compare .by").isVisible(), false);
+      assert.equal(await page.locator("#compare .by, #compare .unfold").filter({ visible: true }).count(), 0);
+      const looks = await page.locator("#compare .set").evaluateAll((all) => all.map((one) => { const { backgroundColor, outlineStyle, borderTopStyle, textDecorationLine } = getComputedStyle(one); return [backgroundColor, outlineStyle, borderTopStyle, textDecorationLine].join(); }));
+      assert.deepEqual(looks, Array(5).fill("rgba(0, 0, 0, 0),none,none,none"), "plain rows, and not one of them like a button");
     }
   });
 
   for (const code of ["en", "es", "zh"]) {
     test(`${code}: in every window the rows are whole and clear, and a screen reader gets them as they are`, async (t) => {
       const page = await openIn(t, world.sites, code, { width: 390, height: 844 });
-      await counted(page);
+      await counted(page, "attached");
       await page.waitForLoadState("networkidle");
-      const faults = await faultsByEar(page, ".pain");
-      assert.deepEqual(faults.filter(({ fault }) => code !== "zh" || fault !== "joined"), []); // Chinese words stand without spaces
+      const byEar = async () => (await faultsByEar(page, ".pain")).filter(({ fault }) => code !== "zh" || fault !== "joined"); // Chinese words stand without spaces
+      assert.deepEqual(await byEar(), [], "folded");
+      await lookAround(page, [LARGE, [320, 568], [390, 844], [640, 360]], "folded");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await unfold(page);
+      await counted(page);
+      assert.deepEqual(await byEar(), []);
       await lookAround(page, [LARGE, ...WINDOWS], "why");
       for (const index of [2, 3]) { // women and men, age
         await page.setViewportSize({ width: 1440, height: 900 });

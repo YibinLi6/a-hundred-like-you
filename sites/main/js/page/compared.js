@@ -123,7 +123,7 @@ export async function compared(page, { part, title, body, stage }) {
     const words = (text, what) => el("button", { class: "words", type: "button", onClick: () => count({ question: question.id, by: what }) }, text);
     fill(others, answer.steps[step] && !isWhy && words(first, WHY), more.length > 0 && el("span", {}, t`Count again by`), more.map((fact) => words(COUNTED_BY[fact][1], fact)));
     if (!rows.isConnected) fill(body, about, rows, honest, small, others);
-    requestAnimationFrame(() => { if (rows.getBoundingClientRect().top < innerHeight * 0.8) seen(); });
+    requestAnimationFrame(() => { if (rows.offsetParent && rows.getBoundingClientRect().top < innerHeight * 0.8) seen(); });
   }
 
   return {

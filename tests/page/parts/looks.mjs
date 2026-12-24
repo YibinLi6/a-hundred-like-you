@@ -84,6 +84,7 @@ export async function lookCloser(page, what) {
   await lettersOf(page, 32);
   await lookAround(page, PHONES, `${what} with large letters`);
   await page.locator("main > section:not([hidden]) details, dialog[open] details").evaluateAll((all) => { for (const one of all) one.open = true; });
+  await page.locator(".folded").evaluateAll((all) => { for (const one of all) one.classList.remove("folded"); });
   await lookAround(page, PHONES, `${what} with large letters and unfolded`);
   await lettersOf(page, 16);
 }
@@ -567,9 +568,10 @@ export function looks(world) {
       probe.style.cssText = "forced-color-adjust: none; color: HighlightText; background: Highlight";
       return [...document.querySelectorAll('[aria-pressed="true"]:not(.tile)')].filter((one) => one.checkVisibility()).map((one) => `${one.textContent}: ${look(one) === look(probe)}`);
     });
+    await page.locator("#compare .set").first().waitFor();
     await page.locator("#answer .whom [role=button]").first().click();
-    const three = await chosen();
-    assert.ok(three.length === 3 && three.every((one) => one.endsWith(": true")), three.join("\n")); // the switch, the wider groups, and the answer that led here
+    const four = await chosen();
+    assert.ok(four.length === 4 && four.every((one) => one.endsWith(": true")), four.join("\n")); // the switch, the same people in a row among others and among the wider groups, and the answer that led here
     await page.keyboard.press("Escape");
     await page.locator("#ai").click();
     const open = await page.locator("#guide-box, .setup .field :is(input, select)").evaluateAll((all) => all.filter((one) => parseFloat(getComputedStyle(one).borderTopWidth) < 2).map((one) => one.id || one.name));
