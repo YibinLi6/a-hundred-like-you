@@ -82,8 +82,12 @@ same five lies in nine other languages, and eight about research. What Sow Clock
 whole, and so do 42 honest English sentences and 49 in the other languages. We made these honest ones up, except the
 three real answers.
 
+The page for the fridge was new on that day, and had the same hole in a smaller place. It asks Sow Clock for its list of
+crops, and the names stood in "Who was asked" as they came, up to 400 letters. Now only plants that we know stand there,
+by our own names for them.
+
 ```bash
-node --test tests/hostile/words.test.mjs tests/visit/neighbours.test.mjs
+node --test tests/hostile/words.test.mjs tests/visit/neighbours.test.mjs tests/visit/fridge.test.mjs
 ```
 
 ### 3. One yes let a stranger spend the visitor's own AI account
