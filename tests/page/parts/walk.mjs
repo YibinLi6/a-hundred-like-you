@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { tabTo } from "../helpers/ears.mjs";
+import { askHere, letter } from "../helpers/offers.mjs";
 import { caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
@@ -188,7 +189,7 @@ export function walk(world) {
   test("cards about the first joint are on no page of the other one", async (t) => {
     const taps = { "now:hip-stairs": questions.get("hip-stairs").levels[0] };
     const kept = visitWith(["knee-kneel", "knee-stairs"], { off: true, taps, cards: ["E01", "E08"] });
-    const page = await openPage(t, world.sites, { kept: { ...kept, brought: ["E01", "E08"] }, place: { scene: "heard" } });
+    const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
     const marks = page.locator("#heard .brought");
     await marks.nth(1).waitFor();
     await write(page, "Sorry, it's my hip, not my knee.");
@@ -197,6 +198,9 @@ export function walk(world) {
     assert.equal(await marks.count(), 0);
     await page.getByRole("button", { name: "Next: how it went" }).click();
     await answered(page);
+    await letter(page, "#help").waitFor(); // about the hip nobody has been asked yet
+    assert.equal(await textOf(page, "#answer .down button"), "What might help?");
+    await askHere(page, "#help");
     const cards = page.locator("#help article");
     await cards.first().waitFor();
     assert.equal(await textOf(page, "#answer .down button"), `What might help? ${await cards.count()} cards`);

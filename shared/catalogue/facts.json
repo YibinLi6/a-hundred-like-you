@@ -1519,6 +1519,131 @@
   "text": "24 of 100",
   "how": "Of 100 first operations in these years, by NHS England's own count, how many are in the records (research/who_answers.py)"
  },
+ "knee-kneel-if-worse": {
+  "value": 25,
+  "text": "25 of 100",
+  "how": "Everyone's figure for \"knee-kneel\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-pain-if-worse": {
+  "value": 53,
+  "text": "53 of 100",
+  "how": "Everyone's figure for \"knee-pain\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-night-if-worse": {
+  "value": 56,
+  "text": "56 of 100",
+  "how": "Everyone's figure for \"knee-night\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-wash-if-worse": {
+  "value": 84,
+  "text": "84 of 100",
+  "how": "Everyone's figure for \"knee-wash\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-transport-if-worse": {
+  "value": 67,
+  "text": "67 of 100",
+  "how": "Everyone's figure for \"knee-transport\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-walk-if-worse": {
+  "value": 74,
+  "text": "74 of 100",
+  "how": "Everyone's figure for \"knee-walk\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-stand-if-worse": {
+  "value": 73,
+  "text": "73 of 100",
+  "how": "Everyone's figure for \"knee-stand\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-limp-if-worse": {
+  "value": 76,
+  "text": "76 of 100",
+  "how": "Everyone's figure for \"knee-limp\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-work-if-worse": {
+  "value": 68,
+  "text": "68 of 100",
+  "how": "Everyone's figure for \"knee-work\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-giveway-if-worse": {
+  "value": 86,
+  "text": "86 of 100",
+  "how": "Everyone's figure for \"knee-giveway\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-shop-if-worse": {
+  "value": 65,
+  "text": "65 of 100",
+  "how": "Everyone's figure for \"knee-shop\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "knee-stairs-if-worse": {
+  "value": 65,
+  "text": "65 of 100",
+  "how": "Everyone's figure for \"knee-stairs\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-pain-if-worse": {
+  "value": 68,
+  "text": "68 of 100",
+  "how": "Everyone's figure for \"hip-pain\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-sudden-if-worse": {
+  "value": 82,
+  "text": "82 of 100",
+  "how": "Everyone's figure for \"hip-sudden\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-night-if-worse": {
+  "value": 73,
+  "text": "73 of 100",
+  "how": "Everyone's figure for \"hip-night\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-wash-if-worse": {
+  "value": 83,
+  "text": "83 of 100",
+  "how": "Everyone's figure for \"hip-wash\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-transport-if-worse": {
+  "value": 75,
+  "text": "75 of 100",
+  "how": "Everyone's figure for \"hip-transport\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-walk-if-worse": {
+  "value": 76,
+  "text": "76 of 100",
+  "how": "Everyone's figure for \"hip-walk\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-stand-if-worse": {
+  "value": 83,
+  "text": "83 of 100",
+  "how": "Everyone's figure for \"hip-stand\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-limp-if-worse": {
+  "value": 78,
+  "text": "78 of 100",
+  "how": "Everyone's figure for \"hip-limp\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-work-if-worse": {
+  "value": 79,
+  "text": "79 of 100",
+  "how": "Everyone's figure for \"hip-work\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-socks-if-worse": {
+  "value": 63,
+  "text": "63 of 100",
+  "how": "Everyone's figure for \"hip-socks\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-shop-if-worse": {
+  "value": 64,
+  "text": "64 of 100",
+  "how": "Everyone's figure for \"hip-shop\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "hip-stairs-if-worse": {
+  "value": 71,
+  "text": "71 of 100",
+  "how": "Everyone's figure for \"hip-stairs\", if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
+ "points-if-worse": {
+  "value": 6.3,
+  "text": "about 6",
+  "how": "How much lower everyone's figure for a typical goal would be, in points out of 100, if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form (research/who_answers.py)"
+ },
  "points-between-hospitals": {
   "value": 3.95,
   "text": "about 4",

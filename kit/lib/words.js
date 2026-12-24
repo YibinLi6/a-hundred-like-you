@@ -88,18 +88,19 @@ export function parseWords(text, catalogue) {
  *
  * :param sheet: what parseCsv returns, with a `name` for the messages. If it holds one `joint` of several,
  *   it may lack columns that another file has
- * :return: the same with other names for the columns and other answers. `renamed` says how many of each, and
- *   `together` what became of the rows if a patient had several
+ * :return: the same with other names for the columns and other answers. `renamed` says how many of each,
+ *   `together` what became of the rows if a patient had several, and `made` which ages were made from what
  */
 export function inTheirWords(whole, { columns, answers, visits = null, ages = {} }) {
   const hasAll = (sheet, names) => !whole.joint || names.every((name) => sheet.columns.has(name));
   const people = visits && hasAll(whole, [visits.patient, visits.column]) ? onePerPatient(whole, visits) : whole;
-  const sheet = withAges(people, Object.fromEntries(Object.entries(ages).filter(([, { born, on }]) => hasAll(people, [born, on]))));
+  const made = Object.fromEntries(Object.entries(ages).filter(([, { born, on }]) => hasAll(people, [born, on])));
+  const sheet = withAges(people, made);
   const places = new Map(sheet.columns), repeated = new Set(sheet.repeated);
   const isHere = (name) => !sheet.joint || places.has(name);
   const named = Object.entries(columns).filter(([, own]) => isHere(own));
   for (const [name, own] of named) {
-    places.set(name, positionOf(sheet, own));
+    places.set(name, positionOf(sheet, own, true));
     repeated.delete(name);
   }
   const meant = Object.entries(answers).filter(([name]) => isHere(name)).map(([name, list]) => [positionOf({ ...sheet, columns: places, repeated }, name), new Map(Object.entries(list))]);
@@ -108,5 +109,5 @@ export function inTheirWords(whole, { columns, answers, visits = null, ages = {}
     for (const [at, words] of meant) other[at] = words.get(row[at]) ?? row[at];
     return other;
   });
-  return { ...sheet, columns: places, repeated, rows, renamed: { columns: named.length, answers: meant.reduce((sum, [, words]) => sum + words.size, 0) } };
+  return { ...sheet, columns: places, repeated, rows, made, renamed: { columns: named.length, answers: meant.reduce((sum, [, words]) => sum + words.size, 0) } };
 }
