@@ -84,7 +84,7 @@ export function checkPart(world) {
     await page.goto(`${world.sites.origins.main}/`);
     await ready(page);
     await page.getByRole("button", { name: "Start again" }).click();
-    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).click()]);
+    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).press("Enter")]);
     await ready(page);
     assert.match(await goThere(page), /^One press counts NHS England's files for /);
     assert.ok(await page.locator("#count [data-known]").isHidden());
