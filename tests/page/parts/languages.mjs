@@ -27,7 +27,7 @@ const SPANISH = {
   headline: "Antes de decir que sí, conozca a cien personas como usted.",
   figure: /^\d+ de cada 100 personas como usted /,
   cards: /Lo que sigue está en inglés\./,
-  words: "Quiero volver a arrodillarme en mi jardín y dormir toda la noche. Es la rodilla.", alone: "Vivo sola",
+  words: "Quiero volver a arrodillarme en mi jardín y dormir toda la noche. Es la rodilla.", alone: "Vivo sola", askBoth: "Preguntar a las dos",
   sheet: ["Para mi cita", "Lo que me importa", "de cada 100 personas como yo", "Lo que quiero preguntar"],
   forMother: { words: "Mi madre ya no puede ponerse los calcetines. Es la cadera.", figure: /^\d+ de cada 100 personas como su madre /, sheet: "Para la cita de mi madre" },
 };
@@ -40,7 +40,7 @@ const CHINESE = {
   headline: "点头之前，先见见 一百个像您这样的人。", // the line ends between the two
   figure: /^每100个像您这样的人中，有 ?\d+ ?人能/,
   cards: /下面的内容是英文。/,
-  words: "我想再跪在花园里种花，晚上睡个整觉。是膝盖。", alone: "我一个人住",
+  words: "我想再跪在花园里种花，晚上睡个整觉。是膝盖。", alone: "我一个人住", askBoth: "两个都问",
   sheet: ["我看医生用的问题单", "我在意的事", "每100个像我这样的人中，有", "我想问的问题"],
   forMother: { words: "我妈妈已经穿不上袜子了。是胯部。", figure: /^每100个像您妈妈这样的人中，有 ?\d+ ?人能/, sheet: "我妈妈看医生用的问题单" },
 };
@@ -51,7 +51,7 @@ const ENGLISH = "(?<![\\p{L}\\p{N}])(?:the|and|of|you|your|with|were|this|that|w
 const MAY_BE_ENGLISH = "#language, #name, #help article, #weeks article, .card, a[lang=en], .own > [lang=en], .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
 
 /** Texts in sight that somebody who reads no English can't read, with the names that a screen reader says. */
-const strange = (page) => page.evaluate(([words, may]) => {
+const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => {
   const english = new RegExp(words, "iu"), found = [];
   const look = (one, said) => {
     const text = said.replace("A Hundred Like You", "");
@@ -63,7 +63,7 @@ const strange = (page) => page.evaluate(([words, may]) => {
   for (const name of ["aria-label", "alt", "title", "placeholder"]) for (const one of document.querySelectorAll(`[${name}]`)) look(one, one.getAttribute(name));
   look(document.body, document.title);
   return found;
-}, [ENGLISH, MAY_BE_ENGLISH]);
+}, [ENGLISH, may]);
 
 const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
 /** The files of languages that a window has fetched. */
@@ -224,6 +224,19 @@ export function languages(world) {
       assert.equal(await page.locator(".slips blockquote > q").count(), 2);
       assert.deepEqual(await faultsOf(page), []);
       assert.ok(await offer(page).isVisible());
+    });
+
+    test(`${code}: in the list of who was asked, what is English is marked as English`, async (t) => {
+      const page = await inside(t, language, { kept: visitWith(GOALS, { told: [["alone", language.alone]], off: true }), place: { scene: "answer", question: "knee-kneel" } });
+      await openSlips(page);
+      await page.getByRole("button", { name: language.askBoth }).click();
+      await page.waitForFunction(() => document.querySelectorAll("#guide .sub [lang=en]").length > 0);
+      await page.locator("#asked").click();
+      const list = page.locator("dialog.asked[open] section:nth-of-type(2)");
+      for (const more of await list.locator("summary").all()) await more.click();
+      assert.deepEqual(await list.locator("q").evaluateAll((all) => all.map((one) => one.lang)), ["en", "en"], "the words that went out");
+      assert.ok(await list.locator("details p[lang=en]").count() > 0, "the exact words that came back");
+      assert.deepEqual(await strange(page, "[lang^=en]"), []);
     });
 
     test(`${code}: the words of every scene are whole and clear at four widths, and with letters twice as large`, async (t) => {

@@ -13,7 +13,7 @@ import { splitReferences } from "../guard/references.js";
 import { el, fill, label } from "./dom.js";
 import { panel } from "./panel.js";
 import { nodesOf } from "./parts.js";
-import { decimal, moment, ours, SPACE, t, together } from "./translate.js";
+import { decimal, langOf, moment, ours, SPACE, t, together } from "./translate.js";
 
 export const ASKED_WORDS = {
   title: t`Who was asked`,
@@ -92,19 +92,21 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     const pieces = splitReferences(text);
     const clear = pieces.map(({ text: words, refs = [] }) => words ?? refs.filter(({ ref }) => card(ref)).map(({ ref }) => `[${ref}]`).join(", "))
       .join("").replace(/\s+(?=[.,;:?!])/g, "").replace(/ {2,}/g, " ").trim();
-    const parts = splitReferences(clear).flatMap(({ text: words, refs = [] }) => (words ? { type: "text", text: words } : refs.map(({ ref }) => ({ type: "card", ref }))));
+    const lang = langOf(clear) ?? undefined;
+    const parts = splitReferences(clear).flatMap(({ text: words, refs = [] }) => (words ? { type: "text", text: words, lang } : refs.map(({ ref }) => ({ type: "card", ref }))));
     const said = el("p", {}, say.sites.back, SPACE, nodesOf(parts, { card: below }));
     if (whose === "partner") return [said, text.includes("[…]") && el("p", {}, say.sites.left)];
-    return [said, pieces.length > 1 && el("details", {}, el("summary", {}, el("span", {}, say.sites.exact)), el("p", {}, text))];
+    return [said, pieces.length > 1 && el("details", {}, el("summary", {}, el("span", {}, say.sites.exact)), el("p", { lang: langOf(text) }, text))];
   }
 
   const drawSites = (entries) => part(new Set(entries.map(({ to }) => to)).size, say.sites.title, entries.length === 0 ? el("p", {}, say.sites.none)
     : entries.map((entry) => el("div", { class: "stack" },
       el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry)) : say.sites.name(entry)), ", ", say.sites.whose(entry), el("br"), t`${entry.to}, ${entry.size} characters`),
-      el("blockquote", { class: "t-sub" }, el("q", {}, entry.what)),
+      el("blockquote", { class: "t-sub" }, el("q", { lang: langOf(entry.what) }, entry.what)),
       entry.byCode && el("p", {}, say.sites.byCode[entry.byCode]),
       entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry))));
 
+  const exactly = (text) => el("pre", { tabindex: "0", lang: langOf(text) }, text);
   const written = ({ role, content, tool_calls: calls }) => `${role}:\n${content ?? ""}${calls ? `\n${JSON.stringify(calls.map((call) => call.function), null, 1)}` : ""}`;
 
   function drawAi(entries) {
@@ -116,8 +118,8 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
       entries.map(({ at, agent, to, model, what, tools, size, ms, reply, failed }) => el("details", { class: "asked-call" },
         el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), ", ", ms ? t`${size} characters, ${decimal(ms / 1000, 1)} seconds` : t`${size} characters`)),
         el("p", {}, `${model}, ${to}`),
-        el("h4", {}, say.ai.out), el("pre", { tabindex: "0" }, what.map(written).join("\n\n"), tools.length > 0 && `\n\ntools: ${tools.join(", ")}`),
-        el("h4", {}, say.ai.back), el("pre", { tabindex: "0" }, failed ? ours(failed) : [reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))));
+        el("h4", {}, say.ai.out), exactly([...what.map(written), tools.length > 0 && `tools: ${tools.join(", ")}`].filter(Boolean).join("\n\n")),
+        el("h4", {}, say.ai.back), failed ? el("pre", { tabindex: "0" }, ours(failed)) : exactly([reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))));
   }
 
   async function draw() {
