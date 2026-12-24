@@ -6,7 +6,8 @@ visitor asks about a new hip or knee, it asks
 
 The walking group is made up, and the page says so. The site is made with the official toolkit, and
 the runtime in it is unchanged. [docs/ASK-US.md](../../docs/ASK-US.md) shows how to add the same to
-your own site.
+your own site. If you want to begin with something small, take the [garden club](../garden-club/). This one
+is the site that we tried with real models.
 
 ## Try it on this computer
 
@@ -24,8 +25,8 @@ npm run serve
 **2. Build and serve the walking group** in a second terminal.
 
 ```sh
-node examples/walking-group/build.mjs
-node vendor/skills/agentify-website/scripts/serve_site.mjs examples/walking-group/dist --port 8200 --open-as 127.0.0.1
+node examples/build.mjs walking-group
+node vendor/skills/agentify-website/scripts/serve_site.mjs dist/examples/walking-group --port 8200 --open-as 127.0.0.1
 ```
 
 **3. Open http://127.0.0.1:8200/** and scroll down to "Ask us". In "AI model settings", choose your AI
@@ -40,7 +41,7 @@ No key is needed if you run a model that speaks the OpenAI protocol. Name its ad
 when you build:
 
 ```sh
-node examples/walking-group/build.mjs --router http://127.0.0.1:8300/v1 --model qwen3.5-4b
+node examples/build.mjs walking-group --router http://127.0.0.1:8300/v1 --model qwen3.5-4b
 ```
 
 ### Another copy of A Hundred Like You
@@ -48,7 +49,7 @@ node examples/walking-group/build.mjs --router http://127.0.0.1:8300/v1 --model 
 `--ask` names the one to ask, for example the real one:
 
 ```sh
-node examples/walking-group/build.mjs --ask https://a-hundred.like-you.workers.dev
+node examples/build.mjs walking-group --ask https://a-hundred.like-you.workers.dev
 ```
 
 ## Linked site
@@ -76,7 +77,7 @@ node examples/walking-group/build.mjs --ask https://a-hundred.like-you.workers.d
 
 | File | What it is |
 | --- | --- |
-| `build.mjs` | Copies the site and the official runtime into `dist/`, and runs the official build script |
+| `../build.mjs` | Copies the site and the official runtime into `dist/`, and runs the official build script |
 | `site/index.html`, `site/style.css`, `site/script.js` | The page and its list of walks |
 | `site/walking_group.hocon` | The assistant. The lines for the partner are marked "Asking A Hundred Like You" |
 | `site/agent-manifest.json` | The site's name, its network and the one partner it may ask |

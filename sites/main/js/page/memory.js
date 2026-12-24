@@ -1,6 +1,8 @@
 // Keeps the visit over a reload, in this browser tab and nowhere else. Closing the tab ends it.
 
-const ITEM = "hundred-visit", SHOWN = "hundred-shown", LANGUAGE = "hundred-language";
+const ITEM = "hundred-visit", SHOWN = "hundred-shown", LANGUAGE = "hundred-language", WRITTEN = "hundred-written";
+let last = null; // what this page kept last
+let isOver = false; // after "Clear it" this page lives until the new one is there, and a desk may still answer
 
 export const memory = {
   read() {
@@ -11,19 +13,32 @@ export const memory = {
     }
   },
   keep(state) {
+    if (isOver) return;
     try {
-      sessionStorage.setItem(ITEM, JSON.stringify(state));
+      const text = JSON.stringify(state);
+      sessionStorage.setItem(ITEM, text);
+      last = text;
     } catch { /* without storage a reload starts again, and everything else works */ }
   },
+  /** Whether another page in this tab has gone on with the visit since, or cleared it. */
+  get isOld() {
+    try {
+      return sessionStorage.getItem(ITEM) !== last;
+    } catch {
+      return false;
+    }
+  },
   forget() {
+    isOver = true;
     try {
       sessionStorage.removeItem(ITEM);
       sessionStorage.removeItem(SHOWN);
+      sessionStorage.removeItem(WRITTEN);
     } catch { /* there was nothing to forget */ }
   },
   /**
    * The figure that was last on stage, for "Check our work", which counts it again: { question, about, match, people,
-   * can, leftOut }. An example's as well: whoever comes from there wants to check that one.
+   * can, leftOut }.
    */
   get shown() {
     try {
@@ -33,9 +48,26 @@ export const memory = {
     }
   },
   set shown(figure) {
+    if (isOver) return;
     try {
       sessionStorage.setItem(SHOWN, JSON.stringify(figure));
     } catch { /* then that page counts without it */ }
+  },
+  /** What stands in the first box while somebody loads a page again that did not come as a whole. It comes back once. */
+  putAside(words) {
+    if (isOver) return;
+    try {
+      sessionStorage.setItem(WRITTEN, words);
+    } catch { /* then they write it again */ }
+  },
+  takeBack() {
+    try {
+      const words = sessionStorage.getItem(WRITTEN);
+      sessionStorage.removeItem(WRITTEN);
+      return words ?? "";
+    } catch {
+      return "";
+    }
   },
   /** The code of the language that the page turned into, or null. Whoever starts again still reads the same one. */
   get language() {

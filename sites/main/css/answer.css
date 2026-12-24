@@ -39,12 +39,13 @@
 .sides .switch button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .5rem; padding: .8rem .875rem .9rem; font-size: 1.4375rem; white-space: nowrap; }
 /* The next step stands below the number, and one line about the pain below the sentence. */
 .go { grid-area: go; display: flex; flex-flow: row-reverse; align-items: center; justify-content: flex-end; align-self: end; padding-top: 1.25rem; }
-.answer .next { grid-area: next; min-width: min(calc(var(--figure, 0px) + var(--gap)), 100% - 31rem); padding-inline-end: 1.75rem; }
+.answer .next { grid-area: next; flex: none; min-width: min(calc(var(--figure, 0px) + var(--gap)), 100% - 31rem); padding-inline-end: 1.75rem; }
 /* A label of two lines is no higher than one of one line, or people would lose that room. */
 .next .btn { display: inline-flex; align-items: center; max-width: 15.5rem; padding-block: .3125rem .375rem; line-height: 1.05; text-align: start; }
 .pain { grid-area: pain; }
 .pain.later { visibility: hidden; }
-.pain button { min-height: var(--touch); padding: .6rem 0 .7rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
+.pain button { min-height: var(--touch); padding: .05rem 0 .15rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; text-wrap: balance; } /* two lines are no higher than the next step, or people would lose that room, too */
+.pain b { white-space: nowrap; }
 .pain span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .pain i { font-style: normal; }
 .pain .tight { display: none; }
@@ -88,7 +89,9 @@
   .answer .first { grid-template-rows: repeat(3, auto) minmax(11rem, 1fr); padding-top: 0; }
   .rest { font-size: 1.75rem; max-width: 20em; }
   .others { margin-top: .4rem; font-size: 1.375rem; }
-  .info { padding-top: .6rem; }
+  .sides { padding-top: .25rem; }
+  .info { margin-bottom: calc(var(--spare, 0px) - .4rem); padding-top: .35rem; line-height: 1.3; }
+  .hint { margin-block: .15rem .3rem; }
   .go { padding-top: .75rem; }
 }
 @media (min-width: 78.01rem) and (max-height: 43rem) {
@@ -229,7 +232,7 @@
   .loss .t-number { font-size: clamp(7.25rem, 26vw, 13rem); }
   .among { grid-column: 1 / -1; }
   .among:not(:empty) ~ .sentence .rest { grid-column: auto; }
-  .pain button { padding: .45rem 0 .3rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); }
+  .pain button { padding: .3rem 0 .2rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); line-height: 1.2; } /* two lines are no higher than one, which a finger needs anyway */
   .answer .stand { margin-top: 0; }
   .adding .rest { min-height: 3.3em; } /* the sum below it stays where it is, however long the region's name */
 }

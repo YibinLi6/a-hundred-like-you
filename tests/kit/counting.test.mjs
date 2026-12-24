@@ -6,7 +6,7 @@ import { parseCsv } from "../../kit/lib/csv.js";
 import { cellAt, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { noiseShare } from "../../kit/lib/noise.js";
 import { checkFigures, countedBehind, ownFigures, peopleBehind } from "../../kit/lib/own.js";
-import { rowsToCount, tally } from "../../kit/lib/tally.js";
+import { noRoomFor, rowsToCount, tally } from "../../kit/lib/tally.js";
 import { missingYes, unknownAnswers } from "../../kit/lib/unknown.js";
 
 const CATALOGUE = {
@@ -76,7 +76,16 @@ test("people land in the cell for their answers", () => {
 test("a cell holds at most 32,767 people, and one more is an error instead of a wrong number", () => {
   const crowd = (people) => tally(CATALOGUE, WALK, [sheet(...Array(people).fill("A,first,F,,,,no,yes"))]);
   assert.equal(Math.max(...crowd(32_767)), 32_767);
-  assert.throws(() => crowd(32_768), /"walk" has more than 32767 people in one cell, which is more than the format can hold/);
+  assert.throws(() => crowd(32_768), /^PlainError: 32,768 people here are alike in everything that "walk" compares\. A table has room for 32,767 such people\./);
+});
+
+test("each desk gets an equal share of the room in a total, and noise needs some of it, too", () => {
+  const desks = (many) => Array(many).fill({}), counts = (most) => [3, most, 0];
+  for (const [many, noise, share] of [[3, 0, 16_383], [10, 0, 4915], [52, 0, 945], [10, 5, 4910]]) {
+    assert.equal(noRoomFor(WALK, counts(share), { desks: desks(many), noise }), null);
+    assert.match(noRoomFor(WALK, counts(share + 1), { desks: desks(many), noise }), new RegExp(`each of ${many} desks has room for ${share.toLocaleString("en-GB")}\\.`));
+    assert.ok(many * share + 10 * noise <= 49_151, "even if every desk is that large");
+  }
 });
 
 test("only the rows the catalogue asks for are counted", () => {

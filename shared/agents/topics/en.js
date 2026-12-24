@@ -2,12 +2,19 @@
 export default {
   quiet: "garden centre/center | car park | since … coming/came/come/going/went/getting/got/being home/out | black poo/poos/stool/stools",
 
+  joint: "a/an/the/my/her/his/your/our/their/these/those/this/that/new/newer/most/all/some/artificial/metal/titanium/ceramic/plastic/partial/half/full/total/whole/knee/hip/do/does/will/would/should/can/could/might/may/is/are/be/am/normally/usually/typically/generally/really/actually/likely/expected/supposed/going/meant/to/of/i/we/get/got/out/from/modern/kind/type/for/expect/before/it/they/until/till",
+
   // Getting ready, and the first weeks
   "warning signs": `who/whom/when/should i/we/she/he/do/should … ring/call/phone/tell/contact | ring/ringing/call/calling/phone/phoning somebody/someone/999/111 | straight away | shiver*/fever*/feverish/temperature | red/hot and hot/red/swollen
     agony | cant stand on it/that | cant put … weight | worrying/worried about | when … worry/worried/concerned | look out for | watch out for | danger/warning sign/signs | something is/has/gone/went wrong | popped out | out of place`,
-  "living alone": "live/lives/living/am/is/be/being alone | on my/her/his/your own | by myself/herself/himself/yourself | home alone | nobody/noone … home/help/there/me | no one … home/help/there/me | widow/widower/widowed | empty house | left alone | leave her/him/me/mum/mom/dad alone | cope/manage/managing … alone/own",
-  "help at home": "help … at home | who/someone/somebody/anyone/anybody … help/helps/helping me/us … home | who … look/looks after me/us | need/have/want someone/somebody/anyone/anybody … with/there/overnight | need/have/want someone/somebody/anyone/anybody … at home | care/nursing/respite/residential/convalescent home/homes | convalesc*/respite | carer/carers/care … home | day and night | manage/cope/managing/coping … at home | with her/him/me overnight | look/looks/looking/care/caring after/for me/us",
-  "getting ready": "home/house/flat/place … ready | ready/prepare/preparing/preparation/preparations … home/house/flat/place | what … need/buy/get … home/house | before i/she/he/we go/goes in | sort … out before",
+  "living alone": `live/lives/living/am/is/be/being/stay/staying/left alone | leave her/him/me/mum/mom/dad alone | manage/manages/managing/cope/copes/coping … alone/own | on my/her/his/your own | by myself/herself/himself/yourself
+    look/looks/looking after myself/herself/himself | home alone | nobody/noone … home/help/there/me | no one … home/help/there/me | have/has/got nobody/noone | need/get/find a carer | widow/widower/widowed | empty house`,
+  "help at home": `help … at home | who/someone/somebody/anyone/anybody … help/helps/helping me/us … home | who … help/helps/helping me/us/her/him … wash/washing/dress/dressing/shower/bath/cook/shop/clean/up
+    look/looks/looking/care/caring after/for me/us | need/have/want someone/somebody/anyone/anybody … with/there/overnight | need/have/want someone/somebody/anyone/anybody … at home | with her/him/me overnight | day and night
+    someone/somebody/anyone/anybody … be/stay/stays with/overnight … me/us | someone/somebody/anyone/anybody … come/comes/coming … home/house | who … cook/cooks/shop/shops/clean/cleans/wash/washes … for/me/us
+    care/nursing/respite/residential/convalescent home/homes | convalesc*/respite | carer/carers/care … home | carer/carers/nurse/nurses … come/comes/visit/visits/house | need/get/find a carer | help/care from the council
+    manage/cope/managing/coping … at home | husband/wife/partner/daughter/son/family … cant/cannot/wont/isnt help/look/there`,
+  "getting ready": "make/makes/making … home/house/flat/place/bathroom/kitchen safe/safer | home/house/flat/place … ready | ready/prepare/preparing/preparation/preparations … home/house/flat/place | what … need/buy/get … home/house | before i/she/he/we go/goes in | sort … out before",
   "looking after": `look/looks/looking/looked after her/him/them/mum/mom/mam/dad/mother/father/somebody/someone/people
     | look/looks/looking/looked after my/his/her/our/your/a/an/the mum/mom/mother/dad/father/parents/wife/husband/partner/sister/brother/aunt/uncle/gran/nan/grandma/grandad/friend/neighbour/family | care/caring for | carer/carers | help/helping her/him/them/mum/mom/dad | helper/helpers | wife/husband/mum/mom/mother/dad/father/sister/brother … coming/comes home | look/looks/looking/looked after me/us`,
   "how long in hospital": "how long/many … in/keep/kept/stay/hospital/ward/nights | nights in/on | days in hospital | keep/keeps/kept you/me/her/him in | same day | day case | let/lets/letting me/you/her/him out | come/coming/go/going/sent/get home | discharged/discharge | the ward",
@@ -17,7 +24,7 @@ export default {
   stitches: "stitch*/stich*/staples/clips/plaster/bandage/bandages/dressings/scar/oozing/weeping/leaking/wound | get it wet",
   clots: "clot/clots/dvt/thrombosis/thinner/thinners/stockings/injections/aspirin/warfarin/apixaban | tight socks",
   shower: "shower/showering/bath/baths/bathe/wash/washing/bathroom | clean myself",
-  sleeping: "sleep/sleeping/slept/pillow/pillows/mattress | lie/lying/lay … side/front/back/stomach/tummy | on my/her/his side | in bed",
+  sleeping: "sleep/sleeping/slept/pillow/pillows/mattress | lie/lying/lay … side/front/back/stomach/tummy/flat | on my/her/his side | in bed",
   swelling: "swelling/swollen/swell/puffy/bruise/bruises/bruised/bruising/ice/icing/purple | frozen peas | black and blue",
   constipation: "constipat*/bowel/bowels/laxative/laxatives/prunes/poo/stool/stools | havent/hasnt/not been to the toilet/loo/bathroom | cant/cannot go to the toilet/loo | been to the toilet/loo … days",
   "pass water": "wee/weeing/pee/peeing/urine/urinate/bladder/catheter/waterworks | pass/passing water",
@@ -47,9 +54,15 @@ export default {
   limping: "limp/limping/limps/limped/waddle/waddling/lopsided/evenly/gait | walk/walking … straight/properly/evenly/normally",
   balance: "balance/balancing/wobbly/unsteady/topple/trip/tripping/fall/falling/falls/fallen | lose/losing my/her/his footing",
   goals: "hobby/hobbies/goal/goals/plan/app | get/getting … going | back to … things/life",
-  "public transport": "bus/buses/train/trains/tram/tube/coach | public transport | into town",
+  "public transport": "bus/buses/trains | a/any/by/catch/get/into/off/on/onto/take/taking/the train | train journey/journeys/ride/station/stations/ticket/trip | tram/tube/coach | public transport | into town",
   shopping: "shopping/shop/shops/supermarket/groceries/bag/bags",
   "more help": "get/getting/have/need/want/offered … more/extra/further physio/physiotherapy/help/appointments/sessions/exercises | stuck/struggling | discharged me | second opinion | go/going back to the/my doctor/gp/surgeon/hospital/physio/consultant | ask/asking for help | refer/referred/referral | still … cant/cannot/struggle/struggling",
   insomnia: "sleep/sleeping/slept/insomnia/sleepless/awake/wake/waking/wakes/nights",
+  "how long it lasts": `how long/many/years …joint last/lasts/lasting/hold/holds/survive | how many years | knee/knees/hip/hips/joint/joints/one/replacement/replacements/implant/implants/prosthesis/it/they …joint wear/wears/wearing/worn out/down/loose
+    lifespan/lifetime | life span | last/lasts longer/longest/forever | last/lasts for life/ever/good | last/lasts a/me lifetime/out | last/lasts the/my rest | last/lasts ten/fifteen/twenty/thirty/10/15/20/25/30 years | see/sees me/her/him out
+    done/redone/replaced/replacing/changed/doing/redoing again | need/needs/needing redoing/replacing/changing | redone/redoing/revision/revisions | before/until/till …joint need/needs another/replacing/changing/redoing | another/second/new one/operation/replacement … years`,
+  sex: "sexual/sexually/intimate/intimacy/lovemaking | make/making/made love | love/married life | marital/married/physical relations | have/having relations | sleep/sleeping with my/her/his/the husband/wife/partner/boyfriend/girlfriend | bedroom activities",
+  sport: `sports/swim/swims/swam/pool/breaststroke/crawl/cycle/cycling/bike/bikes/biking/bicycle/dance/dances/dancing/ballroom/golf/golfing/tennis/badminton/pickleball/squash/bowls/bowling/football/soccer/rugby/cricket/netball/basketball/volleyball/hockey/ski/skiing/skis/skate/skating/snowboard/snowboarding
+    running/jog/jogging/jogger/runner/marathon/marathons/parkrun/jump/jumping/hop/hopping/trampoline/zumba/aerobics/pilates/yoga/gym/gyms/judo/karate/boxing/rowing/surf/surfing | can/may/could/to i/we/she/he/you/ever/again run/runs | run again/around/about/after/marathons | train again/for/hard/harder | can/could/may/when/to i/we/she/he train | tai chi | table tennis | ping pong | get active`,
   "the operation itself": "how long does/will the/an/my/this operation/surgery/op take/last/be | how long is the/an/my operation/surgery/op | how long … take to operate/do | how many hours",
 };

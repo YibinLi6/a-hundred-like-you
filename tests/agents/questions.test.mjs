@@ -36,6 +36,7 @@ const WITH_FIGURES = {
   alike: (text) => /\[people:/.test(text),
   ages: (text, own) => JOINTS.some((joint) => [null, "young", "old"].some((fewer) => text.includes(own.ages({ joint, fewer })))),
   never: (text, own) => text.startsWith(own.nobodyAsked("|").split("|")[0]),
+  whichAi: (text) => text.startsWith("This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B"),
 };
 
 function isAnswer(answer, { text, own, goals, agents }) {

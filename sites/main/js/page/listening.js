@@ -1,7 +1,7 @@
 // While an AI reads: the visitor's own words are the poster now, and the crowd listens.
 
 import { el, fill, label } from "../../ui/dom.js";
-import { t } from "../../ui/translate.js";
+import { langOf, t } from "../../ui/translate.js";
 import { widestIn } from "./widest.js";
 
 /** The largest letters for a text of up to so many characters. */
@@ -14,6 +14,7 @@ const TITLES = /(?:^|\s)(?:Dr|Dra|Mr|Mrs|Ms|Mx|Prof|St|Sr|Sra|Hr|Fr|Mme)\.\s*$/;
 const HIGH = /[^\P{L}\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u;
 
 function sentencesOf(words) {
+  if (!Intl.Segmenter) return [words]; // Firefox before 125
   const sentences = [];
   for (const { segment } of new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(words)) {
     if (TITLES.test(sentences.at(-1) ?? "")) sentences.push(sentences.pop() + segment);
@@ -44,7 +45,7 @@ export function listening(page) {
       for (const lines of [sentences, [words]]) {
         title.className = look;
         title.classList.toggle("high", HIGH.test(words));
-        fill(title, el("q", { style: { "--widest": widestIn(words) } }, lines.map((line) => el("span", {}, line))));
+        fill(title, el("q", { lang: langOf(words), style: { "--widest": widestIn(words) } }, lines.map((line) => el("span", {}, line))));
         if (listeners() >= LISTENERS) return;
       }
     }

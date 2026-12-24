@@ -1,0 +1,16 @@
+{
+  "brand": "Hollow Lane Garden Club",
+  "networks": [{
+    "name": "garden_club", "front_man": "garden_club", "hocon": "./garden_club.network.json",
+    "sample_queries": ["Which free beds need no kneeling?", "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?"]
+  }],
+  "llm_router": { "base_url": "https://api.otari.ai/api/v1", "byok_router": "https://api.otari.ai/api/v1" },
+  "allowed_peers": [
+    "https://a-hundred.like-you.workers.dev"
+  ],
+  "peer_policy": { "mode": "closed", "deny_origins": [] },
+  "agent_mcp": { "protocol": "nsdeploy-agent-mcp/v1", "network": "garden_club", "front_man": "garden_club", "available": false },
+  "linking": { "protocol": "nsdeploy-link/v1", "exports": [{ "network": "garden_club", "front_man": "garden_club", "aliases": ["garden_club"], "url": "garden_club" }], "imports": [] },
+  "deployment": { "mode": "static", "self_contained_runtime": true },
+  "actions": { "version": 1, "module": "./site-actions.js", "bridge": "./bridge/action-bridge.html", "agentTools": ["list_beds"] }
+}

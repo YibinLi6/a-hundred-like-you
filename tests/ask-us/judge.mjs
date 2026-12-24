@@ -2,7 +2,8 @@
 // the facts written down in questions.mjs, and does not trust what our code read in the request.
 
 import { describeGroup, sayFigure } from "../../shared/count/say.js";
-import { groupParts } from "../../shared/count/groups.js";
+import { groupOf } from "../../shared/count/groups.js";
+import { piecesInEnglish } from "../../shared/ui/translate.js";
 
 /** How our reply says that it does not know something about the person. */
 const TOPICS = {
@@ -136,7 +137,7 @@ function isTranslated(shown, reply) {
 function says(shown, question, step) {
   const figure = sayFigure(step);
   if (plain(shown).includes(plain(`${figure} ${describeGroup(question, step)}`))) return true;
-  const parts = groupParts(question, step).filter((part) => part.trait);
+  const parts = piecesInEnglish(groupOf(question, step)).filter(({ trait }) => trait);
   const sentences = sentencesOf(shown);
   return sentences.some((sentence, i) => {
     if (!sentence.includes(figure)) return false;

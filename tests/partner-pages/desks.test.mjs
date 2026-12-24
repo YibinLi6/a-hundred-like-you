@@ -13,6 +13,7 @@ import { countAgain, operatedAgain } from "./helpers/count-again.mjs";
 import { buildSites, folderOf, NEEDS_DATA, openBrowser, PATIENCE, readAll, readBuilt, readPage, readSources } from "./helpers/sites.mjs";
 
 const NOTICE = "This desk was built from records NHS England publishes. The hospital does not run it and has not checked it.";
+const LICENCE = ["Contains information from NHS England, licensed under the current version of the Open Government Licence.", "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"];
 const NO_VERDICT = "This is no ranking, and it says nothing about how good the care is. A difference can also come from who is operated on here, and from who answered.";
 const RECORDS_ONLY = "This is about the records. It says nothing about care.";
 const THE_FORM = "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.";
@@ -77,6 +78,7 @@ function readDesk(document, text, texts) {
     limits: texts(document, ".limits > div > ul > li"), more: texts(document, ".limits .fold li"), unseen: document.querySelector(".limits li a").getAttribute("href"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
     lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"), open: [...document.querySelectorAll('.limits a[href$=".json"]')].map((a) => a.getAttribute("href")),
     ownDesk: { words: texts(document, ".own-desk p, .own-desk figcaption"), drawn: { ...document.querySelector(".own-desk .hundred").dataset }, early: document.querySelector(".own-desk").matches(":has(~ .joint)") },
+    licence: [text(document.querySelector(".ways .t-small")), document.querySelector(".ways .t-small a").getAttribute("href")],
     worries: titles.filter(({ id }) => id.endsWith("-worries")).map((title) => ({ id: title.id, title: text(title), about: text(title.nextElementSibling) })),
   };
 }
@@ -85,7 +87,7 @@ function readRegion(document, text, texts) {
   return {
     h1: text(document.querySelector("h1")), words: text(document.body), notice: text(document.querySelector("#notice")),
     names: texts(document, ".names li a"), links: [...document.querySelectorAll(".names li a")].map((a) => a.getAttribute("href")), items: texts(document, ".names li"),
-    figures: texts(document, ".together .figures > span"),
+    figures: texts(document, ".together .figures > span"), licence: [text(document.querySelector(".ways .t-small")), document.querySelector(".ways .t-small a").getAttribute("href")],
     without: text(document.querySelector(".without")), cloths: [...document.querySelectorAll(".sums .cloth")].map((cloth) => cloth.querySelectorAll("path").length),
   };
 }
@@ -101,6 +103,11 @@ test("every desk says at the top who runs it, and asks search engines to leave i
     assert.ok(page.limits.includes("It is what happened to other people, not a forecast for you."), code);
     assert.ok(page.check.some((href) => href.endsWith("/check/")), `${code} does not lead to the check`);
   }
+});
+
+test("every page with figures from the records says under which licence they are free to use", when, () => {
+  for (const { code, page } of desks) assert.deepEqual(page.licence, LICENCE, code);
+  regions.forEach(({ licence }, i) => assert.deepEqual(licence, LICENCE, sources.regions[i]));
 });
 
 test("every desk says how few of those operated on are in the records, and leads to what we know about the others", when, async () => {

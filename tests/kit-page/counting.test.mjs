@@ -13,8 +13,8 @@ import { catalogueFrom } from "../../sites/main/kit/js/your-file/catalogue.js";
 import { answersAfter, columnsOf } from "../../sites/main/kit/js/your-file/columns.js";
 import { answerFrom, jsonText, layoutOf, rowsToCount, tally } from "../../sites/main/kit/js/kit.js";
 import { YourDesk } from "../../sites/main/kit/js/your-file/desk.js";
-import { tableOf } from "../../sites/main/kit/js/your-file/table.js";
-import { textOf } from "../../sites/main/kit/js/your-file/text.js";
+import { answersFor, tableOf } from "../../sites/main/kit/js/your-file/table.js";
+import { textOf } from "../../kit/lib/text-file.js";
 import { rangeFor, worth } from "../../sites/main/kit/js/noise/range.js";
 import { openPractice } from "../../sites/main/kit/js/three/practice.js";
 import { messyFile } from "./make-messy.mjs";
@@ -64,6 +64,15 @@ function countAt(catalogue, file) {
   const { can, people } = answerFrom(layoutOf(catalogue, question), tally(catalogue, question, [rowsToCount(catalogue, sheet, "OTHER")])).everyone;
   return { can, people };
 }
+
+test("a file with too many people in one square gets a sentence, as the kit would say it", async () => {
+  const [, after] = columnsOf(tableOf("No.,Pain after\n1,low\n2,high\n1,low\n")), desk = await YourDesk.open("My clinic");
+  const catalogue = catalogueFrom({ after, before: null, counted: ["low"], others: [] });
+  const count = (people) => desk.count(catalogue, { headings: ["No.", "Pain after"], rows: [["2", "high"], ...Array(people).fill(["1", "low"])] });
+  assert.equal((await count(16_383)).everyone.can, 16_383);
+  await assert.rejects(count(16_384), /^PlainError: 16,384 people here are alike .* each of 3 desks has room for 16,383\..* Compare people by one more trait, or count a shorter time\.$/);
+  await assert.rejects(count(40_000), /^PlainError: 40,000 people here are alike .* A table has room for 32,767 such people\./);
+});
 
 test("a number that nobody has here counts if the numbers on both sides of it do", () => {
   const catalogueOf = (numbers, chosen) => {
@@ -162,7 +171,9 @@ test("with the page's files a clinic goes all the way through the real commands"
   mkdirSync(path.join(home, "own"));
   write("own/desk.private.json", files.private);
   write("own/desk.public.json", files.public);
-  write("own/answers.csv", table.tidy);
+  const answers = answersFor(catalogue, table, { columns: {}, answers: {} });
+  assert.equal(answers.split("\r\n")[0], '"Put on a coat, after","Put on a coat, before",Age,Diabetes', "no other column goes along, and so no name");
+  write("own/answers.csv", answers);
   write("catalogue.json", jsonText(catalogue));
 
   // Two more clinics with one patient each: one who can put on a coat and one who can't.
@@ -183,7 +194,7 @@ test("with the page's files a clinic goes all the way through the real commands"
   assert.deepEqual([Number(those), Number(people)], [everyone.can + 1, everyone.people + 2]);
 });
 
-test("the sample from the page is one the kit itself can't read, so the tidied file matters", () => {
+test("the sample from the page is one the kit itself can't read, so the page's own file matters", () => {
   const messy = readFileSync(new URL("../../sites/main/kit/example/messy.csv", import.meta.url), "utf8");
   assert.throws(() => parseCsv(messy), { name: "PlainError", message: /^Row \d+ of the CSV has 3 values, but the first line names 11 columns/ });
 });

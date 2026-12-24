@@ -75,8 +75,8 @@ that the words are really theirs. *Keep* or *Not this*.
 If nobody was ever asked about something, such as dancing at a wedding, the page says so and offers the
 closest question. The wish itself goes on the page for the appointment.
 
-Somebody who writes about their mother is asked about her: "Can your mother kneel down and get up again
-now?"
+Somebody who writes about their mother is asked about her. "Answer for your mother" stands above each question,
+and the figure is of a hundred people like her.
 
 ### A few short questions
 
@@ -102,7 +102,8 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 Below that the visitor finds how easily it went, what else went well and what went wrong, research on what
 might help, their own hospital's figure with what would be usual there, and official advice on the first
-weeks at home. *Read this aloud* reads the answer.
+weeks at home. *Read this aloud* reads the answer, with a voice that is on the visitor's own computer. A
+voice on the internet would get to know what they tapped.
 
 ### A page for the appointment
 
@@ -120,7 +121,8 @@ ten languages. An AI translated the page, and no person has read it yet. The pag
 ### When it can't wait
 
 If somebody writes of chest pain, a leaking wound or not wanting to live, no AI is asked first. The number
-to call fills the window, and a tap dials it.
+to call fills the window, and a tap dials it. No list of words knows every way to say it, so the first screen
+names 999 for everybody.
 
 ## The agents
 
@@ -172,7 +174,8 @@ crowd is the same from the first screen to the last. Every goal has a colour tha
 
 - Large type: Jost. Text: Atkinson Hyperlegible, made for people who see badly. Both are free, and
   they come from our own address.
-- Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more.
+- Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more. Only the small print on the
+  page for the appointment is 18 px.
 - Everything works by keyboard and with a screen reader, and stands still for those who ask their
   computer for less movement.
 - The guide speaks in captions under the picture, like subtitles. What it said before is one tap away.

@@ -26,19 +26,24 @@ export function cutOut(canvas, blanks, { gap = 0, seed = 0, everybody = false } 
   const { width, height } = canvas.getBoundingClientRect();
   canvas.width = Math.round(width * devicePixelRatio);
   canvas.height = Math.round(height * devicePixelRatio);
-  const pen = canvas.getContext("2d");
+  // What Chrome draws while it prints stays shapes, and no preview gets through hundreds of cuts inside each other.
+  // So they are drawn apart, and arrive as a picture.
+  const apart = Object.assign(document.createElement("canvas"), { width: canvas.width, height: canvas.height });
+  const pen = apart.getContext("2d");
   pen.scale(canvas.width / width, canvas.height / height);
   const wide = (width - gap * (blanks.length - 1)) / blanks.length;
-  return blanks.map((blank, i) => {
+  const places = blanks.map((blank, i) => {
     pen.save();
     pen.translate(i * (wide + gap), 0);
     pen.beginPath();
     pen.rect(0, 0, wide, height);
     pen.clip();
-    const places = paint(pen, wide, height, { blank, seed: seed + i, everybody });
+    const own = paint(pen, wide, height, { blank, seed: seed + i, everybody });
     pen.restore();
-    return places;
+    return own;
   });
+  canvas.getContext("2d").drawImage(apart, 0, 0);
+  return places;
 }
 
 function paint(pen, width, height, { blank, seed, everybody }) {
