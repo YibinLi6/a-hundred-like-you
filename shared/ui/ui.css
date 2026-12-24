@@ -237,10 +237,10 @@ svg, canvas, img { display: block; }
 #ai.held { background: var(--ink); color: var(--ground); box-shadow: .5rem 0 var(--ink), -.5rem 0 var(--ink); outline: .125rem solid transparent; outline-offset: 0; cursor: progress; }
 
 
-.guide { position: fixed; inset: auto 0 0; z-index: 20; padding: 0 var(--side); }
+.guide { --space: .875rem; position: fixed; inset: auto 0 0; z-index: 20; padding: 0 var(--side); }
 .guide:focus { outline: none; }
-.guide form { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: .875rem 0; }
-.guide textarea { display: block; height: 3.75rem; min-height: 3.75rem; padding: 1rem 1.25rem; font: 400 1.375rem/1.28 var(--text); resize: none; }
+.guide form { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: var(--space) 0; }
+.guide textarea { display: block; height: 3.75rem; min-height: 3.75rem; max-height: 160px; padding: 1rem 1.25rem; font: 400 1.375rem/1.28 var(--text); resize: none; }
 .guide textarea::placeholder { color: #55526B; opacity: 1; white-space: nowrap; }
 .guide form .btn { min-width: 8.25rem; min-height: 3.75rem; padding-block: 1.05rem; text-align: center; }
 .guide textarea:focus-visible { outline-offset: -4px; --ring: #1D1B2E; }
@@ -248,16 +248,19 @@ svg, canvas, img { display: block; }
 .guide.busy:not(.handing) > .guide-asks, .guide:not(.busy) > :is(.caption:not([hidden]), form:is(:focus-within, :has(textarea:not(:placeholder-shown)))) ~ .guide-asks { display: none; }
 .guide:not(.busy) > .caption[hidden] ~ form:not(:focus-within, :has(textarea:not(:placeholder-shown))):has(~ .guide-asks:not([hidden])) { display: none; }
 
-.caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; padding-top: 1.125rem; overflow-y: auto; }
+/* Its buttons reach out of their lines, into the bar's own margins and the space above the message box. */
+.caption { --reach: .875rem; position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; margin: 0 calc(-1 * var(--reach)) calc(-1 * var(--space)); padding: 1.125rem var(--reach) var(--space); overflow-y: auto; }
 .caption { --caption-lines: 2; }
 .caption.in-full { max-height: max(50svh, 100svh - 11rem); }
 .caption > :first-child { display: contents; }
 .caption :is(.sub, .doing, .why) { grid-column: 1; }
 .caption-ways { grid-area: 1 / 2; }
 .caption .more-ways { grid-column: 1 / -1; }
-.caption:has(+ form[hidden]) { padding-bottom: .75rem; }
+.caption:has(+ form[hidden]) { margin-bottom: 0; }
 .caption .sub, .caption .doing { max-width: 42em; font: 400 clamp(1.3125rem, 1.95vw, 1.75rem)/1.32 var(--text); }
-.caption .sub button { font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+/* "More", at the end of a cut caption: a finger may miss the word by half a line. */
+.caption .sub button { margin: calc(-1 * var(--reach)); padding: var(--reach); font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.caption .sub button:focus-visible { outline-offset: -.75rem; }
 .caption .doing span { color: #C9C7D6; }
 .caption-ways { display: flex; gap: 1.5rem; }
 .caption-ways .words { margin-block: -.375rem; }
@@ -299,7 +302,8 @@ svg, canvas, img { display: block; }
 .panel .pair { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); }
 .panel form { width: 100%; }
 .panel [role="status"], .panel [role="status"] + .row { scroll-margin-block: 1.5rem; }
-.panel [role="status"]:empty { display: none; }
+/* An empty one takes no room. It is there all the same, or a screen reader would miss the first words in it. */
+.panel [role="status"]:empty { position: absolute; }
 .setup .now { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.5rem; }
 /* What can be opened: a name, and below it a line that is underlined like every button of words. */
 .panel summary { display: block; min-height: var(--touch); padding: .7rem 0; cursor: pointer; }
@@ -379,7 +383,7 @@ svg, canvas, img { display: block; }
 .asked-call pre { max-height: 24rem; margin: 0; padding: 1rem 1.25rem; overflow: auto; background: #26233A; font: 400 1.125rem/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 62rem) {
-  .guide form { padding: .625rem 0; }
+  .guide { --space: .625rem; }
   .guide textarea { height: var(--touch); min-height: var(--touch); padding: .9rem .9rem; font-size: 1.25rem; }
   .guide form .btn { min-width: 0; min-height: var(--touch); padding: .95rem 1.1rem; font-size: 1.3125rem; }
   /* Here everything that belongs to a caption shares its lines, so that the bar stays low. The word at the
@@ -419,14 +423,16 @@ svg, canvas, img { display: block; }
 /* A phone on its side has no room to spare. The bar covers nothing there, so nobody needs to leave room for it. */
 @media (max-height: 26rem) {
   :root { --bar: 0px !important; }
+  .guide { --space: .5rem; }
   .guide, .reader { position: static; }
-  .reader { padding-inline: 0; }
-  .guide form { padding: .5rem 0; }
+  .reader:not([hidden]) { display: block; padding-inline: 0; visibility: hidden; } /* its place stays, so that nothing moves here either */
+  .guide:has(textarea:focus) > .reader { visibility: visible; }
 }
 
 /* Only for ears. */
 .ears { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; inset-inline-start: var(--side); top: -12rem; z-index: 50; }
+.skip + .skip { top: -20rem; }
 .skip:focus { top: 1rem; }
 
 /* === Exceptions ================================================================================== */
@@ -440,7 +446,9 @@ svg, canvas, img { display: block; }
 }
 @media (forced-colors: active) {
   .btn, .btn.line, .floor :is(input, select, textarea) { border: var(--line) solid ButtonText; }
-  .choices [aria-pressed="true"], .switch button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .choices [aria-pressed="true"], .switch button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; }
+  .switch button[aria-pressed="true"] { --ring: HighlightText; } /* its ring is on its own ground */
+  .guide, .reader, .panel.half { border-top: var(--line) solid; } /* the page behind them has the same colour */
 }
 /* On paper: dark words on white, whatever the page looks like, because browsers leave out what is
    behind the words. And nothing to press. When a panel is open, it is what somebody wants on paper.
@@ -448,7 +456,7 @@ svg, canvas, img { display: block; }
 @media print {
   *, ::before, ::after { --ground: #FFF !important; --quiet: #FFF !important; --ink: #14121F !important; --accent: #14121F !important; --floor: #FFF !important; --floor-ink: #14121F !important; --floor-accent: #14121F !important; --floor-line: #14121F !important; }
   html { font-size: 13px; }
-  .skip, .top button, .btn, .guide, .panel-head .words, body:has(> .panel[open]) > :not(.panel[open]) { display: none !important; }
+  .skip, .voice, .top button, .btn, .guide, .panel-head .words, body:has(> .panel[open]) > :not(.panel[open]) { display: none !important; }
   /* What is chosen has a solid ground on the screen. Here it has a frame. */
   .switch button[aria-pressed="true"], .choices [aria-pressed="true"], .choices [aria-current]:not([aria-current="false"]) { background: none; color: var(--ink); outline: var(--line) solid var(--ink); outline-offset: calc(-1 * var(--line)); }
   .panel[open] { position: static; height: auto; max-height: none; padding: 0; overflow: visible; animation: none; }

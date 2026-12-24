@@ -1,12 +1,13 @@
 // Drawn people as pictures: one person for a row or a tile, some in a line, a hundred on paper.
-// They are images, not markup, because our security policy lets nothing write markup into a page.
+// They are images, not markup, because our security policy lets nothing write markup into a page. None has a
+// text of its own: what it shows stands in words beside it, and a screen reader would say it twice.
 
 import { drawPerson, HATCH, icon, picture as crowd, row, SCENES, SvgPen } from "../../crowd/draw.js";
 import { el } from "../../ui/dom.js";
 
 export { SCENES };
 
-const picture = (svg, { width, height, alt = "", name = null }) => el("img", { src: `data:image/svg+xml,${encodeURIComponent(svg)}`, alt, width, height, class: name, draggable: "false" });
+const picture = (svg, { width, height, name = null }) => el("img", { src: `data:image/svg+xml,${encodeURIComponent(svg)}`, alt: "", width, height, class: name, draggable: "false" });
 
 /** The four colours of a scene as custom properties, for a part of the page that is in that world. */
 export function colours(scene) {
@@ -46,12 +47,12 @@ export function hundred({ id, scene, joint }, { counted, partly, width, height }
  * them, an outline for the others. No greys and nobody in front of anybody else, so that a poor printer
  * can't spoil it.
  */
-export function tally(counted, { partly = 0, perRow, alt = "", name = null }) {
+export function tally(counted, { partly = 0, perRow, name = null }) {
   const cell = 14, tall = 38, rows = 100 / perRow;
   const pen = new SvgPen(cell * perRow, tall * rows, { digits: 2 });
   for (let i = 0; i < 100; i++) {
     const tones = { ...SCENES.arrive, ground: "#000000", quiet: i < counted ? "#000000" : i < counted + partly ? HATCH : "#FFFFFF" };
     drawPerson(pen, { who: i, pose: "stand", x: ((i % perRow) + 0.5) * cell, y: (Math.floor(i / perRow) + 1) * tall - 1.5, size: 33, quiet: true, edge: true, colours: tones });
   }
-  return picture(pen.toString(), { width: pen.width, height: pen.height, alt, name });
+  return picture(pen.toString(), { width: pen.width, height: pen.height, name });
 }

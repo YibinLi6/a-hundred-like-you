@@ -6,7 +6,7 @@ own key never reach it.
 
 It has been tested against a stand-in for Workers AI, against a real model on our own computer
 (`dev.mjs`), and in Cloudflare's own runtime on our computer (`wrangler dev`), the limit per
-visitor included. It has not run at Cloudflare itself yet.
+visitor and the limit per day included. The limit per day has not run at Cloudflare itself yet.
 
 ## What it does
 
@@ -15,7 +15,8 @@ visitor included. It has not run at Cloudflare itself yet.
 - Answers everything else only for the origins in `ALLOWED_ORIGINS`, and calls a model only if the
   first system message contains the `MARKER` phrase.
 - Limits: 64 KB a request, 60 messages, 12 tools, 1,200 tokens of answer, 45 seconds,
-  30 model calls a minute for one visitor.
+  30 model calls a minute for one visitor, where a long request counts once for every 8 KB.
+- Keeps [a daily limit](#the-daily-limit) for all visitors together.
 - Keeps only the fields it knows.
 - Turns model reasoning off or down, and takes out what comes all the same. One gap is left: if a
   model streams its reasoning without a start tag, only the end tag gives it away, and the words
@@ -28,11 +29,11 @@ reply says so in plain words. The page can tell from the `X-Relay-Status` header
 | Status | When |
 | --- | --- |
 | `ok` | a model answered |
-| `used-up` | today's free allowance is gone (it comes back at 00:00 UTC) |
+| `used-up` | today's free allowance is gone, by our own limit or by Cloudflare's (it comes back at 00:00 UTC) |
 | `busy` | no capacity, or too slow |
 | `slow-down` | one visitor sent too much in a minute |
 | `no-answer` | the model returned nothing |
-| `unavailable` | any other model fault, such as a retired model |
+| `unavailable` | any other fault, such as a retired model, or a counter that has been silent for too long |
 
 ## What it never does
 
@@ -40,13 +41,14 @@ reply says so in plain words. The page can tell from the `X-Relay-Status` header
   something that looks like a key anywhere in it is refused. The value is not passed on,
   logged or repeated. It cannot recognise a key that was deliberately disguised, or one from
   a provider with no recognisable form.
-- **Stores and logs nothing** a visitor wrote. No analytics, no storage, no log lines.
-  Workers logs and traces are switched off in `wrangler.jsonc`. Cloudflare says it does not
-  keep Workers AI inputs or outputs or train on them, and does keep figures such as time,
-  model, size and token count. Whoever owns the Cloudflare account could watch live requests
-  with `wrangler tail`.
+- **Stores and logs nothing** a visitor wrote. No analytics, no log lines. All it keeps is one
+  number with its date: how much AI all visitors together have used today. Cloudflare can bring
+  back older values of that number for 30 days. Workers logs and traces are switched off in
+  `wrangler.jsonc`. Cloudflare says it does not keep Workers AI inputs or outputs or train on
+  them, and does keep figures such as time, model, size and token count. Whoever owns the
+  Cloudflare account could watch live requests with `wrangler tail`.
 - **Keeps no address.** The per-visitor limit counts a hash of the address, the day and a
-  secret.
+  secret. Of an IPv6 address it takes the first half, which is the same for a whole connection.
 
 ### Keys and the page
 
@@ -73,14 +75,70 @@ page must not call `enableLangChain()`: that runner asks for a key even when the
 A key typed into the message box is part of the request body. The relay refuses it, but it has
 then reached our server. The page should stop it first, with `findsKey` from `src/keys.js`.
 
+## The daily limit
+
+`DAILY_NEURONS` in `wrangler.jsonc` is the most that our free AI may use in a day, for all visitors
+together. Neurons are Cloudflare's measure for what a model call costs. An account has 10,000 a day
+for free. On the Workers Paid plan it can use more, and 1,000 of those cost $0.011. The day begins
+at 00:00 UTC.
+
+| `DAILY_NEURONS` | A day costs, when it is used up | Calls like ours |
+| --- | --- | --- |
+| 12,000 on the free plan | nothing, because Cloudflare stops at 10,000 | 900 |
+| 50,000 | $0.44 | 4,600 |
+| 100,000 | $0.99 | 9,300 |
+
+To change the limit, change the number and upload the relay again. With `0`, or with something that
+is no number, our free AI is off, and visitors read that it is used up for today. To see that
+without uploading anything, run `node worker/dev.mjs --daily-neurons 0`.
+
+**How it counts.** Cloudflare runs many copies of the relay at the same time. One counter
+(`src/counter.js`, a Durable Object) has the sum for all of them. It hears of each model call twice:
+when it begins, what it will take at a guess, and when it is over, how far off the guess was. That
+comes from the token counts of Workers AI and the prices in `src/models.js`. Workers AI sends its
+count last. When a visitor leaves, or our page has read enough, it never comes, and the guess stays.
+For calls like ours the guess is one and a half times the truth. So the limit comes a little early
+rather than late. On the free plan that means a little before Cloudflare's own.
+
+**Nobody waits for it.** The model starts at once, while the counter is told. A call waits for the
+counter's word only in the last tenth of the day's share, or when its copy of the relay is more than
+100 neurons ahead of the counter. That is so in a rush, and with any very long request.
+
+**It can go over a little.** A copy that has not heard yet that the day is used up may begin calls
+for up to 100 neurons. Usually that is one call. With a hundred such copies it is 10,000 neurons, or
+11 cents. Somebody who wants to do harm can do worse, because the guess can be made too low: with
+text that has a token in every byte instead of every fourth, long answers, and leaving before the
+end. Then a day can take up to six times the limit: $3.20 at 50,000, and $6.50 at 100,000.
+
+**If the counter fails,** the answer still comes. Each copy of the relay then goes on for 1,000
+neurons, about one cent. After that it says that our free AI is not working just now, until the
+counter answers again and hears what it has missed. But Cloudflare starts new copies all the time,
+and each has a cent of its own. So this slows a bill down and does not stop it. Behind it stands only
+Cloudflare's own limit of 300 calls a minute: about $2 an hour with calls like ours, and up to $240
+with the longest ones. Cloudflare has a spending limit for Workers and for Durable Objects, but none
+for Workers AI (December 2026). So set a budget alert before you pay for more. It only sends an
+e-mail. What stops everything at once is `DAILY_NEURONS` at 0, which needs no counter.
+
+**One visitor can use up the day for everybody.** With a script and calls like ours, 30 a minute, that
+takes half an hour at 10,000 neurons, two and a half hours at 50,000, and five hours at 100,000. With
+requests made for it, it takes 2, 9 and 18 minutes. It would go six times faster if a long request
+did not count several times, and faster still if every address of one IPv6 connection counted as a
+visitor of its own. More would help: the counter could keep 256 small sums besides the big one, let
+the hash of the address choose one, and close each at a fifth of the day. That would still name
+nobody. It is not built, because we would then keep more than one number, and because people behind
+one address, such as an office, would have to share a fifth.
+
 ## Deploy in five steps
 
-1. Make a free Cloudflare account. Stay on the Workers Free plan, so nothing can be charged.
+1. Make a free Cloudflare account. On the Workers Free plan nothing can be charged. Before you pay
+   for more, read [The daily limit](#the-daily-limit), and upload the relay again afterwards. Until
+   then it keeps the short processing time of the free plan.
 2. In `wrangler.jsonc`, put the origins of the sites that may use it in `ALLOWED_ORIGINS`, separated by
    commas: the main site, the evidence desk and the recovery desk. `tools/deploy.mjs --relay` does that.
 3. In this folder, run `npx wrangler login`.
 4. Run `npx wrangler deploy`, then `npx wrangler secret put RATE_SALT` and type any long
-   random text.
+   random text. The first `deploy` also makes the counter, over an older relay as well. From then
+   on Cloudflare refuses a relay that has no `exports` in its `wrangler.jsonc`.
 5. Put `https://<the address it printed>/v1` in the main site's manifest. Open
    `/health`, send one message from the site, and check in the dashboard that the Worker's
    logs and traces are off.
@@ -88,12 +146,13 @@ then reached our server. The page should stop it first, with `findsKey` from `sr
 For local work without an account, run the same code with a model on your own computer in
 place of Workers AI: `node worker/dev.mjs --model-url http://127.0.0.1:8300`. With the account,
 `npx wrangler dev --port 8290 --var ALLOWED_ORIGINS:http://localhost:8100` uses the real
-allowance.
+allowance, and a counter on your computer. So the relay that is online does not know of it.
 
 ## Change the model
 
 The page names the model in its network file (`llm_config.model_name`). The relay accepts the
-names listed in `MODELS`:
+names listed in `MODELS`. That is only the first of these three, because no page of ours names
+another. For the other two everything else is ready in `src/models.js`:
 
 | Name | Daily allowance gives about |
 | --- | --- |
@@ -102,15 +161,19 @@ names listed in `MODELS`:
 | `@cf/openai/gpt-oss-20b` | 120 model calls, and answers arrive in one piece |
 
 These are estimates for calls of 4,000 tokens in and 300 out, from Cloudflare's price list of
-December 2026. One visit makes several calls. To use a model that is not listed, add it to
-`MODELS` and to `src/models.js`, check that it is free on the Workers Free plan, and try tool
-calls with it. `@cf/qwen/qwen3-30b-a3b-fp8` was retired on 20 November 2026.
+December 2026. Our own calls are smaller: eight of them had about 1,070 tokens in and 35 out. That
+is 11 neurons a call, or 900 calls. One visit makes several calls. To use a model that is not
+listed, add it to `MODELS` and, with its price, to `src/models.js`, check that it is free on the
+Workers Free plan, and try tool calls with it. `@cf/qwen/qwen3-30b-a3b-fp8` was retired on
+20 November 2026.
 
 ## Limits of the free plan
 
 - The allowance is small: a few dozen visits a day at most.
-- A script can copy the origin and the marker phrase, and so use up the day's allowance. It
-  cannot cost money. The visitor limit is counted per Cloudflare location and is approximate.
+- A script can copy the origin and the marker phrase, and so use up the day's allowance. On this
+  plan it cannot cost money. The visitor limit is counted per Cloudflare location and is approximate.
+- The counter is free, too: 100,000 requests and 100,000 written rows a day. A model call needs two
+  of each. The paid plan includes a million requests a month.
 - The Worker gets 10 ms of processing time per request. Measured on our computer, an ordinary call
   takes less than 1 ms and the longest message 1 to 2. Only a request made of thousands of tiny
   fields comes near the limit, with 6 to 13 ms, and our page sends none like that.

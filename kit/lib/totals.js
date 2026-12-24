@@ -12,6 +12,22 @@ const FEWEST_CELLS = 30;
 export const withFewPeople = (totals, enough = ENOUGH) => totals.filter(({ counts }) => counts.some((people) => people > 0 && people < enough));
 
 /**
+ * The totals with a group of people who are alike in all their answers but one, and there all of them said
+ * the same. However many they are, whoever knows that somebody is one of them knows that answer, too.
+ * Groups of fewer than `enough` are left to withFewPeople, and saying nothing ("?") is no answer.
+ */
+export const withOneAnswer = (totals, enough = ENOUGH) => totals.filter(({ layout, counts }) => {
+  let apart = counts.length;
+  return [...layout.traits.map(({ bins }) => bins), layout.levels].some((bins) => {
+    apart /= bins.length; // so many cells lie between two that differ in this answer only
+    return counts.some((people, cell) => {
+      const own = Math.floor(cell / apart) % bins.length;
+      return people >= enough && bins[own] !== "?" && bins.every((_, i) => i === own || counts[cell + (i - own) * apart] === 0);
+    });
+  });
+});
+
+/**
  * Whether more than half of the answers in two editions seem to be the same ones. Then anyone can take
  * one total away from the other, and what is left is only what is new, gone or corrected.
  *

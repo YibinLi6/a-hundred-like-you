@@ -32,7 +32,7 @@ export function answer(world) {
     const [first] = await boxes(page, "#answer .stand");
     for (const part of [".switch", ".next", ".pain", ".info"]) for (const { top, bottom } of await boxes(page, `#answer ${part}`)) assert.ok(top >= 0 && bottom <= first.bottom, `${part} is not in the first look`);
     // A screen reader gets it as sentences.
-    assert.match(await page.locator("#answer > .ears").textContent(), new RegExp(`^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example-next")} more could, .+ ${value("example-last")} could not\\.$`));
+    assert.match(await textOf(page, ".voice p"), new RegExp(`^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example-next")} more could, .+ ${value("example-last")} could not\\.$`));
 
     await page.getByRole("button", { name: /^Everyone/ }).click();
     assert.deepEqual(await others(page), [`${value("knee-kneel-next")} more could, but with more difficulty.`, `${value("knee-kneel-last")} could not. Some people never try.`]);
@@ -129,35 +129,42 @@ export function answer(world) {
   test("the desks are added up before the visitor's eyes, true to the last person, and only the first time in full", async (t) => {
     const watch = (page) => page.addInitScript(() => {
       window.told = [];
+      // The pause that the page asks for after each sentence. A slow computer takes longer, and that isn't the sum's doing.
+      const { setTimeout } = window;
+      let pause = 0;
+      window.setTimeout = (work, time, ...rest) => { pause = time; return setTimeout(work, time, ...rest); };
       const look = () => {
         const sum = document.querySelector("#answer.asking .adding");
         if (!sum) return;
         const text = sum.innerText.replace(/\s+/g, " ").trim();
-        if (text && window.told.at(-1)?.text !== text) window.told.push({ text, at: performance.now() });
+        if (text && window.told.at(-1)?.text !== text) window.told.push({ text, pause, at: performance.now() });
       };
       addEventListener("DOMContentLoaded", () => new MutationObserver(look).observe(document.querySelector("#answer"), { subtree: true, childList: true, characterData: true, attributes: true }));
     });
     const number = (text) => Number(text.replaceAll(",", ""));
-    /** The people of each region and the sums below them, as they were shown, and how long all of it took. */
+    /** The people of each region and the sums below them, as they were shown, the pauses between them, and how long it took. */
     const read = async (page) => {
       const told = await page.evaluate(() => window.told.splice(0));
-      const steps = told.map(({ text }) => /^Adding up 256 hospital desks, region by region: (.+), ([\d,]+)\. ([\d,]+) people like you so far$/.exec(text)).filter(Boolean);
-      const from = told.findIndex(({ text }) => / so far$/.test(text));
-      return { told, steps: steps.map(([, region, people, sum]) => ({ region, people: number(people), sum: number(sum) })), end: told.at(-1).text, time: told.at(-1).at - told[from]?.at };
+      const steps = told.flatMap(({ text, pause, at }) => {
+        const [, region, people, sum] = /^Adding up 256 hospital desks, region by region: (.+), ([\d,]+)\. ([\d,]+) people like you so far$/.exec(text) ?? [];
+        return region ? { region, people: number(people), sum: number(sum), pause, at } : [];
+      });
+      return { steps, pauses: steps.reduce((sum, { pause }) => sum + pause, 0), end: told.at(-1).text, time: told.at(-1).at - steps[0]?.at };
     };
     const page = await openPage(t, world.sites, { ...EXAMPLE, still: false, before: watch });
     await answered(page);
-    const { steps, end, time } = await read(page);
+    const { steps, pauses, end, time } = await read(page);
     assert.equal(new Set(steps.map(({ region }) => region)).size, 9);
     steps.reduce((sum, step) => { assert.equal(sum + step.people, step.sum, step.region); return step.sum; }, 0);
     assert.equal(steps.at(-1).sum, value("example-people"));
     assert.equal(end, `One hospital alone has about ${Math.round(value("example-people") / value("desks"))} people like you. Too few. Together ${facts["example-people"].text}.`);
-    assert.ok(time <= 1500, `the sum ran for ${Math.round(time)} ms`);
+    assert.ok(pauses > 500 && pauses <= 1500, `the sum pauses for ${pauses} ms`);
+    assert.ok(time < 5000, `the sum ran for ${Math.round(time)} ms`); // nothing here moves for longer, on a slow computer either
 
     await page.locator("#answer .next button").click();
     await answered(page);
     const second = await read(page);
-    assert.ok(second.steps.length > 0 && second.time < 800, `the second sum ran for ${Math.round(second.time)} ms`);
+    assert.ok(second.steps.length > 0 && second.pauses < pauses / 2, `the second sum pauses for ${second.pauses} ms`);
     assert.ok(!/Too few/.test(second.end), second.end);
 
     const quiet = await openPage(t, world.sites, { ...EXAMPLE, before: watch });

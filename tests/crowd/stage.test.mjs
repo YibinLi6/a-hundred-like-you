@@ -192,6 +192,17 @@ test("whoever closes a gap stays in their file, however much larger the crowd be
   }
 });
 
+test("in less room people keep to their rows, unless others would make them much larger", () => {
+  const cols = (name, [w, h], files) => arrange({ name, mode: "show", front: 12, partly: 30, cols: files }, people, order, { x: 0, y: 0, w, h }, 7).cols;
+  for (const name of Object.keys(SCENES)) {
+    const tall = cols(name, [390, 248]);
+    for (const low of [181, 126]) assert.equal(cols(name, [390, low], tall), tall, `${name}: an offer of the guide leaves a phone ${low} pixels`);
+  }
+  assert.deepEqual([cols("walk", [390, 248]), cols("walk", [390, 181])], [20, 25], "without that everybody would look for a new place, and be one percent larger");
+  assert.equal(cols("kneel", [390, 700]), 10);
+  assert.notEqual(cols("kneel", [844, 200], 10), 10, "a phone that is turned on its side");
+});
+
 test("whoever arrives already stands near their later place", () => {
   for (const [w, h] of BOXES) {
     const arriving = arrange({ name: "arrive", mode: "arrive" }, people, order, { x: 0, y: 0, w, h }, 7), later = stand({ name: "hands", front: 0 }, [w, h]);

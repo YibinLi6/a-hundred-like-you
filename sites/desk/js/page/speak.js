@@ -48,9 +48,12 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
 
   // Who reads what somebody types stands above the box while they are at it.
   const box = guide.element.querySelector("textarea"), reader = el("p", { class: "reader", id: "guide-reader" }, READER);
-  const tellReader = () => { reader.hidden = agents.mode === "none"; };
+  const tellReader = () => {
+    reader.hidden = agents.mode === "none";
+    if (reader.hidden) box.removeAttribute("aria-describedby"); // a screen reader reads out hidden descriptions, too
+    else box.setAttribute("aria-describedby", reader.id);
+  };
   box.form.before(reader);
-  box.setAttribute("aria-describedby", reader.id);
   for (const news of ["change", "relay"]) agents.on(news, tellReader);
   tellReader();
 
