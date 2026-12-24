@@ -27,7 +27,7 @@ export default {
   "partial knee": "partielle/partiel/unicompartimentale | demi prothèse/genou",
   "told not to": "dit … jamais/pas/interdit | peur de … agenouiller | déconseillé",
   "before the operation": "exercice/exercices/gym/muscles/rééducation/kiné … avant | avant … exercice/exercices/gym/muscles/kiné/muscler",
-  "without the operation": "sans … opérer/opération/chirurgie | éviter … opération/chirurgie/opérer | alternative/alternatives | au lieu de | plutôt que",
+  "without the operation": "sans … opérer/opération/chirurgie | éviter … opération/chirurgie/opérer | alternative/alternatives | au lieu de | plutôt que | pas opérer | ne … opère/opérée/opéré",
   "which hospital": "choisir/choix/choisis … hôpital/clinique/où | quel/autre hôpital | liste/listes d'attente | attendre/attente … longtemps/mois/semaines/trop",
   expectations: "déçu/déçue/déçus/déception/regret*/satisfait/satisfaite/satisfaits/content/contente/contents/attentes",
   "lasting pain": "toujours/encore … mal/douleur/douleurs/douloureux | mal/douleur/douleurs … mois/ans/années après",

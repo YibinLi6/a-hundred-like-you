@@ -4,6 +4,11 @@ export default {
   training: "eserciz*/fisioterap*/fisioterapista/riabilitazione/ginnastica/allena*/lezion*/pesi/equilibrio",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "e/ed/o",
+  bare: `che/cosa/cos/quale/quali/chi/quando/come/quanto/quanta/quanti/quante/dove/perché/qualcosa/niente/tutto/altro/altri/altra/cose/modo | aiut*/funziona*/serve/servono/utile/utili/meglio/miglior*/bene/buono/fare/faccio/fa/fatto/possibile/provare/iniziare/comincio/cominciare
+    bisogna/occorre/succede/sapere/posso/può/possiamo/potrei | primi/prime/tempo/presto/prima/dopo/poi/adesso/ora/più/meno/molto/davvero/ancora/già/spesso/ci/vuole/si/è/giorno/giorni/volta/volte | gente/persone/qualcuno | studi/studio/ricerca/ricerche/prove/dimostrato | vita/quotidian*
+    | sono/c/ce/lo/la/le/mi/ne/del/lei/consigli*/raccomand*/idea/idee/questo/quello`,
+  no: "non/mai/neanche/nemmeno",
+  noAfter: "alzo/sdraio/siedo/abbasso/piego/muovo/sveglio/giro/fermo/stendo/corico/inginocchio",
   wish: "voglio/vuole/vorrei/vorrebbe/piacerebbe/spero/spera/sogno/sogna/manca/tornare/poter/potere/ancora/anche | di nuovo",
   doing: "inginocchiar*/dormire/guidare/camminare/salire/scendere/fare/piegar*/incrociare/alzar*/lavar*/prendere/avere/sentir*/essere/viaggiare/volare/nuotare/ballare/portare/mettere/mettermi/stare/togliere/togliermi",
 
@@ -12,8 +17,10 @@ export default {
   sheet: "domanda/domande per | domande da fare | cosa/che … chiedere/chiedergli/chiederle/domandare/chiedo | scriv*/prepar*/stamp* … foglio/domande/lista",
   hospital: "mio/nostro/suo ospedale",
 
+  science: "provato/dimostrato/prove/prova/studio/studi/ricerca/ricerche/sperimentazion*/scientific*",
+  without: "se non mi/si/la/lo opero/opera/operano/operassi/faccio/fa | se non faccio/fa/fare l operazione/intervento | senza operazione/intervento/operarmi/operarsi | senza l/un operazione/intervento | evitare l/un operazione/intervento | invece di operarmi/operarsi/operare | alternativa/alternative",
   evidence: `cosa/qualcosa/niente/che … aiuta/aiutano/aiutato/aiutare/funziona/funzionano/migliora | @training … serve/servono/utile/utili/pena/aiuta/aiutano/funziona/funzionano | serve/servono/aiuta/aiutano/pena/utile/utili/funziona/funzionano … @training | serve/servono davvero/veramente
-    provato/dimostrato/prove/prova/studio/studi/ricerca/ricerche/sperimentazion*/scientific* | è vero che | meglio di | cosa/cos è meglio | qual è meglio/migliore | cosa posso/può/possiamo fare per | come posso/può/potrei … meglio/migliorare/imparare/allenarmi
+    @science | @without | è vero che | meglio di | cosa/cos è meglio | qual è meglio/migliore | cosa posso/può/possiamo fare per | come posso/può/potrei … meglio/migliorare/imparare/allenarmi
     lista/liste/tempi/tempo di/d attesa | scegliere/cambiare … ospedale | altro ospedale | quanti/quante … guidano/guidare/guidavano`,
   onEvidence: "@training",
   may: `quando posso/potrò/potrà/può/potrei/devo/dovrò/mi/si/tolgono/torno/potremo/possiamo | quanto tempo/dura/ci | quanti giorni/mesi | quante settimane/notti | è/sarebbe pericoloso/sicuro/normale/permesso/vietato/consigliabile/prudente che/se/@doing
@@ -30,6 +37,9 @@ export default {
   wrong: "cosa/qualcosa/che … andare/va/vada/andato storto/male | complicazion*/complicanz* | quali/i/ci/che/tanti rischi/rischio/pericoli | è rischios*/pericolos* l/la/questa/operarsi | il peggio",
   safe: "sicuro/pericoloso/rischioso/rischio per me/lei/lui/mia/mio/uno/una | alla mia/sua età",
   safeAlone: "è sicuro/sicura/pericoloso/pericolosa | è sicuro/sicura/pericoloso/pericolosa qui | è sicura/pericolosa/rischiosa l/la/questa operazione/chirurgia | è sicuro/pericoloso/rischioso l/questo intervento | è sicuro operarsi | l/questa operazione è sicura/pericolosa/rischiosa | l/questo intervento è sicuro/pericoloso/rischioso | quanto è sicuro/sicura/pericoloso/pericolosa/rischioso/rischiosa",
+  ill: "cuore/cardiaca/cardiaco/diabete/diabetica/diabetico/pressione/ipertensione/asma/bpco/cancro/tumore/rene/reni/fegato/ictus/infarto/pacemaker/epilessia/sovrappeso/obesità/obesa/obeso/fumo/fumatore/fumatrice/demenza/parkinson/osteoporosi/anemia/angina/colesterolo",
+  doctor: `posso/può/potrei/possono operarmi/operarsi/operarla/operarlo/operare/fare … @ill | @ill … operarmi/operarsi/operare/operazione/intervento | sicura/sicuro/pericolosa/pericoloso/rischiosa/rischioso … @ill | troppo grassa/grasso/pesante/debole/fragile … per
+    smettere/sospendere/interrompere/sospendo/smetto … pastiglia/pastiglie/pillola/pillole/medicina/medicine/farmaco/farmaci/aspirina/anticoagulante/anticoagulanti/insulina | prendere/prendo … con/se … @ill/aspirina/anticoagulante/anticoagulanti`,
   behind: `solo/soltanto/appena @n | @n … non | tutto qui | gli/le/i altri/altre/restanti/rimanenti | il resto | altri/altre/restanti @n | la maggior parte/maggioranza non/… | bene o male | buono o cattivo | cattivo o buono | tanto o poco | tanti o pochi | è/sono/sembra/sembrano/mi … poco/pochi/pochissimo/pochissimi
     così/molto/troppo/davvero/proprio poco/pochi | non è/sono molto/molti/tanto/tanti | speravo/pensavo/credevo … più/meglio/di | delus*/deludente/scoraggia*/deprim*/triste/speranza/speranze | prima dell/di operazione/intervento/operarsi | di/che prima | perché così`,
   alike: `quanti anni avevano/hanno/avevo/aveva | che/quale età | mia/stessa/loro età | vecchi/anziani/giovani di me | come/simili/uguali me/a | somigliano/assomigliano | in che/cosa modo/senso | in cosa | chi sono/erano queste/quelle/questi/quelli/le/loro/i | uomini o donne | donne o uomini

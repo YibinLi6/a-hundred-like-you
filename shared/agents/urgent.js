@@ -7,7 +7,7 @@
 // the page shows the numbers to call anyway, and the guide knows them too.
 
 import { LanguageFiles } from "./language-files.js";
-import { languagesOf } from "./language.js";
+import { languageOf, languagesOf } from "./language.js";
 import en from "./urgent/en.js";
 import { Reading, sentencesIn } from "./urgent/reading.js";
 import { SIGNS } from "./urgent/signs.js";
@@ -16,11 +16,13 @@ const PHRASES = new LanguageFiles(en, (lang) => import(`./urgent/${lang}.js`), (
 const ENGLISH = { lang: "en", ...en };
 const HELPLINES = [{ name: "Samaritans", call: "116 123" }, { name: "NHS 111, mental health option", call: "111" }];
 
-async function otherLanguagesFor(text) {
-  const likely = languagesOf(text); // the likeliest first, and the notice comes in the first that fits
+/** The phrases of these languages, or of all of them when none is likely. The notice comes in the first that fits. */
+async function phrasesIn(likely, first) {
   await PHRASES.learn(likely.length ? likely : undefined);
   const known = PHRASES.codes.filter((lang) => lang !== "en");
-  return (likely.length ? likely.filter((lang) => known.includes(lang)) : known).map((lang) => ({ lang, ...PHRASES.get(lang) }));
+  return (likely.length ? likely.filter((lang) => known.includes(lang)) : known)
+    .sort((one, other) => (other === first) - (one === first))
+    .map((lang) => ({ lang, ...PHRASES.get(lang) }));
 }
 
 const isInTwo = (when) => when.includes(" "); // it may take two sentences to say
@@ -56,7 +58,8 @@ function withoutDespair(text, languages) {
 }
 
 /**
- * Looks for a sign of something urgent. With several it takes the most serious one.
+ * Looks for a sign of something urgent. With several it takes the most serious one. `language` is the code of the
+ * one that the visitor has used so far, for a message that is too short to tell.
  *
  * Resolves to null, or to
  *   id, sign  which one, and its name in English
@@ -68,16 +71,18 @@ function withoutDespair(text, languages) {
  *   also      [{ name, call }] others to talk to in that case, for a page that gives them buttons
  *   rest      the text without what they wrote about that. No AI gets those sentences
  */
-export async function urgentSign(text) {
+export async function urgentSign(text, language = "en") {
+  const theirs = languageOf(text)?.code ?? language;
   let languages = [ENGLISH];
   let found = find(text, languages);
-  if (!found) {
-    languages = [...languages, ...await otherLanguagesFor(text)];
+  // "suicidarme" begins like the English word, and its writer still gets the notice in Spanish.
+  if (!found || theirs !== "en") {
+    languages = [...await phrasesIn(found ? [theirs] : languagesOf(text), theirs), ENGLISH];
     found = find(text, languages);
   }
   if (!found) return null;
-  const { sign, language } = found;
-  const lines = [...new Set([language, ENGLISH])].map((one) => ({ lang: one.lang, text: notice(sign, one) }));
+  const { sign, language: spoken } = found;
+  const lines = [...new Set([spoken, ENGLISH])].map((one) => ({ lang: one.lang, text: notice(sign, one) }));
   return {
     id: sign.id, sign: en.names[sign.id], call: sign.call,
     lines, say: lines.map((line) => line.text).join("\n"),

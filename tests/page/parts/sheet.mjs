@@ -24,7 +24,8 @@ async function whole(page, figures) {
   }));
 }
 
-const pagesOf = (pdf) => (pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length;
+/** How many pages come out of the printer. */
+export const pagesOf = (pdf) => (pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length;
 const idsOn = (page) => page.locator("#sheet .table .asks > ul > li").evaluateAll((all) => all.map((one) => one.dataset.id));
 /** What the sheet says. In print its apostrophes are curly ones, and here they are straight. */
 const paperOf = (page) => textOf(page, "#sheet .table .paper").then((text) => text.replaceAll("’", "'"));

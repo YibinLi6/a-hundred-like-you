@@ -17,6 +17,7 @@ const PRIVACY = "The AI reads what you type and the goals on your list\\. Your a
 const hears = (goals, { joint = "knee", unasked = [] } = {}) => ({ tools, last }) => (last.role !== "tool" && tools[0] === PROPOSE ? { tool: PROPOSE, input: { joint, goals, unasked } } : null);
 
 async function tell(page, words) {
+  await page.locator("#ai[data-on]").waitFor(); // after six seconds without an AI the page answers by itself
   await page.locator("#guide-box").fill(words);
   await page.keyboard.press("Enter");
 }

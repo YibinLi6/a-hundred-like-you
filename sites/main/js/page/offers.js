@@ -4,7 +4,7 @@
 
 import { el, fill, onResize } from "../../ui/dom.js";
 import { CLERKS, giver, taker } from "../../ui/handover.js";
-import { ENGLISH, SPACE, spokenNow, t } from "../../ui/translate.js";
+import { COMMA, ENGLISH, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
 
 /** So long the first number stands on the stage before the guide offers anything, in milliseconds. */
@@ -27,7 +27,7 @@ const LOOKS = [[], ["brief"], ["brief", "briefest"]];
  * stage    the stage above the bar, where people should stay in sight
  * ask      (ids) => sends these offers. The promise settles when there is an answer, or none will come
  * write    () => opens the message box
- * read     (...line) => says it to a screen reader
+ * read     (line) => says it to a screen reader, and returns a function that takes it back
  * keepRoom () => tells the page how high the bar is now
  */
 export function offers({ agents, stage, ask, write, read, keepRoom }) {
@@ -58,7 +58,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let timer = 0;
   let drawn = [], drawnIn = null; // the ids of the offers that can be read there, and in which language. No tap sends any other
   let since = Infinity; // when they came up
-  let heard = []; // the ids of those that a screen reader was told about, once
+  let heard = "", unsay = () => {}; // those that a screen reader was told about, once in each language
 
   function draw() {
     const all = agents.offers ?? [], hidden = !(isPlace && (isGoing || (isTime && !isLater && all.length)));
@@ -77,7 +77,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
       const [name, whose] = to(site);
       // The desks read English. Whoever reads another language has to know what the words mean before they go.
       const words = language === ENGLISH ? el("q", {}, request) : [el("q", {}, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))];
-      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), words), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, ","), " ", whose));
+      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), words), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), whose));
     }));
     if (since < Infinity || element.offsetHeight) comesUp();
   }
@@ -97,12 +97,14 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   function comesUp() {
     since = performance.now();
     fit();
-    if (String(drawn) === String(heard)) return; // the visitor was somewhere else on the page for a while
-    heard = drawn;
+    const now = [drawnIn.code, ...drawn].join();
+    if (now === heard) return; // the visitor was somewhere else on the page for a while
+    heard = now;
+    unsay();
     // Whoever listens is somewhere else, too, and has to hear where they can say yes or no. A slip can have
     // words in two languages, so what is read out is made of the same elements.
     const words = [title, ...slips.querySelectorAll("blockquote")].flatMap((part) => [...part.cloneNode(true).childNodes, " "]);
-    read([words, t`The buttons for this are at the end of the page.`]);
+    unsay = read([words, t`The buttons for this are at the end of the page.`]);
   }
 
   function wear(look) {

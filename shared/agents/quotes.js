@@ -4,7 +4,7 @@
 const QUOTE_MARKS = /^['’‘‛′´`"“”„‟«»‹›″「」『』]$/u;
 const WORD_CHAR = /[\p{L}\p{N}]/u;
 // Letters that Unicode does not take apart. Many people type them without their mark.
-const PLAIN = { ß: "ss", ł: "l", ı: "i", ø: "o", đ: "d", æ: "ae", œ: "oe" };
+export const PLAIN = { ß: "ss", ł: "l", ı: "i", ø: "o", đ: "d", æ: "ae", œ: "oe" };
 const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
 
 /**
