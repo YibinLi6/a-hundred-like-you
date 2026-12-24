@@ -268,8 +268,8 @@ async function addSizes(add, catalogue, desks) {
  */
 export async function addOfficialCheck(add, file) {
   if (!(await exists(file))) return;
-  const { sites, passed, date } = await readJson(file);
-  if (passed === sites) add("sites-pass-official-check", passed, `Our agentic websites that pass the challenge's own check, vendor/conformance: every one of them, on ${date}`);
+  const { sites, passed, live, date } = await readJson(file);
+  if (passed === sites) add("sites-pass-official-check", passed, `Our agentic websites that pass the challenge's own check, vendor/conformance: every one of them${live ? ", as they are online," : ""} on ${date}`);
 }
 
 if (isStarted(import.meta)) {

@@ -7,6 +7,7 @@
 //                              hospital's desk in each region
 //   npm run check -- --all     every agentic website, with the desks of all hospitals. This takes 20
 //                              minutes or more, and writes docs/checks/official-check.json.
+//   npm run check -- --live    the websites as they are online, not a fresh copy. Also with --all.
 //
 // It needs Chrome. If yours isn't in the usual place, put its path into the variable CHROME.
 // The check asks a real model only if you give it a key for that: see "Keys" in
@@ -56,10 +57,11 @@ export class Checks {
 
   /**
    * :param home: a folder for everything the check and its Chrome write
+   * :param isLive: whether the websites are online, and not on this computer
    * :param check: the script to run
    */
-  constructor(home, { check = CHECK } = {}) {
-    Object.assign(this, { home, check });
+  constructor(home, { isLive = false, check = CHECK } = {}) {
+    Object.assign(this, { home, isLive, check });
   }
 
   /**
@@ -90,13 +92,13 @@ export class Checks {
   /** The check says itself when it couldn't finish, as on a very busy computer. Then it gets a second try. */
   async #one(url) {
     const report = await this.#report(url);
-    return tell(report.retry ? await this.#report(url) : report);
+    return tell(report.retry ? await this.#report(url) : report, this.isLive);
   }
 
   async #report(url) {
     if (this.#isStopped) return {};
     const env = { ...process.env, TMPDIR: this.home, TEMP: this.home, TMP: this.home };
-    const child = spawn(process.execPath, [this.check, url, "--local-site", "--json"], { env, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, [this.check, url, ...(this.isLive ? [] : ["--local-site"]), "--json"], { env, stdio: ["ignore", "pipe", "pipe"] });
     this.#running.add(child);
     const said = { stdout: "", stderr: "" };
     for (const stream of ["stdout", "stderr"]) child[stream].setEncoding("utf8").on("data", (text) => { said[stream] += text; });
@@ -111,10 +113,10 @@ export class Checks {
 }
 
 /** Whether a website passed without a warning, and if not, why, in the check's own words. */
-function tell({ result, summary, checks }) {
+function tell({ result, summary, checks }, isLive) {
   const bad = (list) => (list ?? []).filter(({ status }) => status === "fail" || status === "warn");
   // On this computer every address is http, which is fine here.
-  const reasons = (checks ?? []).filter(({ code }) => code !== "S2").flatMap(({ code, id, findings }) => bad(findings).map(({ message }) => `${code} ${id}: ${message}`));
+  const reasons = (checks ?? []).filter(({ code }) => isLive || code !== "S2").flatMap(({ code, id, findings }) => bad(findings).map(({ message }) => `${code} ${id}: ${message}`));
   return result === "PASS" && !reasons.length ? { passed: true, words: [] } : { passed: false, words: [summary, ...reasons] };
 }
 
@@ -145,13 +147,22 @@ function remove(folder) {
   }
 }
 
+/** Builds a fresh copy of everything, serves it, and returns its addresses. */
+async function serveCopy(out) {
+  console.log("Building a fresh copy of everything.");
+  const origins = await serveOnFreePorts(out);
+  const { problems } = await build({ origins, out });
+  if (problems.length > 0) throw new Error(`The build is not complete:\n  ${problems.join("\n  ")}`);
+  return origins;
+}
+
 async function main() {
-  const { values: { all } } = parseArgs({ options: { all: { type: "boolean", default: false } } });
+  const { values: { all, live } } = parseArgs({ options: { all: { type: "boolean", default: false }, live: { type: "boolean", default: false } } });
   needChrome();
 
   // The name is short because Chrome puts a socket below this folder. On a Mac its whole path can have 103 characters.
   const home = await mkdtemp(path.join(tmpdir(), "c-"));
-  const checks = new Checks(home);
+  const checks = new Checks(home, { isLive: live });
   for (const signal of SIGNALS) {
     process.once(signal, async () => {
       console.log("\nStopping.");
@@ -162,22 +173,17 @@ async function main() {
   }
 
   try {
-    console.log("Building a fresh copy of everything.");
-    const out = path.join(home, "sites");
-    const origins = await serveOnFreePorts(out);
-    const { problems } = await build({ origins, out });
-    if (problems.length > 0) throw new Error(`The build is not complete:\n  ${problems.join("\n  ")}`);
-
+    const origins = live ? originsOf("prod") : await serveCopy(path.join(home, "sites"));
     const desks = await readJson(inRoot("data", "desks.json"));
     const sites = sitesToCheck(origins, desks, all);
     const which = all ? "the main site, both partner desks and the desks of all hospitals" : "the main site, both partner desks, and one hospital's desk in each region";
     console.log(`\nChecking ${sites.length} agentic websites, ${AT_ONCE} at a time: ${which}.\n`);
     const passed = await checks.run(sites);
     console.log(`\n${passed} of ${sites.length} agentic websites pass.`);
-    if (!all) console.log(`That was one at each of our ${sites.length} web addresses. "npm run check -- --all" checks all ${sitesToCheck(origins, desks, true).length}.`);
+    if (!all) console.log(`That was one at each of our ${sites.length} web addresses. "npm run check -- ${live ? "--live " : ""}--all" checks all ${sitesToCheck(origins, desks, true).length}.`);
     if (all) {
       const commit = (await readFile(inRoot("vendor", "COMMIT"), "utf8")).trim();
-      await writeJson(inRoot("docs", "checks", "official-check.json"), { sites: sites.length, passed, date: new Date().toISOString().slice(0, 10), commit });
+      await writeJson(inRoot("docs", "checks", "official-check.json"), { sites: sites.length, passed, live, date: new Date().toISOString().slice(0, 10), commit });
     }
     return passed === sites.length;
   } finally {
