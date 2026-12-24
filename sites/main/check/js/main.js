@@ -110,7 +110,7 @@ start("#tap [data-status]", async () => {
   const [count, partners] = await Promise.all([counting, partnering, example]);
   taps = new Taps(find("#tap"), { count, partners, leaving });
   await taps.open();
-}, "#tap :is(.you, .floor)");
+}, "#tap :is(.press, .you, .floor)");
 
 start("[data-no-results]", async () => {
   await reading(find("[data-reading]")).catch((cause) => {
