@@ -300,9 +300,11 @@ strikes claims without a source: that a sign is dangerous or harmless, that a ho
 one operation is better than another, what became of some patient, what "studies show", and what a hospital,
 the NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if the
 text names a card for it, or if the visitor wrote it and the text gives it back as theirs. A number or a time in
-a sentence that names a card has to be on that card, whoever else has said it. Whether the card also says the
-rest, such as that something is dangerous, the guard doesn't check. Advice about the operation and promises are
-not struck: the page says a sentence of its own instead (`shared/guard/advice.js`).
+a sentence that names a card has to be on that card. One that only the visitor has named may stand there as what
+they said, want or asked, or as too early. And it goes wherever something is said to be fine, safe, allowed, enough
+or possible then, with a card or without (`shared/guard/their-figure.js`). Whether the card also says the rest, such
+as that something is dangerous, the guard doesn't check. Advice about the operation and promises are not struck: the
+page says a sentence of its own instead (`shared/guard/advice.js`).
 
 Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads there
 is the desk's text, not a retelling. All model text is set as text, never as HTML.
@@ -515,7 +517,7 @@ await agents.start();              // manifest, network, page actions, hooks
 agents.mode                        // "free" (our allowance) | "own" (the visitor's key) | "none"
 await agents.aboutTheAi("es")      // who pays for the AI, which one it is, what this visit has taken: counted from the log
 await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts come from the guard
-agents.stop()
+agents.stop()                      // ends the message that is under way: nobody else is asked, and nothing more of it is said
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
 agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn)
 agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"

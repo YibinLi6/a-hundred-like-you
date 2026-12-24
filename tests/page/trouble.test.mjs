@@ -1,6 +1,5 @@
 // What can go wrong on somebody's own computer: their network, their browser, their blockers, their hands, their
-// clock. A test marked `todo` fails today, and its comment says what a person would notice. review/trouble.md has the
-// whole list, with what to change and where.
+// clock. A test marked `todo` fails today, and its comment says what a person would notice.
 
 import { after, before, describe } from "node:test";
 import { NEEDS_DATA } from "../needs.mjs";

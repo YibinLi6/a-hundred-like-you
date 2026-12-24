@@ -33,6 +33,15 @@
 //   not      these do so only within their own clause: "don't dither, have it done" is advice. A clause
 //            ends at a comma or at one of the words of turn, unless it goes on with one of that
 //   quiet    what only looks like one of these
+//
+// The last four are for a figure that only the visitor has named. "Driving is fine after 9 days" would make a fact of
+// it. In them, 9t9 stands for that figure:
+//
+//   fine     what says that something is fine, safe, allowed, enough or possible, or that nobody has to wait longer
+//   one      being able to, for anybody: "one can"
+//   doubt    what takes that back: "too early", "not 9 days", "ask what is allowed". Or the time is another one: "the
+//            9 days before"
+//   wish     what they want, plan or ask: "you'd like to drive after 9 days"
 
 import { LanguageFiles } from "../agents/language-files.js";
 import english from "./promises/en.js";

@@ -61,7 +61,7 @@ for (const joint of ["knee", "hip"]) {
     const fitting = await linesFor(`What should somebody do before and after a new ${joint}, month by month?`);
     assert.deepEqual(fitting.filter((line) => line.for !== "everybody").map(nameOf), []);
     const first = fitting.filter(({ last }) => !last).map(({ ref }) => ref);
-    assert.deepEqual(first, [...(joint === "hip" ? ["H16"] : []), "H09", "H10", "H03", "H17", "H22"]);
+    assert.deepEqual(first, [...(joint === "hip" ? ["H16"] : []), "H09", "H10", "H17", "H22", "H03"]);
   });
 }
 
@@ -72,13 +72,13 @@ test("what is for the other joint stays away", async () => {
   assert.deepEqual([knee, hip].map((some) => some.some((line) => line.do.en === pillow)), [true, false]);
 });
 
-test("a page has ten lines at most, and three for one time. What somebody told comes first", async () => {
+test("a page has ten lines at most, and three for one time. The check-up stays, and then comes what somebody told", async () => {
   const fitting = await linesFor("What should somebody do before and after a new knee? They live alone, have to use stairs, can't take some painkillers, have to drive and have to go back to work. They want to kneel, to sleep at night, to walk further, to wash and to do the shopping.");
   const kept = thatFit(fitting);
   assert.ok(fitting.length > MOST);
   assert.equal(kept.length, MOST);
   for (const when of WHEN) assert.ok(kept.filter((line) => line.when === when).length <= AT_ONE_TIME, when);
-  assert.deepEqual(kept.filter((line) => line.for === "everybody").map(nameOf), []);
+  assert.deepEqual(kept.filter((line) => line.for === "everybody").map(nameOf), ["H22, weeks 6 to 12: Go to your check-up. Tell them if pain stays."]);
   assert.deepEqual(thatFit(fitting, { most: 3 }).map(nameOf), kept.slice(0, 3).map(nameOf), "the most important ones stay");
 });
 
