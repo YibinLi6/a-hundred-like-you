@@ -120,8 +120,7 @@ export function heard(page) {
 
   function askJoint() {
     hasNext = false;
-    forWhom.draw();
-    if (!page.whose && !page.forMe) forWhom.element.hidden = true; // one question after the other, unless the page speaks of somebody already
+    forWhom.draw(Boolean(page.whose) || page.forMe); // one question after the other, unless the page speaks of somebody already
     fill(title, t`Is it a knee or a hip?`);
     fill(under);
     fill(bands);

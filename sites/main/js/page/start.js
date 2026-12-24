@@ -253,12 +253,16 @@ export async function start({ stage, arrive, base, hospital = null }) {
     memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, forThem: page.forThem, fridge: page.fridge });
   }
 
+  /** What reads the visitor's own words comes while they write them, and not with the first screen. */
+  const learn = () => learnEnglish(visit.finder).then(() => practise(visit.finder));
+
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
   const isUnread = saved && history.state?.place?.view === "listening";
 
   try {
     if (isUnread) saved.agents.transcript.splice(Math.max(0, saved.agents.transcript.findLastIndex(({ who }) => who === "visitor")));
     if (saved) visit.restore(saved.visit); // cards and the hospital come when their desks answer
+    if (visit.text) await learn(); // before anything is drawn, because what they wrote says whose knee it is
     page.voice = openVoice(page, { base, saved: saved?.agents });
   } catch (error) {
     // A visit that an older version of this page kept may be unreadable. Then the visitor starts again.
@@ -267,11 +271,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
-  // What reads their own words comes while they write them, and not with the first screen. What they wrote before a
-  // reload has to be read before anything is drawn, because that says whose knee it is.
-  const learn = () => learnEnglish(visit.finder).then(() => practise(visit.finder));
-  if (visit.text) await learn();
-  else if (document.getElementById("say").value) learn(); // they began before the page was whole
+  if (document.getElementById("say").value) learn(); // they began before the page was whole
   else document.addEventListener("input", learn, { once: true });
   const [toGuide, toHow] = ["guide-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
