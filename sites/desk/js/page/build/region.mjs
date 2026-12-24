@@ -54,7 +54,7 @@ function withoutOne({ name, desks }, sum) {
   return html`<div class="without">
       <div>
         <h3 class="t-sub">With one desk missing, the noise stays.</h3>
-        <p>The noise only goes away when all ${desks.length} desks are in. With one missing, nobody can read the sum of ${region}, and neither can we.</p>
+        <p>The noise only goes away when all ${desks.length} desks are in. With one missing, nobody can read the sum of ${region} from the others.</p>
         <p>A visitor still gets an answer. It is counted from the other eight regions, and it says that ${region} is left out.</p>
       </div>
       <div class="sums">${[[sum, `All ${desks.length} added up: small numbers`], [missing, "One missing: still noise"]].map(([numbers, caption]) => html`
