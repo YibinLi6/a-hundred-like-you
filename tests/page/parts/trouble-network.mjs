@@ -25,6 +25,18 @@ export function troubleNetwork(world) {
     }
   });
 
+  // The line goes in the first half second. The words of the page are there, but none of its looks and no script. It is a
+  // white page with small print and dead buttons, and nothing says that it should look different.
+  test("whoever gets the page without its looks reads how to go on", async (t) => {
+    const page = await openPage(t, world.sites, { before: (page) => page.route(/\.(?:css|js)$/, (route) => route.abort()), whole: false, expected: FAILED });
+    const line = page.getByText("If this page looks bare, some of its parts did not come.");
+    assert.ok(await line.isVisible());
+    await page.unrouteAll();
+    await line.getByRole("link", { name: "Load it again" }).click();
+    await ready(page);
+    assert.equal(await page.getByText("If this page looks bare").isVisible(), false, "with the looks there it says nothing");
+  });
+
   // Somebody's Wi-Fi blinks for a second while the page loads. Every message was answered with "No AI is set up" from
   // then on, and nothing but a reload brought the AI back.
   for (const [what, file] of [["the list of the guide's agents", "agent-manifest.json"], ["one of the guide's scripts", "runtime/engine.js"]]) {
@@ -37,6 +49,20 @@ export function troubleNetwork(world) {
       assert.equal(await textOf(page, "#ai"), "AI guide: on");
     });
   }
+
+  // The page has come, they write, and the line is gone in the moment when their words go. Whoever were told to load the
+  // page again would have to write it all again.
+  test("words that are sent while the line is gone can go again with one tap", async (t) => {
+    const page = await openPage(t, world.sites, { expected: FAILED });
+    await page.context().route("**/guard/**", (route) => route.abort());
+    await page.locator("#say").fill(KNEEL);
+    await page.locator("#say").press("Enter");
+    await page.locator("#guide").getByText("The page could not load all of its own files.").waitFor();
+    await page.context().unrouteAll();
+    await page.locator("#guide .caption").getByRole("button", { name: "Try again" }).click({ timeout: 3000 });
+    await scene(page, "heard");
+    assert.match(await caption(page), /^I heard “kneel in my garden again”\./);
+  });
 
   // They have written two lines, slowly, and one part of the page did not come. "Load it again" gives them an empty box.
   test("whoever loads a page again that did not come as a whole finds their words in the box", async (t) => {

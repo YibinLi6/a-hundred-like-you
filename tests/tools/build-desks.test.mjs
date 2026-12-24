@@ -90,5 +90,5 @@ test("a step of the kit can touch only what it is given", async () => {
   const asNorth = (secret) => runKit(["publish", "--private", at("desks", secret, "desk.private.json"), "--roster", at("region/roster.json"), "--catalogue", at("catalogue.json"), "--answers", `eye=${at("desks/north/eye.csv")}`, "--site", at("elsewhere")],
     { reads: [at("region/roster.json"), at("catalogue.json")], writes: [at("desks/north")] });
   await assert.rejects(asNorth("south"), /The private key file can't be read \(ERR_ACCESS_DENIED\)/);
-  await assert.rejects(asNorth("north"), /Nothing is published yet/); // its own files are open to it, but nobody has compared the list
+  await assert.rejects(asNorth("north"), /^Error: The kit's "publish" failed: You have published just these answers already/); // its own files are open to it, and in them the note of what it published
 });

@@ -44,12 +44,14 @@ export async function lookAtTotals(read, earlier, enough) {
   if (region.noise > 0) return { again: null, about: aboutNoise(region.noise, totals.map(({ question }) => question)) };
   const same = earlier.filter((other) => other.region.noise === 0 && areMostlyTheSame(other.totals, totals));
   const few = withFewPeople(totals, enough), alike = withOneAnswer(totals, enough);
-  const named = (some) => listed(some.map(({ question }) => `"${question.id}"`));
+  const isOne = totals.length === 1;
+  const inTotals = (some) => (isOne ? "In the total" : `In ${some.length} of ${totals.length} totals`);
+  const named = (some) => (isOne ? "" : `: ${listed(some.map(({ question }) => `"${question.id}"`))}`);
   const notes = [
-    ...(few.length === 0 ? [] : [`In ${few.length} of ${totals.length} totals, some combinations of answers were given by only ${enough === 2 ? "1 person" : `1 to ${enough - 1} people`}: ${named(few)}.
+    ...(few.length === 0 ? [] : [`${inTotals(few)}, some combinations of answers were given by only ${enough === 2 ? "1 person" : `1 to ${enough - 1} people`}${named(few)}.
 Somebody who knows such a person well could find the rest of their answers there. Fewer traits, more
 desks or noise make that rarer.`]),
-    ...(alike.length === 0 ? [] : [`In ${alike.length} of ${totals.length} totals, everybody in some groups of ${enough} people or more gave the same answer: ${named(alike)}.
+    ...(alike.length === 0 ? [] : [`${inTotals(alike)}, everybody in some groups of ${enough} people or more gave the same answer${named(alike)}.
 Whoever knows that somebody belongs to such a group, by their other answers, knows this one as well. It
 does not help that the group is large. Fewer traits, more desks or noise make it rarer.`]),
   ];

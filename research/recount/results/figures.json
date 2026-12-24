@@ -1,0 +1,1119 @@
+{
+ "figures": [
+  {
+   "what": "Operations counted",
+   "where": "every page, README",
+   "says": "121,124",
+   "counted": "121,124",
+   "same": true,
+   "how": "rows with Revision Flag 0, six files"
+  },
+  {
+   "what": "of them knees",
+   "where": "README, PRODUCT",
+   "says": "65,271",
+   "counted": "65,271",
+   "same": true,
+   "how": "the same, knee files"
+  },
+  {
+   "what": "of them hips",
+   "where": "README, PRODUCT",
+   "says": "55,853",
+   "counted": "55,853",
+   "same": true,
+   "how": "the same, hip files"
+  },
+  {
+   "what": "Hospitals",
+   "where": "every page, README",
+   "says": "256",
+   "counted": "256",
+   "same": true,
+   "how": "different provider codes in these rows"
+  },
+  {
+   "what": "Of 100 who had a first operation, how many are in the files",
+   "where": "home page, README, answer, /check/",
+   "says": "24 of 100",
+   "counted": "24 of 100",
+   "same": true,
+   "how": "the count above over NHS England's own number of first operations",
+   "before rounding": "121,124 of 514,663 = 23.53"
+  },
+  {
+   "what": "People whose age and sex are blanked out",
+   "where": "home page, README",
+   "says": "16,021",
+   "counted": "16,021",
+   "same": true,
+   "how": "rows with * for the age band, always together with * for the sex"
+  },
+  {
+   "what": "Blanked out at hospitals with fewer than 30 people",
+   "where": "home page",
+   "says": "100 of 100",
+   "counted": "100 of 100",
+   "same": true,
+   "how": "both joints together",
+   "before rounding": "143 of 143 = 100.00"
+  },
+  {
+   "what": "Blanked out at hospitals with 100 to 299 people",
+   "where": "home page",
+   "says": "34 of 100",
+   "counted": "34 of 100",
+   "same": true,
+   "how": "both joints together",
+   "before rounding": "5,189 of 15,094 = 34.38"
+  },
+  {
+   "what": "Blanked out at hospitals with 1,000 people or more",
+   "where": "home page",
+   "says": "4 of 100",
+   "counted": "4 of 100",
+   "same": true,
+   "how": "both joints together",
+   "before rounding": "1,565 of 42,421 = 3.69"
+  },
+  {
+   "what": "Women with a disability who could not kneel before, and answered after",
+   "where": "README picture, answer, /check/",
+   "says": "10,068",
+   "counted": "10,068",
+   "same": true,
+   "how": "knee, kneeling before 0, disability 1, sex 2, any answer after"
+  },
+  {
+   "what": "Of 100 of them, could kneel with little or no difficulty",
+   "where": "README picture, answer, /check/",
+   "says": "12 of 100",
+   "counted": "12 of 100",
+   "same": true,
+   "how": "answer 3 or 4",
+   "before rounding": "1,258 of 10,068 = 12.495"
+  },
+  {
+   "what": "30 more could, but with more difficulty",
+   "where": "README picture, answer, /check/",
+   "says": "30 of 100",
+   "counted": "30 of 100",
+   "same": true,
+   "how": "answer 1 or 2",
+   "before rounding": "3,001 of 10,068 = 29.81"
+  },
+  {
+   "what": "58 could not",
+   "where": "README picture, answer, /check/",
+   "says": "58 of 100",
+   "counted": "58 of 100",
+   "same": true,
+   "how": "answer 0",
+   "before rounding": "5,809 of 10,068 = 57.70"
+  },
+  {
+   "what": "Give or take",
+   "where": "answer, PRODUCT",
+   "says": "10 to 15",
+   "counted": "10 to 15",
+   "same": true,
+   "how": "95% range of Wilson, one and a half points wider on each side, the lower end rounded down and the upper end up. Until 24 December the page said 11 to 14, which is the range without the one and a half",
+   "before rounding": "11.86 to 13.16, then 10.36 to 14.66"
+  },
+  {
+   "what": "Everyone: knee-kneel",
+   "where": "answer, /check/, desks",
+   "says": "30 of 100",
+   "counted": "30 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "19,152 of 64,676 = 29.61"
+  },
+  {
+   "what": "Everyone: knee-pain",
+   "where": "answer, /check/, desks",
+   "says": "59 of 100",
+   "counted": "59 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "38,483 of 64,703 = 59.48"
+  },
+  {
+   "what": "Everyone: knee-night",
+   "where": "answer, /check/, desks",
+   "says": "62 of 100",
+   "counted": "62 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "40,420 of 64,727 = 62.45"
+  },
+  {
+   "what": "Everyone: knee-wash",
+   "where": "answer, /check/, desks",
+   "says": "89 of 100",
+   "counted": "89 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "57,428 of 64,694 = 88.77"
+  },
+  {
+   "what": "Everyone: knee-transport",
+   "where": "answer, /check/, desks",
+   "says": "74 of 100",
+   "counted": "74 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "47,572 of 64,682 = 73.55"
+  },
+  {
+   "what": "Everyone: knee-walk",
+   "where": "answer, /check/, desks",
+   "says": "83 of 100",
+   "counted": "83 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "53,773 of 64,632 = 83.20"
+  },
+  {
+   "what": "Everyone: knee-stand",
+   "where": "answer, /check/, desks",
+   "says": "79 of 100",
+   "counted": "79 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "51,172 of 64,682 = 79.11"
+  },
+  {
+   "what": "Everyone: knee-limp",
+   "where": "answer, /check/, desks",
+   "says": "82 of 100",
+   "counted": "82 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "53,035 of 64,668 = 82.01"
+  },
+  {
+   "what": "Everyone: knee-work",
+   "where": "answer, /check/, desks",
+   "says": "75 of 100",
+   "counted": "75 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "48,455 of 64,683 = 74.91"
+  },
+  {
+   "what": "Everyone: knee-giveway",
+   "where": "answer, /check/, desks",
+   "says": "90 of 100",
+   "counted": "90 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "54,710 of 60,496 = 90.44"
+  },
+  {
+   "what": "Everyone: knee-shop",
+   "where": "answer, /check/, desks",
+   "says": "78 of 100",
+   "counted": "78 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "50,619 of 64,704 = 78.23"
+  },
+  {
+   "what": "Everyone: knee-stairs",
+   "where": "answer, /check/, desks",
+   "says": "73 of 100",
+   "counted": "73 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "47,474 of 64,690 = 73.39"
+  },
+  {
+   "what": "Everyone: hip-pain",
+   "where": "answer, /check/, desks",
+   "says": "73 of 100",
+   "counted": "73 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "40,718 of 55,578 = 73.26"
+  },
+  {
+   "what": "Everyone: hip-sudden",
+   "where": "answer, /check/, desks",
+   "says": "85 of 100",
+   "counted": "85 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "43,750 of 51,233 = 85.39"
+  },
+  {
+   "what": "Everyone: hip-night",
+   "where": "answer, /check/, desks",
+   "says": "77 of 100",
+   "counted": "77 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "39,385 of 51,233 = 76.87"
+  },
+  {
+   "what": "Everyone: hip-wash",
+   "where": "answer, /check/, desks",
+   "says": "89 of 100",
+   "counted": "89 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "49,514 of 55,576 = 89.09"
+  },
+  {
+   "what": "Everyone: hip-transport",
+   "where": "answer, /check/, desks",
+   "says": "83 of 100",
+   "counted": "83 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "46,070 of 55,372 = 83.20"
+  },
+  {
+   "what": "Everyone: hip-walk",
+   "where": "answer, /check/, desks",
+   "says": "86 of 100",
+   "counted": "86 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "47,321 of 55,304 = 85.57"
+  },
+  {
+   "what": "Everyone: hip-stand",
+   "where": "answer, /check/, desks",
+   "says": "88 of 100",
+   "counted": "88 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "45,166 of 51,200 = 88.21"
+  },
+  {
+   "what": "Everyone: hip-limp",
+   "where": "answer, /check/, desks",
+   "says": "84 of 100",
+   "counted": "84 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "42,804 of 51,180 = 83.63"
+  },
+  {
+   "what": "Everyone: hip-work",
+   "where": "answer, /check/, desks",
+   "says": "85 of 100",
+   "counted": "85 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "43,247 of 51,178 = 84.503"
+  },
+  {
+   "what": "Everyone: hip-socks",
+   "where": "answer, /check/, desks",
+   "says": "73 of 100",
+   "counted": "73 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "40,616 of 55,383 = 73.34"
+  },
+  {
+   "what": "Everyone: hip-shop",
+   "where": "answer, /check/, desks",
+   "says": "79 of 100",
+   "counted": "79 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "43,959 of 55,358 = 79.41"
+  },
+  {
+   "what": "Everyone: hip-stairs",
+   "where": "answer, /check/, desks",
+   "says": "80 of 100",
+   "counted": "80 of 100",
+   "same": true,
+   "how": "all first operations with an answer after, answer 3 or 4",
+   "before rounding": "44,429 of 55,346 = 80.27"
+  },
+  {
+   "what": "Everyone, year by year: of 100, how many could kneel",
+   "where": "How sure is this?",
+   "says": "31, 30, 28",
+   "counted": "31, 30, 28",
+   "same": true,
+   "how": "the same, one year's file at a time",
+   "before rounding": "30.81, 29.71, 28.43"
+  },
+  {
+   "what": "Everyone, year by year: of 100, how many had little or no knee pain",
+   "where": "How sure is this?",
+   "says": "61, 59, 58",
+   "counted": "61, 59, 58",
+   "same": true,
+   "how": "the same, one year's file at a time",
+   "before rounding": "61.30, 59.15, 58.02"
+  },
+  {
+   "what": "Everyone: 41 more could kneel, but with more difficulty",
+   "where": "home page, answer",
+   "says": "41 of 100",
+   "counted": "41 of 100",
+   "same": true,
+   "how": "answer 1 or 2",
+   "before rounding": "26,793 of 64,676 = 41.43"
+  },
+  {
+   "what": "Everyone: 29 could not kneel",
+   "where": "home page, answer",
+   "says": "29 of 100",
+   "counted": "29 of 100",
+   "same": true,
+   "how": "answer 0",
+   "before rounding": "18,731 of 64,676 = 28.96"
+  },
+  {
+   "what": "Less knee pain than before, the same, more",
+   "where": "every answer, README",
+   "says": "88 / 10 / 2",
+   "counted": "88 / 10 / 2",
+   "same": true,
+   "how": "the pain question before and after, both answered",
+   "before rounding": "88.38 / 10.03 / 1.59 of 64,644"
+  },
+  {
+   "what": "Less hip pain than before, the same, more",
+   "where": "every answer, README",
+   "says": "89 / 9 / 2",
+   "counted": "89 / 9 / 2",
+   "same": true,
+   "how": "the pain question before and after, both answered",
+   "before rounding": "89.44 / 8.63 / 1.93 of 55,536"
+  },
+  {
+   "what": "People who could kneel before the operation",
+   "where": "research/README",
+   "says": "2,325",
+   "counted": "2,325",
+   "same": true,
+   "how": "answer 3 or 4 before, any answer after"
+  },
+  {
+   "what": "Of 100 of them, could not afterwards, or not as easily",
+   "where": "research/README",
+   "says": "35 of 100",
+   "counted": "40 of 100",
+   "same": false,
+   "how": "a lower answer after than before, which is what the sentence says. 35 is right for 'could no longer do it with little or no difficulty'",
+   "before rounding": "924 of 2,325 = 39.74"
+  },
+  {
+   "what": "Everyone: knee-better",
+   "where": "answer, desks",
+   "says": "74 of 100",
+   "counted": "74 of 100",
+   "same": true,
+   "how": "all first operations with an answer",
+   "before rounding": "39,307 of 53,189 = 73.90"
+  },
+  {
+   "what": "Everyone: hip-better",
+   "where": "answer, desks",
+   "says": "86 of 100",
+   "counted": "86 of 100",
+   "same": true,
+   "how": "all first operations with an answer",
+   "before rounding": "39,623 of 45,947 = 86.24"
+  },
+  {
+   "what": "Everyone: knee-result",
+   "where": "answer, desks",
+   "says": "87 of 100",
+   "counted": "87 of 100",
+   "same": true,
+   "how": "all first operations with an answer",
+   "before rounding": "55,614 of 64,268 = 86.53"
+  },
+  {
+   "what": "Everyone: hip-result",
+   "where": "answer, desks",
+   "says": "93 of 100",
+   "counted": "93 of 100",
+   "same": true,
+   "how": "all first operations with an answer",
+   "before rounding": "51,124 of 54,954 = 93.03"
+  },
+  {
+   "what": "Everyone: knee-again",
+   "where": "answer, desks",
+   "says": "3 of 100",
+   "counted": "3 of 100",
+   "same": true,
+   "how": "all first operations with an answer",
+   "before rounding": "1,829 of 64,291 = 2.84"
+  },
+  {
+   "what": "Everyone: hip-again",
+   "where": "answer, desks",
+   "says": "2 of 100",
+   "counted": "2 of 100",
+   "same": true,
+   "how": "all first operations with an answer",
+   "before rounding": "1,018 of 54,981 = 1.85"
+  },
+  {
+   "what": "Everyone: knee-readmitted",
+   "where": "answer, desks",
+   "says": "7 of 100",
+   "counted": "7 of 100",
+   "same": true,
+   "how": "all first operations with an answer",
+   "before rounding": "4,539 of 64,257 = 7.06"
+  },
+  {
+   "what": "Everyone: hip-readmitted",
+   "where": "answer, desks",
+   "says": "6 of 100",
+   "counted": "6 of 100",
+   "same": true,
+   "how": "all first operations with an answer",
+   "before rounding": "3,111 of 54,942 = 5.66"
+  },
+  {
+   "what": "Everyone: knee-wound",
+   "where": "answer, desks",
+   "says": "12 of 100",
+   "counted": "12 of 100",
+   "same": true,
+   "how": "all first operations with an answer",
+   "before rounding": "6,182 of 51,367 = 12.03"
+  },
+  {
+   "what": "Everyone: hip-wound",
+   "where": "answer, desks",
+   "says": "8 of 100",
+   "counted": "8 of 100",
+   "same": true,
+   "how": "all first operations with an answer",
+   "before rounding": "3,734 of 44,936 = 8.31"
+  },
+  {
+   "what": "People like them at their own hospital, typical patient",
+   "where": "home page, README",
+   "says": "28",
+   "counted": "28",
+   "same": true,
+   "how": "median over all patients and the 12 goals of their joint"
+  },
+  {
+   "what": "People like them in all of England, typical patient",
+   "where": "home page, README",
+   "says": "about 4,600",
+   "counted": "about 4,600",
+   "same": true,
+   "how": "the same",
+   "before rounding": "4,632"
+  },
+  {
+   "what": "Of 100 people, how many find 100 others like them at their own hospital",
+   "where": "/check/",
+   "says": "13 of 100",
+   "counted": "13 of 100",
+   "same": true,
+   "how": "the same, 100 or more",
+   "before rounding": "12.7"
+  }
+ ],
+ "everyone": {
+  "knee-kneel": {
+   "people": 64676,
+   "can": 19152,
+   "of 100": 29.61,
+   "answers": [
+    18731,
+    11294,
+    15499,
+    13831,
+    5321
+   ]
+  },
+  "knee-pain": {
+   "people": 64703,
+   "can": 38483,
+   "of 100": 59.48,
+   "answers": [
+    2182,
+    10503,
+    13535,
+    20625,
+    17858
+   ]
+  },
+  "knee-night": {
+   "people": 64727,
+   "can": 40420,
+   "of 100": 62.45,
+   "answers": [
+    3977,
+    5454,
+    14876,
+    11117,
+    29303
+   ]
+  },
+  "knee-wash": {
+   "people": 64694,
+   "can": 57428,
+   "of 100": 88.77,
+   "answers": [
+    107,
+    1066,
+    6093,
+    11724,
+    45704
+   ]
+  },
+  "knee-transport": {
+   "people": 64682,
+   "can": 47572,
+   "of 100": 73.55,
+   "answers": [
+    124,
+    2642,
+    14344,
+    21410,
+    26162
+   ]
+  },
+  "knee-walk": {
+   "people": 64632,
+   "can": 53773,
+   "of 100": 83.2,
+   "answers": [
+    1657,
+    2305,
+    6897,
+    13616,
+    40157
+   ]
+  },
+  "knee-stand": {
+   "people": 64682,
+   "can": 51172,
+   "of 100": 79.11,
+   "answers": [
+    207,
+    3140,
+    10163,
+    24072,
+    27100
+   ]
+  },
+  "knee-limp": {
+   "people": 64668,
+   "can": 53035,
+   "of 100": 82.01,
+   "answers": [
+    2747,
+    4257,
+    4629,
+    22299,
+    30736
+   ]
+  },
+  "knee-work": {
+   "people": 64683,
+   "can": 48455,
+   "of 100": 74.91,
+   "answers": [
+    1165,
+    3929,
+    11134,
+    21308,
+    27147
+   ]
+  },
+  "knee-giveway": {
+   "people": 60496,
+   "can": 54710,
+   "of 100": 90.44,
+   "answers": [
+    715,
+    1854,
+    3217,
+    13854,
+    40856
+   ]
+  },
+  "knee-shop": {
+   "people": 64704,
+   "can": 50619,
+   "of 100": 78.23,
+   "answers": [
+    3822,
+    2698,
+    7565,
+    12524,
+    38095
+   ]
+  },
+  "knee-stairs": {
+   "people": 64690,
+   "can": 47474,
+   "of 100": 73.39,
+   "answers": [
+    1331,
+    3911,
+    11974,
+    19382,
+    28092
+   ]
+  },
+  "hip-pain": {
+   "people": 55578,
+   "can": 40718,
+   "of 100": 73.26,
+   "answers": [
+    3141,
+    5215,
+    6504,
+    13923,
+    26795
+   ]
+  },
+  "hip-sudden": {
+   "people": 51233,
+   "can": 43750,
+   "of 100": 85.39,
+   "answers": [
+    844,
+    1313,
+    5326,
+    5577,
+    38173
+   ]
+  },
+  "hip-night": {
+   "people": 51233,
+   "can": 39385,
+   "of 100": 76.87,
+   "answers": [
+    1544,
+    2444,
+    7860,
+    7518,
+    31867
+   ]
+  },
+  "hip-wash": {
+   "people": 55576,
+   "can": 49514,
+   "of 100": 89.09,
+   "answers": [
+    173,
+    903,
+    4986,
+    10778,
+    38736
+   ]
+  },
+  "hip-transport": {
+   "people": 55372,
+   "can": 46070,
+   "of 100": 83.2,
+   "answers": [
+    124,
+    1332,
+    7846,
+    15601,
+    30469
+   ]
+  },
+  "hip-walk": {
+   "people": 55304,
+   "can": 47321,
+   "of 100": 85.57,
+   "answers": [
+    1190,
+    2296,
+    4497,
+    9347,
+    37974
+   ]
+  },
+  "hip-stand": {
+   "people": 51200,
+   "can": 45166,
+   "of 100": 88.21,
+   "answers": [
+    110,
+    1314,
+    4610,
+    13656,
+    31510
+   ]
+  },
+  "hip-limp": {
+   "people": 51180,
+   "can": 42804,
+   "of 100": 83.63,
+   "answers": [
+    2586,
+    2963,
+    2827,
+    14919,
+    27885
+   ]
+  },
+  "hip-work": {
+   "people": 51178,
+   "can": 43247,
+   "of 100": 84.5,
+   "answers": [
+    718,
+    1993,
+    5220,
+    13010,
+    30237
+   ]
+  },
+  "hip-socks": {
+   "people": 55383,
+   "can": 40616,
+   "of 100": 73.34,
+   "answers": [
+    2799,
+    3131,
+    8837,
+    17610,
+    23006
+   ]
+  },
+  "hip-shop": {
+   "people": 55358,
+   "can": 43959,
+   "of 100": 79.41,
+   "answers": [
+    3795,
+    2011,
+    5593,
+    9690,
+    34269
+   ]
+  },
+  "hip-stairs": {
+   "people": 55346,
+   "can": 44429,
+   "of 100": 80.27,
+   "answers": [
+    1214,
+    2160,
+    7543,
+    13700,
+    30729
+   ]
+  },
+  "knee-better": {
+   "people": 53189,
+   "can": 39307,
+   "of 100": 73.9,
+   "answers": [
+    39307,
+    8613,
+    2321,
+    1785,
+    1163
+   ]
+  },
+  "knee-result": {
+   "people": 64268,
+   "can": 55614,
+   "of 100": 86.53,
+   "answers": [
+    19175,
+    22874,
+    13565,
+    6544,
+    2110
+   ]
+  },
+  "knee-again": {
+   "people": 64291,
+   "can": 1829,
+   "of 100": 2.84,
+   "answers": [
+    1829,
+    62462
+   ]
+  },
+  "knee-readmitted": {
+   "people": 64257,
+   "can": 4539,
+   "of 100": 7.06,
+   "answers": [
+    4539,
+    59718
+   ]
+  },
+  "knee-wound": {
+   "people": 51367,
+   "can": 6182,
+   "of 100": 12.03,
+   "answers": [
+    6182,
+    45185
+   ]
+  },
+  "knee-urine": {
+   "people": 50901,
+   "can": 5237,
+   "of 100": 10.29,
+   "answers": [
+    5237,
+    45664
+   ]
+  },
+  "knee-bleeding": {
+   "people": 50461,
+   "can": 3702,
+   "of 100": 7.34,
+   "answers": [
+    3702,
+    46759
+   ]
+  },
+  "knee-allergy": {
+   "people": 51958,
+   "can": 4878,
+   "of 100": 9.39,
+   "answers": [
+    4878,
+    47080
+   ]
+  },
+  "hip-better": {
+   "people": 45947,
+   "can": 39623,
+   "of 100": 86.24,
+   "answers": [
+    39623,
+    4222,
+    1011,
+    633,
+    458
+   ]
+  },
+  "hip-result": {
+   "people": 54954,
+   "can": 51124,
+   "of 100": 93.03,
+   "answers": [
+    25246,
+    17869,
+    8009,
+    2908,
+    922
+   ]
+  },
+  "hip-again": {
+   "people": 54981,
+   "can": 1018,
+   "of 100": 1.85,
+   "answers": [
+    1018,
+    53963
+   ]
+  },
+  "hip-readmitted": {
+   "people": 54942,
+   "can": 3111,
+   "of 100": 5.66,
+   "answers": [
+    3111,
+    51831
+   ]
+  },
+  "hip-wound": {
+   "people": 44936,
+   "can": 3734,
+   "of 100": 8.31,
+   "answers": [
+    3734,
+    41202
+   ]
+  },
+  "hip-urine": {
+   "people": 45010,
+   "can": 5166,
+   "of 100": 11.48,
+   "answers": [
+    5166,
+    39844
+   ]
+  },
+  "hip-bleeding": {
+   "people": 44339,
+   "can": 1594,
+   "of 100": 3.6,
+   "answers": [
+    1594,
+    42745
+   ]
+  },
+  "hip-allergy": {
+   "people": 45747,
+   "can": 3969,
+   "of 100": 8.68,
+   "answers": [
+    3969,
+    41778
+   ]
+  }
+ },
+ "change": {
+  "knee-kneel": {
+   "people": 64335,
+   "better": 34052,
+   "same": 22528,
+   "worse": 7755
+  },
+  "knee-pain": {
+   "people": 64644,
+   "better": 57133,
+   "same": 6486,
+   "worse": 1025
+  },
+  "knee-night": {
+   "people": 64420,
+   "better": 49400,
+   "same": 11272,
+   "worse": 3748
+  },
+  "knee-wash": {
+   "people": 64645,
+   "better": 37935,
+   "same": 22577,
+   "worse": 4133
+  },
+  "knee-transport": {
+   "people": 64342,
+   "better": 43958,
+   "same": 15865,
+   "worse": 4519
+  },
+  "knee-walk": {
+   "people": 64279,
+   "better": 48311,
+   "same": 11897,
+   "worse": 4071
+  },
+  "knee-stand": {
+   "people": 64329,
+   "better": 52311,
+   "same": 9727,
+   "worse": 2291
+  },
+  "knee-limp": {
+   "people": 64318,
+   "better": 56039,
+   "same": 6391,
+   "worse": 1888
+  },
+  "knee-work": {
+   "people": 64363,
+   "better": 54205,
+   "same": 8052,
+   "worse": 2106
+  },
+  "knee-giveway": {
+   "people": 60188,
+   "better": 49512,
+   "same": 8786,
+   "worse": 1890
+  },
+  "knee-shop": {
+   "people": 64392,
+   "better": 47440,
+   "same": 13756,
+   "worse": 3196
+  },
+  "knee-stairs": {
+   "people": 64379,
+   "better": 49096,
+   "same": 12098,
+   "worse": 3185
+  },
+  "hip-pain": {
+   "people": 55536,
+   "better": 49671,
+   "same": 4791,
+   "worse": 1074
+  },
+  "hip-sudden": {
+   "people": 50950,
+   "better": 42950,
+   "same": 6595,
+   "worse": 1405
+  },
+  "hip-night": {
+   "people": 50953,
+   "better": 45471,
+   "same": 4516,
+   "worse": 966
+  },
+  "hip-wash": {
+   "people": 55534,
+   "better": 43671,
+   "same": 9969,
+   "worse": 1894
+  },
+  "hip-transport": {
+   "people": 55068,
+   "better": 46987,
+   "same": 6849,
+   "worse": 1232
+  },
+  "hip-walk": {
+   "people": 54991,
+   "better": 44484,
+   "same": 8165,
+   "worse": 2342
+  },
+  "hip-stand": {
+   "people": 50914,
+   "better": 45706,
+   "same": 4420,
+   "worse": 788
+  },
+  "hip-limp": {
+   "people": 50898,
+   "better": 45797,
+   "same": 4065,
+   "worse": 1036
+  },
+  "hip-work": {
+   "people": 50896,
+   "better": 46685,
+   "same": 3426,
+   "worse": 785
+  },
+  "hip-socks": {
+   "people": 55078,
+   "better": 44168,
+   "same": 8387,
+   "worse": 2523
+  },
+  "hip-shop": {
+   "people": 55050,
+   "better": 42074,
+   "same": 10857,
+   "worse": 2119
+  },
+  "hip-stairs": {
+   "people": 55035,
+   "better": 45273,
+   "same": 8290,
+   "worse": 1472
+  }
+ }
+}

@@ -34,7 +34,7 @@ async function leadOf(text, { code, first }) {
   visit.matchWords();
   for (const { id } of visit.goals) visit.keep(id);
   visit.say(text);
-  const known = knownAnswer(visit, { named: [], askedAt: new Set() });
+  const known = knownAnswer(visit, { named: [], askedAt: new Set(), whichAi: "It costs you nothing." });
   const { nobodyCounted, notOurs } = sentencesIn(code);
   if (known) return [nobodyCounted, notOurs].includes(known) ? "surgeon" : "page";
   if (!isForADesk(visit)) return findsGoals(visit) ? "wish" : "remark";

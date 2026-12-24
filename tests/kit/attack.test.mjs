@@ -162,12 +162,13 @@ test("noise that hides next to nobody does not pass in silence", (t) => {
 });
 
 test("the first look asks people to read the list number out, not to share a screen with their own counts on it", () => {
-  refuses(clinics.publishing("north", { list: null }), /for example in a video call\. Read it out\. Don't share your screen: the\ncounts above are for nobody but you\./);
+  clinics.roster("first.json");
+  refuses(clinics.publishing("north", { roster: "first.json", list: null, site: "first" }), /for example in a video call\. Read it out\. Don't share your screen: the\ncounts above are for nobody but you\./);
   assert.match(README, /Read it out, and don't share the screen: it also shows the desk's own counts\./);
 });
 
 test("the documents say what a public file about the same people makes of an exact total", () => {
-  assert.match(README, /A hidden table can count every one of them\. But the exact total is public, and next to a public file about the same people it can undo the blanks\./);
+  assert.match(README, /A hidden table can count every one of them\. But an exact total next to a public file about the same people can undo the blanks\./);
   assert.match(README, /- \*\*A public file about the same people\.\*\* It shows who is in each group, record by record/);
   assert.match(FOR_HOSPITALS, /on who knows whom, and on what else is public about the same patients/);
 });
@@ -181,7 +182,8 @@ test("a desk's own figure is held back if only five people or fewer are on one s
     const { figures, heldBack } = open.json("site", clinic, "own.json");
     assert.deepEqual([Object.keys(figures), heldBack], [["read", "steps"], { infection: { people, few: "counted" } }], clinic);
   }
-  const { out, problem } = open.run(...open.publishing("north", { list: null, "own-figures": true, site: "first-look" }));
+  open.roster("next.json");
+  const { out, problem } = open.run(...open.publishing("north", { roster: "next.json", list: null, "own-figures": true, site: "first-look" }));
   assert.match(problem, /^Nothing is published yet\./);
   assert.match(out, /^ {2}infection +106 +3 {2}held back$/m);
   assert.doesNotMatch(out, /^ {2}(read|steps) .*held back/m);

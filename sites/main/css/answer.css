@@ -91,7 +91,7 @@
   .rest { font-size: 1.75rem; max-width: 20em; }
   .others { margin-top: .4rem; font-size: 1.375rem; }
   .sides { padding-top: .25rem; }
-  .info { margin-bottom: calc(var(--spare, 0px) - .375rem); padding-top: .35rem; line-height: 1.3; }
+  .info { margin-bottom: calc(var(--spare, 0px) - .375rem); padding-top: .35rem; line-height: 1.3; } /* a whole number of 1/64 pixels, or both sides of the switch would be rounded to different heights */
   .hint { margin-block: .15rem .3rem; }
   .go { padding-top: .75rem; }
 }

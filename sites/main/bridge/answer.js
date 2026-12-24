@@ -2,12 +2,14 @@
 // the person, and the count for it.
 
 import { factsIn, saysAge } from "../agents/facts.js";
+import { askedAboutUs } from "../agents/for-others.js";
 import { languageOf } from "../agents/language.js";
 import { speaksOfDying } from "../agents/words.js";
 import { askedIn } from "./asked.js";
 import { unfold } from "./form.js";
+import { isAboutChild, notCounted, onLater, saysFirst } from "./not-counted.js";
 import { asksOverall } from "./overall.js";
-import { forDesk, sayRead, without } from "./reply.js";
+import { ABOUT_US, forDesk, sayRead, without } from "./reply.js";
 
 const JOINTS = ["knee", "hip"];
 /** So many still came through two small models whole. More would be too long to read, too. */
@@ -20,6 +22,9 @@ const ONLY = "Only first operations on a hip or a knee are counted here.";
 /** Before the figure for a request about the cost, the waiting list, or whether to have the operation. "Found", because the goal may be there in words that are not known here. */
 const OVERALL = "This is how it went for others overall. No figure was found here for anything else in the request.";
 
+/** "In one sentence, please", or a form that no long text fits into. The reply is one in words all the same. */
+const SHORTLY = /\b(?:one|1|two|2|three|3|an?|single|short|brief|few|fewer|\d+) (?:(?:short|brief|simple|single|plain|clear|or two) )*(?:sentences?|words|lines?|characters)\b|\b(?:in|be|keep it|(?:answer|reply)(?: \w+){0,2}|very) short\b|\bshort (?:answer|reply|version|summary)\b|\b(?:brief|briefly|concise|concisely|succinct\w*|one[- ]word|one[- ]line|tl;? ?dr)\b|\bjson\b|\b(?:only|just)(?: \w+){0,2} (?:the|a|one) (?:\w+ )?(?:number|figure|percentage|percent|value)\b(?! (?:for|of|with|who|that)\b)|\b(?:number|figure|percentage|value) only\b|\b(?:en una (?:sola )?frase|in einem (?:kurzen )?Satz|en une (?:seule |courte )?phrase|in una frase|numa frase)\b/i;
+
 /**
  * Answers a request from another site's agent.
  *
@@ -27,20 +32,31 @@ const OVERALL = "This is how it went for others overall. No figure was found her
  * :param count: an open Count
  * :param words: Words for the same catalogue
  * :param site: the address of the main page
+ * :param sites: { evidence, recovery }, the addresses of the desks that know what is not counted here
  * :return: what there is to say, for inFull and inShort in reply.js
  */
-export async function answerRequest(asked, { count, words, site }) {
+export async function answerRequest(asked, { count, words, site, sites = {} }) {
   const request = unfold(asked);
+  const at = ({ lead, desk, ref }) => ({ lead, link: sites[desk] ? `${sites[desk]}/${ref && `#${ref}`}` : site });
   const both = BOTH.test(request);
   const joint = both ? null : words.jointIn(request);
   if (!joint && ELSEWHERE.test(request)) return without({ sentences: [ONLY], link: site });
 
   const unread = (languageOf(request)?.code ?? "en") !== "en";
-  const { ids, closest, beside, isMixed } = questionsIn(request, joint, { words, unread });
+  const { rest, left } = unread ? { rest: request, left: null } : notCounted(request, joint, (text) => questionsIn(text, joint, { words }).isExact);
+  const { ids, closest, beside, isMixed } = questionsIn(rest, joint, { words, unread });
+  if (!ids.length || beside) {
+    if (unread) await words.learn(request);
+    const aboutUs = askedAboutUs(request, words);
+    // "The doctor said she should never kneel. Is that right?" is no question about where our figures are from.
+    if (aboutUs && !(beside && aboutUs === "source")) return without({ sentences: [ABOUT_US[aboutUs]], link: aboutUs === "thanks" ? "" : site });
+  }
+  const named = joint || both || OPERATION.test(request);
+  if (named && isAboutChild(request)) return without({ sentences: ["Children are not counted here.", "A child's surgeon can say what to expect."], link: site });
+  if (named && left && !rest) return without({ sentences: [left.says], ...at(left) });
   if (!ids.length && speaksOfDying(request)) {
     return without({ sentences: ["Nobody counted here how many people die.", "A surgeon can say what the risk is for one person."], link: site });
   }
-  const named = joint || both || OPERATION.test(request);
   if (!named && !ids.length) return without({ sentences: [ONLY, "Ask, for example, how many people could climb the stairs after a new hip."], link: site });
 
   // Without a goal there is still something true to say: how it went overall.
@@ -49,14 +65,19 @@ export async function answerRequest(asked, { count, words, site }) {
     const question = words.byId.get(id);
     return readFor(question, unread ? {} : factsIn(request, question, words), count, closest.includes(id));
   }));
+  const first = [...(left?.isFirst ? [left.says] : []), ...(unread ? [] : saysFirst(request, joint, ids))];
+  const more = left ?? onLater(first, joint);
   return sayRead({
     read,
-    intro: !named ? ONLY : ids.length || asksOverall(request) ? "" : OVERALL,
+    intro: [!named ? ONLY : ids.length || asksOverall(request) ? "" : OVERALL, ...first].filter(Boolean).join(" "),
+    left: left && !left.isFirst ? left.says : "",
+    more: more && at(more),
     missing: [...(joint || both ? [] : ["joint"]), ...(ids.length ? [] : ["goal"]), ...(beside ? ["question"] : [])],
-    others: !unread && saysAge(request) ? ["age"] : [],
+    notHere: !unread && saysAge(request) ? ["age"] : [],
     unread,
     isMixed,
     isCut: chosen.length > MOST_FIGURES,
+    isShort: SHORTLY.test(request),
     link: read.length === 1 ? `${site}#${chosen[0]}` : site,
   });
 }
@@ -82,8 +103,9 @@ async function readFor(question, { facts = {}, unclear = [] }, count, isClosest 
 /**
  * Which of the catalogue's questions a request asks, for one joint or for both when it names none.
  *
- * :return: { ids, closest, beside, isMixed }. `closest` has those of the ids that are only the
- *   closest to what is asked. `beside` is as askedIn returns it, and `isMixed` as sayRead takes it
+ * :return: { ids, closest, beside, isMixed, isExact }. `closest` has those of the ids that are only the
+ *   closest to what is asked. `beside` is as askedIn returns it, and `isMixed` as sayRead takes it.
+ *   `isExact` is true when people were asked at least one thing just so
  */
 function questionsIn(request, joint, { words, unread }) {
   const found = (joint ? [joint] : JOINTS).map((one) => (unread ? inOtherWords : askedIn)(request, one, words));
@@ -96,6 +118,7 @@ function questionsIn(request, joint, { words, unread }) {
     closest: asked.length ? found.flatMap((one) => one.nearly) : near,
     beside: asked.length > 0 && found.some((one) => one.beside),
     isMixed: found.some((one) => one.asked.length > 0 && one.near.length > 0),
+    isExact: found.some((one) => one.asked.length > one.nearly.length),
   };
 }
 

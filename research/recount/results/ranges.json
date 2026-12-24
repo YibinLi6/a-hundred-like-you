@@ -1,0 +1,286 @@
+{
+ "the example": {
+  "of 100": 12.495033770361541,
+  "range, as on the page": [
+   11.863408701211805,
+   13.155268063342238
+  ],
+  "times wider with hospitals as the unit": 1.6060784755078068,
+  "range with hospitals as the unit": [
+   11.49440749895783,
+   13.569412762763623
+  ],
+  "of 100 in each year": [
+   14.119556397078712,
+   12.427536231884059,
+   10.88341179728607
+  ]
+ },
+ "hospitals as the unit": {
+  "figures the page can show": 1177,
+  "median, each figure once": 1.195625187083419,
+  "median, each visitor once": 1.174166490080163,
+  "by size of group": {
+   "100 to 300": 1.0135920963792961,
+   "300 to 1,000": 1.05630714956374,
+   "1,000 to 3,000": 1.1580136222515611,
+   "3,000 to 100,000": 1.374833055051143
+  }
+ },
+ "2023/24 inside the range from 2022/23": {
+  "all": {
+   "figures": 1116,
+   "visitors": 384962,
+   "typical move, points": 1.2067235246638663,
+   "exact": {
+    "held for, of 100 visitors": 69.10941859196492,
+    "chance alone": 80.34685868489424,
+    "held for, of 100 figures": 70.60931899641577
+   },
+   "as printed": {
+    "held for, of 100 visitors": 80.30351047635871,
+    "chance alone": 89.64386508217,
+    "held for, of 100 figures": 82.168458781362
+   },
+   "a point more": {
+    "held for, of 100 visitors": 94.41113668362073,
+    "chance alone": 97.400633903651,
+    "held for, of 100 figures": 95.60931899641577
+   },
+   "two points more": {
+    "held for, of 100 visitors": 98.44789875364322,
+    "chance alone": 99.25511275203598,
+    "held for, of 100 figures": 99.10394265232975
+   }
+  },
+  "knee": {
+   "figures": 549,
+   "visitors": 212794,
+   "typical move, points": 1.4459760895606077,
+   "exact": {
+    "held for, of 100 visitors": 61.35417351993008,
+    "chance alone": 80.67955181507001,
+    "held for, of 100 figures": 63.387978142076506
+   },
+   "as printed": {
+    "held for, of 100 visitors": 72.22384089776968,
+    "chance alone": 90.06043823978554,
+    "held for, of 100 figures": 75.591985428051
+   },
+   "a point more": {
+    "held for, of 100 visitors": 91.67034784815361,
+    "chance alone": 97.62996736356672,
+    "held for, of 100 figures": 93.6247723132969
+   },
+   "two points more": {
+    "held for, of 100 visitors": 97.42238972903371,
+    "chance alone": 99.34558069477745,
+    "held for, of 100 figures": 99.08925318761385
+   }
+  },
+  "hip": {
+   "figures": 567,
+   "visitors": 172168,
+   "typical move, points": 0.9305522089012364,
+   "exact": {
+    "held for, of 100 visitors": 78.69464708888992,
+    "chance alone": 79.93566089005071,
+    "held for, of 100 figures": 77.60141093474427
+   },
+   "as printed": {
+    "held for, of 100 visitors": 90.28971702058455,
+    "chance alone": 89.1289943251092,
+    "held for, of 100 figures": 88.53615520282186
+   },
+   "a point more": {
+    "held for, of 100 visitors": 97.79866177222249,
+    "chance alone": 97.11718527051764,
+    "held for, of 100 figures": 97.53086419753086
+   },
+   "two points more": {
+    "held for, of 100 visitors": 99.7153942660657,
+    "chance alone": 99.14329734262346,
+    "held for, of 100 figures": 99.11816578483244
+   }
+  },
+  "groups under 1,000": {
+   "figures": 388,
+   "visitors": 96774,
+   "typical move, points": 1.5234481365341224,
+   "exact": {
+    "held for, of 100 visitors": 78.26378986091306,
+    "chance alone": 80.06994128859203,
+    "held for, of 100 figures": 81.44329896907216
+   },
+   "as printed": {
+    "held for, of 100 visitors": 86.750573501147,
+    "chance alone": 86.82523201629097,
+    "held for, of 100 figures": 87.37113402061856
+   },
+   "a point more": {
+    "held for, of 100 visitors": 94.57912249157832,
+    "chance alone": 94.75753236412163,
+    "held for, of 100 figures": 95.61855670103093
+   },
+   "two points more": {
+    "held for, of 100 visitors": 99.49366565399798,
+    "chance alone": 97.91135061157694,
+    "held for, of 100 figures": 98.71134020618557
+   }
+  },
+  "groups of 3,000 or more": {
+   "figures": 345,
+   "visitors": 49532,
+   "typical move, points": 1.0460878270849183,
+   "exact": {
+    "held for, of 100 visitors": 48.61907453767261,
+    "chance alone": 80.54737998929016,
+    "held for, of 100 figures": 56.52173913043478
+   },
+   "as printed": {
+    "held for, of 100 visitors": 58.62472744892191,
+    "chance alone": 91.32397516297324,
+    "held for, of 100 figures": 73.62318840579711
+   },
+   "a point more": {
+    "held for, of 100 visitors": 98.25163530646854,
+    "chance alone": 99.2013857101886,
+    "held for, of 100 figures": 95.94202898550725
+   },
+   "two points more": {
+    "held for, of 100 visitors": 99.82435597189696,
+    "chance alone": 99.95043873809318,
+    "held for, of 100 figures": 99.42028985507247
+   }
+  },
+  "movement beyond chance, points (standard deviation)": 1.170001109358848
+ },
+ "2024/25 inside the range from both years before": {
+  "all": {
+   "figures": 1155,
+   "visitors": 532700,
+   "typical move, points": 0.8920799375095378,
+   "exact": {
+    "held for, of 100 visitors": 67.99774732494838,
+    "chance alone": 77.28148863622721,
+    "held for, of 100 figures": 68.05194805194805
+   },
+   "as printed": {
+    "held for, of 100 visitors": 79.485076027783,
+    "chance alone": 89.0369053551447,
+    "held for, of 100 figures": 80.60606060606061
+   },
+   "a point more": {
+    "held for, of 100 visitors": 93.12314623615543,
+    "chance alone": 97.79267697499222,
+    "held for, of 100 figures": 93.67965367965368
+   },
+   "two points more": {
+    "held for, of 100 visitors": 97.46911957950066,
+    "chance alone": 99.45863065254854,
+    "held for, of 100 figures": 97.4891774891775
+   }
+  },
+  "knee": {
+   "figures": 572,
+   "visitors": 290565,
+   "typical move, points": 1.1814264829530408,
+   "exact": {
+    "held for, of 100 visitors": 60.233682652762724,
+    "chance alone": 77.36133506237438,
+    "held for, of 100 figures": 61.88811188811189
+   },
+   "as printed": {
+    "held for, of 100 visitors": 75.50978266480823,
+    "chance alone": 89.59934685273336,
+    "held for, of 100 figures": 75.87412587412588
+   },
+   "a point more": {
+    "held for, of 100 visitors": 91.79357458744171,
+    "chance alone": 97.9719974768622,
+    "held for, of 100 figures": 90.73426573426573
+   },
+   "two points more": {
+    "held for, of 100 visitors": 97.01099581849157,
+    "chance alone": 99.51574712882675,
+    "held for, of 100 figures": 96.67832167832168
+   }
+  },
+  "hip": {
+   "figures": 583,
+   "visitors": 242135,
+   "typical move, points": 0.7531896050701592,
+   "exact": {
+    "held for, of 100 visitors": 77.31472112664423,
+    "chance alone": 77.18567193557075,
+    "held for, of 100 figures": 74.09948542024014
+   },
+   "as printed": {
+    "held for, of 100 visitors": 84.25547731637309,
+    "chance alone": 88.36196858951044,
+    "held for, of 100 figures": 85.24871355060034
+   },
+   "a point more": {
+    "held for, of 100 visitors": 94.71864868771553,
+    "chance alone": 97.57749015100624,
+    "held for, of 100 figures": 96.56946826758147
+   },
+   "two points more": {
+    "held for, of 100 visitors": 98.01887376876536,
+    "chance alone": 99.39009017335393,
+    "held for, of 100 figures": 98.28473413379074
+   }
+  },
+  "groups under 1,000": {
+   "figures": 297,
+   "visitors": 55391,
+   "typical move, points": 1.5873015873015817,
+   "exact": {
+    "held for, of 100 visitors": 72.62912747558268,
+    "chance alone": 77.03425263286546,
+    "held for, of 100 figures": 72.39057239057239
+   },
+   "as printed": {
+    "held for, of 100 visitors": 81.20994385369464,
+    "chance alone": 84.51003466270863,
+    "held for, of 100 figures": 79.7979797979798
+   },
+   "a point more": {
+    "held for, of 100 visitors": 92.91762199635319,
+    "chance alone": 93.3459630272089,
+    "held for, of 100 figures": 90.9090909090909
+   },
+   "two points more": {
+    "held for, of 100 visitors": 95.82964741564514,
+    "chance alone": 97.13802714076246,
+    "held for, of 100 figures": 95.28619528619528
+   }
+  },
+  "groups of 3,000 or more": {
+   "figures": 536,
+   "visitors": 249320,
+   "typical move, points": 0.8920799375095378,
+   "exact": {
+    "held for, of 100 visitors": 60.6409433659554,
+    "chance alone": 77.44182369394113,
+    "held for, of 100 figures": 62.31343283582089
+   },
+   "as printed": {
+    "held for, of 100 visitors": 75.69428846462377,
+    "chance alone": 91.015941135928,
+    "held for, of 100 figures": 79.8507462686567
+   },
+   "a point more": {
+    "held for, of 100 visitors": 93.53882560564736,
+    "chance alone": 99.14079754667607,
+    "held for, of 100 figures": 95.33582089552239
+   },
+   "two points more": {
+    "held for, of 100 visitors": 97.96566661318788,
+    "chance alone": 99.9371921591375,
+    "held for, of 100 figures": 98.88059701492537
+   }
+  },
+  "movement beyond chance, points (standard deviation)": 1.0941957843728276
+ }
+}
