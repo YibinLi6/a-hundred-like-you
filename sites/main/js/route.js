@@ -277,8 +277,11 @@ function aboutTheFigure(visit, { words, named, say, asks }) {
   if (!question) return alike ? say.whereFrom : null;
   if (alike) return say.alike(question);
   if (behind) return say.behind(question);
-  if (compare) return say.comparisonOf(question);
-  if (!meaning && !isTheFigure) return null;
+  const isAboutThem = !visit.toAsk(question.id).length; // before their own answers nobody is like them
+  if (compare && isAboutThem) return say.comparisonOf(question);
+  // "How did everyone get on with kneeling?" With both figures nobody hears the wrong one.
+  if (isTheFigure && isAboutThem) return joined([say.comparisonOf(question), say.notAForecast]);
+  if (!compare && !meaning && !isTheFigure) return null;
   const onlyEveryone = named.includes(`everyone:${question.id}`) && !named.includes(`count:${question.id}`);
   return joined([say.figureOf(question, onlyEveryone ? "everyone" : visit.shown(question.id).asked), say.notAForecast]);
 }

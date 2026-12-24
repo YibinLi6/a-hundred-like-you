@@ -127,7 +127,7 @@ export function guide(world) {
   });
 
   test("the guide can switch the answer on stage to everyone", async (t) => {
-    const words = "And how did all of them get on with kneeling?", { model } = world.sites, SHOW = "website_show_answer";
+    const words = "Please show me everyone.", { model } = world.sites, SHOW = "website_show_answer";
     model.when(words, ({ tools, last }) => (last.role !== "tool" && tools.includes(SHOW) ? { tool: SHOW, input: { question: "knee-kneel", group: "everyone" } } : null));
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
     await page.locator("#answer:not(.asking) .whom:not(:empty)").waitFor();
