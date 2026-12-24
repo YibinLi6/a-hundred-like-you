@@ -53,7 +53,7 @@
 .topic.repeated { visibility: hidden; }
 .answer-line { display: block; height: calc(var(--room-letter, 2.1) * var(--u)); border-bottom: 1px solid #000; }
 
-/* What our two other websites could be asked waits on the screen, between the visitor's questions and the end. */
+/* What our two other websites could be asked waits on the screen, between the visitor's questions and the end. It is not printed. */
 .other-sites { margin-inline: calc(-1 * var(--side)); overflow: clip; }
 .paper .other-sites { padding: 2rem var(--side) 2.25rem; border: 0; }
 .paper .other-sites .letters { margin-top: 1.5rem; }
@@ -66,6 +66,7 @@
 .other-sites .sign::before { content: none; }
 .other-sites .leaf { padding: 1rem 1.25rem 1.125rem; font-size: 1.5rem; }
 @media (min-width: 58.01rem) { .other-sites { --side: 3.5rem; } } /* the paper has edges of its own there */
+@media screen { .other-sites + footer { border-color: transparent; } } /* what is dark needs no line below it */
 
 /* As large as a printed page. */
 .trial { position: fixed; left: 0; top: 0; z-index: -1; overflow: hidden; visibility: hidden; contain: strict; }
@@ -126,7 +127,7 @@
 
 @media print {
   @page { margin: 11mm; }
-  body:has(.sheet:not([hidden])) .top, .sheet .stand, .trial, .sheet .side, .paper button, .paper details { display: none !important; }
+  body:has(.sheet:not([hidden])) .top, .sheet .stand, .trial, .sheet .side, .other-sites, .paper button, .paper details { display: none !important; }
   .table { display: block; padding: 0; }
   .copy { break-before: page; }
   .copy > h2 { display: none; }
