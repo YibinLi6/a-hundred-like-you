@@ -6,6 +6,15 @@ export default {
   verdict: "normal/normală/obișnuit/frecvent/grav/gravă/periculos/periculoasă/problemă/probleme/îngrijor*/adevărat/trece/treacă/dispare/durează/dura/revine/motiv/cauză/risc/posibil/permis/e/este",
   pointing: "asta/aceasta/acesta/acest/această/el/ea/îl/îi/lui/ei/așa",
   fillers: "și/ok/bine/deci/păi/dar/ah/da/nu/bună/acum/atunci/scuze/exact | vă/te rog | ajutați/ajută mă | ajutor | la toți/toată",
+  openings: `apropo/scuză/scuzați/iertați/iartă/întâi/oh/aha/ascultați/întrebare | scuză/scuzați/iertați/iartă mă | de asemenea | spuneți/spune/ziceți/zi mi | @canTell | @canTell dacă | știți/știi | știți/știi dacă | mă întreb | mă întreb dacă | @wantToAsk | @wantToAsk dacă | ca să fiu sigur/sigură
+    încă ceva/una | încă un lucru | alt/ultimul lucru | un alt/ultim lucru | @oneMore întrebare/nelămurire | am @oneMore întrebare/nelămurire`,
+  smallTalk: `@helloAlone | @thanksAlone | perfect/înțeleg/sigur/interesant/clar/grozav/super/excelent/minunat/corect/adevărat/serios/stați/stai/așa/desigur/pa | în regulă | am înțeles | de acord | foarte bine/bun/interesant/util/clar | ce bine/bun/interesant/ușurare/păcat/surpriză/ciudat/trist
+    e/este interesant/util/clar/bine/adevărat/bun | asta ajută | asta e/este interesant/util/clar/bine/adevărat/bun | are sens | nu știam | nu știam asta | bine/bun de știut | o clipă/secundă | un moment/minut | pe bune | chiar așa | așa e/este
+    @mayI | @mayI ceva/asta/altceva | pot să pun _ întrebare | pot să mai pun _ întrebare | pot să vă/ți pun _ întrebare | pot să vă/ți mai pun _ întrebare | pot pune _ întrebare`,
+  oneMore: "o/altă/încă/ultima/ultimă/prima/următoarea | o/încă altă/ultimă/scurtă/mică/o | încă o altă/scurtă",
+  canTell: "îmi puteți/poți spune | puteți/poți să mi spuneți/spui | mi ați putea spune",
+  wantToAsk: "aș vrea/dori să știu/întreb | voiam/vroiam/vreau să știu/întreb | voiam/vroiam/vreau să vă/te întreb",
+  mayI: "pot întreba | pot să întreb | pot să mai întreb | pot să vă/te întreb | pot să vă/te mai întreb | vă/te pot întreba",
   and: "și/sau",
   bare: `ce/care/cine/când/cum/cât/câtă/câți/câte/unde/ceva/nimic/tot/alt*/lucru/lucruri/mod | ajut*/funcționeaz*/folos*/util*/bine/bun*/face/fac/facem/făcut/posibil/încerc*/încep*/nevoie/trebuie/întâmpl*/ști/știu/pot/poate/putem/aș | primele/timp/repede/devreme/înainte/după/acum/apoi/mai/mult/foarte
     chiar/încă/deja/des/durează/zi/zile/ori/dată | oameni*/persoane/cineva/alții | studii/studiu/cercetar*/dovezi/dovad*/dovedit | viața/viață/zilnic*
@@ -19,7 +28,7 @@ export default {
 
   science: "dovedit/dovadă/dovezi/demonstrat/studiu/studii/studiile/cercetare/cercetări*/științific*",
   without: "dacă nu … operez/opereze/operează/operația/operație/operat/operată | fără operație/operația/intervenție | fără să … operez/opereze | evit/evita/evite operația/operație | în loc de/să operație/operez | alternativă/alternative | nu fac nimic | amân/amâna/amânat/amâne | las/lăsa/rămân/continui/continua așa/cum | dacă … aștept/așteaptă/așteptăm | aștept/aștepta mai",
-  evidence: `ce/ceva/nimic … ajută/ajuta/ajutat/funcționează/merge | poate/pot învăța | învăț/învăța/învețe … să | voi/o/să … mai bine/ușor/puțin | @training … ajută/ajuta/merită/folosesc/util*/funcționează/rost | ajută/merită/folosesc/util/utile/rost … @training | @science | @without | e/este adevărat că
+  evidence: `ce/ceva/nimic … ajută/ajuta/ajutat/funcționează | ce/ceva/nimic merge | poate/pot învăța | învăț/învăța/învețe … să | voi/o/să … mai bine/ușor/puțin | @training … ajută/ajuta/merită/folosesc/util*/funcționează/rost | ajută/merită/folosesc/util/utile/rost … @training | @science | @without | e/este adevărat că
     mai bine/bun/bună decât | ce/care e/este mai bun/bine | mai repede | ce pot/putem/poate … face ca/pentru | cum pot/putem/aș … mai/îmbunătăț*/învăț*/antren* | lista/listă/listele/timpul/timp de așteptare | aleg/alege/schimb/schimba … spital* | alt spital | câți/câte … conduc/conduce/volan | accelera/accelerez/grăbi/grăbesc | fac/făcut … altfel/diferit | altfel/diferit … fac/făcut | cum … învăț*/învat*/reușit | truc/trucuri/metodă/sfat pentru/ca/să | în formă înainte`,
   may: `când pot/voi/am/aș/va/putem/trebuie/mă/îmi/se/ar/o | de când/după | cât timp/durează/de/va | câte zile/săptămâni/luni/nopți | e/este/ar … periculos/sigur/normal/permis/interzis/recomandat/grav să/dacă/că | am voie | are voie | mă lasă | pot/putem/poate … deja/acum/încă/imediat/după
     pot/poate/putem să | prea devreme | ce se întâmplă dacă/când | pe cine sun/anunț/chem | ar trebui/trebuie să sun/chem/îngrijorez/anunț | strică/strica/dăunează/dăuna/afectează/afecta/distruge … proteza/genunchi*/șold*/articulați* | proteza/genunchi*/șold*/articulați* … strică/strica/dăunează/dăuna/distruge | rău pentru genunchi*/proteza/proteză/șold* | nu am mers/fost la toaletă/baie | nu pot merge/ieși la/afară toaletă/baie | sunt/este/e alergică/alergic | am/are alergie`,

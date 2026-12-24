@@ -13,6 +13,13 @@ export async function lettersOf(page, size) {
   await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: size } });
 }
 
+/** The visitor has more room between letters, words and lines, as WCAG 1.4.12 has it. Some need that to read at all. */
+export const spaceOut = (page) => page.evaluate(() => {
+  const spacing = new CSSStyleSheet();
+  spacing.replaceSync("* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }");
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, spacing];
+});
+
 /**
  * What a reader would complain about in the window as it is now: { fault, words } each.
  *

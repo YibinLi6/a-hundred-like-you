@@ -80,7 +80,7 @@ test("each picture is the true sum of the desks that are in, and the last one gi
   }
 });
 
-test("the sentence at the end is counted from the same squares", { skip }, async (t) => {
+test("the sentence at the end is counted from the same squares, and says of whom it is", { skip }, async (t) => {
   const page = await open(t);
   await pressed(page, "more");
   await says(page, "One is missing, and the sum is still noise.");
@@ -88,8 +88,8 @@ test("the sentence at the end is counted from the same squares", { skip }, async
   await says(page, "The last desk is in and the noise is gone.");
   const all = people[REGION].reduce((sum, count) => sum + count, 0);
   const could = people[REGION].filter((_, cell) => cell % 5 >= 3).reduce((sum, count) => sum + count, 0);
-  const said = await textOf(page, "#together [data-status]");
-  assert.ok(said.includes(`${could.toLocaleString("en-GB")} of ${all.toLocaleString("en-GB")} people: ${Math.round((100 * could) / all)} of 100 could kneel`), said);
+  // Whoever comes from the main page has another figure in mind, the one for people like them.
+  assert.equal(await textOf(page, "#together [data-status]"), `The last desk is in and the noise is gone. Yellow columns: ${could.toLocaleString("en-GB")} of ${all.toLocaleString("en-GB")} people. Of everyone in the North East, ${Math.round((100 * could) / all)} of 100 could kneel down and get up again with little or no difficulty.`);
 });
 
 test("any desk can be taken out, and the noise is back until it returns", { skip }, async (t) => {
@@ -223,18 +223,71 @@ test("on a phone the buttons are from the start where they will stay", { skip },
   }
 });
 
-/** How long it takes from the last press until the counts are there, on a screen with few or many frames. */
-async function lengthOf(t, waitBetweenFrames) {
-  const page = await open(t, {
-    still: false,
-    before: (window) => window.addInitScript((wait) => {
-      const real = globalThis.requestAnimationFrame.bind(globalThis);
-      if (wait > 0) globalThis.requestAnimationFrame = (draw) => setTimeout(() => real(draw), wait);
-    }, waitBetweenFrames),
-  });
-  // All others at once, because their turn is not what is measured here.
+/** The page with all desks in but the last, and everything moves. The others come at once, because their turn is not what is looked at. */
+async function withoutTheLast(t, before = async () => {}) {
+  const page = await open(t, { still: false, before });
   await page.evaluate(() => [...document.querySelectorAll("#together [data-desks] button")].slice(1, -1).forEach((desk) => desk.click()));
   await says(page, "One is missing");
+  return page;
+}
+
+test("the counts come as the noise goes, and go as it comes: the field is never empty between the two", { skip }, async (t) => {
+  const page = await withoutTheLast(t);
+  /**
+   * Presses the big button, and looks at every frame until all is still, once it is on the screen: whether the
+   * squares are painted at all, whether there is noise in one of them, and how far the counts have come up.
+   * As soon as they come, the picture gets this margin, and with it another size.
+   */
+  const watched = (margin) => page.evaluate((marginRight) => new Promise((resolve) => {
+    const section = document.querySelector("#together"), canvas = section.querySelector("canvas"), from = canvas.getBoundingClientRect();
+    const squares = () => [...section.querySelectorAll("[role=gridcell]")];
+    const middles = squares().map((square) => square.getBoundingClientRect()).map(({ x, y, width, height }) => [x + width / 2 - from.x, y + height / 2 - from.y].map((at) => Math.round(at * devicePixelRatio)));
+    const end = section.dataset.counts === "clear" ? "" : "clear", frames = [];
+    const look = () => {
+      const { width, data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height), { counts } = section.dataset;
+      const reds = middles.map(([x, y]) => data[(y * width + x) * 4]);
+      frames.push({
+        painted: reds.some((red) => red > 0),
+        noise: reds.some((red) => red > 0 && red !== 0x16),
+        counts: squares().some(({ textContent }) => textContent !== "") ? Number(section.style.getPropertyValue("--clear")) : 0,
+      });
+      if (counts === "coming") Object.assign(canvas.parentElement.style, { marginRight });
+      if (counts === end) resolve(frames);
+      else next();
+    };
+    const next = () => requestAnimationFrame(() => setTimeout(look));
+    section.querySelector("[data-next]").click();
+    next();
+  }), margin);
+  const [NOISE, COUNTS] = [{ painted: true, noise: true, counts: 0 }, { painted: true, noise: false, counts: 1 }];
+  for (const [way, last, margin] of [["the last desk in", COUNTS, ""], ["one away", NOISE, ""], ["in again, while the window changes its size", COUNTS, "1px"]]) {
+    const frames = await watched(margin);
+    assert.deepEqual(frames.at(-1), last, way);
+    assert.deepEqual(frames.filter(({ painted, noise, counts }) => !painted || (!noise && counts < 0.5)), [], way);
+  }
+});
+
+// If they need a hair more, the picture gets another size, and is painted anew in the middle of the movement.
+test("the last words fit exactly into the room that is kept for them", { skip }, async (t) => {
+  for (const width of [1440, 1280, 1200, 1100]) {
+    const page = await open(t, { width });
+    const room = () => page.locator("#together [data-status]").evaluate((words) => words.getBoundingClientRect().height);
+    await pressed(page, "more");
+    await says(page, "One is missing");
+    const kept = await room();
+    await pressed(page, "next");
+    await says(page, "The last desk is in");
+    assert.equal(await room(), kept, `${width} pixels wide`);
+    await page.close();
+  }
+});
+
+/** How long it takes from the last press until the counts are there, on a screen with few or many frames. */
+async function lengthOf(t, waitBetweenFrames) {
+  const page = await withoutTheLast(t, (window) => window.addInitScript((wait) => {
+    const real = globalThis.requestAnimationFrame.bind(globalThis);
+    if (wait > 0) globalThis.requestAnimationFrame = (draw) => setTimeout(() => real(draw), wait);
+  }, waitBetweenFrames));
   return page.evaluate(() => new Promise((resolve) => {
     const section = document.querySelector("#together");
     const start = performance.now();
@@ -254,7 +307,7 @@ test("the movement follows the clock, so it takes as long on a slow screen", { s
   const fast = await lengthOf(t, 0);
   const slow = await lengthOf(t, 100);
   assert.ok(slow.frames < fast.frames / 2, `${slow.frames} frames against ${fast.frames}`);
-  for (const { took } of [fast, slow]) assert.ok(took > 2500 && took < 4500, `${Math.round(took)} ms`);
+  for (const { took } of [fast, slow]) assert.ok(took > 1400 && took < 3400, `${Math.round(took)} ms`);
 });
 
 test("the words come although the browser stops drawing, and nothing goes back when it draws again", { skip }, async (t) => {
@@ -331,6 +384,7 @@ test("it works with every region", { skip }, async (t) => {
     await says(page, "One is missing");
     await pressed(page, "next");
     await says(page, "The last desk is in");
+    assert.match(await textOf(page, "#together [data-status] b"), new RegExp(`^Of everyone in (the )?${name}, \\d+ of 100 could kneel`));
     assert.deepEqual((await squares(page)).map(({ text }) => Number(text.replace(",", ""))), people[id], name);
   }
 });

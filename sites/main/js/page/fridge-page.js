@@ -321,7 +321,7 @@ export function fridgePage(page, { section, kitchen, words }) {
     months.options[0].hidden = months.value !== "?";
   }
 
-  const button = (name, onClick, look = "btn") => el("button", { class: look, type: "button", onClick }, name);
+  const button = (name, onClick, look = "btn") => el("button", { class: look, type: "button", dataset: { careful: "" }, onClick }, name);
   const nameOf = ({ who, site }) => (who === "hospitals" ? t`the desks of the hospitals` : DESKS[who] ?? t`${site.name}`);
 
   function drawSide(it) {

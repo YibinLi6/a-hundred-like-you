@@ -6,6 +6,15 @@ export default {
   verdict: "normal/üblich/häufig/schlimm/gefährlich/ernst/bedenklich/problem/probleme/sorgen/wahr/richtig/stimmt/weg/vorbei/vergeht/vergehen/geht/gehen/bleibt/bleiben/kommt/zurück/grund/ursache/risiko/erlaubt/möglich/noch",
   pointing: "das/dies/dieses/es/ihn/ihm/er/dagegen/davon/dafür/damit/daran/darauf/denen/so",
   fillers: "und/ok/okay/also/gut/na/ja/nein/bitte/jetzt/dann/denn/aber/ach/äh/hallo/eigentlich/nun/so/tja/mal/genau/überhaupt | helfen sie mir | hilf mir | hilfe | ihnen/alle/zusammen",
+  openings: `übrigens/entschuldigung/entschuldige/verzeihung/sorry/außerdem/auch/erstens/zuletzt/sag/oh/ah/hm/moment/frage | entschuldigen/verzeihen/sagen/hören sie | sagen sie mir | @canTell | wissen sie | weißt du | ich frage mich | @wantToAsk | zur sicherheit | nur zur sicherheit
+    noch etwas/was/eins | eins/etwas noch | @oneMore frage/sache | ich habe/hab/hätte @oneMore frage | ich habe/hab/hätte da @oneMore frage`,
+  smallTalk: `@helloAlone | @thanksAlone | super/prima/toll/schön/perfekt/klar/verstehe/verstanden/interessant/wunderbar/ausgezeichnet/stimmt/richtig/aha/echt/wirklich/ehrlich/tschüss | in ordnung | alles klar/gut | ich verstehe | ach so/ja | sehr/wie gut/schön/interessant/hilfreich/nett/schade/traurig/seltsam
+    das hilft | das hilft mir | das ist gut/interessant/hilfreich/schön/klar/nett/schade/wahr | das ist sehr gut/interessant/hilfreich/schön/nett | das wusste ich nicht | das ergibt/macht sinn | gut zu wissen | was für ein glück | was für eine überraschung/erleichterung/freude | einen/ein moment/augenblick | warten sie
+    ist das so | im ernst | @mayI fragen | @mayI etwas/was/noch fragen | @mayI noch etwas/was fragen | @mayI _ frage stellen | @mayI noch eine frage stellen`,
+  oneMore: "eine/noch/letzte/andere/kurze/nächste/weitere/erste | noch/nur/eine eine/andere/letzte/kurze/weitere/kleine | noch/nur eine andere/letzte/kurze/weitere/kleine",
+  canTell: "können/könnten sie mir sagen | kannst/könntest du mir sagen",
+  wantToAsk: "ich wollte/möchte/würde fragen/wissen | ich wollte/möchte/würde gern/gerne/noch fragen/wissen | ich wüsste gern/gerne",
+  mayI: "darf/kann/dürfte/könnte ich | darf/kann/dürfte/könnte ich sie/dich/ihnen/dir",
   and: "und/oder",
   bare: `was/welche*/wer/wem/wen/wann/wie/wo/warum/wieso/etwas/nichts/alles/andere*/sache/sachen/dinge/möglichkeiten | hilft/hilf/helfen/geholfen/hilfreich/wirkt/wirken/nützt/nutzt/nützen/bringt/bringen/nützlich/besser/beste*/am/gut/gute/tun/tue/tut/machen/mache/macht
     möglich/probieren/versuchen/anfangen/beginnen/brauch*/passiert/weiß/wissen/kann/können/könnte/darf/sollte | ersten/lange/bald/schnell/oft/viel/viele/mehr/meisten/wirklich/eigentlich/noch/jetzt/dann/danach/davor/vorher/nachher/zuerst/nach/vor/bis/dauert/dauern/tag/tage/tagen/zeit/mal

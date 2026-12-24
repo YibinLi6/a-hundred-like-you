@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { captionOf } from "../../shared/agents/caption.js";
+import { OPENINGS, opened } from "../agents/helpers/openings.mjs";
 import { read } from "../agents/helpers/source.mjs";
 import { catalogue, load, openVisit, PUBLISHED } from "./helpers/world.mjs";
 
@@ -55,6 +56,14 @@ for (const code of LANGUAGES) {
     words.language = code;
     for (const kind of ["stands", "sound"]) for (const text of ASKED[code][kind]) assert.ok(kindsIn(text).includes(kind), `"${text}" asks ${kind}`);
     for (const text of ASKED[code].others) assert.deepEqual(kindsIn(text), [], text);
+  });
+}
+
+for (const code of LANGUAGES) {
+  test(`${code}: whatever small talk comes first, the question about the studies is heard. But "they" may be something else that they told`, async () => {
+    const { say } = await visiting({ code }), { stands: [named], sound: [trusted], they, told } = ASKED[code];
+    for (const first of OPENINGS[code].first) for (const question of [named, trusted, they]) assert.ok(say(opened(first, question, code)).next, opened(first, question, code));
+    for (const one of told) assert.equal(say(opened(`${one} `, they, code)).text, null, one);
   });
 }
 
@@ -139,6 +148,7 @@ test("without a study on the page, or next to a wish or another question, everyt
   const { say } = await visiting();
   assert.equal(say("Can I trust these studies? And when can I drive?").text, null, "nobody passes over the other question");
   assert.equal(say("Can I trust these studies? I want to climb the stairs again, too.").text, null);
+  assert.equal(say("Is that all? Has this study been withdrawn?").text, null);
   assert.ok(say("OK. So has this study been withdrawn?").next, "small words around it are no other question");
 });
 

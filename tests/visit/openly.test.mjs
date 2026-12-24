@@ -38,7 +38,7 @@ test("what somebody only tells is no goal, though it has the words of one", () =
 });
 
 test("the same words are a goal when somebody cannot do it, finds it hard, or loves it", () => holds([
-  ["I can't get to the bus stop.", ["transport", "walk"]],
+  ["I can't get to the bus stop.", ["walk"]],
   ["stairs are my enemy", ["stairs"]],
   ["My biggest goal is traveling to Italy with my wife.", ["transport"]],
   ["I live for my garden. I have roses and beans.", ["kneel"]],
