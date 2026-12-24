@@ -413,7 +413,8 @@ figures these are, and writes nothing as long as you leave `--list` out. If your
 `"infection": { "people": 105, "few": "counted" }`. Here about 105 people answered, and 5 or fewer of
 them gave an answer that counts. With `"others"`, 5 or fewer gave another one. `verify` needs that to
 compare the desk with the total. The exact total minus the figures of all other clinics can show how many
-it was: with three clinics sometimes for certain, with ten or more hardly.
+it was: with three clinics sometimes for certain, with ten or more hardly. The clinic's other figures can
+show it, too, if several questions count the same column.
 
 **If anybody can read the answers anyway**, `--records-are-public` holds nothing back. Use it only if anybody
 can already read these answers one by one, as in the records that NHS England publishes. We use it for our
