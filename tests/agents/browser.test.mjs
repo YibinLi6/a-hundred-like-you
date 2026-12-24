@@ -331,7 +331,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.ok(everyRequest(model).slice(before.asked).every(isGuide), "only the guide was asked, for the request the visitor then read");
     assert.ok(everyRequest(model).length - before.asked <= 1);
     assert.deepEqual(sent.slice(before.sent).filter(({ url }) => url.startsWith(ORIGINS.recovery) && /bridge|\?/.test(url)), []);
-    assert.match((await said("¿Qué necesito en casa las primeras semanas?")).text, /^No se ha enviado nada, .*: The recovery desk\.$/);
+    assert.match((await said("¿Qué necesito en casa las primeras semanas?")).text, /^No se ha enviado nada, .*: El mostrador de recuperación\.$/);
 
     await page.evaluate(() => window.dev.visit.setHospital(null));
     assert.equal((await said("How did it go at my own hospital?")).text, "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.");

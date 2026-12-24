@@ -47,19 +47,3 @@
 .beside .usual { padding-inline: .14em; background: var(--ink); color: var(--ground); }
 @media (max-width: 19rem) { .beside b { font-size: min(var(--t-title), 18vw); } }
 @media print { .beside .usual { background: none; color: var(--ink); outline: var(--line) solid var(--ink); } }
-
-/* A sign that needs help now: the number is the poster. A white field with a number in it dials. */
-.urgent:not(.alone) h2 { font-size: min(14.2vw, 34svh); line-height: 1; white-space: nowrap; }
-.urgent :is(h2, p) a { display: inline-block; padding: 0 .1em .07em; background: var(--floor-accent) padding-box; color: var(--floor); text-decoration: none; }
-.urgent p a { margin: -.9375rem; border: .9375rem solid transparent; outline-offset: -.6875rem; } /* room for a finger that nobody sees */
-.urgent .panel-body { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 62.01rem) { .urgent:not(.alone) .t-head { max-width: none; font-size: var(--t-say); } }
-@media (max-width: 40rem) {
-  .urgent:not(.alone) h2 { font-size: min(4.25rem, 24vw); }
-  .urgent h2 a { display: block; width: calc(100vw - 2 * var(--side)); margin-block: .75rem; padding-inline: 0; font-size: min((100vw - 2 * var(--side)) / 2.2, 26svh); text-align: center; }
-  .urgent .t-head { font-size: min(var(--t-head), 12.5vw); }
-  .urgent .btn { padding-inline: min(2rem, 8vw); font-size: min(var(--t-sub), 10vw); }
-  .alone .panel-body { gap: 1.25rem; }
-  .alone .helplines { gap: .75rem; }
-  .alone .helplines b { font-size: min(16vw, 3.75rem); }
-}

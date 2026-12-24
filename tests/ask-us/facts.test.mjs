@@ -161,6 +161,41 @@ lines("now", "knee-pain", [
   ["Does the pain in the knee go? She has severe asthma.", null],
 ]);
 
+// "Little or no pain" is what they hope for. Cut at the "or", it once said that they have none today.
+lines("now", "hip-pain", [
+  ["What are the chances of little or no pain after a new hip? She has moderate pain.", "1"],
+  ["After a new hip, how many have little or no pain?", null],
+  ["After a new hip, what are the chances that she has little or no pain?", null],
+  ["She needs a new hip and wants little or no pain.", null],
+  ["Percentage with no pain or only very mild pain after hip replacement", null],
+  ["How many have no pain any more with a new hip?", null],
+  ["She has little or no pain in the hip now.", "?"],
+  ["Her hip pain is very mild now. How many have no pain after a new hip?", "3"],
+  ["I have a new hip coming up, moderate pain, how likely is it to be pain free?", "1"],
+  ["How many people with severe pain have no pain after a new hip?", "0"],
+  ["How many women who have mild pain now are free of pain after a new hip?", "2"],
+]);
+lines("now", "hip-stairs", [
+  ["How many people who climb the stairs with some difficulty now can do it easily after a new hip?", "2"],
+  ["How many can climb the stairs easily after a new hip if they can't do it now?", "0"],
+  ["How many can now climb the stairs easily with a new hip?", null],
+  ["Dad can hardly climb the stairs so he wants a new hip.", "1"],
+  ["As she can no longer climb the stairs she wants a new hip.", "0"],
+  ["She used to walk for hours and climb the stairs easily.", null],
+  ["She climbs the stairs with a little difficulty and hopes to do it with none.", "3"],
+  ["Please tell me whether people with a new hip climb the stairs without trouble.", null],
+  ["How many can no longer climb the stairs after a new hip?", null],
+]);
+lines("now", "knee-walk", [
+  ["What is the chance of walking for more than a quarter of an hour without severe pain?", null],
+  ["He hopes to walk for an hour, with little pain, after his new knee.", null],
+  ["I can walk for more than half an hour.", "4"],
+  ["I can walk for more than a quarter of an hour.", "?"],
+  ["She can walk for no more than ten minutes.", "2"],
+  ["She can walk for less than five minutes.", "1"],
+  ["I can walk for 25 minutes before the pain is severe.", "3"],
+]);
+
 lines("conditions", "hip-stairs", [
   ["He has diabetes and high blood pressure.", "2+"],
   ["She has asthma.", "1"],

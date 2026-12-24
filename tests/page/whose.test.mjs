@@ -4,12 +4,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Count } from "../../shared/count/count.js";
 import { sayAnswer } from "../../shared/count/say.js";
-import { asMe, forWhom, fromMe, SAY } from "../../sites/main/js/page/wording.js";
+import * as sentences from "../../shared/count/sentences.js";
+import { inEnglish } from "../../shared/ui/translate.js";
 import { askedFor, whose } from "../../sites/main/js/page/whose.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
+import { load } from "../agents/helpers/source.mjs";
 import { World } from "../count/world.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 
+const { asMe, forWhom, fromMe, SAY } = await load("sites/main/js/page/wording.js");
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
 
 /** Everybody in the word of the visitor, never in one that we would choose. */
@@ -66,7 +69,7 @@ function* everythingSaid(count) {
     const every = question.traits.reduce((all, trait) => all.flatMap((about) => catalogue.traits[trait].bins.map((value) => ({ ...about, [trait]: value }))), [{}]);
     for (const about of every) {
       const answer = count.answer(question.id, about);
-      for (const chosen of ["everyone", ...answer.steps.keys()]) yield { id: question.id, said: sayAnswer(question, { ...answer, chosen }) };
+      for (const chosen of ["everyone", ...answer.steps.keys()]) yield { id: question.id, said: sayAnswer(question, { ...answer, chosen }), onPage: sentences.sayAnswer(question, { ...answer, chosen }) };
     }
   }
 }
@@ -76,8 +79,10 @@ test("every sentence about people like the visitor can be about people like thei
   await Promise.all(catalogue.questions.map(({ id }) => count.table(id)));
   const texts = (said) => Object.values(said).flatMap((part) => (typeof part === "string" ? [part] : Array.isArray(part) ? part.map((one) => one.text ?? one) : []));
   const seen = new Set();
-  for (const { id, said } of everythingSaid(count)) {
+  for (const { id, said, onPage } of everythingSaid(count)) {
     assert.deepEqual(forWhom(said, null), said);
+    const { fromParts, ...asText } = said; // the page has them in the sentence itself
+    for (const change of [forWhom, asMe]) assert.deepEqual(inEnglish(change(onPage, "mum")), change(asText, "mum"), id);
     const about = texts(forWhom(said, "mum")), before = texts(said);
     assert.equal(about.length, before.length);
     about.forEach((text, i) => {
@@ -100,7 +105,7 @@ test("the questions for the surgeon can be about somebody else", async () => {
   const [evidence, recovery] = await Promise.all(["evidence", "recovery"].map((site) => readJson(inRoot("sites", site, "cards.json"))));
   const asks = [...evidence, ...recovery].map(({ ask }) => ask).filter(Boolean);
   assert.ok(asks.length >= 40);
-  for (const ask of [...asks, SAY.risks, SAY.forecast]) {
+  for (const ask of [...asks, inEnglish(SAY.risks), inEnglish(SAY.forecast)]) {
     assert.equal(fromMe(ask, null), ask);
     const theirs = fromMe(ask, "mum");
     if (/I will be helping/.test(ask)) assert.equal(theirs, ask, "the card for whoever helps is about the visitor");

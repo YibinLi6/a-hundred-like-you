@@ -2,23 +2,26 @@
 // same person hands it over who took the request (shared/ui/request.js). A figure is one of a hundred
 // too, so the hundred show it.
 
-import { el, fill, list as listed } from "../../ui/dom.js";
+import { el, fill } from "../../ui/dom.js";
 import { taker } from "../../ui/handover.js";
+import { list as listed, t } from "../../ui/translate.js";
 import { evidenceCard, recoveryCard } from "./cards.js";
 import { SCENES } from "./figures.js";
+import { onward } from "./onward.js";
 import { ownWords } from "./usual.js";
-
-const DESKS = { evidence: "the evidence desk", recovery: "the recovery desk" };
+import { DESKS } from "./wording.js";
 
 export function found(page) {
   const { visit } = page;
   const section = document.getElementById("found");
   const title = el("h1", { class: "t-label", id: "found-title", tabindex: "-1" });
   const list = el("div", { class: "cards" });
-  const back = el("button", { class: "btn", type: "button", onClick: () => history.back() }, "Go back");
+  const back = () => el("button", { class: "btn", type: "button", onClick: () => history.back() }, t`Go back`);
   const sender = el("div", { class: "sender" });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
-  fill(section, el("div", { class: "found-head" }, sender, title, back), list);
+  // Cards are several screens long. At their end the visit goes on: from an answer to the next one.
+  const next = onward(page), end = el("div", { class: "found-end" }, back());
+  fill(section, el("div", { class: "found-head" }, sender, title, back()), list, end, next.element);
 
   /** The words come together, with what is usual there, so that the figure never stands alone. */
   function figure(own) {
@@ -32,8 +35,8 @@ export function found(page) {
 
   return {
     section,
-    title: "What came back",
-    show({ refs, question }) {
+    title: t`What came back`,
+    show({ scene, refs, question }) {
       const cards = refs.flatMap((ref) => visit.cards.find((card) => card.ref === ref) ?? []); // in the order they were sent
       const figures = visit.figures.filter(({ ref }) => refs.includes(ref));
       const own = cards.length === 0 && figures.length === 1 ? figures[0] : null;
@@ -42,7 +45,10 @@ export function found(page) {
       else page.stage.arrive();
       const colours = SCENES[goal?.scene ?? "arrive"];
       fill(sender, taker({ colours, desk: colours.accent }));
-      title.textContent = `From ${cards.length ? listed([...new Set(cards.map(({ desk }) => DESKS[desk]))]) : "the desk for your hospital"}`;
+      fill(title, cards.length ? t`From ${listed([...new Set(cards.map(({ desk }) => DESKS[desk]))])}` : t`From the desk for your hospital`);
+      next.element.hidden = own !== null || scene !== "answer";
+      end.hidden = own !== null || scene === "answer";
+      if (!next.element.hidden) next.draw({ question: visit.questions.get(question) });
       fill(list, figures.map(figure), cards.map((card) => (card.desk === "evidence" ? evidenceCard : recoveryCard)(card, { large: true, whose: page.whose })));
       if (!own?.figure) return page.stage.stand(null);
       list.firstChild.append(stand);

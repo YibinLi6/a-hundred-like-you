@@ -2,14 +2,8 @@
 // walk far. How many can sleep through the night?" is about the night. The words for each question
 // come from words.js. This file adds where to look, and when a word means something else.
 
+import { HOW_MANY, joinLittleOrNo, START, WONDERS } from "../agents/question-start.js";
 import { clauses, fold } from "../agents/quotes.js";
-
-const HOW_MANY = /\bhow (?:many|often|likely)\b|\bwhat (?:share|percentage|proportion|number|are the (?:chances|odds))\b/i;
-/** Asks without a question mark, too: "I'd like to know if ...", but not "I don't know if he can walk far". */
-const WONDERS = /(?<!(?:n[’']?t|not|never) )\b(?:know|hear|wonder\w*|curious|ask\w*|tell (?:me|us)) (?:if|whether)\b/i;
-const IN_OTHER_WAYS = /\bhow (?:much|far|well|did|do|does|was|were|is|are)\b|\bwhat (?:happens|happened)\b|\bwhether\b|\b(?:know|say|see|sure|heard|idea|out) if\b|\b(?:know|knows|have|has|is|are|did|does|do) (?:of )?any(?:one|body)\b|(?:^|[,;:] |\b(?:and|so|but|then|also) )(?:can|could|will|would|does|do|did|is|are|has|have|was|were) (?:i|you|we|he|she|they|it|people|others|patients|women|men|most|many|any\w*|the|a|my|your|our|her|his|their|this|that|these|those)\b/i;
-/** Where a sentence begins to ask: "My mum can't walk far, so I wonder how many can kneel." */
-const START = new RegExp([HOW_MANY, WONDERS, IN_OTHER_WAYS].map(({ source }) => source).join("|"), "i");
 
 /** Other forms of a word, and two things that are one: "kneel down and get up again". */
 const SAME = [
@@ -22,11 +16,16 @@ const SAME = [
   [/\b(kneel\w*(?: down)?),? and (?:then )?(?:get|stand)\w* (?:back )?up\b/gi, "$1"],
 ];
 
+/**
+ * How well something goes, and no goal of its own: "do the housework with little pain". But "live
+ * without pain" and "are pain free" are one.
+ */
+const PAINLESSLY = /(?<!\b(?:live|lives|living|lived|be|are|is|was|were|been|being|become|left|end up|ends up|ending up|stay|feel|go|cope|coping|deal|dealing|help|helps|trouble|problems?) )(?:\bwithout (?:\w+ ){0,4}?(?:pain\w*|hurt\w*|ach\w+|sore)\b|\bwith (?:(?:only|just|very|hardly|barely|any|little|no|less|minimal|mild|slight|some|much|more|a|bit|lot|of|moderate|severe|great|deal|bad|terrible|constant) ){1,5}(?:pain|aches?|aching|discomfort)\b|\bpain ?free\b|\bpainlessly\b)/g;
 /** Words in another role: "walk down the stairs", "climb them without pain". They count only when nothing else is asked. */
 const ASIDE = {
   walk: /\bwalk\w*(?= (?:\w+ ){0,2}(?:up|down|(?:up|down)?stairs?|steps)\b| (?:\w+ ){0,5}limp)|\b(?:join\w*|on|during|for|at|the|our|your|next|this|a|weekly|group) (?:(?!can|could|will|would|to|who)\w+ )?walks?\b|\bwalking (?:group|club|gang|with (?:us|this|the|you))\b|\bwalkers?\b|\b(?:once|when|while|now) (?:\w+ ){0,3}walk\w*/g,
   stand: /\bget(?:ting)? up\b/g,
-  pain: /\bwithout (?:\w+ ){0,4}?(?:pain\w*|hurt\w*|ach\w+|sore)\b/g,
+  pain: PAINLESSLY,
 };
 /**
  * Words that lead to a question although people were asked something a little different: there is a
@@ -75,7 +74,7 @@ const unique = (found) => [...new Set(found.map(({ id }) => id))];
  *   true when only the story around the question names them, and the question doesn't point there
  */
 export function askedIn(request, joint, words) {
-  const text = SAME.reduce((same, [form, plain]) => same.replace(form, plain), request);
+  const text = SAME.reduce((same, [form, plain]) => same.replace(form, plain), joinLittleOrNo(request, "little"));
   const sentences = text.split(/(?<=[.!?])\s+|\n+/);
   const [first, others] = [true, false].map((so) => sentences.filter((one) => HOW_MANY.test(one) === so));
   const questions = [...first, ...others.filter((one) => /\?\s*$/.test(one) || WONDERS.test(one))];
@@ -83,7 +82,9 @@ export function askedIn(request, joint, words) {
   const asking = questions.length ? questions : sentences.filter((one) => START.test(one));
   const parts = asking.map((one) => one.slice(Math.max(0, one.search(START))));
   const found = [parts, asking, sentences].map((texts) => ({ texts, ...inTexts(texts, joint, words) }));
-  const { asked, nearly, near, texts } = found.find((one) => one.asked.length || one.near.length) ?? found.at(-1);
+  // "How many can do it without pain?" is about what "it" is, if the story says that.
+  const isInTheStory = (one) => one.isAside && POINTS_BACK.test(asking.join(" ")) && !found.at(-1).isAside;
+  const { asked, nearly, near, texts } = found.find((one) => (one.asked.length || one.near.length) && !isInTheStory(one)) ?? found.at(-1);
   return { asked, nearly, near, beside: texts === sentences && asking.length > 0 && !POINTS_BACK.test(asking.join(" ")) };
 }
 
@@ -91,8 +92,8 @@ export function askedIn(request, joint, words) {
 function inTexts(texts, joint, words) {
   const found = texts.flatMap((text) => clauses(text)).flatMap((clause) => inClause(fold(clause.text).text, joint, words));
   const [exactly, nearly, near, aside] = ["asked", "nearly", "near", "aside"].map((role) => unique(found.filter((one) => one.role === role)));
-  const asked = unique(found.filter(({ role }) => role === "asked" || role === "nearly"));
-  return { asked: asked.length || near.length ? asked : aside.slice(0, 1), nearly: nearly.filter((id) => !exactly.includes(id)), near };
+  const asked = unique(found.filter(({ role }) => role === "asked" || role === "nearly")), isAside = !asked.length && !near.length && aside.length > 0;
+  return { asked: isAside ? aside.slice(0, 1) : asked, nearly: nearly.filter((id) => !exactly.includes(id)), near, isAside };
 }
 
 /** What one folded clause is about: [{ id, role }], where role is "asked", "nearly", "near" or "aside". */

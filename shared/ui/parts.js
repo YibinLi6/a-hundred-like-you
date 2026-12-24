@@ -2,10 +2,12 @@
 // where the model wrote a reference and marked what the model made up. Here each part becomes text,
 // a number, a link or a crossed-out piece, and never HTML.
 
-import { el, list } from "./dom.js";
+import { el } from "./dom.js";
+import { list, Sentence, t, together } from "./translate.js";
 
+const bent = (text) => text.replace(/"([^"]+)"/g, "\u201C$1\u201D").replace(/(\p{L})'(?=\p{L})/gu, "$1\u2019");
 /** Straight quotation marks in pairs become curly ones, and so do apostrophes inside words. */
-export const curly = (text) => text.replace(/"([^"]+)"/g, "\u201C$1\u201D").replace(/(\p{L})'(?=\p{L})/gu, "$1\u2019");
+export const curly = (text) => (text instanceof Sentence ? text.changed(bent) : bent(text));
 
 /**
  * Agents often write a name and then its reference: "Being shown how to kneel" [E07]. Returns the
@@ -36,7 +38,7 @@ export function nodesOf(parts, { card = () => null } = {}) {
     const title = curly(known.title);
     const link = known.href || known.onClick ? el("a", { href: known.href ?? "#", onClick: known.onClick }, title) : el("b", {}, title);
     const before = typeof nodes.at(-1) === "string" ? nodes.pop() : "";
-    const rest = withoutName(before, [title, ...(known.names ?? []).map(curly)]);
+    const rest = withoutName(before, [String(title), ...(known.names ?? []).map(curly)]);
     if (rest !== null) nodes.push(rest, link);
     else if (/[\p{L}\p{N}]\s*$/u.test(before)) nodes.push(before, "(", link, ")");
     else nodes.push(before, link);
@@ -48,15 +50,16 @@ export function nodesOf(parts, { card = () => null } = {}) {
 export function whyOf(parts) {
   const struck = [...new Set(parts.filter((part) => part.type === "struck").map((part) => part.why))];
   const unknown = parts.some((part) => part.type === "unknown");
-  return [
-    struck.length > 0 && `Crossed out: ${list(struck)}.`,
-    unknown && "The guide named a source this page doesn't have, so it was left out.",
-  ].filter(Boolean).join(" ");
+  if (struck.length === 0 && !unknown) return "";
+  return together(
+    struck.length > 0 && t`Crossed out: ${list(struck.map((why) => t(why)))}.`,
+    unknown && t`The guide named a source this page doesn't have, so it was left out.`,
+  );
 }
 
 /** The parts as plain text, for a screen reader. */
 export function textOf(parts, options) {
   return nodesOf(parts.filter((part) => part.type !== "struck"), options)
-    .map((node) => (typeof node === "string" ? node : node.textContent)).join("")
+    .map((node) => node.textContent ?? String(node)).join("")
     .replace(/\s+([.,;:?!])/g, "$1").replace(/\s{2,}/g, " ").trim();
 }

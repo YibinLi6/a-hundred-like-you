@@ -3,11 +3,13 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { offer } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, titleOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
-const EXAMPLE = { kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }), place: { scene: "answer", question: "knee-kneel" } };
+const HER = { sex: "woman", disability: "yes" };
+const EXAMPLE = { kept: visitWith(["knee-kneel"], { taps: HER }), place: { scene: "answer", question: "knee-kneel" } };
 
 /** Remembers when the crowd paints. It begins every picture with its ground. */
 const watchPaints = (page) => page.addInitScript(() => {
@@ -100,8 +102,10 @@ export function movement(world) {
 
   test("whoever switches between people like them and everyone need not wait, and nothing else moves", async (t) => {
     for (const [width, height] of [[1440, 900], [390, 844]]) {
-      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height, still: false, before: watchPaints });
+      const page = await openPage(t, world.sites, { ...EXAMPLE, kept: visitWith(["knee-kneel"], { taps: HER, told: [] }), width, height, still: false, before: watchPaints });
       await answered(page);
+      await offer(page).waitFor(); // it takes room from the page, and on a phone the switch may be half behind it
+      await page.locator("#answer .switch").scrollIntoViewIfNeeded();
       await untilStill(page);
       const places = () => Promise.all(["#answer .switch", "#answer .stand"].map((part) => boxes(page, part)));
       const before = await places(), title = await titleOf(page);

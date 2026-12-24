@@ -5,6 +5,7 @@ import { mountRequest } from "../../ui/request.js";
 import { SETUP_WORDS } from "../../ui/setup.js";
 import { HAS_FREE_AI, MAIN_PAGE } from "../../bridge/main-page.js"; // written by build.mjs
 import { openDesk } from "../site.js";
+import { unfold } from "./fold.js";
 import { speak } from "./speak.js";
 import { showTogether } from "./together.js";
 
@@ -36,14 +37,12 @@ export async function openVoice() {
   const there = (id) => `${MAIN_PAGE}/#${id}`;
   /** The way to an AI that needs no key. The hospital goes along behind the "#", which no server gets to see. */
   const toAnAi = (look) => el("a", { class: look, href: there(`hospital=${code.toLowerCase()}`) }, INSTEAD);
-  // Where hardly anyone answered, some questions are not on the page. Their joint is.
-  const here = (id) => (document.getElementById(id) ? id : questions.get(id).joint);
   const told = new Set(); // the questions that all desks have answered here
   let found = [], together = null;
   agents.on("shown", ({ questions: ids }) => { found = ids; });
   // The figure for everybody comes into view before the visitor is asked about the others.
   agents.on("some", ({ plan, answer, said }) => {
-    if (!answer) return goTo(here(plan.shown[0]));
+    if (!answer) return goTo(plan.shown[0]);
     told.add(plan.ask.text);
     together = showTogether(answer, { said, left: plan.left, there: there(plan.ask.question.id) });
   });
@@ -59,7 +58,7 @@ export async function openVoice() {
     card(ref) {
       const question = ref.startsWith(`${code}:`) && questions.get(ref.slice(code.length + 1));
       // The desk's agent says the name of the question itself: "[RVR:knee-kneel] shows how ... went".
-      return question ? { title: figures[question.id] ? "This figure" : "England's figure", href: `#${here(question.id)}` } : null;
+      return question ? { title: figures[question.id] ? "This figure" : "England's figure", href: `#${question.id}` } : null;
     },
     onTurn(turn) {
       const [first, ...others] = found, answer = together;
@@ -72,7 +71,7 @@ export async function openVoice() {
         if ([document.body, guide.element].includes(document.activeElement)) (answer ?? guide.element).focus({ preventScroll: true });
         return waysAfter(turn.some);
       }
-      if (first) goTo(here(first));
+      if (first) goTo(first);
       return [
         // Without an AI the words may fit two questions, for a knee and for a hip.
         ...(turn.byWords ? others.map(linkTo) : []),
@@ -83,7 +82,7 @@ export async function openVoice() {
 
   function linkTo(id) {
     const { name, joint } = questions.get(id);
-    return el("a", { class: "btn small", href: `#${here(id)}` }, `${name}, after a new ${joint}`);
+    return el("a", { class: "btn small", href: `#${id}` }, `${name}, after a new ${joint}`);
   }
 
   /** What helps on after a question about some of the people. */
@@ -107,8 +106,9 @@ export async function openVoice() {
  */
 const firstToAsk = (figures) => (figures["hip-socks"] && !figures["knee-kneel"] ? "How many people with a disability could put on their own socks?" : "How many women with a disability could kneel?");
 
-/** Shows a question, marked as the one it is about. */
+/** Unfolds a question and shows it, marked as the one it is about. */
 function goTo(id) {
+  unfold(id);
   location.hash = id;
   document.getElementById(id).scrollIntoView();
 }

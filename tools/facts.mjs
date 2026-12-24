@@ -21,6 +21,8 @@ import { REGIONS } from "./regions.mjs";
 
 const grouped = (number) => number.toLocaleString("en-GB");
 const total = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
+/** Here every region answers. */
+const REGIONS_IN = { answered: REGIONS.length, asked: REGIONS.length, leftOut: [] };
 const inWords = (number) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][number] ?? grouped(number);
 
 export async function makeFacts() {
@@ -163,7 +165,7 @@ function addQuestions(add, catalogue, counts) {
     add(`${question.id}-everyone`, ofHundred(everyone.share), `Of 100 people who answered ${what}, how many ${question.can}`, `${ofHundred(everyone.share)} of 100`);
     add(`${question.id}-can`, everyone.can, `People who ${question.can}`);
     add(`${question.id}-people`, everyone.people, `People who answered ${what}, after the operation`);
-    addOthers(add, question.id, `people who answered ${what}`, sayAnswer(question, { ...answer, about: {}, regions: { leftOut: [] } }).others);
+    addOthers(add, question.id, `people who answered ${what}`, sayAnswer(question, { ...answer, about: {}, regions: REGIONS_IN }).others);
     const before = shareBefore(catalogue, question, layout, sum);
     if (before !== null) add(`${question.id}-before`, ofHundred(before), `Of 100 of these same people, how many could do it before the operation`, `${ofHundred(before)} of 100`);
   }
@@ -202,7 +204,7 @@ function addExample(add, catalogue, counts, sheets) {
   const about = { now: "0", disability: "yes", sex: "woman" }, who = "women with a disability who could not kneel before the operation";
   const answer = answerFrom(layout, addUp([...counts.get(question.id).values()]), about), [now, disability, woman] = answer.steps;
   add("example", ofHundred(woman.share), `Of 100 ${who}, how many could kneel with little or no difficulty afterwards`, `${ofHundred(woman.share)} of 100`);
-  addOthers(add, "example", who, sayAnswer(question, { ...answer, about, regions: { leftOut: [] } }).others);
+  addOthers(add, "example", who, sayAnswer(question, { ...answer, about, regions: REGIONS_IN }).others);
   const easier = ofHundred(1 - woman.levels[0] / woman.people); // they all start with the worst answer, so any other is better
   add("example-easier", easier, `Of 100 ${who}, how many found it easier afterwards than before`, `${easier} of 100`);
   for (const [id, words, isIn] of AGES) {
@@ -318,8 +320,8 @@ async function addSizes(add, catalogue, desks) {
  */
 export async function addOfficialCheck(add, file) {
   if (!(await exists(file))) return;
-  const { sites, passed, date } = await readJson(file);
-  if (passed === sites) add("sites-pass-official-check", passed, `Our agentic websites that pass the challenge's own check, vendor/conformance: every one of them, on ${date}`);
+  const { sites, passed, live, date } = await readJson(file);
+  if (passed === sites) add("sites-pass-official-check", passed, `Our agentic websites that pass the challenge's own check, vendor/conformance: every one of them${live ? ", as they are online," : ""} on ${date}`);
 }
 
 if (isStarted(import.meta)) {

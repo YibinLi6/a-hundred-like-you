@@ -2,6 +2,7 @@
 // a hundred people more, in the blue that all of England wears here.
 
 import { el } from "../../ui/dom.js";
+import { unfold } from "./fold.js";
 import { watch } from "./lines.js";
 
 const NEVER_APART = "\u00A0"; // a space at which no line ends
@@ -19,33 +20,19 @@ export function showTogether({ question, group, of100, others, everyone }, { sai
   const id = [question.id, ...Object.entries(group).flat()].join("-");
   const partly = others.slice(0, -1).reduce((sum, some) => sum + some, 0);
   document.getElementById(id)?.closest(".together").remove();
-  const { heading, named, put } = placeFor(question), earlier = document.querySelectorAll(`.together[data-about="${question.id}"]`);
+  const place = document.getElementById(question.id), heading = place.querySelector("h3") ? "h4" : "h5";
   const line = el("div", { class: "hundred", "aria-hidden": "true", dataset: { scene: question.scene, question: question.id, joint: question.joint, count: of100, partly, whose: "england" } },
     el("i", { class: everyone > 75 ? "england left" : "england", style: { "--at": everyone } }, "Everyone"));
-  const part = el("section", { class: "together", tabindex: "-1", "aria-labelledby": id, dataset: { about: question.id } },
+  const part = el("section", { class: "together", tabindex: "-1", "aria-labelledby": id },
     el("header", {},
-      el(heading, { class: "t-sub", id }, named ? say.whom : `${question.name}: ${say.whom.charAt(0).toLowerCase()}${say.whom.slice(1)}`),
+      el(heading, { class: "t-sub", id }, say.whom),
       el("p", { class: "figures" }, el("span", {}, el("b", {}, of100 || "Under 1"), ` of${NEVER_APART}100 at all hospitals together`))),
     line,
     el("div", { class: "notes" },
       el("p", {}, [...say.others, say.wider, say.counted, say.missing].filter(Boolean).join(" ")),
       el("p", {}, [say.everyone, ...say.next, ...left].join(" "), " ", el("a", { href: there }, "Go on from here on A Hundred Like You"))));
-  if (earlier.length) earlier[earlier.length - 1].after(part);
-  else put(part);
+  place.append(part);
+  unfold(question.id);
   watch(line);
   return part;
-}
-
-/**
- * Where it goes, which heading it gets, and whether the question's name stands above it already.
- * A question that too few people answered here is only a line in a list, or not on the page at all.
- */
-function placeFor({ id, joint, kind }) {
-  const place = document.getElementById(id);
-  if (place?.matches(".question")) {
-    const heading = place.querySelector("h3") ? "h4" : "h5";
-    return { heading, named: true, put: (part) => (place.closest(".everyone") ? place.after(part) : place.append(part)) };
-  }
-  if (place) return { heading: kind === "goal" ? "h3" : "h4", named: false, put: (part) => place.closest(".missing").after(part) };
-  return { heading: "h3", named: false, put: (part) => document.getElementById(joint).append(part) };
 }

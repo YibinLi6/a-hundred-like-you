@@ -6,6 +6,7 @@ import "./browser/every-page.mjs";
 import "./browser/loading.mjs";
 import "./browser/cards.mjs";
 import "./browser/hospitals.mjs";
+import "./browser/folding.mjs";
 import "./browser/other-sites.mjs";
 import "./browser/asking.mjs";
 import "./browser/together.mjs";

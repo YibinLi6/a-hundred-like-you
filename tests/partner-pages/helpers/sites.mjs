@@ -24,6 +24,8 @@ export const folderOf = (region) => `desks-${region}`;
 
 /** Pages that are only read are built here, without our relay. It is kept, so that the next run writes only what changed. */
 const OUT = inRoot("dist", "partner-pages-test");
+/** Where our source code is in the pages that a browser opens. Those that are only read name no such place, because it isn't public yet. */
+export const SOURCE = "https://example.com/someone/our-code";
 /** The addresses in those pages. Nobody opens them. */
 export const NOWHERE = originsFrom((name) => `https://${name}.example`);
 
@@ -62,7 +64,7 @@ export async function openSites() {
     for (const name of [...Object.keys(sitesOf(NOWHERE)), "stranger"]) servers.set(name, await serveSite(path.join(out, name), 0));
     const origins = originsFrom((name) => addressOf(servers.get(name)));
     servers.set("relay", await serveRelay({ port: 0, origin: withFreeAi(origins).join(), modelUrl: model.url }));
-    await buildInto(out, { ...origins, relay: `${addressOf(servers.get("relay"))}/v1` });
+    await buildInto(out, { ...origins, source: SOURCE, relay: `${addressOf(servers.get("relay"))}/v1` });
     await cp(path.join(out, "recovery", "runtime"), path.join(out, "stranger", "runtime"), { recursive: true });
     await writeFile(path.join(out, "stranger", "index.html"), "<!doctype html><title>A site that is not ours</title><link rel=icon href=data:,>");
   } catch (error) {

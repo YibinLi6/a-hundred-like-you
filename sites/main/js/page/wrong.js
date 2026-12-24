@@ -1,7 +1,9 @@
 // "What went well, what went wrong": both sides next to each other, because one alone misleads. It is
 // about everyone with the new joint, not about people like the visitor, and it says so.
 
+import { NEW_JOINT } from "../../count/sentences.js";
 import { el, fill } from "../../ui/dom.js";
+import { t } from "../../ui/translate.js";
 import { facts, forEveryone } from "./facts.js";
 import { colours, hundred, line } from "./figures.js";
 import { forWhom, wentWrong } from "./wording.js";
@@ -16,10 +18,10 @@ export function wrong(page) {
   const ill = el("div", { class: "ill", style: colours("hands") });
   const crowd = el("div", { class: "crowd" }); // the hundred, as large as there is room
   const element = el("section", { class: "part", id: "wrong", hidden: true },
-    el("h2", { class: "t-title", tabindex: "-1" }, "What went well, what went wrong"), whom,
+    el("h2", { class: "t-title", tabindex: "-1" }, t`What went well, what went wrong`), whom,
     el("div", { class: "both" }, well, ill),
-    el("p", { class: "t-lead" }, "People said this themselves, about six months after the operation. Those who died or did not answer are not in it."),
-    el("p", { class: "t-head" }, "Ask your surgeon for your own risk."));
+    el("p", { class: "t-lead" }, t`People said this themselves, about six months after the operation. Those who died or did not answer are not in it.`),
+    el("p", { class: "t-head" }, t`Ask your surgeon for your own risk.`));
   let shown = null; // the joint, and what stands there about it
   let whose = null; // for whom it was written
   let opened = null; // { id, from }: the line whose answer is on stage, and the answer it was opened from
@@ -46,12 +48,12 @@ export function wrong(page) {
   function draw() {
     const { joint, better, little, not, wrong: lines } = shown;
     let from = 0; // so that every line has other people
-    fill(whom, forWhom(`This is everyone who had a new ${joint}, not only people like you.`, whose));
-    fill(well, el("h3", { class: "t-head" }, `${better} of 100 said their ${joint} was much better than before.`),
-      el("p", {}, `${little} more said a little better. ${not} said the same or worse.`), crowd);
-    fill(ill, el("h3", { class: "t-head" }, "What went wrong for some"),
+    fill(whom, forWhom(t`This is everyone who had ${NEW_JOINT[joint]}, not only people like you.`, whose));
+    fill(well, el("h3", { class: "t-head" }, joint === "knee" ? t`${better} of 100 said their knee was much better than before.` : t`${better} of 100 said their hip was much better than before.`),
+      el("p", {}, t`${little} more said a little better. ${not} said the same or worse.`), crowd);
+    fill(ill, el("h3", { class: "t-head" }, t`What went wrong for some`),
       el("ul", {}, lines.map((one) => { from += one.count; return row(one, from - one.count); })),
-      el("p", {}, "Of 100 people. One person can be in more than one line."));
+      el("p", {}, t`Of 100 people. One person can be in more than one line.`));
     element.hidden = false;
     gather();
   }
@@ -77,6 +79,6 @@ export function wrong(page) {
       opened = null;
     },
     /** The way back to the line that led to the answer to this question, or null. */
-    wayBack: ({ id }) => (opened?.id === id ? el("button", { class: "btn", type: "button", onClick: () => history.back() }, "Go back") : null),
+    wayBack: ({ id }) => (opened?.id === id ? el("button", { class: "btn", type: "button", onClick: () => history.back() }, t`Go back`) : null),
   };
 }

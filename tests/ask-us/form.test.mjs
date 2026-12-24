@@ -20,6 +20,12 @@ test("the form becomes plain sentences, the question first", () => {
   assert.equal(unfold("New hip. Question: can kneel. Person: a woman."), "New hip. How many can kneel? a woman.");
 });
 
+test("every part of what stands behind Now says so, because it counts more than the rest", () => {
+  assert.equal(unfold("New hip. Now: has moderate pain, can hardly walk. Question: can walk far."), "New hip. How many can walk far? has moderate pain now, can hardly walk now.");
+  const form = "New hip. Question: how many have no pain? Now: has mild pain. Person: a woman, had severe pain at first.";
+  assert.equal(factsIn(unfold(form), words.byId.get("hip-pain"), words).facts.now, "2");
+});
+
 test("a request in plain words stays as it is", () => {
   for (const request of ["", "How many can kneel after a new knee? She can't now.", "Doreen's knee: can she kneel? Disability: yes."]) assert.equal(unfold(request), request);
 });
@@ -40,6 +46,9 @@ const FORMS = [
   ["New knee. Question: how many can do housework? Now: pain stops them doing housework. Person: a man. Disability: yes.", "knee-work", { now: "0", sex: "man", disability: "yes" }],
   ["New knee. Question: can do housework. Now: pain stops housework. Person: a person. Disability: yes.", "knee-work", { now: "0", disability: "yes" }],
   ["New knee. Question: can do housework. Now: pain doesn't stop housework. Person: a person. Disability: yes.", "knee-work", { disability: "yes" }],
+  // "Little or no pain" is what the question hopes for, and no second question. goal-words.test.mjs has many more.
+  ["New hip. Question: what is the chance of having little or no pain? Now: has moderate pain. Person: a woman. Disability: no.", "hip-pain", { now: "1", sex: "woman", disability: "no" }],
+  ["New knee. Question: can do usual work and housework with little or no pain. Now: not said. Person: a man. Disability: no.", "knee-work", { sex: "man", disability: "no" }],
   // "How difficult is it?" asks. It doesn't say that it is difficult now.
   ["New knee. Question: how difficult is washing? Now: great difficulty. Person: a woman. Disability: no.", "knee-wash", { now: "1", sex: "woman", disability: "no" }],
   ["New hip. Question: how hard are the stairs? Now: not said. Person: a man. Disability: not said.", "hip-stairs", { sex: "man" }],

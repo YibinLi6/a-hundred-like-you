@@ -12,32 +12,33 @@
 
 import { callsForHelp } from "../agents/help.js";
 import { cutAt, endsSentence } from "./cut.js";
-import { calm, el, fill } from "./dom.js";
+import { calm, el, fill, label } from "./dom.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
 import { nodesOf, textOf, whyOf } from "./parts.js";
+import { moment, Sentence, t } from "./translate.js";
 
 export const GUIDE_WORDS = {
-  box: "Ask the guide, in any language",
-  boxNarrow: "Ask the guide",
-  send: "Send",
-  stop: "Please stop",
-  again: "Try again",
-  all: "Everything said so far",
-  more: "more",
-  hide: "Hide",
-  nothing: "Nothing has been said yet.",
-  who: { visitor: "You", guide: "The guide", page: "This page" },
+  box: t`Ask the guide, in any language`,
+  boxNarrow: t`Ask the guide`,
+  send: t`Send`,
+  stop: t`Please stop`,
+  again: t`Try again`,
+  all: t`Everything said so far`,
+  more: t`more`,
+  hide: t`Hide`,
+  nothing: t`Nothing has been said yet.`,
+  who: { visitor: t`You`, guide: t`The guide`, page: t`This page` },
   /** While the agents are still on their way. */
-  loading: "One moment. The guide is still loading",
+  loading: t`One moment. The guide is still loading`,
   /** What each agent or page action does, by its name, while it does it. */
-  doing: { guide: "The guide is reading what you wrote" },
+  doing: { guide: t`The guide is reading what you wrote` },
   /** Once somebody has brought something, and the one who sent them says it in words. */
-  writing: (who) => `${who} is writing its answer`,
+  writing: (who) => t`${who} is writing its answer`,
   /** While another site answers. The request is in the visitor's own words, and stays as it is. */
-  asking: (site, request) => `Asking ${site.replace(/^The /, "the ")}: ${request}`,
-  declined: "You said no, so nothing was sent",
-  slow: "This one takes a while. You can go on by tapping in the meantime.",
+  asking: (site, request) => t`Asking ${site.replace(/^The /, "the ")}: ${request}`,
+  declined: t`You said no, so nothing was sent`,
+  slow: t`This one takes a while. You can go on by tapping in the meantime.`,
 };
 
 /** What went wrong with an AI and may be over in a moment. The same words can go again. */
@@ -55,7 +56,8 @@ const NARROW = 560;
  * onTurn   (turn, text) => hears of every finished turn, with what agents.send returned
  * head     an element of the site's own that always stands at the top of the bar
  * asks     another one, for a question of the guide's. As long as it is not hidden it stands in place of
- *          the message box, unless the guide is saying something or somebody is writing
+ *          the message box, unless the guide is saying something or somebody is writing. When the bar has
+ *          the class "handing" it stays while the guide works, and the site says where everything stands
  * ready    a promise that settles when the agents have loaded. What is sent before that waits for it
  */
 export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, asks = null, ready = null }) {
@@ -100,7 +102,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     fill(before);
     fill(more);
     doing.hidden = false;
-    doing.textContent = `${text}.`.replace(/([.?!])\.$/, "$1");
+    fill(doing, text, !/[.?!。？]$/.test(text) && t`.`);
     element.prepend(along);
     waitLong();
   }
@@ -109,7 +111,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     slow = setTimeout(() => {
       // While a question to the visitor is open, it is not us they are waiting for.
       if (document.querySelector("dialog[open]")) waitLong();
-      else doing.append(el("span", {}, ` ${say.slow}`));
+      else doing.append(el("span", {}, " ", say.slow));
     }, SLOW);
   }
 
@@ -129,7 +131,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     isWhole = whole;
     fill(more, ways);
     fit();
-    why.textContent = whyOf(parts);
+    fill(why, whyOf(parts));
     why.hidden = !why.textContent;
   }
 
@@ -145,7 +147,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     if (isWhole || (help && !before.firstChild)) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
     if (line.scrollHeight <= most) return;
-    const pieces = shown.flatMap((node) => (typeof node === "string" ? node.split(/(?<=\s)/) : [node]));
+    const pieces = shown.flatMap((node) => (typeof node === "string" || node instanceof Sentence ? String(node).split(/(?<=\s)/) : [node]));
     const rest = el("button", { type: "button", onClick: openAll }, say.more);
     let fits = 0, tooMany = pieces.length;
     while (tooMany - fits > 1) {
@@ -167,13 +169,16 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.hidden = true;
   }
 
-  // The page keeps this much room free at its foot. When the width changes, the words fall differently.
+  /** The page keeps this much room free at its foot. */
+  const keepRoom = () => document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+
+  // When the width changes, the words fall differently.
   let wide = 0;
   new ResizeObserver(() => requestAnimationFrame(() => {
-    document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+    keepRoom();
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
-    box.placeholder = wide < NARROW ? say.boxNarrow : say.box;
+    label(box, "placeholder", wide < NARROW ? say.boxNarrow : say.box);
     if (!line.hidden && shown.length) fit();
   })).observe(element);
 
@@ -197,7 +202,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     if (busy === undefined) return;
     atWork.clear();
     element.classList.toggle("busy", busy);
-    button.textContent = busy ? say.stop : say.send;
+    fill(button, busy ? say.stop : say.send);
   });
   agents.on("said", ({ who, parts }) => {
     if (who !== "visitor") spoken.append(el("p", {}, textOf(parts, { card })));
@@ -270,7 +275,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const everything = panel({ name: `${id}-all`, title: say.all });
 
   function drawAll() {
-    const time = (at) => new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    const time = (at) => moment(new Date(at), { hour: "2-digit", minute: "2-digit" });
     fill(everything.body, agents.transcript.length === 0
       ? el("p", { class: "t-lead" }, say.nothing)
       : el("ol", { class: "talk" }, agents.transcript.map(({ who, at, text, parts }) => el("li", { class: `by-${who}` },
@@ -295,7 +300,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     hush,
     /** A line from the page itself. It goes into the list too. */
     say(text, options) {
-      agents.note(text);
+      agents.note(String(text));
       show([{ type: "text", text }], options);
     },
     /** A line for a screen reader only. */
@@ -306,5 +311,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       form.hidden = !visible;
     },
     focus: () => box.focus(),
+    /** The page learns at once how high the bar is now, not with the next picture. For whoever measures what is left of it. */
+    keepRoom,
   };
 }

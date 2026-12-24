@@ -174,8 +174,6 @@
   .tile[aria-pressed="true"]::after { top: auto; bottom: 1.25rem; inset-inline: 1.25rem auto; }
   .tile img { width: 6.5rem; }
   .sender img { height: 4.5rem; }
-  .foot .btn { padding-inline: 1rem; font-size: min(1.5625rem, 12vw); }
-  .found-head .btn { padding-inline: 1rem; }
   .found-head .t-label { font-size: 1.25rem; }
 }
 
@@ -205,14 +203,15 @@
   .found-head .btn { justify-self: start; margin-bottom: .75rem; }
 }
 /* The sender stands on the first card. */
-.found .cards { margin-top: 0; padding: 0 var(--side) 3rem; }
+.found .cards { margin-top: 0; padding: 0 var(--side); }
 .found .cards > :first-child { margin-top: 0; }
+.found-end { padding: 2.5rem var(--side) 3rem; }
 .found .card h2 { max-width: 17em; }
 .found .card p { font-size: var(--t-lead); }
 .found .card p.t-label { font-size: var(--t-label); }
 /* A hospital's figure is short, so there is room below it for the hundred. With too few answers for a
    figure there is nobody to show. */
-.found .cards:has(.stand) { flex: 1; display: grid; padding-bottom: 0; }
+.found .cards:has(.stand) { flex: 1; display: grid; }
 .own-figure { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: .75rem 2rem; }
 .own-figure:has(.stand) { grid-template-rows: auto minmax(12rem, 1fr); padding-bottom: 0; }
 .own-figure h2 { text-wrap: pretty; } /* it is too long to be balanced */

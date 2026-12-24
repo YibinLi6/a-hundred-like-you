@@ -3,6 +3,8 @@
 # with a newer one, on Linux and on Windows. Then it puts one agentic website at each of our twelve web
 # addresses through the challenge's own check. Those tests use Chrome, so a job of its own visits our
 # pages in Safari's engine and in Firefox.
+#
+# A private copy has only a few minutes a month on GitHub's computers, so nothing of this runs there.
 
 name: Check
 
@@ -13,6 +15,7 @@ permissions:
 
 jobs:
   check:
+    if: ${{ !github.event.repository.private }}
     strategy:
       fail-fast: false
       matrix:
@@ -24,6 +27,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # one test reads in our history that the plan was there before the result
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
@@ -49,6 +54,7 @@ jobs:
   # A computer that can't get the files or the browser skips the visit and says why. The visit has a
   # second try, because a browser may stand still on a busy computer. A mistake of ours fails twice.
   other-browsers:
+    if: ${{ !github.event.repository.private }}
     strategy:
       fail-fast: false
       matrix:
@@ -77,6 +83,7 @@ jobs:
 
   # Somebody who clones this and starts the tests at once doesn't have the files from NHS England yet.
   without-the-files:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

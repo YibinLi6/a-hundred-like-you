@@ -1,6 +1,7 @@
 // "Read this aloud", with the browser's own voice. Without one there is no button.
 
-import { el } from "../../ui/dom.js";
+import { el, fill } from "../../ui/dom.js";
+import { t } from "../../ui/translate.js";
 
 const speech = globalThis.speechSynthesis;
 const voice = () => {
@@ -10,7 +11,7 @@ const voice = () => {
 
 export function aloud() {
   let button = null;
-  const rest = () => { if (button) button.textContent = "Read this aloud"; };
+  const rest = () => { if (button) fill(button, t`Read this aloud`); };
 
   const stop = () => {
     speech?.cancel();
@@ -31,8 +32,8 @@ export function aloud() {
         words.rate = 0.92;
         words.onend = words.onerror = rest;
         speech.speak(words);
-        button.textContent = "Stop reading";
-      } }, "Read this aloud");
+        fill(button, t`Stop reading`);
+      } }, t`Read this aloud`);
       return button;
     },
   };

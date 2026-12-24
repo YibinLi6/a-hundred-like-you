@@ -8,11 +8,16 @@ export async function goTo(page, place) {
   }, place);
 }
 
+/** The visitor has set the letters of their browser to `size` pixels. 16 is what everybody begins with. */
+export async function lettersOf(page, size) {
+  await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: size } });
+}
+
 /**
  * What a reader would complain about in the window as it is now: { fault, words } each.
  *
  *   wide    the page can be moved sideways
- *   over    words go over the edge of the window
+ *   over    words go over the edge of the window, or of the part that can be scrolled up and down
  *   broken  a word is torn in two, its end stands on the next line
  *   hit     words stand on other words
  *   thin    a sentence stands in a column that holds one or two words
@@ -37,6 +42,12 @@ export const faultsOf = (page) => page.evaluate(() => {
     range.setEnd(node, to);
     return [...range.getClientRects()].filter(({ width }) => width > 1);
   };
+  /** Where whatever holds these words cuts them off at the right. */
+  const edges = (parent) => {
+    const out = [];
+    for (let at = parent; at && at !== document.body; at = at.parentElement) if (getComputedStyle(at).overflowX !== "visible") out.push(at.getBoundingClientRect().right);
+    return out;
+  };
   const lines = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node; (node = walker.nextNode());) {
@@ -54,10 +65,11 @@ export const faultsOf = (page) => page.evaluate(() => {
         left, right, top: middle - size * .36, bottom: middle + size * .36, words: short(node.textContent), parent,
         block: parent.closest("h1, h2, h3, h4, p, li, button, a, label, summary, figcaption") ?? parent,
         layer: parent.closest("#guide, .foot"), // these stay in place while the page moves under them
+        edge: Math.min(innerWidth, ...edges(parent)),
       });
     }
   }
-  for (const { left, right, words } of lines) if (right > innerWidth + 1 || left < -1) tell("over", words);
+  for (const { left, right, edge, words } of lines) if (right > edge + 1 || left < -1) tell("over", words);
   lines.forEach((a, i) => {
     for (const b of lines.slice(i + 1)) {
       if (a.layer !== b.layer || a.block.contains(b.block) || b.block.contains(a.block)) continue;

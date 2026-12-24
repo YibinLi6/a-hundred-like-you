@@ -63,7 +63,7 @@ export default {
   compared: (n, could, all) => `Sur 100 personnes qui ont commencé comme vous, ${n} ${could}. Sur l'ensemble des personnes, c'était ${all} sur 100.`,
 
   between: [", ", ", et ", "."],
-  thanBefore: ["pour {n} sur 100, c'était mieux qu'avant l'opération", "pour {n} c'était pareil", "pour {n} c'était moins bien", "pour {n} sur 100, c'était comme avant l'opération"],
+  thanBefore: ["pour {n} sur 100, c'était mieux qu'avant l'opération", "pour {n} c'était pareil", "pour {n} c'était moins bien", "pour {n} sur 100, c'était comme avant l'opération", "pour personne ce n'était moins bien"],
 
   within: (usual, low, high) => `C'est dans ce que fait le hasard : ${usual}, et par le seul hasard un hôpital avec autant de réponses se situe entre ${low} et ${high}.`,
   outside: (usual, low, high) => `C'est un peu en dehors de ce que fait d'habitude le hasard : ${usual}, et par le seul hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}, mais pas tous.`,
@@ -92,13 +92,30 @@ export default {
   noAnswer: (site) => `Ce site n'a pas répondu, je ne sais donc pas ce qu'il dirait. Réessayez dans un moment ou ouvrez vous-même sa page : ${site}.`,
   noHospital: "Vous n'avez choisi aucun hôpital, personne n'a donc été interrogé. Redemandez-moi si vous souhaitez en choisir un.",
 
+  desks: { evidence: "Le guichet des études", recovery: "Le guichet de la convalescence", hospital: (place) => `Le guichet pour ${place}` },
+  says: (site) => `${site} dit :`,
+  othersSay: (site) => `${site}, un site qui n'est pas le nôtre, dit :`,
+  nothingThere: (site) => `${site} n'a rien à ce sujet.`,
+  noCard: (site, card) => `${site} n'a pas de fiche à ce sujet. La plus proche est ${card}.`,
+
+  whenIsIt: "En quel mois a lieu l'opération ?",
+  whichMonth: "De quel mois s'agit-il ?",
+  byThen: (planned, then) => `Après une opération en ${planned}, on est alors en ${then}.`,
+  askAgain: { knee: "Quand peut-on essayer de s'agenouiller avec un nouveau genou ?", hip: "Quand peut-on jardiner à nouveau avec une nouvelle hanche ?" },
+
   helpNow: "Si quelqu'un est en danger en ce moment, appelez le 999 (hors du Royaume-Uni, votre numéro d'urgence), ou le 111 si vous n'êtes pas sûr. Si vous avez besoin de parler à quelqu'un, appelez les Samaritans au 116 123, gratuitement, jour et nuit.",
   whatThisIs: "Cette page montre comment cela s'est passé pour des personnes en Angleterre qui ont reçu une nouvelle hanche ou un nouveau genou. Dites-moi ce que vous voulez pouvoir refaire, et voyez combien de personnes sur 100 comme vous y arrivaient.",
   whereFrom: "En Angleterre, le NHS a posé les mêmes questions avant une première prothèse de hanche ou de genou et environ six mois après. NHS England publie les réponses sans les noms, et cette page les compte : opérations d'avril 2022 à mars 2025.",
   whoseIsIt: "Ce n'est pas le NHS : c'est une page indépendante, et aucun hôpital ne la gère ni ne l'a vérifiée. Elle compte les réponses que des patients ont données au NHS et ne vend rien.",
   whoAmI: "Je suis un programme informatique, une IA, pas une personne ni un médecin. Je peux vous montrer comment cela s'est passé pour d'autres et vous aider à écrire les questions pour votre chirurgien.",
   whoSees: "L'IA lit ce que vous écrivez et les objectifs de votre liste. Vos réponses sur vous-même ne quittent jamais cette page, et je vous demande avant d'envoyer quoi que ce soit à un autre site.",
+  aboutDesks: "Chaque guichet est un petit site à nous qui parle pour les personnes opérées dans un hôpital. Quand vous regardez un objectif, ils comptent tous ensemble.",
   slow: "L'IA est lente en ce moment, alors j'ai cherché les mots que je connais.",
+  noAi: "Aucune IA n'est configurée, j'ai donc comparé vos mots un par un. Quelque chose m'a peut-être échappé.",
+  byWords: "J'ai cherché des mots clés dans ce que vous avez écrit.",
+  keepRest: "Gardez ce qui convient et retirez le reste.",
+  nothingNew: "J'ai cherché des mots clés dans ce que vous avez écrit et n'ai rien trouvé de nouveau.",
+  noGoal: "Je n'y ai trouvé aucun objectif. Touchez ce qui compte pour vous, ou dites-le autrement.",
   nobodyCounted: "Personne n'a compté cela ici. Votre chirurgien peut vous dire quel est le risque pour quelqu'un dans votre état de santé.",
   notOurs: "C'est à vous et à votre chirurgien d'en décider. Cette page montre seulement comment cela s'est passé pour d'autres.",
   noRanking: "Cette page ne sait rien sur tel ou tel chirurgien et ne classe pas les hôpitaux. Dites-moi quel est votre hôpital, et je peux demander comment cela s'est passé pour les personnes qui y ont été opérées.",
@@ -119,6 +136,8 @@ export default {
   thereAlready: "C'est déjà sur la page.",
   tapFirst: "Répondez d'abord aux questions sur vous sur la page, en touchant les réponses. Ces réponses ne quittent jamais cette page.",
   sheetReady: "Votre feuille est sur la page. Relisez-la, changez ce que vous voulez et imprimez-la.",
+  whatAgain: "Que voulez-vous pouvoir refaire ?",
+  whatNext: "Vous pouvez regarder un autre objectif, me demander ce qui aide ou comment cela s'est passé dans votre hôpital, ou demander une feuille pour votre rendez-vous.",
 
   askGoal: "Qu'est-ce qui pourrait rendre cela plus ou moins probable pour moi ?",
   askHospital: "Comment cela s'est-il passé pour les personnes comme moi que vous avez opérées ici ?",

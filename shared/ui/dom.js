@@ -1,4 +1,9 @@
 // A few words for building pieces of a page. Text always goes in as text, never as HTML.
+//
+// A sentence from translate.js can stand wherever a text can. The page remembers where it shows one, so
+// that turn() can write it there in another language, while everything around it stays as it is.
+
+import { Sentence } from "./translate.js";
 
 const useful = (children) => children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false && child !== "");
 
@@ -14,19 +19,59 @@ export function el(tag, props = {}, ...children) {
     if (name.startsWith("on")) node.addEventListener(name.slice(2).toLowerCase(), value);
     else if (name === "dataset") Object.assign(node.dataset, value);
     else if (name === "style") for (const [key, set] of Object.entries(value)) node.style.setProperty(key, set);
-    else node.setAttribute(name, value === true ? "" : value);
+    else label(node, name, value === true ? "" : value);
   }
-  node.append(...useful(children));
+  node.append(...useful(children).flatMap(nodesOf));
   return node;
 }
 
 /** Puts new content into an element and returns it. */
 export function fill(node, ...children) {
-  node.replaceChildren(...useful(children));
+  node.replaceChildren(...useful(children).flatMap(nodesOf));
   return node;
 }
 
-/** "7,430": numbers the way people in England write them. */
+/** Sets an attribute that can be a sentence, such as aria-label. */
+export function label(node, name, value) {
+  if (value instanceof Sentence) return remember(node, name, () => node.setAttribute(name, value));
+  delete writes.get(node)?.[name];
+  node.setAttribute(name, value);
+}
+
+const shown = new Set(); // weak references to whatever shows a sentence. What is gone can be forgotten
+const writes = new WeakMap(); // the same nodes, each with { text, or the name of an attribute: writes it }
+
+function remember(node, what, write) {
+  if (!writes.has(node)) shown.add(new WeakRef(node));
+  writes.set(node, { ...writes.get(node), [what]: write });
+  write();
+}
+
+/** Writes every sentence again where it stands, in the language that the page speaks now. */
+export function turn() {
+  for (const reference of shown) {
+    const node = reference.deref();
+    if (node) for (const write of Object.values(writes.get(node))) write();
+    else shown.delete(reference);
+  }
+}
+
+/** A sentence as nodes. The first is always a text, if only an empty one, and stays where it is for good. */
+function nodesOf(sentence) {
+  if (!(sentence instanceof Sentence)) return [sentence];
+  const start = document.createTextNode("");
+  let rest = [];
+  remember(start, "text", () => {
+    for (const node of rest) node.remove();
+    const pieces = sentence.pieces;
+    start.data = typeof pieces[0] === "string" ? pieces.shift() : "";
+    rest = pieces.map((piece) => (piece.pieces ? el("span", { lang: piece.lang }, piece.pieces) : piece.nodeType ? piece : document.createTextNode(piece.text ?? piece)));
+    start.after(...rest);
+  });
+  return [start, ...rest];
+}
+
+/** "7,430": numbers the way people in England write them. In a sentence of translate.js they need no help. */
 export const number = (value) => Number(value).toLocaleString("en-GB");
 
 /** "one, two and three" */

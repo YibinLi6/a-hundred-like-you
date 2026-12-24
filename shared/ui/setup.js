@@ -15,45 +15,46 @@
 import { findsKey } from "../guard/keys.js";
 import { el, fill } from "./dom.js";
 import { panel } from "./panel.js";
+import { ours, t } from "./translate.js";
 
 export const SETUP_WORDS = {
-  off: "Set up the AI\u00A0guide",
-  on: "AI\u00A0guide: on",
-  title: "Which AI should answer you?",
-  lead: "Everything on this page also works by tapping, without an AI.",
+  off: t`Set up the AI\u00A0guide`,
+  on: t`AI\u00A0guide: on`,
+  title: t`Which AI should answer you?`,
+  lead: t`Everything on this page also works by tapping, without an AI.`,
   now: {
-    own: ({ name, model }) => `On now: ${name}, ${model}.`,
-    none: "No AI is on. The page matches your words one by one.",
+    own: ({ name, model }) => t`On now: ${ours(name)}, ${model}.`,
+    none: t`No AI is on. The page matches your words one by one.`,
   },
   free: {
-    title: "Our free allowance", about: "We pay for a small number of answers a day, for everyone together.",
-    on: "This one is on now.", empty: "It is used up for today.", use: "Use it", back: "The AI guide is on, with our free allowance.",
+    title: t`Our free allowance`, about: t`We pay for a small number of answers a day, for everyone together.`,
+    on: t`This one is on now.`, empty: t`It is used up for today.`, use: t`Use it`, back: t`The AI guide is on, with our free allowance.`,
   },
-  signIn: { title: "Sign in", about: "With an account of your own. Nothing to copy, and you can end it there at any time.", use: (name) => `Sign in with ${name}` },
+  signIn: { title: t`Sign in`, about: t`With an account of your own. Nothing to copy, and you can end it there at any time.`, use: (name) => t`Sign in with ${name}` },
   key: {
-    title: "Paste a key", about: "It stays in this browser and goes only to the company you choose.", company: "Company", key: "Key", model: "Model (may stay empty)",
-    choose: "Choose the company", none: "No key yet? Choose a company, and a link shows where to get one.", get: (name) => `Get a key from ${name}`,
-    remember: "Keep it on this computer after I close the page", save: (name) => (name ? `Save and use it with ${name}` : "Save and use it"),
-    first: "Please choose the company first. The key goes only there.",
-    broken: "That does not look like a whole key. Copy it again from the company's page.",
-    other: (owner, chosen) => `This looks like a key from ${owner}, not from ${chosen}. It was not saved.`,
-    foreign: (owner) => `This looks like a key from ${owner}. The guide can't use that company, so the key was not saved.`,
-    inModel: "There is a key in the field for the model. Please take it out. Nothing was saved.",
+    title: t`Paste a key`, about: t`It stays in this browser and goes only to the company you choose.`, company: t`Company`, key: t`Key`, model: t`Model (may stay empty)`,
+    choose: t`Choose the company`, none: t`No key yet? Choose a company, and a link shows where to get one.`, get: (name) => t`Get a key from ${name}`,
+    remember: t`Keep it on this computer after I close the page`, save: (name) => (name ? t`Save and use it with ${name}` : t`Save and use it`),
+    first: t`Please choose the company first. The key goes only there.`,
+    broken: t`That does not look like a whole key. Copy it again from the company's page.`,
+    other: (owner, chosen) => t`This looks like a key from ${owner}, not from ${chosen}. It was not saved.`,
+    foreign: (owner) => t`This looks like a key from ${owner}. The guide can't use that company, so the key was not saved.`,
+    inModel: t`There is a key in the field for the model. Please take it out. Nothing was saved.`,
   },
   local: {
-    title: "A model on this computer", about: "Nothing leaves your computer. The program has to run already, and allow this page to use it.",
-    program: "Program", address: "Address", find: "Show its models", which: "Tap the one to use:", none: "That program has no model yet. Get one there first.",
+    title: t`A model on this computer`, about: t`Nothing leaves your computer. The program has to run already, and allow this page to use it.`,
+    program: t`Program`, address: t`Address`, find: t`Show its models`, which: t`Tap the one to use:`, none: t`That program has no model yet. Get one there first.`,
   },
-  stop: "Stop using it",
-  without: "Go on without an AI",
-  tapping: "Go on by tapping", // where the site's allowance can't be switched off
-  resting: "The AI is off. The page matches your words one by one.",
-  done: ({ name, model }) => `The AI guide is on: ${name}, ${model}.`,
-  ended: ({ local }) => (local ? "The page no longer uses the AI on this computer." : "The key is deleted from this browser."),
-  wait: "One moment.",
+  stop: t`Stop using it`,
+  without: t`Go on without an AI`,
+  tapping: t`Go on by tapping`, // where the site's allowance can't be switched off
+  resting: t`The AI is off. The page matches your words one by one.`,
+  done: ({ name, model }) => t`The AI guide is on: ${ours(name)}, ${model}.`,
+  ended: ({ local }) => (local ? t`The page no longer uses the AI on this computer.` : t`The key is deleted from this browser.`),
+  wait: t`One moment.`,
 };
 
-const NOT_LOADED = "This part could not be loaded. Check your connection, then load the page again.";
+const NOT_LOADED = t`This part could not be loaded. Check your connection, then load the page again.`;
 
 // Whose keys begin like this. The last ones are not on offer here, but their keys get pasted too.
 const BEGINNINGS = [
@@ -80,18 +81,18 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
 
   /** Says next to a button what stands in the way. The line may have opened below the edge. */
   function object(status, text) {
-    status.textContent = text;
+    fill(status, text);
     status.scrollIntoView({ block: "nearest" });
   }
 
   /** Runs something that may fail, and says so next to its button. */
   async function attempt(status, act) {
-    status.textContent = say.wait;
+    fill(status, say.wait);
     try {
       await act();
-      status.textContent = "";
+      fill(status);
     } catch (error) {
-      object(status, error.message);
+      object(status, ours(error.message));
     }
   }
 
@@ -128,10 +129,10 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     /** Everything that names the company comes from the field, so it can't name another one. */
     function show() {
       const provider = chosen();
-      save.textContent = say.key.save(provider?.name);
+      fill(save, say.key.save(provider?.name));
       model.placeholder = provider?.model ?? "";
       fill(from, provider
-        ? [el("a", { href: provider.keyUrl, target: "_blank", rel: "noopener noreferrer" }, say.key.get(provider.name)), provider.note && ` (${provider.note.toLowerCase()})`]
+        ? [el("a", { href: provider.keyUrl, target: "_blank", rel: "noopener noreferrer" }, say.key.get(provider.name)), provider.note && [" (", t(provider.note.toLowerCase()), ")"]]
         : say.key.none);
     }
     company.addEventListener("change", () => {
@@ -165,7 +166,7 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
       el("div", { class: "fields" }, field(say.key.company, company), field(say.key.key, key), field(say.key.model, model)),
       from, el("label", { class: "tick" }, remember, say.key.remember), save, status, instead);
     form.addEventListener("input", () => {
-      status.textContent = ""; // it was about what stood there before
+      fill(status); // it was about what stood there before
       fill(instead);
     });
     /** The visitor has said whose key it is. A model belongs to its company, so that one goes. */
@@ -181,7 +182,7 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
 
   function onComputer(providers) {
     const status = el("p", { class: "t-label", role: "status" });
-    const program = el("select", { name: "program" }, providers.map(({ id, name }) => el("option", { value: id }, name)));
+    const program = el("select", { name: "program" }, providers.map(({ id, name }) => el("option", { value: id }, ours(name))));
     const address = el("input", { type: "url", name: "address", autocomplete: "off", spellcheck: "false", placeholder: "http://localhost:8080/v1" });
     const models = el("div", { class: "choices" });
     const preset = () => { address.value = providers.find(({ id }) => id === program.value).address; };
@@ -222,7 +223,7 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     free.hidden = !rest && !agents.manifest?.llm_router?.publisher_funded;
     const about = usedUp ? say.free.empty : mode === "free" ? say.free.on : coming ? say.wait : "";
     fill(allowance, about ? el("p", { class: "t-label" }, about) : el("button", { class: "btn", type: "button", onClick: () => leave({ off: false }) }, say.free.use));
-    without.textContent = rest || mode === "none" ? say.without : say.tapping;
+    fill(without, rest || mode === "none" ? say.without : say.tapping);
   }
   const free = part(say.free.title, say.free.about, allowance);
 
@@ -243,7 +244,7 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
 
   const name = () => {
     const on = agents.mode !== "none";
-    button.textContent = on ? say.on : say.off;
+    fill(button, on ? say.on : say.off);
     button.toggleAttribute("data-on", on);
   };
   const open = () => {
