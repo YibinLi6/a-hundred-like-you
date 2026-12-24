@@ -4,6 +4,7 @@
 
 import { knownAsks } from "../agents/asks.js";
 import { joined, sentencesOf } from "../agents/caption.js";
+import { breathe } from "../agents/language-files.js";
 import { isPersonal } from "../agents/personal.js";
 import { asksOpenly } from "../agents/questions.js";
 import { clauses, fold } from "../agents/quotes.js";
@@ -327,8 +328,13 @@ function figureMeant(visit, words, named) {
 
 /** Counts what the last message asks the figures for, so that knownAnswer() can say them. `named` is as in knownAnswer(). */
 export async function prepareFigure(visit, named = []) {
-  const { finder, joint } = visit;
-  await learnWhatElse(finder, latestWords(visit)); // it tells a question from what stands next to it
+  const { finder, joint } = visit, latest = latestWords(visit);
+  await learnWhatElse(finder, latest); // it tells a question from what stands next to it
+  // What reads a message makes its patterns for it, and a phone needs a while for them. So this takes one step after the other.
+  for (const read of [() => whatElse(finder, latest), () => finder.match(latest, joint || "knee"), () => toolsWanted(visit, latest), () => halves(visit)]) {
+    read();
+    await breathe();
+  }
   const words = questionIn(visit), asks = (kind) => finder.asks(kind, words);
   if (asks("wrong")) await visit.countEveryone(worriesOf(joint));
   if (["works", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));

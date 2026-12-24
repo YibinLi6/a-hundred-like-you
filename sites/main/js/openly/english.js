@@ -3,6 +3,7 @@
 // there are too few. Then it takes one word that only English has.
 
 import { languageOf } from "../../agents/language.js";
+import { long } from "../../agents/phrases.js";
 import { fold } from "../../agents/quotes.js";
 
 const FAMILY = "mum|mummy|mom|mommy|mother|dad|daddy|father|husband|wife|granny|grand\\w+|sister|brother|aunt|auntie|uncle|friend|neighbou?r|mate|kids?|children|baby";
@@ -15,7 +16,7 @@ const PLACES = "feet|foot|toes?|toenails?|stairs?|steps?|floor|garden|allotment|
 export const PASTIMES = "twerk\\w*|hopscotch|petanque|boules|croquet|ping pong|parkour|capoeira|hula hoop\\w*|trampolin\\w*|limbo|conga|can can|moonwalk|macarena|twist|cha cha(?: cha)?|polka|cartwheels?|handstands?|headstands?|leap ?frog|hide and seek|(?:jump|skipping) rope|ten pin|skittles|billiards|pool|paddle ?board\\w*|scuba|snorkel\\w*|water polo|aqua ?\\w+|treadmill|elliptical|cross trainer|peloton|spin|barre|qi ?gong|meditation|soccer|footy|shinty|aussie rules|frisbee|woodwork|carpentry|crochet|embroidery|sculpture|camper ?van|motor ?home|road trips?|dressage|polo|rodeo|roller ?(?:blades?|blading|skates?|skating)|body ?board\\w*|wind ?surf\\w*|wake ?board\\w*|guitar|violin|organ|bagpipes|tap|flamenco|disco|chess|cards|\\d+ ?k|sprints?|(?:high|long) jump|javelin|sumo|conkers|marbles|splits|burpees|lunges|(?:push|press|sit|pull) ups|star jumps|unicycle|tandem|quad bike|pedalo|mountain bike";
 // "Be independent", "stop being a burden", "look after myself", "bouldering".
 const BEGINS = `^(?:to )?(?:(?:be|feel|stay|keep) \\w|stop \\w+ing\\b|not (?:be|have|having|need|rely|depend|think|use|wake)\\b)|\\b(?:my|him|her)self\\b|^(?:\\w+ ){0,2}\\w{3,}ing$|^piano$|^(?:(?:play|do|a|an|the|my|some|on|to|at) )*(?:${PASTIMES})(?: again)?$`;
-const ONLY_ENGLISH = new RegExp(`${BEGINS}|\\b(?:${FAMILY}|${JOINT}|${SMALL}|(?:${DO})(?:s|es|ing|ning|ting|ping|ming|ed)?|(?:danc|rid|cycl|driv|bak|hik|mak|tak|cuddl)ing|${PLACES})\\b`);
+const ONLY_ENGLISH = long(new RegExp(`${BEGINS}|\\b(?:${FAMILY}|${JOINT}|${SMALL}|(?:${DO})(?:s|es|ing|ning|ting|ping|ming|ed)?|(?:danc|rid|cycl|driv|bak|hik|mak|tak|cuddl)ing|${PLACES})\\b`));
 
 /** Whether a message is English. False as well where nobody can tell. */
 export function isInEnglish(text) {

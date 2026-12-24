@@ -13,6 +13,7 @@
 
 import { jointIn } from "../../agents/joints.js";
 import { asksOpenly, isQuestion } from "../../agents/questions.js";
+import { long, quick } from "../../agents/phrases.js";
 import { clauses, fold, withoutOpening } from "../../agents/quotes.js";
 import { COMPANY, ELSEWHERE, NEVER_ASKED, PAINS, phrase, sentencesIn, suffixOf } from "../../agents/words.js";
 import { isInEnglish } from "./english.js";
@@ -244,7 +245,7 @@ export default class Openly {
    * takes far longer than using it. Without this the first message of all held the page for 0.15 seconds on our computer.
    */
   * practise() {
-    for (const { find } of [...this.#anyOf.values()].map((find) => ({ find })).concat(ENTRIES)) yield find.test("knee");
+    for (const find of [...this.#anyOf.values(), ...ENTRIES.map(({ find }) => find)]) yield quick(find);
     for (const text of TO_PRACTISE) for (const read of ["jointIn", "tellsOfAJob", "match", "askedFor"]) yield this[read](text, "knee");
   }
 

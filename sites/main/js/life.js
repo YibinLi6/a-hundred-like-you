@@ -16,7 +16,8 @@
 // ../agents/phrases.js explains how the phrases are written.
 
 import { firstGuess, languagesOf } from "../agents/language.js";
-import { LanguageFiles } from "../agents/language-files.js";
+import { breathe, LanguageFiles } from "../agents/language-files.js";
+import { makeNext } from "../agents/phrases.js";
 import { clauses, findExact, findNearest } from "../agents/quotes.js";
 import { Reading } from "../agents/urgent/reading.js";
 import { toldIn } from "../agents/words.js";
@@ -42,11 +43,30 @@ export async function learnEnglish(words) {
   if (Reader) words.openly ??= new Reader(words);
 }
 
-/** Lets it read a few sentences while the visitor still writes theirs, a little whenever the browser has nothing else to do. */
-export function practise({ openly }) {
-  const pieces = openly?.practise(), rest = globalThis.requestIdleCallback ?? ((next) => setTimeout(next, 20)); // Safari has none
-  const next = () => { if (!pieces.next().done) rest(next); };
-  if (pieces) rest(next);
+// A browser makes a pattern when it is first used, and all of ours together take a slow phone a second. So they are made
+// one by one, and then what reads English tries them on a few sentences.
+const begun = new WeakMap(); // what reads English > what is left of its sentences
+function goOn({ openly }) {
+  if (makeNext()) return true;
+  if (openly && !begun.has(openly)) begun.set(openly, openly.practise());
+  return Boolean(openly) && !begun.get(openly).next().done;
+}
+
+/** Gets ready to read while the visitor still writes, a little whenever the browser has nothing else to do. */
+export function practise(words) {
+  const rest = globalThis.requestIdleCallback ?? ((next) => setTimeout(next, 20)); // Safari has none
+  const next = () => { if (goOn(words)) rest(next); };
+  rest(next);
+}
+
+const SLICE = 20; // ms of work after which the page has its turn: it draws, and hears a tap
+/** What is left of that once the message is here. */
+export async function getReady(words) {
+  for (let from = performance.now(); goOn(words);) {
+    if (performance.now() - from < SLICE) continue;
+    await breathe();
+    from = performance.now();
+  }
 }
 
 /** Fetches the phrases of these languages. */
