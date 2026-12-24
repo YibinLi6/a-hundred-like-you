@@ -101,8 +101,9 @@ drawn and checked again: the people, the scales, the sheet. And the letters of a
 load than those of Panjabi and Gujarati.
 
 Nobody here can tell whether the page recognises a sign that can't wait in Panjabi, Gujarati, Urdu,
-Bengali or Arabic. So in every language the line about 999 and 111 stands at the message box, before
-anything is written. And whoever adds one of these needs somebody who grew up with it.
+Bengali or Arabic. So on every translated page the line about 999 and 111 stands at the message box, before
+anything is written. The English page doesn't have it, and whoever writes to it in one of these languages
+stays on it. And whoever adds one of them needs somebody who grew up with it.
 
 ## Our words are not the official ones
 
