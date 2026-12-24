@@ -1055,6 +1055,7 @@ const sentences = {
   "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basan estas preguntas, y no ha sido retirado.", // not read yet
   "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basan estas preguntas, y ninguno ha sido retirado.", // not read yet
   "{1}, another team's website, looked on {2}.": "{1}, la página web de otro equipo, lo consultó el {2}.", // not read yet
+  "The page says so, too.": "La hoja también lo dice.", // not read yet
   "It cites a work that has been withdrawn.": "Cita un trabajo que ha sido retirado.", // not read yet
   "One of them cites a work that has been withdrawn.": "Uno de ellos cita un trabajo que ha sido retirado.", // not read yet
   "{1} of them cite a work that has been withdrawn.": "{1} de ellos citan un trabajo que ha sido retirado.", // not read yet

@@ -53,7 +53,7 @@ export function sheet(page) {
   const studies = stillStands(page);
   let lines = []; // every question there is
   let on = []; // those on the paper
-  let settled = []; // the ids of those that CiteGuard was asked about. They don't go because its answer needs a line
+  let settled = []; // the ids of those that were on it when CiteGuard answered. They don't go because that needs a line
   let known = null, pain = null; // what is the same for everyone: the facts, and how pain changed
   let busy = false;
   const isAbroad = () => spokenNow().code !== "en";
@@ -261,6 +261,7 @@ export function sheet(page) {
       stage.stand(stand);
       calm();
       fill(taken);
+      settled = [];
       visit.draftSheet();
       for (const work of [count(), readRest(), page.partners().catch(() => {}), document.fonts.ready]) work.then(draftSoon);
     },

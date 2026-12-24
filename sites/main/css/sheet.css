@@ -15,6 +15,7 @@
 .still-stands > * + * { margin-top: 1rem; }
 .still-stands > div:focus { outline: none; }
 .still-stands p + p { margin-top: .5rem; }
+.still-stands p + .t-label { margin-top: 1rem; }
 .sheets { display: flex; flex-wrap: wrap; gap: .5rem; }
 .sheets span { position: relative; width: 2rem; height: 2.5rem; border: var(--line) solid var(--ink); }
 .sheets [class] { background: #FFF; }
@@ -39,6 +40,7 @@
 .paper :is(.fine, footer) { font-size: var(--fine, max(var(--u), var(--notes, 9pt))); line-height: calc(1.35 - .1 * var(--close)); }
 .paper :is(section, footer) { padding: calc((.9 - .3 * var(--close)) * var(--u)) 0 calc((1.1 - .45 * var(--close)) * var(--u)); border-top: var(--line) solid #000; }
 .paper footer { padding-bottom: 0; }
+.paper .looked:not(:empty)::before { content: "\A"; white-space: pre; } /* what CiteGuard has found begins a line, unless the page is tight */
 
 /* Two goals stand side by side. One that has the line for itself has its words beside its people. */
 .goals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(2 * var(--u)); }
@@ -86,6 +88,7 @@
 .trial .paper { --u: var(--type); position: absolute; width: 100%; padding: 0; }
 .tight .trial .paper { --close: 1; }
 .tight .trial footer p { display: inline; }
+.tight .trial .looked:not(:empty)::before { content: none; }
 .brief .trial .remark { display: none; }
 .trial footer p::after, .paper footer p::after { content: " "; }
 
@@ -114,7 +117,7 @@
   .table { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
   .copy h2.t-say { margin-inline: var(--side); }
   .table .paper { padding: 1.75rem var(--side); }
-  .takes, .beneath { padding: 0 var(--side); }
+  .takes, .still-stands, .beneath { padding: 0 var(--side); }
 }
 @media screen and (max-width: 40rem) {
   .do .btn { padding-inline: 1.25rem; }
@@ -149,6 +152,7 @@
   .paper { --u: var(--type, 9.6pt); padding: 0; }
   .tight .paper { --close: 1; }
   .tight footer p { display: inline; }
+  .tight .paper .looked:not(:empty)::before { content: none; }
   .brief .remark { display: none; }
   .paper section, .paper li { break-inside: avoid; }
 }

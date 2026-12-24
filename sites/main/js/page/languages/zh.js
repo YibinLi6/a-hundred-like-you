@@ -1006,6 +1006,7 @@ const sentences = {
   "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，它没有被撤回。", // not read yet
   "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，都没有被撤回。", // not read yet
   "{1}, another team's website, looked on {2}.": "{1}是另一个团队的网站，它在{2}查过。", // not read yet
+  "The page says so, too.": "问题单上也写了这一点。", // not read yet
   "It cites a work that has been withdrawn.": "它引用了一篇已被撤回的论文。", // not read yet
   "One of them cites a work that has been withdrawn.": "其中一项引用了一篇已被撤回的论文。", // not read yet
   "{1} of them cite a work that has been withdrawn.": "其中{1}项各引用了一篇已被撤回的论文。", // not read yet

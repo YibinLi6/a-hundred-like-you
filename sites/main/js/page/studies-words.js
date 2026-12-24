@@ -34,7 +34,7 @@ function sayHalf(studies, all) {
  *   studies    all of them, as studiesBehind() has them
  *   open       those that nobody has looked up yet, or that got no answer
  *   says       the main sentence: "None of the 3 studies behind these questions has been withdrawn." Null while nothing is known
- *   who, more  what goes with it
+ *   who, more  what goes with it, one sentence and a list of some
  * A card with a withdrawn study behind it is never among them: its question is not on the page.
  *
  * :param name: what stands for the name of the website, such as a link to it
@@ -43,13 +43,14 @@ export function sayStudies(visit, cards, name = "CiteGuard") {
   const studies = studiesBehind(cards), said = studies.map(({ url }) => visit.saidOf(url)).filter(Boolean), looked = said.length;
   const open = studies.filter(({ url }) => !visit.saidOf(url)), count = (which) => said.filter(which).length;
   if (looked === 0) return { studies, open, says: null };
-  return { studies, open, says: sayNone(looked, studies.length), who: sayWho(said, name), more: together(sayCited(count(({ bad }) => bad > 0), looked), sayHalf(count(({ isHalf }) => isHalf), looked)) };
+  const more = [sayCited(count(({ bad }) => bad > 0), looked), sayHalf(count(({ isHalf }) => isHalf), looked)].filter(Boolean);
+  return { studies, open, says: sayNone(looked, studies.length), who: sayWho(said, name), more };
 }
 
 /** The same for the paper, as one text, or "". */
 export function onPaper(visit, cards) {
   const { says, who, more } = sayStudies(visit, cards);
-  return says ? together(says, who, more) : "";
+  return says ? together(says, who, ...more) : "";
 }
 
 /** "Jenkins and others, Physical Therapy, 2008" */

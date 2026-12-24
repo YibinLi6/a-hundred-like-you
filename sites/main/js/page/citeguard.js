@@ -12,12 +12,12 @@ export function citeGuard(page) {
   const { visit } = page;
   const silent = new Set(); // the links of the studies that it gave no answer about when it was asked last
   const listeners = [];
-  let now = null; // what it is looking up: { studies, done, said }, with a Map of what it has said so far, by link
+  let now = null; // what it is looking up: { studies, doi, done, said }: the number that is out, how many it is through with, and what it said, by link
   const changed = () => listeners.forEach((listener) => listener());
 
   async function ask(studies) {
     if (now) return;
-    now = { studies, done: 0, said: new Map() };
+    now = { studies, doi: null, done: 0, said: new Map() };
     changed();
     const { agents, asked } = page.voice;
     let entry = null, found = new Map(), links = new Map(); // DOI > link
@@ -33,6 +33,8 @@ export function citeGuard(page) {
           else entry = agents.notes(site, doi);
           entry.size = entry.what.length;
           asked.update();
+          now.doi = doi;
+          changed();
         },
         onAnswer(doi, said) {
           now.done += 1;

@@ -9,6 +9,7 @@ import { sayStudies, withdrawnIn } from "./studies-words.js";
 
 const ASK = t`Ask CiteGuard`;
 const OUT_OF_REACH = t`CiteGuard can't be reached right now. That says nothing about the studies.`;
+const ON_PAPER = t`The page says so, too.`;
 
 const question = (n) => (n === 1 ? t`Has the study behind these questions been withdrawn?` : t`Has one of the ${n} studies behind these questions been withdrawn?`);
 const offer = (n) => (n === 1 ? t`CiteGuard, another team's website, can look it up. Only the number of the study goes there.` : t`CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.`);
@@ -23,12 +24,14 @@ export function stillStands(page) {
   const element = el("section", { class: "still-stands" }, sheets, says, button);
 
   async function ask() {
-    const { open } = sayStudies(visit, cards), asking = citeGuard.ask(open);
+    element.style.minHeight = `${element.offsetHeight}px`; // whoever taps twice must not hit what comes up from below
+    const asking = citeGuard.ask(sayStudies(visit, cards).open);
     says.focus({ preventScroll: true }); // the button is gone
     tell(t`CiteGuard is looking.`, () => citeGuard.now !== null);
     await asking;
-    if (element.closest("[hidden]")) return; // they have gone on to another scene
-    tell(says.textContent);
+    element.style.minHeight = "";
+    const heard = [...says.children].map((one) => one.textContent).join(" ");
+    tell(heard, () => !element.closest("[hidden]")); // they may have gone on to another scene
   }
 
   /** What came from a withdrawn study is off the page. That comes first, and it says why. */
@@ -46,8 +49,8 @@ export function stillStands(page) {
       return el("span", { class: said && (said.isWithdrawn ? "gone" : "stands") });
     }));
     fill(says, gone.length > 0 && sayGone(gone),
-      now ? el("p", { class: "t-label" }, t`CiteGuard has looked up ${now.done} of ${now.studies.length}.`)
-        : none ? [el("p", { class: "t-label" }, none), el("p", {}, together(who, more)), isSilent && el("p", {}, noRest(open.length))]
+      now ? [el("p", { class: "t-label" }, t`CiteGuard has looked up ${now.done}\u00A0of\u00A0${now.studies.length}.`), el("p", {}, now.doi)]
+        : none ? [el("p", { class: "t-label" }, none), el("p", {}, together(who, ...more, ON_PAPER)), isSilent && el("p", {}, noRest(open.length))]
           : studies.length > 0 && [el("p", { class: "t-label" }, question(studies.length)), el("p", {}, isSilent ? OUT_OF_REACH : offer(studies.length))]);
     button.hidden = now !== null || open.length === 0;
     fill(button, none ? askRest(open.length) : ASK);
