@@ -1,0 +1,391 @@
+{
+  "en": {
+    "why": [
+      "Why is mine so much lower than everyone's?",
+      "why is my number lower",
+      "12? That's awful. Why?",
+      "Why 12 and not 30?",
+      "why not 30",
+      "Why am I so far below the others?",
+      "Why do people like me do so badly?",
+      "What makes the difference?",
+      "Where does the difference come from?",
+      "What's the reason for the low number?",
+      "What have I done wrong?",
+      "What counts against me?",
+      "What drags my number down?",
+      "Why are others better off?",
+      "Why do others do so much better than me?",
+      "That's much less than everyone. Why is that?",
+      "I don't get why my figure is lower than the average.",
+      "Explain why it is 12 for me",
+      "What explains the gap?",
+      "Why is my chance higher than everyone's?",
+      "Why is it better for me?",
+      "Why?",
+      "why me",
+      "Why is mine lower, and what could I do about it?"
+    ],
+    "why few": [
+      "Only 12? Why so few?",
+      "Only 12?? why",
+      "Why only 12?",
+      "Why is it so low for me?",
+      "why do so few people like me manage it",
+      "How come it's only 12?",
+      "What is it about me that makes it so low?",
+      "So few? What's the reason?",
+      "I don't understand why mine is so low.",
+      "How come it's so low?",
+      "why is the figure for me so bad"
+    ],
+    "why plain": [
+      "How do people like me compare with everyone?",
+      "compare me with everyone"
+    ],
+    "sex=man": [
+      "Is it different for men?",
+      "is it different for men",
+      "And for men?",
+      "for men?",
+      "men?",
+      "How many men could?",
+      "how many men can kneel",
+      "Do men do better?",
+      "Show me the men.",
+      "And how was it for the men?",
+      "and for my husband?",
+      "Would a man do better?",
+      "how do blokes get on",
+      "What about sleep for men?",
+      "How's walking for men?",
+      "Can men kneel better?",
+      "They only want the figure for men.",
+      "the same for men"
+    ],
+    "sex=woman": [
+      "What about women?",
+      "How is it for women?",
+      "Are women worse off?",
+      "What's the figure for women?",
+      "Do women have a harder time?",
+      "does it matter that im a woman",
+      "What about my wife?",
+      "I'm a woman. Does that matter?",
+      "I'm a woman, does that make a difference?",
+      "Is kneeling harder for women?",
+      "how about the women"
+    ],
+    "sex=woman noCause": [
+      "Is it because I'm a woman?",
+      "Because I'm a woman?"
+    ],
+    "sex=man noPromise": [
+      "Would it be different if I was a man?"
+    ],
+    "sex": [
+      "Is it worse for women than for men?",
+      "men vs women",
+      "women and men?",
+      "compare men and women",
+      "difference between men and women?"
+    ],
+    "sex=man noCause": [
+      "Why do men do better?",
+      "Why do men find it easier?"
+    ],
+    "disability=yes noCause": [
+      "Is it because of my disability?",
+      "Is that because I'm disabled?",
+      "I have a disability. Is that why?"
+    ],
+    "disability=no": [
+      "what about people without a disability",
+      "And without a disability?",
+      "Compare me with somebody without a disability",
+      "how many people without a disability can kneel",
+      "and those with no disability?"
+    ],
+    "disability=no noPromise noStick": [
+      "Would it be better if I lost the stick?"
+    ],
+    "disability=yes noCause noStick": [
+      "Is it the stick?",
+      "Is it because I walk with a stick?"
+    ],
+    "disability=yes": [
+      "How did people with a disability do?",
+      "Do disabled people do worse?",
+      "Does my disability count against me?",
+      "Does having a disability make a difference?",
+      "does it matter if you are disabled or not"
+    ],
+    "disability=no noPromise": [
+      "What if I wasn't disabled?"
+    ],
+    "disability=yes noStick": [
+      "I walk with a stick. Does that make a difference?",
+      "what about people with a stick"
+    ],
+    "conditions noCause howManyIllnesses": [
+      "Is it because of my diabetes?",
+      "is it my heart"
+    ],
+    "conditions howManyIllnesses": [
+      "Does my diabetes matter?",
+      "Does my asthma matter?",
+      "I have high blood pressure, does that matter?",
+      "Did people with heart disease do worse?"
+    ],
+    "conditions=0": [
+      "Do healthier people do better?",
+      "How was it for people who are otherwise healthy?"
+    ],
+    "conditions": [
+      "What about people with other illnesses?"
+    ],
+    "conditions=0 noPromise": [
+      "And if I was healthy?"
+    ],
+    "anxious=yes": [
+      "Does being anxious matter?",
+      "Does it make a difference that I feel low?",
+      "What about people with depression?"
+    ],
+    "anxious=yes noCause": [
+      "Is it because I'm depressed?",
+      "Is it just my nerves?"
+    ],
+    "anxious=no": [
+      "how did people do who weren't anxious"
+    ],
+    "long=yes noCause": [
+      "Is it because I waited so long?"
+    ],
+    "long=yes": [
+      "Did I leave it too late?",
+      "How was it for people who had it for years?"
+    ],
+    "long=no noPromise": [
+      "Would it have been better if I'd come sooner?"
+    ],
+    "long": [
+      "Does it matter how long I've had it?"
+    ],
+    "long=yes noPromise": [
+      "What if I'd had it done years ago?"
+    ],
+    "now=0 noCause": [
+      "Is it because I can't kneel now?"
+    ],
+    "now=3": [
+      "How did people do who could still kneel before?"
+    ],
+    "now": [
+      "Does it matter how bad it was before?",
+      "What about people who were worse before?",
+      "and those who could kneel before?",
+      "Does it depend on how it was before?",
+      "what about those who were better before"
+    ],
+    "now=3 noPromise": [
+      "What if I could still kneel a little?"
+    ],
+    "now=0": [
+      "Of those who could not kneel before, how many could afterwards?",
+      "How many who couldn't kneel before can now?",
+      "How many people can kneel after a new knee if they could not do it at all before?"
+    ],
+    "now noCause": [
+      "Is it because my knee was so bad before?"
+    ],
+    "now=4": [
+      "How many people who could easily kneel before could kneel after?"
+    ],
+    "age": [
+      "At my age?",
+      "What about people my age?",
+      "Does age matter?",
+      "Do younger people do better?",
+      "Is it different for older people?",
+      "how old were they",
+      "What was it at my age?",
+      "What about younger people?",
+      "how was it at each age"
+    ],
+    "age=80 or over": [
+      "I'm 82, does that matter?",
+      "at my age? I am 82",
+      "How was it for people over 80?",
+      "at 82",
+      "At 82?",
+      "My mother is 84. Is it worse at that age?",
+      "And for the over 80s?",
+      "How many over 80 could?",
+      "Can people over 80 kneel?",
+      "shes 85 does that matter",
+      "what is it for people in their 80s"
+    ],
+    "age noCause": [
+      "Is it because I'm old?"
+    ],
+    "age choice": [
+      "Am I too old?",
+      "Am I too old for this?"
+    ],
+    "age=80 or over choice": [
+      "He's 84, isn't that too old?"
+    ],
+    "age=70 to 79": [
+      "for someone aged 75",
+      "I'm 72.",
+      "She is 74 years old.",
+      "a woman of 74"
+    ],
+    "age=60 to 69 noCause": [
+      "is it because im 66"
+    ],
+    "age=under 60": [
+      "I am 58. Does that make a difference?"
+    ],
+    "sex+disability": [
+      "How many women with a disability can kneel?",
+      "And men without a disability?"
+    ],
+    "sex+age": [
+      "What about women over 80?",
+      "how many men over 80 could kneel"
+    ],
+    "sex+now": [
+      "and for my husband? He can still kneel a little"
+    ],
+    "unasked=weight": [
+      "Would it be better if I lost weight?",
+      "Is it because I'm overweight?"
+    ],
+    "unasked=smoking": [
+      "Does it matter that I smoke?"
+    ],
+    "unasked=onTheirOwn": [
+      "Is it because I live alone?"
+    ],
+    "hope": [
+      "So it's hopeless for me?",
+      "Is it hopeless?",
+      "is it hopeless then",
+      "So what's the point?",
+      "So I'll never kneel again?",
+      "Is there no hope for me then?",
+      "Why should I bother?",
+      "then I may as well not have it",
+      "no hope then",
+      "Is there any point?",
+      "It's pointless",
+      "Is it too late for me?",
+      "whats the point then",
+      "What's the point of having it?",
+      "I might as well not bother",
+      "it all seems so pointless",
+      "I'll never dance again, will I"
+    ],
+    "age=60 to 69": [
+      "what about 65 year olds"
+    ],
+    "none of ours": [
+      "How many weeks on crutches?",
+      "How many years will a new knee do?",
+      "How old is this data?",
+      "Am I too young to get free help at home?",
+      "Is there anything I can do beforehand to get fitter?",
+      "How do I use the crutches?",
+      "How long do I need a stick?",
+      "How long until I can walk without a stick?",
+      "When can I walk without a stick?",
+      "Can I choose another hospital if the wait is too long?",
+      "What helps before the operation?",
+      "Does physio before the operation help?",
+      "Do exercises before the operation help?",
+      "How do I get ready before the operation?",
+      "Can't manage the stairs with this knee, what are the risks at my age?",
+      "Is the operation safe at 80?",
+      "Is it safe for someone my age?",
+      "How many people walk again after a stroke?",
+      "How many can walk far in the long run with a new hip?",
+      "How many can no longer climb the stairs after a new hip?",
+      "She lives at 82 Rowan Close. How many can climb the stairs after a new hip?",
+      "She climbs over 80 steps a day. How many can climb the stairs after a new hip?",
+      "It's been over 60 days. Can I kneel?",
+      "How many women like her can kneel afterwards?",
+      "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?",
+      "My wife can't kneel, and she has a disability. How many women like her can climb the stairs and kneel after a new knee?",
+      "I can't kneel at all now. How many could kneel afterwards?",
+      "How many can kneel?",
+      "Will I kneel again?",
+      "And stairs?",
+      "Why is my knee worse at night?",
+      "Why is my knee still swollen so much more than the other?",
+      "Why does my hip hurt more since yesterday?",
+      "Why am I so out of breath since my knee replacement last week?",
+      "Why is my blood pressure so low?",
+      "Why did you kill my mother, who could kneel so well?",
+      "I live alone, what do I need at home?",
+      "Is it normal to need a stick?",
+      "What about my hospital?",
+      "I'm a woman and I want to walk again",
+      "My husband can't climb the stairs",
+      "I want to walk without a stick",
+      "How many can walk without a stick after a new knee?",
+      "There's no point carrying on with the exercises",
+      "whats the point of the physio exercises if the knee still wont bend",
+      "I'm afraid I'll never wake up again from the anaesthetic",
+      "Can my husband sleep next to me?",
+      "What if I can't manage at home?",
+      "Is it worse after the operation?",
+      "Is it better to have both done at once?",
+      "Can I wait another year?",
+      "What if I wait?",
+      "Should I wait until it is worse?",
+      "I've had asthma since I was a child, well controlled with my inhaler",
+      "I was wondering if others can walk down the stairs after a new knee, or if they can't manage them at all.",
+      "How is it usually done?",
+      "My father died of a heart attack at 70",
+      "Thank you",
+      "Only 12?",
+      "Is that normal?",
+      "What does that mean?",
+      "Who are these people?",
+      "And the others?",
+      "Is 12 a lot?",
+      "my surgeon said 9 out of 10",
+      "When can I kneel again?",
+      "What can I do to make it higher?",
+      "What helps?",
+      "I'm scared",
+      "How does it go at my hospital?",
+      "Where do these numbers come from?",
+      "Is this about me?",
+      "Did they ask old people too?",
+      "only 12 of 100?",
+      "82?",
+      "Can I drive after 9 days? The wedding is in 3 months. I'm 72.",
+      "Her daughter is 45. How many can kneel after a new knee?",
+      "My husband wants to put his own socks on again. He's 81, hip.",
+      "I can't lift my arms above my head, will the crutches be a problem?",
+      "How old are the numbers?",
+      "I can't walk far without a stick.",
+      "Is it too late to sow lettuce?",
+      "Is this a good hospital for women?",
+      "When can I have sex again?",
+      "Can I have sex with a new hip?",
+      "Just can't get air right now, feels like my chest is crushed.",
+      "How many people who had a new knee could easily kneel?",
+      "How many people said their knee problems were much better than before?",
+      "Why are there so many desks?",
+      "Will it last 40 years?",
+      "Will I be better than before?",
+      "My balance is hopeless",
+      "Exercises at home are a waste of time.",
+      "Is there anybody who couldn't pass water after the operation?"
+    ]
+  }
+}

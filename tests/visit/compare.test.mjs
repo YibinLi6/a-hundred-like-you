@@ -61,7 +61,7 @@ test("every fact that people were asked for makes groups, and each has a name of
   for (const { id } of catalogue.questions) {
     for (const name of names) for (const kind of ["everyone", "count"]) assert.deepEqual(readReference(`${kind}:${id}:${name}`), { kind: "number", ref: `${kind}:${id}:${name}`, question: id });
   }
-  for (const wrong of [`${KNEEL}:woman`, `people:${KNEEL}:woman`, `everyone:${KNEEL}:cats`, `everyone:${KNEEL}:woman:man`, `everyone:${KNEEL}:before-5`]) assert.notEqual(readReference(wrong)?.kind, "number", wrong);
+  for (const wrong of [`${KNEEL}:woman`, `people:${KNEEL}:woman`, `everyone:${KNEEL}:cats`, `everyone:${KNEEL}:woman:cats`, `count:${KNEEL}:woman:disability`, `everyone:${KNEEL}:before-5`]) assert.notEqual(readReference(wrong)?.kind, "number", wrong);
 });
 
 test("a figure for a group is the one that its people have in the tables, and there is none for fewer than 100", async () => {

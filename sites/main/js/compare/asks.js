@@ -1,153 +1,154 @@
 // "Why is mine so much lower?" "Is it different for men?" "I'm 82, does that matter?" "So it's hopeless for me?" Whoever
 // asks something like this wants the figure counted again for other people. Code finds that out, so nobody waits for
-// an AI. How the phrases are written stands in shared/agents/phrases.js.
+// an AI. It would rather miss one than take a question for another: "How many weeks on crutches?" is not about people
+// with crutches.
+//
+// asks/ has the phrases, one file per language. shared/agents/phrases.js says how they are written, and here is what
+// the lines are for. They all count within one sentence.
+//
+//   opens, asksInside         how a sentence begins that asks something, with or without a question mark, or what it holds
+//   others                    words of another question, which some desk can answer. Then nobody is compared
+//   why, whyAlone             they ask for the reason. A line that ends in Alone counts when it is all there is, but for
+//                             fillers. Next to "Why?" there may be a short remark, or one that is aboutIt
+//   few                       the figure seems low to them
+//   compare                   they want both figures side by side
+//   hopeless, hopelessAlone   they have lost hope, unless one of notHopeless stands there, too
+//   frames                    how somebody asks whether something has to do with it. @self is what that is
+//   matterAlone               the same, when it was said before: "I'm 82. Does that matter?"
+//   because, whatIf           they want to know the cause, or what would be if
+//   facts                     what the figure can be counted by. For each:
+//       they                  who these people are. "men" in a question is enough
+//       self                  what somebody says of themselves, which needs one of the frames
+//       alone                 what is enough when nothing else is there: "And my husband?"
+//       partner               somebody else, of whom the other sentences may tell more: "He can still kneel a little."
+//       the rest              a group that somebody can name, by its value in groups.js
+//     unasked is no fact: nobody was asked about that, such as weight
+//   aged                      a pattern for an age, in a text as phrases are compared with it
+//   under                     the words before an age that leave it out
+//   tooOld, tooOldFor, tooOldForIt   whether they are too old, for something else, or for the operation
+//   stick, illness            a thing that nobody was asked about, and one of the illnesses that were only counted
+//   noGoal                    words that are the name of a goal elsewhere: "better", "stick"
 
-import { HAN, patternOf, plain } from "../../agents/phrases.js";
+import { HAN, inClauses, patternOf, plain } from "../../agents/phrases.js";
 import { Reading, sentencesIn } from "../../agents/urgent/reading.js";
 import { AGES } from "../../count/ages.js";
-import { AGE, FACTS } from "./groups.js";
+import english from "./asks/en.js";
+import { AGE } from "./groups.js";
 
-/**
- * By language:
- *   why        asks for the reason of a figure, wherever it stands
- *   whyAlone   the same, when it is all they wrote but for `fillers`
- *   few        the figure seems low to them
- *   hopeless, hopelessAlone   they have lost hope
- *   asks       how somebody asks whether other people did better. @who and @self are the lines of a fact
- *   asksAlone  the same, when it is all there is
- *   because, whatIf   they want to know the cause, or what would be if
- *   facts      for each fact `who` the people are and `self`, what somebody says of themselves. Next to them the groups
- *              somebody can name, by their value in groups.js
- *   ages, aged how somebody asks about ages, and how they say how old they are. _ is the number
- *   compare    they only want both figures side by side
- *   stick, illness   a thing that nobody was asked about, and one of the illnesses that were only counted
- *   noGoal     words that are the name of a goal elsewhere: "better", "stick"
- */
-const LANGUAGES = [
-  {
-    fillers: `and/but/so/ok/okay/oh/hi/hello/please/then/well/now/just/also/what/that/thats/its/it/is/s/this/the/a/me/for/you/can/could/tell
-      | thank you | thanks | can you tell me | i want to know | i would like to know | i wonder | do you know`,
-    why: `why … mine/my/me/i/our/we/ours … lower/low/less/fewer/smaller/worse/bad/different/poor/below/higher/high/better/more/so/only/just
-      why … so/this/that/such … low/lower/few/little/bad/small/poor/different/high
-      why … lower/less/fewer/worse/different/higher/below … than/from/to everyone/everyones/everybody/everybodys/average/others/other/others/people/the
-      why … people like me … lower/less/fewer/worse/different/below/only/just/so
-      why only/just | why not … more/everyone/higher | why is it/that only/just | why are there only/just | why only _ | why just _
-      why … @number and/but/not/instead … @number | why … @number of … hundred/100 | why … is/are/am/do/does/did … @number and/when … @number
-      how come … low/lower/few/only/just/less/worse/mine/different
-      what makes/explains/causes/caused/made … difference/different/lower/low/worse/mine/it
-      what is/s behind … that/it/figure/number/difference | whats behind … that/it/figure/number/difference
-      where does/did … difference come from | reason/reasons for … low/lower/difference/figure/number/that/this
-      what … brings/bring/brought/pulls/pull/pulled/drags/drag/keeps/makes/make/made/puts … down/lower/low/worse
-      what … counts/count/goes/works/speaks … against me | what … wrong with me | what have i done wrong
-      what … about me … makes/make/made/is … different/lower/worse | why am i … below/different/worse/lower/less/behind`,
-    whyAlone: `why | why me | why us | why so | how come | why is that/it | why that | why is that so | why the difference | why such a difference | whats the reason | what is the reason
-      why so few/low/little/bad/poor/small | how so | for what reason | what does that come from | where does that come from | but why | why is this`,
-    number: "0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15/16/17/18/19/2*/3*/4*/5*/6*/7*/8*/9*/twelve/thirty/half",
-    few: `only/just/merely/barely _ | only a _ | so few/low/little/bad/poor/small | that/thats/thats very/really/awfully low/few/little/awful/terrible/bad/not many | not many | not much`,
-    hopeless: `hopeless | no hope | without hope | no chance for/of me | lost cause | no point | what is/s the point | whats the point | whats the use | why bother | why should i bother
-      waste of time | not worth it for me | ill never | i will never … again | i wont ever | i am never going to | im never going to | not for me then | give up | giving up | might as well not | doomed`,
-    hopelessAlone: "no chance | so no chance | so i cant | so i wont | so never | so its a no | its a no then | never then | i have no chance | i dont stand a chance | then i wont be able to",
-    asks: `different/differently/differ/differs/difference/better/worse/lower/higher/same/less/more/easier/harder/fewer/well/bad/badly/high/low/other/others … for/with/among/amongst/between/in/of/from/to @who
-      @who … different/differently/differ/differs/difference/better/worse/lower/higher/matter/matters/matteres/count/counts/affect/affects/affected/role/part/blame/fault/reason/same/well/likely/often/fare/fared
-      does/do/did/will/would/can/could … @who … change/changes/matter/make/help/hurt/hinder/do/get/manage/kneel/play
-      how … do/did/does/are/were/was … @who | how/what about @who | what/how was/is/were/are it/that/they … for/at/with/among @who | same/true … for/of @who
-      because/cause/cos/coz/cuz/since … @self | because/cause/cos/coz/cuz … @who | due to @who | down to @who | fault of @who | has … to do with @who | have to do with @who | on account of @who
-      compared to/with @who | than … @who | versus/vs @who | against @who | only … @who | just … @who
-      if … @self | without … @who | had i … @self
-      how many … @who | many … @who | number/figure/result/results/chance/chances/odds … for/of/among/with/at @who | @who … number/figure/result/results/chance/chances/odds
-      show/tell/give/count/compare/see … @who | does it matter … @self | does … matter … @self | matter that … @self | matter if … @self | is it … @self that | as @self | being @self`,
-    asksAlone: "@who | _ @who | and @who | and _ @who | for/with/in/at/among @who | for/with/in/at/among _ @who | and/about for/with/in/at/among @who | and/about for/with/in/at/among _ @who | and if … @self",
-    because: "because/cause/cos/coz/cuz/due/fault/blame/reason/why/caused/causes | down to",
-    whatIf: "if | would … better/different/higher/help | had i | without",
-    facts: {
-      sex: {
-        who: "men/women/man/woman/males/females/male/female/ladies/gents/husband/husbands/wife/wives/sex/gender/gentlemen/blokes",
-        self: "a woman/man/female/male/lady/bloke | female/male | not … woman/man | born … woman/man/girl/boy",
-        man: "men/man/males/male/gents/gentlemen/husband/husbands/blokes/bloke", woman: "women/woman/females/female/ladies/lady/wife/wives",
-      },
-      disability: {
-        who: "disability/disabilities/disabled/handicap/handicapped/stick/cane/walker/frame/wheelchair/crutch/crutches/zimmer/able-bodied",
-        self: "disabled/handicapped/registered … disabled | a disability | not disabled | on a stick | use/used/need/needed/have/had/lost/lose/drop/dropped/without/with … stick/cane/walker/frame/wheelchair/crutches/crutch | able bodied",
-        no: "without a/any disability/stick | no disability | not disabled | able bodied | isnt/arent/wasnt/werent disabled | lost/lose/losing … stick/cane/walker/frame",
-      },
-      conditions: {
-        who: `diabetes/diabetic/diabetics/illness/illnesses/conditions/health/healthy/healthier/unhealthy/comorbidities/heart/asthma/copd/cancer/stroke/parkinsons/kidney/kidneys/liver/diseases/disease
-          | blood pressure | other problems | medical history | poor health | good health`,
-        self: "diabetic/healthy/healthier/ill/sick/unwell/asthmatic | diabetes | have/had/ve/got … diabetes/asthma/copd/cancer/illnesses/conditions/illness | heart … trouble/disease/problem/problems/condition/failure/attack | high blood pressure | a stroke | blood pressure",
-        0: "healthy/healthier people/person/ones/patients | no/without … illness/illnesses/conditions/disease/diseases | nothing else wrong | if i was/were healthier/healthy",
-      },
-      anxious: {
-        who: "anxiety/anxious/depression/depressed/worried/worriers/nerves/nervous/mood/moods/stress/stressed/mental/unhappy",
-        self: "anxious/depressed/worried/nervous/low/down/unhappy/stressed/sad | depression | anxiety | feeling/feel/felt/been … low/down/depressed/anxious/nervous/sad",
-        no: "not/arent/isnt/without … anxious/depressed/anxiety/depression/worried/nervous",
-      },
-      long: {
-        who: "years/long/longer/duration | the wait/waiting | waiting so long | length of time",
-        self: `waited/wait/waiting/left/leaving/put/putting/suffered/suffering … long/longer/years/late/off | had … long/longer/years/ages/decades | come/came/gone/went/had/have … sooner/earlier/late/later/before | long … had/waited/suffered/lived | for/after so long | too late | so late`,
-        yes: "so long | years | longer | too late", no: "sooner/earlier | not … long | short … time",
-      },
-      now: {
-        who: `before the operation/op/surgery | beforehand | started … better/worse/off | start … better/worse/point | starting point | bad … now/before/already/beforehand/today/start | good … before/now/beforehand | worse/better … before/beforehand/now/start
-          | could/couldnt/cant/can/cannot … before/beforehand | could already | could still | can still | still could/can | cannot/cant/couldnt … at all | could not … before/at all | fitter | in better shape`,
-        self: "could/can still … a/little/bit | could … little/bit/before | can … little/bit/now/still | cant/couldnt/cannot … now/before/anymore/today | so bad | already … bad | bad now/already/before | fitter | in better shape | less bad | not so/as bad | worse/better now/before",
-        0: "could not/couldnt/cant/cannot … before/beforehand/already/at all/now/either", 3: "still … little/bit | could … little/bit", 4: "could … easily … before | easily before",
-      },
-    },
-    age: `younger/older/young/old/elderly/age/ages/aged/fifties/sixties/seventies/eighties/nineties/pensioners`,
-    ages: `my/his/her/our/their/your/that/this/what/which/different/each/every/certain/by age/ages | people … my age | age … matter/count/affect/difference/role/part/play/reason/change/changes/make/makes | at my/his/her/that age | how old
-      because … age/old/young/older/younger/aged | due to … age | too old/young | if i was/were … younger/older | had i been younger/older | when i was younger
-      younger/older/young/old/elderly people/ones/patients/men/women/person/folk/folks/persons/age/ages | people … younger/older | the young/elderly/old/younger/older | for … younger/older/elderly/pensioners | pensioners | in … fifties/sixties/seventies/eighties/nineties
-      than … younger/older | compared to/with … younger/older | better/worse/different/lower/higher … younger/older/age/ages`,
-    aged: "i am _ | im _ | aged _ | at _ | _ years old | _ year old | _ year olds | hes _ | shes _ | he/she is _ | being _ | turning _ | turned _ | over _ | under _ | above _ | below _ | age of _ | age _ | past _ | nearly _ | almost _",
-    matters: "matter/matters/count/counts/difference/different/better/worse/lower/higher/same/problem/affect/change/change/changes/normal/usual/why/because/reason/how/what/many/chance/chances/number/figure/result/results/odds/old",
-    compare: `people like me … compare/compared/against/than/versus/vs … everyone/everybody/others/average/rest | compare/compared … me … with/to … everyone/everybody/others/average/rest
-      how … i/me … compare/compared … everyone/everybody/others/average/rest`,
-    stick: "stick/cane/walker/frame/wheelchair/crutch/crutches/zimmer",
-    illness: "diabetes/diabetic/diabetics/heart/asthma/asthmatic/copd/cancer/stroke/parkinsons/kidney/kidneys/liver/arthritis/obese/overweight/weight | blood pressure",
-    noGoal: "better/worse/best/worst/low/lower/lowest/high/higher/well/stick/cane/walker/frame/crutch/crutches/zimmer/anxious/depressed/healthy/healthier/health/play/help | good/bad … before",
-  },
-];
+const LANGUAGES = [english];
 
-const FIRST = 40, LAST = 105; // an age that somebody with a new hip or knee can have
-const groupOf = (age) => AGES.findLast(({ from }) => age >= from).id;
+const UNASKED = "unasked";
+const FIRST = 40, LAST = 99; // an age that somebody with a new hip or knee can have
+const SHORT = 5, REMARK = 4; // words. A Chinese one has about two characters
+const HELPERS = new Set(["they", "self", "alone", "yes", "partner"]);
 
-const readings = new Map(); // a language > for each fact its phrases, with the lines that every fact shares
+const lengthOf = (text) => (HAN.test(text) ? Math.ceil(text.replace(/[^\p{L}\p{N}]/gu, "").length / 2) : plain(text).split(" ").length);
+
+const made = new Map(); // a language > for each fact its phrases, with the lines that all of them share
 function phrasesFor(language, fact) {
-  if (!readings.has(language)) readings.set(language, new Map(Object.entries(language.facts).map(([name, lines]) => [name, { ...language, ...lines }])));
-  return readings.get(language).get(fact);
+  if (!made.has(language)) made.set(language, Object.fromEntries(Object.entries(language.facts).map(([name, lines]) => [name, { ...language, fillers: language.around, ...lines }])));
+  return made.get(language)[fact];
 }
 
-function ageIn(reading, words) {
-  if (!reading.mentions("aged")) return null;
-  const ages = (words.match(/\d+/g) ?? []).map(Number).filter((age) => age >= FIRST && age <= LAST);
-  return ages.length === 1 ? ages[0] : null;
+/** One sentence of a message, and what it says in a language. */
+class Said {
+  #readings = new Map();
+
+  constructor(text, language) {
+    Object.assign(this, { text, language, length: lengthOf(text) });
+  }
+
+  #read(fact) {
+    if (!this.#readings.has(fact)) this.#readings.set(fact, new Reading([this.text], fact ? phrasesFor(this.language, fact) : this.language));
+    return this.#readings.get(fact);
+  }
+
+  has(line, fact = "") {
+    return this.#read(fact).mentions(line);
+  }
+
+  isAll(line, fact = "") {
+    return this.#read(fact).isAll(line);
+  }
+
+  /** Whether it asks something. Few put a question mark. */
+  get asks() {
+    this.isAsking ??= /[?？]/.test(this.text) || this.#read("").places("opens").some(({ from }) => from === 0) || this.has("asksInside");
+    return this.isAsking;
+  }
+
+  /** The group of the age that it names, or null: "80 or over". */
+  get age() {
+    const found = this.language.aged.exec(` ${inClauses(this.text)} `), age = found && Number(found.slice(1).find(Boolean));
+    if (!age || age < FIRST || age > LAST) return null;
+    const last = this.language.under.test(found[0]) ? age - 1 : age;
+    return AGES.findLast(({ from }) => last >= from).id;
+  }
+
+  /** The one group of a fact that it names, by its value, or null: "man", for both "men" and "if I was a man". */
+  groupOf(fact) {
+    if (fact === AGE) return this.age;
+    const named = Object.keys(this.language.facts[fact]).filter((line) => !HELPERS.has(line) && this.has(line, fact));
+    if (named.length > 1 && fact !== UNASKED) return null; // "men and women"
+    return named[0] ?? (this.has("yes", fact) ? "yes" : null);
+  }
+
+  /** Whether it speaks of a fact at all, for a question that stands in another sentence. */
+  tells(fact) {
+    return this.has("self", fact) || this.has("they", fact) || (fact === AGE && this.age !== null);
+  }
+
+  /** Whether it asks how something has to do with the figure. */
+  asksBy(fact) {
+    if (this.has("they", fact) || this.has("frames", fact) || this.isAll("they", fact) || this.isAll("alone", fact)) return true;
+    if (fact === AGE && (this.has("tooOld") || (this.age && this.length <= SHORT))) return true;
+    return this.has("matterAlone") && this.tells(fact); // "I'm a woman, does that matter?"
+  }
 }
 
-const SHORT = 40; // characters. "At 82?" needs no word that asks
-const REMARK = 4; // words. "That's awful. Why?" is about the figure, and "My knee hurts on the stairs. Why?" isn't
+/** The fact that a sentence asks about, or several, by the values that it names: { by, value } or { by, match }. */
+function factsIn(said, facts, source = said) {
+  const [first] = facts, named = facts.map((fact) => [fact, source.groupOf(fact)]);
+  const both = facts.find((fact) => fact === AGE && said.has("they", AGE) && !source.age);
+  if (both) return { by: AGE, value: null }; // "older women": how old they are matters here
+  if (facts.length > 1 && !facts.includes(UNASKED) && named.every(([, value]) => value)) return { by: first, value: named[0][1], match: Object.fromEntries(named) };
+  const open = named.find(([, value]) => !value) ?? named[0]; // "men and women with a disability"
+  return { by: open[0], value: open[1] };
+}
 
-/** Whether a line is all that one of the sentences says: "And for my husband? He can still kneel a little." */
-const isASentence = (line, sentences, phrases) => sentences.some((sentence) => new Reading([sentence], phrases).isAll(line));
+const isFound = ([, value]) => value;
+/** What the other sentences add to what one of them asks: "At my age? I'm 82." "And my husband? He can still kneel a little." */
+function withTheOthers(found, said, all, names) {
+  const others = all.filter((one) => one !== said);
+  if (found.by === AGE && !found.value && !said.has("they", AGE)) return { ...found, value: others.map((one) => one.age).find(Boolean) ?? null };
+  if (found.match || !found.value || !(found.by in said.language.facts) || !said.has("partner", found.by)) return found;
+  const told = names.filter((fact) => fact !== found.by && fact !== UNASKED).map((fact) => [fact, others.filter((one) => one.tells(fact)).map((one) => one.groupOf(fact)).find(Boolean)]).filter(isFound);
+  return told.length ? { ...found, match: { [found.by]: found.value, ...Object.fromEntries(told) } } : found;
+}
 
 function readIn(language, words) {
-  const all = new Reading([words], language), sentences = sentencesIn(words);
-  const ending = all.mentions("because") ? "noCause" : all.mentions("whatIf") ? "noPromise" : null;
-  if (all.mentions("hopeless") || all.isAll("hopelessAlone")) return { hope: true };
-  if (all.mentions("compare")) return { by: "why", isPlain: true };
-  const age = ageIn(all, words);
-  if (age && (all.mentions("matters") || words.length <= SHORT)) return { by: AGE, value: groupOf(age), ending };
-  const asksBy = (fact) => new Reading([words], phrasesFor(language, fact)).mentions("asks") || isASentence("asksAlone", sentences, phrasesFor(language, fact));
-  const fact = FACTS.find((one) => one in language.facts && asksBy(one));
-  if (all.mentions("ages") && fact !== "sex") return { by: AGE, ending };
-  if (fact) {
-    const reading = new Reading([words], phrasesFor(language, fact));
-    const value = Object.keys(language.facts[fact]).filter((name) => name !== "who" && name !== "self").find((name) => reading.mentions(name)) ?? null;
-    const before = fact === "disability" && all.mentions("stick") ? "noStick" : fact === "conditions" && all.mentions("illness") ? "howManyIllnesses" : null;
-    return { by: fact, value, ending, before };
+  const all = sentencesIn(words).map((text) => new Said(text, language)), names = Object.keys(language.facts);
+  if (all.some((said) => (said.has("hopeless") && !said.has("notHopeless")) || (said.isAll("hopelessAlone") && all.length <= 2))) return { hope: true };
+
+  const isAloneThere = (said) => said.length <= SHORT && all.every((other) => other === said || other.isAll("fillers")); // "Over 80."
+  const asking = all.filter((said) => (said.asks || isAloneThere(said)) && !said.has("others"));
+  for (const said of asking) {
+    let source = said, facts = names.filter((fact) => said.asksBy(fact));
+    if (!facts.length && said.isAll("matterAlone")) {
+      source = all.find((one) => one !== said && names.some((fact) => one.tells(fact)));
+      facts = source ? names.filter((fact) => source.tells(fact)) : [];
+    }
+    if (said.has("tooOldFor") && !said.has("tooOldForIt")) continue; // "too young to get free help"
+    if (!facts.length || (said.has("why") && facts.every((fact) => fact === AGE && !said.has("they", AGE)))) continue;
+    const found = withTheOthers(factsIn(said, facts, source), said, all, names), has = (line) => said.has(line) || source.has(line);
+    const before = { disability: "stick", conditions: "illness", [AGE]: "tooOld" }[found.by];
+    return { ...found, ending: found.by === UNASKED ? null : said.has("because") ? "noCause" : said.has("whatIf") ? "noPromise" : null, before: before && has(before) ? { stick: "noStick", illness: "howManyIllnesses", tooOld: "choice" }[before] : null };
   }
-  const isRemark = (sentence) => plain(sentence).split(" ").length <= REMARK;
-  const isAlone = sentences.some((sentence, i) => new Reading([sentence], language).isAll("whyAlone") && sentences.every((other, j) => i === j || isRemark(other)));
-  return all.mentions("why") || isAlone ? { by: "why", few: all.mentions("few") } : null;
+
+  const isPlain = all.some((said) => said.has("compare"));
+  const isRemark = (said) => said.length <= REMARK || said.has("aboutIt"), isAlone = all.some((said) => said.isAll("whyAlone") && all.every((other) => other === said || isRemark(other)));
+  if (isPlain) return { by: "why", isPlain };
+  return isAlone || all.some((said) => said.has("why")) ? { by: "why", few: all.some((said) => said.has("few")) } : null;
 }
 
 const patterns = new Map();
@@ -162,16 +163,20 @@ function withoutGoals(language, words) {
 
 /**
  * Whom somebody wants the figure counted again for, or null when they ask for something else:
- *   by       "why" for what differs most from everyone's, or one of FACTS in groups.js
- *   value    the group they name, such as "man"
+ *   by       "why" for what differs most from everyone's, one of FACTS in groups.js, or "unasked"
+ *   value    the group they name, such as "man", or what nobody was asked about
+ *   match    all of it, when they name several things: { sex: "woman", disability: "yes" }
  *   ending, before   sentences that belong to their way of asking (languages/): that nobody knows a cause, or that nobody was asked about a stick
  *   few      they say that the figure is low
  *   isPlain  they only want both figures side by side
  *   hope     they have lost hope, so they hear how many could, and nothing is compared
  *   about    the words without those that only sound like a goal: in "Do men do better?" nobody asks who felt much better
+ *
+ * :param code: the language they write in, or null while nobody knows. In another one the same words can mean something
+ *   else: "male" is Italian for "badly"
  */
-export function comparisonIn(words) {
-  for (const language of LANGUAGES) {
+export function comparisonIn(words, code = null) {
+  for (const language of code === null || code === "en" ? LANGUAGES : LANGUAGES.filter((one) => one.code === code)) {
     const asked = readIn(language, words);
     if (asked) return { ...asked, about: withoutGoals(language, words) };
   }

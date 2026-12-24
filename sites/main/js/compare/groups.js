@@ -7,6 +7,7 @@
 //
 //   [everyone:knee-kneel:woman]   all women
 //   [count:knee-kneel:woman]      the women who were like the visitor otherwise
+//   [everyone:knee-kneel:woman:80-or-over]   all women of that age, once somebody has asked about them
 //
 // No figure is ever about fewer than 100 people.
 
@@ -33,10 +34,13 @@ export const inHundred = ({ share }) => ofHundred(share);
 export const isClose = (one, other) => Math.abs(inHundred(one) - inHundred(other)) <= CLOSE;
 
 const isEnough = (step) => step?.people >= ENOUGH_PEOPLE;
+/** Several things that people have in common, always in the same order. */
+const inOrder = (match) => Object.fromEntries(FACTS.filter((fact) => match[fact]).map((fact) => [fact, match[fact]]));
 
 export class Groups {
   #visit;
   #ages = new Map(); // "knee-kneel {}" > how it went at each age for the people of a step
+  #named = new Map(); // "knee-kneel woman:80-or-over" > { sex: "woman", age: "80 or over" }, for groups that somebody asked about
   #figures = new WeakMap(); // a count > the figures of all its groups, as long as they are about the same step
 
   constructor(visit) {
@@ -53,6 +57,19 @@ export class Groups {
   #at(question, match, age) {
     const group = this.#ages.get(keyOf(question, match))?.find(({ id }) => id === age);
     return isEnough(group) ? group : null;
+  }
+
+  /** The people who have several things in common, an age among them or not, or null when they are fewer than 100. */
+  whole(question, match) {
+    const { [AGE]: age, ...told } = inOrder(match);
+    return age ? this.#at(question, told, age) : this.#with(question, told);
+  }
+
+  /** What such a group is called in a reference: "woman:80-or-over". Its figure is among figures() from now on. */
+  name(question, match) {
+    const named = inOrder(match), name = Object.entries(named).map(([fact, value]) => GROUPS[fact][value]).join(":");
+    this.#named.set(`${question.id} ${name}`, named);
+    return name;
   }
 
   /** Whether a question can be counted by a fact. "why" goes for every question. */
@@ -96,13 +113,14 @@ export class Groups {
    * :param mine: the step of the people like the visitor, or null
    */
   figures(question, count, mine = null) {
-    const kept = this.#figures.get(count);
-    if (kept?.mine === mine && kept.ages === this.#ages.size) return kept.all;
+    const kept = this.#figures.get(count), learnt = this.#ages.size + this.#named.size;
+    if (kept?.mine === mine && kept.learnt === learnt) return kept.all;
+    const named = [...this.#named].map(([key, match]) => [...key.split(" "), match]).filter(([id]) => id === question.id);
     const all = FACTS.filter((fact) => this.holds(question, fact)).flatMap((fact) => Object.entries(GROUPS[fact]).flatMap(([value, name]) => [
       [`everyone:${question.id}:${name}`, this.everybody(question, fact, value)],
       [`count:${question.id}:${name}`, mine && this.otherwise(question, mine, fact, value)],
-    ])).filter(([, step]) => step);
-    this.#figures.set(count, { mine, ages: this.#ages.size, all });
+    ])).concat(named.map(([, name, match]) => [`everyone:${question.id}:${name}`, this.whole(question, match)])).filter(([, step]) => step);
+    this.#figures.set(count, { mine, learnt, all });
     return all;
   }
 
@@ -176,4 +194,4 @@ export class Groups {
   }
 }
 
-const keyOf = ({ id }, match) => `${id} ${JSON.stringify(match)}`;
+const keyOf = ({ id }, match) => `${id} ${JSON.stringify(inOrder(match))}`;

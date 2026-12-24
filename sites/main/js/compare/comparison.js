@@ -8,13 +8,14 @@
 // withTheTaps().
 
 import { OTHER_PEOPLE } from "../action-list.js";
+import { joined } from "../../agents/caption.js";
 import { sentencesIn } from "../sentences.js";
 import { since } from "../since.js";
 import { comparisonIn } from "./asks.js";
 import { AGE, GROUPS, Groups, isClose } from "./groups.js";
 import { learn, sentencesOn } from "./sentences.js";
 
-const WHY = "why";
+const WHY = "why", UNASKED = "unasked";
 
 export class Comparison {
   #visit;
@@ -33,7 +34,7 @@ export class Comparison {
     return learn(code);
   }
 
-  /** What the page shows side by side, or null: { question, by }. `by` is "why" or one of FACTS in groups.js. */
+  /** What the page shows side by side, or null: { question, by, match }. `by` is "why" or one of FACTS in groups.js, and match somebody who has several things in common. */
   get open() {
     return this.#open && { ...this.#open };
   }
@@ -46,7 +47,8 @@ export class Comparison {
 
   /** What somebody wants to have compared, as asks.js tells it, or null. */
   asked(words) {
-    if (this.#read.words !== words) this.#read = { words, asked: comparisonIn(words) };
+    const { language } = this.#visit.finder;
+    if (this.#read.words !== words || this.#read.language !== language) this.#read = { words, language, asked: comparisonIn(words, language) };
     return this.#read.asked;
   }
 
@@ -70,13 +72,29 @@ export class Comparison {
    * Counts a figure again and says what came out.
    *
    * :param question: the question of the catalogue. Its table is here
-   * :param asked: as asks.js tells it
+   * :param asked: as asks.js tells it. namesIt tells whether they named the question, too: "What about sleep for men?"
    * :return: the sentence, or null when nobody can be compared, because the desks can't be read
    */
-  async tell(question, { by, value = null, few = false, isPlain = false, ending = null, before = null }) {
+  async tell(question, { namesIt = false, ...asked }) {
+    if (asked.by === UNASKED) return this.#sentences(question).notAsked(asked.value);
+    const told = Object.entries(asked.match ?? { [asked.by]: asked.value ?? null }), held = told.filter(([fact]) => this.#groups.holds(question, fact));
+    const [missing] = told.find((one) => !held.includes(one)) ?? [];
+    if (!missing) return this.#tellAll(question, asked);
+    const first = this.#sentences(question).notBy(missing);
+    if (!held.length) return namesIt && question.traits.length ? joined([first, sentencesIn(this.#visit.finder.language).figureOf(question, this.#visit.shown(question.id)?.asked ?? "everyone")]) : first;
+    const [[by, value]] = held, rest = await this.#tellAll(question, { ...asked, by, value, match: held.length > 1 ? Object.fromEntries(held) : null });
+    return rest && this.#tell(joined([first, rest]), () => joined([first, this.withTheTaps(rest)]));
+  }
+
+  async #tellAll(question, { by, value = null, match = null, few = false, isPlain = false, ending = null, before = null }) {
     const { id } = question, say = this.#sentences(question), groups = this.#groups;
     const shown = () => this.#visit.shown(id), mine = () => shown()?.answer.steps[shown().step] ?? null;
-    if (by !== WHY && !groups.holds(question, by)) return say.notBy(by);
+    if (match && say.canName) {
+      const { [AGE]: age, ...told } = match;
+      if (age && !await groups.learnAges(question, { match: told })) return null;
+      const name = groups.name(question, match);
+      return this.#tell(say.group(match, name, { ending, before }), () => say.group(match, name, { ending, before, isFew: !groups.whole(question, match) }));
+    }
     if (isPlain) return sentencesIn(this.#visit.finder.language).comparisonOf(question);
     if (by === WHY) {
       const first = few ? say.more() : "", whole = (why) => [first, why].filter(Boolean).join(" ");
@@ -106,7 +124,7 @@ export class Comparison {
   async answer({ by, words }, id, show) {
     const visit = this.#visit, question = visit.questions.get(id);
     if (!question) return { shown: false, next: "No figure is on the page yet. Ask the visitor what they want to be able to do again." };
-    const theirs = this.asked(words), asked = theirs?.by ? theirs : { by: OTHER_PEOPLE[by] ?? WHY };
+    const theirs = this.asked(words), asked = theirs?.by ? { ...theirs, namesIt: visit.finder.readRequest(theirs.about, question.joint).asked.includes(id) } : { by: OTHER_PEOPLE[by] ?? WHY };
     if (!visit.shown(id) && asked.by === WHY) {
       const first = await show(id);
       if (!first.shown) return first;
@@ -118,7 +136,7 @@ export class Comparison {
     if (!report) return { shown: false, report: say.noneReadable };
     if (visit.shown(id)) {
       if (visit.scene !== "answer" || visit.question !== id) visit.go("answer", id);
-      this.show({ question: id, by: this.#groups.holds(question, asked.by) ? asked.by : WHY });
+      this.show({ question: id, by: asked.by in GROUPS && this.#groups.holds(question, asked.by) ? asked.by : WHY, ...(asked.match && { match: asked.match }) });
     }
     return { shown: true, question: id, report };
   }

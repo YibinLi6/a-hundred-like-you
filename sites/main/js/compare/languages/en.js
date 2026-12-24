@@ -23,6 +23,8 @@ const AGED = { "under 60": "people under 60", "60 to 69": "people aged 60 to 69"
 
 export default {
   who: (question, fact, value) => AGED[value] ?? describeGroup(question, { match: { [fact]: value } }),
+  // Several things at once: "women aged 80 or over with a disability"
+  whoAll: (question, { age, ...match }) => (age ? describeGroup(question, { match }).replace(/^\S+/, (people) => AGED[age].replace("people", people)) : describeGroup(question, { match })),
   afterwards: ({ id, joint }) => AFTERWARDS[id.slice(joint.length + 1)],
 
   of: (who, n, could) => `Of 100 ${who}, ${n} ${could}.`,
@@ -33,6 +35,7 @@ export default {
   otherwise: (who, n, others, m) => `Among people like you otherwise, it was ${n} of 100 ${who} and ${m} of 100 ${others}.`,
   ages: (could, a, b, c, d) => `Of 100 people under 60, ${a} ${could}. Between 60 and 69 it was ${b}, between 70 and 79 it was ${c}, and from 80 on it was ${d}.`,
   hardly: "That is hardly a difference.",
+  tooFew: (who) => `Fewer than 100 ${who} are counted here, which is too few for a fair figure.`,
 
   // Why the figure of people like the visitor is another one than everyone's. The first is for an AI to read.
   counted: (all) => `I have counted it again for everyone who has just one thing in common with you, and the page shows what differs most from everyone's ${all} of 100. Nobody can say what caused it.`,
@@ -49,6 +52,9 @@ export default {
   // topic is what a question can't be counted by, and topics what it can.
   notBy: (topic, topics) => `I can't compare this by ${topic}, only by ${topics}.`,
   age: "their age",
+  // what is one of unasked, or topics is null when a question tells nobody apart
+  notAsked: (what, topics) => (topics ? `Nobody here was asked about ${what}, only about ${topics}.` : `Nobody here was asked about ${what}.`),
+  unasked: { weight: "their weight", smoking: "smoking", drinking: "drinking", onTheirOwn: "living alone", job: "their work or their money", skin: "the colour of their skin or their faith" },
 
   // The last word, for somebody who asked for a cause, or what would be if.
   noCause: "Nobody can say what caused the difference.",

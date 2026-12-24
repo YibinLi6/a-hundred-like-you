@@ -28,8 +28,8 @@ export function sentencesOn(question, code) {
   // "could kneel down and get up again ...". Of people of whom was just said that they could not: "could afterwards ..."
   const could = (group) => (group.fact === NOW && own.afterwards?.(question)) || main.could(question);
   const of = (group) => own.of(who(group), ref(group), could(group));
-  const listed = (topics) => [topics.slice(0, -1).join(", "), topics.at(-1)].filter(Boolean).join(` ${main.and} `);
-  const topicOf = (fact) => (fact === AGE ? own.age : main.topics[fact]);
+  const listed = (topics) => main.join?.(topics.slice(0, -1), topics.at(-1)) ?? [topics.slice(0, -1).join(", "), topics.at(-1)].filter(Boolean).join(` ${main.and} `);
+  const topicOf = (fact) => (fact === AGE ? own.age : main.topics[fact]), theirTopics = listed(question.traits.map(topicOf));
   // "30 more could, but with more difficulty." The first half of what became of the others. After a worry there is none.
   const more = () => {
     const [close, ...rest] = main.others(question);
@@ -80,11 +80,29 @@ export function sentencesOn(question, code) {
         const isAlone = ending === "noPromise" || before || question.traits.length < 2 || !canCompare;
         return [own.both(who(one), ref(one), could(one), who(other), ref(other)), !isAlone && own.otherwise(who(one), ref(one, "count"), who(other), ref(other, "count"))];
       };
-      return joined([own[before], ...told(), own[ending]].filter(Boolean));
+      return joined([own[before] ?? main[before], ...told(), own[ending]].filter(Boolean));
+    },
+
+    /** Whether several things that people have in common can be said in this language. */
+    canName: Boolean(own.whoAll),
+
+    /**
+     * How it went for people who have several things in common: "women over 80".
+     *
+     * :param name: what they are called in a reference
+     * :param isFew: whether there are fewer than 100 of them, for the page alone
+     */
+    group: (match, name, { ending = null, before = null, isFew = false } = {}) => {
+      const who = own.whoAll(question, match), can = (NOW in match && own.afterwards?.(question)) || main.could(question);
+      const told = isFew ? own.tooFew(who) : own.of(who, `[everyone:${id}:${name}]`, can);
+      return joined([own[before] ?? main[before], told, own.everyone(all), !isFew && own[ending]].filter(Boolean));
     },
 
     /** That a question can't be counted by a fact, and what it can be counted by. */
-    notBy: (fact) => (question.traits.length ? own.notBy(topicOf(fact), listed(question.traits.map(topicOf))) : own.oneForAll(all)),
+    notBy: (fact) => (question.traits.length ? own.notBy(topicOf(fact), theirTopics) : own.oneForAll(all)),
+
+    /** That nobody was asked about something, such as weight, and what they were asked about. */
+    notAsked: (what) => own.notAsked(own.unasked[what], theirTopics || null),
 
     /** For somebody who has lost hope: how many could, how many more with some trouble, and that it is no forecast. */
     hope: (group = "like_me") => joined([main.figureOf(question, group), more(), main.notAForecast]),
