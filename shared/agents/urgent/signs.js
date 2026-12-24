@@ -30,6 +30,8 @@ export const SIGNS = [
   { id: "noBreath", call: "999", isStrict: true, when: ["noBreath -badBreath"] },
   { id: "chest", call: "999", or: "A&E", isStrict: true, when: ["chest", "upperBack +operated"] },
   { id: "breath", call: "999", or: "A&E", isStrict: true, when: ["breath", "outOfBreath onset -usual", "outOfBreath soreLeg -usual -effort", "outOfBreath leg -usual", "outOfBreath +operated -usual", "outOfBreath +after -usual", "veryBreathless -effort -usual", "badBreathing sudden -usual", "badBreathing +operated -usual", "fall veryBreathless"] },
+  // Out of breath on the stairs is an everyday word, but not for somebody who had to sit down there.
+  { id: "breath", call: "999", or: "A&E", when: ["wasBreathless hadToStop -usual"] },
   { id: "attack", call: "999", isStrict: true, when: ["attack", "face -usual", "limp atOnce", "limp,sudden", "limp,woke,-usual", "lost atOnce"] },
   { id: "throat", call: "999", when: ["throat"] },
   { id: "confusion", call: "999", or: "A&E", when: ["slurred", "nonsense -dementia", "confused sudden -dementia", "confused +operated -dementia", "confused +after -dementia"] },

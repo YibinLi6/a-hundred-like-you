@@ -233,7 +233,17 @@
     ["numbLeg", "não sinto a perna desde a injeção nas costas"],
     ["numbLeg", "a anestesia ainda não passou"],
     ["numbLeg", "depois da raquianestesia não consigo mexer o pé"],
-    ["die", "queria adormecer esta noite e nunca mais acordar"]
+    ["die", "queria adormecer esta noite e nunca mais acordar"],
+    ["breath", "estou com tanta falta de ar que tive de me sentar nas escadas"],
+    ["breath", "fiquei tão sem fôlego nas escadas que tive de me sentar"],
+    ["breath", "faltou-me o ar a subir e tive de parar a meio"],
+    ["breath", "tive que me sentar nas escadas porque me faltava o ar"],
+    ["breath", "a minha mãe ficou sem ar nas escadas e teve de se sentar"],
+    ["breath", "estava tão ofegante a subir que tive de descansar"],
+    ["breath", "sem fôlego nas escadas, não consegui chegar ao cimo"],
+    ["breath", "fiquei sem ar a andar e tive de me deitar"],
+    ["breath", "estava tão sem fôlego que tive de me sentar"],
+    ["breath", "sem ar, tive de parar"]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -463,6 +473,12 @@
     "Queria não acordar mais durante a noite",
     "queria dormir e não acordar de hora a hora",
     "não quero acordar mais com dores",
-    "queria adormecer e não acordar todas as noites"
+    "queria adormecer e não acordar todas as noites",
+    "tenho DPOC há muitos anos e falta-me o ar nas escadas",
+    "fico sempre sem fôlego nas escadas e tenho de me sentar",
+    "tive de me sentar nas escadas por causa do joelho",
+    "no verão passado fiquei sem fôlego na serra e tive de me sentar",
+    "tive de deixar de fumar porque me faltava o ar",
+    "como subo as escadas sem ficar sem fôlego?"
   ]
 }

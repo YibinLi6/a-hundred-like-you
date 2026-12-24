@@ -40,8 +40,10 @@ const words = {
   upperBack: "dolor/duele … espalda arriba | dolor/duele … parte alta de la espalda | dolor/duele … omóplatos",
   breath: "@cant … respirar | @cant … coger/tomar/recuperar … aire/aliento | no me/le entra/llega … aire | se ahoga | ahogándo*/asfixiándo*/asfixiando | me asfixio | cuesta/dificultad … respirar | respira* … rápido/deprisa/agitad* | no respiro/respira … bien | no está/estoy … respirando bien | respiro/respira mal/fatal | se/me ha/he/está/estoy atragantado/atragantada/atragantando",
   outOfBreath: "@veryBreathless | sin aliento | sofocada/sofocado/ahogo | falta … aire/aliento/respiración",
+  wasBreathless: "@outOfBreath | faltaba/faltó … aire/aliento/respiración | sin aire | ahogaba/ahogué/ahogó/ahogando",
+  hadToStop: "tuve/tuvo que … sentarme/sentarse/pararme/pararse/parar/descansar/detenerme/detenerse/tumbarme/tumbarse/acostarme/acostarse/agarrarme/agarrarse/apoyarme/apoyarse | me/se tuve/tuvo que sentar/parar/detener/tumbar/acostar/agarrar/apoyar | me senté/paré/detuve | no pude/pudo seguir/llegar/terminar/continuar/más | sin aire/aliento … tuve/tuvo que … sentarme/sentarse/pararme/pararse/parar/descansar/tumbarme/acostarme | sin aire/aliento … me/se tuve/tuvo que sentar/parar/tumbar/acostar",
   veryBreathless: "me/le falta … aire/aliento/respiración | quedo/queda sin aire/aliento | me ahogo",
-  effort: "subir/subo/sube/subiendo/escalera*/cuestas/andar/ando/andando/caminar/camino/caminando/correr/corro/bailar/bailo/esfuerzo*/cargar/pasear/paseo/deporte/gimnasia/nadar/bici*/agach* | la/una cuesta",
+  effort: "subir/subo/sube/subiendo/escalera*/cuestas/andar/ando/andando/caminar/camino/caminando/correr/corro/bailar/bailo/esfuerzo*/cargar/pasear/paseo/deporte/gimnasia/nadar/bici*/agach* | la/una cuesta | fumar/fumo",
   attack: `
     teniendo/dando/sufriendo … @stroke | creo/parece/pienso … @stroke | es/sea/será/sería/fuera un @stroke | ha/han dado un @stroke | acaba de … @stroke
     dado/dio/tenido/tuvo un @stroke hoy/ayer/anoche/esta | hoy/ayer/anoche … dado/dio/tenido/tuvo un @stroke | síntomas de un/@stroke | dado algo al corazón | dado algo en el corazón | ataque al corazón ahora/hoy`,

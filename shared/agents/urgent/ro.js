@@ -45,8 +45,10 @@ const words = {
   breath: `
     @cant … respir*/sufletul/suflarea/răsuflarea | respir* … greu/repede | greu … respir* | nu respiră/respir bine/normal | trag/trage de aer | mă/se sufoc/sufocă când/dacă/noaptea/întins*/culcat*`,
   outOfBreath: "@veryBreathless | gâfâi*/gâfâie | fără suflu",
+  wasBreathless: "@outOfBreath | nu mai aveam/avea aer | n am mai avut aer | sufocam/sufoca",
+  hadToStop: "trebuit să … așez/așeze/opresc/oprească/odihnesc/odihnească/întind/întindă/țin/țină | m-am/s-a așezat/oprit/întins | n-am/n-a putut ajunge/continua/urca/merge/termina | nu am/a mai putut ajunge/continua/urca/merge | fără aer/suflu … trebuit să … așez/așeze/opresc/oprească/odihnesc/odihnească/întind/întindă | nu mai aveam/avea aer … trebuit să … așez/așeze/opresc/oprească/odihnesc",
   veryBreathless: "nu am/mai aer | nu mai am aer | n am aer | nu am suficient/destul aer | lipsă/lipsa de aer | mă/se sufoc/sufocă | fără aer",
-  effort: "scări/scările/scara/urc*/deal/dealul/merg/mers/mersul/alerg*/dansez/dansat/efort*/biciclet*/sport/gimnastic*/plimb*/grădin*/cumpărături/căldur*",
+  effort: "scări/scările/scara/urc*/deal/dealul/merg/mers/mersul/alerg*/dansez/dansat/efort*/biciclet*/sport/gimnastic*/plimb*/grădin*/cumpărături/căldur* | fumat/fumez",
   attack: `
     face/fac un @stroke | cred/pare … @stroke | are un @stroke | tocmai … @stroke | făcut/avut un @stroke azi/ieri/aseară | azi/ieri/aseară … făcut/avut un @stroke | e/este/fi/fie un @stroke | simptom*/semne/semnele de @stroke | rău cu inima`,
   face: "gura/fața/zâmbetul/colțul … strâmb*/căzut*/paralizat*/lăsat* | strâmb* … gura/fața | amorț*/paraliz* … jumătate de corp/față/trup | jumătate de corp/față/trup … amorț*/paraliz*",

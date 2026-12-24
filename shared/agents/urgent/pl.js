@@ -44,8 +44,10 @@ const words = {
     @cant … oddychać | @cant … złapać/zaczerpnąć/łapać … tchu/oddechu/powietrza | trudno/ciężko … oddychać/oddycha | oddycha/oddycham … szybko/ciężko/płytko | szybko/ciężko/płytko oddycha/oddycham | nie oddycha dobrze/normalnie/prawidłowo | źle oddycha | łapię/łapie … powietrze/oddech
     duszę/dusi się kiedy/gdy/jak/leżąc/nocą | duszę/dusi się w nocy`,
   outOfBreath: "@veryBreathless | zadyszk*/zdyszan*/zasapan* | bez tchu",
+  wasBreathless: "@outOfBreath | brakowało/zabrakło … tchu/powietrza/oddechu | zadyszek/zadyszce | dusiłam/dusiłem/dusił/dusiła się",
+  hadToStop: "musiałam/musiałem/musiał/musiała … usiąść/zatrzymać/odpocząć/odpoczywać/położyć/przystanąć/stanąć/przytrzymać | usiadłam/usiadłem/usiadł/usiadła | nie dałam/dałem/dał/dała rady | nie mogłam/mogłem/mógł/mogła iść/wejść/dalej | bez tchu/oddechu … musiałam/musiałem/musiał/musiała … usiąść/zatrzymać/odpocząć/położyć/przystanąć",
   veryBreathless: "brak/brakuje … tchu/powietrza | duszność/duszności | duszę/dusi się",
-  effort: "schod*/schodach/górkę/wchodz*/wspin*/chodz*/idę/spacer*/bieg*/tańcz*/wysił*/rower*/ćwicz*/ogród*/ogrod*/zakup*/sprząta*/upał*/górami | pod górę | w górach",
+  effort: "schod*/schodach/górkę/wchodz*/wspin*/chodz*/idę/spacer*/bieg*/tańcz*/wysił*/rower*/ćwicz*/ogród*/ogrod*/zakup*/sprząta*/upał*/górami | pod górę | w górach | palenie/palić/palę",
   attack: `
     chyba/właśnie/wygląda/podejrzewam … @stroke | to może być … @stroke | ma/mam @stroke | dostał*/dostaję/dostaje @stroke | miał* @stroke dziś/dzisiaj/wczoraj/rano | dziś/dzisiaj/wczoraj/właśnie/rano … miał* @stroke | czy to/jest @stroke | to/to jest @stroke | objawy @stroke | coś z sercem … źle | sercem … bardzo źle`,
   face: "usta/twarz/buzi*/kącik* … krzyw*/wykrzyw*/opad*/opuszcz* | krzyw*/wykrzyw*/opad* … usta/ust/twarz/buzi*/kącik* | połowa/połowę/połowy/pół ciała/twarzy … drętw*/zdrętw*/bezwład*/sparaliżowan* | drętw*/zdrętw*/bezwład*/sparaliżowan* … połowa/połowę/pół ciała/twarzy",
