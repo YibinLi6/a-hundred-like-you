@@ -8,7 +8,7 @@
 
 "Will I kneel in my garden again?" In [one survey](https://doi.org/10.1097/00003086-200211000-00030) of people with a new knee, kneeling and gardening were among the things that mattered most to them. NHS England's own decision guide for knees gives everyone the same figure: 75 of 100 people felt much better.
 
-The records behind such figures know more. Before the operation, and again about six months after, the NHS asks its patients: Can you kneel? Can you do your own shopping? Does pain bother you in bed at night? NHS England publishes the answers without names. They come as large tables, made for analysts.
+The records behind such figures know more. Before the operation, and again about six months after, the NHS asks its patients: Can you kneel? Can you do your own shopping? Does pain bother you in bed at night? NHS England publishes the answers without names, in large tables made for analysts. In ten years the asking has cost NHS hospitals an estimated [£29 to £39 million](https://doi.org/10.1186/s41687-026-01052-x).
 
 Here a patient, or the daughter who is helping, asks those records in her own words. For kneeling, shopping and stairs the answer depends a lot on where you start, for pain less:
 
@@ -19,7 +19,7 @@ Here a patient, or the daughter who is helping, asks those records in her own wo
 
 The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some. Nobody is asked for their age: below the answer stands what it was at four ages, where enough people were of that age.
 
-## Try it in three minutes
+## Try it in five minutes
 
 No key needed.
 
@@ -40,6 +40,8 @@ NHS England protects patients the way many public files do: it blanks them out. 
 The hospital knows all of that, and may not show it. Alone it couldn't say much either. A typical patient finds 28 people like them at their own hospital, and about 4,600 in England.
 
 So every hospital has a desk here: an agentic website with a page, a manifest and an agent of its own. A desk hides its table under random numbers that cancel out only when a whole region is added up. On its own each table is noise. **Too few alone, enough together.** With answers that aren't public, hospitals would also blur the total a little. Then nobody has to be blanked out.
+
+**Couldn't NHS England add this up itself?** For this list, yes. It holds every answer. It could publish the sums of the nine regions, a little blurred, with nobody blanked out. We use the list because anyone can check us against it. The desks are for answers that no public list has: another operation, this year's patients, a country without such a list.
 
 **This is a working rehearsal, and we play all the hospitals.** We built the 256 desks from the public file, blanks and all. No hospital runs one or approves of them, and every desk says so. That is what lets anyone check the idea: the hidden sums equal a direct count in all 56,925 cells. A hospital that wants to go further can try [the kit](kit/) with its own answers. No cryptographer has reviewed the code yet, and that has to happen before it is used for answers that aren't public. [What its data protection officer would ask](docs/FOR-HOSPITALS.md) is written down.
 
