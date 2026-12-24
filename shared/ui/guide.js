@@ -46,7 +46,7 @@ export const GUIDE_WORDS = {
 };
 
 /** What went wrong with an AI and may be over in a moment. The same words can go again. */
-const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "unknown"]);
+const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "files", "unknown"]);
 /** After so many milliseconds somebody who waits hears what for, and later that it takes a while. */
 const SOON = 200, SLOW = 9000;
 /** In a narrower message box, with its button, there is no room for all of `box`. In pixels. */

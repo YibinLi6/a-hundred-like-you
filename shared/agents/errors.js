@@ -18,7 +18,7 @@ const SAY = {
   time: "The AI took too long. Try again, or choose a faster model in the AI settings.",
   stuck: "The AI got stuck on this one. Please ask again in other words.",
   empty: "The AI gave no answer. Please try again.",
-  files: "The page could not load all of its own files. Please reload it.",
+  files: "The page could not load all of its own files. Check your connection and try again.",
   unknown: "Something went wrong with the AI. Please try again. Everything also works by tapping.",
 };
 

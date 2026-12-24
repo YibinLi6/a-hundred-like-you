@@ -38,6 +38,20 @@ export function troubleNetwork(world) {
     });
   }
 
+  // The page has come, they write, and the line is gone in the moment when their words go. Whoever were told to load the
+  // page again would have to write it all again.
+  test("words that are sent while the line is gone can go again with one tap", async (t) => {
+    const page = await openPage(t, world.sites, { expected: FAILED });
+    await page.context().route("**/guard/**", (route) => route.abort());
+    await page.locator("#say").fill(KNEEL);
+    await page.locator("#say").press("Enter");
+    await page.locator("#guide").getByText("The page could not load all of its own files.").waitFor();
+    await page.context().unrouteAll();
+    await page.locator("#guide .caption").getByRole("button", { name: "Try again" }).click({ timeout: 3000 });
+    await scene(page, "heard");
+    assert.match(await caption(page), /^I heard “kneel in my garden again”\./);
+  });
+
   // They have written two lines, slowly, and one part of the page did not come. "Load it again" gives them an empty box.
   test("whoever loads a page again that did not come as a whole finds their words in the box", async (t) => {
     const words = `${KNEEL}\nI live alone.`;

@@ -1273,7 +1273,7 @@ const sentences = {
   "The AI took too long. Try again, or choose a faster model in the AI settings.": "La IA ha tardado demasiado. Vuelva a intentarlo, o elija un modelo más rápido en los ajustes de la IA.",
   "The AI got stuck on this one. Please ask again in other words.": "La IA se ha atascado con esto. Vuelva a preguntar con otras palabras, por favor.",
   "The AI gave no answer. Please try again.": "La IA no ha dado ninguna respuesta. Vuelva a intentarlo, por favor.",
-  "The page could not load all of its own files. Please reload it.": "La página no ha podido cargar todos sus archivos. Vuelva a cargarla, por favor.",
+  "The page could not load all of its own files. Check your connection and try again.": "La página no ha podido cargar todos sus archivos. Compruebe su conexión y vuelva a intentarlo.", // not read yet
   "Something went wrong with the AI. Please try again. Everything also works by tapping.": "Algo ha fallado con la IA. Vuelva a intentarlo, por favor. Todo funciona también tocando los botones.",
   "Our free AI can't be reached just now. You can go on by tapping, or add your own key.": "Ahora mismo no se puede conectar con nuestra IA gratuita. Puede seguir tocando los botones, o añadir su propia clave.",
   "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.": "Nuestro cupo gratuito de IA se ha agotado por hoy. Puede seguir tocando los botones, o añadir su propia clave.",

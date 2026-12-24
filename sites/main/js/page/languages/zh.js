@@ -1221,7 +1221,7 @@ const sentences = {
   "The AI took too long. Try again, or choose a faster model in the AI settings.": "AI用的时间太长。请再试一次，或在“AI设置”里选一个更快的模型。",
   "The AI got stuck on this one. Please ask again in other words.": "AI这次卡住了。请换个说法再问一次。",
   "The AI gave no answer. Please try again.": "AI没有给出回答。请再试一次。",
-  "The page could not load all of its own files. Please reload it.": "本页没能加载自己的全部文件。请重新加载。",
+  "The page could not load all of its own files. Check your connection and try again.": "本页没能加载自己的全部文件。请检查网络连接，然后再试一次。", // not read yet
   "Something went wrong with the AI. Please try again. Everything also works by tapping.": "AI出了点问题。请再试一次。只靠点选，所有功能也都能用。",
   "Our free AI can't be reached just now. You can go on by tapping, or add your own key.": "现在连接不上我们的免费AI。您可以用点选的方式继续，或填写自己的密钥。",
   "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.": "我们今天的免费AI额度用完了。您可以用点选的方式继续，或填写自己的密钥。",
