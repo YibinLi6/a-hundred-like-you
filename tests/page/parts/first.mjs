@@ -293,6 +293,30 @@ export function first(world) {
     await scene(page, "pictures");
   });
 
+  // Firefox and Safari stop what is still loading as soon as somebody goes to another page. Chrome goes on with it,
+  // so this test does what they do.
+  for (const [file, isNeeded, errors] of [["main.js", true, 0], ["page/start.js", true, 1], ["page/how.js", false, 1]]) {
+    test(`somebody who leaves before ${file} is there reads nothing of a fault, unless they come back`, async (t) => {
+      let begin, stop;
+      const begun = new Promise((resolve) => { begin = resolve; }), stopped = new Promise((resolve) => { stop = resolve; }), logged = [];
+      const page = await opening(t, world.sites, async (page) => {
+        page.on("console", (message) => { if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) logged.push(message.text()); });
+        await page.route(`**/js/${file}`, async (route) => { begin(); await stopped; await route.abort(); });
+      }, /Failed to (load|fetch)|ERR_FAILED/);
+      const tell = (event) => page.evaluate((kind) => { dispatchEvent(new PageTransitionEvent(kind, { persisted: true })); }, event);
+      const trouble = page.getByText("The page could not load all of its parts. Please check your connection.");
+      await begun;
+      await tell("beforeunload");
+      stop();
+      await page.waitForTimeout(500);
+      await tell("pagehide");
+      assert.deepEqual([await trouble.isVisible(), logged], [false, []]);
+      await tell("pageshow");
+      await page.waitForTimeout(100);
+      assert.deepEqual([await trouble.isVisible(), logged.length], [isNeeded, errors]);
+    });
+  }
+
   test("a visit that nobody can read any more gives way to a new one", async (t) => {
     const page = await openPage(t, world.sites, { kept: { visit: { goals: "?" } }, place: { scene: "answer", question: "knee-kneel" } });
     assert.equal(await titleOf(page), FIRST);

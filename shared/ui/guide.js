@@ -43,8 +43,8 @@ export const GUIDE_WORDS = {
 
 /** What went wrong with an AI and may be over in a moment. The same words can go again. */
 const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "unknown"]);
-/** After this many milliseconds we say that it takes a while. */
-const SLOW = 9000;
+/** After so many milliseconds somebody who waits hears what for, and later that it takes a while. */
+const SOON = 200, SLOW = 9000;
 const TALLEST = 160;
 const NARROW = 560;
 
@@ -228,7 +228,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   }
 
   async function sendNow(text, { with: sendWith = (words, options) => agents.send(words, options), saying = "" } = {}) {
+    // Without an AI the answer is mostly there at once. Where it isn't, nobody should wait without a word.
     if (!agents.busy && agents.mode !== "none") working(saying || say.doing.guide);
+    else if (!agents.busy) slow = setTimeout(working, SOON, saying || say.doing.guide);
     allowed = Boolean(saying);
     const turn = await sendWith(text, { onCaption: (parts) => show(parts) });
     allowed = false;

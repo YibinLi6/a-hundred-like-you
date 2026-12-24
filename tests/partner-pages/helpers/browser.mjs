@@ -92,6 +92,15 @@ export const ask = async (page, words) => {
   await page.keyboard.press("Enter");
 };
 
+export const press = (page, name) => page.getByRole("button", { name, exact: true }).click();
+/** Waits until the desk says these words. */
+export const hear = (page, words) => page.locator("#guide .caption", { hasText: words }).waitFor();
+/** The question before anything is sent to another site, line by line, once it is there. */
+export async function consent(page) {
+  await page.locator("#request-why").waitFor();
+  return (await page.locator("dialog[open]").innerText()).split(/\n+/);
+}
+
 /** Runs in the page of any site, and asks one of our desks the way the official runtime does. */
 export async function askDesk([desk, name, args]) {
   const { ActionBridgeClient } = await import("/runtime/action-transport.js");

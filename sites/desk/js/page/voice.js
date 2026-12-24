@@ -100,6 +100,9 @@ export async function openVoice() {
     }
   }
 
+  // What reads a question is large, so it comes when somebody turns to the bar, and then all at once.
+  for (const turned of ["pointerover", "pointerdown", "focusin"]) guide.element.addEventListener(turned, () => document.head.append(document.getElementById("reads").content), { once: true });
+
   function button({ label, text, place, url, people, desk, request }) {
     if (text) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(text) }, label);
     if (desk) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(request, { with: (words, options) => agents.send(words, { ...options, to: desk }) }) }, label);

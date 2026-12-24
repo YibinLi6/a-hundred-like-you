@@ -3,19 +3,12 @@
 
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { ask, askDesk, FINGER, FROM_RECORDS, NARROW, PHONE, sites, TABLET, visit, WIDE } from "../helpers/browser.mjs";
+import { ask, askDesk, consent as card, FINGER, FROM_RECORDS, hear, NARROW, PHONE, press, sites, TABLET, visit, WIDE } from "../helpers/browser.mjs";
 import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
 
 const KNEELING = "How many women with a disability could kneel down and get up again, about six months after a new knee?";
 const LARGE = "a large hospital's desk", SMALL = "a desk with fewer than 30 people";
 
-const press = (page, name) => page.getByRole("button", { name, exact: true }).click();
-const hear = (page, words) => page.locator("#guide .caption", { hasText: words }).waitFor();
-/** The question before anything is sent, once it is there. */
-const card = async (page) => {
-  await page.locator("#request-why").waitFor();
-  return (await page.locator("dialog[open]").innerText()).split(/\n+/);
-};
 const answered = async (page) => {
   await page.locator(".together").first().waitFor();
   return (await page.locator(".together").allInnerTexts()).map((text) => text.replace(/\s+/g, " "));
@@ -184,7 +177,7 @@ describe("all desks together answer for people that one desk can't speak for", F
     const asked = [];
     page.on("request", (request) => asked.push(new URL(request.url()).pathname));
     await page.reload({ waitUntil: "networkidle" });
-    const read = ["/agents/words.js", "/js/about-some.js", "/js/together.js"], come = () => read.filter((file) => asked.includes(file));
+    const read = ["/agents/words.js", "/js/about-some.js", "/js/answers.js", "/js/other-desks.js"], come = () => read.filter((file) => asked.includes(file));
     assert.deepEqual(come(), [], "nobody has asked anything yet");
     await page.locator("[data-agent-check=input]").focus();
     await page.waitForLoadState("networkidle");
