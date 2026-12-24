@@ -15,10 +15,11 @@ export const sayRegion = (region) => inEnglish(sentences.sayRegion(region));
 export const sayOwn = (question, own) => inEnglish(sentences.sayOwn(question, own));
 
 /**
- * `fromParts` is `from` in pieces: strings, and { trait: "sex", text: "women" } for each thing that
- * somebody said about themselves.
+ * `of` is what comes behind the number: "of 100 people like you". `fromParts` is `from` in pieces: strings,
+ * and { trait: "sex", text: "women" } for each thing that somebody said about themselves.
  */
 export function sayAnswer(question, answer) {
-  const said = sentences.sayAnswer(question, answer);
-  return { ...inEnglish(said), ...(said.from && { fromParts: piecesInEnglish(said.from) }) };
+  const { among, ...said } = sentences.sayAnswer(question, answer);
+  if (!among) return inEnglish(said);
+  return { ...inEnglish(said), of: piecesInEnglish(among).at(-1).trim(), fromParts: piecesInEnglish(said.from) };
 }

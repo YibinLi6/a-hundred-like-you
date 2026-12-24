@@ -8,7 +8,7 @@ import test from "node:test";
 import { Count } from "../../shared/count/count.js";
 import { chanceOf } from "../../shared/count/say-chance.js";
 import * as sentences from "../../shared/count/sentences.js";
-import { inEnglish, moment, Sentence, speak, t, together } from "../../shared/ui/translate.js";
+import { capital, inEnglish, moment, Sentence, speak, t, together, whole } from "../../shared/ui/translate.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 import { load } from "../agents/helpers/source.mjs";
@@ -27,14 +27,20 @@ const { asMe, forWhom, fromMe } = await load("sites/main/js/page/wording.js");
 /**
  * What the tests have to know of a language: what it calls an AI, how it says "18 of 100", both ways round, the
  * words that speak to the visitor, and those with which somebody speaks of themselves. "What you said" may stay
- * when the page speaks of their mother.
+ * when the page speaks of their mother: `saidByYou`.
  */
 const KNOWN = {
   es: {
     ai: /\bIA\b/,
     ofHundred: /\{(\d)\} de cada 100/g, amongHundred: /^De cada 100 personas que recibieron \{1\}, \{2\} /,
-    you: /\busted\b/i, youBesides: /\busted\b(?! dijo)/i,
+    you: /\busted\b/i, saidByYou: "usted dijo",
     me: /(?<!\p{L})(?:yo|me|mí|mis?(?! madre)|conmigo|espero|puedo|debo|tengo|vivo)(?!\p{L})/iu,
+  },
+  zh: {
+    ai: /人工智能|AI/,
+    ofHundred: /每100(?:人|个像您这样的人)中，?有\{(\d)\}人/g, amongHundred: /^每100个做过\{1\}手术的人中，有\{2\}人/,
+    you: /您/, saidByYou: "您说的",
+    me: /我(?!母亲|们)/,
   },
 };
 /** Whom somebody can ask for. A language may leave out who is a man or a woman in it: then the page speaks to the visitor. */
@@ -53,8 +59,8 @@ const formsOf = (words) => (typeof words === "string" ? [["other", words]] : Obj
 /** Every line of a language, each form on its own: { english, form, text }. */
 const linesOf = ({ sentences: lines }) => Object.entries(lines).flatMap(([english, words]) => formsOf(words).map(([form, text]) => ({ english, form, text })));
 const gapsIn = (text) => [...text.matchAll(/\{\d+\}/g)].map(([gap]) => gap).sort();
-/** The numbers in a text, however the language writes them: "10,068" and "10.068" are both 10068. */
-const numbersIn = (text) => [...text.replace(/\{\d+\}/g, " ").matchAll(/\d(?:[\d.,\u00A0\u202F]*\d)?/g)].map(([number]) => number.replace(/\D/g, "")).sort();
+/** The numbers in a text, however the language writes them: "10,068" and "10.068" are both 10068. "4月" is April. */
+const numbersIn = (text) => [...text.replace(/\{\d+\}|\d+月/g, " ").matchAll(/\d(?:[\d.,\u00A0\u202F]*\d)?/g)].map(([number]) => number.replace(/\D/g, "")).sort();
 
 for (const language of languages) {
   const { code, page } = language;
@@ -118,13 +124,13 @@ for (const language of languages) {
   });
 
   test(`${code}: a daughter reads about her mother, and on the sheet nobody speaks to anybody`, { skip: NEEDS_DATA }, async () => {
-    const { you, youBesides } = KNOWN[code], mother = language.sentences.mother;
+    const { you, saidByYou } = KNOWN[code], mother = language.sentences.mother;
     for (const { at, sentence, isUsual } of (await everythingTold()).values()) {
       if (!isUsual) continue;
       const [own, hers, mine, myMothers] = [sentence, forWhom(sentence, "mother"), asMe(sentence), asMe(sentence, "mother")].map((one) => inThe(language, one, at));
-      assert.doesNotMatch(hers, youBesides, at);
+      assert.doesNotMatch(hers.replace(saidByYou, "").replaceAll(`${you.exec(hers)?.[0]}${mother}`, mother), you, at);
       for (const text of [mine, myMothers]) assert.doesNotMatch(text, you, at);
-      for (const text of [hers, myMothers]) assert.equal(text.includes(mother), you.test(own.replace("usted dijo", "")), `${at}\n${text}`);
+      for (const text of [hers, myMothers]) assert.equal(text.includes(mother), you.test(own.replace(saidByYou, "")), `${at}\n${text}`);
     }
   });
 }
@@ -169,6 +175,20 @@ for (const language of languages) {
     }
   });
 }
+
+test("where a card has no translation, what stands around its words is English as well", () => {
+  const strong = capital(t("one small trial")), all = [strong, whole(t`${strong}, ${60} people`)];
+  const inSpanish = (more) => {
+    speak({ code: "es", region: "es-ES", sentences: { "{1}, {2} people": "{1}, {2} personas", ...more } });
+    try {
+      return all.map(String);
+    } finally {
+      speak();
+    }
+  };
+  assert.deepEqual(inSpanish({}), ["One small trial", "One small trial, 60 people"]);
+  assert.deepEqual(inSpanish({ "one small trial": "un ensayo pequeño" }), ["Un ensayo pequeño", "Un ensayo pequeño, 60 personas"]);
+});
 
 /** What the page shows of a sentence in this language. Nothing in it may be English, for want of a line. */
 function inThe(language, sentence, at) {

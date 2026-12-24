@@ -6,7 +6,7 @@
 //   {1}, {2}       a number, a name or another sentence of this list goes there. They count in the order
 //                  of the English sentence, and may stand in another order in the Spanish one.
 //   one, other     some sentences change with the number in them. "one" is for 1, "other" for all others.
-//                  A few have words of their own for "fewer than 1", too.
+//                  A few have words of their own for "fewer than 1" or for 100, too.
 //
 // Three things are not here, because the guide says them as well: what people could do, what became of
 // the others, and what our other websites are called. They stand in ../../languages/es.js. When a sentence
@@ -160,7 +160,7 @@ const sentences = {
   // --- A few questions about the visitor ----------------------------------------------------------
 
   "About you": "Sobre usted",
-  "{1} of {2}": "{1} de {2}",
+  "{1} of {2}": { 100: "{1} de cada {2}", other: "{1} de {2}" }, // "question 1 of 4", and "fewer than 1 of 100"
   "Question {1} of {2}.": "Pregunta {1} de {2}.",
   "Answer for your {1}.": "Responda por su {1}.",
   "It's for me": "Es para mí",
@@ -387,8 +387,8 @@ const sentences = {
   "fewer than 1": "menos de 1",
   "more than 99": "más de 99",
   "{1} of 100": "{1} de cada 100",
-  "of 100 people like you": "de cada 100 personas como usted",
-  "of 100 people": "de cada 100 personas",
+  "{1} of 100 people like you": "{1} de cada 100 personas como usted",
+  "{1} of 100 people": "{1} de cada 100 personas",
   "about six months after {1}": "unos seis meses después de recibir {1}",
   "asked about six months after {1}": "según contaron unos seis meses después de recibir {1}",
   "About six months after {1}, {2} of 100 people like you {3}.": "Unos seis meses después de recibir {1}, {2} de cada 100 personas como usted {3}.",
@@ -665,28 +665,45 @@ const sentences = {
   "How many?": "¿Cuántas personas?",
   "Of 100 people": "De cada 100 personas",
   "That counts everyone who answered {1}.": "Se cuenta a todas las personas que respondieron {1}.",
-  "{1} than before the operation.": "{1} que antes de la operación.",
   "For {1} of 100 it was the same as before the operation.": "Para {1} de cada 100 fue igual que antes de la operación.",
   "For {1} of 100 it was the same as before the operation, and {2}.": "Para {1} de cada 100 fue igual que antes de la operación, y {2}.",
   "For {1} it was the same.": "Para {1} fue igual.",
   "For {1} it was the same, and {2}.": "Para {1} fue igual, y {2}.",
-  "{1} found it easier": "para {1} era más fácil",
+  "{1} of 100 found it easier than before the operation.": "Para {1} de cada 100 era más fácil que antes de la operación.",
   "{1} found it harder": "para {1} era más difícil",
-  "{1} had less pain": { one: "{1} tenía menos dolor", other: "{1} tenían menos dolor" },
+  "{1} of 100 had less pain than before the operation.": { one: "{1} de cada 100 tenía menos dolor que antes de la operación.", other: "{1} de cada 100 tenían menos dolor que antes de la operación." },
   "{1} had more pain": { one: "{1} tenía más dolor", other: "{1} tenían más dolor" },
-  "{1} had pain in bed on fewer nights": { one: "{1} tenía dolor en la cama menos noches", other: "{1} tenían dolor en la cama menos noches" },
+  "{1} of 100 had pain in bed on fewer nights than before the operation.": {
+    one: "{1} de cada 100 tenía dolor en la cama menos noches que antes de la operación.",
+    other: "{1} de cada 100 tenían dolor en la cama menos noches que antes de la operación.",
+  },
   "{1} had pain on more nights": { one: "{1} tenía dolor más noches", other: "{1} tenían dolor más noches" },
-  "{1} had sudden pain on fewer days": { one: "{1} tenía dolores bruscos menos días", other: "{1} tenían dolores bruscos menos días" },
+  "{1} of 100 had sudden pain on fewer days than before the operation.": {
+    one: "{1} de cada 100 tenía dolores bruscos menos días que antes de la operación.",
+    other: "{1} de cada 100 tenían dolores bruscos menos días que antes de la operación.",
+  },
   "{1} had sudden pain on more days": { one: "{1} tenía dolores bruscos más días", other: "{1} tenían dolores bruscos más días" },
-  "{1} could walk for longer": { one: "{1} podía caminar más tiempo", other: "{1} podían caminar más tiempo" },
+  "{1} of 100 could walk for longer than before the operation.": {
+    one: "{1} de cada 100 podía caminar más tiempo que antes de la operación.",
+    other: "{1} de cada 100 podían caminar más tiempo que antes de la operación.",
+  },
   "{1} could not walk for as long": { one: "{1} no podía caminar tanto tiempo", other: "{1} no podían caminar tanto tiempo" },
-  "{1} found it less painful": "para {1} era menos doloroso",
+  "{1} of 100 found it less painful than before the operation.": "Para {1} de cada 100 era menos doloroso que antes de la operación.",
   "{1} found it more painful": "para {1} era más doloroso",
-  "{1} limped less often": { one: "{1} cojeaba menos a menudo", other: "{1} cojeaban menos a menudo" },
+  "{1} of 100 limped less often than before the operation.": {
+    one: "{1} de cada 100 cojeaba menos a menudo que antes de la operación.",
+    other: "{1} de cada 100 cojeaban menos a menudo que antes de la operación.",
+  },
   "{1} limped more often": { one: "{1} cojeaba más a menudo", other: "{1} cojeaban más a menudo" },
-  "{1} had less pain in the way": { one: "a {1} el dolor le dificultaba menos el trabajo", other: "a {1} el dolor les dificultaba menos el trabajo" },
+  "{1} of 100 had less pain in the way than before the operation.": {
+    one: "A {1} de cada 100 el dolor le dificultaba menos el trabajo que antes de la operación.",
+    other: "A {1} de cada 100 el dolor les dificultaba menos el trabajo que antes de la operación.",
+  },
   "{1} had more pain in the way": { one: "a {1} el dolor le dificultaba más el trabajo", other: "a {1} el dolor les dificultaba más el trabajo" },
-  "{1} felt it less often": { one: "{1} lo sentía menos a menudo", other: "{1} lo sentían menos a menudo" },
+  "{1} of 100 felt it less often than before the operation.": {
+    one: "{1} de cada 100 lo sentía menos a menudo que antes de la operación.",
+    other: "{1} de cada 100 lo sentían menos a menudo que antes de la operación.",
+  },
   "{1} felt it more often": { one: "{1} lo sentía más a menudo", other: "{1} lo sentían más a menudo" },
 
   "And the pain?": "¿Y el dolor?",

@@ -4,7 +4,7 @@
 import { NEW_JOINT, saySame } from "../../count/sentences.js";
 import { el, fill, label } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
-import { t, together } from "../../ui/translate.js";
+import { SPACE, t, together } from "../../ui/translate.js";
 import { widestWord } from "./widest.js";
 import { forWhom, inTwo, SAY } from "./wording.js";
 
@@ -33,7 +33,7 @@ export function about(page) {
   const back = el("button", { class: "words", type: "button", onClick: () => history.back() }, t`Back`);
   const because = el("p", { class: "because", id: "because" }, MORE);
   const asksWhy = el("button", { class: "words", type: "button", "aria-controls": because.id, onClick: () => unfold(because.hidden) }, t`Why these?`);
-  const reason = el("span", {}, REASON, " ", asksWhy, " ");
+  const reason = el("span", {}, REASON, SPACE, asksWhy, " ");
   const same = el("p", { class: "same t-label" });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "first" },

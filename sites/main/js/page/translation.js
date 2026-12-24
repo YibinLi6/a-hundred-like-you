@@ -20,7 +20,7 @@ export async function load(code, questions) {
 /** One language out of what the page's file has and what the guide's file has. */
 export function combined(code, page, guide, questions) {
   const inside = (text) => text.charAt(0).toLocaleLowerCase(code) + text.slice(1); // for the middle of a sentence
-  const { evidence, recovery, hospital } = guide.desks;
+  const { evidence, recovery, hospital } = guide.desks, stop = guide.between.at(-1);
   const sentences = {
     ...page.sentences,
     "The evidence desk": evidence, "the evidence desk": inside(evidence),
@@ -33,7 +33,7 @@ export function combined(code, page, guide, questions) {
   for (const question of questions) {
     inGuide(question.can, guide.could(question));
     const others = guide.others(question);
-    question.others?.forEach(({ text }, i) => inGuide(text.replace("{n}", "{1}"), `${others[i].replace("{n}", "{1}")}.`));
+    question.others?.forEach(({ text }, i) => inGuide(text.replace("{n}", "{1}"), others[i].replace("{n}", "{1}") + stop));
   }
   return { code, ...page, sentences };
 }

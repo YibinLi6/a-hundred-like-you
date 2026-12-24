@@ -4,7 +4,7 @@
 import { calm, el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { panel } from "../../ui/panel.js";
-import { t, together } from "../../ui/translate.js";
+import { SPACE, t, together } from "../../ui/translate.js";
 import { asListed, nearMisses } from "./spelling.js";
 import { ownWords } from "./usual.js";
 
@@ -13,7 +13,7 @@ const MOST = 6;
 const TYPED = 1000;
 
 /** Says why a hospital is there that nobody has tapped. */
-const wrote = (place) => [t`You wrote ${el("q", {}, place)}.`, " "];
+const wrote = (place) => [t`You wrote ${el("q", {}, place)}.`, SPACE];
 
 /** A search box for the hospitals that forgives typing mistakes. `onPick` gets the one chosen. */
 function hospitalSearch(page, { id, onPick }) {

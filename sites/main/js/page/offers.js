@@ -4,7 +4,7 @@
 
 import { el, fill } from "../../ui/dom.js";
 import { giver, taker } from "../../ui/handover.js";
-import { ENGLISH, spokenNow, t } from "../../ui/translate.js";
+import { ENGLISH, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
 
 /** So long the first number stands on the stage before the guide offers anything, in milliseconds. */
@@ -72,14 +72,14 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
     const { say, to } = offerOf(all);
-    fill(title, say.map((sentence, i) => [i > 0 && " ", el("span", {}, sentence)]));
+    fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]));
     fill(short, say.at(-1));
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
     fill(slips, all.map(({ request, says, site }, i) => {
       const [name, whose] = to(site);
       // The desks read English. Whoever reads another language has to know what the words mean before they go.
-      const words = language === ENGLISH ? el("q", {}, request) : [el("q", {}, says), " ", el("span", { class: "sent" }, t`It goes out in English:`, " ", el("q", { lang: ENGLISH.code }, request))];
-      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, " "), words), taker({ who: TAKERS[i] }), el("p", {}, el("b", {}, name), el("i", {}, ","), " ", whose));
+      const words = language === ENGLISH ? el("q", {}, request) : [el("q", {}, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))];
+      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), words), taker({ who: TAKERS[i] }), el("p", {}, el("b", {}, name), el("i", {}, ","), " ", whose));
     }));
     if (since < Infinity) comesUp();
   }

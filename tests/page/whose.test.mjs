@@ -82,7 +82,11 @@ test("every sentence about people like the visitor can be about people like thei
   for (const { id, said, onPage } of everythingSaid(count)) {
     assert.deepEqual(forWhom(said, null), said);
     const { fromParts, ...asText } = said; // the page has them in the sentence itself
-    for (const change of [forWhom, asMe]) assert.deepEqual(inEnglish(change(onPage, "mum")), change(asText, "mum"), id);
+    for (const change of [forWhom, asMe]) {
+      const { among, ...page } = inEnglish(change(onPage, "mum")), { of, ...text } = change(asText, "mum");
+      assert.deepEqual(page, text, id);
+      assert.equal(among, `${text.number} ${of}`, id);
+    }
     const about = texts(forWhom(said, "mum")), before = texts(said);
     assert.equal(about.length, before.length);
     about.forEach((text, i) => {

@@ -13,7 +13,7 @@ import { splitReferences } from "../guard/references.js";
 import { el, fill, label } from "./dom.js";
 import { panel } from "./panel.js";
 import { nodesOf } from "./parts.js";
-import { decimal, moment, ours, t } from "./translate.js";
+import { decimal, moment, ours, SPACE, t, together } from "./translate.js";
 
 export const ASKED_WORDS = {
   title: t`Who was asked`,
@@ -87,7 +87,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     const clear = pieces.map(({ text: words, refs = [] }) => words ?? refs.filter(({ ref }) => card(ref)).map(({ ref }) => `[${ref}]`).join(", "))
       .join("").replace(/\s+(?=[.,;:?!])/g, "").replace(/ {2,}/g, " ").trim();
     const parts = splitReferences(clear).flatMap(({ text: words, refs = [] }) => (words ? { type: "text", text: words } : refs.map(({ ref }) => ({ type: "card", ref }))));
-    const said = el("p", {}, say.sites.back, " ", nodesOf(parts, { card: below }));
+    const said = el("p", {}, say.sites.back, SPACE, nodesOf(parts, { card: below }));
     if (whose === "partner") return [said, text.includes("[…]") && el("p", {}, say.sites.left)];
     return [said, pieces.length > 1 && el("details", {}, el("summary", {}, el("span", {}, say.sites.exact)), el("p", {}, text))];
   }
@@ -104,7 +104,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     const { cost } = agents;
     const unanswered = entries.filter(({ failed }) => failed).length;
     return part(entries.length, say.ai.title, el("p", { class: "t-label" }, say.ai.reads),
-      cost.calls > 0 && el("p", {}, say.ai.said(cost), " ", say.ai.tokens(cost), " ", cost.money !== null && say.ai.money(cost.money)),
+      cost.calls > 0 && el("p", {}, together(say.ai.said(cost), say.ai.tokens(cost), cost.money !== null && say.ai.money(cost.money))),
       unanswered > 0 && el("p", { class: "t-label" }, say.ai.unanswered(unanswered, entries.length)),
       entries.map(({ at, agent, to, model, what, tools, size, ms, reply, failed }) => el("details", { class: "asked-call" },
         el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), ", ", ms ? t`${size} characters, ${decimal(ms / 1000, 1)} seconds` : t`${size} characters`)),

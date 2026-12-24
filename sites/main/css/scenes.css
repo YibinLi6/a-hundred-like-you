@@ -126,7 +126,7 @@
   .band > img, .unasked > img { grid-area: 3 / 2; justify-self: end; width: 5.75rem; max-width: 100%; }
   /* The widest word (see widest.js) has to fit. */
   .band h2 { font-size: clamp(1.0625rem, (100vw - 2 * var(--side)) / var(--widest), 1.75rem); }
-  .switch.huge button { padding: 2rem 1rem; font-size: 2rem; }
+  .switch.huge button { padding: 2rem .25rem 2rem 1rem; font-size: 2rem; }
 }
 /* A low window that is not wide keeps the scale, in smaller letters. */
 @media (max-width: 62rem) {
@@ -252,10 +252,11 @@
 @media (max-width: 62rem) {
   .own-figure:has(.stand) { grid-template: auto auto minmax(15rem, 1fr) auto auto / minmax(0, 1fr); row-gap: 1rem; }
 }
-/* "Mi rodilla" is longer than "My knee". */
+/* "Mi rodilla" and "Mi cadera" are longer than "My knee". */
+@media (min-width: 19.01rem) and (max-width: 25rem) { :root:not(:lang(en)) .switch.huge button { font-size: 8vw; } }
 @media (max-width: 19rem) {
-  :root:not(:lang(en)) .pictures .switch { grid-auto-flow: row; }
-  :root:not(:lang(en)) .pictures .switch button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
+  :root:not(:lang(en)) :is(.pictures .switch, .switch.huge) { grid-auto-flow: row; }
+  :root:not(:lang(en)) :is(.pictures .switch, .switch.huge) button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
 }
 /* Letters twice as large as usual: every word has the whole width. */
 @media (max-width: 15rem) {
