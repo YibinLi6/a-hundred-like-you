@@ -6,7 +6,7 @@ import { el, fill, number } from "../../ui/dom.js";
 import { drawAgainst } from "./against.js";
 import { Held } from "./held.js";
 import { load } from "./load.js";
-import { RESULTS } from "./results.js";
+import { READ } from "./results.js";
 import { groups, inRecords, Unseen } from "./unseen.js";
 import { capital } from "./words.js";
 
@@ -14,7 +14,7 @@ const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven",
 
 /** Fills the whole part. */
 export async function reading(part) {
-  const [catalogue, facts, ...results] = await Promise.all(["catalogue/catalogue.json", "catalogue/facts.json", ...RESULTS.map((name) => `check/results/${name}.json`)].map(load));
+  const [catalogue, facts, ...results] = await Promise.all(["catalogue/catalogue.json", "catalogue/facts.json", ...READ.map((name) => `check/results/${name}.json`)].map(load));
   const [unseen, asking, against, quality, who, age, watch] = results;
   const { questions } = catalogue;
   const find = (name) => part.querySelector(`[data-${name}]`);
@@ -40,19 +40,18 @@ export const MODELS = "results/models.json";
  * Which AI models we tried. The whole part is made here, so that nothing of it is on the page
  * before the tests are done.
  *
- * :param part: the empty section it goes into
+ * :param part: the empty element it goes into, folded like the other parts
  * :param models: what stands in MODELS
  */
 export function drawModels(part, { in_plain_words: words, table }) {
   const [first, ...others] = table.heads;
-  fill(part,
+  fill(part, el("summary", {}, el("h2", { id: "models-title" }, "Which AI can be the guide")), el("div", { class: "part" },
     el("div", { class: "tell" },
-      el("h2", { class: "t-say", id: "models-title" }, "Which AI can be the guide"),
       words.map((sentence) => el("p", { class: "t-text" }, sentence)),
       el("p", { class: "from" }, el("a", { href: MODELS }, "The file behind this"))),
     el("table", { class: "agree" },
       el("thead", {}, el("tr", {}, el("th", { scope: "col" }, first), others.map((head) => el("th", { scope: "col" }, head)))),
-      el("tbody", {}, table.rows.map(([name, ...values]) => el("tr", {}, el("th", { scope: "row" }, name), values.map((value) => el("td", {}, String(value))))))));
+      el("tbody", {}, table.rows.map(([name, ...values]) => el("tr", {}, el("th", { scope: "row" }, name), values.map((value) => el("td", {}, String(value)))))))));
   part.hidden = false;
 }
 

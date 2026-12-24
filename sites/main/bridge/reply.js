@@ -25,6 +25,11 @@ export const ABOUT_US = {
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const list = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`);
+/**
+ * Which regions are in a figure, and why one is not. What people in a region that is out are said to have told stays here:
+ * another site's AI could take it for the answer.
+ */
+const regionsOf = ({ question, answer: { regions, ...answer } }) => sayAnswer(question, { ...answer, regions: { ...regions, leftOut: regions.leftOut.map((region) => ({ ...region, apart: [] })) } }).regions;
 const stepOf = (answer) => (answer.chosen === "everyone" ? answer.everyone : answer.steps[answer.chosen]);
 const newJoint = ({ joint }) => `a new ${joint}`;
 const join = (sentences, between = " ") => sentences.filter(Boolean).join(between);
@@ -124,7 +129,7 @@ function figureInShort(one) {
  *   A figure that is only the closest one is short, too: nobody wants to read a lot about something else
  */
 export function sayRead({ read, intro = "", missing = [], notHere = [], unread = false, isMixed = false, isCut = false, left = "", link, more = null, isShort = false }) {
-  const regions = unique(read.filter(({ answer }) => answer.regions.leftOut.length).map(({ question, answer }) => sayAnswer(question, answer).regions));
+  const regions = unique(read.filter(({ answer }) => answer.regions.leftOut.length).map(regionsOf));
   const counted = read.filter(({ answer }) => stepOf(answer).people > 0);
   if (!counted.length) return without({ sentences: regions, link });
   const [first, ...others] = counted;
@@ -217,7 +222,7 @@ const NEXT = { now: ["0"], disability: ["yes", "no"], conditions: ["2+", "0"], s
  *   everyone   of 100 of all people who answered
  *   next       what one more fact would change: [{ group, of100 }]
  *   desks      how many desks were added up
- *   missing    the regions that did not answer
+ *   missing    the regions that are left out
  *
  * Without any region there is only a `report` that says so.
  *

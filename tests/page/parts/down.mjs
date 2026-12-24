@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { LIE, liar } from "../helpers/liar.mjs";
 import { askHere, letter } from "../helpers/offers.mjs";
 import { openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
@@ -78,6 +79,18 @@ export function down(world) {
     await page.waitForFunction(() => !document.querySelector("#answer .info").innerText.includes("North East"));
     await answered(page);
     assert.match(await textOf(page, "#answer .info"), new RegExp(`Counted from ${facts["example-people"].text} women`));
+  });
+
+  test("when a desk lies, its region is not in the answer, and the page says what doesn't fit", async (t) => {
+    const { question, group, its_lie: { with_the_rule: figure } } = LIE;
+    const page = await opening(t, { before: await liar(world.sites) }, { kept: visitWith([question], { taps: group }), place: { scene: "answer", question } });
+    await answered(page);
+    assert.match(await titleOf(page), new RegExp(`^${figure} of 100 people like you could `));
+    const said = await textOf(page, "#answer .info");
+    assert.match(said, new RegExp(`The North East is left out, because its figures don.t fit: more than 99 of 100 there, ${figure} of 100 in all other regions together\\. Only the other eight regions are counted\\.`));
+    assert.equal(await page.getByRole("button", { name: "Ask them again" }).count(), 0, "it would say the same again");
+    await page.locator("#asked").click();
+    assert.match(await textOf(page, "dialog.asked"), / your browser fetched nine files, one for each region\. .* North East \d+ desks, left out /);
   });
 
   test("while one region hangs, another answer about the visitor changes the page at once", async (t) => {

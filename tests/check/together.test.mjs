@@ -115,7 +115,7 @@ test("by keyboard: every desk in, a square read as a sentence, and a desk out ag
   const page = await open(t);
   const focused = () => page.evaluate(() => ({ data: { ...document.activeElement.dataset }, role: document.activeElement.getAttribute("role"), name: document.activeElement.getAttribute("aria-label"), pressed: document.activeElement.getAttribute("aria-pressed") }));
   await page.keyboard.press("Tab");
-  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to the first experiment");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to step 1");
   let steps = 0;
   while ((await focused()).data.next === undefined) {
     await page.keyboard.press("Tab");

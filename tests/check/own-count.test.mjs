@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { before, test } from "node:test";
-import { GOAL as EXAMPLE } from "../../sites/main/check/js/example.js";
+import { ATTACK, GOAL as EXAMPLE } from "../../sites/main/check/js/example.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults as faultsIn, NONE } from "./helpers/layout.mjs";
 import { canPause, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
@@ -449,7 +449,7 @@ test("what the page asks for is the same for everybody, whatever figure they com
     return { before, all: soFar() };
   };
   const nobodys = await asked(), tables = (addresses) => new Set(addresses.map((address) => /\/bundles\/(.+)\.bin$/.exec(address)?.[1]).filter(Boolean));
-  assert.deepEqual([...tables(nobodys.before)], [EXAMPLE], "until somebody presses, the page needs its own example, and nothing else");
+  assert.deepEqual([...tables(nobodys.before)], [EXAMPLE, ATTACK.goal], "until somebody presses, the page needs its own two examples, and nothing else");
   assert.equal(tables(nobodys.all).size, catalogue.questions.length, "one press compares every question");
   for (const question of [EXAMPLE, "knee-night", "hip-socks"]) {
     const [people, can] = ["people", "can"].map((what) => facts[`${question}-${what}`].value);

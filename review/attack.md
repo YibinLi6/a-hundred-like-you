@@ -10,9 +10,10 @@ can say whether it was right, and it finds nothing that is not public already. W
 records were not public.
 
 **In short.** We found no way through the hiding itself. But exact totals give people away, a mistake can open one
-hospital's table, and one dishonest hospital can make a total say anything. So a hospital can use this for answers
-that it has never published only with noise in the totals, with no second round without a hospital that has published,
-and with a second person who checks its counts. What was small and certain is repaired.
+hospital's table, and one dishonest hospital can make its region's total say anything. So a hospital can use this for
+answers that it has never published only with noise in the totals, with no second round without a hospital that has
+published, and with a second person who checks its counts. What was small and certain is repaired. And our page now
+compares the regions with each other, so a lie can move its figures far less than on that day.
 
 ## The four that matter
 
@@ -37,15 +38,20 @@ close it:* noise. With noise of 10 nobody is certain any more, and the guess is 
 to 299 people is then off by about 16 of 100. *Until then:* "The total is public and exact. Whoever knows a patient,
 or has a public file about the same patients, can find answers in it."
 
-**3. One hospital can make a total say anything.** *Who, and when:* any hospital on the list, or somebody who got into
+**3. One hospital could make our page say anything.** *Who, and when:* any hospital on the list, or somebody who got into
 its computer. The last one to publish can even add up all the others first. *What we got:* we lied with the key of the
 smallest desk in the North East. It has 57 of the 4,620 knee patients there. Our page then told a visitor "97 of 100"
 instead of "36 of 100", for all of England. (The visitor could not use a car or bus before getting a new knee, had a
 disability and felt anxious or low.) The kit's checks and the page found nothing odd. The kit now notices a lie that
-does not fit the plain figures of the desks. But this one only moves good results from one group to another. *To close
-it:* there are proofs that a hidden number is an honest one, but they are a big change. Cheaper: a second person at
-the hospital counts again before the key is deleted, and our page says so when a group is far larger in one region
-than in the others. *Until then:* "One false table can make the total say anything, and nobody sees whose it is."
+does not fit the plain figures of the desks. But this one only moves good results from one group to another. *What has
+changed since:* our page compares the nine regions before it adds them up. If one region alone moves a figure further
+than chance and honest differences do, the page leaves it out and says so. The same lie now gives "38 of 100", without
+the North East. *What is left:* a hospital that knows this can lie a little less. For half of all visitors the figure
+then moves by no more than 7 points, at worst by 18, and in small groups by more
+([how we measured it](../research/README.md#if-one-hospital-lies)). Where there is only one region, there is nothing to
+compare. *To close it:* there are proofs that a hidden number is an honest one, but they are a big change. Cheaper: a
+second person at the hospital counts again before the key is deleted. *Until then:* "One false table can make its
+region's total say anything, and nobody sees whose it is."
 
 **4. The same year published twice shows what changed, down to one patient.** *Who, and when:* anybody who kept both
 versions. A patient objects, or a mistake is corrected, and the region publishes again. A message of the kit advised

@@ -39,11 +39,12 @@ export function sites() {
  * :param hash: the part of the page to open, such as "#lie"
  * :param still: whether the visitor asked for less movement
  * :param letters: how large the letters are that somebody has set in the browser, 16 if nobody has
+ * :param folded: whether what is folded stays so until somebody opens it. Otherwise a test finds all of it open
  * :param expected: the errors in the console that belong to the test
  * :param before: called with the window before the page opens
  * :param until: how far the page has to be. "commit": it has only begun to come
  */
-export async function openPage(t, site, { hash = "", width = 1440, height = 900, still = true, letters = 16, expected = /$^/, before: prepare = async () => {}, until = "load", ...options } = {}) {
+export async function openPage(t, site, { hash = "", width = 1440, height = 900, still = true, letters = 16, folded = false, expected = /$^/, before: prepare = async () => {}, until = "load", ...options } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", ...options });
   const page = await context.newPage();
   const wrong = [];
@@ -60,6 +61,7 @@ export async function openPage(t, site, { hash = "", width = 1440, height = 900,
     assert.deepEqual(wrong, []);
   });
   if (letters !== 16) await (await context.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: letters, fixed: letters } });
+  if (!folded) await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => { for (const part of document.querySelectorAll("details.fold")) part.open = true; }));
   await tellLoops(page);
   await prepare(page);
   await page.goto(`${site.url}/check/${hash}`, { waitUntil: until });

@@ -1,4 +1,4 @@
-// Experiment 5: what somebody taps about themselves stays on the page, and the list of what left it
+// Experiment 6: what somebody taps about themselves stays on the page, and the list of what left it
 // is held against what the servers saw and what the other website heard.
 
 import assert from "node:assert/strict";

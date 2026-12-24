@@ -1,4 +1,4 @@
-// Experiment 4: whatever somebody writes in the name of the AI, or of a partner desk, the page shows
+// Experiment 5: whatever somebody writes in the name of the AI, or of a partner desk, the page shows
 // only what the main page would show.
 
 import assert from "node:assert/strict";
