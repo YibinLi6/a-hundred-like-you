@@ -56,9 +56,16 @@ export class Count {
    *   { id, name, desks, ok, people, noise } or { id, name, desks, ok, reason, wrongDesks, people: 0 }.
    *   `reason` is "late", "missing", "changed", or "nonsense" if it sent what it published and the
    *   random numbers in there don't cancel. `wrongDesks` lists { code, name }, if known.
+   * :param again: false takes what is in already, so that nobody waits for a region that hangs. It asks
+   *   only while no region is in
    * :return: { question, layout, counts, regions }, the last one with the counts of each region
    */
-  async table(questionId, { onRegion = () => {} } = {}) {
+  async table(questionId, { onRegion = () => {}, again = true } = {}) {
+    const known = this.#tables.get(questionId);
+    if (!again && known?.regions.some(({ ok }) => ok)) {
+      known.regions.forEach(({ counts, ...told }) => onRegion(told));
+      return known;
+    }
     const question = questionOf(this.catalogue, questionId);
     const layout = layoutOf(this.catalogue, question);
     const waiting = new Set(this.#regions.map(({ id }) => id));

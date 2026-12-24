@@ -94,6 +94,7 @@ export default {
   notUsed: (place) => `Odpowiedzi osób operowanych w ${place} nie są tu używane, bo coś poszło źle przy ich zapisywaniu.`,
   unreadable: "Nie można teraz odczytać danych tego szpitala. Proszę spróbować za chwilę.",
   noneReadable: "Nie można teraz odczytać żadnych danych. Proszę spróbować za chwilę.",
+  missing: (regions) => `Nie liczono tu: ${regions}, bo nie można teraz odczytać danych stamtąd.`,
   notSent: (site) => `Nic nie zostało wysłane, więc nie wiem, co powiedziałaby ta strona. Można zapytać mnie jeszcze raz albo samodzielnie ją otworzyć: ${site}.`,
   noAnswer: (site) => `Ta strona nie odpowiedziała, więc nie wiem, co by powiedziała. Proszę spróbować za chwilę albo samodzielnie ją otworzyć: ${site}.`,
   noHospital: "Nie wybrano szpitala, więc nikogo nie zapytano. Proszę zapytać mnie jeszcze raz, gdy będzie wiadomo, który wybrać.",

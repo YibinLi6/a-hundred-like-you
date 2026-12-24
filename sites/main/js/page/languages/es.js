@@ -24,7 +24,6 @@ const sentences = {
   "Skip to the text": "Ir al texto",
   "Skip to the guide": "Ir a la guía",
   "Chest pain, trouble breathing or a bad fall: call {1}. Anything else that can't wait: call {2}.": "Dolor en el pecho, falta de aire o una mala caída: llame al {1}. Otra cosa que no pueda esperar: llame al {2}.",
-  "Watch an example": "Ver un ejemplo (en inglés)",
   "How it works": "Cómo funciona",
   "AI guide": "Guía con IA",
   "Set up the AI guide": "Configurar la IA",
@@ -34,11 +33,13 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
-  "This isn't the NHS. {1}": "No somos el NHS. {1}",
+  "This isn't the NHS. {1} {2}": "No somos el NHS. {1} {2}",
   "Who made it?": "¿Quiénes somos?",
+  "In an emergency, call 999.": "En una emergencia, llame al 999.", // not read yet
   "What do you want to do again?": "¿Qué quiere volver a hacer?",
   "Write in any language. An AI reads what you type.": "En cualquier idioma. Una IA lo lee.",
   "No AI: the page looks for words it knows. What you type stays here.": "Sin IA: la página busca palabras que conoce. Lo que usted escribe se queda aquí.",
+  "Write it here, or tap My knee or My hip.": "Escríbalo aquí, o toque Mi rodilla o Mi cadera.", // not read yet
   "Find people like me": "Buscar personas como yo",
   "Or tap": "O toque",
   "My knee": "Mi rodilla",
@@ -444,6 +445,7 @@ const sentences = {
   "{1} cards": "{1} fichas",
   "One in four who had the operation is counted.": "Se cuenta a una de cada cuatro personas operadas.",
   "How sure is this?": "¿Es fiable esta cifra?",
+  "Check it yourself": "Compruébela usted (en inglés)", // not read yet
   "Give or take: {1} to {2}.": "Más o menos: de {1} a {2}.",
   "Read this aloud": "Leer en voz alta",
   "Stop reading": "Dejar de leer",
@@ -708,7 +710,8 @@ const sentences = {
 
   "And the pain?": "¿Y el dolor?",
   "Pain?": "¿Dolor?",
-  "{1} had less than before.": "{1} tenían menos que antes.",
+  "Of everyone, {1} had less than before.": "De todas las personas, {1} tenían menos que antes.", // not read yet
+  "{1} people like you had less than before.": "{1} personas como usted tenían menos que antes.", // not read yet
   "had less pain than before the operation": "tenían menos dolor que antes de la operación",
   "Then these are people who started out like you.": "Entonces serán personas que empezaron como usted.",
   "Counted from {1} people who said before and after how bad the pain was.": "La cifra sale de {1} personas que dijeron antes y después cómo era el dolor.",
@@ -1027,6 +1030,8 @@ const sentences = {
   "Which hospitals could I choose from, and how long is the wait at each?": "¿Entre qué hospitales podría elegir, y cuánto hay que esperar en cada uno?",
   "What could happen if I waited, or tried exercise first?": "¿Qué podría pasar si esperara, o si probara antes con ejercicio?",
   "What can I do if my own exercises are not enough, and who can send me for more help?": "¿Qué podría hacer si los ejercicios en casa no bastan, y quién puede conseguir más ayuda?",
+  "How long is the kind of new knee you use likely to last at my age, and what happens if it wears out?": "¿Cuántos años suele durar, a esta edad, el tipo de prótesis de rodilla que usted pone, y qué pasa si se desgasta?", // not read yet
+  "How long is the kind of new hip you use likely to last at my age, and what happens if it wears out?": "¿Cuántos años suele durar, a esta edad, el tipo de prótesis de cadera que usted pone, y qué pasa si se desgasta?", // not read yet
   "Which number should I call, day or night, if something worries me after the operation?": "¿A qué número hay que llamar, de día o de noche, si algo preocupa después de la operación?",
   "What should I have ready at home, and which aids can I borrow?": "¿Qué debería tener listo en casa, y qué ayudas técnicas se pueden pedir prestadas?",
   "I live alone. What must be in place before you send me home, and who will arrange it?": "En casa no vive nadie más. ¿Qué tiene que estar listo antes de volver a casa, y quién lo organiza?",
@@ -1048,6 +1053,13 @@ const sentences = {
   "This is what my job asks of my legs. When could I go back, and what should change at first?": "Esto es lo que el trabajo exige a las piernas. ¿Cuándo podría volver, y qué debería cambiar al principio?",
   "How soon may I try to kneel on the new knee, and how will I know that it is ready?": "¿Cuándo se puede probar a arrodillarse con la rodilla nueva, y cómo se sabe que está lista?",
   "How will we know that I am on track, and what do we do if I'm not?": "¿Cómo sabremos que la recuperación va bien, y qué haremos si no es así?",
+  "How much weight may I put on the leg, and who will be with me for the first steps?": "¿Cuánto peso se puede apoyar en la pierna, y quién estará al lado al dar los primeros pasos?", // not read yet
+  "When may I fly, or sit for hours in a car or a train, and do I need anything against blood clots?": "¿Cuándo se puede viajar en avión, o ir varias horas en coche o en tren, y hace falta algo contra los coágulos de sangre?", // not read yet
+  "When may I have sex again, and is there any position I should avoid?": "¿Cuándo se pueden volver a tener relaciones sexuales, y hay alguna postura que convenga evitar?", // not read yet
+  "Which sports may I go back to, and when? Which should I leave out?": "¿Qué deportes se pueden volver a practicar, y cuándo? ¿Cuáles conviene evitar?", // not read yet
+  "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "¿Cuánto tiempo es normal notar la piel dormida, y calor o chasquidos en la articulación, y cuándo habría que llamar?", // not read yet
+  "How long will the operation take, and can I be asleep or drowsy for it?": "¿Cuánto durará la operación, y se puede pasar durmiendo, del todo o a medias?", // not read yet
+  "When must I stop eating and drinking, and which of my medicines may I take that day?": "¿A partir de qué hora no se puede comer ni beber, y qué medicinas de las habituales se pueden tomar ese día?", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
@@ -1114,6 +1126,7 @@ const sentences = {
   "{1}:": "{1}:",
   "two of our own websites": "dos páginas web nuestras",
   "two other websites": "otras dos páginas web",
+  "another website": "otra página web", // not read yet
   "our own website about what research has found": "una página web nuestra sobre lo que dicen los estudios",
   "our own website about the first weeks at home": "una página web nuestra sobre las primeras semanas en casa",
   "our own website, not run by the hospital": "una página web nuestra, no del hospital",
@@ -1167,7 +1180,6 @@ const sentences = {
   "{1} characters went out and {2} came back.": "Salieron {1} caracteres y volvieron {2}.",
   "That is {1} tokens, the units AI companies charge by.": "Son {1} tokens, la unidad con la que cobran las empresas de IA.",
   "That is about {1} tokens, the units AI companies charge by.": "Son unos {1} tokens, la unidad con la que cobran las empresas de IA.",
-  "The company charged ${1}.": "La empresa cobró {1} dólares.",
   "No answer came back.": "No llegó ninguna respuesta.",
   "One of them got no answer.": "Una de ellas no recibió respuesta.",
   "{1} of them got no answer.": "{1} de ellas no recibieron respuesta.",

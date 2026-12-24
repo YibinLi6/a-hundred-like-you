@@ -45,7 +45,7 @@ test("a key header of any name is refused", async () => {
     assert.equal(response.headers.get("Access-Control-Allow-Origin"), ORIGIN);
   }
   await refused((env) => post(env, ask(), { headers: { "x-anything": KEYS[0] } }), KEYS[0]);
-  for (const path of ["/v1/models", "/health"]) {
+  for (const path of ["/v1/models", "/v1/allowance", "/health"]) {
     await refused((env) => post(env, "", { method: "GET", path, headers: { Authorization: `Bearer ${tail}` } }), tail);
   }
 });
@@ -115,7 +115,7 @@ test("only our pages", async () => {
     const { response } = await refused((env) => post(env, ask(), { origin }), null, 403);
     assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
     await refused((env) => post(env, "", { origin, method: "OPTIONS" }), null, 403);
-    await refused((env) => post(env, "", { origin, method: "GET", path: "/v1/models" }), null, 403);
+    for (const path of ["/v1/models", "/v1/allowance"]) await refused((env) => post(env, "", { origin, method: "GET", path }), null, 403);
   }
   const { env } = fresh();
   assert.equal((await post({ ...env, ALLOWED_ORIGINS: "" }, ask())).status, 403);
@@ -130,11 +130,11 @@ test("preflight allows Content-Type and nothing else", async () => {
   assert.equal(response.headers.get("Access-Control-Allow-Methods"), "POST");
 });
 
-test("only the three addresses", async () => {
+test("only the four addresses", async () => {
   await refused((env) => post(env, ask(), { path: "/v1/embeddings" }), null, 404);
   await refused((env) => post(env, ask(), { path: "/constructor" }), null, 404);
   await refused((env) => post(env, "", { method: "GET" }), null, 405);
-  await refused((env) => post(env, ask(), { path: "/v1/models" }), null, 405);
+  for (const path of ["/v1/models", "/v1/allowance"]) await refused((env) => post(env, ask(), { path }), null, 405);
   const { env } = fresh();
   const models = await (await post(env, "", { method: "GET", path: "/v1/models" })).json();
   assert.equal(models.data[0].id, GEMMA);

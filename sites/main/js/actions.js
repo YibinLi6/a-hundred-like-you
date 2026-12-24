@@ -10,6 +10,7 @@ import { LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js"
 import { isOnlyLife } from "./life.js";
 import { findsGoals, latestWords, toolsWanted } from "./route.js";
 import { sentencesIn } from "./sentences.js";
+import { since } from "./since.js";
 
 // What was heard, in two sentences a visitor can be told.
 function heard(goals, visit) {
@@ -84,8 +85,12 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
     execute: async ({ question, group = "like_me" }) => {
       const { id, closest } = questionMeant(visit, question);
       if (!id) return { shown: false, report: [say().notAsked, closest && say().closestTo(visit.questions.get(closest))].filter(Boolean).join(" ") };
-      if (!visit.goals.some((goal) => goal.question === id && goal.state === "kept")) visit.add(id, { by: "agent" });
+      const isKept = () => visit.goals.some((goal) => goal.question === id && goal.state === "kept");
+      if (!isKept()) visit.add(id, { by: "agent" });
+      const isStill = since(() => visit.joint);
       const answer = await visit.answer(id, { group });
+      if (!isStill()) return showAnswer.execute({ question, group }); // they have said it is the other joint
+      if (!isKept()) return { shown: false, report: say().whatNext }; // they have left it out
       if (answer.missing) {
         visit.go("about", id);
         return { shown: false, question: id, report: say().tapFirst };
@@ -118,15 +123,17 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
 export function questionMeant(visit, raw) {
   const words = String(raw ?? "").trim().replace(/^\[|\]$/g, "");
   const goal = visit.goals.find((one) => one.id === words.toLowerCase());
-  const id = goal?.question ?? readReference(words)?.question;
-  if (visit.questions.has(id)) {
-    const { asked } = visit.finder.readRequest(latestWords(visit), visit.joint ?? undefined);
-    const isWanted = (one) => visit.goals.some(({ question, state }) => question === one && state !== "dropped");
+  const named = goal?.question ?? readReference(words)?.question;
+  // It may name the question for the other joint, and that one was not asked about every question.
+  const id = visit.questions.has(named) ? visit.finder.forJoint(named, visit.joint ?? visit.questions.get(named).joint) : null;
+  const theirs = visit.finder.readRequest(latestWords(visit), visit.joint ?? undefined);
+  if (id) {
+    const { asked } = theirs, isWanted = (one) => visit.goals.some(({ question, state }) => question === one && state !== "dropped");
     return { id: !asked.length || asked.includes(id) ? id : asked.find(isWanted) ?? asked[0] };
   }
   if (goal) return { id: null, closest: goal.closest[0] };
-  for (const text of [words, latestWords(visit)]) {
-    const { asked, unasked } = visit.finder.readRequest(text, visit.joint ?? undefined);
+  const written = visit.finder.readRequest(words, visit.joint ?? undefined);
+  for (const { asked, unasked } of visit.questions.has(named) ? [theirs, written] : [written, theirs]) {
     if (asked.length) return { id: asked[0] };
     if (unasked.length) return { id: null, closest: unasked[0].closest[0] };
   }
