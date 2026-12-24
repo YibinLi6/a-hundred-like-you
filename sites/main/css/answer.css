@@ -255,6 +255,21 @@
   .answer .stand { margin-top: 0; }
   .adding .rest { min-height: 3.3em; } /* the sum below it stays where it is, however long the region's name */
 }
+/* In one column "Counted from ..." stands far below the people. So there the first look says who is like the visitor, in small
+   letters behind "like you". All words flow around the number, and people lose no room to them. */
+.who { display: none; }
+@media screen and (max-width: 40rem), screen and (max-width: 48rem) and (min-height: 30.01rem) {
+  .result { display: flow-root; }
+  .figure { float: inline-start; margin-inline-end: 1rem; }
+  .sentence, .among:not(:empty), .who:not(:empty) { display: block; }
+  .sentence { container-type: normal; }
+  .among:not(:empty) { margin-bottom: .5rem; }
+  .sentence .t-say { margin: 0; padding-top: .1rem; }
+  .who { margin-top: .15rem; font: 400 var(--t-small)/1.2 var(--text); letter-spacing: 0; text-wrap: pretty; }
+  .rest { margin-top: .5rem; font-size: clamp(1.375rem, 3.6vw, 2.125rem); }
+  .others, .still, .others + .who { clear: both; margin-top: .5rem; }
+  .next .btn { min-height: var(--touch); }
+}
 /* On a low phone the people and the switch come first (heights.js). The words above them get smaller, and the line about
    the pain waits below the switch. Where that isn't enough, what became of the others waits there, too. */
 .also { display: none; }
@@ -264,7 +279,7 @@
   .low .sentence .t-say { font-size: 1.5rem; }
   .low .result .rest { font-size: 1.375rem; }
   .low .pain { margin: 0; padding-top: .625rem; } /* the bar begins below the switch, and no word is cut in two there */
-  .lower .result :is(.others, .still) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* as .ears */
+  .lower .result :is(.others, .still), .lowest .result .who { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* as .ears */
   .lower .result .others > span { text-wrap: nowrap; } /* or a screen reader goes letter by letter */
   .lower .also { grid-area: also; display: grid; gap: .5rem; padding-top: .625rem; }
 }

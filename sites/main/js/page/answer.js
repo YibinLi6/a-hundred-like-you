@@ -18,7 +18,7 @@ import { memory } from "./memory.js";
 import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
 import { painLine } from "./pain.js";
-import { whom } from "./whom.js";
+import { inShort, whom } from "./whom.js";
 import { forWhom, fromMe, lower } from "./wording.js";
 import { wrong } from "./wrong.js";
 
@@ -177,6 +177,8 @@ export function answer(page) {
     return { answer, step, chosen, counted: chosen === "everyone" ? answer.everyone : answer.steps[chosen], said: (side) => forWhom(sayAnswer(question, { ...answer, chosen: side }), page.whose) };
   }
 
+  const alike = () => (page.whose ? t`Like your ${t(page.whose)}` : t`People like you`); // on the switch, and before who they are
+
   /** Writes the answer that is on stage. Returns what the picture needs. */
   function say() {
     const question = visit.questions.get(page.places.now.question);
@@ -187,8 +189,7 @@ export function answer(page) {
     sides.hidden = alone || Boolean(mine.close);
     beside.hidden = sides.hidden && !mine.close;
     if (!sides.hidden) {
-      const alike = page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
-      for (const [button, name, side] of [[like, alike, step], [everyone, t`Everyone`, "everyone"]]) {
+      for (const [button, name, side] of [[like, alike(), step], [everyone, t`Everyone`, "everyone"]]) {
         const number = lower(said(side).number);
         fill(button, el("span", {}, name, " "), el("b", {}, number));
         label(button, "aria-label", t`${name}: ${number} of 100`); // "Everyone 30" could be thirty of them
@@ -226,7 +227,7 @@ export function answer(page) {
     const group = side === "everyone" ? answer.everyone : answer.steps[side];
     result.write({
       share: ofHundred(group.share), of: said.among, what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean),
-      aside: aboutTrying(question) && NEVER_TRIED, loss: said.still,
+      aside: aboutTrying(question) && NEVER_TRIED, loss: said.still, name: alike(), like: side === "everyone" ? null : inShort(question, group),
     });
     counted.draw(question, said);
     fill(sure, together(said.unused, giveOrTake(group), COUNTED, toLimits, toCheck));

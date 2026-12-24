@@ -27,6 +27,7 @@ export function headline(id) {
   const small = el("span", { class: "than t-sub" });
   const figure = el("span", { class: "t-number" });
   const of100 = el("span", { class: "t-say" });
+  const who = el("span", { class: "who" }); // for the first look on a phone (answer.css)
   const rest = el("span", { class: "rest" });
   const others = el("span", { class: "others" });
   const still = el("span", { class: "still" });
@@ -40,9 +41,10 @@ export function headline(id) {
   /**
    * `share` is how many of a hundred, or null while nobody is counted. `of` is what sayAmong() says, or words that
    * go on right beside the number. `what` comes below that. `more` are sentences about the others, with `aside`
-   * behind the last of them, and `loss` is for somebody who can do it already.
+   * behind the last of them, and `loss` is for somebody who can do it already. `like` is who these people are, if
+   * they are like the visitor, and `name` what they are called: "women with a disability" and "People like you".
    */
-  function write({ share, of, what = "", more = [], aside = "", loss = "" }) {
+  function write({ share, of, what = "", more = [], aside = "", loss = "", like = null, name = "" }) {
     const [than, digits] = share === null ? ["", 0] : inFigures(share), [before, beside] = around(of);
     fill(hundred, before);
     fill(small, than);
@@ -59,6 +61,10 @@ export function headline(id) {
     fill(others, more.map(line));
     if (aside) others.lastChild.append(String(SPACE), el("span", { class: "aside" }, aside));
     fill(still, loss);
+    // In brackets behind "of 100 people like you". Where the hundred comes first, they would stand between the number and
+    // what these people could do. So there they are a sentence of their own, below.
+    fill(who, like && (before ? t`${name}: ${like}.` : ["(", like, ")"]));
+    (before ? others : of100).after(who);
     // The next step stands below the number, and one line about the pain below the sentence.
     element.closest(".first")?.style.setProperty("--figure", `${figure.parentElement.offsetWidth}px`);
     // Beside a wide number some sentences would run over four lines. A little smaller, they don't.

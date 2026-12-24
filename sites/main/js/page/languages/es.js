@@ -451,6 +451,8 @@ const sentences = {
 
   "Whom to show": "A quién mostrar",
   "People like you": "Personas como usted",
+  "{1}: {2}.": "{1}: {2}.", // not read yet
+  "{1} who started out the same": "{1} que empezaron igual", // not read yet
   "{1}: {2} of 100": "{1}: {2} de cada 100", // not read yet
   "Like your {1}": "Como su {1}",
   "Everyone": "Todas",

@@ -421,6 +421,8 @@ const sentences = {
 
   "Whom to show": "显示谁",
   "People like you": "像您这样的人",
+  "{1}: {2}.": "{1}：{2}。", // not read yet
+  "{1} who started out the same": "手术前情况相同的{1}", // not read yet
   "{1}: {2} of 100": "{1}：每100人中有{2}人", // not read yet
   "Like your {1}": "像您{1}这样的人",
   "Everyone": "所有人",
