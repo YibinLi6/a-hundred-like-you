@@ -197,7 +197,7 @@ svg, canvas, img { display: block; }
 }
 /* What stands in front of our name goes when there are three of them. A screen reader still says it. */
 @media (max-width: 30rem) {
-  .top:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden])) > a:first-child > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .top:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden])) > a:first-child > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 24rem) { .top { gap: 0 .5rem; } }
 @media (max-width: 23.4rem) { .top { font-size: 1.125rem; } }
