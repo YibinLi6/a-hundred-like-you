@@ -4,11 +4,12 @@ export default {
   training: "ejercici*/fisio*/rehabilit*/entrena*/clase/clases/pesas/gimnasia/equilibrio/practicar",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "y/e/o/u",
-  no: "no/nunca/tampoco/ni",
-  noAfter: "levanto/levanta/acuesto/acuesta/agacho/agacha/siento/sienta/muevo/mueve/arrodillo/arrodilla/duele/duelen/pongo/caigo/cae/despierto/despierta/canso/cansa/giro/doblo/apoyo/apoya/paro/falla/bloquea",
   bare: `qué/cuál/cuáles/quién/quiénes/cuándo/cuánto/cuánta/cuántos/cuántas/cómo/dónde/algo/nada/todo/otra/otro/cosa/cosas/manera/forma/modo | ayud*/funciona*/sirve*/mejor*/bien/bueno/buena/útil/útiles/hac*/hago/haga/importa/posible/probar/empezar/empiezo/empieza
     tard*/dura/necesit*/pasa/pasar/pasará/saber/sabe/debo/debería/tengo/hay/puede/pueden/podría/podemos/suele/suelen/normalmente | primeros/primeras/tiempo/pronto/antes/después/ahora/luego/más/menos/mucho/muy/poco/ya/todavía/aún/realmente/verdad/primero/día/días/vez/veces | gente/personas/alguien/otros/otras
-    estudio*/investigación/pruebas/demostrado/comprobado | vida/diaria/diario/arregl*/apañ*`,
+    estudio*/investigación/pruebas/demostrado/comprobado | vida/diaria/diario/arregl*/apañ*
+    | es/son/ser/será/sería/era/fue/lo/se/le/les/ha/han/falta/funcione/funcionó/recomiend*/recomendar/aconsej*/consejo/consejos/sugier*/idea/ideas/esto/eso/usted/ustedes`,
+  no: "no/nunca/tampoco/ni",
+  noAfter: "levanto/levanta/acuesto/acuesta/agacho/agacha/siento/sienta/muevo/mueve/arrodillo/arrodilla/duele/duelen/pongo/caigo/cae/despierto/despierta/canso/cansa/giro/doblo/apoyo/apoya/paro/falla/bloquea",
   wish: "quiero/quiere/queremos/quisiera/querría/gustaría/encantaría/volver/vuelva/poder/pueda/extraño/extraña/sueño/sueña/deseo/desea/espero/ojalá/también | otra vez | de nuevo | echo/echa de menos",
   doing: "arrodillarme/arrodillarse/dormir/conducir/manejar/caminar/andar/subir/bajar/hacer/doblar/apoyar/apoyarme/cruzar/levantar/levantarme/agacharme/ducharme/bañarme/darme/lavarme/tomar/tener/sentir/estar/viajar/volar/nadar/bailar/usar/llevar/quitar/quitarme",
 
@@ -16,10 +17,11 @@ export default {
   hospital: "mi/nuestro/su hospital",
 
   science: "demostrado/probado/comprobado/demuestra/evidencia/estudio/estudios/investigación/investigaciones/ensayo/ensayos/científic*",
+  without: "si no me/se/la/le/lo opero/opera/operan/operase | si no me/se la/lo pongo/pone/ponen/hago/hace | sin operarme/operarse/operar/operación/cirugía | sin la/una operación/cirugía/prótesis | evitar/evito operarme/operarse/operar/operación/cirugía | evitar la/una operación/cirugía | en vez/lugar de operarme/operarse/operar/la | alternativa/alternativas",
   evidence: `qué/algo/nada … ayuda/ayudan/ayudó/funciona/funcionan/mejora/mejoran | @training … pena/útil/útiles/sirve/sirven/ayuda/ayudan/funciona/funcionan | pena/útil/sirve/sirven/ayuda/ayudan/funciona/funcionan … @training | sirve/sirven/ayuda/ayudan de/en/realmente algo/nada/verdad
-    @science | si no me/se/la/lo opero/opera/operan | es cierto/verdad que | cuál es mejor | mejor que | qué puedo/podemos/podría/puede hacer para/antes | cómo puedo/podría … mejor/mejorar/aprender/practicar/entrenar | puedo/podría/puede aprender/practicar/entrenar
+    @science | @without | es cierto/verdad que | cuál es mejor | mejor que | qué puedo/podemos/podría/puede hacer para/antes | cómo puedo/podría … mejor/mejorar/aprender/practicar/entrenar | puedo/podría/puede aprender/practicar/entrenar | qué/cómo … fortalecer*/reforzar | más fuerza
     tiempo/tiempos/lista/listas de espera | elegir/escoger/cambiar … hospital | otro hospital/sitio | otra ciudad/clínica/región | cuántos/cuántas … conducen/conducir/conducían`,
-  onEvidence: `@training | músculo/músculos | sin/evitar/evito operarme/operarse/operar/operación/cirugía | en vez/lugar de operarme/operarse/la | alternativa/alternativas | si no me opero | segunda opinión | decepcion*/arrepent*/expectativas
+  onEvidence: `@training | músculo/músculos | segunda opinión | decepcion*/arrepent*/expectativas
     sigue/sigo/todavía/aún … dolor/dolores/duele/doliendo | dolor/duele … meses/años | más ayuda/apoyo/sesiones/citas | derivar/derive/derivación`,
   may: `cuándo puedo/puede/podré/podrá/podría/podemos/podremos/debo/tengo/tendré/me/se/nos/le/empiezo/vuelvo/estaré/llamar | cuánto tiempo/tarda/tardaré/tardará/tardan/dura/falta | cuánto se tarda/tardará | cuántos días/meses | cuántas semanas/noches
     es/será/sería/está seguro/peligroso/normal/malo/bueno/prudente/permitido/prohibido/bien @doing/que/si | me/le/nos dejan/dejarán/permiten/permitirán | puedo/puede/podría/podemos … ya/ahora/todavía/enseguida/después | puedo/puede/podría/podemos @doing
@@ -31,8 +33,6 @@ export default {
     vivo/vive/estoy/estaré/está/estará solo/sola | primeros/primeras días/noches/semanas/meses | primer/primera día/noche/semana/mes | en casa | volver/vuelva/vuelvo/vuelve a casa | prepar* | ducha o baño | seguro del/de coche`,
 
   // What only a doctor can tell who knows them: whether they can have it with their illness, and what to do about their medicines.
-  doctor: `puedo/puede/podría/pueden operarme/operarse/operarla/operarlo/operar | dejar/dejo/suspender/suspendo/parar … pastilla/pastillas/medicación/medicinas/medicamentos/aspirina/sintrom/anticoagulante/anticoagulantes
-    tomar/tomo … tensión/corazón/azúcar/diabetes/colesterol/aspirina/antibiótico/antibióticos/hierbas`,
 
   went: "cómo le/les fue/ha/salió/resultó | cómo fue/ha/salió/resultó | qué tal | qué resultados | y con/para/de",
   worse: "peor/peores/mejor/mejores | es bueno/malo/buena/mala",
@@ -41,6 +41,10 @@ export default {
   wrong: "qué/algo … salir/sale/salga/ir/va/vaya mal | complicaci* | qué/los/cuáles/hay/muchos riesgo/riesgos/peligros | es arriesgad*/peligros* la/esta/operarse | qué es lo peor",
   safe: "seguro/peligroso/riesgo para/a mí/alguien/mi/ella/él | a mi/su edad | seguro/peligroso operarme/operarse | segura/peligrosa la/esta/una operación/cirugía/intervención con/a/si/para/teniendo",
   safeAlone: "es seguro/segura/peligroso/peligrosa | es seguro/segura/peligroso/peligrosa aquí | es segura/peligrosa la/esta/una operación/cirugía/intervención | la/esta operación/cirugía/intervención es segura/peligrosa | qué/cómo tan segura/seguro/peligrosa/peligroso es",
+  ill: "corazón/cardiaca/cardiaco/diabetes/diabética/diabético/azúcar/tensión/hipertensión/asma/epoc/cáncer/riñón/riñones/hígado/ictus/infarto/marcapasos/epilepsia/sobrepeso/obesidad/obesa/obeso/fumo/fumadora/fumador/demencia/parkinson/osteoporosis/anemia/angina/colesterol",
+  doctor: `puedo/puede/podría/pueden operarme/operarse/operarla/operarlo/operar | segura/peligrosa/seguro/peligroso … operación/operarme/operarse/operar … @ill | @ill … puedo/puede/pueden/operan/operarme/operación
+    dejar/dejo/suspender/suspendo/parar … pastilla/pastillas/medicación/medicinas/medicamentos/aspirina/sintrom/anticoagulante/anticoagulantes
+    tomar/tomo … @ill/aspirina/sintrom/antibiótico/antibióticos/hierbas`,
   behind: `solo/solamente/apenas @n | nada más que @n | @n … no pudo/pudieron/pueden/puede/podían | eso/esto es todo | los/las/el/a otros/otras/demás/resto | otros/otras/restantes @n | la mayoría no/ni | bueno o malo | malo o bueno | bien o mal | mucho o poco
     es/son/parece/parecen/me … poco/pocos/pocas/poquísimo/poquísimos | muy/tan/demasiado/qué poco/pocos/pocas/mal/malo | no es/son mucho/muchos/muchas | esperaba/pensaba/creía/creí … más/mejor/otra | decepci*/desanim*/desalenta*/triste/deprim*/esperanza*
     antes de la/operarse operación/cirugía | que antes | por qué tan`,

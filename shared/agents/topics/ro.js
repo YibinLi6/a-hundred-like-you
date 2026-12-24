@@ -27,7 +27,7 @@ export default {
   "partial knee": "parțial/parțială | jumătate de genunchi/proteză",
   "told not to": "spus/zis … nu/niciodată | frică/teamă să … îngenunchez",
   "before the operation": "exerciții/exercițiile/gimnastică/mușchi/mușchii/antrenament … înainte | înainte … exerciții/exercițiile/gimnastică/mușchi/mușchii/antrenament",
-  "without the operation": "fără … operație/operația/operez/intervenție | evit/evita … operație/operația | alternativă/alternative | în loc",
+  "without the operation": "fără … operație/operația/operez/intervenție | evit/evita … operație/operația | alternativă/alternative | în loc | nu mă/se operez/operează/opereze",
   "which hospital": "aleg/alege/alegere/alegerea … spital/spitalul/unde | ce/care/alt spital | listă/lista/liste de așteptare | aștept/aștepta … mult/luni/săptămâni",
   expectations: "dezamăgit/dezamăgită/dezamăgiți/regret*/mulțumit/mulțumită/mulțumiți/așteptări/așteptările",
   "lasting pain": "încă/tot … doare/durere/dureri/dor | doare/durere/dureri … luni/ani",

@@ -6,7 +6,8 @@ export default {
   and: "und/oder",
   bare: `was/welche*/wer/wem/wen/wann/wie/wo/warum/wieso/etwas/nichts/alles/andere*/sache/sachen/dinge/möglichkeiten | hilft/hilf/helfen/geholfen/hilfreich/wirkt/wirken/nützt/nutzt/nützen/bringt/bringen/nützlich/besser/beste*/am/gut/gute/tun/tue/tut/machen/mache/macht
     möglich/probieren/versuchen/anfangen/beginnen/brauch*/passiert/weiß/wissen/kann/können/könnte/darf/sollte | ersten/lange/bald/schnell/oft/viel/viele/mehr/meisten/wirklich/eigentlich/noch/jetzt/dann/danach/davor/vorher/nachher/zuerst/nach/vor/bis/dauert/dauern/tag/tage/tagen/zeit/mal
-    leute/leuten/menschen/anderen/jemand/es/ich/man/wir/gibt/da | studie*/forschung/beweis*/bewiesen/belegt | leben/alltag*/täglich*/zurecht`,
+    leute/leuten/menschen/anderen/jemand/es/ich/man/wir/gibt/da | studie*/forschung/beweis*/bewiesen/belegt | leben/alltag*/täglich*/zurecht
+    | ist/sind/das/den/dem/denn/hier/sie/ihnen/empfehl*/empfiehlt/rat/raten/ratet/rät/tipp/tipps/idee/ideen/haben/habe/einen/einem/einer`,
   wish: "will/möchte/möchten/würde/wünsche/wünscht/hoffe/hofft/träume/träumt/vermisse/vermisst/wieder/auch/können",
   us: "ich/man/er/sie/wir/mama/papa/mutter/vater",
 
@@ -16,8 +17,9 @@ export default {
   hospital: "mein/meine/meinem/meiner/unser/unserem/unserer/sein/seinem/ihr/ihrem krankenhaus/klinik/spital",
 
   science: "bewiesen/nachgewiesen/beweis*/beleg*/studie*/forschung*/wissenschaft*/erwiesen/untersucht",
+  without: "wenn/falls … nicht operieren/operiert/operation/machen/mache lasse/lassen/wird/werde/werden | wenn/falls … keine operation/op | ohne operation/op/eingriff | ohne die/eine/diese operation/op | statt/anstatt/anstelle … operation/op | alternative/alternativen | operation/op … vermeiden/umgehen/herumkommen",
   evidence: `was … hilft/helfen/geholfen/wirkt | hilft/helfen/hilf … @training | @training … hilft/helfen/bringt/bringen/nützt/nützen/lohnt/lohnen/sinnvoll/nützlich/wirksam/wirkt/wirken | bringt/bringen/nützt/nützen/lohnt/lohnen … @training | etwas/was/überhaupt bringt/bringen/nützt/nützen
-    @science | stimmt es dass | besser als | was ist besser | schneller/eher/früher wieder | was kann/können @us … tun | wie kann/können/lerne @us … besser/lernen/üben/verbessern/trainieren
+    @science | @without | stimmt es dass | besser als | was ist besser | schneller/eher/früher wieder | was kann/können @us … tun | wie kann/können/lerne @us … besser/lernen/üben/verbessern/trainieren
     warteliste/wartelisten/wartezeit/wartezeiten | wie lange … warten | krankenhaus/klinik … aussuchen/wählen/wechseln/auswählen | aussuchen/wählen … krankenhaus/klinik | anderes/andere/anderen krankenhaus/klinik | wie viele … auto/autofahren`,
   onEvidence: "@training",
   may: `wann kann/darf/könnte/muss/soll/sollte/werde/wird/werden/kommen/ist/bin/geht/können/dürfen | ab wann | wie lange/schnell/bald | wie viele tage/wochen/monate/nächte | darf/dürfen/dürfte @us | gefährlich/sicher/normal/erlaubt/schlimm/schädlich/ok/okay wenn/dass
@@ -34,6 +36,9 @@ export default {
   wrong: "was … schiefgehen/schief/passieren/schiefläuft/schiefgeht | etwas/wenn … schief/schiefgeht | komplikation* | welche/die/gibt/das/ein/viele risiko/risiken/gefahren | wie riskant/gefährlich | die/eine/der op/operation/eingriff riskant/gefährlich | im schlimmsten fall | das schlimmste",
   safe: "sicher/gefährlich/riskant/risiko für mich/sie/ihn/jemand/jemanden/meine/meinen | in meinem/ihrem/seinem alter",
   safeAlone: "ist das/es/sowas sicher/gefährlich/riskant | ist die/eine/so/diese operation/op sicher/gefährlich/riskant | ist so eine operation/op sicher/gefährlich/riskant | wie sicher/gefährlich/riskant ist das/es/sowas | wie sicher/gefährlich/riskant ist die/eine/so/diese operation/op | ist der eingriff sicher/gefährlich/riskant",
+  ill: "herz/herzen/herzkrank/herzfehler/herztablette*/herzmedikament*/blutdrucktablette*/blutdruckmittel/blutdruckmedikament*/herzschwäche/herzkrankheit/diabetes/diabetiker/diabetikerin/zucker/blutdruck/bluthochdruck/asthma/copd/krebs/niere/nieren/leber/schlaganfall/herzinfarkt/herzschrittmacher/epilepsie/übergewicht/übergewichtig/rauche/raucher/raucherin/demenz/parkinson/osteoporose/blutarmut/cholesterin",
+  doctor: `kann/darf/können/dürfen @us/mich/sich … @ill … operieren/operiert/op/operation | kann/darf/können/dürfen … operieren/operiert/op/operation … @ill | @ill … operieren/operiert/op/operation | sicher/gefährlich/riskant … @ill | zu dick/schwer/schwach/krank … für/zum/um
+    @ill/tabletten/medikamente/medikament/blutverdünner/aspirin/ass/marcumar/insulin … absetzen/weglassen/aufhören/pausieren/absetze/weglasse | nehmen/einnehmen/nehme … @ill/aspirin/marcumar | mit … @ill … nehmen/einnehmen`,
   behind: `nur/bloß/lediglich @n | gerade mal @n | @n … nicht | ist das alles/schon | die/den anderen/andern/übrigen/restlichen | der rest | und die/der | die meisten … nicht | gut oder schlecht | schlecht oder gut | viel oder wenig | ist/sind/klingt/das … wenig/wenige/schlecht
     so/sehr/ziemlich/zu/echt wenig/wenige | nicht viel/viele/gerade/toll/berauschend | hätte/dachte/hatte/habe/hoffte … mehr/besser | enttäusch*/entmutig*/deprimier*/traurig/hoffnungslos/ernüchternd | vor der op/operation | als vorher/davor/zuvor | warum so`,
   alike: `wie alt sind/waren/war | welches alter | mein/meinem/gleichen alter | so alt wie | älter/jünger als ich | leute/menschen/die/denen/genauso/so/genau/schlecht/gut/patienten wie ich/mir | wie mir/ich so | wer sind/waren diese/die/das/sie | inwiefern/inwieweit | männer oder frauen | frauen oder männer

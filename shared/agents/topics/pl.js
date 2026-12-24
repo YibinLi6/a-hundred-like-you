@@ -27,7 +27,7 @@ export default {
   "partial knee": "częściow*/połowicz*/jednoprzedziałow*",
   "told not to": "powiedzian*/powiedział*/mówi* … nie/nigdy/wolno | boję … klęk* | odradz*",
   "before the operation": "ćwicz*/gimnastyk*/mięśni* … przed | przed … ćwicz*/gimnastyk*/mięśni*",
-  "without the operation": "bez … operacji/zabiegu | uniknąć/uniknięci* … operacji/zabiegu | alternatyw*/zamiast",
+  "without the operation": "bez … operacji/zabiegu | uniknąć/uniknięci* … operacji/zabiegu | alternatyw*/zamiast | nie … operacji | nie … operować/zoperuj*",
   "which hospital": "wybrać/wybór/wyboru/wybieram … szpital*/gdzie | szpital* … wybrać/wybór/wyboru | który/inny/innego/innym szpital* | kolejk*/oczekiwani* | czekać/czekam … długo/miesi*/tygodni*",
   expectations: "rozczarowan*/zawiedzion*/żałuj*/żałowa*/zadowolon*/oczekiwania/oczekiwań/oczekiwaniami",
   "lasting pain": "nadal/wciąż/ciągle/dalej … boli/ból/bóle/bolą | ból/boli/bóle … miesi*/lat/latach",

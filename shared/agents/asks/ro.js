@@ -4,17 +4,19 @@ export default {
   training: "exerciți*/fizioterap*/kinetoterap*/recuperare/antrenament*/gimnastică/lecți*/greutăți/echilibru*",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "și/sau",
+  bare: `ce/care/cine/când/cum/cât/câtă/câți/câte/unde/ceva/nimic/tot/alt*/lucru/lucruri/mod | ajut*/funcționeaz*/folos*/util*/bine/bun*/face/fac/facem/făcut/posibil/încerc*/încep*/nevoie/trebuie/întâmpl*/ști/știu/pot/poate/putem/aș | primele/timp/repede/devreme/înainte/după/acum/apoi/mai/mult/foarte
+    chiar/încă/deja/des/durează/zi/zile/ori/dată | oameni*/persoane/cineva/alții | studii/studiu/cercetar*/dovezi/dovad*/dovedit | viața/viață/zilnic*
+    | e/este/sunt/cel/cea/cele/mă/mi/îmi/se/să/ar/fi/recomand*/sfat/sfaturi/sfătui*/idee/idei`,
   no: "nu/nici",
   noAfter: "ridic/așez/întind/aplec/mișc/trezesc/întorc/culc/îngenunchez/doare",
-  bare: `ce/care/cine/când/cum/cât/câtă/câți/câte/unde/ceva/nimic/tot/alt*/lucru/lucruri/mod | ajut*/funcționeaz*/folos*/util*/bine/bun*/face/fac/facem/făcut/posibil/încerc*/încep*/nevoie/trebuie/întâmpl*/ști/știu/pot/poate/putem/aș | primele/timp/repede/devreme/înainte/după/acum/apoi/mai/mult/foarte
-    chiar/încă/deja/des/durează/zi/zile/ori/dată | oameni*/persoane/cineva/alții | studii/studiu/cercetar*/dovezi/dovad*/dovedit | viața/viață/zilnic*`,
   wish: "vreau/vrea/doresc/dorește/sper/speră/visez/visează/iarăși/iar | aș/ar vrea/dori/plăcea | din nou | dor de/să",
 
   sheet: "întrebări/întrebare pentru | întrebări de pus | ce … întreb/întrebe/întrebăm/întreba | scrie*/pregăt*/tipăr* … foaia/foaie/întrebări*/lista",
   hospital: "spitalul/spitalului meu/nostru/ei/lui",
 
   science: "dovedit/dovadă/dovezi/demonstrat/studiu/studii/studiile/cercetare/cercetări*/științific*",
-  evidence: `ce/ceva/nimic … ajută/ajuta/ajutat/funcționează/merge | @training … ajută/ajuta/merită/folosesc/util*/funcționează/rost | ajută/merită/folosesc/util/utile/rost … @training | @science | e/este adevărat că
+  without: "dacă nu … operez/opereze/operează/operația/operație/operat/operată | fără operație/operația/intervenție | fără să … operez/opereze | evit/evita/evite operația/operație | în loc de/să operație/operez | alternativă/alternative",
+  evidence: `ce/ceva/nimic … ajută/ajuta/ajutat/funcționează/merge | @training … ajută/ajuta/merită/folosesc/util*/funcționează/rost | ajută/merită/folosesc/util/utile/rost … @training | @science | @without | e/este adevărat că
     mai bine/bun/bună decât | ce/care e/este mai bun/bine | mai repede | ce pot/putem/poate … face ca/pentru | cum pot/putem/aș … mai/îmbunătăț*/învăț*/antren* | lista/listă/listele/timpul/timp de așteptare | aleg/alege/schimb/schimba … spital* | alt spital | câți/câte … conduc/conduce/volan`,
   onEvidence: "@training",
   may: `când pot/voi/am/aș/va/putem/trebuie/mă/îmi/se/ar/o | de când/după | cât timp/durează/de/va | câte zile/săptămâni/luni/nopți | e/este/ar … periculos/sigur/normal/permis/interzis/recomandat/grav să/dacă/că | am voie | are voie | mă lasă | pot/putem/poate … deja/acum/încă/imediat/după
@@ -31,6 +33,9 @@ export default {
   wrong: "ce/ceva … merge/meargă/mers/ieși prost/rău/greșit | complicați* | ce/care/sunt/mari riscuri/riscurile/pericole | e/este riscant*/periculoas* operația | operația … riscantă/periculoasă | cel/ce mai rău",
   safe: "sigur/periculos/riscant/risc pentru mine/ea/el/mama/tata | la vârsta mea/ei/lui",
   safeAlone: "e/este sigur/sigură/periculos/periculoasă | e/este sigur/sigură/periculos/periculoasă aici | e/este sigură/periculoasă/riscantă operația/intervenția | operația/intervenția e/este sigură/periculoasă/riscantă | cât de sigur/sigură/periculos/periculoasă/riscant/riscantă e/este | cât de sigură/periculoasă/riscantă e/este operația/intervenția",
+  ill: "inima/inimă/inimii/cardiac/cardiacă/diabet/diabetică/diabetic/tensiune/tensiunea/hipertensiune/astm/bpoc/cancer/rinichi/rinichii/ficat/ficatul/avc/infarct/pacemaker/stimulator/epilepsie/supraponderal*/obezitate/obeză/obez/fumez/fumător/fumătoare/demență/parkinson/osteoporoză/anemie/colesterol",
+  doctor: `pot/poate/aș … opera/operez/operată/operat/operația … @ill | @ill … opera/operez/operată/operat/operația/operație | sigură/sigur/periculoasă/periculos/riscantă/riscant … @ill | prea grasă/gras/slăbită/slăbit/bolnavă/bolnav … pentru/ca
+    opresc/opri/întrerup/întrerupe/renunț/renunța … pastila/pastilele/medicament/medicamentele/medicamente/aspirina/anticoagulant/anticoagulante/insulina | iau/lua … cu/dacă … @ill/aspirină/anticoagulante`,
   behind: `doar/numai/abia @n | @n … nu | asta e/este tot/totul | ceilalți/celelalte/restul/alți/alții | cei mai mulți | majoritatea … nu | bine sau rău | rău sau bine | bun sau rău | mult sau puțin | e/este/pare/sunt/mi … puțin/puțini | foarte/atât/așa/prea puțin/puțini | nu e/este/sunt mult/mulți/prea
     speram/credeam/așteptam … mult/mulți/mai/altceva | dezamăg*/descuraj*/deprim*/trist*/speranț* | înainte de operație/operația | decât/ca înainte | de ce așa/atât`,
   alike: `ce vârstă/vârste | câți ani aveau/au | de vârsta mea | aceeași vârstă | bătrâni/tineri/vârstă decât mine | ca mine/și | la fel ca mine | seamănă cu mine | în ce fel/sens | cine sunt/erau acești/aceste/cei/oamenii/ei/ele | bărbați sau femei | femei sau bărbați | cum … ales/aleși/selectat/selectați | în comun`,
@@ -39,7 +44,8 @@ export default {
 
   owner: `este/e/ești/sunteți/aparține … nhs | cine … făcut/creat/administrează/conduce/spatele asta | cine … pagin*/site* | cine … plătește/finanțează asta/toate | cine plătește pentru asta/pagin*/site* | vindeți/vinde/vândă/vindă/vindeți ceva/mi | vreți/vrei să/să mi … vindeți/vinzi | e/este/asta … gratuit/gratuită/gratis/oficial/oficială/înșelătorie/țeapă/reclamă
     cât costă asta/pagina/să | sunteți/ești de la spital | ce câștigați`,
-  source: "de unde … vin/sunt/provin/aveți/ai/știți/știi/iei/luați | care este/e/sunt sursa/sursele | nu se poate | nu poate fi | e/este adevărat asta | asta e/este adevărat | e/este adevărat",
+  source: "de unde … vin/sunt/provin/aveți/ai/știți/știi/iei/luați | care este/e/sunt sursa/sursele | nu poate fi adevărat/așa | e/este adevărat",
+  sourceAlone: "nu se poate | asta nu se poate | nu poate fi | asta nu poate fi",
   guide: `ești/sunteți/este/e … persoană/om/umană/robot/mașină/medic/doctor/doctoriță/asistentă/ia/ai/inteligență/calculator | cine ești/sunteți | cu cine vorbesc/scriu/discut | vorbesc/vorbi cu … om/robot/persoană/medic/doctor/cineva | e/este cineva | pot/să … am/avea încredere`,
   guideAlone: "și tu/dumneavoastră",
   page: "ce este/e aceasta/această/acest/pagina pagină/pagina/site/asta | cum funcționează asta/aceasta/pagina/această | la ce folosește/servește | ce pot/putem/se … face aici | ce poți/puteți face pentru mine",

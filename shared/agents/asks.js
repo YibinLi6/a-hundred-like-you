@@ -4,6 +4,9 @@
 //   evidence, onEvidence    for the desk that knows the research: ways to ask for it, such as "does
 //                           it help", and its topics, such as exercises
 //   science                 words for research itself. Who asks for a study always gets that desk
+//   without                 what comes of it without the operation, which that desk has a card on
+//   without                 what comes of it without the operation, which that desk has a card on
+//   without                 what comes of it without the operation, which that desk has a card on
 //   may, howTo, onRecovery  for the desk that knows the weeks before and after: whether and when one
 //                           may do something, how to go about it, and its topics, such as stitches
 //   hospital, went, worse   for the hospital's own desk
@@ -71,7 +74,7 @@ function withoutBare(text, code) {
 /** Whether a text only asks, without a word on what it is about: "What helps most after the operation?" */
 export const onlyAsks = (text, codes) => here(codes).some((code) => {
   const rest = withoutBare(text, code);
-  return !contentWords(rest).length || isBackground(rest);
+  return (!contentWords(rest).length || isBackground(rest)) && !reading(text, code).mentions("without");
 });
 
 // "What helps, and when may I start?" is two questions. Where the parts of one stand: [{ from, to, text }].
