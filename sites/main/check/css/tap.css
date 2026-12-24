@@ -1,4 +1,4 @@
-/* Experiment 5: three questions and a figure, and below them, on the dark floor, all that left. */
+/* Experiment 6: three questions and a figure, and below them, on the dark floor, all that left. */
 
 .tap, .tap + .folds { --ground: #125E39; --ink: #FFF6E0; --quiet: #0C4629; --accent: #F9C22E; }
 .tap { grid-template: "top top" auto "title do" auto "scene scene" auto "note note" 1fr / minmax(max-content, 1fr) minmax(0, 48.5rem); }

@@ -1684,6 +1684,21 @@
   "text": "18",
   "how": "The same for the group where it is most, of all that the page starts with (research/one_liar.py)"
  },
+ "liar-points-small": {
+  "value": 27.3,
+  "text": "27",
+  "how": "The same for the group where it is most, of the smaller ones that a visitor can open (research/one_liar.py)"
+ },
+ "liars-points-half": {
+  "value": 12.5,
+  "text": "13",
+  "how": "By how many points two desks in two regions can move the figure of half of the visitors if they lie together (research/one_liar.py)"
+ },
+ "liars-points-most": {
+  "value": 28.1,
+  "text": "28",
+  "how": "The same for the group where it is most, of all that the page starts with (research/one_liar.py)"
+ },
  "points-between-hospitals": {
   "value": 3.95,
   "text": "about 4",

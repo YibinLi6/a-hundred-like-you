@@ -27,6 +27,7 @@
 .regions .stamp:empty { display: none; }
 .regions.caught [aria-pressed="true"] b { color: var(--accent); }
 .regions.caught [aria-pressed="true"] .name { text-decoration: line-through; text-decoration-thickness: 3px; }
+@media (forced-colors: active) { .thrice .caught b { width: auto; text-decoration: line-through; } } /* it can't be drawn as a ground there */
 @media (hover: hover) { .regions button:hover { box-shadow: inset 0 0 0 3px var(--ink); } }
 
 .hospital .note { padding: .6rem var(--side) 1.1rem; font: 400 var(--t-small)/1.35 var(--text); opacity: 1; visibility: visible; }

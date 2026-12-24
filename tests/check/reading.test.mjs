@@ -297,7 +297,7 @@ test("without the list of facts the sentences say that a number is missing", { s
   world.site.faults.set(address, 503);
   t.after(() => world.site.faults.delete(address));
   const page = await openPage(t, world.site, { hash: "#small", expected: /503/ });
-  await untilText(page, "#small + .tell", "by about (a number that can't be loaded right now) of 100");
+  await untilText(page, "#small .tell + .tell", "by about (a number that can't be loaded right now) of 100");
 });
 
 test("the table of AI models appears as soon as its file is there", { skip }, async (t) => {
@@ -320,7 +320,7 @@ test("the table of AI models appears as soon as its file is there", { skip }, as
   await page.waitForSelector("#models:not([hidden])");
   assert.match(await textOf(page, "#models"), /^Which AI can be the guide Each model made the same visit twenty times\. Two of three finished it\. The file behind this Model Finished, of 20 Cost of one visit A small one 11 nothing <b>A large one<\/b> 20 \$0\.02$/);
   assert.equal(await page.locator("#models a").evaluate(({ href }) => href), models);
-  assert.equal(await page.getByRole("region", { name: "Which AI can be the guide" }).count(), 1);
+  assert.equal(await page.getByRole("heading", { name: "Which AI can be the guide" }).count(), 1);
 });
 
 test("the page says whose records they are, and that anyone may use them", { skip }, async (t) => {

@@ -6,7 +6,7 @@ import { el, fill, number } from "../../ui/dom.js";
 import { drawAgainst } from "./against.js";
 import { Held } from "./held.js";
 import { load } from "./load.js";
-import { RESULTS } from "./results.js";
+import { READ } from "./results.js";
 import { groups, inRecords, Unseen } from "./unseen.js";
 import { capital } from "./words.js";
 
@@ -14,13 +14,13 @@ const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven",
 
 /** Fills the whole part. */
 export async function reading(part) {
-  const [catalogue, facts, ...results] = await Promise.all(["catalogue/catalogue.json", "catalogue/facts.json", ...RESULTS.map((name) => `check/results/${name}.json`)].map(load));
-  const [unseen, asking, against, quality, who, age, watch, liar] = results;
+  const [catalogue, facts, ...results] = await Promise.all(["catalogue/catalogue.json", "catalogue/facts.json", ...READ.map((name) => `check/results/${name}.json`)].map(load));
+  const [unseen, asking, against, quality, who, age, watch] = results;
   const { questions } = catalogue;
   const find = (name) => part.querySelector(`[data-${name}]`);
 
-  const numbers = numbersOf({ questions, facts, unseen, asking, against, quality, who, age, liar });
-  for (const node of document.querySelectorAll("[data-read]")) node.textContent = numbers[node.dataset.read]; // experiment 4 has some, too
+  const numbers = numbersOf({ questions, facts, unseen, asking, against, quality, who, age });
+  for (const node of part.querySelectorAll("[data-read]")) node.textContent = numbers[node.dataset.read];
 
   new Held(find("held"), { questions, tests: unseen.goals });
   drawAgainst(find("against"), { questions, against });
@@ -58,7 +58,7 @@ export function drawModels(part, { in_plain_words: words, table }) {
 const exampleOf = (facts) => ({ people: facts["example-people"].value, can: facts["example-can"].value });
 
 /** The numbers in the sentences of index.html, by the name each has there. */
-function numbersOf({ questions, facts, unseen, asking, against, quality, who, age, liar: { rule, one_lying_desk: liar, two_lying_desks: liars } }) {
+function numbersOf({ questions, facts, unseen, asking, against, quality, who, age }) {
   const worries = questions.filter(({ kind }) => kind === "worry");
   const { off_by: off, chance_would_leave: chance, skill: oursLater, skill_of_better_full_model: modelLater } = unseen.typical_goal;
   const [worst, { off_by: worstOff, people: tested }] = Object.entries(unseen.goals).reduce((most, next) => (next[1].off_by > most[1].off_by ? next : most));
@@ -133,10 +133,6 @@ function numbersOf({ questions, facts, unseen, asking, against, quality, who, ag
       [`better-${joint}-${whose}`, official[joint][key].much_better_with_repeat_operations.toFixed(1)],
     ]))),
     "official-year": official.year,
-    "liar-room": rule.points_wider,
-    "liar-small": Math.round(liar.by_people_in_the_group["30 to 99"].most),
-    "two-liars-half": Math.round(liars["for 50 of 100 visitors at most"]),
-    "two-liars-most": Math.round(liars.most),
     "guide-ours": facts["knee-better-everyone"].value,
     "years-from": facts["years-from"].text,
     "years-to": facts["years-to"].text,

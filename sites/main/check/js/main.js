@@ -44,8 +44,8 @@ const start = (place, work, rest = null) => started.push(work().catch((error) =>
   if (rest) for (const node of document.querySelectorAll(rest)) node.hidden = true;
 }));
 
-// Here a second tap would take the first one back. In the first experiment everybody may press as fast as they like.
-for (const id of ["blank", "change", "tap"]) countOnce(document.getElementById(id));
+// Here a second tap would take the first one back, or cut it short. In the first experiment everybody may press as fast as they like.
+for (const id of ["blank", "change", "hospital", "tap"]) countOnce(document.getElementById(id));
 
 openForLinks();
 const letPlaceGo = keepPlace();
@@ -123,7 +123,7 @@ start("#tap [data-status]", async () => {
 
 start("[data-no-results]", async () => {
   await reading(find("[data-reading]")).catch((cause) => {
-    for (const part of document.querySelectorAll("[data-reading] .folds, .answers ul, #compare")) part.hidden = true;
+    for (const part of document.querySelectorAll("[data-reading] .folds, .answers ul")) part.hidden = true;
     throw new PlainError("The results of our tests can't be loaded right now. Load the page again.", { cause });
   });
   // The build says whether our tests of the AI models are there.
