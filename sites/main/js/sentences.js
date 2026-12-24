@@ -9,7 +9,7 @@
 import { joined } from "../agents/caption.js";
 import { LanguageFiles } from "../agents/language-files.js";
 import { describeGroup } from "../count/say.js";
-import { shortName } from "./hospital-names.js";
+import { shortName } from "../agents/hospital-names.js";
 import english from "./languages/en.js";
 
 const LONGEST_QUOTE = 60; // characters. What is longer gets lost on the way through a model

@@ -82,5 +82,5 @@ export default {
   helloAlone: "hello/hi/hey/hiya/hallo | hello/hi/hey there/again/all/everyone | good morning/afternoon/evening/day | hello/hi/hey good morning/afternoon/evening | how are you | how are you today/doing | hello/hi/hey how are you | hello/hi/hey how are you today/doing",
   thanksAlone: `thanks/cheers | thank you | many thanks | thanks a lot | thanks so/very much | thank you so/very much | thanks for this/that/everything | thank you for this/that/everything
     thank you for your/the/this/that/all help/answer/answers/time/information | thank you so/very much for your/the/this/that/all help/answer/answers/time/information | thanks for your/the/this/that/all help/answer/answers/time/information
-    ok/okay/great/lovely/perfect/brilliant/good/wonderful thanks | ok/okay/great/lovely/perfect/brilliant/good/wonderful thank you | no thanks | no thank you`,
+    ok/okay/great/lovely/perfect/brilliant/good/wonderful thanks | ok/okay/great/lovely/perfect/brilliant/good/wonderful thank you | no thanks | no thank you | thanks/cheers bye/goodbye | thank you bye/goodbye`,
 };

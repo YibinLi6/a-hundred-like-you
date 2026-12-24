@@ -37,7 +37,7 @@ export default {
   "which hospital": "choose/choosing/choice/pick/picking … hospital/hospitals/where/surgeon | which/another/other/different/better hospital/hospitals | waiting list/lists/time/times | go/going private | wait … long/longer/months/weeks | long … wait/waiting/list | elsewhere | go to another/a different/somewhere else",
   expectations: "disappoint*/regret/regrets/regretted/happy/unhappy/pleased/satisfied/hopes/expect/expects/expecting/expectations/realistic/glad | let down | wish i/they/she/he hadnt",
   "lasting pain": "still … pain/painful/painfull/hurts/hurting/sore/aches/aching | pain/pains/ache … gone/go/going/stopped/stop/lasts/lasting/stays/left | months/year/years later/on/after/after/ago | never went away | wont go away",
-  approach: "approach/anterior/posterior/keyhole/robot/robotic/cement/cemented | from/in the/through back/front/side",
+  approach: "approach/anterior/posterior/keyhole | from/in the/through back/front/side",
   groin: "groin/stab/stabs/stabbing/shooting/twinge/twinges | sharp/sudden pain/pains",
   aids: "gadget/gadgets/grabber/grabbers/reacher/reachers/aid/aids/raised/raiser/perch/handrail/rails | sock aid | occupational therapist/therapy | long handled",
   physiotherapy: "physio/physios/physiotherapist/physiotherapists/exercise/exercises/exercising/rehab/hydrotherapy/lesson/lessons/class/classes/training/practise/practising/practice",

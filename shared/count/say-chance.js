@@ -16,6 +16,13 @@ export const shareOf = (of100) => (of100 <= 0 ? t`Under 1` : of100 >= 100 ? t`Ov
 /** The same in the middle of a sentence. */
 const inside = (of100) => (of100 <= 0 ? t`under 1` : of100 >= 100 ? t`over 99` : of100);
 
+/** What is usual, in few words: { range, label }, such as "24 to 36" and "usual for people who started out alike". */
+export const rangeOf = ({ traits }, { low, high }) => ({
+  range: t`${low} to ${high}`,
+  // Some worries have nothing to do with how people started out. There England's figure is what is usual.
+  label: traits.length > 0 ? t`usual for people who started out alike` : t`usual across England`,
+});
+
 /**
  * Whether chance alone can explain a figure. Being outside the range is not enough to say that it
  * can't: with so many hospitals and questions, chance puts some figures there.
@@ -25,17 +32,13 @@ const inside = (of100) => (of100 <= 0 ? t`under 1` : of100 >= 100 ? t`over 99` :
  * :param beside: what usual.json in the desk's folder has for this question: { usual, low, high,
  *     where, maybeTheForm? }
  * :param desks: how many hospitals there are
- * :return: { range, label, sentence }, such as "24 to 36", "usual for people who started out alike"
- *     and "30 is within what chance does: 29 would be usual, and chance alone puts a hospital with
+ * :return: { range, label, sentence }, as in rangeOf, with a sentence such as "30 is within what chance does: 29 would be usual, and chance alone puts a hospital with
  *     this many answers anywhere from 24 to 36."
  */
-export function chanceOf({ traits }, of100, { usual, low, high, where, maybeTheForm = false }, desks) {
-  // Some worries have nothing to do with how people started out. There England's figure is what is usual.
-  const alike = traits.length > 0, here = shareOf(of100);
-  const middle = alike ? t`${inside(usual)} would be usual` : t`${inside(usual)} is usual across England`;
+export function chanceOf(question, of100, { usual, low, high, where, maybeTheForm = false }, desks) {
+  const here = shareOf(of100), middle = question.traits.length > 0 ? t`${inside(usual)} would be usual` : t`${inside(usual)} is usual across England`;
   return {
-    range: t`${low} to ${high}`,
-    label: alike ? t`usual for people who started out alike` : t`usual across England`,
+    ...rangeOf(question, { low, high }),
     sentence: {
       inside: t`${here} is within what chance does: ${middle}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
       outside: together(

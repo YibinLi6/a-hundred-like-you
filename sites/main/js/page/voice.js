@@ -9,7 +9,7 @@ import { mountSetup } from "../../ui/setup.js";
 import { t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
-import { shortName } from "../hospital-names.js";
+import { shortName } from "../../agents/hospital-names.js";
 import { aboutDesks, ASKED, askedOne, whileAsking } from "./asking.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
