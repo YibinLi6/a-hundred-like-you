@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
-import { hears, listen, tabTo } from "../helpers/ears.mjs";
+import { hears, listen, saidAfterName, tabTo } from "../helpers/ears.mjs";
 import { faultsOf, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { openSlips } from "../helpers/offers.mjs";
@@ -162,7 +162,10 @@ export function asksBack(world) {
     const said = await page.evaluate(() => globalThis.said.splice(0));
     assert.equal(said.filter((line) => line === "says: The recovery desk asks: Do you have stairs at home?").length, 1, said.join("\n"));
     assert.ok(said.indexOf("heading: Two other websites have answered.") < said.findIndex((line) => line.includes("asks")), said.join("\n"));
-    await tabTo(page, "Yes");
+    await tabTo(page, "No");
+    assert.equal(await saidAfterName(page), "No sends nothing.");
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await saidAfterName(page), "Yes sends only these words: There are stairs at home.", "what goes out is said before anybody presses");
     await page.evaluate(() => globalThis.said.splice(0));
     await page.keyboard.press("Enter");
     await bubble(page, "yes");

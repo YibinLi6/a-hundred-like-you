@@ -6,7 +6,8 @@
 // disability who can no longer kneel" has one.
 
 import { isElsewhere, isOtherLabel, kindOf, namesIt, pointsBack } from "./about-what.js";
-import { COUNT, isAtRest, isNotAlone, levelIn, numberIn } from "./how-hard.js";
+import { isAtRest, isNotAlone, levelIn } from "./how-hard.js";
+import { howLong } from "./how-long.js";
 import { endingOf } from "./in-a-list.js";
 import { fold } from "./quotes.js";
 import { aboutToday, AGAINST, ANY_MORE, AT_FIRST, DENIES, HOW_MANY, itemsOf, NO, NOW_LABEL, NOW_WORD, PAST, TODAY } from "./request-parts.js";
@@ -16,15 +17,22 @@ const SMALL = "(?:a|an|any|the|this|that|her|his|my|their|other|known|registered
 const DENIED = new RegExp(`\\b${NO}(?: ${SMALL}){0,6} $`);
 /** After one of these a sentence starts anew, and a "no" before it is about something else. */
 const ANEW = /\b(?:who|that|which|because|since|as|due|with)\b/;
-/** "Disability: none", "Anxiety: not anxious". */
-const DENIED_AFTER = /^(?: status)? (?:no|none|nil|false|negative|not (?:at all|any|anxious|low|depressed|disabled|present|a problem))$/;
+/** "Diabetes: none", "Heart disease: not present". */
+const DENIED_AFTER = /^(?: status)? (?:no|none|nil|absent|false|negative|not (?:at all|any|present|a problem|anxious|low|depressed))$/;
 
 const WOMAN = /\b(?:woman|women|female|females|lady|ladies)\b/;
 const MAN = /\b(?:man|men|male|males|gentleman|gentlemen)\b/;
 
 const DISABLED = /\b(?:(?:disabled|handicapped)(?! (?:parking|toilets?|loos?|bays?|badge|access|ramps?|facilities)\b)|disabilit(?:y|ies)|handicaps?)\b/;
-// "Low" is a mood only after a word for feeling, or on its own in a list: "anxious and low".
-const ANXIOUS = /\b(?:anxious(?! (?:to|for|that)\b)|anxiety|depressed|depression|panicky)\b|(?:\b(?:feel|feels|feeling|felt|been|am|im|shes|hes|get|gets|getting)(?: \w+)? |^(?:\w+ )?)low(?=$| (?:mood|spirits?|about|at times|sometimes|lately|since|now|today|too|as well|because|with it)\b)|\blow (?:mood|spirits?)\b|\b(?:feel|feels|feeling|felt)(?: \w+){0,2} down\b/;
+// "Low" is a mood only next to a word for feeling. "Now: low" may be the pain, and so may "low or none".
+const FEELS = "(?:feel|feels|feeling|felt|been|am|im|shes|hes|get|gets|getting)";
+const NO_MOOD = "(?:pains?|levels?|scores?|risks?|pressure|iron|sugar|weight|mobility|energy|chairs?|seats?)";
+const ANXIOUS = /\b(?:anxious(?! (?:to|for|that)\b)|anxiety|panicky)\b/;
+const LOW = new RegExp([
+  "\\b(?:depressed|depression)\\b", "\\blow (?:mood|spirits?)\\b", "(?<=^(?:(?:her|his|my|their|the) )?(?:mood|spirits?)(?: \\w+){0,3} )low\\b", // "mood is low"
+  `(?<=\\b${FEELS}(?: \\w+){0,2} )(?<!\\b${NO_MOOD} .*)low(?=$| (?:about|at times|sometimes|lately|since|now|today|too|as well|because|with it)\\b)`,
+  "(?<=^(?:(?:and|also|often|sometimes|very|quite|rather|a|bit|little|really|so|too|not) ){0,3})low (?:at times|sometimes|lately)\\b", "\\b(?:feel|feels|feeling|felt)(?: \\w+){0,2} down\\b",
+].join("|"));
 
 /** The conditions the NHS asked about. Two names for the same one count once. */
 const CONDITIONS = [
@@ -41,12 +49,15 @@ const CONDITIONS = [
   /\bdepress(?:ion|ed)\b/,
 ];
 const DEPRESSED = CONDITIONS.at(-1);
-const ILLNESS = "(?:(?:health|medical) )?(?:conditions?|illness(?:es)?|diseases?|ailments?|complaints?|problems?|issues?)";
-const OTHERS = new RegExp(`\\b(?:other|further) ${ILLNESS}\\b|\\b(?:health|medical) (?:conditions?|problems?|issues?)\\b|\\b(?:illness(?:es)?|diseases|ailments?)\\b`);
+const ILLNESS = "(?:(?:health|medical|long term|chronic) )*(?:conditions?|illness(?:es)?|diseases?|ailments?|complaints?|problems?|issues?|(?:co ?)?morbidit(?:y|ies))";
+const OTHERS = new RegExp(`\\b(?:other|further) ${ILLNESS}\\b|\\b(?:health|medical) (?:conditions?|problems?|issues?)\\b|\\b(?:long term|chronic) (?:conditions?|illness(?:es)?|diseases?)\\b|\\b(?:illness(?:es)?|diseases|ailments?|(?:co ?)?morbidit(?:y|ies))\\b`);
 const FAMILY = /\b(?:in|of) (?:the|my|our|his|her) family\b|\bfamily history\b/;
 const HEALTHY = /\b(?:otherwise|generally|perfectly) (?:healthy|well|fit)\b|\bin good health\b|\bnothing else wrong\b/;
 const ONE = new RegExp(`\\b(?:one|another|a single) (?:other )?${ILLNESS}\\b`);
-const MORE = new RegExp(`\\b(?:two|three|four|five|[2-9]|several|many|multiple|a few|various) (?:or more )?(?:other )?${ILLNESS}\\b`);
+const SEVERAL = "(?:two|three|four|five|[2-9]|several|many|multiple|various|more than one)";
+const MORE = new RegExp(`\\b(?:${SEVERAL}|a few)(?: plus)? (?:other )?${ILLNESS}\\b`);
+/** "Other illnesses: two or more" counts them behind the heading. */
+const NUMBERED = [["0", /^(?:0|zero)$/], ["1", /^(?:(?:yes|he|she|they|i|has|have|just|only) )*(?:one|1)$/], ["2+", new RegExp(`^(?:(?:yes|he|she|they|i|has|have|just|only|at least) )*${SEVERAL}(?: plus)?$`)]];
 /** "How many can kneel? A woman, 74, finds it very hard": who they are stands between the two. */
 const WHO_THEY_ARE = /^(?:(?:(?:very|slight(?:ly)?|mild(?:ly)?|moderate(?:ly)?|severe(?:ly)?|registered) (?:disability|disabled)|disability (?:slight|mild|moderate|severe)|a|an|the|my|his|her|their|in|with|has|have|is|no|not|any|present|yes|none|aged?|years?|old|older|elderly|adult|person|patient|man|woman|male|female|lady|gentleman|mother|father|mum|dad|husband|wife|disability|disabled|\d+s?)(?: |$))+$/;
 const onlyThis = (words) => new RegExp(`^(?:(?:now|nearly|almost) )*(?:${words})(?: now)?$`);
@@ -57,10 +68,6 @@ const HOW_OFTEN = { limp: LIMPS, giveway: LIMPS, night: onlyThis("(?:every|most|
 const EITHER = onlyThis("no nights?");
 /** Where the answers are the same for all: how hard it is. */
 const HOW_HARD = new Set(["kneel", "shop", "stairs", "socks", "wash", "transport"]);
-/** How long only counts next to the trouble it is about: "a member for 12 years" does not. */
-const TROUBLE = /\b(?:knees?|hips?|joints?|pain\w*|hurt\w*|ach\w+|arthritis|problems?|trouble|bad|worse|sore|stiff|struggl\w*|suffer\w*|limp\w*|worn|(?:had|has|have) it|like (?:this|that)|put up with|lived with|it (?:all )?(?:started|began))\b/;
-const OTHER_TIME = /\b(?:members?|group|club|married|retired|widow\w*|worked|working|job|lived here|friends?|known|teacher|nurse)\b/;
-const ONLY_TIME = new RegExp(`^(?:for |over |about |nearly |almost |now )*${COUNT} years?(?: now)?$|^(?:for )?(?:decades|(?:many )?years|a long time|ages)$`);
 
 /**
  * Reads a request.
@@ -99,12 +106,11 @@ export function factsIn(text, question, words) {
   if (cast.patient?.sex && sex && cast.patient.sex !== sex) cast.patient = null;
   const found = {
     now: nowIn(theirs, cast, question, words),
-    disability: yesOrNo(theirs, cast, DISABLED),
+    disability: yesOrNo(theirs, cast, DISABLED) ?? (theirs.some((part) => describesOne(part, cast, names)) ? "yes" : null),
     sex: sexIn(theirs, cast),
     conditions: conditionsIn(theirs, cast),
-    // In "How many people with anxiety could sleep?" the past is that of the others.
-    anxious: yesOrNo(theirs.filter(({ text: part }) => !PAST.test(part) || TODAY.test(part) || ANY_MORE.test(part) || HOW_MANY.test(part)), cast, ANXIOUS),
-    long: longIn(theirs, cast),
+    anxious: moodIn(theirs, cast),
+    long: howLong(theirs, (part, at) => cast.isTheirs(part, at), question.joint),
   };
   const entries = Object.entries(found).filter(([, value]) => value);
   return {
@@ -125,19 +131,29 @@ export function saysAge(text) {
   return /\b\d{2,3} years? olds?\b|\b(?:is|im|am|hes|shes|aged?) (?:[4-9]\d|1[01]\d)\b(?! (?:minutes?|years? (?:ago|of)|of|in|out|percent|per cent|people))|(?<!\d )\bof (?:[4-9]\d|1[01]\d)\b|\bin (?:his|her|their|my) (?:\d0s|(?:fif|six|seven|eigh|nine)t?ies)\b/.test(folded) || /[,(]\s*(?:[4-9]\d|1[01]\d)\s*[,)]/.test(text);
 }
 
-/** "Disability: none mentioned", "Disability: uses a stick": before a colon the word says nothing yet. A yes, a no or a degree behind it does. */
+/** "Disability: none mentioned", "Disability: the knee": before a colon the word says nothing yet. A yes, a no or a degree behind it does. */
 const HOW_MUCH = "(?:very )?(?:slight|mild|minor|some|moderate|significant|considerable|severe|registered)";
 const WHO_SAYS = "(?:(?:i|he|she|they) (?:has|have|says?|said) )?";
 const SAYS_YES = new RegExp(`^${WHO_SAYS}(?:yes|one|present|true|positive)\\b|^${HOW_MUCH}(?: to ${HOW_MUCH})?$|\\bimpairment\\b`);
-const SAYS_NO = new RegExp(`^${WHO_SAYS}(?:no|none|nil|absent|false|negative|not (?:any|present|at all))$|^${WHO_SAYS}(?:no|none)\\b(?! (?:\\w+ )?(?:one|info\\w*|details?|mention\\w*|idea|data|answer|said|stated|reported|recorded|given|specified)\\b)`);
-const behind = (text) => (SAYS_NO.test(text) ? "no" : SAYS_YES.test(text) ? "yes" : null);
+const SAYS_NO = new RegExp(`^${WHO_SAYS}(?:no|none|nil|never|absent|false|negative|not (?:any|present|at all|anxious|low|depressed))$|^(?:i|he|she|they) (?:isnt|arent|doesnt|dont|hasnt|havent|(?:is|are|am|does|do|has|have) not)$|^${WHO_SAYS}(?:no|none)\\b(?! (?:\\w+ )?(?:one|info\\w*|details?|mention\\w*|idea|data|answer|said|stated|reported|recorded|given|specified)\\b)`);
+/** "Disability: walks with two sticks": whoever says what it is says that there is one. But trouble with the stairs may only be the joint. */
+const WHAT_IT_IS = /\b(?:wheelchairs?|sticks?|canes?|crutch(?:es)?|frames?|zimmer|rollators?|walkers?|scooters?|blue badge|mobility|blind\w*|sight(?:ed)?|vision|deaf\w*|hearing|amput\w*|paraly\w*|housebound|(?:cant|cannot|can not|unable to|doesnt|does not) (?:leave|get out of) (?:the|her|his|their) (?:house|home|flat))\b/;
+const NOT_SO = /\b(?:not|never|without|doesnt|dont|may|might|maybe|perhaps|avoid\w*|wants?|good|full|normal|excellent|fine|knees?|hips?|joints?|arthritis|husband|wife|partner|mother|father|mum|dad|daughter|son)\b/;
+/** "Anxiety level: low", "Anxiety: 2 of 10": how much counts as a yes there? */
+const SOME_MOOD = /^(?:(?:very|quite|fairly|relatively) )?(?:low|normal|minimal|average|usual|fine|ok|okay|good|stable|controlled|managed|under control|rare|rarely|maybe|perhaps|possib\w*|unlikely|unsure|not|isnt|doesnt|dont|hasnt|\d+)\b/;
+/** What stands behind a heading says of the word in it: "yes", "no", "?" or null. */
+const BEHIND = new Map([
+  [DISABLED, (text) => (SAYS_NO.test(text) ? "no" : SAYS_YES.test(text) ? "yes" : null)],
+  ...[ANXIOUS, LOW].map((cue) => [cue, (text) => (!text ? null : SAYS_NO.test(text) ? "no" : SOME_MOOD.test(text) ? "?" : "yes")]),
+  ...[OTHERS, ...CONDITIONS].filter((cue) => cue !== DEPRESSED).map((cue) => [cue, (text) => (!text ? null : SAYS_NO.test(text) ? "no" : "yes")]),
+]);
 
 /** What a part says about a word: "yes", "no", "?" when it can't be told, or null without the word. */
 function said(part, cast, cue) {
-  const { heading, listed } = part, isHeading = cue === DISABLED && DISABLED.test(heading);
+  const { heading, listed } = part, isHeading = BEHIND.has(cue) && cue.test(heading);
   const text = isHeading ? " ".repeat(heading.length) + part.text.slice(heading.length) : part.text; // the places stay the same
   const at = cue.exec(text);
-  if (!at) return isHeading && cast.isTheirs(part, 0, heading.length) ? behind(text.trim()) : null;
+  if (!at) return isHeading && cast.isTheirs(part, 0, heading.length) ? BEHIND.get(cue)(text.trim()) : null;
   if (!cast.isTheirs(part, at.index, at.index + at[0].length)) return null;
   const before = text.slice(0, at.index);
   const after = text.slice(at.index + at[0].length);
@@ -147,10 +163,24 @@ function said(part, cast, cue) {
   return no && !ANEW.test(before.slice(no.index + no[0].length)) ? "?" : "yes";
 }
 
+/** Whether a part describes a disability behind that word, and doesn't only repeat what was asked about: "Disability: can't kneel". */
+function describesOne(part, cast, names) {
+  const text = part.text.slice(part.heading.length), what = WHAT_IT_IS.exec(text), at = what?.index + part.heading.length;
+  return DISABLED.test(part.heading) && what !== null && !NOT_SO.test(text) && !SAYS_NO.test(text.trim()) && !names(text) && cast.isTheirs(part, at, at + what[0].length);
+}
+
 function yesOrNo(parts, cast, cue) {
   const answers = new Set(parts.map((part) => said(part, cast, cue)).filter(Boolean));
   if (answers.size === 0) return null;
   return answers.size === 1 ? [...answers][0] : "?";
+}
+
+/** Whether they are anxious or low. One of the two is enough: "Anxiety: yes. Low mood: no." */
+function moodIn(all, cast) {
+  // In "How many people with anxiety could sleep?" the past is that of the others.
+  const parts = all.filter(({ text }) => !PAST.test(text) || TODAY.test(text) || ANY_MORE.test(text) || HOW_MANY.test(text));
+  const says = [ANXIOUS, LOW].map((cue) => yesOrNo(parts, cast, cue));
+  return ["yes", "?", "no"].find((answer) => says.includes(answer)) ?? null;
 }
 
 /** "Women" and "a man" say it. So does "my mother", or "she", if that is who it is about. */
@@ -164,28 +194,12 @@ function conditionsIn(all, cast) {
   const parts = all.filter(({ text }) => !FAMILY.test(text) && !(PAST.test(text) && DEPRESSED.test(text)));
   const says = (cue, answer = "yes") => parts.some((part) => said(part, cast, cue) === answer);
   const named = CONDITIONS.filter((condition) => says(condition)).length;
-  if (named > 1 || says(MORE)) return "2+";
-  if (named === 1 || says(ONE)) return "1";
+  const numbered = parts.filter(({ heading }) => OTHERS.test(heading)).map(({ text, heading }) => NUMBERED.find(([, how]) => how.test(text.slice(heading.length).trim()))?.[0]);
+  if (named > 1 || says(MORE) || numbered.includes("2+")) return "2+";
+  if (named === 1 || says(ONE) || numbered.includes("1")) return "1";
+  if (numbered.includes("0")) return "0";
   if (says(HEALTHY) || says(OTHERS, "no")) return "0";
   return says(OTHERS) ? "?" : null;
-}
-
-/** Whether it has been a problem for six years or more. "She is 74 years old" is about something else. */
-function longIn(parts, cast) {
-  for (const [i, part] of parts.entries()) {
-    const { text } = part;
-    if (OTHER_TIME.test(text)) continue;
-    if (!TROUBLE.test(text) && !(ONLY_TIME.test(text) && part.joined && TROUBLE.test(parts[i - 1]?.text ?? ""))) continue;
-    const years = new RegExp(`\\b(?:for|over|about|nearly|almost|than|last|past) ${COUNT} years?\\b(?! old)|\\b${COUNT} years? (?:ago|now)\\b`).exec(text);
-    const since = /\bsince ((?:19|20)\d\d)\b/.exec(text);
-    const vague = /\bfor (?:decades|(?:many )?years|a long time|ages)\b/.exec(text);
-    const found = years ?? since ?? vague;
-    if (!found || !cast.isTheirs(part, found.index)) continue;
-    if (years) return numberIn(years[1] || years[2]) >= 6 ? "yes" : "no";
-    if (since) return new Date().getFullYear() - Number(since[1]) >= 6 ? "yes" : "no";
-    return /decades/.test(vague[0]) ? "yes" : "?";
-  }
-  return null;
 }
 
 /** Where on the question's five answers the person is today. */

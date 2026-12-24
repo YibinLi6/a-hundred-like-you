@@ -3,18 +3,16 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inRoot, readJson } from "../../../tools/files.mjs";
 import { hears, listen } from "../helpers/ears.mjs";
 import { goTo } from "../helpers/looks.mjs";
+import { numbersOf, studiesOf } from "../helpers/studies.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { caption, scene, textOf, withoutAi, write } from "../helpers/window.mjs";
 import { comesBack, day, logOf, LOOKED, openWith } from "./studies.mjs";
 
 const PHONE = { width: 390, height: 844, isMobile: true, hasTouch: true };
-const DOIS = await readJson(inRoot("sites", "evidence", "studies.json")), CARDS = new Map((await readJson(inRoot("sites", "evidence", "cards.json"))).map((card) => [card.ref, card]));
-const numbersOf = (...refs) => refs.flatMap((ref) => [CARDS.get(ref), ...CARDS.get(ref).also ?? []].map(({ url }) => DOIS[url]).filter(Boolean));
 const KNEELING = { kept: visitWith(["knee-kneel"], { cards: ["E01", "E02"], taps: { sex: "woman", disability: "yes" } }), place: { scene: "answer", question: "knee-kneel" } };
-const NAME = "Jenkins and others, Physical Therapy, 2008";
+const [{ name: NAME }] = studiesOf("E01");
 
 const SAYS = {
   en: { asks: "Are these studies any good?", yes: "Yes, please", tells: "Each card says how many people were studied, and what to keep in mind. ", offer: "CiteGuard, another team's website, can look up whether a study has been withdrawn, and only the numbers of the studies go there. Shall I ask it?", button: "Ask CiteGuard", found: `None of these 3 studies has been withdrawn. ${LOOKED}` },

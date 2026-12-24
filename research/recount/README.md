@@ -14,8 +14,8 @@ python -m pip install numpy
 python research/recount/run_all.py
 ```
 
-It takes one to three minutes. Three scripts look at what the 256 hospitals publish: `cells.py`, `hospitals.py` and `compared.py`. Run
-`npm run build` first, or they are left out.
+It takes one to three minutes. Two scripts look at the pages of the 256 hospitals: `cells.py` and `hospitals.py`. Run `npm run build`
+first, or they are left out.
 
 | Script | The question it answers |
 | --- | --- |

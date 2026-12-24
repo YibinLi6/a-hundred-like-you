@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 SCRIPTS = ["codes", "figures", "published", "cells", "unseen", "ranges", "range_rule", "hospitals", "missing", "age", "groups",
            "compared", "rows", "claims", "next_year"]
 IS_BUILT = (HERE.parents[1] / "dist" / "local" / "main" / "epoch.json").exists()
-LEFT_OUT = [] if IS_BUILT else ["cells", "hospitals", "compared"]  # they need what the hospitals publish, which the build makes
+LEFT_OUT = [] if IS_BUILT else ["cells", "hospitals"]  # they look at the hospitals' pages, which the build makes
 
 
 def run(name):
@@ -23,6 +23,6 @@ results += [run("compare"), run("forty")]  # they take what the others found
 for name, code, said in results:
     print(f"=== {name}.py\n{said}")
 if LEFT_OUT:
-    print("Left out: cells.py, hospitals.py and compared.py. They need what the build makes, so run `npm run build` first.")
+    print("Left out: cells.py and hospitals.py. They look at the hospitals' pages, so run `npm run build` first.")
 failed = [name for name, code, _ in results if code]
 sys.exit(f"Failed: {', '.join(failed)}" if failed else 0)

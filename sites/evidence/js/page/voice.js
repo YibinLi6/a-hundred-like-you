@@ -36,7 +36,7 @@ export async function openVoice() {
       found = [];
       if (stopped || refs.length === 0) return [];
       showFound(refs);
-      document.getElementById("cards").scrollIntoView();
+      document.getElementById(refs[0]).scrollIntoView(); // its words begin the answer, wherever it stands among them
       return [pageIn(agents.language?.code, refs[0])];
     },
   });

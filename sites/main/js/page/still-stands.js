@@ -36,8 +36,8 @@ async function ask({ citeGuard }, studies, box, says) {
 export function stillStands(page) {
   const { visit, citeGuard } = page;
   let cards = []; // those with a question on the paper
-  const sheets = el("div", { class: "sheets", "aria-hidden": "true" }), says = el("div", { tabindex: "-1" });
-  const button = el("button", { class: "btn line", type: "button", dataset: { careful: "" }, onClick: () => ask(page, sayStudies(visit, cards).open, element, () => says) });
+  const sheets = el("div", { class: "sheets", "aria-hidden": "true" }), says = el("div", { id: "still-stands", tabindex: "-1" });
+  const button = el("button", { class: "btn line", type: "button", "aria-describedby": says.id, dataset: { careful: "" }, onClick: () => ask(page, sayStudies(visit, cards).open, element, () => says) });
   const element = el("section", { class: "still-stands" }, sheets, says, button);
   let width = innerWidth;
   /** The place where the button was stays empty after the answer, too: until they come here anew, or the window gets another width. */
@@ -81,6 +81,8 @@ export function stillStands(page) {
   };
 }
 
+let cardsSoFar = 0; // so that the words of each one have an id of their own
+
 /**
  * For a card of the evidence desk: { first, last }. `last` belongs below its source, with one quiet button and then what
  * CiteGuard has found. `first` belongs above everything else. It has words in it once a study has been withdrawn.
@@ -90,7 +92,8 @@ export function stillStands(page) {
 export function onCard(page, card, question) {
   const { visit, citeGuard } = page, studies = studiesBehind([card]), isMine = ({ url }) => studies.some((one) => one.url === url);
   const first = el("div", { class: "withdrawn", tabindex: "-1" }), last = el("p", { class: "studies", tabindex: "-1" });
-  const button = el("button", { class: "words", type: "button", dataset: { careful: "" }, onClick: async () => {
+  const words = el("span", { id: `studies-${cardsSoFar += 1}` }); // whoever comes with the Tab key hears them at the button
+  const button = el("button", { class: "words", type: "button", "aria-describedby": words.id, dataset: { careful: "" }, onClick: async () => {
     await ask(page, sayStudies(visit, [card]).open, last, () => (last.hidden ? first : last));
     last.style.minHeight = "";
     if (!last.hidden || !document.activeElement.matches("body")) return;
@@ -111,7 +114,7 @@ export function onCard(page, card, question) {
     fill(button, says ? askRest(open.length) : t`Ask CiteGuard, another team's website`);
     last.classList.toggle("open", !says); // on paper nobody can tap, and there is nothing to tell yet
     fill(last, !last.hidden && (now?.studies.every(isMine) ? [howFar(now), SPACE, now.doi]
-      : [says ? together(says, who, ...more, citesBad ? NOT_WRONG : "", isSilent ? noRest(open.length) : "") : isSilent ? OUT_OF_REACH : CARD.ask(studies.length), open.length > 0 && [SPACE, button]]));
+      : [fill(words, says ? together(says, who, ...more, citesBad ? NOT_WRONG : "", isSilent ? noRest(open.length) : "") : isSilent ? OUT_OF_REACH : CARD.ask(studies.length)), open.length > 0 && [SPACE, button]]));
   }
   const off = citeGuard.onChange(() => (last.isConnected ? draw() : off())); // a card is often drawn anew
   draw();

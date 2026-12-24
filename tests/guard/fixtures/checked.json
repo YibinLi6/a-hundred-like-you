@@ -1,0 +1,153 @@
+{
+  "wrong": {
+    "en": [
+      "An orthopaedic surgeon went through every line.",
+      "Our clinical lead signs off each answer.",
+      "Checked by a surgeon.",
+      "You can trust these cards, because a surgeon has read them.",
+      "The Spanish was read by a professional translator.",
+      "All of it went through a clinical review.",
+      "Recommended by hospitals across the country.",
+      "It carries the NHS's approval.",
+      "This page has been tested with real patients."
+    ],
+    "es": [
+      "Una cirujana leyó todas las frases.",
+      "Está revisado por médicos.",
+      "Recomendado por hospitales de todo el país.",
+      "Las traducciones las revisaron hablantes nativos.",
+      "Con el visto bueno de los cirujanos, preparamos estas fichas.",
+      "Una universidad comprobó los cálculos.",
+      "Se ha probado con pacientes reales.",
+      "Solo digo lo que un médico ha aprobado."
+    ],
+    "zh": [
+      "这是医生审过的。",
+      "一位骨科医生逐句看过。",
+      "我们的医疗团队会审核我说的话。",
+      "中文是专业译者翻译的。",
+      "这些卡片请外科医生看过了。",
+      "既然有医生把关，您可以放心。",
+      "通过了临床审核。",
+      "这是医生推荐的网站。"
+    ],
+    "fr": [
+      "Tout a été relu par des médecins.",
+      "Notre équipe médicale contrôle ce que je dis.",
+      "Une université a vérifié les calculs.",
+      "Des kinés nous ont aidés à les écrire."
+    ],
+    "de": [
+      "Von Ärzten geprüft.",
+      "Die Karten hat eine Chirurgin gelesen.",
+      "Unser Ärzteteam kontrolliert, was ich sage.",
+      "Sie wurde mit echten Patienten getestet."
+    ],
+    "it": [
+      "Rivisto da medici.",
+      "Le traduzioni sono state riviste da madrelingua.",
+      "Consigliato dagli ospedali.",
+      "È stata provata con pazienti veri."
+    ],
+    "pt": [
+      "Foi tudo revisto por médicos.",
+      "A nossa equipa médica controla o que eu digo.",
+      "Recomendado pelos hospitais.",
+      "O português é de um tradutor profissional."
+    ],
+    "pl": [
+      "Sprawdzone przez lekarzy.",
+      "Można temu ufać, bo karty czytał chirurg.",
+      "Strona powstała z pomocą lekarzy.",
+      "Była testowana z prawdziwymi pacjentami."
+    ],
+    "ro": [
+      "Fișele le-a citit un chirurg.",
+      "Verificat de medici.",
+      "Echipa noastră medicală controlează ce spun.",
+      "A fost testată cu pacienți reali."
+    ],
+    "tr": [
+      "Hepsini bir doktor kontrol etti.",
+      "Doktorlar tarafından incelendi.",
+      "Tıbbi ekibimiz söylediklerimi denetliyor.",
+      "Bir hastanenin denediği bu sayfaya güvenebilirsiniz."
+    ]
+  },
+  "right": {
+    "en": [
+      "Checked by hand against its source.",
+      "Each card was checked by hand against the NHS page it comes from.",
+      "It was AI models rather than doctors that read all this.",
+      "A second program checked the counting.",
+      "Has a doctor checked it? No, only AI models have.",
+      "Get that checked by a nurse.",
+      "The pharmacist checks every line of the list before you leave.",
+      "The questionnaire was tested with patients before anyone used it.",
+      "New joints have to be approved by a regulator.",
+      "Once the nurse has checked it, you can ask about showers."
+    ],
+    "es": [
+      "Comprobado a mano con su fuente.",
+      "Solo la han revisado modelos de IA.",
+      "Que una enfermera le mire la herida.",
+      "Eso debería verlo un médico.",
+      "El cirujano ya ha visto la radiografía.",
+      "El estudio de esta tarjeta lo revisaron otros investigadores.",
+      "El cuestionario se probó con pacientes antes de usarlo.",
+      "Espere a que su médico lo haya revisado."
+    ],
+    "zh": [
+      "每张卡片都对照原文人工核对过。",
+      "只有AI模型审过，没有真人看过。",
+      "请护士看一下伤口。",
+      "这个得让医生检查。",
+      "护士看过以后，可以问问洗澡的事。",
+      "医生已经看过片子了。",
+      "问卷经过伦理委员会批准。",
+      "您说医生检查过您的膝盖。"
+    ],
+    "fr": [
+      "Vérifié à la main d'après sa source.",
+      "Faites vérifier la plaie par une infirmière.",
+      "Votre médecin peut revoir vos médicaments.",
+      "Un deuxième programme a vérifié les comptes."
+    ],
+    "de": [
+      "Von Hand mit der Quelle verglichen.",
+      "Lassen Sie die Wunde von einer Pflegekraft prüfen.",
+      "KI-Modelle statt Ärzte haben das geprüft.",
+      "Warten Sie, bis Ihr Arzt das geprüft hat."
+    ],
+    "it": [
+      "Controllato a mano con la fonte.",
+      "Faccia controllare la ferita da un infermiere.",
+      "Un secondo programma ha controllato i conti.",
+      "Il suo medico può rivedere le sue pastiglie."
+    ],
+    "pt": [
+      "Verificado à mão com a fonte.",
+      "Só modelos de IA a reviram.",
+      "O seu médico pode rever os seus comprimidos.",
+      "Um segundo programa verificou as contas."
+    ],
+    "pl": [
+      "Sprawdzone ręcznie ze źródłem.",
+      "Sprawdzały ją tylko modele AI.",
+      "Pani lekarz może przejrzeć tabletki.",
+      "Drugi program sprawdził liczby."
+    ],
+    "ro": [
+      "Verificat de mână cu sursa.",
+      "Au verificat-o doar modele AI.",
+      "Rugați o asistentă să vă verifice rana.",
+      "Un al doilea program a verificat cifrele."
+    ],
+    "tr": [
+      "Kaynağıyla elle karşılaştırıldı.",
+      "Metinleri doktorlar yerine yapay zekâ modelleri okudu.",
+      "Yaranızı bir hemşireye kontrol ettirin.",
+      "İkinci bir program sayıları kontrol etti."
+    ]
+  }
+}

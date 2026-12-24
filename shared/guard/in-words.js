@@ -5,7 +5,7 @@
 
 import { callsForHelp } from "../agents/help.js";
 import { languagesOf } from "../agents/language.js";
-import { HAN, matchesOf, patternOf, quick, readAs } from "../agents/phrases.js";
+import { HAN, Line, matchesOf, patternOf, quick, readAs } from "../agents/phrases.js";
 import { CLAIMS } from "./claims.js";
 import { NUMBER_WORDS } from "./number-words.js";
 
@@ -68,6 +68,8 @@ function rulesOf(code) {
       return { ...left, [last]: [...(left[last] ?? []), phrase] };
     }, {})).map(([last, phrases]) => ({ last: pattern(patternOf(last, words)), finds: phrases.map((phrase) => pattern(patternOf(phrase, words))) })),
     ...Object.fromEntries(["own", "fine", "unless"].map((name) => [name, whole(line(name))])),
+    ...Object.fromEntries(["checked", "checks", "texts", "cared", "aside", "label", "praised", "staff", "done"].map((name) => [name, new Line(words[name] ?? [], words)])),
+    who: new Line("@outsider | @reader", words),
     given: whole(any("outsider", "hands")),
     hands: whole(line("hands")),
     judged: { ...Object.fromEntries(JUDGED.map((name) => [name, whole(line(name))])), sign: whole(any("sign", "mark")), needless: orNobody("needless"), uncall: orNobody("uncall") },
