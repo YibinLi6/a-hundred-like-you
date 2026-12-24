@@ -358,7 +358,10 @@ that looks like it holds a key before it is sent. When the relay can't use a mod
 200 and a plain notice, and the call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`,
 `slow-down`, `no-answer` or `unavailable`. The relay also keeps a daily limit for all visitors
 together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds one number, and
-nothing about a visitor.
+nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
+and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What
+an answer cost stands next to its tokens, as `usage.cost` in US dollars. Prices are in
+`worker/src/models.js` and nowhere else.
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 

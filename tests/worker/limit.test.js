@@ -231,6 +231,49 @@ test("after a no, a copy does not ask again for a minute", async (t) => {
   assert.equal((await call(env)).status, "ok");
 });
 
+// --- What is left -----------------------------------------------------------------------------
+
+const leftOf = (response) => response.headers.get("X-Relay-Left");
+const look = async (env) => (await post(env, "", { method: "GET", path: "/v1/allowance" })).json();
+const at = (used) => ({ day: new Date().toISOString().slice(0, 10), used });
+
+test("every answer says how much of the day is left for everybody", async () => {
+  const { env, kept } = makeEnv(hi, { vars: { DAILY_NEURONS: 1000 } });
+  kept.set("day", at(500));
+  assert.equal(leftOf((await call(env)).response), "50"); // it was guessed at 5.8 while it ran: 49.4
+  kept.set("day", at(700));
+  assert.equal(leftOf((await call(env)).response), "30");
+  kept.set("day", at(999));
+  await call(env); // this copy did not know yet
+  const { response, status } = await call(env);
+  assert.deepEqual([status, leftOf(response)], ["used-up", "0"]);
+});
+
+test("whoever only wants to know what is left hears it without using anything up", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-24T18:30:00Z") });
+  const { env, seen, kept } = makeEnv(hi, { vars: { DAILY_NEURONS: 1000 } });
+  kept.set("day", at(380));
+  const heard = listen(env), about = { model: GEMMA, neurons_a_day: 1000, back_at: "2026-12-25T00:00:00.000Z" };
+  assert.deepEqual(await look(env), { ...about, percent_left: 62 }, "a copy that has just begun asks the counter");
+  for (let i = 0; i < 5; i += 1) await look(env);
+  assert.equal(heard.length, 1, "and does not ask again at once");
+  assert.deepEqual([seen.length, usedToday(kept)], [0, 380]);
+  kept.set("day", at(900));
+  t.mock.timers.setTime(Date.parse("2026-12-24T18:30:11Z"));
+  assert.deepEqual(await look(env), { ...about, percent_left: 10 });
+  t.mock.timers.setTime(Date.parse("2026-12-25T00:00:00Z"));
+  assert.deepEqual(await look(env), { ...about, percent_left: 100, back_at: "2026-12-26T00:00:00.000Z" });
+  assert.equal((await look(makeEnv(hi, { vars: { DAILY_NEURONS: 0 } }).env)).percent_left, 0);
+});
+
+test("a copy that has heard nothing from the counter says nothing about what is left", async () => {
+  const { env } = makeEnv(hi);
+  env.COUNTER = { getByName: () => ({ fetch: async () => { throw new Error("Durable Object is overloaded."); } }) };
+  const { response, status } = await call(env);
+  assert.deepEqual([status, leftOf(response)], ["ok", null]);
+  assert.equal((await look(env)).percent_left, null);
+});
+
 // --- When the counter fails -------------------------------------------------------------------
 
 test("when the counter fails the answer still comes, but not for ever, and nothing is forgotten", async () => {
