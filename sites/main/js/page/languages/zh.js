@@ -89,6 +89,7 @@ const sentences = {
   "Play the AI and try to make it lie": "您来当AI，试试能不能骗过本页（英文）",
   "Your website can ask, too.": "您的网站也可以来问。",
   "How to ask us": "怎样向我们提问（英文）",
+  "See a made-up garden club do it": "看一个虚构的园艺俱乐部网站怎样提问（英文）", // not read yet
   "Another website": "另一个网站",
   "How many people can kneel after a new knee?": "换膝关节后，有多少人能跪下？",
   "{1} on this page": "本页的{1}",
@@ -359,6 +360,8 @@ const sentences = {
   // The same for other people, and at four ages.
   "Why {1} and not {2}?": "为什么是{1}，不是{2}？", // not read yet
   "How was it for others?": "其他人怎么样？", // not read yet
+  "See people who have one thing in common with you": "看看和您有一个共同点的人", // not read yet
+  "See it at four ages": "看看四个年龄段的情况", // not read yet
   "Back to people like you": "回到像您这样的人", // not read yet
   "everyone": "所有人", // not read yet
   "Back to everyone": "回到所有人", // not read yet

@@ -524,6 +524,12 @@ test("all of England is asked in the visitor's own words, and they stay in the b
   assert.equal(JSON.parse(await text(page, "request")).name, "how_did_it_go", "and back to the hospital");
 });
 
+test("whoever wants to add our agent can see a made-up garden club do it first, at the address where that is", { skip }, async (t) => {
+  const page = await open(t), club = page.locator("#add").getByRole("link", { name: "See a made-up garden club do it" });
+  await club.waitFor();
+  assert.equal(await club.evaluate(({ href }) => new URL(href).origin), world.stranger);
+});
+
 test("a stranger's site gets the same answers from the addresses that the page gives to copy", { skip }, async (t) => {
   const page = await open(t, { permissions: ["clipboard-read", "clipboard-write"] });
   const copied = async (whose) => {

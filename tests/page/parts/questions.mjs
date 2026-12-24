@@ -42,7 +42,7 @@ export function questionsOnPage(world) {
         if (/^People (?:under|aged) \d/.test(note)) { // the four ages say it, to whoever comes near
           await page.locator("#compare .set").first().waitFor();
           const byAge = page.locator("#compare .by").getByRole("button", { name: "age", exact: true });
-          if (await byAge.count()) await byAge.click();
+          if (await byAge.count()) await byAge.press("Enter"); // a click in the same place counts only once within a second, as in answerWith()
           await page.locator("#compare p", { hasText: "NHS England" }).waitFor();
           assert.match(await textOf(page, "#compare"), /^What was it at my age\? (?:People like you otherwise )?Under 60\b.* (?:\d+|Fewer than 100 people) .*80 or over\b.* (?:\d+|Fewer than 100 people) /, id);
         } else if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);

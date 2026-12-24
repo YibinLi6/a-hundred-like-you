@@ -38,7 +38,7 @@ export async function print(page) {
       pale: told.filter((one) => contrast(1, light(getComputedStyle(one).color)) < 7).map((one) => one.textContent.trim()),
       lost: told.filter((one) => contrast(behind(one), light(getComputedStyle(one).color)) < 7).map((one) => one.textContent.trim()),
       // Some buttons hold a figure, and pictures and answers are what the page shows.
-      press: seen.filter((one) => one.matches("button, .btn, input, textarea, select") && !one.closest(".switch, .pain, .groups, .ballot, .tile")).map((one) => one.textContent.trim() || one.id),
+      press: seen.filter((one) => one.matches("button, .btn, input, textarea, select") && !one.closest(".switch, .pain, .groups, .sets, .ballot, .tile")).map((one) => one.textContent.trim() || one.id),
     };
   });
 }
