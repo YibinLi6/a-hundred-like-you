@@ -105,6 +105,7 @@ export function startYourFile(part, { lock, messy }) {
   }
 
   async function open(name, bytes) {
+    find("leaves").removeAttribute("aria-live");
     await lock.close();
     try {
       const { text, isWindows } = textOf(bytes), table = tableOf(text);
@@ -141,6 +142,7 @@ export function startYourFile(part, { lock, messy }) {
   /** Says why a file can't be used, and waits for another one. */
   function refuse(sentence) {
     part.classList.remove("is-open");
+    find("leaves").setAttribute("aria-live", "off"); // or whoever listens hears "Nothing yet." before they hear why
     pause("Nothing yet.");
     say(find("problem"), sentence, true);
   }
