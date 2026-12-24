@@ -13,6 +13,9 @@ import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
  */
 const MOST = 215, MOST_TO_READ = 90;
 
+/** Pages that nobody can write to. */
+const NO_GUIDE = ["the notes of the evidence desk", "a region"];
+
 /** Most of a hospital's page is behind lines that unfold. So there we look twice. */
 async function foldedAndNot(page, name, look) {
   await look();
@@ -67,6 +70,14 @@ for (const name of Object.keys(PAGES)) {
         });
         assert.ok(stop.inside && stop.marked, `stop ${i + 2}: ${JSON.stringify(stop)}`);
       }
+    }));
+
+    test("the message box is a few keys away", { skip: NO_GUIDE.includes(name) }, () => visit(name, WIDE, async (page) => {
+      const isThere = () => page.evaluate(() => document.activeElement.id === "guide-box");
+      await page.locator("#guide-box").waitFor();
+      await page.getByRole("link", { name: "Skip to the message box" }).press("Enter");
+      for (let keys = 0; keys < 2 && !(await isThere()); keys += 1) await page.keyboard.press("Tab"); // a hospital's desk has a question to begin with first
+      assert.ok(await isThere());
     }));
 
     test("it loads little, and only from here", () => visit(name, WIDE, async (page) => {
