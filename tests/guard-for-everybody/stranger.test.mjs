@@ -25,7 +25,7 @@ let site, server;
 before(async () => {
   site = await makeWebsite();
   const [copy, first, second] = pieces;
-  // "`my-site` is the folder of your website"
+  // "with the path to your website instead of `my-site`"
   const [node, ...words] = copy.split(" ").map((word) => (word === "my-site" ? site : word));
   assert.equal(node, "node");
   const { status, stderr } = spawnSync(process.execPath, words, { cwd: inRoot(), encoding: "utf8", env: quiet() });
