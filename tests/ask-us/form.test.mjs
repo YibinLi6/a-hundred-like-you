@@ -60,7 +60,9 @@ const FORMS = [
   ["New knee. Question: how does it feel? Now: feels as if it will give way. Person: not said. Anxiety: not anxious. Depression: not low.", "knee-giveway", { anxious: "no" }],
   ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: not disabled.", "knee-kneel", { now: "0", sex: "woman", disability: "no" }],
   // An illness is not a disability, and "yes" or trouble with something else says nothing about today.
-  ["New knee. Question: can wash herself. Now: with great difficulty. Person: a woman. Disability: asthma.", "knee-wash", { now: "1", sex: "woman" }],
+  ["New knee. Question: can wash herself. Now: with great difficulty. Person: a woman. Disability: asthma.", "knee-wash", { now: "1", sex: "woman", conditions: "1" }],
+  ["New knee. Question: can wash herself. Now: with great difficulty. Person: a woman. Disability: walks with two sticks.", "knee-wash", { now: "1", sex: "woman", disability: "yes" }],
+  ["New knee. Question: can wash herself. Now: with great difficulty. Person: a woman. Disability: cannot leave the house alone.", "knee-wash", { now: "1", sex: "woman", disability: "yes" }],
   ["New knee. Question: can wash herself. Now: with great difficulty. Person: a woman. Disability: no information.", "knee-wash", { now: "1", sex: "woman" }],
   ["New knee. Question: can wash herself. Now: with great difficulty. Person: a woman. Disability: registered disabled.", "knee-wash", { now: "1", sex: "woman", disability: "yes" }],
   ["New knee. Question: can still kneel. Now: yes. Person: a woman. Disability: no.", "knee-kneel", { sex: "woman", disability: "no" }],
