@@ -24,7 +24,6 @@ const sentences = {
   "Skip to the text": "Ir al texto",
   "Skip to the guide": "Ir a la guía",
   "Chest pain, trouble breathing or a bad fall: call {1}. Anything else that can't wait: call {2}.": "Dolor en el pecho, falta de aire o una mala caída: llame al {1}. Otra cosa que no pueda esperar: llame al {2}.",
-  "Watch an example": "Ver un ejemplo (en inglés)",
   "How it works": "Cómo funciona",
   "AI guide": "Guía con IA",
   "Set up the AI guide": "Configurar la IA",
@@ -34,11 +33,13 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
-  "This isn't the NHS. {1}": "No somos el NHS. {1}",
+  "This isn't the NHS. {1} {2}": "No somos el NHS. {1} {2}",
   "Who made it?": "¿Quiénes somos?",
+  "In an emergency, call 999.": "En una emergencia, llame al 999.", // not read yet
   "What do you want to do again?": "¿Qué quiere volver a hacer?",
   "Write in any language. An AI reads what you type.": "En cualquier idioma. Una IA lo lee.",
   "No AI: the page looks for words it knows. What you type stays here.": "Sin IA: la página busca palabras que conoce. Lo que usted escribe se queda aquí.",
+  "Write it here, or tap My knee or My hip.": "Escríbalo aquí, o toque Mi rodilla o Mi cadera.", // not read yet
   "Find people like me": "Buscar personas como yo",
   "Or tap": "O toque",
   "My knee": "Mi rodilla",
@@ -444,6 +445,7 @@ const sentences = {
   "{1} cards": "{1} fichas",
   "One in four who had the operation is counted.": "Se cuenta a una de cada cuatro personas operadas.",
   "How sure is this?": "¿Es fiable esta cifra?",
+  "Check it yourself": "Compruébela usted (en inglés)", // not read yet
   "Give or take: {1} to {2}.": "Más o menos: de {1} a {2}.",
   "Read this aloud": "Leer en voz alta",
   "Stop reading": "Dejar de leer",
@@ -708,7 +710,8 @@ const sentences = {
 
   "And the pain?": "¿Y el dolor?",
   "Pain?": "¿Dolor?",
-  "{1} had less than before.": "{1} tenían menos que antes.",
+  "Of everyone, {1} had less than before.": "De todas las personas, {1} tenían menos que antes.", // not read yet
+  "{1} people like you had less than before.": "{1} personas como usted tenían menos que antes.", // not read yet
   "had less pain than before the operation": "tenían menos dolor que antes de la operación",
   "Then these are people who started out like you.": "Entonces serán personas que empezaron como usted.",
   "Counted from {1} people who said before and after how bad the pain was.": "La cifra sale de {1} personas que dijeron antes y después cómo era el dolor.",
@@ -1114,6 +1117,7 @@ const sentences = {
   "{1}:": "{1}:",
   "two of our own websites": "dos páginas web nuestras",
   "two other websites": "otras dos páginas web",
+  "another website": "otra página web", // not read yet
   "our own website about what research has found": "una página web nuestra sobre lo que dicen los estudios",
   "our own website about the first weeks at home": "una página web nuestra sobre las primeras semanas en casa",
   "our own website, not run by the hospital": "una página web nuestra, no del hospital",
@@ -1167,7 +1171,6 @@ const sentences = {
   "{1} characters went out and {2} came back.": "Salieron {1} caracteres y volvieron {2}.",
   "That is {1} tokens, the units AI companies charge by.": "Son {1} tokens, la unidad con la que cobran las empresas de IA.",
   "That is about {1} tokens, the units AI companies charge by.": "Son unos {1} tokens, la unidad con la que cobran las empresas de IA.",
-  "The company charged ${1}.": "La empresa cobró {1} dólares.",
   "No answer came back.": "No llegó ninguna respuesta.",
   "One of them got no answer.": "Una de ellas no recibió respuesta.",
   "{1} of them got no answer.": "{1} de ellas no recibieron respuesta.",

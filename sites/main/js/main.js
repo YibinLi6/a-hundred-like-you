@@ -38,28 +38,12 @@ new IntersectionObserver(([{ isIntersecting }], watch) => {
   import("./page/how.js").then(({ how }) => how(below), report);
 }, { rootMargin: "50%" }).observe(below);
 
-/**
- * "Watch an example": the address with ?example=margaret plays a recorded visit on this same page.
- * What open() returns:
- *   agents({ visit, base })   speaks in place of the real agents, with the methods and events of VisitAgents
- *   strip                     an element that stays at the top of the guide's bar
- *   note                      one line that says this is an example, for the printed sheet
- *   play(page)                begins, once the page is ready. `page` is what start() returns.
- */
-async function openExample(base) {
-  const name = new URLSearchParams(location.search).get("example");
-  if (name === null) return null;
-  const { open } = await import("../example/example.js");
-  return open({ name, base });
-}
-
 try {
   const base = new URL("../", import.meta.url).href;
-  const [{ start }, example] = await Promise.all([import("./page/start.js"), openExample(base)]);
-  page = await start({ stage, arrive: first, base, example, hospital });
+  const { start } = await import("./page/start.js");
+  page = await start({ stage, arrive: first, base, hospital });
   await openLanguage(page);
   first.open(page);
-  example?.play(page);
   release();
 } catch (error) {
   report(error);

@@ -19,7 +19,6 @@
 .paper p { margin-top: calc((.4 - .15 * var(--close)) * var(--u)); }
 .paper header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
 .paper header p { flex: none; text-align: end; white-space: nowrap; } /* Safari breaks "pretty" lines that fit */
-.paper .note { margin: 0 0 calc(1 * var(--u)); font-weight: 700; }
 .paper h1 { font-size: calc(3 * var(--u)); line-height: .95; letter-spacing: -.03em; }
 .paper h1:focus { outline: none; }
 .paper :is(h2, h3) { font-size: calc(1.75 * var(--u)); }

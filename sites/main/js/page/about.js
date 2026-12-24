@@ -56,7 +56,7 @@ export function about(page) {
   async function stepOut(name, { value, label: answer }) {
     const question = questionFor(name), trait = name.split(":")[0];
     try {
-      await visit.count.table(question.id, { onRegion: (region) => page.heardFrom(region) });
+      await visit.count.table(question.id, { onRegion: (region) => page.heardFrom(region), again: false });
       const spread = visit.count.spread(question.id, trait);
       if (!spread.people || visit.tapped(name) !== value || section.hidden) return;
       const sentence = together(t`“${t(answer)}.”`, saySame(question, trait, value, spread));
@@ -120,7 +120,7 @@ export function about(page) {
     fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: () => tap(name, answer) }, t(answer.label))));
     skip.onclick = () => { visit.skip(name); page.nextAsk(); };
     // The tables are on their way while the visitor reads.
-    visit.count.table(questionFor(name).id, { onRegion: (region) => page.heardFrom(region) }).catch(() => {});
+    visit.count.table(questionFor(name).id, { onRegion: (region) => page.heardFrom(region), again: false }).catch(() => {});
   }
 
   let inside = false; // the crowd stays as it is from question to question
