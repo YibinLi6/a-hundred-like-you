@@ -90,6 +90,17 @@ export function checkPart(world) {
     assert.ok(await page.locator("#count [data-known]").isHidden());
   });
 
+  test("the link opened in another tab leads to a page that knows nothing of the visit", async (t) => {
+    const page = await openPage(t, world.sites, EXAMPLE);
+    await answered(page);
+    for (const how of [{ modifiers: ["ControlOrMeta"] }, { modifiers: ["Shift"] }, { button: "middle" }]) {
+      const [other] = await Promise.all([page.context().waitForEvent("page"), page.locator("#answer").getByRole("link", { name: "Check it yourself" }).click(how)]);
+      assert.match(await arrived(other), /^One press counts NHS England's files for /, JSON.stringify(how));
+      assert.ok(await other.locator("#count [data-known]").isHidden());
+      await other.close();
+    }
+  });
+
   test("what differs between the requests of two visits is what they give away, and the check page names all of it", async (t) => {
     const visit = async ({ goal, hospital, language, taps, words }) => {
       const requests = new Set();
