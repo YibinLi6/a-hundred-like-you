@@ -2,6 +2,7 @@
 // without an AI. Words such as "people like me" only say whose figure it is. What it is about is the thing they name.
 
 import { joined } from "../agents/caption.js";
+import { asksOpenly } from "../agents/questions.js";
 import { topicsIn } from "../agents/topics.js";
 import { overallOf, sentencesIn } from "./sentences.js";
 import { whatElse } from "./what-else.js";
@@ -12,6 +13,9 @@ const COVERS = { kneel: ["stand", "shop"], limp: ["walk", "stairs"], stairs: ["w
 const PAIN = "pain", BETTER = "better"; // "sleep better"
 const MOST = 2; // questions in one answer
 const ADDING = ["arrive", "heard"];
+// Ways to ask that also stand in a question for one of our desks: "Has anybody tested whether lessons help?" "How do
+// people get their shopping home?" There the desk has more to say.
+const MAY_BE_FOR_A_DESK = ["doThey", "others", "likeMe"];
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 
 /**
@@ -24,6 +28,7 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 export function figureAsked({ finder, joint, partners, scene }, words) {
   const asked = finder.asksForAFigure(words) ?? needsAFigure(finder, words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene))) return null;
+  if (MAY_BE_FOR_A_DESK.includes(asked.how) && ["evidence", "recovery"].some((desk) => finder.asksFor(words).includes(desk))) return null;
   if (["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) || ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) || partners?.placeIn?.(words)) return null;
   const theirs = finder.jointIn(words) ?? joint ?? undefined, isForecast = ["willI", "canI"].includes(asked.how), regret = finder.wordsFor("regret", words);
   const isAGoal = (id) => finder.byId.get(id).kind !== "worry";
@@ -50,8 +55,8 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
 // figure, but ours is what they need. "When can I kneel?" has a desk that knows.
 function needsAFigure(finder, words) {
   const { told, theirs, then } = whatElse(finder, words), isForADesk = finder.asksFor(words).some((what) => !["compare", "meaning"].includes(what));
-  if (isForADesk && !theirs) return null;
-  const about = told ? finder.sentencesWith("saidSo", words) : then ? finder.asking(words) : [];
+  if ((isForADesk && !theirs) || (!told && finder.asks("early", words))) return null; // "Will I be able to climb stairs after a week?"
+  const about = told ? finder.sentencesWith("saidSo", words) : then ? finder.asking(words).filter(asksOpenly) : []; // "Sore knee four months on" asks for help
   // "The physio" and "a study" say who told them. "My surgeon told me never to kneel" is no figure.
   if (!about.length || topicsIn(words).includes("told not to") || about.some((one) => finder.wordsFor("notAFigure", finder.without("saidSo", one)))) return null;
   const [first, all] = [about.join(" "), words].map((text) => finder.named(text)), { things, uncounted } = first.things.length || first.uncounted ? first : all;
@@ -64,11 +69,13 @@ const isAboutThem = (visit, id) => visit.joint === visit.questions.get(id).joint
 /**
  * Counts what somebody asks for, before the page says it. The goal they name is on the page then, and next to an
  * answer the page turns to this one, as when an agent shows it.
+ *
+ * :param besides: what else they wrote, with goals of its own: "I want to sleep through. And how many can walk a mile?"
  */
-export async function countWhatIsAsked(visit, words) {
+export async function countWhatIsAsked(visit, words, besides = "") {
   const asked = figureAsked(visit, words);
   if (!asked) return;
-  if (ADDING.includes(visit.scene)) visit.matchWords(words);
+  if (ADDING.includes(visit.scene)) visit.matchWords(`${besides}\n${words}`.trim());
   const ids = asked.never?.instead ?? asked.ids, [id] = ids, question = visit.questions.get(id);
   try {
     if (visit.scene === "answer" && asked.ids.length === 1 && visit.question !== id && question.kind !== "worry" && visit.joint === question.joint) {

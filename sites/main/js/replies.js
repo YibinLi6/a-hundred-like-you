@@ -4,7 +4,7 @@
 
 import { joined, sentencesOf } from "../agents/caption.js";
 import { answersFrom } from "../agents/cards.js";
-import { topicsIn } from "../agents/topics.js";
+import { learnCards, topicsIn } from "../agents/topics.js";
 import { readReference } from "../guard/references.js";
 import { sentencesIn, speaks } from "./sentences.js";
 
@@ -19,7 +19,7 @@ export async function showReply(visit, { site, request, refs, failed, isTooMuch,
   if (!site) return { tell: say.noHospital };
   if (declined) return { tell: say.notSent(site.short) };
   if (isTooMuch) return { tell: say.tooMuch(site.short) };
-  await visit.finder.learn(request); // whoever only taps has not needed the words for a message until now
+  await Promise.all([visit.finder.learn(request), learnCards()]); // whoever only taps has not needed these words until now
   if (failed) return { tell: topicsIn(request).includes("how long it lasts") ? say.lasts : say.noAnswer(site.short) };
   if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
   const reply = await showCards(visit, site, { request, refs });

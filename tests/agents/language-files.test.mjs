@@ -1,4 +1,4 @@
-// Words that are kept in one file per language: English at once, the others when they are needed.
+// Words that are kept in one file per language: English mostly at once, the others when they are needed.
 
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
@@ -6,9 +6,9 @@ import { load } from "./helpers/source.mjs";
 
 const { LanguageFiles } = await load("shared/agents/language-files.js");
 
-function open(files) {
+function open(files, { english = "hello", isFetched = false } = {}) {
   const asked = [];
-  const words = new LanguageFiles("hello", async (code) => {
+  const words = new LanguageFiles(isFetched ? undefined : english, async (code) => {
     asked.push(code);
     if (!files[code]) throw new Error("Failed to fetch");
     return { default: files[code] };
@@ -57,6 +57,22 @@ test("a file that doesn't come leaves a line in the console, and the next messag
   assert.deepEqual([words.get("pl"), asked()], ["dzień dobry", ["pl", "pl"]]);
 });
 
+test("where English is not here from the start, it is fetched like the others: when somebody asks for it", async () => {
+  const { words, asked } = open({ en: "good morning", es: "hola" }, { isFetched: true });
+  assert.deepEqual([words.codes, words.get("en")], [[], undefined]);
+  await words.learn(["es"]);
+  assert.deepEqual([asked(), words.codes, words.get("en")], [["es"], ["es"], undefined]);
+  await words.learn(["en", "es"]);
+  assert.deepEqual([asked(), words.codes, words.get("en")], [["en"], ["en", "es"], "good morning"]);
+});
+
+test("where English needs no words, nobody asks for a file that isn't there", async () => {
+  const { words, asked } = open({ es: "hola" }, { english: null }); // a desk, whose cards are in English
+  await words.learn(["en"]);
+  await words.learn(["en", "es"]);
+  assert.deepEqual([asked(), words.get("en"), words.get("es")], [["es"], null, "hola"]);
+});
+
 test("a slow file is waited for once, and is there when it comes after all", async () => {
   mock.timers.enable({ apis: ["setTimeout"] });
   try {
@@ -86,12 +102,4 @@ test("whoever can't wait gets what is here, and the rest is fetched once for the
     await new Promise(setImmediate);
   });
   assert.deepEqual(asked(), ["de", "tr"]);
-});
-
-test("where only somebody who writes needs them, the English words are fetched as well, with the first of the others", async () => {
-  const asked = [], words = new LanguageFiles(undefined, async (code) => { asked.push(code); return { default: `${code} words` }; }, () => "");
-  assert.deepEqual([words.codes, words.get("en")], [[], undefined]);
-  await words.learn(["es"]);
-  await words.learn([]);
-  assert.deepEqual([words.codes, words.get("en"), asked], [["en", "es"], "en words", ["en", "es"]]);
 });
