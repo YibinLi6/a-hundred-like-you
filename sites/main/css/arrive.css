@@ -8,6 +8,7 @@
    (--two, --three). A little more room after the first word, and what hangs from one line passes the next. */
 .arrive h1 { --wide: var(--two, 11.9); grid-area: title; font-size: min(var(--poster), calc((100vw - 2 * var(--side)) / var(--wide))); line-height: .97; white-space: nowrap; }
 .arrive h1 > span { display: inline; margin-inline-end: .08em; }
+.arrive h1 > span:lang(zh) { margin-inline-end: 0; } /* a comma follows, with room of its own */
 .arrive .three { display: none; }
 .arrive .lead { grid-area: lead; max-width: none; font-size: clamp(1.25rem, 1.875vw - .25rem, 1.4375rem); text-wrap: balance; margin-top: clamp(.5rem, 3.1svh - .8125rem, .9375rem); }
 .maker { grid-area: maker; align-self: last baseline; }

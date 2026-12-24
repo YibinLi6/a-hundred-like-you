@@ -23,22 +23,28 @@ const TOO_FEW = {
   conditions: [t`said the same about other health conditions as you`, t`other health conditions`],
   long: [t`said the same as you about how long it has been a problem`, t`how long it has been a problem`],
 };
-/** For each goal, how to say that so many had a better answer than their own before the operation, and that so many had a worse one. */
-const EASIER = [(n) => t`${n} found it easier`, (n) => t`${n} found it harder`];
+/** For each goal, how to say that so many of a hundred had a better answer than their own before the operation, and that so many had a worse one. */
+const EASIER = [(n) => t`${n} of 100 found it easier than before the operation.`, (n) => t`${n} found it harder`];
 const THAN_BEFORE = {
   kneel: EASIER, shop: EASIER, socks: EASIER, stairs: EASIER, wash: EASIER, transport: EASIER,
-  pain: [(n) => t`${n} had less pain`, (n) => t`${n} had more pain`],
-  night: [(n) => t`${n} had pain in bed on fewer nights`, (n) => t`${n} had pain on more nights`],
-  sudden: [(n) => t`${n} had sudden pain on fewer days`, (n) => t`${n} had sudden pain on more days`],
-  walk: [(n) => t`${n} could walk for longer`, (n) => t`${n} could not walk for as long`],
-  stand: [(n) => t`${n} found it less painful`, (n) => t`${n} found it more painful`],
-  limp: [(n) => t`${n} limped less often`, (n) => t`${n} limped more often`],
-  work: [(n) => t`${n} had less pain in the way`, (n) => t`${n} had more pain in the way`],
-  giveway: [(n) => t`${n} felt it less often`, (n) => t`${n} felt it more often`],
+  pain: [(n) => t`${n} of 100 had less pain than before the operation.`, (n) => t`${n} had more pain`],
+  night: [(n) => t`${n} of 100 had pain in bed on fewer nights than before the operation.`, (n) => t`${n} had pain on more nights`],
+  sudden: [(n) => t`${n} of 100 had sudden pain on fewer days than before the operation.`, (n) => t`${n} had sudden pain on more days`],
+  walk: [(n) => t`${n} of 100 could walk for longer than before the operation.`, (n) => t`${n} could not walk for as long`],
+  stand: [(n) => t`${n} of 100 found it less painful than before the operation.`, (n) => t`${n} found it more painful`],
+  limp: [(n) => t`${n} of 100 limped less often than before the operation.`, (n) => t`${n} limped more often`],
+  work: [(n) => t`${n} of 100 had less pain in the way than before the operation.`, (n) => t`${n} had more pain in the way`],
+  giveway: [(n) => t`${n} of 100 felt it less often than before the operation.`, (n) => t`${n} felt it more often`],
 };
 
 /** "12 of 100", for the middle of a sentence. */
 export const sayFigure = ({ share }) => t`${sayNumber(share)} of 100`;
+
+/** "12 of 100 people like you". The number in it is { text }: a page shows it large, and some languages say the hundred first. */
+export const sayAmong = ({ share }, likeYou) => {
+  const number = { text: capital(t`${sayNumber(share)}`) };
+  return likeYou ? t`${number} of 100 people like you` : t`${number} of 100 people`;
+};
 
 /** "10,068 people". */
 export const sayPeople = ({ people }) => (people === 1 ? t`1 person` : t`${people} people`);
@@ -50,7 +56,7 @@ export const sayPeople = ({ people }) => (people === 1 ? t`1 person` : t`${peopl
  * :param answer: what Count.answer returned. To say it for another group, change its `chosen`.
  * :return: parts for a page to lay out, and `aloud` for a voice to read:
  *   number    "12"
- *   of        "of 100 people like you"
+ *   among     "12 of 100 people like you", see sayAmong()
  *   did       "could kneel down and get up again with little or no difficulty"
  *   when      "about six months after a new knee"
  *   sentence  all of that as one sentence
@@ -99,7 +105,7 @@ export function sayAnswer(question, answer) {
   const missing = answer.regions.leftOut.length > 0 ? regions : "";
   return {
     number: capital(t`${number}`),
-    of: likeYou ? t`of 100 people like you` : t`of 100 people`,
+    among: sayAmong(step, likeYou),
     did,
     when: question.kind === "worry" ? t`asked about six months after ${newJoint}` : t`about six months after ${newJoint}`,
     sentence,
@@ -127,8 +133,9 @@ export function sayAnswer(question, answer) {
 function sayOthers(question, step) {
   return othersOf(question).map((group, i) => {
     const { people, of100 } = step.others[i];
-    // After "89 of 100 could", "5 could not" is clear. "Fewer than 1 could not" needs the hundred once more.
-    const number = of100 > 0 && of100 < 100 ? inFigures(of100) : t`${inFigures(of100)} of 100`;
+    // After "89 of 100 could", "5 could not" is clear. "Fewer than 1 could not" needs the hundred once more. Its gap
+    // is for the languages in which this is said in another way than sayFigure(), because a verb comes behind it.
+    const number = of100 > 0 && of100 < 100 ? inFigures(of100) : t`${inFigures(of100)} of ${100}`;
     const text = group.text ? t(group.text.replace("{n}", "{1}"), number) : t`${number} answered ${answersAt(question, group.levels)}.`;
     return { of100, text: people > 0 ? capital(text) : "" };
   });
@@ -154,7 +161,7 @@ export function sayChange({ id }, change) {
   if (change.better === 0) {
     return [isWorse ? t`For ${same} of 100 it was the same as before the operation, and ${didWorse(worse)}.` : t`For ${same} of 100 it was the same as before the operation.`];
   }
-  const first = capital(t`${didBetter(t`${better} of 100`)} than before the operation.`);
+  const first = capital(didBetter(better));
   if (isSame) return [first, isWorse ? t`For ${same} it was the same, and ${didWorse(worse)}.` : t`For ${same} it was the same.`];
   return isWorse ? [first, capital(t`${didWorse(worse)}.`)] : [first];
 }

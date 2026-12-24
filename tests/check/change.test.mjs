@@ -20,7 +20,7 @@ const AS_PUBLISHED = /The number is as published\./;
 const says = (page, words) => untilText(page, "#change [data-aloud]", words);
 async function open(t, options) {
   const page = await openPage(t, world.site, { hash: "#change", ...options });
-  await page.waitForSelector("#change [data-change]:not([disabled])");
+  await page.waitForSelector("#change [data-change]:not(.soon)");
   return page;
 }
 /** Whether the second count, which is not shown while nothing is changed, came to the same as the first. */

@@ -116,17 +116,21 @@ export function looks(world) {
     });
   }
 
-  test("an offer of the guide is whole and clear in every window, as it comes and with its slips", async (t) => {
-    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES.answer });
-    await page.locator("#guide .offer").waitFor();
-    await lookAround(page, [LARGE, ...WINDOWS], "an offer");
-    await lookCloser(page, "an offer");
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForTimeout(800);
-    await page.getByRole("button", { name: "What exactly?" }).click();
-    await lookAround(page, [LARGE, ...WINDOWS], "its slips");
-    await lookCloser(page, "its slips");
-  });
+  // One question stands beside the desk it goes to. Of two each says itself where it goes.
+  for (const [what, told, windows] of [["two questions", [["alone", "I live alone"]], WINDOWS], ["one question", [], [[260, 563], ...PHONES, [1280, 720]]]]) {
+    test(`an offer of ${what} is whole and clear, as it comes and with its slips`, async (t) => {
+      const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told }), place: SCENES.answer });
+      await page.locator("#guide .offer").waitFor();
+      assert.equal(await page.locator("#guide .slips li").count(), told.length + 1);
+      await lookAround(page, [LARGE, ...windows], "an offer");
+      await lookCloser(page, "an offer");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(800);
+      await page.locator("#guide .offer .what").click();
+      await lookAround(page, [LARGE, ...windows], "its slips");
+      await lookCloser(page, "its slips");
+    });
+  }
 
   test("the visitor's own words fit into every window, also when they are long", async (t) => {
     for (const words of ["I want to dance at my granddaughter's wedding", "Ich will wieder Spaziergänge mit meinen Urgroßenkelkindern machen"]) {

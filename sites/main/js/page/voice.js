@@ -8,7 +8,7 @@ import { tell } from "../../ui/ears.js";
 import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
 import { FOR_SETTINGS, mountSetup } from "../../ui/setup.js";
-import { t } from "../../ui/translate.js";
+import { SPACE, t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { shortName } from "../../agents/hospital-names.js";
@@ -156,7 +156,7 @@ export function openVoice(page, { base, saved = null }) {
 
   /** What each of them found, by the title of its first card. Longer words would hide what the second one says. */
   const inTitles = (came) => came.flatMap(({ site, refs: [ref] }, i) =>
-    [i > 0 ? " " : "", t`${nameOf(site)} says:`, " "].map((text) => ({ type: "text", text })).concat({ type: "card", ref }, { type: "text", text: "." }));
+    [i > 0 ? SPACE : "", t`${nameOf(site)} says:`, SPACE].map((text) => ({ type: "text", text })).concat({ type: "card", ref }, { type: "text", text: "." }));
 
   const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
 

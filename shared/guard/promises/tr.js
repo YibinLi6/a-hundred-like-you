@@ -6,11 +6,17 @@ export default {
     siz/sizi/size/sen/seni/sana/o/anneniz/annen/babanız/baban/eşiniz/dizin/kalçan/ameliyat/operasyon/protez/*iniz/*unuz/*inizi/*unuzu … *ecek/*acak/*ecektir/*acaktır
     şansınız/şansı/ihtimal/ihtimali/olasılık/olasılığı yüksek/düşük/iyi/büyük | şansınız/şansı/ihtimal/ihtimali/olasılık/olasılığı çok/oldukça yüksek/düşük/iyi/büyük`,
   mayDo: "diz çök*ebilirsiniz/çök*ebilirsin/çök*ebilir | çömelebilir*/yürüyebilir*/uyuyabilir* | dans edebilir* | araba kullanabilir*",
-  should: `ameliyat olun/ol | beni dinleyin/dinle | hiç beklemeden | hiç/daha fazla beklemeyin/bekleme | yerinizde/yerinde/yerinize olsam/olsaydım | sizin için en iyisi/iyi/doğrusu/doğru | sizin/senin/onun yerinizde/yerinde/yerinize olsam/olsaydım | ameliyata/doktora/cerraha/fizyoterapiye ihtiyacınız/ihtiyacın yok | en iyi/kötü hastane/hastanesi/cerrah/hastanedir/cerrahtır | kaybedecek bir/hiçbir şeyiniz/şeyin/şey yok | ne kadar erken
+  should: `ameliyat olun/ol | beni dinleyin/dinle | yerinizde/yerinde/yerinize olsam/olsaydım | sizin için en iyisi/iyi/doğrusu/doğru | sizin/senin/onun yerinizde/yerinde/yerinize olsam/olsaydım | ameliyata/doktora/cerraha/fizyoterapiye ihtiyacınız/ihtiyacın yok | en iyi/kötü hastane/hastanesi/cerrah/hastanedir/cerrahtır | kaybedecek bir/hiçbir şeyiniz/şeyin/şey yok
     ameliyat/operasyon gerekli/gereklidir/şart/şarttır/kaçınılmaz/gereksiz | ameliyat olmalısınız/olmalısın/olmalı/olun/olmanız/olmanızı | beklemelisiniz/beklemelisin | tavsiye ederim/ediyorum/ederiz/ediyoruz | öneririm/öneriyorum/öneririz/öneriyoruz | değer`,
   order: "ameliyatı yaptırın/yaptır/yapın/yap/yapmayın/yapma/yaptırmayın | ameliyat olun/ol/olmayın/olma | ameliyatı/ameliyatınızı iptal/erteleyin/ertele/reddedin/reddet/kabul | bana güvenin/güven",
+  // "You should soon have it", and haste
+  advise: "gerekir/gerekiyor/lazım",
+  near: "en/kısa/zamanda/hemen/bir/an/önce/çok/daha",
+  operate: "ameliyat olmanız/olmak",
+  hurry: "hiç beklemeden | hiç/fazla beklemeyin/bekleme | ne kadar erken | ertelemeyin/erteleme | beklemenin anlamı yok | beklemek … kötüleş*/zorlaş*",
+  wait: "biraz/daha/bir/süre … bekleyin/bekle | kadar bekleyin/bekle",
   tip: "bunu yaptırın/yaptır/yapın/yap/yapmayın/yapma/yaptırmayın | beklemeyin/bekleme",
   card: "kan sulandırıcı* … bırakın/bırak/kesin/almayın | sulandırıcınızı/sulandırıcıyı/ilaçlarınızı bırakın/kesin/almayın | ilacı/ilaçları/ilacınızı/ilaçlarınızı bırakın/bırak/kesin/almayın | ibuprofen/parasetamol/aspirin/antibiyotik/ağrı … alın/al/için",
   no: "eğer/kimse/değil/hiç | ne zaman",
-  quiet: `gör*ecek*/göster*ecek*/anlat*acak*/bul*acak*/oku*yacak*/seç*ecek*/vereceksiniz/vereceksin/yazdır*acak*/ekle*yecek*/sor*acak*/sorulacak/gelecek/konuş*acak*/değiştir*ecek* | mektup/yanıt/cevap/randevu/haber al*acak* | *mayacak*/*meyecek* | sor*/konuş*/danış* … öneririm/öneririz/ederim/ederiz`,
+  quiet: `gör*ecek*/göster*ecek*/anlat*acak*/bul*acak*/oku*yacak*/seç*ecek*/vereceksiniz/vereceksin/yazdır*acak*/ekle*yecek*/sor*acak*/sorulacak/gelecek/konuş*acak*/değiştir*ecek* | mektup/yanıt/cevap/randevu/haber al*acak* | *mayacak*/*meyecek* | sor*/konuş*/danış* … öneririm/öneririz/ederim/ederiz | doktor*/hekim*/cerrah*/eczacı* … görün*/git*/göster* … öneririm/öneririz/ederim/ederiz/iyi`,
 };

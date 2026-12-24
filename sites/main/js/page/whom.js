@@ -3,7 +3,7 @@
 // question, so that somebody who hesitated between two can try the other and watch the hundred change.
 
 import { calm, el, fill } from "../../ui/dom.js";
-import { t } from "../../ui/translate.js";
+import { SPACE, t } from "../../ui/translate.js";
 import { inTwo, lower } from "./wording.js";
 
 /** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
@@ -52,7 +52,7 @@ export function whom(page, { id, onTry }) {
   function open(trait) {
     const name = nameOf(question, trait), { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
     fill(title, ask);
-    fill(rest, page.whose && [t`Answer for your ${t(page.whose)}.`, " "], more);
+    fill(rest, page.whose && [t`Answer for your ${t(page.whose)}.`, SPACE], more);
     rest.hidden = !rest.textContent;
     fill(ballot, answers.map(({ value, label }) => el("button", { type: "button", "aria-pressed": String(visit.tapped(name) === value), onClick: () => choose(trait, name, value) }, label)));
     tries.showModal();

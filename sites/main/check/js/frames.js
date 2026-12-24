@@ -1,11 +1,19 @@
+/** Longer than any frame takes, in milliseconds. After that the browser has stopped drawing. */
+const PAUSE = 250;
+
 /**
  * Calls `draw(now)` once for every frame, as long as it returns true. `now` is the time the browser
  * gives the frame, in milliseconds. Everything that moves is worked out from it and nothing counts
  * frames, so a movement takes the same time on every screen.
+ *
+ * What the page has to say comes with the last frame of a movement. But a browser can stop drawing: for a
+ * while when the computer is busy, or altogether in a tab that nobody looks at. Then a timer calls `draw`,
+ * and the words come all the same.
  */
 export class Frames {
   #draw;
-  #asked = 0;
+  #asked = false;
+  #now = 0;
 
   constructor(draw) {
     this.#draw = draw;
@@ -13,10 +21,21 @@ export class Frames {
 
   wake() {
     if (this.#asked) return;
-    this.#asked = requestAnimationFrame((now) => {
-      this.#asked = 0;
-      if (this.#draw(now)) this.wake();
+    this.#asked = true;
+    const frame = requestAnimationFrame((now) => {
+      clearTimeout(timer);
+      this.#go(now);
     });
+    const timer = setTimeout(() => {
+      cancelAnimationFrame(frame);
+      this.#go(performance.now());
+    }, PAUSE);
+  }
+
+  #go(now) {
+    this.#asked = false;
+    this.#now = Math.max(this.#now, now); // a frame can be a little older than the timer before it
+    if (this.#draw(this.#now)) this.wake();
   }
 }
 
