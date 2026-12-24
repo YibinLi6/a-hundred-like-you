@@ -39,8 +39,11 @@ export function questionsOnPage(world) {
         const sure = await textOf(page, "#limits");
         assert.match(sure, /^How sure is this\? Counted in another year, the figure would most likely be between \d+ and \d+\./, id);
         assert.match(sure, /It is what happened to other people, not a forecast for you\./, id);
-        if (/^People (?:under|aged) \d/.test(note)) assert.match(await textOf(page, "#ages"), /^What was it at my age\? Under 60 \d+ of 100 .+ 80 or over \d+ of 100 /, id); // the four ages say it
-        else if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);
+        if (/^People (?:under|aged) \d/.test(note)) { // the four ages say it, to whoever comes near
+          await page.locator("#ages").scrollIntoViewIfNeeded();
+          await page.locator("#ages p", { hasText: "NHS England" }).waitFor();
+          assert.match(await textOf(page, "#ages"), /^What was it at my age\? Under 60 (?:\d+ of 100|Fewer than 100 people) .+ 80 or over (?:\d+ of 100|Fewer than 100 people) /, id);
+        } else if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);
 
         await desksHaveSpoken(page);
         const help = await textOf(page, "#help"), cards = page.locator("#help .card");
