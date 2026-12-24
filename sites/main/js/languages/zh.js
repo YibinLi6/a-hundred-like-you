@@ -62,8 +62,9 @@ export default {
 
   between: ["；", "；", "。"],
   thanBefore: ["每100人中有{n}人比手术前好", "{n}人和手术前一样", "{n}人比手术前差", "每100人中有{n}人和手术前一样", "没有人比手术前差"],
+  worseFirst: (joint) => [`说自己的${JOINT[joint]}问题和以前一样或更差`, "{n}人说好多了"],
 
-  within: (usual, low, high) => `这在偶然因素能造成的范围之内：${usual}，仅仅因为偶然，回答人数这么多的医院，数字就可能是${low}到${high}之间的任何一个。`,
+  within: (usual, low, high) => `这在偶然因素能造成的范围之内：${usual}，仅仅因为偶然，回答人数这么多的大多数医院，数字会在${low}到${high}之间。`,
   outside: (usual, low, high) => `这稍微超出了偶然因素通常造成的范围：${usual}，仅仅因为偶然，回答人数这么多的大多数医院，数字会在${low}到${high}之间，但不是全部。`,
   far: (usual, low, high) => `仅靠偶然很难解释这个差别：${usual}，而因为偶然，回答人数这么多的大多数医院，数字会在${low}到${high}之间。`,
   usual: (n, alike) => `${alike ? "手术前情况差不多的人中" : "在整个英格兰"}，通常每100人中有${n}人`,
@@ -89,6 +90,7 @@ export default {
   missing: (regions) => `这里没有算上${regions}：现在读不到那里的数字。`,
   notSent: (site) => `什么也没有发给${site}，所以我不知道那里会怎么说。您可以再问我一次，或自己打开那个网页。`,
   noAnswer: (site) => `${site}没有回答，所以我不知道那里会怎么说。请过一会儿再试，或自己打开那个网页。`,
+  tooMuch: (site) => `${site}想用的AI超出了一个问题应有的分量，所以我让它停下了。您可以自己打开那个网页。`, // not read yet
   noHospital: "您没有选择医院，所以没有问任何人。想选择医院时，请再问我一次。",
 
   desks: { evidence: "我们的医学研究网页", recovery: "我们的康复网页", hospital: (place) => `我们关于${place}的网页` },
@@ -110,12 +112,13 @@ export default {
   whoSees: "AI开着的时候，会读您写的内容和您清单上的目标。您关于自己的回答永远不会离开本页，向别的网站发送任何内容之前，我都会先问您。",
   aboutDesks: "我们为每家医院做了一个小网页，讲的是在那里做过手术的人后来怎么样。您查看一个目标时，它们一起统计。",
   slow: "AI现在比较慢，所以我先按我认识的词来找。",
-  noAi: "没有设置AI，所以我逐个比对了您写的词，可能有遗漏。",
+  noAi: "没有用AI，我是按词比对的。",
   needsAi: "没有AI，我回答不了这个问题。",
   askLater: "请过一会儿再问我。",
   setOneUp: "您可以设置一个，也可以继续点选。",
   inEnglish: "这段内容是英文。没有AI，我无法翻译。",
   byWords: "我在您写的内容里找了关键词。",
+  check: "请核对一下。",
   keepRest: "请保留正确的，去掉其余的。",
   nothingNew: "我在您写的内容里找了关键词，没有找到新的内容。",
   noGoal: "我没有从中找到目标。请点选对您重要的事，或换一种说法。",
@@ -133,6 +136,9 @@ export default {
   heardBut: (words, others) => `我听到了${words}，但关于${others}，当时没有问过人们。`,
   nobodyAsked: (others) => `关于${others}，当时没有问过人们。`,
   notAsked: "关于这一点，当时没有问过人们。",
+  onlyThere: { kneel: "能不能跪下", giveway: "膝关节会不会突然发软", sudden: "有没有突然的剧痛", socks: "能不能自己穿短袜、长袜或连裤袜" },
+  notWith: (joint, topics) => `当时没有问过换${JOINT[joint]}的人${topics}。`,
+  whatElse: "还有什么对您重要？",
   closest: (question, could) => `最接近的问题是：有多少人${could}？`,
   whichJoint: "是膝关节，还是髋关节（胯部）？",
   choice: "做不做手术由您和您的外科医生决定。",

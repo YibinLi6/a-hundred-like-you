@@ -103,12 +103,14 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
 
   async function use(setup) {
     const done = await agents.keys.save(setup);
+    agents.stop(); // what is under way would go on with the AI before this one
     sheet.close();
     tell(say.done(done));
   }
 
-  /** From now on the site's allowance, or no AI at all. */
+  /** From now on the site's allowance, or no AI at all. What is under way ends, or the AI would be asked once more. */
   async function leave({ off }) {
+    agents.stop();
     if (agents.keys.current) await agents.keys.forget();
     rest?.(off);
     sheet.close();
@@ -222,6 +224,7 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     const { mode, isUsedUp } = agents, own = agents.keys.current, isFree = !own && (mode === "free" || isUsedUp);
     now.hidden = !own && (mode === "free" || coming); // its own part says so
     fill(now, own ? [which, el("button", { class: "words", type: "button", onClick: async () => {
+      agents.stop(); // or it would go on with this key
       await agents.keys.forget();
       tell(say.ended(own));
       state();

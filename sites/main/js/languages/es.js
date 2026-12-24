@@ -64,8 +64,9 @@ export default {
 
   between: [", ", ", y ", "."],
   thanBefore: ["para {n} de cada 100 fue mejor que antes de la operación", "para {n} fue igual", "para {n} fue peor", "para {n} de cada 100 fue igual que antes de la operación", "para nadie fue peor"],
+  worseFirst: (joint) => [`dijeron que sus problemas ${JOINT[joint].of} estaban igual que antes o peor`, "{n} dijeron que estaban mucho mejor"],
 
-  within: (usual, low, high) => `Eso entra en lo que hace el azar: ${usual}, y solo por azar un hospital con este número de respuestas queda entre ${low} y ${high}.`,
+  within: (usual, low, high) => `Eso entra en lo que hace el azar: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`,
   outside: (usual, low, high) => `Eso queda un poco fuera de lo que suele hacer el azar: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}, aunque no todos.`,
   far: (usual, low, high) => `El azar por sí solo casi no explica la diferencia: ${usual}, y por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`,
   usual: (n, alike) => `lo habitual ${alike ? "entre quienes empezaron igual" : "en toda Inglaterra"} es ${n} de cada 100`,
@@ -91,6 +92,7 @@ export default {
   missing: (regions) => `Esto es sin contar ${regions}: ahora mismo no se pueden leer las cifras de allí.`,
   notSent: (site) => `No se ha enviado nada, así que no sé qué respondería. Puede volver a preguntármelo o abrir la página por su cuenta: ${site}.`,
   noAnswer: (site) => `No ha llegado ninguna respuesta, así que no sé qué diría. Vuelva a intentarlo dentro de un momento o abra la página por su cuenta: ${site}.`,
+  tooMuch: (site) => `Esa página quería usar la IA más de lo que vale una pregunta, así que la he parado. Puede abrirla por su cuenta: ${site}.`, // not read yet
   noHospital: "No ha elegido ningún hospital, así que no se ha preguntado a nadie. Vuelva a preguntármelo cuando quiera elegir uno.",
 
   desks: { evidence: "Nuestra página sobre la investigación médica", recovery: "Nuestra página sobre la recuperación", hospital: (place) => `Nuestra página sobre ${place}` },
@@ -112,12 +114,13 @@ export default {
   whoSees: "Cuando la IA está activada, lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página, y le pregunto antes de enviar algo a otra página web.",
   aboutDesks: "Para cada hospital hay una pequeña página nuestra que habla por las personas operadas allí. Cuando usted mira un objetivo, todas cuentan juntas.",
   slow: "La IA va lenta en este momento, así que me he guiado por las palabras que conozco.",
-  noAi: "No hay ninguna IA configurada, así que he comparado sus palabras una a una. Puede que se me haya escapado algo.",
+  noAi: "Sin IA: he comparado palabras.",
   needsAi: "Sin una IA no puedo responder a eso.",
   askLater: "Vuelva a preguntármelo más tarde, por favor.",
   setOneUp: "Puede configurar una o seguir tocando los botones.",
   inEnglish: "Esto está en inglés. Sin una IA no puedo traducirlo.",
   byWords: "He buscado palabras clave en lo que ha escrito.",
+  check: "Compruébelo.",
   keepRest: "Quédese con lo que sea correcto y quite lo demás.",
   nothingNew: "He buscado palabras clave en lo que ha escrito y no he encontrado nada nuevo.",
   noGoal: "No he encontrado ningún objetivo en eso. Toque lo que le importa o dígalo con otras palabras.",
@@ -134,6 +137,9 @@ export default {
   heardBut: (words, others) => `He entendido ${words}, pero a nadie se le preguntó por ${others}.`,
   nobodyAsked: (others) => `A nadie se le preguntó por ${others}.`,
   notAsked: "A nadie se le preguntó por eso.",
+  onlyThere: { kneel: "si podían arrodillarse", giveway: "si sentían que la rodilla les podía fallar", sudden: "si tenían dolores bruscos y fuertes", socks: "si podían ponerse solas los calcetines, las medias o los pantis" },
+  notWith: (joint, topics) => `A las personas con una prótesis ${JOINT[joint].of} no se les preguntó ${topics}.`,
+  whatElse: "¿Qué más le importa?",
   closest: (question, could) => `La pregunta más cercana: ¿cuántas personas ${could}?`,
   whichJoint: "¿Se trata de la rodilla o de la cadera?",
   choice: "Si debe operarse o no lo deciden usted y su cirujano.",

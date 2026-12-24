@@ -108,9 +108,9 @@ export async function openVoice() {
   const load = () => document.head.append(document.getElementById("reads").content);
   for (const turned of ["pointerover", "pointerdown", "focusin"]) guide.element.addEventListener(turned, load, { once: true });
   let soon = 0;
-  new IntersectionObserver(([{ isIntersecting }]) => {
+  new IntersectionObserver((changes) => {
     clearTimeout(soon);
-    if (isIntersecting) soon = setTimeout(load, 500); // An address may lead further down, and then the button goes.
+    if (changes.at(-1).isIntersecting) soon = setTimeout(load, 500); // An address may lead further down, and then the button goes.
   }).observe(guide.element.querySelector(".to-begin"));
 
   function button({ short, text, place, url, people, desk, request, ...way }) {
@@ -129,7 +129,9 @@ const firstToAsk = (figures) => (figures["hip-socks"] && !figures["knee-kneel"] 
 
 /** Shows a part of the page, marked as what the answer is about. A question unfolds. */
 function goTo(id) {
+  const writing = document.activeElement;
   unfold(id);
   location.hash = id;
+  writing.focus({ preventScroll: true }); // Chrome takes the focus away with every new address
   document.getElementById(id).scrollIntoView();
 }

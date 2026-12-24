@@ -57,7 +57,7 @@ From the second test:
 | A new knee | Everyone | People like you | Better than before | Off by | Skill | Full model |
 | --- | --- | --- | --- | --- | --- | --- |
 | Kneel down and get up again | 30 | 12 to 53 | 53 | 2.5 | 8.8 (7.3 to 10.0) | 10.2 |
-| Have little or no pain in the knee | 60 | 45 to 67 | 88 | 2.4 | 1.6 (1.2 to 2.1) | 4.8 |
+| Have little or no pain in the knee | 59 | 45 to 67 | 88 | 2.4 | 1.6 (1.2 to 2.1) | 4.8 |
 | Sleep without pain | 62 | 45 to 84 | 77 | 1.8 | 6.7 (6.1 to 7.3) | 8.5 |
 | Wash and dry myself | 89 | 64 to 97 | 59 | 0.7 | 9.4 (8.5 to 10.3) | 11.9 |
 | Get in and out of a car, or take the bus | 74 | 49 to 87 | 68 | 0.6 | 7.6 (6.8 to 8.4) | 9.8 |
@@ -79,7 +79,7 @@ From the second test:
 | Walk for more than a quarter of an hour | 86 | 64 to 96 | 81 | 0.5 | 8.6 (7.6 to 9.5) | 11.4 |
 | Stand up from a chair without it hurting | 88 | 79 to 96 | 90 | 1.0 | 3.6 (3.0 to 4.3) | 5.3 |
 | Walk without a limp | 84 | 70 to 91 | 90 | 0.6 | 3.7 (3.1 to 4.3) | 5.6 |
-| Get on with my usual work, housework included | 84 | 67 to 96 | 92 | 0.8 | 5.5 (4.8 to 6.2) | 7.9 |
+| Get on with my usual work, housework included | 85 | 67 to 96 | 92 | 0.8 | 5.5 (4.8 to 6.2) | 7.9 |
 | Put on my own socks or tights | 73 | 43 to 92 | 80 | 1.5 | 10.9 (9.7 to 12.1) | 12.9 |
 | Do my own shopping | 79 | 39 to 98 | 76 | 0.8 | 20.0 (18.4 to 21.4) | 23.5 |
 | Climb a flight of stairs | 80 | 42 to 96 | 82 | 0.7 | 15.1 (13.9 to 16.3) | 17.0 |
@@ -150,8 +150,9 @@ could, it would be 79. That is arithmetic. This is what the files say:
 - **There is a hint that the others did a little worse.** People who sent the second form back but left out how they rate the
   result did 7.0 (knee) and 7.4 points (hip) worse than people who started out alike. Those who had help with the form did 9.0
   and 9.3 worse.
-- **What it could mean:** if the people we don't see did 10 points worse than the ones we see, the figure for everyone would be
-  about 8 points lower than ours.
+- **What it could mean:** if everybody we don't see had done as much worse as those who had help, everyone's figure for a
+  typical goal would be about 6 points lower. For kneeling it would be 25 of 100, and not 30. That is a supposition and not a
+  limit. `who_answers.json` has it for each goal.
 - **What others found:** In 2009/10, people under 55, people who were not white, people from the poorest areas and people who
   needed help with the first form sent the second one back less often. ([Hutchings and others, Health and Quality of Life
   Outcomes, 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3344679/)) In 19 Dutch hospitals, people who did not answer had had
@@ -214,8 +215,8 @@ asks only about trouble caused by the joint. After a new knee, 89 of 100 people 
 also had no other problem washing or dressing. *What we do:* The page names the knee or hip, in the question and in the answer.
 
 **People who can already do it may lose it.** Before their knee operation, 2,325 people could kneel down and get up again with
-little or no difficulty. Six months later, 35 of 100 of them could not, or not as easily. A share on its own hides that. *What
-we do:* When someone can already do it, the page says how many people like them still could, and how many could not.
+little or no difficulty. Six months later, 35 of 100 of them no longer could. A share on its own hides that. *What we do:* When
+someone can already do it, the page says how many people like them still could, and how many could not.
 
 **A better start can get a lower figure.** An answer about today is not used when fewer than 100 people like you gave it. In
 "Have little or no pain in the knee" (knee), someone who feels anxious or low and has no other condition is shown 74 of 100 if
@@ -299,18 +300,22 @@ How each thing was done:
   at most, so we kept ours.
 - **Full models**: a logistic regression with a penalty chosen by cross-validation, and gradient boosted trees.
 - **Between hospitals**: the Paule-Mandel estimate of the true variance of each hospital's gap from what its matched patients
-  would be expected to report, with a Q-profile interval. The limits for one hospital are binomial, at 99.8%, around that
-  expectation.
+  would be expected to report, with a Q-profile interval. One hospital has two limits around that expectation, both binomial.
+  Inside the one at 95% the page says "within what chance does". Outside the one at 99.8% it says that chance alone hardly
+  explains the difference.
 - **Swapped answers**: for each question, hospital and year we fit the share of forms with the scale turned round. What to
   expect comes from the person's answers about their health in general, or, for the other questions, from the twelve about the
   joint. We count it from 30 on twice the log likelihood ratio.
 - **Misread answers**: two signs, described in `misread.py`. The other questions with a general counterpart come out clean,
   within 0.1 points. Kneeling and putting on socks are different. Many people who are well otherwise say they can't do these,
   and nothing suggests that they misread the question.
-- **The range on the page** is a 95% Wilson interval. It covers chance only. It does not cover who answered. Does the range we
-  state hold in the year after? Nearly. 71 of 100 groups fell inside in 2024/25. We would expect 77 and not 95, because the new
-  year has chance of its own. Most of the rest is the small drop of nearly all figures in 2024/25. Once that is taken out, 75 of
-  100 fall inside.
+- **The range on the page** is the 95% Wilson interval, 1.5 points wider on each side and rounded outwards. It covers chance and
+  the small changes from one year to the next. It does not cover who answered. Does the range we state hold in the year after?
+  Nearly always. In 2024/25 it held for 96 of 100 people. One for chance alone held for only 79, because figures also move a
+  little from year to year. So ours is 1.5 points wider on each side, which we chose on 2023/24. By then we had all seen
+  2024/25, so nobody can call this a test on a year that was unknown. It held least often for "Kneel down and get up again"
+  (knee, 71 of 100) and "Have little or no pain in the knee" (knee, 73 of 100). These figures went down each year, and the page
+  says so there.
 - **The files**: the twelve answers add up to the published score on every form where all were given. 45 first operations are in
   the files of two years and count twice. Age and sex are hidden for 12 of 100 knees and 15 of 100 hips, where someone could be
   recognised.
@@ -340,6 +345,7 @@ Only two are not made again. `late_forms.json` needs two older files, and `late_
 | `against_model.json` | our rule next to two full statistical models, in the first test |
 | `unseen_year.json` | the second test, on the year nobody had looked at |
 | `years_together.json` | what the page shows now, how the three years differ, and why it counts all of them |
+| `ranges.json` | how wide the range beside a figure is, and how often it held in a later year |
 | `than_before.json` | better, the same or worse than before the operation, for every goal |
 | `age.json` | what age and sex would add |
 | `alone.json` | how many people like you one hospital has |

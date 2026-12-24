@@ -20,6 +20,7 @@ export function wrongPart(world) {
       assert.equal(await textOf(page, "#wrong .well h3"), `${value("better-everyone")} of 100 said their ${joint} was much better than before.`);
       assert.equal(await textOf(page, "#wrong .well p"), `${value("better-next")} more said a little better. ${value("better-last")} said the same or worse.`);
 
+      assert.match(await textOf(page, "#wrong .ill"), /^What went wrong for some Of 100 people\. One person can be in more than one line\. Trouble /, "of how many, before the numbers");
       const lines = await page.locator("#wrong .ill li").evaluateAll((all) => all.map((one) => one.innerText.replace(/\s+/g, " ").trim()));
       const wanted = Object.entries({ ...LINES, again: `Another operation on the same ${joint}` }).map(([name, words]) => [words, value(`${name}-everyone`)]);
       assert.deepEqual([...lines].sort(), wanted.map((line) => line.join(" ")).sort());

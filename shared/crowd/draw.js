@@ -99,7 +99,7 @@ export function row(name, { joint = "knee", question, from = 0, count, counted =
 
 // For paper without colour: black clothes with white gaps, slanting lines for the middle group, and
 // empty outlines for the others. A light grey would be gone after the first copy.
-const PRINT = { ground: "#FFFFFF", ink: "#000000", accent: "#000000", dark: "#111111", quiet: "#FFFFFF", line: "#333333", pale: HATCH, wear: ["#111111", "#4A4A4A", "#777777", "#111111"], bloom: ["#111111", "#4A4A4A", "#777777"], leaf: "#777777", seat: "#777777", mono: true };
+export const PRINT = { ground: "#FFFFFF", ink: "#000000", accent: "#000000", dark: "#111111", quiet: "#FFFFFF", line: "#333333", pale: HATCH, wear: ["#111111", "#4A4A4A", "#777777", "#111111"], bloom: ["#111111", "#4A4A4A", "#777777"], leaf: "#777777", seat: "#777777", mono: true };
 const print = new Map();
 const printed = (scene) => { if (!print.has(scene)) print.set(scene, { ...PRINT, outfit: scene.outfit }); return print.get(scene); };
 

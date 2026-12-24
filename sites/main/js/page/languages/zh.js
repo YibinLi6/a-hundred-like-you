@@ -30,6 +30,7 @@ const sentences = {
   "Set up the AI guide": "设置AI助手",
   "AI guide: on": "AI助手：已开",
   "Load it again": "重新加载",
+  "If this page looks bare, some of its parts did not come. {1}": "如果本页看起来不完整，说明有些部分没有加载出来。{1}", // not read yet
   "Thinking about a new hip or knee?": "正在考虑换髋关节或膝关节吗？",
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1}，{2}先见见{3}一百个{4}像您这样的人。",
   "Before": "点头之前",
@@ -41,6 +42,7 @@ const sentences = {
   "Write in any language. An AI reads what you type.": "用哪种语言写都行。您写的内容由人工智能（AI）来读。",
   "No AI: the page looks for words it knows. What you type stays here.": "没有AI：本页只能找它认识的词。您写的内容留在这里。",
   "Write it here, or tap My knee or My hip.": "请写在这里，或直接点“我的膝关节”或“我的髋关节”。", // not read yet
+  "Your text is too long for this box, so its end is missing. Please begin with what you want to do again.": "您写的文字太长，结尾没有放进来。请先写您想重新做到的事。", // not read yet
   "Find people like me": "找像我这样的人",
   "Or tap": "或直接点",
   "My knee": "我的膝关节",
@@ -348,8 +350,18 @@ const sentences = {
   "People aged 80 or over managed this less often.": "80岁及以上的人能做到的较少。",
   "The true figure is probably about one point higher. Some people seem to have misread this question.": "真实的数字很可能还要多一人左右。有些人似乎看错了这个问题。",
   "The true figure is probably a few points higher. Some people seem to have described the pain they had before the operation.": "真实的数字很可能还要多几人。有些人说的似乎是手术前的疼痛。",
-  "We don't ask about age, because it changes little here.": "我们不问年龄，因为它在这里影响很小。",
-  "Under 60 it was 10 of 100, and at 80 or over 15 of 100.": "60岁以下，每100人中有10人；80岁及以上，每100人中有15人。",
+
+  // The same at four ages.
+  "What was it at my age?": "和我同龄的人怎么样？", // not read yet
+  "Under 60": "不到60岁", // not read yet
+  "60 to 69": "60至69岁", // not read yet
+  "70 to 79": "70至79岁", // not read yet
+  "80 or over": "80岁及以上", // not read yet
+  "Fewer than {1} people": "不到{1}人", // not read yet
+  "At each age there are fewer than {1} such people. That is too few for a fair figure.": "每个年龄段这样的人都不到{1}人。人数太少，得不出可靠的数字。", // not read yet
+  "These four are counted from NHS England's files, not by the desks.": "这四个数字是直接从NHS England的文件里数出来的，不是由各家医院的网页算出来的。", // not read yet
+  "For {1} of 100 people with {2}, the files don't tell the age.": "{2}的人，每100人中有{1}人的年龄在文件里查不到。", // not read yet
+  "These figures can't be loaded right now. Check your connection.": "现在无法加载这些数字。请检查网络连接。", // not read yet
 
   // The same goals in two or three words, for "Siguiente: dormir".
   "kneeling": "跪下",
@@ -408,6 +420,7 @@ const sentences = {
 
   "Whom to show": "显示谁",
   "People like you": "像您这样的人",
+  "{1}: {2} of 100": "{1}：每100人中有{2}人", // not read yet
   "Like your {1}": "像您{1}这样的人",
   "Everyone": "所有人",
   "What might help?": "什么可能有帮助？",
@@ -482,6 +495,7 @@ const sentences = {
   "{1} people": "{1}人",
   "Not quite you? Tap what's underlined.": "和您的情况不完全一样？请点有下划线的词。",
   "Not quite right? Tap what's underlined.": "不太对？请点有下划线的词。",
+  "{1}, change this": "{1}，更改这一项", // not read yet
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".
   "people": "人",
@@ -672,14 +686,16 @@ const sentences = {
 
   // --- How sure the number is ---------------------------------------------------------------------
 
-  "With many more people the figure would most likely land between {1} and {2}.": "如果统计的人多得多，这个数字很可能在{1}到{2}之间。",
-  "This is about chance only, not about who answered.": "这里只考虑了偶然因素，没有考虑是哪些人回答了问题。",
+  "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。", // not read yet
+  "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "我们用后来的一年检验过这样的范围，每100人中有96人符合。对没有回答的人，它说明不了什么。", // not read yet
+  "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "这个数字每年都下降一点。所有人里，每100人中有{1}人，后来是{2}人，再后来是{3}人。所以在这里，符合这个范围的人比较少：每100人中有{4}人。", // not read yet
   "It is what happened to other people, not a forecast for you.": "这是其他人的情况，不是对您的预测。",
-  "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Those who did badly may have answered less, or more. We can't tell.": "做过手术的人中，大约每四个有一个被统计在内。其他人没有两次都回答，或者他们的回答对不上医院的记录。恢复得不好的人可能回答得较少，也可能较多。我们不知道。",
-  "It is about six months after the operation. Many people go on improving after that.": "这是手术约六个月后的情况。很多人在那之后还会继续好转。",
+  "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.": "做过手术的人中，大约每四个有一个被统计在内。其他人没有两次都回答，或者他们的回答对不上医院的记录。没有人知道他们恢复得怎么样。", // not read yet
+  "People who needed help with the form did worse than others who started out alike. If the missing people had done that much worse, it would be {1} of 100 for everyone, and not {2}.": "填表时需要别人帮忙的人，恢复得比手术前情况相似的人差一些。如果没有统计到的人也差这么多，那么所有人里，每100人中有{1}人，而不是{2}人。", // not read yet
+  "It is about six months after the operation. The records say nothing about later.": "这是手术约六个月后的情况。之后怎样，记录里没有。", // not read yet
   "More about the limits": "这些数字还有哪些局限",
   "People who could do one of these things could often do the others, too. So the figures don't multiply.": "能做到其中一件事的人，往往也能做到别的几件。所以这些数字不能相乘。",
-  "Younger people, people from poorer areas and people who are not white answered less often.": "较年轻的人、来自较贫困地区的人和非白人回答得较少。",
+  "In a study of 2009/10, younger people, people from poorer areas and people who are not white answered less often.": "一项2009/10年度的研究发现，较年轻的人、来自较贫困地区的人和非白人回答得较少。", // not read yet
   "Nobody here was left without surgery, so this can't say what waiting would do.": "这里的人都做了手术，所以看不出如果再等一等会怎么样。",
   "We count operations, so someone with two new knees can be in here twice.": "我们统计的是手术，所以两个膝关节都换过的人，在这里可能出现两次。",
   "We count operations, so someone with two new hips can be in here twice.": "我们统计的是手术，所以两个髋关节都换过的人，在这里可能出现两次。",
@@ -729,6 +745,7 @@ const sentences = {
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "{1}约六个月后，在{3}做手术的每100人中，有{2}人{4}。",
   "Before the operation it was {1} of 100.": "手术前，每100人中有{1}人。",
   "About {1} people answered there.": "那里约有{1}人回答了。",
+  "About {1} people answered there, not only people like you.": "那里大约有{1}人回答，不只是像您这样的人。", // not read yet
   "of 100 there": "那里每100人中的人数",
   "Under 1": "不到1",
   "Over 99": "超过99",
@@ -739,8 +756,9 @@ const sentences = {
   "usual across England": "整个英格兰通常有这么多",
   "{1} would be usual": "通常是{1}",
   "{1} is usual across England": "整个英格兰通常是{1}",
-  "{1} is within what chance does: {2}, and chance alone puts a hospital with this many answers anywhere from {3} to {4}.": "{1}没有超出偶然因素的范围：{2}，而一家有这么多人回答的医院，仅仅因为偶然，就可能在{3}到{4}之间。",
-  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. But with {5} hospitals and more than twenty goals each, it puts some outside.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答的医院，仅仅因为偶然，大多数会在{3}到{4}之间。不过，这里有{5}家医院，每家有二十多个目标，所以总有一些会因为偶然而落在外面。",
+  "{1} is within what chance does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}.": "{1}没有超出偶然因素的范围：{2}，而有这么多人回答的医院，仅仅因为偶然，大多数会在{3}到{4}之间。",
+  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答的医院，仅仅因为偶然，大多数会在{3}到{4}之间。在这{5}家医院里，落在外面的比偶然因素能解释的更多。", // not read yet
+  "These figures can't say why.": "为什么会这样，这些数字说不出来。", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "仅靠偶然很难解释这个差别：{1}，而有这么多人回答的医院，因为偶然，大多数会在{2}到{3}之间。",
   "These figures can't say what does.": "真正的原因是什么，这些数字说不出来。",
   "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.": "这家医院的许多问卷，收集方式似乎和大多数医院不同。在这样的医院里，说自己有这种情况的人比较少。所以差别可能来自问卷。",
@@ -782,6 +800,7 @@ const sentences = {
   "What helps people with pain after {1}?": "{1}后，什么有助于减轻疼痛？",
   "What should people know about pain relief after {1}?": "{1}后，关于止痛应该知道什么？",
   "What helps people with sudden sharp pains after {1}?": "{1}后，什么有助于缓解突然的剧痛？",
+  "Which movements should people avoid after {1}?": "{1}后，应该避免哪些动作？", // not read yet
   "What helps people sleep at night after {1}?": "{1}后，什么有助于晚上睡好？",
   "How do people sleep best in the first weeks after {1}?": "{1}后的头几周，怎样睡最好？",
   "How do people wash and dress in the first weeks after {1}?": "{1}后的头几周，人们怎么洗澡和穿衣？",
@@ -791,25 +810,34 @@ const sentences = {
   "What helps people walk further after {1}?": "{1}后，什么有助于走得更远？",
   "How far should people walk in the first weeks after {1}?": "{1}后的头几周，应该走多远？",
   "What helps people stand up from a chair after {1}?": "{1}后，什么有助于从椅子上站起来？",
+  "How do people get up from a chair in the first weeks after {1}?": "{1}后的头几周，人们怎么从椅子上站起来？", // not read yet
   "What helps people walk without a limp after {1}?": "{1}后，什么有助于走路不跛？",
   "When can people walk without a stick after {1}?": "{1}后，什么时候可以不用拐杖走路？",
   "What helps people get back to their usual work after {1}?": "{1}后，什么有助于重新做平常的工作？",
   "When can people do housework again after {1}?": "{1}后，什么时候可以重新做家务？",
   "What helps people keep their balance after {1}?": "{1}后，什么有助于保持平衡？",
+  "How do people walk safely in the first weeks after {1}?": "{1}后的头几周，怎样走路才安全？", // not read yet
   "When can people carry shopping again after {1}?": "{1}后，什么时候可以重新自己提买的东西？",
   "What helps people do their own shopping after {1}?": "{1}后，什么有助于自己去买东西？",
   "What helps people with stairs after {1}?": "{1}后，什么有助于上下楼梯？",
   "How do people put on socks and shoes after {1}?": "{1}后，人们怎么穿袜子和鞋？",
   "What helps people put on socks and tights after {1}?": "{1}后，什么有助于穿短袜和长袜？",
   "How long does it take to get over {1}?": "{1}后，要多久才能恢复？",
-  "Which warning signs need a call at once after {1}?": "{1}后，出现哪些警告信号要马上打电话？",
+  "What helps people feel better overall after {1}?": "{1}后，什么有助于整体感觉更好？", // not read yet
+  "What helps people be pleased with {1}?": "{1}后，什么有助于对结果满意？", // not read yet
+  "What should people do when {1} is slow to get better?": "{1}后，恢复得慢该怎么办？", // not read yet
+  "What protects people from another operation on {1}?": "{1}后，什么有助于避免再做一次手术？", // not read yet
+  "What helps people stay out of hospital after {1}?": "{1}后，什么有助于不用再住院？", // not read yet
   "How do people look after the wound after {1}?": "{1}后，怎么护理伤口？",
   "What helps with trouble passing water after {1}?": "{1}后，小便困难时什么有帮助？",
   "What should people know about bleeding after {1}?": "{1}后，关于出血应该知道什么？",
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 
-  "From the evidence desk, which reads the research and says whom it was tried on.": "来自我们的医学研究网页。它看各种研究，并说明这些研究是在哪些人身上做的。",
+  "The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.": "我们的医学研究网页看各种研究，并说明这些研究是在哪些人身上做的。它是一个独立的网站，也是我们自己的。", // not read yet
+  "Ask the evidence desk": "去问我们的医学研究网页", // not read yet
+  "Ask the recovery desk": "去问我们的康复网页", // not read yet
+  "Our other websites can't be reached right now.": "现在连接不上我们的其他网站。", // not read yet
   "What follows is in English.": "下面的内容是英文。",
   "Ask the guide, and it tells you what it says.": "可以问助手，它会告诉您里面说了什么。",
   "Tried on:": "在哪些人身上试过：",
@@ -823,14 +851,13 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "我们的医学研究网页还没有找到这方面的好研究。这一点也值得问一问。",
   "The evidence desk can't be reached right now.": "现在连接不上我们的医学研究网页。",
   "The first weeks at home": "回家后的头几周",
-  "From the recovery desk: what official advice in England says. Your hospital's own instructions come first.": "来自我们的康复网页：英格兰的官方建议是这样说的。请以您自己医院的说明为准。",
+  "The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.": "我们的康复网页知道英格兰的官方建议是怎么说的。它是一个独立的网站，也是我们自己的。请以您自己医院的说明为准。", // not read yet
   "before": "手术前",
   "first days": "头几天",
   "weeks 1 to 2": "第1到2周",
   "weeks 2 to 6": "第2到6周",
   "weeks 6 to 12": "第6到12周",
   "later": "以后",
-  "The recovery desk has nothing on this yet.": "我们的康复网页还没有这方面的内容。",
   "The recovery desk can't be reached right now.": "现在连接不上我们的康复网页。",
   "1 card from {1}": "来自{1}的1张卡片",
   "{1} cards from {2}": "来自{2}的{1}张卡片",
@@ -844,8 +871,6 @@ const sentences = {
   "It asks the recovery desk first, and then {1}, a website of another team in this challenge.": "它先问我们的康复网页，再问{1}，那是参加这次比赛的另一个团队的网站。",
   "{1} says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.": "{1}会告诉您，春季最后一次霜冻前后可以播种什么，要多少天才有第一次收获。它是参加这次比赛的另一个团队的网站，不由我们管理，我们也没有检查过。",
   "What came back": "收到的回答",
-  "One of our own websites has answered.": "我们自己的一个网站已经回答。", // not read yet
-  "Two of our own websites have answered.": "我们自己的两个网站已经回答。", // not read yet
   "Another website has answered.": "另一个网站已经回答。", // not read yet
   "Two other websites have answered.": "另外两个网站已经回答。", // not read yet
   "{1} other websites have answered.": "另外{1}个网站已经回答。", // not read yet
@@ -860,20 +885,24 @@ const sentences = {
   "After a new knee: signs that need a call at once": "换膝关节后：需要马上打电话的信号",
   "After a new hip: signs that need a call at once": "换髋关节后：需要马上打电话的信号",
   "Call {1} or go to A&E if": "如果出现下面的情况，请拨打{1}或去急诊（A&E）",
-  "it is suddenly hard to breathe, or you are breathing very fast": "突然呼吸困难，或呼吸非常快",
+  "it gets hard to breathe, or you are breathing very fast": "呼吸变得困难，或呼吸非常快", // not read yet
+  "your leg hurts or swells and you feel short of breath": "腿痛或腿肿，并且觉得气短", // not read yet
+  "your hip or leg hurts or swells and you feel short of breath": "髋部或腿疼痛、肿胀，并且觉得气短", // not read yet
   "your chest or upper back hurts": "胸口或上背部疼痛",
   "your heart is beating very fast, or you have passed out": "心跳非常快，或晕倒过",
-  "your new hip suddenly hurts very badly, with or without a fall, and you can't move it or stand on it": "新换的髋关节突然剧烈疼痛（不管有没有摔倒），而且动不了，或那条腿撑不住身体",
+  "you have a very high or very low temperature, or can't stop shivering": "体温非常高或非常低，或止不住地发抖", // not read yet
+  "your new hip suddenly hurts very badly, with or without a fall": "新换的髋关节突然剧烈疼痛（不管有没有摔倒）", // not read yet
   "your leg suddenly looks shorter, or turned in or out": "腿突然看起来变短了，或向内、向外歪了",
-  "you can no longer walk or put weight on the leg, even without a fall": "不能走路了，或那条腿撑不住身体，即使没有摔倒过",
+  "you can't move the hip, or can no longer walk or put weight on the leg, even without a fall": "髋关节动不了，或不能走路了，或那条腿撑不住身体，即使没有摔倒过", // not read yet
   "you have very bad hip pain after a fall or an injury": "摔倒或受伤后，髋关节剧烈疼痛",
   "your hip or leg tingles or has lost feeling after a fall or an injury": "摔倒或受伤后，髋部或腿发麻，或失去知觉",
+  "your leg looks bent or twisted after a fall or an injury": "摔倒或受伤后，腿看起来弯了或扭歪了", // not read yet
   "you are confused or not making sense, or your speech is slurred": "神志不清、说话没有条理，或口齿不清",
   "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)": "皮肤发青发紫、苍白或出现斑块（肤色较深的人，请看手掌或脚底）",
   "you have a rash that does not fade when you press it": "身上有皮疹，按压时不褪色",
   "you feel unwell and think that something is seriously wrong": "感觉很不舒服，并觉得出了严重的问题",
-  "It could be a blood clot in the lungs, or an infection that has spread. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "这可能是肺部有血栓，或感染已经扩散。不要自己开车。请别人送您去，或打999叫救护车。带上您的药。",
-  "It could be a blood clot in the lungs or an infection that has spread. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "这可能是肺部有血栓，或感染已经扩散。也可能是骨折，或新换的髋关节脱位了。不要自己开车。请别人送您去，或打999叫救护车。如果那条腿撑不住身体，请拨打999。带上您的药。",
+  "It could be a blood clot in the lungs, a broken bone, or an infection that has spread. Older people can have such an infection without a fever. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "这可能是肺部有血栓、骨折，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。不要自己开车。请别人送您去，或打999叫救护车。带上您的药。", // not read yet
+  "It could be a blood clot in the lungs or an infection that has spread. Older people can have such an infection without a fever. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "这可能是肺部有血栓，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。也可能是骨折，或新换的髋关节脱位了。不要自己开车。请别人送您去，或打999叫救护车。如果那条腿撑不住身体，请拨打999。带上您的药。", // not read yet
   "Call {1} if": "如果出现下面的情况，请拨打{1}",
   "you have fallen and can't get up": "您摔倒了，起不来",
   "you have fallen and may have hurt your head, neck, back or hip": "您摔倒了，可能伤到了头、颈、背或髋部",
@@ -882,11 +911,10 @@ const sentences = {
   "your leg throbs or cramps": "腿一跳一跳地痛，或抽筋",
   "your hip or leg throbs or cramps": "髋部或腿一跳一跳地痛，或抽筋",
   "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": "一条腿（常常是小腿肚）比之前更肿、摸起来发热，或变红、变青、颜色变深（肤色较深时不容易看出来）",
-  "you have a high temperature, or you feel hot, cold or shivery": "发烧，或觉得发热、发冷、打寒战",
+  "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "发烧，或觉得发热、发冷、打寒战，但没有感到病得很重", // not read yet
   "the wound leaks or has pus coming out": "伤口渗液或流脓",
   "redness, soreness, swelling or pain in the knee gets worse or does not get better": "膝关节发红、酸痛、肿胀或疼痛，越来越重或没有好转",
   "redness, soreness, swelling or pain in the hip or leg gets worse or does not get better": "髋部或腿发红、酸痛、肿胀或疼痛，越来越重或没有好转",
-  "very bad hip pain starts suddenly, but you can still stand and walk": "髋关节突然剧烈疼痛，但还能站、能走",
   "your hip is swollen and hot, or the skin around it changes colour": "髋部又肿又热，或周围的皮肤变了颜色",
   "you are coughing up blood": "咳血",
   "It could be an infection or a blood clot. You can also use 111 online.": "这可能是感染或血栓。您也可以使用网上的111服务。",
@@ -894,7 +922,7 @@ const sentences = {
   "you can't move the knee or put any weight on it": "膝关节动不了，或完全撑不住身体",
   "the knee is very painful, badly swollen or has changed shape": "膝关节非常痛、肿得厉害或变了形",
   "you have had a fall and are hurt or feel unwell": "您摔倒后受了伤，或感觉不舒服",
-  "you have hit your head and take blood thinners": "您撞到了头，并且正在用抗凝血药（防血栓的药）",
+  "you have knocked your head without falling, and you take blood thinners": "您没有摔倒，但撞到了头，并且正在用抗凝血药（防血栓的药）", // not read yet
   "you are not sure whether to call 999": "您不确定该不该拨打999",
   "They can tell you where to get help.": "他们会告诉您可以去哪里求助。",
   "They can tell you where to get help. Call 111 too if you are not sure whether to call 999.": "他们会告诉您可以去哪里求助。如果您不确定该不该拨打999，也请拨打111。",
@@ -941,7 +969,7 @@ const sentences = {
   "Made with A Hundred Like You, {1}.": "用A Hundred Like You制作，{1}。",
 
   "Take this with you.": "请带上这张问题单。",
-  "It is only on this screen. Nobody else has it, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "它只在这个屏幕上。别人没有，本页也不会把它发到任何地方。如果别人也用这部手机或电脑，用完后请点“重新开始”。",
+  "It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "它只在这个屏幕上，本页不会把它发到任何地方。如果别人也用这部手机或电脑，用完后请点“重新开始”。",
   "Print": "打印",
   "Send or save it": "发送或保存",
   "Copy the words": "复制文字",
@@ -955,6 +983,10 @@ const sentences = {
   "The numbers are here now.": "数字出来了。",
   "One moment. The desks are still counting.": "请稍等。各个网页还在统计。",
   "Some numbers are missing, because the desks can't be reached right now.": "缺少一些数字，因为现在连接不上我们的网页。",
+  "{1} may know more to ask.": "{1}也许还知道可以问什么。", // not read yet
+  "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
+  "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。", // not read yet
+  "They are ours too. The questions they send come onto this page.": "它们也是我们自己的。它们发来的问题会加到这张单子上。", // not read yet
 
   // The questions that go with our cards. "Yo" and "mi madre" have to fit into each of them, so they say
   // neither: "¿podría ...?", "¿se puede ...?".
@@ -991,7 +1023,7 @@ const sentences = {
   "What must I be able to do before I go home, and whom do I call if something worries me?": "回家之前，我必须能做到什么？如果有什么事让我担心，该给谁打电话？",
   "How should I get in and out of a car, and how soon could I take a bus?": "我应该怎样上下汽车？多久以后可以坐公交车？",
   "My stairs at home are like this. How should I go up and down them at first?": "我家的楼梯是这样的。刚开始我应该怎么上下楼？",
-  "Which painkillers will I get, how long do I take them, and what if they make me feel ill?": "我会拿到哪些止痛药？要吃多久？如果吃了不舒服怎么办？",
+  "Which painkillers will I get, which of my own may I still take, and what if they make me feel ill?": "我会拿到哪些止痛药？家里原有的止痛药，哪些还可以吃？如果吃了不舒服怎么办？", // not read yet
   "Who will check my wound and take out the stitches, and when?": "谁来检查我的伤口、给我拆线？什么时候？",
   "How will you protect me from blood clots, for how long, and when should I call?": "怎样帮我预防血栓？要预防多久？什么情况下我应该打电话？",
   "When may I shower, and how do I get socks and shoes on without bending too far?": "我什么时候可以淋浴？怎样穿袜子和鞋，才不会弯腰太多？",
@@ -1011,7 +1043,7 @@ const sentences = {
   "Which sports may I go back to, and when? Which should I leave out?": "我可以重新做哪些运动？什么时候可以开始？哪些最好不要做？", // not read yet
   "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "皮肤发麻、关节发热或有响声，多长时间内算正常？什么时候我应该给您打电话？", // not read yet
   "How long will the operation take, and can I be asleep or drowsy for it?": "手术要做多久？手术时我可以睡着，或者半睡半醒吗？", // not read yet
-  "When must I stop eating and drinking, and which of my medicines may I take that day?": "我从什么时候起不能再吃东西、喝水？平时吃的药，哪些当天可以吃？", // not read yet
+  "When must I stop eating and drinking, which medicines must I stop before, and which may I take that day?": "我从什么时候起不能再吃东西、喝水？哪些药要提前几天停？当天可以吃哪些药？", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
@@ -1046,6 +1078,7 @@ const sentences = {
   "{1} says:": "{1}说：",
   "See the card": "看这张卡片",
   "See the {1} cards": "看这{1}张卡片",
+  "See what came back": "看收到的回答", // not read yet
   "{1}, at {2}": "{1}，{2}",
 
   // What it crosses out, and why: "Tachado: un número sin fuente y un plazo sin fuente."
@@ -1071,12 +1104,14 @@ const sentences = {
   // --- Before something goes to another website ---------------------------------------------------
 
   "Shall I ask {1}?": "要我去问{1}吗？",
-  "The buttons for this are at the end of the page.": "相关的按钮在页面最下面。",
+  "It is a website of its own, and ours too.": "它是一个独立的网站，也是我们自己的。", // not read yet
+  "They are ours too.": "它们也是我们自己的。", // not read yet
+  "To say yes or no, use the link “{1}” at the top of the page.": "要说“是”或“否”，请用页面顶部的链接“{1}”。", // not read yet
+  "Hear the words and say yes or no.": "听一听原话，再说“是”或“否”。", // not read yet
   "What exactly?": "具体问什么？",
   "Ask": "去问",
   "Ask both": "两个都问",
   "{1}:": "{1}：",
-  "two of our own websites": "我们自己的两个网站",
   "two other websites": "另外两个网站",
   "another website": "另一个网站", // not read yet
   "our own website about what research has found": "我们自己的网站，讲医学研究发现了什么",
@@ -1224,7 +1259,7 @@ const sentences = {
   "The AI took too long. Try again, or choose a faster model in the AI settings.": "AI用的时间太长。请再试一次，或在“AI设置”里选一个更快的模型。",
   "The AI got stuck on this one. Please ask again in other words.": "AI这次卡住了。请换个说法再问一次。",
   "The AI gave no answer. Please try again.": "AI没有给出回答。请再试一次。",
-  "The page could not load all of its own files. Please reload it.": "本页没能加载自己的全部文件。请重新加载。",
+  "The page could not load all of its own files. Check your connection and try again.": "本页没能加载自己的全部文件。请检查网络连接，然后再试一次。", // not read yet
   "Something went wrong with the AI. Please try again. Everything also works by tapping.": "AI出了点问题。请再试一次。只靠点选，所有功能也都能用。",
   "Our free AI can't be reached just now. You can go on by tapping, or add your own key.": "现在连接不上我们的免费AI。您可以用点选的方式继续，或填写自己的密钥。",
   "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.": "我们今天的免费AI额度用完了。您可以用点选的方式继续，或填写自己的密钥。",
@@ -1233,7 +1268,9 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "我们的免费AI这次没有给出回答。请再试一次，或用点选的方式继续。",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "我们的免费AI现在不能用。您可以用点选的方式继续，或填写自己的密钥。",
   "The site did not answer.": "那个网站没有回答。",
+  "The site wanted more of the AI than a question is worth.": "那个网站想用的AI超出了一个问题应有的分量。", // not read yet
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
+  "The page was loaded again before an answer came.": "还没有收到回答，页面就重新加载了。", // not read yet
 
   // --- For whom somebody asks: "su madre" ---------------------------------------------------------
 
@@ -1269,6 +1306,109 @@ const sentences = {
   "father-in-law": "家人",
   "sister-in-law": "家人",
   "brother-in-law": "家人",
+
+  // --- The page for the fridge -------------------------------------------------------------------
+
+  "live alone": "一个人住", // not read yet
+  "look after somebody": "要照顾别人", // not read yet
+  "have to use stairs": "要走楼梯", // not read yet
+  "have help at home": "家里有人帮忙", // not read yet
+  "have to drive": "需要开车", // not read yet
+  "have to go back to work": "要回去上班", // not read yet
+  "to kneel": "跪下", // not read yet
+  "to have less pain": "少疼一些", // not read yet
+  "to have no sudden pain": "不再突然疼", // not read yet
+  "to sleep at night": "夜里睡好觉", // not read yet
+  "to wash and dry themselves": "自己洗澡、擦干身体", // not read yet
+  "to get in and out of a car": "上下汽车", // not read yet
+  "to walk further": "走得更远", // not read yet
+  "to stand up from a chair": "从椅子上站起来", // not read yet
+  "to walk without a limp": "走路不跛", // not read yet
+  "to do their usual work": "做平常的活儿", // not read yet
+  "to trust the knee": "信得过膝关节", // not read yet
+  "to do the shopping": "出门买东西", // not read yet
+  "to use the stairs": "上下楼梯", // not read yet
+  "to put on socks": "穿袜子", // not read yet
+  "What should somebody do before and after {1}, month by month?": "{1}之前和之后，每个月应该做什么？", // not read yet
+  "They {1}.": "这个人的情况：{1}。", // not read yet
+  "They want {1}.": "这个人想要：{1}。", // not read yet
+  "beans": "豆角", // not read yet
+  "sunflowers": "向日葵", // not read yet
+  "basil": "罗勒", // not read yet
+  "courgettes": "西葫芦", // not read yet
+  "cucumbers": "黄瓜", // not read yet
+  "pumpkins": "南瓜", // not read yet
+  "sweetcorn": "甜玉米", // not read yet
+  "After the last frost, sow {1}.": "最后一次霜冻之后，播种{1}。", // not read yet
+  "In May or June, sow {1}.": "5月或6月，播种{1}。", // not read yet
+  "Ask one website": "问一个网站", // not read yet
+  "Ask two websites": "问两个网站", // not read yet
+  "Ask three websites": "问三个网站", // not read yet
+  "The hospital desks are still counting.": "各家医院的网页还在统计。", // not read yet
+  "One website is on it.": "一个网站正在准备回答。", // not read yet
+  "Two websites are on it.": "两个网站正在准备回答。", // not read yet
+  "Three websites are on it.": "三个网站正在准备回答。", // not read yet
+  "For the fridge": "贴在冰箱上", // not read yet
+  "For my fridge": "贴在我的冰箱上", // not read yet
+  "Which month?": "哪个月？", // not read yet
+  "I don't know yet": "还不知道", // not read yet
+  "the desks of the hospitals": "各家医院的网页", // not read yet
+  "{1} is writing.": "{1}正在填写。", // not read yet
+  "{1} hospital desks are writing.": "{1}家医院的网页正在填写。", // not read yet
+  "It is another team's website.": "它是另一个团队的网站。", // not read yet
+  "What to do before and after, month by month.": "手术前后，每个月该做什么。", // not read yet
+  "What to do before and after, month by month. Which joint is it?": "手术前后，每个月该做什么。是哪个关节？", // not read yet
+  "Only this goes to them:": "发给它们的只有这些：", // not read yet
+  "{1} only gets asked for its list of plants. It is another team's website.": "只向{1}要它的植物清单。它是另一个团队的网站。", // not read yet
+  "Nobody answered. Ask again, or print the page and write on it yourself.": "没有收到任何回答。可以再问一次，也可以把这一页打印出来自己写。", // not read yet
+  "No answer came from {1}. The page is good without it.": "没有收到回答：{1}。没有它，这一页也能用。", // not read yet
+  "Ask again": "再问一次", // not read yet
+  "Before it": "手术前", // not read yet
+  "before it": "手术前", // not read yet
+  "At first": "刚开始", // not read yet
+  "2 weeks": "2周", // not read yet
+  "first 2 weeks": "前2周", // not read yet
+  "Weeks 2 to 6": "第2到6周", // not read yet
+  "weeks 2 to 6": "第2到6周", // not read yet
+  "Weeks 6 to 12": "第6到12周", // not read yet
+  "weeks 6 to 12": "第6到12周", // not read yet
+  "3 months": "3个月", // not read yet
+  "after 3 months": "3个月后", // not read yet
+  "6 months": "6个月", // not read yet
+  "after 6 months": "6个月后", // not read yet
+  "after {1} months": "{1}个月后", // not read yet
+  "Now": "现在", // not read yet
+  "A new knee": "换膝关节", // not read yet
+  "A new hip": "换髋关节", // not read yet
+  "A new knee in {1}": "{1}换膝关节", // not read yet
+  "A new hip in {1}": "{1}换髋关节", // not read yet
+  "Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来，或觉得出了严重的问题", // not read yet
+  "Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait": "腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧、膝关节突然发软，或其他不能等的情况", // not read yet
+  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来、髋关节突然剧痛、那条腿撑不住身体，或腿看起来变短、歪了", // not read yet
+  "Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "髋部或腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧，或其他不能等的情况", // not read yet
+  "Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧，或其他不能等的情况", // not read yet
+  "Recovery desk": "康复网页", // not read yet
+  "Evidence desk": "医学研究网页", // not read yet
+  "another team's website": "另一个团队的网站", // not read yet
+  "our recovery desk": "我们的康复网页", // not read yet
+  "our evidence desk": "我们的医学研究网页", // not read yet
+  "One website filled it in.": "由一个网站填写。", // not read yet
+  "Two websites filled it in.": "由两个网站填写。", // not read yet
+  "Three websites filled it in.": "由三个网站填写。", // not read yet
+  "{1} hospital desks filled it in.": "由{1}家医院的网页填写。", // not read yet
+  "One website and {1} hospital desks filled it in.": "由一个网站和{1}家医院的网页填写。", // not read yet
+  "Two websites and {1} hospital desks filled it in.": "由两个网站和{1}家医院的网页填写。", // not read yet
+  "Three websites and {1} hospital desks filled it in.": "由三个网站和{1}家医院的网页填写。", // not read yet
+  "{1} is another team's.": "{1}是另一个团队的。", // not read yet
+  "Desks of {1} hospitals": "{1}家医院", // not read yet
+  "the desks of {1} hospitals": "{1}家医院的网页", // not read yet
+  "This page was filled in by {1}.": "填写这一页的有：{1}。", // not read yet
+  "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。", // not read yet
+  "Your hospital's own advice comes first.": "请以您自己医院的建议为准。", // not read yet
+  "Made on {1} at {2}.": "{1}制作，网址{2}。", // not read yet
+  "And one for the fridge.": "冰箱上也贴一张。", // not read yet
+  "This page did not load.": "这一页没有加载出来。", // not read yet
+  "One for the fridge, too": "也做一张贴在冰箱上", // not read yet
 
   // --- What has no words in it, but other signs in Chinese ----------------------------------------
 

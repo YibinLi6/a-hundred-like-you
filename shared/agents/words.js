@@ -5,6 +5,7 @@
 
 import { desksFor, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor, pointsBack } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
+import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
 import { languageOf, languagesOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
@@ -118,19 +119,6 @@ const NEVER_ASKED = [
   { find: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|shoes?|laces|dressed|toenails?|calcetin\w*|zapat\w*|cordones|vestir(?:me|se)|pantalon\w*)\b|[袜襪]子|穿[鞋衣]|鞋[带帶]|[裤褲]子|[剪修][^ ]?[趾指]甲/, joint: "knee", closest: ["wash"] },
 ];
 
-// The words for the two joints: in folded text, and as written for scripts that lose their
-// vowel signs when folded.
-const JOINTS = {
-  knee: {
-    folded: /\bknees?\b|\bkneecaps?\b|\btkr\b|\brodillas?\b|\bgenoux?\b|\bknie[ns]?\b|\bknie(?:gelenk|prothes|operation|schmerz|ersatz|op\b|tep\b)|\bginocchi[oa]?\b|\bjoelhos?\b|\bkolan\w*|\bgenunchi\w*|\bdiz(?:im\w*|ler\w*|i|e|de|den)?\b/,
-    written: /колен|колін|膝|무릎|घुटन[ाेो]|ਗੋਡ[ਾੇਿ]|হাঁটু|ઘૂંટણ|ઢીંચણ|முழங்கால|گھٹن[اےو]|ركب[ةتن]|زانو|γόνατ|γονάτ/u,
-  },
-  hip: {
-    folded: /\bhips?\b(?! hop)|\bthr\b|\bcaderas?\b|\bhanches?\b|\bhuft\w*|\b(?:l|un|all|dell|nell|sull)?ancas?\b|\bquadril\b|\bbiodr\w*|\bsold(?:ul|ului|uri)\b|\bheup(?:en)?\b|\bkalca\w*/,
-    written: /бедр|тазобедр|стегн|[髋髖]|股関節|고관절|कूल्ह|ਚੂਲ[ਾੇ]|নিতম্ব|થાપ[ાો]|இடுப்பு|کولہ|ورك|لگن|[șş]old|ισχί/iu,
-  },
-};
-
 // Whether to have it, and whether it is worth it, are not goals. The guide answers those.
 const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b(?! and\b| with (?!(?:it|this|that|surgery|(?:an?|the|my|her|his) (?:new )?(?:knee|hip|operation|op|surgery|replacement))\b))|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:necesito|tengo que|hace falta) (?:que me )?oper\w*|\bnecesito (?:la|esta|una) (?:operacion|protesis|(?:rodilla|cadera) nueva)\b|\bdemasiado (?:mayor|viej[oa]|joven|pronto|tarde)\b|\besper(?:ar|o) (?:otro|un|unos|mas)\b|\b(?:vale|merece) la pena\b|\bh(?:ago|acer|acerle) caso\b|\b(?:imprescindible|necesario|obligatorio) (?:que me )?oper\w*|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|[应應][该該]|(?:[该該]不[该該]|要不要|需不需要|需要|用不用|有必要|是不是[该該要]|一定要|必[须須]|非[要得])[做动動开開换換]|[做换換]不[做换換]|非[做换換]不可|(?:胖|超重|[岁歲][数數]大|年[纪紀]大).{0,6}(?:可以|能)[^ ]{0,2}[做动動换換开開]|[听聽](?:医生|醫生|大夫|他|她)的|岁.{0,6}(?:太早|太年[轻輕]|太晚|太老)|[现現]在[做换換].{0,8}(?:[还還]是|再[做换換])|[做换換][还還]是不|再等(?:[一几幾半些]|等)/;
 
@@ -165,10 +153,6 @@ const ABOUT_THE_PERSON = /\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:docto
 
 const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
 const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:pasa|pasaria) si|et si|que se passe|e se|cosa succede|was (?:ist|passiert)|und wenn|a (?:co )?jesli|co (?:jesli|sie stanie)|si daca|ce se intampla|dar daca|ya)\b|[如]果|会怎|會怎/;
-// "It's my left hip." "Sorry, I meant my hip, not my knee."
-const AROUND_A_JOINT = /^(?:its?|is|s|my|the|our|her|his|mums?|moms?|dads?|left|right|both|other|one|old|bad|new|knees?|hips?|please|no|not|sorry|actually|i|mean|meant|about)$/;
-const NOT_THE_JOINT = /\bnot (?:(?:my|the|her|his) )?(?:(?:left|right|new) )?(?:knee|hip)s?\b/g;
-const SHORT_IN_SIGNS = 6;
 
 /** What a text tells: the sentences that ask nothing, and what a question says before it asks: "I live alone, can I manage?" */
 export const toldIn = (text) => sentencesIn(text).flatMap((sentence) => (asksOpenly(sentence)
@@ -202,14 +186,7 @@ export class Words {
 
   /** The joint a text is about, in any language we know the word in, or null. */
   jointIn(text) {
-    const folded = fold(text).text.replace(NOT_THE_JOINT, " ");
-    const written = String(text).normalize("NFC");
-    const [knee, hip] = [JOINTS.knee, JOINTS.hip].map((words) => words.folded.test(folded) || words.written.test(written));
-    if (knee && hip) {
-      const operated = /(?:new|replace\w*|replacement of the|operat\w* on (?:my|the|her|his)) (?:left |right )?(knee|hip)|(knee|hip) (?:replac|operat|surg)/.exec(folded);
-      return operated ? operated[1] || operated[2] : null;
-    }
-    return knee ? "knee" : hip ? "hip" : null;
+    return jointIn(text);
   }
 
   /**
@@ -329,11 +306,14 @@ export class Words {
     return sentencesIn(text).filter(isQuestion).length < 2;
   }
 
-  /** Whether a text names a joint and says nothing else: "it's my left knee". */
+  /** A text without its sentences about the other joint: "My hip hurts, too." */
+  withoutTheOther(text, joint) {
+    return sentencesIn(text).filter((sentence) => [joint, null].includes(jointIn(sentence))).join(" ");
+  }
+
+  /** Whether a text says which joint it is and nothing else: "it's my left knee". */
   isOnlyTheJoint(text) {
-    const words = fold(text).text.split(" ").filter(Boolean);
-    const isShort = HAN.test(text) ? text.length <= SHORT_IN_SIGNS : words.length <= 3 || words.every((word) => AROUND_A_JOINT.test(word));
-    return isShort && this.jointIn(text) !== null && !this.asksFor(text).length && ["knee", "hip"].every((joint) => {
+    return jointIn(text) !== null && namesOnlyAJoint(text) && !isQuestion(text) && !this.asksFor(text).length && ["knee", "hip"].every((joint) => {
       const { goals, unasked } = this.match(text, joint);
       return !goals.length && !unasked.length;
     });
@@ -413,9 +393,11 @@ export class Words {
     return requestsIn(text).some((request) => (isOne("doctor", request) && (isOne("ill", request) || !isOnTheirOwn(isJust("doctor", request, this.#codes) ? text : request))) || (isOne("food", request) && this.#isOnlyAboutFood(request)));
   }
 
+  // "When must I stop eating before the operation?" is for the recovery desk, but not "Can I drink wine before it?",
+  // nor what goes with an illness.
   #isOnlyAboutFood(request) {
     const { asked, unasked } = this.readRequest(request);
-    return !asked.length && !unasked.length && topicsIn(request).every((topic) => EATING_AND.has(topic));
+    return !asked.length && !unasked.length && (hasNoCard(request) || isAsked("ill", request, this.#codes) || topicsIn(request).every((topic) => EATING_AND.has(topic)));
   }
 
   /** True for a question about dying, or about a danger of the anaesthetic. */

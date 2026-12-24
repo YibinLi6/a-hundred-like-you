@@ -6,6 +6,7 @@ import { joined } from "../agents/caption.js";
 import { fold } from "../agents/quotes.js";
 import { desksOn, topicsIn, TROUBLES } from "../agents/topics.js";
 import { readReference, referencesIn } from "../guard/references.js";
+import { fridgeAnswer } from "./fridge-asks.js";
 import { placeNamed, questionForHospital } from "./hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "./sentences.js";
 
@@ -211,6 +212,8 @@ export function knownAnswer(visit, { named, askedAt, whichAi }) {
   const words = latestWords(visit);
   const asks = (kind) => finder.asks(kind, words);
   const say = { ...sentencesIn(finder.language), whichAi };
+  const fridge = fridgeAnswer(words);
+  if (fridge && !(visit.goals.length ? wishesMore(visit, words) : findsGoals(visit))) return fridge;
   if (startsWithGoals(visit)) return null;
   const [wanted, ...others] = plainlyWanted(visit, words);
   if (!wanted && byTopic(visit, words).length) return null;
@@ -247,7 +250,11 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   if (isOnly("hello") || isOnly("next")) return hasGoals ? say.whatNext : say.whatThisIs;
   if (isOnly("help")) return say.nothingHeard;
   if (isOnly("lost")) return joined(hasGoals ? [say.choice, say.whatNext] : [say.notOurs, say.whatAgain]);
-  if (finder.isOnlyTheJoint(words)) return hasGoals ? say.whatNext : say.whatAgain;
+  if (finder.isOnlyTheJoint(words)) {
+    const lost = visit.onlyElsewhere; // kneeling, for somebody who gets a new hip after all
+    if (lost.length) return joined([say.notWith(joint, lost), say.whatElse]);
+    return hasGoals ? say.whatNext : say.whatAgain;
+  }
   if (finder.isJust("wrong", words)) return sayRisks(visit, say);
   if (asks("ranking") || (asks("worse") && visit.partners?.countPlaces?.(words) > 1)) return say.noRanking;
   if (asks("desks")) return say.aboutDesks;
@@ -266,7 +273,8 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   const isAboutACard = finder.isJust("works", words) && visit.cards.some(({ ref }) => named.includes(ref));
   if (!isWorse && (!asks("works") || isAboutACard)) return null;
   const ids = overallOf(joint), numbers = visit.numbers();
-  return ids.every((id) => `everyone:${id}` in numbers) ? say.worksFor(ids.map((id) => questions.get(id)), visit.leftOutOf(ids)) : say.noneReadable;
+  if (!ids.every((id) => `everyone:${id}` in numbers)) return say.noneReadable;
+  return say[isWorse ? "worseAfter" : "worksFor"](ids.map((id) => questions.get(id)), visit.leftOutOf(ids));
 }
 
 const sayNeverAsked = ({ questions }, { name, closest }, say) => joined([say.whatWasHeard([], [name]), say.closestTo(questions.get(closest))]);
@@ -290,10 +298,13 @@ function aboutTheFigure(visit, { words, named, say, asks }) {
   if (topic) return sayNeverAsked(visit, topic, say);
   const question = figureMeant(visit, words, named);
   if (!question) return alike ? say.whereFrom : null;
-  if (alike) return say.alike(question);
+  if (alike && !compare) return say.alike(question); // "What does everyone say, not only people like me?"
   if (behind) return say.behind(question);
-  if (compare) return say.comparisonOf(question);
-  if (!meaning && !isTheFigure) return null;
+  const isAboutThem = !visit.toAsk(question.id).length; // before their own answers nobody is like them
+  if (compare && isAboutThem) return say.comparisonOf(question);
+  // "How did everyone get on with kneeling?" With both figures nobody hears the wrong one.
+  if (isTheFigure && isAboutThem) return joined([say.comparisonOf(question), say.notAForecast]);
+  if (!compare && !meaning && !isTheFigure) return null;
   const onlyEveryone = named.includes(`everyone:${question.id}`) && !named.includes(`count:${question.id}`);
   return joined([say.figureOf(question, onlyEveryone ? "everyone" : visit.shown(question.id).asked), say.notAForecast]);
 }

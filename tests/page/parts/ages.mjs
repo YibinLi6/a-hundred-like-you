@@ -1,0 +1,80 @@
+// "What was it at my age?", a small part of "How sure is this?".
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { inRoot, readJson } from "../../../tools/files.mjs";
+import { openPage, textOf } from "../helpers/window.mjs";
+import { visitWith } from "../helpers/visits.mjs";
+import { remember } from "./languages.mjs";
+import { answered } from "./walk.mjs";
+
+const at = (kept, question = "knee-kneel") => ({ kept, place: { scene: "answer", question } });
+const EXAMPLE = at(visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }));
+const NAMES = ["Under 60", "60 to 69", "70 to 79", "80 or over"];
+
+/** What the part should say about a group, from the count that shares no code with ours. */
+const { "every group at each age": counted } = await readJson(inRoot("research", "recount", "results", "age.json"));
+const linesFor = (question, group) => counted[question][group].map((age, i) => (age ? `${NAMES[i]} ${Math.round((100 * age[1]) / age[0])} of 100 ${age[0].toLocaleString("en-GB")} people` : `${NAMES[i]} Fewer than 100 people`));
+
+const lines = (page) => page.locator("#ages .ages > div").allInnerTexts().then((all) => all.map((text) => text.replace(/\s+/g, " ").trim()));
+const comeNear = (page) => page.locator("#ages").scrollIntoViewIfNeeded();
+const told = (page, sign = "NHS England") => page.locator("#ages > p", { hasText: sign }).waitFor();
+
+export function agesPart(world) {
+  test("the group on stage stands there at four ages, only for whoever comes near, and changes with the stage", async (t) => {
+    let asked = 0;
+    const page = await openPage(t, world.sites, { ...EXAMPLE, before: async (page) => page.on("request", (request) => { asked += request.url().endsWith("/ages.json"); }) });
+    await answered(page);
+    assert.equal(asked, 0, "nobody has come near yet");
+    await comeNear(page);
+    await told(page);
+    assert.deepEqual(await lines(page), linesFor("knee-kneel", "0 yes woman"));
+    assert.equal(await textOf(page, "#ages h3"), "What was it at my age?");
+    assert.equal(await textOf(page, "#ages > p"), "These four are counted from NHS England's files, not by the desks. For 12 of 100 people with a new knee, the files don't tell the age.");
+    await page.locator("#limits .groups button").last().click(); // everyone
+    const everyone = linesFor("knee-kneel", "any any any");
+    await page.waitForFunction((first) => document.querySelector("#ages .ages > div").innerText.replace(/\s+/g, " ").trim() === first, everyone[0]);
+    assert.deepEqual(await lines(page), everyone);
+    assert.equal(asked, 1, "one file for all of it");
+  });
+
+  test("an age with fewer than 100 people says so, and gives no figure", async (t) => {
+    const page = await openPage(t, world.sites, at(visitWith(["knee-kneel"], { start: 3, taps: { sex: "woman", disability: "no" } })));
+    await answered(page);
+    await comeNear(page);
+    await told(page);
+    const few = linesFor("knee-kneel", "3 no woman");
+    assert.equal(few.filter((line) => line.endsWith("Fewer than 100 people")).length, 2);
+    assert.deepEqual(await lines(page), few);
+  });
+
+  for (const [code, width] of [["en", 360], ["en", 1024], ["en", 1440], ["es", 360], ["es", 1440], ["zh", 360], ["zh", 1440]]) {
+    test(`${code}, ${width} pixels wide: the four look alike, and neither an age nor its figure breaks in two`, async (t) => {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height: 800, before: (page) => remember(page, code) });
+      await answered(page);
+      await comeNear(page);
+      await told(page);
+      // As many lines as its text has: the large number stands on the line of the small words beside it.
+      const broken = await page.locator("#ages :is(dt, dd)").evaluateAll((all) => all.filter((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const boxes = [...range.getClientRects()].filter(({ width }) => width > 0);
+        return Math.max(...boxes.map(({ top }) => top)) >= Math.min(...boxes.map(({ bottom }) => bottom));
+      }).map((node) => node.innerText));
+      assert.deepEqual(broken, []);
+      assert.equal(new Set(await page.locator("#ages .ages > div").evaluateAll((all) => all.map((node) => Math.round(node.getBoundingClientRect().height)))).size, 1);
+    });
+  }
+
+  test("when the file doesn't come, the part says so, and one tap asks again", async (t) => {
+    const page = await openPage(t, world.sites, { ...EXAMPLE, expected: /Failed to load resource/, before: (page) => page.route("**/ages.json", (route) => route.abort()) });
+    await answered(page);
+    await comeNear(page);
+    await told(page, "These figures can't be loaded right now. Check your connection.");
+    assert.equal(await page.locator("#ages .ages").isVisible(), false);
+    await page.unroute("**/ages.json");
+    await page.locator("#ages").getByRole("button", { name: "Try again" }).click();
+    await told(page);
+    assert.deepEqual(await lines(page), linesFor("knee-kneel", "0 yes woman"));
+  });
+}

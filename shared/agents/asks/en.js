@@ -39,7 +39,8 @@ export default {
   went: "how did/was/were/well/good/is/are/has/have | what/how about | tell me/us about | result/results | any good | do/did/does/can/could/are/were people/others/most/patients/everyone/many … better/after/afterwards/again/sooner",
   able: "will/would/shall @us … be able to | will/would/shall @us ever | can/could @us ever … again | how likely | chance/chances/odds/likelihood",
   worse: "worse | better | best | any good | good/bad/safe hospital/surgeon/place/one | is it/this/that good/bad | how good/bad",
-  compare: `is/are that/this/it/those/these/@n lot/much/many/few/little/low/high/normal/usual/average/common | is/are that/this/it/those/these/@n _ lot/much/many/few/little/low/high/normal/usual/average/common | above/below average | compared to/with | for everyone/everybody`,
+  compare: `is/are that/this/it/those/these/@n lot/much/many/few/little/low/high/normal/usual/average/common | is/are that/this/it/those/these/@n _ lot/much/many/few/little/low/high/normal/usual/average/common | above/below average | compared to/with | for everyone/everybody
+    not just/only people/those/women/men/ones like me/us/him/her`,
   meaning: `my/me/i … chance/chances/odds | chance/chances/odds … me/my/i | i/ill/im … likely/unlikely | percent/cent chance | what do/does/did this/that/it/these/those/they/the/usual/@n … mean/say/tell | what this/that/it/the … mean/means | mean/means for/to me/us/her/him/my/our/mum/mom/dad
     dont/not/cant/cannot understand/follow | dont/not get it/this/that | explain this/that/it/the/to | what am i looking/seeing`,
   wrong: `what/anything/something/things/it/this/that … go/goes/went/going wrong | complication* | what/which/any/the/main/biggest/are risk/risks/danger/dangers | how risky/dangerous | is it/this/that/surgery risky/dangerous

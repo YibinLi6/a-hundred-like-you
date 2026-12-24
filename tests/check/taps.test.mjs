@@ -42,6 +42,28 @@ test("three taps change the figure, and not one request leaves the page", { skip
   assert.deepEqual(world.site.asked.slice(before), [], "the servers agree");
 });
 
+test("whoever listens hears the figure after every tap, and then what came back", { skip }, async (t) => {
+  const page = await open(t), aloud = () => textOf(page, "#tap [data-aloud]");
+  for (const answer of EXAMPLE) {
+    await tap(page, answer);
+    await untilText(page, "#tap [data-aloud]", NOTHING_LEFT);
+    assert.ok((await aloud()).startsWith(`${await figure(page)} of 100 people `), await aloud());
+  }
+  await page.click("#tap [data-ask]");
+  await untilText(page, "#tap [data-aloud]", /^Back came \d+ cards\. The first: .+\. One message has left this page\./);
+});
+
+test("a finger that taps twice takes nothing back", { skip }, async (t) => {
+  const page = await open(t, { width: 390, height: 844, hasTouch: true });
+  const answer = page.locator('#tap [data-answer="sex woman"]');
+  await answer.scrollIntoViewIfNeeded();
+  const { x, y } = await answer.boundingBox();
+  await page.touchscreen.tap(x + 20, y + 20);
+  await page.waitForTimeout(150);
+  await page.touchscreen.tap(x + 20, y + 20);
+  assert.equal(await answer.getAttribute("aria-pressed"), "true");
+});
+
 /** Lets the frame of the other website hand on every message that reaches it. */
 const listenIn = (origin, heard) => async (page) => {
   await page.context().exposeBinding("handOn", (_, message) => { heard.push(message); });
@@ -95,7 +117,8 @@ test("what stands above the list always fits it: files that another part of the 
   await page.waitForFunction((all) => document.querySelectorAll("#tap [data-list] code").length >= all, asked.length);
   assert.deepEqual((await page.locator("#tap [data-list] code").allInnerTexts()).toSorted(), asked.toSorted(), "every file the servers were asked for, and no other");
   assert.equal(await status(page), "One tap. Since then, this page has asked for the files below. None of your answers is in that. Now ask another website what helps with kneeling.");
-  assert.equal(await textOf(page, "#tap [data-aloud]"), await status(page));
+  const heard = await textOf(page, "#tap [data-aloud]");
+  assert.ok(/^\d+ of 100 people like you /.test(heard) && heard.endsWith(` ${await status(page)}`), `whoever listens hears the figure first: ${heard}`);
   await tap(page, "disability yes");
   assert.match(await status(page), /^2 taps\. Since the first one, this page has asked for the files below\./);
 

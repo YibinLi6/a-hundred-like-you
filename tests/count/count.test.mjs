@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { before, beforeEach, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { openRegion } from "../../kit/lib/open.js";
-import { Count } from "../../shared/count/count.js";
+import { Count, widened } from "../../shared/count/count.js";
 import { sayAnswer, sayOwn } from "../../shared/count/say.js";
 import { sayChance } from "../../shared/count/say-chance.js";
 import { inRoot, readJson, sha256 } from "../../tools/files.mjs";
@@ -51,6 +51,17 @@ test("known answers come out exactly", { skip }, async () => {
     assert.deepEqual([id, step.can, step.people], [id, can, people]);
     if (levels) assert.deepEqual(step.levels, levels);
   }
+});
+
+test("a range is wider than for chance alone, by as much as our research found, and ends at none and at all", { skip }, async () => {
+  const count = await open(), points = (await readJson(inRoot("research", "results", "ranges.json"))).points_wider;
+  for (const [id, about] of KNOWN) {
+    const { layout, counts } = await count.table(id);
+    const [forChance, shown] = [answerFrom(layout, counts, about), count.answer(id, about)].map(({ everyone, steps }) => [everyone, ...steps]);
+    assert.deepEqual(shown.map(({ low, high }) => [low, high]), forChance.map(({ low, high }) => [Math.max(0, low - points / 100), Math.min(1, high + points / 100)]), id);
+  }
+  assert.deepEqual(widened({ people: 400, low: 0.001, high: 0.999 }), { people: 400, low: 0, high: 1 });
+  assert.deepEqual(widened({ people: 0, low: null, high: null }), { people: 0, low: null, high: null }, "nobody has no range");
 });
 
 test("every question with the answer before lists its answers from worst to best, as change() needs it", async () => {
@@ -282,6 +293,25 @@ test("a list of hospitals that was changed is refused, and a later call tries ag
   await assert.rejects(count.desks(), /The list of hospitals can't be loaded/);
   world.repair();
   assert.equal((await count.desks()).length, DESKS);
+});
+
+test("what it was at each age, for the people of one step", { skip }, async () => {
+  const count = await open();
+  const { ages, unknown } = await count.ages(KNEEL, ALL);
+  assert.deepEqual(ages.map(({ id, people, can }) => [id, people, can]), [["under 60", 1000, 96], ["60 to 69", 3014, 296], ["70 to 79", 4553, 636], ["80 or over", 1501, 230]]);
+  assert.equal(ages.reduce((sum, { people }) => sum + people, 0), 10068, "whose sex the files tell, they tell the age of");
+  assert.deepEqual([ages[0].share, unknown], [0.096, 12]);
+  assert.deepEqual((await count.ages(KNEEL, { sex: "woman" })).ages[0], { id: "under 60", people: 3455, can: 704, share: 704 / 3455 }); // two questions skipped
+  assert.deepEqual((await count.ages(KNEEL, { now: "3", disability: "no", sex: "woman" })).ages.map(({ people }) => people), [undefined, 167, 217, undefined]);
+  assert.equal(world.asked.filter((address) => address === "http://main.test/ages.json").length, 1, "one file for all of it");
+});
+
+test("figures by age that somebody changed are refused, and a later call tries again", { skip }, async () => {
+  const count = await open();
+  world.break("http://main.test/ages.json", replacing("[1000,96]", "[1000,960]"));
+  await assert.rejects(count.ages(KNEEL, ALL), /The figures for each age can't be loaded/);
+  world.repair();
+  assert.equal((await count.ages(KNEEL, ALL)).ages[0].can, 96);
 });
 
 test("one hospital's own figure, checked down to its signature", { skip }, async () => {

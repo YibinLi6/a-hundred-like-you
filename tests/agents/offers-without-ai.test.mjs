@@ -12,6 +12,7 @@ after(close);
 
 const LIFE = "I want to kneel in my garden again after a new knee. I live alone.";
 const ALONE = "What should somebody who lives alone get ready before a new knee?", KNEEL = "What helps people kneel after a new knee?";
+const TRY = "When can people try kneeling on a new knee?";
 const BOTH = [ALONE, KNEEL];
 const DESKS = ["evidence.localhost", "recovery.localhost"];
 
@@ -85,6 +86,26 @@ test("both are asked at the same time", async () => {
   for (const name of ["ask-partner", "partner-reply"]) page.agents.on(name, () => order.push(name));
   await page.agents.ask(BOTH);
   assert.deepEqual(order, ["ask-partner", "ask-partner", "partner-reply", "partner-reply"]);
+});
+
+test("a letter with two questions goes to the desk once, as it can be read, and brings the best card on each of them", async () => {
+  const [withAi, without] = [await offering(), await offering({ none: true })];
+  const alone = await offering({ none: true });
+  await alone.agents.ask([ALONE]);
+  const [[best]] = entriesOf(alone).map(({ shown }) => shown);
+  for (const page of [withAi, without]) {
+    const letter = page.agents.letterTo("recovery", ["knee-kneel"]);
+    assert.deepEqual([letter.id, letter.request, letter.site.host], [`${ALONE} ${TRY}`, `${ALONE} ${TRY}`, "recovery.localhost"]);
+    const { sent } = await overBridgesIn(() => page.agents.ask([letter.id]));
+    assert.ok(sent.every(({ args }) => args.about.startsWith(letter.request)), JSON.stringify(sent));
+    const [entry, ...others] = entriesOf(page);
+    assert.deepEqual([entry.what, others], [letter.request, []]);
+    const kneeling = page.visit.cards.find(({ ref, goals }) => entry.shown.includes(ref) && goals.includes("knee-kneel"));
+    assert.deepEqual(entry.shown.slice(0, 2), [best, kneeling?.ref]);
+    assert.deepEqual([page.asked, page.agents.letterTo("recovery", ["knee-kneel"])], [[], null], "one yes, and the same goes out no more");
+    assert.deepEqual([offered(page), page.agents.letterTo("evidence", ["knee-kneel"]).id], [[], KNEEL], "the guide has nothing more to offer, and the other desk can still be asked");
+  }
+  assert.deepEqual(entriesOf(withAi)[0].shown, entriesOf(without)[0].shown);
 });
 
 // What an AI can do instead of answering. The words are the desks' requests, so every test has a page of its own.

@@ -3,7 +3,8 @@
 
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { ask, goWithoutAi, hear, PHONE, press, shownCards, sites, visit, when, WIDE } from "../helpers/browser.mjs";
+import { gate } from "../../page/helpers/model.mjs";
+import { ask, goWithoutAi, hear, PHONE, press, setUpAnAi, shownCards, sites, visit, when, WIDE } from "../helpers/browser.mjs";
 
 const DESKS = [
   { name: "the evidence desk", words: "Does anything help me to kneel after a new knee?", action: "website_find_evidence", card: "#E01", says: "One kneeling lesson helped after a partial new knee." },
@@ -27,6 +28,8 @@ async function answered(page, { card, says }) {
   }, card);
 }
 const buttons = (page) => page.locator("#guide .caption .more-ways button").allInnerTexts();
+/** Waits until a screen reader has these words. It gets all of them, also what stands behind "more" in the bar. */
+const read = (page, words) => page.locator("body > .voice p", { hasText: words }).waitFor({ state: "attached" });
 
 for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
   const { name, words, action, card } = desk;
@@ -61,9 +64,11 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
   }));
 
   test("which AI it is and who pays for it is said by code, too, and the settings say the same", () => visit(name, WIDE, async (page) => {
-    const sent = asked(page), ours = "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google. This visit has not used it yet.";
+    const sent = asked(page), first = "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account.";
+    const ours = `${first} It is Gemma 4 26B, an open model by Google. This visit has not used it yet.`;
     await ask(page, "Who pays for this AI, which model is it, and what has my visit cost so far?");
-    await hear(page, ours);
+    await hear(page, first);
+    await read(page, ours);
     await page.click("#ai");
     await page.locator("dialog.setup").getByText(`${ours} Of today's share for everybody, 100 of 100 are left.`).waitFor();
     assert.deepEqual(sent, []);
@@ -101,15 +106,15 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     sites.model.when(typed, () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
     await ask(page, typed);
     await hear(page, USED_UP);
-    await page.locator("body > .voice p", { hasText: /used up\. .* Meanwhile I looked for your words in the cards\. These come closest\.$/ }).waitFor({ state: "attached" });
+    await read(page, /used up\. .* Meanwhile I looked for your words in the cards\. These come closest\.$/);
     assert.ok((await buttons(page)).includes("AI settings") && !(await buttons(page)).includes("Try again"), "trying again would not help today");
     assert.match(await page.locator("#ai").innerText(), OFF);
     if (name === "the evidence desk") assert.ok((await shownCards(page)).length < 20, "only what it found is on show");
     else assert.equal(new URL(page.url()).hash, card);
     const sent = asked(page);
-    await ask(page, words);
-    await hear(page, "No AI is on, so I looked for your words in the cards.");
-    assert.deepEqual(sent, [], "and it doesn't ask again");
+    await ask(page, "What about my parrot?");
+    await read(page, /used up\. .* I found no card for these words\./);
+    assert.deepEqual(sent, [], "every message is told so, and none goes out any more");
     await page.click("#ai");
     await page.getByText("Today's share for everybody is used up. The next one begins at").waitFor();
   }));
@@ -151,5 +156,29 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     go();
     await page.waitForTimeout(1200);
     assert.deepEqual([await page.locator("#guide .caption").isVisible(), new URL(page.url()).hash], [false, ""]);
+  }));
+
+  // The page once said that the AI is off, or that it is no longer used. Then the same AI got the words once more.
+  test("whoever switches an AI off while it reads has switched it off", () => visit(name, WIDE, async (page) => {
+    const whileReading = async (typed, leave, says) => {
+      const reading = gate();
+      sites.model.when(typed, reading.step);
+      const isAsked = page.waitForRequest((request) => request.method() === "POST" && request.url().endsWith("/chat/completions"));
+      await ask(page, typed);
+      await isAsked;
+      await leave();
+      reading.open();
+      await page.waitForTimeout(1200);
+      await hear(page, says);
+      assert.equal(sites.model.askedAbout(typed).length, 1);
+    };
+    await setUpAnAi(page);
+    await hear(page, "The AI guide is on:"); // now the settings have closed
+    await whileReading(`${words} Take this slowly.`, async () => {
+      await page.click("#ai");
+      await press(page, "Stop using it");
+      await page.keyboard.press("Escape");
+    }, "The page no longer uses the AI on this computer.");
+    await whileReading(`${words} Take that slowly.`, () => goWithoutAi(page), "The AI is off.");
   }));
 });

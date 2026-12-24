@@ -2,12 +2,15 @@
 
 import { Count } from "../../count/count.js";
 import { t } from "../../ui/translate.js";
+import { opensFridge } from "../fridge-asks.js";
 import { Partners } from "../partners.js";
+import { since } from "../since.js";
 import { Visit } from "../visit.js";
 import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
 import { found, isHere } from "./found.js";
+import { fridge } from "./fridge.js";
 import { hospitalIn } from "./from-hospital.js";
 import { heard } from "./heard.js";
 import { listening } from "./listening.js";
@@ -51,6 +54,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   const regions = new Map(); // region id > what it last said, once it was asked
   const mark = saved?.mark ?? String(Math.random());
   let opening = null;
+  let isRestored = !saved; // whether what the desks had sent before a reload is here again, or can't be had
 
   const page = {
     visit,
@@ -62,12 +66,16 @@ export async function start({ stage, arrive, base, hospital = null }) {
     hearing: "",
     /** The questions about the visitor, round by round. A new goal can bring another round. */
     rounds: saved?.rounds ?? [],
-    /** Cards the guide has asked a desk for. */
-    brought: saved?.brought ?? [],
     /** How many messages there were when a hospital was last chosen, or found to be the wrong one. */
     hospitalAt: saved?.hospitalAt ?? 0,
     /** Whether the visitor has said that it is about themselves, whatever their words sound like. */
     forMe: saved?.forMe ?? false,
+    /** The page for the fridge: the month they chose, the request and what came back. See fridge-page.js. */
+    fridge: saved?.fridge ?? {},
+    keepFridge(news) {
+      Object.assign(this.fridge, news);
+      keep();
+    },
     /** Whose joint it is: "mum", or null for the visitor's own. It stays on this page, like the taps. */
     get whose() {
       return whose(this);
@@ -101,7 +109,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
       const { scene, view } = this.places.now;
       if (scene !== "arrive" || view) return;
       this.hearing = text;
-      this.places.go({ scene, view: "listening" });
+      this.places.go({ scene, view: "listening" }, { byGuide: true });
     },
 
     /** Whether what the visitor typed is the poster now, or will be as soon as an AI begins. Its title says who reads it. */
@@ -114,6 +122,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     afterTurn(turn) {
       const { scene, view } = this.places.now;
       this.hearing = "";
+      if (opensFridge(turn.text)) return this.places.go({ scene: "sheet", view: "fridge" });
       if (view === "listening" || view === "pictures") {
         const heard = visit.goals.some((goal) => goal.state === "heard");
         this.places.go(heard ? { scene: "heard" } : { scene, view: "pictures" });
@@ -122,10 +131,10 @@ export async function start({ stage, arrive, base, hospital = null }) {
       }
     },
 
-    /** Brings on stage what a partner site sent. With `replace` it takes the place of what stands there. */
-    show(refs, { replace = false } = {}) {
+    /** Brings on stage what a partner site sent. With `replace` it takes the place of what stands there, with `byGuide` nobody has tapped for it. */
+    show(refs, options) {
       const { scene, question } = this.places.now;
-      this.places.go({ scene, question, view: "found", refs }, { replace });
+      this.places.go({ scene, question, view: "found", refs }, options);
     },
 
     /** On from the goals: to the questions about the visitor that are still open, or past them. */
@@ -168,13 +177,29 @@ export async function start({ stage, arrive, base, hospital = null }) {
     },
   };
 
-  /** The place that can be shown when somebody wants this one. */
-  function fit(place) {
-    const { scene, view, question, part } = place;
+  /** The same question for the visitor's joint, or null when nobody was asked it about that one. */
+  const forTheirs = (id) => (visit.joint ? visit.finder.forJoint(id, visit.joint) : visit.questions.has(id) ? id : null);
+
+  /** Whether a question about the visitor still counts for something: for `question`, or without one for a goal they keep. */
+  function isOfUse({ name }, question) {
+    const [trait, id] = name.split(":");
+    const about = question ? [question] : page.goals.map((goal) => goal.question);
+    return about.some((one) => (id ? one === id : visit.questions.get(one).traits.includes(trait)));
+  }
+
+  /**
+   * The place that can be shown when somebody wants this one. The browser's buttons lead to places from before
+   * the visitor left a goal out, or said that it is the other joint.
+   */
+  function fit(wanted) {
+    const { scene, view, part } = wanted, question = wanted.question ? forTheirs(wanted.question) : undefined;
+    if (question === null) return fit({ scene: "heard" });
+    const place = { ...wanted, question };
     if (view === "listening" && !page.voice.agents.busy && !page.hearing) return { scene: "arrive" };
-    if (view === "found" && !isHere(page, place.refs)) return fit({ scene, question });
+    if (view === "found" && isRestored && !isHere(page, place.refs)) return fit({ scene, question });
     if (view) return place;
-    if (scene === "answer" && !visit.questions.has(question)) return { scene: "heard" };
+    if (scene === "heard" && visit.joint && !visit.goals.length) return { scene, view: "pictures" };
+    if (scene === "answer" && !question) return fit({ scene: "heard" });
     if (scene === "answer") {
       if (!visit.toAsk(question).length) return { scene, question };
       // Before the visitor has tapped, nobody can be like them. The guide can still show everyone.
@@ -182,16 +207,24 @@ export async function start({ stage, arrive, base, hospital = null }) {
       return everyone ? { scene, question, everyone } : fit({ scene: "about", question });
     }
     if (scene !== "about") return part ? { scene, part } : { scene };
-    if (place.ask !== undefined) return page.rounds[place.round]?.[place.ask] ? place : { scene: "heard" };
+    if (place.ask !== undefined) {
+      const ask = page.rounds[place.round]?.[place.ask];
+      if (ask && isOfUse(ask, question)) return place;
+      return fit(question || page.goals.length ? { scene, question } : { scene: "heard" });
+    }
     const asks = visit.toAsk(question ?? null);
     if (asks.length) return { scene, round: page.rounds.push(asks) - 1, ask: 0, question };
     return page.goals.length ? { scene: "answer", question: question ?? page.goals[0].question } : { scene: "sheet" };
   }
 
-  /** Whoever comes from a hospital's page has chosen that hospital. A code that we don't know changes nothing. */
+  /**
+   * Whoever comes from a hospital's page has chosen that hospital, unless they choose another one before the
+   * list of hospitals is there. A code that we don't know changes nothing.
+   */
   async function comesFrom(code) {
+    const isStill = since(() => visit.snapshot().hospital);
     const desk = (await page.partners()).hospital(code.toUpperCase());
-    if (desk) visit.setHospital(desk.code);
+    if (desk && isStill()) visit.setHospital(desk.code);
   }
 
   /** Where an address leads. The id of a question works like a tap on its picture. */
@@ -203,6 +236,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
       return null;
     }
     if (name === "how") return { scene: "arrive", part: name };
+    if (name === "/fridge") return { scene: "sheet", view: "fridge" };
     const question = visit.questions.get(name);
     if (!question) return null;
     if (visit.joint !== question.joint) visit.setJoint(question.joint);
@@ -212,7 +246,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
   function keep() {
     const { agents } = page.voice;
-    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe });
+    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, fridge: page.fridge });
   }
 
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
@@ -220,11 +254,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
   try {
     if (isUnread) saved.agents.transcript.splice(Math.max(0, saved.agents.transcript.findLastIndex(({ who }) => who === "visitor")));
-    if (saved) {
-      // Cards and the hospital come back from their desks.
-      if (saved.visit.cards.length || saved.visit.hospital) await page.partners().catch(() => {});
-      await visit.restore(saved.visit);
-    }
+    if (saved) visit.restore(saved.visit); // cards and the hospital come when their desks answer
     page.voice = openVoice(page, { base, saved: saved?.agents });
   } catch (error) {
     // A visit that an older version of this page kept may be unreadable. Then the visitor starts again.
@@ -239,10 +269,10 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.places = new Places({
     visit, fit, named,
     scenes: {
-      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page),
+      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page), fridge: fridge(page),
     },
-    onGo: (place, before) => {
-      page.voice.moved(place, before);
+    onGo: (place, before, byGuide) => {
+      page.voice.moved(place, before, byGuide);
       const isFirst = place.scene === "arrive" && !place.view; // it has a message box of its own
       toHow.hidden = !isFirst;
       toGuide.hidden = isFirst;
@@ -254,10 +284,17 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.places.start();
   // The browser's Back button can bring this page back as it was, with a visit that was cleared since.
   addEventListener("pageshow", ({ persisted }) => { if (persisted && memory.isOld) location.reload(); });
+  // With the other joint come other questions. The old rounds keep their numbers, because steps in the history lead to them.
+  visit.on("change", ({ what }) => { if (what === "joint") page.rounds = page.rounds.map(() => []); });
   visit.on("change", keep);
   page.voice.agents.on("said", keep);
+  page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
   // Early, so that the desks are there when the guide wants to ask one.
-  (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {});
+  (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {}).then(() => visit.restored).finally(() => {
+    isRestored = true;
+    const { now } = page.places;
+    if (now.view === "found") page.places.go(now, { replace: true }); // or on to the scene behind it
+  });
   return page;
 }

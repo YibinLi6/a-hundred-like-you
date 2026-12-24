@@ -41,6 +41,8 @@ export async function publishMain({ origins, out, catalogue }) {
     relay: origins.relay || null,
     links: JSON.parse(await readFile(new URL("links.json", import.meta.url), "utf8")),
   });
+  // What is not counted here, one of our two desks with cards may know. The bridge tells other websites where.
+  await writeFile(path.join(out, "bridge", "sites.js"), `export const SITES = ${JSON.stringify({ evidence: origins.evidence, recovery: origins.recovery })};\n`);
 }
 
 export default async function buildMain({ env, origins, out, catalogue }) {

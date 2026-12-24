@@ -16,7 +16,7 @@ TOLD_FROM = {"both_years_before": (CHOSEN_ON, TESTED_ON), "the_year_before": (TE
 def on_the_page(coded, outcome, order):
     """What the page shows, counted from all years: for everyone, and the range that nine in ten people are shown."""
     shown = match(coded, outcome, coded, order)[0] if order else np.full(len(outcome), outcome.mean())
-    return OneLine(people=len(outcome), everyone=points(outcome.mean()),
+    return OneLine(people=len(outcome), everyone=points(outcome.mean()), everyone_rounded=points(outcome.mean(), 0),
                    answers_run_from=points(np.percentile(shown, 5), 0), answers_run_to=points(np.percentile(shown, 95), 0))
 
 

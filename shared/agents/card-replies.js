@@ -5,12 +5,21 @@
 import { NO_CARD } from "./cards.js";
 import { openShelf, searchAction } from "./card-desk.js";
 import { sentencesOf } from "./caption.js";
-import { callFor, PASS_ON, PRIVACY, WHOSE_AI } from "./for-others.js";
+import { askedAboutUs, callFor, MOST_CHARACTERS, PASS_ON, PRIVACY, WELCOME, whatItAsks, WHOSE_AI } from "./for-others.js";
 
 const COPY = "word for word, from its first word to its link";
 const ONE = `Answer with this reply, ${COPY}.`;
-const SOME = `Answer with the reply that fits the question, ${COPY}. Add a second or third one only if the question needs it.`;
+const NO_MORE = "Answer with this reply, word for word.";
+/** The search finds words, and only the agent that reads the question can tell whether a card is about it. */
+const ONE_CARD = `${ONE} If it does not answer the question, say that this desk has no card on it.`;
+const SOME = `Answer with the reply that fits the question, ${COPY}. Add a second or third one only if the question needs it. If none of them answers it, say that this desk has no card on it.`;
 const NOBODY = "No person and no doctor sits at this desk. An AI looks for the cards that fit a question.";
+
+/** The desk's search with as much room for a request as at our main site. */
+export function withRoom(action) {
+  const { properties, ...schema } = action.inputSchema;
+  return { ...action, inputSchema: { ...schema, properties: { ...properties, about: { ...properties.about, maxLength: MOST_CHARACTERS } } } };
+}
 
 /**
  * Makes what answers other sites at the bridge of a desk: it takes { joint, about } and resolves to
@@ -27,19 +36,30 @@ export function repliesFor({ search, about, home, say, nearest = (card) => card 
   const [has] = sentencesOf(about.page), whatItHas = `${has.replace(/\.$/, "")}: ${link()}.`;
 
   return async (asked) => {
-    let cards = [], words, request;
-    const found = (...given) => { [cards, { words, request }] = given; };
-    await searchAction({ ...search, found, share: true }).execute(asked);
-
-    const joint = words.jointIn(request) ?? asked.joint, isTheirs = ({ joints }) => !["knee", "hip"].includes(joint) || joints.includes(joint);
-    const signs = (await openShelf()).cards.filter((card) => card.when === "urgent" && isTheirs(card));
-    const call = await callFor(request, signs.map(({ ref, title }) => link(ref, title)));
+    const { cards: shelf, words: open } = await openShelf(), words = await open(), whole = asked.about;
+    await words.learn(whole);
+    const joint = words.jointIn(whole) ?? asked.joint, isTheirs = ({ joints }) => !["knee", "hip"].includes(joint) || joints.includes(joint);
+    // A sign that needs a call may stand anywhere in a letter.
+    const signs = shelf.filter((card) => card.when === "urgent" && isTheirs(card));
+    const call = await callFor(whole, signs.map(({ ref, title }) => link(ref, title)));
     if (call) return { replies: [call], next: PASS_ON };
-    const itself = { ai: WHOSE_AI, guide: NOBODY, ...about }[words.asksAboutThePage(request)] ?? (words.asks("privacy", request) ? PRIVACY : null);
+
+    let request = whatItAsks(whole), cards = [];
+    const aboutUs = askedAboutUs(request, words);
+    if (aboutUs === "thanks") return { replies: [WELCOME], next: NO_MORE };
+    const itself = { ai: WHOSE_AI, guide: NOBODY, privacy: PRIVACY, ...about }[aboutUs];
     const own = words.asksWhetherToOperate(request) ? about.notOurs : itself;
     if (own) return { replies: [`${own} See ${link()}.`], next: ONE };
+
+    const found = (...given) => { [cards] = given; };
+    const look = () => searchAction({ ...search, found, share: true }).execute({ joint, about: request });
+    await look();
+    if (!cards.length && request !== whole) { // "When can she do that again?" needs the story
+      request = whole;
+      await look();
+    }
     if (!cards.length) return { replies: [`${NO_CARD} ${whatItHas}`], next: ONE };
     const replies = cards.map((card) => reply(nearest(card, { words, request })));
-    return { replies, next: replies.length > 1 ? SOME : ONE };
+    return { replies, next: replies.length > 1 ? SOME : ONE_CARD };
   };
 }

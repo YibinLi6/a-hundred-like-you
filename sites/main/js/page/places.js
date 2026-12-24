@@ -9,6 +9,7 @@
 // steps of the old visit out of the history, but they lead to the first scene from then on.
 
 import { calm } from "../../ui/dom.js";
+import { report } from "../early.js";
 
 const sectionOf = ({ scene, view }) => view || scene;
 const same = (a, b) => sectionOf(a) === sectionOf(b) && a.part === b.part && a.question === b.question && a.round === b.round && a.ask === b.ask && String(a.refs) === String(b.refs);
@@ -29,7 +30,8 @@ export class Places {
    * scenes   { name: { section, title, show(place), leave?() } }
    * fit      (place) => the place that can really be shown for it, such as the first open question
    * named    (name) => the place an address with "#name" leads to, or null
-   * onGo     hears of every step before the scene is shown, because the guide's bar says where people can stand
+   * onGo     (place, before, byGuide) hears of every step before the scene is shown, because the guide's bar says
+   *          where people can stand. byGuide is true when the guide took the visitor there, and not a tap
    * mark     tells this visit from every other one in the same tab
    */
   constructor({ visit, scenes, fit, named, onGo, mark }) {
@@ -47,7 +49,7 @@ export class Places {
     });
     // The guide can move the visit too. Then the page goes after it.
     visit.on("change", ({ what }) => {
-      if (what === "scene" && !this.#going && this.#now) this.go({ scene: visit.scene, question: visit.question ?? undefined });
+      if (what === "scene" && !this.#going && this.#now) this.go({ scene: visit.scene, question: visit.question ?? undefined }, { byGuide: true });
     });
   }
 
@@ -72,13 +74,13 @@ export class Places {
   }
 
   /** Goes to a place. With `replace` the browser's back button skips the one before. */
-  go(wanted, { replace = false } = {}) {
+  go(wanted, { replace = false, byGuide = false } = {}) {
     const place = this.#fit(wanted);
     if (this.#now && same(place, this.#now)) return this.#look(place);
     // Nobody wants to go back to a screen that only waited.
     const skip = replace || !this.#now || this.#now.view === "listening";
     this.#write(place, skip ? "replaceState" : "pushState");
-    this.#show(place);
+    this.#show(place, byGuide);
   }
 
   /** Somebody followed a link to an address on this page. One that leads nowhere changes nothing. */
@@ -97,11 +99,17 @@ export class Places {
   }
 
   #draw(scene, place) {
-    scene.show(place);
+    try {
+      scene.show(place);
+    } catch (error) {
+      if (scene === this.#scenes.arrive) throw error;
+      report(error);
+      return this.go({ scene: "arrive" }, { replace: true }); // no empty page. From there a tap leads back to their goals
+    }
     document.title = scene.title ? `${scene.title} | A Hundred Like You` : "A Hundred Like You";
   }
 
-  #show(place) {
+  #show(place, byGuide = false) {
     const before = this.#now;
     const scene = this.#scenes[sectionOf(place)];
     const old = before && this.#scenes[sectionOf(before)];
@@ -111,12 +119,12 @@ export class Places {
     this.#going = true;
     this.#visit.go(place.scene, place.question ?? null);
     this.#going = false;
-    this.#onGo(place, before);
+    this.#onGo(place, before, byGuide);
     this.#draw(scene, place);
     if (place.part) return this.#look(place, { from: before });
     if (!before) return;
     scrollTo({ top: 0, behavior: "instant" });
-    scene.section.querySelector("h1").focus({ preventScroll: true });
+    this.#focus(scene.section.querySelector("h1"));
   }
 
   /** Down to the part of the scene that was asked for. */
@@ -125,6 +133,12 @@ export class Places {
     const near = from && sectionOf(from) === sectionOf(this.#now);
     const target = document.getElementById(part);
     target.scrollIntoView({ behavior: near && !calm() ? "smooth" : "instant", block: "start" });
-    target.querySelector("h2").focus({ preventScroll: true });
+    this.#focus(target.querySelector("h2"));
+  }
+
+  /** So whoever listens hears where they are now. But nobody who is writing to the guide again loses the cursor. */
+  #focus(title) {
+    const { id, value } = document.activeElement;
+    if (id !== "guide-box" || !value) title.focus({ preventScroll: true });
   }
 }

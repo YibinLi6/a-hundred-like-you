@@ -2,13 +2,13 @@
   {
     "ref": "E01",
     "title": "One kneeling lesson helped after a partial new knee",
-    "says": "One 30-minute kneeling lesson, 6 weeks after a partial new knee, made kneeling easier a year later. With the lesson, at least half of the people then had little or no trouble. Without it, at least half had moderate trouble or more.",
+    "says": "One 30-minute kneeling lesson, 6 weeks after a partial new knee, made kneeling easier a year later. The NHS says not to kneel on a new knee until your doctor says you can. With the lesson, at least half of the people had little or no trouble, and without it at least half had more than a little.",
     "joints": ["knee"],
     "goals": ["knee-kneel"],
     "situations": ["after"],
     "topics": ["kneeling", "partial knee", "physiotherapy"],
     "appliesTo": "60 people in England, 66 years old on average, with a partial new knee. Only the worn half of the joint was replaced. People with severe trouble in the other leg were left out.",
-    "limits": "We found no proper test of this after a full new knee. People judged their own kneeling. They were also told that kneeling would not harm their kind of knee, so ask whether that is true of yours.",
+    "limits": "We found no proper test of this after a full new knee. People judged their own kneeling. They were also told that kneeling would not harm their kind of knee, so ask whether that is true of yours. Arthritis UK says you can try on something soft after 3 months.",
     "kind": "randomised trial",
     "people": 60,
     "treated": 30,
@@ -17,19 +17,23 @@
     "url": "https://pubmed.ncbi.nlm.nih.gov/18635671/",
     "strength": "one small trial",
     "basis": "full text",
+    "also": [
+      { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" },
+      { "source": "Arthritis UK, Knee replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/", "basis": "official advice" }
+    ],
     "ask": "Could I have a lesson in kneeling after the operation, and who would give it?",
     "checked": "2026-12-24"
   },
   {
     "ref": "E02",
     "title": "After a full new knee, kneeling lessons still need a proper test",
-    "says": "We found no proper test of kneeling lessons after a full new knee. In one American clinic, everyone who did all or most of a set of kneeling exercises could then kneel. But only 56 of 100 with trouble kneeling took part, and there was nobody to compare them with.",
+    "says": "We found no proper test of kneeling lessons after a full new knee. The NHS says not to kneel on a new knee until your doctor says you can. In one American clinic, everyone who did most of the kneeling exercises could then kneel, but there was no other group to compare.",
     "joints": ["knee"],
     "goals": ["knee-kneel"],
     "situations": ["after"],
     "topics": ["kneeling", "full knee", "physiotherapy"],
     "appliesTo": "One clinic in Chicago, 18 to 24 months after a full new knee. Of 77 knees with trouble kneeling, 43 took part, and 36 of them did all or most of the exercises.",
-    "limits": "People who finish a course are often the ones who were doing well anyway. A review from 2019 found no proper test either, and we searched again in December 2026.",
+    "limits": "People who finish a course are often the ones who were doing well anyway. A review from 2019 found no proper test either, and we searched again in December 2026. The review warns against rough ground, because broken skin can let germs into the new joint.",
     "kind": "not tested yet",
     "people": 0,
     "year": 2019,
@@ -38,7 +42,8 @@
     "strength": "no proper test yet",
     "basis": "full text",
     "also": [
-      { "source": "Wallace and Berger, Journal of Arthroplasty", "year": 2019, "url": "https://pubmed.ncbi.nlm.nih.gov/30773356/", "basis": "abstract" }
+      { "source": "Wallace and Berger, Journal of Arthroplasty", "year": 2019, "url": "https://pubmed.ncbi.nlm.nih.gov/30773356/", "basis": "abstract" },
+      { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" }
     ],
     "ask": "What would you advise me about kneeling on a full new knee, and who could help me practise?",
     "checked": "2026-12-24"
@@ -46,13 +51,13 @@
   {
     "ref": "E03",
     "title": "More people could kneel than thought they could",
-    "says": "Before they tried, 37 of 100 people with a new knee thought they could kneel. When they did try, 81 of 100 could. In another study, many held back because they were unsure or had been told not to kneel.",
+    "says": "Before they tried, 37 of 100 people thought they could kneel on their new knee, and when they did try, 81 of 100 could. The NHS says not to kneel on a new knee until your doctor says you can. About 7 in 10 of those who tried had only part of the knee replaced.",
     "joints": ["knee"],
     "goals": ["knee-kneel"],
     "situations": ["after"],
     "topics": ["told not to", "kneeling"],
     "appliesTo": "122 people in England, 38 of them with a full new knee and the others with a partial or kneecap replacement. They tried on a chair and on the floor while someone watched.",
-    "limits": "Kneeling low, with the knee bent far, mostly went no better than expected. The summary does not say whether people got up again. In Edinburgh, 2 to 4 years after a full new knee, 50 of 100 could not kneel on both knees, and 41 not on one.",
+    "limits": "Kneeling low, with the knee bent far, mostly went no better than expected. The summary does not say whether people got up again. In another study, many held back because they were unsure or had been told not to. In Edinburgh, 2 to 4 years after a full new knee, half could not kneel on both knees.",
     "kind": "study without comparison",
     "people": 122,
     "year": 2004,
@@ -62,7 +67,8 @@
     "basis": "abstract",
     "also": [
       { "source": "Palmer and others, Journal of Bone and Joint Surgery, British volume", "year": 2002, "url": "https://pubmed.ncbi.nlm.nih.gov/11922363/", "basis": "abstract" },
-      { "source": "Scott and others, Bone and Joint Journal", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/34465156/", "basis": "abstract" }
+      { "source": "Scott and others, Bone and Joint Journal", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/34465156/", "basis": "abstract" },
+      { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" }
     ],
     "ask": "Who could watch me try to kneel, so that I know what I can really do?",
     "checked": "2026-12-24"
@@ -70,13 +76,13 @@
   {
     "ref": "E04",
     "title": "It is not clear how much exercises help after a new knee",
-    "says": "In two Danish trials, pain and daily life were about the same with or without 6 weeks of exercises at home. In older, smaller trials, lessons with a therapist helped a little at 3 to 4 months, but not clearly after a year. Training at home did about as well as lessons in a clinic.",
+    "says": "In two Danish trials, pain and daily life were about the same with or without 6 weeks of exercises at home. The NHS still says to do your exercises: they help you get well and prevent problems. In small older trials, lessons helped a little at 3 to 4 months, but not clearly after a year.",
     "joints": ["knee"],
     "goals": ["knee-pain", "knee-walk", "knee-stand"],
     "situations": ["after"],
     "topics": ["physiotherapy"],
-    "appliesTo": "337 people in Denmark, 168 with a new knee and 169 with a new hip. Of these, 223 got exercises, and the others just went back to their daily tasks. People who went to a nursing home were left out.",
-    "limits": "The Danish trials do not show knees and hips apart. The older gain in pain rests on only 2 trials with 103 people. In Denmark the others still had advice on how to get going again. Training at home came with some help from a therapist. Ask before you leave your exercises out.",
+    "appliesTo": "337 people in Denmark, 168 with a new knee and 169 with a new hip. Of these, 223 got exercises, and the others went back to daily life. People in nursing homes or trained by home care were left out.",
+    "limits": "The Danish trials don't show knees and hips apart, and the others still had advice. The older gain in pain rests on 103 people. Training at home, with some help, did about as well as lessons in a clinic. Ask before you leave your exercises out, and ask for lessons if daily tasks stay hard.",
     "kind": "randomised trial",
     "people": 337,
     "treated": 223,
@@ -89,7 +95,9 @@
       { "source": "Mark-Christensen and others, Osteoarthritis and Cartilage Open", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/39507936/", "basis": "full text" },
       { "source": "Artz and others, BMC Musculoskeletal Disorders", "year": 2015, "url": "https://pubmed.ncbi.nlm.nih.gov/25886975/", "basis": "full text" },
       { "source": "Barker and others, BMJ Open", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/34452970/", "basis": "full text" },
-      { "source": "Hamilton and others, BMJ", "year": 2020, "url": "https://pubmed.ncbi.nlm.nih.gov/33051212/", "basis": "full text" }
+      { "source": "Hamilton and others, BMJ", "year": 2020, "url": "https://pubmed.ncbi.nlm.nih.gov/33051212/", "basis": "full text" },
+      { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" },
+      { "source": "NICE guideline NG157", "year": 2020, "url": "https://www.nice.org.uk/guidance/ng157/chapter/Recommendations", "basis": "official advice" }
     ],
     "ask": "Which exercises matter most for what I want to do, and whom can I call if I get stuck?",
     "checked": "2026-12-24"
@@ -97,13 +105,13 @@
   {
     "ref": "E05",
     "title": "Still in pain after 3 months? A full check eased it a little",
-    "says": "People still in pain 3 months after a new knee did a little better with a full check, and treatment to match. A year later their pain was 3.1 out of 10 on average, against 3.7 without the check.",
+    "says": "People still in pain 3 months after a new knee did a little better with a full check, and treatment to match. A year later their pain was 3.1 out of 10 on average, against 3.7 without the check. Don't wait for a check if the wound leaks, you have a fever, or redness, swelling or pain gets worse. Ask for an urgent GP appointment or call 111.",
     "joints": ["knee"],
     "goals": ["knee-pain"],
     "situations": ["after"],
     "topics": ["lasting pain", "pain"],
     "appliesTo": "363 people at 8 NHS hospitals who still had pain 3 months after a full new knee.",
-    "limits": "The gain was small, and people knew which group they were in. After 4 years the difference was no longer clear. People with a partial new knee or a new hip were not in this trial.",
+    "limits": "The gain was small, and people knew which group they were in. After 4 years the difference was no longer clear. People with a partial new knee or a new hip were not in this trial. Call 111 too if your leg throbs or cramps. Call 999 or go to A&E if it gets hard to breathe, or your chest hurts.",
     "kind": "randomised trial",
     "people": 363,
     "treated": 242,
@@ -113,7 +121,8 @@
     "strength": "one trial at 8 hospitals",
     "basis": "full text",
     "also": [
-      { "source": "Bertram and others, BMC Musculoskeletal Disorders (the same trial after 4 years)", "year": 2023, "url": "https://pubmed.ncbi.nlm.nih.gov/38102656/", "basis": "full text" }
+      { "source": "Bertram and others, BMC Musculoskeletal Disorders (the same trial after 4 years)", "year": 2023, "url": "https://pubmed.ncbi.nlm.nih.gov/38102656/", "basis": "full text" },
+      { "source": "NHS, Complications of a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/", "basis": "official advice" }
     ],
     "ask": "If my knee still hurts after 3 months, who will look for the cause, and what can they check?",
     "checked": "2026-12-24"
@@ -172,7 +181,7 @@
     "situations": ["after"],
     "topics": ["stairs", "strength", "physiotherapy"],
     "appliesTo": "880 people in 14 trials after a full new knee. The other groups did other exercises, had the knee moved by a machine, or in one trial got nothing. 381 people, in 7 trials, were timed on stairs.",
-    "limits": "The gains were measured right after the training. The review does not say how people did walking down, or whether stairs hurt less.",
+    "limits": "The review can't say how long the gains last, and it calls its own evidence weak. It does not say how people did walking down, or whether stairs hurt less.",
     "kind": "review",
     "people": 880,
     "year": 2024,
@@ -192,7 +201,7 @@
     "situations": ["after"],
     "topics": ["balance", "giving way", "a fall", "physiotherapy"],
     "appliesTo": "1,118 people in 20 studies, after a new knee or a new hip.",
-    "limits": "The first review speaks of balance training on top of the usual care, and the second compared it with ordinary training. How long the better balance lasted is not known.",
+    "limits": "The first review speaks of balance training on top of the usual care, and the second compared it with ordinary training. Two older reviews still saw a gain later, one of them after 6 to 12 months. If you practise, stay close to a wall or a steady chair.",
     "kind": "review",
     "people": 1118,
     "year": 2026,
@@ -202,7 +211,10 @@
     "basis": "abstract",
     "also": [
       { "source": "Qu and others, Journal of Aging and Physical Activity", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/40957586/", "basis": "abstract" },
-      { "source": "NHS, Knee pain", "year": 2023, "url": "https://www.nhs.uk/symptoms/knee-pain/", "basis": "official advice" }
+      { "source": "NHS, Knee pain", "year": 2023, "url": "https://www.nhs.uk/symptoms/knee-pain/", "basis": "official advice" },
+      { "source": "Doma and others, Sports Medicine", "year": 2018, "url": "https://pubmed.ncbi.nlm.nih.gov/30117054/", "basis": "abstract" },
+      { "source": "Domínguez-Navarro and others, Gait and Posture", "year": 2018, "url": "https://pubmed.ncbi.nlm.nih.gov/29525292/", "basis": "abstract" },
+      { "source": "NHS, Balance exercises", "year": 2023, "url": "https://www.nhs.uk/live-well/exercise/balance-exercises/", "basis": "official advice" }
     ],
     "ask": "If my knee feels as if it might give way, what could cause it and what would you check?",
     "checked": "2026-12-24"
@@ -210,13 +222,13 @@
   {
     "ref": "E10",
     "title": "A plan around people's own goals got them going sooner",
-    "says": "With a plan built around their own goals, half the people were back at the things they had chosen within 52 days. Without it, that took 75 days. The plan was an app, a step counter and one talk with an adviser.",
+    "says": "With a plan built around their own goals, half the people were back at the things they had chosen within 52 days. Without it, that took 75 days. The NHS still says no heavy housework for 3 months after a new knee.",
     "joints": ["knee"],
     "goals": ["knee-work"],
     "situations": ["before", "after", "working"],
     "topics": ["goals"],
     "appliesTo": "287 people in paid work, about 58 years old, after a full or partial new knee at 11 hospitals in the Netherlands.",
-    "limits": "Two of the authors advise the firm behind the app and have a stake in it. Everyone was of working age and wanted to go back to work. The other group had some help online too. The trial asked how soon people got going, not how well the knee does in the end.",
+    "limits": "The plan was an app, a step counter and one talk with an adviser. Two authors advise the firm behind the app and have a stake in it. The other group had some help online too. The trial asked how soon people got going, not how well the knee does in the end.",
     "kind": "randomised trial",
     "people": 287,
     "treated": 145,
@@ -226,12 +238,15 @@
     "strength": "one trial at 11 hospitals",
     "basis": "abstract",
     "ask": "These are the things I most want to do again. How could we plan my recovery around them?",
-    "checked": "2026-12-24"
+    "checked": "2026-12-24",
+    "also": [
+      { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" }
+    ]
   },
   {
     "ref": "E11",
     "title": "Extra exercise lessons after a new hip: trials do not all agree",
-    "says": "Put together, trials found that extra exercise lessons after a new hip made no clear change to daily life. One small trial gave more hope. People who had 12 walking lessons could walk about 52 metres further in 6 minutes, a year after the operation.",
+    "says": "Put together, trials found that extra exercise lessons after a new hip made no clear change to daily life. In one small trial, people who had 12 walking lessons could walk about 52 metres further in 6 minutes, a year after the new hip. But after 5 years the others had caught up.",
     "joints": ["hip"],
     "goals": ["hip-walk", "hip-stand", "hip-stairs", "hip-work"],
     "situations": ["after"],
@@ -248,7 +263,8 @@
     "also": [
       { "source": "Heiberg and others, Arthritis Care and Research", "year": 2012, "url": "https://pubmed.ncbi.nlm.nih.gov/22170790/", "basis": "abstract" },
       { "source": "Mark-Christensen and others, Osteoarthritis and Cartilage Open", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/39507936/", "basis": "full text" },
-      { "source": "Mark-Christensen and others, Scientific Reports", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42270698/", "basis": "full text" }
+      { "source": "Mark-Christensen and others, Scientific Reports", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42270698/", "basis": "full text" },
+      { "source": "Heiberg and Figved, Arthritis Care and Research (the same trial after 5 years)", "year": 2016, "url": "https://pubmed.ncbi.nlm.nih.gov/26239078/", "basis": "abstract" }
     ],
     "ask": "If walking or stairs are still hard after 3 months, what more could I do, and with whom?",
     "checked": "2026-12-24"
@@ -256,13 +272,13 @@
   {
     "ref": "E12",
     "title": "It is not clear whether bending rules protect a new hip",
-    "says": "With strict rules about bending, or with few or none, about 1 of 100 new hips slipped out of place within 3 months. That is too few to be sure the rules make no difference. Keep to your own hospital's rules until it tells you otherwise.",
+    "says": "About 1 of 100 new hips slipped out of place within 3 months, with strict rules about bending or with few or none. That is too few to be sure, so keep to your own hospital's rules until it tells you otherwise. The NHS still says not to bend a new hip past a right angle.",
     "joints": ["hip"],
     "goals": ["hip-socks", "hip-wash", "hip-again"],
     "situations": ["after"],
     "topics": ["precautions"],
     "appliesTo": "1,616 people in 4 trials. All were operated on from the back of the hip, and nearly all got a ball of 32 millimetres or more.",
-    "limits": "One of the trials has since grown to 1,133 people: 6 hips slipped out with rules and 4 without. That is still too few to settle it. The people were probably at low risk. It may be different for frail or very old people, or with another way of operating.",
+    "limits": "One of the trials has since grown to 1,133 people: 6 hips slipped out with rules and 4 without. That is still too few to settle it. The people were probably at low risk. It may be different if you are frail, over 75 or have several illnesses, or with another way of operating.",
     "kind": "review",
     "people": 1616,
     "year": 2023,
@@ -271,7 +287,8 @@
     "strength": "4 trials",
     "basis": "full text",
     "also": [
-      { "source": "Yadav and others, Journal of Arthroplasty", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42055222/", "basis": "abstract" }
+      { "source": "Yadav and others, Journal of Arthroplasty", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42055222/", "basis": "abstract" },
+      { "source": "NHS, Recovering from a hip replacement", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/", "basis": "official advice" }
     ],
     "ask": "Which movements should I avoid with my new hip, for how long, and why?",
     "checked": "2026-12-24"
@@ -279,13 +296,13 @@
   {
     "ref": "E13",
     "title": "How the surgeon reaches the hip may matter for a limp",
-    "says": "A year after a new hip, people limped a little less if the surgeon had gone in from the back and not from the side. Pain and daily life were about the same. But after going in from the back, more new hips may slip out of place: about 12 in 1,000, against 5 from the side.",
+    "says": "A year after a new hip, people limped a little less if the surgeon had gone in from the back and not from the side. From the back, more hips may slip out of place, and from the side, a few more may get infected. That was about 12 against 5 in 1,000 people for slipping, and about 9 against 7 for infections.",
     "joints": ["hip"],
     "goals": ["hip-limp"],
     "situations": ["before"],
     "topics": ["approach", "limping"],
     "appliesTo": "80 people in Denmark, 45 to 70 years old.",
-    "limits": "The gap in limping was small, and by one way of counting it was not clear. People judged their own limp. The studies on slipping are weak. In this trial 5 people had problems after going in from the back, and 1 from the side. NICE, which advises the NHS, found no way in that was clearly better.",
+    "limits": "The gap in limping was small, and by another count not clear. Pain and daily life were about the same. The studies on slipping and infection are weak. In this trial 5 people had problems after going in from the back, 1 from the side. NICE, which advises the NHS, found none of 5 routes clearly best.",
     "kind": "randomised trial",
     "people": 80,
     "year": 2017,
@@ -303,13 +320,13 @@
   {
     "ref": "E14",
     "title": "Hip pain that stays or comes suddenly: the NHS says have it checked",
-    "says": "About 14 of 100 people still had troublesome pain 6 to 12 months after a new hip. NICE, which advises the NHS, says GPs should send people with new or worse pain to a joint specialist. If very bad pain starts suddenly, the NHS says to call 111, or 999 if you can't put weight on the leg.",
+    "says": "About 14 of 100 people had troublesome pain 6 to 12 months after a new hip. NICE tells GPs to send people with new or worse pain to a specialist. If a new hip suddenly hurts very badly or you can't stand on it, call 999 or go to A&E.",
     "joints": ["hip"],
     "goals": ["hip-pain", "hip-sudden"],
     "situations": ["after"],
     "topics": ["lasting pain", "groin", "pain"],
     "appliesTo": "143,101 people in 11 studies that asked about pain. This is about how often pain stays, not about a treatment.",
-    "limits": "The true figure could be anywhere from 5 to 31 of 100. The studies counted people in pain and did not test what helps them. We found no trial of help for sudden sharp pains.",
+    "limits": "The true figure could be anywhere from 5 to 31 of 100. We found no trial of help for sudden sharp pains. Ask for an urgent GP appointment or call 111 if your hip or leg throbs or swells, the wound leaks, or you have a fever. Call 999 if your chest hurts or it gets hard to breathe.",
     "kind": "review",
     "people": 143101,
     "year": 2025,
@@ -319,7 +336,10 @@
     "basis": "full text",
     "also": [
       { "source": "NICE guideline NG157", "year": 2020, "url": "https://www.nice.org.uk/guidance/ng157/chapter/Recommendations", "basis": "official advice" },
-      { "source": "NHS, Hip pain in adults", "year": 2025, "url": "https://www.nhs.uk/symptoms/hip-pain/", "basis": "official advice" }
+      { "source": "NHS, Hip pain in adults", "year": 2025, "url": "https://www.nhs.uk/symptoms/hip-pain/", "basis": "official advice" },
+      { "source": "NHS, Complications of a hip replacement", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/", "basis": "official advice" },
+      { "source": "NHS, Broken hip", "year": 2026, "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" }
     ],
     "ask": "If my new hip still hurts or gives me sudden sharp pains, who will look for the cause?",
     "checked": "2026-12-24"
@@ -327,13 +347,13 @@
   {
     "ref": "E15",
     "title": "Help with washing and dressing has hardly been tested",
-    "says": "Help with washing and dressing has hardly been tested: we found one very small trial of everyday aids, after a new hip. Six weeks after the operation, pain and daily tasks had improved more for people whom a therapist had shown how to use them. We found no proper test after a new knee.",
+    "says": "We found very few trials of help to wash and dress after a new hip, and no proper one after a new knee. In a very small trial, people with a new hip did better if a therapist had shown them how to use everyday aids. They had improved more in pain and daily tasks, 6 weeks after the operation.",
     "joints": ["knee", "hip"],
     "goals": ["hip-wash", "hip-socks", "knee-wash"],
     "situations": ["before", "after"],
     "topics": ["shower", "a bath", "getting dressed", "aids"],
     "appliesTo": "40 people over 60 in Iran, all with a new hip. Both groups had ordinary occupational therapy.",
-    "limits": "The summary does not say which aids were used. A review of 3 trials with 492 people was too weak to tell whether aids and advice help. That does not mean they are useless.",
+    "limits": "The summary does not say which aids were used. A review of 3 trials with 492 people was too weak to tell whether aids and advice help. A British trial with 44 people only tested whether such a study can be done. None of this means that aids are useless.",
     "kind": "randomised trial",
     "people": 40,
     "treated": 20,
@@ -344,7 +364,8 @@
     "basis": "abstract",
     "also": [
       { "source": "Smith and others, Cochrane Database of Systematic Reviews", "year": 2016, "url": "https://pubmed.ncbi.nlm.nih.gov/27374001/", "basis": "abstract" },
-      { "source": "Kim and others, Occupational Therapy International", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/41923488/", "basis": "full text" }
+      { "source": "Kim and others, Occupational Therapy International", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/41923488/", "basis": "full text" },
+      { "source": "Jepson and others, Clinical Rehabilitation", "year": 2016, "url": "https://pubmed.ncbi.nlm.nih.gov/25795459/", "basis": "abstract" }
     ],
     "ask": "What could make washing and dressing easier for me in the first weeks, and who could show me before I go home?",
     "checked": "2026-12-24"
@@ -375,13 +396,13 @@
   {
     "ref": "E17",
     "title": "After 6 weeks, about 6 in 10 were driving again, and 4 in 10 not yet",
-    "says": "In a British study, about 6 in 10 drivers were driving 6 weeks after a new hip or knee, and 4 in 10 not yet. The NHS says to wait at least 6 weeks, and to check with your doctor first. In the study it was 57 of 100 with a new hip and 61 with a full new knee, all on the right side.",
+    "says": "In a British study, about 6 in 10 drivers drove again 6 weeks after a new hip or knee. The NHS says to wait at least 6 weeks after a new hip or knee, 3 after a partial knee, and ask your doctor first. In the study it was 57 of 100 with a new hip and 61 with a full new knee.",
     "joints": ["knee", "hip"],
     "goals": ["knee-transport", "hip-transport"],
     "situations": ["driving", "after"],
     "topics": ["driving"],
-    "appliesTo": "592 drivers, 271 with a new hip and 321 with a full new knee, all on the right side. In a Danish study, 77 of 100 with a new hip and 65 of 100 with a full new knee drove again within 6 weeks.",
-    "limits": "Nobody checked whether they drove safely. In tests, people took about 6 weeks to brake as fast as before the operation, and braking is only one part of driving. The 592 drivers had been told much the same as the NHS says. Do not drive if you couldn't do an emergency stop, and ask your insurer first.",
+    "appliesTo": "592 drivers, 271 with a new hip and 321 with a full new knee, all on the right side. In a Danish study, 77 of 100 drove within 6 weeks with a new hip, and 65 with a full new knee.",
+    "limits": "Nobody checked if they drove safely. In tests, people took about 6 weeks to brake as fast as before. Don't drive if you couldn't do an emergency stop, or if a medicine makes you sleepy. Ask your insurer first, and your doctor about strong painkillers. Tell the DVLA if you can't drive for 3 months.",
     "kind": "study without comparison",
     "people": 592,
     "year": 2025,
@@ -394,7 +415,10 @@
       { "source": "Patel and others, Hip International", "year": 2023, "url": "https://pubmed.ncbi.nlm.nih.gov/33736494/", "basis": "full text" },
       { "source": "Giannoudis and others, The Knee", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/33945981/", "basis": "abstract" },
       { "source": "NHS, Recovering from a hip replacement", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/", "basis": "official advice" },
-      { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" }
+      { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" },
+      { "source": "GOV.UK, Surgery and driving", "url": "https://www.gov.uk/surgery-and-driving", "basis": "official advice" },
+      { "source": "GOV.UK, Drugs and driving: the law", "url": "https://www.gov.uk/drug-driving-law", "basis": "official advice" },
+      { "source": "NHS, Codeine", "year": 2026, "url": "https://www.nhs.uk/medicines/codeine/", "basis": "official advice" }
     ],
     "ask": "When could I safely drive again, given which leg it is and the medicines I take?",
     "checked": "2026-12-24"
@@ -402,13 +426,13 @@
   {
     "ref": "E18",
     "title": "We found no test of what helps with shopping bags or buses",
-    "says": "We found no trial of what helps with shopping bags or buses after a new knee or hip. At one Dutch hospital, 94 of 100 people with a new knee did their food shopping again within 3 months. Nobody checked what had helped them.",
+    "says": "We found no trial of what helps with shopping bags or buses. The NHS says to carry no shopping for 3 months after a new knee, and nothing heavy after a new hip until you are told.",
     "joints": ["knee", "hip"],
     "goals": ["knee-shop", "hip-shop", "knee-transport", "hip-transport"],
     "situations": ["after"],
     "topics": ["shopping", "public transport"],
     "appliesTo": "Nobody yet. We read the summaries of all 25 papers that a search of PubMed, a library of medical research, found on 22 December 2026.",
-    "limits": "The Dutch people were fairly healthy. In a French study of new hips, 83 of 100 were walking, driving and shopping again within 3 months. Something can help without ever having been tested.",
+    "limits": "At one Dutch hospital, 94 of 100 fairly healthy people with a new knee did their food shopping again within 3 months. The study does not say how they got it home. In a French study of new hips, 83 of 100 were walking, driving and shopping again within 3 months.",
     "kind": "not tested yet",
     "people": 0,
     "year": 2026,
@@ -418,7 +442,9 @@
     "basis": "our own search",
     "also": [
       { "source": "Peters and others, World Journal of Orthopedics", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/39070937/", "basis": "full text" },
-      { "source": "Fauré and others, Orthopaedics and Traumatology: Surgery and Research", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42431260/", "basis": "abstract" }
+      { "source": "Fauré and others, Orthopaedics and Traumatology: Surgery and Research", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42431260/", "basis": "abstract" },
+      { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" },
+      { "source": "NHS, Recovering from a hip replacement", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/", "basis": "official advice" }
     ],
     "ask": "How could I get my shopping home in the first weeks, and when is it safe to carry bags?",
     "checked": "2026-12-24"
@@ -449,8 +475,8 @@
   },
   {
     "ref": "E20",
-    "title": "Exercise before surgery: a small gain for knees, not clear for hips",
-    "says": "People who exercised before a new knee managed a little better for about 3 months after it. From 6 months on there was no clear difference. Reviews do not agree about pain, or about new hips.",
+    "title": "Exercise before surgery: a gain while you wait, and less after it",
+    "says": "People who exercised before a new knee or hip managed better while they waited. It also helped a little for about 3 months after a new knee, but after a new hip the reviews do not agree. From 6 months on there was no clear difference with knees, and reviews do not agree about pain.",
     "joints": ["knee", "hip"],
     "goals": ["knee-pain", "knee-walk", "knee-stand", "knee-stairs", "hip-pain", "hip-walk", "hip-stand", "hip-stairs"],
     "situations": ["before"],
@@ -520,13 +546,13 @@
   {
     "ref": "E23",
     "title": "What the NHS records on new knees and hips can't tell you",
-    "says": "The NHS records can't show what happens without the operation: everyone in them had it. In trials, a new joint did more for pain and daily life than exercise and other care. New knees came with more serious problems, 24 against 6 in groups of 50.",
+    "says": "The NHS records can't show how people do without a new joint: they all had one. In trials, a new joint did more for pain and daily life than exercise and other care, but it has risks of its own. In a year, 50 people with a new knee had 24 serious health problems, and 50 who tried exercise first had 6.",
     "joints": ["knee", "hip"],
     "goals": ["knee-better", "hip-better", "knee-result", "hip-result"],
     "situations": ["before"],
     "topics": ["without the operation"],
-    "appliesTo": "329 people with bad arthritis who could have had a new joint. In Denmark 100 had a bad knee and 109 a bad hip, and in Finland 120 had a bad hip.",
-    "limits": "Of those who tried exercise first, 32 of 100 had a new knee within 2 years. For hips it was 21 of 100 within half a year in Denmark, and 38 within a year in Finland. Of the 24 problems, 8 were at the knee. In the Danish hip trial there was no such gap, but most problems were known ones of a new hip.",
+    "appliesTo": "329 people with bad arthritis who could have had a new joint: 100 knees and 109 hips in Denmark, and 120 hips in Finland. The knee trial left out people whose pain was above 6 out of 10.",
+    "limits": "Of the 24 problems, 8 were at the knee. In the Danish hip trial there was no such gap, but most problems were known ones of a new hip. Of those who tried exercise first, 32 of 100 had a new knee within 2 years. For hips it was 21 of 100 within half a year in Denmark, and 38 within a year in Finland.",
     "kind": "randomised trial",
     "people": 329,
     "treated": 163,
@@ -538,7 +564,8 @@
     "also": [
       { "source": "Skou and others, Osteoarthritis and Cartilage (the same trial after 2 years)", "year": 2018, "url": "https://pubmed.ncbi.nlm.nih.gov/29723634/", "basis": "abstract" },
       { "source": "Frydendal and others, New England Journal of Medicine", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/39476341/", "basis": "abstract" },
-      { "source": "Talonpoika and others, Bone and Joint Journal", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42061873/", "basis": "abstract" }
+      { "source": "Talonpoika and others, Bone and Joint Journal", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42061873/", "basis": "abstract" },
+      { "source": "Steinhaus and others, HSS Journal (a comment on the knee trial)", "year": 2017, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5481268/", "basis": "full text" }
     ],
     "ask": "What could happen if I waited, or tried exercise first?",
     "checked": "2026-12-24"
@@ -548,10 +575,7 @@
     "title": "Still struggling? NICE says you should be offered more help",
     "says": "NICE, which advises the NHS, says you should be offered sessions with a therapist if daily tasks are hard after a new knee or hip. The same goes if your own exercises do not get you where you want to be. If you get new or worse pain, or a new limp, your GP should send you to a joint specialist.",
     "joints": ["knee", "hip"],
-    "goals": [
-      "knee-kneel", "knee-pain", "knee-night", "knee-wash", "knee-transport", "knee-walk", "knee-stand", "knee-limp", "knee-work", "knee-giveway", "knee-shop", "knee-stairs",
-      "hip-pain", "hip-sudden", "hip-night", "hip-wash", "hip-transport", "hip-walk", "hip-stand", "hip-limp", "hip-work", "hip-socks", "hip-shop", "hip-stairs"
-    ],
+    "goals": ["knee-kneel", "knee-pain", "knee-night", "knee-wash", "knee-transport", "knee-walk", "knee-stand", "knee-limp", "knee-work", "knee-giveway", "knee-shop", "knee-stairs", "hip-pain", "hip-night", "hip-wash", "hip-transport", "hip-walk", "hip-stand", "hip-limp", "hip-work", "hip-socks", "hip-shop", "hip-stairs"],
     "situations": ["after"],
     "topics": ["more help", "lasting pain", "limping", "physiotherapy"],
     "appliesTo": "Adults with a planned new knee or hip on the NHS in England.",
@@ -569,13 +593,13 @@
   {
     "ref": "E25",
     "title": "How many years a new knee lasts",
-    "says": "Most new knees last 20 years or more: about 90 of 100 were still in place by then in a large British study. For the kind most used today it is about 95 in the national records. Of people who had it done at 70 or older, about 5 of 100 ever need it done again.",
+    "says": "Most full new knees last over 20 years: in a large British study, about 90 of 100 people who lived that long still had theirs. For the kind most used now the national records say about 95. Of those who had it done at 70 or older, about 5 of 100 ever need it done again.",
     "joints": ["knee"],
     "goals": ["knee-again"],
     "situations": ["before", "after"],
     "topics": ["how long it lasts"],
     "appliesTo": "54,276 people in British GP records. They got a full new knee between 1991 and 2011, at 50 or older, and were 70 on average.",
-    "limits": "These are estimates: only 152 people were followed for 20 years. They count second operations, not pain. The younger you are, the higher the chance: up to 1 in 3 for men in their early 50s. Partial knees are done again more often. In Finland 70 of 100 lasted 25 years, against 82 of 100 full ones.",
+    "limits": "These are estimates: only 152 people were followed for 20 years. They count second operations, not pain. The younger you are, the higher the chance: up to 1 in 3 for men in their early 50s. Partial knees are done again more often: in Finland, 70 of 100 lasted 25 years, against 82 of 100 full ones.",
     "kind": "study without comparison",
     "people": 54276,
     "year": 2017,
@@ -593,13 +617,13 @@
   {
     "ref": "E26",
     "title": "How many years a new hip lasts",
-    "says": "Most new hips last 20 years or more: about 85 of 100 were still in place by then in a large British study. For the kinds used today it is about 94 in eight national registers. Of people who had it done at 70 or older, about 5 of 100 ever need it done again.",
+    "says": "Most new hips last over 20 years: in a large British study, about 85 of 100 people who lived that long still had theirs. For the kinds used today it is about 94 in the records of eight countries. Of those who had it done at 70 or older, about 5 of 100 ever need it done again.",
     "joints": ["hip"],
     "goals": ["hip-again"],
     "situations": ["before", "after"],
     "topics": ["how long it lasts"],
     "appliesTo": "63,158 people in British GP records. They got a new hip between 1991 and 2011, at 50 or older, and were 69 on average.",
-    "limits": "These are estimates: only 444 people were followed for 20 years. In Finland, with many older kinds, 70 of 100 lasted that long. They count second operations, not pain. Men in their early 50s need more: about 3 in 10. Several authors of the study of today's kinds were paid by makers of new joints.",
+    "limits": "These are estimates: only 444 people were followed for 20 years. They count second operations, not pain. Men in their early 50s need more of them: about 3 in 10. In Finland, with many older kinds, 70 of 100 lasted 20 years. Several authors of the study of today's kinds were paid by makers of joints.",
     "kind": "study without comparison",
     "people": 63158,
     "year": 2017,

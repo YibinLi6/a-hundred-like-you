@@ -1,8 +1,9 @@
-// The panel that sets up the AI. A judge with a key of their own goes through it first, and a key may
-// only ever reach the company that the visitor has read on the button.
+// The panel that sets up the AI. Whoever has a key of their own goes through it first, and a key may only
+// ever reach the company that the visitor has read on the button.
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { gate } from "../helpers/model.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { caption, openPage, scene, textOf, write } from "../helpers/window.mjs";
 
@@ -14,6 +15,12 @@ const NOT_A_REAL_KEY = "for-this-test-only-0000000000000000";
 const KEY = '[data-agent-check="key"]', SAVE = '[data-agent-check="key-save"]', COMPANY = '.setup select[name="provider"]', STATUS = ".setup form [role=status]";
 
 const refused = async () => ({ status: 401, contentType: "application/json", body: '{"error":{"message":"No such key","code":401}}' });
+/** A company whose AI is the stand-in for ours. */
+const answering = ({ model }) => async (request) => {
+  if (request.method() !== "POST") return { status: 404 };
+  const answer = await fetch(model.url, { method: "POST", body: request.postData() });
+  return { status: answer.status, contentType: answer.headers.get("content-type"), body: await answer.text() };
+};
 
 /**
  * Opens the page. The test itself answers for every company, so nothing leaves this computer.
@@ -183,12 +190,7 @@ export function setup(world) {
   test("a whole conversation on a key of the visitor's own shows it to no other website and not to us", async (t) => {
     const words = "What does research say about kneeling on my own account?", key = `test-key-${NOT_A_REAL_KEY}`;
     const { page, holders, requests } = await open(t, world, {
-      kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" },
-      company: async (request) => {
-        if (request.method() !== "POST") return { status: 404 };
-        const answer = await fetch(world.sites.model.url, { method: "POST", body: request.postData() });
-        return { status: answer.status, contentType: answer.headers.get("content-type"), body: await answer.text() };
-      },
+      kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" }, company: answering(world.sites),
     });
     await page.locator("#ai").click();
     await page.locator(COMPANY).selectOption({ label: "OpenRouter" });
@@ -233,6 +235,39 @@ export function setup(world) {
     await page.getByRole("button", { name: "Go on without an AI" }).click();
     await panel.waitFor({ state: "hidden" });
     assert.deepEqual(await saved(page), [null, null]);
+  });
+
+  // The page once said that the AI is off, or that the key is deleted. Then the same AI got their words once more.
+  for (const [change, flowers, says] of [
+    ["Go on without an AI", "dahlias", /^The AI is off\. The page matches your words one by one\./],
+    ["Stop using it", "lilies", /^The key is deleted from this browser\./],
+    ["Save and use it with Groq", "asters", /^The AI guide is on: Groq, /],
+  ]) test(`"${change}", while an AI reads: it gets nothing more, and the page says so`, async (t) => {
+    const words = `I want to kneel and plant my ${flowers} again, it is my knee`, { model } = world.sites, reading = gate();
+    model.when(words, reading.step);
+    const { page } = await open(t, world, { company: answering(world.sites) });
+    const panel = page.locator("dialog.setup"), press = (name) => page.getByRole("button", { name }).click();
+    const typeKey = () => page.locator(KEY).fill(`gsk_${NOT_A_REAL_KEY}`);
+    if (change === "Stop using it") {
+      await page.locator("#ai").click();
+      await typeKey();
+      await press("Save and use it with Groq");
+      await panel.waitFor({ state: "hidden" });
+    }
+    const isAsked = page.waitForRequest((request) => request.method() === "POST" && request.url().endsWith("/chat/completions"));
+    await page.locator("#say").fill(words);
+    await page.keyboard.press("Enter");
+    await isAsked;
+    await scene(page, "listening");
+    await page.locator("#ai").click();
+    if (change === "Save and use it with Groq") await typeKey();
+    await press(change);
+    await scene(page, "pictures");
+    if (await panel.isVisible()) await page.keyboard.press("Escape");
+    reading.open();
+    await page.waitForTimeout(1200);
+    assert.match(await caption(page), says);
+    assert.equal(model.askedAbout(words).length, 1);
   });
 
   test("a key from signing in stays in this tab, too, and the copies that the runtime made are gone", async (t) => {

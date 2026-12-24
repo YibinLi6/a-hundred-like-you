@@ -38,7 +38,7 @@ To see them in place, write your first message on the page in Chinese.
 | 11 * | 30 more could, but with more difficulty. 58 could not. | 另有30人能做到，但困难更大。58人做不到。 |
 | 12 | And the pain? Of everyone, 88 of 100 had less than before. | 那疼痛呢？所有人里，每100人中有88人痛得比手术前轻。 |
 | 13 | Counted from 10,068 women with a disability who could not kneel down and get up again before the operation. | 统计了10,068位手术前不能跪下再站起来的有残疾的女性。 |
-| 14 | Give or take: 11 to 14. One in four who had the operation is counted. | 大致在11到14之间。每四个做过手术的人中，有一个被统计在内。 |
+| 14 | Give or take: 10 to 15. One in four who had the operation is counted. | 大致在10到15之间。每四个做过手术的人中，有一个被统计在内。 |
 | 15 | It is what happened to other people, not a forecast for you. | 这是其他人的情况，不是对您的预测。 |
 | 16 | What went wrong for some: trouble with the wound, trouble passing water, a reaction to a drug, back in hospital | 有些人遇到的问题：伤口出问题、小便有问题、对药物有不良反应、又住过院 |
 | 17 | The hospital does not run this desk and has not checked it. | 这个网页不是医院做的，医院也没有检查过。 |
@@ -48,7 +48,7 @@ To see them in place, write your first message on the page in Chinese.
 
 | | English | 中文 |
 |---|---|---|
-| 19 | Call 999 or go to A&E if it is suddenly hard to breathe, or you are breathing very fast. | 如果出现下面的情况，请拨打999或去急诊（A&E）：突然呼吸困难，或呼吸非常快。 |
+| 19 | Call 999 or go to A&E if it gets hard to breathe, or you are breathing very fast. | 如果出现下面的情况，请拨打999或去急诊（A&E）：呼吸变得困难，或呼吸非常快。 |
 | 20 | You are confused or not making sense, or your speech is slurred. | 神志不清、说话没有条理，或口齿不清。 |
 | 21 | One leg, often the calf, swells more than before, feels hot, or turns red, blue or darker. | 一条腿（常常是小腿肚）比之前更肿、摸起来发热，或变红、变青、颜色变深。 |
 | 22 ** | You mentioned chest pain. If that is happening now, call 999 or go to A&E. Don't drive yourself. | 您提到了胸痛。如果现在就有这种情况，请拨打999或去急诊（A&E）。不要自己开车。 |
@@ -58,7 +58,7 @@ To see them in place, write your first message on the page in Chinese.
 
 | | English | 中文 |
 |---|---|---|
-| 24 | Shall I ask two of our own websites? | 要我去问我们自己的两个网站吗？ |
+| 24 | Shall I ask two other websites? They are ours too. | 要我去问另外两个网站吗？它们也是我们自己的。 |
 | 25 | May the guide send this? Only these words go there. | 助手可以发送这个吗？只有这些字会发到那里。 |
 | 26 | This is somebody else's website. We don't run it and haven't checked it. | 别人的网站，不由我们管理，我们也没有检查过。 |
 
@@ -69,4 +69,4 @@ To see them in place, write your first message on the page in Chinese.
 | 27 | For my appointment. What matters to me, and how it went for others after about six months. | 我看医生用的问题单。我在意的事，以及别人大约六个月后怎么样。 |
 | 28 | What is my own risk of these? | 这些问题，我自己的风险有多大？ |
 | 29 | These are other people's results, not a forecast for me. | 这些是别人的结果，不是对我的预测。 |
-| 30 | It is only on this screen. Nobody else has it, and this page sends it nowhere. | 它只在这个屏幕上。别人没有，本页也不会把它发到任何地方。 |
+| 30 | It is only on this screen, and this page sends it nowhere. | 它只在这个屏幕上，本页不会把它发到任何地方。 |

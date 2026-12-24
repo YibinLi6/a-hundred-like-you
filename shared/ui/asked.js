@@ -148,7 +148,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     draw();
     sheet.open();
   });
-  for (const event of ["answered", "partner-reply", "change"]) agents.on(event, () => update({ isNew: inLog() !== drawn }));
+  for (const event of ["sent", "answered", "partner-reply", "change"]) agents.on(event, () => update({ isNew: inLog() !== drawn }));
   update();
   return { update };
 }

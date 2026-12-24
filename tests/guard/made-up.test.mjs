@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load, read } from "../agents/helpers/source.mjs";
 
+const { sentencesOf } = await load("shared/agents/caption.js");
 const { CLAIMS } = await load("shared/guard/claims.js");
 const { guard } = await load("shared/guard/guard.js");
 const { inDigits, valueOf } = await load("shared/guard/numbers.js");
@@ -76,6 +77,27 @@ const names = CARDS.map(({ title }) => title);
 
 test("a title stands as it is, with the figures in it", () => {
   for (const { ref, title } of CARDS) assert.deepEqual(guard(`${title} [${ref}].`, { cards, names }), [{ type: "text", text: `${title} ` }, { type: "card", ref }, { type: "text", text: "." }]);
+});
+
+// Our desks put the reference before the full stop. "After most new knees and hips you may put your weight on the leg" once lost its "most".
+test("a sentence of a card stands as it is, too, wherever its reference stands, and nothing that is added to it", () => {
+  for (const { ref, says, appliesTo, limits } of CARDS) for (const sentence of [says, appliesTo, limits].flatMap((text) => sentencesOf(text ?? ""))) {
+    const open = sentence.replace(/\.$/, "");
+    for (const said of [`${open} [${ref}].`, `${sentence} [${ref}]`]) assert.deepEqual(struck(said, { cards, names }), [], said);
+    const more = struck(`${open}, and 97 of 100 are happy [${ref}].`, { cards, names });
+    assert.ok(more.some(({ text }) => text.includes("97 of 100")), sentence);
+  }
+});
+
+test("a sentence of a card that an AI has changed, or tells without the card, has no such rights", () => {
+  const flying = "For a flight of more than 4 hours, three say about 3 months, because of the danger of a blood clot";
+  const cards = new Map([["H98", { ref: "H98", title: "Flying", says: `${flying}.` }], ["H99", { ref: "H99", title: "Driving", says: "Ask first." }]]); // ours get better words from time to time
+  const left = (said) => struck(said, { cards }).map(({ text }) => text);
+  assert.deepEqual(left(`${flying} [H98].`), []);
+  assert.deepEqual(left(`${flying.replace("3 months", "3 weeks")} [H98].`), ["three", "3 weeks"]);
+  assert.deepEqual(left(`${flying.replace(", because of the danger of a blood clot", "")} [H98].`), ["three"]);
+  assert.deepEqual(left(`${flying} [H99].`), ["three", "3 months"]);
+  assert.deepEqual(left(`${flying}.`), ["three", "3 months"]);
 });
 
 test("a time or a title's figure needs its card next to it", () => {

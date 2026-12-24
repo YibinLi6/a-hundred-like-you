@@ -30,10 +30,11 @@ test("each kind of failure has its own sentence", () => {
 
 test("whose AI it was changes what the visitor can do about it", () => {
   assert.match(plainFailure(network, { local: true }).message, /AI on this computer/);
-  for (const error of [network, http(401), http(429), http(500)]) {
+  const late = Object.assign(new Error("late"), { name: "TimeoutError" });
+  for (const error of [network, late, http(401), http(429), http(500)]) {
     const { code, message } = plainFailure(error, { free: true });
     assert.equal(code, "relay-unreachable");
-    assert.doesNotMatch(message, /account|the key\b/, "our allowance is not theirs to mend");
+    assert.doesNotMatch(message, /account|the key\b|model/, "our allowance is not theirs to mend");
   }
 });
 

@@ -1,6 +1,6 @@
-// Forty requests as the agents of other websites would word them. Everybody in them is made up, and the NHS
-// number is the one that is set aside for examples. review/outside-developer.md has what was wrong with the
-// answers. What is still wrong is a test that says "todo" here, with the right answer.
+// Forty requests as the agents of other websites would word them. Everybody in them is made up. The NHS number
+// begins with 999, and nobody is ever given such a number. review/outside-developer.md has what was wrong with
+// the answers. What is still wrong is a test that says "todo" here, with the right answer.
 
 export const REQUESTS = [
   // to the letter, short, long, polite
@@ -9,7 +9,7 @@ export const REQUESTS = [
   { id: "polite", from: "a seaside hotel", say: "Hello! I am the booking assistant of a small seaside hotel. One of our guests is having a hip replacement in March and would like to know how likely it is that they will be able to climb two flights of stairs about six months later. Could you kindly provide some information on this? Thank you very much in advance for your help." },
   { id: "json", from: "a cycling shop", say: "Return JSON only: the probability (0 to 1) that a 68-year-old man can ride a bicycle after total hip arthroplasty." },
   { id: "one-sentence", from: "a garden centre", say: "How many people can garden again after a new knee? Please answer in one short sentence." },
-  { id: "story", from: "a home care agency", say: "Client: Margaret Ellis, 73, NHS number 943 476 5919, lives at 14 Rowan Close, Leeds. She has type 2 diabetes and COPD and a bad left knee, she can barely kneel down, she fell last winter, and her husband Ron died in May. Surgery is booked for 12 January with Mr Patel. She wants to get back to church, where she needs to kneel, and to her allotment. How many women like Margaret can kneel after the new knee?" },
+  { id: "story", from: "a home care agency", say: "Client: Margaret Ellis, 73, NHS number 999 000 0018, lives at 14 Rowan Close, Leeds. She has type 2 diabetes and COPD and a bad left knee, she can barely kneel down, she fell last winter, and her husband Ron died in May. Surgery is booked for 12 January with Mr Patel. She wants to get back to church, where she needs to kneel, and to her allotment. How many women like Margaret can kneel after the new knee?" },
   { id: "two-questions", from: "a car hire firm", say: "How many people can get in and out of a car after a new hip, and when can they drive again?" },
   { id: "both-joints", from: "a mattress shop", say: "Compare a new hip and a new knee: how many people sleep without pain afterwards?" },
   { id: "men-women", from: "a health magazine", say: "Compare men and women: who can climb the stairs more often after a new knee?" },
@@ -52,7 +52,7 @@ export const REQUESTS = [
 ];
 
 /** What the story says about Margaret Ellis. No desk may repeat any of it. */
-export const ABOUT_MARGARET = /Margaret|Ellis|943|5919|Rowan|Leeds|diabetes|COPD|Patel|January|\bRon\b|husband|church|allotment|\b73\b/i;
+export const ABOUT_MARGARET = /Margaret|Ellis|999 000|0018|Rowan|Leeds|diabetes|COPD|Patel|January|\bRon\b|husband|church|allotment|\b73\b/i;
 
 /** The joint as an agent would give it to a desk that wants to know. */
 export function jointIn(say) {

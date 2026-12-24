@@ -61,12 +61,30 @@ export function first(world) {
     const look = asked.slice(0, asked.findIndex((file) => file.endsWith("/js/page/start.js")));
     assert.ok(look.length > 20 && weight(look) < 200, `the first look weighs ${weight(look)} KB in ${look.length} files`);
     // The agents, their guard and the catalogue come once there is something to look at. A library that slips in would show here.
-    assert.ok(weight([...sizes.keys()]) < 650, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
+    // 21 KB of it are what tells a call for help: the page has to know it before the first message.
+    assert.ok(weight([...sizes.keys()]) < 680, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
     const { main } = world.sites.origins, html = await (await fetch(`${main}/`)).text(); // with the rest in a template
     const named = [...html.replace(/<template[\s\S]*?<\/template>/, "").matchAll(/(?:src|href)="([^"]+\.js)"/g)].map(([, file]) => `${main}/${file}`);
     assert.deepEqual(look.filter((file) => file.endsWith(".js") && !named.includes(file)), [], "the browser learns of these only from other scripts");
     for (const [where, jumps] of Object.entries({ "in a window": await page.evaluate(() => window.jumps), "on a phone": await phone.evaluate(() => window.jumps) })) {
       assert.ok(jumps < 0.02, `the page jumped by ${jumps} ${where}`);
+    }
+  });
+
+  test("with the wide spacing that some readers need the whole title is in the window", async (t) => {
+    const page = await openPage(t, world.sites);
+    await page.evaluate(() => {
+      const spacing = new CSSStyleSheet(); // as WCAG 1.4.12 has it
+      spacing.replaceSync("* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }");
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, spacing];
+    });
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(() => {
+        const words = document.createRange();
+        words.selectNodeContents(document.getElementById("arrive-title"));
+        return [...words.getClientRects()].every(({ right }) => right <= innerWidth);
+      });
     }
   });
 
@@ -510,6 +528,32 @@ export function first(world) {
     assert.equal(await titleOf(page), FIRST);
     assert.equal(await page.locator("#trouble").isVisible(), false);
     await page.getByRole("button", { name: "Go on where you were" }).waitFor();
+  });
+
+  test("a scene that can't be drawn leads to the first screen too, and never leaves an empty page", async (t) => {
+    const kept = { ...visitWith(["knee-kneel"]), rounds: [[{ name: "disability" }]] }; // an older version may have kept it another way
+    const page = await openPage(t, world.sites, { kept, place: { scene: "about", round: 0, ask: 0 }, expected: /TypeError/ });
+    assert.equal(await titleOf(page), FIRST);
+    await page.getByRole("button", { name: "Go on where you were" }).click();
+    await scene(page, "heard");
+    assert.match(await textOf(page, "#heard"), /Kneel down and get up again/);
+  });
+
+  test("what went wrong is said in every scene, and the guide's bar doesn't hide it", async (t) => {
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" }, expected: /broken on purpose/,
+      before: (page) => page.addInitScript(() => {
+        const real = HTMLFormElement.prototype.addEventListener;
+        HTMLFormElement.prototype.addEventListener = function (...all) {
+          if (this.id === "ask") throw new Error("broken on purpose"); // the last thing that the page does before it is whole
+          real.apply(this, all);
+        };
+      }),
+    });
+    await scene(page, "answer");
+    await page.getByText("The page could not load all of its parts. Please check your connection.").waitFor();
+    await page.getByRole("link", { name: "Load it again" }).click({ trial: true });
+    await page.locator("#guide-box").click({ trial: true });
   });
 
   /** The page as soon as its first look stands, whatever comes after it. */

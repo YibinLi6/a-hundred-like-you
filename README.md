@@ -8,9 +8,9 @@
 
 "Will I kneel in my garden again?" In [one survey](https://doi.org/10.1097/00003086-200211000-00030) of people with a new knee, kneeling and gardening were among the things that mattered most to them. England's official decision guide gives everyone the same figure: 75 of 100 people felt much better.
 
-The records behind such figures know more. Before the operation, and again about six months after, the NHS asks everyone: Can you kneel? Can you do your own shopping? Does pain wake you at night? NHS England publishes the answers without names. Analysts read them. Patients don't.
+The records behind such figures know more. Before the operation, and again about six months after, the NHS asks its patients: Can you kneel? Can you do your own shopping? Does pain wake you at night? NHS England publishes the answers without names. They come as large tables, made for analysts.
 
-Here a patient, or the daughter who is helping, asks those records in her own words. The answer depends a lot on where you start:
+Here a patient, or the daughter who is helping, asks those records in her own words. For kneeling, shopping and stairs the answer depends a lot on where you start, for pain less:
 
 | Could kneel down and get up again with little or no difficulty, about six months after a new knee | |
 | --- | --- |
@@ -29,13 +29,13 @@ No key needed.
 4. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
 5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Then play the AI and try to make it lie.
 
-There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' websites can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
+There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' agents can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
 
 Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the whole page follows. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. An AI made both translations. [Who has checked them](docs/LANGUAGES.md) is written down.
 
 ## Why 256 desks, when the records are public?
 
-NHS England protects patients in the only way a public file can: it blanks them out. Where one to five people share an age band, a sex, a hospital and an operation, their age and sex are gone. That is 16,021 of 121,124 people, and at hospitals with fewer than 30 it is everybody. The file also comes late: operations up to March 2025 were published in April 2026. And it doesn't say whether a new knee was full or partial.
+NHS England protects patients the way many public files do: it blanks them out. Where one to five people share an age band, a sex, a hospital and an operation, their age and sex are gone. That is 16,021 of 121,124 people, and at hospitals with fewer than 30 it is everybody. The file also comes late: operations up to March 2025 were published in April 2026. And it doesn't say whether a new knee was full or partial.
 
 The hospital knows all of that, and may not show it. Alone it couldn't say much either. A typical patient finds 28 people like them at their own hospital, and about 4,600 in England.
 
@@ -64,6 +64,8 @@ The hospital desks are not in the guide's network when the page loads. The visit
 
 It asks other teams, too. "What could I sow once I may kneel again?" is a question for [Sow Clock](https://wbavon.github.io/sow-clock/), a website that isn't ours. The visitor reads the question before it goes, and the answer stands under that website's name.
 
+What several websites say becomes one thing: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
+
 And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). We tried it at [three other teams' sites](docs/checks/other-teams.md), and our figures arrived as we had sent them.
 
 ## The AI finds the words. Code does the counting.
@@ -79,15 +81,15 @@ Because code checks and mends what they write, small models are enough. We test 
 
 ## Are the figures any good?
 
-We wrote down the rule and the test first, and committed both. Then we opened the answers of the newest year, which nobody here had looked at. For a typical goal the page's figure was **0.9 points off, where chance alone makes 0.6** ([the plan and what came out](research/unseen-year.md)).
+We wrote down the rule and the test first, and committed both. Then we opened the answers of the newest year, which nobody here had looked at. For a typical goal the page's figure was **0.9 points off, where chance alone makes 0.6** ([the plan and what came out](research/unseen-year.md)). Furthest off was kneeling, the question of our own example: 2.5 points.
 
-NHS England publishes some of the same figures itself, and ours are within 1 point of them. A full statistical model does somewhat better. We keep the counts, because anyone can check a count. At a few hospital groups we found answers that can't be right, such as best and worst swapped in one column, and left them out. All of it, with where we are weak, is in [research/](research/).
+NHS England publishes some of the same figures itself, and ours are within 1 point of them. A full statistical model does somewhat better. We keep the counts, because anyone can check a count. At a few hospital groups we found answers that can hardly be right, such as best and worst swapped in one column, and left them out. All of it, with where we are weak, is in [research/](research/).
 
 ## What it can't tell you
 
 - It is what happened to other people, not a forecast for you.
-- We see about one in four of the people who were operated on: those who answered both times and could be matched. Nobody can tell from these records how the others did.
-- It is about six months after the operation. Many people go on improving.
+- We see about one in four of the people who were operated on: those who answered both times and could be matched. Nobody can tell from these records how the others did. If they did as much worse as people who needed help with the form, a typical figure would be about 6 of 100 lower.
+- It is about six months after the operation. The records say nothing about later.
 - Nobody here was left without an operation, so it can't say what waiting would do.
 - It never says whether to have the operation.
 
@@ -114,7 +116,7 @@ To check our work, once the data and the build are there:
 
 ```sh
 python3 tests/second-look/second_look.py  # opens the tables of two hospitals and counts again, with none of our code: seconds
-npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome
+npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome and the internet, 15 minutes
 npm ci                                    # one package, with which the tests open Chrome
 npm test                                  # everything: about 25 minutes with 4 processors
 ```
@@ -147,7 +149,7 @@ node --test --test-name-pattern="never leaves the page" tests/page/page.test.mjs
 | [`review/`](review/) | the attack on our own desks, with every program that was used, and what others found who read the code and followed these documents |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
-| [`examples/`](examples/walking-group/) | a small website of a made-up walking group that asks ours |
+| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files |
 | [`data/`](data/) | the 256 hospitals: their names, towns and regions |
 | [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
 | [`tests/`](tests/) | the tests, among them whole visits in a real browser |
