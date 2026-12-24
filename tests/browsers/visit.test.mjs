@@ -239,6 +239,13 @@ function visit(visitor, screen) {
       await page.getByRole("button", { name: "Add the last desk" }).click();
       await says(page, "#together [data-aloud]", "The last desk is in and the noise is gone.");
     });
+    await step("turned", async () => { // Safari complains if a part grows while it tells others their new sizes
+      const { width, height } = SCREENS[screen];
+      for (const size of [{ width: height, height: width }, { width, height }]) {
+        await page.setViewportSize(size);
+        await page.waitForTimeout(400);
+      }
+    });
     await step("count the files", async () => {
       await page.goto(`${at.main}/check/#count`);
       await page.locator("#count [data-choose]").click();
