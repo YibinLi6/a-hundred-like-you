@@ -402,6 +402,25 @@ Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-trea
 
 Left out: positions one by one. No page we read describes them. The NHS page on new knees and Arthritis UK's page on new knees say nothing about sex.
 
+## H26 Swimming, cycling, dancing and other sport
+
+Read: Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Tees and Hartlepool NHS Foundation Trust, [Hip Replacement](https://www.nth.nhs.uk/resources/hip-replacement-2/). Arthritis UK, [hip](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/) and [knee](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Yes to swimming, cycling and golf with both joints | Newcastle, both pages, "Return to usual exercise and sports" |
+| Gently, and after about 6 weeks | Hip: Newcastle, the same place, "usually after six weeks". North Bristol, "Returning to full activities": exercise bike and golf from six weeks. Knee: Newcastle, no public pool for six weeks |
+| Once the wound has healed | North Bristol, hip leaflet, the same place. Arthritis UK, hip page, "What about sport and exercise after hip surgery?" |
+| Dancing on a new hip: hard at first, fine after about 3 months | Arthritis UK, hip page, the same place. It says the same of golf and bowls, so it is later there than the hospitals |
+| Several say not to run, jump or play contact sports | Newcastle, both pages, on running and jogging, and the knee page also on jumping, under "Limitations". North Bristol, hip leaflet, on contact sports. Arthritis UK, knee page, "What about exercise following a knee replacement?": all sport but contact sports, which can loosen the joint |
+| They differ on tennis and skiing | Tennis with a new hip: North Bristol suggests it from around 3 months, and Arthritis UK says that some advise against it. Skiing: Arthritis UK's hip page names it as a risk because of falls, and its knee page says it can gradually become possible |
+| One hospital allows any stroke as soon as the wound is dry | Royal National Orthopaedic Hospital, "Will I be able to swim after my hip replacement?" |
+| Another says 6 weeks, and longer for breaststroke | North Tees, "Can I go swimming?": not for the first 6 weeks, and no breaststroke until the hip is more comfortable |
+| Many people with a new knee need 2 to 3 months | Newcastle, knee page, the same place: many people are back at these activities within 2 to 3 months |
+| A bad fall can break the bone or push a new hip out of place | Royal National Orthopaedic Hospital, "Will I be able to participate in sports after my hip replacement?", last sentence |
+
+Left out: whether sport wears a new joint out sooner. We read no study on it.
+
 ## The pages, with the dates they give for themselves
 
 | Page | Last reviewed or updated |

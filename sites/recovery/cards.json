@@ -681,5 +681,30 @@
     ],
     "ask": "When may I have sex again, and is there any position I should avoid?",
     "checked": "2026-12-24"
+  },
+  {
+    "ref": "H26",
+    "title": "Swimming, cycling, dancing and other sport",
+    "says": "Hospitals we read say yes to swimming, cycling and golf with a new knee or hip after about 6 weeks, if the wound has healed. Dancing on a new hip may be hard at first, but should be fine after about 3 months. Several say not to run, jump or play contact sports, and they differ on tennis and skiing.",
+    "joints": ["knee", "hip"],
+    "goals": [],
+    "situations": ["after"],
+    "when": "weeks 6 to 12",
+    "topics": ["sport", "sports", "swim", "swimming", "breaststroke", "pool", "cycling", "bike", "dance", "dancing", "play golf", "play tennis", "run", "running", "jog", "jogging", "jump", "ski", "skiing"],
+    "appliesTo": "People in England after a planned new knee or hip.",
+    "limits": "Start gently. Hospitals differ on swimming, too: with a new hip, one allows any stroke as soon as the wound is dry. Another says to wait 6 weeks, and longer for breaststroke. With a new knee, many people need 2 to 3 months. A bad fall can break the bone or push a new hip out of place.",
+    "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery",
+    "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/",
+    "basis": "official advice",
+    "also": [
+      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "North Tees and Hartlepool NHS Foundation Trust, Hip Replacement", "url": "https://www.nth.nhs.uk/resources/hip-replacement-2/", "basis": "official advice" },
+      { "source": "Arthritis UK, Hip replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/", "basis": "official advice" },
+      { "source": "Arthritis UK, Knee replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/", "basis": "official advice" }
+    ],
+    "ask": "Which sports may I go back to, and when? Which should I leave out?",
+    "checked": "2026-12-24"
   }
 ]
