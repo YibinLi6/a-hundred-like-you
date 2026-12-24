@@ -88,6 +88,18 @@ export function ears(world) {
     }
   });
 
+  test("a name says enough for somebody who hears nothing else: of how many, what a tap changes, and how to close it", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS), place: SCENES["an answer"].place });
+    await answered(page);
+    const names = (selector) => page.locator(selector).evaluateAll((all) => all.map((one) => one.computedName));
+    assert.deepEqual(await names("#answer .switch button"), [`People like you: ${facts.example.value} of 100`, `Everyone: ${facts["knee-kneel-everyone"].value} of 100`]);
+    const phrases = await names("#answer .whom [data-trait]");
+    assert.ok(phrases.length > 1 && phrases.every((name) => name.endsWith(", change this")), phrases.join(" | "));
+    await page.locator('#answer .whom [data-trait="sex"]').press("Enter");
+    await page.getByRole("dialog", { name: "Are you a woman or a man?" }).getByRole("button", { name: "Close" }).press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement.computedName), "women, change this");
+  });
+
   for (const words of ["My knee is bad and I have chest pain right now", "I can't go on like this and I want to die"]) {
     test(`the numbers to call can be reached with the keys: ${words}`, async (t) => {
       const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith([], { off: true }) });
