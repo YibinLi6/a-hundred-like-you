@@ -14,6 +14,7 @@ import { readReference } from "../guard/references.js";
 import { outOfHundred } from "../kit/lib/answer.js";
 import { readFinding } from "./proposal.js";
 import { learn, sentencesIn } from "./sentences.js";
+import { since } from "./since.js";
 import { Paper, pickQuestions, readyQuestions } from "./sheet-questions.js";
 
 export const SCENES = ["arrive", "heard", "about", "answer", "sheet"];
@@ -54,8 +55,8 @@ export class Visit extends Emitter {
   #nextGoal = 1;
   #answers = new Map();
   #choices = new Map(); // question id > the group the visitor chose, kept over a new count
-  #cards = [];
-  #figures = [];
+  #cards = new Map(); // ref > the card, or null while its desk has not sent it
+  #figures = new Map(); // ref > what the chosen hospital's desk said
   #everyones = new Map(); // question id > the count of everybody's answers, without the visitor's own
   #hospital = null;
   #paper = new Paper();
@@ -474,7 +475,7 @@ export class Visit extends Emitter {
     const numbers = {};
     const put = (ref, step) => { numbers[ref] = inHundred(step, language); };
     for (const [id, everyone] of this.#everyones) put(`everyone:${id}`, everyone);
-    for (const { ref, figure, usual } of this.#figures) {
+    for (const { ref, figure, usual } of this.#figures.values()) {
       if (figure) put(ref, { share: figure.of100 / 100 });
       if (usual) Object.assign(numbers, { [`${ref}:usual`]: inHundred({ share: usual.usual / 100 }, language), [`${ref}:low`]: String(usual.low), [`${ref}:high`]: String(usual.high) });
     }
@@ -493,34 +494,26 @@ export class Visit extends Emitter {
 
   /** The cards on the page: [{ ref, goal, title, says, ... }]. */
   get cards() {
-    return this.#cards.map((card) => ({ ...card }));
+    return [...this.#cards.values()].filter(Boolean).map((card) => ({ ...card }));
   }
 
-  /** Fetches cards from the desk that owns them and shows them. Returns { shown, refused }. */
+  /** Fetches cards from the desks that own them. Each is on the page as soon as it is there. Returns { shown, refused }. */
   async showCards(refs) {
-    const shown = [];
-    const refused = [];
-    for (const ref of [...new Set(list(refs).map((raw) => readReference(raw)?.ref ?? String(raw)))]) {
-      if (this.#cards.some((card) => card.ref === ref)) {
-        shown.push(ref);
-        continue;
-      }
-      const card = await this.partners?.card(ref).catch(() => null);
-      if (!card) {
-        refused.push({ ref, why: "The desk has no such card." });
-        continue;
-      }
-      const goal = this.#open().find((item) => item.question && list(card.goals).includes(item.question));
-      this.#cards.push({ ...card, ref, goal: goal?.id ?? null });
-      shown.push(ref);
-    }
-    if (shown.length) this.#changed("cards");
-    return { shown, refused };
+    const wanted = [...new Set(list(refs).map((raw) => readReference(raw)?.ref ?? String(raw)))];
+    const there = await Promise.all(wanted.map((ref) => this.#bringCard(ref)));
+    return { shown: wanted.filter((_, i) => there[i]), refused: wanted.filter((_, i) => !there[i]).map((ref) => ({ ref, why: "The desk has no such card." })) };
   }
 
-  hideCard(ref) {
-    this.#cards = this.#cards.filter((card) => card.ref !== ref);
+  /** Returns whether the card is on the page now. */
+  async #bringCard(ref) {
+    if (this.#cards.get(ref)) return true;
+    this.#cards.set(ref, null); // it has its place already, so it comes once, however many ask for it
+    const card = await this.partners?.card(ref).catch(() => null);
+    if (!card) return !this.#cards.delete(ref);
+    const goal = this.#open().find((item) => item.question && list(card.goals).includes(item.question));
+    this.#cards.set(ref, { ...card, ref, goal: goal?.id ?? null });
     this.#changed("cards");
+    return true;
   }
 
   /** The hospital the visitor picked: { code, name, town, url }, or null. */
@@ -532,7 +525,7 @@ export class Visit extends Emitter {
     const hospital = code === null ? null : this.partners?.hospital(code);
     if (hospital === undefined) throw new RangeError(`There is no desk for ${code}.`);
     this.#hospital = hospital;
-    this.#figures = this.#figures.filter((figure) => figure.code === code);
+    for (const [ref, figure] of this.#figures) if (figure.code !== code) this.#figures.delete(ref);
     this.#changed("hospital");
   }
 
@@ -547,24 +540,26 @@ export class Visit extends Emitter {
    * figure is null when too few people answered there.
    */
   get figures() {
-    return this.#figures.map((figure) => ({ ...figure }));
+    return [...this.#figures.values()].map((figure) => ({ ...figure }));
   }
 
   /**
    * Fetches one figure of the chosen hospital, such as "RRF:knee-kneel", and shows it.
-   * Null when the reference is not one of that hospital's. A desk that could not be read
-   * comes back with ok: false and is not shown.
+   * Null when the reference is not one of that hospital's, or when they have said meanwhile that it is
+   * another one. A desk that could not be read comes back with ok: false and is not shown.
    */
   async showHospital(ref) {
     const reference = readReference(ref);
     if (reference?.kind !== "hospital" || reference.code !== this.#hospital?.code || !this.questions.has(reference.question)) return null;
-    const known = this.#figures.find((figure) => figure.ref === reference.ref);
+    const known = this.#figures.get(reference.ref);
     if (known) return { ...known };
     const { code, question } = reference;
+    const isStill = since(() => this.#hospital?.code);
     const [own, usual, england] = await Promise.all([this.partners.figure(code, question), this.partners.usual(code, question), this.#everyone(question)]);
+    if (!isStill()) return null;
     const figure = { ...own, usual: own.figure ? usual : null, england, ref: reference.ref, question };
-    if (own.ok && !this.#figures.some((one) => one.ref === figure.ref)) {
-      this.#figures.push(figure);
+    if (own.ok) {
+      this.#figures.set(figure.ref, figure);
       this.#changed("figures");
     }
     return { ...figure };
@@ -590,13 +585,13 @@ export class Visit extends Emitter {
 
   /** Every card and figure the page can show, for the guard. */
   references() {
-    return [...this.#cards.map((card) => card.ref), ...this.#figures.map((figure) => figure.ref)];
+    return [...this.cards.map((card) => card.ref), ...this.#figures.keys()];
   }
 
   // --- The sheet -------------------------------------------------------------------
 
   #ready() {
-    return readyQuestions({ goals: this.#open(), cards: this.#cards, figures: this.#figures, finder: this.finder, told: this.text });
+    return readyQuestions({ goals: this.#open(), cards: this.cards, figures: this.figures, finder: this.finder, told: this.text });
   }
 
   /**
@@ -614,7 +609,7 @@ export class Visit extends Emitter {
   async gather() {
     const refs = await Promise.all(["evidence", "recovery"].map(async (desk) => {
       const cards = await Promise.resolve(this.partners?.cards(desk)).catch(() => null);
-      return this.#open().filter(({ question }) => question && !this.#cards.some((card) => card.desk === desk && card.goals?.includes(question))).map(({ question }) => {
+      return this.#open().filter(({ question }) => question && !this.cards.some((card) => card.desk === desk && card.goals?.includes(question))).map(({ question }) => {
         const { joint } = this.questions.get(question);
         return findCards((cards ?? []).filter((card) => card.when !== "urgent" && card.goals?.includes(question)), this.finder, { joint, about: question })[0]?.ref;
       });
@@ -692,9 +687,9 @@ export class Visit extends Emitter {
       goals: this.goals,
       taps: [...this.#taps],
       choices: [...this.#choices],
-      cards: this.#cards.map((card) => card.ref),
+      cards: [...this.#cards.keys()],
       hospital: this.#hospital?.code ?? null,
-      figures: this.#figures.map((figure) => figure.ref),
+      figures: [...this.#figures.keys()],
       sheet: this.sheet && this.#paper.snapshot(),
       scene: this.scene,
       question: this.question,
@@ -713,8 +708,8 @@ export class Visit extends Emitter {
     this.#taps = new Map(taps.filter(([name, value]) => value === null || this.#askNamed(name)?.includes(value)));
     this.#answers.clear();
     this.#choices = new Map(choices);
-    this.#cards = [];
-    this.#figures = [];
+    this.#cards.clear();
+    this.#figures.clear();
     this.#hospital = (hospital && this.partners?.hospital(hospital)) || null;
     this.#paper = new Paper(sheet ?? {});
     this.sheet = null;
@@ -734,7 +729,7 @@ export class Visit extends Emitter {
       joint: this.#joint || "not said yet",
       question: this.question,
       goals: this.#open().map((goal) => ({ id: goal.id, quote: goal.quote, question: goal.question, ...(goal.question ? {} : { never_asked: true, closest: goal.closest }), state: goal.state })),
-      cards: this.#cards.map((card) => ({ ref: card.ref, title: card.title })),
+      cards: this.cards.map((card) => ({ ref: card.ref, title: card.title })),
       sheet: this.sheet ? "written" : "not written",
     };
   }
