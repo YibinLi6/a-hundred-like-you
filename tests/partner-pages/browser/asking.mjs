@@ -39,12 +39,14 @@ test("the recovery desk asks one thing back, once, and a tap on the answer leads
     await ask(page, typed);
     await question.waitFor();
     assert.equal((await question.innerText()).replace(/\s+/g, " "), asks, at);
+    await page.getByRole("group", { name: asks.replace(/(?<=\?) .+/, ""), exact: true }).waitFor(); // or whoever comes with the Tab key hears "No, button", and not to what
     await press(page, answer);
     await hear(page, says);
+    const isNew = !says.includes("don’t need");
     assert.deepEqual(await page.evaluate(() => {
-      const { id, open } = document.querySelector(":target"), { top } = document.querySelector(":target").getBoundingClientRect();
-      return [id, open, top > -2 && top < innerHeight / 2];
-    }), [card, true, true], at);
+      const one = document.querySelector(":target"), { top } = one.getBoundingClientRect();
+      return [one.id, one.open, top > -2 && top < innerHeight / 2, one.querySelector("summary") === document.activeElement];
+    }), [card, true, true, isNew], `${at}: a new card has the focus, too, because whoever listens doesn't see where the page has gone`);
     await ask(page, "How do I get ready before the operation?");
     await page.locator(":target#H03, :target#H02").waitFor();
     assert.equal(await question.count(), 0, `${at}: one question is enough`);
