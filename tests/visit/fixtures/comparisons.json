@@ -61,7 +61,9 @@
       "How's walking for men?",
       "Can men kneel better?",
       "They only want the figure for men.",
-      "the same for men"
+      "the same for men",
+      "Do blokes get on better with it than we do?",
+      "How did men get on?"
     ],
     "sex=woman": [
       "What about women?",
@@ -81,7 +83,8 @@
       "Because I'm a woman?"
     ],
     "sex=man noPromise": [
-      "Would it be different if I was a man?"
+      "Would it be different if I was a man?",
+      "Would it be 50 if I was a man?"
     ],
     "sex": [
       "Is it worse for women than for men?",
@@ -224,7 +227,13 @@
       "How many over 80 could?",
       "Can people over 80 kneel?",
       "shes 85 does that matter",
-      "what is it for people in their 80s"
+      "what is it for people in their 80s",
+      "I'm 82. What about people my age?",
+      "I'll be eighty-three by then. What did it look like for folk that old?",
+      "She's eighty-four. How did others that old get on?",
+      "What about people in their eighties?",
+      "I'm eighty. Does that matter?",
+      "How was it for people over eighty?"
     ],
     "age noCause": [
       "Is it because I'm old?"
@@ -240,7 +249,9 @@
       "for someone aged 75",
       "I'm 72.",
       "She is 74 years old.",
-      "a woman of 74"
+      "a woman of 74",
+      "I'm seventy-five, does that make a difference?",
+      "My husband is 77. How did people his age get on?"
     ],
     "age=60 to 69 noCause": [
       "is it because im 66"
@@ -567,7 +578,10 @@
       "¿Y los mayores de 80?",
       "82 años",
       "¿Cómo les fue a las personas de 85 años?",
-      "Tengo 82 años. ¿Influye mi edad?"
+      "Tengo 82 años. ¿Influye mi edad?",
+      "Tengo ochenta y dos años, ¿importa?",
+      "Tengo 82 años. ¿Y la gente de mi edad?",
+      "¿Y las personas de más de ochenta años?"
     ],
     "age=under 60": [
       "¿Y los menores de 60?",
@@ -665,6 +679,9 @@
       "No puedo dormir por el dolor",
       "¿Me puede ayudar?",
       "¿Puedo conducir con el bastón?"
+    ],
+    "age=70 to 79": [
+      "Mi madre tiene setenta y ocho años. ¿Cómo les fue a otras personas de su edad?"
     ]
   },
   "zh": {
@@ -840,7 +857,9 @@
       "超過80歲的人呢？",
       "八十多岁的人呢？",
       "对82岁的人来说呢？",
-      "我今年82岁"
+      "我今年82岁",
+      "我82岁了。像我这个年纪的人呢？",
+      "我八十三岁了，这个年纪的人怎么样？"
     ],
     "age=under 60": [
       "60岁以下的人呢？",

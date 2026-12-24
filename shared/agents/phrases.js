@@ -15,6 +15,7 @@
 // A line can be a list, too, when it matters which of its phrases stands somewhere: ["january/jan", …].
 
 import { fold, PLAIN } from "./quotes.js";
+import { remembering } from "./remember.js";
 
 export const HAN = /\p{Script=Han}/u;
 // "l'opération" is two words, and many type "l operation". In "can't" it is one.
@@ -29,7 +30,7 @@ const BEFORE = "(?:[^ /.~]+ ){0,5}?";
 const CLAUSE = /[,;:()、，；：]+|\s[-–—]+\s|[–—]/u;
 
 /** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */
-export const readAs = (text) => fold(text.replace(ELISION, " "));
+export const readAs = remembering((text) => fold(text.replace(ELISION, " ")), () => PLAIN["們"]); // traditional.js brings that sign, with the first Chinese words
 export const plain = (text) => readAs(text).text;
 /** A sentence as it is read when its commas count: "dont drive / call 999". */
 export const inClauses = (sentence) => sentence.split(CLAUSE).map(plain).filter(Boolean).join(" / ");

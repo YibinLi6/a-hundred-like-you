@@ -5,8 +5,9 @@
 //
 //   --runs 5            how often each visit is played
 //   --set first         "first" (first messages), "page" (questions about the page itself),
-//                       "screen" (what people say about a figure on the screen), "back" (what a
-//                       desk asks back), "whole" (whole visits) or "all"
+//                       "screen" (what people say about a figure on the screen), "compared" (the
+//                       same figure for other people), "back" (what a desk asks back), "whole" (whole
+//                       visits) or "all"
 //   --visits file.mjs   plays the first list of visits that this file exports, instead of a set
 //   --only text         only visits whose name contains the text
 //   --parallel 2        visits played at the same time
@@ -29,7 +30,7 @@ import { spentIn } from "../../shared/agents/spent.js";
 import { openBrowser, openSites } from "../agents/helpers/sites.mjs";
 import { openAllowance } from "./allowance.mjs";
 import { judge, judgeAskedBack } from "./judge.mjs";
-import { ABOUT_THE_PAGE, ASKED_BACK, FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
+import { ABOUT_THE_PAGE, ASKED_BACK, COMPARED, FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -51,7 +52,7 @@ const model = options["without-ai"] ? "no AI, only the words the page knows" : o
 
 const HOSPITAL = "RTD"; // a desk that has enough people for every question
 const RELAY_PORT = 8284;
-const SETS = { first: FIRST_MESSAGES, page: ABOUT_THE_PAGE, screen: ON_SCREEN, back: ASKED_BACK, whole: WHOLE_VISITS };
+const SETS = { first: FIRST_MESSAGES, page: ABOUT_THE_PAGE, screen: ON_SCREEN, compared: COMPARED, back: ASKED_BACK, whole: WHOLE_VISITS };
 const own = options.visits && Object.values(await import(pathToFileURL(path.resolve(options.visits)).href)).find(Array.isArray);
 const visits = (own || SETS[options.set] || Object.values(SETS).flat()).filter((visit) => visit.name.includes(options.only));
 
@@ -64,6 +65,7 @@ const state = () => {
     cards: visit.cards.map((card) => card.ref),
     figures: visit.figures.map((figure) => figure.ref),
     answers: visit.goals.filter((goal) => goal.question && visit.shown(goal.question)).map((goal) => goal.question),
+    compared: visit.comparison?.open ?? null,
     sheet: visit.sheet,
   };
 };

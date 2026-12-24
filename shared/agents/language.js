@@ -3,6 +3,7 @@
 // A wrong guess would be worse than none, so in doubt there is no answer.
 
 import { fold } from "./quotes.js";
+import { remembering } from "./remember.js";
 
 const SCRIPTS = [
   ["pa", "Punjabi", /\p{Script=Gurmukhi}/gu],
@@ -38,7 +39,7 @@ const LETTERS_COUNT = 2; // a letter that only one of them has says as much as t
 const LABEL = /^new (?:hip|knee)(?:, [^:]*)?: /i;
 
 // The languages a text may be in, the likeliest first, with how much speaks for each.
-function ranking(text) {
+const ranking = remembering((text) => {
   const typed = text.replace(LABEL, "");
   const letters = (typed.match(/\p{L}/gu) || []).length;
   if (!letters) return [];
@@ -53,13 +54,16 @@ function ranking(text) {
   return WORDS
     .map(({ code, name, small, letters }) => ({ code, name, hits: [...words].filter((word) => small.has(word)).length + (letters?.test(typed) ? LETTERS_COUNT : 0) }))
     .sort((one, other) => other.hits - one.hits);
-}
+});
 
 /** { code, name } such as { code: "es", name: "Spanish" }, or null when it is not clear. */
 export function languageOf(text) {
   const [best, next] = ranking(String(text ?? ""));
   return best?.hits >= 2 && best.hits > (next?.hits ?? 0) ? { code: best.code, name: best.name } : null;
 }
+
+/** What the browser of somebody speaks who has not written anything yet: "de" for "de-AT". */
+export const firstGuess = (browsers = globalThis.navigator?.language ?? "en") => browsers.slice(0, 2);
 
 /** The codes of all languages it may well be. Empty when there is too little to go by. */
 export function languagesOf(text) {

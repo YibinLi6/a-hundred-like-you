@@ -5,16 +5,18 @@
 
 import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
-import { asSaid, isElsewhere } from "../agents/topics.js";
+import { asSaid, isElsewhere, topicsIn } from "../agents/topics.js";
+import { toldIn } from "../agents/words.js";
 import { questionBesides } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 
 const LONGEST = 140; // characters, as in shared/agents/agents.js
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 const ABOUT = {
-  evidence: (topics, joint) => `What helps with ${topics || "daily life"} after ${joint}?`,
+  evidence: (topics, joint, isBefore) => `What helps with ${topics || "daily life"} ${isBefore ? "for" : "after"} ${joint}?`,
   recovery: (topics, joint) => `What should somebody know about ${topics || "the first weeks"} with ${joint}?`,
 };
+const BEFORE_IT = new Set(["exercise before the operation", "without the operation", "which hospital"].map(asSaid));
 
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 // "Quiero dormir" comes after a comma. Only in German a capital may belong to the word itself.
@@ -35,6 +37,12 @@ function topicsOf({ finder, questions, joint }, text) {
   if (topics.length) return topics.map(asSaid);
   const { asked, unasked } = finder.readRequest(text, joint ?? undefined);
   return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => `"${topic}"`)].filter((name) => !isPersonal(name));
+}
+
+// "They only replaced half my knee." There is a card on that, and the one on a full new knee says something else.
+function hasHalf({ text }) {
+  const told = topicsIn(toldIn(text).join(" "));
+  return told.includes("partial knee") && !told.includes("full knee");
 }
 
 /**
@@ -61,7 +69,11 @@ export function requestForDesk(visit, desk, request = "", said = questionBesides
   const isClear = (text) => topicsOf(visit, text).length > 0;
   const shorter = sentencesOf(words).filter(asks).join(" ");
   const own = topics.length || asks(words) || finder.asksWhatNoCardTells(words) ? [isClear(half) && half, words, (!topics.length || isClear(shorter)) && shorter] : [];
-  const inOurs = () => ABOUT[desk](topics.slice(0, 3).join(" and "), NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee");
+  const inOurs = () => {
+    const named = topics.slice(0, 3), isBefore = named.length > 0 && named.every((topic) => BEFORE_IT.has(topic));
+    const theirs = hasHalf(visit) ? "a partial new knee" : NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee";
+    return ABOUT[desk](named.join(" and "), theirs, isBefore);
+  };
   const fitting = own.filter(Boolean).map(withLabel).find(isFit);
   if (fitting) return fitting;
   return topics.length || !isFit(oneLine(request)) ? inOurs() : oneLine(request);

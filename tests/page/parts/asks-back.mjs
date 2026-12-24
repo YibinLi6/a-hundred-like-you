@@ -91,14 +91,14 @@ export function asksBack(world) {
     });
 
     test(`the guide keeps a question back that the visitor has answered, and nothing has moved, at ${width}x${height}`, async (t) => {
-      const { open: go, step } = gate({ text: "I sleep on the sofa downstairs" }), said = `I live alone and I sleep on the sofa downstairs, ${width} nights by now.`;
+      const { open: go, step } = gate({ text: "My bed is in the front room" }), said = `I live alone. My bed is in the front room, ${width} nights by now.`;
       const page = await open(t, said, { width, height, guide: step });
       await bubble(page, "open");
       assert.ok(await page.locator("#found .bubble .dots").isVisible() && !await page.locator("#found .bubble .question").isVisible());
       const before = await places(page);
       go();
       await bubble(page, "kept");
-      const why = "The recovery desk wanted to know whether there are stairs at home. Your guide kept it back: you had written “I sleep on the sofa downstairs”.";
+      const why = "The recovery desk wanted to know whether there are stairs at home. Your guide kept it back: you had written “My bed is in the front room”.";
       assert.deepEqual([await textOf(page, "#found .bubble"), await places(page)], [why, before]);
       assert.equal(await page.locator("#found .bubble button:visible").count(), 0);
       assert.ok((await listOf(page)).includes(why));

@@ -20,7 +20,7 @@ import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
 import { painLine } from "./pain.js";
 import { inShort, whom } from "./whom.js";
-import { forWhom, fromMe, lower } from "./wording.js";
+import { forWhom, fromMe, lower, smooth } from "./wording.js";
 import { wrong } from "./wrong.js";
 
 /** No answer waits longer than this for the last people to come in, in milliseconds. */
@@ -183,7 +183,7 @@ export function answer(page) {
     return { answer, step, chosen, counted, said };
   }
 
-  const alike = () => (page.whose ? t`Like your ${t(page.whose)}` : t`People like you`); // on the switch, and before who they are
+  const alike = () => (page.whose ? smooth(t`Like your ${t(page.whose)}`) : t`People like you`); // on the switch, and before who they are
 
   /** Writes the answer that is on stage. Returns what the picture needs. */
   function say() {

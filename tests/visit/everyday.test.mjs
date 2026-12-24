@@ -14,7 +14,7 @@ import { test } from "node:test";
 import { read } from "../agents/helpers/source.mjs";
 import { catalogue, load, openVisit } from "./helpers/world.mjs";
 
-const { findsGoals, isForADesk, knownAnswer, toolsWanted } = await load("sites/main/js/route.js");
+const { findsGoals, isForADesk, knownAnswer, prepareFigure, toolsWanted } = await load("sites/main/js/route.js");
 const { requestForDesk } = await load("sites/main/js/requests.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { learnAsks } = await load("shared/agents/asks.js");
@@ -44,6 +44,7 @@ async function leadOf(message, { code, first }) {
   visit.matchWords();
   for (const { id } of visit.goals) visit.keep(id);
   visit.say(message);
+  await prepareFigure(visit);
   const known = knownAnswer(visit, { named: [], askedAt: new Set(), whichAi: "It costs you nothing." });
   const { nobodyCounted, notOurs } = sentencesIn(code);
   if (known) return { kind: [nobodyCounted, notOurs].includes(known) ? "surgeon" : "page" };

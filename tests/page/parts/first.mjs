@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
-import { boxes, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
 
 const FIRST = "Before you say yes, meet a hundred people like you.";
@@ -190,8 +190,9 @@ export function first(world) {
       const example = page.locator("#arrive [data-example]").nth(i), words = await example.textContent();
       await example.click();
       await scene(page, "heard");
-      assert.ok(world.sites.model.askedAbout(words).length > 0, words);
-      const [goal] = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.goals);
+      await caption(page);
+      const { visit: { goals: [goal] }, agents: { transcript } } = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")));
+      assert.equal(transcript.find(({ who }) => who === "visitor").text, words);
       assert.equal(goal.question, question, words);
       assert.ok(words.includes(goal.quote), goal.quote);
     }
@@ -473,6 +474,23 @@ export function first(world) {
     letGo();
     await scene(page, "heard");
     assert.match(await textOf(page, "#heard"), /kneel/i);
+  });
+
+  test("what reads the visitor's own words comes when they begin to write, and is there when they send them", async (t) => {
+    const asked = [], ours = () => asked.filter((file) => /\/js\/(openly|life)\//.test(file)).map((file) => file.split("/js/")[1]).sort();
+    const watched = async (page) => page.on("request", (request) => asked.push(request.url()));
+    const page = await opening(t, world.sites, watched, undefined, { kept: visitWith([], { off: true }) });
+    await ready(page);
+    await page.waitForLoadState("networkidle");
+    assert.deepEqual(ours(), [], "they weigh on the first screen");
+    const box = page.locator("#say");
+    await box.press("I");
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(({ name }) => name.endsWith("/js/openly/en.js")));
+    await box.fill("I can't wlak teh dog with my nee");
+    await box.press("Enter");
+    await scene(page, "heard");
+    assert.match(await textOf(page, "#heard"), /walk/i);
+    assert.deepEqual(ours(), ["life/en.js", "openly/en.js", "openly/english.js", "openly/jobs.js", "openly/slips.js", "openly/telling.js", "openly/whose.js", "openly/wishes.js"]);
   });
 
   test("somebody who goes on reading after an early tap is left alone", async (t) => {

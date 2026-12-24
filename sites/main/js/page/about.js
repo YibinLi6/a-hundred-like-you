@@ -6,7 +6,7 @@ import { el, fill, label } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
 import { widestWord } from "./widest.js";
-import { forWhom, inTwo, SAY } from "./wording.js";
+import { forWhom, inTwo, SAY, smooth } from "./wording.js";
 
 /** How close the letters of a question stand, in em. See .t-say in ui.css. */
 const CLOSE = .03;
@@ -23,7 +23,7 @@ export function about(page) {
   const count = el("p", { class: "nth" });
   // "Answer for your mum." The question itself stays as people were asked it.
   const whom = el("b");
-  const theirs = el("p", { class: "theirs" }, whom, " ", el("button", { class: "words", type: "button", onClick: () => { page.itIsForMe(); drawWhom(); say(); title.focus(); } }, t`It's for me`));
+  const theirs = el("p", { class: "theirs" }, whom, " ", el("button", { class: "words", type: "button", onClick: () => { page.itIsFor(null); drawWhom(); say(); title.focus(); } }, t`It's for me`));
   const title = el("h1", { class: "t-say", id: "about-title", tabindex: "-1" });
   const more = el("div", { class: "more", id: "about-more" });
   const ballot = el("div", { class: "ballot", role: "group", "aria-describedby": more.id, onPointermove: ({ movementX, movementY }) => {
@@ -89,12 +89,12 @@ export function about(page) {
   function say() {
     const { round, ask } = page.places.now, asks = page.rounds[round];
     const { ask: asked } = inTwo(asks[ask].ask);
-    label(title, "aria-label", together(echo, t`Question ${ask + 1} of ${asks.length}.`, page.whose && t`Answer for your ${t(page.whose)}.`, asked));
+    label(title, "aria-label", together(echo, t`Question ${ask + 1} of ${asks.length}.`, page.whose && smooth(t`Answer for your ${t(page.whose)}.`), asked));
     label(ballot, "aria-label", asked);
   }
 
   function drawWhom() {
-    fill(whom, page.whose && t`Answer for your ${t(page.whose)}.`);
+    fill(whom, page.whose && smooth(t`Answer for your ${t(page.whose)}.`));
     theirs.hidden = !page.whose;
   }
 
