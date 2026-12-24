@@ -58,6 +58,21 @@ export function answer(world) {
     assert.equal(await titleOf(page), title);
   });
 
+  test("on a laptop the way to the proof is in sight beside the number, however much there is to say", async (t) => {
+    const ids = ["knee-kneel", "hip-sudden", "knee-transport"];
+    const page = await openPage(t, world.sites, { kept: visitWith(ids, { taps: { sex: "woman", disability: "yes" } }), place: { scene: "sheet" } });
+    for (const id of ids) {
+      await goTo(page, { scene: "answer", question: id });
+      await answered(page);
+      for (const [width, height] of [[1440, 900], [1440, 760], [1536, 730], [1280, 720]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(80);
+        const [[link], [bar]] = await Promise.all(["#answer .info a[href='check/#count']", "#guide"].map((part) => boxes(page, part)));
+        assert.ok(link.bottom <= bar.top, `${id} at ${width} by ${height}: the link ends at ${link.bottom}, and the guide's bar begins at ${bar.top}`);
+      }
+    }
+  });
+
   test("below, the levels add up to the same numbers, and it says how many found it easier than before", async (t) => {
     const page = await openPage(t, world.sites, EXAMPLE);
     await answered(page);
