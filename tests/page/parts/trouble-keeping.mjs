@@ -34,7 +34,7 @@ const TRANSLATES = () => addEventListener("load", () => setTimeout(() => {
 }, 100));
 
 export function troubleKeeping(world) {
-  const kept = visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }), KNEELING = { scene: "answer", question: "knee-kneel" };
+  const taps = { sex: "woman", disability: "yes" }, kept = visitWith(["knee-kneel"], { taps }), KNEELING = { scene: "answer", question: "knee-kneel" };
 
   // Somebody opens the page and prints it at once, or saves it as a PDF for their notes. Whoever is cut out of a picture
   // once came as a shape, hundreds of them inside each other: Chrome's preview stood still, and no program opened the PDF.
@@ -49,10 +49,10 @@ export function troubleKeeping(world) {
 
   // Somebody prints the answer. Paper is narrower than their window, so in the middle of printing the page folds its cards up
   // as on a phone: every piece of research and advice comes out as a heading with nothing under it, and the last sheet is empty.
-  test("a printed answer has every word of the cards, and no empty sheet", async (t) => {
+  test("a printed answer has every word of the cards that were asked for, and no empty sheet", async (t) => {
     const before = (page) => page.addInitScript(() => addEventListener("afterprint", () => { window.printed = document.getElementById("main").innerText; }));
     for (const width of [1440, 700]) {
-      const page = await openPage(t, world.sites, { width, kept, place: KNEELING, before });
+      const page = await openPage(t, world.sites, { width, kept: visitWith(["knee-kneel"], { taps, asked: ["knee-kneel"] }), place: KNEELING, before });
       await answered(page);
       for (const id of ["help", "weeks"]) await page.locator(`#${id} .cards article`).first().waitFor();
       const pdf = (await page.pdf({ format: "A4" })).toString("latin1"), printed = await page.evaluate(() => window.printed);
