@@ -731,7 +731,7 @@
       { "source": "NHS, Foot drop", "year": 2025, "url": "https://www.nhs.uk/conditions/foot-drop/", "basis": "official advice" },
       { "source": "NHS, Broken hip", "year": 2026, "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" }
     ],
-    "ask": "Are the numb skin, the clicking and the warmth I feel normal, and when should I call you?",
+    "ask": "How long may the skin stay numb and the joint feel warm or click, and when should I call you?",
     "checked": "2026-12-24"
   },
   {
