@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { boxes, caption, openPage, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
+import { boxes, caption, openPage, scene, textOf, titleOf, wayOn, withoutAi } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { remember } from "./languages.mjs";
 import { answered } from "./walk.mjs";
@@ -95,34 +95,52 @@ export function asking(world) {
   });
 
   // The guide has just said what it heard, and the list is longer than the window. The bar at its foot is all
-  // that stays in sight, so it has the button.
-  for (const [code, words] of Object.entries(THREE)) {
-    test(`${code}: on a phone what comes next is in sight from the first moment, whatever the guide says`, async (t) => {
-      const page = await openPage(t, world.sites, { width: 390, height: 844, ...PHONE, before: (page) => remember(page, code) });
-      await page.waitForFunction((code) => document.documentElement.lang === code, code);
+  // that stays in sight, so it has the button. But nobody goes on before they have seen what was heard. So the
+  // bar takes a third of the window at most, and the first two goals stand above it, at least in the visitor's
+  // own words. Without an AI the message has turned the page, and the line about the translation is there, too.
+  for (const [code, words] of Object.entries(THREE)) for (const hasAi of [true, false]) {
+    test(`${code}: on a phone the first two goals and what comes next are in sight from the first moment, with${hasAi ? "" : "out"} an AI`, async (t) => {
+      const page = await openPage(t, world.sites, { width: 390, height: 844, ...PHONE, before: hasAi ? (page) => remember(page, code) : withoutAi });
+      if (hasAi) await page.waitForFunction((code) => document.documentElement.lang === code, code);
       await page.locator("#say").fill(words);
       await page.keyboard.press("Enter");
       await scene(page, "heard");
-      assert.ok((await caption(page)).length > 20);
+      assert.ok((await caption(page)).length > 15);
+      await page.waitForFunction((code) => document.documentElement.lang === code, code);
+      assert.equal(await page.locator("#turned").isVisible(), !hasAi && code !== "en");
       assert.equal(await page.locator("#heard .band").count(), 3);
       for (const [width, height] of [[390, 844], [390, 664], [360, 640], [320, 568]]) {
         await page.setViewportSize({ width, height });
         await page.evaluate(() => scrollTo(0, 0));
         await page.waitForTimeout(150);
-        const [bar] = await boxes(page, "#guide"), [button] = await boxes(page, "#guide .guide-step .btn"), at = `${width}x${height}: ${JSON.stringify({ bar, button })}`;
+        const [bar] = await boxes(page, "#guide"), [button] = await boxes(page, "#guide .guide-step .btn"), goals = await boxes(page, "#heard .band h2");
+        const at = `${width}x${height}: ${JSON.stringify({ bar, button, goals })}`;
         assert.ok(await page.locator("#guide .caption").isVisible(), at);
         assert.ok(button.top >= bar.top && button.bottom <= height && button.height >= 56, at);
-        assert.ok(bar.top > height / 2, `${at}: the list has most of the window`);
+        assert.ok(bar.height <= height / 3 + 4, `${at}: the bar takes more than a third`);
+        assert.ok(goals.slice(0, 2).every(({ top, bottom }) => top > 0 && bottom <= bar.top), `${at}: a goal is not in sight`);
         await wayOn(page).click({ trial: true }); // nothing lies over it
       }
-      // Whoever has read enough closes the words, and the button stays.
-      await page.locator("#guide .guide-step .words").click();
-      assert.equal(await page.locator("#guide .caption").isVisible(), false);
       await wayOn(page).click();
       await scene(page, "about");
       assert.equal(await page.locator("#guide .guide-step").isVisible(), false);
     });
   }
+
+  test("with keys alone what comes next follows right after the list, in the bar as well as in the page", async (t) => {
+    for (const [width, height] of [[320, 568], [1440, 900]]) { // the first is a computer whose window is enlarged four times
+      const page = await openPage(t, world.sites, { width, height, kept: fresh(GOALS), ...LIST });
+      await page.getByRole("button", { name: "Not this" }).last().focus();
+      const names = [];
+      while (!names.at(-1)?.startsWith("Next") && names.length < 5) {
+        await page.keyboard.press("Tab");
+        names.push(await page.evaluate(() => document.activeElement.innerText));
+      }
+      assert.deepEqual(names, width > 1000 ? ["Next: 8 short questions"] : ["Something else", "Next: 8 short questions"]);
+      await page.keyboard.press("Enter");
+      await scene(page, "about");
+    }
+  });
 
   test("the way on goes to where it is in sight when the window changes, and keeps the focus", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 664, kept: fresh(GOALS), ...LIST });

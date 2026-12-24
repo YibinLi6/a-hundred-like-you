@@ -75,6 +75,16 @@
     "in": ["kit/README.md"]
   },
   {
+    "number": "56 of 100",
+    "source": "What the made-up example with three US hospitals gives. tests/kit/examples.test.mjs runs it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "92 and 165 people",
+    "source": "What the made-up example with three US hospitals gives. tests/kit/examples.test.mjs runs it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
     "number": "122 people",
     "source": "Hassaballa and others, a study of kneeling after a new knee: see card E03 in sites/evidence/SOURCES.md",
     "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md", "sites/main/js/page/languages/"]

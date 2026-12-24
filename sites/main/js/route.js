@@ -6,6 +6,7 @@ import { joined } from "../agents/caption.js";
 import { fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { readReference, referencesIn } from "../guard/references.js";
+import { fridgeAnswer } from "./fridge-asks.js";
 import { placeNamed, questionForHospital } from "./hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "./sentences.js";
 
@@ -198,6 +199,8 @@ export function knownAnswer(visit, { named, askedAt, whichAi }) {
   const words = latestWords(visit);
   const asks = (kind) => finder.asks(kind, words);
   const say = { ...sentencesIn(finder.language), whichAi };
+  const fridge = fridgeAnswer(words);
+  if (fridge && !(visit.goals.length ? wishesMore(visit, words) : findsGoals(visit))) return fridge;
   if (startsWithGoals(visit)) return null;
   const [wanted, ...others] = plainlyWanted(visit, words);
   // One of several questions may be for a desk.
@@ -275,7 +278,7 @@ function aboutTheFigure(visit, { words, named, say, asks }) {
   if (topic) return sayNeverAsked(visit, topic, say);
   const question = figureMeant(visit, words, named);
   if (!question) return alike ? say.whereFrom : null;
-  if (alike) return say.alike(question);
+  if (alike && !compare) return say.alike(question); // "What does everyone say, not only people like me?"
   if (behind) return say.behind(question);
   if (compare) return say.comparisonOf(question);
   if (!meaning && !isTheFigure) return null;

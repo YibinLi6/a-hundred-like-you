@@ -37,7 +37,8 @@ export function whom(page, { id, onTry }) {
   const rest = el("p");
   const ballot = el("div", { class: "ballot", role: "group", "aria-labelledby": title.id });
   // What lies behind it can't be used meanwhile. Escape closes it, and so does a tap next to it.
-  const tries = el("dialog", { class: "tries", "aria-labelledby": title.id, onClick: ({ target }) => { if (target === tries) tries.close(); } }, el("div", {}, title, rest, ballot));
+  const tries = el("dialog", { class: "tries", "aria-labelledby": title.id, onClick: ({ target }) => { if (target === tries) tries.close(); } },
+    el("div", {}, title, rest, ballot, el("button", { class: "words", type: "button", onClick: () => tries.close() }, t`Close`)));
   const element = el("div", {}, sentence, hint, tries);
   let question = null;
 
@@ -69,10 +70,10 @@ export function whom(page, { id, onTry }) {
     (sentence.querySelector(`[data-trait="${trait}"]`) ?? sentence).focus({ preventScroll: true });
   }
 
-  /** A phrase runs on over the lines of the sentence, which a real button can't do. */
+  /** A phrase runs on over the lines of the sentence, which a real button can't do. Whoever only hears "women, button" can't know what it is for. */
   function phrase({ trait, text }) {
     const act = () => open(trait);
-    return el("span", { role: "button", tabindex: "0", "aria-haspopup": "dialog", dataset: { trait }, onClick: act, onKeydown: (event) => {
+    return el("span", { role: "button", tabindex: "0", "aria-haspopup": "dialog", "aria-label": t`${text}, change this`, dataset: { trait }, onClick: act, onKeydown: (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       act();

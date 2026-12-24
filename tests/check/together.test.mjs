@@ -148,6 +148,26 @@ test("by keyboard: every desk in, a square read as a sentence, and a desk out ag
   assert.equal((await focused()).pressed, "false");
 });
 
+test("by keyboard: when \"All but the last\" is gone, the focus is on the button for the last one", { skip }, async (t) => {
+  const page = await open(t);
+  await page.locator("#together [data-more]").press("Enter");
+  await says(page, "One is missing");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Add the last desk");
+});
+
+test("a window that gets another size says nothing once more", { skip }, async (t) => {
+  const page = await open(t);
+  await page.evaluate(() => {
+    globalThis.times = 0;
+    new MutationObserver(() => { globalThis.times += 1; }).observe(document.querySelector("#together [data-aloud]"), { childList: true, characterData: true, subtree: true });
+  });
+  for (const width of [1100, 700]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(300);
+  }
+  assert.equal(await page.evaluate(() => globalThis.times), 0);
+});
+
 test("no hospital is named until somebody points at its person", { skip }, async (t) => {
   const page = await open(t);
   await pressed(page, "more");
