@@ -78,8 +78,8 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
     const overall = await askHospital(page, large, "How did it go for people here?");
     assert.match(overall.report, /\[RVR:knee-better\]\..*\[RVR:knee-result\]\. It sends no number, .* It says nothing about how good the care is\.$/);
     const { report: singing } = await askHospital(page, large, "singing in a choir");
-    assert.match(singing, /^Nobody was asked about this\. What people operated on here were asked is on the desk's page: \[/);
-    assert.ok(singing.endsWith(`(${address}).`), singing);
+    assert.match(singing, /^This desk is not the hospital\. .* Others know more: \[The recovery desk\]\(/);
+    assert.ok(singing.endsWith(`[A Hundred Like You](${sites.addresses.main}/#hospital=rvr).`), singing);
     const leftOut = await askHospital(page, ["desks-yorkshire", "/rcb/"], "the knee giving way");
     assert.match(leftOut.report, /are not used, because something seems to have gone wrong when they were recorded \[RCB:knee-giveway\]\. This is about the records\. It says nothing about care\. What people across England said is on the desk's page: /);
     const tooFew = await askHospital(page, PAGES["a desk with fewer than 30 people"], "kneeling");
@@ -95,16 +95,20 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
 test("asked whether the hospital is any good, no desk answers with a figure", FROM_RECORDS, async () => {
   const large = PAGES["a large hospital's desk"], cannotSay = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";
   for (const asking of ["another site", "our main page"]) await visit(asking, WIDE, async (page) => {
-    for (const about of ["Is this hospital any good?", "Are its surgeons better than others?"]) assert.equal((await askHospital(page, large, about)).report, cannotSay, about);
+    for (const about of ["Is this hospital any good?", "Are its surgeons better than others?"]) {
+      const { report } = await askHospital(page, large, about);
+      assert.ok(report.startsWith(cannotSay) && !report.includes("[RVR:"), report);
+    }
     assert.match((await askHospital(page, large, "How good were the results for people at this hospital?")).report, /\[RVR:knee-better\]/);
   });
   const hear = (page, words) => page.locator(".caption", { hasText: words }).waitFor();
   await visit("a large hospital's desk", WIDE, async (page) => {
     await ask(page, "Is this hospital any good?");
     await hear(page, /That can.t be told from these answers\./);
-    await setUpAnAi(page, "I can't judge that."); // It looks nothing up, and our page doesn't insist.
-    await ask(page, "Is this hospital any good?");
-    await hear(page, /I can.t judge that\./);
+    await setUpAnAi(page, "It is the best one in London.");
+    await ask(page, "Are the surgeons here any good?");
+    await hear(page, /That can.t be told from these answers\./);
+    assert.equal(await page.getByText("the best one").count(), 0, "no AI gets to judge");
     assert.equal(await page.evaluate(() => location.hash), "", "it leads to no figure");
   });
 });

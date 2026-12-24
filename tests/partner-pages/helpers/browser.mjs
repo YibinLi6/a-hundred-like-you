@@ -93,6 +93,16 @@ export const ask = async (page, words) => {
   await page.keyboard.press("Enter");
 };
 
+export const press = (page, name) => page.getByRole("button", { name, exact: true }).click();
+/** Waits until the desk says these words. */
+export const hear = (page, words) => page.locator("#guide .caption", { hasText: words }).waitFor();
+/** The question before anything is sent to another site, line by line, once it is there. */
+export async function consent(page) {
+  const card = page.locator("dialog[open]").filter({ has: page.locator(".handover") });
+  await card.waitFor();
+  return (await card.innerText()).split(/\n+/);
+}
+
 /** Runs in the page of any site, and asks one of our desks the way the official runtime does. */
 export async function askDesk([desk, name, args]) {
   const { ActionBridgeClient } = await import("/runtime/action-transport.js");
@@ -105,13 +115,21 @@ export async function askDesk([desk, name, args]) {
   }
 }
 
-/** Sets up an AI on this computer that says the same to everything. */
-export async function setUpAnAi(page, says) {
+/** Switches our free AI off, on a page that has it. */
+export async function goWithoutAi(page) {
+  await page.click("#ai");
+  await press(page, "Go on without an AI");
+  await hear(page, "The AI is off.");
+}
+
+/** Sets up an AI on this computer: one that says the same to everything, or the stand-in, sites.model. */
+export async function setUpAnAi(page, says = null) {
   const address = "http://127.0.0.1:59999", headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
   await page.route(`${address}/**`, (route) => {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
     if (route.request().url().endsWith("/models")) return route.fulfill({ headers, json: { data: [{ id: "a-model" }] } });
     if (!route.request().url().endsWith("/chat/completions")) return route.fulfill({ headers, json: {} });
+    if (says === null) return route.fetch({ url: `${sites.model.url}/v1/chat/completions` }).then((response) => route.fulfill({ response, headers: { ...response.headers(), ...headers } })).catch(() => {}); // the page may be gone
     const choice = (part, finish_reason) => ({ choices: [{ index: 0, [part]: { role: "assistant", content: says }, finish_reason }] });
     if (!route.request().postDataJSON().stream) return route.fulfill({ headers, json: choice("message", "stop") });
     return route.fulfill({ headers, contentType: "text/event-stream", body: `data: ${JSON.stringify(choice("delta", "stop"))}\n\ndata: [DONE]\n\n` });

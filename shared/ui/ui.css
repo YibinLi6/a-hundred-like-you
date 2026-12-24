@@ -180,8 +180,9 @@ svg, canvas, img { display: block; }
 /* The name has the room that the others leave, and "AI guide: on" is short enough for one line. */
 @media (min-width: 21.01rem) and (max-width: 40rem) {
   .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex-shrink: 0; }
-  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > :first-child { flex-shrink: 1; max-width: none; text-wrap: balance; }
-  .top > button[data-on] { max-width: none; }
+  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > :first-child { flex-shrink: 1; max-width: none; }
+  .top > :first-child { text-wrap: balance; }
+  .top > button[data-on] { flex-shrink: 0; max-width: none; }
 }
 
 /* A statement over the whole width, above everything else. */
@@ -263,6 +264,10 @@ svg, canvas, img { display: block; }
 .caption .doing span { color: #C9C7D6; }
 .caption-ways { display: flex; gap: 1.5rem; }
 .caption-ways .words { margin-block: -.375rem; }
+/* Who reads what one types. It stands on top of the bar, so that nothing in the bar moves when the box loses the
+   focus: a button that somebody is pressing at that moment would slip away under their finger. */
+.reader { display: none; position: absolute; inset: auto 0 100%; padding: .75rem var(--side) 0; background: inherit; font-size: var(--t-small); color: #C9C7D6; }
+.guide:has(textarea:focus) > .reader:not([hidden]) { display: block; }
 .why { margin-top: .35rem; font-size: var(--t-small); color: #C9C7D6; }
 .more-ways { display: flex; flex-wrap: wrap; gap: .75rem; }
 .more-ways:not(:empty) { margin-top: .625rem; }
@@ -408,7 +413,7 @@ svg, canvas, img { display: block; }
 /* With letters twice as large there is only room for the box. The button comes below it once there is something to send or to stop. */
 @media (max-width: 17.5rem) {
   .guide form { grid-template-columns: minmax(0, 1fr); }
-  .guide:not(.busy) form:not(:focus-within, :has(textarea:not(:placeholder-shown))) .btn { display: none; }
+  .guide:not(.busy, :focus-within) form:not(:has(textarea:not(:placeholder-shown))) .btn { display: none; }
 }
 @media (max-width: 19rem) {
   .request blockquote { font-size: 1.5rem; }
@@ -418,7 +423,10 @@ svg, canvas, img { display: block; }
 /* A phone on its side has no room to spare. The bar covers nothing there, so nobody needs to leave room for it. */
 @media (max-height: 26rem) {
   :root { --bar: 0px !important; }
-  .guide { --space: .5rem; position: static; }
+  .guide { --space: .5rem; }
+  .guide, .reader { position: static; }
+  .reader:not([hidden]) { display: block; padding-inline: 0; visibility: hidden; } /* its place stays, so that nothing moves here either */
+  .guide:has(textarea:focus) > .reader { visibility: visible; }
 }
 
 /* Only for ears. */
@@ -434,13 +442,13 @@ svg, canvas, img { display: block; }
 }
 @media (prefers-contrast: more) {
   :root { --quiet: color-mix(in srgb, var(--ground) 70%, var(--ink)); --floor-line: #FFF; --line: 4px; }
-  .why, .caption .doing span, .talk time, .handover .address { color: var(--floor-ink); }
+  .why, .reader, .caption .doing span, .talk time, .handover .address { color: var(--floor-ink); }
 }
 @media (forced-colors: active) {
   .btn, .btn.line, .floor :is(input, select, textarea) { border: var(--line) solid ButtonText; }
   .choices [aria-pressed="true"], .switch button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; }
   .switch button[aria-pressed="true"] { --ring: HighlightText; } /* its ring is on its own ground */
-  .guide, .panel.half { border-top: var(--line) solid; } /* the page behind them has the same colour */
+  .guide, .reader, .panel.half { border-top: var(--line) solid; } /* the page behind them has the same colour */
 }
 /* On paper: dark words on white, whatever the page looks like, because browsers leave out what is
    behind the words. And nothing to press. When a panel is open, it is what somebody wants on paper.

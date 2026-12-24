@@ -101,7 +101,7 @@ export default {
 
   whenIsIt: "Ameliyat hangi ayda?",
   whichMonth: "Hangi ayı kastediyorsunuz?",
-  byThen: (planned, then) => `${planned} ayındaki bir ameliyattan sonra diz çökmek en erken ${then} ayında denenebilir.`,
+  byThen: (planned, then) => `Ameliyat ${planned} ayındaysa diz çökmek en erken ${then} ayında denenebilir.`,
   askAgain: { knee: "Yeni bir dizle ne zaman diz çökmek denenebilir?", hip: "Yeni bir kalçayla ne zaman yeniden bahçe işi yapılabilir?" },
 
   helpNow: "Şu anda biri tehlikedeyse 999'u arayın (Birleşik Krallık dışında kendi acil numaranızı), emin değilseniz 111'i. Biriyle konuşmaya ihtiyacınız varsa Samaritans'ı 116 123'ten arayın, ücretsiz, gece gündüz.",

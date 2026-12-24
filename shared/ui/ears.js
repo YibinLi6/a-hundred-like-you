@@ -24,7 +24,7 @@ function giveVoice(part) {
   part.append(voice);
   part.addEventListener("close", () => voice.replaceChildren()); // a dialog that opens again has nothing old to say
 }
-giveVoice(document.body);
+if (globalThis.document) giveVoice(document.body); // a build script may read this file, too, and has no page
 
 /** `still` is asked when the line has its turn. */
 export function tell(text, still = () => true) {
