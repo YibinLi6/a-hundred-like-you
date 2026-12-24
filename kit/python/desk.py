@@ -9,6 +9,8 @@
 
 Python 3.10 or later, and one package: pip install cryptography
 
+A CSV file has to be in UTF-8, use the words of the catalogue, and have no line with sums.
+
 ../PROTOCOL.md describes every file, byte by byte. This program was written from our documents and from the
 files that the JavaScript in ../lib writes. Its writer opened that code only when this one had added up whole
 regions, so that each can check the other. review/python-desk.md in our repository says what changed then.
@@ -208,7 +210,10 @@ class Row(dict):
 
 
 def read_csv(name, content):
-    text = content.decode("utf-8-sig")
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise Stop(f'{name} is not in UTF-8. In Excel, choose "CSV UTF-8" when you save it.') from None
     need(text.strip(), f"{name} is empty.")
 
     def fit(separator):
@@ -491,7 +496,7 @@ def main():
         make.add_argument(option, required=True)
     for option in "--private", "--roster", "--catalogue", "--site":
         hidden.add_argument(option, required=True)
-    hidden.add_argument("--answers", required=True, action="append", help="once for each CSV file")
+    hidden.add_argument("--answers", required=True, action="append", help="a CSV file. Use this once for each")
     hidden.add_argument("--list", dest="list_number", help="the list number. Leave it out for a first look")
     hidden.add_argument("--statement", help="who runs this desk, and where the answers come from")
     hidden.add_argument("--accept-unknown", action="store_true", help="go on with many answers not in the catalogue")
@@ -505,7 +510,7 @@ def main():
     except Stop as reason:
         sys.exit(f"\nStopped. {reason}")
     except (ValueError, KeyError, TypeError, AttributeError, csv.Error) as fault:
-        sys.exit(f"\nStopped. One of the files is not what ../PROTOCOL.md describes: {fault!r}")
+        sys.exit(f"\nStopped. One of the files is not what ../PROTOCOL.md describes. {type(fault).__name__}: {fault}")
 
 
 if __name__ == "__main__":

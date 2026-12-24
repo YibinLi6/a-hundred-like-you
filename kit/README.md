@@ -11,8 +11,7 @@ random numbers cancel out. The region's total is left, exact to the last person.
 Nobody runs a server or a central database. A hospital's *desk* is a folder of files on any web
 host. Anyone can add the tables up, in a web page too, and anyone can check them.
 
-You need Node 22 or later. There is nothing to install. A single desk can also run on
-[Python](#a-desk-in-python).
+You need Node 22 or later. There is nothing to install.
 
 - [Why not simply publish the records?](#why-not-simply-publish-the-records)
 - [See it work](#see-it-work)
@@ -181,10 +180,11 @@ from a folder or from its web address. Making the list and packing the region, s
 `desk.mjs`. The files are the same, so one region can have desks of both kinds. But stay with one of the two for
 a whole edition, because each keeps its own note of what it published.
 
-It does less than `desk.mjs`. It doesn't notice when best and worst are swapped in a column, and it gives no
-figures of a desk's own. Its first version was written from our documents alone, without a look at our code.
-What the documents lacked then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of
-their own.
+It does less than `desk.mjs`. Your file has to be in UTF-8, use the words of the catalogue, and have no line with
+sums. It doesn't notice when best and worst are swapped in a column, and it gives no figures of a desk's own.
+
+Its first version was written from our documents alone, without a look at our code. What the documents lacked
+then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of their own.
 
 ## Your own questions
 

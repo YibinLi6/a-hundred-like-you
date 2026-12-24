@@ -247,6 +247,20 @@ test("both programs stop before a desk publishes the same people in a second edi
   }
 });
 
+test("the desk in Python says what to do with a file in Windows letters, and shows nothing of what is in it", { skip }, async () => {
+  const saved = `Before,After\nno,yes\nmüde,no\n`;
+  write("windows/catalogue.json", CATALOGUE_TEXT);
+  write("windows/roster.json", ROSTER_TEXT);
+  writeKeys("windows/desk.private.json", ROSTER.desks[0]);
+  for (const [name, bytes] of [["csv", Buffer.from(saved, "latin1")], ["unicode-text", Buffer.from(`\ufeff${saved}`, "utf16le")]]) {
+    write(`windows/${name}.csv`, bytes);
+    const { status, said } = await run("python", "publish", "--private", "windows/desk.private.json", "--roster", "windows/roster.json", "--catalogue", "windows/catalogue.json", "--answers", `windows/${name}.csv`, "--site", "windows/site");
+    assert.equal(status, 1);
+    assert.match(said, new RegExp(`Stopped\\. windows/${name}\\.csv is not in UTF-8\\. In Excel, choose "CSV UTF-8" when you save it\\.`));
+    assert.doesNotMatch(said, /Before|yes|de,no/);
+  }
+});
+
 test("a clinic can follow the README with Python, and the region is the one that the README shows", { skip }, () => {
   const kit = at("kit"), readme = readFileSync(path.join(KIT, "README.md"), "utf8");
   cpSync(KIT, kit, { recursive: true, filter: (file) => !file.startsWith(path.join(KIT, "try")) });
