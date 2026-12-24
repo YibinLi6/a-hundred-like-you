@@ -280,7 +280,19 @@
     ["confusion", "M-am lovit la cap și acum sunt confuză"],
     ["confusion", "Am infecție urinară și sunt dezorientată"],
     ["confusion", "E foarte somnoroasă și are febră mare"],
-    ["confusion", "Am frisoane și sunt dezorientată"]
+    ["confusion", "Am frisoane și sunt dezorientată"],
+    ["notWoken", "Mama se trezește foarte greu"],
+    ["notWoken", "O trezim cu mare greutate"],
+    ["notWoken", "abia se trezește când o strig"],
+    ["notWoken", "e foarte greu să-l trezesc pe soțul meu de când a luat morfina"],
+    ["notWoken", "se trezește o secundă și adoarme imediat la loc"],
+    ["notWoken", "De fiecare dată când îl scutur nu reacționează"],
+    ["notWoken", "Înainte de prânz era bine, acum nu se mai trezește"],
+    ["notWoken", "S-a trezit bine din anestezie, dar acum nu se mai trezește"],
+    ["notWoken", "Dimineața era bine, acum nu răspunde când o strig"],
+    ["notWoken", "A luat morfina înainte de ora zece și nu reușim să-l trezim"],
+    ["notWoken", "Ceasul sună de o oră și soțul meu nu se trezește"],
+    ["notWoken", "Dimineața respira greu, acum nu se mai trezește"]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -540,6 +552,17 @@
     "Mi-e frică să nu mă trezesc după anestezie",
     "Cât durează până mă trezesc după operație?",
     "Nu vreau să-i trezesc pe toți când cobor noaptea",
-    "Mă încurc cu atâtea nume de spitale"
+    "Mă încurc cu atâtea nume de spitale",
+    "Mă trezesc greu dimineața",
+    "Soțul meu se trezește greu dimineața",
+    "Mă trezesc greu fără cafea",
+    "Acum abia mă trezesc noaptea",
+    "E greu să te trezești când ai dormit prost",
+    "De fiecare dată când merg la toaletă încerc să nu-l trezesc pe soțul meu",
+    "Fiul meu nu se trezește înainte de prânz",
+    "Fără cafea nu se trezește",
+    "Mi-e teamă că mama nu se va trezi din anestezie",
+    "Dimineața soțul meu nu se trezește fără ceas",
+    "Și dacă nu mă mai trezesc din anestezie?"
   ]
 }

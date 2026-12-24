@@ -391,7 +391,20 @@
     ["confusion", "Me di un golpe en la cabeza y ahora estoy confundida"],
     ["confusion", "Tengo infección de orina y estoy desorientada"],
     ["confusion", "Está muy adormilada y tiene fiebre alta"],
-    ["confusion", "Tengo escalofríos y estoy desorientada"]
+    ["confusion", "Tengo escalofríos y estoy desorientada"],
+    ["notWoken", "Cuesta despertarla"],
+    ["notWoken", "Mamá está muy difícil de despertar"],
+    ["notWoken", "apenas se despierta cuando la llamo"],
+    ["notWoken", "me cuesta muchísimo despertar a mi marido desde que tomó la morfina"],
+    ["notWoken", "se despierta un segundo y se vuelve a dormir enseguida"],
+    ["notWoken", "Cada vez que lo sacudo no reacciona"],
+    ["notWoken", "Estaba bien hasta las diez y ahora no se despierta"],
+    ["notWoken", "Tomó las pastillas antes del desayuno y ahora no se despierta"],
+    ["notWoken", "Salió bien de la anestesia, pero ahora no se despierta"],
+    ["notWoken", "Por la mañana estaba bien, ahora no responde cuando le hablo"],
+    ["notWoken", "Tomó un café y una morfina y ahora no hay manera de despertarlo"],
+    ["notWoken", "Antes de las dos hablaba normal, ahora no reacciona"],
+    ["notWoken", "La alarma suena desde hace una hora y mi marido no se despierta"]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -720,6 +733,17 @@
     "Me da miedo no despertar de la anestesia",
     "¿Cuánto tardo en despertarme después de la operación?",
     "No quiero despertar a todos cuando bajo por la noche",
-    "Me lío con tantos nombres de hospitales"
+    "Me lío con tantos nombres de hospitales",
+    "Me cuesta despertarme por las mañanas",
+    "Mi marido es difícil de despertar por la mañana",
+    "Me cuesta despertarme sin café",
+    "Apenas me despierto por la noche ahora",
+    "Es difícil despertarse cuando se duerme mal",
+    "Cada vez que voy al baño intento no despertar a mi marido",
+    "Mi hijo no se despierta antes de las once",
+    "No se despierta sin café",
+    "Tengo miedo de que mi madre no se despierte de la anestesia",
+    "Por la mañana mi marido no se despierta sin alarma",
+    "¿Y si no me despierto de la anestesia?"
   ]
 }
