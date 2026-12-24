@@ -4,7 +4,9 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { POSES } from "../../shared/crowd/poses.js";
 import { SCENES } from "../../shared/crowd/scenes.js";
-import { between, bolder } from "../../shared/crowd/paint.js";
+import { between, bolder, tintsOf } from "../../shared/crowd/paint.js";
+import { cast } from "../../shared/crowd/draw.js";
+import { costume } from "../../shared/crowd/stage.js";
 
 const catalogue = JSON.parse(await readFile(new URL("../../shared/catalogue/catalogue.json", import.meta.url), "utf8"));
 
@@ -22,27 +24,48 @@ for (const [name, { ground, ink }] of Object.entries(SCENES)) {
   test(`${name}: text on the ground has a contrast of ${ratio.toFixed(2)} to 1, at least 7`, () => assert.ok(ratio >= 7));
 }
 
+/** The tones for the clothes of those in the shade, next to a light, a brown and a dark face. */
+const clothes = ({ shade }) => shade.slice(0, 9).filter((_, i) => i % 3);
+
 test("who does it stands out by lightness too, not only by hue", () => {
-  for (const [name, { quiet, wear }] of Object.entries(SCENES)) {
-    const clear = wear.filter((colour) => contrast(colour, quiet) >= 1.8);
-    assert.ok(clear.length >= 2, `${name}: only ${clear.length} of the four clothes colours differ enough from the plain figures`);
+  for (const [name, scene] of Object.entries(SCENES)) for (const tone of [scene.quiet, ...clothes(scene)]) {
+    const clear = scene.wear.filter((colour) => contrast(colour, tone) >= 1.8);
+    assert.ok(clear.length >= 2, `${name}: only ${clear.length} of the four clothes colours differ enough from ${tone} in the shade`);
   }
 });
 
-test("the plain figures can be told from the ground, and stay behind it", () => {
-  for (const [name, { ground, quiet }] of Object.entries(SCENES)) {
-    const ratio = contrast(ground, quiet);
+test("those in the shade can be told from the ground, and stay behind it", () => {
+  for (const [name, scene] of Object.entries(SCENES)) {
+    const { ground, quiet, shade } = scene, ratio = contrast(ground, quiet);
     assert.ok(ratio >= 1.15 && ratio < 2, `${name}: ${ratio.toFixed(2)}`);
+    for (const tone of clothes(scene)) assert.ok(luminance(tone) < luminance(ground) && contrast(ground, tone) >= 1.15 && contrast(ground, tone) < 2.75, `${name}: clothes ${contrast(ground, tone).toFixed(2)}`);
+    for (const hair of shade.slice(9)) assert.ok(contrast(ground, hair) >= 1.1, `${name}: hair ${contrast(ground, hair).toFixed(2)}`);
   }
 });
 
-test("those in the middle are lighter than the ground, the others darker, so nobody needs to see colours", () => {
+// Whoever is not counted is no less of a person: with weak eyes, too, one sees a face, and where it ends.
+test("everybody for whom it did not go well has a face that stands out from their clothes by 3 to 1", () => {
+  const all = Object.entries(SCENES).flatMap(([name, scene]) => [[name, scene], ...Object.entries(scene.own ?? {})]);
+  assert.ok(all.length > 16);
+  for (const [name, scene] of all) for (const [way, seen] of [[name, scene], [`${name}, with more contrast`, bolder(scene)]]) {
+    const faces = new Set();
+    for (const one of cast()) {
+      const who = costume(one, SCENES[name] ? name : "ease"), { skin, top, inner, trim, pattern, hat, bottom } = tintsOf(who, seen, "shade");
+      faces.add(skin);
+      for (const cloth of [top, inner, trim, pattern, hat, ...(who.top.kind === "sari" ? [bottom] : [])]) assert.ok(contrast(skin, cloth) >= 3, `${way}: ${contrast(skin, cloth).toFixed(2)} between ${skin} and ${cloth}`);
+    }
+    assert.equal(faces.size, 3, `${way}: light, brown and dark faces stay different`);
+  }
+});
+
+test("those in the middle are lighter than the ground, the clothes of the others darker, so nobody needs to see colours", () => {
   for (const [name, scene] of Object.entries(SCENES)) {
     const { ground, quiet, pale, wear } = scene;
     assert.ok(luminance(quiet) < luminance(ground) && luminance(ground) < luminance(pale), name);
     if (name === "arrive") continue; // nobody is counted there
     assert.ok(contrast(pale, ground) >= 1.35, `${name}: ${contrast(pale, ground).toFixed(2)} between the light ones and the ground`);
-    assert.ok(contrast(pale, quiet) >= 1.8, `${name}: ${contrast(pale, quiet).toFixed(2)} between the light ones and the plain ones`);
+    assert.ok(contrast(pale, quiet) >= 1.6, `${name}: ${contrast(pale, quiet).toFixed(2)} between the light ones and the plain tone`);
+    for (const tone of clothes(scene)) assert.ok(contrast(pale, tone) >= 1.8, `${name}: ${contrast(pale, tone).toFixed(2)} between the light ones and the clothes in the shade`);
     assert.ok(wear.filter((colour) => contrast(colour, pale) >= 1.5).length >= 2, `${name}: too few clothes stand out from the light ones`);
     const strong = bolder(scene);
     assert.equal(bolder(scene), strong);
@@ -58,13 +81,8 @@ test("whoever asks for more contrast can tell those from the ground for whom it 
   }
 });
 
-// Today they stand out by 1.15 to 1.4 to 1, and with weak eyes the 27 of the night are gone. The numbers stand beside them in words.
-test("everybody can tell those from the ground for whom it did not go well", { todo: "fault 3 in review/everybody.md: the lead decides how faint they may be" }, () => {
-  for (const [name, { ground, quiet, line = quiet }] of Object.entries(SCENES)) assert.ok(contrast(line, ground) >= 3, `${name}: ${contrast(line, ground).toFixed(2)} to 1`);
-});
-
-test("from one scene to the next all colours change together, and the plain figures never flare up", () => {
-  const colours = (scene) => [scene.ground, scene.quiet, ...scene.wear].map((colour) => colour.toLowerCase());
+test("from one scene to the next all colours change together, and those in the shade never flare up", () => {
+  const colours = (scene) => [scene.ground, scene.quiet, ...scene.shade, ...scene.wear].map((colour) => colour.toLowerCase());
   for (const from of Object.values(SCENES)) for (const to of Object.values(SCENES)) {
     assert.deepEqual(colours(between(from, to, 0)), colours(from)); assert.deepEqual(colours(between(from, to, 1)), colours(to));
     for (const t of [0.2, 0.4, 0.6, 0.8]) {

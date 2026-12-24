@@ -30,7 +30,7 @@ const shaped = (base, g) => base.map(([t, f, b, l]) => {
 });
 
 export const SKIN = ["#F7D9C6", "#F2C7A8", "#E6B08A", "#C98F63", "#9C623C", "#6B4028"];
-const HAIR = { white: "#FFFFFF", silver: "#CDD1D6", grey: "#8F949B", dark: "#2B2932", sand: "#C9A26B" };
+export const HAIR = { white: "#FFFFFF", silver: "#CDD1D6", grey: "#8F949B", dark: "#2B2932", sand: "#C9A26B" };
 
 // How many of each out of a hundred. Women and men are listed apart: [count, what].
 const HEADS = {

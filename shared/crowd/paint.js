@@ -1,7 +1,7 @@
 // How a whole crowd is painted, those further back first. On the screen, in SVG and on paper alike.
 import { FRAME, joints } from "./body.js";
 import { figure } from "./figure.js";
-import { SKIN, tints } from "./people.js";
+import { HAIR, SKIN, tints } from "./people.js";
 import { SvgPen } from "./pen.js";
 
 const S = new Float64Array(FRAME);
@@ -30,8 +30,8 @@ const WHITE = "#FFFFFF", BLACK = "#000000", strong = new WeakMap();
 export function bolder(scene) {
   if (!strong.has(scene)) {
     const [r, g, b] = rgb(scene.ground), dark = 0.3 * r + 0.59 * g + 0.11 * b < 128, pale = blend(scene.pale, WHITE, dark ? 0.35 : 0.65), deeper = (colour, by = dark ? 0.35 : 0.44) => blend(colour, BLACK, by);
-    // Faces that are lighter than the clothes around them get lighter still. The brown ones on a light ground get darker, and their clothes only half as much.
-    const shade = scene.shade.map((colour, i) => (dark || i < 6 ? (i % 3 ? deeper(colour) : blend(colour, WHITE, 0.4)) : deeper(colour, i > 6 ? 0.2 : 0.44)));
+    // Faces that are lighter than the clothes around them get lighter still. The dark ones on a light ground get darker, and their clothes only half as much.
+    const shade = scene.shade.map((colour, i) => (i > 8 ? (dark ? colour : deeper(colour)) : dark || i < 6 ? (i % 3 ? deeper(colour) : blend(colour, WHITE, 0.4)) : deeper(colour, i > 6 ? 0.2 : 0.44)));
     strong.set(scene, { ...scene, quiet: deeper(scene.quiet), pale, shade, ...(dark && { line: pale }) });
   }
   return strong.get(scene);
@@ -49,29 +49,32 @@ export function tintsOf(who, scene, light = "own") {
 }
 
 /** Somebody's colours, all in one plain tone. */
-const plain = (own, tone) => ({ ...Object.fromEntries(Object.keys(own).map((key) => [key, tone])), ground: own.ground, bloom: [tone] });
+const plain = (own, tone) => ({ ...Object.fromEntries(Object.keys(own).map((key) => [key, tone])), ground: own.ground, bloom: own.bloom.map(() => tone) });
 
-/** Somebody in few tones: one for the face, two for the clothes above the waist, and the `rest` for everything else. */
-function few(who, own, face, tones, rest) {
-  const [top, more] = who.dye[0] % 2 ? [...tones].reverse() : tones;
-  return { ...plain(own, rest), skin: face, lens: face, stocking: who.bare ? face : rest, hair: blend(rest, own.hair, 0.25), top, inner: more, trim: more, hat: more, pattern: more, bottom: who.top.kind === "sari" ? more : rest };
+/** Somebody in few tones: two for the clothes above the waist, and the `rest` for all that has none of its own. */
+function few(who, own, { skin, hair, line, cloth: [one, other], rest }) {
+  const [top, more] = who.dye[0] % 2 ? [other, one] : [one, other];
+  return { ...plain(own, rest), skin, lens: skin, stocking: who.bare ? skin : rest, hair, line, top, inner: more, trim: more, hat: more, pattern: more, bottom: who.top.kind === "sari" ? more : rest };
 }
-/** Light, brown and dark skin have colours of their own in the shade. */
-const kindOf = (who) => 3 * (SKIN.indexOf(who.skin) >> 1);
+/** Where the three colours begin that a scene's `shade` has for somebody's face and clothes: light, brown and dark skin have their own. */
+const faceOf = (who) => 3 * (SKIN.indexOf(who.skin) >> 1);
+const HAIRS = Object.values(HAIR);
 
 const LIGHTS = {
   /**
    * Whoever is not counted stands in the shade. They keep their hair, their hat, their glasses and the cut of their
    * clothes, in a few tones near the ground. Trousers, skirts and whatever they sit on have the plain tone.
    */
-  shade(who, own, { quiet, shade, line }) {
+  shade(who, own, { quiet, shade }) {
     if (!shade) return plain(own, quiet);
-    const [face, ...tones] = shade.slice(kindOf(who), kindOf(who) + 3);
-    return { ...few(who, own, face, tones, quiet), line: line ?? tones[1], ground: line ?? own.ground };
+    const at = faceOf(who), [skin, ...cloth] = shade.slice(at, at + 3);
+    return few(who, own, { skin, hair: shade[9 + HAIRS.indexOf(who.hairColour)], line: cloth[1], cloth, rest: quiet });
   },
   /** Whoever does it with more trouble stands in half light, all in the light tone and what lies next to it. */
   half(who, own, { ground, pale, shade }) {
-    const tint = shade && isColour(pale) ? { ...few(who, own, blend(shade[kindOf(who)], WHITE, 0.35), [blend(pale, ground, 0.16), blend(pale, WHITE, 0.16)], pale), line: blend(pale, BLACK, 0.45) } : plain(own, pale);
+    const tint = !shade || !isColour(pale) ? plain(own, pale) : few(who, own, {
+      skin: blend(shade[faceOf(who)], WHITE, 0.35), hair: blend(pale, own.hair, 0.4), line: blend(pale, BLACK, 0.45), cloth: [blend(pale, ground, 0.16), blend(pale, WHITE, 0.16)], rest: pale,
+    });
     return { ...tint, glass: own.ground };
   },
 };
@@ -83,10 +86,10 @@ function settle(pen, item, d) {
   return gapAt(scale * d > 0.6 ? scale : scale * d);
 }
 
-/** Everybody has a thin edge in the colour of the ground, or whoever stands in the shade in that of the scene's `line`. */
+/** Everybody has a thin edge around them in the colour of the ground, or whoever stands in the shade in that of the scene's `line`. */
 function drawEdge(pen, item, tint, d, { line = tint.ground }) {
   const gap = settle(pen, item, d), { tone, pale = 0 } = item;
-  figure(pen, item.who, S, tint, { gap, hold: item.hold, silhouette: part(line, tint.ground, Math.max(tone, pale)), edge: true });
+  figure(pen, item.who, S, { ...tint, ground: part(line, tint.ground, Math.max(tone, pale)) }, { gap, hold: item.hold, silhouette: tint.ground, edge: true });
 }
 
 /** One of two colours, or something between them. The ends stay as they are, also if they are no colours. */
@@ -95,7 +98,7 @@ const part = (a, b, t) => (t <= 0.02 ? a : t >= 0.98 ? b : blend(a, b, t));
 /** Somebody's colours between two lights. */
 function mixed(from, to, t) {
   if (t <= 0.02 || t >= 0.98) return t < 0.5 ? from : to;
-  const all = { ground: to.ground, bloom: to.bloom.map((colour) => blend(from.bloom[0], colour, t)) };
+  const all = { ground: to.ground, bloom: to.bloom.map((colour, i) => blend(from.bloom[i], colour, t)) };
   for (const key in to) all[key] ??= part(from[key], to[key], t);
   return all;
 }
