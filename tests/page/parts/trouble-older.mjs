@@ -99,6 +99,18 @@ export function troubleOlder(world) {
     assert.equal(await page.locator("[data-aloud]").first().textContent(), TOO_OLD, "for a screen reader, too");
   });
 
+  // Nobody would go down to the end of a page that does nothing to read there why.
+  for (const name of ["check", "kit"]) {
+    test(`without scripts ${name}/ says at its top why nothing happens`, async (t) => {
+      for (const [width, height] of [[1440, 900], [390, 844]]) {
+        const page = await openPage(t, world.sites, { path: `${name}/`, width, height, javaScriptEnabled: false, whole: false });
+        await page.waitForLoadState();
+        const [why] = await boxes(page, "noscript .strip");
+        assert.ok(why?.height > 0 && why.bottom <= height, `it is not in the first window at ${width} by ${height}`);
+      }
+    });
+  }
+
   test("where the frames of our two websites are blocked, the guide says that they did not answer", async (t) => {
     const { evidence, recovery } = world.sites.origins;
     const page = await openPage(t, world.sites, { ...ALONE, expected: FAILED, before: (page) => page.route((url) => [evidence, recovery].includes(url.origin), (route) => (route.request().resourceType() === "document" ? route.abort("blockedbyclient") : route.continue())) });
