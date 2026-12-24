@@ -47,7 +47,7 @@ const ONLY_A_PLACE = 4; // the patterns before this one leave what matters alone
 const TELLS = /\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|say|think|thinks|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b/;
 // A wish, a trouble, a fear or a question. Then the bus is not only a place.
 const SIGN = new RegExp(`\\b(?:${[
-  "want\\w*|wanna|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
+  "want\\w*|wanna|supposed to|meant to|due to|booked|planning|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
   "again|back|able|without|on (?:my|his|her) own|by (?:my|him|her)self|alone|myself|properly|finally|proper",
   "cant|cannot|can not|couldnt|could not|wont|dont|doesnt|didnt|not|no(?! (?:computer|internet|email|phone)\\b)|never|no longer|nor|hardly|barely|scarcely|nothing|nobody|isnt|wasnt|hasnt|havent|hadnt|arent|canna|cannae",
   "struggl\\w*|hard|harder|difficult\\w*|hurts?|hurting|pain\\w*|sore|ache\\w*|aching|agony|kill\\w*|murder|worst|worse|nightmare|dread\\w*|hat(?:e|es|ing)|stuck|stiff\\w*|swell\\w*|swollen|limp\\w*|hobbl\\w*|bad|terrible|awful|horrible|embarrass\\w*|ashamed|afraid|scared|terrified|asleep|frighten\\w*|worr\\w*|fear\\w*|careful\\w*|tired|exhaust\\w*",

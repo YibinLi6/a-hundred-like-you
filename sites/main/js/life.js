@@ -15,7 +15,8 @@
 
 import { languagesOf } from "../agents/language.js";
 import { LanguageFiles } from "../agents/language-files.js";
-import { clauses, findExact, findNearest } from "../agents/quotes.js";
+import { tellsOfAJob } from "../agents/jobs.js";
+import { clauses, findExact, findNearest, fold } from "../agents/quotes.js";
 import { Reading } from "../agents/urgent/reading.js";
 import { toldIn } from "../agents/words.js";
 import { ABOUT_THEIR_LIFE } from "./action-list.js";
@@ -40,7 +41,8 @@ export function learnLife(words, text) {
 }
 
 const says = (line, text, codes) => codes.some((code) => new Reading([text], PHRASES.get(code)).mentions(line));
-const kindsIn = (text, codes) => new Set(KINDS.filter((kind) => says(kind, text, codes) && !(kind === "works" && says("worked", text, codes))));
+const works = (text, codes, all) => (says("works", text, codes) || (codes.includes("en") && tellsOfAJob(fold(text).text, undefined, fold(all).text))) && !says("worked", text, codes);
+const kindsIn = (text, codes, all = text) => new Set(KINDS.filter((kind) => (kind === "works" ? works(text, codes, all) : says(kind, text, codes))));
 
 // The visitor's own words for it: the clause that says it, if one does by itself.
 function quoteFrom(sentence, kind, codes) {
@@ -74,7 +76,7 @@ export const isOnlyLife = (words, quote) => !words.asks("wish", quote) && !names
  */
 export function lifeIn(words, text, also = []) {
   const codes = wordsHere(words);
-  const told = toldIn(text).map((sentence) => ({ sentence, kinds: kindsIn(sentence, codes) }));
+  const told = toldIn(text).map((sentence) => ({ sentence, kinds: kindsIn(sentence, codes, text) }));
   const found = new Map(told.flatMap(({ sentence, kinds }) => [...kinds].map((kind) => [kind, quoteFrom(sentence, kind, codes)])));
   for (const { quote, about } of also) {
     const kind = ABOUT_THEIR_LIFE[about], theirs = findExact(quote ?? "", text) ?? findNearest(quote ?? "", text);
