@@ -1,0 +1,74 @@
+/* "Why 12 and not 30?": a row for each group of people. The number is the largest thing in it, and beside it stand its
+   hundred, one next to the other. The group on the stage is turned round, as on the switch above it. */
+
+.compared { margin-top: 1.75rem; }
+.compared > :empty { display: none; }
+.compared .t-label { margin-bottom: .75rem; }
+.sets { --lines: 1; }
+.sets li + li { margin-top: .15rem; }
+.set { --out: min(1rem, var(--side)); display: grid; grid-template: "n name" auto "n people" auto / 7.25rem minmax(0, 1fr); align-items: end; column-gap: 1.25rem; width: calc(100% + 2 * var(--out)); margin-inline: calc(-1 * var(--out)); padding: .7rem var(--out) .75rem; text-align: start; }
+.set > [aria-hidden] { display: contents; }
+.set b { grid-area: n; font: 700 5.25rem/.78 var(--display); letter-spacing: -.05em; text-align: end; }
+.set b.wordy { font-size: 1.6875rem; line-height: 1; letter-spacing: -.02em; }
+.set .name { grid-area: name; padding-bottom: .4rem; font: 600 1.6875rem/1.1 var(--display); letter-spacing: -.01em; text-wrap: pretty; }
+.set .size { font: 400 var(--t-small)/1.2 var(--text); letter-spacing: 0; }
+.set .name .size { float: inline-end; }
+.few .set { align-items: baseline; padding-block: .6rem .5rem; }
+.few .size { grid-area: people; }
+/* The hundred are a mask, and two colours shine through it. Each line knows its number, and how many of the people in it are counted. */
+.side-by-side { grid-area: people; display: grid; gap: .3rem; }
+.side-by-side i { display: none; position: relative; overflow: hidden; aspect-ratio: calc(1400 / var(--lines)) / 36; mask: var(--people) 0 0 / calc(25% * var(--lines)) 100% repeat-x; }
+.side-by-side i:nth-child(1) { --nth: 0; display: block; }
+.side-by-side i:nth-child(2) { --nth: 1; }
+.side-by-side i:nth-child(3) { --nth: 2; }
+.side-by-side i:nth-child(4) { --nth: 3; }
+.side-by-side i::before, .side-by-side i::after { content: ""; position: absolute; inset: 0; background: var(--quiet); print-color-adjust: exact; }
+.side-by-side i::after { background: var(--ink); transform: scaleX(clamp(0, var(--n) * var(--lines) / 100 - var(--nth), 1)); transform-origin: left; }
+.set[aria-pressed="true"] { background: var(--ink-here); color: var(--ground-here); --ink: var(--ground-here); --ring: var(--ground-here); }
+.set[aria-pressed="true"] i::before { background: var(--ink); opacity: .22; }
+@media (hover: hover) { .set[aria-pressed="false"]:hover .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
+
+.compared .t-head { max-width: 24em; margin-top: 1.5rem; text-wrap: balance; }
+.compared .t-head span { display: block; }
+.compared .small { max-width: 44em; margin-top: 1rem; }
+
+/* While one of these groups stands on the stage, neither side of its switch is chosen. */
+.info .words.way-back { display: block; margin-block: -.65rem -.6rem; font-weight: 700; }
+.sides .switch:not(:has([aria-pressed="true"])) button + button { border-inline-start: var(--line) solid var(--ink); }
+
+.by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; margin-top: .5rem; }
+
+/* One row after the other, and in each of them the people from left to right. */
+@media (prefers-reduced-motion: no-preference) {
+  .sets:not(.seen) li { opacity: 0; }
+  .sets.seen li { animation: row-in .4s calc(var(--i) * .3s) ease-out backwards; }
+  .sets.seen i::after { animation: count-in .5s calc(var(--i) * .3s + var(--nth) * .25s + .1s) ease-out backwards; }
+  @keyframes row-in { from { opacity: 0; transform: translateY(.75rem); } }
+  @keyframes count-in { from { transform: scaleX(0); } }
+}
+
+/* A phone: the name and the number above the people, who stand in two lines, and in four on the smallest. */
+@media (max-width: 48rem) {
+  .compared { margin-top: 1.25rem; }
+  .sets { --lines: 2; }
+  .side-by-side i:nth-child(2) { display: block; }
+  .set { --out: var(--side); grid-template: "name n" auto "people people" auto / minmax(0, 1fr) auto; column-gap: .8rem; padding-block: .55rem .7rem; }
+  .set b { padding-bottom: .3rem; font-size: 3.5rem; }
+  .set .name { font-size: 1.375rem; }
+  .set .name .size { display: block; float: none; margin-top: .2rem; }
+}
+@media (max-width: 19rem) { .sets { --lines: 4; } .side-by-side i { display: block; } }
+
+@media (forced-colors: active) {
+  .side-by-side i::before, .side-by-side i::after { forced-color-adjust: none; background: GrayText; }
+  .side-by-side i::after { background: CanvasText; }
+  .set[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ink: HighlightText; --ring: CanvasText; }
+  .set[aria-pressed="true"] i::before { background: HighlightText; opacity: .35; }
+  .set[aria-pressed="true"] i::after { background: HighlightText; }
+}
+
+@media print {
+  .sets li { opacity: 1 !important; animation: none !important; break-inside: avoid; }
+  .set[aria-pressed="true"] { background: none; color: var(--ink-here); --ink: var(--ink-here); outline: var(--line) solid; }
+  .compared[aria-busy], .by { display: none !important; }
+}

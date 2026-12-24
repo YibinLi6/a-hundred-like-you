@@ -12,10 +12,10 @@ import { joined } from "../../agents/caption.js";
 import { sentencesIn } from "../sentences.js";
 import { since } from "../since.js";
 import { comparisonIn } from "./asks.js";
-import { AGE, GROUPS, Groups, isClose } from "./groups.js";
+import { AGE, GROUPS, Groups, isClose, WHY } from "./groups.js";
 import { learn, sentencesOn } from "./sentences.js";
 
-const WHY = "why", UNASKED = "unasked";
+const UNASKED = "unasked";
 
 export class Comparison {
   #visit;
@@ -39,10 +39,15 @@ export class Comparison {
     return this.#open && { ...this.#open };
   }
 
-  /** Shows the figure of a question by something else, or nothing any more. */
-  show(open) {
+  /** Shows the figure of a question by something else, or nothing any more. `byGuide` tells that the visitor didn't tap on it. */
+  show(open, { byGuide = false } = {}) {
     this.#open = open;
-    this.#visit.emit("change", { what: "comparison" });
+    this.#visit.emit("change", { what: "comparison", byGuide });
+  }
+
+  /** The rows for the page, as Groups.rows has them. */
+  rows(question, what) {
+    return this.#groups.rows(question, what, this.#visit.shown(question.id));
   }
 
   /** What somebody wants to have compared, as asks.js tells it, or null. */
@@ -136,7 +141,7 @@ export class Comparison {
     if (!report) return { shown: false, report: say.noneReadable };
     if (visit.shown(id)) {
       if (visit.scene !== "answer" || visit.question !== id) visit.go("answer", id);
-      this.show({ question: id, by: asked.by in GROUPS && this.#groups.holds(question, asked.by) ? asked.by : WHY, ...(asked.match && { match: asked.match }) });
+      this.show({ question: id, by: asked.by in GROUPS && this.#groups.holds(question, asked.by) ? asked.by : WHY, ...(asked.match && { match: asked.match }) }, { byGuide: true });
     }
     return { shown: true, question: id, report };
   }

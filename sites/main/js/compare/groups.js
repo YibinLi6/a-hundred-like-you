@@ -13,6 +13,7 @@
 
 import { ENOUGH_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
 import { AGES } from "../../count/ages.js";
+import { CLOSE } from "../../count/sentences.js";
 
 /** What a question can be counted by: the traits of the catalogue and the age. Each value has its name in a reference, in the order in which they are told. */
 export const GROUPS = {
@@ -25,11 +26,11 @@ export const GROUPS = {
   age: Object.fromEntries(AGES.map(({ id }) => [id, id.replaceAll(" ", "-")])),
 };
 export const AGE = "age";
+/** The comparison that no fact stands for: why the figure of people like the visitor is another one than everyone's. */
+export const WHY = "why";
 /** The facts that some words can ask for, in the order in which the page offers them. */
 export const FACTS = Object.keys(GROUPS);
 
-/** So far apart may two figures be and still count as much the same. */
-const CLOSE = 2;
 export const inHundred = ({ share }) => ofHundred(share);
 export const isClose = (one, other) => Math.abs(inHundred(one) - inHundred(other)) <= CLOSE;
 
@@ -174,23 +175,32 @@ export class Groups {
   }
 
   /**
-   * The rows of a comparison, for the page alone: [{ fact, value, step, isTheirs, ofAll }]. A step is null when fewer than
-   * 100 people are in it. Those of "why" go from everyone over each single thing they have in common with the visitor to
-   * the people like them. Those of a fact have a row for each of its values, of the people who were like the visitor
-   * otherwise. If the visitor told nothing else it is everybody, and `ofAll` says so.
+   * The rows of a comparison, for the page alone: [{ match, step, isEveryone, isTheirs }]. A step is null when fewer than 100
+   * people have all of `match` in common.
+   *
+   * :param by: "why" for everyone, then each single thing that people have in common with the visitor, one step after the
+   *   other towards the people like them. Or a fact, but not the age: a row for each of its values
+   * :param match: somebody who has several things in common, instead of `by`
+   * :param shown: what Visit.shown returned. While it shows everyone, the rows of a fact are of everybody, and else of the
+   *   people who were like the visitor otherwise
    */
-  rows(question, by, { answer, step }) {
-    const mine = answer.steps[step] ?? null, { everyone } = answer;
-    if (by === "why") {
-      const theirs = mine ? this.oneByOne(question, mine) : [];
-      return [{ step: everyone }, ...(theirs.length > 1 ? theirs : []), ...(mine ? [{ step: mine, isTheirs: true }] : [])];
+  rows(question, { by, match = null }, { answer, step, group }) {
+    const { everyone } = answer, mine = answer.steps[step] ?? null;
+    const first = { match: {}, step: everyone, isEveryone: true }, last = mine ? [{ match: mine.match, step: mine, isTheirs: true }] : [];
+    const each = (facts) => facts.map(([fact, value]) => ({ match: { [fact]: value }, step: this.whole(question, { [fact]: value }) }));
+    if (match) {
+      const isMine = mine && keyOf(question, match) === keyOf(question, mine.match);
+      return [first, ...each(Object.entries(inOrder(match))), ...(isMine ? [] : [{ match, step: this.whole(question, match) }]), ...last];
     }
-    const others = Object.keys(mine?.match ?? {}).filter((fact) => fact !== by), ofAll = !others.length;
-    return Object.keys(GROUPS[by]).map((value) => ({
-      fact: by, value, ofAll,
-      step: ofAll ? this.everybody(question, by, value) : this.otherwise(question, mine, by, value),
-      isTheirs: mine?.match[by] === value,
-    }));
+    if (by === WHY) {
+      const way = mine ? Math.sign(mine.share - everyone.share) : 0, steps = mine ? each(Object.entries(inOrder(mine.match))).filter((one) => one.step) : [];
+      return [first, ...(steps.length > 1 ? steps.sort((a, b) => way * (a.step.share - b.step.share)) : []), ...last];
+    }
+    const { [by]: own, ...others } = (group === "everyone" ? null : mine?.match) ?? {};
+    return Object.keys(GROUPS[by]).map((value) => {
+      const all = { ...others, [by]: value };
+      return { match: all, step: this.#with(question, all), isTheirs: own === value };
+    });
   }
 }
 

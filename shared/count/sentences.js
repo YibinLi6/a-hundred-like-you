@@ -180,10 +180,13 @@ function sayStill({ counted, can }, { match, share }) {
   return { already, still: together(already, afterwards) };
 }
 
+/** So far apart may two figures of a hundred be and still count as much the same. */
+export const CLOSE = 2;
+
 /** Whether two figures say the same. In a small group the range is so wide that nobody can tell. */
 function isClose({ share, low, high }, everyone) {
   const canTell = high - low <= 0.1;
-  return canTell && Math.abs(ofHundred(share) - ofHundred(everyone.share)) <= 2;
+  return canTell && Math.abs(ofHundred(share) - ofHundred(everyone.share)) <= CLOSE;
 }
 
 /** Whom the figure was counted from. */
@@ -293,7 +296,7 @@ export function sayOwn(question, own) {
 
 const only = (sentence) => ({ sentence, aloud: sentence });
 
-const sayNumber = (share) => inFull(ofHundred(share));
+export const sayNumber = (share) => inFull(ofHundred(share));
 
 /** Shares under 1 or over 99 of 100 are said as such, never as "0" or "100". */
 const inFull = (of100) => (of100 === 0 ? t`fewer than 1` : of100 === 100 ? t`more than 99` : of100);
