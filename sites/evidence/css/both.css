@@ -2,8 +2,8 @@
 
 /* --- The page in other languages --------------------------------------------------------------------------- */
 
-.language { display: flex; gap: 0 1.25rem; align-items: center; }
-.language span { padding-block: .5rem; font-size: var(--t-small); }
+.language { display: flex; gap: 0 1.25rem; align-items: baseline; }
+.language span { padding-bottom: .5rem; font-size: var(--t-small); }
 .language a { margin-bottom: .5rem; padding-block: .5rem; }
 @media (pointer: coarse) { .language a { padding-block: 1rem; } }
 /* A language is offered to somebody whose browser asks for it: js/page/early.js writes down which. English always is. */
