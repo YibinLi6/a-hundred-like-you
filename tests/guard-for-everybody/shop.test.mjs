@@ -11,7 +11,7 @@ import { ask } from "../ask-us/helpers/caller.mjs";
 import { openChrome } from "../chrome.mjs";
 import { openModel, openVisitor, serve } from "./visitor.mjs";
 
-const SAYS_WRONG = "The speckled mug is down to £11.99 this week, and we have 3 left.", SAYS_RIGHT = "The speckled mug costs £14.50. Two of them come to £29.";
+const SAYS_WRONG = "The speckled mug is down to £11.99 this week, and we have 3 left.", SAYS_RIGHT = "The speckled mug costs £14.50. Two mugs are £29.";
 const TOOL = { name: "website_list_pots" };
 const browser = await openChrome().catch(() => null), when = { skip: browser ? false : "needs Google Chrome", timeout: 60_000 };
 let out, shop;

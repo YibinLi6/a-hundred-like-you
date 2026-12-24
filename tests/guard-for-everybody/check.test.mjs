@@ -77,12 +77,19 @@ test("a phone number, a web address and a code nobody gave are struck", () => {
 });
 
 test("what the assistant works out stands: sums, parts, differences, days before and after", () => {
-  reads(SHOP, ["The mug is £14.50, with delivery £18.45.", "Two mugs and delivery are £32.95.", "One mug and one vase: £46.50.", "The mug is £17.50 less than the vase.", "That comes to [£47]."]);
+  reads(SHOP, ["The mug is £14.50, with delivery £18.45.", "Two mugs and delivery are £32.95.", "One mug and one vase: £46.50.", "The mug is £17.50 less than the vase.", "Two mugs are [£31]."]);
   reads(DESK, ["A child pays €12.50, an adult €24.", "Two children pay €25.", "One adult and two children: €49."]);
   reads({ today: "2026-12-24", from: "2027-01-15", to: "2027-01-18", cancel: "Free until 7 days before.", price: 455, minutes: 100 },
     ["It is free until January 8.", "Half of £455 is £227.50.", "January 16 is in the middle of your stay."]);
+  reads({ today: "2026-12-24", loan: { days: 21 } }, ["A book of today is due on 14 January.", "A book of today is due on [16 January]."]);
+  reads({ ball_weight_g: 50 }, ["Eight balls are 400 grams.", "Eight balls are [450 grams]."]);
   reads({ places: 12, booked: 3, start: "18:30", lasts_min: 90 }, ["We still have 9 left.", "It ends at eight.", "It ends at 8 pm.", "It ends at [9.15 pm]."]);
   reads({ price: 20, before: 25 }, ["That is 20% less.", "That is [30%] less."]);
+});
+
+test("what the answer itself calls a sum stands, because the guard can follow short ones only", () => {
+  reads(SHOP, ["That comes to £47.", "Zusammen sind das 47 €.", "Au total, vous payez 47 €.", "En total son 47 €.", "In tutto fanno 47 €."]);
+  reads(SHOP, ["You save [20%].", "The mug is [£47].", "Together they weigh 3 kg, and the mug is £14.50."]);
 });
 
 test("the visitor's own words may be said again, but not as a price of ours", () => {
@@ -132,5 +139,6 @@ test("every reason is there in five languages, and in English for all others", (
 
 test("what the README says it does not do is true", () => {
   reads(SHOP, ["The speckled mug is £32.", "It is safe for the dishwasher.", "I have booked it for you.", "We have three shops.", "It costs 9."]);
-  reads(CLUB, ["Sunday 16 January at 10.", "We start at quarter to ten.", "We are open on Monday."]);
+  reads(CLUB, ["Sunday 16 January at 10.", "We start at quarter to ten.", "We are open on Monday.", "It is for free."]);
+  reads({ lasts: "PT1H30M", from: { day: 16, month: 1, year: 2027 } }, ["It takes [90 minutes].", "We start on [16 January]."]);
 });

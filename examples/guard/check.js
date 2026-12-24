@@ -19,6 +19,16 @@ const ABOUT = new RegExp(`(?:^|[\\s(])(?:~|≈|${words(`about, around, roughly, 
 const OF_THEIRS = new RegExp(`(?<!\\p{L})${words(`you, your, budget, under, below, within, up to, not, no, sie, ihr, ihre[mnrs]?, dein,
   deine[mnrs]?, du, dir, unter, nicht, kein, vous, votre, vos, tu, ton, moins de, pas, su, sus, tus?, tuyo, te, os, vuestr[oa]s?,
   menos de, suo, sua, tuo, tua, tuoi, ti, vi, vostr[oaie], meno di, non`)}(?!\\p{L})`, "iu");
+// The guard can follow short sums only. So what the answer itself calls a total, a saving or a rest stands, and what
+// somebody would pay.
+const SUM = new RegExp(`(?<!\\p{L})${words(`totals?, altogether, together, in all, all in, comes? to, makes, balance, leaves you,
+  leaving, left over, sav(?:e|es|ing), cheaper, instead of, would, you'd,
+  zusammen, insgesamt, gesamt\\p{L}*, macht, ergibt, spar\\p{L}*, bleib\\p{L}*, übrig, günstiger, wären, würden?, kämen,
+  en tout, ensemble, soit, reste\\p{L}*, économis\\p{L}*, arrivez à, ajoute\\p{L}*, serait, ferait, coûterait,
+  juntos, suma\\p{L}*, hacen, queda\\p{L}*, ahorr\\p{L}*, sobra\\p{L}*, serían?, saldrían?, costarían?,
+  in tutto, totale, insieme, fanno, rest\\p{L}*, risparmi\\p{L}*, avanz\\p{L}*, arriv\\p{L}* a, aggiung\\p{L}*, sarebbe\\p{L}*,
+  verrebbe\\p{L}*, costerebbe\\p{L}*`)}(?!\\p{L})`, "iu");
+const CAN_BE_A_SUM = ["money", "measure", "number"];
 const END_OF_SENTENCE = /[.!?]\s|\n/;
 const sentenceAt = (text, at) => text.slice(0, at).split(END_OF_SENTENCE).at(-1) + text.slice(at).split(END_OF_SENTENCE)[0];
 
@@ -71,7 +81,8 @@ export function check(text, { results = [], visitor = "", told = "", language = 
   const figures = figuresIn(text).map((figure) => ({ ...figure, isAbout: ABOUT.test(text.slice(0, figure.start)) }));
   const isTheirs = (figure) => isGiven(figure, theirs)
     && (!["money", "percent"].includes(figure.kind) || OF_THEIRS.test(sentenceAt(text, figure.start)));
-  let struck = figures.filter((figure) => !figure.isTalk && !isGiven(figure, facts) && !isTheirs(figure));
+  const isCalledSum = ({ kind, start }) => CAN_BE_A_SUM.includes(kind) && SUM.test(sentenceAt(text, start));
+  let struck = figures.filter((figure) => !figure.isTalk && !isGiven(figure, facts) && !isTheirs(figure) && !isCalledSum(figure));
 
   // What the AI has worked out needs no source of its own. One result may be part of the next one.
   for (let before = 0; before !== struck.length;) {

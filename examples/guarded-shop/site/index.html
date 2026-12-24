@@ -9,18 +9,23 @@
     <script type="module" src="site.js"></script>
   </head>
   <body>
-    <h1>Kiln Yard Pottery</h1>
-    <p>Three pots on a shelf. The shop is made up. This page shows how a website strikes out the prices and numbers that its assistant makes up.</p>
-    <table>
-      <thead><tr><th>Pot</th><th>Price</th><th>Left</th></tr></thead>
-      <tbody id="shelf"></tbody>
-    </table>
-    <p>Open on Tuesday from 10 to 5 and on Saturday from 10 to 1.</p>
-
-    <h2 id="stand-in">See it without an AI</h2>
-    <p>These answers were not written by an AI. We wrote them ourselves, as a stand-in, so that you can see what the guard does. It checks each one against the list above.</p>
-    <p><label>Let the stand-in tell you about <select id="says"></select></label></p>
-    <p id="shown" role="status"></p>
+    <div class="side-by-side">
+      <section>
+        <h1>Kiln Yard Pottery</h1>
+        <p>Three pots on a shelf. The shop is made up. This page shows how a website strikes out the prices and numbers that its assistant makes up.</p>
+        <table>
+          <thead><tr><th>Pot</th><th>Price</th><th>Left</th></tr></thead>
+          <tbody id="shelf"></tbody>
+        </table>
+        <p>Open on Tuesday from 10 to 5 and on Saturday from 10 to 1.</p>
+      </section>
+      <section>
+        <h2>See it without an AI</h2>
+        <p>These answers were not written by an AI. We wrote them ourselves, as a stand-in, so that you can see what the guard does. It checks each one against the list of pots.</p>
+        <p><label>Let the stand-in tell you about <select id="says"></select></label></p>
+        <p id="shown" role="status"></p>
+      </section>
+    </div>
 
     <h2 id="ask">Ask our assistant</h2>
     <p>Your messages go to the AI provider that you choose in the settings. The guard checks every answer before you see it.</p>

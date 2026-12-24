@@ -14,9 +14,9 @@ const isAny = (list) => new RegExp(`^${words(list)}$`, "u");
 const PRICE = isAny(`price, prices, per, cost, costs, fee, fees, charge, fare, tax, deposit, gbp, eur, usd, pence, cents?, preis,
   preise, kosten, gebuhr, kurtaxe, prix, tarif, frais, taxe, precio, tarifa, coste, tasa, prezzo, costo, tariffa, tassa`);
 const PERCENT = isAny("percent, percentage, pct, prozent");
-const UNIT = isAny(`min, mins, minutes, hrs, hours, days, nights, weeks, months, years, mm, cm, m, km, g, kg, ml, cl, l, sqm,
-  minuten, stunden, tage, werktage, wochen, monate, metres, heures, jours, nuits, semaines, minutos, horas, dias, noches, semanas,
-  metros, minuti, giorni, notti, settimane, metri`);
+const UNIT = isAny(`min, mins, minutes, hrs, hours, days, nights, weeks, months, years, mm, cm, m, km, inches, feet, miles, metres, g,
+  grams, kg, kilos, ml, cl, l, litres, sqm, minuten, stunden, tage, werktage, wochen, monate, heures, jours, nuits, semaines, metros,
+  minutos, horas, dias, noches, semanas, metri, minuti, giorni, notti, settimane`);
 const IS_NUMBER = new RegExp(`^\\s*${DIGITS}\\s*$`, "u");
 
 /** What a number with this name is: { kind, unit }. */
