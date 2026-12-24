@@ -256,6 +256,27 @@ export function troubleHands(world) {
     assert.equal(await textOf(page, "#about .nth"), "2 of 3");
   });
 
+  test("whoever scrolls down while the phone is busy finds everything there", async (t) => {
+    /** Tells of what has come into sight, and gone out of it, a moment later and all at once. */
+    const busy = (page) => page.addInitScript(() => {
+      globalThis.IntersectionObserver = class extends IntersectionObserver {
+        constructor(tell, options) {
+          const changes = [];
+          super((some, watch) => {
+            if (!changes.length) setTimeout(() => tell(changes.splice(0), watch), 2500);
+            changes.push(...some);
+          }, options);
+        }
+      };
+    });
+    const near = await openPage(t, world.sites, { before: busy, kept: visitWith(["knee-kneel"], { words: ["I live near Derby and want to kneel again"] }), place: { scene: "answer", question: "knee-kneel" } });
+    await near.locator("#hospital input").scrollIntoViewIfNeeded();
+    await near.getByRole("group", { name: "Hospitals" }).getByRole("button").nth(1).waitFor();
+    const how = await openPage(t, world.sites, { before: busy });
+    await how.locator("#how").evaluate((below) => below.scrollIntoView());
+    await how.locator("#how [data-draw] canvas").first().waitFor();
+  });
+
   test("Back and Forward many times, and faster than the page can draw, end where they lead", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
     await page.getByRole("button", { name: /^Next: / }).click();
