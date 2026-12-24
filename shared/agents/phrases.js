@@ -15,6 +15,7 @@
 // A line can be a list, too, when it matters which of its phrases stands somewhere: ["january/jan", …].
 
 import { fold, PLAIN } from "./quotes.js";
+import { remembering } from "./remember.js";
 
 export const HAN = /\p{Script=Han}/u;
 // "l'opération" is two words, and many type "l operation". In "can't" it is one.
@@ -29,7 +30,7 @@ const BEFORE = "(?:[^ /.~]+ ){0,5}?";
 const CLAUSE = /[,;:()、，；：]+|\s[-–—]+\s|[–—]/u;
 
 /** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */
-export const readAs = (text) => fold(text.replace(ELISION, " "));
+export const readAs = remembering((text) => fold(text.replace(ELISION, " ")), () => PLAIN["們"]); // traditional.js brings that sign, with the first Chinese words
 export const plain = (text) => readAs(text).text;
 /** A sentence as it is read when its commas count: "dont drive / call 999". */
 export const inClauses = (sentence) => sentence.split(CLAUSE).map(plain).filter(Boolean).join(" / ");
@@ -172,6 +173,15 @@ export class Line {
   sourceFor(text) {
     const some = this.#some(text);
     return some && patternOf(some, this.#words, this.#inSigns);
+  }
+
+  /**
+   * The same, with a pattern of its own for each phrase that can stand there. The longest words come first, because no
+   * space shows where a Chinese one ends.
+   */
+  sourcesFor(text) {
+    const some = this.#some(text), longestFirst = (words) => words.split("/").sort((one, other) => other.length - one.length).join("/");
+    return some ? some.split(" | ").map((phrase) => patternOf(phrase.split(/\s+/).map(longestFirst).join(" "), this.#words, this.#inSigns)) : [];
   }
 
   /** A pattern that finds the phrases in such a text as whole words, or null. It may be a Said. */

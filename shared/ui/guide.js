@@ -270,6 +270,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     atWork.clear();
     element.classList.toggle("busy", busy);
     fill(button, busy ? say.stop : say.send);
+    button.toggleAttribute("data-careful", busy); // once.js
     if (!button.offsetHeight) keepFocus(button); // with large letters it is there only when it is of use (ui.css)
   });
   agents.on("said", ({ who, parts }) => {

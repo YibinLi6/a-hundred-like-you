@@ -1,5 +1,5 @@
 /* Experiment 1: the field of squares and the people with their boards.
-   --clear says how clearly the counts show: 0 while the sum is noise, 1 when it is complete. */
+   --clear says how far the counts have come up: 0 while the sum is noise, 1 when it is complete. */
 
 .together, .together + .folds { --ground: #1C2A5E; --ink: #FFE9B0; --quiet: #16224E; --accent: #F9C22E; }
 .together { --clear: 0; }
@@ -16,12 +16,12 @@
 .steps i:nth-child(6) { background: #F9C22E; } .steps i:nth-child(7) { background: #FFE9B0; }
 .steps i:nth-child(8) { background: #FFF6E0; }
 
-/* The counts, as text over the squares. They come up in the same sweep in which the squares went
-   dark. The ones that count for the answer are yellow on a lighter ground, like the answer itself. */
+/* The counts, as text over the squares. They come and go in the sweep in which the squares take in the last
+   table (sum.js), each number while its square turns dark. So the field is never empty between the two. The
+   ones that count for the answer are yellow on a lighter ground, like the answer itself. */
 .grid { position: absolute; inset: 0; color: transparent; }
 .grid.coming, .grid.clear, .grid.going { color: var(--ink); --between: #7D86AB; }
-.grid.coming { mask-image: linear-gradient(100deg, #000 calc(130% * var(--clear) - 30%), transparent calc(130% * var(--clear))); }
-.grid.going { opacity: var(--clear); }
+.grid:is(.coming, .going) { mask-image: linear-gradient(100deg, #000 calc(170% * var(--clear) - 70%), transparent calc(170% * var(--clear) - 20%)); }
 .grid [role="gridcell"] { position: absolute; left: 0; top: 0; display: grid; place-items: center; font: 600 var(--figure)/1 var(--display); letter-spacing: -.01em; outline: none; cursor: default; }
 .grid:is(.coming, .clear, .going) .counts { background: #2A3B7C; color: var(--accent); }
 .together b { color: var(--accent); }
@@ -38,8 +38,7 @@
 .desks button { display: block; width: 100%; height: 100%; }
 .desks button:focus-visible { outline-offset: -4px; }
 
-.together .do :is(b, span) { display: block; }
-.together .do b { margin-top: .45rem; opacity: var(--clear); }
+.together .do b { display: block; margin-top: .45rem; font-size: min(var(--t-sub), 1.8rem); opacity: var(--clear); } /* so large that "Of everyone in the North East," fits into a line */
 
 .note { grid-area: note; padding: .35rem var(--side) .9rem; font: 400 1.0625rem/1.35 var(--text); opacity: var(--clear); visibility: hidden; }
 .together:is([data-counts="coming"], [data-counts="clear"]) .note { visibility: visible; }

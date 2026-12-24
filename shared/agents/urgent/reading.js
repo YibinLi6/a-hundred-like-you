@@ -118,12 +118,47 @@ export class Reading {
     return this.#find(line).length > 0;
   }
 
-  /** Whether a phrase of a line is all there is, but for fillers. A comma makes no difference: "OK, thanks". */
+  /**
+   * Whether a phrase of a line is all there is, but for fillers around it, openings before it and small talk up to a comma:
+   * "Great, by the way, what now?" Else a comma makes no difference: "OK, thanks". But when all of it is small talk, only
+   * fillers count: "Dziękuję, to pomaga" thanks for something that helps, and "To pomaga?" asks whether it does.
+   */
   isAll(line) {
-    const phrases = lineOf(this.#words, line), space = phrases?.inSigns ? "" : " ", text = this.text.replaceAll(" / ", space), whole = phrases?.sourceFor(text);
+    const phrases = lineOf(this.#words, line), space = phrases?.inSigns ? "" : " ", clauses = this.text.split(" / "), text = clauses.join(space);
+    if (!phrases?.sourceFor(text)) return false;
+    if (this.isSmallTalk) return this.#isAfter(["fillers"], phrases, text);
+    const first = clauses.findIndex((one) => !this.#isTalk(one));
+    return clauses.slice(0, first + 1).some((_, i) => this.#isAfter(["fillers", "openings"], phrases, clauses.slice(i).join(space)));
+  }
+
+  // Whether a phrase is all there is in a text behind some phrases of these lines, but for fillers.
+  #isAfter(lines, phrases, text) {
+    const whole = phrases.sourceFor(text), filler = lineOf(this.#words, "fillers")?.sourceFor(text), space = phrases.inSigns ? "" : " ";
     if (!whole) return false;
-    const filler = lineOf(this.#words, "fillers")?.sourceFor(text), [before, after] = filler ? [`(?:(?:${filler})${space})*?`, `(?:${space}(?:${filler}))*?`] : ["", ""];
-    return new RegExp(`^${before}(?:${whole})${after}$`, "u").test(text);
+    const rest = new RegExp(`(?:${whole})${filler ? `(?:${space}(?:${filler}))*?` : ""}$`, "uy");
+    for (rest.lastIndex of this.#endsOf(lines, text)) if (rest.test(text)) return true;
+    return false;
+  }
+
+  /** Whether all of it is small talk, which asks and tells nothing: "Great, thanks. Can I ask something else?" */
+  get isSmallTalk() {
+    return this.#isTalk(this.text.replaceAll(" / ", HAN.test(this.text) ? "" : " "));
+  }
+
+  #isTalk(text) {
+    return text !== "" && this.#endsOf(["fillers", "openings", "smallTalk"], text).has(text.length);
+  }
+
+  // How far a text goes with nothing but phrases of these lines, one after the other: 0, and where each of them ends. One
+  // pattern for all of it would try every way to put "hi all hi all hi all" together, and that takes forever.
+  #endsOf(lines, text) {
+    const space = HAN.test(text) ? "" : "(?: |$)", ends = new Set([0]);
+    const phrases = lines.flatMap((line) => lineOf(this.#words, line)?.sourcesFor(text) ?? []).map((source) => new RegExp(`(?:${source})${space}`, "uy"));
+    for (const end of ends) for (const phrase of phrases) {
+      phrase.lastIndex = end;
+      if (phrase.test(text)) ends.add(phrase.lastIndex);
+    }
+    return ends;
   }
 
   /**

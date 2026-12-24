@@ -151,7 +151,7 @@ export function asking(world) {
       const [button] = await boxes(page, ":focus");
       assert.ok(inWindow(button, height), `${width}x${height}: ${JSON.stringify(button)}`);
     }
-    for (let left = GOALS.length; left > 0; left -= 1) await page.getByRole("button", { name: "Not this" }).first().click();
+    for (let left = GOALS.length; left > 0; left -= 1) await page.getByRole("button", { name: "Not this" }).first().press("Enter");
     assert.equal(await wayOn(page).filter({ hasText: "Yes" }).count(), 0, "there is nothing to go on with");
     await page.getByRole("button", { name: "Put it back" }).first().click();
     assert.equal(await page.locator("#guide .guide-step .btn").innerText(), "Yes, go on: 3 short questions");

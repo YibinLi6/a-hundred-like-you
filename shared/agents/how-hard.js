@@ -2,7 +2,7 @@
 // all" up to "4" for "Yes, easily". "?" means that it is said, but not clearly.
 
 import { isIts } from "./about-what.js";
-import { LITTLE_OR_NO } from "./request-parts.js";
+import { AT_FIRST, LITTLE_OR_NO } from "./request-parts.js";
 
 const NUMBER = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40 };
 export const COUNT = `(\\d+|${Object.keys(NUMBER).join("|")})`;
@@ -21,7 +21,7 @@ const WELL = "\\b(?:without|free (?:of|from)|sleeps? (?:\\w+ ){0,2}(?:well|fine|
 const TURNED_ROUND = new RegExp(`${HOW_MANY_TIMES}.*${WELL}|${WELL}.*${HOW_MANY_TIMES}`);
 
 /** "She can't do heavy housework" and "she can't climb many stairs" leave open what she can do. */
-const PARTLY = "(?:quite|really|always|without|easily|properly|normally|well|comfortably|for long|quickly|(?<!\\bat )all|much|many|every|whole|more than|heav(?:y|ier)|steep|big|tight|low|far|full time|hard floors?|(?:wash|dry) (?:my|her|his) (?:feet|hair|back|legs?))";
+const PARTLY = "(?:quite|really|always|without|easily|properly|normally|well|comfortably|for long|quickly|(?<!\\bat )all(?! over\\b)|much|many|every|whole|more than|heav(?:y|ier)|steep|big|tight|low|far|full time|hard floors?|(?:wash|dry) (?:my|her|his) (?:feet|hair|back|legs?))";
 const CANT_PARTLY = new RegExp(`\\b(?:cant|cannot|can not|unable to|not able to|(?:hasnt|havent) been able to|couldnt|no longer)\\b.*\\b${PARTLY}\\b`);
 const NOT_EASILY = /\b(?:not|never|hardly|nothing|isnt|wasnt|doesnt|dont|cant be|cannot be|far from)\b(?: \w+){0,3} (?:easily|easy|ease)\b/;
 /** "Sometimes severe" isn't how it usually is. */
@@ -35,9 +35,10 @@ const SOME_DAYS = new RegExp([
 ].join("|"));
 /** "It was easy", "it is no easy task", "easily, with some help", "never without trouble": none of them says that it is easy. */
 const EASY = "(?:easy|easily|with ease|no (?:trouble|difficulty|problems?)|without (?:\\w+ )?(?:trouble|difficulty|problems?|effort))";
+const DOING_IT = "(?:kneeling|shopping|doing|climbing|walking|going|putting|washing|drying|showering|bathing|getting|using (?:a |the )?(?:car|bus|train|public))";
 const NOT_SO_EASY = new RegExp([
   `\\b(?:was|were|had|found|did|went)\\b.*\\b${EASY}\\b`, "\\bno easy\\b",
-  `\\b${EASY}\\b.*\\b(?:with (?:\\w+ ){0,2}(?:help|assistance)|only|if|when|once|unless|until)\\b`, `\\b(?:only|with (?:\\w+ ){0,2}(?:help|assistance))\\b.*\\b${EASY}\\b`,
+  `\\b${EASY}\\b.*\\b(?:with (?:\\w+ ){0,2}(?:help|assistance)|only|if|when(?! ${DOING_IT}\\b)|once|unless|until)\\b`, `\\b(?:only|with (?:\\w+ ){0,2}(?:help|assistance))\\b.*\\b${EASY}\\b`,
   "\\b(?:not|never|rarely|seldom|doesnt|isnt|nothing)\\b.*\\bwithout\\b.*\\b(?:trouble|difficulty|problems?|effort)\\b",
 ].join("|"));
 
@@ -85,9 +86,11 @@ const HOW_OFTEN = [
   ["1", /\b(?:most of the time|nearly always|almost always|mostly|usually|nearly all the time|almost all the time)\b/],
   ["0", /\b(?:all the time|always|constantly|every step|every day|the whole time)\b|\b(?:constant|permanent) limp\b/],
   ["4", /\b(?:rarely|never|hardly ever|seldom)\b/],
-  ["3", /\b(?:sometimes|occasionally|from time to time|once in a while|at first)\b/],
+  ["3", new RegExp(`\\b(?:sometimes|occasionally|from time to time|once in a while|at first|${AT_FIRST})\\b`)],
   ["2", /\b(?:often|frequently|regularly|a lot)\b/],
 ];
+/** After "How many can do the housework?" it is no answer to "How much does the pain get in the way?" */
+const NOT_AT_ALL_ALONE = /^(?!.*\b(?:pain\w*|hurt\w*|ach\w+|trouble|difficult\w*|way|affect\w*|limit\w*|interfer\w*|bother\w*)\b).*\bnot at all\b(?! (?:able|possible)\b)/;
 export const isNotAlone = (text, kind) => kind === "shop" && NOT_ALONE.test(text);
 const NOW = {
   kneel: DIFFICULTY, shop: [["0", NOT_ALONE], ...DIFFICULTY], stairs: DIFFICULTY, socks: DIFFICULTY, wash: DIFFICULTY, transport: DIFFICULTY,
@@ -110,20 +113,22 @@ const NOW = {
     ["1", /\b(?:a lot|very much|(?:very|extremely) painful(?:ly)?|great pain|severe\w*|terribl\w*|badly)\b/],
     ["2", /\bmoderate\w*\b/],
     ["3", /\b(?:slight\w*|a little|a bit|mild\w*)\b/],
-    ["4", /\b(?:doesnt|does not) hurt\b|\bno pain\b/],
+    ["?", NOT_AT_ALL_ALONE],
+    ["4", /\b(?:doesnt|does not) hurt\b|\bno pain\b|\bnot at all\b/],
   ],
   work: [
     ["?", denied("a great deal", "very much", "a lot", "much", "greatly", "severely", "completely", "moderately")],
     ["?", new RegExp(RANGE)],
+    ["?", NOT_AT_ALL_ALONE],
     ["?", CANT_PARTLY],
     ["?", /\b(?:hardly|barely|scarcely) (?:any (?:pain|trouble|problems?|difficulty)|affects?|limits?|restricts?|interferes?|gets? in the way|stops?|bothers?|hurts?|hampers?|hinders?)\b/],
     ["1", /\b(?:a great deal|very much|a lot|most of|hardly|barely)\b|\b(?:greatly|severely) (?:limit|affect|restrict|reduc|hamper|hinder|interfer|disrupt)\w*/],
     ["3", /\b(?:a little|slight\w*|a bit)\b/],
     ["2", /\b(?:moderate\w*|somewhat|to some extent)\b/],
-    ["0", /\b(?:cant|cannot|can no longer|unable to|not able to) go (?:out )?to work\b|\b(?:completely|cant|cannot|can not|can no longer|unable|not (?:at all )?able|no longer|impossible|gave up|given up|had to stop)\b/],
+    ["0", /\b(?:cant|cannot|can no longer|unable to|not able to) go (?:out )?to work\b|\b(?:completely|cant|cannot|can not|could not|couldnt|can no longer|unable|not (?:at all )?able|no longer|impossible|gave up|given up|had to stop)\b/],
     ["0", STOPS],
     ["0", /(?<!\b(?:not|never|no longer|doesnt|dont|didnt|wont|cant|to) )\b(?:(?:stops|prevents) (?:(?:me|us|her|him|them|you) from )?|keeps (?:me|us|her|him|them|you) from )(?:(?:all|any|my|her|his|their|normal|usual) )*(?:house)?work\b/],
-    ["4", /\bnot at all\b|\bno (?:trouble|problems?|difficulty)\b|\b(?:not|doesnt|never) (?:\w+ ){0,2}(?:in the way|stop|bother|affect|limit|interfere)\b.*\bat all\b/],
+    ["4", /\bnot at all\b|\bno (?:trouble|problems?|difficulty)\b|\b(?:not|isnt|arent|wasnt|never) limited\b|\b(?:doesnt|does not|never|not|isnt) (?:get |gets |getting )?in the way\b|\b(?:not|doesnt|never) (?:\w+ ){0,2}(?:in the way|stop|bother|affect|limit|interfere)\b.*\bat all\b/],
   ],
   night: [
     ["?", denied("(?:every|most|many|some|all) nights?", "often")],
@@ -132,7 +137,7 @@ const NOW = {
     ["0", /\b(?:every|each|all) (?:single )?night\b|\bnight after night\b|\bnightly\b/],
     ["3", /\b(?:one or two|a couple of|one|two) nights?\b|\bonce or twice\b|\b(?:rarely|occasionally|hardly ever)\b/],
     ["2", /\b(?:some|a few|several) nights\b|\b(?:sometimes|often)\b/],
-    ["4", /\bno nights\b|\bnever\b|\bsleeps? (?:well|fine)\b/],
+    ["4", /\bno nights\b|\bnever\b|\bsleeps? (?:well|fine)\b|\b(?:no|without|free of) (?:\w+ )?pain (?:in bed|at night|(?:in|during) the night)\b/],
   ],
   sudden: [
     ["?", denied("(?:every|most|some) days?", "often", "constantly", "all the time")],
@@ -141,7 +146,7 @@ const NOW = {
     ["0", /\b(?:every|each) (?:single )?day\b|\bdaily\b|\ball the time\b|\bconstantly\b/],
     ["3", /\b(?:one or two|a couple of|one|two) days?\b|\bonce or twice\b|\b(?:rarely|occasionally|hardly ever)\b/],
     ["2", /\b(?:some|a few|several) days\b|\b(?:sometimes|often)\b/],
-    ["4", /\bnever\b|\bno days\b/],
+    ["4", /\bnever\b|\bno days\b|\b(?:no|without|free of) (?:sudden|sharp|stabbing|shooting)\b/],
   ],
 };
 const BETWEEN = [["?", new RegExp(LITTLE_OR_NO)]];
@@ -166,31 +171,36 @@ function firstOf(patterns, text) {
 
 /** As firstOf, but a degree of something else doesn't count: "a severely disabled woman with moderate pain". */
 function firstOwn(patterns, text, kind) {
-  for (let rest = text; ;) {
+  // Nobody says it more often than that in one breath, and a text made to keep us busy ends here.
+  for (let rest = text, tries = 0; tries < 12; tries += 1) {
     const read = firstOf(patterns, rest);
     if (!read || isIts(rest, read.at, kind)) return read;
     const [start, end] = read.at;
     rest = rest.slice(0, start) + " ".repeat(end - start) + rest.slice(end); // the places stay the same
   }
+  return null;
 }
 /** "Your 30 minute walk" and "the walk takes an hour" are about a walk, not about somebody's legs. */
-const A_WALK = /\bwalks? (?:on \w+ )?(?:takes?|lasts?|is|was)\b|\b(?:your|the|this|that) (?:\w+ ){0,3}walks?\b/;
+const A_WALK = /\b(?:operation|op|surgery|it) (?:\w+ )?(?:takes?|took|lasts?|lasted)\b|\bwalks? (?:on \w+ )?(?:takes?|lasts?|is|was)\b|\b(?:your|the|this|that) (?:\w+ ){0,3}walks?\b/;
 
 const HOUSEBOUND = /\broom to room\b|\bhousebound\b|\ba few steps\b|\b(?:hardly|barely) walk\b/;
 /** "Only around the house", but not "she is alone in the house". */
 const HOUSE = /(?:^|\b(?:walk\w*|gets?|getting|go|goes|going|mov\w+|only|just|now|manages?|currently)\b.*)\b(?:(?:round|around|about|in|inside|within) (?:(?:the|my|her|his|our|their) )?(?:house|home|flat)|indoors)\b/;
-const NOT_AT_ALL = /\b(?:cant|cannot|can not|can no longer|unable to|not able to) walk(?: at all| any more| anymore| now|$)/;
-const MORE_THAN = /(?<!\b(?:no|not|never|cant|cannot|hardly) (?:\w+ ){0,3})\b(?:(?:more|longer) than|over)\b|\b(?:or|and) (?:more|longer)\b/;
-const LESS_THAN = /\b(?:less than|under|not even)\b/;
+const NOT_AT_ALL = /\b(?:cant|cannot|can not|could not|couldnt|can no longer|unable to|not able to) walk(?: at all| any more| anymore| now| without severe pain|$)|\bsevere (?:at once|straight away|right away|immediately|from the (?:start|first step))\b/;
+const MORE_THAN = /(?<!\b(?:no|not|never|cant|cannot|hardly) (?:\w+ ){0,3})\b(?:(?:more|longer) than|over) (?:(?:about|around|roughly|some) )?$/;
+const OR_MORE = /^ (?:or|and) (?:more|longer)\b/;
+const LESS_THAN = /\b(?:less than|under|not even) (?:(?:about|around|roughly) )?$/;
 const MINUTES = new RegExp(`\\b${COUNT}(?: (?:to|or) ${COUNT})? minutes?\\b`);
+const HOURS = /\b(?:half an hour|(?:a )?quarter of an hour|an hour)\b/;
 
 /** How long somebody can walk before the pain gets bad. */
 function walkingTime(text) {
   if (A_WALK.test(text)) return null;
   const isSomeDays = SOME_DAYS.exec(text);
   if (isSomeDays) return { level: "?", at: [isSomeDays.index, isSomeDays.index] };
-  const minutes = MINUTES.exec(text), isMore = MORE_THAN.test(text), isLess = LESS_THAN.test(text);
-  if (minutes) return { level: forMinutes(numberIn(minutes[2] || minutes[1]), { isMore, isLess }), at: [minutes.index, minutes.index] };
+  const minutes = MINUTES.exec(text), time = minutes ?? HOURS.exec(text);
+  const before = time ? text.slice(0, time.index) : "", isMore = time !== null && (MORE_THAN.test(before) || OR_MORE.test(text.slice(time.index + time[0].length)));
+  if (minutes) return { level: forMinutes(numberIn(minutes[2] || minutes[1]), { isMore, isLess: LESS_THAN.test(before) }), at: [minutes.index, minutes.index] };
   if (isMore) return firstOf([["4", /\bhalf an hour\b/], ["?", /\bquarter of an hour\b/], ["4", /\ban hour\b/]], text);
   return firstOf([["3", /\bhalf an hour\b/], ["2", /\bquarter of an hour\b/], ["4", /\ban hour\b|\bhours\b/], ["1", HOUSEBOUND], ["1", HOUSE], ["0", NOT_AT_ALL]], text);
 }

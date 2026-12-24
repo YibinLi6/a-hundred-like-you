@@ -55,7 +55,7 @@ export function studiesOnCards(world) {
       const { one, three, found, all } = SAYS[code], { page, went } = await open(t, { ...KNEELING, code, ...size });
       if (size.isMobile) {
         assert.equal(await on(page, "E01").isVisible(), false, "a card that is folded shows its head only");
-        for (const ref of ["E01", "E03"]) await page.locator(`#card-${ref} summary`).click();
+        for (const ref of ["E01", "E03"]) await page.locator(`#card-${ref} summary`).press("Enter");
       }
       assert.deepEqual([await says(page, "E01"), await says(page, "E03"), went], [one, three, []], "before the tap nothing of another website is loaded");
       await ask(page, "E01").click();
@@ -64,7 +64,7 @@ export function studiesOnCards(world) {
       assert.equal(await ask(page, "E01").count(), 0, "it has said all it can");
       assert.deepEqual([await says(page, "E03"), (await logOf(page)).map(([what]) => what)], [three, [numbersOf("E01")[0]]], "nobody has asked about the others");
       if (size.isMobile) assert.equal(await page.locator("#card-E01 details").evaluate((details) => details.open), true, "the card stays unfolded");
-      await ask(page, "E03").click();
+      await ask(page, "E03").press("Enter");
       await settled(page);
       assert.equal(await says(page, "E03"), all);
       assert.deepEqual((await logOf(page)).map(([what]) => what), [numbersOf("E01")[0], numbersOf("E03").join(", ")]);

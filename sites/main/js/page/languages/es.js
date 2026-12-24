@@ -169,6 +169,9 @@ const sentences = {
   "Question {1} of {2}.": "Pregunta {1} de {2}.",
   "Answer for your {1}.": "Responda por su {1}.",
   "It's for me": "Es para mí",
+  "Is this about you, or somebody else?": "¿Se trata de usted o de otra persona?", // not read yet
+  "It's for somebody else": "Es para otra persona", // not read yet
+  "It's for my {1}": "Es para mi {1}", // not read yet
   "Skip this one": "Saltar esta pregunta",
   "Back": "Atrás",
   "We ask only what changes the number most.": "Solo preguntamos lo que más cambia la cifra.",
@@ -1530,6 +1533,7 @@ const sentences = {
   "father-in-law": "suegro",
   "sister-in-law": "cuñada",
   "brother-in-law": "cuñado",
+  "them": "familiar", // not read yet
 };
 
 // How a sentence changes with whoever speaks or is spoken of. On the left what stands in a sentence

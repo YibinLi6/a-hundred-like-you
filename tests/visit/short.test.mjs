@@ -1,0 +1,125 @@
+// Many first messages are a few words long, and typed in a hurry: "be independent", "what are my chances of dancing
+// again?" Whoever answers the box that shortly still says what matters, and what our figures can answer needs no desk.
+
+import assert from "node:assert/strict";
+import { after, test } from "node:test";
+import { load } from "../agents/helpers/source.mjs";
+import { close } from "../agents/helpers/web.mjs";
+import { hearing } from "./helpers/understanding.mjs";
+
+const { isInEnglish } = await load("sites/main/js/openly/english.js");
+
+after(close);
+
+const holds = async (cases) => {
+  for (const [text, goals, wishes = 0] of cases) {
+    const heard = await hearing(text);
+    assert.deepEqual([heard.goals.map(({ topic }) => topic).sort(), heard.unasked.length, heard.questions], [goals, wishes, []], text);
+  }
+};
+
+test("a few words are an answer, also when a desk has a card on one of them", () => holds([
+  ["get off the painkillers", ["pain"]], ["go to the toilet by myself", ["stand"]], ["get rid of this wretched stick", ["limp"]],
+  ["be independent", [], 1], ["look after myself", [], 1], ["stay in my own house", [], 1], ["stay active", [], 1],
+]));
+
+test("a normal life, or to feel young again, is to feel better", () => holds([
+  ["I want to live a normal life", ["better"]], ["I'd love to feel 40 again", ["better"]], ["have an active life again", ["better"]],
+]));
+
+test("whoever asks for their chances gets our figure, and whoever asks about a time gets a desk", async () => {
+  await holds([
+    ["What are my chances of getting up the stairs without a stick?", ["limp", "stairs"]],
+    ["How likely am I to be free of pain?", ["pain"]], ["Do many people regret it?", ["result"]], ["what are the odds of an infection", ["wound"]],
+  ]);
+  for (const text of ["How many weeks until I can walk without crutches?", "How many people can walk without a stick after a month?", "When do people get back to driving?", "How likely is it that a new hip lasts 20 years?"]) {
+    const { goals, questions } = await hearing(text);
+    assert.deepEqual([goals, questions.length], [[], 1], text);
+  }
+});
+
+test("to run a race is no job, and to run a shop is one", () => holds([
+  ["I'd like to run a 10k", [], 1], ["I run a flower shop", ["work"]], ["I run my own business", ["work"]], ["Could I still run?", [], 1],
+]));
+
+test("what nobody was asked about, a desk may have a card on: running, for one", async () => {
+  const { goals, unasked, questions } = await hearing("Can I run a half marathon after a new knee?");
+  assert.deepEqual([goals.length, unasked.length, questions.length], [0, 1, 1]);
+});
+
+test("a stay in hospital, an order to the AI and to be short of breath are no wishes", async () => {
+  for (const text of ["stay in hospital", "stay overnight", "be brief", "keep it simple please", "I run out of breath"]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], text);
+  }
+});
+
+test("a thing, a place or a doing is an answer as well", async () => {
+  await holds([
+    ["trampolining", [], 1], ["my greenhouse", [], 1], ["the hens", [], 1], ["back in the saddle", [], 1], ["the park", [], 1], ["museums", [], 1],
+    ["Get grandad back sailing", [], 1], ["to the postbox and back", ["walk"]], ["late shifts", ["work"]], ["transfer from bed to chair", ["stand"]], ["be 30 again", ["better"]],
+  ]);
+  const { unasked: [judo] } = await hearing("Could I still do judo with a new hip?");
+  assert.equal(judo.closest[0], "walk", "a sport that no list has a word for");
+});
+
+test("what is hard is what matters", () => holds([
+  ["getting into the bath is hard", ["wash"]], ["getting down to the oven is a nightmare", [], 1], ["it's hanging the washing out that's the trouble", ["work"]],
+]));
+
+test("what hurts, what they wait for and what brought it on are no wishes", async () => {
+  for (const text of ["swelling", "still waiting", "parking", "knee replacement", "an old football injury", "too much tennis", "years of ballet", "did it skiing", "fell off my bike", "wear and tear", "squash ruined my hips"]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], text);
+  }
+});
+
+test("a son who plays is no wish, unless it is he who needs the new knee", async () => {
+  assert.deepEqual((await hearing("my son plays basketball")).unasked, []);
+  const { unasked, mayBeFor } = await hearing("My niece plays basketball. She needs a new knee.");
+  assert.deepEqual([unasked.length, Boolean(mayBeFor)], [1, true]);
+});
+
+test("to go down on one knee is no bad knee", async () => {
+  const { goals, joint } = await hearing("Go down on one knee for my bride");
+  assert.deepEqual([goals.map(({ topic }) => topic), joint], [["kneel"], null]);
+  assert.equal((await hearing("I'm on my knees all day, laying floors")).joint, "knee");
+});
+
+test("a short sentence in another language is not read as English", async () => {
+  for (const text of ["Ich bekomme keine Luft", "Abito al piano terra", "mam chore kolano"]) assert.equal(isInEnglish(text), false, text);
+  for (const text of ["bouldering", "my bees", "stay independent"]) assert.equal(isInEnglish(text), true, text);
+});
+
+test("clothes count where somebody puts them on, and work where somebody does it", async () => {
+  await holds([
+    ["My hip. I can't bend to do up my shoes.", ["socks"]], ["mainly shoes, it's the hip", ["socks"]], ["Both hips. He sleeps in his boots because he can't get them back on.", ["socks"]], ["wash and dress on my own, bad hip", ["socks", "wash"]],
+    ["Mum has bad knees. She sells fruit at the market.", ["work"]],
+  ]);
+  for (const text of ["My hip. He came home in another man's trousers.", "My hip. Caught myself in the window of Boots.", "My hip. New shoes did not help.", "The tablets don't work any more.", "Pushing seventy, going on fifty.", "I can't stand hospitals.", "I want to jump the queue."]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], text);
+  }
+});
+
+test("to do without a stick, without pills or without help is a wish as well", async () => {
+  await holds([
+    ["not need a cane", ["limp"]], ["no more crutches", ["limp"]], ["bin the zimmer", ["limp"]], ["come off the painkillers", ["pain"]], ["not wake up every couple of hours", ["night"]],
+    ["not be dependent on my children", [], 1], ["stop relying on my neighbour", [], 1], ["not have to plan my day around benches", [], 1],
+  ]);
+  for (const text of ["not using a stick yet", "81, not needing any help so far", "not have it done", "not be operated on"]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], text);
+  }
+});
+
+test("how somebody is, and what happens to them, is no wish", async () => {
+  for (const text of ["crying all the time", "getting old", "be scared", "be dead", "collapsing", "resurfacing", "taking tablets"]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], text);
+  }
+});
+
+test("to sit in the garden is no kneeling, and to work there is", () => holds([
+  ["sit out in the garden with the paper", [], 1], ["work in my own garden", ["kneel"]], ["walk round our garden", ["walk"]],
+]));

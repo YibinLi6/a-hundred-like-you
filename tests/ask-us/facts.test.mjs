@@ -328,6 +328,16 @@ lines("now", "hip-walk", [
   ["How many can walk for half an hour? She manages about ten minutes.", "2"],
 ]);
 
+// What they hope for may have a label, too.
+lines("now", "hip-pain", [
+  ["Goal: no pain.", null],
+  ["Desired outcome: no pain.", null],
+  ["Looking for: mild pain or none.", null],
+  ["She wishes for no pain.", null],
+  ["Her aim is to have no pain, she has severe pain.", "0"],
+  ["Now: severe. Goal: no pain.", "0"],
+].map(([said, wanted]) => [`${AFTER_THE_QUESTION["hip-pain"]} ${said}`, wanted]));
+
 // How it is now may stand in the question itself: nobody hopes for great difficulty.
 lines("now", "hip-socks", [
   ["New hip. How many can put on their socks with great difficulty? Person: a woman.", "1"],
@@ -382,6 +392,23 @@ lines("now", "knee-kneel", [
   ["How many people who can hardly walk can kneel after a new knee?", null],
   ["How many people with great difficulty climbing stairs can kneel after a new knee?", null],
   ["As she can't climb the stairs, she wants to kneel again with a new knee.", null],
+]);
+
+lines("now", "knee-kneel", [
+  ["How many who couldn't before can kneel after a new knee?", "0"],
+  ["How many people who can't can kneel after a new knee?", "0"],
+  ["How many people that can hardly kneel can do it easily after a new knee?", "1"],
+  ["How many can kneel after a new knee, among people who can't do it now?", "0"],
+  ["Of those who could hardly do it before, how many can kneel after a new knee?", "1"],
+  ["How many women who are disabled and can't kneel can kneel after a new knee?", "0"],
+  ["How many women who have a disability and have great difficulty kneeling can kneel easily after a new knee?", "1"],
+  ["How many women who can climb the stairs but can't kneel can kneel after a new knee?", "0"],
+  ["How many women who can kneel but can't climb the stairs can kneel after a new knee?", null],
+  ["How many people who have a new knee and can't kneel are there?", null],
+  ["How many women who are disabled can't kneel after a new knee?", null],
+  ["How many people like my user (woman, moderate disability, can't kneel) can kneel after a new knee?", "0"],
+  ["How many can kneel after a new knee (woman, great difficulty kneeling now, disabled)?", "1"],
+  ["A disabled 74-year-old woman can't kneel at all. How many like her can kneel after a new knee?", "0"],
 ]);
 
 // The activity in words that don't name it: "put them on" is about socks after a question about socks.
@@ -517,17 +544,42 @@ const NOT_CLEAR = [
 ];
 const NOT_ABOUT_HER = [
   "It is easy to say that.", "He takes it easy.", "He can't be the only one.", "Most things are very difficult.", "Many can't do it.", "Everybody can do it easily.", "Her friends can do it easily.",
-  "It is very hard for others.", "It is easy for most people.",
+  "It is very hard for others.", "It is easy for most people.", "It is very hard for some.", "For most people it is very hard.", "For others it is very hard.", "People her age can't do it.",
 ];
 lines("now", "hip-stairs", NOT_CLEAR.map((said) => [`${AFTER_THE_QUESTION["hip-stairs"]} ${said}`, "?"]));
 lines("now", "hip-stairs", NOT_ABOUT_HER.map((said) => [`${AFTER_THE_QUESTION["hip-stairs"]} ${said}`, null]));
 lines("now", "hip-stairs", [["It is easy for her.", "4"], ["Now: not possible.", "0"], ["It isn't impossible, just very hard.", "1"], ["It can't be done.", "0"], ["She usually has great difficulty with it.", "1"]].map(([said, wanted]) => [`${AFTER_THE_QUESTION["hip-stairs"]} ${said}`, wanted]));
 lines("now", "hip-walk", [["How many can walk for half an hour after a new hip? She can walk for 20 minutes on good days.", "?"]]);
+lines("now", "hip-walk", ["The operation takes 60 minutes.", "The hospital is 20 minutes away.", "He sat for 20 minutes."].map((said) => [`How many can walk for half an hour after a new hip? ${said}`, null]));
+lines("now", "hip-walk", [["How many can walk for half an hour after a new hip? Now: has to sit down after ten minutes.", "2"]]);
+lines("now", "hip-sudden", [["every day", "0"], ["most days", "1"], ["some days", "2"], ["painkillers every day", null]].map(([said, wanted]) => [`New hip. How many have no sudden pain? Now: ${said}.`, wanted]));
 test("whoever it is hard for is the one it is about", () => {
   assert.deepEqual(read("How many can climb the stairs after a new hip? It is very hard for her husband.", "hip-stairs").facts, { now: "1", sex: "man" });
   assert.deepEqual(read("How many can climb the stairs after a new hip? For her husband it is very hard.", "hip-stairs").facts, { now: "1", sex: "man" });
   assert.deepEqual(read("New hip. How many can climb the stairs? Person: a woman. It is very hard for her.", "hip-stairs").facts, { now: "1", sex: "woman" });
 });
+
+// Whoever does it for them is not the one it is about. "Her husband does the shopping" once made her a man.
+const HELPERS = {
+  "knee-shop": [
+    ["Her husband does the shopping.", { sex: "woman" }],
+    ["His wife has to do it for him.", { sex: "man" }],
+    ["My husband helps me with it.", {}],
+    ["Now: son does it. Disability: yes.", { disability: "yes" }],
+    ["My mother does the shopping with great difficulty.", { now: "1", sex: "woman" }],
+    ["My mother does the shopping. She has diabetes.", { sex: "woman", conditions: "1" }],
+  ],
+  "knee-kneel": [
+    ["Her husband looks after her. Can't do it.", { sex: "woman" }],
+    ["Her husband helps her but can hardly do it himself.", {}],
+    ["Her husband helps her and she can hardly do it.", { now: "1", sex: "woman" }],
+    ["My mum looks after my dad and can hardly kneel.", { now: "1", sex: "woman" }],
+    ["My father does the gardening and can hardly kneel.", { now: "1", sex: "man" }],
+  ],
+};
+for (const [id, all] of Object.entries(HELPERS)) {
+  for (const [said, wanted] of all) test(`helpers: ${said}`, () => assert.deepEqual(read(`${AFTER_THE_QUESTION[id] ?? "New knee. How many can shop on their own?"} ${said}`, id).facts, wanted));
+}
 
 // In a list the beginning goes for all: "can't climb the stairs or kneel".
 lines("now", "knee-kneel", [
@@ -545,7 +597,7 @@ lines("now", "knee-kneel", [
 
 // Before a colon the word itself says nothing yet. What stands behind it does, if it is a yes, a no or a degree.
 const DISABILITY = {
-  yes: ["Disability: yes.", "Disability: Moderate.", "Disability: slight.", "Disability: some.", "Disability: moderate to severe.", "Disability: yes, a slight one.", "Disability - moderate.", "Disability? Yes.", "Disability: she has one.", "Disability: considers herself disabled.", "Disability: severe, uses a wheelchair.", "Disability status: disabled.", "Has a disability: yes."],
+  yes: ["Disability: yes.", "Disability: Moderate.", "Disability: slight.", "Disability: some.", "Disability: moderate to severe.", "Disability: yes, a slight one.", "Disability - moderate.", "Disability? Yes.", "Disability: she has one.", "Disability: considers herself disabled.", "Disability: severe, uses a wheelchair.", "Disability: moderate (walks with a stick).", "Disability status: disabled.", "Has a disability: yes."],
   no: ["Disability: no.", "Disability: None.", "Disability: no known disability.", "Disability: no other disability.", "Disability: does not consider herself disabled.", "Disability: isn't disabled.", "Disability: she has none.", "Disability: she says no.", "Disability: no, but anxious.", "Disability - none known.", "Disability? No.", "Disabled? No.", "Disabled: no.", "Any disability: no."],
   "": ["Disability: none mentioned.", "Disability: none reported.", "Disability: no information given.", "Disability: no one asked.", "Disability: she didn't say.", "Disability: unknown.", "Disability: N/A.", "Disability: ?", "Disability: maybe.", "Disability: only the knee.", "Disability: knee osteoarthritis.", "Disability: uses a stick.", "Disability: severe arthritis.", "Disability: moderate difficulty walking.", "Disability: blind."],
 };

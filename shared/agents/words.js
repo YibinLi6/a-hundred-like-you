@@ -2,48 +2,86 @@
 // from the catalogue. This file adds the company they must keep: "again" is about a second
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
+//
+// These are the rules for what somebody asks: a request from another website, or a question at a desk. What visitors of
+// our main page write of themselves has rules of its own, in js/openly/ there.
 
-import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, knownAsks, learnAsks, leftWithout, onlyAsks, partFor, pointsBack, soundsEnglish, thingsIn } from "./asks.js";
+import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, isMostlyIn, isSmallTalk, knownAsks, learnAsks, leftWithout, onlyAsks, partFor, pointsBack, thingsIn } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
-import { languageOf, likeliestOf } from "./language.js";
+import { firstGuess, languageOf, likeliestOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
 import { asksOpenly, isQuestion } from "./questions.js";
 import { byRank, desksOn, hasNoCard, learnTopics, topicsIn } from "./topics.js";
 
-const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
+export const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 /** What people could do, without how hard it was: "could kneel down and get up again". */
 export const inShort = ({ can }) => can.replace(/ (?:easily or )?with (?:little or no|a little) difficulty$/, "");
-const phrase = (word) => new RegExp(`(?<![a-z0-9])${fold(word).text.replace(/ /g, "\\s+")}(?![a-z0-9])`);
+export const phrase = (word) => new RegExp(`(?<![a-z0-9])${fold(word).text.replace(/ /g, "\\s+")}(?![a-z0-9])`);
 
-// More ways to say the same thing than the catalogue lists.
+const THEIR = "(?:the|a|an|my|your|his|her|our|their)";
+// To get in and out of one of these is no journey.
+const NO_CAR = "(?:bed|cot|bunk|bath\\w*|tub|shower|jacuzzi|sauna|pool|sea|water|lake|boat|kayak|canoe|tent|caravan|chairs?|armchairs?|wheelchairs?|sofa|settee|recliner|hammock|house|home|flat|building|doors?|rooms?|kitchen|toilet|loo|garden|shed|greenhouse|attic|loft|cellar|lift|shops?|church|town|school|work|jobs?|clothes|clothing|trousers|jeans|pants|tights|socks|stockings|shoes|boots|dress\\w*|underwear|hospitals?|clinics?|a e|casualty|doctors?|care|theatre|surgery|prison|trouble|sleep|consciousness|position|places?|things?|it|them|that|those|these|this|one)";
+// "Getting him in and out of my Corsa": a car goes by many names. They count only for whoever gets into it,
+// because a golf is a game besides, and "van" and "corsa" are everyday words in Spanish and Italian.
+const A_CAR = new RegExp([
+  `(?<!\\b(?:be|been|is|are|was|were|always) )\\bin and out of (?!(?:(?!(?:at|to|for|by|with|without|after|and|or|in|on)\\b)\\w+ ){0,5}?${NO_CAR}\\b)\\w`,
+  `\\b(?:in|into|out of|inside) ${THEIR} (?:\\w+ ){0,2}(?:(?:corsa|fiesta|astra|micra|yaris|clio|mondeo|qashqai|ford|vauxhall|toyota|nissan|honda|volvo|skoda|audi|bmw|mercedes|peugeot|renault|citroen|fiat|volkswagen|rover|jeep|suv|minibus|van)\\b|(?:mini|golf|polo|focus|jazz|beetle)(?=$| (?:again|easily|comfortably|alone|unaided|and|or|but|now|after|before|with|without|by|for|on|at|to|is|takes|took|has|hurts)\\b))`,
+].join("|"));
+
+// More ways to say the same thing than the catalogue lists: words, or a pattern for folded text.
 const MORE = {
-  kneel: ["on my knees", "hands and knees", "down on one knee"],
+  kneel: ["on my knees", "hands and knees", "down on one knee", "all fours", "crawl", "crawling", "carpet", "rug", "playmat", "ground"],
   pain: ["painkiller", "painkillers", "throbbing", "pain free"],
   night: ["sleepless", "good night s rest"],
   wash: ["wash myself", "clean myself"],
   stand: ["armchair", "settee", "out of a chair", "out of my chair", "rise from", "rising from", "from a seat", "out of a seat"],
-  walk: ["wander", "on my feet", "walk far", "go far", "get far", "walker", "footpath", "postbox", "post box", "get about", "getting about", "out and about", "round the block", "a mile", "miles", "few steps", "out of the house", "out of my house", "leave the house", "leave my house", "housebound"],
+  walk: ["wander", "on my feet", "walk far", "go far", "get far", "walker", "footpath", "postbox", "post box", "get about", "getting about", "out and about", "round the block", "a mile", "miles", "few steps", "bus stop", "out of the house", "out of my house", "leave the house", "leave my house", "housebound"],
   limp: ["limps", "waddle", "hobble", "hobbles", "hobbling"],
-  work: ["chores", "vacuum", "ironing", "decorating", "back to work", "my work"],
+  work: ["chores", "vacuum", "ironing", "decorating", "back to work", "my work", "laundry", "the washing", "washing up", "dishes", "make the bed", "making the bed", "make my bed", "make their bed"],
   giveway: ["gave way", "lets me down", "let me down", "collapse", "falls"],
   shop: ["grocery", "food shopping"],
-  transport: ["cars", "buses", "trains", "taxi", "taxis"],
+  transport: ["cars", "buses", "trains", "taxi", "taxis", "coach", A_CAR],
   stairs: ["staircase", "stairwell", "no lift", "without a lift"],
   socks: ["put my shoes on", "toenail", "boots", "bend down", "reach my feet", "reach my toes", "touch my toes"],
   sudden: ["stabs", "stab", "jolt", "jolts", "sudden pain", "sudden pains", "sharp pain", "sharp pains"],
   urine: ["pass water", "passing water", "urinate", "urinating", "urination"],
-  readmitted: ["back into hospital"],
-  again: ["another replacement", "operated on again", "operation again", "re operated", "reoperated", "re operation", "redo", "redoing", "redone"],
+  readmitted: ["back into hospital", "hospital again", "in hospital", "in and out of hospital", "ward", "back in", "back in a e", "back to a e", "back in casualty", "readmission", "readmissions", "re admitted", "re admission", "admitted again", "hospitalised again", "hospitalized again"],
+  again: ["another replacement", "operated on again", "operation again", "re operated", "reoperated", "re operation", "redo", "redoing", "redone", "to be done again", "needs doing again", "need doing again"],
 };
 
 // Words that count only in some company (only), or not in some (not). A weak word gives way
 // to any other match in the same clause: "walk round the garden" is about walking.
 const IN_CASE = /\b(?:im|den|dem|der|diesem|jedem|einem|jeden|keinen|diesen|einen|welchem) fall\b|\bfalls (?:ich|sie|er|es|man|wir|ihr|du|die|der|das|ein|eine|mein|meine|jemand|notig|etwas|nicht)\b/; // in German
-const COMPANY = {
-  again: { only: /(?:operat\w*|surgery|replace\w*|theatre|under|open\w*)(?: \w+){0,3} again\b/ }, // and not "My surgeon said I can kneel again"
+// "Down on the carpet with the train set" is kneeling. But some only slip there.
+const ON_THE_FLOOR = { only: new RegExp(`\\b(?:on|onto|off|to|from) (?:${THEIR} )?(?:\\w+ )?(?:carpet|rug|playmat)\\b`), not: /\b(?:trip\w*|slip\w*|stumbl\w*|catch\w*|caught|falls?|falling|fell|walk\w*|stains?)\b/ };
+// "Front crawl" is a way to swim, and "my skin is crawling" is something else again.
+const ON_ALL_FOURS = { weak: true, not: /\b(?:front|swim\w*|nag\w*|pool|strokes?|lengths?|skin|traffic|into bed)\b/ };
+// What is washed besides people: "wash the car", "do the washing".
+const NOT_THEMSELVES = "(?:cars?|vans?|dishes|pots|pans|plates|windows?|floors?|walls?|clothes|curtains|sheets|dogs?)";
+export const COMPANY = {
+  car: { only: new RegExp(`(?<!\\b(?:(?:toy|model) |(?:wash|clean|polish|hoover|repair)\\w* (?:${THEIR} )?))\\bcar\\b(?! (?:parks?|keys?|boot sales?|wash)\\b)`) },
+  cars: { only: /(?<!\b(?:(?:toy|model|wash\w*|clean\w*|repair\w*) |play\w* (?:\w+ )?|with (?:the|his|her|their|my|toy) (?:\w+ )?))\bcars\b/ },
+  bus: { only: /(?<!\btoy )\bbus\b(?! (?:stops?|shelter|pass|drivers?)\b)/ },
+  train: { only: /(?<!\b(?:toy|model|electric|wooden) )\btrain\b(?! (?:sets?|tracks?)\b)/, not: /\b(?:to|can|could|will|i|we|they|he|she) (?:(?:still|even|ever) )?train\b(?! station)/ },
+  trains: { only: /(?<!\b(?:(?:toy|model|electric|wooden) |play\w* (?:\w+ )?|with (?:the|his|her|their|my|toy) (?:\w+ )?))\btrains\b/ },
+  coach: { only: /\b(?:by|on|onto|off|into|out of|tak\w*|catch\w*|board\w*) (?:(?:the|a|our) )?(?:\w+ )?coach\b|\bcoach (?:trips?|tours?|holidays?|journeys?|stations?|travel)\b/ },
+  "bus stop": { only: /\b(?:to|as far as|reach\w*|from) (?:(?:the|my|a|our|his|her|their|nearest|next) ){1,2}bus stop\b/ },
+  carpet: ON_THE_FLOOR, rug: ON_THE_FLOOR, playmat: ON_THE_FLOOR,
+  ground: { only: /\b(?:down (?:on|to|onto)|(?:get|gets|getting|got|stand\w*|back) (?:back )?up (?:off|from)) the ground\b(?! floor)/ },
+  crawl: ON_ALL_FOURS, crawling: ON_ALL_FOURS,
+  wash: { not: new RegExp(`\\bwash (?:up|(?:${THEIR} )?(?:\\w+ )?${NOT_THEMSELVES})\\b`) },
+  washing: { not: new RegExp(`\\bwashing (?:up|machine|line|powder|(?:${THEIR} )?(?:\\w+ )?${NOT_THEMSELVES})\\b|\\b(?:the|some|do|does|doing|did|hang\\w*) (?:\\w+ )?washing\\b(?! (?:and|or) (?:dry|shower|bath|dress)\\w*)`) },
+  laundry: { not: /\b(?:to|at|in|into|from) (?:(?:the|a|my|our|her|his|their|basement|cellar|downstairs|local|shared) )*laundry\b|\blaundry (?:rooms?|bags?|baskets?|(?:is|was) (?:\w+ )?(?:in|on|at|down\w*|up\w*|outside|across|next|through))\b/ }, // a place
+  "the washing": { not: /\bthe washing (?:and|or) (?:dry|shower|bath|dress)\w*/ },
+  // "Do many end up back on the ward?" But they also walk back to it, on the first day.
+  ward: { only: /(?<!\bwalk\w* )\b(?:back|return\w*) (?:on|onto|in|into|to) (?:(?:the|a|that|his|her|their|my|your) )?(?:same )?ward\b|\bon (?:the|a) ward again\b/ },
+  "hospital again": { only: /\b(?:in|into|to) (?:the )?hospital again\b/ },
+  "back in": { only: /\b(?:be|been|is|are|was|were|go|goes|going|gone|went|sent|taken|rushed|called|kept|brought|end\w* up|land\w*) back in(?= (?:after|within|because|again|with|once|during|inside|later|at all|when|if|as)\b|$)/ },
+  "in hospital": { only: /\b(?:(?:second|another|further) (?:stay|spell|time|night)|end\w* up|land\w*) in hospital\b/ },
+  again: { only: /(?:operat\w*|surgery|replace\w*|theatre|under|open\w*)(?: \w+){0,3} again\b|\b(?:to be done|needs? doing) again\b/ }, // and not "My surgeon said I can kneel again"
   // Which of two operations or hospitals is better is another question than how people feel.
   better: { weak: true, not: /better (?:off|not|to)|had better|know better|better than (?!(?:before|now|ever|expected|i|we|you|he|she|they|it|that)\b)|\bwhich (?:\w+ ){0,3}better|\b(?:robot\w*|keyhole|(?:un)?cement\w*|resurfacing|approach|implants?|surgeons?|hospitals?) (?:\w+ )?better/ },
   stockings: { not: /(?:compression|surgical|support|pressure|embolism|ted|flight) stockings/ },
@@ -65,14 +103,18 @@ const COMPANY = {
   cane: { weak: true },
   shop: { not: /work\w* (?:in|at) (?:a|the|my) (?:\w+ )?shop|shop (?:assistant|floor)/ },
   dog: { only: /walk|\bout\b/ },
-  steps: { not: /(?:next|first|small|baby|few|couple of|two|three) steps|\d steps|steps a day/ },
+  golf: { not: A_CAR },
+  floors: { not: /\b(?:lay\w*|mop\w*|scrub\w*|clean\w*|wash\w*|sweep\w*|sand\w*|polish\w*|hoover\w*|vacuum\w*) (?:\w+ ){0,2}floors\b/ },
+  // "I can't walk three steps", but "there are three steps up to my door".
+  steps: { not: /(?:next|first|small|baby) steps|(?<!\b(?:there are|got|have|has|with|the|my|our|those|these) )(?:few|couple of|two|three|\d) steps(?! (?:up|down|to|at|into|outside|leading|in)\b)|steps a day/ },
+  "few steps": { not: /few steps (?:up|down|to|at|into|outside|leading|in)\b/ },
   work: { not: /(?:it|this|that|operation|surgery|knee|hip|they|one|anything|nothing) (?:\w+ )?work\b|\b(?:do|does|did) (?!i\b|we\b|you\b|he\b|she\b|mum\b|mom\b|dad\b|people\b|patients\b|(?:my|your|his|her|our|their) (?:(?:usual|normal|own|everyday|daily|regular|old) )?work\b)(?:\w+ ){1,4}work\b/ },
   drug: { only: /allerg|react|sick|side effect/ },
   reaction: { only: /allerg|drug|medicine|tablet|anaesthetic|anesthetic|to the/ },
   painkiller: { not: /allerg|react|sick/ },
   morphine: { only: /allerg|react|sick|side effect/ },
   blood: { not: /blood (?:clot|pressure|test|sugar|thinner)/ },
-  bed: { weak: true, not: /(?:in|into|out of) (?:\w+ )?bed/ },
+  bed: { weak: true, not: /(?:in|into|out of|under|behind|beside) (?:\w+ )?bed|\b(?:mak|chang|strip)\w* (?:\w+ ){0,2}bed/ },
   night: { not: /hospital|\bwards?\b/ }, // and not "afterwards"
   nights: { not: /hospital|\bwards?\b|some nights/ },
   "get up": { not: /get up (?:(?:and|or) down )?(?:(?:the|those|these|my|a) )?(?:stairs|steps|hill)|get up (?:in|at|during)|get up (?:a |the )?ladder/ },
@@ -83,8 +125,8 @@ const COMPANY = {
 };
 
 // A pain somewhere else is not the joint's.
-const PAINS = new Set(["pain", "sudden"]);
-const ELSEWHERE = /\b(?:chest|heart|(?:my|her|his|the) back|back (?:pain|aches?|hurts?)|backache|neck|head|headaches?|shoulders?|stomach|tummy|arms?|hands?|wrists?)\b/;
+export const PAINS = new Set(["pain", "sudden"]);
+export const ELSEWHERE = /\b(?:chest|heart|(?:my|her|his|the) back|back (?:pain|aches?|hurts?)|backache|neck|head|headaches?|shoulders?|stomach|tummy|arms?|hands?|wrists?)\b/;
 
 // Nobody counted this here, in any language we know words of. In German "die" is only an article, "plane"
 // a plan and "falls" an if, so that such words count where an English sentence would have them.
@@ -94,7 +136,7 @@ const DYING = /\b(?:dies|dying(?! to\b)|died|deaths?|mortality|fatalit(?:y|ies)|
 const ANAESTHETIC = /\bana?esthetic\b/, ITS_DANGER = /\b(?:risks?|risky|dangers?|dangerous|safe|wak(?:e|ing) up|wont wake|brain|dementia)\b/;
 
 // Things people often ask about that the NHS never did, and the nearest questions it did.
-const NEVER_ASKED = [
+export const NEVER_ASKED = [
   { find: /danc(?:e|es|ing)\b|ballroom|\bbail(?:ar|e|es|o|ando)\b|\bdans(?:er|en|ez|eze)\b|\bdans et\w*|\btanz(?:en|t)?\b|\bball(?:are|o)\b|\bdan[cs]ar\b|\btanczy|\btaniec|跳[^ ]{0,3}舞|[广廣][场場]舞/, closest: ["walk", "stand"] },
   { find: /\bswim|\bnadar\b|\bnager\b|\bschwimmen\b|\bnuotare\b|\bplywa|\binot\b|\bsa inot|\byuz(?:me|mek)\b|游[^ ]{0,3}泳/, closest: ["walk"] },
   { find: /\b(?:run|running(?! (?:hot|late|low|out|short|a (?:fever|temperature|high)))|runner|jog|jogging|marathon|correr|courir|joggen|correre|biega\w*|alerg|kosmak)\b|跑[^ ]{0,3}步|跑不[了動动]|慢跑/, closest: ["walk", "limp"] },
@@ -106,7 +148,7 @@ const NEVER_ASKED = [
   { find: /\b(?:yoga|pilates|gym|squat|squatting|crouch|crouching|cuclillas|sentadillas|agach\w*)\b|蹲|瑜[伽珈]/, closest: { knee: ["kneel"], hip: ["socks"] } },
   { find: /\b(?:drive|driving|conducir|manejar|conduire|autofahren|auto fahren|guidare|conduzir|dirigir|prowadzic|conduc)\b|araba kullan|[开開](?:不了)?[车車]/, closest: ["transport"] },
   { find: /\b(?:fly|flying|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday|cruise|avion|volar|viaj(?:ar|e|es|o)|vacaciones)\b|[飞飛][机機]|旅[游遊行]|度假|出[国國]/, closest: ["transport", "walk"] },
-  { find: /\b(?:sex|love life|make love|intimate|intimacy|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
+  { find: /\b(?:sex(?! only)|love life|make love|intimate|intimacy|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
   { find: /cross my legs|sit cross|cruzar las piernas|[盘盤][^ ]{0,3}腿|二郎腿/, closest: ["pain", "stand"] },
   { find: /\b(?:carry|carrying|lifting|lift(?= (?:my|her|his|our|their|the|a|an|up|him|them|it|heavy|things|weights|boxes|shopping|bags|anything|something|some|grand\w*|children|kids|babies)\b)|(?<=\b(?:to|can|cant|cannot|couldnt|could|i|and|or|still|again|ever) )lift|en brazos|levantar (?:peso|cosas)|cargar)\b|抱(?:着|著|起|[不得]?[动動了])?(?:小|外)?[孙孫孩娃]|[提搬拎扛](?:[不得][动動了起])?(?:重|[东東]西|菜)|(?:[东東]西|菜)[也都就]?[提搬拎扛]不/, closest: ["shop", "work"] },
   { find: /\b(?:clots?|dvt|thrombosis)\b/, closest: ["readmitted"] },
@@ -114,6 +156,7 @@ const NEVER_ASKED = [
   { find: DIE, closest: [] },
   { find: ANAESTHETIC, closest: [] },
   { find: /\b(?:kneel|kneeling|pray|praying|arrodill\w*|de rodillas|rezar)\b|跪|拜佛|[祷禱]告/, joint: "hip", closest: ["socks", "stand"] },
+  { find: /\ball fours\b|\bcrawl(?:ing)?\b|(?<=\b(?:on|onto|off|from) (?:the|a|my|our|his|her) )(?:carpet|rug|playmat)\b/, not: /trip|slip|stumbl|stain|caught|catch|\bfall|\bfell\b|walk|into bed|traffic|swim|\bfront\b|\bpool\b|\bstrokes?\b|\bskin\b/, joint: "hip", closest: ["socks", "stand"] },
   { find: /\b(?:garden|gardening|allotment|weeding|jardin\w*|huerto)\b|花[园園]|[园園][艺藝]|菜[园園地]|[种種](?:不[了成])?[花菜]/, joint: "hip", closest: ["work", "stand"], weak: true },
   { find: /\bgive way|gives way|giving way|\bfalling\b(?! asleep)|\bfalls?\b(?! asleep)|\bme falla\b|\bse me dobla\b|\bcaer(?:me|se)\b|打[软軟]|(?:[髋髖胯腿]|[关關][节節])[^ ]{0,5}[软軟](?!骨)|[摔跌]倒/, not: IN_CASE, joint: "hip", closest: ["walk", "stairs"] },
   { find: /\b(?:grandchildren|grandkids|grandson|granddaughter|niet[oa]s?)\b|[孙孫][子女儿兒]/, joint: "hip", closest: ["stand", "walk"], weak: true },
@@ -154,12 +197,14 @@ const ABOUT_US = /\b(?:i|im|ive|id|me|my|we|our|us|he|she|his|her|hes|shes|mum|m
 // very short and has none of these, nor a goal or a wish: "pétanque avec une prothèse de genou".
 const ABOUT_US_ELSEWHERE = /\b(?:me|mis?|no|yo|nos|estoy|tengo|vivo|duermo|ando|sigo|je|j|m|mon|ma|mes|ne|n|pas|ich|mir|mich|mein\w*|nicht|kein\w*|mi[ao]|ho|non|sono|meu|minha|nao|estou|tenho|moj\w*|mnie|nie|mam|jestem|imi|mea|nu|am|sunt|benim|bana|degil|\w+(?:yorum|iyor))\b|[我他她没沒不了疼痛]/;
 const VERY_SHORT = 7, VERY_SHORT_IN_SIGNS = 14; // words
+// "No more crutches" is a wish, and asks for no card on them.
+const DOES_WITHOUT = /^(?:to )?(?:no more|(?:be |do |walk )?without|not (?:need|use)|bin|chuck|ditch|dump|burn|throw away|get rid of)\b(?!.* (?:when|how)$)/;
 
 // Age, home, what the doctor found and the operation itself tell us about the person. They
 // are not goals either.
 const ABOUT_THE_PERSON = /\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:doctor|surgeon|consultant|specialist|gp|physio)s? (?:says?|said|thinks?|told|reckons?)\b|\b(?:im|i am|he is|she is|hes|shes) \d+\b|years old|\blives? alone\b|\bliving alone\b|\b(?:need|needs|having|have|has|get|getting|offered|told|waiting for|booked) (?:to have )?(?:a |an |my |his |her |the )?(?:\w+ )?(?:new |second |replacement )?(?:knee|hip|operation|surgery|replacement)\b|\b(?:operar|operan|operacion|operer|operation|operieren|operiert|operare|operar|operacao|operowa\w*|operacj\w*)\b|手术|手術/;
 
-const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
+export const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
 const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:pasa|pasaria) si|et si|que se passe|e se|cosa succede|was (?:ist|passiert)|und wenn|a (?:co )?jesli|co (?:jesli|sie stanie)|si daca|ce se intampla|dar daca|ya)\b|[如]果|会怎|會怎/;
 
 /** What a text tells: the sentences that ask nothing, and what a question says before it asks: "I live alone, can I manage?" */
@@ -180,13 +225,15 @@ export function speaksOfDying(text) {
 export class Words {
   /** The code of the language the texts are in. Null counts as English. */
   language = null;
+  /** What reads the visitor's own English on our main page, once it is there. A desk has none. */
+  openly = null;
 
   constructor(catalogue) {
     this.questions = catalogue.questions;
     this.byId = new Map(this.questions.map((question) => [question.id, question]));
     this.lists = new Map(this.questions.map((question) => [
       question.id,
-      [...new Set([...question.words, ...(MORE[suffixOf(question.id)] || [])])].map((word) => ({ word, find: phrase(word) })),
+      [...new Set([...question.words, ...(MORE[suffixOf(question.id)] || [])])].map((word) => ({ word, find: word instanceof RegExp ? word : phrase(word) })),
     ]));
     // The question in the catalogue's own words: its name, and what people could do.
     this.phrases = this.questions.flatMap((question) => [question.name, inShort(question)].map((words) => ({ question, words: ` ${fold(words).text} ` })));
@@ -194,7 +241,7 @@ export class Words {
 
   /** The joint a text is about, in any language we know the word in, or null. */
   jointIn(text) {
-    return jointIn(text);
+    return this.english && this.openly ? this.openly.jointIn(text) : jointIn(text);
   }
 
   /**
@@ -222,22 +269,29 @@ export class Words {
   /**
    * Fetches the words for what may be asked in a text, and for the topics of the desks' cards. Nothing can be told
    * without them. They are the largest part of a language, so that nobody gets those of another one than their own,
-   * unless a few words could be in any. The English ones always come, because our cards are in English.
+   * unless a few words could be in any.
    *
    * :param text: what somebody wrote, or nothing yet when they have only begun to write
+   * :param browsers: the language of their browser, such as "de-AT". It is the first guess when a text doesn't tell
    */
-  async learn(text = "") {
+  async learn(text = "", browsers = undefined) {
     const fetch = (codes) => Promise.all([learnAsks(codes), learnTopics(codes)]);
-    const codes = this.language === null ? likeliestOf(text) : [this.language], others = codes.filter((code) => code !== "en");
-    const isUnsure = !codes.length || others.length < codes.length;
-    if (isUnsure) await fetch([]);
-    if (isUnsure && (!text.trim() || (codes.length && !others.length) || soundsEnglish(text))) return;
-    await fetch(codes.length ? others : undefined);
+    const codes = this.language === null ? likeliestOf(text) : [this.language], guess = firstGuess(browsers);
+    if (!codes.length && !text.trim()) return void await fetch([guess]);
+    for (const code of !codes.length ? new Set([guess, "en"]) : codes.includes("en") ? ["en"] : []) {
+      await fetch([code]);
+      if (codes.join() === code || isMostlyIn(code, text)) return;
+    }
+    await fetch(codes.length ? codes : undefined);
   }
 
-  /** Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. */
+  /**
+   * Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. "Hmm." is such a remark
+   * on a figure, but only small talk in "Hmm. When can I drive?"
+   */
   asks(kind, text) {
-    return requestsIn(text).some((request) => isAsked(kind, request, this.#codes));
+    const rest = this.#withoutStart(text);
+    return requestsIn(rest !== text && this.asksSomething(rest) ? rest : text).some((request) => isAsked(kind, request, this.#codes));
   }
 
   /** Whether every sentence of a text is of one kind and nothing else: "Hello. Good morning!" */
@@ -250,6 +304,22 @@ export class Words {
   isJust(kind, text) {
     const sentences = sentencesIn(text);
     return sentences.length === 1 && isJust(kind, sentences[0], this.#codes);
+  }
+
+  /** Whether a text only leads up to something, and nobody can answer it yet: "Great, thanks. Can I ask something else?" */
+  onlyLeadsUp(text) {
+    const sentences = sentencesIn(text);
+    return sentences.length > 0 && sentences.every((one) => this.#leadsUp(one));
+  }
+
+  #leadsUp(sentence) {
+    return isSmallTalk(sentence, this.#codes) || isJust("help", sentence, this.#codes); // "Can you help me?"
+  }
+
+  // A text from the first sentence on that does more: "When can I drive?" in "Thanks. Can I ask something? When can I drive?"
+  #withoutStart(text) {
+    const all = sentencesIn(text), first = all.length > 1 ? all.findIndex((one) => !this.#leadsUp(one)) : 0;
+    return first > 0 ? all.slice(first).join(" ") : text;
   }
 
   /** Whether a text only asks, without a word on what it is about: "What helps most?" */
@@ -320,9 +390,10 @@ export class Words {
   #isRemark(request) {
     if (isQuestion(request)) return false;
     const { text } = fold(request);
-    if (this.english) return ABOUT_US.test(text);
+    const isAWish = () => ["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0);
+    if (this.english) return ABOUT_US.test(text) || (DOES_WITHOUT.test(text) && isAWish());
     const isVeryShort = HAN.test(text) ? text.length <= VERY_SHORT_IN_SIGNS : text.split(" ").length <= VERY_SHORT;
-    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || isAsked("wish", request, this.#codes) || !topicsIn(request).length || (["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0) && !topicsIn(request).includes("crutches"));
+    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || isAsked("wish", request, this.#codes) || !topicsIn(request).length || (isAWish() && !topicsIn(request).includes("crutches"));
   }
 
   /**
@@ -393,9 +464,9 @@ export class Words {
    * who can answer it, "compare" and "meaning" when it asks whether what the page shows is much,
    * or what it means. Every question goes to one of them.
    */
-  asksFor(text) {
+  asksFor(message) {
+    const codes = this.#codes, text = this.#withoutStart(message);
     if (this.#tellsWhatItIsAbout(text)) return ["recovery"];
-    const codes = this.#codes;
     // "What can I ask you?" is about the page, and not about the surgeon.
     const isSheet = (sentence) => isAsked("sheet", sentence, codes) && !["page", "next"].some((kind) => isAsked(kind, sentence, codes));
     // "How are they like me?" is about the figures, whatever else is in it.
@@ -420,7 +491,7 @@ export class Words {
   // come first: "I live alone, and I can't do my stairs. What can I do?"
   #tellsWhatItIsAbout(text) {
     const told = toldIn(text), questions = sentencesIn(text).filter(isQuestion);
-    if (!told.some(isOnTheirOwn) || !questions.length) return false;
+    if (!questions.length || !told.some(isOnTheirOwn)) return false;
     const isOpen = (one) => this.onlyAsks(one) && !this.asksWhetherToOperate(one) && !this.asksAboutThePage(one) && !["sheet", "privacy", "meaning", "compare"].some((kind) => isAsked(kind, one, this.#codes));
     const { asked, unasked } = this.readRequest(told.join(" "));
     return questions.every(isOpen) && !asked.length && !unasked.length && !isAsked("ill", text, this.#codes);
@@ -517,7 +588,7 @@ export class Words {
     const other = (language ?? "en") === "en" ? null : OTHER_LANGUAGES[language] ?? {};
     const isElsewhere = PAINS.has(suffixOf(id)) && (other ? other.elsewhere : ELSEWHERE)?.test(folded) && !this.jointIn(clause);
     if (isElsewhere) return null;
-    if (other) return other.goals?.[suffixOf(id)]?.test(folded) ? "strong" : null;
+    if (other) return other.goals?.[suffixOf(id)]?.test(folded) ? "strong" : suffixOf(id) === "kneel" && other.kneelToo?.test(folded) ? "weak" : null;
     let best = null;
     for (const { word, find } of this.lists.get(id) || []) {
       if (!find.test(folded)) continue;
@@ -562,11 +633,15 @@ export class Words {
   }
 
   /**
-   * Reads a text without AI.
+   * Reads what a visitor wrote, without AI.
    * Returns { goals: [{ question, quote, strong }], unasked: [{ quote, closest }] }.
    * Quotes are stretches of the text.
    */
-  match(text, joint, language = this.language) {
+  match(text, joint) {
+    return this.english && this.openly ? this.openly.match(text, joint) : this.#matchIn(text, joint, this.language);
+  }
+
+  #matchIn(text, joint, language) {
     const goals = new Map();
     const unasked = [];
     for (const clause of clauses(text)) {
@@ -603,7 +678,7 @@ export class Words {
     const { code } = languageOf(text) ?? {};
     const languages = code === "en" || OTHER_LANGUAGES[code] ? [code] : new Set([this.language, "en", ...Object.keys(OTHER_LANGUAGES)]);
     for (const language of languages) {
-      const found = joints.map((one) => this.match(text, one, language));
+      const found = joints.map((one) => this.#matchIn(text, one, language));
       const asked = found.flatMap(({ goals }) => goals.map(({ question }) => question));
       const unasked = asked.length ? [] : found.flatMap((one, i) => one.unasked.map(({ quote, closest }) => ({ topic: this.#topicOf(quote, joints[i]), closest })));
       if (asked.length || unasked.length) return { asked, unasked };

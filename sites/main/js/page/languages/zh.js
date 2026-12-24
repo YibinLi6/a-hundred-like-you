@@ -171,6 +171,9 @@ const sentences = {
   "Question {1} of {2}.": "第{1}题，共{2}题。",
   "Answer for your {1}.": "请替您{1}回答。",
   "It's for me": "我是为自己问的",
+  "Is this about you, or somebody else?": "这是关于您自己，还是关于别人？", // not read yet
+  "It's for somebody else": "我是为别人问的", // not read yet
+  "It's for my {1}": "我是为我{1}问的", // not read yet
   "Skip this one": "跳过这一题",
   "Back": "返回",
   "We ask only what changes the number most.": "我们只问对数字影响最大的几点。",
@@ -1375,6 +1378,7 @@ const sentences = {
   "father-in-law": "家人",
   "sister-in-law": "家人",
   "brother-in-law": "家人",
+  "them": "家人", // not read yet
 
   // --- The page for the fridge -------------------------------------------------------------------
 

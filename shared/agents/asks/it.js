@@ -6,6 +6,15 @@ export default {
   verdict: "normale/normali/frequente/grave/gravi/pericoloso/pericolosa/problema/problemi/preoccup*/vero/passa/passerà/passare/via/andrà/dura/durare/durerà/torna/tornerà/motivo/causa/rischio/possibile/permesso/è",
   pointing: "questo/questa/quello/quella/ciò/lo/gli/esso/essa/così",
   fillers: "e/ed/ok/allora/bene/ma/ah/eh/sì/no/ciao/adesso/ora/quindi/dunque/scusi/scusa/esattamente | per favore/piacere | va bene | mi aiuti | aiutami/aiuto | a tutti/lei/te",
+  openings: `inoltre/anche/poi/comunque/infine/senta/senti/guardi/guarda/beh/oh/domanda | a proposito | mi scusi | mi dica/dici | dimmi | @canTell | @canTell se | sa/sai/sapete | sa/sai/sapete se | mi chiedo/domando | mi chiedo/domando se | @wantToAsk | @wantToAsk se | per essere sicuro/sicura
+    @oneMore domanda/cosa | una domanda/cosa ancora/veloce | ho @oneMore domanda | ho una domanda veloce`,
+  smallTalk: `@helloAlone | @thanksAlone | perfetto/certo/ottimo/capisco/capito/interessante/bello/vero/esatto/giusto/benissimo/davvero/splendido/fantastico/chiaro/aspetti/aspetta/arrivederci | d accordo | ho capito | tutto chiaro | molto/che bene/bello/interessante/utile/chiaro/gentile/strano/triste
+    che sollievo/peccato/sorpresa | è interessante/utile/chiaro/vero/bello | questo è interessante/utile/chiaro/vero/bello | questo aiuta | questo mi aiuta | ha senso | non lo sapevo | buono a sapersi | un momento/attimo/secondo | sul serio | è così
+    @mayI | @mayI qualcosa | @mayI una cosa | @mayI un altra cosa | @mayI ancora una cosa | posso/potrei fare/farle/farti _ domanda | posso/potrei fare/farle/farti un altra domanda | posso/potrei fare/farle/farti ancora una domanda`,
+  oneMore: "una/altra/ultima/piccola/prima/prossima | un/una/l/solo/ancora altra/ultima/piccola/una | solo/ancora un altra",
+  canTell: "può/puoi/potrebbe/potresti dirmi | mi può/puoi/potrebbe/potresti/sa/sai/saprebbe dire",
+  wantToAsk: "vorrei/volevo/voglio sapere/chiedere/chiederle/chiederti | mi piacerebbe sapere/chiedere",
+  mayI: "posso/potrei chiedere/chiederle/chiederti",
   and: "e/ed/o",
   bare: `che/cosa/cos/quale/quali/chi/quando/come/quanto/quanta/quanti/quante/dove/perché/qualcosa/niente/tutto/altro/altri/altra/cose/modo | aiut*/funziona*/serve/servono/utile/utili/meglio/miglior*/bene/buono/fare/faccio/fa/fatto/possibile/provare/iniziare/comincio/cominciare
     bisogna/occorre/succede/sapere/posso/può/possiamo/potrei | primi/prime/tempo/presto/prima/dopo/poi/adesso/ora/più/meno/molto/davvero/ancora/già/spesso/ci/vuole/si/è/giorno/giorni/volta/volte | gente/persone/qualcuno | studi/studio/ricerca/ricerche/prove/dimostrato | vita/quotidian*

@@ -4,7 +4,7 @@
 
 ![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among tulips.](docs/pictures/answer.png)
 
-**[Open the site](https://a-hundred.like-you.workers.dev)** · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/)
+**[Open the site](https://a-hundred.like-you.workers.dev)** · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
 
 "Will I kneel in my garden again?" In [one survey](https://doi.org/10.1097/00003086-200211000-00030) of people with a new knee, kneeling and gardening were among the things that mattered most to them. NHS England's own decision guide for knees gives everyone the same figure: 75 of 100 people felt much better.
 
@@ -76,6 +76,8 @@ What several websites say becomes one thing: a page for the fridge, with what to
 
 And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). We tried it at [three other teams' sites](docs/checks/other-teams.md), and our figures arrived as we had sent them.
 
+**Watch it happen.** Open [Hollow Lane Garden Club](https://garden-club.like-you.workers.dev) and tap the question at the top of its page: "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?" The club's assistant knows its garden beds, and nothing about knees. So it asks ours. A card shows you what would go to us. Say yes, and one answer comes back that neither website could give alone: our figure with its source, and the club's own free bed that needs no kneeling. You need no key. Both websites are ours, and the club is made up, so we don't count it among the 259.
+
 ## The AI finds the words. Code does the counting.
 
 - **No agent on our page sees or writes a count.** An agent writes a reference such as `[count:knee-kneel]`, and the page puts the number in. Only an agent of another site gets the figure itself, in sentences that our code wrote, because it has no page of ours to put it on.
@@ -117,7 +119,7 @@ Node 22.15 or later. No framework, no bundler, and nothing to install for the we
 ```sh
 npm run data   # downloads the six public files and checks them: seconds
 npm run build  # hides the tables and builds 259 agentic websites: a minute or two
-npm run serve  # http://localhost:8100 and eleven more addresses, until you press Ctrl+C
+npm run serve  # http://localhost:8100 and eleven more addresses, and the garden club at 8103, until you press Ctrl+C
 ```
 
 With a model on your own computer, what you type goes to no company: start Ollama or LM Studio, open **Set up the AI guide** at the top of the page, and pick one under **A model on this computer**.
@@ -159,7 +161,7 @@ node --test tests/page/taps.test.mjs
 | [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), [whether every sentence is true](review/claims.md), the attack on our own desks, with every program that was used, and what other readers found. All these readers were AI models. No person from outside has reviewed it yet |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [an AI's review of the kit's hiding](docs/KIT-REVIEW.md) |
-| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files. And [our guard for your own website](examples/guard/): it crosses out a price that your AI has made up |
+| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files, and you can [try it online](https://garden-club.like-you.workers.dev). And [our guard for your own website](examples/guard/): it crosses out a price that your AI has made up |
 | [`data/`](data/) | the 256 hospitals: their names, towns and regions |
 | [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
 | [`tests/`](tests/) | the tests, among them whole visits in a real browser |

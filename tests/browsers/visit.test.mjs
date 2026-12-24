@@ -192,7 +192,7 @@ function visit(visitor, screen) {
       await next.click();
       // With a key: clicks that come so soon after each other in one place count as one (shared/ui/once.js).
       for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).press("Enter");
-      await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you could kneel`));
+      await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you\\b[^.]* could kneel`));
     });
     await step("an offer", async () => {
       await openSlips(page);
@@ -237,9 +237,9 @@ function visit(visitor, screen) {
     await press(/^Yes, go on: \d short questions?$/, "Can you kneel down");
     await press("No, not at all", "disability");
     await press("Yes", "a woman or a man");
-    await press("A woman", /of 100 people like you could kneel/);
+    await press("A woman", /of 100 people like you\b[^.]* could kneel/);
     await press(/^And the pain\?/, "less pain than before");
-    await press("Back to kneeling", /of 100 people like you could kneel/);
+    await press("Back to kneeling", /of 100 people like you\b[^.]* could kneel/);
     await press("Make a page for my appointment", "For my appointment");
     await step("print", async () => {
       await tabTo(page, "Print");

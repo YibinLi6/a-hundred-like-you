@@ -6,6 +6,16 @@ export default {
   verdict: "normal/normais/frequente/grave/graves/perigoso/perigosa/problema/problemas/preocup*/verdade/passa/passará/passar/desaparece/embora/dura/durar/tempo/volta/voltará/motivo/causa/risco/possível/permitido/é",
   pointing: "isso/isto/aquilo/esse/essa/este/esta/ele/ela/lhe/assim",
   fillers: "e/ok/então/bem/bom/mas/ah/sim/não/olá/agora/pois/desculpe/exatamente | por favor | está bem | ajude/ajuda me | ajuda | a todos/todas/si",
+  openings: `aliás/olhe/olha/também/desculpa/primeiro/finalmente/oh/pergunta | já agora | a propósito | com licença | diga/diz me | me diga/diz | @canTell | @canTell se | sabe/sabes/sabem | sabe/sabes/sabem se | pergunto me | pergunto me se | me pergunto | me pergunto se | @wantToAsk | @wantToAsk se
+    para ter certeza | para ter a certeza | @oneMore coisa/pergunta/dúvida | uma coisa/pergunta/dúvida mais/rápida | tenho @oneMore pergunta/dúvida | tenho uma pergunta/dúvida rápida`,
+  smallTalk: `@helloAlone | @thanksAlone | certo/perfeito/ótimo/entendo/entendi/percebo/percebi/compreendo/interessante/pronto/claro/exato/legal/beleza/tá/sério/verdade/excelente/espere/espera/tchau/adeus | muito bem/bom/interessante/útil/claro | tudo bem/certo | que bom/alívio/pena/interessante/surpresa/estranho/triste
+    é interessante/útil/verdade/claro/bom | isso/isto é interessante/útil/verdade/claro/bom | isso/isto ajuda | faz sentido | não sabia | eu não sabia | bom saber | é bom saber | um momento/instante/segundo/minuto | só um momento/instante/segundo/minuto | a/é sério | é mesmo
+    @mayI perguntar | @mayI perguntar algo/isto/isso | @mayI perguntar uma/outra coisa | @mayI perguntar mais uma coisa | @mayI perguntar lhe/te algo/isto | @mayI perguntar lhe/te uma/outra coisa | @mayI lhe/te perguntar algo/isto | @mayI lhe/te perguntar uma/outra coisa
+    @mayI fazer _ pergunta | @mayI fazer mais uma pergunta | @mayI fazer lhe/te _ pergunta | @mayI lhe/te fazer _ pergunta`,
+  oneMore: "uma/outra/última/mais/pequena/primeira/próxima | uma/a/só/mais outra/última/pequena/uma/mais | só mais uma",
+  canTell: "pode/podes/podia/poderia dizer me | pode/podes/podia/poderia me dizer",
+  wantToAsk: "queria/quero saber/perguntar | gostava/gostaria de saber/perguntar | queria/quero lhe/te perguntar | queria/quero perguntar lhe/te",
+  mayI: "posso/podia/poderia",
   and: "e/ou",
   bare: `que/quê/qual/quais/quem/quando/como/quanto/quanta/quantos/quantas/onde/porquê/porque/algo/alguma/nada/tudo/outra/outras/coisa/coisas/maneira/forma | ajud*/funciona*/resulta/serve/útil/melhor*/bem/bom/boa/fazer/faço/faz/possível/tentar/começar/começo/preciso
     acontece/saber/posso/pode/podemos/poderia/devo/há | primeiros/primeiras/tempo/cedo/antes/depois/agora/mais/menos/muito/mesmo/realmente/ainda/já/dia/dias/vez/vezes/demora/leva | gente/pessoas/alguém/outros | estudo*/investigação/pesquisa*/prova*/provado/comprovado | vida/diária/diário

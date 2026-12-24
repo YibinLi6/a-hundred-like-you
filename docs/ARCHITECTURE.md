@@ -49,6 +49,7 @@ addresses."
 | `sites/evidence/`, `sites/recovery/` | the two partner desks | origins 2 and 3 |
 | `sites/desk/` | the template of a hospital desk and of a region's index page | origins 4 to 12 |
 | `worker/` | the relay for our free AI allowance (Cloudflare Worker) | separate |
+| `examples/` | small websites that others can copy, all made up, and our guard for other websites | the garden club has an address of its own |
 | `research/` | Python: how the matching rule was chosen and tested | no |
 | `tools/` | get-data, build, serve, checks. [Its README](../tools/README.md) lists them all | no |
 | `tests/` | unit, exactness, tamper and browser tests. `browsers/` is one visit to our pages in Safari's engine and in Firefox, here or at any address | no |
@@ -78,6 +79,10 @@ come with `npx playwright-core install webkit firefox`.
 their hashes, so they only work together. That is why all twelve are uploaded first, and then switched over
 at the same moment, or none of them (`tools/replace.mjs`). Only a new address goes online at once, because no
 visitor knows it yet.
+
+The garden club from `examples/` has a web address of its own, too: `http://localhost:8103` on your computer. It
+stands beside the twelve and is not counted among them. `npm run build` and `npm run serve` take it along, but
+`npm run deploy` leaves it as it is. `node tools/deploy.mjs --example garden-club` sends it, with the same checks.
 
 ## Source data and facts
 
@@ -418,6 +423,23 @@ says it in words. Other websites get the question at the end of the reply, and c
 desk's own page its agent has read what the visitor wrote, so it decides alone. The question stands below its answer
 there, and a tap leads to the card, which is on that page already.
 
+**When no AI answers, code finds the goals.** `shared/agents/words.js` goes through a message clause by clause. Its lists
+say which words name a question, and in which company. That is enough for a request from another website. What visitors
+write of themselves is read more openly, because they see what was heard and can take it off. For English this is
+`sites/main/js/openly/en.js`, with more words and six files that look at how somebody says it. `telling.js` leaves out
+what is only told, such as the bus they came with. `wishes.js` hears a wish that no list has a word for, and `jobs.js` a
+job they have now. `whose.js` hears whose hip or knee it is. Wherever the words name somebody the page asks: "Is this
+about you, or somebody else?" Where they leave it open it speaks to the visitor until a tap says otherwise, and where
+it is certain that person is chosen already, so one tap puts any mistake right. `slips.js` mends typing mistakes first,
+and `english.js` keeps all of this away from other languages: "mam 68 lat" is Polish for "I am 68". The page fetches
+them when somebody begins to write (`learnEnglish` in `sites/main/js/life.js`), so the first screen stays light, and the
+desks never load them. How far it gets: ten AI helpers who did not know our questions wrote 400 first messages, and
+others wrote down what a careful reader hears in them. In the half that nobody who works on it has read, it hears two of
+three things that people want, and in one message of six also something that nobody said.
+`tests/visit/understanding.test.mjs` counts again with every change, and its bar may only rise.
+`review/understanding.md` has the figures and what is still misheard, and
+`node tests/visit/helpers/hear.mjs "I want to kneel"` shows what it hears in any sentence.
+
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
 one read (`shared/agents/bridge.js`). It sends the words that the visitor has read, and nothing else. This
@@ -472,13 +494,14 @@ word and a country, and stays under 240.
 
 **Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You", and every
 network names a model listed in `worker/wrangler.jsonc`. The relay refuses anything else. The main site, the
-evidence desk and the recovery desk may use it, but not the hospitals' desks (`tools/origins.mjs` says
-why). Online, the manifests of these three have an `llm_router` with `base_url` (the relay), `byok_router` and
-`publisher_funded: true`. What `npm run build` makes for your computer has no relay and so no free AI, unless
+evidence desk, the recovery desk and the garden club may use it, but not the hospitals' desks
+(`tools/origins.mjs` says why). Online, the manifests of these four have an `llm_router` with `base_url` (the
+relay), `byok_router` and `publisher_funded: true`. What `npm run build` makes for your computer has no relay and so no free AI, unless
 you start one and name it (`worker/README.md`). The page never switches to the runtime's other runner, and it stops a message
 that looks like it holds a key before it is sent. When the relay can't use a model it answers with status
 200 and a plain notice, and the call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`,
-`slow-down`, `no-answer` or `unavailable`. The relay also keeps a daily limit for all visitors
+`slow-down`, `no-answer` or `unavailable`. The garden club says each in its own words
+(`examples/garden-club/online/free-ai.js`). The relay also keeps a daily limit for all visitors
 together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds the day and one number,
 and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
 and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What
