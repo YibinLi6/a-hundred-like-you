@@ -24,7 +24,7 @@ import { aboutSome } from "./about-some.js";
 import { labelOf, sayFigure, shortOf } from "./figures.js";
 import { generalRequest, OTHER_DESKS, requestFor } from "./other-desks.js";
 import { asksForVerdict, asksHowTheyFelt, isDisappointed, jointIn, overallOf, questionsFor } from "./reading.js";
-import { aboutDesk, ASK_YOUR_SURGEON, NO_VERDICT, NOT_ASKED, NOTHING, ONLY_HERE } from "./sentences.js";
+import { aboutDesk, ASK_YOUR_SURGEON, BLURRED, NO_VERDICT, NOT_ASKED, NOTHING, ONLY_HERE } from "./sentences.js";
 
 const MOST_HOSPITALS = 4;
 const ANAESTHETIC = /an(?:a)?esth|anest|narkos|narkoz|麻醉/; // the word list about dying has it, too
@@ -174,12 +174,14 @@ const isAboutAGoal = (desk, typed) => {
   return unasked.length > 0 || asked.some((id) => desk.words.byId.get(id).kind !== "overall");
 };
 
-/** "What does usual mean?" "Is 28 a lot?" "How does it compare with other hospitals?" */
+/** "What does usual mean?" "Is 28 a lot?" "What does give or take mean?" "How does it compare with other hospitals?" */
 function howToRead(desk, typed) {
   const { words } = desk;
   if (NO_FIGURE.test(fold(typed).text)) return { say: "A figure from here needs at least 30 answers. With fewer, it would say more about chance than about how people got on. That is why the desks add up.", ways: [LIMITS] };
-  if (isAboutAGoal(desk, typed) || !(["compare", "meaning"].some((kind) => words.asks(kind, typed)) || (words.english && /\bcompare/i.test(typed)))) return null;
-  return { say: "The large number is how many of 100 people operated on here could do it with little or no difficulty. Next to it stands what is usual for people who started out alike.", ways: [LIMITS] };
+  const isBlurred = Object.values(desk.figures).some(({ giveOrTake }) => giveOrTake), asksWhyBlurred = isBlurred && /\bgive or take\b|\bblur/.test(fold(typed).text);
+  if (isAboutAGoal(desk, typed) || !(asksWhyBlurred || ["compare", "meaning"].some((kind) => words.asks(kind, typed)) || (words.english && /\bcompare/i.test(typed)))) return null;
+  const beside = isBlurred ? `${BLURRED} “Give or take” says how far off the number can be.` : "Next to it stands what is usual for people who started out alike.";
+  return { say: `The large number is how many of 100 people operated on here could do it with little or no difficulty. ${beside}`, ways: [LIMITS] };
 }
 
 /** "Only 28?" "And the others?" But "Did anyone get worse?" has a figure, and "Do exercises help?" is for others. */

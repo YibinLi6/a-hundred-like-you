@@ -1,19 +1,18 @@
 // What a desk can say on its own, in the open: for each question the share of all its people, never by
-// trait. It does so only if it is asked to, with --own-figures. A share that is about a few people only
-// is held back.
+// trait. It does so only if it is asked to, with --own-figures.
 //
-// The numbers are rounded, which blurs small changes from one edition to the next. It does not make
-// them a secret. The exact counts behind them can nearly be worked out, and next to the exact totals
-// of the region they say something about the other desks, too: also about what they hold back.
+// Without noise, a share that is about a few people only is held back. The numbers are rounded, which
+// blurs small changes from one edition to the next. It does not make them a secret. The exact counts
+// behind them can nearly be worked out, and next to the exact totals of the region they say something
+// about the other desks, too: also about what they hold back.
+//
+// In a region with noise a desk can speak as well, but exact figures would undo the noise. So its own
+// ones are blurred, with noise of their own that is as large as the one agreed for the totals.
 
 import { FEW, FEWEST_PEOPLE, ofHundred } from "./answer.js";
 import { isAnswerBefore, leavesOut } from "./catalogue.js";
-import { isId } from "./fields.js";
 import { binsOf, layoutOf, levelsOf } from "./layout.js";
-import { PlainError } from "./plain-error.js";
-
-/** The number of people is rounded to the nearest five. */
-const ROUNDED_TO = 5;
+import { giveOrTake, MOST_OFF, ROUNDED_TO } from "./own-check.js";
 
 /**
  * All of a desk's own figures. Questions that fewer than 30 people answered here are left out.
@@ -31,24 +30,55 @@ export function ownFigures(catalogue, countsOf, code, { arePublic = false } = {}
     if (leavesOut(question, code)) continue;
     const layout = layoutOf(catalogue, question);
     const counts = countsOf(question.id);
-    const levels = levelsOf(layout, counts);
-    const people = total(levels);
+    const { can, people } = everybodyIn(layout, counts);
     if (people < FEWEST_PEOPLE) continue;
-    const can = total(layout.counted.map((level) => levels[level]));
     const before = peopleBefore(catalogue, question, layout, counts);
-    const rounded = Math.round(people / ROUNDED_TO) * ROUNDED_TO;
     if (!isOpen({ can, people })) {
-      heldBack[question.id] = { people: rounded, few: can <= FEW ? "counted" : "others" };
+      heldBack[question.id] = { people: rounded(people), few: can <= FEW ? "counted" : "others" };
       continue;
     }
     figures[question.id] = {
-      people: rounded,
+      people: rounded(people),
       of100: ofHundred(can / people),
       ...(before && isOpen(before) ? { before: ofHundred(before.can / before.people) } : {}),
     };
   }
   return { figures, heldBack };
 }
+
+/**
+ * A desk's own figures in a region with noise. Two numbers stand behind each: those who gave an answer that counts,
+ * and all others. Both are blurred first, and whatever happens then uses the blurred ones only. So nobody can tell
+ * anything from what is left out: figures from fewer than 30 people, and those that the noise can move too far.
+ *
+ * There is no share before treatment, because it would be one more number that everybody is in. And no figure is held
+ * back for being about a few people. The noise hides them, and that limit would pick the few who look like more than
+ * they are: a rare complication would seem to be several times as frequent.
+ *
+ * :param noise: the standard deviation of both numbers, in people: the one agreed for the region's total
+ * :param drawsOf: gives the two draws for a question's id, as ownNoise makes them
+ * :return: the figures, each { people, of100, giveOrTake }
+ */
+export async function blurredFigures(catalogue, countsOf, code, noise, drawsOf) {
+  const figures = {};
+  for (const question of catalogue.questions) {
+    if (leavesOut(question, code)) continue;
+    const { can, people: all } = everybodyIn(layoutOf(catalogue, question), countsOf(question.id)), [more, moreOthers] = await drawsOf(question.id);
+    const counted = Math.max(0, can + more), people = counted + Math.max(0, all - can + moreOthers);
+    if (people < FEWEST_PEOPLE) continue;
+    const figure = { people: rounded(people), of100: ofHundred(counted / people) }, off = giveOrTake(figure, noise);
+    if (off <= MOST_OFF) figures[question.id] = { ...figure, giveOrTake: off };
+  }
+  return figures;
+}
+
+/** Everybody who answered a question here, and how many of them gave an answer that counts. */
+function everybodyIn(layout, counts) {
+  const levels = levelsOf(layout, counts);
+  return { can: total(layout.counted.map((level) => levels[level])), people: total(levels) };
+}
+
+const rounded = (people) => Math.round(people / ROUNDED_TO) * ROUNDED_TO;
 
 /** How many of the people who said how it was before treatment could already do it: { can, people }, or null if that is not known. */
 export function peopleBefore(catalogue, question, layout, counts) {
@@ -58,38 +88,6 @@ export function peopleBefore(catalogue, question, layout, counts) {
   const people = total(inBins.filter((_, i) => trait.bins[i] !== "?"));
   if (people < FEWEST_PEOPLE) return null;
   return { can: total(question.counted.map((level) => inBins[trait.bins.indexOf(level)])), people };
-}
-
-/** Makes sure that own.json holds figures, or says that there are none. */
-export function checkFigures(figures, heldBack = {}) {
-  const isShare = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
-  const isFigure = ({ of100, before }) => isShare(of100) && (before === undefined || isShare(before));
-  const isHeldBack = ({ few }, id) => (few === "counted" || few === "others") && !Object.hasOwn(figures, id);
-  const areAll = (entries, isRight) => typeof entries === "object" && entries !== null && Object.entries(entries)
-    .every(([id, entry]) => isId(id) && Number.isSafeInteger(entry?.people) && entry.people >= FEWEST_PEOPLE && isRight(entry, id));
-  if (figures === null || (areAll(figures, isFigure) && areAll(heldBack, isHeldBack))) return;
-  throw new PlainError("own.json holds something else than figures. Do not use this file. Ask for a new one.");
-}
-
-/**
- * How few and how many people can be behind a desk's own figure. `figures` holds what the desk holds back,
- * too: without that, a missing figure means that fewer than 30 people answered. It is null if the desk gives none.
- */
-export function peopleBehind(figures, questionId) {
-  if (figures === null) return { least: 0, most: Infinity };
-  if (!Object.hasOwn(figures, questionId)) return { least: 0, most: FEWEST_PEOPLE - 1 };
-  const { people } = figures[questionId], rounding = Math.floor(ROUNDED_TO / 2);
-  return { least: people - rounding, most: people + rounding };
-}
-
-/** How few and how many of these people can have given an answer that counts. */
-export function countedBehind(figures, questionId) {
-  const { least, most } = peopleBehind(figures, questionId), { of100, few } = figures?.[questionId] ?? {};
-  if (few) return few === "counted" ? { least: 0, most: FEW } : { least: least - FEW, most };
-  if (of100 === undefined) return { least: 0, most };
-  // ofHundred rounds to the nearest one, but 0 stands for all below 1, and 100 for all above 99.
-  const lowest = of100 === 100 ? .99 : Math.max(0, of100 - .5) / 100, highest = of100 === 0 ? .01 : Math.min(100, of100 + .5) / 100;
-  return { least: Math.ceil(least * lowest), most: Math.floor(most * highest) };
 }
 
 const total = (numbers) => numbers.reduce((sum, number) => sum + number, 0);

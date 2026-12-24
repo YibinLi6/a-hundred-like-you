@@ -7,11 +7,12 @@ import { after, before, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { FORMAT } from "../../kit/lib/region.js";
 import { Count, widened } from "../../shared/count/count.js";
+import { sayOwn } from "../../shared/count/say.js";
 import { Clinics, sha256 } from "../kit/clinics.mjs";
 
 let noisy, exact;
 before(() => {
-  noisy = new Clinics().publishAll({ noise: 8 });
+  noisy = new Clinics().publishAll({ noise: 8, "own-figures": true });
   exact = new Clinics().publishAll({ "own-figures": true });
 });
 after(() => { for (const clinics of [noisy, exact]) clinics?.remove(); });
@@ -101,6 +102,24 @@ test("a hospital's own figure counts only with the signature of its desk, even i
   const forged = await open(exact, "forged");
   assert.deepEqual(await forged.own("NORTH", "read"), { code: "NORTH", name: "north clinic", url: "http://eyes.test/north/", ok: false, reason: "changed" });
   assert.ok((await forged.own("SOUTH", "read")).ok);
+});
+
+test("a blurred figure is told with how far it can be off, and a missing one never as one of fewer than 30 people", async () => {
+  const { read } = noisy.json("site/north/own.json").figures, asked = { ...noisy.json("catalogue.json").questions[0], joint: "knee" };
+  const own = await (await open(noisy)).own("NORTH", "read");
+  assert.deepEqual(own.figure, read);
+  assert.ok(sayOwn(asked, own).sentence.endsWith(`. Give or take ${read.giveOrTake}. This hospital blurs its figures a little, so that nobody can be picked out.`));
+
+  // This one had fewer answers, or more noise. It can be a good many more than 30 people all the same.
+  cpSync(noisy.at("site"), noisy.at("without"), { recursive: true });
+  const { figures, ...rest } = noisy.json("site/north/own.json");
+  delete figures.read;
+  noisy.write("without/north/own.json", { ...rest, figures });
+  await noisy.resign("without", "north");
+  noisy.repack("without");
+  const missing = await (await open(noisy, "without")).own("NORTH", "read");
+  assert.deepEqual([missing.ok, missing.figure, missing.fewerThan], [true, null, 130]);
+  assert.match(sayOwn(asked, missing).aloud, /^Fewer than 130 people operated on at north clinic answered this\. That is too few to say something fair\./);
 });
 
 test("a figure that a desk holds back is missing like one about too few people, and the total has everybody", async () => {
