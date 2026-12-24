@@ -196,7 +196,7 @@ export function weeks(page) {
   const { draw: drawCards } = shelf(page, "recovery", (question, cards, fold) => {
     theirs.hidden = cards.length === 0;
     if (theirs.hidden) return;
-    const steps = cards.toSorted((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
+    const steps = [...cards].sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
     fill(list, onlyInEnglish(page, cards), el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold })), garden.beside(steps)));
   });
   return {
