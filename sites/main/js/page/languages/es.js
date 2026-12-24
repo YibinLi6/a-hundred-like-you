@@ -359,6 +359,7 @@ const sentences = {
   "Why {1} and not {2}?": "¿Por qué {1} y no {2}?", // not read yet
   "How was it for others?": "¿Cómo les fue a otras personas?", // not read yet
   "Back to people like you": "Volver a las personas como usted", // not read yet
+  "everyone": "todas las personas", // not read yet
   "Back to everyone": "Volver a todas las personas", // not read yet
   "{1}, like you": "{1}, como usted", // not read yet
   "People like you otherwise": "Personas como usted en todo lo demás", // not read yet
@@ -395,7 +396,6 @@ const sentences = {
   "70 to 79": "De 70 a 79", // not read yet
   "80 or over": "80 o más", // not read yet
   "Fewer than {1} people": "Menos de {1} personas", // not read yet
-  "At each age there are fewer than {1} such people. That is too few for a fair figure.": "En cada edad hay menos de {1} de estas personas. Son muy pocas para dar una cifra fiable.", // not read yet
   "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras están contadas a partir de los archivos de NHS England, y no por nuestras páginas sobre los hospitales.", // not read yet
   "For {1} of 100 people with {2}, the files don't tell the age.": "De {1} de cada 100 personas con {2}, los archivos no dicen la edad.", // not read yet
   "These figures can't be loaded right now. Check your connection.": "Ahora mismo no se pueden cargar estas cifras. Compruebe su conexión.", // not read yet

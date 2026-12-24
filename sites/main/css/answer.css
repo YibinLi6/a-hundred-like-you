@@ -82,6 +82,7 @@
 .info .words { padding: .95rem 0; font: inherit; }
 .info :not(.down) > .words { margin-block: -1rem; } /* in a sentence it does not push the lines apart */
 .info :not(.down) > .words::before { content: none; }
+.info :not(.down) > .words > span { position: relative; z-index: 1; } /* a finger on the words of one link never hits the one above or below it, which reaches over them */
 .info .words:has(+ .words):lang(zh) { margin-inline-end: .75em; } /* Chinese has no space between two sentences. Behind the first, so that the second begins a new line at its edge. */
 /* While the desks are added up, the answer is written already, but nobody sees it yet. So everything has
    its place, and a screen reader need not wait. */

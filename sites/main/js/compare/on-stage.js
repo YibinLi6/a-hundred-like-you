@@ -20,7 +20,7 @@ const AFTERWARDS = {
 
 /** A sentence that is another one in a language which says the hundred before the number, as Chinese does. */
 const byOrder = (numberFirst, hundredFirst) => new Sentence((language) => (typeof sayAmong({ share: 0.5 }, false).say(language)[0] === "string" ? hundredFirst : numberFirst).say(language));
-const inWords = (sentence, change) => new Sentence((language) => [change(String(new Sentence(() => sentence.say(language))))]);
+const inWords = (sentence, change = (words) => words) => new Sentence((language) => [change(String(new Sentence(() => sentence.say(language))))]);
 
 /**
  * Says how it went for a group of other people.
@@ -36,7 +36,7 @@ export function sayGroup(question, answer, step) {
   const people = inWords(group, (words) => words.split(" ")[0]), rest = inWords(group, (words) => words.slice(words.split(" ")[0].length).trim());
   const did = step.match.now ? AFTERWARDS[question.id.slice(question.joint.length + 1)] : t`${said.did}, ${said.when}`;
   const isPlain = Object.keys(step.match).every((fact) => fact === "sex");
-  const among = byOrder(t`${number} of 100 ${people}`, t`${number} of 100 ${group}`);
+  const among = byOrder(t`${number} of 100 ${people}`, t`${number} of 100 ${inWords(group)}`);
   const what = isPlain ? t`${did}.` : byOrder(t`${rest} ${did}.`, t`${did}.`);
   const sentence = beside(among, SPACE, what);
   return {

@@ -356,6 +356,7 @@ const sentences = {
   "Why {1} and not {2}?": "为什么是{1}，不是{2}？", // not read yet
   "How was it for others?": "其他人怎么样？", // not read yet
   "Back to people like you": "回到像您这样的人", // not read yet
+  "everyone": "所有人", // not read yet
   "Back to everyone": "回到所有人", // not read yet
   "{1}, like you": "和您一样：{1}", // not read yet
   "People like you otherwise": "其他方面和您一样的人", // not read yet
@@ -392,7 +393,6 @@ const sentences = {
   "70 to 79": "70至79岁", // not read yet
   "80 or over": "80岁及以上", // not read yet
   "Fewer than {1} people": "不到{1}人", // not read yet
-  "At each age there are fewer than {1} such people. That is too few for a fair figure.": "每个年龄段这样的人都不到{1}人。人数太少，得不出可靠的数字。", // not read yet
   "These four are counted from NHS England's files, not by the desks.": "这四个数字是直接从NHS England的文件里数出来的，不是由各家医院的网页算出来的。", // not read yet
   "For {1} of 100 people with {2}, the files don't tell the age.": "{2}的人，每100人中有{1}人的年龄在文件里查不到。", // not read yet
   "These figures can't be loaded right now. Check your connection.": "现在无法加载这些数字。请检查网络连接。", // not read yet

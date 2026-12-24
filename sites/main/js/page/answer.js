@@ -51,8 +51,8 @@ export function answer(page) {
   const sure = el("p");
   const regions = el("p");
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
-  const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, t`How sure is this?`);
-  const toCheck = el("a", { class: "words", href: "check/#count" }, t`Check it yourself`); // an address with the question would stay in the browser's history
+  const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, el("span", {}, t`How sure is this?`));
+  const toCheck = el("a", { class: "words", href: "check/#count" }, el("span", {}, t`Check it yourself`)); // an address with the question would stay in the browser's history
   const down = el("p", { class: "down" });
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong

@@ -68,7 +68,7 @@ export async function compared(page, { title, body, stage }) {
     }
     const all = visit.comparison.rows(question, { by, match }), isSingle = by === WHY && !match && all.length === 2;
     const nameOf = (row) => {
-      if (row.isEveryone) return t`Everyone`;
+      if (row.isEveryone) return capital(t`everyone`);
       const who = capital(groupOf(question, row));
       if (by === WHY || match) return !row.isTheirs ? who : isSingle ? t`${who}, like you` : page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
       return by === "now" ? t(question.answers[question.levels.indexOf(row.match.now)]) : capital(groupOf(question, { match: { [by]: row.match[by] } }));

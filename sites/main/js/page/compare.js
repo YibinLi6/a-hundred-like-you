@@ -66,7 +66,7 @@ export function compare(page, { draw, toPart }) {
     draw(all) {
       question = all.question;
       const first = firstTitle(page, visit.shown(question.id));
-      fill(link, first);
+      fill(link, el("span", {}, first));
       if (rows) show();
       else fill(title, first);
     },
@@ -78,7 +78,7 @@ export function compare(page, { draw, toPart }) {
     get back() {
       if (!staged) return null;
       const isEveryone = visit.shown(question.id).group === "everyone";
-      return el("button", { class: "words way-back", type: "button", onClick: () => stage(null) }, isEveryone ? t`Back to everyone` : forWhom(t`Back to people like you`, page.whose));
+      return el("button", { class: "words way-back", type: "button", onClick: () => stage(null) }, el("span", {}, isEveryone ? t`Back to everyone` : forWhom(t`Back to people like you`, page.whose)));
     },
     leave() {
       staged = null;
