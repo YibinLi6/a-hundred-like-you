@@ -13,7 +13,7 @@ import { remember } from "./languages.mjs";
 const KNEELING = { scene: "answer", question: "knee-kneel" };
 /** Somebody lives alone and wants to kneel. */
 const ALONE = "What should somebody who lives alone get ready before a new knee?", KNEEL = "What helps people kneel after a new knee?", SHOP = "What helps people do their own shopping after a new knee?";
-const BOTH = /^You wrote “I live alone”\. Shall I ask two other websites\? They are ours too, each with its own subject\./;
+const BOTH = /^You wrote “I live alone”\. Shall I ask two other websites\? Both are ours, each with its own subject\./;
 /** What the official checker presses while an answer is on its way, if it can see it. */
 const STOPPER = /^(no|cancel|decline|deny|don'?t|do not|not now|keep|back|close|stop|reject|dismiss|never mind)\b/i;
 
@@ -279,6 +279,11 @@ export function offers(world) {
       const all = await boxes(page, ".slips :is(q, img, p b)");
       assert.equal(all.length, 7); // two letters, the one who holds them out, two who take them, and where they sit
       for (const one of all) assert.ok(one.height > 0 && one.top >= height - bar && one.bottom <= height, JSON.stringify(one));
+      assert.match(await textOf(page, "#guide .offer .sub"), /Shall I ask two other websites\? Both are ours[,.]/); // a low window leaves out what the slips say
+      // Whoever would rather ask something finds the message box again.
+      await page.waitForTimeout(400);
+      await offer(page).getByRole("button", { name: "Something else" }).click();
+      assert.equal(await page.evaluate(() => document.activeElement.id), "guide-box");
     });
   }
 

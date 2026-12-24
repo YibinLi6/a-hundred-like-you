@@ -99,9 +99,10 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .offer { --tall: 8rem; display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); gap: 0 2.5rem; align-items: center; padding-block: 1rem 1.125rem; }
 .offer .sub { font: 400 clamp(1.3125rem, 1.95vw, 1.75rem)/1.3 var(--text); text-wrap: balance; }
 .offer .sub span { display: inline-block; }
+.offer .sub .spare { display: inline; }
 .offer .more { font-size: var(--t-small); }
 /* Beside the slips it has a line of its own, and that needn't be as high as those of the question. */
-@media (min-width: 62.01rem) { .offer:not(.brief) .more { display: block; line-height: 1.25; } }
+@media (min-width: 62.01rem) { .offer:not(.brief, .flat) .more { display: block; line-height: 1.25; } }
 .offer .row { align-items: center; margin-top: .625rem; }
 .offer .btn { min-width: var(--touch); } /* "No" is a single sign in Chinese */
 .offer .words { margin-inline-start: .5rem; }
@@ -122,28 +123,26 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
   .slips:has(li + li) { --tall: 10rem; --each: 4.75rem; --name: 16.5rem; }
   .slips:has(li + li) ul { gap: .5rem; }
   .slips:has(li + li) blockquote { padding: .4rem 1rem .5rem; }
-  /* A low window: the same in three quarters of the height. Whose they are stands beside the buttons. */
+  /* A low window: the same in three quarters of the height. Whose they are stands beside the question. */
   #guide { --aside: 27rem; }
-  .offer.flat { grid-template: "wrote wrote slips" auto "ask ask slips" auto "row more slips" auto / auto minmax(0, 1fr) minmax(0, calc(100% - var(--aside) - 1rem)); gap: 0 1rem; }
-  .offer.flat > :first-child, .offer.flat .sub { display: contents; }
-  .offer.flat .sub span { grid-column: 1 / 3; font: 400 1.5rem/1.2 var(--text); text-wrap: balance; }
-  .offer.flat .sub .more { grid-area: more; font-size: var(--t-small); }
-  .offer.flat .row { grid-area: row; flex-wrap: nowrap; }
-  .offer.flat .words { display: none; }
-  .offer.flat .slips { --tall: 7.75rem; grid-area: slips; }
+  .offer.flat { grid-template-columns: minmax(0, var(--aside)) minmax(0, 1fr); gap: 0 1rem; }
+  .offer.flat .sub { font-size: 1.375rem; line-height: 1.2; }
+  .offer.flat:not(:has(.sent)) .spare { display: none; }
+  .offer.flat .row { flex-wrap: nowrap; margin-top: .5rem; }
+  .offer.flat .slips { --tall: 7.75rem; }
   .offer.flat .slips blockquote { padding: .25rem 1rem; font-size: var(--t-small); line-height: 1.25; }
   .offer.flat .slips p b { line-height: 1.2; }
   .offer.flat .slips:has(li + li) { --each: 3.625rem; --name: 14.75rem; }
-  /* In another language a slip has the English words as well and is higher, so here is room for one line more. */
+  /* In another language a slip has the English words as well and is higher, so here is room for one line more, but none for a third button. */
   #guide:has(.sent) { --aside: 24rem; }
-  .offer.flat:has(.sent) { grid-template-areas: "wrote wrote slips" "ask ask slips" "more more slips" "row row slips"; }
+  .offer.flat:has(.sent) .words { display: none; }
   #guide .slips:has(.sent) { --name: 17rem; }
   .guide.handing:has(> .flat) { grid-template-columns: minmax(0, var(--aside)) minmax(0, 1fr); column-gap: 1rem; }
   .guide.handing:has(> .flat) .doing { font-size: 1.5rem; line-height: 1.2; }
   .guide.handing:has(> .flat) > .caption { padding-top: .75rem; }
   .guide.handing:has(> .flat) > form { padding-bottom: .875rem; }
 }
-/* What each knows about takes one line, and there "ours" stands beside the buttons. */
+/* What each knows about takes one line, and there "ours" stands beside the question. */
 .offer.flat .slips:has(li + li) .whose, .offer:not(.flat) .subject, .slips:not(:has(li + li)) .subject { display: none; }
 /* Less room: nobody holds the slips out, and of two each says itself where it goes. */
 @media (max-width: 78rem) {

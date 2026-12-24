@@ -15,7 +15,7 @@ export const WHOSE = {
   partner: t`somebody else's website. We don't run it and haven't checked it.`,
 };
 
-/** What ours know about, for a low window. There "They are ours too, each with its own subject." says the rest. */
+/** What ours know about, for a low window. There the question says whose they are. */
 const SUBJECT = { evidence: t`what research has found`, recovery: t`the first weeks at home` };
 
 /** A website in the middle of a sentence. The one of a hospital has its `place`. */
@@ -49,12 +49,13 @@ function reminder(quote) {
  * sentences, and `more` what is good to know before a yes: whose websites they are, and in which language they may
  * answer. Where there is only room for two short lines, `about` is what they are about, in the visitor's words or as the
  * name of a goal, and `brief` the question. to(site) has the name of a site, whose website it is, and only what it knows
- * about. On a phone a line more would take room from the people, so `isShort` leaves out why we have two.
+ * about. A low window leaves out what has the class "spare": there the slips say it.
  */
-export function offerOf(offers, { isShort = false } = {}) {
+export function offerOf(offers) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
   const sites = sitesOf(offers), isOne = sites.length === 1, areOurs = sites.every(({ kind }) => kind !== "partner");
-  const whose = areOurs && (isOne ? t`It is a website of its own, and ours too.` : isShort ? t`They are ours too.` : t`They are ours too, each with its own subject.`);
+  const spare = (words) => el("span", { class: "spare" }, words);
+  const whose = areOurs && (isOne ? spare(t`It is a website of its own, and ours too.`) : t`Both are ours${spare(t`, each with its own subject`)}.`);
   return {
     say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`].filter(Boolean),
     more: [whose, inWhichLanguage(sites)].filter(Boolean),

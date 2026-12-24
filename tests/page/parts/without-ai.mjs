@@ -41,7 +41,7 @@ export function withoutAi(world) {
       const goal = width > 1000 ? "knee-limp" : "knee-stand", { model } = world.sites;
       const page = await open(t, goal, { told: [["tablets", "I can't take ibuprofen"]], width, height });
       await openSlips(page);
-      assert.match(await textOf(page, "#guide .offer"), width > 1000 ? /^You wrote “I can't take ibuprofen”\. Shall I ask two other websites\? They are ours too, each with its own subject\./ : /^You wrote “I can't take ibuprofen”\. Shall I ask two other websites\? They are ours too\. [^,]/);
+      assert.match(await textOf(page, "#guide .offer"), /^You wrote “I can't take ibuprofen”\. Shall I ask two other websites\? Both are ours, each with its own subject\./);
       const words = await askBoth(page);
       assert.match(words.join(" | "), /^What should somebody who can't take some painkillers do before a new knee\? \| What helps people .* after a new knee\?$/);
       assert.equal(await page.locator("dialog[open]").count(), 0, "nobody asks a second time");
