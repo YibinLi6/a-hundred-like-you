@@ -9,7 +9,7 @@ import { inRoot, readJson } from "../../tools/files.mjs";
 
 const [catalogue, facts] = await Promise.all(["catalogue", "facts"].map((name) => readJson(inRoot("shared", "catalogue", `${name}.json`))));
 const NOT_COMPARED = "For this hospital we can't say what would be usual.";
-const kneeling = { people: 245, of100: 36, giveOrTake: 4 }, shopping = { people: 240, of100: 0, giveOrTake: 5 };
+const kneeling = { people: 200, of100: 36, giveOrTake: 4 }, shopping = { people: 240, of100: 0, giveOrTake: 5 };
 
 /** What stands on the page of a desk with these figures, as plain words: { joints, limits, lead }. */
 function pageOf(figures, noise) {
@@ -27,7 +27,7 @@ test("each blurred figure says how far it can be off, and why", () => {
   assert.ok(joints.includes("36 of 100 here give or take 4 Kneel down and get up again"), joints.slice(0, 600));
   assert.ok(joints.includes("Under 1 of 100 here give or take 5 "));
   assert.equal(joints.split("This hospital blurs its figures a little, so that nobody can be picked out.").length, 3, "with each of the two");
-  assert.ok(joints.includes("About 245 people in the records answered this."));
+  assert.ok(joints.includes("About 200 people in the records answered this."));
   assert.ok(limits.includes("Every number about the people from here is blurred a little, so that nobody can be picked out. Most figures are no further from the exact one than their “give or take”. A figure that can be off by more than 20 of 100 is not shown."), limits);
 });
 
@@ -39,7 +39,7 @@ test("where a blurred figure is missing, the page doesn't say that it was fewer 
 });
 
 test("exact figures stand there as before, and none of this does", () => {
-  const { joints, limits } = pageOf({ "knee-kneel": { people: 245, of100: 36, before: 2 } });
+  const { joints, limits } = pageOf({ "knee-kneel": { people: 200, of100: 36, before: 2 } });
   assert.ok(joints.includes("36 of 100 here Kneel down and get up again") && joints.includes("Fewer than 30 people in the records answered these questions."));
   assert.doesNotMatch(joints + limits, /give or take|blur/);
 });

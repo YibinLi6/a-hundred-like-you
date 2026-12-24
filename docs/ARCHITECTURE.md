@@ -221,8 +221,10 @@ data that is already public. For data that is not:
 - A desk never publishes counts of small groups, except in its hidden table. Whoever knows one of the
   people could find the rest of their answers.
 - The totals can hold small groups, too. Against that, the desks can agree on noise (`--noise`, set in
-  the roster). Every total is then off by about that many people, and no desk gives figures of its own,
-  because those would undo it. `kit/README.md` says what noise costs in accuracy.
+  the roster). Every total is then off by about that many people. A desk can still speak for itself:
+  `--own-figures` blurs its figures as much, and each says how far it can be off (`giveOrTake`). That costs
+  its own patients something, and nobody else's: noise of 7 with own figures protects like noise of 5
+  without. `kit/README.md` says what noise costs in accuracy.
 
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and

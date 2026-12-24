@@ -78,9 +78,9 @@ test("the second program that the page speaks of is there, and the kit's README 
   assert.match(read("kit/README.md"), /second_look\.py` in our repository was written\s+from it alone/);
 });
 
-test("there is a fact for each strength of noise the page offers", () => {
+test("there are two facts for each strength of noise the page offers: with and without figures of a clinic's own", () => {
   const [, amounts] = read("sites/main/kit/js/noise/noise.js").match(/AMOUNTS = \[0, ([\d, ]+)\]/);
-  for (const noise of amounts.split(", ")) assert.match(facts[`noise-${noise}-guess`]?.text ?? "", /^\d+ of 100$/, `noise ${noise}`);
+  for (const noise of amounts.split(", ")) for (const id of ["guess", "own-guess"]) assert.match(facts[`noise-${noise}-${id}`]?.text ?? "", /^\d+ of 100$/, `noise ${noise}`);
 });
 
 test("the page asks other sites for what the question needs, and for nothing else about a person", () => {

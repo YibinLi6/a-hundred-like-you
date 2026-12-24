@@ -410,9 +410,11 @@ test("the calculator shows what noise costs", { skip }, async (t) => {
   await page.getByRole("button", { name: "None" }).click();
   const without = await width();
   assert.equal(await text(page, "worth"), "The answer is as sharp as it can be.");
+  assert.match(await text(page, "own"), /all have to agree\.$/);
   await page.getByRole("button", { name: "20", exact: true }).click();
   assert.ok(await width() > without);
   assert.match(await text(page, "hides"), /off by about 20 people/);
+  assert.match(await text(page, "own"), /each clinic decides alone\. But for its patients the guess is then right \d+ of 100 times\.$/);
 });
 
 test("a real call goes to a hospital's desk on another site, and both messages are shown word for word", { skip }, async (t) => {

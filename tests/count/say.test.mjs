@@ -346,8 +346,8 @@ test("one hospital's own figure, in words", () => {
   const own = { name: "The Royal Orthopaedic Hospital NHS Foundation Trust", ok: true, figure: { people: 1440, of100: 36, before: 2 } };
   assert.equal(sayOwn(question("knee-kneel"), own).aloud, "About six months after a new knee, 36 of 100 people operated on at the Royal Orthopaedic Hospital NHS Foundation Trust "
     + "could kneel down and get up again with little or no difficulty. Before the operation it was 2 of 100. About 1,440 people answered there.");
-  assert.equal(sayOwn(question("knee-kneel"), { ...own, figure: { people: 245, of100: 36, giveOrTake: 4 } }).aloud, "About six months after a new knee, 36 of 100 people operated on at the Royal Orthopaedic Hospital NHS Foundation Trust "
-    + "could kneel down and get up again with little or no difficulty. Give or take 4. This hospital blurs its figures a little, so that nobody can be picked out. About 245 people answered there.");
+  assert.equal(sayOwn(question("knee-kneel"), { ...own, figure: { people: 200, of100: 36, giveOrTake: 4 } }).aloud, "About six months after a new knee, 36 of 100 people operated on at the Royal Orthopaedic Hospital NHS Foundation Trust "
+    + "could kneel down and get up again with little or no difficulty. Give or take 4. This hospital blurs its figures a little, so that nobody can be picked out. About 200 people answered there.");
   const worry = sayOwn(question("knee-wound"), { ...own, figure: { people: 100, of100: 0 } });
   assert.equal(worry.number, "Fewer than 1");
   assert.equal(worry.before, "");
