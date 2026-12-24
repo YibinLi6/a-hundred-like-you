@@ -79,18 +79,19 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
   const large = PAGES["a large hospital's desk"], address = `${sites.addresses[large[0]]}${large[1]}`;
   await visit("another site", WIDE, async (page) => {
     const { report } = await askHospital(page, large, "kneeling");
-    assert.match(report, /^This desk can show how many people operated on here could kneel down and get up again with little or no difficulty \[RVR:knee-kneel\]\. It sends no number, because that must not stand without what is usual and what chance can do\. All of it is on the desk's page: \[[^\]]+, A Hundred Like You\]\(/);
+    assert.match(report, /^People who had a first new knee at Epsom and St Helier University Hospitals NHS Trust were asked how they were, about six months later\. .*The hospital does not run the page, and it says nothing about how good the care is\. How many of them could kneel down and get up again with little or no difficulty, and what is usual elsewhere: \[A Hundred Like You\]\(/);
+    assert.doesNotMatch(report, /\bhere\b|this desk|\[RVR:/i, "whoever reads this has never seen the desk");
     assert.ok(report.endsWith(`(${address}#knee-kneel).`), report);
     assert.doesNotMatch(report, /\d+ (of|out of) 100/);
     const overall = await askHospital(page, large, "How did it go for people here?");
-    assert.match(overall.report, /\[RVR:knee-better\]\..*\[RVR:knee-result\]\. It sends no number, .* It says nothing about how good the care is\.$/);
+    assert.match(overall.report, /it says nothing about how good the care is\. How many of them said their knee problems were much better than before, .*#knee-better\)\.$/);
     const { report: singing } = await askHospital(page, large, "singing in a choir");
-    assert.match(singing, /^This desk is not the hospital\. .* Others know more: \[The recovery desk\]\(/);
+    assert.match(singing, /^A Hundred Like You is not the hospital\. .* Others know more: \[The recovery desk\]\(/);
     assert.ok(singing.endsWith(`[A Hundred Like You](${sites.addresses.main}/#hospital=rvr).`), singing);
     const leftOut = await askHospital(page, ["desks-yorkshire", "/rcb/"], "the knee giving way");
-    assert.match(leftOut.report, /are not used, because something seems to have gone wrong when they were recorded \[RCB:knee-giveway\]\. This is about the records\. It says nothing about care\. What people across England said is on the desk's page: /);
+    assert.match(leftOut.report, /are not used, because something seems to have gone wrong when they were recorded\. That says nothing about care\. .* It shows what people across England said: /);
     const tooFew = await askHospital(page, PAGES["a desk with fewer than 30 people"], "kneeling");
-    assert.match(tooFew.report, /^The records hold too few answers to "Kneel down and get up again" from here to say something fair \[NT445:knee-kneel\]\. What people across England said is on the desk's page: /);
+    assert.match(tooFew.report, / Too few of them answered this to say something fair\. .* It shows what people across England said: /);
   });
   await visit("our main page", WIDE, async (page) => {
     const { report } = await askHospital(page, large, "kneeling");
@@ -100,13 +101,17 @@ test("a hospital's desk sends no figure, and tells other sites why and where it 
 
 // "Feel much better overall: 81 of 100" would be such an answer. Our page promises to give none.
 test("asked whether the hospital is any good, no desk answers with a figure", FROM_RECORDS, async () => {
-  const large = PAGES["a large hospital's desk"], cannotSay = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";
-  for (const asking of ["another site", "our main page"]) await visit(asking, WIDE, async (page) => {
+  const large = PAGES["a large hospital's desk"];
+  const CANNOT_SAY = {
+    "our main page": "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.",
+    "another site": "How good a hospital is can't be told from what people said about their new hip or knee. A difference can also come from who is operated on at Epsom and St Helier University Hospitals NHS Trust, and from who answered.",
+  };
+  for (const [asking, cannotSay] of Object.entries(CANNOT_SAY)) await visit(asking, WIDE, async (page) => {
     for (const about of ["Is this hospital any good?", "Are its surgeons better than others?"]) {
       const { report } = await askHospital(page, large, about);
       assert.ok(report.startsWith(cannotSay) && !report.includes("[RVR:"), report);
     }
-    assert.match((await askHospital(page, large, "How good were the results for people at this hospital?")).report, /\[RVR:knee-better\]/);
+    assert.match((await askHospital(page, large, "How good were the results for people at this hospital?")).report, /\[RVR:knee-better\]|#knee-better\)\.$/);
   });
   const hear = (page, words) => page.locator(".caption", { hasText: words }).waitFor();
   await visit("a large hospital's desk", WIDE, async (page) => {

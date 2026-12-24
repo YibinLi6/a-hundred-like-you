@@ -70,6 +70,23 @@ export function first(world) {
     }
   });
 
+  test("with the wide spacing that some readers need the whole title is in the window", async (t) => {
+    const page = await openPage(t, world.sites);
+    await page.evaluate(() => {
+      const spacing = new CSSStyleSheet(); // as WCAG 1.4.12 has it
+      spacing.replaceSync("* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }");
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, spacing];
+    });
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(() => {
+        const words = document.createRange();
+        words.selectNodeContents(document.getElementById("arrive-title"));
+        return [...words.getClientRects()].every(({ right }) => right <= innerWidth);
+      });
+    }
+  });
+
   test("the crowd takes its places once all styles are there, however late they come", async (t) => {
     const page = await openPage(t, world.sites, { before: async (page) => {
       await page.route("**/css/how.css", async (route) => { await new Promise((later) => setTimeout(later, 1200)); await route.continue(); });
@@ -510,6 +527,32 @@ export function first(world) {
     assert.equal(await titleOf(page), FIRST);
     assert.equal(await page.locator("#trouble").isVisible(), false);
     await page.getByRole("button", { name: "Go on where you were" }).waitFor();
+  });
+
+  test("a scene that can't be drawn leads to the first screen too, and never leaves an empty page", async (t) => {
+    const kept = { ...visitWith(["knee-kneel"]), rounds: [[{ name: "disability" }]] }; // an older version may have kept it another way
+    const page = await openPage(t, world.sites, { kept, place: { scene: "about", round: 0, ask: 0 }, expected: /TypeError/ });
+    assert.equal(await titleOf(page), FIRST);
+    await page.getByRole("button", { name: "Go on where you were" }).click();
+    await scene(page, "heard");
+    assert.match(await textOf(page, "#heard"), /Kneel down and get up again/);
+  });
+
+  test("what went wrong is said in every scene, and the guide's bar doesn't hide it", async (t) => {
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" }, expected: /broken on purpose/,
+      before: (page) => page.addInitScript(() => {
+        const real = HTMLFormElement.prototype.addEventListener;
+        HTMLFormElement.prototype.addEventListener = function (...all) {
+          if (this.id === "ask") throw new Error("broken on purpose"); // the last thing that the page does before it is whole
+          real.apply(this, all);
+        };
+      }),
+    });
+    await scene(page, "answer");
+    await page.getByText("The page could not load all of its parts. Please check your connection.").waitFor();
+    await page.getByRole("link", { name: "Load it again" }).click({ trial: true });
+    await page.locator("#guide-box").click({ trial: true });
   });
 
   /** The page as soon as its first look stands, whatever comes after it. */

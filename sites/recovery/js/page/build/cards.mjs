@@ -43,7 +43,7 @@ export function cardPart(card, picture) {
 const link = ({ source, url }) => html`<a href="${url}">${source}</a>`;
 
 function sources({ source, url, also = [] }) {
-  return html`${link({ source, url })}${also.length > 0 && html`<details><summary>${also.length} more</summary><ul>${also.map((one) => html`<li>${link(one)}</li>`)}</ul></details>`}`;
+  return html`${link({ source, url })}${also.length > 0 && html`<details><summary>${also.length} more<span class="ears"> sources</span></summary><ul>${also.map((one) => html`<li>${link(one)}</li>`)}</ul></details>`}`;
 }
 
 /**

@@ -7,6 +7,7 @@ import { ScriptedModel } from "../../vendor/conformance/scripted_model.mjs";
 import { catalogue, DESKS, load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { findsGoals, knownAnswer, toolNeeded, toolsFor } = await load("sites/main/js/route.js");
+const { joined } = await load("shared/agents/caption.js");
 const { hospitalHint, hospitalMeant, requestForHospital } = await load("sites/main/js/hospital-desk.js");
 const { hospitalsIn, nameWords, placeIn, shortName } = await load("shared/agents/hospital-names.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
@@ -155,6 +156,39 @@ test("'What does that mean?' is about what the guide just named", async () => {
   assert.match(route(visit, "What does that mean?", { named: ["everyone:hip-socks"] }).known, /^\[everyone:hip-socks\] of 100 people /);
   const card = route(visit, "What does the first one mean?", { named: ["E11"] });
   assert.deepEqual([card.known, card.tools, card.needed], [null, ["website_look"], { tool: "website_look", input: { card: "E11" } }]);
+});
+
+test("whoever asks how it went for everyone hears that figure, and not only the one for people like them", async () => {
+  const visit = await standing({ words: "I want to kneel again with my new knee", question: "knee-kneel", cards: [] }), question = visit.questions.get("knee-kneel");
+  for (const words of ["How did everyone get on with kneeling?", "And how did all of them get on with kneeling?", "¿Cómo les fue a todos con arrodillarse?"]) {
+    const { known } = route(visit, words), say = sentencesIn(visit.finder.language);
+    assert.equal(known, joined([say.comparisonOf(question), say.notAForecast]), words);
+  }
+});
+
+test("whoever asks how many were worse hears that number first, and then how many were better", async () => {
+  for (const [joint, ids] of [["knee", ["knee-better"]], ["hip", ["hip-better"]], [null, ["knee-better", "hip-better"]]]) {
+    const { visit, count } = await openVisit();
+    if (joint) visit.setJoint(joint);
+    await visit.countEveryone(ids); // as the guide does, see prepare() in agents.js
+    const { known } = route(visit, "How many people were worse after it?"), numbers = visit.numbers();
+    for (const id of ids) {
+      const [little, worse] = count.answer(id).everyone.others;
+      assert.match(known, new RegExp(`\\[everyone:${id}:rest\\] of 100 people said .+ the same as before or worse, .+, \\[everyone:${id}:partly\\] more said a little better, and \\[everyone:${id}\\] said much better\\.`));
+      assert.deepEqual([numbers[`everyone:${id}:partly`], numbers[`everyone:${id}:rest`]], [String(little.of100), String(worse.of100)], id);
+    }
+    assert.ok(!route(visit, "Does it work?").known.includes("worse"), "that has an answer of its own");
+  }
+});
+
+test("before their own answers the page calls nobody like them", async () => {
+  const { visit } = await openVisit();
+  visit.add("knee-kneel", { by: "visitor" });
+  await visit.answer("knee-kneel", { group: "everyone" });
+  visit.go("answer", "knee-kneel");
+  for (const words of ["Is that a lot?", "How did everyone get on with kneeling?", "What does that mean?"]) {
+    assert.equal(route(visit, words).known, joined([english.figureOf(visit.questions.get("knee-kneel"), "everyone"), english.notAForecast]), words);
+  }
 });
 
 test("a hospital's figure that is on the page is not asked for again, and its name stays private", async () => {

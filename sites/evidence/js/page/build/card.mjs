@@ -56,7 +56,7 @@ function peoplePart({ strength, people, treated, goals }, { each, figures }) {
   const { poses, who } = AT_IT[goals[0].replace(/^(knee|hip)-/, "")] ?? HAND_UP;
   const all = onOneLine(`${grouped(people)} people`);
   const here = each === 1 ? html`${all}<span class="here">, all of them here</span>.` : html`${all}. <span class="here">Each figure stands for ${grouped(each)}.</span>`;
-  const groups = treated && `The ${grouped(treated)} ${who} were picked by chance to get what was tested. ${onOneLine(`The other ${grouped(people - treated)} were not.`)}`;
+  const groups = treated && html`The ${grouped(treated)} ${who} were picked by chance to get what was tested. <span class="whole">The other ${grouped(people - treated)} were not.</span>`;
   return html`<figure>
     ${words(here, groups)}
     <div class="people" aria-hidden="true" data-figures="${figures}"${treated && html` data-treated="${Math.round(treated / each)}" data-poses="${poses}"`}></div>

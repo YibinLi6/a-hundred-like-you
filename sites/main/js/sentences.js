@@ -139,6 +139,12 @@ export function sentencesIn(code) {
      */
     worksFor: (questions, leftOut) => joined([...questions.map((question) => about(question, (say, could, when) => say.everyone(`[everyone:${question.id}]`, could, when))), missing(leftOut), own.notAForecast]),
 
+    /** The same the other way round, for somebody who asks how many were worse. The guide's bar shows two lines, so those come first. */
+    worseAfter: (questions, leftOut) => joined([...questions.map((question) => {
+      const [worse, much] = own.worseFirst(question.joint), [little] = own.others(question), ref = `everyone:${question.id}`;
+      return inOne([own.everyone(`[${ref}:rest]`, worse, own.when(question)).replace(/[.。]$/, ""), little.replace("{n}", `[${ref}:partly]`), much.replace("{n}", `[${ref}]`)]);
+    }), missing(leftOut)]),
+
     /** What can go wrong, and how often. While nobody has said which joint it is, for both. `leftOut` as above. */
     risks: (joint, leftOut) => {
       const of = (one) => Object.fromEntries(WORRIES.map((worry) => [worry, `[everyone:${one}-${worry}]`]));
@@ -167,6 +173,9 @@ export function sentencesIn(code) {
       if (usual.maybeTheForm) return joined([first, capital(say.form(isUsual))]);
       return joined([first, { inside: say.within, outside: say.outside, far: say.far }[usual.where](isUsual, low, high)]);
     }),
+
+    /** That nobody with this joint was asked these questions. Only people with the other one were. */
+    notWith: (joint, questions) => own.notWith(joint, listed(questions.map(({ id }) => own.onlyThere[id.replace(/^\w+?-/, "")]), own.or)),
 
     /** The nearest question to something nobody was asked about. */
     closestTo: (question) => about(question, (say, could) => say.closest(question, could)),

@@ -25,9 +25,10 @@ export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
  * :param strangers: other sites that the test answers for
  * :param before: called with the window before the page opens
  * :param whole: whether to wait for everything behind the first look, otherwise for nothing at all
+ * :param restored: whether to wait for the cards and the hospital of `kept`, too. Their desks send them later
  */
 export async function openPage(t, sites, {
-  path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, ...options
+  path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, restored = true, ...options
 } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", locale: "en-GB", ...options });
   const page = await context.newPage(), state = watch(page);
@@ -57,11 +58,20 @@ export async function openPage(t, sites, {
   page.setDefaultTimeout(12_000);
   await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });
   if (whole) await ready(page);
+  const { cards = [], hospital = null } = kept?.visit ?? {};
+  if (whole && restored && (cards.length || hospital)) await page.waitForLoadState("networkidle");
   return page;
 }
 
 /** Waits until everything behind the first look is there. */
 export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0);
+
+/** For `before`: a page that no AI was ever set up for, neither the visitor's nor our own allowance. */
+export const withoutAi = (page) => page.route("**/agent-manifest.json", async (route) => {
+  const response = await route.fetch(), { llm_router: ours, ...json } = await response.json();
+  assert.ok(ours, "there was none to take away");
+  await route.fulfill({ response, json });
+});
 
 /** The heading of the scene that is open. */
 export const titleOf = (page) => page.locator("main > section:not([hidden]) h1:not(.sheet .trial h1)").first().innerText().then(words);

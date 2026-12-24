@@ -73,7 +73,7 @@ export const sayPeople = ({ people }) => (people === 1 ? t`1 person` : t`${peopl
  *             What the visitor said about themselves is { trait: "sex", text: "women" } in it, so that
  *             a page can let them change it there
  *   unused    which of the visitor's answers are left out because too few people gave the same
- *   range     how sure the figure is
+ *   range     how sure the figure is: where it would most likely be in another year
  *   everyone  the figure for everyone, to compare
  *   close     "Much the same as for everyone: 30 of 100.", when it is that close and the group is large
  *             enough to tell. Without it, people wonder what "like you" is for
@@ -98,7 +98,7 @@ export function sayAnswer(question, answer) {
   const note = question.note ? t(question.note) : "";
   const from = sayFrom(question, answer, step);
   const unused = sayUnused(question, answer, step);
-  const range = t`With many more people the figure would most likely land between ${Math.floor(step.low * 100)} and ${Math.ceil(step.high * 100)}.`;
+  const range = t`Counted in another year, the figure would most likely be between ${Math.floor(step.low * 100)} and ${Math.ceil(step.high * 100)}.`;
   const everyone = t`Everyone: ${sayFigure(answer.everyone)}.`;
   const close = likeYou && isClose(step, answer.everyone) ? t`Much the same as for everyone: ${sayFigure(answer.everyone)}.` : "";
   const compare = likeYou ? close || t`Of everyone who had ${newJoint}, it was ${sayFigure(answer.everyone)}.` : "";
@@ -180,9 +180,9 @@ function sayStill({ counted, can }, { match, share }) {
   return { already, still: together(already, afterwards) };
 }
 
-/** Whether two figures say the same. In a small group chance alone moves the figure by more, so there nobody can tell. */
+/** Whether two figures say the same. In a small group the range is so wide that nobody can tell. */
 function isClose({ share, low, high }, everyone) {
-  const canTell = share - low <= 0.1 && high - share <= 0.1;
+  const canTell = high - low <= 0.1;
   return canTell && Math.abs(ofHundred(share) - ofHundred(everyone.share)) <= 2;
 }
 
@@ -298,7 +298,7 @@ const sayNumber = (share) => inFull(ofHundred(share));
 /** Shares under 1 or over 99 of 100 are said as such, never as "0" or "100". */
 const inFull = (of100) => (of100 === 0 ? t`fewer than 1` : of100 === 100 ? t`more than 99` : of100);
 /** The same for a number that a page can make stand out. */
-const inFigures = (of100) => ({ of100, text: inFull(of100) });
+export const inFigures = (of100) => ({ of100, text: inFull(of100) });
 
 /** "nine", in the middle of a sentence. */
 export const inWords = (number) => IN_WORDS[number] ?? t`${number}`;

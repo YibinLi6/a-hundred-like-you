@@ -14,6 +14,10 @@ export function arrive() {
   const box = form.elements.say;
   const help = document.getElementById("say-help"), withAi = t(help.textContent);
 
+  // Each line of the title fits, once its letters are there. From then on it may break, for whoever needs more space between them.
+  const title = section.querySelector("h1");
+  document.fonts.load(getComputedStyle(title).font, title.textContent).catch(() => {}).then(() => { title.style.whiteSpace = "normal"; });
+
   // The box grows with the words. Only what comes below it moves down, by --more (arrive.css), and the button
   // that sends the words stays in the window. Where somebody has scrolled away from it, the page stays.
   const send = form.querySelector("[type=submit]");
@@ -27,6 +31,13 @@ export function arrive() {
   }
   if (!CSS.supports("field-sizing", "content")) box.addEventListener("input", () => fitToText(box));
   box.addEventListener("input", makeRoom);
+  // The browser cuts off what is too much and says nothing. It cuts no emoji in two, so it can stop a few letters earlier.
+  const long = document.getElementById("say-long");
+  box.addEventListener("input", () => {
+    const wasHidden = long.hidden;
+    long.hidden = box.value.length < box.maxLength - 10;
+    if (wasHidden && !long.hidden) send.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
   onResize(box, makeRoom); // its letters may come late
   addEventListener("resize", makeRoom); // in another window the empty box has another height
   /** Other words stand in the box, and nobody has typed them. */

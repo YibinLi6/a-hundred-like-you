@@ -9,7 +9,8 @@
 
 Python 3.10 or later, and one package: pip install cryptography
 
-A CSV file has to be in UTF-8, use the words of the catalogue, and have no line with sums.
+A CSV file has to be in UTF-8, have one row for each patient, use the words of the catalogue, and have no line
+with sums.
 
 ../PROTOCOL.md describes every file, byte by byte. This program was written from our documents and from the
 files that the JavaScript in ../lib writes. Its writer opened that code only when this one had added up whole
@@ -45,6 +46,7 @@ FORMAT = "outcome-desk/1"
 ROUND = 65_536  # every sum starts again at 0 here
 MOST_PEOPLE = 49_151  # a sum above this stands for less than nobody
 CODE = re.compile("(?!bundles$)[a-z0-9][a-z0-9-]{0,39}", re.ASCII | re.IGNORECASE)  # it becomes a folder's name
+ID = "[a-z0-9][a-z0-9-]{0,59}"  # of a region or a question, and the label of an edition
 
 
 class Stop(Exception):
@@ -118,6 +120,16 @@ def to_bytes(text):
     return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
 
 
+def one_line(text):
+    """What somebody typed, with one space at a time and none at the ends."""
+    return " ".join(text.split())
+
+
+def is_name(text):
+    """Whether a name is just what it looks like. A sign such as 😀 counts as two here, as it does in JavaScript."""
+    return text.isprintable() and text == one_line(text) and 0 < len(text.encode("utf-16-le")) <= 200
+
+
 def shown(text):
     """A text from somebody else's file, without the signs that could wipe lines off the screen."""
     return "".join(sign if sign.isprintable() else " " for sign in str(text))
@@ -166,6 +178,11 @@ def list_hash(region):
     return sha256(compact({**agreed, "desks": desks}))
 
 
+def fingerprint(desk):
+    """Stands for both keys of a desk. People can compare it, and `node desk.mjs` shows the same one."""
+    return " ".join(re.findall("....", sha256(f"{desk['agree']}.{desk['sign']}".encode())[:20]))
+
+
 def is_left_out(question, code):
     return code.startswith(tuple(question.get("leaveOut") or ()))
 
@@ -183,7 +200,9 @@ def check_list(region, catalogue):
     need(region["format"] == FORMAT, f"The list of desks is not in the format {FORMAT}.")
     need(len(codes) >= 3, "A region needs at least 3 desks. With two, each could work out the other's table.")
     need(all(map(CODE.fullmatch, codes)), "A code in the list of desks is not one: letters, digits and hyphens.")
-    need(all(name.isprintable() and len(name) <= 100 for name in names),
+    need(re.fullmatch(ID, region["id"]) and re.fullmatch(ID + "[.][0-9a-f]{32}", region["epoch"]),
+         "The id or the edition of the region is not written the way that desk.mjs writes it.")
+    need(all(map(is_name, [region["name"], *names])),
          "A name in the list of desks is too long, or has signs in it that nobody can see.")
     for marks in codes, names, [desk[key] for desk in desks for key in ("agree", "sign")]:
         alike = {unicodedata.normalize("NFKC", mark).lower() for mark in marks}
@@ -192,7 +211,7 @@ def check_list(region, catalogue):
     need(sha256(compact(catalogue)) == region["catalogue"], "The list of desks was made for other questions.")
     for question in catalogue["questions"]:
         name, traits = question["id"], [catalogue["traits"][trait] for trait in question["traits"]]
-        need(re.fullmatch("[a-z0-9][a-z0-9-]*", name), "The id of a question is not one.")
+        need(re.fullmatch(ID, name), "The id of a question is not one.")
         size = len(question["levels"]) * math.prod(len(trait["bins"]) for trait in traits)
         need(size <= 20_000, f"The table for {name} has more than 20,000 cells.")
         # Two totals of the same answers, one of them without a desk: what lies between them is that desk's table.
@@ -204,16 +223,19 @@ def check_list(region, catalogue):
 
 # Counting
 
+HELP = 'README.md says under "A desk in Python" how to get a file that fits.'
+
+
 class Row(dict):
     def __missing__(self, column):
-        raise Stop(f'The file with the answers has no column "{column}".')
+        raise Stop(f'The file with the answers has no column "{column}".\n{HELP}')
 
 
 def read_csv(name, content):
     try:
         text = content.decode("utf-8-sig")
     except UnicodeDecodeError:
-        raise Stop(f'{name} is not in UTF-8. In Excel, choose "CSV UTF-8" when you save it.') from None
+        raise Stop(f'{name} is not in UTF-8. In Excel, choose "CSV UTF-8" when you save it.\n{HELP}') from None
     need(text.strip(), f"{name} is empty.")
 
     def fit(separator):
@@ -226,7 +248,8 @@ def read_csv(name, content):
     columns, *lines = (line for line in lines if line)
     columns = [column.strip() for column in columns]
     need(len(set(columns)) == len(columns), f"{name} has two columns with the same name.")
-    need(all(len(line) == len(columns) for line in lines), f"A line of {name} is longer or shorter than the first.")
+    need(all(len(line) == len(columns) for line in lines),
+         f"A line of {name} is longer or shorter than the first.\n{HELP}")
     return [Row(zip(columns, line)) for line in lines]
 
 
@@ -234,6 +257,8 @@ def read_answers(files, catalogue, code):
     """The rows that count, by joint. A file is given as file.csv, or as knee=file.csv if the questions say so."""
     rows = {question.get("joint"): [] for question in catalogue["questions"]}
     rule, seen = catalogue.get("rows", {}), []
+    need(None not in rows or len(rows) == 1,
+         "Some questions have a joint, and some have none. Those without one would count nobody.")
     for file in files:
         joint, _, name = (None, None, file) if None in rows else file.partition("=")
         need(joint in rows, f"Say what is in {file}, such as --answers {next(iter(rows))}={file}")
@@ -241,8 +266,8 @@ def read_answers(files, catalogue, code):
         need((joint, content) not in seen, f"{name} is there twice. Everybody in it would count twice.")
         seen.append((joint, content))
         for row in read_csv(name, content):
-            need(row.get(rule.get("deskColumn"), code) == code, f"{name} has rows of another desk than {code}.")
             if "column" not in rule or row[rule["column"]] in rule["keep"]:
+                need(row.get(rule.get("deskColumn"), code) == code, f"{name} has rows of another desk than {code}.")
                 rows[joint].append(row)
     return rows
 
@@ -291,12 +316,14 @@ def show_counts(rows, catalogue, code):
     strange = {}
     print(f"{'':28}people   before    after")
     for question in catalogue["questions"]:
+        if is_left_out(question, code):
+            print(f"  {question['id']:24}   the catalogue leaves this desk out")
+            continue
         some = rows[question.get("joint")]
         answered = [row for row in some if row[question["after"]] in question["levels"]]
         before, after = (of_100(sum(row[column] in question["counted"] for row in answered), len(answered))
                          if column else "" for column in (question.get("before"), question["after"]))
-        note = "   the catalogue leaves this desk out" if is_left_out(question, code) else ""
-        print(f"  {question['id']:24}{len(answered):8}{before:>9}{after:>9}{note}")
+        print(f"  {question['id']:24}{len(answered):8}{before:>9}{after:>9}")
         strange.update(strange_answers(some, question, catalogue))
     for column, (example, how_many, given) in strange.items():
         print(f'\n  "{column}": {how_many} of {given} answers are not in the catalogue, such as "{shown(example)}".')
@@ -343,16 +370,18 @@ def noise(how_many, question, region, seed):
 # What a desk does
 
 def keys(code, name, out):
-    private, public = Path(out, "desk.private.json"), Path(out, "desk.public.json")
+    name, private, public = one_line(name), Path(out, "desk.private.json"), Path(out, "desk.public.json")
     need(CODE.fullmatch(code), "A code is up to 40 letters, digits and hyphens. It can't be bundles.")
+    need(is_name(name), "A name has between 1 and 100 signs, and people can see all of them.")
     need(not private.exists(), f"{private} is there already. Every edition gets new keys in a new folder.")
     agree, signing = make_key(), make_key()
     warning = "Never share this file. Whoever has it can uncover the tables of this desk."
     write(private, {"format": FORMAT, "keep": warning, "code": code, "name": name, "agree": agree, "sign": signing,
                     "noise": to_text(os.urandom(32)), "published": {}}, mode=0o600)
-    write(public, {"format": FORMAT, "code": code, "name": name, "agree": agree["public"], "sign": signing["public"]})
+    shared = {"format": FORMAT, "code": code, "name": name, "agree": agree["public"], "sign": signing["public"]}
+    write(public, shared)
     print(f"Made the keys of {name} ({code}).\n\n  {private}   never leaves this desk"
-          f"\n  {public}    goes to whoever makes the region's list")
+          f"\n  {public}    goes to whoever makes the region's list\n\nFingerprint: {fingerprint(shared)}")
 
 
 def check_desk(mine, region, private, site):
@@ -368,7 +397,9 @@ def check_desk(mine, region, private, site):
         editions.add(read_json(last)["epoch"])
     need(len(editions) == 1, f"{code} has published another edition before. If the same people are counted in both,\n"
          "anybody can take one total away from the other. What changed is left, such as one hospital's table or\n"
-         "one patient's answers. For other people, use a list with an id of its own, new keys and a new folder.")
+         "one patient's answers. It is safe for other people, if the list has an id of its own. It is safe, too, if\n"
+         "the old edition was given up because a desk never published, and that desk told you so itself. Both\n"
+         "times, use new keys and a new folder.")
     return me
 
 
@@ -376,11 +407,14 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
     mine, region, catalogue = map(read_json, (private, roster, catalogue))
     check_list(region, catalogue)
     me, code = check_desk(mine, region, private, site), mine["code"]
+    statement = one_line(statement or f"{me['name']} counted its own answers and published this desk.")
+    need(statement.isprintable(), "The statement has signs in it that nobody can see.")
     print(f"{shown(me['name'])} ({code}), edition {shown(region['epoch'])}\n")
     rows, tables = read_answers(answers, catalogue, code), {}
     need(show_counts(rows, catalogue, code) or accept_unknown,
          "Too many answers are not in the catalogue. They would count as none. Every letter has to be the same,\n"
-         "also capitals and spaces. If everything is as it should be, run this again with --accept-unknown")
+         f"also capitals and spaces. {HELP}\n"
+         "If everything is as it should be, run this again with --accept-unknown")
     room = MOST_PEOPLE - 10 * region["noise"]
     share = room // len(region["desks"])
     for question in catalogue["questions"]:
@@ -388,28 +422,32 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
         tables[name] = count(counted, question, catalogue)
         need(max(tables[name]) <= share or accept_large,
              f"{max(tables[name]):,} people here are alike in everything that {name} compares. This desk's share of\n"
-             f"the total is {share:,.0f}. A total that is too large starts again at 0, and nobody would notice. Use one\n"
-             "more trait, or count a shorter time. Or ask the others. If all desks together have at most\n"
+             f"the total is {share:,.0f}. A total that is too large starts again at 0, and nobody would notice.\n"
+             "Use one more trait, or count a shorter time. Or ask the others. If all desks together have at most\n"
              f"{room:,.0f} people, run this again with --accept-large")
 
-    number = list_hash(region)[:40]
+    # Two tables behind the same random numbers show what changed. So the key file notes what was published.
+    number, published = list_hash(region)[:40], {region["epoch"]: sha256(compact(tables))}
+    need(not list_number or "".join(list_number.lower().split()) == number,
+         "This list has another number. Don't publish with it.")
+    need(mine["published"] in ({}, published), "This key file has published before, with other answers or with the "
+         "program in JavaScript.\nEvery edition needs new keys.")
+    need(list_number or not mine["published"], "You have published just these answers already, with this list.\n"
+         f'If you need the files once more, run this again with --list "{number}"')
     if not list_number:
         print(f"\n{shown(region['name'])}: {len(region['desks'])} desks, noise of {region['noise']}\n")
+        width = max(len(desk["code"]) for desk in region["desks"])
         for desk in region["desks"]:
-            print(f"  {desk['code']:8} {shown(desk['name'])}")
+            print(f"  {desk['code']:{width}}  {fingerprint(desk)}  {shown(desk['name'])}")
         print("\nList number:", *re.findall("....", number))
         print("\nNothing is written yet. Only you see the counts above. Do they look right? Once they are hidden,\n"
-              "nobody can notice a mistake. This program doesn't notice when best and worst are swapped.\n\n"
+              "nobody can notice a mistake. This program doesn't notice when best and worst are swapped, or when a\n"
+              "patient has two rows.\n\n"
               "Did you ever publish the answers of these same people before? Then stop here.\n\n"
               "Make sure that every name in the list is a real clinic, and compare the number with each of them\n"
               "yourself. If all have the same one, run this again with --list and the number.")
         return 1
-    need("".join(list_number.lower().split()) == number, "This list has another number. Don't publish with it.")
 
-    # Two tables behind the same random numbers show what changed. So the key file remembers what was published.
-    published = {region["epoch"]: sha256(compact(tables))}
-    need(mine["published"] in ({}, published), "This key file has published before, with other answers or with the "
-         "program in JavaScript.\nEvery edition needs new keys.")
     write(Path(private), {**mine, "published": published}, mode=0o600)
     folder = Path(site, code.lower())
     write_desk(folder, me, mine, region, tables, statement)
@@ -428,10 +466,9 @@ def write_desk(folder, me, mine, region, tables, statement):
         hashes[name] = write(folder / "tables" / f"{name}.bin", hide(blurred, name, region, code, secrets))
     own = write(folder / "own.json", {"format": FORMAT, "code": code, "epoch": region["epoch"], "figures": None})
     says = {"format": FORMAT, "code": code, "name": me["name"],
-            "statement": statement or f"{me['name']} counted its own answers and published this desk.",
-            "region": region["id"], "epoch": region["epoch"], "catalogue": region["catalogue"],
-            "roster": list_hash(region), "noise": region["noise"], "agree": me["agree"], "sign": me["sign"],
-            "own": own, "tables": hashes}
+            "statement": statement, "region": region["id"], "epoch": region["epoch"],
+            "catalogue": region["catalogue"], "roster": list_hash(region), "noise": region["noise"],
+            "agree": me["agree"], "sign": me["sign"], "own": own, "tables": hashes}
     write(folder / "desk.json", {**says, "signature": sign(private_key(mine["sign"]), says)})
 
 
@@ -481,7 +518,7 @@ def show_region(site, to_csv):
                    "people": total[cell]} for cell in total]
     if to_csv:
         with open(to_csv, "w", encoding="utf-8", newline="") as file:
-            table = csv.DictWriter(file, ["question", *catalogue["traits"], "answer", "people"])
+            table = csv.DictWriter(file, ["question", *catalogue.get("traits", ()), "answer", "people"])
             table.writeheader()
             table.writerows(lines)
         print(f"\nEvery cell of the totals is in {to_csv}")

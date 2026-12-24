@@ -8,7 +8,7 @@ import { headersFor, parseHeaders } from "./headers.mjs";
 
 const AT_ONCE = 16;
 /** Files that others vouch for by their hash. The rest is looked at in samples. */
-const PINNED = /^(cards|desks|epoch|region)\.json$|^bundles\/|^catalogue\//;
+const PINNED = /^(cards|desks|epoch|plan|region)\.json$|^bundles\/|^catalogue\//;
 const SAMPLE = 10;
 /** The file that ties a website to the others. For the desks of a region it is region.json. */
 const TIES = { main: "epoch.json", evidence: "cards.json", recovery: "cards.json" };

@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { signed } from "../../kit/lib/keys.js";
 import { rosterOf } from "../../kit/lib/region.js";
+import { quiet } from "../programs.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
 export const CLINICS = ["north", "south", "west"];
@@ -39,13 +40,13 @@ export class Clinics {
   example = () => this.#node("examples/eyes/run.mjs", this.at("example"));
 
   #node(script, ...args) {
-    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, script), ...args], { cwd: this.home, encoding: "utf8" });
+    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, script), ...args], { cwd: this.home, env: quiet(), encoding: "utf8" });
     return { status, out: stdout, problem: stderr };
   }
 
   /** Starts a command and does not wait. The promise is for its exit status and what it complained about. */
   start(...args) {
-    const child = spawn(process.execPath, [path.join(KIT, "desk.mjs"), ...args], { cwd: this.home, stdio: ["ignore", "ignore", "pipe"] });
+    const child = spawn(process.execPath, [path.join(KIT, "desk.mjs"), ...args], { cwd: this.home, env: quiet(), stdio: ["ignore", "ignore", "pipe"] });
     let problem = "";
     child.stderr.setEncoding("utf8").on("data", (text) => { problem += text; });
     return new Promise((resolve) => child.on("close", (status) => resolve({ status, problem })));

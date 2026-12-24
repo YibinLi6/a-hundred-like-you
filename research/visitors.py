@@ -7,10 +7,9 @@ think were recorded wrongly (faults.py) are left out throughout. Used by watch_o
 import itertools
 
 import numpy as np
-from scipy.stats import norm
 
 from common import (COUNTED, MINIMUM, answered, before_the_last, by_hospital, codes, interval, match, not_answered, pick,
-                    points, resample_hospitals, trait_bins, trait_codes, wilson)
+                    points, resample_hospitals, trait_bins, trait_codes)
 from faults import doubtful
 
 BEYOND_CHANCE = 2  # in standard errors
@@ -160,28 +159,6 @@ def groups_shown(coded, asked, steps, order):
             yield i, np.all([everyone, *(coded[t] == a for t, a in zip(order, answers))], axis=0)
 
 
-def next_year(rows, coded, outcome, order):
-    """Does the share of the last year fall inside the 95% range stated from the years before, for every kind of visitor?
-
-    How often it should do so by chance alone depends on the number of people in the last year. The
-    second count takes out what all matched people of the last year moved together.
-    """
-    first = before_the_last(rows)
-    asked, known = every_visitor(order)[1], pick(coded, first)
-    share, steps, people = match(known, outcome[first], asked, order)
-    shift = (outcome[~first] - match(known, outcome[first], pick(coded, ~first), order)[0]).mean()
-    stated, shifted = [], []
-    for i, group in groups_shown(coded, asked, steps, order):
-        later = group & ~first
-        if steps[i] and later.sum() >= 50:
-            low, high = wilson(share[i] * people[i], people[i])
-            then, here = spread(share[i], people[i]), spread(outcome[later].mean(), later.sum())
-            by_chance = float(2 * norm.cdf((high - low) / 2 / np.hypot(then, here)) - 1)
-            stated.append((bool(low <= outcome[later].mean() <= high), by_chance))
-            shifted.append((by_chance, bool(low <= outcome[later].mean() - shift <= high)))
-    return {"as_stated": stated, "without_the_shift": shifted}
-
-
 def hospital_effect(rows, coded, outcome, order):
     """How much wider the range should be because people at one hospital are alike, by size of group."""
     asked = every_visitor(order)[1]
@@ -219,7 +196,7 @@ def study(question):
     order = question["traits"]
     found = {"can_already": can_already(rows, outcome, question), "skipped": skipped(coded, outcome, order),
              "one_answer_apart": one_answer_apart(coded, outcome, order), "moved": moved(rows, coded, outcome, order),
-             "direction": direction(rows, coded, outcome, order), "next_year": next_year(rows, coded, outcome, order),
+             "direction": direction(rows, coded, outcome, order),
              "hospital_effect": hospital_effect(rows, coded, outcome, order),
              "minimums": minimums(rows, coded, outcome, order)}
     if "now" in order:

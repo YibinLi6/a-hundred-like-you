@@ -2,8 +2,9 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { caption, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
+import { askHere } from "../helpers/offers.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const SAID = "Mum can't get her socks on";
@@ -40,6 +41,7 @@ export function whosePart(world) {
 
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await scene(page, "sheet");
+    await askHere(page, "#sheet .other-sites");
     await page.waitForFunction(() => document.querySelectorAll("#sheet .table .asks li").length > 3);
     const sheet = await paper(page);
     assert.match(sheet, /^For my mum's appointment /);
@@ -49,11 +51,11 @@ export function whosePart(world) {
     assert.match(sheet, /What is my mum's own risk of these\?/);
     assert.match(sheet, /not a forecast for my mum\./);
     // Whoever asks for their mum may be the one who helps, and that one question is about them.
-    assert.doesNotMatch(sheet.replace(/What I want to ask|I will be helping .*? the way home\.|\d+ more you could ask/g, ""), /\b(?:I|me|you|he|his|him)\b/);
+    assert.doesNotMatch(sheet.replace(/What I want to ask|I will be helping .*? the way home\b[^.]*\.|\d+ more you could ask/g, ""), /\b(?:I|me|you|he|his|him)\b/);
   });
 
   test("the answer speaks of people like mum wherever it speaks of people like the visitor", async (t) => {
-    const kept = visitWith([{ quote: SAID, question: "hip-socks" }, "hip-night"], { taps: { disability: "yes" } }), place = { scene: "answer", question: "hip-socks" };
+    const kept = visitWith([{ quote: SAID, question: "hip-socks" }, "hip-night"], { taps: { disability: "yes" }, asked: ["hip-socks"] }), place = { scene: "answer", question: "hip-socks" };
     const page = await openPage(t, world.sites, { kept, place, still: false });
     await page.waitForFunction(() => /people like your mum so far/.test(document.querySelector("#answer .adding").textContent));
     await answered(page);

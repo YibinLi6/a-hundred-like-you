@@ -4,7 +4,6 @@
 //
 // The visitor's taps live in a private field. Nothing here hands them to an agent.
 
-import { findCards } from "../agents/cards.js";
 import { Emitter } from "../agents/emitter.js";
 import { fold } from "../agents/quotes.js";
 import { Words } from "../agents/words.js";
@@ -62,10 +61,11 @@ export class Visit extends Emitter {
   #nextGoal = 1;
   #answers = new Map();
   #choices = new Map(); // question id > the group the visitor chose, kept over a new count
+  #partners = null;
   #cards = new Map(); // ref > the card, or null while its desk has not sent it
-  #figures = new Map(); // ref > what the chosen hospital's desk said
+  #figures = new Map(); // ref > what the chosen hospital's desk said, or null after a reload until it has said it again
   #everyones = new Map(); // question id > the count of everybody's answers, without the visitor's own. leftOut names the regions that are not in it
-  #hospital = null;
+  #code = null; // of the hospital that the visitor picked. What it is called comes with the partners
   #paper = new Paper();
   #isStillAsked = () => true; // whether the list that an agent writes the sheet from is still about this joint
   #spoken = null; // the language of the page, unless it is English
@@ -73,13 +73,13 @@ export class Visit extends Emitter {
   /**
    * catalogue  the parsed catalogue.json
    * count      an open Count of shared/count, or null until there is one
-   * partners   the partner sites (js/partners.js), or null
+   * partners   the partner sites (js/partners.js), or null until they are open
    */
   constructor({ catalogue, count = null, partners = null }) {
     super();
     this.catalogue = catalogue;
     this.count = count;
-    this.partners = partners;
+    this.#partners = partners;
     this.finder = new Words(catalogue);
     this.questions = this.finder.byId;
     this.words = []; // everything the visitor typed, message by message
@@ -91,6 +91,17 @@ export class Visit extends Emitter {
 
   #changed(what) {
     this.emit("change", { what });
+  }
+
+  get partners() {
+    return this.#partners;
+  }
+
+  set partners(partners) {
+    this.#partners = partners;
+    this.#changed("partners");
+    if (this.#code) this.#changed("hospital");
+    this.#bringBack();
   }
 
   // --- What the visitor says -------------------------------------------------------
@@ -106,9 +117,10 @@ export class Visit extends Emitter {
     if (!typed || findsKey(typed)) return false;
     this.words.push(typed);
     this.finder.hear(typed);
-    // A tap counts more than a knee in a story. "It's my hip" is as good as a tap.
+    // What was tapped, answered or kept counts more than a knee in a story. "It's my hip" is as good as a tap.
     const joint = this.finder.jointIn(typed), isPlain = this.finder.isOnlyTheJoint(typed);
-    const isAnother = joint !== null && joint !== this.#joint && (isPlain || !this.#jointByTap);
+    const isSettled = this.#joint !== null && (this.#jointByTap || this.#taps.size > 0 || this.#goals.some(({ state }) => state === "kept"));
+    const isAnother = joint !== null && joint !== this.#joint && (isPlain || !isSettled);
     if (isAnother) this.#useJoint(joint);
     this.#jointByTap ||= isPlain;
     this.#changed("words");
@@ -164,6 +176,11 @@ export class Visit extends Emitter {
   /** [{ id, quote, question|null, closest, state: "heard"|"kept"|"dropped", by }] */
   get goals() {
     return this.#goals.filter(hasWords).map((goal) => ({ ...goal, closest: [...goal.closest] }));
+  }
+
+  /** The questions that they chose for the other joint and that nobody was asked for this one. */
+  get onlyElsewhere() {
+    return this.#goals.filter(({ other, state }) => other && state !== "dropped").map(({ other }) => this.questions.get(other));
   }
 
   #goal(id) {
@@ -247,7 +264,7 @@ export class Visit extends Emitter {
     // What a small model overlooked, if the words leave no doubt.
     const latest = this.words.at(-1) || "";
     if (accepted.size && knowsLanguage) {
-      for (const { question, quote, strong } of finder.match(latest, work).goals) {
+      for (const { question, quote, strong } of this.#goalsIn(latest, work).goals) {
         const isHeard = (goal) => goal.question === question || (goal.closest.includes(question) && overlap(goal.quote, quote));
         if (strong && !this.#goals.some(isHeard)) take({ quote, question, by: "words" });
       }
@@ -273,13 +290,19 @@ export class Visit extends Emitter {
     return null;
   }
 
+  // Once a goal is kept, no story about the other joint brings one: "My husband had his hip done and he is dancing again."
+  #goalsIn(text, joint) {
+    const isKept = this.#goals.some(({ state }) => state === "kept");
+    return this.finder.match(isKept ? this.finder.withoutTheOther(text, joint) : text, joint);
+  }
+
   /**
    * Finds goals by key words, without AI: well in English, the plain cases in nine more
    * languages. Returns { accepted, refused, understood, why, say } where why is "language" or "no-match"
    * and say is a sentence for the visitor when nothing was understood.
    */
   matchWords(text = this.words.at(-1) || "") {
-    const { goals, unasked } = this.finder.match(text, this.#joint || "knee");
+    const { goals, unasked } = this.#goalsIn(text, this.#joint || "knee");
     const refused = [];
     const accepted = new Map();
     for (const finding of [...goals, ...unasked]) {
@@ -490,8 +513,11 @@ export class Visit extends Emitter {
     const { language } = this.finder;
     const numbers = {};
     const put = (ref, step) => { numbers[ref] = inHundred(step, language); };
-    for (const [id, everyone] of this.#everyones) put(`everyone:${id}`, everyone);
-    for (const { ref, figure, usual } of this.#figures.values()) {
+    for (const [id, everyone] of this.#everyones) {
+      put(`everyone:${id}`, everyone);
+      everyone.others.forEach(({ of100 }, i, { length }) => put(`everyone:${id}:${i === length - 1 ? "rest" : "partly"}`, { share: of100 / 100 }));
+    }
+    for (const { ref, figure, usual } of this.figures) {
       if (figure) put(ref, { share: figure.of100 / 100 });
       if (usual) Object.assign(numbers, { [`${ref}:usual`]: inHundred({ share: usual.usual / 100 }, language), [`${ref}:low`]: String(usual.low), [`${ref}:high`]: String(usual.high) });
     }
@@ -529,24 +555,27 @@ export class Visit extends Emitter {
   /** Returns whether the card is on the page now. */
   async #bringCard(ref) {
     if (this.#cards.get(ref)) return true;
+    const wasHere = this.#cards.has(ref); // before a reload
     this.#cards.set(ref, null); // it has its place already, so it comes once, however many ask for it
-    const card = await this.partners?.card(ref).catch(() => null);
-    if (!card) return !this.#cards.delete(ref);
-    this.#cards.set(ref, { ...card, ref });
-    this.#changed("cards");
-    return true;
+    const card = await this.partners?.card(ref).catch(() => undefined); // null when its desk has no such card
+    if (this.#cards.get(ref)) return true;
+    if (card) {
+      this.#cards.set(ref, { ...card, ref });
+      this.#changed("cards");
+    } else if (card === null || !wasHere) this.#cards.delete(ref);
+    return Boolean(card);
   }
 
   /** The hospital the visitor picked: { code, name, town, url }, or null. */
   get hospital() {
-    return this.#hospital && { ...this.#hospital };
+    const hospital = this.#code && this.partners?.hospital(this.#code);
+    return hospital ? { ...hospital } : null;
   }
 
   setHospital(code) {
-    const hospital = code === null ? null : this.partners?.hospital(code);
-    if (hospital === undefined) throw new RangeError(`There is no desk for ${code}.`);
-    this.#hospital = hospital;
-    for (const [ref, figure] of this.#figures) if (figure.code !== code) this.#figures.delete(ref);
+    if (code !== null && !this.partners?.hospital(code)) throw new RangeError(`There is no desk for ${code}.`);
+    this.#code = code;
+    for (const ref of [...this.#figures.keys()]) if (readReference(ref)?.code !== code) this.#figures.delete(ref);
     this.#changed("hospital");
   }
 
@@ -562,7 +591,7 @@ export class Visit extends Emitter {
    * figure is null when too few people answered there.
    */
   get figures() {
-    return [...this.#figures.values()].map((figure) => ({ ...figure }));
+    return [...this.#figures.values()].filter(Boolean).map((figure) => ({ ...figure }));
   }
 
   /**
@@ -572,11 +601,11 @@ export class Visit extends Emitter {
    */
   async showHospital(ref) {
     const reference = readReference(ref);
-    if (reference?.kind !== "hospital" || reference.code !== this.#hospital?.code || !this.questions.has(reference.question)) return null;
+    if (reference?.kind !== "hospital" || reference.code !== this.#code || !this.questions.has(reference.question)) return null;
     const known = this.#figures.get(reference.ref);
     if (known) return { ...known };
     const { code, question } = reference;
-    const isStill = since(() => this.#hospital?.code);
+    const isStill = since(() => this.#code);
     const [own, usual, england] = await Promise.all([this.partners.figure(code, question), this.partners.usual(code, question), this.#everyone(question)]);
     if (!isStill()) return null;
     const figure = { ...own, usual: own.figure ? usual : null, england, ref: reference.ref, question };
@@ -616,7 +645,7 @@ export class Visit extends Emitter {
 
   /** Every card and figure the page can show, for the guard. */
   references() {
-    return [...this.cards.map((card) => card.ref), ...this.#figures.keys()];
+    return [...this.cards, ...this.figures].map(({ ref }) => ref);
   }
 
   // --- The sheet -------------------------------------------------------------------
@@ -629,7 +658,8 @@ export class Visit extends Emitter {
   }
 
   #ready() {
-    const cards = this.cards.filter((card) => this.#isWanted(list(card.goals))), figures = this.figures.filter(({ question }) => this.#isWanted([question]));
+    const isTheirs = ({ joints }) => !this.#joint || joints.includes(this.#joint);
+    const cards = this.cards.filter((card) => isTheirs(card) && this.#isWanted(list(card.goals))), figures = this.figures.filter(({ question }) => this.#isWanted([question]));
     return readyQuestions({ goals: this.#open(), cards, figures, finder: this.finder, told: this.text });
   }
 
@@ -640,22 +670,6 @@ export class Visit extends Emitter {
   material() {
     this.#isStillAsked = since(() => this.#joint);
     return pickQuestions(this.#ready(), this.#open(), this.#paper.wishes).questions;
-  }
-
-  /**
-   * Fetches the best research and the best advice for goals that have none on the page yet, so
-   * that the sheet has a question from each desk. A desk that can't be reached is left out.
-   */
-  async gather() {
-    const refs = await Promise.all(["evidence", "recovery"].map(async (desk) => {
-      const cards = await Promise.resolve(this.partners?.cards(desk)).catch(() => null);
-      return this.#open().filter(({ question }) => question && !this.cards.some((card) => card.desk === desk && card.goals?.includes(question))).map(({ question }) => {
-        const { joint } = this.questions.get(question);
-        return findCards((cards ?? []).filter((card) => card.when !== "urgent" && card.goals?.includes(question)), this.finder, { joint, about: question })[0]?.ref;
-      });
-    }));
-    const missing = refs.flat().filter(Boolean);
-    if (missing.length) await this.showCards(missing);
   }
 
   /**
@@ -729,7 +743,7 @@ export class Visit extends Emitter {
       taps: [...this.#taps],
       choices: [...this.#choices],
       cards: [...this.#cards.keys()],
-      hospital: this.#hospital?.code ?? null,
+      hospital: this.#code,
       figures: [...this.#figures.keys()],
       sheet: this.sheet && this.#paper.snapshot(),
       scene: this.scene,
@@ -737,9 +751,12 @@ export class Visit extends Emitter {
     };
   }
 
-  /** Puts a snapshot back. Cards and figures are fetched and checked again. */
-  async restore({ words = [], joint = null, jointByTap = false, goals = [], taps = [], choices = [], cards = [], hospital = null, figures = [], sheet = null, scene = "arrive", question = null }) {
-    if (sheet && sheet.language !== "en") await learn(sheet.language);
+  /**
+   * Puts a snapshot back, at once. Cards and figures are fetched and checked again, when the partners are
+   * there. What can't be had now keeps its place, so that one reload without a desk forgets nothing.
+   * Returns `restored`.
+   */
+  restore({ words = [], joint = null, jointByTap = false, goals = [], taps = [], choices = [], cards = [], hospital = null, figures = [], sheet = null, scene = "arrive", question = null }) {
     this.words = [...words];
     this.words.forEach((typed) => this.finder.hear(typed));
     this.#joint = joint;
@@ -749,18 +766,29 @@ export class Visit extends Emitter {
     this.#taps = new Map(taps.filter(([name, value]) => value === null || this.#askNamed(name)?.includes(value)));
     this.#answers.clear();
     this.#choices = new Map(choices);
-    this.#cards.clear();
-    this.#figures.clear();
-    this.#hospital = (hospital && this.partners?.hospital(hospital)) || null;
+    this.#cards = new Map(cards.map((ref) => [ref, null]));
+    this.#figures = new Map(figures.map((ref) => [ref, null]));
+    this.#code = hospital;
     this.#paper = new Paper(sheet ?? {});
     this.sheet = null;
     if (sheet) this.#layOut();
     this.scene = SCENES.includes(scene) ? scene : "arrive";
     this.question = this.questions.has(question) ? question : null;
     for (const what of ["words", "goals", "taps", "hospital", "scene"]) this.#changed(what);
-    if (cards.length) await this.showCards(cards);
-    if (this.#hospital) await Promise.all(figures.map((ref) => this.showHospital(ref).catch(() => null)));
-    if (sheet) this.#layOut(); // now with the questions from the cards
+    this.#bringBack();
+    if (sheet && sheet.language !== "en") this.restored = Promise.all([this.restored, learn(sheet.language)]).then(() => this.#layOut());
+    return this.restored;
+  }
+
+  /** Settles when what was on the page before a reload is there again, or can't be had. */
+  restored = Promise.resolve();
+
+  #bringBack() {
+    const missing = (places) => [...places].filter(([, there]) => !there).map(([ref]) => ref);
+    const cards = missing(this.#cards), figures = missing(this.#figures);
+    if (!this.partners || !(cards.length + figures.length)) return;
+    this.restored = Promise.all([this.showCards(cards), ...figures.map((ref) => this.showHospital(ref).catch(() => null))])
+      .then(() => { if (this.sheet) this.#layOut(); }); // now with the questions from the cards
   }
 
   /** What an agent may know about the page. No tap shows in it, not even the hospital, and no count. */

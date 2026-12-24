@@ -1,0 +1,141 @@
+// The page for the fridge without a screen: the words that go out, what may be sown, which line stands in which
+// month, and what somebody can write to get the page.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { inEnglish, speak } from "../../shared/ui/translate.js";
+import { catalogue, read } from "../agents/helpers/source.mjs";
+import { load, openVisit } from "./helpers/world.mjs";
+
+const { fridgeAnswer, opensFridge } = await load("sites/main/js/fridge-asks.js");
+const { isForNow, plantsIn, requestFor, ROWS, rowsOf, sayPlants, sowingAfter } = await load("sites/main/js/fridge-plan.js");
+const { KINDS } = await load("sites/main/js/life.js");
+const { knownAnswer } = await load("sites/main/js/route.js");
+const { AT_ONE_TIME, fittingLines, MOST } = await load("shared/agents/plan.js");
+const { Words } = await load("shared/agents/words.js");
+
+const RECORDED = JSON.parse(read("tests/agents/fixtures/sow-clock-catalogue.json"));
+const linesOf = (desk) => JSON.parse(read(`sites/${desk}/plan.json`)).lines.map((line) => ({ ...line, who: desk, id: `${line.ref} ${line.when} ${line.do.en}` }));
+const all = [...linesOf("recovery"), ...linesOf("evidence")];
+const GARDEN = { id: "garden", who: "garden", text: "After the last frost, sow beans." }, COUNT = { id: "count", who: "hospitals", text: "12 of 100" };
+
+async function fitting(request) {
+  const words = new Words(catalogue);
+  await words.learn(request);
+  return fittingLines(all, words, request);
+}
+
+test("the request is a sentence about somebody, and nothing in it is in the visitor's own words", () => {
+  const request = requestFor({ joint: "knee", life: ["alone", "upstairs"], goals: ["knee-kneel", "knee-night"] });
+  assert.equal(inEnglish(request), "What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.");
+  assert.equal(inEnglish(requestFor({ joint: "hip" })), "What should somebody do before and after a new hip, month by month?");
+  assert.equal(inEnglish(requestFor({ joint: "knee", life: ["upstairs"], goals: ["knee-stairs"] })), "What should somebody do before and after a new knee, month by month? They want to use the stairs.", "nobody needs the stairs twice");
+});
+
+test("a desk understands everything that can stand in a request", async () => {
+  // About a chair the cards have a line for hips alone. What they say for everybody is also for whoever wants something else.
+  const nothing = new Set(["knee-stand"]), base = { knee: await fitting("What should somebody do before and after a new knee?"), hip: await fitting("What should somebody do before and after a new hip?") };
+  const own = async (request, joint) => (await fitting(inEnglish(request))).filter((line) => !base[joint].includes(line)).length;
+  for (const { id, joint } of catalogue.questions) {
+    const words = inEnglish(requestFor({ joint, goals: [id] }));
+    if (words.includes("They want")) assert.equal(await own(requestFor({ joint, goals: [id] }), joint) > 0, !nothing.has(id), words);
+  }
+  for (const kind of Object.keys(KINDS)) {
+    const words = inEnglish(requestFor({ joint: "knee", life: [kind] }));
+    if (words.includes("They")) assert.ok(await own(requestFor({ joint: "knee", life: [kind] }), "knee") > 0, words);
+  }
+});
+
+test("of Sow Clock's recorded catalogue three plants stand on the page, all sown outdoors after the last frost", () => {
+  assert.deepEqual(plantsIn(RECORDED), ["bush-bean", "sunflower", "basil"]);
+  for (const id of plantsIn(RECORDED)) assert.ok(RECORDED.catalog.find((plant) => plant.id === id).directWeeksAfter[0] >= 0, id);
+  assert.equal(inEnglish(sayPlants(plantsIn(RECORDED), { month: 3 })), "After the last frost, sow beans, sunflowers and basil.");
+  assert.equal(inEnglish(sayPlants(plantsIn(RECORDED), null)), "In May or June, sow beans, sunflowers and basil.");
+});
+
+test("whatever else comes back from there, no word of it gets onto the page", () => {
+  const with_ = (more) => ({ catalog: [{ id: "basil", directWeeksAfter: [1, 3], ...more }] });
+  assert.deepEqual(plantsIn(with_({})), ["basil"]);
+  assert.deepEqual(plantsIn(with_({ directWeeksAfter: [-4, -2] })), [], "this one is sown before the last frost");
+  for (const odd of [null, undefined, 7, "basil", {}, { catalog: "basil" }, { catalog: [null, 3, "basil"] }, with_({ directWeeksAfter: "1" }), with_({ directWeeksAfter: null }), with_({ id: "<b>Buy this</b>" }), with_({ id: "constructor" })]) assert.deepEqual(plantsIn(odd), [], JSON.stringify(odd));
+});
+
+test("they sow in the first May or June in which they may kneel again", () => {
+  const monthOf = (month) => ((month - 1 + sowingAfter(month)) % 12) + 1;
+  assert.deepEqual([...Array(12).keys()].map((i) => sowingAfter(i + 1)), [4, 3, 3, 13, 12, 11, 10, 9, 8, 7, 6, 5]);
+  for (let month = 1; month <= 12; month += 1) assert.ok([5, 6].includes(monthOf(month)), `operation in month ${month}`);
+});
+
+test("after an operation in September the sowing stands in May, in a row of its own behind March", async () => {
+  const rows = rowsOf({ month: 9, lines: await fitting("What should somebody do after a new knee? They want to kneel."), garden: GARDEN, count: COUNT });
+  assert.deepEqual(rows.map(({ when, month }) => [when, month]), [["before", 8], ["first 2 weeks", 9], ["weeks 2 to 6", 10], ["weeks 6 to 12", 11], ["3 months", 12], ["6 months", 3], ["sowing", 5]]);
+  assert.deepEqual(rows.at(-1).lines.map(({ id }) => id), ["garden"]);
+  assert.deepEqual(rows.at(-2).lines.map(({ id }) => id), ["count"]);
+});
+
+test("after an operation in March they kneel and sow in June, first the one and then the other", async () => {
+  const lines = await fitting("What should somebody do after a new knee? They want to kneel.");
+  for (const month of [3, null]) {
+    const rows = rowsOf({ month, lines, garden: GARDEN, count: COUNT });
+    assert.deepEqual(rows.map(({ when }) => when), ROWS.map(([when]) => when));
+    assert.deepEqual(rows.find(({ when }) => when === "3 months").lines.map(({ ref, id }) => ref ?? id), ["H21", "garden"]);
+    assert.deepEqual(rows.map(({ month }) => month), month ? [2, 3, 4, 5, 6, 9] : [null, null, null, null, null, null]);
+  }
+});
+
+test("never more than ten lines, and whoever has something for them has a place", async () => {
+  const lines = await fitting("What should somebody do before and after a new knee? They live alone, have to use stairs, can't take some painkillers, have to drive and have to go back to work. They want to kneel, to sleep at night, to walk further, to wash and to do the shopping.");
+  const rows = rowsOf({ month: 9, lines, garden: GARDEN, count: COUNT }), kept = rows.flatMap((row) => row.lines);
+  assert.ok(lines.length > MOST);
+  assert.equal(kept.length, MOST);
+  assert.deepEqual([...new Set(kept.map(({ who }) => who))].sort(), ["evidence", "garden", "hospitals", "recovery"]);
+  for (const row of rows) assert.ok(row.lines.length <= AT_ONE_TIME, row.when);
+  assert.deepEqual(rowsOf({ month: 9, lines: [], garden: null, count: null }).flatMap((row) => row.lines), []);
+});
+
+test("when the month before the operation is over, what to do before it is for now", () => {
+  const today = new Date(2026, 11, 24);
+  assert.deepEqual([[2026, 12], [2027, 1], [2027, 2], [2027, 11]].map(([year, month]) => isForNow({ year, month }, today)), [true, false, false, false]);
+  assert.equal(isForNow({ year: 2027, month: 1 }, new Date(2027, 0, 3)), true);
+});
+
+const PAGE_FOR = {
+  en: ["make me a page for the fridge", "Can you make me a page for the fridge?", "Something to put on the fridge please", "a list for my fridge", "What do I have to do, and when?", "Hi, what do I need to do and when do I need to do it?", "What should I do before and after, month by month?", "Could mum have something for her fridge?"],
+  es: ["Hágame una hoja para la nevera", "Quiero algo para poner en la nevera", "una lista para el frigorífico", "¿Qué tengo que hacer y cuándo?", "Hola, ¿qué hay que hacer, mes a mes?"],
+  zh: ["给我做一张贴在冰箱上的纸", "我想要一张贴冰箱的清单", "我什么时候该做什么？", "每个月要做什么？", "給我一張貼在冰箱上的紙"],
+};
+
+for (const [code, messages] of Object.entries(PAGE_FOR)) {
+  test(`${code}: whoever writes for the page gets it, in their language and without an AI`, async () => {
+    for (const words of messages) {
+      const { visit } = await openVisit({ words: [words] });
+      const says = knownAnswer(visit, { named: [], askedAt: new Set() });
+      assert.ok(opensFridge(says), `${words} -> ${says}`);
+      assert.match(says, { en: /^Here is the page for your fridge\./, es: /^Aquí tiene la página para la nevera\./, zh: /^这是贴在冰箱上的那一页。/ }[code]);
+    }
+  });
+}
+
+test("other questions about a time, and other words about a fridge, don't open the page", () => {
+  for (const words of [
+    "I can't get things out of the bottom of the fridge", "I can't walk to the fridge without pain", "I want to kneel to clean the fridge", "What do I do when my knee swells?", "What do I do and when do I call the doctor?", "When can I drive?", "What do people do when they can't sleep?", "What can I do about the pain month after month?",
+    "No llego a las cosas de la nevera", "¿Qué hago cuando se me hincha la rodilla?", "¿Cuándo puedo conducir?", "¿Qué hago y cuándo llamo al médico?",
+    "我够不到冰箱里的东西", "我膝盖肿了该怎么办？", "我什么时候可以开车？", "膝盖肿的时候该做什么？",
+  ]) assert.equal(fridgeAnswer(words), null, words);
+});
+
+test("a wish that comes with it is heard first", async () => {
+  const { visit } = await openVisit({ words: ["I want to kneel in my garden again, and a page for the fridge"] });
+  assert.ok(!opensFridge(knownAnswer(visit, { named: [], askedAt: new Set() })));
+});
+
+test("the request says the same in every language of the page", async () => {
+  const request = requestFor({ joint: "knee", life: ["alone"], goals: ["knee-kneel"] }), english = inEnglish(request);
+  for (const code of ["es", "zh"]) {
+    const { default: page } = await load(`sites/main/js/page/languages/${code}.js`);
+    speak({ code, ...page });
+    assert.notEqual(String(request), english);
+    assert.equal(inEnglish(request), english, "what goes out stays as it is");
+  }
+  speak(undefined);
+});

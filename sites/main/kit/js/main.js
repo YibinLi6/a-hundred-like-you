@@ -36,11 +36,17 @@ const parts = {
   },
 };
 
+// What the parts show from the start is no news. A screen reader says it as soon as somebody has changed something.
+const quiet = document.querySelectorAll('[role="status"][aria-live="off"]');
+const speak = () => { for (const one of quiet) one.removeAttribute("aria-live"); };
+for (const kind of ["click", "input"]) addEventListener(kind, speak, { capture: true, once: true });
+
 for (const [name, start] of Object.entries(parts)) {
   const part = document.querySelector(`[data-${name}]`);
   start(part).catch((error) => {
     console.error(error);
     const place = part.querySelector("[data-trouble]"); // where only pictures are missing, the words say it all
+    speak();
     if (place) place.textContent = whatHappened(error);
   });
 }

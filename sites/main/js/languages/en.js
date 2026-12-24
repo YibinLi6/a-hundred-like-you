@@ -27,6 +27,8 @@ export default {
   // who had nothing to gain, so that it starts with those who stayed the same. The last is for when it was
   // worse for nobody.
   thanBefore: ["for {n} of 100 it was better than before the operation", "for {n} it was the same", "for {n} it was worse", "for {n} of 100 it was the same as before the operation", "for nobody was it worse"],
+  // For somebody who asks how many were worse, those come first, and whoever said "much better" last.
+  worseFirst: (joint) => [`said their ${joint} problems were the same as before or worse`, "{n} said much better"],
 
   // How one hospital's figure lies next to what chance does, as on the page of its desk.
   within: (usual, low, high) => `That is within what chance does: ${usual}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
@@ -82,12 +84,13 @@ export default {
   whoSees: "When the AI is on, it reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
   aboutDesks: "Each desk is a small website of ours that speaks for the people operated on at one hospital. When you look at a goal, they all count together.",
   slow: "The AI is slow right now, so I went by the words I know.",
-  noAi: "No AI is set up, so I matched your words one by one. I may have missed something.",
+  noAi: "No AI here: I matched words.",
   needsAi: "Without an AI I can't answer that.",
   askLater: "Please ask me again later.",
   setOneUp: "You can set one up, or go on by tapping.",
   inEnglish: "This is in English. Without an AI I can't translate it.",
   byWords: "I looked for key words in what you wrote.",
+  check: "Please check.",
   keepRest: "Please keep what fits and drop the rest.",
   nothingNew: "I looked for key words in what you wrote and found nothing new.",
   noGoal: "I found no goal in that. Please tap what matters to you, or say it in other words.",
@@ -104,6 +107,9 @@ export default {
   heardBut: (words, others) => `I heard ${words}, but nobody was asked about ${others}.`,
   nobodyAsked: (others) => `Nobody was asked about ${others}.`,
   notAsked: "Nobody was asked about that.",
+  onlyThere: { kneel: "kneeling", giveway: "the knee giving way", sudden: "sudden sharp pain", socks: "putting on socks or tights" }, // what people with only one of the joints were asked about
+  notWith: (joint, topics) => `People with ${NEW[joint]} were not asked about ${topics}.`,
+  whatElse: "What else matters to you?",
   closest: ({ name }) => `The closest question is "${name.toLowerCase()}".`,
   whichJoint: "Is it about your knee or your hip?",
   choice: "Whether to have it is for you and your surgeon to decide.",

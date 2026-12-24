@@ -58,7 +58,6 @@ export const faultsOf = (page) => page.evaluate(() => {
     const size = parseFloat(getComputedStyle(parent).fontSize);
     // Lines may end at a space and behind a hyphen, a dash or a slash, and in Chinese between any two signs.
     for (const { 0: word, index } of node.data.matchAll(/[^\s\-\u2010-\u2014/\p{Script=Han}\u3000-\u303F\uFF00-\uFFEF]+/gu)) {
-      if (/^localhost:\d+/.test(word)) continue; // how long this one is depends on the port that was free, and nobody else reads it
       const [first, last] = [places(node, index, index + 1)[0], places(node, index + word.length - 1, index + word.length)[0]];
       // The websites of a test are at "localhost:42675". A real address has dots to break at (handed.mjs looks at those).
       if (first && last && last.top - first.top > size / 2 && !/^localhost:\d+$/.test(word)) tell("broken", word);
