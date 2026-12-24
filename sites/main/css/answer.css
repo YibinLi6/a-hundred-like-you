@@ -138,6 +138,7 @@
 .ages dd.t-small { grid-area: 2 / 1; }
 .ages b { font: 640 2.75rem/1.1 var(--display); letter-spacing: -.03em; }
 .ages .wordy { font-size: 1.5rem; }
+.ages[aria-busy]:not([hidden]) + p { visibility: hidden; } /* it only keeps its room until the figures are there */
 @container (min-width: 34rem) {
   .ages:lang(en) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1.25rem; }
   .ages:lang(en) > div { display: block; min-height: 8.4rem; padding-block: .8rem 0; }

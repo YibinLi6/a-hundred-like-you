@@ -48,8 +48,8 @@ export default {
   alike: `wie alt sind/waren/war | welches alter | mein/meinem/gleichen alter | so alt wie | älter/jünger als ich | leute/menschen/die/denen/genauso/so/genau/schlecht/gut/patienten wie ich/mir | wie mir/ich so | wer sind/waren diese/die/das/sie | inwiefern/inwieweit | männer oder frauen | frauen oder männer
     wie … ausgewählt/ausgesucht | gemeinsam/gemeinsamkeit* | waren die/sie/das … männer/frauen/alt/jung/älter/jünger/krank | wie viele … befragt/gefragt/geantwortet/teilgenommen | sind/waren/leute/menschen … wie meine/mein/sie/er`,
   whether: `richtig/richtige/richtiges/geeignet/gut/passend/besten/beste/sinnvoll/ratsam für mich/sie/ihn/uns/jemanden/jemand/meine/meinen | was/etwas/nichts für mich/sie/ihn/uns | infrage/frage kommt | kommt/käme/kommen … infrage/frage | für … geeignet | gute/schlechte idee/entscheidung | sinnvoll/ratsam/vernünftig
-    richtige/richtiger/guter/gute/beste zeitpunkt/zeit/moment | muss/müsste/würden/würde/soll/sollte/kann … operieren/machen lassen | operieren lassen oder/soll | macht/ergibt … sinn | was würden/würdest/meinen/meinst/raten/rätst/empfehlen/empfiehlst/denken/denkst/halten sie/du | an meiner/ihrer/seiner/unserer stelle
-    ihre/deine meinung | würden sie … raten`,
+    richtige/richtiger/guter/gute/beste zeitpunkt/zeit/moment | muss/müsste/würden/würde/soll/sollte/kann … operieren/machen lassen | operieren lassen oder/soll | macht/ergibt … sinn`,
+  opinion: "was würden/würdest/meinen/meinst/raten/rätst/empfehlen/empfiehlst/denken/denkst/halten sie/du | an meiner/ihrer/seiner/unserer stelle | ihre/deine meinung | würden sie … raten",
   coward: "bin/bist/ist/sei/wäre/ich … feig/feige/feigling/dumm/albern/lächerlich/egoistisch/blöd/angsthase/weichei/überempfindlich/kindisch | feigling | stelle/stell … an",
   afraid: "habe/hat/hab/haben/macht/machen/vor … angst/panik/bammel/schiss | angst vor | fürchte/fürchtet/graut/ängstlich/verängstigt",
 

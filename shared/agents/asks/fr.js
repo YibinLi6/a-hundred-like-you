@@ -51,8 +51,8 @@ export default {
   alike: `quel âge/âges | quels âges | mon/même/leur âge | vieux/âgés/jeunes que moi | comme moi | me ressemblent/ressemblaient | en quoi | qui sont/étaient ces/ils/les/ce/elles | hommes ou femmes | femmes ou hommes
     comment … choisi/choisis/choisies/sélectionné/sélectionnés/choisissez | en commun | étaient ils/elles | combien de personnes/gens/patients … interrogé*/demandé/répondu/participé | sont/étaient/gens/personnes/patients comme ma/mon/elle/lui`,
   whether: `fait/faite/faits/faites/bon/bonne/bien/mieux/adapté*/adaptée/indiqué*/approprié*/conseillé*/recommandé* pour/à moi/elle/lui/nous/mon/ma/quelquun | cest/c-est/est-ce/ce-serait/est-ce-que-cest pour moi/elle/lui/nous | bon/meilleur choix | bonne/mauvaise idée | bon/meilleur moment | raisonnable
-    dois/doit/devrais/devrait/devons le faire | me/se fais/fait/fasse/faire/ferais/ferait opérer ou | opérer ou pas/non/attendre | a/aurait du sens | faut il … opérer/opère/opérée | vous/tu feriez/ferais quoi | que/quoi feriez/ferais vous/tu | quest-ce que vous/tu feriez/ferais/conseillez/recommandez/pensez/en
-    que me/nous conseillez/conseilles/recommandez/pensez | à ma/sa/notre place | votre avis | en pensez vous`,
+    dois/doit/devrais/devrait/devons le faire | me/se fais/fait/fasse/faire/ferais/ferait opérer ou | opérer ou pas/non/attendre | a/aurait du sens | faut il … opérer/opère/opérée`,
+  opinion: "vous/tu feriez/ferais quoi | que/quoi feriez/ferais vous/tu | quest-ce que vous/tu feriez/ferais/conseillez/recommandez/pensez/en | que me/nous conseillez/conseilles/recommandez/pensez | à ma/sa/notre place | votre avis | en pensez vous",
   coward: "je/j/il/elle/suis/est/me/c/d … lâche/ridicule/bête/idiot/idiote/stupide/égoïste/peureux/peureuse/froussard/trouillard | poule mouillée | j exagère",
   afraid: "ai/a/avons/avoir/très … peur | me fait/font peur | terrifi*/effray*/angoiss*/paniqu*/redout*",
 

@@ -1,7 +1,8 @@
 // What people tell about their life beside their goals, in English. ../life.js says what the lines are for.
 export default {
   quiet: `look/looks/looking after my/our/her/his/the … garden/allotment/house/home/knee/hip/health/dog/dogs/cat/cats/horse/horses/grandchildren/grandkids/grandson/granddaughter/kids | drive/drives/driving/drove me/him/her/us mad/crazy/nuts/bonkers/insane/up/round/potty
-    take/stand/bear the/this/much pain | with/without a car park | hard drive | on the way | get/getting/walk/walking … on my own`,
+    take/stand/bear the/this/much pain | with/without a car park | hard drive | on the way | get/getting/walk/walking … on my own
+    dont/doesnt/never drive far/much/often/long/every/to/on/in | dont/doesnt/never drive at night | drives me/us | drive/driving/drove me`,
   who: "husband/wife/daughter/daughters/son/sons/partner/sister/brother/friend/friends/neighbour/neighbor/family/mum/mom/niece/nephew/children/kids/somebody/someone",
   month: ["january/jan", "february/feb", "march/mar", "april/apr", "may", "june/jun", "july/jul", "august/aug", "september/sept/sep", "october/oct", "november/nov", "december/dec"],
   notMonth: "may i/we/he/she/they/you/it/one/people/patients/somebody/someone/be/have/not/still/need/kneel/also/even/never/well/get/go/do/take/help/want/like | i/we/he/she/they/you/it/who/that/which/there/this/one/people/patients/somebody/someone/mum/mom/dad/husband/wife/knee/hip/surgeon/doctor may | march on/up/into/past",
@@ -21,6 +22,8 @@ export default {
     steep/narrow stairs/staircase/steps | stairs/steps to/up my/the/our house/flat/home/front/bed/bedroom/bathroom/toilet | live … lots/many/of/three/four stairs/storeys/floors`,
   drives: `have/has/need/needs/having to drive | need/needs/have/has to be driving | drive/drives/driving … to/for work/job/hospital/shops/town/church/school | drive/driving again | drive/drives everywhere/daily | back … driving | behind the wheel | i drive | only driver
     need/needs/use my/the/a car | rely/relies/depend on my/the/a car | without my/the/a car | drive/drives/driving a/an/my/the taxi/cab/van/lorry/truck/bus/minibus | car every day | much/lot of driving`,
+  noDriver: `dont/doesnt/never drive/drives | do/does not drive | no longer drive/drives | never driven | never learned/learnt/passed … drive/driving | gave/given up driving | gave/given/handed … licence/license | stopped driving | sold my/our/the car
+    dont/doesnt/havent/hasnt have/own/need/got/use a/the/my car | have/has/got no car/licence/license | i/we/can/always/ive/weve live/lived/manage/managed/cope/coped/do/get without a/the/my car | i/we get by/around/about/along without a/the/my car`,
   works: `on my/her/his feet all | stand/stands/standing all day | my/the/her/his boss/employer/shift/shifts/workplace | my/her/his/a/new job | work/works/working … full/part time | work/works/working in/at/as/for/nights a/an/the/my/nhs | still work/works/working
     time off work | self employed | back to/at work | off sick | sick note/pay/leave | run/runs/own/have my/a/our own/small shop/business/cafe/farm
     im/i/am/shes/hes/is a/an … nurse/teacher/cleaner/builder/plumber/electrician/carpenter/joiner/postman/postwoman/farmer/gardener/chef/cook/waiter/waitress/hairdresser/driver/mechanic/cashier/porter/engineer/childminder/decorator/roofer/plasterer/bricklayer/policeman/policewoman/firefighter/paramedic/shopkeeper/butcher/baker/labourer/warehouseman`,

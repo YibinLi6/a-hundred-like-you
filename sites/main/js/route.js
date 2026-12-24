@@ -86,7 +86,7 @@ function startsWithGoals(visit) {
   const { finder } = visit;
   const words = wishIn(visit);
   if (isCourtesy(words) || finder.isOnly("hello", words) || finder.isOnlyTheJoint(words)) return false;
-  if (asksForLeave(visit, words) || (visit.finder.isRequest(words) && tellingTopic(visit, words))) return false;
+  if (asksForLeave(visit, words) || (finder.isRequest(words) && tellingTopic(visit, words) && !finder.isAboutTheChoice(words))) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;
   if (finder.asksFor(words).some((what) => what in TOOL_FOR)) return false;
@@ -109,7 +109,7 @@ function tellingTopic(visit, words) {
 
 function isForThePage(visit, words) {
   const { finder, joint } = visit, asks = (kind) => finder.asks(kind, words);
-  if (finder.asksWhetherToOperate(words) || FOR_THE_PAGE.some(asks)) return true;
+  if (finder.asksWhetherToOperate(words) || finder.asksOnlyTheChoice(words) || FOR_THE_PAGE.some(asks)) return true;
   if (!hasACard(visit, words)) return finder.isAboutTheChoice(words) || [...ON_A_FIGURE, ...WITHOUT_A_CARD].some(asks);
   const isTrouble = [...TROUBLES, "groin", "lasting pain"].includes(finder.topicsIn(words)[0]); // "My knee clicks when I walk. Is that normal?"
   return !isTrouble && finder.match(words, joint || "knee").goals.length > 0 && ON_A_FIGURE.some(asks);
@@ -165,7 +165,7 @@ function mayBeForADesk(visit, words, message) {
   const { goals, unasked } = finder.match(message, joint || "knee"), isCounted = goals.some(({ strong }) => strong);
   if (!asked.length || !(isCounted || unasked.length)) return true;
   const isOpen = (one) => OPEN.test(fold(one).text);
-  const isOnTheChoice = (one) => finder.asksWhetherToOperate(one) || (finder.asksWhetherItHelps(one) && !isOpen(one)) || (!topicsIn(one).length && (finder.isAboutTheChoice(one) || finder.asks("tooOld", one)));
+  const isOnTheChoice = (one) => finder.asksWhetherToOperate(one) || (finder.asksWhetherItHelps(one) && !isOpen(one)) || (!topicsIn(one).length && (finder.isAboutTheChoice(one) || ["tooOld", "opinion"].some((kind) => finder.asks(kind, one))));
   const rest = asked.filter((one) => !isOnTheChoice(one));
   if (rest.some((one) => topicsIn(one).some((topic) => topic !== "expectations") || finder.match(one, joint || "knee").goals.length > 0 || isOpen(one))) return true;
   const isNormal = rest.some((one) => IS_NORMAL.test(fold(one).text)), tells = topicsIn(told).some((topic) => TROUBLES.includes(topic) || (isNormal && topic !== "living alone"));

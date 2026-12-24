@@ -30,6 +30,11 @@ export function ages(page) {
   let group = null; // whose figures belong here: { question, match }
   let near = false, due = false; // whether somebody is here or nearly, and whether there is something new to say
 
+  /** What stands below the four: who counted them, and of how many nobody knows the age. */
+  const sayFrom = ({ joint }, unknown) => fill(from, together(
+    four.hidden ? t`At each age there are fewer than ${ENOUGH_PEOPLE} such people. That is too few for a fair figure.` : t`These four are counted from NHS England's files, not by the desks.`,
+    t`For ${unknown} of 100 people with ${NEW_JOINT[joint]}, the files don't tell the age.`));
+
   async function show() {
     const wanted = group, { question, match } = wanted;
     const told = await page.visit.count.ages(question.id, match).catch(() => null);
@@ -43,9 +48,7 @@ export function ages(page) {
     fill(four, told.ages.map(({ people, share }, i) => column(NAMES[i], people
       ? [el("dd", {}, figure({ share })), el("dd", { class: "t-small" }, sayPeople({ people }))]
       : el("dd", { class: "few" }, t`Fewer than ${ENOUGH_PEOPLE} people`))));
-    fill(from, together(
-      four.hidden ? t`At each age there are fewer than ${ENOUGH_PEOPLE} such people. That is too few for a fair figure.` : t`These four are counted from NHS England's files, not by the desks.`,
-      t`For ${told.unknown} of 100 people with ${NEW_JOINT[question.joint]}, the files don't tell the age.`));
+    sayFrom(question, told.unknown);
   }
 
   function look() {
@@ -69,7 +72,10 @@ export function ages(page) {
     draw({ question, counted: { match } }) {
       fill(title, fromMe(t`What was it at my age?`, page.whose));
       if (group?.question === question && JSON.stringify(group.match) === JSON.stringify(match)) return;
-      if (!group) fill(four, NAMES.map((name) => column(name))); // their room, before the figures are there
+      if (!group) { // the room for all of it, out of sight. Otherwise what stands below would move when the figures come
+        fill(four, NAMES.map((name) => column(name)));
+        sayFrom(question, "00");
+      }
       group = { question, match };
       four.setAttribute("aria-busy", "true");
       due = true;

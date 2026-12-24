@@ -146,8 +146,8 @@ export default {
   abroad: `españa/méxico/mejico/argentina/colombia/chile/perú/ecuador/venezuela/uruguay/bolivia/cuba/guatemala/honduras/paraguay/nicaragua/salvador/panamá/américa/latinoamérica/francia/alemania/italia/portugal/europa/marruecos/extranjero/ingleses/inglesas/inglés/británicos/escocia/gales/irlanda | estados unidos | costa rica | puerto rico
     república dominicana | otro/mi/este/nuestro/su país | otros países`,
   whether: `adecuad*/apropiad*/indicad*/recomendabl*/buen/buena/bueno/mejor/bien/ideal para mí/ella/él/nosotros/alguien/mi | mejor/ideal/adecuad* … para mí/ella/él/nosotros/mi | es/sería/será para mí/ella/él/nosotros | es lo que necesito/necesita/necesitamos | buen/buena/buenos candidato/candidata/candidatos
-    hago/hace/haría/haré/hacemos/haríamos bien/mal en | buena/mala idea | buen/mejor momento | momento de/para operar*/ponerme/ponerse/la/una | tiene/tendría sentido | opero/opera/operamos/operarme/operarse/operarnos o no/espero/mejor | qué me/nos/le aconseja/aconsejas/aconsejan/recomienda/recomiendas/recomiendan/sugiere/dice
-    qué haría/harías/harían | qué opina/opinas/piensa/piensas/cree/crees | en mi/su/nuestro lugar`,
+    hago/hace/haría/haré/hacemos/haríamos bien/mal en | buena/mala idea | buen/mejor momento | momento de/para operar*/ponerme/ponerse/la/una | tiene/tendría sentido | opero/opera/operamos/operarme/operarse/operarnos o no/espero/mejor`,
+  opinion: "qué me/nos/le aconseja/aconsejas/aconsejan/recomienda/recomiendas/recomiendan/sugiere/dice | qué haría/harías/harían | qué opina/opinas/piensa/piensas/cree/crees | en mi/su/nuestro lugar",
   coward: "soy/es/estoy/está/parezco/sea/ser … cobarde/tonto/tonta/ridícul*/egoísta/quejica/exagerad* | cobarde | una tontería … miedo/preocup*",
   afraid: "tengo/tiene/tenemos/da/dan/con … miedo/pánico/terror/pavor | asustad*/aterrad*/aterroriz* | me asusta/aterra | muerto/muerta de miedo",
 
