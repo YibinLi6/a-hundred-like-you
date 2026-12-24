@@ -8,6 +8,7 @@ import path from "node:path";
 import { build as buildExample } from "../../../examples/build.mjs";
 import { inRoot } from "../../../tools/files.mjs";
 import { openChrome } from "../../chrome.mjs";
+import { quiet } from "../../programs.mjs";
 
 const SERVE = inRoot("vendor", "skills", "agentify-website", "scripts", "serve_site.mjs");
 
@@ -27,7 +28,7 @@ export async function openExample({ example = "walking-group", ask, router, mode
     const page = path.join(out, "index.html");
     await writeFile(page, (await readFile(page, "utf8")).replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`));
   }
-  const server = spawn(process.execPath, [SERVE, out, "--port", "0"], { stdio: ["ignore", "pipe", "inherit"] });
+  const server = spawn(process.execPath, [SERVE, out, "--port", "0"], { env: quiet(), stdio: ["ignore", "pipe", "inherit"] });
   const address = await new Promise((resolve, reject) => {
     server.once("exit", () => reject(new Error("The example site could not be served.")));
     server.stdout.on("data", (text) => { const [found] = /http:\S+/.exec(text) ?? []; if (found) resolve(found); });

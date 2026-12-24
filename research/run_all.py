@@ -23,6 +23,7 @@ try:
     import fault_report
     import hospital_spread
     import quality
+    import ranges
     import readme
     import rule
     import than_before
@@ -36,7 +37,7 @@ except ModuleNotFoundError as missing:
              "    python -m pip install -r research/requirements.txt")
 
 PARTS = {
-    "tests": [rule, against_model, unseen_year],
+    "tests": [rule, against_model, unseen_year, ranges],
     "figures": [direct_counts, years_together, than_before, age, alone, who_answers, quality],
     "hospitals": [way_of_asking, hospital_spread],
     "pages": [watch_out, fault_report, readme],

@@ -34,7 +34,8 @@
   .ill b { justify-self: start; }
 }
 @media (forced-colors: active) { .both img { forced-color-adjust: none; background: var(--ground); } }
-@media print { .both > div { padding-top: 1.5rem; } .both > div + div { padding-inline-start: 2rem; } .ill li { break-inside: avoid; } }
+/* On paper they stand below each other. As a grid across two sheets the picture would lie over the next heading. */
+@media print { .both, .both > div { display: block; } .both > div { padding-top: 1.5rem; } .both > div + div { padding-inline-start: 2rem; } .well, .ill li { break-inside: avoid; } }
 
 /* A hospital's figure and what would be usual there, one as large as the other. */
 .beside { display: flex; flex-wrap: wrap; gap: 1rem clamp(.75rem, 3vw, 3rem); }

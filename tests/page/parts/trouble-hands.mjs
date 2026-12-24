@@ -36,6 +36,13 @@ async function whileReading(t, world, words, options) {
   return { page, open };
 }
 
+/** Writes into the guide's own box, at the foot of every scene but the first. */
+async function writeBelow(page, words) {
+  await page.locator("#ai[data-on]").waitFor(); // after six seconds without an AI the page answers by itself
+  await page.locator("#guide-box").fill(words);
+  await page.keyboard.press("Enter");
+}
+
 export function troubleHands(world) {
   // On a slow line the old page lives for seconds after "Clear it". A desk that answered then once made it write the
   // whole visit down again, for the next person at this computer.
@@ -101,8 +108,8 @@ export function troubleHands(world) {
     assert.equal(await sayBox(page), words);
   });
 
-  // They see a mistake, go back and correct it. The page says "The guide is still answering. Please wait a moment, or
-  // press Stop", and there is no Stop on this screen. Then it takes them to the list of what they wrote first.
+  // They see a mistake, go back and correct it. The page once said "Please wait a moment, or press Stop", with no Stop on
+  // that screen, and then took them to the list of what they had written first.
   test("whoever goes back while the AI reads can change their words and send them", async (t) => {
     const words = "I want to plant my primroses again, it is my hip", better = "I want to kneel and plant my primroses again, it is my knee";
     const { page, open } = await whileReading(t, world, words);
@@ -116,8 +123,8 @@ export function troubleHands(world) {
     assert.match(await textOf(page, "#heard .band"), /Can you kneel down and get up again\?/);
   });
 
-  // The list of the desks fills the window. Back changes what lies behind it, unseen, and with the next one they have
-  // left the page.
+  // The list of the desks fills the window. Back once changed what lies behind it, unseen, and after the next one they
+  // had left the page.
   test("the browser's Back closes a panel that lies over the page", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
     await page.getByRole("button", { name: /^Next: / }).click();
@@ -130,6 +137,70 @@ export function troubleHands(world) {
       assert.equal(await page.locator("dialog[open]").count(), 0, button);
       await page.goForward();
       await answered(page);
+    }
+  });
+
+  test("Back with the question open whether something may go out counts as a no", async (t) => {
+    const words = "What does research say about kneeling on a cushion?";
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
+    await page.getByRole("button", { name: /^Next: / }).click();
+    await answered(page);
+    await writeBelow(page, words);
+    await page.locator("dialog.request[open]").waitFor();
+    await page.goBack();
+    await scene(page, "heard");
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    await page.locator("#guide:not(.busy)").waitFor();
+    assert.equal(world.sites.model.askedAbout(words).filter(({ tools }) => tools.includes("website_find_evidence")).length, 0);
+  });
+
+  test("whoever stops the guide in its own box finds the words there again", async (t) => {
+    const words = "And what about the stairs in my daughter's house?";
+    world.sites.model.when(words, gate().step);
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel" } });
+    await answered(page);
+    await writeBelow(page, words);
+    await page.getByRole("button", { name: "Please stop" }).click();
+    await page.waitForFunction((words) => document.querySelector("#guide-box").value === words, words);
+  });
+
+  // They have typed half a sentence, and look at "Check our work" first. They once came back to an empty box.
+  test("words that nobody has sent yet are still there after a look at another page", async (t) => {
+    const words = "I want to kneel in my garden again, and to";
+    const page = await openPage(t, world.sites);
+    await page.locator("#say").fill(words);
+    await page.getByRole("link", { name: "Check our work" }).first().click();
+    await page.waitForURL(/\/check\//);
+    await page.goBack();
+    await ready(page);
+    assert.equal(await sayBox(page), words);
+    await page.reload();
+    await ready(page);
+    assert.equal(await sayBox(page), words);
+  });
+
+  // Somebody pastes the whole letter from their doctor, and what they want to do again stands at the end. The browser cuts
+  // that off and says nothing, and then the page counts people for something else.
+  test("a text that is too long for the box says that its end is missing", async (t) => {
+    const page = await openPage(t, world.sites, { permissions: ["clipboard-read", "clipboard-write"] });
+    await page.evaluate((words) => navigator.clipboard.writeText(words), `${"My knee has hurt since the summer. ".repeat(60)}I want to climb the stairs again.`);
+    await page.locator("#say").focus();
+    await page.keyboard.press("Control+V");
+    assert.equal((await sayBox(page)).length, 2000);
+    assert.match(await textOf(page, "#ask"), /too long .* is missing/);
+  });
+
+  // On a small phone that line comes up below the edge of the window, and nobody sees it there.
+  test("on a small phone the line about a text that is too long is in sight, and so is the button", async (t) => {
+    const page = await openPage(t, world.sites, { width: 360, height: 640, permissions: ["clipboard-read", "clipboard-write"] });
+    await page.evaluate((words) => navigator.clipboard.writeText(words), "My knee has hurt since the summer. ".repeat(60));
+    await page.locator("#say").focus();
+    await page.keyboard.press("Control+V");
+    await page.locator("#say-long").waitFor();
+    await page.waitForTimeout(300); // the page makes room for the box a moment later
+    for (const one of ["#say-long", "#ask [type=submit]"]) {
+      const { y, height } = await page.locator(one).boundingBox();
+      assert.ok(y >= 0 && y + height <= 640, `${one} stands from ${y} to ${y + height}`);
     }
   });
 
