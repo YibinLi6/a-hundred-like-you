@@ -58,7 +58,7 @@ export class Crowd {
     this.#order = shuffle([...Array(COUNT).keys()], random(seed + 3)); // who gets their colours first
     this.#watch = new ResizeObserver(() => this.#resize());
     this.#watch.observe(element);
-    this.#sight = new IntersectionObserver(([entry]) => { this.#hidden = !entry.isIntersecting; if (!this.#hidden) this.#run(); });
+    this.#sight = new IntersectionObserver((changes) => { this.#hidden = !changes.at(-1).isIntersecting; if (!this.#hidden) this.#run(); }); // a busy phone tells of several at once
     this.#sight.observe(element);
     this.#look = () => { if (!this.#walk) this.#seen = element.getBoundingClientRect().top; }; // whoever is about to walk sets off from where they were seen
     addEventListener("scroll", this.#look, { capture: true, passive: true });

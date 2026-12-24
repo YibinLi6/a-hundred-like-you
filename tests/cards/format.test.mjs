@@ -121,7 +121,7 @@ test("sources have a name, a safe link and stand once on a card", () => {
       if (year !== undefined) assert.ok(isWhole(year) && year >= 1990 && year <= 2026, `${card.ref} ${source} ${year}`);
     }
   }
-  for (const { ref, also = [] } of evidence.cards) assert.ok(also.every(({ year }) => year), `${ref}: the page writes a year behind every study`);
+  for (const card of evidence.cards) for (const { source, year, basis } of sourcesOf(card)) assert.ok(year || basis === "official advice", `${card.ref}: a study without its year, ${source}`);
 });
 
 test("the page says one day on which the evidence was looked for", () => {

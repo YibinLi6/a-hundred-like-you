@@ -6,6 +6,7 @@ import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { agesFile } from "../../../tools/ages.mjs";
 import { buildDesks } from "../../../tools/build-desks.mjs";
 import { epochFile } from "../../../tools/epoch.mjs";
 import { inRoot, readJson } from "../../../tools/files.mjs";
@@ -104,7 +105,9 @@ export async function openSite({ port = 0 } = {}) {
   }
   const [catalogue, facts] = await Promise.all(["catalogue", "facts"].map((name) => readJson(inRoot("shared", "catalogue", `${name}.json`))));
   evidenceSite = await evidenceFolder({ origins, catalogue, facts, desks: await readJson(inRoot("data", "desks.json")) });
-  made["/epoch.json"] = Buffer.from(await epochFile({ data: desks, origins, out: inRoot("sites"), catalogue }));
+  const ages = await agesFile(catalogue);
+  made["/ages.json"] = Buffer.from(ages);
+  made["/epoch.json"] = Buffer.from(await epochFile({ data: desks, origins, out: inRoot("sites"), catalogue, ages }));
   const copies = await packFiles({ level: 1 }); // the build packs them harder, and that takes longer
   for (const [name, bytes] of copies) made[`/check/${name}`] = bytes;
   made["/check/numbers.json"] = Buffer.from(JSON.stringify(await publicNumbers({ copies })));

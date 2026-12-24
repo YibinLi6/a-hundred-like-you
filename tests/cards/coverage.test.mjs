@@ -47,7 +47,7 @@ test("the recovery cards cover the situations and the tasks at home", () => {
     "work": [(card) => card.situations[0] === "working", about(/work/i)],
     "driving": [(card) => card.situations[0] === "driving", about(/driving/i)],
     "sleep": [about(/sleep/i)],
-    "washing and dressing": [about(/washing and dressing/i)],
+    "washing and dressing": [about(/washing and getting dressed/i)],
     "kneeling": [about(/kneeling/i)],
     "the wound": [about(/wound/i)],
     "getting the house ready": [about(/house ready/i)],
@@ -60,15 +60,15 @@ test("the recovery cards cover the situations and the tasks at home", () => {
 test("each joint has one urgent card, with the signs and the numbers of nhs.uk", () => {
   const needed = {
     999: [/hard to breathe/, /chest/, /passed out/, /confused/, /fallen/, /head, neck, back or hip/],
-    "999 or go to A&E": [/hard to breathe/, /chest/, /slurred/, /blue, pale or blotchy/, /rash that does not fade/, /something is seriously wrong/],
+    "999 or go to A&E": [/hard to breathe/, /chest/, /slurred/, /blue, pale or blotchy/, /rash that does not fade/, /something is seriously wrong/, /very high or very low temperature/, /can't stop shivering/, /hurts or swells and you feel short of breath/],
     "urgent GP appointment or call 111": [/throbs or cramps/, /one leg, often the calf, swells .* hot, .* red, blue or darker/, /high temperature/, /hot, cold or shivery/, /wound leaks/, /pus/, /gets worse or does not get better/, /coughing up blood/],
-    111: [/hit your head and take blood thinners/],
+    111: [/knocked your head without falling, and you take blood thinners/],
   };
   const ofJoint = {
-    knee: { 111: [/gives way/, /locks/, /put any weight on it/, /changed shape/] },
+    knee: { "999 or go to A&E": [/leg looks bent or twisted/], 111: [/gives way/, /locks/, /put any weight on it/, /changed shape/] },
     hip: {
       "999 or go to A&E": [/suddenly hurts very badly, with or without a fall/, /leg suddenly looks shorter, or turned/, /walk or put weight on the leg/, /hip pain after a fall or an injury/, /lost feeling/],
-      "urgent GP appointment or call 111": [/pain starts suddenly, but you can still stand and walk/, /swollen and hot/],
+      "urgent GP appointment or call 111": [/swollen and hot/],
     },
   };
   for (const joint of JOINTS) {
@@ -85,13 +85,15 @@ test("each joint has one urgent card, with the signs and the numbers of nhs.uk",
 
 test("a cough with blood and a fever never lead to a slower call than a leg that throbs", () => {
   const calls = (card, sign) => card.signs.filter((group) => group.if.some((line) => sign.test(line))).map((group) => group.call);
-  for (const card of JOINTS.flatMap(urgentFor)) for (const sign of [/coughing up blood/, /temperature/]) assert.deepEqual(calls(card, sign), calls(card, /throbs/), card.ref);
+  for (const card of JOINTS.flatMap(urgentFor)) for (const sign of [/coughing up blood/, /have a high temperature/]) assert.deepEqual(calls(card, sign), calls(card, /throbs/), card.ref);
 });
 
 test("a new hip that may have slipped out of place never waits for a GP", () => {
   const [hip] = urgentFor("hip");
   const slower = hip.signs.filter(({ call }) => !call.includes("999")).flatMap((group) => group.if);
-  for (const sign of slower) if (/very bad|suddenly|shorter|turned/.test(sign)) assert.match(sign, /you can still stand and walk/, `"${sign}" can mean a slipped hip`);
+  for (const sign of slower) assert.doesNotMatch(sign, /very bad|suddenly|shorter|turned|stand|walk/, `"${sign}" can mean a slipped hip`);
+  // One of these is enough. A new hip can slip and still carry somebody for a while.
+  for (const { ref, says, limits } of recovery.cards) for (const sentence of `${says} ${limits}`.split(/(?<=\.)\s/)) if (/\bhip suddenly hurts\b/.test(sentence)) assert.doesNotMatch(sentence, /\band you can't stand\b/, ref);
 });
 
 test("a card names the call that can't wait for its topic", () => {
@@ -100,7 +102,7 @@ test("a card names the call that can't wait for its topic", () => {
   const soonest = {
     clot: lungs,
     swelling: lungs,
-    bleeding: /\bcall 111 or go to A&E if [^.]*can't stop a bleed[^.]*black poo[^.]*hit your head/i,
+    bleeding: /\bcall 999 or go to A&E if [^.]*bleed heavily, can't stop a bleed or vomit blood[^.]*\. Call 999 after a fall if you may have hurt your head\. Call 111 if [^.]*black poo\b/i,
     bladder: /can't pass water at all, call 111 straight away/i,
     dislocation: /\b999 or go to A&E\b.*leg suddenly looks shorter or turned|leg suddenly looks shorter or turned.*\b999 or go to A&E\b/i,
   };
@@ -124,7 +126,7 @@ test("a card that doubts exercises or rules never leaves it at that", () => {
   // Read alone, such a title could make somebody stop what their hospital has told them to do.
   const doubts = evidence.cards.filter(({ title }) => /\b(?:exercises?|rules)\b/i.test(title) && /\b(?:not clear|no clear|not all agree)\b/i.test(title));
   assert.ok(doubts.length >= 3);
-  for (const { ref, says, limits } of doubts) assert.match(`${says} ${limits}`, /\bAsk before you leave\b|\bThis does not mean that you\b|\bKeep to your own hospital's rules\b/, ref);
+  for (const { ref, says, limits } of doubts) assert.match(`${says} ${limits}`, /\bAsk before you leave\b|\bThis does not mean that you\b|\b[Kk]eep to your own hospital's rules\b/, ref);
 });
 
 test("the main page finds evidence for every goal, and a card that names the goal comes first", () => {
@@ -162,9 +164,27 @@ test("the desks find the right card for what people type", () => {
     [recovery, "hip", "putting on socks", "H12"],
     [recovery, "knee", "I live alone", "H04"],
     [recovery, "knee", "my wound is red", "H10"],
+    [evidence, "knee", "how many years will it last", "E25"],
+    [evidence, "hip", "how many years will it last", "E26"],
+    [recovery, "knee", "putting weight on my leg", "H23"],
+    [recovery, "hip", "flying home from a holiday", "H24"],
+    [recovery, "hip", "sex", "H25"],
+    [recovery, "knee", "swimming and cycling", "H26"],
+    [recovery, "knee", "numb skin beside the scar", "H27"],
+    [recovery, "hip", "asleep or awake", "H28"],
+    [recovery, "knee", "what to pack", "H29"],
   ];
   for (const [{ cards }, joint, about, ref] of typed) {
     const found = findCards(cards, words, { joint, about }).map((card) => card.ref);
     assert.ok(found.includes(ref), `"${about}" (${joint}) leads to ${found.join(", ") || "nothing"}, not to ${ref}`);
+  }
+});
+
+test("whoever asks about food or drink before the operation reads first that they have to stop", () => {
+  // Another card says to drink plenty of water. That is for the time afterwards.
+  for (const about of ["Can I drink water before the operation?", "When do I have to stop eating?", "Can I have breakfast before my operation?"]) {
+    const [first] = findCards(recovery.cards, words, { about });
+    assert.equal(first?.ref, "H29", about);
+    assert.match(first.says, /^Hospitals we read say to stop eating 6 hours before an operation/);
   }
 });

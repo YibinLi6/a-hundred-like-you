@@ -550,6 +550,15 @@ test("a stranger's site gets the same answers from the addresses that the page g
   assert.doesNotMatch(report, /\d+ of 100/, "and no figure without what is usual");
 });
 
+test("when the page opens it says nothing by itself, and after a press it says what has changed", { skip }, async (t) => {
+  const page = await open(t);
+  await until(page, "hides", "people");
+  const speaking = () => page.locator("[role=status]:not([aria-live=off])").evaluateAll((all) => all.map((one) => one.textContent.trim()).filter(Boolean));
+  assert.deepEqual(await speaking(), ["Drop it here.", "Nothing yet."]); // they are in the page before any script runs, so nobody hears them come
+  await page.getByRole("button", { name: "None", exact: true }).click();
+  assert.ok((await speaking()).length > 2);
+});
+
 test("a part that can't load says so, and the others go on", { skip }, async (t) => {
   await ready();
   const context = await browser.newContext({ reducedMotion: "reduce" });
@@ -565,7 +574,7 @@ test("a part that can't load says so, and the others go on", { skip }, async (t)
   await until(page, "number", "76");
 });
 
-for (const width of [390, 320, 260]) {
+for (const width of [390, 320, 260, 195]) { // the last one is a phone with everything twice as large
   test(`nothing is wider than a window of ${width} pixels, and every control is large enough for a thumb`, { skip }, async (t) => {
     const page = await open(t, { width, height: 844, expected: REFUSED, hasTouch: true });
     const over = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

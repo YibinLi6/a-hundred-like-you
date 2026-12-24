@@ -4,6 +4,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { agesFile } from "../../tools/ages.mjs";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
 import { inRoot, readJson, sha256 } from "../../tools/files.mjs";
@@ -31,9 +32,11 @@ export class World {
     const origins = { main: "http://main.test", desks: Object.fromEntries(REGIONS.map(({ id }) => [id, `http://${id}.test`])) };
     const built = await mkdtemp(path.join(tmpdir(), "count-test-"));
     const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
+    const ages = await agesFile(catalogue);
     world.made = await addUsual(world.data, built);
     world.made["http://main.test"] = {
-      "/epoch.json": Buffer.from(await epochFile({ data: world.data, origins, out: built, catalogue })),
+      "/epoch.json": Buffer.from(await epochFile({ data: world.data, origins, out: built, catalogue, ages })),
+      "/ages.json": Buffer.from(ages),
       "/desks.json": await readFile(inRoot("data", "desks.json")),
       "/catalogue/catalogue.json": await readFile(inRoot("shared", "catalogue", "catalogue.json")),
     };
