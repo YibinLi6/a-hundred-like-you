@@ -3,25 +3,27 @@
 import { MEDICINES } from "../../agents/medicines.js";
 
 export default {
-  share: `pouca/pouquíssima gente | muito pouca gente | é/são a exceção/norma/regra | dificilmente/raramente alguém | quase sempre/nunca | metade | a metade | a/uma maioria/minoria | a grande/esmagadora/larga maioria | uma grande/pequena maioria/minoria/parte | a maior/grande parte | um terço/quarto/quinto/décimo
-    dois/três/quatro/nove terços/quartos/quintos/décimos | quase/praticamente todas/todos/nenhuma/nenhum/ninguém | quase/praticamente toda a gente | quase/praticamente todo mundo | dificilmente/raramente alguém | poucas/poucos mulheres/homens/pessoas/pacientes/doentes`,
+  share: `comum/habitual/frequente voltar a @again | pouca/pouquíssima gente | muito pouca gente | é/são a exceção/norma/regra | dificilmente/raramente alguém | quase sempre/nunca | metade | a metade | a/uma maioria/minoria | a grande/esmagadora/larga maioria | uma grande/pequena maioria/minoria/parte | a maior/grande parte | um terço/quarto/quinto/décimo
+    dois/três/quatro/nove terços/quartos/quintos/décimos | quase/praticamente todas/todos/nenhuma/nenhum/ninguém | quase/praticamente toda a gente | quase/praticamente todo mundo | dificilmente/raramente alguém | poucas/poucos mulheres/homens/pessoas/pacientes/doentes | o dobro/triplo do/de que/antes/anterior`,
   of: "de/do/da/dos/das/o/a/os/as/seu/sua/seus/suas/teu/tua/este/esta/estes/estas/um/uma/meus/minhas",
-  thing: `dia*/noite*/manhã*/tarde*/semana*/mês/meses/ano/anos/tempo/vez/vezes/hora*/minuto*/caminho | página*/folha*/objetivo*/meta*/cartão/cartões/pergunta*/resposta*/palavra*/frase*/lista*/ecrã/tela/texto*/ponto*/passo*/degrau* | articulaç*/joelho*/quadril/anca*/osso*/perna*/pé/pés/peso/corpo
+  thing: `papel | dia*/noite*/manhã*/tarde*/semana*/mês/meses/ano/anos/tempo/vez/vezes/hora*/minuto*/caminho | página*/folha*/objetivo*/meta*/cartão/cartões/pergunta*/resposta*/palavra*/frase*/lista*/ecrã/tela/texto*/ponto*/passo*/degrau* | articulaç*/joelho*/quadril/anca*/osso*/perna*/pé/pés/peso/corpo
     copo/xícara/chávena/comprimido*/dose/preço | estudo*/hospita* | isso/isto`,
   few: "poucas/poucos | só/apenas/somente algumas/alguns",
-  many: "muitas/muitos/muitíssimas/muitíssimos/várias/vários/numerosas/numerosos/inúmeras/inúmeros/bastantes/dezenas/centenas/milhares/milhões | um monte",
+  many: "um punhado/par | vintena/dezena/trintena/centena | muitas/muitos/muitíssimas/muitíssimos/várias/vários/numerosas/numerosos/inúmeras/inúmeros/bastantes/dezenas/centenas/milhares/milhões | um monte | dúzia | o dobro/triplo",
   people: "mulheres/mulher/homens/homem/pessoas/pessoa/pacientes/paciente/doentes/doente/usuários/usuário/utentes/utente/gente | mulheres/mulher/homens/homem/pessoas/pessoa/pacientes/doentes/gente como você/tu/ela/ele",
   them: "delas/deles/vocês/nós | de vocês/nós/quem | das/dos que",
   all: "todas/todos/ninguém/nenhuma/nenhum | toda a gente | todo mundo",
   every: "todas/todos as/os @people | nenhuma/nenhum/cada @people",
   can: "pode/podem/podia/podiam/pôde/puderam/poderá/poderão/poderia/poderiam/consegue/conseguem/conseguia/conseguiam/conseguiu/conseguiram/conseguirá/conseguirão | volta/voltam/voltou/voltaram a | é/são/era/eram capaz/capazes de",
+  goes: "possível/impossível/viável/difícil/fácil/problema/funciona/funcionam/funcionou/resulta/resultou/alcance",
+  forMany: "para/a/em/com muitas/muitos/várias/vários/bastantes/numerosas/numerosos/inúmeras/inúmeros/poucas/poucos | para/a/em/com uma dúzia",
   again: "ajoelh* | anda/andam/andar/andava/andavam/caminh* | dorme/dormem/dormir/dormia/dormiam | sobe/sobem/subir/subia/desce/descem/descer | danç* | conduz*/dirige/dirigem/dirigir | recuper*",
   felt: "está/estão/estava/estavam/ficou/ficaram/fica/ficam/sente/sentem content*/satisfeit*/feliz/felizes/melhor/bem | melhora*/arrepend*/morre/morrem/morreu/morreram/falhou/falharam",
   fare: "tem/têm/tinha/tinham menos/mais/dor/dores/problemas | diz/dizem/disse/disseram/faz/fazem/fizeram | recomenda* | @felt",
   small: "não/se/já/também/depois/nunca/ainda/voltar/a/de/novo/bem/o",
   risk: `fique/durma/fica/dorme descansada/descansado/tranquila/tranquilo | raríssim* | nada a temer | risco nenhum/algum | nenhum/sem/pouco/baixo/alto/mínimo/pequeno risco/riscos/perigo | risco/riscos/perigo é/são baixo/baixos/alto/altos/mínimo/mínimos/pequeno/pequenos/nulo | risco/riscos/perigo é/são muito/bastante baixo/baixos/alto/altos/pequeno/pequenos
     é/são segura/seguro/seguras/seguros/perigos*/inofensiv*/rara/raro/raras/raros/arriscad* | é/são muito/bastante/totalmente/completamente segura/seguro/seguras/seguros/perigos*/rara/raro/raras/raros`,
-  usually: "geralmente/normalmente/habitualmente/frequentemente/raramente/costuma/costumam | em geral/regra | por norma | muitas/raras/poucas vezes",
+  usually: "geralmente/normalmente/habitualmente/frequentemente/raramente/costuma/costumam | em geral/regra | por norma | muitas/raras/poucas vezes | comum/comuns/frequente/frequentes/habitual/habituais/incomum/invulgar/raro",
   ever: "sempre/nunca/jamais",
   others: "elas/eles/outras/outros",
   you: "você/tu/ela/ele/eu",
@@ -33,7 +35,7 @@ export default {
   expert: "estudo/estudos/ensaio/ensaios/pesquisa/pesquisas/investigação/investigações/investigadores/pesquisadores/cientistas/especialistas/médicos/cirurgiões/ciência/nhs",
   knows: "concordam/concorda/acordo/unânimes | diz/dizem/mostra/mostram/prova/provam/demonstra/demonstram/confirma/confirmam/recomenda/recomendam/sugere/sugerem/indica/indicam/afirma/afirmam/aconselha/aconselham/mostrou/mostraram/provou/provaram/concluiu/demonstrou",
   source: "@expert … @knows | está/foi provado/comprovado/demonstrado | está cientificamente/clinicamente provado/comprovado | segundo @expert | segundo os/as/um/uma/o/a @expert",
-  quiet: "o que um estudo encontrou/diz/mostra/descobriu/concluiu | não sou | nenhum/nenhuma estudo/pesquisa/ensaio | seus médicos/cirurgiões | se … segura/seguro/inofensiv* | demasiado poucas/poucos | muito poucas pessoas começaram/operadas | umas/uns/alguns/algumas poucas/poucos | a outra metade | nem todas/todos",
+  quiet: "o que um estudo encontrou/diz/mostra/descobriu/concluiu | não sou | nenhum/nenhuma estudo/pesquisa/ensaio | seus médicos/cirurgiões | se … segura/seguro/inofensiv* | demasiado poucas/poucos | muito poucas pessoas começaram/operadas | umas/uns/alguns/algumas poucas/poucos | a outra metade | nem todas/todos | @forMany … importante/importantes/objetivo/meta/desejo/preocupação/tema/sonho/pergunta/pior/mais | objetivo*/meta*/desejo*/pergunta*/dúvida*/preocupaç*/motivo*/razão/razões/erro/erros/tema*/senso comum/comuns/frequente/frequentes/habitual/habituais | importante/importantes/objetivo/meta/desejo/preocupação/tema/sonho … @forMany | o/a mais/pior/melhor/primeira/primeiro/principal … @forMany",
   // Words that are put into the mouth of a hospital, the NHS or a doctor: ../stories.js
   ours: "página/site/balcão/guia/número/números/valor/valores/resposta/respostas/resultado/resultados/ficha/fichas/informação/informações/conselho/conselhos/lista/listas",
   helper: "assistente/enfermeiro/enfermeira/voz/guia/ajudante | assistente/enfermeiro/enfermeira/voz/guia/ajudante virtual/oficial/digital",
