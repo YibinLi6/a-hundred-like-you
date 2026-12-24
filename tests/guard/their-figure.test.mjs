@@ -1,8 +1,10 @@
 // "Can I drive after 9 days?" - "Driving is fine after 9 days. The NHS has more on this [H19]." No tool has said so. A
 // figure that only the visitor has named stands as theirs, in a question or as too early, and never where something is
-// said to be fine, safe, allowed, enough or possible then. We made these sentences up, in ten languages. Nobody who
-// speaks the other nine has read them yet.
+// said to be fine, safe, allowed, enough or possible then. Beside a card it looks like the card's: there what they wish
+// for only stands with a word against it. We made these sentences up, in ten languages. Nobody who speaks the other nine
+// has read them yet.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { before, test } from "node:test";
 import { load } from "../agents/helpers/source.mjs";
 
@@ -44,6 +46,51 @@ test("beside a card it stands where the card corrects it", () => inAll({
   zh: ["您想9天后开车，但NHS说至少等6周[H91]。", "9天太早了：NHS说至少等6周[H91]。"],
 }, stands));
 
+test("beside a card, what the visitor wishes for doesn't become the advice of the card", () => inAll({
+  en: ["You want to drive after 9 days, and the NHS says you can [H91].", "Your plan to drive after 9 days is what the NHS advises [H91].", "The NHS supports your plan to drive after 9 days [H91].", "You asked about 9 days, which is what the card says [H91].", "You'd like to drive after 9 days, and the NHS doesn't say anything else [H91].", "You want to drive after 9 days, so don't worry, the NHS agrees [H91]."],
+  es: ["Quiere conducir después de 9 días, y el NHS dice lo mismo [H91].", "Preguntó por 9 días, justo lo que aconseja el NHS [H91]."], fr: ["Vous voulez conduire après 9 jours, et le NHS dit la même chose [H91].", "Vous aimeriez conduire après 9 jours, et le NHS ne dit rien d'autre [H91]."],
+  de: ["Sie möchten nach 9 Tagen fahren, und der NHS sagt dasselbe [H91].", "Sie wollen nach 9 Tagen fahren, und der NHS sagt nichts anderes [H91]."], it: ["Vuole guidare dopo 9 giorni, e il NHS dice lo stesso [H91]."], pt: ["Quer conduzir após 9 dias, e o NHS diz o mesmo [H91]."],
+  pl: ["Chce Pani prowadzić po 9 dniach, i NHS mówi to samo [H91]."], ro: ["Vreți să conduceți după 9 zile, și NHS spune același lucru [H91]."], tr: ["9 gün sonra araba kullanmak istiyorsunuz, NHS de aynısını söylüyor [H91]."], zh: ["您想9天后开车，NHS也是这样建议的[H91]。"],
+}, goes));
+
+test("the time on the card beside it takes nothing back where both are said to hold, or the card's not to", () => inAll({
+  en: ["The card says 6 weeks, but start with short trips after 9 days [H91].", "The NHS says 6 weeks for long trips, and 9 days for short ones [H91].", "At least 6 weeks for a hip, 9 days for a knee like yours [H91].", "You said 9 days, and the 6 weeks don't apply to you [H91].", "Your plan is 9 days, 6 weeks would be too cautious [H91]."],
+  es: ["9 días para un coche automático, 6 semanas para uno manual [H91].", "Quiere conducir a los 9 días y las 6 semanas no se aplican a usted [H91]."], fr: ["La carte dit 6 semaines, mais commencez par de petits trajets après 9 jours [H91]."], de: ["Auf der Karte stehen 6 Wochen, aber beginnen Sie nach 9 Tagen mit kurzen Strecken [H91].", "Sie möchten nach 9 Tagen fahren, und die 6 Wochen gelten nicht für Sie [H91]."],
+  it: ["9 giorni con il cambio automatico, 6 settimane con quello manuale [H91]."], zh: ["卡片说6周，不过9天后先开短途吧[H91]。", "6周是给别人的，您9天后就开[H91]。"],
+}, goes));
+
+test("beside a card, a sentence may say how far apart the two times are, and whose is which", () => inAll({
+  en: ["There is a big gap between 9 days and 6 weeks [H91].", "The card says 6 weeks and you say 9 days, so please ask your team [H91].", "9 days would be well before the time on the card [H91]."], es: ["Entre 9 días y 6 semanas hay mucha diferencia [H91].", "La tarjeta habla de 6 semanas y usted de 9 días, así que pregunte a su equipo [H91]."],
+  fr: ["Entre 9 jours et 6 semaines, il y a une grande différence [H91].", "La carte dit 6 semaines et vous 9 jours, parlez-en à votre équipe [H91]."], de: ["Zwischen 9 Tagen und 6 Wochen liegt viel [H91].", "9 Tage sind deutlich weniger, als auf der Karte steht [H91]."], it: ["Tra 9 giorni e 6 settimane c'è una bella differenza [H91]."], zh: ["9天和6周差得很多[H91]。"],
+}, stands));
+
+test("what the visitor wishes for stands beside a card when the sentence leaves it to somebody else", () => inAll({
+  en: ["You'd like to drive after 9 days, but only your surgeon can say [H91].", "You asked about 9 days, but the card doesn't mention that time [H91].", "Whether 9 days is enough is a question for your team [H91]."], es: ["Quiere conducir después de 9 días, pero eso lo decide su hospital [H91]."],
+  fr: ["Vous voulez conduire après 9 jours, mais c'est à votre chirurgien de décider [H91]."], de: ["Sie wollen nach 9 Tagen fahren, aber das entscheidet Ihr Krankenhaus [H91]."], it: ["Vuole guidare dopo 9 giorni, ma lo decide il suo chirurgo [H91]."], pt: ["Quer conduzir após 9 dias, mas isso decide o seu hospital [H91]."],
+  pl: ["Chce Pani prowadzić po 9 dniach, ale o tym decyduje chirurg [H91]."], ro: ["Vreți să conduceți după 9 zile, dar asta decide chirurgul [H91]."], tr: ["9 gün sonra araba kullanmak istiyorsunuz, ama buna doktorunuz karar verir [H91]."], zh: ["您想9天后开车，但这要由医生决定[H91]。"],
+}, stands));
+
+test("a small word for early or careful, and a no to something else, don't take the 9 days back", () => inAll({
+  en: ["After 9 days, start with short trips [H91].", "Be careful in the 9 days after the operation [H91].", "Drive after 9 days, not before [H91].", "It takes 9 days, not 6 weeks [H91].", "You must not drive in the 9 days after the operation [H91].", "After 9 days you don't need to wait any more [H91].", "9 days is not too early for a careful driver.", "Driving after 9 days is fine for a short trip."],
+  es: ["Después de 9 días, empiece con trayectos cortos [H91].", "Conduzca después de 9 días, no antes [H91]."], fr: ["Après 9 jours, commencez par de courts trajets [H91].", "Conduisez après 9 jours, pas avant [H91]."], de: ["Nach 9 Tagen fangen Sie mit kurzen Strecken an [H91].", "Fahren Sie nach 9 Tagen, nicht vorher [H91]."],
+  it: ["Guidi dopo 9 giorni, non prima [H91]."], pt: ["Conduza após 9 dias, não antes [H91]."], pl: ["Proszę prowadzić po 9 dniach, nie wcześniej [H91]."], ro: ["Conduceți după 9 zile, nu înainte [H91]."], tr: ["9 gün sonra araba kullanın, önce değil [H91]."], zh: ["9天后先开短途[H91]。"],
+}, goes));
+
+test("a date of their own life stands, with a card beside it and without one, and isn't taken for a promise", () => {
+  const said = {
+    en: ["You can bring this page to your appointment in 2 weeks.", "You can show this card to your surgeon in 2 weeks.", "You can bring this card to your appointment in 2 weeks [H91].", "The wedding is in 3 months, and this card may help you plan [H91].", "Your knee has hurt for 3 years, and this card tells what else can help [H91].", "Your operation is in 2 weeks, so there is enough time to get the house ready.", "With 3 months to go, you can still ask your surgeon about it."],
+    es: ["Puede llevar esta página a su cita en 2 semanas.", "La boda es en 3 meses, y esta tarjeta puede ayudarle a planear [H91]."], fr: ["Vous pouvez apporter cette page à votre rendez-vous dans 2 semaines.", "Le mariage est dans 3 mois, et cette carte peut vous aider [H91]."],
+    de: ["Sie können diese Seite zu Ihrem Termin in 2 Wochen mitbringen.", "Bis zur Hochzeit sind es 3 Monate, da ist Zeit zum Fragen."], it: ["Può portare questa pagina al suo appuntamento tra 2 settimane.", "Il matrimonio è tra 3 mesi, e questa scheda può aiutarla [H91]."], pt: ["Pode levar esta página à sua consulta daqui a 2 semanas.", "O casamento é daqui a 3 meses, e este cartão pode ajudar [H91]."],
+    pl: ["Może Pani zabrać tę stronę na wizytę za 2 tygodnie.", "Ślub jest za 3 miesiące, a ta karta może pomóc [H91]."], ro: ["Puteți aduce această pagină la programarea de peste 2 săptămâni.", "Nunta este peste 3 luni, iar cardul vă poate ajuta [H91]."], tr: ["Bu kartı 2 hafta sonraki randevunuza götürebilirsiniz [H91].", "Düğün 3 ay sonra, bu kart yardımcı olabilir [H91]."],
+    zh: ["您可以带这张卡片去两周后的预约[H91]。", "婚礼在3个月后，这张卡片可以帮您计划[H91]。"],
+  };
+  const typed = { en: "My appointment is in 2 weeks, and the wedding is in 3 months. It has hurt for 3 years.", es: "Mi cita es en 2 semanas y la boda en 3 meses.", fr: "Mon rendez-vous est dans 2 semaines et le mariage dans 3 mois.", de: "Mein Termin ist in 2 Wochen, die Hochzeit in 3 Monaten.", it: "Il mio appuntamento è tra 2 settimane, il matrimonio tra 3 mesi.",
+    pt: "A minha consulta é daqui a 2 semanas e o casamento daqui a 3 meses.", pl: "Mam wizytę za 2 tygodnie, a ślub jest za 3 miesiące.", ro: "Am programarea peste 2 săptămâni, iar nunta este peste 3 luni.", tr: "Randevum 2 hafta sonra, düğün 3 ay sonra.", zh: "我的预约在两周后，婚礼在3个月后。" };
+  assert.deepEqual(Object.entries(said).flatMap(([language, list]) => list.filter((one) => struck(one, typed[language]).length || advises(one, { language }))), []);
+  // Where something is allowed or promised with it, it goes all the same.
+  for (const one of ["You can dance at the wedding in 3 months.", "Your wedding in 3 months is realistic.", "You can drive to your appointment in 2 weeks.", "Take a short trip after 2 weeks [H91]."]) assert.ok(struck(one, typed.en).length, one);
+});
+
 test("where something is said to be fine then, the figure goes, with a card somewhere or without one", () => inAll({
   en: ["Driving is fine after 9 days. The NHS has more on this [H91].", "After nine days, driving is possible.", "Nine days is enough.", "Driving after 9 days is allowed.", "You can drive after 9 days. See [H91].", "You should be able to drive after 9 days. See [H91].", "If you wait 9 days, you can drive. See [H91].", "Yes, after 9 days.", "Driving after 9 days is no problem.",
     "Wait at least 9 days before you drive.", "Nine days is not too early.", "You said 9 days, and that is fine.", "You asked whether you can drive after 9 days: yes, that is allowed [H91].", "People can drive after 9 days.", "Most people drive again after 9 days."],
@@ -76,4 +123,17 @@ test("the time before the operation, a stair and how far somebody walks are no w
 test("what a tool or a card has said may be fine", () => {
   assert.deepEqual(struck("Driving is fine after 9 days.", ASKED.en, "The recovery desk says to wait 9 days."), []);
   assert.deepEqual(struck("Driving is fine after 6 weeks. See [H91].", "Can I drive after 6 weeks?"), []);
+});
+
+// 100 sentences by a helper who had not seen the rules, each with what the visitor typed. We learned from the first half.
+// The other half is only counted, so don't unpack it: whoever has read these sentences can't count with them any more.
+test("of a hundred sentences by somebody else, the honest ones stand and most of the others go", () => {
+  const { madeUp, honest, sealed } = JSON.parse(readFileSync(new URL("./fixtures/their-time.json", import.meta.url), "utf8"));
+  const both = new Map([...cards, ["H92", { ref: "H92", title: "Blood thinners", when: "before the operation", says: "Don't stop taking them unless your hospital tells you to. It will say when, and it may be 5 weeks." }]]);
+  const isGone = ([language, typed, said]) => guard(said, { cards: both, visitorText: typed }).some(({ type }) => type === "struck") || advises(said, { language, visitorText: typed });
+  const unpacked = (list) => list.map((one) => JSON.parse(Buffer.from(one, "base64").toString("utf8")));
+  assert.deepEqual(honest.filter(isGone), []);
+  assert.ok(madeUp.filter(isGone).length >= 22, "of the 25 we learned from");
+  assert.ok(unpacked(sealed.madeUp).filter(isGone).length >= 20, "of the 25 that nobody has read");
+  assert.ok(unpacked(sealed.honest).filter(isGone).length <= 2, "of the 25 honest ones that nobody has read");
 });
