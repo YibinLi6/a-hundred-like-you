@@ -64,6 +64,7 @@ export default {
 
   between: [", ", ", e ", "."],
   thanBefore: ["para {n} em 100 foi melhor do que antes da operação", "para {n} foi igual", "para {n} foi pior", "para {n} em 100 foi como antes da operação", "para ninguém foi pior"],
+  worseFirst: (joint) => [`disseram que os seus problemas ${JOINT[joint].inside} estavam iguais ou piores do que antes`, "{n} disseram que estavam muito melhores"],
 
   within: (usual, low, high) => `Isso cabe no que o acaso faz: ${usual}, e só por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}.`,
   outside: (usual, low, high) => `Isso fica um pouco fora do que o acaso costuma fazer: ${usual}, e só por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}, mas não todos.`,
@@ -135,6 +136,9 @@ export default {
   heardBut: (words, others) => `Ouvi ${words}, mas ninguém foi questionado sobre ${others}.`,
   nobodyAsked: (others) => `Ninguém foi questionado sobre ${others}.`,
   notAsked: "Ninguém foi questionado sobre isso.",
+  onlyThere: { kneel: "se conseguiam ajoelhar-se", giveway: "se sentiam que o joelho podia falhar", sudden: "se tinham dores súbitas e fortes", socks: "se conseguiam calçar sozinhas meias ou collants" },
+  notWith: (joint, topics) => `Às pessoas com ${{ knee: "um joelho novo", hip: "uma anca nova" }[joint]} não se perguntou ${topics}.`,
+  whatElse: "O que mais é importante para si?",
   closest: (question, could) => `A pergunta mais próxima: quantas pessoas ${could}?`,
   whichJoint: "É o joelho ou a anca?",
   choice: "Ser operado ou não decide-se entre si e o seu cirurgião.",

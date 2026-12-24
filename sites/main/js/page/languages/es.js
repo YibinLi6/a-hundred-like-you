@@ -353,8 +353,18 @@ const sentences = {
   "People aged 80 or over managed this less often.": "Las personas de 80 años o más lo conseguían con menos frecuencia.",
   "The true figure is probably about one point higher. Some people seem to have misread this question.": "La cifra real es probablemente más o menos un punto más alta. Parece que algunas personas entendieron mal esta pregunta.",
   "The true figure is probably a few points higher. Some people seem to have described the pain they had before the operation.": "La cifra real es probablemente unos puntos más alta. Parece que algunas personas describieron el dolor que tenían antes de la operación.",
-  "We don't ask about age, because it changes little here.": "No preguntamos la edad, porque aquí cambia poco.",
-  "Under 60 it was 10 of 100, and at 80 or over 15 of 100.": "Con menos de 60 años eran 10 de cada 100, y con 80 o más, 15 de cada 100.",
+
+  // The same at four ages.
+  "What was it at my age?": "¿Cómo les fue a personas de mi edad?", // not read yet
+  "Under 60": "Menos de 60 años", // not read yet
+  "60 to 69": "De 60 a 69 años", // not read yet
+  "70 to 79": "De 70 a 79 años", // not read yet
+  "80 or over": "80 años o más", // not read yet
+  "Fewer than {1} people": "Menos de {1} personas", // not read yet
+  "At each age there are fewer than {1} such people. That is too few for a fair figure.": "En cada edad hay menos de {1} de estas personas. Son muy pocas para dar una cifra fiable.", // not read yet
+  "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras están contadas a partir de los archivos de NHS England, y no por nuestras páginas sobre los hospitales.", // not read yet
+  "For {1} of 100 people with {2}, the files don't tell the age.": "De {1} de cada 100 personas con {2}, los archivos no dicen la edad.", // not read yet
+  "These figures can't be loaded right now. Check your connection.": "Ahora mismo no se pueden cargar estas cifras. Compruebe su conexión.", // not read yet
 
   // The same goals in two or three words, for "Siguiente: dormir".
   "kneeling": "arrodillarse",
@@ -924,20 +934,24 @@ const sentences = {
   "After a new knee: signs that need a call at once": "Después de una prótesis de rodilla: señales por las que hay que llamar enseguida",
   "After a new hip: signs that need a call at once": "Después de una prótesis de cadera: señales por las que hay que llamar enseguida",
   "Call {1} or go to A&E if": "Llame al {1} o vaya a urgencias (A&E) si",
-  "it is suddenly hard to breathe, or you are breathing very fast": "de repente le cuesta respirar, o respira muy deprisa",
+  "it gets hard to breathe, or you are breathing very fast": "empieza a costarle respirar, o respira muy deprisa", // not read yet
+  "your leg hurts or swells and you feel short of breath": "le duele o se le hincha la pierna y nota que le falta el aire", // not read yet
+  "your hip or leg hurts or swells and you feel short of breath": "le duele o se le hincha la cadera o la pierna y nota que le falta el aire", // not read yet
   "your chest or upper back hurts": "le duele el pecho o la parte alta de la espalda",
   "your heart is beating very fast, or you have passed out": "el corazón le late muy deprisa, o ha perdido el conocimiento",
-  "your new hip suddenly hurts very badly, with or without a fall, and you can't move it or stand on it": "de repente la cadera nueva le duele muchísimo, con caída o sin ella, y no puede moverla ni apoyarse en ella",
+  "you have a very high or very low temperature, or can't stop shivering": "tiene la temperatura muy alta o muy baja, o no puede parar de tiritar", // not read yet
+  "your new hip suddenly hurts very badly, with or without a fall": "de repente la cadera nueva le duele muchísimo, con caída o sin ella", // not read yet
   "your leg suddenly looks shorter, or turned in or out": "de repente la pierna parece más corta, o girada hacia dentro o hacia fuera",
-  "you can no longer walk or put weight on the leg, even without a fall": "ya no puede caminar ni apoyar peso en la pierna, aunque no se haya caído",
+  "you can't move the hip, or can no longer walk or put weight on the leg, even without a fall": "no puede mover la cadera, o ya no puede caminar ni apoyar peso en la pierna, aunque no se haya caído", // not read yet
   "you have very bad hip pain after a fall or an injury": "tiene un dolor muy fuerte en la cadera después de una caída o una lesión",
   "your hip or leg tingles or has lost feeling after a fall or an injury": "siente hormigueo o ha perdido sensibilidad en la cadera o la pierna después de una caída o una lesión",
+  "your leg looks bent or twisted after a fall or an injury": "la pierna se ve doblada o torcida después de una caída o una lesión", // not read yet
   "you are confused or not making sense, or your speech is slurred": "siente confusión, dice cosas sin sentido o le cuesta pronunciar las palabras",
   "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)": "la piel se le pone azul, pálida o con manchas (si tiene la piel negra o morena, mire las palmas de las manos o las plantas de los pies)",
   "you have a rash that does not fade when you press it": "tiene un sarpullido que no desaparece al apretarlo",
   "you feel unwell and think that something is seriously wrong": "se encuentra mal y cree que le pasa algo grave",
-  "It could be a blood clot in the lungs, or an infection that has spread. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "Podría ser un coágulo de sangre en los pulmones, o una infección que se ha extendido. No conduzca usted. Pida a alguien que le lleve, o pida una ambulancia al 999. Lleve consigo sus medicinas.",
-  "It could be a blood clot in the lungs or an infection that has spread. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "Podría ser un coágulo de sangre en los pulmones o una infección que se ha extendido. También podría ser un hueso roto, o que la cadera nueva se haya salido de su sitio. No conduzca usted. Pida a alguien que le lleve, o pida una ambulancia al 999. Si no puede apoyarse en la pierna, llame al 999. Lleve consigo sus medicinas.",
+  "It could be a blood clot in the lungs, a broken bone, or an infection that has spread. Older people can have such an infection without a fever. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "Podría ser un coágulo de sangre en los pulmones, un hueso roto o una infección que se ha extendido. Las personas mayores pueden tener una infección así sin fiebre. No conduzca usted. Pida a alguien que le lleve, o pida una ambulancia al 999. Lleve consigo sus medicinas.", // not read yet
+  "It could be a blood clot in the lungs or an infection that has spread. Older people can have such an infection without a fever. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "Podría ser un coágulo de sangre en los pulmones o una infección que se ha extendido. Las personas mayores pueden tener una infección así sin fiebre. También podría ser un hueso roto, o que la cadera nueva se haya salido de su sitio. No conduzca usted. Pida a alguien que le lleve, o pida una ambulancia al 999. Si no puede apoyarse en la pierna, llame al 999. Lleve consigo sus medicinas.", // not read yet
   "Call {1} if": "Llame al {1} si",
   "you have fallen and can't get up": "se ha caído y no puede levantarse",
   "you have fallen and may have hurt your head, neck, back or hip": "se ha caído y puede haberse hecho daño en la cabeza, el cuello, la espalda o la cadera",
@@ -946,11 +960,10 @@ const sentences = {
   "your leg throbs or cramps": "siente latidos dolorosos o calambres en la pierna",
   "your hip or leg throbs or cramps": "siente latidos dolorosos o calambres en la cadera o la pierna",
   "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": "una pierna, a menudo la pantorrilla, se hincha más que antes, está caliente, o se pone roja, azul o más oscura (se ve peor en la piel negra o morena)",
-  "you have a high temperature, or you feel hot, cold or shivery": "tiene fiebre, o siente calor, frío o escalofríos",
+  "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "tiene fiebre, o siente calor, frío o escalofríos, pero no se encuentra muy mal", // not read yet
   "the wound leaks or has pus coming out": "de la herida sale líquido o pus",
   "redness, soreness, swelling or pain in the knee gets worse or does not get better": "el enrojecimiento, las molestias, la hinchazón o el dolor de la rodilla empeoran o no mejoran",
   "redness, soreness, swelling or pain in the hip or leg gets worse or does not get better": "el enrojecimiento, las molestias, la hinchazón o el dolor de la cadera o la pierna empeoran o no mejoran",
-  "very bad hip pain starts suddenly, but you can still stand and walk": "de repente empieza un dolor muy fuerte en la cadera, pero todavía puede estar de pie y caminar",
   "your hip is swollen and hot, or the skin around it changes colour": "la cadera está hinchada y caliente, o la piel de alrededor cambia de color",
   "you are coughing up blood": "tose sangre",
   "It could be an infection or a blood clot. You can also use 111 online.": "Podría ser una infección o un coágulo de sangre. También puede usar el 111 por internet.",
@@ -958,7 +971,7 @@ const sentences = {
   "you can't move the knee or put any weight on it": "no puede mover la rodilla ni apoyar ningún peso en ella",
   "the knee is very painful, badly swollen or has changed shape": "la rodilla duele mucho, está muy hinchada o ha cambiado de forma",
   "you have had a fall and are hurt or feel unwell": "se ha caído y se ha hecho daño o se encuentra mal",
-  "you have hit your head and take blood thinners": "se ha dado un golpe en la cabeza y toma anticoagulantes (medicinas para que la sangre no forme coágulos)",
+  "you have knocked your head without falling, and you take blood thinners": "se ha dado un golpe en la cabeza sin caerse, y toma anticoagulantes (medicinas para que la sangre no forme coágulos)", // not read yet
   "you are not sure whether to call 999": "tiene dudas sobre si llamar al 999",
   "They can tell you where to get help.": "Allí pueden decirle dónde conseguir ayuda.",
   "They can tell you where to get help. Call 111 too if you are not sure whether to call 999.": "Allí pueden decirle dónde conseguir ayuda. Llame también al 111 si tiene dudas sobre si llamar al 999.",
@@ -1059,7 +1072,7 @@ const sentences = {
   "What must I be able to do before I go home, and whom do I call if something worries me?": "¿Qué tendría que poder hacer antes de volver a casa, y a quién se puede llamar si algo preocupa?",
   "How should I get in and out of a car, and how soon could I take a bus?": "¿Cómo debería subir y bajar de un coche, y cuándo podría ir en autobús?",
   "My stairs at home are like this. How should I go up and down them at first?": "Las escaleras de casa son así. ¿Cómo debería subirlas y bajarlas al principio?",
-  "Which painkillers will I get, how long do I take them, and what if they make me feel ill?": "¿Qué calmantes habrá que tomar, cuánto tiempo, y qué se puede hacer si sientan mal?",
+  "Which painkillers will I get, which of my own may I still take, and what if they make me feel ill?": "¿Qué calmantes habrá que tomar, cuáles de los de casa se pueden seguir tomando, y qué se puede hacer si sientan mal?", // not read yet
   "Who will check my wound and take out the stitches, and when?": "¿Quién revisará la herida y quitará los puntos, y cuándo?",
   "How will you protect me from blood clots, for how long, and when should I call?": "¿Cómo se van a evitar los coágulos de sangre, cuánto tiempo, y cuándo habría que llamar?",
   "When may I shower, and how do I get socks and shoes on without bending too far?": "¿Cuándo podría volver a ducharse, y cómo se ponen los calcetines y los zapatos sin doblarse demasiado?",
@@ -1079,7 +1092,7 @@ const sentences = {
   "Which sports may I go back to, and when? Which should I leave out?": "¿Qué deportes se pueden volver a practicar, y cuándo? ¿Cuáles conviene evitar?", // not read yet
   "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "¿Cuánto tiempo es normal notar la piel dormida, y calor o chasquidos en la articulación, y cuándo habría que llamar?", // not read yet
   "How long will the operation take, and can I be asleep or drowsy for it?": "¿Cuánto durará la operación, y se puede pasar durmiendo, del todo o a medias?", // not read yet
-  "When must I stop eating and drinking, and which of my medicines may I take that day?": "¿A partir de qué hora no se puede comer ni beber, y qué medicinas de las habituales se pueden tomar ese día?", // not read yet
+  "When must I stop eating and drinking, which medicines must I stop before, and which may I take that day?": "¿A partir de qué hora no se puede comer ni beber, qué medicinas hay que dejar unos días antes, y cuáles se pueden tomar ese día?", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
@@ -1114,6 +1127,7 @@ const sentences = {
   "{1} says:": "{1} dice:",
   "See the card": "Ver la ficha",
   "See the {1} cards": "Ver las {1} fichas",
+  "See what came back": "Ver lo que llegó", // not read yet
   "{1}, at {2}": "{1}, en {2}",
 
   // What it crosses out, and why: "Tachado: un número sin fuente y un plazo sin fuente."

@@ -21,6 +21,7 @@ test("a page may not be framed by others, and its text can't become code", () =>
     assert.equal(headers["x-content-type-options"], "nosniff");
     assert.equal(headers["strict-transport-security"], "max-age=31536000", "a browser never comes back without encryption");
     assert.equal(headers["access-control-allow-origin"], undefined);
+    assert.equal(headers["cross-origin-opener-policy"], "same-origin", "whoever opened it has no hold on it");
   }
 });
 
@@ -30,13 +31,15 @@ test("other sites may read the public files, at any depth", () => {
   }
 });
 
-test("other sites may frame a bridge and read what it shares, and nothing else changes for it", () => {
+test("other sites may frame a bridge, open it in a window and read what it shares, and nothing else changes for it", () => {
   // The address with .html, too: the host sends its headers with the way to the shorter one.
   for (const path of ["action-bridge", "action-bridge.html", "bridge-actions.js", "agent-manifest.json"].flatMap((file) => [`/bridge/${file}`, `/rrj/bridge/${file}`])) {
     const { "content-security-policy": policy, "access-control-allow-origin": readers, ...others } = headersFor(rules, path);
     assert.equal(policy, policyOf("/").replace("; frame-ancestors 'self'", ""), path);
     assert.equal(readers, "*", `${path}: browsers refuse a header with two values`);
-    assert.deepEqual({ "content-security-policy": policyOf("/"), ...others }, headersFor(rules, "/"), path);
+    const { "cross-origin-opener-policy": opener, ...usual } = headersFor(rules, "/");
+    assert.ok(opener && !others["cross-origin-opener-policy"], `${path}: the official program may open a bridge and talk to it`);
+    assert.deepEqual({ "content-security-policy": policyOf("/"), ...others }, usual, path);
   }
 });
 

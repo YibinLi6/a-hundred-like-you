@@ -13,7 +13,7 @@ const IN_GENERAL = new Set(contentWords(`
   get gets got getting satisfied happy pleased disappointed unhappy improve improved improvement quality life
   operation operations operated surgery surgeries replacement replacements replaced joint joints knee knees hip hips hospital hospitals desk desks nhs trust
   result results outcome outcomes experience experiences figure figures data answer answers question questions tell show compare
-  six months month year years later afterwards since after before about
+  six months month year years later afterwards since after before about percentage percent proportion share
 `));
 const DISAPPOINTED = /\b(?:disappointed|unhappy)\b/i;
 

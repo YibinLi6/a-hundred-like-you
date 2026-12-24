@@ -298,7 +298,7 @@ const sayNumber = (share) => inFull(ofHundred(share));
 /** Shares under 1 or over 99 of 100 are said as such, never as "0" or "100". */
 const inFull = (of100) => (of100 === 0 ? t`fewer than 1` : of100 === 100 ? t`more than 99` : of100);
 /** The same for a number that a page can make stand out. */
-const inFigures = (of100) => ({ of100, text: inFull(of100) });
+export const inFigures = (of100) => ({ of100, text: inFull(of100) });
 
 /** "nine", in the middle of a sentence. */
 export const inWords = (number) => IN_WORDS[number] ?? t`${number}`;

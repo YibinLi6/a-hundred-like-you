@@ -153,7 +153,7 @@ export function answersAfter({ after, before, order = [] }) {
   const values = isSameQuestion(after, before) ? withThoseBefore(after, before) : after.values;
   if (order.length === 0) return values;
   const placeOf = ({ text }) => (order.includes(text) ? order.indexOf(text) : order.length);
-  return values.toSorted((one, other) => placeOf(one) - placeOf(other));
+  return [...values].sort((one, other) => placeOf(one) - placeOf(other));
 }
 
 function withThoseBefore(after, before) {

@@ -516,6 +516,11 @@ svg, canvas, img { display: block; }
   :root:has(.guide:focus-within) { scroll-padding-bottom: 0; } /* otherwise the page scrolls on with every letter */
   .caption, .caption.in-full { max-height: calc(100svh - 6rem); }
 }
+/* With letters twice as large the caption alone fills a small phone. It stands there whole, from its first line on, and the box comes after it. */
+@media (max-height: 26rem) and (max-width: 14rem) {
+  .guide:focus-within { bottom: min(0px, 100svh - var(--tall)); }
+  .caption, .caption.in-full { max-height: none; }
+}
 
 /* Only for ears. */
 .ears { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }

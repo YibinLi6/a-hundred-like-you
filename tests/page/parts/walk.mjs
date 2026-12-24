@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { tabTo } from "../helpers/ears.mjs";
-import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { askHere, letter } from "../helpers/offers.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
@@ -107,6 +108,130 @@ export function walk(world) {
     await page.getByRole("button", { name: "Not this" }).click();
     await on.click();
     await scene(page, "pictures");
+  });
+
+  test("a goal left out takes its questions along, wherever the browser's own buttons lead", async (t) => {
+    const kept = visitWith(["knee-kneel", "knee-night"], { state: "heard" });
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
+    const asks = async (nth, words) => {
+      await page.waitForFunction((nth) => document.querySelector("#about:not([hidden]) .nth")?.textContent === nth, nth);
+      assert.ok((await titleOf(page)).startsWith(words), await titleOf(page));
+    };
+    const [kneeling, sleeping] = ["knee-kneel", "knee-night"].map((id) => questions.get(id).nowQuestion.split(/(?<=\?)/)[0]);
+    await page.getByRole("button", { name: "Next: 4 short questions" }).click();
+    await asks("1 of 4", kneeling);
+    await page.getByRole("button", { name: "No, not at all" }).click();
+    await asks("2 of 4", sleeping);
+    for (const id of ["about", "heard"]) {
+      await page.goBack();
+      await scene(page, id);
+    }
+    await page.getByRole("button", { name: "Not this" }).last().click();
+    await page.goForward();
+    await asks("1 of 4", kneeling);
+    assert.equal(await textOf(page, '#about .ballot [aria-pressed="true"]'), "No, not at all");
+    await page.goForward();
+    await asks("1 of 2", "Do you consider yourself to have a disability?");
+
+    await page.goBack();
+    await page.goBack();
+    await scene(page, "heard");
+    await page.getByRole("button", { name: "Not this" }).click();
+    for (const goOn of ["goForward", "reload"]) {
+      await page[goOn]();
+      await ready(page);
+      await scene(page, "heard");
+      assert.match(await textOf(page, "#heard"), /Left out: Kneel down and get up again Put it back Left out: Sleep without pain Put it back/);
+    }
+  });
+
+  test("whoever types that it is the other joint sees their goals for that one, and nothing leads back to the first", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-stairs"], { off: true }), place: KNEELING });
+    await answered(page);
+    await page.getByRole("button", { name: "Next: stairs" }).first().click();
+    await page.waitForFunction(() => /stairs/.test(document.querySelector("#answer h1").textContent));
+    await write(page, "Sorry, it's my hip, not my knee.");
+    await page.locator("#guide-box").press("Enter");
+    await scene(page, "heard");
+    // Kneeling was tapped, and nobody with a new hip was asked about it.
+    assert.deepEqual(await page.locator("#heard .band h2").allInnerTexts(), [questions.get("hip-stairs").name]);
+    await page.goBack();
+    await scene(page, "about");
+    assert.ok(questions.get("hip-stairs").nowQuestion.startsWith(await titleOf(page)), "the way back leads to an answer about the knee");
+    await page.goBack();
+    await scene(page, "heard");
+  });
+
+  test("whoever says in the middle of the questions that it is the other joint is asked no old one again", async (t) => {
+    const kept = visitWith(["knee-kneel", "knee-night"], { state: "heard", off: true });
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
+    const nth = (words) => page.waitForFunction((words) => document.querySelector("#about:not([hidden]) .nth")?.textContent === words, words);
+    await page.getByRole("button", { name: "Next: 4 short questions" }).click();
+    for (const [i, answer] of ["No, not at all", "Every night"].entries()) {
+      await nth(`${i + 1} of 4`);
+      await page.getByRole("button", { name: answer }).click();
+    }
+    await nth("3 of 4");
+    await write(page, "Sorry, it's my hip, not my knee.");
+    await page.locator("#guide-box").press("Enter");
+    await scene(page, "heard");
+    for (const old of ["3 of 4", "2 of 4", "1 of 4"]) {
+      await page.evaluate(() => new Promise((there) => { addEventListener("popstate", () => setTimeout(there), { once: true }); history.back(); }));
+      assert.equal(await textOf(page, "#about .nth"), "1 of 3", `where ${old} was`);
+      assert.ok(questions.get("hip-night").nowQuestion.startsWith(await titleOf(page)), await titleOf(page));
+    }
+    await page.getByRole("button", { name: "Every night" }).click();
+    await nth("2 of 3");
+  });
+
+  test("cards about the first joint are on no page of the other one", async (t) => {
+    const taps = { "now:hip-stairs": questions.get("hip-stairs").levels[0] };
+    const kept = visitWith(["knee-kneel", "knee-stairs"], { off: true, taps, cards: ["E01", "E08"] });
+    const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
+    const marks = page.locator("#heard .brought");
+    await marks.nth(1).waitFor();
+    await write(page, "Sorry, it's my hip, not my knee.");
+    await page.locator("#guide-box").press("Enter");
+    await page.waitForFunction((name) => [...document.querySelectorAll("#heard .band h2")].map((title) => title.innerText).join() === name, questions.get("hip-stairs").name);
+    assert.equal(await marks.count(), 0);
+    await page.getByRole("button", { name: "Next: how it went" }).click();
+    await answered(page);
+    await letter(page, "#help").waitFor(); // about the hip nobody has been asked yet
+    assert.equal(await textOf(page, "#answer .down button"), "What might help?");
+    await askHere(page, "#help");
+    const cards = page.locator("#help article");
+    await cards.first().waitFor();
+    assert.equal(await textOf(page, "#answer .down button"), `What might help? ${await cards.count()} cards`);
+  });
+
+  test("where the other joint leaves no goal, the pictures for that joint are there", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { off: true }), place: KNEELING });
+    await answered(page);
+    await write(page, "It's my hip.");
+    await page.locator("#guide-box").press("Enter");
+    await scene(page, "pictures");
+    assert.equal(await textOf(page, '#pictures .switch [aria-pressed="true"]'), "My hip");
+    assert.ok(await page.locator('.tile[data-id="hip-socks"]').isVisible());
+    assert.match(await caption(page), /^People with a new hip were not asked about kneeling\. What else matters to you\?/);
+  });
+
+  test("a word about another joint takes nobody's number away", async (t) => {
+    const kept = visitWith([{ quote: "kneel in my garden again after my new knee", question: "knee-kneel" }], { off: true });
+    const page = await openPage(t, world.sites, { kept, place: KNEELING });
+    await answered(page);
+    const number = await titleOf(page);
+    const say = async (words) => {
+      await write(page, words);
+      await page.locator("#guide-box").press("Enter");
+      await page.waitForFunction((words) => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.words.at(-1) === words, words);
+    };
+    await say("My hip hurts too. Does that matter?");
+    await caption(page);
+    assert.equal(await titleOf(page), number);
+    await say("My sister had a new hip last year. How long was she in hospital?");
+    assert.equal(await titleOf(page), number);
   });
 
   test("an answer that still needs a tap asks for it first", async (t) => {

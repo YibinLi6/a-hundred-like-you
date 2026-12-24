@@ -70,6 +70,7 @@ export default {
 
   between: [", ", ", a ", "."],
   thanBefore: ["u {n} na 100 było lepiej niż przed operacją", "u {n} było tak samo", "u {n} było gorzej", "u {n} na 100 było tak samo jak przed operacją", "u nikogo nie było gorzej"],
+  worseFirst: (joint) => [`mówiło, że problemy ${JOINT[joint].withIt} są takie same jak wcześniej lub większe`, "{n} mówiło, że są dużo mniejsze"],
 
   within: (usual, low, high) => `To mieści się w tym, co robi przypadek: ${usual}, a samym przypadkiem większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}.`,
   outside: (usual, low, high) => `To jest trochę poza tym, co zwykle robi przypadek: ${usual}, a samym przypadkiem większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}, ale nie wszystkie.`,
@@ -141,6 +142,9 @@ export default {
   heardBut: (words, others) => `Rozumiem: ${words}, ale o ${others} nikogo nie pytano.`,
   nobodyAsked: (others) => `O ${others} nikogo nie pytano.`,
   notAsked: "O to nikogo nie pytano.",
+  onlyThere: { kneel: "klękanie", giveway: "uginanie się kolana", sudden: "nagły, ostry ból", socks: "zakładanie skarpetek, pończoch lub rajstop" },
+  notWith: (joint, topics) => `Osób z nowym ${{ knee: "kolanem", hip: "biodrem" }[joint]} nie pytano o ${topics}.`,
+  whatElse: "Co jeszcze jest ważne?",
   closest: (question, could) => `Najbliższe pytanie: ile osób ${could}?`,
   whichJoint: "Chodzi o kolano czy o biodro?",
   choice: "O tym, czy się operować, decyduje pacjent razem z chirurgiem.",

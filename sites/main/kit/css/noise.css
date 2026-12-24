@@ -10,7 +10,7 @@
 .noise .foot p { font-size: var(--t-small); line-height: 1.4; }
 
 .noise .outside { display: flex; flex-direction: column; }
-.range { margin-top: 1.5rem; font: 700 min(24vw, max(6rem, 11.4vw), 10.25rem)/.8 var(--display); letter-spacing: -.055em; white-space: nowrap; }
+.range { margin-top: 1.5rem; font: 700 min(24vw, max(6rem, 11.4vw), 10.25rem)/.8 var(--display); letter-spacing: -.055em; }
 .range small { font-size: .5em; letter-spacing: -.03em; }
 .noise .outside > .t-head { margin-top: .75rem; }
 .blur { position: relative; flex: 1; min-height: 16rem; margin: 1.5rem calc(-1 * var(--side)) 0; }
@@ -26,4 +26,9 @@
   .bands { display: flex; justify-content: space-between; gap: .5rem; }
   .hides { min-height: 0; }
   .blur { flex: none; height: 18rem; }
+}
+@media (max-width: 18rem) { /* a phone with letters twice as large */
+  .noise .ask { grid-template-columns: minmax(0, 1fr); }
+  .noise .switch.across { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bands { flex-wrap: wrap; }
 }
