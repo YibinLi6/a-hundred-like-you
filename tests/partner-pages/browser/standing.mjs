@@ -76,12 +76,14 @@ describe("whether the studies behind the evidence desk's cards still stand", whe
   }
 
   test("it counts up while it looks, and nothing below moves up under a second tap", () => at("the evidence desk", WIDE, async (page) => {
-    const below = () => page.locator("#others").evaluate((one) => Math.round(one.getBoundingClientRect().top + scrollY)), before = await below(), seen = [];
+    // Everything in one look: between two looks it can be through.
+    const look = () => page.evaluate(() => [document.querySelector("#standing.looking") !== null, Math.round(document.getElementById("others").getBoundingClientRect().top + scrollY), document.querySelector("#standing .says").textContent]);
+    const [, before] = await look(), seen = [];
     await ask(page, "Ask CiteGuard").dblclick();
-    for (let i = 0; i < 12; i++) {
-      const found = /^CiteGuard has looked up (\d+) of (\d+)\. 10\./.exec(await says(page));
+    for (let [isLooking, below, text] = await look(); isLooking; [isLooking, below, text] = await look()) {
+      const found = /^CiteGuard has looked up (\d+)\sof\s(\d+)\.10\./.exec(text);
       if (found) seen.push(found.slice(1).map(Number));
-      assert.equal(await below(), before);
+      assert.equal(below, before);
       await page.waitForTimeout(100);
     }
     assert.ok(seen.length > 3 && seen.at(-1)[0] > seen[0][0] && seen.every(([, all]) => all === ALL), JSON.stringify(seen));

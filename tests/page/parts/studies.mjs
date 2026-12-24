@@ -134,9 +134,11 @@ export function studies(world) {
     const at = () => change.evaluate((one) => one.getBoundingClientRect().top + scrollY), before = await at();
     await tapTwice(page, ask(page));
     assert.ok(/^#\/sheet$|sheet/.test(await page.evaluate(() => location.hash)) || await page.locator("#sheet").isVisible(), "they are still here");
+    // The words and the ticks in one look: between two looks the next study can come in.
+    const look = () => page.evaluate(() => [document.querySelector("#sheet .still-stands .t-label").textContent.replace(/\s+/g, " "), [...document.querySelectorAll("#sheet .sheets span")].map(({ className }) => className)]);
     const seen = [];
-    while ((await sheetsIn(page)).includes("")) {
-      seen.push([await textOf(page, "#sheet .still-stands .t-label"), (await sheetsIn(page)).filter(Boolean).length]);
+    for (let [text, sheets] = await look(); sheets.includes(""); [text, sheets] = await look()) {
+      seen.push([text, sheets.filter(Boolean).length]);
       assert.ok(await at() >= before - 1, "what stands below has moved up");
       await page.waitForTimeout(100);
     }
