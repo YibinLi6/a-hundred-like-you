@@ -167,7 +167,7 @@ test("the first look asks people to read the list number out, not to share a scr
 });
 
 test("the documents say what a public file about the same people makes of an exact total", () => {
-  assert.match(README, /A hidden table can count every one of them\. But the exact total is public, and next to a public file about the same people it can undo the blanks\./);
+  assert.match(README, /A hidden table can count every one of them\. But an exact total next to a public file about the same people can undo the blanks\./);
   assert.match(README, /- \*\*A public file about the same people\.\*\* It shows who is in each group, record by record/);
   assert.match(FOR_HOSPITALS, /on who knows whom, and on what else is public about the same patients/);
 });

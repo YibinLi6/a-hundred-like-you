@@ -68,6 +68,7 @@ test("a word such as \"total\" that is somebody's answer stays", () => {
 
 test("slips of the pen are found, and words that only look alike are not", () => {
   const slips = (values, known) => slipsIn(Object.entries(values).map(([text, people]) => ({ text, people })), known).map(({ text, meant }) => `${text} > ${meant}`);
+  assert.deepEqual(slips({ "No trouble": 20, "No Trouble": 9, "no trouble": 1 }, ["no trouble"]), ["No trouble > no trouble", "No Trouble > no trouble"], "the catalogue knows best");
   assert.deepEqual(slips({ "no trouble": 160, "a lot of trouble": 90, "a lot of truoble": 1, "No Trouble": 2, "a litle trouble": 1, "a little trouble": 80 }),
     ["a lot of truoble > a lot of trouble", "No Trouble > no trouble", "a litle trouble > a little trouble"]);
   assert.deepEqual(slips({ "can do it": 100, "can't do it": 9, typical: 90, atypical: 3, "type I": 90, "type II": 3, "ward 3A": 90, "ward 3B": 3, mild: 90, wild: 1, "10-12": 90, 1012: 1, possible: 90, impossible: 2, 1: 90, "-1": 1, "1.0": 1, "": 3, "-": 2 }), []);
@@ -100,7 +101,7 @@ test("a desk with other names for its columns and answers says what they mean, a
 
   clinics.write("north/words.json", JSON.stringify(WORDS));
   const { out, figures, problem } = look("north/german.csv", Buffer.from(german(), "latin1"), "--words", "north/words.json");
-  assert.match(out, /german\.csv: 200 rows, 200 of them to be counted\n(.*\n)* +3 columns and 9 answers go by the names in your own words\.\n/);
+  assert.match(out, /german\.csv: 200 rows, 200 of them to be counted\n(.*\n)* +3 columns and 9 answers go by your own words\.\n/);
   assert.match(problem, /^Nothing is published yet\. First make sure that every desk has the same list/, "nothing else is wrong");
   assert.deepEqual(figures, [199, 50, 75], "the 9 is no answer");
 });
