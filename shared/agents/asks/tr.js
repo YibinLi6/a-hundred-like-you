@@ -27,6 +27,7 @@ export default {
 
   went: "nasıl geçti/gitti/oldu/olmuş/geçmiş | sonuçlar*/sonuçları | peki ya | insan*/kişi*/hasta*/başkala* … daha iyi*",
   able: "*ebilecek/*abilecek/*ebilir/*abilir … miyim/mıyım/mi/mı/miyiz/mıyız | ihtimal/ihtimali/olasılık/olasılığı/şans/şansım",
+  leave: "bu/böyle … olur mu/uygun mu/doğru mu/güvenli mi/erken mi/sakıncalı mı | olur mu/uygun mu/güvenli mi/sakıncası var | çok erken | beklemeli miyim",
   worse: "daha kötü/iyi | kötü mü | iyi mi",
   compare: "çok/az/normal/fazla mu/mı/mi | normal/olağan mi/mı | ortalama* üstünde/altında/göre",
   meaning: "ne demek | ne anlama/demektir | anlamıyorum/anlamadım/anlayamadım | açıkla*",

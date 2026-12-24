@@ -31,6 +31,7 @@ export default {
 
   went: "wie ist/sind/lief/liefen/war/waren/ging/erging/geht | welche ergebnisse | und mit/bei/für | leute/menschen/patienten/andere/anderen/meisten … besser/danach/hinterher/nachher/wieder",
   able: "werde/wird/werden … können/schaffen | jemals/irgendwann | kann/können ich/sie/er/wir/man … überhaupt | chance/chancen/wahrscheinlich/wahrscheinlichkeit",
+  leave: "ist/wäre das/es in ordnung/ok/okay/erlaubt/sicher/vernünftig/ratsam/zu/noch | darf ich das | geht das schon/dann/überhaupt | zu früh | soll/sollte ich lieber warten",
   worse: "schlechter/besser/schlimmer/gut/schlecht/beste/besten/gute/schlechte",
   compare: "ist/sind das/es/@n … viel/viele/wenig/wenige/normal/üblich | über/unter dem durchschnitt | im vergleich",
   meaning: "was bedeutet/bedeuten/heißt/heißen/sagt/sagen das/dies/diese/dieser/die/der/@n | verstehe/versteh/kapiere … nicht | was heißt | erklär*",

@@ -33,6 +33,7 @@ export default {
 
   went: "comment ça/cela s/c/est/a/se | comment s est/sont | comment ont/a | quels/quel résultats/résultat | quels sont les résultats | et pour/avec | gens/personnes/patients/autres … mieux/après/ensuite",
   able: "pourrai/pourra/pourrons/pourrais/pourrait/arriverai/arrivera/remarcherai/réussirai | vais/va/allons pouvoir | serai/sera capable | chance/chances/probabilité/probable",
+  leave: "c est/serait … bien/raisonnable/prudent/permis/autorisé/trop/sage/possible | est ce … trop/raisonnable/prudent/permis/autorisé/sage | trop tôt | j ai le droit | on me laisse/laissera | ai je tort/raison | faut il attendre",
   worse: "pire/pires/mieux/meilleur*/bon/bonne/mauvais/mauvaise | moins bien/bon/bonne",
   compare: "c est beaucoup/peu/normal/courant/fréquent | est ce beaucoup/peu/normal/courant/fréquent | est ce que c est beaucoup/peu/normal | dans/au dessus/dessous la/de moyenne",
   meaning: "veut/veulent dire | ça/cela/que signifie/signifient | ne comprends/comprend pas | comprends/comprend pas | expliquez/explique/expliquer",

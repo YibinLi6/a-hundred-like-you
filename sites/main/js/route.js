@@ -68,6 +68,7 @@ function startsWithGoals(visit) {
   const { finder } = visit;
   const words = latestWords(visit);
   if (isCourtesy(words) || finder.isOnly("hello", words) || finder.isOnlyTheJoint(words)) return false;
+  if (asksForLeave(visit, words) || (visit.finder.isRequest(words) && tellingTopic(visit, words))) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;
   if (finder.asksFor(words).some((what) => what in TOOL_FOR)) return false;
@@ -77,6 +78,17 @@ function startsWithGoals(visit) {
 }
 
 const hasACard = ({ finder }, words) => desksOn(finder.topicsIn(words)).length > 0;
+// "I want to fly in June. Is that too soon?" A card tells, and no figure.
+const asksForLeave = (visit, words) => visit.finder.asks("leave", words) && hasACard(visit, words);
+
+// With one of these a question is not about whether they will be able to: "Do I put the crutch or the leg down first?"
+const TELLING = ["told not to", "without the operation", "crutches"];
+const asksForAFigure = ({ finder }, words) => ["went", "wrong", "able"].some((kind) => finder.asks(kind, words));
+function tellingTopic(visit, words) {
+  const topic = visit.finder.topicsIn(words).find((one) => TELLING.includes(one));
+  return topic === "crutches" && asksForAFigure(visit, words) ? undefined : topic;
+}
+
 function isForThePage(visit, words) {
   const { finder, joint } = visit, asks = (kind) => finder.asks(kind, words);
   if (finder.asksWhetherToOperate(words) || FOR_THE_PAGE.some(asks)) return true;
@@ -85,17 +97,23 @@ function isForThePage(visit, words) {
   return !isTrouble && finder.match(words, joint || "knee").goals.length > 0 && ON_A_FIGURE.some(asks);
 }
 
+// Whoever tells one of these asks for help, without a question. But a knee swells before the operation, too. And
+// "I live alone" only tells about them when it stands next to what they want to do again.
+const ASKS_FOR_HELP = [...TROUBLES.filter((topic) => topic !== "swelling"), "told not to", "more help"];
+const ASKS_ALONE = ["living alone", "a fall"];
+function asksByTelling(visit, topics) {
+  const isAlone = !findsGoals(visit);
+  return topics.some((topic) => (ASKS_FOR_HELP.includes(topic) && (isAlone || visit.goals.length > 0)) || (isAlone && ASKS_ALONE.includes(topic)));
+}
+
 // "Can I get sick pay?" "Can mum be left alone?" "My leg is swollen." No line of asks/ knows these ways to ask, but
 // there are cards on it. Whether they will be able to do something, and how it went for others, has a figure, and that
 // comes first, and so does a goal as long as none is on the page, but for "My doctor said never kneel".
 function byTopic(visit, words) {
   const { finder, joint, goals } = visit, topics = finder.topicsIn(words);
-  // Without a question, a trouble after the operation asks for help. But a knee swells before it, too.
-  const asksByItself = (topic) => (topic !== "swelling" && TROUBLES.includes(topic)) || topic === "told not to" || topic === "more help";
-  if (!finder.isRequest(words) && !(goals.length && topics.some(asksByItself))) return [];
+  if (!finder.isRequest(words) && !asksByTelling(visit, topics)) return [];
   if (isForThePage(visit, words) || finder.asksAboutThePage(words) || finder.asks("privacy", words) || finder.asksADoctor(words) || finder.asksAboutDying(words)) return [];
-  const telling = topics.find((topic) => topic === "told not to" || topic === "without the operation");
-  const isAFigure = !goals.length || ["went", "wrong", "able"].some((kind) => finder.asks(kind, words));
+  const telling = tellingTopic(visit, words), isAFigure = !asksForLeave(visit, words) && (!goals.length || asksForAFigure(visit, words));
   if (!telling && isAFigure && finder.match(finder.subjectsIn(words).question, joint || "knee").goals.some(({ strong }) => strong)) return [];
   if (finder.asks("went", words) && neverAsked(visit, words)) return [];
   // "How big is the scar?" "Is a half knee better?" The desk for such things says itself that it has nothing on this,
@@ -119,9 +137,17 @@ function plainlyWanted(visit, words) {
   return meansThere ? ["my_hospital_desk", ...tools] : tools;
 }
 
+// A question next to a goal that has a topic of its own: "I still can't do my laces. Who sends me back to physio?"
+function byItsOwnTopic(visit, words) {
+  const { finder, joint } = visit, { asked, question } = finder.subjectsIn(words);
+  const isApart = question.length < words.trim().length && finder.asksSomething(question) && !finder.match(question, joint || "knee").goals.length;
+  return isApart && !asksForAFigure(visit, question) ? desksOn(asked).slice(0, 1) : [];
+}
+
 /** The desk of ours that some words of the visitor ask for and that has not been asked yet: { tool, input }, or null. */
 export function deskAskedFor(visit, words, used) {
-  const tool = words && plainlyWanted(visit, words).find((one) => PARTNERS.includes(one) && !used.has(one));
+  const wanted = words ? plainlyWanted(visit, words) : [];
+  const tool = (wanted.length || !words ? wanted : byItsOwnTopic(visit, words)).find((one) => PARTNERS.includes(one) && !used.has(one));
   return tool ? { tool, input: { request: words } } : null;
 }
 

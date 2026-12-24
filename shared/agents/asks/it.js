@@ -32,6 +32,7 @@ export default {
 
   went: "com/come è/sono/e andata/andato/andate/andati/stata/stato | come va | quali/che risultati | e per/con | persone/pazienti/altri/gente … meglio/dopo/poi",
   able: "potrò/potrà/potremo/potrei/riuscirò/riuscirà/riusciremo/tornerò/tornerà | sarò/sarà in grado/capace | possibilità/probabilità/probabile",
+  leave: "va/andrebbe bene | è/sarebbe prudente/permesso/sicuro/consigliabile/troppo/presto | troppo presto | faccio bene/male | devo/dovrei aspettare",
   worse: "peggio/peggiore/peggiori/meglio/migliore/migliori/buono/cattivo/bravi",
   compare: "è/sono tanto/tanti/molto/molti/poco/pochi/normale/comune | è questo/quello tanto/molto/poco/normale | sopra/sotto la media",
   meaning: "cosa/che significa/significano/vuol/vogliono | non lo/la capisco | non capisco | spiega/spieghi/spiegami/spiegatemi/spiegarmi",

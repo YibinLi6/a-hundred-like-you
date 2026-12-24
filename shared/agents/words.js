@@ -303,7 +303,7 @@ export class Words {
     const { text } = fold(request);
     if (this.english) return ABOUT_US.test(text);
     const isVeryShort = HAN.test(text) ? text.length <= VERY_SHORT_IN_SIGNS : text.split(" ").length <= VERY_SHORT;
-    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || !topicsIn(request).length || ["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0);
+    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || !topicsIn(request).length || (["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0) && !topicsIn(request).includes("crutches"));
   }
 
   /** Whether there is no more than one question in a text. */

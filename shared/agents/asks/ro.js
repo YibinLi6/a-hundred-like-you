@@ -28,6 +28,7 @@ export default {
 
   went: "cum a/au fost/mers/le | cum le a | cum s a/au | ce rezultate | care sunt rezultatele | și cu/pentru | oamenii/persoanele/alții/pacienții … bine/apoi/ulterior/după",
   able: "voi/va/vom/o/am … putea/reuși/pot/poată | șansa/șanse/șansele/probabil/probabilitate/probabilitatea",
+  leave: "e/este/ar fi bine/sigur/prudent/permis/indicat/prea/ok/okay | prea devreme | fac bine/rău | ar trebui să aștept",
   worse: "mai rău/prost/bun/bine/slab/slabă/bună | e/este bun/bună/slab",
   compare: "e/este/sunt mult/mulți/puțin/puțini/normal/obișnuit | asta e/este mult/puțin/normal | e/este asta mult/puțin/normal | peste/sub medie",
   meaning: "ce înseamnă/semnifică | ce vrea să zică/spună | nu înțeleg | explică*/explicați*/explica",

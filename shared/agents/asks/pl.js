@@ -27,6 +27,7 @@ export default {
 
   went: "jak poszło/było/wypadło/wypadła/wygląda/wyglądało/im/ludziom | jakie są/były wyniki | jakie wyniki | a co/jak z/ze | ludzie/ludziom/osoby/osobom/inni/innym/pacjenci/pacjentom … lepiej/potem/później",
   able: "będę/będzie/będziemy … mógł/mogła/mogli/mogły/umieć/umiał/umiała/stanie/potrafić | szansa/szanse/szans/prawdopodobieństwo",
+  leave: "czy to/tak … bezpieczne/rozsądne/dozwolone/wolno/można/dobrze/wcześnie/ok/okej | za wcześnie | czy powinnam/powinienem poczekać",
   worse: "gorszy/gorsza/gorsze/gorzej/lepszy/lepsza/lepsze/lepiej/dobry/zły",
   compare: "czy to dużo/mało/normalne/normalna/zwykłe/częste/sporo | to dużo/mało/normalne | powyżej/poniżej średniej",
   meaning: "co to/ta/te/ten znaczy/oznacza | co … znaczy/oznacza/oznaczają/znaczą | nie rozumiem | wyjaśni*/wytłumacz*",

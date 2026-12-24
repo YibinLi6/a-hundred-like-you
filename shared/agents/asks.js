@@ -8,6 +8,7 @@
 //                           something, and how to go about it
 //   hospital, went, worse   for the hospital's own desk
 //   able                    whether they will be able to do it one day, which a figure answers best
+//   leave                   whether they may do what they told: "I want to fly in June. Is that too soon?"
 //   sheet                   questions for the appointment
 //   meaning, compare        what a figure means, and whether it is a lot
 //   behind                  what a figure leaves out: "Only 12?", "And the others?"

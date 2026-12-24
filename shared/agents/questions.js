@@ -22,7 +22,7 @@ const INSIDE = /\b(?:can|could|should|do|does|will|would|is|are|what|(?:know|won
 // inside counts anywhere in a sentence, and first only where one of its clauses begins.
 const OTHERS = {
   es: {
-    inside: /\b(?<!\b(?:en|unos|unas) )cuant[oa]s?\b(?! antes| mas)|\bcuando (?:me |se |nos |la |lo |le |te )?(?:puedo|puede|pueden|podre|podra|podria|podriamos|podremos|podemos|voy a|vamos a|va a|van a|debo|debe|deberia|tengo que|hay que|toca|empiezo|empezare|estare|sera|volvere|vuelvo a)\b|\bcomo (?:me |se |lo |la |le |nos )?(?:puedo|puede|hago|hacer|debo|evito|evitar|cuido|cuidar|subo|bajo|lavo|pongo|ducho|visto|siento|levanto|acuesto|preparo|sabe|saber|se|es de|funciona)\b|(?<!\blo )\bque (?:puedo|podria|debo|deberia|tengo que|hay que|se puede|pasa|pasara|pasaria|hago|hacemos|necesito|necesitare|ejercicios?|sillas?|movimientos|ropa|hace falta|me llevo|es mejor)\b|\bsab(?:e|en|eis) si\b|\b(?:quiero|quisiera|querria|queria|gustaria|necesito) saber\b|\bme pregunto\b/,
+    inside: /\b(?<!\b(?:en|unos|unas) )cuant[oa]s?\b(?! antes| mas)|\bcuando (?:me |se |nos |la |lo |le |te )?(?:puedo|puede|pueden|podre|podra|podria|podriamos|podremos|podemos|voy a|vamos a|va a|van a|debo|debe|deberia|tengo que|hay que|toca|empiezo|empezare|estare|sera|volvere|vuelvo a)\b|\bcomo (?:me |se |lo |la |le |nos )?(?:puedo|puede|hago|hacer|debo|evito|evitar|cuido|cuidar|subo|bajo|lavo|pongo|ducho|visto|siento|levanto|acuesto|preparo|sabe|saber|se|es de|funciona)\b|(?<!\blo )\bque (?:puedo|podria|debo|deberia|tengo que|hay que|se puede|pasa|pasara|pasaria|hago|hacemos|necesito|necesitare|ejercicios?|sillas?|movimientos|ropa|hace falta|me llevo|es mejor)\b|\bsab(?:e|en|eis) si\b|\bno (?:se|sabemos|tengo claro|estoy segur[ao]) (?:de )?(?:si|que|cual|cuando|cuanto|como|quien|donde)\b|\bpreguntan? (?:si|cuando|cuanto|como)\b|\b(?:quiero|quisiera|querria|queria|gustaria|necesito) saber\b|\bme pregunto\b/,
     first: /^(?:(?:a |de |con |en |hasta |desde )?que (?!me\b|se\b|no\b|la\b|el\b)|(?:a |de |con |para )?(?:cual|cuales|quien|quienes)\b|donde\b|adonde\b|por que\b|(?:me |se |nos |le |la |lo |te )?(?:puedo|puede|pueden|podre|podra|podran|podria|podrian|podremos|podemos|debo|debe|deberia|tengo que|tendre que|hay que|hace falta|habra que|dejan|dejaran|cubre)\b|(?:es|sera|seria) (?:normal|bueno|malo|mejor|seguro|peligroso|necesario|posible|verdad|obligatorio|grave)\b|(?:sirven?|ayudan?|funcionan?|vale la pena|merece la pena)\b|hay (?:algo|algun|alguna|alguien|riesgo|peligro)\b)/,
   },
   fr: {
@@ -54,7 +54,7 @@ const OTHERS = {
   },
   // Chinese says it in the sentence. But "什么都做不了" and "没多久" only tell something.
   zh: {
-    inside: /[吗嗎]$|(\p{Script=Han})[不没沒]\1|(?<![不没沒])(?:怎[么麼样樣]|什[么麼]|啥|[为為]何|如何|[谁誰]|哪|多[久少远遠重高大长長])(?![^ ]{0,4}[都也])|[几幾][^ ]{0,4}(?:能|可以|才)|[要住用做打歇休等戴穿待][几幾]|想知道|想[问問]|想了解|[请請][问問教]/u,
+    inside: /[吗嗎]$|(\p{Script=Han})[不没沒]\1|(?<![不没沒])(?:怎[么麼样樣]|什[么麼]|啥|[为為]何|如何|[谁誰]|哪|多[久少远遠重高大长長])(?![^ ]{0,4}[都也])|[几幾][^ ]{0,4}(?:能|可以|才)|[要住用做打歇休等戴穿待][几幾]|想知道|想[问問]|想了解|[请請][问問教]|先[^，。]{1,10}还是|(?:是|好)[^，。还]{0,10}还是|^[^，。还]{2,6}还是(?!.*(?:[不很疼痛肿累没有老总在]|得))[^，。]{2,6}$/u,
   },
 };
 const OPENS = /^(?:(?:hola|oiga|perdone|y|pero|entonces|bonjour|et|mais|alors|hallo|und|aber|also|buongiorno|e|ma|allora|ola|entao|dzien dobry|a|ale|buna ziua|si|dar) )+/;
