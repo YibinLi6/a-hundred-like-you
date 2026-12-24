@@ -35,14 +35,16 @@ export function unfold(request) {
   for (let i = 0; i < rest.length; i += 2) said.set(rest[i].toLowerCase(), sentence(rest[i + 1]));
   if (!said.has("question")) return request;
   const [, question, told] = /^([^?]*\?)\s+([^?]+)$/.exec(said.get("question")) ?? [null, said.get("question")]; // "How many can kneel? She can't."
+  const [, disabled, beyond] = /^(.*?[.;!?])\s+(\S.*)$/s.exec(said.get("disability") ?? "") ?? [null, said.get("disability")]; // "No. Her husband has one."
   return [
     sentence(before),
-    TROUBLED.test(said.get("disability")) ? `Disability: ${said.get("disability")}` : null, // before the question: it may be about something else
+    TROUBLED.test(disabled) ? `Disability: ${disabled}` : null, // before the question: it may be about something else
     question && askingHowMany(ASKS.test(question) ? question : `How many ${question}`).replace(/[.?!]*$/, "?"),
     now(said.get("now")),
     told,
-    said.get("person"),
-    disability(said.get("disability")),
+    said.has("person") ? `Person: ${said.get("person")}` : null, // so "her husband" behind it is somebody else
+    disability(disabled),
+    beyond,
   ].filter(Boolean).join(" ");
 }
 

@@ -94,6 +94,48 @@ says("several people could be meant", [
   ["My mum is disabled and my dad has asthma. How many can climb the stairs after a new hip?", "hip-stairs", {}],
 ]);
 
+// "Person: a woman" says who it is about. What follows about her husband is only his.
+says("somebody beside the person", [
+  ["Person: a woman. Her husband is disabled. How many can kneel after a new knee?", "knee-kneel", { sex: "woman" }],
+  ["How many can kneel after a new knee? Now: with great difficulty. Person: a man. Disability: no. His wife has diabetes and can't kneel at all.", "knee-kneel", { now: "1", disability: "no", sex: "man" }],
+  ["How many can kneel after a new knee? A woman, 74. Her sister has had knee pain for ten years. Disability: yes.", "knee-kneel", { disability: "yes", sex: "woman" }],
+  ["How many can kneel after a new knee? Now: can't kneel. Person: a person. Their wife is anxious.", "knee-kneel", { now: "0" }],
+  ["How many can kneel after a new knee? Person: male, 80. His brother can hardly kneel.", "knee-kneel", { sex: "man" }],
+  ["How many can kneel after a new knee? Person: my mother. Her husband kneels easily.", "knee-kneel", { sex: "woman" }],
+  ["How many can kneel after a new knee? Person: her father. His wife has asthma. He can hardly kneel.", "knee-kneel", { now: "1", sex: "man" }],
+  ["How many can kneel after a new knee? She has two sons and asthma.", "knee-kneel", { sex: "woman", conditions: "1" }],
+  ["How many can kneel after a new knee? She lives with her sister, a disabled woman.", "knee-kneel", { sex: "woman" }],
+  ["How many can kneel after a new knee? My mother, a woman of 70, looks after my father, a disabled man.", "knee-kneel", { sex: "woman" }],
+  // But here it is about him.
+  ["Her husband can hardly kneel. Disability: no. How many can after a new knee?", "knee-kneel", { now: "1", disability: "no", sex: "man" }],
+]);
+
+// Whoever asks for somebody else is not the one it is about.
+says("somebody who asks for somebody else", [
+  ["The user is asking about their mother. She is disabled. How many can kneel after a new knee?", "knee-kneel", { disability: "yes", sex: "woman" }],
+  ["A visitor asks about his wife, who has diabetes. How many can kneel after a new knee?", "knee-kneel", { sex: "woman", conditions: "1" }],
+  ["A disabled man asks about his wife. How many can kneel after a new knee?", "knee-kneel", { sex: "woman" }],
+  ["A man, 70, asks for his brother. He can hardly kneel. How many can after a new knee?", "knee-kneel", { now: "1", sex: "man" }],
+  ["A woman wants to know: her husband can hardly kneel. How many can after a new knee?", "knee-kneel", { now: "1", sex: "man" }],
+  ["My neighbour wonders about her friend Margaret: she is anxious. How many can kneel after a new knee?", "knee-kneel", { anxious: "yes", sex: "woman" }],
+  ["Someone would like to know how it is for their husband. How many can kneel after a new knee?", "knee-kneel", { sex: "man" }],
+  ["I'm asking for my mother. How many can kneel after a new knee?", "knee-kneel", { sex: "woman" }],
+  ["I'm asking for our neighbour, Mr Aziz. He can hardly kneel. How many can after a new knee?", "knee-kneel", { now: "1", sex: "man" }],
+  ["The visitor wonders how hard the stairs will be for her mother after a new knee. How many can climb them?", "knee-stairs", { sex: "woman" }],
+  ["The user, a disabled woman, asks about her husband. How many can kneel after a new knee?", "knee-kneel", { sex: "man" }],
+  // Who asks for themselves is.
+  ["A disabled woman asks how many can kneel after a new knee. She can hardly do it now.", "knee-kneel", { now: "1", disability: "yes", sex: "woman" }],
+  ["My sister wants to know how many can kneel after a new knee. She has asthma.", "knee-kneel", { sex: "woman", conditions: "1" }],
+  ["My father has written it all out for me to type. How many can kneel after a new knee?", "knee-kneel", { sex: "man" }],
+  ["The user, a 74-year-old woman with a disability, asks how many can kneel after a new knee.", "knee-kneel", { disability: "yes", sex: "woman" }],
+  ["A woman asks how many can kneel after a new knee. Her partner worries, as she is disabled.", "knee-kneel", { disability: "yes", sex: "woman" }],
+  ["I want to know if I can still care for my husband after a new knee. How many can kneel?", "knee-kneel", {}],
+  // Whom this is about nobody can tell.
+  ["A woman asks how many can kneel after a new knee. Her husband is disabled.", "knee-kneel", {}],
+  // Nor here, but how it is now is hers. So the man doesn't count.
+  ["A man cares for his wife. She can hardly kneel. How many can after a new knee?", "knee-kneel", { now: "1" }],
+]);
+
 says("somebody who has the new joint already", [
   ["I had my new knee last month and can't kneel. How many can after half a year?", "knee-kneel", {}],
   ["My dad had his hip replaced and can't put his socks on. He has no disability. How many can do that after a new hip?", "hip-socks", { disability: "no", sex: "man" }],

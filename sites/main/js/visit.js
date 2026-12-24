@@ -325,7 +325,8 @@ export class Visit extends Emitter {
     const { goals, unasked } = this.#goalsIn(text, this.#joint || "knee");
     const refused = [];
     const accepted = new Map();
-    for (const finding of [...goals, ...unasked]) {
+    // "How many people die?" is no wish. It gets its answer from route.js.
+    for (const finding of [...goals, ...unasked.filter(({ quote }) => !this.finder.asksAboutDying(quote))]) {
       const { goal, why } = this.#take({ quote: finding.quote, question: finding.question, closest: finding.closest, by: "words" });
       if (goal) accepted.set(goal.id, goal);
       else refused.push({ quote: finding.quote, why });
@@ -456,7 +457,9 @@ export class Visit extends Emitter {
   /**
    * Counts the people like the visitor for one question. Returns the Answer of
    * shared/count, or { missing: [names] } while taps are open. The count for everyone
-   * (group "everyone") needs no taps. Without a group it shows the one the visitor chose
+   * (group "everyone") needs no taps. As long as some are open there is nobody like the
+   * visitor in it, whatever they said at another goal: they may have gone on to "My mum is
+   * 82. Can she still climb stairs?" Without a group it shows the one the visitor chose
    * last, or "like_me". onRegion hears from each region as it answers. `again` asks the
    * regions once more that did not. Without it nobody waits for them a second time.
    */
@@ -467,7 +470,7 @@ export class Visit extends Emitter {
     if (missing.length && group !== "everyone") return { missing };
     if (!this.count) throw new Error("The desks' tables are not open yet. Please wait a moment and try again.");
     await this.count.table(questionId, { onRegion, again });
-    const answer = this.count.answer(questionId, this.#aboutMe(question));
+    const answer = this.count.answer(questionId, missing.length ? {} : this.#aboutMe(question));
     const choice = this.#choices.get(questionId);
     const step = choice?.step <= answer.chosen ? choice.step : answer.chosen; // a narrower one has too few people, now that a region is missing
     const asked = group || choice?.group || "like_me";

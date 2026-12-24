@@ -18,6 +18,8 @@
 //                           illness, and what to do about their other medicines
 //   food                    what they may eat or drink. Next to a topic of our cards it doesn't count
 //   works, worseOff, fails  whether the operation does any good, whether it can leave one worse off, how many fail
+//   chances                 "What are my chances?", and no word on what for
+//   died                    somebody close to them has died
 //   tooOld                  whether somebody is too old or too young for it
 //   ranking                 which hospital or surgeon is the best
 //   desks                   what our desks are

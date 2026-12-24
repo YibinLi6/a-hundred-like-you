@@ -140,6 +140,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Se a loro fosse andata peggio nella stessa misura di chi ha avuto bisogno di aiuto con il modulo, fra tutte le persone sarebbero ${worse} su 100, e non ${everyone}.`,
   howSure: "La parte \"How sure is this?\" di questa pagina spiega di più.",
   nobodyCounted: "Questo qui non l'ha contato nessuno. Il suo chirurgo può dirle qual è il rischio per chi ha la sua salute.",
+  sorry: "Mi dispiace molto.",
   lasts: "A nessuno è stato chiesto quanto dura una protesi. Il suo chirurgo può dirle che cosa se ne sa.",
   notOurs: "Questo lo decide lei con il suo chirurgo. Questa pagina mostra solo com'è andata ad altri.",
   noRanking: "Questa pagina non sa nulla dei singoli chirurghi e non fa classifiche degli ospedali. Mi dica qual è il suo ospedale e posso chiedere come è andata alle persone operate lì.",

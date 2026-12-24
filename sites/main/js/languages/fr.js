@@ -141,6 +141,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Si cela s'était moins bien passé pour elles dans la même mesure que pour les personnes aidées avec le formulaire, ce serait ${worse} sur 100 pour l'ensemble, et non ${everyone}.`,
   howSure: "La partie \"How sure is this?\" de la page en dit plus.",
   nobodyCounted: "Personne n'a compté cela ici. Votre chirurgien peut vous dire quel est le risque pour quelqu'un dans votre état de santé.",
+  sorry: "Toutes mes condoléances.",
   lasts: "Personne n'a été interrogé sur la durée de vie d'une prothèse. Votre chirurgien peut vous dire ce que l'on en sait.",
   notOurs: "C'est à vous et à votre chirurgien d'en décider. Cette page montre seulement comment cela s'est passé pour d'autres.",
   noRanking: "Cette page ne sait rien sur tel ou tel chirurgien et ne classe pas les hôpitaux. Dites-moi quel est votre hôpital, et je peux demander comment cela s'est passé pour les personnes qui y ont été opérées.",
