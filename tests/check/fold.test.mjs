@@ -53,6 +53,10 @@ test("whoever comes with the address of a folded part finds it open and in sight
   }
 });
 
+test("an address that can't be read opens nothing, and the page works all the same", { skip }, async (t) => {
+  assert.deepEqual(await openParts(await open(t, { hash: "#%" })), []);
+});
+
 test("a link into a folded part opens it, also for the second time", { skip }, async (t) => {
   const page = await open(t);
   const targets = await page.locator("a[href^='#']").evaluateAll((all) => all.flatMap((link) => {

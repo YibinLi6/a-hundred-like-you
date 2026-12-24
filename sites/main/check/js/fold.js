@@ -7,7 +7,7 @@ const open = (id) => {
 
 /** From now on nobody is led to something that is folded. */
 export function openForLinks() {
-  const forAddress = () => open(decodeURIComponent(location.hash.slice(1)));
+  const forAddress = () => open(location.hash.slice(1)); // no name of ours has a letter that an address would write in another way
   forAddress();
   addEventListener("hashchange", forAddress);
   // The address doesn't change if somebody follows the same link again.
