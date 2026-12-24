@@ -5,6 +5,7 @@
 // life/ has one file per language, with the phrases for each of KINDS. Its other lines:
 //
 //   worked        a job that is over: then `works` doesn't count
+//   noDriver      somebody who doesn't drive: then `drives` doesn't
 //   quiet         what only sounds like one of them
 //   who, month    parts of the others. month is a list from January on
 //   now, nextMonth, notMonth, operation, joint
@@ -40,7 +41,15 @@ export function learnLife(words, text) {
 }
 
 const says = (line, text, codes) => codes.some((code) => new Reading([text], PHRASES.get(code)).mentions(line));
-const kindsIn = (text, codes) => new Set(KINDS.filter((kind) => says(kind, text, codes) && !(kind === "works" && says("worked", text, codes))));
+// "I don't drive" has the word of a driver in it. But "My wife doesn't drive, so I have to" is one, and so is somebody
+// who can't just now: "With this knee I don't drive any more."
+const doesntDrive = (clause, codes) => says("noDriver", clause, codes) && !says("joint", clause, codes);
+function isNoDriver(text, codes) {
+  const all = clauses(text).map((clause) => clause.text);
+  return all.some((one) => doesntDrive(one, codes)) && !all.some((one) => says("drives", one, codes) && !doesntDrive(one, codes));
+}
+const isOver = (kind, text, codes) => (kind === "works" && says("worked", text, codes)) || (kind === "drives" && isNoDriver(text, codes));
+const kindsIn = (text, codes) => new Set(KINDS.filter((kind) => says(kind, text, codes) && !isOver(kind, text, codes)));
 
 // The visitor's own words for it: the clause that says it, if one does by itself.
 function quoteFrom(sentence, kind, codes) {
@@ -82,7 +91,7 @@ export function lifeIn(words, text, also = []) {
     const here = told.find(({ sentence }) => sentence.includes(theirs.text));
     // What we have words for is what our words say. And a small model takes a goal for more than that:
     // "I can't put my socks on by myself any more" is nobody who looks after somebody.
-    if (!here || here.kinds.size || isGoal(words, kind, theirs.text) || (kind === "works" && says("worked", here.sentence, codes))) continue;
+    if (!here || here.kinds.size || isGoal(words, kind, theirs.text) || isOver(kind, here.sentence, codes)) continue;
     found.set(kind, quoteFrom(theirs.text, kind, codes));
   }
   return found;

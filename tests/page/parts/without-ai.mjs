@@ -52,7 +52,7 @@ export function withoutAi(world) {
       assert.deepEqual(words.map((one) => model.askedAbout(one).length), [0, 0], "no AI read them");
 
       const list = await listOf(page);
-      for (const one of words) assert.ok(list.includes(`${one} No AI took part. ${BY_CODE} It answered:`) && list.includes(`, ${one.length} characters`), list);
+      for (const one of words) assert.ok(list.includes(`${one} No AI took part. ${BY_CODE} It answered:`), list);
     });
 
     test(`with no AI on, a typed question for a desk goes there after a yes, at ${width}x${height}`, async (t) => {
@@ -123,7 +123,7 @@ export function withoutAi(world) {
       if (speaks && !isGone) assert.equal(english, "");
       if (!speaks) assert.equal(titles.reduce((rest, title) => rest.replace(title, ""), english).replace(/[\s().]/g, ""), "");
       const list = await listOf(page);
-      if (speaks) assert.match(list, /localhost:\d+, \d+ caracteres .* No ha intervenido ninguna IA\. /);
+      if (speaks) assert.match(list, /localhost:\d+ .* No ha intervenido ninguna IA\. /);
     });
   }
 

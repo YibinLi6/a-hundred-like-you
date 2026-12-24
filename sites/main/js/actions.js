@@ -24,7 +24,7 @@ function heard(goals, visit) {
   const next = !visit.joint ? say.whichJoint
     : visit.finder.isAboutTheChoice(latestWords(visit)) ? say.choice
       : closest ? say.closestTo(visit.questions.get(closest))
-        : asked.length ? say.keep(asked.length > 1) : "";
+        : asked.length ? say.ifRight : "";
   return `${say.whatWasHeard(asked, never.map(({ quote }) => quote))} ${next}`.trim();
 }
 

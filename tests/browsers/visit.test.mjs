@@ -116,7 +116,7 @@ async function openWindow(t, { kind, browser }, screen) {
     } catch (error) {
       throw new Error(`${name}: ${error.message}`, { cause: error });
     } finally {
-      if (options.pictures) await takePicture(page, `${kind}-${screen}-${name.replaceAll(" ", "-")}.png`).catch(console.error);
+      if (options.pictures) await takePicture(page, `${kind}-${screen}-${name.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`).catch(console.error); // Windows has no ? in the name of a file
     }
   };
   return { page, step };
@@ -178,7 +178,7 @@ function visit(visitor, screen) {
   const on = `on ${SCREENS[screen].name}`;
 
   test(`from the first screen to the sheet, ${on}`, async (t) => {
-    const { page, step } = await openWindow(t, visitor, screen), next = page.getByRole("button", { name: /^Next: \d short questions?$/ }); // on a phone it stands in the guide's bar
+    const { page, step } = await openWindow(t, visitor, screen), next = page.getByRole("button", { name: /^Yes, go on: \d short questions?$/ }); // on a phone it stands in the guide's bar
     await step("first screen", async () => {
       await page.goto(`${at.main}/`);
       await page.waitForFunction(isCrowded);
@@ -233,7 +233,7 @@ function visit(visitor, screen) {
       await page.keyboard.press("Enter");
       await says(page, "h1:focus", "I heard");
     });
-    await press(/^Next: \d short questions?$/, "Can you kneel down");
+    await press(/^Yes, go on: \d short questions?$/, "Can you kneel down");
     await press("No, not at all", "disability");
     await press("Yes", "a woman or a man");
     await press("A woman", /of 100 people like you could kneel/);

@@ -26,8 +26,6 @@ const TOOL_NOTES = {
   my_hospital_desk: "The desk for the visitor's own hospital, another site. It knows how things went for people operated on there. The visitor picks the hospital on the page. Ask how one goal went.",
 };
 
-const KEEP = "Keep"; // the word on the page's button, which the guide may name in quotes
-
 // The first call of an hour can take ten seconds, until the model is there. Nobody has to wait so long
 // for goals that our own words are sure of. An AI of the visitor's own may think first, or run on a slow
 // computer. In milliseconds.
@@ -83,7 +81,7 @@ export class VisitAgents extends Agents {
         numbers: visit.numbers(),
         cards: cardsOf(visit),
         visitorText: visit.text,
-        names: [KEEP, ...[...visit.catalogue.questions, ...visit.cards].map(({ name, title }) => name ?? title)],
+        names: [...visit.catalogue.questions, ...visit.cards].map(({ name, title }) => name ?? title),
         told: sentencesOnPage(visit).join("\n"),
       }),
       context: {
@@ -324,7 +322,7 @@ export class VisitAgents extends Agents {
    */
   #onceInSight(words) {
     const { joint, finder } = this.#visit;
-    this.unsaid = joint ? null : sentencesIn(finder.language).keepRest;
+    this.unsaid = joint ? null : sentencesIn(finder.language).leaveOut;
     return joint ? words : "";
   }
 
@@ -345,13 +343,13 @@ export class VisitAgents extends Agents {
     const desks = asksADesk && !this.#known() ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
     if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
     const { understood, why, say } = heard || visit.matchWords(words), isSetUp = code !== "no-ai";
-    const { byWords, check, keepRest, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready, choice } = sentencesIn(visit.finder.language);
+    const { byWords, check, leaveOut, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready, choice } = sentencesIn(visit.finder.language);
     if (besides) {
       const goals = visit.goals.length > before ? [isSetUp ? byWords : noAi, this.#onceInSight(check)] : [];
       return joined([...goals, this.#known() ?? joined([needsAi, isSetUp ? askLater : setOneUp])]);
     }
     const onTheChoice = visit.finder.isAboutTheChoice(words) ? choice : "";
-    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#onceInSight(asksADesk ? keepRest : check), onTheChoice]);
+    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#onceInSight(asksADesk ? leaveOut : check), onTheChoice]);
     const known = this.#known();
     if (known) return known;
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);

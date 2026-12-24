@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { load } from "./helpers/source.mjs";
+import { load, read } from "./helpers/source.mjs";
 import { close, model, openPage } from "./helpers/web.mjs";
 
 const { sentencesIn } = await load("sites/main/js/sentences.js");
@@ -108,6 +108,36 @@ test("the goal finder is not shown the question", async () => {
   const [finder, ...more] = callsAbout("garden with my grandson");
   assert.equal(more.length, 0);
   assert.ok(!JSON.stringify(finder).includes("Who runs this website"));
+});
+
+// --- Whether to have it ---------------------------------------------------------------------------------------
+
+// Nobody can say that but them and their surgeon, so such a question neither goes to a desk nor hides the goal before it.
+const FIRST = JSON.parse(read("tests/agents/fixtures/first-messages.json")); // { language: [[the message, its goals]] }
+const WORTH_IT = [
+  ["I live alone. I want to kneel in my garden again. Is it worth it?", ["knee-kneel"]],
+  ["I want to kneel again, is it worth having my knee done?", ["knee-kneel"]],
+  ["Is a new knee worth it if I want to kneel in my garden again?", ["knee-kneel"]],
+  ["I can't get up the stairs with this knee any more. Is it worth it at 82?", ["knee-stairs"]],
+  ["Would a new hip let me tie my shoes again?", ["hip-socks"]],
+];
+for (const none of [false, true]) {
+  test(`whoever asks whether it is worth it has their goals on the page, and no desk is asked, ${none ? "without an AI" : "with one call to the AI"}`, async () => {
+    for (const [words, goals] of [...Object.values(FIRST).flat(), ...WORTH_IT]) {
+      const page = await openPage({ none }), before = model.askedAbout("").length;
+      await page.said(words);
+      assert.deepEqual(goalsOf(page.visit).sort(), goals, words);
+      assert.deepEqual([requestsOf(page), model.askedAbout("").length - before], [[], none ? 0 : 1], words);
+    }
+  });
+}
+
+test("but whether something else is worth it a desk can tell", async () => {
+  for (const words of ["Is physiotherapy worth it?", "Is it worth learning to kneel after a new knee?", "Is it worth getting fit before the operation?"]) {
+    const page = await openPage();
+    await page.said(words);
+    assert.equal(page.asked.length, 1, words);
+  }
 });
 
 // --- What only an AI can answer --------------------------------------------------------------------------
