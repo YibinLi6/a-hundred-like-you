@@ -52,13 +52,13 @@ const OTHERWISE = {
   walk: new RegExp(`\\b(?:camino|pilgrimage|coast(?:al)? path|pennine way|walking frame|keep(?:ing)? up(?! with (?:the )?(?:payments?|bills?|housework|exercises?|jobs?))|on foot|fells|the fell|munros?|trek\\w*|tramping|trails?|(?:\\w+day )?walkers|walked (?:\\w+ ){0,5}(?:every|each)|every \\w+ (?:\\w+ ){0,3}walked|ramblers?|(?:up|climb\\w*) (?:\\w+ )?(?:ski?dd?aw|snowdon|helvellyn|scafell|kinder|ben \\w+|pen y \\w+|sri pada|the (?:mountains?|munros?))|uphill|downhill|hill ?walk\\w*|to march (?:on|with|in|past|again|at)|two feet|own steam|(?:18|9|nine|eighteen) holes|(?:no|without (?:\\w+ ){0,3}) ?(?:scooter|wheelchair|buggy|trolley))\\b|\\bclimb\\w* (?:\\w+ ){0,3}(?:hills?|temple|fells?|peak)\\b|\\b(?:get|getting|go|going|make it|manage|managing|pop|popping|up|down|along|across|end of|far as|back from) (?:\\w+ ){0,3}?(?:the|my|our) (?:\\w+ )?${PLACES}\\b|\\b(?:get|getting|make it|walk\\w*) (?:\\w+ ){0,2}?to the (?:toilet|loo|commode|bathroom)\\b|\\bby foot\\b|\\bdogs? (?:\\w+ ){0,5}(?:lead|leash|fat|walkies|walked)\\b|\\b(?:push\\w* (?:\\w+ )?in|out of) (?:a |the |this |my |his |her )?wheelchair\\b|\\b(?:cant|cannot|couldnt|unable to|not able to|no longer|stopped) (?:\\w+ )?(?:go|going|come|coming) (?:out|down|round|around|over|across|to (?:the |her |his |my |see )?(?!stairs|sleep|bed|bathroom|toilet|loo)\\w+)\\b(?! (?:of|on|the stairs|stairs)\\b)|\\bget(?:ting)? to (?:the |my )?\\w+ (?:on (?:my|his|her) own|by (?:my|him|her)self)\\b`),
   stand: /\b(?:gets|got|straighten\w*|helped|haul\w*|heav\w*|lever\w*|push\w*) (?:(?:me|him|her|my|him|your|them)\w* )?up\b(?! (?:the|a|them|those|these|that|to|with|on|in|at|for|by|and (?:walk|go)|\d)\b)|\b(?:off|on and off|up from) (?:the|a|my) (?:\w+ )?(?:toilet|loo|commode|pew|bench|seat)\b/,
   limp: /\bwalk (?:normal|normally|straight|like (?:a )?normal\w*)\b|\bwithout (?:\w+ ){0,3}(?:sticks?|canes?|crutch(?:es)?|frame|walker|rollator)\b|\b(?:walk\w*|round|about|waddl\w*) (?:\w+ ){0,4}?like (?:a|an|my) (?:\w+ )?(?:penguin|duck|crab|cowboy|drunk\w*|pirate|robot|zombie|gran\w*|old \w+)\b/,
-  work: /\b(?:off work|self employed|for a living|my shifts?|(?:whole|full|double|long|\w+ hour) shifts?|(?:weeks|months|time) off|mow|mowing|shovel\w*|gutters|(?:the|his|her|my|own|own the|put the) bins|jobs (?:waiting|to do|need\w*)|my round|the till|(?:do|doing|to|at|with|manage) (?:the )?milking|lambing|tiling|plastering|roofing|cutting (?:the |my )?(?:vegetables|veg|grass|hedges?|turf)|how long (?:\w+ ){1,3}(?:be )?off(?: for| work)?$|mop|mopping|sweeping|washing up|do the dishes|do all (?:the )?works?|look after (?:my|the) (?:goats|cows|sheep|cattle|hens|chickens|pigs|horses|animals|farm|shop|stall)|back on the (?:boat|farm|site|tools|job)|will milk|^milking$|hang(?:ing)? (?:out )?the washing|at the (?:stove|sink|cooker)|(?:make|change|making|changing) the beds?)\b/,
+  work: /\b(?:off work|(?:keep|keep on|carry on|go on|continue|still be|stop) working|continue to work|stay (?:at|in) work|keep (?:my|his|her) job|self employed|for a living|my shifts?|(?:whole|full|double|long|\w+ hour) shifts?|(?:weeks|months|time) off|mow|mowing|shovel\w*|gutters|(?:the|his|her|my|own|own the|put the) bins|jobs (?:waiting|to do|need\w*)|my round|the till|(?:do|doing|to|at|with|manage) (?:the )?milking|lambing|tiling|plastering|roofing|cutting (?:the |my )?(?:vegetables|veg|grass|hedges?|turf)|how long (?:\w+ ){1,3}(?:be )?off(?: for| work)?$|mop|mopping|sweeping|washing up|do the dishes|do all (?:the )?works?|look after (?:my|the) (?:goats|cows|sheep|cattle|hens|chickens|pigs|horses|animals|farm|shop|stall)|back on the (?:boat|farm|site|tools|job)|will milk|^milking$|hang(?:ing)? (?:out )?the washing|at the (?:stove|sink|cooker)|(?:make|change|making|changing) the beds?)\b/,
   giveway: /\b(?:goes|going|went|go) (?:on me|from under|out from under)\b|\b(?:knee|hip|leg|joint|it) (?:\w+ ){0,2}?(?:packs? (?:in|up)|gives? out|gave out|giving out|lets go|locks?|locking|locked)\b|\b(?:cant|wont|cannot|canna|cannae|doesnt|not) (?:\w+ )?hold (?:me|him|her)\b|\b(?:unsteady|balance|wobbles?|wobbling|topple|toppling)\b|\b(?:keeps?|kept|scared of|afraid of|frightened of|fear of|worried about) (?:\w+ )?(?:falling|tripping|stumbling|going (?:over|down)(?! (?:it|this|that|the|and)\b))\b|\bbeen down (?:\w+ ){1,2}times\b|\bdown (?:she|he|i) (?:goes|go|went)\b|\b(?:it|knee|hip|leg|thing) went (?:again|on me|from under)\b|\bif (?:he|she|i) (?:goes|go) (?:down|over)\b|\b(?:catch|steady) (?:my|him|her)self\b/,
   shop: /\b(?:aldi|lidl|tesco\w*|asda|sainsbur\w*|morrisons|waitrose|walmart|costco|kroger|publix|woolworths|woolies|coles|the messages|do a big shop|corner shop|high street|carry\w* (?:\w+ ){0,3}(?:bags|shopping|groceries|vegetables|veg|messages))\b/,
   stairs: /\b(?:kerbs?|curbs?|escalators?|banisters?|bannisters?|up to bed|(?:first|second|third|fourth|1st|2nd|3rd|4th|top) floor|(?:two|three|four|2|3|4) up|climb\w* (?:up )?to the|up and down with)\b/,
   socks: /\b(?:trousers|underwear|knickers|underpants|shoelaces?|slippers on|toe nails?|(?:reach|touch|see|get to|cut) my (?:feet|toes|nails)|dress (?:my|him|her)self)\b/,
   sudden: /\b(?:electric shocks?|twinges?|catches me|jabs?|jabbing|like (?:a )?lightning)\b/,
-  better: /\b(?:feel|feeling|be|being) (?:\w+ )?(?:normal|like (?:myself|me|my old self)|myself|my old self|human)\b|\bback to normal\b|^everything (?:really|i suppose|please|again)$/,
+  better: /\b(?:feel|feeling|be|being) (?:\w+ )?(?:normal|like (?:myself|me|my old self)|myself|my old self|human)\b|\bback to normal\b|\b(?:my|his|her) old self\b|\b(?:myself|himself|herself) again\b|^everything (?:really|i suppose|please|again)$/,
   result: /\bregret(?:s|ted|ting)?\b/,
   wound: /\b(?:stuff|fluid|pus|yellow|leak\w*|ooz\w*|weep\w*|bleed\w*) (?:\w+ ){0,4}(?:dressing|bandage|wound|scar|cut)\b|\b(?:dressing|bandage|wound|scar|cut) (?:\w+ ){0,3}(?:leak\w*|ooz\w*|weep\w*|smells?|open(?:ed)? up)\b/,
   again: /\bwill (?:it|they|this) last\b|\b(?:go|gone|going|goes|went|been) back in(?:to theatre)? (?:twice|again|to fix)\b|\btook it out\b|\b(?:redone|redoing)\b|\bwear(?:s|ing)? out\b|\bcome loose\b|\bloosen\w*\b|\bdone (?:twice|again)\b/,
@@ -90,7 +90,7 @@ const COMPANY = {
   job: { not: /(?:good|great|beautiful|lovely|nice|grand|bad|better|best|hip|knee) job|job (?:lot|of it)/ },
   market: { not: /(?:sell|sells|selling|stall|materials|stock|job|labou?r|black|flea) (?:\w+ ){0,2}market|market (?:stall|day|trader|garden)/ },
   wake: { not: /\b(?:not|wont|never|dont|didnt) wake\b|wake up (?:after|from|at all|again|alive|in the middle|halfway)/ },
-  walk: { not: /walk up (?:flat|apartment|building|no)\b/ },
+  walk: { not: /walk up (?:flat|apartment|building|no)\b|walk (?:me|us|him|her) through/ },
   scar: { weak: true, not: /show\w* (?:\w+ )?(?:the|her|his|my) scar/ },
   car: { only: /\b(?:get\w*|got|climb\w*|into|out|by|fold\w*|swing\w*|sit\w*|ride|riding|travel\w*|trips?|journeys?|long|hours?|minutes?|own) (?:\w+ ){0,4}car\b|\bcar (?:journey|trip|ride|seat|door|hurts?|is|without)|^(?:the |my )?car$/, not: /car (?:park|keys?|boot|insurance)|(?:wash|clean|fix|hire|hired|buy|bought|sold|sell) (?:the|my|his|a) (?:\w+ )?car/ },
   "on my feet": { not: /(?:im|i am|been) (?:\w+ )?on my feet/ },
@@ -109,7 +109,8 @@ const COMPANY = {
   falling: { not: /falling asleep/ },
   stick: { weak: true },
   cane: { weak: true },
-  shop: { not: /\b(?:charity|hospice|betting|chip|coffee|barbers?|corner|at the|at a) (?:\w+ )?shop\b|(?:work\w*|stand\w*|sit\w*|serv\w*|own|run|keep|open|have) (?:\w+ ){0,2}(?:in|at|a|the|my) (?:\w+ )?shop|shop (?:assistant|floor|keeper|window)|(?:ride|riding|cycl\w*|bike|drive|driving|scooter|bus|taxi) (?:\w+ ){0,3}to the shop/ },
+  shops: { not: /\bonline\b/ },
+  shop: { not: /\bonline\b|\b(?:charity|hospice|betting|chip|coffee|barbers?|corner|at the|at a) (?:\w+ )?shop\b|(?:work\w*|stand\w*|sit\w*|serv\w*|own|run|keep|open|have) (?:\w+ ){0,2}(?:in|at|a|the|my) (?:\w+ )?shop|shop (?:assistant|floor|keeper|window)|(?:ride|riding|cycl\w*|bike|drive|driving|scooter|bus|taxi) (?:\w+ ){0,3}to the shop/ },
   groceries: { not: /(?:bring|brings|get|gets|fetch|deliver\w*|carry) (?:him|her|them|me) (?:\w+ )?groceries/ },
   dog: { only: /walk|\bout\b/ },
   steps: { not: /(?:next|first|small|baby|my|daily) steps (?:a|per|today|yesterday)|(?:next|first|small|baby) steps|\b000 steps|steps (?:a|per|every|each) day/ },
@@ -131,6 +132,8 @@ const COMPANY = {
   sharp: { weak: true }, sudden: { weak: true },
 };
 
+// "My knees are killing me" tells how bad it is. It is about pain when nothing else is named.
+const KILLING = /\b(?:knees?|hips?|legs?|it|they|this) (?:is|are|s) (?:\w+ )?(?:killing|murdering) (?:me|him|her)\b|\b(?:its|theyre) (?:killing|murdering) (?:me|him|her)\b/;
 const ON_THE_WAY = new Set(["shop", "transport", "work"]);
 const TO_WORK = /\b(?:to|from|before|after) (?:my )?work\b/; // "a ladder to do the gutters" is about work as well
 // What people name in a story without wanting it: a bus, a shop, the first floor.
@@ -188,7 +191,7 @@ const JOINTS = {
 };
 
 // Whether to have it, and whether it is worth it, are not goals. The guide answers those.
-const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b(?! and\b| with (?!(?:it|this|that|surgery|(?:an?|the|my|her|his) (?:new )?(?:knee|hip|operation|op|surgery|replacement))\b))|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:necesito|tengo que|hace falta) (?:que me )?oper\w*|\bnecesito (?:la|esta|una) (?:operacion|protesis|(?:rodilla|cadera) nueva)\b|\bdemasiado (?:mayor|viej[oa]|joven|pronto|tarde)\b|\besper(?:ar|o) (?:otro|un|unos|mas)\b|\b(?:vale|merece) la pena\b|\bh(?:ago|acer|acerle) caso\b|\b(?:imprescindible|necesario|obligatorio) (?:que me )?oper\w*|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|[应應][该該]|(?:[该該]不[该該]|要不要|需不需要|需要|用不用|有必要|是不是[该該要]|一定要|必[须須]|非[要得])[做动動开開换換]|[做换換]不[做换換]|非[做换換]不可|(?:胖|超重|[岁歲][数數]大|年[纪紀]大).{0,6}(?:可以|能)[^ ]{0,2}[做动動换換开開]|[听聽](?:医生|醫生|大夫|他|她)的|岁.{0,6}(?:太早|太年[轻輕]|太晚|太老)|[现現]在[做换換].{0,8}(?:[还還]是|再[做换換])|[做换換][还還]是不|再等(?:[一几幾半些]|等)/;
+const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b(?! (?:i|he|she|we|they) (?:can|could|(?:will|would|ll) be able to) (?!(?:go through|cope|face|bear|do|have|take|wait|afford|stand|trust|manage)\b))|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b(?! and\b| with (?!(?:it|this|that|surgery|(?:an?|the|my|her|his) (?:new )?(?:knee|hip|operation|op|surgery|replacement))\b))|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:necesito|tengo que|hace falta) (?:que me )?oper\w*|\bnecesito (?:la|esta|una) (?:operacion|protesis|(?:rodilla|cadera) nueva)\b|\bdemasiado (?:mayor|viej[oa]|joven|pronto|tarde)\b|\besper(?:ar|o) (?:otro|un|unos|mas)\b|\b(?:vale|merece) la pena\b|\bh(?:ago|acer|acerle) caso\b|\b(?:imprescindible|necesario|obligatorio) (?:que me )?oper\w*|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|[应應][该該]|(?:[该該]不[该該]|要不要|需不需要|需要|用不用|有必要|是不是[该該要]|一定要|必[须須]|非[要得])[做动動开開换換]|[做换換]不[做换換]|非[做换換]不可|(?:胖|超重|[岁歲][数數]大|年[纪紀]大).{0,6}(?:可以|能)[^ ]{0,2}[做动動换換开開]|[听聽](?:医生|醫生|大夫|他|她)的|岁.{0,6}(?:太早|太年[轻輕]|太晚|太老)|[现現]在[做换換].{0,8}(?:[还還]是|再[做换換])|[做换換][还還]是不|再等(?:[一几幾半些]|等)/;
 
 // The same question in other languages: "¿Le ayudará una cadera nueva?" But "What will help after
 // the operation?" is one for the evidence desk.
@@ -522,7 +525,7 @@ export class Words {
     const unasked = [];
     const isEnglish = (language ?? "en") === "en", work = `${joint}-work`, whole = isEnglish ? withoutSlips(fold(text).text) : "";
     const named = new Set(); // "Quickstep! He still goes dancing": one wish
-    let job = null;
+    let job = null, bad = null;
     let answers = true; // "Walk without a stick, climb a gate, swim": a row of answers to what the box asks
     for (const clause of clauses(text)) {
       const quote = withoutOpening(clause).text;
@@ -530,6 +533,7 @@ export class Words {
       answers = (answers || /[.!?\n]\s*$/.test(text.slice(0, clause.start))) && isAnAnswer(plain);
       const said = isEnglish ? withoutPassing(plain) : plain;
       const sentence = sentenceAround(text, clause), around = isEnglish ? withoutSlips(fold(sentence).text) : "";
+      if (openly && isEnglish && !bad && KILLING.test(plain)) bad = { question: `${joint}-pain`, quote, strong: false };
       if (openly && isEnglish && !job && tellsOfAJob(plain, around, whole)) job = { question: work, quote, strong: false };
       const isStory = isEnglish && !answers && !isQuestion(sentence) && isOnlyTold(said, around);
       const found = this.questionsIn(said, joint, language), { strong } = found;
@@ -548,6 +552,7 @@ export class Words {
       }
     }
     if (job && this.byId.has(work) && !goals.has(work)) goals.set(work, job);
+    if (bad && !goals.size && !unasked.length) goals.set(bad.question, bad);
     return { goals: [...goals.values()], unasked };
   }
 

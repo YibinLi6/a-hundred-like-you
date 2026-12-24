@@ -2,18 +2,18 @@
 // about hips and knees what they work as, nearly all have their work on their mind. English only, on folded text.
 
 const TRADE = `(?:${`accountant architect baker barber barmaid barman bartender beautician binman brickie bricklayer builder butcher cabbie cabin_crew caretaker carpenter
-  cashier chef childminder chippy cleaner coach conductor courier crofter decorator dentist docker doorman driver electrician engineer farmer farrier firefighter fireman
-  fisherman fitter flight_attendant floor_layer florist gardener groom guard guide hairdresser handyman housekeeper instructor janitor joiner journalist labourer laborer
-  landscaper lecturer librarian lifeguard lineman logger machinist maid mechanic midwife miner musician nanny nurse odd_job_man painter paramedic pastor photographer picker
+  carpet_layer cashier chef childminder chippy cleaner coach conductor courier crofter decorator dentist docker dog_groomer dog_walker doorman driver electrician engineer farmer farrier firefighter fireman
+  factory_worker farm_worker fisherman fitter flight_attendant floor_layer florist gardener groom guard guide hairdresser handyman housekeeper instructor janitor joiner journalist labourer laborer
+  landscaper lecturer letter_carrier librarian lifeguard lineman logger machinist maid mail_carrier mailman mechanic midwife miner musician nanny nurse odd_job_man painter paramedic pastor photographer picker
   pilot plasterer plumber policeman policewoman porter postie postman postwoman potter priest printer publican rancher receptionist roofer sailor salesman saleswoman scaffolder
-  seamstress shepherd shopkeeper soldier sparky stonemason surveyor tailor teacher teaching_assistant tiler trader trucker tutor undertaker vet waiter waitress warehouseman
-  welder`.trim().replace(/\s+/g, "|").replaceAll("_", " ")})`;
+  seamstress shepherd shop_assistant shopkeeper social_worker soldier sparky stonemason surveyor tailor teacher teaching_assistant tiler trader trucker tutor undertaker vet waiter waitress warehouse_worker warehouseman
+  welder window_cleaner zookeeper`.trim().replace(/\s+/g, "|").replaceAll("_", " ")})`;
 const JOB = new RegExp(`(?:${[
   // "I am vet", "he's still a window cleaner", "barber 41 years", "29 years cabin crew"
-  `\\b(?:im|i am|hes|he is|shes|she is|(?:my|our) (?:husband|wife|dad|partner|brother|sister|son) is|working as|works? as) (?:still )?(?:an? |the |self employed )?(?:(?!not\\b|married\\b|seeing\\b)\\w+ ){0,2}?${TRADE}\\b(?! (?:says?|said|told))`,
+  `\\b(?:im|i am|hes|he is|shes|she is|(?:my|our) (?:husband|wife|dad|partner|brother|sister|son) is|working as|works? as) (?:still )?(?:an? |the |self employed )?(?:\\d+ (?:years?|yrs?) old )?(?:(?!not\\b|married\\b|seeing\\b)\\w+ ){0,2}?${TRADE}\\b(?! (?:says?|said|told))`,
   `^(?:\\w+ ){0,2}${TRADE} (?:for )?\\d+ years`, `\\b\\d+ (?:years|yrs) (?:(?:as|of) )?(?:an? )?(?:\\w+ )?${TRADE}\\b`,
   "\\bfor a living\\b", "\\b(?:my|me|our) (?:boss|employer|shifts?|workplace|trade|crew|customers|clients|pupils|class|classes|round|staff|stall)\\b", "\\b(?:sick pay|sick note|off sick|full time|part time)\\b",
-  "\\b(?:\\d+|\\w+) (?:hrs|hours|hour days?) on my feet\\b", "\\bon my feet (?:all|the whole|every) day\\b", "\\bstand(?:ing|s)? (?:\\w+ ){0,4}(?:all|the whole|whole) (?:day|shift)\\b", "\\b(?:do|does|did|in|on|a) (?:\\w+ )?(?:\\d+|\\w+) hour (?:shifts?|days?)\\b",
+  "\\b(?:\\d+|\\w+) (?:hrs|hours|hour days?) on my feet\\b", "\\bon my feet (?:all|the whole|every) day\\b", "\\bstand(?:ing)? (?:for )?\\d+ (?:hours|hrs)\\b", "\\bstand(?:ing|s)? (?:\\w+ ){0,4}(?:all|the whole|whole) (?:day|shift)\\b", "\\b(?:do|does|did|in|on|a) (?:\\w+ )?(?:\\d+|\\w+) hour (?:shifts?|days?)\\b",
   "\\bat work\\b(?! (?:when|out)\\b)", "\\bi (?:still )?(?:clean|teach|sell|deliver|fit|lay|drive) (?:\\w+ ){1,5}(?:every day|all day|for|five days|six days|in the morning|at the)\\b", "\\bi (?:still )?(?:teach|sell|run a|own a|work (?:in|at|for|as|on|with|full|part|days|nights|doubles|shifts|outside|outdoors))\\b", "\\bstanding (?:till|until)\\b",
 ].join("|")})`);
 // Somebody else's job, or one that is over.

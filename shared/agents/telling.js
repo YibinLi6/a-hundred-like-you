@@ -17,11 +17,13 @@ const PASSING = [
   /\bstill (?:jumping|playing|dancing|running|riding|cycling|swimming|walking|climbing|skiing|golfing|bowling|gardening|digging)\b(?!.*\b(?:pain\w*|hurts?|but|sore|stiff\w*|struggl\w*|stick|frame)\b).*$/g,
   // Work and dates that have a night in them.
   /\b(?:work|works|worked|working|do|does|on) (?:\w+ )?(?:nights|night shifts?)\b|\b(?:last|the other|opening|first|quiz|bingo|movie|stag|hen|monday|tuesday|wednesday|thursday|friday|saturday|sunday) nights?\b|\bnights? (?:shifts?|out|school|classes|nurse|bus)\b|\b(?:at|in|down) (?:\w+ ){1,3}every night\b/g,
+  /\bstep by step\b/g,
   // What works well, what was never a trouble, and what they don't want.
   /^(?:\w+ ){1,8}(?:no problem|no bother|no trouble|no issue|easily)\b(?! with\b)/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|no) (?:\w+ ){0,2}?(?:trouble|problems?|bother|bothered|issues?|difficulty|difficulties)\b.*$/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|isnt|not|never) (?:really |even |actually |that |much |all that )?(?:hurt|hurts|hurting|ache|sore|painful|miss|care|bother|mind)\b.*$/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|arent|isnt) (?:really |even )?(?:want|wanting|need|needing|like|liked|looking|asking|trying|expecting|fancy|bothered) (?:to|for|about)\b(?! be (?:a |such a )?burd).*$/g,
+  /(?<!\b(?:to|and|just|would|be|finally|id) )\b(?:have|has|had|feel|feels|theres|there is|got) (?:absolutely |really |almost |hardly any )?no pain\b/g,
   /\b(?:hated|will not miss|wont miss|not (?:\w+ ){1,3}miss)\b.*$/g,
   /^.*\b(?:is|are|was|were|im|s|its|theyre) (?:perfectly |absolutely |quite |all |still |just )?(?:fine|ok|okay|grand|alright|all right|no bother|no problem|no trouble|easy|easier)\b/g,
   /^(?:\w+ ){0,3}\w+s (?:fine|ok|okay|no bother|no problem)$/g,
@@ -38,6 +40,7 @@ const PASSING = [
   /\b(?:was|were) (?:up|back|out|walking|dancing|running|playing|driving|on) .*\b(?:by|within|after|in) (?:easter|christmas|spring|summer|autumn|\w+ (?:weeks|months)|no time)\b.*$/g,
   /\boutside (?:the |a |our )?(?:\w+ )?(?:shops?|supermarket|lidl|aldi|tesco|asda|sainsburys|morrisons|spar|chemist|cafe|pub|bank)\b|\b(?:tesco|asda|sainsburys|grocery|shopping|supermarket) (?:order|delivery|van|app)\b/g,
   // What they did for a living once.
+  /\bused to work (?:in|at|as|for|on|with)\b.*$/g,
   /\bworked (?:as|in|at|for|on|with)\b.*$/g,
   // A death, or something dead. Whether one dies of the operation is another question.
   /^.*\b(?:died|passed away|passed on|has died|have died)\b(?! (?:of|from|during|on|under|after|in) (?:\w+ )?(?:operation|op|surgery|anaesthetic|anesthetic|table|theatre|hospital)\b).*$/g,
@@ -49,14 +52,14 @@ const MATTERS = /\b(?:cant|cannot|can not|couldnt|unable|want|wants|wish|hope|lo
 const ONLY_A_PLACE = 4; // the patterns before this one leave what matters alone
 
 // Somebody does something or something is: "a girl pulled out in front of a bus", "I take the minibus". "The stairs at home" tells nothing.
-const TELLS = /\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|say|think|thinks|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b/;
+const TELLS = /\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|say|think|thinks|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b|\b(?:son|daughter|friend|mate|pal|neighbou?r|boss|colleague|cousin|grandson|granddaughter) \w+s\b/;
 // A wish, a trouble, a fear or a question. Then the bus is not only a place.
 const SIGN = new RegExp(`\\b(?:${[
   "want\\w*|wanna|supposed to|meant to|due to|booked|planning|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
   "again|back|able|without|on (?:my|his|her) own|by (?:my|him|her)self|alone|myself|properly|finally|proper",
   "cant|cannot|can not|couldnt|could not|wont|dont|doesnt|didnt|not|no(?! (?:computer|internet|email|phone)\\b)|never|no longer|nor|hardly|barely|scarcely|nothing|nobody|isnt|wasnt|hasnt|havent|hadnt|arent|canna|cannae",
   "struggl\\w*|hard|harder|difficult\\w*|hurts?|hurting|pain\\w*|sore|ache\\w*|aching|agony|kill\\w*|murder|worst|worse|nightmare|dread\\w*|hat(?:e|es|ing)|stuck|stiff\\w*|swell\\w*|swollen|limp\\w*|hobbl\\w*|bad|terrible|awful|horrible|embarrass\\w*|ashamed|afraid|scared|terrified|asleep|frighten\\w*|worr\\w*|fear\\w*|careful\\w*|tired|exhaust\\w*",
-  "stopp?\\w*|gave up|given up|giving up|giv(?:e|es) up|used to|only|nearly|almost|last time|slow\\w*|too|half ?way|minutes?|hours?|forever|ages|twice|three times|every time|each time|one at a time|sideways|backwards?|bottom|crawl\\w*|haul\\w*|drag\\w*|cling\\w*|hang(?:ing)? on|hold(?:ing)? (?:on|onto)|hands and knees|stick|crutch\\w*|frame|rail|wheelchair|help\\w*|since|until|till|til|had to|a lot of|lots of|all day|all night|(?:whole|full) (?:day|night|shift)|steep|far|heavy|high|low|long|old type|for a living|waiting|loves?|tries|trying|tried|carefully",
+  "(?<!\\b(?:bus|tram|train|next|last|first) )stopp?\\w*|gave up|given up|giving up|giv(?:e|es) up|used to|only|nearly|almost|last time|slow\\w*|too|half ?way|minutes?|hours?|forever|ages|twice|three times|every time|each time|one at a time|sideways|backwards?|bottom|crawl\\w*|haul\\w*|drag\\w*|cling\\w*|hang(?:ing)? on|hold(?:ing)? (?:on|onto)|hands and knees|stick|crutch\\w*|frame|rail|wheelchair|help\\w*|since|until|till|til|had to|a lot of|lots of|all day|all night|(?:whole|full) (?:day|night|shift)|steep|far|heavy|high|low|long|old type|for a living|waiting|loves?|tries|trying|tried|carefully",
   "can|could|will|how|when|where|what|which|if|whether|may|might|should",
   "\\d+ (?:steps|stairs|flights|floors)|(?:walk|swim|danc|cycl|play|work|jump|climb|hik|us|do|march|visit|garden)\\w*ed (?:\\w+ ){0,8}?every|(?:went|swam|ran|rode|did|sang|bowled) (?:\\w+ ){0,8}?every|its (?:just |only )?(?:the|\\w+ing)|(?:thing|trouble|problem|bit) is|thats the (?:thing|trouble|problem|bit|one)", // "it's getting up them steps"
 ].join("|")})\\b`);
