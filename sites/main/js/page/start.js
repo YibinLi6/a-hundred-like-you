@@ -28,14 +28,13 @@ function openAfresh() {
 }
 
 /**
- * Opens the visit. Returns the page: what the scenes share. With an example (see main.js) it is a visit
- * of its own, which leaves the visitor's as it is and is not kept. `hospital` is the code of the hospital
- * whose page sent the visitor here, if one did.
+ * Opens the visit. Returns the page: what the scenes share. `hospital` is the code of the hospital whose
+ * page sent the visitor here, if one did.
  */
-export async function start({ stage, arrive, base, example = null, hospital = null }) {
+export async function start({ stage, arrive, base, hospital = null }) {
   const count = await Count.open({ base });
   const visit = new Visit({ catalogue: count.catalogue, count });
-  const saved = example ? null : memory.read();
+  const saved = memory.read();
   const regions = new Map(); // region id > what it last said, once it was asked
   let opening = null;
   let isRestored = !saved; // whether what the desks had sent before a reload is here again, or can't be had
@@ -44,7 +43,6 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
     visit,
     stage,
     arrive,
-    example,
     places: null,
     voice: null,
     /** What the visitor just said, while an AI reads it. */
@@ -151,7 +149,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
     },
 
     startAgain() {
-      if (!example) memory.forget();
+      memory.forget();
       this.voice.agents.reset();
       openAfresh();
     },
@@ -184,7 +182,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   async function comesFrom(code) {
     const isStill = since(() => visit.snapshot().hospital);
     const desk = (await page.partners()).hospital(code.toUpperCase());
-    if (desk && isStill() && !example) visit.setHospital(desk.code);
+    if (desk && isStill()) visit.setHospital(desk.code);
   }
 
   /** Where an address leads. The id of a question works like a tap on its picture. */
@@ -204,7 +202,6 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   }
 
   function keep() {
-    if (example) return;
     const { agents } = page.voice;
     memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe });
   }
@@ -219,7 +216,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
-  const [toGuide, ...early] = ["guide-link", "watch-link", "how-link"].map((id) => document.getElementById(id));
+  const [toGuide, toHow] = ["guide-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
   const first = { section: arrive.section, title: "", show() { stage.arrive(); stage.stand(arrive.stand); comeback(visit.goals.length > 0); } };
   page.places = new Places({
@@ -230,7 +227,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
     onGo: (place, before) => {
       page.voice.moved(place, before);
       const isFirst = place.scene === "arrive" && !place.view; // it has a message box of its own
-      for (const link of early) link.hidden = !isFirst;
+      toHow.hidden = !isFirst;
       toGuide.hidden = isFirst;
       keep();
     },

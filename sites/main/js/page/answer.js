@@ -14,6 +14,7 @@ import { heights } from "./heights.js";
 import { hospital } from "./hospital.js";
 import { levels } from "./levels.js";
 import { limits } from "./limits.js";
+import { memory } from "./memory.js";
 import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
 import { painLine } from "./pain.js";
@@ -50,6 +51,7 @@ export function answer(page) {
   const regions = el("p");
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
   const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, t`How sure is this?`);
+  const toCheck = el("a", { class: "words", href: "check/#count" }, t`Check it yourself`); // an address with the question would stay in the browser's history
   const down = el("p", { class: "down" });
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong
@@ -61,7 +63,7 @@ export function answer(page) {
   const first = el("div", { class: "first" }, look, info, sum.element);
   fill(section, first, below);
 
-  const high = heights({ look, stand, next, words: [title, pain.element, beside] });
+  const high = heights({ look, stand, next, beside, words: [title, pain.element, beside] });
 
   visit.on("change", ({ what }) => {
     if (section.hidden) return;
@@ -85,7 +87,7 @@ export function answer(page) {
     });
     if (crowded !== question) freeRoom();
     for (const part of [title, info]) part.style.removeProperty("--spare");
-    let needs = measure();
+    let needs = high.makeRoom(measure);
     if (!crowded && LAPTOP.matches && (first.classList.contains("loss") || needs.some(({ people }) => people < LOW))) {
       crowded = question;
       first.classList.add("much");
@@ -115,10 +117,12 @@ export function answer(page) {
   }
 
   let words = null; // writes the answer that stands there
-  let wide = innerWidth;
+  const sizeOf = ({ clientWidth, clientHeight }) => `${clientWidth}x${clientHeight}`;
+  let size = sizeOf(document.documentElement);
   addEventListener("resize", () => {
-    if (innerWidth === wide && !LAPTOP.matches) return; // only the bars of a phone's browser
-    wide = innerWidth;
+    const before = size;
+    size = sizeOf(document.documentElement);
+    if (size === before) return; // only the bars of a phone's browser
     freeRoom();
     if (words && !section.hidden) holdingFocus(words);
   });
@@ -206,7 +210,8 @@ export function answer(page) {
     const question = visit.questions.get(page.places.now.question);
     const { answer, said } = onStage(question);
     if (!answer.everyone.people) return nothing(question, said("everyone"));
-    const all = say();
+    const all = say(), { match, people, can } = all.counted;
+    memory.shown = { question: question.id, about: answer.about, match, people, can, leftOut: answer.regions.leftOut.map(({ id }) => id) };
     below.hidden = false;
     for (const part of parts) part.draw(all);
     stage.show({ counted: ofHundred(all.counted.share), partly: all.said.partly, sex: all.counted.match?.sex });
@@ -221,7 +226,7 @@ export function answer(page) {
       aside: aboutTrying(question) && NEVER_TRIED, loss: said.still,
     });
     counted.draw(question, said);
-    fill(sure, together(said.unused, giveOrTake(group), COUNTED, toLimits));
+    fill(sure, together(said.unused, giveOrTake(group), COUNTED, toLimits, toCheck));
     fill(regions, answer.regions.leftOut.length > 0 && together(said.regions, askAgain("words")));
   }
 
@@ -234,6 +239,7 @@ export function answer(page) {
   /** No region can be used. Everything the visitor said and tapped is still there. */
   function nothing(question, said) {
     words = null;
+    memory.shown = null;
     freeRoom();
     first.classList.remove("loss");
     result.write({ share: null, of: t`desks can be used`, what: said.regions });

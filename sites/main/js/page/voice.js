@@ -59,8 +59,8 @@ class GuideAgents extends VisitAgents {
 
 /** `saved` is what the agents knew before a reload, from agents.snapshot(). */
 export function openVoice(page, { base, saved = null }) {
-  const { visit, example } = page;
-  const agents = example ? example.agents({ visit, base }) : new GuideAgents({
+  const { visit } = page;
+  const agents = new GuideAgents({
     visit, base,
     // The partner sites may open later than the agents.
     partners: { deskNetwork: (hospital) => visit.partners.deskNetwork(hospital), siteOf: (host, hospital) => visit.partners?.siteOf(host, hospital) },
@@ -92,8 +92,8 @@ export function openVoice(page, { base, saved = null }) {
   }
 
   const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (words) => tell(words), keepRoom: () => guide.keepRoom() });
-  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING, asking }, card, waysOn, onTurn, ready, head: example?.strip, asks: offer.element, quiet: () => page.isTheirPoster });
-  const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: example ? null : (off) => agents.rest(off) });
+  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING, asking }, card, waysOn, onTurn, ready, asks: offer.element, quiet: () => page.isTheirPoster });
+  const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: (off) => agents.rest(off) });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
   const asked = mountAsked(document.getElementById("asked"), {
@@ -207,6 +207,7 @@ export function openVoice(page, { base, saved = null }) {
       offer.moved(place);
       // When the visitor goes on by tapping, the last caption is old news.
       if (before && !agents.busy && !turning) guide.hush();
+      guide.keepRoom(); // the scene comes next, and its first picture has to fit
     },
   };
 }
