@@ -257,7 +257,7 @@ export function languages(world) {
         await goTo(page, place);
         await scene(page, place.view ?? place.scene);
         if (name === "answer") await answered(page);
-        if (place.refs) await page.locator("#found .cards h2").first().waitFor();
+        if (place.refs) await page.locator("#found h2").first().waitFor();
         await look(page, name);
       }
     });

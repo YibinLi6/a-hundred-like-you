@@ -1,113 +1,102 @@
 // What other websites sent back. The offer showed somebody who holds out a question to those behind their desks
 // (offers.js). This is the second half of that picture: the same people in the same places, and now the answers
-// come over the desks. On each desk stand the name of its website and its address. A hospital's figure is one of
-// a hundred, too. When it comes alone, the hundred show it.
+// come over the desks. On each desk stand the name of its website and its address.
 
-import { CLERKS, FLOOR, reaching, taker } from "../../ui/handover.js";
+import { CLERKS, FLOOR, reaching } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
-import { list as listed, t } from "../../ui/translate.js";
+import { t } from "../../ui/translate.js";
 import { nameOf } from "./asking.js";
 import { onlyInEnglish } from "./cards.js";
 import { SCENES } from "./figures.js";
 import { figureLeaf, leafOf, theirWords } from "./leaves.js";
+import { loneFigure } from "./lone.js";
 import { onward } from "./onward.js";
-import { ownWords } from "./usual.js";
 
 /** Another team's website has no cards. What stands for its words is their number in the log of who was asked. */
 export const replyRef = ({ id }) => `reply:${id}`;
 export const isReply = (ref) => ref.startsWith("reply:");
 
-/** Everybody wears what they wore in the offer. In the first scene a yellow jacket would be gone. */
+/** Whether any of this is still here. After a reload a desk can be out of reach, and its cards with it. */
+export const isHere = ({ visit, voice }, refs) => [...visit.cards, ...visit.figures].some(({ ref }) => refs.includes(ref)) || voice.agents.log.some((entry) => refs.includes(replyRef(entry)));
+
+/** Everybody wears what they wore in the offer. On yellow a yellow jacket would be gone, and a yellow desk. */
 const clothes = (scene) => (scene === "arrive" ? SCENES.arrive : { ...FLOOR, ground: SCENES[scene].ground });
+
+/** Who has answered, in one sentence. `n` websites, and whether all of them are ours. */
+function sayWho(n, ours) {
+  if (n === 1) return ours ? t`One of our own websites has answered.` : t`Another website has answered.`;
+  if (n === 2) return ours ? t`Two of our own websites have answered.` : t`Two other websites have answered.`;
+  return t`${n} other websites have answered.`;
+}
+
+/** The address of a website. Where there is little room it goes on in the next line behind a dot. */
+const address = (url) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, new URL(url).host.split(".").flatMap((part, i) => (i > 0 ? [".", el("wbr"), part] : part)));
 
 export function found(page) {
   const { visit } = page;
   const section = document.getElementById("found");
   const title = el("h1", { id: "found-title", tabindex: "-1" });
   const back = () => el("button", { class: "btn small line", type: "button", onClick: () => history.back() }, t`Go back`);
-  const visitor = el("div", { class: "visitor" });
-  const over = el("div", { class: "over" }); // the desks, and what comes over them
+  const visitor = el("div", { class: "visitor" }), over = el("div", { class: "over" });
   const given = el("div", { class: "given" }, el("div", { class: "asker" }, el("div", {}, title, back()), visitor), over);
-  // A figure alone keeps the stage, with the hundred on it.
-  const sender = el("div", { class: "sender" }), figure = el("div", { class: "cards" }), stand = el("div", { class: "stand", dataset: { stand: "" } });
-  const lone = el("div", { class: "lone" }, el("div", { class: "found-head" }, sender, el("p", { class: "t-label" }, t`From the desk for your hospital`), back()), figure);
+  const lone = loneFigure(page, back());
   // Papers can be several screens long. At their end the visit goes on: from an answer to the next one.
   const next = onward(page), end = el("div", { class: "found-end" }, back());
-  fill(section, given, lone, end, next.element);
 
   const handed = new Set(); // what came over a desk before. It does not move a second time
   const unfolded = new Set(); // the cards of which all is shown
 
-  /** The words come together, with what is usual there, so that the figure never stands alone. */
-  function largeFigure(own) {
-    const counted = el("div"), compared = el("div");
-    ownWords(page, own).then(({ sentence, usual, chance, facts }) => {
-      fill(counted, el("h2", { class: "t-say" }, sentence), el("p", { class: "facts" }, facts));
-      fill(compared, usual && el("div", { class: "beside", "aria-hidden": "true" }, usual), chance && el("p", { class: usual ? "chance" : null }, chance));
-    });
-    return el("article", { class: "card rule own-figure" }, counted, compared);
-  }
-
-  /** A desk with its website, and what comes over it. */
-  function desk({ name, url, who, isTheirs = false, leaves }, colours) {
-    const { host } = new URL(url);
-    return el("section", { class: isTheirs ? "from-site not-ours" : "from-site" },
-      el("div", { class: "clerk" }, reaching({ who, colours, atDesk: true }), el("div", { class: "sign" }, el("h2", { class: "t-label" }, name), el("p", {}, el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, host)))),
-      el("div", { class: "leaves" }, leaves));
-  }
-
-  /** Who has something for the visitor, in the order in which it was sent. */
-  function sendersOf({ cards, figures, theirs }) {
-    const kinds = [...new Set(cards.map(({ desk }) => desk))], brief = kinds.length + theirs.length + figures.length > 1;
+  /** Who has something for the visitor, in the order in which it was sent. `leaves` says it, and is short when there are others. */
+  function sendersOf(refs) {
+    const cards = refs.flatMap((ref) => visit.cards.find((card) => card.ref === ref) ?? []);
+    const theirs = page.voice.agents.log.filter((entry) => refs.includes(replyRef(entry)));
     return [
-      ...theirs.map((entry) => ({ name: entry.site, url: entry.url, who: CLERKS.partner, isTheirs: true, leaves: theirWords(entry) })),
-      ...figures.map((own) => {
-        const { short, url } = visit.partners.hospital(own.code);
-        return { name: nameOf({ kind: "hospital", place: short }), url, who: CLERKS.hospital, leaves: figureLeaf(page, own) };
+      ...theirs.map((entry) => ({ kind: "partner", name: entry.site, url: entry.url, refs: [replyRef(entry)], leaves: () => theirWords(entry) })),
+      ...visit.figures.filter(({ ref }) => refs.includes(ref)).map((own) => {
+        const { short: place, url } = visit.partners.hospital(own.code);
+        return { kind: "hospital", name: nameOf({ kind: "hospital", place }), url, refs: [own.ref], own, leaves: () => figureLeaf(page, own) };
       }),
-      ...kinds.map((kind) => {
+      ...[...new Set(cards.map(({ desk }) => desk))].map((kind) => {
         const own = cards.filter(({ desk }) => desk === kind);
-        return { ...visit.partners.desk(kind), name: nameOf({ kind }), who: CLERKS[kind],
-          leaves: [onlyInEnglish(page, own), own.map((card, i) => leafOf(card, { whose: page.whose, nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: brief && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref) }))] };
+        return { kind, name: nameOf({ kind }), url: visit.partners.desk(kind).url, refs: own.map(({ ref }) => ref), leaves: (isShort) => [onlyInEnglish(page, own), own.map((card, i) => leafOf(card, {
+          whose: page.whose, nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref),
+        }))] };
       }),
     ];
   }
+
+  const isNew = ({ refs }) => refs.some((ref) => !handed.has(ref));
+
+  /** A desk with its website, and what comes over it. */
+  const desk = (sender, colours, isShort) => el("section", { class: isNew(sender) ? "from-site coming" : "from-site", dataset: { kind: sender.kind } },
+    el("div", { class: "clerk" }, reaching({ who: CLERKS[sender.kind], colours, atDesk: true }), el("div", { class: "sign" },
+      el("h2", { class: "t-label" }, sender.name),
+      el("p", {}, address(sender.url)))),
+    el("div", { class: "leaves" }, sender.leaves(isShort)));
 
   return {
     section,
     title: t`What came back`,
     show({ scene, refs, question }) {
-      const cards = refs.flatMap((ref) => visit.cards.find((card) => card.ref === ref) ?? []); // in the order they were sent
-      const figures = visit.figures.filter(({ ref }) => refs.includes(ref));
-      const theirs = page.voice.agents.log.filter((entry) => refs.includes(replyRef(entry)));
-      const own = cards.length + theirs.length === 0 && figures.length === 1 ? figures[0] : null;
-      const goal = visit.questions.get(own?.question ?? question);
+      const senders = sendersOf(refs), [{ own }] = senders, isLone = senders.length === 1 && Boolean(own);
+      const goal = visit.questions.get(isLone ? own.question : question), world = goal?.scene ?? "arrive";
       if (goal) page.stage.worldOf(goal);
       else page.stage.arrive();
-      const world = goal?.scene ?? "arrive";
-      given.hidden = own !== null;
-      lone.hidden = own === null;
-      next.element.hidden = own !== null || scene !== "answer";
-      end.hidden = own !== null || scene === "answer";
-      if (!next.element.hidden) next.draw({ question: visit.questions.get(question) });
-      if (own) {
-        fill(sender, taker({ who: CLERKS.hospital, colours: SCENES[world], desk: SCENES[world].accent }));
-        fill(figure, largeFigure(own));
-        if (!own.figure) return page.stage.stand(null);
-        figure.firstChild.append(stand);
-        page.stage.stand(stand);
-        page.stage.show({ counted: Math.round(own.figure.of100) });
-        return;
-      }
+      const picture = isLone ? lone.element : given;
+      if (section.firstChild !== picture) fill(section, picture, end, next.element);
+      next.element.hidden = isLone || scene !== "answer";
+      end.hidden = isLone || scene === "answer";
+      if (isLone) return lone.show(own, world);
+      if (scene === "answer") next.draw({ question: goal });
       page.stage.stand(null);
-      const senders = sendersOf({ cards, figures, theirs });
-      const [one, two] = theirs.length ? [t`Another website has answered.`, t`Two other websites have answered.`] : [t`One of our own websites has answered.`, t`Two of our own websites have answered.`];
-      fill(title, senders.length === 1 ? one : two);
-      fill(visitor, reaching({ colours: clothes(world) }));
-      over.dataset.papers = refs.length;
-      over.classList.toggle("coming", refs.some((ref) => !handed.has(ref)));
+      const colours = clothes(world);
+      given.classList.toggle("on-yellow", world === "arrive");
+      given.dataset.papers = refs.length;
+      fill(title, sayWho(senders.length, senders.every(({ kind }) => kind !== "partner")));
+      visitor.classList.toggle("coming", senders.some(isNew));
+      fill(visitor, reaching({ colours }));
+      fill(over, senders.map((sender) => desk(sender, colours, senders.length > 1)));
       refs.forEach((ref) => handed.add(ref));
-      fill(over, senders.map((one) => desk(one, clothes(world))));
     },
   };
 }

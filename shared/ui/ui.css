@@ -174,7 +174,8 @@ svg, canvas, img { display: block; }
 .top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; padding: 1.5rem var(--side) 0; font: 600 1.25rem/1.45 var(--display); }
 .top > :first-child { margin-inline-end: auto; }
 .top a, .top button { display: inline-block; padding: 1rem 0; font: inherit; text-decoration: none; }
-.top button { min-width: 3rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+.top button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+.top button::before { content: ""; display: block; width: 3rem; } /* "中文" is narrower than a finger. A min-width would let longer words be torn */
 @media (hover: hover) { .top a:hover, .top button:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .28em; } }
 
 /* On a phone, where three of them do not fit, each stands in two short lines. */

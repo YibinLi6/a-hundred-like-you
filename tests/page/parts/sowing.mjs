@@ -76,10 +76,10 @@ export function sowing(world) {
 
       const answer = async () => {
         await page.locator("#found blockquote").waitFor();
-        assert.equal(await titleOf(page), "From Sow Clock and the recovery desk");
+        assert.equal(await titleOf(page), "Two other websites have answered.");
         assert.equal(await textOf(page, "#found blockquote"), LIST);
-        assert.match(await textOf(page, "#found .card"), /The guide asked: What does your catalog say can be sown outdoors in May .+ first harvest\. Sow Clock is somebody else's website\. We don't run it and haven't checked it\.$/);
-        assert.equal(await textOf(page, "#found h2"), "Kneeling on a new knee for the first time", "the card that says when");
+        assert.match(await textOf(page, "#found .quoted"), /^Sow Clock is somebody else's website\. We don't run it and haven't checked it\. .+ The guide asked: What does your catalog say can be sown outdoors in May .+ first harvest\.$/);
+        assert.equal(await textOf(page, "#found h3"), "Kneeling on a new knee for the first time", "the card that says when");
       };
       await answer();
       await caption(page);

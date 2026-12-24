@@ -58,7 +58,7 @@ export function sheet(page) {
       el("p", { class: "t-title" }, t`Take this with you.`),
       el("div", { class: "do" }, waysToTake({ sheets: () => sheets(on), tell: (text) => { fill(taken, text); tell(text); } })),
       taken, waiting, long),
-    el("div", { class: "stays" }, both,
+    el("div", { class: "beneath" }, both,
       el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) }, t`Change something`),
       again));
   fill(section, el("div", { class: "table" }, paper, side, copy), frame, stand);

@@ -9,7 +9,7 @@
 .copy { grid-column: 1; }
 .copy h2.t-say { margin-bottom: 1.5rem; }
 .sheet .side > * + *, .takes > * + * { margin-top: 1.5rem; }
-.stays { display: grid; justify-items: start; gap: 1.5rem; }
+.beneath { display: grid; justify-items: start; gap: 1.5rem; }
 .takes > p:empty { display: none; }
 .do { display: flex; flex-wrap: wrap; gap: .75rem; }
 .again .do { margin-top: 1rem; }
@@ -78,7 +78,7 @@
 @media screen and (max-width: 74rem) {
   .table { grid-template-columns: minmax(0, 54rem); gap: 1.25rem; }
   .sheet .side { display: contents; }
-  .sheet .stays { margin: .75rem 0 0; }
+  .sheet .beneath { margin: .75rem 0 0; }
   .takes { order: -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
   .takes > * + * { margin-top: 0; }
   .takes > p:not(.t-title) { flex-basis: 100%; }
@@ -87,7 +87,7 @@
   .table { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
   .copy h2.t-say { margin-inline: var(--side); }
   .table .paper { padding: 1.75rem var(--side); }
-  .takes, .stays { padding: 0 var(--side); }
+  .takes, .beneath { padding: 0 var(--side); }
 }
 @media screen and (max-width: 40rem) {
   .do .btn { padding-inline: 1.25rem; }

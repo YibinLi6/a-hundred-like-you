@@ -63,10 +63,12 @@ export function offers(world) {
     const see = page.getByRole("button", { name: /^See the \d cards$/ }), many = Number(/\d/.exec(await see.innerText()));
     await see.click();
     await scene(page, "found");
-    assert.equal(await titleOf(page), "From the recovery desk and the evidence desk"); // as they stood in the offer
-    assert.equal(await page.locator("#found .card").count(), many);
-    assert.equal(await textOf(page, "#found .card h2"), alone);
-    const asks = await page.locator("#found .card p").evaluateAll((all) => all.map((one) => /^Ask: (.*)/.exec(one.textContent)?.[1]).filter(Boolean));
+    assert.equal(await titleOf(page), "Two of our own websites have answered.");
+    assert.equal(await textOf(page, "#asked"), "256 desks, 2 websites"); // the number at the top and the sentence below it agree
+    assert.deepEqual(await page.locator("#found .sign").allInnerTexts(), [["The recovery desk", "recovery"], ["The evidence desk", "evidence"]].map(([name, desk]) => `${name}\n${new URL(world.sites.origins[desk]).host}`)); // in the order of the offer
+    assert.equal(await page.locator("#found .leaf").count(), many);
+    assert.equal(await textOf(page, "#found .leaf h3"), alone);
+    const asks = await page.locator("#found .leaf-ask").evaluateAll((all) => all.map((one) => /^Ask: (.*)/.exec(one.textContent)[1]));
     assert.ok(asks.some((ask) => /alone|with me|help me/i.test(ask)), asks.join(" | "));
 
     // Below the last card it goes on to the next number, and what the cards said to ask is on the sheet.
