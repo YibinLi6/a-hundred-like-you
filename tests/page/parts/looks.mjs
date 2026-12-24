@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
-import { catalogue, facts, visitWith } from "../helpers/visits.mjs";
+import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
@@ -22,6 +22,7 @@ const SCENES = {
   answer: { scene: "answer", question: "knee-kneel" },
   pain: { scene: "answer", view: "pain", question: "knee-kneel" },
   found: { scene: "answer", view: "found", refs: ["E01"], question: "knee-kneel" },
+  "another team's words": { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" },
   hospital: { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" },
   "a small hospital": { scene: "answer", view: "found", refs: ["NT215:knee-kneel"], question: "knee-kneel" },
   sheet: { scene: "sheet" },
@@ -72,13 +73,16 @@ export function looks(world) {
   for (const [name, place] of Object.entries(SCENES)) {
     test(`in every window the words of "${name}" are whole and clear, and its controls easy to hit`, async (t) => {
       const [code, ofHospital] = place.refs?.[0].split(":") ?? [];
-      const kept = visitWith(name === "arrive" ? [] : GOALS, { cards: ["E01", "E02", "H01"], ...(ofHospital && { hospital: code, figures: place.refs }) });
+      const kept = visitWith(name === "arrive" ? [] : GOALS, { cards: ["E01", "E02", "H01", "H21"], log: [THEIRS], ...(ofHospital && { hospital: code, figures: place.refs }) });
       if (name === "about") kept.visit.taps = [];
       if (name === "knee or hip") kept.visit.joint = null;
       const page = await openPage(t, world.sites, { kept, place });
       await scene(page, place.view ?? place.scene);
-      if (name === "answer") await answered(page);
-      if (place.refs) await page.locator("#found .card h2").first().waitFor();
+      if (name === "answer") {
+        await answered(page);
+        await page.locator("#weeks .sowing").waitFor(); // the last one to come
+      }
+      if (place.refs) await page.locator("#found h2").first().waitFor();
       await lookAround(page, [LARGE, ...WINDOWS], name);
       await lookCloser(page, name);
     });
