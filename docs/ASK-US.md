@@ -162,8 +162,10 @@ behind the question. Then you get two sentences and the link, about 400 characte
   advice.
 - It doesn't know when somebody may drive or fly, or what is safe. Our desk for the first weeks does.
 - It counts people in England who had a hip or a knee replaced for the first time, and who answered
-  both before the operation and about six months after. Those who did badly may have answered less,
-  or more. We can't tell.
+  both before the operation and about six months after. That is about one in four, and nobody knows
+  how the others did. People who needed help with the form did worse than others who started out
+  alike. If the missing people had done that much worse, a typical figure for everyone would be lower
+  by about 6 of 100.
 - It has no figures by age. At most it says that people of 80 or over managed something less often.
 - It remembers nothing. Your assistant can ask us once for each message of your visitor, so everything
   belongs in one request.

@@ -255,6 +255,35 @@ test("numbers and capital letters are no proof that two hospitals mean the same"
   assert.deepEqual(JSON.parse(await saved(page, "words.json")).answers["Pain after"], { 0: "3", 1: "2", 2: "1", 3: "0" });
 });
 
+test("a file with a row for each survey is counted by patients, and the page writes down what the kit has to know", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED }), us = (name) => readFile(new URL(`../../kit/examples/knees-us/${name}`, import.meta.url), "utf8");
+  await page.setInputFiles("[data-picker]", fileOf("midwest.csv", await us("made-up-midwest.csv")));
+  await until(page, "opened", "420 people in 703 rows");
+  await until(page, "visits", '283 of 420 patients in "MRN" have more than one row, and "Survey" tells them apart. So we put the rows of each patient together.');
+  assert.match(await text(page, "notes"), /We made a column "Age" from "DOB" and "Surgery Date"\./);
+  const [then, now] = ["Rows from before", "Rows from after"].map((name) => page.getByLabel(name, { exact: true }));
+  const chosen = async () => Promise.all([then, now].map((list) => list.locator("option:checked").innerText()));
+  assert.deepEqual(await chosen(), ["Pre-op (420 rows)", "Post-op 1 year (283 rows)"]);
+  await then.selectOption({ label: "Post-op 1 year (283 rows)" });
+  assert.deepEqual(await chosen(), ["Post-op 1 year (283 rows)", "Pre-op (420 rows)"], "no time can be before and after");
+  await then.selectOption({ label: "Pre-op (420 rows)" });
+  await page.getByRole("button", { name: "No, each row is one person" }).click();
+  await until(page, "opened", "703 people, ");
+  await page.getByRole("button", { name: "Put the rows of each patient together" }).click();
+  await until(page, "opened", "420 people in 703 rows");
+
+  await page.setInputFiles("[data-picker]", fileOf("catalogue.json", await us("catalogue.json")));
+  for (const topic of ["Chair", "Stairs", "Floor"]) {
+    await page.selectOption(`[aria-label="Your column for ${topic}, after"]`, { label: `Knee ${topic}, after` });
+    assert.equal(await page.getByLabel(`Your column for ${topic}, before`, { exact: true }).locator("option:checked").innerText(), `Knee ${topic}, before`, "the other one comes by itself");
+  }
+  for (const missing of await page.getByLabel('What "9999" means', { exact: true }).all()) await missing.selectOption({ label: "No answer" });
+  for (const same of await page.getByRole("button", { name: "Yes, the same" }).all()) await same.click();
+  await until(page, "mine", "people gave an answer that counts");
+  assert.deepEqual(JSON.parse(await saved(page, "words.json")), JSON.parse(await us("words-midwest.json")), "the example's own file");
+  assert.equal(parseCsv(await saved(page, "answers.csv")).rows.length, 420);
+});
+
 test("the answers can be put in order, from best to worst", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
   await page.setInputFiles("[data-picker]", fileOf("own.csv", `Sex,Stairs after\n${"f,some trouble\nm,some trouble\nf,some trouble\nm,cannot do it\nf,cannot do it\nm,no trouble\n".repeat(10)}`));
@@ -333,7 +362,7 @@ test("a file can be dropped anywhere, and what is no table is named for what it 
     for (const kind of ["dragover", "drop"]) document.querySelector("h1").dispatchEvent(new DragEvent(kind, { dataTransfer, bubbles: true, cancelable: true }));
   }, files);
   await drop([{ name: "a.csv", content: "A,B\n1,2\n" }, { name: "b.csv", content: "A,B\n1,2\n" }]);
-  await until(page, "problem", "Please drop one file at a time, or your file together with your group's catalogue.");
+  await until(page, "problem", "Please drop one file at a time, or your file together with your group's catalogue. Are before and after in two files?");
   await drop([{ name: "report.csv", content: "%PDF-1.7" }]);
   await until(page, "problem", "This is a PDF.");
   assert.equal(await page.evaluate(() => document.activeElement.dataset.problem), "", "the sentence has the focus");

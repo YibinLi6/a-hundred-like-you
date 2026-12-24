@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deflateRawSync, gzipSync } from "node:zlib";
 import { parseCsv } from "../../kit/lib/csv.js";
-import { columnsOf, guess, guessOwn, problemWith } from "../../sites/main/kit/js/your-file/columns.js";
+import { columnsOf, guess, guessOwn, problemWith, twinOf } from "../../sites/main/kit/js/your-file/columns.js";
 import { doubtsIn } from "../../sites/main/kit/js/your-file/doubts.js";
 import { tableOf, toCsv } from "../../sites/main/kit/js/your-file/table.js";
 import { textOf } from "../../kit/lib/text-file.js";
@@ -114,6 +114,11 @@ test("a column of 40 different values is not a choice between answers", () => {
   assert.match(problemWith(empty), /"Note" is empty/);
 });
 
+test("a column of dates is named for what it is", () => {
+  const [born] = columnsOf(read(`Born,After\n${Array.from({ length: 60 }, (_, i) => `${(i % 12) + 1}/${(i % 28) + 1}/${1930 + i},Yes`).join("\n")}\n1/1/1950,No\n`));
+  assert.match(problemWith(born), /"Born" holds dates, and hardly two people share one\. Choose an age/);
+});
+
 test("a group of numbers holds everything that its name says", () => {
   const groupsOf = (numbers) => columnsOf(read(`After,Age\n${numbers.map((number, i) => `${i % 2},${number}`).join("\n")}\n`))[1].groups;
   const ages = Array.from({ length: 49 }, (_, i) => 40 + i).filter((age) => ![52, 56, 57, 71, 72].includes(age));
@@ -205,4 +210,6 @@ test("one's own columns are found by their names, and never by a name that says 
   assert.deepEqual(own(["Stairs 6 months after"], ["Stairs 3 months after"]), { "Stairs 6 months after": null }, "another time is another question");
   assert.deepEqual(own(["Stairs after"], ["Stairs before"]), { "Stairs after": null });
   assert.deepEqual(own(["Stairs after"], ["Stairs, after", "Stairs - after"]), { "Stairs after": null }, "nobody can say which one");
+  const headings = ["Knee stairs, before", "Knee stairs, after", "Knee chair, before", "Pain before", "Pain - before", "Pain after", "Age"];
+  assert.deepEqual(["Knee stairs, after", "Knee stairs, before", "Knee chair, before", "Pain after", "Age"].map((name) => twinOf(name, headings)), ["Knee stairs, before", "Knee stairs, after", null, null, null]);
 });

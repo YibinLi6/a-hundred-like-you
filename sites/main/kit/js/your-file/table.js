@@ -160,14 +160,15 @@ export function answersFor(catalogue, table, words) {
 
 /**
  * The visitor's words for the kit's command. It reads the file as it is, so it also has to hear that
- * "no trouble " with a space behind it is "no trouble".
+ * "no trouble " with a space behind it is "no trouble", which rows belong together, and what an age is made from.
  */
-export function wordsForTheFile(catalogue, { spaced }, { columns, answers }) {
+export function wordsForTheFile(catalogue, { spaced, visits, ages = {} }, { columns, answers }) {
   const all = [...columnsIn(catalogue).keys()].map((name) => {
     const own = spaced.filter(({ heading }) => heading === (columns[name] ?? name)).map(({ raw, text }) => [raw, answers[name]?.[text] ?? text]);
     return [name, { ...answers[name], ...Object.fromEntries(own) }];
   });
-  return { columns, answers: Object.fromEntries(all.filter(([, meant]) => Object.keys(meant).length > 0)) };
+  const read = new Set(all.map(([name]) => columns[name] ?? name)), needed = Object.entries(ages).filter(([name]) => read.has(name));
+  return { ...(visits && { visits }), ...(needed.length > 0 && { ages: Object.fromEntries(needed) }), columns, answers: Object.fromEntries(all.filter(([, meant]) => Object.keys(meant).length > 0)) };
 }
 
 const quoted = (value) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
