@@ -150,7 +150,7 @@ function textFacts(text, path) {
 
 /** A date has a weekday and a year, and sometimes a time. "Z" is the time in London in winter, so it may be another one here. */
 function dateFacts({ dates, times = [], zone }) {
-  const all = dates.flatMap((date) => (date.orElse ? [date, date.orElse] : [date])), here = zone ? new Date(zone) : null;
+  const all = dates.flatMap((date) => (date.orElse ? [date, date.orElse] : [date])), here = zone?.endsWith("Z") ? new Date(zone) : null;
   return [
     ...all.map((date) => ({ kind: "date", dates: [date] })),
     ...all.filter(({ month, year }) => year && month !== null).map((date) => ({ kind: "weekday", weekday: weekdayOf(date) })),

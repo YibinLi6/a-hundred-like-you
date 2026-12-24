@@ -26,7 +26,7 @@ export const NOT_COUNTED = `(?=\\s*(?:[.,;:!?)](?!\\p{Nd})|$)|\\s+(?:${"on every
 /** A time of day. "7" may be in the evening, but "19", "07" and "7 pm" are sure. */
 export const minutesOf = (hour, minute = 0, half = "") => {
   const [h, m] = [Number(hour), Number(minute)];
-  if (h > 24 || m > 59) return null;
+  if (h > 24 || m > 59 || (h > 12 && /^a/.test(half))) return null;
   return { at: ((/^p/.test(half) ? (h % 12) + 12 : /^a/.test(half) ? h % 12 : h) * 60 + m + 1440) % 1440, isSure: Boolean(half) || h > 12 || /^0/.test(hour) };
 };
 export const clock = (...times) => (times.every(Boolean) ? { kind: "clock", times } : null);
