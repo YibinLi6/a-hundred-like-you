@@ -426,7 +426,7 @@
   {
     "ref": "E19",
     "title": "With a plan for it, people were back at work 1 to 2 weeks sooner",
-    "says": "People were back at work about 2 weeks sooner than before when four hospitals began to send them to the health service at their work. It then took about 75 days with a new hip, and about 93 days with a new knee.",
+    "says": "People were back at work about 2 weeks sooner than before. That was after four hospitals began to send them to the health service at their work. It then took about 75 days with a new hip, and about 93 days with a new knee.",
     "joints": ["knee", "hip"],
     "goals": ["knee-work", "hip-work"],
     "situations": ["working", "before", "after"],
