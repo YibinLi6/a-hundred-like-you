@@ -24,9 +24,10 @@ python -m pip install numpy
 python research/recount/run_all.py
 ```
 
-The first line fetches the six files from NHS England. The last one takes about a minute and ends with the table at the foot of this
-page. Every number below comes from one of these scripts, unless it says otherwise. [Their README](../research/recount/README.md)
-says which one answers what. For the hidden tables of the 256 hospitals, run `npm run build` first.
+The first line fetches the six files from NHS England. The last one takes one to three minutes and ends with the table at the foot of
+this page. Every number below comes from one of these scripts, unless it says otherwise. [Their
+README](../research/recount/README.md) says which one answers what. Two of them look at the pages of the 256 hospitals. Run `npm run
+build` first, or they are left out.
 
 ## What holds
 
