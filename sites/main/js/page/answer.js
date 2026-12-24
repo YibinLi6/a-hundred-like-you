@@ -10,6 +10,7 @@ import { adding } from "./adding.js";
 import { aloud } from "./aloud.js";
 import { help, weeks } from "./cards.js";
 import { headline } from "./headline.js";
+import { heights } from "./heights.js";
 import { hospital } from "./hospital.js";
 import { levels } from "./levels.js";
 import { limits } from "./limits.js";
@@ -60,15 +61,7 @@ export function answer(page) {
   const first = el("div", { class: "first" }, look, info, sum.element);
   fill(section, first, below);
 
-  /** In one column the stylesheet gives people what the words leave of the window (answer.css). So it has to know how high these are. */
-  function tellHeights() {
-    const people = stand.getBoundingClientRect(), last = next.getBoundingClientRect();
-    look.style.setProperty("--above", `${people.top + scrollY}px`);
-    look.style.setProperty("--between", `${last.top - people.bottom}px`);
-    look.style.setProperty("--last", `${last.height}px`);
-  }
-  const heights = new ResizeObserver(tellHeights);
-  for (const part of [document.querySelector(".top"), title, pain.element, beside, next]) heights.observe(part);
+  const high = heights({ look, stand, next, words: [title, pain.element, beside] });
 
   visit.on("change", ({ what }) => {
     if (section.hidden) return;
@@ -85,10 +78,10 @@ export function answer(page) {
    * finger, and people stay where they stand.
    */
   function keepingRoom(question, writes) {
-    const high = (part) => part.getBoundingClientRect().height;
+    const heightOf = (part) => part.getBoundingClientRect().height;
     const measure = () => writes.map((write) => {
       write();
-      return { title: high(title), info: high(info), people: high(stand) };
+      return { title: heightOf(title), info: heightOf(info), people: heightOf(stand) };
     });
     if (crowded !== question) freeRoom();
     for (const part of [title, info]) part.style.removeProperty("--spare");
@@ -101,8 +94,8 @@ export function answer(page) {
     const least = Math.min(...needs.map(({ people }) => people));
     const spare = (part, name) => part.style.setProperty("--spare", `${Math.max(...needs.map((need) => need[name])) - needs.at(-1)[name]}px`);
     spare(title, "title");
-    tellHeights();
-    if (LAPTOP.matches && high(stand) > least + .5) spare(info, "info"); // where it is what holds people down
+    high.tell();
+    if (LAPTOP.matches && heightOf(stand) > least + .5) spare(info, "info"); // where it is what holds people down
   }
   let crowded = null; // the question with so much to say that its answer is laid out another way
   function freeRoom() {
