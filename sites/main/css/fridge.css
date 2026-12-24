@@ -1,0 +1,179 @@
+/* The page for the fridge: a red fridge on the yellow wall, and on it the page in black and white, as it will
+   be printed. Everything on the paper is measured in --u, so that the printed page can be tried out before
+   it is printed (js/page/fridge-page.js). What stands outside of a @media rule is the printed page. A tablet
+   shows it like that, too. A laptop shows all of it in one look, and a phone one thing below the other. */
+
+.fridge-paper { --u: var(--type, 10pt); --ring: #000; display: flex; flex-direction: column; background: #FFF; color: #000; font-size: calc(1.25 * var(--u)); line-height: 1.3; }
+.fridge-paper p { margin: 0; }
+.fridge-paper header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; column-gap: calc(1.5 * var(--u)); padding-bottom: calc(.55 * var(--u)); }
+.fridge-paper h2 { font: 640 calc(3 * var(--u))/.95 var(--display); letter-spacing: -.03em; }
+.fridge-paper h2:focus { outline: none; }
+.fridge-paper header p { font: 500 calc(1.375 * var(--u))/1.2 var(--display); }
+.fridge-paper .fridge-note { flex: 1 0 100%; margin-bottom: calc(.6 * var(--u)); font-weight: 700; }
+
+.rows { flex: 1; display: grid; }
+.fridge-row { --tall: .072; display: grid; grid-template-columns: calc(7 * var(--u)) calc(11 * var(--u)) minmax(0, 1fr); column-gap: calc(1 * var(--u)); align-items: center; padding: calc(.5 * var(--u)) 0; border-top: var(--line) solid #000; }
+.doer { align-self: end; display: grid; justify-items: center; }
+/* Everybody is drawn 100 units tall, and somebody who lies or kneels is not made larger than that. */
+.doer img { width: calc(var(--w) * var(--tall) * var(--u)); height: auto; max-width: 100%; }
+.fridge-row h3 { font: 640 calc(2.05 * var(--u))/1 var(--display); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: normal; }
+.time p { margin-top: calc(.25 * var(--u)); font: 500 calc(1.125 * var(--u))/1.2 var(--display); }
+
+.fridge-row ul { display: grid; gap: calc(.55 * var(--u)); }
+.fridge-row li { display: grid; grid-template-columns: calc(1.35 * var(--u)) minmax(0, 1fr); column-gap: calc(.8 * var(--u)); background: #FFF; }
+.fridge-row li > :not(i) { grid-column: 2; }
+.fridge-row li.count i { display: none; }
+.fridge-row li.count > :not(i) { grid-column: 1 / -1; }
+.fridge-row li i { width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); margin-top: calc(.2 * var(--u)); border: max(1px, calc(.13 * var(--u))) solid #000; }
+.fridge-row li.told i { justify-self: center; width: 0; height: 0; margin-top: calc(.6 * var(--u)); border: calc(.2 * var(--u)) solid #000; border-radius: 50%; }
+.fridge-row small { justify-self: start; margin-top: calc(.1 * var(--u)); font-size: var(--fine); color: #333; }
+.fridge-row small a { color: inherit; text-decoration: underline 1px #999; }
+.fridge-row small.other { margin-top: calc(.3 * var(--u)); padding: 0 calc(.4 * var(--u)); outline: max(1px, calc(.09 * var(--u))) solid #000; }
+.fridge-row .blank p { min-height: calc(1.4 * var(--u)); border-bottom: max(1px, calc(.09 * var(--u))) solid #999; color: transparent; }
+.fridge-row .blank small { visibility: hidden; }
+
+.fridge-calls { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1px; background: #000; color: #FFF; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.fridge-calls > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(1 * var(--u)); align-items: center; padding: 0 calc(1 * var(--u)); }
+.fridge-calls a { align-self: stretch; display: grid; align-items: center; color: inherit; font: 700 calc(2.9 * var(--u))/1 var(--display); text-decoration: none; }
+.fridge-calls p { padding: calc(.8 * var(--u)) 0; font-size: calc(1.05 * var(--u)); line-height: 1.25; }
+.fridge-calls > div + div { box-shadow: -1px 0 #FFF; }
+.fridge-paper .origin { margin-top: calc(.6 * var(--u)); font-size: calc(var(--fine) - .0625 * var(--u)); line-height: 1.35; }
+.fridge-paper { --fine: calc(.875 * var(--u)); }
+
+/* As large as a printed page. */
+.fridge-trial { position: fixed; left: 0; top: 0; z-index: -1; overflow: hidden; visibility: hidden; contain: strict; }
+.fridge-trial .fridge-paper { --u: var(--type); position: absolute; width: 100%; padding: 0; min-height: 0; }
+
+@media screen {
+  .fridge { overflow-x: clip; }
+  .kitchen { --u: 1.1rem; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); padding-inline: 0 !important; }
+  .fridge-door { --red: #D7301F; grid-area: 2 / 1; display: flex; flex-direction: column; position: relative; margin-top: 2.5rem; padding: 0 calc(4.25 * var(--u)) calc(1.75 * var(--u)) calc(1.5 * var(--u)); border-radius: calc(2.25 * var(--u)) calc(2.25 * var(--u)) 0 0; background: var(--red); }
+  .fridge-door::before { content: ""; height: calc(1.5625 * var(--u)); margin: 0 calc(-4.25 * var(--u)) calc(1.125 * var(--u)) calc(-1.5 * var(--u)); border-bottom: calc(.4375 * var(--u)) solid var(--ground); box-sizing: content-box; }
+  .fridge-door::after { content: ""; position: absolute; right: calc(1.4 * var(--u)); top: calc(4.6 * var(--u)); width: calc(1 * var(--u)); height: calc(15 * var(--u)); border-radius: calc(.5 * var(--u)); background: #1D1B2E; }
+  .magnet { position: absolute; z-index: 1; left: calc(50% - 2.4 * var(--u)); top: calc(2.75 * var(--u)); width: calc(2 * var(--u)); height: calc(2 * var(--u)); border-radius: 50%; background: #1F5FA8; }
+  .fridge-door > .fridge-paper { --u: inherit; --fine: 1.125rem; padding: calc(2.5 * var(--u)) calc(1.75 * var(--u)) calc(1 * var(--u)); }
+  .fridge-door :is(.fridge-calls p, .origin) { font-size: 1.125rem; }
+  .fridge-door .fridge-calls a { min-width: 3rem; min-height: 3.5rem; } /* a finger has to hit it */
+
+  .fridge-words { grid-area: 1 / 1; display: flex; flex-direction: column; padding: 0 var(--side); }
+  .fridge-words h1 { margin-top: .4rem; font-size: 3.75rem; }
+  .fridge-side { margin-top: 1.2rem; }
+  .fridge-side p { margin: 0 0 1.1rem; text-wrap: pretty; }
+  .fridge-side p:empty { display: none; }
+  .fridge-side .do { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .fridge-side .do .btn { min-height: var(--touch); padding: 1.05rem 1.2rem; font-size: 1.3125rem; }
+  .fridge-side .do + .goes-out { margin-top: 1.5rem; }
+  .fridge-side .do + .goes-out + p { margin-top: 1.1rem; }
+  .which-month { max-width: 22rem; margin-bottom: 1.1rem; }
+  .which-month select { width: 100%; height: var(--touch); padding: 0 .8rem; border: var(--line) solid var(--ink); background: transparent; color: var(--ink); font: 640 1.375rem/1.2 var(--display); }
+  .which-month option { background: #FFF; color: #1D1B2E; font: 400 1.25rem/1.4 var(--text); }
+  .spot { display: none; }
+  .fridge-below { padding: 1.5rem var(--side) 2rem; }
+  .fridge-below .do { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .fridge-below p { margin: 1.1rem 0 0; }
+}
+
+/* A laptop shows the whole page in one look, beside the words. So its type is smaller there, and the website that
+   says a line stands at its end. The fridge is as large as the window. --fits comes from fridge-page.js. */
+@media screen and (min-width: 74.01rem) {
+  .kitchen { --u: max(.8125rem, var(--fits, 1) * min(1.1111vw, 1.7778svh, 1.25rem)); grid-template-columns: minmax(0, calc(61 * var(--u))) minmax(15rem, 1fr); column-gap: 3.25rem; padding-inline: var(--side) !important; }
+  .fridge-door { grid-area: 1 / 1; margin-top: 0; }
+  .fridge-door > .fridge-paper { --fine: calc(.9375 * var(--u)); min-height: calc(100svh - var(--bar, 0px) - var(--head) - 4.9 * var(--u)); padding-top: calc(1.55 * var(--u)); font-size: calc(1.125 * var(--u)); line-height: 1.25; }
+  .fridge-door h2 { font-size: calc(2.4 * var(--u)); }
+  .fridge-door header p { font-size: calc(1.1875 * var(--u)); }
+  .fridge-door .fridge-row { --tall: .049; grid-template-columns: calc(6.6 * var(--u)) calc(9.2 * var(--u)) minmax(0, 1fr); column-gap: calc(.9 * var(--u)); padding: calc(.3 * var(--u)) 0; }
+  /* With more rows everybody on them is smaller. */
+  .fridge-door .rows:has(> :nth-child(6)) > .fridge-row { --tall: .041; }
+  .fridge-door .rows:has(> :nth-child(7)) > .fridge-row { --tall: .034; }
+  .fridge-door h3 { font-size: calc(1.5625 * var(--u)); }
+  .fridge-door .time p { margin-top: calc(.2 * var(--u)); font-size: calc(1 * var(--u)); }
+  .fridge-door ul { gap: calc(.3 * var(--u)); }
+  .fridge-door li { grid-template-columns: calc(1.05 * var(--u)) minmax(0, 1fr) auto; column-gap: calc(.65 * var(--u)); align-items: baseline; }
+  .fridge-door li.count { grid-template-columns: minmax(0, 1fr) auto; }
+  .fridge-door li > :not(i), .fridge-door li.count > :not(i) { grid-column: auto; }
+  .fridge-door li:not(.told) i { width: calc(1.05 * var(--u)); height: calc(1.05 * var(--u)); align-self: start; margin-top: calc(.15 * var(--u)); border-width: calc(.125 * var(--u)); }
+  .fridge-door li.told i { align-self: start; margin-top: calc(.5 * var(--u)); }
+  .fridge-door small, .fridge-door small.other { justify-self: end; margin: 0; white-space: nowrap; }
+  .fridge-door small span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .fridge-door .fridge-calls > div { column-gap: calc(.8 * var(--u)); }
+  .fridge-door .fridge-calls a { font-size: calc(2.2 * var(--u)); }
+  .fridge-door .fridge-calls p { padding: calc(.55 * var(--u)) 0; font-size: calc(1 * var(--u)); line-height: 1.2; }
+  .fridge-door .origin { margin-top: calc(.5 * var(--u)); font-size: max(.75rem, calc(.8125 * var(--u))); }
+
+  .fridge-words { grid-area: 1 / 2; padding: 0; }
+  .which-month { max-width: none; }
+  .fridge-below { display: none; }
+  /* The person takes what room there is, and the hand lies on the fridge. */
+  .spot { flex: 1 1 0; display: block; position: relative; z-index: 1; min-height: 0; }
+  .owner { position: absolute; left: calc(-.55rem - 3.25rem); bottom: 0; width: auto; height: min(calc(16.75 * var(--u)), 100%); }
+}
+
+/* On a tablet held upright the time stands above its lines, */
+@media screen and (max-width: 58rem) {
+  .fridge-door .fridge-row { grid-template-columns: calc(7 * var(--u)) minmax(0, 1fr); row-gap: calc(.5 * var(--u)); padding: calc(.8 * var(--u)) 0; }
+  .fridge-door .doer { grid-row: 1 / 3; }
+  .fridge-door .time { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(.7 * var(--u)); }
+  .fridge-door .time p { margin: 0; }
+}
+/* and on a phone beside the person. */
+@media screen and (max-width: 40rem) {
+  .kitchen { --u: 1rem; }
+  .fridge-words h1 { font-size: min(3.25rem, 14vw); }
+  .fridge-door { padding: 0 1.9rem 1.5rem .625rem; }
+  .fridge-door::before { margin-right: -1.9rem; margin-left: -.625rem; }
+  .fridge-door::after { right: .55rem; width: .8rem; }
+  .fridge-door > .fridge-paper { padding: 2.5rem .875rem 1.25rem; }
+  .fridge-door header { display: block; }
+  .fridge-door header p { margin-top: .3rem; }
+  .fridge-door .fridge-row { --tall: .055; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: end; row-gap: .8rem; padding-bottom: 1.1rem; }
+  .fridge-door .doer { grid-row: auto; }
+  .fridge-door .time { display: block; align-self: center; }
+  .fridge-door h3 { font-size: min(calc(2.05 * var(--u)), 8.6vw); }
+  .fridge-door .time p { margin-top: calc(.25 * var(--u)); }
+  .fridge-door ul { grid-column: 1 / -1; gap: .8rem; }
+  .fridge-door small.other { margin: .4rem 0 0 .1rem; }
+  .fridge-door .fridge-calls { grid-template-columns: minmax(0, 1fr); }
+  .fridge-door .fridge-calls > div { grid-template-columns: 5.25rem minmax(0, 1fr); }
+  .fridge-door .fridge-calls a { font-size: calc(2.6 * var(--u)); }
+  .fridge-door .fridge-calls > div + div { box-shadow: 0 -1px #FFF; }
+}
+/* A phone on which somebody has made everything twice as large. The fridge keeps its colour and has no room for more. */
+@media screen and (max-width: 19rem) {
+  .fridge-door { padding: 0 0 1rem; }
+  .fridge-door::before { margin-inline: 0; }
+  .fridge-door::after { display: none; }
+  .fridge-door > .fridge-paper { padding-inline: .75rem; }
+  .fridge-door .fridge-row, .fridge-door .fridge-calls > div { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .fridge-door li { display: flow-root; }
+  .fridge-door li i, .fridge-door li.told i { float: inline-start; margin-inline-end: .6rem; }
+  .fridge-door small { display: block; }
+  .fridge-door .fridge-calls p { padding-top: 0; }
+  .which-month select { padding: 0 .5rem; font-size: min(1.375rem, 10vw); }
+  .fridge-door h2 { font-size: 14vw; }
+  .fridge-door h3 { font-size: 12vw; }
+  .fridge-words h1 { font-size: 13vw; }
+}
+
+/* First the name of a website stands at the end of its lines. Then they come in from the right, one after the
+   other, and settle on the lines that are drawn there. The times are those of fridge-page.js. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .comes { --at: calc(.35s + var(--nth) * .15s); position: relative; }
+  .comes small { animation: name .3s ease-out backwards; }
+  .comes p { animation: comes .7s cubic-bezier(.2, .75, .2, 1) backwards; animation-delay: var(--at); }
+  .comes::after { content: ""; position: absolute; grid-area: 1 / 2; inset: auto 0 0; border-bottom: calc(.09 * var(--u)) solid #999; animation: written .2s linear forwards; animation-delay: calc(var(--at) + .35s); }
+  .comes.count::after { grid-column: 1; }
+  @keyframes name { from { opacity: 0; transform: translateX(1.5rem); } }
+  @keyframes comes { from { transform: translateX(100vw); } }
+  @keyframes written { to { opacity: 0; } }
+}
+
+@media print {
+  @page { margin: 11mm; }
+  body:has(.fridge:not([hidden])) .top, .fridge-words, .fridge-below, .fridge-trial, .magnet { display: none !important; }
+  .kitchen { display: block; padding: 0 !important; }
+  .fridge-paper { --u: var(--type-letter, 9pt); min-height: 256mm; }
+  .fridge-paper a { color: inherit; text-decoration: none; }
+  .fridge-row, .fridge-calls { break-inside: avoid; }
+}
+/* A4 is narrower and taller than Letter. */
+@media print and (max-aspect-ratio: 73/100) { .fridge-paper { --u: var(--type-a4, 9pt); min-height: 273.5mm; } }

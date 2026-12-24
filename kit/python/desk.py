@@ -9,7 +9,8 @@
 
 Python 3.10 or later, and one package: pip install cryptography
 
-A CSV file has to be in UTF-8, use the words of the catalogue, and have no line with sums.
+A CSV file has to be in UTF-8, have one row for each patient, use the words of the catalogue, and have no line
+with sums.
 
 ../PROTOCOL.md describes every file, byte by byte. This program was written from our documents and from the
 files that the JavaScript in ../lib writes. Its writer opened that code only when this one had added up whole
@@ -440,7 +441,8 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
             print(f"  {desk['code']:{width}}  {fingerprint(desk)}  {shown(desk['name'])}")
         print("\nList number:", *re.findall("....", number))
         print("\nNothing is written yet. Only you see the counts above. Do they look right? Once they are hidden,\n"
-              "nobody can notice a mistake. This program doesn't notice when best and worst are swapped.\n\n"
+              "nobody can notice a mistake. This program doesn't notice when best and worst are swapped, or when a\n"
+              "patient has two rows.\n\n"
               "Did you ever publish the answers of these same people before? Then stop here.\n\n"
               "Make sure that every name in the list is a real clinic, and compare the number with each of them\n"
               "yourself. If all have the same one, run this again with --list and the number.")

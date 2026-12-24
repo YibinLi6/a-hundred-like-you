@@ -31,7 +31,9 @@ export async function openVoice() {
       const [first, ...others] = found;
       found = [];
       if (turn.stopped || !first) return [];
+      const writing = document.activeElement;
       location.hash = first.ref; // marks it
+      writing.focus({ preventScroll: true }); // Chrome takes the focus away with every new address
       document.getElementById(first.ref).scrollIntoView(); // also when it was marked before
       // An answer in words has links to the other cards already.
       return turn.byWords ? others.map(({ ref, title }) => el("a", { class: "btn small", href: `#${ref}` }, title)) : [];

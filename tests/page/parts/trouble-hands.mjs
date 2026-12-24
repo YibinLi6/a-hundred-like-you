@@ -164,6 +164,22 @@ export function troubleHands(world) {
     await page.waitForFunction((words) => document.querySelector("#guide-box").value === words, words);
   });
 
+  // They write on while the guide is at work. Its answer brings another scene, the cursor goes to the heading, and the rest
+  // of their words goes nowhere.
+  test("whoever writes on while the guide answers keeps the cursor", async (t) => {
+    const words = "I also want to climb the stairs at my sister's again", { open, step } = gate();
+    world.sites.model.when(words, step);
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel" } });
+    await answered(page);
+    await writeBelow(page, words);
+    await page.locator("#guide.busy").waitFor();
+    await page.keyboard.type("And my garden");
+    open();
+    await scene(page, "heard");
+    await page.keyboard.type(" has a slope");
+    assert.equal(await page.locator("#guide-box").inputValue(), "And my garden has a slope");
+  });
+
   // They have typed half a sentence, and look at "Check our work" first. They once came back to an empty box.
   test("words that nobody has sent yet are still there after a look at another page", async (t) => {
     const words = "I want to kneel in my garden again, and to";
