@@ -866,6 +866,7 @@ const sentences = {
   "What helps people with stairs after {1}?": "{1}后，什么有助于上下楼梯？",
   "How do people put on socks and shoes after {1}?": "{1}后，人们怎么穿袜子和鞋？",
   "What helps people put on socks and tights after {1}?": "{1}后，什么有助于穿短袜和长袜？",
+  "How many years does {1} last?": "{1}能用多少年？",
   "How long does it take to get over {1}?": "{1}后，要多久才能恢复？",
   "How do people get on without {1}?": "不{1}的话，人们过得怎么样？", // not read yet
   "What helps people be pleased with {1}?": "{1}后，什么有助于对结果满意？", // not read yet

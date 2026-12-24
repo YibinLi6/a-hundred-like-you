@@ -42,6 +42,9 @@ export default {
   behind: `sadece/yalnızca/ancak/topu @n | @n … yapamıyor/yapamamış/yapamadı/çökememiş/çökemiyor | hepsi bu/o | diğer*/gerisi/kalan*/geri kalan*/ötekiler* | çoğu/çoğunluğu … | iyi mi kötü | kötü mü iyi | az mı çok | çok mu az | çok/pek/bayağı/ne az | az değil | çok değil | daha iyi*/fazla* … bekl*/umu*/san*
     hayal kırıklığı* | üzücü/moral*/umutsuz*/umut* | ameliyattan önce* | öncesi*/öncesine/öncekinden | neden/niye bu/böyle/az`,
   alike: `kaç yaş* | yaşları/yaşı ne/kaç/kaçtı | benim yaşım*/yaşıt* | benden yaşlı/genç/büyük/küçük | benim gibi*/bana benz* | ne/hangi bakımdan/açıdan/yönden | bu/bunlar/onlar/o … kim/kimler/kimdi/kimlerdi/kimdir | kadın mı erkek | erkek mi kadın | nasıl seç* | ortak* | ne/neye göre | kaç kişi*/insan*/hasta* … sordu*/soruldu*/cevap*/yanıt* | annem/babam/eşim gibi*`,
+  whether: `benim/onun/bizim/annem/babam/eşim/senin/sizin için/icin uygun*/doğru/iyi/ideal/gerekli mu/mı/mi/mudur/midir/olur | bana/ona/bize/anneme/babama/eşime uygun/göre mu/mi/mudur/midir/olur | iyi/kötü/doğru bir/karar fikir/karar/seçim/olur/mı/mi | iyi/doğru fikir/karar/seçim/zaman/zamanı | mantıklı/akıllıca/makul mı/mi/mıdır/olur
+    ameliyat olayım/olsam/olmalı/olmalıyım/şart/gerekli/doğru/olsun/mu/mı | yaptırmalı/yaptırmalıyım/yaptırayım/yaptırsam/yaptırsın`,
+  opinion: "siz/sen olsanız/olsaydınız/olsan | benim/onun yerimde/yerinde | ne tavsiye/önerir*/öneriyor* | ne düşünüyorsunuz/düşünürsünüz/dersiniz/derdiniz/yapardınız/yapardın | fikriniz ne",
   coward: "korkak*/ödlek*/aptal*/saçma*/bencil*/gülünç* | abartıyorum/abartıyor | büyütüyorum",
   afraid: "korkuyorum/korkuyor/korkuyoruz/korkum/korkutuyor/korkutucu/korktum | çok kork* | dehşet*/panik*/ürküyorum/endişeleniyorum",
 

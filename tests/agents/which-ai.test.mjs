@@ -175,6 +175,9 @@ test("the list of what went out has every call to an AI as it went out", async (
   const { agents, said } = await openPage();
   await said(words);
   await said("And when can I drive again?");
+  // The desk may ask one thing back, and then the guide reads whether they have told it already, after the answer.
+  const isReading = () => agents.log.some(({ asks }) => asks?.state === "open");
+  if (isReading()) await new Promise((resolve) => { agents.on("asks-back", () => { if (!isReading()) resolve(); }); });
   const sent = model.askedAbout("").slice(before).map(({ messages, tools }) => ({ messages, tools }));
   const noted = agents.log.filter(({ kind }) => kind === "model").map(({ what, tools }) => ({ messages: what, tools }));
   assert.ok(noted.length > 1);
