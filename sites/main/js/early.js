@@ -70,6 +70,9 @@ export const OFFERS = { en: ["English", "EN"], es: ["En español", "ES"], zh: ["
 /** The one that this visitor may rather read than English: what this tab has turned into before, or what their browser asks for. */
 export const rather = [memory.language, ...navigator.languages.map((one) => one.slice(0, 2))].find((code) => code !== "en" && OFFERS[code]);
 
+// The tab reads our own Spanish, say. The browser must not translate that once more, nor the English that comes first.
+if (memory.language in OFFERS && memory.language !== "en") document.documentElement.translate = false;
+
 /** Offers a language at the top of the page, or none. */
 export function offer(code) {
   const button = document.getElementById("language");
