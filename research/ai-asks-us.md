@@ -179,6 +179,39 @@ day. That changes the following, and we write it down before we ask anything:
 Everything else stays: the 96 people, the visitors and their words, the copy of our site without 2024/25, the walking group's
 website, the control without us, how we read and count, and what we will say for each result.
 
+**20:06, what the rehearsal with Gemma showed, and what we mend before we count.** In nine visits of the rehearsal, Gemma didn't
+ask us once in its first answer. It wrote, for example: "I can look up what other people have experienced. Before I do that,
+I'll show you a preview of the request I'm sending to the network." Then it waited. In the last four of these visits we let the
+visitor answer "Yes, please." Then it asked us each time, and passed our reply on word for word.
+
+That is a fault of ours. The lines that we give to other websites didn't say that their assistant should ask at once. And every
+website made with the official toolkit tells its assistant that the visitor first agrees on a card. So everybody who follows
+docs/ASK-US.md with such an AI would have met this. To count 192 visits would only show it again, for lines that nobody will use
+any more. So we mend first and count then. This replaces what the last note says about the code and the number of rounds:
+
+- **The lines have a new first sentence.** It was: "For every question about a new hip or knee, or about a second operation on
+  one, call people_like once before you answer." It is now: "Does your visitor ask how it goes for people after a new hip or
+  knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write
+  anything." We tried fourteen wordings, with the twelve messages of the rehearsal and with ten that are not for us. We took one
+  with which Gemma, Granite and GLM 4.7 Flash asked us at once all twelve times. Of the ten others, Gemma and GLM sent us none,
+  and Granite two.
+- **That may flatter the result a little.** The twelve messages are made by the same rule as the 480. Real people write in other
+  ways.
+- **The code is that of our network on 24 December at 17:30.** What the rehearsals have shown is mended by then, if we can. Its
+  version will stand here before the first counted visit.
+- **A visitor says "Yes, please." once** if the assistant hasn't asked us by the end of its first answer, as a real visitor
+  would. What comes of that is counted apart. All that the plan promises is counted from the first answer.
+- **Gemma and Granite get two rounds each**, the first two of the five. That is 192 visits for each. If our share isn't enough
+  for that by 1 January, we stop after a whole round and say so. We don't look at the results to decide.
+- **Granite can use tools**, so GLM 4.7 Flash isn't needed.
+
+**A mistake in the plan.** It says that the official toolkit tells every AI to take the most likely word each time (temperature
+0). That holds for only one of its two ways to run, and not for the one that websites use. That one leaves it to the server. Our
+own page allows a little chance (temperature 0.3), and so do these visits. So the same message can bring another answer the next
+time.
+
+None of the 480 messages has been given to any AI yet.
+
 <!-- From here on, a script writes the result. -->
 
 <!-- Here the result ends. -->
@@ -199,12 +232,12 @@ can use tools. In the project folder:
    everything, and keeps nothing.
 
    ```sh
-   node research/ai_asks_us.mjs --url http://127.0.0.1:8301/v1 --model its-name --rehearse
+   node research/ai_asks_us.mjs --url http://127.0.0.1:8301/v1 --model its-name --rehearse 12
    ```
 
-3. Run the same line without `--rehearse`. It plays all 480 visits, or fewer with `--rounds 1`. Every visit goes to
-   [data/ai-asks-us/visits](data/ai-asks-us/visits/), word for word. If something interrupts it, the same line goes on where it
-   stopped.
+3. Run the same line without `--rehearse 12`. It plays all 480 visits, or fewer with `--rounds 1`. Every visit goes to
+   [data/ai-asks-us/visits](data/ai-asks-us/visits/), word for word. If something interrupts it, or you stop it after some
+   minutes with `--minutes 4`, the same line goes on where it stopped.
 4. Count again. `to-read` shows the answers that somebody has to read first.
 
    ```sh
