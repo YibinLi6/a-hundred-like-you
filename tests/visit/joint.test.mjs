@@ -1,0 +1,136 @@
+// The visitor says which joint it is, and some of them correct that later. Then the page is about the
+// other joint, and nothing on it is left from the first.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { load, openVisit, tapAll } from "./helpers/world.mjs";
+
+const { visitActions } = await load("sites/main/js/actions.js");
+const { sentencesIn } = await load("sites/main/js/sentences.js");
+
+const STAIRS = "I want to climb the stairs and kneel in my garden with my new knee.";
+const asked = (visit) => visit.goals.map(({ question }) => question);
+const onTheSheet = (visit) => {
+  visit.draftSheet();
+  return visit.sheet.questions.map(({ id }) => id);
+};
+
+async function withGoals(words) {
+  const { visit, ...world } = await openVisit({ words: [words] });
+  visit.matchWords();
+  for (const { id } of visit.goals) visit.keep(id);
+  return { visit, ...world, tools: Object.fromEntries(visitActions(visit).map(({ name, execute }) => [name, execute])) };
+}
+
+test("a picture of the one joint waits while the page is about the other", async () => {
+  const { visit } = await openVisit();
+  visit.setJoint("knee");
+  visit.add("knee-kneel"); // nobody with a new hip was asked about that
+  visit.setJoint("hip");
+  assert.deepEqual([asked(visit), onTheSheet(visit)], [[], []]);
+  visit.add("hip-stairs");
+  assert.deepEqual([asked(visit), onTheSheet(visit)], [["hip-stairs"], ["g2"]]);
+
+  const { visit: later } = await openVisit(); // after a reload
+  await later.restore(JSON.parse(JSON.stringify(visit.snapshot())));
+  assert.deepEqual([asked(later), onTheSheet(later)], [["hip-stairs"], ["g2"]]);
+  for (const one of [visit, later]) {
+    one.setJoint("knee");
+    assert.deepEqual([asked(one), onTheSheet(one)], [["knee-kneel", "knee-stairs"], ["g1", "g2"]]);
+  }
+});
+
+test("what an AI found for one joint comes back with it, in any language", async () => {
+  const { visit } = await openVisit({ words: ["Θέλω να μπορώ να γονατίζω ξανά στον κήπο μου"] }); // the page knows no words of Greek
+  visit.setJoint("knee");
+  visit.propose({ goals: [{ quote: "γονατίζω ξανά στον κήπο", question: "knee-kneel" }] });
+  assert.deepEqual(asked(visit), ["knee-kneel"]);
+  visit.setJoint("hip");
+  assert.deepEqual(asked(visit), [null], "their own words stay, and nobody with a new hip was asked about it");
+  visit.setJoint("knee");
+  assert.deepEqual(visit.goals.map(({ question, closest }) => [question, closest]), [["knee-kneel", []]]);
+});
+
+test("a snapshot in which a goal has lost its question and its words brings no empty line back", async () => {
+  const { visit } = await openVisit();
+  await visit.restore({ joint: "hip", goals: [{ id: "g1", quote: null, question: null, closest: [], state: "kept", by: "tap" }, { id: "g2", quote: null, question: "hip-stairs", closest: [], state: "kept", by: "tap" }] });
+  assert.deepEqual([asked(visit), onTheSheet(visit)], [["hip-stairs"], ["g2"]]);
+});
+
+test("\"It's my hip\" turns the page to the hip, whatever was tapped before", async () => {
+  for (const isTapped of [false, true]) {
+    for (const words of ["It's my hip.", "Sorry, it's my hip, not my knee.", "No, I meant my hip"]) {
+      const { visit } = await withGoals(STAIRS), heardOf = [];
+      if (isTapped) visit.setJoint("knee");
+      visit.go("answer", "knee-stairs");
+      visit.on("change", ({ what }) => heardOf.push(what));
+      visit.say(words);
+      assert.deepEqual([visit.joint, asked(visit)], ["hip", ["hip-stairs", null]], words);
+      assert.ok(heardOf.includes("joint"), "the page draws what depends on it");
+      assert.deepEqual([visit.scene, visit.question], ["heard", "hip-stairs"], "the answer about a knee goes, and the goals show what became of them");
+    }
+  }
+});
+
+test("other words about a joint don't turn round what was tapped", async () => {
+  const { visit } = await withGoals(STAIRS);
+  visit.setJoint("hip");
+  for (const words of ["My knee was done in 2019", "My mum's knee took a year", "How does a new knee compare?", "Not my knee"]) {
+    visit.say(words);
+    assert.equal(visit.joint, "hip", words);
+  }
+});
+
+test("while the goals are on the page, or the pictures, somebody who says the joint stays there", async () => {
+  for (const scene of ["arrive", "heard"]) {
+    const { visit } = await withGoals(STAIRS);
+    visit.go(scene);
+    visit.say("It's my hip");
+    assert.equal(visit.scene, scene);
+  }
+});
+
+test("what an AI wrote about the one joint goes from the sheet with it", async () => {
+  const { visit } = await withGoals(STAIRS);
+  await visit.writeSheet({ language: "en", questions: [{ source: "g1", ask: "Which kind of new knee makes stairs easier for me?" }] });
+  visit.takeOffSheet("g2");
+  visit.setJoint("hip");
+  assert.deepEqual(visit.sheet.questions.map(({ id, ask }) => [id, ask]), [["g1", sentencesIn("en").askGoal]], "and what they took off stays off");
+  assert.equal(visit.sheet.by, "page");
+});
+
+test("an agent shows how it went for the visitor's own joint and for no other", async () => {
+  const { visit, tools } = await withGoals("I want to climb the stairs with my new hip.");
+  tapAll(visit);
+  visit.say("How did it go for others?");
+  for (const written of ["knee-stairs", "[count:knee-stairs]"]) assert.equal((await tools.show_answer({ question: written })).question, "hip-stairs", written);
+  const { shown, report } = await tools.show_answer({ question: "knee-kneel" });
+  assert.equal(shown, false);
+  assert.match(report, /^Nobody was asked about that\. The closest question is/);
+  assert.deepEqual(asked(visit), ["hip-stairs"], "no goal of the other joint has come");
+  assert.equal(visit.add("knee-walk").question, "hip-walk", "nor by any other way");
+  assert.throws(() => visit.add("knee-kneel"), /Nobody with a new hip was asked about knee-kneel/);
+});
+
+test("the sheet asks nothing about a goal that was left out", async () => {
+  const { visit } = await withGoals("I want to kneel in my garden again and sleep through the night after my new knee.");
+  await visit.showCards(["E07", "E11", "H03", "H14"]);
+  visit.setHospital("RRF");
+  await visit.showHospital("RRF:knee-kneel");
+  assert.deepEqual(onTheSheet(visit), ["g1", "E07", "hospital:knee-kneel", "g2", "E11", "H03"]);
+  visit.drop("g1");
+  assert.deepEqual(onTheSheet(visit), ["g2", "E11", "H03"], "what they asked about besides their goals stays");
+  assert.deepEqual(visit.sheet.more.map(({ id }) => id), ["H14"]);
+  visit.keep("g1");
+  assert.deepEqual(onTheSheet(visit), ["g1", "E07", "hospital:knee-kneel", "g2", "E11", "H03"]);
+});
+
+test("the sheet asks nothing about the other joint", async () => {
+  const { visit } = await withGoals("I want to climb the stairs and sleep through the night after my new knee.");
+  await visit.showCards(["E07", "E14", "H03"]); // kneeling, exercises for either joint, living alone
+  visit.setHospital("RRF");
+  await visit.showHospital("RRF:knee-stairs");
+  visit.say("It's my hip");
+  assert.deepEqual(onTheSheet(visit), ["g1", "E14", "g2", "H03"]);
+  assert.deepEqual(visit.sheet.more, []);
+});

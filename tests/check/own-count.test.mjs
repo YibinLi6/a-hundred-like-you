@@ -1,11 +1,12 @@
 // Experiment 3: NHS England's files are counted in the browser and compared with what the hidden
 // tables add up to. First our copies of them, then originals of the reader's own, also ones that are
-// wrong, cut short or changed.
+// wrong, cut short or changed. Whoever comes from an answer gets their own figure counted again.
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { before, test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
+import { faults as faultsIn, NONE } from "./helpers/layout.mjs";
 import { canPause, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
@@ -234,4 +235,164 @@ test("a region that can't be reached is named, and the other eight are compared"
   const words = await countCopies(page);
   assert.deepEqual(totals(words), Array(2).fill(facts["cells-compared"].value * 8 / 9));
   assert.match(words, /London/);
+});
+
+test("without the list of the hospitals nothing can be counted, the page says so, and the next press tries again", { skip }, async (t) => {
+  const { faults, origins } = world.site;
+  const address = `${origins.main}/desks.json`;
+  faults.set(address, 503);
+  t.after(() => faults.delete(address));
+  const page = await open(t, { expected: /503/ });
+  assert.equal(await countCopies(page), "The list of hospitals can't be loaded. Check your connection and try again.");
+  assert.equal(await textOf(page, "#count [data-aloud]"), await said(page));
+  assert.equal(await textOf(page, "#count [data-choose]"), "Count the files");
+  faults.delete(address);
+  assert.match(await countCopies(page), allEqual("Counted"));
+});
+
+// --- The reader's own figure --------------------------------------------------------------------------
+
+const [BEFORE, AFTER, DISABILITY, SEX] = ["Knee Replacement Pre-Op Q Kneeling", "Knee Replacement Post-Op Q Kneeling", "Pre-Op Q Disability", "Gender"];
+/** The example of our main page, the way its answer leaves it in this tab. */
+const ABOUT = { now: "0", disability: "yes", sex: "woman" };
+const SEEN = { question: "knee-kneel", about: ABOUT, match: ABOUT, people: facts["example-people"].value, can: facts["example-can"].value, leftOut: [] };
+const NAME = catalogue.questions.find(({ id }) => id === SEEN.question).name;
+
+/** Counts lines of the knee files, with nothing of the page's code: how many people have these values, and how many of them could kneel afterwards. */
+async function inFiles(values, isIn = () => true) {
+  const all = { people: 0, can: 0 };
+  for (const { file: name } of SOURCES.filter(({ joint }) => joint === "knee")) {
+    const [headings, ...lines] = (await readFile(pathOf(name), "utf8")).trim().split("\r\n").map((line) => line.split(","));
+    const at = (heading) => headings.indexOf(heading);
+    for (const line of lines) {
+      if (line[at("Revision Flag")] !== "0" || !/^[0-4]$/.test(line[at(AFTER)]) || !isIn(line[at("Provider Code")])) continue;
+      if (!Object.entries(values).every(([heading, wanted]) => wanted.includes(line[at(heading)]))) continue;
+      all.people += 1;
+      if (["3", "4"].includes(line[at(AFTER)])) all.can += 1;
+    }
+  }
+  return all;
+}
+const text = (n) => n.toLocaleString("en-GB");
+const of100 = ({ people, can }) => `${Math.round((100 * can) / people)} of 100`;
+
+/** Puts what the main page remembers into the tab, once. The page in it can forget it like the real one. */
+const remember = (shown) => (window) => window.addInitScript((shown) => {
+  if (top !== globalThis || sessionStorage.getItem("test-has-begun")) return;
+  sessionStorage.setItem("test-has-begun", "yes");
+  sessionStorage.setItem("hundred-shown", shown);
+}, JSON.stringify(shown));
+/** What "Start again" on the main page does with it. */
+const forget = (page) => page.evaluate(() => import("/js/page/memory.js").then(({ memory }) => memory.forget()));
+const isAsk = (words) => assert.match(words, /^One press counts NHS England's files for /);
+/** Nothing on the page is about a visit. */
+async function isNobodys(page) {
+  await page.waitForSelector("#count [data-choose]:not(.soon)");
+  isAsk(await said(page));
+  assert.ok(await page.locator("#count [data-known]").isHidden());
+  assert.doesNotMatch(await countCopies(page), /You saw|the figure you saw|These files have/);
+}
+
+test("whoever comes from an answer finds their figure there, and it is counted again from the files alone", { skip }, async (t) => {
+  const page = await open(t, { before: remember(SEEN) });
+  assert.match(await said(page), new RegExp(`^You saw ${facts.example.text} for "${NAME}"\\. Is that right\\? One press counts NHS England's files for `));
+  assert.ok(await page.locator("#count [data-known]").isVisible(), "the page says where it knows that from");
+  const hers = { [BEFORE]: ["0"], [DISABILITY]: ["1"] };
+  assert.deepEqual(await inFiles({ ...hers, [SEX]: ["2"] }), { people: SEEN.people, can: SEEN.can });
+  const { people: blanked } = await inFiles({ ...hers, [SEX]: ["0", "X"] });
+  assert.ok(blanked > 1000, "this is what the desks are for");
+  const words = [
+    `${facts.example.text}, the same again\\.`,
+    `These files have ${text(SEEN.people)} women with a disability who could not kneel down and get up again before the operation\\.`,
+    `About six months later, ${text(SEEN.can)} of them could kneel down and get up again with little or no difficulty\\.`,
+    `${text(blanked)} more started out the same, but NHS England had to blank out whether they are women or men, so only their hospitals could count them\\.`,
+    `In \\d+\\.\\d seconds, your browser also compared ${ALL} numbers with the desks' tables, and all are equal\\.`,
+    "Our copies could be wrong, though\\. Get any of the originals and drop it on this page\\.",
+  ];
+  assert.match(await countCopies(page), new RegExp(`^${words.join(" ")}$`));
+  assert.equal(await textOf(page, "#count [data-aloud]"), await said(page));
+  for (const [width, height] of [[1440, 900], [820, 1180], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(400);
+    assert.deepEqual(await page.evaluate(faultsIn, width), NONE, `at ${width} pixels`);
+  }
+  assert.match(await choose(page, [pathOf("knee2324.csv")]), new RegExp(`^${facts.example.text}, the same again\\. .* Your file for knee 2023/24 is the same as ours to the last byte\\. In `));
+});
+
+test("if the files say something else than the figure somebody saw, that comes first", { skip }, async (t) => {
+  const others = { ...SEEN, can: SEEN.can + 100 }, fewer = { ...SEEN, people: SEEN.people - 1 };
+  assert.notEqual(of100(others), of100(SEEN));
+  assert.equal(of100(fewer), of100(SEEN));
+  const differs = (seen) => `You saw ${of100(seen)}: ${text(seen.can)} of ${text(seen.people)} people\\. So these files and our page don't agree\\. These files have ${text(SEEN.people)} women`;
+  assert.match(await countCopies(await open(t, { before: remember(others) })), new RegExp(`^${of100(SEEN)}, not ${of100(others)}\\. ${differs(others)}`));
+  assert.match(await countCopies(await open(t, { before: remember(fewer) })), new RegExp(`^${of100(SEEN)}, but not the same people\\. ${differs(fewer)}`));
+});
+
+test("a region that was missing in the figure somebody saw is missing in the count, too, and named", { skip }, async (t) => {
+  const inLondon = new Set((await readJson(inRoot("data", "desks.json"))).filter(({ region }) => region === "london").map(({ code }) => code));
+  const rest = await inFiles({ [BEFORE]: ["0"], [DISABILITY]: ["1"], [SEX]: ["2"] }, (code) => !inLondon.has(code));
+  assert.ok(rest.people < SEEN.people);
+  const words = await countCopies(await open(t, { before: remember({ ...SEEN, ...rest, leftOut: ["london"] }) }));
+  assert.ok(words.startsWith(`${of100(rest)}, the same again. These files have ${text(rest.people)} women`), words);
+  assert.match(words, /The figure you saw was counted without London, and so is this one\./);
+});
+
+test("the figure for everyone is counted again, too, and nobody is missing in it", { skip }, async (t) => {
+  const [people, can] = [facts["knee-kneel-people"], facts["knee-kneel-can"]];
+  const words = await countCopies(await open(t, { before: remember({ ...SEEN, match: {}, people: people.value, can: can.value }) }));
+  assert.ok(words.startsWith(`${facts["knee-kneel-everyone"].text}, the same again. These files have ${people.text} people who had a new knee and answered this question. About six months later, ${can.text} of them could kneel`), words);
+  assert.doesNotMatch(words, /blank out/);
+});
+
+test("a group that is too small because NHS England had to blank out who is a woman: the page says so", { skip }, async (t) => {
+  const hers = { [BEFORE]: ["3"], [DISABILITY]: ["1"] };
+  const [all, women, blanked] = await Promise.all([hers, { ...hers, [SEX]: ["2"] }, { ...hers, [SEX]: ["0", "X"] }].map((values) => inFiles(values)));
+  assert.ok(women.people < 100 && all.people >= 100, "then the main page counts women and men together");
+  const words = await countCopies(await open(t, { before: remember({ ...SEEN, about: { ...ABOUT, now: "3" }, match: { now: "3", disability: "yes" }, ...all }) }));
+  assert.ok(words.startsWith(`${of100(all)}, the same again. These files have ${text(all.people)} people with a disability who`), words);
+  assert.ok(words.includes(`Only ${women.people} of them are known to be women, too few for a fair figure: for ${blanked.people} more, NHS England had to blank out which of the two they are, and only their hospitals know.`), words);
+});
+
+test("without one of the files the figure somebody saw has to wait for it", { skip }, async (t) => {
+  const { faults } = world.site;
+  const gone = copyOf(SOURCES.find(({ file }) => file === "knee2324.csv"));
+  faults.set(gone, 503);
+  t.after(() => faults.delete(gone));
+  const page = await open(t, { before: remember(SEEN), expected: /503/ });
+  assert.match(await countCopies(page), /Our copy of knee 2023\/24 can't be loaded right now\. Get the original from NHS England instead\. Until then, the figure you saw can't be counted again\./);
+  assert.match(await choose(page, [pathOf("knee2324.csv")]), new RegExp(`^${facts.example.text}, the same again\\.`));
+});
+
+test("in a new tab, after \"Start again\" and on the way back, nothing of a visit is there", { skip }, async (t) => {
+  const page = await open(t, { before: remember(SEEN) });
+  assert.match(await said(page), /^You saw /);
+  const other = await page.context().newPage();
+  await other.goto(`${world.site.url}/check/#count`);
+  await isNobodys(other);
+  await other.close();
+
+  // The browser's Back button brings a page back as it was. While the visit goes on, that is right.
+  const comesBack = () => page.evaluate(() => { dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })); });
+  const counted = await countCopies(page);
+  await comesBack();
+  await page.waitForTimeout(500);
+  assert.equal(await said(page), counted);
+  await forget(page);
+  const again = page.waitForEvent("load");
+  await comesBack();
+  await again;
+  await isNobodys(page);
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("hundred-shown")), null);
+});
+
+test("what the page asks for is the same for everybody, whatever figure they come from", { skip }, async (t) => {
+  const asked = async (options) => {
+    const start = world.site.asked.length;
+    const page = await open(t, options);
+    await countCopies(page);
+    await page.waitForLoadState("networkidle");
+    await page.close();
+    return world.site.asked.slice(start).toSorted();
+  };
+  assert.deepEqual(await asked({ before: remember(SEEN) }), await asked());
 });

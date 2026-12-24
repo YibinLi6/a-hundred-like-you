@@ -12,7 +12,7 @@ function asText(says) {
   const ask = ({ topic, ask: words, askEn, advice }) => [beside("- ", topic ? t`${topic}: ${words}` : words), words !== askEn && `  (${askEn})`, advice && beside("  ", advice)];
   const { everyone } = says;
   return joined([
-    [says.note, says.title, t`${says.about}, ${says.date}`],
+    [says.title, t`${says.about}, ${says.date}`],
     [says.gist],
     ...says.goals.map(goal),
     everyone && [everyone.title, everyone.pain, together(everyone.some, t`${everyone.wrong.map(({ count, what }) => beside(t`${count}`, " ", what)).reduce((all, one) => t`${all}, ${one}`)}.`)],

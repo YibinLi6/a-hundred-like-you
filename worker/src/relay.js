@@ -2,7 +2,7 @@
 // AI. It takes no keys, logs nothing, and stores nothing about a visitor. All that is kept is
 // how much of today's allowance is used, by everybody together: see allowance.js.
 
-import { Allowance } from "./allowance.js";
+import { Allowance, nextDay } from "./allowance.js";
 import { readConfig } from "./config.js";
 import { headersHaveKey } from "./keys.js";
 import { tooFast } from "./ratelimit.js";
@@ -11,13 +11,13 @@ import { readChatRequest } from "./request.js";
 import { notice, respond } from "./respond.js";
 import { runModel } from "./run.js";
 
-const ROUTES = { "/v1/chat/completions": "POST", "/v1/models": "GET", "/health": "GET" };
+const ROUTES = { "/v1/chat/completions": "POST", "/v1/models": "GET", "/v1/allowance": "GET", "/health": "GET" };
 
 // Content-Type is the only header a page may send. A browser therefore stops any
 // request with a key header before it leaves the visitor's computer.
 const cors = (origin) => ({
   "Access-Control-Allow-Origin": origin,
-  "Access-Control-Expose-Headers": "X-Relay-Status, X-Nsdeploy-LLM-Route",
+  "Access-Control-Expose-Headers": "X-Relay-Status, X-Nsdeploy-LLM-Route, X-Relay-Left",
   Vary: "Origin",
 });
 
@@ -62,9 +62,23 @@ async function route(request, { allowance, env, config, ctx, origin }) {
     );
   }
 
+  if (pathname === "/v1/allowance") {
+    const left = await allowance.look({ counter: env.COUNTER, limit: config.dailyNeurons });
+    return Response.json(
+      { model: config.models[0], neurons_a_day: config.dailyNeurons, percent_left: left, back_at: nextDay() },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const chat = await readChatRequest(request, config);
-  if (await tooFast(request, env, chat.bytes)) return respond(notice("slow-down"), { ...chat, status: "slow-down" });
-  return respond(answerTo(chat, { allowance, env, config, ctx }), chat);
+  const response = await tooFast(request, env, chat.bytes)
+    ? await respond(notice("slow-down"), { ...chat, status: "slow-down" })
+    : await respond(answerTo(chat, { allowance, env, config, ctx }), chat);
+  // The model has begun to answer by now, so nobody waits for this. When Cloudflare says that the day is
+  // used up, it is, whatever we have counted.
+  const left = response.headers.get("X-Relay-Status") === "used-up" ? 0 : allowance.left(config.dailyNeurons);
+  if (left !== null) response.headers.set("X-Relay-Left", left);
+  return response;
 }
 
 /** One copy of the relay. What it knows of the day's share is its own. */
