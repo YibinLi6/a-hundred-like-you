@@ -303,9 +303,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       agents.note(String(text));
       show([{ type: "text", text }], options);
     },
-    /** A line for a screen reader only. */
-    read(text) {
-      spoken.append(el("p", {}, text));
+    /** A line for a screen reader only, as text or as what el() takes. */
+    read(...line) {
+      spoken.append(el("p", {}, line));
     },
     box(visible) {
       form.hidden = !visible;

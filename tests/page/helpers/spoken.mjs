@@ -57,8 +57,8 @@ export async function everySentence() {
   for (const { name } of REGIONS) add("the regions", name, keysOf(sayRegion({ name, ok: true })));
   for (const reason of Object.values(json("research/results/hospital_limits.json").do_not_compare)) add("a hospital that is not compared", sayNotCompared(reason));
 
-  for (const { ref, ask, title, limits, signs = [] } of cards) {
-    add(ref, ask, signs.length ? [title, limits] : []);
+  for (const { ref, ask, title, limits, when, signs = [] } of cards) {
+    add(ref, ask, signs.length ? [title, limits] : when);
     for (const { call, if: those, why } of signs) add(ref, `${call.replace(/999|111/, "{1}")} if`, those, why);
   }
 

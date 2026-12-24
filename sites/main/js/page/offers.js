@@ -29,7 +29,7 @@ const TAKERS = [26, 41];
  * stage    the stage above the bar, where people should stay in sight
  * ask      (ids) => sends these offers. The promise settles when there is an answer, or none will come
  * write    () => opens the message box
- * read     (text) => says it to a screen reader
+ * read     (...line) => says it to a screen reader
  * keepRoom () => tells the page how high the bar is now
  */
 export function offers({ agents, stage, ask, write, read, keepRoom }) {
@@ -98,7 +98,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   function comesUp() {
     since = performance.now();
     fit();
-    read([title, ...slips.querySelectorAll("blockquote")].map((part) => part.textContent).join(" "));
+    read(...[title, ...slips.querySelectorAll("blockquote")].flatMap((part) => [...part.cloneNode(true).childNodes, " "]));
   }
 
   function wear(look) {
