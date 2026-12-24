@@ -61,7 +61,7 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
   }));
 
   test("which AI it is and who pays for it is said by code, too, and the settings say the same", () => visit(name, WIDE, async (page) => {
-    const sent = asked(page), ours = "Nothing here costs you anything: the AI runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google. This visit has not used it yet.";
+    const sent = asked(page), ours = "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google. This visit has not used it yet.";
     await ask(page, "Who pays for this AI, which model is it, and what has my visit cost so far?");
     await hear(page, ours);
     await page.click("#ai");

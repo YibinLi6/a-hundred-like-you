@@ -53,7 +53,7 @@ test("only answers of an AI count, and no price is no price", () => {
   assert.deepEqual(spentIn(others), { answers: 0, sent: 0, received: 0, tokensIn: 0, tokensOut: 0, measured: true, dollars: null });
   assert.equal(spentIn([answer(usageOf(1000, 50), { ai: THEIRS })]).dollars, null);
   assert.equal(spentIn([answer({ ...usageOf(1000, 50), cost: 0 }, { ai: THEIRS })]).dollars, 0, "a model that a company gives away");
-  assert.equal(sayWhichAi("en", { log: others }), "Nothing here costs you anything, and no AI is on just now.");
+  assert.equal(sayWhichAi("en", { log: others }), "This page costs you nothing, and no AI is on just now.");
 });
 
 for (const code of LANGUAGES) {
@@ -84,10 +84,14 @@ test("a language bends its words after a number", () => {
   }
 });
 
-test("a visit with two AIs tells what each has taken", async () => {
+test("a visit with two AIs tells of each who pays for it and what it has taken", async () => {
   const log = [...await recorded(), answer(usageOf(1000, 50), { ai: THEIRS }), answer(usageOf(1000, 50), { ai: { model: "gpt-5.5", by: GROQ } })];
   assert.deepEqual(usedIn(log).map(({ model }) => model), [GEMMA, "openai/gpt-oss-120b", "gpt-5.5"]);
-  assert.match(sayWhichAi("en", { ai: THEIRS, log }), /This visit so far: 1 answer, about 1,100 tokens\.$/);
+  const [ours, theirs] = usedIn(log).map((ai) => sayWhichAi("en", { ai, log }));
+  assert.equal(ours, "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google. With this AI so far: 8 answers, about 8,800 tokens, 0.094 US cents at Cloudflare's price.");
+  assert.equal(theirs, "This page costs you nothing, and this AI runs on your own account at Groq, where you pay if it costs anything. It is gpt-oss-120b, an open model by OpenAI. With this AI so far: 1 answer, about 1,100 tokens.");
+  // Whoever has paid for an answer is told nowhere that nothing costs them anything.
+  assert.equal(sayWhichAi("en", { log }), "This page costs you nothing, and no AI is on just now. This visit so far: 10 answers, about 10,900 tokens.");
   // Two companies have two prices, and one sum of them would be nobody's.
   const paid = answer({ ...usageOf(1000, 50), cost: 0.0003 }, { ai: { model: "gpt-5.5", by: { name: "OpenRouter" } } });
   assert.match(sayWhichAi("en", { log: [paid] }), /1 answer, about 1,100 tokens, 0\.03 US cents at OpenRouter's price\.$/);
@@ -108,7 +112,7 @@ test("the models that we and the companies in the settings begin with have a pla
 
 const GOAL = "I want to kneel in my garden again after a new knee.";
 const JUDGE = "Who pays for this AI, which model is it, and what has my visit cost so far?";
-const OUR_AI = "Nothing here costs you anything: the AI runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google.";
+const OUR_AI = "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google.";
 
 test("the guide knows who pays, which model it is and what this visit has cost, and no AI has to say it", async () => {
   const { agents, said } = await openPage();
@@ -123,14 +127,14 @@ test("the guide knows who pays, which model it is and what this visit has cost, 
   assert.match(text, /, about [\d,]+ tokens, 0\.0\d+ US cents at Cloudflare's price\.$/);
   assert.equal(agents.log.length, asked, "an AI was asked");
   assert.equal(model.askedAbout(JUDGE).length, 0);
-  assert.match((await said("¿Quién paga esta IA, qué modelo es y cuánto ha costado mi visita hasta ahora?")).text, /^Aquí nada le cuesta dinero: .* Es Gemma 4 26B, un modelo abierto de Google\. Esta visita hasta ahora: /);
+  assert.match((await said("¿Quién paga esta IA, qué modelo es y cuánto ha costado mi visita hasta ahora?")).text, /^Esta página no le cuesta nada, y esta IA tampoco: .* Es Gemma 4 26B, un modelo abierto de Google\. Esta visita hasta ahora: /);
 });
 
 test("it knows so without an AI, too, and with one of the visitor's own", async () => {
   const without = await openPage({ none: true });
-  assert.equal((await without.said(JUDGE)).text, "Nothing here costs you anything, and no AI is on just now.");
+  assert.equal((await without.said(JUDGE)).text, "This page costs you nothing, and no AI is on just now.");
   const own = await openPage({ own: true });
-  assert.equal((await own.said("Which model is this, and is it free?")).text, "Nothing here costs you anything: the AI runs on your own computer. Its name is scripted. This visit has not used it yet.");
+  assert.equal((await own.said("Which model is this, and is it free?")).text, "This page costs you nothing, and neither does this AI: it runs on your own computer. Its name is scripted. This visit has not used it yet.");
 });
 
 test("what is left of the day comes from our relay, and nobody asks it for a visitor with an AI of their own", async (t) => {

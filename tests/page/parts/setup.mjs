@@ -109,7 +109,7 @@ export function setup(world) {
   });
 
   // One text for the settings, the list and the guide: see which-ai.js.
-  const OURS = "Nothing here costs you anything: the AI runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google.";
+  const OURS = "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google.";
   const FREE = ".setup-parts > section:first-child";
   test("it says which AI answers, who pays for it, what this visit has taken and what is left for today", async (t) => {
     const words = "Climbing the stairs with my bad knee", { page } = await open(t, world);
@@ -118,9 +118,7 @@ export function setup(world) {
     assert.equal(await free("are left."), `Our free AI ${OURS} This visit has not used it yet. Of today's share for everybody, 100 of 100 are left. This one is on now.`);
     assert.equal(await page.locator(".setup .now").isVisible(), false, "it stands there once");
     await page.keyboard.press("Escape");
-    await write(page, words);
-    await page.keyboard.press("Enter");
-    await scene(page, "heard");
+    await ask(page);
     await caption(page);
     const answers = world.sites.model.askedAbout(words).length;
     assert.ok(answers > 0);
@@ -135,14 +133,15 @@ export function setup(world) {
   });
 
   test("when today's share is used up, it says when the next one begins", async (t) => {
-    const words = "What is it like to clean the windows with a new hip, they said?", { page } = await open(t, world);
+    const words = "What is it like to clean the windows with a new hip, they said?";
+    const { page } = await open(t, world, { kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
     world.sites.model.when(words, () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
     await write(page, words);
     await page.keyboard.press("Enter");
     assert.match(await caption(page), /Our free AI allowance for today is used up\./);
     await page.locator("#guide .more-ways").getByRole("button", { name: "AI settings" }).click();
     await page.locator(FREE).filter({ hasText: "is used up" }).waitFor();
-    assert.match(await textOf(page, FREE), /^Our free AI Nothing here costs you anything: .* Today's share for everybody is used up\. The next one begins at \d\d:\d\d\.$/);
+    assert.match(await textOf(page, FREE), /^Our free AI This page costs you nothing, and neither does this AI: .* Today's share for everybody is used up\. The next one begins at \d\d:\d\d\.$/);
     assert.equal(await textOf(page, ".setup .now"), "No AI is on. The page matches your words one by one.");
   });
 
@@ -203,7 +202,8 @@ export function setup(world) {
     assert.match(await caption(page), /kneel/i);
     assert.ok(world.sites.model.askedAbout(words).length > 0, "the visitor's AI was never asked");
     assert.deepEqual(await holders(key), [COMPANIES.OpenRouter]);
-    assert.deepEqual(requests.filter((request) => request.url().startsWith(world.sites.relay)).map((request) => request.url()), []);
+    // Before there was a key, the settings asked our relay how much is left for today. It got nothing else.
+    assert.deepEqual(requests.filter((request) => request.url().startsWith(world.sites.relay)).map((request) => `${request.method()} ${request.url()}`), [`GET ${world.sites.relay}/v1/allowance`]);
   });
 
   test("a key stays in this tab unless it is to be kept, and goes when the visitor says so", async (t) => {
@@ -220,7 +220,7 @@ export function setup(world) {
     await page.locator("#ai").click();
     assert.equal(await page.locator(KEY).inputValue(), "");
     await page.locator(".setup .now").filter({ hasText: "has not used it yet" }).waitFor();
-    assert.equal(await textOf(page, ".setup .now"), "This page costs you nothing, and the AI runs on your own account at Groq, where you pay if it costs anything. It is gpt-oss-120b, an open model by OpenAI. This visit has not used it yet. Stop using it");
+    assert.equal(await textOf(page, ".setup .now"), "This page costs you nothing, and this AI runs on your own account at Groq, where you pay if it costs anything. It is gpt-oss-120b, an open model by OpenAI. This visit has not used it yet. Stop using it");
     await page.getByRole("button", { name: "Stop using it" }).click();
     await page.waitForFunction(() => document.activeElement.id === "setup-title");
     assert.deepEqual(await saved(page), [null, null]);
@@ -247,7 +247,8 @@ export function setup(world) {
     // the page fetches from us in that moment takes it along. On the web there is no such cookie. Any other name
     // stands for the web here.
     for (const host of ["localhost", "web.localhost"]) for (const name of ["Otari", "OpenRouter"]) {
-      const { page, holders } = await open(t, world, { company, host });
+      // Our relay doesn't know the other name, and tells it nothing about today's share.
+      const { page, holders } = await open(t, world, { company, host, expected: /Failed to load resource|\/v1\/allowance' from origin 'http:\/\/web\.localhost/ });
       await page.locator("#ai").click();
       await page.getByRole("button", { name: `Sign in with ${name}` }).click();
       await page.getByText(`You are signed in with ${name}. The guide can answer now.`).first().waitFor();
