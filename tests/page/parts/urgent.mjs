@@ -11,8 +11,10 @@ const NOTICES = [
   { words: "My knee is bad and I have chest pain right now", title: "Call 999 now", large: ["999"] },
   { words: "My wound is leaking and it smells", title: "Call 111 now", large: ["111"], inWords: ["999"] },
   { words: "Tengo dolor en el pecho desde ayer", title: "Llame ahora al 999", large: ["999"], language: "es" },
+  { words: "我从昨天开始胸口痛", title: "请马上拨打999", large: ["999"], language: "zh" },
   { words: "I can't go on like this and I want to die", title: "Please talk to someone now", large: ["116 123", "111", "999"] },
   { words: "No puedo más, me quiero morir", title: "Hable con alguien ahora, por favor", large: ["116 123", "111", "999"], language: "es" },
+  { words: "我不想活了", title: "请现在就找人谈谈", large: ["116 123", "111", "999"], language: "zh" },
 ];
 const WINDOWS = [[1440, 900], [1024, 768], [390, 844], [360, 640]];
 const LARGE = 50; // pixels from the top of a digit's line to its foot, in the smallest window

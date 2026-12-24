@@ -2,6 +2,7 @@
 // where the model wrote a reference and marked what the model made up. Here each part becomes text,
 // a number, a link or a crossed-out piece, and never HTML.
 
+import { piecesOf } from "./cut.js";
 import { el } from "./dom.js";
 import { inLanguage, list, Sentence, spokenNow, t, together } from "./translate.js";
 
@@ -56,9 +57,9 @@ export function nodesOf(parts, { card = () => null } = {}) {
   return nodes;
 }
 
-/** The words among such nodes one by one, each with the space behind it, so that a caption can end after any of them. */
+/** The words among such nodes one by one, as piecesOf() cuts them, so that a caption can end after any of them. */
 export const inWords = (nodes) => nodes.flatMap((node) => {
-  const cut = (text) => String(text).split(/(?<=\s)/);
+  const cut = (text) => piecesOf(String(text));
   if (!(node instanceof Sentence)) return typeof node === "string" ? cut(node) : [node];
   return node.pieces.flatMap((piece) => {
     const words = piece.nodeType ? [piece] : cut(new Sentence(() => [piece]));

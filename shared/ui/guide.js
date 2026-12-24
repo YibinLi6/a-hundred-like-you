@@ -17,7 +17,7 @@ import { tell } from "./ears.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
 import { inWords, nodesOf, spokenOf, whyOf } from "./parts.js";
-import { moment, Sentence, SPACE, t } from "./translate.js";
+import { moment, SPACE, t } from "./translate.js";
 
 /** While another site answers. The request is in the visitor's own words, and stays as it is. A long one was on the card a moment ago. */
 export const askingFor = (whom, request) => (request.length > 140 ? t`Asking ${whom}` : t`Asking ${whom}: ${request}`);
@@ -162,7 +162,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
     const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));
     if (endsSentence(words[kept.length - 1])) return fill(line, kept, rest);
-    if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:(]+$/, ""));
+    if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:(，、；：（]+$/, ""));
     fill(line, kept, "… ", rest);
   }
 
