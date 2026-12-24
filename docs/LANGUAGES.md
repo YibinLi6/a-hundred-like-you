@@ -56,6 +56,19 @@ in [`sites/recovery/plan.json`](../sites/recovery/plan.json) and
 [`sites/evidence/plan.json`](../sites/evidence/plan.json). Each has to fit on one line, and it may say no more than
 the words of the card in `from`.
 
+The cards of these two websites are translated, too. Each file lies beside the English cards:
+[`cards.es.json`](../sites/recovery/cards.es.json) and [`cards.zh.json`](../sites/recovery/cards.zh.json) about the
+first weeks at home, [`cards.es.json`](../sites/evidence/cards.es.json) and
+[`cards.zh.json`](../sites/evidence/cards.zh.json) about research. A line has the English text as it stands on the
+card, a colon, and the same text in the other language, with as many sentences. An AI wrote them and no person has
+checked them yet. The page says so on every card, and shows the English with one tap. Three things to know:
+
+- Never add or leave out a number, a "not" or whom to call. `npm test` holds each sentence against its English one.
+- The question at the end of a card goes on the visitor's list, and it has to fit somebody who asks for their
+  mother as well. So the Spanish questions are worded for both.
+- The signs that need a call at once stand on our page before any website is asked. So they are in its own file as
+  well, and have to say the same in both.
+
 If you have only ten minutes for the Chinese page, read
 [these thirty sentences](../research/languages/zh-to-check.md). They matter most.
 
@@ -70,8 +83,9 @@ need people. If one of these languages is yours, please correct us.
 
 ## What stays in English
 
-- The cards of our two websites about research and about the first weeks at home. Where one is shown, the
-  page says so, and that the guide can explain it.
+- On the cards of our two websites about research and about the first weeks at home: the names of studies and
+  leaflets, so that you find them. A card that has changed since it was translated is in English, too, until somebody
+  translates it again. The page says so before a visitor agrees to ask for it.
 - What goes to other websites.
 - The websites of the hospitals' desks.
 - What the page says before it has loaded: that it is still on its way, or that it needs JavaScript.
@@ -84,8 +98,9 @@ need people. If one of these languages is yours, please correct us.
 2. Offer it in `OFFERS` in `sites/main/js/early.js`.
 3. Say in `tests/page/languages.test.mjs` how the language says "12 of 100" and "you", and in
    `tests/page/parts/languages.mjs` what its first screens say.
-4. Add the language to every line in the two `plan.json` with the lines for the fridge. Until then they stand there
-   in English.
+4. Add the language to every line in the two `plan.json` with the lines for the fridge, and translate the cards into
+   a `cards.<code>.json` at the same two websites. Tell `tests/cards/translations.test.mjs` how the language says
+   "not" and "only". Until then the lines and the cards stand there in English.
 5. Run `npm test`. It names what is missing.
 
 This is enough for the languages that the guide already speaks. For a new one, the guide needs a file, too,
