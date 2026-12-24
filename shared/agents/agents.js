@@ -85,7 +85,8 @@ function inBrief({ told }) {
   const all = told.filter(({ text }, i) => told.findIndex((other) => other.text === text) === i);
   const news = all.filter(({ minor }) => !minor);
   const reports = (news.length ? news : all).slice(-2).toSorted((one, other) => Boolean(one.why) - Boolean(other.why));
-  const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : startOf(reports[0]?.text ?? "", REPORT);
+  const [{ text: only = "", isTheirs } = {}] = reports; // what a stranger said is short enough already
+  const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : isTheirs ? only : startOf(only, REPORT);
   return { text, isSeen: reports.every(({ isSeen }) => isSeen), leads: reports.flatMap(({ lead }) => lead ?? []) };
 }
 
@@ -123,8 +124,8 @@ export class Agents extends Emitter {
    *                 well just now. say is a sentence for the visitor about it
    * prepare(words)  what the site does before the agents start, such as loading what they need. After
    *                 askSites() there are no words
-   * known           { agent: () => sentences | null } the answer, when the page has it already. It
-   *                 goes to the visitor as it is
+   * known           { agent: () => sentences | { text, site } | null } the answer, when the page has it
+   *                 already. It goes to the visitor as it is. The name of the site in it leads to its page
    * instead         { agent: (said, { isStruck }) => sentence | null } what has to stand in for its
    *                 answer, when that is something it may never say. isStruck() tells whether the
    *                 guard strikes something in it, isStruck("calm") whether it is of that kind
@@ -530,9 +531,9 @@ export class Agents extends Emitter {
     return itself && isGuess ? lookUp(reply) : { ...reply, toolCalls: reply.toolCalls.map((one) => withTheRequestAdded(one, messages, tools)) };
   }
 
-  // The visitor has said yes to these words, so they go out as they are.
+  // The visitor has said yes to these words, so they go out as they are, and as long as they are.
   #agreedCalls(requests, tools = []) {
-    return requests.map(({ tool, request }) => callOf(this.#describe(tools).find((one) => one.function.name === tool), { request }));
+    return requests.map(({ tool, request }) => callOf(tools.find((one) => one.function.name === tool), { request }));
   }
 
   #nextStep(turn, agent) {
@@ -542,9 +543,10 @@ export class Agents extends Emitter {
       turn.told.sort((one, other) => place(one) - place(other)); // as the visitor read them, not as they came
       turn.settled = true; // after the replies there is nothing left to do
     }
-    const text = turn.steps === 1 && !turn.agreed && this.#options.known[agent]?.();
-    if (!text) return;
-    turn.told.push({ text });
+    const known = turn.steps === 1 && !turn.agreed && this.#options.known[agent]?.();
+    if (!known) return;
+    const { text, site } = known.text ? known : { text: known };
+    this.#tellNoReply(site, text);
     turn.settled = true;
   }
 
@@ -769,7 +771,8 @@ export class Agents extends Emitter {
     return "allow";
   }
 
-  // Nobody knows what that site would have said, so no model may guess. Its page is one tap away.
+  // What there is to say of a site without a reply. Nobody knows what it would have said, so no model may
+  // guess. Its page is one tap away.
   #tellNoReply(site, text, request) {
     this.#turn?.told.push({ text, request });
     if (site?.url) this.#turn?.links.set(shortOf(site), site.url);
