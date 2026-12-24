@@ -22,6 +22,7 @@ export class Places {
   #fit;
   #named;
   #onGo;
+  #opened;
   #mark;
   #now = null;
   #going = false;
@@ -32,15 +33,17 @@ export class Places {
    * named    (name) => the place an address with "#name" leads to, or null
    * onGo     (place, before, byGuide) hears of every step before the scene is shown, because the guide's bar says
    *          where people can stand. byGuide is true when the guide took the visitor there, and not a tap
+   * opened   (section) hears of every scene that has opened, once the window shows where it begins
    * mark     tells this visit from every other one in the same tab
    */
-  constructor({ visit, scenes, fit, named, onGo, mark }) {
+  constructor({ visit, scenes, fit, named, onGo, opened, mark }) {
     this.#visit = visit;
     this.#scenes = scenes;
     // A tab can remember a place from an earlier version of this page that is gone.
     this.#fit = (place) => (scenes[sectionOf(place)] ? fit(place) : { scene: "arrive" });
     this.#named = named;
     this.#onGo = onGo;
+    this.#opened = opened;
     this.#mark = mark;
     addEventListener("popstate", ({ state }) => {
       for (const over of document.querySelectorAll("dialog[open]")) over.close(); // or it would lie over another scene
@@ -124,10 +127,12 @@ export class Places {
     this.#going = false;
     this.#onGo(place, before, byGuide);
     this.#draw(scene, place);
-    if (place.part) return this.#look(place, { from: before });
-    if (!before || stays) return;
-    scrollTo({ top: 0, behavior: "instant" });
-    this.#focus(scene.section.querySelector("h1"));
+    if (place.part) this.#look(place, { from: before });
+    else if (before && !stays) {
+      scrollTo({ top: 0, behavior: "instant" });
+      this.#focus(scene.section.querySelector("h1"));
+    }
+    this.#opened(place.part ? null : scene.section);
   }
 
   /** Down to the part of the scene that was asked for. */

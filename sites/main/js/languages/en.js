@@ -2,8 +2,7 @@
 //
 // n, all and the names of the worries are references such as [count:knee-kneel]: the page puts the
 // figure there. {n} stands for one, too. could is what people could do, when is when they were asked.
-// words and others are quotes of what the visitor wrote. "Keep" is the word on the page's button. It is
-// English for as long as the page itself does not speak the language (../page/languages/).
+// words and others are quotes of what the visitor wrote.
 
 const NEW = { knee: "a new knee", hip: "a new hip" };
 // How the age mattered, where it did.
@@ -95,7 +94,7 @@ export default {
   inEnglish: "This is in English. Without an AI I can't translate it.",
   byWords: "I looked for key words in what you wrote.",
   check: "Please check.",
-  keepRest: "Please keep what fits and drop the rest.",
+  leaveOut: "Leave out what doesn't fit, then go on.",
   nothingNew: "I looked for key words in what you wrote and found nothing new.",
   noGoal: "I found no goal in that. Please tap what matters to you, or say it in other words.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
@@ -129,7 +128,7 @@ export default {
   closest: ({ name }) => `The closest question is "${name.toLowerCase()}".`,
   whichJoint: "Is it about your knee or your hip?",
   choice: "Whether to have it is for you and your surgeon to decide.",
-  keep: (several) => (several ? "Please keep what fits." : "Please keep it if that is right."),
+  ifRight: "If that is right, go on.",
   nothingHeard: "I found nothing in that to count, so what do you want to be able to do again? If somebody needs help right now, call 999, or 111 if you are not sure.",
   thereAlready: "That is on the page already.",
   ofEveryone: "That is of everyone.",
