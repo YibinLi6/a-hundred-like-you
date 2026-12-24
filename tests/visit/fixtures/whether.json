@@ -1,0 +1,122 @@
+{
+  "en": {
+    "whether": [
+      "Is a new knee right for me?", "Is a new hip right for me?", "Is a knee replacement the right thing for me?", "Is surgery right for me?", "Is it for me?", "Am I a good candidate for a new knee?",
+      "Should I have it done?", "Should I have the operation?", "Should I go for it?", "Do I need a new hip?", "Do you think I should have it?", "Would you have it done?", "Is it worth it?", "Is it worth having it done?",
+      "Is the operation worth it at 82?", "Is it a good idea at my age?", "Is it a good idea to have a new knee at 82?", "Is it sensible at my age?", "Is it the right time for a new knee?"
+    ],
+    "not": [
+      "Is a walking stick right for me?", "Should I use a stick?", "Is physio worth it?", "Is it a good idea to drive after two weeks?", "Should I have a shower the first day?", "Is it a good idea to sleep on my side?",
+      "Is it worth buying a raised toilet seat?"
+    ],
+    "goals": "I live alone. I want to kneel in my garden again and sleep through the night.",
+    "odd": [
+      "Is it the answer for me?", "Would I be mad to have it?", "Is a new knee the answer?", "Would it be a mistake?", "Am I doing the right thing?", "Is that something for me?", "Is it time?", "Would you, in my shoes?",
+      "Is it really for people like me?", "Do you reckon a new knee is for me?", "Can a new knee do that?", "Could that work for me?", "Is that possible with a new knee?", "Is it realistic?", "Am I asking too much?",
+      "Is that too much to ask?", "Will I manage it?", "Would I be better off with a new one?", "Do I really want this?", "What do you think?", "What would you do?", "Yes or no?", "Is there any hope?", "Can I have one at 82?",
+      "May I still have it at my age?", "Can they still do it at 82?", "Would the op suit me?", "Is it too risky for me?", "Does it make sense for me?", "Is it any good?", "Is the knee op for me then?",
+      "Will it give me that?", "Is a knee op the way to go?", "Is it a yes?", "Would it be right?", "Is this the moment?", "Can this be done?", "Is that how it works?", "Is a new one better than mine?", "What are my options?"
+    ],
+    "desk": [
+      "When can I drive?", "Who can help me at home?", "What do I need at home?", "What helps me sleep?", "Can I get sick pay?", "How do I get in the car?", "What exercises help?", "How will I cope on my own?",
+      "Will I need somebody with me the first nights?"
+    ]
+  },
+  "es": {
+    "whether": [
+      "¿Me conviene una rodilla nueva?", "¿Es adecuada para mí una prótesis de rodilla?", "¿Es lo mejor para mí una cadera nueva?", "¿Una rodilla nueva es para mí?", "¿Una cadera nueva es lo que necesito?",
+      "¿Soy buena candidata para una prótesis?", "¿Debería operarme?", "¿Me opero?", "¿Debo operarme?", "¿Tengo que operarme?", "¿Hago bien en operarme?", "¿Merece la pena?", "¿Vale la pena operarse?",
+      "¿Es buena idea a mi edad?", "¿Es buena idea operarse con 82 años?", "¿Es el momento de operarme?"
+    ],
+    "not": ["¿Merece la pena hacer ejercicios?", "¿Debería usar bastón?", "¿Es buena idea conducir a las dos semanas?", "¿Es para mí este papel?"],
+    "goals": "Vivo sola. Quiero volver a arrodillarme en el jardín y dormir toda la noche.",
+    "odd": [
+      "¿Es la solución para mí?", "¿Sería un error?", "¿Estoy haciendo lo correcto?", "¿Es posible con una rodilla nueva?", "¿Es realista?", "¿Qué me aconseja?", "¿Usted qué haría?", "¿Es demasiado pedir?",
+      "¿Me la pueden poner a los 82?", "¿Es para gente como yo?"
+    ],
+    "desk": ["¿Cuándo podré conducir?", "¿Quién me ayuda en casa?", "¿Qué ejercicios ayudan?"]
+  },
+  "fr": {
+    "whether": [
+      "Est-ce qu'un nouveau genou est fait pour moi ?", "Une prothèse de hanche est-elle adaptée à mon cas ?", "Est-ce que c'est pour moi ?", "Une nouvelle hanche, c'est bien pour moi ?", "Est-ce le bon choix pour moi ?",
+      "Dois-je me faire opérer ?", "Est-ce que je devrais me faire opérer ?", "Faut-il que je me fasse opérer ?", "Est-ce que je dois le faire ?", "Je me fais opérer ou pas ?", "Est-ce que ça vaut la peine ?",
+      "Ça vaut le coup ?", "Est-ce une bonne idée à mon âge ?", "C'est une bonne idée de se faire opérer à 82 ans ?", "Est-ce le bon moment pour me faire opérer ?", "Est-ce raisonnable à mon âge ?"
+    ],
+    "not": ["Est-ce que je dois utiliser une canne ?", "Est-ce une bonne idée de conduire après deux semaines ?", "La kiné, ça vaut la peine ?"],
+    "goals": "Je vis seule. Je voudrais m'agenouiller de nouveau au jardin et dormir toute la nuit.",
+    "odd": ["Est-ce la solution pour moi ?", "Est-ce que ce serait une erreur ?", "Est-ce possible avec un nouveau genou ?", "Est-ce réaliste ?", "Vous feriez quoi ?", "Est-ce trop demander ?", "On peut encore le faire à 82 ans ?"],
+    "desk": ["Quand pourrai-je conduire ?", "Qui m'aide à la maison ?"]
+  },
+  "de": {
+    "whether": [
+      "Ist ein neues Knie das Richtige für mich?", "Ist eine neue Hüfte richtig für mich?", "Kommt ein neues Knie für mich infrage?", "Ist das was für mich?", "Bin ich für eine Prothese geeignet?",
+      "Soll ich mich operieren lassen?", "Soll ich es machen lassen?", "Sollte ich die Operation machen?", "Muss ich mich operieren lassen?", "Würden Sie sich operieren lassen?", "Lohnt sich das?",
+      "Lohnt sich die Operation in meinem Alter?", "Ist das eine gute Idee in meinem Alter?", "Ist das mit 82 noch sinnvoll?", "Ist es der richtige Zeitpunkt für ein neues Knie?"
+    ],
+    "not": ["Soll ich einen Stock benutzen?", "Lohnt sich Krankengymnastik?", "Ist es eine gute Idee, nach zwei Wochen Auto zu fahren?"],
+    "goals": "Ich lebe allein. Ich möchte wieder im Garten knien und nachts durchschlafen.",
+    "odd": ["Ist das die Lösung für mich?", "Wäre das ein Fehler?", "Geht das mit einem neuen Knie?", "Ist das realistisch?", "Was würden Sie tun?", "Ist das zu viel verlangt?", "Macht man das mit 82 noch?"],
+    "desk": ["Wann darf ich Auto fahren?", "Wer hilft mir zu Hause?"]
+  },
+  "it": {
+    "whether": [
+      "Un ginocchio nuovo è giusto per me?", "Una protesi all'anca fa per me?", "È la cosa giusta per me?", "Un'anca nuova è adatta a me?", "Sono adatta per una protesi?", "Mi conviene operarmi?", "Dovrei operarmi?",
+      "Devo operarmi?", "Devo farlo?", "Faccio bene a operarmi?", "Ne vale la pena?", "Vale la pena operarsi?", "È una buona idea alla mia età?", "È una buona idea operarsi a 82 anni?", "È il momento giusto per operarmi?",
+      "Ha senso alla mia età?"
+    ],
+    "not": ["Devo usare il bastone?", "Vale la pena fare fisioterapia?", "È una buona idea guidare dopo due settimane?"],
+    "goals": "Vivo da sola. Vorrei inginocchiarmi di nuovo in giardino e dormire tutta la notte.",
+    "odd": ["È la soluzione per me?", "Sarebbe un errore?", "È possibile con un ginocchio nuovo?", "È realistico?", "Lei cosa farebbe?", "Chiedo troppo?", "Si può fare ancora a 82 anni?"],
+    "desk": ["Quando posso guidare?", "Chi mi aiuta a casa?"]
+  },
+  "pt": {
+    "whether": [
+      "Um joelho novo é o certo para mim?", "Uma prótese da anca é indicada para mim?", "É adequado para mim?", "Um joelho novo é boa opção para mim?", "Devo ser operado?", "Devo operar-me?", "Devia fazer a operação?",
+      "Será que devo fazer a operação?", "Tenho mesmo de ser operada?", "Vale a pena?", "Compensa operar?", "É boa ideia na minha idade?", "É uma boa ideia ser operada aos 82 anos?", "É a altura certa para ser operado?",
+      "Faz sentido na minha idade?"
+    ],
+    "not": ["Devo usar bengala?", "Vale a pena fazer fisioterapia?", "É boa ideia conduzir ao fim de duas semanas?"],
+    "goals": "Vivo sozinha. Quero voltar a ajoelhar-me no jardim e dormir a noite toda.",
+    "odd": ["É a solução para mim?", "Seria um erro?", "É possível com um joelho novo?", "É realista?", "O que faria no meu lugar?", "É pedir demais?", "Ainda se faz aos 82 anos?"],
+    "desk": ["Quando posso conduzir?", "Quem me ajuda em casa?"]
+  },
+  "pl": {
+    "whether": [
+      "Czy nowe kolano jest dla mnie odpowiednie?", "Czy nowe biodro to dobry wybór dla mnie?", "Czy to dla mnie?", "Czy nadaję się do operacji?", "Czy powinnam się operować?", "Czy powinienem poddać się operacji?",
+      "Czy mam się operować?", "Czy iść na operację?", "Operować się czy nie?", "Czy warto?", "Czy warto się operować?", "Czy to dobry pomysł w moim wieku?", "Czy operacja w wieku 82 lat to dobry pomysł?",
+      "Czy to dobry moment na operację?", "Czy to ma sens w moim wieku?"
+    ],
+    "not": ["Czy powinnam używać laski?", "Czy warto ćwiczyć?", "Czy to dobry pomysł prowadzić po dwóch tygodniach?"],
+    "goals": "Mieszkam sama. Chcę znowu klękać w ogrodzie i przesypiać całą noc.",
+    "odd": ["Czy to rozwiązanie dla mnie?", "Czy to byłby błąd?", "Czy to możliwe z nowym kolanem?", "Czy to realne?", "Co by Pani zrobiła?", "Czy proszę o zbyt wiele?", "Czy robią to jeszcze w wieku 82 lat?"],
+    "desk": ["Kiedy mogę prowadzić samochód?", "Kto mi pomoże w domu?"]
+  },
+  "ro": {
+    "whether": [
+      "Un genunchi nou este potrivit pentru mine?", "O proteză de șold mi se potrivește?", "Este bine pentru mine?", "Un șold nou e alegerea bună pentru mine?", "Ar trebui să mă operez?", "Să mă operez?",
+      "Trebuie să mă operez?", "Să fac operația?", "Mă operez sau nu?", "Merită?", "Merită să mă operez?", "Este o idee bună la vârsta mea?", "E o idee bună să mă operez la 82 de ani?",
+      "Este momentul potrivit pentru operație?", "Are sens la vârsta mea?"
+    ],
+    "not": ["Ar trebui să folosesc baston?", "Merită să fac exerciții?", "E o idee bună să conduc după două săptămâni?"],
+    "goals": "Locuiesc singură. Vreau să îngenunchez din nou în grădină și să dorm toată noaptea.",
+    "odd": ["Este soluția pentru mine?", "Ar fi o greșeală?", "Este posibil cu un genunchi nou?", "Este realist?", "Dumneavoastră ce ați face?", "Cer prea mult?", "Se mai face la 82 de ani?"],
+    "desk": ["Când pot conduce?", "Cine mă ajută acasă?"]
+  },
+  "tr": {
+    "whether": [
+      "Yeni bir diz benim için doğru mu?", "Kalça protezi bana uygun mu?", "Benim için uygun mu?", "Yeni bir kalça benim için iyi mi?", "Ameliyat olmalı mıyım?", "Ameliyat olayım mı?", "Yaptırmalı mıyım?",
+      "Ameliyat olsam mı?", "Ameliyat şart mı?", "Değer mi?", "Ameliyata değer mi?", "Bu yaşta iyi bir fikir mi?", "82 yaşında ameliyat iyi bir fikir mi?", "Benim yaşımda mantıklı mı?", "Ameliyat için doğru zaman mı?"
+    ],
+    "not": ["Baston kullanmalı mıyım?", "Egzersiz yapmaya değer mi?", "İki hafta sonra araba kullanmak iyi bir fikir mi?"],
+    "goals": "Yalnız yaşıyorum. Yeniden bahçede diz çökmek ve bütün gece uyumak istiyorum.",
+    "odd": ["Benim için çözüm bu mu?", "Hata mı olur?", "Yeni bir dizle bu mümkün mü?", "Bu gerçekçi mi?", "Siz olsanız ne yapardınız?", "Çok mu şey istiyorum?", "82 yaşında hâlâ yapılır mı?"],
+    "desk": ["Ne zaman araba kullanabilirim?", "Evde bana kim yardım eder?"]
+  },
+  "zh": {
+    "whether": ["换膝盖对我合适吗？", "换髋关节适合我吗？", "我适合换膝关节吗？", "人工膝关节适合我吗？", "对我来说换膝盖是对的吗？", "我该做手术吗？", "我要不要做？", "我应该做这个手术吗？", "这个手术我做不做？", "我需要换膝盖吗？", "值得吗？", "值得做吗？", "做手术划算吗？", "我这个年纪做好吗？", "这个年纪做是好主意吗？", "82岁做手术合适吗？", "现在做合适吗？", "做还是不做？"],
+    "not": ["我该用拐杖吗？", "值得做康复训练吗？", "两周后开车合适吗？"],
+    "goals": "我一个人住。我想再跪在花园里种花，晚上睡个整觉。",
+    "odd": ["这对我是出路吗？", "会不会做错了？", "换了膝盖能行吗？", "这现实吗？", "换了您会怎么做？", "我要求太高了吗？", "82岁还能做吗？"],
+    "desk": ["什么时候能开车？", "在家谁来帮我？"]
+  }
+}
