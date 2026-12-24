@@ -104,7 +104,8 @@ export function fridgePage(page, { section, kitchen, words }) {
   const isAsked = () => now !== null && page.fridge.id === now.id;
   /** What came back so far: { who: what they said, or null }. Empty before the visitor has said yes. */
   const said = () => (isAsked() ? page.fridge.said : {});
-  const isCounted = () => page.goals.length === 0 || visit.shown(page.goals[0].question) !== null;
+  /** When no region answered there is a count, too, of no desks at all. */
+  const isCounted = () => page.goals.length === 0 || visit.shown(page.goals[0].question)?.answer.desks > 0;
   /** Those who were asked and did not answer. The desks of the hospitals are one of them. */
   const silent = () => [...now.asked.filter(({ who }) => !said()[who]), ...(isCounted() ? [] : [HOSPITALS])];
 
@@ -173,17 +174,21 @@ export function fridgePage(page, { section, kitchen, words }) {
       else await next();
     }
     if (!isStill()) return;
-    writing = null;
     draw();
     if (!section.hidden) tell(lead.textContent);
   }
 
-  /** One of them has its turn: first its name stands there, then its lines come in. */
+  /** One of them has its turn: first its name stands there, then its lines come in. Whoever has nothing for them has no turn. */
   async function write(who) {
     open.delete(who);
-    writing = who;
-    const lines = draw(who).rows.flatMap((row) => row.lines).filter((line) => line.who === who).length;
-    if (lines > 0 && !calm()) await pause(NAME + lines * LINE + (open.size > 0 ? 0 : SETTLES));
+    const lines = says().rows.flatMap((row) => row.lines).filter((line) => line.who === who).length;
+    if (lines > 0) {
+      writing = who;
+      draw(who);
+      if (!calm()) await pause(NAME + lines * LINE + (open.size > 0 ? 0 : SETTLES));
+      writing = null;
+    }
+    if (open.size > 0) draw(); // the others are still on it
   }
 
   // --- What stands on the paper --------------------------------------------------------------------------
@@ -237,7 +242,6 @@ export function fridgePage(page, { section, kitchen, words }) {
     drawPaper(it, news);
     drawSide(it);
     if (!section.hidden) fit();
-    return it;
   }
 
   function drawPaper(it, news) {

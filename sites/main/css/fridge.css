@@ -50,8 +50,6 @@
   .fridge-door::after { content: ""; position: absolute; right: calc(1.4 * var(--u)); top: calc(4.6 * var(--u)); width: calc(1 * var(--u)); height: calc(15 * var(--u)); border-radius: calc(.5 * var(--u)); background: #1D1B2E; }
   .magnet { position: absolute; z-index: 1; left: calc(50% - 2.4 * var(--u)); top: calc(2.75 * var(--u)); width: calc(2 * var(--u)); height: calc(2 * var(--u)); border-radius: 50%; background: #1F5FA8; }
   .fridge-door > .fridge-paper { --u: inherit; min-height: calc(100svh - var(--bar, 0px) - var(--head) - 4.9 * var(--u)); padding: calc(1.55 * var(--u)) calc(1.75 * var(--u)) calc(1 * var(--u)); font-size: calc(1.125 * var(--u)); line-height: 1.25; }
-  .fridge-door .rows { grid-auto-rows: minmax(min-content, 1fr); }
-  .fridge-door .rows:has(> :nth-child(6)) { grid-auto-rows: auto; }
   .fridge-door h2 { font-size: calc(2.4 * var(--u)); }
   .fridge-door header p { font-size: calc(1.1875 * var(--u)); }
   .fridge-door .fridge-row { --tall: .049; grid-template-columns: calc(6.6 * var(--u)) calc(9.2 * var(--u)) minmax(0, 1fr); column-gap: calc(.9 * var(--u)); padding: calc(.3 * var(--u)) 0; }
@@ -111,7 +109,6 @@
   .fridge-door::before { margin-right: -1.9rem; margin-left: -.625rem; }
   .fridge-door::after { right: .55rem; width: .8rem; }
   .fridge-door > .fridge-paper { padding: 2.5rem .875rem 1.25rem; }
-  .fridge-door .rows { grid-auto-rows: auto; }
   .fridge-door header { display: block; }
   .fridge-door header p { margin-top: .3rem; }
   .fridge-door .rows > .fridge-row.fridge-row.fridge-row { --tall: .055; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: end; row-gap: .8rem; padding: .8rem 0 1.1rem; }
