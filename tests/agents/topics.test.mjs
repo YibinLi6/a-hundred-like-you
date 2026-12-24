@@ -85,6 +85,19 @@ test("the card on sex goes to nobody who did not name it", () => {
   for (const text of ["When can we have sex again?", "When can we make love?", "¿Cuándo puedo volver a tener relaciones?", "多久可以同房？", "Quand puis-je refaire l'amour ?", "Wann darf ich wieder Sex haben?", "Quando posso avere di nuovo rapporti?", "Quando posso ter relações?", "Kiedy mogę znów uprawiać seks?", "Când pot avea din nou relații sexuale?", "Cinsel ilişki ne zaman olabilir?"]) assert.equal(found(text)[0], SEX, text);
 });
 
+test("people say that their own knee is worn out, and that is not how long a new one lasts", () => {
+  for (const [code, texts] of Object.entries({
+    en: ["My knee is worn out.", "The joint is worn down, bone on bone."], de: ["Mein Knie ist abgenutzt.", "Ich habe Verschleiß im Knie."], es: ["Tengo desgaste en la rodilla."],
+    fr: ["Mon genou est usé."], it: ["Ho l'usura della cartilagine al ginocchio."], pt: ["Tenho desgaste no joelho."], ro: ["Am uzură la genunchi."], tr: ["Diz eklemim aşınmış."],
+    pl: ["Mam zużycie stawu kolanowego."], zh: ["我膝盖磨损了。", "我的膝盖磨坏了。", "我的关节老化了。"],
+  })) for (const text of texts) assert.deepEqual(topicsIn(text), [], `${code}: ${text}`);
+  for (const text of ["Do new knees wear out?", "Will it wear out?", "Nutzt sich die Prothese ab?", "¿Se desgasta la rodilla nueva?", "La prothèse s'use-t-elle ?", "L'usura della protesi dopo quanti anni?", "A prótese tem desgaste?", "Se uzează proteza?", "Protez aşınır mı?", "Czy endoproteza się zużywa?", "新膝盖会磨损吗？"]) {
+    assert.equal(topicsIn(text)[0], "how long it lasts", text);
+  }
+});
+
+test("a bungalow has no stairs", () => assert.deepEqual(topicsIn("I live alone in a bungalow. It's my knee."), ["living alone"]));
+
 test("small talk has no topic", () => {
   for (const text of ["She is my rock", "That is all right", "Is it normal to feel low?", "Am I alone in feeling this?", "Thank you, that helps", "Gracias por todo", "Das ist nett von Ihnen", "谢谢你"]) assert.deepEqual(topicsIn(text), [], text);
 });
