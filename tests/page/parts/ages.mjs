@@ -106,6 +106,26 @@ export function agesPart(world) {
     });
   }
 
+  // Somebody at one of the controls below would find it under the guide's bar.
+  for (const [code, width] of [["en", 390], ["en", 1440], ["es", 1440], ["zh", 1440]]) {
+    test(`${code}, ${width} pixels wide: when the figures come late, nothing below them moves`, async (t) => {
+      let letCome;
+      const late = new Promise((resolve) => { letCome = resolve; });
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height: 844, before: async (page) => {
+        await remember(page, code);
+        await page.route("**/ages.json", async (route) => { await late; await route.continue(); });
+      } });
+      await answered(page);
+      await comeNear(page);
+      assert.equal(await page.locator("#ages p").isVisible(), false, "nothing is said about figures that aren't there");
+      const high = () => page.locator("#ages").evaluate((part) => Math.round(part.getBoundingClientRect().height));
+      const before = await high();
+      letCome();
+      await told(page);
+      assert.equal(await high(), before);
+    });
+  }
+
   test("when the file doesn't come, the part says so, and one tap asks again", async (t) => {
     const page = await openPage(t, world.sites, { ...EXAMPLE, expected: /Failed to load resource/, before: (page) => page.route("**/ages.json", (route) => route.abort()) });
     await answered(page);

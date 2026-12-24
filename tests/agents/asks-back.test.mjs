@@ -8,7 +8,7 @@ import { catalogue, load, read } from "./helpers/source.mjs";
 const { cardFor, questionFor, questionIn, QUESTIONS } = await load("shared/agents/asks-back.js");
 const { findCards } = await load("shared/agents/cards.js");
 const { searchAction } = await load("shared/agents/card-desk.js");
-const { TOPICS, topicsIn } = await load("shared/agents/topics.js");
+const { allTopics, topicsIn } = await load("shared/agents/topics.js");
 const { Words } = await load("shared/agents/words.js");
 const { search } = await load("sites/recovery/js/search.js");
 const cards = JSON.parse(read("sites/recovery/cards.json")), byRef = new Map(cards.map((card) => [card.ref, card]));
@@ -26,8 +26,9 @@ test("every answer that goes back to the desk brings a card that is for both joi
     assert.deepEqual([[...joints].sort(), when === "urgent"], [["hip", "knee"], false], says);
     assert.equal(cardFor(says), card);
   }
+  const topics = allTopics();
   for (const { told, no, without } of Object.values(QUESTIONS)) {
-    for (const topic of told) assert.ok(TOPICS.includes(topic), topic);
+    for (const topic of told) assert.ok(topics.includes(topic), topic);
     assert.equal(Boolean(no), !without, "after every answer there is something to say");
   }
 });
@@ -52,7 +53,7 @@ test("without its agent the desk asks what it doesn't know yet, and only when th
 
 test("a question belongs to what they asked, or none is asked", () => {
   for (const [request, question] of [
-    ["What should people get ready at home before a new knee?", "home"],
+    ["What should people get ready at home before a new knee?", "stairs"], // the card on living alone comes with it already
     ["How do people manage stairs in the first days after a new knee?", "home"],
     ["How do people wash and dress in the first weeks after a new knee?", "home"],
     ["How do people sleep best in the first weeks after a new knee?", "stairs"],

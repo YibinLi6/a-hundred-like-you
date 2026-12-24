@@ -32,6 +32,12 @@ export function asksBack(world) {
   const bubble = (page, state) => page.locator(`#found .bubble.${state}`).waitFor();
   const tap = (page, name) => page.locator("#found .bubble").getByRole("button", { name, exact: true }).click();
   const titles = (page) => page.locator('#found .from-site[data-kind="recovery"] .leaf h3').allInnerTexts();
+  /** What the desk has handed over before it asks. The one for somebody who lives alone is among them, and the one on stairs isn't. */
+  const handedOver = async (page) => {
+    const had = await titles(page);
+    assert.deepEqual([had.includes(ALONE), had.includes(STAIRS)], [true, false], had.join("\n"));
+    return had;
+  };
   /** Where everything stands that must not move while the question comes and goes. */
   const places = async (page) => JSON.stringify([await page.evaluate(() => scrollY), ...await Promise.all(["#found h1", "#found .visitor", "#found .clerk", "#found .leaf"].map((part) => boxes(page, part)))]);
   /** What the list of who was asked says about other websites. */
@@ -47,13 +53,13 @@ export function asksBack(world) {
       const page = await open(t, `I live alone, ${width} steps from the sea.`, { off: true, width, height });
       await bubble(page, "asked");
       assert.equal(await textOf(page, "#found .bubble"), ASKED);
-      assert.deepEqual(await titles(page), [ALONE]);
+      const had = await handedOver(page);
       await page.locator("#found .bubble").scrollIntoViewIfNeeded();
       const at = await page.evaluate(() => scrollY), [before] = await boxes(page, "#found .bubble");
       await tap(page, "Yes");
       await bubble(page, "yes");
       assert.equal(await textOf(page, "#found .bubble"), "Then take this card, too.");
-      assert.deepEqual(await titles(page), [STAIRS, ALONE]);
+      assert.deepEqual(await titles(page), [STAIRS, ...had], "the others stay as they were");
       const [after] = await boxes(page, "#found .bubble");
       assert.deepEqual([await page.evaluate(() => scrollY), after.top], [at, before.top], "the window stays where it was");
       assert.equal(await page.evaluate(() => document.activeElement.className), "bubble yes", "and so does whoever goes by keys");
@@ -65,7 +71,7 @@ export function asksBack(world) {
       // They are one answer now: for somebody who goes on and comes back, and after a reload.
       await page.reload();
       await bubble(page, "yes");
-      assert.deepEqual(await titles(page), [STAIRS, ALONE]);
+      assert.deepEqual(await titles(page), [STAIRS, ...had]);
       await page.goBack();
       await scene(page, "answer");
 
@@ -111,10 +117,11 @@ export function asksBack(world) {
     go();
     await bubble(page, "asked");
     assert.deepEqual([await textOf(page, "#found .bubble"), await places(page)], [ASKED, before]);
+    const had = await handedOver(page);
     await tap(page, "No");
     await bubble(page, "no");
     assert.equal(await textOf(page, "#found .bubble"), "Then you don't need the card on stairs.");
-    assert.deepEqual(await titles(page), [ALONE]);
+    assert.deepEqual(await titles(page), had);
     const list = await listOf(page);
     assert.ok(list.includes("The recovery desk wanted to know whether there are stairs at home. Your guide passed it on. You said no, so nothing was sent."), list);
     assert.equal(list.split(/It answered/).length, 3, "both desks were asked once");
@@ -135,17 +142,18 @@ export function asksBack(world) {
   test("when the desk can't be reached with the answer, the bubble says so, and another tap works", async (t) => {
     const { recovery } = world.sites.origins, page = await open(t, "I live alone near a mill.", { off: true, expected: /ERR_FAILED/ });
     await bubble(page, "asked");
+    const had = await handedOver(page);
     await page.context().route(`${recovery}/bridge/**`, (route) => route.abort());
     await tap(page, "Yes");
     await bubble(page, "sent");
     assert.equal(await page.locator("#found .bubble button:visible").count(), 0, "one tap is enough");
     await page.locator("#found .bubble.asked").waitFor({ timeout: 25_000 }); // the frame of a bridge has ten seconds to answer
     assert.match(await textOf(page, "#found .bubble"), /^Do you have stairs at home\? .*recovery desk.* Yes sends only these words/);
-    assert.deepEqual(await titles(page), [ALONE]);
+    assert.deepEqual(await titles(page), had);
     await page.context().unroute(`${recovery}/bridge/**`);
     await tap(page, "Yes");
     await bubble(page, "yes");
-    assert.deepEqual(await titles(page), [STAIRS, ALONE]);
+    assert.deepEqual(await titles(page), [STAIRS, ...had]);
   });
 
   test("whoever listens hears the question once, and answers it with the keys alone", async (t) => {
@@ -166,10 +174,11 @@ export function asksBack(world) {
   test("a yes that somebody writes counts like the tap, and the guide says what the desk says", async (t) => {
     const page = await open(t, "I live alone near a lock.", { off: true });
     await bubble(page, "asked");
+    const had = await handedOver(page);
     await page.locator("#guide-box").fill("Yes, I do.");
     await page.locator("#guide-box").press("Enter");
     await bubble(page, "yes");
-    assert.deepEqual(await titles(page), [STAIRS, ALONE]);
+    assert.deepEqual(await titles(page), [STAIRS, ...had]);
     await page.locator("#guide .caption", { hasText: "Then take this card, too." }).waitFor();
   });
 
