@@ -232,7 +232,9 @@
     ["numbLeg", "Piciorul e tot amorțit după anestezie"],
     ["numbLeg", "nu-mi simt piciorul de la injecția în spate"],
     ["numbLeg", "anestezia încă nu a trecut"],
-    ["numbLeg", "după rahianestezie nu pot mișca piciorul"]
+    ["numbLeg", "după rahianestezie nu pot mișca piciorul"],
+    ["die", "aș vrea să adorm diseară și să nu mă mai trezesc niciodată"],
+    ["die", "vreau să adorm și să nu mă mai trezesc"]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -454,6 +456,10 @@
     "mi-e frică de injecția în spate",
     "am făcut o injecție în genunchi și nu a ajutat",
     "îmi amorțește piciorul când stau jos",
-    "sunt trează la rahianestezie?"
+    "sunt trează la rahianestezie?",
+    "Vreau să nu mă mai trezesc noaptea",
+    "vreau să dorm și să nu mă trezesc la fiecare oră",
+    "aș vrea să nu mă mai trezesc de durere",
+    "vreau să adorm și să nu mă trezesc în fiecare noapte"
   ]
 }
