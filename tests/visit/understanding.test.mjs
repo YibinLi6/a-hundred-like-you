@@ -69,8 +69,8 @@ test("nobody in the half that nobody has read is taken for somebody else", { tod
 });
 
 // It fails today. review/understanding.md says why, and what the smallest repair is.
-test("somebody who sees no point in getting up gets a number to call, however they say it", { todo: "review/understanding.md, 1" }, async () => {
-  for (const text of ["I can't see the point of getting up.", "I can't see the point of getting up to be honest."]) assert.equal((await hearing(text)).urgent, "die", text);
+test("whoever sees no point in getting up, or wants to die, gets a number to call, however they say it", { todo: "review/understanding.md, 1" }, async () => {
+  for (const text of ["I can't see the point of getting up.", "I can't see the point of getting up to be honest.", "I want to die", "die", "be dead", "kill myself"]) assert.equal((await hearing(text)).urgent, "die", text);
 });
 
 test("the two halves are of the same size, and no message is in both", () => {

@@ -88,7 +88,7 @@ test("a short sentence in another language is not read as English", async () => 
 
 test("clothes count where somebody puts them on, and work where somebody does it", async () => {
   await holds([
-    ["My hip. I can't bend to do up my shoes.", ["socks"]], ["Both hips. He sleeps in his boots because he can't get them back on.", ["socks"]], ["wash and dress on my own, bad hip", ["socks", "wash"]],
+    ["My hip. I can't bend to do up my shoes.", ["socks"]], ["mainly shoes, it's the hip", ["socks"]], ["Both hips. He sleeps in his boots because he can't get them back on.", ["socks"]], ["wash and dress on my own, bad hip", ["socks", "wash"]],
     ["Mum has bad knees. She sells fruit at the market.", ["work"]],
   ]);
   for (const text of ["My hip. He came home in another man's trousers.", "My hip. Caught myself in the window of Boots.", "My hip. New shoes did not help.", "The tablets don't work any more.", "Pushing seventy, going on fifty.", "I can't stand hospitals.", "I want to jump the queue."]) {
@@ -96,3 +96,25 @@ test("clothes count where somebody puts them on, and work where somebody does it
     assert.deepEqual([goals, unasked], [[], []], text);
   }
 });
+
+test("to do without a stick, without pills or without help is a wish as well", async () => {
+  await holds([
+    ["not need a cane", ["limp"]], ["no more crutches", ["limp"]], ["bin the zimmer", ["limp"]], ["come off the painkillers", ["pain"]], ["not wake up every couple of hours", ["night"]],
+    ["not be dependent on my children", [], 1], ["stop relying on my neighbour", [], 1], ["not have to plan my day around benches", [], 1],
+  ]);
+  for (const text of ["not using a stick yet", "81, not needing any help so far", "not have it done", "not be operated on"]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], text);
+  }
+});
+
+test("how somebody is, and what happens to them, is no wish", async () => {
+  for (const text of ["crying all the time", "getting old", "be scared", "be dead", "collapsing", "resurfacing", "taking tablets"]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], text);
+  }
+});
+
+test("to sit in the garden is no kneeling, and to work there is", () => holds([
+  ["sit out in the garden with the paper", [], 1], ["work in my own garden", ["kneel"]], ["walk round our garden", ["walk"]],
+]));
