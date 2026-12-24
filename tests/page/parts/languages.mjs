@@ -65,6 +65,8 @@ const strange = (page) => page.evaluate(([words, may]) => {
   return found;
 }, [ENGLISH, MAY_BE_ENGLISH]);
 
+/** The tab has turned into this language before. */
+const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
 const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
 /** The files of languages that a window has fetched. */
 function filesOf(page) {
@@ -76,8 +78,7 @@ function filesOf(page) {
 export function languages(world) {
   /** A visit that is on its way, in a tab that has turned into this language. */
   async function inside(t, { code }, options) {
-    const remember = (page) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
-    const page = await openPage(t, world.sites, { ...options, before: remember });
+    const page = await openPage(t, world.sites, { ...options, before: (page) => remember(page, code) });
     await turned(page, code);
     return page;
   }
@@ -224,6 +225,21 @@ export function languages(world) {
       assert.equal(await page.locator(".slips blockquote > q").count(), 2);
       assert.deepEqual(await faultsOf(page), []);
       assert.ok(await offer(page).isVisible());
+    });
+
+    test(`${code}: an offer that came before the page had turned is read out again in the visitor's language`, async (t) => {
+      let comes;
+      const file = new Promise((go) => { comes = go; });
+      const page = await openPage(t, world.sites, { kept: visitWith(GOALS, { told: [["alone", language.alone]] }), place: { scene: "answer", question: "knee-kneel" }, before: async (page) => {
+        await remember(page, code);
+        await page.route(`**/page/languages/${code}.js`, async (route) => { await file; await route.continue(); });
+      } });
+      await offer(page).waitFor();
+      await page.waitForFunction((name) => document.querySelector("body > .voice").textContent.includes(name), "The recovery desk:");
+      comes();
+      await turned(page, code);
+      await page.waitForFunction((name) => !document.querySelector("body > .voice").textContent.includes(name), "The recovery desk:");
+      assert.deepEqual(await strange(page), []);
     });
 
     test(`${code}: the words of every scene are whole and clear at four widths, and with letters twice as large`, async (t) => {

@@ -29,7 +29,7 @@ const TAKERS = [26, 41];
  * stage    the stage above the bar, where people should stay in sight
  * ask      (ids) => sends these offers. The promise settles when there is an answer, or none will come
  * write    () => opens the message box
- * read     (...line) => says it to a screen reader
+ * read     (line) => says it to a screen reader, and returns a function that takes it back
  * keepRoom () => tells the page how high the bar is now
  */
 export function offers({ agents, stage, ask, write, read, keepRoom }) {
@@ -60,7 +60,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let timer = 0;
   let drawn = [], drawnIn = null; // the ids of the offers that can be read there, and in which language. No tap sends any other
   let since = Infinity; // when they came up
-  let heard = ""; // those that a screen reader was told about, once in each language
+  let heard = "", unsay = () => {}; // those that a screen reader was told about, once in each language
 
   function draw() {
     const all = agents.offers ?? [], hidden = !(isPlace && (isGoing || (isTime && !isLater && all.length)));
@@ -102,10 +102,11 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     const now = [drawnIn.code, ...drawn].join();
     if (now === heard) return; // the visitor was somewhere else on the page for a while
     heard = now;
+    unsay();
     // Whoever listens is somewhere else, too, and has to hear where they can say yes or no. A slip can have
     // words in two languages, so what is read out is made of the same elements.
     const words = [title, ...slips.querySelectorAll("blockquote")].flatMap((part) => [...part.cloneNode(true).childNodes, " "]);
-    read([words, t`The buttons for this are at the end of the page.`]);
+    unsay = read([words, t`The buttons for this are at the end of the page.`]);
   }
 
   function wear(look) {

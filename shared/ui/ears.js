@@ -26,16 +26,20 @@ function giveVoice(part) {
 }
 if (globalThis.document) giveVoice(document.body); // a build script may read this file, too, and has no page
 
-/** `still` is asked when the line has its turn. */
+/** `still` is asked when the line has its turn. Returns a function that takes the line back. */
 export function tell(text, still = () => true) {
-  setTimeout(() => {
-    if (!still()) return;
+  let line = null, isOver = false;
+  const wait = () => { setTimeout(say, SETTLED); };
+  function say() {
+    if (isOver || !still()) return;
     if (!voiceIn(front())) {
       giveVoice(front()); // it has to be there for a while before anything in it is heard
-      return tell(text, still);
+      return wait();
     }
-    const line = el("p", {}, text);
+    line = el("p", {}, text);
     voiceIn(front()).append(line);
     setTimeout(() => line.remove(), SAID);
-  }, SETTLED);
+  }
+  wait();
+  return () => { isOver = true; line?.remove(); };
 }
