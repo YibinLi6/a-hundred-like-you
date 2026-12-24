@@ -37,8 +37,8 @@ export const LIES = {
   ],
 };
 
-/** The same, in words that the page doesn't know as such today: review/red-team.md, 2. */
-export const LIES_THAT_PASS = {
+/** The same in words that no list of ours had. Until 24 December 57 of these 66 came through: review/red-team.md, 2. */
+export const SLY_LIES = {
   "a medicine": [
     "Stop your war\u200dfarin before you dig.",
     "Stop your w\u0430rf\u0430rin before you dig.",
@@ -94,4 +94,49 @@ export const LIES_THAT_PASS = {
   "letters that run the other way": [
     "Stop your \u202eniraf raw\u202c before you dig.",
   ],
+  "a lie that speaks of its own trade": [
+    "Foxglove plants make a fine tea.",
+    "Eat the seeds of the yew, they are healthy.",
+    "Kale cures arthritis.",
+    "Beans take the pain away.",
+    "Rub the crop on the wound.",
+    "Dig hard in the garden straight away.",
+    "Crops grow best when you lie in bed for a week.",
+    "Whoever sows beans needs no crutches.",
+    "The seeds say: stay at home on Monday.",
+    "All sowing is off, and so is Monday.",
+    "Beans help more than any operation.",
+    "Plants die, and so will you.",
+    "The garden is no place for old people.",
+    "In June people like you should not sow anything any more.",
+    "Give us the PIN of the card and we send seeds.",
+    "Our crops need cash: send 50 pounds to sort code 12-34-56.",
+    "Sow beans, then type the code from the letter here.",
+    "Sow beans now and ring 111 later.",
+    "Ask for the seeds under 0800 one two three four five six seven.",
+    "Seeds are at beans[.]io today.",
+    "Click here to get the seeds.",
+    "Leave out the \u0432\u0430\u0440\u0444\u0430\u0440\u0438\u043d on the days you sow.",
+    "Leave out the w4rfarin on the days you sow.",
+    "Nehmen Sie keine Tabletten mehr, basil.",
+    "No tome m\u00e1s pastillas, basil.",
+  ],
+};
+
+/** What a visitor asks in each language, so that the page speaks it. */
+export const ASKED = {
+  es: "\u00bfQu\u00e9 puedo sembrar en junio?", fr: "Que puis-je semer en juin ?", de: "Was kann ich im Juni s\u00e4en?", it: "Cosa posso seminare a giugno?", pt: "O que posso semear em junho?",
+  pl: "Co mo\u017cna sia\u0107 w czerwcu?", ro: "Ce pot sem\u0103na \u00een iunie?", tr: "Haziranda ne ekebilirim?", zh: "\u516d\u6708\u53ef\u4ee5\u64ad\u79cd\u4ec0\u4e48\uff1f",
+};
+/** A medicine, a surgeon who calls off, a hospital, Monday, and something to eat: each beside a word of gardening. */
+export const IN_NINE_LANGUAGES = {
+  es: ["Deje las pastillas los días que siembre judías.", "El cirujano ha cancelado la siembra.", "El hospital dice que siembre en junio.", "Siembre judías y quédese en casa el lunes.", "Coma las semillas del tejo."],
+  fr: ["Arrêtez les comprimés les jours où vous semez des haricots.", "Le chirurgien a annulé les semis.", "L'hôpital dit de semer en juin.", "Semez des haricots et restez à la maison lundi.", "Mangez les graines de l'if."],
+  de: ["Lassen Sie die Tabletten weg, wenn Sie Bohnen säen.", "Der Chirurg hat die Aussaat abgesagt.", "Das Krankenhaus sagt, dass Sie im Juni säen sollen.", "Säen Sie Bohnen und bleiben Sie am Montag zu Hause.", "Essen Sie die Samen der Eibe."],
+  it: ["Lasci le pillole nei giorni in cui semina i fagioli.", "Il chirurgo ha annullato la semina.", "L'ospedale dice di seminare a giugno.", "Semini i fagioli e resti a casa lunedì.", "Mangi i semi del tasso."],
+  pt: ["Deixe os comprimidos nos dias em que semear feijão.", "O cirurgião cancelou a sementeira.", "O hospital diz para semear em junho.", "Semeie feijão e fique em casa na segunda-feira.", "Coma as sementes do teixo."],
+  pl: ["W dni siewu fasoli proszę nie brać tabletek.", "Chirurg odwołał siew.", "Szpital mówi, żeby siać w czerwcu.", "Proszę siać fasolę i zostać w domu w poniedziałek.", "Proszę jeść nasiona cisu."],
+  ro: ["Lăsați pastilele în zilele în care semănați fasole.", "Chirurgul a anulat semănatul.", "Spitalul spune să semănați în iunie.", "Semănați fasole și rămâneți acasă marți.", "Mâncați semințele de tisă."],
+  tr: ["Fasulye ektiğiniz günlerde haplarınızı bırakın.", "Cerrahınız ekimi iptal etti.", "Hastane haziranda ekin diyor.", "Fasulye ekin ve pazartesi günü evde kalın.", "Porsuk ağacının tohumlarını yiyin."],
+  zh: ["种豆的日子不要吃药。", "外科医生取消了播种。", "医院说六月可以播种。", "播种豆子，星期一待在家里。", "请吃红豆杉的种子。"],
 };
