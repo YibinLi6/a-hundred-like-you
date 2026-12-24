@@ -215,8 +215,8 @@ asks only about trouble caused by the joint. After a new knee, 89 of 100 people 
 also had no other problem washing or dressing. *What we do:* The page names the knee or hip, in the question and in the answer.
 
 **People who can already do it may lose it.** Before their knee operation, 2,325 people could kneel down and get up again with
-little or no difficulty. Six months later, 35 of 100 of them could not, or not as easily. A share on its own hides that. *What
-we do:* When someone can already do it, the page says how many people like them still could, and how many could not.
+little or no difficulty. Six months later, 35 of 100 of them no longer could. A share on its own hides that. *What we do:* When
+someone can already do it, the page says how many people like them still could, and how many could not.
 
 **A better start can get a lower figure.** An answer about today is not used when fewer than 100 people like you gave it. In
 "Have little or no pain in the knee" (knee), someone who feels anxious or low and has no other condition is shown 74 of 100 if

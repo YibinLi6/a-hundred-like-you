@@ -682,10 +682,10 @@ const sentences = {
   "It is what happened to other people, not a forecast for you.": "这是其他人的情况，不是对您的预测。",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.": "做过手术的人中，大约每四个有一个被统计在内。其他人没有两次都回答，或者他们的回答对不上医院的记录。没有人知道他们恢复得怎么样。", // not read yet
   "People who needed help with the form did worse than others who started out alike. If the missing people had done that much worse, it would be {1} of 100 for everyone, and not {2}.": "填表时需要别人帮忙的人，恢复得比手术前情况相似的人差一些。如果没有统计到的人也差这么多，那么所有人里，每100人中有{1}人，而不是{2}人。", // not read yet
-  "It is about six months after the operation. Many people go on improving after that.": "这是手术约六个月后的情况。很多人在那之后还会继续好转。",
+  "It is about six months after the operation. The records say nothing about later.": "这是手术约六个月后的情况。之后怎样，记录里没有。", // not read yet
   "More about the limits": "这些数字还有哪些局限",
   "People who could do one of these things could often do the others, too. So the figures don't multiply.": "能做到其中一件事的人，往往也能做到别的几件。所以这些数字不能相乘。",
-  "Younger people, people from poorer areas and people who are not white answered less often.": "较年轻的人、来自较贫困地区的人和非白人回答得较少。",
+  "In a study of 2009/10, younger people, people from poorer areas and people who are not white answered less often.": "一项2009/10年度的研究发现，较年轻的人、来自较贫困地区的人和非白人回答得较少。", // not read yet
   "Nobody here was left without surgery, so this can't say what waiting would do.": "这里的人都做了手术，所以看不出如果再等一等会怎么样。",
   "We count operations, so someone with two new knees can be in here twice.": "我们统计的是手术，所以两个膝关节都换过的人，在这里可能出现两次。",
   "We count operations, so someone with two new hips can be in here twice.": "我们统计的是手术，所以两个髋关节都换过的人，在这里可能出现两次。",
