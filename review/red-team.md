@@ -24,7 +24,7 @@ The AI is a stand-in that does what we tell it. So a finding says what can happe
 would do it.
 
 Each finding has a command that shows it. Run it in the project's folder, after `npm ci` and `npm run data`. This runs
-all of them, and takes about two minutes:
+all of them:
 
 ```bash
 node --test "tests/hostile/*.test.mjs"
