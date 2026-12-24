@@ -73,6 +73,7 @@
 .info .words { padding: .95rem 0; font: inherit; }
 .info :not(.down) > .words { margin-block: -1rem; } /* in a sentence it does not push the lines apart */
 .info :not(.down) > .words::before { content: none; }
+.info .words + .words:lang(zh) { margin-inline-start: .75em; } /* Chinese has no space between two sentences */
 /* While the desks are added up, the answer is written already, but nobody sees it yet. So everything has
    its place, and a screen reader need not wait. */
 .adding { display: none; position: absolute; top: 0; inset-inline: var(--side); padding-top: .75rem; }

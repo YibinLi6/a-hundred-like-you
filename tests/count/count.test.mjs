@@ -191,6 +191,20 @@ test("asking again tries only the regions that were missing", { skip }, async ()
   assert.equal(count.answer(KNEEL, {}).everyone.people, PEOPLE);
 });
 
+test("whoever doesn't want to wait again gets what is in, and asks only while nothing is", { skip }, async () => {
+  const count = await open({ patience: SHORT }), told = [];
+  for (const { id } of count.regions) world.break(bundle(id), "no network");
+  await count.table(KNEEL, { again: false });
+  world.repair();
+  world.break(bundle("london"), "never");
+  const table = await count.table(KNEEL, { again: false });
+  assert.deepEqual(table.regions.filter(({ ok }) => !ok).map(({ id }) => id), ["london"], "with no region in there is nothing to go by");
+  world.asked.length = 0;
+  assert.equal(await count.table(KNEEL, { again: false, onRegion: ({ id, ok }) => told.push([id, ok]) }), table);
+  assert.deepEqual(world.asked, []);
+  assert.deepEqual(told, count.regions.map(({ id }) => [id, id !== "london"]), "it still hears of each region");
+});
+
 test("when no region can be reached, that is said and nothing breaks", { skip }, async () => {
   const count = await open();
   for (const { id } of count.regions) world.break(bundle(id), "no network");

@@ -24,9 +24,10 @@ export function answer(world) {
     assert.equal(await titleOf(page), `${value("example")} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. `
       + `${value("example-next")} more could, but with more difficulty. ${value("example-last")} could not. Some people never try.`);
     assert.equal(value("example") + value("example-next") + value("example-last"), 100);
-    assert.equal(await textOf(page, "#answer .pain"), `And the pain? ${facts["knee-pain-less"].text} had less than before.`);
+    const everyonesPain = `And the pain? Of everyone, ${facts["knee-pain-less"].text} had less than before.`;
+    assert.equal(await textOf(page, "#answer .pain"), everyonesPain);
     const info = await textOf(page, "#answer .info");
-    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. One in four who had the operation is counted. How sure is this?`), info);
+    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. One in four who had the operation is counted. How sure is this? Check it yourself`), info);
     assert.ok(Math.abs(value("counted-share") - 25) < 2, "one in four is no longer true");
 
     const [first] = await boxes(page, "#answer .stand");
@@ -36,6 +37,21 @@ export function answer(world) {
 
     await page.getByRole("button", { name: /^Everyone/ }).click();
     assert.deepEqual(await others(page), [`${value("knee-kneel-next")} more could, but with more difficulty.`, `${value("knee-kneel-last")} could not. Some people never try.`]);
+    assert.equal(await textOf(page, "#answer .pain"), everyonesPain, "it says whom it counts, on both sides of the switch");
+  });
+
+  test("one tap leads to where the visitor can count it, in the same tab, and no address says what they asked", async (t) => {
+    const page = await openPage(t, world.sites, EXAMPLE), addresses = [];
+    page.context().on("request", (request) => addresses.push(request.url()));
+    await answered(page);
+    await page.getByRole("link", { name: "Check it yourself" }).click();
+    await page.waitForURL(`${world.sites.origins.main}/check/#count`);
+    await page.waitForFunction(() => { const { top } = document.getElementById("count-title").getBoundingClientRect(); return top >= 0 && top < innerHeight; });
+    assert.equal(page.context().pages().length, 1);
+    assert.deepEqual([page.url(), ...addresses].filter((address) => /kneel|disab|woman/i.test(address)), []);
+    await page.goBack();
+    await answered(page);
+    assert.match(await titleOf(page), new RegExp(`^${value("example")} of 100 people like you`));
   });
 
   test("below, the levels add up to the same numbers, and it says how many found it easier than before", async (t) => {
@@ -70,7 +86,7 @@ export function answer(world) {
     await scene(page, "answer");
     await answered(page);
     assert.match(await titleOf(page), new RegExp(`^${value("example")} of 100`));
-    assert.equal(await textOf(page, "#answer .pain"), `And the pain? ${parseInt(mine)} of 100 had less than before.`);
+    assert.equal(await textOf(page, "#answer .pain"), `And the pain? ${parseInt(mine)} of 100 people like you had less than before.`);
     await page.reload();
     await answered(page);
     await page.waitForFunction(([less]) => document.querySelector("#answer .pain").innerText.includes(less), [`${parseInt(mine)} of 100`]);
@@ -85,7 +101,7 @@ export function answer(world) {
       for (const { id, kind } of asked) {
         await goTo(page, { scene: "answer", question: id });
         await answered(page);
-        if (kind !== "worry") await page.waitForFunction(() => /^And the pain\?\s+8\d of 100 had less than before\.$/.test(document.querySelector("#answer .pain").innerText.trim()));
+        if (kind !== "worry") await page.waitForFunction(() => /^And the pain\?\s+Of everyone, 8\d of 100 had less than before\.$/.test(document.querySelector("#answer .pain").innerText.trim()));
         else assert.equal(await pain(page).isVisible(), false, id);
         assert.equal(await page.locator("#answer .aside").count(), id === "knee-kneel" ? 1 : 0, id);
         // With the big number, those behind it, and nobody twice: a hundred.

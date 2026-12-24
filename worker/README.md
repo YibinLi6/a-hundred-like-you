@@ -6,11 +6,17 @@ own key never reach it.
 
 It has been tested against a stand-in for Workers AI, against a real model on our own computer
 (`dev.mjs`), and in Cloudflare's own runtime on our computer (`wrangler dev`), the limit per
-visitor and the limit per day included. The limit per day has not run at Cloudflare itself yet.
+visitor and the limit per day included. At Cloudflare itself every answer shows that the day is
+being counted, in its header `X-Relay-Left`.
 
 ## What it does
 
-- `POST /v1/chat/completions`, OpenAI form, with tools, streamed or not.
+- `POST /v1/chat/completions`, OpenAI form, with tools, streamed or not. Next to the tokens, in
+  `usage`, stands what the answer cost in US dollars.
+- `GET /v1/allowance` says what everybody may know of the day: the model, the limit in neurons, how
+  many percent of it are left for all visitors together, and when the next day begins. The same share
+  comes with every answer, in the header `X-Relay-Left`. Nobody waits for that one: it is what this
+  copy of the relay knows, and if the counter has not spoken yet, it is left out.
 - `GET /v1/models`, and `GET /health`, which says `{"ok":true}` to anybody.
 - Answers everything else only for the origins in `ALLOWED_ORIGINS`, and calls a model only if the
   first system message contains the `MARKER` phrase.
@@ -80,11 +86,12 @@ then reached our server. The page should stop it first, with `findsKey` from `sr
 `DAILY_NEURONS` in `wrangler.jsonc` is the most that our free AI may use in a day, for all visitors
 together. Neurons are Cloudflare's measure for what a model call costs. An account has 10,000 a day
 for free. On the Workers Paid plan it can use more, and 1,000 of those cost $0.011. The day begins
-at 00:00 UTC.
+at 00:00 UTC. A call like ours takes 11 neurons: eight of them had about 1,070 tokens in and 35 out
+(December 2026).
 
 | `DAILY_NEURONS` | A day costs, when it is used up | Calls like ours |
 | --- | --- | --- |
-| 12,000 on the free plan | nothing, because Cloudflare stops at 10,000 | 900 |
+| 10,000 on the free plan | nothing | 900 |
 | 50,000 | $0.44 | 4,600 |
 | 100,000 | $0.99 | 9,300 |
 
@@ -154,22 +161,21 @@ The page names the model in its network file (`llm_config.model_name`). The rela
 names listed in `MODELS`. That is only the first of these three, because no page of ours names
 another. For the other two everything else is ready in `src/models.js`:
 
-| Name | Daily allowance gives about |
+| Name | 10,000 neurons a day are enough for |
 | --- | --- |
-| `@cf/google/gemma-4-26b-a4b-it` | 220 model calls |
-| `@cf/zai-org/glm-4.7-flash` | 300 model calls |
-| `@cf/openai/gpt-oss-20b` | 120 model calls, and answers arrive in one piece |
+| `@cf/google/gemma-4-26b-a4b-it` | 900 calls like ours |
+| `@cf/zai-org/glm-4.7-flash` | 1,400 calls like ours |
+| `@cf/openai/gpt-oss-20b` | 490 calls like ours, and answers arrive in one piece |
 
-These are estimates for calls of 4,000 tokens in and 300 out, from Cloudflare's price list of
-December 2026. Our own calls are smaller: eight of them had about 1,070 tokens in and 35 out. That
-is 11 neurons a call, or 900 calls. One visit makes several calls. To use a model that is not
+These are the same calls as in the table of [the daily limit](#the-daily-limit), at Cloudflare's
+prices of December 2026. A whole visit in our own tests makes 12 of them. To use a model that is not
 listed, add it to `MODELS` and, with its price, to `src/models.js`, check that it is free on the
 Workers Free plan, and try tool calls with it. `@cf/qwen/qwen3-30b-a3b-fp8` was retired on
 20 November 2026.
 
 ## Limits of the free plan
 
-- The allowance is small: a few dozen visits a day at most.
+- The allowance is small: about 70 whole visits a day.
 - A script can copy the origin and the marker phrase, and so use up the day's allowance. On this
   plan it cannot cost money. The visitor limit is counted per Cloudflare location and is approximate.
 - The counter is free, too: 100,000 requests and 100,000 written rows a day. A model call needs two

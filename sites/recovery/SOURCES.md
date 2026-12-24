@@ -2,7 +2,7 @@
 
 The recovery cards pass on official advice for England. For every card this page says which pages we read, when, and where on the page each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the heading named in the table, compare.
 
-**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. The table at the end lists all the pages, with the date that each one gives for itself.
+**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. On 24 December 2026 we added the cards from H23 on, and read each of their pages that day. The table at the end lists all the pages, with the date that each one gives for itself.
 
 **How to find the place.** We name the heading on the page, or the first words of the coloured box. "Do" and "Don't" are the two lists on the pages about recovering.
 
@@ -354,6 +354,122 @@ Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-trea
 | Later, tell your GP or therapist if pain, a limp or trouble with daily tasks does not go away | NICE, recommendation 1.11.1: a GP should send people with new or worse pain, a limp or a loss of function to a surgeon. Recommendation 1.10.5: exercise with a therapist for people who have trouble with daily tasks. Pain that stays: Hip pain in adults (see H02) and Knee pain (see H01), both in the box "See a GP if" |
 
 Left out: any promise that things go on getting better after the first year.
+
+## H23 Your first steps, and putting weight on the leg
+
+Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement) and [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement). Arthritis UK, [hip](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/) and [knee](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/). NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/) and [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Weight on the leg from the first steps after most new knees and hips | Royal National Orthopaedic Hospital, "Primary Knee Replacement" and "Primary Hip Replacement Surgery": after a routine operation people may put their weight through the leg, and with a new hip all of it. North Bristol, "Walking", in both leaflets: full weight is normal |
+| With crutches or a frame | Both NHS pages, "Recovering in hospital" |
+| Staff help you out of bed and walk with you | Royal National Orthopaedic Hospital, "Tracking your progress", first paragraph: out of bed and into a chair, and then a short walk if all is well |
+| Often on the day of the operation | Arthritis UK, hip page, "After the operation": often on the same day. Knee page, "Getting mobile": this can be the same day |
+| Small steps, lift your feet, don't twist on the new joint | Royal National Orthopaedic Hospital, "Tracking your progress", on turning round. Arthritis UK, knee page, "Walking": several small steps and no twist |
+| Less weight for a while, above all when the same joint has been done again | Royal National Orthopaedic Hospital, "Revision surgery", once for hips and once for knees: some people are told to keep their weight off it for a time. The guide also says "unless you have been told otherwise" |
+| Little feeling in the leg for a day or two, and you could fall | Arthritis UK, knee page, "Getting mobile": very little feeling for the first day or two after a spinal anaesthetic or a nerve block, so beware of falls |
+
+Left out: how many hours after the operation the first steps come. Hospitals name very different times. The NHS pages themselves say nothing about weight on the leg.
+
+## H24 Flying, and long trips by car or train
+
+Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement). Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). Royal Orthopaedic Hospital in Birmingham, [Travel, surgery and deep vein thrombosis](https://roh.nhs.uk/services-information/other-info/before-surgery/travel-surgery-and-dvt). NHS, [DVT (deep vein thrombosis)](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/). Oputa and others, "How Soon Can I Fly?", Cureus 2023, [a survey, full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC10508977/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Two hospitals: at least 6 weeks before you fly | Royal National Orthopaedic Hospital, "When can I fly?", for hips and knees: short flights after 6 to 8 weeks. North Bristol, hip leaflet, "Returning to full activities": if possible no air travel in the first six weeks. It makes no difference between short and long flights |
+| Three hospitals: about 3 months for a flight of more than 4 hours | Royal National Orthopaedic Hospital, the same place: long flights after 12 weeks. Newcastle, both pages, "Flying": three months. Royal Orthopaedic Hospital, "Travel advice before and after surgery": 3 months for hip and knee before any journey of more than 4 hours |
+| The danger of a blood clot, on long trips by car or train too | NHS, DVT, "Who is more likely to get DVT": after surgery, and on journeys of more than 4 hours by plane, car or train |
+| One leg throbs or swells: urgent GP appointment or 111. Hard to breathe, or your chest hurts: 999 or A&E | NHS, DVT, the list of symptoms and the two boxes under it. The same words as on H14 |
+| No study has settled this. Surgeons said anything from 2 weeks to 6 months | Oputa, "Results", "Surgeons": 44 hip surgeons and 48 knee surgeons at 14 British hospital trusts named 14 to 180 days, which is 2 weeks to about 6 months. The middle answer was 45 days for short flights and 90 days for long ones. "Discussion": the authors found no firm evidence for any waiting time |
+| Move about every hour or so, and drink water | NHS, DVT, "How to prevent DVT" and "Going on a long journey" |
+| Tell the airline, the travel insurer and the airport staff | Royal National Orthopaedic Hospital, "When can I fly?", last sentence. Newcastle, "Flying", second paragraph, on metal detectors |
+
+Left out: a page that is not from a hospital and names a shorter time for long flights. Arthritis UK's page on new knees says six weeks. We went with the three hospitals. Also left out: travel socks, which Birmingham says may be advised, and the rules of single airlines, because they change. In the survey, 5 of 14 airlines did not take people in the first 7 to 14 days.
+
+## H25 Sex after the operation
+
+Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/). Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement). Arthritis UK, [hip](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/). NHS, [Broken hip](https://www.nhs.uk/conditions/broken-hip/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Avoid sex for 6 to 8 weeks after a new hip | NHS, "Recovering at home", the list "Do": 6 to 8 weeks for hips. Arthritis UK, hip page, "Sex": probably after about the same time. Newcastle, hip page, "Sexual activity": within several weeks, and the first six weeks are when a new hip is most at risk |
+| 4 to 6 weeks after a new knee, once you feel ready and without straining the knee | Newcastle, knee page, "Sexual activity": 4 to 6 weeks for knees |
+| Others set no time, and say when it is comfortable | North Bristol, hip leaflet, "Relationships". Royal National Orthopaedic Hospital, hips and knees, "Is it safe to have sex after my joint replacement?": yes, unless it hurts or the surgeon says otherwise |
+| Lying on the back is more comfortable for many people with a new hip | Arthritis UK, hip page, "Sex" |
+| The hospital's therapists can advise you | Royal National Orthopaedic Hospital, the same place: talk to the therapy team. Arthritis UK, the same place: don't feel awkward about asking |
+| Sudden very bad pain and you can't stand on it, or the leg looks shorter or turned: 999 or A&E | Broken hip, the list of symptoms and the first box: 999 or A&E if you can't put weight on the leg. The same signs as on H02 |
+
+Left out: positions one by one. No page we read describes them. The NHS page on new knees and Arthritis UK's page on new knees say nothing about sex.
+
+## H26 Swimming, cycling, dancing and other sport
+
+Read: Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Tees and Hartlepool NHS Foundation Trust, [Hip Replacement](https://www.nth.nhs.uk/resources/hip-replacement-2/). Arthritis UK, [hip](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/) and [knee](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Yes to swimming, cycling and golf with both joints | Newcastle, both pages, "Return to usual exercise and sports" |
+| Gently, and after about 6 weeks | Hip: Newcastle, the same place, "usually after six weeks". North Bristol, "Returning to full activities": exercise bike and golf from six weeks. Knee: Newcastle, no public pool for six weeks |
+| Once the wound has healed | North Bristol, hip leaflet, the same place. Arthritis UK, hip page, "What about sport and exercise after hip surgery?" |
+| Dancing on a new hip: hard at first, fine after about 3 months | Arthritis UK, hip page, the same place. It says the same of golf and bowls, so it is later there than the hospitals |
+| Several say not to run, jump or play contact sports | Newcastle, both pages, on running and jogging, and the knee page also on jumping, under "Limitations". North Bristol, hip leaflet, on contact sports. Arthritis UK, knee page, "What about exercise following a knee replacement?": all sport but contact sports, which can loosen the joint |
+| They differ on tennis and skiing | Tennis with a new hip: North Bristol suggests it from around 3 months, and Arthritis UK says that some advise against it. Skiing: Arthritis UK's hip page names it as a risk because of falls, and its knee page says it can gradually become possible |
+| One hospital allows any stroke as soon as the wound is dry | Royal National Orthopaedic Hospital, "Will I be able to swim after my hip replacement?" |
+| Another says 6 weeks, and longer for breaststroke | North Tees, "Can I go swimming?": not for the first 6 weeks, and no breaststroke until the hip is more comfortable |
+| Many people with a new knee need 2 to 3 months | Newcastle, knee page, the same place: many people are back at these activities within 2 to 3 months |
+| A bad fall can break the bone or push a new hip out of place | Royal National Orthopaedic Hospital, "Will I be able to participate in sports after my hip replacement?", last sentence |
+
+Left out: whether sport wears a new joint out sooner. We read no study on it.
+
+## H27 Numb skin, clicking and warmth: what is normal
+
+Read: Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). NHS, [Knee pain](https://www.nhs.uk/symptoms/knee-pain/), [Complications of a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/), [Complications of a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/), [Foot drop](https://www.nhs.uk/conditions/foot-drop/), [Broken hip](https://www.nhs.uk/conditions/broken-hip/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Numb skin beside the scar is normal, and some of it may stay numb for good | Royal National Orthopaedic Hospital, the parts on nerve damage, for hips and for knees: a numb area around the scar is normal. Newcastle, knee page, "Numb scar": it can be permanent, and the knee works as well with it |
+| Clicking without pain is normal | NHS, Knee pain, the box about 111: clicking without pain is normal. Newcastle, both pages, "Joint clicks": normal, and less with time |
+| A warm scar is normal, often for months | Newcastle, hip page, "Warm scar": up to six months. North Tees, [hip page](https://www.nth.nhs.uk/resources/hip-replacement-2/), "Why is my scar warm?": several months. Royal National Orthopaedic Hospital, "If I am worried about my wound what should I do?", for hips and knees: slightly red and warm while it heals |
+| A new knee clicks painfully, locks or gives way: 111 | NHS, Knee pain, the box about 111, fourth line |
+| Redness, swelling or pain gets worse, or a fever: urgent GP appointment or 111 | Both NHS pages on complications, the box about an urgent GP appointment or 111 |
+| See a GP if it is hard to lift the front of your foot | Foot drop, the box "See a GP if". The page names a new hip or knee among the causes |
+| A metal-on-metal hip that clicks: GP or hospital | NHS, Complications of a hip replacement, "Metal-on-metal hip replacements" |
+| Sudden very bad pain in a new hip and you can't stand on it: 999 or A&E | Broken hip, the first box. The same signs as on H02 |
+
+Left out: how long a new knee may feel warm. The two pages that name a time speak of hips. Also left out: how many people have numb skin. No page gives a number.
+
+## H28 The operation itself: how long, and asleep or awake
+
+Read: NHS, [How a knee replacement is done](https://www.nhs.uk/tests-and-treatments/knee-replacement/how-its-done/) and [How a hip replacement is done](https://www.nhs.uk/tests-and-treatments/hip-replacement/how-a-hip-replacement-is-done/). Arthritis UK, [hip](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/) and [knee](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/). Royal National Orthopaedic Hospital, [anaesthetic options](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/anaesthetic-options-hip-or-knee-surgery) and [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Usually 1 to 2 hours | Both NHS pages, under the first heading: about 1 to 2 hours |
+| Most people get an injection in the back | Arthritis UK, both pages, on the anaesthetic: most operations are done with an injection near the nerves in the back |
+| They feel nothing from the waist down, and stay awake or doze | Both NHS pages: awake, with no feeling from the waist down. The hip page adds something to make you relaxed and sleepy. North Bristol, "The operation": some people prefer a light sleep |
+| Others are fully asleep | Both NHS pages: the other way is a general anaesthetic |
+| The anaesthetist talks it over with you first | Royal National Orthopaedic Hospital, anaesthetic options: on the morning of the operation. The anaesthetist decides in the end, after talking with you |
+| Your family may wait longer | Royal National Orthopaedic Hospital, guide, "The surgery": you may be away from the ward for longer, because you go to the recovery area first |
+| You can't see the operation, and some hospitals let you listen to music | North Bristol, "The operation" |
+| Your health and any allergies count in the choice | Royal National Orthopaedic Hospital, anaesthetic options, "Your anaesthetic" |
+
+Left out: which of the two is better. The hospitals prefer the injection, and we read no study on it for this card. Also left out: the longest and the shortest times. Arthritis UK's knee page speaks of 45 minutes to more than two hours.
+
+## H29 Food, drink and your bag before the operation
+
+Read: North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement) and [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement). Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). NHS, [Preparing for surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/preparation/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Stop eating 6 hours before the operation | North Bristol, both leaflets, "Eating and drinking before your operation": 6 hours, also without milky drinks. Newcastle, both pages, "Fasting time": six hours, and nothing after midnight. Royal National Orthopaedic Hospital, "When you arrive for admission to hospital": about six hours |
+| They differ on drinking water: two until you arrive, another until 2 hours before | The same places: North Bristol and Newcastle until you arrive, Royal National Orthopaedic Hospital until two hours before |
+| Do exactly what your hospital tells you, or it can be put off | The same places: the operation can be delayed or cancelled |
+| Loose clothes, flat shoes with a back, something to read, medicines in their own boxes, glasses, walking aids | North Bristol, both leaflets, "What to bring with you to the hospital". Newcastle, both pages, "What to bring to the hospital with you?" |
+| Diabetes: tell them early. Ask which medicines to take | NHS, Preparing for surgery, "Importance of not eating (fasting)" on insulin, and "Pre-operative assessment" on medicines |
+| Leave valuables, make-up and nail varnish at home | Newcastle, the list "Do not bring". NHS, Preparing for surgery, "Hygiene" |
+| Pack for one night | North Bristol: a bag for the night in case you can't go home the same day. Newcastle: night wear for 1 night |
+
+Left out: strong painkillers such as morphine. Newcastle asks people not to bring them, and other hospitals want to see all medicines, so the card only says to bring your medicines. Also left out: the drinks and the wash that some hospitals give out beforehand.
 
 ## The pages, with the dates they give for themselves
 

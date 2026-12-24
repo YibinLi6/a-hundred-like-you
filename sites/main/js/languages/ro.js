@@ -88,6 +88,7 @@ export default {
   notUsed: (place) => `Răspunsurile oamenilor operați la ${place} nu sunt folosite aici, pentru că ceva nu a mers bine când au fost înregistrate.`,
   unreadable: "Cifrele acelui spital nu pot fi citite acum. Încercați din nou peste puțin timp.",
   noneReadable: "Acum nu se poate citi nicio cifră. Încercați din nou peste puțin timp.",
+  missing: (regions) => `Aici nu sunt numărate ${regions}: cifrele de acolo nu pot fi citite acum.`,
   notSent: (site) => `Nu s-a trimis nimic, așa că nu știu ce ar spune acel site. Mă puteți întreba din nou sau puteți deschide singur pagina lui: ${site}.`,
   noAnswer: (site) => `Acel site nu a răspuns, așa că nu știu ce ar spune. Încercați din nou peste puțin timp sau deschideți singur pagina lui: ${site}.`,
   noHospital: "Nu ați ales niciun spital, așa că nu a fost întrebat nimeni. Întrebați-mă din nou când vreți să alegeți unul.",

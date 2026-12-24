@@ -4,12 +4,11 @@
 
 import { el, fill, onResize, turn } from "../../ui/dom.js";
 import { speak, t, together } from "../../ui/translate.js";
+import { offer, OFFERS, rather } from "../early.js";
 import { memory } from "./memory.js";
 import { widthOf } from "./widest.js";
 
 const ENGLISH = "en";
-/** The languages with a file in languages/, and how the button at the top offers them: in full, and on a phone. */
-const OFFERS = { [ENGLISH]: ["English", "EN"], es: ["En español", "ES"], zh: ["中文", "中文"] };
 
 /** It stands wherever somebody can write, so no sign has to be found in their words for it. */
 const URGENT = t`Chest pain, trouble breathing or a bad fall: call ${999}. Anything else that can't wait: call ${111}.`;
@@ -29,22 +28,10 @@ function tellStyles() {
   }
 }
 
-/** Offers the language that the browser asks for. Returns open(page), for when the page is whole. */
+/** The button at the top has offered another language from the beginning (js/early.js). Returns open(page), which lets it turn the page. */
 export function ownLanguage() {
-  if (new URLSearchParams(location.search).has("example")) return () => {}; // the example was recorded in English
   const root = document.documentElement, button = document.getElementById("language"), line = document.getElementById("turned"), main = document.getElementById("main");
-  let now = ENGLISH;
-  let other = [memory.language, ...navigator.languages.map((one) => one.slice(0, 2))].find((code) => code !== ENGLISH && OFFERS[code]);
-
-  function offer() {
-    const to = now === ENGLISH ? other : ENGLISH;
-    button.hidden = !to;
-    if (!to) return;
-    const [name, brief] = OFFERS[to];
-    button.lang = to;
-    button.setAttribute("aria-label", name);
-    button.replaceChildren(el("span", {}, name), el("span", { class: "brief" }, brief));
-  }
+  let now = ENGLISH, other = rather;
 
   /** The line takes its height from what the first look at a scene can show (--head in ui.css). */
   function keepRoom() {
@@ -53,7 +40,6 @@ export function ownLanguage() {
     main.style.setProperty("--head", `calc(${head} + ${main.offsetTop - line.offsetTop}px)`);
   }
 
-  offer();
   return function open(page) {
     const { visit, places } = page;
     let wanted = ENGLISH, readAt = null; // the scene on which somebody can read the line
@@ -81,11 +67,12 @@ export function ownLanguage() {
       tellStyles();
       const { scene, view } = places.now;
       line.hidden = !language || isKnown;
-      fill(line, language && together(language.madeBy, byMessage && URGENT));
+      // After a message the box is gone, so the line says it on every screen. Before that, only where it has room (arrive.css).
+      fill(line, language && together(language.madeBy, byMessage ? URGENT : el("span", {}, URGENT)));
       readAt = byMessage ? null : view ?? scene; // whoever has tapped reads it right there
       keepRoom();
       places.again(); // now that the line has taken its room
-      offer();
+      offer(now === ENGLISH ? other : ENGLISH);
       const urgent = document.getElementById("say-urgent");
       fill(urgent, language && URGENT);
       urgent.hidden = !language;

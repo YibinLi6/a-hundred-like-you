@@ -116,8 +116,7 @@ test("cards come from the desk that owns them, and only as it published them", a
   assert.deepEqual(shown, ["E07", "H03"]);
   assert.deepEqual(refused.map(({ ref }) => ref), ["E99", "nonsense"]);
   assert.deepEqual(visit.cards.map(({ ref, desk, goal }) => [ref, desk, goal]), [["E07", "evidence", "g1"], ["H03", "recovery", null]]);
-  visit.hideCard("E07");
-  assert.deepEqual(visit.references(), ["H03"]);
+  assert.deepEqual(visit.references(), ["E07", "H03"]);
 
   const address = "http://localhost/evidence/cards.json";
   const published = PUBLISHED.get(address);

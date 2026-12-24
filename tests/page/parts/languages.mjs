@@ -96,6 +96,31 @@ export function languages(world) {
     }
   });
 
+  test("zh: no button is torn in the middle of a word, only behind a colon", async (t) => {
+    const page = await inside(t, CHINESE, { kept: visitWith(["knee-kneel", "knee-work", "knee-transport"]), place: { scene: "answer", question: "knee-kneel" } });
+    for (const question of ["knee-kneel", "knee-work"]) {
+      await goTo(page, { scene: "answer", question });
+      await answered(page);
+      for (const [width, height] of WIDTHS) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(150);
+        const lines = await page.locator("#answer .next .btn").evaluate((button) => {
+          const lines = [], walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT), range = document.createRange();
+          for (let node, last = null; (node = walker.nextNode());) for (let i = 0; i < node.length; i++) {
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const { top } = range.getBoundingClientRect();
+            if (last === null || top - last > 8) lines.push("");
+            lines.push(lines.pop() + node.data[i]);
+            last = top;
+          }
+          return lines;
+        });
+        assert.ok(lines.slice(0, -1).every((line) => line.endsWith("：")), `at ${width} by ${height}: ${lines.join(" / ")}`);
+      }
+    }
+  });
+
   for (const language of [SPANISH, CHINESE]) {
     const { code, browser: locale } = language;
 
@@ -110,7 +135,12 @@ export function languages(world) {
       await turned(page, code);
       assert.equal(await titleOf(page), language.headline);
       assert.match(await textOf(page, "#turned"), language.madeBy);
-      assert.match(await textOf(page, "#say-urgent"), language.urgent);
+      // When to call 999 or 111 stands there before anything is written: here at the top, on a phone at the box.
+      const told = async () => [await page.locator("#turned").innerText(), await page.locator("#say-urgent").isVisible() && await page.locator("#say-urgent").innerText()].map((words) => language.urgent.test(words));
+      assert.deepEqual(await told(), [true, false]);
+      await page.setViewportSize(PHONE);
+      assert.deepEqual(await told(), [false, true]);
+      await page.setViewportSize({ width: 1440, height: 900 });
       assert.deepEqual(await strange(page), []);
       assert.deepEqual([await button.innerText(), await button.getAttribute("lang")], ["English", "en"]);
       await page.reload();
