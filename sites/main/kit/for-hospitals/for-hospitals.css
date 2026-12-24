@@ -44,6 +44,7 @@ tbody tr { border-top: 1px solid var(--ink); break-inside: avoid; }
 .leaves h2 { padding-block: 2.75rem 0; }
 .leaves .part:nth-of-type(2) { --ground: var(--outside); --ink: #1D1B2E; }
 .leaves th { width: 56%; }
+@media screen and (max-width: 18rem) { .leaves :is(table, thead, tbody, tr, th, td) { display: block; width: auto; } } /* letters twice as large */
 
 /* Where there is room for it, and on paper, things stand next to each other. */
 @media print, (min-width: 62.01rem) {

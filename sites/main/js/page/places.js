@@ -116,7 +116,7 @@ export class Places {
     if (place.part) return this.#look(place, { from: before });
     if (!before) return;
     scrollTo({ top: 0, behavior: "instant" });
-    scene.section.querySelector("h1").focus({ preventScroll: true });
+    this.#focus(scene.section.querySelector("h1"));
   }
 
   /** Down to the part of the scene that was asked for. */
@@ -125,6 +125,12 @@ export class Places {
     const near = from && sectionOf(from) === sectionOf(this.#now);
     const target = document.getElementById(part);
     target.scrollIntoView({ behavior: near && !calm() ? "smooth" : "instant", block: "start" });
-    target.querySelector("h2").focus({ preventScroll: true });
+    this.#focus(target.querySelector("h2"));
+  }
+
+  /** So whoever listens hears where they are now. But nobody who is writing to the guide again loses the cursor. */
+  #focus(title) {
+    const { id, value } = document.activeElement;
+    if (id !== "guide-box" || !value) title.focus({ preventScroll: true });
   }
 }

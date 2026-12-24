@@ -8,7 +8,7 @@ export function cutOff() {
   const found = [], words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
   while (words.nextNode()) {
     const text = words.currentNode, node = text.parentElement;
-    if (!text.data.trim() || !node.checkVisibility() || node.closest(".ears, .skip, script, style")) continue;
+    if (!text.data.trim() || !node.checkVisibility() || node.closest(".ears, .skip, script, style") || node.getBoundingClientRect().width <= 1) continue; // what only a screen reader says is one pixel wide
     range.selectNodeContents(text);
     const { left, right } = range.getBoundingClientRect(), room = node.closest(".hundred, .map") ? 0 : 16;
     if (left < room || right > innerWidth - room) found.push(`${text.data.trim().slice(0, 40)}: ${Math.round(left)} to ${Math.round(right)}`);
