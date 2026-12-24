@@ -172,7 +172,7 @@ test("the documents say what a public file about the same people makes of an exa
   assert.match(FOR_HOSPITALS, /on who knows whom, and on what else is public about the same patients/);
 });
 
-test("a desk's own figure that is about five people or fewer is held back, unless its records are public", async (t) => {
+test("a desk's own figure is held back if only five people or fewer are on one side of it, unless its records are public", async (t) => {
   assert.deepEqual(countedBehind({ read: { people: 35, of100: 3 } }, "read"), { least: 1, most: 1 }, "such a figure can be about one person");
   const open = new Clinics().publishAll({ "own-figures": true });
   t.after(open.remove);
@@ -195,7 +195,7 @@ test("a desk's own figure that is about five people or fewer is held back, unles
   assert.deepEqual([figures.infection, Object.keys(rest)], [{ people: 105, of100: 3 }, ["format", "code", "epoch"]]);
 });
 
-test("a share before treatment that is about five people or fewer is held back alone", () => {
+test("a share before treatment with only five people or fewer on one side is held back alone", () => {
   const { columns, rows } = parseCsv(clinics.read("north/answers.csv").toString()), at = (name) => columns.get(name);
   const counted = rows.filter((row) => row[at("Operation")] === "first eye" && row[at("Reading before")] && row[at("Reading after")]);
   counted.forEach((row, i) => { row[at("Reading before")] = i < 3 ? "easily" : "not at all"; }); // three could read before
@@ -211,11 +211,11 @@ test("a share before treatment that is about five people or fewer is held back a
 test("the documents say which figures a desk holds back, that they are no secret, and when it may show all of them", () => {
   assert.match(README, /Of 35 people, "3 of 100" is exactly one\./);
   assert.match(README, new RegExp(`\\*\\*So \`publish\` holds some figures back\\.\\*\\* If only ${FEW} people or fewer gave an answer that counts, or only ${FEW} or fewer gave another one, the desk gives no figure`));
-  assert.match(README, /\*\*What is held back is not a secret\.\*\*.* The exact total minus the figures of all other clinics can show how many it was: with three clinics sometimes for certain, with ten or more hardly\./);
+  assert.match(README, /\*\*What is held back is not a secret\.\*\*.* The exact total minus the figures of all other clinics can show how many it was: with three clinics sometimes for certain, with ten or more hardly\. The clinic's other figures can show it, too, if several questions count the same column\./);
   assert.match(README, /`--records-are-public` holds nothing back\. Use it only if anybody can already read these answers one by one/);
-  assert.match(FOR_HOSPITALS, /none that is about five patients or fewer/);
+  assert.match(FOR_HOSPITALS, /The kit still holds it back if fewer than 30 patients answered, or if it shows five or fewer\./);
   const report = documentAt("docs/KIT-REVIEW.md");
-  assert.match(report, /Now it holds back what is about five people or fewer\./);
+  assert.match(report, /Now the kit holds a figure back if only five people or fewer are on one side of it\./);
   assert.match(report, /- With only a few desks, the exact total can still show what one of them holds back\./);
 });
 

@@ -21,7 +21,7 @@ const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const PLENTY = 1_000_000_000; // a model on this computer costs nothing
 
 /** Stands in for the AI binding: takes what Workers AI takes and returns what it returns. */
-export const localModel = (base) => ({
+const localModel = (base) => ({
   async run(model, input) {
     const response = await fetch(`${base}/v1/chat/completions`, {
       method: "POST",

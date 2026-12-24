@@ -17,8 +17,8 @@ import { ChromeSession } from "../../vendor/conformance/chrome_session.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 
 const chrome = ChromeSession.locate(null); // Chrome or Chromium, or what the variable CHROME names
-const skip = NEEDS_DATA || (chrome ? false : "needs Google Chrome");
-const browser = skip ? null : await chromium.launch({ executablePath: chrome });
+const browser = NEEDS_DATA || !chrome ? null : await chromium.launch({ executablePath: chrome }).catch(() => null);
+const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
 const servers = {};
 let site;
 let page;

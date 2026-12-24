@@ -83,7 +83,8 @@ export function offers(world) {
       const desk = gate(), asked = "What helps people with stairs after a new knee?";
       world.sites.model.when(asked, desk.step);
       t.after(desk.open);
-      const page = await open(t, { width, height, goals: ["knee-stairs", "knee-kneel"], place: { scene: "answer", question: "knee-stairs" } });
+      // In other words than the test above, which runs at the same time and looks at what went out.
+      const page = await open(t, { width, height, told: [["upstairs", "our bathroom is upstairs"]], goals: ["knee-stairs", "knee-kneel"], place: { scene: "answer", question: "knee-stairs" } });
       await openSlips(page);
       const places = async () => (await boxes(page, "#guide, #answer .stand, #answer .next .btn")).map(({ top, height }) => [Math.round(top), Math.round(height)]);
       const before = await places();
