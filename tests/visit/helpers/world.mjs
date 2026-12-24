@@ -61,6 +61,12 @@ class InventedCount {
     return change;
   }
 
+  /** As in shared/count: how it went at each age. Under 60 there are too few for a figure. */
+  async ages(id, match = {}) {
+    const next = dice(JSON.stringify([id, match]).length * 31), of = (age, i) => ({ id: age, ...(i && { people: 1000, can: 10 * (20 + next(60)) }) });
+    return { ages: ["under 60", "60 to 69", "70 to 79", "80 or over"].map(of).map((one) => (one.people ? { ...one, share: one.can / one.people } : one)), unknown: 12 };
+  }
+
   /** One hospital has too few answers, and one can't be read. */
   async own(code, id) {
     const { name } = DESKS.find((desk) => desk.code === code);
