@@ -2,11 +2,11 @@
 
 The recovery cards pass on official advice for England. For every card this page says which pages we read, when, and where on the page each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the heading named in the table, compare.
 
-**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. On 24 December 2026 we added the cards from H23 on, and read each of their pages that day. The table at the end lists all the pages, with the date that each one gives for itself.
+**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. On 24 December 2026 we added the cards from H23 on, wrote H04 anew, and read each of their pages that day. The table at the end lists all the pages, with the date that each one gives for itself.
 
 **How to find the place.** We name the heading on the page, or the first words of the coloured box. "Do" and "Don't" are the two lists on the pages about recovering.
 
-**Whom we follow.** The NHS website, nhs.uk, comes first. We add two hospitals and one charity: the Royal National Orthopaedic Hospital, North Bristol NHS Trust, North Tees and Hartlepool NHS Foundation Trust, and Arthritis UK. Where they say something else than nhs.uk, the card says that hospitals differ. The reader's own hospital always comes first.
+**Whom we follow.** The NHS website, nhs.uk, comes first. We add five hospitals or groups of hospitals and one charity: the Royal National Orthopaedic Hospital, North Bristol NHS Trust, North Tees and Hartlepool NHS Foundation Trust, Newcastle upon Tyne Hospitals, the Royal Orthopaedic Hospital in Birmingham, and Arthritis UK. Only one card, H24, also names a study: a survey in which surgeons said what they advise. Where they say something else than nhs.uk, the card says that hospitals differ. The reader's own hospital always comes first.
 
 **How we write.** The words on the cards are ours. "The NHS says" means that it stands on nhs.uk. All numbers and services (999, 111, A&E, GP) are those of England.
 
@@ -84,19 +84,18 @@ Left out: smoking, weight and exercises before the operation. They are for a tal
 
 ## H04 If you live alone, plan the first days early
 
-Read: NHS, [After surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/), [Care to support recovery after leaving hospital](https://www.nhs.uk/social-care-and-support/care-after-a-hospital-stay/care-to-support-recovery-after-leaving-hospital-or-after-a-fall-injury-or-illness/), [Personal alarms](https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/personal-alarms-security-systems-and-keysafes/). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
+Read: NHS, [After surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/), [Care to support recovery after leaving hospital](https://www.nhs.uk/social-care-and-support/care-after-a-hospital-stay/care-to-support-recovery-after-leaving-hospital-or-after-a-fall-injury-or-illness/), [Personal alarms](https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/personal-alarms-security-systems-and-keysafes/). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement) and [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
 
 | On the card | Where it stands, and what the page says |
 |---|---|
 | An adult there for at least 24 hours | After surgery, "Plan for your days after surgery", last sentence: at least 24 hours after a general anaesthetic or an epidural |
-| One NHS trust asks for someone overnight and for a few days | North Bristol, "Arrange for support at home", for people who live alone. "Assistance for after your surgery" says the same to everyone |
-| With a spinal injection you may need someone too | After surgery names only a general anaesthetic and an epidural. At North Bristol most people have a spinal anaesthetic ("Spinal anaesthetic"), and it asks for someone all the same |
-| Free care for up to 6 weeks, after a check | Care to support recovery, the paragraph above "When you can get free, short-term care and how to get it": usually 6 weeks at most, and often 1 or 2 |
-| An alarm may cost money | Personal alarms, "Buying a personal alarm" |
+| One hospital wants someone there for the first night and a few days | North Bristol, both leaflets, "Arrange for support at home", for people who live alone: a friend or relative overnight and for a few days. "Assistance for after your surgery" says the same to everyone |
+| One says many cope alone, after a new hip, and staff check that you can | Royal National Orthopaedic Hospital, "Do I need to arrange for someone to stay with me when I go home?": nobody has to be there. Many older and frail people with a new hip manage on their own, and the therapy staff make sure before you leave that you can. It still finds it good if a friend or relative stays for a few days |
+| After a spinal injection, ask about the first night | After surgery names only a general anaesthetic and an epidural. At North Bristol most people with a new hip have a spinal anaesthetic ("Spinal anaesthetic"), and it asks for someone overnight all the same |
+| A free team for up to 6 weeks, from the NHS and social care, and a check decides who gets it | Care to support recovery, the paragraph above "When you can get free, short-term care and how to get it": usually 6 weeks at most, and often 1 or 2. "What care you will get": who is in the team |
+| An alarm can call help if you fall | Personal alarms, the first paragraphs |
 
-Where the pages differ: the Royal National Orthopaedic Hospital, under "Do I need to arrange for someone to stay with me when I go home?", says that nobody has to, and that its staff check first that you can manage. It still finds it good if a friend or relative stays for a few days. That is why the card says that hospitals differ.
-
-Left out: key safes and systems that watch over a home. They stand on the page about alarms.
+Left out: what an alarm costs, key safes, and systems that watch over a home. They stand on the page about alarms. Also left out: carers whom you pay yourself. North Bristol writes that very few people need one.
 
 ## H05 For the carer, or whoever helps at home
 
@@ -490,11 +489,14 @@ Left out: strong painkillers such as morphine. Newcastle asks people not to brin
 | NHS, DVT (deep vein thrombosis) | 30 April 2026 |
 | NHS, Enlarged prostate | 8 April 2025 |
 | NHS, Falls | 6 March 2025 |
+| NHS, Foot drop | 30 June 2025 |
 | NHS, General anaesthetic | 29 November 2024 |
 | NHS, Getting back to normal after surgery | 9 July 2024 |
 | NHS, Head injury and concussion | 29 May 2025 |
 | NHS, Hip pain in adults | 20 November 2025 |
 | NHS, Household gadgets and equipment to make life easier | 19 September 2024 |
+| NHS, How a hip replacement is done | 6 March 2024 |
+| NHS, How a knee replacement is done | 9 September 2026 |
 | NHS, Knee pain | 21 December 2023 (its next review was due on 21 December 2026) |
 | NHS, Moving, lifting and handling someone else | 29 April 2024 |
 | NHS, Paracetamol for adults | 24 March 2026 |
@@ -502,6 +504,7 @@ Left out: strong painkillers such as morphine. Newcastle asks people not to brin
 | NHS, Planning to leave hospital | 8 April 2026 |
 | NHS, Preparing for a hip replacement | 6 March 2024 |
 | NHS, Preparing for a knee replacement | 9 September 2026 |
+| NHS, Preparing for surgery | 9 July 2024 |
 | NHS, Pulmonary embolism | 15 October 2026 |
 | NHS, Recovering from a hip replacement | 6 March 2024 |
 | NHS, Recovering from a knee replacement | 9 September 2026 |
@@ -513,9 +516,14 @@ Left out: strong painkillers such as morphine. Newcastle asks people not to brin
 | NICE guideline NG157 | 4 June 2020 |
 | GOV.UK, Surgery and driving, and Taking sick leave | no date on the page |
 | Arthritis UK, Hip replacement surgery, and Knee replacement surgery | no date on the page |
+| Newcastle upon Tyne Hospitals, Knee replacement surgery | 25 June 2026 |
+| Newcastle upon Tyne Hospitals, Total hip replacement | 11 February 2026 |
 | North Bristol NHS Trust, hip leaflet | April 2024 |
 | North Bristol NHS Trust, knee leaflet | November 2024 |
 | North Tees and Hartlepool NHS Foundation Trust, Hip Replacement | 23 October 2023 (the leaflet's next review was due in September 2026) |
 | Royal National Orthopaedic Hospital, guide to hip and knee replacement | 19 November 2025 (its next review was due in June 2026) |
+| Royal National Orthopaedic Hospital, anaesthetic options for hip or knee | 1 May 2025 (its next review was due in May 2025) |
+| Royal Orthopaedic Hospital, Travel, surgery and deep vein thrombosis | no date on the page |
+| Oputa and others, Cureus, a survey of surgeons | 2023 |
 
 Several pages are past their own date for the next review. They were still the pages in use when we read them.

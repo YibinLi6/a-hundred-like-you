@@ -1030,6 +1030,8 @@ const sentences = {
   "Which hospitals could I choose from, and how long is the wait at each?": "¿Entre qué hospitales podría elegir, y cuánto hay que esperar en cada uno?",
   "What could happen if I waited, or tried exercise first?": "¿Qué podría pasar si esperara, o si probara antes con ejercicio?",
   "What can I do if my own exercises are not enough, and who can send me for more help?": "¿Qué podría hacer si los ejercicios en casa no bastan, y quién puede conseguir más ayuda?",
+  "How long is the kind of new knee you use likely to last at my age, and what happens if it wears out?": "¿Cuántos años suele durar, a esta edad, el tipo de prótesis de rodilla que usted pone, y qué pasa si se desgasta?", // not read yet
+  "How long is the kind of new hip you use likely to last at my age, and what happens if it wears out?": "¿Cuántos años suele durar, a esta edad, el tipo de prótesis de cadera que usted pone, y qué pasa si se desgasta?", // not read yet
   "Which number should I call, day or night, if something worries me after the operation?": "¿A qué número hay que llamar, de día o de noche, si algo preocupa después de la operación?",
   "What should I have ready at home, and which aids can I borrow?": "¿Qué debería tener listo en casa, y qué ayudas técnicas se pueden pedir prestadas?",
   "I live alone. What must be in place before you send me home, and who will arrange it?": "En casa no vive nadie más. ¿Qué tiene que estar listo antes de volver a casa, y quién lo organiza?",
@@ -1051,6 +1053,13 @@ const sentences = {
   "This is what my job asks of my legs. When could I go back, and what should change at first?": "Esto es lo que el trabajo exige a las piernas. ¿Cuándo podría volver, y qué debería cambiar al principio?",
   "How soon may I try to kneel on the new knee, and how will I know that it is ready?": "¿Cuándo se puede probar a arrodillarse con la rodilla nueva, y cómo se sabe que está lista?",
   "How will we know that I am on track, and what do we do if I'm not?": "¿Cómo sabremos que la recuperación va bien, y qué haremos si no es así?",
+  "How much weight may I put on the leg, and who will be with me for the first steps?": "¿Cuánto peso se puede apoyar en la pierna, y quién estará al lado al dar los primeros pasos?", // not read yet
+  "When may I fly, or sit for hours in a car or a train, and do I need anything against blood clots?": "¿Cuándo se puede viajar en avión, o ir varias horas en coche o en tren, y hace falta algo contra los coágulos de sangre?", // not read yet
+  "When may I have sex again, and is there any position I should avoid?": "¿Cuándo se pueden volver a tener relaciones sexuales, y hay alguna postura que convenga evitar?", // not read yet
+  "Which sports may I go back to, and when? Which should I leave out?": "¿Qué deportes se pueden volver a practicar, y cuándo? ¿Cuáles conviene evitar?", // not read yet
+  "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "¿Cuánto tiempo es normal notar la piel dormida, y calor o chasquidos en la articulación, y cuándo habría que llamar?", // not read yet
+  "How long will the operation take, and can I be asleep or drowsy for it?": "¿Cuánto durará la operación, y se puede pasar durmiendo, del todo o a medias?", // not read yet
+  "When must I stop eating and drinking, and which of my medicines may I take that day?": "¿A partir de qué hora no se puede comer ni beber, y qué medicinas de las habituales se pueden tomar ese día?", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 

@@ -103,8 +103,8 @@ test("the sentence that is nearest to the question comes first", () => {
     ["Do I need a raised toilet seat?", "H03", /^Ask the hospital early about aids/],
     ["When do the stitches come out?", "H10", /^Stitches or clips usually come out after about 10 days/],
     ["When can I walk without a stick?", "H17", /^With a new knee you can try without a stick after about 6 weeks/],
+    ["I live alone, can I manage?", "H04", /^One hospital wants someone there for the first night/],
     // Where no sentence is much nearer than the others, a card begins with its first one.
-    ["I live alone, can I manage?", "H04", /^The NHS says it is good to have an adult there/],
     ["How long does it take to recover?", "H22", /^Getting over a new hip can take several months/],
   ]) {
     const [first] = ask(text);
