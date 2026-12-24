@@ -40,7 +40,7 @@ export function withoutAi(world) {
     test(`with no AI on, one tap still brings what both desks know, at ${width}x${height}`, async (t) => {
       const goal = width > 1000 ? "knee-limp" : "knee-stand", { model } = world.sites;
       const page = await open(t, goal, { told: [["tablets", "I can't take ibuprofen"]], width, height });
-      await offer(page).waitFor();
+      await openSlips(page);
       assert.match(await textOf(page, "#guide .offer"), /^You wrote “I can't take ibuprofen”\. Shall I ask two other websites\? They are ours too\./);
       const words = await askBoth(page);
       assert.match(words.join(" | "), /^What should somebody who can't take some painkillers do before a new knee\? \| What helps people .* after a new knee\?$/);

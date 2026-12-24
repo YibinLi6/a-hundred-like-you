@@ -240,7 +240,7 @@
 .leaf:not(.quoted) { --ground: #FFF; --ink: #1D1B2E; background: var(--ground); color: var(--ink); }
 .leaf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1.5rem; margin-bottom: .375rem; }
 .leaf h3 { font-size: 2.25rem; }
-.leaf-head p { font: 600 1.25rem/1.35 var(--display); text-align: end; }
+.leaf-head p { order: 1; font: 600 1.25rem/1.35 var(--display); text-align: end; }
 .leaf-head span { display: block; }
 .leaf > .leaf-ask { margin: .625rem -1.625rem 0; padding: .5rem 1.625rem .625rem; background: #F9C22E; font: 640 1.5rem/1.15 var(--display); letter-spacing: -.01em; }
 .leaf-foot { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 0 2rem; margin-top: .75rem; line-height: 1.35; }
@@ -303,7 +303,7 @@
   .sign::before { content: none; }
   [data-kind="partner"] .sign { border: var(--line) solid var(--ink); }
   .leaf, .quoted { padding: 1rem 1rem .75rem; }
-  .leaf-head { display: flex; flex-direction: column-reverse; }
+  .leaf-head { display: block; }
   .leaf-head p { display: flex; justify-content: space-between; }
   .leaf h3 { font-size: 1.75rem; }
   .quoted > p:first-child a { display: inline; font: inherit; letter-spacing: 0; } /* the name stands right above */
