@@ -3,15 +3,15 @@ import path from "node:path";
 import { FEW } from "../lib/answer.js";
 import { compactJson, fromBase64Url, sha256, toTableFile } from "../lib/bytes.js";
 import { catalogueHash, leavesOut, parseCatalogue } from "../lib/catalogue.js";
-import { hide, MOST_IN_TOTAL, secretsWith } from "../lib/hide.js";
+import { hide, secretsWith } from "../lib/hide.js";
 import { checkSecret } from "../lib/key-files.js";
 import { fingerprint, signatureFits, signed } from "../lib/keys.js";
 import { noiseShare } from "../lib/noise.js";
 import { ownFigures } from "../lib/own.js";
 import { PlainError } from "../lib/plain-error.js";
 import { checkLeftOut, editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
-import { tally } from "../lib/tally.js";
-import { cleanName, howMany } from "../lib/text.js";
+import { noRoomFor, roomInTotal, tally } from "../lib/tally.js";
+import { cleanName, howMany, inEnglish } from "../lib/text.js";
 import { aboutFiles, readAnswers, refuseOdd, refuseUnknown } from "./answers.mjs";
 import { alone, isInside, jsonBytes, readKitFile, readRoster, readText, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
@@ -34,6 +34,8 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
                     when none of a file's rows is one to count
   --accept-odd      go on when some answers don't look right: best and worst swapped, nearly all of
                     them missing, or everybody's the same
+  --accept-large    go on when so many people here are alike that the region's total could go wrong.
+                    Only if you have asked the others how many people the whole region has.
   --statement       one or two sentences on who runs this desk and where the answers come from
   --own-figures     also give this desk's own share for each question, for everybody to read. README.md
                     says what can be worked out from it. If the answers are not public, all desks have
@@ -52,6 +54,7 @@ export async function run(args) {
     list: {},
     "accept-unknown": { type: "boolean", default: false },
     "accept-odd": { type: "boolean", default: false },
+    "accept-large": { type: "boolean", default: false },
     statement: {},
     "own-figures": { type: "boolean", default: false },
     "records-are-public": { type: "boolean", default: false },
@@ -70,6 +73,7 @@ export async function run(args) {
   const { figures: shares } = figuresFor({ arePublic: true }); // the desk itself sees all of them
   const { figures, heldBack } = values["own-figures"] ? figuresFor({ arePublic: values["records-are-public"] }) : { figures: null, heldBack: {} };
   console.log(aboutCounts({ secret, roster, catalogue, counts, shares, figures, heldBack, sheets }));
+  if (!values["accept-large"]) refuseLarge(roster, catalogue, counts);
   await checkList(roster, values.list);
 
   // Up to here nothing was written. The first thing is a note of what is about to be published.
@@ -195,6 +199,21 @@ async function claimEdition(privateFile, { epoch, roster }, counts) {
   });
 }
 
+/** Stops if the region's total could go past the largest number that it can hold. Nobody could notice that afterwards. */
+function refuseLarge(roster, catalogue, counts) {
+  for (const question of catalogue.questions) {
+    const problem = noRoomFor(question, counts.get(question.id), roster);
+    if (!problem) continue;
+    throw new PlainError(`Nothing is published. ${problem}
+
+Both need a new list. Two lists, such as one for each half of the year, are two regions, and "combine"
+adds them up.
+
+Or do all desks together have at most ${inEnglish(roomInTotal(roster))} people who answered "${question.id}"? Ask the others.
+Then there is room for everybody, and you can run this again with --accept-large`);
+  }
+}
+
 async function hideAll(catalogue, counts, secret, roster, edition) {
   const secrets = await secretsWith({ code: secret.code, private: secret.agree.private }, roster.desks);
   return Promise.all(catalogue.questions.map(async ({ id }) => {
@@ -236,14 +255,6 @@ function aboutCounts({ secret, roster, catalogue, counts, shares, figures, heldB
     if (people === 0) return `${line(question.id, 0)}  nobody. If you expected people here, check the column and its values.`;
     return line(question.id, people, before, of100) + note(question.id);
   });
-  // Nobody can check this for the whole region without knowing everyone's counts, so each desk is told.
-  const share = Math.floor(MOST_IN_TOTAL / roster.desks.length);
-  const largest = Math.max(...[...counts.values()].map((table) => table.reduce((most, count) => Math.max(most, count), 0)));
-  const tooLarge = largest <= share ? "" : `
-
-Careful: one cell holds ${largest} people here. If every desk of the region were this large, a total
-could go past ${MOST_IN_TOTAL}, the most the format can hold, and would come out wrong. Ask the others, and
-make smaller regions if that could happen.`;
   return `${secret.name} (${secret.code}), edition ${roster.epoch}
 
 ${aboutFiles(sheets)}
@@ -252,7 +263,7 @@ How many people answered each question, and how many of 100 gave an answer that 
 after treatment. ${figures ? "With --own-figures, everybody can read them, unless held back." : "Only you see these numbers."} Do they look right?
 
 ${line("", "people", "before", "after")}
-${lines.join("\n")}${sentence}${tooLarge}
+${lines.join("\n")}${sentence}
 `;
 }
 

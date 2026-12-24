@@ -539,9 +539,14 @@ only to try things out. Whoever runs the page could keep a copy of the keys.
 
 - A region needs at least 3 desks. With two, each could work out the other's table. For answers that
   are not public, we suggest at least ten.
-- One cell of a region's total holds at most 49,151 people, and one cell of a desk 32,767. `publish`
-  warns when that could become tight. Then make smaller regions. Any number of regions can be added
-  up afterwards.
+- One cell of a region's total has room for 49,151 people. A larger total can start again at 0 and look
+  like a small number, and nobody would notice. No desk knows how large the others are. So `publish`
+  stops when a desk has more than its share in one cell: 49,151 divided by the number of desks. Then use
+  one more trait, or make two regions, such as one for each half of the year. Any number of regions can be
+  added up afterwards. If the whole region has no more than 49,151 people, nothing can go wrong, and
+  `--accept-large` goes on.
+- Noise needs some of this room: 10 times as many people as `--noise` says. And one cell of a single desk
+  never holds more than 32,767 people.
 - A table has at most 20,000 cells.
 - The CSV has to be in UTF-8, with column names in the first line. The values can be separated by
   commas, semicolons or tabs.

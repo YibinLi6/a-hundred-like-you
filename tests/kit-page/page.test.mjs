@@ -149,6 +149,22 @@ test("what people only said before can be chosen as well, and the page says how 
   await until(page, "choices", "The catalogue will have the numbers from 3 to 7. If the scale is longer, add the rest there.");
 });
 
+test("a file with too many people in one square gets a sentence, and another choice brings the table back", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  await page.setInputFiles("[data-picker]", { name: "large.csv", mimeType: "text/csv", buffer: Buffer.from(`Pain after,Sex\n${"low,f\nlow,m\nlow,m\n".repeat(12_000)}high,f\n`) });
+  await until(page, "opened", "36,001 people, 2 columns");
+  await page.getByRole("button", { name: "low 36,000" }).click();
+  await until(page, "leaves", "36,000 people here are alike in everything that \"pain-after\" compares. A table has room for 32,767 such people. Compare people by one more trait");
+  assert.deepEqual([await page.locator("[data-give]").textContent(), await page.locator("[data-mine]").textContent()], ["", ""], "no files that the kit would refuse");
+  await page.selectOption('[aria-label="First thing that makes people alike"]', { label: "Sex (2 answers)" });
+  await until(page, "leaves", "24,000 people here are alike in everything that \"pain-after\" compares. The total of a region has room for 49,151");
+  await page.setInputFiles("[data-picker]", { name: "half.csv", mimeType: "text/csv", buffer: Buffer.from(`Pain after,Sex\n${"low,f\nlow,m\nlow,m\n".repeat(6000)}high,f\n`) });
+  await until(page, "opened", "18,001 people, 2 columns");
+  await page.getByRole("button", { name: "low 18,000" }).click();
+  await page.selectOption('[aria-label="First thing that makes people alike"]', { label: "Sex (2 answers)" });
+  await until(page, "leaves", "One table with 6 squares");
+});
+
 test("a count that takes longer doesn't overwrite what was chosen after it", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
   await page.setInputFiles("[data-picker]", { name: "a.csv", mimeType: "text/csv", buffer: Buffer.from(`Pain after,Age\n${"low,61\nlow,62\nlow,63\nhigh,64\n".repeat(25)}`) });

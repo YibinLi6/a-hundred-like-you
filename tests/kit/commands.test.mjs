@@ -57,7 +57,7 @@ test("two runs at the same moment can't publish different answers under one edit
   const [headings, ...rows] = answersOf("north").trim().split("\n"), many = Array.from({ length: 30_000 }, (_, i) => rows[i % rows.length]);
   clinics.write("north/all.csv", [headings, ...many].join("\n"));
   clinics.write("north/all-but-one.csv", [headings, ...many.toSpliced(many.findIndex((row) => row.includes("first eye")), 1)].join("\n"));
-  const runs = await Promise.all(["all", "all-but-one"].map((name) => clinics.start(...clinics.publishing("north", { roster: "both.json", site: `both-${name}`, answers: `north/${name}.csv` }))));
+  const runs = await Promise.all(["all", "all-but-one"].map((name) => clinics.start(...clinics.publishing("north", { roster: "both.json", site: `both-${name}`, answers: `north/${name}.csv`, "accept-large": true }))));
   assert.deepEqual(runs.map(({ status }) => status).sort(), [0, 1], "one goes through and the other doesn't");
   assert.match(runs.find(({ status }) => status === 1).problem, /has already published something else under this edition|is running right now/);
   assert.equal(["all", "all-but-one"].filter((name) => existsSync(clinics.at(`both-${name}`))).length, 1);
@@ -349,15 +349,37 @@ test("a region that does not add up is not packed, whatever the reason, and the 
   }
 });
 
-test("a desk hears when so many people are in one cell that a region's total could go wrong", () => {
+test("a desk with so many people in one cell that the region's total could go wrong does not publish", () => {
   // 49,151 is the most a total can hold, and three desks share it: 16,383 each.
   const [headings, , row] = answersOf("north").split("\n");
-  const look = (people) => {
+  const crowd = (people) => {
     clinics.write("north/crowd.csv", [headings, ...Array(people).fill(row)].join("\n"));
-    return clinics.run(...clinics.publishing("north", { answers: "north/crowd.csv", list: null, "accept-odd": true })).out;
+    return clinics.publishing("north", { answers: "north/crowd.csv", "accept-odd": true, site: "crowd" });
   };
-  assert.match(look(16_384), /^Careful: one cell holds 16384 people here\. .*go past 49151, the most the format can hold/ms);
-  assert.doesNotMatch(look(16_383), /Careful/);
+  refuses(crowd(16_384), /^Nothing is published\. 16,384 people here are alike in everything that "read" compares\. The total of a region has room for 49,151 such people, so each of 3 desks has room for 16,383\..* Compare people by one more trait, or count a shorter time\..*do all desks together have at most 49,151 people who answered "read"\?.*--accept-large\n$/s);
+  refuses(crowd(32_768), /^32,768 people here are alike .* A table has room for 32,767 such people\. Compare people by one more trait/);
+  assert.ok(!existsSync(clinics.at("crowd")), "not a single file left the desk");
+  assert.match(clinics.run(...crowd(16_383), "--list", "a first look").problem, /^Your roster has another list number/, "so many are fine");
+});
+
+test("why a desk may not publish more: a total that is too large comes out as a small number, and all checks are content", () => {
+  const large = new Clinics();
+  try {
+    CLINICS.forEach(large.keys);
+    large.roster();
+    const [headings, , row] = large.read("north/answers.csv").toString().split("\n");
+    for (const clinic of CLINICS) {
+      large.write(`${clinic}/crowd.csv`, [headings, ...Array(22_000).fill(row.replace("NORTH", clinic.toUpperCase()))].join("\n"));
+      const args = large.publishing(clinic, { answers: `${clinic}/crowd.csv`, "accept-odd": true });
+      assert.match(large.run(...args).problem, /^Nothing is published\. 22,000 people here are alike/);
+      large.must(...args, "--accept-large"); // whoever says so without asking the others
+    }
+    large.must(...large.bundling());
+    assert.match(large.must("verify", "site"), /Everything that can be checked from outside is in order/);
+    assert.match(large.must("combine", "site", "--question", "infection"), / 464 people/, "and not 66,000");
+  } finally {
+    large.remove();
+  }
 });
 
 test("mistakes at the keyboard get an answer that helps", () => {
