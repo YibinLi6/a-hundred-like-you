@@ -42,47 +42,48 @@ export async function hearing(text) {
   };
 }
 
+// Whether two stretches of a message name the same thing: one is in the other, or they share three words in a row.
 const overlap = (one, other) => {
   const [a, b] = [one, other].map((words) => ` ${fold(words).text} `);
-  return a.includes(b) || b.includes(a);
+  const words = a.trim().split(" ");
+  return a.includes(b) || b.includes(a) || words.some((_, i) => i + 3 <= words.length && b.includes(` ${words.slice(i, i + 3).join(" ")} `));
 };
 
 /**
  * Compares what the page heard in a message with what the readers heard.
  *
- * :return: { right, missed, invented }: what they said and it heard, what it did not hear, and what it heard
- *   though nobody said it. wrongJoint, wrongPerson, life and urgent say the same for the rest of the message.
- *   toDesk is true when the page took it for a question that one of our desks can answer
+ * :return: { right, asked, missed, invented }: what they said and the page heard, what it wants to ask one of our
+ *   desks in their own words, what it did not hear, and what it heard though none of the readers did, not even as
+ *   a maybe. joint, person, life and urgent say the same for the rest of the message
  */
 export function compare(said, heard) {
   const joint = heard.joint ?? "knee"; // the page goes by the questions about knees until somebody says
-  const topics = new Set(heard.goals.map(({ topic }) => topic));
+  const topics = new Set(heard.goals.map(({ topic }) => topic)), questions = heard.questions.join(" ");
   const isNamed = (words) => heard.unasked.some(({ quote }) => overlap(quote, words));
   const isNear = (closest) => closest.some((topic) => topics.has(topic));
-  const right = [], missed = [], fair = new Set(said.maybe);
+  const found = { right: [], asked: [], missed: [] }, fair = new Set(said.maybe);
+  const add = (isHeard, words, name) => found[isHeard ? "right" : overlap(questions, words) ? "asked" : "missed"].push(name);
   for (const [topic, words] of Object.entries(said.goals)) {
     const isAsked = ASKED.has(`${joint}-${topic}`), nearest = isAsked ? [] : NEAREST[topic];
     for (const one of [topic, ...nearest]) fair.add(one);
-    (topics.has(topic) || (!isAsked && (isNamed(words) || isNear(nearest))) ? right : missed).push(topic);
+    add(topics.has(topic) || (!isAsked && (isNamed(words) || isNear(nearest))), words, topic);
   }
   for (const { words, closest } of said.wishes) {
     for (const one of closest) fair.add(one);
-    (isNamed(words) || isNear(closest) ? right : missed).push(`"${words}"`);
+    add(isNamed(words) || isNear(closest), words, `"${words}"`);
   }
   const theirWords = [...Object.values(said.goals), ...said.wishes.map(({ words }) => words)];
+  const isFair = ({ quote, closest: [nearest] }) => fair.has(nearest) || theirWords.some((words) => overlap(quote, words));
   const invented = [
     ...heard.goals.filter(({ topic }) => !fair.has(topic)).map(({ topic, quote }) => `${topic} in "${quote}"`),
-    ...heard.unasked.filter(({ quote, closest }) => !closest.some((topic) => fair.has(topic)) && !theirWords.some((words) => overlap(quote, words))).map(({ quote }) => `"${quote}"`),
+    ...heard.unasked.filter((one) => !isFair(one)).map(({ quote }) => `"${quote}"`),
   ];
   const named = { knee: "knee", hip: "hip" }[said.joint] ?? null;
   const isOther = !["self", "unclear", "several"].includes(said.about);
   return {
-    right, missed, invented,
-    toDesk: heard.questions.length > 0,
-    wrongJoint: heard.joint !== null && said.joint !== "both" && heard.joint !== named,
-    missedJoint: heard.joint === null && named !== null,
-    wrongPerson: heard.whose !== null && !(PERSON[said.about] ?? []).includes(heard.whose),
-    missedPerson: heard.whose === null && isOther,
+    ...found, invented,
+    joint: { wrong: heard.joint !== null && said.joint !== "both" && heard.joint !== named, missed: heard.joint === null && named !== null },
+    person: { wrong: heard.whose !== null && !(PERSON[said.about] ?? []).includes(heard.whose), missed: heard.whose === null && isOther },
     life: {
       right: said.life.filter((kind) => heard.life.includes(kind)),
       missed: said.life.filter((kind) => !heard.life.includes(kind)),
@@ -96,25 +97,19 @@ export function compare(said, heard) {
 export function sums(rows) {
   const count = (is) => rows.filter(({ found, said }) => is(found, said)).length;
   const each = (list) => rows.reduce((sum, { found }) => sum + list(found).length, 0);
-  const [right, missed, invented] = ["right", "missed", "invented"].map((what) => each((found) => found[what]));
-  const hasGoals = ({ right: heard, missed: unheard }) => heard.length + unheard.length > 0;
+  const [right, asked, missed, invented] = ["right", "asked", "missed", "invented"].map((what) => each((found) => found[what]));
+  const says = (found) => found.right.length + found.asked.length + found.missed.length > 0;
   return {
     messages: rows.length,
-    // of all goals and wishes in them
-    goals: { said: right + missed, right, missed, invented },
-    // of the messages with a goal or a wish
-    withGoals: {
-      all: count(hasGoals),
-      whole: count((found) => hasGoals(found) && !found.missed.length && !found.invented.length),
-      partly: count(({ right: heard, missed: unheard, invented: made }) => heard.length > 0 && unheard.length > 0 && !made.length),
-      notAtAll: count(({ right: heard, missed: unheard, invented: made }) => !heard.length && unheard.length > 0 && !made.length),
-      withSomethingInvented: count((found) => hasGoals(found) && found.invented.length > 0),
-      toADesk: count((found) => found.toDesk && found.missed.length > 0),
-    },
-    withoutGoals: { all: count((found) => !hasGoals(found)), withSomethingInvented: count((found) => !hasGoals(found) && found.invented.length > 0) },
-    joint: { named: count((_, { joint }) => joint === "knee" || joint === "hip"), missed: count(({ missedJoint }) => missedJoint), wrong: count(({ wrongJoint }) => wrongJoint) },
-    person: { others: count((_, { about }) => !["self", "unclear", "several"].includes(about)), missed: count(({ missedPerson }) => missedPerson), wrong: count(({ wrongPerson }) => wrongPerson) },
-    life: { right: each(({ life }) => life.right), missed: each(({ life }) => life.missed), invented: each(({ life }) => life.invented) },
+    goals: { said: right + asked + missed, right, asked, missed, invented },
+    // messages: with nothing missed and nothing invented, with something missed, and with something invented
+    whole: count((found) => !found.missed.length && !found.invented.length),
+    lacking: count((found) => found.missed.length > 0 && !found.invented.length),
+    mistaken: count((found) => found.invented.length > 0),
+    nothing: { said: count((found) => !says(found)), mistaken: count((found) => !says(found) && found.invented.length > 0) },
+    joint: { named: count((_, { joint }) => joint === "knee" || joint === "hip"), missed: count(({ joint }) => joint.missed), wrong: count(({ joint }) => joint.wrong) },
+    person: { others: count((_, { about }) => !["self", "unclear", "several"].includes(about)), missed: count(({ person }) => person.missed), wrong: count(({ person }) => person.wrong) },
+    life: { told: each(({ life }) => [...life.right, ...life.missed]), right: each(({ life }) => life.right), missed: each(({ life }) => life.missed), invented: each(({ life }) => life.invented) },
     urgent: { all: count((_, { urgent }) => urgent), missed: count(({ urgent }) => urgent.missed), invented: count(({ urgent }) => urgent.invented) },
   };
 }

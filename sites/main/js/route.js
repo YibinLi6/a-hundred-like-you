@@ -45,6 +45,14 @@ function wishesMore(visit, words) {
   return goals.some(({ question }) => !isOnPage(visit, question)) || unasked.some(({ quote }) => !quotes.includes(fold(quote).text));
 }
 
+// "She cannot sit cross-legged for her prayers. Will the operation give this back?" The desks answer the
+// question, and only the page can take the goal.
+function tellsAGoal({ finder, joint }, words) {
+  if (!finder.english) return false;
+  const { goals, unasked } = finder.toldBeside(words, joint || "knee");
+  return goals.length + unasked.length > 0;
+}
+
 // Whether the goal finder may find something that is not on the page yet. In English our words
 // tell when somebody only speaks about their goals. In other languages they know too little.
 function mayHoldAGoal(visit, words) {
@@ -68,6 +76,7 @@ function startsWithGoals(visit) {
   if (isCourtesy(words) || finder.isOnly("hello", words) || finder.isOnlyTheJoint(words)) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;
+  if (tellsAGoal(visit, words)) return true;
   if (finder.asksFor(words).some((what) => what in TOOL_FOR)) return false;
   if (finder.asks("wrong", words) || finder.asks("privacy", words) || finder.asksAboutDying(words) || finder.asksAboutThePage(words)) return false;
   if (findsGoals(visit)) return true;

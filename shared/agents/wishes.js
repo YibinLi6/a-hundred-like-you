@@ -1,0 +1,57 @@
+// A wish the lists have no word for: "I'd love to sing in the choir again", "climb a gate", "I can't get
+// to bingo any more". Nobody will ever have a list of all that people miss. How they say it shows that it is
+// a wish, and what they would do shows which questions come nearest. English only.
+
+const WHO = "(?:i|we|he|she|they|mum|mom|mam|mummy|dad|daddy|gran|nan|nana|(?:my|our|her|his) (?:\\w+ )?\\w+)";
+const LITTLE = "(?:just|only|really|still|also|even|ever|always|actually|simply|honestly|so|much|dearly|most|mostly|mainly|all|do|does|did|would|d|to)";
+
+// "I'd like to", "she wants to", "able to", "get back to", "so I can". What follows is what they want.
+// "The foot wants to point at the wall" is not a wish.
+const WANTS = new RegExp(`(?<!\\b(?:foot|leg|knee|hip|it|surgeon|doctor|hospital|consultant) )\\b(?:want|wants|wanted|wanting|wanna|hope|hopes|hoping|wish|wishes|longs? to|longing to|(?:would|id|hed|shed|wed|theyd) (?:${LITTLE} )*(?:like|love)|(?:like|likes|liked|love|loves|loved)(?= to )|(?:love|loves|loved)(?= \\w+ing\\b)|dream\\w* (?:of|about)|needs? to be|able to|(?:be|get|gets|getting|go|going) back (?=to |on |out |at |in |with |into |home)|miss|misses|missing|looking forward to|keen to|determined to|desperate to|dying to)\\b ?(?:${LITTLE} )*(?=\\w)|\\b(?:so|that|if|wish|when|till|until) ${WHO} (?:${LITTLE} )*(?:can|could) (?:${LITTLE} )*(?!sit\\b)`, "g");
+// "He can't get on the boat any more."
+const CANNOT = new RegExp(`\\b(?:cant|cannot|can not|couldnt|could not|canna|cannae|unable to|no longer|not able to|not manage to|struggle to|struggles to|struggling to|stopped|given up|gave up|giving up|had to stop|had to give up) (?:${LITTLE} |now |anymore |hardly |barely )*`, "g");
+
+// To know, to ask, to have it done: this is about the operation, the doctors and this page, and not about a life with a new joint.
+const NO_WISH = new RegExp(`^(?:to )?(?:${LITTLE} )*(?:(?:(?:bend|straighten|move|lift|feel|raise|twist|turn|use) (?:it|(?:my|the|his|her|that) (?:\\w+ )?(?:leg|knee|foot|hip|toes))|put (?:any |much |my |full |all my |that )?(?:weight|foot|leg)|know|knows|ask|hear|find|understand|see (?:if|what|how|whether|why|any|that|the point|(?:a|an|the|my|our|her|his|another|some) (?:\\w+ )?(?:doctor|surgeon|gp|specialist|physio\\w*|consultant|nurse|one)|someone|somebody)|talk|speak|tell|say|think|thinking|believe|decide|choose|compare|check|discuss|read|remember|imagine|expect|avoid|wait|waiting|afford|pay|book|cancel|complain|apologi\\w*|thank|die|dying|lose|risk|fail|end up|trust|blame|fault|help|stop|start|begin|try|bother|bothered|worry|hang|manage(?! (?:my|the|her|his|our|a|to|without)\\b)|cope|continue|carry on|go on(?! (?:a|an|the|my|our|holiday)\\b)|keep going|go through|go ahead|go private|go under|go wrong|recommend|advise|explain|answer|use this|sign|write|type|spell|prepare|plan|understand|stress|put (?:it|this|her|him|them|me|up|off|my)|leave it|have (?:it|this|that|an?|the|my|her|his|to|one|both|another|surgery|operations?|had|any|no|been|time)|get (?:it|this|that|them|one|both|rid|an?|the|through|over|any|some|his|her|my|him|me|to (?:the bottom|grips|see|speak|talk|know|sleep)|used|better|worse|old|older|fixed|done|sorted|hold|well|help|answers?|information|out of it|on with it|a move|in to see|back in)|take (?:it|this|that|them|any|more|another|much|part in a (?:trial|study)|(?:a|the|my|these|those) (?:tablets?|pills?|medicine|medication|chance|risk))|be (?:in|a (?:burden|nuisance|bother|pain|guinea pig)|on (?:the list|tablets|painkillers|morphine)|operated|put|told|seen|sure|rude|honest|doing|done|fair|clear|careful|able|the one|cut|knocked|asleep|right|true|bothered|warned|given|sent|left|told|here|asked|too|so|very|fobbed|well|over|out of (?:action|it)|laid up)|make (?:it|sure|a decision|up|my mind|sense|him|her|me|things|matters|an appointment|the (?:right|wrong)|head|out)|give (?:it|up|this|me|him|her|them|an?)|work (?:out|it)|do (?:it|this|that|them|anything|nothing|something|everything|much|more|less|the (?:right|wrong)|without|one|both|about)|see|look|let|sue|wrap|stand (?:him|her|it|this|that|being|how|when|people|hearing|the (?:thought|idea|\\w+ing))|get there|go for|(?:go|come|be|do|get|sit|stay|leave)$|bear|face|sleep on it|change (?:my mind|surgeons?|hospitals?|doctors?|gp)|operate|have|want|need|like|and|or|but|because|so|for (?:the best|now|ever)|not|no|never|yet|in|on|at|of|by|is|it|its|this|that|these|those|you|your|a|an|the|my|her|his|our|their|me|him|them|us|\\w+ly)\\b|(?:again|any ?more|at all)?$)`);
+// After "I miss", "back to" and "I'd love" a thing will do as well as something they do: "I miss the choir".
+const A_THING = /^(?:my|the|our|a|an|his|her|their|being|going|having|getting) (?!(?:operation|op|surgery|knee|hip|joint|replacement|doctor|surgeon|hospital|appointment|point|date|call|letter|results?|scan|x ?ray|injection|time|old|other|second|chance|same|idea|thought|way|life)\b)\w+/;
+
+// The box asks what they want to be able to do again. Whoever begins with such a word answers that.
+const DOES = "get|gets|go|be|have|play|ride|carry|hold|make|see|sit|take|keep|put|pick|climb|step|reach|bend|cook|bake|mow|dig|plant|pop|pull|push|run|sing|serve|wear|tie|cut|clean|fish|sail|row|paddle|throw|kick|jump|hop|spin|twirl|chase|follow|feed|shear|milk|paint|fix|build|visit|travel|tour|explore|attend|join|lead|teach|coach|finish|enjoy|feel|lie|turn|roll|cuddle|shoot|bowl|curl|camp|do|walk|stand|crawl|squat|lift|drive|dance|swim|sleep|kneel|trek|wander|wade|queue|look after|catch|meet|perform|preach|drum|march|fly|cycle|garden|decorate|sew|sweep|mop|scrub|hang(?! on)|load|unload|drag|haul|chop|hammer|lay|deliver|lamb|herd|hunt|stalk|skip|race|train|compete|referee|umpire|golf|busk|conduct|nurse|babysit|mind|collect|fetch|move|return|share|surf|ski|skate";
+const BARE = new RegExp(`^(?:(?:to|not|just|oh|and|then|please|also|maybe|simply) )*(?:${DOES})\\b(?! (?:i|you|we|they|he|she|people|patients|it (?:hurt|work|take|get|help)|the (?:operation|op|surgery|pain|knee|hip|figures|numbers)|honest|me|us|knows|well soon|real|lost|(?:back|on|away|ahead|again)$|on with it|this over|any\\w*|to know|to see (?:a|the|my) (?:doctor|gp|surgeon|specialist))\\b)(?= \\w| *$)`);
+
+// What comes nearest to what they would do. The first that fits counts.
+const NEAREST = [
+  [/\b(?:myself|normal|human|burd[eo]n|independen\w*|useful|use|burden|my old self|old me|alive|happy|enjoy|life)\b/, ["better", "work"]],
+  [/\b(?:squat|cross legged|sit|sitting|bend|crouch|crawl|floor|ground)\b/, { knee: ["kneel", "stand"], hip: ["stand", "socks"] }],
+  [/\b(?:lift|carry|hold|push|pull|manage|look after|mind|babysit|nurse|haul|load|drag|cook|bake|clean|mow|dig|chop|paint|build|fix|teach|milk|serve|help)\b/, ["work", "stand"]],
+  [/\b(?:swing|leg over|jump|spin|kick|throw|football|play|match|agility|race|run|hoops|skip|hop)\b/, ["walk", "giveway"]],
+  [/\b(?:boat|bike|scooter|cab|van|lorry|truck|tractor|coach|train|trip|travel|cruise|abroad|visit|see|holiday|home|cottage|village|town|city|get to|go to|get on|get into|get in|board|truck)\b/, ["transport", "walk"]],
+  [/\b(?:gate|stile|wall|fence|ladder|steps?|climb|hill|mountain)\b/, ["stairs", "walk"]],
+];
+const ELSE = ["walk", "stand"];
+
+// "I want him back in the pit", "one more time", "I don't want to be a burden".
+const MORE_WAYS = /\b(?:want|wants|like|love) (?:\w+ ){1,3}back\b(?! (?:pain|surgery|operation|problems?)\b)(?<! life back)|\b(?:one (?:more|last) time|once more)\b|\bnot (?:\w+ ){0,3}be (?:a |such a )?burd[eo]n\b/;
+// An appointment, a letter, a price: business with the hospital or with this page.
+const BUSINESS = /\b(?:appointments?|appt|referral|waiting list|website|web site|leaflets?|refund|insurance|second opinion|phone (?:me|call|number)|nobody|no one)\b/;
+
+const rest = (find, clause) => [...clause.matchAll(find)].map(({ index, 0: found }) => ({ found, after: clause.slice(index + found.length).trim() }));
+
+/** Whether a folded clause is a bare answer to what the box asks: "climb a gate". */
+export const isAnAnswer = (clause) => BARE.test(clause);
+
+/**
+ * The nearest questions for a wish that no list has a word for, or null when the clause is no wish.
+ *
+ * :param clause: folded text, without punctuation
+ * :param isAnswer: whether the clause may be a bare answer to what the box asks, "climb a gate"
+ */
+export function nearestToAWish(clause, joint, { isAnswer = false } = {}) {
+  if (BUSINESS.test(clause)) return null;
+  const wanted = MORE_WAYS.test(clause) || rest(WANTS, clause).some(({ found, after }) => (after && !NO_WISH.test(after)) || (/\b(?:miss|misses|missing|back|love|like|want|wants) /.test(found) && A_THING.test(after)));
+  const missed = !wanted && rest(CANNOT, clause).some(({ after }) => after && !NO_WISH.test(after));
+  if (!wanted && !missed && !(isAnswer && BARE.test(clause))) return null;
+  const [, closest] = NEAREST.find(([find]) => find.test(clause)) ?? [null, ELSE];
+  return Array.isArray(closest) ? closest : closest[joint];
+}
