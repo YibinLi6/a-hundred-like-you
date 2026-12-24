@@ -41,8 +41,8 @@ test("noise makes the likely range wider, just as for the kit's own command", as
   const { everyone, steps } = count.answer("read", about);
   const printed = noisy.must("combine", "site", "--question", "read", "--with", "now=not at all").matchAll(/(\d+) of ([\d,]+) people +likely range (\d+) to (\d+)/g);
   assert.deepEqual([everyone, ...steps].map(({ can, people, low, high }) => [can, people, Math.floor(low * 100), Math.ceil(high * 100)]), [...printed].map(([, ...numbers]) => numbers.map(Number)));
-  const without = answerFrom(layout, counts).everyone;
-  assert.ok(everyone.low < without.low && everyone.high > without.high);
+  const without = answerFrom(layout, counts).everyone, width = ({ low, high }) => high - low;
+  assert.ok(width(everyone) > width(without)); // Not each end by itself: the noise may take the share to 100 of 100, and the range ends there.
 });
 
 test("the noise of several regions adds up, though less than the people do", async () => {
