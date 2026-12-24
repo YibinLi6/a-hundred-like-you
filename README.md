@@ -139,6 +139,8 @@ With a model on your own computer nothing you type leaves it: start Ollama or LM
 
 ## Sources and licences
 
-Code: [Apache 2.0](LICENSE). Records: NHS England, Patient Reported Outcome Measures, 2022/23, 2023/24 and 2024/25. Contains information from NHS England, licensed under the current version of the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Typefaces: Jost and Atkinson Hyperlegible, SIL Open Font License. The people in the pictures are drawn by code and show nobody in particular.
+Code: [Apache 2.0](LICENSE). Records: NHS England, Patient Reported Outcome Measures, 2022/23, 2023/24 and 2024/25. Contains information from NHS England, licensed under the current version of the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Typefaces: Jost and Atkinson Hyperlegible, SIL Open Font License. The people in the pictures are drawn by code and show nobody in particular. [NOTICE](NOTICE) names the rest.
+
+Most of the questions come from the Oxford Hip Score, the Oxford Knee Score and EQ-5D. The first two belong to Oxford University Innovation, the third to EuroQol, and our licence does not cover them. We say in our own words what they ask.
 
 Made for the Open Agentic Web Challenge, December 2026 and January 2027.
