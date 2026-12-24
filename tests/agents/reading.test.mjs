@@ -17,7 +17,7 @@ const finder = (language = null) => Object.assign(new Words(catalogue), { langua
 
 test("the language is told from few words, and in doubt not at all", () => {
   for (const [text, code] of [
-    ["I want to kneel in my garden again", "en"], ["cant get my socks on", "en"],
+    ["I want to kneel in my garden again", "en"], ["cant get my socks on", "en"], ["Will I die?", "en"], ["Ich will die Treppe wieder hoch", "de"],
     ["Quiero volver a bajar las escaleras sin miedo", "es"], ["¿Qué quiere decir esto?", "es"],
     ["Ma mère n'arrive plus à mettre ses chaussettes", "fr"], ["Ich möchte wieder im Garten knien", "de"],
     ["Vorrei tornare a camminare senza dolore", "it"], ["Quero voltar a subir as escadas", "pt"],
