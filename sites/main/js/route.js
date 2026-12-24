@@ -100,7 +100,7 @@ function startsWithGoals(visit) {
   const { finder } = visit;
   const words = wishIn(visit);
   if (isCourtesy(words) || finder.isOnly("hello", words) || finder.isOnlyTheJoint(words)) return false;
-  if (asksForLeave(visit, words) || (visit.finder.isRequest(words) && tellingTopic(visit, words))) return false;
+  if (asksForLeave(visit, words) || (finder.isRequest(words) && tellingTopic(visit, words) && !finder.isAboutTheChoice(words))) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;
   if (tellsAGoal(visit, words) || fearsForAGoal(visit, words)) return true;
@@ -124,7 +124,7 @@ function tellingTopic(visit, words) {
 
 function isForThePage(visit, words) {
   const { finder, joint } = visit, asks = (kind) => finder.asks(kind, words);
-  if (finder.asksWhetherToOperate(words) || FOR_THE_PAGE.some(asks)) return true;
+  if (finder.asksWhetherToOperate(words) || finder.asksOnlyTheChoice(words) || FOR_THE_PAGE.some(asks)) return true;
   if (!hasACard(visit, words)) return finder.isAboutTheChoice(words) || [...ON_A_FIGURE, ...WITHOUT_A_CARD].some(asks);
   const isTrouble = [...TROUBLES, "groin", "lasting pain"].includes(finder.topicsIn(words)[0]); // "My knee clicks when I walk. Is that normal?"
   return !isTrouble && finder.match(words, joint || "knee").goals.length > 0 && ON_A_FIGURE.some(asks);

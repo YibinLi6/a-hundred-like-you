@@ -127,13 +127,16 @@ export const NEVER_ASKED = [
 
 // Whether to have it, and whether it is worth it, are not goals. The guide answers those.
 const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b(?! and\b| with (?!(?:it|this|that|surgery|(?:an?|the|my|her|his) (?:new )?(?:knee|hip|operation|op|surgery|replacement))\b))|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:necesito|tengo que|hace falta) (?:que me )?oper\w*|\bnecesito (?:la|esta|una) (?:operacion|protesis|(?:rodilla|cadera) nueva)\b|\bdemasiado (?:mayor|viej[oa]|joven|pronto|tarde)\b|\besper(?:ar|o) (?:otro|un|unos|mas)\b|\b(?:vale|merece) la pena\b|\bh(?:ago|acer|acerle) caso\b|\b(?:imprescindible|necesario|obligatorio) (?:que me )?oper\w*|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\bje dois (?:me faire oper|accepter l.?oper)\w*|\bme fasse oper\w*|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|[应應][该該]|(?:[该該]不[该該]|要不要|需不需要|需要|用不用|有必要|是不是[该該要]|一定要|必[须須]|非[要得])[做动動开開换換]|[做换換]不[做换換]|非[做换換]不可|(?:胖|超重|[岁歲][数數]大|年[纪紀]大).{0,6}(?:可以|能)[^ ]{0,2}[做动動换換开開]|[听聽](?:医生|醫生|大夫|他|她)的|岁.{0,6}(?:太早|太年[轻輕]|太晚|太老)|[现現]在[做换換].{0,8}(?:[还還]是|再[做换換])|[做换換][还還]是不|再等(?:[一几幾半些]|等)/;
+// "Would a new hip let me tie my shoes again?" But not "How many years will a new knee do?"
+const WILL_A_NEW_ONE_HELP = /(?<!\b(?:how|what|when|where|why|which|who)\b.{0,20})\b(?:will|would|could) (?:a |the |this |my |her |his )?(?:new (?:knee|hip|joint)|operation|surgery|replacement) (?:change|help|fix|make|give|let|do)\b/;
+const WITHOUT = "without the operation"; // the topic of the one card on it, also for "Is it worth it?"
 const NAMES_THE_OPERATION = /oper|surg|cirug|chirurg|replac|ameliyat|zabieg|\bop\b|\bnew (?:knee|hip|joint)|\b(?:have|get|do|having|getting|doing) it\b|\bgo (?:ahead|for it)\b|手[术術]|[换換]|[开開]刀/;
 
 // The same question in other languages: "¿Le ayudará una cadera nueva?" But "What will help after
 // the operation?" is one for the evidence desk.
-const WHAT = "(?<!\\b(?:que|qui|was|cosa|che|co|ce|ne) (?:\\w+ ){0,2})";
-const HELPS = "(?:ayudar(?:a|ia)|servir(?:a|ia)|cambiar(?:a|ia)|mejorar(?:a|ia)|solucionara|arreglara|\\w*aidera(?:it)?|changera(?:it)?|arrangera|hilft|helfen|\\w*aiuter(?:a|ebbe)|servirebbe|cambiera|risolvera|ajudar(?:a|ia)?|resolver(?:a|ia)?|mudara|pomoze|zmieni|ajuta|schimba|rezolva|yardim\\w*|yarar|degistirir|duzeltir)";
-const NEW_JOINT = "(?:cadera|rodilla|operacion|protesis|hanche|genou|operation|prothese|hufte|knie|anca|ginocchio|operazione|protesi|quadril|joelho|operacao|protese|biodro|kolano|operacja|endoproteza|sold\\w*|genunchi\\w*|operati\\w*|kalca\\w*|diz\\w*|ameliyat\\w*|protez\\w*)";
+const WHAT = "(?<!\\b(?:que|qui|quien|was|wer|cosa|che|chi|quem|co|kto|ce|cine|ne|kim) (?:\\w+ ){0,2})";
+const HELPS = "(?:ayudar(?:a|ia)|servir(?:a|ia)|cambiar(?:a|ia)|mejorar(?:a|ia)|solucionara|arreglara|va a (?:\\w+ )?(?:ayudar|cambiar|mejorar|solucionar|arreglar)\\w*|va (?:t )?(?:il |elle )?(?:\\w+ )?(?:changer|aider|arranger|ameliorer)|\\w*aidera(?:it)?|changera(?:it)?|arrangera|hilft|helfen|\\w*aiuter(?:a|ebbe)|servirebbe|cambiera|risolvera|ajudar(?:a|ia)?|resolver(?:a|ia)?|mudara|pomoze|zmieni|ajuta|schimba|rezolva|yardim\\w*|yarar|degistirir|duzeltir)";
+const NEW_JOINT = "(?:(?:l|un|dell|all)?(?:anca|operazione|operation)|cadera|rodilla|operacion|protesis|hanche|genou|prothese|hufte|knie|ginocchio|protesi|quadril|joelho|operacao|protese|biodro|kolano|operacja|endoproteza|sold\\w*|genunchi\\w*|operati\\w*|kalca\\w*|diz\\w*|ameliyat\\w*|protez\\w*)";
 const WILL_IT_HELP = new RegExp(`${WHAT}\\b${HELPS}\\b.{0,30}\\b${NEW_JOINT}\\b|\\b${NEW_JOINT}\\b.{0,30}${WHAT}\\b${HELPS}\\b|(?:[髋髖膝]|[关關][节節]|手[术術]).{0,10}(?:[帮幫]|改善|解[决決])`);
 
 // What people ask about the page itself: which AI answers and who pays for it, whose the page is, where its
@@ -152,7 +155,7 @@ const SHORT = 60; // characters; so short a message is a request even without a 
 // "I live alone" asks for nothing. "First days at home" does.
 const ABOUT_US = /\b(?:i|im|ive|id|me|my|we|our|us|he|she|his|her|hes|shes|mum|mom|dad|husband|wife)\b/;
 // In the other languages a verb often says who it is about: "duermo mal". So there it is only a request when it is
-// very short and has none of these, nor a goal: "pétanque avec une prothèse de genou".
+// very short and has none of these, nor a goal or a wish: "pétanque avec une prothèse de genou".
 const ABOUT_US_ELSEWHERE = /\b(?:me|mis?|no|yo|nos|estoy|tengo|vivo|duermo|ando|sigo|je|j|m|mon|ma|mes|ne|n|pas|ich|mir|mich|mein\w*|nicht|kein\w*|mi[ao]|ho|non|sono|meu|minha|nao|estou|tenho|moj\w*|mnie|nie|mam|jestem|imi|mea|nu|am|sunt|benim|bana|degil|\w+(?:yorum|iyor))\b|[我他她没沒不了疼痛]/;
 const VERY_SHORT = 7, VERY_SHORT_IN_SIGNS = 14; // words
 
@@ -280,10 +283,15 @@ export class Words {
     const inAll = (places) => [...new Set(byRank(places.flatMap((i) => topicsOf(sentences[i]))))];
     const asked = inAll(asking), told = inAll(others), question = asking.map((i) => sentences[i]).join(" ");
     if (asked.length) return { asked, told: told.filter((topic) => !asked.includes(topic)), question };
-    // "My knee is swollen. Should I have the operation?" is about the choice. "We booked a cottage. Should we cancel?" isn't.
-    const isOnTheChoice = (one) => NAMES_THE_OPERATION.test(fold(one).text) && this.asksWhetherToOperate(one);
-    const isOnWhatTheyTold = (one) => pointsBack(one, this.#codes) && !hasNoCard(one) && !isOnTheChoice(one);
+    const isOnWhatTheyTold = (one) => pointsBack(one, this.#codes) && !hasNoCard(one) && !this.#isOnTheChoice(one);
     return asking.every((i) => isOnWhatTheyTold(sentences[i])) ? { asked: told, told: [], question: text } : { asked: [], told: [], question };
+  }
+
+  // "My knee is swollen. Should I have the operation?" is about the choice, and so is "I can't get my socks on. Will a new
+  // hip change that?" But "We booked a cottage. Should we cancel?" isn't.
+  #isOnTheChoice(question) {
+    const { text } = fold(question);
+    return WILL_A_NEW_ONE_HELP.test(text) || WILL_IT_HELP.test(text) || (NAMES_THE_OPERATION.test(text) && this.asksWhetherToOperate(question));
   }
 
   // "My knee is stiff, how do I get into the car?" The part of a question that asks comes first, when it names a
@@ -324,7 +332,7 @@ export class Words {
     const { text } = fold(request);
     if (this.english) return ABOUT_US.test(text);
     const isVeryShort = HAN.test(text) ? text.length <= VERY_SHORT_IN_SIGNS : text.split(" ").length <= VERY_SHORT;
-    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || !topicsIn(request).length || (["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0) && !topicsIn(request).includes("crutches"));
+    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || isAsked("wish", request, this.#codes) || !topicsIn(request).length || (["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0) && !topicsIn(request).includes("crutches"));
   }
 
   /**
@@ -380,7 +388,7 @@ export class Words {
     // "What can I ask you?" is about the page, and not about the surgeon.
     const isSheet = (sentence) => isAsked("sheet", sentence, codes) && !["page", "next"].some((kind) => isAsked(kind, sentence, codes));
     // "How are they like me?" is about the figures, whatever else is in it.
-    const isOurs = (request) => isSheet(request) || this.asksWhetherToOperate(request) || this.asksAboutThePage(request) || this.asksADoctor(request) || ["privacy", "alike"].some((kind) => isAsked(kind, request, codes));
+    const isOurs = (request) => isSheet(request) || this.asksWhetherToOperate(request) || this.asksOnlyTheChoice(request) || this.asksAboutThePage(request) || this.asksADoctor(request) || ["privacy", "alike"].some((kind) => isAsked(kind, request, codes));
     const open = requestsIn(text).filter((request) => !isOurs(request));
     // "It hurts so much at night. What can I do?" Which desks have a card on it is in what they told.
     const able = this.asksOneThing(text) ? desksOn(this.topicsIn(text)) : [];
@@ -459,12 +467,26 @@ export class Words {
   /** Whether it is about having the operation or not. "What if I don't have it?" is one for the evidence desk. */
   isAboutTheChoice(text) {
     const folded = fold(text).text;
-    return (ABOUT_THE_CHOICE.test(folded) || WILL_IT_HELP.test(folded)) && !(WHAT_IF.test(folded) && topicsIn(text).includes("without the operation"));
+    return (ABOUT_THE_CHOICE.test(folded) || WILL_IT_HELP.test(folded)) && !(WHAT_IF.test(folded) && topicsIn(text).includes(WITHOUT));
   }
 
   /** True for "Should I have it done?", and not for "Should I do exercises before the operation?" */
   asksWhetherToOperate(text) {
     return this.isAboutTheChoice(text) && isOnlyTheChoice(text);
+  }
+
+  /**
+   * Whether all that a text asks is whether to have the operation, or whether that will help, whatever they tell before
+   * it: "I want to kneel again. Is a new knee worth it?" But not "Is physiotherapy worth it?"
+   */
+  asksOnlyTheChoice(text) {
+    const questions = sentencesIn(text).filter(isQuestion);
+    return questions.length > 0 && questions.every((one) => {
+      const { asked, question } = this.subjectsIn(one), isWorthIt = asked.includes(WITHOUT) && this.isAboutTheChoice(question);
+      // "Will a new hip let me tie my shoes again?" "Is it worth it if I want to kneel again?"
+      if (WILL_A_NEW_ONE_HELP.test(fold(question).text) || (isWorthIt && this.asks("wish", question))) return true;
+      return (this.#isOnTheChoice(question) || (isWorthIt && this.asksWhetherToOperate(question))) && asked.every((topic) => topic === WITHOUT);
+    });
   }
 
   // True for "I'm 71", "I live alone", "They say I need a new hip".
