@@ -22,7 +22,7 @@ in 30 to 50 when the processor is six times slower, as in a cheap phone.
 ## 1. Copy it
 
 You need this repository and Node 22. Run this in its main folder, with the path to your website instead of `my-site`.
-Your website gets a new folder, `guard/`:
+Your website gets a new folder, `guard/`, with nine files and the licence:
 
 ```sh
 node examples/guard/copy.mjs my-site

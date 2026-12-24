@@ -61,13 +61,14 @@ test("whoever hands over something else than the engine reads what is missing", 
   });
 });
 
-test("the README names the size that the guard adds to a page", async () => {
+test("the README names the size that the guard adds to a page, and the number of its files", async () => {
   await inWebsite(async (site, out) => {
     await copyGuard(site);
     const size = (files) => Math.round(files.reduce((sum, { text }) => sum + gzipSync(text).length, 0) / 1000), files = await textsIn(out);
     const [first, later] = [true, false].map((isFirst) => size(files.filter(({ name }) => (name === "page.js") === isFirst)));
     const readme = (await readFile(path.join(GUARD, "README.md"), "utf8")).replace(/\s+/g, " ");
     assert.ok(readme.includes(`Your page grows by ${first} KB, and it loads ${later} KB more with the first question (gzip).`), `${first} KB, then ${later} KB`);
+    assert.ok(readme.includes("with nine files and the licence") && files.length === 9, `${files.length} files`);
   });
 });
 
