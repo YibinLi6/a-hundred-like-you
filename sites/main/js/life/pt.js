@@ -1,6 +1,6 @@
 // What people tell about their life beside their goals, in Portuguese. ../life.js says what the lines are for.
 export default {
-  quiet: "cuido/cuida/cuidar/trato/tomo conta/da/do/das/dos … jardim/horta/casa/cão/gato/plantas/joelho/anca/quadril/netos/netas/neto/neta | andar/caminhar/passear … sozinha/sozinho",
+  quiet: "cuido/cuida/cuidar/trato/tomo conta/da/do/das/dos … jardim/horta/casa/cão/gato/plantas/joelho/anca/quadril/netos/netas/neto/neta | andar/caminhar/passear … sozinha/sozinho | não/nunca conduzo/dirijo muito/longe/sempre/todos | não/nunca conduzo/dirijo de/à noite | não me/nos arranjo/viro sem carro | não vivo sem carro",
   who: "filha/filhas/filho/filhos/marido/mulher/esposa/esposo/companheira/companheiro/irmã/irmão/mãe/neta/neto/vizinha/vizinho/amiga/amigo/família/alguém",
   month: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
   now: "agora/hoje/atualmente | neste momento | esta/nesta semana | próxima semana | semana que vem | este/neste mês | este/neste fim de semana | antes da operação/cirurgia | antes da minha operação/cirurgia",
@@ -13,6 +13,8 @@ export default {
   helped: "@who … ajudar/ajuda/ajudará/ajudarão/ficará/virá/cuidará | @who vai/vão/pode/podem … ajudar/ficar/vir/cuidar/tratar | @who … fica/vem comigo/cá/lá/ajudar",
   upstairs: "quarto/cama/banho/banheiro … andar/cima/escadas | andar de cima | primeiro/segundo/terceiro/quarto/quinto/sexto/último andar/piso | sem elevador | não há/tem/tenho/temos elevador | elevador … avariado/quebrado | escadas em/na/da/lá casa/de | casa … com/tem escadas",
   drives: "tenho/tem/preciso/precisa de/que conduzir/dirigir | preciso/precisa dirigir/conduzir | voltar a conduzir/dirigir | conduzo/conduz/dirijo/dirige | trabalho/trabalhar de carro | preciso/precisa/uso do/de/o meu/carro | preciso/precisa do/de/o carro | sem … carro | carro todos os dias",
+  noDriver: `não/nunca/jamais conduzo/conduz/conduzimos/dirijo/dirige/dirigimos | nunca conduzi/dirigi | não sei/sabe conduzir/dirigir | nunca aprendi/aprendeu a conduzir/dirigir | deixei/deixou/parei/parou de conduzir/dirigir | não tenho/tem/temos carro/carta/carteira/habilitação
+    não tenho/tem/temos mais/o/a/nenhum/já carro/carta/carteira | nunca tive/tirei carro/carta/carteira | nunca tive/tirei o/a carro/carta/carteira | vendi/vendemos/vendeu … carro | não preciso/precisa/uso/usa carro/conduzir/dirigir | não preciso/precisa/uso/usa de/do/o/um/dum carro/conduzir/dirigir | vivo/vivemos/arranjo/viro … sem carro`,
   works: `meu/minha/seu/sua/o/a chefe/patrão/patroa/turno/turnos/emprego/empresa | meu/novo trabalho | trabalho em/no/na/num/numa/como/ainda/por/de/muitas | ainda trabalho/trabalha | de pé o/todo dia/o | todo o dia de/em pé | de baixa | baixa médica | voltar ao/a trabalho/trabalhar | tenho … loja/negócio/café
     sou/é enfermeira/enfermeiro/professora/professor/empregada/empregado/cozinheira/cozinheiro/pedreiro/carteiro/cabeleireira/cabeleireiro/motorista/agricultora/agricultor/eletricista/canalizador/costureira/lojista`,
   worked: "reformada/reformado/aposentada/aposentado/reforma/era/trabalhava/trabalhei/ex",
