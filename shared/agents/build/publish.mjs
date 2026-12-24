@@ -40,13 +40,13 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
  * :param bridgeActions: the names of the reads it shares with every site
  * :param about: what each of these actions does and takes, for compileNetwork
  * :param bridgeModule: the module with those reads, from the bridge folder
- * :param peers: the origins its agents may contact
+ * :param peers: the origins its agents may contact, and peerNote: who they are
  * :param relay: the address of our free AI allowance, if this site may use it
  * :param links: the site's links.json, if it has link slots
  */
 export async function publishAgents({
   out, up = "./", network, more = [], brand, aliases = [], pageActions, bridgeActions, about = {},
-  bridgeModule = "./bridge-actions.js", peers = [], relay = null, theme = "#F9C22E", links = null,
+  bridgeModule = "./bridge-actions.js", peers = [], peerNote = "This site calls no other site.", relay = null, theme = "#F9C22E", links = null,
 }) {
   const agentTools = [...pageActions, ...bridgeActions];
   const networks = [{ ...network, aliases }, ...more].map((one) => ({ aliases: [], ...one, ...compileNetwork({ ...one, agentTools, about }) }));
@@ -56,7 +56,7 @@ export async function publishAgents({
     networks: networks.map(({ name, frontMan, config: { metadata } }) => ({ name, front_man: frontMan, hocon: `./${name}.network.json`, description: metadata.description, tags: TAGS, sample_queries: metadata.sample_queries })),
     llm_router: { base_url: relay || BYOK_ROUTER, mock: false, byok_router: BYOK_ROUTER, ...(relay ? { publisher_funded: true } : {}) },
     allowed_peers: peers,
-    peer_policy: { mode: "closed", deny_origins: [], note: peers.length ? "Only the partner desks of A Hundred Like You." : "This site calls no other site." },
+    peer_policy: { mode: "closed", deny_origins: [], note: peerNote },
     agent_mcp: { protocol: "nsdeploy-agent-mcp/v1", network: name, front_man: frontMan, available: false, reason: "This is a static site. Other sites run this network in the visitor's browser." },
     theme: { primary: theme },
     linking: {

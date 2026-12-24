@@ -71,12 +71,17 @@ function startsWithGoals(visit) {
 }
 
 /** The tools that answer what the visitor asks for, as far as their words tell. */
-export function toolsWanted(visit) {
-  const words = latestWords(visit);
+export function toolsWanted(visit, words = latestWords(visit)) {
   const tools = visit.finder.asksFor(words).filter((what) => what in TOOL_FOR).map((what) => TOOL_FOR[what]);
   if (tools.includes("my_hospital_desk") || !["went", "worse"].some((kind) => visit.finder.asks(kind, words))) return tools;
   const meansThere = placeNamed(visit) !== null || (visit.hospital !== null && THERE.test(fold(words).text));
   return meansThere ? ["my_hospital_desk", ...tools] : tools;
+}
+
+/** The desk of ours that some words of the visitor ask for and that has not been asked yet: { tool, input }, or null. */
+export function deskAskedFor(visit, words, used) {
+  const tool = words && toolsWanted(visit, words).find((one) => PARTNERS.includes(one) && !used.has(one));
+  return tool ? { tool, input: { request: words } } : null;
 }
 
 // The hospital's figure for what the visitor asks about, when it is on the page already. Which

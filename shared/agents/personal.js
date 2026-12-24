@@ -15,7 +15,7 @@ const UNIT = /^(?:degrees?|days?|hours?|minutes?|mins?|seconds?|weeks?|metres?|m
 
 // Capitals that stand in the middle of a sentence and name nobody.
 const NO_NAMES = new Set(`i nhs nice gp gps a&e dvla tkr thr uk gb eu us usa ai ok okay tv er uti dvt mri ct nsaid nsaids bmi hrt pt ot tens cpm rice covid
-  england scotland wales britain english welsh scottish british christmas easter ramadan zimmer velcro xray x-ray
+  england scotland wales britain english welsh scottish british inglaterra angleterre inghilterra anglia anglii ingiltere christmas easter ramadan zimmer velcro xray x-ray
   monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december`.split(/\s+/));
 const OWN_I = /^i['’]/i; // "I'm"
 
@@ -40,6 +40,9 @@ function isTelling(token) {
   return !/^\d+$/.test(token) || Number(token) >= OLDEST_CHILD; // "LS1", "71", "07700900123"
 }
 
+// "England's", "İngiltere'de".
+const bare = (word) => word.toLowerCase().replace(/['’]\p{L}+$/u, "").replace("\u0307", "");
+
 const isMonth = (word) => NO_NAMES.has(word.toLowerCase()) && /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(word);
 
 /**
@@ -57,5 +60,5 @@ export function isPersonal(text, language = "en") {
     if (isCapital || (SHORT_TITLE.test(whole) && !NO_SURNAME.has(name.toLowerCase()))) return true;
   }
   if (language === "de" || isShouting(text)) return false;
-  return words.some(({ word, starts }) => !starts && /^\p{Lu}/u.test(word) && !OWN_I.test(word) && !NO_NAMES.has(word.toLowerCase().replace(/['’]s$/, "")));
+  return words.some(({ word, starts }) => !starts && /^\p{Lu}/u.test(word) && !OWN_I.test(word) && !NO_NAMES.has(bare(word)));
 }
