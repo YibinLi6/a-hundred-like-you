@@ -52,11 +52,12 @@ export function heard(page) {
     const question = visit.questions.get(goal.question);
     const words = goal.quote ? el("q", {}, goal.quote) : t(question.name);
     if (goal.state === "dropped") {
-      return el("li", { class: "band out", dataset: { goal: goal.id } },
-        el("p", { class: "t-lead" }, t`Left out: ${words}`),
-        el("button", { class: "words", type: "button", onClick: () => visit.keep(goal.id) }, t`Put it back`));
+      const out = el("p", { class: "t-lead", id: `out-${goal.id}` }, t`Left out: ${words}`);
+      return el("li", { class: "band out", dataset: { goal: goal.id } }, out,
+        el("button", { class: "words", type: "button", "aria-describedby": out.id, onClick: () => visit.keep(goal.id) }, t`Put it back`));
     }
-    const choice = el("div", { class: "keep" },
+    // The buttons are the same for every goal. Whoever hears them one by one is told whose they are.
+    const choice = el("div", { class: "keep", role: "group", "aria-label": goal.quote ? t`“${goal.quote}”` : words },
       el("button", { class: "btn small", type: "button", "aria-pressed": "true", onClick: () => visit.keep(goal.id) }, t`Keep`),
       el("button", { class: "btn small line", type: "button", "aria-pressed": "false", onClick: () => visit.drop(goal.id) }, t`Not this`));
     if (!question) return unasked(goal, words, choice);
@@ -89,7 +90,6 @@ export function heard(page) {
     visit.setJoint(joint);
     const { agents, guide } = page.voice;
     if (!agents.busy) guide.hush(); // it asked the same, or said something before that
-    title.focus();
   }
 
   function askJoint() {
@@ -107,6 +107,24 @@ export function heard(page) {
     if (questions.length === 0) return t`Make a page for my appointment`;
     if (size === 0) return t`Next: how it went`;
     return size === 1 ? t`Next: 1 short question` : t`Next: ${size} short questions`;
+  }
+
+  let tapped = null; // the button that is being tapped. In Safari it does not get the focus
+  section.addEventListener("click", ({ target }) => { tapped = target.closest("button"); }, true);
+  section.addEventListener("click", () => { tapped = null; });
+
+  /**
+   * Whoever is at a button finds it again when everything is written anew, or the one that has taken its
+   * place. Once they have said which joint it is, the title has something new to say.
+   */
+  function holdingFocus(write) {
+    const at = tapped ?? document.activeElement, goal = at.closest(".band")?.dataset.goal;
+    const part = at.closest(".switch") ? null : goal ? `[data-goal="${CSS.escape(goal)}"]` : ".foot";
+    write();
+    if (at.isConnected) return;
+    const place = part && section.querySelector(part), buttons = [...place?.querySelectorAll("button") ?? []];
+    const same = buttons.find(({ textContent }) => textContent === at.textContent);
+    (same ?? place?.querySelector(".keep button, :scope > button") ?? title).focus({ preventScroll: true });
   }
 
   function draw() {
@@ -129,7 +147,7 @@ export function heard(page) {
     show() {
       page.stage.arrive();
       page.stage.stand(stand);
-      watching ??= visit.on("change", ({ what }) => { if (["goals", "joint", "cards"].includes(what)) draw(); });
+      watching ??= visit.on("change", ({ what }) => { if (["goals", "joint", "cards"].includes(what)) holdingFocus(draw); });
       addEventListener("scroll", look, { passive: true });
       draw();
     },
