@@ -4,7 +4,7 @@
 import { load, read } from "../../agents/helpers/source.mjs";
 import { openPage } from "../../agents/helpers/web.mjs";
 
-const { fold } = await load("shared/agents/quotes.js");
+const { contentWords, fold } = await load("shared/agents/quotes.js");
 const { askedFor } = await load("sites/main/js/page/whose.js");
 const { learnLife, lifeIn } = await load("sites/main/js/life.js");
 
@@ -42,11 +42,12 @@ export async function hearing(text) {
   };
 }
 
-// Whether two stretches of a message name the same thing: one is in the other, or they share three words in a row.
+// Whether two stretches of a message name the same thing: one is in the other, or they share a word that says what
+// it is about, or three words in a row.
 const overlap = (one, other) => {
-  const [a, b] = [one, other].map((words) => ` ${fold(words).text} `);
-  const words = a.trim().split(" ");
-  return a.includes(b) || b.includes(a) || words.some((_, i) => i + 3 <= words.length && b.includes(` ${words.slice(i, i + 3).join(" ")} `));
+  const [a, b] = [one, other].map((words) => ` ${fold(words).text} `), words = a.trim().split(" "), theirs = contentWords(other);
+  if (a.includes(b) || b.includes(a) || words.some((_, i) => i + 3 <= words.length && b.includes(` ${words.slice(i, i + 3).join(" ")} `))) return true;
+  return contentWords(one).some((word) => !/^(?:knees?|hips?)$/.test(word) && theirs.includes(word));
 };
 
 /**
@@ -72,17 +73,18 @@ export function compare(said, heard) {
     for (const one of closest) fair.add(one);
     add(isNamed(words) || isNear(closest), words, `"${words}"`);
   }
-  const theirWords = [...Object.values(said.goals), ...said.wishes.map(({ words }) => words)];
-  const isFair = ({ quote, closest: [nearest] }) => fair.has(nearest) || theirWords.some((words) => overlap(quote, words));
+  // What nobody was asked about has to be in the readers' words, or lead to a question that a reader named.
+  const theirWords = [...Object.values(said.goals), ...said.wishes.map(({ words }) => words)], named = [...Object.keys(said.goals), ...said.maybe];
+  const isFair = ({ quote, closest: [nearest] }) => named.includes(nearest) || theirWords.some((words) => overlap(quote, words));
   const invented = [
     ...heard.goals.filter(({ topic }) => !fair.has(topic)).map(({ topic, quote }) => `${topic} in "${quote}"`),
     ...heard.unasked.filter((one) => !isFair(one)).map(({ quote }) => `"${quote}"`),
   ];
-  const named = { knee: "knee", hip: "hip" }[said.joint] ?? null;
+  const theirs = { knee: "knee", hip: "hip" }[said.joint] ?? null;
   const isOther = !["self", "unclear", "several"].includes(said.about);
   return {
     ...found, invented,
-    joint: { wrong: heard.joint !== null && said.joint !== "both" && heard.joint !== named, missed: heard.joint === null && named !== null },
+    joint: { wrong: heard.joint !== null && said.joint !== "both" && heard.joint !== theirs, missed: heard.joint === null && theirs !== null },
     person: { wrong: heard.whose !== null && !(PERSON[said.about] ?? []).includes(heard.whose), missed: heard.whose === null && isOther },
     life: {
       right: said.life.filter((kind) => heard.life.includes(kind)),
