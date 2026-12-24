@@ -214,10 +214,36 @@ test("with letters twice as large nobody has to push a phone's page sideways", {
   assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0);
 });
 
-test("with the wide spacing that some readers need the people who are cut out can still be seen", { skip }, async (t) => {
+/** The least room between two of the five pictures side by side, and between the words below them, in pixels. */
+const betweenPictures = (page) => page.locator(".sizes li").evaluateAll((all) => {
+  const words = document.createRange();
+  const least = (boxes) => Math.min(...boxes.slice(1).map(({ left }, i) => left - boxes[i].right));
+  return { pictures: least(all.map((one) => one.querySelector(".photo").getBoundingClientRect())), words: least(all.map((one) => {
+    words.selectNodeContents(one.querySelector(".blanks").lastChild);
+    const { right } = words.getBoundingClientRect();
+    words.selectNodeContents(one.querySelector(".blanks b"));
+    return { left: words.getBoundingClientRect().left, right };
+  })) };
+});
+
+test("on every laptop the five pictures of those who are cut out, and the words below them, stand clear of each other", { skip }, async (t) => {
+  const page = await open(t);
+  for (const [width, height] of [[1024, 768], [1185, 800], [1280, 800], [1344, 900], [1346, 1200], [1366, 768], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    const { pictures, words } = await betweenPictures(page);
+    assert.ok(pictures > 11 && words > 11, `at ${width} by ${height}: ${pictures} and ${words} pixels`);
+  }
+});
+
+test("with the wide spacing that some readers need the people who are cut out can still be seen, no words run into each other, and no button sticks out", { skip }, async (t) => {
   const page = await open(t, { bypassCSP: true, width: 1280, height: 800 });
   await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }" }); // as WCAG 1.4.12 has it
-  assert.ok(await page.locator(".photo").first().evaluate((one) => one.offsetHeight) > 90);
+  for (const [width, height] of [[1280, 800], [1024, 768], [720, 900]]) {
+    await page.setViewportSize({ width, height });
+    assert.ok(await page.locator(".photo").first().evaluate((one) => one.offsetHeight) > 90, `at ${width} by ${height}`);
+    assert.ok((await betweenPictures(page)).words > 0, `at ${width} by ${height}`);
+    assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0, `at ${width} by ${height}`);
+  }
 });
 
 test("whoever goes from link to link hears where each one leads", { skip }, async (t) => {
