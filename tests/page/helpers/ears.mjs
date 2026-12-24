@@ -42,10 +42,12 @@ export const atFocus = (page) => page.evaluate(async () => {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))); // nobody sees what the page puts right before then
   const one = document.activeElement, bar = document.getElementById("guide");
   if (one === document.body) return null;
-  const { outlineStyle, outlineWidth } = getComputedStyle(one), box = one.getBoundingClientRect(), lines = [];
+  const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(one), box = one.getBoundingClientRect(), lines = [];
+  const reach = parseFloat(outlineOffset) + parseFloat(outlineWidth);
+  const isAround = box.left - reach < 0 && box.top - reach < 0 && box.right + reach > innerWidth && box.bottom + reach > innerHeight;
   const texts = document.createTreeWalker(one, NodeFilter.SHOW_TEXT), range = new Range();
   while (texts.nextNode()) {
-    if (texts.currentNode.parentElement.closest(".ears")) continue; // nobody sees these
+    if (texts.currentNode.parentElement.closest(".ears") || one.matches("dialog")) continue; // nobody sees these, or not all at once
     range.selectNodeContents(texts.currentNode);
     lines.push(...range.getClientRects());
   }
@@ -57,7 +59,7 @@ export const atFocus = (page) => page.evaluate(async () => {
   return {
     name: one.computedName.replace(/\s+/g, " ").trim(),
     faults: [
-      (outlineStyle === "none" || parseFloat(outlineWidth) < 3) && "has no ring",
+      (outlineStyle === "none" || parseFloat(outlineWidth) < 3 || isAround) && "has no ring in sight",
       !(lines.length > 0 ? lines : [box]).every(isSeen) && "is covered or out of sight",
       isUnder && "is under the guide's bar",
     ].filter(Boolean),

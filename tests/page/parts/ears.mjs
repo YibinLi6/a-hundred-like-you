@@ -27,6 +27,23 @@ const SCENES = {
   "the sheet": { place: { scene: "sheet" }, elsewhere: ".side" }, // its buttons are in the first window, and come when it has been read
 };
 
+/** Goes with the keys to every control there is, forwards and backwards. Each of them has to be in sight, with a ring around it. */
+async function stopEverywhere(page, where) {
+  await page.waitForFunction(() => !document.querySelector("dialog[open]")?.getAnimations().length); // it slides in
+  for (const [width, height] of [[390, 844], [1440, 900], [1280, 600]]) {
+    await page.setViewportSize({ width, height });
+    for (const key of ["Tab", "Shift+Tab"]) {
+      const stops = [], what = `${where}, ${key} at ${width} by ${height}`;
+      do {
+        await page.keyboard.press(key);
+        stops.push(await atFocus(page));
+      } while ((stops.at(-1) || stops.length < 3) && stops.length < 200);
+      assert.equal(stops.at(-1), null, `${what}: it never comes to the end`);
+      assert.deepEqual(stops.filter((stop) => stop?.faults.length), [], what);
+    }
+  }
+}
+
 export function ears(world) {
   for (const [name, { place, elsewhere = "body body" }] of Object.entries(SCENES)) {
     test(`${name} makes sense line by line, and every control in it shows that it has the focus`, async (t) => {
@@ -37,18 +54,40 @@ export function ears(world) {
       if (name === "an answer") await answered(page);
       await page.waitForLoadState("networkidle");
       assert.deepEqual(await faultsByEar(page, elsewhere), []);
-      for (const [width, height] of [[390, 844], [1440, 900], [1280, 600]]) {
-        await page.setViewportSize({ width, height });
-        for (const key of ["Tab", "Shift+Tab"]) {
-          const stops = [];
-          do {
-            await page.keyboard.press(key);
-            stops.push(await atFocus(page));
-          } while ((stops.at(-1) || stops.length < 3) && stops.length < 200);
-          assert.equal(stops.at(-1), null, `${key} at ${width} by ${height} never comes to the end`);
-          assert.deepEqual(stops.filter((stop) => stop?.faults.length), [], `${key} at ${width} by ${height}`);
-        }
-      }
+      await stopEverywhere(page, name);
+    });
+  }
+
+  test("every control in a panel shows that it has the focus, and whoever closes it is back where they were", async (t) => {
+    const words = "Has anybody found out how to kneel again?", request = "What helps people kneel again after a new knee?";
+    world.sites.model.when(words, ({ tools, last }) => (last.role === "user" && tools.includes("evidence") ? { tool: "evidence", input: { request } } : null));
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS), place: SCENES["an answer"].place });
+    await answered(page);
+    const panel = async (name, from) => {
+      await page.locator(`dialog.${name}[open]`).waitFor();
+      await stopEverywhere(page, name);
+      await page.keyboard.press("Escape");
+      await page.locator(`dialog.${name}`).waitFor({ state: "hidden" });
+      assert.equal(await page.evaluate((from) => document.activeElement === document.querySelector(from), from), true, `after ${name}`);
+    };
+    for (const [name, button] of [["setup", "#ai"], ["asked", "#asked"]]) {
+      await page.locator(button).focus();
+      await page.keyboard.press("Enter");
+      await panel(name, button);
+    }
+    await page.locator("#guide-box").focus();
+    await page.keyboard.type(words);
+    await page.keyboard.press("Enter");
+    await panel("request", "#guide-box");
+  });
+
+  for (const words of ["My knee is bad and I have chest pain right now", "I can't go on like this and I want to die"]) {
+    test(`the numbers to call can be reached with the keys: ${words}`, async (t) => {
+      const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith([], { off: true }) });
+      await page.locator("#say").fill(words);
+      await page.keyboard.press("Enter");
+      await page.locator("dialog.urgent[open]").waitFor();
+      await stopEverywhere(page, "the notice");
     });
   }
 
