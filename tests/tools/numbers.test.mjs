@@ -103,6 +103,7 @@ test("facts.json is what the records say today", { skip: NEEDS_DATA }, async () 
     "example-next": "30 of 100", "example-last": "58 of 100", "example-easier": "42 of 100", "example-under-60": "10 of 100", "example-60-to-79": "12 of 100", "example-80-or-over": "15 of 100",
     "range-held": "96 of 100", "knee-kneel-range-held": "71 of 100", "knee-kneel-year-1": "31 of 100", "knee-kneel-year-2": "30 of 100", "knee-kneel-year-3": "28 of 100",
     "knee-pain-range-held": "73 of 100", "knee-pain-year-1": "61 of 100", "knee-pain-year-2": "59 of 100", "knee-pain-year-3": "58 of 100", "hip-pain-before": "fewer than 1 of 100",
+    "knee-kneel-if-worse": "25 of 100", "knee-pain-if-worse": "53 of 100", "hip-shop-if-worse": "64 of 100", "points-if-worse": "about 6",
     "knee-kneel-next": "41 of 100", "knee-kneel-last": "29 of 100", "knee-pain-next": "21 of 100", "knee-pain-last": "20 of 100", "hip-pain-next": "12 of 100", "hip-pain-last": "15 of 100", "knee-wash-last": "fewer than 1 of 100",
     "aged-under-60-knee": "9 of 100", "aged-60-to-79-knee": "81 of 100", "aged-80-or-over-knee": "10 of 100", "aged-under-60-hip": "12 of 100", "aged-60-to-79-hip": "75 of 100", "aged-80-or-over-hip": "13 of 100",
   };

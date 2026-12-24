@@ -294,7 +294,8 @@ def held_up(results):
         {"checked": "Does the range we state hold in the year after?",
          "found": f"Nearly always. In {LAST} it held for {ranges['held']['tried']} of 100 people. One for chance alone held for "
                   f"only {for_chance['tried']}, because figures also move a little from year to year. So ours is "
-                  f"{ranges['points_wider']:g} points wider on each side, which we chose on {TESTED_ON}. It held least often for "
+                  f"{ranges['points_wider']:g} points wider on each side, which we chose on {TESTED_ON}. By then we had all seen "
+                  f"{LAST}, so nobody can call this a test on a year that was unknown. It held least often for "
                   + listed(label(q, f"{found['held']} of 100") for q, found in fell.items())
                   + ". These figures went down each year, and the page says so there."},
         {"checked": "Are people at one hospital so alike that the range is too narrow?",

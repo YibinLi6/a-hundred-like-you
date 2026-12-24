@@ -12,6 +12,7 @@ import { howMany, listed, shown } from "../lib/text.js";
 import { slipsIn } from "../lib/slips.js";
 import { textOf } from "../lib/text-file.js";
 import { missingYes, unknownAnswers } from "../lib/unknown.js";
+import { aboutTogether, visitsIn } from "../lib/visits.js";
 import { inTheirWords } from "../lib/words.js";
 import { readBytes } from "./files.mjs";
 
@@ -19,11 +20,12 @@ import { readBytes } from "./files.mjs";
  * Reads the files that were given with --answers.
  *
  * :param words: the desk's own words, as lib/words.js reads them, or null if it uses the catalogue's
+ * :param acceptsOdd: go on if several rows look like one patient and nobody has said so
  * :return: a sheet for each file, with the rows to count. `read` is how many rows the file has, and
  *   `asked` which of them the catalogue wants. Whatever may be a slip is in `leftOut`, as lib/tally.js
  *   finds it, in `unknown` and `noYes`, as lib/unknown.js does, and in `odd`, as lib/odd.js does
  */
-export async function readAnswers(answers, catalogue, code, words) {
+export async function readAnswers(answers, catalogue, code, words, { acceptsOdd = false } = {}) {
   const joints = [...new Set(catalogue.questions.map(({ joint }) => joint).filter(Boolean))];
   const sheets = await Promise.all(answers.map(async (answer) => {
     const joint = joints.find((name) => answer.startsWith(`${name}=`));
@@ -32,6 +34,7 @@ export async function readAnswers(answers, catalogue, code, words) {
     }
     const file = joint ? answer.slice(joint.length + 1) : answer, { text, isWindows } = await readTextOf(file);
     const whole = { name: path.basename(file), file, text, isWindows, joint, ...parseCsv(text) };
+    if (!words?.visits && !acceptsOdd) refuseVisits(whole);
     const sheet = rowsToCount(catalogue, words ? inTheirWords(whole, words) : whole, code);
     const questions = catalogue.questions.filter((question) => question.joint === joint && !leavesOut(question, code));
     return {
@@ -58,6 +61,24 @@ async function readTextOf(file) {
   } catch (error) {
     throw error instanceof PlainError ? new PlainError(`${file}: ${error.message}`) : error;
   }
+}
+
+/** Stops if a file has a row for each survey. Every patient would count twice, and nothing would look wrong. */
+function refuseVisits(sheet) {
+  const found = visitsIn(sheet);
+  if (!found) return;
+  const { patient, column, before, after, times, patients, several } = found;
+  throw new PlainError(`Nothing is published. ${sheet.name} seems to have a row for each survey and not for each patient:
+${several} of ${patients} entries in "${patient}" are there more than once, and "${column}" tells them apart. It says
+${listed(times.map(({ text, rows }) => `${shown(text)} (${rows})`))}. The kit takes each row for a person.
+
+If the rows of a patient belong together, say so in the file with your own words, and give it with --words:
+
+  "visits": ${JSON.stringify({ patient, column, before, after }).replaceAll('":"', '": "').replaceAll('","', '", "').replace(/^{/, "{ ").replace(/}$/, " }")}
+
+The kit then makes one row out of them. A column with answers, such as "Stairs", is then there as
+"Stairs, before" and "Stairs, after". README.md has an example, and the kit page can write this file for
+you. If each row is a person of its own, run this again with --accept-odd`);
 }
 
 /** Stops if so many answers are unknown that the figures would not say any more what people said. */
@@ -101,25 +122,30 @@ function byFile(sheets, problemsOf) {
 /** Texts below each other, each line of them so many spaces from the left. */
 const indented = (texts, spaces) => texts.join("\n").replace(/^/gm, " ".repeat(spaces));
 
-function aboutOwnWords({ columns, answers }) {
+/** What the file with a desk's own words did to one of its files. */
+function aboutOwnWords({ columns, answers }, together, made) {
   const some = [[columns, "column"], [answers, "answer"]].filter(([count]) => count > 0).map(([count, what]) => howMany(count, what));
-  if (some.length === 0) return "The file with your own words changes nothing here.";
-  return `${some.join(" and ")} ${columns + answers === 1 ? "goes" : "go"} by your own words.`;
+  const sentences = [
+    ...(together ? aboutTogether(together) : []),
+    ...Object.entries(made).map(([name, { born, on }]) => `${shown(name)} is made from ${shown(born)} and ${shown(on)}.`),
+    ...(some.length > 0 ? [`${some.join(" and ")} ${columns + answers === 1 ? "goes" : "go"} by your own words.`] : []),
+  ];
+  return sentences.length > 0 ? sentences : ["The file with your own words changes nothing here."];
 }
 
 /** What was read: a line for each file, and below it what is good to know about it. */
-export const aboutFiles = (sheets) => sheets.map(({ name, read, rows, asked, leftOut, separator, isWindows, sums, renamed, unknown, noYes, odd }) => {
+export const aboutFiles = (sheets) => sheets.map(({ name, read, rows, asked, leftOut, separator, isWindows, sums, together, made, renamed, unknown, noYes, odd }) => {
   const remarks = [
     ...(isWindows ? ["It is not saved as UTF-8, so its letters are read as Windows letters. Look at words with é or ö."] : []),
     ...(separator === "commas" ? [] : [`Its values are separated by ${separator}.`]),
     ...sums.map(({ row, word }) => `Row ${row} begins with ${shown(word)} and has only numbers behind it. It holds sums and is no person, so it is left out.`),
-    ...(renamed ? [aboutOwnWords(renamed)] : []),
+    ...(renamed ? aboutOwnWords(renamed, together, made) : []),
     ...(leftOut.length === 0 ? [] : [aboutLeftOut(asked, leftOut)]),
     ...unknown.map((entry) => `${aboutUnknown(entry)} ${entry.unknown === 1 ? "It counts" : "They count"} as no answer.`),
     ...noYes.map(aboutNoYes),
     ...odd.map(aboutOdd),
   ];
-  return [`  ${name}: ${howMany(read, "row")}, ${rows.length} of them to be counted`, ...(remarks.length > 0 ? [indented(remarks, 4)] : [])].join("\n");
+  return [`  ${name}: ${howMany(read, "row")}${together ? ` of ${howMany(together.patients, "patient")}` : ""}, ${rows.length} of them to be counted`, ...(remarks.length > 0 ? [indented(remarks, 4)] : [])].join("\n");
 }).join("\n");
 
 const aboutLeftOut = ({ column, keep }, leftOut) => (

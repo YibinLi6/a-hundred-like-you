@@ -150,8 +150,9 @@ could, it would be 79. That is arithmetic. This is what the files say:
 - **There is a hint that the others did a little worse.** People who sent the second form back but left out how they rate the
   result did 7.0 (knee) and 7.4 points (hip) worse than people who started out alike. Those who had help with the form did 9.0
   and 9.3 worse.
-- **What it could mean:** if the people we don't see did 10 points worse than the ones we see, the figure for everyone would be
-  about 8 points lower than ours.
+- **What it could mean:** if everybody we don't see had done as much worse as those who had help, everyone's figure for a
+  typical goal would be about 6 points lower. For kneeling it would be 25 of 100, and not 30. That is a supposition and not a
+  limit. `who_answers.json` has it for each goal.
 - **What others found:** In 2009/10, people under 55, people who were not white, people from the poorest areas and people who
   needed help with the first form sent the second one back less often. ([Hutchings and others, Health and Quality of Life
   Outcomes, 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3344679/)) In 19 Dutch hospitals, people who did not answer had had
@@ -310,9 +311,10 @@ How each thing was done:
 - **The range on the page** is the 95% Wilson interval, 1.5 points wider on each side and rounded outwards. It covers chance and
   the small changes from one year to the next. It does not cover who answered. Does the range we state hold in the year after?
   Nearly always. In 2024/25 it held for 96 of 100 people. One for chance alone held for only 79, because figures also move a
-  little from year to year. So ours is 1.5 points wider on each side, which we chose on 2023/24. It held least often for "Kneel
-  down and get up again" (knee, 71 of 100) and "Have little or no pain in the knee" (knee, 73 of 100). These figures went down
-  each year, and the page says so there.
+  little from year to year. So ours is 1.5 points wider on each side, which we chose on 2023/24. By then we had all seen
+  2024/25, so nobody can call this a test on a year that was unknown. It held least often for "Kneel down and get up again"
+  (knee, 71 of 100) and "Have little or no pain in the knee" (knee, 73 of 100). These figures went down each year, and the page
+  says so there.
 - **The files**: the twelve answers add up to the published score on every form where all were given. 45 first operations are in
   the files of two years and count twice. Age and sex are hidden for 12 of 100 knees and 15 of 100 hips, where someone could be
   recognised.

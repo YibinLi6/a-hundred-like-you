@@ -71,11 +71,20 @@ function remember(off) {
 
 // What the desk says about cards: what stands on them, and nothing else. With the words of the visitor
 // it is the sentences that answer them. Without, or when no card is about it, it is their titles.
-function sayCards(cards, { fits, words, typed }) {
-  const lines = fits && words ? answersFrom(cards, words, typed) : cards.slice(0, IN_REPORT).map(({ ref, title }) => ({ ref, text: title }));
+function sayCards(cards, { fits, words, typed, most = IN_REPORT }) {
+  const lines = fits && words ? answersFrom(cards, words, typed) : cards.slice(0, most).map(({ ref, title }) => ({ ref, text: title }));
   const said = lines.map(({ ref, text }) => withReference(text, ref)).join(" ");
   return fits ? said : `${NO_CARD} The closest: ${said}`;
 }
+
+// A letter from our main page can have more than one question. Each of them names the joint, so it can be read alone, and
+// brings cards of its own: the best one for each, and then the next best. Everything else is searched for as a whole.
+function questionsIn(request, words) {
+  const questions = sentencesOf(request).filter((sentence) => sentence.endsWith("?") && words.jointIn(sentence));
+  return questions.length > 1 ? questions : [request];
+}
+const OF_EACH = 2; // cards
+const inTurn = (lists) => [...new Set([...Array(OF_EACH).keys()].flatMap((i) => lists.flatMap((list) => list[i] ?? [])))];
 
 /**
  * The search as an action for agents. For other sites it ends with a report, so that on our own
@@ -113,7 +122,8 @@ export function searchAction({ name, description, about: field, facts, found = (
       const request = `${typed()} ${about}`.trim();
       await words.learn(request);
       const wanted = { joint: words.jointIn(request) ?? (joint === "not said" ? undefined : joint), about: request };
-      const fitting = findCards(cards, words, wanted);
+      const questions = questionsIn(request, words), isLetter = questions.length > 1;
+      const fitting = isLetter ? inTurn(questions.map((about) => findCards(cards, words, { ...wanted, about }).slice(0, OF_EACH))) : findCards(cards, words, wanted);
       const fits = fitting.length > 0;
       const picked = fits ? fitting : closestCards(cards, words, wanted);
       found(picked, fits, { words, request });
@@ -121,7 +131,7 @@ export function searchAction({ name, description, about: field, facts, found = (
       const link = ({ ref }) => (share ? { link: new URL(`../#${ref}`, import.meta.url).href } : {});
       if (!picked.length) return { ...report(NO_CARD), cards: [], next: `${NO_CARD} Say so.` };
       return {
-        ...report(sayCards(picked, { fits })),
+        ...report(sayCards(picked, { fits, ...(isLetter && { most: OF_EACH * questions.length }) })),
         cards: picked.map((card) => ({ reference: `[${card.ref}]`, title: card.title, ...facts(card), ...link(card) })),
         next: `${fits ? "Choose one to three." : `${NO_CARD} Say so, then name what comes closest.`} Answer with their references in square brackets, one or two short sentences${share ? ", and the links" : ""}.`,
       };

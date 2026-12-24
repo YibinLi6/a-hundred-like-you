@@ -64,8 +64,6 @@ export async function start({ stage, arrive, base, hospital = null }) {
     hearing: "",
     /** The questions about the visitor, round by round. A new goal can bring another round. */
     rounds: saved?.rounds ?? [],
-    /** Cards the guide has asked a desk for. */
-    brought: saved?.brought ?? [],
     /** How many messages there were when a hospital was last chosen, or found to be the wrong one. */
     hospitalAt: saved?.hospitalAt ?? 0,
     /** Whether the visitor has said that it is about themselves, whatever their words sound like. */
@@ -222,7 +220,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
   function keep() {
     const { agents } = page.voice;
-    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe, fridge: page.fridge });
+    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, fridge: page.fridge });
   }
 
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
@@ -266,6 +264,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   addEventListener("pageshow", ({ persisted }) => { if (persisted && memory.isOld) location.reload(); });
   visit.on("change", keep);
   page.voice.agents.on("said", keep);
+  page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {});

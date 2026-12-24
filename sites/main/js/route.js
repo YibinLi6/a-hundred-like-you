@@ -278,7 +278,7 @@ function aboutTheFigure(visit, { words, named, say, asks }) {
   if (topic) return sayNeverAsked(visit, topic, say);
   const question = figureMeant(visit, words, named);
   if (!question) return alike ? say.whereFrom : null;
-  if (alike) return say.alike(question);
+  if (alike && !compare) return say.alike(question); // "What does everyone say, not only people like me?"
   if (behind) return say.behind(question);
   if (compare) return say.comparisonOf(question);
   if (!meaning && !isTheFigure) return null;

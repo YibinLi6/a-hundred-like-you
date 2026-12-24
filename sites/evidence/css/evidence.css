@@ -38,6 +38,7 @@ main:focus, #cards:focus { outline: none; }
 .advice figure { height: auto; }
 .card figcaption { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: baseline; padding-bottom: .75rem; }
 .card figcaption b { text-wrap: balance; }
+.card .whole { display: inline-block; } /* in one line, unless the letters are too large for that */
 .people canvas { height: 100%; } /* people.js makes it wider than its place, for knees and hands at both ends */
 .card .people { flex: 1; min-height: 0; }
 /* A large crowd and the line it stands on go over the whole window. */

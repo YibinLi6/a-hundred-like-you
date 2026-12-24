@@ -129,7 +129,9 @@ const firstToAsk = (figures) => (figures["hip-socks"] && !figures["knee-kneel"] 
 
 /** Shows a part of the page, marked as what the answer is about. A question unfolds. */
 function goTo(id) {
+  const writing = document.activeElement;
   unfold(id);
   location.hash = id;
+  writing.focus({ preventScroll: true }); // Chrome takes the focus away with every new address
   document.getElementById(id).scrollIntoView();
 }

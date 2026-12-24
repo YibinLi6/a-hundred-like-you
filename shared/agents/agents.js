@@ -3,7 +3,7 @@
 //
 //   const agents = new Agents({ base, actions, guardData });
 //   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "always" | "decline" | "another";
-//   agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn);
+//   agents.on("step" | "ask-partner" | "sent" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn);
 //   await agents.start();
 //   const turn = await agents.send(text, { onCaption(parts, { final }) {} });
 //   const turn = await agents.askSites([{ tool, host, request }], { onCaption }); // after a yes from the visitor
@@ -49,6 +49,7 @@ const TRANSLATION_LIMIT = 6_000; // then the English stays
 const TIME_TO_LOAD = 8_000; // for our own agents, when somebody writes before they are here
 const TIME_FOR_THE_SHARE = 3_000; // to hear how much of our free AI is left today
 const today = () => new Date().toISOString().slice(0, 10);
+const theirDay = () => new Date().toDateString(); // where the visitor is
 // Every request says which page it is for: our relay takes no other.
 const OUR_PAGE = "A Hundred Like You";
 const TRANSLATOR = `You translate single sentences of the page "${OUR_PAGE}" for its visitors.`;
@@ -131,7 +132,7 @@ export class Agents extends Emitter {
   #opening = null;
   #isStarted = false;
   #emptyOn = ""; // the day on which our free AI was used up. The next one begins at 00:00 UTC, as the relay counts them
-  #trusted = new Set(); // sites the visitor said yes to for the rest of the visit
+  #trusted = new Map(); // site > the day on which the visitor said yes to it for that day
   #history = [];
   #turn = null;
   #routes = new Map();
@@ -568,7 +569,8 @@ export class Agents extends Emitter {
   /** Puts a snapshot back. Call it before start(). */
   restore({ transcript = [], log = [], history = [] }) {
     this.transcript = [...transcript];
-    this.log = [...log];
+    // What had gone out stays in the list, also if the page was loaded again before anybody answered.
+    this.log = log.map((entry) => (entry.reply || entry.failed ? entry : { ...entry, failed: "The page was loaded again before an answer came." }));
     this.#nextEntry = 1 + Math.max(0, ...log.map((entry) => entry.id));
     this.#history = [...history];
     this.#language = transcript.filter(({ who }) => who === "visitor").reduce((known, { text }) => languageOf(text) ?? known, null);
@@ -886,6 +888,7 @@ export class Agents extends Emitter {
     const full = { id: this.#nextEntry, at: new Date().toISOString(), ...entry };
     this.#nextEntry += 1;
     this.log.push(full);
+    this.emit("sent", full);
     return full;
   }
 
@@ -907,7 +910,7 @@ export class Agents extends Emitter {
     const allowed = (this.#manifest?.allowed_peers || []).some((origin) => hostOf(origin) === peerOrigin);
     if (!allowed) return "decline";
     const site = this.#siteAt(peerOrigin, peerLabel);
-    const remembered = this.#trusted.has(peerOrigin) || Boolean(this.#turn?.agreed?.some(({ host, request }) => host === peerOrigin && request === requestText));
+    const remembered = this.trusted.includes(peerOrigin) || Boolean(this.#turn?.agreed?.some(({ host, request }) => host === peerOrigin && request === requestText));
     if (this.#turn) this.#turn.asked = true;
     this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered });
     const why = this.#turn?.told.at(-1)?.why;
@@ -921,7 +924,7 @@ export class Agents extends Emitter {
       else this.#tellNoReply(site, tell || `Nothing was sent to ${lower(shortOf(site))}.`);
       return "decline";
     }
-    if (decision === "always") this.#trusted.add(peerOrigin);
+    if (decision === "always") this.trust(peerOrigin);
     const entry = this.#write({ kind: "partner", to: peerOrigin, site: site.name, whose: site.kind, url: site.url, what: requestText, size: requestText.length });
     this.#turn?.sent.push(entry);
     // Never "always": the runtime would then stop asking here, and the log would have gaps.
@@ -935,14 +938,14 @@ export class Agents extends Emitter {
     if (site?.url) this.#turn?.links.set(shortOf(site), site.url);
   }
 
-  /** Sites the visitor allowed for the rest of the visit, by host. */
+  /** Sites the visitor allowed for today, by host. A page can stay open for days. */
   get trusted() {
-    return [...this.#trusted];
+    return [...this.#trusted].filter(([, day]) => day === theirDay()).map(([host]) => host);
   }
 
-  /** The visitor doesn't want to be asked again before something goes to that site. */
+  /** The visitor doesn't want to be asked again today before something goes to that site. */
   trust(host) {
-    this.#trusted.add(host);
+    this.#trusted.set(host, theirDay());
   }
 
   /** From now on the visitor is asked again before anything goes to that site. */
