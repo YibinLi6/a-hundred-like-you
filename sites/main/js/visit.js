@@ -62,7 +62,7 @@ export class Visit extends Emitter {
   #choices = new Map(); // question id > the group the visitor chose, kept over a new count
   #cards = new Map(); // ref > the card, or null while its desk has not sent it
   #figures = new Map(); // ref > what the chosen hospital's desk said
-  #everyones = new Map(); // question id > the count of everybody's answers, without the visitor's own
+  #everyones = new Map(); // question id > the count of everybody's answers, without the visitor's own. leftOut names the regions that are not in it
   #hospital = null;
   #paper = new Paper();
   #isStillAsked = () => true; // whether the list that an agent writes the sheet from is still about this joint
@@ -553,8 +553,9 @@ export class Visit extends Emitter {
    *            where, maybeTheForm? } as in sayChance of shared/count/say-chance.js. Its figure
    *            should not stand without this. Null when it could not be read, or when this hospital
    *            is not compared
-   *   england  the group of everyone in all regions: { people, share, ... }, for a hospital without a
-   *            figure. Null when no region can be reached
+   *   england  the group of everyone in all regions: { people, share, leftOut, ... }, for a hospital
+   *            without a figure. leftOut are the names of the regions that are not in it. Null when no
+   *            region can be reached
    * figure is null when too few people answered there.
    */
   get figures() {
@@ -588,17 +589,25 @@ export class Visit extends Emitter {
     return (await Promise.all(ids.map((id) => this.#everyone(id)))).every(Boolean);
   }
 
+  // What lacks a region has to do for now. The next time that region is asked again.
   async #everyone(questionId) {
-    if (this.#everyones.has(questionId)) return this.#everyones.get(questionId);
+    const known = this.#everyones.get(questionId) ?? null;
+    if (known && !known.leftOut.length) return known;
     try {
       await this.count.table(questionId);
-      const { everyone } = this.count.answer(questionId);
-      if (!everyone.people) return null;
-      this.#everyones.set(questionId, everyone);
-      return everyone;
+      const { everyone, regions } = this.count.answer(questionId);
+      if (!everyone.people) return known;
+      const all = { ...everyone, leftOut: regions.leftOut.map(({ name }) => name) };
+      this.#everyones.set(questionId, all);
+      return all;
     } catch {
-      return null; // the page says what it can without it
+      return known; // the page says what it can without it
     }
+  }
+
+  /** The names of the regions that are not in everybody's figures for some questions, as countEveryone counted them. */
+  leftOutOf(ids) {
+    return [...new Set(ids.flatMap((id) => this.#everyones.get(id)?.leftOut ?? []))];
   }
 
   /** Every card and figure the page can show, for the guard. */

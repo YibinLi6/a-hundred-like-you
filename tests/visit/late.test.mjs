@@ -6,6 +6,8 @@ import { test } from "node:test";
 import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { visitActions } = await load("sites/main/js/actions.js");
+const { knownAnswer } = await load("sites/main/js/route.js");
+const { sentencesIn, worriesOf } = await load("sites/main/js/sentences.js");
 
 /** Holds back what a method of `site` answers. Returns a function that lets it go. */
 function late(site, method) {
@@ -90,4 +92,27 @@ test("a sheet that an AI wrote for the other joint is not taken", async () => {
   assert.match(refused[0].why, /it is their hip/);
   assert.match(next, /Try once more\. Sources you can use: g1/);
   assert.equal((await tools.write_sheet({ ...written, questions: [{ source: "g1", ask: "Which kind of new hip makes stairs easier for me?" }] })).ok, true);
+});
+
+test("a region that is late when the guide tells a figure is named, and asked again the next time", async () => {
+  const { visit, count } = await openVisit({ words: ["I want to climb the stairs with my new knee."] }), { answer, own } = count, english = sentencesIn("en");
+  visit.matchWords();
+  let late = ["London", "North East"];
+  count.answer = (...request) => ({ ...answer.apply(count, request), regions: { answered: 9 - late.length, asked: 9, leftOut: late.map((name) => ({ name, reason: "late" })) } });
+  count.own = async (...request) => ({ ...await own.apply(count, request), figure: null });
+  const said = async (words) => {
+    visit.say(words);
+    await visit.countEveryone([...worriesOf("knee"), "knee-better"]); // as the guide does, see prepare() in agents.js
+    return knownAnswer(visit, { named: [], askedAt: new Set() });
+  };
+  const missing = english.missing("London and the North East");
+  assert.match(missing, /without London and the North East: /);
+  assert.equal(await said("What can go wrong?"), `${english.risks("knee").replace(english.notCounted, "")}${missing} ${english.notCounted}`);
+  assert.ok((await said("Does it work?")).includes(missing));
+  visit.setHospital("RRF");
+  const question = visit.questions.get("knee-stairs");
+  assert.ok(english.atHospital(question, await visit.showHospital("RRF:knee-stairs")).endsWith(` ${missing}`), "nor does a part of England pass for England");
+
+  late = [];
+  assert.equal(await said("What can go wrong?"), english.risks("knee"), "they have answered by now");
 });
