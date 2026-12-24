@@ -3,9 +3,10 @@
 // that. The visitor's own words mostly settle it, so code reads them first.
 
 import { knownAsks } from "../agents/asks.js";
-import { joined } from "../agents/caption.js";
+import { joined, sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
-import { fold } from "../agents/quotes.js";
+import { asksOpenly } from "../agents/questions.js";
+import { clauses, fold } from "../agents/quotes.js";
 import { desksOn, topicsIn, TROUBLES } from "../agents/topics.js";
 import { readReference, referencesIn } from "../guard/references.js";
 import { halvesOf } from "./besides.js";
@@ -36,7 +37,7 @@ export const latestWords = (visit) => visit.words.at(-1) ?? "";
 const read = new WeakMap(); // visit > { key, halves } of its last message. A turn asks for them ten times, and a phone needs a while for them
 function halves(visit) {
   const words = latestWords(visit), key = [visit.joint, visit.finder.language, knownAsks().length, words].join(" ");
-  if (read.get(visit)?.key !== key) read.set(visit, { key, halves: halvesOf(visit, words, (piece) => toolsWanted(visit, piece).length > 0) });
+  if (read.get(visit)?.key !== key) read.set(visit, { key, halves: halvesOf(visit, words, (piece) => toolsWanted(visit, piece, words).length > 0) });
   return read.get(visit).halves;
 }
 
@@ -140,8 +141,44 @@ function byTopic(visit, words) {
   return desk ? [desk] : [];
 }
 
-/** The tools that answer what the visitor asks for, as far as their words tell. */
-export function toolsWanted(visit, words = questionIn(visit)) {
+// "What helps?" and "Who can I ask?" are open. "Is it the answer for me?" and "Is that how it goes?" are not.
+const BEFORE_IT = "and but so then or to for with in on at from by y pero o a de con por para en hasta desde et mais ou avec par pour dans sur und aber oder mit auf fur zu bei an von ab bis um e ma di da per su mas com em i ale z na w do po dla od si dar pe cu la din pentru ve ama".split(" ").join("|");
+const OPEN = new RegExp(`^(?:(?:${BEFORE_IT}) ){0,2}(?:what|whats|how|who|where|which|when|que|como|quien|donde|cual|cuales|cuando|quoi|comment|qui|ou|quel\\w*|quand|qu|was|wie|wer|wem|wo|welche\\w*|wann|wohin|cosa|che|come|chi|dove|quali?|quando|quem|onde|quais|co|jak|kto|gdzie|jaki\\w*|kiedy|ce|cum|cine|unde|care|cand|ne|kim)\\b|\\b(?:nasil|nerede\\w*|hangi\\w*|neler|kime|kimden|ne yap\\w*)\\b|[什怎谁誰哪啥]|如何`);
+
+const IS_NORMAL = /\bnormal\w*|\busual\b|正常/;
+
+/**
+ * Whether some words ask a desk for something. Whoever says what they want to do again may tell much else that there
+ * are cards on: "I live alone", "I can't sleep". So next to goals only a question counts, and none about whether to
+ * operate. When it names nothing of its own, it has to be an open one, such as "What helps?", or about something that a
+ * card tells: "I can't sleep. Is that normal?" "My doctor said never kneel. Is he right?"
+ *
+ * :param message: the whole message that the words are from
+ */
+function mayBeForADesk(visit, words, message) {
+  const { finder, joint } = visit, inHalves = (sentence) => {
+    const parts = clauses(sentence), from = asksOpenly(sentence) ? Math.max(0, parts.findIndex(({ text }) => asksOpenly(text))) : parts.length;
+    const start = parts[from]?.start ?? sentence.length;
+    return [sentence.slice(0, start), sentence.slice(start)];
+  };
+  const told = sentencesOf(message).map((one) => inHalves(one)[0]).join(" "), asked = sentencesOf(words).map((one) => inHalves(one)[1]).filter(Boolean);
+  const { goals, unasked } = finder.match(message, joint || "knee"), isCounted = goals.some(({ strong }) => strong);
+  if (!asked.length || !(isCounted || unasked.length)) return true;
+  const isOpen = (one) => OPEN.test(fold(one).text);
+  const isOnTheChoice = (one) => finder.asksWhetherToOperate(one) || (finder.asksWhetherItHelps(one) && !isOpen(one)) || (!topicsIn(one).length && (finder.isAboutTheChoice(one) || finder.asks("tooOld", one)));
+  const rest = asked.filter((one) => !isOnTheChoice(one));
+  if (rest.some((one) => topicsIn(one).some((topic) => topic !== "expectations") || finder.match(one, joint || "knee").goals.length > 0 || isOpen(one))) return true;
+  const isNormal = rest.some((one) => IS_NORMAL.test(fold(one).text)), tells = topicsIn(told).some((topic) => TROUBLES.includes(topic) || (isNormal && topic !== "living alone"));
+  return rest.length > 0 && (tells || Boolean(tellingTopic(visit, told)) || (!isCounted && asksForLeave(visit, message)));
+}
+
+/**
+ * The tools that answer what the visitor asks for, as far as their words tell.
+ *
+ * :param message: the whole message that the words are from
+ */
+export function toolsWanted(visit, words = questionIn(visit), message = words === questionIn(visit) ? latestWords(visit) : words) {
+  if (!mayBeForADesk(visit, words, message)) return [];
   const tools = plainlyWanted(visit, words);
   return tools.length ? tools : byTopic(visit, words);
 }
@@ -258,14 +295,14 @@ export async function prepareFigure(visit) {
 const NOT_COUNTED = ["swelling", "bruising", "constipation", "feeling sick", "numb skin", "clicking", "a warm joint", "groin", "the anaesthetic"];
 const LASTING = "how long it lasts";
 function sayFigure(visit, words) {
-  const { finder } = visit, asked = figureAsked(visit, words), { ids = [], never } = asked ?? {}, { notTold, theirs, doubt } = whatElse(finder, words);
+  const { finder } = visit, asked = figureAsked(visit, words), { ids = [], never } = asked ?? {}, { notTold, theirs, doubt, years } = whatElse(finder, words);
   const say = sentencesIn(finder.language), [topic] = finder.topicsIn(words), wanted = plainlyWanted(visit, words), isForThem = asked || !wanted.length;
   // "When can I drive with a partial knee?" is for a desk all the same, and so is which one lasts longer. "How many need it
   // redone?" is a figure we have, and "Should I wait another year?" is for them to decide.
   const isForAnother = topic === LASTING || { redone: () => finder.asksForAFigure(words)?.how === "howMany", waiting: () => finder.asksWhetherToOperate(words) }[notTold]?.();
-  const isForTheRecords = isForThem || (notTold === "partial" && wanted.every((tool) => tool === "evidence")); // "Is it better for kneeling?"
+  const isForTheRecords = isForThem || (["partial", "abroad"].includes(notTold) && wanted.every((tool) => tool === "evidence")); // "Is a partial knee better?"
   if (notTold && isForTheRecords && !isForAnother) return say[notTold];
-  const isCounted = ids.length > 0 && !NOT_COUNTED.includes(topic);
+  const isCounted = ids.length > 0 && !NOT_COUNTED.includes(topic) && !(topic === LASTING && years); // "Will they have to do it again in a few years?"
   const said = isCounted || never?.instead || (!doubt && !toolsWanted(visit, words).length) ? sayWhatIsAsked(visit, words) : null;
   if (said) return said;
   const onStage = figureMeant(visit, "", []);

@@ -74,8 +74,10 @@ export function halvesOf({ finder, joint, partners }, text, asksADesk) {
     return from >= 0 || isAQuestion(sentence) ? ["", sentence] : [sentence, ""];
   };
 
-  // "My surgeon says 9 out of 10 can kneel again. Is that right?" is one question.
-  const isPartOfIt = whatElse(finder, text).told ? (sentence) => Boolean(finder.wordsFor("saidSo", sentence)) : () => false;
+  // "My surgeon says 9 out of 10 can kneel again. Is that right?" is one question. "My doctor said never to. Is he
+  // right?" names nothing that we have a figure for.
+  const hasAFigure = (sentence) => { const { things, uncounted } = finder.named(sentence); return things.length > 0 || Boolean(uncounted || finder.asksForAFigure(sentence)); };
+  const isPartOfIt = whatElse(finder, text).told ? (sentence) => Boolean(finder.wordsFor("saidSo", sentence)) && hasAFigure(sentence) : () => false;
   const told = [], asked = [], wish = [];
   for (const [before, question] of sentencesOf(text).map((sentence) => (isPartOfIt(sentence) ? ["", sentence] : cut(sentence)))) {
     if (before) told.push(before);
