@@ -410,6 +410,7 @@ const sentences = {
 
   "Whom to show": "显示谁",
   "People like you": "像您这样的人",
+  "{1}: {2} of 100": "{1}：每100人中有{2}人", // not read yet
   "Like your {1}": "像您{1}这样的人",
   "Everyone": "所有人",
   "What might help?": "什么可能有帮助？",
@@ -484,6 +485,7 @@ const sentences = {
   "{1} people": "{1}人",
   "Not quite you? Tap what's underlined.": "和您的情况不完全一样？请点有下划线的词。",
   "Not quite right? Tap what's underlined.": "不太对？请点有下划线的词。",
+  "{1}, change this": "{1}，更改这一项", // not read yet
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".
   "people": "人",

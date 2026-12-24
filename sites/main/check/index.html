@@ -107,11 +107,11 @@
     <figure class="two" data-two>
       <figcaption class="t-label">An example with two desks and one square</figcaption>
       <div class="sum">
-        <div><p><b>3 people,</b> and the secret number added</p><output data-one></output></div>
+        <div><p><b>3 people,</b> and the secret number added</p><output data-one aria-live="off"></output></div>
         <span aria-hidden="true">+</span>
-        <div><p><b>5 people,</b> and the secret number taken away</p><output data-other></output></div>
+        <div><p><b>5 people,</b> and the secret number taken away</p><output data-other aria-live="off"></output></div>
         <span aria-hidden="true">=</span>
-        <div><p><b>Together</b></p><output data-both></output></div>
+        <div><p><b>Together</b></p><output data-both aria-live="off"></output></div>
       </div>
       <p>The secret number is <b data-secret></b>. Numbers go round here like the hours on a clock: after 65,535 comes 0.</p>
       <button class="btn line" type="button" data-draw>Draw another secret number</button>
@@ -231,8 +231,8 @@
     <dl class="what">
       <div><dt>The files</dt><dd>The same as above. NHS England publishes them under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/" rel="noreferrer">Open Government Licence</a>, so anyone may use them. <span data-twice></span> first operations are in the files of two years, and count twice.</dd></div>
       <div><dt>Open</dt><dd>One of the knee files in Excel. Paste the formulas into empty cells on the right.</dd></div>
-      <div><dt>Who could not kneel before</dt><dd><code data-formula="people"></code> <span data-gives="people"></span> <button class="words" type="button" data-copy="people">Copy</button></dd></div>
-      <div><dt>Who of them could afterwards</dt><dd><code data-formula="can"></code> <span data-gives="can"></span> <button class="words" type="button" data-copy="can">Copy</button></dd></div>
+      <div><dt>Who could not kneel before</dt><dd><code data-formula="people"></code> <span data-gives="people"></span> <button class="words" type="button" data-copy="people">Copy<span class="ears"> the formula for who could not kneel before</span></button></dd></div>
+      <div><dt>Who of them could afterwards</dt><dd><code data-formula="can"></code> <span data-gives="can"></span> <button class="words" type="button" data-copy="can">Copy<span class="ears"> the formula for who could afterwards</span></button></dd></div>
       <div><dt>Together</dt><dd class="t-sub" data-together></dd></div>
     </dl>
     <p class="t-text" data-no-recipe></p>

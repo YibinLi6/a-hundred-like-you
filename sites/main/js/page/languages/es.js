@@ -441,6 +441,7 @@ const sentences = {
 
   "Whom to show": "A quién mostrar",
   "People like you": "Personas como usted",
+  "{1}: {2} of 100": "{1}: {2} de cada 100", // not read yet
   "Like your {1}": "Como su {1}",
   "Everyone": "Todas",
   "What might help?": "¿Qué podría ayudar?",
@@ -515,6 +516,7 @@ const sentences = {
   "{1} people": "{1} personas",
   "Not quite you? Tap what's underlined.": "¿No es justo su caso? Toque lo subrayado.",
   "Not quite right? Tap what's underlined.": "¿No es del todo así? Toque lo subrayado.",
+  "{1}, change this": "{1}, cambiar esto", // not read yet
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".
   "people": "personas",
