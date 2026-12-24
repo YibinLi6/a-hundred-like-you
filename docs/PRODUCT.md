@@ -172,7 +172,7 @@ names 999 for everybody.
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
 **The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to
-the answer the guide says: *You wrote "I live alone". Shall I ask two other websites? They are ours too.* Two
+the answer the guide says: *You wrote "I live alone". Shall I ask two other websites? Both are ours.* Two
 letters show the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes
 without a yes. When both have answered, the visitor sees them hand over their cards. Whoever has read on
 meanwhile isn't taken there, and finds a button.
