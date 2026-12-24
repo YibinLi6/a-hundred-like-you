@@ -1,5 +1,5 @@
-// Who does it: three people, one for each clinic. Those who act at a step are in colour, the others are
-// silhouettes. From one step to the next they change their pose, calmly.
+// Who does it: three people, one for each clinic. Those who act at a step are in colour, the others stand
+// in the shade. From one step to the next they change their pose, calmly.
 
 import { drawPerson } from "../../../crowd/draw.js";
 import { OUTSIDE } from "../colours.js";

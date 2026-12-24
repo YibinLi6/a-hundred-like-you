@@ -205,25 +205,27 @@ links to the code once it is there.
 **What a desk says on its own** (`own.json`): nothing, unless it asks for that with `--own-figures`,
 as our build does. Then, for each question that at least 30 people answered: the whole hospital's
 share (`of100`), the number of people rounded to the nearest 5 (`people`), and, if the table holds the answer
-from before the operation, the share of these people who could do it then (`before`). Never by trait. A share
-is held back if only five people or fewer are on one side of it. Then `heldBack` has the number of people and
-the side of the few, so that `verify` can compare the desk with the total. `--records-are-public` turns that
-off. Our build uses it, because anybody can read these records one by one. Where a figure is missing, our
-pages say that fewer than 30 people answered, or that these answers are not used (`leaveOut`). So if one of
-our desks holds a figure back, the build says so and leaves that region as it was, and `npm run deploy` sends
-nothing.
+from before the operation, the share of these people who could do it then (`before`). Never by trait. Without
+noise, a share is held back if only five people or fewer are on one side of it. Then `heldBack` has the number
+of people and the side of the few, so that `verify` can compare the desk with the total. With noise, each share is
+blurred instead (see below). `--records-are-public` holds nothing back. Our build uses it, because anybody can
+read these records one by one. Where a figure is missing, our pages say that fewer than 30 people answered, or
+that these answers are not used (`leaveOut`). So if one of our desks holds a figure back, the build says so and
+leaves that region as it was, and `npm run deploy` sends nothing.
 
 **What anyone can see.** Region totals per cell, and what each desk says on its own. That is fine for
 data that is already public. For data that is not:
 
 - A desk can show a figure about at least 30 people, with its likely range. Nobody can tell from that alone
   who said what, unless all or nearly all of them said the same. The kit holds such a figure back. A
-  figure also tells a little about the other desks, so they have to agree.
+  figure also tells a little about the other desks, so they have to agree. All that is without noise.
 - A desk never publishes counts of small groups, except in its hidden table. Whoever knows one of the
   people could find the rest of their answers.
 - The totals can hold small groups, too. Against that, the desks can agree on noise (`--noise`, set in
-  the roster). Every total is then off by about that many people, and no desk gives figures of its own,
-  because those would undo it. `kit/README.md` says what noise costs in accuracy.
+  the roster). Every total is then off by about that many people. A desk can still speak for itself:
+  `--own-figures` blurs its figures as much, and each says how far it can be off (`giveOrTake`). That costs
+  its own patients something, and nobody else's: noise of 7 with own figures protects like noise of 5
+  without. `kit/README.md` says what noise costs in accuracy.
 
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and

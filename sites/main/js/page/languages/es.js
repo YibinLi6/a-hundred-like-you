@@ -34,6 +34,7 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
+  "After {1} operations, people told England's NHS how it went.": "Tras {1} operaciones, la gente contó al NHS inglés cómo le fue.", // not read yet
   "This isn't the NHS. {1}": "No somos el NHS. {1}",
   "Who made it?": "¿Quiénes somos?",
   "In an emergency, call 999.": "En una emergencia, llame al 999.", // not read yet
@@ -794,6 +795,7 @@ const sentences = {
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "Unos seis meses después de recibir {1}, {2} de cada 100 personas operadas en {3} {4}.",
   "Before the operation it was {1} of 100.": { one: "Antes de la operación era {1} de cada 100.", other: "Antes de la operación eran {1} de cada 100." },
   "About {1} people answered there.": "Allí respondieron unas {1} personas.",
+  "Give or take {1}. This hospital blurs its figures a little, so that nobody can be picked out.": "Con un margen de {1} arriba o abajo. Este hospital altera un poco sus cifras para que no se pueda reconocer a nadie.", // not read yet
   "About {1} people answered there, not only people like you.": "Allí respondieron unas {1} personas, no solo personas como usted.", // not read yet
   "of 100 there": "de cada 100 allí",
   "Under 1": "Menos de 1",

@@ -7,14 +7,15 @@ import { layoutOf } from "../kit/lib/layout.js";
 import { noiseShare } from "../kit/lib/noise.js";
 
 const AMOUNTS = [5, 10, 20];
+/** Stands for one round of publishing. All draws of noise for the facts belong to it. */
+export const EDITION = { epoch: "facts", roster: "facts" };
 /** The delta that goes with every epsilon here: the chance for which epsilon makes no promise. */
 export const LEFT_OVER = 1e-5;
 /** Groups by size. The page never shows one with fewer than 30 people. */
 const SIZES = [[30, 99], [100, 299], [300, 999], [1000, 2999], [3000, Infinity]];
 
 export async function noiseFacts(catalogue, desks, counts) {
-  const facts = [];
-  const tables = Math.max(...["knee", "hip"].map((joint) => catalogue.questions.filter((question) => question.joint === joint).length));
+  const facts = [], tables = tablesOfOne(catalogue), secrets = await fixedSecrets(desks);
   for (const amount of AMOUNTS) {
     const guess = (id, moved, how) => {
       const value = Math.round(chanceToGuess(moved) * 100);
@@ -26,7 +27,7 @@ export async function noiseFacts(catalogue, desks, counts) {
     guess("guess-two-alike", distance(amount, tables, 2), "The same for a person with two operations and the same answers both times, or with one operation in four editions");
     const epsilon = Number(epsilonAt(LEFT_OVER, once).toFixed(1));
     facts.push({ id: `noise-${amount}-epsilon`, value: epsilon, text: String(epsilon), how: `The epsilon of differential privacy at a delta of ${LEFT_OVER.toFixed(5)}, for a person with one operation in one edition` });
-    for (const { least, most, middle, worst } of await measure(catalogue, desks, counts, amount)) {
+    for (const { least, most, middle, worst } of measure(catalogue, counts, await regionTotals(catalogue, desks, counts, amount, secrets))) {
       const size = most === Infinity ? `${least}-or-more` : `${least}-to-${most}`;
       const how = `How far noise of ${amount} people per cell and region moves "of 100" for all of England, over every question and group of ${size.replaceAll("-", " ")} people`;
       facts.push({ id: `noise-${amount}-off-${size}`, value: middle, text: String(middle), how: `${how}: the middle case` });
@@ -35,6 +36,9 @@ export async function noiseFacts(catalogue, desks, counts) {
   }
   return facts;
 }
+
+/** How many tables one person can be in: as many as there are questions about one operation. */
+export const tablesOfOne = ({ questions }) => Math.max(...["knee", "hip"].map((joint) => questions.filter((question) => question.joint === joint).length));
 
 /**
  * How far one person moves the published numbers, measured in the noise they carry. Taking part or
@@ -68,21 +72,28 @@ function normal(x) {
   return area / Math.sqrt(2 * Math.PI);
 }
 
-async function measure(catalogue, desks, counts, amount) {
-  const inRegion = (desk) => desks.filter(({ region }) => region === desk.region).length;
-  const secrets = new Map(await Promise.all(desks.map(async ({ code }) => [code, await fixedSecret(code)])));
+/** Every region's total for every question, as it would be with this noise: question id > region > cells. */
+export async function regionTotals(catalogue, desks, counts, amount, secrets) {
+  const regions = Map.groupBy(desks, ({ region }) => region);
+  return new Map(await Promise.all(catalogue.questions.map(async (question) => {
+    const { size } = layoutOf(catalogue, question);
+    const total = async ([region, all]) => [region, addUp(await Promise.all(all.map(async ({ code }) => {
+      const exact = counts.get(question.id).get(code);
+      if (amount === 0) return exact;
+      const share = await noiseShare(amount, all.length, secrets.get(code), EDITION, question.id, size);
+      return Array.from(exact, (people, cell) => people + share[cell]);
+    })))];
+    return [question.id, new Map(await Promise.all([...regions].map(total)))];
+  })));
+}
+
+const addUp = (tables) => Array.from(tables[0], (_, cell) => tables.reduce((sum, table) => sum + table[cell], 0));
+
+function measure(catalogue, counts, totals) {
   const off = SIZES.map(() => []);
   for (const question of catalogue.questions) {
     const layout = layoutOf(catalogue, question);
-    const exact = new Array(layout.size).fill(0);
-    const noisy = new Array(layout.size).fill(0);
-    await Promise.all(desks.map(async (desk) => {
-      const share = await noiseShare(amount, inRegion(desk), secrets.get(desk.code), { epoch: "facts", roster: "facts" }, question.id, layout.size);
-      counts.get(question.id).get(desk.code).forEach((people, cell) => {
-        exact[cell] += people;
-        noisy[cell] += people + share[cell];
-      });
-    }));
+    const exact = addUp([...counts.get(question.id).values()]), noisy = addUp([...totals.get(question.id).values()]);
     for (const about of combinations(layout.traits)) {
       const before = lastStep(answerFrom(layout, exact, about));
       const after = lastStep(answerFrom(layout, noisy, about));
@@ -90,12 +101,11 @@ async function measure(catalogue, desks, counts, amount) {
       off[SIZES.findIndex(([least, most]) => before.people >= least && before.people <= most)].push(Math.abs(after.share - before.share) * 100);
     }
   }
-  return SIZES.map(([least, most], i) => {
-    const sorted = off[i].sort((a, b) => a - b);
-    const at = (part) => Number(sorted[Math.floor((sorted.length - 1) * part)].toFixed(1));
-    return { least, most, middle: at(0.5), worst: at(0.95) };
-  });
+  return SIZES.map(([least, most], i) => ({ least, most, middle: placeIn(off[i], .5), worst: placeIn(off[i], .95) }));
 }
+
+/** The number at this place of a sorted list, to one decimal place: at .5 the middle one, and at .95 the one that 95 of 100 don't exceed. */
+export const placeIn = (numbers, part) => Number([...numbers].sort((a, b) => a - b)[Math.floor((numbers.length - 1) * part)].toFixed(1));
 
 const lastStep = ({ everyone, steps }) => steps.at(-1) ?? everyone;
 
@@ -104,8 +114,10 @@ function combinations(traits) {
   return traits.reduce((all, { name, bins }) => all.flatMap((about) => [about, ...bins.filter((bin) => bin !== "?").map((bin) => ({ ...about, [name]: bin }))]), [{}]);
 }
 
-/** Made from the desk's code, so that the facts come out the same every time. Not for real desks. */
-async function fixedSecret(code) {
-  const hash = await sha256(toBytes(`noise for the facts, ${code}`));
-  return Uint8Array.from(hash.match(/../g), (pair) => parseInt(pair, 16));
+/** The secret that each desk's noise is drawn from. They are made from the codes, so that the facts come out the same every time. Not for real desks. */
+export async function fixedSecrets(desks) {
+  return new Map(await Promise.all(desks.map(async ({ code }) => {
+    const hash = await sha256(toBytes(`noise for the facts, ${code}`));
+    return [code, Uint8Array.from(hash.match(/../g), (pair) => parseInt(pair, 16))];
+  })));
 }

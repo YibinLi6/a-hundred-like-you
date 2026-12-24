@@ -168,7 +168,7 @@
     <div class="inside">
       <div>
         <h3 class="t-head">No cryptographer has reviewed the code yet.</h3>
-        <p>An AI model has, and we closed the holes it found. Before real use, have a person review it, and ask your data protection officer. <a href="for-hospitals/">Here are three pages for them.</a></p>
+        <p>One AI has reviewed it, another has attacked our desks, and we closed what we could. Before real use, have a person review it, and ask your data protection officer. <a href="for-hospitals/">Here are three pages for them.</a></p>
       </div>
       <p>The method is known. It is called secure aggregation, and <a href="https://doi.org/10.1145/3133956.3133982">a paper by Bonawitz and others</a> describes it. Our code for it is new. A second program of ours, written from the description alone, opens a desk's tables with that desk's keys and finds the right counts.</p>
       <p>It all rests on the keys. False ones in the list, or clinics that don't exist, would undo the hiding. So compare the list number with every clinic yourself. A desk's private file can uncover what it published, so make new keys every time and delete the old ones. A large quantum computer could do the same, if anyone ever builds one.</p>
@@ -182,7 +182,10 @@
       <p class="t-lead">Every clinic counts a few people too many or too few, at random. That makes single people harder to find in the total. It also blurs the answer.</p>
       <div class="ask" data-people><h3 class="t-label">People in the group</h3></div>
       <div class="ask" data-amount><h3 class="t-label">Noise</h3></div>
-      <p class="t-body hides" role="status" aria-live="off" data-hides data-trouble></p>
+      <div class="hides" role="status" aria-live="off">
+        <p class="t-body" data-hides data-trouble></p>
+        <p class="t-body" data-own></p>
+      </div>
     </div>
     <div class="outside">
       <p class="t-lead">Say half of the group could do it. Then people read:</p>

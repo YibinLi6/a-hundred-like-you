@@ -75,7 +75,7 @@ function mayHoldAGoal(visit, words) {
 // "Is it normal that my scar itches?" The others are for any desk that has a card: "Is a sock aid a waste of money?"
 const FOR_THE_PAGE = ["ranking", "whoRuns", "desks"];
 const ON_A_FIGURE = ["behind", "alike", "compare", "meaning"];
-const WITHOUT_A_CARD = ["hello", "help", "lost", "next", "tooOld", "worseOff", "works", "safe", "coward", "afraid"];
+const WITHOUT_A_CARD = ["hello", "help", "lost", "next", "tooOld", "worseOff", "fails", "works", "safe", "coward", "afraid"];
 
 // The goal finder comes first when somebody says what they want and it is not on the page yet. As
 // long as there is no goal at all, it is enough that there may be something for it to find. For
@@ -244,8 +244,13 @@ function figureMeant(visit, words, named) {
   return visit.questions.get(ids.find((id) => id && visit.shown(id))) ?? null;
 }
 
-/** Counts what the last message asks the figure for, so that knownAnswer() can say it. */
-export const prepareFigure = (visit) => countWhatIsAsked(visit, questionIn(visit));
+/** Counts what the last message asks the figures for, so that knownAnswer() can say them. */
+export async function prepareFigure(visit) {
+  const { finder, joint } = visit, words = questionIn(visit), asks = (kind) => finder.asks(kind, words);
+  if (asks("wrong")) await visit.countEveryone(worriesOf(joint));
+  if (["works", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));
+  await countWhatIsAsked(visit, words);
+}
 
 // What nobody counted, one of our desks may still know something about: "How many still have a numb knee?" And of the
 // numb skin beside a scar no figure tells, though there is one on wounds.
@@ -327,8 +332,8 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
     const question = figureMeant(visit, words, named);
     return question ? joined([say.choice, say.agesOf(question)]) : say.notOurs;
   }
-  const isWorse = asks("worseOff");
-  if (isWorse) {
+  const isFailure = asks("fails"), isWorse = isFailure || asks("worseOff"); // "How many operations fail?" is about all of it
+  if (isWorse && !isFailure) {
     const there = visit.figures.find(({ ref }) => named.includes(ref)), question = figureMeant(visit, words, named);
     if (there) return say.atHospital(questions.get(there.question), there);
     if (question) return say.behind(question);

@@ -15,7 +15,7 @@ import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
 import { deskAskedFor, figureSaid, findsGoals, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, toolNeeded, toolsFor, toolsWanted, wishIn } from "./route.js";
-import { learn, named, overallOf, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
+import { learn, named, sentencesIn, withTheTaps } from "./sentences.js";
 
 // Without an example to copy: a small model sends the example.
 const TOOL_NOTES = {
@@ -333,10 +333,7 @@ export class VisitAgents extends Agents {
 
 // Loads what code needs to answer by itself.
 async function prepare(visit, words) {
-  const { finder, joint } = visit;
-  await Promise.all([learn(finder.language), finder.learn(words)]);
-  if (finder.asks("wrong", words)) await visit.countEveryone(worriesOf(joint));
-  if (["works", "worseOff"].some((kind) => finder.asks(kind, words))) await visit.countEveryone(overallOf(joint));
+  await Promise.all([learn(visit.finder.language), visit.finder.learn(words)]);
   await prepareFigure(visit);
 }
 

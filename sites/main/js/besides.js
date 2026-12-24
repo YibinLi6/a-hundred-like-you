@@ -7,7 +7,7 @@ import { clauses, contentWords, fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 
 // What the page can answer by itself, by the names in shared/agents/asks.js. No desk knows more about the first ones.
-const BEFORE_THE_DESKS = ["works", "worseOff", "ranking", "desks"], AFTER_THEM = ["wrong", "safe"];
+const BEFORE_THE_DESKS = ["works", "worseOff", "fails", "ranking", "desks"], AFTER_THEM = ["wrong", "safe"];
 // These are about what stands next to them, so they are no question of their own: "I danced at six weeks. Is that normal?"
 const ABOUT_THE_REST = ["compare", "meaning", "behind", "alike", "help", "lost", "next", "hello", "thanks"];
 // "Can you help me?" is no question, but "Can you help me to get an appointment sooner?" is.

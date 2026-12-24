@@ -63,8 +63,14 @@ export async function writePages({ out, root, origins, region, catalogue, facts,
 /**
  * A figure and what we say is usual must come from the same records. And where a figure is missing, the page
  * says that fewer than 30 people answered. So a desk that holds one back for another reason gets no page.
+ *
+ * Nor does one that blurs its figures. The parts in this folder can show them, but these pages also have numbers
+ * that are counted from the records one by one. Those would undo what the hospital hides.
  */
 export function checkSame({ code }, figures, answers) {
+  if (Object.values(figures).some(({ giveOrTake }) => giveOrTake)) {
+    throw new Error(`The desk ${code} blurs its figures, but its page would also show exact numbers from its records: how many people they hold, and what is usual for them. Take these out of the page first.`);
+  }
   const inWords = (of100) => (of100 === undefined ? "no figure" : `${of100} of 100`);
   for (const id of new Set([...Object.keys(answers), ...Object.keys(figures)])) {
     const { people = 0, can } = answers[id] ?? {}, counted = people < FEWEST_PEOPLE ? undefined : ofHundred(can / people), given = figures[id]?.of100;

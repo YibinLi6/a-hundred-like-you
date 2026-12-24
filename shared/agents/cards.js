@@ -111,6 +111,17 @@ function markElsewhere(sentences, joint) {
     return { ...one, isElsewhere };
   });
 }
+/**
+ * A card that begins with the other joint, as it speaks to somebody with this one: without those sentences,
+ * and with the first of its sources that names this joint, because the very first is about the other, too.
+ * Any other card stays as it is.
+ */
+export function cardFor(card, joint) {
+  const all = markElsewhere(sentencesOf(card.says).map((text) => ({ text })), joint), ours = all.filter(({ isElsewhere }) => !isElsewhere);
+  const from = card.also?.find(({ source }) => NAMES[joint]?.test(source));
+  if (!all[0]?.isElsewhere || ours.length === 0 || !from) return card;
+  return { ...card, says: ours.map(({ text }) => text).join(" "), source: from.source, year: from.year, url: from.url };
+}
 
 // How much each sentence of a card has to do with a request. Whoever asks when wants to hear a time first:
 // "until your doctor says that it is safe" is one, too, but "after 48 hours" is a better one. When one may shower
