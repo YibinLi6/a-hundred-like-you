@@ -399,7 +399,7 @@ export function first(world) {
     const kept = visitWith(["hip-socks"]);
     const player = `export const open = ({ name }) => ({
       agents: ({ visit }) => Object.assign(new EventTarget(), {
-        visit, log: [], transcript: [], cost: { calls: 0 }, mode: "none", busy: false, keys: { current: null, providers: async () => [] },
+        visit, log: [], transcript: [], mode: "none", busy: false, keys: { current: null, providers: async () => [] },
         on() {}, note() {}, reset() {}, start: async () => ({}), snapshot: () => ({}),
       }),
       strip: Object.assign(document.createElement("p"), { id: "player", textContent: "This is an example: " + name }),

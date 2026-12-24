@@ -6,7 +6,7 @@ import { serveRelay } from "../../worker/dev.mjs";
 import * as main from "../../worker/src/index.js";
 import { neurons } from "../../worker/src/models.js";
 import { makeRelay } from "../../worker/src/relay.js";
-import { GEMMA, GLM, GPT_OSS, ORIGIN, ask, makeEnv, post, readSettings, settled, sse } from "./fake.js";
+import { GEMMA, GLM, GPT_OSS, ORIGIN, OUR_CALLS, ask, makeEnv, post, readSettings, settled, sse } from "./fake.js";
 
 const hi = () => ({ text: "Hi." });
 const PER_CALL = 9.27282; // neurons for a call of USAGE, 900 tokens in and 40 out, with gemma
@@ -63,9 +63,7 @@ test("every model that we offer has a price of its own, and one without counts a
 });
 
 test("without a word from Workers AI a call counts as a careful guess", async () => {
-  // Eight calls of our own pages on 23 December 2026: the size of the request, and the tokens that Workers AI counted.
-  const real = [[4747, 1120, 24], [3811, 863, 21], [6006, 1405, 28], [5557, 1309, 55], [5717, 1345, 24], [1899, 414, 25], [6085, 1415, 60], [2876, 692, 43]];
-  for (const [bytes, tokensIn, tokensOut] of real) {
+  for (const [bytes, tokensIn, tokensOut] of OUR_CALLS) {
     const pieces = Array(tokensOut).fill({ choices: [{ delta: { content: "a" } }] });
     const { env, kept } = makeEnv(() => ({ raw: sse(pieces) }));
     await call(env, long(bytes));
