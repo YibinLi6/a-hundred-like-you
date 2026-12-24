@@ -24,6 +24,21 @@ test("another site gets a card word for word, with its source and a link that le
   });
 });
 
+test("a desk's page tells another website the address of its agent, and what comes back, word for word", when, async () => {
+  for (const [name, action] of [["the evidence desk", "find_evidence"], ["the recovery desk", "first_weeks"]]) {
+    const [address, asks, answer] = await visit(name, WIDE, async (page) => {
+      await page.click(".to-others");
+      assert.ok(await inView(page, "#others-title"));
+      return page.locator("#others .address, #others dd").evaluateAll((all) => all.map(({ textContent }) => textContent.replaceAll("\u00a0", " ")));
+    });
+    const [, desk, agent] = address.match(/^(.+\/)(\w+)$/);
+    const { networks } = await (await fetch(`${desk}agent-manifest.json`)).json();
+    assert.ok(networks.some((network) => network.name === agent), address);
+    const { replies: [reply] } = await visit("another site", WIDE, (page) => page.evaluate(askDesk, [desk, action, { about: asks }]));
+    assert.equal(reply.replace(/\[(.+?)\]\(.+?\)/g, "$1"), answer);
+  }
+});
+
 // The card on washing tells first how to dress.
 test("another site hears what is nearest to its question first", when, () => visit("another site", WIDE, async (page) => {
   const { replies: [reply] } = await page.evaluate(askDesk, [`${sites.addresses.recovery}/`, "first_weeks", { about: "Can I take a bath at home in the first weeks?" }]);

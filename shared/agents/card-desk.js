@@ -2,8 +2,10 @@
 // The same search serves the desk's own page and, through the bridge, every other site.
 
 import { Agents } from "./agents.js";
-import { sentencesOf } from "./caption.js";
+import { joined, sentencesOf } from "./caption.js";
 import { answersFrom, closestCards, findCards, NO_CARD } from "./cards.js";
+import { LanguageFiles } from "./language-files.js";
+import { languageNamed } from "./language.js";
 import { isAdvice, notHarmless, notOurs } from "./no-advice.js";
 import { plain } from "./phrases.js";
 import { withReference } from "./told.js";
@@ -40,17 +42,25 @@ export const openPlan = once(async () => (await readJson("../plan.json")).lines)
 const IN_REPORT = 3; // cards
 // "I have no card on this", as an agent says it in the visitor's language, without capitals and accents.
 const HAS_NONE = /\bno (?:\w+ ){0,2}cards?\b|\b(?:not|dont|cant|cannot) (?:have |find |see )?(?:a|any) (?:\w+ ){0,2}cards?\b|\bkeine? (?:\w+ ){0,2}karten?\b|\b(?:ningun\w*|no (?:tengo|tenemos|hay)) (?:\w+ ){0,2}(?:fichas?|tarjetas?)\b|\b(?:aucune|pas de) (?:fiche|carte)s?\b|\b(?:nessuna|non (?:ho|abbiamo|c e)) (?:\w+ ){0,2}(?:sched[ae]|cart[ae])\b|\b(?:nenhum\w*|nao (?:tenho|temos|ha)) (?:\w+ ){0,2}(?:fichas?|cart\w+)\b|\b(?:zadnej|nie mam\w*) (?:\w+ ){0,2}kart\w*|\b(?:nicio|nu am\w*|nu exista) (?:\w+ ){0,2}(?:fis\w*|card\w*)|\bkart(?:im\w*)? yok\b|(?:没有|沒有).{0,8}卡/;
-const CARDS = "looks for your words in its cards";
 
-// What such a desk says about its guide and about who reads a question, by the AI that is on.
-const GUIDE = {
-  own: "I am an AI, not a person and not a doctor. I look for the cards that fit your question.",
-  none: `No AI is on, and nobody sits here. The page ${CARDS}.`,
-};
-const PRIVACY = {
-  free: "An AI reads what you type here, and looks for the cards that fit. We keep none of it.",
-  own: "The AI that you have set up reads what you type here. It goes nowhere else.",
-  none: `What you type stays on this page. No AI is on, so the page ${CARDS}.`,
+/** What such a desk says by itself. Whoever writes in another language gets the line for it from the page (see wordsIn). */
+export const SAYS = {
+  // About its guide and about who reads a question, by the AI that is on.
+  guide: {
+    own: "I am an AI, not a person and not a doctor. I look for the cards that fit your question.",
+    none: "No AI is on, and nobody sits here. The page looks for your words in its cards.",
+  },
+  privacy: {
+    free: "An AI reads what you type here, and looks for the cards that fit. We keep none of it.",
+    own: "The AI that you have set up reads what you type here. It goes nowhere else.",
+    none: "What you type stays on this page. No AI is on, so the page looks for your words in its cards.",
+  },
+  noCard: NO_CARD,
+  closest: "The closest:",
+  // When no AI answers: it looks for the words itself.
+  nothing: "I found no card for these words. All cards are on this page.",
+  byWords: "No AI is on, so I looked for your words in the cards. These come closest.",
+  meanwhile: "Meanwhile I looked for your words in the cards. These come closest.",
 };
 
 /** Somebody who wants no AI has said so for as long as this tab is open, also when they load the page again. */
@@ -70,11 +80,11 @@ function remember(off) {
 }
 
 // What the desk says about cards: what stands on them, and nothing else. With the words of the visitor
-// it is the sentences that answer them. Without, or when no card is about it, it is their titles.
-function sayCards(cards, { fits, words, typed, most = IN_REPORT }) {
+// it is the sentences that answer them. Without, or when no card is about it, it is their titles. `say` puts
+// a sentence into the visitor's language.
+function sayCards(cards, { fits, words, typed, most = IN_REPORT, say = (text) => text }) {
   const lines = fits && words ? answersFrom(cards, words, typed) : cards.slice(0, most).map(({ ref, title }) => ({ ref, text: title }));
-  const said = lines.map(({ ref, text }) => withReference(text, ref)).join(" ");
-  return fits ? said : `${NO_CARD} The closest: ${said}`;
+  return joined([...(fits ? [] : [say(SAYS.noCard), say(SAYS.closest)]), ...lines.map(({ ref, text }) => withReference(say(text), ref))]);
 }
 
 // A letter from our main page can have more than one question. Each of them names the joint, so it can be read alone, and
@@ -149,15 +159,19 @@ export class CardDesk extends Agents {
   #about = {};
   #hasFreeAi = false;
   #off = wantsNoAi();
+  #ofThePage = null; // its language, when that isn't English
+  #lines; // what the desk and its cards say in other languages, by the English text
 
   /**
    * base is the desk's address, search the desk's own part of searchAction and the name of its
    * agent. topicsOnly is true when the titles of its cards are no answers but name a topic. about is
    * what the desk says when somebody asks about the desk itself (Words.asksAboutThePage), and
    * notOurs what it says instead of advice. hasFreeAi is true where our free AI is on. The page
-   * knows that before the agents have loaded, and says so.
+   * knows that before the agents have loaded, and says so. language is the code of the language that
+   * the page is in, and wordsIn(code) fetches what the desk and its cards say in another one, by the
+   * English text, or null when the desk has none of it.
    */
-  static async open({ base, search: { agent, topicsOnly = false, ...search }, about, hasFreeAi = false }) {
+  static async open({ base, search: { agent, topicsOnly = false, ...search }, about, hasFreeAi = false, language = "en", wordsIn = async () => null }) {
     let desk = null;
     // The visitor's last words, what we have for them, and what the agent found.
     let last = { typed: "", words: null, fitting: [], known: null, asked: false, found: [], fits: true };
@@ -172,13 +186,13 @@ export class CardDesk extends Agents {
       const named = new Set(referencesIn(said).map(({ ref }) => ref));
       // In the order of the search, which has the best one first.
       const cards = [...new Set([...last.found, ...desk.cards])].filter(({ ref }) => named.has(ref));
-      const say = (some) => sayCards(some, topicsOnly ? last : { fits: last.fits });
-      if (cards.length) return say(cards);
+      const say = (text) => desk.inTheirs(text), sayAbout = (some) => sayCards(some, { ...(topicsOnly ? last : { fits: last.fits }), say });
+      if (cards.length) return sayAbout(cards);
       // It has read the cards that were found, and none is about this.
-      if (last.found.length && sentencesOf(said).some((sentence) => HAS_NONE.test(plain(sentence)))) return sayCards(last.found, { fits: false });
+      if (last.found.length && sentencesOf(said).some((sentence) => HAS_NONE.test(plain(sentence)))) return sayCards(last.found, { fits: false, say });
       // An answer that names no card may be about anything. What stands on the cards it found is about this.
-      if (last.found.length && (last.fits || isStruck())) return say(last.found);
-      if (isStruck()) return isStruck("calm") ? notHarmless(desk.language?.code) : NO_CARD;
+      if (last.found.length && (last.fits || isStruck())) return sayAbout(last.found);
+      if (isStruck()) return isStruck("calm") ? notHarmless(desk.language?.code) : say(SAYS.noCard);
       return isAdvice(said, { asked: last.asked, language: desk.language?.code, visitorText: desk.typed }) ? notOurs(about, desk.language) : null;
     };
     const actions = [searchAction({ ...search, found, typed: () => last.typed })];
@@ -193,12 +207,15 @@ export class CardDesk extends Agents {
       // Asked "How many people drive after 6 weeks?", small models say that they give no numbers,
       // and do not look.
       insist: { [agent]: (used, said) => (said && !used.size && last.fitting.length ? { tool: `website_${search.name}`, input: { about: last.typed } } : null) },
-      instead: { [agent]: inOurWords },
-      guardData: () => ({ cards: new Map(desk.cards.map((card) => [card.ref, card])), visitorText: desk.typed, names: desk.cards.map((card) => card.title) }),
+      instead: { [agent]: (...given) => (last.said = inOurWords(...given)) },
+      // The guard reads the cards in English. So it is told what the desk has just said of them in another language.
+      guardData: () => ({ cards: new Map(desk.cards.map((card) => [card.ref, card])), visitorText: desk.typed, names: desk.cards.map((card) => card.title), told: last.said }),
     });
     desk.#shelf = await openShelf();
     desk.#about = about;
     desk.#hasFreeAi = hasFreeAi;
+    desk.#ofThePage = language === "en" ? null : languageNamed(language);
+    desk.#lines = new LanguageFiles(null, async (code) => ({ default: await wordsIn(code) }), (code) => `What this desk says in "${code}" did not load, so an AI has to translate it.`);
     return desk;
   }
 
@@ -226,6 +243,17 @@ export class CardDesk extends Agents {
     return this.#shelf.cards;
   }
 
+  /** As in Agents. One word alone can be too little to know a language by. Then it is that of the page. */
+  get language() {
+    return super.language ?? this.#ofThePage;
+  }
+
+  /** An English text of the desk or of its cards in the visitor's language. A sentence without a line stays as it is. */
+  inTheirs(text) {
+    const lines = this.#lines.get(this.language?.code);
+    return lines ? lines[text] ?? joined(sentencesOf(text).map((sentence) => lines[sentence] ?? sentence)) : text;
+  }
+
   /** Everything the visitor typed here. */
   get typed() {
     return this.transcript.filter((line) => line.who === "visitor").map((line) => line.text).join("\n");
@@ -248,7 +276,7 @@ export class CardDesk extends Agents {
   // whether to have the operation. asked: whether that may be in what they ask.
   async #haveFor(typed) {
     const words = await this.#shelf.words();
-    await words.learn(typed);
+    await Promise.all([words.learn(typed), this.#lines.learn([this.language?.code])]);
     return {
       words,
       fitting: findCards(this.cards, words, { joint: words.jointIn(typed) ?? undefined, about: typed }),
@@ -260,8 +288,8 @@ export class CardDesk extends Agents {
   async #aboutItself(words, typed) {
     const topic = words.asksAboutThePage(typed), { mode } = this;
     if (topic === "ai") return this.aboutTheAi();
-    if (topic === "guide") return GUIDE[mode] ?? GUIDE.own;
-    return this.#about[topic] ?? (words.asks("privacy", typed) ? PRIVACY[mode] : null);
+    const says = topic === "guide" ? SAYS.guide[mode] ?? SAYS.guide.own : this.#about[topic] ?? (words.asks("privacy", typed) ? SAYS.privacy[mode] : null);
+    return says && this.inTheirs(says);
   }
 
   /** Without an AI the same search still finds cards by key words. */
@@ -269,7 +297,6 @@ export class CardDesk extends Agents {
     const { fitting, known } = await this.#haveFor(typed).catch(() => ({}));
     if (!fitting || known) return known ?? null;
     this.show(fitting.map((card) => card.ref));
-    if (!fitting.length) return "I found no card for these words. All cards are on this page.";
-    return `${code === "no-ai" ? "No AI is on, so" : "Meanwhile"} I looked for your words in the cards. These come closest.`;
+    return this.inTheirs(!fitting.length ? SAYS.nothing : code === "no-ai" ? SAYS.byWords : SAYS.meanwhile);
   }
 }

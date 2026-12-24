@@ -4,7 +4,7 @@
 
 import { el, fill, onResize, turn } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
-import { speak, t, together } from "../../ui/translate.js";
+import { speak, spokenNow, t, together } from "../../ui/translate.js";
 import { offer, OFFERS, rather } from "../early.js";
 import { memory } from "./memory.js";
 import { widthOf } from "./widest.js";
@@ -120,6 +120,7 @@ export function ownLanguage() {
       if (what === "words" && !memory.language && language !== ENGLISH && OFFERS[language] && !isTranslated()) turnTo(language, { byMessage: true });
       if (what === "words" && !line.hidden) readAt ??= places.now; // whoever writes once more in the same place has had the time
       if (what === "joint" && readAt && !page.voice.agents.busy) isRead(); // the question which joint it is and the list behind it are one place, but two screens
+      if (what === "translation") spokenNow().drawAgain(); // the cards were here before what they say in this language
       if (what !== "scene") return;
       follow();
       sayIt();
