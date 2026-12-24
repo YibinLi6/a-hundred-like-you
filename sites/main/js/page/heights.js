@@ -9,7 +9,9 @@ export function heights({ look, stand, next, words }) {
     look.style.setProperty("--between", `${last.top - people.bottom}px`);
     look.style.setProperty("--last", `${last.height}px`);
   }
-  const sizes = new ResizeObserver(tell);
+  // What it says changes how high the page is. A browser that is just handing out sizes would keep that one back,
+  // and Safari complains about it. So this waits for the next frame, and whoever writes the words calls tell().
+  const sizes = new ResizeObserver(() => requestAnimationFrame(tell));
   for (const part of [document.querySelector(".top"), next, ...words]) sizes.observe(part);
   return { tell };
 }

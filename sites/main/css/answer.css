@@ -203,20 +203,20 @@
   .answer .first { display: block; min-height: 0; padding-top: 0; --gap: 1.75rem; }
   .look { display: grid; grid-template: "result" auto "pain" auto "stand" var(--people) "sides" auto "next" auto / minmax(0, 1fr);
     --free: calc(100svh - var(--bar, 0px) - var(--above, 0px));
-    --both: calc(var(--free) - var(--between, 0px) - var(--last, 0px) - .5rem);
-    --next-waits: clamp(0px, (min(50vw, 20rem) - var(--both)) * 999, var(--last, 0px) - .25rem);
+    --both: calc(var(--free) - var(--between, 0px) - var(--last, 0px) - .4rem);
+    --next-waits: clamp(0px, (min(50vw, 20rem) - var(--both)) * 999, var(--last, 0px));
     --all-wait: clamp(0px, (8.5rem + var(--between, 0px) + .75rem - var(--free)) * 999, var(--between, 0px) + .75rem);
     --people: max(8.5rem, min(var(--both), 64vw) + var(--next-waits) + var(--all-wait)); }
   .go { display: contents; }
   .rest { max-width: none; }
-  .sides { padding-top: .5rem; }
+  .sides { padding-top: .4rem; }
   .sides .switch { width: fit-content; }
   .sides .switch button { justify-content: flex-start; column-gap: .4rem; padding: .85rem .8rem .95rem; font-size: 1.25rem; }
-  .answer .next { min-width: 0; padding: .75rem 0 0; }
+  .answer .next { min-width: 0; padding: .4rem 0 0; }
 }
 /* On phones, and on tablets held upright, the words stand below the number and not beside it. */
 @media (max-width: 48rem), (max-width: 60rem) and (max-aspect-ratio: 5/4), (max-width: 70rem) and (max-height: 30rem) {
-  .result { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: .6rem 1rem; }
+  .result { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: .5rem 1rem; }
   .result .t-number { font-size: clamp(8.5rem, 26vw, 13rem); }
   .sentence { display: contents; }
   .sentence .t-say { margin-bottom: -.12em; font-size: clamp(1.75rem, 5vw, 2.75rem); white-space: normal; text-wrap: balance; }

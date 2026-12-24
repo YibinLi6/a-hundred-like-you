@@ -43,6 +43,7 @@ export class VisitAgents extends Agents {
   #isCalm = false; // the visitor has said that nothing urgent is happening
   #guessed = null; // the code of the hospital that only their words named so far
   #notMeant = new Set(); // hospitals they said they did not mean
+  unsaid = null; // what the page says once the joint is known
 
   /** base is the address of the page's folder, partners an open Partners. neighbours are the other teams' websites. */
   constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners, neighbours = new Neighbours(visit, { base }) }) {
@@ -230,7 +231,7 @@ export class VisitAgents extends Agents {
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
     if (!visit.matchWords().understood) return turn;
-    const found = joined([sentencesIn(visit.finder.language).byWords, this.keepRest]);
+    const found = joined([sentencesIn(visit.finder.language).byWords, this.#keepRest()]);
     this.note(found);
     const parts = [{ type: "text", text: found }];
     options.onCaption?.(parts, { final: true });
@@ -248,10 +249,14 @@ export class VisitAgents extends Agents {
     return `${say.figureOf(this.#visit.questions.get(everyones.question), "everyone")} ${say.tooFew}`;
   }
 
-  /** What to say of goals that key words found. Nobody sees them before the joint is known: the page asks for that first. */
-  get keepRest() {
-    const { joint, finder } = this.#visit;
-    return joint ? sentencesIn(finder.language).keepRest : "";
+  /**
+   * The second half of what is said about goals that key words found. Nobody sees them before the joint is
+   * known: the page asks for that first. So it says this half when they come into sight (heard.js).
+   */
+  #keepRest() {
+    const { joint, finder } = this.#visit, { keepRest } = sentencesIn(finder.language);
+    this.unsaid = joint ? null : keepRest;
+    return joint ? keepRest : "";
   }
 
   /**
@@ -267,7 +272,7 @@ export class VisitAgents extends Agents {
     if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
     const { understood, why, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
     const { byWords, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
-    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.keepRest]);
+    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#keepRest()]);
     const known = knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt });
     if (known) return known;
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);

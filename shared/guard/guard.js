@@ -4,10 +4,11 @@
 // The page sets each part as text, never as HTML.
 
 import { sentencesOf } from "../agents/caption.js";
+import { callsIn } from "../agents/help.js";
 import { plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
 import { findShares } from "./in-words.js";
-import { findJudgements } from "./judgements.js";
+import { findJudgements, isACall } from "./judgements.js";
 import { THEY_SAID } from "./languages.js";
 import { findNumbers, findTimes, valuesIn, without } from "./numerals.js";
 import { plainText } from "./plain-text.js";
@@ -123,6 +124,18 @@ function toldWhole(text, told) {
   return sentences.flatMap(splitReferences).flatMap((piece) => (piece.text?.trim().length > 12 ? [piece.text] : []));
 }
 
+// What takes the rest of its sentence along when it is struck.
+const TAKES_ALONG = new Set(["calm", "odds", "likely", "praise", "compare", "story", "source", "word", "risk"]);
+
+// A call for help is never crossed out with it: "That is normal, but call 111 to be sure." Only
+// what keeps somebody from calling is: "No need to call 111."
+function withoutCalls(item, text, all) {
+  if (!TAKES_ALONG.has(item.kind)) return [item];
+  const calls = item.kind === "calm" ? all.filter(({ start, end }) => isACall(text.slice(start, end))) : all;
+  const cut = (pieces, call) => pieces.flatMap(({ start, end }) => (end <= call.start || call.end <= start ? [{ start, end }] : [{ start, end: call.start }, { start: call.end, end }]));
+  return calls.reduce(cut, [item]).filter(({ start, end }) => /[\p{L}\p{N}]/u.test(text.slice(start, end))).map((piece) => ({ ...item, ...piece }));
+}
+
 const TO_THE_START = /[^.!?…。！？\n]*$/u;
 const TO_THE_END = /^[^.!?…。！？\n]*/u;
 const SAYS_WHOSE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${THEY_SAID.join("|")})`, "u");
@@ -159,7 +172,8 @@ function strikes(whole, names, own, sources, beside) {
   for (const number of findNumbers(rest)) if (!sources.number(number)) struck.push({ ...number, kind: "number" });
   for (const match of whole.matchAll(LINK)) if (!own.link(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "link" });
   for (const match of whole.matchAll(PHONE)) if (!own.phone(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "phone" });
-  return merged(struck);
+  const calls = callsIn(whole);
+  return merged(struck.flatMap((item) => withoutCalls(item, whole, calls)));
 }
 
 /**
