@@ -158,16 +158,16 @@ export async function start({ stage, arrive, base, hospital = null }) {
       return { place: { scene: "answer", question: next.question }, say: t`Next: ${short(visit.questions.get(next.question))}` };
     },
 
-    /** What each region of desks last said. */
+    /** What each region of desks last said. One whose numbers don't fit for one goal stays marked as left out, whatever it says about the next. */
     heardFrom(region) {
-      regions.set(region.id, region);
+      if (regions.get(region.id)?.reason !== "apart") regions.set(region.id, region);
       this.voice.asked.update();
     },
     asked({ withNames = false } = {}) {
       const asked = count.regions.map(({ id }) => regions.get(id)).filter(Boolean); // not in the order in which they answered
       if (!withNames) return asked;
       return count.desks().catch(() => []).then((desks) => asked.map((region) => ({
-        name: t(region.name), desks: region.desks, ok: region.ok, state: region.ok ? t`added up` : t`left out`, list: desks.filter((desk) => desk.region === region.id),
+        name: t(region.name), desks: region.desks, ok: region.ok, reason: region.reason, state: region.ok ? t`added up` : t`left out`, list: desks.filter((desk) => desk.region === region.id),
       })));
     },
 

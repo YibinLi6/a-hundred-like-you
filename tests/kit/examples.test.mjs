@@ -25,6 +25,9 @@ async function run(example, folder) {
   return { output: stdout, region: await openRegion(async (file) => new Uint8Array(readFileSync(path.join(folder, "site", file)))) };
 }
 
+/** The last figure of an output. Below it stands only what one region can't tell. */
+const lastFigure = (output) => output.split("\n").filter((line) => line.includes("likely range")).at(-1).trimEnd();
+
 let home, output, region;
 before(async () => {
   home = mkdtempSync(path.join(tmpdir(), "examples-"));
@@ -57,10 +60,10 @@ test("every sum is what a direct count of the file gives", async () => {
   }
 });
 
-test("the README shows its last line, and says the same in words", () => {
+test("the README shows its last figure, and says the same in words", () => {
   const readme = readFileSync(path.join(KIT, "README.md"), "utf8");
   const [, shown, share] = readme.match(/^\$ node examples\/veins\/run\.mjs\n( {2}now=4 +(\d+ of 100).*)$/m);
-  assert.equal(output.trimEnd().split("\n").at(-1).trimEnd(), shown);
+  assert.equal(lastFigure(output), shown);
   assert.match(readme.replace(/\s+/g, " "), new RegExp(`veins had kept them from all sport, hobbies and social life\\. ${share} of them were not held back any more`));
 });
 
@@ -105,5 +108,5 @@ test("three US hospitals with three kinds of files add up to a direct count of t
 
   const readme = readFileSync(path.join(KIT, "README.md"), "utf8");
   const [, shown] = readme.match(/^\$ node examples\/knees-us\/run\.mjs\n( {2}now=3 .*)$/m);
-  assert.equal(us.output.trimEnd().split("\n").at(-1).trimEnd(), shown);
+  assert.equal(lastFigure(us.output), shown);
 });

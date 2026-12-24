@@ -57,7 +57,7 @@ export default {
   notUsed: (place) => `The answers of people operated on at ${place} are not used for this, because something went wrong when they were recorded.`,
   unreadable: "The figures of that hospital could not be read just now. Please try again in a moment.",
   noneReadable: "No figures can be read right now. Please try again in a moment.",
-  missing: (regions) => `This is without ${regions}: the figures from there can't be read right now.`,
+  missing: (regions) => `This is without ${regions}: the figures from there can't be used right now.`,
   notSent: (site) => `Nothing was sent to ${site.replace(/^The /, "the ")}, so I don't know what it would say. You can ask me again, or open its page yourself.`,
   noAnswer: (site) => `${site} did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself.`,
   tooMuch: (site) => `${site} wanted more of the AI than a question is worth, so I stopped it. You can open its page yourself.`,

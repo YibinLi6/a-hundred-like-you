@@ -89,7 +89,7 @@ export default {
   notUsed: (place) => `Las respuestas de las personas operadas en ${place} no se usan para esto, porque algo falló al registrarlas.`,
   unreadable: "Ahora mismo no se pueden leer las cifras de ese hospital. Inténtelo de nuevo dentro de un momento.",
   noneReadable: "Ahora mismo no se puede leer ninguna cifra. Inténtelo de nuevo dentro de un momento.",
-  missing: (regions) => `Esto es sin contar ${regions}: ahora mismo no se pueden leer las cifras de allí.`,
+  missing: (regions) => `Esto es sin contar ${regions}: ahora mismo no se pueden usar las cifras de allí.`,
   notSent: (site) => `No se ha enviado nada, así que no sé qué respondería. Puede volver a preguntármelo o abrir la página por su cuenta: ${site}.`,
   noAnswer: (site) => `No ha llegado ninguna respuesta, así que no sé qué diría. Vuelva a intentarlo dentro de un momento o abra la página por su cuenta: ${site}.`,
   tooMuch: (site) => `Esa página quería usar la IA más de lo que vale una pregunta, así que la he parado. Puede abrirla por su cuenta: ${site}.`, // not read yet

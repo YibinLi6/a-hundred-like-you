@@ -1,13 +1,13 @@
-/* Experiment 4: a bright half where you write, and the dark floor on which a visitor reads it. */
+/* Experiment 5: a bright half where you write, and the dark floor on which a visitor reads it. */
 
-.lie, .hostile { --ground: #F58FB0; --ink: #1D1B2E; --quiet: #DE7097; --accent: #1D1B2E; }
+.lie, .lie + .folds { --ground: #F58FB0; --ink: #1D1B2E; --quiet: #DE7097; --accent: #1D1B2E; }
 .lie { grid-template: "top top" auto "title do" auto "play play" auto "seen seen" 1fr / minmax(max-content, 1fr) minmax(0, 48.5rem); }
 
 .play { grid-area: play; margin: 1.25rem var(--side) 1rem; }
-.lie textarea, .hostile textarea { display: block; width: 100%; padding: 1.1rem 1.4rem 1.25rem; border: 0; background: #FFF; color: #1D1B2E; font: 400 var(--t-sub)/1.25 var(--text); resize: none; field-sizing: content; }
+.lie textarea, #hostile textarea { display: block; width: 100%; padding: 1.1rem 1.4rem 1.25rem; border: 0; background: #FFF; color: #1D1B2E; font: 400 var(--t-sub)/1.25 var(--text); resize: none; field-sizing: content; }
 .lie textarea { min-height: 7.7rem; }
-.hostile textarea { min-height: 9rem; }
-.lie textarea:focus-visible, .hostile textarea:focus-visible { outline-offset: 0; }
+#hostile textarea { min-height: 9rem; }
+.lie textarea:focus-visible, #hostile textarea:focus-visible { outline-offset: 0; }
 .starters { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: .75rem -.6rem 0; }
 .starters button { margin: 0; min-height: 2.75rem; padding: .45rem .6rem .55rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
 .starters [aria-pressed="true"] { text-decoration: none; }
@@ -29,13 +29,12 @@
 .seen .line s.fresh { animation: strike .55s .3s cubic-bezier(.6, 0, .3, 1) both; }
 @keyframes strike { from { background-size: 0% .13em; } }
 @media (forced-colors: active) {
-  .lie textarea, .hostile textarea { border: 2px solid; }
+  .lie textarea, #hostile textarea { border: 2px solid; }
   .seen .line s { text-decoration: line-through; } /* it can't be drawn as a ground there */
   .seen .fact { forced-color-adjust: none; width: fit-content; padding-inline: .15em; background: Mark; color: MarkText; } /* and "yellow" has to stay true */
 }
 
-.hostile .t-say { max-width: 9em; }
-.hostile textarea { font-size: var(--t-lead); line-height: 1.4; }
+#hostile textarea { font-size: var(--t-lead); line-height: 1.4; }
 
 /* On a low screen, such as a laptop's, a sentence of two lines still leaves room for what follows. */
 @media (min-width: 62.01rem) and (max-height: 52rem) {

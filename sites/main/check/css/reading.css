@@ -2,8 +2,8 @@
 
 #read { --ground: #FFF6E0; --ink: #1D1B2E; --quiet: #E6DAB8; --accent: #C22A17; background: var(--ground); color: var(--ink); }
 .part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.25rem 4rem; align-items: start; padding: 4rem var(--side) 4.5rem; }
-.part + .part:not(.missing, .floor, #unseen) { padding-top: 0; }
-.part + .part:not(.missing, .floor, #unseen)::before { content: ""; grid-column: 1 / -1; border-top: var(--line) solid var(--ink); margin-bottom: 1.5rem; }
+.fold > .part { padding-top: 1rem; }
+.fold > .missing { padding-top: 2.5rem; }
 .from { font-size: var(--t-small); }
 
 /* The answers before anything else, the bad news among them. The first one took a test. */
@@ -109,6 +109,7 @@
 }
 @media (max-width: 44rem) {
   .part { gap: 2rem; padding-block: 3rem; }
+  .fold > .part:not(.missing) { padding-top: .75rem; }
   .groups tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--line) solid var(--ink); padding: .75rem 0 1rem; }
   .groups th { grid-column: 1 / -1; width: auto; }
   .groups :is(th, td) { border: 0; padding: 0; }

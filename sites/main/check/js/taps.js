@@ -1,4 +1,4 @@
-// Experiment 5. The reader answers the three questions about themselves, and the page lists all that
+// Experiment 6. The reader answers the three questions about themselves, and the page lists all that
 // leaves it. Then it asks another website for help, and shows the message word for word.
 
 import { sayAnswer } from "../../count/say.js";
