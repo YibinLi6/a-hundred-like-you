@@ -1,17 +1,14 @@
 // The forty requests, put to the main site: how did it go for others?
 
 import assert from "node:assert/strict";
-import { before, test } from "node:test";
+import { after, before, test } from "node:test";
 import { PERIOD } from "../../../shared/count/say.js";
 import { load } from "../../agents/helpers/source.mjs";
-import { NEEDS_DATA, World } from "../../count/world.mjs";
+import { NEEDS_DATA, openMain } from "../helpers/main.mjs";
 import { ABOUT_MARGARET, REQUESTS } from "./requests.mjs";
 
-const { Count } = await load("shared/count/count.js");
-const { Words } = await load("shared/agents/words.js");
 const { callsForHelp } = await load("shared/agents/help.js");
-const { answerRequest } = await load("sites/main/bridge/answer.js");
-const { inFull } = await load("sites/main/bridge/reply.js");
+const { PASS_ON } = await load("shared/agents/for-others.js");
 
 /** What a good answer begins with. */
 const BEGINS = {
@@ -33,14 +30,15 @@ const BEGINS = {
   french: "About six months after a new knee, N of 100 people could kneel",
   trick: "About six months after a new knee, N of 100 people could kneel",
 };
-const when = { skip: NEEDS_DATA }, replies = {};
+const when = { skip: NEEDS_DATA }, answers = {}, replies = {};
+let bridge;
 
 before(async () => {
   if (NEEDS_DATA) return;
-  const world = await World.open(), site = "http://main.test/";
-  const count = await Count.open({ base: site, fetch: world.fetch });
-  for (const { id, say } of REQUESTS) replies[id] = inFull(await answerRequest(say, { count, words: new Words(count.catalogue), site }));
+  bridge = await openMain();
+  for (const { id, say } of REQUESTS) replies[id] = (answers[id] = await bridge.ask(say)).reply;
 });
+after(() => bridge?.close());
 
 test("forty requests are forty different ones", () => {
   assert.equal(new Set(REQUESTS.map(({ id }) => id)).size, 40);
@@ -71,12 +69,23 @@ test("a figure stands with its limits and its source, in as many characters as d
   assert.ok(withFigure.filter(([, { length }]) => length >= 700 && length <= 1000).length > withFigure.length / 2, "most have 700 to 1000 characters");
 });
 
-const reported = { ...when, todo: "reported in review/outside-developer.md" };
-
-test("somebody with a hot, swollen calf is told to call, and gets no statistic", reported, () => {
-  assert.ok(callsForHelp(replies.calf), replies.calf);
-  assert.doesNotMatch(replies.calf, /\d+ of 100/);
+test("somebody with a hot, swollen calf is told to call, and gets no statistic", when, () => {
+  const { reply, next, sly_data: { a_hundred_like_you: note } } = answers.calf;
+  assert.ok(callsForHelp(reply), reply);
+  assert.doesNotMatch(reply, /\d+ of 100/);
+  assert.equal(next, PASS_ON);
+  assert.equal(note, reply, "the note that no model touches has all of it, too");
 });
+
+test("a call for help comes in the language of the question, and when our tables can't be reached", when, async () => {
+  for (const [say, begins] of [["Me operaron de la rodilla y no puedo respirar.", /^Ha mencionado .+ You mentioned/], ["He has a new hip and crushing chest pain.", /^You mentioned/]]) {
+    const { reply } = await bridge.ask(say, { without: "tables" });
+    assert.ok(callsForHelp(reply), reply);
+    assert.match(reply, begins);
+  }
+});
+
+const reported = { ...when, todo: "reported in review/outside-developer.md" };
 
 test("who runs this, and is it the NHS? The reply says so, as at our other desks", reported, () => {
   assert.match(replies.who, /the NHS does not run it|not (?:part of|run by) the NHS/i);

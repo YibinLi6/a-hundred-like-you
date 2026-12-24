@@ -5,6 +5,7 @@
 // The tool has one field, the request itself. With a field for every fact, small models filled in
 // what nobody had said. Here code reads the facts from the words, and says which ones it lacks.
 
+import { callFor, PASS_ON } from "../agents/for-others.js";
 import { Words } from "../agents/words.js";
 import { readAsk } from "../count/ask.js";
 import { Count } from "../count/count.js";
@@ -30,6 +31,9 @@ export function registerActions({ register }) {
       additionalProperties: false,
     },
     execute: async ({ request }, { callerOrigin } = {}) => {
+      // Somebody may need help now. That can't wait for our tables, or fail with them.
+      const call = await callFor(request);
+      if (call) return { reply: call, next: PASS_ON, sly_data: { [PRIVATE]: call } };
       const count = await Count.open({ base: SITE });
       const isOurs = count.regions.some(({ origin }) => new URL(origin).origin === callerOrigin);
       // Our desks ask in sentences that code can read, and show the answer on their own page.
