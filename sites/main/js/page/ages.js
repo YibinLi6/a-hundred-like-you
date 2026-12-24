@@ -2,12 +2,14 @@
 // here once more at each of four ages, and everybody finds themselves.
 //
 // The desks' tables don't hold age. So these figures come from a file of their own (tools/ages.mjs), and the part
-// says so. The file is fetched when somebody comes near, and it is the same one for every visitor and every goal.
+// says so. The file is fetched when somebody comes near, on a phone when they unfold the line that it waits behind.
+// It is the same one for every visitor and every goal.
 
 import { inFigures, NEW_JOINT, sayPeople } from "../../count/sentences.js";
 import { ENOUGH_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
 import { el, fill } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
+import { NARROW } from "./narrow.js";
 import { fromMe } from "./wording.js";
 
 /** In the order of AGES in count/ages.js. */
@@ -20,10 +22,11 @@ const figure = ({ share }) => t`${inFigures(ofHundred(share))} of 100`.with(({ o
 const column = (name, ...about) => el("div", {}, el("dt", {}, name), about);
 
 export function ages(page) {
-  const title = el("h3", { class: "t-sub" });
+  const title = el("span");
   const four = el("dl", { class: "ages" });
   const from = el("p");
-  const element = el("div", { id: "ages" }, title, four, from);
+  const element = el("div", { id: "ages" });
+  let line = null; // what it waits behind on a phone
   let group = null; // whose figures belong here: { question, match }
   let near = false, due = false; // whether somebody is here or nearly, and whether there is something new to say
 
@@ -46,10 +49,18 @@ export function ages(page) {
   }
 
   function look() {
-    if (!near || !due) return;
+    if (!near || !due || line?.open === false) return;
     due = false;
     show();
   }
+
+  function fold() {
+    line = NARROW.matches ? el("details", { onToggle: look }, el("summary", { class: "words" }, title), four, from) : null;
+    fill(element, line ?? [el("h3", { class: "t-sub" }, title), four, from]);
+    look();
+  }
+  NARROW.addEventListener("change", fold);
+  fold();
 
   // While the desks are added up nothing below the stage is there, so this waits for the answer, too.
   new IntersectionObserver(([{ isIntersecting }]) => { near = isIntersecting; look(); }, { rootMargin: "50%" }).observe(element);
