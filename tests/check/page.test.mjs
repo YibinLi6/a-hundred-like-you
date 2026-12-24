@@ -32,7 +32,7 @@ async function open(t, options) {
 
 test("for all nine regions the page has the same range as the main page", { skip }, async (t) => {
   const page = await open(t);
-  await untilText(page, "[data-sure]", new RegExp(`with all nine between ${facts["example-low"].value} and ${facts["example-high"].value}\\.$`));
+  await untilText(page, "[data-sure]", new RegExp(`, and all nine between ${facts["example-low"].value} and ${facts["example-high"].value}\\.$`));
 });
 
 test("no figure is typed into the page", async () => {
@@ -198,7 +198,7 @@ test("the links to our source code appear as soon as its address is published", 
     faults.set(epoch, (bytes) => Buffer.from(JSON.stringify({ ...JSON.parse(bytes), source })));
     return (await open(t)).locator("[data-source]").evaluateAll((all) => all.map((link) => (link.checkVisibility() ? link.href : "hidden")));
   };
-  const files = ["blob/HEAD/docs/KIT-REVIEW.md", "blob/HEAD/review/attack.md", "blob/HEAD/tests/kit/python.test.mjs",
+  const files = ["blob/HEAD/docs/KIT-REVIEW.md", "blob/HEAD/review/attack.md", "tree/HEAD/research/recount", "blob/HEAD/tests/kit/python.test.mjs",
     ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `commits/HEAD/research/${file}`), "tree/HEAD/research"];
   for (const file of files) await assert.doesNotReject(stat(inRoot(...file.split("/").slice(2))), `${file} is not in our source code`);
   assert.deepEqual(await linksWith(undefined), Array(files.length + 1).fill("hidden"));
