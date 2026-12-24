@@ -11,7 +11,7 @@
 // It knows the Agents class of shared/agents and nothing else about the site.
 
 import { callsForHelp } from "../agents/help.js";
-import { cutAt, endsSentence } from "./cut.js";
+import { cutAt, endsSentence, piecesOf } from "./cut.js";
 import { calm, el, fill, fitToText, label } from "./dom.js";
 import { tell } from "./ears.js";
 import { countOnce } from "./once.js";
@@ -151,7 +151,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     if (isWhole || (help && !before.firstChild)) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
     if (line.offsetHeight <= most) return;
-    const pieces = shown.flatMap((node) => (typeof node === "string" || node instanceof Sentence ? String(node).split(/(?<=\s)/) : [node]));
+    const pieces = shown.flatMap((node) => (typeof node === "string" || node instanceof Sentence ? piecesOf(String(node)) : [node]));
     const rest = el("button", { type: "button", onClick: openAll }, say.more);
     let fits = 0, tooMany = pieces.length;
     while (tooMany - fits > 1) {
@@ -162,7 +162,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
     const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));
     if (endsSentence(words[kept.length - 1])) return fill(line, kept, rest);
-    if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:(]+$/, ""));
+    if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:(，、；：（]+$/, ""));
     fill(line, kept, "… ", rest);
   }
 
