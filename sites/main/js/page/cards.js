@@ -43,7 +43,7 @@ export function broughtBy(page, which) {
 /** For somebody who may not read them: that these cards are in English, and who can help. Null when they aren't, or when all of the page is. */
 export function onlyInEnglish(page, cards) {
   if (cards.every(({ title }) => canSay(title))) return null;
-  return el("p", { class: "t-label" }, together(t`What follows is in English.`, page.voice.agents.mode !== "none" && t`Ask the guide, and it tells you what it says.`));
+  return el("p", { class: "t-label in-english" }, together(t`What follows is in English.`, page.voice.agents.mode !== "none" && t`Ask the guide, and it tells you what it says.`));
 }
 
 const isFor = (question) => (card) => card.goals?.includes(question.id) || card.goals?.length === 0;

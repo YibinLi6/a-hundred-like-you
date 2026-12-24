@@ -222,6 +222,7 @@
 /* The sender stands on the first card. */
 .found .cards { margin-top: 0; padding: 0 var(--side); }
 .found .cards > :first-child { margin-top: 0; }
+.found .in-english { padding-top: .75rem; border-top: var(--line) solid var(--ink); }
 .found-end { padding: 2.5rem var(--side) 3rem; }
 .found .card h2 { max-width: 17em; }
 .found .card p { font-size: var(--t-lead); }
