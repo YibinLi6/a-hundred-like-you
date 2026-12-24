@@ -45,8 +45,8 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
   --statement       one or two sentences on who runs this desk and where the answers come from
   --own-figures     also give this desk's own share for each question, for everybody to read. README.md
                     says what can be worked out from it. If the answers are not public, all desks have
-                    to agree. A figure is held back if only ${FEW} people or fewer are on one side of it.
-                    In a region with noise the figures are blurred, too, and each desk can decide alone.
+                    to agree, and a figure is held back if only ${FEW} people or fewer are on one side of it.
+                    In a region with noise the figures are blurred instead, and each desk can decide alone.
                     The first look, without --list, says what they cost the desk's patients.
   --records-are-public
                     with --own-figures, hold nothing back. Only for answers that anybody can already
