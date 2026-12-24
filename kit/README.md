@@ -6,7 +6,7 @@ tables of all hospitals in a region, and the random numbers cancel out. The exac
 
 - **For whom?** For whoever looks after a hospital's patient questionnaires. You know your way around Excel,
   and you don't mind typing a command.
-- **What do I need?** A CSV with one row for each patient, at least two more hospitals, and Node 22 or later.
+- **What do I need?** A CSV with your patients' answers, at least two more hospitals, and Node 22 or later.
   Node is a free program that runs the kit. If it is not on your computer, get it from
   [nodejs.org](https://nodejs.org), or ask your IT department.
 - **How long does it take?** We guess ten minutes to see it work, and an afternoon with a file of your own.
@@ -23,6 +23,7 @@ host. Anyone can add the tables up, in a web page too, and anyone can check them
 
 - [Why not simply publish the records?](#why-not-simply-publish-the-records)
 - [See it work](#see-it-work)
+- [In the United States](#in-the-united-states)
 - [From a CSV to a published region](#from-a-csv-to-a-published-region)
 - [A desk in Python](#a-desk-in-python)
 - [Your own questions](#your-own-questions)
@@ -73,6 +74,39 @@ $ node examples/veins/run.mjs
 
 `now=4` stands for people whose veins had kept them from all sport, hobbies and social life. 59 of 100 of
 them were not held back any more after the operation.
+
+## In the United States
+
+You may have the answers already. Since 1 July 2024, hospitals in Medicare's Inpatient Quality Reporting
+program have to ask patients before and after a planned first hip or knee replacement with a hospital stay:
+in the 90 days before surgery, and again 300 to 425 days after it. That goes for patients of 65 or over in
+fee-for-service Medicare, and at least half of their answers have to be complete. More about it is on
+[this page](https://www.aaos.org/registries/quality-collaborations/iqr-resources) of the American Academy of
+Orthopaedic Surgeons and in [these
+slides](https://www.aahks.org/wp-content/uploads/2024/11/Health-Policy-Fellow-Update-PRO-PM-AAHKS-Plate-10-29-24.pdf)
+of the American Association of Hip and Knee Surgeons. With this kit, hospitals can count such answers together,
+and tell the next patient how it went for people like them.
+
+Here are three made-up US hospitals with new knees, a year after surgery:
+
+```console
+$ node examples/knees-us/run.mjs
+  now=3      56 of 100          92 of 165 people   likely range 48 to 64
+```
+
+`now=3` stands for people who had a lot of difficulty getting up from a chair before surgery. 56 of 100 of
+them had little or none a year later. One of the hospitals has a row for each patient. The other two have a
+row for each survey and a date of birth instead of an age, and one of them writes 9999 for no answer. Their
+[own words](#if-your-file-has-a-row-for-each-survey) tell the kit what that means.
+
+- **It doesn't report to Medicare.** The kit does not replace anything you have to send in.
+- **No hospital has tried it.** The columns are made up, too. We don't know which ones Medicare or a registry
+  wants.
+- **The questions are not in it.** The three topics also come up in the questionnaire
+  [KOOS, JR.](https://www.hss.edu/files/hss-koos-jr.pdf), which nobody may change. Ask your patients with the
+  original.
+- **Real answers of this kind are not public.** For those we suggest at least ten hospitals and
+  [noise](#noise-for-data-that-is-not-public). The example has neither, to keep it short.
 
 ## From a CSV to a published region
 
@@ -264,6 +298,35 @@ The catalogue's name of the column always comes first. Under `columns`, your own
 not answer. What is the same in both need not be in there. The kit page writes this file for you as well, if
 you open your group's catalogue there next to your own file. It also makes a small `answers.csv` in the
 catalogue's words. No names and no dates of birth are in it, and the desk in this kit needs no `--words` for it.
+
+### If your file has a row for each survey
+
+Then a patient stands in the file twice, once from before the treatment and once from after it. The kit
+takes each row for a person, so `publish` stops when it sees such a file. Say in the same `words.json` which
+rows belong together:
+
+```json
+{
+  "visits": { "patient": "MRN", "column": "Survey", "before": "Pre-op", "after": "Post-op 1 year" },
+  "ages": { "Age": { "born": "DOB", "on": "Surgery Date" } },
+  "columns": { "Stairs, before": "Knee Stairs, before", "Stairs, after": "Knee Stairs, after" }
+}
+```
+
+`patient` is the column with the patient's number, and `column` the one that says which time it was. The kit
+makes one row out of the two, leaves out the rows from other times, and tells you how many. The answers in
+"Knee Stairs" are then in "Knee Stairs, before" and "Knee Stairs, after". What stands in only one of the rows,
+such as the date of surgery, is taken from there. If somebody was treated twice, use a column that has another
+number for each treatment.
+
+`ages` is for a file with a date of birth instead of an age. It makes a new column, here "Age", with the age
+on the day of surgery. The kit reads dates such as 2024-07-31, 7/31/2024, 31/7/2024, 31.7.2024 and
+31-JUL-2024. The kit page finds all of this by itself and writes it into `words.json` for you.
+
+Are before and after in two files? Copy one below the other in Excel first, and add a column that says which
+is which.
+
+### After a change
 
 The roster is made for one exact catalogue. After any change to it, make a new roster (step 2).
 
