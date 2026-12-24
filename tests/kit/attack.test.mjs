@@ -8,13 +8,14 @@ import { FEWEST_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
 import { fromTableFile, toTableFile } from "../../kit/lib/bytes.js";
 import { catalogueHash } from "../../kit/lib/catalogue.js";
 import { addUp, toCounts } from "../../kit/lib/hide.js";
+import { guessesRight } from "../../kit/lib/noise.js";
 import { openRegion } from "../../kit/lib/open.js";
 import { countedBehind } from "../../kit/lib/own.js";
 import { withFewPeople, withOneAnswer } from "../../kit/lib/totals.js";
 import { Clinics, CLINICS } from "./clinics.mjs";
 
 /** A document as one line for each paragraph, so that it doesn't matter where its lines break. */
-const documentAt = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8").replace(/\r?\n(?!\r?\n|[-|#])/g, " ");
+const documentAt = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8").replace(/\r?\n(?!\r?\n|[-|#]) */g, " ");
 const README = documentAt("kit/README.md"), FOR_HOSPITALS = documentAt("docs/FOR-HOSPITALS.md");
 
 let clinics;
@@ -139,4 +140,15 @@ test("whoever packs a region hears it, too, when random numbers might pass for a
   own.write(file, toTableFile(fromTableFile(own.read(file)).map((number) => number + 20_000)));
   await own.resign("site", "west");
   assert.match(own.must(...own.bundling()), /and checked that they add up\.\n"infection": with so few cells and such large counts, nobody can tell for sure that no random numbers are left\.\n/);
+});
+
+test("noise that hides next to nobody does not pass in silence", (t) => {
+  const facts = JSON.parse(readFileSync(new URL("../../shared/catalogue/facts.json", import.meta.url), "utf8"));
+  for (const noise of [5, 10, 20]) assert.equal(ofHundred(guessesRight(noise, 20)), facts[`noise-${noise}-guess`].value, "as in the README's table, for 20 questions");
+  assert.deepEqual([guessesRight(0, 20), Math.round(100 * guessesRight(1000, 1))], [1, 50], "always without noise, and like a coin with very much of it");
+
+  const weak = new Clinics().publishAll({ noise: 1 });
+  t.after(weak.remove);
+  assert.match(weak.must(...weak.bundling()), /somebody who knows everybody else's answers still guesses right 81 of 100 times\nwhether one person took part, if that person answered all 3 questions\./);
+  assert.match(README, /`bundle` tells you how often this guess is right with your own questions/);
 });

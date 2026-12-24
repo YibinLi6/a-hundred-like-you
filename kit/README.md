@@ -269,11 +269,12 @@ What it costs and what it gives, measured on the data this kit was made for: 40 
 | 10 | 59 of 100 times | 1.8 | 15.8 | 4.7 | 1.9 | 0.5 |
 | 20 | 54 of 100 times | 0.8 | 25.7 | 9.1 | 3.6 | 1.0 |
 
-The guess is made by somebody who knows the answers of everyone else in the region. Tossing a coin
-is right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. Epsilon is
-the measure that researchers use for the same thing (differential privacy, with a delta of 0.00001).
-The smaller it is, the better a person is hidden. The other columns show the middle case. In the
-worst 5 of 100 cases, the figure is off by about two to six times as much, or more.
+The guess is made by somebody who knows the answers of everyone else in the region. Tossing a coin is
+right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. With noise,
+`bundle` tells you how often this guess is right with your own questions. Epsilon is the measure that
+researchers use for the same thing (differential privacy, with a delta of 0.00001). The smaller it is,
+the better a person is hidden. The other columns show the middle case. In the worst 5 of 100 cases,
+the figure is off by about two to six times as much, or more.
 
 So noise works for large groups and ruins small ones. If you need it, use few traits.
 
