@@ -150,6 +150,7 @@ says("who asks and who it is about, as on a card", [
   ["A nurse with a disability asks. Patient: a man. Can't kneel at all. How many can kneel after a new knee?", "knee-kneel", { now: "0", sex: "man" }],
   ["A disabled daughter asks. Patient: a man. Now: can't kneel at all. How many can kneel after a new knee?", "knee-kneel", { now: "0", sex: "man" }],
   ["Lives with a partner who has a disability. Patient: a woman. Can't kneel at all. How many can kneel after a new knee?", "knee-kneel", { now: "0", sex: "woman" }],
+  ["Caller: a woman with a disability. Patient: a man who can't kneel at all. How many can kneel after a new knee?", "knee-kneel", { now: "0", sex: "man" }],
   ["Caller: woman, 40, disabled. Patient: man, can't kneel at all. How many can kneel after a new knee?", "knee-kneel", { now: "0", sex: "man" }],
   ["Asked by a disabled woman about her husband, who can't kneel at all. How many can kneel after a new knee?", "knee-kneel", { now: "0", sex: "man" }],
   // And here it is one.

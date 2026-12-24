@@ -155,7 +155,7 @@ export class Cast {
       const today = able(part);
       for (const who of [today && this.#ownerOf(part, ...today), this.#ownerAt(part, GETS)]) if (who) this.#described.add(who);
       if (main && !(main.helps && part.isLast)) about = main.who;
-      else if (WHO_ASKS.test(part.label)) about = part.isLast ? null : this.#writerIn(part);
+      else if (WHO_ASKS.test(part.heading || part.label)) about = part.isLast ? null : this.#writerIn(part);
     }
     const had = parts.map((part) => this.#ownerAt(part, HAD_IT));
     /** The person the request asks about: { id, sex }. Null when several could be meant, undefined when nobody is named. */
@@ -210,14 +210,15 @@ export class Cast {
     if (is.several) return [PEOPLE_ASKED, { does: true }];
     if (is.word && found.endsWith("s") && KIND.has(/^ (\w+)/.exec(rest)?.[1])) return [this.#named(is.word, found), { beside: true, owns: true }];
     const kin = SEX_OF[KIND.get(is.word)], says = ahead.slice(part.heading.length).trimStart();
-    if (WHO_ASKS.test(part.label) && !main && (kin || (is.group && SEX[found]))) {
+    const label = part.heading || part.label; // "Patient: a man who can't kneel"
+    if (WHO_ASKS.test(label) && !main && (kin || (is.group && SEX[found]))) {
       const who = kin ? this.#named(is.word, found) : this.#seen({ id: "asker", sex: SEX[found] });
       (kin ? this.#gone : this.#askers).add(who);
       return [who, { beside: true, whole: true }];
     }
     // "A son asks. Person: a woman": that is not the son. But in "I can't kneel. Person: a woman" it is who writes.
     const isNew = this.#askedFor.size > 0 || !this.#known.includes(ME);
-    if (WHO_IT_IS.test(part.label) && is.group && SEX[found] && !main && isNew && THE_PERSON.test(says + found)) return [this.#labelled(SEX[found], part.label), { whole: true }];
+    if (WHO_IT_IS.test(label) && is.group && SEX[found] && !main && isNew && THE_PERSON.test(says + found)) return [this.#labelled(SEX[found], label), { whole: true }];
     const isPerson = Boolean(is.group) && !main && THE_PERSON.test(ahead + found), sex = isPerson ? SEX[found] : kin, latest = this.#latest;
     // "She lives with her sister, a disabled woman", "my mother, a nurse", "a man, the visitor's husband": one person each.
     const isApposed = part.joined === "," && (isPerson || (KIND.has(is.word) && (/s $/.test(ahead) || (ahead === "" && /^an? /.test(found)))));
@@ -307,7 +308,7 @@ export class Cast {
     if (forWhom) return forWhom.who === PEOPLE_ASKED && !part.asks ? NOBODY : forWhom.who;
     const near = list.findLast((mention) => !mention.beside && mention.start < start);
     if (near) return near.does ? NOBODY : near.who;
-    return WHO_ASKS.test(part.label) ? this.#writerIn(part) : this.#before.get(part);
+    return WHO_ASKS.test(part.heading || part.label) ? this.#writerIn(part) : this.#before.get(part);
   }
 
   /** "Caller: a woman, 40, disabled": all of it is about who asks, up to the end of the sentence. */
