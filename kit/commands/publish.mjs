@@ -180,7 +180,7 @@ async function claimEdition(privateFile, { epoch, roster }, counts) {
     const secret = await readSecret(privateFile), before = secret.published[epoch];
     if (before === published) return;
     if (before) {
-      throw new PlainError(`${secret.name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. Ask for a new roster, which starts a new edition, and have every desk publish again.`);
+      throw new PlainError(`${secret.name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. A new edition shows the same, if every desk has published this one: the old total minus the new one. Then let it stand, and say next to the figure what is wrong with it. Ask for a new roster, which starts a new edition, only if some desk has not published yet. After that nobody may publish under this one any more.`);
     }
     secret.published[epoch] = published;
     await writeWhole(privateFile, jsonBytes(secret), { mode: 0o600, flush: true });

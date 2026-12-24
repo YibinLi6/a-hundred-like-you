@@ -73,3 +73,11 @@ test("a desk whose folder comes late must not be left out of a second round, and
   assert.match(README, /\*\*It has, or nobody knows\.\*\* Then the others must not start again without it\./);
   assert.match(FOR_HOSPITALS, /ask it whether it has published\..* If it has, they must not/);
 });
+
+test("whoever wants to correct a table hears that a new edition shows the correction, too", () => {
+  const [headings, first, ...rest] = clinics.read("north/answers.csv").toString().trim().split("\n");
+  clinics.write("corrected.csv", [headings, first.replace(/,No$/, ",Yes"), ...rest].join("\n"));
+  refuses(clinics.publishing("north", { answers: "corrected.csv" }), /A new edition shows the same, if every desk has published this one: the old total minus the new one\. Then let it stand/);
+  assert.match(README, /\*\*A patient wants to be taken out\.\*\*/);
+  assert.match(FOR_HOSPITALS, /Nobody can be taken out later/);
+});

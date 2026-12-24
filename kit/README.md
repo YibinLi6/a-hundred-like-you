@@ -362,6 +362,10 @@ if there are enough of them.
 that would give people away, let the edition stand, say next to the figure what is wrong with it, and do it
 right in the next period.
 
+**A patient wants to be taken out.** Once the total is online, that would do harm: the old total minus the
+new one would be this one person, with all their answers. So ask people before you count them, and leave out
+whoever objects before the desk publishes.
+
 ## A desk's own figures
 
 Normally a desk says nothing about itself. With `--own-figures`, `publish` also writes them into

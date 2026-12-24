@@ -83,7 +83,7 @@ Each hospital for its own answers, counts and key. Nobody holds everyone's answe
 
 ### How long does it last?
 
-The key is needed only until the total has been checked. You can stop after any year. But what is online stays online, because anybody may have kept a copy. So decide as if it were for good. A large quantum computer, if anyone ever builds one, could open old tables.
+The key is needed only until the total has been checked. You can stop after any year. But what is online stays online, because anybody may have kept a copy. So decide as if it were for good. Nobody can be taken out later: a new total without a patient would show exactly that patient's answers. A large quantum computer, if anyone ever builds one, could open old tables.
 
 ### What if something goes wrong?
 
