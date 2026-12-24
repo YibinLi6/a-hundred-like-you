@@ -138,7 +138,7 @@ test("the search finds the cards that fit, for the right joint, and no others", 
 
 test("a card that only shares a word with a request is none about it", () => {
   for (const [desk, about, joint] of [["evidence", "losing weight", "knee"], ["evidence", "older women", "knee"], ["evidence", "smoking and the wound", "hip"], ["evidence", "Does smoking matter?"],
-    ["evidence", "Do compression stockings help?"], ["recovery", "flying", "knee"], ["recovery", "sex", "hip"]]) {
+    ["evidence", "Do compression stockings help?"], ["recovery", "climbing a ladder", "knee"], ["recovery", "smoking", "hip"]]) {
     assert.deepEqual(find(desk, about, joint), [], about);
   }
   // When it is, and which kind of joint, is not yet what somebody asks about. Nor is it how people feel when they ask which of two is better.
@@ -153,7 +153,7 @@ test("a card that only shares a word with a request is none about it", () => {
 
 test("for something no card is about, the closest ones can be found", () => {
   const closest = (desk, about, joint) => closestCards(REAL[desk], words, { about, joint }).map(({ ref }) => ref);
-  assert.equal(closest("recovery", "flying", "knee")[0], "H07");
+  assert.equal(closest("recovery", "climbing a ladder", "knee")[0], "H08");
   assert.ok(closest("evidence", "dancing", "hip").includes("E11"));
   assert.deepEqual(closest("evidence", "tractors", "hip"), []);
 });

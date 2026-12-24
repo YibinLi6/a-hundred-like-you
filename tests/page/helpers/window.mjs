@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { tellLoops } from "../../loops.mjs";
+import { watch } from "./state.mjs";
 
 // With this Chrome tells a test what it tells a screen reader (helpers/ears.mjs).
 const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
@@ -12,7 +13,7 @@ export const browser = await chromium.launch({ channel: "chrome", args: [FOR_EAR
  * Opens the page in a window of its own.
  *
  * Whatever a test does, two things hold for all of them: the page asks nobody but our own sites, and
- * nothing goes wrong that the test did not expect.
+ * nothing goes wrong that the test did not expect. When a test fails, it says what the page was doing.
  *
  * :param t: the test, which closes the window when it ends
  * :param sites: what openSites returned
@@ -29,7 +30,7 @@ export async function openPage(t, sites, {
   path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, ...options
 } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", locale: "en-GB", ...options });
-  const page = await context.newPage();
+  const page = await context.newPage(), state = watch(page);
   const wrong = [], unknown = new Set();
   const { main, evidence, recovery, desks } = sites.origins;
   const known = [main, evidence, recovery, sites.relay, ...Object.values(desks), ...strangers];
@@ -38,6 +39,7 @@ export async function openPage(t, sites, {
   page.on("dialog", (dialog) => { wrong.push(`A dialog opened: ${dialog.message()}`); dialog.dismiss(); });
   context.on("request", (request) => { if (/^(https?|wss?):/.test(request.url()) && !known.includes(new URL(request.url()).origin)) unknown.add(request.url()); });
   t.after(async () => {
+    if (!t.passed) t.diagnostic(await state());
     await context.close();
     assert.deepEqual([...unknown], [], "the page asked a site that is not ours");
     assert.deepEqual(wrong, []);

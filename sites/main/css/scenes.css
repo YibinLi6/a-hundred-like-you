@@ -49,8 +49,13 @@
 .foot:has(.words:not([hidden])) { box-shadow: 0 calc(-1 * var(--line)) var(--ink); }
 .band .btn { scroll-margin-bottom: 7rem; } /* so that the foot does not cover the button somebody has come to by keyboard */
 @media (max-height: 36rem) { .foot { position: static; } }
-/* On a phone the goals come first, and the buttons after them. */
+/* On a phone the list goes on behind the guide's bar, and the bar has the way on (heard.js). */
 @media (max-width: 56rem) { #heard .foot { position: static; } }
+/* When the phone lies on its side the bar stands at the end of the page. So there the foot stays in sight, in one low row. */
+@media (min-width: 40.01rem) and (max-height: 26rem) {
+  #heard .foot { position: sticky; gap: .5rem 1rem; padding-block: .5rem; }
+  #heard .foot .btn { min-height: var(--touch); padding: .95rem 1.1rem; font-size: 1.3125rem; }
+}
 .brought { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .said .brought { margin-top: 0; }
 .switch.huge { flex: 1 1 100%; }

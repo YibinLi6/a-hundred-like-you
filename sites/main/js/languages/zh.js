@@ -86,6 +86,7 @@ export default {
   notUsed: (place) => `在${place}做手术的人的回答没有用在这里，因为记录时出了差错。`,
   unreadable: "现在读不到那家医院的数字。请过一会儿再试。",
   noneReadable: "现在读不到任何数字。请过一会儿再试。",
+  missing: (regions) => `这里没有算上${regions}：现在读不到那里的数字。`,
   notSent: (site) => `什么也没有发给${site}，所以我不知道那里会怎么说。您可以再问我一次，或自己打开那个网页。`,
   noAnswer: (site) => `${site}没有回答，所以我不知道那里会怎么说。请过一会儿再试，或自己打开那个网页。`,
   noHospital: "您没有选择医院，所以没有问任何人。想选择医院时，请再问我一次。",

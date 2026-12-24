@@ -4,6 +4,7 @@ import { sayRegion } from "../../count/say.js";
 import { answerFrom, ofHundred } from "../../kit/lib/answer.js";
 import { el, fill, number } from "../../ui/dom.js";
 import { VISITOR } from "./example.js";
+import { sayOthers } from "./words.js";
 
 /**
  * :param table: the table to fill
@@ -14,7 +15,7 @@ export function without({ table, says }, { layout, regions }) {
   const missing = regions.filter(({ ok }) => !ok);
   table.hidden = missing.length > 0;
   if (missing.length > 0) { // today it can be seen without a table
-    says.textContent = `${missing.map(sayRegion).join(" ")} The others still count.`;
+    says.textContent = `${missing.map(sayRegion).join(" ")} ${sayOthers(regions.length - missing.length)}`;
     return;
   }
   const lines = regions.map((region) => ({ region, ...answerWithout(region, { layout, regions }) }));
