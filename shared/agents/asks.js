@@ -76,12 +76,16 @@ export const isJust = (line, question, codes) => here(codes).some((code) => read
 /** Whether a question has a phrase of a line in it, in one of these languages. */
 export const isAsked = (line, question, codes) => here(codes).some((code) => reading(question, code).mentions(line)) || isJust(line, question, codes);
 
-const lines = new Map(); // language and line > its words
+const lines = new Map(); // "en bare" > the phrases of this line
+function lineFor(line, code) {
+  const key = `${code} ${line}`, words = PHRASES.get(code);
+  if (!lines.has(key)) lines.set(key, words[line] ? new Line(words[line], words) : null);
+  return lines.get(key);
+}
+/** A text without the phrases of a line, the way phrases are compared. */
 function without(line, text, code) {
-  const key = `${code} ${line}`, said = plain(text);
-  if (!lines.has(key)) lines.set(key, new Line(PHRASES.get(code)[line]));
-  const words = lines.get(key).for(said);
-  return words ? said.replace(words, " ") : said;
+  const said = plain(text), phrases = lineFor(line, code)?.for(said);
+  return phrases ? said.replace(phrases, " ") : said;
 }
 
 /** Whether a text only asks, without a word on what it is about: "What helps most after the operation?" */

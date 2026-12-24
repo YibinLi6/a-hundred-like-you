@@ -101,8 +101,8 @@ function isForThePage(visit, words) {
 // "I live alone" only tells about them when it stands next to what they want to do again.
 const ASKS_FOR_HELP = [...TROUBLES.filter((topic) => topic !== "swelling"), "told not to", "more help"];
 const ASKS_ALONE = ["living alone", "a fall"];
-function asksByTelling(visit, topics) {
-  const isAlone = !findsGoals(visit);
+function asksByTelling(visit, words, topics) {
+  const { goals, unasked } = visit.finder.match(words, visit.joint || "knee"), isAlone = !goals.length && !unasked.length;
   return topics.some((topic) => (ASKS_FOR_HELP.includes(topic) && (isAlone || visit.goals.length > 0)) || (isAlone && ASKS_ALONE.includes(topic)));
 }
 
@@ -111,7 +111,7 @@ function asksByTelling(visit, topics) {
 // comes first, and so does a goal as long as none is on the page, but for "My doctor said never kneel".
 function byTopic(visit, words) {
   const { finder, joint, goals } = visit, topics = finder.topicsIn(words);
-  if (!finder.isRequest(words) && !asksByTelling(visit, topics)) return [];
+  if (!finder.isRequest(words) && !asksByTelling(visit, words, topics)) return [];
   if (isForThePage(visit, words) || finder.asksAboutThePage(words) || finder.asks("privacy", words) || finder.asksADoctor(words) || finder.asksAboutDying(words)) return [];
   const telling = tellingTopic(visit, words), isAFigure = !asksForLeave(visit, words) && (!goals.length || asksForAFigure(visit, words));
   if (!telling && isAFigure && finder.match(finder.subjectsIn(words).question, joint || "knee").goals.some(({ strong }) => strong)) return [];

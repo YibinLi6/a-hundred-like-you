@@ -7,7 +7,7 @@ import { languageOf, languagesOf } from "./language.js";
 import { HAN } from "./phrases.js";
 import { clauses, fold } from "./quotes.js";
 
-const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when(?! (?:i|we|she|he|they|it|my|her|his|the|mum|mom|dad)\b)|why|can|could|may|must|is|are|was|were|am|does|do|did|has|have|will|would|should|tell|show|find|explain|any (?=.* (?:in|for|to|with|if)\b))\b/i;
+const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when(?! (?:i|we|she|he|they|it|my|her|his|the|mum|mom|dad)\b)|why|can|could|may|must|is|are|was|were|am(?= (?:i|we)\b)|does|do|did|has|have|will|would|should|tell|show|find|explain|any (?=.* (?:in|for|to|with|if)\b))\b/i;
 // "It still puffs up, is that normal"
 const AFTER_A_COMMA = /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
 // "Front crawl ok", "a numb patch beside the scar, normal": a verdict at the end asks for one, but not "I'm ok" and
