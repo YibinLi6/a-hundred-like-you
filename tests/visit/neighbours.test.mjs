@@ -165,6 +165,18 @@ test("the month is the one they mean, and never the one of the operation", async
   for (const typed of ["What can I sow now?", "What can I sow next month?", "My knee op is in May. What can I plant in September?"]) assert.equal((await typing(typed)).says, ONLY_SPRING, typed);
 });
 
+test("the question that the page offers next to the advice on kneeling is understood for each month", async () => {
+  for (const [wish, question] of [
+    ["I want to kneel in my garden again. It is my knee.", (name) => `My operation is in ${name}. What could I sow once I may kneel again?`],
+    ["My mum wants to kneel in her garden again. It is her knee.", (name) => `My mum's operation is in ${name}. What could my mum sow once kneeling is allowed again?`],
+  ]) {
+    for (let month = 1; month <= 12; month += 1) {
+      const { steps, visit } = await typing(wish, question(monthName(month, "en")));
+      assert.deepEqual([steps[0]?.[0], operationMonth(visit)], ["recovery", month], question(monthName(month, "en")));
+    }
+  }
+});
+
 test("the page can ask in which month the operation is, as far as they have told it", async () => {
   for (const [texts, month] of [
     [["My knee operation is in May and I want to kneel in my garden again."], 5], [["My hip operation is in May.", "No, the operation is in July."], 7],
