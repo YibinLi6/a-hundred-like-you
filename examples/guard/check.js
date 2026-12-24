@@ -6,8 +6,9 @@
 //
 // Set each part as text, never as HTML.
 
-import { factsIn, weekdayOf } from "./facts.js";
+import { COUNTS, factsIn, weekdayOf, wordsOf } from "./facts.js";
 import { figuresIn, UNITS } from "./figures.js";
+import { fits, isSameWord, isWorkedOut } from "./sums.js";
 
 /** Why something was struck, by its kind, in words for the visitor. */
 export const WHY = {
@@ -24,74 +25,63 @@ export const WHY = {
   weekday: "a day without a source",
   phone: "a phone number nobody checked",
   link: "a web address nobody checked",
+  code: "a code nobody checked",
+  address: "an address nobody checked",
 };
 
-// What a tool's figure may be for the AI's to stand on it. "number" is one whose name says nothing.
-const FROM = {
-  money: ["money", "number"], percent: ["percent", "number"], count: ["count", "number"], rating: ["rating", "number"],
-  number: ["number", "money", "percent", "count", "rating", "size", "time", "label", "length"],
-};
-const NEARLY = 0.1; // how far "about" may be off
 const ABOUT = /(?:^|[\s(])(?:about|around|roughly|nearly|almost|approximately|approx\.?|circa|ca\.?|some|(?:just |a (?:little|bit) )?(?:over|under|(?:more|less) than)|etwa|rund|ungefähr|fast|knapp|environ|presque|près de|unos|unas|casi|cerca de|quasi|quase|około|prawie|aproximativ|aproape|yaklaşık)\s+$|[~≈]\s?$/iu;
 // Their own budget may be said again as theirs. "Is it £10?" is no reason to say that it is.
 const TO_THEM = /(?<!\p{L})(?:you|your|yours|budget|with|under|below|within|up to|usted|su|tu|tú|vous|votre|vos|ihr|ihre[nmr]?|sie|du|dein\p{L}*|lei|suo|sua|seu|você|twój|pan|pani|dumneavoastră|siz\p{L}*)(?!\p{L})/iu;
+// The tools say when it is open. On which days it is closed follows from that.
+const CLOSED = /(?<!\p{L})(?:closed|shut|not|no|except|\p{L}+n['’]t|geschlossen|zu|kein\p{L}*|nicht|außer|fermé\p{L}*|sauf|pas|cerrad\p{L}*|excepto|chius\p{L}*|tranne|fechad\p{L}*|zamknięt\p{L}*|nieczynn\p{L}*|închis\p{L}*|kapalı)(?!\p{L})/iu;
 
-const isSame = (one, other) => Math.abs(one - other) < 1e-6 * Math.max(1, Math.abs(other));
-const placesOf = (value) => (String(value).split(".")[1] ?? "").length;
-const isRounded = (said, known) => isSame(said, Number(known.toFixed(placesOf(said))));
-const isNear = (said, known) => Math.abs(said - known) <= NEARLY * Math.abs(known);
-/** Whether one figure is another one, or rounds to it: 4.76 is "4.8", and with "about", 14.50 is "15". */
-const fits = (said, known, isAbout) => isSame(said, known) || (placesOf(said) > 0 && isRounded(said, known)) || (isAbout && isNear(said, known));
-
-const valuesOf = (facts, kinds) => facts.filter(({ kind }) => kinds.includes(kind)).flatMap(({ values }) => values);
-const inUnit = (value, unit) => value * UNITS[unit][1];
-const isTime = (said, known) => said.at === known.at || (!(said.isSure && known.isSure) && (said.at - known.at) % 720 === 0); // "at 7" may be 19:00
-const isDate = (said, known) => said.day === known.day && [["month"], ["year"]].every(([part]) => said[part] === null || known[part] === null || said[part] === known[part]);
+// Any of these gives a number that says no more. A size or a price does so too: "size 38".
+const NUMBERS = ["number", "any", "money", "percent", "count", "rating", "size", "time", "label", "length", "address"];
 const digits = (text) => text.replace(/\P{Nd}/gu, "").slice(-9);
 const address = (text) => text.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/.,;:!?]+$/, "");
-
-/** Whether the tools have given this figure, as it is or in another unit. */
-function isGiven(figure, facts, isAbout) {
-  const { kind, values = [] } = figure, of = (wanted) => facts.filter((fact) => fact.kind === wanted);
-  const some = (kinds) => values.every((value) => valuesOf(facts, kinds).some((known) => fits(value, known, isAbout)));
-  if (kind === "time" || kind === "size") {
-    const { unit } = figure, [base, factor] = UNITS[unit];
-    if (values.includes("few")) return of(kind).some((fact) => UNITS[fact.unit][0] === base); // "in a few days"
-    return values.every((value) => valuesOf(facts, ["number"]).some((known) => fits(value, known, isAbout)) || of(kind).some((fact) => UNITS[fact.unit][0] === base && fact.values.some((known) => {
-      const here = inUnit(known, fact.unit) / factor;
-      return fits(value, here, isAbout) || (fact.unit !== unit && isRounded(value, here) && isNear(value, here));
-    })));
-  }
-  if (kind === "clock") return figure.times.every((time) => of("clock").some((fact) => fact.times.some((known) => isTime(time, known)))) || (figure.value !== undefined && valuesOf(facts, FROM.number).includes(figure.value));
-  if (kind === "date") {
-    const known = of("date").flatMap(({ dates }) => dates);
-    return figure.dates.every((date) => [date, date.orElse].some((one) => one && known.some((other) => isDate(one, other) && (figure.weekday === undefined || !other.year || weekdayOf(other) === figure.weekday))));
-  }
-  if (kind === "weekday") return of(kind).some(({ weekday }) => weekday === figure.weekday);
-  if (kind === "share") return of(kind).some(({ key }) => key === figure.key) || (values.length > 0 && values.every((value) => valuesOf(facts, FROM.number).some((known) => isSame(value, known))));
-  if (kind === "phone") return of(kind).some(({ text }) => digits(text) === digits(figure.text));
-  if (kind === "link") return of(kind).some(({ text }) => address(text).startsWith(address(figure.text)));
-  if (kind === "percent" && values.every((value) => valuesOf(facts, FROM.percent).some((known) => known > 0 && known < 1 && isSame(value, known * 100)))) return true;
-  return some(FROM[kind]);
-}
-
-const MOST_NAMED = 4;
-const wordsOf = (text) => new Set(text.toLowerCase().match(/\p{L}{3,}/gu));
-const isNamed = ({ names = [] }, said) => names.some((name) => [...said].some((word) => word.startsWith(name) || (name.length > 3 && name.startsWith(word))));
+const isTime = (said, known) => said.at === known.at || (!(said.isSure && known.isSure) && (said.at - known.at) % 720 === 0); // "at 7" may be 19:00
+const isDate = (said, known) => said.day === known.day && ["month", "year"].every((part) => said[part] === null || known[part] === null || said[part] === known[part]);
 
 /**
- * Whether an amount is a sum of prices, such as "£18.45 with delivery": of things that are named there, as often as a
- * number there says, and with the amounts that stand there already.
+ * The facts that may stand behind a figure of this kind. A number whose name we don't know, such as "portions", is no
+ * price. It may be one when no tool marks its prices, when it has a decimal point, or when the sentence says its name.
  */
-function isCounted(value, { prices, words, times, said }) {
-  const named = [...new Set(prices.filter((price) => isNamed(price, words)).flatMap(({ values }) => values))];
-  if (named.length > MOST_NAMED) return false;
-  const sums = named.reduce((all, price) => all.flatMap((sum) => [0, 1, ...times].map((often) => sum + often * price)), [0]);
-  return sums.some((sum) => (sum > 0 && isSame(sum, value)) || said.some((other) => (sum > 0 || other !== value) && (isSame(sum + other, value) || isSame(Math.abs(sum - other), value))));
+function sourcesOf(kind, facts, words) {
+  const own = facts.filter((fact) => fact.kind === kind), isOnlyWay = ["money", "count"].includes(kind) && !own.length;
+  const isMeant = (fact) => isOnlyWay || (kind === "money" && !Number.isInteger(fact.values[0])) || fact.own.some((name) => words.some((word) => isSameWord(word, name)));
+  return [...own, ...facts.filter((fact) => fact.kind === "any" || (fact.kind === "number" && isMeant(fact)))];
 }
 
-const startOfSentence = (text, at) => Math.max(0, ...[...text.slice(0, at).matchAll(/[.!?…]\s+|\n/g)].map(({ 0: end, index }) => index + end.length));
-const sentenceAt = (text, at) => { const from = startOfSentence(text, at), end = text.slice(at).search(/[.!?…](?:\s|$)|\n/); return text.slice(from, end < 0 ? text.length : at + end); };
+/** Whether the tools have given this figure, as it is or in another unit. */
+function isGiven(figure, facts, { words, isAbout }) {
+  if (figure.or && isGiven(figure.or, facts, { words, isAbout })) return true;
+  const { kind, values = [], unit } = figure, of = (wanted) => facts.filter((fact) => fact.kind === wanted);
+  const isOneOf = (value, list) => list.some((known) => known.values.some((one) => fits(value, one, isAbout)));
+  if (kind === "clock") return figure.times.every((time) => of("clock").some((fact) => fact.times.some((known) => isTime(time, known))));
+  if (kind === "date") return figure.dates.every((date) => [date, date.orElse].some((one) => one && of("date").some(({ dates: [known] }) => isDate(one, known) && (figure.weekday === undefined || !known.year || weekdayOf(known) === figure.weekday))));
+  if (kind === "weekday") return of(kind).some(({ weekday }) => weekday === figure.weekday);
+  if (kind === "phone") return of(kind).some(({ text }) => digits(text) === digits(figure.text));
+  if (kind === "link") return of(kind).some(({ text }) => address(text).startsWith(address(figure.text)));
+  if (kind === "code") return of("text").some(({ text }) => text.includes(figure.text.toLowerCase()));
+  if (kind === "address") return isGiven({ kind: "number", values }, facts, {}) && of("text").some(({ text }) => text.includes(figure.street.toLowerCase()));
+  if (kind === "number" || kind === "share") return of(kind).some(({ key }) => key && key === figure.key) || (values.length > 0 && values.every((value) => isOneOf(value, facts.filter((fact) => NUMBERS.includes(fact.kind)))));
+  const sources = sourcesOf(kind, facts, words);
+  if (kind === "percent" && values.every((value) => sources.some(({ values: [known] }) => known > 0 && known < 1 && fits(value, known * 100, isAbout)))) return true; // 0.2 is 20%
+  if (!unit) return values.every((value) => isOneOf(value, sources));
+  const [base, factor] = UNITS[unit], isHere = (fact) => !fact.unit || UNITS[fact.unit][0] === base;
+  const known = sources.filter(isHere).flatMap((fact) => fact.values.map((value) => ({ value: fact.unit ? (value * UNITS[fact.unit][1]) / factor : value, isOther: Boolean(fact.unit) && fact.unit !== unit })));
+  // "In a few days" is right for 2 to 4 days. "11 inches" is right for 28 cm, but "a week" is not for 4 days.
+  return values.every((value) => known.some((one) => (value === "few" ? one.value >= 2 && one.value < 10 : fits(value, one.value, isAbout) || (one.isOther && fits(value, one.value, true) && Math.round(one.value) === value))));
+}
+
+/** A tool that has 1450 and 895 as prices, and none below 100 or with a decimal point, may mean £14.50 and £8.95. */
+function inPounds(facts) {
+  const mayBeInCoins = facts.every(({ kind, values }) => kind !== "money" || values.every((value) => value === 0 || (value >= 100 && Number.isInteger(value))));
+  return facts.flatMap((fact) => (fact.kind !== "coins" ? [fact] : mayBeInCoins ? [{ ...fact, kind: "money" }] : []));
+}
+
+const startOf = (text, at) => Math.max(0, ...[...text.slice(0, at).matchAll(/[.!?…]\s+|\n/g)].map(({ 0: end, index }) => index + end.length));
+const sentenceAt = (text, at) => { const end = text.slice(at).search(/[.!?…](?:\s|$)|\n/); return text.slice(startOf(text, at), end < 0 ? text.length : at + end); };
 
 /**
  * Checks what an AI wrote.
@@ -103,22 +93,25 @@ const sentenceAt = (text, at) => { const from = startOfSentence(text, at), end =
  * :return: the text in parts: { type: "text", text } and { type: "struck", text, why }
  */
 export function check(text, { results = [], visitor = "", told = "" } = {}) {
-  const facts = factsIn([...[results].flat(), told]).slice(1); // without the number of these arguments
-  const theirs = factsIn(visitor), figures = figuresIn(text);
-  const isTheirs = (figure) => isGiven(figure, theirs, false) && (!["money", "percent"].includes(figure.kind) || TO_THEM.test(sentenceAt(text, figure.start)));
-  const isOpen = ({ isTalk, start, ...figure }) => !isTalk && !isGiven(figure, facts, ABOUT.test(text.slice(0, start))) && !isTheirs({ start, ...figure });
-  let struck = figures.filter(isOpen);
+  // "In three sentences" in what the AI was told is no number that anything has.
+  const facts = [...[results].flat().flatMap((one) => inPounds(factsIn(one))), ...factsIn(told).filter(({ kind }) => kind !== "any")];
+  const theirs = factsIn(visitor), counted = facts.filter(({ kind }) => kind === "count").flatMap(({ names }) => names.filter((name) => COUNTS.has(name)));
+  const figures = figuresIn(text).map((figure) => {
+    const sentence = sentenceAt(text, figure.start), next = wordsOf(/^(?:\s+\p{L}+){1,2}/u.exec(text.slice(figure.end))?.[0] ?? "");
+    // "7 places" is a claim once a tool counts places.
+    const isCount = figure.isTalk && figure.values[0] > 1 && counted.some((name) => next.some((word) => isSameWord(word, name)));
+    return { ...figure, sentence, words: wordsOf(sentence), isAbout: ABOUT.test(text.slice(0, figure.start)), isToThem: TO_THEM.test(sentence), ...(isCount && { isTalk: false, kind: "count", isPlain: true }) };
+  });
+  const isTheirs = (figure) => (figure.isPlain || !["count", "rating"].includes(figure.kind)) && (!["money", "percent"].includes(figure.kind) || figure.isToThem) && isGiven(figure, theirs, figure);
+  const isClosed = ({ kind, sentence }) => kind === "weekday" && facts.some((fact) => fact.kind === kind) && CLOSED.test(sentence);
+  let struck = figures.filter((figure) => !figure.isTalk && !isGiven(figure, facts, figure) && !isTheirs(figure) && !isClosed(figure));
 
-  // A sum of prices needs no source of its own. What was counted once may be part of the next sum.
-  const prices = facts.filter(({ kind }) => kind === "money"), numbers = (list) => valuesOf(list, ["number", "count"]).filter((value) => Number.isInteger(value) && value > 1);
+  // What the AI has worked out needs no source of its own. One result may be part of the next one.
   for (let before = 0; before !== struck.length;) {
     before = struck.length;
-    const said = [...valuesOf(figures.filter((figure) => !struck.includes(figure)), ["money"]), ...valuesOf(theirs, ["money"])];
-    struck = struck.filter((figure) => {
-      if (figure.kind !== "money") return true;
-      const sentence = sentenceAt(text, figure.start), times = [...new Set([...numbers(figuresIn(sentence)), ...numbers(theirs)])];
-      return !figure.values.every((value) => [sentence, text].some((where) => isCounted(value, { prices, said, times, words: wordsOf(where) })));
-    });
+    const said = figures.filter((figure) => !struck.includes(figure));
+    // "That is £18.45 with delivery": the mug may be named in another sentence, or only by the visitor.
+    struck = struck.filter((figure) => ![figure.words, wordsOf(text), ...(figure.kind === "money" ? [wordsOf(`${text} ${visitor}`)] : [])].some((words) => isWorkedOut(figure, { facts, said, theirs, words, isToThem: figure.isToThem })));
   }
 
   const parts = [];
