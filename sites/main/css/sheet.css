@@ -5,6 +5,8 @@
 
 .table { display: grid; grid-template-columns: minmax(0, 54rem) minmax(17rem, 1fr); gap: 4rem; align-items: start; padding: .8125rem var(--side) 2.5rem; }
 .sheet .side { position: sticky; top: 2rem; }
+.copy { grid-column: 1; }
+.copy h2.t-say { margin-bottom: 1.5rem; }
 .sheet .side > * + * { margin-top: 1.5rem; }
 .sheet [role="status"]:empty { display: none; }
 .do { display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -105,6 +107,8 @@
   @page { margin: 11mm; }
   body:has(.sheet:not([hidden])) .top, .sheet .stand, .trial, .sheet .side, .paper button, .paper details { display: none !important; }
   .table { display: block; padding: 0; }
+  .copy { break-before: page; }
+  .copy > h2 { display: none; }
   .paper { --u: var(--type, 9.6pt); padding: 0; }
   .tight .paper { --close: 1; }
   .tight footer p { display: inline; }

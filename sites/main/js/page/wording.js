@@ -3,7 +3,7 @@
 import { everyText, Sentence, t } from "../../ui/translate.js";
 
 /** "Kneel down and get up again" in the middle of a sentence. */
-export const lower = (sentence) => sentence.changed((text, i) => (i === 0 ? text.charAt(0).toLowerCase() + text.slice(1) : text));
+export const lower = (sentence) => sentence.changed((text, i, { region }) => (i === 0 ? text.charAt(0).toLocaleLowerCase(region) + text.slice(1) : text));
 
 /**
  * What people were asked about a goal: { when, what }. Most questions were asked before and after, and
@@ -57,8 +57,20 @@ const TOLD = {
 };
 export const told = ({ id, answers }) => TOLD[topic(id)] ?? (answers.length > 2 ? t`How easily?` : t`How many?`);
 
-/** The same with the words of every text in it changed. */
-const reworded = (said, change) => everyText(said, (text) => (text instanceof Sentence ? text.changed(change) : change(text)));
+/**
+ * The same with the words of every text in it changed. English does that by the rules below: change(text).
+ * The file of another language says what becomes of which of its words, under this name.
+ */
+const reworded = (said, change, name, whose) => everyText(said, (text) => (text instanceof Sentence
+  ? text.changed((words, i, language) => (language[name] ? exchanged(words, language[name], whose && String(t(whose))) : change(words)))
+  : change(text)));
+
+/** Exchanges words for others: { "como usted": "como su {1}" }. Of two that fit, the first counts. */
+function exchanged(text, others, person) {
+  const words = Object.keys(others).find((one) => text.includes(one));
+  if (!words) return text;
+  return text.split(words).map((rest) => exchanged(rest, others, person)).join(others[words].replace("{1}", person));
+}
 
 /**
  * Our sentences speak of "people like you". To somebody who asks for their mum they say "people like
@@ -67,15 +79,14 @@ const reworded = (said, change) => everyText(said, (text) => (text instanceof Se
  * :param said: a text, or anything with texts in it, such as what sayAnswer() gave
  * :param whose: "mum", or null when the visitor asks for themselves (see whose.js)
  */
-export function forWhom(said, whose) {
-  if (!whose) return said;
-  return reworded(said, (text) => text
-    .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`).replace(/\byou\b(?! said\b)/g, `your ${whose}`));
-}
+export const forWhom = (said, whose) => (whose ? reworded(said, (text) => aboutTheirs(text, whose), "forWhom", whose) : said);
+
+const aboutTheirs = (text, whose) => text
+  .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`).replace(/\byou\b(?! said\b)/g, `your ${whose}`);
 
 /** The same sentences on the sheet, where the visitor speaks: "people like me", "people like my mum". */
-export const asMe = (said, whose = null) => reworded(forWhom(said, whose), (text) => (whose ? text.replaceAll(`your ${whose}`, `my ${whose}`).replaceAll(`Your ${whose}`, `My ${whose}`) : text)
-  .replace(/\bYou (can|have)\b/g, "I $1").replace(/\byou said\b/g, "I said").replace(/\byou\b/g, "me"));
+export const asMe = (said, whose = null) => reworded(said, (text) => (whose ? aboutTheirs(text, whose).replaceAll(`your ${whose}`, `my ${whose}`).replaceAll(`Your ${whose}`, `My ${whose}`) : text)
+  .replace(/\bYou (can|have)\b/g, "I $1").replace(/\byou said\b/g, "I said").replace(/\byou\b/g, "me"), whose ? "asTheirs" : "asMe", whose);
 
 /** What somebody does, in the words of our cards: "I live alone", "if I limp". */
 const DOES = { want: "wants", live: "lives", limp: "limps", get: "gets", choose: "chooses", hope: "hopes", know: "knows", go: "goes", take: "takes", need: "needs", forget: "forgets" };
@@ -85,7 +96,7 @@ const DOES = { want: "wants", live: "lives", limp: "limps", get: "gets", choose:
  * me?" becomes "... for my mum?". What the visitor said is quoted as it is, and the one card for those
  * who help at home is about the visitor.
  */
-export const fromMe = (said, whose) => (whose ? reworded(said, (text) => aboutThem(text, whose)) : said);
+export const fromMe = (said, whose) => (whose ? reworded(said, (text) => aboutThem(text, whose), "fromMe", whose) : said);
 
 function aboutThem(text, whose) {
   if (new RegExp(`\\b${whose}\\b`, "i").test(text) || /\bI will be helping\b/.test(text)) return text;

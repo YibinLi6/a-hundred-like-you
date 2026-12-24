@@ -19,6 +19,8 @@ const sentences = {
   // --- The first screen ---------------------------------------------------------------------------
 
   "Skip to the text": "Ir al texto",
+  "The page is now in your language. An AI translated it, and no person has checked it yet.": "La página está ahora en español. La ha traducido una IA, y ninguna persona la ha revisado todavía.",
+  "Chest pain, trouble breathing or a bad fall: call {1}. Anything else that can't wait: call {2}.": "Si siente dolor en el pecho, le cuesta respirar o ha tenido una mala caída, llame al {1}. Para cualquier otra cosa que no pueda esperar, llame al {2}.",
   "Watch an example": "Ver un ejemplo (en inglés)",
   "How it works": "Cómo funciona",
   "Set up the AI guide": "Configurar la IA",
@@ -607,11 +609,6 @@ const sentences = {
   "often limped because of the knee": "cojeaban a menudo por la rodilla",
   "limped only sometimes or just at first because of the knee": "cojeaban por la rodilla solo a veces, o solo al principio",
   "rarely or never limped because of the knee": "rara vez o nunca cojeaban por la rodilla",
-  "limped all the time because of the hip": "cojeaban todo el tiempo por la cadera",
-  "limped most of the time because of the hip": "cojeaban la mayor parte del tiempo por la cadera",
-  "often limped because of the hip": "cojeaban a menudo por la cadera",
-  "limped only sometimes or just at first because of the hip": "cojeaban por la cadera solo a veces, o solo al principio",
-  "rarely or never limped because of the hip": "rara vez o nunca cojeaban por la cadera",
   "could not do their usual work because of the pain": "no podían hacer su trabajo de siempre por el dolor",
   "were held back a great deal in their usual work by the pain": "tenían muy limitado su trabajo de siempre por el dolor",
   "were held back moderately in their usual work by the pain": "tenían moderadamente limitado su trabajo de siempre por el dolor",
@@ -631,16 +628,16 @@ const sentences = {
   "Too few people {1}, so this figure leaves that answer out and counts women and men together.": "Muy pocas personas {1}, así que esta cifra deja fuera esa respuesta y cuenta juntos a mujeres y hombres.",
   "Too few people {1}, so this figure leaves that answer out, and what you said about {2}.": "Muy pocas personas {1}, así que esta cifra deja fuera esa respuesta y lo que usted dijo sobre {2}.",
   "Too few people {1}, so this figure leaves that answer out, and what you said about {2} and counts women and men together.": "Muy pocas personas {1}, así que esta cifra deja fuera esa respuesta y lo que usted dijo sobre {2}, y cuenta juntos a mujeres y hombres.",
-  "said the same about today as you": "respondieron lo mismo que usted sobre cómo está hoy",
-  "today": "cómo está hoy",
+  "said the same about today as you": "respondieron lo mismo que usted sobre la situación de hoy",
+  "today": "la situación de hoy",
   "said the same about having a disability as you": "respondieron lo mismo que usted sobre tener una discapacidad",
   "having a disability": "tener una discapacidad",
   "said the same about feeling anxious or low as you": "respondieron lo mismo que usted sobre sentir ansiedad o desánimo",
   "feeling anxious or low": "sentir ansiedad o desánimo",
   "said the same about other health conditions as you": "respondieron lo mismo que usted sobre otras enfermedades",
   "other health conditions": "otras enfermedades",
-  "said the same as you about how long it has been a problem": "respondieron lo mismo que usted sobre desde cuándo tiene el problema",
-  "how long it has been a problem": "desde cuándo tiene el problema",
+  "said the same as you about how long it has been a problem": "respondieron lo mismo que usted sobre la duración del problema",
+  "how long it has been a problem": "la duración del problema",
 
   // --- All the answers people gave, and how it was before the operation ----------------------------
 
@@ -846,6 +843,8 @@ const sentences = {
 
   // --- The sheet for the appointment --------------------------------------------------------------
 
+  "The same page in English comes with it, for the surgeon.": "Con ella va la misma hoja en inglés, para el cirujano.",
+  "The same in English, for the surgeon": "Lo mismo en inglés, para el cirujano",
   "For my appointment": "Para mi cita",
   "About a new knee": "Sobre una prótesis de rodilla",
   "About a new hip": "Sobre una prótesis de cadera",
@@ -1122,6 +1121,7 @@ const sentences = {
 
   // --- When something went wrong ------------------------------------------------------------------
 
+  "Without an AI this page can't read that language. Please tap what matters to you.": "Sin una IA, esta página no puede leer ese idioma. Toque lo que le importa, por favor.",
   "No AI is set up. You can go on by tapping, or set one up in the AI settings.": "No hay ninguna IA configurada. Puede seguir tocando los botones, o configurar una en los ajustes de la IA.",
   "That looks like it holds a key or a password, so it was not sent. Keys belong in the AI settings only.": "Parece que ahí hay una clave o una contraseña, así que no se ha enviado. Las claves solo van en los ajustes de la IA.",
   "Please type something first.": "Escriba algo primero, por favor.",
@@ -1184,4 +1184,24 @@ const sentences = {
   "brother-in-law": "cuñado",
 };
 
-export default { region: "es-ES", sentences, asked };
+// How a sentence changes with whoever speaks or is spoken of. On the left what stands in a sentence
+// above, on the right what becomes of it, with the person at {1}. Of two that fit, the first counts.
+
+/** To a daughter who asks for her mother. What she said is still what she said. */
+const forWhom = { "usted dijo": "usted dijo", "usted": "su {1}", "Usted": "Su {1}" };
+/** On the sheet it is the visitor who speaks, for themselves or for their mother. */
+const asMe = { "usted dijo": "yo dije", "Usted puede": "Yo puedo", "Usted tiene": "Yo tengo", "usted": "yo" };
+const asTheirs = { "usted dijo": "yo dije", "usted": "mi {1}", "Usted": "Mi {1}" };
+/** What a patient says or asks, when their daughter says it. */
+const fromMe = {
+  "Para mi cita": "Para la cita de mi {1}",
+  "Mi rodilla": "La rodilla de mi {1}",
+  "Mi cadera": "La cadera de mi {1}",
+  "Lo que me importa": "Lo que le importa a mi {1}",
+  "personas como yo": "personas como mi {1}",
+  "para mí": "para mi {1}",
+  "en mi caso": "en el caso de mi {1}",
+  "¿Cuál es mi propio riesgo": "¿Cuál es el riesgo de mi {1}",
+};
+
+export default { region: "es-ES", sentences, asked, forWhom, asMe, asTheirs, fromMe };

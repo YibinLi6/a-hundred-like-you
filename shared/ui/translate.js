@@ -15,8 +15,8 @@ const GAP = /\{(\d+)\}/;
 /** From now on every sentence is said in this language. Without one it is English again. */
 export const speak = (language = ENGLISH) => { spoken = language; };
 
-/** The language the page speaks: "en". */
-export const speaks = () => spoken.code;
+/** The language the page speaks, with everything that its file has. */
+export const spokenNow = () => spoken;
 
 export class Sentence {
   /**
@@ -35,11 +35,11 @@ export class Sentence {
     return textOf(this.pieces);
   }
 
-  /** The same with its texts changed: change(text, i, code). The one with i = 0 is what it begins with. */
+  /** The same with its texts changed: change(text, i, language). The one with i = 0 is what it begins with. */
   changed(change) {
     return new Sentence((language) => this.say(language).map((piece, i) => {
-      if (typeof piece === "string") return change(piece, i, language.code);
-      return isMarked(piece) ? { ...piece, text: change(piece.text, i, language.code) } : piece;
+      if (typeof piece === "string") return change(piece, i, language);
+      return isMarked(piece) ? { ...piece, text: change(piece.text, i, language) } : piece;
     }));
   }
 
@@ -66,6 +66,9 @@ export function t(english, ...gaps) {
 /** A text that can be one of the page's sentences, or somebody's own words, which stay as they are. */
 export const ours = (text) => new Sentence((language) => (Object.hasOwn(language.sentences, plain(text)) ? t(text).say(language) : [text]));
 
+/** Whether an English text can be said in the language that the page speaks now. */
+export const canSay = (text) => spoken === ENGLISH || Object.hasOwn(spoken.sentences, plain(text));
+
 /** "one, two and three". The type "disjunction" makes it "one, two or three". */
 export function list(items, type = "conjunction") {
   return new Sentence((language) => {
@@ -87,7 +90,7 @@ export function together(...sentences) {
 }
 
 /** With a capital first letter. */
-export const capital = (sentence) => sentence.changed((text, i, code) => (i === 0 ? text.charAt(0).toLocaleUpperCase(code) + text.slice(1) : text));
+export const capital = (sentence) => sentence.changed((text, i, { region }) => (i === 0 ? text.charAt(0).toLocaleUpperCase(region) + text.slice(1) : text));
 
 /** The same with every text in it changed, whether it is one, a list or an object with some in it. A text is a string or a sentence. */
 export function everyText(said, change) {

@@ -2,18 +2,22 @@
 // people could do, what became of the others and the names of our other websites are said by the guide, too.
 // These come from the guide's file in ../languages/, so that no fact ever has two translations.
 
-/** The files of a language, loaded and put together: { code, region, sentences, ... }. See ui/translate.js. */
-export async function translation(code, questions) {
-  const [page, guide] = await Promise.all([import(`./languages/${code}.js`), import(`../languages/${code}.js`)]);
-  return together(code, page.default, guide.default, questions);
+import { adopt } from "./markup.js";
+
+const loaded = new Map(); // code > the language
+
+/** Fetches a language: { code, region, sentences, ... }, for speak() in ui/translate.js. `questions` are those of the catalogue. */
+export async function load(code, questions) {
+  if (!loaded.has(code)) {
+    const [page, guide] = await Promise.all([import(`./languages/${code}.js`), import(`../languages/${code}.js`)]);
+    if (loaded.size === 0) adopt(document);
+    loaded.set(code, combined(code, page.default, guide.default, questions));
+  }
+  return loaded.get(code);
 }
 
-/**
- * :param page: what the page's file has
- * :param guide: what the guide's file has
- * :param questions: those of the catalogue
- */
-export function together(code, page, guide, questions) {
+/** One language out of what the page's file has and what the guide's file has. */
+export function combined(code, page, guide, questions) {
   const inside = (text) => text.charAt(0).toLocaleLowerCase(code) + text.slice(1); // for the middle of a sentence
   const { evidence, recovery, hospital } = guide.desks;
   const sentences = {

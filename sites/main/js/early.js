@@ -11,7 +11,7 @@ const meanwhile = { capture: true, signal: loading.signal };
 let held = null, timers = [];
 
 document.addEventListener("click", (event) => {
-  const tapped = event.target.closest("a, #arrive button, #ai"), box = document.getElementById("say");
+  const tapped = event.target.closest("a, #arrive button, #language, #ai"), box = document.getElementById("say");
   if (!tapped) return;
   if (tapped.matches("a")) return forget(); // it needs no script
   event.preventDefault();

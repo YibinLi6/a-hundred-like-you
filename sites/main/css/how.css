@@ -38,8 +38,8 @@
 .notes ul { display: grid; gap: 1.25rem; align-content: start; }
 .notes li { display: grid; grid-template-columns: minmax(0, 1fr) var(--tall) 12rem; align-items: center; }
 .notes blockquote { padding: .9rem 1.75rem 1.15rem; background: #FFF; color: #1D1B2E; font-size: 2.125rem; text-wrap: balance; }
-.notes blockquote::before { content: "\201C"; }
-.notes blockquote::after { content: "\201D"; }
+.notes blockquote::before { content: open-quote; }
+.notes blockquote::after { content: close-quote; }
 .notes .taker { width: var(--tall); height: auto; }
 .notes p { font-size: var(--t-small); line-height: 1.35; }
 .notes li p { padding-inline-start: 1.5rem; }

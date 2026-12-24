@@ -3,11 +3,11 @@
 // some wait below it. The visitor can put any of them on the page and leave any out.
 
 import { el, fill } from "../../ui/dom.js";
-import { t } from "../../ui/translate.js";
+import { inEnglish, spokenNow, t } from "../../ui/translate.js";
 import { startingAgain } from "./again.js";
 import { facts } from "./facts.js";
 import { drawPaper } from "./paper.js";
-import { linesOf, RISKS, saySheet, sources, withAdvice } from "./sheet-words.js";
+import { forSurgeon, linesOf, RISKS, saySheet, sources, withAdvice } from "./sheet-words.js";
 import { waysToTake } from "./take.js";
 import { fromMe } from "./wording.js";
 
@@ -26,10 +26,11 @@ export function sheet(page) {
   const { visit, stage } = page;
   const note = page.example?.note;
   const section = document.getElementById("sheet");
-  const paper = el("article", { class: "paper", lang: "en-GB" });
-  // A second one as large as a printed page, which nobody sees, to find out what fits.
-  const trial = el("article", { class: "paper", lang: "en-GB" });
-  const frame = el("div", { class: "trial", "aria-hidden": "true", inert: true }, trial);
+  const paper = el("article", { class: "paper" });
+  // On a page in another language the same follows in English, for the surgeon.
+  const copy = el("section", { class: "copy" }), both = el("p");
+  // Papers as large as a printed page, which nobody sees, to find out what fits.
+  const frame = el("div", { class: "trial", "aria-hidden": "true", inert: true });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   const waiting = el("p", { role: "status" });
   const long = el("p", { role: "status" });
@@ -40,15 +41,21 @@ export function sheet(page) {
   let on = []; // those on the paper
   let known = null, pain = null; // what is the same for everyone: the facts, and how pain changed
   let busy = false;
-  const says = (some) => saySheet(visit, { lines: some, known, pain, note, whose: page.whose });
+  const isAbroad = () => spokenNow().code !== "en";
+  /** What the papers say: the visitor's own, and the surgeon's if there is one. */
+  const sheets = (some) => {
+    const says = saySheet(visit, { lines: some, known, pain, note, whose: page.whose });
+    return isAbroad() ? [says, forSurgeon(says)] : [says];
+  };
   fill(section,
     el("div", { class: "table" }, paper,
       el("div", { class: "side" },
-        el("p", { class: "t-title" }, t`Take this with you.`),
+        el("p", { class: "t-title" }, t`Take this with you.`), both,
         el("div", { class: "do" },
-          waysToTake({ says: () => says(on), tell: (text) => fill(taken, text) }),
+          waysToTake({ sheets: () => sheets(on), tell: (text) => fill(taken, text) }),
           el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) }, t`Change something`)),
-        taken, waiting, long, again)),
+        taken, waiting, long, again),
+      copy),
     frame, stand);
 
   /**
@@ -62,15 +69,24 @@ export function sheet(page) {
     const wished = new Map(visit.snapshot().sheet.wishes);
     const stays = ({ ids }) => ids.some((id) => wished.get(id));
     const wait = new Set(), advised = withAdvice(wanted);
+    const trials = sheets(wanted).map((says) => {
+      const trial = el("article", { class: "paper" });
+      drawPaper(trial, says);
+      return trial;
+    });
+    fill(frame, trials);
     const set = (name, value) => section.style.setProperty(name, value);
     const show = (one, shown) => {
-      trial.querySelector(`.asks [data-id="${CSS.escape(one.id)}"]`).hidden = !shown;
       wait[shown ? "delete" : "add"](one);
-      fill(trial.querySelector(".sources"), sources(wanted.filter((other) => !wait.has(other))));
+      const left = sources(wanted.filter((other) => !wait.has(other)));
+      trials.forEach((trial, i) => {
+        trial.querySelector(`.asks [data-id="${CSS.escape(one.id)}"]`).hidden = !shown;
+        fill(trial.querySelector(".sources"), i ? inEnglish(left) : left);
+      });
     };
     const left = ([width, height]) => { // of a page, in pixels
       Object.assign(frame.style, { width, height });
-      return frame.clientHeight - trial.offsetHeight;
+      return frame.clientHeight - Math.max(...trials.map((trial) => trial.offsetHeight));
     };
     const full = () => Object.values(PAGES).some((size) => left(size) < 0);
     const nth = (n) => visit.goals.map(({ id }) => wanted.filter(({ goals }) => goals.includes(id))[n]).reverse();
@@ -79,7 +95,6 @@ export function sheet(page) {
     let room;
     const write = (some) => () => { room = some; for (const name in PAGES) set(name, some); };
 
-    drawPaper(trial, says(wanted));
     write(ROOM.enough)();
     set("--notes", `${NOTES[0]}pt`);
     section.classList.remove("tight", "brief");
@@ -92,10 +107,10 @@ export function sheet(page) {
       show(one, true);
       if (full()) show(one, false);
     }
-    const unit = parseFloat(getComputedStyle(trial).getPropertyValue("--type")) * 4 / 3, asks = wanted.length - wait.size; // points as pixels
+    const unit = parseFloat(getComputedStyle(frame).getPropertyValue("--type")) * 4 / 3, asks = wanted.length - wait.size; // points as pixels
     const rooms = Object.entries(PAGES).map(([name, size]) => [name, room + (left(size) - 1) / asks / unit]);
     if (fits) for (const [name, all] of rooms) set(name, Math.min(all, ROOM.most).toFixed(2));
-    fill(trial);
+    fill(frame);
     return { wait: [...wait], fits };
   }
 
@@ -108,8 +123,9 @@ export function sheet(page) {
     const change = (one, words, act) => el("button", { class: "words", type: "button", "aria-label": t`${words}: ${one.ask}`, onClick: () => { act(one); focus(one.id); } }, words);
     const open = paper.querySelector("details")?.open ?? false;
     const reading = paper.querySelector("h1") === document.activeElement;
-    drawPaper(paper, says(on), {
-      language: visit.sheet.language,
+    const [says, english] = sheets(on);
+    paper.lang = english ? spokenNow().code : "en-GB";
+    drawPaper(paper, says, {
       titleId: "sheet-title",
       button: (one) => change(one, t`Leave this out`, leaveOut),
       below: more.length > 0 && el("details", { open },
@@ -117,6 +133,10 @@ export function sheet(page) {
         el("ul", {}, more.map((one) => el("li", { dataset: { id: one.id } }, el("p", {}, t`${one.topic}: ${one.ask}`), change(one, t`Put it on`, putOn))))),
     });
     if (reading) paper.querySelector("h1").focus({ preventScroll: true });
+    fill(both, english && t`The same page in English comes with it, for the surgeon.`);
+    copy.hidden = both.hidden = !english;
+    fill(copy, english && [el("h2", { class: "t-say" }, t`The same in English, for the surgeon`), el("article", { class: "paper", lang: "en-GB" })]);
+    if (english) drawPaper(copy.lastChild, english);
     fill(long, !fits && t`This may need a second page. Leave something out to get it back on one.`);
   }
 

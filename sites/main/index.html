@@ -36,12 +36,14 @@
 <div id="stage" aria-hidden="true" hidden></div>
 
 <header class="top">
-  <a href="./" id="name">A&nbsp;Hundred Like&nbsp;You</a>
+  <a href="./" id="name" lang="en">A&nbsp;Hundred Like&nbsp;You</a>
+  <button type="button" id="language" hidden></button>
   <a href="?example" id="watch-link">Watch&nbsp;an example</a>
   <a href="#how" id="how-link">How&nbsp;it works</a>
   <button type="button" id="asked" hidden></button>
   <button type="button" id="ai">Set up the AI guide</button>
 </header>
+<p class="strip" id="turned" role="status" hidden></p>
 
 <main id="main" tabindex="-1">
   <section class="scene arrive" id="arrive" aria-labelledby="arrive-title">
@@ -54,8 +56,9 @@
       <div class="stand" data-stand></div>
       <form class="ask" id="ask" method="dialog" data-gap>
         <label class="t-sub" for="say">What do you want to do again?</label>
-        <textarea id="say" name="say" rows="2" maxlength="2000" dir="auto" autocomplete="off" enterkeyhint="go" aria-describedby="say-help" data-agent-check="input"></textarea>
+        <textarea id="say" name="say" rows="2" maxlength="2000" dir="auto" autocomplete="off" enterkeyhint="go" aria-describedby="say-help say-urgent" data-agent-check="input"></textarea>
         <p class="help" id="say-help">Write in any language. An AI reads what you type.</p>
+        <p class="help" id="say-urgent" hidden></p>
         <button class="btn" type="submit" data-agent-check="send">Find people like me</button>
         <div class="joints" role="group" aria-labelledby="or">
           <span id="or">Or tap</span>
@@ -140,7 +143,7 @@
       <section class="plate teachers" aria-labelledby="teachers-title">
         <h2 class="t-title" id="teachers-title">We had good teachers.</h2>
         <div class="tell">
-          <p>Two websites showed us how to learn from the patients before you: <a href="https://www.york.ac.uk/che/patient-outcome-tool/" rel="noreferrer">After my surgery</a>, by the University of York, and the <a href="https://jointcalc.shef.ac.uk/" rel="noreferrer">Patient Decision Support Tool for Joint Replacement</a>, by the Universities of Sheffield and Bristol.</p>
+          <p>Two websites showed us how to learn from the patients before you: <a href="https://www.york.ac.uk/che/patient-outcome-tool/" rel="noreferrer" lang="en">After my surgery</a>, by the University of York, and the <a href="https://jointcalc.shef.ac.uk/" rel="noreferrer" lang="en">Patient Decision Support Tool for Joint Replacement</a>, by the Universities of Sheffield and Bristol.</p>
           <p>We add three things. You say in your own words what you want to do again, and the answer is about that one thing. The desks count together, and none shows a person's record. And other websites can ask, too.</p>
         </div>
         <div class="lesson" data-draw="lesson" role="img" aria-label="A class of grown-ups puts its hands up. Two teachers stand in front."></div>
@@ -161,9 +164,9 @@
           <li><details>
             <summary>Licences and sources</summary>
             <div class="tell">
-              <p>The answers: <a href="https://digital.nhs.uk/data-and-information/publications/statistical/patient-reported-outcome-measures-proms/final-2024-25-data" rel="noreferrer">Patient Reported Outcome Measures in England</a>, final data for operations from <span data-fact="years-from">April 2022</span> to <span data-fact="years-to">March 2025</span>, published by NHS England under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/" rel="noreferrer">Open Government Licence</a>.</p>
+              <p>The answers: <a href="https://digital.nhs.uk/data-and-information/publications/statistical/patient-reported-outcome-measures-proms/final-2024-25-data" rel="noreferrer" lang="en">Patient Reported Outcome Measures in England</a>, final data for operations from <span data-fact="years-from">April 2022</span> to <span data-fact="years-to">March 2025</span>, published by NHS England under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/" rel="noreferrer" lang="en">Open Government Licence</a>.</p>
               <p>The cards: every card of the evidence desk and the recovery desk names its own sources.</p>
-              <p>The agents run on the software of the <a href="https://github.com/cognizant-ai-labs/agentic-web" rel="noreferrer">Open Agentic Web</a> by Cognizant AI Labs, unchanged, under the Apache License 2.0.</p>
+              <p>The agents run on the software of the <a href="https://github.com/cognizant-ai-labs/agentic-web" rel="noreferrer" lang="en">Open Agentic Web</a> by Cognizant AI Labs, unchanged, under the Apache License 2.0.</p>
               <p>The typefaces are Jost and Atkinson Hyperlegible, under the SIL Open Font License 1.1.</p>
               <p>Everything else, the drawn people included, is ours. It is free under the Apache License 2.0. The people show nobody in particular.</p>
             </div>
