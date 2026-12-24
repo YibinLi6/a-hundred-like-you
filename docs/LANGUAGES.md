@@ -17,8 +17,8 @@ line. Whoever reads that language next looks for this mark.
 - "English" is one tap away on every screen.
 - The page says once who made the translation and who has read it. No person has read one of them yet.
 - The first screen says in every language to call 999 in an emergency. It stands there before anything
-  is written, so nobody depends on us finding the sign in their words. A page that has turned says more
-  at the message box: which signs can't wait, and when to call 111.
+  is written, so nobody depends on us finding the sign in their words. A page that has turned says more:
+  which signs can't wait, and when to call 111.
 - When the guide wants to ask another website, the visitor reads the question in their own language,
   and below it the English words that would go out.
 - The sheet has two pages: one in their language, and the same in English for the surgeon.
@@ -113,13 +113,13 @@ load than those of Panjabi and Gujarati.
 
 Nobody here can tell whether the page recognises a sign that can't wait in Panjabi, Gujarati, Urdu,
 Bengali or Arabic. Whoever writes in one of these languages stays on the English page, so that page, too,
-names 999 on its first screen. Every translated page also says at the message box which signs can't wait,
-and when to call 111. And whoever adds one of these languages needs somebody who grew up with it.
+names 999 on its first screen. Every translated page also says there which signs can't wait, and when to
+call 111. And whoever adds one of these languages needs somebody who grew up with it.
 
 ## Our words are not the official ones
 
 The twelve questions about a hip or a knee are the Oxford Hip Score and the Oxford Knee Score. They belong to
 Oxford University Innovation, which has translations of them, among them certified ones into Spanish and
 simplified Chinese ([list for the hip, February 2025](https://innovation.ox.ac.uk/wp-content/uploads/2014/09/OHS-Available-Language-List-Feb-2025.pdf)).
-Ours are not those. In every language, English included, this page says in its own words what the
-questions were about.
+Ours are not those. In every language, English included, this page asks in its own words. In English some
+of them are close to the official ones.

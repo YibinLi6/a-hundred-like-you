@@ -187,6 +187,10 @@ test("the recovery page begins with when to call", when, () => {
   assert.deepEqual(recovery.call.dial, ["tel:999", "tel:111"]);
 });
 
+test("both pages say under which licence they use what GOV.UK and the NHS website say", when, () => {
+  for (const { words } of [evidence, recovery]) assert.ok(words.includes("Contains public sector information licensed under the Open Government Licence v3.0."));
+});
+
 test("both pages keep to plain words", when, () => {
   for (const { words } of [evidence, recovery]) assert.doesNotMatch(words, /[—!]|\bpatients?\b(?! (guide|information))/i);
 });
