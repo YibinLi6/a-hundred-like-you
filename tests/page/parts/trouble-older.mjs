@@ -56,6 +56,7 @@ export function troubleOlder(world) {
       const page = await openPage(t, world.sites, { locale, width, height, before: asInSafari15, whole: false, expected: /Invalid regular expression/ });
       const strip = page.locator("#trouble");
       await strip.waitFor();
+      await page.waitForLoadState(); // the stylesheet that puts the strip at the foot of the window can come after it
       assert.match(await textOf(page, "#trouble"), says instanceof RegExp ? says : new RegExp(`^${says}$`));
       assert.equal(await strip.getByRole("link").count(), 0, "loading it again does not help here");
       assert.equal(await strip.locator("span").evaluate((one) => one.closest("[lang]").lang), locale.slice(0, 2));
