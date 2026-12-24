@@ -7,6 +7,8 @@ import { WHOSE_AI } from "../agents/about-us.js";
 export const NO_VERDICT = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";
 /** Goes with every word about answers that were recorded wrongly. */
 export const RECORDS_ONLY = "This is about the records. It says nothing about care.";
+/** Goes with every figure of a hospital in a region that agreed on noise. */
+export const BLURRED = "This hospital blurs its figures a little, so that nobody can be picked out.";
 export const NOT_ASKED = "Nobody was asked about that.";
 export const ASK_YOUR_SURGEON = "Your surgeon can tell you the risk for someone with your health.";
 export const ONLY_HERE = "This desk only knows how it went for people operated on here.";

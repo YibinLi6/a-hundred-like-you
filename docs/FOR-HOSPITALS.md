@@ -49,7 +49,7 @@ The times are our guess, because no hospital has done it yet. Only the computer'
 | **Your counts**: how many patients gave which answers | The same people |
 | **Your key**, the small file that hides your counts | Whoever runs this for you, until they delete it |
 
-A figure about your hospital alone stays, too, unless all the hospitals agree to show theirs. The kit still holds it back if fewer than 30 patients answered, or if it shows five or fewer.
+A figure about your hospital alone stays, too, unless you show it. With noise it is blurred: "36 of 100, give or take 4". You decide alone, and staying silent gives little away. But showing it costs your patients something: noise of 7 then protects only like noise of 5. Without noise, all have to agree, and the kit holds it back if fewer than 30 patients answered, or if five or fewer are on one side.
 
 ### What leaves
 
