@@ -1266,8 +1266,9 @@ const fromMe = {
   "Lo que me importa": "Lo que le importa a mi {1}",
   "personas como yo": "personas como mi {1}",
   "para mí": "para mi {1}",
-  "en mi caso": "en el caso de mi {1}",
   "¿Cuál es mi propio riesgo": "¿Cuál es el riesgo de mi {1}",
+  "Esto es lo que espero volver a hacer. ¿Qué parte es realista en mi caso?": "Esto es lo que mi {1} espera volver a hacer. ¿Qué parte es realista en su caso?",
+  "en mi caso": "en el caso de mi {1}",
 };
 
 export default { region: "es-ES", sentences, asked, forWhom, asMe, asTheirs, fromMe };

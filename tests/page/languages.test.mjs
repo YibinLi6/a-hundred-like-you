@@ -3,32 +3,32 @@
 // in sites/main/js/page/languages. parts/languages.mjs goes through a visit in it.
 
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import test from "node:test";
 import { Count } from "../../shared/count/count.js";
 import { chanceOf } from "../../shared/count/say-chance.js";
 import * as sentences from "../../shared/count/sentences.js";
-import { inEnglish, Sentence, speak } from "../../shared/ui/translate.js";
+import { inEnglish, Sentence, speak, t } from "../../shared/ui/translate.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { World } from "../count/world.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
-import { catalogue, everySentence } from "./helpers/spoken.mjs";
+import { cards, catalogue, everySentence } from "./helpers/spoken.mjs";
 
 const { combined } = await load("sites/main/js/page/translation.js");
 const { asMe, forWhom, fromMe } = await load("sites/main/js/page/wording.js");
-const { askedFor } = await load("sites/main/js/page/whose.js");
 
 /**
- * What the tests have to know of a language: how it says "18 of 100", both ways round, and the words that
- * speak to the visitor. "What you said" and "your mother" may stay when the page speaks of their mother.
+ * What the tests have to know of a language: how it says "18 of 100", both ways round, the words that speak
+ * to the visitor, and those with which somebody speaks of themselves. "What you said" may stay when the page
+ * speaks of their mother.
  */
 const KNOWN = {
   es: {
     ofHundred: /\{(\d)\} de cada 100/g, amongHundred: /^De cada 100 personas que recibieron \{1\}, \{2\} /,
     you: /\busted\b/i, youBesides: /\busted\b(?! dijo)/i,
+    me: /(?<!\p{L})(?:yo|me|mí|mis?(?! madre)|conmigo|espero|puedo|debo|tengo|vivo)(?!\p{L})/iu,
   },
 };
 /** Whom somebody can ask for. A language may leave out who is a man or a woman in it: then the page speaks to the visitor. */
@@ -114,6 +114,33 @@ for (const language of languages) {
       for (const text of [mine, myMothers]) assert.doesNotMatch(text, you, at);
       for (const text of [hers, myMothers]) assert.equal(text.includes(mother), you.test(own.replace("usted dijo", "")), `${at}\n${text}`);
     }
+  });
+}
+
+for (const language of languages) {
+  const { code, asked, sentences: lines } = language;
+
+  test(`${code}: the words of a goal say whose it is, and in doubt it is the visitor's`, async () => {
+    const { about, own } = await readJson(inRoot("tests", "page", "fixtures", `whose.${code}.json`));
+    for (const [person, texts] of Object.entries(about)) {
+      assert.ok(Object.hasOwn(lines, person), person);
+      for (const text of texts) assert.equal(asked(text), person, text);
+    }
+    for (const text of own) assert.equal(asked(text), null, text);
+    for (const text of Object.values(about).map(([first]) => first)) {
+      const from = performance.now();
+      asked(`${text} `.repeat(400));
+      assert.ok(performance.now() - from < 300, `${Math.round(performance.now() - from)} ms for ${text}`);
+    }
+  });
+
+  test(`${code}: on a sheet for a mother her daughter asks for her`, () => {
+    for (const { ref, ask } of cards) if (!/I will be helping/.test(ask)) assert.doesNotMatch(inThe(language, fromMe(t(ask), "mother"), ref), KNOWN[code].me);
+  });
+
+  test(`${code}: every exchange of words for somebody else has a sentence to stand in`, () => {
+    const all = Object.values(lines).flatMap(formsOf).map(([, text]) => text);
+    for (const words of ["forWhom", "asMe", "asTheirs", "fromMe"].flatMap((name) => Object.keys(language[name]))) assert.ok(all.some((text) => text.includes(words)), words);
   });
 }
 
