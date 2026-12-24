@@ -24,19 +24,16 @@ export async function showReply(visit, { site, request, refs, text, failed, isTo
   return speaks(language) ? { ...reply, lead: say.says(site.short), nothing: say.nothingThere(site.short) } : reply;
 }
 
-/** Returns say(text), which has sentences of a card in the visitor's language if its desk sent them in it, too. Otherwise they stay as they are. */
-async function inTheirLanguage({ partners, finder }) {
-  const known = await partners.translated(finder.language);
-  return (text) => {
-    const theirs = sentencesOf(text).map((sentence) => known[sentence]);
-    return theirs.every(Boolean) ? joined(theirs) : text;
-  };
+/** What a card says, in the guide's language if all of it has come in that one, too. Otherwise it stays as it is. */
+function inTheirLanguage(visit, text) {
+  const theirs = sentencesOf(text).map((sentence) => visit.translationOf(sentence));
+  return theirs.every(Boolean) ? joined(theirs) : text;
 }
 
 async function showCards(visit, site, { request, refs, text }) {
   const letter = LETTERS[site.kind];
   const { shown } = await visit.showCards(refs.filter((ref) => letter && readReference(ref)?.kind === "card" && ref.startsWith(letter)).slice(0, MOST_CARDS));
-  const cards = shown.map((ref) => visit.cards.find((card) => card.ref === ref)), say = await inTheirLanguage(visit);
+  const cards = shown.map((ref) => visit.cards.find((card) => card.ref === ref)), say = (words) => inTheirLanguage(visit, words);
   const titles = cards.map(({ ref, title }) => ({ ref, title, said: say(title) }));
   const answers = (options) => answersFrom(cards, visit.finder, request, options).map((answer) => ({ ...answer, text: say(answer.text) }));
   if (!cards.length || !text.startsWith(NO_CARD)) {

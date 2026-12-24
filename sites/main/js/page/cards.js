@@ -8,12 +8,11 @@
 import { callsForHelp } from "../../agents/help.js";
 import { el, fill } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
-import { capital, SPACE, spokenNow, t, whole } from "../../ui/translate.js";
+import { asItIs, capital, SPACE, spokenNow, t, whole } from "../../ui/translate.js";
 import { clothes } from "./desk.js";
 import { letters } from "./letters.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
-import { asItIs, inTheirLanguage } from "./original.js";
 import { sowing } from "./sowing.js";
 import { DESKS, fromMe } from "./wording.js";
 
@@ -42,7 +41,7 @@ export function cardsFor({ visit, voice }, desk, { id, joint }) {
 }
 
 export const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, [name, year].filter(Boolean).join(", "));
-/** On whom it was tried. Official advice was tried on nobody. It is for somebody. `say` is as in original.js. */
+/** On whom it was tried. Official advice was tried on nobody. It is for somebody. `say` is as in inTheirLanguage. */
 export const triedOn = ({ people, appliesTo }, say) => [say(people === null ? t`For:` : t`Tried on:`), say(SPACE), say(t(appliesTo))];
 export const keepInMind = ({ limits }, say) => el("p", {}, el("b", {}, say(t`Keep in mind:`), say(SPACE)), say(t(limits)));
 
@@ -79,6 +78,13 @@ function shelf(page, desk, draw) {
   };
 }
 
+/**
+ * Draws a card of our desks: draw({ say, first, last }) returns its element, and `say` takes every sentence on it. The
+ * page's language brings along how a card comes to be in it (original.js). `first` and `last` tell about that, where there is
+ * something to tell.
+ */
+export const inTheirLanguage = (card, draw, options) => spokenNow().drawCard?.(card, draw, options) ?? draw({ say: asItIs });
+
 /** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
 export const evidenceCard = (card, { fold = null, whose = null, hasAi } = {}) => inTheirLanguage(card, ({ say, first, last }) => {
   const title = el("h3", { class: "t-head" }, say(t(card.title)));
@@ -102,7 +108,7 @@ export const recoveryCard = (card, { fold = null, hasAi } = {}) => inTheirLangua
 
 /**
  * The signs that can't wait. Somebody who is frightened finds the number first, then what it is for. On a phone
- * a tap on the number calls, because the button below the signs can be some screens away. `say` is as in original.js.
+ * a tap on the number calls, because the button below the signs can be some screens away. `say` is as in inTheirLanguage.
  */
 export function signs(card, { large = false, say = asItIs } = {}) {
   const row = (heading, ...content) => el("section", {}, el(large ? "h3" : "h4", {}, heading), el("div", {}, content));
