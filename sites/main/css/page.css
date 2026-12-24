@@ -77,7 +77,9 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .offer .sub { font: 400 clamp(1.3125rem, 1.95vw, 1.75rem)/1.3 var(--text); text-wrap: balance; }
 .offer .sub span { display: inline-block; }
 .offer .whose { font-size: var(--t-small); }
-.offer .row { align-items: center; margin-top: .875rem; }
+/* Beside the slips it has a line of its own, and that needn't be as high as those of the question. */
+@media (min-width: 62.01rem) { .offer:not(.brief) .whose { display: block; line-height: 1.25; } }
+.offer .row { align-items: center; margin-top: .625rem; }
 .offer .btn { min-width: var(--touch); } /* "No" is a single sign in Chinese */
 .offer .words { margin-inline-start: .5rem; }
 .offer .what, .offer:not(.briefest) .what span + span, .offer.briefest .what span:first-child { display: none; }
