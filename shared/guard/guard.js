@@ -8,7 +8,8 @@ import { callsIn } from "../agents/help.js";
 import { plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
 import { findAboutUs } from "./about-us.js";
-import { findShares } from "./in-words.js";
+import { advises, makeRules as makeRulesOnAdvice } from "./advice.js";
+import { findShares, makeRules } from "./in-words.js";
 import { findJudgements, isACall } from "./judgements.js";
 import { HOW_OLD, SAYS_WHOSE, THEIR_DATES } from "./languages.js";
 import { findNumbers, findTimes, lengthOf, TIMES_IN_PIECES, valuesIn, without } from "./numerals.js";
@@ -75,8 +76,24 @@ const digitsOf = (text) => text.replace(/\D/g, "");
 // What reads a text for the guard, one after the other. Each finds something else.
 const READERS = [findStatistics, findShares, findStories, findJudgements, findAboutUs];
 const madeUp = (text) => READERS.flatMap((find) => find(text));
-/** The same work in small pieces, to have the long patterns ready before the first answer comes. */
-export const PIECES = [...STATISTICS_IN_PIECES, ...TIMES_IN_PIECES, ...READERS];
+
+// The second one has signs like those that many models write with. For them a browser makes every pattern once more.
+const TO_PRACTISE = ["You can drive again after about 6 weeks, and 9 out of 10 people do.", "It’s 95% after 3 months – walk 500 metres, and ask your surgeon about help."];
+let isPractised = false;
+/**
+ * Makes what it takes to read an answer in the languages that are here, one long pattern with each step. All together keep
+ * a slow phone busy for seconds, so whoever fetches the guard does this ahead, with breaks for the page.
+ */
+export function* practise() {
+  yield* makeRules();
+  yield* makeRulesOnAdvice();
+  if (isPractised) return;
+  for (const text of TO_PRACTISE) for (const read of [...STATISTICS_IN_PIECES, ...TIMES_IN_PIECES, ...READERS, advises, guard]) {
+    read(text);
+    yield;
+  }
+  isPractised = true;
+}
 
 // What the visitor may read back because they wrote it first.
 function visitorsOwn(visitorText) {

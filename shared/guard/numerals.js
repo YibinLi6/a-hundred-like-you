@@ -4,7 +4,7 @@
 //
 // How long something takes is a claim as well: "You can drive after 6 weeks".
 
-import { matchesOf } from "../agents/phrases.js";
+import { matchesOf } from "../agents/patterns.js";
 import {
   A_FEW, A_HALF, A_OR_ONE, ABOUT, AFTER, AMOUNTS, EVERYDAY, LATER, LATER_IN_HAN, LENGTHS, MEASURES_IN_HAN, ONE_IN_POLISH, ORDINARY_BEFORE, THINGS, THINGS_IN_HAN, TIME_FIRST, TIMES, TIMES_IN_HAN, WITHIN,
 } from "./languages.js";

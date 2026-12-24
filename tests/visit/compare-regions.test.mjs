@@ -98,6 +98,27 @@ test("the four ages of everyone are called hardly different where a second progr
   assert.ok(found.length > 8 && found.length < 20, found.join(", "));
 });
 
+test("of each fact the guide names the first group and the one farthest from it, and says that they hardly differ only when that holds for all groups", { skip }, async () => {
+  const recount = await readJson(inRoot("research", "recount", "results", "groups.json")), { visit } = await visitNow(), others = [];
+  const compare = visitActions(visit).find(({ name }) => name === "compare").execute, named = { now: "how it was before", conditions: "other illnesses" };
+  for (const { id, joint, traits } of catalogue.questions) {
+    if (joint !== visit.joint) visit.setJoint(joint);
+    for (const fact of traits.filter((one) => one in named)) {
+      const groups = Object.entries(GROUPS[fact]).map(([value, name]) => [name, ...(recount[id][traits.map((one) => (one === fact ? value : "any")).join(" ")] ?? [0, 0])]);
+      const all = groups.filter(([, people]) => people >= ENOUGH_PEOPLE).map(([name, people, can]) => ({ name, of100: ofHundred(can / people) })), [first] = all;
+      const farthest = Math.max(...all.map(({ of100 }) => Math.abs(of100 - first.of100))), isNone = all.every((one) => all.every((other) => Math.abs(one.of100 - other.of100) <= 2));
+      visit.say("Does it depend on that?");
+      const { report } = await compare({ by: named[fact], question: id }), [one, other] = [...report.matchAll(/\[everyone:[\w-]+:([\w-]+)\]/g)].map(([, name]) => all.find((group) => group.name === name));
+      assert.deepEqual([one, Math.abs(other.of100 - first.of100)], [first, farthest], `${id} ${fact}: ${report}`);
+      assert.equal(/hardly a difference|Chance alone/.test(report), isNone, `${id} ${fact}: ${report}`);
+      if (other !== all.at(-1)) others.push([id, first.of100, other.of100, all.at(-1).of100]);
+    }
+  }
+  // Of those with severe pain in the hip 71 had hardly any afterwards, and of those with very mild pain 86. The 119 who had
+  // had none come last in the list. Next to them, chance could make the difference, and pain before would seem not to matter.
+  assert.deepEqual(others, [["hip-pain", 71, 86, 76]]);
+});
+
 test("a region with a lying desk is left out of every row, as it is out of the answer beside them", { skip }, async () => {
   const { layout, regions } = honest, liar = regions.find(({ id }) => id === LIE.its_lie.region);
   await world.lie(liar, KNEEL, bigLie(layout, regions, liar, LIE.group).find(({ id }) => id === liar.id).counts);
