@@ -63,4 +63,8 @@ export function languagesOf(text) {
   return ranked[0]?.hits >= 2 ? ranked.filter(({ hits }) => hits >= ranked[0].hits - 1).map(({ code }) => code) : [];
 }
 
+const NAMES = new Map([...SCRIPTS, ...ARABIC, ...CYRILLIC, ...WORDS.map(({ code, name }) => [code, name])].map(([code, name]) => [code, { code, name }]));
+/** The language with this code, as languageOf() returns it, or null when we don't know it. */
+export const languageNamed = (code) => NAMES.get(code) ?? null;
+
 export const isEnglish = (text) => languageOf(text)?.code === "en";

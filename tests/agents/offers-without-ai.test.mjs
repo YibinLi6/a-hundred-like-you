@@ -272,6 +272,18 @@ test("somebody who writes in Spanish reads the English cards marked as English, 
   for (const { text, lang } of turn.parts) assert.ok(lang || !/\b(the|and|with)\b/i.test(text ?? ""), `not marked: ${text}`);
 });
 
+test("somebody who turned the page into Spanish and typed nothing reads the same", async () => {
+  const page = await openPage({ none: true }), { visit, agents } = page;
+  await visit.speak({ code: "es" });
+  visit.add("knee-kneel");
+  await tapThrough(page);
+  const turn = await agents.ask(offered(page)), { inEnglish } = sentencesIn("es");
+  assert.deepEqual([turn.ok, turn.note, agents.language], [true, inEnglish, { code: "es", name: "Spanish" }]);
+  assert.match(turn.parts.filter(({ lang }) => lang === "en").map(({ text }) => text).join(" "), /kneel/i);
+  await page.said("I live on my own and I can't sleep.");
+  assert.equal(agents.language.code, "en", "from then on it is the language they write in");
+});
+
 test("a visitor who stops it hears nothing more, and may ask again", async () => {
   const page = await offering({ none: true });
   page.agents.on("ask-partner", () => page.agents.stop());

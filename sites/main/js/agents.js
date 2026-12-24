@@ -4,6 +4,7 @@ import { Agents } from "../agents/agents.js";
 import { SEARCH } from "../agents/bridge.js";
 import { joined, speaksOfData } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
+import { languageNamed } from "../agents/language.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
@@ -202,6 +203,11 @@ export class VisitAgents extends Agents {
       this.#visit.setHospital(null);
     }
     if (another || !declined) this.#guessed = null;
+  }
+
+  /** The language the visitor wrote in last. Until they have written something it is the one that the page speaks (see Visit.speak). */
+  get language() {
+    return super.language ?? languageNamed(this.#visit.finder.language);
   }
 
   // Small models answer in English unless the language has a name.

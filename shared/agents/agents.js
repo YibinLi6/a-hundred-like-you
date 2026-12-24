@@ -204,7 +204,7 @@ export class Agents extends Emitter {
     return this.#turn !== null;
   }
 
-  /** The language the visitor wrote in last: { code, name }, or null while it is not clear. */
+  /** The language the visitor wrote in last: { code, name }, or null while it is not clear. A site can know better. */
   get language() {
     return this.#language;
   }
@@ -469,7 +469,7 @@ export class Agents extends Emitter {
   // A text of ours for somebody who writes in another language, when no AI puts it into theirs. What is English in it is
   // marked, and a sentence of the site says why it is.
   #inEnglish({ text, isSeen, leads }, turn) {
-    const whole = this.#guarded(text, turn), pieces = isForeign(this.#language) && !isSeen ? inLanguages(text, leads) : [];
+    const whole = this.#guarded(text, turn), pieces = isForeign(this.language) && !isSeen ? inLanguages(text, leads) : [];
     if (pieces.every(({ isReady }) => isReady)) return { text, parts: whole };
     const note = this.inEnglish();
     if (whole.some(({ type }) => type === "struck")) return { text: joined([text, note]), parts: [...whole, ...asParts(` ${note}`)], note };
@@ -681,7 +681,7 @@ export class Agents extends Emitter {
   // urgent.js has no phrase for.
   #mayStand(caption, turn) {
     if (this.#instead(caption, turn)) return false;
-    return callsForHelp(caption) || !isForeign(this.#language) || !isEnglish(withoutQuotes(caption));
+    return callsForHelp(caption) || !isForeign(this.language) || !isEnglish(withoutQuotes(caption));
   }
 
   // What the site says instead of these words, or null when they may stand.
@@ -701,7 +701,7 @@ export class Agents extends Emitter {
   // A text of our own in the visitor's language. What is English in it stands there until the translation
   // has come. What the page shows anyway is not worth the wait.
   async #inTheirLanguage({ text, isSeen = false, leads = [] }, { ask, turn }) {
-    const open = !isSeen && isForeign(this.#language) && toTranslate(text, leads);
+    const open = !isSeen && isForeign(this.language) && toTranslate(text, leads);
     if (!open) return text;
     turn.onCaption(this.#guarded(text, turn), { final: false });
     const translated = await this.#translate(open, ask);
@@ -711,7 +711,7 @@ export class Agents extends Emitter {
   // Puts what toTranslate() found into the visitor's language, or returns null when that did not work. It
   // is a conversation of its own, because small models lose a reference or the language in a longer one.
   async #translate(open, ask) {
-    const { english, marks } = open, { name, code } = this.#language;
+    const { english, marks } = open, { name, code } = this.language;
     const you = YOU[code] ? `, and say "${YOU[code]}" for "you"` : "";
     const request = `Translate this into ${name}${you}. Leave everything in square brackets as it is. Answer with the translation only.\n\n${english}`;
     const long = sentencesOf(english).length;
