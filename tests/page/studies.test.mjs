@@ -1,12 +1,12 @@
-// How the page says what CiteGuard has found about the studies behind some questions, on the screen and on paper. It
-// may only speak of the studies that CiteGuard was asked about.
+// How the page says what CiteGuard has found about the studies behind some questions or behind one card, on the screen
+// and on paper. It may only speak of the studies that CiteGuard was asked about.
 
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inEnglish } from "../../shared/ui/translate.js";
 import { load } from "../agents/helpers/source.mjs";
 
-const { onPaper, sayGone, sayStudies, withdrawnIn } = await load("sites/main/js/page/studies-words.js");
+const { CARD, onPaper, sayGone, sayStudies, whoFound, withdrawnIn } = await load("sites/main/js/page/studies-words.js");
 
 const link = (number) => `https://pubmed.ncbi.nlm.nih.gov/${number}/`;
 const card = (...numbers) => ({ ref: `E0${numbers[0]}`, desk: "evidence", source: `Author ${numbers[0]}`, year: 2020, url: link(numbers[0]), also: numbers.slice(1).map((number) => ({ url: link(number), source: `Author ${number}` })) });
@@ -43,13 +43,28 @@ test("half an answer looks like one, and so does a study that cites a withdrawn 
   const half = { ...fine, isHalf: true }, cites = { ...fine, works: 85, bad: 1 };
   assert.equal(paper([card(1)], { 1: half }), `The study behind these questions has not been withdrawn. ${LOOKED} It could only look in one of two registers of research.`);
   assert.equal(paper([card(1), card(2)], { 1: half, 2: fine }), `Neither of the 2 studies behind these questions has been withdrawn. ${LOOKED} For 1 of them it could only look in one of two registers of research.`);
-  assert.equal(paper([card(1)], { 1: cites }), `The study behind these questions has not been withdrawn. ${LOOKED} It cites a work that has been withdrawn.`);
-  assert.equal(paper([card(1), card(2)], { 1: cites, 2: half }), `Neither of the 2 studies behind these questions has been withdrawn. ${LOOKED} One of them cites a work that has been withdrawn. For 1 of them it could only look in one of two registers of research.`);
-  assert.match(paper([card(1), card(2), card(3)], { 1: cites, 2: cites, 3: fine }), / 2 of them cite a work that has been withdrawn\.$/);
+  assert.equal(paper([card(1)], { 1: cites }), `The study behind these questions has not been withdrawn. ${LOOKED} Author 1, 2020: one of the 85 works that it cites has been withdrawn.`);
+  assert.equal(paper([card(1), card(2)], { 1: { ...cites, bad: 2 }, 2: half }), `Neither of the 2 studies behind these questions has been withdrawn. ${LOOKED} Author 1, 2020: 2 of the 85 works that it cites have been withdrawn. For 1 of them it could only look in one of two registers of research.`);
+  assert.deepEqual([fine, cites].map((one) => sayStudies(knowing({ 1: one }), [card(1)]).citesBad), [false, true]);
+});
+
+test("a card speaks of itself, and of its study as the only one where there is no other", () => {
+  const onCard = (one, said) => {
+    const { says, who } = sayStudies(knowing(said), [one], CARD);
+    return says && inEnglish(says) + " " + inEnglish(who);
+  };
+  assert.deepEqual([1, 2, 3].map((n) => inEnglish(CARD.ask(n))), ["Has this study been withdrawn?", "Has one of the 2 studies behind this card been withdrawn?", "Has one of the 3 studies behind this card been withdrawn?"]);
+  assert.equal(onCard(card(1), {}), null);
+  assert.equal(onCard(card(1), { 1: fine }), `This study has not been withdrawn. ${LOOKED}`);
+  assert.equal(onCard(card(1, 2), { 1: fine, 2: fine }), `Neither of the 2 studies behind this card has been withdrawn. ${LOOKED}`);
+  assert.equal(onCard(card(1, 2, 3), { 1: fine, 2: fine, 3: fine }), `None of the 3 studies behind this card has been withdrawn. ${LOOKED}`);
+  assert.equal(onCard(card(1, 2, 3), { 2: fine }), `1 of the 3 studies behind this card was looked up, and it has not been withdrawn. ${LOOKED}`);
+  assert.equal(onCard(card(1, 2, 3), { 2: fine, 3: fine }), `2 of the 3 studies behind this card were looked up, and none of them has been withdrawn. ${LOOKED}`);
 });
 
 test("a withdrawn study is named, and only that one", () => {
   const gone = withdrawnIn(knowing({ 1: fine, 2: { ...fine, isWithdrawn: true } }), [card(1), card(3, 2)]);
   assert.deepEqual(gone.map((study) => inEnglish(sayGone(study))), ["This study has been withdrawn: Author 2. Don't rely on it. Its question is not on this page."]);
   assert.equal(inEnglish(sayGone(card(1))), "This study has been withdrawn: Author 1, 2020. Don't rely on it. Its question is not on this page.");
+  assert.equal(inEnglish(whoFound(knowing({ 2: { ...fine, isWithdrawn: true } }), gone)), LOOKED);
 });

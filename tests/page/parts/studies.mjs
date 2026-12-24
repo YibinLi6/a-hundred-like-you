@@ -151,9 +151,9 @@ export function studies(world) {
 
   test("a study that cites a withdrawn work says so, and so does half an answer", async (t) => {
     const { page } = await looked(t, { site: { about: { [NIGHTS]: { referencesScanned: 85, retractedReferences: [{ title: THEIRS }] }, [KNEELING]: { crossrefChecked: false } } } });
-    const text = `None of the 3 studies behind these questions has been withdrawn. ${LOOKED} One of them cites a work that has been withdrawn. For 1 of them it could only look in one of two registers of research.`;
+    const text = `None of the 3 studies behind these questions has been withdrawn. ${LOOKED} Colomina Morales and others, Journal of Clinical Medicine, 2026: one of the 85 works that it cites has been withdrawn. For 1 of them it could only look in one of two registers of research.`;
     assert.equal(await onPaper(page), text);
-    assert.equal(await says(page), `${text} The page says so, too.`);
+    assert.equal(await says(page), `${text} That alone does not make a study wrong. The page says so, too.`);
     assert.match((await log(page))[0][1], /not withdrawn, by one of two registers\. .+not withdrawn, but 1 of the 85 works that it cites\./);
   });
 
@@ -175,7 +175,7 @@ export function studies(world) {
   test("when CiteGuard doesn't answer, the page says that this means nothing, and its button is there again", async (t) => {
     const { page } = await open(t, { isSilent: true }), from = Date.now();
     await ask(page).click();
-    await page.getByText("CiteGuard can't be reached right now.").waitFor({ timeout: 9000 });
+    await part(page).getByText("CiteGuard can't be reached right now.").waitFor({ timeout: 9000 });
     assert.ok(Date.now() - from < 8000, "six seconds are enough");
     assert.equal(await says(page), "Has one of the 3 studies behind these questions been withdrawn? CiteGuard can't be reached right now. That says nothing about the studies. Ask CiteGuard");
     assert.equal(await onPaper(page), "");

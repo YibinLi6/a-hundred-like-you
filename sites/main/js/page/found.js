@@ -48,9 +48,9 @@ export function found(page) {
         return { kind: "hospital", name: nameOf({ kind: "hospital", place }), url, refs: [own.ref], own, leaves: () => figureLeaf(page, own) };
       }),
       ...[...new Set(cards.map(({ desk }) => desk))].map((kind) => {
-        const own = cards.filter(({ desk }) => desk === kind), hasAi = page.voice.agents.mode !== "none";
-        return { kind, name: nameOf({ kind }), url: visit.partners.desk(kind).url, refs: own.map(({ ref }) => ref), leaves: (isShort) => own.map((card, i) => leafOf(card, {
-          whose: page.whose, nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref), hasAi,
+        const own = cards.filter(({ desk }) => desk === kind);
+        return { kind, name: nameOf({ kind }), url: visit.partners.desk(kind).url, refs: own.map(({ ref }) => ref), leaves: (isShort) => own.map((card, i) => leafOf(page, card, {
+          nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref),
         })) };
       }),
     ];

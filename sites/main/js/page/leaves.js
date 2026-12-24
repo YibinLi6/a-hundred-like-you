@@ -4,8 +4,10 @@
 import { ASKED_WORDS } from "../../ui/asked.js";
 import { el, fill } from "../../ui/dom.js";
 import { beside, capital, SPACE, t } from "../../ui/translate.js";
-import { keepInMind, signs, source, triedOn } from "./cards.js";
+import { keepInMind, signs, triedOn } from "./cards.js";
 import { inTheirLanguage } from "./original.js";
+import { onCard } from "./still-stands.js";
+import { source } from "./studies-words.js";
 import { ownWords } from "./usual.js";
 import { fromMe } from "./wording.js";
 
@@ -14,12 +16,14 @@ import { fromMe } from "./wording.js";
  * `brief` the rest waits behind one tap, so that the paper of a second website is in sight as well. `nth` says
  * which of several it is.
  */
-export function leafOf(card, { whose = null, nth = null, brief = false, onUnfold = () => {}, hasAi = false } = {}) {
+export function leafOf(page, card, { nth = null, brief = false, onUnfold = () => {} } = {}) {
+  const hasAi = page.voice.agents.mode !== "none";
   if (card.when === "urgent") return inTheirLanguage(card, ({ say, first, last }) => el("article", { class: "leaf" }, first, signs(card, { large: true, say }), last), { hasAi });
   const isStudy = card.desk === "evidence";
   let isBrief = brief;
   return inTheirLanguage(card, ({ say, first, last }) => {
-    const limits = keepInMind(card, say);
+    const limits = keepInMind(card, say), ask = card.ask && el("p", { class: "leaf-ask" }, say(t`Ask: ${fromMe(t(card.ask), page.whose)}`));
+    const studies = isStudy && onCard(page, card, ask);
     const more = isBrief && el("button", { class: "words", type: "button", onClick: () => {
       isBrief = false;
       foot.classList.remove("brief");
@@ -31,11 +35,11 @@ export function leafOf(card, { whose = null, nth = null, brief = false, onUnfold
     } }, t`Read more`, el("span", { class: "ears" }, ": ", say(t(card.title))));
     const foot = el("div", { class: isBrief ? "leaf-foot brief" : "leaf-foot" },
       el("p", {}, el("b", {}, isStudy ? say(beside(capital(t(card.strength)), t`.`)) : say(t`Official advice.`)), say(SPACE), isStudy ? triedOn(card, say) : source(card)), more,
-      el("div", {}, limits, isStudy && el("p", {}, source(card))), last);
-    return el("article", { class: "leaf" }, first,
+      el("div", {}, limits, isStudy && [el("p", {}, source(card)), studies.last]), last);
+    return el("article", { class: "leaf" }, studies.first, first,
       el("div", { class: "leaf-head" }, (card.when || nth) && el("p", {}, card.when && el("span", {}, capital(say(t(card.when)))), nth && el("span", {}, nth)), el("h3", {}, say(t(card.title)))),
       el("p", {}, say(t(card.says))),
-      card.ask && el("p", { class: "leaf-ask" }, say(t`Ask: ${fromMe(t(card.ask), whose)}`)),
+      ask,
       foot);
   }, { hasAi });
 }

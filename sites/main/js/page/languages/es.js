@@ -1054,11 +1054,11 @@ const sentences = {
   "None of the {1} studies behind these questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan estas preguntas ha sido retirado.", // not read yet
   "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basan estas preguntas, y no ha sido retirado.", // not read yet
   "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basan estas preguntas, y ninguno ha sido retirado.", // not read yet
-  "{1}, another team's website, looked on {2}.": "{1}, la página web de otro equipo, lo consultó el {2}.", // not read yet
+  "CiteGuard, another team's website, looked on {1}.": "CiteGuard, la página web de otro equipo, lo consultó el {1}.", // not read yet
   "The page says so, too.": "La hoja también lo dice.", // not read yet
-  "It cites a work that has been withdrawn.": "Cita un trabajo que ha sido retirado.", // not read yet
-  "One of them cites a work that has been withdrawn.": "Uno de ellos cita un trabajo que ha sido retirado.", // not read yet
-  "{1} of them cite a work that has been withdrawn.": "{1} de ellos citan un trabajo que ha sido retirado.", // not read yet
+  "{1}: one of the {2} works that it cites has been withdrawn.": "{1}: uno de los {2} trabajos que cita ha sido retirado.", // not read yet
+  "{1}: {2} of the {3} works that it cites have been withdrawn.": "{1}: {2} de los {3} trabajos que cita han sido retirados.", // not read yet
+  "That alone does not make a study wrong.": "Eso por sí solo no significa que un estudio esté mal.", // not read yet
   "It could only look in one of two registers of research.": "Solo pudo consultar uno de los dos registros de investigación.", // not read yet
   "For {1} of them it could only look in one of two registers of research.": "Para {1} de ellos solo pudo consultar uno de los dos registros de investigación.", // not read yet
   "It gave no answer about the other one. That says nothing about it.": "Sobre el otro no respondió. Eso no dice nada sobre él.", // not read yet
@@ -1071,6 +1071,16 @@ const sentences = {
   "Its question is not on the page any more.": "Su pregunta ya no está en la hoja.", // not read yet
   "Their questions are not on the page any more.": "Sus preguntas ya no están en la hoja.", // not read yet
   "This study has been withdrawn: {1}. Don't rely on it. Its question is not on this page.": "Este estudio ha sido retirado: {1}. No se fíe de él. Su pregunta no está en esta hoja.", // not read yet
+  // The same on a single card.
+  "Has this study been withdrawn?": "¿Se ha retirado este estudio?", // not read yet
+  "Has one of the {1} studies behind this card been withdrawn?": "¿Se ha retirado alguno de los {1} estudios en los que se basa esta ficha?", // not read yet
+  "Ask CiteGuard, another team's website": "Preguntar a CiteGuard, la página web de otro equipo", // not read yet
+  "This study has not been withdrawn.": "Este estudio no ha sido retirado.", // not read yet
+  "Neither of the {1} studies behind this card has been withdrawn.": "Ninguno de los {1} estudios en los que se basa esta ficha ha sido retirado.", // not read yet
+  "None of the {1} studies behind this card has been withdrawn.": "Ninguno de los {1} estudios en los que se basa esta ficha ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind this card was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basa esta ficha, y no ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind this card were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basa esta ficha, y ninguno ha sido retirado.", // not read yet
+  "A study behind this card has been withdrawn. Don't rely on the card.": "Un estudio en el que se basa esta ficha ha sido retirado. No se fíe de la ficha.", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 

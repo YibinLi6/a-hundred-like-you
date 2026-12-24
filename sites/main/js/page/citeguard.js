@@ -11,7 +11,7 @@ const lineOf = ([doi, { isWithdrawn, isHalf, bad, works }]) => `${doi}: ${isWith
 export function citeGuard(page) {
   const { visit } = page;
   const silent = new Set(); // the links of the studies that it gave no answer about when it was asked last
-  const listeners = [];
+  const listeners = new Set();
   let now = null; // what it is looking up: { studies, doi, done, said }: the number that is out, how many it is through with, and what it said, by link
   const changed = () => listeners.forEach((listener) => listener());
 
@@ -60,9 +60,10 @@ export function citeGuard(page) {
     },
     /** Whether it was asked about one of these studies and gave no answer. That says nothing about the study. */
     isSilentOn: (studies) => studies.some(({ url }) => silent.has(url)),
-    /** Calls `listener` whenever one more study has been looked up, and when it begins and ends. */
+    /** Calls `listener` whenever one more study has been looked up, and when it begins and ends. Returns a function that ends that. */
     onChange(listener) {
-      listeners.push(listener);
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
   };
 }

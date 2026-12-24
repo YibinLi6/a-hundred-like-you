@@ -15,6 +15,8 @@ import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
 import { asItIs, inTheirLanguage } from "./original.js";
 import { sowing } from "./sowing.js";
+import { onCard } from "./still-stands.js";
+import { source } from "./studies-words.js";
 import { DESKS, fromMe } from "./wording.js";
 
 const CAN_CALL = matchMedia("(hover: none) and (pointer: coarse)"); // as in answer.css
@@ -41,7 +43,6 @@ export function cardsFor({ visit, voice }, desk, { id, joint }) {
   return visit.cards.filter((card) => card.desk === desk && card.joints.includes(joint) && (sent.includes(card.ref) || card.goals.includes(id) || card.goals.length === 0 || !card.goal));
 }
 
-export const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, [name, year].filter(Boolean).join(", "));
 /** On whom it was tried. Official advice was tried on nobody. It is for somebody. `say` is as in original.js. */
 export const triedOn = ({ people, appliesTo }, say) => [say(people === null ? t`For:` : t`Tried on:`), say(SPACE), say(t(appliesTo))];
 export const keepInMind = ({ limits }, say) => el("p", {}, el("b", {}, say(t`Keep in mind:`), say(SPACE)), say(t(limits)));
@@ -80,16 +81,17 @@ function shelf(page, desk, draw) {
 }
 
 /** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
-export const evidenceCard = (card, { fold = null, whose = null, hasAi } = {}) => inTheirLanguage(card, ({ say, first, last }) => {
+const evidenceCard = (page, card, fold) => inTheirLanguage(card, ({ say, first, last }) => {
   const title = el("h3", { class: "t-head" }, say(t(card.title)));
   const strong = capital(t(card.strength));
   const strength = el("p", { class: "t-label" }, say(card.people ? whole(t`${strong}, ${card.people} people`) : strong));
   const says = el("p", {}, say(t(card.says)));
-  const ask = card.ask && el("p", { class: "t-label" }, say(t`Ask: ${fromMe(t(card.ask), whose)}`));
-  const [tried, ...whom] = triedOn(card, say), rest = [el("p", {}, el("b", {}, tried), whom), keepInMind(card, say), el("p", {}, source(card)), last];
-  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, first, title, strength, ask, fold(card, el("summary", { class: "words" }, t`Read more`, el("span", { class: "ears" }, ": ", say(t(card.title)))), says, rest));
-  return el("article", { class: "card pair rule", id: `card-${card.ref}` }, el("div", {}, first, title, says, ask), el("div", {}, strength, rest));
-}, { hasAi });
+  const ask = card.ask && el("p", { class: "t-label" }, say(t`Ask: ${fromMe(t(card.ask), page.whose)}`));
+  const studies = onCard(page, card, ask);
+  const [tried, ...whom] = triedOn(card, say), rest = [el("p", {}, el("b", {}, tried), whom), keepInMind(card, say), el("p", {}, source(card)), studies.last, last];
+  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, studies.first, first, title, strength, ask, fold(card, el("summary", { class: "words" }, t`Read more`, el("span", { class: "ears" }, ": ", say(t(card.title)))), says, rest));
+  return el("article", { class: "card pair rule", id: `card-${card.ref}` }, el("div", {}, studies.first, first, title, says, ask), el("div", {}, strength, rest));
+}, { hasAi: page.voice.agents.mode !== "none" });
 
 /** One piece of advice for the time around the operation. */
 export const recoveryCard = (card, { fold = null, hasAi } = {}) => inTheirLanguage(card, ({ say, first, last }) => {
@@ -148,7 +150,7 @@ export function help(page) {
       return say(question.kind === "worry" ? t`We have not looked for research on this. You can ask about it at your appointment.`
         : t`The evidence desk has found no good research on this yet. That is worth asking about too.`);
     }
-    fill(list, cards.map((card) => evidenceCard(card, { fold, whose: page.whose, hasAi: agents.mode !== "none" })),
+    fill(list, cards.map((card) => evidenceCard(page, card, fold)),
       words && letter.draw([words], clothes(question.scene)));
   }
   const { draw: drawCards, again } = shelf(page, "evidence", drawList);
