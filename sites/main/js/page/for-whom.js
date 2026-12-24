@@ -9,7 +9,7 @@ import { named, THEM } from "./whose.js";
 /** :param onTap: what the scene around it writes anew after a tap */
 export function askForWhom(page, onTap = () => {}) {
   const question = t`Is this about you, or somebody else?`;
-  const button = (isMine) => el("button", { type: "button", onClick: () => { page.itIsFor(isMine ? null : named(page)); draw(); onTap(); } });
+  const button = (isMine) => el("button", { class: "whole-words", type: "button", onClick: () => { page.itIsFor(isMine ? null : named(page)); draw(); onTap(); } });
   const [mine, theirs] = [true, false].map(button);
   const element = el("div", { class: "for-whom", hidden: true });
   const asks = [el("p", { class: "t-label" }, question), el("div", { class: "switch across", role: "group", "aria-label": question }, mine, theirs)];

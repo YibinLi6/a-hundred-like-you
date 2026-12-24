@@ -102,6 +102,7 @@
   .fridge-door .origin { margin-top: calc(.5 * var(--u)); font-size: max(.75rem, calc(.8125 * var(--u))); }
 
   .fridge-words { grid-area: 1 / 2; padding: 0; }
+  .fridge-words h1:lang(zh) { font-size: clamp(3rem, (100vw - 2 * var(--side) - 4.25rem - 61 * var(--u)) / 4.9, 3.75rem); } /* "也贴一张。" takes one line of the column */
   .which-month { max-width: none; }
   .fridge-below { display: none; }
   /* The person takes what room there is, and the hand lies on the fridge. */

@@ -303,7 +303,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     const begin = () => {
       working(news);
       // A screen reader says once that somebody is at work. With every step of theirs the answer would have to wait.
-      tell(news, () => isWaitedFor() && !quiet());
+      const isSaid = quiet(); // the page says it itself, and has perhaps gone on to the answer when this line has its turn
+      tell(news, () => isWaitedFor() && !isSaid);
     };
     // Without an AI the answer is mostly there at once. Where it isn't, nobody should wait without a word.
     if (!agents.busy && agents.mode !== "none") begin();

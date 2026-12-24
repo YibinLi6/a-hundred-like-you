@@ -45,7 +45,7 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
   const pointsBack = !topicsIn(asked.about).length && ["isItTrue", "compare"].some((kind) => finder.asks(kind, asked.about));
   const around = named.length || isNext ? named : questionsIn(words, pointsBack ? finder.named(words).things : []);
   // "Will I be able to do the flower beds?" has words that we only know from what people want to do again.
-  const all = around.length || asked.how !== "willI" ? around : joints.flatMap((one) => finder.match(asked.about, one).goals).flatMap(({ question, strong }) => (strong && isAGoal(question) ? [question] : []));
+  const all = around.length || !isForecast ? around : joints.flatMap((one) => finder.match(words, one).goals).flatMap(({ question, strong }) => (strong && isAGoal(question) ? [question] : []));
   const covered = new Set(all.flatMap((id) => COVERS[suffixOf(id)] ?? []));
   if (all.some((id) => ![PAIN, BETTER].includes(suffixOf(id)) && !covered.has(suffixOf(id)))) [PAIN, BETTER].forEach((one) => covered.add(one));
   const ids = all.filter((id) => !covered.has(suffixOf(id)));
