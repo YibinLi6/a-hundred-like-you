@@ -168,3 +168,9 @@ test("a desk's own figure close to 0 or 100 can be about one person, and the REA
   assert.deepEqual(countedBehind({ read: { people: 35, of100: 3 } }, "read"), { least: 1, most: 1 });
   assert.match(README, /Of 35 people, "3 of 100" is exactly one\. The kit does not hold such figures back/);
 });
+
+test("the documents say who else can work together, and what packing a region can't find out", () => {
+  assert.match(README, /A company that handles the questionnaires of several hospitals counts as all of them, because it has their answers\./);
+  assert.match(FOR_HOSPITALS, /Nothing stops all the others together, or one company that handles all their questionnaires\./);
+  assert.match(README, /It can't tell whether a desk counted honestly\./);
+});

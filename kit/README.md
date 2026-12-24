@@ -133,10 +133,11 @@ column that is sound.
 node desk.mjs bundle --roster try/roster.json --catalogue examples/eyes/catalogue.json --site try/site
 ```
 
-This puts the tables of all desks for one question into one file, so that a page can fetch them in
-one go. It also checks everything, and says which desk is missing or wrong. And it tells you what the
-totals could give away once they are online. Once all is well, each desk deletes its
-`desk.private.json`. The next edition gets new keys.
+This puts the tables of all desks for one question into one file, so that a page can fetch them in one
+go. It also checks every signature, every table and every sum, and says which desk is missing or sent
+files that don't fit. It can't tell whether a desk counted honestly. And it tells you what the totals
+could give away once they are online. Once all is well, each desk deletes its `desk.private.json`. The
+next edition gets new keys.
 
 **6. Put the folder `try/site` online**, on any web host. If pages on other sites should read it,
 the host has to send the header `Access-Control-Allow-Origin: *` with the `.json` and `.bin` files.
@@ -225,8 +226,9 @@ It does **not** protect against these:
   answer of each of these records. With several totals, one find leads to the next, as in a sudoku. The
   file may also come out later than the total. Fewer traits help, and so does noise.
 - **All other desks together.** If every other desk takes its own table away from the total, the last
-  desk's table is left. With three desks, two are enough for that. For answers that are not public, we
-  suggest at least ten desks that belong to different owners.
+  desk's table is left. With three desks, two are enough for that. A company that handles the
+  questionnaires of several hospitals counts as all of them, because it has their answers. For answers
+  that are not public, we suggest at least ten desks that belong to different owners.
 - **Desks that do not exist.** Somebody could put clinics into the list that they made up, and then
   play all the other desks alone. So every desk has to make sure that each name is a real clinic.
 - **False keys in the list.** That is why every desk has to compare the list number with every other
