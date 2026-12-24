@@ -77,6 +77,8 @@ const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => 
 /** The tab has turned into this language before. */
 export const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
 export const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
+// There and straight back again takes the key: a second click right after the first counts once, see shared/ui/once.js.
+const turnTo = async (page, code) => { await page.locator("#language").press("Enter"); await turned(page, code); };
 /** The files of languages that a window has fetched. */
 function filesOf(page) {
   const files = [];
@@ -373,12 +375,10 @@ export function languages(world) {
       await page.locator(`#${id}`).getByRole("button", { name: language.original[1] }).click();
       assert.equal(await page.locator(`#${id} h3`).innerText(), title);
 
-      await page.locator("#language").click();
-      await turned(page, "en");
+      await turnTo(page, "en");
       assert.equal(await page.locator(`#${id} h3`).innerText(), english);
       assert.equal(await lines.count(), 0, "in English there is nothing to say about it");
-      await page.locator("#language").click();
-      await turned(page, code);
+      await turnTo(page, code);
       assert.equal(await page.locator(`#${id} h3`).innerText(), title);
     });
 
@@ -565,11 +565,9 @@ export function languages(world) {
       const links = () => letter(page, "#help").locator(".sign a").evaluateAll((all) => all.map(({ href }) => new URL(href).pathname));
       await letter(page, "#help").waitFor();
       assert.deepEqual(new Set(await links()), new Set(["/"]));
-      await page.locator("#language").click();
-      await turned(page, code);
+      await turnTo(page, code);
       assert.deepEqual(new Set(await links()), new Set([`/${code}`]));
-      await page.locator("#language").click();
-      await turned(page, "en");
+      await turnTo(page, "en");
       assert.deepEqual(new Set(await links()), new Set(["/"]));
     });
 
