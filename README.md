@@ -21,7 +21,7 @@ The page always says what became of the others. Of a hundred such women, 30 more
 
 ## Try it in three minutes
 
-No key needed. We pay for a daily amount of AI, and when that is used up, the page says so and everything works by tapping.
+No key needed. We pay for a daily amount of AI. When that is used up, the page says so, and all but step 3 works by tapping. Agents can't ask each other without an AI. A key of your own or a model on your computer brings step 3 back.
 
 1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again". An agent finds the questions that people were really asked, and quotes the words it heard.
 2. Keep both goals and tap four answers. A hundred people show how it went. Switch to **Everyone**, or tap what is underlined and become somebody else.

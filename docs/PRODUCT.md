@@ -139,9 +139,10 @@ without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.m
 ## Without an AI
 
 We pay for a daily amount of AI, so most visitors need no key. When it is used up, the page says so.
-Then everything works by tapping, and typed English is matched by the words the page knows. The figures
-are the same, because no AI ever counts. Visitors can also use a key of their own, which goes straight to
-the company it belongs to, or a model on their own computer.
+Then the page works by tapping, and typed English is matched by the words the page knows. The figures
+are the same, because no AI ever counts. Only the agents are silent: the guide doesn't offer to ask other
+websites. Visitors can also use a key of their own, which goes straight to the company it belongs to, or a
+model on their own computer.
 
 ## Look
 
