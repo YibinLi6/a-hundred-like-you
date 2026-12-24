@@ -5,7 +5,7 @@ import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
 import { askingFor } from "../../ui/guide.js";
 import { capital, list, ours, t, together } from "../../ui/translate.js";
-import { DESKS, SAY } from "./wording.js";
+import { DESKS, SAY, short } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
 export const WHOSE = {
@@ -33,9 +33,10 @@ function reminder(quote) {
 }
 
 /**
- * What the guide says when it offers to send these requests: { say, whose, brief, to(site) }. `say` holds its
- * sentences, `whose` is the one of them that tells whose websites they are, `brief` the question where there is only
- * room for a line, and to(site) has the name of a site and whose website it is.
+ * What the guide says when it offers to send these requests: { say, whose, about, brief, to(site) }. `say` holds its
+ * sentences, and `whose` is the one of them that tells whose websites they are. Where there is only room for two short
+ * lines, `about` is what they are about, in the visitor's words or as the name of a goal, and `brief` the question.
+ * to(site) has the name of a site and whose website it is.
  */
 export function offerOf(offers) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
@@ -44,7 +45,8 @@ export function offerOf(offers) {
   return {
     say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`, whose].filter(Boolean),
     whose,
-    brief: t`Shall I ask ${isOne ? t`another website` : t`two other websites`}?`,
+    about: quotes[0] ?? capital(short(offers[0].goal)),
+    brief: t`Shall I ask about it?`,
     to: (site) => [nameOf(site), WHOSE[site.kind]],
   };
 }

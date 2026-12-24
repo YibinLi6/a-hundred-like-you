@@ -1115,7 +1115,7 @@ const sentences = {
   "Ask both": "两个都问",
   "{1}:": "{1}：",
   "two other websites": "另外两个网站",
-  "another website": "另一个网站", // not read yet
+  "Shall I ask about it?": "要我去问问吗？", // not read yet
   "our own website about what research has found": "我们自己的网站，讲医学研究发现了什么",
   "our own website about the first weeks at home": "我们自己的网站，讲回家后的头几周",
   "our own website, not run by the hospital": "我们自己的网站，不是医院的",
@@ -1133,12 +1133,12 @@ const sentences = {
   // --- Who was asked ------------------------------------------------------------------------------
 
   "Who was asked": "问了谁",
-  "1 desk": "1个网页",
-  "{1} desks": "{1}个网页",
+  "1 desk": "1家医院", // not read yet
+  "{1} desks": "{1}家医院", // not read yet
   "1 website": "1个网站",
   "{1} websites": "{1}个网站",
   "{1} hospital desks": "{1}家医院的网页",
-  "{1} desks, {2}": "{1}个网页，{2}",
+  "{1} desks, {2}": "{1}家医院，{2}", // not read yet
   "added up": "已加在一起",
   "left out": "没有算进去",
   "For each question, your browser fetched one file, one for each region that answered.": "对于每个问题，您的浏览器取了一个文件，每个回答了的地区一个。",
