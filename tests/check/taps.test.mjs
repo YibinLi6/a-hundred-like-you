@@ -53,6 +53,17 @@ test("whoever listens hears the figure after every tap, and then what came back"
   await untilText(page, "#tap [data-aloud]", /^Back came \d+ cards\. The first: .+\. One message has left this page\./);
 });
 
+test("a finger that taps twice takes nothing back", { skip }, async (t) => {
+  const page = await open(t, { width: 390, height: 844, hasTouch: true });
+  const answer = page.locator('#tap [data-answer="sex woman"]');
+  await answer.scrollIntoViewIfNeeded();
+  const { x, y } = await answer.boundingBox();
+  await page.touchscreen.tap(x + 20, y + 20);
+  await page.waitForTimeout(150);
+  await page.touchscreen.tap(x + 20, y + 20);
+  assert.equal(await answer.getAttribute("aria-pressed"), "true");
+});
+
 /** Lets the frame of the other website hand on every message that reaches it. */
 const listenIn = (origin, heard) => async (page) => {
   await page.context().exposeBinding("handOn", (_, message) => { heard.push(message); });

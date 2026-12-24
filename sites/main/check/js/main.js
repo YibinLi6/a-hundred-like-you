@@ -4,6 +4,7 @@ import { Count } from "../../count/count.js";
 import { memory } from "../../js/page/memory.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { el, fill, number } from "../../ui/dom.js";
+import { countOnce } from "../../ui/once.js";
 import { Blank } from "./blank.js";
 import { Change } from "./change.js";
 import { GOAL } from "./example.js";
@@ -36,6 +37,9 @@ const start = (place, work) => started.push(work().catch((error) => {
   for (const node of [find(place), experiment?.querySelector("[data-aloud]")]) if (node) node.textContent = sayError(error);
   if (experiment) fails(...experiment.querySelectorAll(".soon"));
 }));
+
+// Here a second tap would take the first one back. In the first experiment everybody may press as fast as they like.
+for (const id of ["blank", "change", "tap"]) countOnce(document.getElementById(id));
 
 const letPlaceGo = keepPlace();
 
