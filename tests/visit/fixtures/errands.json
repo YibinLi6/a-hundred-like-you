@@ -8,9 +8,8 @@
     ],
     "month": [
       "What can I sow in June?",
-      "What can I plant now, before my knee operation in March?",
       "What should I sow in May on my allotment?",
-      "My knee op is in March. What can I plant in September?"
+      "What does your catalog say can be sown outdoors in June in England?"
     ],
     "when": [
       "When can I sow carrots?",
@@ -25,6 +24,13 @@
       "What does likely range mean?",
       "can you explain what a randomised trial is",
       "What does relative risk mean?"
+    ],
+    "nobody": [
+      "What can I plant now, before my knee operation in March?",
+      "My knee op is in March. What can I plant in September?",
+      "When can I plant potatoes?",
+      "When should I sow my sweet peas?",
+      "Is it too early to plant runner beans?"
     ],
     "no": [
       "I want to kneel in my garden again",
@@ -63,6 +69,11 @@
       "¿Qué significa intervalo de confianza?",
       "¿Qué es un ensayo aleatorizado?"
     ],
+    "nobody": [
+      "¿Qué puedo sembrar en septiembre?",
+      "¿Cuándo puedo plantar patatas?",
+      "¿Cuándo se siembran los guisantes de olor?"
+    ],
     "no": [
       "Quiero volver a arrodillarme en el jardín",
       "¿Qué puedo tomar para el dolor en junio?",
@@ -86,6 +97,11 @@
     "word": [
       "Que veut dire intervalle de confiance ?",
       "C'est quoi un essai randomisé ?"
+    ],
+    "nobody": [
+      "Que peut-on semer en septembre ?",
+      "Quand planter des pommes de terre ?",
+      "Quand semer les choux-fleurs ?"
     ],
     "no": [
       "Je voudrais de nouveau m'agenouiller au jardin",
@@ -111,6 +127,11 @@
       "Was bedeutet Konfidenzintervall?",
       "Was ist eine randomisierte Studie?"
     ],
+    "nobody": [
+      "Was kann ich im September säen?",
+      "Wann kann ich Kartoffeln pflanzen?",
+      "Wann sät man Stangenbohnen?"
+    ],
     "no": [
       "Ich möchte wieder im Garten knien",
       "Was kann ich im Juni gegen die Schmerzen nehmen?",
@@ -134,6 +155,11 @@
     "word": [
       "Cosa significa intervallo di confidenza?",
       "Che cos'è uno studio randomizzato?"
+    ],
+    "nobody": [
+      "Cosa posso seminare a settembre?",
+      "Quando posso piantare le patate?",
+      "Quando si seminano i piselli odorosi?"
     ],
     "no": [
       "Vorrei di nuovo inginocchiarmi in giardino",
@@ -159,6 +185,11 @@
       "O que significa intervalo de confiança?",
       "O que é um ensaio aleatorizado?"
     ],
+    "nobody": [
+      "O que posso semear em setembro?",
+      "Quando posso plantar batatas?",
+      "Quando se semeiam as ervilhas-de-cheiro?"
+    ],
     "no": [
       "Quero voltar a ajoelhar-me no jardim",
       "O que posso tomar para a dor em junho?",
@@ -182,6 +213,11 @@
     "word": [
       "Co znaczy przedział ufności?",
       "Co to jest badanie z randomizacją?"
+    ],
+    "nobody": [
+      "Co mogę siać we wrześniu?",
+      "Kiedy sadzić ziemniaki?",
+      "Kiedy siać groszek pachnący?"
     ],
     "no": [
       "Chcę znów klękać w ogrodzie",
@@ -207,6 +243,11 @@
       "Ce înseamnă interval de încredere?",
       "Ce este un studiu randomizat?"
     ],
+    "nobody": [
+      "Ce pot semăna în septembrie?",
+      "Când se plantează cartofii?",
+      "Când pot planta varză de Bruxelles?"
+    ],
     "no": [
       "Vreau să îngenunchez din nou în grădină",
       "Ce pot lua pentru durere în iunie?",
@@ -231,6 +272,11 @@
       "Güven aralığı ne demek?",
       "Randomize çalışma nedir?"
     ],
+    "nobody": [
+      "Eylülde ne ekebilirim?",
+      "Ne zaman patates ekebilirim?",
+      "Ne zaman biberiye dikebilirim?"
+    ],
     "no": [
       "Bahçede yeniden diz çökmek istiyorum",
       "Haziranda ağrı için ne alabilirim?",
@@ -254,6 +300,11 @@
     "word": [
       "置信区间是什么意思？",
       "什么是随机试验？"
+    ],
+    "nobody": [
+      "九月可以播种什么？",
+      "什么时候可以种土豆？",
+      "什么时候种香豌豆？"
     ],
     "no": [
       "我想再在花园里跪下",

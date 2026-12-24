@@ -1,14 +1,15 @@
 {
-  "about": "Websites of other teams that a visitor of ours can ask. js/neighbour-list.js and js/errands.js say what the fields are for.",
+  "about": "Websites of other teams that a visitor of ours can ask. js/neighbour-list.js and js/errands.js say what the fields are for. Whoever changes the words of a request tries them with the real website first.",
   "neighbours": [
     {
       "name": "Sow Clock",
       "url": "https://wbavon.github.io/sow-clock/sow_clock",
       "page": "https://wbavon.github.io/sow-clock/",
-      "for": "what can be sown or planted in which month, and when it is ready",
+      "for": "what can be sown around the last spring frost, and how many days it takes until the first harvest",
       "goals": ["knee-kneel"],
-      "question": "What can be sown or planted in June in England?",
+      "question": "What does your catalog say can be sown outdoors in June in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.",
       "tried": "2026-12-23",
+      "reads": "Only get_crop_catalog: 19 plants, each with the weeks before or after the last spring frost to sow it or plant it out, and the days until the first harvest. It knows no months, and without a place no frost dates, so \"What can be sown in June?\" gets no answer. It has nothing for more than two weeks after that frost. Weeks before it have a minus sign, which small models misread. So we ask what its catalog says for after the frost, and for plain sentences, or a table comes back.",
       "itsWords": {
         "en": "garden/gardens/gardening/gardener/gardeners/allotment/greenhouse/balcony/windowsill | raised/vegetable/flower/seed/garden bed/beds | bed/beds/frame/frames/stick/sticks/night/nights/access/support/supports/feet | work/works/working/walk/walking the/on/in the/soil/ground/bed/beds",
         "es": "jardín/jardines/huerto/huerta/invernadero/balcón/maceta/macetas/noche/noches", "fr": "jardin/jardins/potager/serre/balcon/nuit/nuits", "de": "garten/gärten/schrebergarten/gewächshaus/balkon/beet/beete/beeten/hochbeet/frühbeet/nacht/nächte/nächten/nachts",
@@ -20,32 +21,163 @@
           "name": "when a plant can be sown, planted and picked",
           "isAboutTime": true,
           "in": {
-            "en": { "word": "basil/broccoli/bean/beans/cabbage/cabbages/carrot/carrots/cucumber/cucumbers/aubergine/aubergines/eggplant/eggplants/kale/lettuce/lettuces/marigold/marigolds/pea/peas/pepper/peppers/pumpkin/pumpkins/radish/radishes/spinach/sunflower/sunflowers/sweetcorn/tomato/tomatoes/courgette/courgettes/zucchini | sweet corn/pepper/peppers | runner/french/broad/green/bush bean/beans", "asks": "when … sow/sowing/sown/plant/planting/planted/harvest/harvested/pick/picked | how/too late/early/soon … sow/sowing/plant/planting/harvest/pick | can/could/should … sow/plant … @word | @word … ready/ripe", "request": "When do people sow or plant {word} in England, and when do they harvest?" },
-            "es": { "word": "albahaca/brócoli/judía/judías/alubias/frijoles/habichuelas/col/coles/repollo/repollos/zanahoria/zanahorias/pepino/pepinos/berenjena/berenjenas/kale/lechuga/lechugas/caléndula/caléndulas/guisante/guisantes/chícharos/pimiento/pimientos/calabaza/calabazas/rábano/rábanos/espinaca/espinacas/girasol/girasoles/maíz/tomate/tomates/calabacín/calabacines", "asks": "cuándo … sembrar/siembro/sembrarse/plantar/planto/plantarse/cosechar | cuándo se siembra/siembran/planta/plantan/cosecha/cosechan | puedo/puede … sembrar/plantar … @word", "request": "¿Cuándo se siembra o se planta en Inglaterra, y cuándo se cosecha? Planta: {word}." },
-            "fr": { "word": "basilic/brocoli/brocolis/haricot/haricots/chou/choux/carotte/carottes/concombre/concombres/aubergine/aubergines/kale/laitue/laitues/salade/salades/pois/poivron/poivrons/potiron/potirons/citrouille/citrouilles/radis/épinard/épinards/tournesol/tournesols/maïs/tomate/tomates/courgette/courgettes | petits pois", "asks": "quand … semer/planter/récolter/repiquer | quand je/on sème/plante/récolte | puis je/peut on … semer/planter … @word", "request": "En Angleterre, quand semer ou planter, et quand récolter ? Plante : {word}." },
-            "de": { "word": "basilikum/brokkoli/bohne/bohnen/buschbohnen/stangenbohnen/kohl/weißkohl/karotte/karotten/möhre/möhren/gurke/gurken/aubergine/auberginen/grünkohl/salat/kopfsalat/ringelblume/ringelblumen/tagetes/erbse/erbsen/paprika/kürbis/kürbisse/radieschen/spinat/sonnenblume/sonnenblumen/mais/zuckermais/tomate/tomaten/zucchini", "asks": "wann … … säen/aussäen/pflanzen/einpflanzen/ernten/gesät/gepflanzt/geerntet | wann sät/pflanzt/erntet man | kann/darf ich/man … @word … säen/aussäen/pflanzen", "request": "Wann sät oder pflanzt man {word} in England, und wann erntet man?" },
-            "it": { "word": "basilico/broccolo/broccoli/fagiolo/fagioli/fagiolini/cavolo/cavoli/carota/carote/cetriolo/cetrioli/melanzana/melanzane/kale/lattuga/lattughe/insalata/calendula/calendule/pisello/piselli/peperone/peperoni/zucca/zucche/ravanello/ravanelli/spinaci/girasole/girasoli/mais/pomodoro/pomodori/zucchina/zucchine", "asks": "quando … seminare/semino/piantare/raccogliere | quando si semina/seminano/pianta/piantano/raccolgono | posso/può … seminare/piantare … @word", "request": "Quando si semina o si pianta in Inghilterra, e quando si raccoglie? Pianta: {word}." },
-            "pt": { "word": "manjericão/brócolos/brócolis/feijão/feijões/couve/couves/repolho/repolhos/cenoura/cenouras/pepino/pepinos/beringela/beringelas/berinjela/berinjelas/kale/alface/alfaces/calêndula/calêndulas/ervilha/ervilhas/pimento/pimentos/pimentão/pimentões/abóbora/abóboras/rabanete/rabanetes/espinafre/espinafres/girassol/girassóis/milho/tomate/tomates/tomateiro/tomateiros/curgete/curgetes/courgette/courgettes/abobrinha/abobrinhas", "asks": "quando … semear/semeio/plantar/planto/colher | quando se semeia/semeiam/planta/plantam/colhe/colhem | posso/pode … semear/plantar … @word", "request": "Quando se semeia ou planta em Inglaterra, e quando se colhe? Planta: {word}." },
-            "pl": { "word": "bazylia/bazylię/bazylii/brokuł/brokuły/brokułów/fasola/fasolę/fasoli/fasolkę/kapusta/kapustę/kapusty/marchew/marchewka/marchewkę/marchewki/marchwi/ogórek/ogórki/ogórków/bakłażan/bakłażany/bakłażanów/jarmuż/sałata/sałatę/sałaty/nagietki/aksamitki/groch/groszek/groszku/papryka/paprykę/papryki/dynia/dynię/dynie/rzodkiewka/rzodkiewkę/rzodkiewki/szpinak/szpinaku/słonecznik/słoneczniki/kukurydza/kukurydzę/kukurydzy/pomidor/pomidory/pomidorów/cukinia/cukinię/cukinie", "asks": "kiedy … siać/posiać/zasiać/wysiać/sadzić/posadzić/zasadzić/zbierać | kiedy się sieje/sadzi/zbiera | kiedy sieje/sadzi/zbiera się | można/mogę … siać/posiać/sadzić/posadzić … @word", "request": "Kiedy w Anglii się sieje lub sadzi i kiedy zbiera? Roślina: {word}." },
-            "ro": { "word": "busuioc/busuiocul/broccoli/fasole/fasolea/varză/varza/morcov/morcovi/morcovii/castravete/castraveți/castraveții/vinete/vinetele/kale/salată/salata/gălbenele/mazăre/mazărea/ardei/ardeii/dovleac/dovleci/dovlecii/ridiche/ridichi/ridichile/spanac/spanacul/porumb/porumbul/roșie/roșii/roșiile/dovlecel/dovlecei/dovleceii | floarea soarelui", "asks": "când … semăna/semăn/planta/plantez/răsădi/recolta/culege | când se seamănă/plantează/recoltează/culeg | pot/poate … semăna/planta … @word", "request": "Când se seamănă sau se plantează în Anglia și când se recoltează? Planta: {word}." },
-            "tr": { "word": "fesleğen*/brokoli*/fasulye*/lahana*/havuç*/havuc*/salatalık*/salatalığ*/patlıcan*/marul*/bezelye*/biber*/kabak*/balkabağı*/turp*/ıspanak*/ıspanağ*/ayçiçeği*/ayçiçek*/mısır*/domates*", "asks": "ne zaman … ekebilir*/ekmeli*/ekilir/ekilebilir*/ekilmeli*/ekeyim/dikebilir*/dikmeli*/dikilir/dikilebilir*/dikilmeli*/dikeyim/hasat* | @word … ekebilir*/ekilir/dikebilir*/dikilir", "request": "İngiltere'de ne zaman ekilir ya da dikilir, ne zaman hasat edilir? Bitki: {word}." },
-            "zh": { "word": "罗勒/羅勒/西兰花/西蘭花/豆角/四季豆/卷心菜/包菜/高丽菜/高麗菜/胡萝卜/胡蘿蔔/红萝卜/紅蘿蔔/黄瓜/黃瓜/茄子/羽衣甘蓝/羽衣甘藍/生菜/莴苣/萵苣/万寿菊/萬壽菊/金盏花/豌豆/甜椒/辣椒/南瓜/小萝卜/樱桃萝卜/萝卜/蘿蔔/菠菜/向日葵/玉米/番茄/西红柿/西紅柿/西葫芦/西葫蘆", "asks": "什么时候/什麼時候/几月/幾月/何时/何時 … 种/種/播/栽/收获/收穫/采收/採收 | 能/可以 种/種/播种/播種 … @word", "request": "在英格兰什么时候播种或种植{word}，什么时候收获？" }
+            "en": {
+              "word": [
+                "basil/broccoli/bean/beans/cabbage/cabbages/carrot/carrots/cucumber/cucumbers/aubergine/aubergines/eggplant/eggplants/kale/lettuce/lettuces/marigold/marigolds/pea/peas/pepper/peppers/pumpkin/pumpkins/radish/radishes/spinach/sunflower/sunflowers/sweetcorn/tomato/tomatoes/courgette/courgettes/zucchini | sweet corn/pepper/peppers | french/green/bush bean/beans",
+                "sweet pea/peas/potato/potatoes | runner/broad/climbing/pole bean/beans | chilli/chili/hot pepper/peppers | brussels/brussel sprout/sprouts | potato/potatoes/onion/onions/garlic/leek/leeks/parsnip/parsnips/beetroot/beetroots/celery/chard/turnip/turnips/swede/swedes/cauliflower/cauliflowers/sprouts/asparagus/rhubarb/rocket/fennel/artichoke/artichokes/melon/melons/squash/chilli/chillies/parsley/coriander/mint/rosemary/thyme/chives/lavender/strawberry/strawberries/raspberry/raspberries/tulip/tulips/daffodil/daffodils/bulb/bulbs/rose/roses/dahlia/dahlias/pansies/geranium/geraniums/hydrangea/hydrangeas"
+              ],
+              "asks": "when … sow/sowing/sown/plant/planting/planted/harvest/harvested/pick/picked | how/too late/early/soon … sow/sowing/plant/planting/harvest/pick | can/could/should … sow/plant … @word | @word … ready/ripe",
+              "request": "When does your catalog say {word} can be sown or planted out, counted from the last spring frost, and how many days until the first harvest? In plain sentences, please.",
+              "instead": "That is not on Sow Clock's list, so I asked nobody."
+            },
+            "es": {
+              "word": [
+                "albahaca/brócoli/judía/judías/alubias/frijoles/habichuelas/col/coles/repollo/repollos/zanahoria/zanahorias/pepino/pepinos/berenjena/berenjenas/kale/lechuga/lechugas/tagetes/cempasúchil/guisante/guisantes/chícharos/pimiento/pimientos/calabaza/calabazas/rábano/rábanos/espinaca/espinacas/girasol/girasoles/maíz/tomate/tomates/calabacín/calabacines | col/coles rizada/rizadas | clavel/claveles de moro",
+                "guisante/guisantes de olor | col/coles de bruselas | patata/patatas/papas/batata/batatas/boniato/boniatos/cebolla/cebollas/ajo/ajos/puerro/puerros/haba/habas/remolacha/remolachas/nabo/nabos/coliflor/coliflores/apio/acelga/acelgas/espárragos/ruibarbo/garbanzos/lentejas/melón/melones/sandía/sandías/guindilla/guindillas/fresa/fresas/frambuesa/frambuesas/perejil/cilantro/menta/romero/lavanda/tulipán/tulipanes/narciso/narcisos/rosas/rosal/rosales/dalia/dalias/geranio/geranios/bulbos/caléndula/caléndulas"
+              ],
+              "asks": "cuándo … sembrar/siembro/sembrarse/plantar/planto/plantarse/cosechar | cuándo se siembra/siembran/planta/plantan/cosecha/cosechan | puedo/puede … sembrar/plantar … @word",
+              "request": "¿Cuándo dice su catálogo que se puede sembrar o trasplantar al aire libre, contando desde la última helada de primavera, y cuántos días pasan hasta la primera cosecha? Planta: {word}. En frases sencillas, por favor.",
+              "instead": "Eso no está en la lista de Sow Clock, así que no he preguntado a nadie."
+            },
+            "fr": {
+              "word": [
+                "basilic/brocoli/brocolis/haricot/haricots/chou/choux/carotte/carottes/concombre/concombres/aubergine/aubergines/kale/laitue/laitues/salade/salades/pois/poivron/poivrons/potiron/potirons/citrouille/citrouilles/radis/épinard/épinards/tournesol/tournesols/maïs/tomate/tomates/courgette/courgettes/tagète/tagètes | petits pois | chou/choux frisé/frisés/kale | œillet/œillets/oeillet/oeillets/rose/roses d inde",
+                "pois de senteur | haricot/haricots d espagne | chou/choux fleur/fleurs/rave/raves | choux de bruxelles | pomme/pommes de terre | fève/fèves/patate/patates/oignon/oignons/ail/échalote/échalotes/poireau/poireaux/betterave/betteraves/navet/navets/panais/céleri/blette/blettes/asperge/asperges/rhubarbe/roquette/fenouil/artichaut/artichauts/melon/melons/piment/piments/fraise/fraises/fraisier/fraisiers/framboise/framboises/framboisier/framboisiers/persil/coriandre/menthe/romarin/thym/ciboulette/lavande/tulipe/tulipes/jonquille/jonquilles/rosier/rosiers/dahlia/dahlias/géranium/géraniums/bulbes"
+              ],
+              "asks": "quand … semer/planter/récolter/repiquer | quand je/on sème/plante/récolte | puis je/peut on … semer/planter … @word",
+              "request": "D'après votre catalogue, quand peut-on semer ou repiquer dehors, à compter de la dernière gelée du printemps, et combien de jours jusqu'à la première récolte ? Plante : {word}. En phrases simples, s'il vous plaît.",
+              "instead": "Cela ne figure pas dans la liste de Sow Clock, je n'ai donc interrogé personne."
+            },
+            "de": {
+              "word": [
+                "basilikum/brokkoli/bohne/bohnen/buschbohne/buschbohnen/kohl/weißkohl/karotte/karotten/möhre/möhren/gurke/gurken/aubergine/auberginen/grünkohl/salat/kopfsalat/tagetes/studentenblume/studentenblumen/erbse/erbsen/paprika/kürbis/kürbisse/radieschen/spinat/sonnenblume/sonnenblumen/mais/zuckermais/tomate/tomaten/zucchini",
+                "dicke/dicken bohnen | rote/roten beete/bete | stangenbohnen/feuerbohnen/saubohnen/kartoffel/kartoffeln/süßkartoffeln/zwiebel/zwiebeln/knoblauch/lauch/porree/pastinaken/steckrüben/kohlrabi/blumenkohl/rosenkohl/sellerie/mangold/spargel/rhabarber/rucola/fenchel/artischocken/melone/melonen/chili/chilis/erdbeere/erdbeeren/himbeere/himbeeren/petersilie/koriander/minze/rosmarin/thymian/schnittlauch/lavendel/tulpe/tulpen/narzissen/osterglocken/rosen/dahlie/dahlien/geranien/stiefmütterchen/blumenzwiebeln/wicken/ringelblume/ringelblumen"
+              ],
+              "asks": "wann … … säen/aussäen/pflanzen/einpflanzen/ernten/gesät/gepflanzt/geerntet | wann sät/pflanzt/erntet man | kann/darf ich/man … @word … säen/aussäen/pflanzen",
+              "request": "Wann kann man laut Ihrem Katalog {word} säen oder nach draußen pflanzen, vom letzten Frost im Frühjahr an gerechnet, und wie viele Tage sind es bis zur ersten Ernte? Bitte in einfachen Sätzen.",
+              "instead": "Das steht nicht in der Liste von Sow Clock, deshalb habe ich niemanden gefragt."
+            },
+            "it": {
+              "word": [
+                "basilico/broccolo/broccoli/fagiolo/fagioli/fagiolini/cavolo/cavoli/carota/carote/cetriolo/cetrioli/melanzana/melanzane/kale/lattuga/lattughe/insalata/tagete/tageti/pisello/piselli/peperone/peperoni/zucca/zucche/ravanello/ravanelli/spinaci/girasole/girasoli/mais/pomodoro/pomodori/zucchina/zucchine | cavolo/cavoli riccio/ricci/nero/neri",
+                "pisello/piselli odoroso/odorosi | cavolini/cavoletti di bruxelles | patata/patate/cipolla/cipolle/aglio/porro/porri/fava/fave/barbabietola/barbabietole/rapa/rape/cavolfiore/cavolfiori/sedano/bietola/bietole/asparago/asparagi/rabarbaro/rucola/finocchio/finocchi/carciofo/carciofi/ceci/lenticchie/melone/meloni/anguria/angurie/peperoncino/peperoncini/fragola/fragole/lampone/lamponi/prezzemolo/coriandolo/menta/rosmarino/timo/lavanda/tulipano/tulipani/narciso/narcisi/rose/dalia/dalie/geranio/gerani/bulbi/calendula/calendule"
+              ],
+              "asks": "quando … seminare/semino/piantare/raccogliere | quando si semina/seminano/pianta/piantano/raccolgono | posso/può … seminare/piantare … @word",
+              "request": "Secondo il vostro catalogo, quando si può seminare o trapiantare all'aperto, contando dall'ultima gelata di primavera, e quanti giorni passano fino al primo raccolto? Pianta: {word}. In frasi semplici, per favore.",
+              "instead": "Questo non è nell'elenco di Sow Clock, quindi non ho chiesto a nessuno."
+            },
+            "pt": {
+              "word": [
+                "manjericão/brócolos/brócolis/feijão/feijões/couve/couves/repolho/repolhos/cenoura/cenouras/pepino/pepinos/beringela/beringelas/berinjela/berinjelas/kale/alface/alfaces/tagetes/ervilha/ervilhas/pimento/pimentos/pimentão/pimentões/abóbora/abóboras/rabanete/rabanetes/espinafre/espinafres/girassol/girassóis/milho/tomate/tomates/tomateiro/tomateiros/curgete/curgetes/courgette/courgettes/abobrinha/abobrinhas | cravo/cravos túnico/túnicos",
+                "ervilha/ervilhas de cheiro | couve/couves flor | couve/couves de bruxelas | batata/batatas/cebola/cebolas/alho/alhos/fava/favas/beterraba/beterrabas/nabo/nabos/aipo/acelga/acelgas/espargos/ruibarbo/rúcula/funcho/alcachofra/alcachofras/melão/melões/melancia/melancias/malagueta/malaguetas/morango/morangos/framboesa/framboesas/salsa/coentros/hortelã/alecrim/tomilho/lavanda/alfazema/tulipa/tulipas/narcisos/rosas/roseira/roseiras/dália/dálias/gerânios/bolbos/calêndula/calêndulas"
+              ],
+              "asks": "quando … semear/semeio/plantar/planto/colher | quando se semeia/semeiam/planta/plantam/colhe/colhem | posso/pode … semear/plantar … @word",
+              "request": "Segundo o vosso catálogo, quando se pode semear ou transplantar ao ar livre, a contar da última geada da primavera, e quantos dias passam até à primeira colheita? Planta: {word}. Em frases simples, por favor.",
+              "instead": "Isso não está na lista do Sow Clock, por isso não perguntei a ninguém."
+            },
+            "pl": {
+              "word": [
+                "bazylia/bazylię/bazylii/brokuł/brokuły/brokułów/fasola/fasolę/fasoli/fasolkę/kapusta/kapustę/kapusty/marchew/marchewka/marchewkę/marchewki/marchwi/ogórek/ogórki/ogórków/bakłażan/bakłażany/bakłażanów/jarmuż/sałata/sałatę/sałaty/aksamitka/aksamitki/aksamitek/groch/groszek/groszku/papryka/paprykę/papryki/dynia/dynię/dynie/rzodkiewka/rzodkiewkę/rzodkiewki/szpinak/szpinaku/słonecznik/słoneczniki/kukurydza/kukurydzę/kukurydzy/pomidor/pomidory/pomidorów/cukinia/cukinię/cukinie",
+                "groszek/groszku pachnący/pachnącego | bób/bobu/ziemniak/ziemniaki/ziemniaków/cebula/cebulę/cebuli/czosnek/czosnku/por/pory/porów/burak/buraki/buraków/rzepa/rzepę/kalafior/kalafiory/brukselka/brukselkę/seler/selery/boćwina/szparagi/rabarbar/rukola/rukolę/koper/koperek/melon/melony/chili/truskawka/truskawki/truskawek/malina/maliny/malin/pietruszka/pietruszkę/kolendra/kolendrę/mięta/miętę/rozmaryn/tymianek/szczypiorek/lawenda/lawendę/tulipan/tulipany/tulipanów/narcyz/narcyzy/żonkile/róża/róże/dalia/dalie/pelargonie/cebulki/nagietek/nagietki/nagietków"
+              ],
+              "asks": "kiedy … siać/posiać/zasiać/wysiać/sadzić/posadzić/zasadzić/zbierać | kiedy się sieje/sadzi/zbiera | kiedy sieje/sadzi/zbiera się | można/mogę … siać/posiać/sadzić/posadzić … @word",
+              "request": "Kiedy według waszego katalogu można to siać lub sadzić na dworze, licząc od ostatnich wiosennych przymrozków, i ile dni mija do pierwszego zbioru? Roślina: {word}. Proszę prostymi zdaniami.",
+              "instead": "Tego nie ma na liście Sow Clock, więc nikogo nie pytam."
+            },
+            "ro": {
+              "word": [
+                "busuioc/busuiocul/broccoli/fasole/fasolea/varză/varza/morcov/morcovi/morcovii/castravete/castraveți/castraveții/vinete/vinetele/kale/salată/salata/crăițe/crăițele/mazăre/mazărea/ardei/ardeii/dovleac/dovleci/dovlecii/ridiche/ridichi/ridichile/spanac/spanacul/porumb/porumbul/roșie/roșii/roșiile/dovlecel/dovlecei/dovleceii | floarea soarelui",
+                "ardei iute/iuți | varză/varza de bruxelles | cartof/cartofi/cartofii/ceapă/ceapa/usturoi/usturoiul/praz/prazul/bob/bobul/sfeclă/sfecla/nap/napi/conopidă/conopida/țelină/țelina/sparanghel/rubarbă/rucola/fenicul/pepene/pepeni/pepenii/căpșuni/căpșunile/zmeură/zmeura/pătrunjel/pătrunjelul/coriandru/mentă/rozmarin/cimbru/lavandă/lavanda/lalele/lalelele/narcise/trandafir/trandafiri/trandafirii/dalii/mușcate/bulbi/gălbenele/gălbenelele"
+              ],
+              "asks": "când … semăna/semăn/planta/plantez/răsădi/recolta/culege | când se seamănă/plantează/recoltează/culeg | pot/poate … semăna/planta … @word",
+              "request": "Când se poate semăna sau planta afară, conform catalogului dumneavoastră, socotind de la ultimul îngheț de primăvară, și câte zile trec până la prima recoltă? Planta: {word}. În propoziții simple, vă rog.",
+              "instead": "Asta nu este pe lista Sow Clock, așa că nu am întrebat pe nimeni."
+            },
+            "tr": {
+              "word": [
+                "fesleğen*/brokoli*/fasulye*/lahana*/havuç*/havuc*/salatalık*/salatalığ*/patlıcan*/marul*/bezelye*/biber/biberi/biberim/biberimi/biberler*/kabak*/balkabağı*/turp*/ıspanak*/ıspanağ*/ayçiçeği*/ayçiçek*/mısır*/domates* | kara lahana* | kadife çiçek*/çiçeğ*",
+                "acı biber* | brüksel lahana* | patates*/soğan*/sarımsak*/sarımsağ*/pırasa*/pancar*/şalgam*/karnabahar*/kereviz*/pazı/kuşkonmaz*/roka/rezene*/enginar*/bakla/nohut*/kavun*/karpuz*/çilek*/çileğ*/ahududu*/maydanoz*/kişniş*/nane/biberiye*/kekik*/lavanta*/lale/laleler*/nergis*/gül/güller*/sardunya*/ıtırşahi*"
+              ],
+              "asks": "ne zaman … ekebilir*/ekmeli*/ekilir/ekilebilir*/ekilmeli*/ekeyim/dikebilir*/dikmeli*/dikilir/dikilebilir*/dikilmeli*/dikeyim/hasat* | @word … ekebilir*/ekilir/dikebilir*/dikilir",
+              "request": "Kataloğunuza göre bu bitki, ilkbaharın son donundan sayarak, ne zaman dışarıya ekilebilir ya da dikilebilir ve ilk hasada kadar kaç gün geçer? Bitki: {word}. Lütfen basit cümlelerle.",
+              "instead": "Bu, Sow Clock'un listesinde yok, bu yüzden kimseye sormadım."
+            },
+            "zh": {
+              "word": [
+                "罗勒/羅勒/西兰花/西蘭花/豆角/四季豆/卷心菜/包菜/高丽菜/高麗菜/胡萝卜/胡蘿蔔/红萝卜/紅蘿蔔/黄瓜/黃瓜/茄子/羽衣甘蓝/羽衣甘藍/生菜/莴苣/萵苣/万寿菊/萬壽菊/豌豆/甜椒/青椒/南瓜/小萝卜/小蘿蔔/樱桃萝卜/櫻桃蘿蔔/菠菜/向日葵/玉米/番茄/西红柿/西紅柿/西葫芦/西葫蘆",
+                "香豌豆/土豆/马铃薯/馬鈴薯/红薯/紅薯/地瓜/洋葱/洋蔥/大蒜/大葱/大蔥/韭菜/蚕豆/蠶豆/甜菜/花椰菜/菜花/芹菜/芦笋/蘆筍/茴香/甜瓜/西瓜/辣椒/萝卜/蘿蔔/白菜/草莓/树莓/樹莓/香菜/薄荷/迷迭香/百里香/薰衣草/郁金香/鬱金香/水仙/玫瑰/月季/大丽花/大麗花/天竺葵/金盏花/金盞花"
+              ],
+              "asks": "什么时候/什麼時候/几月/幾月/何时/何時 … 种/種/播/栽/收获/收穫/采收/採收 | 能/可以 种/種/播种/播種 … @word",
+              "request": "根据你们的目录，从春季最后一次霜冻算起，{word}什么时候可以在户外播种或移栽？多少天后第一次收获？请用简单的句子回答。",
+              "instead": "Sow Clock 的清单里没有这种植物，所以我没有去问。"
+            }
           }
         },
         {
-          "name": "what can be sown or planted in a month",
+          "name": "what can be sown in a month",
+          "months": [5, 6],
           "afterKneeling": true,
           "in": {
-            "en": { "asks": "what/whats/which/anything/something … sow/sowing/sown/plant/planting/planted | what can/could/should/shall/do i/we … grow | anything i/we can/could … grow", "request": "What can be sown or planted in {month} in England?" },
-            "es": { "asks": "qué/algo/cuáles … sembrar/siembro/sembrarse/plantar/planto/plantarse/cultivar | qué se siembra/planta", "request": "¿Qué se puede sembrar o plantar en {month} en Inglaterra?" },
-            "fr": { "asks": "que/qu/quoi/quels/quelles/quel/quelle/chose … semer/planter/cultiver/repiquer | que je/on sème/plante", "request": "Que peut-on semer ou planter en {month} en Angleterre ?" },
-            "de": { "asks": "was/welche/welches/welchen/etwas … … säen/aussäen/pflanzen/anpflanzen/einpflanzen/anbauen/gesät/gepflanzt | was sät/pflanzt man", "request": "Was kann man im {month} in England säen oder pflanzen?" },
-            "it": { "asks": "che/cosa/quali/quale/qualcosa … seminare/semino/piantare/coltivare | che/cosa si semina/pianta", "request": "Che cosa si può seminare o piantare in Inghilterra nel mese di {month}?" },
-            "pt": { "asks": "que/quais/qual/algo … semear/semeio/plantar/planto/cultivar | que se semeia/planta", "request": "O que se pode semear ou plantar em {month} em Inglaterra?" },
-            "pl": { "asks": "co/jakie/jaki/coś/które … siać/posiać/zasiać/wysiać/wysiewać/sadzić/posadzić/zasadzić/uprawiać | co się sieje/sadzi | co sieje/sadzi się", "request": "Co można siać lub sadzić w Anglii? Miesiąc: {month}." },
-            "ro": { "asks": "ce/care/ceva … semăna/semăn/planta/plantez/răsădi/cultiva | ce se seamănă/plantează", "request": "Ce se poate semăna sau planta în Anglia în {month}?" },
-            "tr": { "quiet": "ne zaman", "asks": "ne/neler/hangi … ekebilir*/ekmeli*/ekilir/ekilebilir*/ekilmeli*/ekeyim/ekiliyor/dikebilir*/dikmeli*/dikilir/dikilebilir*/dikilmeli*/dikeyim/yetiştirebilir*", "request": "{month} ayında İngiltere'de ne ekilebilir ya da dikilebilir?" },
-            "zh": { "asks": "种/種/播种/播種/种植/種植/栽 什么/什麼/哪些/啥 | 种/種/播种/播種/种植/種植/栽 些/点/點 什么/什麼/啥 | 什么/什麼/哪些/啥 … 能/可以/适合/適合 播种/播種/种植/種植/种/種/栽", "request": "{month}在英格兰可以播种或种植什么？" }
+            "en": {
+              "asks": "what/whats/which/anything/something … sow/sowing/sown/plant/planting/planted | what can/could/should/shall/do i/we … grow | anything i/we can/could … grow | your catalog say … sown",
+              "request": "What does your catalog say can be sown outdoors in {month} in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.",
+              "instead": "I can ask Sow Clock only about May and June: its list is about what is sown around the last spring frost.",
+              "later": "Sow Clock's list is about spring, so I ask about {month}."
+            },
+            "es": {
+              "asks": "qué/algo/cuáles … sembrar/siembro/sembrarse/plantar/planto/plantarse/cultivar | qué se siembra/planta",
+              "request": "¿Qué dice su catálogo que se puede sembrar al aire libre en {month} en Inglaterra, después de la última helada de primavera? En frases sencillas, por favor: las plantas y cuántos días pasan hasta la primera cosecha.",
+              "instead": "A Sow Clock solo puedo preguntarle por mayo y junio: su lista trata de lo que se siembra en torno a la última helada de primavera.",
+              "later": "La lista de Sow Clock trata de la primavera, así que pregunto por {month}."
+            },
+            "fr": {
+              "asks": "que/qu/quoi/quels/quelles/quel/quelle/chose … semer/planter/cultiver/repiquer | que je/on sème/plante",
+              "request": "D'après votre catalogue, que peut-on semer dehors en {month} en Angleterre, après la dernière gelée du printemps ? En phrases simples, s'il vous plaît : les plantes, et combien de jours jusqu'à la première récolte.",
+              "instead": "Je ne peux interroger Sow Clock que sur mai et juin : sa liste porte sur ce qui se sème autour de la dernière gelée du printemps.",
+              "later": "La liste de Sow Clock porte sur le printemps, je l'interroge donc sur le mois de {month}."
+            },
+            "de": {
+              "asks": "was/welche/welches/welchen/etwas … … säen/aussäen/pflanzen/anpflanzen/einpflanzen/anbauen/gesät/gepflanzt | was sät/pflanzt man",
+              "request": "Was kann man laut Ihrem Katalog im {month} in England draußen säen, nach dem letzten Frost im Frühjahr? Bitte in einfachen Sätzen: die Pflanzen und wie viele Tage es bis zur ersten Ernte sind.",
+              "instead": "Sow Clock kann ich nur nach Mai und Juni fragen: In der Liste dort geht es um das, was rund um den letzten Frost im Frühjahr gesät wird.",
+              "later": "In der Liste von Sow Clock geht es um das Frühjahr, deshalb frage ich nach dem {month}."
+            },
+            "it": {
+              "asks": "che/cosa/quali/quale/qualcosa … seminare/semino/piantare/coltivare | che/cosa si semina/pianta",
+              "request": "Secondo il vostro catalogo, che cosa si può seminare all'aperto in Inghilterra nel mese di {month}, dopo l'ultima gelata di primavera? In frasi semplici, per favore: le piante e quanti giorni passano fino al primo raccolto.",
+              "instead": "A Sow Clock posso chiedere solo di maggio e giugno: il suo elenco riguarda ciò che si semina intorno all'ultima gelata di primavera.",
+              "later": "L'elenco di Sow Clock riguarda la primavera, quindi chiedo del mese di {month}."
+            },
+            "pt": {
+              "asks": "que/quais/qual/algo … semear/semeio/plantar/planto/cultivar | que se semeia/planta",
+              "request": "Segundo o vosso catálogo, o que se pode semear ao ar livre em {month} em Inglaterra, depois da última geada da primavera? Em frases simples, por favor: as plantas e quantos dias passam até à primeira colheita.",
+              "instead": "Só posso perguntar ao Sow Clock sobre maio e junho: a lista dele trata do que se semeia por volta da última geada da primavera.",
+              "later": "A lista do Sow Clock trata da primavera, por isso pergunto sobre {month}."
+            },
+            "pl": {
+              "asks": "co/jakie/jaki/coś/które … siać/posiać/zasiać/wysiać/wysiewać/sadzić/posadzić/zasadzić/uprawiać | co się sieje/sadzi | co sieje/sadzi się",
+              "request": "Co według waszego katalogu można siać na dworze w Anglii po ostatnich wiosennych przymrozkach? Miesiąc: {month}. Proszę prostymi zdaniami: rośliny i ile dni mija do pierwszego zbioru.",
+              "instead": "Mogę zapytać Sow Clock tylko o maj i czerwiec: tamta lista dotyczy tego, co się sieje w okolicy ostatnich wiosennych przymrozków.",
+              "later": "Lista Sow Clock dotyczy wiosny, więc pytam o {month}."
+            },
+            "ro": {
+              "asks": "ce/care/ceva … semăna/semăn/planta/plantez/răsădi/cultiva | ce se seamănă/plantează",
+              "request": "Ce se poate semăna afară în {month} în Anglia, conform catalogului dumneavoastră, după ultimul îngheț de primăvară? În propoziții simple, vă rog: plantele și câte zile trec până la prima recoltă.",
+              "instead": "Pot întreba Sow Clock doar despre mai și iunie: lista de acolo cuprinde ce se seamănă în preajma ultimului îngheț de primăvară.",
+              "later": "Lista Sow Clock se referă la primăvară, așa că întreb despre luna {month}."
+            },
+            "tr": {
+              "quiet": "ne zaman", "asks": "ne/neler/hangi … ekebilir*/ekmeli*/ekilir/ekilebilir*/ekilmeli*/ekeyim/ekiliyor/dikebilir*/dikmeli*/dikilir/dikilebilir*/dikilmeli*/dikeyim/yetiştirebilir*",
+              "request": "Kataloğunuza göre İngiltere'de {month} ayında, ilkbaharın son donundan sonra, dışarıya neler ekilebilir? Lütfen basit cümlelerle: bitkiler ve ilk hasada kadar kaç gün geçtiği.",
+              "instead": "Sow Clock'a yalnızca mayıs ve haziranı sorabilirim: oradaki liste, ilkbaharın son donu sıralarında ekilenlerle ilgili.",
+              "later": "Sow Clock'un listesi ilkbaharla ilgili, bu yüzden {month} ayını soruyorum."
+            },
+            "zh": {
+              "asks": "种/種/播种/播種/种植/種植/栽 什么/什麼/哪些/啥 | 种/種/播种/播種/种植/種植/栽 些/点/點 什么/什麼/啥 | 什么/什麼/哪些/啥 … 能/可以/适合/適合 播种/播種/种植/種植/种/種/栽",
+              "request": "根据你们的目录，在英格兰{month}、春季最后一次霜冻之后，户外可以播种什么？请用简单的句子回答：有哪些植物，多少天后第一次收获。",
+              "instead": "我只能向 Sow Clock 询问五月和六月：它的清单讲的是春季最后一次霜冻前后播种什么。",
+              "later": "Sow Clock 的清单讲的是春季，所以我问的是{month}。"
+            }
           }
         }
       ]
@@ -58,6 +190,7 @@
       "goals": [],
       "question": "What does \"confidence interval\" mean in medical research?",
       "tried": "2026-12-23",
+      "reads": "Its whole glossary: list_terms has the names of the terms, and explain_term gives the meaning of one, an example, the common misreading and a source. All in English. It has one agent, which gets both.",
       "itsWords": {
         "en": "medicine/medicines/drug/drugs/pill/pills/tablet/tablets/dose/doses/treatment/treatments/injection/injections/infection/infections/pain/bleeding/death/deaths/die/dies/died/dying/survival/symptom/symptoms/side/effect/effects/work/works/worked/expect/expected/support/supports/better/plan/plans/follow/early/enough | heart attack/attacks/failure | blood pressure",
         "es": "medicamento/medicamentos/medicina/medicinas/fármaco/fármacos/pastilla/pastillas/píldora/tratamiento/tratamientos/infección/infecciones/dolor/muerte/muertes/síntomas", "fr": "médicament/médicaments/comprimé/comprimés/pilule/pilules/traitement/traitements/infection/infections/douleur/décès/mort/symptômes",
