@@ -68,6 +68,20 @@ export function asksBack(world) {
       assert.deepEqual(await titles(page), [STAIRS, ALONE]);
       await page.goBack();
       await scene(page, "answer");
+
+      // Its question is one for the appointment, unless they take it off.
+      const question = page.locator('#sheet .table .asks > ul > li[data-id="H08"]');
+      await page.getByRole("button", { name: "Make a page for my appointment" }).click();
+      await question.waitFor();
+      assert.match(await question.innerText(), /My stairs at home are like this\. How should I go up and down them at first\?/);
+      await question.getByRole("button", { name: /^Leave this out/ }).click();
+      await question.waitFor({ state: "detached" });
+      await page.goBack();
+      await scene(page, "answer");
+      await page.goForward();
+      await page.locator("#sheet .table .asks").waitFor();
+      await page.waitForTimeout(500);
+      assert.equal(await question.count(), 0);
     });
 
     test(`the guide keeps a question back that the visitor has answered, and nothing has moved, at ${width}x${height}`, async (t) => {
@@ -147,6 +161,17 @@ export function asksBack(world) {
     await hears(page, "group: One moment.", "group: Then take this card, too.");
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement.closest(".leaf")?.querySelector("h3").innerText), STAIRS, "the new card comes next");
+  });
+
+  test("on paper, upright or across, nobody asks anything, and each part of a card has room for its words", async (t) => {
+    const page = await open(t, "I live alone near a pier.", { off: true });
+    await bubble(page, "asked");
+    await page.emulateMedia({ media: "print" });
+    for (const [width, height] of [[718, 1040], [1040, 718]]) {
+      await page.setViewportSize({ width, height });
+      const parts = await page.locator("#found .bubble, #found .leaf-foot > *").evaluateAll((all) => all.filter((one) => one.checkVisibility()).map((one) => [one.className || one.tagName, one.offsetWidth]));
+      assert.ok(parts.length > 4 && parts.every(([name, wide]) => name !== "bubble asked" && wide > 200), `${width} wide: ${JSON.stringify(parts)}`);
+    }
   });
 
   test("the bubble fits into every window, with large letters, too, and in every language of the page", async (t) => {

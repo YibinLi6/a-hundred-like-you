@@ -394,10 +394,11 @@
   .sign::before { content: none; }
   .leaf > .leaf-ask { background: none; }
   .leaf { border: var(--line) solid var(--ink); box-shadow: none; break-inside: avoid; }
+  .leaf-foot.brief { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
   .leaf-foot.brief > div { display: block; }
   .leaf-foot .words, .by-ai .words { display: none; }
 }
-@media (forced-colors: active) { .leaf, .sign, .sign::before, .bubble:not(.kept) { border: var(--line) solid; } }
+@media (forced-colors: active) { .leaf, .sign, .sign::before, .bubble:not(.kept) { border: var(--line) solid; } .bubble::after { content: none; } }
 @media (forced-colors: active) and (min-width: 60.01rem) {
   .sign, .sign::before { border-inline-end: 0; }
   .sign { border-top: 0; }
