@@ -890,6 +890,14 @@ export class Agents extends Emitter {
     return full;
   }
 
+  /**
+   * Puts into the log what the page itself asks another website, by code, once the visitor has said yes. What came
+   * back goes into the `reply` of the entry that this returns, as { text, shown }, and what went wrong into `failed`.
+   */
+  notes(site, request) {
+    return this.#write({ kind: "partner", to: site.host, site: site.name, whose: site.kind, url: site.url, what: request, size: request.length, byCode: "alone" });
+  }
+
   // Who sits at a host. `hint` is the address of a network there, or its name as a tool.
   #siteAt(host, hint) {
     return { host, ...this.#options.siteOf(host, hint) };

@@ -59,6 +59,7 @@ export function sheet(page) {
       taken, waiting, long),
     el("div", { class: "beneath" }, both,
       el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) }, t`Change something`),
+      el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) }, t`One for the fridge, too`),
       again));
   fill(section, el("div", { class: "table" }, paper, side, copy), frame, stand);
   new ResizeObserver(() => side.style.setProperty("--high", `${side.offsetHeight}px`)).observe(side);

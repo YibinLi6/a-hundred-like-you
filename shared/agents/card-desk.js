@@ -34,6 +34,9 @@ export const openShelf = once(async () => {
   return { cards: Array.isArray(file) ? file : file.cards, words };
 });
 
+/** Loads what the desk says to do in the months around the operation: see plan.js. */
+export const openPlan = once(async () => (await readJson("../plan.json")).lines);
+
 const IN_REPORT = 3; // cards
 // "I have no card on this", as an agent says it in the visitor's language, without capitals and accents.
 const HAS_NONE = /\bno (?:\w+ ){0,2}cards?\b|\b(?:not|dont|cant|cannot) (?:have |find |see )?(?:a|any) (?:\w+ ){0,2}cards?\b|\bkeine? (?:\w+ ){0,2}karten?\b|\b(?:ningun\w*|no (?:tengo|tenemos|hay)) (?:\w+ ){0,2}(?:fichas?|tarjetas?)\b|\b(?:aucune|pas de) (?:fiche|carte)s?\b|\b(?:nessuna|non (?:ho|abbiamo|c e)) (?:\w+ ){0,2}(?:sched[ae]|cart[ae])\b|\b(?:nenhum\w*|nao (?:tenho|temos|ha)) (?:\w+ ){0,2}(?:fichas?|cart\w+)\b|\b(?:zadnej|nie mam\w*) (?:\w+ ){0,2}kart\w*|\b(?:nicio|nu am\w*|nu exista) (?:\w+ ){0,2}(?:fis\w*|card\w*)|\bkart(?:im\w*)? yok\b|(?:没有|沒有).{0,8}卡/;
