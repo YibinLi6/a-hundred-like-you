@@ -154,7 +154,7 @@
 .signs .dial { display: none; margin-top: 1rem; }
 
 .search { scroll-margin-top: 1.5rem; }
-.search [role="status"]:not(:empty) { margin-top: .75rem; }
+.search p:not(:empty) { margin-top: .75rem; }
 @media (min-width: 22.01rem) { .which .panel-head .words { white-space: nowrap; } }
 .search input { display: block; width: 100%; height: 4rem; margin-top: .75rem; padding: 0 1rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.4375rem/1 var(--text); -webkit-appearance: none; appearance: none; }
 .names { display: grid; margin-top: .75rem; }
