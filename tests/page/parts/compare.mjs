@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
-import { atFocus, faultsByEar } from "../helpers/ears.mjs";
+import { atFocus, faultsByEar, listen } from "../helpers/ears.mjs";
 import { LIE, liar } from "../helpers/liar.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
@@ -158,6 +158,32 @@ export function comparePart(world) {
     await page.waitForFunction((first) => document.querySelector("#compare .set b").textContent.includes(first), String(share(ages["knee-kneel"]["any any any"][0]).of100));
     assert.deepEqual((await rows(page)).map(([, number]) => number), ages["knee-kneel"]["any any any"].map((one) => share(one).of100));
     assert.doesNotMatch(await textOf(page, "#compare .compared"), /like you/);
+  });
+
+  test("whoever listens hears what is counted now, with other people on the stage, too, and while the ages are on their way nothing old stands there", async (t) => {
+    let letCome;
+    const late = new Promise((resolve) => { letCome = resolve; });
+    const page = await openPage(t, world.sites, { ...EXAMPLE, before: async (page) => {
+      await listen(page);
+      await page.context().route("**/ages.json", async (route) => { await late; await route.continue(); });
+    } });
+    await answered(page);
+    await counted(page);
+    await page.locator("#compare .set", { hasText: "Women" }).click();
+    const press = async (words) => {
+      await page.evaluate(() => { globalThis.said.length = 0; });
+      await page.locator("#compare .by").getByRole("button", { name: words, exact: true }).focus();
+      await page.keyboard.press("Enter");
+      return page.evaluate(() => globalThis.said.filter((line) => line.startsWith("heading: ")));
+    };
+    assert.deepEqual(await press("women and men"), ["heading: Women and men"]);
+    await counted(page);
+    assert.deepEqual([await rows(page), await pressed(page)], [[["Women", LIKE_HER.of100], ["Men", kneeling("0 yes man").of100]], []], "all women are on the stage, and none of these rows is for all of them");
+    assert.deepEqual(await press("age"), ["heading: What was it at my age?"]);
+    assert.equal(await page.locator("#compare .sets").isVisible(), false);
+    letCome();
+    await counted(page);
+    assert.deepEqual([await page.locator("#compare .sets").isVisible(), (await rows(page)).map(([name]) => name)], [true, ["Under 60", "60 to 69", "70 to 79", "80 or over"]]);
   });
 
   test("whoever has told nothing about themselves, and a question without such facts, get the four ages", async (t) => {
@@ -319,6 +345,7 @@ export function comparePart(world) {
     await page.getByText("These figures can't be loaded right now. Check your connection.").waitFor();
     isDown = false;
     await page.locator("#compare").getByRole("button", { name: "Try again" }).click();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "What was it at my age?", "the button is gone, and nobody loses their place");
     await counted(page);
     assert.deepEqual((await rows(page)).map(([name]) => name), ["Under 60", "60 to 69", "70 to 79", "80 or over"]);
   });
@@ -355,7 +382,7 @@ export function comparePart(world) {
       const page = await openIn(t, world.sites, code, { width: 390, height: 844 });
       await counted(page, "attached");
       await page.waitForLoadState("networkidle");
-      const byEar = async () => (await faultsByEar(page, ".pain")).filter(({ fault }) => code !== "zh" || fault !== "joined"); // Chinese words stand without spaces
+      const byEar = async () => (await faultsByEar(page, ".pain")).filter(({ fault }) => code !== "zh" || !["joined", "spoken"].includes(fault)); // Chinese words stand without spaces, and a Chinese sentence has the number at its end
       assert.deepEqual(await byEar(), [], "folded");
       await lookAround(page, [LARGE, [320, 568], [390, 844], [640, 360]], "folded");
       await page.setViewportSize({ width: 390, height: 844 });

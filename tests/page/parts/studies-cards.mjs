@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { THEIRS } from "../../agents/helpers/citeguard.mjs";
-import { hears, listen } from "../helpers/ears.mjs";
+import { hears, listen, saidAfterName } from "../helpers/ears.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { CARDS, cardsOn, numbersOf, studiesOf } from "../helpers/studies.mjs";
 import { visitWith } from "../helpers/visits.mjs";
@@ -189,8 +189,11 @@ export function studiesOnCards(world) {
 
   test("by ear and by keys: whom it asks, that it looks, and what it found, each once", async (t) => {
     const { page } = await open(t, { ...KNEELING, site: { wait: 400 }, before: listen });
+    await ask(page, "E03").focus();
+    assert.equal(await saidAfterName(page), "Has one of the 3 studies behind this card been withdrawn?");
     await page.evaluate(() => { globalThis.said.length = 0; });
     await ask(page, "E01").focus();
+    assert.equal(await saidAfterName(page), "Has this study been withdrawn?");
     await page.keyboard.press("Enter");
     await settled(page);
     await hears(page, "button: Ask CiteGuard, another team's website", "paragraph: …", "says: CiteGuard is looking.", `says: ${SAYS.en.found}`);
