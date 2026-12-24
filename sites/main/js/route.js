@@ -57,7 +57,7 @@ function mayHoldAGoal(visit, words) {
 // the first ones, so they come before the desks.
 const BEFORE_THE_DESKS = ["hello", "help", "lost", "next", "ranking", "desks", "tooOld", "worseOff", "works"];
 const FOR_THE_PAGE = [...BEFORE_THE_DESKS, "safe", "coward", "afraid", "behind", "alike", "compare", "meaning"];
-// Topics of the cards that the evidence desk knows more about. For the others there is official advice.
+// Topics of the cards that the evidence desk knows more about. For the others there is advice from the NHS and its hospitals.
 const FOR_EVIDENCE = new Set(["told not to", "before the operation", "without the operation", "which hospital", "expectations", "approach", "physiotherapy", "strength", "goals"]);
 
 // The goal finder comes first when somebody says what they want and it is not on the page yet. As

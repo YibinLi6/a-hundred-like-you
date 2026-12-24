@@ -9,6 +9,9 @@ import { THEIRS, visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
+/** Whose advice a card passes on: the first words of each source that gives some. */
+const namesOn = ({ source, also }) => [...new Set([source, ...also.filter(({ basis }) => basis === "official advice").map((one) => one.source)].map((page) => page.split(", ")[0]))];
+const adviceFrom = (names) => `Advice from: ${new Intl.ListFormat("en-GB").format(names)}`;
 const CARDS = new Map((await Promise.all(["evidence", "recovery"].map((desk) => readJson(inRoot("sites", desk, "cards.json"))))).flat().map((card) => [card.ref, card]));
 const NUMBER = { scene: "answer", question: "knee-kneel" };
 const found = (...refs) => ({
@@ -41,7 +44,8 @@ export function handed(world) {
         const { title, says, ask, appliesTo, limits, source, url } = CARDS.get(ref), leaf = page.locator("#found .leaf").nth(i);
         const words = async () => (await leaf.innerText()).replace(/\s+/g, " ");
         const first = await words(), isStudy = ref.startsWith("E");
-        for (const part of [title, says, `Ask: ${ask}`, isStudy ? `Tried on: ${appliesTo}` : source]) assert.ok(first.includes(part), `${ref}: "${part}" is not in ${first}`);
+        const whose = isStudy ? `Tried on: ${appliesTo}` : adviceFrom([...namesOn(CARDS.get(ref)).slice(0, 2), "1 more"]);
+        for (const part of [title, says, `Ask: ${ask}`, whose]) assert.ok(first.includes(part), `${ref}: "${part}" is not in ${first}`);
         assert.ok(!first.includes(limits));
         await leaf.getByRole("button", { name: `Read more : ${title}` }).click();
         assert.ok((await words()).includes(`Keep in mind: ${limits}`), await words());
@@ -58,6 +62,24 @@ export function handed(world) {
       for (const words of await page.locator("#found .leaf").allInnerTexts()) assert.ok(words.includes("Keep in mind:") && !words.includes("Read more"), words);
     });
   }
+
+  test("a card names whose advice it is: two at first, and all of them after one tap", async (t) => {
+    const refs = ["H05", "H06", "H26"], page = await openPage(t, world.sites, found(...refs));
+    await scene(page, "found");
+    for (const [i, ref] of refs.entries()) {
+      const names = namesOn(CARDS.get(ref)), row = page.locator("#found .leaf").nth(i).locator(".leaf-foot > p").first();
+      const said = async () => (await row.innerText()).replace(/\s+/g, " ");
+      assert.equal(await said(), adviceFrom(names.length > 2 ? [...names.slice(0, 2), `${names.length - 2} more`] : names));
+      if (names.length <= 2) continue;
+      await row.getByRole("button", { name: `${names.length - 2} more` }).click();
+      assert.equal(await said(), adviceFrom(names));
+      assert.deepEqual(await page.evaluate(() => [document.activeElement.innerText, document.activeElement.ariaLabel]), [names[2], "Royal National Orthopaedic Hospital, guide to hip and knee replacement"]);
+      assert.deepEqual(await row.getByRole("link").evaluateAll((all) => all.map(({ ariaLabel, href }) => [ariaLabel, href])), names.map((name) => {
+        const { source, url, also } = CARDS.get(ref), page = [{ source, url }, ...also].find((one) => one.source.startsWith(name));
+        return [page.source, page.url];
+      }));
+    }
+  });
 
   test("the cards of one website lie open below each other, and say how many there are", async (t) => {
     const refs = ["E01", "E02", "E03", "E24"], page = await openPage(t, world.sites, found(...refs));

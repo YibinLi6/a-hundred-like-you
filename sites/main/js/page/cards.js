@@ -1,4 +1,4 @@
-// What our two other websites have sent about a goal: research on what might help, and official advice for the
+// What our two other websites have sent about a goal: research on what might help, and advice for the
 // first weeks. Nothing of it is here before the visitor has asked for it. In the place of the research a letter waits
 // until then, for one tap (letters.js). Only the signs that need a call are open to everybody, from a file of our own.
 //
@@ -8,7 +8,7 @@
 import { callsForHelp } from "../../agents/help.js";
 import { el, fill } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
-import { asItIs, capital, SPACE, spokenNow, t, whole } from "../../ui/translate.js";
+import { asItIs, capital, list, SPACE, spokenNow, t, whole } from "../../ui/translate.js";
 import { clothes } from "./desk.js";
 import { letters } from "./letters.js";
 import { NARROW } from "./narrow.js";
@@ -39,8 +39,31 @@ export function cardsFor({ visit, voice }, desk, { id, joint }) {
   return visit.cards.filter((card) => card.desk === desk && card.joints.includes(joint) && (sent.includes(card.ref) || card.goals.includes(id) || card.goals.length === 0 || !card.goal));
 }
 
-export const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, [name, year].filter(Boolean).join(", "));
-/** On whom it was tried. Official advice was tried on nobody. It is for somebody. `say` is as in inTheirLanguage. */
+const linkTo = (url, name, heard = null) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", lang: "en", "aria-label": heard }, name);
+export const source = ({ url, source: name, year }) => linkTo(url, [name, year].filter(Boolean).join(", "));
+
+/** So many names stand on a card at first. Six of them are as long as the advice on a phone. */
+const NAMED = 2;
+/**
+ * Whose advice it is, by name: the NHS once, however many of its pages say it. Each name leads to a page that does, and
+ * one tap brings the names that are missing. A study among the sources advises nobody.
+ */
+export function adviceFrom({ source, url, also }, say) {
+  const pages = new Map(), who = el("span");
+  for (const page of [{ source, url }, ...also.filter(({ basis }) => basis === "official advice")]) {
+    const [name] = page.source.split(", ");
+    if (!pages.has(name)) pages.set(name, page);
+  }
+  const names = () => [...pages].map(([name, page]) => linkTo(page.url, name, page.source)), more = pages.size - NAMED;
+  const all = () => {
+    fill(who, say(list(names())));
+    who.querySelectorAll("a")[NAMED].focus();
+  };
+  fill(who, say(list(more > 0 ? [...names().slice(0, NAMED), el("button", { class: "words", type: "button", onClick: all }, say(t`${more} more`))] : names())));
+  return [el("b", {}, say(t`Advice from:`)), say(SPACE), who];
+}
+
+/** On whom it was tried. Advice was tried on nobody. It is for somebody. `say` is as in inTheirLanguage. */
 export const triedOn = ({ people, appliesTo }, say) => [say(people === null ? t`For:` : t`Tried on:`), say(SPACE), say(t(appliesTo))];
 export const keepInMind = ({ limits }, say) => el("p", {}, el("b", {}, say(t`Keep in mind:`), say(SPACE)), say(t(limits)));
 

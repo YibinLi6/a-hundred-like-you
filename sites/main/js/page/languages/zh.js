@@ -847,7 +847,8 @@ const sentences = {
   "Ask the guide, and it tells you what it says.": "可以问助手，它会告诉您里面说了什么。",
   "Tried on:": "在哪些人身上试过：",
   "For:": "适用于：", // not read yet
-  "Official advice.": "官方建议。", // not read yet
+  "Advice from:": "建议来自：", // not read yet
+  "{1} more": "另外{1}家", // not read yet
   "Keep in mind:": "请注意：",
   "{1}, {2} people": "{1}，{2}人",
   "Ask: {1}": "可以问：{1}",

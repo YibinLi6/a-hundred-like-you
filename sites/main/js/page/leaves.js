@@ -4,7 +4,7 @@
 import { ASKED_WORDS } from "../../ui/asked.js";
 import { el, fill } from "../../ui/dom.js";
 import { beside, capital, SPACE, t } from "../../ui/translate.js";
-import { inTheirLanguage, keepInMind, signs, source, triedOn } from "./cards.js";
+import { adviceFrom, inTheirLanguage, keepInMind, signs, source, triedOn } from "./cards.js";
 import { ownWords } from "./usual.js";
 import { fromMe } from "./wording.js";
 
@@ -29,7 +29,7 @@ export function leafOf(card, { whose = null, nth = null, brief = false, onUnfold
       onUnfold();
     } }, t`Read more`, el("span", { class: "ears" }, ": ", say(t(card.title))));
     const foot = el("div", { class: isBrief ? "leaf-foot brief" : "leaf-foot" },
-      el("p", {}, el("b", {}, isStudy ? say(beside(capital(t(card.strength)), t`.`)) : say(t`Official advice.`)), say(SPACE), isStudy ? triedOn(card, say) : source(card)), more,
+      el("p", {}, isStudy ? [el("b", {}, say(beside(capital(t(card.strength)), t`.`))), say(SPACE), triedOn(card, say)] : adviceFrom(card, say)), more,
       el("div", {}, limits, isStudy && el("p", {}, source(card))), last);
     return el("article", { class: "leaf" }, first,
       el("div", { class: "leaf-head" }, (card.when || nth) && el("p", {}, card.when && el("span", {}, capital(say(t(card.when)))), nth && el("span", {}, nth)), el("h3", {}, say(t(card.title)))),

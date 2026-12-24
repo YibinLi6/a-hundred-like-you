@@ -895,7 +895,8 @@ const sentences = {
   "Ask the guide, and it tells you what it says.": "Pregunte a la guía, y ella le dirá qué pone.",
   "Tried on:": "Se probó con:",
   "For:": "Para:", // not read yet
-  "Official advice.": "Consejo oficial.", // not read yet
+  "Advice from:": "Consejos de:", // not read yet
+  "{1} more": "{1} más", // not read yet
   "Keep in mind:": "Tenga en cuenta:",
   "{1}, {2} people": "{1}, {2} personas",
   "Ask: {1}": "Pregunte: {1}",
