@@ -21,7 +21,7 @@ const GOALS = [
 const SPANISH = {
   code: "es", browser: "es-ES",
   offer: "En español",
-  byAnAi: /^Página en español, traducida por una IA\. Nadie la ha revisado todavía\./,
+  madeBy: /^Traducción hecha por una IA y repasada por otra\. Ninguna persona la ha revisado todavía\./,
   urgent: /llame al 999.*llame al 111/,
   headline: "Antes de decir que sí, conozca a cien personas como usted.",
   figure: /^\d+ de cada 100 personas como usted /,
@@ -91,7 +91,7 @@ export function languages(world) {
       await button.click();
       await turned(page, code);
       assert.equal(await titleOf(page), language.headline);
-      assert.match(await textOf(page, "#turned"), language.byAnAi);
+      assert.match(await textOf(page, "#turned"), language.madeBy);
       assert.match(await textOf(page, "#say-urgent"), language.urgent);
       assert.deepEqual(await strange(page), []);
       assert.deepEqual([await button.innerText(), await button.getAttribute("lang")], ["English", "en"]);
@@ -113,7 +113,7 @@ export function languages(world) {
       await page.keyboard.press("Enter");
       await turned(page, code);
       await scene(page, "heard");
-      assert.match(await textOf(page, "#turned"), language.byAnAi);
+      assert.match(await textOf(page, "#turned"), language.madeBy);
       assert.match(await textOf(page, "#turned"), language.urgent); // on the first screen it stood in English
       assert.deepEqual(await strange(page), []);
       assert.equal(await page.locator("#heard .band").count(), 2);

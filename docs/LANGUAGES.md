@@ -10,7 +10,8 @@ they get the whole visit in it, from the first message to a sheet for the appoin
 - Somebody whose browser asks for such a language is offered it at the top of the first screen. Without
   a tap or a message nothing turns.
 - "English" is one tap away on every screen.
-- The page says once that an AI made the translation and that no person has checked it.
+- The page says once who made the translation and who has read it. So far that is an AI, a second AI, and no
+  person yet.
 - At the message box it says when to call 999 or 111. It stands there before anything is written, so
   nobody depends on us finding the sign in their words.
 - When the guide wants to ask another website, the visitor reads the question in their own language,
@@ -19,9 +20,9 @@ they get the whole visit in it, from the first message to a sheet for the appoin
 
 ## The languages
 
-| Language | Translated by | Checked by |
-|---|---|---|
-| Spanish | an AI | nobody yet |
+| Language | Translated by | Read by | Checked by a person |
+|---|---|---|---|
+| Spanish | an AI | an AI of another company, line by line | not yet |
 
 The guide itself answers in ten languages, English included. The page follows one language at a time.
 
@@ -35,7 +36,8 @@ English, a colon, and the same sentence in the other language:
   "Go back": "Volver",
 ```
 
-Change what stands behind the colon. `{1}` stands for a number or a name, and has to stay.
+Change what stands behind the colon. `{1}` stands for a number or a name, and has to stay. When you have read
+all of it, change `madeBy` at the top of the file as well. The page shows that line to every visitor.
 
 What people could do after the operation is said by the guide, too. So it stands in the guide's file,
 [`sites/main/js/languages/es.js`](../sites/main/js/languages/es.js), and nowhere else.
@@ -58,8 +60,9 @@ need people. If one of these languages is yours, please correct us.
 
 ## Add a language
 
-1. Copy `sites/main/js/page/languages/es.js` and translate what stands behind each colon. `es-whose.js`
-   next to it finds out for whom somebody asks ("mi madre"). A language can begin without one.
+1. Copy `sites/main/js/page/languages/es.js` and translate what stands behind each colon. Say in `madeBy` who
+   made the translation and who has read it. `es-whose.js` next to it finds out for whom somebody asks
+   ("mi madre"). A language can begin without one.
 2. Offer it in `OFFERS` in `sites/main/js/page/language.js`.
 3. Say in `tests/page/languages.test.mjs` how the language says "12 of 100" and "you", and in
    `tests/page/parts/languages.mjs` what its first screens say.

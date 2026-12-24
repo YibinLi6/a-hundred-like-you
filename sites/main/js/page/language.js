@@ -11,7 +11,6 @@ const ENGLISH = "en";
 /** The languages with a file in languages/, and how the button at the top offers them: in full, and on a phone. */
 const OFFERS = { [ENGLISH]: ["English", "EN"], es: ["En español", "ES"] };
 
-const TURNED = t`This page is in your language, translated by an AI. No person has checked it yet.`;
 /** It stands wherever somebody can write, so no sign has to be found in their words for it. */
 const URGENT = t`Chest pain, trouble breathing or a bad fall: call ${999}. Anything else that can't wait: call ${111}.`;
 
@@ -84,7 +83,7 @@ export function ownLanguage() {
       const urgent = document.getElementById("say-urgent");
       fill(urgent, language && URGENT);
       line.hidden = urgent.hidden = !language;
-      fill(line, language && together(TURNED, byMessage && URGENT));
+      fill(line, language && together(language.madeBy, byMessage && URGENT));
       readAt = null;
       keepRoom();
     }

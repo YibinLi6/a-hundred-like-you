@@ -20,12 +20,13 @@ const { combined } = await load("sites/main/js/page/translation.js");
 const { asMe, forWhom, fromMe } = await load("sites/main/js/page/wording.js");
 
 /**
- * What the tests have to know of a language: how it says "18 of 100", both ways round, the words that speak
- * to the visitor, and those with which somebody speaks of themselves. "What you said" may stay when the page
- * speaks of their mother.
+ * What the tests have to know of a language: what it calls an AI, how it says "18 of 100", both ways round, the
+ * words that speak to the visitor, and those with which somebody speaks of themselves. "What you said" may stay
+ * when the page speaks of their mother.
  */
 const KNOWN = {
   es: {
+    ai: /\bIA\b/,
     ofHundred: /\{(\d)\} de cada 100/g, amongHundred: /^De cada 100 personas que recibieron \{1\}, \{2\} /,
     you: /\busted\b/i, youBesides: /\busted\b(?! dijo)/i,
     me: /(?<!\p{L})(?:yo|me|mí|mis?(?! madre)|conmigo|espero|puedo|debo|tengo|vivo)(?!\p{L})/iu,
@@ -56,6 +57,10 @@ for (const language of languages) {
     const missing = [...said].filter(([english]) => !Object.hasOwn(language.sentences, english) && /\p{L}/u.test(english) && !PERSONS.includes(english));
     assert.deepEqual(missing.map(([english, where]) => `${where}: ${english}`), [], "these are not translated yet");
     assert.deepEqual(Object.keys(page.sentences).filter((english) => !said.has(english)), [], "the page no longer says these");
+  });
+
+  test(`${code}: the page says who made the translation, and that it was an AI`, () => {
+    assert.match(page.madeBy, KNOWN[code].ai);
   });
 
   test(`${code}: a line has the gaps and the numbers of its sentence`, () => {
@@ -102,6 +107,7 @@ for (const language of languages) {
       const text = inThe(language, sentence, at);
       assert.ok(text, at);
       assert.deepEqual(numbersIn(text), numbersIn(english), `${at}\n${english}\n${text}`);
+      if (/^[\p{Lu}\d].*\.$/su.test(english)) assert.doesNotMatch(text, /(?:^|[.?] )\p{Ll}/u, `${at}: a sentence begins with a capital letter`);
     }
   });
 

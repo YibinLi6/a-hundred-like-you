@@ -17,11 +17,12 @@ export function wrong(page) {
   const well = el("div", { class: "well", style: colours("cheer") });
   const ill = el("div", { class: "ill", style: colours("hands") });
   const crowd = el("div", { class: "crowd" }); // the hundred, as large as there is room
+  const risk = el("p", { class: "t-head" });
   const element = el("section", { class: "part", id: "wrong", hidden: true },
     el("h2", { class: "t-title", tabindex: "-1" }, t`What went well, what went wrong`), whom,
     el("div", { class: "both" }, well, ill),
     el("p", { class: "t-lead" }, t`People said this themselves, about six months after the operation. Those who died or did not answer are not in it.`),
-    el("p", { class: "t-head" }, t`Ask your surgeon for your own risk.`));
+    risk);
   let shown = null; // the joint, and what stands there about it
   let whose = null; // for whom it was written
   let opened = null; // { id, from }: the line whose answer is on stage, and the answer it was opened from
@@ -54,6 +55,7 @@ export function wrong(page) {
     fill(ill, el("h3", { class: "t-head" }, t`What went wrong for some`),
       el("ul", { role: "list", "aria-label": t`Of 100 people` }, lines.map((one) => { from += one.count; return row(one, from - one.count); })),
       el("p", {}, t`Of 100 people. One person can be in more than one line.`));
+    fill(risk, whose ? t`Ask the surgeon for your ${t(whose)}'s own risk.` : t`Ask your surgeon for your own risk.`);
     element.hidden = false;
     gather();
   }
