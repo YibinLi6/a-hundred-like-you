@@ -108,9 +108,7 @@ export function troubleKeeping(world) {
     await page.keyboard.press("Enter");
     await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
     await page.locator("#asked", { hasText: "1 website" }).waitFor(); // it counts as soon as the words are gone
-    const calls = () => model.askedAbout(words);
-    for (const end = Date.now() + 9000; !calls().some(({ tools }) => tools.includes("website_find_evidence")) && Date.now() < end;) await page.waitForTimeout(50);
-    const { length } = calls();
+    for (const end = Date.now() + 9000; !model.askedAbout(words).length && Date.now() < end;) await page.waitForTimeout(50);
     await page.reload();
     await ready(page);
     waiting.open();

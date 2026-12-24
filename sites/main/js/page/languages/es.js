@@ -1125,6 +1125,7 @@ const sentences = {
   "{1} says:": "{1} dice:",
   "See the card": "Ver la ficha",
   "See the {1} cards": "Ver las {1} fichas",
+  "See what came back": "Ver lo que llegó", // not read yet
   "{1}, at {2}": "{1}, en {2}",
 
   // What it crosses out, and why: "Tachado: un número sin fuente y un plazo sin fuente."

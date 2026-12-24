@@ -47,7 +47,7 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
   if (first) {
     agents.on("said", () => toBegin.remove());
     // On a phone it would cover too much of what comes further down.
-    new IntersectionObserver(([{ isIntersecting }]) => toBegin.classList.toggle("passed", !isIntersecting)).observe(document.querySelector("h1"));
+    new IntersectionObserver((changes) => toBegin.classList.toggle("passed", !changes.at(-1).isIntersecting)).observe(document.querySelector("h1"));
   }
 
   // Who reads what somebody types stands above the box while they are at it.
