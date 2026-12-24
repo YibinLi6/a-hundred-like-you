@@ -304,6 +304,8 @@ Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evide
 man `desk`, bridge read `how_did_it_go`). Bridge reads are open to every site. Each reply names
 its references. The page itself picks the references out of a desk's reply, fetches what they
 stand for from that desk's site, checks it and shows it. The guide need not, and cannot, retell it.
+A hospital's desk has three partners of its own, for what it can't say: `people_like`, `evidence`
+and `recovery`.
 
 **The guide asks by itself, after a yes.** "I live alone" is no goal, but the recovery desk knows what to
 do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
@@ -322,13 +324,15 @@ Limits we keep: instructions under 5,000 characters per agent, under 16,000 for 
 with its tools, at most eight tools per agent, partner requests under 140 characters.
 
 **Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You" and
-name a model listed in `worker/wrangler.jsonc`; the relay refuses anything else. The main manifest's
-`llm_router` has `base_url` (the relay), `byok_router` and `publisher_funded: true`. The page never
-switches to the runtime's other runner, and it stops a message that looks like it holds a key before
-it is sent. When the relay can't use a model it answers with status 200 and a plain notice, and the
-call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `no-answer` or
-`unavailable`. The relay also keeps a daily limit for all visitors together, `DAILY_NEURONS` in
-`worker/wrangler.jsonc`. For that a single counter holds one number, and nothing about a visitor.
+name a model listed in `worker/wrangler.jsonc`; the relay refuses anything else. The main site, the
+evidence desk and the recovery desk may use it, but not the hospitals' desks (`tools/origins.mjs` says
+why). The manifests of these three have an `llm_router` with `base_url` (the relay), `byok_router` and
+`publisher_funded: true`. The page never switches to the runtime's other runner, and it stops a message
+that looks like it holds a key before it is sent. When the relay can't use a model it answers with status
+200 and a plain notice, and the call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`,
+`slow-down`, `no-answer` or `unavailable`. The relay also keeps a daily limit for all visitors
+together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds one number, and
+nothing about a visitor.
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 
@@ -439,7 +443,9 @@ own words are sure of one, the page goes on with those and says so. The visitor'
 3. Taps never leave the page. A browser test records all requests and all model messages and
    fails when a tap shows up in either.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
-   partner that was asked.
+   partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they
+   have none. Visitors read it under that website's name, and only those sentences that
+   `sites/main/js/their-words.js` lets through.
 5. Everything that comes from another address and is shown as fact is checked against a pinned hash.
    That holds for `usual.json`, too. If it does not fit, the page says that it can't tell what would be
    usual there.

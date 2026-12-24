@@ -87,7 +87,9 @@ class Frame {
     this.port?.close();
   }
 }
-Object.assign(document, { cookie: "", createElement: () => new Frame(), body: { append: (frame) => setTimeout(() => frame.load().catch(console.error)) } });
+// Everything else on the page, such as what a screen reader says. Nobody looks at it here.
+const part = () => ({ setAttribute() {}, addEventListener() {}, append: (one) => setTimeout(() => one?.load?.().catch(console.error)) });
+Object.assign(document, { cookie: "", createElement: (tag) => (tag === "iframe" ? new Frame() : part()), body: part() });
 
 // --- The sites ----------------------------------------------------------------------------------------------
 

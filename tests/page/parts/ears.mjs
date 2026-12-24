@@ -98,6 +98,16 @@ export function ears(world) {
     });
   }
 
+  test("what has the focus stays in sight when somebody goes by keys faster than the page draws", async (t) => {
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      const page = await openPage(t, world.sites, { width, height });
+      await page.keyboard.press("Tab");
+      await page.getByRole("link", { name: "How to ask us" }).focus(); // there is a drawing right above it
+      await page.waitForTimeout(700);
+      assert.deepEqual(await atFocus(page), { name: "How to ask us", faults: [] }, `at ${width} by ${height}`);
+    }
+  });
+
   test("what has the focus stays in sight when the guide's bar grows over it", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: { scene: "sheet" } });
     const button = page.locator("#sheet .table .asks button").nth(2);
