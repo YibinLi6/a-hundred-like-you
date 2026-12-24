@@ -4,7 +4,7 @@
 // is. Only the second counts. In "How many women who can't kneel can do it afterwards?" the question
 // itself tells how it is today.
 
-import { isJoining } from "./about-what.js";
+import { inListWithOr, shareOpenings } from "./in-a-list.js";
 import { HOW_MANY as ASKS_HOW_MANY, joinLittleOrNo, START, WONDERS } from "./question-start.js";
 import { fold } from "./quotes.js";
 import { IF_TODAY } from "./whose.js";
@@ -95,8 +95,10 @@ const AS_IF = /\bas (?:if|though) (?:it|(?:the|my|her|his) \w+) (?:will|would)\b
 /**
  * Cuts a text into the smallest things it says, and returns them in order:
  *
- *   text     its words, folded
+ *   text     its words, folded, with what the list that it stands in began with
+ *   own      its own words, folded
  *   joined   what stands before it in the sentence: ",", "and", "but", or "" for the first
+ *   isApart  true where that is ", and" or ", but"
  *   label    what stands before a colon and goes for it: "disability" in "Disability: yes, moderate"
  *   heading  the same, where the text itself begins with it
  *   listed   true for the rest of a list that starts with a "no": "asthma" in "no diabetes, asthma or cancer"
@@ -166,20 +168,6 @@ function asksNow(sentence) {
   return HOW_MANY.test(sentence) && /\b(?:can|able to|manage to)\b/.test(text) && !LATER.test(text) && !AT_MOST.test(text);
 }
 
-/** "She can't climb the stairs or kneel", "great difficulty walking and kneeling": what the first begins with goes for the next, too. */
-const OPENINGS = [
-  { opens: /\b(?:cant|cannot|can not|couldnt|could not|can no longer|(?:unable|not able|no longer able) to|can (?:only|hardly|barely|scarcely)|(?:(?:very|extremely|really) )?(?:hard|difficult|impossible)(?: for \w+)? to)(?= \w)/, joins: ["or", "nor"], next: (word) => !isJoining(word) },
-  { opens: /\b(?:(?:great|extreme|severe|considerable|some|moderate|slight|mild|little|no|any|much|a lot of) )?(?:difficulty|trouble)(?: (?:in|with))?(?= \w+ing\b)/, joins: ["or", "nor", "and", ","], next: (word) => word.endsWith("ing") },
-];
-const HAS_VERB = /\w (?:is|isnt|are|arent|was|has|hasnt|can|cant|cannot|could|does|doesnt|hurts|helps|stops|makes|needs|gets|finds|manages|feels|keeps|takes)\b/;
-function carryOn(parts, i) {
-  const part = parts[i], opening = parts[i - 1]?.opening;
-  const own = OPENINGS.map((one) => ({ ...one, words: one.opens.exec(part.text)?.[0] })).find(({ words }) => words);
-  const isJoined = opening?.joins.includes(part.joined) || (part.joined === "," && inListWithOr(parts, i));
-  if (own) part.opening = own;
-  else if (opening && isJoined && opening.next(part.text.split(" ")[0]) && !HAS_VERB.test(part.text)) Object.assign(part, { opening, text: `${opening.words} ${part.text}` });
-}
-
 function partsOf(sentence, isQuestion) {
   const pieces = sentence.split(/\s*(,\s|\s[-–]\s|(?<![\p{L}\p{N}])(?:and|or|nor|but|because(?! of\b)|although|though|while)(?![\p{L}\p{N}]))\s*/iu);
   const parts = [], asked = { asks: HOW_MANY.test(sentence), asksNow: asksNow(sentence) };
@@ -188,11 +176,11 @@ function partsOf(sentence, isQuestion) {
     const { text } = fold(pieces[i]), [, named, rest] = LABEL.exec(pieces[i]) ?? [];
     if (named) label = `${NOW_LABEL.test(label) ? "now " : ""}${fold(named).text}`; // "Now: kneel down and get up again: with some difficulty"
     if (saysAnew(fold(rest ?? pieces[i]).text) && !NOW_LABEL.test(label)) label = "";
-    if (text) parts.push({ text, label, heading: named ? fold(named).text : "", ...asked, joined: (pieces[i - 1] || "").trim().toLowerCase() });
+    if (text) parts.push({ text, own: text, isApart: i > 1 && !pieces[i - 2].trim(), label, heading: named ? fold(named).text : "", ...asked, joined: (pieces[i - 1] || "").trim().toLowerCase() });
   }
+  shareOpenings(parts);
   parts.forEach((part, i) => {
     part.isLast = i === parts.length - 1;
-    carryOn(parts, i);
     const before = parts[i - 1];
     part.isStillWho = i > 0 && isStillWho(part, before);
     part.listed = i > 0 && (before.listed || DENIES.test(before.text)) && inListWithOr(parts, i) && !/\b(?:has|have|is|am|are|with|does|gets?|feels?|feeling|yes)\b/.test(part.text);
@@ -240,10 +228,4 @@ export function aboutToday({ text: all, label, wished, asks, asksNow, isLast, is
     ...saidBy(OF_TODAY),
     ...(asksNow ? saidBy([HARDSHIP]) : []),
   ];
-}
-
-/** Does the list go on to an "or"? "No diabetes, asthma or cancer" denies all three. */
-function inListWithOr(parts, i) {
-  const next = parts.slice(i).find(({ joined }) => joined !== ",");
-  return next !== undefined && ["or", "nor"].includes(next.joined);
 }

@@ -7,6 +7,7 @@
 
 import { isElsewhere, isOtherLabel, kindOf, namesIt, pointsBack } from "./about-what.js";
 import { COUNT, isAtRest, isNotAlone, levelIn, numberIn } from "./how-hard.js";
+import { endingOf } from "./in-a-list.js";
 import { fold } from "./quotes.js";
 import { aboutToday, AGAINST, ANY_MORE, DENIES, HOW_MANY, itemsOf, NO, NOW_LABEL, NOW_WORD, PAST, TODAY } from "./request-parts.js";
 import { Cast } from "./whose.js";
@@ -74,6 +75,7 @@ export function factsIn(text, question, words) {
     part.fits = names(part.text);
     part.isIt = part.fits || (pointsBack(part.text, kind) && !isElsewhere(part.text, question) && !(part.label && isOtherLabel(part.label) && !names(part.label)));
   });
+  parts.forEach((part, i) => { if (part.fits) part.text += endingOf(parts, i); });
   let last = null; // what was said last: "it" for the activity, "who" when only who they are came after it
   let isAsked = asksFirst(parts); // whether the last question is about the activity, and about nothing else. Before there is one, the first
   parts.forEach((part, i) => {
