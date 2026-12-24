@@ -14,8 +14,8 @@ python -m pip install numpy
 python research/recount/run_all.py
 ```
 
-It takes one to three minutes. Two scripts look at the pages of the 256 hospitals: `cells.py` and `hospitals.py`. Run `npm run build`
-first, or they are left out.
+It takes one to three minutes. Three scripts look at what the 256 hospitals publish: `cells.py`, `hospitals.py` and `compared.py`. Run
+`npm run build` first, or they are left out.
 
 | Script | The question it answers |
 | --- | --- |
@@ -31,13 +31,15 @@ first, or they are left out.
 | `missing.py` | Who isn't in the figures, and how far could that move them? |
 | `age.py` | What does age change, for every figure that the page can show? |
 | `groups.py` | "Why 12 and not 30?" The same figure for women, for men, for people with a disability and every other group that the page can count again |
+| `compared.py` | Every row that the page can show in "Why 12 and not 30?", held against a count that has no code in common with the page or with the other scripts here. `compared.mjs` lets the page's own code say the rows |
 | `rows.py` | Rows, operations and people: what is left out, and what may be counted twice |
 | `claims.py` | The numbers behind three sentences: how much the start matters, how many had bad pain before, and which questions were misread |
 | `next_year.py` | Writes down the figures for [the test on 2025/26](../NEXT-YEAR.md), rehearses it, and runs it with `--test` |
 | `compare.py` | Every other count in the catalogue, `facts.json` and `research/README.md`, held against ours |
 | `forty.py` | Prints the table of the forty figures at the end of the review |
 
-Each but the first and the last writes what it found into `results/`.
+Each but the first and the last writes what it found into `results/`. `compared.py` was written by another AI than the rest, which had
+worked on the project's research before, but not on that part of the page.
 
 ## How it was done
 
