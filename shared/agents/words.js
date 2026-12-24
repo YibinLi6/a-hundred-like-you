@@ -18,31 +18,62 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 export const inShort = ({ can }) => can.replace(/ (?:easily or )?with (?:little or no|a little) difficulty$/, "");
 const phrase = (word) => new RegExp(`(?<![a-z0-9])${fold(word).text.replace(/ /g, "\\s+")}(?![a-z0-9])`);
 
-// More ways to say the same thing than the catalogue lists.
+const THEIR = "(?:the|a|an|my|your|his|her|our|their)";
+// To get in and out of one of these is no journey.
+const NO_CAR = "(?:bed|cot|bunk|bath\\w*|tub|shower|jacuzzi|sauna|pool|sea|water|lake|boat|kayak|canoe|tent|caravan|chairs?|armchairs?|wheelchairs?|sofa|settee|recliner|hammock|house|home|flat|building|doors?|rooms?|kitchen|toilet|loo|garden|shed|greenhouse|attic|loft|cellar|lift|shops?|church|town|school|work|jobs?|clothes|clothing|trousers|jeans|pants|tights|socks|stockings|shoes|boots|dress\\w*|underwear|hospitals?|clinics?|care|theatre|surgery|prison|trouble|sleep|consciousness|position|places?|things?|it|them|that|those|these|this|one)";
+// "Getting him in and out of my Corsa": a car goes by many names. A Golf is one only for whoever gets into it.
+const A_CAR = new RegExp([
+  `(?<!\\b(?:be|been|is|are|was|were|always) )\\bin and out of (?!(?:(?!(?:at|to|for|by|with|without|after|and|or|in|on)\\b)\\w+ ){0,3}?${NO_CAR}\\b)\\w`,
+  "\\b(?:corsa|fiesta|astra|micra|yaris|clio|mondeo|qashqai|ford|vauxhall|toyota|nissan|honda|volvo|skoda|audi|bmw|mercedes|peugeot|renault|citroen|fiat|volkswagen|(?:land|range) rover|jeep|suv|minibus|(?<!removal )van)\\b",
+  `\\b(?:in|into|out of|inside) ${THEIR} (?:\\w+ )?(?:mini|golf|polo|focus|jazz|beetle)\\b`,
+].join("|"));
+
+// More ways to say the same thing than the catalogue lists: words, or a pattern for folded text.
 const MORE = {
-  kneel: ["on my knees", "hands and knees", "down on one knee"],
+  kneel: ["on my knees", "hands and knees", "down on one knee", "all fours", "crawl", "crawling", "carpet", "rug", "playmat", "ground"],
   pain: ["painkiller", "painkillers", "throbbing", "pain free"],
   night: ["sleepless", "good night s rest"],
   wash: ["wash myself", "clean myself"],
   stand: ["armchair", "settee", "out of a chair", "out of my chair", "rise from", "rising from", "from a seat", "out of a seat"],
-  walk: ["wander", "on my feet", "walk far", "go far", "get far", "walker", "footpath", "postbox", "post box", "get about", "getting about", "out and about", "round the block", "a mile", "miles", "few steps", "out of the house", "out of my house", "leave the house", "leave my house", "housebound"],
+  walk: ["wander", "on my feet", "walk far", "go far", "get far", "walker", "footpath", "postbox", "post box", "get about", "getting about", "out and about", "round the block", "a mile", "miles", "few steps", "bus stop", "out of the house", "out of my house", "leave the house", "leave my house", "housebound"],
   limp: ["limps", "waddle", "hobble", "hobbles", "hobbling"],
-  work: ["chores", "vacuum", "ironing", "decorating", "back to work", "my work"],
+  work: ["chores", "vacuum", "ironing", "decorating", "back to work", "my work", "laundry", "the washing", "washing up", "dishes", "make the bed", "making the bed", "make my bed", "make their bed"],
   giveway: ["gave way", "lets me down", "let me down", "collapse", "falls"],
   shop: ["grocery", "food shopping"],
-  transport: ["cars", "buses", "trains", "taxi", "taxis"],
+  transport: ["cars", "buses", "trains", "taxi", "taxis", "coach", A_CAR],
   stairs: ["staircase", "stairwell", "no lift", "without a lift"],
   socks: ["put my shoes on", "toenail", "boots", "bend down", "reach my feet", "reach my toes", "touch my toes"],
   sudden: ["stabs", "stab", "jolt", "jolts", "sudden pain", "sudden pains", "sharp pain", "sharp pains"],
   urine: ["pass water", "passing water", "urinate", "urinating", "urination"],
-  readmitted: ["back into hospital"],
+  readmitted: ["back into hospital", "hospital again", "in hospital", "in and out of hospital", "ward", "back in", "back in a e", "back to a e", "back in casualty", "readmission", "readmissions", "re admitted", "re admission", "admitted again", "hospitalised again", "hospitalized again"],
   again: ["another replacement", "operated on again", "operation again", "re operated", "reoperated", "re operation", "redo", "redoing", "redone"],
 };
 
 // Words that count only in some company (only), or not in some (not). A weak word gives way
 // to any other match in the same clause: "walk round the garden" is about walking.
 const IN_CASE = /\b(?:im|den|dem|der|diesem|jedem|einem|jeden|keinen|diesen|einen|welchem) fall\b|\bfalls (?:ich|sie|er|es|man|wir|ihr|du|die|der|das|ein|eine|mein|meine|jemand|notig|etwas|nicht)\b/; // in German
+// "Down on the carpet with the train set" is kneeling. But some only slip there.
+const ON_THE_FLOOR = { only: new RegExp(`\\b(?:on|onto|off|to|from) (?:${THEIR} )?(?:\\w+ )?(?:carpet|rug|playmat)\\b`), not: /\b(?:trip\w*|slip\w*|stumbl\w*|catch\w*|caught|falls?|falling|fell|walk\w*|stains?)\b/ };
+// What is washed besides people: "wash the car", "do the washing".
+const NOT_THEMSELVES = "(?:cars?|vans?|dishes|pots|pans|plates|windows?|floors?|walls?|clothes|curtains|sheets|dogs?)";
 const COMPANY = {
+  car: { only: new RegExp(`(?<!\\b(?:(?:toy|model) |(?:wash|clean|polish|hoover|repair)\\w* (?:${THEIR} )?))\\bcar\\b(?! (?:parks?|keys?|boot sales?|wash)\\b)`) },
+  cars: { only: /(?<!\b(?:(?:toy|model|wash\w*|clean\w*|repair\w*) |play\w* (?:\w+ )?|with (?:the|his|her|their|my|toy) (?:\w+ )?))\bcars\b/ },
+  bus: { only: /(?<!\btoy )\bbus\b(?! (?:stops?|shelter|pass|drivers?)\b)/ },
+  train: { only: /(?<!\b(?:toy|model|electric|wooden) )\btrain\b(?! (?:sets?|tracks?)\b)/, not: /\b(?:to|can|could|will|i|we|they|he|she) (?:(?:still|even|ever) )?train\b(?! station)/ },
+  trains: { only: /(?<!\b(?:(?:toy|model|electric|wooden) |play\w* (?:\w+ )?|with (?:the|his|her|their|my|toy) (?:\w+ )?))\btrains\b/ },
+  coach: { only: /\b(?:by|on|onto|off|into|out of|the|a) (?:\w+ )?coach\b(?!es)/, not: /\b(?:life|sports?|fitness|football|running|personal|my|our) coach\b/ },
+  carpet: ON_THE_FLOOR, rug: ON_THE_FLOOR, playmat: ON_THE_FLOOR,
+  ground: { only: /\b(?:down (?:on|to|onto)|(?:get|gets|getting|got|stand\w*|back) (?:back )?up (?:off|from)) the ground\b(?! floor)/ },
+  crawl: { weak: true, not: /into bed|traffic/ },
+  crawling: { weak: true, not: /into bed|traffic/ },
+  wash: { not: new RegExp(`\\bwash (?:up|(?:${THEIR} )?(?:\\w+ )?${NOT_THEMSELVES})\\b`) },
+  washing: { not: new RegExp(`\\bwashing (?:up|machine|line|powder|(?:${THEIR} )?(?:\\w+ )?${NOT_THEMSELVES})\\b|\\b(?:the|some|do|does|doing|did|hang\\w*) (?:\\w+ )?washing\\b(?! (?:and|or) (?:dry|shower|bath|dress)\\w*)`) },
+  "the washing": { not: /\bthe washing (?:and|or) (?:dry|shower|bath|dress)\w*/ },
+  // "Do many end up back on the ward?" But they also walk back to it, on the first day.
+  ward: { only: /(?<!\bwalk\w* )\b(?:back|return\w*) (?:on|onto|in|into|to) (?:(?:the|a|that|his|her|their|my|your) )?(?:same )?ward\b|\bon (?:the|a) ward again\b/ },
+  "back in": { only: /\b(?:be|been|is|are|was|were|go|goes|going|gone|went|sent|taken|rushed|called|kept|brought|end\w* up|land\w*) back in(?= (?:after|within|because|again|with|once|during|inside|later|at all|when|if|as)\b|$)/ },
+  "in hospital": { only: /\b(?:(?:second|another|further) (?:stay|spell|time|night)|end\w* up|land\w*) in hospital\b/ },
   again: { only: /(?:operat\w*|surgery|replace\w*|theatre|under|open\w*)(?: \w+){0,3} again\b/ }, // and not "My surgeon said I can kneel again"
   // Which of two operations or hospitals is better is another question than how people feel.
   better: { weak: true, not: /better (?:off|not|to)|had better|know better|better than (?!(?:before|now|ever|expected|i|we|you|he|she|they|it|that)\b)|\bwhich (?:\w+ ){0,3}better|\b(?:robot\w*|keyhole|(?:un)?cement\w*|resurfacing|approach|implants?|surgeons?|hospitals?) (?:\w+ )?better/ },
@@ -65,6 +96,8 @@ const COMPANY = {
   cane: { weak: true },
   shop: { not: /work\w* (?:in|at) (?:a|the|my) (?:\w+ )?shop|shop (?:assistant|floor)/ },
   dog: { only: /walk|\bout\b/ },
+  golf: { not: A_CAR },
+  floors: { not: /\b(?:lay\w*|mop\w*|scrub\w*|clean\w*|wash\w*|sweep\w*|sand\w*|polish\w*|hoover\w*|vacuum\w*) (?:\w+ ){0,2}floors\b/ },
   steps: { not: /(?:next|first|small|baby|few|couple of|two|three) steps|\d steps|steps a day/ },
   work: { not: /(?:it|this|that|operation|surgery|knee|hip|they|one|anything|nothing) (?:\w+ )?work\b|\b(?:do|does|did) (?!i\b|we\b|you\b|he\b|she\b|mum\b|mom\b|dad\b|people\b|patients\b|(?:my|your|his|her|our|their) (?:(?:usual|normal|own|everyday|daily|regular|old) )?work\b)(?:\w+ ){1,4}work\b/ },
   drug: { only: /allerg|react|sick|side effect/ },
@@ -72,7 +105,7 @@ const COMPANY = {
   painkiller: { not: /allerg|react|sick/ },
   morphine: { only: /allerg|react|sick|side effect/ },
   blood: { not: /blood (?:clot|pressure|test|sugar|thinner)/ },
-  bed: { weak: true, not: /(?:in|into|out of) (?:\w+ )?bed/ },
+  bed: { weak: true, not: /(?:in|into|out of|under|behind|beside|mak\w*|chang\w*|strip\w*) (?:\w+ ){0,2}bed/ },
   night: { not: /hospital|\bwards?\b/ }, // and not "afterwards"
   nights: { not: /hospital|\bwards?\b|some nights/ },
   "get up": { not: /get up (?:(?:and|or) down )?(?:(?:the|those|these|my|a) )?(?:stairs|steps|hill)|get up (?:in|at|during)|get up (?:a |the )?ladder/ },
@@ -114,6 +147,7 @@ const NEVER_ASKED = [
   { find: DIE, closest: [] },
   { find: ANAESTHETIC, closest: [] },
   { find: /\b(?:kneel|kneeling|pray|praying|arrodill\w*|de rodillas|rezar)\b|跪|拜佛|[祷禱]告/, joint: "hip", closest: ["socks", "stand"] },
+  { find: /\ball fours\b|\bcrawl(?:ing)?\b|(?<=\b(?:on|onto|off|from) (?:the|a|my|our|his|her) )(?:carpet|rug|playmat)\b/, not: /trip|slip|stumbl|stain|caught|catch|\bfall|\bfell\b|walk|into bed|traffic/, joint: "hip", closest: ["socks", "stand"] },
   { find: /\b(?:garden|gardening|allotment|weeding|jardin\w*|huerto)\b|花[园園]|[园園][艺藝]|菜[园園地]|[种種](?:不[了成])?[花菜]/, joint: "hip", closest: ["work", "stand"], weak: true },
   { find: /\bgive way|gives way|giving way|\bfalling\b(?! asleep)|\bfalls?\b(?! asleep)|\bme falla\b|\bse me dobla\b|\bcaer(?:me|se)\b|打[软軟]|(?:[髋髖胯腿]|[关關][节節])[^ ]{0,5}[软軟](?!骨)|[摔跌]倒/, not: IN_CASE, joint: "hip", closest: ["walk", "stairs"] },
   { find: /\b(?:grandchildren|grandkids|grandson|granddaughter|niet[oa]s?)\b|[孙孫][子女儿兒]/, joint: "hip", closest: ["stand", "walk"], weak: true },
@@ -182,7 +216,7 @@ export class Words {
     this.byId = new Map(this.questions.map((question) => [question.id, question]));
     this.lists = new Map(this.questions.map((question) => [
       question.id,
-      [...new Set([...question.words, ...(MORE[suffixOf(question.id)] || [])])].map((word) => ({ word, find: phrase(word) })),
+      [...new Set([...question.words, ...(MORE[suffixOf(question.id)] || [])])].map((word) => ({ word, find: word instanceof RegExp ? word : phrase(word) })),
     ]));
     // The question in the catalogue's own words: its name, and what people could do.
     this.phrases = this.questions.flatMap((question) => [question.name, inShort(question)].map((words) => ({ question, words: ` ${fold(words).text} ` })));

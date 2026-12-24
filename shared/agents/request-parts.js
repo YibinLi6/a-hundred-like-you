@@ -21,7 +21,7 @@ export const LITTLE_OR_NO = "littleorno";
 export const AT_FIRST = "sometimesatfirst";
 
 /** What somebody wants or asks about says nothing about today, and neither does what comes after. */
-const WISHED = /\b(?:will|wont|would|want|wants|wanting|hope|hopes|hoping|wish|wishes|goals?|aims?|outcomes?|target|expectations?|looking for|(?:like|love) to|how (?:many|often|likely|far|difficult|hard|easy|easily|well|painful)|what share|once (?:they|he|she|i|we|you)|to be able)\b/;
+const WISHED = /\b(?:will|wont|would|want|wants|wanting|hope|hopes|hoping|wish|wishes|goals?|aims?|outcomes?|target|expectations?|looking for|(?:like|love) to|how (?:many|often|likely|far|difficult|hard|easy|easily|well|painful)|what share|once (?:they|he|she|i|we|you)|be (?:free|rid|able|without))\b/;
 const AFTER = /\bafter\b(?! (?:(?:an?|the|my|her|his|every|each) )?(?:\w+ )?(?:meals?|dinner|lunch|sitting|resting|lying|standing|walking|minutes?|hours?|steps|while)\b)|\b(?:following|afterwards|afterward|again)\b/;
 const USED_TO = /\bused to\b/;
 const WISH_BEGINS = new RegExp([WISHED, USED_TO, START].map(({ source }) => source).join("|"));
@@ -114,7 +114,7 @@ export function itemsOf(text) {
   const whole = joinLittleOrNo(inOneSentence(String(text)), LITTLE_OR_NO)
     .replace(/(^|[.;!?|\n]\s*)(?:before(?: (?:(?:the|an?|my|her|his|their) )?(?:operation|op|surgery|replacement))?|start(?:ing (?:point|position))?|baseline):\s+(had\b(?! to\b))?/gi, (all, start, had) => (/\bnow\b(?! and\b)/i.test(text) ? all : `${start}Now: ${had ? "has" : ""}`))
     .replace(/(^|[.;!?|\n]\s*)now:\s+had\b(?! to\b)/gi, "$1Now: has")
-    .replace(I_CANT, "can't").replace(OWN_WORDS, "").replace(/\b(sudden),? (?=sharp\b)/gi, "$1 ").replace(/\b(?:rarely|seldom|hardly ever) or never\b/gi, "never").replace(/\b(?:only )?sometimes(?: now)?,? or just at first\b/gi, AT_FIRST)
+    .replace(I_CANT, "can't").replace(OR_ONLY, ` ${LITTLE_OR_NO}`).replace(OWN_WORDS, "").replace(/\b(sudden),? (?=sharp\b)/gi, "$1 ").replace(/\b(?:rarely|seldom|hardly ever) or never\b/gi, "never").replace(/\b(?:only )?sometimes(?: now)?,? or just at first\b/gi, AT_FIRST)
     .replace(/\b(?:held|holds?|holding) (?:(?:me|us|her|him|them|you) )?back\b/gi, "limited")
     .replace(/\b(?:every ?day|daily|day[- ]to[- ]day) (?:life|living|activit(?:y|ies)|tasks|routines?|things)\b/gi, "usual work")
     .replace(BOTH_WORK, "$1 ")
@@ -141,6 +141,8 @@ export function itemsOf(text) {
 
 /** Our own form asks about "the last four weeks", for "your usual work, housework included", "with a stick if you use one". Some repeat it, and it says nothing about them. */
 const OWN_WORDS = /,?\s*\b(?:(?:in|over|during) the (?:last|past) (?:four|4|few) weeks|housework included|with a stick if \w+ uses? one)\b(?=\s*[,.;:?!)]|\s+\w|\s*$)|\bcount only (?:trouble|difficulty|pain) [^.;?!]*[.;?!]?/gi;
+/** "Had no pain in bed, or only on one or two nights in four weeks": what is counted takes two of the answers together. */
+const OR_ONLY = /,? or (?:limped )?only (?:on one or two (?:nights|days) in four weeks|now and then)\b/gi;
 /** One of its answers is "No, I can't". Behind "Can he wash himself now?" that isn't about whoever writes. */
 const I_CANT = /(?<=[?:.]\s+(?:no(?: now)?,? )?)i can(?:not|['’]?t)(?=(?: now)?\s*(?:[,.;|\n]|$))/gi;
 /** "Usual work and housework" is one thing, too. */
