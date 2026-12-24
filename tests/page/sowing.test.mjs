@@ -9,6 +9,7 @@ import { load, openVisit, PUBLISHED } from "../visit/helpers/world.mjs";
 const { learnLife } = await load("sites/main/js/life.js");
 const { neighboursAt } = await load("sites/main/js/neighbour-list.js");
 const { Neighbours } = await load("sites/main/js/neighbours.js");
+globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} }); // the page looks how wide its window is
 const { sowingQuestion } = await load("sites/main/js/page/sowing.js");
 const { learn } = await load("sites/main/js/sentences.js");
 

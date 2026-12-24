@@ -71,10 +71,12 @@ export function sowing(world) {
     assert.equal(await shows(at("hip-socks")), false);
   });
 
-  test("somebody who asks for their mum asks for her", async (t) => {
+  test("on a phone it is folded up like the cards around it, and somebody who asks for their mum asks for her", async (t) => {
     const page = await openPage(t, world.sites, { ...PHONE, ...byTheirWords("My mum can't kneel in her garden any more") });
     await withCards(page);
     await page.locator(HERS).waitFor();
-    assert.match((await page.locator(`${HERS} p`).allInnerTexts()).join(" "), /My mum.s operation is in [\s\S]+\. What could my mum sow once kneeling is allowed again\?/);
+    assert.equal(await textOf(page, HERS), "And then What could your mum sow then?");
+    await page.locator(`${HERS} summary`).click();
+    assert.match((await page.locator(`${HERS} form p`).allInnerTexts()).join(" "), /^My mum.s operation is in [\s\S]+\. What could my mum sow once kneeling is allowed again\?/);
   });
 }

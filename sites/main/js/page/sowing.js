@@ -9,6 +9,7 @@ import { Reading } from "../../agents/urgent/reading.js";
 import { el, fill } from "../../ui/dom.js";
 import { moment, t, together } from "../../ui/translate.js";
 import { monthAfter } from "../months.js";
+import { NARROW } from "./narrow.js";
 import { forWhom, fromMe } from "./wording.js";
 
 /** The month that stands there first is so many months away. */
@@ -29,6 +30,7 @@ export function sowing(page) {
   let goal = null;
   let clock = null; // Sow Clock, as neighbours.json tells of it
   let month = monthAfter(new Date().getMonth() + 1, SOON);
+  let isOpen = false; // in a single column it is folded up like the cards around it
 
   /** People kneel to pray, too. What they wrote decides whether this is about a garden. */
   function isInGarden({ itsWords }) {
@@ -51,14 +53,17 @@ export function sowing(page) {
       el("p", {}, t`It asks the recovery desk first, and then ${link()}, a website of another team in this challenge.`));
   }
 
-  const toRead = () => [
-    el("h3", { class: "t-label" }, forWhom(t`What could you sow then?`, page.whose)),
-    el("p", {}, t`${link()} says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.`),
-  ];
+  const toRead = () => el("p", {}, t`${link()} says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.`);
 
   function show() {
     element.hidden = !clock;
-    if (clock) fill(element, el("p", { class: "when" }, t`And then`), agents.mode === "none" ? toRead() : toAsk());
+    if (!clock) return;
+    const isToAsk = agents.mode !== "none", more = isToAsk ? toAsk() : toRead();
+    const title = el("h3", { class: "t-label" }, forWhom(t`What could you sow then?`, page.whose));
+    element.classList.toggle("folds", NARROW.matches);
+    fill(element, el("p", { class: "when" }, t`And then`), NARROW.matches
+      ? el("details", { open: isOpen, onToggle: (event) => { isOpen = event.target.open; } }, el("summary", {}, title), more)
+      : [!isToAsk && title, more]); // the question is a title by itself
   }
 
   async function draw({ question }) {
@@ -70,5 +75,6 @@ export function sowing(page) {
   }
 
   agents.on("change", ({ mode }) => { if (mode) show(); });
+  NARROW.addEventListener("change", show);
   return { element, draw };
 }
