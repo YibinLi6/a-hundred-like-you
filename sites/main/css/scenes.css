@@ -215,6 +215,7 @@
   .about.begun .first { grid-template: "nth ways" minmax(2.25rem, auto) "theirs theirs" auto "title title" auto "more more" auto "ballot ballot" auto "stand stand" minmax(var(--people), 1fr) "same same" auto "promise promise" auto / auto minmax(0, 1fr); }
   .about .nth { align-self: center; }
   .about .ways { justify-content: flex-end; align-self: center; gap: 0 1.25rem; margin-block: -1rem; }
+  @media (max-width: 23.5rem) { .about .first { column-gap: .625rem; } .about .ways { column-gap: .75rem; } } /* in one line, in Spanish, too */
   /* The widest word (see widest.js) has to fit. */
   .about h1 { font-size: min(1.75rem, (100vw - 2 * var(--side)) / var(--widest)); line-height: 1.06; }
   .about .ballot { margin-top: .75rem; }
