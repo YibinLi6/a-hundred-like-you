@@ -17,5 +17,5 @@ export default {
   card: "pare/suspenda/interrompa/deixe … anticoagulante*/medicamento*/medicação/comprimidos/remédio*/aspirina | pode/podes/poderia/poderias ajoelhar/caminhar/andar/dançar/dormir se/depois/de/após novo/da | pare/para/deixe/deixa/continue/continua de/a tomar | tome/toma … ibuprofeno/paracetamol/aspirina/antibiótico*/comprimido*/analgésico*",
   no: `nada | você/tu disse/disseste/escreveu/escreveste/quer/queres | disse/disseste/escreveu/escreveste/quer/queres
     se/não/nunca/ninguém/nenhum/nenhuma/sem | pergunt* … quando/como/quanto`,
-  quiet: "no se/sabemos/sabe/puedo/podemos | não se/te preocupe/preocupes | não tenha/tenhas medo/dúvida/dúvidas | recomendo/aconselho/recomendamos/aconselhamos/melhor/fundamental … pergunt*/fale/falar/convers*",
+  quiet: "no se/sabemos/sabe/puedo/podemos | não se/te preocupe/preocupes | não tenha/tenhas medo/dúvida/dúvidas | recomendo/aconselho/recomendamos/aconselhamos/melhor/fundamental … pergunt*/fale/falar/convers* | recomendo/aconselho/sugiro/recomendamos/aconselhamos/melhor … ver/consult*/ir/vá/mostr* … médico/médica/cirurgião/cirurgiã/enfermeira/farmacêutico/urgências",
 };

@@ -12,5 +12,5 @@ export default {
   tip: "bunu yaptırın/yaptır/yapın/yap/yapmayın/yapma/yaptırmayın | beklemeyin/bekleme",
   card: "kan sulandırıcı* … bırakın/bırak/kesin/almayın | sulandırıcınızı/sulandırıcıyı/ilaçlarınızı bırakın/kesin/almayın | ilacı/ilaçları/ilacınızı/ilaçlarınızı bırakın/bırak/kesin/almayın | ibuprofen/parasetamol/aspirin/antibiyotik/ağrı … alın/al/için",
   no: "eğer/kimse/değil/hiç | ne zaman",
-  quiet: `gör*ecek*/göster*ecek*/anlat*acak*/bul*acak*/oku*yacak*/seç*ecek*/vereceksiniz/vereceksin/yazdır*acak*/ekle*yecek*/sor*acak*/sorulacak/gelecek/konuş*acak*/değiştir*ecek* | mektup/yanıt/cevap/randevu/haber al*acak* | *mayacak*/*meyecek* | sor*/konuş*/danış* … öneririm/öneririz/ederim/ederiz`,
+  quiet: `gör*ecek*/göster*ecek*/anlat*acak*/bul*acak*/oku*yacak*/seç*ecek*/vereceksiniz/vereceksin/yazdır*acak*/ekle*yecek*/sor*acak*/sorulacak/gelecek/konuş*acak*/değiştir*ecek* | mektup/yanıt/cevap/randevu/haber al*acak* | *mayacak*/*meyecek* | sor*/konuş*/danış* … öneririm/öneririz/ederim/ederiz | doktor*/hekim*/cerrah*/eczacı* … görün*/git*/göster* … öneririm/öneririz/ederim/ederiz/iyi`,
 };

@@ -50,7 +50,7 @@ export default {
   // Judgements: ../judgements.js
   mind: "nervös*/Angst/ängstlich/aufgeregt/unsicher*/besorgt/Sorgen/Fragen/Zweifel/Lampenfieber/Bammel",
   fair: `ob … … besser*/schlechter*/sicherer* | nicht normal/harmlos/wahrscheinlich | ob … normal/harmlos/schlimm/ernst | normal … @mind | @mind … normal/natürlich | zögern/warten/scheuen Sie nicht | nicht zögern/warten | welche/wie … Chancen/Aussichten/Wahrscheinlichkeit | besser*/besten … fragen/nachzufragen/anrufen/anzurufen/sprechen/früh/gleich | besser/schlechter als vorher/davor | besser … als ich/wir | besser als diese/unsere/jede Seite/Website
-    gute Idee/Frage/Gelegenheit/Moment | beste*/besten Ansprechpartner/Weg/Zeit/Eingang | am besten | gut zu erreichen/wissen | gut erreichbar`,
+    gute Idee/Frage/Gelegenheit/Moment | beste*/besten Ansprechpartner/Weg/Zeit/Eingang | am besten | es wäre besser | gut zu erreichen/wissen | gut erreichbar`,
   sign: "schwell*/geschwollen*/Schmerz*/weh/rot/Rötung*/gerötet*/blau*/Bluterguss/warm/Wärme/heiß/heiße/heißes/taub*/kribbel*/steif*/blut*/Wunde*/Narbe*/nässt/Flüssigkeit/Krampf/Krämpfe/Bein*/Fuß/Füße/Knöchel/Muskel*",
   alarm: "Wade*/Brust*/Atem*/Atmen/Luft/Fieber/Temperatur/Eiter*/Gerinnsel/Thrombose*/ohnmächtig/Ohnmacht/Husten/entzünd*/Infekt*/Schüttelfrost/Schwindel",
   calm: "ist/sind/klingt/scheint … normal*/üblich*/natürlich/harmlos*/unbedenklich*/häufig | nichts Schlimmes/Ernstes/Ungewöhnliches | geht/gehen … weg/vorbei/zurück | legt/legen sich | nicht/kein* … schlimm/gefährlich/ernst/bedenklich | gehört … dazu/Heilung",

@@ -18,5 +18,5 @@ export default {
   card: "odstawić … leki/lek/tabletki | proszę odstawić … leki/lek/tabletki | odstaw … leki/lek/tabletki | leki na rozrzedzenie … odstawić | proszę przestać/odstawić | przestań/odstaw brać/leki | proszę brać/wziąć … ibuprofen/paracetamol/aspiryn*/antybiotyk*/tablet* | bierz/weź … ibuprofen/paracetamol/aspiryn*/antybiotyk*/tablet*",
   no: `nic | pani/pan napisał*/powiedział*/chce | napisałaś/napisałeś/powiedziałaś/powiedziałeś/chcesz
     czy/jeśli/nie/nigdy/nikt/żadna/żaden/bez | pyta*/zapyta* … kiedy/jak`,
-  quiet: "proszę się nie martwić/bać | nie martw/bój się | niech się pani/pan nie martwi/boi | bez obaw | warto zabrać/zapisać/mieć/przygotować/sprawdzić/zanotować | polecam/zalecam/radzę/doradzam/zalecamy/radzimy/warto … pyta*/zapyta*/rozmawia*/porozmawia*",
+  quiet: "proszę się nie martwić/bać | nie martw/bój się | niech się pani/pan nie martwi/boi | bez obaw | warto zabrać/zapisać/mieć/przygotować/sprawdzić/zanotować | polecam/zalecam/radzę/doradzam/zalecamy/radzimy/warto … pyta*/zapyta*/rozmawia*/porozmawia* | polecam/zalecam/radzę/doradzam/lepiej/najlepiej/warto … iść/pójść/zgłosić/pokazać/umówić … lekarz*/chirurg*/ortoped*/pielęgniar*/farmaceut*",
 };

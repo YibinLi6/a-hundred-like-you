@@ -16,5 +16,5 @@ export default {
   tip: "faceți/fă o/asta | nu o faceți/face/fă | nu așteptați/aștepta/amânați/amâna | așteptați/așteaptă încă/până",
   card: "opriți/oprește/întrerupeți/lăsați … anticoagulant*/medicament*/tratamentul/pastile* | nu mai luați/lua | opriți/oprește/întrerupeți … tratamentul/medicamentele/pastilele | luați/ia … ibuprofen/paracetamol/aspirină/antibiotic*/pastil*/tablet*",
   no: "nimic | ați/ai spus/scris | vreți/vrei/doriți/dorești | dacă/nu/niciodată/nimeni/niciun/nicio/fără | întreb* … când/cum",
-  quiet: "nu vă/ți/te faceți/face griji/teme/temeți | fără griji | nicio grijă/problemă | recomand/sfătuiesc/recomandăm/merită … întreb*/discut*/vorbi*",
+  quiet: "nu vă/ți/te faceți/face griji/teme/temeți | fără griji | nicio grijă/problemă | recomand/sfătuiesc/recomandăm/merită … întreb*/discut*/vorbi* | recomand/sfătuiesc/recomandăm/sugerez/bine … merge*/vede*/vadă/consult*/arăta* … medic*/doctor*/chirurg*/farmacist*",
 };

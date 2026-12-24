@@ -16,5 +16,5 @@ export default {
   card: "setzen/setz … Blutverdünner/Medikamente/Tabletten … ab | hören/hör … Blutverdünner*/Medikament*/Tablette* … auf | lassen/lass … Blutverdünner/Medikamente/Tabletten … weg | Blutverdünner … absetzen/weglassen | sie/du können/kannst danach/wieder … knien/gehen/laufen/schlafen/tanzen/steigen | hören/hör sie/auf … nehmen | setzen/setz sie/die/ihre … ab | nehmen/nimm … ibuprofen/paracetamol/aspirin/antibiotik*/tablette*/schmerzmittel*",
   no: `nichts | sie/du haben/hast geschrieben/gesagt | sie/du sagten/sagtest/schrieben/schriebst/möchten/möchtest/wollen/willst
     ob/wenn/falls/nicht/nie/niemand/kein/keine/keiner | frag* … wann/wie | wie … werden/wird`,
-  quiet: "keine Sorge/Sorgen/Angst/Bange/Frage | nur keine | empfehle/empfehlen/rate/raten … fragen/sprechen/besprechen",
+  quiet: "keine Sorge/Sorgen/Angst/Bange/Frage | nur keine | empfehle/empfehlen/rate/raten … fragen/sprechen/besprechen | empfehle/empfehlen/rate/raten/besser … Arzt/Ärztin/Hausarzt/Hausärztin/Chirurg*/Apotheke … gehen/aufsuchen/aufzusuchen/zeigen/anrufen/anzurufen/besprechen",
 };

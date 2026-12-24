@@ -17,5 +17,5 @@ export default {
   card: "smetta/smetti/sospenda/sospendi/interrompa … anticoagulant*/farmac*/medicin*/pillol*/pastigli*/aspirina | può/puoi/potrebbe/potresti inginocchiarsi/inginocchiarti/camminare/ballare/dormire dopo/di/con nuovo/l/la | smetta/smetti/continui/continua di/a prendere | prenda/prendi … ibuprofene/paracetamolo/aspirina/antibiotic*/compress*/antidolorific*",
   no: `niente/nulla | lei/tu ha/hai detto/scritto | ha/hai detto/scritto | vuole/vuoi/vorrebbe
     se/non/mai/nessuno/nessuna/senza | chied* … quando/come/quanto`,
-  quiet: "non si/ti preoccupi/preoccupare | non abbia/avere paura/dubbi | nessun problema/dubbio | consiglio/raccomando/consigliamo/raccomandiamo/meglio/fondamentale … chied*/parlar*/domand*",
+  quiet: "non si/ti preoccupi/preoccupare | non abbia/avere paura/dubbi | nessun problema/dubbio | consiglio/raccomando/consigliamo/raccomandiamo/meglio/fondamentale … chied*/parlar*/domand* | consiglio/raccomando/suggerisco/consigliamo/raccomandiamo/meglio … veder*/andare/vada/mostr*/farsi/consult* … medico/medica/dottore/dottoressa/chirurgo/chirurga/infermiera/farmacista",
 };

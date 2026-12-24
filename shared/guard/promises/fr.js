@@ -17,5 +17,5 @@ export default {
   card: "arrêtez/arrête/suspendez/stoppez … anticoagulant*/médicament*/traitement/cachets/aspirine | pouvez/peux/pourriez/pourrais marcher/danser/dormir/vous/t agenouiller/après/à/nouveau | arrêtez/arrête/continuez/continue de/à prendre | prenez/prends … ibuprofène/paracétamol/aspirine/antibiotique*/comprimé*/cachet*/antidouleur*",
   no: `rien | vous/tu/elle/il avez/as/a dit/écrit | vous/tu voulez/veux
     si/ne/n/jamais/personne/pas/aucun/aucune/sans | demand* … quand/comment/combien`,
-  quiet: "ne vous/t inquiétez/inquiète pas | n ayez/aie pas/aucune peur/crainte | pas/aucun d/de inquiétude/souci/problème | rendez vous | recommande/conseille/recommandons/conseillons/mieux/préférable/essentiel … demand*/parler/parlez/discut*",
+  quiet: "ne vous/t inquiétez/inquiète pas | n ayez/aie pas/aucune peur/crainte | pas/aucun d/de inquiétude/souci/problème | rendez vous | recommande/conseille/recommandons/conseillons/mieux/préférable/essentiel … demand*/parler/parlez/discut* | recommande/conseille/suggère/recommandons/conseillons/mieux/préférable … voir/consult*/aller/montr* … médecin/docteur/chirurgien/infirmière/pharmacien/urgences",
 };

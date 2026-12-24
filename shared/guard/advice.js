@@ -60,7 +60,8 @@ function rulesOf(code) {
     order: order("order"),
     tip: order("tip"),
     read: (sentence) => (FUTURE[code] ? sentence.replace(FUTURE[code], "fut") : code === "en" ? inFull(sentence) : sentence),
-    never: whole(line("should"), line("done"), saysThat("will"), oneWord),
+    never: whole(line("done"), saysThat("will"), oneWord),
+    should: whole(line("should")),
     byThen: whole(saysThat("may"), line("mayDo")),
     card: whole(line("card")),
     no: whole(line("no")),
@@ -102,12 +103,16 @@ export function advises(text, { asked = false, language = null, visitorText = ""
   const hasSource = referencesIn(own).some(({ kind }) => kind === "card");
   return own.split(SENTENCE).filter((sentence) => !/[?？]["”’»]?\s*$/u.test(sentence)).some((sentence) => {
     const clauses = withoutTimes(sentence).split(CLAUSE);
-    return rules.some(({ read, never, byThen, order, tip, card, no, quiet }) => {
-      const words = clauses.map((clause) => plain(read(clause))).filter(Boolean).join(" / ");
-      const loud = (HAN.test(words) ? words.replace(TIME_IN_HAN, A_TIME) : words).replace(quiet, "~");
-      const says = (pattern) => [...loud.matchAll(pattern)].some(({ index }) => loud.slice(0, index).search(no) < 0);
-      if (says(never) || says(order)) return true;
-      return !hasSource && (says(card) || (says(tip) && !callsForHelp(sentence)) || (loud.includes(A_TIME) && says(byThen)));
+    const isForHelp = callsForHelp(sentence); // "Don't wait, call 999"
+    return rules.some(({ read, never, should, byThen, order, tip, card, no, quiet }) => {
+      const loudIn = (some) => {
+        const words = some.map((clause) => plain(read(clause))).filter(Boolean).join(" / ");
+        return (HAN.test(words) ? words.replace(TIME_IN_HAN, A_TIME) : words).replace(quiet, "~");
+      };
+      const loud = loudIn(clauses), others = isForHelp ? loudIn(clauses.filter((clause) => !callsForHelp(clause))) : loud;
+      const says = (pattern, words = loud) => [...words.matchAll(pattern)].some(({ index }) => words.slice(0, index).search(no) < 0);
+      if (says(never) || says(should, others) || says(order, others)) return true; // "It would be better to call 111" is none
+      return !hasSource && (says(card) || (says(tip) && !isForHelp) || (loud.includes(A_TIME) && says(byThen)));
     });
   });
 }

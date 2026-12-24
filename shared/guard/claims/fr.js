@@ -50,7 +50,7 @@ export default {
   // Judgements: ../judgements.js
   mind: "nerveu*/peur/inquiet*/anxieu*/stress*/questions/doutes/angoiss*/hésit*",
   fair: `demand*/dire/savoir/sait/sais … si … … mieux/meilleur*/pire/sûre | pas normal*/grave*/probable* | demand*/dire/savoir/sait/sais … si … normal*/grave* | normal*/naturel* de/que/d … @mind | @mind … normal*/naturel* | n hésitez/attendez/tardez … appel* | quelle/quelles/quel … chances/probabilité* | ne peux/peut/sais/sait … chances/probabilité*/probable | bonne chance
-    mieux demander/parler/appeler/vaut/si | vaut mieux | meilleure/bonne personne/façon/manière/entrée/heure | meilleur moment/jour/moyen | mieux/meilleur*/pire* qu avant | bonne/bon idée/question/occasion/moment`,
+    mieux demander/parler/appeler/vaut/si | vaut/vaudrait mieux | meilleure/bonne personne/façon/manière/entrée/heure | meilleur moment/jour/moyen | mieux/meilleur*/pire* qu avant | bonne/bon idée/question/occasion/moment`,
   sign: "gonfl*/enfl*/douleur*/mal/rouge*/rougeur*/bleu*/hématome*/chaud*/chaleur/fourmill*/engourdi*/raide*/raideur/saign*/sang/plaie/cicatrice/liquide/suint*/coule/crampe*/jambe*/pied*/cheville*/muscle*",
   alarm: "mollet*/poitrine/respir*/souffle/essouffl*/fièvre/température/pus/caillot*/évanou*/toux/touss*/infect*/frissons/vertige*",
   calm: "est/sont/semble/paraît … normal*/fréquent*/habituel*/naturel*/courant*/inoffensi*/bénin*/bénigne* | rien de grave/sérieux/méchant/anormal | va/vont passer/disparaître/partir | n/ne … grave/graves/dangereu*/inquiét* | fait partie … guérison/convalescence/cicatrisation",

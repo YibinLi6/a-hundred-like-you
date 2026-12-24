@@ -50,7 +50,7 @@ export default {
   // Judgements: ../judgements.js
   mind: "nervos*/paura/ansios*/ansia/preoccupat*/domande/dubbi/agitat*/inquiet*",
   fair: `chied*/dire/dirle/sapere/sa/so … se … … miglior*/meglio/peggio*/sicur* | non è normale/grave/probabile | chied*/dire/dirle/sapere/sa/so … se … normale/grave | normale … @mind | @mind … normale/naturale | non esit*/aspett* … chiam* | quali/quale/che/quante … possibilità/probabilità | non posso/può/so … possibilità/probabilità/probabile
-    meglio chiedere/parlare/chiamare/se/non | è meglio che | meglio/peggio di prima | persona/modo/momento/ingresso migliore | miglior/migliore modo/momento/ingresso/persona | buona/buon idea/domanda/occasione/momento`,
+    meglio chiedere/parlare/chiamare/se/non | è meglio che | sarebbe meglio | meglio/peggio di prima | persona/modo/momento/ingresso migliore | miglior/migliore modo/momento/ingresso/persona | buona/buon idea/domanda/occasione/momento`,
   sign: "gonfi*/dolor*/male/ross*/arross*/livid*/cald*/calore/formicol*/intorpid*/rigid*/sangu*/ferita/cicatrice/liquido/cramp*/gamba/gambe/piede/caviglia/muscol*",
   alarm: "polpacci*/petto/respir*/fiato/febbre/temperatura/pus/coagul*/tromb*/sven*/toss*/infez*/infett*/infiamm*/brividi/capogir*",
   calm: "è/sono/sembra … normal*/frequent*/comun*/natural*/innocu*/previst* | niente/nulla di grave/serio/strano/male | passa/passerà/sparisce/sparirà | va via | non … grave/gravi/pericolos*/preoccup* | fa parte … guarigione/recupero",
