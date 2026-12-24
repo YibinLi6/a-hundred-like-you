@@ -126,5 +126,9 @@ export function saysFirst(request, joint, ids) {
   ].filter(Boolean);
 }
 
-/** Where to read on about a second operation, when somebody asks about more than the first months. */
-export const onLater = (says, joint) => (says.some((one) => /first six months/.test(one)) ? { lead: DESKS.evidence, desk: "evidence", ref: joint === "hip" ? "E26" : "E25" } : null);
+const FIRST_WEEKS = new RegExp(`\\b(?:${SOME}|first|next) (?:\\w+ )?(?:days?|weeks?)\\b|\\b(?:first|next|an?|one|two|three|[1-3]) months?\\b`, "i");
+/** Where to read on when somebody asks about another time than ours: a second operation years later, or the first weeks. */
+export function onLater(says, joint, request) {
+  if (says.some((one) => /first six months/.test(one))) return { lead: DESKS.evidence, desk: "evidence", ref: joint === "hip" ? "E26" : "E25" };
+  return says.some((one) => /once after the operation/.test(one)) && FIRST_WEEKS.test(request) ? { lead: DESKS.recovery, desk: "recovery", ref: cardOn(request, joint) } : null;
+}

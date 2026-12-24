@@ -136,6 +136,30 @@ says("somebody who asks for somebody else", [
   ["A man cares for his wife. She can hardly kneel. How many can after a new knee?", "knee-kneel", { now: "1" }],
 ]);
 
+// The same in a few words, as on a card.
+says("who asks and who it is about, as on a card", [
+  ["How many can kneel after a new knee? Patient: father. Now: can hardly kneel. Disability: no.", "knee-kneel", { now: "1", disability: "no", sex: "man" }],
+  ["How many can kneel after a new knee? Caller: daughter. Patient: father, disabled, can't kneel at all.", "knee-kneel", { now: "0", disability: "yes", sex: "man" }],
+  ["How many can kneel after a new knee? Requested by: husband. Patient: woman, 71. Now: can hardly kneel.", "knee-kneel", { now: "1", sex: "woman" }],
+  ["How many can kneel after a new knee? Asked by a daughter. Person: a man. Disability: yes.", "knee-kneel", { disability: "yes", sex: "man" }],
+  ["How many can kneel after a new knee? Relationship: wife. Person: a man. Now: can hardly kneel.", "knee-kneel", { now: "1", sex: "man" }],
+  ["How many can kneel after a new knee? Person: the caller's wife. Disability: yes.", "knee-kneel", { disability: "yes", sex: "woman" }],
+  ["How many can kneel after a new knee? Person: a man, the user's father. Now: can hardly kneel.", "knee-kneel", { now: "1", sex: "man" }],
+  ["How many can kneel after a new knee? User's husband, disabled, can hardly kneel.", "knee-kneel", { now: "1", disability: "yes", sex: "man" }],
+  ["A new knee for the caller's father. He has a disability. How many can kneel?", "knee-kneel", { disability: "yes", sex: "man" }],
+  ["How many can kneel after a new knee? User: a woman, 74. Disability: no.", "knee-kneel", { disability: "no", sex: "woman" }],
+  ["How many can kneel after a new knee? Mrs Jones, 70, can hardly kneel.", "knee-kneel", { now: "1", sex: "woman" }],
+  // A surgeon is called Mr, too.
+  ["How many can kneel after a new knee? Mr Patel will operate. She can hardly kneel.", "knee-kneel", { now: "1", sex: "woman" }],
+]);
+
+// "Can he walk the dog?" is about him.
+says("somebody whom the person does something with", [
+  ["Can he walk the dog after a new hip? 74, no disability.", "hip-walk", { disability: "no", sex: "man" }],
+  ["Will she lift her grandson again after a new hip? She is 74 and disabled. How many can do the shopping?", "hip-shop", { disability: "yes", sex: "woman" }],
+  ["How many can walk for half an hour after a new hip? He takes his disabled daughter to school.", "hip-walk", { sex: "man" }],
+]);
+
 says("somebody who has the new joint already", [
   ["I had my new knee last month and can't kneel. How many can after half a year?", "knee-kneel", {}],
   ["My dad had his hip replaced and can't put his socks on. He has no disability. How many can do that after a new hip?", "hip-socks", { disability: "no", sex: "man" }],
