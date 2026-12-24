@@ -237,6 +237,16 @@ before any of these AIs has been asked anything:
 
 The questions, the truth, the reading and the counting stay as they are. So does what we will say for each result.
 
+**19:58, how often each one is asked.** We have rehearsed with some of the twelve other questions: 24 answers of Gemma, 8 of
+Granite and 2 of gpt-oss. The program read them all rightly, and we saw what an answer takes from our share for the day. So
+these are the numbers, before the first of the 96 questions:
+
+- **Gemma 4 26B A4B: three times.** All 96 people three times in both rounds, and the visitor's question 20 times.
+- **Granite 4.0 H Micro: five times**, like those that ran here. It can use tools, so GLM 4.7 Flash isn't needed.
+- **gpt-oss 120B: once.** One of its answers takes as much as four of Gemma's.
+- If our share isn't enough for that by 1 January, we stop after a whole round and say so. We don't look at the results to
+  decide.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
