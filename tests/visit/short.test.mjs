@@ -171,7 +171,8 @@ test("what others have to do for somebody is what they would do themselves", asy
   await holds([
     ["My son does my shopping now.", ["shop"]], ["the lad next door walks our dog these days", ["walk"]], ["They have to lift me into the car.", ["transport"]], ["My husband puts my tights on for me", [], 1],
     ["I pay someone to do the hoovering", ["work"]], ["My wife has to button my shirt for me", [], 1],
-    ["My son does my head in", [], 0], ["My daughter has to feed her own kids", [], 0], ["My wife does the night shift now", [], 0],
+    ["some lad does my gutters", ["work"]], ["the neighbour cuts my hedge", [], 1],
+    ["My son does my head in", [], 0], ["my mum cuts my hair", [], 0], ["My daughter has to feed her own kids", [], 0], ["My wife does the night shift now", [], 0],
   ]);
 });
 
@@ -208,4 +209,8 @@ test("a bath instead of a shower is a wish, and no question about our proof", as
 
 test("where it aches and nothing else is said, it is about pain", async () => {
   await holds([["it aches all day", ["pain"]], ["I want to come off the morphine", ["pain"]], ["my hip aches when I climb the stairs", ["stairs"]]]);
+});
+
+test("a job is said once, and what they want beside it as well", async () => {
+  await holds([["I paint houses", ["work"]], ["Stand for all my classes", ["work"], 1]]);
 });

@@ -55,7 +55,7 @@ const NEAREST = [
   [/\b(?:dress(?! up)|undress|zip|button|shave|toenails|laces?|socks?|stockings?|tights)\b/, { knee: ["wash", "kneel"], hip: ["socks", "wash"] }],
   [/(?<!\bby )\bmyself\b|\b(?:normal|human|burd[eo]n|independen\w*|dependent|(?:rely\w*|depend\w*|lean\w*) on|not need|freedom|useful|use|burden|my old self|old me|alive|happy|enjoy|life|own (?:home|house|flat|place))\b/, ["better", "work"]],
   [/\b(?:squat|cross legged|sit|sitting|bend|crouch|crawl|floor|ground|oven|freezer|(?:bottom|low|lower) (?:\w+ )?(?:drawers?|cupboards?|shel(?:f|ves)))\b/, { knee: ["kneel", "stand"], hip: ["stand", "socks"] }],
-  [/\b(?:lift|carry|hold|push|pull|manage|look after|mind|babysit|nurse|haul|load|drag|cook|bake|clean|mow|dig|chop|paint|build|fix|teach|milk|serve|help)\b/, ["work", "stand"]],
+  [/\b(?:lift|carry|hold|push|pull|manage|look after|mind|babysit|nurse|haul|load|drag|cook|bake|iron|peel|clean|mow|dig|chop|paint|build|fix|teach|milk|serve|help)\b/, ["work", "stand"]],
   [/\b(?:swing|leg over|jump|spin|kick|throw|football|play|match|agility|race|run|hoops|skip|hop)\b/, ["walk", "giveway"]],
   [/\b(?:boat|bike|scooter|cab|van|lorry|truck|tractor|coach|train|trip|travel|cruise|abroad|visit|see|holiday|home|cottage|village|town|city|get to|go to|get on|get into|get in|board|truck)\b/, ["transport", "walk"]],
   [/\b(?:gate|stile|wall|fence|ladder|steps?|climb|hill|mountain|roof|loft)\b/, ["stairs", "walk"]],
@@ -131,9 +131,11 @@ const I_DO = new RegExp(`^(?:(?:and|but|so) )?(?:i|we) (?:(?:still|also|often|al
 export const doingIn = (clause) => (I_DO.test(clause) ? clause.replace(I_DO, "") : null);
 
 // "My daughter does my shopping now", "they have to pull me into the taxi": what others do for them they would do themselves.
-const HELPER = `(?:(?:(?:my|our|the|a) (?:\\w+ )?(?:${FAMILY}|carers?|man|woman|girls?|boys?|nurse|missus)(?: in law)?|${FAMILY}|hubby|he|she|they|someone|somebody|everyone)(?: else)?)`;
+const HELPER = `(?:(?:(?:my|our|the|a) (?:\\w+ )?(?:${FAMILY}|carers?|man|woman|girls?|boys?|nurse|missus|bloke|fella|chap|guy|cleaner|gardener|handyman|student)(?: in law)?|some (?:\\w+ )?(?:${FAMILY}|bloke|fella|chap|guy|student)|(?:our|young) \\w+|${FAMILY}|hubby|he|she|they|someone|somebody|everyone)(?: else)?)`;
 const HELPS = new RegExp(`^(?:(?:and|but|so|now) )*${HELPER} (?:(?:now|always|usually|mostly|even) )?((?:has|have|had|needs?) to )?(\\w+) (.+)$`);
 const I_ASK = new RegExp(`^(?:(?:and|but|so|now) )*(?:i|we) (?:(?:now|always|usually|mostly|even|have to|had to|need to) )*(?:pay|ask|get|need|rely on|depend on) ${HELPER} to (\\w+ .+)$`);
+// "Some kid does my driveway": whoever has their own chores done by others would do them.
+const MY_CHORE = /^(?:all )?(?:my|our) (?:\w+ )?(?:driveway|drive|paths?|patio|lawns?|grass|garden|hedges?|gutters?|leaves|snow|floors?|windows|hoovering|vacuuming|cleaning|ironing|laundry|washing|dusting|shopping|messages|groceries|bins|toe ?nails|feet|socks|shoes|stockings|tights|laces|dishes|washing up|housework|cooking|gardening|weeding|digging|fencing|milking|chores)\b/;
 const FOR_ME = / (?:for (?:me|us)|instead of me)(?: (?:now|these days|nowadays))?$/, NOWADAYS = / (?:now|these days|nowadays|at the moment)$/;
 const LIFTS_ME = /^(?:pull|push|lift|haul|hoist|carry|drive|wash|dress|undress|shower|bath|roll|wheel|heave|drag) (?:me|us)\b(?! (?:mad|crazy|nuts|insane|bonkers|round the bend|up the wall|away|to (?:the )?(?:drink|despair|distraction|tears)))/;
 const MINE = /\b(?:me|my|our)\b/, OURS = /\b(?:me|my|our|the|it|all)\b/, NOT_FOR_ME = /\b(?:operation|op|surgery|knees?|hips?|shifts?|school|homework|computer|laptop|phone|internet|emails?|page|form|typing|writing|message|his own|her own|their own|mad|laugh|awake|company)\b/;
@@ -148,7 +150,7 @@ export function doneForThem(clause) {
   const doing = `${plainOf(verb)} ${rest}`, bare = doing.replace(FOR_ME, "").replace(NOWADAYS, "");
   if (!DOING_ALONE.test(doing) || /^(?:be|have|get|go|live|stay|come|feel|keep|see|make|take|sleep|work|enjoy) /.test(doing) || NOT_FOR_ME.test(doing)) return null;
   if (LIFTS_ME.test(doing)) return bare.replace(/^(?:pull|push|lift|haul|hoist|heave|drag|roll|carry|wheel) (?:me|us)$/, "get about").replace(/^(?:pull|push|lift|haul|hoist|heave|drag|roll|carry|wheel) (?:me|us)\b/, "get").replace(/^drive (?:me|us)\b/, "drive").replace(/ (?:me|us)\b/, " myself");
-  return !/\bme\b/.test(bare) && (FOR_ME.test(doing) || (must && MINE.test(rest)) || (NOWADAYS.test(doing) && OURS.test(rest))) ? bare : null;
+  return !/\bme\b/.test(bare) && (FOR_ME.test(doing) || (must && MINE.test(rest)) || MY_CHORE.test(rest) || (NOWADAYS.test(doing) && OURS.test(rest))) ? bare : null;
 }
 
 // "I don't want to give up my allotment", "I'm not ready to stop driving", "I'm scared I'll lose my independence".

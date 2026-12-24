@@ -102,7 +102,7 @@ const COMPANY_HERE = {
   fall: { not: /\bfall (?:in love|pregnant|asleep|apart)\b|\bfall (?:out(?! of)|in(?! (?:the|a|love))|behind)\b|\b(?:after|since|the|this|last|next) (?:the |a |his |her |my |that )?fall\b/ },
   shops: { not: /\bonline\b/ },
   miles: { not: /\b(?:driv\w*|drove|commut\w*|liv\w*|by (?:car|bus|train)) (?:\w+ ){0,4}miles\b|\bmiles (?:away|from)\b/ },
-  shop: { not: /\bonline\b|\ball day\b|\bon (?:my|his|her|our) feet\b|\bbehind the (?:counter|till)\b|\bcustomers?\b|\b(?:charity|hospice|op|thrift|gift|betting|chip|coffee|barbers?|corner|at the|at a) (?:\w+ )?shop\b|(?:work\w*|volunteer\w*|help out|stand\w*|sit\w*|serv\w*|own|run|keep|open|have) (?:\w+ ){0,2}(?:in|at|a|the|my) (?:\w+ )?shop|shop (?:assistant|floor|keeper|window)|(?:ride|riding|cycl\w*|bike|drive|driving|scooter|bus|taxi) (?:\w+ ){0,3}to the shop/ },
+  shop: { not: /\bonline\b|\ball day\b|\bon (?:my|his|her|our) feet\b|\bbehind the (?:counter|till)\b|\bcustomers?\b|\b(?:charity|hospice|op|thrift|gift|betting|bridal|repair|body|barbers?|coffee|chip|corner|at the|at a) (?:\w+ )?shop\b|\b(?:ive|weve) got (?:a|the|my|our) (?:\w+ )?shop\b|(?:work\w*|volunteer\w*|help out|stand\w*|sit\w*|serv\w*|own|run|keep|open|have) (?:\w+ ){0,2}(?:in|at|a|the|my) (?:\w+ )?shop|shop (?:assistant|floor|keeper|window)|(?:ride|riding|cycl\w*|bike|drive|driving|scooter|bus|taxi) (?:\w+ ){0,3}to the shop/ },
   groceries: { not: /(?:bring|brings|get|gets|fetch|deliver\w*|carry) (?:him|her|them|me) (?:\w+ )?groceries/ },
   work: { not: /\b(?:tablets?|pills?|painkillers?|injections?|jabs?|physio\w*|exercises?|creams?|gel|treatments?|steroids?|medicines?|medication|brace|lift|phone|page|site|website|nothing|none(?: of (?:it|them|that|this|these|those))?|anything|something|that|this|it) (?:(?:do|does|did|dont|doesnt|didnt|will|wont|would|to|never|not|no longer|really|ever|just|only|has|have|hasnt|havent) ){0,3}work(?:s|ed|ing)?\b|\b(?:ladies|lads|girls|guys|boys|people|mates?|friends?|somebody|someone|everyone|woman|man|bloke|colleagues?) (?:\w+ )?(?:at|from) work\b|\bwork ?bench\b|\bwork (?:(?:in|on|at|with) )?(?:(?:the|my|our|his|her|their|a) )?(?:\w+ )?(?:gardens?|allotment|greenhouse|polytunnel|orchard|flower ?beds?|borders|(?:veg|vegetable|rose|raised) (?:patch|plot|beds?)|roses|vegetables|lawn)\b(?! cent)|\bwork (?:(?:it |this |that )?out|nights)\b|\bsocial work|\b(?:out of|before|after|at) work\b(?= (?:when|at|on)\b|$)(?<!\b(?:back|be) at work)|\b(?:daughter|son|she|he|they) works?$|\bwork (?:the|a|an) (?!land|farm|fields?|allotment|garden|soil|night|full|whole|day|week|shift|till|bar|door|stall|market)\w+|(?:knees|hips|legs?) (?:\w+ )?work\b/ },
   "my work": { not: /my work ?bench/ },
@@ -312,8 +312,9 @@ export default class Openly {
     if (job && this.#lists.has(work) && !goals.has(work)) goals.set(work, job);
     if (bad && !goals.size && !unasked.length) goals.set(bad.question, bad);
     if (atLeast && !goals.size && !unasked.length) unasked.push(atLeast); // the first of them: what follows is mostly a comment
+    const wishes = unasked.filter(({ quote, closest }) => quote !== job?.quote || !closest.includes(work)); // "I paint houses" is said once
     const all = [...goals.values()], own = (one) => !fromElsewhere.has(one);
-    return [...all, ...unasked].some(own) ? { goals: all.filter(own), unasked: unasked.filter(own) } : { goals: all, unasked };
+    return [...all, ...wishes].some(own) ? { goals: all.filter(own), unasked: wishes.filter(own) } : { goals: all, unasked: wishes };
   }
 
   /**
