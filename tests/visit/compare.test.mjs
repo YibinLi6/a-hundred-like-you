@@ -184,17 +184,19 @@ test("whatever is compared, for every question: up to three sentences, and every
       if (seed > 1) tapAll(visit, dice(seed * id.length));
       await actions.show_answer({ question: id, ...(seed === 1 && { group: "everyone" }) });
       for (const by of Object.keys(OTHER_PEOPLE)) {
-        const result = await actions.compare({ by, question: id }), where = `${id}, ${by}: ${result.report}`;
-        // In a country with so few people no group at all may have a figure.
-        if (seed === 3 && !result.shown) { assert.deepEqual(referencesIn(result.report), [], where); continue; }
-        assert.equal(result.shown, true, where);
+        const result = await actions.compare({ by, question: id }), where = `${id}, ${by}: ${result.report}`, fact = OTHER_PEOPLE[by];
+        if (!result.shown) { // some invented tables are so small that no group of a fact has 100 people
+          const names = Object.values(GROUPS[fact]);
+          assert.ok(names.length > 1 && names.every((name) => !(`everyone:${id}:${name}` in visit.numbers())), where);
+          continue;
+        }
         const forPage = visit.comparison.withTheTaps(result.report);
         for (const text of [result.report, forPage]) {
           assert.ok(sentencesOf(text).length <= 3, where);
           assert.doesNotMatch(text, /undefined|null|NaN|false|  | [.,]/, where);
         }
         assert.doesNotMatch(filledIn(visit, forPage), /NOTHING FOR/, where);
-        const { question, by: open } = visit.comparison.open, fact = OTHER_PEOPLE[by];
+        const { question, by: open } = visit.comparison.open;
         assert.deepEqual([question, open], [id, FACTS_OF(id).includes(fact) ? fact : "why"], where);
       }
     }
