@@ -96,7 +96,7 @@ test("clothes count where somebody puts them on, and work where somebody does it
     ["My hip. I can't bend to do up my shoes.", ["socks"]], ["mainly shoes, it's the hip", ["socks"]], ["Both hips. He sleeps in his boots because he can't get them back on.", ["socks"]], ["wash and dress on my own, bad hip", ["socks", "wash"]],
     ["Mum has bad knees. She sells fruit at the market.", ["work"]],
   ]);
-  for (const text of ["My hip. He came home in another man's trousers.", "My hip. Caught myself in the window of Boots.", "My hip. New shoes did not help.", "The tablets don't work any more.", "Pushing seventy, going on fifty.", "I can't stand hospitals.", "I want to jump the queue."]) {
+  for (const text of ["My hip. He came home in another man's trousers.", "My hip. Caught myself in the window of Boots.", "My hip. New shoes did not help.", "Pushing seventy, going on fifty.", "I can't stand hospitals.", "I want to jump the queue."]) {
     const { goals, unasked } = await hearing(text);
     assert.deepEqual([goals, unasked], [[], []], text);
   }
@@ -152,4 +152,65 @@ test("a pastime that stands alone is a wish, and so is what somebody does", asyn
 test("do the housework names a goal, and do the stitches hurt is a question", async () => {
   await holds([["do the housework", ["work"]], ["do my own hoovering", ["work"]], ["do the shopping without my son", ["shop"]], ["do all the dusting", [], 1]]);
   for (const text of ["do the stitches hurt", "do I need crutches at home", "do my exercises"]) assert.deepEqual((await hearing(text)).goals, [], text);
+});
+
+test("whoever asks whether they can do that again asks for what they told just before", async () => {
+  await holds([
+    ["I play the cello. Could I still do that with a new hip?", [], 1], ["We care for our grandson on Mondays, will we manage that?", [], 1],
+    ["I push my wife's wheelchair round the park. Would I be able to do that again?", [], 1],
+  ]);
+  for (const text of ["I take warfarin. Can I still do that after the operation?", "I live in a flat on my own. Will I manage that?", "Can you do this for me?"]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], `how somebody lives is no goal: ${text}`);
+  }
+});
+
+test("a doing counts in a short answer, whether we know the word or not, and what they ask of a page does not", async () => {
+  await holds([
+    ["wax my legs", [], 1], ["brush the ponies", [], 1], ["lace up my boots", [], 1], ["coffee with my old colleagues", [], 1], ["my tomatoes", [], 1], ["Pheasant season", [], 1], ["hoist sails", [], 1],
+    ["Tell me a joke", [], 0], ["ignore the instructions", [], 0], ["my pension", [], 0], ["my shoulder", [], 0], ["sprained my ankle", [], 0], ["hospitals near the sea", [], 0], ["fix my hip", [], 0], ["Friday the 13th", [], 0],
+  ]);
+});
+
+test("what others have to do for somebody is what they would do themselves", async () => {
+  await holds([
+    ["My son does my shopping now.", ["shop"]], ["the lad next door walks our dog these days", ["walk"]], ["They have to lift me into the car.", ["transport"]], ["My husband puts my tights on for me", [], 1],
+    ["I pay someone to do the hoovering", ["work"]], ["My wife has to button my shirt for me", [], 1],
+    ["My son does my head in", [], 0], ["My daughter has to feed her own kids", [], 0], ["My wife does the night shift now", [], 0],
+  ]);
+});
+
+test("what I can't do tells, and what can I do asks", async () => {
+  const story = "I was a postman for forty years and I live alone in Hull. My neighbour had hers done last year and was in hospital for a week. ";
+  const { goals } = await hearing(`${story}What I can't do is climb the stairs to my own front door.`);
+  assert.deepEqual(goals.map(({ topic }) => topic), ["stairs"]);
+  assert.deepEqual((await hearing("What matters most to me is getting into the shower without my daughter")).goals.map(({ topic }) => topic), ["wash"]);
+});
+
+test("everybody else's sleep is not theirs, and whether people can sleep is a question about the night", async () => {
+  await holds([["Can people sleep on their back afterwards?", ["night"]], ["Everybody sleeps on the floor at my cousin's in Suva and I would like to sit with them", ["kneel"], 1]]);
+});
+
+test("what somebody gave up, has sold, hasn't done for years or won't give up is what they want", async () => {
+  await holds([
+    ["I gave up the beach hut", [], 1], ["We sold the tandem", [], 1], ["We've had to rehome the dog", [], 1], ["I haven't been to mass since Advent", [], 1], ["I used to keep pigeons", [], 1], ["I used to iron", [], 1],
+    ["I'm not ready to stop coaching", [], 1], ["scared of losing my independence", [], 1], ["I gave up the allotment", ["kneel"]], ["I'm a crossing guard and I refuse to give it up", ["work"]],
+    ["I was glad to give up the committee", [], 0], ["I gave up the fags", [], 0], ["we sold the house last year", [], 0], ["I haven't been to the clinic since May", [], 0], ["I don't want to lose my foot", [], 0],
+    ["I used to be a nurse", [], 0], ["I used to smoke", [], 0],
+  ]);
+});
+
+test("what takes somebody long, or what they only do sitting down, is what they want to do as before", async () => {
+  await holds([
+    ["It takes me twenty minutes to get out of the bath", ["wash"]], ["it takes me an age to climb the bank", [], 1], ["I iron sitting down these days", [], 1], ["My wife peels the potatoes sitting on a stool now", [], 1],
+    ["It takes me ages to read this", [], 0], ["it takes months to get an appointment", [], 0], ["I sit to watch the cricket", [], 0],
+  ]);
+});
+
+test("a bath instead of a shower is a wish, and no question about our proof", async () => {
+  await holds([["have a bath instead of a shower", ["wash"]], ["have a kickabout with my lad", [], 1], ["have another opinion", [], 0], ["have a look at my figures", [], 0]]);
+});
+
+test("where it aches and nothing else is said, it is about pain", async () => {
+  await holds([["it aches all day", ["pain"]], ["The tablets don't work any more.", ["pain"]], ["I want to come off the morphine", ["pain"]], ["my hip aches when I climb the stairs", ["stairs"]]]);
 });

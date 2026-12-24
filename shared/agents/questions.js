@@ -16,8 +16,9 @@ const WANTS_A_VERDICT = /(?<!^\s*)(?<!\b(?:i|i['’]?m|it['’]?s|that['’]?s|a
 const FORGOT = /^\s*(?:i |i['’]ve |ive )?(?:forgot|forgotten|missed) (?:my|a|an|the|to take)\b/i;
 // "Physio or exercises at home, which is better" and "I always forget which foot goes first"
 const CHOOSES = /, which (?:(?:is|are) (?:better|best|safer|right|worse)|one|of|leg|foot|side|way)\b|\b(?:muddled|confused|mixed up|forget|forgotten|forgot|remember|unsure|not sure|no idea|don['’]?t know|wonder|wondering)(?: about)? (?:when|how|who|which|where|why|what(?! (?:to do|else)\b)|if|whether) \w/i;
-// "Still struggling, can I get more physio" and "I don't know when I may drive"
-const INSIDE = /\b(?:can|could|should|do|does|will|would|is|are|what|(?:know|wonder|wondering|tell|say|ask|sure|idea|about|out|and|or) when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\b/;
+// "Still struggling, can I get more physio" and "I don't know when I may drive". But "my wife does the shopping" tells.
+const WHO_DOES = "i|we|you|they|he|she|it|that|who|people|to|cant|never|still|always|wife|husband|partner|mum|mom|dad|mother|father|daughter|son|sister|brother|friend|neighbou?r|carer|cleaner";
+const INSIDE = new RegExp(`\\b(?:can|could|should|(?<!\\b(?:${WHO_DOES}) )(?:do|does)|will|would|is|are|what|(?:know|wonder|wondering|tell|say|ask|sure|idea|about|out|and|or) when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\\b`);
 
 // inside counts anywhere in a sentence, and first only where one of its clauses begins. With a full stop behind it, one that
 // begins with a duty tells: "Tengo que conducir todos los días."
