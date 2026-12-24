@@ -122,7 +122,7 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     const urls = sent(page);
     await ask(page, "Where can I park?");
     await hear(page, "This desk is not the hospital. It only knows how it went for people who had a first new hip or knee there. Others know more:");
-    assert.deepEqual(await ways(page), ["Getting ready and the first weeks", "What helps", "Ask on A Hundred Like You instead: an AI is on there"]);
+    assert.deepEqual(await ways(page), ["The first weeks at home", "What helps", "On A Hundred Like You"]);
     await press(page, "What helps");
     assert.ok((await consent(page)).includes("What helps with daily life after a new hip or knee?"), "of words that are not for that desk, none goes there");
     assert.deepEqual(urls, []);

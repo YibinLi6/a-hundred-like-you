@@ -83,8 +83,8 @@ function sayCards(cards, { fits, words, typed }) {
  * :param description: what the search is for
  * :param about: what goes into the field "about"
  * :param facts(card): what the agent should know about a card besides its title
- * :param found(cards, fits): called with what was found, for the desk's own page. fits is false
- *     when no card is about it and these only come closest
+ * :param found(cards, fits, { words, request }): called with what was found for a request, and with a
+ *     Words that has learnt it. fits is false when no card is about it and these only come closest
  * :param typed(): what the visitor typed, on the desk's own page. Code finds more with it than with
  *     the two words an agent makes of it. A request from another page has it in the field "about"
  * :param share: true for the bridge, where any site may use it
@@ -113,7 +113,7 @@ export function searchAction({ name, description, about: field, facts, found = (
       const fitting = findCards(cards, words, wanted);
       const fits = fitting.length > 0;
       const picked = fits ? fitting : closestCards(cards, words, wanted);
-      found(picked, fits);
+      found(picked, fits, { words, request });
       const report = (text) => (share ? { report: text } : {});
       const link = ({ ref }) => (share ? { link: new URL(`../#${ref}`, import.meta.url).href } : {});
       if (!picked.length) return { ...report(NO_CARD), cards: [], next: `${NO_CARD} Say so.` };
