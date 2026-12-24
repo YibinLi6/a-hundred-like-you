@@ -4,7 +4,7 @@
 // "ninety-five out of a hundred" becomes "95 out of 100". With all the words for numbers in each
 // pattern, the browser would need two seconds for the first sentence.
 
-import { ALSO_ARTICLES, NUMBER_WORDS, OF_PERCENT, TURKISH_TEN } from "./number-words.js";
+import { ALSO_ARTICLES, NUMBER_WORDS, OF_PERCENT, TURKISH_PARTS, TURKISH_TEN } from "./number-words.js";
 
 /** The source of a pattern for any of these. Longest first, so that "out of every" wins over "out of". */
 export const oneOf = (list) => `(?:${[...list].sort((a, b) => b.length - a.length).map((word) => word.replace(/ /g, "\\s+")).join("|")})`;
@@ -32,6 +32,10 @@ const isDigit = (char) => /\p{Nd}/u.test(char);
 const lower = (text) => text.toLowerCase().replace(/i\u0307/g, "i"); // of the Turkish "İ"
 // "⁹⁵" and "⑨⑤" are digits as well. Each stays one character, so that all places stay the same.
 const SMALL_DIGITS = /[²³¹⁰⁴-⁹₀-₉①-⑨]/g;
+
+// "Vent'anni", "trent'anni": before a vowel, Italian leaves out the last letter.
+const IS_CUT = /^['’]anni(?!\p{L})/iu;
+const uncut = (word) => ["i", "a", "o"].map((end) => NUMBER_WORDS.get(word + end)).find((value) => value > 1);
 
 // Whether a word for a number goes on with the number before it: "two hundred", "hundred twenty",
 // "ninety five", and as French has it "soixante-dix" (60 and 10), "dix-huit" and "quatre-vingts".
@@ -76,7 +80,8 @@ export function inDigits(written) {
   const text = written.replace(SMALL_DIGITS, (digit) => digit.normalize("NFKC"));
   const words = [...text.matchAll(TOKEN)].map(({ 0: token, index }) => {
     const word = lower(token);
-    let value = isDigit(token) ? valueOfDigits(token) ?? undefined : NUMBER_WORDS.get(word);
+    let value = isDigit(token) ? valueOfDigits(token) ?? undefined : NUMBER_WORDS.get(word) ?? TURKISH_PARTS.get(word);
+    if (value === undefined && IS_CUT.test(text.slice(index + token.length))) value = uncut(word);
     if (word === "on") {
       TURKISH_TEN.lastIndex = index;
       if (!TURKISH_TEN.test(text)) value = undefined;

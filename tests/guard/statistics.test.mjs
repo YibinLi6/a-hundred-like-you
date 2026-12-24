@@ -72,6 +72,8 @@ const IN_WORDS = [
   "Almost everyone can walk again.", "Hardly anyone regrets it.", "Every third patient has pain.", "La mayoría de las personas camina mejor.", "La plupart des patients dorment mieux.", "Die meisten Menschen schlafen besser.", "La maggior parte delle persone cammina meglio.",
   "A maioria das pessoas anda melhor.", "Większość pacjentów śpi lepiej.", "Majoritatea pacienților dorm mai bine.", "大多数人睡得更好。", "You are twice as likely to kneel.", "It is 3 times more likely.", "The odds are 4 to 1.", "It is fifty-fifty.", "Hundreds of people can kneel.", "Miles de personas lo hicieron.",
   "10 में से 2 लोग", "2 из 10 человек", "2 van de 10 mensen",
+  "八十七%的人。", "三十到四十%的人。", "其中近九成满意。", "超过八成的人满意。", "半数的人可以跪下。", "每十个人就有一个会疼。", "Etwa jeder Dritte bereut es.", "Jeder Zehnte hat Schmerzen.", "Pochi se ne pentono.",
+  "On kişiden dokuzu memnun.", "On hastadan sekizinin ağrısı yok.", "Yüzde doksanı memnun.", "Yüzde seksen yedisi memnun.", "Üçte birinin ağrısı var.", "Çok az kişi pişman.",
 ];
 
 test("a statistic in words is struck as well", () => {
@@ -84,6 +86,7 @@ const EVERYDAY = [
   "Walk for half an hour, {k} times a day.", "A quarter of an hour is enough.", "{k} of your {m} cards are about kneeling.", "The bus leaves at {d}:30.", "Bring a chair {y} cm high.", "In 2024 people were asked.", "The figures are from 2023/24.", "A hundred people like you.", "Is it knee or hip? One of the two.", "Most of your goals are on the page.",
   "Of 100 people like you, some could.", "They were asked about six months after a new knee.", "Tiene {k} preguntas.", "El {d} de marzo.", "Vous avez {k} questions.", "Le {d} mars.", "Sie haben {k} Fragen.", "Am {d}. März.", "Ha {k} domande.", "Il {d} marzo.", "Tem {k} perguntas.", "Em {d} de março.",
   "Ma Pani {k} pytania.", "{d} marca.", "Aveți {k} întrebări.", "Pe {d} martie.", "{k} sorunuz var.", "{d} Mart.", "您有{k}个问题。", "3月{d}日。",
+  "W 2024 roku pytano ludzi.", "Die Fahrt dauert anderthalb Stunden.", "Son las dos y media.", "Un paio di domande per Lei.", "Hedeflerinizin ikisi sayfada.", "Üçü de sayfada.", "İki buçuk saat sürer.", "完成了。", "把两个目标合成一个。",
 ];
 const fillEveryday = (template, draw) => {
   const k = draw(1, 9);
@@ -117,6 +120,19 @@ test("an age or a time stands only if somebody told the page", () => {
       for (const source of [{ visitorText: `Hello. ${sentence}` }, { told: sentence }, { names: [sentence] }]) assert.deepEqual(guard(sentence, source), [{ type: "text", text: sentence }], sentence);
     }
   }
+});
+
+const LONG_TIMES = [
+  "It lasts two and a half years.", "Three decades later.", "Tarda un año y medio.", "Dura dos décadas.", "Dentro de un par de meses.", "Trois ans et demi plus tard.", "Dans une dizaine de jours.", "Nach anderthalb Jahren.", "Nach zweieinhalb Jahren.", "Es hält zwei Jahrzehnte.",
+  "Dura vent'anni.", "Dopo quarant’anni.", "Tra un paio di settimane.", "Um ano e meio depois.", "Po półtora roku.", "Po dwóch i pół roku.", "Durează două decenii.", "Bir buçuk yıl sonra.", "一个半月后。", "两个半月后。", "两年半以后。",
+];
+
+test("a time with a half, in decades or with a cut-off word is a time, too", () => {
+  for (const sentence of LONG_TIMES) {
+    assert.ok(guard(sentence).some(({ type, why }) => type === "struck" && why === "a time without a source"), sentence);
+    assert.deepEqual(guard(sentence, { told: sentence }), [{ type: "text", text: sentence }], sentence);
+  }
+  assert.equal(guard("It takes a year and a half.", { visitorText: "I have a year." }).some(({ type }) => type === "struck"), true, "a year is no year and a half");
 });
 
 test("numbers are read in digits and in words", () => {

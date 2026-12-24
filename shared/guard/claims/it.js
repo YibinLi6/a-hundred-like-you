@@ -17,7 +17,7 @@ export default {
   again: "inginocchi* | cammina* | dorme/dormono/dormire/dormiva/dormivano | sale/salgono/salire/saliva/salivano/scende/scendono/scendere | balla* | guida* | guari*/recuper*",
   felt: "è/sono/era/erano/sta/stanno/stava/stavano content*/soddisfatt*/felic*/meglio/bene/morto/morta/morti/morte | sente/sentono meglio/bene | migliora*/rifarebbe*/pente/pentono/muore/muoiono",
   fare: "ha/hanno/aveva/avevano meno/più/dolore/dolori/problemi/ancora | dice/dicono/diceva/dicevano/fa/fanno | ha/hanno detto | consiglia* | @felt",
-  small: "ci/non/si/lo/ce/la/le/a/ad/ha/hanno/è/sono/anche/poi/mai/ancora/dopo/di/nuovo/bene/più",
+  small: "ci/non/si/se/ne/lo/ce/la/le/a/ad/ha/hanno/è/sono/anche/poi/mai/ancora/dopo/di/nuovo/bene/più",
   risk: `stia/dorma/stai/dormi tranquilla/tranquillo/serena/sereno/pure | rarissim* | niente/nulla da temere | nessun/senza/poco/basso/alto/minimo/piccolo rischio/rischi/pericolo | rischio/rischi/pericolo è/sono basso/bassi/alto/alti/minimo/minimi/piccolo/nullo | rischio/rischi/pericolo è/sono molto/abbastanza basso/bassi/alto/alti
     è/sono sicura/sicuro/sicure/sicuri/pericolos*/innocu*/rara/raro/rare/rari/rischios* | è/sono molto/abbastanza/del/completamente sicura/sicuro/sicure/sicuri/pericolos*/rara/raro/rare/rari`,
   usually: "solitamente/generalmente/normalmente/frequentemente/spesso/raramente | di solito/norma/regola | in genere",

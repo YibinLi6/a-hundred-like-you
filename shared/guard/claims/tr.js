@@ -1,8 +1,8 @@
 // How Turkish says how many could do something. ../claims.js explains the lines.
 
 export default {
-  share: `yok denecek kadar az | neredeyse kimse | istisna/istisnadır | neredeyse/hemen her zaman/seferinde | neredeyse/hemen hiçbir zaman | çoğu/çoğunluğu/çoğunluk/yarısı | büyük çoğunluğu/çoğunluk/kısmı | yarısından/yarıdan fazlası/azı/çoğu | üçte/dörtte/beşte/onda biri/bir/ikisi/iki/üçü/üç/dördü/yedisi/sekizi/dokuzu
-    neredeyse/hemen hepsi/tamamı/tümü/hiçbiri/herkes | neredeyse/hemen hiç kimse | hemen hemen hepsi/tamamı/hiçbiri/herkes | çok/pek azı
+  share: `yok denecek kadar az | neredeyse kimse | istisna/istisnadır | neredeyse/hemen her zaman/seferinde | neredeyse/hemen hiçbir zaman | çoğu/çoğunluğu/çoğunluk/yarısı | büyük çoğunluğu/çoğunluk/kısmı | yarısından/yarıdan fazlası/azı/çoğu | üçte/dörtte/beşte/onda biri/birinin/bir/ikisi/ikisinin/iki/üçü/üçünün/üç/dördü/yedisi/sekizi/dokuzu
+    neredeyse/hemen hepsi/tamamı/tümü/hiçbiri/herkes | neredeyse/hemen hiç kimse | hemen hemen hepsi/tamamı/hiçbiri/herkes | çok/pek azı | çok/pek az kişi/hasta/insan/kadın
     neredeyse/yaklaşık her/herkes | birkaç kişi/hasta/insan/kadın/birey | az sayıda kişi/hasta/insan/kadın/birey | azınlık/azınlığı`,
   thing: "gün*/gece*/sabah*/akşam*/hafta*/ay/zaman*/kez/kere/saat*/dakika* | sayfa*/hedef*/kart*/soru*/cevap*/kelime*/cümle*/nokta*/adım*/basamak* | eklem*/dizin/dizinin/kalçanın/kemik*/bacak*/ağırlık* | araştırma*/hastane*",
   all: "herkes/hepsi/hiçbiri/tümü/tamamı/kimse | hiç kimse",
