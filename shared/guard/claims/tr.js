@@ -24,7 +24,7 @@ export default {
   story: "eniştem/yengem/komşum/kaynanam | annem/babam/eşim/kocam/karım/kardeşim/ablam/ağabeyim/abim/anneannem/babaannem/dedem/teyzem/halam/amcam/dayım/kayınvalidem/kızım/oğlum/kuzenim | bir kadın/adam/hanım/bey/teyze/amca/hasta … şimdi/dans/koşuyor/yürüyor/artık | bir hasta/kadın/adam/kişi/hastamız/komşu … söyledi/dedi/anlattı | bir doktor/cerrah/hemşire/uzman olarak | doktorum/cerrahım/hemşireyim/komşum/arkadaşım/hastam/hastalarım",
   expert: "araştırma/araştırmalar/araştırmaya/araştırmacılar/çalışmalar/çalışmaya/uzmanlar/bilim/doktorlar/cerrahlar/nhs",
   source: "hemfikir/hemfikirdir/hemfikirler | @expert … katılıyor/birleşiyor | @expert … göster*/kanıtl*/söylüyor*/öneri*/doğrulu* | kanıtlanmıştır/kanıtlandı | @expert göre",
-  quiet: "günlerin/gecelerin/sayfanın/günün/gecenin/haftanın/eklemin/kemiğin/hedeflerinizin/kartların/soruların yarısı/çoğu/tamamı | çok azı … yanıtladı/cevapladı",
+  quiet: "günlerin/gecelerin/sayfanın/günün/gecenin/haftanın/eklemin/kemiğin/hedeflerinizin/kartların/soruların yarısı/çoğu/tamamı | çok azı … yanıtladı/cevapladı | başlayan çok/pek az kişi",
   // Judgements: ../judgements.js
   mind: "gergin*/kork*/endişe*/kaygı*/heyecan*/soru/sorular*/şüphe*/tedirgin*/stres*",
   fair: `normal değil* | normal … olup/olmadığını/mi | @mind … normal* | normal* … @mind | beklemeyin/çekinmeyin … arayın | şans*/olasılı*/ihtimal* … söyleyemem/bilemem/diyemem/söyleyemez/kaç | sormak/öğrenmek/aramak … daha iyi* | öncekinden/öncesinden/öncesine … daha iyi/kötü | en iyi … kişi/zaman/yol | iyi bir fikir/soru/fırsat/zaman | en iyi … tanır*/bilir* | iyi şanslar`,

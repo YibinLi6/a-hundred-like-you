@@ -85,7 +85,7 @@ const EVERYDAY = [
   "In 24 hours you may see.", "Call 999 now, or 111 if you are not sure.", "Your operation is on {d} March 2027.", "You have {k} goals on the page.", "Step {k} of {m}.", "Question {k} of {m}.", "Take {k} in 24 hours.", "Samaritans are on 116 123.",
   "Walk for half an hour, {k} times a day.", "A quarter of an hour is enough.", "{k} of your {m} cards are about kneeling.", "The bus leaves at {d}:30.", "Bring a chair {y} cm high.", "In 2024 people were asked.", "The figures are from 2023/24.", "A hundred people like you.", "Is it knee or hip? One of the two.", "Most of your goals are on the page.",
   "Of 100 people like you, some could.", "They were asked about six months after a new knee.", "Tiene {k} preguntas.", "El {d} de marzo.", "Vous avez {k} questions.", "Le {d} mars.", "Sie haben {k} Fragen.", "Am {d}. März.", "Ha {k} domande.", "Il {d} marzo.", "Tem {k} perguntas.", "Em {d} de março.",
-  "Ma Pani {k} pytania.", "{d} marca.", "Aveți {k} întrebări.", "Pe {d} martie.", "{k} sorunuz var.", "{d} Mart.", "您有{k}个问题。", "3月{d}日。",
+  "Ma Pani {k} pytania.", "{d} marca.", "Aveți {k} întrebări.", "Pe {d} martie.", "{k} sorunuz var.", "Sizin gibi başlayan çok az kişi var.", "{d} Mart.", "您有{k}个问题。", "3月{d}日。",
   "W 2024 roku pytano ludzi.", "Die Fahrt dauert anderthalb Stunden.", "Son las dos y media.", "Un paio di domande per Lei.", "Hedeflerinizin ikisi sayfada.", "Üçü de sayfada.", "İki buçuk saat sürer.", "完成了。", "把两个目标合成一个。",
 ];
 const fillEveryday = (template, draw) => {
