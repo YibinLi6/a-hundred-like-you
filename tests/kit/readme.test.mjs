@@ -147,6 +147,19 @@ test("its table about noise holds what facts.json says, and so do the words belo
   }
 });
 
+test("what it says about own figures with noise is what facts.json says", () => {
+  const rows = [...README.matchAll(/^\| (\d+) \| (\d+) of 100 times \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \| (\d+) \|$/gm)];
+  assert.deepEqual(rows.map(([, amount]) => amount), ["5", "7", "10", "20"]);
+  for (const [, amount, ...said] of rows) {
+    assert.deepEqual(said.map(Number), ["guess", "epsilon", "off-100-to-299", "off-300-to-999", "desks"].map((id) => facts[`noise-${amount}-own-${id}`].value), amount);
+  }
+  assert.match(README, /noise of 7 with such figures protects like noise\s+of 5 without/);
+  assert.equal(facts["noise-7-own-guess"].value, facts["noise-5-guess"].value);
+  assert.deepEqual(README.match(/be right (\d+) of 100 times with own figures, and (\d+)\s+without/).slice(1).map(Number), [facts["noise-5-own-guess-two-alike"].value, facts["noise-5-guess-two-alike"].value]);
+  const [, exact, blurred, simply] = README.match(/to within ([\d.]+ of 100) without noise, in\s+the middle case\. With noise of 5 it was ([\d.]+ of 100), and [^.]+ nearer, to within ([\d.]+ of 100)\./);
+  assert.deepEqual([exact, blurred, simply], ["0-silent-off", "5-silent-off", "5-silent-off-like-region"].map((id) => facts[`noise-${id}`].text));
+});
+
 test("its links and its limits are right", () => {
   const anchors = new Set([...README.matchAll(/^#+ (.*)$/gm)].map(([, heading]) => heading.toLowerCase().replace(/[^\w\s-]/g, "").replaceAll(" ", "-")));
   for (const [, target] of README.matchAll(/\]\(([^)]+)\)/g)) {

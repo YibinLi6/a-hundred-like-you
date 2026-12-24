@@ -6,7 +6,7 @@ import { addUp, canBeCounts, MOST_IN_TOTAL, toCounts } from "./hide.js";
 import { signatureFits } from "./keys.js";
 import { layoutOf } from "./layout.js";
 import { openRegion } from "./open.js";
-import { checkFigures, countedBehind, peopleBehind } from "./own.js";
+import { checkFigures, countedBehind, peopleBehind, roomForNoise } from "./own-check.js";
 import { inParallel } from "./parallel.js";
 import { PlainError } from "./plain-error.js";
 import { chanceIfRandom } from "./random.js";
@@ -44,7 +44,7 @@ export async function checkRegion(read, { everyTable = true, ...options } = {}) 
   await checkExtras(read, region, findings);
   checkHiding(region, numbers, findings);
   checkSums(region, catalogue, totals, statements, findings);
-  if (region.noise > 0) findings.note(`By agreement every total carries noise, about ${region.noise} people in each cell.`);
+  if (region.noise > 0) findings.note(aboutNoise(region, statements));
   return { region, findings: findings.list };
 }
 
@@ -81,11 +81,7 @@ async function checkStatements(read, region, findings) {
       await checkStatement(statement);
       const agreed = { code, name, region: id, epoch, catalogue, roster, noise, agree, sign };
       if (Object.keys(agreed).some((field) => statement[field] !== agreed[field])) wrong("desk.json was signed for another list of desks.");
-      const ownBytes = await read(`${folderOf(code)}/own.json`), signed = (await sha256(ownBytes)) === statement.own;
-      if (!signed) wrong("own.json is not the one the desk signed.");
-      const { figures, heldBack } = parseFile(toText(ownBytes), "own.json");
-      checkFigures(figures, heldBack);
-      return { ...statement, figures: signed && figures ? { ...heldBack, ...figures } : null }; // what the desk didn't sign is not its word
+      return { ...statement, figures: await readOwn(read, code, { own: statement.own, noise }, wrong) };
     } catch (error) {
       wrong(error.message);
       return null;
@@ -93,6 +89,25 @@ async function checkStatements(read, region, findings) {
   });
   findings.report(problems, `All ${region.desks.length} desks signed what they published, for the same list of desks and the same edition.`);
   return statements;
+}
+
+/**
+ * A desk's own figures, and what it holds back. It is null if the desk gives none, or if nobody may use them. Then its
+ * tables can still be sound.
+ *
+ * :param own: the hash of own.json that the desk signed, and :param noise: the one of the region
+ */
+async function readOwn(read, code, { own: hash, noise }, wrong) {
+  try {
+    const bytes = await read(`${folderOf(code)}/own.json`), isSigned = (await sha256(bytes)) === hash;
+    if (!isSigned) wrong("own.json is not the one the desk signed.");
+    const own = parseFile(toText(bytes), "own.json");
+    checkFigures(own, noise);
+    return isSigned && own.figures ? { ...own.heldBack, ...own.figures } : null; // what the desk didn't sign is not its word
+  } catch (error) {
+    wrong(error.message);
+    return null;
+  }
 }
 
 /** The bundles: every slice is the table its desk signed. Returns the sums of the sound ones. */
@@ -190,13 +205,13 @@ function checkSums(region, catalogue, totals, statements, findings) {
     const people = counts.reduce((sum, count) => sum + count, 0);
     const { levels, counted } = layoutOf(catalogue, question);
     const can = counts.reduce((sum, count, cell) => sum + (counted.includes(cell % levels.length) ? count : 0), 0);
-    const limits = (behind) => together(region.desks.map((desk, i) => (leavesOut(question, desk.code) ? { least: 0, most: 0 } : behind(statements[i].figures, question.id))));
+    const limits = (behind) => together(region.desks.map((desk, i) => (leavesOut(question, desk.code) ? { least: 0, most: 0 } : behind(statements[i].figures, question.id, region.noise))));
     const { least, most } = limits(peopleBehind), able = limits(countedBehind);
-    const slack = 6 * region.noise * Math.sqrt(counts.length);
+    const slack = roomForNoise(region.noise, counts.length, givingFigures(statements).length);
     if (!canBeCounts(counts, region.noise) || people < least - slack || people > most + slack) {
       problems.push(`"${question.id}": the sum makes no sense, so the random numbers did not cancel. At least one desk published something else than it should have. Or more than ${MOST_IN_TOTAL.toLocaleString("en-GB")} people fell into one cell, which is more than a region's total can hold.`);
     } else if (can < able.least - slack || can > able.most + slack) {
-      problems.push(`"${question.id}": added up, ${can} of ${people} people gave an answer that counts. By the desks' own figures it can only be ${able.least} to ${able.most}. At least one desk's hidden table holds something else than it says in the open.`);
+      problems.push(`"${question.id}": added up, ${can} of ${people} people gave an answer that counts. By the desks' own figures it can only be ${Math.max(0, Math.ceil(able.least - slack))} to ${Math.floor(able.most + slack)}. At least one desk's hidden table holds something else than it says in the open.`);
     } else if (most === Infinity && luckNeeded(counts) > HARDLY) unsure.push(`"${question.id}"`);
     if (people > best.people) best = { people, question };
   }
@@ -205,6 +220,15 @@ function checkSums(region, catalogue, totals, statements, findings) {
   findings.report(problems, `Added up, the random numbers are gone and people are left.${example}`);
   if (unsure.length > 0) findings.note(`${unsure.join(", ")}: with so few cells and such large counts, nobody can tell for sure that no random numbers are left.`);
 }
+
+/** Noise is nothing wrong, but whoever reads these numbers has to know of it. */
+function aboutNoise({ noise }, statements) {
+  const desks = givingFigures(statements).length;
+  const own = desks === 0 ? "" : ` So does each figure that ${desks === 1 ? "1 desk gives of its" : `${desks} desks give of their`} own.`;
+  return `By agreement every total carries noise, about ${noise} ${noise === 1 ? "person" : "people"} in each cell.${own}`;
+}
+
+const givingFigures = (statements) => statements.filter((statement) => statement?.figures);
 
 const together = (limits) => ({ least: limits.reduce((sum, { least }) => sum + least, 0), most: limits.reduce((sum, { most }) => sum + most, 0) });
 

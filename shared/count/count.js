@@ -11,7 +11,7 @@ import { isAnswerBefore, leavesOut, questionOf } from "../../kit/lib/catalogue.j
 import { addUp, canBeCounts, toCounts } from "../../kit/lib/hide.js";
 import { signatureFits } from "../../kit/lib/keys.js";
 import { binsOf, layoutOf, levelsOf } from "../../kit/lib/layout.js";
-import { checkFigures } from "../../kit/lib/own.js";
+import { checkFigures, fewerThan } from "../../kit/lib/own-check.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { checkStatement, folderOf } from "../../kit/lib/region.js";
 import { AGES, nameOf } from "./ages.js";
@@ -184,6 +184,9 @@ export class Count {
    * :return: { code, name, url, ok: true, figure } where figure is { people, of100, before? }. It is
    *   null if fewer than 30 people answered there, or, with `leftOut: true`, if the catalogue leaves
    *   this hospital's answers out. (A desk can also hold a figure back. Ours don't: the build looks.)
+   *   In a region with noise a figure is blurred: { people, of100, giveOrTake }. Nobody may show one without
+   *   its "give or take", and sayOwn has the words for that. Where one is missing there, `fewerThan` says how
+   *   many people it can be, because it takes more than 30 to give one.
    *   When the desk can't be used: { ..., ok: false, reason: "late" | "missing" | "changed" }.
    */
   async own(code, questionId) {
@@ -197,9 +200,10 @@ export class Count {
         const statement = await this.#edition.json(new URL("desk.json", url), listed.sha256);
         if (!(await signatureFits(statement, listed.sign))) throw new Unusable("changed");
         await checkStatement(statement);
-        const { figures } = await this.#edition.json(new URL("own.json", url), statement.own);
-        checkFigures(figures);
-        return { ...told, ok: true, figure: figures?.[questionId] ?? null };
+        const said = await this.#edition.json(new URL("own.json", url), statement.own);
+        checkFigures(said, statement.noise);
+        const figure = said.figures?.[questionId] ?? null;
+        return { ...told, ok: true, figure, ...(!figure && statement.noise > 0 && { fewerThan: fewerThan(statement.noise) }) };
       } catch (error) {
         return { ...told, ok: false, reason: reasonOf(error) };
       }

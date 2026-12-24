@@ -40,6 +40,19 @@ test("a hospital's desk names the figure and says no number", async () => {
   }
 });
 
+test("a figure that the hospital blurs is never passed on as an exact one", async () => {
+  const desk = hospital("RVR"), blurred = "The hospital blurs its figures a little, so that nobody can be picked out: give or take ";
+  const { report: exact } = await ask(desk, "How many could kneel?", "knee", OTHERS);
+  assert.doesNotMatch(exact, /blur|give or take/);
+  desk.figures = Object.fromEntries(Object.entries(desk.figures).map(([id, figure]) => [id, { ...figure, giveOrTake: id.startsWith("hip") ? 7 : 4 }]));
+  assert.equal((await ask(desk, "How many could kneel?", "knee", OTHERS)).report, `${exact} ${blurred}4 of 100.`);
+  const { report: both } = await ask(desk, "How many could do their own shopping after a new knee or hip?", undefined, OTHERS);
+  assert.ok(both.includes("a first new knee or hip at") && both.endsWith(`${blurred}7 of 100.`), both);
+  delete desk.figures["knee-kneel"];
+  const { report: none } = await ask(desk, "How many could kneel?", "knee", OTHERS);
+  assert.ok(none.includes("Too few of them answered this") && !none.includes("give or take"), none);
+});
+
 test("a general question gets how they did overall", async () => {
   const desk = hospital("RVR");
   for (const about of ["How did it go for people with a new hip?", "How did people with a new hip do at Epsom?", "overall", "How were the results for hips?"]) {

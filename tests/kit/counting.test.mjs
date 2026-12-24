@@ -5,7 +5,8 @@ import { parseCatalogue } from "../../kit/lib/catalogue.js";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { cellAt, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { noiseShare } from "../../kit/lib/noise.js";
-import { checkFigures, countedBehind, ownFigures, peopleBehind } from "../../kit/lib/own.js";
+import { ownFigures } from "../../kit/lib/own.js";
+import { checkFigures, countedBehind, peopleBehind } from "../../kit/lib/own-check.js";
 import { noRoomFor, rowsToCount, tally } from "../../kit/lib/tally.js";
 import { missingYes, unknownAnswers } from "../../kit/lib/unknown.js";
 
@@ -227,8 +228,8 @@ test("a group is shown from 30 people on, and the answer starts with it from 100
   // A desk's own figures have the same limit, and so has the share of those who could do it before.
   const own = (...numbers) => ownFigures({ ...CATALOGUE, questions: [question] }, () => people(...numbers), "A", { arePublic: true }).figures;
   assert.deepEqual([own(29), own(30), own(29, 1)], [{}, { walk: { people: 30, of100: 100, before: 0 } }, { walk: { people: 30, of100: 100 } }]);
-  assert.doesNotThrow(() => checkFigures(own(30)));
-  assert.throws(() => checkFigures({ walk: { people: 29, of100: 100 } }), /own\.json holds something else than figures/);
+  assert.doesNotThrow(() => checkFigures({ figures: own(30) }));
+  assert.throws(() => checkFigures({ figures: { walk: { people: 29, of100: 100 } } }), /own\.json holds something else than figures/);
 });
 
 test("a desk's own figures are rounded, and small groups have none", () => {
@@ -275,11 +276,11 @@ test("what a desk holds back still says enough to compare the desk with the tota
   const few = (side) => ({ walk: { people: 80, few: side } });
   assert.deepEqual([peopleBehind(few("counted"), "walk"), countedBehind(few("counted"), "walk")], [{ least: 78, most: 82 }, { least: 0, most: 5 }]);
   assert.deepEqual([peopleBehind(few("others"), "walk"), countedBehind(few("others"), "walk")], [{ least: 78, most: 82 }, { least: 73, most: 82 }]);
-  for (const sound of [undefined, {}, few("counted"), few("others")]) assert.doesNotThrow(() => checkFigures({}, sound));
+  for (const sound of [undefined, {}, few("counted"), few("others")]) assert.doesNotThrow(() => checkFigures({ figures: {}, heldBack: sound }));
   for (const wrong of [null, "walk", ["walk"], { walk: null }, { walk: { people: 80 } }, few("some"), { walk: { people: 29, few: "others" } }, { "a walk": { people: 80, few: "others" } }]) {
-    assert.throws(() => checkFigures({}, wrong), /own\.json holds something else than figures/, JSON.stringify(wrong));
+    assert.throws(() => checkFigures({ figures: {}, heldBack: wrong }), /own\.json holds something else than figures/, JSON.stringify(wrong));
   }
-  assert.throws(() => checkFigures({ walk: { people: 80, of100: 50 } }, few("counted")), /own\.json holds something else than figures/, "both given and held back");
+  assert.throws(() => checkFigures({ figures: { walk: { people: 80, of100: 50 } }, heldBack: few("counted") }), /own\.json holds something else than figures/, "both given and held back");
 });
 
 /** Reads the catalogue with something changed in it. `work` gets the catalogue and its question. */

@@ -146,9 +146,12 @@ test("4: a desk gives figures of its own only when it is told to", () => {
   const { read } = clinics.json("open/north/own.json").figures;
   assert.deepEqual(Object.keys(read), ["people", "of100", "before"]);
 
+  // Exact figures would undo the noise that a region has agreed on. Blurred ones don't.
   clinics.roster("noisy.json", "--noise", "4");
-  refuses(clinics.publishing("north", { roster: "noisy.json", site: "noisy", "own-figures": true }), /own figures are exact enough to undo it\. Leave --own-figures out/);
+  refuses(clinics.publishing("north", { roster: "noisy.json", site: "noisy", "own-figures": true, "records-are-public": true }), /they would undo the noise\. Leave it out/);
   assert.ok(!existsSync(clinics.at("noisy")));
+  clinics.must(...clinics.publishing("north", { roster: "noisy.json", site: "noisy", "own-figures": true }));
+  assert.deepEqual(Object.keys(clinics.json("noisy/north/own.json").figures.read), ["people", "of100", "giveOrTake"]);
 });
 
 test("5: false hashes in the list next to a bundle are found", () => {
