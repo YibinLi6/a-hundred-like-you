@@ -99,7 +99,7 @@ function numberIfNotSure(limits) {
 
 /** What is always in view: signs that both urgent cards have, in few words. */
 const ALWAYS = [
-  { number: "999", words: "it is suddenly hard to breathe, or your chest or upper back hurts.", signs: ["suddenly hard to breathe", "your chest or upper back hurts"] },
+  { number: "999", words: "it gets hard to breathe, your chest or upper back hurts, or you can't stop shivering.", signs: ["it gets hard to breathe", "your chest or upper back hurts", "can't stop shivering"] },
   { number: "111", words: "your leg throbs or cramps, the wound leaks, or you feel hot, cold or shivery.", signs: ["leg throbs or cramps", "the wound leaks", "hot, cold or shivery"] },
 ];
 
