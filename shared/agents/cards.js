@@ -30,6 +30,9 @@ function fitOfGoals(card, wanted) {
   return both && (goals.size > FEW_GOALS ? 4 : 6) + (both - 1) * 2;
 }
 
+// How likely somebody is to die of it stands on no card: "Will I die on the table?"
+const IN_THEATRE = ["the operation itself", "the anaesthetic"];
+
 const isForJoint = (joint) => ({ joints }) => !joint || !joints?.length || joints.includes(joint);
 
 // Only a topic or a goal leads to a card. A word that both have in common, such as "England" or "weeks", says
@@ -38,6 +41,7 @@ function pick(cards, words, { joint, about }) {
   if (isElsewhere(about) && !words.jointIn(about)) return [];
   const named = words.byId.has(about) ? { asked: [], told: [], question: about } : words.subjectsIn(about);
   if (!named.asked.length && hasNoCard(named.question)) return [];
+  if (words.asksAboutDying(named.question) && named.asked.every((topic) => IN_THEATRE.includes(topic))) return [];
   const wanted = suffixesOf(words.readRequest(named.question, joint).asked);
   const rank = (fitOf) => {
     const found = cards.filter(isForJoint(joint)).map((card) => ({ card, fit: fitOf(card) })).sort((one, other) => other.fit - one.fit);

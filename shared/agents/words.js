@@ -9,6 +9,7 @@ import { HAN } from "./phrases.js";
 import { languageOf, languagesOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
+import { asksOpenly, isQuestion } from "./questions.js";
 import { byRank, desksOn, hasNoCard, learnTopics, topicsIn } from "./topics.js";
 
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
@@ -143,20 +144,20 @@ const WILL_IT_HELP = new RegExp(`${WHAT}\\b${HELPS}\\b.{0,30}\\b${NEW_JOINT}\\b|
 // What people ask about the page itself: which AI answers and who pays for it, whose the page is, where its
 // figures come from, who is answering, and what it is for. asks.js has the words for all they may ask.
 const ABOUT_THE_PAGE = ["ai", "owner", "source", "guide", "page"];
+const OF_OURS = /\b\d+ (?:of|in|out of|von|de|su|z|din) (?:every )?100\b|\b(?:you|it|this|page|site|website) (?:say|says|said|claim|claims)\b|你[们們]?[说說写寫]|[网網][站页頁]|\d+%/;
 // The recovery desk has a card on this. "Does somebody come to my home and help?" is not about who is
 // talking here, and "Can I have it if I live alone?" is not for a doctor.
 const isOnTheirOwn = (text) => topicsIn(text).some((topic) => topic === "living alone" || topic === "help at home");
 // What to eat only a doctor can tell, also with one of these on their mind: "Can I drink wine with my tablets?"
 // Next to another topic food is not what they ask about: "How do I carry my breakfast with crutches?"
-const EATING_AND = new Set(["painkillers", "pain", "feeling sick", "clots", "stitches", "wound", "bleeding", "swelling", "constipation", "sleeping", "insomnia", "recovery", "strength", "physiotherapy", "exercise before the operation", "full knee", "partial knee"]);
-const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when(?! (?:i|we|she|he|they|it|my|her|his|the|mum|mom|dad)\b)|why|can|could|may|must|is|are|was|were|am|does|do|did|has|have|will|would|should|tell|show|find|explain)\b/i;
-// "Still struggling, can I get more physio?"
-const ASKS_INSIDE = /\b(?:can|could|should|do|does|will|would|is|are|what|(?:know|wonder|wondering|tell|say|ask|sure|idea|about|out|and|or) when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\b/;
-// "I'd like to know when I may drive", in the other languages. Whoever writes that needs no question mark.
-const WONDERS = /\b(?:quiero|quisiera|querria|queria|gustaria|necesito) saber\b|\bme pregunto\b|\b(?:veux|voudrais|aimerais) (?:bien )?savoir\b|\bme demande\b|\b(?:will|mochte|wurde)\b.{0,20}\bwissen\b|\bwusste gern\w*|\bfrage mich\b|\b(?:voglio|vorrei|volevo|piacerebbe) sapere\b|\bmi (?:chiedo|domando)\b|\b(?:quero|queria|gostaria de|gostava de) saber\b|\b(?:me pergunto|pergunto me)\b|\b(?:chce|chcialabym|chcialbym) (?:sie )?(?:do)?wiedziec\b|\bzastanawiam sie\b|\b(?:vreau|as vrea) sa (?:stiu|aflu)\b|\bma intreb\b|\b(?:bilmek|ogrenmek) ist\w+|\bmerak ediyorum\b|想知道|想[问問]|想了解|[请請][问問教]/;
+const EATING_AND = new Set(["painkillers", "pain", "feeling sick", "clots", "stitches", "wound", "bleeding", "swelling", "sleeping", "insomnia", "recovery", "strength", "physiotherapy", "exercise before the operation", "full knee", "partial knee"]);
 const SHORT = 60; // characters; so short a message is a request even without a question mark
 // "I live alone" asks for nothing. "First days at home" does.
 const ABOUT_US = /\b(?:i|im|ive|id|me|my|we|our|us|he|she|his|her|hes|shes|mum|mom|dad|husband|wife)\b/;
+// In the other languages a verb often says who it is about: "duermo mal". So there it is only a request when it is
+// very short and has none of these, nor a goal: "pétanque avec une prothèse de genou".
+const ABOUT_US_ELSEWHERE = /\b(?:me|mis?|no|yo|nos|estoy|tengo|vivo|duermo|ando|sigo|je|j|m|mon|ma|mes|ne|n|pas|ich|mir|mich|mein\w*|nicht|kein\w*|mi[ao]|ho|non|sono|meu|minha|nao|estou|tenho|moj\w*|mnie|nie|mam|jestem|imi|mea|nu|am|sunt|benim|bana|degil|\w+(?:yorum|iyor))\b|[我他她没沒不了疼痛]/;
+const VERY_SHORT = 7, VERY_SHORT_IN_SIGNS = 14; // words
 
 // Age, home, what the doctor found and the operation itself tell us about the person. They
 // are not goals either.
@@ -168,14 +169,10 @@ const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:
 const AROUND_A_JOINT = /^(?:its?|is|s|my|the|our|her|his|mums?|moms?|dads?|left|right|both|other|one|old|bad|new|knees?|hips?|please|no|not|sorry|actually|i|mean|meant|about)$/;
 const NOT_THE_JOINT = /\bnot (?:(?:my|the|her|his) )?(?:(?:left|right|new) )?(?:knee|hip)s?\b/g;
 const SHORT_IN_SIGNS = 6;
-// "It still puffs up, is that normal": many leave the question mark out.
-const ASKS_AFTER_A_COMMA = /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
-const asksOpenly = (sentence) => QUESTION.test(sentence) || ASKS_AFTER_A_COMMA.test(sentence) || WONDERS.test(fold(sentence).text);
-const isQuestion = (sentence) => asksOpenly(sentence) || ASKS_INSIDE.test(fold(sentence).text);
 
 /** What a text tells: the sentences that ask nothing, and what a question says before it asks: "I live alone, can I manage?" */
-export const toldIn = (text) => sentencesIn(text).flatMap((sentence) => (QUESTION.test(sentence)
-  ? clauses(sentence).slice(0, -1).map((clause) => clause.text).filter((clause) => !QUESTION.test(clause))
+export const toldIn = (text) => sentencesIn(text).flatMap((sentence) => (asksOpenly(sentence)
+  ? clauses(sentence).slice(0, -1).map((clause) => clause.text).filter((clause) => !asksOpenly(clause))
   : [sentence]));
 const requestsIn = (text) => sentencesIn(text).filter((sentence) => asksOpenly(sentence) || text.trim().length <= SHORT);
 
@@ -279,13 +276,22 @@ export class Words {
   subjectsIn(text) {
     const topicsOf = (one) => (hasNoCard(one) ? [] : topicsIn(one));
     const sentences = sentencesIn(text), asking = sentences.flatMap((one, i) => (isQuestion(one) ? [i] : []));
-    if (!asking.length || sentences.length === 1) return { asked: topicsOf(text), told: [], question: text };
+    if (asking.length && sentences.length === 1) return this.#subjectsOf(text, topicsOf);
+    if (!asking.length) return { asked: topicsOf(text), told: [], question: text };
     const far = (i) => Math.min(...asking.map((one) => Math.abs(one - i)));
     const others = sentences.map((_, i) => i).filter((i) => !asking.includes(i)).sort((one, other) => far(one) - far(other));
     const inAll = (places) => [...new Set(byRank(places.flatMap((i) => topicsOf(sentences[i]))))];
     const asked = inAll(asking), told = inAll(others), question = asking.map((i) => sentences[i]).join(" ");
     if (asked.length) return { asked, told: told.filter((topic) => !asked.includes(topic)), question };
     return asking.every((i) => pointsBack(sentences[i], this.#codes) && !hasNoCard(sentences[i])) ? { asked: told, told: [], question: text } : { asked: [], told: [], question };
+  }
+
+  // "My knee is stiff, how do I get into the car?" The part of a question that asks comes first, when it names a topic.
+  #subjectsOf(question, topicsOf) {
+    const before = toldIn(question), all = topicsOf(question), asking = before.length && clauses(question).find(({ text }) => !before.includes(text));
+    if (!asking) return { asked: all, told: [], question };
+    const asked = topicsOf(question.slice(asking.start)).filter((topic) => all.includes(topic));
+    return asked.length ? { asked, told: all.filter((topic) => !asked.includes(topic)), question } : { asked: all, told: [], question };
   }
 
   /** The topics that a text asks about: see subjectsIn. */
@@ -309,9 +315,12 @@ export class Words {
     return this.asksSomething(text) || requestsIn(text).some((request) => !this.#isRemark(request));
   }
 
-  // In other languages than English code can't tell a short remark from a short request.
   #isRemark(request) {
-    return !isQuestion(request) && (!this.english || ABOUT_US.test(fold(request).text));
+    if (isQuestion(request)) return false;
+    const { text } = fold(request);
+    if (this.english) return ABOUT_US.test(text);
+    const isVeryShort = HAN.test(text) ? text.length <= VERY_SHORT_IN_SIGNS : text.split(" ").length <= VERY_SHORT;
+    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || !topicsIn(request).length || ["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0);
   }
 
   /** Whether there is no more than one question in a text. */
@@ -389,8 +398,10 @@ export class Words {
 
   /** Whether they ask about the page itself: "ai", "owner", "source", "guide", "page", or null. */
   asksAboutThePage(text) {
-    // "Somebody said that nobody can kneel. Is that right?" is about what they told.
-    const isAboutTheirs = (request) => isOnTheirOwn(request) || (request.trim() !== text.trim() && pointsBack(request, this.#codes) && this.topicsIn(text).length > 0);
+    // "Somebody said that nobody can kneel. Is that right?" is about what they told, and so is "My knee's the size of a
+    // melon, is that right?" But "You say 37 of 100. Is that right?" is about ours.
+    const last = (request) => clauses(request).at(-1)?.text ?? request;
+    const isAboutTheirs = (request) => isOnTheirOwn(request) || (last(request).trim() !== text.trim() && !OF_OURS.test(fold(text).text) && pointsBack(last(request), this.#codes) && this.topicsIn(text).length > 0);
     const requests = requestsIn(text).filter((request) => !isAboutTheirs(request));
     return ABOUT_THE_PAGE.find((kind) => requests.some((request) => isAsked(kind, request, this.#codes))) ?? null;
   }

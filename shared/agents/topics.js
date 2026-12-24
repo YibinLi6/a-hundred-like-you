@@ -41,6 +41,9 @@ export const TROUBLES = ["swelling", "wound", "bleeding", "constipation", "pass 
 /** These only say with which kind of joint it is, which is no question yet. */
 export const SETTINGS = ["partial knee", "full knee"];
 const LATER = [...ASIDE, ...SETTINGS];
+// Whoever asks about signs of something wants to know when to call, wherever that stands: "髋关节脱位有什么征兆？"
+const FIRST = ["warning signs"], TOLD = "told not to";
+const rankOf = (topic) => (FIRST.includes(topic) ? -2 : LATER.indexOf(topic)); // -1 for all in between
 
 /**
  * The desks that have a card on the first of these topics, the better one first: "Do weights help with the
@@ -70,9 +73,16 @@ export const TOPICS = Object.keys(en).filter(isTopic);
 /** Fetches the words of the languages a text may be in. It never fails. */
 export const learnTopics = (codes) => SAID.learn(codes);
 
-const codesFor = (text) => { const codes = languagesOf(text); return SAID.codes.filter((code) => code === "en" || !codes.length || codes.includes(code)); };
+// The languages to look in, one group after the other until one finds something. Somebody who writes in another
+// language may use an English word: "¿Necesito un fit note?" But "revisión" is no second operation, so the English
+// words come last there. While the language isn't clear, all of them count at once.
+function groupsFor(text) {
+  const codes = languagesOf(text), own = SAID.codes.filter((code) => codes.includes(code));
+  if (!codes.length) return [SAID.codes];
+  return own.includes("en") ? [own] : [own, ["en"]];
+}
 
-const has = (line, text) => codesFor(text).some((code) => patternsOf(code)[line]?.test(plain(text)));
+const has = (line, text) => groupsFor(text).flat().some((code) => patternsOf(code)[line]?.test(plain(text)));
 /** Whether a text is about an operation on another part of the body. It may name a knee or a hip, too. */
 export const isElsewhere = (text) => has("elsewhere", text);
 /** Whether a text asks for something that no card tells, though there is one on its topic: "How much sick pay will I get?" */
@@ -82,7 +92,7 @@ export const hasNoCard = (text) => has("none", text);
 const without = (phrases, text) => (phrases ? text.replace(phrases, (found) => "~".repeat(found.length)) : text);
 
 /** Topics with the most telling ones first. Those that tell the same stay as they were. */
-export const byRank = (topics) => [...topics].sort((one, other) => LATER.indexOf(one) - LATER.indexOf(other)); // -1 for all that come first
+export const byRank = (topics) => [...topics].sort((one, other) => rankOf(one) - rankOf(other));
 
 /**
  * The topics that a sentence or a few words name, as the cards call them, the most telling one first and then as
@@ -90,13 +100,18 @@ export const byRank = (topics) => [...topics].sort((one, other) => LATER.indexOf
  */
 export function topicsIn(text) {
   const said = plain(text), places = new Map(); // topic > where it stands
-  for (const code of codesFor(text)) {
-    const { quiet, finds } = patternsOf(code), rest = without(quiet, said);
-    for (const [topic, { find, not }] of Object.entries(finds)) {
-      const found = find.exec(without(not, rest));
-      if (found) places.set(topic, Math.min(places.get(topic) ?? Infinity, found.index));
+  for (const codes of groupsFor(text)) {
+    for (const { quiet, finds } of codes.map(patternsOf)) {
+      const rest = without(quiet, said);
+      for (const [topic, { find, not }] of Object.entries(finds)) {
+        const found = find.exec(without(not, rest));
+        if (found) places.set(topic, Math.min(places.get(topic) ?? Infinity, found.index));
+      }
     }
+    if (places.size) break;
   }
   if (places.has("lasting pain")) places.delete("pain"); // that is about the first days
+  // The card on what many are told is about kneeling: "They said I mustn't drive yet" is about driving.
+  if (!places.has("kneeling") && [...places.keys()].some((topic) => topic !== TOLD && !SETTINGS.includes(topic))) places.delete(TOLD);
   return byRank([...places.keys()].sort((one, other) => places.get(one) - places.get(other) || TOPICS.indexOf(one) - TOPICS.indexOf(other)));
 }
