@@ -72,7 +72,7 @@ While the AI reads, the two halves of the crowd walk towards each other and meet
 ### "I heard two things"
 
 Each thing stands there in the visitor's own words, with the question the NHS asked under it. Code checks
-that the words are really theirs. *Keep* or *Not this*.
+that the words are really theirs. Everything is in already: one tap leads on, and *Not this* takes a thing out.
 
 If nobody was ever asked about something, such as dancing at a wedding, the page says so and offers the
 closest question. The wish itself goes on the page for the appointment.
@@ -125,6 +125,10 @@ questions with room to write down the answers, and where each figure comes from.
 another language get each question in that language and in English. If our two desks haven't been asked about
 these goals, one part of the page offers it, and their questions come onto the sheet. That part isn't printed.
 
+Behind those questions stand studies. *Ask CiteGuard* has another team's website look up whether one of them has
+been withdrawn. Only the numbers of the studies go there. The page says what came back, and the question of a
+withdrawn study leaves the sheet.
+
 ### A page for the fridge
 
 What do I have to do, and when? One printed page says it for the months around the operation, from the month
@@ -170,6 +174,11 @@ the answer the guide says: *You wrote "I live alone". Shall I ask two other webs
 letters show the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes
 without a yes. When both have answered, the visitor sees them hand over their cards. Whoever has read on
 meanwhile isn't taken there, and finds a button.
+
+**And one of them asks something back.** The recovery desk has a card on stairs, but it can't know whether somebody
+has any: *Do you have stairs at home?* Our guide has read the visitor's words, so it passes the question on only
+when the answer isn't there already. *Yes* sends "There are stairs at home." and brings the card. *No* sends nothing.
+
 *Who was asked* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
 and wrote.
 
