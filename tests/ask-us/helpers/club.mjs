@@ -1,5 +1,5 @@
-// The garden club as it stands online, with everything that belongs to it, on this computer: our websites,
-// the relay for our free AI, and a stand-in for the model behind it.
+// The garden club as it stands online, on this computer: with the relay for our free AI, and a stand-in for the
+// model behind it.
 
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,7 +8,6 @@ import { buildOnline } from "../../../examples/build.mjs";
 import { addressOf, serveSite } from "../../../tools/serve.mjs";
 import { serveRelay } from "../../../worker/dev.mjs";
 import { startModel } from "../../page/helpers/model.mjs";
-import { openSites } from "../../sites.mjs";
 
 export const MOTHER = "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?";
 export const FREE_BEDS = "Which free beds need no kneeling?";
@@ -56,31 +55,29 @@ const stop = (server) => new Promise((resolve) => {
 });
 
 /**
- * Builds and serves it all.
+ * Builds the club and serves it.
  *
+ * :param origins: the addresses of our websites, as from openSites() in tests/sites.mjs
  * :param dailyNeurons: the day's share of our free AI. With 0 it is used up from the start
- * :return: { address, ours, model, relay, close }. `ours` is what openSites() returns, and `model` what startModel()
- *   does. It plays both assistants, until a test gives it another step with model.when()
+ * :return: { address, model, relay, close }. `model` is what startModel() returns. It plays both assistants,
+ *   until a test gives it another step with model.when()
  */
-export async function openClub({ dailyNeurons } = {}) {
+export async function openClub({ origins, dailyNeurons }) {
   const home = await mkdtemp(path.join(tmpdir(), "club-")), model = await startModel(), servers = [];
   model.when("", play);
-  let ours;
   const close = async () => {
     await Promise.all(servers.map(stop));
-    await ours?.close();
     await model.close();
     await rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   };
   try {
     // It is served before there is anything to serve, because the relay has to know its address.
-    const club = await serveSite(home, 0);
-    servers.push(club);
-    const relay = await serveRelay({ port: 0, origin: addressOf(club), modelUrl: model.url, ...(dailyNeurons === undefined ? {} : { dailyNeurons }) });
-    servers.push(relay);
-    ours = await openSites();
-    await buildOnline({ example: "garden-club", origins: { ...ours.origins, relay: `${addressOf(relay)}/v1` }, out: home });
-    return { address: addressOf(club), ours, model, relay: addressOf(relay), close };
+    servers.push(await serveSite(home, 0));
+    const address = addressOf(servers[0]);
+    servers.push(await serveRelay({ port: 0, origin: address, modelUrl: model.url, ...(dailyNeurons === undefined ? {} : { dailyNeurons }) }));
+    const relay = `${addressOf(servers[1])}/v1`;
+    await buildOnline({ example: "garden-club", origins: { ...origins, relay }, out: home });
+    return { address, model, relay, close };
   } catch (error) {
     await close();
     throw error;

@@ -77,7 +77,7 @@ export function heard(page) {
     if (goal.state === "dropped") {
       const out = el("p", { class: "t-lead", id: `out-${goal.id}` }, t`Left out: ${words}`);
       return el("li", { class: "band out", dataset: { goal: goal.id } }, out,
-        el("button", { class: "words", type: "button", "aria-describedby": out.id, onClick: () => visit.keep(goal.id) }, t`Put it back`));
+        el("button", { class: "words", type: "button", "aria-describedby": out.id, dataset: { careful: "" }, onClick: () => visit.keep(goal.id) }, t`Put it back`));
     }
     // Everything that was heard is in, and one tap leads on. So a goal has nothing to press but the way out. Its button says
     // the same for each, so whoever hears it is told whose it is.

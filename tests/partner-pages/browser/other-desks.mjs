@@ -76,7 +76,8 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     await press(page, "Ask the recovery desk");
     await hear(page, "The recovery desk says:");
     await ask(page, "Do exercises before the operation help?");
-    await press(page, "Ask the evidence desk");
+    // With a key: so soon after the last one, a click in the same place would count as one with it (once.js).
+    await page.getByRole("button", { name: "Ask the evidence desk", exact: true }).press("Enter");
     assert.equal((await consent(page))[0], "Shall I ask the evidence desk?");
   }));
 

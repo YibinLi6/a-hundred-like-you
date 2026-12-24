@@ -35,12 +35,13 @@ const IS_GUARDED = new Set(["guarded-shop"]);
 const FREE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 /** What is different in the files of an example once our free AI answers there: file, words, and the words instead. */
 const WITH_FREE_AI = [
-  ["index.html", "Your messages go to the AI provider that you choose in the settings.", "You need no key. A free, open AI model at Cloudflare answers here, on the account of A Hundred Like You. If you add a key of your own, your messages go to that company instead."],
+  ["index.html", "Your messages go to the AI provider that you choose in the settings.", "You need no key while the day's free share lasts. An open AI model at Cloudflare answers, on the account of A Hundred Like You. If you add a key of your own, your messages go to that company instead."],
   ["site.js", "./runtime/index.js", "./free-ai.js"],
 ];
 
 /** Builds an example and returns the folder it is in. */
 export async function build({ example, ask = originsOf("local").main, router = null, model = null, out = path.join(HERE, "../dist/examples", example) }) {
+  if (!HOCON[example]) throw new Error(`There is no example called "${example}". There are: ${Object.keys(HOCON).join(", ")}.`);
   const address = new URL(ask).origin, hocon = path.join(out, HOCON[example]), manifest = path.join(out, "agent-manifest.json");
   await rm(out, { recursive: true, force: true });
   await cp(path.join(HERE, example, "site"), out, { recursive: true });
@@ -67,6 +68,7 @@ export async function build({ example, ask = originsOf("local").main, router = n
 export async function buildOnline({ example, origins: { main, relay }, out }) {
   const { log } = await build({ example, ask: main, out, ...(relay && { router: relay, model: FREE_MODEL }) });
   await cp(path.join(HERE, example, "online"), out, { recursive: true });
+  await cp(path.join(HERE, "../shared/guard/keys.js"), path.join(out, "keys.js"));
   await writeFile(path.join(out, "_headers"), headersFile());
   for (const [file, words, instead] of relay ? WITH_FREE_AI : []) {
     const text = await readFile(path.join(out, file), "utf8");
