@@ -415,6 +415,9 @@ svg, canvas, img { display: block; }
 @media (max-width: 17.5rem) {
   .guide form { grid-template-columns: minmax(0, 1fr); }
   .guide:not(.busy, :focus-within) form:not(:has(textarea:not(:placeholder-shown))) .btn { display: none; }
+  /* The words of a caption leave room for its buttons. */
+  .caption { max-height: max(50svh, 100svh - 9rem); }
+  .caption:has(.more-ways:not(:empty)) { --caption-lines: 2; }
 }
 @media (max-width: 19rem) {
   .request blockquote { font-size: 1.5rem; }
@@ -426,6 +429,7 @@ svg, canvas, img { display: block; }
   :root { --bar: 0px !important; }
   .guide { --space: .5rem; }
   .guide, .reader { position: static; }
+  .caption, .caption.in-full { max-height: none; }
   .reader:not([hidden]) { display: block; padding-inline: 0; visibility: hidden; } /* its place stays, so that nothing moves here either */
   .guide:has(textarea:focus) > .reader { visibility: visible; }
 }

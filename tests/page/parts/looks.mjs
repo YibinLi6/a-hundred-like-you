@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
-import { catalogue, visitWith } from "../helpers/visits.mjs";
+import { catalogue, facts, visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, ready, scene, textOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
@@ -84,6 +84,34 @@ export function looks(world) {
     });
   }
 
+  for (const [width, height] of PHONES) {
+    test(`a whole visit with letters twice as large, ${width} by ${height}`, async (t) => {
+      const page = await openPage(t, world.sites, { width, height, async before(page) {
+        await lettersOf(page, 32);
+        await page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed += 1; }; });
+      } });
+      /** Taps a button, and looks at the scene that comes, by the words in its title. */
+      const tap = async (name, title) => {
+        await page.locator("main").getByRole("button", { name }).first().click();
+        await page.locator("h1:focus", { hasText: title }).waitFor();
+        await lookAround(page, [[width, height]], `"${title}"`);
+      };
+      await page.locator("#say").fill("I want to kneel in my garden again and sleep through the night. It is my knee.");
+      await tap("Find people like me", "I heard two things");
+      await tap("Next: 4 short questions", "Can you kneel down");
+      await tap("No, not at all", "how often did knee pain bother you");
+      await tap("Every night", "disability");
+      await tap("Yes", "a woman or a man");
+      await tap("A woman", `${facts.example.value} of 100 people like you`);
+      await tap("Pain?", "less pain than before");
+      await tap("Back to kneeling", `${facts.example.value} of 100 people like you`);
+      await tap("Next: sleep", "no knee pain in bed at night");
+      await tap("Make a page for my appointment", "For my appointment");
+      await page.getByRole("button", { name: "Print" }).click();
+      assert.equal(await page.evaluate(() => window.printed), 1);
+    });
+  }
+
   test("an offer of the guide is whole and clear in every window, as it comes and with its slips", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES.answer });
     await page.locator("#guide .offer").waitFor();
@@ -132,6 +160,27 @@ export function looks(world) {
         const { more, over } = await page.locator("#guide .caption").evaluate((all) => ({ more: Boolean(all.querySelector(".sub button")), over: [all.scrollWidth - all.clientWidth, all.scrollHeight - all.clientHeight] }));
         assert.equal(more, text !== short, `at ${width} by ${height}`);
         assert.ok(Math.max(...over) <= 0, `${over} pixels of it are out of sight at ${width} by ${height}`);
+      }
+    }
+  });
+
+  test("with letters twice as large a caption and the buttons below it are whole, and nothing in it has to be moved", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS), place: SCENES.answer, before: (page) => lettersOf(page, 32), expected: /Failed to load resource/ });
+    await answered(page);
+    for (const [words, reply, says] of [
+      ["Thank you, that is good to know.", { text: `Take your time with it, ${"and read it again tomorrow with somebody who knows you well, ".repeat(5)}because two see more than one.` }, "Take your time"],
+      ["Thank you, that is kind.", { status: 429, says: "3040: no capacity" }, "busy just now"],
+      ["Thank you, that is kind of you.", { status: 429, says: "3036: daily free allocation" }, "allowance for today is used up"],
+    ]) {
+      world.sites.model.when(words, () => reply);
+      await page.locator("#guide-box").fill(words);
+      await page.keyboard.press("Enter");
+      await page.locator(".voice p", { hasText: says }).waitFor({ state: "attached" });
+      await caption(page);
+      for (const [width, height] of PHONES) {
+        await lookAround(page, [[width, height]], `"${says}"`);
+        const over = await page.locator("#guide .caption").evaluate((all) => [all.scrollWidth - all.clientWidth, all.scrollHeight - all.clientHeight]);
+        assert.ok(Math.max(...over) <= 0, `"${says}": ${over} pixels are out of sight at ${width} by ${height}`);
       }
     }
   });

@@ -4,7 +4,7 @@ About nine in ten people who get a new hip or knee are sixty or older. Some don'
 
 - **With the keyboard alone.** [A test](../tests/page/parts/ears.mjs) makes the visit with Tab, Shift and Tab, and Enter. Every button it comes to is in sight, with a thick ring around it. After each step the keyboard is where the new text begins. It is the same in the panels, and where the page says to call 999.
 - **Read out by a screen reader.** The same test writes down what Chrome hands to a screen reader. The number, what became of the others, and each offer of the guide are said once, one after the other. The hundred drawn people are one sentence. Every button says what it does.
-- **With letters twice as large,** on phones 390 and 320 pixels wide. [Another test](../tests/page/parts/looks.mjs) looks at every scene and every panel, with everything unfolded. No word and no count is cut off, and nothing covers anything else.
+- **With letters twice as large.** [Another test](../tests/page/parts/looks.mjs) makes the visit on phones 390 and 320 pixels wide. It also looks at every scene and every panel with everything unfolded. No word and no count is cut off, and nothing covers anything else.
 
 For everybody who asks their computer for less movement, the page stands still. We looked at every scene in the colours of a high-contrast theme, and it says the same there.
 
