@@ -32,7 +32,7 @@ const WHY = "Why is mine so much lower than everyone's?";
 test("why theirs is lower: they read the figures of what they have in common, at once and without an AI", async () => {
   const { said, visit } = await withFigure(), before = model.askedAbout(WHY).length;
   const turn = await said(WHY), text = read(turn);
-  assert.match(text, /^(?:Of 100 people (?:who could not kneel down and get up again before the operation|with a disability)|Of 100 women|For people like you it was much the same)/);
+  assert.match(text, /^(?:Of 100 people (?:who could not kneel down and get up again before the operation|with a disability)|Of 100 women|For people like you it was much the same|\d+ of 100 people like you could .* Chance alone could make that difference)/);
   assert.match(text, /\d/);
   assert.doesNotMatch(text, /~~|\[|do not know|don't know/);
   assert.equal(model.askedAbout(WHY).length, before, "no request to a model");

@@ -11,7 +11,7 @@ const { sentencesOf } = await load("shared/agents/caption.js");
 const { readReference, referencesIn } = await load("shared/guard/references.js");
 const { OTHER_PEOPLE } = await load("sites/main/js/action-list.js");
 const { visitActions } = await load("sites/main/js/actions.js");
-const { FACTS, GROUPS } = await load("sites/main/js/compare/groups.js");
+const { apart, FACTS, GROUPS } = await load("sites/main/js/compare/groups.js");
 
 const KNEEL = "knee-kneel", FACTS_OF = (id) => FACTS.filter((fact) => fact === "age" || catalogue.questions.find((one) => one.id === id).traits.includes(fact));
 const actionsOf = (visit) => Object.fromEntries(visitActions(visit).map((action) => [action.name, action.execute]));
@@ -103,10 +103,19 @@ test("why: it works the same way round when theirs is higher", async () => {
     /^Of 100 people who could easily kneel down and get up again before the operation, 70 could afterwards, with little or no difficulty\. Of everyone, it was 50\. That is the largest difference here,/);
 });
 
-test("why: two that differ equally are both named", async () => {
-  const equal = ({ now, disability, sex }) => 50 + BEFORE[now] + (disability === "yes" ? -20 : 20) + (sex === "woman" ? -3 : 3);
-  assert.match(await shownFor(await visitTo(KNEEL, equal, { taps: HERS }), "why theirs is different"),
-    /^Of 100 people who could not .* before the operation, 30 could afterwards.*, and of 100 people with a disability, 30\. Of everyone, it was 50\. No other difference here is larger, and nobody can say what caused them\.$/);
+test("why: two that differ much the same are both named, and with more than two of 100 between them only one", async () => {
+  const saidWith = async (points) => shownFor(await visitTo(KNEEL, ({ now, disability, sex }) => 50 + BEFORE[now] + (disability === "yes" ? -points : points) + (sex === "woman" ? -3 : 3), { taps: HERS }), "why theirs is different");
+  for (const points of [20, 18]) {
+    assert.match(await saidWith(points), new RegExp(`^Of 100 people who could not .* before the operation, 30 could afterwards.*, and of 100 people with a disability, ${50 - points}\\. Of everyone, it was 50\\. No other difference here is larger, and nobody can say what caused them\\.$`));
+  }
+  assert.match(await saidWith(17), /^Of 100 people who could not .* before the operation, 30 could afterwards[^.]*\. Of everyone, it was 50\. That is the largest difference here,/);
+});
+
+test("why: a difference that chance alone could make has no reason", async () => {
+  const isLikeHer = (facts) => Object.entries(HERS).every(([fact, value]) => facts[fact] === value);
+  const visit = await visitTo(KNEEL, (facts) => (isLikeHer(facts) ? 56 : 50), { taps: HERS, people: (facts) => (isLikeHer(facts) ? 150 : 1000) });
+  assert.equal(await shownFor(visit, "why theirs is different"),
+    "56 of 100 people like you could kneel down and get up again with little or no difficulty. Of everyone, it was 50 of 100. Chance alone could make that difference.");
 });
 
 test("why: one that differs even more, but the other way, is not kept back", async () => {
@@ -120,7 +129,7 @@ test("why: when it is much the same as everyone's, it says so, and names what go
   assert.match(await shownFor(await visitTo(KNEEL, mixed, { taps: HERS }), "why theirs is different"),
     /^For people like you it was much the same as for everyone\. But of 100 people who could not .* before the operation, it was 30, and of 100 people with a disability, 70\.$/);
   assert.equal(await shownFor(await visitTo(KNEEL, () => 50, { taps: HERS }), "why theirs is different"),
-    "For people like you it was much the same as for everyone. What you have in common with them made little difference here.");
+    "For people like you it was much the same as for everyone. Counted by one thing at a time, it was much the same, too.");
 });
 
 test("why: whoever told one thing hears about that one, and whoever told nothing hears that the figure is everyone's", async () => {
@@ -146,10 +155,31 @@ const OF_ALL = "Of 100 women, 47 could kneel down and get up again with little o
 test("women and men: those who are like them otherwise first, as in the rows on the page, and then everyone", async () => {
   const visit = await visitTo(KNEEL, byAll, { taps: HERS });
   assert.equal(await shownFor(visit, "women and men"),
-    "Among people like you otherwise, 22 of 100 women could kneel down and get up again with little or no difficulty, and 28 of 100 men. Of everyone, it was 47 of 100 women and 53 of 100 men.");
+    "Among people like you otherwise, 22 of 100 women could kneel down and get up again with little or no difficulty, and 28 of 100 men. Of everyone, it was 47 and 53.");
   visit.say("Is it because I'm a woman?");
   assert.equal(await shownFor(visit, "women and men"),
     "Among people like you otherwise, 22 of 100 women could kneel down and get up again with little or no difficulty, and 28 of 100 men. Nobody can say what caused the difference.");
+});
+
+test("two groups of people like them that lie close together: it says so, and nobody asks for a cause", async () => {
+  const PAIR = (women, men) => `Among people like you otherwise, ${women} of 100 women could kneel down and get up again with little or no difficulty, and ${men} of 100 men.`;
+  for (const [women, men, people, said] of [[49, 51, 1000, "That is hardly a difference."], [47, 53, 150, "Chance alone could make that difference."]]) {
+    const visit = await visitTo(KNEEL, ({ sex }) => (sex === "woman" ? women : men), { taps: HERS, people: () => people });
+    assert.equal(await shownFor(visit, "women and men"), `${PAIR(women, men)} ${said} Of everyone, it was ${women} and ${men}.`);
+    visit.say("Is it because I'm a woman?");
+    assert.equal(await shownFor(visit, "women and men"), `${PAIR(women, men)} ${said}`);
+  }
+});
+
+test("how far figures lie apart: every two of them count, and the more people there are, the less chance can do", () => {
+  const step = (of100, people) => ({ share: of100 / 100, can: (of100 * people) / 100, people });
+  assert.equal(apart([step(30, 9000), step(32, 9000), step(31, 9000)]), "hardly");
+  assert.equal(apart([step(30, 200), step(36, 200)]), "chance");
+  assert.equal(apart([step(30, 9000), step(36, 9000)]), null);
+  assert.equal(apart([step(30, 9000), step(38, 9000), step(34, 100)]), null, "the third one can be anything, and the first two still differ");
+  // Half of a thousand people did better than all of them. So the other half did worse, and that is twice as far.
+  assert.deepEqual([apart([step(52, 500), step(48, 1000)]), apart([step(52, 500), step(48, 1000)], { isPart: true })], ["chance", null]);
+  assert.deepEqual([apart([step(30, 200)]), apart([])], [null, null], "there is nothing beside it");
 });
 
 test("women and men: only everyone for somebody who told nothing else, who looks at everyone, or for whom there are too few", async () => {
@@ -179,6 +209,22 @@ test("the rows on the page are about the same people as the sentence", async () 
   }
 });
 
+test("the rows that lead to the visitor's figure stand in the order in which they were asked, whatever their size", async () => {
+  for (const { id, joint } of catalogue.questions) {
+    const { visit } = await openVisit();
+    visit.setJoint(joint);
+    visit.add(id);
+    const order = visit.toAsk().map(({ name }) => name.split(":")[0]);
+    tapAll(visit);
+    await visit.answer(id);
+    await visit.compared();
+    const { answer, step } = visit.shown(id), rows = visit.comparison.rows(visit.questions.get(id), { by: "why" }), mine = Object.keys(answer.steps[step]?.match ?? {});
+    const between = rows.slice(1, mine.length ? -1 : undefined).map(({ match }) => Object.keys(match));
+    assert.deepEqual(between, mine.length > 1 ? order.filter((fact) => mine.includes(fact)).map((fact) => [fact]) : [], id);
+    assert.ok(rows[0].isEveryone && (!mine.length || rows.at(-1).isTheirs), id);
+  }
+});
+
 test("a sentence that begins like one from before is not taken for it", async () => {
   const visit = await visitTo(KNEEL, byAll, { taps: HERS }), hears = async (words) => (visit.say(words), shownFor(visit, "women and men"));
   const short = await hears("Is it different for men?"), long = await hears("Is it because I'm a woman?");
@@ -196,7 +242,7 @@ test("how it was before the operation: the two ends", async () => {
 test("each age, and one alone that somebody names", async () => {
   // Of everyone 48, 49, 50 and 30 of 100, of the people like the visitor half as many. `few` is an age with too few of those.
   const agesFor = (few) => async (id, match) => ({
-    ages: [["under 60", 48], ["60 to 69", 49], ["70 to 79", 50], ["80 or over", 30]].map(([age, can]) => (Object.keys(match).length ? (age === few ? { id: age } : { id: age, people: 1000, can: can * 5, share: can / 200 }) : { id: age, people: 1000, can: can * 10, share: can / 100 })),
+    ages: [["under 60", 48], ["60 to 69", 49], ["70 to 79", 50], ["80 or over", 30]].map(([age, can]) => (Object.keys(match).length ? (age === few ? { id: age } : { id: age, people: 200, can, share: can / 200 }) : { id: age, people: 1000, can: can * 10, share: can / 100 })),
     unknown: 12,
   });
   const at = async (words, few = null, taps = HERS) => {
@@ -206,8 +252,8 @@ test("each age, and one alone that somebody names", async () => {
     return shownFor(visit, "age");
   };
   assert.equal(await at("I'm 82, does that matter?"), "Of 100 people like you aged 80 or over, 15 could kneel down and get up again with little or no difficulty. Of all people like you, it was 22.");
-  assert.equal(await at("I'm 74, does that matter?", null, { ...HERS, sex: "man" }), "Of 100 people like you aged 70 to 79, 25 could kneel down and get up again with little or no difficulty. Of all people like you, it was 28.");
-  assert.match(await at("I'm 68, does that matter?"), /^Of 100 people like you aged 60 to 69, 2[45] could .* Of all people like you, it was 22\.( That is hardly a difference\.)?$/);
+  assert.equal(await at("I'm 74, does that matter?", null, { ...HERS, sex: "man" }), "Of 100 people like you aged 70 to 79, 25 could kneel down and get up again with little or no difficulty. Of all people like you, it was 28. Chance alone could make that difference.");
+  assert.match(await at("I'm 68, does that matter?"), /^Of 100 people like you aged 60 to 69, 25 could .* Of all people like you, it was 22\. Chance alone could make that difference\.$/);
   assert.equal(await at("I'm 82, does that matter?", "80 or over"), "Of 100 people aged 80 or over, 30 could kneel down and get up again with little or no difficulty. Of everyone, it was 50.", "too few like them at that age");
   assert.match(await at("I'm 74, does that matter?", null, {}), /^Of 100 people aged 70 to 79, 50 could .* Of everyone, it was 50\. That is hardly a difference\.$/);
   assert.match(await at("What was it at my age?"), /^Of 100 people like you under 60, 24 could .*\. Between 60 and 69 it was 2[45], between 70 and 79 it was 25, and from 80 on it was 15\.$/);

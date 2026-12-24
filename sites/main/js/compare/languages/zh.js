@@ -34,9 +34,10 @@ export default {
   everyone: (all) => `在所有人中，每100人有${all}人。`,
   ages: (could, a, b, c, d) => `60岁以下的人，每100人中有${a}人${could}。60到69岁有${b}人，70到79岁有${c}人，80岁及以上有${d}人。`,
   hardly: "几乎没有差别。",
+  chance: "单凭偶然也可能有这样的差别。",
 
   bothLikeYou: (who, n, could, others, m) => `在其他方面和您一样的人中，每100名${who}有${n}人${could}；每100名${others}有${m}人。`,
-  ofEveryone: (who, n, others, m) => `在所有人中，每100名${who}有${n}人，每100名${others}有${m}人。`,
+  ofEveryone: (n, m) => `在所有人中，分别是${n}人和${m}人。`,
   whoLikeYou: (age) => `${AGES[age]}、像您这样的人`,
   everyoneLikeYou: (all) => `在所有像您这样的人中，每100人有${all}人。`,
   agesLikeYou: (could, a, b, c, d) => `60岁以下、像您这样的人，每100人中有${a}人${could}。60到69岁有${b}人，70到79岁有${c}人，80岁及以上有${d}人。`,
@@ -51,7 +52,7 @@ export default {
   butOf: (who, n) => `但每100名${who}中，有${n}人。`,
   butOfBoth: (who, n, others, m) => `但每100名${who}中有${n}人，每100名${others}中有${m}人。`,
   asEveryone: "像您这样的人和所有人差不多。",
-  littleDifference: "和您有同样情况的人，每一组的数字都差不多。",
+  littleDifference: "每次只按一个方面来数，结果也差不多。",
   untold: "关于这个问题，您没有说过自己的情况，所以页面上是所有人的数字。",
   oneForAll: (all) => `这个问题没有按人们说过的任何情况分开统计，所以所有人只有一个数字：每100人中有${all}人。`,
 
