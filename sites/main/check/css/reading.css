@@ -22,6 +22,7 @@
 .axis { font: 600 1.1875rem/1.2 var(--display); padding: .4rem 0; }
 .axis.said { text-align: right; }
 .field { position: relative; aspect-ratio: 1; background: var(--ground); color: var(--ink); touch-action: pan-y; }
+.field:focus-visible { outline-offset: -8px; } /* its own colours would not be seen on the page around it */
 .held svg { display: block; width: 100%; height: 100%; }
 .held svg * { vector-effect: non-scaling-stroke; }
 .held svg .line { stroke: var(--ink); stroke-width: 2px; }
