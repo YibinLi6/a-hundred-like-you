@@ -9,11 +9,12 @@
 import { LanguageFiles } from "./language-files.js";
 import { languageOf, languagesOf } from "./language.js";
 import en from "./urgent/en.js";
-import { Reading, sentencesIn } from "./urgent/reading.js";
+import { inSaid, Reading, sentencesIn } from "./urgent/reading.js";
 import { SIGNS } from "./urgent/signs.js";
 
 const PHRASES = new LanguageFiles(en, (lang) => import(`./urgent/${lang}.js`), (lang) => `The words for urgent signs in "${lang}" did not load, so this message was not checked for them.`);
 const ENGLISH = { lang: "en", ...en };
+const BITS = 14; // words, at most, in the bits of sentences that belong together
 const HELPLINES = [{ name: "Samaritans", call: "116 123" }, { name: "NHS 111, mental health option", call: "111" }];
 
 /** The phrases of these languages, or of all of them when none is likely. The notice comes in the first that fits. */
@@ -49,7 +50,7 @@ const holds = ({ lines }, reading, how) => lines.every((line) => IS_THERE[line.m
 // - with the short forms of a language that has them: "He is not breathing any more" as "He isn't breathing anymore"
 // - with one letter for two, in the phrases too: "stoped breathing", "non appogia". It is the commonest slip. Vowels
 //   stay as they are, because "wee" is not "we"
-const shortened = (text, short) => short.reduce((made, [long, to]) => made.replace(new RegExp(`\\b${long.replaceAll(" ", "\\s+")}\\b`, "gi"), to), text);
+const shortened = (text, short) => short.reduce((made, [long, to]) => made.replace(new RegExp(`\\b(?:${long.replaceAll(" ", "\\s+")})\\b`, "gi"), to), text);
 const single = (text) => text.replace(/([b-df-hj-np-tv-z])\1/gi, "$1");
 
 const singled = new WeakMap(); // the phrases of a language, with one letter for two
@@ -61,20 +62,41 @@ function singledWords(words) {
   return singled.get(words);
 }
 
-function readingsOf(sentences, { words, short = [] }, isStrict) {
-  const inShort = sentences.map((sentence) => shortened(sentence, short));
-  const ways = [[sentences, words], ...(short.length ? [[inShort, words]] : []), [inShort.map(single), singledWords(words)]];
-  return {
-    alone: ways.flatMap(([way, lines]) => way.map((sentence) => new Reading([sentence], lines, { isStrict }))),
-    pairs: ways.flatMap(([way, lines]) => way.slice(1).map((sentence, i) => new Reading([way[i], sentence], lines, { isStrict }))),
+// { alone, pairs } of [sentences, words]: what there is to read. Hardly any sentence is another one in short.
+function waysToRead(sentences, { words, short = [] }) {
+  const inShort = sentences.map((sentence) => shortened(sentence, short)), inPairs = (way) => way.slice(1).map((_, i) => together(way, i));
+  const both = [sentences.map((one) => [one]), inPairs(sentences)], shorter = [inShort.map((one) => [one]), inPairs(inShort)], singles = inShort.map(single);
+  const isNew = (some, i, at) => some.join("\n") !== both[at][i].join("\n"), singled = [singles.map((one) => [one]), inPairs(singles)];
+  const [alone, pairs] = both.map((all, at) => [...[...all, ...shorter[at].filter((some, i) => isNew(some, i, at))].map((some) => [some, words]), ...singled[at].map((some) => [some, singledWords(words)])]);
+  return { alone, pairs };
+}
+
+function readingsOf({ alone, pairs }, how) {
+  const read = ([some, words]) => new Reading(some, words, how);
+  return { alone: alone.map(read), pairs: pairs.map(read) };
+}
+
+// Each sentence is folded once, however often it is read.
+function foldedOnce() {
+  const folded = new Map();
+  return (sentence) => {
+    if (!folded.has(sentence)) folded.set(sentence, inSaid(sentence));
+    return folded.get(sentence);
   };
+}
+
+// Two sentences that follow each other, and more of them while they are only bits: "Wife's leg. Lower bit. Swollen, shiny."
+function together(sentences, from) {
+  let end = from + 2;
+  while (end < sentences.length && sentences.slice(from, end + 1).join(" ").split(/\s+/).length <= BITS) end += 1;
+  return sentences.slice(from, end);
 }
 
 // The most serious sign in a text, with the language it was found in.
 function find(text, languages, signs = SIGNS) {
-  const sentences = sentencesIn(text);
+  const sentences = sentencesIn(text), folded = foldedOnce();
   for (const language of languages) {
-    const strictly = readingsOf(sentences, language, true), readings = readingsOf(sentences, language, false);
+    const ways = waysToRead(sentences, language), strictly = readingsOf(ways, { isStrict: true, folded }), readings = readingsOf(ways, { folded });
     const isAll = sentences.length === 1;
     const sign = signs.find((one) => {
       const { alone, pairs } = one.isStrict ? strictly : readings, how = { doubt: one.doubt, isAll };

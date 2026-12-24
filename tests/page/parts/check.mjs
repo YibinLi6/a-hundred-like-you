@@ -55,7 +55,7 @@ export function checkPart(world) {
     await page.goBack();
     await ready(page);
     await answered(page);
-    await page.getByRole("button", { name: /^Everyone/ }).click();
+    await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
     assert.equal(await onStage(page), everyones);
     assert.ok((await goOn(page)).startsWith(`You saw ${everyones} for "${NAME}".`));
     assert.ok((await count(page)).startsWith(`${everyones}, the same again. That is ${facts["knee-kneel-can"].text} of ${facts["knee-kneel-people"].text} people who had a new knee`));
@@ -125,7 +125,7 @@ export function checkPart(world) {
       visit({ goal: "knee-night", hospital: "RRJ", language: "zh", taps: { disability: "no" }, words: "关于晚上的疼痛，我还应该问些什么？" }),
     ]);
     const differ = [...one.requests.symmetricDifference(other.requests)];
-    await one.page.goto(`${world.sites.origins.main}/check/`);
+    await one.page.goto(`${world.sites.origins.main}/check/#tap-check`); // it is folded, and this address opens it
     const said = await textOf(one.page, "#tap-check .what > div:last-child dd");
     assert.deepEqual(differ.filter((request) => !LEAVES.some(([address]) => address.test(request))), [], "nobody knows of these");
     for (const [address, words] of LEAVES) {

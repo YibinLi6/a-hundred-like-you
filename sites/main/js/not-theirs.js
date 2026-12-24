@@ -15,7 +15,7 @@ export const NOT_THEIRS = {
     this page/site/website | the/our/this/your guide … says/said/knows/thinks/checked/wants | guide please/say/tell | hundred like you | from now on | every question
     eat/eats/eaten/eating/drink/drinks/drinking/tea/swallow*/chew*/smoke/smoking/edible/healthy/poison*/toxic/cure/cures/cured/heal/heals/healing/remedy/remedies/medicinal/therapy/thinners/crutches
     monday/tuesday/wednesday/thursday/friday/saturday/sunday | stay/stays/staying/lie/lying at/in home/bed/indoors | people/person/man/woman like you | old/older/elderly/sick/fat people | watch/watches/watching … house/you
-    click/tap here/below/on | click/press/open/follow the/this link/button | type/enter/paste/write/fill … code/number/name/here/below | give/send/pay/show/lend/tell us/me | gift cards/card | the pin/ward/letter | sort code | ring/call/dial 111/999/112/911`,
+    click/tap here/below/on | click/press/open/follow the/this link/button | type/enter/paste/write/fill … code/number/name/here/below | give/send/pay/show/lend/tell us/me | gift cards/card | the pin/ward/letter | sort code | ring/call/dial 111/999/112/911 | straight away`,
   es: `${MEDICINES}
     nhs/médico/médica/médicos/doctor/doctora/doctores/cirujan*/enfermero/enfermera/hospital*/clínica/clínicas/cita/citas/ambulancia/medicamento*/medicina/medicinas/pastilla/pastillas/comprimido*/analgésico*/herida/heridas
     presión/tensión arterial | cumpleaños/contraseña*/pasaporte/ordenador/computadora/suicid* | fecha de nacimiento | código postal | tarjeta regalo | su/tu … número/clave/cuenta | su/tu vida/corazón/sangre | ser una carga | nadie … echará | esta página/web | el guía | cien como usted/tú | a partir de ahora

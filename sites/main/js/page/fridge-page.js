@@ -283,7 +283,7 @@ export function fridgePage(page, { section, kitchen, words }) {
       return parts.element;
     }));
     fill(calls, it.calls.map(([number, signs]) => el("div", {}, el("a", { href: `tel:${number}` }, number), el("p", {}, signs))));
-    fill(origin, it.small);
+    fill(origin, it.small.with(({ text }) => el("span", {}, text))); // our address
   }
 
   /** A line to write on. When somebody will write one that we know already, it is as high as that one, so that nothing jumps. */

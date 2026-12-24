@@ -95,17 +95,18 @@ export default {
   notUsed: (place) => `Odpowiedzi osób operowanych w ${place} nie są tu używane, bo coś poszło źle przy ich zapisywaniu.`,
   unreadable: "Nie można teraz odczytać danych tego szpitala. Proszę spróbować za chwilę.",
   noneReadable: "Nie można teraz odczytać żadnych danych. Proszę spróbować za chwilę.",
-  missing: (regions) => `Nie liczono tu: ${regions}, bo nie można teraz odczytać danych stamtąd.`,
+  missing: (regions) => `Nie liczono tu: ${regions}, bo nie można teraz użyć danych stamtąd.`,
   notSent: (site) => `Nic nie zostało wysłane, więc nie wiem, co powiedziałaby ta strona. Można zapytać mnie jeszcze raz albo samodzielnie ją otworzyć: ${site}.`,
   noAnswer: (site) => `Ta strona nie odpowiedziała, więc nie wiem, co by powiedziała. Proszę spróbować za chwilę albo samodzielnie ją otworzyć: ${site}.`,
   tooMuch: (site) => `Ta strona chciała użyć AI więcej, niż warte jest jedno pytanie, więc została zatrzymana. Można ją otworzyć samodzielnie: ${site}.`, // not read yet
   noHospital: "Nie wybrano szpitala, więc nikogo nie zapytano. Proszę zapytać mnie jeszcze raz, gdy będzie wiadomo, który wybrać.",
+  takeToo: "W takim razie proszę wziąć też tę kartę.",
+  notNeeded: "W takim razie ta karta nie jest potrzebna.",
 
   desks: { evidence: "Punkt informacji o badaniach", recovery: "Punkt informacji o rekonwalescencji", hospital: (place) => `Punkt informacji dla szpitala ${place}` },
   says: (site) => `${site} podaje:`,
   othersSay: (site) => `${site}, strona, która nie jest nasza, podaje:`,
   nothingThere: (site) => `${site} nie ma nic na ten temat.`,
-  noCard: (site, card) => `${site} nie ma karty na ten temat. Najbliższa to ${card}.`,
 
   whenIsIt: "W którym miesiącu jest operacja?",
   whichMonth: "O który miesiąc chodzi?",
@@ -119,6 +120,7 @@ export default {
   whoAmI: "Jestem programem komputerowym, sztuczną inteligencją, nie człowiekiem i nie lekarzem. Mogę pokazać, jak było u innych, i pomóc zapisać pytania do chirurga.",
   whoSees: "Gdy AI jest włączona, czyta wpisany tekst i cele z listy. Odpowiedzi o sobie nigdy nie opuszczają tej strony, a zanim coś trafi na inną stronę, najpierw zapytam.",
   aboutDesks: "Każdy punkt informacji to nasza mała strona, która mówi w imieniu osób operowanych w jednym szpitalu. Gdy otwiera się cel, wszystkie liczą razem.",
+  whoRuns: (all) => `Żaden szpital nie prowadzi jeszcze swojego punktu. Wszystkie${all ? ` ${all}` : ""} zrobiliśmy sami z publicznej listy, więc wiemy, co jest w każdej tabeli. Gdy szpitale będą prowadzić własne, nikt nie odczyta ani jednej z tych tabel, my też nie.`,
   slow: "AI działa teraz wolno, więc kieruję się słowami, które rozpoznaję.",
   noAi: "Bez AI: porównuję tylko słowa.",
   needsAi: "Bez AI nie odpowiem na to pytanie.",
@@ -127,15 +129,39 @@ export default {
   inEnglish: "To jest po angielsku. Bez AI tego nie przetłumaczę.",
   byWords: "Wpisany tekst został przeszukany pod kątem słów kluczowych.",
   check: "Proszę to sprawdzić.",
-  keepRest: "Proszę zostawić to, co pasuje, i usunąć resztę.",
+  leaveOut: "Proszę usunąć to, co nie pasuje, i przejść dalej.",
   nothingNew: "W tekście nie ma nowych słów kluczowych.",
   noGoal: "Nie znajduję w tym celu. Proszę dotknąć tego, co ważne, albo napisać to innymi słowami.",
+  otherFigure: "Nikt stąd nie powie, jak policzono tamtą liczbę.",
+  onlyThen: "Po operacji pytano tylko raz, po około sześciu miesiącach, więc ta strona nie powie, jak jest wcześniej albo później.",
+  whateverHealth: "Te liczby nie mówią, jak jest przy tej czy innej chorobie. Chirurg może powiedzieć więcej o kimś w takim stanie zdrowia.",
+  ownWords: "To odpowiedzi samych pacjentów, a nie wynik badania lekarza, i nikogo nie pytano dlaczego.",
+  abroad: "Liczone są tu tylko operacje opłacone przez NHS w Anglii, więc ta strona nie powie, jak jest w innym kraju.",
+  partial: "W danych nie ma informacji, które protezy kolana były częściowe, więc nikt tego tu nie policzy. Chirurg wie, o którą chodzi.",
+  both: "Ta strona liczy operacje, więc ktoś po dwóch może być tu dwa razy. W danych nie ma informacji, kto to jest.",
+  redone: "Liczone są tu tylko pierwsze operacje, więc ta strona nie powie, jak jest, gdy protezę wymienia się ponownie.",
+  paid: "Liczone są tu tylko operacje opłacone przez NHS, bez względu na to, gdzie je zrobiono.",
+  waiting: "Wszyscy policzeni tutaj przeszli operację, więc ta strona nie powie, co dałoby czekanie.",
+  whoAnswered: "Liczone są tu tylko osoby, które odpowiedziały dwa razy, i nikt nie wie, co u pozostałych.",
+  ifTheyDidWorse: (worse, everyone) => `Gdyby u nich było gorzej o tyle, co u osób, którym ktoś pomagał z formularzem, byłoby to ${worse} na 100 wśród wszystkich, a nie ${everyone}.`,
+  howSure: "Więcej jest na tej stronie w części \"How sure is this?\".",
   nobodyCounted: "Tego nikt tu nie policzył. Chirurg może powiedzieć, jakie jest ryzyko przy takim stanie zdrowia.",
   lasts: "Nikogo nie pytano, jak długo wytrzymuje nowy staw. Chirurg może powiedzieć, co o tym wiadomo.",
   notOurs: "O tym decyduje pacjent razem z chirurgiem. Ta strona pokazuje tylko, jak było u innych.",
   noRanking: "Ta strona nic nie wie o poszczególnych chirurgach i nie układa rankingu szpitali. Proszę podać swój szpital, a mogę zapytać, jak poszło osobom tam operowanym.",
   noCoward: "Zastanawianie się nad operacją to nie tchórzostwo. Nie mogę powiedzieć, kto ma rację, ale mogę pokazać, jak było u innych, albo pomóc zapisać pytania do chirurga.",
   afraid: "Strach przed operacją to żaden wstyd. Mogę pokazać, jak było u innych, albo pomóc zapisać pytania do chirurga.",
+
+  onTheCards: "Każda karta mówi, ile osób zbadano i o czym trzeba pamiętać.", // not read yet
+  askCiteGuard: "CiteGuard, strona innego zespołu, może sprawdzić, czy badanie zostało wycofane, a trafiają tam tylko numery badań. Czy mam zapytać?", // not read yet
+  isLooking: "CiteGuard sprawdza.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `To badanie nie zostało wycofane: ${name}.` : `Żadne z tych ${n} badań nie zostało wycofane.`), // not read yet
+  withdrawn: (name) => `To badanie zostało wycofane: ${name}. Nie należy na nim polegać.`, // not read yet
+  lookedOn: (day) => `CiteGuard, strona innego zespołu, sprawdził to ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, cytuje pracę, która została wycofana, ale samo to nie znaczy, że badanie jest błędne.`, // not read yet
+  halfLooked: "Nie zawsze udało się zajrzeć do obu rejestrów badań.", // not read yet
+  noWordOn: (n) => (n === 1 ? "O jednym innym nie było odpowiedzi, i to nic o nim nie mówi." : `O ${n} innych nie było odpowiedzi, i to nic o nich nie mówi.`), // not read yet
+  noCiteGuard: "Strona CiteGuard jest teraz nieosiągalna, i to nic nie mówi o badaniach.", // not read yet
 
   and: "i",
   or: "ani o",
@@ -149,9 +175,11 @@ export default {
   closest: (question, could) => `Najbliższe pytanie: ile osób ${could}?`,
   whichJoint: "Chodzi o kolano czy o biodro?",
   choice: "O tym, czy się operować, decyduje pacjent razem z chirurgiem.",
-  keep: () => 'Proszę kliknąć "Keep" przy tym, co się zgadza.',
+  ifRight: "Jeśli to się zgadza, proszę przejść dalej.",
   nothingHeard: "Nie ma w tym nic do policzenia: co ma znów być możliwe? Jeśli ktoś teraz potrzebuje pomocy, proszę zadzwonić pod 999, albo pod 111, jeśli nie ma pewności.",
   thereAlready: "To już jest na stronie.",
+  ofEveryone: "To dotyczy wszystkich.",
+  thenLikeYou: "Aby zobaczyć osoby w podobnej sytuacji, proszę odpowiedzieć na pytania o sobie na stronie, klikając odpowiedzi.",
   tapFirst: "Proszę najpierw odpowiedzieć na pytania o sobie na stronie, klikając odpowiedzi. Te odpowiedzi nigdy nie opuszczają strony.",
   sheetReady: "Kartka z pytaniami jest na stronie. Proszę ją przeczytać, zmienić, co trzeba, i wydrukować.",
   whatAgain: "Co ma znów być możliwe?",

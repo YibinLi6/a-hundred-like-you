@@ -22,6 +22,7 @@ const { learnLife } = await load("sites/main/js/life.js");
 const { sowingQuestion } = await load("sites/main/js/page/sowing-words.js");
 const { learn } = await load("sites/main/js/sentences.js");
 const { combined } = await load("sites/main/js/page/translation.js");
+const { sayAgain } = await load("sites/main/js/page/original.js");
 const { asMe, forWhom, fromMe } = await load("sites/main/js/page/wording.js");
 
 /**
@@ -38,7 +39,7 @@ const KNOWN = {
   },
   zh: {
     ai: /人工智能|AI/,
-    ofHundred: /每100(?:人|个像您这样的人)中，?有\{(\d)\}人/g, amongHundred: /^每100个做过\{1\}手术的人中，有\{2\}人/,
+    ofHundred: /每100(?:人|名\{\d\}|个像您这样的人)中，?有\{(\d)\}人/g, amongHundred: /^每100个做过\{1\}手术的人中，有\{2\}人/,
     you: /您/, saidByYou: "您说的",
     me: /我(?!母亲|们)/,
   },
@@ -160,6 +161,14 @@ for (const language of languages) {
     for (const { ref, ask } of cards) if (!/I will be helping/.test(ask) && Object.hasOwn(lines, ask)) assert.doesNotMatch(inThe(language, fromMe(t(ask), "mother"), ref), KNOWN[code].me);
   });
 
+  test(`${code}: what the guide has said of a card in English turns into it when the translation comes, without the line that said why`, () => {
+    const [{ title, says }] = cards.filter((card) => Object.hasOwn(lines, card.title) && Object.hasOwn(lines, card.says)), why = language.guide.inEnglish;
+    const text = (words, lang) => ({ type: "text", text: words, ...(lang && { lang }) }), card = { type: "card", ref: "E01" };
+    const heard = (parts) => sayAgain([text("… "), ...parts, text(why)], why, (sentence) => lines[sentence]);
+    assert.deepEqual(heard([text(`${title} `, "en"), card, text(". ", "en")]), [text("… "), text(`${lines[title]} `), card, text(". ")]);
+    assert.equal(heard([text("Nobody has translated this. ", "en"), card]), null, "then it stays as it was, with the reason");
+  });
+
   test(`${code}: a daughter who asks for her mother reads "at my mother's age"`, () => {
     const heading = fromMe(t("What was it at my age?"), "mother");
     assert.doesNotMatch(inThe(language, heading, "the four ages"), KNOWN[code].me);
@@ -228,6 +237,8 @@ const everythingTold = () => (telling ??= (async () => {
 const combinations = (traits) => traits.reduce((all, trait) => all.flatMap((about) => catalogue.traits[trait].bins.map((value) => ({ ...about, [trait]: value }))), [{}]);
 
 const late = { name: "North East", ok: false, reason: "late" }, changed = { name: "London", ok: false, reason: "changed", wrongDesks: [{ name: "One" }, { name: "Two" }] };
+/** Two regions whose numbers don't fit: one in the figure of some people, one only in how many there are. */
+const apart = { name: "North West", ok: false, reason: "apart", apart: [{ match: { now: "0", disability: "yes", sex: "woman" }, there: .97, elsewhere: .38 }, { match: {}, there: .4, elsewhere: .3 }] }, crowded = { ...apart, name: "South West", apart: [] };
 const HOSPITAL = "The Royal Orthopaedic Hospital";
 
 /** [where, the sentences, whether a visitor can get them from our tables] */
@@ -245,7 +256,10 @@ function* everythingSaid(count) {
       const rare = { ...everyone, people: 1, share, low, high, others: everyone.others.map(() => ({ people: 1234, of100 })) };
       yield [`${id} ${share} ${of100}`, sentences.sayAnswer(question, { ...answer, everyone: rare })];
     }
-    for (const regions of [{ answered: 7, asked: 9, leftOut: [late, changed] }, { answered: 1, asked: 2, leftOut: [late] }, { answered: 0, asked: 9, leftOut: [late, changed] }, { answered: 0, asked: 1, leftOut: [changed] }]) {
+    for (const regions of [
+      { answered: 7, asked: 9, compared: true, leftOut: [late, changed] }, { answered: 7, asked: 9, compared: true, leftOut: [apart, crowded] }, { answered: 5, asked: 7, compared: false, leftOut: [late, apart] },
+      { answered: 1, asked: 2, compared: false, leftOut: [late] }, { answered: 1, asked: 1, compared: false, leftOut: [] }, { answered: 0, asked: 9, compared: false, leftOut: [late, changed] }, { answered: 0, asked: 1, compared: false, leftOut: [changed] },
+    ]) {
       yield [`${id} without some regions`, sentences.sayAnswer(question, { ...answer, regions })];
     }
     if (traits.includes("now")) {
@@ -264,5 +278,5 @@ function* everythingSaid(count) {
       yield [`${id} at one hospital, and chance`, chanceOf(question, of100, { usual, low: 3, high: 60, where, maybeTheForm }, 256)];
     }
   }
-  for (const { name } of REGIONS) for (const more of [{ ok: true }, late, { reason: "missing" }, { reason: "nonsense" }, { reason: "changed" }, changed]) yield [name, sentences.sayRegion({ ...more, name })];
+  for (const { name } of REGIONS) for (const more of [{ ok: true }, late, { reason: "missing" }, { reason: "nonsense" }, { reason: "changed" }, changed, apart, crowded]) yield [name, sentences.sayRegion({ ...more, name })];
 }

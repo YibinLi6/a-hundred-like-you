@@ -5,6 +5,7 @@ import test from "node:test";
 import { boxes, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { catalogue, facts, visitWith } from "../helpers/visits.mjs";
+import { remember, turned } from "./languages.mjs";
 import { answered } from "./walk.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
@@ -27,7 +28,7 @@ export function answer(world) {
     const everyonesPain = `And the pain? Of everyone, ${facts["knee-pain-less"].text} had less than before.`;
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain);
     const info = await textOf(page, "#answer .info");
-    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. One in four who had the operation is counted. How sure is this? Check it yourself`), info);
+    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. One in four who had the operation is counted. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Check it yourself`), info);
     assert.ok(Math.abs(value("counted-share") - 25) < 2, "one in four is no longer true");
 
     const [first] = await boxes(page, "#answer .stand");
@@ -35,9 +36,32 @@ export function answer(world) {
     // A screen reader gets it as sentences.
     assert.match(await textOf(page, ".voice p"), new RegExp(`^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example-next")} more could, .+ ${value("example-last")} could not\\.$`));
 
-    await page.getByRole("button", { name: /^Everyone/ }).click();
+    await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
     assert.deepEqual(await others(page), [`${value("knee-kneel-next")} more could, but with more difficulty.`, `${value("knee-kneel-last")} could not. Some people never try.`]);
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain, "it says whom it counts, on both sides of the switch");
+  });
+
+  test("on a phone the first look says who is like the visitor, above the people, and on a laptop only the sentence beside them does", async (t) => {
+    const [page, spanish, chinese] = await Promise.all(["en", "es", "zh"].map(async (code) => {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844, before: (page) => remember(page, code) });
+      await turned(page, code);
+      await answered(page);
+      return page;
+    }));
+    const who = (page) => page.locator("#answer .result .who").evaluate((one) => (one.getClientRects().length ? one.innerText.trim() : ""));
+    assert.equal(await who(page), "(women with a disability who started out the same)");
+    assert.equal(await who(spanish), "(mujeres con una discapacidad que empezaron igual)");
+    assert.equal(await who(chinese), "像您这样的人：手术前情况相同的有残疾的女性。");
+    for (const one of [page, spanish, chinese]) {
+      const [[words], [people]] = await Promise.all([boxes(one, "#answer .who"), boxes(one, "#answer .stand")]);
+      assert.ok(words.top > 0 && words.bottom <= people.top, `the words end at ${words.bottom}, and the people begin at ${people.top}`);
+    }
+    await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
+    assert.equal(await who(page), "", "everyone is nobody in particular");
+    await page.locator("#answer .switch").getByRole("button", { name: /^People like you/ }).click();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    assert.equal(await who(page), "");
+    assert.match(await textOf(page, "#answer .info"), /^Counted from [\d,]+ women with a disability who /);
   });
 
   test("one tap leads to where the visitor can count it, in the same tab, and no address says what they asked", async (t) => {

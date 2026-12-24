@@ -156,12 +156,10 @@ for (const code of LANGUAGES) {
     const desks = [say.desks.evidence, say.desks.recovery, say.desks.hospital("Epsom")];
     assert.equal(new Set(desks).size, 3);
     assert.ok(desks[2].includes("Epsom"));
-    const card = '"Sleep was a little better" [E16]';
-    for (const text of [...desks, ...desks.flatMap((desk) => [say.says(desk), say.othersSay(desk), say.nothingThere(desk), say.noCard(desk, "it")])]) assert.ok(desks.some((desk) => text.includes(desk)), text);
-    for (const text of [say.nothingThere(desks[0]), say.noCard(desks[0], card)]) {
-      assert.deepEqual(guard(text, { cards: ["E16"], told: text }).filter(({ type }) => type === "struck" || type === "unknown"), [], text);
-      assert.equal(captionOf(text), text);
-    }
+    for (const text of [...desks, ...desks.flatMap((desk) => [say.says(desk), say.othersSay(desk), say.nothingThere(desk)])]) assert.ok(desks.some((desk) => text.includes(desk)), text);
+    const none = say.nothingThere(desks[0]);
+    assert.deepEqual(wrongIn(none, none), [], none);
+    assert.equal(captionOf(none), none);
     for (const lead of [say.says(desks[1]), say.othersSay("Sow Clock")]) assert.match(lead, /[:：]$/);
     if (code !== "en") for (const desk of desks.slice(0, 2)) assert.doesNotMatch(desk, /\bdesk\b/);
   });

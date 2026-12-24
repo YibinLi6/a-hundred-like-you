@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
+import { answerWith, caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
@@ -176,7 +176,7 @@ export function troubleKeeping(world) {
     const page = await openPage(t, world.sites, { path: "#knee-kneel", before: (page) => page.addInitScript(KEEPS_NOTHING) });
     for (let left = 5; left > 0 && await page.locator("#about").isVisible(); left--) {
       const title = await page.locator("#about h1").innerText();
-      await page.locator("#about .ballot button").first().click();
+      await answerWith(page);
       await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText !== title, title);
     }
     await answered(page);

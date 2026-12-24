@@ -186,12 +186,12 @@ own. Added up over the region, the streams cancel and the exact region total rem
 ```
 
 Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, `ages.json`, every bundle, every
-`region.json`, the two card files, what their cards say in Spanish and Chinese (`cards.es.json` and `cards.zh.json` at each of the two desks), and the two `plan.json` with the lines for the fridge. `region.json` pins its
+`region.json`, the two card files, what their cards say in Spanish and Chinese (`cards.es.json` and `cards.zh.json` at each of the two desks), the two `plan.json` with the lines for the fridge, and the `studies.json` of each desk with the numbers (DOIs) of the studies behind its cards. `region.json` pins its
 bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry. `desk.json` pins the
 desk's tables and `own.json`, and is signed with the desk's key. No desk knows what is usual elsewhere,
 so none signs `usual.json`. The page checks whatever it fetches against that chain. A region that is
-missing, late or changed, or whose sum makes no sense, is left out and named, and the others still
-answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine regions, but not
+missing, late or changed, whose sum makes no sense, or whose numbers don't fit those of all the others,
+is left out and named, and the others still answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine regions, but not
 `desks.json`, `ages.json`, the cards and the lines for the fridge.
 
 We may put new files online while a page is open. So before it gives up on a changed file, it reads
@@ -245,7 +245,7 @@ const count = await Count.open({ base });            // reads epoch.json and the
 const table = await count.table("knee-kneel", { onRegion(r) {} });
 //   r: { id, name, desks, ok, people, noise?, reason?, wrongDesks? }. The next three count from this table
 const answer = count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
-//   { everyone: Step, steps: [Step], chosen: 2, about, regions: {answered, asked, leftOut}, desks }
+//   { everyone: Step, steps: [Step], chosen: 2, about, regions: {answered, asked, compared, leftOut}, desks }
 //   chosen is "everyone" when no step has 100 people
 //   Step: { traits: ["now","disability"], match: {now: "0", disability: "yes"}, people, can, share, low, high,
 //           levels: [n,n,n,n,n], hundred: [n,n,n,n,n], others: [{ people, of100 }, { people, of100 }] }
@@ -260,6 +260,11 @@ const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, notComp
 - A step uses the question's traits in order, up to the last one the visitor answered. A skipped
   trait is left out of the match, and the next one still counts.
 - The page starts at the narrowest step with at least 100 people. Steps under 30 are not offered.
+- Before the regions are added up, `compare.js` compares each one with all the others. Without it, no share
+  that the page shows of a group of at least 100 people may lie more than 5 points outside the range that
+  chance explains, and no region may have more than twice as many people in a group as all the others
+  together. A region that breaks this is left out of the question (`reason: "apart"`), as long as five
+  stay. No region of today breaks it ([how it was chosen](../research/README.md#if-one-hospital-lies)).
 - `share` is the fraction whose answer is one of `counted`. `low` and `high` are the 95% Wilson interval,
   1.5 points wider on each side, because figures also move from one year to the next. A page rounds them
   outwards. Tried on a later year, this range held for 96 of 100 people ([ranges.py](../research/ranges.py)).
@@ -285,6 +290,7 @@ Text from a model may contain references in square brackets. The page replaces e
 | `[count:knee-kneel]` `[everyone:knee-kneel]` `[people:knee-kneel]` | a number the page counted |
 | `[partly:knee-kneel]` `[rest:knee-kneel]` | what became of the others |
 | `[everyone:knee-kneel:partly]` `[everyone:knee-kneel:rest]` | the same, among everyone |
+| `[everyone:knee-kneel:woman]` `[count:knee-kneel:woman]` | all women, and those who were like the visitor otherwise. The other groups have names like `man`, `disability`, `before-0`, `illnesses-2`, `80-or-over` and `woman:80-or-over` (`sites/main/js/compare/groups.js`) |
 | `[better:knee-kneel]` `[same:knee-kneel]` `[worse:knee-kneel]` | how many do better, the same or worse than before the operation |
 | `[E07]`, `[H03]` | a card of the evidence or recovery desk |
 | `[RRF:knee-kneel]` | one hospital's own figure |
@@ -332,7 +338,7 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 
 | Agent | Tools |
 | --- | --- |
-| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, evidence desk, recovery desk, and `website_count_people_like` for a site that asks this network. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there, and the websites of other teams with the first message (`sites/main/neighbours.json`) |
+| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, `website_compare`, evidence desk, recovery desk, and `website_count_people_like` for a site that asks this network. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there, and the websites of other teams with the first message (`sites/main/neighbours.json`) |
 | `goal_finder` | `website_propose_goals` |
 | `sheet_writer` | `website_write_sheet` |
 
@@ -341,12 +347,24 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 | `look` | read | `card`, or nothing | one card: its title, what it says, on whom it was tried and its limits. Without one: the card that fits the visitor's last words, or else what this page is, the scene, joint, question on stage, goals and their state, cards shown, sheet state |
 | `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]`, `also: [{quote, about}]` for what they told of their life, `emergency` | a sentence that says what was heard, and which were refused and why (quote not found, unknown question) |
 | `show_answer` | write | `question`, `group`: `like_me` or `everyone` | a sentence with the reference in it; or that the visitor has to tap something first, that nobody was asked about this, or that no figures can be read |
+| `compare` | write | `by`: whom the visitor wants the figure counted again for, such as `women and men`, `how it was before`, `age`, or `why theirs is different`. `question`, or nothing for the figure on the screen | finished sentences with references in them, which the visitor reads word for word; or that nobody was asked about this; or what they have to tap first |
 | `write_sheet` | write | `language`, `questions: [{ask, ask_en, source}]` | which were refused and why (an unknown source, a number, no question, too long, the second for one source) |
 | `count_people_like` | read, bridge, any site | `request`: the whole question in plain words | `reply`, in finished sentences: the figure, its group and range, what was not known, limits, source and link. Its core also goes past all models, as the private value `a_hundred_like_you` |
 
 **Network `people_like`**, for the agents of other sites. It is a single agent of the same name with one
 tool, `website_count_people_like`, and runs on the caller's model. `docs/ASK-US.md` is for the sites
 that call it. The page itself runs `hundred`.
+
+**The same figure for other people.** "Why is mine lower than everyone's?" "And for men?" "What about people over
+80?" The tables hold the answer, and code gives it (`sites/main/js/compare/`), with an AI and without one. In English,
+Spanish and Chinese it understands the question itself, before any model is asked. Otherwise the guide calls `compare`
+and learns only that there is an answer: the figures in it are references, and it isn't told whom of the groups the
+visitor belongs to. The page goes to "Why 12 and not 30?", where each group stands in a row of its own, and a tap puts
+these people on the stage. What the visitor said about themselves stays as it is.
+
+Three rules hold for all of it. Nothing is called a cause. No figure is about fewer than 100 people. And every row is
+counted over the same regions as the answer beside it. `ages.json` can't leave a region out, so there are no ages
+while one is missing or doesn't fit.
 
 Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evidence`), `recovery` (front
 man `recovery_desk`, bridge read `first_weeks`), and on every hospital desk `desk` (front man `desk`,
@@ -372,6 +390,28 @@ runtime lets one yes go to a website once. A desk answers each question in it wi
 `agents.ask([id])` sends it like an offer. `agents.sentAbout(desk, questionId)` gives the references that came
 back, or undefined as long as nobody has asked. A question that was asked in one place is never asked again in
 the other.
+
+**Our recovery desk asks one thing back, and nobody is asked unless two agents agree.** The desk knows its cards, and
+our guide has read what the visitor wrote. Neither has both, and that stays so.
+
+1. The desk's agent reads the request and names in `ask_back` what else it would like to know. Code makes one of four
+   questions of it, such as "Do you have stairs at home?", or none (`shared/agents/asks-back.js`). It is asked only when
+   it belongs to the request and an answer brings one more card. It is never about health, and never stands beside a
+   card that can't wait. It ends the desk's answer.
+2. The page has words for the usual answers in ten languages, such as "my bed is upstairs" or "I live in a bungalow"
+   (`sites/main/js/life.js`). Then it keeps the question back at once. For everything else our guide gets the question
+   and what the visitor wrote, in one short call beside the conversation (`agents.aside()`). It copies the words that
+   answer the question, or it writes ASK. Code checks that the visitor wrote those words, and that they can be about it.
+3. When they have answered it already, the guide keeps it back. Otherwise it stands in the desk's bubble, with the words
+   that a "Yes" sends. Code sends these over the bridge, and one more card comes. A "No" that brings no card stays here.
+   A mere "yes" or "no" that somebody types while the question stands there counts like the tap
+   (`sites/main/js/yes-or-no.js`).
+
+Without an AI, or after 4 seconds, the page passes the question on. There is one question for a visit.
+`sites/main/js/asked-back.js` does all this, the entry in `agents.log` holds it in `asks`, and the list of who was asked
+says it in words. Other websites get the question at the end of the reply, and can come back with the answer. On the
+desk's own page its agent has read what the visitor wrote, so it decides alone. The question stands below its answer
+there, and a tap leads to the card, which is on that page already.
 
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
@@ -401,6 +441,18 @@ other sites can call it all the same, on `/bridge/action-bridge.html` of either 
 answer within 12 seconds is left out. `agents.log` holds each request with `byCode`: `alone`. The page keeps
 the request together with what came back. When a goal, the joint or what they told changes, the request is
 another one, and the page is empty again.
+
+**Whether a study still stands.** A visitor can have the studies behind the cards looked up at CiteGuard,
+another team's website: beside the page for the appointment, on each card of the evidence desk, by asking the
+guide, and all 61 at once on the evidence desk's own page. Code asks (`shared/agents/withdrawn.js`) over that
+website's bridge, one study after the other, and no agent takes part. Before the tap nothing of it is loaded.
+What goes out is `audit_doi` with `{ query }`, the number (DOI) of one study from the desk's `studies.json`,
+and no other word. What comes back is what OpenAlex and Crossref say of the study and of the works it cites.
+The page takes four things from it: whether the study has been withdrawn, whether both registers answered,
+how many of the works that it cites have been, and the day. The DOI has to be the one we sent, and no other
+word gets onto the page. An answer may take 6 seconds, and all together 12, or 1.5 for each study if that is
+more. What was found stays with the visit, so nobody is asked twice. The question of a withdrawn study is
+taken off the visitor's page.
 
 **What others read.** A published network file is complete: no address in braces, and no link slot that only
 our page can fill. Each has a sentence `cannot_do`. A network with one agent does not list its page actions,
@@ -487,7 +539,8 @@ on the main site belongs in the site map.
 
 Then it empties the lines of our scripts and styles that are nothing but a comment (`tools/comments.mjs`): about a
 sixth of their weight. No line moves, so an error on a page points to the right line here. The runtime stays as
-the organisers wrote it, and the kit and "Check our work" keep their comments, because we ask visitors to read them.
+the organisers wrote it, and the kit, "Check our work" and `count/compare.js`, to which it links, keep their comments, because we
+ask visitors to read them.
 
 Then it names in every page the files that its scripts import (`tools/preload.mjs`), so that a browser
 fetches them all at once instead of learning of them one after the other. The main page keeps most of
@@ -515,6 +568,7 @@ visit.choose(questionId, stepIndex | "everyone")
 visit.cards     // cards shown: [{ ref: "E07", goal, ... }];  await visit.showCards(["E07"])
 visit.hospital  // { code, name, town, url } | null;          visit.setHospital(code)
 await visit.showHospital("RRF:knee-kneel")
+await visit.compared()            // loads visit.comparison: the same figures for other people. .rows(question, { by }), .show({ question, by })
 visit.sheet     // { language, by: "agent"|"page", questions: [{ id, kind, goal, source, ask, askEn }], more } | null;  await visit.writeSheet({...})
 visit.scene     // "arrive" | "heard" | "about" | "answer" | "sheet";               visit.go(scene, questionId?)
 visit.on("change", fn)
@@ -543,7 +597,7 @@ agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, requ
 agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part
 ```
 
-On the main site `agents.offers`, `agents.ask(ids)` and `agents.decline(ids)` come on top, as above. And
+On the main site `agents.offers`, `agents.ask(ids)`, `agents.decline(ids)` and `agents.askedBack` come on top, as above. And
 nobody waits long for a machine there: when our free AI has not found the goals after 5 seconds and the page's
 own words are sure of one, the page goes on with those and says so. The visitor's own AI gets 12.
 

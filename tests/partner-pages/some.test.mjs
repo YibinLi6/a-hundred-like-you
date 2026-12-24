@@ -152,12 +152,12 @@ test("the answer says how many could, what became of the others, and who counted
   assert.deepEqual([wider, missing], ["", ""]);
 });
 
-test("a group that is wider than asked, a region that did not answer and a figure under 1 are said", () => {
+test("a group that is wider than asked, a region that is left out and a figure under 1 are said", () => {
   const said = sayTogether({ ...ANSWER, desks: 228, missing: 1, isWider: true, of100: 0, others: [53, 47] });
-  assert.match(said.caption, /^The 228 desks that answered together: fewer than 1 of 100 women with a disability could kneel/);
-  assert.equal(said.missing, "One region did not answer.");
+  assert.match(said.caption, /^228 desks together: fewer than 1 of 100 women with a disability could kneel/);
+  assert.equal(said.missing, "One region is left out.");
   assert.equal(said.wider, "Even in all of England too few people were like that in everything, so this is a wider group.");
-  assert.equal(sayTogether({ ...ANSWER, missing: 2 }).missing, "2 regions did not answer.");
+  assert.equal(sayTogether({ ...ANSWER, missing: 2 }).missing, "2 regions are left out.");
 });
 
 test("for every question the answer is made of whole sentences", () => {

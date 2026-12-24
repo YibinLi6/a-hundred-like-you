@@ -18,7 +18,7 @@
 //   isSure   false where an AI may understand more than our word lists do
 
 import { fold } from "../agents/quotes.js";
-import { topicsIn } from "../agents/topics.js";
+import { desksOn } from "../agents/topics.js";
 import { readAsk } from "../count/ask.js";
 import { aboutSome } from "./about-some.js";
 import { labelOf, sayFigure, shortOf } from "./figures.js";
@@ -214,9 +214,9 @@ function figure(desk, typed) {
   if (!ids.length) return null;
   const answer = figureOf(desk, ids, typed), advice = othersFor(desk, typed).filter((who) => who === "recovery").map((who) => askWay(desk, who, typed));
   if (asked) return { ...answer, ways: [...answer.ways, ...advice] };
-  const known = topicsIn(typed).length ? [askWay(desk, "recovery", typed)] : [];
+  const who = desksOn(desk.words.topicsIn(typed)).find((one) => one === "recovery"), known = who ? [askWay(desk, who, typed)] : [];
   // "Can I drive soon?" is about themselves, and "How many could drive?" is not.
-  if (known.length && desk.words.asks("us", typed)) return { say: `${ONLY_HERE} ${OTHER_DESKS.recovery.knows}`, ways: [...known, whatWentHere(desk, ids[0])] };
+  if (who && desk.words.asks("us", typed)) return { say: `${ONLY_HERE} ${OTHER_DESKS[who].knows}`, ways: [...known, whatWentHere(desk, ids[0])] };
   return { ...answer, say: `${NOT_ASKED} ${desk.figures[ids[0]] ? "This comes closest:" : "Something close to it was asked."}`, ways: [...answer.ways, ...known] };
 }
 
@@ -249,6 +249,8 @@ function theChoice(desk, typed) {
 
 /** Whatever it was: what this desk knows, and who knows the rest. */
 function nothing(desk, typed) {
+  const [knows] = desksOn(desk.words.topicsIn(typed)); // "What anaesthetic do they use?" There is a card on that.
+  if (knows) return { say: `${ONLY_HERE} ${OTHER_DESKS[knows].knows}`, ways: [askWay(desk, knows, typed)], isSure: false };
   const ask = (who, label, short) => ({ label, short, desk: who, request: generalRequest(desk, who, typed) });
   return {
     say: `${NOTHING} Others know more:`,

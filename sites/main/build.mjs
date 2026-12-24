@@ -11,7 +11,7 @@ import { IN_THE_NETWORK } from "./js/action-list.js";
 import buildForHospitals from "./kit/for-hospitals/build.mjs";
 
 /** Other teams' websites that a visitor can ask: see js/neighbour-list.js. */
-const { neighbours: NEIGHBOURS } = JSON.parse(await readFile(new URL("neighbours.json", import.meta.url), "utf8"));
+const { neighbours, byCode } = JSON.parse(await readFile(new URL("neighbours.json", import.meta.url), "utf8")), NEIGHBOURS = [...neighbours, ...byCode];
 
 /** What search engines and AI agents read first. {main} in them stands for the address of the main site. */
 export const READ_FIRST = ["robots.txt", "sitemap.xml", "llms.txt"];
@@ -33,7 +33,7 @@ export async function publishMain({ origins, out, catalogue }) {
     // Second, because the page itself runs the first one. docs/ASK-US.md is about this one.
     more: [{ name: "people_like", text: await readFile(new URL("agents/people_like.hocon", import.meta.url), "utf8"), fill: { site: `${origins.main}/` } }],
     aliases: ["a_hundred_like_you", "people_like_you"],
-    pageActions: ["look", "propose_goals", "show_answer", "write_sheet"],
+    pageActions: ["look", "propose_goals", "show_answer", "compare", "write_sheet"],
     bridgeActions: ["count_people_like"],
     about: IN_THE_NETWORK,
     peers: [origins.evidence, origins.recovery, ...Object.values(origins.desks), ...new Set(NEIGHBOURS.map(({ url }) => new URL(url).origin))],

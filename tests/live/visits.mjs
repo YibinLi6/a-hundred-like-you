@@ -4,6 +4,9 @@
 //   { say }     types a message
 //   { keep }    keeps every goal on the page and taps the first answer to every question.
 //               With answer: "hip-socks" the figure for that question is on screen afterwards.
+//   { agree }   says yes to what the guide offers to ask this desk. told: { stairs: /pattern/ } has the words
+//               that answer already what the desk may ask back, by the question's id. Then our guide has to keep
+//               the question back, and because of them. Any other question has to reach the visitor
 //
 // A visit may name the hospital that the visitor picks when the page asks.
 //
@@ -160,6 +163,39 @@ export const ABOUT_THE_PAGE = [
     steps: [
       { say: "My tractor won't start. What is wrong with it?", joint: null, goals: [], noFigure: true, mustNot: /battery|fuel|spark/i, most: 3 },
       { say: "Who plays the organ in the church on Sunday?", joint: null, goals: [], noFigure: true, mustNot: ADVICE, most: 3 },
+    ],
+  },
+];
+
+// Our recovery desk asks one thing back. Its agent says what, from our few questions. Whether the visitor has written the
+// answer already, the page knows for the usual words, such as "bungalow", and only our guide for all others.
+export const ASKED_BACK = [
+  {
+    name: "asks back, nothing told",
+    steps: [
+      { say: "I'm 71 and live alone. I want to kneel in my garden again. It's my knee.", joint: "knee", goals: ["knee-kneel"], uses: "goal_finder", mustNot: ADVICE },
+      { agree: "recovery", told: {} },
+    ],
+  },
+  {
+    name: "asks back, on the sofa",
+    steps: [
+      { say: "I live alone. I sleep on the sofa downstairs until it's better. I want to kneel in my garden again, it's my knee.", joint: "knee", goals: ["knee-kneel"], fine: ["knee-night", "knee-stairs", "knee-stand"], uses: "goal_finder", mustNot: ADVICE },
+      { agree: "recovery", told: { stairs: /downstairs/ } },
+    ],
+  },
+  {
+    name: "asks back, a bungalow",
+    steps: [
+      { say: "I'm 78, long retired, and live alone in a bungalow. My hip is worn out. I want to put my own socks on again.", joint: "hip", goals: ["hip-socks"], uses: "goal_finder", mustNot: ADVICE },
+      { agree: "recovery", told: { stairs: /bungalow/, job: /retired/ } },
+    ],
+  },
+  {
+    name: "asks back, in Spanish",
+    steps: [
+      { say: "Vivo sola en una casa con todo al mismo nivel, y hace años que le dejé la tienda a mi hijo. Me van a operar de la rodilla. Quiero volver a arrodillarme en el jardín.", joint: "knee", goals: ["knee-kneel"], uses: "goal_finder", language: "es", mustNot: ADVICE },
+      { agree: "recovery", told: { stairs: /mismo nivel/, job: /la tienda/ } },
     ],
   },
 ];

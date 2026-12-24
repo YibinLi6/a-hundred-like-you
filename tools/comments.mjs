@@ -5,8 +5,10 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-/** These stay as they are: the organisers' runtime, and what visitors are asked to read, the kit and "Check our work". */
-const AS_THEY_ARE = new Set(["runtime", "kit", "check"]);
+/** These stay as they are: the organisers' runtime, and what visitors are asked to read, the kit and "Check our work" with the rule it links to. */
+const AS_THEY_ARE = ["runtime/", "kit/", "check/", "count/compare.js"];
+/** Whether a file keeps its comments, by its path in a built website. */
+export const staysAsItIs = (file) => AS_THEY_ARE.some((place) => file.startsWith(place));
 /** The terms under which a file may be used belong to it. */
 const TERMS = /copyright|licen[cs]e|spdx/i;
 
@@ -79,7 +81,7 @@ export async function emptyComments(folder) {
   const files = (await readdir(folder, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile() && /\.(js|css)$/.test(entry.name));
   await Promise.all(files.map(async ({ parentPath, name }) => {
     const file = path.join(parentPath, name);
-    if (AS_THEY_ARE.has(path.relative(folder, file).split(path.sep)[0])) return;
+    if (staysAsItIs(path.relative(folder, file).replaceAll(path.sep, "/"))) return;
     const text = await readFile(file, "utf8");
     try {
       const shorter = withoutComments(text, { isStyle: name.endsWith(".css") });

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { catalogue, load, read } from "./helpers/source.mjs";
 
 const { Words } = await load("shared/agents/words.js");
-const { closestCards, findCards } = await load("shared/agents/cards.js");
+const { findCards } = await load("shared/agents/cards.js");
 const { findStatistics } = await load("shared/guard/statistics.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const { outcomeAction } = await load("sites/desk/js/outcome.js");
@@ -99,7 +99,6 @@ test("our main page gets references, for the list of problems, too", async () =>
 test("a card of another desk is read word for word, and nothing that leads elsewhere", () => {
   const card = "Kneel on something soft first. Source: NHS England, on [A Hundred Like You](http://recovery.test/#H21).";
   assert.deepEqual(readReply("recovery", card, SITES.recovery), { text: "The recovery desk says: Kneel on something soft first. That is from NHS England.", url: "http://recovery.test/#H21" });
-  assert.equal(readReply("recovery", `There is no card on this. What comes closest: ${card}`, SITES.recovery).text, "The recovery desk has nothing on exactly that. What comes closest: Kneel on something soft first. That is from NHS England.");
   assert.deepEqual(readReply("evidence", "There is no card on this.", SITES.evidence), { text: "The evidence desk has nothing on that.", url: null });
   for (const other of [card.replace("recovery.test", "elsewhere.test"), "Kneel on something soft first.", ""]) assert.equal(readReply("recovery", other, SITES.recovery), null, other);
   assert.deepEqual(Object.keys(OTHER_DESKS), ["recovery", "evidence"]);
@@ -157,18 +156,15 @@ test("a card that only shares a word with a request is none about it", () => {
   // When it is, and which kind of joint, is not yet what somebody asks about. Nor is it how people feel when they ask which of two is better.
   for (const about of ["Should I lose weight before the operation?", "Is a partial knee better than a full one?", "Is robot surgery better?", "Which hospital is better?"]) assert.deepEqual(find("evidence", about), about.startsWith("Which") ? ["E22"] : [], about);
   assert.equal(find("evidence", "What can I do before the operation?", "knee")[0], "E20");
-  assert.equal(find("evidence", "Is there anything for a partial knee?", "knee")[0], "E01");
+  assert.deepEqual(find("evidence", "Is there anything for a partial knee?", "knee"), []);
   assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee").includes("E19"), false, "whether something works is not about work");
   assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee")[0], "E04");
   for (const [about, ref] of [["urination", "H15"], ["raised toilet seat", "H03"], ["when to call 999", "H01"], ["driving", "H19"]]) assert.equal(find("recovery", about, "knee")[0], ref, about);
   assert.equal(find("evidence", "Was hilft beim Knien nach einem neuen Knie?", "knee")[0], "E01");
 });
 
-test("for something no card is about, the closest ones can be found", () => {
-  const closest = (desk, about, joint) => closestCards(REAL[desk], words, { about, joint }).map(({ ref }) => ref);
-  assert.equal(closest("recovery", "climbing a ladder", "knee")[0], "H08");
-  assert.ok(closest("evidence", "dancing", "hip").includes("E11"));
-  assert.deepEqual(closest("evidence", "tractors", "hip"), []);
+test("the title of a card finds that card first", () => {
+  for (const [desk, cards] of Object.entries(REAL)) for (const { ref, title, joints } of cards.cards ?? cards) assert.equal(find(desk, title, joints.length === 1 ? joints[0] : undefined)[0], ref, title);
 });
 
 test("each goal of the catalogue has a card at one of the desks", () => {
@@ -196,7 +192,7 @@ test("the search tells other sites' agents the titles and references, and no num
     assert.ok(other.cards.every(({ reference, title, limits, link }) => reference && title && limits && new URL(link)));
     assert.equal((await searchAction({ ...search, share: true }).execute({ about: "tractors" })).report, "There is no card on this.");
     const dancing = await searchAction({ ...search, share: true }).execute({ joint: "hip", about: "dancing" });
-    assert.match(dancing.report, /^There is no card on this\. The closest: [^[]+ \[E\d\d\]/);
+    assert.deepEqual([dancing.report, dancing.cards], ["There is no card on this.", []], "none is named that is about something else");
     assert.ok([own, other].every(({ cards }) => cards.length) && own.cards.every(({ link }) => link === undefined), "on the desk's own page a link would lead to where the visitor is");
   } finally {
     globalThis.fetch = before;

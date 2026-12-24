@@ -9,6 +9,7 @@ import { t, together } from "../../ui/translate.js";
 import { adding } from "./adding.js";
 import { aloud } from "./aloud.js";
 import { cardsFor, help, weeks } from "./cards.js";
+import { compare } from "./compare.js";
 import { headline } from "./headline.js";
 import { heights } from "./heights.js";
 import { hospital } from "./hospital.js";
@@ -18,7 +19,7 @@ import { memory } from "./memory.js";
 import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
 import { painLine } from "./pain.js";
-import { whom } from "./whom.js";
+import { inShort, whom } from "./whom.js";
 import { forWhom, fromMe, lower } from "./wording.js";
 import { wrong } from "./wrong.js";
 
@@ -50,12 +51,13 @@ export function answer(page) {
   const sure = el("p");
   const regions = el("p");
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
-  const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, t`How sure is this?`);
-  const toCheck = el("a", { class: "words", href: "check/#count" }, t`Check it yourself`); // an address with the question would stay in the browser's history
+  const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, el("span", {}, t`How sure is this?`));
+  const toCheck = el("a", { class: "words", href: "check/#count" }, el("span", {}, t`Check it yourself`)); // an address with the question would stay in the browser's history
   const down = el("p", { class: "down" });
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong
-  const parts = [levels(page), limits(page), both, help(page), hospital(page), weeks(page), onward(page)];
+  const others = compare(page, { draw, toPart }); // why 12 and not 30
+  const parts = [others, levels(page), limits(page), both, help(page), hospital(page), weeks(page), onward(page)];
   const below = el("div", { class: "below" }, parts.map(({ element }) => element));
   const info = el("div", { class: "info" }, counted.element, sure, regions, down);
   const beside = el("div", { class: "sides" }, sides, close);
@@ -69,6 +71,7 @@ export function answer(page) {
     if (section.hidden) return;
     if (what === "cards") drawBrought();
     // The guide can change whom the page shows, as the visitor can.
+    if (what === "answer") others.leave();
     if (what === "answer" && !section.classList.contains("asking") && visit.shown(page.places.now.question)) draw();
   });
   page.voice.agents.on("partner-reply", () => { if (!section.hidden) drawBrought(); });
@@ -149,6 +152,7 @@ export function answer(page) {
     const mine = ++run;
     const coming = stage.gather(question, { sex: question.traits.includes("sex") ? visit.tapped("sex") : null });
     const patience = pause(PATIENCE);
+    others.prepare();
     if (visit.shown(question.id) && !again) return draw();
     const desks = visit.count.regions.reduce((all, region) => all + region.desks, 0);
     section.classList.add("asking");
@@ -170,25 +174,28 @@ export function answer(page) {
     if (mine === run) draw();
   }
 
-  /** Which of the groups in the answer is on stage, as `sayAnswer` wants to know it. */
+  /** Which of the groups in the answer is on stage, as `sayAnswer` wants to know it, or "others": one of those in compare.js. */
   function onStage(question) {
-    const { answer, step, group } = visit.shown(question.id);
-    const chosen = group === "everyone" ? "everyone" : step;
-    return { answer, step, chosen, counted: chosen === "everyone" ? answer.everyone : answer.steps[chosen], said: (side) => forWhom(sayAnswer(question, { ...answer, chosen: side }), page.whose) };
+    const { answer, step, group } = visit.shown(question.id), theirs = others.onStage;
+    const chosen = theirs ? "others" : group === "everyone" ? "everyone" : step;
+    const counted = (side) => (side === "others" ? theirs.step : side === "everyone" ? answer.everyone : answer.steps[side]);
+    const said = (side) => (side === "others" ? theirs.said : forWhom(sayAnswer(question, { ...answer, chosen: side }), page.whose));
+    return { answer, step, chosen, counted, said };
   }
+
+  const alike = () => (page.whose ? t`Like your ${t(page.whose)}` : t`People like you`); // on the switch, and before who they are
 
   /** Writes the answer that is on stage. Returns what the picture needs. */
   function say() {
     const question = visit.questions.get(page.places.now.question);
-    const { answer, step, chosen, counted: group, said } = onStage(question);
+    const { answer, step, chosen, counted: people, said } = onStage(question);
     const mine = said(chosen);
     const alone = step === "everyone" || Boolean(page.places.now.everyone); // there is nobody to compare with
     fill(close, mine.close);
     sides.hidden = alone || Boolean(mine.close);
     beside.hidden = sides.hidden && !mine.close;
     if (!sides.hidden) {
-      const alike = page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
-      for (const [button, name, side] of [[like, alike, step], [everyone, t`Everyone`, "everyone"]]) {
+      for (const [button, name, side] of [[like, alike(), step], [everyone, t`Everyone`, "everyone"]]) {
         const number = lower(said(side).number);
         fill(button, el("span", {}, name, " "), el("b", {}, number));
         label(button, "aria-label", t`${name}: ${number} of 100`); // "Everyone 30" could be thirty of them
@@ -202,10 +209,10 @@ export function answer(page) {
     drawBrought();
     const both = sides.hidden ? [chosen] : [chosen === "everyone" ? step : "everyone", chosen];
     first.classList.toggle("loss", both.some((side) => said(side).still)); // it needs more room, on both sides of the switch
-    words = () => keepingRoom(question, both.map((side) => () => write(question, answer, side, said(side))));
+    words = () => keepingRoom(question, both.map((side) => () => write(question, answer, side, people(side), said(side))));
     holdingFocus(words);
     result.tell(together(mine.sentence, ...mine.others.map(({ text }) => text), mine.still));
-    return { question, answer, chosen, counted: group, said: mine };
+    return { question, answer, chosen, counted: people(chosen), said: mine };
   }
 
   function draw() {
@@ -221,16 +228,16 @@ export function answer(page) {
     page.voice.stands();
   }
 
-  /** The number, its sentence, and who was counted, for one side of the switch. */
-  function write(question, answer, side, said) {
-    const group = side === "everyone" ? answer.everyone : answer.steps[side];
+  /** The number, its sentence, and who was counted, for one side of the switch, or for a group of other people. */
+  function write(question, answer, side, group, said) {
     result.write({
-      share: ofHundred(group.share), of: said.among, what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean),
-      aside: aboutTrying(question) && NEVER_TRIED, loss: said.still,
+      share: ofHundred(group.share), of: said.among, what: said.what ?? t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean),
+      aside: aboutTrying(question) && NEVER_TRIED, loss: said.still, name: alike(), like: typeof side === "number" ? inShort(question, group) : null,
     });
     counted.draw(question, said);
-    fill(sure, together(said.unused, giveOrTake(group), COUNTED, toLimits, toCheck));
-    fill(regions, answer.regions.leftOut.length > 0 && together(said.regions, askAgain("words")));
+    fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED, toLimits, others.linkFor(question), toCheck));
+    const { leftOut } = answer.regions, canStillCome = leftOut.some(({ reason }) => reason !== "apart"); // numbers that don't fit would be the same again
+    fill(regions, leftOut.length > 0 && together(said.regions, canStillCome && askAgain("words")));
   }
 
   /** How many cards the evidence desk has sent on this. Before the visitor has asked for any, only the question stands there. */
@@ -277,6 +284,7 @@ export function answer(page) {
     section,
     title: t`How it went`,
     show({ question }) {
+      others.leave();
       ask(visit.questions.get(question));
       stage.stand(stand);
     },

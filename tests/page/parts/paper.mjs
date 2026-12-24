@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { answerWith, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 
 const NIGHT = { scene: "answer", question: "knee-night" };
@@ -60,7 +60,7 @@ export function paper(world) {
     assert.deepEqual(await print(page), CLEAN, "a question");
     await page.emulateMedia({ media: "screen" });
     const first = await titleOf(page);
-    await page.locator("#about .ballot button").first().click();
+    await answerWith(page);
     await page.waitForFunction((first) => document.querySelector("#about h1").textContent !== first, first);
     await page.goBack();
     await page.locator('#about .ballot [aria-pressed="true"]').waitFor();
