@@ -93,10 +93,14 @@ export function cards(world) {
   });
 
   test("on a phone nobody has more than eight and a half screens to go", async (t) => {
-    const page = await openPage(t, world.sites, { ...PHONE, ...at("knee-work") }); // the longest one
-    await withCards(page);
-    await page.locator("#wrong").waitFor();
-    const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
-    assert.ok(screens <= 8.5, `${screens.toFixed(1)} screens`);
+    for (const id of ["knee-work", "knee-kneel"]) { // the longest one, and the one with the question about sowing
+      const page = await openPage(t, world.sites, { ...PHONE, ...at(id) });
+      await withCards(page);
+      await page.locator("#wrong").waitFor();
+      if (id === "knee-kneel") await page.locator("#weeks .sowing").waitFor();
+      const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+      t.diagnostic(`${id}: ${screens.toFixed(1)} screens`);
+      assert.ok(screens <= 8.5, `${id}: ${screens.toFixed(1)} screens`);
+    }
   });
 }

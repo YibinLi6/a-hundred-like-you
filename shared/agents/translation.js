@@ -46,7 +46,7 @@ function piecesOf(text, leads) {
  * nothing has. head and tail are ready. So is what stands in the middle of the English as a mark: [1] is
  * the first of `marks`. The visitor's own words in quotation marks are such, too.
  *
- * :param leads: what is ready in any case, such as "El mostrador de estudios dice:"
+ * :param leads: what is ready in any case, such as "Nuestra página sobre la investigación médica dice:"
  */
 export function toTranslate(text, leads = []) {
   const pieces = piecesOf(text, leads);

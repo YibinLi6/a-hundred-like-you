@@ -12,6 +12,14 @@ export function labelOf(desk, id) {
   return `${name}, after a new ${joint}`;
 }
 
+const goalOf = ({ id, joint }) => id.slice(joint.length + 1);
+
+/** The same on a small button next to what is said about another question: "After a new hip", or "Do my own shopping". */
+export function shortOf(question, beside) {
+  if (goalOf(question) === goalOf(beside)) return `After a new ${question.joint}`;
+  return question.joint === beside.joint ? question.name : undefined;
+}
+
 export const isLeftOut = (desk, id) => !desk.figures[id] && (questionOf(desk, id).leaveOut ?? []).some((start) => desk.code.startsWith(start));
 
 /** Why there is no figure from here, or null if there is one. */

@@ -83,9 +83,9 @@ async function checkStatements(read, region, findings) {
       if (Object.keys(agreed).some((field) => statement[field] !== agreed[field])) wrong("desk.json was signed for another list of desks.");
       const ownBytes = await read(`${folderOf(code)}/own.json`), signed = (await sha256(ownBytes)) === statement.own;
       if (!signed) wrong("own.json is not the one the desk signed.");
-      const { figures } = parseFile(toText(ownBytes), "own.json");
-      checkFigures(figures);
-      return { ...statement, figures: signed ? figures : null }; // what the desk didn't sign is not its word
+      const { figures, heldBack } = parseFile(toText(ownBytes), "own.json");
+      checkFigures(figures, heldBack);
+      return { ...statement, figures: signed && figures ? { ...heldBack, ...figures } : null }; // what the desk didn't sign is not its word
     } catch (error) {
       wrong(error.message);
       return null;

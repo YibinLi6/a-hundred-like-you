@@ -1,0 +1,248 @@
+// The page in the visitor's language: how it turns into it, and a whole visit in which nobody needs a word
+// of English. tests/page/languages.test.mjs compares the sentences themselves.
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
+import { offer, openSlips } from "../helpers/offers.mjs";
+import { visitWith } from "../helpers/visits.mjs";
+import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { answered } from "./walk.mjs";
+
+const PHONE = { width: 390, height: 844 };
+const WIDTHS = [[1440, 900], [1024, 768], [390, 844], [360, 640]];
+const GOALS = [
+  { quote: "volver a arrodillarme en mi jardín", question: "knee-kneel" },
+  { quote: "dormir toda la noche", question: "knee-night" },
+  { quote: "bailar en la boda de mi nieta", closest: ["knee-walk", "knee-stand"] },
+];
+
+/** A language as the tests need it: `browser` is what its readers ask for, `says` what stands on the page. */
+const SPANISH = {
+  code: "es", browser: "es-ES",
+  offer: "En español",
+  madeBy: /^Traducción hecha por una IA y repasada por otra\. Ninguna persona la ha revisado todavía\./,
+  urgent: /llame al 999.*llame al 111/,
+  headline: "Antes de decir que sí, conozca a cien personas como usted.",
+  figure: /^\d+ de cada 100 personas como usted /,
+  words: "Quiero volver a arrodillarme en mi jardín y dormir toda la noche. Es la rodilla.",
+  sheet: ["Para mi cita", "Lo que me importa", "de cada 100 personas como yo", "Lo que quiero preguntar"],
+  forMother: { words: "Mi madre ya no puede ponerse los calcetines. Es la cadera.", figure: /^\d+ de cada 100 personas como su madre /, sheet: "Para la cita de mi madre" },
+};
+
+/** Words that hardly a sentence of ours does without in English, and that no other language of the page has. */
+const ENGLISH = "(?<![\\p{L}\\p{N}])(?:the|and|of|you|your|with|were|this|that|what|have|from|people|could|who)(?![\\p{L}\\p{N}])";
+/** Where English may stand: the way back to it, a desk's own cards, names of others, the words that go out, and the surgeon's copy. */
+const MAY_BE_ENGLISH = "#language, #name, #help article, #weeks article, .card, a[lang=en], .own > [lang=en], .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
+
+/** Texts in sight that somebody who reads no English can't read, with the names that a screen reader says. */
+const strange = (page) => page.evaluate(([words, may]) => {
+  const english = new RegExp(words, "iu"), found = [];
+  const look = (one, said) => {
+    const text = said.replace("A Hundred Like You", "");
+    if (!/\p{L}{2}/u.test(text) || !one.checkVisibility() || one.closest(may)) return;
+    if (/^en/.test(one.closest("[lang]").lang) || english.test(text)) found.push(text.trim().replace(/\s+/g, " ").slice(0, 120));
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walker.nextNode());) if (!node.parentElement.closest("script, style, template, noscript")) look(node.parentElement, node.data);
+  for (const name of ["aria-label", "alt", "title", "placeholder"]) for (const one of document.querySelectorAll(`[${name}]`)) look(one, one.getAttribute(name));
+  look(document.body, document.title);
+  return found;
+}, [ENGLISH, MAY_BE_ENGLISH]);
+
+const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
+/** The files of languages that a window has fetched. */
+function filesOf(page) {
+  const files = [];
+  page.context().on("request", (request) => { if (/\/languages\//.test(request.url())) files.push(new URL(request.url()).pathname); });
+  return files;
+}
+
+export function languages(world) {
+  /** A visit that is on its way, in a tab that has turned into this language. */
+  async function inside(t, { code }, options) {
+    const remember = (page) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
+    const page = await openPage(t, world.sites, { ...options, before: remember });
+    await turned(page, code);
+    return page;
+  }
+
+  test("only somebody whose browser asks for a language that we have is offered it, and nobody else fetches a file for it", async (t) => {
+    for (const locale of ["en-GB", "nl-NL"]) {
+      let files;
+      const page = await openPage(t, world.sites, { locale, before: async (page) => { files = filesOf(page); } });
+      assert.equal(await page.locator("#language").isVisible(), false, locale);
+      for (const line of ["#turned", "#say-urgent"]) assert.equal(await page.locator(line).isVisible(), false, locale);
+      await page.locator("#say").fill("I want to kneel in my garden again");
+      await page.waitForTimeout(300);
+      assert.deepEqual(files.filter((path) => path !== "/js/languages/en.js"), [], locale);
+    }
+  });
+
+  for (const language of [SPANISH]) {
+    const { code, browser: locale } = language;
+
+    test(`${code}: with one tap on the first screen everything on it is in the visitor's language, and with one more it is English again`, async (t) => {
+      let files;
+      const page = await openPage(t, world.sites, { locale, before: async (page) => { files = filesOf(page); } });
+      await page.getByRole("link", { name: "The recovery desk" }).waitFor(); // comes last, with the list of our other websites
+      const button = page.locator("#language"), english = await textOf(page, "main");
+      assert.deepEqual([await button.innerText(), await button.getAttribute("lang"), await page.evaluate(() => document.documentElement.lang)], [language.offer, code, "en"]);
+      assert.ok(!files.some((path) => path.includes(`/${code}`)), `before the tap: ${files}`);
+      await button.click();
+      await turned(page, code);
+      assert.equal(await titleOf(page), language.headline);
+      assert.match(await textOf(page, "#turned"), language.madeBy);
+      assert.match(await textOf(page, "#say-urgent"), language.urgent);
+      assert.deepEqual(await strange(page), []);
+      assert.deepEqual([await button.innerText(), await button.getAttribute("lang")], ["English", "en"]);
+      await page.reload();
+      await ready(page);
+      await turned(page, code);
+      await button.click();
+      await turned(page, "en");
+      assert.equal(await textOf(page, "main"), english);
+      await page.reload();
+      await ready(page);
+      assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+    });
+
+    test(`${code}: the first message turns the page by itself, and whoever goes back to English stays there`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale: "en-GB", kept: visitWith([], { off: true }) });
+      assert.equal(await page.locator("#language").isVisible(), false);
+      await page.locator("#say").fill(language.words);
+      await page.keyboard.press("Enter");
+      await turned(page, code);
+      await scene(page, "heard");
+      assert.match(await textOf(page, "#turned"), language.madeBy);
+      assert.match(await textOf(page, "#turned"), language.urgent); // on the first screen it stood in English
+      assert.deepEqual(await strange(page), []);
+      assert.equal(await page.locator("#heard .band").count(), 2);
+      await page.locator("#language").click();
+      await turned(page, "en");
+      assert.equal(await page.locator("#turned").isVisible(), false);
+      assert.match(await textOf(page, "#heard .foot"), /^Next: /);
+      await page.locator("#guide textarea").fill(language.words);
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(1500);
+      assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+    });
+
+    for (const [how, size, off] of [["with the AI, on a large screen", { width: 1440, height: 900 }, false], ["without an AI, on a phone", PHONE, true]]) {
+      test(`${code}: nobody needs a word of English from the first message to the sheet, ${how}`, async (t) => {
+        const page = await openPage(t, world.sites, { ...size, locale, kept: visitWith([], { off }) });
+        const isFine = async (where) => {
+          assert.deepEqual(await strange(page), [], where);
+          assert.deepEqual(await faultsOf(page), [], where);
+        };
+        await page.locator("#language").click();
+        await turned(page, code);
+        await isFine("the first screen");
+        await page.locator("#arrive .examples button").first().click();
+        await scene(page, "heard");
+        await isFine("what was heard");
+        await page.locator("#heard .foot .btn").first().click();
+        await scene(page, "about");
+        while (await page.locator("#about").isVisible()) {
+          const title = await titleOf(page);
+          await isFine(title);
+          await page.locator("#about .ballot button").nth(1).click();
+          await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
+        }
+        await answered(page);
+        assert.match(await titleOf(page), language.figure);
+        await isFine("the answer");
+        await page.locator("#asked").click();
+        await page.locator("dialog.asked[open]").waitFor();
+        await isFine("who was asked");
+        await page.keyboard.press("Escape");
+        await page.locator("#ai").click();
+        await page.locator("dialog.setup[open]").waitFor();
+        await isFine("the AI settings");
+        await page.keyboard.press("Escape");
+        await page.locator("#answer .pain button").click();
+        await scene(page, "pain");
+        await isFine("the pain");
+        await page.goBack();
+        await answered(page);
+        await goTo(page, { scene: "sheet" });
+        await page.locator("#sheet .table .paper img.deep").first().waitFor();
+        await isFine("the sheet");
+        const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts().then((all) => all.map((text) => text.replace(/\s+/g, " ")));
+        for (const words of language.sheet) assert.ok(sheet.includes(words), `${words} is not in: ${sheet}`);
+        for (const words of ["For my appointment", "What matters to me", "of 100 people like me", "What I want to ask"]) assert.ok(copy.includes(words), `${words} is not in: ${copy}`);
+        // Each question stands there twice, and the surgeon's copy has the same ones.
+        const asked = await page.locator("#sheet .table .paper .asks .english").allInnerTexts();
+        assert.ok(asked.length >= 3 && asked.every((ask) => copy.includes(ask.replace(/\s+/g, " "))), asked.join(" | "));
+      });
+    }
+
+    test(`${code}: somebody who asks for their mother reads about her`, async (t) => {
+      const { forMother } = language;
+      const page = await inside(t, language, { kept: visitWith([{ quote: forMother.words, question: "hip-socks" }]), place: { scene: "answer", question: "hip-socks" } });
+      await answered(page);
+      assert.match(await titleOf(page), forMother.figure);
+      await goTo(page, { scene: "sheet" });
+      await page.locator("#sheet .table .paper img.deep").first().waitFor();
+      const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts();
+      assert.ok(sheet.includes(forMother.sheet), sheet);
+      assert.match(copy.replaceAll("’", "'"), /For my mother's appointment/);
+    });
+
+    test(`${code}: an offer of the guide can be read before the English words of it go out`, async (t) => {
+      const page = await inside(t, language, { kept: visitWith(GOALS, { told: [["alone", "Vivo sola"]] }), place: { scene: "answer", question: "knee-kneel" } });
+      await openSlips(page);
+      assert.deepEqual(await strange(page), []);
+      assert.deepEqual(await page.locator(".slips .sent q").allInnerTexts(), ["What should somebody who lives alone get ready before a new knee?", "What helps people kneel after a new knee?"]);
+      assert.equal(await page.locator(".slips blockquote > q").count(), 2);
+      assert.deepEqual(await faultsOf(page), []);
+      assert.ok(await offer(page).isVisible());
+    });
+
+    test(`${code}: the words of every scene are whole and clear at four widths, and with letters twice as large`, async (t) => {
+      const SCENES = {
+        pictures: { scene: "arrive", view: "pictures" }, heard: { scene: "heard" },
+        answer: { scene: "answer", question: "knee-kneel" }, pain: { scene: "answer", view: "pain", question: "knee-kneel" }, found: { scene: "answer", view: "found", refs: ["H01"], question: "knee-kneel" },
+        hospital: { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" }, sheet: { scene: "sheet" },
+      };
+      const untapped = visitWith(GOALS); // whoever has tapped everything isn't asked again
+      untapped.visit.taps = [];
+      const [first, about, page] = await Promise.all([
+        inside(t, language, {}), inside(t, language, { kept: untapped, place: { scene: "about", question: "knee-kneel" } }),
+        inside(t, language, { kept: visitWith(GOALS, { cards: ["E01", "H01"], hospital: "RTG", figures: ["RTG:knee-kneel"] }), place: SCENES.answer }),
+      ]);
+      await Promise.all([scene(about, "about"), answered(page)]);
+      async function look(page, name) {
+        for (const letters of [16, 32]) {
+          await lettersOf(page, letters);
+          for (const [width, height] of letters === 16 ? WIDTHS : WIDTHS.slice(2)) {
+            await page.setViewportSize({ width, height });
+            await page.waitForTimeout(150);
+            assert.deepEqual(await faultsOf(page), [], `${name} at ${width} by ${height}, letters of ${letters}`);
+            assert.deepEqual(await strange(page), [], name);
+          }
+        }
+        await lettersOf(page, 16);
+      }
+      await look(first, "arrive");
+      await look(about, "about");
+      for (const [name, place] of Object.entries(SCENES)) {
+        await goTo(page, place);
+        await scene(page, place.view ?? place.scene);
+        if (name === "answer") await answered(page);
+        if (place.refs) await page.locator("#found .cards h2").first().waitFor();
+        await look(page, name);
+      }
+    });
+
+    test(`${code}: when its file doesn't come, the page stays English, says nothing and works`, async (t) => {
+      const page = await openPage(t, world.sites, { locale, expected: /Failed to (?:load resource|fetch dynamically)/, before: (page) => page.route(`**/page/languages/${code}.js`, (route) => route.abort()) });
+      await page.locator("#language").click();
+      await page.waitForTimeout(500);
+      assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+      assert.equal(await page.locator("#turned").isVisible(), false);
+      await page.getByRole("button", { name: "My knee" }).click();
+      await scene(page, "pictures");
+    });
+  }
+}

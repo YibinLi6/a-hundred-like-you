@@ -14,10 +14,16 @@ export const NO_CARD = "There is no card on this.";
 // as a job there is a topic of its own.
 const NO_TOPIC = new Set(`knee knees hip hips replacement replacements replaced operation op surgery people person help helps helped before after
   what which who when where why how many much time times long back even actually really still good better best first start thing things anything something
-  day days week weeks work works worked need needs needed home`.split(/\s+/));
+  day days week weeks work works worked need needs needed home few last lasts safe one ones matter matters someone somebody anyone anybody everyone everybody`.split(/\s+/));
 // Somebody who tells this wants to hear about it first, whatever else they ask.
-const ABOUT_THEM = new Set(["living alone", "looking after"]);
+const ABOUT_THEM = new Set(["living alone", "help at home", "looking after"]);
 const BEFORE = "before the operation";
+// These topics say when, or with which kind of joint, and not what somebody wants to know. "Should I lose
+// weight before the operation?" is not for the card on exercise before the operation.
+const SETTINGS = new Set([BEFORE, "partial knee", "full knee"]);
+const OF_SETTINGS = new Set(["partial", "half", "full", "total", "whole"]);
+// A question which of two is better has a subject, too, although none of its words tells it.
+const COMPARES = /\b(?:better|safer|worse) than\b|\bwhich (?:\w+ ){0,3}(?:better|best|safer|safest)\b/i;
 const FEW_GOALS = 4; // a card with more is about everything
 
 // "drive" and "driving", but not "council" and "counting".
@@ -46,11 +52,10 @@ function fitOfGoals(card, wanted) {
 const isForJoint = (joint) => ({ joints }) => !joint || !joints?.length || joints.includes(joint);
 
 function pick(cards, { joint, about, questions }) {
-  const asked = tellingWords(about);
-  const named = topicsIn(about);
-  // A card whose title is about the topic comes before one that only touches on it.
-  const worthOf = (topic, title) => (ABOUT_THEM.has(topic) ? 14 : 6) + (title.includes(topic) ? 2 : 0);
+  const asked = tellingWords(about).filter((word) => !OF_SETTINGS.has(word));
+  const named = topicsIn(about), subjects = named.filter((topic) => !SETTINGS.has(topic)), settings = named.filter((topic) => SETTINGS.has(topic));
   const wanted = suffixesOf(questions);
+  const hasSubject = wanted.size > 0 || subjects.length > 0 || asked.length > 0 || COMPARES.test(about);
   // Exercise before the operation is not what somebody means who asks about exercise.
   const isTooEarly = ({ topics }) => topics?.includes(BEFORE) && !named.includes(BEFORE);
   const hits = (text) => hitsIn(text, asked);
@@ -58,9 +63,11 @@ function pick(cards, { joint, about, questions }) {
     .filter(isForJoint(joint))
     .map((card) => {
       const title = named.length ? topicsIn(card.title) : [];
-      const topics = named.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + worthOf(topic, title), 0);
+      // A card whose title is about the topic comes before one that only touches on it.
+      const worthOf = (topics) => topics.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + (ABOUT_THEM.has(topic) ? 14 : 6) + (title.includes(topic) ? 2 : 0), 0);
       const words = hits([...(card.topics || []), ...(card.situations || []), card.when || ""].join(" "));
-      const score = fitOfGoals(card, wanted) + topics + words * 4 + hits(card.title) * 3 - (isTooEarly(card) ? 3 : 0);
+      const fit = fitOfGoals(card, wanted) + worthOf(subjects) + words * 4 + hits(card.title) * 3;
+      const score = fit + (fit > 0 || !hasSubject ? worthOf(settings) : 0) - (isTooEarly(card) ? 3 : 0);
       const inText = hits(card.says);
       // A card that says "put weight on the leg" is not about losing weight.
       return { card, score: score > 0 || inText > asked.length / 2 ? score + Math.min(inText, 2) : 0 };
@@ -94,10 +101,11 @@ export function closestCards(cards, words, { joint, about = "" }) {
 }
 
 // These sentences say nothing without the one before them.
-const GOES_ON = /^(?:It|They|That|This|These|Those|But|So|Then|Do the same|The same|If it|If they|If so|In another|The others|Another)\b/;
+const GOES_ON = /^(?:It|They|That|This|These|Those|But|So|Then|Do the same|The same|If it|If they|If so|In another|The others|Another|The advice|The \d+ hours|After that|On stairs they|With a new hip, wait)\b|\bwithout it\b/;
 const WARNS = /\b(?:999|111)\b/;
 // What somebody wants to hear who asks "When may I?"
-const SAYS_WHEN = /\b\d+ (?:hours?|days?|weeks?|months?)\b|\b(?:until|unless|wait|not to)\b|^Don't\b/;
+const SAYS_WHEN = /\b(?:\d+|several|a few) (?:hours?|days?|weeks?|months?)\b|\b(?:until|unless|wait|not to)\b|^Don't\b/;
+const FAR = 2;
 const ANSWER = 46; // words
 const WITH_A_WARNING = 50;
 const BRIEF = 30;
@@ -132,9 +140,10 @@ function weigh(card, { words, request }) {
 
 // What stands on a card that answers a request: one or more of its sentences as they are, next to each
 // other. A title such as "Driving again: when, and whom to ask first" is no answer yet.
-function answerOn(card, { words, request, isBrief }) {
+function answerOn(card, { words, request, isBrief, isAlone }) {
   const { says, limits } = weigh(card, { words, request });
   const isUrgent = card.when === "urgent";
+  if (isUrgent && isAlone) return card.says;
   const all = isUrgent ? says : [...says, ...limits];
   const mostOf = (sentences) => Math.max(0, ...sentences.map(({ worth, isElsewhere }) => (isElsewhere ? 0 : worth)));
   const inLimits = mostOf(limits) > mostOf(says) || mostOf(says) === 0;
@@ -145,7 +154,13 @@ function answerOn(card, { words, request, isBrief }) {
   // call are always told from the first one on.
   const start = all.findIndex(({ isElsewhere }) => !isElsewhere);
   const mayStart = (one, i) => i === start || (!isUrgent && one.worth > 0 && !GOES_ON.test(one.text) && (!one.isLimit || inLimits));
-  const worthOf = (some) => some.reduce((sum, one) => sum + one.worth, 0) + (some[0] === all[start] ? 0.8 : 0) + some.length * 0.05;
+  // The sentence of an advice that is far nearer to the request than the others comes first: often there is
+  // only room for one. What a study found stays in its order.
+  const waitsFor = ([first, ...others]) => {
+    const by = Math.max(...others.map(({ worth }) => worth), 0) - first.worth;
+    return by > FAR && !card.strength ? by : 0;
+  };
+  const worthOf = (some) => some.reduce((sum, one) => sum + one.worth, 0) - waitsFor(some) + (some[0] === all[start] ? 0.8 : 0) + some.length * 0.05;
 
   let best = null;
   for (const [from, first] of all.entries()) {
@@ -155,6 +170,12 @@ function answerOn(card, { words, request, isBrief }) {
       if (isHalf(some) || (best && lengthOf(some) > most(some))) continue;
       if (!best || worthOf(some) > worthOf(best) || lengthOf(best) > most(best)) best = some;
     }
+  }
+  // Nobody can read on where the card is not on show: "Ask first if you have poor blood flow."
+  const last = all.indexOf(best?.at(-1)), rest = isAlone && best ? all.slice(last + 1) : [];
+  for (const next of rest) {
+    if (next.isElsewhere || next.isLimit !== all[last].isLimit || lengthOf([...best, next]) > most([...best, next])) break;
+    best = [...best, next];
   }
   return (best ?? says).map(({ text }) => text).join(" ");
 }
@@ -166,11 +187,13 @@ function answerOn(card, { words, request, isBrief }) {
  * :param cards: the cards, best first
  * :param words: a Words that has learnt the request
  * :param isBrief: true when there is little room
+ * :param isAlone: true when the card itself is not on show. Then more of it is told, and signs that need a
+ *   call in full
  */
-export function answersFrom(cards, words, request, { isBrief = false } = {}) {
+export function answersFrom(cards, words, request, { isBrief = false, isAlone = false } = {}) {
   const [first, ...others] = cards;
   if (!first) return [];
   const missing = first.when === "urgent" ? [] : topicsIn(request).filter((topic) => !first.topics?.includes(topic));
   const second = missing.length ? others.find((card) => card.when !== "urgent" && topicsIn(card.title).some((topic) => missing.includes(topic))) : undefined;
-  return [first, second].filter(Boolean).map((card) => ({ ref: card.ref, text: answerOn(card, { words, request, isBrief: isBrief || second !== undefined }) }));
+  return [first, second].filter(Boolean).map((card) => ({ ref: card.ref, text: answerOn(card, { words, request, isAlone, isBrief: isBrief || second !== undefined }) }));
 }

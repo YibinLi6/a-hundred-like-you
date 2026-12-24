@@ -164,8 +164,8 @@ export class Count {
    *
    * :return: { code, name, url, ok: true, figure } where figure is { people, of100, before? }. It is
    *   null if fewer than 30 people answered there, or, with `leftOut: true`, if the catalogue leaves
-   *   this hospital's answers out. When the desk can't be used: { ..., ok: false, reason: "late" |
-   *   "missing" | "changed" }.
+   *   this hospital's answers out. (A desk can also hold a figure back. Ours don't: the build looks.)
+   *   When the desk can't be used: { ..., ok: false, reason: "late" | "missing" | "changed" }.
    */
   async own(code, questionId) {
     const question = questionOf(this.catalogue, questionId);

@@ -12,7 +12,7 @@ import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { deskAskedFor, findsGoals, knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
+import { deskAskedFor, findsGoals, isForADesk, knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
 import { learn, named, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
 
 // Without an example to copy: a small model sends the example.
@@ -218,11 +218,7 @@ export class VisitAgents extends Agents {
     this.#isCalm = options.goOn === true;
     const turn = await super.send(text, options);
     if (turn.urgent) visit.reword(turn.urgent.rest);
-    if (this.#neighbours.finish()) {
-      // The goals came on stage just now, after the answer. It has to stay in sight there.
-      if (turn.ok) options.onCaption?.(turn.parts, { final: true });
-      return turn;
-    }
+    if (this.#neighbours.finish()) return turn;
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
     if (!visit.matchWords().understood) return turn;
@@ -248,11 +244,15 @@ export class VisitAgents extends Agents {
   async withoutAi(words, code) {
     const visit = this.#visit, before = visit.goals.length;
     await prepare(visit, words);
-    const { understood, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
-    if (!understood) return knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt }) ?? (isSetUp && before > 0 ? null : say);
-    const { byWords, keepRest, noAi, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
-    if (visit.goals.length > before) return joined([isSetUp ? byWords : noAi, keepRest]);
-    return isSetUp ? nothingNew : joined([noAi, thereAlready]);
+    const asksADesk = isForADesk(visit); // before the words are goals
+    const { understood, why, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
+    const { byWords, keepRest, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
+    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, keepRest]);
+    const known = knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt });
+    if (known) return known;
+    if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);
+    if (understood) return isSetUp ? nothingNew : joined([noAi, thereAlready]);
+    return isSetUp && before > 0 ? null : say;
   }
 }
 

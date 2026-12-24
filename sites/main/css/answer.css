@@ -5,6 +5,7 @@
 .answer .first:has(.sides[hidden]) { grid-template-areas: "result info" "result info" "go info" "stand stand"; }
 .result { grid-area: result; display: flex; align-items: flex-end; align-self: start; gap: var(--gap); margin-bottom: var(--spare, 0); letter-spacing: 0; text-wrap: initial; }
 .figure { flex: none; }
+@media (forced-colors: active) { .figure { forced-color-adjust: none; color: CanvasText; } } /* or Chrome puts a box behind the number that reaches over the people */
 .than { display: block; margin-bottom: 1rem; }
 .than:empty { display: none; }
 /* "of 100 people like you" stays on one line, also next to the widest number. */
@@ -104,13 +105,15 @@
 .levels b { padding-bottom: .55rem; font: 640 2.125rem/1 var(--display); }
 .levels .counts span { font-weight: 700; }
 .levels + .t-head { margin-top: 1.5rem; }
-/* The wider groups behind the number, each with its size and its figure. A tap shows one on the stage. */
+/* The wider groups behind the number, each with its size and its figure. A tap shows one on the stage. The figure
+   stands below the words when it would leave them no room beside it, as "12 de cada 100" can. */
 .groups { margin-block: .75rem 2rem; }
 #limits h3 { margin-top: 2rem; }
 #limits .t-head + p { margin-top: .75rem; font-size: 1.3125rem; }
-.groups button { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; width: 100%; min-height: var(--touch); padding: .7rem 0 .8rem; border-top: var(--line) solid var(--ink); text-align: start; font-size: 1.3125rem; line-height: 1.3; }
+.groups button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; width: 100%; min-height: var(--touch); padding: .7rem 0 .8rem; border-top: var(--line) solid var(--ink); text-align: start; font-size: 1.3125rem; line-height: 1.3; }
+.groups span { flex: 1 1 9.75rem; }
 .groups b { flex: none; font: 640 1.5rem/1 var(--display); }
-.groups button[aria-pressed="true"] { margin-inline: -1rem; width: calc(100% + 2rem); padding-inline: 1rem; background: var(--ink); color: var(--ground); --ring: var(--ground); }
+.groups button[aria-pressed="true"] { --out: min(1rem, var(--side)); margin-inline: calc(-1 * var(--out)); width: calc(100% + 2 * var(--out)); padding-inline: var(--out); background: var(--ink); color: var(--ground); --ring: var(--ground); }
 @media (forced-colors: active) { .groups button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; } }
 @media (hover: hover) { .groups button[aria-pressed="false"]:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 
@@ -138,6 +141,10 @@
 .folds .words:focus-visible { outline-offset: -8px; }
 .folds .when + details > summary:focus-visible { outline-offset: -4px; }
 .weeks:has(.folds) { row-gap: 0; }
+/* Next to the advice on kneeling: a sentence with a month to choose in it, for the guide (sowing.js). */
+.sowing .t-label { margin-top: 0; }
+.sowing select { height: var(--touch); margin-block: .25rem .5rem; padding: 0 .35em; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; }
+.sowing .btn { margin-top: 1.25rem; }
 /* What to call for after the operation waits behind one line. */
 .calls { margin-top: 2.5rem; border-top: var(--line) solid var(--ink); }
 .calls > summary { display: block; min-height: var(--touch); padding: 1rem 0 1.25rem; font: 600 1.5rem/1.2 var(--display); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
@@ -176,6 +183,8 @@
 .onward img { width: 18rem; height: auto; }
 .onward.paper-next { --ground: #FFF; --ink: #1D1B2E; }
 @media (hover: hover) { .onward button:hover span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
+/* Without its colour it would look like a title, and not like something to press. */
+@media (forced-colors: active) { .onward { border-top: var(--line) solid; } .onward span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 
 /* One column: the number and what it says, the people, and only then where the number comes from. The
    first look ends with the switch, and the next step peeps out from behind the guide's bar, so that nobody
@@ -209,8 +218,11 @@
   .part { padding-top: 3.5rem; }
   .signs { padding-block: 2rem 2.5rem; }
   .signs section { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
-  .signs section b { font-size: 5.5rem; }
+  .signs section b { font-size: min(5.5rem, 44vw); } /* 999 is whole, also with large letters */
   .signs li { font-size: 1.3125rem; }
+  /* Other languages have longer words. With letters twice as large they need the room of the dash. */
+  :root:not(:lang(en)) .signs li { padding-inline-start: min(1.6rem, 7.2vw); font-size: min(1.3125rem, 10.9vw); }
+  :root:not(:lang(en)) .signs li::before { width: min(.55em, 3.2vw); }
   .levels li { grid-template-columns: minmax(0, 1fr) auto; padding-top: .75rem; }
   .levels li > span { grid-column: 1 / -1; padding-bottom: .25rem; }
   .levels img { max-width: 100%; }
@@ -336,6 +348,9 @@
   .result { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .sentence .t-say { margin-bottom: 0; }
   .sides .switch { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
+  .groups button { flex-wrap: wrap; justify-content: start; gap: .25rem; }
+  .signs section > :first-child { font-size: min(1.75rem, 13.5vw); }
+  .signs li { padding-inline-start: 1.1rem; font-size: min(1.3125rem, 11.5vw); }
 }
 @media (max-width: 40rem) and (prefers-reduced-motion: no-preference) {
   .tries[open] { transition: transform .22s ease-out; @starting-style { transform: translateY(100%); } }

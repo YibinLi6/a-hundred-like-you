@@ -2,6 +2,7 @@
 export default {
   "warning signs": "qui … appeler/appelle/prévenir | quand … appeler/consulter/inquiéter/urgences | urgences/fièvre/frissons | signe/signes … alerte/danger/alarme | mal tourné/passé | se déboîte/déboîter",
   "living alone": "vis/vit/habite/suis/serai/vivre/vivant seul/seule | toute seule | personne … maison/aider/moi | veuve/veuf",
+  "help at home": "aide à/a la maison/domicile | qui … aider/aide/aidera … maison/domicile | qui … occuper/occupe/occupera de moi | besoin de quelqu'un … moi/maison/nuit",
   "getting ready": "préparer/prépare/préparé/préparatifs | avoir … prêt/prête | aménager/acheter … maison",
   "looking after": "m'occuper/occupe de ma/mon/mes/lui/elle | aider/aide/soigner/soigne ma/mon/mes femme/mari/mère/père/parents/soeur/frère | aidant/aidante/aidants | ma/mon femme/mari/mère/père … rentre/maison",
   "how long in hospital": "combien … hôpital/hospitalisé/hospitalisée/nuits/reste/rester | jours … hôpital | sortir/sortie/sors … hôpital | rentrer/rentre à/chez la/moi maison | rentrer/rentre chez moi",

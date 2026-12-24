@@ -4,7 +4,8 @@
 //
 // Each desk says in the open how many people answered a question there, to the nearest five, and how many of
 // 100 gave an answer that counts. The kit gives such a figure if at least 30 people answered. But close to 0
-// or 100, only a few people are left on one side. research/results/hospital_limits.json holds the same figures
+// or 100, only a few people are left on one side. Since we found that, the kit holds such a figure back. Ours
+// are still there, because the records are public. research/results/hospital_limits.json holds the same figures
 // as the desks' own.json files, apart from the few hospitals and questions that it leaves out.
 
 import { readFileSync } from "node:fs";

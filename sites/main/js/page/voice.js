@@ -1,6 +1,7 @@
 // The guide on this page: the agents of the visit, with their bar, their panels and their questions.
 
 import { VisitAgents } from "../agents.js";
+import { placeName } from "../../count/sentences.js";
 import { mountAsked } from "../../ui/asked.js";
 import { el } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
@@ -11,7 +12,8 @@ import { t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { shortName } from "../../agents/hospital-names.js";
-import { aboutDesks, ASKED, askedOne, whileAsking } from "./asking.js";
+import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
+import { isReply, replyRef } from "./found.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
 
@@ -74,7 +76,7 @@ export function openVoice(page, { base, saved = null }) {
     const figure = visit.figures.find((one) => one.ref === ref);
     if (!known && !figure) return null;
     const goal = figure && visit.questions.get(figure.question).name;
-    const title = known ? t(known.title) : t`${t(goal)}, at ${shortName(figure.name)}`;
+    const title = known ? t(known.title) : t`${t(goal)}, at ${placeName(shortName(figure.name))}`;
     return { title, names: goal ? [`${goal}: how it went there`, goal] : [], onClick: (event) => { event.preventDefault(); page.show([ref]); } };
   }
 
@@ -89,8 +91,8 @@ export function openVoice(page, { base, saved = null }) {
     return open(t`Set up the AI guide`);
   }
 
-  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (text) => tell(text), keepRoom: () => guide.keepRoom() });
-  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING }, card, waysOn, onTurn, ready, head: example?.strip, asks: offer.element, quiet: () => page.isTheirPoster });
+  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (words) => tell(words), keepRoom: () => guide.keepRoom() });
+  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING, asking }, card, waysOn, onTurn, ready, head: example?.strip, asks: offer.element, quiet: () => page.isTheirPoster });
   const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: example ? null : (off) => agents.rest(off) });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
@@ -124,7 +126,11 @@ export function openVoice(page, { base, saved = null }) {
       return;
     }
     const { came, parts } = turn;
-    if (!came) return page.afterTurn(turn);
+    if (!came) {
+      page.afterTurn(turn);
+      if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
+      return;
+    }
     if (!turn.ok || !came.length) return;
     const everybody = came.length === turn.asked;
     guide.show(everybody ? inTitles(came) : parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
@@ -149,19 +155,34 @@ export function openVoice(page, { base, saved = null }) {
   }
 
   /** What each of them found, by the title of its first card. Longer words would hide what the second one says. */
-  const inTitles = (came) => came.flatMap(({ site: { name, short = name }, refs: [ref] }, i) =>
-    [i > 0 ? " " : "", t`${short} says:`, " "].map((text) => ({ type: "text", text })).concat({ type: "card", ref }, { type: "text", text: "." }));
+  const inTitles = (came) => came.flatMap(({ site, refs: [ref] }, i) =>
+    [i > 0 ? " " : "", t`${nameOf(site)} says:`, " "].map((text) => ({ type: "text", text })).concat({ type: "card", ref }, { type: "text", text: "." }));
 
   const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
 
-  // What a desk sent comes on stage. Its own words are in the list of who was asked.
-  agents.on("partner-reply", ({ site, request, shown = [] }) => {
+  let sent = []; // what this message has brought on stage, as references
+  agents.on("change", ({ busy }) => { if (busy) sent = []; });
+  const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
+
+  // What a site sent comes on stage. The words of our own desks are in the list of who was asked, and their
+  // cards here. Another team's website has no cards, so its words come. Together with what one of our desks
+  // had to say on the same message, before or after it, they are one answer.
+  agents.on("partner-reply", ({ site, request, shown = [], failed, declined }) => {
+    const isTheirs = site?.kind === "partner";
+    if (isTheirs && !failed && !declined) return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
     const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
     if (refs.length === 0) return;
     page.brought = [...new Set([...page.brought, ...refs])];
     if (replies) replies.push({ site, request, refs });
-    else page.show(refs);
+    else bring(refs);
   });
+
+  function bring(refs) {
+    const both = [...sent, ...refs].toSorted((one, other) => isReply(other) - isReply(one));
+    const goesOn = isOnStage() && isReply(both[0]);
+    sent = goesOn ? both : refs;
+    page.show(sent, { replace: goesOn });
+  }
 
   const reader = () => page.arrive.readBy(agents.mode !== "none");
   agents.on("change", reader);
@@ -171,6 +192,8 @@ export function openVoice(page, { base, saved = null }) {
 
   return {
     agents,
+    /** Settles when they have loaded, so that everybody knows whether there is an AI, or when that takes too long. */
+    ready,
     guide,
     asked,
     /** A number stands on the stage, so the guide may offer something soon. */

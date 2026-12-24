@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { chromium } from "playwright-core";
-import { FEWEST_PEOPLE } from "../../kit/lib/answer.js";
+import { FEW, FEWEST_PEOPLE } from "../../kit/lib/answer.js";
 import { FEWEST_DESKS } from "../../kit/lib/region.js";
 import { ENOUGH } from "../../kit/lib/totals.js";
 import buildForHospitals from "../../sites/main/kit/for-hospitals/build.mjs";
@@ -69,9 +69,9 @@ test("it begins with what we have not done, and uses plain words", () => {
 
 test("what it says about the kit and our figures is so", () => {
   const says = (sentence) => assert.ok(doc.includes(sentence), sentence);
-  assert.deepEqual([FEWEST_DESKS, FEWEST_PEOPLE, ENOUGH], [3, 30, 6], "docs/FOR-HOSPITALS.md has these numbers, too");
+  assert.deepEqual([FEWEST_DESKS, FEWEST_PEOPLE, FEW, ENOUGH], [3, 30, 5, 6], "docs/FOR-HOSPITALS.md has these numbers, too");
   says("At least three hospitals");
-  says("fewer than 30 patients");
+  says("fewer than 30 patients answered, or if it shows five or fewer");
   says("The kit names groups of one to five, or up to any number you give it.");
   says(`We play all ${facts.desks.text} hospitals ourselves`);
   says(`finds ${facts["typical-group-hospital-all-goals"].text} such people at their own hospital, and ${facts["typical-group-england-all-goals"].text} in all of England`);

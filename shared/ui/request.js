@@ -9,7 +9,7 @@
 // wants to ask in its own way: { hospital: ({ request, signal }) => "allow" | "decline" }.
 
 import { el, fill } from "./dom.js";
-import { giver, taker } from "./handover.js";
+import { FLOOR, giver, NEIGHBOUR, taker } from "./handover.js";
 import { panel } from "./panel.js";
 import { t } from "./translate.js";
 
@@ -29,8 +29,8 @@ export const REQUEST_WORDS = {
   refuse: t`Don't do it`,
 };
 
-/** A request with more letters than this is set smaller. */
-const LONG = 90;
+/** The more characters a request has, the smaller it is set, so that the buttons below it stay in the window. */
+const sizeOf = ({ length }) => (length > 140 ? "t-label" : length > 90 ? "t-head" : "t-say");
 // Two questions in a row look like one that did not take the answer, and a double click would
 // answer both. So the panel is gone for a moment in between.
 const BETWEEN = 600; // ms
@@ -52,7 +52,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
 
   function draw({ kind, site, request, title, why }) {
     const partner = kind === "partner";
-    const words = el("blockquote", { class: request.length > LONG ? "t-head" : "t-say", id: "request-words", dir: "auto" }, request);
+    const words = el("blockquote", { class: sizeOf(request), id: "request-words", dir: "auto" }, request);
     fill(sheet.title, partner ? title ?? say.title : say.action);
     fill(sheet.body,
       why && el("p", { class: "t-lead", id: "request-why" }, why),
@@ -60,11 +60,11 @@ export function mountRequest({ agents, words = {}, other = {} }) {
         ? el("div", { class: "handover" },
           el("div", { class: "from" }, giver(), party(say.from)),
           el("div", { class: "slip" }, words, el("p", { class: "t-lead" }, say.only)),
-          el("div", { class: "to" }, taker(), party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") })))
+          el("div", { class: "to" }, taker(site.kind === "partner" ? { who: NEIGHBOUR, desk: FLOOR.wear[2] } : {}), party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") })))
         : words,
-      el("div", { class: "row" }, partner
-        ? [button(say.send, "allow", "btn"), button(say.decline, "decline"), button(say.always, "always")]
-        : [button(say.allow, "allow", "btn"), button(say.refuse, "decline")]));
+      el("div", { class: "row" },
+        el("div", { class: "row yes-no" }, button(partner ? say.send : say.allow, "allow", "btn"), button(partner ? say.decline : say.refuse, "decline")),
+        partner && button(say.always, "always")));
   }
 
   function put(question) {

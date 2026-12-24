@@ -3,6 +3,7 @@
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
+import { widthOf } from "./widest.js";
 
 /** How close the letters of "of 100 people like you" stand, in em. See .t-say in ui.css. */
 const CLOSE = .03;
@@ -39,8 +40,7 @@ export function headline(id) {
     pen.font = "700 100px Jost";
     figure.style.marginInlineStart = `${pen.measureText(digits).actualBoundingBoxLeft / 100}em`;
     // "of 100 people like you" has one line, and so has "of 100 people like your grandmother". The style needs its width for that.
-    pen.font = "640 100px Jost";
-    of100.style.setProperty("--wide", pen.measureText(beside).width / 100 - CLOSE * beside.length);
+    of100.style.setProperty("--wide", widthOf(beside, CLOSE));
     fill(of100, of);
     fill(rest, what);
     fill(others, more.map(line));

@@ -55,7 +55,7 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     assert.equal(way[0], "Read it at the recovery desk");
     const ref = new URL(way[1]).hash.slice(1);
     // What it says stands on that card, word for word.
-    const said = await page.locator(".voice p", { hasText: "The recovery desk says:" }).textContent();
+    const said = await page.locator("body > .voice p", { hasText: "The recovery desk says:" }).textContent();
     const card = await visit("the recovery desk", WIDE, (there) => there.locator(`#${ref}`).innerText());
     const [, words] = /The recovery desk says: (.+?) That is from/s.exec(said.replace(/\s+/g, " ")) ?? [];
     assert.ok(words && card.replace(/\s+/g, " ").includes(words.split(". ")[0]), `${words} | ${card}`);
@@ -122,7 +122,7 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     const urls = sent(page);
     await ask(page, "Where can I park?");
     await hear(page, "This desk is not the hospital. It only knows how it went for people who had a first new hip or knee there. Others know more:");
-    assert.deepEqual(await ways(page), ["Getting ready and the first weeks", "What helps", "Ask on A Hundred Like You instead: an AI is on there"]);
+    assert.deepEqual(await ways(page), ["The first weeks at home", "What helps", "On A Hundred Like You"]);
     await press(page, "What helps");
     assert.ok((await consent(page)).includes("What helps with daily life after a new hip or knee?"), "of words that are not for that desk, none goes there");
     assert.deepEqual(urls, []);

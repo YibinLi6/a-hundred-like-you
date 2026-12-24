@@ -6,6 +6,7 @@ import { languageOf } from "../agents/language.js";
 import { speaksOfDying } from "../agents/words.js";
 import { askedIn } from "./asked.js";
 import { unfold } from "./form.js";
+import { asksOverall } from "./overall.js";
 import { forDesk, sayRead, without } from "./reply.js";
 
 const JOINTS = ["knee", "hip"];
@@ -16,6 +17,8 @@ const ELSEWHERE = /\b(?:shoulders?|elbows?|ankles?|wrists?|spine|spinal|strokes?
 /** "After a new hip or knee" is about both. */
 const BOTH = /\b(?:hip|knee)s? (?:or|and) (?:an? )?(?:new )?(?:hip|knee)s?\b/i;
 const ONLY = "Only first operations on a hip or a knee are counted here.";
+/** Before the figure for a request about the cost, the waiting list, or whether to have the operation. "Found", because the goal may be there in words that are not known here. */
+const OVERALL = "This is how it went for others overall. No figure was found here for anything else in the request.";
 
 /**
  * Answers a request from another site's agent.
@@ -48,7 +51,7 @@ export async function answerRequest(asked, { count, words, site }) {
   }));
   return sayRead({
     read,
-    intro: named ? "" : ONLY,
+    intro: !named ? ONLY : ids.length || asksOverall(request) ? "" : OVERALL,
     missing: [...(joint || both ? [] : ["joint"]), ...(ids.length ? [] : ["goal"]), ...(beside ? ["question"] : [])],
     others: !unread && saysAge(request) ? ["age"] : [],
     unread,

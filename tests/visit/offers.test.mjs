@@ -58,7 +58,7 @@ test("it asks one desk about what they told and the other about their goal", asy
 test("the site of an offer has the name the visitor's language gives it", async () => {
   const { agents } = await visiting("Quiero volver a arrodillarme en el jardín. Es la rodilla.");
   await learn("es");
-  assert.deepEqual(agents.offers.map(({ site }) => [site.short, site.name]), [["El mostrador de estudios", "The evidence desk"]]);
+  assert.deepEqual(agents.offers.map(({ site }) => [site.short, site.name]), [["Nuestra página sobre la investigación médica", "The evidence desk"]]);
 });
 
 test("two things for one desk go into one question, and a third waits", async () => {

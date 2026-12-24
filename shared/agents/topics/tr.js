@@ -2,6 +2,7 @@
 export default {
   "warning signs": "kimi … arama*/ara* | ne zaman … ara*/doktor*/acil* | acil/acile/ateş/ateşim/titreme | tehlike/uyarı/alarm işaret*/belirti* | ters gid*/gitti/giderse | yerinden çık*",
   "living alone": "yalnız/tek başıma/başına/yaşıyorum/yaşıyor/yaşayan | yalnız yaşı*/yaşa* | tek başıma | kimse/kimsem … yok/evde/yardım | dul",
+  "help at home": "evde yardım* | kim … yardım* … evde | evde … kim … yardım*/bak* | kim … bana bak* | yanımda … biri/birisi/kimse",
   "getting ready": "hazırla*/hazırlık*/hazır | evde/eve … ne … lazım/almalı*/gerek*",
   "looking after": "bakıcı*/refakatçi* | anneme/babama/eşime/karıma/kocama/ona … yardım*/bak*",
   "how long in hospital": "kaç gün/gece … hastane* | hastanede … kaç/kadar/kalacağım/kalırım/kalmam/kalınıyor/yat* | taburcu/taburculuk | eve ne zaman | ne zaman eve",
@@ -19,7 +20,7 @@ export default {
   stick: "baston*/değnek*/değneğ*/yürüteç*/yürüteci*",
   housework: "temizlik*/süpür*/ütü*/yemek | ev iş* | ağır … kaldır*/taşı*",
   driving: "araba kullan*/kullanabil*/kullanır* | araba … kullan*/sür* | direksiyon*/debriyaj*/fren*/sigorta*",
-  "back to work": "işe … dön*/başla*/ne | iş/işim*/işyeri*/patron*/ofis*/çalış* | rapor/raporlu",
+  "back to work": "işe … dön*/başla*/ne | iş yeri* | iş … dön*/başla* | işim*/işyeri*/patron*/ofis*/çalış* | rapor/raporlu",
   kneeling: "diz çök*/üstü/üstünde/üzerinde | dizlerimin/dizlerinin üst*/üzer* | namaz*/dua/bahçe*",
   recovery: "iyileş*/toparlan* | ne kadar sür* | kontrol*/muayene* | eskisi gibi",
   "full knee": "tam/total diz/protez* | dizin tamamı",

@@ -1,6 +1,6 @@
 // Keeps the visit over a reload, in this browser tab and nowhere else. Closing the tab ends it.
 
-const ITEM = "hundred-visit";
+const ITEM = "hundred-visit", LANGUAGE = "hundred-language";
 
 export const memory = {
   read() {
@@ -19,5 +19,19 @@ export const memory = {
     try {
       sessionStorage.removeItem(ITEM);
     } catch { /* there was nothing to forget */ }
+  },
+  /** The code of the language that the page turned into, or null. Whoever starts again still reads the same one. */
+  get language() {
+    try {
+      return sessionStorage.getItem(LANGUAGE);
+    } catch {
+      return null;
+    }
+  },
+  set language(code) {
+    try {
+      if (code) sessionStorage.setItem(LANGUAGE, code);
+      else sessionStorage.removeItem(LANGUAGE);
+    } catch { /* the page turns all the same */ }
   },
 };

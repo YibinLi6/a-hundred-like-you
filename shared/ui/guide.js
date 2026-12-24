@@ -19,6 +19,9 @@ import { panel } from "./panel.js";
 import { nodesOf, textOf, whyOf } from "./parts.js";
 import { moment, Sentence, t } from "./translate.js";
 
+/** While another site answers. The request is in the visitor's own words, and stays as it is. A long one was on the card a moment ago. */
+export const askingFor = (whom, request) => (request.length > 140 ? t`Asking ${whom}` : t`Asking ${whom}: ${request}`);
+
 export const GUIDE_WORDS = {
   box: t`Ask the guide, in any language`,
   boxNarrow: t`Ask the guide`,
@@ -36,8 +39,7 @@ export const GUIDE_WORDS = {
   doing: { guide: t`The guide is reading what you wrote` },
   /** Once somebody has brought something, and the one who sent them says it in words. */
   writing: (who) => t`${who} is writing its answer`,
-  /** While another site answers. The request is in the visitor's own words, and stays as it is. */
-  asking: (site, request) => t`Asking ${site.replace(/^The /, "the ")}: ${request}`,
+  asking: ({ name }, request) => askingFor(name.replace(/^The /, "the "), request),
   declined: t`You said no, so nothing was sent`,
   slow: t`This one takes a while. You can go on by tapping in the meantime.`,
 };
@@ -171,14 +173,20 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.hidden = true;
   }
 
-  /** The page keeps this much room free at its foot. When the bar grows, whoever goes by keys goes on seeing where they are. */
+  /** The page keeps this much room free at its foot. */
   function keepRoom() {
     document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+    keepInSight();
+  }
+
+  /** Whoever goes by keys sees where they are, also when the bar grows. And Firefox takes what is behind the bar for seen. */
+  function keepInSight() {
     const at = document.activeElement;
     if (at.tabIndex < 0 || !at.matches(":focus-visible") || element.contains(at) || at.closest("dialog")) return;
     const { top, bottom } = at.getBoundingClientRect();
     if (top < innerHeight && bottom > element.getBoundingClientRect().top) at.scrollIntoView({ block: "nearest" });
   }
+  document.addEventListener("focusin", () => requestAnimationFrame(keepInSight));
 
   // When the width changes, the words fall differently.
   let wide = 0;
@@ -204,7 +212,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
   });
   // This stands ready behind the question whether it may go out.
-  agents.on("ask-partner", ({ site, request }) => { if (!allowed) working(say.asking(site.name, request)); });
+  agents.on("ask-partner", ({ site, request }) => { if (!allowed) working(say.asking(site, request)); });
   agents.on("partner-reply", ({ declined }) => { if (declined) working(say.declined); });
   agents.on("change", ({ busy }) => {
     if (busy === undefined) return;

@@ -6,13 +6,13 @@ import { Count } from "../../shared/count/count.js";
 import { sayAnswer } from "../../shared/count/say.js";
 import * as sentences from "../../shared/count/sentences.js";
 import { inEnglish } from "../../shared/ui/translate.js";
-import { askedFor, whose } from "../../sites/main/js/page/whose.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { World } from "../count/world.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 
 const { asMe, forWhom, fromMe, SAY } = await load("sites/main/js/page/wording.js");
+const { askedFor, whose } = await load("sites/main/js/page/whose.js");
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
 
 /** Everybody in the word of the visitor, never in one that we would choose. */

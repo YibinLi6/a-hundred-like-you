@@ -2,15 +2,16 @@
 // the first weeks. The page picks by goal. When the guide has asked a desk, its choice comes first.
 //
 // The desks write in English. What stands in t() here is shown in the visitor's language if somebody has
-// translated the card, and otherwise as it is, marked as English.
+// translated the card, and otherwise as it is, marked as English. A line above the cards says so.
 
 import { findCards } from "../../agents/cards.js";
 import { callsForHelp } from "../../agents/help.js";
 import { el, fill } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
-import { capital, t } from "../../ui/translate.js";
+import { canSay, capital, t } from "../../ui/translate.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
+import { sowing } from "./sowing.js";
 import { DESKS, fromMe } from "./wording.js";
 
 const MOST = 3;
@@ -38,8 +39,14 @@ export function broughtBy(page, which) {
   return marks.length > 0 ? el("p", { class: "brought" }, marks) : null;
 }
 
+/** For somebody who may not read them: that these cards are in English, and who can help. Null when they aren't, or when all of the page is. */
+export function onlyInEnglish(page, cards) {
+  if (cards.every(({ title }) => canSay(title))) return null;
+  return el("p", { class: "t-label" }, t`What follows is in English.`, page.voice.agents.mode !== "none" && [" ", t`Ask the guide, and it tells you what it says.`]);
+}
+
 const isFor = (question) => (card) => card.goals?.includes(question.id) || card.goals?.length === 0;
-const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, [name, year].filter(Boolean).join(", "));
+const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, [name, year].filter(Boolean).join(", "));
 const keepInMind = ({ limits }) => el("p", {}, el("b", {}, t`Keep in mind:`, " "), t(limits));
 
 /** A part of the page that shows one desk's cards for the goal on stage. */
@@ -78,7 +85,7 @@ function shelf(page, { desk, element, list, situations = () => [], empty, unreac
   function show(question) {
     // A card the guide asked for stays in sight, also when it belongs to none of the goals.
     const fitting = visit.cards.filter((card) => card.desk === desk && card.joints.includes(question.joint)).filter((card) => isFor(question)(card) || !card.goal);
-    fill(list, fitting.length ? draw(fitting, NARROW.matches ? fold : null) : el("p", { class: "t-lead" }, empty(question)));
+    fill(list, fitting.length ? [onlyInEnglish(page, fitting), draw(fitting, NARROW.matches ? fold : null)] : el("p", { class: "t-lead" }, empty(question)));
   }
 
   const again = () => { if (answered && element.isConnected) show(visit.questions.get(goal)); };
@@ -170,16 +177,24 @@ export function weeks(page) {
   agents.transcript.forEach(listen);
   agents.on("said", listen);
 
-  return shelf(page, {
+  const garden = sowing(page);
+  const cards = shelf(page, {
     desk: "recovery", element, list,
     situations: () => SITUATIONS.filter(([words]) => words.test(visit.text)).map(([, situation]) => situation),
     empty: () => t`The recovery desk has nothing on this yet.`,
     unreachable: t`The recovery desk can't be reached right now.`,
-    draw(cards, fold) {
-      const steps = cards.filter((card) => card.when !== "urgent").sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
-      const urgent = cards.find((card) => card.when === "urgent");
+    draw(all, fold) {
+      const steps = all.filter((card) => card.when !== "urgent").sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
+      const urgent = all.find((card) => card.when === "urgent");
       if (urgent) fill(calls, el("summary", {}, t`After the operation: when to call 999 or 111`), recoveryCard(urgent));
-      return [el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold }))), urgent && calls];
+      return [el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold })), garden.beside(steps)), urgent && calls];
     },
   });
+  return {
+    element,
+    draw(answer) {
+      garden.draw(answer);
+      cards.draw(answer);
+    },
+  };
 }

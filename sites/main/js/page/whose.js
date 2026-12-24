@@ -2,8 +2,11 @@
 // mum". The visitor's own words decide that, by the rules in this file. No AI is asked, none is told,
 // and in doubt it is the visitor: somebody who is taken for their mum would think the page is broken.
 
+import { canSay, spokenNow } from "../../ui/translate.js";
+
 /** Whom people ask for, in the word that they use themselves: mum stays mum, and mom stays mom. */
-const PERSON = "((?:mum|mummy|mam|mom|mommy|mother|dad|daddy|father|husband|wife|partner|gran|granny|grandma|grandmother|nan|nana|nanna|grandad|granddad|grandpa|grandfather|sister|brother|aunt|auntie|uncle|friend|neighbou?r)(?: in law)?)";
+export const PEOPLE = ["mum", "mummy", "mam", "mom", "mommy", "mother", "dad", "daddy", "father", "husband", "wife", "partner", "gran", "granny", "grandma", "grandmother", "nan", "nana", "nanna", "grandad", "granddad", "grandpa", "grandfather", "sister", "brother", "aunt", "auntie", "uncle", "friend", "neighbour", "neighbor"];
+const PERSON = `((?:${PEOPLE.join("|")})(?: in law)?)`;
 const KIND = "(?:(?:\\d+|year|old|older|oldest|elderly|dear|poor|lovely|younger|big|little|best|good|frail|disabled|next|door) )*"; // "my 82 year old mum"
 const MY = `(?:(?:my|our) ${KIND})?`;
 const JOINT = "(?:knees?|hips?|legs?|joints?|op|operation|surgery|replacement|pain|appointment|mobility)";
@@ -69,5 +72,13 @@ function aboutGoals({ words, goals }) {
   return first < 0 ? words : words.filter((message, i) => i < first || hasGoal(message));
 }
 
-/** Whom the visitor asks for: "mum", or null for themselves. They can say so, too: `page.forMe`. */
-export const whose = ({ visit, forMe }) => (forMe ? null : askedFor(aboutGoals(visit).join("\n")));
+/**
+ * Whom the visitor asks for: "mum", or null for themselves. They can say so, too: `page.forMe`. The
+ * file of another language has rules of its own, which give the same English words, and its word for
+ * each person. For a person without a word there, the page speaks to the visitor.
+ */
+export function whose({ visit, forMe }) {
+  if (forMe) return null;
+  const words = aboutGoals(visit).join("\n"), person = askedFor(words) ?? spokenNow().asked?.(words);
+  return person && canSay(person) ? person : null;
+}

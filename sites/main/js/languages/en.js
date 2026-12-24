@@ -2,8 +2,8 @@
 //
 // n, all and the names of the worries are references such as [count:knee-kneel]: the page puts the
 // figure there. {n} stands for one, too. could is what people could do, when is when they were asked.
-// words and others are quotes of what the visitor wrote. "Keep" is the word on the page's button, so
-// it stays English.
+// words and others are quotes of what the visitor wrote. "Keep" is the word on the page's button. It is
+// English for as long as the page itself does not speak the language (../page/languages/).
 
 const NEW = { knee: "a new knee", hip: "a new hip" };
 // How the age mattered, where it did.
@@ -82,6 +82,9 @@ export default {
   aboutDesks: "Each desk is a small website of ours that speaks for the people operated on at one hospital. When you look at a goal, they all count together.",
   slow: "The AI is slow right now, so I went by the words I know.",
   noAi: "No AI is set up, so I matched your words one by one. I may have missed something.",
+  needsAi: "Without an AI I can't answer that.",
+  askLater: "Please ask me again later.",
+  setOneUp: "You can set one up, or go on by tapping.",
   byWords: "I looked for key words in what you wrote.",
   keepRest: "Please keep what fits and drop the rest.",
   nothingNew: "I looked for key words in what you wrote and found nothing new.",
