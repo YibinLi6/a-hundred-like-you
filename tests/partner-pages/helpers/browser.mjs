@@ -113,6 +113,13 @@ export async function askDesk([desk, name, args]) {
   }
 }
 
+/** Switches our free AI off, on a page that has it. */
+export async function goWithoutAi(page) {
+  await page.click("#ai");
+  await press(page, "Go on without an AI");
+  await hear(page, "The AI is off.");
+}
+
 /** Sets up an AI on this computer: one that says the same to everything, or the stand-in, sites.model. */
 export async function setUpAnAi(page, says = null) {
   const address = "http://127.0.0.1:59999", headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };

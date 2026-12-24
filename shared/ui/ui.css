@@ -260,6 +260,8 @@ svg, canvas, img { display: block; }
 .caption .doing span { color: #C9C7D6; }
 .caption-ways { display: flex; gap: 1.5rem; }
 .caption-ways .words { margin-block: -.375rem; }
+.reader { display: none; margin-top: .75rem; font-size: var(--t-small); color: #C9C7D6; }
+.guide:has(textarea:focus) > .reader:not([hidden]) { display: block; }
 .why { margin-top: .35rem; font-size: var(--t-small); color: #C9C7D6; }
 .more-ways { display: flex; flex-wrap: wrap; gap: .75rem; }
 .more-ways:not(:empty) { margin-top: .625rem; }

@@ -1,0 +1,128 @@
+// The evidence desk and the recovery desk answer a visitor at once, with our free AI and without a key.
+// A stand-in plays the model behind our relay, so each test decides what it does.
+
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { ask, goWithoutAi, hear, PHONE, press, shownCards, sites, visit, when, WIDE } from "../helpers/browser.mjs";
+
+const DESKS = [
+  { name: "the evidence desk", words: "Does anything help me to kneel after a new knee?", action: "website_find_evidence", card: /kneel/i },
+  { name: "the recovery desk", words: "When may I drive again?", action: "website_first_weeks", card: /^Driving again/ },
+];
+const ON = /^AI.guide: on$/, OFF = /^Set up the AI.guide$/, READER = "An AI reads what you type.";
+const USED_UP = "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.";
+
+/** Everything that goes to our relay from now on: the visitor's words in each request. */
+function asked(page) {
+  const all = [];
+  page.on("request", (request) => { if (request.method() === "POST" && request.url().startsWith(sites.addresses.relay)) all.push(request.postDataJSON().messages.findLast(({ role }) => role === "user").content); });
+  return all;
+}
+const buttons = (page) => page.locator("#guide .caption .more-ways button").allInnerTexts();
+
+for (const { name, words, action, card } of DESKS) describe(`${name} has our free AI`, when, () => {
+  for (const viewport of [WIDE, PHONE]) test(`${viewport.width} wide: the first question is answered with a card, and one reads beforehand who reads it`, () => visit(name, viewport, async (page) => {
+    const html = await (await page.request.get(page.url())).text(), sent = asked(page), typed = `${words} (${viewport.width})`;
+    assert.match(/<button type="button" id="ai" data-on>([^<]+)</.exec(html)?.[1] ?? "", ON, "the page says so before its scripts have run");
+    const reader = page.getByText(READER, { exact: true }), box = page.locator("[data-agent-check=input]");
+    assert.equal(await reader.isVisible(), false);
+    await box.focus();
+    assert.ok(await reader.isVisible());
+    assert.equal(await box.evaluate((one) => document.getElementById(one.getAttribute("aria-describedby")).textContent), READER);
+    assert.deepEqual(sent, [], "nothing goes out before one asks");
+    await ask(page, typed);
+    await page.locator("#guide .caption a[href^='#']").first().waitFor();
+    assert.match(await page.locator("#guide .caption a[href^='#']").first().textContent(), card);
+    assert.ok(sent.length > 0 && sent.every((text) => text.includes(typed)));
+    assert.ok(sites.model.askedAbout(typed)[0].tools.includes(action), "the model looks through the cards");
+    assert.equal(await page.locator("#guide").getByText("AI settings").count() + await page.locator("#guide").getByText("Set up the AI").count(), 0);
+  }));
+
+  test("what one can ask about the desk itself is answered by code, and is true with an AI and without one", () => visit(name, WIDE, async (page) => {
+    const sent = asked(page);
+    await ask(page, "Are you a real person?");
+    await hear(page, "I am an AI, not a person and not a doctor.");
+    await ask(page, "Who can read what I type?");
+    await hear(page, "An AI reads what you type here, and looks for the cards that fit. We keep none of it.");
+    await goWithoutAi(page);
+    await ask(page, "Are you a real person?");
+    await hear(page, "No AI is on, and nobody sits here.");
+    await ask(page, "Who can read what I type?");
+    await hear(page, "What you type stays on this page.");
+    assert.deepEqual(sent, [], "and no model is needed for it");
+  }));
+
+  test("who wants no AI has none, also when the page loads again, until they want it back", () => visit(name, WIDE, async (page) => {
+    const sent = asked(page), button = page.locator("#ai");
+    await goWithoutAi(page);
+    await page.reload({ waitUntil: "networkidle" });
+    assert.match(await button.innerText(), OFF);
+    await page.locator("[data-agent-check=input]").focus();
+    assert.equal(await page.getByText(READER, { exact: true }).isVisible(), false);
+    await ask(page, words);
+    await hear(page, "No AI is on, so I looked for your words in the cards.");
+    assert.deepEqual(sent, []);
+    await button.click();
+    await press(page, "Use it");
+    await hear(page, "The AI guide is on, with our free allowance.");
+    assert.match(await button.innerText(), ON);
+    await ask(page, `${words} Please.`);
+    await page.locator("#guide .caption a[href^='#']").first().waitFor();
+    assert.ok(sent.length > 0);
+  }));
+
+  test("when the day's allowance is used up, one hears it, and the desk looks for the words itself", () => visit(name, WIDE, async (page) => {
+    const typed = `${words} It is late.`;
+    sites.model.when("It is late.", () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
+    await ask(page, typed);
+    await hear(page, USED_UP);
+    assert.match((await page.locator("#guide .ears p").last().textContent()), /used up\. .* Meanwhile I looked for your words in the cards\. These come closest\.$/);
+    assert.ok((await buttons(page)).includes("AI settings") && !(await buttons(page)).includes("Try again"), "trying again would not help today");
+    assert.match(await page.locator("#ai").innerText(), OFF);
+    if (name === "the evidence desk") assert.ok((await shownCards(page)).length < 20, "only what it found is on show");
+    else assert.match(await page.locator(":target .name, :target h3").first().textContent(), card);
+    const sent = asked(page);
+    await ask(page, words);
+    await hear(page, "No AI is on, so I looked for your words in the cards.");
+    assert.deepEqual(sent, [], "and it doesn't ask again");
+    await page.click("#ai");
+    await page.getByText("It is used up for today.").waitFor();
+  }));
+
+  for (const [fault, step, says] of [
+    ["the model is busy", () => ({ status: 503, says: "3040: Capacity temporarily exceeded" }), "Our free AI is busy just now."],
+    ["the relay can't be reached", null, "Our free AI can’t be reached just now."],
+  ]) test(`when ${fault}, one can try again`, () => visit(name, WIDE, async (page) => {
+    const typed = `${words} (${fault})`, relay = `${sites.addresses.relay}/**`;
+    let broken = true;
+    if (step) sites.model.when(`(${fault})`, () => (broken ? step() : null));
+    else await page.route(relay, (route) => (broken ? route.abort() : route.continue()));
+    await ask(page, typed);
+    await hear(page, says);
+    const offered = await buttons(page);
+    assert.deepEqual([offered[0], offered.includes("AI settings")], ["Try again", true]);
+    broken = false;
+    await press(page, "Try again");
+    await page.locator("#guide .caption a[href^='#']").first().waitFor();
+    assert.match(await page.locator("#guide .caption a[href^='#']").first().textContent(), card);
+  }, step ? {} : { without: async () => {} }));
+
+  test("a sign that needs help now goes to no AI", () => visit(name, PHONE, async (page) => {
+    const sent = asked(page);
+    await ask(page, "My calf is swollen and it hurts");
+    await page.getByRole("heading", { name: "Call 111 now" }).waitFor();
+    assert.deepEqual(sent, []);
+  }));
+
+  test("a stop ends it, and nothing comes afterwards", () => visit(name, WIDE, async (page) => {
+    let go;
+    const held = new Promise((resolve) => { go = resolve; });
+    sites.model.when("Take your time.", async () => { await held; return null; });
+    await ask(page, `${words} Take your time.`);
+    await press(page, "Please stop");
+    await page.locator("#guide .caption").waitFor({ state: "hidden" });
+    go();
+    await page.waitForTimeout(1200);
+    assert.deepEqual([await page.locator("#guide .caption").isVisible(), new URL(page.url()).hash], [false, ""]);
+  }));
+});

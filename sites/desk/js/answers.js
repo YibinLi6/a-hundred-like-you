@@ -192,13 +192,15 @@ function asAWhole(desk, typed) {
   return asked && ids.every((id) => desk.words.byId.get(id).kind === "overall") ? figureOf(desk, ids, typed) : null;
 }
 
+const whatWentHere = (desk, id) => ({ label: `How it went here: ${labelOf(desk, id)}`, place: id });
+
 /** What helps, and getting ready and the weeks after. */
 function otherDesks(desk, typed) {
   const { ids, asked } = questionsFor(desk, typed), who = othersFor(desk, typed);
   // "How many had trouble with the wound?" "How likely is it that I can kneel?" These figures are here.
   const isWorry = asked && desk.words.byId.get(ids[0]).kind === "worry" && !["howTo", "may"].some((kind) => desk.words.asks(kind, typed));
   if (!who.length || isWorry || (asked && HOW_LIKELY.test(fold(typed).text))) return null;
-  const ours = asked ? [{ label: `How it went here: ${labelOf(desk, ids[0])}`, place: ids[0] }] : [];
+  const ours = asked ? [whatWentHere(desk, ids[0])] : [];
   return { say: `${ONLY_HERE} ${who.map((one) => OTHER_DESKS[one].knows).join(" ")}`, ways: [...who.map((one) => askWay(desk, one, typed)), ...ours] };
 }
 
@@ -208,8 +210,9 @@ function figure(desk, typed) {
   if (!ids.length) return null;
   const answer = figureOf(desk, ids, typed), advice = othersFor(desk, typed).filter((who) => who === "recovery").map((who) => askWay(desk, who, typed));
   if (asked) return { ...answer, ways: [...answer.ways, ...advice] };
-  // "I want to know when I can drive again."
   const known = topicsIn(typed).length ? [askWay(desk, "recovery", typed)] : [];
+  // "Can I drive soon?" is about themselves, and "How many could drive?" is not.
+  if (known.length && desk.words.asks("us", typed)) return { say: `${ONLY_HERE} ${OTHER_DESKS.recovery.knows}`, ways: [...known, whatWentHere(desk, ids[0])] };
   return { ...answer, say: `${NOT_ASKED} ${desk.figures[ids[0]] ? "This comes closest:" : "Something close to it was asked."}`, ways: [...answer.ways, ...known] };
 }
 

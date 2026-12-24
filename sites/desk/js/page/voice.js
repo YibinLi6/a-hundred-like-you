@@ -75,6 +75,7 @@ export async function openVoice() {
       const [first] = found, block = together;
       found = [];
       together = null;
+      if (turn.stopped) return [];
       // The guide has its new height a moment after its words. Until then it could cover the end.
       if (block) setTimeout(() => block.scrollIntoView({ block: "nearest" }), 100);
       else if (!turn.asked && (turn.answer?.place ?? first)) goTo(turn.answer?.place ?? first);

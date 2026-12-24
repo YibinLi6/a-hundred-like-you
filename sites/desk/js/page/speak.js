@@ -8,10 +8,10 @@
 import { mountAsked } from "../../ui/asked.js";
 import { el } from "../../ui/dom.js";
 import { mountGuide } from "../../ui/guide.js";
-import { mountSetup } from "../../ui/setup.js";
+import { FOR_SETTINGS, mountSetup } from "../../ui/setup.js";
 import { urgentNotice } from "../../ui/urgent.js";
 
-const SET_UP = "Set up the AI guide";
+const SET_UP = "Set up the AI guide", SETTINGS = "AI settings", READER = "An AI reads what you type.";
 
 const byId = (id) => document.getElementById(id);
 const button = (look, onClick, words) => el("button", { class: look, type: "button", onClick }, words);
@@ -31,8 +31,8 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
   let offers = offersSetup; // the settings are offered once, not after every message
 
   const toBegin = first && button("btn small to-begin", begin, first);
-  const guide = mountGuide(byId("guide"), { agents, words, card, onTurn: follow, head: toBegin });
-  const setup = mountSetup(byId("ai"), { agents, words: setupWords, tell: (text) => guide.say(text) });
+  const guide = mountGuide(byId("guide"), { agents, words, card, onTurn: follow, waysOn: waysAfter, head: toBegin });
+  const setup = mountSetup(byId("ai"), { agents, words: setupWords, tell: (text) => guide.say(text), rest: agents.rest ? (off) => agents.rest(off) : null });
   mountAsked(byId("asked"), { agents, words: askedWords });
   const urgent = urgentNotice({ goOn: () => guide.send(asked, { with: (text, options) => agents.send(text, { ...options, goOn: true }) }) });
 
@@ -46,6 +46,14 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
     new IntersectionObserver(([{ isIntersecting }]) => toBegin.classList.toggle("passed", !isIntersecting)).observe(document.querySelector("h1"));
   }
 
+  // Who reads what somebody types stands above the box while they are at it.
+  const box = guide.element.querySelector("textarea"), reader = el("p", { class: "reader", id: "guide-reader" }, READER);
+  const tellReader = () => { reader.hidden = agents.mode === "none"; };
+  box.form.before(reader);
+  box.setAttribute("aria-describedby", reader.id);
+  for (const news of ["change", "relay"]) agents.on(news, tellReader);
+  tellReader();
+
   function follow(turn, text) {
     asked = text;
     if (turn.urgent) {
@@ -53,18 +61,26 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
       urgent.open(turn.urgent);
       return;
     }
-    const ways = onTurn(turn);
-    if (turn.error?.code === "no-ai" && offers) {
-      offers = false;
-      ways.push(button("btn small", setup.open, SET_UP));
-    }
+    if (turn.error) return; // what helps on stands there already, next to "Try again"
+    const ways = waysAfter(turn);
     if (ways.length > 0) guide.show(turn.parts, { ways });
   }
 
-  // The agents are loaded when somebody turns to the guide, or comes back from signing in to an AI.
+  /** What belongs to an answer, and the settings where they help on. */
+  function waysAfter(turn) {
+    const ways = onTurn(turn), code = turn.error?.code;
+    if (FOR_SETTINGS.includes(code)) ways.push(button("btn small line", setup.open, SETTINGS));
+    if (code === "no-ai" && offers) {
+      offers = false;
+      ways.push(button("btn small", setup.open, SET_UP));
+    }
+    return ways;
+  }
+
+  // The agents are loaded when somebody turns to the guide or its settings, or comes back from signing in to an AI.
   // A failure shows again, in plain words, with the first message.
   const start = () => agents.start().then(({ signIn }) => { if (signIn) guide.say(signIn.message); }, () => {});
   if (location.search) start();
-  else guide.element.addEventListener("focusin", start, { once: true });
+  else for (const [part, turned] of [[guide.element, "focusin"], [byId("ai"), "click"]]) part.addEventListener(turned, start, { once: true });
   return guide;
 }

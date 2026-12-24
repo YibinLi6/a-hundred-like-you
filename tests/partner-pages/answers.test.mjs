@@ -89,7 +89,7 @@ test("nobody hears how it will go for them, but how it went for others", async (
 
 test("getting ready and what helps are for our other desks, in the visitor's own words", async () => {
   for (const [typed, who] of Object.entries({
-    "How do I get ready for the first weeks at home?": "recovery", "When can I drive again?": "recovery", "How long until I can walk without a stick?": "recovery", "How do I avoid an infection?": "recovery",
+    "How do I get ready for the first weeks at home?": "recovery", "When can I drive again?": "recovery", "Can I drive soon?": "recovery", "¿Puedo conducir?": "recovery", "How long until I can walk without a stick?": "recovery", "How do I avoid an infection?": "recovery",
     "Quand est-ce que je pourrai conduire ?": "recovery", "Kiedy mogę prowadzić samochód?": "recovery", "How do I prevent blood clots?": "recovery",
     "Do exercises before the operation help?": "evidence", "Do injections help instead of an operation?": "evidence", "Is keyhole surgery better?": "evidence", "Does losing weight help?": "evidence",
   })) {

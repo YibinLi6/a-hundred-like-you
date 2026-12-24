@@ -12,7 +12,7 @@ const GETTING_READY = "How do I get ready for the first weeks at home?";
 /** Everything that leaves the desk's own site from now on. */
 function sent(page) {
   const { origin } = new URL(page.url()), urls = [];
-  page.on("request", ({ url }) => { if (new URL(url()).origin !== origin) urls.push(url()); });
+  page.on("request", (request) => { if (request.url().startsWith("http") && new URL(request.url()).origin !== origin) urls.push(request.url()); });
   return urls;
 }
 const ways = (page) => page.locator("#guide .caption .more-ways").locator("a, button").allInnerTexts();
@@ -49,7 +49,8 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     assert.deepEqual(urls, [], "nothing has gone out yet");
     await press(page, "Send it");
     await hear(page, "The recovery desk says:");
-    assert.ok(urls.length > 0 && urls.every((url) => url.startsWith(recovery) && !url.includes("ready")), "and no address holds the words");
+    assert.ok(urls.length > 0);
+    assert.deepEqual(urls.filter((url) => !url.startsWith(`${recovery}/`) || /ready|weeks/.test(url)), [], "it goes only there, and no address holds the words");
     const [way] = await page.locator("#guide .caption .more-ways a").evaluateAll((all) => all.map(({ href, textContent }) => [textContent, href]));
     assert.equal(way[0], "Read it at the recovery desk");
     const ref = new URL(way[1]).hash.slice(1);
@@ -169,7 +170,7 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     ["what it brings stands there word for word", (page) => press(page, "Send it"), "The recovery desk says:", "Read it at the recovery desk"],
     ["a no sends nothing", (page) => press(page, "Don't send"), "Nothing was sent.", "Look at the recovery desk"],
   ]) test(`an AI asks the recovery desk, too: ${name}`, () => visit(LARGE, WIDE, async (page) => {
-    const typed = "Where can I park when I am driving again one day, my dear?", request = "When may one drive again after a new knee?";
+    const typed = "Can my neighbour bring me soup?", request = "Who can help at home after a new knee?";
     sites.model.when(typed, ({ tools, last }) => (last.role !== "tool" && toolOf(tools, "recovery") ? { tool: toolOf(tools, "recovery"), input: { request } } : null));
     await setUpAnAi(page);
     await ask(page, typed);
