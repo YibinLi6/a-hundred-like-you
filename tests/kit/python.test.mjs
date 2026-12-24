@@ -373,7 +373,7 @@ test("both programs stop when a desk has more than its share in one cell, becaus
     };
     assert.match((await look(16_383)).said, /List number/, "three desks share 49,151");
     const { said } = await look(16_384);
-    assert.match(said, /16,384 people[\s\S]* 16,383\b[\s\S]*nobody would notice[\s\S]* 49,151 people/);
+    assert.match(said, /16,384 people[\s\S]* 16,383\b[\s\S]*nobody would notice[\s\S]*\s49,151 people/);
     assert.doesNotMatch(said, /List number/);
     assert.match((await look(16_384, "--accept-large")).said, /List number/);
   }
