@@ -99,6 +99,21 @@ export function troubleOlder(world) {
     assert.equal(await page.locator("[data-aloud]").first().textContent(), TOO_OLD, "for a screen reader, too");
   });
 
+  // The kit page is for people at a clinic. No clinics in the room, "= ?" and buttons that do nothing, and no word why.
+  for (const [when, before, says] of [
+    ["a browser is too old", asInSafari15, TOO_OLD],
+    ["a script of it is lost", (page) => page.route("**/kit/js/three/three.js", (route) => route.abort()), "This page could not load all of its parts. Check your connection and load the page again."],
+  ]) {
+    test(`the kit page says it, too, when ${when}`, async (t) => {
+      for (const [width, height] of [[1440, 900], [390, 844]]) {
+        const page = await openPage(t, world.sites, { path: "kit/", width, height, before, whole: false, expected: /Invalid regular expression|ERR_FAILED/ });
+        await page.locator("[data-status]").filter({ hasText: says }).waitFor({ timeout: 5000 });
+        const [why] = await boxes(page, "[data-status]");
+        assert.ok(why.bottom <= height, `it is not in the first window at ${width} by ${height}`);
+      }
+    });
+  }
+
   // Nobody would go down to the end of a page that does nothing to read there why.
   for (const name of ["check", "kit"]) {
     test(`without scripts ${name}/ says at its top why nothing happens`, async (t) => {
