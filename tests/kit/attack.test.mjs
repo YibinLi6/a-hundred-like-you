@@ -130,3 +130,13 @@ test("no honest desk is ever accused, however its figures were rounded", () => {
     }
   }
 });
+
+test("whoever packs a region hears it, too, when random numbers might pass for a total", async (t) => {
+  const own = new Clinics().publishAll();
+  t.after(own.remove);
+  assert.doesNotMatch(own.must(...own.bundling()), /nobody can tell for sure/);
+  const file = "site/west/tables/infection.bin"; // two cells, and random numbers in there often look like counts
+  own.write(file, toTableFile(fromTableFile(own.read(file)).map((number) => number + 20_000)));
+  await own.resign("site", "west");
+  assert.match(own.must(...own.bundling()), /and checked that they add up\.\n"infection": with so few cells and such large counts, nobody can tell for sure that no random numbers are left\.\n/);
+});

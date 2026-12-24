@@ -67,8 +67,9 @@ export async function run(args) {
     throw new PlainError(`${roster.name} does not add up, so it was not packed:\n${wrong.map(({ text }) => `  ${printable(text)}`).join("\n")}\nA desk that is named here has to publish again, with this roster and this catalogue, and send its whole folder.`);
   }
   await writeWhole(list, listBytes);
+  const notes = findings.filter(({ note }) => note).map(({ text }) => `${printable(text)}\n`).join("");
   console.log(`${roster.name}: packed ${desks.length} desks and ${howMany(catalogue.questions.length, "question")} into ${values.site}, and checked that they add up.
-${await aboutTotals(inSite, earlier, enough)}
+${notes}${await aboutTotals(inSite, earlier, enough)}
 Upload the folder to any web host. If pages on other sites should read it, the host must send
 "Access-Control-Allow-Origin: *" with the .json and .bin files.
 Anyone can then check it: node desk.mjs verify <folder or web address>
