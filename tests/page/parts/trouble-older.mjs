@@ -111,6 +111,26 @@ export function troubleOlder(world) {
     });
   }
 
+  // Safari 16.4 to 17.3, on an iPhone 8 for example. A blind visitor hears what they said and then what the guide
+  // offers. The answer between the two is missing.
+  test("a screen reader is told the answer in Safari 16 and 17, too", async (t) => {
+    const page = await openPage(t, world.sites, { ...ALONE, before: (page) => page.addInitScript(() => { delete Element.prototype.checkVisibility; }) });
+    await answered(page);
+    await page.locator("body > .voice p", { hasText: /\d+ of 100 people like you could kneel/ }).waitFor({ state: "attached" });
+  });
+
+  // Firefox before 125. Whoever has written something sees an empty stage until the AI has read it, for some seconds.
+  test("the visitor's words are on stage while the AI reads, in an older Firefox, too", async (t) => {
+    const mine = "I would love to kneel on the kitchen floor again, with my new knee.", reading = gate();
+    world.sites.model.when(mine, reading.step);
+    t.after(reading.open);
+    const page = await openPage(t, world.sites, { before: (page) => page.addInitScript(() => { delete Intl.Segmenter; }) });
+    await page.locator("#say").fill(mine);
+    await page.locator("#say").press("Enter");
+    await scene(page, "listening");
+    assert.equal(await titleOf(page), mine);
+  });
+
   test("where the frames of our two websites are blocked, the guide says that they did not answer", async (t) => {
     const { evidence, recovery } = world.sites.origins;
     const page = await openPage(t, world.sites, { ...ALONE, expected: FAILED, before: (page) => page.route((url) => [evidence, recovery].includes(url.origin), (route) => (route.request().resourceType() === "document" ? route.abort("blockedbyclient") : route.continue())) });
