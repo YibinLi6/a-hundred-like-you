@@ -4,7 +4,7 @@
 
 import { findCards } from "../agents/cards.js";
 import { isEnglish, languageOf } from "../agents/language.js";
-import { contentWords, findExact, fold } from "../agents/quotes.js";
+import { contentWords, findExact, fold, hasWord } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { readReference } from "../guard/references.js";
 import { askedFor } from "./page/whose.js";
@@ -106,6 +106,37 @@ function isQuestion(ask, { english, typed, line }) {
   return !repeated && isTranslated && /[?？؟;՞]/.test(ask);
 }
 
+// What any question to a surgeon may be made of. The rest of an AI's question has to come from the visitor or from
+// its source. The sheet speaks in the visitor's name, and an AI could write there: "Why did you kill my mother?"
+const ORDINARY = contentWords(`
+  what which who whom whose when where why how much many long often soon far kind type sort way thing part make help start begin try learn practise practice
+  exercise physiotherapy physiotherapist physio therapist advise advice recommend suggest think tell know show explain check look ask call number worry problem trouble
+  happen expect realistic likely unlikely chance possible safe safely sure better best worse easier harder easy hard difficult difference change affect depend matter
+  good right first next last day week month year time morning night early late later before after during until while once end home hospital surgeon operation surgery
+  recovery recover heal pain hurt sore stiff swelling strong strength weak muscle leg foot joint knee hip replacement implant body age case else other special extra
+  more less most least few little bit enough full fully partial normal usual usually avoid stop careful take give use aid equipment wait plan prepare ready back
+  return activity movement move position weight support goal realistically improve reach manage alone cause reason some
+`);
+// Every question may have these, so they don't show what it is about.
+const ANY = contentWords("knee hip joint operation surgery surgeon hospital replacement leg likely chance possible");
+const ASKS = /^(?:(?:and|or|but|so|then|also|please)\s+)*(?:(?:if|once|when|after|before|until|as|since|for|at|in|on|with|given|by|to|from|about|of)\b|(?:what|which|who|whom|whose|where|why|how|will|would|can|could|should|shall|may|might|must|do|does|did|is|are|am|was|were|has|have|had)\b)/i;
+const SAYS_NO = /\b(?:no|not|never|nothing|nobody|without)\b|n['’]t\b/i;
+
+// Whether an AI's question is about what its source is about, and says nothing of the visitor that they never said:
+// "I have stopped my tablets, is that all right?" In another language than English we have no list of ordinary words.
+// There it has to have the subject of its source, no more.
+function isAbout(ask, { line, own, english, typed, finder }) {
+  const question = /^count:(.+)$/.exec(line.source)?.[1], names = question ? finder.byId.get(question)?.name : "";
+  const source = [line.ask, line.about, own, names].filter(Boolean).join(" "), its = contentWords(source), theirs = contentWords(typed), words = contentWords(ask);
+  const topics = topicsIn(source), { asked, unasked } = finder.readRequest(ask);
+  const isOnIt = words.some((word) => hasWord(its, word) && !hasWord(ANY, word)) || topicsIn(ask).some((topic) => topics.includes(topic)) || asked.includes(question)
+    || (line.kind === "goal" && unasked.length > 0 && !question);
+  if (!isOnIt || !english) return isOnIt;
+  const isTheirs = (clause) => contentWords(clause).every((word) => hasWord(theirs, word) || hasWord(its, word)) && (!SAYS_NO.test(clause) || SAYS_NO.test(typed) || SAYS_NO.test(source));
+  const clauses = ask.split(/[.!?;:,–—]+/).map((clause) => clause.trim()).filter(Boolean);
+  return words.every((word) => hasWord(ORDINARY, word) || hasWord(its, word) || hasWord(theirs, word)) && clauses.every((clause) => ASKS.test(clause) || isTheirs(clause));
+}
+
 // The language the sheet is in: the visitor's, unless they wanted another one. Small models give
 // the wrong code, so what they wrote decides.
 function languageFor({ language, questions }, theirs) {
@@ -158,14 +189,16 @@ export class Paper {
   /**
    * Takes what an agent wrote: { language, questions: [{ ask, ask_en, source }] }, one question
    * for each source and no statistic in it. In another language each has its English beside it.
+   * A question that is not about its source is replaced by our own words for it.
    * Returns { accepted: [{ ask, askEn, source, goal }], refused: [{ ask, why }] }.
    *
    * :param ready: what readyQuestions gave
    * :param typed: everything the visitor typed
    * :param theirs: the code of the language they write in, or null while it is not known
    * :param guard: the function of shared/guard/guard.js
+   * :param finder: the Words of the visit
    */
-  write({ language, questions = [] }, ready, { typed, theirs = null, guard }) {
+  write({ language, questions = [] }, ready, { typed, theirs = null, guard, finder }) {
     const items = Array.isArray(questions) ? questions : [questions];
     const code = languageFor({ language, questions: items }, theirs);
     const english = code === "en";
@@ -181,8 +214,15 @@ export class Paper {
       let ask = plain(item?.ask ?? "", { typed, guard });
       // One question copied for two lines is wrong for one of them.
       const isCopy = ask && !isSame(ask, line.ask) && [...texts.values()].some((one) => isSame(ask, one.ask));
-      if (ask && (isCopy || !isQuestion(ask, { english, typed, line }))) ask = english ? line.ask : ownWords(line, code) ?? "";
-      const askEn = english ? ask : plain(item?.ask_en ?? "", { typed, guard }) || line.ask;
+      const own = english ? line.ask : ownWords(line, code) ?? "", about = { line, typed, finder };
+      const inEnglish = english ? null : plain(item?.ask_en ?? "", { typed, guard });
+      const isGoodEnglish = Boolean(inEnglish) && isAbout(inEnglish, { ...about, english: true });
+      // Where we have no words of ours for a card, its English shows what the question is about. Without that it stands
+      // unless it is about something else: honest questions in nine languages have words that we don't know.
+      const isUnread = () => !inEnglish && !topicsIn(ask).length && !finder.readRequest(ask).asked.length;
+      const fits = () => isAbout(ask, { ...about, own, english }) || (!own && (isGoodEnglish || isUnread()));
+      if (ask && !isSame(ask, own) && (isCopy || !isQuestion(ask, { english, typed, line }) || !fits())) ask = own;
+      const askEn = english ? ask : isGoodEnglish ? inEnglish : line.ask;
       if (ask === null) refuse("Leave out numbers and shares.");
       else if (!ask) refuse("Write a question for the surgeon in the visitor's language, not what the visitor said.");
       else if (ask.length > 300) refuse("Keep it to one sentence.");

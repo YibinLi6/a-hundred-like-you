@@ -70,6 +70,9 @@ function sameWord(one, other) {
   return alike >= 6 && alike >= long.length * 0.75;
 }
 
+/** Whether one of these words is this one, in another form: "kneeling" for "kneel". */
+export const hasWord = (words, word) => words.some((other) => sameWord(word, other));
+
 // "Up and down the stairs" is one thought.
 const PAIR = "(?<=\\b(?:up|in|on|out|now|back|hands|more|again))\\sand\\s(?:down|out|off|about|again|then|forth|knees|more)\\b";
 const breaksAt = (joining) => new RegExp(`[.!?;:…。！？；：，、\\n]+|,\\s(?:(?:${joining})\\s)?|\\s+[-–—]\\s+|(?!${PAIR})\\s(?:${joining})\\s`, "gu");
