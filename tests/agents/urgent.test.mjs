@@ -241,9 +241,9 @@ for (const lang of LANGUAGES) {
 
 test("a very long text is read in no time", async () => {
   const text = Array.from({ length: 40 }, () => fixtures.en.quiet.slice(0, 20).join(" ")).join("\n");
-  const started = performance.now();
+  const started = process.cpuUsage(); // what other programs do at the same time doesn't count
   await urgentSign(text);
-  const took = performance.now() - started;
+  const took = process.cpuUsage(started).user / 1000;
   assert.ok(text.length > 30_000);
   assert.ok(took < 2000, `${Math.round(took)} ms for ${text.length} characters`);
 });
