@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { tabTo } from "../helpers/ears.mjs";
-import { askHere, letter } from "../helpers/offers.mjs";
+import { answerRequest, askHere, letter } from "../helpers/offers.mjs";
 import { caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
@@ -203,7 +203,8 @@ export function walk(world) {
     await askHere(page, "#help");
     const cards = page.locator("#help article");
     await cards.first().waitFor();
-    assert.equal(await textOf(page, "#answer .down button"), `What might help? ${await cards.count()} cards`);
+    const count = await cards.count();
+    assert.equal(await textOf(page, "#answer .down button"), `What might help? ${count} ${count === 1 ? "card" : "cards"}`);
   });
 
   test("where the other joint leaves no goal, the pictures for that joint are there", async (t) => {
@@ -222,15 +223,17 @@ export function walk(world) {
     const page = await openPage(t, world.sites, { kept, place: KNEELING });
     await answered(page);
     const number = await titleOf(page);
-    const say = async (words) => {
+    const say = async (words, answer = async () => {}) => {
       await write(page, words);
       await page.locator("#guide-box").press("Enter");
+      await answer();
       await page.waitForFunction((words) => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.words.at(-1) === words, words);
+      await caption(page);
     };
-    await say("My hip hurts too. Does that matter?");
-    await caption(page);
+    await say("I had my hip done last year. Does that change anything?");
     assert.equal(await titleOf(page), number);
-    await say("My sister had a new hip last year. How long was she in hospital?");
+    // Our recovery desk knows that. It is asked only after a yes, and what came would take the number's place.
+    await say("My sister had a new hip last year. How long was she in hospital?", () => answerRequest(page, "Don't send"));
     assert.equal(await titleOf(page), number);
   });
 

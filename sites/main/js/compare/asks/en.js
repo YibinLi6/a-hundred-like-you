@@ -2,6 +2,7 @@
 // for, and shared/agents/phrases.js how they are written.
 
 const DIFFERS = "different/differently/differ/differs/difference/better/worse/worst/best/lower/low/higher/high/harder/easier/less/more/fewer/smaller/well/bad/badly/poorly/same/likely/often/behind";
+const TENS = { fort: 4, fift: 5, sixt: 6, sevent: 7, eight: 8, ninet: 9 }, ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 const THEM = "people/those/others/patients/men/women/man/woman/person/folk/folks/someone/somebody/anyone/anybody/one/ones/everyone";
 const ILLNESS = "diabetes/diabetic/illness/illnesses/condition/conditions/disease/diseases/asthma/asthmatic/copd/cancer/parkinsons/angina/comorbidities/arthritis";
 const AID = "stick/sticks/cane/walker/frame/zimmer/wheelchair/crutch/crutches";
@@ -119,7 +120,7 @@ export default {
     age: {
       they: `younger/older/elderly/old/young/oldest/youngest/aged people/ones/patients/men/women/person/man/woman/folk/folks/persons/ladies/gentlemen/age/ages/adults/generation/lot/groups/group | the elderly/old/young/younger/older/over/oldest/youngest/under/aged … people/ones/patients/men/women/@num | the elderly/old/young | pensioners/oaps/octogenarians
         ${THEM} … my/his/her/our/their/your/that/this/same/other/every/each/any age/ages | ${THEM} … over/under/aged/above/below/around/past/between/nearly/almost @num | in/into my/his/her/their/our/your/the … forties/fifties/sixties/seventies/eighties/nineties/50s/60s/70s/80s/90s | the … fifties/sixties/seventies/eighties/nineties/50s/60s/70s/80s/90s
-        different/each/every/other/all/certain/various ages/age | by age | age group/groups/difference | @num year/years old/olds | at/for/in what age | how old were/was/are they/people/those/everyone/everybody/most | how old were/was/are the people/patients/others/hundred/ones`,
+        ${THEM} that/this/so/as/equally old/young | different/each/every/other/all/certain/various ages/age | by age | age group/groups/difference | @num year/years old/olds | at/for/in what age | how old were/was/are they/people/those/everyone/everybody/most | how old were/was/are the people/patients/others/hundred/ones`,
       self: "age/ages/old/older/oldest/younger/young/elderly/youth",
       alone: "age/ages/younger/older | my/his/her/our/their/that/this age | the elderly/young/old | over/under/above/below/aged @num",
     },
@@ -137,8 +138,11 @@ export default {
   tooOldFor: "too … old/young to/for/at", tooOldForIt: "too … old/young to/for it/this/that/the/a/an/surgery/have/benefit/recover/be | too … old/young to get a/it/one/the/this/my/done",
   asksInside: "does it/that/this matter | figure/number/figures/numbers for | isnt it/that | innit | is it | am i | tell me | show me",
   // "im 82" "women over 80" "an 84 year old" "in her 80s". Not "82 rowan close", and not "over 80 steps"
-  aged: /(?: (?:im|am|is|was|hes|shes|aged?|at|over|under|above|below|past|nearly|almost|about|around|being|turning|turned|older than|younger than)(?: age(?: of)?)?(?: the)?|(?<!\d) of) (\d\d)s?(?= (?:$|[/.]|years?|yrs?|yo|and|but|does|do|did|is|isnt|was|or|plus|now|too|with|what|how|who|can|could|people|women|men|patients|already|in|next|this|on|if|would|will|has|have|so|then|old|matter|make|change))| (\d\d) (?:(?:years?|yrs?) olds?|yo) | (?:people|patients|men|women|anyone|anybody|someone|somebody|those|everyone|others|folk|ones|man|woman|person) (?:who (?:is|are|was|were) )?(?:over|under|above|below|aged|past|around|of|nearly|almost) (\d\d) | (?:in|into) (?:my|his|her|their|our|your|the) (?:late |early |mid )?(\d0)s /,
+  aged: /(?: (?:im|am|is|was|hes|shes|aged?|at|over|under|above|below|past|nearly|almost|about|around|(?:ill|hell|shell|theyll|i will|he will|she will|going to) be|being|turning|turned|older than|younger than)(?: age(?: of)?)?(?: the)?|(?<!\d) of) (\d\d)s?(?= (?:$|[/.]|years?|yrs?|yo|and|but|does|do|did|is|isnt|was|or|plus|now|too|with|what|how|who|can|could|people|women|men|patients|already|in|next|this|on|if|would|will|has|have|so|then|old|matter|make|change|by|when))| (\d\d) (?:(?:years?|yrs?) olds?|yo) | (?:people|patients|men|women|anyone|anybody|someone|somebody|those|everyone|others|folk|ones|man|woman|person) (?:who (?:is|are|was|were) )?(?:over|under|above|below|aged|past|around|of|nearly|almost) (\d\d) | (?:in|into) (?:my|his|her|their|our|your|the) (?:late |early |mid )?(\d0)s /,
   under: / (?:under|below) /,
+  /** Ages in words, as figures: "eighty three" is "83", and "her eighties" are "her 80s". */
+  digits: (text) => text.replace(/(?<= )(fort|fift|sixt|sevent|eight|ninet)(?:ies|y(?:[ -](one|two|three|four|five|six|seven|eight|nine))?)(?= )/g, (all, tens, ones = "") => `${TENS[tens]}${ONES.indexOf(ones)}${all.endsWith("ies") ? "s" : ""}`),
+  thatAge: "my/that/this/their/his/her age | that/this/so/as/equally old/young",
   stick: AID,
   illness: "diabetes/diabetic/diabetics/heart/asthma/asthmatic/asthmatics/copd/cancer/stroke/parkinsons/angina/kidney/kidneys/liver/lungs/arthritis | blood pressure",
   noGoal: `better/worse/best/worst/low/lower/lowest/high/higher/well/${AID}/anxious/depressed/healthy/healthier/health/play/help/weight | good/bad … before`,

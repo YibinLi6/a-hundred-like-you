@@ -16,7 +16,7 @@ import { textsIn } from "./sentences.mjs";
 const { QUESTIONS } = await load("shared/agents/asks-back.js");
 const { askedOthers, inTwo } = await load("sites/main/js/page/wording.js");
 const { sentencesIn } = await load("sites/main/js/page/markup.js");
-const { PEOPLE } = await load("sites/main/js/page/whose.js");
+const { PEOPLE, THEM } = await load("sites/main/js/page/whose.js");
 const json = (path) => JSON.parse(read(path));
 export const catalogue = json("shared/catalogue/catalogue.json");
 export const cards = ["evidence", "recovery"].flatMap((site) => json(`sites/${site}/cards.json`));
@@ -75,7 +75,7 @@ export async function everySentence() {
   add("shared/guard/guard.js", Object.values(WHY));
   add("the companies' keys", [...read("vendor/skills/agentify-website/runtime/ui.js").matchAll(/accessNote: "([^"]+)"/g)].map(([, note]) => note.toLowerCase()));
   add("the agents", [...read("sites/main/agents/hundred.hocon").matchAll(/"name": "(\w+)"/g)].map(([, name]) => name.charAt(0).toUpperCase() + name.slice(1).replaceAll("_", " ")));
-  add("whose.js", PEOPLE, ["mother-in-law", "father-in-law", "sister-in-law", "brother-in-law"]);
+  add("whose.js", PEOPLE, THEM, ["mother-in-law", "father-in-law", "sister-in-law", "brother-in-law"]);
   return all;
 }
 

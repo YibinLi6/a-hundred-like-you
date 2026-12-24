@@ -398,9 +398,9 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .signs b a { display: block; padding: .1em .08em .12em; background: var(--ink); color: var(--ground); text-decoration: none; }
 }
 /* On a phone the switch is as wide as the page, and the answers come up from below. Most sentences about
-   the others fit on one line by a hair. */
+   the others fit on one line by a hair, and so does "started out the same" beside the number. */
 @media (max-width: 40rem) {
-  .others, .pain button { letter-spacing: -.02em; }
+  .others, .who, .pain button { letter-spacing: -.02em; }
   .pain .roomy { display: none; }
   .pain .tight { display: inline; }
   .sides .switch { grid-template-columns: auto minmax(min-content, 1fr); width: auto; }

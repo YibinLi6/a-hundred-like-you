@@ -139,7 +139,7 @@ test("an AI that wants one tool after the other comes to an end, and asks nobody
   let calls = 0;
   model.when("Robert always makes me laugh", ({ tools }) => {
     calls += 1;
-    return { calls: [...tools, "evidence", "recovery", "website_look", "website_show_answer", "goal_finder"].map((tool) => ({ tool, input: { request: `Kneeling ${calls}`, question: "knee-kneel", about: `kneeling ${calls}` } })) };
+    return { calls: [...tools, "evidence", "recovery", "website_look", "website_show_answer", "website_compare", "goal_finder"].map((tool) => ({ tool, input: { request: `Kneeling ${calls}`, question: "knee-kneel", about: `kneeling ${calls}` } })) };
   });
   const { asked, said } = await openPage();
   await said("My friend Robert always makes me laugh. What do you think of that?");

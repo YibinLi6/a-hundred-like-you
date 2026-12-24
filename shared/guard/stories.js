@@ -9,7 +9,7 @@
 
 import { callsForHelp } from "../agents/help.js";
 import { readAs } from "../agents/phrases.js";
-import { hide, rulesFor } from "./in-words.js";
+import { hide, isWarning, rulesFor } from "./in-words.js";
 
 const SENTENCE = /[^.!?…。！？\n]+[.!?…。！？]*/gu;
 const CLAUSE = /[^,;:，；：–—]+/gu;
@@ -49,6 +49,7 @@ export function findStories(text) {
       }
       if (!isTalk) for (const { index: from, groups: { made } } of loud.matchAll(danger)) {
         const clause = clauseAround(sentence, at[from]);
+        if (isWarning(sentence, readAs(sentence.slice(clause.start, at[from + made.length - 1] + 1)).text)) continue;
         found.push({ start: index + clause.start, end: index + clause.end, kind: "risk", key: `risk:${made}`, isTopic: true });
       }
       // Half an order would be another order, so the whole sentence goes.

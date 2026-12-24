@@ -34,7 +34,7 @@ const ASIDE = {
  * can change it. On another site they can't, so there the reply has to say it.
  */
 const NEARLY = {
-  kneel: /\b(?:garden\w*|allotments?|weed\w*|pray\w*|floors?|grandchildren|grandkids)\b/g,
+  kneel: /\b(?:garden\w*|allotments?|weed\w*|pray\w*|floors?|ground|carpet|rug|playmat|all fours|crawl(?:ing)?|grandchildren|grandkids)\b/g,
   night: /\bsleep\w* (?:\w+ ){0,2}on (?:\w+ ){1,2}sides?\b/g,
   wash: /\b(?:in|into|out of) (?:\w+ )?baths?\b/g,
   transport: /\btravel\w*/g,
@@ -43,7 +43,7 @@ const NEARLY = {
   stand: { knee: /\btoilets?\b/g, hip: /\bget(?:ting)? (?:back )?up (?:\w+ ){0,2}floor\b|\btoilets?\b/g },
   limp: /\b(?:sticks?|canes?)\b/g,
   result: /\bregret\w*/g,
-  work: /\b(?:back|return\w*) to (?:(?!usual|normal)\w+ ){0,2}(?:work|job)\b|\b(?:jobs?|diy|decorating)\b/g,
+  work: /\b(?:back|return\w*) (?:to|at) (?:(?!usual|normal)\w+ ){0,2}(?:work|job)\b|\b(?:jobs?|diy|decorating)\b/g,
   giveway: /\b(?:fall(?:s|ing)?|fell)\b/g,
   // Those with a new knee were asked about the way down, those with a new hip about the way up.
   stairs: {
@@ -52,11 +52,13 @@ const NEARLY = {
   },
   socks: /\b(?:shoes?|boots|laces|dress\w*|toenails?)\b/g,
   pain: /\bpain ?killers?\b/g,
-  readmitted: /\bcomplications?\b/g,
+  readmitted: /\bcomplications?\b|\bback (?:in|to) (?:a e|casualty)\b/g,
   wound: /\b(?:infect\w*|scars?|stitch\w*)\b/g,
 };
 /** "Keep going for twenty minutes" is about walking, unless the clause names something else. */
 const A_WHILE = /\b(?:\w+ minutes?|quarter of an hour|half an hour)\b|\bhow far\b/;
+/** But not "It takes ten minutes", "sit for half an hour": there somebody does something else for so long. */
+const ELSE_FOR_A_WHILE = /(?<!\bwithout )\b(?:tak(?:es?|ing|en)|took|sit\w*|lie|lying|stand\w*|wait\w*|driv\w*|cook\w*|read\w*|play\w*|exercis\w*|stiff\w*|spend\w*|spent|within|away)\b/;
 /** "Kneel again after the operation" is not about a second operation. */
 const SECOND_OPERATION = /\b(?:another|second|further|repeat|more) (?:(?:knee|hip|joint) )?(?:operation|op|surgery|replacement)s?\b|\b(?:operat\w*(?: on)?|surgery|replac\w*|done|fixed) again\b|\boperat\w* on the same\b|\bre ?(?:do|done|doing|operat\w*)\b|\brevision\b/;
 
@@ -103,7 +105,7 @@ function inClause(text, joint, words) {
   const near = words.neverAsked(text, joint, { weak: !strong.length });
   if (near && strong.every(({ id }) => near.includes(id))) return near.map((id) => ({ id, role: "near" }));
   if (strong.length || weak.length) return (strong.length ? strong : weak.slice(0, 1)).map(({ id, isNearly }) => ({ id, role: isNearly ? "nearly" : "asked" }));
-  if (!aside.length && A_WHILE.test(text)) return [{ id: `${joint}-walk`, role: "asked" }];
+  if (!aside.length && A_WHILE.test(text) && !ELSE_FOR_A_WHILE.test(text)) return [{ id: `${joint}-walk`, role: "asked" }];
   return aside.map(({ id }) => ({ id, role: "aside" }));
 }
 

@@ -45,7 +45,7 @@ test("no figure is typed into the page", async () => {
     "noise of 5 people moves a figure from 100 to 299 people by", "one from 3,000 or more by", // the names of the two facts
     "About 95% of women like you can kneel afterwards.", // made up, and crossed out
     "[E99]", // no such card, see below
-    "We tried 117 made-up sentences", "It caught 89 of them, and all 20 with a made-up figure", // tests/guard/unseen.test.mjs
+    "We tried 117 made-up sentences", "It caught 90 of them, and all 20 with a made-up figure", // tests/guard/unseen.test.mjs
     "What came true, of 100", "What we would have told them, of 100", // axes
     "is at least 10 points away", // people_10_points_apart in against_model.json
     "0 is no closer. 100 would be knowing", // what the score means

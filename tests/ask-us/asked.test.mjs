@@ -203,3 +203,62 @@ const UNASKED = {
 for (const [joint, requests] of Object.entries(UNASKED)) {
   for (const [request, kinds] of Object.entries(requests)) test(`nobody was asked: ${request}`, () => assert.equal(read(request, joint), kinds));
 }
+
+// People don't name a thing as our list does, and a word can mean something else beside another one.
+const IN_OTHER_WORDS = {
+  knee: {
+    // On the floor
+    "Can he get down on the carpet with the train set after a new knee?": "~kneel",
+    "How many can sit on the rug with their grandson and get up again after a new knee?": "~kneel",
+    "How many can crawl about after a toddler after a new knee?": "~kneel",
+    "How many can get down on all fours after a new knee?": "~kneel",
+    "How many can play with toy cars on the floor after a new knee?": "~kneel",
+    "How many can kneel to put the train tracks together after a new knee?": "kneel",
+    "How many trip on the carpet after a new knee?": "",
+    "How many live on the ground floor after a new knee?": "",
+    // In and out of a car, whatever it is called
+    "Getting him in and out of my Corsa takes ten minutes. How many can do that easily after a new knee?": "transport",
+    "How many can get in and out of a Fiesta after a new knee?": "transport",
+    "How many can squeeze in and out of a small hatchback after a new knee?": "transport",
+    "How many can get out of my Golf after a new knee?": "transport",
+    "How many can play golf after a new knee?": "~walk",
+    "How many can get in and out of the shower after a new knee?": "wash",
+    "How many can get in and out of a low sofa after a new knee?": "stand",
+    "How many can get in and out of bed after a new knee?": "",
+    "How many are in and out of the doctor's after a new knee?": "",
+    "How many can walk to the bus stop after a new knee?": "walk",
+    "How many can take the train again after a new knee?": "transport",
+    "How many can train for a race after a new knee?": "",
+    // What is washed
+    "How many can wash themselves after a new knee?": "wash",
+    "How many can do the washing and ironing after a new knee?": "work",
+    "How many can wash the car after a new knee?": "",
+    // How long something takes
+    "How many can keep going for ten minutes after a new knee?": "walk",
+    "How many are stiff for half an hour in the morning after a new knee?": "",
+    "How many can stand for half an hour after a new knee?": "",
+  },
+  hip: {
+    "Do many people end up back on the ward after they've been sent home?": "readmitted",
+    "I'm taking a week off work to look after her. Do many people end up back on the ward after they've been sent home?": "readmitted",
+    "How many have to go back in after being sent home with a new hip?": "readmitted",
+    "How many are in hospital again within a month of a new hip?": "readmitted",
+    "How common are readmissions after a new hip?": "readmitted",
+    "How many end up back in A&E after a new hip?": "~readmitted",
+    "How many walk back to the ward after a new hip?": "walk",
+    "How many are back in the saddle after a new hip?": "",
+    "How many are back in their own bed the day after a new hip?": "",
+    "How many can get down on the carpet with the train set after a new hip?": "near socks, stand",
+  },
+};
+
+for (const [joint, requests] of Object.entries(IN_OTHER_WORDS)) {
+  for (const [request, kinds] of Object.entries(requests)) test(`in other words: ${request}`, () => assert.equal(read(request, joint), kinds));
+}
+
+test("a visitor of our own page is understood in the same way", () => {
+  const goals = (text, joint) => words.match(text, joint).goals.map(({ question }) => question);
+  assert.deepEqual(goals("I want to get down on the carpet with the train set.", "knee"), ["knee-kneel"]);
+  assert.deepEqual(goals("Getting him in and out of my Corsa takes ten minutes.", "knee"), ["knee-transport"]);
+  assert.deepEqual(goals("Do many end up back on the ward after they've been sent home?", "hip"), ["hip-readmitted"]);
+});

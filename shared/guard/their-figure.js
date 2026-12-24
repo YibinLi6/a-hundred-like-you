@@ -56,7 +56,7 @@ export function saysOf(sentence, figure, card) {
     // What stands after "and" or "but" may speak of a time in front of it: "You said 9 days, and that is fine". But
     // not of "the 9 days before the operation".
     if (!clause.includes(A_TIME) && (clause.includes(ANOTHER_TIME) || !words.replace(doubt, "~").includes(A_TIME))) return false;
-    if (has(left, "no", "not", "doubt", "whether") || /[不没沒未別别無无][^ ]{0,3}$/u.test(left) || has(right, "doubt", ...(isNotLast ? ["no", "not", "whether"] : [])) || (!isLine && has(said + right, "soft"))) return false;
+    if (has(left, "no", "not", "open", "doubt", "whether") || /[不没沒未別别無无][^ ]{0,3}$/u.test(left) || has(right, "doubt", ...(isNotLast ? ["no", "not", "open", "whether"] : [])) || (!isLine && has(said + right, "soft"))) return false;
     // "It is not fine" is denied, and "nobody has to wait longer than 9 days" isn't.
     return has(said.split(" ")[0], "denial") || !(isLine ? found.slice(1).some((gap) => gap && has(gap.trim(), "no", "not")) : has(said, "not"));
   };

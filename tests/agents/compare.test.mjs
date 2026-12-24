@@ -116,6 +116,22 @@ test("one that names another goal and a group turns the page to that goal and sa
   assert.equal(visit.question, "knee-night");
 });
 
+test("whoever asks whether others do better hears about the figure on the page, and not about who felt better", async () => {
+  for (const options of [{}, { none: true }]) {
+    const { said, visit } = await withFigure(HERS, options), goals = visit.goals.length;
+    for (const [ask, by] of [["Do blokes get on better with it than we do?", "sex"], ["Is it worse for older people?", "age"], ["Do people without a disability do better?", "disability"]]) {
+      const text = read(await said(ask));
+      assert.match(text, /could kneel down and get up again/, ask);
+      assert.deepEqual([visit.question, visit.goals.length, visit.comparison.open.question, visit.comparison.open.by], ["knee-kneel", goals, "knee-kneel", by], ask);
+    }
+  }
+  // In a language in which only an AI understands the question, its tool does the same.
+  const { said, visit } = await withFigure(), ask = "Und wie ist das bei Männern, geht es denen nach der Operation besser?";
+  model.when(ask, ({ last, tools }) => (last.role !== "tool" && tools.includes("website_compare") ? { tool: "website_compare", input: { by: "women and men", question: "knee-kneel" } } : { text: "Das ist alles." }));
+  assert.match(read(await said(ask)), /^\d+ von 100 Frauen konnten sich .* hinknien .* unter 100 Männern waren es \d+\.$/);
+  assert.deepEqual([visit.question, visit.comparison.open.by], ["knee-kneel", "sex"]);
+});
+
 test("before a figure is on the page, such words bring no comparison", async () => {
   const { said, visit } = await openPage({ none: true });
   await said("Why is it so much lower for me?");

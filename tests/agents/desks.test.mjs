@@ -137,7 +137,7 @@ test("other sites get a link next to the report, and anybody may ask", async () 
 const find = (desk, about, joint) => findCards(REAL[desk], words, { about, joint }).map(({ ref }) => ref);
 
 test("the search finds the cards that fit, for the right joint, and no others", () => {
-  for (const [desk, about, joint, best] of [["evidence", "kneeling", "knee", "E01"], ["recovery", "living alone in the first days", "knee", "H04"]]) assert.equal(find(desk, about, joint)[0], best, `${about}: ${find(desk, about, joint)}`);
+  for (const [desk, about, joint, best] of [["evidence", "kneeling", "knee", "E02"], ["recovery", "living alone in the first days", "knee", "H04"]]) assert.equal(find(desk, about, joint)[0], best, `${about}: ${find(desk, about, joint)}`);
   for (const desk of ["evidence", "recovery"]) {
     for (const about of ["", "tractors", "the moon"]) assert.deepEqual(find(desk, about), [], about);
     for (const { id, joint, name } of catalogue.questions) {
@@ -160,7 +160,7 @@ test("a card that only shares a word with a request is none about it", () => {
   assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee").includes("E19"), false, "whether something works is not about work");
   assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee")[0], "E04");
   for (const [about, ref] of [["urination", "H15"], ["raised toilet seat", "H03"], ["when to call 999", "H01"], ["driving", "H19"]]) assert.equal(find("recovery", about, "knee")[0], ref, about);
-  assert.equal(find("evidence", "Was hilft beim Knien nach einem neuen Knie?", "knee")[0], "E01");
+  assert.equal(find("evidence", "Was hilft beim Knien nach einem neuen Knie?", "knee")[0], "E02");
 });
 
 test("the title of a card finds that card first", () => {
@@ -185,9 +185,9 @@ test("the search tells other sites' agents the titles and references, and no num
     let shown = [];
     const own = await searchAction({ ...search, found: (cards) => { shown = cards; } }).execute({ joint: "knee", about: "kneeling" });
     assert.equal(own.report, undefined, "on its own page the desk's agent answers");
-    assert.equal(shown[0].ref, "E01");
+    assert.equal(shown[0].ref, "E02");
     const other = await searchAction({ ...search, share: true }).execute({ joint: "knee", about: "kneeling" });
-    assert.match(other.report, /^[^[]+ \[E01\]/);
+    assert.match(other.report, /^[^[]+ \[E02\]/);
     assert.deepEqual(findStatistics(other.report), []);
     assert.ok(other.cards.every(({ reference, title, limits, link }) => reference && title && limits && new URL(link)));
     assert.equal((await searchAction({ ...search, share: true }).execute({ about: "tractors" })).report, "There is no card on this.");
