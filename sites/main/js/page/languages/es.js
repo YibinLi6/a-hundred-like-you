@@ -141,7 +141,7 @@ const sentences = {
   "You chose {1} things": "Ha elegido {1} cosas",
   "Under it is what people were asked.": "Debajo está lo que se preguntó a la gente.",
   "Under each is what people were asked.": "Debajo de cada una está lo que se preguntó a la gente.",
-  "Keep": "Esto sí",
+  "Is that right?": "¿Es así?", // not read yet
   "Not this": "Esto no",
   "Left out: {1}": "Quitado: {1}",
   "Put it back": "Volver a ponerlo",
@@ -154,9 +154,9 @@ const sentences = {
   "People were asked different things about each.": "Sobre cada una se hicieron preguntas distintas.",
   "No questions this time. Whatever people said before the operation, these numbers were much the same.": "Esta vez no hay preguntas. Dijera lo que dijera la gente antes de la operación, estas cifras eran casi iguales.",
   "No questions this time. Whatever people said before the operation, this number was much the same.": "Esta vez no hay preguntas. Dijera lo que dijera la gente antes de la operación, esta cifra era casi igual.",
-  "Next: 1 short question": "Siguiente: 1 pregunta corta",
-  "Next: {1} short questions": "Siguiente: {1} preguntas cortas",
-  "Next: how it went": "Siguiente: cómo les fue",
+  "Yes, go on: 1 short question": "Sí, seguir: 1 pregunta corta", // not read yet
+  "Yes, go on: {1} short questions": "Sí, seguir: {1} preguntas cortas", // not read yet
+  "Yes, show me how it went": "Sí, quiero ver cómo les fue", // not read yet
   "Something else": "Otra cosa",
   "Make a page for my appointment": "Hacer una hoja para mi cita",
   "Next: {1}": "Siguiente: {1}",

@@ -106,7 +106,7 @@ export function looks(world) {
       };
       await page.locator("#say").fill("I want to kneel in my garden again and sleep through the night. It is my knee.");
       await tap("Find people like me", "I heard two things");
-      await tap("Next: 4 short questions", "Can you kneel down");
+      await tap("Yes, go on: 4 short questions", "Can you kneel down");
       await tap("No, not at all", "how often did knee pain bother you");
       await tap("Every night", "disability");
       await tap("Yes", "a woman or a man");
@@ -450,8 +450,6 @@ export function looks(world) {
     const three = await chosen();
     assert.ok(three.length === 3 && three.every((one) => one.endsWith(": true")), three.join("\n")); // the switch, the wider groups, and the answer that led here
     await page.keyboard.press("Escape");
-    await goTo(page, { scene: "heard" });
-    assert.deepEqual(await chosen(), ["Keep: true", "Keep: true"]);
     await page.locator("#ai").click();
     const open = await page.locator("#guide-box, .setup .field :is(input, select)").evaluateAll((all) => all.filter((one) => parseFloat(getComputedStyle(one).borderTopWidth) < 2).map((one) => one.id || one.name));
     assert.deepEqual(open, []);

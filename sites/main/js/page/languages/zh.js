@@ -143,7 +143,7 @@ const sentences = {
   "You chose {1} things": "您选了{1}件事",
   "Under it is what people were asked.": "下面是当时问人们的问题。",
   "Under each is what people were asked.": "每一项下面是当时问人们的问题。",
-  "Keep": "保留",
+  "Is that right?": "对吗？", // not read yet
   "Not this": "不是这个",
   "Left out: {1}": "已去掉：{1}",
   "Put it back": "放回来",
@@ -156,9 +156,9 @@ const sentences = {
   "People were asked different things about each.": "对这两个关节，当时问的问题不一样。",
   "No questions this time. Whatever people said before the operation, these numbers were much the same.": "这次没有问题要问您。人们手术前不管怎么回答，这些数字都差不多。",
   "No questions this time. Whatever people said before the operation, this number was much the same.": "这次没有问题要问您。人们手术前不管怎么回答，这个数字都差不多。",
-  "Next: 1 short question": "下一步：1个简短的问题",
-  "Next: {1} short questions": "下一步：{1}个简短的问题",
-  "Next: how it went": "下一步：他们后来怎么样",
+  "Yes, go on: 1 short question": "对，继续：1个简短的问题", // not read yet
+  "Yes, go on: {1} short questions": "对，继续：{1}个简短的问题", // not read yet
+  "Yes, show me how it went": "对，让我看看他们后来怎么样", // not read yet
   "Something else": "说点别的",
   "Make a page for my appointment": "为看医生准备一张问题单",
   "Next: {1}": "下一步：{1}",

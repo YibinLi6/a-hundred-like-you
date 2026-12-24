@@ -92,7 +92,7 @@ export function guide(world) {
     const see = async () => {
       const buttons = await buttonsIn(page);
       assert.ok(buttons.includes("Please stop"));
-      assert.deepEqual(buttons.filter((name) => REFUSAL.test(name) && name !== "Keep"), []);
+      assert.deepEqual(buttons.filter((name) => REFUSAL.test(name)), []);
     };
     await see();
     listening.open();
@@ -139,15 +139,15 @@ export function guide(world) {
     assert.equal(await textOf(page, '#answer .switch [aria-pressed="true"]'), `Everyone ${facts["knee-kneel-everyone"].value}`);
   });
 
-  test("without an AI nobody hears that they should keep what fits before there is something to keep", async (t) => {
+  test("without an AI nobody hears that they can leave something out before there is anything to see", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
     await page.locator("#say").fill("I want to garden again");
     await page.keyboard.press("Enter");
     await page.getByRole("heading", { name: "Is it a knee or a hip?" }).waitFor();
-    assert.match(await caption(page), /^No AI here: I matched words\.(?! Please)/);
+    assert.match(await caption(page), /^No AI here: I matched words\.(?! Leave)/);
     await page.locator("#heard .switch button").first().click();
     await page.getByRole("heading", { name: "Here is what I heard" }).waitFor();
-    assert.match(await caption(page), /^Please keep what fits and drop the rest\./);
+    assert.match(await caption(page), /^Leave out what doesn't fit, then go on\./);
   });
 
   test("whoever asks first of all how many were worse hears that number first", async (t) => {

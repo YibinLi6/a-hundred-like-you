@@ -98,13 +98,13 @@ export function walk(world) {
     kept.visit.taps = [];
     const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
     const on = page.locator("#heard .foot .btn").first();
-    assert.equal(await on.innerText(), "Next: 4 short questions");
+    assert.equal(await on.innerText(), "Yes, go on: 4 short questions");
     await page.getByRole("button", { name: "Not this" }).last().click();
-    assert.equal(await on.innerText(), "Next: 3 short questions");
+    assert.equal(await on.innerText(), "Yes, go on: 3 short questions");
     await page.getByRole("button", { name: "Not this" }).click();
     assert.deepEqual(await page.locator("#heard .btn:visible").allInnerTexts(), ["Something else"]);
     await page.getByRole("button", { name: "Put it back" }).first().click();
-    assert.equal(await on.innerText(), "Next: 3 short questions");
+    assert.equal(await on.innerText(), "Yes, go on: 3 short questions");
     await page.getByRole("button", { name: "Not this" }).click();
     await on.click();
     await scene(page, "pictures");
@@ -119,7 +119,7 @@ export function walk(world) {
       assert.ok((await titleOf(page)).startsWith(words), await titleOf(page));
     };
     const [kneeling, sleeping] = ["knee-kneel", "knee-night"].map((id) => questions.get(id).nowQuestion.split(/(?<=\?)/)[0]);
-    await page.getByRole("button", { name: "Next: 4 short questions" }).click();
+    await page.getByRole("button", { name: "Yes, go on: 4 short questions" }).click();
     await asks("1 of 4", kneeling);
     await page.getByRole("button", { name: "No, not at all" }).click();
     await asks("2 of 4", sleeping);
@@ -168,7 +168,7 @@ export function walk(world) {
     kept.visit.taps = [];
     const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
     const nth = (words) => page.waitForFunction((words) => document.querySelector("#about:not([hidden]) .nth")?.textContent === words, words);
-    await page.getByRole("button", { name: "Next: 4 short questions" }).click();
+    await page.getByRole("button", { name: "Yes, go on: 4 short questions" }).click();
     for (const [i, answer] of ["No, not at all", "Every night"].entries()) {
       await nth(`${i + 1} of 4`);
       await page.getByRole("button", { name: answer }).click();
@@ -196,7 +196,7 @@ export function walk(world) {
     await page.locator("#guide-box").press("Enter");
     await page.waitForFunction((name) => [...document.querySelectorAll("#heard .band h2")].map((title) => title.innerText).join() === name, questions.get("hip-stairs").name);
     assert.equal(await marks.count(), 0);
-    await page.getByRole("button", { name: "Next: how it went" }).click();
+    await page.getByRole("button", { name: "Yes, show me how it went" }).click();
     await answered(page);
     await letter(page, "#help").waitFor(); // about the hip nobody has been asked yet
     assert.equal(await textOf(page, "#answer .down button"), "What might help?");

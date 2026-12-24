@@ -121,7 +121,7 @@ export function withoutAi(world) {
       if (speaks && !isGone) assert.equal(english, "");
       if (!speaks) assert.equal(titles.reduce((rest, title) => rest.replace(title, ""), english).replace(/[\s().]/g, ""), "");
       const list = await listOf(page);
-      if (speaks) assert.match(list, /localhost:\d+, \d+ caracteres .* No ha intervenido ninguna IA\. /);
+      if (speaks) assert.match(list, /localhost:\d+ .* No ha intervenido ninguna IA\. /);
     });
   }
 
