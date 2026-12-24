@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { faultsOf } from "../helpers/looks.mjs";
+import { faultsOf, lettersOf } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, scene, textOf } from "../helpers/window.mjs";
 
@@ -77,6 +77,22 @@ export function urgentPart(world) {
       }
     });
   }
+
+  test("with letters twice as large on a phone, the first number to call is in the first look and nothing is cut", async (t) => {
+    for (const { words, large } of NOTICES) {
+      await t.test(words, async (t) => {
+        const page = await openPage(t, world.sites, without({ width: 390, height: 844, ...phone(390) }));
+        await lettersOf(page, 32);
+        await say(page, words);
+        assert.equal((await inSight(page, "dialog.urgent"))[0]?.dials, dials([large[0]])[0]);
+        assert.deepEqual(await faultsOf(page), []);
+        await page.keyboard.press("Escape");
+        await page.locator("dialog.urgent").waitFor({ state: "hidden" });
+        assert.equal((await inSight(page, "#guide"))[0]?.dials, dials([large[0]])[0]);
+        assert.deepEqual((await faultsOf(page)).filter(({ words }) => !/ more$/.test(words)), []);
+      });
+    }
+  });
 
   test("whoever says that it is not happening now gets an answer to their words", async (t) => {
     const page = await openPage(t, world.sites, without());

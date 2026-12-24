@@ -19,7 +19,7 @@ async function readText(request) {
   let text = "";
   for (;;) {
     const { value, done } = await reader.read();
-    if (done) return text + decoder.decode();
+    if (done) return { text: text + decoder.decode(), bytes: size };
     size += value.byteLength;
     if (size > LIMITS.bodyBytes) {
       await reader.cancel();
@@ -79,7 +79,7 @@ const within = (value, low, high, fallback) =>
 
 export async function readChatRequest(request, config) {
   // Looked at twice: as it is written, and then every string as it is meant. Each finds keys that the other misses.
-  const text = await readText(request);
+  const { text, bytes } = await readText(request);
   if (findsKey(text)) throw new Refusal(400, KEY_SENT);
   let body;
   try { body = JSON.parse(text); } catch { throw bad(); }
@@ -108,5 +108,5 @@ export async function readChatRequest(request, config) {
     input.tools = tools.map(cleanTool);
     input.tool_choice = body.tool_choice === "none" ? "none" : "auto";
   }
-  return { model: body.model, input, stream: body.stream === true };
+  return { model: body.model, input, stream: body.stream === true, bytes };
 }

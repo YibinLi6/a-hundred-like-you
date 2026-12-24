@@ -11,7 +11,7 @@ import { told } from "./wording.js";
 
 export function levels(page) {
   const { visit } = page;
-  const rows = el("ol", { class: "levels" });
+  const rows = el("ol", { class: "levels", role: "list", "aria-label": t`Of 100 people` });
   const counts = el("p", { class: "t-lead" });
   const better = el("p", { class: "t-head" });
   const element = el("section", { class: "part", id: "levels" }, el("h2", { class: "t-title", tabindex: "-1" }), counts, rows, better);

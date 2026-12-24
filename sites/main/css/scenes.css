@@ -8,6 +8,8 @@
 .tiles { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(16rem, 1fr); }
 .tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; background: var(--ground); color: var(--ink); --ring: var(--ink); font: 640 1.375rem/1.08 var(--display); letter-spacing: -.01em; text-align: start; }
 .tile:focus-visible { outline-offset: -10px; z-index: 1; }
+.tile[aria-pressed="true"]:focus-visible { --ring: var(--ground); outline-offset: -6px; } /* a light line within its dark frame */
+.tile { scroll-margin-bottom: 7rem; } /* the foot must not cover the one somebody has come to by keyboard */
 .tile span { display: block; min-height: 5.6rem; padding: .9rem 1.125rem .75rem; }
 .tile img { width: min(10.5rem, 100%); height: auto; align-self: center; }
 /* A chosen tile turns its name into a solid sign and gets a frame of the same colour. */
@@ -74,6 +76,11 @@
   .tile[aria-pressed="true"], .ballot button[aria-pressed="true"] { outline: var(--line) solid var(--ink); outline-offset: calc(-1 * var(--line)); box-shadow: none; }
   .tile[aria-pressed="true"] span, .ballot button[aria-pressed="true"] { background: none; color: var(--ink); }
   .tile[aria-pressed="true"]::after { border-color: var(--ink); }
+}
+/* A contrast theme takes that ground away. A picture has its tick. The others get the colour that the theme has for them. */
+@media (forced-colors: active) {
+  :is(.keep, .ballot) button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: HighlightText; }
+  .keep button[aria-pressed="true"] { --ring: CanvasText; }
 }
 /* When the next question comes, the mouse still rests where the last answer was. */
 @media (hover: hover) { .ballot:not(.fresh) button[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 7px var(--ink); } }

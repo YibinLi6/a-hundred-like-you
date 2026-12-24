@@ -318,7 +318,8 @@ name a model listed in `worker/wrangler.jsonc`; the relay refuses anything else.
 switches to the runtime's other runner, and it stops a message that looks like it holds a key before
 it is sent. When the relay can't use a model it answers with status 200 and a plain notice, and the
 call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `no-answer` or
-`unavailable`.
+`unavailable`. The relay also keeps a daily limit for all visitors together, `DAILY_NEURONS` in
+`worker/wrangler.jsonc`. For that a single counter holds one number, and nothing about a visitor.
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 

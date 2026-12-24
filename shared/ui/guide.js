@@ -13,6 +13,7 @@
 import { callsForHelp } from "../agents/help.js";
 import { cutAt, endsSentence } from "./cut.js";
 import { calm, el, fill, fitToText, label } from "./dom.js";
+import { tell } from "./ears.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
 import { nodesOf, textOf, whyOf } from "./parts.js";
@@ -58,14 +59,15 @@ const NARROW = 560;
  *          the message box, unless the guide is saying something or somebody is writing. When the bar has
  *          the class "handing" it stays while the guide works, and the site says where everything stands
  * ready    a promise that settles when the agents have loaded. What is sent before that waits for it
+ * quiet    () => whether the page itself tells a screen reader just now that the guide is at work
  */
-export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, asks = null, ready = null }) {
+export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, asks = null, ready = null, quiet = () => false }) {
   const say = { ...GUIDE_WORDS, ...words, who: { ...GUIDE_WORDS.who, ...words.who }, doing: { ...GUIDE_WORDS.doing, ...words.doing } };
   const id = element.id || "guide";
 
   const along = el("span", { class: "along" }); // runs along the edge for a moment whenever somebody starts on something
   const before = el("div", { class: "more-ways ways-first" });
-  const doing = el("p", { class: "doing", role: "status", hidden: true });
+  const doing = el("p", { class: "doing", hidden: true });
   const line = el("p", { class: "sub", hidden: true });
   const why = el("p", { class: "why", hidden: true });
   const more = el("div", { class: "more-ways" });
@@ -75,17 +77,18 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const box = el("textarea", { id: `${id}-box`, rows: 1, maxlength: 2000, dir: "auto", autocomplete: "off", enterkeyhint: "send", placeholder: say.box, dataset: { agentCheck: "input" } });
   const button = el("button", { class: "btn", type: "submit", dataset: { agentCheck: "send" } }, say.send);
   const form = el("form", { method: "dialog" }, el("label", { class: "ears", for: box.id }, say.box), box, button);
-  // Every caption once more, whole and in order, for a screen reader. Captions being written are not read out.
-  const spoken = el("div", { class: "ears", role: "log", "aria-label": say.who.guide });
   element.classList.add("guide", "floor");
   element.tabIndex = -1; // see keepFocus
   asks?.classList.add("guide-asks");
-  fill(element, head, caption, form, asks, spoken);
+  fill(element, head, caption, form, asks);
   countOnce(element);
 
   // --- What stands there --------------------------------------------------------------------------
 
   let slow = 0;
+  /** While a question to the visitor is open, it is not us they are waiting for. */
+  const isAsking = () => Boolean(document.querySelector("dialog[open]"));
+  const isWaitedFor = () => !doing.hidden && !isAsking();
 
   // The button with the focus is about to go. The bar takes the focus, not the message box, because
   // on a phone that would bring up the keyboard.
@@ -108,9 +111,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   function waitLong() {
     slow = setTimeout(() => {
-      // While a question to the visitor is open, it is not us they are waiting for.
-      if (document.querySelector("dialog[open]")) waitLong();
-      else doing.append(el("span", {}, " ", say.slow));
+      if (isAsking()) return waitLong();
+      doing.append(el("span", {}, " ", say.slow));
+      tell(say.slow, isWaitedFor);
     }, SLOW);
   }
 
@@ -168,8 +171,14 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.hidden = true;
   }
 
-  /** The page keeps this much room free at its foot. */
-  const keepRoom = () => document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+  /** The page keeps this much room free at its foot. When the bar grows, whoever goes by keys goes on seeing where they are. */
+  function keepRoom() {
+    document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+    const at = document.activeElement;
+    if (at.tabIndex < 0 || !at.matches(":focus-visible") || element.contains(at) || at.closest("dialog")) return;
+    const { top, bottom } = at.getBoundingClientRect();
+    if (top < innerHeight && bottom > element.getBoundingClientRect().top) at.scrollIntoView({ block: "nearest" });
+  }
 
   // When the width changes, the words fall differently.
   let wide = 0;
@@ -204,7 +213,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     fill(button, busy ? say.stop : say.send);
   });
   agents.on("said", ({ who, parts }) => {
-    if (who !== "visitor") spoken.append(el("p", {}, textOf(parts, { card })));
+    // Whole, and only once it is complete. A notice in front of the page (urgent.js) says the same itself.
+    if (who !== "visitor") tell(textOf(parts, { card }), () => !document.querySelector(".urgent[open]"));
     if (everything.element.open) drawAll();
   });
 
@@ -222,12 +232,18 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   function send(text, options) {
     if (!loading) return sendNow(text, options);
     working(say.loading);
+    tell(say.loading, () => Boolean(held));
     held ??= loading.then(() => sendNow(text, options));
     return held;
   }
 
   async function sendNow(text, { with: sendWith = (words, options) => agents.send(words, options), saying = "" } = {}) {
-    if (!agents.busy && agents.mode !== "none") working(saying || say.doing.guide);
+    if (!agents.busy && agents.mode !== "none") {
+      const news = saying || say.doing.guide;
+      working(news);
+      // A screen reader says once that somebody is at work. With every step of theirs the answer would have to wait.
+      tell(news, () => isWaitedFor() && !quiet());
+    }
     allowed = Boolean(saying);
     const turn = await sendWith(text, { onCaption: (parts) => show(parts) });
     allowed = false;
@@ -296,10 +312,6 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     say(text, options) {
       agents.note(String(text));
       show([{ type: "text", text }], options);
-    },
-    /** A line for a screen reader only. */
-    read(text) {
-      spoken.append(el("p", {}, text));
     },
     box(visible) {
       form.hidden = !visible;

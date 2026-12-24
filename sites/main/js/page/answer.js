@@ -47,7 +47,6 @@ export function answer(page) {
   const counted = whom(page, { id: "answer", onTry: tryIt }); // who was counted
   const sure = el("p");
   const regions = el("p");
-  const heard = el("p", { class: "ears", role: "status" }); // the result as a sentence, for a screen reader
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
   const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, t`How sure is this?`);
   const down = el("p", { class: "down" });
@@ -59,7 +58,7 @@ export function answer(page) {
   const beside = el("div", { class: "sides" }, sides, close);
   const look = el("div", { class: "look" }, title, beside, stand, el("div", { class: "go" }, pain.element, next));
   const first = el("div", { class: "first" }, look, info, sum.element);
-  fill(section, first, heard, below);
+  fill(section, first, below);
 
   visit.on("change", ({ what }) => {
     if (section.hidden) return;
@@ -146,8 +145,7 @@ export function answer(page) {
     section.classList.add("asking");
     words = null;
     freeRoom();
-    result.write({ share: null, of: t`Adding up ${desks} hospital desks` });
-    fill(heard);
+    result.wait(desks);
     sum.begin(desks);
     const { about } = await visit.answer(question.id, { onRegion: (region) => page.heardFrom(region), group: page.places.now.everyone ? "everyone" : null });
     if (mine !== run) return;
@@ -195,7 +193,7 @@ export function answer(page) {
     first.classList.toggle("loss", both.some((side) => said(side).still)); // it needs more room, on both sides of the switch
     words = () => keepingRoom(question, both.map((side) => () => write(question, answer, side, said(side))));
     holdingFocus(words);
-    fill(heard, together(mine.sentence, ...mine.others.map(({ text }) => text), mine.still));
+    result.tell(together(mine.sentence, ...mine.others.map(({ text }) => text), mine.still));
     return { question, answer, chosen, counted: group, said: mine };
   }
 
@@ -235,6 +233,7 @@ export function answer(page) {
     freeRoom();
     first.classList.remove("loss");
     result.write({ share: null, of: t`desks can be used`, what: said.regions });
+    result.tell(together(t`${0} desks can be used.`, said.regions));
     for (const part of [close, sure, regions]) fill(part);
     beside.hidden = pain.element.hidden = down.hidden = true;
     counted.draw(question, { from: "" });
@@ -242,7 +241,10 @@ export function answer(page) {
     fill(next, askAgain("btn"));
   }
 
-  const askAgain = (looks) => el("button", { class: looks, type: "button", onClick: () => ask(visit.questions.get(page.places.now.question), { again: true }) }, t`Ask them again`);
+  const askAgain = (looks) => el("button", { class: looks, type: "button", onClick: () => {
+    ask(visit.questions.get(page.places.now.question), { again: true });
+    title.focus(); // the button goes while they are asked, and here is what comes of it
+  } }, t`Ask them again`);
 
   function ways(question) {
     const back = both.wayBack(question);
