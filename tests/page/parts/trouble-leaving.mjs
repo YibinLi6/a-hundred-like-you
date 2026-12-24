@@ -72,13 +72,13 @@ export function troubleLeaving(world) {
     assert.deepEqual(visits[0].read, visits[1].read);
   });
 
-  test("without an AI nobody says that one reads along", { todo: "whoever has turned it off is told that it reads what they type" }, async (t) => {
+  test("without an AI nobody says that one reads along", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { ...HER, off: true }), place: KNEELING });
     await answered(page);
     await write(page, "Who sees my answers?");
     await page.keyboard.press("Enter");
     const said = await caption(page);
-    assert.match(said, /never leave this page/);
-    assert.doesNotMatch(said, /The AI reads/, await textOf(page, "#ai"));
+    assert.match(said, /^When the AI is on, it reads what you type and the goals on your list\. Your answers about yourself never leave this page/);
+    assert.doesNotMatch(await textOf(page, "#answer"), /AI reads/);
   });
 }
