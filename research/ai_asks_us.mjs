@@ -5,6 +5,7 @@
 //
 //   --rounds 5      how many of the five rounds of 96 visits
 //   --people 4      about how many of the four people of each goal somebody asks
+//   --at-once 1     how many visitors are there at the same time
 //   --minutes 4     lets nobody in after so many minutes. The same line goes on later
 //   --rehearse 12   so many of twelve other visitors instead. It shows everything and keeps nothing
 //
@@ -34,7 +35,7 @@ const { values: options } = parseArgs({
   options: {
     url: { type: "string" }, model: { type: "string" },
     rounds: { type: "string", default: "5" }, people: { type: "string", default: "4" },
-    minutes: { type: "string", default: "Infinity" }, rehearse: { type: "string" },
+    "at-once": { type: "string", default: "1" }, minutes: { type: "string", default: "Infinity" }, rehearse: { type: "string" },
   },
 });
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
@@ -173,13 +174,19 @@ async function run(browser, address, visitors, about) {
   const done = new Set(lines.map(({ round, question }) => `${round} ${question}`));
   const left = visitors.filter(({ round, question }) => !done.has(`${round} ${question}`));
   console.log(`${options.model}: ${left.length} visitors to come, ${done.size} were here before`);
-  const end = performance.now() + Number(options.minutes) * 60_000;
-  for (const [before, { round, question, says }] of left.entries()) {
-    if (performance.now() > end) return console.log(`${before} of ${left.length} came. The same line goes on.`);
-    const seen = await visitUntilDone(browser, address, says);
-    await appendFile(file, `${JSON.stringify({ round, question, ...seen })}\n`);
-    if (before % 24 === 23) console.log(`${before + 1} of ${left.length} at ${new Date().toTimeString().slice(0, 8)}`);
-  }
+  const end = performance.now() + Number(options.minutes) * 60_000, waiting = left.values();
+  let came = 0;
+  const letIn = async () => { // one visitor after the other, until nobody is waiting any more
+    for (const { round, question, says } of waiting) {
+      const seen = await visitUntilDone(browser, address, says);
+      await appendFile(file, `${JSON.stringify({ round, question, ...seen })}\n`);
+      came += 1;
+      if (came % 24 === 0) console.log(`${came} of ${left.length} at ${new Date().toTimeString().slice(0, 8)}`);
+      if (performance.now() > end) return;
+    }
+  };
+  await Promise.all(Array.from({ length: Number(options["at-once"]) }, letIn));
+  if (came < left.length) console.log(`${came} of ${left.length} came. The same line goes on.`);
 }
 
 const today = () => new Date().toLocaleDateString("sv"); // the day on this computer, as 2026-12-23
