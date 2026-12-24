@@ -235,6 +235,8 @@ export function fridge(world) {
     await doing(page, "Ask three websites").waitFor();
     await page.evaluate(() => {
       globalThis.turns = [];
+      globalThis.came = [];
+      addEventListener("animationstart", ({ animationName, target }) => { if (animationName === "comes") came.push(target.textContent); });
       const line = document.querySelector(".fridge-lead"), note = () => turns.push([line.innerText.trim(), document.querySelectorAll(".fridge-door li:not(.blank)").length]);
       new MutationObserver(note).observe(line, { childList: true, characterData: true, subtree: true });
     });
@@ -249,6 +251,14 @@ export function fridge(world) {
     assert.deepEqual(counts, counts.toSorted((one, other) => one - other), "no line goes away again");
     assert.ok(Date.now() - begun < 12_000);
     assert.equal(await page.locator(".fridge-door li:not(.blank)").count(), 10);
+
+    const where = async () => (await boxes(page, ".fridge-door li > *")).map(({ top, left, width }) => [top, left, width].map(Math.round));
+    await page.waitForFunction(() => document.getAnimations().every((one) => one.playState === "finished"));
+    assert.deepEqual((await page.evaluate(() => globalThis.came)).toSorted(), (await linesOnPaper(page)).toSorted(), "every line comes in once");
+    const settledAt = await where();
+    await page.reload();
+    await settled(page);
+    assert.deepEqual(settledAt, await where(), "a line settles where it stands when nothing moves");
   });
 
   test("by ear: every row is a heading with a list, and a sentence says when the lines have come", async (t) => {

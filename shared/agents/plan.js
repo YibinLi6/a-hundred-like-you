@@ -47,7 +47,7 @@ export function fittingLines(lines, words, request) {
  */
 export function thatFit(lines, { most = MOST } = {}) {
   const turnOf = (line) => (line.last ? 2 : line.for === "everybody" ? 1 : 0), times = new Map(), kept = [];
-  for (const line of lines.toSorted((one, other) => turnOf(one) - turnOf(other))) {
+  for (const line of [...lines].sort((one, other) => turnOf(one) - turnOf(other))) {
     const count = times.get(line.when) ?? 0;
     if (kept.length === most || count === AT_ONE_TIME) continue;
     times.set(line.when, count + 1);
@@ -88,7 +88,7 @@ export function planAction({ name, home, main, openPlan, openShelf }) {
       await words.learn(about);
       const call = await callFor(about);
       if (call) return { report: call, lines: [] };
-      const lines = thatFit(fittingLines(plan, words, about)).toSorted((one, other) => WHEN.indexOf(one.when) - WHEN.indexOf(other.when))
+      const lines = thatFit(fittingLines(plan, words, about)).sort((one, other) => WHEN.indexOf(one.when) - WHEN.indexOf(other.when))
         .map(({ when, ref, do: words }) => ({ when, ref, do: words, link: `${home}#${ref}` }));
       if (!lines.length) return { report: `${name} has nothing for the months around the operation that fits this. All it has: ${home}`, lines };
       const linkOf = ({ ref, link }) => (callerOrigin === main ? `[${ref}]` : `(${link})`);

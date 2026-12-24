@@ -86,7 +86,7 @@ export function rowsOf({ month, lines, garden = null, count = null }) {
   const known = ROWS.find(([, after]) => after === sowing)?.[0] ?? "sowing";
   // The first line of each website comes before the others: whoever has something for them has a place on the page.
   const isFirst = (line) => lines.find(({ who }) => who === line.who) === line;
-  const theirs = [...(garden ? [{ ...garden, when: known, for: [] }] : []), ...lines.toSorted((one, other) => isFirst(other) - isFirst(one))];
+  const theirs = [...(garden ? [{ ...garden, when: known, for: [] }] : []), ...[...lines].sort((one, other) => isFirst(other) - isFirst(one))];
   const kept = thatFit(theirs, { most: MOST - (count ? 1 : 0) });
   const rows = ROWS.map(([when, after]) => ({ when, after }));
   if (known === "sowing" && garden) rows.push({ when: known, after: sowing });
@@ -94,6 +94,6 @@ export function rowsOf({ month, lines, garden = null, count = null }) {
   return rows.sort((one, other) => one.after - other.after).map((row) => ({
     ...row,
     month: month ? monthAfter(month, row.after + 12) : null,
-    lines: [...kept.filter(({ when }) => when === row.when).toSorted((one, other) => isSowing(one) - isSowing(other)), ...(count && row.when === LAST ? [count] : [])],
+    lines: [...kept.filter(({ when }) => when === row.when).sort((one, other) => isSowing(one) - isSowing(other)), ...(count && row.when === LAST ? [count] : [])],
   }));
 }

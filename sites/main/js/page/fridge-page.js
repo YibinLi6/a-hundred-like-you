@@ -49,10 +49,10 @@ const pause = (time) => new Promise((done) => { setTimeout(done, time); });
 const ASK = [null, t`Ask one website`, t`Ask two websites`, t`Ask three websites`];
 const ON_IT = [t`The hospital desks are still counting.`, t`One website is on it.`, t`Two websites are on it.`, t`Three websites are on it.`];
 
-/** Puts nodes into a parent in this order. Whatever is in its place stays there, so that nothing on its way begins again and the focus stays. */
+/** Puts nodes into a parent in this order, and nothing else. What was there already is not moved, so that nothing on its way begins again and the focus stays. */
 function place(parent, nodes) {
+  for (const node of [...parent.childNodes]) if (!nodes.includes(node)) node.remove();
   nodes.forEach((node, i) => { if (parent.childNodes[i] !== node) parent.insertBefore(node, parent.childNodes[i] ?? null); });
-  while (parent.childNodes.length > nodes.length) parent.lastChild.remove();
 }
 
 export function fridgePage(page, { section, kitchen, words }) {
@@ -170,8 +170,12 @@ export function fridgePage(page, { section, kitchen, words }) {
     if (!calm()) await Promise.race([all, pause(GATHER)]); // with all of them the page knows which lines it has room for
     while (isStill() && open.size > 0) {
       const { who } = some.find((one) => open.has(one.who) && !waiting.has(one.who)) ?? {};
-      if (who) await write(who);
-      else await next();
+      if (who) {
+        await write(who);
+        continue;
+      }
+      draw(); // the others are still on it
+      await next();
     }
     if (!isStill()) return;
     draw();
@@ -188,7 +192,6 @@ export function fridgePage(page, { section, kitchen, words }) {
       if (!calm()) await pause(NAME + lines * LINE + (open.size > 0 ? 0 : SETTLES));
       writing = null;
     }
-    if (open.size > 0) draw(); // the others are still on it
   }
 
   // --- What stands on the paper --------------------------------------------------------------------------
@@ -209,8 +212,8 @@ export function fridgePage(page, { section, kitchen, words }) {
   function countLine() {
     const [goal] = page.goals, it = isAsked() && !waiting.has("hospitals") && goal && figure(visit, visit.questions.get(goal.question), page.whose);
     if (!it) return null;
-    const { desks } = visit.shown(goal.question).answer;
-    return { id: "count", who: "hospitals", tells: true, text: together(it.of, it.some), by: desksOf(desks), desks };
+    const { desks } = visit.shown(goal.question).answer, text = together(it.of, it.some);
+    return { id: `count ${text} ${desks}`, who: "hospitals", tells: true, text, by: desksOf(desks), desks };
   }
 
   const wants = (goal) => page.goals.some(({ question }) => suffixOf(question) === goal);
@@ -258,7 +261,7 @@ export function fridgePage(page, { section, kitchen, words }) {
         ...some.map((line) => {
           if (isAsked() && open.has(line.who)) return blank(line);
           const isNew = !lines.has(line.id), element = lines.get(line.id) ?? el("li", { class: [line.who === "hospitals" && "count", line.tells && "told"].filter(Boolean).join(" ") || null });
-          if (isNew || line.who === "hospitals") fillLine(element, line);
+          if (isNew) fillLine(element, line);
           lines.set(line.id, element);
           if (isNew && news && !calm()) {
             element.classList.add("comes");

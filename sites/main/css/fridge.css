@@ -131,10 +131,10 @@
 /* First the name of a website stands at the end of its lines. Then they come in from the right, one after the
    other, and settle on the lines that are drawn there. The times are those of fridge-page.js. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .comes { --at: calc(.35s + var(--nth) * .15s); }
+  .comes { --at: calc(.35s + var(--nth) * .15s); position: relative; }
   .comes small { animation: name .3s ease-out backwards; }
   .comes p { animation: comes .7s cubic-bezier(.2, .75, .2, 1) backwards; animation-delay: var(--at); }
-  .comes::after { content: ""; grid-area: 1 / 2; align-self: end; border-bottom: calc(.09 * var(--u)) solid #999; animation: written .2s linear forwards; animation-delay: calc(var(--at) + .35s); }
+  .comes::after { content: ""; position: absolute; grid-area: 1 / 2; inset: auto 0 0; border-bottom: calc(.09 * var(--u)) solid #999; animation: written .2s linear forwards; animation-delay: calc(var(--at) + .35s); }
   .comes.count::after { grid-column: 1; }
   @keyframes name { from { opacity: 0; transform: translateX(1.5rem); } }
   @keyframes comes { from { transform: translateX(100vw); } }
