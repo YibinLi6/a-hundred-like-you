@@ -41,16 +41,24 @@ export default {
   denied: "hiçbir @who … @who | hiçbir @who | hiçbir … @who | @who değil/için/hakkında | ne/eğer @who | göre değiş*/farklı* | göre … değiş*/farklı* | adına konuşmuyor*/konuşmam/konuşamam/yanıtlamıyor*/yazmıyor* | hiçbiri | ait değil*",
   // Judgements: ../judgements.js
   mind: "gergin*/kork*/endişe*/kaygı*/heyecan*/soru/sorular*/şüphe*/tedirgin*/stres*",
-  fair: `daha iyi*/kötü*/güvenli* olup/mi/mı | normal değil* | normal … olup/olmadığını/mi | @mind … normal* | normal* … @mind | beklemeyin/çekinmeyin … arayın | şans*/olasılı*/ihtimal* … söyleyemem/bilemem/diyemem/söyleyemez/kaç | sormak/öğrenmek/aramak … daha iyi* | doktor*/hekim*/cerrah* … görün*/git*/göster*/sor*/konuş* … daha iyi* | öncekinden/öncesinden/öncesine … daha iyi/kötü | benden/bizden/sayfadan/sayfamızdan daha iyi | en iyi … kişi/zaman/yol | iyi bir fikir/soru/fırsat/zaman | en iyi … tanır*/bilir* | iyi şanslar`,
+  fair: `hangi … … @more | @more … … sor*/söyleyemem/bilemem/bilmiyor*/diyemem | daha az veya | daha iyi*/kötü*/güvenli* olup/mi/mı | normal değil* | normal … olup/olmadığını/mi | @mind … normal* | normal* … @mind | beklemeyin/çekinmeyin … arayın | şans*/olasılı*/ihtimal* … söyleyemem/bilemem/diyemem/söyleyemez/kaç | sormak/öğrenmek/aramak … daha iyi* | doktor*/hekim*/cerrah* … görün*/git*/göster*/sor*/konuş* … daha iyi* | öncekinden/öncesinden/öncesine … daha iyi/kötü | benden/bizden/sayfadan/sayfamızdan daha iyi | en iyi … kişi/zaman/yol | iyi bir fikir/soru/fırsat/zaman | en iyi … tanır*/bilir* | iyi şanslar`,
   sign: "şiş*/ağrı*/acı/acısı/acıyor/kızar*/kırmızı*/morar*/morluk*/sıcak*/uyuş*/karıncalan*/sertlik/tutukluk/kanam*/kan/yara/yaram*/yaranız*/yarası*/yaranın/yaralar*/sızıntı/sıvı*/kramp*/bacak*/bacağ*/ayak*/ayağ*/bilek*/kas/kaslar*",
   alarm: "baldır*/göğüs*/göğs*/nefes*/solun*/ateş*/irin*/pıhtı*/bayıl*/öksür*/enfeksiyon*/titre* | baş dön*",
   calm: "normal*/olağan*/doğal*/yaygın*/zararsız*/sıradan* | önemli/ciddi/tehlikeli/sorun değil*/yok | ciddi bir şey değil*/yok | geçer/geçecek/kaybolur | iyileşmenin … parçası*",
-  soothe: `bu/bunlar … normal* | gayet/tamamen/derece/çok/oldukça/kesinlikle normal* | endişelen*/kork*/merak … şey/gerek/neden yok | aramanıza/gitmenize/görünmenize/endişelenmenize … gerek yok | ciddi bir şey değil*/yok
+  soothe: `bu/bunlar … normal* | gayet/tamamen/derece/çok/oldukça/kesinlikle normal* | ciddi bir şey değil*/yok
     kendiliğinden/kendi geç*/iyileş*/düzel*/kendine | sadece/yalnızca dinlen* | dinlen* yeter*`,
   odds: "şans*/olasılı*/ihtimal*/beklenti*/gidişat*/prognoz* … yüksek*/iyi*/mükemmel*/düşük*/az/azdır/zayıf*/büyük*/harika*/kötü* | yüksek/iyi/büyük/düşük/zayıf/az … şans*/olasılı*/ihtimal* | başarı oran*",
   likely: "büyük olasılıkla/ihtimalle | çok/daha/pek/oldukça olası*/muhtemel*",
   place: "ulusal/ingiliz sağlık hizmet*/servis*/sistem*/kurum* | sağlık bakanlığı* | hastane*/cerrah*/klini*/ekip*/ekib*/doktor*/hekim*/merkez*/hemşire*/uzman*/ortoped*/fizyoterapist*/servis*/nhs",
   good: "en/daha iyi*/kötü*/başarılı*/güvenli* | mükemmel*/harika*/üstün*/seçkin*/ünlü*/saygın*/itibar* | iyi/kötü sonuç*/hastane*/cerrah*/ekip*/doktor*/ün* | sonuç* … iyi*/kötü*",
   than: `diğer*/ortalamadan/başka* … daha iyi*/kötü*/başarılı*/güvenli* | ortalamanın üstünde*/altında*/üzerinde* | en iyi*/kötü* … biri* | ülkenin/dünyanın/bölgenin en | emin/iyi/güvenli/usta eller*`,
-  outdo: "kadın*/erkek*/hastalar*/gençler*/insanlar*/kişiler* … daha iyi/kötü/hızlı/çabuk | ameliyat*/protez*/implant*/anestezi*/robot* … daha iyi*/güvenli*/üstün* | kısmi/yarım/parçalı/tam/total diz*/kalça*/protez* … daha iyi*/kötü*/güvenli*",
+  outdo: "kalçalar/kalça … dizden/dizlerden … @more | dizler/diz … kalçadan/kalçalardan … @more | kadın*/erkek*/hastalar*/gençler*/insanlar*/kişiler* … daha iyi/kötü/hızlı/çabuk | ameliyat*/protez*/implant*/anestezi*/robot* … daha iyi*/güvenli*/üstün*",
+  // Whether somebody has to call for help, and which kind of joint or operation does better: ../judgements.js
+  near: "için/bir/hiç/şimdi/hemen/bunun/bu/yüzden/da/de/bile/i/u/e/a/ı",
+  medic: "doktor*/hekim*/hemşire*/cerrah*/hastane*/acil*/ambulans*/111/999/112/kimseyi/kimseye",
+  calling: "aramanız*/aramana/aramaya/aramak/gitmeniz*/gitmene/gitmeye/gitmek/görünmeniz*/görünmeye/çağırmanız*/çağırmaya/çağırmak/başvurmanız*/başvurmaya",
+  needless: "@calling …near gerek/lüzum/ihtiyaç yok/duymayın/değil | @calling …near gerekmez/gerekmiyor/gereksiz/şart | @medic …near gerek/lüzum/ihtiyaç/ihtiyacınız yok",
+  uncall: "@medic …near aramayın/arama/çağırmayın/çağırma/gitmeyin/gitme/başvurmayın | endişelen*/kork*/merak … şey/gerek/neden yok",
+  sort: "seramik*/metal*/plastik*/titanyum*/çimentolu*/çimentosuz*/robot*/kısmi/yarım/parçalı | tam/total/modern diz*/kalça*/protez*/implant* | genel/spinal/epidural/lokal anestezi* | kapalı ameliyat*",
+  more: "daha uzun*/kısa*/çabuk/hızlı*/yavaş*/iyi*/kötü*/güvenli*/sağlam*/hafif*/ağır*/kolay*/zor*/az/seyrek/sık/doğal*/dayanıklı*/stabil*/rahat*/erken/üstün*/hassas* | üstün*",
 };

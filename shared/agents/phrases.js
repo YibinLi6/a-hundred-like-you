@@ -5,6 +5,7 @@
 //   a/b       the one word or the other. Each is a single word: "not well/right" is two phrases
 //   lip*      any word that begins like this
 //   …         up to five words in between, or six Chinese characters
+//   …near     the same, but every one of them has to be a phrase of the line that is called near
 //   _         one more word, or one more Chinese character, whichever it is
 //   @cant     the phrases of the line that is called cant
 //   ~         where a quiet phrase stood, which is taken out before a text is read: "is the knee"
@@ -22,17 +23,23 @@ const ELISION = /(?<=\p{L})['’](?=[aeiouhyàâéèêëîôûœ])/giu;
 const GAP = "((?:(?: /)? [^ /.~]+){0,5}?)(?: /)?";
 const GAP_OF_SIGNS = "([^ /.~]{0,6}?)";
 
+const CLAUSE = /[,;:()、，；：]+|\s[-–—]+\s|[–—]/u;
+
 /** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */
 export const readAs = (text) => fold(text.replace(ELISION, " "));
 export const plain = (text) => readAs(text).text;
+/** A sentence as it is read when its commas count: "dont drive / call 999". */
+export const inClauses = (sentence) => sentence.split(CLAUSE).map(plain).filter(Boolean).join(" / ");
 
 /** The source of a pattern for the phrases of a line. words are the other lines, for @ to point to. */
 export function patternOf(line, words = {}) {
   const phrases = [line].flat().join(" | ");
-  const space = HAN.test(phrases) ? "" : " ";
+  const [, first] = phrases.match(/[@…](\w+)/) ?? []; // a line may consist of nothing but other lines
+  const space = HAN.test(phrases) || HAN.test(words[first]) ? "" : " ";
   const word = (one) => (one === "~" ? one : one.startsWith("@") ? patternOf(words[one.slice(1)], words) : one.split("*").map(plain).join("[a-z0-9]*"));
   return phrases.trim().split(/\s*[|\n]\s*/).map((phrase) => phrase.split(/\s+/).reduce((made, token) => {
     if (token === "…") return made + (space ? GAP : GAP_OF_SIGNS);
+    if (token.startsWith("…")) return `${made}(?:${space}(?:${patternOf(words[token.slice(1)], words)})){0,5}?`;
     if (token === "_") return `${made}${made && space}[^ /.~]${space && "+"}`;
     return `${made}${made && space}(?:${token.split("/").map(word).join("|")})`;
   }, "")).join("|");

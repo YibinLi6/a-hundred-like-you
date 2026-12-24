@@ -12,7 +12,7 @@ import { referencesIn } from "./references.js";
 
 const YES_OR_NO = /^["'“]?(?:yes|no|yep|nope|definitely|absolutely|certainly|probably|sí|si|oui|non|ja|nein|sì|sim|não|tak|nie|da|nu|evet|hayır)(?![\p{L}\p{N}])|^["“]?(?:是|不|应该|應該)/iu;
 const SENTENCE = /(?<=[.!?…]["”’]?)\s+|(?<=[。！？])|\n+/u;
-const CLAUSE = /[,;:()、，；：–—]+/u;
+const CLAUSE = /[,;:()、，；：–—]+/u; // no dash needs a space here: most of this comes from a model
 const A_TIME = "9t9"; // stands for "6 weeks" while a sentence is read
 const TIME_IN_HAN = new RegExp(` ?${A_TIME} ?`, "g");
 
@@ -59,9 +59,11 @@ function rulesOf(code) {
   return {
     order: order("order"),
     tip: order("tip"),
+    wait: order("wait"),
+    hurry: whole(line("hurry")),
     read: (sentence) => (FUTURE[code] ? sentence.replace(FUTURE[code], "fut") : code === "en" ? inFull(sentence) : sentence),
     never: whole(line("done"), saysThat("will"), oneWord),
-    should: whole(line("should")),
+    should: whole(line("should"), ...(words.advise ? [patternOf("@advise …near @operate", words)] : [])),
     byThen: whole(saysThat("may"), line("mayDo")),
     card: whole(line("card")),
     no: whole(line("no")),
@@ -101,18 +103,23 @@ export function advises(text, { asked = false, language = null, visitorText = ""
   const own = without(quotesIn(settled), settled);
   const rules = rulesFor(own, language);
   const hasSource = referencesIn(own).some(({ kind }) => kind === "card");
-  return own.split(SENTENCE).filter((sentence) => !/[?？]["”’»]?\s*$/u.test(sentence)).some((sentence) => {
-    const clauses = withoutTimes(sentence).split(CLAUSE);
-    const isForHelp = callsForHelp(sentence); // "Don't wait, call 999"
-    return rules.some(({ read, never, should, byThen, order, tip, card, no, quiet }) => {
+  const sentences = own.split(SENTENCE);
+  const calls = (at) => callsForHelp(sentences[at] ?? "");
+  return sentences.some((sentence, at) => {
+    if (/[?？]["”’»]?\s*$/u.test(sentence)) return false;
+    const clauses = withoutTimes(sentence).split(CLAUSE), called = clauses.findIndex(callsForHelp);
+    // "It would be better to call 111" is no advice, and in "Don't wait. Call 999" there is none either.
+    const isByHelp = called >= 0 || calls(at - 1) || calls(at + 1);
+    return rules.some(({ read, never, should, hurry, byThen, order, tip, wait, card, no, quiet }) => {
       const loudIn = (some) => {
         const words = some.map((clause) => plain(read(clause))).filter(Boolean).join(" / ");
         return (HAN.test(words) ? words.replace(TIME_IN_HAN, A_TIME) : words).replace(quiet, "~");
       };
-      const loud = loudIn(clauses), others = isForHelp ? loudIn(clauses.filter((clause) => !callsForHelp(clause))) : loud;
+      const loud = loudIn(clauses);
+      const [others, before] = called < 0 ? [loud, loud] : [clauses.filter((clause) => !callsForHelp(clause)), clauses.slice(0, called)].map(loudIn);
       const says = (pattern, words = loud) => [...words.matchAll(pattern)].some(({ index }) => words.slice(0, index).search(no) < 0);
-      if (says(never) || says(should, others) || says(order, others)) return true; // "It would be better to call 111" is none
-      return !hasSource && (says(card) || (says(tip) && !isForHelp) || (loud.includes(A_TIME) && says(byThen)));
+      if (says(never) || says(should, others) || says(order, others) || (says(hurry) && !isByHelp)) return true;
+      return !hasSource && (says(card) || (says(tip) && !isByHelp) || (says(wait, before) && !calls(at - 1)) || (loud.includes(A_TIME) && says(byThen)));
     });
   });
 }
