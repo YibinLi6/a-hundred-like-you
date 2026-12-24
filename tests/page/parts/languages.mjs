@@ -200,12 +200,17 @@ export function languages(world) {
 
     test(`${code}: the words of every scene are whole and clear at four widths, and with letters twice as large`, async (t) => {
       const SCENES = {
-        pictures: { scene: "arrive", view: "pictures" }, heard: { scene: "heard" }, about: { scene: "about", question: "knee-kneel" },
+        pictures: { scene: "arrive", view: "pictures" }, heard: { scene: "heard" },
         answer: { scene: "answer", question: "knee-kneel" }, pain: { scene: "answer", view: "pain", question: "knee-kneel" }, found: { scene: "answer", view: "found", refs: ["H01"], question: "knee-kneel" },
         hospital: { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" }, sheet: { scene: "sheet" },
       };
-      const [first, page] = await Promise.all([inside(t, language, {}), inside(t, language, { kept: visitWith(GOALS, { cards: ["E01", "H01"], hospital: "RTG" }), place: SCENES.answer })]);
-      await answered(page);
+      const untapped = visitWith(GOALS); // whoever has tapped everything isn't asked again
+      untapped.visit.taps = [];
+      const [first, about, page] = await Promise.all([
+        inside(t, language, {}), inside(t, language, { kept: untapped, place: { scene: "about", question: "knee-kneel" } }),
+        inside(t, language, { kept: visitWith(GOALS, { cards: ["E01", "H01"], hospital: "RTG" }), place: SCENES.answer }),
+      ]);
+      await Promise.all([scene(about, "about"), answered(page)]);
       async function look(page, name) {
         for (const letters of [16, 32]) {
           await lettersOf(page, letters);
@@ -219,6 +224,7 @@ export function languages(world) {
         await lettersOf(page, 16);
       }
       await look(first, "arrive");
+      await look(about, "about");
       for (const [name, place] of Object.entries(SCENES)) {
         await goTo(page, place);
         await scene(page, place.view ?? place.scene);
