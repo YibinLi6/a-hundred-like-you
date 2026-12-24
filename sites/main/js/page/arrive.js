@@ -58,6 +58,7 @@ export function arrive() {
       }
       for (const button of section.querySelectorAll("[data-joint]")) {
         button.addEventListener("click", () => {
+          write(box.value); // whoever sent an empty box has now done what it said below
           page.visit.setJoint(button.dataset.joint);
           page.places.go({ scene: "arrive", view: "pictures" });
         });
