@@ -52,6 +52,7 @@ const FEWER = { young: "chez les moins de 60 ans ce chiffre était un peu plus b
 
 export default {
   label: { knee: "Prothèse du genou", hip: "Prothèse de hanche" },
+  labelled: (about, text) => `${about.join(", ")} : ${text}`,
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
   when: ({ kind, joint }) => `${kind === "worry" ? "interrogées " : ""}environ six mois après la pose d'une prothèse ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,

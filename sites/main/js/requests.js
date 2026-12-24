@@ -45,10 +45,10 @@ export function requestForDesk(visit, desk, request = "", said = visit.words.at(
   const words = oneLine(said ?? "");
   const topics = topicsOf(visit, words);
   const asks = (text) => finder.asksFor(text).includes(desk);
-  // "New knee: When can I drive again?" "New knee, kneel down and get up again: What helps?"
+  const { label, labelled } = sentencesIn(finder.language);
   const withLabel = (text) => {
-    const label = [joint && !finder.jointIn(text) && sentencesIn(finder.language).label[joint], !topics.length && goalMeant(visit)].filter(Boolean).join(", ");
-    return label ? `${label}: ${text}` : text;
+    const about = [joint && !finder.jointIn(text) && label[joint], !topics.length && goalMeant(visit)].filter(Boolean);
+    return about.length ? labelled(about, text) : text;
   };
   const isFit = (text) => text.length > 0 && text.length <= LONGEST && !isPersonal(text, finder.language);
 
