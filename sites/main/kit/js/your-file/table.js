@@ -2,7 +2,7 @@
 // stops at everything else, which is right for a tool that counts patients. Here somebody only wants
 // to try it, so the page puts right what can safely be put right, and says so each time.
 
-import { parseCsv, PlainError } from "../kit.js";
+import { parseCsv, PlainError, sumsIn } from "../kit.js";
 
 const SEPARATORS = { ";": "Semicolons", "\t": "Tabs", "|": "Upright strokes", ",": "Commas" };
 const number = (value) => value.toLocaleString("en-GB");
@@ -31,10 +31,13 @@ export function tableOf(text) {
 
   const [head, ...below] = filled.slice(top);
   if (below.length === 0) throw new PlainError("The file has column names, but no rows below them.");
-  const wide = widthOf(head.cells, below);
+  const sums = sumsIn(below.map(({ cells }) => cells)), people = below.filter((_, at) => sums.every((sum) => sum.at !== at));
+  if (people.length === 0) throw new PlainError("The file has column names, but no rows below them.");
+  const wide = widthOf(head.cells, people);
   const headings = namesOf(head.cells.slice(0, wide), notes);
-  const rows = evenRows(below, wide, notes);
+  const rows = evenRows(people, wide, notes);
   refuseMissingNames(headings, rows);
+  for (const { at, word } of sums) notes.push(`Line ${below[at].line} begins with "${word}" and has only numbers behind it. It holds sums and is no person, so it is left out.`);
 
   const empty = lines.length - filled.length;
   if (empty > 0) notes.push(empty === 1 ? "One empty line is left out." : `${number(empty)} empty lines are left out.`);

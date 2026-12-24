@@ -7,13 +7,13 @@ import { deflateRawSync, gzipSync } from "node:zlib";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { columnsOf, guess, problemWith } from "../../sites/main/kit/js/your-file/columns.js";
 import { tableOf } from "../../sites/main/kit/js/your-file/table.js";
-import { textOf } from "../../sites/main/kit/js/your-file/text.js";
+import { textOf } from "../../kit/lib/text-file.js";
 import { messyFile } from "./make-messy.mjs";
 
 const bytes = (text, encoding = "utf8") => new Uint8Array(Buffer.from(text, encoding));
 const read = (content) => {
-  const { text, notes } = textOf(typeof content === "string" ? bytes(content) : content), table = tableOf(text);
-  return { ...table, notes: [...notes, ...table.notes] };
+  const { text, isWindows } = textOf(typeof content === "string" ? bytes(content) : content);
+  return { ...tableOf(text), isWindows };
 };
 const refuses = (content, sentence) => assert.throws(() => read(content), (error) => {
   assert.equal(error.name, "PlainError");
@@ -52,9 +52,9 @@ test("a byte order mark, UTF-16 and Windows letters are no obstacle", () => {
   const utf16 = new Uint8Array([0xff, 0xfe, ...Buffer.from("Name\tAfter\r\nZoë\tYes\r\nJörg\tNo\r\n", "utf16le")]);
   assert.deepEqual(read(utf16).rows, [["Zoë", "Yes"], ["Jörg", "No"]]);
   assert.deepEqual(read(utf16.subarray(2)).rows, [["Zoë", "Yes"], ["Jörg", "No"]], "without its mark");
-  const { rows, notes } = read(bytes("Name,After\nZoë,Yes\nJörg,No\n", "latin1"));
+  const { rows, isWindows } = read(bytes("Name,After\nZoë,Yes\nJörg,No\n", "latin1"));
   assert.deepEqual(rows, [["Zoë", "Yes"], ["Jörg", "No"]]);
-  assert.match(notes[0], /not saved as UTF-8/);
+  assert.ok(isWindows, "a guess, so the visitor hears of it");
 });
 
 test("titles above the table, empty lines and broken rows are left out, and said", () => {
@@ -164,5 +164,5 @@ test("the messy sample has what goes wrong in real files, and all of it is said"
   const { headings, rows, notes } = read(new Uint8Array(messyFile()));
   assert.equal(rows.length, 214);
   assert.equal(headings.length, 9);
-  assert.equal(notes.length, 5);
+  assert.equal(notes.length, 4);
 });

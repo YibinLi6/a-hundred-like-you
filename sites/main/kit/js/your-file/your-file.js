@@ -1,7 +1,7 @@
 // "Your own file": opens a CSV, asks what to count, and makes a catalogue and a desk from it.
 
 import { calm, el, fill, number } from "../../../ui/dom.js";
-import { FEWEST_PEOPLE, jsonText, ofHundred, PlainError } from "../kit.js";
+import { FEWEST_PEOPLE, jsonText, ofHundred, PlainError, textOf } from "../kit.js";
 import { catalogueFrom } from "./catalogue.js";
 import { Choices } from "./choices.js";
 import { columnsOf, guess } from "./columns.js";
@@ -9,9 +9,9 @@ import { YourDesk } from "./desk.js";
 import { Desks } from "./desks.js";
 import { fileRow } from "./files.js";
 import { tableOf } from "./table.js";
-import { textOf } from "./text.js";
 
 const LARGEST = 100_000_000; // bytes. Above that a browser tab may run out of room.
+const WINDOWS = "The file is not saved as UTF-8, so we read it as Windows text. Please check letters such as é and ö.";
 
 /**
  * :param part: the section
@@ -56,8 +56,8 @@ export function startYourFile(part, { lock, messy }) {
   async function open(name, bytes) {
     await lock.close();
     try {
-      const { text, notes } = textOf(bytes), table = tableOf(text), columns = columnsOf(table);
-      file = { name, table, notes: [...notes, ...table.notes] };
+      const { text, isWindows } = textOf(bytes), table = tableOf(text), columns = columnsOf(table);
+      file = { name, table, notes: [...(isWindows ? [WINDOWS] : []), ...table.notes] };
       desk ??= await YourDesk.open(find("name").value);
       fill(find("opened"), el("b", {}, name), ` ${number(table.rows.length)} people, ${number(columns.length)} columns.`);
       fill(find("notes"), file.notes.map((note) => el("li", {}, note)));

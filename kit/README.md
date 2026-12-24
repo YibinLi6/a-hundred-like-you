@@ -1,17 +1,25 @@
 # Outcome desk kit
 
-Many hospitals ask patients the same questions before and after an operation. The answers show how
-it went for people like you. But one hospital alone often has too few people like you to say
-anything fair, and hospitals can't simply hand their patient records to each other.
+With this kit, hospitals count their patients' answers together, and none shows the others its own. Each
+hospital publishes its counts behind random numbers. Alone, such a table looks like noise. Add up the
+tables of all hospitals in a region, and the random numbers cancel out. The exact total is left.
 
-With this kit, each hospital counts its own answers and publishes the counts behind random numbers.
-One hospital's table looks like noise. Add up the tables of all hospitals in a region, and the
-random numbers cancel out. The region's total is left, exact to the last person.
+- **For whom?** For whoever looks after a hospital's patient questionnaires. You know your way around Excel,
+  and you don't mind typing a command.
+- **What do I need?** A CSV with one row for each patient, at least two more hospitals, and Node 22 or later.
+  Node is a free program that runs the kit. If it is not on your computer, get it from
+  [nodejs.org](https://nodejs.org), or ask your IT department.
+- **How long does it take?** We guess ten minutes to see it work, and an afternoon with a file of your own.
+  No hospital has timed it yet. Agreeing with the others takes much longer than that.
 
-Nobody runs a server or a central database. A hospital's *desk* is a folder of files on any web
+**To begin**, open a command line in this folder. On Windows, open the folder, type `cmd` into its address
+bar and press Enter. On a Mac, right-click the folder and choose Services, then "New Terminal at Folder".
+Now type `node --version`. If it answers with v22 or more, you can start. The kit itself needs no installing.
+
+**Why together?** The answers show how it went for people like you. But one hospital alone often has too few
+people like you to say anything fair, and hospitals can't simply hand their patient records to each other.
+Nobody runs a server or a central database for this. A hospital's *desk* is a folder of files on any web
 host. Anyone can add the tables up, in a web page too, and anyone can check them.
-
-You need Node 22 or later. There is nothing to install.
 
 - [Why not simply publish the records?](#why-not-simply-publish-the-records)
 - [See it work](#see-it-work)
@@ -79,7 +87,8 @@ node desk.mjs keys --code WEST --name "West Eye Clinic" --out try/west
 ```
 
 Each desk now has two files. `desk.private.json` never leaves the desk. `desk.public.json` goes to
-whoever makes the region's list, by any means, such as email.
+whoever makes the region's list, by any means, such as email. Everybody's file has the same name, so that
+person puts each one into a folder of its own.
 
 **2. One person joins the shared files into a list, the roster.**
 
@@ -202,6 +211,31 @@ publishing stops when it finds another desk's rows.
 no answer.
 
 You can add fields of your own, such as texts for your page. The kit ignores them.
+
+**Ages and other numbers** have to go into groups, because a table has no room for every age. In a `map`,
+each number needs an entry of its own, such as `"65 to 74": ["65", "66", "67"]` and so on. Our
+[kit page](https://a-hundred.like-you.workers.dev/kit/#your-file) writes that for you: open your file there,
+choose the column with the ages, and save `catalogue.json`. Or make a column with groups in Excel. If the
+age is in `C2`, this does it: `=IF(C2="","",IF(C2<65,"under 65",IF(C2<75,"65 to 74","75 or more")))`.
+All desks need the same groups, so agree on them first.
+
+### If your file has other words
+
+Every desk uses the same catalogue. But your file may say "Treppe nachher" where the catalogue says "Stairs,
+after". You need not change your file. Write down once what your own words mean, in a file such as
+`words.json`, and give it to `publish` with `--words words.json`:
+
+```json
+{
+  "columns": { "Stairs, after": "Treppe nachher" },
+  "answers": { "Stairs, after": { "kein Problem": "no trouble", "geht nicht": "cannot do it", "9": "" } }
+}
+```
+
+The catalogue's name of the column always comes first. Under `columns`, your own name for it follows. Under
+`answers`, your own answers stand on the left and the catalogue's on the right. `""` means that somebody did
+not answer. What is the same in both need not be in there. The kit page writes this file for you as well, if
+you open your group's catalogue there.
 
 The roster is made for one exact catalogue. After any change to it, make a new roster (step 2).
 
@@ -560,8 +594,10 @@ only to try things out. Whoever runs the page could keep a copy of the keys.
 - Noise needs some of this room: 10 times as many people as `--noise` says. And one cell of a single desk
   never holds more than 32,767 people.
 - A table has at most 20,000 cells.
-- The CSV has to be in UTF-8, with column names in the first line. The values can be separated by
-  commas, semicolons or tabs.
+- The CSV needs column names in its first line. Apart from that, it can be just as Excel saves it: as "CSV",
+  "CSV UTF-8" or "Unicode text", with commas, semicolons or tabs between the values. `publish` tells you how
+  it has read the file. It leaves out empty lines, and a line with sums, which begins with a word such as
+  "Total".
 
 ## Licence
 

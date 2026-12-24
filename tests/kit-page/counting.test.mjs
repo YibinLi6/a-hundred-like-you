@@ -14,7 +14,7 @@ import { answersAfter, columnsOf } from "../../sites/main/kit/js/your-file/colum
 import { answerFrom, jsonText, layoutOf, rowsToCount, tally } from "../../sites/main/kit/js/kit.js";
 import { YourDesk } from "../../sites/main/kit/js/your-file/desk.js";
 import { tableOf } from "../../sites/main/kit/js/your-file/table.js";
-import { textOf } from "../../sites/main/kit/js/your-file/text.js";
+import { textOf } from "../../kit/lib/text-file.js";
 import { rangeFor, worth } from "../../sites/main/kit/js/noise/range.js";
 import { openPractice } from "../../sites/main/kit/js/three/practice.js";
 import { messyFile } from "./make-messy.mjs";
