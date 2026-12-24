@@ -8,7 +8,7 @@ import { ask, goWithoutAi, hear, PHONE, press, setUpAnAi, shownCards, sites, vis
 
 const DESKS = [
   { name: "the evidence desk", words: "Does anything help me to kneel after a new knee?", action: "website_find_evidence", card: "#E01", says: "One kneeling lesson helped after a partial new knee." },
-  { name: "the recovery desk", words: "When may I drive again?", action: "website_first_weeks", card: "#H19", says: "The NHS says to wait at least 6 weeks before you drive after a new hip or knee, and 3 weeks after a partial knee." },
+  { name: "the recovery desk", words: "When may I drive again?", action: "website_first_weeks", card: "#H19", says: "The NHS says to wait at least 6 weeks before you drive after a new hip or knee, at least 3 after a partial knee." },
 ];
 const ON = /^AI.guide: on$/, OFF = /^Set up the AI.guide$/, READER = "An AI reads what you type.";
 const USED_UP = "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.";
