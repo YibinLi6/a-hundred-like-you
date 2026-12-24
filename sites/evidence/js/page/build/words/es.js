@@ -63,7 +63,7 @@ export default {
   "What you type stays on this page. No AI is on, so the page looks for your words in its cards.": "Lo que usted escribe se queda en esta página. No hay ninguna IA activada, así que la página busca sus palabras en sus fichas.",
   "This desk has cards on what research says helps before and after a new hip or knee. Ask about one thing, such as kneeling or sleep.": "Esta página tiene fichas sobre lo que ayuda, según los estudios, antes y después de una prótesis de cadera o de rodilla. Pregunte por una sola cosa, como arrodillarse o dormir.",
   "This desk has cards on getting ready for a new hip or knee, and on the first weeks at home. Ask about one thing, such as stairs or living alone.": "Esta página tiene fichas sobre cómo prepararse para una prótesis de cadera o de rodilla, y sobre las primeras semanas en casa. Pregunte por una sola cosa, como las escaleras o vivir sin compañía.",
-  "Each card names the study or the official advice it comes from, with a link to it.": "Cada ficha nombra el estudio o el consejo oficial del que procede, con un enlace.",
+  "Each card names the study or the advice it comes from, with a link to it.": "Cada ficha nombra el estudio o el consejo del que procede, con un enlace.",
   "This is an independent desk: the NHS does not run it, and no hospital has checked it. It sells nothing.": "Esta página es independiente: no la lleva el NHS, y ningún hospital la ha revisado. No vende nada.",
 
   // --- The evidence desk --------------------------------------------------------------------------

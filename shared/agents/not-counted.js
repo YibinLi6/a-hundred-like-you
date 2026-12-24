@@ -7,7 +7,7 @@ import { questionsOf } from "./for-others.js";
 import { HOW_MANY, WONDERS } from "./question-start.js";
 import { clauses } from "./quotes.js";
 
-const DESKS = { recovery: "The recovery desk has the official advice", evidence: "The evidence desk knows what research found" };
+const DESKS = { recovery: "The recovery desk has advice from the NHS and some of its hospitals", evidence: "The evidence desk knows what research found" };
 
 /** Which card of the recovery desk is about what somebody wants to do. The first line that fits counts, and the last one always does. */
 const CARDS = [

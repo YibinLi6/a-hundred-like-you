@@ -63,7 +63,7 @@ export default {
   "What you type stays on this page. No AI is on, so the page looks for your words in its cards.": "您写的话留在这个网页上。没有开启AI，所以这个网页在它的卡片里找您写的话。",
   "This desk has cards on what research says helps before and after a new hip or knee. Ask about one thing, such as kneeling or sleep.": "这个网页的卡片讲的是，按照研究，换髋关节或膝关节前后，什么有帮助。请一次问一件事，比如跪下或睡觉。",
   "This desk has cards on getting ready for a new hip or knee, and on the first weeks at home. Ask about one thing, such as stairs or living alone.": "这个网页的卡片讲的是，换髋关节或膝关节前怎样准备，以及在家的头几周。请一次问一件事，比如上下楼梯，或一个人住。",
-  "Each card names the study or the official advice it comes from, with a link to it.": "每张卡片都写明它来自哪项研究或哪条官方建议，并附上链接。",
+  "Each card names the study or the advice it comes from, with a link to it.": "每张卡片都写明它来自哪项研究或哪条建议，并附上链接。",
   "This is an independent desk: the NHS does not run it, and no hospital has checked it. It sells nothing.": "这是一个独立的网页：不是NHS做的，也没有医院检查过。这里不卖任何东西。",
 
   // --- The evidence desk --------------------------------------------------------------------------
