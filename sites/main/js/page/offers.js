@@ -75,9 +75,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
-    const { say, question, whose, to } = offerOf(all);
+    const { say, whose, brief, to } = offerOf(all);
     fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", { class: sentence === whose && "whose" }, sentence)]));
-    fill(short, question);
+    fill(short, brief);
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
     fill(slips, all.map(({ site, ...offer }) => {
       const [name, whose] = to(site);

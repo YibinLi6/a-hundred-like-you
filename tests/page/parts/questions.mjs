@@ -16,15 +16,15 @@ const NO_RESEARCH = {
 };
 const kneeling = (taps, start = 0) => ({ kept: visitWith(["knee-kneel"], { start, taps }), place: { scene: "answer", question: "knee-kneel" } });
 
-/** Waits until both partner desks have said what they have on the question on stage. */
-const desksHaveSpoken = (page) => page.waitForFunction(() => ["help", "weeks"].every((id) => !document.getElementById(id).innerText.includes("One moment.")));
+/** Waits for what both partner desks have on the question on stage. */
+const desksHaveSpoken = (page) => page.waitForFunction(() => !document.getElementById("help").innerText.includes("One moment.") && document.querySelector("#weeks .calls").checkVisibility());
 
 export function questionsOnPage(world) {
   for (const joint of ["knee", "hip"]) {
     const asked = catalogue.questions.filter((question) => question.joint === joint);
 
     test(`every question about a ${joint} shows the figure that was counted without this page, and what to keep in mind`, async (t) => {
-      const ids = asked.map(({ id }) => id), kept = visitWith(ids.slice(0, 6));
+      const ids = asked.map(({ id }) => id), kept = visitWith(ids.slice(0, 6), { asked: ids });
       kept.visit.taps = visitWith(ids).visit.taps;
       const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" } });
       for (const { id, kind, note } of asked) {

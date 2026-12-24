@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { openBridge } from "./helpers/bridge.mjs";
+import { eachGoalHasACard } from "./helpers/letters.mjs";
 
 const { cards, home, ask, main } = await openBridge("evidence");
 const LINK = `[A Hundred Like You](${home}`;
@@ -43,4 +44,8 @@ test("our own main page gets references, because it shows the cards itself", asy
   const { report, cards: found, replies } = await ask("kneeling", { joint: "knee", from: main });
   assert.match(report, /\[E01\]/);
   assert.ok(found.length && !replies);
+});
+
+test("a letter of our main page with several questions brings a card on each of them", async () => {
+  assert.ok(await eachGoalHasACard("evidence", { ask, cards, main }) > 300);
 });

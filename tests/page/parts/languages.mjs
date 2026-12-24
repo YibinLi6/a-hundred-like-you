@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
-import { offer, openSlips } from "../helpers/offers.mjs";
+import { letter, offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
@@ -198,6 +198,7 @@ export function languages(world) {
         }
         await answered(page);
         assert.match(await titleOf(page), language.figure);
+        await letter(page, "#help").waitFor(); // what would go to another website stands there in both languages
         await isFine("the answer");
         await page.locator("#asked").click();
         await page.locator("dialog.asked[open]").waitFor();
@@ -214,6 +215,7 @@ export function languages(world) {
         await answered(page);
         await goTo(page, { scene: "sheet" });
         await page.locator("#sheet .table .paper img.deep").first().waitFor();
+        await letter(page, "#sheet .other-sites").waitFor();
         await isFine("the sheet");
         const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts().then((all) => all.map((text) => text.replace(/\s+/g, " ")));
         for (const words of language.sheet) assert.ok(sheet.includes(words), `${words} is not in: ${sheet}`);
@@ -238,7 +240,7 @@ export function languages(world) {
     });
 
     test(`${code}: where cards in English stand, the page says so, as long as it is in another language itself`, async (t) => {
-      const page = await inside(t, language, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel" } });
+      const page = await inside(t, language, { kept: visitWith(GOALS, { asked: ["knee-kneel"] }), place: { scene: "answer", question: "knee-kneel" } });
       await withCards(page);
       for (const part of ["#help", "#weeks"]) assert.match(await textOf(page, part), language.cards);
       await page.locator("#language").click();
@@ -278,7 +280,7 @@ export function languages(world) {
       const page = await inside(t, language, { kept: visitWith(GOALS, { told: [["alone", language.alone]], off: true }), place: { scene: "answer", question: "knee-kneel" } });
       await openSlips(page);
       await page.getByRole("button", { name: language.askBoth }).click();
-      await page.waitForFunction(() => document.querySelectorAll("#guide .sub [lang=en]").length > 0);
+      await scene(page, "found");
       await page.locator("#asked").click();
       const list = page.locator("dialog.asked[open] section:nth-of-type(2)");
       for (const more of await list.locator("summary").all()) await more.click();
@@ -318,6 +320,7 @@ export function languages(world) {
         await goTo(page, place);
         await scene(page, place.view ?? place.scene);
         if (name === "answer") await answered(page);
+        if (["answer", "sheet"].includes(name)) await letter(page, name === "answer" ? "#help" : "#sheet .other-sites").waitFor();
         if (place.refs) await page.locator("#found h2").first().waitFor();
         await look(page, name);
       }

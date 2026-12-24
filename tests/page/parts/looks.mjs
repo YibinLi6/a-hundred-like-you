@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
+import { letter } from "../helpers/offers.mjs";
 import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
@@ -81,7 +82,9 @@ export function looks(world) {
       if (name === "answer") {
         await answered(page);
         await page.locator("#weeks .sowing").waitFor(); // the last one to come
+        await letter(page, "#help").waitFor(); // about this goal nobody has been asked yet
       }
+      if (name === "sheet") await letter(page, "#sheet .other-sites").waitFor();
       if (place.refs) await page.locator("#found h2").first().waitFor();
       await lookAround(page, [LARGE, ...WINDOWS], name);
       await lookCloser(page, name);
