@@ -40,7 +40,8 @@ Each but the first and the last writes what it found into `results/`.
 
 ## How it was done
 
-1. `records.py` and `codes.py` were written and pushed first, before any figure was compared (`0ce9865`).
+1. `records.py` and `codes.py` were written and pushed first, before any figure was compared, in the commit "Read NHS England's
+   files a second time, and prove from the files that every answer is read the right way round".
 2. The figures in `figures.py` were typed in from the pages. `says` is the page, `counted` is us.
 3. Nothing here counts with the project's code. Some scripts open its results, to hold them against ours: `compare.py` the
    catalogue and the facts, `cells.py` and `hospitals.py` what the desks publish.

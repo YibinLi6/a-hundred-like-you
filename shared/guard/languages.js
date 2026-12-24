@@ -103,8 +103,8 @@ export const CHANCES = [
 
 // "You wrote 90%" and "your surgeon said 90%": the sentence says whose number it is. The words
 // are compared without case, accents and apostrophes.
-export const THEY_SAID = [
-  String.raw`you (?:(?:have|ve|just|also) )*(?:said|say|wrote|write|read|heard|typed|were told|mention\w*|quote\w*)|(?:told|tells) you`,
+const THEY_SAID = [
+  String.raw`you(?:ve)? (?:(?:have|just|also) )*(?:said|say|wrote|write|read|heard|typed|were told|mention\w*|quote\w*)|(?:told|tells) you`,
   String.raw`your (?:\w+ )?(?:surgeon|doctor|gp|consultant|nurse|physio\w*|friend|neighbour|sister|brother|mum|mother|dad|father|husband|wife|son|daughter) (?:\w+ )?(?:said|says|told|gave|quoted|mentioned)`,
   String.raw`(?:usted|tu|le|su cirujan\w|su medic\w) (?:\w+ )?(?:dijo|dijeron|dice|dices|dijiste|dicho|escribi\w+|escribe|escrito|leyo|leido|mencion\w+)`,
   String.raw`(?:vous|tu|t|votre chirurgien\w*|votre medecin) (?:\w+ ){0,2}?(?:dit|dites|dis|ecrit|ecrivez|lu|entendu|mentionn\w+)`,
@@ -116,9 +116,15 @@ export const THEY_SAID = [
   String.raw`(?:dediniz|yazdiniz|soylediniz|belirttiniz|okudugunuz|duydugunuz|dediginiz|soylediginiz|yazdiginiz|size \w* ?soyledi\w*)`,
   String.raw`(?:您|你)(?:的(?:外科)?医生)?.{0,4}(?:说|說|写|寫|提到|读到|看到|听说|聽說)|(?:告诉|告訴)(?:您|你)`,
 ];
+export const SAYS_WHOSE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${THEY_SAID.join("|")})`, "u");
 
-// "Your operation was 3 weeks ago", "At 72 you can still have it": with these beside it, a figure tells something about the visitor.
-export const HOW_LONG_AGO = { before: ["hace", "d?il y a", "(?<!nicht )vor", "ha", "acum", "you ?a?re(?: now)?"], after: ["ago", "fa", "atras", "temu", "once", "前(?![不别別])"] };
+// "Your operation was 3 weeks ago", "is in 3 weeks", "At 72 you can still have it": with these beside it, a figure tells something about the visitor.
+const WORDS = "(?: [a-z]+){0,3}";
+export const HOW_LONG_AGO = {
+  before: ["hace", "d?il y a", "(?<!nicht )vor", "ha", "acum", "you ?a?re(?: now)?", `your${WORDS} is(?: only| just)? in`, `su${WORDS} es (?:en|dentro de)`, `votre${WORDS} est dans`, `ihre?${WORDS} ist in`, `(?:sua|suo)${WORDS} e (?:tra|fra)`,
+    `(?:sua|seu)${WORDS} e (?:daqui a|em|dentro de)`, `(?:pani|pana)${WORDS} jest za`, `(?:operatia|nunta)${WORDS} este peste`],
+  after: ["ago", "fa", "atras", "temu", "once", "前(?![不别別])", "后(?:您|你)?(?:要|会|将)?(?:做|动)?手术"],
+};
 export const HOW_OLD = { before: ["at", "aged", "you ?a?re", "con", "tienes?", "a(?: los)?", "avez", "mit", "sie sind", "ha", "aos", "com", "tem", "w wieku", "ma pani?", "la", "aveti"], after: ["old", "alt"] };
 
 // Times, by unit. How long something takes is a claim too, so numerals.js looks at them.
