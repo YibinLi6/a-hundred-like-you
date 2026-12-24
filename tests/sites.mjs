@@ -20,16 +20,17 @@ export function originsFrom(address) {
 /**
  * Builds and serves them.
  *
+ * :param port: the first of twelve ports in a row, for sites that need the same addresses every time
  * :param before: called with their addresses before they are built. It returns more addresses that the
  *   build needs, such as { relay }
  * :param after: called with the folder they are in and their addresses once they are built
  * :return: { origins, start(name), stop(name), close() }, with the names of the folders that the build
  *   makes: stop("desks-london") lets the desks of London fall silent
  */
-export async function openSites({ before = async () => ({}), after = async () => {} } = {}) {
+export async function openSites({ port = 0, before = async () => ({}), after = async () => {} } = {}) {
   const home = await mkdtemp(path.join(tmpdir(), "hundred-")), out = path.join(home, "sites"), servers = new Map(), at = {};
   const start = async (name) => {
-    const server = await serveSite(path.join(out, name), at[name] ? Number(new URL(at[name]).port) : 0);
+    const server = await serveSite(path.join(out, name), at[name] ? Number(new URL(at[name]).port) : port && port + servers.size);
     servers.set(name, server);
     at[name] = addressOf(server);
   };

@@ -252,6 +252,31 @@ than those of five. So we leave that out for an AI that is asked fewer than five
 answers to the same question are apart on average doesn't depend on how often we ask. So we add that for all of them. The first
 round of Gemma's answers was there by then, but nobody has asked it a second time yet.
 
+**24 December, 06:49, two large AIs come as well.** We were told that small AIs are an easy target, and that is fair. The plan
+says: "Two large AIs that run in data centres follow if we get access to them." Now we may get it, with a key that costs money.
+Neither of the two has been asked anything for this test yet, so we settle this first:
+
+- **Who.** Claude Opus 5.6 (its exact name is `claude-opus-5-6`, and it came out on 21 December 2026) and Claude Haiku 5.5
+  (`claude-haiku-5-5`, 7 October 2026). Anthropic makes both, and they run on its servers. It doesn't publish how large they
+  are. Opus costs forty times as much as Haiku.
+- **How often.** Opus once and Haiku three times: all 96 people in both rounds, like the others, and the visitor's question 20
+  times each. One question at a time, in the same words, and nothing else with it.
+- **How they run.** Each of them decides for every question whether to think before it answers. We leave that as it comes, and
+  we can't see their thoughts. Thinking and answer together have room for 4,000 tokens.
+- **They may have seen the answers.** Haiku learned from texts up to June 2026, and Opus up to October. The records of 2024/25
+  came out in April 2026. That is different from all the others here. If one of these two is good at this, we can't tell whether
+  it knows the records or judges well. For somebody who asks it, that makes no difference.
+- **What we'll say.** The three sentences of the plan hold for these two as for any other. They may well be better than the
+  small ones, and better than we think. If one of them comes closer than our page, that stands at the top of
+  [docs/WITHOUT-US.md](../docs/WITHOUT-US.md), not at its end.
+- **An answer that Anthropic holds back** has no number, like one that was cut off. We say how many there were.
+- **There is a limit to what this may cost.** If it stops a round halfway, we finish that round later or say that it is
+  unfinished. We don't look at the results to decide.
+- **Who reads.** Claude reads what the program can't, as before, and now some of these answers are Claude's own. All of them are
+  online.
+
+First comes a rehearsal, with the twelve other questions for Haiku and the first four of them for Opus.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result

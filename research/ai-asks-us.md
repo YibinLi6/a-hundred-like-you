@@ -212,6 +212,28 @@ time.
 
 None of the 480 messages has been given to any AI yet.
 
+**24 December, 06:49, two large AIs may ask us as well.** They are Claude Opus 5.6 and Claude Haiku 5.5.
+[ai-alone.md](ai-alone.md) says why, and how they run. Neither of them has been asked anything for this test yet, so we settle
+this first:
+
+- **Haiku plays 96 visits, the whole first round. Opus plays 24 of them**, those about the first of the four people of each
+  goal, because it costs forty times as much. If asking us helps as much as we expect, 24 visits are enough to show it, but not
+  to say exactly how much. The range that we give with every figure will tell.
+- **Opus is compared with itself about the same 24 people**, not about all 96.
+- **The same words without us** as well, about the same people, once each.
+- **Settings.** Both sides use the AI as Anthropic runs it. Each reply has room for 4,000 tokens, because these two may think
+  first. For Gemma and Granite it stays at 1,200, as on our own page.
+- **They may have seen the answers**, as ai-alone.md explains. Here that matters less, because we see for each visit whether the
+  visitor got our figure or another one.
+- **A reply is paid for only once.** The script now keeps every reply of the AI until the visit is over. A visit that was cut
+  short starts again and gets the same replies after the same time, until it is where it was. This holds for all AIs, from the
+  first counted visit on.
+
+Everything else is as for the others: the visitors and their words, the walking group's website, the code of our network, "Yes,
+please." once, how we read and count, and what we will say. First comes a rehearsal with three other visitors for each.
+
+None of the 480 messages has been given to any AI yet.
+
 <!-- From here on, a script writes the result. -->
 
 <!-- Here the result ends. -->

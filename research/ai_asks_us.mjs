@@ -8,6 +8,8 @@
 //   --at-once 1     how many visitors are there at the same time
 //   --minutes 4     lets nobody in after so many minutes. The same line goes on later
 //   --rehearse 12   so many of twelve other visitors instead. It shows everything and keeps nothing
+//   --port 8340     the first of twelve ports in a row for the copy of our site. Its addresses are a part of
+//                   what the AI reads. So they have to be the same if a visit is to go on where it stopped
 //
 // Every visit is kept word for word in data/ai-asks-us/visits. If something interrupts it, the same
 // line goes on where it stopped, also in the middle of a visit (ai_replies.mjs). No key is sent from here.
@@ -35,6 +37,7 @@ const { values: options } = parseArgs({
     url: { type: "string" }, model: { type: "string" },
     rounds: { type: "string", default: "5" }, people: { type: "string", default: "4" },
     "at-once": { type: "string", default: "1" }, minutes: { type: "string", default: "Infinity" }, rehearse: { type: "string" },
+    port: { type: "string", default: "8340" },
   },
 });
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
@@ -213,7 +216,7 @@ if (!options.url || !options.model) {
 options.url = options.url.replace(/\/+$/, "");
 const { questions } = await readJson(path.join(DATA, "ai-alone", "questions.json"));
 const visitors = await readJson(path.join(DATA, "ai-asks-us", "visitors.json"));
-const copy = await openTwoYears();
+const copy = await openTwoYears({ port: Number(options.port) });
 let example, browser, code = 0;
 try {
   const { people, best } = await check(copy.origins.main, questions);

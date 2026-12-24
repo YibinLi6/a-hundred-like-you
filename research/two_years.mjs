@@ -52,14 +52,15 @@ async function copyProject() {
 }
 
 /**
- * Builds the copy and serves it at ports that are free.
+ * Builds the copy and serves it.
  *
+ * :param port: the first of twelve ports in a row. Without it, ports that are free
  * :return: { origins, about: { from, to, desks }, close() }
  */
-export async function openTwoYears() {
+export async function openTwoYears({ port } = {}) {
   const about = await copyProject();
   const { openSites } = await fromCopy("tests", "sites.mjs");
-  const { origins, close } = await openSites();
+  const { origins, close } = await openSites({ port });
   return { origins, about, close };
 }
 
