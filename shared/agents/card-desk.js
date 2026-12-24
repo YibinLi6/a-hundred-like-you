@@ -192,7 +192,11 @@ export class CardDesk extends Agents {
     return this.#off ? "none" : "free";
   }
 
-  /** Our free AI rests for a visitor who wants none, until rest(false). */
+  /** Whether our free AI rests, because the visitor wants none. rest(false) wakes it. */
+  get off() {
+    return this.#off;
+  }
+
   rest(off) {
     this.#off = off;
     remember(off);
