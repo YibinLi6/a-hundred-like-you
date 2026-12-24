@@ -62,7 +62,8 @@ def read(place, name="", why=""):
                 return answer.read()
         return Path(place, name).read_bytes()
     except OSError:
-        raise Stop(f"There is no {name} in {place}. {why}" if name else f"There is no file {place}.") from None
+        file = f"{name} in {place}" if name else f"file {place}"
+        raise Stop(f"There is no {file}, or it can't be read. {why}".strip()) from None
 
 
 def read_json(place, name="", why=""):
@@ -78,7 +79,7 @@ def write(path, content, mode=0o644):
         content = (json.dumps(content, ensure_ascii=False, indent=1) + "\n").encode()
     path.parent.mkdir(parents=True, exist_ok=True)
     new = path.with_name(path.name + ".new")
-    with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode), "wb") as file:
+    with open(new, "wb", opener=lambda name, flags: os.open(name, flags, mode)) as file:
         file.write(content)
     new.replace(path)
     return sha256(content)
@@ -349,8 +350,9 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
             print(f"  {desk['code']:8} {shown(desk['name'])}")
         print("\nList number:", *re.findall("....", number))
         print("\nNothing is written yet. Only you see the counts above. Do they look right? Once they are hidden,\n"
-              "nobody can notice a mistake. Make sure that every name is a real clinic, and compare the number with\n"
-              "each of them yourself. If all have the same, run this again with --list and the number.")
+              "nobody can notice a mistake. This program doesn't notice when best and worst are swapped.\n\n"
+              "Make sure that every name in the list is a real clinic, and compare the number with each of them\n"
+              "yourself. If all have the same one, run this again with --list and the number.")
         return 1
     need("".join(list_number.lower().split()) == number, "This list has another number. Don't publish with it.")
 
@@ -431,6 +433,7 @@ def show_region(site, to_csv):
             table.writeheader()
             table.writerows(lines)
         print(f"\nEvery cell of the totals is in {to_csv}")
+    print(f"\nSHA-256 of region.json: {sha256(read(site, 'region.json'))}\nWhoever sees another one got other files.")
 
 
 def main():
@@ -448,6 +451,7 @@ def main():
     whole.add_argument("site", help="a folder or a web address")
     whole.add_argument("--csv", dest="to_csv", help="write every cell of the totals to this file")
     options = vars(parser.parse_args())
+    sys.stdout.reconfigure(errors="replace")  # not every screen can show every name
     try:
         sys.exit({"keys": keys, "publish": publish, "open": show_region}[options.pop("command")](**options))
     except Stop as reason:
