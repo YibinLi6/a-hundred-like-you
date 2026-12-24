@@ -17,7 +17,8 @@ const NO_TOPIC = new Set(`knee knees hip hips replacement replacements replaced 
   what which who when where why how many much time times long back even actually really still good better best first start thing things anything something
   day days week weeks work works worked need needs needed home few last lasts safe one ones matter matters someone somebody anyone anybody everyone everybody
   hospital hospitals ask asks asking tell tells come comes coming came plane planes take takes taking took normally
-  plant plants planted planting carrot carrots`.split(/\s+/));
+  plant plants planted planting carrot carrots
+  year years yr yrs old older age ages aged number numbers put puts putting`.split(/\s+/));
 // Somebody who tells this wants to hear about it first, whatever else they ask.
 const ABOUT_THEM = new Set(["living alone", "help at home", "looking after"]);
 const BEFORE = "before the operation", WITHOUT = "without the operation";
@@ -28,6 +29,7 @@ const OF_SETTINGS = new Set(["partial", "half", "full", "total", "whole"]);
 // A question which of two is better has a subject, too, although none of its words tells it.
 const COMPARES = /\b(?:better|safer|worse) than\b|\bwhich (?:\w+ ){0,3}(?:better|best|safer|safest)\b|\b(?:partial|half)\b.*\b(?:or|versus|vs|and)\b.*\b(?:full|total|whole)\b|\b(?:full|total|whole)\b.*\b(?:or|versus|vs|and)\b.*\b(?:partial|half)\b/i;
 const FEW_GOALS = 4; // a card with more is about everything
+const ONLY_BY_NAME = "sex"; // a card on it goes to nobody who did not name it
 
 // "drive" and "driving", but not "council" and "counting".
 function sameWord(one, other) {
@@ -35,8 +37,8 @@ function sameWord(one, other) {
   while (same < one.length && one[same] === other[same]) same += 1;
   return one === other || (same >= 4 && same >= Math.min(one.length, other.length) - 1);
 }
-/** The words of a request that tell what it is about. */
-export const tellingWords = (request) => [...new Set(contentWords(request))].filter((word) => !NO_TOPIC.has(word));
+/** The words of a request that tell what it is about. A number does not: he is 12, and a card is for "weeks 6 to 12". */
+export const tellingWords = (request) => [...new Set(contentWords(request))].filter((word) => !NO_TOPIC.has(word) && !/^\d/.test(word));
 function hitsIn(text, asked) {
   const there = tellingWords(text);
   return asked.filter((word) => there.some((other) => sameWord(word, other))).length;
@@ -67,8 +69,10 @@ function pick(cards, words, { joint, about, questions }) {
   const doesWithout = named.includes(WITHOUT) && cards.some(({ topics }) => topics?.includes(WITHOUT));
   const isTooLate = ({ situations }) => doesWithout && situations?.length === 1 && situations[0] === "after";
   const hits = (text) => hitsIn(text, asked);
+  const isWelcome = ({ topics }) => !topics?.includes(ONLY_BY_NAME) || named.includes(ONLY_BY_NAME);
   const found = cards
     .filter(isForJoint(joint))
+    .filter(isWelcome)
     .map((card) => {
       const title = named.length ? topicsIn(card.title) : [];
       // A card whose title is about the topic comes before one that only touches on it.

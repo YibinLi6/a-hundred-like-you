@@ -1,7 +1,7 @@
 // The visitor's own desk, made in the page: it counts the file, hides the counts and writes the files
 // that a real desk starts from.
 
-import { addUp, answerFrom, catalogueHash, cleanName, editionOf, hide, jsonText, layoutOf, makeDesk, makeRoster, PlainError, rowsToCount, secretsWith, tally } from "../kit.js";
+import { addUp, answerFrom, catalogueHash, cleanName, editionOf, hide, jsonText, layoutOf, makeDesk, makeRoster, noRoomFor, PlainError, rowsToCount, secretsWith, tally } from "../kit.js";
 
 /**
  * A table can only be hidden together with others. Two practice desks stand in for the clinics that
@@ -52,6 +52,8 @@ export class YourDesk {
     // Nobody gets to see this list. So the codes do for names: a visitor may type the name of a neighbour.
     const listed = desks.map(({ shared }) => ({ ...shared, name: shared.code }));
     const roster = await makeRoster({ id: "practice", name: "Practice", label: "practice", catalogue: await catalogueHash(catalogue), desks: listed });
+    const problem = noRoomFor(question, counts, roster); // the kit would stop here as well
+    if (problem) throw new PlainError(problem);
     const edition = await editionOf(roster);
     const [hidden, ...others] = await Promise.all(desks.map(async ({ secret: { code, agree } }) => {
       const secrets = await secretsWith({ code, private: agree.private }, roster.desks);

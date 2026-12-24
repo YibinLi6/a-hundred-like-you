@@ -4,8 +4,10 @@
 cryptographer has looked at it.** We attacked only our own code and files. Each program is in [attacks/](attacks/).
 
 Each hospital hides its counts under random numbers. They cancel out only when all hospitals of a region are added up.
-One person packs the files of all of them and puts them online. The records behind our 256 desks are public, so nobody
-was harmed. We asked what would happen if they were not.
+One person packs the files of all of them and puts them online. No hospital took part. We built all desks ourselves
+from records that NHS England publishes without names, and we did not try to find out who anybody is. So every program
+can say whether it was right, and it finds nothing that is not public already. We asked what would happen if the
+records were not public.
 
 **In short.** We found no way through the hiding itself. But exact totals give people away, a mistake can open one
 hospital's table, and one dishonest hospital can make a total say anything. So a hospital can use this for answers
@@ -14,15 +16,15 @@ and with a second person who checks its counts. What was small and certain is re
 
 ## The four that matter
 
-**1. The table of a hospital that comes late can be read, without any key.** *Who, and when:* whoever packs the
-region, or anybody else who has the first files. One hospital has published, but its folder does not arrive, or the
-packer says so, and the others start again without it. That was our own advice. *What we got:* we did this with the
-twelve real hospitals of the North East. The first tables minus the new total are the forty tables of the missing one.
-All 6,325 counts were right, and 450 of them were one single person. In a smaller test with noise of 5 people, about
-10 of 180 counts were right, by chance. *To close it:* the advice is corrected. To make it impossible, each hospital
-has to hide its table a second time, and hand over that second key only when all folders are in. That is a new file
-format, and one more step for every hospital. *Until then:* "If a hospital has published, never start again without
-it. The old tables minus the new total would be its own counts."
+**1. The table of a hospital that comes late can be read, without any key.** *Who, and when:* whoever packs the region,
+or anybody else who has the first files. One hospital has published, but its folder does not arrive, or the packer says
+so, and the others start again without it. That was our own advice. *What we got:* we did this with our desks of the
+twelve hospitals in the North East. The first tables minus the new total are the forty tables of the missing one. All
+6,325 counts were right, and 450 of them were one single person. In a smaller test with noise of 5 people, about 10 of
+180 counts were right, by chance. *To close it:* the advice is corrected. To make it impossible, each hospital has to
+hide its table a second time, and hand over that second key only when all folders are in. That is a new file format, and
+one more step for every hospital. *Until then:* "If a hospital has published, never start again without it. The old
+tables minus the new total would be its own counts."
 
 **2. Exact totals give people away.** *Who, and when:* anybody with a public file about the same patients. We took one
 column out of NHS England's file, whether somebody felt anxious or low, as if only the hospitals knew it. *What we
