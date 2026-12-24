@@ -14,6 +14,7 @@ const TITLES = /(?:^|\s)(?:Dr|Dra|Mr|Mrs|Ms|Mx|Prof|St|Sr|Sra|Hr|Fr|Mme)\.\s*$/;
 const HIGH = /[^\P{L}\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u;
 
 function sentencesOf(words) {
+  if (!Intl.Segmenter) return [words]; // Firefox before 125
   const sentences = [];
   for (const { segment } of new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(words)) {
     if (TITLES.test(sentences.at(-1) ?? "")) sentences.push(sentences.pop() + segment);

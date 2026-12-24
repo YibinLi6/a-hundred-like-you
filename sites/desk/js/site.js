@@ -64,7 +64,7 @@ export class OutcomeDesk extends Agents {
       guardData: () => ({ cards: desk.references, visitorText: desk.typed, names: desk.outcome.catalogue.questions.map(({ name }) => name) }),
     });
     desk.#sites = sites;
-    desk.outcome = await outcome;
+    desk.outcome = Object.assign(await outcome, { aboutTheAi: () => desk.aboutTheAi() });
     desk.references = desk.outcome.catalogue.questions.map(({ id }) => `${desk.outcome.code}:${id}`);
     return desk;
   }

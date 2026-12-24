@@ -24,6 +24,7 @@
 //   lost, next, help        they don't know what to do, or what comes now, or call for help
 //   elsewhere               an operation on another part of the body
 //   coward, afraid          somebody needs a kind word first
+//   ai                      which AI answers, where it runs, who pays for it and what it costs
 //   owner, source, guide, page, privacy   the page itself
 //   wish                    somebody tells what they want, which is no question
 //   hello, thanks           nothing but that: see Words.isOnly

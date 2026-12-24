@@ -6,18 +6,16 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright-core";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { headersFile } from "../../tools/headers.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
-import { ChromeSession } from "../../vendor/conformance/chrome_session.mjs";
+import { openChrome } from "../chrome.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 
-const chrome = ChromeSession.locate(null); // Chrome or Chromium, or what the variable CHROME names
-const browser = NEEDS_DATA || !chrome ? null : await chromium.launch({ executablePath: chrome }).catch(() => null);
+const browser = NEEDS_DATA ? null : await openChrome().catch(() => null);
 const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
 const servers = {};
 let site;

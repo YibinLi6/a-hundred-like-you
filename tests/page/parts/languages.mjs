@@ -212,7 +212,7 @@ export function languages(world) {
         await page.locator("#language").click();
         await turned(page, code);
         await isFine("the first screen");
-        await page.locator("#arrive .examples button").first().click();
+        await page.locator("#examples-strip button").first().click();
         await scene(page, "heard");
         await isFine("what was heard");
         await page.locator("#heard .foot .btn").first().click();

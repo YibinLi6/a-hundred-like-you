@@ -156,10 +156,10 @@ export class Taps {
     if (toDesk === 1) return "One message has left this page. It says what you want to do again. None of your answers is in it.";
     if (toDesk > 1) return `${number(toDesk)} messages have left this page. Each says what you want to do again. None of your answers is in them.`;
     if (this.#taps === 0) return "Tap your answers. The figure changes, and below stands everything that leaves this page.";
-    const taps = this.#taps === 1 ? "One tap" : `${number(this.#taps)} taps`;
+    const isOne = this.#taps === 1, taps = isOne ? "One tap" : `${number(this.#taps)} taps`;
     if (sites.length === 0) return `${taps}, and nothing has left this page. Now ask another website what helps with kneeling.`;
     // The reader has gone on with another part of the page since then, or the desk did not answer.
-    return `${taps}. Since the first one, this page has asked for the files below. None of your answers is in that. Now ask another website what helps with kneeling.`;
+    return `${taps}. Since ${isOne ? "then" : "the first one"}, this page has asked for the files below. None of your answers is in that. Now ask another website what helps with kneeling.`;
   }
 
   #cameBack = (cards) => `Back came ${cards.length} cards. The first: `;
