@@ -396,7 +396,10 @@
 .own-figure:has(.stand) h2 { max-width: 24em; font-size: min(var(--t-say), 2.5rem); }
 .own-figure div > p { font-size: var(--t-lead); }
 .own-figure .stand { grid-column: 1 / -1; min-height: 0; margin-inline: calc(-1 * var(--side)); }
-@media (min-width: 62.01rem) and (max-width: 78rem) { .own-figure { grid-template-columns: minmax(0, 1fr) 20rem; } }
+@media (min-width: 62.01rem) and (max-width: 78rem) {
+  .own-figure { grid-template-columns: minmax(0, 1fr) 20rem; }
+  .own-figure:has(.stand) h2 { font-size: 2.2rem; } /* or the people below it slip behind the guide */
+}
 /* In a narrow or a low window what is usual there comes right after the figure, and what explains both
    after the people, so that these are in sight. */
 @media (max-width: 62rem), (max-height: 46rem) {

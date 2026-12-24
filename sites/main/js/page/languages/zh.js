@@ -735,6 +735,7 @@ const sentences = {
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "{1}约六个月后，在{3}做手术的每100人中，有{2}人{4}。",
   "Before the operation it was {1} of 100.": "手术前，每100人中有{1}人。",
   "About {1} people answered there.": "那里约有{1}人回答了。",
+  "About {1} people answered there, not only people like you.": "那里大约有{1}人回答，不只是像您这样的人。", // not read yet
   "of 100 there": "那里每100人中的人数",
   "Under 1": "不到1",
   "Over 99": "超过99",
@@ -745,8 +746,9 @@ const sentences = {
   "usual across England": "整个英格兰通常有这么多",
   "{1} would be usual": "通常是{1}",
   "{1} is usual across England": "整个英格兰通常是{1}",
-  "{1} is within what chance does: {2}, and chance alone puts a hospital with this many answers anywhere from {3} to {4}.": "{1}没有超出偶然因素的范围：{2}，而一家有这么多人回答的医院，仅仅因为偶然，就可能在{3}到{4}之间。",
-  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. But with {5} hospitals and more than twenty goals each, it puts some outside.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答的医院，仅仅因为偶然，大多数会在{3}到{4}之间。不过，这里有{5}家医院，每家有二十多个目标，所以总有一些会因为偶然而落在外面。",
+  "{1} is within what chance does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}.": "{1}没有超出偶然因素的范围：{2}，而有这么多人回答的医院，仅仅因为偶然，大多数会在{3}到{4}之间。",
+  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答的医院，仅仅因为偶然，大多数会在{3}到{4}之间。在这{5}家医院里，落在外面的比偶然因素能解释的更多。", // not read yet
+  "These figures can't say why.": "为什么会这样，这些数字说不出来。", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "仅靠偶然很难解释这个差别：{1}，而有这么多人回答的医院，因为偶然，大多数会在{2}到{3}之间。",
   "These figures can't say what does.": "真正的原因是什么，这些数字说不出来。",
   "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.": "这家医院的许多问卷，收集方式似乎和大多数医院不同。在这样的医院里，说自己有这种情况的人比较少。所以差别可能来自问卷。",

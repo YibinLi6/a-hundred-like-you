@@ -66,7 +66,7 @@ export default {
   between: [", ", ", ", "."],
   thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi", "kimsede daha kötü değildi"],
 
-  within: (usual, low, high) => `Bu, rastlantının yaptığının içinde: ${usual} ve bu kadar yanıtı olan bir hastane yalnızca rastlantıyla ${low} ile ${high} arasında kalır.`,
+  within: (usual, low, high) => `Bu, rastlantının yaptığının içinde: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır.`,
   outside: (usual, low, high) => `Bu, rastlantının genelde yaptığının biraz dışında: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır, ama hepsi değil.`,
   far: (usual, low, high) => `Rastlantı tek başına farkı pek açıklamıyor: ${usual} ve bu kadar yanıtı olan hastaneler rastlantıyla genellikle ${low} ile ${high} arasında kalır.`,
   usual: (n, alike) => `${alike ? "aynı durumda başlayanlarda" : "tüm İngiltere'de"} olağan olan 100 kişiden ${n} kişi`,

@@ -784,6 +784,7 @@ const sentences = {
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "Unos seis meses después de recibir {1}, {2} de cada 100 personas operadas en {3} {4}.",
   "Before the operation it was {1} of 100.": { one: "Antes de la operación era {1} de cada 100.", other: "Antes de la operación eran {1} de cada 100." },
   "About {1} people answered there.": "Allí respondieron unas {1} personas.",
+  "About {1} people answered there, not only people like you.": "Allí respondieron unas {1} personas, no solo personas como usted.", // not read yet
   "of 100 there": "de cada 100 allí",
   "Under 1": "Menos de 1",
   "Over 99": "Más de 99",
@@ -794,8 +795,9 @@ const sentences = {
   "usual across England": "lo habitual en toda Inglaterra",
   "{1} would be usual": "lo habitual sería {1}",
   "{1} is usual across England": "lo habitual en toda Inglaterra es {1}",
-  "{1} is within what chance does: {2}, and chance alone puts a hospital with this many answers anywhere from {3} to {4}.": "{1} entra en lo que hace el azar: {2}, y solo por azar un hospital con este número de respuestas queda entre {3} y {4}.",
-  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. But with {5} hospitals and more than twenty goals each, it puts some outside.": "{1} queda fuera de lo que suele hacer el azar: {2}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre {3} y {4}. Pero con {5} hospitales y más de veinte objetivos en cada uno, el azar deja a algunos fuera.",
+  "{1} is within what chance does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}.": "{1} entra en lo que hace el azar: {2}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre {3} y {4}.",
+  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1} queda fuera de lo que suele hacer el azar: {2}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre {3} y {4}. De los {5} hospitales, quedan fuera más de los que explica el azar.", // not read yet
+  "These figures can't say why.": "Estas cifras no pueden decir por qué.", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "El azar por sí solo casi no explica la diferencia: {1}, y por azar la mayoría de los hospitales con este número de respuestas quedan entre {2} y {3}.",
   "These figures can't say what does.": "Estas cifras no pueden decir qué la explica.",
   "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.": "Muchos formularios de este hospital parecen haberse recogido de otra manera que en la mayoría de los hospitales. Donde eso ocurre, la gente declara esto con menos frecuencia. Así que la diferencia puede venir del formulario.",

@@ -65,7 +65,7 @@ export default {
   between: [", ", ", e ", "."],
   thanBefore: ["per {n} su 100 andava meglio di prima dell'operazione", "per {n} era uguale", "per {n} andava peggio", "per {n} su 100 era come prima dell'operazione", "per nessuno andava peggio"],
 
-  within: (usual, low, high) => `Questo rientra in ciò che fa il caso: ${usual}, e solo per caso un ospedale con tante risposte così sta fra ${low} e ${high}.`,
+  within: (usual, low, high) => `Questo rientra in ciò che fa il caso: ${usual}, e solo per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}.`,
   outside: (usual, low, high) => `Questo è un po' fuori da ciò che di solito fa il caso: ${usual}, e solo per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}, ma non tutti.`,
   far: (usual, low, high) => `Il caso da solo spiega poco la differenza: ${usual}, e per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}.`,
   usual: (n, alike) => `${alike ? "fra chi partiva allo stesso modo" : "in tutta l'Inghilterra"} il valore abituale è ${n} su 100`,
