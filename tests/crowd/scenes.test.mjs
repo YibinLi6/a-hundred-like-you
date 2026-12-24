@@ -51,6 +51,13 @@ test("those in the middle are lighter than the ground, the others darker, so nob
   }
 });
 
+test("whoever asks for more contrast can tell those from the ground for whom it did not go well", () => {
+  for (const [name, scene] of Object.entries(SCENES)) {
+    const { ground, quiet, line = quiet } = bolder(scene), ratio = contrast(line, ground);
+    assert.ok(ratio >= 3, `${name}: ${ratio.toFixed(2)} to 1`);
+  }
+});
+
 test("from one scene to the next all colours change together, and the plain figures never flare up", () => {
   const colours = (scene) => [scene.ground, scene.quiet, ...scene.wear].map((colour) => colour.toLowerCase());
   for (const from of Object.values(SCENES)) for (const to of Object.values(SCENES)) {
