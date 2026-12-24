@@ -58,14 +58,25 @@ const SIGN = new RegExp(`\\b(?:${[
   "want\\w*|wanna|supposed to|meant to|due to|booked|planning|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
   "again|back|able|without|on (?:my|his|her) own|by (?:my|him|her)self|alone|myself|properly|finally|proper",
   "cant|cannot|can not|couldnt|could not|wont|dont|doesnt|didnt|not|no(?! (?:computer|internet|email|phone)\\b)|never|no longer|nor|hardly|barely|scarcely|nothing|nobody|isnt|wasnt|hasnt|havent|hadnt|arent|canna|cannae",
-  "struggl\\w*|hard|harder|difficult\\w*|hurts?|hurting|pain\\w*|sore|ache\\w*|aching|agony|kill\\w*|murder|worst|worse|nightmare|dread\\w*|hat(?:e|es|ing)|stuck|stiff\\w*|swell\\w*|swollen|limp\\w*|hobbl\\w*|bad|terrible|awful|horrible|embarrass\\w*|ashamed|afraid|scared|terrified|asleep|frighten\\w*|worr\\w*|fear\\w*|careful\\w*|tired|exhaust\\w*",
+  // What they love to do, and what they do every week: they do not want to lose it.
+  "live for|lives for|passion\\w*|lov(?:e|es|ed) (?!to hear|from)|enjoy\\w*|everything to (?:me|him|her)|hobb(?:y|ies)|keen|(?:i|we) (?:\\w+ ){1,8}?(?:a lot|every|each|once a|twice a|times a|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)days)",
+  "goals?|aims?|matters?|important|priority|bucket list|main thing|biggest|greatest|enem(?:y|ies)|challeng\\w*|battle|torture|hell|impossible|tricky|scary|dangerous|frustrat\\w*|humiliat\\w*",
+  "struggl\\w*|hard|harder|hardest|tough\\w*|trouble|difficult\\w*|hurts?|hurting|pain\\w*|sore|ache\\w*|aching|agony|kill\\w*|murder|worst|worse|nightmare|dread\\w*|hat(?:e|es|ing)|stuck|stiff\\w*|swell\\w*|swollen|limp\\w*|hobbl\\w*|bad|terrible|awful|horrible|embarrass\\w*|ashamed|afraid|scared|terrified|asleep|frighten\\w*|worr\\w*|fear\\w*|careful\\w*|tired|exhaust\\w*",
   "(?<!\\b(?:bus|tram|train|next|last|first) )stopp?\\w*|gave up|given up|giving up|giv(?:e|es) up|used to|only|nearly|almost|last time|slow\\w*|too|half ?way|minutes?|hours?|forever|ages|twice|three times|every time|each time|one at a time|sideways|backwards?|bottom|crawl\\w*|haul\\w*|drag\\w*|cling\\w*|hang(?:ing)? on|hold(?:ing)? (?:on|onto)|hands and knees|stick|crutch\\w*|frame|rail|wheelchair|help\\w*|since|until|till|til|ha(?:d|ve|s) to|a lot of|lots of|all day|all night|(?:whole|full) (?:day|night|shift)|steep|far|heavy|high|low|long|old type|for a living|waiting|loves?|tries|trying|tried|carefully",
   "can|could|will|how|when|where|what|which|if|whether|may|might|should",
   "\\d+ (?:steps|stairs|flights|floors)|(?:walk|swim|danc|cycl|play|work|jump|climb|hik|us|do|march|visit|garden)\\w*ed (?:\\w+ ){0,8}?every|(?:went|swam|ran|rode|did|sang|bowled) (?:\\w+ ){0,8}?every|its (?:just |only )?(?:the|\\w+ing)|(?:thing|trouble|problem|bit) is|thats the (?:thing|trouble|problem|bit|one)", // "it's getting up them steps"
 ].join("|")})\\b`);
 
-/** Whether a folded clause only tells what is or was, in a sentence without a wish or a trouble: "I take the minibus to the end point". */
-export const isOnlyTold = (clause, sentence) => TELLS.test(clause) && !SIGN.test(sentence);
+const FEW = 5; // words. So short a message is an answer: "stairs beat me", "I love my garden"
+
+/**
+ * Whether a folded clause only tells what is or was, in a sentence without a wish or a trouble: "I take the minibus to
+ * the end point".
+ *
+ * :param sentence: the sentence it stands in, folded
+ * :param all: the whole message, folded
+ */
+export const isOnlyTold = (clause, sentence, all = sentence) => TELLS.test(clause) && !SIGN.test(sentence) && all.split(" ").length > FEW;
 
 /** A folded clause without what it tells in passing. */
 export function withoutPassing(clause) {
