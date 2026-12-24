@@ -110,6 +110,17 @@ export function twice(world) {
     assert.equal(await page.locator("#found .sign h2").first().innerText(), "The recovery desk");
   });
 
+  test("a second tap on What exactly? sends nothing when it comes more than a second later, and one that comes after reading does", async (t) => {
+    const page = await openPage(t, world.sites, { ...PHONE, height: 640, kept: visitWith(["hip-stairs"], { told: [["alone", "I live alone"]] }), place: { scene: "answer", question: "hip-stairs" } });
+    await offer(page).waitFor();
+    await tapTwice(page, offer(page).locator(".what"), 1200);
+    await page.waitForTimeout(500);
+    assert.equal(await offer(page).locator(".yes").isVisible(), true);
+    assert.equal(await page.locator("#guide .doing").isVisible(), false, "it went out unread");
+    await offer(page).locator(".yes").tap();
+    await scene(page, "found");
+  });
+
   test("a slow second tap on Start again clears nothing, and neither does Enter pressed twice", async (t) => {
     const page = await openPage(t, world.sites, { ...PHONE, kept: visitWith(["knee-kneel"]), place: { scene: "sheet" } });
     await scene(page, "sheet");
