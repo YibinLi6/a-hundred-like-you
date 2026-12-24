@@ -245,7 +245,7 @@ export function ears(world) {
       await hears(page,
         `heading: The guide is reading what you wrote: “${WORDS}”`,
         "heading: I heard two things",
-        "says: I heard “kneel in my garden again” and “sleep through the night”. If that is right, go on.");
+        "says: I heard “kneel in my garden again” and “sleep through the night”. Whether to have it is for you and your surgeon to decide.");
       await press("Yes, go on: 4 short questions", ["heading: Question 1 of 4. Can you kneel down and get up again now?"]);
       await press("No, not at all", [`heading: “No, not at all.” ${SAME} Question 2 of 4. In the last four weeks, how often did knee pain bother you in bed at night?`]);
       await press("Every night", [`heading: “Every night.” ${SAME} Question 3 of 4. Do you consider yourself to have a disability?`]);
