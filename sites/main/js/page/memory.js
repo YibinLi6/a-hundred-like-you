@@ -1,6 +1,6 @@
 // Keeps the visit over a reload, in this browser tab and nowhere else. Closing the tab ends it.
 
-const ITEM = "hundred-visit", SHOWN = "hundred-shown", LANGUAGE = "hundred-language";
+const ITEM = "hundred-visit", SHOWN = "hundred-shown", LANGUAGE = "hundred-language", WRITTEN = "hundred-written";
 let last = null; // what this page kept last
 let isOver = false; // after "Clear it" this page lives until the new one is there, and a desk may still answer
 
@@ -33,6 +33,7 @@ export const memory = {
     try {
       sessionStorage.removeItem(ITEM);
       sessionStorage.removeItem(SHOWN);
+      sessionStorage.removeItem(WRITTEN);
     } catch { /* there was nothing to forget */ }
   },
   /**
@@ -51,6 +52,22 @@ export const memory = {
     try {
       sessionStorage.setItem(SHOWN, JSON.stringify(figure));
     } catch { /* then that page counts without it */ }
+  },
+  /** What stands in the first box while somebody loads a page again that did not come as a whole. It comes back once. */
+  putAside(words) {
+    if (isOver) return;
+    try {
+      sessionStorage.setItem(WRITTEN, words);
+    } catch { /* then they write it again */ }
+  },
+  takeBack() {
+    try {
+      const words = sessionStorage.getItem(WRITTEN);
+      sessionStorage.removeItem(WRITTEN);
+      return words ?? "";
+    } catch {
+      return "";
+    }
   },
   /** The code of the language that the page turned into, or null. Whoever starts again still reads the same one. */
   get language() {

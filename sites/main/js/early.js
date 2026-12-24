@@ -76,6 +76,12 @@ export function offer(code) {
 if (document.getElementById("language")) offer(rather);
 else document.addEventListener("DOMContentLoaded", () => offer(rather));
 
+// Whoever loads the page again because it did not come as a whole finds their words in the box. Nobody writes them twice.
+addEventListener("pagehide", () => { if (!document.getElementById("trouble").hidden) memory.putAside(document.getElementById("say").value); });
+const putBack = () => { document.getElementById("say").value ||= memory.takeBack(); };
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", putBack);
+else putBack();
+
 /** The page is whole: what was tapped last happens now. */
 export function release() {
   const tapped = held;

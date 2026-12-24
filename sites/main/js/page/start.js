@@ -201,7 +201,11 @@ export async function start({ stage, arrive, base, hospital = null }) {
     memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe });
   }
 
+  // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
+  const isUnread = saved && history.state?.place?.view === "listening";
+
   try {
+    if (isUnread) saved.agents.transcript.splice(Math.max(0, saved.agents.transcript.findLastIndex(({ who }) => who === "visitor")));
     if (saved) {
       // Cards and the hospital come back from their desks.
       if (saved.visit.cards.length || saved.visit.hospital) await page.partners().catch(() => {});
@@ -232,6 +236,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     },
     mark,
   });
+  if (isUnread) arrive.write(visit.words.at(-1) ?? "");
   page.places.start();
   // The browser's Back button can bring this page back as it was, with a visit that was cleared since.
   addEventListener("pageshow", ({ persisted }) => { if (persisted && memory.isOld) location.reload(); });

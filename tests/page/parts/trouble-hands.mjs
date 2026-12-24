@@ -81,6 +81,41 @@ export function troubleHands(world) {
     }
   });
 
+  // The free AI can take its time. Nobody should have to write everything again because they did not want to wait.
+  test("whoever stops the guide finds their words in the box again", async (t) => {
+    const words = "I want to kneel and plant my crocuses again, it is my knee";
+    const { page } = await whileReading(t, world, words);
+    await page.getByRole("button", { name: "Please stop" }).click();
+    await scene(page, "pictures");
+    await page.goBack();
+    await scene(page, "arrive");
+    assert.equal(await sayBox(page), words);
+  });
+
+  test("whoever loads the page again while the AI reads finds their words in the box", async (t) => {
+    const words = "I want to kneel and plant my snowdrops again, it is my knee";
+    const { page } = await whileReading(t, world, words);
+    await page.reload();
+    await ready(page);
+    assert.match(await titleOf(page), FIRST);
+    assert.equal(await sayBox(page), words);
+  });
+
+  // They see a mistake, go back and correct it. The page says "The guide is still answering. Please wait a moment, or
+  // press Stop", and there is no Stop on this screen. Then it takes them to the list of what they wrote first.
+  test("whoever goes back while the AI reads can change their words and send them", async (t) => {
+    const words = "I want to plant my primroses again, it is my hip", better = "I want to kneel and plant my primroses again, it is my knee";
+    const { page, open } = await whileReading(t, world, words);
+    await page.goBack();
+    await scene(page, "arrive");
+    assert.equal(await sayBox(page), words);
+    await page.locator("#say").fill(better);
+    await page.keyboard.press("Enter");
+    await scene(page, "heard");
+    open();
+    assert.match(await textOf(page, "#heard .band"), /Can you kneel down and get up again\?/);
+  });
+
   test("a picture that only one joint has leaves no empty line when it is the other joint", async (t) => {
     const page = await openPage(t, world.sites);
     await page.getByRole("button", { name: "My knee" }).click();

@@ -28,7 +28,7 @@ export function troubleNetwork(world) {
   }
 
   // They have written two lines, slowly, and one part of the page did not come. "Load it again" gives them an empty box.
-  test("whoever loads a page again that did not come as a whole finds their words in the box", { todo: "the box is empty, and they have to write it all again" }, async (t) => {
+  test("whoever loads a page again that did not come as a whole finds their words in the box", async (t) => {
     const words = `${KNEEL}\nI live alone.`;
     for (const [way, loadAgain] of [["the link", (page) => page.getByRole("link", { name: "Load it again" }).click()], ["the browser's own button", (page) => page.reload()]]) {
       const page = await openPage(t, world.sites, { before: lose("js/visit.js", Infinity), whole: false, expected: FAILED });
