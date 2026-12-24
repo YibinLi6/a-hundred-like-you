@@ -1119,7 +1119,6 @@ const sentences = {
   "{1} characters went out and {2} came back.": "发出{1}个字符，收回{2}个。",
   "That is {1} tokens, the units AI companies charge by.": "也就是{1}个词元（token），AI公司按它计费。",
   "That is about {1} tokens, the units AI companies charge by.": "大约是{1}个词元（token），AI公司按它计费。",
-  "The company charged ${1}.": "那家公司收费{1}美元。",
   "No answer came back.": "没有收到回答。",
   "One of them got no answer.": "其中一次没有收到回答。",
   "{1} of them got no answer.": "其中{1}次没有收到回答。",

@@ -1171,7 +1171,6 @@ const sentences = {
   "{1} characters went out and {2} came back.": "Salieron {1} caracteres y volvieron {2}.",
   "That is {1} tokens, the units AI companies charge by.": "Son {1} tokens, la unidad con la que cobran las empresas de IA.",
   "That is about {1} tokens, the units AI companies charge by.": "Son unos {1} tokens, la unidad con la que cobran las empresas de IA.",
-  "The company charged ${1}.": "La empresa cobró {1} dólares.",
   "No answer came back.": "No llegó ninguna respuesta.",
   "One of them got no answer.": "Una de ellas no recibió respuesta.",
   "{1} of them got no answer.": "{1} de ellas no recibieron respuesta.",
