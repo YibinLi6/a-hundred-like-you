@@ -350,13 +350,13 @@ export class VisitAgents extends Agents {
     const desks = asksADesk && !this.#known() ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
     if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
     const { understood, why, say } = heard || visit.matchWords(words), isSetUp = code !== "no-ai";
-    const { byWords, check, leaveOut, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready, choice } = sentencesIn(visit.finder.language);
+    const { byWords, check, leaveOut, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready, choice, sorry } = sentencesIn(visit.finder.language);
     if (besides) {
       const goals = visit.goals.length > before ? [isSetUp ? byWords : noAi, this.#onceInSight(check)] : [];
       return joined([...goals, this.#known() ?? joined([needsAi, isSetUp ? askLater : setOneUp])]);
     }
     const onTheChoice = visit.finder.isAboutTheChoice(words) ? choice : "";
-    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#onceInSight(asksADesk ? leaveOut : check), onTheChoice]);
+    if (visit.goals.length > before) return joined([visit.finder.tellsOfADeath(words) ? sorry : "", asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#onceInSight(asksADesk ? leaveOut : check), onTheChoice]);
     const known = this.#known();
     if (known) return known;
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);

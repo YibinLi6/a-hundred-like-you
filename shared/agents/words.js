@@ -132,6 +132,18 @@ export const ELSEWHERE = /\b(?:chest|heart|(?:my|her|his|the) back|back (?:pain|
 // a plan and "falls" an if, so that such words count where an English sentence would have them.
 const DIE = long(/(?<=\b(?:to|could|can|might|may|would|should|i|you|he|she|they|we|it|people|patients|persons?|anyone|anybody|someone|somebody|ever|never|not|cant|dont|doesnt|didnt|did|does|do|many|women|men|mum|mom|dad|mother|father|husband|wife|who|often|or) )die\b|\bdie(?= (?:from|of|on|during|after|if|when|because|under|within|young|early|sooner|anyway|in (?:the |my |her |his |their )?(?:operation|surgery|hospital|theatre|sleep))\b|$)/);
 const DYING = long(/\b(?:dies|dying(?! to\b)|died|deaths?|mortality|fatalit(?:y|ies)|(?<=\b(?:be|is|are|was|were|it|this|that) )fatal|surviv(?:e|es|ed|al|ing)|kill(?:s|ed)? (?:me|us|her|him|them|you|people|patients)|morir\w*|muer(?:e|en|o|te|tes|tos?)|fallec\w*|mourir|meurt|meurent|mort(?:e|s|alite)?|deces|sterb\w*|stirbt|tod|todes\w*|mori(?:re|ro)|muoi\w*|morr(?:er|o|e|em)\w*|umrz\w*|umier\w*|smierc\w*|zgon\w*|muri(?:m|t)?|mor|moare|moarte\w*|olum(?!lu|suz)\w*|olmek\w*|olecek\w*)\b|死|去世|[过過]世/);
+// Nobody dies of these: "I'm dying for a proper bath", "Me muero de ganas", "痛死了".
+const ONLY_SAID = new RegExp([
+  "\\bd(?:ying|ied) (?:to|for|laughing|of (?:boredom|thirst|hunger|shame|embarrassment|curiosity|heat))\\b|\\b(?:scared|frightened|bored|worried|tired|sick) to death\\b|\\bzu tode (?:erschrocken|gelangweilt|betrubt)\\b",
+  "\\bme (?:muero|moria) (?:de (?:ganas|dolor|dolores|hambre|sed|sueno|miedo|risa|verguenza|calor|frio|aburrimiento|cansancio)|por \\w+[aei]r)\\b",
+  "\\bmeurs (?:d|de) (?:envie|ennui|impatience|faim|soif|fatigue|peur|honte|rire|chaud|froid)\\b|\\bmorte?s? de (?:fatigue|faim|soif|rire|peur|honte|trouille|froid)\\b",
+  "\\bmuoio (?:dalla|dal|di) (?:voglia|fame|sete|sonno|noia|paura|caldo|freddo|vergogna|ridere|stanchezza|dolore|male)\\b|\\bda morire\\b",
+  "\\bmorr\\w+ de (?:vontade|fome|sede|sono|medo|dor|dores|frio|calor|cansaco|rir|vergonha|tedio|saudades)\\b|\\bsterb\\w* vor\\b|\\bsterbens\\w+",
+  "\\bumier\\w* ze? (?:nudow|glodu|ciekawosci|strachu|bolu|pragnienia|zmeczenia|smiechu)\\b|\\bmor de (?:dor|foame|sete|somn|frica|plictiseala|ras|curiozitate|nerabdare|durere|oboseala|frig|cald)\\b",
+  "[累痛疼困饿餓渴急烦煩热熱冷忙吓嚇气氣笑闷悶]死|得要死|死板|死角|死活",
+].join("|"), "g");
+// "Ölür müyüm?" without its dots is "Is that all right?", so it is read as it was written.
+const DIES_IN_TURKISH = /(?<!(?:sıkıntı|merak|açlık|susuzluk|ağrı|acı|yorgunluk|korku|gülmek|utanç)[dt][ae]n )(?<!\p{L})öl(?:ür|üyor|dü|en|ebil|ece)/iu;
 // The recovery desk can say whether they will sleep, and nobody here how dangerous that is.
 const ANAESTHETIC = /\bana?esthetic\b/, ITS_DANGER = /\b(?:risks?|risky|dangers?|dangerous|safe|wak(?:e|ing) up|wont wake|brain|dementia)\b/;
 
@@ -216,8 +228,8 @@ export const askedIn = (text) => sentencesIn(text).filter((sentence) => isQuesti
 
 /** Whether a text speaks of dying, or of a danger of the anaesthetic. */
 export function speaksOfDying(text) {
-  const folded = fold(text).text;
-  return DIE.test(folded) || DYING.test(folded) || (ANAESTHETIC.test(folded) && ITS_DANGER.test(folded));
+  const folded = fold(text).text.replace(ONLY_SAID, " ");
+  return DIE.test(folded) || DYING.test(folded) || DIES_IN_TURKISH.test(text) || (ANAESTHETIC.test(folded) && ITS_DANGER.test(folded));
 }
 
 export class Words {
@@ -536,6 +548,16 @@ export class Words {
   #isOnlyAboutFood(request) {
     const { asked, unasked } = this.readRequest(request);
     return !asked.length && !unasked.length && (hasNoCard(request) || isAsked("ill", request, this.#codes) || topicsIn(request).every((topic) => EATING_AND.has(topic)));
+  }
+
+  /** Whether somebody tells that a person close to them has died, and asks nothing. */
+  tellsOfADeath(text) {
+    return this.wordsFor("died", text) !== "" && !this.asksSomething(text);
+  }
+
+  /** Whether a text names the operation, or the joint that it is about. */
+  namesTheOperation(text) {
+    return this.jointIn(text) !== null || NAMES_THE_OPERATION.test(fold(text).text);
   }
 
   /** True for a question about dying, or about a danger of the anaesthetic. */
