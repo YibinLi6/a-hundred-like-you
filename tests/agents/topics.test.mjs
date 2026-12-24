@@ -20,9 +20,9 @@ function first(text, letter) {
   return findCards(CARDS[letter], words, { joint: words.jointIn(text) ?? undefined, about: text })[0]?.ref;
 }
 
-test("every topic we have words for stands on a card, but for the operation itself", () => {
+test("every topic we have words for stands on a card", () => {
   const onCards = new Set([...CARDS.H, ...CARDS.E].flatMap(({ topics }) => topics));
-  assert.deepEqual(TOPICS.filter((topic) => !onCards.has(topic)), ["the operation itself"]);
+  assert.deepEqual(TOPICS.filter((topic) => !onCards.has(topic)), []);
 });
 
 test("how long the operation takes is not how long the recovery takes", () => {

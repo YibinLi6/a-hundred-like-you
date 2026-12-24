@@ -33,8 +33,8 @@ const isWhole = (number) => Number.isInteger(number) && number >= 0;
 const isDay = (text) => /^\d{4}-\d{2}-\d{2}$/.test(text) && new Date(`${text}T12:00:00Z`).toISOString().startsWith(text);
 
 test("there are as many cards as planned, and each has its own reference in order", () => {
-  assert.ok(evidence.cards.length >= 18 && evidence.cards.length <= 24, `${evidence.cards.length} evidence cards`);
-  assert.ok(recovery.cards.length >= 16 && recovery.cards.length <= 22, `${recovery.cards.length} recovery cards`);
+  assert.ok(evidence.cards.length >= 18 && evidence.cards.length <= 26, `${evidence.cards.length} evidence cards`);
+  assert.ok(recovery.cards.length >= 16 && recovery.cards.length <= 30, `${recovery.cards.length} recovery cards`);
   for (const [{ cards }, letter] of [[evidence, "E"], [recovery, "H"]]) {
     assert.deepEqual(cards.map(({ ref }) => ref), cards.map((_, index) => `${letter}${String(index + 1).padStart(2, "0")}`));
   }
