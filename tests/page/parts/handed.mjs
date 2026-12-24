@@ -31,9 +31,10 @@ export function handed(world) {
       await answered(page);
       await goTo(page, place);
       await scene(page, "found");
-      assert.equal(await titleOf(page), "Two of our own websites have answered.");
+      assert.equal(await titleOf(page), "Two other websites have answered.");
       const { recovery, evidence } = world.sites.origins;
       assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The recovery desk", "The evidence desk"]);
+      assert.deepEqual(await page.locator("#found .sign .whose").allInnerTexts(), ["our own website about the first weeks at home", "our own website about what research has found"]);
       assert.deepEqual(await page.locator("#found .sign a").evaluateAll((all) => all.map((one) => [one.innerText, one.href])), [recovery, evidence].map((origin) => [new URL(origin).host, `${origin}/`]));
 
       for (const [i, ref] of ["H04", "E01"].entries()) {
@@ -61,7 +62,7 @@ export function handed(world) {
   test("the cards of one website lie open below each other, and say how many there are", async (t) => {
     const refs = ["E01", "E02", "E03", "E24"], page = await openPage(t, world.sites, found(...refs));
     await scene(page, "found");
-    assert.equal(await titleOf(page), "One of our own websites has answered.");
+    assert.equal(await titleOf(page), "Another website has answered.");
     const leaves = await page.locator("#found .leaf").allInnerTexts();
     assert.equal(leaves.length, refs.length);
     for (const [i, ref] of refs.entries()) {
