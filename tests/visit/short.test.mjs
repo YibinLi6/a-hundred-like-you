@@ -288,3 +288,25 @@ test("what they get somewhere, make it to, like best or want to have is a wish",
 test("what is hard is heard without the word, too", async () => {
   await holds([["it's hauling the nets in after that has me beaten", [], 1], ["to climb out of the pit is war", [], 1], ["It hurts when I press", [], 0], ["it hurts when I climb the stairs", ["stairs"]], ["make my own bed", ["work"]]]);
 });
+
+test("how well, how often or with whom they want to do something takes no goal away", async () => {
+  const goals = { walk: "walk", stairs: "climb the stairs", night: "sleep", stand: "get up from a chair", kneel: "kneel", transport: "get in and out of the car", wash: "have a bath", shop: "do the shopping" };
+  const ways = [(doing) => doing, (doing) => `I'd like to ${doing}`, (doing) => `My goal is to ${doing}`, (doing) => `I struggle to ${doing}`];
+  const ends = ["easily", "with no trouble", "OK", "like a normal person", "without holding on", "in the morning", "with my wife", "one more time"], lost = [];
+  for (const [topic, doing] of Object.entries(goals)) {
+    for (const say of ways) {
+      for (const end of ends) {
+        const text = `${say(doing)} ${end}`;
+        if (!(await hearing(text)).goals.some((goal) => goal.topic === topic)) lost.push(text);
+      }
+    }
+  }
+  assert.deepEqual(lost, []);
+});
+
+test("what goes well is no goal, and neither is a word said in fun", async () => {
+  await holds([
+    ["He walks easily", [], 0], ["The stairs I manage easily", [], 0], ["Walking is no bother, it's the stairs", ["stairs"]], ["I can stand and do the ironing, no bother", [], 0], ["We can manage the stairs, no trouble, but not the bath", ["wash"]],
+    ["sleeping well", ["night"]], ["He sleeps fine", [], 0], ["My wife would kill me", [], 0], ["I can only do the stairs holding on with both hands", ["stairs"]],
+  ]);
+});

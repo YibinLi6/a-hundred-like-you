@@ -19,7 +19,7 @@ import { COMPANY, ELSEWHERE, NEVER_ASKED, PAINS, phrase, sentencesIn, suffixOf }
 import { isInEnglish } from "./english.js";
 import { tellsOfAJob } from "./jobs.js";
 import { withoutSlips } from "./slips.js";
-import { isOnlyTold, once, withoutPassing } from "./telling.js";
+import { goesWell, isOnlyTold, once, withoutPassing } from "./telling.js";
 import { askedFor, mayAskFor } from "./whose.js";
 import { answerIn, CANNOT_LIFT, doesWithout, doingIn, doneForThem, isADoing, isAnAnswer, isARow, isASaying, isEverything, isGone, isShort, keptIn, nearestAtLeast, nearestToAWish, RUNS, satFor, takesLong } from "./wishes.js";
 
@@ -92,6 +92,7 @@ const COMPANY_HERE = {
   walk: { not: /\bwalk (?:back )?(?:up|down|up and down|down and up)(?: \w+){0,3} (?:stairs|steps|staircase)\b|\bwalk (?:up|down)stairs\b|walk up (?:flat|apartment|building|no)\b|walk (?:me|us|him|her) through/ },
   scar: { weak: true, not: /show\w* (?:\w+ )?(?:the|her|his|my) scar|\bhow (?:long|big|large|wide|bad) (?:\w+ ){0,3}scar/ },
   car: { only: /\b(?:get\w*|got|climb\w*|into|out|by|fold\w*|swing\w*|sit\w*|ride|riding|travel\w*|trips?|journeys?|long|hours?|minutes?|own) (?:\w+ ){0,4}car\b|\bcar (?:journey|trip|ride|seat|door|hurts?|is|without)|^(?:the |my )?car$/, not: /car (?:park|keys?|boot|insurance)|(?:wash|clean|fix|hire|hired|buy|bought|sold|sell) (?:the|my|his|a) (?:\w+ )?car/ },
+  "veg patch": { weak: true }, "vegetable patch": { weak: true }, "flower beds": { weak: true }, flowerbeds: { weak: true }, // like a garden
   "no lift": { not: /\bno lift (?:home|to|there|from|back|for)\b/ }, // a ride
   "on my feet": { not: /(?:im|i am|been|stay|be|stand\w*) (?:\w+ )?on my feet|\b(?:shift|service|day|hours?|mass|queue) (?:\w+ )?on my feet|\bon my feet (?:all|for|through|during|from|at|the whole)\b/ },
   wash: { not: /\ba (?:bit of a )?wash\b|wash (?:the|my|his|her|our) (?:car|dishes|windows?|floors?|clothes|dog)/ },
@@ -149,7 +150,7 @@ const HERE = {
   sex: { also: /\b(?:love life|marital|cuddl\w*|be(?:ing)? with (?:my|your|his|her) (?:husband|wife|partner)|(?:husband|wife|partner) (?:\w+ ){0,2}in bed)\b/ },
   carry: { also: /\bback (?:my|the|our|her) (?:grand\w+|baby|child|twins)\b/, not: /\bcarry (?:on|with (?:you|me|him|her|us))\b|\bcarrying on\b|\blift (?:is|does|was|at|in)\b|carry\w* (?:\w+ ){0,3}(?:shopping|groceries|bags|vegetables|veg|messages)\b/ },
   // Whoever is afraid that it muddles somebody, or was once sick from it, doesn't ask how dangerous it is.
-  anaesthetic: { not: /an(?:a|)esthetic (?:\w+ ){0,2}(?:still|coming|wear|wore|worn)|an(?:a|)esthetic (?:will|would|might|may|could|did|does) (?!kill)|\b(?:bad|rough|funny|sick|ill|reaction|trouble) (?:\w+ ){0,3}an(?:a|)esthetic/ },
+  anaesthetic: { not: /an(?:a|)esthetic (?:\w+ ){0,2}(?:still|coming|wear|wore|worn)|an(?:a|)esthetic (?:will|would|might|may|could|did|does) (?!kill)|\b(?:bad|rough|funny|sick|ill|reaction|trouble) (?:\w+ ){0,3}an(?:a|)esthetic|\b(?:never|didnt|did not) (?:come|came|wake|woke) (?:round|around|up|to)\b/ },
   dying: { not: /\b(?:until|till|til|before) (?:i|we|he|she) die\b/ }, "to die": { not: /\b(?:until|till|til|before) (?:i|we|he|she) die\b/ },
   "giving way": { also: /\bdown (?:she|he|i) (?:goes|go|went)\b|\b(?:hip|leg) (?:\w+ )?(?:gives? out|gave out|gave way|packs? (?:in|up)|locks?|locked)\b/ },
   socks: { instead: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|(?:put\w*|get\w*|pull\w*|tie|tying|do|doing|wear|wearing|on|off|without|my own) (?:\w+ ){0,3}shoes?|shoes?(?= (?:\w+ )?(?:on|off)\b)|^shoes?$|shoelaces?|laces|(?:put\w*|get\w*|pull\w*|into|on|off|own|my) (?:\w+ ){0,3}trousers|trousers (?:\w+ )?(?:on|off)\b|dressed|dress (?:my|him|her)self|toe ?nails?|(?:reach|touch|cut) my (?:feet|toes|nails))\b/ },
@@ -299,6 +300,7 @@ export default class Openly {
       inAStory ||= !answers && !isShort(whole);
       if (!isForThem && !done && THEIR_OWN.test(plain)) continue;
       if (isClear && LEFT_OUT.test(plain) && !AT_A_LOSS.test(whole) && !(isFirst && CANNOT.test(whole))) continue;
+      if (isClear && goesWell(sentence).includes(clause.text)) continue;
       if (KILLING.test(plain)) bad ??= { question: `${joint}-pain`, quote, strong: false };
       const worth = isClear && !atLeast ? nearestAtLeast(said, joint, whole) : null;
       if (worth) atLeast = { quote, closest: this.#idsOf(worth, joint) };
