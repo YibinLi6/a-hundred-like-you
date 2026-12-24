@@ -25,7 +25,7 @@ const JOINING = listOf(`
 /** Words that can be said of anything that is hard to do. */
 const PLAIN = listOf(`
   able unable manage manages managed managing cope copes coping find finds found finding get gets getting got become becomes became becoming
-  seem seems feel feels happen happens experience experiences experienced experiencing suffer suffers suffering encounters try tries tried trying struggle struggles struggled struggling need needs needed take takes doing done
+  seem seems feel feels real big huge constant daily battle challenge challenging happen happens experience experiences experienced experiencing suffer suffers suffering encounters try tries tried trying struggle struggles struggled struggling need needs needed take takes doing done
   stop stopped gave given requires relies says say said reports reported describes described rates rated calls called thinks states explains tells
   longer long hard harder hardly barely scarcely difficult difficulty difficulties trouble effort problem problems issue issues
   easy easily easier ease impossible possible tricky awkward tough
@@ -40,7 +40,7 @@ const PLAIN = listOf(`
   disabled disability disabilities handicap handicapped registered old older elderly
   aged age year years month months week weeks ago last past half two three four five six seven eight nine ten fifteen twenty thirty forty
   level status severity degree score current ability function situation baseline start starts started starting begins point position question request note notes details context background profile answer
-  thing things activity task twice once`);
+  thing activity task twice once`);
 const DISABLED = /^(?:disab|handicap)/;
 export const isJoining = (word) => JOINING.has(word);
 /** "Now", "Great", "Cannot": words that nobody is called. */
@@ -122,7 +122,7 @@ const HARD_ELSE = new RegExp([
   "\\b(?:difficulty|difficulties|trouble|problems?|issues?) with (?!(?:it|this|that|them|those|these|doing|both|the same)\\b)\\w",
 ].join("|"));
 /** The word for it, where a part names the activity, too: "can't carry", "difficulty walking". Unless it goes on with "to put on her socks". */
-const VERB_AFTER = new RegExp(`\\b(?:(?:cant|cannot|can not|couldnt|could not|unable|not able|no longer|hardly|barely|scarcely)(?: (?:be able|${STILL}))*(?: to)?|(?:hard|difficult|impossible)(?: for \\w+)? to|(?:difficulty|trouble)(?: (?:in|with|when))?(?= \\w+ing\\b)) (\\w+)`);
+const VERB_AFTER = new RegExp(`\\b(?:(?:cant|cannot|can not|couldnt|could not|unable|not able|no longer|hardly|barely|scarcely)(?: (?:be able|${STILL}))*(?: to)?|(?:hard|difficult|impossible|easy)(?: for \\w+)? to|(?:difficulty|trouble)(?: (?:in|with|when))?(?= \\w+ing\\b)) (\\w+)`);
 const isIt = (verb, kind) => new RegExp(`^(?:${POINTS_BACK}|${DOING[kind]})$`).test(verb);
 const goesOnWithIt = (text, kind) => new RegExp(`(?<!\\bwait) to (?:\\w+ly )?(?:${DOING[kind]})\\b`).test(text);
 /** Whoever "can hardly" do something is a person, whatever they are called. */

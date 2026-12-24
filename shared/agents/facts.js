@@ -179,9 +179,14 @@ function nowIn(parts, cast, question, words) {
   if (found.length === 0 || cast.hadIt) return null;
   // What they call "now" counts more than the rest, and what names the activity more than what may be about it.
   const calledNow = found.filter(({ part }) => NOW_WORD.test(part.text) || NOW_LABEL.test(part.label)), left = calledNow.some(({ level }) => level !== "?") ? calledNow : found;
-  // "She can get in easily, but gets out with great difficulty", "... but not out": that is neither.
-  const isTurned = left.some(({ part }) => { const next = parts[parts.indexOf(part) + 1]; return next?.goesOn && AGAINST.has(next.joined) && /^not\b/.test(next.text) && !left.some((one) => one.part === next); });
-  if (isTurned) return "?";
+  // "She can get in easily, but not out", "... but only with help", "... but it is hard to get out": that is neither.
+  const isTurned = ({ part, level }) => {
+    const next = parts[parts.indexOf(part) + 1];
+    if (!next?.goesOn || !AGAINST.has(next.joined)) return false;
+    const says = left.find((one) => one.part === next)?.level;
+    return says === undefined ? /^not\b/.test(next.text) || (level > 2 && /^only\b/.test(next.text)) : level > 2 && says === "?";
+  };
+  if (left.some(isTurned)) return "?";
   const best = left.some(({ fits }) => fits) ? left.filter(({ fits, part }) => fits || AGAINST.has(part.joined) || part.joined === "and") : left;
   if (best.some(({ part }) => isNotAlone(part.text, kindOf(question)))) return "0"; // "only with help and great difficulty"
   if (best.some(({ part }) => isAtRest(part.text))) return "?";

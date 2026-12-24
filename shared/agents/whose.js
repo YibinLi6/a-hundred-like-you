@@ -20,9 +20,12 @@ const NAME_FIRST = /^(?!(?:how|what|who|where|when|why|which|is|are|can|does|do|
 /** "for Margaret", but not "in Leeds", "on Friday" or "Parkinson's". After a colon any word may begin with a capital: "Now: Limps". */
 const NAME_INSIDE = /(?<=[\p{Ll}\d,;] )(?<!\b(?:in|at|on|to|from|near|since|until|by|the|every|next|last|this) )(?!(?:I|English|British|German|French|Christmas|Easter|God|Parkinson|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|Knee|Hip|Oxford|Doctor|Dr|Mr|Mrs|Ms|Miss)\b)\p{Lu}\p{Ll}{2,}\b(?!['’]s disease)/gu;
 const VERB = "(?: (?:be|have|like|love|need|want|get|manage|never|still|probably|been)\\b)";
+/** "Many can't do it", "her friends find it easy": several people, and none of them is meant. */
+const SEVERAL_DO = "(?= (?:(?:can|cant|cannot|could|couldnt|are|were|have|do|dont|find|struggle|manage|both|all)\\b))";
 
 /** Everything in a text that stands for a person. */
 const mentionsWith = (names) => new RegExp([
+  `(?<several>(?<!\\bhow )\\b(?:many|some|most|few|everybody|everyone|nobody|(?:(?:my|our|his|her|their) )?(?:friends|neighbours|neighbors|sisters|brothers|parents|children|colleagues|relatives))\\b${SEVERAL_DO})`,
   "(?<group>\\b(?:people|women|men|patients|others|those|somebody|someone|anybody|anyone|person|woman|man|lady|gentleman)\\b)",
   `(?:\\b(?:my|our|his|her|their|your|the|a|an|another|one of (?:my|our|the)) (?:\\w+ ){0,2}?)?\\b(?<word>${[...KIND.keys(), ...names].join("|")})s?(?: in law)?\\b`,
   `(?<i>\\b(?:i|im|ive|id|ill(?=${VERB}))\\b)`,
@@ -58,7 +61,7 @@ const PEOPLE_ASKED = { id: "people" };
 /** Whoever "others can't kneel, either" is about. */
 const NOBODY = { id: "nobody" };
 /** What people do says nothing about whom to count. "People who can't kneel" does. */
-const DO = /^ (?:(?:else|here|there|also|still|really|actually) )*(?:can|cant|cannot|could|couldnt|do|dont|did|didnt|does|doesnt|struggle\w*|manage\w*|find|finds|found|get|gets|got|feel|feels|felt|are|were|will|wont)\b/;
+const DO = /^ (?:(?:else|here|there|also|still|really|actually|(?:of |at )?(?:my|her|his|that|this) age) )*(?:can|cant|cannot|could|couldnt|do|dont|did|didnt|does|doesnt|struggle\w*|manage\w*|find|finds|found|get|gets|got|feel|feels|felt|are|were|will|wont)\b/;
 
 /** "Person can hardly kneel", "A disabled woman finds it very hard." So a model writes about the one who asked it. */
 const THE_PERSON = /^(?:(?:a|an|the|this) )?(?:\w+ ){0,2}(?:person|woman|man|lady|gentleman)$/;
@@ -133,7 +136,8 @@ export class Cast {
    */
   #whoIs({ found, is, list, about, ahead, rest }, part) {
     const main = list.find(({ beside }) => !beside)?.who;
-    const beside = BESIDE.test(ahead);
+    const beside = BESIDE.test(ahead) && ahead !== "for "; // "For my father it is very hard."
+    if (is.several) return [PEOPLE_ASKED, { does: true }];
     if (is.group) return [main ?? PEOPLE_ASKED, { beside: Boolean(main) || beside, does: !main && DO.test(rest) && (part.asks || !THE_PERSON.test(ahead + found)) }];
     if (is.word) {
       if (SAME_ONE.test(ahead) && (main ?? about)) return [main ?? about, { beside: true }];
@@ -185,6 +189,9 @@ export class Cast {
     const list = this.#mentions.get(part);
     const around = list.find((mention) => mention.start <= start && mention.end >= end && mention.end > start);
     if (around) return around.who;
+    // "It is very hard for her husband", "... for most people".
+    const forWhom = list.find((mention) => /^ for (?:\w+ )?$/.test(part.text.slice(end, mention.start)) && mention.start > end);
+    if (forWhom) return forWhom.who === PEOPLE_ASKED && !part.asks ? NOBODY : forWhom.who;
     const near = list.findLast((mention) => !mention.beside && mention.start < start);
     if (near) return near.does ? NOBODY : near.who;
     return this.#before.get(part);

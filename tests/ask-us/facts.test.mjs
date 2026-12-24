@@ -508,6 +508,27 @@ lines("now", "hip-stairs", [["How many can climb the stairs after a new hip? She
 lines("now", "knee-work", ["She can't do heavy housework.", "She can no longer do all her housework.", "She can't do much housework."].map((said) => [`How many can do their housework after a new knee? ${said}`, "?"]));
 lines("now", "hip-transport", [["How many can get in and out of a car after a new hip? She can get into a car easily, but not out.", "?"]]);
 
+// On some days, for some others, once or with help: that isn't how it usually is for this person.
+const NOT_CLEAR = [
+  "On bad days she can't do it.", "She sometimes can't do it.", "She can't do it often.", "She can't do it when it hurts.", "She has great difficulty with it at times.", "She can climb the stairs with great difficulty on bad days.",
+  "It is easy only with help.", "She does it easily, but only with help.", "She can climb the stairs easily with help.", "It is easy going down but hard going up.",
+  "It is no easy task.", "It is anything but easy.", "It can't be easy.", "It was easy once.", "She found it easy.", "She never does it without difficulty.",
+  "It is not very difficult.", "It is not impossible.", "It is becoming impossible.",
+];
+const NOT_ABOUT_HER = [
+  "It is easy to say that.", "He takes it easy.", "He can't be the only one.", "Most things are very difficult.", "Many can't do it.", "Everybody can do it easily.", "Her friends can do it easily.",
+  "It is very hard for others.", "It is easy for most people.",
+];
+lines("now", "hip-stairs", NOT_CLEAR.map((said) => [`${AFTER_THE_QUESTION["hip-stairs"]} ${said}`, "?"]));
+lines("now", "hip-stairs", NOT_ABOUT_HER.map((said) => [`${AFTER_THE_QUESTION["hip-stairs"]} ${said}`, null]));
+lines("now", "hip-stairs", [["It is easy for her.", "4"], ["Now: not possible.", "0"], ["It isn't impossible, just very hard.", "1"], ["It can't be done.", "0"], ["She usually has great difficulty with it.", "1"]].map(([said, wanted]) => [`${AFTER_THE_QUESTION["hip-stairs"]} ${said}`, wanted]));
+lines("now", "hip-walk", [["How many can walk for half an hour after a new hip? She can walk for 20 minutes on good days.", "?"]]);
+test("whoever it is hard for is the one it is about", () => {
+  assert.deepEqual(read("How many can climb the stairs after a new hip? It is very hard for her husband.", "hip-stairs").facts, { now: "1", sex: "man" });
+  assert.deepEqual(read("How many can climb the stairs after a new hip? For her husband it is very hard.", "hip-stairs").facts, { now: "1", sex: "man" });
+  assert.deepEqual(read("New hip. How many can climb the stairs? Person: a woman. It is very hard for her.", "hip-stairs").facts, { now: "1", sex: "woman" });
+});
+
 // In a list the beginning goes for all: "can't climb the stairs or kneel".
 lines("now", "knee-kneel", [
   ["How many can kneel after a new knee? She can't climb the stairs or kneel.", "0"],

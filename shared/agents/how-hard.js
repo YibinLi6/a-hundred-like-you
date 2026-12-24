@@ -23,9 +23,23 @@ const TURNED_ROUND = new RegExp(`${HOW_MANY_TIMES}.*${WELL}|${WELL}.*${HOW_MANY_
 /** "She can't do heavy housework" and "she can't climb many stairs" leave open what she can do. */
 const PARTLY = "(?:quite|really|always|without|easily|properly|normally|well|comfortably|for long|quickly|(?<!\\bat )all|much|many|every|whole|more than|heav(?:y|ier)|steep|big|tight|low|far|full time|hard floors?|(?:wash|dry) (?:my|her|his) (?:feet|hair|back|legs?))";
 const CANT_PARTLY = new RegExp(`\\b(?:cant|cannot|can not|unable to|not able to|(?:hasnt|havent) been able to|couldnt|no longer)\\b.*\\b${PARTLY}\\b`);
-const NOT_EASILY = /\b(?:not|never|hardly|nothing|isnt|wasnt|doesnt|dont|far from)\b(?: \w+){0,3} (?:easily|easy|ease)\b/;
+const NOT_EASILY = /\b(?:not|never|hardly|nothing|isnt|wasnt|doesnt|dont|cant be|cannot be|far from)\b(?: \w+){0,3} (?:easily|easy|ease)\b/;
 /** "Sometimes severe" isn't how it usually is. */
 const AT_TIMES = /\b(?:sometimes|occasionally)\b.*\b(?:pain\w*|hurts?|severe\w*|bad|moderate|mild)\b|\b(?:pain\w*|hurts?|severe\w*|bad|moderate|mild)\b.*\b(?:sometimes|occasionally|at times|(?:some|bad) days)\b/;
+
+/** "On bad days she can't do it" and "she can't do it when it hurts" leave open how it usually is. */
+const SOME_DAYS = new RegExp([
+  "\\b(?:sometimes|occasionally|at times|now and (?:then|again)|from time to time|once in a while|(?:some|bad|good|certain|other) (?:days?|mornings?|evenings?))\\b",
+  "\\b(?:cant|cannot|can not) (?:\\w+ ){0,5}often\\b|\\boften (?:cant|cannot|can not|unable)\\b",
+  "\\b(?:when|if|unless|until|in) (?:(?:it|its|the|my|her|his|knee|hip|pain|joint|she|he|i|im|shes|hes|weather|is|gets|feels|too|very) )*(?:hurts?|bad|cold|wet|tired|sore|swollen|stiff|painful)\\b",
+].join("|"));
+/** "It was easy", "it is no easy task", "easily, with some help", "never without trouble": none of them says that it is easy. */
+const EASY = "(?:easy|easily|with ease|no (?:trouble|difficulty|problems?)|without (?:\\w+ )?(?:trouble|difficulty|problems?|effort))";
+const NOT_SO_EASY = new RegExp([
+  `\\b(?:was|were|had|found|did|went)\\b.*\\b${EASY}\\b`, "\\bno easy\\b",
+  `\\b${EASY}\\b.*\\b(?:with (?:\\w+ ){0,2}(?:help|assistance)|only|if|when|once|unless|until)\\b`, `\\b(?:only|with (?:\\w+ ){0,2}(?:help|assistance))\\b.*\\b${EASY}\\b`,
+  "\\b(?:not|never|rarely|seldom|doesnt|isnt|nothing)\\b.*\\bwithout\\b.*\\b(?:trouble|difficulty|problems?|effort)\\b",
+].join("|"));
 
 /** "No pain when sitting" and "mild at rest" leave open how it is on their feet. */
 const AT_REST = new RegExp([
@@ -38,15 +52,21 @@ export const isAtRest = (text) => AT_REST.test(text);
 const DIFFICULTY = [
   ["?", new RegExp(`${RANGE} (?:difficulty|trouble|effort)\\b`)],
   ["0", /\b(?:cant|cannot|can not|unable to|not able to|couldnt)\b.*\bwithout (?:\w+ )?(?:help|assistance|somebody|someone)\b/],
+  ["?", SOME_DAYS],
   ["?", CANT_PARTLY],
   ["?", NOT_EASILY],
+  ["?", NOT_SO_EASY],
+  ["?", /\b(?:becoming|getting) (?:\w+ )?(?:impossible|hard|difficult)\b/],
+  ["?", denied("impossible", "(?:very|extremely|terribly|particularly|so|too|overly) (?:hard|difficult|tricky|awkward|painful)")],
+  ["0", /\b(?:not|isnt|no longer) possible\b/],
   ["?", /\b(?:without|no|not|isnt|doesnt|dont|hasnt|havent)(?: \w+){0,2} (?:much|great|major|considerable|(?:a )?lot of|too much|real) (?:difficulty|trouble|effort)\b/],
   ["3", /\b(?:hardly|barely|scarcely) any (?:difficulty|trouble|effort|problems?)\b/],
   ["1", /\b(?:nearly|almost|practically|virtually|next to) impossible\b|\b(?:great|extreme|severe|much|major|enormous|considerable) (?:difficulty|trouble|effort)\b|\b(?:a lot|lots) of (?:difficulty|trouble|effort)\b|\b(?:hardly|barely|scarcely)\b|\b(?:very|extremely) (?:hard|difficult)\b/],
   ["3", /\b(?:little|slight|minor|mild|minimal|a bit of|a touch of) (?:difficulty|trouble)\b|\ba (?:little|bit) (?:hard|difficult)\b|\bslightly (?:hard|difficult)\b/],
-  ["4", /\bno (?:difficulty|difficulties|trouble|problems?)\b|\bwithout (?:any )?(?:difficulty|trouble|problems?)\b|(?<!\b(?:more|less|as|so|how) )\beasily\b|\bwith ease\b|(?<!\b(?:more|less|as|so|how|too|that|quite|fairly|relatively|reasonably|pretty) )\beasy\b/],
+  ["4", /\bno (?:difficulty|difficulties|trouble|problems?)\b|\bwithout (?:any )?(?:difficulty|trouble|problems?)\b|(?<!\b(?:more|less|as|so|how) )\beasily\b|\bwith ease\b|(?<!\b(?:more|less|as|so|how|too|that|quite|fairly|relatively|reasonably|pretty|(?:takes?|taking) (?:it|things)) )\beasy\b/],
   ["2", /\b(?:some|moderate) (?:difficulty|trouble)\b/],
-  ["0", /\b(?:cant|cannot|can not|can no longer|unable|not (?:at all )?able|(?:hasnt|havent) been able|couldnt|could not|no longer|impossible|not at all|gave up|given up|had to stop)\b/],
+  // "He can't be the only one" is no trouble.
+  ["0", /\b(?:cant|cannot|can not|can no longer|unable|not (?:at all )?able|(?:hasnt|havent) been able|couldnt|could not|no longer|impossible|not at all|gave up|given up|had to stop)\b(?!(?: to)? be\b(?! (?:done|managed)\b))/],
   ["0", STOPS],
   // How hard is it, then? That is for the person to say.
   ["?", /\b(?:difficulty|difficulties|difficult|trouble|struggl\w*|hard|tricky|awkward|painful)\b/],
@@ -167,6 +187,8 @@ const MINUTES = new RegExp(`\\b${COUNT}(?: (?:to|or) ${COUNT})? minutes?\\b`);
 /** How long somebody can walk before the pain gets bad. */
 function walkingTime(text) {
   if (A_WALK.test(text)) return null;
+  const isSomeDays = SOME_DAYS.exec(text);
+  if (isSomeDays) return { level: "?", at: [isSomeDays.index, isSomeDays.index] };
   const minutes = MINUTES.exec(text), isMore = MORE_THAN.test(text), isLess = LESS_THAN.test(text);
   if (minutes) return { level: forMinutes(numberIn(minutes[2] || minutes[1]), { isMore, isLess }), at: [minutes.index, minutes.index] };
   if (isMore) return firstOf([["4", /\bhalf an hour\b/], ["?", /\bquarter of an hour\b/], ["4", /\ban hour\b/]], text);
