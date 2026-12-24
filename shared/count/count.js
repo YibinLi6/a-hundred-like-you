@@ -19,6 +19,14 @@ import { Edition, reasonOf, Unusable } from "./edition.js";
 /** A region that has not answered after this many milliseconds is left out. */
 const PATIENCE = 8000;
 
+/** Figures move from one year to the next by more than chance alone explains. research/ranges.py found how much. */
+const FROM_YEAR_TO_YEAR = 0.015;
+
+/** A figure from answerFrom, with a range that is meant to hold for the people of another year, too. */
+export const widened = (step) => (step.people > 0
+  ? { ...step, low: Math.max(0, step.low - FROM_YEAR_TO_YEAR), high: Math.min(1, step.high + FROM_YEAR_TO_YEAR) }
+  : step);
+
 export class Count {
   #edition;
   #answers = new Map(); // hash of a region's tables for a question > promise of what the region answered
@@ -99,8 +107,11 @@ export class Count {
     const { layout, counts, regions } = this.#tableOf(questionId);
     const answered = regions.filter(({ ok }) => ok);
     const noise = Math.hypot(...answered.map((region) => region.noise)); // each region has its own, and they add up like this
+    const { everyone, steps, chosen } = answerFrom(layout, counts, about, noise);
     return {
-      ...answerFrom(layout, counts, about, noise),
+      everyone: widened(everyone),
+      steps: steps.map(widened),
+      chosen,
       about,
       regions: { answered: answered.length, asked: regions.length, leftOut: regions.filter(({ ok }) => !ok) },
       desks: answered.reduce((sum, { desks }) => sum + desks, 0),

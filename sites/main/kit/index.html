@@ -18,6 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../ui/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../ui/icon-180.png">
+<script src="js/early.js"></script>
 <link rel="preload" href="../ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../ui/ui.css">
@@ -59,9 +60,12 @@
     </div>
     <div class="foot">
       <p class="t-small">The clinics are made up. The arithmetic is real.</p>
-      <div class="row">
-        <a class="btn" href="#your-file">Now with your own file</a>
-        <button class="words" type="button" data-again>Start again</button>
+      <div class="next">
+        <p class="t-small">Are you from a hospital? <a href="#your-file">Try it with your own file.</a> That takes about ten minutes, we guess.</p>
+        <div class="row">
+          <a class="btn" href="#your-file">Now with your own file</a>
+          <button class="words" type="button" data-again>Start again</button>
+        </div>
       </div>
     </div>
     <canvas aria-hidden="true" data-stage></canvas>

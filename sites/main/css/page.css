@@ -8,6 +8,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .scene { flex: 1; display: flex; flex-direction: column; --ground-here: var(--ground); --ink-here: var(--ink); } /* for a part with the colours turned round */
 .scene h1:focus { outline: none; }
 #turned { margin-bottom: .75rem; } /* in which language the page is now */
+@media (max-width: 40rem) { #turned { padding-block: .5rem .5625rem; } }
 /* Before the visit begins, how it works is of more use than who was asked. */
 #how-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 #how-link:not([hidden]) ~ #asked { display: none; }
@@ -65,7 +66,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
   .groups button { min-height: 0 !important; }
   .groups button[aria-pressed="true"] { background: none !important; color: var(--ink) !important; outline: var(--line) solid var(--ink); }
   h2, h3, h4, h2 + .t-lead { break-after: avoid; }
-  h2 + .t-lead, #levels, .cards article:not(.signs), .signs section, .plate { break-inside: avoid; }
+  h2, h3, h4, h2 + .t-lead, #levels, .cards article:not(.signs), .signs section, .plate { break-inside: avoid; }
 }
 
 /* --- What the guide offers to ask ------------------------------------------------------------------

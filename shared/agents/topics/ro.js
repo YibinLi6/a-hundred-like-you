@@ -48,5 +48,5 @@ export default {
     proteza/protezele … ține/țin/rezistă/durează/rezista | durata de viață | pe viață | toată viața | pentru totdeauna | schimb*/înlocui*/refac* … peste/după … ani | peste/după … ani … schimb*/înlocui*/refac* | câți ani … ține/țin/durează/rezistă | ține/rezistă 5/8/10/12/15/18/20/25/30/40/zece/douăzeci ani/de`,
   sex: "sex/sexul/sexual/sexuală/sexuale/sexuala/intim*/amor | fac/face/facem/făcut dragoste | relații/relatii/raporturi/raport cu soțul/soția/partenerul/partenera | relații/raporturi/raport/contact/viața/viață intime/intimă/conjugală/conjugale | viață/viața de cuplu",
   sport: "sport*/înot*/inot*/piscin*/bazin*/bras/bicicl*/ciclism/pedal*/dans*/golf*/tenis*/badminton/bowling/fotbal*/baschet/volei/schi/schia*/schiez/patin*/alerg*/jogging/maraton*/sar/sări*/săritur*/zumba/aerobic/pilates/yoga/surf/judo/canotaj | sală/sala de sport/fitness/forță",
-  "the operation itself": "cât durează/ține/va operația/intervenția/o/dura | câte ore",
+  "the operation itself": "cât durează/ține/va operația/intervenția/dura | cât durează/ține o operație/intervenție | câte ore",
 };

@@ -2,7 +2,7 @@
 // fit one hospital. So the visitor says which of their columns and answers it means.
 
 import { el, fill, list, number } from "../../../ui/dom.js";
-import { columnsIn, slipsIn } from "../kit.js";
+import { columnsIn, looksTheSame, slipsIn } from "../kit.js";
 import { askInList, askWith, doubtAbout, peopleIn, tell } from "./asking.js";
 import { columnsOf, guessOwn, isNoAnswer, NUMBER, valueOf } from "./columns.js";
 import { doubtsIn } from "./doubts.js";
@@ -18,6 +18,7 @@ export class Theirs {
   #known; // the catalogue's columns, as columnsIn gives them, without those that a file may lack
   #own; // a Map from each of them to the visitor's column, or to null as long as none is chosen
   #meanings; // a Map from each of them to a Map from the visitor's answers to the catalogue's, "" for none
+  #scales; // a Map from each column with a scale of numbers to whether they mean the same here, once somebody has said so
 
   /**
    * :param place: the element to build in
@@ -39,6 +40,7 @@ export class Theirs {
     this.#known = new Map([...columnsIn(catalogue)].filter(([, { isOptional }]) => !isOptional));
     this.#own = guessOwn([...this.#known.keys()], this.#columns.map(({ name }) => name));
     this.#meanings = new Map([...this.#known.keys()].map((name) => [name, new Map()]));
+    this.#scales = new Map();
     this.#parts = new Map([...this.#known.keys()].map((name) => [name, { said: el("p", { class: "said" }), asked: el("div"), shown: [] }]));
     const about = el("p", { class: "said" });
     this.#tellQuestion = () => { about.textContent = `${list(this.question.counted.map((level) => `"${level}"`))} ${this.question.counted.length > 1 ? "count" : "counts"}.`; };
@@ -82,6 +84,7 @@ export class Theirs {
     const pick = ({ target }) => {
       this.#own.set(name, target.value === NOTHING ? null : this.#columns[target.value].name);
       this.#meanings.set(name, new Map());
+      this.#scales.delete(name);
       for (const each of this.#known.keys()) this.#ask(each); // one column can't stand for two, so the others may be concerned
       this.#changed();
     };
@@ -96,11 +99,19 @@ export class Theirs {
     return [...people].map(([text, count]) => ({ text, people: count }));
   }
 
-  /** The answers that the catalogue has never heard of. */
+  /**
+   * Whether the answers are nothing but numbers. A 1 can be the best answer in one file and the worst in the
+   * next, and by the numbers alone nobody could tell.
+   */
+  #isScale(name) {
+    return this.catalogue.questions.some(({ after, before }) => [after, before].includes(name)) && this.#known.get(name).answers.every((answer) => NUMBER.test(answer));
+  }
+
+  /** The answers that the catalogue has never heard of, or all of them if its numbers mean something else here. */
   #strangersIn(name) {
     const { answers, none, hasOthers } = this.#known.get(name);
     if (hasOthers) return [];
-    const strangers = this.#saidIn(name).filter(({ text }) => !answers.includes(text) && !none.includes(text) && !isNoAnswer(text));
+    const strangers = this.#saidIn(name).filter(({ text }) => (!answers.includes(text) || this.#scales.get(name) === false) && !none.includes(text) && !isNoAnswer(text));
     const areNumbers = strangers.every(({ text }) => NUMBER.test(text));
     return strangers.sort((one, other) => (areNumbers ? valueOf(one.text) - valueOf(other.text) : other.people - one.people));
   }
@@ -108,12 +119,12 @@ export class Theirs {
   /** A 9 can be a number of the catalogue, and still mean that nobody answered here. */
   #codesIn(name) {
     const column = this.#columns.find((each) => each.name === this.#own.get(name)), { answers } = this.#known.get(name);
-    return column ? doubtsIn(column).filter(({ text, meant }) => meant === "" && answers.includes(text)) : [];
+    return column && this.#scales.get(name) !== false ? doubtsIn(column).filter(({ text, meant }) => meant === "" && answers.includes(text)) : [];
   }
 
   #openIn(name) {
-    const meant = this.#meanings.get(name);
-    return [...this.#strangersIn(name), ...this.#codesIn(name)].filter(({ text }) => meant.get(text) === OPEN);
+    const meant = this.#meanings.get(name), scale = this.#isScale(name) && !this.#scales.has(name) ? [{ text: null }] : [];
+    return [...scale, ...[...this.#strangersIn(name), ...this.#codesIn(name)].filter(({ text }) => meant.get(text) === OPEN)];
   }
 
   #problemWith(name) {
@@ -138,28 +149,64 @@ export class Theirs {
       return ask(askWith(question, [[yes, ""], [no, doubt.text]], ways(doubt.text)));
     });
     const others = strangers.filter(({ text }) => !slips.has(text)), shown = answers.length <= MOST_TO_ASK ? answers : [];
-    fill(part.asked, codes,
-      [...slips.values()].map((slip) => {
+    const alike = [...slips.values()].filter(({ text, meant: known }) => looksTheSame(text, known)), isLong = alike.length > 1;
+    fill(part.asked, this.#isScale(name) && ask(this.#askAboutScale(name)), codes, isLong && ask(this.#askAboutAll(name, alike)),
+      [...slips.values()].filter((slip) => !isLong || !alike.includes(slip)).map((slip) => {
         const { question, yes } = doubtAbout(slip);
         return ask(askWith(question, [[yes, slip.meant], ["No, leave these people out", ""]], ways(slip.text)));
       }),
-      others.length > 0 && el("p", { class: "said" }, `The catalogue does not know ${others.length === 1 ? "this answer. What does it mean" : "these answers. What do they mean"}?`),
+      others.length > 0 && el("p", { class: "said" }, this.#scales.get(name) === false ? "What do your numbers mean in the catalogue?" : `The catalogue does not know ${others.length === 1 ? "this answer. What does it mean" : "these answers. What do they mean"}?`),
       others.length > 0 && el("ul", { class: "meanings" }, others.map((value) => ask(askInList(value, [["Choose", OPEN], ...shown.map((answer) => [answer, answer]), ["No answer", ""]], ways(value.text))))));
     part.shown.forEach((show) => show());
   }
 
+  #askAboutScale(name) {
+    const { counted, levels } = this.catalogue.questions.find(({ after, before }) => [after, before].includes(name));
+    return askWith(`The catalogue has the numbers from ${levels[0]} to ${levels.at(-1)} here, and ${list(counted)} ${counted.length > 1 ? "count" : "counts"}. Does each number mean the same in your file?`,
+      [["Yes, the same", true], ["No, they mean something else", false]],
+      { given: () => this.#scales.get(name), give: (isSame) => {
+        for (const other of this.#alikeTo(name)) {
+          if (other !== name && this.#scales.has(other)) continue;
+          this.#scales.set(other, isSame);
+          this.#meanings.set(other, new Map());
+          this.#ask(other);
+        }
+        this.#parts.get(name).asked.querySelector(`[aria-pressed="true"]`).focus();
+        this.#changed();
+      } });
+  }
+
+  /** Many files begin every answer with a capital letter. Nobody wants to say five times that it is the same. */
+  #askAboutAll(name, alike) {
+    const [{ text, meant }] = alike, says = (value) => this.#meanings.get(name).get(value);
+    return askWith(`${number(alike.length)} answers differ from the catalogue's only in capital letters, accents or spaces, such as "${text}" and "${meant}". Are they the same?`,
+      [["Yes, all the same", true], ["No, leave these people out", false]],
+      { given: () => (alike.every((slip) => says(slip.text) === slip.meant) ? true : alike.every((slip) => says(slip.text) === "") ? false : OPEN),
+        give: (isSame) => this.#meanEach(name, alike.map((slip) => [slip.text, isSame ? slip.meant : ""])) });
+  }
+
+  /** Before and after have the same answers, and a word means the same in both. So nobody is asked twice. */
+  #alikeTo(name) {
+    const { answers } = this.#known.get(name);
+    return [...this.#known.keys()].filter((other) => this.#own.get(other) && String(this.#known.get(other).answers) === String(answers));
+  }
+
   #mean(name, text, answer) {
-    const say = (column) => {
-      const meant = this.#meanings.get(column);
-      if (answer === OPEN) meant.delete(text);
-      else meant.set(text, answer);
-      this.#parts.get(column).shown.forEach((show) => show());
-      this.#explain(column);
-    };
-    say(name);
-    // Before and after have the same answers, and a word means the same in both. So nobody is asked twice.
-    const isAlike = (other) => String(this.#known.get(other).answers) === String(this.#known.get(name).answers);
-    for (const other of this.#known.keys()) if (isAlike(other) && this.#openIn(other).some((value) => value.text === text)) say(other);
+    this.#meanEach(name, [[text, answer]]);
+  }
+
+  #meanEach(name, meanings) {
+    for (const [text, answer] of meanings) {
+      const columns = this.#alikeTo(name).filter((other) => other === name || this.#openIn(other).some((value) => value.text === text));
+      for (const meant of columns.map((column) => this.#meanings.get(column))) {
+        if (answer === OPEN) meant.delete(text);
+        else meant.set(text, answer);
+      }
+    }
+    for (const other of this.#alikeTo(name)) {
+      this.#parts.get(other).shown.forEach((show) => show());
+      this.#explain(other);
+    }
     this.#changed();
   }
 
