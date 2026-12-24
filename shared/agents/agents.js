@@ -23,7 +23,7 @@ import { Emitter } from "./emitter.js";
 import { plainFailure, PlainFailure } from "./errors.js";
 import { callsForHelp } from "./help.js";
 import { isEnglish, languageOf, languagesOf } from "./language.js";
-import { learnAdvice, notHarmless } from "./no-advice.js";
+import { isAdvice, learnAdvice, notHarmless } from "./no-advice.js";
 import { offerActions } from "./page-actions.js";
 import { fitArguments, repairReply } from "./repair.js";
 import { withLinks } from "./with-links.js";
@@ -62,11 +62,23 @@ let guard = null;
 let why = null; // the reasons it gives, by their kind
 let hasTheSameNumbers = null;
 let leavesAlone = null;
+let readers = [];
 async function fetchChecks(text) {
   const codes = languagesOf(text);
   const [checks, { CLAIMS }] = await Promise.all([import("../guard/guard.js"), import("../guard/claims.js"), learnAdvice(codes)]);
   await CLAIMS.learn(codes);
-  ({ guard, hasTheSameNumbers, leavesAlone, WHY: why } = checks);
+  ({ guard, hasTheSameNumbers, leavesAlone, READERS: readers, WHY: why } = checks);
+}
+
+// Each check makes its patterns when it first reads something, and altogether that takes a slow phone seconds. So
+// they read the visitor's words while the AI thinks, one after the other, and the page still follows a finger.
+// The second time a browser makes the patterns fast. Some checks pass over a question.
+async function getReady(words) {
+  const told = words.slice(0, 300).replace(/[?？]/g, ".");
+  for (const read of [...readers, isAdvice, ...readers, isAdvice]) {
+    await new Promise((resolve) => { setTimeout(resolve, 30); });
+    read(told);
+  }
 }
 
 const emptyCost = () => ({ calls: 0, sent: 0, received: 0, tokensIn: 0, tokensOut: 0, measured: true, money: null });
@@ -319,7 +331,9 @@ export class Agents extends Emitter {
       if (!turn.words) return this.#tellAll(urgent.say, turn);
       await fetched;
       turn.abort.signal.throwIfAborted();
-      return this.#answer(turn);
+      const answer = this.#answer(turn);
+      getReady(turn.words);
+      return answer;
     });
   }
 
