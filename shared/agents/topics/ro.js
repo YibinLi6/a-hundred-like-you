@@ -1,8 +1,9 @@
 // What Romanian speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "pe cine/cui … sun/sunăm/anunț/chem | când … sun/chem/doctor/urgență/urgențe | urgență/urgențe/febră/frisoane | semn/semne/simptome … alarmă/pericol | mers/merge/ceva prost/rău/greșit | ieșit/iasă din loc",
-  "living alone": "trăiesc/trăiește/locuiesc/locuiește/stau/stă/sunt/voi fi singur/singură | nimeni … casă/ajute/ajuta/mine | văduv/văduvă",
-  "help at home": "ajutor acasă | cine … ajută/ajuta/ajute … acasă/casă | cine … grijă de mine | nevoie de cineva … mine/acasă/noaptea",
+  "living alone": "trăiesc/trăiește/locuiesc/locuiește/stau/stă/sunt/fi/rămân/rămâne singur/singură | descurc/descurca … singur/singură | singur/singură acasă | am grijă de mine | nimeni … casă/acasă/ajute/ajuta/mine | am/are pe nimeni | nevoie de o îngrijitoare | văduv/văduvă",
+  "help at home": `ajutor/îngrijire/îngrijiri acasă | îngrijire/îngrijiri la domiciliu | cine … ajută/ajuta/ajute … acasă/casă | cine … grijă de mine | cine mă îngrijește | nevoie de cineva … mine/acasă/noaptea | cineva … cu mine | cineva … vină/vine/veni … acasă/casă/mine | asistentă/îngrijitoare … acasă/vine/veni/vină
+    cine … gătește/găti/curățenie | soțul/soția/fiica/fiul/familia nu … ajuta/ajute | nevoie de o îngrijitoare`,
   "getting ready": "pregăti/pregătesc/pregătit/pregătiri/pregătească | ce … trebuie/cumpăr/nevoie … casă/acasă",
   "looking after": "îngrijesc/îngriji … mama/tata/soția/soțul/părinții/cineva | îngrijitor/îngrijitoare | grijă de mama/tata/soția/soțul/ea/el/cineva | ajut/ajuta/ajutor pe/soția/soțul/mama/tata/soției/soțului/mamei/tatălui",
   "how long in hospital": "cât/câte/câți … spital/internat/internată/internare/nopți | zile în/de spital | externare/externat/externată/externează | când … ajung/merg/întorc/mă acasă",

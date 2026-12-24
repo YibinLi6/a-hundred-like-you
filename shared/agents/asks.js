@@ -5,10 +5,9 @@
 //                           it help", and its topics, such as exercises
 //   science                 words for research itself. Who asks for a study always gets that desk
 //   without                 what comes of it without the operation, which that desk has a card on
-//   without                 what comes of it without the operation, which that desk has a card on
-//   without                 what comes of it without the operation, which that desk has a card on
 //   may, howTo, onRecovery  for the desk that knows the weeks before and after: whether and when one
 //                           may do something, how to go about it, and its topics, such as stitches
+//   alone, helpAtHome       whether they can manage on their own, and who helps them. That desk has a card on it
 //   hospital, went, worse   for the hospital's own desk
 //   sheet                   questions for the appointment
 //   meaning, compare        what a figure means, and whether it is a lot
@@ -17,6 +16,7 @@
 //   wrong, safe             what can go wrong, and whether it is safe for somebody like them
 //   doctor                  what only a doctor can tell who knows them: whether they can have it with their
 //                           illness, and what to do about their other medicines
+//   food                    what they may eat or drink. Next to a topic of our cards it doesn't count
 //   lasts                   how long a new joint lasts, which nobody counted
 //   elsewhere               an operation on another part of the body
 //   coward, afraid          somebody needs a kind word first

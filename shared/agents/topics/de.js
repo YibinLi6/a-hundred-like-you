@@ -1,8 +1,10 @@
 // What German speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "wen … anrufen/anrufe/rufen/rufe | wann … arzt/ärztin/notarzt/anrufen/notaufnahme | notaufnahme/fieber/schüttelfrost/warnzeichen/alarmzeichen | schief gegangen/gelaufen | ausgekugelt/ausgerenkt",
-  "living alone": "lebe/lebt/wohne/wohnt/bin/ist … allein/alleine | allein/alleine leben/wohnen/zuhause | niemand/niemanden … hause/hilft/helfen/da | witwe/witwer",
-  "help at home": "hilfe zu/im/bei hause/haushalt | wer … hilft/helfen … hause/zuhause/daheim | wer … kümmert … mich | brauche … jemanden … mir/hause/zuhause/nachts",
+  "living alone": `lebe/lebt/wohne/wohnt/bin/ist/bleibe/bleiben … allein/alleine | allein/alleine leben/wohnen/sein/bleiben/zuhause/daheim/zurecht/zurechtkommen/klar/klarkommen/schaffen | zurecht/klar/schaffe/schafft … allein/alleine | mich/sich selbst/selber/allein/alleine versorgen
+    niemand/niemanden … hause/hilft/helfen/da/mich | habe/hat niemanden | brauche/brauch … pflegekraft/pflegedienst | witwe/witwer`,
+  "help at home": `hilfe zu/im/bei hause/haushalt | hilfe zuhause/daheim | wer … hilft/helfen … hause/zuhause/daheim | wer … kümmert/versorgt/pflegt/betreut … mich | brauche … jemanden … mir/hause/zuhause/nachts | jemand/jemanden … mir sein/bleiben | kommt/kommen … jemand/pflegedienst/krankenschwester | pflegedienst/pflegekraft/haushaltshilfe
+    wer … kocht/putzt/kauft … mich/mir | mann/frau/tochter/sohn/familie kann … nicht helfen`,
   "getting ready": "vorbereiten/vorbereite/vorbereitung/vorbereitungen/bereitlegen | was … brauche/kaufen/besorgen … hause/zuhause/wohnung",
   "looking after": "pflegen/pflege … mutter/vater/mann/frau/eltern/schwester/bruder | angehörige/angehörigen/betreuen | kümmere/kümmern … um | meiner/meinem/meine/mein mutter/vater/mann/frau … helfen/helfe/hause",
   "how long in hospital": "wie lange/viele … krankenhaus/klinik/bleiben/tage/nächte | tage im krankenhaus | entlassung/entlassen/klinikaufenthalt | wann … nach hause/heim",

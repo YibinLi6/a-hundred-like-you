@@ -32,8 +32,6 @@ export default {
   onRecovery: `puntos/grapas/herida/cicatriz/vendaje/venda/medias/coágulo*/trombo*/anticoagulante*/inyecci*/pastilla*/analgésico*/morfina/codeína/estreñi*/laxante*/hinchaz*/hinchad*/hincha/moratón/moratones/moretones/hielo/almohada/muletas/andador/bastón/barandilla/alfombra*/aspiradora/baja/jefe/alta
     vivo/vive/estoy/estaré/está/estará solo/sola | primeros/primeras días/noches/semanas/meses | primer/primera día/noche/semana/mes | en casa | volver/vuelva/vuelvo/vuelve a casa | prepar* | ducha o baño | seguro del/de coche`,
 
-  // What only a doctor can tell who knows them: whether they can have it with their illness, and what to do about their medicines.
-
   went: "cómo le/les fue/ha/salió/resultó | cómo fue/ha/salió/resultó | qué tal | qué resultados | y con/para/de",
   worse: "peor/peores/mejor/mejores | es bueno/malo/buena/mala",
   compare: "es/son esto/eso/muy/mucho/muchos/poco/pocos/normal/habitual | esto/eso es mucho/poco/normal/habitual | por encima/debajo de la media",
@@ -45,6 +43,8 @@ export default {
   doctor: `puedo/puede/podría/pueden operarme/operarse/operarla/operarlo/operar | segura/peligrosa/seguro/peligroso … operación/operarme/operarse/operar … @ill | @ill … puedo/puede/pueden/operan/operarme/operación
     dejar/dejo/suspender/suspendo/parar … pastilla/pastillas/medicación/medicinas/medicamentos/aspirina/sintrom/anticoagulante/anticoagulantes
     tomar/tomo … @ill/aspirina/sintrom/antibiótico/antibióticos/hierbas`,
+  food: `qué/cuál/cuáles/cuándo/cómo/puedo/puede/puedes/podría/podré/debo/debe/deba/debería/tengo/tiene/hay/es/son/algo/nada … comer/coma/comido/comida/comidas/beber/beba/tomar/alimento/alimentos/café/vino/cerveza/alcohol/pomelo/desayunar | comer/beber … puedo/debo
+    dieta/dietas/ayunas/ayunar/ayuno/vitamina/vitaminas/suplemento/suplementos/alcohol/alimentación`,
   behind: `solo/solamente/apenas @n | nada más que @n | @n … no pudo/pudieron/pueden/puede/podían | eso/esto es todo | los/las/el/a otros/otras/demás/resto | otros/otras/restantes @n | la mayoría no/ni | bueno o malo | malo o bueno | bien o mal | mucho o poco
     es/son/parece/parecen/me … poco/pocos/pocas/poquísimo/poquísimos | muy/tan/demasiado/qué poco/pocos/pocas/mal/malo | no es/son mucho/muchos/muchas | esperaba/pensaba/creía/creí … más/mejor/otra | decepci*/desanim*/desalenta*/triste/deprim*/esperanza*
     antes de la/operarse operación/cirugía | que antes | por qué tan`,

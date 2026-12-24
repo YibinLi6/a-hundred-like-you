@@ -1,8 +1,9 @@
 // What Polish speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "do kogo … dzwonić/zadzwonić | kiedy … dzwonić/lekarza/pogotowie/sor | pogotowie/sor/gorączk*/dreszcze | objaw*/sygnał* ostrzegawcz*/alarmow* | poszło/idzie nie tak | wypad*/zwichn*",
-  "living alone": "mieszkam/mieszka/żyję/żyje/jestem/będę … sama/sam/samotnie | nikt … domu/pomoże/pomóc/mnie | wdow*",
-  "help at home": "pomoc/pomocy w domu | kto … pomoże/pomaga/pomóc … domu | kto … zajmie/zaopiekuje/zajmuje … mną | potrzebuję/potrzebny/potrzebna kogoś/ktoś … mną/domu/noc",
+  "living alone": "mieszkam/mieszka/żyję/żyje/jestem/będę/być/zostać/zostanę … sama/sam/samotnie | poradzę/poradzi/poradzić/radę/radzę … sama/sam | sama/sam … poradzę/poradzić/radę/radzić/domu | zadbać/zająć … siebie/sobą | nikt/nikogo … domu/pomoże/pomóc/mnie/mną | mam nikogo | potrzeb* opiekun* | wdow*",
+  "help at home": `pomoc/pomocy/opieka/opieki w domu | kto … pomoże/pomaga/pomóc … domu | kto … zajmie/zaopiekuje/zajmuje … mną | potrzebuję/potrzebny/potrzebna kogoś/ktoś … mną/domu/noc | ktoś … mną/przy … być/mnie/był | ktoś … przyjść/przyjdzie/przychodzi … domu | pielęgniarka/opiekunka … domu/przyjdzie/przychodzi/przyjść
+    kto … ugotuje/gotować/posprząta … mi/mnie | mąż/żona/córka/syn/rodzina nie … pomóc | potrzeb* opiekun*`,
   "getting ready": "przygotować/przygotowa*/przygotuj*/przygotowan* | co … kupić/potrzebuję/potrzebne … domu/domu",
   "looking after": "opiekować/opiekuję/opiekun*/opieka/opieki | pomagać/pomóc/pomagam żonie/mężowi/mamie/tacie/ojcu/matce | zająć/zajmę/zajmuję się mamą/tatą/mężem/żoną/matką/ojcem/nią/nim",
   "how long in hospital": "ile/jak … szpitalu/szpitala | dni w szpitalu | wypis*/wypuszcz* | kiedy … do domu",

@@ -1,8 +1,9 @@
 // What Italian speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "chi … chiamare/chiamo/avvisare | quando … chiamare/preoccuparmi/pronto | pronto soccorso | febbre/brividi | segni/segnali/sintomi … allarme/pericolo | andato/andata storto/male | uscita/uscito … posto",
-  "living alone": "vivo/vive/abito/abita/sono/sarò/vivere sola/solo | da sola/solo | nessuno … casa/aiuti/aiutarmi/me | vedova/vedovo",
-  "help at home": "aiuto/aiuti a/in casa | chi … aiuta/aiuterà/aiutarmi … casa | chi … occuperà/occupa/assiste/assisterà … me/mi | bisogno di qualcuno … me/casa/notte",
+  "living alone": "vivo/vive/abito/abita/sono/sarò/sto/stare/restare/rimanere/vivere sola/solo | da sola/solo | cavarmela/cavarsela/arrangiarmi/arrangiarsi | badare a me/sé | nessuno … casa/aiuti/aiutarmi/me | bisogno di una badante | vedova/vedovo",
+  "help at home": `aiuto/aiuti/assistenza a/in casa/domicilio | assistenza/aiuto domiciliare | chi … aiuta/aiuterà/aiutarmi … casa | chi … occuperà/occupa/assiste/assisterà/bada/baderà … me/mi | bisogno di qualcuno … me/casa/notte | qualcuno … con me | qualcuno … venga/viene/venire … casa | infermiera/infermiere/badante … casa/venire/viene
+    chi … cucina/cucinerà/pulisce/pulirà … me | chi mi cucina/cucinerà | marito/moglie/figlia/figlio/famiglia non … aiutarmi | bisogno di una badante`,
   "getting ready": "preparare/preparo/prepararmi/preparativi/predisporre | avere … pronto/pronta | cosa … serve/comprare … casa",
   "looking after": "assistere/assisto/accudire/aiutarla/aiutarlo/caregiver | occuparmi/occupo di | mia/mio moglie/marito/madre/padre/mamma/papà … casa",
   "how long in hospital": "quanto/quanti/quante … ospedale/ricoverato/ricoverata/ricovero/notti | giorni in ospedale | dimissione/dimissioni/dimesso/dimessa | quando … torno/tornare/tornerò a casa",

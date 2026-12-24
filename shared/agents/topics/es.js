@@ -1,8 +1,11 @@
 // What Spanish speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "a quién … llamar/llamo/aviso | cuándo … llamar/avisar/urgencias | urgencias/fiebre/escalofríos | señal/señales/síntomas de alarma/peligro/alerta | ha/han/algo … mal | se … salido",
-  "living alone": "vivo/vive/viviendo/estoy/estaré/estar sola/solo | arregl*/apañ* … sola/solo | nadie … casa/ayude/conmigo/ayudarme | viuda/viudo",
-  "help at home": "quién … ayuda/ayudar/ayudará/ayudarme/cuida/cuidar/cuidará/cuidarme … casa | ayuda en casa | quién … cuida/cuidará/cuidarme | a/que alguien … casa/conmigo/noche/ayude/acompañe",
+  "living alone": `vivo/vive/viviendo/vivir/estoy/está/estaré/estar/quedarme/quedarse sola/solo | arregl*/apañ*/manej*/cuidarme/cuidarse/defend* … sola/solo | sola/solo en casa | valer*/valgo por mí/sí | cuidar/cuidarme de/a mí misma/mismo
+    nadie … casa/ayude/conmigo/ayudarme/cuide | tengo/tiene a nadie | necesit*/buscar/contratar una/un cuidadora/cuidador | viuda/viudo`,
+  "help at home": `quién … ayuda/ayudar/ayudará/ayudarme/cuida/cuidar/cuidará/cuidarme … casa | ayuda/asistencia/cuidados en casa | ayuda/asistencia/cuidados a domicilio | quién … cuida/cuidará/cuidarme | a/que alguien … casa/conmigo/noche/ayude/acompañe | haber/esté/quede alguien
+    alguien … venga/viene/venir/conmigo | quién … cocinar/cocina/cocinará/limpiar/limpia/limpiará/compra | enfermera/enfermero/cuidadora/cuidador … casa/domicilio | venir/viene/venga … enfermera/enfermero/cuidadora/cuidador | necesit*/buscar/contratar una/un cuidadora/cuidador
+    marido/mujer/pareja/hija/hijo/familia no … ayud*/cuid*`,
   "getting ready": "preparar/preparo/prepararme/preparado/preparada/preparativos | tener listo/lista | qué … necesito/comprar … casa",
   "looking after": "cuidar/cuido/cuidaré a | cuidar/cuido/cuidaré de ella/él/mi/mamá/papá | cuidarla/cuidarlo/cuidador/cuidadora/ayudarla/ayudarlo | mi mujer/marido/madre/padre/esposa/esposo … vuelve/casa",
   "how long in hospital": "cuánto/cuántos/cuántas … hospital/ingresado/ingresada/noches | días en el hospital | el alta | levanto/levantarme/levantan/salir/salgo de la cama | cuándo … vuelvo/volver/volveré/irme/voy/vuelve a casa",

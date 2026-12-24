@@ -1,8 +1,10 @@
 // What French speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "qui … appeler/appelle/prévenir | quand … appeler/consulter/inquiéter/urgences | urgences/fièvre/frissons | signe/signes … alerte/danger/alarme | mal tourné/passé | se déboîte/déboîter",
-  "living alone": "vis/vit/habite/suis/serai/vivre/vivant seul/seule | toute seule | personne … maison/aider/moi | veuve/veuf",
-  "help at home": "aide à/a la maison/domicile | qui … aider/aide/aidera … maison/domicile | qui … occuper/occupe/occupera de moi | besoin de quelqu'un … moi/maison/nuit",
+  "living alone": `vis/vit/habite/suis/serai/être/rester/reste/vivre/vivant seul/seule | débrouill* … seul/seule | seul/seule à la maison | seul/seule chez moi/elle/lui | toute/tout seule/seul | occuper de moi même | m'occuper de moi
+    personne … maison/aider/moi | besoin d'une/d'un auxiliaire/aide-soignante/infirmière | veuve/veuf`,
+  "help at home": `aide/soins à/a la maison/domicile | qui … aider/aide/aidera … maison/domicile | qui … occuper/occupe/occupera de moi | besoin de quelqu'un … moi/maison/nuit | quelqu'un … avec/chez moi | quelqu'un … venir/vient/vienne … maison/domicile/moi | infirmière/infirmier/auxiliaire/aide-soignante … maison/domicile/venir/vient/passer
+    qui … cuisine/cuisiner/cuisinera/ménage/courses … moi | mari/femme/fille/fils/famille … peut/peuvent pas … aider/m'aider`,
   "getting ready": "préparer/prépare/préparé/préparatifs | avoir … prêt/prête | aménager/acheter … maison",
   "looking after": "m'occuper/occupe de ma/mon/mes/lui/elle | aider/aide/soigner/soigne ma/mon/mes femme/mari/mère/père/parents/soeur/frère | aidant/aidante/aidants | ma/mon femme/mari/mère/père … rentre/maison",
   "how long in hospital": "combien … hôpital/hospitalisé/hospitalisée/nuits/reste/rester | jours … hôpital | sortir/sortie/sors … hôpital | rentrer/rentre à/chez la/moi maison | rentrer/rentre chez moi",
