@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { alone, inRoot } from "../../tools/files.mjs";
+import { alone, inRoot, writeWhole } from "../../tools/files.mjs";
 
 let home;
 before(() => { home = mkdtempSync(path.join(tmpdir(), "files-test-")); });
@@ -66,13 +66,13 @@ test("a lock that was made this moment is still empty, and is left alone", async
   assert.equal(isMine, true);
 });
 
-/** Lets the next tries to make a lock fail with this error. */
-function refuse(t, code, times) {
-  const { writeFile } = files;
+/** Lets the next tries to write or to rename a file fail with this error. */
+function refuse(t, code, times, what = "writeFile") {
+  const { [what]: real } = files;
   t.after(syncBuiltinESMExports);
-  t.mock.method(files, "writeFile", async (...how) => {
+  t.mock.method(files, what, async (...how) => {
     if (times-- > 0) throw Object.assign(new Error(code), { code });
-    return writeFile(...how);
+    return real(...how);
   });
   syncBuiltinESMExports();
 }
@@ -111,4 +111,18 @@ test("a tool notices that it was started, also through a link, and only then", (
   assert.equal(says(path.join("link", "tool.mjs")), "started");
   assert.equal(says(path.join("real", "user.mjs")), "only used");
   assert.equal(says("--input-type=module", "-e", `await import(${JSON.stringify(pathToFileURL(path.join(folder, "tool.mjs")))})`, "a word"), "only used");
+});
+
+test("a file that Windows has in use at this moment is put in place a little later", async (t) => {
+  const file = path.join(home, "in-use.json");
+  refuse(t, "UNKNOWN", 2, "rename");
+  await writeWhole(file, "new");
+  assert.equal(readFileSync(file, "utf8"), "new");
+});
+
+test("a file that can't be put in place for another reason, or never, says so", async (t) => {
+  refuse(t, "ENOSPC", 1, "rename");
+  await assert.rejects(writeWhole(path.join(home, "full.json"), "new"), { code: "ENOSPC" });
+  refuse(t, "EPERM", Infinity, "rename");
+  await assert.rejects(writeWhole(path.join(home, "never.json"), "new"), { code: "EPERM" });
 });
