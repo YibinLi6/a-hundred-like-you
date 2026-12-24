@@ -36,8 +36,8 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
                     them missing, or everybody's the same
   --statement       one or two sentences on who runs this desk and where the answers come from
   --own-figures     also give this desk's own share for each question, for everybody to read. README.md
-                    says what can be worked out from it. Leave it out if the answers are not public.
-                    A figure is held back if only ${FEW} people or fewer are on one side of it.
+                    says what can be worked out from it. If the answers are not public, all desks have
+                    to agree. A figure is held back if only ${FEW} people or fewer are on one side of it.
   --records-are-public
                     with --own-figures, hold nothing back. Only for answers that anybody can already
                     read one by one, such as the records that NHS England publishes.`;
@@ -66,10 +66,10 @@ export async function run(args) {
   if (!values["accept-unknown"]) refuseUnknown(sheets);
   if (!values["accept-odd"]) refuseOdd(sheets);
   const counts = countAll(catalogue, sheets, secret.code);
-  const own = (arePublic) => ownFigures(catalogue, (id) => counts.get(id), secret.code, { arePublic });
-  const { figures: shares } = own(true); // for this desk alone
-  const { figures, heldBack } = values["own-figures"] ? own(values["records-are-public"]) : { figures: null, heldBack: {} };
-  console.log(aboutCounts({ secret, roster, catalogue, counts, shares, figures, sheets }));
+  const figuresFor = (options) => ownFigures(catalogue, (id) => counts.get(id), secret.code, options);
+  const { figures: shares } = figuresFor({ arePublic: true }); // the desk itself sees all of them
+  const { figures, heldBack } = values["own-figures"] ? figuresFor({ arePublic: values["records-are-public"] }) : { figures: null, heldBack: {} };
+  console.log(aboutCounts({ secret, roster, catalogue, counts, shares, figures, heldBack, sheets }));
   await checkList(roster, values.list);
 
   // Up to here nothing was written. The first thing is a note of what is about to be published.
@@ -85,8 +85,8 @@ export async function run(args) {
   }
   await removeStrayTables(path.join(folder, "tables"), catalogue);
 
-  const ownFile = jsonBytes({ format: FORMAT, code: secret.code, epoch: roster.epoch, figures, ...(Object.keys(heldBack).length > 0 && { heldBack }) });
-  await writeWhole(path.join(folder, "own.json"), ownFile);
+  const own = jsonBytes({ format: FORMAT, code: secret.code, epoch: roster.epoch, figures, ...(Object.keys(heldBack).length > 0 && { heldBack }) });
+  await writeWhole(path.join(folder, "own.json"), own);
 
   await sign(path.join(folder, "desk.json"), secret, {
     format: FORMAT,
@@ -100,7 +100,7 @@ export async function run(args) {
     noise: roster.noise,
     agree: secret.agree.public,
     sign: secret.sign.public,
-    own: await sha256(ownFile),
+    own: await sha256(own),
     tables: hashes,
   });
 
@@ -226,15 +226,15 @@ async function removeStrayTables(folder, catalogue) {
 }
 
 /** What was read and counted. The desk sees it before anything is written, so it can still turn back. */
-function aboutCounts({ secret, roster, catalogue, counts, shares, figures, sheets }) {
-  const heldBack = aboutHeldBack(shares, figures);
+function aboutCounts({ secret, roster, catalogue, counts, shares, figures, heldBack, sheets }) {
+  const { note, sentence } = aboutHeldBack(shares, figures, heldBack);
   const width = Math.max(...catalogue.questions.map(({ id }) => id.length));
   const line = (id, ...numbers) => `  ${id.padEnd(width)}${numbers.map((number) => String(number ?? "").padStart(8)).join("")}`;
   const lines = catalogue.questions.map((question) => {
     const people = counts.get(question.id).reduce((sum, count) => sum + count, 0), { before, of100 } = shares[question.id] ?? {};
     if (leavesOut(question, secret.code)) return `${line(question.id, 0)}  left out, as the catalogue says`;
     if (people === 0) return `${line(question.id, 0)}  nobody. If you expected people here, check the column and its values.`;
-    return line(question.id, people, before, of100) + heldBack.note(question.id);
+    return line(question.id, people, before, of100) + note(question.id);
   });
   // Nobody can check this for the whole region without knowing everyone's counts, so each desk is told.
   const share = Math.floor(MOST_IN_TOTAL / roster.desks.length);
@@ -252,20 +252,19 @@ How many people answered each question, and how many of 100 gave an answer that 
 after treatment. ${figures ? "With --own-figures, everybody can read them, unless held back." : "Only you see these numbers."} Do they look right?
 
 ${line("", "people", "before", "after")}
-${lines.join("\n")}${heldBack.sentence}${tooLarge}
+${lines.join("\n")}${sentence}${tooLarge}
 `;
 }
 
 /**
  * What nobody else can read although the desk gives figures of its own: a note for a question's line, and
- * a sentence below them.
+ * a sentence below all lines. Both are empty if that is nothing.
  *
- * :param shares: all of the desk's own figures
- * :param figures: those that go into own.json, or null if the desk gives none
+ * :param shares: all of the desk's own figures. The other two are what goes into own.json
  */
-function aboutHeldBack(shares, figures) {
-  const ids = figures ? Object.keys(shares) : [], all = `of ${ids.length} figures`;
-  const whole = ids.filter((id) => !figures[id]), before = ids.filter((id) => figures[id] && figures[id].before !== shares[id].before);
+function aboutHeldBack(shares, figures, heldBack) {
+  const whole = Object.keys(heldBack), before = Object.keys(figures ?? {}).filter((id) => figures[id].before !== shares[id].before);
+  const all = `of ${Object.keys(shares).length} figures`;
   const what = [
     whole.length > 0 && `${whole.length} ${all}`,
     before.length > 0 && `the share before treatment of ${before.length} ${whole.length > 0 ? "more" : all}`,

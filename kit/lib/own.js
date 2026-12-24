@@ -29,23 +29,33 @@ export function ownFigures(catalogue, countsOf, code, { arePublic = false } = {}
   const isOpen = ({ can, people }) => arePublic || Math.min(can, people - can) > FEW;
   for (const question of catalogue.questions) {
     if (leavesOut(question, code)) continue;
-    const layout = layoutOf(catalogue, question), counts = countsOf(question.id), levels = levelsOf(layout, counts);
-    const after = { can: total(layout.counted.map((level) => levels[level])), people: total(levels) };
-    if (after.people < FEWEST_PEOPLE) continue;
-    const people = Math.round(after.people / ROUNDED_TO) * ROUNDED_TO, before = peopleBefore(catalogue, question, layout, counts);
-    if (isOpen(after)) figures[question.id] = { people, of100: shareOf(after), ...(before && isOpen(before) && { before: shareOf(before) }) };
-    else heldBack[question.id] = { people, few: after.can <= FEW ? "counted" : "others" };
+    const layout = layoutOf(catalogue, question);
+    const counts = countsOf(question.id);
+    const levels = levelsOf(layout, counts);
+    const people = total(levels);
+    if (people < FEWEST_PEOPLE) continue;
+    const can = total(layout.counted.map((level) => levels[level]));
+    const before = peopleBefore(catalogue, question, layout, counts);
+    const rounded = Math.round(people / ROUNDED_TO) * ROUNDED_TO;
+    if (!isOpen({ can, people })) {
+      heldBack[question.id] = { people: rounded, few: can <= FEW ? "counted" : "others" };
+      continue;
+    }
+    figures[question.id] = {
+      people: rounded,
+      of100: ofHundred(can / people),
+      ...(before && isOpen(before) ? { before: ofHundred(before.can / before.people) } : {}),
+    };
   }
   return { figures, heldBack };
 }
 
-const shareOf = ({ can, people }) => ofHundred(can / people);
-
-/** How many people said how it was before treatment, and how many of them could already do it: { can, people }, or null if that is not known. */
+/** How many of the people who said how it was before treatment could already do it: { can, people }, or null if that is not known. */
 export function peopleBefore(catalogue, question, layout, counts) {
   const trait = layout.traits.find(({ name }) => isAnswerBefore(catalogue.traits[name]));
   if (!trait || !question.counted.every((level) => trait.bins.includes(level))) return null;
-  const inBins = binsOf(layout, counts, trait.name), people = total(inBins.filter((_, i) => trait.bins[i] !== "?"));
+  const inBins = binsOf(layout, counts, trait.name);
+  const people = total(inBins.filter((_, i) => trait.bins[i] !== "?"));
   if (people < FEWEST_PEOPLE) return null;
   return { can: total(question.counted.map((level) => inBins[trait.bins.indexOf(level)])), people };
 }
