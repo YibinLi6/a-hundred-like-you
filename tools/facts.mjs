@@ -256,7 +256,8 @@ const share = (number) => `${Math.round(number)} of 100`;
 async function addAiAlone(add) {
   const { compared_with: known, ais: found, questions, visitor_asks_about: her } = await readJson(inRoot("research", "results", "ai_alone.json"));
   const ais = Object.values(found), source = "(research/ai-alone.md)";
-  const rounds = ais.flatMap(({ first, second, thinking }) => [first, second, thinking]).filter((round) => round?.off_by);
+  const rounds = ais.flatMap(({ first, second, thinking }) => [first, second, thinking])
+    .filter((round) => round?.off_by && round.questions === questions.length); // a round with only some of them can't be compared
   const all = (key, some = rounds) => some.map((one) => one[key]);
   const truth = "what these people reported, in points out of 100, on average over the questions";
   add("ai-alone-ais", ais.length, `AIs that were asked for the numbers of people from a year that nobody had used ${source}`, inWords(ais.length));
@@ -282,20 +283,21 @@ async function addAiAlone(add) {
   add("ai-alone-kneel-truth", her.truth, `How many of 100 such women could kneel afterwards, in the year that nobody had used ${source}`, share(her.truth));
 }
 
-/** What a small AI says on its own and when it may ask us, from the test in research/ai-asks-us.md. */
+/** What two AIs say on their own and when they may ask us, from the test in research/ai-asks-us.md. */
 async function addAiAsksUs(add) {
-  const ai = "qwen3.5-4b", source = "(research/ai-asks-us.md)"; // the one that our own pages were tried with
-  const { asks_us: us, on_the_way: way, seconds, name } = (await readJson(inRoot("research", "results", "ai_asks_us.json"))).ais[ai];
-  const alone = (await readJson(inRoot("research", "results", "ai_alone.json"))).ais[ai];
-  const lost = Math.round(1000 * (1 - way.asked_and_gave_our_figure / us.answers)) / 10;
-  add("ai-asks-us-visits", us.answers, `Visits to another website, whose assistant is ${name} and may ask us ${source}`);
-  add("ai-asks-us-off", us.off_by, `How far the numbers that these visitors read were from what people reported, in points out of 100, on average ${source}`, points(us.off_by));
-  add("ai-asks-us-far", us.more_than_10_off, `Of 100 of these numbers, how many were more than 10 points off ${source}`, share(us.more_than_10_off));
-  add("ai-asks-us-lost", lost, `Of 100 visits, how many ended without our figure ${source}`, share(lost));
-  add("ai-asks-us-seconds", seconds.middle, `Seconds from the question to the answer, the middle one of all visits ${source}`, points(seconds.middle));
-  for (const [id, how, { off_by: off, more_than_10_off: far }] of [["alone", "on its own", alone.first], ["thinking", "on its own, but thinking at length first", alone.thinking]]) {
-    add(`ai-asks-us-${id}-off`, off, `How far the same AI was off ${how}, about the same people ${source}`, points(off));
-    add(`ai-asks-us-${id}-far`, far, `The same for how many of 100 answers were more than 10 points off ${source}`, share(far));
+  const [asking, alone] = await Promise.all(["ai_asks_us", "ai_alone"].map((name) => readJson(inRoot("research", "results", `${name}.json`))));
+  const source = "(research/ai-asks-us.md)";
+  // The one that visitors of our own page talk to, and a very small one.
+  for (const [id, ai] of [["ai-asks-us", "gemma-4-26b-a4b"], ["ai-asks-us-small", "granite-4.0-h-micro"]]) {
+    const { name, asks_us: us, on_the_way: way, seconds } = asking.ais[ai], { first } = alone.ais[ai];
+    const lost = Math.round(1000 * (1 - way.asked_and_gave_our_figure / us.answers)) / 10;
+    add(`${id}-visits`, us.answers, `Visits to another website, whose assistant is ${name} and may ask us ${source}`);
+    add(`${id}-off`, us.off_by, `How far the numbers that these visitors read were from what people reported, in points out of 100, on average ${source}`, points(us.off_by));
+    add(`${id}-far`, us.more_than_10_off, `Of 100 of these numbers, how many were more than 10 points off ${source}`, share(us.more_than_10_off));
+    add(`${id}-lost`, lost, `Of 100 visits, how many ended without our figure ${source}`, share(lost));
+    add(`${id}-seconds`, seconds.middle, `Seconds from the question to the answer, the middle one of all visits ${source}`, points(seconds.middle));
+    add(`${id}-alone-off`, first.off_by, `How far ${name} was off on its own, about the same people ${source}`, points(first.off_by));
+    add(`${id}-alone-far`, first.more_than_10_off, `The same for how many of 100 answers were more than 10 points off ${source}`, share(first.more_than_10_off));
   }
 }
 

@@ -10,7 +10,7 @@ from common import (CATALOGUE, CHOSEN_ON, COUNTED, DRAWS, LAST, MINIMUM, OFFERED
 from find_faults import SURE
 from hospital_spread import LIMITS
 from rule import MOST_TRAITS, WORTH_IT
-from without_us import asking_helped, closest_first, far, off, pairs, verdict, whole
+from without_us import asking_helped, closest_first, far, off, pairs, some_of, verdict, whole
 
 JOINTS = ("knee", "hip")
 
@@ -42,8 +42,9 @@ def in_short():
 - **The counting is right.** NHS England publishes some of the same figures for {TESTED_ON} and {LAST}. Ours are within
   {apart:.0f} point{"s" * (round(apart) != 1)} of them.
 - **We put such questions to {spelled(len(ais))} AIs, too.** On their own, they were {whole(off(ais))} points off on average.
-  The page was {known["like_them"]["off_by"]:.0f} off. When {listed([ai["name"] for ai in ask])} could ask us, it was
-  {whole(off(ask, "asks_us"))}. [Why not ask a chatbot?](#why-not-ask-a-chatbot)
+  The page was {known["like_them"]["off_by"]:.0f} off. When {listed([ai["name"] for ai in ask])} could ask us,
+  {"it was" if len(ask) == 1 else "they were"} {whole(off(ask, "asks_us"))} off.
+  [Why not ask a chatbot?](#why-not-ask-a-chatbot)
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one person.
 - **We see {100 - unseen} of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But
   how the others did, nobody can tell from these records.
@@ -182,8 +183,8 @@ def asked_without_us():
     rows = [["The page: people like them", known["like_them"]["off_by"], far(known["like_them"])],
             ["One figure for everyone", known["everyone"]["off_by"], far(known["everyone"])],
             [f"The {spelled(len(ais))} AIs, on their own", of_them("off_by"), f"{of_them('more_than_10_off')} of 100"]]
-    rows += [[f"{ai['name']}, thinking at length first", ai["thinking"]["off_by"], far(ai["thinking"])]
-             for ai in ais if off([ai], "thinking")]
+    rows += [[f"{ai['name']}, thinking at length first{some_of(ai['thinking'], alone)}", ai["thinking"]["off_by"],
+              far(ai["thinking"])] for ai in ais if off([ai], "thinking")]
     rows += [[f"{about['name']}, when it asks us", about["asks_us"]["off_by"], far(about["asks_us"])] for about in ask]
     return f"""## Why not ask a chatbot?
 
