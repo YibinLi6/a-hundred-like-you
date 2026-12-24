@@ -49,7 +49,7 @@ export function sheet(page) {
   // visitor's own questions, on the screen only.
   const theirs = el("h2", { tabindex: "-1" }), whose = el("p");
   const letter = letters({ agents: voice.agents, ask: voice.askHere, onAsk: () => theirs.focus({ preventScroll: true }), onAnswer: takeIn });
-  const desks = el("section", { class: "desks floor" }, theirs, whose, letter.element);
+  const desks = el("section", { class: "other-sites floor" }, theirs, whose, letter.element);
   let lines = []; // every question there is
   let on = []; // those on the paper
   let known = null, pain = null; // what is the same for everyone: the facts, and how pain changed

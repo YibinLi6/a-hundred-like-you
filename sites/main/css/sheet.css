@@ -54,6 +54,13 @@
 .topic.repeated { visibility: hidden; }
 .answer-line { display: block; height: calc(var(--room-letter, 2.1) * var(--u)); border-bottom: 1px solid #000; }
 
+/* What our two other websites could be asked waits on the screen, between the visitor's questions and the end. */
+.other-sites { margin-inline: calc(-1 * var(--side)); overflow: clip; }
+.paper .other-sites { padding: 2rem var(--side) 2.25rem; border: 0; }
+.paper .other-sites .letters { margin-top: 1.5rem; }
+.paper .other-sites .from-site { padding: 0; border: 0; }
+@media (min-width: 58.01rem) { .other-sites { --side: 3.5rem; } } /* the paper has edges of its own there */
+
 /* As large as a printed page. */
 .trial { position: fixed; left: 0; top: 0; z-index: -1; overflow: hidden; visibility: hidden; contain: strict; }
 .trial .paper { --u: var(--type); position: absolute; width: 100%; padding: 0; }

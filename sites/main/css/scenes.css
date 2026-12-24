@@ -255,19 +255,6 @@
 .leaf .signs { --ground: #FFF; --ink: #1D1B2E; margin: 0; padding: 0; }
 @media (min-width: 60.01rem) { .leaf .signs section { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2rem; } }
 
-/* A letter that waits for a yes, on the answer and on the sheet (letters.js). It is the same picture before anything
-   has come over the desk, and only as high as the one behind it. */
-.waits { grid-template-columns: 11rem minmax(0, 1fr); min-height: 0; padding: 0; }
-.waits .visitor { position: static; align-self: end; }
-.waits .visitor img { height: 15rem; }
-.waits .over { gap: 1.5rem; }
-.waits .clerk { position: static; }
-.waits .clerk img { height: 10rem; }
-.waits .leaves { align-self: center; }
-.waits .leaf { gap: .75rem; padding: 1.25rem 1.75rem 1.5rem; font-size: 1.875rem; line-height: 1.25; }
-.waits .sent { display: block; margin-top: .25rem; font-size: 1.25rem; line-height: 1.35; }
-.letters .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.5rem; }
-
 /* A single paper has the room for larger letters. */
 @media (min-width: 60.01rem) {
   [data-papers="1"] .leaf { padding: 1.625rem 2rem 1rem; font-size: 1.5rem; }
@@ -323,8 +310,28 @@
   .coming .leaves { animation: unroll .55s calc(.2s + var(--late)) ease-out backwards; }
 }
 
+/* A letter that waits for a yes, on the answer and on the sheet (letters.js): the same picture before anything has
+   come over the desk, and no higher than what is in it. */
+.given.waits { min-height: 0; padding: 0; }
+.waits .over { gap: 1.5rem; }
+.waits .leaf { gap: .75rem; padding: 1.25rem 1.75rem 1.5rem; font-size: 1.875rem; line-height: 1.25; }
+.waits .sent { display: block; margin-top: .25rem; font-size: 1.25rem; line-height: 1.35; }
+.letters .row { align-items: center; gap: 1rem 1.5rem; margin-top: 1.5rem; }
+.letters .btn:disabled { opacity: .45; cursor: default; }
+@media (min-width: 60.01rem) {
+  .waits :is(.visitor, .clerk) { position: static; }
+  .waits .visitor { align-self: end; }
+  .waits .visitor img { height: 16rem; }
+  .waits .clerk img { height: 10rem; }
+  .waits .leaves { align-self: center; }
+}
+@media (max-width: 60rem) {
+  .waits .leaf { padding: 1rem 1.125rem 1.125rem; font-size: 1.5rem; }
+}
+
 /* On paper there is nobody who holds it, and nothing to tap. */
 @media print {
+  .letters, .part:not(:has(article)):has(.letters) { display: none; }
   .given, .from-site { display: block; min-height: 0; padding: 0; }
   .asker { padding: 0; }
   .asker .btn, .visitor, .clerk img { display: none; }
