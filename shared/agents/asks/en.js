@@ -40,6 +40,8 @@ export default {
   wrong: `what/anything/something/things/it/this/that … go/goes/went/going wrong | complication* | what/which/any/the/main/biggest/are risk/risks/danger/dangers | how risky/dangerous | is it/this/that/surgery risky/dangerous
     the/this/an operation/op/surgery risky/dangerous | worst … happen`,
   safe: "safe for me/us/him/her/them/someone/somebody/my/mum/mom/dad | safe to have/operate | safe at | at my/her/his age | risky/dangerous for me/us/him/her/my/mum/mom/dad | someone/somebody like me/her/him … risk/safe",
+  safeAlone: `is it/this/that/surgery safe | is it/this/that/surgery safe here | ~ safe | ~ safe here | ~ knee/hip/replacement/operation/surgery safe | how safe is it/this/that/surgery | how safe ~ | how safe ~ knee/hip/replacement/operation/surgery
+    is it/this/surgery safe for people/everyone/patients | is it/this/that a risk`,
   behind: `only/just/mere/merely @n | @n … cant/cannot/couldnt/dont/didnt/wont | that/this/it all | the best it/there/you | not/isnt/arent … many/much/great/brilliant/lot | is/are/thats/its/seems/sounds/looks … few/low/poor | not very good/high
     why/so/very/too/that/how few/low | the/all others/rest | and others | other/remaining @n/ones/people | everyone/everybody else | ones who/that couldnt/cant/didnt/dont/did/could | most … cant/cannot/couldnt/dont/didnt
     good or bad | bad or good | is that/it/this good/bad | is that/it/this any/very/really/quite good/bad | isnt/not bad/good | before the operation/op/surgery | could/did/were they … before | than before
@@ -70,4 +72,14 @@ export default {
   pageAlone: "what is this/that/it | whats this/that/it | so/and/ok/hello/hi what is this/that/it | so/and/ok/hello/hi whats this/that/it | what is/whats this page/site/website/desk/thing/place/all/here | what is/whats all this/that | what is/whats this all about | what is/whats this for/about | what can/do you do",
   privacy: `who … see/sees/read/reads/get/gets/know/knows/has my/this/that/what/the … | who can see/read | where do/does/will/is/are my/this/that/what/it … go/sent/stored/kept/saved | is/are/stay/stays this/that/it/my/what … private/confidential/anonymous/secret
     safe with you | do you keep/store/save/share/sell/record | privacy | tell my/the family/doctor/surgeon/hospital | who else sees/reads/knows`,
+  lasts: `how long ~ knee/knees/hip/hips/joint/joints/one/replacement/replacements/implant/implants/prosthesis last/hold | how long ~ knee/hip/joint replacement/replacements/joint/joints/implant/implants last/hold
+    how long do/does/will/would knee/hip/joint replacements/implants last | how long do/does/will/would a/an/the/my/your/these/most artificial/replacement/metal/partial/total/knee/hip knee/hip/joint/one/replacement/implant last
+    how long do/does/will/would artificial/replacement/metal knees/hips/joints last | how many years ~ knee/hip/joint/one/replacement/implant last | how many years do/does/will/would knee/hip/joint replacements/implants last
+    knee/knees/hip/hips/joint/joints/replacement/replacements/implant/implants/it/they wear/wears/wearing out | lifespan | life span`,
+  elsewhere: `cataract/cataracts/shoulder/shoulders/elbow/elbows/ankle/ankles/wrist/wrists/hernia/hernias/gallbladder/gallstones/appendix/tonsils/hysterectomy/prostate/pacemaker/bypass/spine/spinal/bunion/bunions
+    heart/back/neck/foot/hand/eye/brain/lung/kidney/bowel/breast/stomach surgery/operation/op | surgery/operation on/to my/the/her/his/their heart/back/neck/foot/feet/hand/hands/eye/eyes/brain/lung/kidney/bowel/breast/stomach`,
+  helloAlone: "hello/hi/hey/hiya/hallo | hello/hi/hey there/again/all/everyone | good morning/afternoon/evening/day | hello/hi/hey good morning/afternoon/evening | how are you | how are you today/doing | hello/hi/hey how are you | hello/hi/hey how are you today/doing",
+  thanksAlone: `thanks/cheers | thank you | many thanks | thanks a lot | thank you/ever so/very much | thanks so/very much | thank you so/very much | thanks/thank you for your/the/this/that/all
+    thank you for your/the/this/that/all help/answer/answers/time/information | thank you so/very much for your/the/this/that/all help/answer/answers/time/information | thanks for your/the/this/that/all help/answer/answers/time/information
+    ok/okay/great/lovely/perfect/brilliant/good/wonderful thanks | ok/okay/great/lovely/perfect/brilliant/good/wonderful thank you | no thanks | no thank you`,
 };

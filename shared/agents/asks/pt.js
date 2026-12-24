@@ -27,6 +27,7 @@ export default {
   meaning: "que isso/isto significa/quer | que significa/quer dizer/isto/isso/este/esta/o/a | não percebo/entendo/compreendo | explica/explicar/explique",
   wrong: "que/algo/alguma … correr/corre/corra/dar/ir mal/errado | complicaç* | quais/os/há/que/muitos risco/riscos/perigos | é arriscad*/perigos* a/esta/ser | o pior",
   safe: "seguro/perigoso/arriscado/risco para mim/ela/ele/a/o/alguém | na minha/sua idade",
+  safeAlone: "é seguro/segura/perigoso/perigosa | é seguro/segura/perigoso/perigosa aqui | é segura/perigosa/arriscada a/esta/uma cirurgia/operação | a/esta cirurgia/operação é segura/perigosa/arriscada",
   behind: `só/apenas/somente @n | @n … não | é só/tudo isso/isto/tudo | os/as/e outros/outras/restantes/resto | outros/outras/restantes @n | a maioria não/… | quase ninguém | bom ou mau | mau ou bom | bem ou mal | muito ou pouco | é/são/parece/parecem/me/acho … pouco/poucos/pouquíssimo/pouquíssimos
     tão/muito/demasiado/que pouco/poucos | não é/são muito/muitos | esperava/pensava/achava/julgava … mais/melhor/que | desilu*/dececion*/decepcion*/desanima*/triste/deprimente/esperança/esperanças | antes da operação/cirurgia | do que antes | porque/porquê tão`,
   alike: `quantos anos tinham/têm/tinha | que idade/idades | minha/mesma idade | velhos/novos/jovens que eu | velhos/novos/jovens do que eu | como/igual/iguais/parecidos/parecidas eu/comigo/a | parecem se comigo | se parecem | em que aspeto/aspecto/sentido/medida/são | quem são/eram estas/estes/essas/esses/as/os/elas/eles | homens ou mulheres | mulheres ou homens
@@ -42,4 +43,10 @@ export default {
   page: "que é esta/este página/coisa/site | como funciona isto/isso/esta/este | como é que isto funciona | para que serve isto/isso/esta/este | que posso/pode/podemos/se … fazer aqui | que pode/podes fazer por mim",
   pageAlone: "o que é isto/isso | que é isto/isso | como funciona | para que serve | que podes/pode fazer | o que podes/pode fazer | e/mas o que é isto/isso",
   privacy: "quem pode/vê/lê/verá ver/ler/isto/isso/o/as/os | quem vê/lê | privacidade | é/são privado/privados/confidencial/anónimo/anônimo | guardam/partilham/compartilham/vendem … dados/isto/respostas | para onde vai/vão",
+  lasts: `dura/duram/durará/durarão uma/a/as/um/o/os/minha/meu/esta prótese/próteses/joelho/joelhos/quadril/anca/ancas/articulação/implante | dura/duram/durará uma/a/um/o/minha/meu nova/novo prótese/joelho/quadril/anca/articulação
+    vai durar uma/a/um/o/minha/meu prótese/joelho/quadril/anca/articulação/implante/nova/novo | prótese … dura/durará/durar | vida útil`,
+  elsewhere: `catarata/cataratas/ombro/ombros/cotovelo/cotovelos/tornozelo/tornozelos/pulso/hérnia/vesícula/apêndice/amígdalas/próstata/marcapasso/pacemaker/coluna/joanete/joanetes
+    operação/cirurgia ao/à/do/da/às/aos/no/na coração/costas/pescoço/pé/mão/olho/olhos/cérebro`,
+  helloAlone: "olá/oi/alô | bom dia | boa tarde/noite | olá/oi bom dia | olá/oi boa tarde/noite | tudo bem | olá/oi tudo bem | como está/estás/vai",
+  thanksAlone: "obrigado/obrigada/obrigadão/valeu | muito obrigado/obrigada | obrigado/obrigada pela/pelo/por/pelas ajuda/resposta/respostas/informação/informações/tudo | muito obrigado/obrigada pela/pelo/por/pelas ajuda/resposta/respostas/informação/informações/tudo | ok/certo/perfeito/bem/não obrigado/obrigada",
 };

@@ -29,6 +29,7 @@ export default {
   meaning: "was bedeutet/bedeuten/heißt/heißen/sagt/sagen das/dies/diese/dieser/die/der/@n | verstehe/versteh/kapiere … nicht | was heißt | erklär*",
   wrong: "was … schiefgehen/schief/passieren/schiefläuft/schiefgeht | etwas/wenn … schief/schiefgeht | komplikation* | welche/die/gibt/das/ein/viele risiko/risiken/gefahren | wie riskant/gefährlich | die/eine/der op/operation/eingriff riskant/gefährlich | im schlimmsten fall | das schlimmste",
   safe: "sicher/gefährlich/riskant/risiko für mich/sie/ihn/jemand/jemanden/meine/meinen | in meinem/ihrem/seinem alter",
+  safeAlone: "ist das/es/sowas sicher/gefährlich/riskant | ist die/eine/so/diese operation/op sicher/gefährlich/riskant | ist so eine operation/op sicher/gefährlich/riskant | wie sicher/gefährlich/riskant ist das/es/sowas | wie sicher/gefährlich/riskant ist die/eine/so/diese operation/op | ist der eingriff sicher/gefährlich/riskant",
   behind: `nur/bloß/lediglich @n | gerade mal @n | @n … nicht | ist das alles/schon | die/den anderen/andern/übrigen/restlichen | der rest | und die/der | die meisten … nicht | gut oder schlecht | schlecht oder gut | viel oder wenig | ist/sind/klingt/das … wenig/wenige/schlecht
     so/sehr/ziemlich/zu/echt wenig/wenige | nicht viel/viele/gerade/toll/berauschend | hätte/dachte/hatte/habe/hoffte … mehr/besser | enttäusch*/entmutig*/deprimier*/traurig/hoffnungslos/ernüchternd | vor der op/operation | als vorher/davor/zuvor | warum so`,
   alike: `wie alt sind/waren/war | welches alter | mein/meinem/gleichen alter | so alt wie | älter/jünger als ich | leute/menschen/die/denen/genauso/so/genau/schlecht/gut/patienten wie ich/mir | wie mir/ich so | wer sind/waren diese/die/das/sie | inwiefern/inwieweit | männer oder frauen | frauen oder männer
@@ -45,4 +46,11 @@ export default {
   page: "wie funktioniert das/diese/dies | was kann ich/man hier | wozu ist/dient das/diese | was ist das/dies für eine/ne seite/website | was können sie für mich | was kannst du für mich | was macht diese/die seite",
   pageAlone: "was ist das/dies/hier | was ist das/dies hier | was können sie | was kannst du | und/aber was ist das",
   privacy: "wer kann/sieht/liest/bekommt/hat sehen/lesen/das/meine/was/zugriff | wer sieht/liest | datenschutz | vertraulich/anonym/privat | speichern/teilen/verkaufen sie/ihr/meine | wohin gehen/geht meine/das",
+  lasts: `hält/halten/hielte ein/eine/das/die/mein/meine/so knie*/hüft*/gelenk*/prothese*/implantat*/kunstgelenk*/endoprothese* | hält/halten ein/eine/das/die/mein/meine neue/neues/künstliche/künstliches/künstlichen knie*/hüft*/gelenk*/prothese*
+    hält/halten so ein/eine/eine neue knie*/hüft*/gelenk*/prothese*/implantat* | hält/halten neue/künstliche knie*/hüft*/gelenk*/prothese* | haltbarkeit/lebensdauer`,
+  elsewhere: `grauer/grauen/graue star | katarakt*/schulter*/ellbogen*/ellenbogen*/sprunggelenk*/handgelenk*/leistenbruch*/gallenblase*/gallenstein*/blinddarm*/mandeln/mandeloperation*/prostata*/herzschrittmacher*/wirbelsäule*/bandscheibe*/herzoperation*/herzop/rückenoperation*/augenoperation*
+    operation/op am/an herz/herzen/rücken/auge/augen/fuß/hals | operation/op an der/den hand/füßen/augen/wirbelsäule`,
+  helloAlone: "hallo/hi/hey/moin/servus/tag/grüezi | guten morgen/tag/abend | grüß gott/dich/sie | hallo zusammen | hallo guten morgen/tag/abend | wie geht es dir/ihnen | wie gehts | hallo wie gehts | hallo wie geht es dir/ihnen",
+  thanksAlone: `danke/dankeschön | danke schön/sehr/dir/ihnen | vielen/besten/herzlichen/tausend dank | danke für die/ihre/deine/diese hilfe/antwort/antworten/auskunft | vielen/besten/herzlichen dank für die/ihre/deine/diese hilfe/antwort/antworten/auskunft
+    ok/okay/super/gut/prima/toll/nein/alles danke`,
 };

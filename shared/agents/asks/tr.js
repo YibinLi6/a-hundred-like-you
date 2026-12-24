@@ -26,6 +26,7 @@ export default {
   meaning: "ne demek | ne anlama/demektir | anlamıyorum/anlamadım/anlayamadım | açıkla*",
   wrong: "ne/neler … ters/kötü/yanlış | ters/kötü giderse/gidebilir/gider | komplikasyon* | riskleri/risk/riski/riskler/tehlikeleri ne/neler/nedir/var/nelerdir | ameliyat* … riskli/tehlikeli | en kötü",
   safe: "benim/onun/annem/babam için … güvenli/tehlikeli/riskli | bu/benim yaşımda/yaşta/yaşında",
+  safeAlone: "güvenli/tehlikeli/riskli mi | bu/ameliyat/o/burası güvenli/tehlikeli/riskli mi | bu ameliyat güvenli/tehlikeli/riskli mi | ne kadar güvenli/tehlikeli/riskli | bu/ameliyat ne kadar güvenli/tehlikeli/riskli",
   behind: `sadece/yalnızca/ancak/topu @n | @n … yapamıyor/yapamamış/yapamadı/çökememiş/çökemiyor | hepsi bu/o | diğer*/gerisi/kalan*/geri kalan*/ötekiler* | çoğu/çoğunluğu … | iyi mi kötü | kötü mü iyi | az mı çok | çok mu az | çok/pek/bayağı/ne az | az değil | çok değil | daha iyi*/fazla* … bekl*/umu*/san*
     hayal kırıklığı* | üzücü/moral*/umutsuz*/umut* | ameliyattan önce* | öncesi*/öncesine/öncekinden | neden/niye bu/böyle/az`,
   alike: `kaç yaş* | yaşları/yaşı ne/kaç/kaçtı | benim yaşım*/yaşıt* | benden yaşlı/genç/büyük/küçük | benim gibi*/bana benz* | ne/hangi bakımdan/açıdan/yönden | bu/bunlar/onlar/o … kim/kimler/kimdi/kimlerdi/kimdir | kadın mı erkek | erkek mi kadın | nasıl seç* | ortak* | ne/neye göre`,
@@ -40,4 +41,9 @@ export default {
   page: "nasıl çalışıyor/çalışır/kullanılır | ne işe yarar/yarıyor | burada ne/neler yapabilirim/yapılır/yapabiliriz | bu sayfa/site ne/nedir/niye | benim için ne/neler yapabilir*",
   pageAlone: "bu/burası ne/nedir | bu/burası sayfa/site ne/nedir | ne yapabilirsin/yapabilirsiniz/yapabilir | neler yapabilirsin/yapabilirsiniz | peki bu ne/nedir",
   privacy: "kim/kimler gör*/oku*/bil* | kim … görüyor/görebilir/okuyor/okuyabilir/görür | gizli*/mahrem*/anonim* | saklıyor*/kaydediyor*/paylaşıyor*/satıyor* … | nereye gidiyor/gider",
+  lasts: "protez*/diz*/kalça*/eklem*/implant* … kaç/ne yıl/sene/kadar dayan*/gider/kullanılır/yeter/götürür | protez*/eklem*/implant* ömrü",
+  elsewhere: "katarakt*/omuz*/omzum*/omzu/omzun*/dirsek*/dirseğ*/ayak bileğ*/bileği/bilek/fıtık*/fıtığ*/apandis*/bademcik*/prostat*/bypass/omurga* | kalp/göz/sırt/boyun/el/beyin ameliyat*",
+  helloAlone: "merhaba/selam/selamlar/merhabalar/günaydın | iyi günler/akşamlar/geceler/sabahlar | merhaba iyi günler/akşamlar | nasılsın/nasılsınız | merhaba nasılsın/nasılsınız",
+  thanksAlone: `teşekkürler/teşekkür/sağol/sağolun/eyvallah | teşekkür ederim/ederiz | çok teşekkürler/teşekkür/sağol/sağolun | çok teşekkür ederim/ederiz | sağ ol/olun | çok sağ ol/olun
+    yardım/yardımın/yardımınız/cevap/cevabın/cevabınız için teşekkürler/teşekkür/sağol/sağolun | yardım/yardımın/yardımınız/cevap/cevabın/cevabınız için teşekkür ederim/ederiz | yardım/yardımın/yardımınız/cevap/cevabın/cevabınız için çok teşekkürler/teşekkür | tamam/peki/hayır teşekkürler/sağol/sağolun | tamam/peki/hayır teşekkür ederim`,
 };
