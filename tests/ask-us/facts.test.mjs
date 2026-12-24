@@ -221,6 +221,109 @@ lines("now", "knee-walk", [
   ["I can walk for 25 minutes before the pain is severe.", "3"],
 ]);
 
+// A degree belongs to the word next to it, or to what stands before the colon. "Disability: moderate" once gave
+// the figure for people with moderate pain.
+const AFTER_THE_QUESTION = {
+  "knee-pain": "How many have little or no knee pain after a new knee?",
+  "knee-stand": "How many can get up from a chair without pain after a new knee?",
+  "knee-work": "How many can do their usual work after a new knee?",
+  "knee-kneel": "How many can kneel after a new knee?",
+  "knee-stairs": "How many can walk down a flight of stairs after a new knee?",
+  "hip-socks": "How many can put on their own socks after a new hip?",
+  "knee-wash": "How many can wash and dry themselves after a new knee?",
+  "knee-transport": "How many can get in and out of a car after a new knee?",
+  "hip-shop": "How many can do their own shopping after a new hip?",
+  "hip-night": "How many sleep without pain after a new hip?",
+  "hip-walk": "How many can walk for more than a quarter of an hour after a new hip?",
+};
+const DEGREES = ["mild", "moderate", "severe", "slight", "very mild", "terrible", "great", "some", "none", "a little", "a lot", "a bit", "very much", "a great deal", "completely", "moderately", "not at all", "no, not at all", "hardly", "hardly any", "often", "yes, severe", "yes, a lot", "moderate, uses a stick", "not severe", "moderate to severe", "some difficulty", "with great difficulty", "very hard", "no problems"];
+const OF_ELSE = {
+  "a label": ["Disability", "Level of disability", "Anxiety", "Stiffness", "Mobility", "Health", "Fitness", "Hearing", "Help at home"].flatMap((label) => DEGREES.map((degree) => `${label}: ${degree}.`)),
+  "a disability": ["A moderate disability.", "She has a severe disability.", "Her disability is moderate.", "Her disability is currently rather severe.", "Disability moderate.", "Disability is slight.", "She is severely disabled.", "Severely disabled.", "A little disabled.", "Not at all disabled.", "She is no longer disabled."],
+  "another word next to it": ["She is slightly deaf.", "She is a little overweight.", "She is not at all well.", "Severe arthritis.", "Her arthritis is severe.", "Her balance is terrible.", "Moderate stiffness.", "She has a little dog.", "She has hardly any friends.", "She has a lot of help.", "She takes mild painkillers.", "Pain relief: mild.", "She takes no pain killers.", "Great difficulty with her hearing.", "It is impossible to say more.", "It is very hard to find help."],
+  "another thing that somebody does": ["She worries a lot.", "She reads a lot.", "He smokes a little.", "She talks a great deal.", "She rarely goes out.", "She takes tablets every night.", "She swims for 30 minutes every day.", "She can hardly hear.", "She can't wait.", "She has given up her car.", "She can't drive any more."],
+};
+for (const [id, asks] of Object.entries(AFTER_THE_QUESTION)) {
+  for (const [what, all] of Object.entries(OF_ELSE)) {
+    test(`now: nothing for ${id} from ${what}`, () => {
+      for (const said of all) for (const text of [`${asks} ${said}`, `${asks} A woman. ${said}`, `${said} ${asks}`]) assert.deepEqual([text, read(text, id).facts.now ?? null, read(text, id).unclear], [text, null, []]);
+    });
+  }
+}
+lines("now", "knee-pain", [
+  ["How many have little or no knee pain? Disability: moderate. Now: severe pain.", "0"],
+  ["How many have little or no knee pain? Disability: severe. Now: mild.", "2"],
+  ["How many have little or no knee pain? Now: moderate. Disability: severe.", "1"],
+  ["How many have little or no knee pain? Disability: moderate, pain: severe.", "0"],
+  ["How many have little or no knee pain? Disability: severe pain.", "0"],
+  ["How many have little or no knee pain? A severely disabled woman with moderate pain.", "1"],
+  ["How many have little or no knee pain? Moderate pain and a severe disability.", "1"],
+  ["How many have little or no knee pain? Moderate pain from severe arthritis.", "1"],
+  ["How many have little or no knee pain? Mild painkillers for severe pain.", "0"],
+  ["How many women with a moderate disability and severe knee pain have little or no pain?", "0"],
+  ["How many have little or no knee pain? Pain level: moderate.", "1"],
+  ["How many have little or no knee pain? Current severity: severe.", "0"],
+  ["How many have little or no knee pain? She describes it as moderate.", "1"],
+  ["How many have little or no knee pain? The pain in her left knee is moderate.", "1"],
+  ["How many have little or no knee pain? Pain now: none.", "4"],
+  ["How many have little or no knee pain? Her pain is not severe.", "?"],
+  ["How many have little or no knee pain? She has no severe pain.", "?"],
+  ["How many have little or no knee pain? Mild to moderate pain.", "?"],
+]);
+lines("now", "knee-stand", [
+  ["How many can get up from a chair without pain? Person: a woman. Disability: severe. Now: it is unbearable.", "0"],
+  ["How many can get up from a chair without pain? A severely disabled woman. It hurts slightly when she gets up.", "3"],
+  ["How many can get up from a chair without pain? Getting up hurts her a lot.", "1"],
+  ["How many can get up from a chair without pain? She gets up a lot at night.", null],
+  ["How many can get up from a chair without pain? She needs a lot of help to get up.", null],
+  ["How many can get up from a chair without pain? It doesn't hurt a lot.", "?"],
+]);
+lines("now", "knee-work", [
+  ["How many can do their usual work? Disability: moderate. Now: the pain gets in the way a great deal.", "1"],
+  ["How many can do their usual work? Now: moderately. Disability: severe.", "2"],
+  ["How many can do their usual work? A moderately disabled woman who can hardly do her housework.", "1"],
+  ["How many can do their usual work? She works a lot.", null],
+  ["How many can do their usual work? She does a lot of housework.", null],
+  ["How many can do their usual work? She can still do most of her housework.", null],
+  ["How many can do their usual work? She can only do a little.", null],
+  ["How many can do their usual work? She can't do even a little housework.", "0"],
+  ["How many can do their usual work? She is not at all able to do it.", "0"],
+  ["How many can do their usual work? The pain hardly affects her work.", "?"],
+  ["How many can do their usual work? The pain doesn't limit her a lot.", "?"],
+]);
+lines("now", "hip-stairs", [
+  ["How many can climb the stairs? Disability: severe. Now: with some difficulty.", "2"],
+  ["How many can climb the stairs? Arthritis: severe. Now: with great difficulty.", "1"],
+  ["How many can climb the stairs? Current ability: only with great difficulty.", "1"],
+  ["How many can climb the stairs? Difficulty now: great.", "1"],
+  ["How many can climb the stairs? Level of difficulty: moderate.", "2"],
+  ["How many can climb the stairs? She has hardly any difficulty.", "3"],
+  ["How many can climb the stairs? She hardly ever climbs stairs.", null],
+  ["How many can climb the stairs? There are hardly any stairs in her house.", null],
+  ["How many can climb the stairs? She no longer needs help with the stairs.", null],
+  ["How many can climb the stairs? She no longer has stairs at home.", null],
+  ["How many can climb the stairs? She can't do it due to severe stiffness.", "0"],
+]);
+lines("now", "hip-night", [
+  ["How many sleep without pain? The pain wakes her every night.", "0"],
+  ["How many sleep without pain? Now: most nights.", "1"],
+  ["How many sleep without pain? Not every night.", "?"],
+  ["How many sleep without pain? She sleeps well most nights.", "?"],
+  ["How many sleep without pain? She never sleeps well.", "?"],
+  ["How many sleep without pain? Now: never.", null],
+]);
+lines("now", "hip-limp", [
+  ["She always limps.", "0"],
+  ["She doesn't always limp.", "?"],
+  ["She never walks without a limp.", "?"],
+]);
+lines("now", "hip-walk", [
+  ["She only gets around the house.", "1"],
+  ["She is alone in the house.", null],
+  ["How many can walk for half an hour? She lives ten minutes from the hospital.", null],
+  ["How many can walk for half an hour? She manages about ten minutes.", "2"],
+]);
+
 lines("conditions", "hip-stairs", [
   ["He has diabetes and high blood pressure.", "2+"],
   ["She has asthma.", "1"],

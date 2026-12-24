@@ -1,0 +1,148 @@
+// Tells whether a part of a request is about what was asked, or about something else.
+//
+// After "How many can kneel?" the words "She can't do it any more" are about kneeling, but "She can't climb
+// the stairs" and "She can hardly dress" are not. And a degree belongs to the word next to it: neither "a
+// moderate disability" nor "Disability: moderate" says how bad the pain is. Nobody can list all that people
+// may tell besides. So these lists have the words that can be about anything, and any other word is about
+// something else.
+
+const listOf = (words) => new Set(words.split(/\s+/).filter(Boolean));
+
+/** Words that only join others: who, when, where, and how sure somebody is. */
+const JOINING = listOf(`
+  a an the this that these those it its thats there here one ones some any each every either both all more most less least such same
+  person persons people patient patients client clients user visitor adult woman women man men lady gentleman male female
+  mother mum mom father dad wife husband partner grandmother grandma gran nan grandfather grandad grandpa aunt uncle sister brother
+  daughter son friend neighbour neighbor relative parent mr mrs ms miss
+  i im ive me my mine myself you your he hes him his himself she shes her hers herself we our us they theyre them their themselves
+  who whose which what and or nor but so as if when while though although because since until than then also too yet however unless
+  at by for from in into of off on onto out over to under up down w with without within about around after before during through per due owing
+  is isnt are arent was wasnt be been being am has hasnt have havent had do does doesnt dont did didnt can cant cannot could couldnt
+  no not never nothing none yes yeah
+  now today currently presently present moment right days day time times lately recently nowadays already still again ever always often usually
+  sometimes mostly generally normally occasionally
+  very really quite rather fairly pretty extremely incredibly just only even almost nearly practically virtually simply sadly unfortunately`);
+/** Words that can be said of anything that is hard to do. */
+const PLAIN = listOf(`
+  able unable manage manages managed managing cope copes coping find finds found finding get gets getting got become becomes became becoming
+  seem seems feel feels happen happens try tries tried trying struggle struggles struggled struggling need needs needed take takes doing done
+  stop stopped gave given requires relies says say said reports reported describes described rates rated calls called thinks states explains tells
+  longer long hard harder hardly barely scarcely difficult difficulty difficulties trouble effort problem problems issue issues
+  easy easily easier ease impossible possible tricky awkward tough
+  pain painful painfully free hurt hurts hurting ache aches aching sore agony discomfort uncomfortable
+  severe severely moderate moderately mild mildly slight slightly terrible terribly awful awfully unbearable unbearably excruciating
+  great greatly considerable major minor minimal extreme enormous little bit lot lots deal much somewhat touch extent
+  slowly quickly properly well fully completely totally entirely comfortably safely bad badly worse worst anymore
+  own alone unaided independently help assistance aid someone someones somebody somebodys anyone anybody
+  stick sticks cane crutch crutches rail rails handrail banister frame cushion pillow holding
+  knee knees hip hips joint joints leg legs left new operation surgery replacement op fall accident injury
+  disabled disability disabilities handicap handicapped registered old older elderly
+  aged age year years month months week weeks ago last past half two three four five six seven eight nine ten fifteen twenty thirty forty
+  level status severity degree score current ability function situation baseline start question request note notes details context background profile answer
+  thing things activity task twice once`);
+const DISABLED = /^(?:disab|handicap)/;
+
+/** What the pain and the trouble with it are called, where the question is how bad something is. */
+const PAIN = "pains?(?! (?:relief|killers?|reliev\\w*|medic\\w*|tablets?|management|clinic))|painful(?:ly)?|hurt\\w*|ach(?:es?|ing|y)|sore(?:ness)?|discomfort|uncomfortable|agony";
+const TROUBLE = `${PAIN}|difficult\\w*|trouble|effort|hard|harder|tough|struggl\\w*|bother\\w*`;
+const LIMITS = "limit\\w*|affect\\w*|restrict\\w*|reduc\\w*|hamper\\w*|hinder\\w*|interfer\\w*|disrupt\\w*|impact\\w*|impair\\w*|way|stop\\w*|prevent\\w*|keeps?|kept";
+const JOINT = "bad|knees?|hips?|joints?|legs?";
+const wordOf = (...words) => new RegExp(`\\b(?:${words.join("|")})\\b`);
+/** By question: words for the trouble, and all words that a degree may belong to. */
+const HOW_BAD = {
+  pain: { trouble: wordOf(PAIN), its: wordOf(PAIN, JOINT) },
+  stand: { trouble: wordOf(TROUBLE), its: wordOf(TROUBLE, JOINT, "stand\\w*|get\\w*|ris(?:es?|ing)|chairs?") },
+  night: { trouble: wordOf(PAIN, "wak\\w+|woken?|awake|bad\\w*|poor\\w*|restless|disturb\\w*|bother\\w*|(?:cant|cannot|hardly|barely|doesnt|unable to) sleep"), its: wordOf(PAIN, JOINT, "bed|nights?|sleep\\w*|wak\\w+|woken?|awake") },
+  work: { trouble: wordOf(TROUBLE, LIMITS), its: wordOf(TROUBLE, LIMITS, JOINT, "(?:house)?work\\w*|chores?|cleaning|cooking|jobs?|tasks?") },
+};
+const isPlain = (word, kind) => JOINING.has(word) || PLAIN.has(word) || /^\d+\w{0,2}$/.test(word) || (HOW_BAD[kind]?.its.test(word) ?? false);
+
+/** The activity in words that don't name it: after a question about socks "put them on" is "do it". */
+const THEM = "(?:them|it|that|those|these|one|ones|either)";
+const ENDS = "(?:s|es|ting|ing)?\\b";
+const DOES_IT = Object.fromEntries(Object.entries({
+  kneel: `(?:get|go)${ENDS}(?: back)? down\\b(?: (?:on|onto) ${THEM}\\b)?|get${ENDS}(?: back)? up again\\b`,
+  socks: `(?:put|pull|slip|get)${ENDS} ${THEM} (?:on(?: off)?|off)\\b|(?:put|pull)${ENDS} on\\b|get${ENDS} into ${THEM}\\b`,
+  stairs: `(?:climb|use|using|manag(?:e|ing))${ENDS} ${THEM}\\b|(?:get|go|walk|come|coming)${ENDS} (?:up down|down up|(?:up|down) ${THEM})\\b|(?:go|walk|come|coming)${ENDS} (?:up|down)\\b`,
+  transport: `(?:get|climb|step)${ENDS} (?:in out|on off|in|(?:in out of|into|onto|out of|off|in|on) ${THEM})\\b|(?:use|using|ride|riding|catch|board)${ENDS} ${THEM}\\b`,
+  shop: "(?:go|goes|going)(?: there)?\\b(?= (?:alone|by|with|without|any|anymore|now|at all|only|on (?:my|her|his|their|your) own)\\b|$)",
+  wash: "dry(?:ing)? (?:my|her|him|them|your)sel(?:f|ves)\\b",
+  walk: "(?:keeps? )?(?:go|goes|going)\\b|lasts?\\b|(?:quarter|hours?|minutes?|roughly)\\b",
+  work: `(?:get|gets|getting) (?:${THEM}|much|any|anything) done\\b`,
+}).map(([kind, says]) => [kind, new RegExp(`\\b(?:${says})`, "g")]));
+
+/** After "can't", "hardly" or "very hard to" stands what is hard. Only these words mean what was asked. */
+const POINTS_BACK = "(?:do|does|doing|did|manage|manages|managed|cope|copes|be|able|to|it|that|this|them|those|these|so|at|any|anymore|because|on|alone|by|without|with|now|right|today|yet|currently|either|myself|himself|herself|themselves|and|but|or|though|more|for|as|in|since|possible)";
+const STILL = "(?:no longer|longer|only|still|just|even|quite|always|hardly|barely|\\w+ly)";
+const HARD_ELSE = new RegExp([
+  `\\b(?:cant|cannot|can not|couldnt|could not|unable to|able to|no longer|hardly|barely|scarcely|can)\\b(?: ${STILL})* (?!(?:${POINTS_BACK}|${STILL})\\b)\\w`,
+  `\\b(?:hard|harder|difficult|difficulty|trouble|impossible|tricky|awkward|painful|easy|easier)(?: for \\w+)? to (?!${POINTS_BACK}\\b)\\w`,
+  "\\b(?:difficulty|difficulties|trouble|problems?|issues?) with (?!(?:it|this|that|them|those|these|doing|both|the same)\\b)\\w",
+].join("|"));
+/** Whoever "can hardly" do something is a person, whatever they are called. */
+const SOMEBODY = /\b(?!no)\w+(?= (?:can|cant|cannot|could|couldnt|finds|manages|struggles|needs|is (?:unable|not able|no longer able)|has (?:great|some|a little|a lot of|no|much|severe) (?:difficulty|trouble))\b)/g;
+/** Why it is so may be anything: "She can't do it due to stiffness." */
+const REASON = / (?:due to|owing to|because of|since) .*$/;
+
+/** Whether a part that doesn't name the activity is about it all the same: "She can only do it with great difficulty." */
+export function pointsBack(text, kind) {
+  const plain = (DOES_IT[kind] ? text.replace(DOES_IT[kind], "do it") : text).replace(SOMEBODY, "she");
+  return !HARD_ELSE.test(plain) && plain.replace(REASON, "").split(" ").every((word) => isPlain(word, kind));
+}
+
+/** Whether what stands before a colon is something else: "Disability", "Fitness", but not "Now" or "Current level". */
+export const isOtherLabel = (label) => label.split(" ").some((word) => DISABLED.test(word) || !isPlain(word));
+
+const HOW_MUCH = /^(?:a lot|very much|a great deal|a little|a bit|most of|slight\w*)$/;
+const HARDLY = /\b(?:cant|cannot|can not|unable|not able|no longer|hardly|barely|scarcely)\b/;
+/** Words between a thing and its degree: "her disability is currently rather severe". */
+const LINKS = listOf(`is are was were be been being become becomes gets getting remains seems feels happens
+  now today current currently presently at the moment right only just still also rather quite very fairly really pretty so too extremely with in on of as
+  level status severity degree score yes it its this that says reports describes rates calls`);
+/** What stands behind it can change what it says: "no longer needs help with the stairs", "hardly ever climbs them". */
+const CHANGED = {
+  "no longer": /^ (?:has|have|had|owns?|needs?|wants?|lives?|got)\b/,
+  hardly: /^ (?:ever|any)\b/, barely: /^ (?:ever|any)\b/, scarcely: /^ (?:ever|any)\b/,
+  "gave up": /^ (?:\w+ )?(?:car|driving)\b/, "given up": /^ (?:\w+ )?(?:car|driving)\b/,
+};
+const CAN_DO = /\b(?:can|could|manages?)\b/;
+const CAN_BE = /^(?:able|possible|easy|easily|manageable)$/;
+
+/** The words up to one that only joins others: "left hip pain" of "left hip pain when walking". */
+function firstThing(words) {
+  const end = words.findIndex((word) => JOINING.has(word));
+  return words.slice(0, end < 0 ? words.length : end);
+}
+
+/**
+ * Whether a degree belongs to what was asked, and not to the word next to it: "severely disabled", "her
+ * disability is moderate", "mild painkillers".
+ *
+ * :param text: a part of a request, folded
+ * :param at: the place of the degree in it, as [start, end]
+ */
+export function isIts(text, [start, end], kind) {
+  const degree = text.slice(start, end), bad = HOW_BAD[kind];
+  // "She can do hardly any shopping" is about her, "there are hardly any stairs" isn't.
+  if (CHANGED[degree]?.test(text.slice(end)) && !CAN_DO.test(text.slice(0, start))) return false;
+  if (bad?.trouble.test(degree) || /\bsleep/.test(degree)) return true;
+  const [before, after] = [text.slice(0, start), text.slice(end)].map((side) => side.split(" ").filter(Boolean));
+  const isOther = (word) => DISABLED.test(word) || (bad !== undefined && !JOINING.has(word) && !bad.its.test(word));
+  // "She works a lot" is no trouble, and neither is "a lot of help" or a tablet every night.
+  if (bad && (kind === "night" || HOW_MUCH.test(degree))) {
+    const rest = [...before, ...after];
+    const isTrouble = bad.trouble.test(rest.join(" ")) || (kind === "work" && !/little|bit|slight/.test(degree) && HARDLY.test(before.join(" ")));
+    if (!isTrouble && !rest.every((word) => LINKS.has(word) || (kind === "night" && bad.its.test(word)))) return false;
+    if (kind === "night") return true;
+  }
+  const next = firstThing(after);
+  if (next.length) {
+    if (bad) return bad.trouble.test(next.join(" ")) || !isOther(next.at(-1));
+    return degree === "not at all" ? CAN_BE.test(next[0]) : !isOther(next[0]);
+  }
+  while (before.length && LINKS.has(before.at(-1))) before.pop();
+  if (!before.length || !isOther(before.at(-1))) return true;
+  // "The pain when she walks is moderate."
+  const first = firstThing(before.slice(before.findIndex((word) => !JOINING.has(word) && !LINKS.has(word))));
+  return first.length > 0 && !isOther(first.at(-1));
+}
