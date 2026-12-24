@@ -8,7 +8,7 @@ const words = {
     vivere in/da/con/così/sola/solo/senza/qui/vicino/vicina/lontano/meglio/bene/normalmente/a/al/nella/dai/la/una | soffoco/soffocato/soffoca dal/di caldo/risate | finita con questo/questa/questi/queste/il/i/le/lo | tutto questo/quest'attesa | finisca/vada/finirà bene/presto | cos'è un
     rischio/rischi/pericolo/probabilità/possibilità di/d'un/d'/@stroke/avere | paura di/che/dell'/d' | @pills al/per/ogni giorno/notte/settimana/mattina/sera | salto/saltare di gioia | morta/morto/morire che … padella/pannolone/catetere`,
   quiet: `
-    non riesco/riesce … camminare/stare/piegare … molto/lungo/bene/tanto/senza/lontano/come | alzar* dalla/dal/da sedia/letto/divano/poltrona/una | parlare con/col/al/di | risponde/reagisce … cure/farmaci/telefono/messaggi/infiltrazioni/trattamento
+    non riesco/riesce … camminare/stare/piegare … molto/lungo/bene/tanto/senza/lontano/come | alzar* dalla/dal/da sedia/letto/divano/poltrona/una | parlare con/col/al/di | risponde/reagisce a/ai/al/alla/alle/agli/all' … cure/farmaci/telefono/messaggi/infiltrazioni/trattamento/lettere/lettera/mail/chiamate/pastiglie/pillole/medicine/antidolorifici | serve/servirebbe/bisogno/voglio/vorrei/aspetto … ginocchio nuovo | serve/servirebbe/bisogno/voglio/vorrei/aspetto … nuovo ginocchio | serve/servirebbe/bisogno/voglio/vorrei/aspetto … anca nuova | serve/servirebbe/bisogno/voglio/vorrei/aspetto … nuova anca
     si perde/perderò/perdere … sangue | analisi/esami/esame/prelievo/prelevato/donato … sangue | quando … chiamare/chiamo … 999/112/118/ambulanza | sangue durante | sangue nell' operazione/intervento | ambulanza per/a casa | a casa … ambulanza | quando … chiamare | cos'è un'emergenza | quando/se/volta … terra/pavimento
     quando devo/dovrei/bisogna | vedere/vedo/vista … sangue | svengo/svenire quando/alla/a vedo/vista/vedere … sangue`,
   no: "non/senza/mai/nessun/nessuna",
@@ -56,8 +56,17 @@ const words = {
   slurred: "biascica | parla/parlare … strascicat*/impastat* | non riesce/riesco più a parlare | non riesce a parlare | farfugli*/balbetta | non si capisc* … dice",
   nonsense: "non sa … dove si trova | non sa … dove/chi è | non capisce … dove è/si/sta | non mi/ci … riconosce | straparla/sragiona/farnetica",
   confused: "confus*/disorientat*/delira | parla … strano/male/vanvera | non capisce più | dice … senza senso",
-  faint: `sven*/sviene | perso i sensi | perso conoscenza | incosciente | privo/priva di sensi | non si sveglia/risveglia | @cant … svegliar* | non apre gli occhi | collassat* | crollat* a/per terra
-    @who non risponde/reagisce | non risponde/reagisce più | non mi risponde | andata/andato giù di colpo/botto | accasciat*`,
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: "non si sveglia/risveglia | non si sveglia/risveglia più | @cant … svegliar* | non riusciamo/possiamo … svegliar* | nessuno … svegliar* | non c'è verso/modo/maniera di … svegliar* | impossibile svegliar* | provando/provo/provato/tentando/cercando/cerco … svegliar* | non reagisce | @who non risponde | non risponde più | non risponde a niente/nulla | non mi/ci risponde | non apre gli occhi | non riprende conoscenza/i | niente … sveglia | non risponde/reagisce quando/se … parlo/chiamo/scuoto/tocco | non si è svegliat*",
+  justWaking: "svegliarmi | senza sveglia/caffè/la | prima di mezzogiorno/pranzo | prima delle | dall'anestesia | paura/temo … svegli/svegliarsi … operazione/intervento/anestesia | e se … sveglia … operazione/intervento/anestesia | ogni volta/notte/mattina",
+  // these count next to another sign only
+  muddled: "@confused | @nonsense | confus*/disorientat*/stordit* | non so/sa … che giorno/mese/anno | non so dove sono/mi",
+  sorePee: "brucia/bruciore/male/dolore … urinar*/urino/urina/pipì/pisciare/minzione | urinar*/urino/pipì … brucia/bruciore/male/dolore | sangue … urina/urine/pipì | urina/urine/pipì … sangue/torbid* | infezione urinaria | infezione alle vie | cistite",
+  headKnock: "battuto/sbattuto/picchiato/colpito/botta/colpo … testa",
+  muddledBy: "confus*/disorientat* … da/dal/dopo … @strongPill | da/dal/dopo … @strongPill … confus*/disorientat*",
+  faint: `
+    sven*/sviene | perso i sensi | perso conoscenza | incosciente | privo/priva di sensi | collassat* | crollat* a/per terra
+    andata/andato giù di colpo/botto | accasciat*`,
   colour: "labbra/viso/faccia/dita … blu/grigi*/pallid*/bluastr*/viola | pelle … grigi*/pallid*/bluastr* | molto/così/tutta/tutto pallida/pallido | bianca/bianco come | diventata/diventato … grigi*/pallid*/blu/bluastr* | cianotic*",
   spots: "macchie/eruzione/puntini/sfogo",
   pressed: "premo/premere/premendo/bicchiere/vetro/schiacci*",
@@ -66,9 +75,9 @@ const words = {
   heart: "cuore … veloce/velocissimo/impazzito/impazzata/mille | polso/battito … veloce/accelerat* | tachicardia",
   took: "preso/presa/prese/presi/ingoiato/ingoiate/ingoiati/ingerito/mandato",
   many: "otto/nove/dieci/dodici/quindici/venti/trenta/quaranta/cinquanta/8/9/10/12/14/15/16/18/20/24/25/30/40/50",
-  strongPill: "morfina/oramorph/ossicodone/oxycontin/depalgos/tramadolo/contramal/codeina/fentanyl/durogesic/cerotto/cerotti/patch | @pills",
+  strongPill: "morfina/oramorph/ossicodone/oxycontin/depalgos/tramadolo/contramal/codeina/codeine/fentanyl/durogesic/cerotto/cerotti/patch | @pills",
   gotIt: "preso/presa/prese/presi/ingoiato/messo/dato",
-  doubled: "doppia/doppio/due/tripla/tre/raddoppiato | due volte | seconda dose",
+  doubled: "doppia/doppio/due/tripla/tre/raddoppiato | due volte | seconda dose | più … del/di dovuto/quanto/solito",
   mistake: "sbaglio/errore/distrazione/sbagliato/sbagliata/sbadataggine | senza accorgermene/pensarci/volere | mi sono confusa/confuso",
   drowsy: "sonnolent*/assonnat*/intontit* | @cant … sveglio/sveglia/aperti | mi addormento in/continuamente/sempre | molto/tantissimo/troppo/tanto sonno",
   overdose: `
@@ -156,7 +165,7 @@ const words = {
 };
 const names = {
   ambulance: "un'ambulanza che serve", numbLeg: "una gamba che resta addormentata o debole dopo l'iniezione", numbFoot: "un piede o una gamba che non si sente dopo l'operazione", vomitBlood: "vomito con sangue", shivering: "brividi che non passano, o una temperatura molto alta o molto bassa",
-  noBreath: "qualcuno che non respira", chest: "dolore al petto", breath: "difficoltà a respirare", attack: "un ictus o un infarto", throat: "labbra, lingua o gola gonfie",
+  notWoken: "qualcuno che non si sveglia", noBreath: "qualcuno che non respira", chest: "dolore al petto", breath: "difficoltà a respirare", attack: "un ictus o un infarto", throat: "labbra, lingua o gola gonfie",
   confusion: "confusione o difficoltà a parlare", faint: "uno svenimento", colour: "pelle o labbra blu, grigie o pallide", rash: "macchie che non scompaiono se si preme",
   heart: "un cuore che batte molto veloce", overdose: "un sovradosaggio", pouring: "un sanguinamento forte o che non si ferma", hipOut: "un'anca che forse è uscita dalla sede", fall: "una brutta caduta", die: "voler morire", harm: "farsi del male",
   despair: "non riuscire più ad andare avanti", legAfterFall: "una gamba che non regge dopo una caduta", legTurned: "una gamba che all'improvviso sembra più corta, storta o girata", hipCantStand: "un'anca che all'improvviso non regge il peso",

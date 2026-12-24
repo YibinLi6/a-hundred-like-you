@@ -26,15 +26,20 @@
  *        says how that is read
  * alone  true for somebody who should not be left alone with it. The page has its own words then
  */
+// "I'm confused" and "I'm so sleepy" are everyday words, but next to one of these they are for 999: cards H09 and H15.
+const DROWSY_WITH = ["fever", "feverish", "chilled", "shivering", "sorePee", "cantPee", "wound", "leg", "hotJoint", "bleeding", "coughingBlood", "headKnock"];
+const MUDDLED_WITH = [...DROWSY_WITH, "fall"];
+
 export const SIGNS = [
   { id: "noBreath", call: "999", isStrict: true, when: ["noBreath -badBreath"] },
+  { id: "notWoken", call: "999", when: ["cantWake -justWaking"] },
   { id: "chest", call: "999", or: "A&E", isStrict: true, when: ["chest", "upperBack +operated"] },
   { id: "breath", call: "999", or: "A&E", isStrict: true, when: ["breath", "outOfBreath onset -usual", "outOfBreath soreLeg -usual -effort", "outOfBreath leg -usual", "outOfBreath +operated -usual", "outOfBreath +after -usual", "veryBreathless -effort -usual", "badBreathing sudden -usual", "badBreathing +operated -usual", "fall veryBreathless"] },
   // Out of breath on the stairs is an everyday word, but not for somebody who had to sit down there.
   { id: "breath", call: "999", or: "A&E", when: ["wasBreathless hadToStop -usual"] },
   { id: "attack", call: "999", isStrict: true, when: ["attack", "face -usual", "limp atOnce", "limp,sudden", "limp,woke,-usual", "lost atOnce"] },
   { id: "throat", call: "999", when: ["throat"] },
-  { id: "confusion", call: "999", or: "A&E", when: ["slurred", "nonsense -dementia", "confused sudden -dementia", "confused +operated -dementia", "confused +after -dementia"] },
+  { id: "confusion", call: "999", or: "A&E", when: ["slurred", "nonsense -dementia", "confused sudden -dementia", "confused +operated -dementia", "confused +after -dementia", "muddledBy -dementia", "gotIt strongPill doubled muddled", ...MUDDLED_WITH.map((sign) => `muddled ${sign} -dementia`), ...DROWSY_WITH.map((sign) => `drowsy ${sign}`)] },
   { id: "faint", call: "999", or: "A&E", when: ["faint"] },
   { id: "colour", call: "999", or: "A&E", when: ["colour", "pale -usual", "limbTurned -bruise", "limbColour onset -bruise", "limbColour +operated -bruise", "limbColour +after -bruise"] },
   { id: "rash", call: "999", or: "A&E", when: ["spots +pressed"] },
