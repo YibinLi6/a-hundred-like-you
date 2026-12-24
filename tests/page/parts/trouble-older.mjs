@@ -89,6 +89,7 @@ export function troubleOlder(world) {
       assert.match(await inSight(page), /could not load all of its parts/);
     });
   }
+
   // "Check our work" in a browser that is too old: "The tables are on their way." for ever, and six grey buttons.
   test("“Check our work” says it, too, in a browser that is too old", async (t) => {
     const page = await openPage(t, world.sites, { path: "check/", before: asInSafari15, whole: false, expected: /Invalid regular expression/ });

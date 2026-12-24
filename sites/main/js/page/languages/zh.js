@@ -30,6 +30,7 @@ const sentences = {
   "Set up the AI guide": "设置AI助手",
   "AI guide: on": "AI助手：已开",
   "Load it again": "重新加载",
+  "If this page looks bare, some of its parts did not come. {1}": "如果本页看起来不完整，说明有些部分没有加载出来。{1}", // not read yet
   "Thinking about a new hip or knee?": "正在考虑换髋关节或膝关节吗？",
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1}，{2}先见见{3}一百个{4}像您这样的人。",
   "Before": "点头之前",

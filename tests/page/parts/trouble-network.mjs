@@ -25,6 +25,18 @@ export function troubleNetwork(world) {
     }
   });
 
+  // The line goes in the first half second. The words of the page are there, but none of its looks and no script. It is a
+  // white page with small print and dead buttons, and nothing says that it should look different.
+  test("whoever gets the page without its looks reads how to go on", async (t) => {
+    const page = await openPage(t, world.sites, { before: (page) => page.route(/\.(?:css|js)$/, (route) => route.abort()), whole: false, expected: FAILED });
+    const line = page.getByText("If this page looks bare, some of its parts did not come.");
+    assert.ok(await line.isVisible());
+    await page.unrouteAll();
+    await line.getByRole("link", { name: "Load it again" }).click();
+    await ready(page);
+    assert.equal(await page.getByText("If this page looks bare").isVisible(), false, "with the looks there it says nothing");
+  });
+
   // Somebody's Wi-Fi blinks for a second while the page loads. Every message was answered with "No AI is set up" from
   // then on, and nothing but a reload brought the AI back.
   for (const [what, file] of [["the list of the guide's agents", "agent-manifest.json"], ["one of the guide's scripts", "runtime/engine.js"]]) {

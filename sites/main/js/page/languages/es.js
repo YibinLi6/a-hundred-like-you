@@ -29,6 +29,7 @@ const sentences = {
   "Set up the AI guide": "Configurar la IA",
   "AI guide: on": "IA activada",
   "Load it again": "Volver a cargarla",
+  "If this page looks bare, some of its parts did not come. {1}": "Si esta página se ve incompleta, es que no han llegado todas sus partes. {1}", // not read yet
   "Thinking about a new hip or knee?": "¿Está pensando en una prótesis de cadera o de rodilla?",
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
