@@ -244,6 +244,6 @@ export default {
     ve/ven/verá/veo/ver … otra vez/de nuevo … cirujano/cirujana/médico/doctor | cirujano/cirujana/médico … otra vez/de nuevo`,
 
   // These only say with which joint it is.
-  "partial knee": "parcial/parciales/unicompartimental | media rodilla/prótesis",
+  "partial knee": "parcial/parciales/unicompartimental | media rodilla/prótesis | mitad de la/mi rodilla | solo/sólo la parte/mitad",
   "full knee": "rodilla entera/completa/total | prótesis total/completa/entera | total de rodilla/cadera",
 };

@@ -93,6 +93,11 @@ test("what the page asks in its own words reads as English, and the desk still k
   }
 });
 
+test("whoever had half the knee replaced asks as somebody with a partial new knee", async () => {
+  const long = "A mí solo me cambiaron media rodilla, la parte de dentro. El fisio dice que en una sola clase me enseña a ponerme de rodillas. ¿Eso sirve o es por cobrar?";
+  assert.equal(await asked(long, "evidence", { first: null }), "What helps with kneel down and get up again after a partial new knee?");
+});
+
 test("a model's request goes when the words say too little", async () => {
   assert.equal(await asked("And for hips?", "evidence", { request: "What helps people kneel after a new hip?" }), "What helps people kneel after a new hip?");
 });

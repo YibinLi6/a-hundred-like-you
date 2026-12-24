@@ -248,6 +248,6 @@ export default {
   "check-up": "checkup/checkups/followup/followups | check/follow up/ups | see … surgeon/consultant again/after | next/after/first/six/6 week/weeks appointment/check | outpatient/outpatients | see/seeing you/me/us again | see/seen/seeing … again … op/operation/after | last/next/final appointment",
 
   // These only say with which joint it is.
-  "partial knee": "half/partial knee/replacement/one | half a/the knee | partial/unicompartmental",
+  "partial knee": "half/partial knee/replacement/one | half a/the/my/her/his/your/of knee | half of my/her/his/the/a knee | only/just half/part/partly | partly/partially replaced/done | inner/outer half/side/part | partial/unicompartmental",
   "full knee": "whole/full/total/complete new/_ knee/replacement/one | whole/full/total knee/replacement/one | not … half/partial",
 };
