@@ -77,6 +77,10 @@ function rulesOf(code) {
     fine: whole(line("fine")),
     one: whole(code === "tr" ? line("one") : `${line("one")}${gap}${small()}${notPage}${gap ? "[a-z0-9]+" : "[^/~]"}`),
     doubt: whole(line("doubt")),
+    soft: whole(line("soft")),
+    asks: whole(line("asks")),
+    whether: whole(line("whether")),
+    idle: whole(line("idle")),
     denial: whole(`(?!(?:without|sin|sans|ohne|senza|sem|bez|fara|olmadan)${end})(?:${patternOf(CLAIMS.get(code).never)}|${line("not")})`),
     wish: whole(line("wish")),
     isNotLast: ["de", "tr"].includes(code), // "Sie dürfen nach 9 Tagen nicht fahren"

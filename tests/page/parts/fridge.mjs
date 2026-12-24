@@ -124,6 +124,33 @@ export function fridge(world) {
     await link.waitFor();
   });
 
+  for (const code of Object.keys(SAYS)) {
+    test(`${code}: on a phone the way to it also stands beside the button of the last answer, and nothing moves for it`, async (t) => {
+      const { page } = await open(t, { code, place: { scene: "answer", question: "knee-night" }, ...PHONE }), link = page.locator("#answer:not(.asking) .next .too");
+      await link.waitFor();
+      /** Where everything stands, once the last line has come. */
+      const places = async (before = null) => {
+        const now = await boxes(page, "#answer :is(.result, .stand, .sides, .next .btn, .info)");
+        if (JSON.stringify(now) === JSON.stringify(before)) return now;
+        await page.waitForTimeout(300);
+        return places(now);
+      };
+      await page.waitForLoadState("networkidle");
+      const all = await places(), [[button], [beside]] = [await boxes(page, "#answer .next .btn"), await boxes(page, "#answer .next .too")];
+      assert.ok(beside.left > button.right && beside.right <= PHONE.width && beside.top >= button.top - 1 && beside.bottom <= button.bottom + 1, `${JSON.stringify(beside)} beside ${JSON.stringify(button)}`);
+      await link.evaluate((one) => { one.style.display = "none"; });
+      assert.deepEqual(await places(), all, "without it everything stands in the same place");
+      await link.evaluate((one) => { one.style.display = ""; });
+      await page.setViewportSize(LAPTOP);
+      assert.equal(await link.isVisible(), false, "a laptop has no free place there");
+      await page.setViewportSize(PHONE);
+      await link.click();
+      await scene(page, "fridge");
+      await page.goBack();
+      await link.waitFor();
+    });
+  }
+
   for (const code of Object.keys(SAYS)) for (const [name, size] of [["a laptop", LAPTOP], ["a phone", PHONE]]) {
     test(`${code}, on ${name}: from the page for the surgeon to a full page for the fridge, with one yes`, async (t) => {
       const says = SAYS[code], { page, asked } = await open(t, { code, place: { scene: "sheet" }, ...size });
@@ -358,6 +385,15 @@ export function fridge(world) {
       assert.deepEqual(cut, []);
     });
   }
+
+  test("on a laptop the small type at the foot is smaller than the lines, which need the room", async (t) => {
+    const { page } = await filled(t);
+    for (const size of [LAPTOP, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      await page.setViewportSize(size);
+      const [lines, foot] = await page.evaluate(() => [".fridge-row li:not(.blank) p", ".origin"].map((part) => parseFloat(getComputedStyle(document.querySelector(`.fridge-door ${part}`)).fontSize)));
+      assert.ok(foot < lines && foot >= 12, `${size.width}x${size.height}: ${foot} pixels below lines of ${lines}`);
+    }
+  });
 
   test("only the paper is printed: dark words on white, and the signs that can't wait in white on black", async (t) => {
     const { page } = await filled(t), { blank, pale, lost, press } = await print(page);

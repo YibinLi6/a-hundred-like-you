@@ -1375,6 +1375,7 @@ const sentences = {
   "Your hospital's own advice comes first.": "Los consejos de su hospital van primero.", // not read yet
   "Made on {1} at {2}.": "Hecha el {1} en {2}.", // not read yet
   "And one for the fridge.": "Y una para la nevera.", // not read yet
+  "And one for the fridge": "Y una para la nevera", // not read yet
   "This page did not load.": "Esta página no se ha cargado.", // not read yet
   "One for the fridge, too": "Una también para la nevera", // not read yet
 
