@@ -3,10 +3,11 @@
 .noise { --wall: 47%; }
 .noise .t-lead { margin-top: .75rem; }
 .noise .inside { padding-bottom: .5rem; }
-.noise .ask { margin-top: 1.75rem; display: grid; gap: .6rem; }
+.noise .ask { margin-top: 1.6rem; display: grid; gap: .6rem; }
 .noise .switch button { padding-inline: .125rem; font-size: clamp(1.25rem, 1.75vw, 1.5625rem); text-align: center; white-space: nowrap; }
 .hides { margin-top: 1rem; min-height: 5.6em; }
-.noise .foot { padding-block: .5rem 2.25rem; }
+.noise [data-own] { margin-top: .4rem; }
+.noise .foot { padding-block: .5rem 2rem; }
 .noise .foot p { font-size: var(--t-small); line-height: 1.4; }
 
 .noise .outside { display: flex; flex-direction: column; }
