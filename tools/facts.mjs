@@ -9,7 +9,7 @@ import path from "node:path";
 import { answerFrom, ofHundred } from "../kit/lib/answer.js";
 import { isAnswerBefore, leavesOut, parseCatalogue } from "../kit/lib/catalogue.js";
 import { layoutOf, levelsOf } from "../kit/lib/layout.js";
-import { shareBefore } from "../kit/lib/own.js";
+import { peopleBefore } from "../kit/lib/own.js";
 import { tally } from "../kit/lib/tally.js";
 import { sayAnswer } from "../shared/count/say.js";
 import { buildDesks } from "./build-desks.mjs";
@@ -164,8 +164,8 @@ function addQuestions(add, catalogue, counts) {
     add(`${question.id}-can`, everyone.can, `People who ${question.can}`);
     add(`${question.id}-people`, everyone.people, `People who answered ${what}, after the operation`);
     addOthers(add, question.id, `people who answered ${what}`, sayAnswer(question, { ...answer, about: {}, regions: REGIONS_IN }).others);
-    const before = shareBefore(catalogue, question, layout, sum);
-    if (before !== null) add(`${question.id}-before`, ofHundred(before), `Of 100 of these same people, how many could do it before the operation`, `${ofHundred(before)} of 100`);
+    const before = peopleBefore(catalogue, question, layout, sum), of100 = before && ofHundred(before.can / before.people);
+    if (before) add(`${question.id}-before`, of100, `Of 100 of these same people, how many could do it before the operation`, `${of100} of 100`);
   }
 }
 

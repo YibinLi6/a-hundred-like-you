@@ -142,9 +142,9 @@ async function makeKeys({ code, name, home }) {
 async function publish({ code, home, answers }, { roster, list, site, catalogueFile }) {
   const folder = path.join(site, code.toLowerCase());
   await mkdir(folder, { recursive: true });
-  // Every desk gives its own figures, because these records are public.
+  // Every desk gives its own figures, all of them, because these records are public.
   await runKit(["publish", "--private", privateFileOf({ home }), "--roster", roster, "--catalogue", catalogueFile, "--site", site,
-    "--list", list, "--own-figures", "--statement", STATEMENT, ...answers.flatMap(({ joint, name }) => ["--answers", `${joint}=${path.join(home, name)}`])],
+    "--list", list, "--own-figures", "--records-are-public", "--statement", STATEMENT, ...answers.flatMap(({ joint, name }) => ["--answers", `${joint}=${path.join(home, name)}`])],
   { reads: [roster, catalogueFile], writes: [home, folder] });
 }
 
