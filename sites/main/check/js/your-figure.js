@@ -36,10 +36,10 @@ export function countAgain(seen, { catalogue, sums, blanked, regions }) {
   const now = count(sums, match);
   const [figure, before] = [now, seen].map(figureOf);
   const isSame = now.people === seen.people && now.can === seen.can;
+  const counted = `${number(now.can)} of ${number(now.people)} ${whom(question, match)}`;
 
-  const words = [];
-  if (!isSame) words.push(`You saw ${before}: ${number(seen.can)} of ${number(seen.people)} people. So these files and our page don't agree.`);
-  words.push(`These files have ${number(now.people)} ${whom(question, match)}. About six months later, ${number(now.can)} of them ${question.can}.`);
+  const words = isSame ? [`That is ${counted}.`]
+    : [`You saw ${number(seen.can)} of ${number(seen.people)} people. These files give ${counted}. So our page and these files don't agree.`];
   words.push(...sayBlanked({ about, match, known: count(sums, about).people, blanked: count(blanked, { ...(match.sex ? match : about), sex: "?" }).people }));
   if (leftOut.length > 0) {
     const names = list(regions.filter(({ id }) => leftOut.includes(id)).map(({ name }) => theRegion(name)));
@@ -60,9 +60,9 @@ const whom = (question, match) => (Object.keys(match).length > 0 ? describeGroup
 function sayBlanked({ about: { sex, ...others }, match, known, blanked }) {
   if (!sex || blanked === 0) return [];
   const had = el("a", { href: "#blank" }, "had to blank out");
-  if (match.sex) return [[`${number(blanked)} more started out the same, but NHS England `, had, " whether they are women or men, so only their hospitals could count them."]];
+  if (match.sex) return [[`${number(blanked)} more started out the same, but NHS England `, had, " whether they are women or men. Only their hospitals know."]];
 
   const isNext = Object.keys(others).every((trait) => match[trait]); // otherwise the reader wanted a wider group
   if (!isNext || known >= ENOUGH_PEOPLE) return [];
-  return [[`Only ${number(known)} of them are known to be ${sex === "woman" ? "women" : "men"}, too few for a fair figure: for ${number(blanked)} more, NHS England `, had, " which of the two they are, and only their hospitals know."]];
+  return [[`Only ${number(known)} of them are known to be ${sex === "woman" ? "women" : "men"}, too few for a fair figure. For ${number(blanked)} more, NHS England `, had, " which of the two they are. Only their hospitals know."]];
 }

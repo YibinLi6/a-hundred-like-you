@@ -238,7 +238,7 @@ export class OwnCount {
     choose.setAttribute("aria-disabled", busy);
     if (busy || !this.#isDone) return;
     relabel(choose, "Choose a file");
-    small.textContent = "It stays on this device.";
+    small.textContent = `${this.#seen ? "An original, if you don't trust our copies. " : ""}It stays on this device.`;
   }
 
   #finish() {
@@ -254,11 +254,11 @@ export class OwnCount {
     const words = [...this.#wrong, ...(again?.words ?? []), ...this.#sayOwn(own)];
     if (missing.length > 0) words.push(`Our ${missing.length === 1 ? "copy" : "copies"} of ${list(missing.map(nameOf))} can't be loaded right now. Get the ${missing.length === 1 ? "original" : "originals"} from NHS England instead.`);
     if (this.#seen && !again && results.length > 0) words.push("Until then, the figure you saw can't be counted again.");
-    if (again && compared > 0) words.push(`In ${seconds} seconds, your browser also compared ${number(compared)} numbers with the desks' tables, and ${equal === compared ? "all" : number(equal)} are equal.`);
+    if (again && compared > 0) words.push(`${equal === compared ? `All ${number(compared)} sums of the desks agree, too.` : `Of ${number(compared)} sums of the desks, ${number(equal)} agree.`} That took ${seconds} seconds.`);
     else if (isExact) words.push(`Counted in your browser in ${seconds} seconds${compared > 0 ? " and compared with the desks' tables" : ""}.`);
     else if (compared > 0) words.push("As long as a year is missing, the numbers can't be equal, but none may be larger than ours.");
     words.push(...this.#sayOut(results, compared));
-    if (own.length === 0 && (again || (isExact && compared > 0))) words.push(this.#invitation());
+    if (own.length === 0 && !again && isExact && compared > 0) words.push(this.#invitation());
     if (results.length > 0 && compared === 0) this.#isDone = false; // the next press asks the regions again
 
     this.#say(this.#head(again?.head ?? this.#sayTotal(compared, equal, isExact)), " ", words.flatMap((some) => [some, " "]));

@@ -46,14 +46,15 @@ test("without any region no part of the page counts with nothing", { skip }, asy
   }
   await untilText(page, "#together [data-status]", /bundles\/knee-kneel\.bin is not there\. .* Another region may work\.$/);
   for (const button of ["#together [data-next]", "#change [data-change]", "#tap [data-ask]"]) assert.ok(await page.locator(button).isDisabled(), `${button} promises something`);
-  assert.ok(await page.locator("[data-without]").isHidden(), "a table without a line");
+  // What would stand there with nothing in it is gone.
+  for (const empty of ["[data-without]", "#change .bench", "#prints [data-published]", "#prints [data-found]", "#tap .you", "#tap .floor"]) assert.ok(await page.locator(empty).isHidden(), empty);
   assert.equal(await textOf(page, "[data-sure]"), "");
   await isPlain(page);
 
   // The AI that keeps to the rules leaves the number to the page, and the page has none.
   await page.getByRole("button", { name: "Done right" }).click();
   await untilText(page, "#lie [data-aloud]", "A visitor sees:");
-  assert.doesNotMatch(await textOf(page, "#lie [data-verdict]"), /counted here/);
+  assert.equal(await textOf(page, "#lie [data-verdict]"), `The figure that belongs there is missing. ${NOBODY} The card exists, so its title stands here.`);
   assert.ok(await page.locator("#lie [data-counted]").isHidden());
 
   // The files can be counted all the same, but there is nothing to compare them with.

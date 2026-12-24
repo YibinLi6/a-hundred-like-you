@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { openPage, ready, textOf, titleOf } from "../helpers/window.mjs";
+import { caption, openPage, ready, textOf, titleOf, write } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
@@ -30,6 +30,14 @@ async function count(page) {
   await page.waitForFunction(() => document.querySelector("#count [data-aloud]").textContent, null, { timeout: 60_000 });
   return said(page);
 }
+/** Where something that a visitor chose can leave the main page, and the check page's words for it. */
+const LEAVES = [
+  [/\/chat\/completions /, "what you type to the guide and the goals on your list"],
+  [/\/bundles\/[\w-]+\.bin /, "Which goals you look at"],
+  [/\/(?:own|usual)\.json /, "which hospital you choose"],
+  [/\/languages\/[\w-]+\.js /, "which language you read"],
+];
+
 /** "12 of 100", the figure on stage. */
 const onStage = async (page) => /^\d+ of 100/.exec(await titleOf(page))[0];
 
@@ -42,7 +50,7 @@ export function checkPart(world) {
     assert.ok((await goOn(page)).startsWith(`You saw ${hers} for "${NAME}". Is that right?`));
     assert.doesNotMatch(page.url(), /kneel|woman|yes/, "the address says nothing about her");
     const words = await count(page);
-    assert.ok(words.startsWith(`${hers}, the same again. These files have ${facts["example-people"].text} women with a disability who could not kneel`), words);
+    assert.ok(words.startsWith(`${hers}, the same again. That is ${facts["example-can"].text} of ${facts["example-people"].text} women with a disability who could not kneel`), words);
 
     await page.goBack();
     await ready(page);
@@ -50,7 +58,7 @@ export function checkPart(world) {
     await page.getByRole("button", { name: /^Everyone/ }).click();
     assert.equal(await onStage(page), everyones);
     assert.ok((await goOn(page)).startsWith(`You saw ${everyones} for "${NAME}".`));
-    assert.ok((await count(page)).startsWith(`${everyones}, the same again. These files have ${facts["knee-kneel-people"].text} people who had a new knee`));
+    assert.ok((await count(page)).startsWith(`${everyones}, the same again. That is ${facts["knee-kneel-can"].text} of ${facts["knee-kneel-people"].text} people who had a new knee`));
   });
 
   test("a figure without a region is counted again without it, and no figure is none there either", async (t) => {
@@ -80,5 +88,38 @@ export function checkPart(world) {
     await ready(page);
     assert.match(await goThere(page), /^One press counts NHS England's files for /);
     assert.ok(await page.locator("#count [data-known]").isHidden());
+  });
+
+  test("what differs between the requests of two visits is what they give away, and the check page names all of it", async (t) => {
+    const visit = async ({ goal, hospital, language, taps, words }) => {
+      const requests = new Set();
+      const page = await openPage(t, world.sites, {
+        kept: visitWith([goal], { hospital, taps }), place: { scene: "answer", question: goal },
+        before: async (page) => {
+          await page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, language);
+          page.context().on("request", (request) => requests.add(`${request.url()} ${request.postData() ?? ""}`));
+        },
+      });
+      await answered(page);
+      await page.locator("#hospital").scrollIntoViewIfNeeded();
+      await page.locator("#hospital .own > div:not([aria-busy]):not(:empty)").waitFor({ timeout: 40_000 });
+      await write(page, words);
+      await Promise.all([page.waitForRequest(/\/chat\/completions$/), page.keyboard.press("Enter")]);
+      await caption(page);
+      return { page, requests };
+    };
+    const [one, other] = await Promise.all([
+      visit({ goal: "knee-kneel", hospital: "RGT", language: "es", taps: { sex: "woman", disability: "yes" }, words: "¿Puedo arrodillarme en el jardín?" }),
+      visit({ goal: "knee-night", hospital: "RRJ", language: "zh", taps: { disability: "no" }, words: "我在夜里能睡好吗？" }),
+    ]);
+    const differ = [...one.requests.symmetricDifference(other.requests)];
+    await one.page.goto(`${world.sites.origins.main}/check/`);
+    const said = await textOf(one.page, "#tap-check .what > div:last-child dd");
+    for (const request of differ) {
+      const [, words] = LEAVES.find(([address]) => address.test(request)) ?? [];
+      assert.ok(words && said.includes(words), `${words ? `"${words}" is not in: ${said}` : "nobody knows of this"}\n${request.slice(0, 300)}`);
+    }
+    for (const [address, words] of LEAVES) assert.ok(differ.some((request) => address.test(request)), `"${words}" was not tried`);
+    assert.match(said, /What you tap about yourself is in none of these\.$/);
   });
 }

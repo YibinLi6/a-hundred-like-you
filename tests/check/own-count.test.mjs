@@ -305,27 +305,26 @@ test("whoever comes from an answer finds their figure there, and it is counted a
   assert.ok(blanked > 1000, "this is what the desks are for");
   const words = [
     `${facts.example.text}, the same again\\.`,
-    `These files have ${text(SEEN.people)} women with a disability who could not kneel down and get up again before the operation\\.`,
-    `About six months later, ${text(SEEN.can)} of them could kneel down and get up again with little or no difficulty\\.`,
-    `${text(blanked)} more started out the same, but NHS England had to blank out whether they are women or men, so only their hospitals could count them\\.`,
-    `In \\d+\\.\\d seconds, your browser also compared ${ALL} numbers with the desks' tables, and all are equal\\.`,
-    "Our copies could be wrong, though\\. Get any of the originals and drop it on this page\\.",
+    `That is ${text(SEEN.can)} of ${text(SEEN.people)} women with a disability who could not kneel down and get up again before the operation\\.`,
+    `${text(blanked)} more started out the same, but NHS England had to blank out whether they are women or men\\. Only their hospitals know\\.`,
+    `All ${ALL} sums of the desks agree, too\\. That took \\d+\\.\\d seconds\\.`,
   ];
   assert.match(await countCopies(page), new RegExp(`^${words.join(" ")}$`));
   assert.equal(await textOf(page, "#count [data-aloud]"), await said(page));
+  assert.equal(await textOf(page, "#count .press"), "Choose a file An original, if you don't trust our copies. It stays on this device.");
   for (const [width, height] of [[1440, 900], [820, 1180], [390, 844], [320, 568]]) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(400);
     assert.deepEqual(await page.evaluate(faultsIn, width), NONE, `at ${width} pixels`);
   }
-  assert.match(await choose(page, [pathOf("knee2324.csv")]), new RegExp(`^${facts.example.text}, the same again\\. .* Your file for knee 2023/24 is the same as ours to the last byte\\. In `));
+  assert.match(await choose(page, [pathOf("knee2324.csv")]), new RegExp(`^${facts.example.text}, the same again\\. .* Your file for knee 2023/24 is the same as ours to the last byte\\. All `));
 });
 
 test("if the files say something else than the figure somebody saw, that comes first", { skip }, async (t) => {
   const others = { ...SEEN, can: SEEN.can + 100 }, fewer = { ...SEEN, people: SEEN.people - 1 };
   assert.notEqual(of100(others), of100(SEEN));
   assert.equal(of100(fewer), of100(SEEN));
-  const differs = (seen) => `You saw ${of100(seen)}: ${text(seen.can)} of ${text(seen.people)} people\\. So these files and our page don't agree\\. These files have ${text(SEEN.people)} women`;
+  const differs = (seen) => `You saw ${text(seen.can)} of ${text(seen.people)} people\\. These files give ${text(SEEN.can)} of ${text(SEEN.people)} women with a disability who [^.]+\\. So our page and these files don't agree\\.`;
   assert.match(await countCopies(await open(t, { before: remember(others) })), new RegExp(`^${of100(SEEN)}, not ${of100(others)}\\. ${differs(others)}`));
   assert.match(await countCopies(await open(t, { before: remember(fewer) })), new RegExp(`^${of100(SEEN)}, but not the same people\\. ${differs(fewer)}`));
 });
@@ -335,14 +334,14 @@ test("a region that was missing in the figure somebody saw is missing in the cou
   const rest = await inFiles({ [BEFORE]: ["0"], [DISABILITY]: ["1"], [SEX]: ["2"] }, (code) => !inLondon.has(code));
   assert.ok(rest.people < SEEN.people);
   const words = await countCopies(await open(t, { before: remember({ ...SEEN, ...rest, leftOut: ["london"] }) }));
-  assert.ok(words.startsWith(`${of100(rest)}, the same again. These files have ${text(rest.people)} women`), words);
+  assert.ok(words.startsWith(`${of100(rest)}, the same again. That is ${text(rest.can)} of ${text(rest.people)} women`), words);
   assert.match(words, /The figure you saw was counted without London, and so is this one\./);
 });
 
 test("the figure for everyone is counted again, too, and nobody is missing in it", { skip }, async (t) => {
   const [people, can] = [facts["knee-kneel-people"], facts["knee-kneel-can"]];
   const words = await countCopies(await open(t, { before: remember({ ...SEEN, match: {}, people: people.value, can: can.value }) }));
-  assert.ok(words.startsWith(`${facts["knee-kneel-everyone"].text}, the same again. These files have ${people.text} people who had a new knee and answered this question. About six months later, ${can.text} of them could kneel`), words);
+  assert.ok(words.startsWith(`${facts["knee-kneel-everyone"].text}, the same again. That is ${can.text} of ${people.text} people who had a new knee and answered this question.`), words);
   assert.doesNotMatch(words, /blank out/);
 });
 
@@ -351,8 +350,16 @@ test("a group that is too small because NHS England had to blank out who is a wo
   const [all, women, blanked] = await Promise.all([hers, { ...hers, [SEX]: ["2"] }, { ...hers, [SEX]: [BLANK] }].map((values) => inFiles(values)));
   assert.ok(women.people < 100 && all.people >= 100, "then the main page counts women and men together");
   const words = await countCopies(await open(t, { before: remember({ ...SEEN, about: { ...ABOUT, now: "3" }, match: { now: "3", disability: "yes" }, ...all }) }));
-  assert.ok(words.startsWith(`${of100(all)}, the same again. These files have ${text(all.people)} people with a disability who`), words);
-  assert.ok(words.includes(`Only ${women.people} of them are known to be women, too few for a fair figure: for ${blanked.people} more, NHS England had to blank out which of the two they are, and only their hospitals know.`), words);
+  assert.ok(words.startsWith(`${of100(all)}, the same again. That is ${text(all.can)} of ${text(all.people)} people with a disability who`), words);
+  assert.ok(words.includes(`Only ${women.people} of them are known to be women, too few for a fair figure. For ${blanked.people} more, NHS England had to blank out which of the two they are. Only their hospitals know.`), words);
+});
+
+test("on the size we film, the figure somebody saw and what the files say are one full screen each", { skip }, async (t) => {
+  const page = await open(t, { height: 810, before: remember(SEEN) });
+  const height = () => page.locator("#count").evaluate((section) => Math.round(section.getBoundingClientRect().height));
+  assert.equal(await height(), 810);
+  await countCopies(page);
+  assert.equal(await height(), 810);
 });
 
 test("without one of the files the figure somebody saw has to wait for it", { skip }, async (t) => {
