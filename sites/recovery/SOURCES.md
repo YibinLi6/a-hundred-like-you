@@ -84,19 +84,18 @@ Left out: smoking, weight and exercises before the operation. They are for a tal
 
 ## H04 If you live alone, plan the first days early
 
-Read: NHS, [After surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/), [Care to support recovery after leaving hospital](https://www.nhs.uk/social-care-and-support/care-after-a-hospital-stay/care-to-support-recovery-after-leaving-hospital-or-after-a-fall-injury-or-illness/), [Personal alarms](https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/personal-alarms-security-systems-and-keysafes/). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
+Read: NHS, [After surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/), [Care to support recovery after leaving hospital](https://www.nhs.uk/social-care-and-support/care-after-a-hospital-stay/care-to-support-recovery-after-leaving-hospital-or-after-a-fall-injury-or-illness/), [Personal alarms](https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/personal-alarms-security-systems-and-keysafes/). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement) and [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
 
 | On the card | Where it stands, and what the page says |
 |---|---|
 | An adult there for at least 24 hours | After surgery, "Plan for your days after surgery", last sentence: at least 24 hours after a general anaesthetic or an epidural |
-| One NHS trust asks for someone overnight and for a few days | North Bristol, "Arrange for support at home", for people who live alone. "Assistance for after your surgery" says the same to everyone |
-| With a spinal injection you may need someone too | After surgery names only a general anaesthetic and an epidural. At North Bristol most people have a spinal anaesthetic ("Spinal anaesthetic"), and it asks for someone all the same |
-| Free care for up to 6 weeks, after a check | Care to support recovery, the paragraph above "When you can get free, short-term care and how to get it": usually 6 weeks at most, and often 1 or 2 |
-| An alarm may cost money | Personal alarms, "Buying a personal alarm" |
+| One hospital wants someone there for the first night and a few days | North Bristol, both leaflets, "Arrange for support at home", for people who live alone: a friend or relative overnight and for a few days. "Assistance for after your surgery" says the same to everyone |
+| One says many cope alone, after a new hip, and staff check that you can | Royal National Orthopaedic Hospital, "Do I need to arrange for someone to stay with me when I go home?": nobody has to be there. Many older and frail people with a new hip manage on their own, and the therapy staff make sure before you leave that you can. It still finds it good if a friend or relative stays for a few days |
+| After a spinal injection, ask about the first night | After surgery names only a general anaesthetic and an epidural. At North Bristol most people with a new hip have a spinal anaesthetic ("Spinal anaesthetic"), and it asks for someone overnight all the same |
+| A free team for up to 6 weeks, from the NHS and social care, and a check decides who gets it | Care to support recovery, the paragraph above "When you can get free, short-term care and how to get it": usually 6 weeks at most, and often 1 or 2. "What care you will get": who is in the team |
+| An alarm can call help if you fall | Personal alarms, the first paragraphs |
 
-Where the pages differ: the Royal National Orthopaedic Hospital, under "Do I need to arrange for someone to stay with me when I go home?", says that nobody has to, and that its staff check first that you can manage. It still finds it good if a friend or relative stays for a few days. That is why the card says that hospitals differ.
-
-Left out: key safes and systems that watch over a home. They stand on the page about alarms.
+Left out: what an alarm costs, key safes, and systems that watch over a home. They stand on the page about alarms. Also left out: carers whom you pay yourself. North Bristol writes that very few people need one.
 
 ## H05 For the carer, or whoever helps at home
 

@@ -178,25 +178,26 @@
   {
     "ref": "H04",
     "title": "If you live alone, plan the first days early",
-    "says": "The NHS says it is good to have an adult there to help for at least 24 hours after the operation. One NHS trust we read asks for someone overnight and for a few days, so tell your hospital early that you live alone. If you need care at home to get better, it can be free for up to 6 weeks.",
+    "says": "The NHS says it is good to have an adult there to help for at least 24 hours after the operation. One hospital wants someone there for the first night and a few days, one says many cope alone. Get ready: tell your hospital early that you live alone, and ask if a free team can help at home for up to 6 weeks.",
     "joints": ["knee", "hip"],
     "goals": [],
     "situations": ["alone", "before"],
     "when": "before",
-    "topics": ["living alone", "help at home", "on my own", "by myself", "nobody", "empty house", "alarm"],
-    "appliesTo": "People in England who will go home to an empty house after a new knee or hip.",
-    "limits": "Hospitals differ, and yours comes first. The 24 hours are for after a general anaesthetic or an epidural. With a spinal injection you may need someone too, so ask. Free care depends on a check of what you need. A personal alarm can call help if you fall, but it may cost money.",
+    "topics": ["living alone", "help at home", "on my own", "by myself", "nobody", "empty house", "at night", "care at home", "need a carer", "alarm"],
+    "appliesTo": "People in England who live alone, or need help at home, after a new knee or hip.",
+    "limits": "The 24 hours count after a general anaesthetic or an epidural. After a spinal injection, ask about the first night. Those who cope alone had a new hip, and staff check that you can. The free team is from the NHS and social care, and a check decides who gets it. An alarm can call help if you fall.",
     "source": "NHS, After surgery",
     "url": "https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/",
     "basis": "official advice",
     "also": [
       { "source": "NHS, Care to support recovery after leaving hospital", "year": 2026, "url": "https://www.nhs.uk/social-care-and-support/care-after-a-hospital-stay/care-to-support-recovery-after-leaving-hospital-or-after-a-fall-injury-or-illness/", "basis": "official advice" },
       { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay knee replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement", "basis": "official advice" },
       { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
       { "source": "NHS, Personal alarms, monitoring systems and key safes", "year": 2022, "url": "https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/personal-alarms-security-systems-and-keysafes/", "basis": "official advice" }
     ],
     "ask": "I live alone. What must be in place before you send me home, and who will arrange it?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "H05",
