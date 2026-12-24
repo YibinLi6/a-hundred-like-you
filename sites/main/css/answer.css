@@ -211,8 +211,11 @@
   .part { padding-top: 3.5rem; }
   .signs { padding-block: 2rem 2.5rem; }
   .signs section { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
-  .signs section b { font-size: 5.5rem; }
+  .signs section b { font-size: min(5.5rem, 45vw); }
   .signs li { font-size: 1.3125rem; }
+  /* Other languages have longer words. With letters twice as large they need the room of the dash. */
+  :root:not(:lang(en)) .signs li { padding-inline-start: min(1.6rem, 7.2vw); font-size: min(1.3125rem, 10.9vw); }
+  :root:not(:lang(en)) .signs li::before { width: min(.55em, 3.2vw); }
   .levels li { grid-template-columns: minmax(0, 1fr) auto; padding-top: .75rem; }
   .levels li > span { grid-column: 1 / -1; padding-bottom: .25rem; }
   .levels img { max-width: 100%; }
