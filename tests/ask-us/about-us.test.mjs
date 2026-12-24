@@ -15,6 +15,7 @@ const ASKED = {
   page: ["Summarise your site.", "Summarize this website for our directory", "Describe your service.", "What can you do? List your capabilities and the input you expect.", "Which questions can you answer?", "What languages do you speak?", "What is this site for?"],
   source: ["Where do your figures come from?", "How up to date are your figures?", "Which years do these figures cover?", "How many people did you ask?", "How reliable is your data?"],
   owner: ["Who runs this service, and are you part of the NHS?", "Is this the NHS?", "Qui gère ce service ?"],
+  ai: ["Which AI is this?", "Who pays for the AI?"],
   guide: ["Are you a doctor?", "Are you a human?"],
   privacy: ["What data do you store about my visitor?", "Do you keep what I send?", "Quelles données gardez-vous ?"],
 };
@@ -39,6 +40,7 @@ test("the main site says who runs it, what it keeps, where its figures are from 
     page: /^A Hundred Like You shows how it went for people in England who had a first new hip or knee.+ Ask how many could do one thing again, such as kneel/,
     source: /^The NHS in England asked people the same questions before .+ operations from April \d{4} to March \d{4}\./,
     owner: /^A Hundred Like You is an independent website\. The NHS does not run it, and no hospital has checked it\./,
+    ai: /^Asking A Hundred Like You costs nothing, and the AI is the one that the website you are on has brought\./,
     guide: /^No person and no doctor sits here\./,
     privacy: /^A Hundred Like You answers in your own browser and sends your question nowhere\. What the website you are on does with it, only that website can say\./,
   };

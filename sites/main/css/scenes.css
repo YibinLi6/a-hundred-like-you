@@ -264,6 +264,7 @@
 @media (min-width: 60.01rem) {
   [data-papers="1"] .leaf { padding: 1.625rem 2rem 1rem; font-size: 1.5rem; }
   [data-papers="1"] :is(.leaf h3, .quoted > p:first-child a) { font-size: 3rem; }
+  [data-papers="1"] .leaf .signs section > :first-child { font-size: 2.25rem; } /* "appointment" has to fit into the first column */
   [data-papers="1"] .leaf > .leaf-ask { margin: .875rem -2rem 0; padding: .75rem 2rem .875rem; font-size: 1.875rem; }
   [data-papers="1"] .leaf-foot { margin-top: 1.25rem; font-size: 1.375rem; }
   [data-papers="1"] .quoted .t-sub { font-size: var(--t-head); }

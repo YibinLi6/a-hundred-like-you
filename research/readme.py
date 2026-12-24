@@ -226,7 +226,7 @@ def answers_that_look_wrong():
     return f"""## Answers that look wrong
 
 These answers don't fit what the same people say on the rest of the form. We don't know why. **It says nothing about care at
-these hospitals.** {left_out} [faults.md](faults.md) describes each one for NHS England, with a way to see it for yourself.
+these hospitals.** {left_out} [faults.md](faults.md) describes each one, with a way to see it for yourself.
 
 {table(["Which answers", "Where", "What we see"], rows)}
 

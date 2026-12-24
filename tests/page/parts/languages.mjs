@@ -3,10 +3,11 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { listen } from "../helpers/ears.mjs";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { answered } from "./walk.mjs";
@@ -67,7 +68,7 @@ const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => 
 }, [ENGLISH, may]);
 
 /** The tab has turned into this language before. */
-const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
+export const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
 const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
 /** The files of languages that a window has fetched. */
 function filesOf(page) {
@@ -154,6 +155,32 @@ export function languages(world) {
       assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
     });
 
+    test(`${code}: whoever listens hears once that the page has turned, who translated it and when to call for help`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale, before: listen, kept: visitWith([], { off: true }) });
+      const heard = async (count) => { // what was said by itself since the last time, once so many lines are there
+        await page.waitForFunction((count) => said.filter((line) => line.startsWith("says: ")).length >= count, count);
+        await page.waitForTimeout(900); // for a line too many
+        return (await page.evaluate(() => globalThis.said.splice(0))).filter((line) => line.startsWith("says: "));
+      };
+      const isTheLine = (line) => language.madeBy.test(line.replace("says: ", "")) && language.urgent.test(line);
+      await page.locator("#language").focus();
+      await heard(0);
+      await page.keyboard.press("Enter");
+      const turning = await heard(1);
+      assert.deepEqual(turning.map(isTheLine), [true], turning.join(" | "));
+      await page.keyboard.press("Enter");
+      assert.deepEqual(await heard(1), ["says: This page is in English now."]);
+      // In another tab it is the first message that turns the page. By then a new title stands there, so nothing cuts the line off.
+      const other = await openPage(t, world.sites, { ...PHONE, locale, before: listen, kept: visitWith([], { off: true }) });
+      await other.locator("#say").fill(language.words);
+      await other.keyboard.press("Enter");
+      await scene(other, "heard");
+      await other.locator(".voice p", { hasText: language.urgent }).waitFor();
+      const said = await other.evaluate(() => globalThis.said), title = said.findLastIndex((line) => line.startsWith("heading: ")), at = said.findIndex(isTheLine);
+      assert.ok(at > title, `title ${title}, line ${at}: ${said.join(" | ")}`);
+      assert.equal(said.filter(isTheLine).length, 1);
+    });
+
     test(`${code}: the first message turns the page by itself, and whoever goes back to English stays there`, async (t) => {
       const page = await openPage(t, world.sites, { ...PHONE, locale: "en-GB", kept: visitWith([], { off: true }) });
       assert.equal(await page.locator("#language").isVisible(), false);
@@ -168,11 +195,25 @@ export function languages(world) {
       await page.locator("#language").click();
       await turned(page, "en");
       assert.equal(await page.locator("#turned").isVisible(), false);
-      assert.match(await textOf(page, "#heard .foot"), /^Next: /);
+      assert.match(await wayOn(page).innerText(), /^Next: /);
       await page.locator("#guide textarea").fill(language.words);
       await page.keyboard.press("Enter");
       await page.waitForTimeout(1500);
       assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+    });
+
+    test(`${code}: who has translated the page is said where it turns, and not a second time beside a number`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale, kept: visitWith(GOALS), place: { scene: "heard" } });
+      await page.locator("#language").click();
+      await turned(page, code);
+      assert.match(await textOf(page, "#turned"), language.madeBy);
+      await wayOn(page).click();
+      await answered(page);
+      assert.equal(await page.locator("#turned").isVisible(), false);
+      await page.reload();
+      await turned(page, code);
+      await answered(page);
+      assert.equal(await page.locator("#turned").isVisible(), false);
     });
 
     for (const [how, size, off] of [["with the AI, on a large screen", { width: 1440, height: 900 }, false], ["without an AI, on a phone", PHONE, true]]) {
@@ -185,10 +226,10 @@ export function languages(world) {
         await page.locator("#language").click();
         await turned(page, code);
         await isFine("the first screen");
-        await page.locator("#arrive .examples button").first().click();
+        await page.locator("#examples-strip button").first().click();
         await scene(page, "heard");
         await isFine("what was heard");
-        await page.locator("#heard .foot .btn").first().click();
+        await wayOn(page).click();
         await scene(page, "about");
         while (await page.locator("#about").isVisible()) {
           const title = await titleOf(page);

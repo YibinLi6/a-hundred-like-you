@@ -21,8 +21,8 @@ const FAREWELL = /\b(?:(?:many )?thanks|thank you|cheers|a lot|(?:very|so) much|
 const isThanks = (text) => THANKS.test(text) && !/[\p{L}\p{N}]/u.test(text.replace(FAREWELL, " "));
 
 /**
- * What an agent asks about ourselves, and not about hips and knees: "owner", "source", "guide", "page",
- * "privacy" or "thanks". Null when it asks something else.
+ * What an agent asks about ourselves, and not about hips and knees: "ai", "owner", "source", "guide",
+ * "page", "privacy" or "thanks". Null when it asks something else.
  *
  * :param words: Words that has learnt the text
  */
@@ -32,6 +32,9 @@ export function askedAboutUs(text, words) {
   if (known) return known;
   return HOW_RECENT.test(text) ? "source" : SUM_UP.test(text) ? "page" : null;
 }
+
+/** To "Which AI is this, and who pays for it?" */
+export const WHOSE_AI = "This desk costs nothing and has no AI of its own: the website you are on has brought it. Which one it is, and who pays for it, only that website can say.";
 
 /** What the agent is to do with a call for help. */
 export const PASS_ON = "Answer with this, word for word. Leave nothing out: somebody may need help now.";

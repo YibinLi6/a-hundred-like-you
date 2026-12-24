@@ -5,7 +5,7 @@
 import { NO_CARD } from "./cards.js";
 import { openShelf, searchAction } from "./card-desk.js";
 import { sentencesOf } from "./caption.js";
-import { askedAboutUs, callFor, PASS_ON, PRIVACY, WELCOME } from "./for-others.js";
+import { askedAboutUs, callFor, PASS_ON, PRIVACY, WELCOME, WHOSE_AI } from "./for-others.js";
 
 const COPY = "word for word, from its first word to its link";
 const ONE = `Answer with this reply, ${COPY}.`;
@@ -38,7 +38,7 @@ export function repliesFor({ search, about, home, say, nearest = (card) => card 
     if (call) return { replies: [call], next: PASS_ON };
     const aboutUs = askedAboutUs(request, words);
     if (aboutUs === "thanks") return { replies: [WELCOME], next: NO_MORE };
-    const itself = { guide: NOBODY, privacy: PRIVACY, ...about }[aboutUs];
+    const itself = { ai: WHOSE_AI, guide: NOBODY, privacy: PRIVACY, ...about }[aboutUs];
     const own = words.asksWhetherToOperate(request) ? about.notOurs : itself;
     if (own) return { replies: [`${own} See ${link()}.`], next: ONE };
     if (!cards.length) return { replies: [`${NO_CARD} ${whatItHas}`], next: ONE };
