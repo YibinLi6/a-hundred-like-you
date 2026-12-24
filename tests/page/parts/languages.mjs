@@ -36,7 +36,7 @@ const SPANISH = {
   words: "Quiero volver a arrodillarme en mi jardín y dormir toda la noche. Es la rodilla.", alone: "Vivo sola", askBoth: "Preguntar a las dos",
   whenToCall: "¿Cuándo tengo que llamar a un médico después de la operación?",
   sheet: ["Para mi cita", "Lo que me importa", "de cada 100 personas como yo", "Lo que quiero preguntar"],
-  forMother: { words: "Mi madre ya no puede ponerse los calcetines. Es la cadera.", figure: /^\d+ de cada 100 personas como su madre /, sheet: "Para la cita de mi madre" },
+  forMother: { words: "Mi madre ya no puede ponerse los calcetines. Es la cadera.", figure: /^\d+ de cada 100 personas como su madre /, make: "Hacer una hoja para la cita de mi madre", sheet: "Para la cita de mi madre" },
 };
 
 const CHINESE = {
@@ -51,7 +51,7 @@ const CHINESE = {
   words: "我想再跪在花园里种花，晚上睡个整觉。是膝盖。", alone: "我一个人住", askBoth: "两个都问",
   whenToCall: "手术后什么时候要给医生打电话？",
   sheet: ["我看医生用的问题单", "我在意的事", "每100个像我这样的人中，有", "我想问的问题"],
-  forMother: { words: "我妈妈已经穿不上袜子了。是胯部。", figure: /^每100个像您妈妈这样的人中，有 ?\d+ ?人能/, sheet: "我妈妈看医生用的问题单" },
+  forMother: { words: "我妈妈已经穿不上袜子了。是胯部。", figure: /^每100个像您妈妈这样的人中，有 ?\d+ ?人能/, make: "为我妈妈看医生准备一张问题单", sheet: "我妈妈看医生用的问题单" },
 };
 
 /** Words that hardly a sentence of ours does without in English, and that no other language of the page has. */
@@ -332,7 +332,7 @@ export function languages(world) {
       const page = await inside(t, language, { kept: visitWith([{ quote: forMother.words, question: "hip-socks" }]), place: { scene: "answer", question: "hip-socks" } });
       await answered(page);
       assert.match(await titleOf(page), forMother.figure);
-      await goTo(page, { scene: "sheet" });
+      await page.locator("#answer .next").getByRole("button", { name: forMother.make, exact: true }).click();
       await page.locator("#sheet .table .paper img.deep").first().waitFor();
       const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts();
       assert.ok(sheet.includes(forMother.sheet), sheet);

@@ -1427,6 +1427,7 @@ const asTheirs = { "usted dijo": "yo dije", "usted": "mi {1}", "Usted": "Mi {1}"
 /** What a patient says or asks, when their daughter says it. */
 const fromMe = {
   "Para mi cita": "Para la cita de mi {1}",
+  "para mi cita": "para la cita de mi {1}",
   "Mi operación": "La operación de mi {1}",
   "Mi rodilla": "La rodilla de mi {1}",
   "Mi cadera": "La cadera de mi {1}",

@@ -39,7 +39,8 @@ export function whosePart(world) {
     await tapThrough(page);
     assert.match(await textOf(page, "#wrong"), /not only people like your mum\./);
 
-    await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
+    assert.deepEqual(await page.getByRole("button", { name: /^Make a page for/ }).allInnerTexts(), Array(2).fill("Make a page for my mum's appointment"));
+    await page.getByRole("button", { name: "Make a page for my mum's appointment" }).first().click();
     await scene(page, "sheet");
     await askHere(page, "#sheet .other-sites");
     await page.waitForFunction(() => document.querySelectorAll("#sheet .table .asks li").length > 3);

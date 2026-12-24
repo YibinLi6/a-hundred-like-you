@@ -127,7 +127,7 @@ export function heard(page) {
   /** The button is the yes to what stands above it. It says what comes next, so that nobody is surprised by questions. */
   function whatNext(questions) {
     const { size } = new Set(questions.flatMap(({ id }) => visit.toAsk(id).map(({ name }) => name)));
-    if (questions.length === 0) return t`Make a page for my appointment`;
+    if (questions.length === 0) return fromMe(t`Make a page for my appointment`, page.whose);
     if (size === 0) return t`Yes, show me how it went`;
     return size === 1 ? t`Yes, go on: 1 short question` : t`Yes, go on: ${size} short questions`;
   }
