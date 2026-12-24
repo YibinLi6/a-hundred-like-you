@@ -1,4 +1,4 @@
-"""Writes research/faults.md: what looks wrong in the published files, for the people who publish them.
+"""Writes research/faults.md: what looks wrong in the published files, for everybody who uses them.
 
 Every line of its table is one filter and one count over all rows of a file, so anyone can repeat it
 in a spreadsheet. The words of a check and its counts come from the same rule, so they always agree.
@@ -160,12 +160,12 @@ def main():
     rcb = sum(int(at(rows, "RCB").sum()) for rows in files.values())
     ntp = sum(int((at(rows, "NTP") & (rows["Year"] == TESTED_ON)).sum()) for rows in files.values())
 
-    return write_page("faults.md", f"""# Six things to check in the PROMs record files
+    return write_page("faults.md", f"""# Six things that look wrong in the PROMs record files
 
-For the team at NHS England that publishes Patient Reported Outcome Measures (PROMs) for hip and knee replacement. A Hundred
-Like You is a website for people waiting for a new hip or knee. It counts, from your record files, how others got on. While
-checking the files we found six places where a column does not seem to hold what the data dictionary (version 3.4) says. We
-don't know why. This is about how answers were recorded. **It says nothing about care at these providers.**
+NHS England publishes Patient Reported Outcome Measures (PROMs) for hip and knee replacement, one row for each operation. A
+Hundred Like You counts from these files how people got on. In six places a column does not seem to hold what the data
+dictionary (version 3.4) says. We don't know why. This is about how answers were recorded. **It says nothing about care at these
+providers.** We have not sent this to NHS England yet.
 
 The files are the final releases: {listed(f"[{joint} {year}]" for joint, year in names)}. "NT3" means every `Provider Code` that
 starts with NT3. "…" stands for `Knee Replacement` or `Hip Replacement`.
@@ -192,10 +192,10 @@ not name, in all three years.
 
 {counts(files)}
 
-## What it may change in what you publish
+## What it may change in the published figures
 
-- **The list of outliers.** Points 5 and 6 change the joint score, because it is the sum of the twelve columns. Your
-  [data quality tables]({OUTLIER_TABLE}) (table 6b) list {listed(OUTLIERS)} as lower than expected on the Oxford Hip Score in
+- **The list of outliers.** Points 5 and 6 change the joint score, because it is the sum of the twelve columns. NHS
+  England's [data quality tables]({OUTLIER_TABLE}) (table 6b) list {listed(OUTLIERS)} as lower than expected on the Oxford Hip Score in
   {COUNTED[0]}. Point 6 is strongest at these four. Their mean gain in the file is {then:.1f} points that year, and
   {listed(f"{gain:.1f}" for gain in later)} in the two years after. Elsewhere it is {usual:.1f}.
 - **The share who feel "much better".** If it is counted from `{SUCCESS}`, points 1 and 4 affect it, most of all for hips in
@@ -204,23 +204,23 @@ not name, in all three years.
 
 ## What else we noticed
 
-- The providers in points 1 to 6 have something in common. In your participation files, exactly as many second questionnaires
+- The providers in points 1 to 6 have something in common. In the participation files, exactly as many second questionnaires
   are down as sent as were returned: {as_many_sent_as_returned()}. In 2022/23 this is so at five providers of NVC, among them
   the four of point 6. For RCB none is down as returned in any year, but the record files hold {rcb} rows.
 - In {TESTED_ON} the participation file has no operations for NTP and {returned("NTP", TESTED_ON):,} second questionnaires
   returned. The record files have {spelled(ntp)} of them.
 - {sum(len(rows) for rows in twice.values()) // 2} rows
   ({listed(f"{len(rows) // 2} {joint}s" for joint, rows in twice.items())}) are in the files of both 2022/23 and 2023/24. Every
-  column is the same, apart from the scores you predict and an age or sex hidden in one of them. Compare numbers as numbers:
-  2022/23 writes 48.000 where 2023/24 writes 48.
+  column is the same, apart from the scores that NHS England predicts and an age or sex hidden in one of them. This shows only
+  when numbers are compared as numbers, because 2022/23 writes 48.000 where 2023/24 writes 48.
 - At RRJ, {threes} rows in each file have a 3 in all twelve columns of the joint score after the operation. At all other
   providers together it is {threes_elsewhere}.
 
 ## What we did
 
 We leave the columns of points 1 to 6 out for these codes, in all three years. We use everything else in these rows, and we
-changed no value. On our site "much better" goes {ours[0]} for knees and {ours[1]} for hips. The evidence is in our repository,
-in `research/results/quality.json` under `faults`.
+changed no value. On our site "much better" goes {ours[0]} for knees and {ours[1]} for hips. The evidence is in
+[results/quality.json](results/quality.json), under `faults`.
 
 {links}""")
 

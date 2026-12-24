@@ -34,6 +34,9 @@ function reportIn(content) {
 
 const isAbout = ({ messages }, words) => messages.some(({ role, content }) => role === "user" && String(content).includes(words));
 
+/** What each of its answers says that it took, as the AIs online do. */
+export const USAGE = { prompt_tokens: 1000, completion_tokens: 50, total_tokens: 1050 };
+
 /** A step for when() that waits until the test lets it go on, and then gives this answer. */
 export function gate(answer = null) {
   let open;
@@ -70,9 +73,9 @@ export async function startModel() {
     const message = { role: "assistant", content: text };
     if (calls.length) message.tool_calls = calls.map(({ tool: name, input: own }, index) => ({ index, id: `call-${messages.length}-${index}`, type: "function", function: { name, arguments: JSON.stringify(own) } }));
     const finish_reason = calls.length ? "tool_calls" : "stop";
-    if (!stream) return response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ choices: [{ index: 0, message, finish_reason }] }));
+    if (!stream) return response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ choices: [{ index: 0, message, finish_reason }], usage: USAGE }));
     response.writeHead(200, { "Content-Type": "text/event-stream" });
-    for (const [delta, reason] of [[message, null], [{}, finish_reason]]) response.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: reason }] })}\n\n`);
+    for (const [delta, reason] of [[message, null], [{}, finish_reason]]) response.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: reason }], ...(reason && { usage: USAGE }) })}\n\n`);
     response.end("data: [DONE]\n\n");
   });
   await new Promise((resolve, reject) => {

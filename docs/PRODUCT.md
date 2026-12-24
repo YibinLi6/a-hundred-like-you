@@ -137,7 +137,8 @@ ten languages. An AI translated the page, and no person has read it yet. The pag
 ### When it can't wait
 
 If somebody writes of chest pain, a leaking wound or not wanting to live, no AI is asked first. The number
-to call fills the window, and a tap dials it.
+to call fills the window, and a tap dials it. No list of words knows every way to say it, so the first screen
+names 999 for everybody.
 
 ## The agents
 

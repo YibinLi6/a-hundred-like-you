@@ -242,13 +242,14 @@ export class CardDesk extends Agents {
     return {
       words,
       fitting: findCards(this.cards, words, { joint: words.jointIn(typed) ?? undefined, about: typed }),
-      known: words.asksWhetherToOperate(typed) ? notOurs(this.#about, this.language) : this.#aboutItself(words, typed),
+      known: words.asksWhetherToOperate(typed) ? notOurs(this.#about, this.language) : await this.#aboutItself(words, typed),
       asked: words.isAboutTheChoice(typed),
     };
   }
 
-  #aboutItself(words, typed) {
+  async #aboutItself(words, typed) {
     const topic = words.asksAboutThePage(typed), { mode } = this;
+    if (topic === "ai") return this.aboutTheAi();
     if (topic === "guide") return GUIDE[mode] ?? GUIDE.own;
     return this.#about[topic] ?? (words.asks("privacy", typed) ? PRIVACY[mode] : null);
   }

@@ -15,7 +15,7 @@ const TOOL_FOR = { sheet: "sheet_writer", hospital: "my_hospital_desk", recovery
 const PARTNERS = ["evidence", "recovery", "my_hospital_desk"];
 // Our sentence for each thing people ask about the page. Asked "Is this the NHS?", a small model
 // said yes.
-const ABOUT_THE_PAGE = { owner: "whoseIsIt", source: "whereFrom", guide: "whoAmI", page: "whatThisIs" };
+const ABOUT_THE_PAGE = { ai: "whichAi", owner: "whoseIsIt", source: "whereFrom", guide: "whoAmI", page: "whatThisIs" };
 
 // "Thank you", "Hello" and the like need an answer and no tool.
 const COURTESY = /^(?:ok|okay|great|good|lovely|brilliant|perfect|cheers|hello|hi|hey|bye|goodbye|thanks?|thank you|many thanks|gracias|muchas gracias|hola|merci|bonjour|danke|vielen dank|hallo|grazie|ciao|obrigad[oa]|ola|dziekuje|dzieki|czesc|multumesc|buna|tesekkur\w*|merhaba)\b|^(?:谢谢|謝謝|你好)/;
@@ -192,12 +192,13 @@ function figureMeant(visit, words, named) {
  *
  * :param named: the references in its last answer, unless the visitor has moved on
  * :param askedAt: a Set of the codes of the hospitals whose desks the guide has asked
+ * :param whichAi: which AI answers and who pays for it, if they ask that: see Agents.aboutTheAi
  */
-export function knownAnswer(visit, { named, askedAt }) {
+export function knownAnswer(visit, { named, askedAt, whichAi }) {
   const { finder, questions } = visit;
   const words = latestWords(visit);
   const asks = (kind) => finder.asks(kind, words);
-  const say = sentencesIn(finder.language);
+  const say = { ...sentencesIn(finder.language), whichAi };
   const fridge = fridgeAnswer(words);
   if (fridge && !(visit.goals.length ? wishesMore(visit, words) : findsGoals(visit))) return fridge;
   if (startsWithGoals(visit)) return null;

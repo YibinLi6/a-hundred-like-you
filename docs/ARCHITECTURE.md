@@ -43,7 +43,7 @@ addresses."
 
 | Folder | What | Shipped |
 | --- | --- | --- |
-| `kit/` | the outcome desk kit: CSV in, desk folder out, verifier. No dependencies | yes, for others to use |
+| `kit/` | the outcome desk kit: CSV in, desk folder out, verifier. No dependencies. `kit/python/desk.py` is a second desk in Python, with one package | yes, for others to use |
 | `shared/` | browser code used by several sites: `catalogue/`, `count/`, `crowd/`, `guard/`, `agents/`, `ui/` | each site gets the parts that its `site.json` names |
 | `sites/main/` | the main site | origin 1 |
 | `sites/evidence/`, `sites/recovery/` | the two partner desks | origins 2 and 3 |
@@ -167,6 +167,7 @@ question id and the hash of the region's list of desks (HKDF-SHA-256, then AES-C
 covers the catalogue, all public keys and the noise. The desk whose code sorts first adds the
 stream, the other subtracts it. All arithmetic is modulo 65,536. A hidden table looks random on its
 own. Added up over the region, the streams cancel and the exact region total remains.
+`kit/PROTOCOL.md` has every field and every byte of it, with an example to recompute.
 
 ```
 <desk origin>/region.json                 id, name, epoch, noise, hashes of catalogue and bundles, desks and their public keys
@@ -224,8 +225,8 @@ data that is already public. For data that is not:
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and
 worst swapped (`kit/lib/odd.js`). `bundle` names the totals in which a few people stand alone, where
-each region can say how few (`--smallest`). It also notices when an edition holds mostly the same people
-as the one before it (`kit/lib/totals.js`).
+each region can say how few (`--smallest`). It stops when an edition holds mostly the same people as the
+one before it (`kit/lib/totals.js`).
 
 **Who has to agree.** `docs/FOR-HOSPITALS.md` answers what a hospital's data protection officer asks
 about all this. The page `/kit/for-hospitals/` is made from it, so both say the same.
@@ -497,10 +498,11 @@ asked) are drawn from this class alone, so every desk uses the same ones.
 const agents = new Agents({ base, actions, guardData });
 await agents.start();              // manifest, network, page actions, hooks
 agents.mode                        // "free" (our allowance) | "own" (the visitor's key) | "none"
+await agents.aboutTheAi("es")      // who pays for the AI, which one it is, what this visit has taken: counted from the log
 await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts come from the guard
 agents.stop()
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
-agents.on("step" | "ask-partner" | "partner-reply" | "said" | "cost" | "error" | "relay" | "change", fn)
+agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn)
 agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
 //   "another": they mean another hospital than this one, and are asked which
 agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part
