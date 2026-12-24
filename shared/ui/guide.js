@@ -87,6 +87,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   // --- What stands there --------------------------------------------------------------------------
 
   let slow = 0;
+  /** While a question to the visitor is open, it is not us they are waiting for. */
+  const isAsking = () => Boolean(document.querySelector("dialog[open]"));
+  const isWaitedFor = () => !doing.hidden && !isAsking();
 
   // The button with the focus is about to go. The bar takes the focus, not the message box, because
   // on a phone that would bring up the keyboard.
@@ -109,10 +112,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   function waitLong() {
     slow = setTimeout(() => {
-      // While a question to the visitor is open, it is not us they are waiting for.
-      if (document.querySelector("dialog[open]")) return waitLong();
+      if (isAsking()) return waitLong();
       doing.append(el("span", {}, " ", say.slow));
-      tell(say.slow, () => !doing.hidden);
+      tell(say.slow, isWaitedFor);
     }, SLOW);
   }
 
@@ -234,7 +236,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       const news = saying || say.doing.guide;
       working(news);
       // A screen reader says once that somebody is at work. With every step of theirs the answer would have to wait.
-      tell(news, () => !doing.hidden && !quiet());
+      tell(news, () => isWaitedFor() && !quiet());
     }
     allowed = Boolean(saying);
     const turn = await sendWith(text, { onCaption: (parts) => show(parts) });

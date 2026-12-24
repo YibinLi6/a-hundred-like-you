@@ -134,13 +134,19 @@ export function heard(page) {
     fill(under, questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`));
     const loose = broughtBy(page, (card) => !card.goal);
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));
-    fill(foot, kept.length > 0 && el("button", { class: "btn", type: "button", onClick: () => page.goOn() }, whatNext(questions)),
+    fill(foot, kept.length > 0 && el("button", { class: "btn", type: "button", onClick: goOn }, whatNext(questions)),
       el("button", { class: kept.length > 0 ? "btn line" : "btn", type: "button", onClick: () => page.places.go({ scene: "heard", view: "pictures" }) }, t`Something else`),
       below, questions.length > 0 && questions.every(({ traits }) => traits.length === 0) && el("p", {}, noQuestions(questions.length > 1)));
     look();
   }
 
   let watching = null;
+  /** The goals are kept with this, one after the other. Nobody needs to see that here any more. */
+  function goOn() {
+    watching();
+    watching = null;
+    page.goOn();
+  }
   return {
     section,
     title: t`Here is what I heard`,

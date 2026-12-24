@@ -53,9 +53,9 @@ export function headline(id) {
     element.classList.toggle("wordy", rest.offsetHeight > 3.5 * parseFloat(getComputedStyle(rest).lineHeight));
   }
 
-  let read = ""; // what stood there when it got the focus. A screen reader reads it then
-  let told = ""; // the last result that one was told
-  element.addEventListener("focus", () => { read = element.textContent; });
+  let told = ""; // the last result that a screen reader got as a sentence
+  let isRead = false; // whether the heading has had the focus since then, because that reads it out
+  element.addEventListener("focus", () => { isRead = true; });
 
   return {
     element,
@@ -66,13 +66,13 @@ export function headline(id) {
       figure.setAttribute("aria-hidden", "true");
       told = "";
     },
-    /** Tells a screen reader the result as a sentence: once, and not if it has just read the heading, which says the same. */
+    /** Tells a screen reader the result as a sentence: once, and not if it reads the heading, which says the same. */
     tell(sentence) {
       const words = String(sentence);
       if (words === told) return;
       told = words;
-      const isRead = () => document.activeElement === element && read === element.textContent;
-      tell(sentence, () => words === told && element.checkVisibility() && !isRead());
+      isRead = false;
+      tell(sentence, () => words === told && !isRead && element.checkVisibility());
     },
   };
 }

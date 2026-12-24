@@ -60,6 +60,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let timer = 0;
   let drawn = []; // the ids of the offers that can be read there. No tap sends any other
   let since = Infinity; // when they came up
+  let heard = []; // the ids of those that a screen reader was told about, once
 
   function draw() {
     const all = agents.mode === "none" ? [] : agents.offers ?? [], hidden = !(isPlace && (isGoing || (isTime && !isLater && all.length)));
@@ -96,7 +97,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   function comesUp() {
     since = performance.now();
     fit();
-    // Whoever listens is somewhere else on the page, and has to hear where they can say yes or no.
+    if (String(drawn) === String(heard)) return; // the visitor was somewhere else on the page for a while
+    heard = drawn;
+    // Whoever listens is somewhere else, too, and has to hear where they can say yes or no.
     read(together(...[title, ...slips.querySelectorAll("blockquote")].map((part) => part.textContent), t`The buttons for this are at the end of the page.`));
   }
 

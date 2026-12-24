@@ -19,7 +19,11 @@ const SAID = 30_000;
 const front = () => [...document.querySelectorAll("dialog:modal")].at(-1) ?? document.body;
 
 const voiceIn = (part) => part.querySelector(":scope > .voice");
-const giveVoice = (part) => part.append(el("div", { class: "ears voice", role: "log" }));
+function giveVoice(part) {
+  const voice = el("div", { class: "ears voice", role: "log" });
+  part.append(voice);
+  part.addEventListener("close", () => voice.replaceChildren()); // a dialog that opens again has nothing old to say
+}
 giveVoice(document.body);
 
 /** `still` is asked when the line has its turn. */
