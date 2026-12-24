@@ -71,9 +71,17 @@ export class Places {
     history[way]({ place, mark: this.#mark }, "", addressOf(place));
   }
 
-  /** The first place: where the visitor was before a reload, or where the address leads. */
-  start() {
-    this.go((history.state?.place && this.#placeOf(history.state)) ?? this.#named(location.hash.slice(1)) ?? { scene: "arrive" }, { replace: true });
+  /**
+   * The first place: where the visitor was before a reload, or where the address leads. `last` is for somebody who left
+   * in the middle of the visit to sign in elsewhere, and is sent back to the page's own address.
+   */
+  start({ last = null } = {}) {
+    this.go((history.state?.place && this.#placeOf(history.state)) ?? last ?? this.#named(location.hash.slice(1)) ?? { scene: "arrive" }, { replace: true });
+  }
+
+  /** The end of a sign-in puts the address back, and with that it wipes the step. */
+  markAgain() {
+    if (!history.state?.place) this.#write(this.#now);
   }
 
   /**

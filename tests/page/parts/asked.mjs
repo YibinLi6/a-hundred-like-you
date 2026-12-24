@@ -160,7 +160,7 @@ export function asked(world) {
       const band = page.locator(BAND), questions = () => page.locator("#sheet .table .asks > ul > li").evaluateAll((all) => all.map((one) => one.dataset.id));
       await band.waitFor();
       assert.deepEqual(await cardsOn(page), []);
-      assert.match(await textOf(page, BAND), /^Two other websites may know more to ask\. They are ours too\. The questions they send come onto this page\. The evidence desk .+ The recovery desk .+ Ask both$/);
+      assert.match(await textOf(page, BAND), /^Two other websites may know more to ask\. They are ours too, each with its own subject\. The questions they send come onto this page\. The evidence desk .+ The recovery desk .+ Ask both$/);
       const words = await band.locator("q").allInnerTexts();
       assert.equal(words.length, 2);
       assert.deepEqual(words.map((one) => one.split("?").length - 1), [2, 3], `one question for each goal, and one about living alone: ${words.join(" | ")}`);

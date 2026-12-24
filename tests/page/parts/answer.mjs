@@ -242,7 +242,7 @@ export function answer(world) {
     const read = async (page) => {
       const told = await page.evaluate(() => window.told.splice(0));
       const steps = told.flatMap(({ text, pause, at }) => {
-        const [, region, people, sum] = /^Adding up 256 hospital desks, region by region: (.+), ([\d,]+)\. ([\d,]+) people like you so far$/.exec(text) ?? [];
+        const [, region, people, sum] = /^Adding up 256 hospitals, region by region: (.+), ([\d,]+)\. ([\d,]+) people like you so far$/.exec(text) ?? [];
         return region ? { region, people: number(people), sum: number(sum), pause, at } : [];
       });
       return { steps, pauses: steps.reduce((sum, { pause }) => sum + pause, 0), end: told.at(-1).text, time: told.at(-1).at - steps[0]?.at };

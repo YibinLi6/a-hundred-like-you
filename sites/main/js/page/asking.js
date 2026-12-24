@@ -15,6 +15,9 @@ export const WHOSE = {
   partner: t`somebody else's website. We don't run it and haven't checked it.`,
 };
 
+/** What ours know about, for a low window. There "They are ours too, each with its own subject." says the rest. */
+const SUBJECT = { evidence: t`what research has found`, recovery: t`the first weeks at home` };
+
 /** A website in the middle of a sentence. The one of a hospital has its `place`. */
 const inSentence = ({ kind, name, place }) => DESKS[kind] ?? (place ? t`the desk for ${placeName(place)}` : name);
 export const nameOf = (site) => (site.kind === "partner" ? site.name : capital(inSentence(site)));
@@ -36,7 +39,7 @@ const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, sit
 /** So many characters of what they wrote are enough to know which sentence is meant. Of two sentences the first is. */
 const ENOUGH = 48;
 function reminder(quote) {
-  if (quote.length <= ENOUGH) return quote;
+  if (quote.length <= ENOUGH) return quote.replaceAll(" … ", "\u00A0… "); // no line begins with the dots
   const [first] = quote.split(" … "), end = first.length <= ENOUGH ? first.length : first.lastIndexOf(" ", ENOUGH) + 1 || ENOUGH;
   return `${first.slice(0, end).replace(/[\s.,;:…]+$/, "")}…`;
 }
@@ -45,18 +48,19 @@ function reminder(quote) {
  * What the guide says when it offers to send these requests: { say, more, about, brief, to(site) }. `say` holds its
  * sentences, and `more` what is good to know before a yes: whose websites they are, and in which language they may
  * answer. Where there is only room for two short lines, `about` is what they are about, in the visitor's words or as the
- * name of a goal, and `brief` the question. to(site) has the name of a site and whose website it is.
+ * name of a goal, and `brief` the question. to(site) has the name of a site, whose website it is, and only what it knows
+ * about. On a phone a line more would take room from the people, so `isShort` leaves out why we have two.
  */
-export function offerOf(offers) {
+export function offerOf(offers, { isShort = false } = {}) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
   const sites = sitesOf(offers), isOne = sites.length === 1, areOurs = sites.every(({ kind }) => kind !== "partner");
-  const whose = areOurs && (isOne ? t`It is a website of its own, and ours too.` : t`They are ours too.`);
+  const whose = areOurs && (isOne ? t`It is a website of its own, and ours too.` : isShort ? t`They are ours too.` : t`They are ours too, each with its own subject.`);
   return {
     say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`].filter(Boolean),
     more: [whose, inWhichLanguage(sites)].filter(Boolean),
     about: quotes[0] ?? capital(short(offers[0].goal)),
     brief: t`Shall I ask about it?`,
-    to: (site) => [nameOf(site), WHOSE[site.kind]],
+    to: (site) => [nameOf(site), WHOSE[site.kind], SUBJECT[site.kind]],
   };
 }
 

@@ -15,7 +15,7 @@ const finger = (page, x, y) => page.touchscreen.tap(x, y), mouse = (page, x, y) 
 /** Two taps in the same place, `gap` milliseconds apart and more. A slow finger needs 700, and by then something else can stand there. */
 export async function tapTwice(page, target, gap = 700, hand = finger) {
   await page.waitForTimeout(1100); // to read what is there now
-  await target.scrollIntoViewIfNeeded();
+  await target.evaluate((one) => one.scrollIntoViewIfNeeded()); // at once: a page that draws itself anew can put another button in its place
   const { x, y, width, height } = await target.boundingBox();
   const tap = () => hand(page, x + Math.min(width / 2, 60), y + height / 2);
   const first = tap(); // the page may take its time with it. The finger doesn't wait for that
