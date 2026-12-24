@@ -4,7 +4,7 @@
 // deep. They are counted from the left there as well, one file after the other, so the scale stays the
 // same.
 
-import { cast, drawPerson, sceneOf, SCENES } from "../../crowd/draw.js";
+import { cast, drawPerson, sceneOf, SCENES } from "../../crowd/person.js";
 import { costume } from "../../crowd/stage.js";
 
 const PAPER = {
@@ -20,7 +20,7 @@ const FIELD = { ground: "#F9C22E", quiet: "#E3A81C" };
 /** Who lies or sits takes more room than a place has. So every second, third or fourth is a step further back. */
 const STEPS_BACK = { kneel: 2, ease: 3, windows: 4, socks: 2, chair: 2, work: 2 };
 /** Whose figure it is decides what they wear. */
-const WORLDS = { here: PAPER, england: ENGLAND, yours: SCENES.arrive };
+const WORLDS = { here: PAPER, england: ENGLAND, yours: { ...SCENES.arrive, shade: null } };
 /** How far behind the next row stands, in heights. */
 const BEHIND = .62;
 /** Hands, tools and beds reach over the ends of the line. */

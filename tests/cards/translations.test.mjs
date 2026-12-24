@@ -22,6 +22,8 @@ const KNOWN = {
     unless: /(?<!\p{L})(?:a menos que|salvo|excepto|si no|hasta que)(?!\p{L})/iu,
     familiar: /(?<!\p{L})(?:tú|ti|tu|tus|te|contigo|tuy[oa]s?|puedes|tienes|debes|quieres|vosotros|vuestr[oa]s?)(?!\p{L})/iu,
     heavy: /artroplast|post-?operatori|pre-?operatori|analgésic|tromb[oó]|edema|cicatrizaci|deambul|miembro inferior|extremidad|paciente|intervenci[oó]n|cirug[ií]a mayor|aleatori/i,
+    // "After one of the knee": the guide leaves out what a card says about the other joint, and then nobody knows one what.
+    halved: /^(?:(?!prótesis).)*(?<!\p{L})una (?:parcial )?de (?:rodilla|cadera)/iu,
     quotes: "«»",
     longest: (sentence) => [sentence.split(/\s+/).length, 34, "words"],
   },
@@ -117,6 +119,7 @@ for (const { desk, cards } of shelves) for (const [index, [code, known]] of Obje
       assert.doesNotMatch(other, /[–—!¡！…*_#<>[\]{}%]/, at);
       assert.doesNotMatch(other, known.familiar, at);
       assert.doesNotMatch(other, known.heavy, at);
+      if (known.halved) assert.doesNotMatch(other, known.halved, at);
       for (const mark of "“”„\"«»「」") if (!known.quotes.includes(mark)) assert.ok(!other.includes(mark), at);
       if (/[“"]/.test(english)) for (const mark of known.quotes) assert.ok(other.includes(mark), at);
     }

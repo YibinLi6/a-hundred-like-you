@@ -9,7 +9,8 @@
 
 import { FEW } from "../../../kit/lib/answer.js";
 import { layoutOf, levelsOf } from "../../../kit/lib/layout.js";
-import { countedBehind, ownFigures } from "../../../kit/lib/own.js";
+import { ownFigures } from "../../../kit/lib/own.js";
+import { countedBehind } from "../../../kit/lib/own-check.js";
 import { catalogue, codesIn, regions, sum, truth } from "./built.mjs";
 
 const GROUPS = 400;

@@ -1898,5 +1898,185 @@
   "value": 4.2,
   "text": "4.2",
   "how": "How far noise of 20 people per cell and region moves \"of 100\" for all of England, over every question and group of 3000 or more people: 95 of 100 cases are at most this far off"
+ },
+ "noise-5-own-guess": {
+  "value": 74,
+  "text": "74 of 100",
+  "how": "How often someone who knows the answers of everyone else is right about whether one person took part, if this person's desk gives blurred figures of its own. The person is in 20 tables and in 20 of these figures. A coin gets 50 of 100"
+ },
+ "noise-5-own-guess-two-alike": {
+  "value": 90,
+  "text": "90 of 100",
+  "how": "The same for a person with two operations and the same answers both times"
+ },
+ "noise-5-own-epsilon": {
+  "value": 5.8,
+  "text": "5.8",
+  "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition, whose desk gives blurred figures of its own"
+ },
+ "noise-7-own-guess": {
+  "value": 67,
+  "text": "67 of 100",
+  "how": "How often someone who knows the answers of everyone else is right about whether one person took part, if this person's desk gives blurred figures of its own. The person is in 20 tables and in 20 of these figures. A coin gets 50 of 100"
+ },
+ "noise-7-own-guess-two-alike": {
+  "value": 82,
+  "text": "82 of 100",
+  "how": "The same for a person with two operations and the same answers both times"
+ },
+ "noise-7-own-epsilon": {
+  "value": 3.9,
+  "text": "3.9",
+  "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition, whose desk gives blurred figures of its own"
+ },
+ "noise-10-own-guess": {
+  "value": 62,
+  "text": "62 of 100",
+  "how": "How often someone who knows the answers of everyone else is right about whether one person took part, if this person's desk gives blurred figures of its own. The person is in 20 tables and in 20 of these figures. A coin gets 50 of 100"
+ },
+ "noise-10-own-guess-two-alike": {
+  "value": 74,
+  "text": "74 of 100",
+  "how": "The same for a person with two operations and the same answers both times"
+ },
+ "noise-10-own-epsilon": {
+  "value": 2.6,
+  "text": "2.6",
+  "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition, whose desk gives blurred figures of its own"
+ },
+ "noise-20-own-guess": {
+  "value": 56,
+  "text": "56 of 100",
+  "how": "How often someone who knows the answers of everyone else is right about whether one person took part, if this person's desk gives blurred figures of its own. The person is in 20 tables and in 20 of these figures. A coin gets 50 of 100"
+ },
+ "noise-20-own-guess-two-alike": {
+  "value": 62,
+  "text": "62 of 100",
+  "how": "The same for a person with two operations and the same answers both times"
+ },
+ "noise-20-own-epsilon": {
+  "value": 1.2,
+  "text": "1.2",
+  "how": "The epsilon of differential privacy at a delta of 0.00001, for a person with one operation in one edition, whose desk gives blurred figures of its own"
+ },
+ "noise-5-own-desks": {
+  "value": 240,
+  "text": "240",
+  "how": "So many of our 256 desks could give at least one figure of their own with noise of 5. It has to be about at least 30 people, and the noise must not be able to move it by more than 20 of 100"
+ },
+ "noise-5-own-off-100-to-299": {
+  "value": 1.6,
+  "text": "1.6",
+  "how": "How far noise of 5 moves \"of 100\" in a desk's own figures, over all our desks and questions with 100 to 299 answers: the middle case"
+ },
+ "noise-5-own-off-most-100-to-299": {
+  "value": 5.3,
+  "text": "5.3",
+  "how": "How far noise of 5 moves \"of 100\" in a desk's own figures, over all our desks and questions with 100 to 299 answers: 95 of 100 are at most this far off"
+ },
+ "noise-5-own-off-300-to-999": {
+  "value": 0.7,
+  "text": "0.7",
+  "how": "How far noise of 5 moves \"of 100\" in a desk's own figures, over all our desks and questions with 300 to 999 answers: the middle case"
+ },
+ "noise-5-own-off-most-300-to-999": {
+  "value": 2.1,
+  "text": "2.1",
+  "how": "How far noise of 5 moves \"of 100\" in a desk's own figures, over all our desks and questions with 300 to 999 answers: 95 of 100 are at most this far off"
+ },
+ "noise-7-own-desks": {
+  "value": 233,
+  "text": "233",
+  "how": "So many of our 256 desks could give at least one figure of their own with noise of 7. It has to be about at least 30 people, and the noise must not be able to move it by more than 20 of 100"
+ },
+ "noise-7-own-off-100-to-299": {
+  "value": 2.2,
+  "text": "2.2",
+  "how": "How far noise of 7 moves \"of 100\" in a desk's own figures, over all our desks and questions with 100 to 299 answers: the middle case"
+ },
+ "noise-7-own-off-most-100-to-299": {
+  "value": 7.2,
+  "text": "7.2",
+  "how": "How far noise of 7 moves \"of 100\" in a desk's own figures, over all our desks and questions with 100 to 299 answers: 95 of 100 are at most this far off"
+ },
+ "noise-7-own-off-300-to-999": {
+  "value": 0.9,
+  "text": "0.9",
+  "how": "How far noise of 7 moves \"of 100\" in a desk's own figures, over all our desks and questions with 300 to 999 answers: the middle case"
+ },
+ "noise-7-own-off-most-300-to-999": {
+  "value": 2.9,
+  "text": "2.9",
+  "how": "How far noise of 7 moves \"of 100\" in a desk's own figures, over all our desks and questions with 300 to 999 answers: 95 of 100 are at most this far off"
+ },
+ "noise-10-own-desks": {
+  "value": 226,
+  "text": "226",
+  "how": "So many of our 256 desks could give at least one figure of their own with noise of 10. It has to be about at least 30 people, and the noise must not be able to move it by more than 20 of 100"
+ },
+ "noise-10-own-off-100-to-299": {
+  "value": 3.1,
+  "text": "3.1",
+  "how": "How far noise of 10 moves \"of 100\" in a desk's own figures, over all our desks and questions with 100 to 299 answers: the middle case"
+ },
+ "noise-10-own-off-most-100-to-299": {
+  "value": 9.8,
+  "text": "9.8",
+  "how": "How far noise of 10 moves \"of 100\" in a desk's own figures, over all our desks and questions with 100 to 299 answers: 95 of 100 are at most this far off"
+ },
+ "noise-10-own-off-300-to-999": {
+  "value": 1.3,
+  "text": "1.3",
+  "how": "How far noise of 10 moves \"of 100\" in a desk's own figures, over all our desks and questions with 300 to 999 answers: the middle case"
+ },
+ "noise-10-own-off-most-300-to-999": {
+  "value": 4.2,
+  "text": "4.2",
+  "how": "How far noise of 10 moves \"of 100\" in a desk's own figures, over all our desks and questions with 300 to 999 answers: 95 of 100 are at most this far off"
+ },
+ "noise-20-own-desks": {
+  "value": 191,
+  "text": "191",
+  "how": "So many of our 256 desks could give at least one figure of their own with noise of 20. It has to be about at least 30 people, and the noise must not be able to move it by more than 20 of 100"
+ },
+ "noise-20-own-off-100-to-299": {
+  "value": 5,
+  "text": "5",
+  "how": "How far noise of 20 moves \"of 100\" in a desk's own figures, over all our desks and questions with 100 to 299 answers: the middle case"
+ },
+ "noise-20-own-off-most-100-to-299": {
+  "value": 15.5,
+  "text": "15.5",
+  "how": "How far noise of 20 moves \"of 100\" in a desk's own figures, over all our desks and questions with 100 to 299 answers: 95 of 100 are at most this far off"
+ },
+ "noise-20-own-off-300-to-999": {
+  "value": 2.5,
+  "text": "2.5",
+  "how": "How far noise of 20 moves \"of 100\" in a desk's own figures, over all our desks and questions with 300 to 999 answers: the middle case"
+ },
+ "noise-20-own-off-most-300-to-999": {
+  "value": 8,
+  "text": "8",
+  "how": "How far noise of 20 moves \"of 100\" in a desk's own figures, over all our desks and questions with 300 to 999 answers: 95 of 100 are at most this far off"
+ },
+ "noise-0-silent-off": {
+  "value": 2.2,
+  "text": "2.2 of 100",
+  "how": "How far \"of 100\" is off if somebody works it out for a desk that gives no figures, without noise. They take the figures of all other desks away from the region's total, and know how many people answered at this one. The middle case over all our desks and questions with at least 30 answers"
+ },
+ "noise-0-silent-off-like-region": {
+  "value": 3,
+  "text": "3 of 100",
+  "how": "The same if they simply take the result of the whole region for it"
+ },
+ "noise-5-silent-off": {
+  "value": 8.6,
+  "text": "8.6 of 100",
+  "how": "How far \"of 100\" is off if somebody works it out for a desk that gives no figures, with noise of 5. They take the figures of all other desks away from the region's total, and know how many people answered at this one. The middle case over all our desks and questions with at least 30 answers"
+ },
+ "noise-5-silent-off-like-region": {
+  "value": 3,
+  "text": "3 of 100",
+  "how": "The same if they simply take the result of the whole region for it"
  }
 }
