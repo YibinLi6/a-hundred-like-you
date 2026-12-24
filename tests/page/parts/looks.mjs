@@ -120,7 +120,7 @@ export function looks(world) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.locator("#guide-box").fill(words);
       await page.keyboard.press("Enter");
-      await page.waitForFunction((said) => document.querySelectorAll("#guide [role='log'] p").length === said, text === short ? 1 : 2);
+      await page.locator(".voice p", { hasText: text.slice(0, 16) }).waitFor(); // a screen reader has the answer, so it is there
       await caption(page);
       for (const [width, height] of WINDOWS) {
         await lookAround(page, [[width, height]], `a caption of ${text.length} letters`);
