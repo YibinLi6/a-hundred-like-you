@@ -19,7 +19,7 @@ import { tellsOfAJob } from "./jobs.js";
 import { withoutSlips } from "./slips.js";
 import { isOnlyTold, once, withoutPassing } from "./telling.js";
 import { askedFor, mayAskFor } from "./whose.js";
-import { answerIn, isAnAnswer, nearestToAWish, RUNS } from "./wishes.js";
+import { answerIn, isAnAnswer, nearestAtLeast, nearestToAWish, RUNS } from "./wishes.js";
 
 // More words for the questions than the lists have.
 const MORE = {
@@ -29,6 +29,10 @@ const MORE = {
   stairs: ["step", "basement", "cellar", "attic"],
 };
 
+// Clothes count where somebody puts them on. "In the good shoes", "ladies underwear" and "in another man's trousers" are no goal.
+const PUT_ON = (clothes) => `\\b(?:put\\w*|get\\w*|got|pull\\w*|slip\\w*|tie|ties|tying|do|does|doing|lac(?:e|ing)|into|on(?! (?:my|his|her|their) feet)|off|without|chang\\w*|reach\\w*|wear) (?:\\w+ ){0,4}(?:${clothes})\\b|\\b(?:own|to (?:my|his|her)) (?:\\w+ )?(?:${clothes})\\b|\\b(?:${clothes}) (?:\\w+ )?(?:on|off)\\b|^(?:(?:my|the|his|her|left|right|both|and|or|also|just) )*(?:${clothes})(?: (?:are|is|and|or|again|please|myself|by|without|sideways)\\b.*)?$`;
+const SHOES = { only: new RegExp(PUT_ON("shoes?|boots")), not: /\b(?:dancing|football|walking|running) (?:shoes|boots)\b/ };
+
 // How people tell it when they use none of these words.
 const PLACES = "(?:road|street|lane|block|park|lake|village|prom|promenade|pier|beach|bank|hill|hills|fields?|corridor|path|track|drive|mall|corner|mailbox|letterbox|post office|bus stop|gate|front|town|allotment)";
 const OTHERWISE = {
@@ -37,17 +41,17 @@ const OTHERWISE = {
   night: /\b(?:lie|lying|lay|laying|turn|turning|roll|rolling) (?:\w+ ){0,2}?(?:(?:on|onto) (?:my|his|her|either|that|the) (?:\w+ )?side|over in bed)\b|\b(?:sleeps(?! in (?:his|her|the|a) (?:boots|clothes|coat|van|truck|lorry|cab|car|shed)\b)|insomnia|kip|nod off)\b|\b(?:not|hasnt|havent|barely|hardly|never) (?:\w+ ){0,2}slept\b|\bslept (?:badly|through|in (?:my|his|her|our) (?:own )?bed)\b|\b(?:up|awake) half the night\b/,
   wash: /\b(?:bathtub|the tub|wet room|washes|have a (?:good |long |hot )?soak|(?:in|into|out of|over) the tub)\b/,
   transport: /\b(?:(?:get|getting|hop|hopping) (?:on|off|on and off) (?:the )?(?:number |no )?\d+[a-z]?|(?<!\bfrom (?:the )?)(?:tube|trams?|underground|subway|metro)|cab|minibus|passenger seat|(?:climb\w*|get\w*|haul\w*|clamber\w*) (?:\w+ ){0,3}(?:in|into|out of|down from) (?:(?:my|his|her|the|a) )?(?:\w+ )?(?:truck|van|lorry|pick ?up|ute|jeep|combine|tractor)|to board|boarding|alight\w*|matatu|okada|rickshaw|trains|buses)\b/,
-  walk: new RegExp(`\\b(?:camino|pilgrimage|coast(?:al)? path|pennine way|walking frame|keep(?:ing)? up(?! with (?:the )?(?:payments?|bills?|housework|exercises?|jobs?))|on foot|fells|the fell|munros?|trek\\w*|tramping|trails?|(?:\\w+day )?walkers|walked (?:\\w+ ){0,5}(?:every|each)|every \\w+ (?:\\w+ ){0,3}walked|ramblers?|(?:up|climb\\w*) (?:\\w+ )?(?:ski?dd?aw|snowdon|helvellyn|scafell|kinder|ben \\w+|pen y \\w+|sri pada|the (?:mountains?|munros?))|uphill|downhill|hill ?walk\\w*|to march (?:on|with|in|past|again|at)|two feet|own steam|(?:18|9|nine|eighteen) holes|(?:no|without (?:\\w+ ){0,3}) ?(?:scooter|wheelchair|buggy|trolley))\\b|\\bclimb\\w* (?:\\w+ ){0,3}(?:hills?|temple|fells?|peak)\\b|(?<!\\b(?:steps?|stairs|flights?) )\\b(?:get|getting|go|going|make it|manage|managing|pop|popping|up|down|along|across|end of|far as|back from) (?:\\w+ ){0,3}?(?:the|my|our) (?:\\w+ )?${PLACES}\\b|\\b(?:get|getting|make it|walk\\w*) (?:\\w+ ){0,2}?to the (?:toilet|loo|commode|bathroom)\\b|\\bby foot\\b|\\bdogs? (?:\\w+ ){0,5}(?:lead|leash|fat|walkies|walked)\\b|\\b(?:push\\w* (?:\\w+ )?in|out of) (?:a |the |this |my |his |her )?wheelchair\\b|\\b(?:im|am|hes|shes|is|been|ended up|now) (?:now |stuck )?in a wheelchair\\b|\\b(?:cant|cannot|couldnt|unable to|not able to|no longer|stopped) (?:\\w+ )?(?:go|going|come|coming) (?:out|down(?= \\w)|round|around|over|across|to (?!(?:the |her |his |my |our )?(?:stairs|sleep|bed|bathroom|toilet|loo|choir|bingo|church|chapel|mass|club|pub|temple|mosque|work|school|yoga|golf|class\\w*|matches|games|concerts|dances)\\b)\\w+)\\b(?! (?:of|on|(?:the |into the |to the )?(?:stairs|cellar|basement))\\b)|\\bget(?:ting)? to (?:the |my )?\\w+ (?:on (?:my|his|her) own|by (?:my|him|her)self)\\b`),
+  walk: new RegExp(`^(?:(?:just|only|walk|get|go|make it) )*(?:to|down|up|round|along|as far as|there) (?!.*\\b(?:hospital|doctors?|clinic|surgery)\\b)(?:\\w+ ){0,5}and back\\b|\\b(?:camino|pilgrimage|coast(?:al)? path|pennine way|walking frame|keep(?:ing)? up(?! with (?:the )?(?:payments?|bills?|housework|exercises?|jobs?))|on foot|fells|the fell|munros?|trek\\w*|tramping|trails?|(?:\\w+day )?walkers|walked (?:\\w+ ){0,5}(?:every|each)|every \\w+ (?:\\w+ ){0,3}walked|ramblers?|(?:up|climb\\w*) (?:\\w+ )?(?:ski?dd?aw|snowdon|helvellyn|scafell|kinder|ben \\w+|pen y \\w+|sri pada|the (?:mountains?|munros?))|uphill|downhill|hill ?walk\\w*|to march (?:on|with|in|past|again|at)|two feet|own steam|(?:18|9|nine|eighteen) holes|(?:no|without (?:\\w+ ){0,3}) ?(?:scooter|wheelchair|buggy|trolley))\\b|\\bclimb\\w* (?:\\w+ ){0,3}(?:hills?|temple|fells?|peak)\\b|(?<!\\b(?:steps?|stairs|flights?) )\\b(?:get|getting|go|going|make it|manage|managing|pop|popping|up|down|along|across|end of|far as|back from) (?:\\w+ ){0,3}?(?:the|my|our) (?:\\w+ )?${PLACES}\\b|\\b(?:get|getting|make it|walk\\w*) (?:\\w+ ){0,2}?to the (?:toilet|loo|commode|bathroom)\\b|\\bby foot\\b|\\bdogs? (?:\\w+ ){0,5}(?:lead|leash|fat|walkies|walked)\\b|\\b(?:push\\w* (?:\\w+ )?in|out of) (?:a |the |this |my |his |her )?wheelchair\\b|\\b(?:im|am|hes|shes|is|been|ended up|now) (?:now |stuck )?in a wheelchair\\b|\\b(?:cant|cannot|couldnt|unable to|not able to|no longer|stopped) (?:\\w+ )?(?:go|going|come|coming) (?:out|down(?= \\w)|round|around|over|across|to (?!(?:the |her |his |my |our )?(?:stairs|sleep|bed|bathroom|toilet|loo|choir|bingo|church|chapel|mass|club|pub|temple|mosque|work|school|yoga|golf|class\\w*|matches|games|concerts|dances)\\b)\\w+)\\b(?! (?:of|on|(?:the |into the |to the )?(?:stairs|cellar|basement))\\b)|\\bget(?:ting)? to (?:the |my )?\\w+ (?:on (?:my|his|her) own|by (?:my|him|her)self)\\b`),
   stand: /\b(?:gets|got|straighten\w*|helped|haul\w*|heav\w*|lever\w*|push\w*) (?:(?:me|him|her|my|him|your|them)\w* )?up\b(?! (?:the|a|them|those|these|that|to|with|on|in|at|for|by|and (?:walk|go)|\d)\b)|\b(?:off|on and off|up from) (?:the|a|my) (?:\w+ )?(?:toilet|loo|commode|pew|bench|seat)\b/,
   limp: /\bwalk (?:normal|normally|straight|like (?:a )?normal\w*)\b|\bwithout (?:\w+ ){0,3}(?:sticks?|canes?|crutch(?:es)?|frame|walker|rollator)\b|\b(?:walk\w*|round|about|waddl\w*) (?:\w+ ){0,4}?like (?:a|an|my) (?:\w+ )?(?:penguin|duck|crab|cowboy|drunk\w*|pirate|robot|zombie|gran\w*|old \w+)\b/,
   work: /\b(?:off work|(?:keep|keep on|carry on|go on|continue|still be|stop) working|continue to work|stay (?:at|in) work|keep (?:my|his|her) job|self employed|for a living|my shifts?|(?:whole|full|double|long|\w+ hour) shifts?|(?:weeks|months|time) off|mow|mowing|shovel\w*|gutters|(?:the|his|her|my|own|own the|put the) bins|jobs (?:waiting|to do|need\w*)|my round|the till|(?:do|doing|to|at|with|manage) (?:the )?milking|lambing|tiling|plastering|roofing|cutting (?:the |my )?(?:vegetables|veg|grass|hedges?|turf)|how long (?:\w+ ){1,3}(?:be )?off(?: for| work)?$|mop|mopping|sweeping|washing up|do the dishes|do all (?:the )?works?|look after (?:my|the) (?:goats|cows|sheep|cattle|hens|chickens|pigs|horses|animals|farm|shop|stall)|back on the (?:boat|farm|site|tools|job)|will milk|^milking$|hang(?:ing)? (?:out )?the washing|at the (?:stove|sink|cooker)|(?:make|change|making|changing) the beds?)\b/,
   giveway: /\b(?:goes|going|went|go) (?:on me|from under|out from under)\b|\b(?:knee|hip|leg|joint|it) (?:\w+ ){0,2}?(?:packs? (?:in|up)|gives? out|gave out|giving out|lets go|locks?|locking|locked)\b|\b(?:cant|wont|cannot|canna|cannae|doesnt|not) (?:\w+ )?hold (?:me|him|her)\b|\b(?:unsteady|balance|wobbles?|wobbling|topple|toppling)\b|\b(?:keeps?|kept|scared of|afraid of|frightened of|fear of|worried about) (?:\w+ )?(?:falling|tripping|stumbling|going (?:over|down)(?! (?:it|this|that|the|and)\b))\b|\bbeen down (?:\w+ ){1,2}times\b|\bdown (?:she|he|i) (?:goes|go|went)\b|\b(?:it|knee|hip|leg|thing) went (?:again|on me|from under)\b|\bif (?:he|she|i) (?:goes|go) (?:down|over)\b|\b(?:catch|steady) (?:my|him|her)self\b/,
-  shop: /\b(?:aldi|lidl|tesco\w*|asda|sainsbur\w*|morrisons|waitrose|walmart|costco|kroger|publix|woolworths|woolies|coles|the messages|do a big shop|corner shop|high street|carry\w* (?:\w+ ){0,3}(?:bags|shopping|groceries|vegetables|veg|messages))\b/,
+  shop: /\b(?:get|getting|do|doing|fetch|fetching|for|carry|carrying) (?:the|my|her|his|our) messages\b(?! (?:from|about|by|on|off|that|saying)\b)|\b(?:aldi|lidl|tesco\w*|asda|sainsbur\w*|morrisons|waitrose|walmart|costco|kroger|publix|woolworths|woolies|coles|the messages|do a big shop|corner shop|high street|carry\w* (?:\w+ ){0,3}(?:bags|shopping|groceries|vegetables|veg|messages))\b/,
   stairs: /(?<!\d )\b(?!\d*000\b)\d+ steps\b(?! (?:a|per|every|each|today|yesterday)\b)|\b(?:kerbs?|curbs?|escalators?|banisters?|bannisters?|up to bed|(?:first|second|third|fourth|1st|2nd|3rd|4th|top) floor|(?:two|three|four|2|3|4) up|climb\w* (?:up )?to the|up and down with)\b/,
-  socks: /\b(?:trousers|underwear|knickers|underpants|shoelaces?|slippers on|toe nails?|(?:reach|touch|see|get to|cut) my (?:feet|toes|nails)|dress (?:my|him|her)self)\b/,
+  socks: new RegExp(`${PUT_ON("trousers|underwear|knickers|underpants")}|\\b(?:cant|cannot|couldnt) (?:get|put|pull) (?:them|em) (?:back )?(?:on|off)\\b|\\b(?:shoelaces?|slippers on|toe nails?|(?:reach|touch|see|get to|cut) my (?:feet|toes|nails)|dress (?:my|him|her)self)\\b`),
   sudden: /\b(?:electric shocks?|twinges?|catches me|jabs?|jabbing|like (?:a )?lightning)\b/,
   // The question compares with before. So "like myself" needs "again".
-  better: /\b(?:feel|feeling|be|being) (?:\w+ )?(?:normal|human)\b|\bback to normal\b|\b(?:my|his|her) old self\b|\b(?:like me|(?:like|be|being|feel|feeling|become|for) (?:my|him|her)self) again\b|^everything (?:really|i suppose|please|again)$|\b(?:have|having|live|living|lead|leading|enjoy|enjoying|back to) (?:an?|my|his|her) (?:\w+ ){0,2}(?:normal|active|full|proper|decent|independent|pain ?free) life\b|\bfeel (?:\d\d|twenty|thirty|forty|fifty|sixty|young|younger|alive|well|fit|strong) again\b/,
+  better: /\b(?:feel|feeling|be|being) (?:\w+ )?(?:normal|human)\b|\bback to normal\b|\b(?:my|his|her) old self\b|\b(?:like me|(?:like|be|being|feel|feeling|become|for) (?:my|him|her)self) again\b|^everything (?:really|i suppose|please|again)$|\b(?:have|having|live|living|lead|leading|enjoy|enjoying|back to) (?:an?|my|his|her) (?:\w+ ){0,2}(?:normal|active|full|proper|decent|independent|pain ?free) life\b|\b(?:feel|(?<!\b(?:never|not|wont) )be) (?:\d\d|twenty|thirty|forty|fifty|sixty|young|younger|alive|well|fit|strong) again\b/,
   result: /\bregret(?:s|ted|ting)?\b|\bwish(?:es|ed)? (?:that )?(?:i|he|she|they|we|you)(?:d| had)? (?:never|not) (?:had|bothered|gone (?:for|through|ahead|in)|let|agreed)\b/,
   wound: /\b(?:stuff|fluid|pus|yellow|leak\w*|ooz\w*|weep\w*|bleed\w*) (?:\w+ ){0,4}(?:dressing|bandage|wound|scar|cut)\b|\b(?:dressing|bandage|wound|scar|cut) (?:\w+ ){0,3}(?:leak\w*|ooz\w*|weep\w*|smells?|open(?:ed)? up)\b/,
   again: /\bwill (?:it|they|this) last\b|\b(?:go|gone|going|goes|went|been) back in(?:to theatre)? (?:twice|again|to fix)\b|\btook it out\b|\b(?:redone|redoing)\b|\bwear(?:s|ing)? out\b(?! of\b)|\bcome loose\b|\bloosen\w*\b|\bdone (?:twice|again)\b/,
@@ -60,6 +64,9 @@ const GETTING_UP = { only: /\b(?:up|out of|off|from|rise|rising|stand|standing) 
 // One wish is one goal. "Usual work" is a job, the housework or working as such, and not "work in my garden". And what
 // waits at the end of the way is no second goal: "walk to my allotment", "climb the stairs to sleep in my own bed".
 const COMPANY_HERE = {
+  shoe: SHOES, shoes: SHOES, boots: SHOES,
+  dress: { only: /\b(?:to|can|cant|cannot|could|couldnt|or|still) (?:\w+ )?dress\b(?! (?:up|for|code|shop|size|fitting|rehearsal))|^(?:to )?dress\b(?! (?:up|for|code|shop|size|fitting|rehearsal|is|was)\b)|\bdress (?:my|him|her)self\b/ },
+  dressing: { not: /\b(?:the|a|new|clean|fresh|wound|his|her|my|that|this) dressing\b|\bdressing (?:gown|room|table|up|is|was|came|chang\w*)\b/ },
   again: { only: /\b(?:operat\w*|surgery|replac\w*|theatre)(?: (?:on|all|over|the|my|it|up|done|through|once|a|same|knee|hip|for|this|that|yet|have|to|be|him|her|me))* again\b|\bagain (?:\w+ ){0,3}(?:operat|surg|replac|theatre)/ },
   chair: GETTING_UP, armchair: GETTING_UP, settee: GETTING_UP, sofa: GETTING_UP,
   knees: { not: /knees (?:god|that|they|the (?:good )?lord)/ },
@@ -73,7 +80,7 @@ const COMPANY_HERE = {
   redo: { only: /redo (?:the |my |this |a |of )?(?:operation|op|surgery|knee|hip|joint|replacement)|^redo$|\b(?:need|have|a) (?:\w+ )?redo\b/ },
   job: { not: /(?:good|great|beautiful|lovely|nice|grand|bad|better|best|hip|knee|man|woman|person|big|hard|tough) job|job (?:lot|of it)/ },
   taxi: { not: /\btaxi (?:cant|cannot|can|wont|doesnt|will|never|only|driver|stops?|comes?|drops?|takes?|costs?)\b/ },
-  market: { not: /\b(?:near|by|beside|behind|opposite|next to|outside|past) (?:the|our|that) (?:\w+ )?market|(?:sell|sells|selling|stall|materials|stock|job|labou?r|black|flea) (?:\w+ ){0,2}market|market (?:stall|day|trader|garden)/ },
+  market: { not: /\b(?:near|by|beside|behind|opposite|next to|outside|past) (?:the|our|that) (?:\w+ )?market|(?:sells?|selling|sold) (?:\w+ ){0,4}market|(?:stall|materials|stock|job|labou?r|black|flea) (?:\w+ ){0,2}market|market (?:stall|day|trader|garden)/ },
   wake: { not: /\b(?:not|wont|never|dont|didnt) wake\b|wake up (?:after|from|at all|again|alive|in the middle|halfway)/ },
   walk: { not: /\bwalk (?:back )?(?:up|down|up and down|down and up)(?: \w+){0,3} (?:stairs|steps|staircase)\b|\bwalk (?:up|down)stairs\b|walk up (?:flat|apartment|building|no)\b|walk (?:me|us|him|her) through/ },
   scar: { weak: true, not: /show\w* (?:\w+ )?(?:the|her|his|my) scar|\bhow (?:long|big|large|wide|bad) (?:\w+ ){0,3}scar/ },
@@ -94,7 +101,7 @@ const COMPANY_HERE = {
   miles: { not: /\b(?:driv\w*|drove|commut\w*|liv\w*|by (?:car|bus|train)) (?:\w+ ){0,4}miles\b|\bmiles (?:away|from)\b/ },
   shop: { not: /\bonline\b|\b(?:charity|hospice|op|thrift|gift|betting|chip|coffee|barbers?|corner|at the|at a) (?:\w+ )?shop\b|(?:work\w*|volunteer\w*|help out|stand\w*|sit\w*|serv\w*|own|run|keep|open|have) (?:\w+ ){0,2}(?:in|at|a|the|my) (?:\w+ )?shop|shop (?:assistant|floor|keeper|window)|(?:ride|riding|cycl\w*|bike|drive|driving|scooter|bus|taxi) (?:\w+ ){0,3}to the shop/ },
   groceries: { not: /(?:bring|brings|get|gets|fetch|deliver\w*|carry) (?:him|her|them|me) (?:\w+ )?groceries/ },
-  work: { not: /\b(?:ladies|lads|girls|guys|boys|people|mates?|friends?|somebody|someone|everyone|woman|man|bloke|colleagues?) (?:\w+ )?(?:at|from) work\b|\bwork ?bench\b|\bwork (?:(?:in|on|at|with) )?(?:(?:the|my|our|his|her|their|a) )?(?:\w+ )?(?:gardens?|allotment|greenhouse|polytunnel|orchard|flower ?beds?|borders|(?:veg|vegetable|rose|raised) (?:patch|plot|beds?)|roses|vegetables|lawn)\b(?! cent)|\bwork (?:(?:it |this |that )?out|nights)\b|\bsocial work|\b(?:out of|before|after|at) work\b(?= (?:when|at|on)\b|$)(?<!\b(?:back|be) at work)|\b(?:daughter|son|she|he|they) works?$|\bwork (?:the|a|an) (?!land|farm|fields?|allotment|garden|soil|night|full|whole|day|week|shift|till|bar|door|stall|market)\w+|(?:knees|hips|legs?) (?:\w+ )?work\b/ },
+  work: { not: /\b(?:tablets?|pills?|painkillers?|injections?|jabs?|physio\w*|exercises?|creams?|gel|treatments?|steroids?|medicines?|medication|brace|lift|phone|page|site|website|nothing|none(?: of (?:it|them|that|this|these|those))?|anything|something|that|this|it) (?:(?:do|does|did|dont|doesnt|didnt|will|wont|would|to|never|not|no longer|really|ever|just|only|has|have|hasnt|havent) ){0,3}work(?:s|ed|ing)?\b|\b(?:ladies|lads|girls|guys|boys|people|mates?|friends?|somebody|someone|everyone|woman|man|bloke|colleagues?) (?:\w+ )?(?:at|from) work\b|\bwork ?bench\b|\bwork (?:(?:in|on|at|with) )?(?:(?:the|my|our|his|her|their|a) )?(?:\w+ )?(?:gardens?|allotment|greenhouse|polytunnel|orchard|flower ?beds?|borders|(?:veg|vegetable|rose|raised) (?:patch|plot|beds?)|roses|vegetables|lawn)\b(?! cent)|\bwork (?:(?:it |this |that )?out|nights)\b|\bsocial work|\b(?:out of|before|after|at) work\b(?= (?:when|at|on)\b|$)(?<!\b(?:back|be) at work)|\b(?:daughter|son|she|he|they) works?$|\bwork (?:the|a|an) (?!land|farm|fields?|allotment|garden|soil|night|full|whole|day|week|shift|till|bar|door|stall|market)\w+|(?:knees|hips|legs?) (?:\w+ )?work\b/ },
   "my work": { not: /my work ?bench/ },
   blood: { only: /\b(?:los\w+|loss|much|lots?|need\w*|given?|transfus\w*) (?:\w+ ){0,3}blood\b|blood (?:loss|transfusion|everywhere|coming|on|through)/ },
   allergic: { not: /allergic to (?:the |my |his |her )?(?:dogs?|cats?|horses?|nuts?|peanuts?|pollen|grass|dust|feathers?|wasps?|bees?|shellfish|eggs?|milk|hospitals?|exercise)\b/ },
@@ -121,8 +128,9 @@ const COMPANY_HERE = {
 const HERE = {
   dancing: { also: /\b(?:quickstep|waltz\w*|tango|foxtrot|jive|jiving|ceilidhs?|salsa|zumba|rumba|bhangra|garba)\b/ },
   swimming: { also: /\bsw[au]m/ },
-  jogging: { not: new RegExp(`\\brunning since\\b|\\b${RUNS}|\\bruns? (?:(?:a|the|my) (?:\\w+ )?(?:temperature|fever|risk|bath|tap)|out|late|low|short|hot|in (?:the|my|our) family)\\b`) },
-  tennis: { also: /\b(?:5|five|6|six|7|seven) ?a ?side\b/, not: /\b(?:the|of) bowls\b/ },
+  jogging: { not: new RegExp(`\\brunning since\\b|\\b${RUNS}|\\brun(?:s|ning)? (?:(?:a|the|my) (?:\\w+ )?(?:temperature|fever|risk|bath|tap|numbers?|figures?|tests?|sums?|search)|it|this|that|these|by|out|late|low|short|hot|in (?:the|my|our) family)\\b`) },
+  tennis: { also: /\b(?:5|five|6|six|7|seven) ?a ?side\b|\b(?:netball|volleyball|basketball|baseball|softball|rugby|hockey|lacrosse|rounders|hurling|camogie|karate|judo|taekwondo|aikido|kung fu|martial arts?|boxing(?! (?:day|up|clever|the|it|them)\b)|gymnastics|parkruns?|triathlons?|bouldering|skateboard\w*|tai ?chi)\b/, not: /\b(?:the|of) bowls\b|\b(?:hockey|rugby|basketball|baseball|volleyball|judo|boxing|karate) (?:players?|coach|teachers?|instructor|club|injur\w+|accident|fans?|supporters?|career|days|champion\w*|league|union|ground|stadium|match|game|season|results?|on (?:the )?(?:tv|telly))\b|\bwatch\w* (?:\w+ ){0,3}(?:hockey|rugby|basketball|baseball|volleyball|boxing)\b/ },
+  yoga: { also: /\b(?:crossfit|spin(?:ning)? class(?:es)?|deadlifts?)\b/ },
   skiing: { also: /\b(?:snowboard\w*|sledg\w+)\b/ },
   holiday: { also: /\b(?:holidays|vacation|cruises?|trips? to)\b/, not: /\bflying (?:around|about|round)\b/ },
   sex: { also: /\b(?:love life|marital|cuddl\w*|be(?:ing)? with (?:my|your|his|her) (?:husband|wife|partner)|(?:husband|wife|partner) (?:\w+ ){0,2}in bed)\b/ },
@@ -130,7 +138,7 @@ const HERE = {
   // Whoever is afraid that it muddles somebody, or was once sick from it, doesn't speak of dying.
   dying: { not: /an(?:a|)esthetic (?:\w+ ){0,2}(?:still|coming|wear|wore|worn)|an(?:a|)esthetic (?:will|would|might|may|could|did|does) (?!kill)|\b(?:bad|rough|funny|sick|ill|reaction|trouble) (?:\w+ ){0,3}an(?:a|)esthetic|\b(?:until|till|til|before) (?:i|we|he|she) die\b/ },
   "giving way": { also: /\bdown (?:she|he|i) (?:goes|go|went)\b|\b(?:hip|leg) (?:\w+ )?(?:gives? out|gave out|gave way|packs? (?:in|up)|locks?|locked)\b/ },
-  socks: { instead: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|(?:put\w*|get\w*|pull\w*|tie|tying|do|doing|wear|wearing|on|off|without|my own) (?:\w+ ){0,3}shoes?|shoes?(?= (?:\w+ )?(?:on|off)\b)|^shoes?$|shoelaces?|laces|trousers|dressed|dress (?:my|him|her)self|toe ?nails?|(?:reach|touch|cut) my (?:feet|toes|nails))\b/ },
+  socks: { instead: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|(?:put\w*|get\w*|pull\w*|tie|tying|do|doing|wear|wearing|on|off|without|my own) (?:\w+ ){0,3}shoes?|shoes?(?= (?:\w+ )?(?:on|off)\b)|^shoes?$|shoelaces?|laces|(?:put\w*|get\w*|pull\w*|into|on|off|own|my) (?:\w+ ){0,3}trousers|trousers (?:\w+ )?(?:on|off)\b|dressed|dress (?:my|him|her)self|toe ?nails?|(?:reach|touch|cut) my (?:feet|toes|nails))\b/ },
 };
 const NEVER_ASKED_EITHER = [
   { find: /\b(?:go|goes|going|get|gets|getting) (?:anywhere|nowhere|out (?:any ?more|much|now|at all|of the house))\b|\bleave the house\b|\bhousebound\b|\bstuck (?:indoors|at home|in the house)\b/, closest: ["walk", "transport"] },
@@ -147,7 +155,8 @@ ENTRIES.splice(ENTRIES.findIndex(({ find }) => find.test("dying")), 0, ...NEVER_
 const entryFor = (said, joint, { weak }) => ENTRIES.find((one) => (!one.joint || one.joint === joint) && (weak || !one.weak) && one.find.test(said) && !one.not?.test(said));
 const closestOf = ({ closest }, joint) => (Array.isArray(closest) ? closest : closest[joint] ?? []);
 
-// "My knees are killing me" tells how bad it is. It is about pain when nothing else is named.
+// "My knees are killing me" tells how bad it is. It is about pain when nothing else is named. In the same way "my
+// bees" and "getting over the stile is hard" count, where the page would find nothing at all.
 const KILLING = /\b(?:knees?|hips?|legs?|it|they|this) (?:is|are|s) (?:\w+ )?(?:killing|murdering) (?:me|him|her)\b|\b(?:its|theyre) (?:killing|murdering) (?:me|him|her)\b/;
 // "Kneel at the altar rail and get up again": the question about kneeling is about both.
 const UP_AGAIN = /^(?!.*\b(?:chairs?|armchair|settee|sofa|toilet|loo|seat|bed|pew|bench)\b).*\bup (?:again|afterwards?|off (?:it|the (?:\w+ )?(?:floor|ground|carpet|grass)))\b/;
@@ -156,6 +165,7 @@ const UP_AGAIN = /^(?!.*\b(?:chairs?|armchair|settee|sofa|toilet|loo|seat|bed|pe
 const FROM_ELSEWHERE = /\b(?:read|reads|heard|saw|told|says?|said|tells?|reckons?|claims?|according to)\b.*\b(?:\d+|one|two|three|four|half|most|many|few|some|a third|a quarter) ?(?:in|out of|of|percent|per cent|people|patients)\b/;
 // The lists know "I pray", and whoever asks for somebody else writes "he prays".
 const THEY_DO = /\b(kneel|pray|garden|bake|climb|dance|swim|sing|play|jog|ski|cycle|golf)s\b|\b(go|do)es\b/g;
+const THEIR_OWN = /^(?:(?:and|but) )?(?:my|our) (?:\w+ )?(?:son|daughter|grandson|granddaughter|nephew|niece|lad) (?:plays?|does|runs|rides|swims|dances|skis|sings|coaches|teaches)\b(?!.* with (?:me|us)\b)/; // "my son plays football", and nobody asks for him
 const OF_MINE = /^(?:(?:and|but|so|as|because) )?(?:i|im|ive|we|were|weve)\b/; // "I'm a nurse, and my patient asks": that job is not hers
 const STILL_CAN = /^(?:(?:and|but|now) )?(?:i|he|she|we) can /;
 const ON_THE_WAY = new Set(["shop", "transport", "work"]);
@@ -165,9 +175,9 @@ const IN_A_STORY = new Set(["kneel", "night", "wash", "transport", "walk", "stan
 // "I want to know if I can climb a gate" is no question of whether to have it.
 const IF_THEY_CAN = /\bknow (?:what|if|whether)(?= (?:i|he|she|we|they) (?:can|could|(?:will|would|ll) be able to) (?!(?:go through|cope|face|bear|do|have|take|wait|afford|stand|trust|manage)\b))/g;
 
-// "My knees are fine" and "my neighbour did both knees" do not name the joint they come with. "THR" is a total hip
-// replacement, and "thr hill" is a slip.
-const NOT_THEIR_JOINT = /\b(?:my|the|her|his) (?:knee|hip)s? (?:are|is|s|work|works) (?:just |perfectly |still )?(?:fine|ok|okay|alright|all right|good|great)\b|\b(?:neighbou?r|friend|colleague|cousin|(?:brother|sister) in law|mate|pal)s? (?:did|got|had|has had) (?:\w+ ){0,2}?(?:knee|hip)s?\b(?: (?:done|replaced|replacement|op|operation))?/g;
+// "My knees are fine", "my neighbour did both knees" and "go down on one knee" do not name the joint they come with. "THR"
+// is a total hip replacement, and "thr hill" is a slip.
+const NOT_THEIR_JOINT = /\b(?:on|onto) (?:one|bended) knees?\b|\b(?:my|the|her|his) (?:knee|hip)s? (?:are|is|s|work|works) (?:just |perfectly |still )?(?:fine|ok|okay|alright|all right|good|great)\b|\b(?:neighbou?r|friend|colleague|cousin|(?:brother|sister) in law|mate|pal)s? (?:did|got|had|has had) (?:\w+ ){0,2}?(?:knee|hip)s?\b(?: (?:done|replaced|replacement|op|operation))?/g;
 const THR = /(?<!\b(?:a|my|her|his|had|left|right|total|after|since|post|for) )\bthr\b(?! (?:surgery|op|operation|recovery)\b)/g;
 const POINTS_TO_THE_HIP = /^(?!.*\b(?:knee|hip)s?\b).*\b(?:groin|dysplasia)\b/;
 
@@ -239,13 +249,16 @@ export default class Openly {
     const goals = new Map(), unasked = [], whole = plainly(text), work = `${joint}-work`;
     const named = new Set(); // "Quickstep! He still goes dancing": one wish
     const forThem = isClear ? askedFor(text) : null, isForThem = isClear && (forThem ?? mayAskFor(text)) !== null, fromElsewhere = new Set();
-    let job = null, bad = null, can = null;
+    let job = null, bad = null, atLeast = null, can = null;
     let answers = isClear; // "Walk without a stick, climb a gate, swim": a row of answers to what the box asks
     const inPlain = once(plainly), isAsked = once(isQuestion), answer = isClear && !isAsked(text) ? answerIn(whole) : null;
     for (const { clause, sentence, isFirst } of inSentences(text)) {
-      const quote = withoutOpening(clause).text, plain = plainly(clause.text), told = plain === whole && answer ? answer : withoutPassing(plain), said = isForThem ? told.replace(THEY_DO, "$1$2") : told, around = inPlain(sentence);
+      const quote = withoutOpening(clause).text, plain = plainly(clause.text), told = plain === whole && answer ? answer : withoutPassing(plain, plain === whole && isAnAnswer(plain)), said = isForThem ? told.replace(THEY_DO, "$1$2") : told, around = inPlain(sentence);
       answers = (answers || isFirst) && isAnAnswer(told === answer ? told : plain);
+      if (!isForThem && THEIR_OWN.test(plain)) continue;
       if (KILLING.test(plain)) bad ??= { question: `${joint}-pain`, quote, strong: false };
+      const worth = isClear && !atLeast ? nearestAtLeast(said, joint, whole) : null;
+      if (worth) atLeast = { quote, closest: this.#idsOf(worth, joint) };
       if (!job && !(forThem && OF_MINE.test(plain)) && tellsOfAJob(plain, around, whole)) job = { question: work, quote, strong: false };
       const isFigure = FROM_ELSEWHERE.test(plain) || (FROM_ELSEWHERE.test(around) && !nearestToAWish(plain, joint));
       const isStory = !answers && !isAsked(sentence) && (isOnlyTold(said, around, whole, isForThem) || (can === sentence && isAnAnswer(said))); // "I can wash and dress"
@@ -273,6 +286,7 @@ export default class Openly {
     }
     if (job && this.#lists.has(work) && !goals.has(work)) goals.set(work, job);
     if (bad && !goals.size && !unasked.length) goals.set(bad.question, bad);
+    if (atLeast && !goals.size && !unasked.length) unasked.push(atLeast); // the first of them: what follows is mostly a comment
     const all = [...goals.values()], own = (one) => !fromElsewhere.has(one);
     return [...all, ...unasked].some(own) ? { goals: all.filter(own), unasked: unasked.filter(own) } : { goals: all, unasked };
   }

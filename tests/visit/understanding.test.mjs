@@ -21,7 +21,7 @@ import { compare, hearing, openHalf, sealedHalf, sums } from "./helpers/understa
 // call that nobody needs.
 const BAR = {
   open: { heard: 219, invented: 7, mistaken: 6, wrongJoint: 1, wrongPerson: 0, forThem: 42, noticed: 48, needless: 4, life: 53, inventedLife: 1, urgent: 12, falseAlarms: 0 },
-  sealed: { heard: 158, invented: 49, mistaken: 35, wrongJoint: 1, wrongPerson: 0, forThem: 35, noticed: 48, needless: 4, life: 24, inventedLife: 7, urgent: 7, falseAlarms: 1 },
+  sealed: { heard: 159, invented: 49, mistaken: 35, wrongJoint: 0, wrongPerson: 0, forThem: 35, noticed: 48, needless: 4, life: 24, inventedLife: 7, urgent: 7, falseAlarms: 1 },
 };
 const AT_LEAST = ["heard", "forThem", "noticed", "life", "urgent"];
 // What doesn't reach the bar today. It has a test of its own below, and must not get worse than this.

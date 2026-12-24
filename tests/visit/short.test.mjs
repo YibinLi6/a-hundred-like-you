@@ -3,8 +3,11 @@
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import { load } from "../agents/helpers/source.mjs";
 import { close } from "../agents/helpers/web.mjs";
 import { hearing } from "./helpers/understanding.mjs";
+
+const { isInEnglish } = await load("sites/main/js/openly/english.js");
 
 after(close);
 
@@ -41,6 +44,54 @@ test("to run a race is no job, and to run a shop is one", () => holds([
 
 test("a stay in hospital, an order to the AI and to be short of breath are no wishes", async () => {
   for (const text of ["stay in hospital", "stay overnight", "be brief", "keep it simple please", "I run out of breath"]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], text);
+  }
+});
+
+test("a thing, a place or a doing is an answer as well", async () => {
+  await holds([
+    ["trampolining", [], 1], ["my greenhouse", [], 1], ["the hens", [], 1], ["back in the saddle", [], 1], ["the park", [], 1], ["museums", [], 1],
+    ["Get grandad back sailing", [], 1], ["to the postbox and back", ["walk"]], ["late shifts", ["work"]], ["transfer from bed to chair", ["stand"]], ["be 30 again", ["better"]],
+  ]);
+  const { unasked: [judo] } = await hearing("Could I still do judo with a new hip?");
+  assert.equal(judo.closest[0], "walk", "a sport that no list has a word for");
+});
+
+test("what is hard is what matters", () => holds([
+  ["getting into the bath is hard", ["wash"]], ["getting down to the oven is a nightmare", [], 1], ["it's hanging the washing out that's the trouble", ["work"]],
+]));
+
+test("what hurts, what they wait for and what brought it on are no wishes", async () => {
+  for (const text of ["swelling", "still waiting", "parking", "knee replacement", "an old football injury", "too much tennis", "years of ballet", "did it skiing", "fell off my bike", "wear and tear", "squash ruined my hips"]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], text);
+  }
+});
+
+test("a son who plays is no wish, unless it is he who needs the new knee", async () => {
+  assert.deepEqual((await hearing("my son plays basketball")).unasked, []);
+  const { unasked, mayBeFor } = await hearing("My niece plays basketball. She needs a new knee.");
+  assert.deepEqual([unasked.length, Boolean(mayBeFor)], [1, true]);
+});
+
+test("to go down on one knee is no bad knee", async () => {
+  const { goals, joint } = await hearing("Go down on one knee for my bride");
+  assert.deepEqual([goals.map(({ topic }) => topic), joint], [["kneel"], null]);
+  assert.equal((await hearing("I'm on my knees all day, laying floors")).joint, "knee");
+});
+
+test("a short sentence in another language is not read as English", async () => {
+  for (const text of ["Ich bekomme keine Luft", "Abito al piano terra", "mam chore kolano"]) assert.equal(isInEnglish(text), false, text);
+  for (const text of ["bouldering", "my bees", "stay independent"]) assert.equal(isInEnglish(text), true, text);
+});
+
+test("clothes count where somebody puts them on, and work where somebody does it", async () => {
+  await holds([
+    ["My hip. I can't bend to do up my shoes.", ["socks"]], ["Both hips. He sleeps in his boots because he can't get them back on.", ["socks"]], ["wash and dress on my own, bad hip", ["socks", "wash"]],
+    ["Mum has bad knees. She sells fruit at the market.", ["work"]],
+  ]);
+  for (const text of ["My hip. He came home in another man's trousers.", "My hip. Caught myself in the window of Boots.", "My hip. New shoes did not help.", "The tablets don't work any more.", "Pushing seventy, going on fifty.", "I can't stand hospitals.", "I want to jump the queue."]) {
     const { goals, unasked } = await hearing(text);
     assert.deepEqual([goals, unasked], [[], []], text);
   }
