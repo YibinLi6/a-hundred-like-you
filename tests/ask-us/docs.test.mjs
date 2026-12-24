@@ -1,9 +1,11 @@
-// docs/ASK-US.md is there to be copied from. So what stands there must be what the example site
-// uses, what our code answers, and what the live test measured.
+// docs/ASK-US.md is there to be copied from. So what stands there must be what the example sites
+// use, what our code answers, and what the live test measured.
 
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { test } from "node:test";
+import path from "node:path";
+import { before, test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { load } from "../agents/helpers/source.mjs";
@@ -17,22 +19,59 @@ const [steps, others] = [page.slice(0, page.indexOf("## What comes back")), page
 const blocksIn = (text) => [...text.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)].map(([, kind, block]) => ({ kind, text: block }));
 /** The paragraphs of the quotes: what a visitor writes, then what comes back. */
 const quotes = [...page.matchAll(/^> (.+)$/gm)].map(([, line]) => line);
+/** What every site copies, and then what only the garden club has: its tools, and its own last line. */
+const [peers, labels, clubsTools, asking, noReply, note, clubsLine] = blocksIn(steps).filter(({ kind }) => kind !== "sh").map(({ text }) => text);
+let ask; // what our code answers a request
 
-test("every block of the three steps stands in the example site, letter for letter", async () => {
-  const files = { json: await read("examples", "walking-group", "site", "agent-manifest.json"), hocon: await read("examples", "walking-group", "site", "walking_group.hocon") };
-  const blocks = blocksIn(steps).filter(({ kind }) => kind !== "sh");
-  assert.deepEqual(blocks.map(({ kind }) => kind), ["json", "hocon", "hocon", "text", "hocon"]);
-  for (const { kind, text } of blocks) assert.ok((files[kind] ?? files.hocon).includes(text), `not in the example:\n${text}`);
-});
-
-test("the answer on the page is the one our code gives", { skip: NEEDS_DATA }, async () => {
+before(async () => {
+  if (NEEDS_DATA) return;
   const { Count } = await load("shared/count/count.js");
   const { Words } = await load("shared/agents/words.js");
   const { answerRequest } = await load("sites/main/bridge/answer.js");
   const { inFull } = await load("sites/main/bridge/reply.js");
   const world = await World.open();
   const count = await Count.open({ base: "http://main.test/", fetch: world.fetch });
-  const ask = async (request) => inFull(await answerRequest(request, { count, words: new Words(count.catalogue), site: `${originsOf("prod").main}/` }));
+  ask = async (request) => inFull(await answerRequest(request, { count, words: new Words(count.catalogue), site: `${originsOf("prod").main}/` }));
+});
+
+/** The two files of an example that the three steps change. */
+async function example(name) {
+  const site = ["examples", name, "site"];
+  return { manifest: await read(...site, "agent-manifest.json"), hocon: await read(...site, `${name.replace("-", "_")}.hocon`) };
+}
+
+test("every block of the three steps stands in both example sites, letter for letter", async () => {
+  assert.deepEqual(blocksIn(steps).map(({ kind }) => kind), ["json", "hocon", "hocon", "text", "text", "sh", "hocon", "text"]);
+  for (const name of ["garden-club", "walking-group"]) {
+    const { manifest, hocon } = await example(name);
+    assert.ok(manifest.includes(peers), `${name}:\n${peers}`);
+    for (const text of [labels, note, `${asking}\n${noReply}`]) assert.ok(hocon.includes(text), `${name}:\n${text}`);
+  }
+  const { hocon } = await example("garden-club");
+  assert.ok(hocon.includes(clubsTools), clubsTools);
+  assert.ok(hocon.includes(`${noReply}\n${clubsLine}\n{partner_rules}\n`), "their own line below ours, and then the toolkit's rules");
+});
+
+test("the rules that the page tells people to copy back are in the toolkit, and in both examples", async () => {
+  const template = await read("vendor", "skills", "agentify-website", "templates", "network.hocon");
+  const [, rules] = /^ +"partner_rules": """\n([\s\S]+?)\n"""/m.exec(template);
+  const afterTheLines = /^How to work:\n(?:(?:- |\{ask_a_hundred\}).*\n)+\{partner_rules\}\n/m;
+  assert.match(template, afterTheLines);
+  assert.ok(rules.includes("website_<read_action>"));
+  for (const [name, action] of [["garden-club", "list_beds"], ["walking-group", "list_walks"]]) {
+    const { hocon } = await example(name);
+    assert.ok(hocon.includes(rules.replaceAll("<read_action>", action)), name);
+    assert.match(hocon, afterTheLines, name);
+  }
+});
+
+test("every file that the page names is there", () => {
+  const files = [...page.matchAll(/\]\((\.\.?\/[^)#]+)/g)].map(([, file]) => file);
+  assert.ok(files.length > 5);
+  for (const file of files) assert.ok(existsSync(path.join(inRoot("docs"), file)), file);
+});
+
+test("the answer on the page is the one our code gives", { skip: NEEDS_DATA }, async () => {
   const [request, ...reply] = quotes;
   assert.equal(reply.join("\n\n"), await ask(request));
   const [, short] = page.match(/it sends\s+`([^`]+)`/);

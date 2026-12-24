@@ -210,7 +210,7 @@ export function knownAnswer(visit, { named, askedAt }) {
   }
 
   // The page knows how it went for everyone, and not for somebody with their illness.
-  if (asks("doctor") || (asks("wrong") && asks("ill"))) return say.nobodyCounted;
+  if (finder.asksADoctor(words) || (asks("wrong") && asks("ill"))) return say.nobodyCounted;
   if (asks("wrong")) return sayRisks(visit, say);
   if (asks("privacy")) return say.whoSees;
   if (finder.asksAboutDying(words) || asks("safe")) return say.nobodyCounted;

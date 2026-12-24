@@ -1,8 +1,11 @@
 // What Romanian speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "pe cine/cui … sun/sunăm/anunț/chem | când … sun/chem/doctor/urgență/urgențe | urgență/urgențe/febră/frisoane | semn/semne/simptome … alarmă/pericol | mers/merge/ceva prost/rău/greșit | ieșit/iasă din loc",
-  "living alone": "trăiesc/trăiește/locuiesc/locuiește/stau/stă/sunt/voi fi singur/singură | nimeni … casă/ajute/ajuta/mine | văduv/văduvă | lăsa/lăsată/lăsat/rămâne/rămână/las singur/singură",
-  "help at home": "ajutor acasă | cine … ajută/ajuta/ajute … acasă/casă | cine … grijă de mine | nevoie de cineva … mine/acasă/noaptea | cămin/căminul/azil/azilul | infirmier*/bon* … acasă | zi și noapte | descurca/descurcă … acasă/singur/singură | aibă/avea/are grijă de mine",
+  "living alone": `trăiesc/trăiește/locuiesc/locuiește/stau/stă/sunt/fi/rămân/rămâne/rămână/lăsa/lăsată/lăsat/las singur/singură | descurc/descurca … singur/singură | singur/singură acasă | am grijă de mine
+    nimeni … casă/acasă/ajute/ajuta/mine | am/are pe nimeni | nevoie de o îngrijitoare | văduv/văduvă`,
+  "help at home": `ajutor/îngrijire/îngrijiri acasă | îngrijire/îngrijiri la domiciliu | cine … ajută/ajuta/ajute … acasă/casă | cine … grijă de mine | aibă/avea/are grijă de mine | cine mă îngrijește | nevoie de cineva … mine/acasă/noaptea
+    cineva … cu mine | cineva … vină/vine/veni … acasă/casă/mine | asistentă/îngrijitoare/infirmier*/bon* … acasă/vine/veni/vină | nevoie de o îngrijitoare | cămin/căminul/azil/azilul | zi și noapte
+    cine … gătește/găti/curățenie | soțul/soția/fiica/fiul/familia nu … ajuta/ajute | descurca/descurcă … acasă/singur/singură`,
   "getting ready": "pregăti/pregătesc/pregătit/pregătiri/pregătească | ce … trebuie/cumpăr/nevoie … casă/acasă",
   "looking after": "îngrijesc/îngriji … mama/tata/soția/soțul/părinții/cineva | îngrijitor/îngrijitoare | grijă de mama/tata/soția/soțul/ea/el/cineva | ajut/ajuta/ajutor pe/soția/soțul/mama/tata/soției/soțului/mamei/tatălui | cine … îngrijește/îngriji/grijă … mama/tata/ea/el",
   "how long in hospital": "cât/câte/câți … spital/internat/internată/internare/nopți | zile în/de spital | externare/externat/externată/externează | când … ajung/merg/întorc/mă acasă",
@@ -41,5 +44,9 @@ export default {
   shopping: "cumpărături/cumpărăturile/supermarket/magazin/sacoșe/pungi",
   "more help": "mai mult/multă/multe … ajutor/fizioterapie/ședințe/kinetoterapie | tot/încă nu pot | a doua opinie/părere",
   insomnia: "dorm/dormi/insomnie/insomnii/trezesc/trează/treaz",
+  "how long it lasts": `ține/țin/rezistă/durează/rezista o/un/noua/noul/proteza proteză/proteza/genunchi/genunchiul/șold/șoldul/implant/articulație/articulația | ține/țin/rezistă/durează proteza/protezele/implantul/implanturile | va ține/rezista/dura o/un/noua/noul/proteza/implantul
+    proteza/protezele … ține/țin/rezistă/durează/rezista | durata de viață | pe viață | toată viața | pentru totdeauna | schimb*/înlocui*/refac* … peste/după … ani | peste/după … ani … schimb*/înlocui*/refac* | câți ani … ține/țin/durează/rezistă | ține/rezistă 5/8/10/12/15/18/20/25/30/40/zece/douăzeci ani/de`,
+  sex: "sex/sexul/sexual/sexuală/sexuale/sexuala/intim*/amor | fac/face/facem/făcut dragoste | relații/relatii/raporturi/raport cu soțul/soția/partenerul/partenera | relații/raporturi/raport/contact/viața/viață intime/intimă/conjugală/conjugale | viață/viața de cuplu",
+  sport: "sport*/înot*/inot*/piscin*/bazin*/bras/bicicl*/ciclism/pedal*/dans*/golf*/tenis*/badminton/bowling/fotbal*/baschet/volei/schi/schia*/schiez/patin*/alerg*/jogging/maraton*/sar/sări*/săritur*/zumba/aerobic/pilates/yoga/surf/judo/canotaj | sală/sala de sport/fitness/forță",
   "the operation itself": "cât durează/ține/va operația/intervenția/o/dura | câte ore",
 };
