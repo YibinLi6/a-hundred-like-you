@@ -138,6 +138,7 @@ const EATING_AND = new Set(["painkillers", "clots", "stitches", "swelling", "sle
 const BEFORE_IT = /\b(?:before|until|(?:day|morning) of)\b.{0,20}\b(?:op|operation|operated on|surgery|ana?esthetic|replacement)\b/;
 const ONLY_A_DOCTOR = /\b(?:alcohol\w*|wine|beers?|cider|whiske?y|gin|vodka|spirits|pint|insulin|metformin|warfarin|tablets?|pills?|medicines?|medication|thinners?)\b/;
 const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when|why|can|could|may|must|is|are|was|were|am|does|do|did|has|have|will|would|should|tell|show|find|explain)\b/i;
+const MARKED = /[?？؟]\s*$/;
 // "Still struggling, can I get more physio?"
 const ASKS_INSIDE = /\b(?:can|could|should|do|does|will|would|is|are|what|when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\b/;
 // "I'd like to know when I may drive", in the other languages. Whoever writes that needs no question mark.
@@ -244,6 +245,11 @@ export class Words {
   /** Whether a text asks anything at all: "What does replacement mean here?" */
   asksSomething(text) {
     return sentencesIn(text).some(isQuestion);
+  }
+
+  /** Whether a text is put as a question, by its mark or by how it begins: "When can I drive". */
+  isPutAsAQuestion(text) {
+    return sentencesIn(text).some((sentence) => (this.english ? asksOpenly(sentence) : MARKED.test(sentence) || WONDERS.test(fold(sentence).text)));
   }
 
   /** Whether there is no more than one question in a text. */

@@ -2,10 +2,12 @@
 // Small models use whatever they are offered, or say what they are about to do and leave it at
 // that. The visitor's own words mostly settle it, so code reads them first.
 
+import { knownAsks } from "../agents/asks.js";
 import { joined } from "../agents/caption.js";
 import { fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { readReference, referencesIn } from "../guard/references.js";
+import { halvesOf } from "./besides.js";
 import { fridgeAnswer } from "./fridge-asks.js";
 import { placeNamed, questionForHospital } from "./hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "./sentences.js";
@@ -28,12 +30,25 @@ const isCourtesy = (words) => !/[?？]/.test(words) && words.length <= 40 && COU
 
 export const latestWords = (visit) => visit.words.at(-1) ?? "";
 
+const read = new WeakMap(); // visit > { key, halves } of its last message. A turn asks for them ten times, and a phone needs a while for them
+function halves(visit) {
+  const words = latestWords(visit), key = [visit.joint, visit.finder.language, knownAsks().length, words].join(" ");
+  if (read.get(visit)?.key !== key) read.set(visit, { key, halves: halvesOf(visit, words, (piece) => toolsWanted(visit, piece).length > 0) });
+  return read.get(visit).halves;
+}
+
+/** What may hold a goal in the visitor's last message, without a question that came next to it: see besides.js. */
+export const wishIn = (visit) => halves(visit).wish;
+/** The question that came next to a goal in the last message, or nothing. */
+export const questionBesides = (visit) => halves(visit).question;
+const questionIn = (visit) => questionBesides(visit) || latestWords(visit);
+
 /**
  * Whether key words alone find a goal in the visitor's last message, or a wish nobody was asked
  * about. A word such as "hurts" is a weak sign of a goal. onlyStrong leaves those out.
  */
 export function findsGoals(visit, { onlyStrong = false } = {}) {
-  const { goals, unasked } = visit.finder.match(latestWords(visit), visit.joint || "knee");
+  const { goals, unasked } = visit.finder.match(wishIn(visit), visit.joint || "knee");
   return goals.some(({ strong }) => strong || !onlyStrong) || unasked.length > 0;
 }
 
@@ -65,7 +80,7 @@ const FOR_EVIDENCE = new Set(["told not to", "before the operation", "without th
 // languages with few words in our lists only an AI can tell.
 function startsWithGoals(visit) {
   const { finder } = visit;
-  const words = latestWords(visit);
+  const words = wishIn(visit);
   if (isCourtesy(words) || finder.isOnly("hello", words) || finder.isOnlyTheJoint(words)) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;
@@ -90,7 +105,7 @@ function byTopic(visit, words) {
 }
 
 /** The tools that answer what the visitor asks for, as far as their words tell. */
-export function toolsWanted(visit, words = latestWords(visit)) {
+export function toolsWanted(visit, words = questionIn(visit)) {
   const tools = plainlyWanted(visit, words);
   return tools.length ? tools : byTopic(visit, words);
 }
@@ -161,7 +176,7 @@ export function toolsFor(visit, tools, { used, named }) {
 
 /** The tool that has to be used now, for a guide that answered without one: { tool, input }, or null. */
 export function toolNeeded(visit, { used, named, said }) {
-  const words = latestWords(visit);
+  const words = questionIn(visit);
   if (!used.size && startsWithGoals(visit)) return { tool: "goal_finder", input: { request: "Find the goals." } };
   const card = used.size ? null : cardMeant(visit, named);
   if (card) return { tool: "website_look", input: { card: card.ref } };
@@ -196,7 +211,7 @@ function figureMeant(visit, words, named) {
  */
 export function knownAnswer(visit, { named, askedAt, whichAi }) {
   const { finder, questions } = visit;
-  const words = latestWords(visit);
+  const words = questionIn(visit);
   const asks = (kind) => finder.asks(kind, words);
   const say = { ...sentencesIn(finder.language), whichAi };
   const fridge = fridgeAnswer(words);

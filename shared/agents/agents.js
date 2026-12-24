@@ -166,6 +166,9 @@ export class Agents extends Emitter {
    *                 askSites() there are no words
    * known           { agent: () => sentences | { text, site } | null } the answer, when the page has it
    *                 already. It goes to the visitor as it is. The name of the site in it leads to its page
+   * besides         { agent: (used) => sentences | { ask, orElse } | null } what the site says at the second step, once
+   *                 the first one is done, to another question that came with it. Or that question itself, for the AI
+   *                 to answer in a call of its own, and what to say when it can't
    * instead         { agent: (said, { isStruck }) => sentence | null } what has to stand in for its
    *                 answer, when that is something it may never say. isStruck() tells whether the
    *                 guard strikes something in it, isStruck("calm") whether it is of that kind
@@ -197,11 +200,11 @@ export class Agents extends Emitter {
    *                 another: they meant another site for the link slot, and are asked which one
    */
   constructor({
-    base, actions = [], guardData = () => ({}), context = {}, toolNotes = {}, offer = {}, insist = {}, known = {}, instead = {}, requests = {}, whenSlow = {}, prepare = async () => {},
+    base, actions = [], guardData = () => ({}), context = {}, toolNotes = {}, offer = {}, insist = {}, known = {}, besides = {}, instead = {}, requests = {}, whenSlow = {}, prepare = async () => {},
     slots = {}, linkFor = async () => null, linkHint = () => "", siteOf = (url) => ({ name: hostOf(url), kind: "partner" }), bridgeOf = () => null, onPartnerReply = null,
   }) {
     super();
-    this.#options = { base: String(base).replace(/\/+$/, ""), actions, guardData, context, toolNotes, offer, insist, known, instead, requests, whenSlow, prepare, slots, linkFor, linkHint, siteOf, bridgeOf, onPartnerReply };
+    this.#options = { base: String(base).replace(/\/+$/, ""), actions, guardData, context, toolNotes, offer, insist, known, besides, instead, requests, whenSlow, prepare, slots, linkFor, linkHint, siteOf, bridgeOf, onPartnerReply };
     /** Asked before anything goes to another site. Without a page to ask, nothing goes. */
     this.askVisitor = async () => "decline";
     /** Everything that left the page for an AI or another site, oldest first. */
@@ -380,7 +383,7 @@ export class Agents extends Emitter {
   async #inTurn({ signal, ...given }, work) {
     const turn = {
       answered: new Set(), ...given, abort: new AbortController(), agent: "", steps: 0, written: "", shown: "", told: [], links: new Map(), slot: null, again: null,
-      asked: false, declined: false, ours: new Set(), sent: [], spent: new Map(), tried: new Set(), settled: false, broken: null, failure: null, isDown: false, isOver: false,
+      besides: null, asked: false, declined: false, ours: new Set(), sent: [], spent: new Map(), tried: new Set(), settled: false, broken: null, failure: null, isDown: false, isOver: false,
     };
     this.#turn = turn;
     const stop = () => turn.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
@@ -622,7 +625,7 @@ export class Agents extends Emitter {
     if (news && !isTopFrontMan) return finished(news.text);
     // The desks could not even try. That is no fault of theirs, and the visitor should know whose it is.
     if (isTopFrontMan && turn.broken && !turn.answered.size) throw turn.broken;
-    if (isTopFrontMan) this.#nextStep(turn, agent);
+    if (isTopFrontMan) this.#nextStep(turn, agent, call.messages);
     if (isTopFrontMan && turn.agreed && turn.steps === 1) return { ...finished(""), toolCalls: this.#agreedCalls(turn.agreed, call.tools), finishReason: "tool_calls" };
     // They meant another site for a link slot. The same call goes out again, and asks which one.
     const again = isTopFrontMan && call.tools?.find((tool) => tool.function.name === turn.again);
@@ -638,7 +641,10 @@ export class Agents extends Emitter {
     // What an action, a desk or the page itself has for the visitor is the answer, word for word.
     // A model would only repeat it, and nobody should wait for that.
     const report = inBrief(turn);
-    if (isTopFrontMan && last && report.text) return finished(await this.#inTheirLanguage(report, { ask, turn }));
+    if (isTopFrontMan && last && report.text) {
+      const said = await this.#inTheirLanguage(report, { ask, turn });
+      return finished(turn.besides ? await this.#withAnswer(said, turn.besides, { call, agent, ask, turn }) : said);
+    }
 
     const messages = tidy(this.#withContext(call, agent), alreadyTold);
     const sooner = this.#options.whenSlow[agent]?.();
@@ -683,17 +689,35 @@ export class Agents extends Emitter {
     return requests.map(({ tool, request }) => callOf(tools.find((one) => one.function.name === tool), { request }));
   }
 
-  #nextStep(turn, agent) {
+  #nextStep(turn, agent, messages) {
     Object.assign(turn, { agent, steps: turn.steps + 1, written: "" });
     if (turn.agreed) {
       inTheirOrder(turn);
       turn.settled = true; // after the replies there is nothing left to do
+      return;
     }
-    const known = turn.steps === 1 && !turn.agreed && this.#options.known[agent]?.();
-    if (!known) return;
-    const { text, site } = known.text ? known : { text: known };
+    const { known, besides } = this.#options, isFirst = turn.steps === 1;
+    const own = isFirst ? known[agent]?.() : turn.steps === 2 && besides[agent]?.(toolsUsed(messages).used);
+    if (own?.ask) turn.besides = own;
+    if (!own || own.ask) return;
+    const { text, site } = own.text ? own : { text: own };
     this.#tellNoReply(site, text);
+    if (!isFirst) turn.told.at(-1).brief = startOf(text);
     turn.settled = true;
+  }
+
+  // What was said of the first thing in a message, and the AI's answer to the question that came with it.
+  async #withAnswer(said, { ask: question, orElse }, { call, agent, ask, turn }) {
+    const start = startOf(said, 1);
+    turn.onCaption(this.#guarded(start, turn), { final: false });
+    const messages = this.#withContext({ messages: [call.messages[0], { role: "user", content: question }] }, agent);
+    const reply = await ask(messages, [], { brief: CAPTION, quiet: true }).catch((error) => {
+      if (turn.abort.signal.aborted) throw error; // they stopped it, or our free AI gave out: see #checkRoute
+      return null;
+    });
+    // It is checked like any answer. That the visitor has been told of their goals makes no word of it right.
+    const alone = { ...turn, words: question, told: [], onCaption: () => {} };
+    return joined([start, (reply && await this.#lastWord(reply.content, { ask, turn: alone })) || orElse]);
   }
 
   // One request to the model, and in the log what it took. Returns its repaired reply. With

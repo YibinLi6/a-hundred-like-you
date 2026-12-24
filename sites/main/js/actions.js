@@ -8,7 +8,7 @@ import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
 import { LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
 import { isOnlyLife } from "./life.js";
-import { findsGoals, latestWords, toolsWanted } from "./route.js";
+import { findsGoals, latestWords, toolsWanted, wishIn } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 
@@ -64,7 +64,7 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
       notice(also);
       const isTheirs = ({ quote }) => !isOnlyLife(visit.finder, String(quote ?? ""));
       const before = new Set(visit.goals.map((goal) => goal.id));
-      const { accepted, refused, fellBack } = visit.propose({ ...proposal, goals: proposal.goals?.filter(isTheirs), unasked: proposal.unasked?.filter(isTheirs) });
+      const { accepted, refused, fellBack } = visit.propose({ ...proposal, goals: proposal.goals?.filter(isTheirs), unasked: proposal.unasked?.filter(isTheirs), words: wishIn(visit) });
       const problems = refused.map(({ quote, why }) => ({ quote, why }));
       if (accepted.length) {
         emptyTries = 0;
