@@ -27,7 +27,7 @@ const figuresIn = (text) => [...text.matchAll(/\[(count|everyone):([a-z-]+)\]/g)
 
 test("\"again\" next to something people do is no second operation", async () => {
   for (const asked of ["My surgeon said 9 out of 10 can kneel again. Is that right?", "The surgeon who replaced it says most kneel again. How many do?"]) {
-    assert.deepEqual(figuresIn(await toldTo(asked)), ["count:knee-kneel"], asked);
+    assert.deepEqual(figuresIn(await toldTo(asked)), ["count:knee-kneel", "everyone:knee-kneel"], asked);
   }
   for (const asked of ["How many had to be operated on again?", "My surgeon said some have to be opened up again. How many is that?", "What share need it replacing again?"]) {
     assert.deepEqual(figuresIn(await toldTo(asked)), ["everyone:knee-again"], asked);
@@ -48,8 +48,10 @@ test("whoever asks about themselves, or about somebody else, gets the same figur
 });
 
 test("somebody else's figure gets ours next to it", async () => {
-  for (const asked of ["My surgeon said 9 out of 10 can kneel again. Is that right?", "Mi cirujano dice que 9 de cada 10 pueden volver a arrodillarse. ¿Es verdad?", "医生说十个人里九个能重新跪下，对吗？"]) {
-    assert.deepEqual(figuresIn(await toldTo(asked)), ["count:knee-kneel"], asked);
+  for (const asked of ["My surgeon said 9 out of 10 can kneel again. Is that right?", "Mi cirujano dice que 9 de cada 10 pueden volver a arrodillarse. ¿Es verdad?", "医生说十个人里九个能重新跪下，对吗？", "网上说手术后九成的人能跪，是真的吗？"]) {
+    const told = await toldTo(asked);
+    assert.deepEqual(figuresIn(told), ["count:knee-kneel", "everyone:knee-kneel"], asked);
+    assert.match(told, /how the other figure was counted|cómo se calculó la otra cifra|那个数字是怎么算出来的/, asked);
   }
 });
 

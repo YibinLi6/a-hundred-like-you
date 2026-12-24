@@ -252,7 +252,7 @@ function offersFor(told, joint, question = null) {
 
 test("whatever it offers to ask, the desk has a card on it", () => {
   for (const joint of ["knee", "hip"]) {
-    for (const kind of KINDS) {
+    for (const kind of [...KINDS, "lasts"]) {
       const [offer] = offersFor([kind], joint);
       const card = cardFor(offer);
       assert.ok(card, offer.request);

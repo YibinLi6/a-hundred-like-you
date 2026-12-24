@@ -37,6 +37,8 @@ const RULES = [
   { kind: "share", find: make(`(?<![\\p{Nd}/])(?<a>\\p{Nd}{1,3})\\s?/\\s?(?<b>10|100|1000|\\p{Nd}+(?=\\s+${PERSON}${END}))(?![\\p{Nd}/])`) },
   { kind: "share", find: make(`每?(?<b>${HAN_NUMBER})\\s*[个個名位]?(?![月周週天年日时時分岁歲])[^，。！？；\\p{Nd}]{0,12}?${PEOPLE_IN_HAN}?\\s*(?:中|里|裡|当中|之中|のうち|の中で|に|명 중(?:에)?)[，,]?\\s*(?:平均)?(?:就?有|约有|大约有|约|大约)?\\s*(?<a>(?:${HAN})+)\\s*[个個位名人명]`) },
   { kind: "share", find: make(`${HAN_NUMBER}\\s*分[之の]\\s*(?:${HAN})+|(?:${ABOUT_IN_HAN}|(?<!\\p{Script=Han}))(?:${HAN})(?:成|割)(?!\\p{Script=Han}*[功为為り])`) },
+  // "手术后九成的人": behind other signs only with what a share is a share of, because "统一成" and "做了一成人" hold the signs, too.
+  { kind: "share", find: make(`(?<![统統唯])(?:${HAN}){1,2}成(?=(?:以上|左右|多|五|半)?的?(?:人|患者|病人|手术|手術|老人|女性|男性|都)|以上|左右|[，。！？、；]|$)`) },
   { kind: "share", find: make(`每(?<b>${HAN_NUMBER})\\s*[个個名位]?${PEOPLE_IN_HAN}\\s*(?:中|里|裡)?就?有(?<a>(?:${HAN})+)\\s*[个個位名人]`) },
   { kind: "share", find: make(`${START}(?:every|jede[rsnm]?|co|każd[ay]|her|fiecare a|каждый|каждая)\\s+(?:second|third|fourth|fifth|tenth|zweite|dritte|vierte|fünfte|zehnte|drug[ia]|trzeci|czwart[ya]|piąt[ya]|dziesiąt[ya]|ikinci|üçüncü|dördüncü|beşinci|onuncu|doua|treia|patra|cincea|zecea|второй|третий|пятый|десятый)[nrs]?\\s+${PERSON}${END}`) },
   // "Jeder Zehnte hat Schmerzen": German leaves out the people.

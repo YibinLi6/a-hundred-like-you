@@ -1,0 +1,82 @@
+// What a question holds besides the thing it wants a figure for: "My surgeon said 9 out of 10 can kneel. Is that right?"
+// "How many are still happy after ten years?" "Does that hold for a partial knee?" An answer that passes over it answers
+// something that nobody asked. The words for it are in shared/agents/asks/, and the guard finds shares and times in what
+// people type as it does in what an AI writes.
+
+import { joined, sentencesOf } from "../agents/caption.js";
+import { clauses } from "../agents/quotes.js";
+import { findShares } from "../guard/in-words.js";
+import { findTimes } from "../guard/numerals.js";
+import { findStatistics } from "../guard/statistics.js";
+import { facts } from "./page/facts.js";
+import { sentencesIn } from "./sentences.js";
+
+// Whom the records don't tell apart, or leave out. Each has a line in asks/ and a sentence in languages/.
+const ABROAD = "abroad"; // "Can I fly to Spain after six weeks?" asks something else
+const NOT_TOLD = ["ownWords", "partial", "both", "redone", ABROAD, "paid", "waiting"];
+const SPANS = new Set(["day", "week", "fortnight", "month", "year"]), LONGEST = 40; // years. More is somebody's age
+const isTheirAnswer = ({ unit, values }) => unit === "month" && values.length === 1 && values[0] === 6; // when people were asked
+const FIGURE = /\[(count|everyone):([a-z-]+)\]/;
+
+let known = null; // facts.json, once somebody has asked who did not answer
+
+/**
+ * What else is in the words of a visitor:
+ *   told      somebody else has told them how it goes: a surgeon, a leaflet, a neighbour. With a figure, for a certain
+ *             time, or they ask whether it is true
+ *   theirs    the same with a figure: "9 out of 10"
+ *   then      they ask about another time than about six months after the operation
+ *   years     that time is years away
+ *   doubt     they ask what the figures are worth when most people did not answer
+ *   notTold   one of NOT_TOLD
+ *   choice    they also ask whether to have it
+ */
+export function whatElse(finder, words) {
+  const isSpan = (time) => SPANS.has(time.unit) && !isTheirAnswer(time) && !(time.unit === "year" && time.values.some((value) => value > LONGEST));
+  const holdsAShare = (sentence) => findStatistics(sentence).length + findShares(sentence).length > 0;
+  // Without their answer's own time: "six months after" is no other time.
+  const withoutTheirs = (one) => findTimes(one).filter(isTheirAnswer).reduceRight((text, { start, end }) => `${text.slice(0, start)} ${text.slice(end)}`, one);
+  const asking = finder.asking(words), isThen = (one) => findTimes(one).some(isSpan) || finder.wordsFor("anotherTime", withoutTheirs(one));
+  const times = (asking.length ? asking : [words]).flatMap(findTimes).filter(isSpan); // "In four months will I be able to kneel" has no mark
+  const said = finder.sentencesWith("saidSo", words), theirs = said.some(holdsAShare);
+  const isAsked = finder.asksSomething(words), applies = finder.asks("applies", words);
+  const isElse = (line) => (line === "partial" && finder.jointIn(words) === "hip") || (line === ABROAD && !applies);
+  const found = (line) => !isElse(line) && ((isAsked && finder.asks(line, words)) || (applies && finder.wordsFor(line, words)));
+  return {
+    told: theirs || said.some(isThen) || (said.length > 0 && finder.asks("isItTrue", words)),
+    theirs,
+    then: [...said, ...(asking.length ? asking : [words])].some(isThen),
+    years: finder.asks("inYears", words) || times.some(({ unit, values }) => unit === "year" && Math.max(...values) >= 2),
+    doubt: finder.wordsFor("doubt", words) !== "",
+    notTold: NOT_TOLD.find(found) ?? "",
+    choice: finder.isAboutTheChoice(words) && clauses(words).some(({ text }) => finder.asksWhetherToOperate(text)),
+  };
+}
+
+/** Fetches what the page has to know for whatElse(). It never fails: without it the sentence has no figure. */
+export async function learnWhatElse(finder, words) {
+  if (!finder.wordsFor("doubt", words)) return;
+  known = await facts().catch(() => null);
+}
+
+/**
+ * A prepared answer with what else the question holds, right behind its figures: that is what somebody asked, and the
+ * guide's bar shows two sentences.
+ */
+export function withWhatElse(said, { finder, questions }, words) {
+  const [, whose, id] = FIGURE.exec(said ?? "") ?? [], question = questions.get(id);
+  if (!question) return said;
+  const { theirs, then, doubt, choice } = whatElse(finder, words), say = sentencesIn(finder.language), isNew = (one) => !said.includes(one);
+  const all = sentencesOf(said), from = all.findIndex((one) => FIGURE.test(one)), length = all.slice(from).findIndex((one) => !FIGURE.test(one));
+  const at = length < 0 ? all.length : from + length;
+  return joined([...all.slice(0, at), theirs ? say.otherFigure : "", then ? say.onlyThen : "", doubt ? sayWhoAnswered(finder, question) : "", finder.asks("ill", words) ? say.whateverHealth : "", ...all.slice(at),
+    // Next to somebody else's figure it helps to see both of ours.
+    theirs && whose === "count" && isNew(`[everyone:${id}]`) ? sentencesOf(say.comparisonOf(question)).at(-1) : "", choice && isNew(say.choice) ? say.choice : ""]);
+}
+
+/** Who did not answer, and what that could mean for the figure of everyone. */
+export function sayWhoAnswered({ language }, question) {
+  const say = sentencesIn(language), fact = (what) => known?.[`${question?.id}-${what}`]?.value;
+  const [worse, everyone] = [fact("if-worse"), fact("everyone")];
+  return joined([say.whoAnswered, worse === undefined ? "" : say.ifTheyDidWorse(worse, everyone), say.howSure]);
+}
