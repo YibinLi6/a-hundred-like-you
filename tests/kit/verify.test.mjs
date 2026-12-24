@@ -241,7 +241,8 @@ test("a region with noise passes, says so, and gives no figures of single desks"
   try {
     const out = noisy.must("verify", "site");
     assert.match(out, /By agreement every total carries noise, about 4 people in each cell/);
-    assert.match(noisy.run(...noisy.publishing("north", { list: null })).problem, /Totals: +with noise of 4 people in each cell/);
+    noisy.roster("next.json", "--noise", "4");
+    assert.match(noisy.run(...noisy.publishing("north", { roster: "next.json", list: null, site: "next" })).problem, /Totals: +with noise of 4 people in each cell/);
     assert.equal(noisy.json("site/north/own.json").figures, null);
     assert.match(noisy.must("combine", "site", "--question", "infection"), /with noise/);
   } finally {

@@ -1,0 +1,442 @@
+{
+ "the example, year by year": {
+  "2022/23": {
+   "people": 3697,
+   "of 100": 14.119556397078712,
+   "range": [
+    13.034278601773917,
+    15.279321709940005
+   ]
+  },
+  "2023/24": {
+   "people": 2760,
+   "of 100": 12.427536231884059,
+   "range": [
+    11.248755536272697,
+    13.71076074202509
+   ]
+  },
+  "2024/25": {
+   "people": 3611,
+   "of 100": 10.88341179728607,
+   "range": [
+    9.908898036330555,
+    11.94106323633815
+   ]
+  }
+ },
+ "2024/25, from both years before": {
+  "typical goal (median of 24)": {
+   "off by": 0.8978258859667926,
+   "chance alone": 0.5984387758946894,
+   "skill": 6.011182077858368
+  },
+  "mean of 24": {
+   "off by": 1.0532540500888334,
+   "chance alone": 0.6003118366444045,
+   "skill": 7.469918624503639
+  },
+  "goals where everyone did less well": 9,
+  "goals": {
+   "knee-kneel": {
+    "off by": 2.58,
+    "chance alone": 0.69,
+    "skill": 8.75,
+    "everyone before": 30.32,
+    "everyone in the test year": 28.43,
+    "people": 24352
+   },
+   "knee-pain": {
+    "off by": 2.45,
+    "chance alone": 0.77,
+    "skill": 1.65,
+    "everyone before": 60.36,
+    "everyone in the test year": 58.02,
+    "people": 24363
+   },
+   "knee-night": {
+    "off by": 1.82,
+    "chance alone": 0.68,
+    "skill": 6.66,
+    "everyone before": 63.01,
+    "everyone in the test year": 61.51,
+    "people": 24374
+   },
+   "knee-wash": {
+    "off by": 0.66,
+    "chance alone": 0.45,
+    "skill": 9.44,
+    "everyone before": 88.72,
+    "everyone in the test year": 88.85,
+    "people": 24358
+   },
+   "knee-transport": {
+    "off by": 0.63,
+    "chance alone": 0.63,
+    "skill": 7.58,
+    "everyone before": 73.5,
+    "everyone in the test year": 73.63,
+    "people": 24355
+   },
+   "knee-walk": {
+    "off by": 0.85,
+    "chance alone": 0.54,
+    "skill": 7.66,
+    "everyone before": 83.1,
+    "everyone in the test year": 83.36,
+    "people": 24348
+   },
+   "knee-stand": {
+    "off by": 1.2,
+    "chance alone": 0.6,
+    "skill": 5.19,
+    "everyone before": 79.39,
+    "everyone in the test year": 78.66,
+    "people": 24357
+   },
+   "knee-limp": {
+    "off by": 0.57,
+    "chance alone": 0.58,
+    "skill": 3.8,
+    "everyone before": 82.0,
+    "everyone in the test year": 82.04,
+    "people": 24351
+   },
+   "knee-work": {
+    "off by": 1.1,
+    "chance alone": 0.65,
+    "skill": 6.27,
+    "everyone before": 75.05,
+    "everyone in the test year": 74.68,
+    "people": 24358
+   },
+   "knee-giveway": {
+    "off by": 0.64,
+    "chance alone": 0.45,
+    "skill": 5.09,
+    "everyone before": 90.36,
+    "everyone in the test year": 90.38,
+    "people": 22672
+   },
+   "knee-shop": {
+    "off by": 0.6,
+    "chance alone": 0.57,
+    "skill": 19.18,
+    "everyone before": 77.87,
+    "everyone in the test year": 78.84,
+    "people": 24360
+   },
+   "knee-stairs": {
+    "off by": 0.95,
+    "chance alone": 0.65,
+    "skill": 11.03,
+    "everyone before": 73.37,
+    "everyone in the test year": 73.41,
+    "people": 24355
+   },
+   "hip-pain": {
+    "off by": 0.97,
+    "chance alone": 0.55,
+    "skill": 1.7,
+    "everyone before": 72.87,
+    "everyone in the test year": 73.91,
+    "people": 20974
+   },
+   "hip-sudden": {
+    "off by": 1.4,
+    "chance alone": 0.6,
+    "skill": 2.56,
+    "everyone before": 85.48,
+    "everyone in the test year": 85.25,
+    "people": 19147
+   },
+   "hip-night": {
+    "off by": 1.21,
+    "chance alone": 0.71,
+    "skill": 3.99,
+    "everyone before": 77.1,
+    "everyone in the test year": 76.5,
+    "people": 19146
+   },
+   "hip-wash": {
+    "off by": 0.66,
+    "chance alone": 0.49,
+    "skill": 5.76,
+    "everyone before": 89.07,
+    "everyone in the test year": 89.13,
+    "people": 20973
+   },
+   "hip-transport": {
+    "off by": 1.12,
+    "chance alone": 0.59,
+    "skill": 5.6,
+    "everyone before": 82.97,
+    "everyone in the test year": 83.59,
+    "people": 20905
+   },
+   "hip-walk": {
+    "off by": 0.53,
+    "chance alone": 0.56,
+    "skill": 8.55,
+    "everyone before": 85.44,
+    "everyone in the test year": 85.78,
+    "people": 20884
+   },
+   "hip-stand": {
+    "off by": 0.99,
+    "chance alone": 0.53,
+    "skill": 3.65,
+    "everyone before": 88.23,
+    "everyone in the test year": 88.19,
+    "people": 19135
+   },
+   "hip-limp": {
+    "off by": 0.59,
+    "chance alone": 0.63,
+    "skill": 3.7,
+    "everyone before": 83.51,
+    "everyone in the test year": 83.84,
+    "people": 19134
+   },
+   "hip-work": {
+    "off by": 0.81,
+    "chance alone": 0.61,
+    "skill": 5.5,
+    "everyone before": 84.45,
+    "everyone in the test year": 84.59,
+    "people": 19132
+   },
+   "hip-socks": {
+    "off by": 1.47,
+    "chance alone": 0.7,
+    "skill": 10.89,
+    "everyone before": 73.39,
+    "everyone in the test year": 73.24,
+    "people": 20909
+   },
+   "hip-shop": {
+    "off by": 0.83,
+    "chance alone": 0.59,
+    "skill": 19.97,
+    "everyone before": 78.97,
+    "everyone in the test year": 80.12,
+    "people": 20900
+   },
+   "hip-stairs": {
+    "off by": 0.66,
+    "chance alone": 0.6,
+    "skill": 15.12,
+    "everyone before": 80.06,
+    "everyone in the test year": 80.63,
+    "people": 20896
+   }
+  }
+ },
+ "2023/24, from 2022/23": {
+  "typical goal (median of 24)": {
+   "off by": 1.2803670507348155,
+   "chance alone": 0.706310546918621,
+   "skill": 6.468592290056896
+  },
+  "mean of 24": {
+   "off by": 1.3040706517197787,
+   "chance alone": 0.70674401736702,
+   "skill": 7.699196921386952
+  },
+  "goals where everyone did less well": 24,
+  "goals": {
+   "knee-kneel": {
+    "off by": 1.62,
+    "chance alone": 0.81,
+    "skill": 10.14,
+    "everyone before": 30.81,
+    "everyone in the test year": 29.71,
+    "people": 17774
+   },
+   "knee-pain": {
+    "off by": 2.21,
+    "chance alone": 0.89,
+    "skill": 2.14,
+    "everyone before": 61.3,
+    "everyone in the test year": 59.15,
+    "people": 17742
+   },
+   "knee-night": {
+    "off by": 1.76,
+    "chance alone": 0.8,
+    "skill": 6.28,
+    "everyone before": 63.59,
+    "everyone in the test year": 62.28,
+    "people": 17787
+   },
+   "knee-wash": {
+    "off by": 0.77,
+    "chance alone": 0.52,
+    "skill": 7.9,
+    "everyone before": 88.85,
+    "everyone in the test year": 88.56,
+    "people": 17735
+   },
+   "knee-transport": {
+    "off by": 1.98,
+    "chance alone": 0.76,
+    "skill": 6.66,
+    "everyone before": 74.16,
+    "everyone in the test year": 72.66,
+    "people": 17734
+   },
+   "knee-walk": {
+    "off by": 1.0,
+    "chance alone": 0.65,
+    "skill": 7.84,
+    "everyone before": 83.32,
+    "everyone in the test year": 82.82,
+    "people": 17762
+   },
+   "knee-stand": {
+    "off by": 1.43,
+    "chance alone": 0.7,
+    "skill": 5.25,
+    "everyone before": 79.81,
+    "everyone in the test year": 78.85,
+    "people": 17770
+   },
+   "knee-limp": {
+    "off by": 1.39,
+    "chance alone": 0.68,
+    "skill": 3.81,
+    "everyone before": 82.36,
+    "everyone in the test year": 81.54,
+    "people": 17775
+   },
+   "knee-work": {
+    "off by": 1.93,
+    "chance alone": 0.75,
+    "skill": 7.19,
+    "everyone before": 75.44,
+    "everyone in the test year": 74.55,
+    "people": 17772
+   },
+   "knee-giveway": {
+    "off by": 1.24,
+    "chance alone": 0.52,
+    "skill": 3.83,
+    "everyone before": 90.37,
+    "everyone in the test year": 90.34,
+    "people": 17402
+   },
+   "knee-shop": {
+    "off by": 1.51,
+    "chance alone": 0.65,
+    "skill": 18.65,
+    "everyone before": 78.34,
+    "everyone in the test year": 77.26,
+    "people": 17778
+   },
+   "knee-stairs": {
+    "off by": 1.64,
+    "chance alone": 0.76,
+    "skill": 12.12,
+    "everyone before": 73.89,
+    "everyone in the test year": 72.72,
+    "people": 17776
+   },
+   "hip-pain": {
+    "off by": 1.1,
+    "chance alone": 0.66,
+    "skill": 1.97,
+    "everyone before": 72.95,
+    "everyone in the test year": 72.77,
+    "people": 14572
+   },
+   "hip-sudden": {
+    "off by": 0.6,
+    "chance alone": 0.7,
+    "skill": 3.4,
+    "everyone before": 85.64,
+    "everyone in the test year": 85.28,
+    "people": 14120
+   },
+   "hip-night": {
+    "off by": 1.12,
+    "chance alone": 0.83,
+    "skill": 4.42,
+    "everyone before": 77.48,
+    "everyone in the test year": 76.61,
+    "people": 14119
+   },
+   "hip-wash": {
+    "off by": 0.7,
+    "chance alone": 0.59,
+    "skill": 5.74,
+    "everyone before": 89.25,
+    "everyone in the test year": 88.82,
+    "people": 14562
+   },
+   "hip-transport": {
+    "off by": 0.81,
+    "chance alone": 0.71,
+    "skill": 6.98,
+    "everyone before": 83.11,
+    "everyone in the test year": 82.78,
+    "people": 14508
+   },
+   "hip-walk": {
+    "off by": 1.36,
+    "chance alone": 0.67,
+    "skill": 7.95,
+    "everyone before": 85.89,
+    "everyone in the test year": 84.8,
+    "people": 14485
+   },
+   "hip-stand": {
+    "off by": 1.21,
+    "chance alone": 0.61,
+    "skill": 3.83,
+    "everyone before": 88.53,
+    "everyone in the test year": 87.84,
+    "people": 14109
+   },
+   "hip-limp": {
+    "off by": 0.87,
+    "chance alone": 0.72,
+    "skill": 3.65,
+    "everyone before": 83.67,
+    "everyone in the test year": 83.32,
+    "people": 14094
+   },
+   "hip-work": {
+    "off by": 0.9,
+    "chance alone": 0.71,
+    "skill": 5.45,
+    "everyone before": 84.6,
+    "everyone in the test year": 84.27,
+    "people": 14096
+   },
+   "hip-socks": {
+    "off by": 1.32,
+    "chance alone": 0.85,
+    "skill": 12.62,
+    "everyone before": 73.43,
+    "everyone in the test year": 73.34,
+    "people": 14510
+   },
+   "hip-shop": {
+    "off by": 1.59,
+    "chance alone": 0.71,
+    "skill": 20.6,
+    "everyone before": 79.27,
+    "everyone in the test year": 78.57,
+    "people": 14501
+   },
+   "hip-stairs": {
+    "off by": 1.23,
+    "chance alone": 0.72,
+    "skill": 16.39,
+    "everyone before": 80.21,
+    "everyone in the test year": 79.85,
+    "people": 14492
+   }
+  }
+ }
+}

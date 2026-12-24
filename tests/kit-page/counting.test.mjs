@@ -9,11 +9,12 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { unknownAnswers } from "../../kit/lib/unknown.js";
+import { inTheirWords, parseWords } from "../../kit/lib/words.js";
 import { catalogueFrom } from "../../sites/main/kit/js/your-file/catalogue.js";
 import { answersAfter, columnsOf } from "../../sites/main/kit/js/your-file/columns.js";
 import { answerFrom, jsonText, layoutOf, rowsToCount, tally } from "../../sites/main/kit/js/kit.js";
 import { YourDesk } from "../../sites/main/kit/js/your-file/desk.js";
-import { answersFor, tableOf } from "../../sites/main/kit/js/your-file/table.js";
+import { answersFor, sheetOf, tableOf, wordsForTheFile } from "../../sites/main/kit/js/your-file/table.js";
 import { textOf } from "../../kit/lib/text-file.js";
 import { rangeFor, worth } from "../../sites/main/kit/js/noise/range.js";
 import { openPractice } from "../../sites/main/kit/js/three/practice.js";
@@ -121,6 +122,19 @@ test("a word that means no answer on the page means that to the kit, too", () =>
   assert.deepEqual(catalogue.noAnswer, ["n/a", "-"]);
   const sheet = { name: "own.csv", columns: new Map(headings.map((name, i) => [name, i])), rows };
   assert.deepEqual(unknownAnswers(catalogue, catalogue.questions, sheet), []);
+});
+
+test("with words.json, the kit reads the file as it is and finds what the page found", () => {
+  const raw = "Stairs after;Joint\nno trouble ;Hip\nno trouble;hip\n a lot of  trouble;Hip\n ;Hip\ngood;Hip\n", table = tableOf(raw);
+  const catalogue = { questions: [{ id: "stairs", after: "Stairs", levels: ["no trouble", "a lot of trouble"], counted: ["no trouble"], traits: ["joint"] }], traits: { joint: { bins: ["Hip", "?"], column: "Joint", map: { Hip: ["Hip"] } } } };
+  const words = { columns: { Stairs: "Stairs after" }, answers: { Stairs: { good: "no trouble" }, Joint: { hip: "Hip" } } };
+  const own = parseWords(jsonText(wordsForTheFile(catalogue, table, words)), catalogue);
+  assert.deepEqual(own.answers, { Stairs: { good: "no trouble", "no trouble ": "no trouble", " a lot of  trouble": "a lot of trouble", " ": "" }, Joint: { hip: "Hip" } });
+  const counted = (sheet, meant) => tally(catalogue, catalogue.questions[0], [rowsToCount(catalogue, inTheirWords(sheet, meant), "OWN")]);
+  const byKit = counted({ name: "own.csv", ...parseCsv(raw) }, own);
+  assert.deepEqual([...byKit], [3, 1, 0, 0]);
+  assert.deepEqual(byKit, counted(sheetOf(table), words));
+  assert.deepEqual(byKit, counted({ name: "answers.csv", ...parseCsv(answersFor(catalogue, table, words)) }, { columns: {}, answers: {} }), "and answers.csv says the same");
 });
 
 test("the name can change while the page is still counting", async () => {

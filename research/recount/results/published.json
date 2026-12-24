@@ -1,0 +1,170 @@
+{
+ "knee, 2023-24, Oxford": {
+  "NHS England: better, same, worse": [
+   15100,
+   177,
+   802
+  ],
+  "counted here": [
+   16492,
+   191,
+   854
+  ],
+  "of 100 better, NHS England": 93.91,
+  "of 100 better, counted here": 94.04
+ },
+ "knee, 2023-24, EQ-5D Index": {
+  "NHS England: better, same, worse": [
+   12476,
+   1390,
+   1532
+  ],
+  "counted here": [
+   13603,
+   1500,
+   1659
+  ],
+  "of 100 better, NHS England": 81.02,
+  "of 100 better, counted here": 81.15
+ },
+ "knee, 2023-24, EQ VAS": {
+  "NHS England: better, same, worse": [
+   8669,
+   1612,
+   4364
+  ],
+  "counted here": [
+   9422,
+   1750,
+   4780
+  ],
+  "of 100 better, NHS England": 59.19,
+  "of 100 better, counted here": 59.06
+ },
+ "hip, 2023-24, Oxford": {
+  "NHS England: better, same, worse": [
+   12749,
+   78,
+   269
+  ],
+  "counted here": [
+   13984,
+   79,
+   292
+  ],
+  "of 100 better, NHS England": 97.35,
+  "of 100 better, counted here": 97.42
+ },
+ "hip, 2023-24, EQ-5D Index": {
+  "NHS England: better, same, worse": [
+   11181,
+   638,
+   714
+  ],
+  "counted here": [
+   12251,
+   692,
+   769
+  ],
+  "of 100 better, NHS England": 89.21,
+  "of 100 better, counted here": 89.35
+ },
+ "hip, 2023-24, EQ VAS": {
+  "NHS England: better, same, worse": [
+   8187,
+   1043,
+   2662
+  ],
+  "counted here": [
+   8968,
+   1138,
+   2882
+  ],
+  "of 100 better, NHS England": 68.84,
+  "of 100 better, counted here": 69.05
+ },
+ "knee, 2024-25, Oxford": {
+  "NHS England: better, same, worse": [
+   22688,
+   252,
+   1162
+  ],
+  "counted here": [
+   22752,
+   245,
+   1155
+  ],
+  "of 100 better, NHS England": 94.13,
+  "of 100 better, counted here": 94.2
+ },
+ "knee, 2024-25, EQ-5D Index": {
+  "NHS England: better, same, worse": [
+   19011,
+   2106,
+   2168
+  ],
+  "counted here": [
+   19011,
+   2099,
+   2157
+  ],
+  "of 100 better, NHS England": 81.64,
+  "of 100 better, counted here": 81.71
+ },
+ "knee, 2024-25, EQ VAS": {
+  "NHS England: better, same, worse": [
+   13988,
+   2060,
+   6251
+  ],
+  "counted here": [
+   13948,
+   2115,
+   6211
+  ],
+  "of 100 better, NHS England": 62.73,
+  "of 100 better, counted here": 62.62
+ },
+ "hip, 2024-25, Oxford": {
+  "NHS England: better, same, worse": [
+   19958,
+   100,
+   445
+  ],
+  "counted here": [
+   20237,
+   96,
+   440
+  ],
+  "of 100 better, NHS England": 97.34,
+  "of 100 better, counted here": 97.42
+ },
+ "hip, 2024-25, EQ-5D Index": {
+  "NHS England: better, same, worse": [
+   17542,
+   1066,
+   1004
+  ],
+  "counted here": [
+   17754,
+   1073,
+   1012
+  ],
+  "of 100 better, NHS England": 89.45,
+  "of 100 better, counted here": 89.49
+ },
+ "hip, 2024-25, EQ VAS": {
+  "NHS England: better, same, worse": [
+   13362,
+   1416,
+   3977
+  ],
+  "counted here": [
+   13505,
+   1432,
+   4013
+  ],
+  "of 100 better, NHS England": 71.25,
+  "of 100 better, counted here": 71.27
+ }
+}

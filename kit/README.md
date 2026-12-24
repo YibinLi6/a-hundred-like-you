@@ -190,7 +190,9 @@ from a folder or from its web address. Making the list and packing the region, s
 a whole edition, because each keeps its own note of what it published.
 
 It does less than `desk.mjs`. Your file has to be in UTF-8, use the words of the catalogue, and have no line with
-sums. It doesn't notice when best and worst are swapped in a column, and it gives no figures of a desk's own.
+sums. If yours is different, open it on [the kit page](https://a-hundred.like-you.workers.dev/kit/) together with
+your group's catalogue. The page writes a small `answers.csv` that this desk can read. It doesn't notice when best
+and worst are swapped in a column, and it gives no figures of a desk's own.
 
 Its first version was written from our documents alone, without a look at our code. What the documents lacked
 then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of their own.
