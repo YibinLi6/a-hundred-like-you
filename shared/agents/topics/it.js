@@ -2,6 +2,7 @@
 export default {
   "warning signs": "chi … chiamare/chiamo/avvisare | quando … chiamare/preoccuparmi/pronto | pronto soccorso | febbre/brividi | segni/segnali/sintomi … allarme/pericolo | andato/andata storto/male | uscita/uscito … posto",
   "living alone": "vivo/vive/abito/abita/sono/sarò/vivere sola/solo | da sola/solo | nessuno … casa/aiuti/aiutarmi/me | vedova/vedovo",
+  "help at home": "aiuto/aiuti a/in casa | chi … aiuta/aiuterà/aiutarmi … casa | chi … occuperà/occupa/assiste/assisterà … me/mi | bisogno di qualcuno … me/casa/notte",
   "getting ready": "preparare/preparo/prepararmi/preparativi/predisporre | avere … pronto/pronta | cosa … serve/comprare … casa",
   "looking after": "assistere/assisto/accudire/aiutarla/aiutarlo/caregiver | occuparmi/occupo di | mia/mio moglie/marito/madre/padre/mamma/papà … casa",
   "how long in hospital": "quanto/quanti/quante … ospedale/ricoverato/ricoverata/ricovero/notti | giorni in ospedale | dimissione/dimissioni/dimesso/dimessa | quando … torno/tornare/tornerò a casa",

@@ -3,6 +3,7 @@
 
 import { copyFile, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { aiButton } from "../../../../desk/js/page/build/ai.mjs";
 import { fill, html } from "../../../../desk/js/page/build/html.mjs";
 import { writeNotes } from "../../../../evidence/js/page/build/notes.mjs";
 import { callPart, cardPart, pictureOf, signsPart } from "./cards.mjs";
@@ -33,6 +34,7 @@ export async function writePage({ out, origins, facts }) {
 
   await writeFile(path.join(out, "index.html"), fill(await readFile(at("index.html"), "utf8"), {
     main: origins.main,
+    ai: aiButton(Boolean(origins.relay)),
     desks: facts.desks.text,
     figures: sheet,
     call: callPart(urgent),

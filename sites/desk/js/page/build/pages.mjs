@@ -8,6 +8,7 @@ import { ofHundred } from "../../../../../kit/lib/answer.js";
 import { jsonText, sha256, toBytes } from "../../../../../kit/lib/bytes.js";
 import { numbersIn } from "./cloth.mjs";
 import { deskPage } from "./desk.mjs";
+import { hospitalsFile } from "./hospitals.mjs";
 import { fill } from "./html.mjs";
 import { countOperated } from "./operated.mjs";
 import { sayNotCompared } from "./question.mjs";
@@ -51,6 +52,7 @@ export async function writePages({ out, root, origins, region, catalogue, facts,
   const list = await readJson(path.join(region.data, "region.json"));
   list.desks = list.desks.map((entry) => ({ ...entry, extra: { "usual.json": pinned.get(entry.code) } }));
   await writeFile(path.join(out, "region.json"), jsonText(list));
+  await writeFile(path.join(out, "hospitals.json"), jsonText(hospitalsFile(all, origins.desks)));
 
   const question = catalogue.questions.find(({ id }) => id === SHOWN);
   await writeFile(path.join(out, "index.html"), fill(await template("region.html"), regionPage({ region: { ...region, desks }, question, catalogue, facts, all, main })));

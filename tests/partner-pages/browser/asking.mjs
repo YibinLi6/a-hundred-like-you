@@ -2,17 +2,18 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ask, FROM_RECORDS, isBuilt, PHONE, sites, visit, when, WIDE } from "../helpers/browser.mjs";
+import { ask, FROM_RECORDS, goWithoutAi, isBuilt, isRegions, PHONE, sites, visit, when, WIDE } from "../helpers/browser.mjs";
 
 test("without an AI the guide finds what the words are about", when, async () => {
-  for (const [name, words, title] of [
-    ["the evidence desk", "Does anything help me to kneel after a new knee?", /kneel/i],
-    ["the recovery desk", "When may I drive again?", /^Driving again/],
-    ["a large hospital's desk", "How many could kneel after a new knee?", /^Kneel down/],
+  for (const [name, words, title, says] of [
+    ["the evidence desk", "Does anything help me to kneel after a new knee?", /kneel/i, "No AI is on"],
+    ["the recovery desk", "When may I drive again?", /^Driving again/, "No AI is on"],
+    ["a large hospital's desk", "How many could kneel after a new knee?", /^Kneel down/, /\d+ of 100 people operated on here could kneel down/],
   ].filter(([name]) => isBuilt(name))) {
     await visit(name, WIDE, async (page) => {
+      if (!isRegions(name)) await goWithoutAi(page);
       await ask(page, words);
-      await page.locator(".caption", { hasText: "No AI is set up" }).waitFor();
+      await page.locator(".caption", { hasText: says }).waitFor();
       // The evidence desk shows only what it found. The other two mark it.
       const found = await page.waitForFunction(() => {
         const all = [...document.querySelectorAll(".card")], shown = all.filter((card) => card.checkVisibility());

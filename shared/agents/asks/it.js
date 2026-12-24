@@ -29,6 +29,7 @@ export default {
   meaning: "cosa/che significa/significano/vuol/vogliono | non lo/la capisco | non capisco | spiega/spieghi/spiegami/spiegatemi/spiegarmi",
   wrong: "cosa/qualcosa/che … andare/va/vada/andato storto/male | complicazion*/complicanz* | quali/i/ci/che/tanti rischi/rischio/pericoli | è rischios*/pericolos* l/la/questa/operarsi | il peggio",
   safe: "sicuro/pericoloso/rischioso/rischio per me/lei/lui/mia/mio/uno/una | alla mia/sua età",
+  safeAlone: "è sicuro/sicura/pericoloso/pericolosa | è sicuro/sicura/pericoloso/pericolosa qui | è sicura/pericolosa/rischiosa l/la/questa operazione/chirurgia | è sicuro/pericoloso/rischioso l/questo intervento | è sicuro operarsi | l/questa operazione è sicura/pericolosa/rischiosa | l/questo intervento è sicuro/pericoloso/rischioso | quanto è sicuro/sicura/pericoloso/pericolosa/rischioso/rischiosa",
   behind: `solo/soltanto/appena @n | @n … non | tutto qui | gli/le/i altri/altre/restanti/rimanenti | il resto | altri/altre/restanti @n | la maggior parte/maggioranza non/… | bene o male | buono o cattivo | cattivo o buono | tanto o poco | tanti o pochi | è/sono/sembra/sembrano/mi … poco/pochi/pochissimo/pochissimi
     così/molto/troppo/davvero/proprio poco/pochi | non è/sono molto/molti/tanto/tanti | speravo/pensavo/credevo … più/meglio/di | delus*/deludente/scoraggia*/deprim*/triste/speranza/speranze | prima dell/di operazione/intervento/operarsi | di/che prima | perché così`,
   alike: `quanti anni avevano/hanno/avevo/aveva | che/quale età | mia/stessa/loro età | vecchi/anziani/giovani di me | come/simili/uguali me/a | somigliano/assomigliano | in che/cosa modo/senso | in cosa | chi sono/erano queste/quelle/questi/quelli/le/loro/i | uomini o donne | donne o uomini
@@ -44,4 +45,10 @@ export default {
   page: "cos/cosa è questa pagina/questo/cosa | come funziona questo/questa/tutto | a cosa serve | cosa posso/può/possiamo/si … fare qui | cosa puoi/può fare per me",
   pageAlone: "cos è | che cos è | cos/cosa è questo/questa | che cos è questo/questa | cosa puoi/può fare | e/ma cos è questo/questa",
   privacy: "chi può/vede/legge/leggerà vedere/leggere/quello/le/questo/i/la | chi vede/legge | privacy/riservatezza | è/sono riservato/riservati/privato/privati/anonimo/anonimi/confidenziale | conservate/salvate/condividete/vendete i/le/questi | dove vanno/va/finiscono",
+  lasts: `dura/durano/durerà/dureranno una/la/le/il/l/un/mia/queste protesi/ginocchio/ginocchia/anca/articolazione/impianto | dura/durano/durerà una/la/il/un/l nuova/nuovo/mia protesi/ginocchio/anca/articolazione
+    protesi … dura/durano/durerà | durata della/delle/di/d/dell protesi/anca/impianto`,
+  elsewhere: `cataratta/spalla/spalle/gomito/caviglia/caviglie/polso/ernia/cistifellea/colecisti/appendice/tonsille/prostata/pacemaker/alluce
+    operazione/intervento/chirurgia al/alla/del/della/agli/dell cuore/schiena/collo/piede/mano/occhi/occhio/cervello`,
+  helloAlone: "ciao/salve/buongiorno/buonasera/buondì | buon giorno/pomeriggio | buona sera | ciao a tutti | come va/stai/sta | ciao come va/stai/sta",
+  thanksAlone: "grazie | grazie mille/tante/davvero/infinite/tanto | mille/molte/tante grazie | grazie per l/la/il/le/tutto/questa aiuto/risposta/informazioni/informazione | grazie mille per l/la/il/le/tutto/questa aiuto/risposta/informazioni/informazione | grazie di tutto/cuore | ok/perfetto/bene/bello/no grazie | va bene grazie",
 };
