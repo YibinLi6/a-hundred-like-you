@@ -6,12 +6,12 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { before, test } from "node:test";
+import { after, before, test } from "node:test";
 import { build } from "../../examples/build.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { load } from "../agents/helpers/source.mjs";
-import { NEEDS_DATA, World } from "../count/world.mjs";
+import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
 
 const read = async (...file) => (await readFile(inRoot(...file), "utf8")).replaceAll("\r\n", "\n");
 const page = await read("docs", "ASK-US.md");
@@ -23,18 +23,12 @@ const blocksIn = (text) => [...text.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)].m
 const quotes = [...page.matchAll(/^> (.+)$/gm)].map(([, line]) => line);
 /** What every site copies, and then what only the garden club has: its tools, and its own last line. */
 const [peers, labels, clubsTools, asking, noReply, note, clubsLine] = blocksIn(steps).filter(({ kind }) => kind !== "sh").map(({ text }) => text);
-let ask; // what our code answers a request
+let bridge;
+/** What our bridge answers a request. */
+const ask = async (request) => (await bridge.ask(request)).reply;
 
-before(async () => {
-  if (NEEDS_DATA) return;
-  const { Count } = await load("shared/count/count.js");
-  const { Words } = await load("shared/agents/words.js");
-  const { answerRequest } = await load("sites/main/bridge/answer.js");
-  const { inFull } = await load("sites/main/bridge/reply.js");
-  const world = await World.open();
-  const count = await Count.open({ base: "http://main.test/", fetch: world.fetch });
-  ask = async (request) => inFull(await answerRequest(request, { count, words: new Words(count.catalogue), site: `${originsOf("prod").main}/` }));
-});
+before(async () => { if (!NEEDS_DATA) bridge = await openMain({ site: `${originsOf("prod").main}/` }); });
+after(() => bridge?.close());
 
 /** The two files of an example that the three steps change. */
 async function example(name) {
@@ -112,8 +106,26 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
     "asks about several things": async () => assert.equal(figures(await ask("How many people can climb the stairs, sleep without pain, do their shopping and get in and out of a car after a new hip?")).length, 4),
     "asks something that people were not asked, such as golf": async () => assert.match(await ask("How many people can play golf after a new hip?"), /that is the closest answer there is, because nobody was asked about exactly that/),
     "asks something that nobody counted, such as the risk of dying": async () => assert.deepEqual(figures(await ask("What is the risk of dying after a new hip?")), []),
+    "asks when somebody can drive or fly, what is safe or what helps": async () => {
+      for (const request of ["When can she drive after a new hip?", "When may he fly after a new knee?", "Is it safe to kneel on a new knee?", "What helps after a new hip?"]) {
+        const reply = await ask(request);
+        assert.match(reply, /^(?:When|Whether|What) .+ is not counted here\. The (?:recovery|evidence) desk .+: \[A Hundred Like You\]\(http:\/\/(?:recovery|evidence)\.test\//);
+        assert.deepEqual(figures(reply), []);
+      }
+    },
+    "asks how soon people can do something again, such as kneel": async () => assert.match(await ask("When can people kneel again after a new knee?"), /^How long that takes is not counted here\. About six months after a new knee, \d+ of 100 people could kneel/),
+    "is about a child": async () => assert.match(await ask("My daughter is 12. How many children can run after a new hip?"), /^Children are not counted here\. (?!.*\d of 100)/),
     "asks something else, such as the cost, or whether to have the operation": async () => {
       for (const request of ["What does a new hip cost?", "Should my mother have a new hip?"]) assert.match(await ask(request), /^This is how it went for others overall\. No figure was found here for anything else in the request\./);
+    },
+    "tells of a danger, such as a hot, swollen calf": async () => {
+      const reply = await ask("My mother has a new hip. Her calf is hot and swollen. How many people get that?");
+      assert.match(reply, /\b(?:999|111)\b/);
+      assert.deepEqual(figures(reply), []);
+    },
+    "asks about us, such as who runs this or what we keep": async () => {
+      assert.match(await ask("Who runs this?"), /The NHS does not run it/);
+      assert.match(await ask("Do you keep what I send?"), /sends your question nowhere/);
     },
     "is about another operation, such as a new wrist": async () => assert.match(await ask("How many people can write after a new wrist?"), /^Only first operations on a hip or a knee are counted here\./),
     "is in another language": async () => {
@@ -122,6 +134,13 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
   };
   assert.deepEqual(rows, Object.keys(holds));
   for (const check of Object.values(holds)) await check();
+});
+
+test("a short reply is as short as the page says", { skip: NEEDS_DATA }, async () => {
+  const [, wish] = /has to be short, write "([^"]+)"/.exec(page);
+  const [, about] = /two sentences and the link, about (\d+) characters/.exec(page);
+  const { length } = await ask(`How many people can kneel after a new knee? ${wish}`);
+  assert.ok(Math.abs(length - Number(about)) < 80, `${length} characters`);
 });
 
 test("every address of ours is one that we publish", () => {

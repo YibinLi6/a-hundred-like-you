@@ -54,7 +54,7 @@ function mayHoldAGoal(visit, words) {
 
 // What the page itself can say something to, by its words in shared/agents/asks. No desk knows more about
 // the first ones, so they come before the desks.
-const BEFORE_THE_DESKS = ["hello", "help", "lost", "next", "ranking", "desks", "lasts", "tooOld", "worseOff", "works"];
+const BEFORE_THE_DESKS = ["hello", "help", "lost", "next", "ranking", "desks", "tooOld", "worseOff", "works"];
 const FOR_THE_PAGE = [...BEFORE_THE_DESKS, "safe", "coward", "afraid", "behind", "alike", "compare", "meaning"];
 // Topics of the cards that the evidence desk knows more about. For the others there is official advice.
 const FOR_EVIDENCE = new Set(["told not to", "before the operation", "without the operation", "which hospital", "expectations", "approach", "physiotherapy", "strength", "goals"]);
@@ -237,7 +237,6 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   if (finder.isJust("wrong", words)) return sayRisks(visit, say);
   if (asks("ranking") || (asks("worse") && visit.partners?.countPlaces?.(words) > 1)) return say.noRanking;
   if (asks("desks")) return say.aboutDesks;
-  if (asks("lasts")) return say.lasts;
   if (asks("tooOld") && !topicsIn(words).length) {
     const question = figureMeant(visit, words, named);
     return question ? joined([say.choice, say.agesOf(question)]) : say.notOurs;

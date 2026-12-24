@@ -1,0 +1,585 @@
+{
+ "desks": 256,
+ "the same as on the desks": {
+  "figures": 8469,
+  "the hospital's figure": 8465,
+  "the hospital's figure, at most 1 apart": 8469,
+  "what is usual": 8454,
+  "what is usual, at most 1 apart": 8469,
+  "lower limit": 8291,
+  "lower limit, at most 1 apart": 8468,
+  "upper limit": 8459,
+  "upper limit, at most 1 apart": 8468,
+  "where it stands": 8447,
+  "where it stands, at most 1 apart": 8447
+ },
+ "Wigan": {
+  "knee-kneel": {
+   "of 100": 28,
+   "usual": 28,
+   "low": 26,
+   "high": 31,
+   "where": "inside",
+   "people": 1266
+  },
+  "knee-pain": {
+   "of 100": 63,
+   "usual": 59,
+   "low": 56,
+   "high": 61,
+   "where": "outside",
+   "people": 1262
+  },
+  "knee-night": {
+   "of 100": 63,
+   "usual": 61,
+   "low": 58,
+   "high": 63,
+   "where": "inside",
+   "people": 1267
+  },
+  "knee-wash": {
+   "of 100": 87,
+   "usual": 87,
+   "low": 85,
+   "high": 89,
+   "where": "inside",
+   "people": 1263
+  },
+  "knee-transport": {
+   "of 100": 71,
+   "usual": 71,
+   "low": 68,
+   "high": 73,
+   "where": "inside",
+   "people": 1263
+  },
+  "knee-walk": {
+   "of 100": 82,
+   "usual": 81,
+   "low": 79,
+   "high": 83,
+   "where": "inside",
+   "people": 1265
+  },
+  "knee-stand": {
+   "of 100": 79,
+   "usual": 77,
+   "low": 75,
+   "high": 80,
+   "where": "inside",
+   "people": 1265
+  },
+  "knee-limp": {
+   "of 100": 82,
+   "usual": 80,
+   "low": 78,
+   "high": 83,
+   "where": "inside",
+   "people": 1265
+  },
+  "knee-work": {
+   "of 100": 74,
+   "usual": 72,
+   "low": 70,
+   "high": 75,
+   "where": "inside",
+   "people": 1264
+  },
+  "knee-giveway": {
+   "of 100": 90,
+   "usual": 89,
+   "low": 88,
+   "high": 91,
+   "where": "inside",
+   "people": 1266
+  },
+  "knee-shop": {
+   "of 100": 75,
+   "usual": 75,
+   "low": 73,
+   "high": 78,
+   "where": "inside",
+   "people": 1266
+  },
+  "knee-stairs": {
+   "of 100": 72,
+   "usual": 72,
+   "low": 69,
+   "high": 74,
+   "where": "inside",
+   "people": 1265
+  },
+  "hip-pain": {
+   "of 100": 75,
+   "usual": 72,
+   "low": 69,
+   "high": 74,
+   "where": "outside",
+   "people": 1231
+  },
+  "hip-sudden": {
+   "of 100": 86,
+   "usual": 84,
+   "low": 82,
+   "high": 86,
+   "where": "inside",
+   "people": 1222
+  },
+  "hip-night": {
+   "of 100": 77,
+   "usual": 75,
+   "low": 72,
+   "high": 77,
+   "where": "inside",
+   "people": 1222
+  },
+  "hip-wash": {
+   "of 100": 89,
+   "usual": 87,
+   "low": 85,
+   "high": 89,
+   "where": "inside",
+   "people": 1231
+  },
+  "hip-transport": {
+   "of 100": 83,
+   "usual": 81,
+   "low": 79,
+   "high": 83,
+   "where": "inside",
+   "people": 1223
+  },
+  "hip-walk": {
+   "of 100": 86,
+   "usual": 84,
+   "low": 82,
+   "high": 86,
+   "where": "inside",
+   "people": 1221
+  },
+  "hip-stand": {
+   "of 100": 89,
+   "usual": 87,
+   "low": 85,
+   "high": 89,
+   "where": "inside",
+   "people": 1221
+  },
+  "hip-limp": {
+   "of 100": 86,
+   "usual": 83,
+   "low": 81,
+   "high": 85,
+   "where": "outside",
+   "people": 1218
+  },
+  "hip-work": {
+   "of 100": 85,
+   "usual": 82,
+   "low": 80,
+   "high": 84,
+   "where": "outside",
+   "people": 1222
+  },
+  "hip-socks": {
+   "of 100": 71,
+   "usual": 70,
+   "low": 68,
+   "high": 73,
+   "where": "inside",
+   "people": 1222
+  },
+  "hip-shop": {
+   "of 100": 78,
+   "usual": 77,
+   "low": 75,
+   "high": 80,
+   "where": "inside",
+   "people": 1222
+  },
+  "hip-stairs": {
+   "of 100": 79,
+   "usual": 78,
+   "low": 76,
+   "high": 81,
+   "where": "inside",
+   "people": 1222
+  },
+  "knee-better": {
+   "of 100": 75,
+   "usual": 74,
+   "low": 71,
+   "high": 76,
+   "where": "inside",
+   "people": 1261
+  },
+  "knee-result": {
+   "of 100": 87,
+   "usual": 86,
+   "low": 84,
+   "high": 88,
+   "where": "inside",
+   "people": 1255
+  },
+  "knee-again": {
+   "of 100": 2,
+   "usual": 3,
+   "low": 2,
+   "high": 4,
+   "where": "inside",
+   "people": 1261
+  },
+  "knee-readmitted": {
+   "of 100": 6,
+   "usual": 7,
+   "low": 6,
+   "high": 8,
+   "where": "inside",
+   "people": 1261
+  },
+  "knee-wound": {
+   "of 100": 12,
+   "usual": 12,
+   "low": 10,
+   "high": 14,
+   "where": "inside",
+   "people": 1184
+  },
+  "knee-urine": {
+   "of 100": 14,
+   "usual": 10,
+   "low": 9,
+   "high": 12,
+   "where": "far",
+   "people": 1172
+  },
+  "knee-bleeding": {
+   "of 100": 8,
+   "usual": 7,
+   "low": 6,
+   "high": 9,
+   "where": "inside",
+   "people": 1152
+  },
+  "knee-allergy": {
+   "of 100": 8,
+   "usual": 9,
+   "low": 8,
+   "high": 11,
+   "where": "inside",
+   "people": 1180
+  },
+  "hip-better": {
+   "of 100": 88,
+   "usual": 87,
+   "low": 85,
+   "high": 88,
+   "where": "inside",
+   "people": 1227
+  },
+  "hip-result": {
+   "of 100": 94,
+   "usual": 93,
+   "low": 91,
+   "high": 94,
+   "where": "inside",
+   "people": 1224
+  },
+  "hip-again": {
+   "of 100": 1,
+   "usual": 2,
+   "low": 1,
+   "high": 3,
+   "where": "inside",
+   "people": 1227
+  },
+  "hip-readmitted": {
+   "of 100": 4,
+   "usual": 6,
+   "low": 5,
+   "high": 7,
+   "where": "outside",
+   "people": 1226
+  },
+  "hip-wound": {
+   "of 100": 9,
+   "usual": 8,
+   "low": 7,
+   "high": 10,
+   "where": "inside",
+   "people": 1168
+  },
+  "hip-urine": {
+   "of 100": 13,
+   "usual": 11,
+   "low": 10,
+   "high": 13,
+   "where": "inside",
+   "people": 1166
+  },
+  "hip-bleeding": {
+   "of 100": 3,
+   "usual": 4,
+   "low": 3,
+   "high": 5,
+   "where": "inside",
+   "people": 1147
+  },
+  "hip-allergy": {
+   "of 100": 7,
+   "usual": 9,
+   "low": 7,
+   "high": 10,
+   "where": "inside",
+   "people": 1174
+  }
+ },
+ "people like the example at Wigan, and how many could kneel": [
+  278,
+  30
+ ],
+ "figures": 8507,
+ "found, of 100 figures": {
+  "inside": 83.41365933936758,
+  "outside": 12.14294110732338,
+  "far": 4.44339955330904
+ },
+ "chance alone, of 100 figures": {
+  "inside": 96.97736628783876,
+  "outside": 2.9214356476421686,
+  "far": 0.10119806451871544
+ },
+ "hospitals with a figure that is far outside": 105,
+ "far outside, about what": {
+  "a goal": 274,
+  "a problem or a verdict": 104
+ },
+ "a typical goal": {
+  "hospitals": 229.0,
+  "apart beyond chance, points": 3.6302919586227276,
+  "chance at a typical hospital, points": 2.75768589631474,
+  "of 100 parts of the differences, chance": 46.19619309838416,
+  "apart by where people start, points": 9.468256685518195,
+  "places a typical hospital could stand on, of 100": 70.1467611336032
+ },
+ "goals": {
+  "knee-kneel": {
+   "hospitals": 235,
+   "apart beyond chance, points": 3.8274887817785146,
+   "chance at a typical hospital, points": 3.0872008040650116,
+   "of 100 parts of the differences, chance": 48.626899499201926,
+   "apart by where people start, points": 14.153334419369678,
+   "places a typical hospital could stand on, of 100": 70.51282051282051
+  },
+  "knee-pain": {
+   "hospitals": 235,
+   "apart beyond chance, points": 5.319148240095381,
+   "chance at a typical hospital, points": 3.4553765664318723,
+   "of 100 parts of the differences, chance": 41.924412148903066,
+   "apart by where people start, points": 7.285112546091613,
+   "places a typical hospital could stand on, of 100": 62.3931623931624
+  },
+  "knee-night": {
+   "hospitals": 235,
+   "apart beyond chance, points": 4.515967005868067,
+   "chance at a typical hospital, points": 3.310816153138617,
+   "of 100 parts of the differences, chance": 44.57768456923047,
+   "apart by where people start, points": 12.257679048631752,
+   "places a typical hospital could stand on, of 100": 65.82264957264957
+  },
+  "knee-wash": {
+   "hospitals": 235,
+   "apart beyond chance, points": 2.588891620709592,
+   "chance at a typical hospital, points": 2.115675167739949,
+   "of 100 parts of the differences, chance": 50.33945829476421,
+   "apart by where people start, points": 9.41521647380061,
+   "places a typical hospital could stand on, of 100": 73.51495726495726
+  },
+  "knee-transport": {
+   "hospitals": 235,
+   "apart beyond chance, points": 4.271207500099644,
+   "chance at a typical hospital, points": 3.050003255497674,
+   "of 100 parts of the differences, chance": 40.465903369977184,
+   "apart by where people start, points": 11.95030060306649,
+   "places a typical hospital could stand on, of 100": 66.25
+  },
+  "knee-walk": {
+   "hospitals": 235,
+   "apart beyond chance, points": 4.008533132311928,
+   "chance at a typical hospital, points": 2.5268261801515908,
+   "of 100 parts of the differences, chance": 35.615419116153255,
+   "apart by where people start, points": 10.297046417052854,
+   "places a typical hospital could stand on, of 100": 63.67521367521367
+  },
+  "knee-stand": {
+   "hospitals": 235,
+   "apart beyond chance, points": 4.056717246211207,
+   "chance at a typical hospital, points": 2.823788523864353,
+   "of 100 parts of the differences, chance": 43.108707996269224,
+   "apart by where people start, points": 9.259953675222865,
+   "places a typical hospital could stand on, of 100": 66.66666666666666
+  },
+  "knee-limp": {
+   "hospitals": 235,
+   "apart beyond chance, points": 3.3475417517304935,
+   "chance at a typical hospital, points": 2.69304014693268,
+   "of 100 parts of the differences, chance": 46.74540846378454,
+   "apart by where people start, points": 7.382274262198626,
+   "places a typical hospital could stand on, of 100": 70.09615384615384
+  },
+  "knee-work": {
+   "hospitals": 235,
+   "apart beyond chance, points": 4.137014912258538,
+   "chance at a typical hospital, points": 2.988022123944385,
+   "of 100 parts of the differences, chance": 42.810415393816456,
+   "apart by where people start, points": 11.131478368633429,
+   "places a typical hospital could stand on, of 100": 67.10470085470081
+  },
+  "knee-giveway": {
+   "hospitals": 210,
+   "apart beyond chance, points": 2.237250280614929,
+   "chance at a typical hospital, points": 1.9793275944783855,
+   "of 100 parts of the differences, chance": 54.29183456226572,
+   "apart by where people start, points": 6.427967019977466,
+   "places a typical hospital could stand on, of 100": 74.16267942583733
+  },
+  "knee-shop": {
+   "hospitals": 235,
+   "apart beyond chance, points": 4.008248642042456,
+   "chance at a typical hospital, points": 2.5999754580257943,
+   "of 100 parts of the differences, chance": 37.97838210901882,
+   "apart by where people start, points": 18.00210834894822,
+   "places a typical hospital could stand on, of 100": 65.8119658119658
+  },
+  "knee-stairs": {
+   "hospitals": 235,
+   "apart beyond chance, points": 3.563765300780328,
+   "chance at a typical hospital, points": 2.977346668182042,
+   "of 100 parts of the differences, chance": 48.32323272005328,
+   "apart by where people start, points": 15.163729933501576,
+   "places a typical hospital could stand on, of 100": 71.80555555555556
+  },
+  "hip-pain": {
+   "hospitals": 229,
+   "apart beyond chance, points": 3.693282843575002,
+   "chance at a typical hospital, points": 3.3350801783701414,
+   "of 100 parts of the differences, chance": 54.7596906781296,
+   "apart by where people start, points": 6.17538084424074,
+   "places a typical hospital could stand on, of 100": 75.0
+  },
+  "hip-sudden": {
+   "hospitals": 206,
+   "apart beyond chance, points": 2.6015942009759727,
+   "chance at a typical hospital, points": 2.639198452718051,
+   "of 100 parts of the differences, chance": 56.07735700428946,
+   "apart by where people start, points": 6.267819064734752,
+   "places a typical hospital could stand on, of 100": 79.02439024390243
+  },
+  "hip-night": {
+   "hospitals": 206,
+   "apart beyond chance, points": 3.5829348680946596,
+   "chance at a typical hospital, points": 3.143981681465536,
+   "of 100 parts of the differences, chance": 52.0666013574248,
+   "apart by where people start, points": 8.75899455762217,
+   "places a typical hospital could stand on, of 100": 73.90853658536582
+  },
+  "hip-wash": {
+   "hospitals": 229,
+   "apart beyond chance, points": 2.710711420445549,
+   "chance at a typical hospital, points": 2.300015337797242,
+   "of 100 parts of the differences, chance": 48.570884699247586,
+   "apart by where people start, points": 7.499806845890193,
+   "places a typical hospital could stand on, of 100": 72.8179824561403
+  },
+  "hip-transport": {
+   "hospitals": 229,
+   "apart beyond chance, points": 3.586344451893541,
+   "chance at a typical hospital, points": 2.7582636225137254,
+   "of 100 parts of the differences, chance": 42.45368684408014,
+   "apart by where people start, points": 9.521296897235779,
+   "places a typical hospital could stand on, of 100": 70.19736842105256
+  },
+  "hip-walk": {
+   "hospitals": 229,
+   "apart beyond chance, points": 3.404017385158035,
+   "chance at a typical hospital, points": 2.5371267555638735,
+   "of 100 parts of the differences, chance": 43.7498272384113,
+   "apart by where people start, points": 9.993386683604545,
+   "places a typical hospital could stand on, of 100": 66.2280701754386
+  },
+  "hip-stand": {
+   "hospitals": 206,
+   "apart beyond chance, points": 2.4966648118832753,
+   "chance at a typical hospital, points": 2.3726648946105553,
+   "of 100 parts of the differences, chance": 55.26735037581953,
+   "apart by where people start, points": 6.533130284012928,
+   "places a typical hospital could stand on, of 100": 74.88414634146338
+  },
+  "hip-limp": {
+   "hospitals": 206,
+   "apart beyond chance, points": 4.401315523709098,
+   "chance at a typical hospital, points": 2.7571081701157554,
+   "of 100 parts of the differences, chance": 32.345956539114674,
+   "apart by where people start, points": 7.042761397999861,
+   "places a typical hospital could stand on, of 100": 61.475609756097526
+  },
+  "hip-work": {
+   "hospitals": 206,
+   "apart beyond chance, points": 3.1837371979046876,
+   "chance at a typical hospital, points": 2.636297207240497,
+   "of 100 parts of the differences, chance": 47.351899265817245,
+   "apart by where people start, points": 8.610719789989474,
+   "places a typical hospital could stand on, of 100": 70.25
+  },
+  "hip-socks": {
+   "hospitals": 229,
+   "apart beyond chance, points": 3.674239465351915,
+   "chance at a typical hospital, points": 3.2100812856244185,
+   "of 100 parts of the differences, chance": 50.64182072916332,
+   "apart by where people start, points": 15.17877196704126,
+   "places a typical hospital could stand on, of 100": 71.49122807017544
+  },
+  "hip-shop": {
+   "hospitals": 229,
+   "apart beyond chance, points": 4.058811954696508,
+   "chance at a typical hospital, points": 2.709403895321451,
+   "of 100 parts of the differences, chance": 37.32547943321583,
+   "apart by where people start, points": 17.913237226421856,
+   "places a typical hospital could stand on, of 100": 63.157894736842096
+  },
+  "hip-stairs": {
+   "hospitals": 229,
+   "apart beyond chance, points": 3.445957988534952,
+   "chance at a typical hospital, points": 2.768245466233999,
+   "of 100 parts of the differences, chance": 45.64697773298377,
+   "apart by where people start, points": 15.817146133266762,
+   "places a typical hospital could stand on, of 100": 67.98245614035088
+  }
+ },
+ "goals only: alike in three answers, then in the whole first form, age and sex": {
+  "inside, then inside": 4385,
+  "inside, then outside": 42,
+  "inside, then far": 0,
+  "outside, then inside": 280,
+  "outside, then outside": 433,
+  "outside, then far": 14,
+  "far, then inside": 9,
+  "far, then outside": 94,
+  "far, then far": 171
+ },
+ "what is usual then moves by, points": {
+  "typical": 0.7018485812390063,
+  "one in ten by more than": 1.884718530850358
+ },
+ "from the first two years to the third, on the same side of usual, of 100": {
+  "inside": 61.08254397834912,
+  "outside": 78.91682785299807,
+  "far": 92.22222222222223
+ },
+ "how many were followed": {
+  "inside": 3695,
+  "outside": 517,
+  "far": 180
+ }
+}

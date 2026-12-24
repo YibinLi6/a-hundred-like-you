@@ -93,7 +93,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every underlined word can be tapped and changed.
-- **How sure.** "Give or take: 11 to 14. One in four who had the operation is counted."
+- **How sure.** "Give or take: 10 to 15. One in four who had the operation is counted."
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** It is what brings most people to the surgeon, so it stands under every answer: 88 of 100
   had less than before.
