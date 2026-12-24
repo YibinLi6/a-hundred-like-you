@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kiln Yard Pottery</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <div class="side-by-side">
+      <section>
+        <h1>Kiln Yard Pottery</h1>
+        <p>Three pots on a shelf. The shop is made up. This page shows how a website strikes out the prices and numbers that its assistant makes up.</p>
+        <table>
+          <thead><tr><th>Pot</th><th>Price</th><th>Left</th></tr></thead>
+          <tbody id="shelf"></tbody>
+        </table>
+        <p>Open on Tuesday from 10 to 5 and on Saturday from 10 to 1.</p>
+      </section>
+      <section>
+        <h2>See it without an AI</h2>
+        <p>These answers were not written by an AI. We wrote them ourselves, as a stand-in, so that you can see what the guard does. It checks each one against the list of pots.</p>
+        <p><label>Let the stand-in tell you about <select id="says"></select></label></p>
+        <p id="shown" role="status"></p>
+      </section>
+    </div>
+
+    <h2 id="ask">Ask our assistant</h2>
+    <p>Your messages go to the AI provider that you choose in the settings. The guard checks every answer before you see it.</p>
+    <p id="assistant-status" role="status">Connecting the assistant. The page works without it, too.</p>
+    <section id="agent-app" aria-labelledby="ask">
+      <div data-ns-slot="header"></div>
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+      <div data-ns-slot="settings"></div>
+    </section>
+  </body>
+</html>

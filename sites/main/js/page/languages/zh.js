@@ -35,6 +35,7 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1}，{2}先见见{3}一百个{4}像您这样的人。",
   "Before": "点头之前",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
+  "After {1} operations, people told England's NHS how it went.": "英格兰{1}例手术之后，人们告诉了NHS恢复得怎么样。", // not read yet
   "This isn't the NHS. {1}": "我们不是NHS。{1}",
   "Who made it?": "我们是谁？",
   "In an emergency, call 999.": "紧急情况请拨打999。", // not read yet
@@ -1358,6 +1359,7 @@ const sentences = {
   "Your hospital's own advice comes first.": "请以您自己医院的建议为准。", // not read yet
   "Made on {1} at {2}.": "{1}制作，网址{2}。", // not read yet
   "And one for the fridge.": "冰箱上也贴一张。", // not read yet
+  "And one for the fridge": "冰箱上也贴一张", // not read yet
   "This page did not load.": "这一页没有加载出来。", // not read yet
   "One for the fridge, too": "也做一张贴在冰箱上", // not read yet
 

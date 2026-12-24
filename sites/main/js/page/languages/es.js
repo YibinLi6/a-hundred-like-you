@@ -34,6 +34,7 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
+  "After {1} operations, people told England's NHS how it went.": "Tras {1} operaciones, la gente contó al NHS inglés cómo le fue.", // not read yet
   "This isn't the NHS. {1}": "No somos el NHS. {1}",
   "Who made it?": "¿Quiénes somos?",
   "In an emergency, call 999.": "En una emergencia, llame al 999.", // not read yet
@@ -1375,6 +1376,7 @@ const sentences = {
   "Your hospital's own advice comes first.": "Los consejos de su hospital van primero.", // not read yet
   "Made on {1} at {2}.": "Hecha el {1} en {2}.", // not read yet
   "And one for the fridge.": "Y una para la nevera.", // not read yet
+  "And one for the fridge": "Y una para la nevera", // not read yet
   "This page did not load.": "Esta página no se ha cargado.", // not read yet
   "One for the fridge, too": "Una también para la nevera", // not read yet
 
