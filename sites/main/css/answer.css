@@ -187,14 +187,15 @@
 .own h3:focus { outline: none; }
 
 /* What comes next, as wide as the page. */
-.onward { margin-top: 5.5rem; background: var(--ground); color: var(--ink); --ring: var(--ink); }
+.onward { display: flex; flex-wrap: wrap; align-items: flex-end; margin-top: 5.5rem; background: var(--ground); color: var(--ink); --ring: var(--ink); }
 .part:has(.calls[open]) + .onward { margin-top: 0; }
-.onward button { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; width: 100%; min-height: 17rem; padding: 0 var(--side); }
-.onward button:focus-visible { outline-offset: -12px; }
+.onward > :first-child { flex: 1 1 24rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; min-height: 17rem; padding: 0 var(--side); }
+.onward > :first-child:focus-visible { outline-offset: -12px; }
+.onward > .btn { margin: 0 var(--side) 3rem; }
 .onward span { padding: 2.5rem 0 3rem; }
 .onward img { width: 18rem; height: auto; }
 .onward.paper-next { --ground: #FFF; --ink: #1D1B2E; }
-@media (hover: hover) { .onward button:hover span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
+@media (hover: hover) { .onward > :hover span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 /* Without its colour it would look like a title, and not like something to press. */
 @media (forced-colors: active) { .onward { border-top: var(--line) solid; } .onward span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 
@@ -262,7 +263,7 @@
   .levels li { grid-template-columns: minmax(0, 1fr) auto; padding-top: .75rem; }
   .levels li > span { grid-column: 1 / -1; padding-bottom: .25rem; }
   .levels img { max-width: 100%; }
-  .onward button { flex-direction: column; align-items: flex-start; }
+  .onward > :first-child { flex-direction: column; align-items: flex-start; flex-basis: 100%; }
   .onward span { padding-bottom: 0; }
   .onward img { align-self: flex-end; width: 13rem; }
 }
@@ -365,7 +366,8 @@
   .ruled li { padding-block: .8rem .9rem; }
   .calls { margin-top: 1.25rem; }
   .onward { margin-top: 2.75rem; }
-  .onward.paper-next button { min-height: 0; padding-bottom: 2.25rem; }
+  .onward.paper-next > :first-child { min-height: 0; padding-bottom: 1.5rem; }
+  .onward > .btn { margin-bottom: 2.25rem; }
 }
 @media (min-width: 23.01rem) and (max-width: 40rem) { .pain { margin-block: -.4rem -.35rem; } } /* a finger needs more room than one line of words */
 @media (max-width: 24.3rem) {
