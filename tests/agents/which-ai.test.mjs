@@ -35,7 +35,7 @@ test("what a visit cost is right to the hundredth of a cent", async () => {
   // By hand, at Cloudflare's prices of December 2026: 8,563 tokens in, at 10 cents for a million, are 0.0856 cents.
   // 280 tokens out, at 30 cents for a million, are 0.0084. Together 0.094.
   assert.equal((dollars * 100).toFixed(4), "0.0940");
-  assert.match(sayWhichAi("en", { ai: OURS, log: await recorded() }), /This visit so far: 8 answers, about 8,800 tokens, 0\.094 US cents\.$/);
+  assert.match(sayWhichAi("en", { ai: OURS, log: await recorded() }), /This visit so far: 8 answers, about 8,800 tokens, 0\.094 US cents at Cloudflare's price\.$/);
 });
 
 test("an answer that the page has cut off counts like the others", () => {
@@ -85,6 +85,10 @@ test("a visit with two AIs tells what each has taken", async () => {
   const log = [...await recorded(), answer(usageOf(1000, 50), { ai: THEIRS }), answer(usageOf(1000, 50), { ai: { model: "gpt-5.5", by: GROQ } })];
   assert.deepEqual(usedIn(log).map(({ model }) => model), [GEMMA, "openai/gpt-oss-120b", "gpt-5.5"]);
   assert.match(sayWhichAi("en", { ai: THEIRS, log }), /This visit so far: 1 answer, about 1,100 tokens\.$/);
+  // Two companies have two prices, and one sum of them would be nobody's.
+  const paid = answer({ ...usageOf(1000, 50), cost: 0.0003 }, { ai: { model: "gpt-5.5", by: { name: "OpenRouter" } } });
+  assert.match(sayWhichAi("en", { log: [paid] }), /1 answer, about 1,100 tokens, 0\.03 US cents at OpenRouter's price\.$/);
+  assert.match(sayWhichAi("en", { log: [...await recorded(), paid] }), /9 answers, about 9,900 tokens\.$/);
 });
 
 test("the models that we and the companies in the settings begin with have a plain name", () => {

@@ -43,9 +43,15 @@ export default {
   coward: "sunt/e/este/fiu … laș*/fricoas*/fricos/proast*/prost/ridicol*/egoist*/caraghioas* | laș/lașă/lașitate | exagerez",
   afraid: "mi e/este/i … frică/teamă/groază | îmi e/este frică/teamă/groază | frică/teamă de | speriat*/îngrozit*/panicat*/panică | mă sperie/tem/îngrozește",
 
-  owner: `este/e/ești/sunteți/aparține … nhs | cine … făcut/creat/administrează/conduce/spatele asta | cine … pagin*/site* | cine … plătește/finanțează asta/toate | cine plătește pentru asta/pagin*/site* | vindeți/vinde/vândă/vindă/vindeți ceva/mi | vreți/vrei să/să mi … vindeți/vinzi | e/este/asta … gratuit/gratuită/gratis/oficial/oficială/înșelătorie/țeapă/reclamă
-    cât costă asta/pagina/să | sunteți/ești de la spital | ce câștigați`,
-  ownerAlone: "cât costă | cât costă asta | costă ceva | asta costă ceva | e/este gratis/gratuit | asta e/este gratis/gratuit | trebuie să plătesc | trebuie să plătesc ceva | se plătește",
+  owner: `este/e/ești/sunteți/aparține … nhs | cine … făcut/creat/administrează/conduce/spatele asta | cine … pagin*/site* | cine vă/te plătește/finanțează | vindeți/vinde/vândă/vindă/vindeți ceva/mi | vreți/vrei să/să mi … vindeți/vinzi | e/este/asta … oficial/oficială/înșelătorie/țeapă/reclamă
+    sunteți/ești de la spital | ce câștigați`,
+  // "ai" alone is "you have", too.
+  theAi: "ai ul/ului | ia ul/ului | acest/acestui/un/unui/pentru/vostru ai | inteligența/inteligență/inteligenței artificială/artificiale",
+  ai: `cine … plătește/finanțează asta/toate/totul | cine plătește pentru asta/tot/toate | cine … plătește/finanțează … pagin*/site*/model* | cine … plătește/finanțează … @theAi | cât costă asta/pagina/site* | costă … @theAi | asta/totul/pagina/site* e/este … gratuit/gratuită/gratis | @theAi … gratuit/gratis
+    e/este asta/totul … gratuit/gratis | ce/care ai este/e/ul/folosiți/folosești | ce/care inteligență artificială | ce fel/tip de ai/inteligență | ce/care model de ai/limbaj/inteligență | ce/care model folosiți/folosești/folosește/răspunde/ești/sunteți | care este/e modelul | cine … făcut/creat … @theAi
+    e/este/ești/sunteți/folosiți … chatgpt/gpt/gemini/claude/openai | open source | cod/codul/sursă deschis/deschisă | model* … deschis | unde rulează | unde … funcționează/găzduit/găzduită … @theAi/asta/pagina/site* | cât vă/te costă | costat vizita/conversația/discuția/sesiunea mea/asta/aceasta/noastră
+    vizita/conversația/discuția/sesiunea mea/asta/aceasta/noastră … costat/costă | cât a costat asta | costă o/fiecare întrebare/un | token*`,
+  aiAlone: "cât costă | cât costă asta | costă ceva | asta costă ceva | e/este gratis/gratuit | asta e/este gratis/gratuit | trebuie să plătesc | trebuie să plătesc ceva | se plătește | cine plătește/finanțează | ce model este/e | ce model e/este asta/acesta",
   source: "de unde … vin/sunt/provin/aveți/ai/știți/știi/iei/luați | care este/e/sunt sursa/sursele | nu poate fi adevărat/așa | e/este adevărat | cine … calculat/numărat/adunat | oameni/pacienți/persoane reali/adevărați/reale/adevărate | când … întrebat*/adunat*/cules* | din ce an | cine … calculat/numărat/făcut … asta/toate",
   sourceAlone: "nu se poate | asta nu se poate | nu poate fi | asta nu poate fi | sursa/surse/sursele | care e/este sursa | care sunt sursele | cine spune | cine spune asta | cine a spus asta | dovezi/dovada | ce dovezi",
   guide: `ești/sunteți/este/e … persoană/om/umană/robot/mașină/medic/doctor/doctoriță/asistentă/ia/ai/inteligență/calculator | cine ești/sunteți | cu cine vorbesc/scriu/discut | vorbesc/vorbi cu … om/robot/persoană/medic/doctor/cineva | e/este cineva | pot/să … am/avea încredere`,

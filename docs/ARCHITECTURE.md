@@ -453,7 +453,7 @@ agents.mode                        // "free" (our allowance) | "own" (the visito
 await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts come from the guard
 agents.stop()
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
-agents.on("step" | "ask-partner" | "partner-reply" | "said" | "cost" | "error" | "relay" | "change", fn)
+agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn)
 agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
 //   "another": they mean another hospital than this one, and are asked which
 agents.log                         // everything that left the page: when, to whom, what, how large, and byCode when no AI took part
