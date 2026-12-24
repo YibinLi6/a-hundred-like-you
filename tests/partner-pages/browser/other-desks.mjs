@@ -55,7 +55,7 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     assert.equal(way[0], "Read it at the recovery desk");
     const ref = new URL(way[1]).hash.slice(1);
     // What it says stands on that card, word for word.
-    const said = await page.locator("#guide .ears p").last().textContent();
+    const said = await page.locator(".voice p", { hasText: "The recovery desk says:" }).textContent();
     const card = await visit("the recovery desk", WIDE, (there) => there.locator(`#${ref}`).innerText());
     const [, words] = /The recovery desk says: (.+?) That is from/s.exec(said.replace(/\s+/g, " ")) ?? [];
     assert.ok(words && card.replace(/\s+/g, " ").includes(words.split(". ")[0]), `${words} | ${card}`);
