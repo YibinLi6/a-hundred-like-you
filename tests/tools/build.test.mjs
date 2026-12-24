@@ -37,6 +37,7 @@ const SITES = {
   "main/check/build.mjs": "export const numbers = [1, 2, 3];",
   "evidence/site.json": '{ "name": "evidence", "origin": "evidence", "shared": ["catalogue"] }',
   "evidence/cards.json": '{ "cards": [] }',
+  "evidence/studies.json": "{}",
   "evidence/index.html": "<!doctype html><title>Evidence</title>",
   "evidence/404.html": NOT_HERE,
   "recovery/site.json": '{ "name": "recovery", "origin": "recovery", "shared": ["catalogue"] }',
@@ -92,14 +93,16 @@ test("a page names its picture for a chat by its whole address", { skip }, () =>
 });
 
 test("epoch.json names the files of the other sites by their hashes", { skip }, () => {
-  const { regions, cards, desks, ages } = JSON.parse(read("main", "epoch.json"));
+  const { regions, cards, studies, desks, ages } = JSON.parse(read("main", "epoch.json"));
   assert.deepEqual([desks, ages], ["desks.json", "ages.json"].map((file) => sha256(inOut("main", file))));
   for (const { id, origin, sha256: hash, bundles } of regions) {
     assert.equal(origin, originsOf("prod").desks[id]);
     assert.equal(hash, sha256(inOut(`desks-${id}`, "region.json")));
     assert.equal(bundles["hip-socks"], sha256(inOut(`desks-${id}`, "bundles", "hip-socks.bin")));
   }
-  assert.deepEqual(cards, { evidence: { url: `${originsOf("prod").evidence}/cards.json`, sha256: sha256(inOut("evidence", "cards.json")) } });
+  for (const [file, pins] of [["cards.json", cards], ["studies.json", studies]]) {
+    assert.deepEqual(pins, { evidence: { url: `${originsOf("prod").evidence}/${file}`, sha256: sha256(inOut("evidence", file)) } }, file);
+  }
 });
 
 test("the main site has the signs that need a call in a file of its own, from the recovery desk's cards", { skip }, async () => {

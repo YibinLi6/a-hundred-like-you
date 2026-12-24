@@ -121,13 +121,15 @@ test("a false table that contradicts the desks' own figures is noticed, also whe
   }
   await open.resign("site", "west");
   open.repack("site");
-  assert.match(open.must("combine", "site", "--question", "read"), /everyone +100 of 100/, "one desk of three decided that");
+  const read = open.must("combine", "site", "--question", "read");
+  assert.match(read, /everyone +100 of 100/, "one desk of three decided that");
+  assert.match(read, /^From one region nobody can see whether a desk made its numbers up\.$/m);
   const { status, out } = open.run("verify", "site");
   assert.equal(status, 1);
   assert.match(out, /^ {2}PROBLEM +"read": added up, 285 of 285 people gave an answer that counts\. By the desks' own figures it can only be 2\d\d to 2\d\d\. At least one desk's hidden table holds something else than it says in the open\.$/m);
   assert.match(out, /^ {2}PROBLEM +"infection": added up, 296 of 296 people gave an answer that counts\. By the desks' own figures it can only be 0 to 15\./m);
-  assert.match(README, /one false table is enough to make the total say anything/);
-  assert.match(FOR_HOSPITALS, /One false table can make the total say anything/);
+  assert.match(README, /one false table is enough to make its region's total say anything/);
+  assert.match(FOR_HOSPITALS, /One false table can make its region's total say anything/);
 });
 
 test("no honest desk is ever accused, however its figures were rounded or held back", () => {
@@ -245,5 +247,5 @@ test("the kit's review report says what these attacks left open", () => {
   assert.match(report, /## A second look: an attack/);
   assert.match(report, /- A hospital that has published must not be left out of a second round\./);
   assert.match(report, /- Exact totals can give people away, even more so next to a public file about the same patients\./);
-  assert.match(report, /One false table is enough to make a total say anything\./);
+  assert.match(report, /One false table is enough to make its region's total say anything\./);
 });

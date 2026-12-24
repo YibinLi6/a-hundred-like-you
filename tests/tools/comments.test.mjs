@@ -8,7 +8,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { commentsIn, emptyComments, withoutComments } from "../../tools/comments.mjs";
+import { commentsIn, emptyComments, staysAsItIs, withoutComments } from "../../tools/comments.mjs";
+import { inRoot } from "../../tools/files.mjs";
 
 const comments = (code) => commentsIn(code).map(([start, end]) => code.slice(start, end));
 
@@ -40,7 +41,7 @@ test("in a style the same goes for /* */, and an address in it is no comment", (
 test("in a built website the runtime, the kit and the scripts of Check our work keep their comments", async (t) => {
   const folder = mkdtempSync(path.join(tmpdir(), "comments-")), code = "// Why.\nlet a;\n";
   t.after(() => rmSync(folder, { recursive: true }));
-  const files = { "js/a.js": "\nlet a;\n", "guard/languages/a.js": "\nlet a;\n", "kit/lib/a.js": code, "check/js/a.js": code, "runtime/a.js": code, "js/a.json": code };
+  const files = { "js/a.js": "\nlet a;\n", "guard/languages/a.js": "\nlet a;\n", "count/count.js": "\nlet a;\n", "count/compare.js": code, "kit/lib/a.js": code, "check/js/a.js": code, "runtime/a.js": code, "js/a.json": code };
   for (const file of Object.keys(files)) {
     mkdirSync(path.join(folder, path.dirname(file)), { recursive: true });
     writeFileSync(path.join(folder, file), code);
@@ -49,6 +50,13 @@ test("in a built website the runtime, the kit and the scripts of Check our work 
   assert.deepEqual(Object.fromEntries(Object.keys(files).map((file) => [file, readFileSync(path.join(folder, file), "utf8")])), files);
   writeFileSync(path.join(folder, "js", "a.js"), "const a = `never ends");
   await assert.rejects(emptyComments(folder), /a\.js: a template that never ends/);
+});
+
+test("a script that a page asks somebody to read keeps its comments", () => {
+  const links = ["", "check/", "kit/"].flatMap((page) => [...readFileSync(inRoot("sites", "main", page, "index.html"), "utf8").matchAll(/<a [^>]*href="(?!https?:)([^"#]+\.m?js)"/g)]
+    .map(([, file]) => new URL(file, `http://main.test/${page}`).pathname.slice(1)));
+  assert.ok(links.length >= 4, `${links.length} links`);
+  assert.deepEqual(links.filter((file) => !staysAsItIs(file)), []);
 });
 
 test("a real parser finds the same code in the same lines, in every script of ours", async (t) => {

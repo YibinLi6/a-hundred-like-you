@@ -87,3 +87,11 @@ test("whoever can't wait gets what is here, and the rest is fetched once for the
   });
   assert.deepEqual(asked(), ["de", "tr"]);
 });
+
+test("where only somebody who writes needs them, the English words are fetched as well, with the first of the others", async () => {
+  const asked = [], words = new LanguageFiles(undefined, async (code) => { asked.push(code); return { default: `${code} words` }; }, () => "");
+  assert.deepEqual([words.codes, words.get("en")], [[], undefined]);
+  await words.learn(["es"]);
+  await words.learn([]);
+  assert.deepEqual([words.codes, words.get("en"), asked], [["en", "es"], "en words", ["en", "es"]]);
+});

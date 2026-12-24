@@ -18,6 +18,7 @@ import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./aski
 import { isReply, replyRef } from "./found.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
+import { byGuide } from "./still-stands.js";
 
 const DOING = {
   guide: t`The guide is reading what you wrote`,
@@ -68,6 +69,7 @@ export function openVoice(page, { base, saved = null }) {
     partners: { deskNetwork: (hospital) => visit.partners.deskNetwork(hospital), siteOf: (host, hospital) => visit.partners?.siteOf(host, hospital) },
   });
 
+  agents.onStage = () => page.places.now.refs ?? [];
   if (saved) agents.restore(saved);
   const started = agents.start();
   const ready = Promise.race([started.catch(() => {}), new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
@@ -85,11 +87,11 @@ export function openVoice(page, { base, saved = null }) {
   let shownOnce = false; // the settings are offered once, not after every message
 
   /** What came before something went wrong, and the AI settings, where they help on. */
-  function waysOn({ error }) {
+  function waysOn({ error, studies }) {
     const open = (name) => el("button", { class: "btn small line", type: "button", onClick: () => setup.open() }, name);
     const known = later.length > 0 && toCards(later);
     if (FOR_SETTINGS.includes(error.code)) return [known, open(t`AI settings`)];
-    if (error.code !== "no-ai" || shownOnce || agents.off) return known;
+    if (error.code !== "no-ai" || shownOnce || agents.off || studies) return known;
     shownOnce = true;
     return [known, open(t`Set up the AI guide`)];
   }
@@ -108,6 +110,7 @@ export function openVoice(page, { base, saved = null }) {
       about: (regions) => aboutDesks(regions, desksIn(visit.count.regions)),
     },
   });
+  agents.on("asks-back", () => asked.update());
   const urgent = urgentNotice({ goOn: () => guide.send(visit.words.at(-1), { with: (words, options) => agents.goOn(options) }) });
 
   let turning = false; // true while the page follows what the guide just did
@@ -131,7 +134,8 @@ export function openVoice(page, { base, saved = null }) {
     const { answers, parts } = turn;
     if (!answers) {
       page.afterTurn(turn);
-      if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
+      if (turn.studies) byGuide(page, turn, turn.error && waysOn(turn));
+      else if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
       else if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
       return;
     }
@@ -196,7 +200,7 @@ export function openVoice(page, { base, saved = null }) {
     await ready;
     offer.rest();
     isInPlace = true;
-    const turn = await agents.ask(ids);
+    const turn = await agents.ask(ids, { hasRoom: false });
     isInPlace = false;
     return turn;
   }

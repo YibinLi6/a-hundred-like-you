@@ -89,17 +89,18 @@ export default {
   notUsed: (place) => `Die Antworten der Menschen, die in ${place} operiert wurden, werden hierfür nicht benutzt, weil beim Erfassen etwas schiefgegangen ist.`,
   unreadable: "Die Zahlen dieses Krankenhauses lassen sich gerade nicht lesen. Bitte versuchen Sie es gleich noch einmal.",
   noneReadable: "Gerade lassen sich keine Zahlen lesen. Bitte versuchen Sie es gleich noch einmal.",
-  missing: (regions) => `Das ist ohne ${regions} gezählt, denn die Zahlen von dort lassen sich gerade nicht lesen.`,
+  missing: (regions) => `Das ist ohne ${regions} gezählt, denn die Zahlen von dort lassen sich gerade nicht verwenden.`,
   notSent: (site) => `Es wurde nichts gesendet, deshalb weiß ich nicht, was diese Seite sagen würde. Fragen Sie mich gern noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   noAnswer: (site) => `Diese Seite hat nicht geantwortet, deshalb weiß ich nicht, was sie sagen würde. Versuchen Sie es gleich noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   tooMuch: (site) => `Diese Seite wollte mehr von der KI, als eine Frage wert ist, deshalb habe ich sie angehalten. Sie können sie selbst öffnen: ${site}.`, // not read yet
   noHospital: "Sie haben kein Krankenhaus ausgewählt, deshalb wurde niemand gefragt. Fragen Sie mich noch einmal, wenn Sie eins auswählen möchten.",
+  takeToo: "Dann nehmen Sie auch diese Karte mit.",
+  notNeeded: "Dann brauchen Sie diese Karte nicht.",
 
   desks: { evidence: "Die Auskunft zur Forschung", recovery: "Die Auskunft zur Genesung", hospital: (place) => `Die Auskunft für ${place}` },
   says: (site) => `${site} sagt:`,
   othersSay: (site) => `${site}, eine Website, die nicht von uns ist, sagt:`,
   nothingThere: (site) => `${site} hat dazu nichts.`,
-  noCard: (site, card) => `${site} hat dazu keine Karte. Am nächsten kommt ${card}.`,
 
   whenIsIt: "In welchem Monat ist die Operation?",
   whichMonth: "Welchen Monat meinen Sie?",
@@ -144,6 +145,17 @@ export default {
   noRanking: "Über einzelne Chirurgen weiß diese Seite nichts, und sie stellt keine Rangliste der Krankenhäuser auf. Nennen Sie mir Ihr Krankenhaus, dann kann ich fragen, wie es den dort Operierten ging.",
   noCoward: "Es ist nicht feige, über eine Operation gut nachzudenken. Wer recht hat, kann ich nicht sagen, aber ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",
   afraid: "Für Angst vor einer Operation muss sich niemand schämen. Ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",
+
+  onTheCards: "Auf jeder Karte steht, wie viele Menschen untersucht wurden und was man dabei bedenken sollte.", // not read yet
+  askCiteGuard: "CiteGuard, die Website eines anderen Teams, kann nachsehen, ob eine Studie zurückgezogen wurde, und dorthin gehen nur die Nummern der Studien. Soll ich dort fragen?", // not read yet
+  isLooking: "CiteGuard sieht nach.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Diese Studie wurde nicht zurückgezogen: ${name}.` : `Keine dieser ${n} Studien wurde zurückgezogen.`), // not read yet
+  withdrawn: (name) => `Diese Studie wurde zurückgezogen: ${name}. Verlassen Sie sich nicht darauf.`, // not read yet
+  lookedOn: (day) => `CiteGuard, die Website eines anderen Teams, hat am ${day} nachgesehen.`, // not read yet
+  citesWithdrawn: (name) => `${name}, zitiert eine Arbeit, die zurückgezogen wurde, aber das allein macht eine Studie nicht falsch.`, // not read yet
+  halfLooked: "Es konnte nicht immer in beiden Verzeichnissen der Forschung nachsehen.", // not read yet
+  noWordOn: (n) => `Zu ${n === 1 ? "einer" : n} weiteren kam keine Antwort, und das sagt nichts über sie.`, // not read yet
+  noCiteGuard: "CiteGuard ist gerade nicht erreichbar, und das sagt nichts über die Studien.", // not read yet
 
   and: "und",
   or: "oder",

@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before } from "node:test";
 import { tellLoops } from "../../loops.mjs";
+import { FOR_EARS } from "../../page/helpers/ears.mjs";
 import { NEEDS_DATA, openBrowser, openSites, PATIENCE } from "./sites.mjs";
 
 export const WIDE = { width: 1440, height: 900 }, TABLET = { width: 1024, height: 768 }, PHONE = { width: 390, height: 844 };
@@ -35,7 +36,7 @@ export const MORE = {
   "another site": ["stranger", "/"],
   "our main page": ["main", "/"],
 };
-const browser = await openBrowser().catch(() => null);
+const browser = await openBrowser({ args: [FOR_EARS] }).catch(() => null);
 export const when = { skip: browser ? false : "needs Google Chrome" };
 /** The pages of the hospitals and the regions, and our main page, can only be built from the records. */
 export const FROM_RECORDS = { skip: when.skip || NEEDS_DATA };

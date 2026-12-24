@@ -38,3 +38,8 @@ export const read = (path) => readFileSync(new URL(path, root), "utf8");
 
 export const catalogue = JSON.parse(read("shared/catalogue/catalogue.json"));
 export const rootPath = fileURLToPath(root);
+
+// The page fetches the words that a message is read with when somebody begins to write one. Most tests call what reads
+// it themselves, so here the English ones come first. What comes when is in own-language.test.mjs.
+const { Words } = await load("shared/agents/words.js");
+await new Words(catalogue).learn();

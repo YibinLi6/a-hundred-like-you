@@ -3,10 +3,9 @@
 import assert from "node:assert/strict";
 import { openChrome } from "../../chrome.mjs";
 import { tellLoops } from "../../loops.mjs";
+import { FOR_EARS } from "./ears.mjs";
 import { watch } from "./state.mjs";
 
-// With this Chrome tells a test what it tells a screen reader (helpers/ears.mjs).
-const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
 export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
 
 /**
@@ -67,7 +66,7 @@ export async function openPage(t, sites, {
 export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0);
 
 /** For `before`: a page that no AI was ever set up for, neither the visitor's nor our own allowance. */
-export const withoutAi = (page) => page.route("**/agent-manifest.json", async (route) => {
+export const withoutAi = (page) => page.route(/^http:\/\/localhost:\d+\/agent-manifest\.json$/, async (route) => {
   const response = await route.fetch(), { llm_router: ours, ...json } = await response.json();
   assert.ok(ours, "there was none to take away");
   await route.fulfill({ response, json });

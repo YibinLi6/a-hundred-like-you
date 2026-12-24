@@ -89,17 +89,18 @@ export default {
   notUsed: (place) => `As respostas das pessoas operadas em ${place} não são usadas para isto, porque algo correu mal quando foram registadas.`,
   unreadable: "Neste momento não é possível ler os números desse hospital. Tente de novo daqui a pouco.",
   noneReadable: "Neste momento não é possível ler nenhum número. Tente de novo daqui a pouco.",
-  missing: (regions) => `Isto é sem contar ${regions}: neste momento não é possível ler os números de lá.`,
+  missing: (regions) => `Isto é sem contar ${regions}: neste momento não é possível usar os números de lá.`,
   notSent: (site) => `Não foi enviado nada, por isso não sei o que esse site diria. Pode voltar a perguntar-me ou abrir a página dele: ${site}.`,
   noAnswer: (site) => `Esse site não respondeu, por isso não sei o que diria. Tente de novo daqui a pouco ou abra a página dele: ${site}.`,
   tooMuch: (site) => `Esse site queria usar a IA mais do que vale uma pergunta, por isso parei-o. Pode abrir a página dele: ${site}.`, // not read yet
   noHospital: "Não escolheu nenhum hospital, por isso não se perguntou a ninguém. Volte a perguntar-me quando quiser escolher um.",
+  takeToo: "Então leve também esta ficha.",
+  notNeeded: "Então não precisa dessa ficha.",
 
   desks: { evidence: "O balcão dos estudos", recovery: "O balcão da recuperação", hospital: (place) => `O balcão de ${place}` },
   says: (site) => `${site} diz:`,
   othersSay: (site) => `${site}, um site que não é nosso, diz:`,
   nothingThere: (site) => `${site} não tem nada sobre isto.`,
-  noCard: (site, card) => `${site} não tem nenhuma ficha sobre isto. A mais próxima é ${card}.`,
 
   whenIsIt: "Em que mês é a operação?",
   whichMonth: "A que mês se refere?",
@@ -144,6 +145,17 @@ export default {
   noRanking: "Esta página não sabe nada sobre cirurgiões em particular e não classifica hospitais. Diga-me qual é o seu hospital e posso perguntar como correu às pessoas operadas lá.",
   noCoward: "Pensar bem antes de uma operação não é cobardia. Não posso dizer quem tem razão, mas posso mostrar-lhe como correu com outras pessoas ou ajudar a anotar o que perguntar ao cirurgião.",
   afraid: "Não é vergonha nenhuma ter medo de uma operação. Posso mostrar-lhe como correu com outras pessoas ou ajudar a anotar o que perguntar ao cirurgião.",
+
+  onTheCards: "Cada ficha diz quantas pessoas foram estudadas e o que ter em conta.", // not read yet
+  askCiteGuard: "O CiteGuard, o site de outra equipa, pode verificar se um estudo foi retirado, e para lá vão apenas os números dos estudos. Quer que eu pergunte?", // not read yet
+  isLooking: "O CiteGuard está a verificar.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Este estudo não foi retirado: ${name}.` : `Nenhum destes ${n} estudos foi retirado.`), // not read yet
+  withdrawn: (name) => `Este estudo foi retirado: ${name}. Não confie nele.`, // not read yet
+  lookedOn: (day) => `O CiteGuard, o site de outra equipa, verificou em ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, cita um trabalho que foi retirado, mas isso por si só não torna um estudo errado.`, // not read yet
+  halfLooked: "Nem sempre conseguiu consultar os dois registos de investigação.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Sobre outro não respondeu, e isso não diz nada sobre ele." : `Sobre outros ${n} não respondeu, e isso não diz nada sobre eles.`), // not read yet
+  noCiteGuard: "O CiteGuard não está acessível neste momento, e isso não diz nada sobre os estudos.", // not read yet
 
   and: "e",
   or: "ou",

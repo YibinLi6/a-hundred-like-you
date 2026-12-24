@@ -139,7 +139,7 @@ export class OwnCount {
 
   // --- The workers ------------------------------------------------------------------------------
 
-  /** One of our copies. The page fetches it, and not a worker, because experiment 5 lists all that the page asks for. */
+  /** One of our copies. The page fetches it, and not a worker, because experiment 6 lists all that the page asks for. */
   async #countCopy(address) {
     const copy = await fetch(address).then((reply) => (reply.ok ? reply.arrayBuffer() : null)).catch(() => null);
     return copy ? this.#ask({ copy }) : { wrong: `${address} can't be loaded` };

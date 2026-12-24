@@ -87,17 +87,18 @@ export default {
   notUsed: (place) => `在${place}做手术的人的回答没有用在这里，因为记录时出了差错。`,
   unreadable: "现在读不到那家医院的数字。请过一会儿再试。",
   noneReadable: "现在读不到任何数字。请过一会儿再试。",
-  missing: (regions) => `这里没有算上${regions}：现在读不到那里的数字。`,
+  missing: (regions) => `这里没有算上${regions}：那里的数字现在不能用。`,
   notSent: (site) => `什么也没有发给${site}，所以我不知道那里会怎么说。您可以再问我一次，或自己打开那个网页。`,
   noAnswer: (site) => `${site}没有回答，所以我不知道那里会怎么说。请过一会儿再试，或自己打开那个网页。`,
   tooMuch: (site) => `${site}想用的AI超出了一个问题应有的分量，所以我让它停下了。您可以自己打开那个网页。`, // not read yet
   noHospital: "您没有选择医院，所以没有问任何人。想选择医院时，请再问我一次。",
+  takeToo: "那请把这张卡片也带上。",
+  notNeeded: "那您不需要那张卡片。",
 
   desks: { evidence: "我们的医学研究网页", recovery: "我们的康复网页", hospital: (place) => `我们关于${place}的网页` },
   says: (site) => `${site}说：`,
   othersSay: (site) => `${site}（不是我们的网站）说：`,
   nothingThere: (site) => `${site}没有这方面的内容。`,
-  noCard: (site, card) => `${site}没有这方面的卡片。最接近的是${card}。`,
 
   whenIsIt: "手术在几月？",
   whichMonth: "您指的是哪个月？",
@@ -142,6 +143,17 @@ export default {
   noRanking: "本页没有关于个别外科医生的信息，也不给医院排名。请告诉我您去的是哪家医院，我可以去问问在那里做手术的人后来怎么样。",
   noCoward: "对手术多想一想并不是胆小。谁对谁错我不能说，但我可以让您看到其他人后来怎么样，或帮您写下要问外科医生的问题。",
   afraid: "害怕手术并不丢人。我可以让您看到其他人后来怎么样，或帮您写下要问外科医生的问题。",
+
+  onTheCards: "每张卡片都写着研究了多少人，以及要注意什么。", // not read yet
+  askCiteGuard: "CiteGuard是另一个团队的网站，可以查一项研究有没有被撤回，发给它的只有研究的编号。要我去问吗？", // not read yet
+  isLooking: "CiteGuard正在查。", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `这项研究没有被撤回：${name}。` : `这${n}项研究都没有被撤回。`), // not read yet
+  withdrawn: (name) => `这项研究已被撤回：${name}。请不要相信它。`, // not read yet
+  lookedOn: (day) => `CiteGuard是另一个团队的网站，它在${day}查过。`, // not read yet
+  citesWithdrawn: (name) => `${name}：这项研究引用了一篇已被撤回的论文，但仅凭这一点，不能说明一项研究是错的。`, // not read yet
+  halfLooked: "它要查两个研究数据库，有时只查到了一个。", // not read yet
+  noWordOn: (n) => `另外${n}项它没有回答，这不说明${n === 1 ? "那项" : "那些"}研究有没有被撤回。`, // not read yet
+  noCiteGuard: "现在连接不上CiteGuard，这不说明这些研究有没有被撤回。", // not read yet
 
   join: (quotes, last) => `${quotes.slice(0, -1).join("、")}${last}${quotes.at(-1)}`,
   and: "和",

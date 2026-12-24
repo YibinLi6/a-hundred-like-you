@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
-const { inClauses, patternOf, plain } = await load("shared/agents/phrases.js");
+const { inClauses, Line, patternOf, plain, shareIn, vocabularyOf } = await load("shared/agents/phrases.js");
 const { Reading } = await load("shared/agents/urgent/reading.js");
 
 const LINES = {
@@ -52,4 +52,51 @@ test("a phrase can be all somebody wrote, with some words before it and with fil
 test("a comma is kept only where it is asked for", () => {
   assert.equal(plain("Don't drive, call 999."), "dont drive call 999");
   assert.equal(inClauses("Don't drive, call 999."), "dont drive / call 999");
+});
+
+// --- A line that makes its pattern for each text ----------------------------------------------------
+
+const TYPED = {
+  en: ["When can I drive again after a new knee?", "My leg is swollen and I can't sleep, is that normal", "No chest pain, but I'm out of breath when I climb the stairs.", "wobble board any use"],
+  es: ["¿Cuándo puedo volver a conducir?", "Tengo la pierna hinchada y no duermo", "Me falta el aire al subir la escalera"], fr: ["Quand est-ce que je pourrai reconduire ?", "J'ai la jambe gonflée et je dors mal"],
+  de: ["Wann darf ich wieder Auto fahren?", "Mein Bein ist geschwollen, was hilft?"], it: ["Quando posso tornare a guidare?", "Ho la gamba gonfia e non dormo"], pt: ["Quando posso voltar a conduzir?", "Tenho a perna inchada"],
+  pl: ["Kiedy mogę znowu prowadzić samochód?", "Mam spuchniętą nogę i nie śpię"], ro: ["Când pot să conduc din nou?", "Am piciorul umflat"], tr: ["Ne zaman araba kullanabilirim?", "Bacağım şişti, uyuyamıyorum"],
+  zh: ["换了膝盖以后多久可以开车？", "我的腿肿了，睡不着觉", "嗎啡止痛藥要吃多久？開刀後腿腫", "瘀青正常吗"],
+};
+/** Where a pattern finds something, also inside something it has found: [[from, words, gaps …]]. */
+function placesOf(pattern, text) {
+  const places = [];
+  if (pattern) for (let match; (match = pattern.exec(text)); pattern.lastIndex = match.index + 1) places.push([match.index, ...match.filter(Boolean)]);
+  return places;
+}
+
+test("a line finds in every text just what the pattern of all its phrases finds", async () => {
+  for (const [code, own] of Object.entries(TYPED)) {
+    const texts = [...own, ...TYPED.en].flatMap((text) => [plain(text), inClauses(text)]);
+    for (const folder of ["topics", "asks", "urgent"]) {
+      const { default: words } = await load(`shared/agents/${folder}/${code}.js`);
+      for (const [name, phrases] of Object.entries(words)) {
+        for (const line of [phrases].flat().filter((one) => typeof one === "string" && one)) {
+          const source = patternOf(line, words), whole = new RegExp(/\p{Script=Han}/u.test(source) ? source : `(?<= |^)(?:${source})(?= |$)`, "gu"), quick = new Line(line, words);
+          for (const text of texts) {
+            whole.lastIndex = 0;
+            assert.deepEqual(placesOf(quick.for(text), text), placesOf(whole, text), `${folder}/${code}.js, ${name}: ${text}`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("for that it only makes a pattern of the few phrases whose words are there", () => {
+  const line = new Line("sick note | drive/driving … again | swim* | @medic | … behind the wheel", LINES);
+  assert.equal(line.for("my dog is brown"), null);
+  assert.equal(line.sourceFor("when can i drive a car again"), patternOf("drive/driving … again"));
+  assert.equal(line.sourceFor("i was swimming in the sea"), patternOf("swim*"));
+  assert.equal(line.sourceFor("ask the nurse"), patternOf("a/the/your doctor/nurse"));
+});
+
+test("a vocabulary tells how many words of a text it has", () => {
+  const known = vocabularyOf(["bandage on/off | swim*", ["the wound"]]);
+  assert.deepEqual(["Bandage on or off", "swimming on the bandage", "Verband"].map((text) => shareIn(known, text)), [0.75, 1, 0]);
 });

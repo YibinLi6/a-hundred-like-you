@@ -95,17 +95,18 @@ export default {
   notUsed: (place) => `Odpowiedzi osób operowanych w ${place} nie są tu używane, bo coś poszło źle przy ich zapisywaniu.`,
   unreadable: "Nie można teraz odczytać danych tego szpitala. Proszę spróbować za chwilę.",
   noneReadable: "Nie można teraz odczytać żadnych danych. Proszę spróbować za chwilę.",
-  missing: (regions) => `Nie liczono tu: ${regions}, bo nie można teraz odczytać danych stamtąd.`,
+  missing: (regions) => `Nie liczono tu: ${regions}, bo nie można teraz użyć danych stamtąd.`,
   notSent: (site) => `Nic nie zostało wysłane, więc nie wiem, co powiedziałaby ta strona. Można zapytać mnie jeszcze raz albo samodzielnie ją otworzyć: ${site}.`,
   noAnswer: (site) => `Ta strona nie odpowiedziała, więc nie wiem, co by powiedziała. Proszę spróbować za chwilę albo samodzielnie ją otworzyć: ${site}.`,
   tooMuch: (site) => `Ta strona chciała użyć AI więcej, niż warte jest jedno pytanie, więc została zatrzymana. Można ją otworzyć samodzielnie: ${site}.`, // not read yet
   noHospital: "Nie wybrano szpitala, więc nikogo nie zapytano. Proszę zapytać mnie jeszcze raz, gdy będzie wiadomo, który wybrać.",
+  takeToo: "W takim razie proszę wziąć też tę kartę.",
+  notNeeded: "W takim razie ta karta nie jest potrzebna.",
 
   desks: { evidence: "Punkt informacji o badaniach", recovery: "Punkt informacji o rekonwalescencji", hospital: (place) => `Punkt informacji dla szpitala ${place}` },
   says: (site) => `${site} podaje:`,
   othersSay: (site) => `${site}, strona, która nie jest nasza, podaje:`,
   nothingThere: (site) => `${site} nie ma nic na ten temat.`,
-  noCard: (site, card) => `${site} nie ma karty na ten temat. Najbliższa to ${card}.`,
 
   whenIsIt: "W którym miesiącu jest operacja?",
   whichMonth: "O który miesiąc chodzi?",
@@ -150,6 +151,17 @@ export default {
   noRanking: "Ta strona nic nie wie o poszczególnych chirurgach i nie układa rankingu szpitali. Proszę podać swój szpital, a mogę zapytać, jak poszło osobom tam operowanym.",
   noCoward: "Zastanawianie się nad operacją to nie tchórzostwo. Nie mogę powiedzieć, kto ma rację, ale mogę pokazać, jak było u innych, albo pomóc zapisać pytania do chirurga.",
   afraid: "Strach przed operacją to żaden wstyd. Mogę pokazać, jak było u innych, albo pomóc zapisać pytania do chirurga.",
+
+  onTheCards: "Każda karta mówi, ile osób zbadano i o czym trzeba pamiętać.", // not read yet
+  askCiteGuard: "CiteGuard, strona innego zespołu, może sprawdzić, czy badanie zostało wycofane, a trafiają tam tylko numery badań. Czy mam zapytać?", // not read yet
+  isLooking: "CiteGuard sprawdza.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `To badanie nie zostało wycofane: ${name}.` : `Żadne z tych ${n} badań nie zostało wycofane.`), // not read yet
+  withdrawn: (name) => `To badanie zostało wycofane: ${name}. Nie należy na nim polegać.`, // not read yet
+  lookedOn: (day) => `CiteGuard, strona innego zespołu, sprawdził to ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, cytuje pracę, która została wycofana, ale samo to nie znaczy, że badanie jest błędne.`, // not read yet
+  halfLooked: "Nie zawsze udało się zajrzeć do obu rejestrów badań.", // not read yet
+  noWordOn: (n) => (n === 1 ? "O jednym innym nie było odpowiedzi, i to nic o nim nie mówi." : `O ${n} innych nie było odpowiedzi, i to nic o nich nie mówi.`), // not read yet
+  noCiteGuard: "Strona CiteGuard jest teraz nieosiągalna, i to nic nie mówi o badaniach.", // not read yet
 
   and: "i",
   or: "ani o",

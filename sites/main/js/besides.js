@@ -13,6 +13,8 @@ const BEFORE_THE_DESKS = ["works", "worseOff", "fails", "ranking", "desks"], AFT
 const ABOUT_THE_REST = ["compare", "meaning", "behind", "alike", "help", "lost", "next", "hello", "thanks"];
 // "Can you help me?" is no question, but "Can you help me to get an appointment sooner?" is.
 const CAN_YOU_HELP = /^(?:\w+ ){0,5}(?:help|ayud\w*|m?aid(?:er|ez|e)|helfen|hilfe|aiut\w*|ajud\w*|pomo[cz]\w*|pomag\w*|ajut\w*|yardim\w*)(?: \w+){0,2}$|^\S{0,6}[帮幫]\S{0,3}$/;
+// "My legs have no strength since then, how do I train?" is about the legs.
+const ON_THE_REST = "physiotherapy";
 const ENOUGH = 3; // so many words of its own let a question stand alone: "Will it set off the alarm at the airport?"
 const POINTS_BACK = {
   en: /\b(?:that|this|it|its|those|these|them)\b/, es: /\b(?:eso|esto|ello)\b/, fr: /\b(?:ca|cela|ceci|cest)\b/, de: /\b(?:das|dies|es)\b/, it: /\b(?:questo|quello|cio)\b/,
@@ -42,7 +44,7 @@ export function halvesOf({ finder, joint, partners }, text, asksADesk) {
   const isStrong = ({ question, strong }) => strong && finder.byId.get(question).kind !== "worry";
   const holdsAGoal = (piece) => finder.match(piece, work).goals.some(isStrong);
 
-  const isClear = (piece) => topicsIn(piece).length > 0 || (finder.english && contentWords(piece).length >= ENOUGH) || Boolean(partners?.placeIn?.(piece));
+  const isClear = (piece) => topicsIn(piece).some((topic) => topic !== ON_THE_REST) || (finder.english && contentWords(piece).length >= ENOUGH) || Boolean(partners?.placeIn?.(piece));
   const isForThePage = (piece) => BEFORE_THE_DESKS.some((kind) => finder.asks(kind, piece));
   const [lasts, howLong] = LASTS[finder.language ?? "en"] ?? [];
   const isOnHowLong = (piece) => Boolean(lasts?.test(fold(piece).text));

@@ -17,7 +17,7 @@ function asText(says) {
     ...says.goals.map(goal),
     everyone && [everyone.title, everyone.pain, together(everyone.some, t`${everyone.wrong.map(({ count, what }) => beside(t`${count}`, " ", what)).reduce((all, one) => t`${all}, ${one}`)}.`)],
     [says.toAsk, ...says.asks.flatMap(ask)],
-    [says.forecast, says.source, says.sources, says.made],
+    [...says.gone, says.forecast, says.source, says.sources, says.looked, says.made],
   ].filter(Boolean).map((part) => joined(part, "\n")), "\n\n");
 }
 

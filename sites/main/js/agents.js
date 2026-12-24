@@ -8,6 +8,7 @@ import { languageNamed } from "../agents/language.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
+import { AskedBack, settled } from "./asked-back.js";
 import { hospitalHint, hospitalMeant, requestForHospital } from "./hospital-desk.js";
 import { learnLife } from "./life.js";
 import { Neighbours } from "./neighbours.js";
@@ -16,6 +17,7 @@ import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
 import { deskAskedFor, figureSaid, findsGoals, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, toolNeeded, toolsFor, toolsWanted, wishIn } from "./route.js";
 import { learn, named, sentencesIn, withTheTaps } from "./sentences.js";
+import { StudiesAsked } from "./studies-asks.js";
 
 // Without an example to copy: a small model sends the example.
 const TOOL_NOTES = {
@@ -32,7 +34,11 @@ const KEEP = "Keep"; // the word on the page's button, which the guide may name 
 const PATIENCE = { free: 5_000, own: 12_000 };
 const NOTHING_NEW = { emergency: "no", joint: "not said", goals: [], unasked: [], also: [] }; // then the words count
 
-/** It has one more event than the others: "offers", when the guide offers to ask something else. */
+/**
+ * It has two more events than the others: "offers", when the guide offers to ask something else, and "asks-back", when
+ * there is news about what a desk asks back. A turn has one more part when the guide has offered to have studies looked
+ * up: `studies`, as StudiesAsked.next() returns it.
+ */
 export class VisitAgents extends Agents {
   #visit;
   #neighbours;
@@ -43,8 +49,12 @@ export class VisitAgents extends Agents {
   #isCalm = false; // the visitor has said that nothing urgent is happening
   #guessed = null; // the code of the hospital that only their words named so far
   #notMeant = new Set(); // hospitals they said they did not mean
+  #studies; // what they ask about the studies behind the cards
   #whichAi = ""; // the answer, when the last message asks which AI this is or who pays for it
+  #hasRoom = true; // whether the page can pass on what a desk asks back
+  #isAnswer = false; // whether the last message was the visitor's answer to that
   unsaid = null; // what the page says once the joint is known
+  onStage = () => []; // the references of the cards that the page shows large just now
 
   /** base is the address of the page's folder, partners an open Partners. neighbours are the other teams' websites. */
   constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners, neighbours = new Neighbours(visit, { base }) }) {
@@ -125,10 +135,20 @@ export class VisitAgents extends Agents {
     this.#visit = visit;
     this.#neighbours = neighbours;
     this.#offers = new Offers(visit);
+    /** What our recovery desk asks back, and what came of it. */
+    this.askedBack = new AskedBack({ visit, offers: this.#offers, agents: this });
+    this.#studies = new StudiesAsked(visit);
     this.on("said", ({ who, parts }) => { if (who === "guide") this.#named = parts.flatMap(({ ref }) => ref ?? []); });
+    this.on("partner-reply", ({ site, request }) => {
+      const entry = this.log.findLast(({ kind, to, what }) => kind === "partner" && to === site?.host && what === request);
+      if (entry && !entry.asks) this.askedBack.notice(entry, { hasRoom: this.#hasRoom });
+    });
     this.on("change", () => this.#tellOffers());
     visit.on("change", ({ what }) => {
-      if (what === "scene") this.#named = [];
+      if (what === "scene") {
+        this.#named = [];
+        this.#studies.forget();
+      }
       this.#tellOffers();
     });
   }
@@ -166,13 +186,15 @@ export class VisitAgents extends Agents {
 
   /**
    * Asks what the visitor said yes to: offers, or questions for other teams' websites (Partners.neighbours), by
-   * their ids. Returns what send() returns.
+   * their ids. `hasRoom` says whether what a desk asks back can stand where its cards will be. Returns what send() returns.
    */
-  async ask(ids, options = {}) {
+  async ask(ids, { hasRoom = true, ...options } = {}) {
     const theirs = ids.every((id) => this.#offers.has(id)) ? [] : await this.#neighbours.agreed(ids);
     const taken = this.busy ? [] : this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request }));
+    this.#hasRoom = hasRoom;
     const { unanswered, ...turn } = await this.askSites([...ours, ...theirs], options);
+    this.#hasRoom = true;
     this.#offers.putBack(taken.filter(({ request }) => unanswered.some((one) => one.request === request)));
     this.#tellOffers();
     return turn;
@@ -195,8 +217,8 @@ export class VisitAgents extends Agents {
     return { ...super.snapshot(), offers: this.#offers.snapshot() };
   }
 
-  restore({ offers, ...rest }) {
-    super.restore(rest);
+  restore({ offers, log = [], ...rest }) {
+    super.restore({ ...rest, log: settled(log) });
     this.#offers.restore(offers);
   }
 
@@ -240,10 +262,18 @@ export class VisitAgents extends Agents {
     const { finder } = this.#visit;
     await Promise.all([prepare(this.#visit, words), learnLife(finder, words)]);
     this.#whichAi = finder.asksAboutThePage(questionBesides(this.#visit) || words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
+    this.#isAnswer = await this.askedBack.hear(words);
   }
 
   #known() {
-    return knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+    if (this.#isAnswer) return this.#afterAnswer();
+    return this.#studies.answer(this.#named, this.onStage()) ?? knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+  }
+
+  // As the bubble of the desk says it now.
+  #afterAnswer() {
+    const { finder, partners } = this.#visit, say = sentencesIn(finder.language), { card, isSilent } = this.askedBack.entry.asks;
+    return isSilent ? say.noAnswer(named(partners.desk("recovery"), finder.language).short) : card ? say.takeToo : say.notNeeded;
   }
 
   // What comes of the question that stood next to a goal, now that the goal is on the page: our own sentence, or words
@@ -265,6 +295,7 @@ export class VisitAgents extends Agents {
     const before = things();
     this.#isCalm = options.goOn === true;
     const turn = await super.send(text, options);
+    turn.studies = this.#studies.next(turn.text);
     if (turn.urgent) visit.reword(turn.urgent.rest);
     if (this.#neighbours.finish()) return turn;
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
@@ -305,6 +336,8 @@ export class VisitAgents extends Agents {
     const visit = this.#visit, before = visit.goals.length;
     await this.#learn(words);
     this.#offers.notice(words);
+    const onStudies = this.#studies.answer(this.#named, this.onStage()); // before "Can I trust it?" is taken for trust in the knee
+    if (onStudies) return onStudies;
     const figure = figureSaid(visit); // the goal it is about is on the page already
     if (figure) return figure;
     const besides = questionBesides(visit), heard = besides && visit.matchWords(wishIn(visit));
@@ -324,6 +357,11 @@ export class VisitAgents extends Agents {
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);
     if (understood) return isSetUp ? nothingNew : joined([noAi, thereAlready]);
     return isSetUp && before > 0 ? null : say;
+  }
+
+  /** What CiteGuard, another team's website, has found about some studies, in the words of the guide. */
+  toldOf(studies) {
+    return this.#studies.told(studies);
   }
 
   inEnglish() {
@@ -351,7 +389,7 @@ export function pageState(visit) {
     "The page right now, for you to know. The visitor sees it, so do not describe it.",
     `Joint: ${joint}. ${goals.length ? `Goals: ${goals.map(goal).join("; ")}.` : "No goals yet."}`,
     `On screen: ${onScreen(visit)}`,
-    visit.cards.length ? `Cards: ${visit.cards.map(({ ref, title }) => `[${ref}] ${title}`).join("; ")}.` : "",
+    visit.cards.length ? `Cards: ${visit.cards.map((card) => `[${card.ref}] ${card.title}${visit.isWithdrawn(card) ? " (withdrawn, so don't use it)" : ""}`).join("; ")}.` : "",
     `Sheet: ${sheet}.`,
   ].filter(Boolean).join("\n");
 }

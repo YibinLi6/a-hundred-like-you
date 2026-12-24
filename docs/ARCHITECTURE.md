@@ -190,8 +190,8 @@ Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, `ages.json`,
 bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry. `desk.json` pins the
 desk's tables and `own.json`, and is signed with the desk's key. No desk knows what is usual elsewhere,
 so none signs `usual.json`. The page checks whatever it fetches against that chain. A region that is
-missing, late or changed, or whose sum makes no sense, is left out and named, and the others still
-answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine regions, but not
+missing, late or changed, whose sum makes no sense, or whose numbers don't fit those of all the others,
+is left out and named, and the others still answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine regions, but not
 `desks.json`, `ages.json`, the cards and the lines for the fridge.
 
 We may put new files online while a page is open. So before it gives up on a changed file, it reads
@@ -245,7 +245,7 @@ const count = await Count.open({ base });            // reads epoch.json and the
 const table = await count.table("knee-kneel", { onRegion(r) {} });
 //   r: { id, name, desks, ok, people, noise?, reason?, wrongDesks? }. The next three count from this table
 const answer = count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
-//   { everyone: Step, steps: [Step], chosen: 2, about, regions: {answered, asked, leftOut}, desks }
+//   { everyone: Step, steps: [Step], chosen: 2, about, regions: {answered, asked, compared, leftOut}, desks }
 //   chosen is "everyone" when no step has 100 people
 //   Step: { traits: ["now","disability"], match: {now: "0", disability: "yes"}, people, can, share, low, high,
 //           levels: [n,n,n,n,n], hundred: [n,n,n,n,n], others: [{ people, of100 }, { people, of100 }] }
@@ -260,6 +260,11 @@ const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, notComp
 - A step uses the question's traits in order, up to the last one the visitor answered. A skipped
   trait is left out of the match, and the next one still counts.
 - The page starts at the narrowest step with at least 100 people. Steps under 30 are not offered.
+- Before the regions are added up, `compare.js` compares each one with all the others. Without it, no share
+  that the page shows of a group of at least 100 people may lie more than 5 points outside the range that
+  chance explains, and no region may have more than twice as many people in a group as all the others
+  together. A region that breaks this is left out of the question (`reason: "apart"`), as long as five
+  stay. No region of today breaks it ([how it was chosen](../research/README.md#if-one-hospital-lies)).
 - `share` is the fraction whose answer is one of `counted`. `low` and `high` are the 95% Wilson interval,
   1.5 points wider on each side, because figures also move from one year to the next. A page rounds them
   outwards. Tried on a later year, this range held for 96 of 100 people ([ranges.py](../research/ranges.py)).
@@ -372,6 +377,27 @@ runtime lets one yes go to a website once. A desk answers each question in it wi
 `agents.ask([id])` sends it like an offer. `agents.sentAbout(desk, questionId)` gives the references that came
 back, or undefined as long as nobody has asked. A question that was asked in one place is never asked again in
 the other.
+
+**Our recovery desk asks one thing back, and nobody is asked unless two agents agree.** The desk knows its cards, and
+our guide has read what the visitor wrote. Neither has both, and that stays so.
+
+1. The desk's agent reads the request and names in `ask_back` what else it would like to know. Code makes one of four
+   questions of it, such as "Do you have stairs at home?", or none (`shared/agents/asks-back.js`). It is asked only when
+   it belongs to the request and an answer brings one more card. It is never about health, and never stands beside a
+   card that can't wait. It ends the desk's answer.
+2. Our guide gets the question and what the visitor wrote, in one short call beside the conversation
+   (`agents.aside()`). It copies the words that answer the question, or it writes ASK. Code checks that the visitor
+   wrote those words, and that they can be about it.
+3. When they have answered it already, the guide keeps it back. Otherwise it stands in the desk's bubble, with the words
+   that a "Yes" sends. Code sends these over the bridge, and one more card comes. A "No" that brings no card stays here.
+   A mere "yes" or "no" that somebody types while the question stands there counts like the tap
+   (`sites/main/js/yes-or-no.js`).
+
+Without an AI, or after 4 seconds, the page passes the question on. There is one question for a visit.
+`sites/main/js/asked-back.js` does all this, the entry in `agents.log` holds it in `asks`, and the list of who was asked
+says it in words. Other websites get the question at the end of the reply, and can come back with the answer. On the
+desk's own page its agent has read what the visitor wrote, so it decides alone. The question stands below its answer
+there, and a tap leads to the card, which is on that page already.
 
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
@@ -487,7 +513,8 @@ on the main site belongs in the site map.
 
 Then it empties the lines of our scripts and styles that are nothing but a comment (`tools/comments.mjs`): about a
 sixth of their weight. No line moves, so an error on a page points to the right line here. The runtime stays as
-the organisers wrote it, and the kit and "Check our work" keep their comments, because we ask visitors to read them.
+the organisers wrote it, and the kit, "Check our work" and `count/compare.js`, to which it links, keep their comments, because we
+ask visitors to read them.
 
 Then it names in every page the files that its scripts import (`tools/preload.mjs`), so that a browser
 fetches them all at once instead of learning of them one after the other. The main page keeps most of
@@ -543,7 +570,7 @@ agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, requ
 agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part
 ```
 
-On the main site `agents.offers`, `agents.ask(ids)` and `agents.decline(ids)` come on top, as above. And
+On the main site `agents.offers`, `agents.ask(ids)`, `agents.decline(ids)` and `agents.askedBack` come on top, as above. And
 nobody waits long for a machine there: when our free AI has not found the goals after 5 seconds and the page's
 own words are sure of one, the page goes on with those and says so. The visitor's own AI gets 12.
 

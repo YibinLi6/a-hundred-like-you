@@ -454,11 +454,16 @@ const sentences = {
   "{1} is left out: it did not answer in time.": "{1}没有算进去：它没有及时回答。",
   "{1} is left out: it could not be reached.": "{1}没有算进去：连接不上。",
   "{1} is left out: the sum of its numbers makes no sense.": "{1}没有算进去：它的数字加起来不合理。",
+  "{1} is left out, because its numbers don't fit those of all other regions.": "{1}没有算进去，因为它的数字和其他所有地区的对不上。",
+  "{1} is left out, because its figures don't fit: {2} there, {3} in all other regions together.": "{1}没有算进去，因为它的数字对不上：那里{2}，其他所有地区合起来{3}。",
+  "{1} is left out, because its figures for some people don't fit: {2} there, {3} in all other regions together.": "{1}没有算进去，因为它有一部分人的数字对不上：那里{2}，其他所有地区合起来{3}。",
   "{1} is left out: its numbers are not the ones it published.": "{1}没有算进去：它的数字和它公布的不一样。",
   "{1} is left out: the numbers of {2} are not the ones published there.": "{1}没有算进去：{2}的数字和那里公布的不一样。",
   "All {1} regions answered.": "全部{1}个地区都回答了。",
   "One region answered.": "有一个地区回答了。",
   "The other {1} regions answered.": "其他{1}个地区回答了。",
+  "Only the other {1} regions are counted.": "只算了其他{1}个地区。",
+  "With so few regions, nobody can see if one is wrong.": "地区这么少，没人能看出其中有没有错的。",
   "Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.": "我们的数字可能正在更新，所以一个也没有用。请过一分钟再问，或重新加载本页。",
   "None of the regions can be reached right now. Check your connection and try again.": "现在一个地区也连接不上。请检查网络连接，然后再试一次。",
   "none": "零",
@@ -826,7 +831,7 @@ const sentences = {
   "What helps people put on socks and tights after {1}?": "{1}后，什么有助于穿短袜和长袜？",
   "How many years does {1} last?": "{1}能用多少年？",
   "How long does it take to get over {1}?": "{1}后，要多久才能恢复？",
-  "What helps people feel better overall after {1}?": "{1}后，什么有助于整体感觉更好？", // not read yet
+  "How do people get on without {1}?": "不{1}的话，人们过得怎么样？", // not read yet
   "What helps people be pleased with {1}?": "{1}后，什么有助于对结果满意？", // not read yet
   "What should people do when {1} is slow to get better?": "{1}后，恢复得慢该怎么办？", // not read yet
   "What protects people from another operation on {1}?": "{1}后，什么有助于避免再做一次手术？", // not read yet
@@ -882,6 +887,35 @@ const sentences = {
   "Two other websites have answered.": "另外两个网站已经回答。", // not read yet
   "{1} other websites have answered.": "另外{1}个网站已经回答。", // not read yet
   "Card {1} of {2}": "第{1}张卡片，共{2}张", // not read yet
+  // What the recovery desk asks back. A tap sends the one sentence that stands there.
+  "Will somebody be with you at home in the first days?": "头几天，家里会有人陪您吗？", // not read yet
+  "Do you have stairs at home?": "您家里有楼梯吗？", // not read yet
+  "Do you have a job to go back to?": "您以后还要回去上班吗？", // not read yet
+  "Do you drive a car yourself?": "您自己开车吗？", // not read yet
+  "The recovery desk asks: {1}": "我们的康复网页问：{1}", // not read yet
+  "Yes sends only these words: {1}": "点“是”，只会发出这句话：{1}", // not read yet
+  "No sends only these: {1}": "点“否”，只会发出这句话：{1}", // not read yet
+  "No sends nothing.": "点“否”，什么也不会发出去。", // not read yet
+  "Somebody will be there at home in the first days.": "头几天家里会有人。", // not read yet
+  "Nobody will be there at home in the first days.": "头几天家里没有别人。", // not read yet
+  "There are stairs at home.": "家里有楼梯。", // not read yet
+  "There is a job to go back to.": "以后还要回去上班。", // not read yet
+  "There is a car to drive again.": "以后还要开车。", // not read yet
+  "Then take this card, too.": "那请把这张卡片也带上。", // not read yet
+  "Then you don't need the card on stairs.": "那您不需要关于楼梯的卡片。", // not read yet
+  "Then you don't need the card on going back to work.": "那您不需要关于重新上班的卡片。", // not read yet
+  "Then you don't need the card on driving.": "那您不需要关于开车的卡片。", // not read yet
+  "The recovery desk wanted to know whether somebody will be at home in the first days.": "我们的康复网页想知道，头几天家里会不会有人。", // not read yet
+  "The recovery desk wanted to know whether there are stairs at home.": "我们的康复网页想知道，家里有没有楼梯。", // not read yet
+  "The recovery desk wanted to know whether there is a job to go back to.": "我们的康复网页想知道，以后还要不要回去上班。", // not read yet
+  "The recovery desk wanted to know whether there is a car to drive again.": "我们的康复网页想知道，以后还要不要开车。", // not read yet
+  "Your guide passed it on.": "您的助手把这个问题转给了您。", // not read yet
+  "This page passed it on.": "本页把这个问题转给了您。", // not read yet
+  "Your guide kept it back: you had written “{1}”.": "您的助手没有转给您，因为您写过“{1}”。", // not read yet
+  "This page kept it back: you had written “{1}”.": "本页没有转给您，因为您写过“{1}”。", // not read yet
+  "This page kept it back: one question is enough.": "本页没有转给您，因为问一个问题就够了。", // not read yet
+  "This page kept it back: there was no good place for it.": "本页没有转给您，因为当时没有合适的地方。", // not read yet
+  "This page kept it back: you had stopped.": "本页没有转给您，因为您已经按了停止。", // not read yet
   "From the desk for your hospital": "来自我们为您医院做的网页",
   "The guide asked: {1}": "助手问的是：{1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1}是别人的网站，不由我们管理，我们也没有检查过。",
@@ -994,6 +1028,47 @@ const sentences = {
   "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。", // not read yet
   "They are ours too. The questions they send come onto this page.": "它们也是我们自己的。它们发来的问题会加到这张单子上。", // not read yet
+
+  // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
+  "Has the study behind these questions been withdrawn?": "这些问题依据的那项研究被撤回了吗？", // not read yet
+  "Has one of the {1} studies behind these questions been withdrawn?": "这些问题依据的{1}项研究中，有被撤回的吗？", // not read yet
+  "CiteGuard, another team's website, can look it up. Only the number of the study goes there.": "另一个团队的网站CiteGuard可以查。发给它的只有这项研究的编号。", // not read yet
+  "CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.": "另一个团队的网站CiteGuard可以查。发给它的只有这些研究的编号。", // not read yet
+  "Ask CiteGuard": "问CiteGuard", // not read yet
+  "CiteGuard is looking.": "CiteGuard正在查。", // not read yet
+  "CiteGuard has looked up {1} of {2}.": "{2}项中，CiteGuard已经查了{1}项。", // not read yet
+  "The study behind these questions has not been withdrawn.": "这些问题依据的那项研究没有被撤回。", // not read yet
+  "Neither of the {1} studies behind these questions has been withdrawn.": "这些问题依据的{1}项研究都没有被撤回。", // not read yet
+  "None of the {1} studies behind these questions has been withdrawn.": "这些问题依据的{1}项研究都没有被撤回。", // not read yet
+  "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，它没有被撤回。", // not read yet
+  "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，都没有被撤回。", // not read yet
+  "CiteGuard, another team's website, looked on {1}.": "CiteGuard是另一个团队的网站，它在{1}查过。", // not read yet
+  "The page says so, too.": "问题单上也写了这一点。", // not read yet
+  "{1}: one of the {2} works that it cites has been withdrawn.": "{1}：它引用的{2}篇论文中，有一篇已被撤回。", // not read yet
+  "{1}: {2} of the {3} works that it cites have been withdrawn.": "{1}：它引用的{3}篇论文中，有{2}篇已被撤回。", // not read yet
+  "That alone does not make a study wrong.": "仅凭这一点，不能说明一项研究是错的。", // not read yet
+  "It could only look in one of two registers of research.": "它要查两个研究数据库，这次只查到了一个。", // not read yet
+  "For {1} of them it could only look in one of two registers of research.": "它要查两个研究数据库，其中{1}项只查到了一个。", // not read yet
+  "It gave no answer about the other one. That says nothing about it.": "另外一项它没有回答。这不说明那项研究有没有被撤回。", // not read yet
+  "It gave no answer about the other {1}. That says nothing about them.": "另外{1}项它没有回答。这不说明那些研究有没有被撤回。", // not read yet
+  "Ask about the other one": "再问另外一项", // not read yet
+  "Ask about the other {1}": "再问另外{1}项", // not read yet
+  "CiteGuard can't be reached right now. That says nothing about the studies.": "现在连接不上CiteGuard。这不说明这些研究有没有被撤回。", // not read yet
+  "This study has been withdrawn. Don't rely on it.": "这项研究已被撤回。请不要相信它。", // not read yet
+  "These studies have been withdrawn. Don't rely on them.": "这些研究已被撤回。请不要相信它们。", // not read yet
+  "Its question is not on the page any more.": "由它而来的问题已不在问题单上。", // not read yet
+  "Their questions are not on the page any more.": "由它们而来的问题已不在问题单上。", // not read yet
+  "This study has been withdrawn: {1}. Don't rely on it. Its question is not on this page.": "这项研究已被撤回：{1}。请不要相信它。由它而来的问题不在这张单子上。", // not read yet
+  // The same on a single card.
+  "Has this study been withdrawn?": "这项研究被撤回了吗？", // not read yet
+  "Has one of the {1} studies behind this card been withdrawn?": "这张卡片依据的{1}项研究中，有被撤回的吗？", // not read yet
+  "Ask CiteGuard, another team's website": "问另一个团队的网站CiteGuard", // not read yet
+  "This study has not been withdrawn.": "这项研究没有被撤回。", // not read yet
+  "Neither of the {1} studies behind this card has been withdrawn.": "这张卡片依据的{1}项研究都没有被撤回。", // not read yet
+  "None of the {1} studies behind this card has been withdrawn.": "这张卡片依据的{1}项研究都没有被撤回。", // not read yet
+  "{1} of the {2} studies behind this card was looked up, and it has not been withdrawn.": "这张卡片依据的{2}项研究中，查了{1}项，它没有被撤回。", // not read yet
+  "{1} of the {2} studies behind this card were looked up, and none of them has been withdrawn.": "这张卡片依据的{2}项研究中，查了{1}项，都没有被撤回。", // not read yet
+  "A study behind this card has been withdrawn. Don't rely on the card.": "这张卡片依据的一项研究已被撤回。请不要相信这张卡片。", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 

@@ -89,17 +89,18 @@ export default {
   notUsed: (place) => `Răspunsurile oamenilor operați la ${place} nu sunt folosite aici, pentru că ceva nu a mers bine când au fost înregistrate.`,
   unreadable: "Cifrele acelui spital nu pot fi citite acum. Încercați din nou peste puțin timp.",
   noneReadable: "Acum nu se poate citi nicio cifră. Încercați din nou peste puțin timp.",
-  missing: (regions) => `Aici nu sunt numărate ${regions}: cifrele de acolo nu pot fi citite acum.`,
+  missing: (regions) => `Aici nu sunt numărate ${regions}: cifrele de acolo nu pot fi folosite acum.`,
   notSent: (site) => `Nu s-a trimis nimic, așa că nu știu ce ar spune acel site. Mă puteți întreba din nou sau puteți deschide singur pagina lui: ${site}.`,
   noAnswer: (site) => `Acel site nu a răspuns, așa că nu știu ce ar spune. Încercați din nou peste puțin timp sau deschideți singur pagina lui: ${site}.`,
   tooMuch: (site) => `Acel site voia să folosească AI-ul mai mult decât merită o întrebare, așa că l-am oprit. Puteți deschide singur pagina lui: ${site}.`, // not read yet
   noHospital: "Nu ați ales niciun spital, așa că nu a fost întrebat nimeni. Întrebați-mă din nou când vreți să alegeți unul.",
+  takeToo: "Atunci luați și această fișă.",
+  notNeeded: "Atunci nu aveți nevoie de acea fișă.",
 
   desks: { evidence: "Punctul de informare despre studii", recovery: "Punctul de informare despre recuperare", hospital: (place) => `Punctul de informare pentru ${place}` },
   says: (site) => `${site} spune:`,
   othersSay: (site) => `${site}, un site care nu este al nostru, spune:`,
   nothingThere: (site) => `${site} nu are nimic despre asta.`,
-  noCard: (site, card) => `${site} nu are nicio fișă despre asta. Cea mai apropiată este ${card}.`,
 
   whenIsIt: "În ce lună este operația?",
   whichMonth: "La ce lună vă referiți?",
@@ -144,6 +145,17 @@ export default {
   noRanking: "Această pagină nu știe nimic despre un anumit chirurg și nu face un clasament al spitalelor. Spuneți-mi care este spitalul dumneavoastră și pot întreba cum a fost pentru persoanele operate acolo.",
   noCoward: "Nu este lașitate să vă gândiți bine înainte de o operație. Nu pot spune cine are dreptate, dar vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
   afraid: "Nu este nicio rușine să vă fie teamă de o operație. Vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
+
+  onTheCards: "Fiecare fișă spune câte persoane au fost studiate și de ce trebuie să țineți cont.", // not read yet
+  askCiteGuard: "CiteGuard, site-ul altei echipe, poate verifica dacă un studiu a fost retras, iar acolo ajung doar numerele studiilor. Să întreb?", // not read yet
+  isLooking: "CiteGuard verifică.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Acest studiu nu a fost retras: ${name}.` : `Niciunul dintre aceste ${n}${n < 20 ? "" : " de"} studii nu a fost retras.`), // not read yet
+  withdrawn: (name) => `Acest studiu a fost retras: ${name}. Nu vă bazați pe el.`, // not read yet
+  lookedOn: (day) => `CiteGuard, site-ul altei echipe, a verificat pe ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, citează o lucrare care a fost retrasă, dar numai asta nu face un studiu greșit.`, // not read yet
+  halfLooked: "Nu a putut căuta de fiecare dată în ambele registre de cercetare.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Despre încă unul nu a răspuns, iar asta nu spune nimic despre el." : `Despre alte ${n} nu a răspuns, iar asta nu spune nimic despre ele.`), // not read yet
+  noCiteGuard: "CiteGuard nu poate fi contactat acum, iar asta nu spune nimic despre studii.", // not read yet
 
   and: "și",
   or: "sau",

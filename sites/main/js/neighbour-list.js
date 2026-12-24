@@ -14,6 +14,9 @@
 //   speaksOf           what it may speak of here, in ten languages. No sentence of its answers is shown without one
 //                      of these words: their-words.js
 //   itsWords, errands  for errands.js
+//
+// Those in the list "byCode" are never asked by an AI, and no sentence goes to them: our code runs an `action` on
+// their bridge. The other fields are the same.
 
 const PATIENCE = 3000; // ms
 const lists = new Map(); // the address of the page's folder > the promise of its list
@@ -27,23 +30,32 @@ const siteOf = ({ name, url, page }) => ({ host: new URL(url).host, kind: "partn
 async function read(base) {
   const reply = await fetch(new URL("neighbours.json", base), { signal: AbortSignal.timeout(PATIENCE) });
   if (!reply.ok) throw new Error(`neighbours.json answered ${reply.status}`);
-  const { neighbours } = await reply.json();
-  // The request is the id, as with the guide's offers, so that no tap can send other words.
-  return neighbours.map((one) => ({ ...one, id: one.question, request: one.question, quote: null, site: siteOf(one) }));
+  const { neighbours, byCode = [] } = await reply.json();
+  return {
+    // The request is the id, as with the guide's offers, so that no tap can send other words.
+    neighbours: neighbours.map((one) => ({ ...one, id: one.question, request: one.question, quote: null, site: siteOf(one) })),
+    byCode: byCode.map((one) => ({ ...one, site: siteOf(one) })),
+  };
 }
 
-/**
- * The list for the page in a folder: [{ id, quote, request, site, … }], as VisitAgents.offers has them, with all
- * fields of the file. It never fails. While the file can't be read it is empty, and the next call tries again.
- */
-export function neighboursAt(base) {
+/** The file, or empty lists while it can't be read. Then the next call tries again. */
+function listsAt(base) {
   const folder = String(base);
   if (!lists.has(folder)) {
     lists.set(folder, read(folder).catch((error) => {
       lists.delete(folder);
       console.warn(`The list of other teams' websites did not load, so nobody is asked there. ${error.message}`);
-      return [];
+      return { neighbours: [], byCode: [] };
     }));
   }
   return lists.get(folder);
 }
+
+/**
+ * The list for the page in a folder: [{ id, quote, request, site, … }], as VisitAgents.offers has them, with all
+ * fields of the file. It never fails. While the file can't be read it is empty.
+ */
+export const neighboursAt = async (base) => (await listsAt(base)).neighbours;
+
+/** One of those that our code asks, by its name, with all fields of the file and its `site`. Null while the file can't be read. */
+export const byCodeAt = async (base, name) => (await listsAt(base)).byCode.find((one) => one.name === name) ?? null;

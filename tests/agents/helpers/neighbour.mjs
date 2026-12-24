@@ -1,5 +1,5 @@
 // Stands in for a website of another team: the files that such a site publishes, at the address and in the shape
-// of the two we ask (sites/main/neighbours.json). The words in them are ours, but what it lets others read is as
+// of those we ask (sites/main/neighbours.json). The words in them are ours, but what it lets others read is as
 // little as with the real one. Its agent thinks with the AI of whoever asks, so what it answers is up to the
 // test's model. What the real one answered stands in tests/visit/fixtures/their-replies.json.
 
@@ -40,6 +40,12 @@ const SHAPES = {
     own: [],
     reads: { list_terms: { takes: {}, gives: { terms: ["confidence interval"] } }, explain_term: { takes: { term: { type: "string" } }, gives: { means: "Where the true figure most likely lies." } } },
     agents: [agent("explainer", "Explains words from medical research.", [])],
+  },
+  // Our code asks this one, without an agent. citeguard.mjs lets it answer about each study.
+  citeguard_desk: {
+    own: ["get_desk_state"],
+    reads: { audit_doi: { takes: { query: { type: "string" } }, gives: { ok: false } } },
+    agents: [agent("desk", "Tells whether a study has been withdrawn.", ["website_audit_doi"]), listed("audit_doi")],
   },
 };
 

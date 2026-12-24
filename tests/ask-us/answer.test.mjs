@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
+import { answerFrom, ofHundred } from "../../kit/lib/answer.js";
 import { PERIOD } from "../../shared/count/say.js";
 import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, World } from "../count/world.mjs";
@@ -13,6 +14,7 @@ const { Count } = await load("shared/count/count.js");
 const { Words } = await load("shared/agents/words.js");
 const { answerRequest } = await load("sites/main/bridge/answer.js");
 const { inFull, inShort, sayRead } = await load("sites/main/bridge/reply.js");
+const { bigLie } = await load("sites/main/check/js/liar.js");
 
 const SITE = "http://main.test/";
 let world, count, answer, ask;
@@ -213,6 +215,21 @@ test("a region that does not answer is named, and the figure is still a true one
     assert.match(text, /London is left out: it could not be reached\. The other eight regions answered\./);
     const { steps, chosen } = partly.answer("knee-kneel", { sex: "woman" });
     assert.match(text, new RegExp(`counted from ${steps[chosen].people.toLocaleString("en-GB")} people`));
+  } finally {
+    world.repair();
+  }
+});
+
+test("a region that lies is not in the figure, and the reply says so without passing on what it claims", when, async () => {
+  const { layout, regions } = await count.table("knee-kneel"), about = { now: "0", disability: "yes", sex: "woman" }, liar = regions.find(({ id }) => id === "london");
+  await world.lie(liar, "knee-kneel", bigLie(layout, regions, liar, about).find(({ id }) => id === "london").counts);
+  try {
+    const fooled = await open(), text = await ask("How many women with a disability who can't kneel at all could kneel after a new knee?", fooled);
+    assert.match(text, /London is left out, because its numbers don't fit those of all other regions\. Only the other eight regions are counted\./);
+    const others = regions.filter((region) => region !== liar), { steps, chosen } = answerFrom(layout, liar.counts.map((_, cell) => others.reduce((sum, { counts }) => sum + counts[cell], 0)), about);
+    assert.match(text, new RegExp(`^About six months after a new knee, ${ofHundred(steps[chosen].share)} of 100 women`));
+    assert.match(text, new RegExp(`counted from ${steps[chosen].people.toLocaleString("en-GB")} people`));
+    assert.doesNotMatch(text, /of 100 there|more than 99/);
   } finally {
     world.repair();
   }
