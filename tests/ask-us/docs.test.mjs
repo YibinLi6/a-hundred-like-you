@@ -102,6 +102,28 @@ test("the answer on the page is the one our code gives", { skip: NEEDS_DATA }, a
   assert.match(await ask("How many women like my mother can kneel after a new knee?"), /With a disability as well, 12 of 100\./, "the example in the table");
 });
 
+test("what comes back is what the table says, row by row", { skip: NEEDS_DATA }, async () => {
+  const table = page.slice(page.indexOf("| When the request"), page.indexOf("## What it can't do"));
+  const rows = [...table.matchAll(/^\| (.+?) \| (.+) \|$/gm)].map(([, when]) => when).slice(2);
+  const figures = (reply) => reply.match(/About six months after a new (?:hip|knee), \d+ of 100 /g) ?? [];
+  const holds = {
+    "says all five things": async () => assert.match(await ask(page.match(/it sends\s+`([^`]+)`/)[1]), /12 of 100 women with a disability who could not kneel/),
+    "leaves something out": async () => assert.match(await ask("How many women can kneel after a new knee?"), /of 100 women could kneel[\s\S]*Not known here: /),
+    "asks about several things": async () => assert.equal(figures(await ask("How many people can climb the stairs, sleep without pain, do their shopping and get in and out of a car after a new hip?")).length, 4),
+    "asks something that people were not asked, such as golf": async () => assert.match(await ask("How many people can play golf after a new hip?"), /that is the closest answer there is, because nobody was asked about exactly that/),
+    "asks something that nobody counted, such as the risk of dying": async () => assert.deepEqual(figures(await ask("What is the risk of dying after a new hip?")), []),
+    "asks something else, such as the cost, or whether to have the operation": async () => {
+      for (const request of ["What does a new hip cost?", "Should my mother have a new hip?"]) assert.match(await ask(request), /^This is how it went for others overall\. No figure was found here for anything else in the request\./);
+    },
+    "is about another operation, such as a new wrist": async () => assert.match(await ask("How many people can write after a new wrist?"), /^Only first operations on a hip or a knee are counted here\./),
+    "is in another language": async () => {
+      for (const request of ["Combien de femmes peuvent s'agenouiller après une prothèse du genou ?", "Hoeveel vrouwen kunnen weer knielen na een nieuwe knie?"]) assert.match(await ask(request), /of 100 people [\s\S]*only English can be read here/);
+    },
+  };
+  assert.deepEqual(rows, Object.keys(holds));
+  for (const check of Object.values(holds)) await check();
+});
+
 test("every address of ours is one that we publish", () => {
   const ours = Object.values(sitesOf(originsOf("prod")));
   const found = page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g);
