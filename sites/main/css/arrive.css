@@ -75,7 +75,7 @@
 }
 /* Phones, and tablets held upright: one column. */
 @media (max-width: 40rem), (max-width: 62rem) and (max-aspect-ratio: 5/4) {
-  .arrive .first { grid-template: "kicker" auto "title" auto "brief" auto "maker" auto "stand" minmax(clamp(5.5rem, var(--band, 12svh), 14rem), 1fr) "ask" auto "yours" auto / minmax(0, 1fr); padding-bottom: 1.5rem; }
+  .arrive .first { grid-template: "kicker" auto "title" auto "brief" auto "maker" auto "stand" minmax(clamp(6rem, var(--band, 12svh), 14rem), 1fr) "ask" auto "yours" auto / minmax(0, 1fr); padding-bottom: 1.5rem; }
   .kicker { margin-bottom: .3rem; font-size: clamp(1.3125rem, 4vw, 1.75rem); }
   .arrive h1 { --wide: var(--three, 8.4); --poster: 14svh; line-height: .92; }
   .arrive .three { display: inline; }
@@ -87,8 +87,8 @@
   .arrive .brief, .maker { line-height: 1.3; }
   .maker { display: block; grid-area: maker; }
   .maker span { display: inline-block; }
-  .arrive .stand { --cut: .25; margin-block: .75rem 0; }
-  .arrive .ask { grid-area: ask; justify-self: stretch; width: auto; padding: 1.1rem 0 0; }
+  .arrive .stand { --cut: .25; margin-block: .5rem 0; }
+  .arrive .ask { grid-area: ask; justify-self: stretch; width: auto; padding: .9rem 0 0; }
   .arrive .ask label { font-size: var(--t-label); }
   .arrive .ask textarea { --pad: .4rem; min-height: 4rem; margin-top: .6rem; padding-inline: .75rem; font-size: 1.25rem; }
   .arrive .help { margin: .5rem 0 .7rem; }
