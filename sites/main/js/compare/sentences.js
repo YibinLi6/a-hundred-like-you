@@ -16,6 +16,8 @@ const learnt = new LanguageFiles(english, (code) => import(`./languages/${code}.
 export const learn = (code) => learnt.learn([code]);
 
 const NOW = "now";
+/** What nobody was asked about, and somebody still can tell the visitor something about. */
+const FOR_A_DOCTOR = ["weight", "smoking", "drinking"];
 
 /** The sentences on one question, for somebody who writes in a language: "es", or null while it is not known. */
 export function sentencesOn(question, code) {
@@ -102,7 +104,7 @@ export function sentencesOn(question, code) {
     notBy: (fact) => (question.traits.length ? own.notBy(topicOf(fact), theirTopics) : own.oneForAll(all)),
 
     /** That nobody was asked about something, such as weight, and what they were asked about. */
-    notAsked: (what) => own.notAsked(own.unasked[what], theirTopics || null),
+    notAsked: (what) => joined([own.notAsked(own.unasked[what], theirTopics || null), ...(FOR_A_DOCTOR.includes(what) ? [own.askThem] : [])]),
 
     /** For somebody who has lost hope: how many could, how many more with some trouble, and that it is no forecast. */
     hope: (group = "like_me") => joined([main.figureOf(question, group), more(), main.notAForecast]),

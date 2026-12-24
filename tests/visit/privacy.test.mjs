@@ -73,8 +73,8 @@ test("no count is ever in what the agents see", async () => {
   const { seen, numbers } = await seenByAgents("I want to kneel and walk again with my new knee.", ["knee-kneel", "knee-walk"], 5, 40);
   assert.ok(numbers.length >= 6);
   // Ids, references, the years of the data, and the ages and minutes that make a group are the only digits. "six months" is a word.
-  const others = seen.replaceAll(PERIOD, "").replace(/\[(?:count|everyone|people|partly):[a-z-]+(?::[\da-z-]+)?\]|\bg\d\b|\b[EH]\d\d\b|\bof 100\b/gi, "")
-    .replace(/\b(?:under 60|between 60 and 69|between 70 and 79|from 80 on|aged 80 or over|5 to 15 minutes|more than 30 minutes)\b/gi, "");
+  const others = seen.replaceAll(PERIOD, "").replace(/\[(?:count|everyone|people|partly):[a-z-]+(?::[\da-z-]+)*\]|\bg\d\b|\b[EH]\d\d\b|\bof 100\b/gi, "")
+    .replace(/\b(?:under 60|between 60 and 69|between 70 and 79|from 80 on|aged (?:60 to 69|70 to 79|80 or over)|5 to 15 minutes|more than 30 minutes)\b/gi, "");
   assert.doesNotMatch(others.replace(/"tried_on":"[^"]*"|"says":"[^"]*"/g, ""), /\d/);
   for (const number of numbers) if (number.length > 2) assert.ok(!seen.includes(number), number);
 });

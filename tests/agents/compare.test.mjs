@@ -92,6 +92,30 @@ for (const [name, options] of [["without an AI", { none: true }], ["with one", {
   });
 }
 
+test("a question about what nobody was asked, or about women over 80, is answered at once and brings no new goal", async () => {
+  for (const [ask, answer] of [
+    ["Would it be better if I lost weight?", /^Nobody here was asked about their weight, only about how it was before the operation, having a disability or not and being a woman or a man\. Your surgeon or your GP is the one to ask\.$/],
+    ["Would it be better if I lost the stick?", /Nobody here was asked about a stick/],
+    ["What about women over 80?", /^Of 100 women aged 80 or over, .+ Of everyone, it was \d+\.$/],
+    ["Is it hopeless?", /That is how it went for others, not what will happen to you\.$/],
+  ]) for (const options of [{}, { none: true }]) {
+    const { said, visit } = await withFigure(HERS, options), goals = visit.goals.map(({ question }) => question), before = model.askedAbout(ask).length;
+    const text = read(await said(ask));
+    assert.match(text, answer, JSON.stringify(options));
+    assert.doesNotMatch(text, /~~|\[/);
+    assert.deepEqual(visit.goals.map(({ question }) => question), goals, ask);
+    assert.equal(visit.scene, "answer");
+    assert.equal(model.askedAbout(ask).length, before, "no request to a model");
+  }
+});
+
+test("one that names another goal and a group turns the page to that goal and says what it can't be compared by", async () => {
+  const { said, visit } = await withFigure(), text = read(await said("What about sleep for men?"));
+  assert.match(text, /^I can't compare this by being a woman or a man, only by how it was before the operation and having a disability or not\. .*\d+ of 100/);
+  assert.doesNotMatch(text, /~~|\[/);
+  assert.equal(visit.question, "knee-night");
+});
+
 test("before a figure is on the page, such words bring no comparison", async () => {
   const { said, visit } = await openPage({ none: true });
   await said("Why is it so much lower for me?");

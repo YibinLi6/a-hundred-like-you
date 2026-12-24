@@ -184,7 +184,10 @@ export function toolNeeded(visit, { used, named, said }) {
   const words = questionIn(visit);
   if (!used.size && startsWithGoals(visit)) return { tool: "goal_finder", input: { request: "Find the goals." } };
   const other = used.size ? null : toCompare(visit, named);
-  if (other) return { tool: "website_compare", input: { by: Object.keys(OTHER_PEOPLE).find((by) => OTHER_PEOPLE[by] === other.by), question: other.question.id } };
+  if (other) { // for what nobody was asked about there is no way of its own, and the tool goes by the words anyway
+    const ways = Object.keys(OTHER_PEOPLE), by = ways.find((way) => OTHER_PEOPLE[way] === other.by) ?? ways.find((way) => OTHER_PEOPLE[way] === "why");
+    return { tool: "website_compare", input: { by, question: other.question.id } };
+  }
   const card = used.size ? null : cardMeant(visit, named);
   if (card) return { tool: "website_look", input: { card: card.ref } };
   const wanted = toolsWanted(visit).find((tool) => !used.has(tool));

@@ -54,6 +54,7 @@ export default {
   age: "their age",
   // what is one of unasked, or topics is null when a question tells nobody apart
   notAsked: (what, topics) => (topics ? `Nobody here was asked about ${what}, only about ${topics}.` : `Nobody here was asked about ${what}.`),
+  askThem: "Your surgeon or your GP is the one to ask.",
   unasked: { weight: "their weight", smoking: "smoking", drinking: "drinking", onTheirOwn: "living alone", job: "their work or their money", skin: "the colour of their skin or their faith" },
 
   // The last word, for somebody who asked for a cause, or what would be if.
