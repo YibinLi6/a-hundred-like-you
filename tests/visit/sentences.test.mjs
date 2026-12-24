@@ -130,12 +130,15 @@ for (const code of LANGUAGES) {
 
   test(`${code}: every month can stand in the sentence about when somebody may kneel again`, () => {
     const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(code, { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, i, 15)));
-    for (const [i, planned] of months.entries()) {
-      const then = months[(i + 3) % 12], text = say.byThen(planned, then);
-      assert.ok(text.includes(then) && !/undefined/.test(text), text);
+    const said = months.map((planned, i) => say.byThen(planned, months[(i + 3) % 12]));
+    for (const text of said) {
+      assert.doesNotMatch(text, /undefined/);
       assert.deepEqual(wrongIn(text), [], text);
       assert.equal(captionOf(text), text);
     }
+    // In Polish a month looks different in a sentence, so its name alone can't be looked for.
+    assert.equal(new Set(said.map((text) => text.replace(/\s+/g, " "))).size, 12);
+    if (code !== "pl") assert.ok(said.every((text, i) => text.includes(months[i]) && text.includes(months[(i + 3) % 12])), said[0]);
     for (const joint of ["knee", "hip"]) assert.match(say.askAgain[joint], /[?？]$/);
   });
 

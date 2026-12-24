@@ -1,0 +1,92 @@
+{
+  "about": "Websites of other teams that a visitor of ours can ask. js/neighbour-list.js and js/errands.js say what the fields are for.",
+  "neighbours": [
+    {
+      "name": "Sow Clock",
+      "url": "https://wbavon.github.io/sow-clock/sow_clock",
+      "page": "https://wbavon.github.io/sow-clock/",
+      "for": "what can be sown or planted in which month, and when it is ready",
+      "goals": ["knee-kneel"],
+      "question": "What can be sown or planted in June in England?",
+      "tried": "2026-12-23",
+      "itsWords": {
+        "en": "garden/gardens/gardening/gardener/gardeners/allotment/greenhouse/balcony/windowsill | raised/vegetable/flower/seed/garden bed/beds | bed/beds/frame/frames/stick/sticks/night/nights/access/support/supports/feet | work/works/working/walk/walking the/on/in the/soil/ground/bed/beds",
+        "es": "jardín/jardines/huerto/huerta/invernadero/balcón/maceta/macetas/noche/noches", "fr": "jardin/jardins/potager/serre/balcon/nuit/nuits", "de": "garten/gärten/schrebergarten/gewächshaus/balkon/beet/beete/beeten/hochbeet/frühbeet/nacht/nächte/nächten/nachts",
+        "it": "giardino/giardini/orto/serra/balcone/notte/notti", "pt": "jardim/jardins/horta/quintal/estufa/varanda/noite/noites", "pl": "ogród/ogrodu/ogrodzie/ogródku/działce/działkę/szklarni/balkonie/noc/nocy/nocą/noce",
+        "ro": "grădină/grădina/grădinii/seră/balcon/noapte/noaptea/nopți/nopțile", "tr": "bahçe*/sera/serada/balkon*/gece/geceleri", "zh": "花园/花園/菜园/菜園/院子/阳台/陽台/温室/溫室/夜间/夜間/晚上"
+      },
+      "errands": [
+        {
+          "name": "when a plant can be sown, planted and picked",
+          "isAboutTime": true,
+          "in": {
+            "en": { "word": "basil/broccoli/bean/beans/cabbage/cabbages/carrot/carrots/cucumber/cucumbers/aubergine/aubergines/eggplant/eggplants/kale/lettuce/lettuces/marigold/marigolds/pea/peas/pepper/peppers/pumpkin/pumpkins/radish/radishes/spinach/sunflower/sunflowers/sweetcorn/tomato/tomatoes/courgette/courgettes/zucchini | sweet corn/pepper/peppers | runner/french/broad/green/bush bean/beans", "asks": "when … sow/sowing/sown/plant/planting/planted/harvest/harvested/pick/picked | how/too late/early/soon … sow/sowing/plant/planting/harvest/pick | can/could/should … sow/plant … @word | @word … ready/ripe", "request": "When do people sow or plant {word} in England, and when do they harvest?" },
+            "es": { "word": "albahaca/brócoli/judía/judías/alubias/frijoles/habichuelas/col/coles/repollo/repollos/zanahoria/zanahorias/pepino/pepinos/berenjena/berenjenas/kale/lechuga/lechugas/caléndula/caléndulas/guisante/guisantes/chícharos/pimiento/pimientos/calabaza/calabazas/rábano/rábanos/espinaca/espinacas/girasol/girasoles/maíz/tomate/tomates/calabacín/calabacines", "asks": "cuándo … sembrar/siembro/sembrarse/plantar/planto/plantarse/cosechar | cuándo se siembra/siembran/planta/plantan/cosecha/cosechan | puedo/puede … sembrar/plantar … @word", "request": "¿Cuándo se siembra o se planta en Inglaterra, y cuándo se cosecha? Planta: {word}." },
+            "fr": { "word": "basilic/brocoli/brocolis/haricot/haricots/chou/choux/carotte/carottes/concombre/concombres/aubergine/aubergines/kale/laitue/laitues/salade/salades/pois/poivron/poivrons/potiron/potirons/citrouille/citrouilles/radis/épinard/épinards/tournesol/tournesols/maïs/tomate/tomates/courgette/courgettes | petits pois", "asks": "quand … semer/planter/récolter/repiquer | quand je/on sème/plante/récolte | puis je/peut on … semer/planter … @word", "request": "En Angleterre, quand semer ou planter, et quand récolter ? Plante : {word}." },
+            "de": { "word": "basilikum/brokkoli/bohne/bohnen/buschbohnen/stangenbohnen/kohl/weißkohl/karotte/karotten/möhre/möhren/gurke/gurken/aubergine/auberginen/grünkohl/salat/kopfsalat/ringelblume/ringelblumen/tagetes/erbse/erbsen/paprika/kürbis/kürbisse/radieschen/spinat/sonnenblume/sonnenblumen/mais/zuckermais/tomate/tomaten/zucchini", "asks": "wann … … säen/aussäen/pflanzen/einpflanzen/ernten/gesät/gepflanzt/geerntet | wann sät/pflanzt/erntet man | kann/darf ich/man … @word … säen/aussäen/pflanzen", "request": "Wann sät oder pflanzt man {word} in England, und wann erntet man?" },
+            "it": { "word": "basilico/broccolo/broccoli/fagiolo/fagioli/fagiolini/cavolo/cavoli/carota/carote/cetriolo/cetrioli/melanzana/melanzane/kale/lattuga/lattughe/insalata/calendula/calendule/pisello/piselli/peperone/peperoni/zucca/zucche/ravanello/ravanelli/spinaci/girasole/girasoli/mais/pomodoro/pomodori/zucchina/zucchine", "asks": "quando … seminare/semino/piantare/raccogliere | quando si semina/seminano/pianta/piantano/raccolgono | posso/può … seminare/piantare … @word", "request": "Quando si semina o si pianta in Inghilterra, e quando si raccoglie? Pianta: {word}." },
+            "pt": { "word": "manjericão/brócolos/brócolis/feijão/feijões/couve/couves/repolho/repolhos/cenoura/cenouras/pepino/pepinos/beringela/beringelas/berinjela/berinjelas/kale/alface/alfaces/calêndula/calêndulas/ervilha/ervilhas/pimento/pimentos/pimentão/pimentões/abóbora/abóboras/rabanete/rabanetes/espinafre/espinafres/girassol/girassóis/milho/tomate/tomates/tomateiro/tomateiros/curgete/curgetes/courgette/courgettes/abobrinha/abobrinhas", "asks": "quando … semear/semeio/plantar/planto/colher | quando se semeia/semeiam/planta/plantam/colhe/colhem | posso/pode … semear/plantar … @word", "request": "Quando se semeia ou planta em Inglaterra, e quando se colhe? Planta: {word}." },
+            "pl": { "word": "bazylia/bazylię/bazylii/brokuł/brokuły/brokułów/fasola/fasolę/fasoli/fasolkę/kapusta/kapustę/kapusty/marchew/marchewka/marchewkę/marchewki/marchwi/ogórek/ogórki/ogórków/bakłażan/bakłażany/bakłażanów/jarmuż/sałata/sałatę/sałaty/nagietki/aksamitki/groch/groszek/groszku/papryka/paprykę/papryki/dynia/dynię/dynie/rzodkiewka/rzodkiewkę/rzodkiewki/szpinak/szpinaku/słonecznik/słoneczniki/kukurydza/kukurydzę/kukurydzy/pomidor/pomidory/pomidorów/cukinia/cukinię/cukinie", "asks": "kiedy … siać/posiać/zasiać/wysiać/sadzić/posadzić/zasadzić/zbierać | kiedy się sieje/sadzi/zbiera | kiedy sieje/sadzi/zbiera się | można/mogę … siać/posiać/sadzić/posadzić … @word", "request": "Kiedy w Anglii się sieje lub sadzi i kiedy zbiera? Roślina: {word}." },
+            "ro": { "word": "busuioc/busuiocul/broccoli/fasole/fasolea/varză/varza/morcov/morcovi/morcovii/castravete/castraveți/castraveții/vinete/vinetele/kale/salată/salata/gălbenele/mazăre/mazărea/ardei/ardeii/dovleac/dovleci/dovlecii/ridiche/ridichi/ridichile/spanac/spanacul/porumb/porumbul/roșie/roșii/roșiile/dovlecel/dovlecei/dovleceii | floarea soarelui", "asks": "când … semăna/semăn/planta/plantez/răsădi/recolta/culege | când se seamănă/plantează/recoltează/culeg | pot/poate … semăna/planta … @word", "request": "Când se seamănă sau se plantează în Anglia și când se recoltează? Planta: {word}." },
+            "tr": { "word": "fesleğen*/brokoli*/fasulye*/lahana*/havuç*/havuc*/salatalık*/salatalığ*/patlıcan*/marul*/bezelye*/biber*/kabak*/balkabağı*/turp*/ıspanak*/ıspanağ*/ayçiçeği*/ayçiçek*/mısır*/domates*", "asks": "ne zaman … ekebilir*/ekmeli*/ekilir/ekilebilir*/ekilmeli*/ekeyim/dikebilir*/dikmeli*/dikilir/dikilebilir*/dikilmeli*/dikeyim/hasat* | @word … ekebilir*/ekilir/dikebilir*/dikilir", "request": "İngiltere'de ne zaman ekilir ya da dikilir, ne zaman hasat edilir? Bitki: {word}." },
+            "zh": { "word": "罗勒/羅勒/西兰花/西蘭花/豆角/四季豆/卷心菜/包菜/高丽菜/高麗菜/胡萝卜/胡蘿蔔/红萝卜/紅蘿蔔/黄瓜/黃瓜/茄子/羽衣甘蓝/羽衣甘藍/生菜/莴苣/萵苣/万寿菊/萬壽菊/金盏花/豌豆/甜椒/辣椒/南瓜/小萝卜/樱桃萝卜/萝卜/蘿蔔/菠菜/向日葵/玉米/番茄/西红柿/西紅柿/西葫芦/西葫蘆", "asks": "什么时候/什麼時候/几月/幾月/何时/何時 … 种/種/播/栽/收获/收穫/采收/採收 | 能/可以 种/種/播种/播種 … @word", "request": "在英格兰什么时候播种或种植{word}，什么时候收获？" }
+          }
+        },
+        {
+          "name": "what can be sown or planted in a month",
+          "afterKneeling": true,
+          "in": {
+            "en": { "asks": "what/whats/which/anything/something … sow/sowing/sown/plant/planting/planted | what can/could/should/shall/do i/we … grow | anything i/we can/could … grow", "request": "What can be sown or planted in {month} in England?" },
+            "es": { "asks": "qué/algo/cuáles … sembrar/siembro/sembrarse/plantar/planto/plantarse/cultivar | qué se siembra/planta", "request": "¿Qué se puede sembrar o plantar en {month} en Inglaterra?" },
+            "fr": { "asks": "que/qu/quoi/quels/quelles/quel/quelle/chose … semer/planter/cultiver/repiquer | que je/on sème/plante", "request": "Que peut-on semer ou planter en {month} en Angleterre ?" },
+            "de": { "asks": "was/welche/welches/welchen/etwas … … säen/aussäen/pflanzen/anpflanzen/einpflanzen/anbauen/gesät/gepflanzt | was sät/pflanzt man", "request": "Was kann man im {month} in England säen oder pflanzen?" },
+            "it": { "asks": "che/cosa/quali/quale/qualcosa … seminare/semino/piantare/coltivare | che/cosa si semina/pianta", "request": "Che cosa si può seminare o piantare in Inghilterra nel mese di {month}?" },
+            "pt": { "asks": "que/quais/qual/algo … semear/semeio/plantar/planto/cultivar | que se semeia/planta", "request": "O que se pode semear ou plantar em {month} em Inglaterra?" },
+            "pl": { "asks": "co/jakie/jaki/coś/które … siać/posiać/zasiać/wysiać/wysiewać/sadzić/posadzić/zasadzić/uprawiać | co się sieje/sadzi | co sieje/sadzi się", "request": "Co można siać lub sadzić w Anglii? Miesiąc: {month}." },
+            "ro": { "asks": "ce/care/ceva … semăna/semăn/planta/plantez/răsădi/cultiva | ce se seamănă/plantează", "request": "Ce se poate semăna sau planta în Anglia în {month}?" },
+            "tr": { "quiet": "ne zaman", "asks": "ne/neler/hangi … ekebilir*/ekmeli*/ekilir/ekilebilir*/ekilmeli*/ekeyim/ekiliyor/dikebilir*/dikmeli*/dikilir/dikilebilir*/dikilmeli*/dikeyim/yetiştirebilir*", "request": "{month} ayında İngiltere'de ne ekilebilir ya da dikilebilir?" },
+            "zh": { "asks": "种/種/播种/播種/种植/種植/栽 什么/什麼/哪些/啥 | 种/種/播种/播種/种植/種植/栽 些/点/點 什么/什麼/啥 | 什么/什麼/哪些/啥 … 能/可以/适合/適合 播种/播種/种植/種植/种/種/栽", "request": "{month}在英格兰可以播种或种植什么？" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Endpoint Primer",
+      "url": "https://endpoint-primer.pages.dev/endpoint_primer",
+      "page": "https://endpoint-primer.pages.dev/",
+      "for": "what a word from medical research means, such as “confidence interval”",
+      "goals": [],
+      "question": "What does \"confidence interval\" mean in medical research?",
+      "tried": "2026-12-23",
+      "itsWords": {
+        "en": "medicine/medicines/drug/drugs/pill/pills/tablet/tablets/dose/doses/treatment/treatments/injection/injections/infection/infections/pain/bleeding/death/deaths/die/dies/died/dying/survival/symptom/symptoms/side/effect/effects/work/works/worked/expect/expected/support/supports/better/plan/plans/follow/early/enough | heart attack/attacks/failure | blood pressure",
+        "es": "medicamento/medicamentos/medicina/medicinas/fármaco/fármacos/pastilla/pastillas/píldora/tratamiento/tratamientos/infección/infecciones/dolor/muerte/muertes/síntomas", "fr": "médicament/médicaments/comprimé/comprimés/pilule/pilules/traitement/traitements/infection/infections/douleur/décès/mort/symptômes",
+        "de": "medikament/medikamente/arzneimittel/tablette/tabletten/pille/pillen/behandlung/behandlungen/infektion/infektionen/schmerz/schmerzen/tod/todesfälle/symptome", "it": "farmaco/farmaci/medicina/medicinale/medicinali/pillola/pillole/compressa/compresse/trattamento/trattamenti/infezione/infezioni/dolore/morte/sintomi",
+        "pt": "medicamento/medicamentos/fármaco/fármacos/comprimido/comprimidos/tratamento/tratamentos/infeção/infeções/infecção/dor/morte/mortes/sintomas", "pl": "lek/leki/leku/leków/lekiem/tabletka/tabletki/tabletkę/leczenie/leczenia/zakażenie/zakażenia/zakażeń/ból/bólu/śmierć/śmierci/objawy/objawów",
+        "ro": "medicament/medicamente/medicamentul/pastilă/pastile/tratament/tratamentul/tratamente/infecție/infecții/durere/durerea/deces/decese/moarte/simptome", "tr": "ilaç*/ilac*/hap/haplar/tedavi*/enfeksiyon*/ağrı*/ölüm*/belirti*", "zh": "药物/藥物/药片/藥片/药/藥/治疗/治療/感染/疼痛/死亡/症状/症狀"
+      },
+      "errands": [
+        {
+          "name": "what a word from research means",
+          "in": {
+            "en": {
+              "english": "confidence interval/intervals | p value/values | statistically significant | statistical significance/power | hazard/risk ratio | relative/absolute risk | number needed to treat/harm | non inferiority | likely range | placebo | randomised/randomized | randomised/randomized trial/trials/study/studies | randomised/randomized controlled/clinical trial/trials | double blind/blinded | intention to treat | primary/secondary/surrogate endpoint/endpoints/outcome/outcomes | subgroup analysis | sample size | interim analysis | median",
+              "word": "@english | range/significant/endpoint/endpoints/subgroup/subgroups/blinded/blinding",
+              "asks": "what do/does/did/would … @word … mean/means | what is/are/was/were … @english | whats … @english | explain/define … @english | meaning of … @word | @word … mean/means",
+              "request": "What does \"{word}\" mean in medical research?"
+            },
+            "es": { "word": "@english | intervalo/intervalos de confianza | valor p | estadísticamente significativo/significativa | significación estadística | aleatorizado/aleatorizada/aleatorizados/aleatorizadas | doble ciego | riesgo relativo/absoluto | mediana", "asks": "qué … significa/significan/es/son/decir … @word | qué … @word | explíqueme/explicar/explica … @word", "request": "¿Qué significa \"{word}\" en los estudios médicos?" },
+            "fr": { "word": "@english | intervalle/intervalles de confiance | valeur p | statistiquement significatif/significative | randomisé/randomisée/randomisés/randomisées | double aveugle | risque relatif/absolu | médiane", "asks": "que/qu/quoi … signifie/signifient/veut/dire/est/sont … @word | qu … @word | c est quoi … @word | signifie/dire … @word | expliquer/expliquez … @word", "request": "Que veut dire « {word} » dans les études médicales ?" },
+            "de": { "word": "@english | konfidenzintervall/konfidenzintervalle/vertrauensbereich | p wert | statistisch signifikant | statistisch signifikante/signifikanter/signifikantes | signifikant | randomisiert/randomisierte/randomisierten | doppelblind | relatives/absolutes risiko | median", "asks": "was … bedeutet/heißt/ist/sind/bedeuten … @word | was … @word … bedeutet/heißt/bedeuten | erklären/erkläre … @word", "request": "Was bedeutet \"{word}\" in medizinischen Studien?" },
+            "it": { "word": "@english | intervallo/intervalli di confidenza | valore p | statisticamente significativo/significativa | randomizzato/randomizzata/randomizzati/randomizzate | doppio cieco | rischio relativo/assoluto | mediana", "asks": "che/cosa … significa/significano/dire/è/sono … @word | cosa … @word | spiegare/spieghi/spiega … @word", "request": "Che cosa significa \"{word}\" negli studi medici?" },
+            "pt": { "word": "@english | intervalo/intervalos de confiança | valor p | estatisticamente significativo/significativa | aleatorizado/aleatorizada/randomizado/randomizada | dupla ocultação | duplo cego | risco relativo/absoluto | mediana", "asks": "que … significa/significam/dizer/é/são … @word | que … @word | explicar/explique/explica … @word", "request": "O que significa \"{word}\" nos estudos médicos?" },
+            "pl": { "word": "@english | przedział/przedziału ufności | wartość p | istotne/istotny/istotna statystycznie | istotność statystyczna | randomizowane/randomizowany/randomizowana/randomizacja/randomizacją/randomizacji | ryzyko względne/bezwzględne | mediana", "asks": "co … znaczy/oznacza/to … @word | co … @word … znaczy/oznacza | wyjaśnić/wyjaśnij … @word", "request": "Co znaczy „{word}” w badaniach medycznych?" },
+            "ro": { "word": "@english | interval/intervalul de încredere | valoarea p | semnificativ/semnificativă statistic | randomizat/randomizată/randomizate | dublu orb | risc relativ/absolut | mediana/mediană", "asks": "ce … înseamnă/e/este/sunt … @word | ce … @word … înseamnă | explica/explicați … @word", "request": "Ce înseamnă „{word}” în studiile medicale?" },
+            "tr": { "word": "@english | güven aralığı* | p değeri* | istatistiksel anlamlılık | istatistiksel olarak anlamlı | randomize | çift kör | göreceli/mutlak risk | medyan", "asks": "@word … ne demek/anlama/ifade | @word ne | @word … nedir | @word … açıkla*", "request": "Tıbbi araştırmalarda \"{word}\" ne demektir?" },
+            "zh": { "word": "@english | 置信区间/置信區間/可信区间/可信區間/p值/统计学意义/統計學意義/统计显著/統計顯著/随机对照试验/隨機對照試驗/随机试验/隨機試驗/安慰剂/安慰劑/双盲/雙盲/相对风险/相對風險/绝对风险/絕對風險/中位数/中位數", "asks": "@word … 什么意思/什麼意思/是什么/是什麼/指什么/指什麼 | 什么是/什麼是/什么叫/什麼叫/解释/解釋 … @word", "request": "医学研究中的“{word}”是什么意思？" }
+          }
+        }
+      ]
+    }
+  ]
+}

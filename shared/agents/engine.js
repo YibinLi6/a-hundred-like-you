@@ -4,6 +4,7 @@
 // - Every model call, ours or a partner's, passes through page.call.
 // - A partner network may think and read its own site. It may do nothing else from here.
 // - What a partner answers never reaches our agents as it is, only what the page made of it.
+// - Nobody waits long for somebody else's website, and a partner nobody waits for any more is stopped.
 
 import { Engine } from "../runtime/engine.js";
 import { setActionWindowPrompt } from "../runtime/action-transport.js";
@@ -15,21 +16,45 @@ function readableFailure(text, cause) {
   return error;
 }
 
+// What a promise comes to, or an error when that takes longer than so many milliseconds.
+function within(most, promise) {
+  if (!most) return promise;
+  let timer;
+  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("The site took too long.")), most); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
 // Code to run here, services to call, other people's networks: a desk needs none of that.
 function onlyReads(network) {
   const extra = (network.config.tools || []).find((spec) => spec.class || (spec.toolbox && (!String(spec.toolbox).startsWith("website_") || spec.args?.url)));
   if (extra) throw new Error(`The network ${network.name} wants to use ${extra.name}, which is more than reading its own site.`);
 }
 
+// From here a site's agents can use only the reads it shares. One that has none of its tools here could
+// only guess, and whoever asks it would believe that. So the others don't get to ask it.
+function leaveOutTheHelpless(network, shared) {
+  const isAction = (ref) => String(network.getAgentSpec(ref)?.toolbox ?? ref).startsWith("website_");
+  const works = (ref, asked = []) => {
+    if (isAction(ref)) return shared.has(String(network.getAgentSpec(ref)?.toolbox ?? ref).slice("website_".length));
+    const spec = asked.includes(ref) ? null : network.getAgentSpec(ref);
+    return Boolean(spec) && (!spec.tools?.length || spec.tools.some((one) => works(one, [...asked, ref])));
+  };
+  for (const spec of network.config.tools ?? []) if (spec.tools) spec.tools = spec.tools.filter((ref) => isAction(ref) || works(ref));
+}
+
 export class SiteEngine extends Engine {
   /**
-   * page.call(llm, call, { isTop })            runs one model call
+   * page.call(llm, call, { isTop, stopped })   runs one model call. stopped is a signal: nobody waits for
+   *                                            this partner any more
    * page.askPartner(info)                      "allow", "always" or "decline"
    * page.partnerReply({ base, network, request, text, error })   returns the text our agent reads
-   * page.slots                                 { agent: [name] } its partners that only the page can name
+   * page.slots                                 { agent: [name] } its partners that only the page can name.
+   *                                            More may come before any message
    * page.linkFor(name, ask)                    the address of such a partner, or null
    * page.confirm(items)                        true when the visitor confirms an action
    * page.timeLimit                             milliseconds for one message
+   * page.patienceWith(url)                     { toLoad, toAnswer } in milliseconds, for a site that may not
+   *                                            take all of that, or null
    */
   constructor(options, page) {
     super(options);
@@ -46,16 +71,23 @@ export class SiteEngine extends Engine {
     else onlyReads(compiled.network);
     const { llm } = compiled;
     const watched = Object.create(llm);
-    watched.chat = (call) => this.page.call(llm, call, { isTop });
+    watched.chat = (call) => this.page.call(llm, call, { isTop, stopped: watched.stopped });
     return { ...compiled, llm: watched };
+  }
+
+  async runTurn(...message) {
+    if (this.top?.network) this.#addSlots(this.top.network);
+    return super.runTurn(...message);
   }
 
   // The visitor picks a hospital, so only the page knows which desk that is. The published network
   // leaves such a partner out: for other sites and their checkers it is a name that leads nowhere.
   #addSlots(network) {
     for (const [agent, slots] of Object.entries(this.page.slots)) {
-      for (const slot of slots) network.linkSlots.add(slot);
-      network.getAgentSpec(agent).tools.push(...slots);
+      for (const slot of slots.filter((one) => !network.linkSlots.has(one))) {
+        network.linkSlots.add(slot);
+        network.getAgentSpec(agent).tools.push(slot);
+      }
     }
   }
 
@@ -82,9 +114,10 @@ export class SiteEngine extends Engine {
   async resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase = this.top.base) {
     const { origin } = new URL(ref, `${sourceBase}/`);
     const answer = (details) => this.page.partnerReply({ url: ref, origin, ...details });
+    const patience = this.page.patienceWith(ref);
     let session;
     try {
-      session = await super.resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase);
+      session = await within(patience?.toLoad, super.resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase));
     } catch (error) {
       if (error?.code?.startsWith?.("COMPOSITION_")) throw error;
       throw readableFailure(await answer({ request: "", text: "", error }), error);
@@ -92,13 +125,16 @@ export class SiteEngine extends Engine {
     for (const [key, action] of this.actions.entries) {
       if (action.base === session.base && action.effect !== "read") this.actions.entries.delete(key);
     }
+    leaveOutTheHelpless(session.network, new Set([...this.actions.entries.values()].filter(({ base }) => base === session.base).map(({ name }) => name)));
     return {
       invoke: async (request, options) => {
-        const asked = request.user_message.text;
+        const asked = request.user_message.text, stop = new AbortController();
+        session.llm.stopped = stop.signal;
         let text;
         try {
-          text = (await session.invoke(request, options)).result.text;
+          text = (await within(patience?.toAnswer, session.invoke(request, options))).result.text;
         } catch (error) {
+          stop.abort(error); // it may still be thinking
           throw readableFailure(await answer({ request: asked, text: "", error }), error);
         }
         return { result: await answer({ base: session.base, network: session.network.name, request: asked, text }), slyData: {} };

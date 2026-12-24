@@ -12,6 +12,10 @@ const ALL = "A Hundred Like You";
 const GIVE = "Give the report in the language of the question. You do not see how it went, so do not say that it went well or badly.";
 const SAY = "Say this in the language of the question, and copy what stands in square brackets as it is:";
 const MOST_LINKS = 3;
+/** "Others know more:" stands in front of buttons. Another site gets links there, and our main page has ways of its own. */
+const LEADS_ON = / [^.:]*:$/;
+/** The same with what stands in front of a list of ours. */
+const LIST_BELOW = /\bThese are (?=the problems\b)/;
 /** What stands for the list of six problems where there is room for two figures. */
 const MOST_REPORTED = ["wound", "readmitted"];
 
@@ -22,15 +26,22 @@ const MOST_REPORTED = ["wound", "readmitted"];
  */
 export async function tell(desk, about, { whom, sites }) {
   const answer = await answerTo(desk, about);
-  const { say, figure, rest, ask, shown, place } = answer;
+  const { figure, rest, ask, shown, place } = answer;
   if (ask && whom === "others") return { answer, reply: { found: false, report: `${WHY} Here they can be asked: ${linkTo(`${sites.main}/#${ask.question.id}`, ALL)}.`, link: `${desk.url}#${shown[0]}`, next: GIVE } };
   const figures = shown.length ? (whom === "others" ? forOthers(desk, shown) : forUs(desk, shown)) : [];
   const problems = whom === "main" && place?.endsWith("-worries") ? forUs(desk, MOST_REPORTED.map((name) => place.replace("worries", name))) : [];
+  const say = sayFor(whom, answer.say, figures);
   const sentences = [say, ask && WHY, ...figures, ...problems, rest, whom === "others" && !figures.length && linksOf(desk, answer, sites)];
   const text = sentences.filter(Boolean).join(" ");
   // A report is the last word. Where this is more than one figure, the guide of our own page has it.
   if (whom === "page" && (!figure || say || rest)) return { answer, reply: { found: false, next: `${SAY} ${text}` } };
   return { answer, reply: { found: shown.length > 0, report: text, ...(whom !== "page" && { link: `${desk.url}${shown.length ? `#${shown[0]}` : ""}` }), next: GIVE } };
+}
+
+/** What the answer says, as whoever asks can show it. */
+function sayFor(whom, say, figures) {
+  if (whom === "others") return say?.replace(LIST_BELOW, "This desk shows ");
+  return whom === "main" && !figures.length ? say?.replace(LEADS_ON, "") : say;
 }
 
 const linkTo = (url, label) => `[${label}](${url})`;
@@ -62,7 +73,7 @@ function forOthers(desk, ids) {
 }
 
 /** Where another site's visitor can go on: "[The recovery desk](https://…)." */
-function linksOf(desk, { place, ways }, sites) {
+function linksOf(desk, { say, place, ways }, sites) {
   const links = ways.flatMap(({ label, url, place: there, people, desk: who }) => {
     if (who) return linkTo(sites[who], OTHER_DESKS[who].name);
     if (people !== undefined) return linkTo(`${sites.main}/${people}`, ALL);
@@ -71,5 +82,5 @@ function linksOf(desk, { place, ways }, sites) {
   });
   const own = place ? [linkTo(`${desk.url}#${place}`, pageOf(desk))] : [];
   const all = [...new Set([...own, ...links])].slice(0, MOST_LINKS);
-  return all.length ? `See ${all.join(", ")}.` : `What people operated on here were asked is on the desk's page: ${linkTo(desk.url, pageOf(desk))}.`;
+  return all.length ? `${LEADS_ON.test(say) ? "" : "See "}${all.join(", ")}.` : `What people operated on here were asked is on the desk's page: ${linkTo(desk.url, pageOf(desk))}.`;
 }

@@ -20,7 +20,7 @@ export default {
   swelling: "swelling/swollen/swell/puffy/bruise/bruises/bruised/bruising/ice/icing/purple | frozen peas | black and blue",
   constipation: "constipat*/bowel/bowels/laxative/laxatives/prunes/poo/stool/stools",
   "pass water": "wee/weeing/pee/peeing/urine/urinate/bladder/catheter/waterworks | pass/passing water",
-  precautions: "bend/bending … hip/down/over/past/far | cross/crossing … legs/ankles | low chair/chairs/seat/sofa | 90/ninety degrees | pop/pops/popping/popped out | come/comes/coming out | dislocat* | dos/dont/donts | not allowed | restrictions/precautions",
+  precautions: "bend/bending … hip/down/over/past/far | cross/crossing … legs/ankles | low chair/chairs/seat/sofa | 90/ninety degrees | pop/pops/popping/popped out | come/comes/coming out | dislocat* | dos and dont | donts | not allowed | restrictions/precautions",
   stick: "stick/sticks/crutch/crutches/frame/zimmer/walker | how far … walk | walk … how far",
   housework: "hoover/hoovering/vacuum/vacuuming/iron/ironing/cleaning/cooking/cook/laundry/chores/housework/shopping/carry/carrying/lift/lifting/bags",
   driving: "drive/driving/drove/driver/wheel/clutch/brake/dvla | insurance | back in the car | my car",

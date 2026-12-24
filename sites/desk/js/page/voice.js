@@ -107,8 +107,8 @@ export async function openVoice() {
   // first question stands there on its button: on a slow phone they would wait for it otherwise.
   const load = () => document.head.append(document.getElementById("reads").content);
   for (const turned of ["pointerover", "pointerdown", "focusin"]) guide.element.addEventListener(turned, load, { once: true });
-  new IntersectionObserver(([{ isIntersecting }], watch) => {
-    if (!isIntersecting) return;
+  new IntersectionObserver(([{ isIntersecting, target }], watch) => {
+    if (!isIntersecting || !target.checkVisibility()) return; // speak.js may just have taken it away
     watch.disconnect();
     load();
   }).observe(guide.element.querySelector(".to-begin"));

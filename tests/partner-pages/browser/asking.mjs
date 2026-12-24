@@ -7,7 +7,7 @@ import { ask, FROM_RECORDS, goWithoutAi, isBuilt, isRegions, PHONE, sites, visit
 test("without an AI the guide finds what the words are about", when, async () => {
   for (const [name, words, title, says] of [
     ["the evidence desk", "Does anything help me to kneel after a new knee?", /kneel/i, "No AI is on"],
-    ["the recovery desk", "When may I drive again?", /^Driving again/, "No AI is set up"],
+    ["the recovery desk", "When may I drive again?", /^Driving again/, "No AI is on"],
     ["a large hospital's desk", "How many could kneel after a new knee?", /^Kneel down/, /\d+ of 100 people operated on here could kneel down/],
   ].filter(([name]) => isBuilt(name))) {
     await visit(name, WIDE, async (page) => {

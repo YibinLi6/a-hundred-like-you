@@ -7,6 +7,8 @@
 //   …         up to five words in between, or six Chinese characters
 //   @cant     the phrases of the line that is called cant
 //   ~         where a quiet phrase stood, which is taken out before a text is read: "is the knee"
+//
+// A line can be a list, too, when it matters which of its phrases stands somewhere: ["january/jan", …].
 
 import { fold } from "./quotes.js";
 
@@ -23,8 +25,9 @@ const GAP_OF_SIGNS = "([^ /.~]{0,6}?)";
 export const readAs = (text) => fold(text.replace(ELISION, " "));
 export const plain = (text) => readAs(text).text;
 
-/** The source of a pattern for phrases. words are the other lines, for @ to point to. */
-export function patternOf(phrases, words = {}) {
+/** The source of a pattern for the phrases of a line. words are the other lines, for @ to point to. */
+export function patternOf(line, words = {}) {
+  const phrases = [line].flat().join(" | ");
   const space = HAN.test(phrases) ? "" : " ";
   const word = (one) => (one === "~" ? one : one.startsWith("@") ? patternOf(words[one.slice(1)], words) : one.split("*").map(plain).join("[a-z0-9]*"));
   return phrases.trim().split(/\s*[|\n]\s*/).map((phrase) => phrase.split(/\s+/).reduce((made, token) => {

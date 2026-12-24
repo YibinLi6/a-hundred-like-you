@@ -68,10 +68,10 @@ test("where nothing comes close, it says what it knows, and other sites get the 
   assert.equal(own.report, undefined);
   assert.ok(own.next.includes(start), own.next);
   const { report, link } = await ask(desk, "parking", "hip", OTHERS);
-  assert.ok(report.startsWith(start) && report.endsWith("See [The recovery desk](http://recovery.test), [The evidence desk](http://evidence.test), [A Hundred Like You](http://main.test/#hospital=rvr)."), report);
+  assert.equal(report, `${start} Others know more: [The recovery desk](http://recovery.test), [The evidence desk](http://evidence.test), [A Hundred Like You](http://main.test/#hospital=rvr).`);
   assert.equal(link, "http://localhost/rvr/");
   const risks = await ask(desk, "What can go wrong?", "knee", OTHERS);
-  assert.match(risks.report, /^These are the problems that people operated on here reported after a new knee, .+\]\(http:\/\/localhost\/rvr\/#knee-worries\)\.$/);
+  assert.match(risks.report, /^This desk shows the problems that people operated on here reported after a new knee, .+\]\(http:\/\/localhost\/rvr\/#knee-worries\)\.$/, "there is no list below it");
   const women = await ask(desk, "How many women with a disability could kneel?", "knee", OTHERS);
   assert.match(women.report, /All of them together can\. Here they can be asked: \[A Hundred Like You\]\(http:\/\/main\.test\/#knee-kneel\)/);
   assert.deepEqual([own, risks, women].flatMap(({ report: text = "", next }) => findStatistics(`${text} ${next}`)), []);

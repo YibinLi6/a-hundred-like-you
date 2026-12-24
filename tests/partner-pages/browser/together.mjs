@@ -174,23 +174,24 @@ describe("all desks together answer for people that one desk can't speak for", F
   }));
 
   test("what reads a question comes while the first one stands there, and further down when somebody turns to the box", () => visit(LARGE, PHONE, async (page) => {
-    const asked = [];
+    const desk = page.url(), asked = [];
+    await page.goto("about:blank");
     page.on("request", (request) => asked.push(new URL(request.url()).pathname));
-    await page.goto(`${page.url()}#hip`);
-    await page.reload({ waitUntil: "networkidle" });
+    await page.goto(`${desk}#hip`, { waitUntil: "networkidle" });
     const read = ["/agents/words.js", "/js/about-some.js", "/js/answers.js", "/js/other-desks.js"], come = () => read.filter((file) => asked.includes(file));
     assert.deepEqual([await page.locator(".to-begin").isVisible(), come()], [false, []], "nobody has asked anything yet");
     await page.locator("[data-agent-check=input]").focus();
     await page.waitForLoadState("networkidle");
     assert.deepEqual(come(), read);
     asked.length = 0;
-    await page.goto(new URL(".", page.url()).href, { waitUntil: "networkidle" });
+    await page.goto(desk, { waitUntil: "networkidle" });
     assert.deepEqual([await page.locator(".to-begin").isVisible(), come()], [true, read]);
   }));
 
   for (const part of ["js/about-some.js", "agents/words.js"]) {
     test(`a desk without its ${part} says so, instead of giving everybody's figure as the answer`, () => visit(LARGE, WIDE, async (page) => {
       await page.route(`**/${part}`, (route) => route.fulfill({ contentType: "text/javascript", body: "export {" }));
+      await page.reload();
       await ask(page, "How many women with a disability could kneel?");
       await hear(page, "The part of this desk that reads your words could not be loaded. Check your connection, then load the page again.");
       assert.equal(await page.evaluate(() => location.hash), "", "it leads to no figure");
