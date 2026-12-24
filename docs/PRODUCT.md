@@ -12,9 +12,9 @@ A person in England who has been offered a first hip or knee replacement and has
 daughter, husband or friend who helps them. Many are about 70. Many use a phone or an old laptop. Most
 are worried, and some speak little English.
 
-They ask what the leaflets don't answer. Will I kneel in my garden again? Will I sleep? Can I manage the
-stairs on my own? NHS England's decision aid for knee osteoarthritis (July 2022, made with experts in
-explaining risk) drew on the same records as we do. It gives one figure for everybody: 75 of 100 people
+They ask what leaflets seldom answer. Will I kneel in my garden again? Will I sleep? Can I manage the
+stairs on my own? NHS England's decision aid for knee osteoarthritis (July 2022) names the same
+questionnaires among its sources, from an earlier year. It gives one figure for everybody: 75 of 100 people
 felt much better. It doesn't say how many could kneel or climb stairs, or how it went for people who
 started out badly.
 
@@ -30,29 +30,31 @@ like you, it publishes hidden behind random numbers. They cancel out only when a
 added up. Too few alone, enough together.
 
 We made all 256 desks ourselves, from records that NHS England publishes. So anybody can check that the
-hidden sum equals the direct count. What comes next is the point: hospitals can use the same kit for
-answers that nobody publishes, such as another operation, this year's patients, or whether a new knee
-was full or partial.
+hidden sum equals the direct count. What comes next is the point: answers that nobody publishes, such as
+another operation, this year's patients, or whether a new knee was full or partial. The kit is made for
+them, too. But no cryptographer has reviewed it yet, and that has to happen first.
 
 ## Why now, and beyond England
 
 England shows what such answers can do, because NHS England publishes them record by record. In the
 United States hospitals have had to collect the same kind of answers from Medicare patients since July
-2024, before and about a year after a new hip or knee. The first results go public in summer 2027, as one
+2024, before and about a year after a new hip or knee. The first results go public in 2027, as one
 figure for each hospital. A patient will then see how many people gained enough points on a score, and
 still not know whether people like them managed the stairs. The answers will sit in thousands of
 hospitals that can't simply hand them over. That is the gap the kit is made for. Its questions are a
 file, so another questionnaire, another country or another operation needs a new list and no new code.
 
-## Three rules the product never breaks
+## Three rules
 
-1. **AI finds the words. Code does the counting.** No language model writes a number or a medical claim
-   on the page. Agents pass *references* in square brackets, and code fetches, checks and shows what they
-   stand for. A number that an AI makes up is crossed out in front of the visitor.
+1. **AI finds the words. Code does the counting.** Every number comes from a count or from a card with a
+   source. Agents pass *references* in square brackets, and code fetches, checks and shows what they
+   stand for. When an AI makes up a figure or a medical claim all the same, the page crosses out what it
+   recognises, in front of the visitor. Some of it still gets through, and
+   [`ARCHITECTURE.md`](ARCHITECTURE.md#references-and-the-guard-sharedguard) says how much.
 2. **What you tap stays with you.** The AI reads what you type and the goals on your list. Your answers
    about yourself never leave the page: they go to no desk, no server and no AI.
-3. **We show what happened to other people.** We don't say what will happen to you, and never whether to
-   have the operation.
+3. **We show what happened to other people.** We don't say what will happen to you, or whether to have
+   the operation. When an AI does so all the same, the page takes out what it recognises.
 
 ## The visit
 
@@ -102,16 +104,20 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 - **If you can do it now,** the page says that first, and then how many could not afterwards, or not as
   well.
 
-Below that the visitor finds how easily it went, what else went well and what went wrong, research on what
-might help, their own hospital's figure with what would be usual there, and official advice on the first
-weeks at home. *Read this aloud* reads the answer, with a voice that is on the visitor's own computer. A
-voice on the internet would get to know what they tapped.
+Below that the visitor finds how easily it went, what else went well and what went wrong, and their own
+hospital's figure with what would be usual there. *Read this aloud* reads the answer, with a voice that is on
+the visitor's own computer. A voice on the internet would get to know what they tapped.
+
+*What might help?* is a question for our evidence desk. Its letter stands there with the exact words, and one
+tap sends it. What the desk sends back takes the letter's place. **Nothing from another website is on the page
+before somebody has asked for it.** Only the signs that need a call are open to everybody.
 
 ### A page for the appointment
 
 One sheet of paper for the visitor and the surgeon: the goals in the visitor's words, the counts, a few
 questions with room to write down the answers, and where each figure comes from. Visitors who write in
-another language get each question in that language and in English.
+another language get each question in that language and in English. If our two desks haven't been asked about
+these goals, one part of the page offers it, and their questions come onto the sheet. That part isn't printed.
 
 ### A page for the fridge
 
@@ -131,8 +137,8 @@ reads *February* and *June* instead of *before it* and *3 months*.
 
 ### In another language
 
-Somebody who writes in Spanish or Chinese gets the whole page in that language from then on, and the sheet a
-second time in English, for the surgeon. "English" is one tap away on every screen. The guide itself answers in
+Somebody who writes in Spanish or Chinese gets the page in that language from then on, and the sheet a
+second time in English, for the surgeon. The cards of our two other websites stay in English. "English" is one tap away on every screen. The guide itself answers in
 ten languages. An AI translated the page, and no person has read it yet. The page says so.
 [`LANGUAGES.md`](LANGUAGES.md) says how to correct a sentence and which language comes next.
 
@@ -154,14 +160,16 @@ names 999 for everybody.
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
 **The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to
-the answer the guide says: *You wrote "I live alone". Shall I ask two of our own websites?* Two slips show
-the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes without a yes.
+the answer the guide says: *You wrote "I live alone". Shall I ask two other websites? They are ours too.* Two
+letters show the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes
+without a yes. When both have answered, the visitor sees them hand over their cards. Whoever has read on
+meanwhile isn't taken there, and finds a button.
 *Who was asked* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
 and wrote.
 
 **It asks other teams, too.** Beside the advice on kneeling stands a question: *My operation is in March. What
 could I sow once I may kneel again?* The page works out the months, and Sow Clock, a website of another team,
-says what can still be sown then. The visitor reads the question before it goes. The answer stands under that
+says what can still be sown then. Nothing goes there without a yes. The answer stands under that
 website's name, and code takes out what it recognises as talk about health, as figures about people or as
 orders. In unusual words some of it can still get through.
 
@@ -171,7 +179,7 @@ at [three other teams' sites](checks/other-teams.md).
 
 ## Without an AI
 
-There is a small amount of AI for every day, for all visitors together, so most of them need no key. When it is
+There is a small amount of AI for every day, for all visitors together, so nobody needs a key to begin. When it is
 used up, the page says so. Then the page works by tapping, and typed English is matched by the words the page
 knows. The figures are the same, because no AI ever counts.
 
@@ -195,8 +203,8 @@ crowd is the same from the first screen to the last. Every goal has a colour tha
   they come from our own address.
 - Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more. Only the small print on the
   page for the appointment is 18 px.
-- Everything works by keyboard and with a screen reader, and stands still for those who ask their
-  computer for less movement.
+- Everything works by keyboard, and stands still for those who ask their computer for less movement. It is
+  written for screen readers, too, but no person has tried it with one yet.
 - The guide speaks in captions under the picture, like subtitles. What it said before is one tap away.
 
 ## Voice

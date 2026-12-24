@@ -6,6 +6,7 @@ import { inRoot, readJson } from "../../../tools/files.mjs";
 import { openPage, textOf } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { remember } from "./languages.mjs";
+import { print } from "./paper.mjs";
 import { answered } from "./walk.mjs";
 
 const at = (kept, question = "knee-kneel") => ({ kept, place: { scene: "answer", question } });
@@ -59,6 +60,22 @@ export function agesPart(world) {
     await page.locator("#ages h3").waitFor();
     assert.deepEqual(await lines(page), linesFor("knee-kneel", "0 yes woman"));
     assert.equal(asked, 1);
+  });
+
+  test("on paper the four ages have their title and their figures, or they are not there", async (t) => {
+    for (const width of [390, 1440]) {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height: 844 });
+      await answered(page);
+      await print(page);
+      assert.equal(await page.locator("#ages").isVisible(), false, `${width}: nobody has come near, so there are no figures yet`);
+      await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+      await page.emulateMedia({ media: null });
+      await comeNear(page);
+      await told(page);
+      await print(page);
+      const said = (await textOf(page, "#ages")).replace(/\s+/g, " ");
+      assert.ok(said.startsWith(`What was it at my age? ${linesFor("knee-kneel", "0 yes woman").join(" ")} These four`), `${width}: ${said}`);
+    }
   });
 
   test("an age with fewer than 100 people says so, and gives no figure", async (t) => {

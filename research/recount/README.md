@@ -14,7 +14,8 @@ python -m pip install numpy
 python research/recount/run_all.py
 ```
 
-It takes about a minute. For the hidden tables (`cells.py`) run `npm run build` first; without it, that one step is left out.
+It takes one to three minutes. Two scripts look at the pages of the 256 hospitals: `cells.py` and `hospitals.py`. Run `npm run build`
+first, or they are left out.
 
 | Script | The question it answers |
 | --- | --- |

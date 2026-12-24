@@ -419,6 +419,7 @@
   :root:lang(zh) .switch.huge button { font-size: 7.2vw; }
 }
 @media (max-width: 19rem) {
+  .waits .leaf { font-size: min(1.5rem, 11.4vw); }
   :root:not(:lang(en)) :is(.pictures .switch, .switch.huge) { grid-auto-flow: row; }
   :root:not(:lang(en)) :is(.pictures .switch, .switch.huge) button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
 }

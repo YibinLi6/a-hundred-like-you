@@ -267,6 +267,19 @@ export function first(world) {
     }
   });
 
+  test("on a phone the button is whole in the first window in every language, also below five written lines", async (t) => {
+    for (const code of ["en", "es", "zh"]) {
+      const page = await spoken(t, code, { width: 390, height: 844 });
+      for (const written of ["", "1\n2\n3\n4\n5"]) {
+        await page.locator("#say").fill(written);
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.waitForTimeout(150);
+        const [send] = await boxes(page, "#ask [type=submit]");
+        assert.ok(send.top > 0 && send.bottom <= 844, `in ${code} it ends at ${Math.round(send.bottom)} of 844 with ${written ? "five lines" : "nothing"} in the box`);
+      }
+    }
+  });
+
   test("on a phone the way back into a visit stands above the question, in sight, and covers nothing", async (t) => {
     for (const code of ["en", "es", "zh"]) {
       const page = await spoken(t, code, { kept: BEEN_HERE });

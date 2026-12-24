@@ -3,7 +3,7 @@
 
 import { MOST, thatFit } from "../agents/plan.js";
 import { NEW_JOINT } from "../count/sentences.js";
-import { list, t, together } from "../ui/translate.js";
+import { inEnglish, list, t, together } from "../ui/translate.js";
 import { monthAfter } from "./months.js";
 
 /** What somebody told about their life, for whoever hasn't heard their words. life.js finds it. */
@@ -65,6 +65,9 @@ export function sowingAfter(month) {
 /** What to do with these plants. Without the month of the operation it has to say when. */
 export const sayPlants = (plants, month) => (month ? t`After the last frost, sow ${list(plants.map((id) => PLANTS[id]))}.` : t`In May or June, sow ${list(plants.map((id) => PLANTS[id]))}.`);
 
+/** The same plants for the list of who was asked, by our names for them. Whatever else came is somebody else's words, and can be anything. */
+export const namesOf = (plants) => [plants.map((id) => inEnglish(PLANTS[id])).join(", "), "[…]"].filter(Boolean).join(" ");
+
 /** Whether the month before an operation is over. Then what there is to do before it is for now. */
 export const isForNow = ({ year, month }, today) => year * 12 + month - 2 < today.getFullYear() * 12 + today.getMonth();
 
@@ -80,14 +83,17 @@ const LAST = "6 months";
  * :param lines: what the two desks say, as in their plan.json, each with an `id`, `who` says it and anything else
  * :param garden: the line about sowing, or null. It stands where they may kneel again, in a row of its own if need be
  * :param count: the line about people like them, or null. It is the last thing to go
+ * :param late: who has been asked and has not answered yet, "garden" and "hospitals" among them. Their line has its
+ *   place already, so that it pushes no other line off the page when it comes
  */
-export function rowsOf({ month, lines, garden = null, count = null }) {
-  const sowing = garden && (month ? sowingAfter(month) : KNEELING);
+export function rowsOf({ month, lines, garden = null, count = null, late = new Set() }) {
+  const isSown = garden !== null || late.has("garden"), sowing = isSown && (month ? sowingAfter(month) : KNEELING);
   const known = ROWS.find(([, after]) => after === sowing)?.[0] ?? "sowing";
   // The first line of each website comes before the others: whoever has something for them has a place on the page.
   const isFirst = (line) => lines.find(({ who }) => who === line.who) === line;
-  const theirs = [...(garden ? [{ ...garden, when: known, for: [] }] : []), ...[...lines].sort((one, other) => isFirst(other) - isFirst(one))];
-  const kept = thatFit(theirs, { most: MOST - (count ? 1 : 0) });
+  const sown = { ...garden, when: known, for: [] };
+  const theirs = [...(isSown ? [sown] : []), ...[...lines].sort((one, other) => isFirst(other) - isFirst(one))];
+  const kept = thatFit(theirs, { most: MOST - (count || late.has("hospitals") ? 1 : 0) }).filter((line) => garden || line !== sown);
   const rows = ROWS.map(([when, after]) => ({ when, after }));
   if (known === "sowing" && garden) rows.push({ when: known, after: sowing });
   const isSowing = ({ id }) => id === garden?.id;

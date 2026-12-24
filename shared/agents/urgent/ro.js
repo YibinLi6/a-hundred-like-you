@@ -8,11 +8,12 @@ const words = {
     trăiesc/trăi/trăiască în/cu/singur*/așa/fără/aproape/departe/lângă/pe/la/normal/bine/iar/ca/din/acasă/liniștit*/aici | trăiesc/trăi/trăiască mai bine/aproape/departe/ușor
     risc/riscul/pericol/pericolul/șanse/șansele de/să | teamă/frică/tem de/să/că … un/o | teamă/frică/tem de/să/că mor/moară/@stroke | @pills pe zi/noapte/săptămână/lună | @pills în fiecare | @pills zilnic | sar/sară în sus | sar/sară de bucurie | mor/moartă/mort decât … ploscă/plosca/scutec*/sondă`,
   quiet: `
-    răspunde/reacționează la | vorbi cu/despre | nu … merg/stau/umblu/îndoi … mult/departe/bine/fără/prea | ridic*/scol*/scoal* … scaun/pat/fotoliu/canapea | se pierde … sânge | analize/analiza/recoltat/luat/donat/donez sânge | când … sun/chem … 999/112/ambulanța/salvarea
+    vorbi cu/despre | nu … merg/stau/umblu/îndoi … mult/departe/bine/fără/prea | ridic*/scol*/scoal* … scaun/pat/fotoliu/canapea | se pierde … sânge | analize/analiza/recoltat/luat/donat/donez sânge | când … sun/chem … 999/112/ambulanța/salvarea
     sânge la/în operație | sânge în timpul | luat … sânge | sânge … analize | o să sânger* | voi/va/pot/poate sânger* | ambulanță acasă/până | acasă … ambulanță | când … chem/sun/sunat/chemat | ce este o urgență/ambulanță | când/dacă … pe jos/podea | când trebuie/să
     văd/vedea/vederea … sânge/sângelui | leșin* … văd/vedea/vederea … sânge/sângelui | pot face | trezesc noaptea/de/la/cu/din | trezesc în timpul/mijlocul/toiul | teamă/frică … trezesc`,
   no: "nu/fără/nici/niciodată",
   turn: "dar/și/fiindcă/când",
+  goesOn: "fiindcă/când/că/dacă/să",
   between: "am/are/aveam/avea/a/mai/nici/o/un/de/în/la/pe/cu/din/mă/îmi/își/se/i/simt/simte/avut/deloc/durere/dureri/durerea/niciun/nicio/mare/mari/multe/mult/meu/mea/lui/ei/este/e/sunt/acum/încă/vreau/vrea/să/fiu/l/probleme/și/sau/ori",
   or: "sau/ori/nici",
   wonders: "știu/știe/dacă/ce/oare/înțeleg/sigur/sigură/habar/cum",
@@ -51,14 +52,26 @@ const words = {
   effort: "scări/scările/scara/urc*/deal/dealul/merg/mers/mersul/alerg*/dansez/dansat/efort*/biciclet*/sport/gimnastic*/plimb*/grădin*/cumpărături/căldur* | fumat/fumez",
   attack: `
     face/fac un @stroke | cred/pare … @stroke | are un @stroke | tocmai … @stroke | făcut/avut un @stroke azi/ieri/aseară | azi/ieri/aseară … făcut/avut un @stroke | e/este/fi/fie un @stroke | simptom*/semne/semnele de @stroke | rău cu inima`,
-  face: "gura/fața/zâmbetul/colțul … strâmb*/căzut*/paralizat*/lăsat* | strâmb* … gura/fața | amorț*/paraliz* … jumătate de corp/față/trup | jumătate de corp/față/trup … amorț*/paraliz*",
+  face: "gura/fața/zâmbetul/colțul … strâmb*/căzut*/paralizat*/lăsat* | strâmb* … gura/fața | amorț*/paraliz* … jumătate de corp/față/trup | jumătate de corp/față/trup … amorț*/paraliz* | căzut/lăsat/strâmbat … fața/gura",
   limp: `nu … simt/simte/ridica/ridic/ridică/mișca/mișc/mișcă/miște … mâna/brațul/partea | mâna/brațul/partea … amorțit*/paralizat*/moale/grea/moartă/slăbit* | amorțit* … mâna/brațul/partea | nu … găsesc/găsește/ies … cuvintele/cuvinte
     văd/vede dublu/încețoșat/neclar | nu mai văd/vede | nu văd/vede nimic | nu mai văd/vede cu un | nu văd/vede cu un`,
   throat: "buzele/limba/gâtul/gura … umfl*/închide | umfl* … buzele/limba/gâtul | închide/strânge … gâtul",
   slurred: "vorbește … neclar/împleticit | vorbirea … neclar* | limba … împletic* | nu mai poate vorbi | nu mai poate să vorbească | nu poate vorbi | nu poate să vorbească",
   nonsense: "nu știe unde este/e/se află | nu mai știe unde/cine | nu mă/ne … recunoaște | vorbește/spune … prostii/aiurea/aiureli/sens | bate câmpii",
   confused: "confuz*/dezorientat*/delirează | vorbește … ciudat/greu",
-  faint: "leșin* | pierdut cunoștința | inconștient* | fără cunoștință | nu se trezește | @cant … trezi/trezesc/trezim/trezească | nu răspunde/reacționează | nu își/și revine | prăbușit/prăbușită | nu deschide ochii | prelins | căzut lat/lată",
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: "nu se trezește | nu se mai trezește | @cant … trezi/trezesc/trezim/trezească | nu reușim/putem … trezim/trezi | nimeni nu … trezi/trezească | imposibil … trezim/trezesc/trezi | încerc/încercăm/încercat … trezesc/trezim/trezească | nu reacționează | @who … nu … răspunde | nu mi/îmi/ne răspunde | nu mi/îmi/ne mai răspunde | nu mai răspunde | nu răspunde la nimic | nu deschide ochii | nu își/și revine | nu mai reacționează | nimic nu/n … trezește | nu răspunde/reacționează când/dacă … vorbesc/strig/scutur/ating | nu s-a … trezit | se trezește … greu | cu … greutate … trezim/trezesc | trezim/trezesc cu … greutate | abia se trezește | greu … să-l/s-o trezesc/trezim | greu de trezit | se trezește o secundă/clipă",
+  noAnswer: "răspunde/reacționează la … pastile*/medicament*/tratament*/calmante*/scrisor*/mesaj*/telefon*/apel*/email*/injecți*/infiltrați*",
+  justWaking: `mă pot trezi | mă mai pot trezi | mă trezesc/trezi | trezește/trezi/trezească fără … ceas/alarmă/cafea/deșteptător | fără … ceas/alarmă/cafea/deșteptător nu se trezește
+    trezește înainte de prânz/amiază/opt/nouă/zece/unsprezece/ora | trezi/trezește/trezesc/trezească din anestezie | trezește greu dimineața | trezește dimineața | trezești
+    teamă/frică că/să … trez* … operație/intervenție/anestezie | dacă … trez* … operație/intervenție/anestezie`,
+  // these count next to another sign only
+  disoriented: "nu știe/știu … ce zi/lună/an e/este | nu știe unde e/este/se | nu mă/ne recunoaște",
+  muddled: "@confused | @nonsense | confuz*/dezorientat* | nu știu/știe … ce zi/lună/an | nu știu unde sunt | vorbește aiurea",
+  sorePee: "ustur*/doare/durere/dureri/arde … urinez/urinat/urinare/urina/pipi | urinez/urinat/urinare/pipi … ustur*/doare/durere/arde | sânge … urină/urina/pipi | urina/urină/pipi … sânge/tulbure | infecție urinară | cistită",
+  headKnock: "lovit/lovită/lovitură … cap/capul/capului",
+  muddledBy: "confuz*/dezorientat* … de când … @strongPill | confuz*/dezorientat* … după … @strongPill | de când/la … @strongPill … confuz*/dezorientat* | după … @strongPill … confuz*/dezorientat*",
+  faint: "leșin* | pierdut cunoștința | inconștient* | fără cunoștință | prăbușit/prăbușită | prelins | căzut lat/lată",
   colour: "buzele/gura/fața/degetele … albastr*/vinet*/vineți/învinețit*/gri/cenuși*/palid* | pielea … gri/cenuși*/palid* | foarte/tare/așa palid/palidă | alb/albă ca | făcut cenuși*/albastr*/vânăt* la față | pământiu/pământie | cu gura/buzele albastră/albastre/vinete",
   spots: "pete/petele/erupție/bubițe/puncte",
   pressed: "apăs/apăsat/apăsate/pahar*/sticlă/sticla",
@@ -69,7 +82,7 @@ const words = {
   many: "opt/nouă/zece/doisprezece/cincisprezece/douăzeci/treizeci/patruzeci/cincizeci/8/9/10/12/14/15/16/18/20/24/25/30/40/50",
   strongPill: "morfin*/oramorph/oxicodon*/oxycontin/tramadol/tramal/codein*/fentanil*/plasture/plasturi/plasturele/plasturii | @pills",
   gotIt: "luat/înghițit/băut/pus/lipit/dat",
-  doubled: "dublă/dublu/dublat/două/trei/triplă | de două ori | a doua doză",
+  doubled: "dublă/dublu/dublat/două/trei/triplă | de două ori | a doua doză | mai mult/multă/multe … decât",
   mistake: "greșeală/greșit/eroare/încurcat*/neatenți* | fără să vreau/gândesc/observ",
   drowsy: "somnolent*/somnoros/somnoroas*/moleșit* | @cant … treaz/trează/deschiși | adorm … picioare/mereu/încontinuu/întruna | foarte/tare/așa somn",
   overdose: `
@@ -87,7 +100,7 @@ const words = {
   cantStand: "@noWeight | @cant … merg*/meargă/picioare/picior/mișc*",
   noWeight: "@cant … calc*/sprijin* | nu mă/îl/o … ține piciorul | nu … țin/ține pe picior | @cant … pun/pune … picior*",
   hurtHead: "lovit/lovită/rănit/doare … cap/capul/gâtul",
-  story: "rupt/ruptă/fractur*/radiografi*/artroz*",
+  story: "radiografi*",
   numb: "amorțit*/furnic* | nu … simt/simte … piciorul/laba",
   hip: "șold/șoldul/șoldului/proteza",
   badPain: "doare/dor/durea … tare/rău/îngrozitor/cumplit/groaznic/insuportabil/teribil | tare/rău/îngrozitor/cumplit/groaznic … doare/dor | durere/dureri/durerea … îngrozitoare/cumplită/groaznică/insuportabilă/teribilă/mare/mari/puternică/puternice/cumplite",
@@ -113,7 +126,9 @@ const words = {
     vreau/vrea/gândesc/gândește/vine … omor/omoare | mă omor/spânzur | nu mai … rost/sens … trăi/trăiesc/viața/~ | ce bun/rost … trăiesc/trăi/~ | iau/ia viața/zilele | mai bine … mort/moartă/muream | capăt … vieții/zilelor | sătul/sătulă/săturat/obosit/obosită de viață | sătul/sătulă/săturat/obosit/obosită să mai trăiesc
     arunc/aruncă/arunca/sar/sară … balcon/fereastră/geam/pod/bloc/acoperiș/etaj | arunc/aruncă/arunca/sar … sub/fața/înaintea … tren/trenul/trenului/mașină/metrou/metroului/camion | termin/termina cu tot/toate/viața | nu mai vreau să fiu/stau aici | scrisoare de adio`,
   noWaking: "să nu mă mai trezesc | adorm și să nu … trezesc | nu mă mai trezesc niciodată/deloc",
-  wakeWith: "anestezi*/operați*/intervenți* | trezesc noaptea/de/la/cu/din/în",
+  wantsNoWaking: "nu mai vreau … să mă trezesc | nu vreau … să mă mai trezesc",
+  anaesthetic: "anestezi*/operați*/intervenți*",
+  wakeWith: "trezesc noaptea/de/la/cu/din/în",
   harm: `
     să mă tai | automutil* | tăiat/tăiată/rănit/rănită … intenționat/special/dinadins | intenționat/dinadins … tăiat/tăiată/rănit | tai/tăiat venele | mă tai pe mâini/brațe/picioare | lama/lamă/lame … mână/mâini/braț*/încheiet*`,
   hurtsSelf: "vreau/vrea/gândesc/gândește/vine … fac/facă … rău | mi/îmi/își/și fac/face rău | mă/se rănesc/rănește singur*",
@@ -157,7 +172,7 @@ const words = {
 };
 const names = {
   ambulance: "nevoia de o ambulanță", numbLeg: "un picior care rămâne amorțit sau slăbit după injecție", numbFoot: "un picior pe care nu îl mai simțiți după operație", vomitBlood: "vărsături cu sânge", shivering: "frisoane care nu se opresc sau o temperatură foarte mare ori foarte mică",
-  noBreath: "cineva care nu respiră", chest: "durere în piept", breath: "greutate la respirație", attack: "un accident vascular sau un infarct", throat: "buze, limbă sau gât umflate",
+  notWoken: "cineva care nu se trezește", noBreath: "cineva care nu respiră", chest: "durere în piept", breath: "greutate la respirație", attack: "un accident vascular sau un infarct", throat: "buze, limbă sau gât umflate",
   confusion: "confuzie sau vorbire neclară", faint: "un leșin", colour: "piele sau buze albastre, cenușii sau palide", rash: "pete care nu dispar la apăsare",
   heart: "bătăi foarte rapide ale inimii", overdose: "o supradoză", pouring: "o sângerare puternică sau care nu se oprește", hipOut: "un șold care poate a ieșit din loc", fall: "o căzătură gravă", die: "dorința de a muri", harm: "gândul de a-și face rău",
   despair: "senzația că nu mai puteți continua", legAfterFall: "un picior care nu mai ține după o căzătură", legTurned: "un picior care pare brusc mai scurt, strâmb sau răsucit", hipCantStand: "un șold care brusc nu mai ține greutatea",
