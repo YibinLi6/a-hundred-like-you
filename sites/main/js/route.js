@@ -112,7 +112,8 @@ function startsWithGoals(visit) {
   const { finder } = visit;
   const words = wishIn(visit);
   if (isCourtesy(words) || finder.isOnly("hello", words) || finder.isOnlyTheJoint(words)) return false;
-  if (asksForLeave(visit, words) || (finder.isRequest(words) && tellingTopic(visit, words) && !finder.isAboutTheChoice(words)) || isOnAnotherJoint(visit, latestWords(visit))) return false;
+  // "I want to dance again. Can I lie on my side after two weeks?" The question waits until the wish is on the page.
+  if ((!questionBesides(visit) && asksForLeave(visit, words)) || (finder.isRequest(words) && tellingTopic(visit, words) && !finder.isAboutTheChoice(words)) || isOnAnotherJoint(visit, latestWords(visit))) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;
   if (tellsAGoal(visit, words) || fearsForAGoal(visit, words)) return true;

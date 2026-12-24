@@ -6,6 +6,8 @@
 // tones for the clothes next to it, from which it stands out by 3:1. The last five are for white,
 // silver, grey, dark and sandy hair. `pale` is the tone of those who do it too, only with more
 // trouble. It is lighter than the ground, so that all three can be told apart by lightness alone.
+// In the garden most stay standing, and nobody saw them, dark green on dark green. So there `quiet` and
+// the clothes are lighter than the ground, too, and `pale` is far lighter still.
 //
 // `can`, `partly` and `cannot` name the poses of the three groups; "about" is however that person
 // stands about. The middle ones do the same thing with an effort one can see: a hand on the knee, a
@@ -39,9 +41,9 @@ export const SCENES = {
     describe: () => "A hundred older people have come in and are standing about, talking and waiting.",
   },
   kneel: {
-    ground: GREEN, ink: CREAM, accent: YELLOW, quiet: "#0C4629", pale: "#639272", wear: [CREAM, YELLOW, ORANGE, INK], bloom: [YELLOW, ORANGE, CREAM], leaf: "#4FB06A",
-    shade: ["#AFAF8A", "#004F2C", "#004727", "#A19971", "#004A29", "#004123", "#90835A", "#004224", "#00391E",
-      "#49745F", "#3C6954", "#4E6D62", "#143F2B", "#6B744A"],
+    ground: GREEN, ink: CREAM, accent: YELLOW, quiet: "#317D57", pale: "#93BE9F", wear: [CREAM, YELLOW, ORANGE, INK], bloom: [YELLOW, ORANGE, CREAM], leaf: "#4FB06A",
+    shade: ["#F1EDD2", "#418E68", "#38845E", "#E0D1A6", "#358059", "#2F7A54", "#452B17", "#4B916D", "#448A66",
+      "#A9C9B6", "#8FB5A0", "#6F9A85", "#12382A", "#A9A878"],
     can: ["kneel", "kneelOne", "kneelReach"], partly: ["kneelPush"], cannot: ["about"], room: 66, reach: [42, 49], above: 0.17,
     icon: ["kneelOne", "ground"],
     describe: tell(["is kneeling and gardening", "are kneeling and gardening"], ["kneels with both hands on one knee", "kneel with both hands on one knee"], standing),

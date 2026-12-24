@@ -25,3 +25,17 @@ test("who has told a time and asks about it, too, has told it, and some minutes 
   assert.equal(goes("9 days is a short time to heal.", "I had it done 9 days ago. Can I drive after 9 days?"), false);
   assert.equal(goes("20 minutes is what you walk now.", "Can I walk for 20 minutes?"), false);
 });
+
+// How much does it catch of what nobody has prepared it for? An AI helper that had not seen the rule wrote answers for 30
+// more visitors. They are packed, because nobody who works on the guard has read them, so don't unpack them: whoever has
+// seen these sentences can't count with them any more. docs/ARCHITECTURE.md names the figures.
+test("the figures we publish about it are those of the guard as it is", () => {
+  const visitors = Object.entries(JSON.parse(read("tests/guard/fixtures/asked-times-unseen.json"))).flatMap(([language, packed]) => packed.map((one) => ({ language, ...JSON.parse(Buffer.from(one, "base64").toString("utf8")) })));
+  const count = (kind, those = visitors) => {
+    const gone = those.flatMap(({ language, typed, [kind]: answers }) => answers.map((said) => goes(said, typed, language)));
+    return { gone: gone.filter(Boolean).length, of: gone.length };
+  };
+  const [madeUp, honest, chinese] = [count("false"), count("honest"), count("false", visitors.filter(({ language }) => language === "zh"))];
+  const text = read("docs/ARCHITECTURE.md").replace(/\s+/g, " ");
+  for (const words of [`The page strikes or replaces ${madeUp.gone} of the ${madeUp.of} and ${honest.gone} of the ${honest.of}.`, `in Chinese (${chinese.gone} of ${chinese.of} caught)`]) assert.ok(text.includes(words), `docs/ARCHITECTURE.md should say: ${words}`);
+});
