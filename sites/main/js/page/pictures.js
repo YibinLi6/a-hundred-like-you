@@ -3,6 +3,7 @@
 import { el, fill } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { colours, person } from "./figures.js";
+import { widestWord } from "./widest.js";
 import { fromMe, MY_JOINT } from "./wording.js";
 
 const MOST = 6;
@@ -42,6 +43,7 @@ export function pictures(page) {
       grid.dataset.joint = joint;
       fill(grid, tiles(joint));
     }
+    grid.style.setProperty("--widest", Math.max(...Array.from(grid.children, (tile) => widestWord(tile.textContent))));
     fill(title, says());
     for (const button of joints.children) {
       fill(button, fromMe(MY_JOINT[button.dataset.joint], page.whose));

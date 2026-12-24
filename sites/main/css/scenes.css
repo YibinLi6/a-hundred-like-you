@@ -6,14 +6,20 @@
 
 .pictures .switch { min-width: min(19rem, 100%); }
 .tiles { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(16rem, 1fr); }
-.tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; background: var(--ground); color: var(--ink); --ring: var(--ink); font: 640 1.375rem/1.08 var(--display); letter-spacing: -.01em; text-align: start; }
+.tile { container-type: inline-size; position: relative; display: flex; flex-direction: column; justify-content: space-between; background: var(--ground); color: var(--ink); --ring: var(--ink); font: 640 1.375rem/1.08 var(--display); letter-spacing: -.01em; text-align: start; }
 .tile:focus-visible { outline-offset: -10px; z-index: 1; }
-.tile span { display: block; min-height: 5.6rem; padding: .9rem 1.125rem .75rem; }
+/* The widest word of all names (see widest.js) has to fit beside the tick. */
+.tile span { --beside: 4.625rem; display: block; min-height: 5.6rem; padding: .9rem 1.125rem .75rem; font-size: min(1em, (100cqi - var(--beside)) / var(--widest)); }
 .tile img { width: min(10.5rem, 100%); height: auto; align-self: center; }
 /* A chosen tile turns its name into a solid sign and gets a frame of the same colour. */
 .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 8px var(--ink); }
 .tile[aria-pressed="true"] span { padding-inline-end: 3.5rem; background: var(--ink); color: var(--ground); }
 .tile[aria-pressed="true"]::after { content: ""; position: absolute; top: 1.35rem; inset-inline-end: 1.25rem; width: 1.6rem; height: .85rem; border: solid var(--ground); border-width: 0 0 6px 6px; transform: rotate(-45deg); }
+@container (max-width: 12.75rem) {
+  .tile span { --beside: 2.9rem; padding-inline: .75rem; }
+  .tile[aria-pressed="true"] span { padding-inline-end: 2.15rem; }
+  .tile[aria-pressed="true"]::after { inset-inline-end: .75rem; width: 1.15rem; height: .625rem; border-width: 0 0 5px 5px; }
+}
 @media (hover: hover) { .tile[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 4px var(--ink); } }
 
 /* --- 2. What I heard ------------------------------------------------------------------------------ */
@@ -168,7 +174,7 @@
 @media (max-width: 19rem) {
   .tiles { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
   .tile { flex-direction: row; }
-  .tile span { flex: 1; min-width: 0; min-height: 0; }
+  .tile span { --beside: 8.5rem; flex: 1; min-width: 0; min-height: 0; }
   .tile span, .tile[aria-pressed="true"] span { padding-inline-end: .75rem; }
   .tile[aria-pressed="true"] span { padding-bottom: 2.5rem; }
   .tile[aria-pressed="true"]::after { top: auto; bottom: 1.25rem; inset-inline: 1.25rem auto; }
@@ -237,6 +243,7 @@
   .pictures .switch { grid-auto-flow: row; }
   .pictures .switch button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
   .tile { flex-direction: column; }
+  .tile span { --beside: 2rem; }
   .found-head { grid-template: auto / minmax(0, 1fr); padding-bottom: 1rem; }
   .found-head .sender { display: none; }
   .found-head .t-label, .found-head .btn { grid-area: auto; margin: 0; }
