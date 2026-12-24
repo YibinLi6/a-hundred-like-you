@@ -484,6 +484,10 @@ gets ours.
 `sites/main/build.mjs` also fills our addresses into `robots.txt`, `sitemap.xml` and `llms.txt`. A new page
 on the main site belongs in the site map.
 
+Then it empties the lines of our scripts and styles that are nothing but a comment (`tools/comments.mjs`): about a
+sixth of their weight. No line moves, so an error on a page points to the right line here. The runtime stays as
+the organisers wrote it, and the kit and "Check our work" keep their comments, because we ask visitors to read them.
+
 Then it names in every page the files that its scripts import (`tools/preload.mjs`), so that a browser
 fetches them all at once instead of learning of them one after the other. The main page keeps most of
 these names in `<template id="rest">`. `js/main.js` hands them to the browser as soon as it runs, so
