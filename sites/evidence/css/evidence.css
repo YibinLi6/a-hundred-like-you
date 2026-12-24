@@ -38,7 +38,7 @@ main:focus, #cards:focus { outline: none; }
 .card a[href^="tel:"] { font-weight: 700; white-space: nowrap; }
 
 .inside { display: grid; grid-template: "people people people" auto "words who limits" auto "words ask limits" 1fr "source source source" auto / var(--columns); gap: 0 2.75rem; padding-bottom: 2.5rem; }
-.inside > .t-text { grid-area: words; }
+.says { grid-area: words; }
 .card dl { display: contents; }
 .card figure, .none { grid-area: people; margin-bottom: 1.375rem; }
 .card figcaption { padding-top: .6rem; }
@@ -108,8 +108,11 @@ main:focus, #cards:focus { outline: none; }
   .source dd { display: block; }
   .source dd > :last-child { display: none; } /* a link to our notes is of no use there */
   .source li { display: inline; }
+  .source dt { white-space: nowrap; }
   .source li::after { content: "; "; }
+  .source li:lang(zh)::after { content: "；"; }
   .source li:last-child::after { content: "."; }
+  .source li:last-child:lang(zh)::after { content: "。"; }
   .people canvas { height: auto; }
 }
 @media (forced-colors: active) { .choices :checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

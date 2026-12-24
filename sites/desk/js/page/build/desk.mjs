@@ -3,6 +3,7 @@
 
 import { WHAT_THE_RANGE_IS } from "../../../../../shared/count/say-chance.js";
 import { bound } from "../../../../recovery/js/page/build/words.mjs";
+import { guidePart } from "./ai.mjs";
 import { cloth } from "./cloth.mjs";
 import { html } from "./html.mjs";
 import { ownDeskPart } from "./own-desk.mjs";
@@ -57,6 +58,7 @@ export function deskPage({ desk, region, catalogue, facts, all, main, source }) 
     limits: limits({ desk, all, speaks, compared, facts, main, source }),
     last: speaks && ownDesk,
     ways: waysPart({ facts, main }),
+    guide: guidePart("Ask this desk"),
   };
 }
 

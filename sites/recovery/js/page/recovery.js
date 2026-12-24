@@ -3,6 +3,7 @@
 
 import { openGuide } from "./early.js";
 import { unfoldOnPaper } from "./fold.js";
+import "./language.js";
 
 unfoldOnPaper();
 openGuide(() => import("./voice.js"));

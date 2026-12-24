@@ -15,6 +15,10 @@ export const PAPER = { width: 688, height: 1032 };
 export const PAGES = {
   "the evidence desk": ["evidence", "/"],
   "the recovery desk": ["recovery", "/"],
+  "the evidence desk in Spanish": ["evidence", "/es"],
+  "the recovery desk in Spanish": ["recovery", "/es"],
+  "the evidence desk in Chinese": ["evidence", "/zh"],
+  "the recovery desk in Chinese": ["recovery", "/zh"],
   "the notes of the evidence desk": ["evidence", "/sources"],
   "a large hospital's desk": ["desks-london", "/rvr/"],
   "a desk with fewer than 30 people": ["desks-west-midlands", "/nt445/"],
@@ -67,7 +71,7 @@ async function open() {
  */
 export async function visit(name, viewport, visitor, { without, ...options } = {}) {
   const [site, place] = PAGES[name] ?? MORE[name], url = `${sites.addresses[site]}${place}`;
-  const context = await browser.newContext({ viewport, ...options }), page = await context.newPage(), wrong = [];
+  const context = await browser.newContext({ viewport, locale: "en-GB", ...options }), page = await context.newPage(), wrong = [];
   page.on("pageerror", (error) => wrong.push(error.message));
   page.on("console", (message) => message.type() === "error" && wrong.push(message.text()));
   page.on("response", (response) => response.status() >= 400 && wrong.push(`${response.status()} ${response.url()}`));

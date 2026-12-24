@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>What might help after a new hip or knee, and how sure is anyone?</title>
-<meta name="description" content="Research on new hips and knees in plain words: who took part, what was found, and what it doesn't show. The people who took part are drawn.">
+<title><t>What might help after a new hip or knee, and how sure is anyone?</t></title>
+<meta name="description" content="<t>Research on new hips and knees in plain words: who took part, what was found, and what it doesn't show. The people who took part are drawn.</t>">
 <meta name="theme-color" content="#FA7F46">
 <script type="module" async blocking="render" src="js/page/early.js"></script>
 <meta property="og:site_name" content="A Hundred Like You">
 <meta property="og:type" content="website">
-<meta property="og:url" content="./">
-<meta property="og:title" content="What might help after a new hip or knee, and how sure is anyone?">
-<meta property="og:description" content="Research on new hips and knees in plain words: who took part, what was found, and what it doesn't show. The people who took part are drawn.">
+<meta property="og:url" content="{{address}}">
+<meta property="og:title" content="<t>What might help after a new hip or knee, and how sure is anyone?</t>">
+<meta property="og:description" content="<t>Research on new hips and knees in plain words: who took part, what was found, and what it doesn't show. The people who took part are drawn.</t>">
 <meta property="og:image" content="card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="What might help, and how sure is anyone? Two groups of people: some kneel and plant tulips, the others stand.">
+<meta property="og:image:alt" content="<t>What might help, and how sure is anyone? Two groups of people: some kneel and plant tulips, the others stand.</t>">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="ui/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ui/icon-180.png">
@@ -25,33 +25,34 @@
 <link rel="stylesheet" href="ui/ui.css">
 <link rel="stylesheet" href="css/fold.css">
 <link rel="stylesheet" href="css/evidence.css">
-<link rel="stylesheet" href="css/others.css">
+<link rel="stylesheet" href="css/both.css">
 <style>{{filters}}</style>
 <script type="module" src="js/page/evidence.js"></script>
-<template id="rest"><link rel="modulepreload" href="js/page/voice.js"></template>
+<template id="rest"><link rel="modulepreload" href="js/page/voice.js">{{words}}</template>
 </head>
 <body>
-<a class="btn skip" href="#cards">Skip to the cards</a>
-<a class="btn skip" href="#guide">Skip to the message box</a>
+<a class="btn skip" href="#cards"><t>Skip to the cards</t></a>
+<a class="btn skip" href="#guide"><t>Skip to the message box</t></a>
 
 <header class="top">
-  <a href="{{main}}/"><span>The evidence desk of </span>A&nbsp;Hundred Like You</a>
-  <button type="button" id="asked" hidden>Who was asked</button>
+  <a href="{{main}}/"><t><span>The evidence desk of </span>A&nbsp;Hundred Like You</t></a>
+  <button type="button" id="asked" hidden><t>Who was asked</t></button>
   {{ai}}
 </header>
 
 <main id="main" tabindex="-1">
   <div class="opening">
     <div>
-      <h1 class="t-title">What might help, and how sure is anyone?</h1>
-      <p class="t-lead">Research on new hips and knees: who took&nbsp;part, what was found, and what it doesn't show. <a class="to-others" href="#others">Other websites can ask this desk, too.</a></p>
+      {{language}}
+      <h1 class="t-title"><t>What might help, and how sure is anyone?</t></h1>
+      <p class="t-lead"><t>Research on new hips and knees: who took&nbsp;part, what was found, and what it doesn't show.</t> <a class="to-others" href="#others"><t>Other websites can ask this desk, too.</t></a></p>
       <fieldset class="choices joints">
-        <legend class="ears">Show the cards for</legend>
+        <legend class="ears"><t>Show the cards for</t></legend>
         {{joints}}
       </fieldset>
     </div>
     <fieldset class="choices goals">
-      <legend class="ears">Show the cards about</legend>
+      <legend class="ears"><t>Show the cards about</t></legend>
       {{goals}}
     </fieldset>
   </div>
@@ -60,19 +61,19 @@
   <div id="cards" tabindex="-1">{{cards}}</div>
 
   <section class="choosing pair" aria-labelledby="choosing-title">
-    <h2 class="t-title" id="choosing-title">How we choose</h2>
+    <h2 class="t-title" id="choosing-title"><t>How we choose</t></h2>
     <ul class="t-text">{{choosing}}</ul>
   </section>
 
   {{others}}
 
   <section class="ways" aria-labelledby="ways-title">
-    <h2 class="t-poster" id="ways-title">How did it go for people like you?</h2>
-    <p class="t-lead">These cards say what was tried. {{desks}} hospital desks can tell you together how it went for people who started out like you.</p>
-    <p><a class="btn" href="{{main}}/">Ask A Hundred Like You</a></p>
+    <h2 class="t-poster" id="ways-title"><t>How did it go for people like you?</t></h2>
+    <p class="t-lead"><t>These cards say what was tried. {{desks}} hospital desks can tell you together how it went for people who started out like you.</t></p>
+    <p><a class="btn" href="{{main}}/"><t>Ask A Hundred Like You</t></a></p>
     <div class="people" aria-hidden="true" data-figures="100" data-scene="arrive"></div>
   </section>
 </main>
-<aside id="guide" aria-label="Ask the evidence desk"><p class="no-guide" role="alert"><span>The guide hasn't loaded. Everything on this page can be read without it.</span> <a href="">Try again</a></p></aside>
+{{guide}}
 </body>
 </html>

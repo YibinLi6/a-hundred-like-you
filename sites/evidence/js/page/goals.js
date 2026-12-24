@@ -1,6 +1,7 @@
 // The choices of a joint and of a goal. Which cards show is up to the style sheet, by what is ticked. This says
 // how many there are, and makes sure that a card somebody is led to is among them.
 
+import { t } from "../../ui/translate.js";
 import { unfold } from "./fold.js";
 
 const byId = (id) => document.getElementById(id);
@@ -11,7 +12,7 @@ const tick = (...ids) => { for (const id of ids) byId(id).checked = true; };
 export function countCards() {
   document.querySelector(".opening").addEventListener("change", ({ target }) => {
     const count = [...document.querySelectorAll(".card")].filter(isShown).length;
-    byId("count").textContent = `${target.labels[0].textContent}: ${count} ${count === 1 ? "card" : "cards"}`;
+    byId("count").textContent = t`${target.labels[0].textContent}: ${count === 1 ? t`1 card` : t`${count} cards`}`;
   });
 }
 

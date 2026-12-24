@@ -113,7 +113,7 @@ svg { overflow: visible; }
   #weeks + .stage { --above: 1.75rem; }
   .weeks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 0; }
   .weeks svg { width: auto; height: 6.75rem; }
-  .weeks b { padding-top: .5rem; }
+  .weeks b { padding: .5rem .35rem 0 0; }
   .weeks span { display: none; }
   .line svg { height: 8rem; margin-left: calc(var(--step) * 14%); }
   .stage h2 { margin-left: 0; }
@@ -128,6 +128,8 @@ svg { overflow: visible; }
   .lists, .signs { display: block; }
   .signs + .signs { margin-top: 3.5rem; }
 }
+/* "Semanas" and "adelante" are longer than "Weeks" and "Later". */
+@media (max-width: 22rem) { .weeks b:lang(es) { font-size: 1.125rem; } }
 /* When a phone enlarges the page to 150%, the two links get a line of their own. */
 @media (max-width: 18rem) { .call .at-once { flex-wrap: wrap; padding-top: .35rem; } }
 @media (max-width: 14rem) { .call .at-once a { padding-block: .2rem .4rem; } .call .at-once .back { display: none; } } /* and with letters twice as large only one stays */

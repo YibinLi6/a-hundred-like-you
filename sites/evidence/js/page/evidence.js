@@ -4,6 +4,7 @@
 import { openGuide } from "./early.js";
 import { unfoldOnPaper } from "./fold.js";
 import { countCards, followAddress } from "./goals.js";
+import "./language.js";
 import { drawCrowd } from "./people.js";
 
 const widths = new WeakMap(), paper = matchMedia("print");

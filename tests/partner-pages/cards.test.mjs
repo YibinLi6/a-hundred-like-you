@@ -132,11 +132,12 @@ test("the number of a card in the notes leads to that card, at the other desk to
 test("a number in the notes that is no card stops the build", async () => {
   const home = await mkdtemp(path.join(tmpdir(), "partner-notes-"));
   try {
-    for (const site of ["desk", "evidence", "recovery"]) await cp(inRoot("sites", site), path.join(home, site), { recursive: true });
-    const { writeNotes } = await import(pathToFileURL(path.join(home, "evidence", "js", "page", "build", "notes.mjs")).href);
+    const site = (name) => path.join("sites", name);
+    for (const folder of [site("desk"), site("evidence"), site("recovery"), "shared"]) await cp(inRoot(folder), path.join(home, folder), { recursive: true });
+    const { writeNotes } = await import(pathToFileURL(path.join(home, site("evidence"), "js", "page", "build", "notes.mjs")).href);
     const write = () => writeNotes({ out: home, desk: "recovery", origins: NOWHERE, ground: "#FFF", ink: "#000" });
     await write();
-    await appendFile(path.join(home, "recovery", "SOURCES.md"), "\nMore is on card E99.\n");
+    await appendFile(path.join(home, site("recovery"), "SOURCES.md"), "\nMore is on card E99.\n");
     await assert.rejects(write, /E99/);
   } finally {
     await rm(home, { recursive: true, force: true });

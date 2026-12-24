@@ -1,0 +1,35 @@
+/* What the evidence desk and the recovery desk have in common: the same copy of this file. */
+
+/* --- The page in other languages --------------------------------------------------------------------------- */
+
+.language { display: flex; gap: 0 1.25rem; align-items: center; }
+.language span { padding-block: .5rem; font-size: var(--t-small); }
+.language a { margin-bottom: .5rem; padding-block: .5rem; }
+@media (pointer: coarse) { .language a { padding-block: 1rem; } }
+/* A language is offered to somebody whose browser asks for it: js/page/early.js writes down which. English always is. */
+.language [hreflang="es"], .language [hreflang="zh"] { display: none; }
+:root[data-asks~="es"] .language [hreflang="es"], :root[data-asks~="zh"] .language [hreflang="zh"] { display: block; }
+@media (scripting: none) { .language [hreflang] { display: block !important; } }
+/* Who has translated a card, or that nobody has. */
+.by-ai { margin-block: .75rem; font-size: var(--t-small); }
+/* Chinese has no spaces, and a title would break inside a word. So it breaks after a comma first, if there is room for that. */
+@media (min-width: 22rem) { :is(h1, h2, h3):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; } }
+/* With letters twice as large a row in Spanish is wider than a phone. */
+@media (max-width: 14rem) { .top, .language, .joints { flex-wrap: wrap; } }
+@media print { .language, .by-ai a { display: none; } }
+
+/* --- For people with a website of their own, and the sentence at the top that leads there -------------------- */
+
+.others { --ground: #FFF6E0; --ink: #14121F; --ring: #14121F; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.25rem 3.5rem; align-items: start; padding: 4.5rem var(--side) 5rem; background: var(--ground); color: var(--ink); }
+.others p { margin-top: 1.5rem; }
+.others .address { font: 700 1.25rem/1.3 ui-monospace, Consolas, "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
+.others dt { margin-bottom: .5rem; font: 640 var(--t-label)/1.2 var(--display); letter-spacing: -.01em; }
+.others dd { padding: 1rem 1.25rem 1.1rem; border: var(--line) solid; }
+.others dd + dt { margin-top: 1.25rem; }
+.others dd:last-child { --ring: var(--ground); border-color: var(--ink); background: var(--ink); color: var(--ground); }
+/* On a phone it is short: patients read there, and have to get past it. */
+@media (max-width: 62rem) {
+  .others { grid-template-columns: minmax(0, 1fr); padding-block: 3.5rem 4rem; }
+  .others dl, .to-others { display: none; }
+}
+@media print { .others, .to-others { display: none; } }

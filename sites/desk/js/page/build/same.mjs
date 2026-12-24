@@ -4,7 +4,7 @@
 import { copyFile } from "node:fs/promises";
 import path from "node:path";
 
-const SAME = { desk: ["css/fold.css", "js/page/early.js", "js/page/fold.js", "js/page/speak.js"], evidence: ["css/others.css"] };
+const SAME = { desk: ["css/fold.css", "js/page/early.js", "js/page/fold.js", "js/page/speak.js"], evidence: ["css/both.css", "js/page/language.js"] };
 
 /** Puts them into a site that is being built. Its folders are there already. */
 export const copySame = (out) => Promise.all(Object.entries(SAME).flatMap(([site, files]) => files.map((file) => (

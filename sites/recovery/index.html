@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>The first weeks at home after a new hip or knee</title>
-<meta name="description" content="What the NHS and some of its hospitals advise on getting ready and on the weeks after a new hip or knee, and the signs that need a call at once.">
+<title><t>The first weeks at home after a new hip or knee</t></title>
+<meta name="description" content="<t>What the NHS and some of its hospitals advise on getting ready and on the weeks after a new hip or knee, and the signs that need a call at once.</t>">
 <meta name="theme-color" content="#1A5595">
 <script type="module" async blocking="render" src="js/page/early.js"></script>
 <meta property="og:site_name" content="A Hundred Like You">
 <meta property="og:type" content="website">
-<meta property="og:url" content="./">
-<meta property="og:title" content="The first weeks at home after a new hip or knee">
-<meta property="og:description" content="What the NHS and some of its hospitals advise on getting ready and on the weeks after a new hip or knee, and the signs that need a call at once.">
+<meta property="og:url" content="{{address}}">
+<meta property="og:title" content="<t>The first weeks at home after a new hip or knee</t>">
+<meta property="og:description" content="<t>What the NHS and some of its hospitals advise on getting ready and on the weeks after a new hip or knee, and the signs that need a call at once.</t>">
 <meta property="og:image" content="card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The first weeks at home. The same person five times: with a walking frame, twice with a stick, without one, and walking a dog.">
+<meta property="og:image:alt" content="<t>The first weeks at home. The same person five times: with a walking frame, twice with a stick, without one, and walking a dog.</t>">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="ui/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ui/icon-180.png">
@@ -25,31 +25,32 @@
 <link rel="stylesheet" href="ui/ui.css">
 <link rel="stylesheet" href="css/fold.css">
 <link rel="stylesheet" href="css/recovery.css">
-<link rel="stylesheet" href="css/others.css">
+<link rel="stylesheet" href="css/both.css">
 <script type="module" src="js/page/recovery.js"></script>
-<template id="rest"><link rel="modulepreload" href="js/page/voice.js"></template>
+<template id="rest"><link rel="modulepreload" href="js/page/voice.js">{{words}}</template>
 </head>
 <body>
-<a class="btn skip" href="#main">Skip to the text</a>
-<a class="btn skip" href="#guide">Skip to the message box</a>
+<a class="btn skip" href="#main"><t>Skip to the text</t></a>
+<a class="btn skip" href="#guide"><t>Skip to the message box</t></a>
 {{figures}}
-<aside class="call" aria-label="When to call at once">
-  <p class="at-once"><b>Call at once if</b> <a href="#urgent">All signs</a> <a class="back" href="#weeks">The weeks</a></p>
+<aside class="call" aria-label="<t>When to call at once</t>">
+  <p class="at-once"><b><t>Call at once if</t></b> <a href="#urgent"><t>All signs</t></a> <a class="back" href="#weeks"><t>The weeks</t></a></p>
   {{call}}
 </aside>
 
 <header class="top">
-  <a href="{{main}}/"><span>The recovery desk of </span>A&nbsp;Hundred Like You</a>
-  <button type="button" id="asked" hidden>Who was asked</button>
+  <a href="{{main}}/"><t><span>The recovery desk of </span>A&nbsp;Hundred Like You</t></a>
+  <button type="button" id="asked" hidden><t>Who was asked</t></button>
   {{ai}}
 </header>
 
 <main id="main" tabindex="-1">
   <div class="opening">
-    <h1 class="t-poster">The first weeks at home.</h1>
-    <p class="t-lead">What the NHS and some of its hospitals advise about a new hip or knee, in the order it happens. Your hospital's own instructions come first. <a class="to-others" href="#others">Other websites can ask this desk, too.</a></p>
+    {{language}}
+    <h1 class="t-poster"><t>The first weeks at home.</t></h1>
+    <p class="t-lead"><t>What the NHS and some of its hospitals advise about a new hip or knee, in the order it happens. Your hospital's own instructions come first.</t> <a class="to-others" href="#others"><t>Other websites can ask this desk, too.</t></a></p>
   </div>
-  <nav id="weeks" aria-label="The weeks">
+  <nav id="weeks" aria-label="<t>The weeks</t>">
     <ol class="weeks">{{weeks}}</ol>
   </nav>
 
@@ -58,38 +59,38 @@
   <section class="urgent-signs" id="urgent" aria-labelledby="signs-title">
     <header>
       <div>
-        <h2 class="t-title" id="signs-title" tabindex="-1">Call at once if</h2>
-        <p>999 and 111 are the numbers in England. In another country, call the emergency number there.</p>
+        <h2 class="t-title" id="signs-title" tabindex="-1"><t>Call at once if</t></h2>
+        <p><t>999 and 111 are the numbers in England. In another country, call the emergency number there.</t></p>
       </div>
       <fieldset class="choices joints">
-        <legend class="ears">Show the signs for</legend>
-        <label><input type="radio" name="joint" id="show-knee"><span>A new knee</span></label>
-        <label><input type="radio" name="joint" id="show-hip"><span>A new hip</span></label>
+        <legend class="ears"><t>Show the signs for</t></legend>
+        <label><input type="radio" name="joint" id="show-knee"><span><t>A new knee</t></span></label>
+        <label><input type="radio" name="joint" id="show-hip"><span><t>A new hip</t></span></label>
       </fieldset>
     </header>
     <div class="lists">{{signs}}</div>
   </section>
 
   <section class="whose-advice pair" aria-labelledby="whose-title">
-    <h2 class="t-title" id="whose-title">Whose advice is this?</h2>
+    <h2 class="t-title" id="whose-title"><t>Whose advice is this?</t></h2>
     <ul class="t-text">
-      <li>{{whose}} The link on each card leads to the page itself. None of them runs this desk or has checked it.</li>
-      <li>The words on the cards are ours, and shorter. We read the pages on {{checked}} or later. <a href="sources">Our notes</a> say where on a page each statement stands.</li>
-      <li>Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="noreferrer">Open Government Licence v3.0</a>.</li>
-      <li>Hospitals differ. Where yours tells you something else, do what yours says.</li>
-      <li>We are not doctors, and this desk doesn't know you. If something worries you, ask your hospital or your GP, or <a href="tel:111">call 111</a>.</li>
+      <li><t>{{whose}} The link on each card leads to the page itself. None of them runs this desk or has checked it.</t></li>
+      <li><t>The words on the cards are ours, and shorter. We read the pages on {{checked}} or later. <a href="sources">Our notes</a> say where on a page each statement stands.</t></li>
+      <li><t>Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="noreferrer">Open Government Licence v3.0</a>.</t></li>
+      <li><t>Hospitals differ. Where yours tells you something else, do what yours says.</t></li>
+      <li><t>We are not doctors, and this desk doesn't know you. If something worries you, ask your hospital or your GP, or <a href="tel:111">call 111</a>.</t></li>
     </ul>
   </section>
 
   {{others}}
 
   <section class="ways" aria-labelledby="ways-title">
-    <h2 class="t-poster" id="ways-title">And after six months?</h2>
-    <p class="t-lead">The NHS asked people again about six months after the operation. {{desks}} hospital desks can tell you together how it went for people who started out like you.</p>
-    <p><a class="btn" href="{{main}}/">Ask A Hundred Like You</a></p>
+    <h2 class="t-poster" id="ways-title"><t>And after six months?</t></h2>
+    <p class="t-lead"><t>The NHS asked people again about six months after the operation. {{desks}} hospital desks can tell you together how it went for people who started out like you.</t></p>
+    <p><a class="btn" href="{{main}}/"><t>Ask A Hundred Like You</t></a></p>
     <img src="people.svg" alt="" width="1312" height="150" loading="lazy">
   </section>
 </main>
-<aside id="guide" aria-label="Ask the recovery desk"><p class="no-guide" role="alert"><span>The guide hasn't loaded. Everything on this page can be read without it.</span> <a href="">Try again</a></p></aside>
+{{guide}}
 </body>
 </html>
