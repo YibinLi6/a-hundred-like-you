@@ -472,7 +472,7 @@ const sentences = {
   "What might help?": "什么可能有帮助？",
   "1 card": "1张卡片",
   "{1} cards": "{1}张卡片",
-  "We know the result of one operation in four.": "每四台手术里，我们知道一台的结果。", // not read yet
+  "We know the result of one operation in four.": "每四台手术里，我们只知道一台的结果。", // not read yet
   "How sure is this?": "这个数字有多可靠？",
   "Check it yourself": "自己核对（英文）", // not read yet
   "Give or take: {1} to {2}.": "大致在{1}到{2}之间。",
