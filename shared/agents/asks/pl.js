@@ -23,7 +23,7 @@ export default {
   worse: "gorszy/gorsza/gorsze/gorzej/lepszy/lepsza/lepsze/lepiej/dobry/zły",
   compare: "czy to dużo/mało/normalne/normalna/zwykłe/częste/sporo | to dużo/mało/normalne | powyżej/poniżej średniej",
   meaning: "co to/ta/te/ten znaczy/oznacza | co … znaczy/oznacza/oznaczają/znaczą | nie rozumiem | wyjaśni*/wytłumacz*",
-  wrong: "co może/mogłoby/się … pójść/iść/stać źle/nie | coś … pójdzie/poszło/pójść nie/źle | powikłan*/komplikac* | jakie/jest/duże ryzyko/zagrożenia/niebezpieczeństwa | czy operacja/to jest ryzykowna/niebezpieczna/ryzykowne/niebezpieczne | najgorsz*",
+  wrong: "co może/mogłoby/się … pójść/iść/stać źle/nie | coś … pójdzie/poszło/pójść nie/źle | powikłan*/komplikac* | jakie/jest/duże/są ryzyko/ryzyka/zagrożenia/niebezpieczeństwa | czy operacja/to jest ryzykowna/niebezpieczna/ryzykowne/niebezpieczne | najgorsz*",
   safe: "bezpieczne/bezpieczna/ryzykowne/ryzyko dla mnie/niej/niego/mamy/taty | w moim/jej/jego/tym wieku",
   safeAlone: "czy to jest bezpieczne/niebezpieczne/ryzykowne | czy to/jest bezpieczne/niebezpieczne/ryzykowne | czy operacja jest bezpieczna/niebezpieczna/ryzykowna | czy ta/taka operacja jest bezpieczna/niebezpieczna/ryzykowna | jak/na ile bezpieczna/niebezpieczna/ryzykowna jest operacja | czy zabieg jest bezpieczny/niebezpieczny/ryzykowny",
   behind: `tylko/zaledwie/jedynie @n | @n … nie | to wszystko | pozostałych/pozostali/pozostałymi/reszta/resztą/inni/innymi/innych | większość … nie | dobrze czy źle | źle czy dobrze | dużo czy mało | to … mało/niewiele/słabo/źle | tak/bardzo/za/strasznie mało/niewiele | nie jest/za dużo/wiele

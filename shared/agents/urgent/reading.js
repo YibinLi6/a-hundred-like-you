@@ -59,9 +59,9 @@ export class Reading {
     return this.#find(line).length > 0;
   }
 
-  /** Whether a phrase of a line is all there is. */
+  /** Whether a phrase of a line is all there is. A comma makes no difference: "OK, thanks". */
   isAll(line) {
-    return Boolean(this.#words[line]) && new RegExp(`^(?:${patternOf(this.#words[line], this.#words)})$`, "u").test(this.text);
+    return Boolean(this.#words[line]) && new RegExp(`^(?:${patternOf(this.#words[line], this.#words)})$`, "u").test(this.text.replaceAll(" / ", " "));
   }
 
   /** Whether a line is there and meant. With `doubt`, "what if" and "could" before it count as a question. */

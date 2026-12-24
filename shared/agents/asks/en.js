@@ -35,7 +35,7 @@ export default {
   went: "how did/was/were/well/good/is/are/has/have | what/how about | result/results | any good",
   worse: "worse | better | best | any good | good/bad/safe hospital/surgeon/place/one | is it/this/that good/bad | how good/bad",
   compare: `is/are that/this/it/those/these/@n … lot/much/many/few/little/low/high/normal/usual/average/common | above/below average | compared to/with | for everyone/everybody`,
-  meaning: `my/me/i … chance/chances/odds | chance/chances/odds … me/my/i | i/ill/im … likely/unlikely | percent/cent chance | what do/does/did this/that/it/these/those/they/the/@n … mean/say/tell | what this/that/it/the … mean/means | mean/means for/to me/us/her/him/my/our/mum/mom/dad
+  meaning: `my/me/i … chance/chances/odds | chance/chances/odds … me/my/i | i/ill/im … likely/unlikely | percent/cent chance | what do/does/did this/that/it/these/those/they/the/usual/@n … mean/say/tell | what this/that/it/the … mean/means | mean/means for/to me/us/her/him/my/our/mum/mom/dad
     dont/not/cant/cannot understand/follow | dont/not get it/this/that | explain this/that/it/the/to | what am i looking/seeing`,
   wrong: `what/anything/something/things/it/this/that … go/goes/went/going wrong | complication* | what/which/any/the/main/biggest/are risk/risks/danger/dangers | how risky/dangerous | is it/this/that/surgery risky/dangerous
     the/this/an operation/op/surgery risky/dangerous | worst … happen`,
@@ -63,7 +63,8 @@ export default {
     make/makes/making money | run/made/owned/paid by | whose is/page/site/website | who set/put this/it | you/this … charity/company/business/government/university | work/working for | commission | the catch | is this … reliable/legitimate/real/proper/advertising | trust this/the page/site/website`,
   ownerAlone: "is this the/my hospital/trust | are you the/my hospital/trust | is this from the/my hospital/trust | are you with/at the/my hospital/trust",
   source: `where do/does/did/are/is/have … number/numbers/figure/figures/data/answers/information/this/that/these/it/they … from | where did/do you get | what are/is/whats the/your source/sources | whats the/your source/sources
-    how old/recent is/are the/this/these/your number/numbers/figure/figures/data/answers | cant/cannot be right/true | too good to be true | how sure/accurate/reliable | is that/this/it really/actually true/right/correct | is that/this/it true/right/correct | made up | make/made this/it/that up`,
+    how old/recent is/are the/this/these/your number/numbers/figure/figures/data/answers | cant/cannot be right/true | too good to be true | how sure/accurate/reliable | is that/this/it really/actually true/right/correct | is that/this/it true/right/correct | made up | make/made this/it/that up
+    raw data | what … based on | check these/the/those/your numbers/figures`,
   sourceAlone: "how do you know | how do you know this/that/it | how do you know all this/that",
   guide: `who am i | am i talking/speaking/chatting/writing/typing | who is this/it/that/there | whos this/there/that | is/are there/this/that/it/you … person/human/robot/bot/computer/machine/ai/chatbot/chatgpt/real | are/r you … nurse/doctor/surgeon/qualified/trained/alive/expert | on the other end | typing/writing this
     is there somebody/someone/anyone/anybody | is anyone/anybody/somebody/someone there | speak/talk to/with a/an/some/the … human/person/doctor/nurse | speak/talk to someone/somebody | have you had/got … knee/hip/one/it | trust you/what | your name`,
@@ -71,7 +72,7 @@ export default {
   page: `what is/does this page/site/website/desk … for/about/do/show | whats this/the page/site/website/desk … for/about | what can you/i/we do here | what can you/i/we do with/on this | what can you do for me | how does/do this/it/the … page/site/website work | how does/do this/it work/works | how do/can i/we use this/it | how do/can i/we start/begin`,
   pageAlone: "what is this/that/it | whats this/that/it | so/and/ok/hello/hi what is this/that/it | so/and/ok/hello/hi whats this/that/it | what is/whats this page/site/website/desk/thing/place/all/here | what is/whats all this/that | what is/whats this all about | what is/whats this for/about | what can/do you do",
   privacy: `who … see/sees/read/reads/get/gets/know/knows/has my/this/that/what/the … | who can see/read | where do/does/will/is/are my/this/that/what/it … go/sent/stored/kept/saved | is/are/stay/stays this/that/it/my/what … private/confidential/anonymous/secret
-    safe with you | do you keep/store/save/share/sell/record | privacy | tell my/the family/doctor/surgeon/hospital | who else sees/reads/knows`,
+    safe with you | do you keep/store/save/share/sell/record | what do/does/will you/it/this do/happens/happen with/to what/my/this | what happens to/with what/my/this | privacy | tell my/the family/doctor/surgeon/hospital | who else sees/reads/knows`,
   lasts: `how long ~ knee/knees/hip/hips/joint/joints/one/replacement/replacements/implant/implants/prosthesis last/hold | how long ~ knee/hip/joint replacement/replacements/joint/joints/implant/implants last/hold
     how long do/does/will/would knee/hip/joint replacements/implants last | how long do/does/will/would a/an/the/my/your/these/most artificial/replacement/metal/partial/total/knee/hip knee/hip/joint/one/replacement/implant last
     how long do/does/will/would artificial/replacement/metal knees/hips/joints last | how many years ~ knee/hip/joint/one/replacement/implant last | how many years do/does/will/would knee/hip/joint replacements/implants last
@@ -79,7 +80,7 @@ export default {
   elsewhere: `cataract/cataracts/shoulder/shoulders/elbow/elbows/ankle/ankles/wrist/wrists/hernia/hernias/gallbladder/gallstones/appendix/tonsils/hysterectomy/prostate/pacemaker/bypass/spine/spinal/bunion/bunions
     heart/back/neck/foot/hand/eye/brain/lung/kidney/bowel/breast/stomach surgery/operation/op | surgery/operation on/to my/the/her/his/their heart/back/neck/foot/feet/hand/hands/eye/eyes/brain/lung/kidney/bowel/breast/stomach`,
   helloAlone: "hello/hi/hey/hiya/hallo | hello/hi/hey there/again/all/everyone | good morning/afternoon/evening/day | hello/hi/hey good morning/afternoon/evening | how are you | how are you today/doing | hello/hi/hey how are you | hello/hi/hey how are you today/doing",
-  thanksAlone: `thanks/cheers | thank you | many thanks | thanks a lot | thank you/ever so/very much | thanks so/very much | thank you so/very much | thanks/thank you for your/the/this/that/all
+  thanksAlone: `thanks/cheers | thank you | many thanks | thanks a lot | thanks so/very much | thank you so/very much | thanks for this/that/everything | thank you for this/that/everything
     thank you for your/the/this/that/all help/answer/answers/time/information | thank you so/very much for your/the/this/that/all help/answer/answers/time/information | thanks for your/the/this/that/all help/answer/answers/time/information
     ok/okay/great/lovely/perfect/brilliant/good/wonderful thanks | ok/okay/great/lovely/perfect/brilliant/good/wonderful thank you | no thanks | no thank you`,
 };

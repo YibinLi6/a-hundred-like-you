@@ -42,7 +42,7 @@ export default {
   pageAlone: "bu/burası ne/nedir | bu/burası sayfa/site ne/nedir | ne yapabilirsin/yapabilirsiniz/yapabilir | neler yapabilirsin/yapabilirsiniz | peki bu ne/nedir",
   privacy: "kim/kimler gör*/oku*/bil* | kim … görüyor/görebilir/okuyor/okuyabilir/görür | gizli*/mahrem*/anonim* | saklıyor*/kaydediyor*/paylaşıyor*/satıyor* … | nereye gidiyor/gider",
   lasts: "protez*/diz*/kalça*/eklem*/implant* … kaç/ne yıl/sene/kadar dayan*/gider/kullanılır/yeter/götürür | protez*/eklem*/implant* ömrü",
-  elsewhere: "katarakt*/omuz*/omzum*/omzu/omzun*/dirsek*/dirseğ*/ayak bileğ*/bileği/bilek/fıtık*/fıtığ*/apandis*/bademcik*/prostat*/bypass/omurga* | kalp/göz/sırt/boyun/el/beyin ameliyat*",
+  elsewhere: "katarakt*/omuz*/omzum*/omzu/omzun*/dirsek*/dirseğ*/fıtık*/fıtığ*/apandis*/bademcik*/prostat*/bypass/omurga* | ayak/el bileğ*/bilek* | kalp/göz/sırt/boyun/el/beyin ameliyat*",
   helloAlone: "merhaba/selam/selamlar/merhabalar/günaydın | iyi günler/akşamlar/geceler/sabahlar | merhaba iyi günler/akşamlar | nasılsın/nasılsınız | merhaba nasılsın/nasılsınız",
   thanksAlone: `teşekkürler/teşekkür/sağol/sağolun/eyvallah | teşekkür ederim/ederiz | çok teşekkürler/teşekkür/sağol/sağolun | çok teşekkür ederim/ederiz | sağ ol/olun | çok sağ ol/olun
     yardım/yardımın/yardımınız/cevap/cevabın/cevabınız için teşekkürler/teşekkür/sağol/sağolun | yardım/yardımın/yardımınız/cevap/cevabın/cevabınız için teşekkür ederim/ederiz | yardım/yardımın/yardımınız/cevap/cevabın/cevabınız için çok teşekkürler/teşekkür | tamam/peki/hayır teşekkürler/sağol/sağolun | tamam/peki/hayır teşekkür ederim`,

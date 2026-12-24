@@ -47,7 +47,7 @@ export default {
   pageAlone: "was ist das/dies/hier | was ist das/dies hier | was können sie | was kannst du | und/aber was ist das",
   privacy: "wer kann/sieht/liest/bekommt/hat sehen/lesen/das/meine/was/zugriff | wer sieht/liest | datenschutz | vertraulich/anonym/privat | speichern/teilen/verkaufen sie/ihr/meine | wohin gehen/geht meine/das",
   lasts: `hält/halten/hielte ein/eine/das/die/mein/meine/so knie*/hüft*/gelenk*/prothese*/implantat*/kunstgelenk*/endoprothese* | hält/halten ein/eine/das/die/mein/meine neue/neues/künstliche/künstliches/künstlichen knie*/hüft*/gelenk*/prothese*
-    hält/halten so ein/eine/eine neue knie*/hüft*/gelenk*/prothese*/implantat* | hält/halten neue/künstliche knie*/hüft*/gelenk*/prothese* | haltbarkeit/lebensdauer`,
+    hält/halten so ein/eine neues/neue/künstliches/künstliche knie*/hüft*/gelenk*/prothese* | hält/halten neue/künstliche knie*/hüft*/gelenk*/prothese* | haltbarkeit/lebensdauer`,
   elsewhere: `grauer/grauen/graue star | katarakt*/schulter*/ellbogen*/ellenbogen*/sprunggelenk*/handgelenk*/leistenbruch*/gallenblase*/gallenstein*/blinddarm*/mandeln/mandeloperation*/prostata*/herzschrittmacher*/wirbelsäule*/bandscheibe*/herzoperation*/herzop/rückenoperation*/augenoperation*
     operation/op am/an herz/herzen/rücken/auge/augen/fuß/hals | operation/op an der/den hand/füßen/augen/wirbelsäule`,
   helloAlone: "hallo/hi/hey/moin/servus/tag/grüezi | guten morgen/tag/abend | grüß gott/dich/sie | hallo zusammen | hallo guten morgen/tag/abend | wie geht es dir/ihnen | wie gehts | hallo wie gehts | hallo wie geht es dir/ihnen",

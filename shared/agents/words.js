@@ -215,6 +215,12 @@ export class Words {
     return requestsIn(text).some((request) => isAsked(kind, request, this.#codes));
   }
 
+  /** Whether every sentence of a text is of one kind and nothing else: "Hello. Good morning!" */
+  isOnly(kind, text) {
+    const sentences = sentencesIn(text);
+    return sentences.length > 0 && sentences.every((sentence) => isAsked(kind, sentence, this.#codes));
+  }
+
   /**
    * What a text asks for, first things first: "sheet", "hospital", "recovery" and "evidence" for
    * who can answer it, "compare" and "meaning" when it asks whether what the page shows is much,
