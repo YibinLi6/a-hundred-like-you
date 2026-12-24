@@ -51,7 +51,7 @@
   },
   {
     "number": "36 of 100",
-    "source": "A made-up example of how a hospital tells a blurred figure of its own. With noise of 5 and about 200 answers, kit/lib/own.js gives it \"give or take 4\"",
+    "source": "A made-up example of how a hospital tells a blurred figure of its own. With noise of 5 and about 200 answers, kit/lib/own-check.js gives it \"give or take 4\"",
     "in": ["kit/README.md", "docs/FOR-HOSPITALS.md"]
   },
   {

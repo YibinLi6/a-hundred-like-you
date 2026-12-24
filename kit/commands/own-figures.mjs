@@ -4,7 +4,8 @@
 import { FEW, FEWEST_PEOPLE, ofHundred } from "../lib/answer.js";
 import { fromBase64Url } from "../lib/bytes.js";
 import { guessesRight, ownNoise } from "../lib/noise.js";
-import { blurredFigures, MOST_OFF, ownFigures } from "../lib/own.js";
+import { blurredFigures, ownFigures } from "../lib/own.js";
+import { MOST_OFF } from "../lib/own-check.js";
 import { howMany } from "../lib/text.js";
 import { mostAnswers } from "./totals.mjs";
 

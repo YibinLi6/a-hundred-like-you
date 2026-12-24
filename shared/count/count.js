@@ -11,7 +11,7 @@ import { isAnswerBefore, leavesOut, questionOf } from "../../kit/lib/catalogue.j
 import { addUp, canBeCounts, toCounts } from "../../kit/lib/hide.js";
 import { signatureFits } from "../../kit/lib/keys.js";
 import { binsOf, layoutOf, levelsOf } from "../../kit/lib/layout.js";
-import { checkFigures, fewerThan } from "../../kit/lib/own.js";
+import { checkFigures, fewerThan } from "../../kit/lib/own-check.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { checkStatement, folderOf } from "../../kit/lib/region.js";
 import { AGES, nameOf } from "./ages.js";

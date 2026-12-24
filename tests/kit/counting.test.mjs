@@ -5,7 +5,8 @@ import { parseCatalogue } from "../../kit/lib/catalogue.js";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { cellAt, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { noiseShare } from "../../kit/lib/noise.js";
-import { checkFigures, countedBehind, ownFigures, peopleBehind } from "../../kit/lib/own.js";
+import { ownFigures } from "../../kit/lib/own.js";
+import { checkFigures, countedBehind, peopleBehind } from "../../kit/lib/own-check.js";
 import { noRoomFor, rowsToCount, tally } from "../../kit/lib/tally.js";
 import { missingYes, unknownAnswers } from "../../kit/lib/unknown.js";
 

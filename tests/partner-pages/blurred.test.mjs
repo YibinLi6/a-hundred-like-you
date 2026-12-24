@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deskPage } from "../../sites/desk/js/page/build/desk.mjs";
-import { html } from "../../sites/desk/js/page/build/html.mjs";
+import { fill } from "../../sites/desk/js/page/build/html.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 
 const [catalogue, facts] = await Promise.all(["catalogue", "facts"].map((name) => readJson(inRoot("shared", "catalogue", `${name}.json`))));
@@ -18,7 +18,7 @@ function pageOf(figures, noise) {
     usual: { notCompared: NOT_COMPARED, figures: {} }, table: Array.from({ length: 270 }, (_, i) => (i * 7919) % 65_536),
   };
   const page = deskPage({ desk, region: { name: "North", desks: [desk] }, catalogue, facts, all: {}, main: "https://main.example", source: null });
-  const words = (part) => html`${part}`.text.replace(/<[^>]+>/g, " ").replace(/&#(\d+);/g, (_, sign) => String.fromCharCode(sign)).replace(/\s+/g, " ");
+  const words = (part) => fill("{{part}}", { part }).replace(/<[^>]+>/g, " ").replace(/&#(\d+);/g, (_, sign) => String.fromCharCode(sign)).replace(/\s+/g, " ");
   return Object.fromEntries(["joints", "limits", "lead"].map((name) => [name, words(page[name])]));
 }
 

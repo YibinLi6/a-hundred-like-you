@@ -5,7 +5,7 @@
 // A hospital in a region that agreed on noise blurs its own figures. Then each says how far it can be off.
 
 import { leavesOut } from "../../../../../kit/lib/catalogue.js";
-import { fewerThan } from "../../../../../kit/lib/own.js";
+import { fewerThan } from "../../../../../kit/lib/own-check.js";
 import { sayChance, sayShare, WHAT_IS_USUAL } from "../../../../../shared/count/say-chance.js";
 import { bound } from "../../../../recovery/js/page/build/words.mjs";
 import { html } from "./html.mjs";

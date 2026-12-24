@@ -6,7 +6,8 @@ import { FEW, FEWEST_PEOPLE } from "../kit/lib/answer.js";
 import { leavesOut } from "../kit/lib/catalogue.js";
 import { layoutOf, levelsOf } from "../kit/lib/layout.js";
 import { ownNoise } from "../kit/lib/noise.js";
-import { blurredFigures, MOST_OFF, ownFigures } from "../kit/lib/own.js";
+import { blurredFigures, ownFigures } from "../kit/lib/own.js";
+import { MOST_OFF } from "../kit/lib/own-check.js";
 import { chanceToGuess, distance, EDITION, epsilonAt, fixedSecrets, LEFT_OVER, placeIn, regionTotals, tablesOfOne } from "./noise-facts.mjs";
 
 /** Noise of 7 is here because it protects with own figures as noise of 5 does without. */

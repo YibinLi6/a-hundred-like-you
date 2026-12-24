@@ -1,7 +1,7 @@
 // Writes the page of one hospital's desk: who is speaking, its figures joint by joint, and what
 // they can't say. All of it is in the page before any script runs.
 
-import { fewerThan, MOST_OFF } from "../../../../../kit/lib/own.js";
+import { fewerThan, MOST_OFF } from "../../../../../kit/lib/own-check.js";
 import { WHAT_THE_RANGE_IS } from "../../../../../shared/count/say-chance.js";
 import { bound } from "../../../../recovery/js/page/build/words.mjs";
 import { guidePart } from "./ai.mjs";

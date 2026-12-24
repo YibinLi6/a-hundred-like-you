@@ -11,7 +11,8 @@ import { parseCsv } from "../../kit/lib/csv.js";
 import { addUp, toCounts } from "../../kit/lib/hide.js";
 import { guessesRight } from "../../kit/lib/noise.js";
 import { openRegion } from "../../kit/lib/open.js";
-import { countedBehind, ownFigures } from "../../kit/lib/own.js";
+import { ownFigures } from "../../kit/lib/own.js";
+import { countedBehind } from "../../kit/lib/own-check.js";
 import { withFewPeople, withOneAnswer } from "../../kit/lib/totals.js";
 import { Clinics, CLINICS } from "./clinics.mjs";
 
@@ -158,6 +159,7 @@ test("noise that hides next to nobody does not pass in silence", (t) => {
   const weak = new Clinics().publishAll({ noise: 1 });
   t.after(weak.remove);
   assert.match(weak.must(...weak.bundling()), /somebody who knows everybody else's answers still guesses right 81 of 100 times\nwhether one person took part, if that person answered all 3 questions, and 89 of 100 times at\na desk that gives figures of its own\./);
+  assert.match(weak.must("verify", "site"), /By agreement every total carries noise, about 1 person in each cell\./);
   assert.match(README, /`bundle` tells you how often this guess is right with your own questions/);
 });
 

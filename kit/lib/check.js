@@ -6,7 +6,7 @@ import { addUp, canBeCounts, MOST_IN_TOTAL, toCounts } from "./hide.js";
 import { signatureFits } from "./keys.js";
 import { layoutOf } from "./layout.js";
 import { openRegion } from "./open.js";
-import { checkFigures, countedBehind, peopleBehind, roomForNoise } from "./own.js";
+import { checkFigures, countedBehind, peopleBehind, roomForNoise } from "./own-check.js";
 import { inParallel } from "./parallel.js";
 import { PlainError } from "./plain-error.js";
 import { chanceIfRandom } from "./random.js";
@@ -225,7 +225,7 @@ function checkSums(region, catalogue, totals, statements, findings) {
 function aboutNoise({ noise }, statements) {
   const desks = givingFigures(statements).length;
   const own = desks === 0 ? "" : ` So does each figure that ${desks === 1 ? "1 desk gives of its" : `${desks} desks give of their`} own.`;
-  return `By agreement every total carries noise, about ${noise} people in each cell.${own}`;
+  return `By agreement every total carries noise, about ${noise} ${noise === 1 ? "person" : "people"} in each cell.${own}`;
 }
 
 const givingFigures = (statements) => statements.filter((statement) => statement?.figures);
