@@ -452,14 +452,16 @@ const clockByHand = (page) => page.evaluate(async () => {
     }
     return frames;
   };
-  const canvas = stage.querySelector("canvas"), dots = () => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+  const canvas = stage.querySelector("canvas"), copy = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  /** Read from a copy: Chrome paints a canvas in another way as soon as it has been read a few times. */
+  const dots = () => { const { width, height } = canvas; Object.assign(copy.canvas, { width, height }); copy.drawImage(canvas, 0, 0); return copy.getImageData(0, 0, width, height).data; };
   /** What the canvas shows now, and how many of its dots are clearly not as in an older picture. */
   window.look = dots;
   window.unlike = (old) => { const now = dots(); let n = 0; for (let i = 0; i < now.length; i++) if (i % 4 < 3 && Math.abs(now[i] - old[i]) > 60) n++; return n; };
 });
 
-test("where frames come slowly only those walk whom a number is about, and it ends with the same picture", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t, { width: 390, height: 640 });
+test("where frames come slowly a new question is there at once, only those walk whom a number is about, and it ends with the same picture", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t, { width: 390, height: 640, options: ", idleFor: 0" });
   await clockByHand(page);
   const { quick, slow, unlikely } = await page.evaluate(async () => {
     const out = {}, pictures = {}, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -467,12 +469,13 @@ test("where frames come slowly only those walk whom a number is about, and it en
       crowd.scene("arrive"); await turn(6000, step); // the crowd sees how long a frame takes with everybody on their feet
       await wait(600); // and makes the pictures of them
       const move = async (call) => {
-        let over = null, passed = 0;
-        const begun = performance.now(), work = [];
-        call().then(() => { over ??= performance.now() - begun; });
-        for (; over === null && passed < 9000; passed += step) work.push(...await turn(step, step));
+        let over = false;
+        const work = [];
+        call().then(() => { over = true; });
+        for (let passed = 0; !over && passed < 9000; passed += step) work.push(...await turn(step, step));
         await wait(600);
-        return { over, work: work.reduce((sum, one) => sum + one, 0) / work.length };
+        const busy = work.filter(Boolean);
+        return { frames: busy.length, most: Math.max(...busy) };
       };
       out[pace] = { asks: await move(() => crowd.scene("kneel")), shows: await move(() => crowd.show({ counted: 12, partly: 30 })) };
       pictures[pace] = look();
@@ -480,29 +483,31 @@ test("where frames come slowly only those walk whom a number is about, and it en
     return { ...out, unlikely: unlike(pictures.quick) };
   });
   const said = JSON.stringify({ quick, slow });
-  assert.ok(slow.asks.over < 1300 && quick.asks.over > 1300, `nobody walks into a question: ${said}`);
-  assert.ok(slow.asks.work < quick.asks.work / 3, said);
-  assert.ok(slow.shows.over > 1300, `those walk whom the number is about: ${said}`);
+  assert.ok(slow.asks.frames <= 2 && quick.asks.frames > 80, `nobody walks into a question: ${said}`);
+  assert.ok(slow.asks.most < quick.asks.most * 1.1, `and that takes no more work than a frame in which all walk: ${said}`);
+  assert.ok(slow.shows.frames > 27, `those walk whom the number is about: ${said}`); // more than 1.3 seconds
   assert.ok(unlikely < 200, `in the end ${unlikely} values of the picture are not the same`);
 });
 
-test("whoever comes into sight also does so when the words get their place later, and may be on their way to go", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t, { width: 390, height: 640, options: ", slow: true" });
+test("there the old picture fades over the new one, also when the words get their place later. And people may change in the middle of a movement", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t, { width: 390, height: 640, options: ", slow: true, idleFor: 0" });
   await clockByHand(page);
-  const { first, last, later } = await page.evaluate(async () => {
+  const { covered, changed, later } = await page.evaluate(async () => {
     await turn(8000, 48);
-    const old = look();
+    const old = look(), isCovered = () => Boolean(stage.querySelector("[data-crowd-old]"));
     crowd.scene("kneel"); crowd.area({ top: 120 }, { now: true });
-    await turn(48, 48); const first = unlike(old);
-    await turn(3000, 48); const last = unlike(old), there = look();
+    await turn(48, 48); const covered = [isCovered()], changed = unlike(old);
+    await new Promise((resolve) => setTimeout(resolve, 600)); covered.push(isCovered()); // it fades by the browser's own clock
+    await turn(3000, 48); const there = look();
     // Other people come, and in the middle of that the page moves the stage and lets everybody hurry together.
     crowd.among({ like: 42, sex: "woman" }); await turn(96, 48);
     stage.style.position = "relative"; stage.style.top = "-30px"; crowd.area({}, { walk: true });
     await turn(9000, 48);
     const shown = look(); crowd.finish();
-    return { first, last, later: [unlike(there), unlike(shown)] };
+    return { covered, changed, later: [unlike(there), unlike(shown)] };
   });
-  assert.ok(first < last / 4, `after one frame ${first} values of the picture were new, in the end ${last}`);
+  assert.ok(changed > 10_000, `after one frame ${changed} values of the picture were new`);
+  assert.deepEqual(covered, [true, false], "whether the old picture was over it, after one frame and later");
   assert.ok(later[0] > 10_000 && later[1] < 200, `then there were others, and in the end everybody was in their place: ${later}`);
 });
 

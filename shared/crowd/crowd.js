@@ -37,11 +37,12 @@ const whole = (n) => Math.min(COUNT, Math.max(0, Math.round(Number(n) || 0)));
 const FADE = 420; // how long the colours of one scene take to become those of the next
 const SLIDE = 240; // how long the picture slides if people were seen where words are now
 const TOO_LONG = 30; // so many milliseconds may lie between two frames in which everybody moves
-const AT_A_TIME = 16; // so many new pictures of people are made in one go, so that no frame takes long
+const AT_A_TIME = 8; // so many new pictures of people are made in one go, so that no frame takes long
+const WINGS = 40; // so far beyond the edge somebody waits who is about to come in, in units of their size
 const NEAR = 24; // so many pixels above their place heads are still clear of the words there
 
 export class Crowd {
-  #element; #canvas; #pen; #watch; #sight; #ready; #still; #seed;
+  #element; #canvas; #pen; #proof; #watch; #sight; #ready; #still; #seed;
   #everyone; #actors; #leaving = []; #order; #waiting = []; #bold;
   #name = "arrive"; #joint = "knee"; #question; #state = { mode: "arrive", share: 1, front: 0 };
   #free = { top: 0, left: 0, right: 0, bottom: 0, from: 0, to: 0 }; #size = { w: 0, h: 0, d: 1 };
@@ -58,6 +59,7 @@ export class Crowd {
     if (getComputedStyle(element).position === "static") element.style.position = "relative";
     element.append(this.#canvas);
     this.#pen = this.#canvas.getContext("2d", { alpha: false });
+    this.#proof = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
     this.#everyone = hundred(seed).map((who) => new Actor(who));
     this.#actors = [...this.#everyone];
     this.#order = shuffle([...Array(COUNT).keys()], random(seed + 3)); // who gets their colours first
@@ -98,7 +100,7 @@ export class Crowd {
     this.#name = name; this.#joint = joint; this.#question = question; this.#marked = null;
     this.#state = name === "arrive" ? { mode: "arrive", share: 1, front: 0 } : { mode: "ask", share: 0, front: 0 };
     if (name === "arrive") this.#cast(this.#everyone);
-    return this.#place();
+    return this.#place({ now: name !== "arrive" && this.#isSlow });
   }
 
   /** The share of the desks that have answered, 0 to 1. That many people get their colours. */
@@ -207,8 +209,9 @@ export class Crowd {
   }
 
   /**
-   * Whether a hundred people on their feet are too much for this device. Then whoever goes into the shade
-   * is there at once, in a picture that comes into sight, and only those walk whom the number is about.
+   * Whether a hundred people on their feet are too much for this device. Then a new question is there at
+   * once, because in it all stand in the shade: the old picture fades over the new one. And when the number
+   * is shown, only those walk whom it is about. Of the others a picture comes into sight where they are now.
    * Others may be at work at the same time, so only the quickest of the last busy frames counts.
    */
   get #isSlow() { return this.#slow ?? (this.#pauses.length > 5 && Math.min(...this.#pauses) > TOO_LONG); }
@@ -243,13 +246,15 @@ export class Crowd {
   }
 
   /**
-   * Sends everybody to where the present state wants them. `again` is for another number of the same
-   * picture. The promise resolves when all of them have settled.
+   * Sends everybody to where the present state wants them, or puts them there `now`. `again` is for
+   * another number of the same picture. The promise resolves when all of them have settled.
    */
-  #place({ again = false } = {}) {
+  #place({ again = false, now = false } = {}) {
     if (!this.#size.w) return Promise.resolve();
-    const changes = !this.#walk && this.#send({ again }); // whoever is about to walk goes to what is wanted then
-    const fading = this.#still && (changes || this.#change) ? this.#snapshot() : null;
+    now ||= this.#still;
+    const changes = (now || !this.#walk) && this.#send({ again, now }); // whoever is about to walk goes to what is wanted then
+    const fading = now && (changes || this.#change) ? this.#snapshot() : null;
+    if (now) this.#change = null;
     this.#settled();
     const settled = new Promise((done) => { this.#waiting.push(done); this.#run(true); });
     return fading ? Promise.all([settled, fading]).then(() => {}) : settled;
@@ -307,7 +312,7 @@ export class Crowd {
       changes = true;
       if (now || this.#still) return actor.settle(goal);
       if (!actor.goal) { // not on stage yet: in from the nearer side, with empty hands
-        const side = goal.x < box.x + box.w / 2 ? -1 : 1, out = (side < 0 ? goal.x - box.x : box.x + box.w - goal.x) + goal.k * 40;
+        const side = goal.x < box.x + box.w / 2 ? -1 : 1, out = (side < 0 ? goal.x - box.x : box.x + box.w - goal.x) + goal.k * WINGS;
         actor.settle({ ...goal, x: goal.x + side * out, hold: null, name: null });
       }
       moves.push({ actor, goal, group: this.#group(i) });
@@ -395,12 +400,16 @@ export class Crowd {
     this.#later = setTimeout(() => {
       const missing = this.#actors.filter((actor) => !this.#fits(actor.print));
       if (this.#hidden || !missing.length) return;
-      for (const actor of missing.slice(0, AT_A_TIME)) this.#develops(actor);
+      for (const actor of missing.slice(0, AT_A_TIME / 2)) this.#develops(actor);
       this.#develop();
     }, 40);
   }
-  /** Makes the picture of somebody as they are now. */
-  #develops(actor, scene = this.#scene) { const { d } = this.#size; actor.print = { ...print(this.#item(actor, 0, null), scene, d), scene, d }; }
+  /** Makes the picture of somebody as they are now. Browsers put off the painting until a picture is needed, and then a hundred would be due in one frame. So each is needed at once. */
+  #develops(actor, scene = this.#scene) {
+    const { d } = this.#size;
+    actor.print = { ...print(this.#item(actor, 0, null), scene, d), scene, d };
+    this.#proof.drawImage(actor.print.image, 0, 0);
+  }
   /** Can a picture stand for somebody who stands still? */
   #fits(picture) { return picture?.scene === this.#scene && picture.d === this.#size.d && !picture.old; }
 
@@ -430,6 +439,7 @@ export class Crowd {
     g.fillStyle = scene.ground; g.fillRect(0, 0, w, h);
     let left = this.#still ? 0 : AT_A_TIME; this.#onFoot = 0;
     for (const a of [...this.#leaving, ...this.#actors]) {
+      if (!a.under && !a.fade && (a.x <= -a.k * WINGS || a.x >= w + a.k * WINGS)) continue; // nobody sees them yet
       const item = this.#item(a, off), { fade } = a, goes = a.next?.fades, calm = scene === base && !a.gesture, rests = fade ? !fade.leaves : calm && !a.moving;
       if ((goes ? !a.print : rests && !this.#fits(a.print)) && left-- > 0) this.#develops(a, goes ? scene : base);
       // For whoever is about to go any picture will do, and for whoever glides the one from before. For the others it has to fit.
@@ -454,7 +464,7 @@ export class Crowd {
     g.closePath(); g.fillStyle = scene.ink; g.fill();
   }
 
-  /** With reduced motion the old picture fades over the new one. */
+  /** The old picture fades over the new one: with reduced motion, and where a hundred people can't walk. */
   #snapshot() {
     this.#element.querySelector("[data-crowd-old]")?.remove();
     const old = document.createElement("canvas");
