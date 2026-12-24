@@ -288,7 +288,7 @@ export function offers(world) {
     assert.match(await textOf(long, "#guide .offer .sub"), /^You wrote “I have lived on my own for eleven years, since…”\. Shall I ask/); // enough to know which sentence is meant
     const words = await long.locator(".slips q").allInnerTexts();
     assert.equal(words.length, 2);
-    await long.waitForTimeout(800);
+    await long.waitForTimeout(1600);
     await long.getByRole("button", { name: "Ask both" }).click();
     await caption(long);
     assert.deepEqual(sent(words[0]).slice(0, 1), [words[0]]);

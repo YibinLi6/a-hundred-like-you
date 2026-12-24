@@ -12,7 +12,7 @@ export async function openSlips(page) {
   await page.waitForTimeout(800);
   if (await page.locator(".slips").isVisible()) return;
   await offer(page).locator(".what").click();
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(1600); // the yes stands where the finger was
 }
 
 /** Answers when the guide shows what it would send. A tap sooner than this was meant for something else. */

@@ -78,10 +78,11 @@ export function offer(code) {
   const button = document.getElementById("language");
   button.hidden = !code;
   if (!code) return;
-  const words = OFFERS[code].map((text) => Object.assign(document.createElement("span"), { textContent: text }));
+  const [full, brief] = OFFERS[code], words = [full, brief].map((text) => Object.assign(document.createElement("span"), { textContent: text }));
   words[1].className = "brief";
   button.lang = code;
-  button.setAttribute("aria-label", OFFERS[code][0]);
+  // On a phone one sees only the brief one. Whoever speaks to the phone says what they see, and whoever listens needs the full one.
+  button.setAttribute("aria-label", brief === full ? full : `${brief}, ${full}`);
   button.replaceChildren(...words);
 }
 
