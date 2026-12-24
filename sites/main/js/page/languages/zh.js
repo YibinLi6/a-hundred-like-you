@@ -27,7 +27,6 @@ const sentences = {
   "Skip to the guide": "跳到助手",
   "Chest pain, trouble breathing or a bad fall: call {1}. Anything else that can't wait: call {2}.": "胸口痛、呼吸困难或摔得很重：请拨打{1}。其他不能等的情况：请拨打{2}。",
   "How it works": "如何运作",
-  "AI guide": "AI助手",
   "Set up the AI guide": "设置AI助手",
   "AI guide: on": "AI助手：已开",
   "Load it again": "重新加载",

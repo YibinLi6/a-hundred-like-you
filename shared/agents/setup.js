@@ -2,6 +2,7 @@
 // computer. The key stays in this browser tab, or on this computer when the visitor asks
 // for that, and is only ever handed to the engine, which sends it to that provider.
 
+import { COMPANIES, companyOf } from "./companies.js";
 import { PlainFailure } from "./errors.js";
 
 const ITEM = "hundred-ai";
@@ -52,12 +53,10 @@ export class Setup {
    * [{ id, name, model, keyUrl, note, signIn, local, address }].
    */
   async providers() {
-    const { API_KEY_PROVIDERS } = await import("../runtime/ui.js");
-    const { OtariConnect } = await import("../runtime/otari-connect.js");
-    const { OpenRouterConnect } = await import("../runtime/openrouter-connect.js");
+    const [{ OtariConnect }, { OpenRouterConnect }] = await Promise.all([import("../runtime/otari-connect.js"), import("../runtime/openrouter-connect.js")]);
     const signIn = { [OtariConnect.NAME]: OtariConnect.isAvailable(), [OpenRouterConnect.NAME]: OpenRouterConnect.isAvailable() };
     return [
-      ...API_KEY_PROVIDERS.filter((provider) => provider.button !== false).map(({ name, model, keyUrl, accessNote }) => ({
+      ...COMPANIES.filter((company) => company.button !== false).map(({ name, model, keyUrl, accessNote }) => ({
         id: idOf(name), name, model, keyUrl, note: accessNote || "", signIn: signIn[name] === true, local: false,
       })),
       ...ON_THIS_COMPUTER.map(({ id, name, router, help }) => ({ id, name, model: "", keyUrl: help, note: "Free, and nothing leaves your computer", signIn: false, local: true, address: router })),
@@ -71,7 +70,7 @@ export class Setup {
    */
   async save({ provider = "", key = "", model = "", address = "", remember = false }) {
     const computer = ON_THIS_COMPUTER.find((one) => one.id === provider);
-    const setup = computer ? this.#onComputer(computer, { model, address }) : await this.#withKey({ provider, key, model });
+    const setup = computer ? this.#onComputer(computer, { model, address }) : this.#withKey({ provider, key, model });
     this.#keep({ ...setup, remembered: remember === true });
     await this.#onChange();
     return this.current;
@@ -84,13 +83,12 @@ export class Setup {
     return { provider: computer.id, name: computer.name, key: NO_KEY, router, model: String(model).trim(), local: true };
   }
 
-  async #withKey({ provider, key, model }) {
-    const { API_KEY_PROVIDERS, providerForApiKey } = await import("../runtime/ui.js");
+  #withKey({ provider, key, model }) {
     const pasted = String(key).trim();
     if (pasted.length < 8 || /\s/.test(pasted)) throw new PlainFailure("key-form", "That does not look like a whole key. Copy it again from the provider's page.");
-    const chosen = API_KEY_PROVIDERS.find((one) => idOf(one.name) === provider);
+    const chosen = COMPANIES.find((one) => idOf(one.name) === provider);
     // A key that starts like another provider's goes there, never to the one chosen by mistake.
-    const owner = providerForApiKey(pasted) || chosen;
+    const owner = companyOf(pasted) ?? chosen;
     if (!owner) throw new PlainFailure("provider-unknown", "Please choose the provider this key is from.");
     const wanted = owner === chosen ? String(model).trim() : "";
     return { provider: idOf(owner.name), name: owner.name, key: pasted, router: owner.router, model: wanted || owner.model, local: false };

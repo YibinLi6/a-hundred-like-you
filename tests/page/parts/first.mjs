@@ -503,6 +503,22 @@ export function first(world) {
     assert.ok((await boxes(page, "#how"))[0].top < 100, "the page jumped back up");
   });
 
+  test("whoever goes to the box after an early tap writes on, and nothing opens over it", async (t) => {
+    for (const name of ["AI guide", "My knee"]) {
+      const { before, letGo } = holdBack("**/js/page/start.js");
+      const page = await opening(t, world.sites, before), box = page.locator("#say");
+      await page.getByRole("button", { name }).click();
+      assert.equal(await page.locator(".held").count(), 1);
+      await box.click();
+      await box.pressSequentially("I want to kn");
+      letGo();
+      await ready(page);
+      await page.waitForTimeout(700);
+      await box.pressSequentially("eel");
+      assert.deepEqual([await box.inputValue(), await titleOf(page), await page.locator("dialog[open], .held").count()], ["I want to kneel", FIRST, 0], `after a tap on ${name}`);
+    }
+  });
+
   test("a page whose first scripts are missing says so by itself", async (t) => {
     let broken = true;
     const page = await opening(t, world.sites, (page) => page.route("**/crowd/crowd.js", (route) => (broken ? route.abort() : route.continue())), /Failed to (load|fetch)|ERR_FAILED/);
@@ -529,9 +545,12 @@ export function first(world) {
     await scene(page, "pictures");
   });
 
-  test("the button for the AI can be tapped before the page is whole", async (t) => {
-    const { before, letGo } = holdBack("**/js/page/start.js");
+  test("the button for the AI says from the start whether one is on, and can be tapped before the page is whole", async (t) => {
+    const { before, letGo } = holdBack("**/js/page/start.js"), kept = visitWith([], { off: true });
+    const off = await opening(t, world.sites, before, undefined, { kept });
+    await off.waitForFunction(() => document.getElementById("ai").textContent === "Set up the AI\u00A0guide", null, { timeout: 3000 });
     const page = await opening(t, world.sites, before);
+    assert.equal(await textOf(page, "#ai"), "AI guide: on");
     await page.getByRole("button", { name: "AI guide" }).click();
     letGo();
     await page.getByRole("dialog", { name: "Which AI should answer you?" }).waitFor();
