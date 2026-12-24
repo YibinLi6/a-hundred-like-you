@@ -1074,7 +1074,7 @@ const sentences = {
   "{1} may know more to ask.": "{1}也许还知道可以问什么。", // not read yet
   "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。", // not read yet
-  "They are ours too. The questions they send come onto this page.": "它们也是我们自己的。它们发来的问题会加到这张单子上。", // not read yet
+  "They are ours too, each with its own subject. The questions they send come onto this page.": "它们也是我们自己的，各讲一个主题。它们发来的问题会加到这张单子上。", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
   "Has the study behind these questions been withdrawn?": "这些问题依据的那项研究被撤回了吗？", // not read yet
@@ -1182,6 +1182,9 @@ const sentences = {
   "Shall I ask {1}?": "要我去问{1}吗？",
   "It is a website of its own, and ours too.": "它是一个独立的网站，也是我们自己的。", // not read yet
   "They are ours too.": "它们也是我们自己的。", // not read yet
+  "the first weeks at home": "回家后的头几周", // not read yet
+  "what research has found": "医学研究发现了什么", // not read yet
+  "They are ours too, each with its own subject.": "它们也是我们自己的，各讲一个主题。", // not read yet
   "To say yes or no, use the link “{1}” at the top of the page.": "要说“是”或“否”，请用页面顶部的链接“{1}”。", // not read yet
   "Hear the words and say yes or no.": "听一听原话，再说“是”或“否”。", // not read yet
   "What exactly?": "具体问什么？",

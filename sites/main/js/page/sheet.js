@@ -168,7 +168,7 @@ export function sheet(page) {
       if (open.length === 0) return;
       const isOne = open.length === 1;
       fill(theirs, isOne ? t`${nameOf(open[0].site)} may know more to ask.` : t`Two other websites may know more to ask.`);
-      fill(whose, isOne ? t`It is a website of its own, and ours too. The questions it sends come onto this page.` : t`They are ours too. The questions they send come onto this page.`);
+      fill(whose, isOne ? t`It is a website of its own, and ours too. The questions it sends come onto this page.` : t`They are ours too, each with its own subject. The questions they send come onto this page.`);
       letter.draw(open, FLOOR);
     }
     paper.querySelector(".asks").after(desks);

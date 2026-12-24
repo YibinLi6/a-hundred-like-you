@@ -1122,7 +1122,7 @@ const sentences = {
   "{1} may know more to ask.": "{1} quizá sepa qué más preguntar.", // not read yet
   "Two other websites may know more to ask.": "Otras dos páginas web quizá sepan qué más preguntar.", // not read yet
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "Es una página web aparte, y también es nuestra. Las preguntas que envíe se añaden a esta hoja.", // not read yet
-  "They are ours too. The questions they send come onto this page.": "También son nuestras. Las preguntas que envíen se añaden a esta hoja.", // not read yet
+  "They are ours too, each with its own subject. The questions they send come onto this page.": "También son nuestras, y cada una trata un tema. Las preguntas que envíen se añaden a esta hoja.", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
   "Has the study behind these questions been withdrawn?": "¿Se ha retirado el estudio en el que se basan estas preguntas?", // not read yet
@@ -1230,6 +1230,9 @@ const sentences = {
   "Shall I ask {1}?": "¿Pregunto a {1}?",
   "It is a website of its own, and ours too.": "Es una página web aparte, y también es nuestra.", // not read yet
   "They are ours too.": "También son nuestras.", // not read yet
+  "the first weeks at home": "las primeras semanas en casa", // not read yet
+  "what research has found": "lo que dicen los estudios", // not read yet
+  "They are ours too, each with its own subject.": "También son nuestras, y cada una trata un tema.", // not read yet
   "To say yes or no, use the link “{1}” at the top of the page.": "Para decir sí o no, use el enlace «{1}», al principio de la página.", // not read yet
   "Hear the words and say yes or no.": "Oír las palabras y decir sí o no.", // not read yet
   "What exactly?": "¿Qué exactamente?",

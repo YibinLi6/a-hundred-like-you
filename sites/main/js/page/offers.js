@@ -24,8 +24,11 @@ const SHARE = .56;
 const PHONE = matchMedia("(max-width: 40rem)"), ON_PHONE = .9;
 /** but, if they had as much, no less than this, in pixels. */
 const CROWD = 88;
-/** The looks of an offer, from the highest to the lowest: with the slips, without them, and in one row as high as the message box. */
-const LOOKS = [[], ["brief"], ["brief", "briefest"]];
+/**
+ * The looks of an offer, from the highest to the lowest: with the slips, the same in a low window with smaller type,
+ * without the slips, and in one row as high as the message box.
+ */
+const WHOLE = [[], ["flat"]], LOOKS = [...WHOLE, ["brief"], ["brief", "briefest"]], NAMES = [...new Set(LOOKS.flat())];
 
 /**
  * agents   the agents of the visit, with what they offer
@@ -80,13 +83,14 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
-    const { say, more, about, brief, to } = offerOf(all);
-    fill(title, [...say, ...more].map((sentence, i) => [i > 0 && SPACE, el("span", { class: more.includes(sentence) && "more" }, sentence)]));
+    const { say, more, about, brief, to } = offerOf(all, { isShort: PHONE.matches });
+    const after = (sentence, i) => [i > 0 && SPACE, sentence];
+    fill(title, [...say.map((sentence) => el("span", { class: "whole-words" }, sentence)), more.length > 0 && el("span", { class: "whole-words more" }, more.map(after))].filter(Boolean).map(after));
     fill(short, el("span", { class: "about" }, about), SPACE, brief);
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
     fill(slips, all.map(({ site, ...offer }) => {
-      const [name, whose] = to(site);
-      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), wordsOf(offer)), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), whose));
+      const [name, whose, subject = whose] = to(site);
+      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), wordsOf(offer)), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), el("span", { class: "whole-words whose" }, whose), el("span", { class: "whole-words subject" }, subject)));
     }));
     if (from < Infinity || element.offsetHeight) comesUp();
   }
@@ -124,7 +128,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   addEventListener("scroll", () => { if (isWaiting && !isReading()) draw(); }, { passive: true });
 
   function wear(look) {
-    for (const name of LOOKS.at(-1)) element.classList.toggle(name, look.includes(name));
+    for (const name of NAMES) element.classList.toggle(name, look.includes(name));
     keepRoom();
     return stage.free;
   }
@@ -140,8 +144,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     const at = scrollY, top = topOf(), had = wear(LOOKS.at(-1));
     const least = had && Math.max((PHONE.matches ? ON_PHONE : SHARE) * had.people, Math.min(CROWD, had.people));
     const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
-    if (isWhole) wear(LOOKS[0]);
-    else LOOKS.find((look) => isFine(wear(look)));
+    (isWhole ? WHOLE : LOOKS).find((look) => isFine(wear(look))); // if none is, it wears the lowest of them
     const by = at > 0 && top < innerHeight ? topOf() - top : at - scrollY; // at its foot the page was shorter for a moment
     if (by) scrollBy({ top: by, behavior: "instant" }); // by nothing it would still stop a page that glides somewhere
   }

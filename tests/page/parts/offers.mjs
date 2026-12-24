@@ -13,7 +13,7 @@ import { remember } from "./languages.mjs";
 const KNEELING = { scene: "answer", question: "knee-kneel" };
 /** Somebody lives alone and wants to kneel. */
 const ALONE = "What should somebody who lives alone get ready before a new knee?", KNEEL = "What helps people kneel after a new knee?", SHOP = "What helps people do their own shopping after a new knee?";
-const BOTH = /^You wrote “I live alone”\. Shall I ask two other websites\? They are ours too\./;
+const BOTH = /^You wrote “I live alone”\. Shall I ask two other websites\? They are ours too, each with its own subject\./;
 /** What the official checker presses while an answer is on its way, if it can see it. */
 const STOPPER = /^(no|cancel|decline|deny|don'?t|do not|not now|keep|back|close|stop|reject|dismiss|never mind)\b/i;
 
@@ -87,7 +87,7 @@ export function offers(world) {
 
   test("while they are asked the words stay in sight, and nothing jumps", async (t) => {
     // With another language on offer there are four things at the top of a phone, and little room for "256 desks, 2 websites".
-    for (const [width, height, locale] of [[1440, 900, "en-GB"], [768, 1024, "en-GB"], [390, 844, "en-GB"], [390, 844, "es-ES"]]) {
+    for (const [width, height, locale] of [[1440, 900, "en-GB"], [1366, 650, "en-GB"], [768, 1024, "en-GB"], [390, 844, "en-GB"], [390, 844, "es-ES"]]) {
       const desk = gate(), asked = "What helps people with stairs after a new knee?";
       world.sites.model.when(asked, desk.step);
       t.after(desk.open);
@@ -264,7 +264,8 @@ export function offers(world) {
   });
 
   // A laptop shows both letters and both desks at once, or a visitor sees that websites are asked only after one more click.
-  for (const [width, height] of [[1440, 800], [1440, 900], [1680, 903]]) {
+  // Windows of 1366 by 768, 1536 by 864 and 1440 by 900 have this much for a page, below the browser's own bars.
+  for (const [width, height] of [[1366, 650], [1440, 775], [1440, 900], [1536, 730], [1680, 903]]) {
     test(`two letters stand there at once at ${width}x${height}, with their desks and the hundred`, async (t) => {
       const page = await open(t, { width, height });
       await page.locator("#answer:not(.asking) .whom:not(:empty)").waitFor();
@@ -272,8 +273,9 @@ export function offers(world) {
       await offer(page).waitFor();
       await page.waitForTimeout(500);
       const { room, bar } = await people(page);
-      assert.ok(room >= .6 * had.room && bar <= height / 4, `people have ${room} of ${had.room} pixels, and the bar has ${bar}`);
+      assert.ok(room >= .6 * had.room && bar <= .27 * height, `people have ${room} of ${had.room} pixels, and the bar has ${bar}`);
       assert.equal(await page.evaluate(() => scrollY), 0);
+      for (const { bottom } of await boxes(page, "#answer h1, #answer .sides, #answer .next .btn")) assert.ok(bottom <= height - bar, "the number, the switch or the next step is covered");
       const all = await boxes(page, ".slips :is(q, img, p b)");
       assert.equal(all.length, 7); // two letters, the one who holds them out, two who take them, and where they sit
       for (const one of all) assert.ok(one.height > 0 && one.top >= height - bar && one.bottom <= height, JSON.stringify(one));
@@ -285,7 +287,7 @@ export function offers(world) {
     const LONG = [["alone", "I have lived on my own for eleven years, since my husband died, and I manage"], ["upstairs", "the only bathroom we have is up a very steep flight of fourteen stairs at the back"]];
     const [before, short, long] = await Promise.all([null, [["alone", "I live alone"]], LONG].map((told) => open(t, { told })));
     for (const page of [short, long]) await offer(page).waitFor();
-    for (const [width, height, looks] of [[1920, 950, "slips slips"], [1440, 900, "slips"], [1440, 800, "slips"], [1366, 641, "line line"], [1024, 768, "slips slips"], [768, 1024, "line line"], [390, 844, "row row"], [390, 664, "row row"], [360, 640, "row row"], [320, 568, "row row"]]) {
+    for (const [width, height, looks] of [[1920, 950, "slips slips"], [1440, 900, "slips"], [1440, 800, "slips"], [1366, 641, "slips line"], [1024, 768, "slips slips"], [768, 1024, "line line"], [390, 844, "row row"], [390, 664, "row row"], [360, 640, "row row"], [320, 568, "row row"]]) {
       for (const page of [before, short, long]) await page.setViewportSize({ width, height });
       await short.waitForTimeout(500);
       const had = await people(before);
