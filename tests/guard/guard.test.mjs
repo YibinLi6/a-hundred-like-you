@@ -139,6 +139,8 @@ test("only finished sentences are shown while a text is written", () => {
 test("references are listed once each, in order", () => {
   assert.deepEqual(referencesIn("[E07] [count:knee-kneel] E07 (H03) [e7]").map(({ ref }) => ref), ["E07", "count:knee-kneel", "H03"]);
   assert.deepEqual(readReference("rrf : knee-kneel"), { kind: "hospital", ref: "RRF:knee-kneel", code: "RRF", question: "knee-kneel" });
+  assert.deepEqual(readReference("Everyone: knee-kneel : rest"), { kind: "number", ref: "everyone:knee-kneel:rest", question: "knee-kneel" });
+  assert.equal(readReference("count:knee-kneel:rest"), null, "among those like the visitor it is [rest:knee-kneel]");
   assert.equal(readReference("nothing"), null);
 });
 
