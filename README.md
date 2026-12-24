@@ -31,7 +31,7 @@ No key needed.
 
 There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Without an AI you can't talk freely with the guide, or ask other teams' agents. A key of your own or a model on your computer brings the agents back.
 
-Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the page follows. The research and advice cards of our two other websites stay in English. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. An AI made both translations. [Who has checked them](docs/LANGUAGES.md) is written down.
+Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the page follows. The research and advice cards of our two other websites are translated, too, with the English one tap away. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. An AI made both translations. [Who has checked them](docs/LANGUAGES.md) is written down.
 
 ## Why 256 desks, when the records are public?
 

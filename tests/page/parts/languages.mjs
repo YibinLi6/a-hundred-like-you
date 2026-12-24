@@ -3,15 +3,18 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { inRoot, readJson } from "../../../tools/files.mjs";
 import { listen } from "../helpers/ears.mjs";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { askHere, letter, offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { caption, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
+import { cards as inEnglish } from "../helpers/spoken.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, wayOn, write } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { answered } from "./walk.mjs";
 
+const CARD = new Map(inEnglish.map((card) => [card.ref, card]));
 const PHONE = { width: 390, height: 844 };
 const WIDTHS = [[1440, 900], [1024, 768], [390, 844], [360, 640]];
 const GOALS = [
@@ -28,8 +31,10 @@ const SPANISH = {
   urgent: /llame al 999.*llame al 111/,
   headline: "Antes de decir que sí, conozca a cien personas como usted.",
   figure: /^\d+ de cada 100 personas como usted /,
-  cards: /Lo que sigue está en inglés\./,
+  byAi: ["Traducción de una IA. Ninguna persona la ha revisado.", "Leer en inglés"], original: ["Este es el original, en inglés.", "Leer la traducción"],
+  inEnglish: "Esta ficha está en inglés.", maybe: "La respuesta puede estar en inglés.",
   words: "Quiero volver a arrodillarme en mi jardín y dormir toda la noche. Es la rodilla.", alone: "Vivo sola", askBoth: "Preguntar a las dos",
+  whenToCall: "¿Cuándo tengo que llamar a un médico después de la operación?",
   sheet: ["Para mi cita", "Lo que me importa", "de cada 100 personas como yo", "Lo que quiero preguntar"],
   forMother: { words: "Mi madre ya no puede ponerse los calcetines. Es la cadera.", figure: /^\d+ de cada 100 personas como su madre /, sheet: "Para la cita de mi madre" },
 };
@@ -41,16 +46,18 @@ const CHINESE = {
   urgent: /请拨打999.*请拨打111/,
   headline: "点头之前，先见见 一百个像您这样的人。", // the line ends between the two
   figure: /^每100个像您这样的人中，有 ?\d+ ?人能/,
-  cards: /下面的内容是英文。/,
+  byAi: ["由人工智能（AI）翻译，还没有人检查过。", "看英文原文"], original: ["这是英文原文。", "看中文翻译"],
+  inEnglish: "这张卡片是英文的。", maybe: "回答可能是英文的。",
   words: "我想再跪在花园里种花，晚上睡个整觉。是膝盖。", alone: "我一个人住", askBoth: "两个都问",
+  whenToCall: "手术后什么时候要给医生打电话？",
   sheet: ["我看医生用的问题单", "我在意的事", "每100个像我这样的人中，有", "我想问的问题"],
   forMother: { words: "我妈妈已经穿不上袜子了。是胯部。", figure: /^每100个像您妈妈这样的人中，有 ?\d+ ?人能/, sheet: "我妈妈看医生用的问题单" },
 };
 
 /** Words that hardly a sentence of ours does without in English, and that no other language of the page has. */
 const ENGLISH = "(?<![\\p{L}\\p{N}])(?:the|and|of|you|your|with|were|this|that|what|have|from|people|could|who)(?![\\p{L}\\p{N}])";
-/** Where English may stand: the way back to it, a desk's own cards, names of others, the words that go out, what a desk said to whoever listens, and the surgeon's copy. */
-const MAY_BE_ENGLISH = "#language, #name, .voice [lang=en], #help article, #weeks article, .card, a[lang=en], .own > [lang=en], .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
+/** Where English may stand: the way back to it, names of others and of a hospital, the words that go out, what a desk said to whoever listens, and the surgeon's copy. */
+const MAY_BE_ENGLISH = "#language, #name, .voice [lang=en], a[lang=en], .own > [lang=en], .own-figure h2, .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
 
 /** Texts in sight that somebody who reads no English can't read, with the names that a screen reader says. */
 const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => {
@@ -75,6 +82,25 @@ function filesOf(page) {
   const files = [];
   page.context().on("request", (request) => { if (/\/languages\//.test(request.url())) files.push(new URL(request.url()).pathname); });
   return files;
+}
+
+/** Holds back what the desks' cards say in a language until come() is called. `asked` has the address of every request for it. */
+async function late(page, code) {
+  const asked = [];
+  let come;
+  const comes = new Promise((go) => { come = go; });
+  await page.context().route(`**/cards.${code}.json`, async (route) => {
+    asked.push(route.request().url());
+    await comes;
+    await route.continue().catch(() => {}); // nobody may be waiting for it any more
+  });
+  return { asked, come };
+}
+/** How long something takes, in milliseconds. */
+async function timeOf(work) {
+  const from = Date.now();
+  await work();
+  return Date.now() - from;
 }
 
 export function languages(world) {
@@ -306,16 +332,146 @@ export function languages(world) {
       assert.match(copy.replaceAll("’", "'"), /For my (?:mother|mum)'s appointment/);
     });
 
-    test(`${code}: where cards in English stand, the page says so, as long as it is in another language itself`, async (t) => {
+    const CARDS = "#help article[id^=card-], #weeks article[id^=card-]:not(.signs)"; // what to sow stands among the last ones, and is ours
+
+    test(`${code}: every card is in it, says who translated it, and one tap shows the original`, async (t) => {
       const page = await inside(t, language, { kept: visitWith(GOALS, { asked: ["knee-kneel"] }), place: { scene: "answer", question: "knee-kneel" } });
       await withCards(page);
-      for (const part of ["#help", "#weeks"]) assert.match(await textOf(page, part), language.cards);
+      const cards = page.locator(CARDS), all = await cards.count(), lines = page.locator(".by-ai");
+      assert.ok(all >= 4, `${all} cards`);
+      assert.deepEqual([...new Set(await lines.allInnerTexts())], [language.byAi.join(code === "zh" ? "" : " ")]);
+      assert.equal(await lines.count(), all, "each of them says it once");
+      assert.deepEqual(await strange(page), []);
+
+      const first = cards.first(), id = await first.getAttribute("id"), title = await first.locator("h3").innerText();
+      await first.getByRole("button", { name: language.byAi[1] }).click();
+      const { title: english } = CARD.get(id.replace("card-", ""));
+      assert.equal(await page.locator(`#${id} h3`).innerText(), english);
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), english, "whoever wants to read it begins with its title");
+      assert.equal(await page.locator(`#${id} h3 [lang=en], #${id} h3[lang=en]`).count(), 1);
+      assert.equal(await page.locator(`#${id} .by-ai`).innerText(), language.original.join(code === "zh" ? "" : " "));
+      assert.deepEqual(await strange(page, `${MAY_BE_ENGLISH}, #${id}`), [], "the others stay as they are");
+      await page.locator(`#${id}`).getByRole("button", { name: language.original[1] }).click();
+      assert.equal(await page.locator(`#${id} h3`).innerText(), title);
+
       await page.locator("#language").click();
       await turned(page, "en");
-      for (const part of ["#help", "#weeks"]) assert.doesNotMatch(await textOf(page, part), /in English/);
+      assert.equal(await page.locator(`#${id} h3`).innerText(), english);
+      assert.equal(await lines.count(), 0, "in English there is nothing to say about it");
       await page.locator("#language").click();
       await turned(page, code);
-      for (const part of ["#help", "#weeks"]) assert.match(await textOf(page, part), language.cards);
+      assert.equal(await page.locator(`#${id} h3`).innerText(), title);
+    });
+
+    test(`${code}: where the translation of a desk doesn't come, its cards are English and say so first`, async (t) => {
+      const page = await openPage(t, world.sites, {
+        kept: visitWith(GOALS, { asked: ["knee-kneel"] }), place: { scene: "answer", question: "knee-kneel" }, expected: /Failed to load resource|ERR_FAILED/,
+        before: async (page) => { await remember(page, code); await page.context().route(`**/cards.${code}.json`, (route) => route.abort()); },
+      });
+      await turned(page, code);
+      await withCards(page);
+      const all = await page.locator(CARDS).evaluateAll((cards) => cards.map((card) => card.innerText));
+      assert.ok(all.length >= 4 && all.every((text) => text.startsWith(language.inEnglish)), all.join("\n"));
+      assert.equal(await page.locator(".by-ai button").count(), 0);
+      assert.deepEqual(await strange(page, `${MAY_BE_ENGLISH}, ${CARDS}`), []);
+    });
+
+    test(`${code}: the signs that need a call are in it, on the paper and in what the guide says, when no translation comes from the desk`, async (t) => {
+      const page = await openPage(t, world.sites, {
+        kept: visitWith(["knee-kneel"], { off: true }), place: { scene: "answer", question: "knee-kneel" },
+        before: async (page) => { await remember(page, code); await late(page, code); },
+      });
+      await turned(page, code);
+      await write(page, language.whenToCall);
+      await page.keyboard.press("Enter");
+      await page.locator("dialog.request[open] .btn").first().click();
+      await scene(page, "found");
+      const paper = page.locator("#found .leaf", { has: page.locator(".signs") });
+      assert.match(await textOf(page, "#found .signs"), /999/);
+      assert.equal(await paper.locator(":scope > .by-ai").innerText(), language.byAi.join(code === "zh" ? "" : " "));
+      assert.equal(await paper.locator(":scope > .by-ai").count(), 1);
+      await caption(page);
+      assert.deepEqual(await strange(page, `${MAY_BE_ENGLISH}, #found .leaf:not(:has(.signs))`), []);
+    });
+
+    test(`${code}: an answer of our desks comes in English when its translation is late, and turns into it by itself`, async (t) => {
+      let desks;
+      const page = await openPage(t, world.sites, {
+        kept: visitWith(["knee-kneel", "knee-night"], { told: [["alone", language.alone]], off: true }), place: { scene: "answer", question: "knee-kneel" },
+        before: async (page) => { await remember(page, code); desks = await late(page, code); },
+      });
+      await turned(page, code);
+      await openSlips(page);
+      const time = await timeOf(async () => {
+        await page.getByRole("button", { name: language.askBoth }).click();
+        await scene(page, "found");
+      });
+      const lines = page.locator("#found .leaf > .by-ai"), english = await lines.allInnerTexts();
+      await page.locator("#found .leaf a, #found .leaf button").first().focus();
+      desks.come();
+      await page.waitForFunction((line) => [...document.querySelectorAll("#found .leaf > .by-ai")].every((one) => one.textContent.startsWith(line)), language.byAi[0]);
+      assert.ok(time < 5000, `the answer came after ${time} ms`); // without the translation at all it would be 8 seconds and more
+      assert.ok(english.length >= 2 && english.every((words) => words === language.inEnglish), english.join(" | "));
+      assert.equal(desks.asked.length, 2, "each desk was asked for it once");
+      assert.deepEqual(await strange(page), []);
+      const [title] = await page.locator("#found .leaf h3").allInnerTexts();
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), title, "whoever was reading that paper goes on with its title");
+    });
+
+    test(`${code}: the page turns with one tap, and the cards on it when their translation comes`, async (t) => {
+      let desks;
+      const page = await openPage(t, world.sites, {
+        locale, kept: visitWith(["knee-kneel"], { asked: ["knee-kneel"] }), place: { scene: "answer", question: "knee-kneel" },
+        before: async (page) => { desks = await late(page, code); },
+      });
+      await withCards(page);
+      const time = await timeOf(async () => {
+        await page.locator("#language").click();
+        await turned(page, code);
+      });
+      const cards = await page.locator(CARDS).allInnerTexts();
+      desks.come();
+      await page.waitForFunction(([cards, line]) => [...document.querySelectorAll(cards)].every((card) => card.textContent.includes(line)), [CARDS, language.byAi[0]]);
+      assert.ok(time < 4000, `it turned after ${time} ms`);
+      assert.ok(cards.length >= 4 && cards.every((text) => text.startsWith(language.inEnglish)), cards.join("\n"));
+      assert.deepEqual(await strange(page), []);
+    });
+
+    test(`${code}: the questions from the cards are on the page for the surgeon in it, whether or not the desks can be reached`, async (t) => {
+      const page = await openPage(t, world.sites, {
+        kept: visitWith(["knee-kneel"], { asked: ["knee-kneel"] }), place: { scene: "sheet" }, expected: /ERR_FAILED/,
+        before: async (page) => { await remember(page, code); await page.context().route(`**/cards.${code}.json`, (route) => route.abort()); },
+      });
+      await turned(page, code);
+      await page.locator("#sheet .table .paper img.deep").first().waitFor();
+      const { ask } = CARD.get("E01"), { [ask]: theirs } = await readJson(inRoot("sites", "evidence", `cards.${code}.json`));
+      await page.waitForFunction((words) => document.querySelector("#sheet .table .paper .asks").textContent.includes(words), theirs);
+      const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts();
+      assert.ok(sheet.includes(ask) && copy.includes(ask) && !copy.includes(theirs), "in both languages for the visitor, and in English for the surgeon");
+      assert.deepEqual(await strange(page), []);
+    });
+
+    test(`${code}: the offer says so before the yes where a desk has cards without a translation, and fetches none before it`, async (t) => {
+      const files = [];
+      const page = await openPage(t, world.sites, {
+        kept: visitWith(["knee-kneel", "knee-night"], { told: [["alone", language.alone]], off: true }), place: { scene: "answer", question: "knee-kneel" },
+        before: async (page) => {
+          await remember(page, code);
+          page.context().on("request", (request) => { if (/\/cards(?:\.\w+)?\.json$/.test(request.url())) files.push(new URL(request.url()).pathname); });
+          await page.context().route("**/epoch.json", async (route) => {
+            const answer = await route.fetch(), epoch = await answer.json();
+            epoch[`cards.${code}`].recovery.whole = false;
+            await route.fulfill({ response: answer, json: epoch });
+          });
+        },
+      });
+      await turned(page, code);
+      await openSlips(page);
+      assert.ok((await textOf(page, "#guide .offer")).includes(language.maybe));
+      assert.deepEqual(files, [], "nobody has said yes yet");
+      await page.getByRole("button", { name: language.askBoth }).click();
+      await scene(page, "found");
+      assert.deepEqual([...new Set(files)].sort(), [`/cards.${code}.json`, "/cards.json"].sort(), "both desks have the same names for their files");
     });
 
     test(`${code}: an offer of the guide can be read before the English words of it go out`, async (t) => {

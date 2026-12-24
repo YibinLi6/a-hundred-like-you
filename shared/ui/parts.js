@@ -51,7 +51,7 @@ export function nodesOf(parts, { card = () => null } = {}) {
     const link = known.href || known.onClick ? el("a", { href: known.href ?? "#", onClick: known.onClick }, title) : el("b", {}, title);
     const words = before?.words ?? "", rest = withoutName(words, [String(title), ...(known.names ?? []).map(curly)]);
     if (rest !== null) nodes.splice(-1, 1, ...(rest ? [before.say(rest)] : []), link);
-    else if (/[\p{L}\p{N}]\s*$/u.test(words)) nodes.push("(", link, ")");
+    else if (/[\p{L}\p{N})）]\s*$/u.test(words)) nodes.push("(", link, ")");
     else nodes.push(link);
   }
   return nodes;

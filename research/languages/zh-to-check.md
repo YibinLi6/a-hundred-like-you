@@ -42,7 +42,7 @@ To see them in place, write your first message on the page in Chinese.
 | 15 | It is what happened to other people, not a forecast for you. | 这是其他人的情况，不是对您的预测。 |
 | 16 | What went wrong for some: trouble with the wound, trouble passing water, a reaction to a drug, back in hospital | 有些人遇到的问题：伤口出问题、小便有问题、对药物有不良反应、又住过院 |
 | 17 | The hospital does not run this desk and has not checked it. | 这个网页不是医院做的，医院也没有检查过。 |
-| 18 | What follows is in English. Ask the guide, and it tells you what it says. | 下面的内容是英文。可以问助手，它会告诉您里面说了什么。 |
+| 18 | Translated by an AI. No person has checked it. | 由人工智能（AI）翻译，还没有人检查过。 |
 
 ## Signs that can't wait
 
