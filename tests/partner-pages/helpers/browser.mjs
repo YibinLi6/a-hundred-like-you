@@ -34,10 +34,11 @@ const browser = await openBrowser().catch(() => null);
 export const when = { skip: browser ? false : "needs Google Chrome" };
 /** The pages of the hospitals and the regions, and our main page, can only be built from the records. */
 export const FROM_RECORDS = { skip: when.skip || NEEDS_DATA };
-export const isRegions = (name) => PAGES[name][0].startsWith("desks-");
+const siteOf = (name) => (PAGES[name] ?? MORE[name])[0];
+export const isRegions = (name) => siteOf(name).startsWith("desks-");
 export const isHospitals = (name) => isRegions(name) && PAGES[name][1] !== "/";
 /** Whether a page is there to be looked at. */
-export const isBuilt = (name) => !NEEDS_DATA || !isRegions(name);
+export const isBuilt = (name) => !NEEDS_DATA || !(isRegions(name) || siteOf(name) === "main");
 export const FINGER = { hasTouch: true, isMobile: true };
 /** As high as a finger needs it, in pixels. Links in running text are as high as their line. */
 export const TOUCH = 56;
