@@ -17,6 +17,7 @@ import { spawnSync } from "node:child_process";
 import { cp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { isStarted } from "../tools/files.mjs";
 import { originsOf } from "../tools/origins.mjs";
 
 const HERE = import.meta.dirname;
@@ -52,10 +53,17 @@ async function useRouter({ manifest, hocon, router, model }) {
   await writeFile(hocon, text.replace(/"model_name": "[^"]*"/, `"model_name": ${JSON.stringify(model)}`));
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
+async function main() {
   const { values, positionals: [example] } = parseArgs({ allowPositionals: true, options: { ask: { type: "string" }, router: { type: "string" }, model: { type: "string" }, out: { type: "string" } } });
   if (!HOCON[example]) throw new Error(`Name the example to build: ${Object.keys(HOCON).join(" or ")}.`);
   const { out, address } = await build({ ...values, example });
   console.log(`Built in ${out}. It asks ${address}.`);
   console.log(`Serve it:\n  node vendor/skills/agentify-website/scripts/serve_site.mjs "${path.relative(process.cwd(), out).replaceAll("\\", "/")}" --port 8200 --open-as 127.0.0.1`);
+}
+
+if (isStarted(import.meta)) {
+  await main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
 }

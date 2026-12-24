@@ -16,7 +16,7 @@
 import { asked } from "./es-whose.js";
 
 /** Who made this translation, and who has read it. It stands at the top of the page, so it has to stay true. */
-const madeBy = "Traducción hecha por una IA y repasada por otra. Ninguna persona la ha revisado todavía.";
+const madeBy = "Traducción de una IA. Ninguna persona la ha revisado.";
 
 const sentences = {
   // --- The first screen ---------------------------------------------------------------------------
@@ -29,6 +29,7 @@ const sentences = {
   "Set up the AI guide": "Configurar la IA",
   "AI guide: on": "IA activada",
   "Load it again": "Volver a cargarla",
+  "If this page looks bare, some of its parts did not come. {1}": "Si esta página se ve incompleta, es que no han llegado todas sus partes. {1}", // not read yet
   "Thinking about a new hip or knee?": "¿Está pensando en una prótesis de cadera o de rodilla?",
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
@@ -40,6 +41,7 @@ const sentences = {
   "Write in any language. An AI reads what you type.": "En cualquier idioma. Una IA lo lee.",
   "No AI: the page looks for words it knows. What you type stays here.": "Sin IA: la página busca palabras que conoce. Lo que usted escribe se queda aquí.",
   "Write it here, or tap My knee or My hip.": "Escríbalo aquí, o toque Mi rodilla o Mi cadera.", // not read yet
+  "Your text is too long for this box, so its end is missing. Please begin with what you want to do again.": "Su texto es demasiado largo y le falta el final. Empiece, por favor, por lo que quiere volver a hacer.", // not read yet
   "Find people like me": "Buscar personas como yo",
   "Or tap": "O toque",
   "My knee": "Mi rodilla",
@@ -439,6 +441,7 @@ const sentences = {
 
   "Whom to show": "A quién mostrar",
   "People like you": "Personas como usted",
+  "{1}: {2} of 100": "{1}: {2} de cada 100", // not read yet
   "Like your {1}": "Como su {1}",
   "Everyone": "Todas",
   "What might help?": "¿Qué podría ayudar?",
@@ -513,6 +516,7 @@ const sentences = {
   "{1} people": "{1} personas",
   "Not quite you? Tap what's underlined.": "¿No es justo su caso? Toque lo subrayado.",
   "Not quite right? Tap what's underlined.": "¿No es del todo así? Toque lo subrayado.",
+  "{1}, change this": "{1}, cambiar esto", // not read yet
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".
   "people": "personas",
@@ -721,8 +725,9 @@ const sentences = {
 
   // --- How sure the number is ---------------------------------------------------------------------
 
-  "With many more people the figure would most likely land between {1} and {2}.": "Con muchas más personas, lo más probable es que la cifra quedara entre {1} y {2}.",
-  "This is about chance only, not about who answered.": "Esto habla solo del azar, no de quién respondió.",
+  "Counted in another year, the figure would most likely be between {1} and {2}.": "Si se contara en otro año, lo más probable es que la cifra quedara entre {1} y {2}.", // not read yet
+  "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "Probamos márgenes así con un año posterior, y se cumplieron para 96 de cada 100 personas. No pueden decir nada sobre quienes no respondieron.", // not read yet
+  "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "Esta cifra ha bajado un poco cada año. Entre todas las personas fueron {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen se cumplió solo para {4} de cada 100 personas.", // not read yet
   "It is what happened to other people, not a forecast for you.": "Es lo que les pasó a otras personas, no un pronóstico para usted.",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Those who did badly may have answered less, or more. We can't tell.": "Se cuenta más o menos a una de cada cuatro personas operadas. Las demás no respondieron las dos veces, o no se pudieron unir sus respuestas con su historial del hospital. Puede que quienes quedaron mal respondieran menos, o más. No podemos saberlo.",
   "It is about six months after the operation. Many people go on improving after that.": "Es el resultado unos seis meses después de la operación. Muchas personas siguen mejorando después.",
@@ -990,7 +995,7 @@ const sentences = {
   "Made with A Hundred Like You, {1}.": "Hecho con A Hundred Like You, {1}.",
 
   "Take this with you.": "Llévese esta hoja.",
-  "It is only on this screen. Nobody else has it, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "Solo está en esta pantalla. Nadie más la tiene, y esta página no la envía a ningún sitio. Si otras personas usan este teléfono u ordenador, toque «Empezar de nuevo» cuando termine.",
+  "It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "Solo está en esta pantalla, y esta página no la envía a ningún sitio. Si otras personas usan este teléfono u ordenador, toque «Empezar de nuevo» cuando termine.",
   "Print": "Imprimir",
   "Send or save it": "Enviar o guardar",
   "Copy the words": "Copiar el texto",
@@ -1276,7 +1281,7 @@ const sentences = {
   "The AI took too long. Try again, or choose a faster model in the AI settings.": "La IA ha tardado demasiado. Vuelva a intentarlo, o elija un modelo más rápido en los ajustes de la IA.",
   "The AI got stuck on this one. Please ask again in other words.": "La IA se ha atascado con esto. Vuelva a preguntar con otras palabras, por favor.",
   "The AI gave no answer. Please try again.": "La IA no ha dado ninguna respuesta. Vuelva a intentarlo, por favor.",
-  "The page could not load all of its own files. Please reload it.": "La página no ha podido cargar todos sus archivos. Vuelva a cargarla, por favor.",
+  "The page could not load all of its own files. Check your connection and try again.": "La página no ha podido cargar todos sus archivos. Compruebe su conexión y vuelva a intentarlo.", // not read yet
   "Something went wrong with the AI. Please try again. Everything also works by tapping.": "Algo ha fallado con la IA. Vuelva a intentarlo, por favor. Todo funciona también tocando los botones.",
   "Our free AI can't be reached just now. You can go on by tapping, or add your own key.": "Ahora mismo no se puede conectar con nuestra IA gratuita. Puede seguir tocando los botones, o añadir su propia clave.",
   "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.": "Nuestro cupo gratuito de IA se ha agotado por hoy. Puede seguir tocando los botones, o añadir su propia clave.",
@@ -1286,6 +1291,109 @@ const sentences = {
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "Nuestra IA gratuita no funciona en este momento. Puede seguir tocando los botones, o añadir su propia clave.",
   "The site did not answer.": "Esa página no respondió.",
   "It took too long, so nobody waited for it.": "Tardó demasiado, así que no se esperó más.",
+
+  // --- The page for the fridge -------------------------------------------------------------------
+
+  "live alone": "vive sola", // not read yet
+  "look after somebody": "cuida de otra persona", // not read yet
+  "have to use stairs": "tiene que usar escaleras", // not read yet
+  "have help at home": "tiene ayuda en casa", // not read yet
+  "have to drive": "tiene que conducir", // not read yet
+  "have to go back to work": "tiene que volver al trabajo", // not read yet
+  "to kneel": "arrodillarse", // not read yet
+  "to have less pain": "tener menos dolor", // not read yet
+  "to have no sudden pain": "no tener dolores repentinos", // not read yet
+  "to sleep at night": "dormir por la noche", // not read yet
+  "to wash and dry themselves": "lavarse y secarse", // not read yet
+  "to get in and out of a car": "subir y bajar del coche", // not read yet
+  "to walk further": "andar más lejos", // not read yet
+  "to stand up from a chair": "levantarse de una silla", // not read yet
+  "to walk without a limp": "andar sin cojear", // not read yet
+  "to do their usual work": "hacer su trabajo de siempre", // not read yet
+  "to trust the knee": "confiar en la rodilla", // not read yet
+  "to do the shopping": "hacer la compra", // not read yet
+  "to use the stairs": "usar las escaleras", // not read yet
+  "to put on socks": "ponerse los calcetines", // not read yet
+  "What should somebody do before and after {1}, month by month?": "¿Qué debe hacer una persona antes y después de {1}, mes a mes?", // not read yet
+  "They {1}.": "Esta persona {1}.", // not read yet
+  "They want {1}.": "Quiere {1}.", // not read yet
+  "beans": "judías", // not read yet
+  "sunflowers": "girasoles", // not read yet
+  "basil": "albahaca", // not read yet
+  "courgettes": "calabacines", // not read yet
+  "cucumbers": "pepinos", // not read yet
+  "pumpkins": "calabazas", // not read yet
+  "sweetcorn": "maíz dulce", // not read yet
+  "After the last frost, sow {1}.": "Ya sin heladas, siembre {1}.", // not read yet
+  "In May or June, sow {1}.": "En mayo o junio, siembre {1}.", // not read yet
+  "Ask one website": "Preguntar a una página web", // not read yet
+  "Ask two websites": "Preguntar a dos páginas web", // not read yet
+  "Ask three websites": "Preguntar a tres páginas web", // not read yet
+  "The hospital desks are still counting.": "Nuestras páginas sobre los hospitales siguen contando.", // not read yet
+  "One website is on it.": "Una página web está en ello.", // not read yet
+  "Two websites are on it.": "Dos páginas web están en ello.", // not read yet
+  "Three websites are on it.": "Tres páginas web están en ello.", // not read yet
+  "For the fridge": "Para la nevera", // not read yet
+  "For my fridge": "Para mi nevera", // not read yet
+  "Which month?": "¿Qué mes?", // not read yet
+  "I don't know yet": "Aún no se sabe", // not read yet
+  "the desks of the hospitals": "nuestras páginas sobre los hospitales", // not read yet
+  "{1} is writing.": "{1} está escribiendo.", // not read yet
+  "{1} hospital desks are writing.": "Nuestras páginas sobre {1} hospitales están escribiendo.", // not read yet
+  "It is another team's website.": "Es una página web de otro equipo.", // not read yet
+  "What to do before and after, month by month.": "Qué hacer antes y después, mes a mes.", // not read yet
+  "What to do before and after, month by month. Which joint is it?": "Qué hacer antes y después, mes a mes. ¿Qué articulación es?", // not read yet
+  "Only this goes to them:": "Solo se les envía esto:", // not read yet
+  "{1} only gets asked for its list of plants. It is another team's website.": "A {1} solo se le pide su lista de plantas. Es una página web de otro equipo.", // not read yet
+  "Nobody answered. Ask again, or print the page and write on it yourself.": "No ha llegado ninguna respuesta. Puede volver a preguntar, o imprimir la página y escribir en ella.", // not read yet
+  "No answer came from {1}. The page is good without it.": "No ha respondido: {1}. La página también sirve así.", // not read yet
+  "Ask again": "Volver a preguntar", // not read yet
+  "Before it": "Antes", // not read yet
+  "before it": "antes", // not read yet
+  "At first": "Al principio", // not read yet
+  "2 weeks": "2 semanas", // not read yet
+  "first 2 weeks": "primeras 2 semanas", // not read yet
+  "Weeks 2 to 6": "Semanas 2 a 6", // not read yet
+  "weeks 2 to 6": "semanas 2 a 6", // not read yet
+  "Weeks 6 to 12": "Semanas 6 a 12", // not read yet
+  "weeks 6 to 12": "semanas 6 a 12", // not read yet
+  "3 months": "3 meses", // not read yet
+  "after 3 months": "a los 3 meses", // not read yet
+  "6 months": "6 meses", // not read yet
+  "after 6 months": "a los 6 meses", // not read yet
+  "after {1} months": "a los {1} meses", // not read yet
+  "Now": "Ahora", // not read yet
+  "A new knee": "Una prótesis de rodilla", // not read yet
+  "A new hip": "Una prótesis de cadera", // not read yet
+  "A new knee in {1}": "Una prótesis de rodilla en {1}", // not read yet
+  "A new hip in {1}": "Una prótesis de cadera en {1}", // not read yet
+  "Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong": "Dolor en el pecho, falta de aire, una mala caída, escalofríos que no paran, o la sensación de que pasa algo grave", // not read yet
+  "Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait": "La pierna late o se hincha más, más dolor, la herida supura, fiebre, la rodilla falla, u otra cosa que no pueda esperar", // not read yet
+  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "Dolor en el pecho, falta de aire, una mala caída, escalofríos que no paran, dolor repentino muy fuerte en la cadera, no poder apoyarla, o pierna más corta o girada", // not read yet
+  "Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "La cadera o la pierna late o se hincha más, más dolor, la herida supura, fiebre, u otra cosa que no pueda esperar", // not read yet
+  "Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "La pierna late o se hincha más, más dolor, la herida supura, fiebre, u otra cosa que no pueda esperar", // not read yet
+  "Recovery desk": "Recuperación", // not read yet
+  "Evidence desk": "Investigación", // not read yet
+  "another team's website": "página web de otro equipo", // not read yet
+  "our recovery desk": "nuestra página de recuperación", // not read yet
+  "our evidence desk": "nuestra página de investigación", // not read yet
+  "One website filled it in.": "La ha rellenado una página web.", // not read yet
+  "Two websites filled it in.": "La han rellenado dos páginas web.", // not read yet
+  "Three websites filled it in.": "La han rellenado tres páginas web.", // not read yet
+  "{1} hospital desks filled it in.": "La han rellenado nuestras páginas sobre {1} hospitales.", // not read yet
+  "One website and {1} hospital desks filled it in.": "La han rellenado una página web y nuestras páginas sobre {1} hospitales.", // not read yet
+  "Two websites and {1} hospital desks filled it in.": "La han rellenado dos páginas web y nuestras páginas sobre {1} hospitales.", // not read yet
+  "Three websites and {1} hospital desks filled it in.": "La han rellenado tres páginas web y nuestras páginas sobre {1} hospitales.", // not read yet
+  "{1} is another team's.": "{1} es de otro equipo.", // not read yet
+  "Desks of {1} hospitals": "{1} hospitales", // not read yet
+  "the desks of {1} hospitals": "nuestras páginas sobre {1} hospitales", // not read yet
+  "This page was filled in by {1}.": "Han rellenado esta hoja: {1}.", // not read yet
+  "{1} is another team's website. We don't run it and haven't checked it.": "{1} es una página web de otro equipo. No la gestionamos ni la hemos revisado.", // not read yet
+  "Your hospital's own advice comes first.": "Los consejos de su hospital van primero.", // not read yet
+  "Made on {1} at {2}.": "Hecha el {1} en {2}.", // not read yet
+  "And one for the fridge.": "Y una para la nevera.", // not read yet
+  "This page did not load.": "Esta página no se ha cargado.", // not read yet
+  "One for the fridge, too": "Una también para la nevera", // not read yet
 
   // --- For whom somebody asks: "su madre" ---------------------------------------------------------
 

@@ -6,6 +6,7 @@ import { joined } from "../agents/caption.js";
 import { fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { readReference, referencesIn } from "../guard/references.js";
+import { fridgeAnswer } from "./fridge-asks.js";
 import { placeNamed, questionForHospital } from "./hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "./sentences.js";
 
@@ -54,7 +55,7 @@ function mayHoldAGoal(visit, words) {
 
 // What the page itself can say something to, by its words in shared/agents/asks. No desk knows more about
 // the first ones, so they come before the desks.
-const BEFORE_THE_DESKS = ["hello", "help", "lost", "next", "ranking", "desks", "lasts", "tooOld", "worseOff", "works"];
+const BEFORE_THE_DESKS = ["hello", "help", "lost", "next", "ranking", "desks", "tooOld", "worseOff", "works"];
 const FOR_THE_PAGE = [...BEFORE_THE_DESKS, "safe", "coward", "afraid", "behind", "alike", "compare", "meaning"];
 // Topics of the cards that the evidence desk knows more about. For the others there is official advice.
 const FOR_EVIDENCE = new Set(["told not to", "before the operation", "without the operation", "which hospital", "expectations", "approach", "physiotherapy", "strength", "goals"]);
@@ -198,6 +199,8 @@ export function knownAnswer(visit, { named, askedAt, whichAi }) {
   const words = latestWords(visit);
   const asks = (kind) => finder.asks(kind, words);
   const say = { ...sentencesIn(finder.language), whichAi };
+  const fridge = fridgeAnswer(words);
+  if (fridge && !(visit.goals.length ? wishesMore(visit, words) : findsGoals(visit))) return fridge;
   if (startsWithGoals(visit)) return null;
   const [wanted, ...others] = plainlyWanted(visit, words);
   // One of several questions may be for a desk.
@@ -237,7 +240,6 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   if (finder.isJust("wrong", words)) return sayRisks(visit, say);
   if (asks("ranking") || (asks("worse") && visit.partners?.countPlaces?.(words) > 1)) return say.noRanking;
   if (asks("desks")) return say.aboutDesks;
-  if (asks("lasts")) return say.lasts;
   if (asks("tooOld") && !topicsIn(words).length) {
     const question = figureMeant(visit, words, named);
     return question ? joined([say.choice, say.agesOf(question)]) : say.notOurs;
@@ -276,7 +278,7 @@ function aboutTheFigure(visit, { words, named, say, asks }) {
   if (topic) return sayNeverAsked(visit, topic, say);
   const question = figureMeant(visit, words, named);
   if (!question) return alike ? say.whereFrom : null;
-  if (alike) return say.alike(question);
+  if (alike && !compare) return say.alike(question); // "What does everyone say, not only people like me?"
   if (behind) return say.behind(question);
   if (compare) return say.comparisonOf(question);
   if (!meaning && !isTheFigure) return null;

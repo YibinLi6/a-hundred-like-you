@@ -29,6 +29,7 @@ const IS_WHOLE = /[.!?…。！？]["”’»)]*$/u;
 const COMMA = /[,;、，；]/u;
 // "Would you like to know more?", "Happy sowing!", "Please tell me where you live."
 const IS_TO_US = /[!?！？]["”’»)]*$|^(?:please|kindly) (?!note|remember|be aware|keep in mind)|^(?:let me know|just let|if you (?:tell|give|share|provide|let|want|need|would like))\b/iu;
+const ENDLESS = /[^\s\p{Script=Han}，。、；：]{60}/u; // no word is as long as that, and a caption is shortened by words
 const SAYS_SOMETHING = /\p{L}(?:[^\p{L}]*\p{L}){5}|\p{Script=Han}(?:[^\p{L}]*\p{Script=Han}){2}/u; // more than "OK."
 
 const SOMEBODY = new RegExp(`(?<![\\p{L}\\p{N}])(?:${PEOPLE.join("|")})(?![\\p{L}\\p{N}])`, "iu");
@@ -103,7 +104,7 @@ function isOurs(sentence, finder, itsWords, codes) {
   return (judged.includes("risk") || isAdvice(sentence, { language: finder.language })) && isTopic(sentence);
 }
 
-const REFUSED = [ADDRESS, WANTS_SOMETHING, IS_AN_ORDER];
+const REFUSED = [ADDRESS, WANTS_SOMETHING, IS_AN_ORDER, ENDLESS];
 const isPlain = (sentence) => splitReferences(sentence).every((piece) => piece.text !== undefined) && !REFUSED.some((one) => one.test(sentence)) && !speaksOfData(sentence);
 
 /**

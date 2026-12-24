@@ -1,0 +1,1158 @@
+{
+ "1. the twelve answers add up to the published score": {
+  "knee, before": {
+   "forms with all twelve": 67097,
+   "add up": 67097
+  },
+  "knee, after": {
+   "forms with all twelve": 66472,
+   "add up": 66472
+  },
+  "hip, before": {
+   "forms with all twelve": 57809,
+   "add up": 57809
+  },
+  "hip, after": {
+   "forms with all twelve": 57490,
+   "add up": 57490
+  }
+ },
+ "2. the five EQ-5D answers give the published index": {
+  "knee, before": {
+   "forms with all five": 64809,
+   "give the index": 64809
+  },
+  "knee, after": {
+   "forms with all five": 65590,
+   "give the index": 65590
+  },
+  "hip, before": {
+   "forms with all five": 55820,
+   "give the index": 55820
+  },
+  "hip, after": {
+   "forms with all five": 56461,
+   "give the index": 56461
+  }
+ },
+ "3. general health of the people who gave each answer": {
+  "knee-kneel, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.296,
+    0.429,
+    0.606,
+    0.667,
+    0.692
+   ]
+  },
+  "knee-kneel, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.599,
+    0.677,
+    0.784,
+    0.867,
+    0.935
+   ]
+  },
+  "knee-pain, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.226,
+    0.584,
+    0.673,
+    0.718,
+    0.689
+   ]
+  },
+  "knee-pain, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.204,
+    0.567,
+    0.683,
+    0.794,
+    0.893
+   ]
+  },
+  "knee-night, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.242,
+    0.426,
+    0.541,
+    0.611,
+    0.6
+   ]
+  },
+  "knee-night, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.37,
+    0.557,
+    0.665,
+    0.762,
+    0.858
+   ]
+  },
+  "knee-wash, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    -0.063,
+    0.075,
+    0.32,
+    0.493,
+    0.563
+   ]
+  },
+  "knee-wash, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    -0.025,
+    0.122,
+    0.447,
+    0.642,
+    0.822
+   ]
+  },
+  "knee-transport, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    -0.054,
+    0.171,
+    0.436,
+    0.568,
+    0.615
+   ]
+  },
+  "knee-transport, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.112,
+    0.267,
+    0.581,
+    0.751,
+    0.872
+   ]
+  },
+  "knee-walk, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.158,
+    0.236,
+    0.403,
+    0.564,
+    0.61
+   ]
+  },
+  "knee-walk, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.517,
+    0.354,
+    0.5,
+    0.655,
+    0.844
+   ]
+  },
+  "knee-stand, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.038,
+    0.268,
+    0.508,
+    0.616,
+    0.679
+   ]
+  },
+  "knee-stand, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.007,
+    0.295,
+    0.571,
+    0.731,
+    0.872
+   ]
+  },
+  "knee-limp, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.284,
+    0.46,
+    0.577,
+    0.634,
+    0.622
+   ]
+  },
+  "knee-limp, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.309,
+    0.467,
+    0.579,
+    0.714,
+    0.863
+   ]
+  },
+  "knee-work, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.092,
+    0.331,
+    0.569,
+    0.663,
+    0.732
+   ]
+  },
+  "knee-work, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.086,
+    0.366,
+    0.593,
+    0.739,
+    0.887
+   ]
+  },
+  "knee-giveway, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.152,
+    0.305,
+    0.471,
+    0.562,
+    0.59
+   ]
+  },
+  "knee-giveway, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.143,
+    0.294,
+    0.49,
+    0.659,
+    0.816
+   ]
+  },
+  "knee-shop, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.155,
+    0.236,
+    0.452,
+    0.596,
+    0.677
+   ]
+  },
+  "knee-shop, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.368,
+    0.369,
+    0.551,
+    0.684,
+    0.861
+   ]
+  },
+  "knee-stairs, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.123,
+    0.238,
+    0.484,
+    0.615,
+    0.696
+   ]
+  },
+  "knee-stairs, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.346,
+    0.361,
+    0.589,
+    0.739,
+    0.879
+   ]
+  },
+  "hip-pain, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.137,
+    0.539,
+    0.641,
+    0.681,
+    0.605
+   ]
+  },
+  "hip-pain, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.58,
+    0.579,
+    0.644,
+    0.769,
+    0.88
+   ]
+  },
+  "hip-sudden, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.107,
+    0.295,
+    0.445,
+    0.55,
+    0.503
+   ]
+  },
+  "hip-sudden, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.251,
+    0.416,
+    0.585,
+    0.709,
+    0.837
+   ]
+  },
+  "hip-night, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.173,
+    0.385,
+    0.497,
+    0.573,
+    0.551
+   ]
+  },
+  "hip-night, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.335,
+    0.502,
+    0.633,
+    0.745,
+    0.861
+   ]
+  },
+  "hip-wash, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    -0.012,
+    0.067,
+    0.32,
+    0.493,
+    0.553
+   ]
+  },
+  "hip-wash, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.144,
+    0.208,
+    0.492,
+    0.685,
+    0.859
+   ]
+  },
+  "hip-transport, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    -0.088,
+    0.108,
+    0.402,
+    0.56,
+    0.597
+   ]
+  },
+  "hip-transport, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.146,
+    0.247,
+    0.546,
+    0.736,
+    0.888
+   ]
+  },
+  "hip-walk, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.045,
+    0.156,
+    0.339,
+    0.53,
+    0.587
+   ]
+  },
+  "hip-walk, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.526,
+    0.403,
+    0.517,
+    0.664,
+    0.87
+   ]
+  },
+  "hip-stand, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    -0.043,
+    0.167,
+    0.436,
+    0.589,
+    0.675
+   ]
+  },
+  "hip-stand, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.041,
+    0.255,
+    0.518,
+    0.704,
+    0.87
+   ]
+  },
+  "hip-limp, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.201,
+    0.423,
+    0.561,
+    0.612,
+    0.563
+   ]
+  },
+  "hip-limp, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.41,
+    0.509,
+    0.586,
+    0.733,
+    0.881
+   ]
+  },
+  "hip-work, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.02,
+    0.271,
+    0.534,
+    0.634,
+    0.699
+   ]
+  },
+  "hip-work, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.119,
+    0.351,
+    0.559,
+    0.711,
+    0.885
+   ]
+  },
+  "hip-socks, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.121,
+    0.236,
+    0.431,
+    0.55,
+    0.599
+   ]
+  },
+  "hip-socks, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.473,
+    0.496,
+    0.642,
+    0.787,
+    0.903
+   ]
+  },
+  "hip-shop, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.079,
+    0.168,
+    0.375,
+    0.528,
+    0.633
+   ]
+  },
+  "hip-shop, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.434,
+    0.433,
+    0.576,
+    0.699,
+    0.894
+   ]
+  },
+  "hip-stairs, before": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.025,
+    0.123,
+    0.394,
+    0.562,
+    0.663
+   ]
+  },
+  "hip-stairs, after": {
+   "reading": "4 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.363,
+    0.351,
+    0.566,
+    0.728,
+    0.901
+   ]
+  },
+  "knee-better, after": {
+   "reading": "1 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.809,
+    0.615,
+    0.524,
+    0.436,
+    0.179
+   ]
+  },
+  "knee-result, after": {
+   "reading": "1 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.857,
+    0.787,
+    0.675,
+    0.536,
+    0.273
+   ]
+  },
+  "knee-again, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.602,
+    0.746
+   ]
+  },
+  "knee-readmitted, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.626,
+    0.751
+   ]
+  },
+  "knee-wound, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.656,
+    0.754
+   ]
+  },
+  "knee-urine, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.678,
+    0.752
+   ]
+  },
+  "knee-bleeding, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.687,
+    0.749
+   ]
+  },
+  "knee-allergy, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.706,
+    0.75
+   ]
+  },
+  "hip-better, after": {
+   "reading": "1 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.816,
+    0.565,
+    0.468,
+    0.427,
+    0.131
+   ]
+  },
+  "hip-result, after": {
+   "reading": "1 is best",
+   "fits": true,
+   "mean index by answer": [
+    0.87,
+    0.783,
+    0.646,
+    0.506,
+    0.282
+   ]
+  },
+  "hip-again, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.61,
+    0.783
+   ]
+  },
+  "hip-readmitted, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.642,
+    0.788
+   ]
+  },
+  "hip-wound, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.68,
+    0.787
+   ]
+  },
+  "hip-urine, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.702,
+    0.789
+   ]
+  },
+  "hip-bleeding, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.697,
+    0.784
+   ]
+  },
+  "hip-allergy, after": {
+   "reading": "1 is yes",
+   "fits": true,
+   "mean index by answer": [
+    0.742,
+    0.785
+   ]
+  }
+ },
+ "4. columns that go against the rest of the form (30 forms or more)": [
+  {
+   "where": "NVC23 2324",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 35,
+   "correlation": -0.66
+  },
+  {
+   "where": "NVC15 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 44,
+   "correlation": -0.63
+  },
+  {
+   "where": "NVC07 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 81,
+   "correlation": -0.55
+  },
+  {
+   "where": "NVC20 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 108,
+   "correlation": -0.55
+  },
+  {
+   "where": "NVC12 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 100,
+   "correlation": -0.52
+  },
+  {
+   "where": "NVC07 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 81,
+   "correlation": -0.49
+  },
+  {
+   "where": "NVC19 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 35,
+   "correlation": -0.49
+  },
+  {
+   "where": "NVC17 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 49,
+   "correlation": -0.47
+  },
+  {
+   "where": "NVC 2324",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 382,
+   "correlation": -0.47
+  },
+  {
+   "where": "RCB 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 38,
+   "correlation": -0.46
+  },
+  {
+   "where": "NVC25 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 99,
+   "correlation": -0.44
+  },
+  {
+   "where": "NVC40 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 61,
+   "correlation": -0.44
+  },
+  {
+   "where": "NVC11 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 46,
+   "correlation": -0.43
+  },
+  {
+   "where": "NVC16 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 68,
+   "correlation": -0.42
+  },
+  {
+   "where": "NVC17 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 49,
+   "correlation": -0.42
+  },
+  {
+   "where": "NVC04 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 61,
+   "correlation": -0.4
+  },
+  {
+   "where": "NVC25 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 99,
+   "correlation": -0.4
+  },
+  {
+   "where": "NVC02 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 41,
+   "correlation": -0.39
+  },
+  {
+   "where": "NVC18 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 124,
+   "correlation": -0.39
+  },
+  {
+   "where": "NVC 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 1703,
+   "correlation": -0.39
+  },
+  {
+   "where": "NVC04 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 61,
+   "correlation": -0.39
+  },
+  {
+   "where": "NVC23 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 170,
+   "correlation": -0.37
+  },
+  {
+   "where": "NVC28 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 83,
+   "correlation": -0.37
+  },
+  {
+   "where": "RCB 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 38,
+   "correlation": -0.36
+  },
+  {
+   "where": "NVC14 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 60,
+   "correlation": -0.36
+  },
+  {
+   "where": "NVC18 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 124,
+   "correlation": -0.36
+  },
+  {
+   "where": "NVC21 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 47,
+   "correlation": -0.36
+  },
+  {
+   "where": "NVC23 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 170,
+   "correlation": -0.36
+  },
+  {
+   "where": "NVC21 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 47,
+   "correlation": -0.35
+  },
+  {
+   "where": "NVC02 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 41,
+   "correlation": -0.35
+  },
+  {
+   "where": "NVC28 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 83,
+   "correlation": -0.35
+  },
+  {
+   "where": "NVC20 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 108,
+   "correlation": -0.34
+  },
+  {
+   "where": "NVC 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 1703,
+   "correlation": -0.33
+  },
+  {
+   "where": "NVC14 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 60,
+   "correlation": -0.33
+  },
+  {
+   "where": "NVC09 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 96,
+   "correlation": -0.33
+  },
+  {
+   "where": "NVC18 2324",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 39,
+   "correlation": -0.33
+  },
+  {
+   "where": "NVC06 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 150,
+   "correlation": -0.32
+  },
+  {
+   "where": "NVC16 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 68,
+   "correlation": -0.32
+  },
+  {
+   "where": "NVC12 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 100,
+   "correlation": -0.29
+  },
+  {
+   "where": "NVC19 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 35,
+   "correlation": -0.29
+  },
+  {
+   "where": "NVC05 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 52,
+   "correlation": -0.28
+  },
+  {
+   "where": "NVC05 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 52,
+   "correlation": -0.27
+  },
+  {
+   "where": "NVC06 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 150,
+   "correlation": -0.27
+  },
+  {
+   "where": "NVC40 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 61,
+   "correlation": -0.25
+  },
+  {
+   "where": "NVC04 2223",
+   "joint": "hip",
+   "column": "before Sudden Pain",
+   "forms": 46,
+   "correlation": -0.25
+  },
+  {
+   "where": "NVC22 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 47,
+   "correlation": -0.24
+  },
+  {
+   "where": "NVC28 2223",
+   "joint": "hip",
+   "column": "before Standing",
+   "forms": 55,
+   "correlation": -0.24
+  },
+  {
+   "where": "NVC09 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 96,
+   "correlation": -0.23
+  },
+  {
+   "where": "NVC08 2425",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 55,
+   "correlation": -0.23
+  },
+  {
+   "where": "NVC15 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 44,
+   "correlation": -0.2
+  },
+  {
+   "where": "NVC22 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 47,
+   "correlation": -0.2
+  },
+  {
+   "where": "NVC20 2324",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 37,
+   "correlation": -0.2
+  },
+  {
+   "where": "NVC08 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 55,
+   "correlation": -0.16
+  },
+  {
+   "where": "NVC11 2425",
+   "joint": "knee",
+   "column": "before Confidence",
+   "forms": 46,
+   "correlation": -0.11
+  },
+  {
+   "where": "NVC04 2223",
+   "joint": "hip",
+   "column": "before Standing",
+   "forms": 46,
+   "correlation": -0.1
+  },
+  {
+   "where": "NVC28 2223",
+   "joint": "hip",
+   "column": "before Work",
+   "forms": 55,
+   "correlation": -0.09
+  },
+  {
+   "where": "NVC28 2223",
+   "joint": "hip",
+   "column": "before Limping",
+   "forms": 55,
+   "correlation": -0.08
+  },
+  {
+   "where": "NVC04 2223",
+   "joint": "hip",
+   "column": "before Work",
+   "forms": 46,
+   "correlation": -0.07
+  },
+  {
+   "where": "NVC15 2223",
+   "joint": "hip",
+   "column": "before Work",
+   "forms": 49,
+   "correlation": -0.07
+  },
+  {
+   "where": "RFS 2425",
+   "joint": "hip",
+   "column": "before Limping",
+   "forms": 74,
+   "correlation": -0.06
+  },
+  {
+   "where": "NVC15 2223",
+   "joint": "hip",
+   "column": "before Limping",
+   "forms": 49,
+   "correlation": -0.05
+  },
+  {
+   "where": "NVC04 2223",
+   "joint": "hip",
+   "column": "before Walking",
+   "forms": 46,
+   "correlation": -0.03
+  },
+  {
+   "where": "NT214 2324",
+   "joint": "hip",
+   "column": "before Sudden Pain",
+   "forms": 30,
+   "correlation": -0.02
+  },
+  {
+   "where": "NVC15 2223",
+   "joint": "knee",
+   "column": "after Confidence",
+   "forms": 34,
+   "correlation": -0.0
+  }
+ ]
+}

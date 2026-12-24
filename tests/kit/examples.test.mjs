@@ -11,6 +11,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { openRegion } from "../../kit/lib/open.js";
+import { quiet } from "../programs.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
 const VEINS = path.join(KIT, "examples", "veins");
@@ -19,7 +20,7 @@ const { questions } = JSON.parse(readFileSync(path.join(VEINS, "catalogue.json")
 
 /** Runs an example from start to end. */
 async function run(example, folder) {
-  const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, "examples", example, "run.mjs"), folder], { encoding: "utf8" });
+  const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, "examples", example, "run.mjs"), folder], { env: quiet(), encoding: "utf8" });
   assert.equal(status, 0, stderr);
   return { output: stdout, region: await openRegion(async (file) => new Uint8Array(readFileSync(path.join(folder, "site", file)))) };
 }

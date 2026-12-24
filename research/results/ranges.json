@@ -1,0 +1,78 @@
+{
+  "about": "How often the range beside a figure held in a later year, and how much wider than for chance alone it is made for that.",
+  "how_to_read": {
+    "held": "Of 100 people in the later year, for how many the share that came out among people like them lies between the two numbers of the range.",
+    "chosen": "People of 2023/24, told the figures of 2022/23. The width was chosen on them.",
+    "tried": "People of 2024/25, told the figures of both years before.",
+    "two_years_on": "The same people, told the figures of 2022/23 alone."
+  },
+  "in_plain_words": ["The page shows the range for chance alone, made 1.5 points wider on each side. That is the smallest half point with which it held for at least 95 of 100 people in 2023/24.", "In 2024/25 it held for 96 of 100 people. The one for chance alone held for 79.", "It held least often for \"Kneel down and get up again\" (knee, 71 of 100) and \"Have little or no pain in the knee\" (knee, 73 of 100). Of everyone both went down each year, and the page says so there."],
+  "points_wider": 1.5,
+  "held": {"chosen": 97, "tried": 96, "two_years_on": 95},
+  "held_if_so_many_points_wider": {
+    "0": {"chosen": 80, "tried": 79, "two_years_on": 79},
+    "0.5": {"chosen": 91, "tried": 85, "two_years_on": 86},
+    "1": {"chosen": 94, "tried": 93, "two_years_on": 91},
+    "1.5": {"chosen": 97, "tried": 96, "two_years_on": 95},
+    "2": {"chosen": 98, "tried": 97, "two_years_on": 97},
+    "2.5": {"chosen": 98, "tried": 99, "two_years_on": 98}
+  },
+  "held_by_people_behind_the_figure": {
+    "100 to 299": {"chosen": 96, "tried": 90, "two_years_on": 95},
+    "300 to 999": {"chosen": 98, "tried": 94, "two_years_on": 95},
+    "1,000 to 2,999": {"chosen": 96, "tried": 96, "two_years_on": 96},
+    "3,000 or more": {"chosen": 99, "tried": 96, "two_years_on": 94}
+  },
+  "held_by_question": {
+    "knee-kneel": {"chosen": 100, "tried": 71, "two_years_on": 79},
+    "knee-pain": {"chosen": 75, "tried": 73, "two_years_on": 52},
+    "knee-night": {"chosen": 90, "tried": 96, "two_years_on": 96},
+    "knee-wash": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "knee-transport": {"chosen": 88, "tried": 99, "two_years_on": 100},
+    "knee-walk": {"chosen": 100, "tried": 100, "two_years_on": 97},
+    "knee-stand": {"chosen": 98, "tried": 100, "two_years_on": 100},
+    "knee-limp": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "knee-work": {"chosen": 97, "tried": 100, "two_years_on": 100},
+    "knee-giveway": {"chosen": 97, "tried": 100, "two_years_on": 100},
+    "knee-shop": {"chosen": 100, "tried": 96, "two_years_on": 100},
+    "knee-stairs": {"chosen": 99, "tried": 97, "two_years_on": 100},
+    "knee-better": {"chosen": 86, "tried": 88, "two_years_on": 88},
+    "knee-result": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "knee-again": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "knee-readmitted": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "knee-wound": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "knee-urine": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "knee-bleeding": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "knee-allergy": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-pain": {"chosen": 100, "tried": 100, "two_years_on": 93},
+    "hip-sudden": {"chosen": 100, "tried": 92, "two_years_on": 92},
+    "hip-night": {"chosen": 100, "tried": 94, "two_years_on": 95},
+    "hip-wash": {"chosen": 98, "tried": 99, "two_years_on": 100},
+    "hip-transport": {"chosen": 98, "tried": 100, "two_years_on": 100},
+    "hip-walk": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-stand": {"chosen": 100, "tried": 99, "two_years_on": 99},
+    "hip-limp": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-work": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-socks": {"chosen": 100, "tried": 97, "two_years_on": 88},
+    "hip-shop": {"chosen": 92, "tried": 98, "two_years_on": 98},
+    "hip-stairs": {"chosen": 100, "tried": 95, "two_years_on": 100},
+    "hip-better": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-result": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-again": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-readmitted": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-wound": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-urine": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-bleeding": {"chosen": 100, "tried": 100, "two_years_on": 100},
+    "hip-allergy": {"chosen": 100, "tried": 100, "two_years_on": 100}
+  },
+  "held_seldom_and_went_down_each_year": {
+    "knee-kneel": {
+      "held": 71,
+      "of_100_of_everyone": {"2022/23": 31, "2023/24": 30, "2024/25": 28}
+    },
+    "knee-pain": {
+      "held": 73,
+      "of_100_of_everyone": {"2022/23": 61, "2023/24": 59, "2024/25": 58}
+    }
+  }
+}
