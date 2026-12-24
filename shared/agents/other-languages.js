@@ -66,7 +66,7 @@ export const OTHER_LANGUAGES = {
       transport: words("auto|bus|zug|strassenbahn"),
       walk: words("spazier\\w*|zu fuss|(?:weit|lange|wieder|besser) (?:laufen|gehen)|wander\\w*|hund\\w*|gassi"),
       stand: words("stuhl|sessel|aufstehen|sofa|couch"),
-      limp: words("hink\\w*|humpel\\w*|gehstock"),
+      limp: words("hink[est]\\w*|humpel\\w*|gehstock"),
       work: words("arbeit\\w*|haushalt|hausarbeit|putzen|kochen"),
       giveway: words("(?:ein|weg)?knickt\\w*|(?:ein|weg)knicken|nachgibt|hinfallen|sturzen"),
       shop: words("einkauf\\w*|supermarkt"),
