@@ -203,8 +203,8 @@ crowd is the same from the first screen to the last. Every goal has a colour tha
   they come from our own address.
 - Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more. Only the small print on the
   page for the appointment is 18 px.
-- Everything works by keyboard and with a screen reader, and stands still for those who ask their
-  computer for less movement.
+- Everything works by keyboard, and stands still for those who ask their computer for less movement. It is
+  written for screen readers, too, but no person has tried it with one yet.
 - The guide speaks in captions under the picture, like subtitles. What it said before is one tap away.
 
 ## Voice
