@@ -6,6 +6,7 @@
 //   lip*      any word that begins like this
 //   …         up to five words in between, or six Chinese characters
 //   …near     the same, but every one of them has to be a phrase of the line that is called near
+//   …,near    the same, also over a comma
 //   _         one more word, or one more Chinese character, whichever it is
 //   @cant     the phrases of the line that is called cant
 //   ~         where a quiet phrase stood, which is taken out before a text is read: "is the knee"
@@ -34,12 +35,15 @@ export const inClauses = (sentence) => sentence.split(CLAUSE).map(plain).filter(
 /** The source of a pattern for the phrases of a line. words are the other lines, for @ to point to. */
 export function patternOf(line, words = {}) {
   const phrases = [line].flat().join(" | ");
-  const [, first] = phrases.match(/[@…](\w+)/) ?? []; // a line may consist of nothing but other lines
+  const [, first] = phrases.match(/[@…],?(\w+)/) ?? []; // a line may consist of nothing but other lines
   const space = HAN.test(phrases) || HAN.test(words[first]) ? "" : " ";
   const word = (one) => (one === "~" ? one : one.startsWith("@") ? patternOf(words[one.slice(1)], words) : one.split("*").map(plain).join("[a-z0-9]*"));
   return phrases.trim().split(/\s*[|\n]\s*/).map((phrase) => phrase.split(/\s+/).reduce((made, token) => {
     if (token === "…") return made + (space ? GAP : GAP_OF_SIGNS);
-    if (token.startsWith("…")) return `${made}(?:${space}(?:${patternOf(words[token.slice(1)], words)})){0,5}?`;
+    if (token.startsWith("…")) {
+      const [, isOver, near] = token.match(/^…(,?)(\w+)$/), comma = isOver && `(?: /${space ? "" : " "})?`;
+      return `${made}(?:${comma}${space}(?:${patternOf(words[near], words)})){0,5}?${comma}`;
+    }
     if (token === "_") return `${made}${made && space}[^ /.~]${space && "+"}`;
     return `${made}${made && space}(?:${token.split("/").map(word).join("|")})`;
   }, "")).join("|");
