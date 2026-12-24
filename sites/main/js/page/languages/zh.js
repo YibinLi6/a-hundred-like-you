@@ -1065,6 +1065,7 @@ const sentences = {
   "{1}:": "{1}：",
   "two of our own websites": "我们自己的两个网站",
   "two other websites": "另外两个网站",
+  "another website": "另一个网站", // not read yet
   "our own website about what research has found": "我们自己的网站，讲医学研究发现了什么",
   "our own website about the first weeks at home": "我们自己的网站，讲回家后的头几周",
   "our own website, not run by the hospital": "我们自己的网站，不是医院的",
