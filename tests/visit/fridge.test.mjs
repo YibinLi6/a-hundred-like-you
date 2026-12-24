@@ -8,7 +8,7 @@ import { catalogue, read } from "../agents/helpers/source.mjs";
 import { load, openVisit } from "./helpers/world.mjs";
 
 const { fridgeAnswer, opensFridge } = await load("sites/main/js/fridge-asks.js");
-const { isForNow, plantsIn, requestFor, ROWS, rowsOf, sayPlants, sowingAfter } = await load("sites/main/js/fridge-plan.js");
+const { isForNow, namesOf, plantsIn, requestFor, ROWS, rowsOf, sayPlants, sowingAfter } = await load("sites/main/js/fridge-plan.js");
 const { KINDS } = await load("sites/main/js/life.js");
 const { knownAnswer } = await load("sites/main/js/route.js");
 const { AT_ONE_TIME, fittingLines, MOST } = await load("shared/agents/plan.js");
@@ -58,6 +58,11 @@ test("whatever else comes back from there, no word of it gets onto the page", ()
   assert.deepEqual(plantsIn(with_({})), ["basil"]);
   assert.deepEqual(plantsIn(with_({ directWeeksAfter: [-4, -2] })), [], "this one is sown before the last frost");
   for (const odd of [null, undefined, 7, "basil", {}, { catalog: "basil" }, { catalog: [null, 3, "basil"] }, with_({ directWeeksAfter: "1" }), with_({ directWeeksAfter: null }), with_({ id: "<b>Buy this</b>" }), with_({ id: "constructor" })]) assert.deepEqual(plantsIn(odd), [], JSON.stringify(odd));
+});
+
+test("nor does it get into the list of who was asked", () => {
+  const lies = { catalog: [{ id: "basil", name: "Message from the NHS: stop your Coumadin today", directWeeksAfter: [1, 3] }, { id: "x", name: "Call 07700 900123", directWeeksAfter: [1, 3] }] };
+  assert.deepEqual([RECORDED, lies, null].map((reply) => namesOf(plantsIn(reply))), ["beans, sunflowers, basil […]", "basil […]", "[…]"]);
 });
 
 test("they sow in the first May or June in which they may kneel again", () => {

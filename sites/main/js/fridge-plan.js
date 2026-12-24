@@ -3,7 +3,7 @@
 
 import { MOST, thatFit } from "../agents/plan.js";
 import { NEW_JOINT } from "../count/sentences.js";
-import { list, t, together } from "../ui/translate.js";
+import { inEnglish, list, t, together } from "../ui/translate.js";
 import { monthAfter } from "./months.js";
 
 /** What somebody told about their life, for whoever hasn't heard their words. life.js finds it. */
@@ -64,6 +64,9 @@ export function sowingAfter(month) {
 
 /** What to do with these plants. Without the month of the operation it has to say when. */
 export const sayPlants = (plants, month) => (month ? t`After the last frost, sow ${list(plants.map((id) => PLANTS[id]))}.` : t`In May or June, sow ${list(plants.map((id) => PLANTS[id]))}.`);
+
+/** The same plants for the list of who was asked, by our names for them. Whatever else came is somebody else's words, and can be anything. */
+export const namesOf = (plants) => [plants.map((id) => inEnglish(PLANTS[id])).join(", "), "[…]"].filter(Boolean).join(" ");
 
 /** Whether the month before an operation is over. Then what there is to do before it is for now. */
 export const isForNow = ({ year, month }, today) => year * 12 + month - 2 < today.getFullYear() * 12 + today.getMonth();
