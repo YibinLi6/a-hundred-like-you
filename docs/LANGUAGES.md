@@ -118,5 +118,5 @@ and when to call 111. And whoever adds one of these languages needs somebody who
 The twelve questions about a hip or a knee are the Oxford Hip Score and the Oxford Knee Score. They belong to
 Oxford University Innovation, which has translations of them, among them certified ones into Spanish and
 simplified Chinese ([list for the hip, February 2025](https://innovation.ox.ac.uk/wp-content/uploads/2014/09/OHS-Available-Language-List-Feb-2025.pdf)).
-Ours are not those. In every language, English included, this page says in its own words what the
-questions were about.
+Ours are not those. In every language, English included, this page asks in its own words. In English some
+of them are close to the official ones.
