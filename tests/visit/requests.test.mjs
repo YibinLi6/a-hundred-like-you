@@ -7,6 +7,8 @@ import { load, openVisit } from "./helpers/world.mjs";
 const { requestForDesk } = await load("sites/main/js/requests.js");
 const { learn } = await load("sites/main/js/sentences.js");
 const { learnAsks } = await load("shared/agents/asks.js");
+const { topicsIn } = await load("shared/agents/topics.js");
+const { default: TOPICS } = await load("shared/agents/topics/en.js");
 for (const code of ["es", "fr", "zh"]) await learn(code);
 await learnAsks();
 
@@ -77,6 +79,19 @@ test("whoever is named stays on the page", async () => {
     assert.equal(await asked(words, "recovery", { request: words }), "What should somebody know about driving with a new knee?", words);
   }
   assert.equal(await asked("What helps Margaret?", "evidence", { request: "What helps Margaret after a new knee?" }), "What helps with daily life after a new knee?", "nor does a model's request with a name in it go");
+});
+
+test("what the page asks in its own words reads as English, and the desk still knows the topic by it", async () => {
+  for (const [topic, desk, request] of [
+    ["which hospital", "evidence", "What helps with choosing a hospital for a new knee?"], ["without the operation", "evidence", "What helps with doing without the operation for a new knee?"],
+    ["pass water", "recovery", "What should somebody know about passing water with a new knee?"], ["back to work", "recovery", "What should somebody know about going back to work with a new knee?"],
+  ]) assert.equal(await asked(`Can Margaret say more about ${topic}?`, desk), request);
+  for (const topic of Object.keys(TOPICS).filter((name) => name !== "quiet" && name !== "joint")) {
+    for (const desk of ["evidence", "recovery"]) {
+      const request = await asked(`Can Margaret say more about ${topic}?`, desk);
+      assert.ok(!request.includes("Margaret") && topicsIn(request).includes(topic), `${topic}: ${request}`);
+    }
+  }
 });
 
 test("a model's request goes when the words say too little", async () => {

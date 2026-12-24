@@ -11,9 +11,18 @@ import { sentencesIn } from "./sentences.js";
 const LONGEST = 140; // characters, as in shared/agents/agents.js
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 const ABOUT = {
-  evidence: (topics, joint) => `What helps with ${topics || "daily life"} after ${joint}?`,
+  evidence: (topics, joint, isBefore) => `What helps with ${topics || "daily life"} ${isBefore ? "for" : "after"} ${joint}?`,
   recovery: (topics, joint) => `What should somebody know about ${topics || "the first weeks"} with ${joint}?`,
 };
+// The visitor reads the question before it goes, and some topics have names that are no English there: "about pass
+// water". The desk knows the topic by these words, too.
+const IN_WORDS = {
+  "told not to": "being told not to do something", "before the operation": "getting fitter beforehand", "without the operation": "doing without the operation", "which hospital": "choosing a hospital",
+  goals: "setting goals", approach: "the way in, from the front or the back,", "looking after": "looking after somebody", "how long in hospital": "how long people stay in hospital", passenger: "getting into a car as a passenger",
+  shower: "having a shower", "pass water": "passing water", stick: "walking with a stick", "back to work": "going back to work", "full knee": "having the full knee replaced", "partial knee": "having half the knee replaced",
+  groin: "pain in the groin", aids: "gadgets", further: "walking further",
+};
+const BEFORE_IT = new Set(["before the operation", "without the operation", "which hospital"]);
 
 const TOPICS_OF = { evidence: "onEvidence", recovery: "onRecovery" }; // their lines in shared/agents/asks
 
@@ -59,7 +68,10 @@ export function requestForDesk(visit, desk, request = "", said = visit.words.at(
   const half = finder.asksFor(words).filter((what) => what in ABOUT).length > 1 ? finder.partFor(desk, words) : "";
   const isClear = topicsOf(visit, half).length > 0 || finder.asks(TOPICS_OF[desk], half);
   const own = topics.length || asks(words) ? [isClear && half, words, sentencesOf(words).filter(asks).join(" ")] : [];
-  const inOurs = () => ABOUT[desk](topics.slice(0, 3).join(" and "), NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee");
+  const inOurs = () => {
+    const named = topics.slice(0, 3), about = named.map((topic) => IN_WORDS[topic] ?? topic).join(" and ");
+    return ABOUT[desk](about, NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee", named.length > 0 && named.every((topic) => BEFORE_IT.has(topic)));
+  };
   const fitting = own.filter(Boolean).map(withLabel).find(isFit);
   if (fitting) return fitting;
   return topics.length || !isFit(oneLine(request)) ? inOurs() : oneLine(request);

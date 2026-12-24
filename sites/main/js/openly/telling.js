@@ -2,6 +2,7 @@
 // the words of a goal in them, and nobody wants anything there. English only, on folded text.
 
 const SEAT = "(?:chairs?|armchair|settee|sofa|couch|recliner|bench|stool|bed settee)";
+const WHO_SAYS = "(?:bloke|man|men|woman|women|lady|ladies|girl|boy|lad|chap|fella|guy|neighbou?rs?|friends?|mate|pal|people|somebody|someone|anybody|everybody|everyone|one|couple|family)";
 const PLACE = `(?:${SEAT}|shops?|market|supermarket|car|van|taxi|bus|bath|shower|garden|toilet|stairs)`;
 const PASSING = [
   /\b(?:neighbou?rs?|friend|lady|man|woman|people|family|girl|boy) (?:from|on) (?:the )?(?:\w+ )?floor\b/g,
@@ -10,6 +11,8 @@ const PASSING = [
   /\b(?:drive|drives|drove|driving) (?:a|the) (?:\w+ )?(?:cab|taxi|van|lorry|bus|truck|coach|tractor|hgv)(?: for a living)?\b/g,
   /\b(?:bloke|man|woman|lady|girl|boy|neighbou?rs?|friend|people|flat|couple|(?:mr|mrs|miss|ms) \w+) (?:\w+ )?(?:up|down)stairs\b/g,
   new RegExp(`\\b(?:slip\\w*|slid|fell|fallen|tripp\\w*|(?:went|goes|gone) (?:over|down)) (?:\\w+ ){0,4}?(?:in|on|at|by|off|getting|over|down) (?:\\w+ ){0,4}?${PLACE}\\b`, "g"),
+  // Who says it: "a man at the bus stop told me", "the lady up our street".
+  new RegExp(`\\b${WHO_SAYS} (?:(?:from|just) )?(?:(?:up|down|across|along|over|round|in|on|at|from) )(?:the|my|our|this|that) (?:\\w+ )?(?:road|street|lane|hill|way|corner|village|estate|block|bus|bus stop|train|station|shops?|market|supermarket)\\b`, "g"),
   // Where somebody sleeps now, mostly because of the stairs.
   new RegExp(`\\b(?:been|is|are|was|now|hes|shes|im|he|she) (?:now |been )?sleep(?:s|ing)? (?:\\w+ )?(?:in|on) (?:the|a|his|her|my|our) (?:\\w+ )?(?:${SEAT}|dining room|living room|sitting room|front room|spare room|lounge|kitchen|parlou?r)\\b`, "g"),
   // What others do for them.
@@ -37,7 +40,7 @@ const PASSING = [
   /\b(?:drives?|drove|driving) (?:me|us|him|her|them|over|round|past)\b.*$/g,
   // Somebody who is back on their feet: "she's back at Zumba", "he was up a ladder by Easter".
   /\b(?:hes|shes|he is|she is|he was|she was|he s|she s|they were|theyre) (?:already |now |all |well )?back (?:at|on|to|in|doing|playing|walking|running|dancing|driving)\b(?! (?:the list|hospital|bed|pain|tablets|painkillers|square)).*$/g,
-  /\b(?:was|were) (?:up|back|out|walking|dancing|running|playing|driving|on) .*\b(?:by|within|after|in) (?:easter|christmas|spring|summer|autumn|\w+ (?:weeks|months)|no time)\b.*$/g,
+  /\b(?:was|were) (?:up|back|out|walking|dancing|running|playing|driving|on) .*\b(?:by|within|after|in|at) (?:easter|christmas|spring|summer|autumn|\w+ (?:weeks|months)|no time)\b.*$/g,
   /\boutside (?:the |a |our )?(?:\w+ )?(?:shops?|supermarket|lidl|aldi|tesco|asda|sainsburys|morrisons|spar|chemist|cafe|pub|bank)\b|\b(?:tesco|asda|sainsburys|grocery|shopping|supermarket) (?:order|delivery|van|app)\b/g,
   // What they did for a living once.
   /\bused to work (?:in|at|as|for|on|with)\b.*$/g,
@@ -55,13 +58,13 @@ const ONLY_A_PLACE = 4; // the patterns before this one leave what matters alone
 const TELLS = /\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|say|think|thinks|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b|\b(?:son|daughter|friend|mate|pal|neighbou?r|boss|colleague|cousin|grandson|granddaughter) \w+s\b/;
 // A wish, a trouble, a fear or a question. Then the bus is not only a place.
 const SIGN = new RegExp(`\\b(?:${[
-  "want\\w*|wanna|supposed to|meant to|due to|booked|planning|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
+  "want\\w*|wanna|supposed to|mean to|meant to|intends? to|due to|booked|planning|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
   "again|back|able|without|on (?:my|his|her) own|by (?:my|him|her)self|alone|myself|properly|finally|proper",
   "cant|cannot|can not|couldnt|could not|wont|dont|doesnt|didnt|not|no(?! (?:computer|internet|email|phone)\\b)|never|no longer|nor|hardly|barely|scarcely|nothing|nobody|isnt|wasnt|hasnt|havent|hadnt|arent|canna|cannae",
   // What they love to do, and what they do every week: they do not want to lose it.
   "live for|lives for|passion\\w*|lov(?:e|es|ed) (?!to hear|from)|enjoy\\w*|everything to (?:me|him|her)|hobb(?:y|ies)|keen|(?:i|we) (?:\\w+ ){1,8}?(?:a lot|every|each|once a|twice a|times a|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)days)",
   "goals?|aims?|matters?|important|priority|bucket list|main thing|biggest|greatest|enem(?:y|ies)|challeng\\w*|battle|torture|hell|impossible|tricky|scary|dangerous|frustrat\\w*|humiliat\\w*",
-  "struggl\\w*|hard|harder|hardest|tough\\w*|trouble|difficult\\w*|hurts?|hurting|pain\\w*|sore|ache\\w*|aching|agony|kill\\w*|murder|worst|worse|nightmare|dread\\w*|hat(?:e|es|ing)|stuck|stiff\\w*|swell\\w*|swollen|limp\\w*|hobbl\\w*|bad|terrible|awful|horrible|embarrass\\w*|ashamed|afraid|scared|terrified|asleep|frighten\\w*|worr\\w*|fear\\w*|careful\\w*|tired|exhaust\\w*",
+  "struggl\\w*|hard|harder|hardest|tough\\w*|trouble|difficult\\w*|hurts?|hurting|pain\\w*|sore|ache\\w*|aching|agony|kill\\w*|murder|worst|worse|nightmare|dread\\w*|hat(?:e|es|ing)|stuck|stiff\\w*|swell\\w*|swollen|limp\\w*|hobbl\\w*|bad|terrible|awful|horrible|embarrass\\w*|ashamed|afraid|scared|terrified|asleep|awake|frighten\\w*|worr\\w*|fear\\w*|careful\\w*|tired|exhaust\\w*",
   "(?<!\\b(?:bus|tram|train|next|last|first) )stopp?\\w*|gave up|given up|giving up|giv(?:e|es) up|used to|only|nearly|almost|last time|slow\\w*|too|half ?way|minutes?|hours?|forever|ages|twice|three times|every time|each time|one at a time|sideways|backwards?|bottom|crawl\\w*|haul\\w*|drag\\w*|cling\\w*|hang(?:ing)? on|hold(?:ing)? (?:on|onto)|hands and knees|stick|crutch\\w*|frame|rail|wheelchair|help\\w*|since|until|till|til|ha(?:d|ve|s) to|a lot of|lots of|all day|all night|(?:whole|full) (?:day|night|shift)|steep|far|heavy|high|low|long|old type|for a living|waiting|loves?|tries|trying|tried|carefully",
   "can|could|will|how|when|where|what|which|if|whether|may|might|should",
   "\\d+ (?:steps|stairs|flights|floors)|(?:walk|swim|danc|cycl|play|work|jump|climb|hik|us|do|march|visit|garden)\\w*ed (?:\\w+ ){0,8}?every|(?:went|swam|ran|rode|did|sang|bowled) (?:\\w+ ){0,8}?every|its (?:just |only )?(?:the|\\w+ing)|(?:thing|trouble|problem|bit) is|thats the (?:thing|trouble|problem|bit|one)", // "it's getting up them steps"

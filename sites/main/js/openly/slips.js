@@ -12,7 +12,7 @@ const MEANT = new Set(`shes stars stirs star stair step sand sanding stands stra
   char chars chai chain cooling cooing coking paying playing staying shipping sopping stopping bale ale abe wat wan tie tea toe tee ten thee them then they that than he hen her
   gate gets got gut gem gel bet an ad any ant cab cat cap car con caning came cane men knew knows keel kneed toenail toiled fight fights flights flight nigh sights light lights lifts left
   shows showed drives deriving soda lip lips loft arent hasnt hadnt werent stan font wed wedding weddings wedded weeds wheel seed won cent canny bowing prying keeling lumping sower laced dace
-  life gift clim climbs limps tights stand walked walker talks`.split(/\s+/));
+  life gift clim climbs limps tights stand walked walker talks wee dot`.split(/\s+/));
 // Spelled as it sounds, or a word of three letters with a key beside the right one.
 const BY_EAR = { mi: "my", cyaan: "cant", caan: "cant", cyah: "cant", waan: "want", haffi: "have to", neel: "kneel", neeling: "kneeling", nealing: "kneeling", kneal: "kneel", nee: "knee", nees: "knees", hio: "hip", hpi: "hip", hisp: "hips", stiars: "stairs", stares: "stairs", excersise: "exercise" };
 

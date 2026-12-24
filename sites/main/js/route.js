@@ -50,6 +50,18 @@ function wishesMore(visit, words) {
 // question, and only the page can take the goal.
 const tellsAGoal = ({ finder, joint }, words) => Boolean(finder.english && finder.openly?.tellsAGoal(words, joint || "knee"));
 
+// What they ask about the page itself. "The nurse said never cross your legs again. Is that right?" asks about the
+// nurse, as long as nothing stands on the page yet: our source would read like a yes.
+const IS_IT_TRUE = /\bis (?:it|this|that) (?:really |actually )?(?:true|right|correct)\b/i;
+function asksAboutThePage({ finder, goals, words: { length } }, words) {
+  const rest = length > 1 || goals.length ? words : words.replace(IS_IT_TRUE, " ");
+  return finder.asksAboutThePage(/\p{L}/u.test(rest) ? rest : words);
+}
+
+// "What if I never walk again?" How it went for others says more to that than what helps in the first weeks.
+const NEVER_AGAIN = /\bnever\b.*\bagain\b/;
+const fearsForAGoal = (visit, words) => visit.finder.english && NEVER_AGAIN.test(fold(words).text) && findsGoals(visit, { onlyStrong: true });
+
 // Whether the goal finder may find something that is not on the page yet. In English our words
 // tell when somebody only speaks about their goals. In other languages they know too little.
 function mayHoldAGoal(visit, words) {
@@ -73,9 +85,9 @@ function startsWithGoals(visit) {
   if (isCourtesy(words) || finder.isOnly("hello", words) || finder.isOnlyTheJoint(words)) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;
-  if (tellsAGoal(visit, words)) return true;
+  if (tellsAGoal(visit, words) || fearsForAGoal(visit, words)) return true;
   if (finder.asksFor(words).some((what) => what in TOOL_FOR)) return false;
-  if (finder.asks("wrong", words) || finder.asks("privacy", words) || finder.asksAboutDying(words) || finder.asksAboutThePage(words)) return false;
+  if (finder.asks("wrong", words) || finder.asks("privacy", words) || finder.asksAboutDying(words) || asksAboutThePage(visit, words)) return false;
   if (findsGoals(visit)) return true;
   return !finder.english && !isForThePage(visit, words) && !byTopic(visit, words).length && (words.match(/\p{L}/gu) || []).length >= 8;
 }
@@ -86,7 +98,7 @@ const isForThePage = ({ finder }, words) => finder.isAboutTheChoice(words) || FO
 // cards on it. A goal of theirs has a figure, and that comes first, but for "My doctor said never kneel".
 function byTopic(visit, words) {
   const { finder, joint } = visit;
-  if (!finder.asksSomething(words) || isForThePage(visit, words) || finder.asksAboutThePage(words)) return [];
+  if (!finder.asksSomething(words) || isForThePage(visit, words) || asksAboutThePage(visit, words)) return [];
   if (["wrong", "privacy", "went"].some((kind) => finder.asks(kind, words)) || finder.asksAboutDying(words)) return [];
   const topics = topicsIn(words), telling = topics.find((topic) => topic === "told not to" || topic === "without the operation");
   if (!telling && finder.match(words, joint || "knee").goals.some(({ strong }) => strong)) return [];
@@ -224,7 +236,7 @@ export function knownAnswer(visit, { named, askedAt, whichAi }) {
   if (asks("privacy")) return say.whoSees;
   if (finder.asksAboutDying(words) || asks("safe")) return say.nobodyCounted;
   if (finder.asksWhetherToOperate(words)) return say.notOurs;
-  const about = finder.asksAboutThePage(words);
+  const about = asksAboutThePage(visit, words);
   if (about) return say[ABOUT_THE_PAGE[about]];
   if (namesMore(visit, words)) return null;
   if (asks("coward")) return say.noCoward;

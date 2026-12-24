@@ -58,6 +58,8 @@ const TOLD_BY_OTHERS = {
 /** Two people and two pairs of knees, or somebody else and the visitor: nobody can tell whom it is about. */
 const OPEN = {
   mum: ["I want to be able to look after my mum, she can't get out of bed", "Look after my mum, she can't get out of bed", "My mum can't get her socks on and neither can I"],
+  // After an operation, or with a bad hip that nobody mended?
+  neighbour: ["My neighbour still limps after two years"],
   husband: ["My husband has to do the shopping", "My husband doesn't drive. Getting to the shops by bus"],
   wife: ["My wife can't sleep because of my snoring"],
   dad: ["Dad is on his own and I am four hours away. He says he is managing"],
@@ -79,6 +81,8 @@ const NAMES_SOMEBODY = [
   // Who has been through it, and what others say.
   "My brother's hip operation went wrong. I'm afraid of mine", "My sister had both hers done and says it's marvellous. I'm next", "My mate had his done, he's up ladders again", "Mum's hips went at 60 and now mine", "My wife says I walk like a duck", "Asking for a friend: when can I ride a motorbike again?", "The dog can't have his long walk any more. Left hip",
   "My brother has the same job and his knees are fine", "My sister is over the moon with her new knee. Tell me more", "One of my ladies had it done last year and she's walking miles. I'm next", "My gran is 95 and never had a day's illness",
+  "My sister regrets hers", "My mother never walked again after hers", "Our Keith's had both his done and he walks worse than before", "My aunt never came round from hers", "My friend says women do worse than men. Is that true?",
+  "My brother says don't do it", "Six weeks off work, he said. Is that all?", "A new one lasts fifteen years, she told me. And then?", "While I'm laid up who looks after him?", "Everybody in there was somebodys grandad",
   // What they call themselves, and whom they speak to.
   "I'm the dad who can't play football", "Am I the only gran who can't get down on the floor?", "This grandma can't kneel", "Mother, 44, hip dysplasia. Running after toddlers", "Father of the groom wants to dance, right hip",
   "Mam, is it possible to sit on the floor after a knee operation?", "My friend, how long does it take to kneel again?", "It's hard for me to type, sorry. Stairs",
@@ -97,7 +101,8 @@ const STILL_THEIRS = {
   brother: ["My brother won't admit it but his knee is finished"],
   aunt: ["My aunt is 77 and lives alone. New knee in May. Who helps?"],
   gran: ["My gran fell and broke her hip, she's 91"],
-  [THEM]: ["I live in with a gentleman of 91 and he can't get up the stairs to his own bed", "It's my neighbour's lad I'm asking for, his hip is finished at 30"],
+  nan: ["the waiting list is 3 yrs and nans 84"],
+  [THEM]: ["I live in with a gentleman of 91 and he can't get up the stairs to his own bed", "It's my neighbour's lad I'm asking for, his hip is finished at 30", "Our Keith can't walk to the shop any more"],
 };
 /** Somebody else, but nobody whom the page may call the visitor's own grandmother, dad or sister. */
 const NOT_THEIR_OWN = [

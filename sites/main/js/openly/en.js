@@ -48,14 +48,14 @@ const OTHERWISE = {
   sudden: /\b(?:electric shocks?|twinges?|catches me|jabs?|jabbing|like (?:a )?lightning)\b/,
   // The question compares with before. So "like myself" needs "again".
   better: /\b(?:feel|feeling|be|being) (?:\w+ )?(?:normal|human)\b|\bback to normal\b|\b(?:my|his|her) old self\b|\b(?:like me|myself|himself|herself) again\b|^everything (?:really|i suppose|please|again)$/,
-  result: /\bregret(?:s|ted|ting)?\b/,
+  result: /\bregret(?:s|ted|ting)?\b|\bwish(?:es|ed)? (?:that )?(?:i|he|she|they|we|you)(?:d| had)? (?:never|not) (?:had|bothered|gone (?:for|through|ahead|in)|let|agreed)\b/,
   wound: /\b(?:stuff|fluid|pus|yellow|leak\w*|ooz\w*|weep\w*|bleed\w*) (?:\w+ ){0,4}(?:dressing|bandage|wound|scar|cut)\b|\b(?:dressing|bandage|wound|scar|cut) (?:\w+ ){0,3}(?:leak\w*|ooz\w*|weep\w*|smells?|open(?:ed)? up)\b/,
   again: /\bwill (?:it|they|this) last\b|\b(?:go|gone|going|goes|went|been) back in(?:to theatre)? (?:twice|again|to fix)\b|\btook it out\b|\b(?:redone|redoing)\b|\bwear(?:s|ing)? out\b|\bcome loose\b|\bloosen\w*\b|\bdone (?:twice|again)\b/,
 };
 
 // The company that the words of the lists must keep here besides what COMPANY says: only in some, not in others, and
 // weak where something else in the clause counts more.
-const GETTING_UP = { only: /\b(?:up|out of|off|from|rise|rising|stand|standing) (?:\w+ ){0,4}?(?:chairs?|armchair|settee|sofa|couch|recliner)\b|\bstuck in (?:\w+ )?(?:chair|armchair|settee|sofa|couch|recliner)\b|\b(?:chairs?|armchair|settee|sofa|couch|recliner) (?:\w+ ){0,2}?(?:up|without)\b|^(?:(?:my|the|a|his|her|low|own|out|of|from|that|this|any) ){0,3}(?:chairs?|armchair|settee|sofa)$/, not: /\b(?:lift|lifts|lifted|lifting|carry|hoist\w*|help|helps|pull|pulls|get|gets) (?:him|her|them|(?:my|our|his|her|the) \w+) (?:\w+ ){0,4}(?:chairs?|armchair|settee|sofa)/ };
+const GETTING_UP = { only: /\b(?:up|out of|off|from|rise|rising|stand|standing) (?:\w+ ){0,4}?(?:chairs?|armchair|settee|sofa|couch|recliner)\b|\bstuck in (?:\w+ )?(?:chair|armchair|settee|sofa|couch|recliner)\b|\b(?:chairs?|armchair|settee|sofa|couch|recliner) (?:\w+ ){0,2}?(?:up|without)\b|^(?:(?:my|the|a|his|her|low|own|out|of|from|that|this|any) ){0,3}(?:chairs?|armchair|settee|sofa)$/, not: /\bs[ia]t(?:s|ting)? up (?:\w+ ){0,3}(?:in|on)\b|\b(?:lift|lifts|lifted|lifting|carry|hoist\w*|help|helps|pull|pulls|get|gets) (?:him|her|them|(?:my|our|his|her|the) \w+) (?:\w+ ){0,4}(?:chairs?|armchair|settee|sofa)/ };
 
 // One wish is one goal. "Usual work" is a job, the housework or working as such, and not "work in my garden". And what
 // waits at the end of the way is no second goal: "walk to my allotment", "climb the stairs to sleep in my own bed".
@@ -75,7 +75,7 @@ const COMPANY_HERE = {
   market: { not: /(?:sell|sells|selling|stall|materials|stock|job|labou?r|black|flea) (?:\w+ ){0,2}market|market (?:stall|day|trader|garden)/ },
   wake: { not: /\b(?:not|wont|never|dont|didnt) wake\b|wake up (?:after|from|at all|again|alive|in the middle|halfway)/ },
   walk: { not: /\bwalk (?:back )?(?:up|down|up and down|down and up)(?: \w+){0,3} (?:stairs|steps|staircase)\b|\bwalk (?:up|down)stairs\b|walk up (?:flat|apartment|building|no)\b|walk (?:me|us|him|her) through/ },
-  scar: { weak: true, not: /show\w* (?:\w+ )?(?:the|her|his|my) scar/ },
+  scar: { weak: true, not: /show\w* (?:\w+ )?(?:the|her|his|my) scar|\bhow (?:long|big|large|wide|bad) (?:\w+ ){0,3}scar/ },
   car: { only: /\b(?:get\w*|got|climb\w*|into|out|by|fold\w*|swing\w*|sit\w*|ride|riding|travel\w*|trips?|journeys?|long|hours?|minutes?|own) (?:\w+ ){0,4}car\b|\bcar (?:journey|trip|ride|seat|door|hurts?|is|without)|^(?:the |my )?car$/, not: /car (?:park|keys?|boot|insurance)|(?:wash|clean|fix|hire|hired|buy|bought|sold|sell) (?:the|my|his|a) (?:\w+ )?car/ },
   "on my feet": { not: /(?:im|i am|been) (?:\w+ )?on my feet/ },
   wash: { not: /\ba (?:bit of a )?wash\b|wash (?:the|my|his|her|our) (?:car|dishes|windows?|floors?|clothes|dog)/ },
@@ -94,7 +94,10 @@ const COMPANY_HERE = {
   "my work": { not: /my work ?bench/ },
   blood: { only: /\b(?:los\w+|loss|much|lots?|need\w*|given?|transfus\w*) (?:\w+ ){0,3}blood\b|blood (?:loss|transfusion|everywhere|coming|on|through)/ },
   allergic: { not: /allergic to (?:the |my |his |her )?(?:dogs?|cats?|horses?|nuts?|peanuts?|pollen|grass|dust|feathers?|wasps?|bees?|shellfish|eggs?|milk|hospitals?|exercise)\b/ },
-  bed: { not: /(?:beside|by|next to|over|under|from) (?:\w+ )?bed/ },
+  bed: { not: /(?:beside|by|next to|over|under|from|hospital) (?:\w+ )?bed|\bbed (?:is |was )?(?:down ?stairs|in (?:(?:the|my|our|his|her) )?(?:(?:front|living|dining|sitting|spare|back) ?room|lounge|kitchen|parlou?r|hall))\b/ }, // the bed as a thing: "they put a bed in the front room"
+  awake: { not: /\bawake (?:for|during|while|when|through|throughout) (?:it|this|that|they|them|the (?:op\w*|surgery|whole|thing|procedure))\b|\b(?:will|would|ill|id|am|do) (?:(?:i|you|we|he|she|they) )?(?:be|keep|stay)(?: (?:me|you|him|her))? awake$|\bthey (?:keep|kept) (?:me|you|him|her|people) awake\b|\b(?:done|operat\w*|surgery) (?:\w+ ){0,3}awake\b/ }, // for the operation
+  // "Is a private hip a better hip?" asks about the operation.
+  better: { not: /^(?!.*\b(?:want|need)\b).*\bbetter (?:knees?|hips?|joints?|ones?|deal|operation|surgery|surgeon|hospital|replacement|material|type|brand|make|kind)\b/ },
   sleep: { not: /\b(?:put|puts|putting) (?:\w+ ){0,2}to sleep\b|\b(?:stairs|upstairs)\b.* sleep (?:in|upstairs)\b/ },
   night: { not: /(?:loo|toilet|commode|bathroom) (?:\w+ ){0,3}(?:at|in the|during the) night|going over it|in night|\b(?:work\w*|clean\w*|driv\w*|shifts?|guard\w*) (?:\w+ ){0,3}nights?\b|clock in the night|\ball night(?: \w+ing)?$/ },
   nights: { not: /\b(?:two|three|four|five|six|seven|ten|\d+) nights (?:in|at|run\w*|away|b|b and b|stay|half|full)\b|\bnights are\b/ },
@@ -117,7 +120,7 @@ const HERE = {
   holiday: { also: /\b(?:holidays|vacation|cruises?|trips? to)\b/, not: /\bflying (?:around|about|round)\b/ },
   sex: { also: /\b(?:love life|marital|cuddl\w*|be(?:ing)? with (?:my|your|his|her) (?:husband|wife|partner)|(?:husband|wife|partner) (?:\w+ ){0,2}in bed)\b/ },
   carry: { also: /\bback (?:my|the|our|her) (?:grand\w+|baby|child|twins)\b/, not: /\bcarry (?:on|with (?:you|me|him|her|us))\b|\bcarrying on\b|\blift (?:is|does|was|at|in)\b|carry\w* (?:\w+ ){0,3}(?:shopping|groceries|bags|vegetables|veg|messages)\b/ },
-  dying: { not: /an(?:a|)esthetic (?:\w+ ){0,2}(?:still|coming|wear|wore|worn)/ },
+  dying: { not: /an(?:a|)esthetic (?:\w+ ){0,2}(?:still|coming|wear|wore|worn)|\b(?:until|till|til|before) (?:i|we|he|she) die\b/ },
   "giving way": { also: /\bdown (?:she|he|i) (?:goes|go|went)\b|\b(?:hip|leg) (?:\w+ )?(?:gives? out|gave out|gave way|packs? (?:in|up)|locks?|locked)\b/ },
   socks: { instead: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|(?:put\w*|get\w*|pull\w*|tie|tying|do|doing|wear|wearing|on|off|without|my own) (?:\w+ ){0,3}shoes?|shoes?(?= (?:\w+ )?(?:on|off)\b)|^shoes?$|shoelaces?|laces|trousers|dressed|toe ?nails?|(?:reach|touch|cut) my (?:feet|toes|nails))\b/ },
 };

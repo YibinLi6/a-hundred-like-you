@@ -31,7 +31,7 @@
   {"on":"knee-walk","asked":"How much does it cost privately?","answers":["nothing","ai","=notOurs"]},
   {"on":"hip-walk","asked":"How is a hip replacement done?","answers":["E13","nothing","ai"]},
   {"on":"knee-walk","asked":"How long does the operation take?","answers":["H28"]},
-  {"on":"knee-walk","asked":"Will I be awake during it?","answers":["ai","nothing","=nobodyCounted"]},
+  {"on":"knee-walk","asked":"Will I be awake during it?","answers":["H28","ai","nothing","=nobodyCounted"]},
   {"on":"knee-walk","asked":"Is a half knee better than a whole one?","answers":["nothing"]},
   {"on":"knee-walk","asked":"Partial or total, which one lasts longer?","answers":["E25"]},
   {"on":"knee-pain","asked":"Would losing a few stone be enough?","answers":["E23","nothing","=notOurs"]},
