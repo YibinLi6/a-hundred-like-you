@@ -4,18 +4,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { THEIRS } from "../../agents/helpers/citeguard.mjs";
-import { inRoot, readJson } from "../../../tools/files.mjs";
 import { hears, listen, saidAfterName } from "../helpers/ears.mjs";
 import { goTo } from "../helpers/looks.mjs";
+import { CARDS, cardsOn, numbersOf, studiesOf } from "../helpers/studies.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { ready, scene, textOf } from "../helpers/window.mjs";
 import { BOTH, comesBack, day, logOf, LOOKED, openWith } from "./studies.mjs";
 
 const PHONE = { width: 390, height: 844, isMobile: true, hasTouch: true };
-const DOIS = await readJson(inRoot("sites", "evidence", "studies.json")), CARDS = new Map((await readJson(inRoot("sites", "evidence", "cards.json"))).map((card) => [card.ref, card]));
-/** The numbers of the studies behind a card, in the order in which it names them. */
-const numbersOf = (ref) => [CARDS.get(ref), ...CARDS.get(ref).also ?? []].map(({ url }) => DOIS[url]).filter(Boolean);
-const NAME = "Jenkins and others, Physical Therapy, 2008";
 
 /** Below the answer: E01 rests on one study, E02 on two, E03 on three. */
 const KNEELING = { kept: visitWith(["knee-kneel"], { cards: ["E01", "E02", "E03"], taps: { sex: "woman", disability: "yes" } }), place: { scene: "answer", question: "knee-kneel" } };
@@ -40,6 +36,12 @@ const SAYS = {
     one: "这项研究被撤回了吗？问另一个团队的网站CiteGuard", three: "这张卡片依据的3项研究中，有被撤回的吗？问另一个团队的网站CiteGuard",
     found: `这项研究没有被撤回。CiteGuard是另一个团队的网站，它在${day("zh-CN")}查过。`, all: `这张卡片依据的3项研究都没有被撤回。CiteGuard是另一个团队的网站，它在${day("zh-CN")}查过。`,
   },
+};
+
+/** What a card says in English when none of its studies has been withdrawn. */
+const foundOn = (ref) => {
+  const { length: n } = numbersOf(ref);
+  return n === 1 ? SAYS.en.found : `${n === 2 ? "Neither" : "None"} of the ${n} studies behind this card has been withdrawn. ${LOOKED}`;
 };
 
 export function studiesOnCards(world) {
@@ -73,25 +75,33 @@ export function studiesOnCards(world) {
   }
 
   test("what a card has learned stands on the page for the appointment, too, and the other way round", async (t) => {
-    const { page } = await open(t, { ...KNEELING, kept: visitWith(BOTH, { asked: BOTH, taps: { sex: "woman", disability: "yes" } }) });
-    await ask(page, "E01").click();
+    const { page } = await openWith(t, world, { kept: visitWith(BOTH, { asked: BOTH, taps: { sex: "woman", disability: "yes" } }), place: { scene: "sheet" } });
+    const box = page.locator("#sheet .still-stands");
+    await box.getByRole("button").waitFor();
+    // The two cards with a question on that page: the one on kneeling, and the one on sleep.
+    const cards = (await cardsOn(page)).filter((ref) => numbersOf(ref).length > 0), n = studiesOf(...cards).length, refs = BOTH.map((id) => cards.find((ref) => CARDS.get(ref).goals.includes(id)));
+    const goToCard = async (i) => {
+      await goTo(page, { scene: "answer", question: BOTH[i] });
+      await scene(page, "answer");
+      await on(page, refs[i]).waitFor();
+    };
+    await goToCard(0);
+    await ask(page, refs[0]).click();
     await settled(page);
     await goTo(page, { scene: "sheet" });
     await scene(page, "sheet");
-    const box = page.locator("#sheet .still-stands"), rest = box.getByRole("button", { name: "Ask about the other 2" });
-    assert.equal(await textOf(page, "#sheet .still-stands"), `1 of the 3 studies behind these questions was looked up, and it has not been withdrawn. ${LOOKED} The page says so, too. Ask about the other 2`);
-    await rest.click();
-    await page.waitForFunction(() => /^None of the 3 studies/.test(document.querySelector("#sheet .still-stands").innerText.trim()));
+    const known = numbersOf(refs[0]).length, words = await textOf(page, "#sheet .still-stands");
+    assert.ok(words.startsWith(`${known} of the ${n} studies behind these questions ${known === 1 ? "was looked up, and it has not" : "were looked up, and none of them has"} been withdrawn. ${LOOKED} The page says so, too. Ask about the other `), words);
+    await box.getByRole("button", { name: "Ask about the other" }).click();
+    await page.waitForFunction((n) => document.querySelector("#sheet .still-stands").innerText.trim().startsWith(`None of the ${n} studies`), n);
     await page.reload();
     await ready(page);
-    for (const [question, ref, found] of [["knee-kneel", "E01", SAYS.en.found], ["knee-night", "E16", `Neither of the 2 studies behind this card has been withdrawn. ${LOOKED}`]]) {
-      await goTo(page, { scene: "answer", question });
-      await scene(page, "answer");
-      await on(page, ref).waitFor();
-      assert.equal(await says(page, ref), found, "a reload keeps it");
+    for (const [i, ref] of refs.entries()) {
+      await goToCard(i);
+      assert.equal(await says(page, ref), foundOn(ref), "a reload keeps it");
     }
     const numbers = (await logOf(page)).flatMap(([what]) => what.split(", "));
-    assert.deepEqual(numbers, [...numbersOf("E01"), ...numbersOf("E16")], "nobody asks twice about the same study");
+    assert.deepEqual(numbers, refs.flatMap((ref) => numbersOf(ref)), "nobody asks twice about the same study");
   });
 
   test("while it looks for one card, the buttons of the others wait", async (t) => {
@@ -125,7 +135,7 @@ export function studiesOnCards(world) {
     await scene(page, "sheet");
     const paper = await textOf(page, "#sheet .table .paper");
     for (const ref of ["E01", "E02"]) assert.ok(!paper.includes(CARDS.get(ref).ask), `${ref} is off the paper`);
-    assert.match(paper.replaceAll("’", "'"), new RegExp(`This study has been withdrawn: ${NAME}\\. Don't rely on it\\.`));
+    assert.ok(paper.replaceAll("’", "'").includes(`This study has been withdrawn: ${studiesOf("E01")[0].name}. Don't rely on it.`), paper);
   });
 
   test("a work that it cites, half an answer and none: the card says what each of them means", async (t) => {

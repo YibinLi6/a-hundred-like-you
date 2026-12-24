@@ -57,19 +57,23 @@ export default {
   asEveryone: "For people like you it was much the same as for everyone.",
   littleDifference: "Counted by one thing at a time, it was much the same, too.",
   untold: "You have said nothing about yourself for this, so the figure on the page is everyone's.",
-  oneForAll: (all) => `For this question nobody is told apart by anything they said, so there is one figure for everyone: ${all} of 100.`,
+  // For questions that count by nothing that people said about themselves. While a region is missing there are no ages either.
+  onlyAges: (all) => `For this question this page counts by nothing but age. Of everyone, it was ${all} of 100.`,
+  oneForAll: (all) => `For this question there is only one figure, for everyone: ${all} of 100.`,
 
   // topic is what a question can't be counted by, and topics what it can.
   notBy: (topic, topics) => `I can't compare this by ${topic}, only by ${topics}.`,
   age: "their age",
-  // what is one of unasked, or topics is null when a question tells nobody apart
-  notAsked: (what, topics) => (topics ? `Nobody here was asked about ${what}, only about ${topics}.` : `Nobody here was asked about ${what}.`),
+  countsBy: (topics) => `For this question this page counts by ${topics}.`,
+  // what is one of untoldOf
+  notTold: (what) => `The records behind these figures say nothing about ${what}.`,
+  untoldOf: { weight: "people's weight", smoking: "smoking", drinking: "drinking", job: "the work people do or the money they have", skin: "the colour of people's skin or their faith" },
   askThem: "Your surgeon or your GP is the one to ask.",
-  unasked: { weight: "their weight", smoking: "smoking", drinking: "drinking", onTheirOwn: "living alone", job: "their work or their money", skin: "the colour of their skin or their faith" },
+  onTheirOwn: "People were asked whether they live alone, but this page doesn't count by that.",
 
   // The last word, for somebody who asked for a cause, or what would be if.
   noCause: "Nobody can say what caused the difference.",
   noPromise: "That is how it went for different people, not what would change for you.",
-  noStick: "Nobody here was asked about a stick, only whether they have a disability.",
+  noStick: "Nobody here was asked whether they use a stick, but they were asked whether they have a disability.",
   howManyIllnesses: "This page only knows how many illnesses people had, not which.",
 };

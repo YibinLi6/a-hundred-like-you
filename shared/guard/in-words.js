@@ -5,13 +5,14 @@
 
 import { callsForHelp } from "../agents/help.js";
 import { languagesOf } from "../agents/language.js";
-import { HAN, matchesOf, patternOf, quick, readAs } from "../agents/phrases.js";
+import { HAN, Line, matchesOf, patternOf, plain, quick, readAs } from "../agents/phrases.js";
 import { CLAIMS } from "./claims.js";
 import { NUMBER_WORDS } from "./number-words.js";
 
 const CLAUSE = /[^.!?…。！？,，;；:：()\n]+/gu;
 const SENTENCE = /[^.!?…。！？\n]+[.!?…。！？]*/gu;
-const SMALL_NUMBER_WORDS = [...NUMBER_WORDS].filter(([, value]) => value > 1 && value <= 10).map(([word]) => readAs(word).text);
+const wordsFrom = (least, most) => [...NUMBER_WORDS].filter(([, value]) => value >= least && value <= most).map(([word]) => plain(word));
+const SMALL_NUMBER_WORDS = wordsFrom(1.5, 10), ONE = `1|${wordsFrom(1, 1).join("|")}`;
 // "On" is ten in Turkish, and "dort", without its dots, is four. In German it means there.
 const isNumberIn = (code) => (word) => word !== "on" && (word !== "dort" || code === "tr");
 const smallNumbers = (code) => `[02-9]|10|zero|cero|${SMALL_NUMBER_WORDS.filter(isNumberIn(code)).join("|")}`;
@@ -34,15 +35,16 @@ function rulesOf(code) {
   const pattern = (source) => new RegExp(gap ? `(?<=^| )(?:${source})(?= |$)` : source, "gu"), whole = (source) => quick(pattern(source));
   const some = (names, most) => `(?:(?:${names.map(line).join("|")})${gap}){0,${most}}`;
   const any = (...names) => `(?:${names.map(line).join("|")})`;
-  const numbers = (few) => `(?<!(?:^| )(?:${NOT_COUNTED}) )(?<made>(?:(?:${few}) (?:${OR} )?)?(?:${few}))`;
+  const numbers = (few) => `(?<!(?:^| )(?:${NOT_COUNTED}) )(?<made>(?:(?:${ONE}) ${OR} |(?:${few}) (?:${OR} )?)?(?:${few})(?: or so)?)`;
   const number = gap ? numbers(smallNumbers(code)) : "(?<![\\p{Nd}〇零一二三四五六七八九十百千])(?<made>[02-9二三四五六七八九十两兩][个個位名]人?|[02-9二三四五六七八九十两兩]人)";
   const hundred = gap ? `(?<!(?:^| )(?:${GROUP_BEFORE}) )(?<made>${A_HUNDRED})` : "(?<made>(?:100|一百)[个個位名]?人)";
   // Whom it is about: "of them", "women like you", "of the other patients".
   const whom = `${some(["of"], 3)}${any("them", "people")}${gap}`;
   const canDo = `${line("can")}(?:${gap}${line("small")}){0,3}(?:${gap}${line("again")}|(?= *$))`;
-  const between = gap ? "(?: [^ /~]+){0,3}? " : "[^/~]{0,6}?";
+  const [between, farther] = gap ? ["(?: [^ /~]+){0,3}? ", "(?: [^ /~]+){0,5}? "] : ["[^/~]{0,6}?", "[^/~]{0,9}?"];
+  const forMany = whole(`(?<made>${any("again", "goes")}${farther}${line("forMany")}|${line("forMany")}${farther}${any("again", "goes")})`);
   const orNobody = (name) => whole(`${line(name)}(?:${gap}${any("near", "medic")})*`); // "dont call" with its "your gp or 111"
-  const quiet = [whole(`(?<kept>${line("loud")})|${line("quiet")}|${line("share")}${gap}${some(["of"], 3)}${line("thing")}`)];
+  const quiet = [whole(`(?<kept>${line("loud")})|${line("quiet")}|${any("share", "forMany")}${gap}${some(["of"], 3)}${line("thing")}`)];
   const ands = words.and.split("/").join("|");
   return {
     quiet,
@@ -68,16 +70,20 @@ function rulesOf(code) {
       return { ...left, [last]: [...(left[last] ?? []), phrase] };
     }, {})).map(([last, phrases]) => ({ last: pattern(patternOf(last, words)), finds: phrases.map((phrase) => pattern(patternOf(phrase, words))) })),
     ...Object.fromEntries(["own", "fine", "unless"].map((name) => [name, whole(line(name))])),
+    ...Object.fromEntries(["checked", "checks", "texts", "cared", "aside", "label", "praised", "staff", "done"].map((name) => [name, new Line(words[name] ?? [], words)])),
+    who: new Line("@outsider | @reader", words),
     given: whole(any("outsider", "hands")),
     hands: whole(line("hands")),
     judged: { ...Object.fromEntries(JUDGED.map((name) => [name, whole(line(name))])), sign: whole(any("sign", "mark")), needless: orNobody("needless"), uncall: orNobody("uncall") },
     risk: whole(`(?<made>${line("risk")})`),
+    opening: new RegExp(`^(?:${line("forMany")})(?:${gap}${any("them", "people")})?$`, "u"),
+    forMany,
     often: [
       `(?<made>${any("people", "others")}${between}${any("usually", "ever")})${gap}${some(["small"], 3)}${any("can", "again", "fare")}`,
       `(?<made>${any("people", "others")}${gap}${some(["small"], 3)}${any("can", "again", "fare")}${gap}${some(["small"], 2)}${line("usually")})`,
       `(?<made>${line("usually")}${between}${line("people")})${gap}${some(["small"], 3)}${any("can", "again", "fare")}`,
       `(?<!(?:^| )(?:${line("you")}) )(?<made>${line("again")}${between}${line("usually")})`,
-    ].map(whole),
+    ].map(whole).concat(forMany),
     rules: [
       `(?<made>${line("share")})`,
       `(?<made>${line("few")}${gap}${line("them")})`,
@@ -108,6 +114,7 @@ export function rulesFor(text) {
 }
 
 const AFTER_FIGURE = /[/⁄]\s*$/; // "12/100 can"
+const MYSELF = /-se(?!\p{L})|[来來][说說]/gu; // "ajoelhar-se": a Portuguese "se" of its own is an "if". "对很多人来说", for many, isn't saying anything
 const SAFE = /(?<![a-z])(?:safe|harmless|segur|inofensiv|sure?s?(?![a-z])|sicher|harmlos|sicur|innocu|bezpieczn|sigur|guvenli|zararsiz)|安全/;
 const NOT = /(?<![a-z])(?:not?|isnt|arent|never|sin|nicht|kein[a-z]*|pas|non|nao|nie|nu|degil)(?![a-z])|不|没|沒/;
 /** "That is dangerous, call 999": such words may stand, they only make somebody call sooner. words: the clause up to them. */
@@ -117,13 +124,18 @@ export const isWarning = (sentence, words) => callsForHelp(sentence) && !NOT.tes
 export function findShares(text) {
   if (!/\p{L}/u.test(text)) return [];
   const languages = rulesFor(text), sentences = [...text.matchAll(SENTENCE)];
-  return [...text.matchAll(CLAUSE)].flatMap(({ 0: clause, index }) => {
-    const { text: read, at } = readAs(clause);
-    const [sentence] = sentences.findLast((one) => one.index <= index) ?? [""];
-    const isTalk = languages.some(({ talk }) => read.search(talk) >= 0);
-    return languages.flatMap(({ without, risk, often, rules }) => {
+  const clauses = [...text.matchAll(CLAUSE)].map(({ 0: clause, index }) => {
+    const words = plain(clause.replace(MYSELF, ""));
+    return { index, ...readAs(clause), isTalk: languages.some(({ talk }) => words.search(talk) >= 0) };
+  });
+  return clauses.flatMap(({ index, text: read, at, isTalk }, i) => {
+    const [sentence] = sentences.findLast((one) => one.index <= index) ?? [""], next = clauses[i + 1];
+    return languages.flatMap(({ without, risk, often, rules, opening, forMany }) => {
       const loud = without(read);
-      const ways = isTalk ? rules : [...rules, ...often]; // "People often ask that" is no claim
+      // "For many, kneeling is possible again": the comma does not part them.
+      if (next && !next.isTalk && opening.test(loud) && without(HAN.test(read) ? read + next.text : `${read} ${next.text}`).search(forMany) === 0) return [{ start: index + at[0], end: index + at[loud.length - 1] + 1, kind: "share", key: `share:${loud}` }];
+      // "People often ask that" is no claim, and "Is kneeling possible for many?" is none, either
+      const ways = isTalk ? rules : [...rules, ...often.filter((way) => way !== forMany || !/[?？]/.test(sentence))];
       const isFree = (kind, from, { length }) => kind === "risk" && isWarning(sentence, read.slice(0, from + length));
       const places = (way, kind) => matchesOf(loud, way).filter(({ index: from, groups: { made } }) => !isFree(kind, from, made)).map(({ index: from, groups: { made } }) => ({
         start: index + at[from], end: index + at[from + made.length - 1] + 1, kind, key: `${kind}:${made}`,

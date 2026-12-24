@@ -41,7 +41,8 @@ export default {
   asEveryone: "Per le persone che partivano come lei è andata quasi come per tutti.",
   littleDifference: "Anche contando per una sola cosa alla volta è andata quasi allo stesso modo.",
   untold: "Per questo non ha detto nulla di sé, quindi la cifra sulla pagina riguarda tutti.",
-  oneForAll: (all) => `In questa domanda le persone non si distinguono per nulla di ciò che hanno detto, quindi c'è una sola cifra per tutti: ${all} su 100.`,
+  onlyAges: (all) => `In questa domanda la pagina conta solo per età. Fra tutte le persone erano ${all} su 100.`,
+  oneForAll: (all) => `In questa domanda c'è una sola cifra, quella di tutte le persone: ${all} su 100.`,
 
   notBy: (topic, topics) => `Non posso confrontarlo in base a questo: ${topic}. Posso farlo in base a questo: ${topics}.`,
   age: "l'età",

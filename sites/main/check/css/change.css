@@ -22,6 +22,7 @@
 .twice b { white-space: nowrap; }
 .twice > div + div b { color: var(--accent); }
 .twice .idle { visibility: hidden; }
+@media (max-height: 48rem) { .twice { align-self: start; } } /* or the figure after the change is below the edge of a low window */
 
 .nine { grid-area: nine; align-self: end; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0 .5rem; font: 400 var(--t-small)/1.2 var(--text); text-align: center; }
 .nine li { display: grid; justify-items: center; align-content: start; }

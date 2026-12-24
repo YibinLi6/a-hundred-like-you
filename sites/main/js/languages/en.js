@@ -41,7 +41,7 @@ export default {
   topics: { now: "how it was before the operation", disability: "having a disability or not", conditions: "other illnesses", sex: "being a woman or a man", long: "how long it had been a problem", anxious: "feeling anxious or low" },
   sameAnswers: (n, topics) => `These are ${n} people who gave the same answers as you about ${topics}.`,
   everybody: (n, joint) => `These are all ${n} people who had ${NEW[joint]} and answered this question.`,
-  ages: ({ joint, fewer }) => `Most people who had ${NEW[joint]} were between 60 and 79, and ${FEWER[fewer] ?? "age made little difference to this figure"}.`,
+  ages: ({ joint, fewer }) => `Most people who had ${NEW[joint]} were between 60 and 79, and ${FEWER[fewer] ?? "this page can count the figure for each age"}.`,
 
   // What can go wrong. A second sentence goes with it: the same for hips while nobody has said which
   // joint it is, or what nobody counted.

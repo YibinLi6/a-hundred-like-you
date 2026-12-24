@@ -84,6 +84,20 @@ test("for all forty questions each group has the figure that a second program co
   assert.ok(figures > 200, `${figures} figures`);
 });
 
+test("the four ages of everyone are called hardly different where a second program has them no more than two apart", { skip }, async () => {
+  const { "every group at each age": recount } = await readJson(inRoot("research", "recount", "results", "age.json")), { visit } = await visitNow(), found = [];
+  const compare = visitActions(visit).find(({ name }) => name === "compare").execute;
+  for (const { id, joint, traits } of catalogue.questions) {
+    if (joint !== visit.joint) visit.setJoint(joint);
+    const ages = recount[id][traits.map(() => "any").join(" ") || "any"].map(([people, can]) => ofHundred(can / people)), isClose = Math.max(...ages) - Math.min(...ages) <= 2;
+    visit.say("And by age?");
+    const { report } = await compare({ by: "age", question: id });
+    assert.equal(report.endsWith("That is hardly a difference."), isClose, `${id}, ${ages}: ${report}`);
+    if (isClose) found.push(id);
+  }
+  assert.ok(found.length > 8 && found.length < 20, found.join(", "));
+});
+
 test("a region with a lying desk is left out of every row, as it is out of the answer beside them", { skip }, async () => {
   const { layout, regions } = honest, liar = regions.find(({ id }) => id === LIE.its_lie.region);
   await world.lie(liar, KNEEL, bigLie(layout, regions, liar, LIE.group).find(({ id }) => id === liar.id).counts);
