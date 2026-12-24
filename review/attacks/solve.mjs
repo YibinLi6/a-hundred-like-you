@@ -19,12 +19,11 @@ export function findOut(people, values, groups) {
   for (let changed = true; changed;) {
     changed = false;
     for (const { members, counts } of groups) {
-      const open = members.filter((person) => !isKnown(person));
-      if (open.length === 0) continue;
+      if (members.every(isKnown)) continue;
       values.forEach((_, value) => {
         const bit = 1 << value;
         const left = counts[value] - members.filter((person) => possible[person] === bit).length;
-        const candidates = open.filter((person) => possible[person] & bit);
+        const candidates = members.filter((person) => !isKnown(person) && possible[person] & bit);
         if (left < 0 || candidates.length < left) throw new Error("These totals do not belong to these records.");
         if (candidates.length === 0) return;
         if (left === 0) candidates.forEach((person) => { possible[person] &= ~bit; }); // nobody else has it
