@@ -1,0 +1,99 @@
+{
+  "about": "How far one lying desk can still move a figure when the page compares each region with all the others before it adds them up.",
+  "how_to_read": {
+    "points_needed": "How much wider than chance the range has to be on each side, in points, so that every region of these years stays in.",
+    "room_used": "How far the figure without this region is from the one with it, as a part of what is allowed. Over 1 the region goes out.",
+    "one_lying_desk": "Nobody knows which way a desk lies. So a desk in each region lies about each group, up and down, as much as the rule lets through, and the furthest of these counts. Everybody in the records is a visitor, once for each goal."
+  },
+  "rule": {"points_wider": 5, "groups_of_at_least": 100, "times_as_many_people_as_all_others": 2, "regions_that_stay": 5},
+  "points_needed": {"2022/23": 1.4, "2023/24": 4.3, "2022/23 and 2023/24": 3.3, "2024/25": 3.8, "all three years": 4},
+  "honest_regions": {
+    "pairs_of_region_and_question": 360,
+    "groups": 1342,
+    "left_out": {"2022/23": 0, "2023/24": 0, "2022/23 and 2023/24": 0, "2024/25": 0, "all three years": 0},
+    "closest": [
+      {"question": "knee-kneel", "region": "west-midlands", "group": "0 no man", "people": 2537, "room_used": 0.83},
+      {"question": "knee-stairs", "region": "north-east", "group": "0 no 2+", "people": 158, "room_used": 0.6},
+      {"question": "knee-kneel", "region": "south-east", "group": "4 man", "people": 193, "room_used": 0.51},
+      {"question": "knee-transport", "region": "north-west", "group": "0 yes yes", "people": 156, "room_used": 0.47},
+      {"question": "knee-walk", "region": "west-midlands", "group": "1 no no", "people": 1818, "room_used": 0.45}
+    ],
+    "room_used_at_most_in_groups_of_fewer_than_100": 0.84,
+    "if_so_many_regions_do_not_answer": {
+      "1": {"tables": 360, "an_honest_region_goes_out": 0},
+      "2": {"tables": 1440, "an_honest_region_goes_out": 8},
+      "3": {"tables": 3360, "an_honest_region_goes_out": 55}
+    },
+    "if_people_are_drawn_again": {
+      "with the same answers in all regions": {"tables": 12000, "an_honest_region_goes_out": 0},
+      "with the answers of their own region": {"tables": 12000, "an_honest_region_goes_out": 28}
+    }
+  },
+  "the_lie_of_the_review": {
+    "question": "knee-transport",
+    "group": {"now": "0", "disability": "yes", "anxious": "yes"},
+    "people": 156,
+    "of_100": 36,
+    "at_most": 51,
+    "at_least": 20,
+    "by_region": {
+      "up": {"north-east": 50, "north-west": 44, "yorkshire": 50, "east-midlands": 47, "west-midlands": 48, "east": 46, "london": 51, "south-east": 48, "south-west": 49},
+      "down": {"north-east": 26, "north-west": 20, "yorkshire": 26, "east-midlands": 24, "west-midlands": 25, "east": 23, "london": 27, "south-east": 24, "south-west": 26}
+    },
+    "its_lie": {"region": "north-east", "without_the_rule": 97, "with_the_rule": 38}
+  },
+  "our_example": {
+    "question": "knee-kneel",
+    "group": {"now": "0", "disability": "yes", "sex": "woman"},
+    "people": 10068,
+    "of_100": 12,
+    "at_most": 19,
+    "at_least": 7,
+    "by_region": {
+      "up": {"north-east": 18, "north-west": 18, "yorkshire": 18, "east-midlands": 19, "west-midlands": 18, "east": 18, "london": 18, "south-east": 18, "south-west": 18},
+      "down": {"north-east": 7, "north-west": 7, "yorkshire": 7, "east-midlands": 7, "west-midlands": 7, "east": 7, "london": 7, "south-east": 7, "south-west": 7}
+    }
+  },
+  "one_lying_desk": {
+    "for 50 of 100 visitors at most": 6.7,
+    "for 95 of 100 visitors at most": 8.4,
+    "for 99 of 100 visitors at most": 10.7,
+    "most": 18.2,
+    "by_people_in_the_group": {
+      "30 to 99": {"groups": 40, "middle": 18.6, "most": 27.3},
+      "100 to 299": {"groups": 76, "middle": 12.7, "most": 18.2},
+      "300 to 999": {"groups": 157, "middle": 8.8, "most": 12.7},
+      "1,000 to 2,999": {"groups": 252, "middle": 7.4, "most": 11.8},
+      "3,000 to 9,999": {"groups": 470, "middle": 6.4, "most": 8.3},
+      "10,000 or more": {"groups": 387, "middle": 5.6, "most": 8}
+    }
+  },
+  "two_lying_desks": {
+    "for 50 of 100 visitors at most": 12.5,
+    "for 95 of 100 visitors at most": 15.6,
+    "for 99 of 100 visitors at most": 19.2,
+    "most": 28.1,
+    "by_people_in_the_group": {
+      "30 to 99": {"groups": 40, "middle": 31.7, "most": 45.3},
+      "100 to 299": {"groups": 76, "middle": 22.8, "most": 28.1},
+      "300 to 999": {"groups": 157, "middle": 16.6, "most": 21.9},
+      "1,000 to 2,999": {"groups": 252, "middle": 14, "most": 17.4},
+      "3,000 to 9,999": {"groups": 470, "middle": 12.3, "most": 14.4},
+      "10,000 or more": {"groups": 387, "middle": 11.3, "most": 12.7}
+    }
+  },
+  "an_honest_region_goes_out_instead": {"lies": 24876, "times": 4, "regions": ["west-midlands"]},
+  "all_good_results_moved_to_one_group": {
+    "lies": 12078,
+    "noticed": 11315,
+    "always_the_right_region": true,
+    "not_noticed_and_moved_at_most": 6.5,
+    "off_afterwards": {"middle": 0.2, "most": 6.2}
+  },
+  "without_one_hospital": {
+    "hospital": "RRJ",
+    "points_wider": 2,
+    "points_needed": {"2022/23": 0.9, "2023/24": 0.7, "2022/23 and 2023/24": 0.5, "2024/25": 0.5, "all three years": 1.5},
+    "one_lying_desk": {"for 50 of 100 visitors at most": 3.7, "for 95 of 100 visitors at most": 5.4, "for 99 of 100 visitors at most": 7.5, "most": 17.7}
+  }
+}

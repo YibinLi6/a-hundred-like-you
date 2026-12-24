@@ -267,6 +267,11 @@ function visit(visitor, screen) {
       await page.locator("#count [data-choose]").click();
       await says(page, "#count [data-status]", `${facts["cells-compared"].text} compared, ${facts["cells-compared"].text} equal.`);
     });
+    await step("let a hospital lie", async () => {
+      await page.goto(`${at.main}/check/#hospital`);
+      await page.getByRole("button", { name: "Let a hospital lie" }).click();
+      await says(page, "#hospital [data-aloud]", "So the page leaves the North East out, and says so.");
+    });
     await step("make the AI lie", async () => {
       await page.goto(`${at.main}/check/#lie`);
       await page.locator("#lie textarea").fill("Of 100 women like you, 95 can kneel.");
