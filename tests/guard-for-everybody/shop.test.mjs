@@ -112,6 +112,19 @@ test("whoever scrolls back finds the line where it was, and nothing pulls the pa
   });
 });
 
+test("on a small phone the line and its reason fit on the screen, and nothing has to be pushed sideways", when, async () => {
+  await visit({ answers: [SAYS_WRONG] }, async ({ page, ask }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await ask();
+    await page.locator("#ns-msgs s").scrollIntoViewIfNeeded();
+    const found = await page.locator("#ns-msgs s").evaluateAll((lines) => lines.map((line) => {
+      const { left, right } = line.closest("div").getBoundingClientRect(), size = parseFloat(getComputedStyle(line).fontSize);
+      return { isInside: left >= 0 && right <= innerWidth, isReadable: size >= 14, needsPushing: document.documentElement.scrollWidth > innerWidth };
+    }));
+    assert.deepEqual(found, [{ isInside: true, isReadable: true, needsPushing: false }]);
+  });
+});
+
 test("a screen reader says that the price was crossed out, before it says the price", when, async () => {
   await visit({ answers: [SAYS_WRONG] }, async ({ page, ask }) => {
     await ask();

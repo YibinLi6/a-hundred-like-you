@@ -12,6 +12,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { build } from "../examples/build.mjs";
 import { inRoot, isStarted } from "./files.mjs";
 import { openCamera } from "./pictures/camera.mjs";
 import { png } from "./pictures/png.mjs";
@@ -34,6 +35,8 @@ export const PICTURES = [
   // In the README.
   { name: "answer", width: 1280, height: 800, density: 2, most: 1000, to: "docs/pictures/answer.png" },
   { name: "who-asks-whom", width: 1600, height: 1600, most: 1000, to: "docs/pictures/who-asks-whom.png" },
+  // In the README of the guard that others can take, and for our entry.
+  { name: "guard", width: 960, height: 640, density: 1.5625, most: 1000, to: "docs/pictures/guard.png" },
   // Among hundreds of others, on Devpost and on YouTube.
   { name: "tile", width: 1200, height: 800, most: 1000 },
   { name: "video", width: 1280, height: 720, most: 1000 },
@@ -65,9 +68,18 @@ async function poster(camera, name, size) {
   return page;
 }
 
+/** The made-up shop with our guard. Its first answer has a price that is wrong. */
+async function guard(camera, name, size) {
+  await build({ example: "guarded-shop" });
+  const page = await camera.open(`${camera.posters}/examples/guarded-shop/index.html`, size);
+  await page.waitForSelector("#shown s");
+  return page;
+}
+
 /** Everything is taken at twice its size. If it is to be smaller, small people get softer edges that way. */
 async function take(camera, { name, width, height, density = 1 }) {
-  const page = await (VISITS[name] ? visit : poster)(camera, name, { width, height, density: 2 });
+  const open = name === "guard" ? guard : VISITS[name] ? visit : poster;
+  const page = await open(camera, name, { width, height, density: 2 });
   const wide = width * density, tall = height * density;
   const pixels = await page.evaluate(async ([large, wide, tall]) => {
     const image = new Image(), pen = new OffscreenCanvas(wide, tall).getContext("2d");
