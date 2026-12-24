@@ -1,18 +1,21 @@
 // How somebody says a thing decides whether it is a goal. These are sentences of our own, one or two for each rule in
-// telling.js, wishes.js, jobs.js, slips.js and words.js. ../visit/understanding.test.mjs counts how far the rules get with
-// messages that we did not write.
+// sites/main/js/openly/. understanding.test.mjs counts how far the rules get with messages that we did not write.
 
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { catalogue, load } from "./helpers/source.mjs";
+import { after, test } from "node:test";
+import { catalogue, load } from "../agents/helpers/source.mjs";
+import { close, openPage } from "../agents/helpers/web.mjs";
 
 const { Words } = await load("shared/agents/words.js");
 const { learnAsks } = await load("shared/agents/asks.js");
 const { learnTopics } = await load("shared/agents/topics.js");
+const { learnEnglish } = await load("sites/main/js/life.js");
 await learnAsks();
 await learnTopics();
+after(close);
 
 const finder = Object.assign(new Words(catalogue), { language: "en" });
+await learnEnglish(finder);
 /** What it hears in a message about a knee: the questions we have, and in brackets what nobody was asked about. */
 const heard = (text) => {
   const { goals, unasked } = finder.match(text, "knee");
@@ -53,6 +56,19 @@ test("how somebody wants to feel names nothing that they would do, and is about 
   ["I would like to feel like myself.", []],
   ["I want to feel like myself again.", ["better"]],
 ]));
+
+test("a finder reads strictly until the page has fetched what reads the visitor's own words, and a desk's always does", () => {
+  const strict = new Words(catalogue), slip = "I can't wlak teh dog with my nee";
+  assert.deepEqual([strict.match(slip, "knee").goals, strict.jointIn(slip)], [[], null]);
+  assert.deepEqual([finder.match(slip, "knee").goals.map(({ question }) => question), finder.jointIn(slip)], [["knee-walk"], "knee"]);
+});
+
+test("whoever sends their words before it has come still gets it all: goals and joint are read once it is there", async () => {
+  const { agents, visit } = await openPage({ none: true });
+  assert.equal(visit.finder.openly, null);
+  await agents.send("I can't wlak teh dog with my nee");
+  assert.deepEqual([visit.joint, visit.goals.map(({ question }) => question)], ["knee", ["knee-walk"]]);
+});
 
 test("what others write is read by the strict lists: nobody there can take a wrong guess off again", () => {
   const asked = (text) => finder.readRequest(text, "knee").asked;

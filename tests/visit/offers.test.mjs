@@ -125,6 +125,7 @@ test("after a no none of it comes back, but something new may", async () => {
 
   const offers = new Offers(visit);
   offers.restore(structuredClone(agents.snapshot()).offers);
+  await learnLife(visit.finder, visit.text); // as before every message
   offers.notice("Codeine makes me sick, and I live alone.");
   assert.deepEqual(offers.open.map(({ quote }) => quote), ["Codeine makes me sick"]);
 });

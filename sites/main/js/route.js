@@ -48,11 +48,7 @@ function wishesMore(visit, words) {
 
 // "She cannot sit cross-legged for her prayers. Will the operation give this back?" The desks answer the
 // question, and only the page can take the goal.
-function tellsAGoal({ finder, joint }, words) {
-  if (!finder.english) return false;
-  const { goals, unasked } = finder.toldBeside(words, joint || "knee");
-  return goals.length + unasked.length > 0;
-}
+const tellsAGoal = ({ finder, joint }, words) => Boolean(finder.english && finder.openly?.tellsAGoal(words, joint || "knee"));
 
 // Whether the goal finder may find something that is not on the page yet. In English our words
 // tell when somebody only speaks about their goals. In other languages they know too little.

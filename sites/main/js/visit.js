@@ -130,6 +130,14 @@ export class Visit extends Emitter {
     return true;
   }
 
+  /** What reads the visitor's own English can come after their first words. Then a joint that nobody saw in them is looked for once more. */
+  lookAgain(text) {
+    const joint = this.#joint ?? this.finder.jointIn(text);
+    if (joint === this.#joint) return;
+    this.#useJoint(joint);
+    this.#changed("joint");
+  }
+
   /** Keeps another text in place of what was typed last, or none. */
   reword(text) {
     if (text === this.words.at(-1)) return;

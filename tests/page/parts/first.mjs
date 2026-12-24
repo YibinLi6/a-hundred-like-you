@@ -444,6 +444,23 @@ export function first(world) {
     assert.match(await textOf(page, "#heard"), /kneel/i);
   });
 
+  test("what reads the visitor's own words comes when they begin to write, and is there when they send them", async (t) => {
+    const asked = [], ours = () => asked.filter((file) => /\/js\/(openly|life)\//.test(file)).map((file) => file.split("/js/")[1]).sort();
+    const watched = async (page) => page.on("request", (request) => asked.push(request.url()));
+    const page = await opening(t, world.sites, watched, undefined, { kept: visitWith([], { off: true }) });
+    await ready(page);
+    await page.waitForLoadState("networkidle");
+    assert.deepEqual(ours(), [], "they weigh on the first screen");
+    const box = page.locator("#say");
+    await box.press("I");
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(({ name }) => name.endsWith("/js/openly/en.js")));
+    await box.fill("I can't wlak teh dog with my nee");
+    await box.press("Enter");
+    await scene(page, "heard");
+    assert.match(await textOf(page, "#heard"), /walk/i);
+    assert.deepEqual(ours(), ["life/en.js", "openly/en.js", "openly/jobs.js", "openly/slips.js", "openly/telling.js", "openly/wishes.js"]);
+  });
+
   test("somebody who goes on reading after an early tap is left alone", async (t) => {
     const { before, letGo } = holdBack("**/js/main.js");
     const page = await opening(t, world.sites, before);

@@ -238,6 +238,7 @@ export class VisitAgents extends Agents {
   async #learn(words) {
     const { finder } = this.#visit;
     await Promise.all([prepare(this.#visit, words), learnLife(finder, words)]);
+    this.#visit.lookAgain(words);
     this.#whichAi = finder.asksAboutThePage(words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
   }
 

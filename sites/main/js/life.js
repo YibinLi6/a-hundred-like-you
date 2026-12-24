@@ -15,14 +15,13 @@
 
 import { languagesOf } from "../agents/language.js";
 import { LanguageFiles } from "../agents/language-files.js";
-import { tellsOfAJob } from "../agents/jobs.js";
-import { clauses, findExact, findNearest, fold } from "../agents/quotes.js";
+import { clauses, findExact, findNearest } from "../agents/quotes.js";
 import { Reading } from "../agents/urgent/reading.js";
 import { toldIn } from "../agents/words.js";
 import { ABOUT_THEIR_LIFE } from "./action-list.js";
-import en from "./life/en.js";
 
-const PHRASES = new LanguageFiles(en, (code) => import(`./life/${code}.js`), (code) => `The words for what people tell about their life in "${code}" did not load, so an AI has to notice it.`);
+const PHRASES = new LanguageFiles(null, (code) => import(`./life/${code}.js`), (code) => `The words for what people tell about their life in "${code}" did not load, so an AI has to notice it.`);
+const READERS = new LanguageFiles(null, (code) => import(`./openly/${code}.js`), () => "What reads the visitor's own words did not load, so they are read like a request from another website.");
 
 /** What the page knows a question for, the most important first. */
 export const KINDS = ["alone", "caring", "upstairs", "tablets", "helped", "drives", "works", "waits", "planned"];
@@ -34,19 +33,26 @@ const NEVER_A_GOAL = new Set(["alone", "caring", "helped", "waits", "planned"]);
 /** A quote has room for so many characters. */
 const LONGEST = 80;
 
-/** Fetches the phrases of the languages a text may be in. It never fails. */
-export function learnLife(words, text) {
+/** Fetches what it takes to read what somebody writes of themselves in English (openly/en.js). It never fails. */
+export async function learnEnglish(words) {
+  await Promise.all([PHRASES, READERS].map((files) => files.learn(["en"])));
+  const Reader = READERS.get("en");
+  if (Reader) words.openly ??= new Reader(words);
+}
+
+/** The same, and the phrases of the languages that a text may be in. */
+export async function learnLife(words, text) {
   const codes = words.language === null ? languagesOf(text) : [words.language];
-  return PHRASES.learn(codes.length ? codes : undefined);
+  await Promise.all([learnEnglish(words), PHRASES.learn(codes.length ? codes : undefined)]);
 }
 
 const says = (line, text, codes) => codes.some((code) => new Reading([text], PHRASES.get(code)).mentions(line));
-const works = (text, codes, all) => (says("works", text, codes) || (codes.includes("en") && tellsOfAJob(fold(text).text, undefined, fold(all).text))) && !says("worked", text, codes);
-const kindsIn = (text, codes, all = text) => new Set(KINDS.filter((kind) => (kind === "works" ? works(text, codes, all) : says(kind, text, codes))));
+const works = (words, text, codes, all) => (says("works", text, codes) || (codes.includes("en") && words.openly?.tellsOfAJob(text, all))) && !says("worked", text, codes);
+const kindsIn = (words, text, codes, all = text) => new Set(KINDS.filter((kind) => (kind === "works" ? works(words, text, codes, all) : says(kind, text, codes))));
 
 // The visitor's own words for it: the clause that says it, if one does by itself.
-function quoteFrom(sentence, kind, codes) {
-  const { text } = clauses(sentence).find((clause) => kindsIn(clause.text, codes).has(kind)) ?? { text: sentence.trim().replace(/[.!。！]+$/u, "") };
+function quoteFrom(words, sentence, kind, codes) {
+  const { text } = clauses(sentence).find((clause) => kindsIn(words, clause.text, codes).has(kind)) ?? { text: sentence.trim().replace(/[.!。！]+$/u, "") };
   return text.length <= LONGEST ? text : `${text.slice(0, text.lastIndexOf(" ", LONGEST) + 1 || LONGEST).trim()}…`;
 }
 
@@ -65,7 +71,7 @@ const namesAGoal = (words, quote) => ["knee", "hip"].some((joint) => {
  * Whether words only say how somebody lives, or when the operation is. Small models take such words for
  * something people want: "Me operan en febrero", "I live on my own". But "My wife puts my socks on" is a goal.
  */
-export const isOnlyLife = (words, quote) => !words.asks("wish", quote) && !namesAGoal(words, quote) && [...kindsIn(quote, wordsHere(words))].some((kind) => NEVER_A_GOAL.has(kind));
+export const isOnlyLife = (words, quote) => !words.asks("wish", quote) && !namesAGoal(words, quote) && [...kindsIn(words, quote, wordsHere(words))].some((kind) => NEVER_A_GOAL.has(kind));
 
 /**
  * What somebody tells about their life: a Map of the kind to a quote. A question tells nothing.
@@ -76,8 +82,8 @@ export const isOnlyLife = (words, quote) => !words.asks("wish", quote) && !names
  */
 export function lifeIn(words, text, also = []) {
   const codes = wordsHere(words);
-  const told = toldIn(text).map((sentence) => ({ sentence, kinds: kindsIn(sentence, codes, text) }));
-  const found = new Map(told.flatMap(({ sentence, kinds }) => [...kinds].map((kind) => [kind, quoteFrom(sentence, kind, codes)])));
+  const told = toldIn(text).map((sentence) => ({ sentence, kinds: kindsIn(words, sentence, codes, text) }));
+  const found = new Map(told.flatMap(({ sentence, kinds }) => [...kinds].map((kind) => [kind, quoteFrom(words, sentence, kind, codes)])));
   for (const { quote, about } of also) {
     const kind = ABOUT_THEIR_LIFE[about], theirs = findExact(quote ?? "", text) ?? findNearest(quote ?? "", text);
     if (!kind || !theirs || found.has(kind)) continue;
@@ -85,7 +91,7 @@ export function lifeIn(words, text, also = []) {
     // What we have words for is what our words say. And a small model takes a goal for more than that:
     // "I can't put my socks on by myself any more" is nobody who looks after somebody.
     if (!here || here.kinds.size || isGoal(words, kind, theirs.text) || (kind === "works" && says("worked", here.sentence, codes))) continue;
-    found.set(kind, quoteFrom(theirs.text, kind, codes));
+    found.set(kind, quoteFrom(words, theirs.text, kind, codes));
   }
   return found;
 }

@@ -1,4 +1,4 @@
-// Words that are kept in one file per language: English at once, the others when they are needed.
+// Words that are kept in one file per language: English mostly at once, the others when they are needed.
 
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
@@ -6,9 +6,9 @@ import { load } from "./helpers/source.mjs";
 
 const { LanguageFiles } = await load("shared/agents/language-files.js");
 
-function open(files) {
+function open(files, { english = "hello" } = {}) {
   const asked = [];
-  const words = new LanguageFiles("hello", async (code) => {
+  const words = new LanguageFiles(english, async (code) => {
     asked.push(code);
     if (!files[code]) throw new Error("Failed to fetch");
     return { default: files[code] };
@@ -55,6 +55,14 @@ test("a file that doesn't come leaves a line in the console, and the next messag
   files.pl = "dzień dobry";
   await words.learn(["pl"]);
   assert.deepEqual([words.get("pl"), asked()], ["dzień dobry", ["pl", "pl"]]);
+});
+
+test("English is fetched like the others where it is not here from the start", async () => {
+  const { words, asked } = open({ en: "good morning", es: "hola" }, { english: null });
+  assert.deepEqual([words.codes, words.get("en")], [[], undefined]);
+  await words.learn(["en"]);
+  await words.learn(["en", "es"]);
+  assert.deepEqual([asked(), words.codes, words.get("en")], [["en", "es"], ["en", "es"], "good morning"]);
 });
 
 test("a slow file is waited for once, and is there when it comes after all", async () => {

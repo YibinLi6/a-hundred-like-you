@@ -6,7 +6,7 @@ import { openPage } from "../../agents/helpers/web.mjs";
 
 const { contentWords, fold } = await load("shared/agents/quotes.js");
 const { askedFor } = await load("sites/main/js/page/whose.js");
-const { learnLife, lifeIn } = await load("sites/main/js/life.js");
+const { learnEnglish, learnLife, lifeIn } = await load("sites/main/js/life.js");
 
 const file = (name) => JSON.parse(read(`tests/visit/fixtures/${name}`));
 const unpacked = (text) => JSON.parse(Buffer.from(text, "base64").toString("utf8"));
@@ -28,6 +28,7 @@ const PERSON = {
 /** Sends a text as somebody's first message, and tells what is on the page then. */
 export async function hearing(text) {
   const { agents, visit } = await openPage({ none: true }), questions = [];
+  await learnEnglish(visit.finder); // as the page does when somebody begins to write
   agents.askVisitor = async ({ request }) => {
     questions.push(request);
     return "decline"; // whether a desk is asked is all we want to know

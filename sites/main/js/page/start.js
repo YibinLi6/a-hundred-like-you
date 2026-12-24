@@ -3,6 +3,7 @@
 import { Count } from "../../count/count.js";
 import { t } from "../../ui/translate.js";
 import { opensFridge } from "../fridge-asks.js";
+import { learnEnglish } from "../life.js";
 import { Partners } from "../partners.js";
 import { since } from "../since.js";
 import { Visit } from "../visit.js";
@@ -290,6 +291,10 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.voice.agents.on("said", keep);
   page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
+  // What reads their own words comes while they write them, and not with the first screen.
+  const learn = () => learnEnglish(visit.finder);
+  if (visit.text || document.getElementById("say").value) learn(); // before a reload, or before the page was whole
+  else document.addEventListener("input", learn, { once: true });
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {}).then(() => visit.restored).finally(() => {
     isRestored = true;
