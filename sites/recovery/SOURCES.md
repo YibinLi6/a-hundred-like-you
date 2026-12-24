@@ -455,6 +455,22 @@ Read: NHS, [How a knee replacement is done](https://www.nhs.uk/tests-and-treatme
 
 Left out: which of the two is better. The hospitals prefer the injection, and we read no study on it for this card. Also left out: the longest and the shortest times. Arthritis UK's knee page speaks of 45 minutes to more than two hours.
 
+## H29 Food, drink and your bag before the operation
+
+Read: North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement) and [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement). Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). NHS, [Preparing for surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/preparation/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Stop eating 6 hours before the operation | North Bristol, both leaflets, "Eating and drinking before your operation": 6 hours, also without milky drinks. Newcastle, both pages, "Fasting time": six hours, and nothing after midnight. Royal National Orthopaedic Hospital, "When you arrive for admission to hospital": about six hours |
+| They differ on drinking water: two until you arrive, another until 2 hours before | The same places: North Bristol and Newcastle until you arrive, Royal National Orthopaedic Hospital until two hours before |
+| Do exactly what your hospital tells you, or it can be put off | The same places: the operation can be delayed or cancelled |
+| Loose clothes, flat shoes with a back, something to read, medicines in their own boxes, glasses, walking aids | North Bristol, both leaflets, "What to bring with you to the hospital". Newcastle, both pages, "What to bring to the hospital with you?" |
+| Diabetes: tell them early. Ask which medicines to take | NHS, Preparing for surgery, "Importance of not eating (fasting)" on insulin, and "Pre-operative assessment" on medicines |
+| Leave valuables, make-up and nail varnish at home | Newcastle, the list "Do not bring". NHS, Preparing for surgery, "Hygiene" |
+| Pack for one night | North Bristol: a bag for the night in case you can't go home the same day. Newcastle: night wear for 1 night |
+
+Left out: strong painkillers such as morphine. Newcastle asks people not to bring them, and other hospitals want to see all medicines, so the card only says to bring your medicines. Also left out: the drinks and the wash that some hospitals give out beforehand.
+
 ## The pages, with the dates they give for themselves
 
 | Page | Last reviewed or updated |

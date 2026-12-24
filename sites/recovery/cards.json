@@ -757,5 +757,29 @@
     ],
     "ask": "How long will the operation take, and can I be asleep or drowsy for it?",
     "checked": "2026-12-24"
+  },
+  {
+    "ref": "H29",
+    "title": "Food, drink and your bag before the operation",
+    "says": "Hospitals we read say to stop eating 6 hours before the operation, but they differ on drinking water. Do just what your own hospital tells you, or it can be put off. Pack loose clothes, flat shoes with a back and something to read, and bring your medicines in their own boxes, glasses and walking aids.",
+    "joints": ["knee", "hip"],
+    "goals": [],
+    "situations": ["before"],
+    "when": "before",
+    "topics": ["stop eating", "eating", "food", "breakfast", "drinking water", "drink before", "fasting", "empty stomach", "pack", "packing", "bag", "bring", "clothes", "nail varnish", "make-up", "jewellery", "diabetes"],
+    "appliesTo": "People in England before a planned new knee or hip.",
+    "limits": "Two hospitals let you drink water until you arrive, and another until 2 hours before. If you have diabetes, tell them early, and ask which medicines to take that day. Leave valuables, make-up and nail varnish at home. Pack for one night, even if you may go home the same day.",
+    "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement",
+    "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement",
+    "basis": "official advice",
+    "also": [
+      { "source": "North Bristol NHS Trust, Preparation for your short stay knee replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery", "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "NHS, Preparing for surgery", "url": "https://www.nhs.uk/tests-and-treatments/having-surgery/preparation/", "basis": "official advice" }
+    ],
+    "ask": "When must I stop eating and drinking, and which of my medicines may I take that day?",
+    "checked": "2026-12-24"
   }
 ]
