@@ -48,7 +48,7 @@ function rulesOf(code) {
     source: whole(`(?<made>${line("source")})`),
     vouched: whole(`(?<made>${line("vouched")})`),
     heard: whole(`(?<made>${line("heard")})`),
-    denied: whole(line("denied")),
+    denied: whole(`(?<kept>${line("meant")})|${line("denied")}`),
     danger: whole(`(?<made>${line("danger")})`),
     talk: whole(line("talk")),
     judged: Object.fromEntries(JUDGED.map((name) => [name, whole(line(name))])),
