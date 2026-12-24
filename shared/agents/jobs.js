@@ -11,7 +11,7 @@ const TRADE = `(?:${`accountant architect baker barber barmaid barman bartender 
 const JOB = new RegExp(`(?:${[
   // "I am vet", "he's still a window cleaner", "barber 41 years", "29 years cabin crew"
   `\\b(?:im|i am|hes|he is|shes|she is|(?:my|our) (?:husband|wife|dad|partner|brother|sister|son) is|working as|works? as) (?:still )?(?:an? |the |self employed )?(?:\\d+ (?:years?|yrs?) old )?(?:(?!not\\b|married\\b|seeing\\b)\\w+ ){0,2}?${TRADE}\\b(?! (?:says?|said|told))`,
-  `^(?:\\w+ ){0,2}${TRADE} (?:for )?\\d+ years`, `\\b\\d+ (?:years|yrs) (?:(?:as|of) )?(?:an? )?(?:\\w+ )?${TRADE}\\b`,
+  `^(?:\\w+ ){0,2}${TRADE} (?:for )?\\d+ years`, `^${TRADE}$`, `\\b\\d+ (?:years|yrs) (?:(?:as|of) )?(?:an? )?(?:\\w+ )?${TRADE}\\b`,
   "\\bfor a living\\b", "\\b(?:my|me|our) (?:boss|employer|shifts?|workplace|trade|crew|customers|clients|pupils|class|classes|round|staff|stall)\\b", "\\b(?:sick pay|sick note|off sick|full time|part time)\\b",
   "\\b(?:\\d+|\\w+) (?:hrs|hours|hour days?) on my feet\\b", "\\bon my feet (?:all|the whole|every) day\\b", "\\bstand(?:ing)? (?:for )?\\d+ (?:hours|hrs)\\b", "\\bstand(?:ing|s)? (?:\\w+ ){0,4}(?:all|the whole|whole) (?:day|shift)\\b", "\\b(?:do|does|did|in|on|a) (?:\\w+ )?(?:\\d+|\\w+) hour (?:shifts?|days?)\\b",
   "\\bat work\\b(?! (?:when|out)\\b)", "\\bi (?:still )?(?:clean|teach|sell|deliver|fit|lay|drive) (?:\\w+ ){1,5}(?:every day|all day|for|five days|six days|in the morning|at the)\\b", "\\bi (?:still )?(?:teach|sell|run a|own a|work (?:in|at|for|as|on|with|full|part|days|nights|doubles|shifts|outside|outdoors))\\b", "\\bstanding (?:till|until)\\b",
