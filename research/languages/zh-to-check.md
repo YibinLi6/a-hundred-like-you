@@ -36,7 +36,7 @@ To see them in place, write your first message on the page in Chinese.
 |---|---|---|
 | 10 * | 12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. | 每100个像您这样的人中，有12人能跪下再站起来，没有困难或只有一点困难。这是换膝关节约六个月后的情况。 |
 | 11 * | 30 more could, but with more difficulty. 58 could not. | 另有30人能做到，但困难更大。58人做不到。 |
-| 12 | And the pain? 88 of 100 had less than before. | 那疼痛呢？每100人中有88人痛得比手术前轻。 |
+| 12 | And the pain? Of everyone, 88 of 100 had less than before. | 那疼痛呢？所有人里，每100人中有88人痛得比手术前轻。 |
 | 13 | Counted from 10,068 women with a disability who could not kneel down and get up again before the operation. | 统计了10,068位手术前不能跪下再站起来的有残疾的女性。 |
 | 14 | Give or take: 11 to 14. One in four who had the operation is counted. | 大致在11到14之间。每四个做过手术的人中，有一个被统计在内。 |
 | 15 | It is what happened to other people, not a forecast for you. | 这是其他人的情况，不是对您的预测。 |

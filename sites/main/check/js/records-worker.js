@@ -2,7 +2,7 @@
 // counts are kept, not the records: all of them together would be too much for a phone.
 //
 // In come { catalogue, regionOf, files, largest } once, the files being those our numbers come from,
-// and then { id, file } for a file of the reader's own or { id, copy } for the address of one of our
+// and then { id, file } for a file of the reader's own or { id, copy } for the bytes of one of our
 // copies. Out goes for each its { id } with { joint, year, records, bytes, sha256, counts }, or with
 // { wrong }, a sentence that says why it can't be used.
 
@@ -24,11 +24,9 @@ async function countFile(file) {
   }
 }
 
-async function countCopy(address) {
+async function countCopy(bytes) {
   try {
-    const reply = await fetch(address);
-    if (!reply.ok) throw new Error(`${address} answered ${reply.status}`);
-    return await count(await unpacked(await reply.arrayBuffer()), address);
+    return await count(await unpacked(bytes), "our copy");
   } catch (error) {
     return { wrong: String(error) };
   }

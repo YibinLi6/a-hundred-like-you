@@ -112,6 +112,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 640; line-height: 1.0
 /* Chinese signs are as high as a line, so their lines stand further apart. A bracket that begins a line doesn't
    push it in, where the font has a narrow one. */
 :root:lang(zh) { text-spacing-trim: trim-start; }
+:root:lang(zh) .btn { word-break: keep-all; overflow-wrap: anywhere; } /* a line may end behind a colon, but not in the middle of a word */
 :root:lang(zh) :is(h1, h2, h3, h4, .t-poster, .t-title, .t-say, .t-head, .t-sub, .t-label, .btn, .switch button) { line-height: 1.2; }
 /* What is English on a Chinese page has English marks, such as the sheet for the surgeon. */
 :where(:root:lang(zh) [lang|="en"]) { --display: Jost, var(--others); --text: Atkinson, var(--others); font-family: var(--text); }
@@ -279,7 +280,7 @@ svg, canvas, img { display: block; }
 .caption :is(.sub, .doing, .why) { grid-column: 1; }
 .caption-ways { grid-area: 1 / 2; }
 .caption .more-ways { grid-column: 1 / -1; }
-.caption:has(+ form[hidden]) { margin-bottom: 0; }
+.caption:has(~ form[hidden]) { margin-bottom: 0; }
 .caption .sub, .caption .doing { max-width: 42em; font: 400 clamp(1.3125rem, 1.95vw, 1.75rem)/1.32 var(--text); }
 /* "More", at the end of a cut caption: a finger may miss the word by half a line. */
 .caption .sub button { margin: calc(-1 * var(--reach)); padding: var(--reach); font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
@@ -296,6 +297,20 @@ svg, canvas, img { display: block; }
 .more-ways:not(:empty) { margin-top: .625rem; }
 .caption .ways-first { grid-column: 1; margin: 0 0 .5rem; }
 .more-ways:empty { display: none; }
+/* The page's own way on (guide.step) stands beside the message box. On a phone it stands above it, with "Hide" beside it. */
+.guide:has(> .guide-step:not([hidden])) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.25rem; }
+.guide:has(> .guide-step:not([hidden])) > :not(.guide-step, form, .along, .reader) { grid-column: 1 / -1; }
+.guide-step { padding-top: var(--space); }
+.guide-step .btn { min-height: 3.75rem; padding-block: 1.05rem; }
+.guide-step .words { display: none; }
+@media (max-width: 62rem) { .guide-step .btn { min-height: var(--touch); padding: .95rem 1.1rem; font-size: 1.3125rem; } }
+@media (max-width: 40rem) {
+  .guide:has(> .guide-step:not([hidden])) { display: block; }
+  .guide-step { display: flex; align-items: center; gap: 1.25rem; }
+  .guide-step .btn { flex: 1; }
+  .caption:not([hidden]) ~ .guide-step .words { display: block; }
+  .caption:has(~ .guide-step:not([hidden])) .caption-ways { display: none; }
+}
 /* While somebody works, a short bar stands on the edge of the floor. It runs there and back when they
    begin, then it stays, because nothing here moves for more than five seconds. The words say who works. */
 .along { position: absolute; top: 0; left: 0; width: min(16rem, 30vw); height: 6px; background: var(--floor-accent); animation: along 2.2s cubic-bezier(.45, 0, .55, 1) 2 alternate; }

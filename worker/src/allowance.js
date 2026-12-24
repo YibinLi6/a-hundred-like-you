@@ -16,6 +16,7 @@ const AHEAD = 100; // neurons that one copy may begin before the counter has hea
 const ALONE = 1_000; // the same while the counter is out of order: about a cent
 const PATIENCE = 2_000; // ms for the counter to answer
 const CLOSED = 60_000; // ms after a no until we ask again
+const FRESH = 10_000; // ms for which the counter's last word will do for somebody who only wants to know what is left
 
 // Without a word from Workers AI we guess. Our own pages' requests have a little more than four
 // bytes for a token, and their answers are 20 to 60 tokens long. (Eight calls, December 2026.)
@@ -33,14 +34,17 @@ function taken(chat, { refused, usage, written }) {
 }
 
 const today = () => new Date().toISOString().slice(0, 10); // it begins at 00:00 UTC, like Cloudflare's
+/** When the next day begins, and with it the next share. */
+export const nextDay = () => new Date(Date.parse(today()) + 24 * 60 * 60 * 1000).toISOString();
 const usedUp = () => new Error("The neurons of today are used up");
 
 // What a copy remembers of a day:
 // used         the sum of all copies, as the counter last said it
+// heardAt      when that was, or 0 before its first word
 // unconfirmed  what this copy has used and the counter has not confirmed yet
 // unsent       the part of that which still has to be sent
 // closedUntil  when to ask again after a no
-const newDay = () => ({ date: today(), used: 0, unconfirmed: 0, unsent: 0, closedUntil: 0 });
+const newDay = () => ({ date: today(), used: 0, heardAt: 0, unconfirmed: 0, unsent: 0, closedUntil: 0 });
 
 function use(day, amount) {
   day.unconfirmed += amount;
@@ -59,6 +63,7 @@ async function tell(day, counter, limit, wants = 0) {
   try {
     const { used, fits } = await beforeDeadline(ask(), Date.now() + PATIENCE);
     day.used = used;
+    day.heardAt = Date.now();
     day.unconfirmed -= spent;
     return fits;
   } catch (error) {
@@ -68,7 +73,29 @@ async function tell(day, counter, limit, wants = 0) {
 }
 
 export class Allowance {
-  #day = null;
+  #kept = null;
+
+  get #day() {
+    if (this.#kept?.date !== today()) this.#kept = newDay();
+    return this.#kept;
+  }
+
+  /**
+   * How much of the day's share is left for everybody, in percent, as far as this copy knows. Null while
+   * it has not heard what the others have used.
+   */
+  left(limit) {
+    const { used, heardAt, unconfirmed, closedUntil } = this.#day;
+    if (!limit || Date.now() < closedUntil) return 0;
+    return heardAt ? Math.max(0, Math.ceil(100 * (1 - (used + unconfirmed) / limit))) : null;
+  }
+
+  /** The same for somebody who asks for nothing else. They wait for the counter, unless it has just spoken. */
+  async look({ counter, limit }) {
+    const day = this.#day;
+    if (limit && Date.now() - day.heardAt > FRESH) await tell(day, counter, limit).catch(() => {});
+    return this.left(limit);
+  }
 
   /**
    * Comes before every call of a model. Returns the function that has to hear how the call ended
@@ -79,7 +106,6 @@ export class Allowance {
    * later    takes a promise that nobody waits for
    */
   async begin(chat, { counter, limit, later }) {
-    if (this.#day?.date !== today()) this.#day = newDay();
     const day = this.#day;
     if (!limit || Date.now() < day.closedUntil) throw usedUp();
 

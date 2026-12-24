@@ -5,6 +5,7 @@ import { cast, drawPerson, SCENES, SvgPen } from "../../../../../shared/crowd/dr
 import { html, markup } from "../../../../desk/js/page/build/html.mjs";
 
 const WHO = 40, HELPER = 52;
+const PARTNER = { ...cast()[47], tall: cast()[WHO].tall }; // as tall as she is, so that their two seats make one bench
 const COLOURS = {
   ground: "#1A5595", quiet: "#123F72", accent: "#F9C22E", ink: "#FFF6E0", dark: "#14233F",
   wear: ["#F9C22E", "#D7301F", "#FFF6E0", "#1D1B2E"], leaf: "#4FB06A", bloom: ["#F9C22E", "#FFF6E0", "#D7301F"],
@@ -15,6 +16,9 @@ const SIZE = 250;
 /** Pictures with more than her in them. All others are a pose of shared/crowd/. */
 const TOGETHER = {
   helped: [{ who: WHO, pose: "rise", x: ROOM.x }, { who: HELPER, pose: "give", facing: "left", x: ROOM.x + 135 }],
+  guided: [{ who: HELPER, pose: "give", x: ROOM.x - 105 }, { who: WHO, pose: "walkFrame", x: ROOM.x }],
+  close: [{ who: PARTNER, pose: "bench", x: ROOM.x + 100 }, { who: WHO, pose: "bench", x: ROOM.x }],
+  danced: [{ who: PARTNER, pose: "dance", facing: "left", x: ROOM.x + 93 }, { who: WHO, pose: "dance", x: ROOM.x }],
 };
 
 /** Draws each picture once. `sheet` belongs into the page, and the other two show a picture from it. */

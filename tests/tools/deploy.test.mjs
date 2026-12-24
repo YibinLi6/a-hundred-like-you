@@ -70,7 +70,7 @@ test("a folder that only this computer ignores is private down to its name", asy
   assert.deepEqual(await foldersOnlyHere(at("project")), ["plans/", "letters/"]);
 });
 
-test("a site without a front page is found, and so is a file that a page asks for and nobody made", async () => {
+test("a site without a front page is found, and so is a file that a page or a script asks for and nobody made", async () => {
   const sites = { main: "https://main.example", desks: "https://desks.example" };
   const missing = () => missingIn(sites, at("links"));
   put("links/main/index.html", `<link rel="stylesheet" href="/css/page.css"><script type="module" src="js/main.js?v=1&amp;w=2">const a = '<img src="none.png">';</script>
@@ -91,6 +91,12 @@ test("a site without a front page is found, and so is a file that a page asks fo
     "desks has no front page, index.html",
   ]);
   assert.equal((await missingIn({ main: sites.main }, at("links"))).length, 2, "a site that is not sent now is not looked at");
+
+  put("links/main/js/main.js", 'import { a } from "./a.js";\nexport {\n  b,\n} from "../css/page.css";\n// see import { c } from "./c.js"\nimport fs from "node:fs";\nconst open = () => import("../example/example.js"), other = (name) => import(`./${name}.js`);');
+  assert.deepEqual((await missingIn({ main: sites.main }, at("links"))).slice(-2), [
+    "main/js/main.js asks for ./a.js, which is not there",
+    "main/js/main.js asks for ../example/example.js, which is not there",
+  ]);
 });
 
 test("each Worker has the name in its address", () => {

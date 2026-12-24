@@ -28,7 +28,7 @@ They share these:
 | `headers.mjs` | the headers that our websites send |
 | `preload.mjs` | names in every page the files its scripts import, so that a browser fetches them all at once |
 | `heads.mjs` | writes whole addresses into the heads of our pages, for the picture that a link to them shows |
-| `missing.mjs` | finds files that a page asks for and nobody has made |
+| `missing.mjs` | finds files that a page or a script asks for and nobody has made |
 | `leftovers.mjs` | finds what must never go online, such as a private key |
 | `replace.mjs` | uploads new versions of our websites, then switches all of them over, or none |
 | `cloudflare.mjs` | the commands of Cloudflare's own tool |

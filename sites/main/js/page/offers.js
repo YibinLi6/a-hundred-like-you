@@ -17,6 +17,8 @@ const isPlaceFor = ({ scene, view }) => (scene === "answer" && (!view || view ==
 const PAGE = 2 / 3;
 /** and the people this share of the place they had above the message box, */
 const SHARE = .56;
+/** on a phone nearly all of it, so that most offers take the place of the message box and nothing on the page moves, */
+const PHONE = matchMedia("(max-width: 40rem)"), ON_PHONE = .9;
 /** but, if they had as much, no less than this, in pixels. */
 const CROWD = 88;
 /** The looks of an offer, from the highest to the lowest: with the slips, without them, and in one row as high as the message box. */
@@ -69,9 +71,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
-    const { say, to } = offerOf(all);
+    const { say, brief, to } = offerOf(all);
     fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]));
-    fill(short, say.at(-1));
+    fill(short, brief);
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
     fill(slips, all.map(({ request, says, site }) => {
       const [name, whose] = to(site);
@@ -114,14 +116,14 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   }
 
   /**
-   * The hundred are the answer, so the offer takes the highest look that leaves them enough. Where the slips
-   * would cover too much there is no "Ask" either: both come with one more tap.
+   * The hundred are the answer, so the offer takes the highest look that leaves them enough, and the switch and the
+   * next step in sight if they were. Where the slips would cover too much there is no "Ask" either: both come with one more tap.
    */
   function fit() {
     if (!element.offsetHeight || isGoing) return;
     const at = scrollY, had = wear(LOOKS.at(-1));
-    const least = had && Math.max(SHARE * had.people, Math.min(CROWD, had.people));
-    const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least);
+    const least = had && Math.max((PHONE.matches ? ON_PHONE : SHARE) * had.people, Math.min(CROWD, had.people));
+    const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
     if (isWhole) wear(LOOKS[0]);
     else LOOKS.find((look) => isFine(wear(look)));
     if (scrollY !== at) scrollTo({ top: at, behavior: "instant" }); // at its foot the page was shorter for a moment
