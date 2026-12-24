@@ -197,8 +197,8 @@ Then add this line after the two of step 3, with only the places you use:
 - Three other places answer other questions about such an operation. Research on what helps, such as exercises: call evidence. Getting ready, and the first weeks at home, such as driving or living alone: call recovery. How it went at the hospital in Wigan: call rrf_desk. Send one short sentence that names the joint, such as "What helps people kneel after a new knee?" Answer with the reply and its links as they are.
 ```
 
-With these lines Gemma 4 26B chose the right place for 16 of 16 questions, and Granite 4.0 H Micro for
-14. With an earlier version of them, Qwen 3.5 4B did in 46 of 48 tries.
+With these lines Gemma 4 26B chose the right place 16 times out of 16, and Granite 4.0 H Micro 14 times.
+With an earlier version of them, Qwen 3.5 4B did in 46 of 48 tries.
 
 ## A complete example
 

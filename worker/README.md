@@ -84,7 +84,7 @@ at 00:00 UTC.
 
 | `DAILY_NEURONS` | A day costs, when it is used up | Calls like ours |
 | --- | --- | --- |
-| 10,000 | nothing | 900 |
+| 12,000 on the free plan | nothing, because Cloudflare stops at 10,000 | 900 |
 | 50,000 | $0.44 | 4,600 |
 | 100,000 | $0.99 | 9,300 |
 
@@ -151,7 +151,8 @@ allowance, and a counter on your computer. So the relay that is online does not 
 ## Change the model
 
 The page names the model in its network file (`llm_config.model_name`). The relay accepts the
-names listed in `MODELS`:
+names listed in `MODELS`. That is only the first of these three, because no page of ours names
+another. For the other two everything else is ready in `src/models.js`:
 
 | Name | Daily allowance gives about |
 | --- | --- |
