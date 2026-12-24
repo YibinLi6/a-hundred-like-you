@@ -66,8 +66,8 @@ const COMPANY = {
   morphine: { only: /allerg|react|sick|side effect/ },
   blood: { not: /blood (?:clot|pressure|test|sugar|thinner)/ },
   bed: { weak: true, not: /(?:in|into|out of) (?:\w+ )?bed/ },
-  night: { not: /hospital|ward/ },
-  nights: { not: /hospital|ward|some nights/ },
+  night: { not: /hospital|\bwards?\b/ }, // and not "afterwards"
+  nights: { not: /hospital|\bwards?\b|some nights/ },
   "get up": { not: /get up (?:(?:and|or) down )?(?:(?:the|those|these|my|a) )?(?:stairs|steps|hill)|get up (?:in|at|during)/ },
   toilet: { weak: true },
   pain: { weak: true }, painful: { weak: true }, hurt: { weak: true }, hurts: { weak: true }, hurting: { weak: true },
