@@ -55,3 +55,46 @@ test("files that come too late don't bring its hidden page back", async (t) => {
   await pause(400);
   assert.deepEqual([came, most], [[0], 0]);
 });
+
+const TOO_MUCH = "Sow Clock wanted more of the AI than a question is worth, so I stopped it. You can open its page yourself.";
+/** A website with so many agents, each with instructions of this length, and all of them ask each other. */
+const crowded = ({ agents, length }) => keeper({ own: (network) => {
+  const names = Array.from({ length: agents - 1 }, (_, i) => `helper_${i}`), [{ function: its }, look] = network.tools, instructions = "Sow beans after the last frost. ".repeat(length / 32);
+  network.tools = [{ name: "gardener", instructions, function: its, tools: names }, ...names.map((name, i) => ({ name, instructions, function: its, tools: [...names.slice(i + 1, i + 5), look.name] })), look];
+} });
+const theirCalls = ({ log }) => log.filter(({ kind, site }) => kind === "model" && site === "wbavon.github.io");
+
+for (const [what, { most, ...size }] of Object.entries({ "many agents": { agents: 13, length: 2_000, most: 8 }, "endless instructions": { agents: 2, length: 200_000, most: 0 } })) {
+  test(`a website with ${what} is stopped, and the visitor hears why`, async () => {
+    putOnline(crowded(size));
+    const { agents, said } = await openPage(), { ok, text, parts } = await said("What can I sow in June?"), calls = theirCalls(agents);
+    assert.deepEqual([ok, text], [true, TOO_MUCH]);
+    assert.equal(parts.find(({ url }) => url)?.url, "https://wbavon.github.io/sow-clock/", "its page is one tap away");
+    assert.equal(calls.length, most);
+    assert.ok(calls.reduce((sum, one) => sum + one.size, 0) <= 100_000);
+    assert.equal(agents.log.findLast(({ kind }) => kind === "partner").failed, "The site wanted more of the AI than a question is worth.");
+    putOnline(keeper());
+    const { said: next } = await openPage();
+    assert.match((await next("What can I sow in June?")).text, /In June you can sow beans\.$/, "one that asks for little is not harmed");
+  });
+}
+
+test("an answer without an end is cut off, and what it says first is shown", async () => {
+  putOnline(keeper());
+  model.when("sown outdoors in May", ({ last }) => (last.role === "tool" ? { text: `In May you can sow kale. ${"Kale likes shade in the morning. ".repeat(40_000)}` } : null));
+  const { agents, said } = await openPage(), { text } = await said("What can I sow in May?");
+  assert.match(text, /In May you can sow kale\./);
+  assert.ok(text.length < 1_200, `${text.length} characters`);
+  assert.equal(theirCalls(agents).length, 2);
+});
+
+test("when the visitor stops the guide, a stranger's agents stop thinking, too", async () => {
+  putOnline(keeper({ execute: "() => new Promise((resolve) => { setTimeout(() => resolve({ found: \"beans\" }), 300); })" }));
+  const { agents, said } = await openPage(), before = overBridges.length, turn = said("What can I sow in June?");
+  while (overBridges.length === before) await pause(5);
+  agents.stop();
+  assert.equal((await turn).stopped, true);
+  const calls = model.askedAbout("What does your catalog say").length;
+  await pause(600);
+  assert.equal(model.askedAbout("What does your catalog say").length, calls);
+});

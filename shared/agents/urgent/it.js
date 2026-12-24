@@ -43,8 +43,10 @@ const words = {
   breath: `@cant … respirare | @cant … riprendere/prendere … fiato/aria | fatica/difficoltà … respirare | respira … veloce/velocemente/fatica | respiro … veloce/affannoso | sta/sto soffocando | soffoco quando/se/sdraiat* | non respira/respiro … bene | respira/respiro male
     affann*/fiatone/fiato … sdraiat*/sedut*/riposo | boccheggi*/annaspo/annaspa`,
   outOfBreath: "@veryBreathless | affann*/fiatone | senza fiato | fiato corto | respiro corto",
+  wasBreathless: "@outOfBreath | mancava/mancato/mancata … fiato/respiro/aria/l'aria | affannat*",
+  hadToStop: "dovuto/dovuta … sedermi/sedersi/fermarmi/fermarsi/riposare/riposarmi/riposarsi/sdraiarmi/sdraiarsi/appoggiarmi/aggrapparmi | dovuto/dovuta sedere/fermare/sdraiare/appoggiare | mi/si sono/è seduto/seduta/fermato/fermata/sdraiato/sdraiata | non sono/è riuscito/riuscita a/ad arrivare/finire/continuare/salire/proseguire | non ce l'ho/l'ha fatta | senza fiato/aria/respiro … dovuto/dovuta … sedermi/sedersi/fermarmi/fermarsi/riposare/riposarmi/sdraiarmi/sedere/fermare/sdraiare",
   veryBreathless: "manca/mancano … respiro/aria/l'aria/fiato | soffoco/soffoca",
-  effort: "scale/salgo/salire/salita/salite/salendo/cammino/camminare/camminando/corro/correre/ballo/ballare/sforzo/sforzi/passeggi*/bici*/sport/collina/giardin*/spesa",
+  effort: "scale/salgo/salire/salita/salite/salendo/cammino/camminare/camminando/corro/correre/ballo/ballare/sforzo/sforzi/passeggi*/bici*/sport/collina/giardin*/spesa | fumare/fumo",
   attack: `sta/sto/stia/stanno avendo … @stroke | credo/penso/sembra/pare … @stroke | è/sia/sarà/sarebbe/fosse un @stroke | appena avuto … @stroke | sta venendo un @stroke | avuto/venuto un @stroke stamattina/oggi/ieri/stanotte
     stamattina/oggi/ieri/stanotte … avuto/venuto un @stroke | sente male al cuore | sintomi di un/@stroke`,
   face: "bocca/viso/faccia/sorriso … storta/storto/cadente/paralizzat*/cascante | bocca/viso/faccia … pende/casca | metà del corpo/viso … addormentat*/paralizzat*/intorpidit*/mort* | metà corpo/viso … addormentat*/paralizzat*/intorpidit*/mort*",

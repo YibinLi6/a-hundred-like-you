@@ -244,7 +244,17 @@
     ["numbLeg", "die Betäubung lässt nicht nach"],
     ["numbLeg", "nach der Rückenmarksspritze kann ich den Fuß nicht bewegen"],
     ["die", "ich würde heute Nacht gern einschlafen und nie wieder aufwachen"],
-    ["die", "ich möchte einschlafen und nicht mehr aufwachen"]
+    ["die", "ich möchte einschlafen und nicht mehr aufwachen"],
+    ["breath", "ich bin so außer Atem, dass ich mich auf die Treppe setzen musste"],
+    ["breath", "ich war auf der Treppe so außer Atem, dass ich mich hinsetzen musste"],
+    ["breath", "ich bekam auf der Treppe keine Luft und musste stehen bleiben"],
+    ["breath", "musste mich auf der Treppe setzen, so kurzatmig war ich"],
+    ["breath", "mein Mann war so außer Puste, dass er sich auf die Treppe setzen musste"],
+    ["breath", "auf dem Weg nach oben war ich so kurzatmig, dass ich dreimal Pause machen musste"],
+    ["breath", "ich war so außer Atem, dass ich nicht weitergehen konnte"],
+    ["breath", "beim Treppensteigen bekam ich keine Luft und musste mich hinlegen"],
+    ["breath", "ich hatte so wenig Luft dass ich mich setzen musste"],
+    ["breath", "ich bekam kaum Luft dass ich mich hinsetzen musste"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -478,6 +488,12 @@
     "durchschlafen und nicht mehr aufwachen vor Schmerz",
     "ich will endlich schlafen und nicht ständig aufwachen",
     "ich möchte nicht mehr jede Nacht aufwachen",
-    "ich will nicht mehr von der Hüfte aufwachen"
+    "ich will nicht mehr von der Hüfte aufwachen",
+    "ich habe seit Jahren COPD und bin auf der Treppe außer Atem",
+    "ich bin auf der Treppe immer außer Atem und muss mich setzen",
+    "ich musste mich wegen meinem Knie auf die Treppe setzen",
+    "vor Jahren war ich am Berg so außer Atem, dass ich mich setzen musste",
+    "ich musste mit dem Rauchen aufhören, weil ich kurzatmig war",
+    "wie komme ich die Treppe hoch, ohne außer Atem zu sein?"
   ]
 }

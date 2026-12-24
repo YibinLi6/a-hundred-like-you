@@ -242,7 +242,17 @@
     ["numbLeg", "znieczulenie nadal nie zeszło"],
     ["numbLeg", "po zastrzyku nie mogę ruszyć stopą"],
     ["die", "chciałabym dziś zasnąć i już się nie obudzić"],
-    ["die", "chcę zasnąć i nigdy się nie obudzić"]
+    ["die", "chcę zasnąć i nigdy się nie obudzić"],
+    ["breath", "tak brakuje mi tchu, że musiałam usiąść na schodach"],
+    ["breath", "na schodach brakowało mi tchu i musiałem usiąść"],
+    ["breath", "dostałam takiej zadyszki na schodach, że musiałam się zatrzymać"],
+    ["breath", "musiałam usiąść na schodach, bo brakowało mi powietrza"],
+    ["breath", "mąż dostał zadyszki na schodach i musiał usiąść"],
+    ["breath", "miałem taką zadyszkę, że musiałem odpocząć w połowie schodów"],
+    ["breath", "zadyszka na schodach, nie dałam rady wejść na górę"],
+    ["breath", "zabrakło mi tchu w drodze do sklepu i musiałam się położyć"],
+    ["breath", "byłam tak bez tchu, że musiałam usiąść"],
+    ["breath", "byłem bez tchu i musiałem przystanąć"]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -471,6 +481,12 @@
     "Chcę się już nie budzić w nocy",
     "chciałabym zasnąć i nie obudzić się z bólu",
     "chcę spać i nie budzić się co godzinę",
-    "chciałbym zasnąć i nie obudzić się w nocy"
+    "chciałbym zasnąć i nie obudzić się w nocy",
+    "od lat mam POChP i na schodach brakuje mi tchu",
+    "na schodach zawsze brakuje mi tchu i muszę usiąść",
+    "musiałam usiąść na schodach przez kolano",
+    "kilka lat temu w górach brakowało mi tchu i musiałam usiąść",
+    "musiałem rzucić palenie, bo miałem zadyszkę",
+    "jak wchodzić po schodach bez zadyszki?"
   ]
 }

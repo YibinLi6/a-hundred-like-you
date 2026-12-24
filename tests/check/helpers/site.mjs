@@ -39,6 +39,7 @@ function mainFile(pathname) {
   if (first === "runtime") return path.join(RUNTIME, ...rest);
   if (pathname === "/desks.json") return inRoot("data", "desks.json");
   if (pathname === "/check/results/unseen-year.txt") return inRoot("research", "unseen-year.md");
+  if (pathname === "/check/results/next-year.txt") return inRoot("research", "NEXT-YEAR.md");
   if (pathname.startsWith("/check/results/")) return inRoot("research", "results", path.basename(pathname));
   return inRoot("sites", "main", ...pathname.split("/"));
 }

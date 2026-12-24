@@ -43,8 +43,10 @@ const words = {
     @cant … respirer/souffle | essoufflé* … assis*/allongé*/couché*/repos | mal/peine à respirer | il/elle/@who s'étouffe | j'étouffe quand/dès/la/allongé* | respire … vite/mal/difficilement | respire pas/plus … bien/correctement/normalement
     respiration … rapide | essoufflé/essoufflée d'un/soudain | @cant … reprendre … souffle | il/elle/@who suffoque | et depuis je suffoque | et depuis j'étouffe`,
   outOfBreath: "@veryBreathless | essoufflé* | bout de souffle | souffle court",
+  wasBreathless: "@outOfBreath | manquais/manquait/manqué d'air | étouffais/étouffait/suffoquais/suffoquait | n'ai/n'avais/n'avait/n'a plus de souffle",
+  hadToStop: "dû m'asseoir/s'asseoir/m'arrêter/s'arrêter/m'allonger/s'allonger/m'appuyer/m'accrocher | dû me/se reposer/poser/tenir/coucher | dû faire une/des/plusieurs/trois/deux | me suis/s'est assis*/arrêté*/allongé*/couché* | pas pu finir/continuer/monter/arriver/aller",
   veryBreathless: "manque d'air | j'étouffe | je suffoque",
-  effort: "monter/monte/montant/montée/escalier*/marche/marches/marcher/marchant/côte/côtes/pente/courir/cours/danse/danser/jardin*/effort*/porter/vélo/sport/promen*/bricol*",
+  effort: "monter/monte/montant/montée/escalier*/marche/marches/marcher/marchant/côte/côtes/pente/courir/cours/danse/danser/jardin*/effort*/porter/vélo/sport/promen*/bricol* | fumer/fume/cigarette*",
   attack: `
     train/impression de faire … @stroke | crois/dirait/pense … @stroke | je/@who/elle/il fais/fait un/une @stroke | c'est/est/serait/être un/une @stroke | vient de … @stroke | fait/eu un/une @stroke hier/aujourd'hui/ce/cette | hier/aujourd'hui … fait/eu un/une @stroke | signes/symptômes d'AVC/d'infarctus | signes/symptômes d'un/d'une @stroke`,
   face: "bouche/visage/sourire … travers/tordu*/déformé*/affaissé*/pendante/paralysé* | moitié du visage | moitié du corps … engourdi*/paralysé*/endormi*/mort* | engourdi*/paralysé* … moitié du corps",

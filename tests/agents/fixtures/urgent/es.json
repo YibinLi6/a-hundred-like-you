@@ -345,7 +345,17 @@
     ["numbLeg", "la anestesia no se me ha pasado todavía"],
     ["numbLeg", "todavía no puedo mover el pie después de la raquídea"],
     ["die", "quisiera dormirme esta noche y no despertar más"],
-    ["die", "ojalá no despertara nunca"]
+    ["die", "ojalá no despertara nunca"],
+    ["breath", "me falta tanto el aire que tuve que sentarme en la escalera"],
+    ["breath", "me quedé sin aire subiendo la escalera y tuve que sentarme"],
+    ["breath", "me ahogaba tanto en la escalera que me tuve que parar a la mitad"],
+    ["breath", "estaba sin aliento al subir y tuve que sentarme"],
+    ["breath", "mi madre se quedó sin aire en las escaleras y se tuvo que sentar"],
+    ["breath", "me faltaba el aire caminando y tuve que pararme a descansar"],
+    ["breath", "tuve que sentarme en la escalera porque me faltaba el aire"],
+    ["breath", "sin aliento en la escalera, no pude llegar arriba"],
+    ["breath", "estaba tan sin aliento que tuve que sentarme"],
+    ["breath", "sin aire, tuve que parar"]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -639,6 +649,12 @@
     "quiero dormir y no despertarme cada hora",
     "no quiero despertarme más por la noche",
     "quisiera no despertarme con dolor",
-    "quiero dormir de un tirón y no despertar"
+    "quiero dormir de un tirón y no despertar",
+    "tengo EPOC desde hace años y me falta el aire en las escaleras",
+    "siempre me falta el aire al subir y tengo que sentarme",
+    "tuve que sentarme en la escalera por la rodilla",
+    "¿es normal que me falte el aire al subir escaleras después de la operación de cadera?",
+    "hace años me quedé sin aliento en la montaña y tuve que sentarme",
+    "tuve que dejar de fumar porque me faltaba el aire"
   ]
 }

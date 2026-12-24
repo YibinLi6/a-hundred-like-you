@@ -5,9 +5,9 @@ Takes what the other scripts found, so run them first. Prints the table, and say
 
 import json
 
-from records import RESULTS
+from records import RESULTS, of100
 
-found = {name: json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8")) for name in ("figures", "cells", "unseen", "range_rule")}
+found = {name: json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8")) for name in ("figures", "cells", "unseen", "range_rule", "missing", "age")}
 by_name = {row["what"]: row for row in found["figures"]["figures"]}
 table = []
 
@@ -45,9 +45,8 @@ row("Of 100 people, how many are blanked out: hospitals with fewer than 30 peopl
     *(f"Blanked out at hospitals with {size}" for size in ("fewer than 30 people", "100 to 299 people", "1,000 people or more")))
 cells = found["cells"]
 other("Cells in which the hidden sums equal a direct count", "README, /check/", "56,925", f"{cells['the same']:,}", f"of {cells['cells']:,}")
-row("People like them at their own hospital, for a typical patient", "home page, README",
-    "People like them at their own hospital, typical patient")
-row("The same in England", "home page, README", "People like them in all of England, typical patient")
+row("How many people like them a typical patient finds: at their own hospital, and in England", "home page, README",
+    "People like them at their own hospital, typical patient", "People like them in all of England, typical patient")
 
 where = "README, answer"
 row("The example: women with a disability who could not kneel before", where,
@@ -56,6 +55,9 @@ row("**Could kneel with little or no difficulty**", where, "Of 100 of them, coul
 row("30 more could, but with more difficulty", where, "30 more could, but with more difficulty")
 row("58 could not", where, "58 could not")
 row("Give or take", "answer", "Give or take")
+ages = [(round(age["people"] * age["of 100"] / 100), age["people"], age["of 100"]) for age in found["age"]["the example"].values()]
+other("The example under 60, from 60 to 69, from 70 to 79, and at 80 or over", "answer", "10, 10, 14 and 15 of 100",
+      listed([str(of100(share / 100)) for _, _, share in ages]) + " of 100", "; ".join(f"{can:,} of {people:,} = {share:.2f}" for can, people, share in ages))
 tried = found["range_rule"]["now, and with the rule"]["tried: 2024/25 told from both years before"]
 other("Of 100 people of a later year, for how many such ranges held", "How sure is this?", "96", f"{tried['all goals']['rule']:.0f}",
       f"{tried['all goals']['rule']:.1f}")
@@ -66,6 +68,9 @@ other("The same for kneeling, and for knee pain", "How sure is this?", "71 and 7
 row("**Everyone: kneel down and get up again**", "home page, answer", "Everyone: knee-kneel")
 row("Everyone: could, but with more difficulty, and could not", "home page, answer",
     "Everyone: 41 more could kneel, but with more difficulty", "Everyone: 29 could not kneel")
+worse = found["missing"]["if everybody we don't see did like them"]["knee-kneel"]["had help with the second form"]["it would be"]
+other("Everyone could kneel, if the missing people had done as much worse as those who needed help with the form", "How sure is this?",
+      "25 of 100", f"{of100(worse / 100)} of 100", f"{worse:.2f}")
 row("Everyone could kneel, year by year", "How sure is this?", "Everyone, year by year: of 100, how many could kneel")
 row("Everyone had little or no knee pain, year by year", "How sure is this?",
     "Everyone, year by year: of 100, how many had little or no knee pain")
@@ -84,14 +89,12 @@ both("Walk without a limp: knee, hip", "knee-limp", "hip-limp")
 both("Put on my own socks (hip), trust my knee not to give way", "hip-socks", "knee-giveway")
 both("Feel much better overall: knee, hip", "knee-better", "hip-better")
 both("Be pleased with the result: knee, hip", "knee-result", "hip-result")
-both("Went wrong, another operation on the same joint: knee, hip", "knee-again", "hip-again")
-both("Went wrong, back in hospital: knee, hip", "knee-readmitted", "hip-readmitted")
-both("Went wrong, trouble with the wound: knee, hip", "knee-wound", "hip-wound")
+both("Went wrong after a new knee: another operation on it, back in hospital, trouble with the wound", "knee-again", "knee-readmitted", "knee-wound")
+both("The same after a new hip", "hip-again", "hip-readmitted", "hip-wound")
 typical = found["unseen"]["2024/25, from both years before"]["typical goal (median of 24)"]
 other("In a year nobody had looked at: points off for a typical goal, and chance alone", "README, /check/", "0.9 and 0.6",
       f"{typical['off by']:.1f} and {typical['chance alone']:.1f}", f"{typical['off by']:.2f}; {typical['chance alone']:.2f}")
-row("Of 100 who could kneel before the operation, how many could not afterwards, or not as easily", "research/README",
-    "Of 100 of them, could not afterwards, or not as easily")
+row("Of 100 who could kneel before the operation, how many no longer could", "research/README", "Of 100 of them, no longer could")
 
 if __name__ == "__main__":
     print("| | What | Where it stands | It says | Counted again | Before rounding |\n| ---: | --- | --- | --- | --- | --- |")

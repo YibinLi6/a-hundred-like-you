@@ -172,7 +172,7 @@ const sentences = {
   "Back": "Atrás",
   "We ask only what changes the number most.": "Solo preguntamos lo que más cambia la cifra.",
   "Why these?": "¿Por qué estas?",
-  "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them, because what somebody can do beforehand already says most of it. Where age still makes a difference, the answer says so.": "Probamos varias cosas que la gente cuenta al NHS antes de la operación y nos quedamos con las que más cambiaban la cifra: tres por objetivo como mucho. La edad no es una de ellas, porque lo que alguien puede hacer antes ya dice casi todo. Donde la edad todavía cambia algo, la respuesta lo dice.",
+  "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them. Below each answer you see what it was at four ages.": "Probamos varias cosas que la gente cuenta al NHS antes de la operación y nos quedamos con las que más cambiaban la cifra: tres por objetivo como mucho. La edad no es una de ellas. Debajo de cada respuesta puede ver cómo fue en cuatro grupos de edad.", // not read yet
   "Your answer stays on this page.": "Su respuesta se queda en esta página.",
   "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.": "La IA lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página.",
   "Here are a hundred people who had {1}. When you tap, those who said the same step forward.": "Aquí hay cien personas que recibieron {1}. Cuando usted toque una respuesta, quienes dijeron lo mismo darán un paso al frente.",
@@ -356,10 +356,10 @@ const sentences = {
 
   // The same at four ages.
   "What was it at my age?": "¿Cómo les fue a personas de mi edad?", // not read yet
-  "Under 60": "Menos de 60 años", // not read yet
-  "60 to 69": "De 60 a 69 años", // not read yet
-  "70 to 79": "De 70 a 79 años", // not read yet
-  "80 or over": "80 años o más", // not read yet
+  "Under 60": "Menos de 60", // not read yet
+  "60 to 69": "De 60 a 69", // not read yet
+  "70 to 79": "De 70 a 79", // not read yet
+  "80 or over": "80 o más", // not read yet
   "Fewer than {1} people": "Menos de {1} personas", // not read yet
   "At each age there are fewer than {1} such people. That is too few for a fair figure.": "En cada edad hay menos de {1} de estas personas. Son muy pocas para dar una cifra fiable.", // not read yet
   "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras están contadas a partir de los archivos de NHS England, y no por nuestras páginas sobre los hospitales.", // not read yet
@@ -741,10 +741,10 @@ const sentences = {
   "It is what happened to other people, not a forecast for you.": "Es lo que les pasó a otras personas, no un pronóstico para usted.",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.": "Se cuenta más o menos a una de cada cuatro personas operadas. Las demás no respondieron las dos veces, o no se pudieron unir sus respuestas con su historial del hospital. Nadie sabe cómo les fue.", // not read yet
   "People who needed help with the form did worse than others who started out alike. If the missing people had done that much worse, it would be {1} of 100 for everyone, and not {2}.": "A quienes necesitaron ayuda con el formulario les fue peor que a otras personas que partían de una situación parecida. Si a las personas que faltan les hubiera ido peor en la misma medida, serían {1} de cada 100 entre todas las personas, y no {2}.", // not read yet
-  "It is about six months after the operation. Many people go on improving after that.": "Es el resultado unos seis meses después de la operación. Muchas personas siguen mejorando después.",
+  "It is about six months after the operation. The records say nothing about later.": "Es el resultado unos seis meses después de la operación. Los registros no dicen nada de después.", // not read yet
   "More about the limits": "Más sobre los límites",
   "People who could do one of these things could often do the others, too. So the figures don't multiply.": "Quienes podían hacer una de estas cosas a menudo podían hacer también las otras. Así que las cifras no se multiplican entre sí.",
-  "Younger people, people from poorer areas and people who are not white answered less often.": "Las personas más jóvenes, las de zonas más pobres y las que no son blancas respondieron menos.",
+  "In a study of 2009/10, younger people, people from poorer areas and people who are not white answered less often.": "En un estudio de 2009/10, las personas más jóvenes, las de zonas más pobres y las que no son blancas respondieron con menos frecuencia.", // not read yet
   "Nobody here was left without surgery, so this can't say what waiting would do.": "Aquí nadie se quedó sin operar, así que esto no puede decir qué pasaría si se espera.",
   "We count operations, so someone with two new knees can be in here twice.": "Contamos operaciones, así que alguien con dos prótesis de rodilla puede aparecer dos veces.",
   "We count operations, so someone with two new hips can be in here twice.": "Contamos operaciones, así que alguien con dos prótesis de cadera puede aparecer dos veces.",
@@ -794,6 +794,7 @@ const sentences = {
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "Unos seis meses después de recibir {1}, {2} de cada 100 personas operadas en {3} {4}.",
   "Before the operation it was {1} of 100.": { one: "Antes de la operación era {1} de cada 100.", other: "Antes de la operación eran {1} de cada 100." },
   "About {1} people answered there.": "Allí respondieron unas {1} personas.",
+  "About {1} people answered there, not only people like you.": "Allí respondieron unas {1} personas, no solo personas como usted.", // not read yet
   "of 100 there": "de cada 100 allí",
   "Under 1": "Menos de 1",
   "Over 99": "Más de 99",
@@ -804,8 +805,9 @@ const sentences = {
   "usual across England": "lo habitual en toda Inglaterra",
   "{1} would be usual": "lo habitual sería {1}",
   "{1} is usual across England": "lo habitual en toda Inglaterra es {1}",
-  "{1} is within what chance does: {2}, and chance alone puts a hospital with this many answers anywhere from {3} to {4}.": "{1} entra en lo que hace el azar: {2}, y solo por azar un hospital con este número de respuestas queda entre {3} y {4}.",
-  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. But with {5} hospitals and more than twenty goals each, it puts some outside.": "{1} queda fuera de lo que suele hacer el azar: {2}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre {3} y {4}. Pero con {5} hospitales y más de veinte objetivos en cada uno, el azar deja a algunos fuera.",
+  "{1} is within what chance does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}.": "{1} entra en lo que hace el azar: {2}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre {3} y {4}.",
+  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1} queda fuera de lo que suele hacer el azar: {2}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre {3} y {4}. De los {5} hospitales, quedan fuera más de los que explica el azar.", // not read yet
+  "These figures can't say why.": "Estas cifras no pueden decir por qué.", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "El azar por sí solo casi no explica la diferencia: {1}, y por azar la mayoría de los hospitales con este número de respuestas quedan entre {2} y {3}.",
   "These figures can't say what does.": "Estas cifras no pueden decir qué la explica.",
   "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.": "Muchos formularios de este hospital parecen haberse recogido de otra manera que en la mayoría de los hospitales. Donde eso ocurre, la gente declara esto con menos frecuencia. Así que la diferencia puede venir del formulario.",
@@ -1318,6 +1320,7 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "Esta vez nuestra IA gratuita no ha dado ninguna respuesta. Vuelva a intentarlo, por favor, o siga tocando los botones.",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "Nuestra IA gratuita no funciona en este momento. Puede seguir tocando los botones, o añadir su propia clave.",
   "The site did not answer.": "Esa página no respondió.",
+  "The site wanted more of the AI than a question is worth.": "Esa página quería usar la IA más de lo que vale una pregunta.", // not read yet
   "It took too long, so nobody waited for it.": "Tardó demasiado, así que no se esperó más.",
   "The page was loaded again before an answer came.": "La página se volvió a cargar antes de que llegara una respuesta.", // not read yet
 
@@ -1480,6 +1483,7 @@ const fromMe = {
   "¿Cuál es mi propio riesgo": "¿Cuál es el riesgo de mi {1}",
   "Esto es lo que espero volver a hacer. ¿Qué parte es realista en mi caso?": "Esto es lo que mi {1} espera volver a hacer. ¿Qué parte es realista en su caso?",
   "en mi caso": "en el caso de mi {1}",
+  "personas de mi edad": "personas de la edad de mi {1}",
 };
 
 export default { region: "es-ES", madeBy, sentences, asked, forWhom, asMe, asTheirs, fromMe };

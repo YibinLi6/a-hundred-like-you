@@ -72,7 +72,7 @@ export default {
   thanBefore: ["u {n} na 100 było lepiej niż przed operacją", "u {n} było tak samo", "u {n} było gorzej", "u {n} na 100 było tak samo jak przed operacją", "u nikogo nie było gorzej"],
   worseFirst: (joint) => [`mówiło, że problemy ${JOINT[joint].withIt} są takie same jak wcześniej lub większe`, "{n} mówiło, że są dużo mniejsze"],
 
-  within: (usual, low, high) => `To mieści się w tym, co robi przypadek: ${usual}, a samym przypadkiem szpital z tyloma odpowiedziami wypada między ${low} a ${high}.`,
+  within: (usual, low, high) => `To mieści się w tym, co robi przypadek: ${usual}, a samym przypadkiem większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}.`,
   outside: (usual, low, high) => `To jest trochę poza tym, co zwykle robi przypadek: ${usual}, a samym przypadkiem większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}, ale nie wszystkie.`,
   far: (usual, low, high) => `Sam przypadek prawie nie tłumaczy tej różnicy: ${usual}, a przypadkiem większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}.`,
   usual: (n, alike) => `${alike ? "u osób, które zaczynały tak samo," : "w całej Anglii"} zwykle jest to ${n} na 100`,
@@ -98,6 +98,7 @@ export default {
   missing: (regions) => `Nie liczono tu: ${regions}, bo nie można teraz odczytać danych stamtąd.`,
   notSent: (site) => `Nic nie zostało wysłane, więc nie wiem, co powiedziałaby ta strona. Można zapytać mnie jeszcze raz albo samodzielnie ją otworzyć: ${site}.`,
   noAnswer: (site) => `Ta strona nie odpowiedziała, więc nie wiem, co by powiedziała. Proszę spróbować za chwilę albo samodzielnie ją otworzyć: ${site}.`,
+  tooMuch: (site) => `Ta strona chciała użyć AI więcej, niż warte jest jedno pytanie, więc została zatrzymana. Można ją otworzyć samodzielnie: ${site}.`, // not read yet
   noHospital: "Nie wybrano szpitala, więc nikogo nie zapytano. Proszę zapytać mnie jeszcze raz, gdy będzie wiadomo, który wybrać.",
 
   desks: { evidence: "Punkt informacji o badaniach", recovery: "Punkt informacji o rekonwalescencji", hospital: (place) => `Punkt informacji dla szpitala ${place}` },

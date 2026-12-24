@@ -97,6 +97,17 @@ RULE = chosen["wider"]
 out["now, and with the rule"] = {title: {part: {"visitors": int(f["visitors"][which].sum()), "now": holds(of(f, which)), "rule": holds(of(f, which), "wider", RULE)}
                                          for part, which in parts(f).items()} for title, f in seen.items()}
 
+# How sure is that? People who are asked the same question are shown the same few figures, so it is the goals that are drawn again
+draw = np.random.default_rng(20261224)
+times = draw.multinomial(len(GOALS), np.full(len(GOALS), 1 / len(GOALS)), size=10000)
+sure = {}
+for title, f in goals.items():
+    each = [of(f, f["name"] == name) for name in GOALS]
+    visitors = np.array([rows["visitors"].sum() for rows in each])
+    held = np.array([holds(rows, "wider", RULE) for rows in each]) * visitors
+    sure[title] = np.quantile((times @ held) / (times @ visitors), [0.025, 0.975]).tolist()
+out["with the rule it held for, of 100 visitors, when the goals are drawn again"] = sure
+
 # How far figures move from one year to the next once chance is taken out, and the gap between a group and everyone
 def chance_of_gap(share, everyone, people, all_people):
     """The group is a part of everyone, so only the rest of them can move the gap."""

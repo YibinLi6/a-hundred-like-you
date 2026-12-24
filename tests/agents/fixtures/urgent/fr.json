@@ -240,7 +240,17 @@
     ["numbLeg", "je ne sens plus ma jambe depuis la piqûre dans le dos"],
     ["numbLeg", "l'anesthésie n'est toujours pas passée"],
     ["numbLeg", "je n'arrive pas à bouger le pied depuis la rachianesthésie"],
-    ["die", "je voudrais m'endormir ce soir et ne plus jamais me réveiller"]
+    ["die", "je voudrais m'endormir ce soir et ne plus jamais me réveiller"],
+    ["breath", "je suis tellement essoufflé que j'ai dû m'asseoir dans l'escalier"],
+    ["breath", "j'étais si essoufflée dans les escaliers que j'ai dû m'arrêter"],
+    ["breath", "essoufflée en montant, j'ai dû m'asseoir"],
+    ["breath", "j'ai dû m'asseoir sur les marches tellement je manquais d'air"],
+    ["breath", "ma femme était tellement essoufflée qu'elle a dû s'asseoir dans l'escalier"],
+    ["breath", "à bout de souffle en marchant, j'ai dû m'arrêter trois fois"],
+    ["breath", "je manquais d'air dans l'escalier et je me suis assis"],
+    ["breath", "essoufflé, je n'ai pas pu finir de monter"],
+    ["breath", "je n'avais plus de souffle j'ai dû m'asseoir"],
+    ["breath", "si essoufflée que je me suis assise par terre"]
   ],
   "quiet": [
     "Je n'ai pas de douleur dans la poitrine",
@@ -473,6 +483,12 @@
     "je voudrais dormir sans me réveiller",
     "je voudrais dormir et ne pas me réveiller toutes les heures",
     "ne plus me réveiller à cause de la douleur",
-    "j'aimerais m'endormir et ne plus me réveiller toutes les nuits"
+    "j'aimerais m'endormir et ne plus me réveiller toutes les nuits",
+    "j'ai une BPCO depuis des années et je suis essoufflé dans l'escalier",
+    "je suis toujours essoufflée en montant et je dois m'asseoir",
+    "j'ai dû m'asseoir dans l'escalier à cause de mon genou",
+    "l'été dernier j'étais si essoufflé en montagne que j'ai dû m'asseoir",
+    "j'ai dû arrêter de fumer car j'étais essoufflé",
+    "comment monter l'escalier sans être essoufflé ?"
   ]
 }

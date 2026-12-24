@@ -38,8 +38,10 @@ const words = {
   breath: `@cant … respirar | @cant … recuperar/apanhar … fôlego/ar | dificuldade/custa … respirar | respira* … rápid*/depressa | sufoco quando/se/deitad* | está/estou a sufocar | não respira/respiro … bem/direito | respira/respiro mal
     não está/estou … respirar/respirando … bem/direito/normalmente | fôlego/ofegante … deitad*/sentad*/repouso | aflita/aflito … ar/respirar | puxar o ar`,
   outOfBreath: "@veryBreathless | sem fôlego | ofegante/ofegando",
+  wasBreathless: "@outOfBreath | faltava/faltou/faltava-me/faltou-me/faltava-lhe/faltou-lhe … ar/fôlego | sem ar | falta de ar | sufocava",
+  hadToStop: "tive/teve de/que … sentar/parar/descansar/deitar/agarrar/encostar | sentei-me/sentou-se/deitei-me/deitou-se | não consegui/conseguiu chegar/continuar/subir/acabar/terminar/mais | sem ar/fôlego … tive/teve de/que … sentar/parar/descansar/deitar",
   veryBreathless: "falta de/me/lhe … ar | falta-me/falta-lhe … ar | estou/está/fiquei/ficou/fico/fica sem ar | sufoco/sufoca",
-  effort: "escada*/subir/subo/subida*/subindo/andar/ando/andando/caminhar/caminho/caminhada/correr/corro/dançar/danço/esforço*/ladeira*/bicicleta/desporto/ginástica/passear/passeio/compras/jardim",
+  effort: "escada*/subir/subo/subida*/subindo/andar/ando/andando/caminhar/caminho/caminhada/correr/corro/dançar/danço/esforço*/ladeira*/bicicleta/desporto/ginástica/passear/passeio/compras/jardim | fumar/fumo",
   stroke: "AVC/enfarte/infarto/derrame | ataque cardíaco/cerebral | ataque do coração",
   attack: `a ter um @stroke | tendo um @stroke | acho/parece/penso … @stroke | é/será/seria/seja/fosse um @stroke | acabou/acabei de ter um @stroke | teve/tive/tido um @stroke hoje/ontem/agora/esta | hoje/ontem … teve/tive um @stroke | aflita/aflito do coração | sintomas de um/@stroke`,
   face: "boca … torta/descaída/paralisada/caída | boca de/ao/para lado | boca para o lado | metade do corpo/rosto … dormente*/paralisad*/morta/morto | metade da cara … dormente/paralisad*/morta | dormente/paralisad* … metade do corpo | cara/rosto/sorriso … torta/torto/descaíd*/paralisad*/caíd*",

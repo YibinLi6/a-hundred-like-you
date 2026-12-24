@@ -326,13 +326,13 @@ export function looks(world) {
   });
 
   test("when somebody switches to everyone, the switch stays under the finger and people where they stand", async (t) => {
-    const ids = ["knee-kneel", "knee-night", "hip-sudden", "knee-transport"];
+    const visits = [["knee-kneel", "knee-night", "knee-transport"], ["hip-sudden"]]; // each is about one joint
     /** So many pixels of people there are at least in the answer, in windows of all kinds. */
     const least = {
       "1920x1080": 340, "1440x900": 300, "1440x760": 240, "1366x650": 170, "1280x720": 190, "1180x820": 280, "1024x768": 220,
       "834x1194": 330, "768x1024": 220, "390x844": 220, "844x390": 200,
     };
-    for (const start of [0, -1]) {
+    for (const [ids, start] of visits.flatMap((ids) => [[ids, 0], [ids, -1]])) {
       const kept = visitWith(ids.slice(0, 2), { start });
       kept.visit.taps = visitWith(ids, { start, taps: { sex: "woman", disability: "yes" } }).visit.taps;
       const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" } });

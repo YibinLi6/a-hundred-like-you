@@ -63,7 +63,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let timer = 0;
   let drawn = [], drawnIn = null; // the ids of the offers that can be read there, and in which language. No tap sends any other
   let since = Infinity; // when they came up
-  let heard = "", unsay = () => {}; // those that a screen reader was told about, once in each language
+  let heard = "", unsay = () => false; // those that a screen reader was told about, once in each language
 
   function draw() {
     const all = agents.offers ?? [], isReady = isTime && isCounted && !isLater && all.length > 0;
@@ -71,6 +71,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     const hidden = !(isPlace && (isGoing || (isReady && !isWaiting)));
     if ((hidden || isGoing) && element.contains(document.activeElement)) element.parentElement.focus({ preventScroll: true });
     element.hidden = hidden;
+    if (hidden && !unsay()) heard = ""; // it went before anybody heard of it: the number of this place is not there yet
     element.parentElement?.classList.toggle("handing", isGoing && !hidden);
     const ids = all.map(({ id }) => id), language = spokenNow();
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;

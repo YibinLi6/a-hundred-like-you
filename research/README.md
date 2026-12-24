@@ -28,6 +28,8 @@ lines](#run-it-yourself) make it all again, this page included.
    test and what would count as a failure. Then we ran it once. [The plan and what came out](unseen-year.md) are in one file.
 4. **Counted from all three.** Only then did the new year go into the page. It now counts 121,124 first operations from April
    2022 to March 2025.
+5. **To be tested on the next year.** [The plan for 2025/26](NEXT-YEAR.md) is written down already: which figures, which people,
+   what will count as failed, and what we change then.
 
 | A typical goal | Counted from | Tested on | Off by | Chance alone | Skill | Full model |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -107,10 +109,11 @@ From the second test:
 With a new hip it was 89, 9 and 2. The mistakes we can see make these figures too low, by about 1 point for knees and 3 for
 hips. But not all of it is the operation: people have one when the pain is bad, and for some it would have eased anyway.
 
-**Why doesn't it ask my age?** What you can do now already says most of what your age would. Asking for it would add 0.4 points
-of skill at most. In our example, a woman with a disability who can't kneel, the page says 12 of 100. For those under 60 it was
-10, and for those aged 80 or over 15. Some goals have an age group that does less well than the figure says. See [what could
-mislead you](#what-could-mislead-you-and-what-the-page-does).
+**Why doesn't it ask my age?** Asking for it would add 0.4 points of skill at most. But for some people it matters. In our
+example, a woman with a disability who can't kneel, the page says 12 of 100. For those under 60 it was 10, and for those aged 80
+or over 15. So below each answer the page shows what it was at four ages, and nobody has to tell us theirs. Some goals have an
+age group that does less well than the figure says. See [what could mislead
+you](#what-could-mislead-you-and-what-the-page-does).
 
 **Why not just count my own hospital?** It has too few people like you. The typical patient would find 28 there, and about 4,600
 in all of England.
@@ -215,8 +218,8 @@ asks only about trouble caused by the joint. After a new knee, 89 of 100 people 
 also had no other problem washing or dressing. *What we do:* The page names the knee or hip, in the question and in the answer.
 
 **People who can already do it may lose it.** Before their knee operation, 2,325 people could kneel down and get up again with
-little or no difficulty. Six months later, 35 of 100 of them could not, or not as easily. A share on its own hides that. *What
-we do:* When someone can already do it, the page says how many people like them still could, and how many could not.
+little or no difficulty. Six months later, 35 of 100 of them no longer could. A share on its own hides that. *What we do:* When
+someone can already do it, the page says how many people like them still could, and how many could not.
 
 **A better start can get a lower figure.** An answer about today is not used when fewer than 100 people like you gave it. In
 "Have little or no pain in the knee" (knee), someone who feels anxious or low and has no other condition is shown 74 of 100 if
@@ -300,8 +303,9 @@ How each thing was done:
   at most, so we kept ours.
 - **Full models**: a logistic regression with a penalty chosen by cross-validation, and gradient boosted trees.
 - **Between hospitals**: the Paule-Mandel estimate of the true variance of each hospital's gap from what its matched patients
-  would be expected to report, with a Q-profile interval. The limits for one hospital are binomial, at 99.8%, around that
-  expectation.
+  would be expected to report, with a Q-profile interval. One hospital has two limits around that expectation, both binomial.
+  Inside the one at 95% the page says "within what chance does". Outside the one at 99.8% it says that chance alone hardly
+  explains the difference.
 - **Swapped answers**: for each question, hospital and year we fit the share of forms with the scale turned round. What to
   expect comes from the person's answers about their health in general, or, for the other questions, from the twelve about the
   joint. We count it from 30 on twice the log likelihood ratio.
