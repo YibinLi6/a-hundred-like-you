@@ -76,6 +76,7 @@ export class Places {
   again() {
     const scene = this.#scenes[sectionOf(this.#now)];
     scene.leave?.();
+    this.#onGo(this.#now);
     this.#draw(scene, this.#now);
   }
 

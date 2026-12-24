@@ -7,7 +7,7 @@
 // in the language that the page speaks by then, and a page can turn from one language into another.
 
 /** A language: `region` is how it writes numbers and lists, `sentences` has each one under the English. */
-const ENGLISH = { code: "en", region: "en-GB", sentences: {} };
+export const ENGLISH = { code: "en", region: "en-GB", sentences: {} };
 let spoken = ENGLISH;
 
 const GAP = /\{(\d+)\}/;

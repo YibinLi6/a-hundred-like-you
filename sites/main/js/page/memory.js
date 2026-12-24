@@ -30,7 +30,8 @@ export const memory = {
   },
   set language(code) {
     try {
-      sessionStorage.setItem(LANGUAGE, code);
+      if (code) sessionStorage.setItem(LANGUAGE, code);
+      else sessionStorage.removeItem(LANGUAGE);
     } catch { /* the page turns all the same */ }
   },
 };

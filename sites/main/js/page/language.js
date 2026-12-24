@@ -2,16 +2,16 @@
 // file for, and with one tap on the button at the top. Which language a message is in, our own code finds
 // out (shared/agents/language.js). Somebody who reads English fetches none of these files.
 
-import { fill, turn } from "../../ui/dom.js";
+import { el, fill, turn } from "../../ui/dom.js";
 import { speak, t, together } from "../../ui/translate.js";
 import { memory } from "./memory.js";
 import { widthOf } from "./widest.js";
 
 const ENGLISH = "en";
-/** The languages with a file in languages/, and how the button at the top offers them. */
-const OFFERS = { [ENGLISH]: "English", es: "En español" };
+/** The languages with a file in languages/, and how the button at the top offers them: in full, and on a phone. */
+const OFFERS = { [ENGLISH]: ["English", "EN"], es: ["En español", "ES"] };
 
-const TURNED = t`The page is now in your language. An AI translated it, and no person has checked it yet.`;
+const TURNED = t`This page is in your language, translated by an AI. No person has checked it yet.`;
 /** It stands wherever somebody can write, so no sign has to be found in their words for it. */
 const URGENT = t`Chest pain, trouble breathing or a bad fall: call ${999}. Anything else that can't wait: call ${111}.`;
 
@@ -32,6 +32,7 @@ function tellStyles() {
 
 /** Offers the language that the browser asks for. Returns open(page), for when the page is whole. */
 export function ownLanguage() {
+  if (new URLSearchParams(location.search).has("example")) return () => {}; // the example was recorded in English
   const root = document.documentElement, button = document.getElementById("language"), line = document.getElementById("turned"), main = document.getElementById("main");
   let now = ENGLISH;
   let other = [memory.language, ...navigator.languages.map((one) => one.slice(0, 2))].find((code) => code !== ENGLISH && OFFERS[code]);
@@ -40,8 +41,10 @@ export function ownLanguage() {
     const to = now === ENGLISH ? other : ENGLISH;
     button.hidden = !to;
     if (!to) return;
+    const [name, brief] = OFFERS[to];
     button.lang = to;
-    button.textContent = OFFERS[to];
+    button.setAttribute("aria-label", name);
+    button.replaceChildren(el("span", {}, name), el("span", { class: "brief" }, brief));
   }
 
   /** The line takes its height from what the first look at a scene can show (--head in ui.css). */
@@ -63,7 +66,8 @@ export function ownLanguage() {
           const { load } = await import("./translation.js");
           language = await load(code, visit.catalogue.questions);
         } catch (error) {
-          console.error(error); // the page stays as it is, and works
+          console.error(error); // the page stays as it is, and works. The next message tries again
+          memory.language = null;
           return;
         }
       }

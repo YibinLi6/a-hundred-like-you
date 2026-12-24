@@ -167,7 +167,7 @@ svg, canvas, img { display: block; }
   .top { gap: 0 1rem; padding-top: .5rem; line-height: 1.15; }
   .top a, .top button { min-height: var(--touch); margin-block: -.3rem; padding-block: 1.05rem; }
   .top button { text-underline-offset: .18em; }
-  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex: 0 1 auto; max-width: 5.4em; }
+  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex: 0 1 auto; max-width: 5.8em; }
   .top button span { display: block; } /* "256 desks," above "2 websites" */
 }
 /* A low window has no height to give away. */

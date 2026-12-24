@@ -81,6 +81,7 @@
 }
 @media screen and (max-width: 58rem) {
   .table { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+  .copy h2.t-say { margin-inline: var(--side); }
   .table .paper { padding: 1.75rem var(--side); }
   .sheet .side { display: block; padding: 0 var(--side); }
   .sheet .side > * + * { margin-top: 1.25rem; }

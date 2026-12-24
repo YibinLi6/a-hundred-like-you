@@ -31,7 +31,7 @@ const COULD = {
 };
 
 // What became of the others: first those who came close. After a worry it is everybody else.
-const HARDER = ["otras {n} podían, pero con más dificultad", "{n} no podían"];
+const HARDER = ["otras {n} podían con más dificultad", "{n} no podían"];
 const NOT_SO = ["las otras {n} no"];
 const OTHERS = {
   kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
