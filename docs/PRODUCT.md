@@ -188,8 +188,11 @@ don't know something, we say so.
 ## What the page says about its limits
 
 - These people answered both times and could be matched to their hospital record: about one in four of
-  those operated on. Those who did badly may have answered less, or more. We can't tell. Younger people,
-  people from poorer areas and people who are not white answered less often.
+  those operated on. Nobody knows how the others did. People who needed help with the form did worse than
+  others who started out alike. If the missing people had done that much worse, it would be 25 of 100 for
+  everyone who was asked about kneeling, and not 30. The page says this number for each goal
+  ([`who_answers.json`](../research/results/who_answers.json)). Younger people, people from poorer areas and
+  people who are not white answered less often.
 - The answers are from about six months after surgery. Many people go on improving after that.
 - Nobody here was left without surgery, so this can't say what waiting would do.
 - It was the first time that this joint was replaced. The records don't say whether a knee was full or

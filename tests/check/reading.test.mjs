@@ -57,7 +57,7 @@ test("the figures are the ones our research says in its own words", { skip }, as
   await both(["blank-knee", "blank-hip"], /by ([\d.]+) points for knees and ([\d.]+) for hips\./, words(who));
   await both(["forms-first", "forms-second", "year-fewer", "fell-knee", "fell-hip"], /Replies fell from (\d+) to (\d+) in 100 people asked, from [\d/]+ to ([\d/]+)\. Results for people who started out alike fell by ([\d.]+) points for knees and ([\d.]+) for hips\./, words(who));
   await both(["more-forms", "more-moved"], /For (\d+) more of 100 people who replied, the one for kneeling moved by -?([\d.]+) points/, words(who));
-  await both(["if-worse", "then-lower"], /If the people we don't see did (\d+) points worse than the ones we see, the figure for everyone would be about (\d+) points lower than ours\./, words(who));
+  await both(["helped-knee", "helped-hip", "if-worse", "kneel-if-worse", "kneel-everyone"], /too, by ([\d.]+) points for knees and ([\d.]+) for hips\. If everybody we don't see had done that much worse, everyone's figure would be about (\d+) points lower for a typical goal\. For kneeling it would be (\d+) of 100, and not (\d+)\./, words(who));
   await both(["changed", "changed-fell", "worst-goal"], /(\d+) hospitals changed to this way.*? fell by ([\d.]+) points in "([^"]+)"/, words(asking));
   await both(["unchanged-fell", "worst-goal"], /At hospitals that always kept the usual one it was ([\d.]+) points in "([^"]+)"/, words(asking));
   await both(["age-adds"], /Asking for age would add at most ([\d.]+) points of skill/, words(age));
