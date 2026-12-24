@@ -1,0 +1,35 @@
+// Everything the page says in one language. Most of it is in the page's own file, languages/<code>.js. What
+// people could do, what became of the others and the names of our other websites are said by the guide, too.
+// These come from the guide's file in ../languages/, so that no fact ever has two translations.
+
+/** The files of a language, loaded and put together: { code, region, sentences, ... }. See ui/translate.js. */
+export async function translation(code, questions) {
+  const [page, guide] = await Promise.all([import(`./languages/${code}.js`), import(`../languages/${code}.js`)]);
+  return together(code, page.default, guide.default, questions);
+}
+
+/**
+ * :param page: what the page's file has
+ * :param guide: what the guide's file has
+ * :param questions: those of the catalogue
+ */
+export function together(code, page, guide, questions) {
+  const inside = (text) => text.charAt(0).toLocaleLowerCase(code) + text.slice(1); // for the middle of a sentence
+  const { evidence, recovery, hospital } = guide.desks;
+  const sentences = {
+    ...page.sentences,
+    "The evidence desk": evidence, "the evidence desk": inside(evidence),
+    "The recovery desk": recovery, "the recovery desk": inside(recovery),
+    "the desk for {1}": inside(hospital("{1}")),
+  };
+  for (const question of questions) {
+    sentences[question.can] = guide.could(question);
+    const others = guide.others(question);
+    question.others?.forEach(({ text }, i) => {
+      const english = text.replace("{n}", "{1}");
+      // The guide always speaks of several people. For one or none the page has words of its own.
+      sentences[english] = { other: `${others[i].replace("{n}", "{1}")}.`, ...page.sentences[english] };
+    });
+  }
+  return { code, ...page, sentences };
+}
