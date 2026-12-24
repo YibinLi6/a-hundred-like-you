@@ -15,6 +15,9 @@
       "london": "http://localhost:8117",
       "south-east": "http://localhost:8118",
       "south-west": "http://localhost:8119"
+    },
+    "examples": {
+      "garden-club": "http://localhost:8103"
     }
   },
   "prod": {
@@ -32,6 +35,9 @@
       "london": "https://desks-london.{account}.workers.dev",
       "south-east": "https://desks-south-east.{account}.workers.dev",
       "south-west": "https://desks-south-west.{account}.workers.dev"
+    },
+    "examples": {
+      "garden-club": "https://garden-club.{account}.workers.dev"
     }
   }
 }

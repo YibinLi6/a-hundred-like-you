@@ -20,6 +20,7 @@ import { cp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { isStarted } from "../tools/files.mjs";
+import { headersFile } from "../tools/headers.mjs";
 import { originsOf } from "../tools/origins.mjs";
 import { copyGuard } from "./guard/copy.mjs";
 
@@ -30,6 +31,13 @@ const REAL = originsOf("prod").main;
 const HOCON = { "garden-club": "garden_club.hocon", "walking-group": "walking_group.hocon", "guarded-shop": "guarded_shop.hocon" };
 /** Those with a guard. All others ask us. */
 const IS_GUARDED = new Set(["guarded-shop"]);
+/** The model that our free AI runs. See worker/wrangler.jsonc. */
+const FREE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+/** What is different in the files of an example once our free AI answers there: file, words, and the words instead. */
+const WITH_FREE_AI = [
+  ["index.html", "Your messages go to the AI provider that you choose in the settings.", "You need no key. A free, open AI model at Cloudflare answers here, on the account of A Hundred Like You. If you add a key of your own, your messages go to that company instead."],
+  ["site.js", "./runtime/index.js", "./free-ai.js"],
+];
 
 /** Builds an example and returns the folder it is in. */
 export async function build({ example, ask = originsOf("local").main, router = null, model = null, out = path.join(HERE, "../dist/examples", example) }) {
@@ -47,6 +55,25 @@ export async function build({ example, ask = originsOf("local").main, router = n
   const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(SKILL, "scripts/build_network.mjs"), hocon, "--manifest", manifest], { encoding: "utf8" });
   if (status !== 0) throw new Error(`The official build script refused the network:\n${stdout}${stderr}`);
   return { out, address, log: stdout + stderr };
+}
+
+/**
+ * Builds an example as it stands at a web address of its own, beside our websites. Its files in site/ are
+ * those that anybody can copy. What only this copy needs comes on top, from the folder online/ next to them.
+ *
+ * :param origins: our web addresses, as in tools/origins.json. With a `relay` our free AI answers. Without
+ *   one, visitors use their own AI
+ */
+export async function buildOnline({ example, origins: { main, relay }, out }) {
+  const { log } = await build({ example, ask: main, out, ...(relay && { router: relay, model: FREE_MODEL }) });
+  await cp(path.join(HERE, example, "online"), out, { recursive: true });
+  await writeFile(path.join(out, "_headers"), headersFile());
+  for (const [file, words, instead] of relay ? WITH_FREE_AI : []) {
+    const text = await readFile(path.join(out, file), "utf8");
+    if (text.split(words).length !== 2) throw new Error(`examples/${example}/site/${file} should have this once: ${words}`);
+    await writeFile(path.join(out, file), text.replace(words, () => instead));
+  }
+  return { out, log };
 }
 
 /** Lets the site itself name a model that needs no key, instead of asking visitors for one. */
