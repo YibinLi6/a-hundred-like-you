@@ -57,11 +57,12 @@ const YOU = { es: "usted", fr: "vous", de: "Sie", it: "Lei", ro: "dumneavoastră
 let guard = null;
 let why = null; // the reasons it gives, by their kind
 let hasTheSameNumbers = null;
+let leavesAlone = null;
 async function fetchChecks(text) {
   const codes = languagesOf(text);
   const [checks, { CLAIMS }] = await Promise.all([import("../guard/guard.js"), import("../guard/claims.js"), learnAdvice(codes)]);
   await CLAIMS.learn(codes);
-  ({ guard, hasTheSameNumbers, WHY: why } = checks);
+  ({ guard, hasTheSameNumbers, leavesAlone, WHY: why } = checks);
 }
 
 const emptyCost = () => ({ calls: 0, sent: 0, received: 0, tokensIn: 0, tokensOut: 0, measured: true, money: null });
@@ -280,7 +281,7 @@ export class Agents extends Emitter {
     this.#language = languageOf(typed) ?? this.#language;
     if (!goOn) this.#say({ who: "visitor", text: typed });
 
-    return this.#inTurn({ words: typed, onCaption, signal }, async (turn) => {
+    return this.#inTurn({ words: typed, onCaption, signal, isWarned: goOn }, async (turn) => {
       const fetched = fetchChecks(typed);
       fetched.catch(() => {}); // a sign that needs help now does not wait for it
       const urgent = await urgentSign(typed);
@@ -605,13 +606,14 @@ export class Agents extends Emitter {
   }
 
   // What the site says instead of these words, or null when they may stand. That somebody should call
-  // for help is never lost with the rest.
+  // for help is never lost with the rest, and whoever wrote of a fever is told to, once.
   #instead(said, turn) {
     const insteadOf = (text) => {
       const isStruck = (kind) => this.#guarded(text, turn).some((part) => part.type === "struck" && (!kind || part.why === why[kind]));
       return this.#options.instead[turn.agent]?.(text, { isStruck }) ?? null;
     };
     const [instead, calls] = [insteadOf(said), sentencesOf(said).filter(callsForHelp)];
+    if (!instead && !turn.isWarned && leavesAlone(said, turn.words)) return notHarmless(this.#language?.code);
     if (!instead || !calls.length || callsForHelp(instead)) return instead;
     const fine = calls.filter((sentence) => !insteadOf(sentence));
     return fine.length ? joined([instead, ...fine]) : notHarmless(this.#language?.code);
