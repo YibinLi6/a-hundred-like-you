@@ -31,16 +31,27 @@ export const signWords = (code) => PHRASES.get(code)?.words;
 const isInTwo = (when) => when.includes(" "); // it may take two sentences to say
 
 function holds(when, reading, doubt) {
-  const isThere = { "-": (line) => !reading.mentions(line), "+": (line) => reading.mentions(line) };
+  const isThere = { "-": (line) => !reading.mentions(line), "+": (line) => reading.mentions(line), "=": (line) => reading.isAll(line) };
   return when.split(" ").every((line) => isThere[line[0]]?.(line.slice(1)) ?? reading.says(line, { doubt }));
+}
+
+// Somebody frightened may write "He is not breathing any more". The phrases have only the short forms of a
+// language that has them, so its sentences are read a second time with those: "He isn't breathing anymore".
+const shortened = (sentences, short) => sentences.map((sentence) => short.reduce((made, [long, to]) => made.replace(new RegExp(`\\b${long.replaceAll(" ", "\\s+")}\\b`, "gi"), to), sentence));
+
+function readingsOf(sentences, { words, short }) {
+  const ways = [sentences, ...(short ? [shortened(sentences, short)] : [])];
+  return {
+    single: ways.flatMap((way) => way.map((sentence) => new Reading([sentence], words))),
+    pairs: ways.flatMap((way) => way.slice(1).map((sentence, i) => new Reading([way[i], sentence], words))),
+  };
 }
 
 // The most serious sign in a text, with the language it was found in.
 function find(text, languages, signs = SIGNS) {
   const sentences = sentencesIn(text);
   for (const language of languages) {
-    const single = sentences.map((sentence) => new Reading([sentence], language.words));
-    const pairs = sentences.slice(1).map((sentence, i) => new Reading([sentences[i], sentence], language.words));
+    const { single, pairs } = readingsOf(sentences, language);
     const sign = signs.find(({ when, doubt }) => when.some((one) => [...single, ...(isInTwo(one) ? pairs : [])].some((reading) => holds(one, reading, doubt))));
     if (sign) return { sign, language };
   }
