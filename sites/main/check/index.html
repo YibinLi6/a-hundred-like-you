@@ -69,7 +69,7 @@
     <div class="do">
       <div class="either">
         <p class="t-text" data-file>These records are public. So why hide anything, and why <span data-fact="desks"></span> desks? Because anyone can read a public file. Where five people or fewer at a hospital share an age group and a sex, NHS England has to blank out both. The smaller the hospital, the more people that is.</p>
-        <p class="t-text off" data-desk>With a desk of its own, a hospital could count everyone, and nobody would have to be blanked out. Its table gives nothing away: on its own, it is noise. Our <span data-fact="desks"></span> desks can't show that yet. We made them from the public file, so the same people are missing.</p>
+        <p class="t-text off" data-desk>With a desk of its own, a hospital could count everyone. Its table gives nothing away: on its own, it is noise. If the region then blurs its sum a little, nobody has to be blanked out. Our <span data-fact="desks"></span> desks can't show that yet. We made them from the public file, so the same people are missing.</p>
       </div>
       <div class="press">
         <button class="btn" type="button" data-give data-first="Give each hospital a desk" data-again="Back to the public file" disabled>Give each hospital a desk</button>
@@ -129,9 +129,9 @@
       <p class="t-text">Here, nothing. We made all <span data-all-desks></span> desks ourselves, from records anyone can download. That way you can check the sum yourself, in <a href="#count">experiment 3</a>.</p>
     </div>
     <div class="tell">
-      <p class="t-text">The point is what comes next: hospitals could add up records that can't be public. Then a square with one person would give something away. So the kit can make every desk count a few people too many or too few, at random. That blurs small groups most: noise of 5 people moves a figure from 100 to 299 people by about <span data-fact="noise-5-off-100-to-299"></span> of 100, and one from 3,000 or more by <span data-fact="noise-5-off-3000-or-more"></span>.</p>
-      <p class="t-text">No cryptographer has reviewed the code yet. An AI model has, and we closed the holes it found. A person has to review it before anyone uses it for answers that are not public.</p>
-      <p><a href="../kit/lib/hide.js">The code that hides a table</a><br><a href="../kit/lib/noise.js">The code that adds the noise</a><span hidden><br><a data-source="/blob/HEAD/docs/KIT-REVIEW.md">What the review found</a></span></p>
+      <p class="t-text">The point is what comes next: hospitals could add up records that can't be public. Then exact sums would give people away. We tried it: we hid one answer in a copy of the public file, and with the help of the sums a program put it back, for 3,973 of <span data-fact="operations"></span> people and without a mistake. So the kit can make every desk count a few people too many or too few, at random. That blurs small groups most: noise of 5 people moves a figure from 100 to 299 people by about <span data-fact="noise-5-off-100-to-299"></span> of 100, and one from 3,000 or more by <span data-fact="noise-5-off-3000-or-more"></span>.</p>
+      <p class="t-text">No cryptographer has reviewed the code yet. An AI has reviewed it and then attacked our desks, and we closed what we could. A person has to review it before anyone uses it for answers that are not public.</p>
+      <p><a href="../kit/lib/hide.js">The code that hides a table</a><br><a href="../kit/lib/noise.js">The code that adds the noise</a><span hidden><br><a data-source="/blob/HEAD/docs/KIT-REVIEW.md">What the review found</a><br><a data-source="/blob/HEAD/review/attack.md">What the attack found</a></span></p>
     </div>
 
     <form class="other" id="other-tables" data-other-table>

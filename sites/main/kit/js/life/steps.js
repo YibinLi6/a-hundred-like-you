@@ -27,11 +27,11 @@ const STEPS = [
     id: "publish", name: "Publish", who: "Each clinic",
     stays: "Every clinic counts its own file and hides the counts. The file and the private keys stay.",
     leaves: "Hidden tables, signed. If all clinics agree, each can also give one figure of its own for each question.",
-    safe: "A figure about at least 30 people, with its likely range, is safe to show. Nobody can tell from it who said what, unless all of them said the same. Counts of small groups are not safe: whoever knows one of the people could find their other answers. So they stay in the hidden table.",
+    safe: "A figure about at least 30 people, with its likely range, is safe to show, unless all or nearly all of them said the same. Counts of small groups are not safe: whoever knows one of the people could find their other answers. So they stay in the hidden table.",
   },
   {
     id: "bundle", name: "Pack", who: "One of you",
-    stays: "One person packs the folders of all clinics. That takes no secret. Once all fits, every clinic deletes its private file. If one drops out, all start again with new keys.",
+    stays: "One person packs the folders of all clinics. That takes no secret. Once all fits, every clinic deletes its private file. If one is missing, ask it first whether it has published. If it has, nobody may start again without it.",
     leaves: "The whole region goes onto any web host.",
   },
   {
