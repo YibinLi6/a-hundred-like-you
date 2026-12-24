@@ -116,8 +116,12 @@ export function heard(page) {
     agents.unsaid = null;
   }
 
+  /** Whom it is for comes above the list. But where the title asks something itself, the answers to that come first. */
+  const putForWhomBefore = (part) => { if (part.previousElementSibling !== forWhom.element) part.before(forWhom.element); };
+
   function askJoint() {
     hasNext = false;
+    putForWhomBefore(stand);
     forWhom.draw(Boolean(page.whose) || page.forMe); // one question after the other, unless the page speaks of somebody already
     fill(title, t`Is it a knee or a hip?`);
     fill(under);
@@ -163,6 +167,7 @@ export function heard(page) {
   function list() {
     const kept = visit.goals.filter((goal) => goal.state !== "dropped"), questions = kept.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
     fill(title, titleFor(visit.goals));
+    putForWhomBefore(bands);
     forWhom.draw();
     const asked = questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`);
     fill(under, kept.length > 0 && [t`Is that right?`, asked && [SPACE, el("span", {}, asked)]]);
