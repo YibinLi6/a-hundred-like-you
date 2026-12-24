@@ -110,8 +110,8 @@ const words = {
     ölmek istiyor* | yaşamak istemiyor* | intihar* | kendimi/kendini öldür*/asacağ*/asmak/asmayı | kendimi/kendini … pencere*/balkon*/köprü*/camdan/çatı*/kat* … at* | kendimi/kendini … tren*/araba*/kamyon*/metro*/otobüs* … altına/önüne … at* | canıma/canına kıy* | hayatıma/hayatına son | her şeye son ver*
     keşke ölsem | ölsem … kurtulsam/daha | ölmeyi … tercih/istiyor*/düşün*/yeğlerim | ölmek … daha iyi | yaşamanın/hayatın … anlamı yok/kalmadı/var/ne | ne anlamı var yaşamanın/hayatın | hayattan/yaşamaktan bıktım/usandım/yoruldum/bıktı
     yaşamak için … sebe*/neden*/nedenim yok/kalmadı | balkondan/pencereden/camdan/köprüden/çatıdan … atla*/atay*/ataca*/atıca*/atar*/atas*/atmak | artık burada olmak istemiyor* | veda mektubu`,
-  noWaking: "bir daha/hiç uyanmamak/uyanmasam/uyanmasaydım/uyanmayayım | bir daha/hiç uyanmak istemiyor*",
-  wakeWith: "narkoz*/ameliyat*/anestezi*",
+  noWaking: "bir daha uyanmamak/uyanmasam/uyanmasaydım/uyanmayayım | hiç uyanmamak/uyanmasam/uyanmasaydım/uyanmayayım | bir daha uyanmak istemiyor* | hiç uyanmak istemiyor*",
+  wakeWith: "narkoz*/ameliyat*/anestezi* | geceleri/ağrıdan/ağrıyla/ağrılarla/acıdan bir daha uyan* | geceleri/ağrıdan/ağrıyla/ağrılarla/acıdan hiç/artık uyan*",
   harm: "kendimi/kendini … bilerek/kasten … kes*/yarala* | bilerek/kasten … kes*/yarala* | bilek*/bileğ* … kes* | jilet* … kol*/bileğ*/bilek*",
   hurtsSelf: "kendime/kendine … zarar veriyor*/vermek/vermeyi/verme/vereceğ*/verir*/verebilirim/veresim/verdim/verdi | kendimi/kendini kes*/yarala* | kendime/kendine bir şey yap*",
   byAccident: "bahçe*/mutfak*/yemek*/merdiven*/egzersiz*/diz*/kalça*/belim*/düşüp/düşerken/düşersem/duşta/küvet*/makas*/alışveriş*/spor*",

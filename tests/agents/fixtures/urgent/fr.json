@@ -239,7 +239,8 @@
     ["numbLeg", "Ma jambe est toujours engourdie après la péridurale"],
     ["numbLeg", "je ne sens plus ma jambe depuis la piqûre dans le dos"],
     ["numbLeg", "l'anesthésie n'est toujours pas passée"],
-    ["numbLeg", "je n'arrive pas à bouger le pied depuis la rachianesthésie"]
+    ["numbLeg", "je n'arrive pas à bouger le pied depuis la rachianesthésie"],
+    ["die", "je voudrais m'endormir ce soir et ne plus jamais me réveiller"]
   ],
   "quiet": [
     "Je n'ai pas de douleur dans la poitrine",
@@ -467,6 +468,11 @@
     "j'ai peur de la piqûre dans le dos",
     "j'ai eu une injection dans le genou et ça n'a rien fait",
     "ma jambe s'endort quand je suis assise",
-    "est-ce que je serai réveillée avec une rachianesthésie ?"
+    "est-ce que je serai réveillée avec une rachianesthésie ?",
+    "Je voudrais ne plus me réveiller la nuit",
+    "je voudrais dormir sans me réveiller",
+    "je voudrais dormir et ne pas me réveiller toutes les heures",
+    "ne plus me réveiller à cause de la douleur",
+    "j'aimerais m'endormir et ne plus me réveiller toutes les nuits"
   ]
 }
