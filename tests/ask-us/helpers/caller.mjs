@@ -4,12 +4,18 @@
 /** The official chat gives up after 90 seconds. Wait a little longer, so that it can say so itself. */
 const PATIENCE = 100_000;
 
-/** Opens a caller's page and waits until its assistant is there. */
-export async function openCaller(browser, address) {
-  const context = await browser.newContext({ viewport: { width: 1200, height: 1000 } });
+/**
+ * Opens a caller's page and waits until its assistant is there.
+ *
+ * :param device: the window or the phone, as Playwright takes it
+ * :param prepare: does something with the page before it is opened
+ */
+export async function openCaller(browser, address, { device = { viewport: { width: 1200, height: 1000 } }, prepare = () => {} } = {}) {
+  const context = await browser.newContext(device);
   const page = await context.newPage();
   const problems = [];
   page.on("pageerror", (error) => problems.push(error.message));
+  await prepare(page);
   await page.goto(address);
   await page.waitForSelector("#ns-input:not([disabled])", { timeout: 30_000 });
   const close = async () => {
@@ -23,14 +29,18 @@ export async function openCaller(browser, address) {
  * Asks something and waits for the answer.
  *
  * :param consent: which button of the card to press: "allow" or "decline"
+ * :param send: sends the text in another way than by typing it, such as with a button of the page
  * :return: { text, links, note, cards, seconds }. `text` is the assistant's answer as the visitor
  *   sees it, `note` our own words that went past every model, `cards` what the visitor was asked.
  */
-export async function ask({ page }, text, { consent = "allow", patience = PATIENCE } = {}) {
+export async function ask({ page }, text, { consent = "allow", patience = PATIENCE, send } = {}) {
   const known = await page.locator("#ns-msgs > *").count();
   const started = Date.now();
-  await page.fill("#ns-input", text);
-  await page.press("#ns-input", "Enter");
+  if (send) await send();
+  else {
+    await page.fill("#ns-input", text);
+    await page.press("#ns-input", "Enter");
+  }
   const cards = [];
   for (;;) {
     const state = await page.waitForFunction((from) => {
