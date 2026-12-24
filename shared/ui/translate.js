@@ -37,10 +37,12 @@ export class Sentence {
 
   /** The same with its texts changed: change(text, i, language). The one with i = 0 is what it begins with. */
   changed(change) {
-    return new Sentence((language) => this.say(language).map((piece, i) => {
-      if (typeof piece === "string") return change(piece, i, language);
-      return isMarked(piece) ? { ...piece, text: change(piece.text, i, language) } : piece;
-    }));
+    const through = (pieces, language, before = 0) => pieces.map((piece, i) => {
+      if (typeof piece === "string") return change(piece, before + i, language);
+      if (isEnglish(piece)) return { ...piece, pieces: through(piece.pieces, ENGLISH, before + i) };
+      return isMarked(piece) ? { ...piece, text: change(piece.text, before + i, language) } : piece;
+    });
+    return new Sentence((language) => through(this.say(language), language));
   }
 
   /** The same with something made of every { text, ... } in it, such as a button: make(piece). */
@@ -62,6 +64,12 @@ export function t(english, ...gaps) {
     return joined(words.split(GAP).flatMap((part, i) => (i % 2 ? inGap(gaps[part - 1], language) : part)));
   });
 }
+
+/** The same, but all of it in English as soon as a part of it is: "One small trial, 60 people". */
+export const whole = (sentence) => new Sentence((language) => {
+  const pieces = sentence.say(language);
+  return pieces.some(isEnglish) ? [{ lang: ENGLISH.code, pieces: sentence.say(ENGLISH) }] : pieces;
+});
 
 /** A text that can be one of the page's sentences, or somebody's own words, which stay as they are. */
 export const ours = (text) => new Sentence((language) => (Object.hasOwn(language.sentences, plain(text)) ? t(text).say(language) : [text]));
@@ -132,6 +140,8 @@ function inGap(gap, language) {
 
 /** Words with something known about them. A link has a text as well, but is an element. */
 const isMarked = (piece) => piece?.text !== undefined && !piece.nodeType;
+/** What stands in the middle of another language in English, because there is no line for it. */
+const isEnglish = (piece) => piece?.pieces !== undefined;
 
 const textOf = (pieces) => pieces.map((piece) => (typeof piece === "string" ? piece : piece.pieces ? textOf(piece.pieces) : piece.text ?? piece.textContent)).join("");
 

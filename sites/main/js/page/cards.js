@@ -8,7 +8,7 @@ import { findCards } from "../../agents/cards.js";
 import { callsForHelp } from "../../agents/help.js";
 import { el, fill } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
-import { canSay, capital, spokenNow, t } from "../../ui/translate.js";
+import { canSay, capital, spokenNow, t, whole } from "../../ui/translate.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
 import { sowing } from "./sowing.js";
@@ -108,7 +108,7 @@ function shelf(page, { desk, element, list, situations = () => [], empty, unreac
 export function evidenceCard(card, { large = false, fold = null, whose = null } = {}) {
   const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-head" }, t(card.title));
   const strong = capital(t(card.strength));
-  const strength = el("p", { class: "t-label" }, card.people ? t`${strong}, ${card.people} people` : strong);
+  const strength = el("p", { class: "t-label" }, card.people ? whole(t`${strong}, ${card.people} people`) : strong);
   const says = el("p", {}, t(card.says));
   const ask = card.ask && el("p", { class: "t-label" }, t`Ask: ${fromMe(t(card.ask), whose)}`);
   const rest = [el("p", {}, el("b", {}, t`Tried on:`, " "), t(card.appliesTo)), keepInMind(card), el("p", {}, source(card))];

@@ -8,7 +8,7 @@ import test from "node:test";
 import { Count } from "../../shared/count/count.js";
 import { chanceOf } from "../../shared/count/say-chance.js";
 import * as sentences from "../../shared/count/sentences.js";
-import { inEnglish, moment, Sentence, speak, t, together } from "../../shared/ui/translate.js";
+import { capital, inEnglish, moment, Sentence, speak, t, together, whole } from "../../shared/ui/translate.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 import { load } from "../agents/helpers/source.mjs";
@@ -169,6 +169,20 @@ for (const language of languages) {
     }
   });
 }
+
+test("where a card has no translation, what stands around its words is English as well", () => {
+  const strong = capital(t("one small trial")), all = [strong, whole(t`${strong}, ${60} people`)];
+  const inSpanish = (more) => {
+    speak({ code: "es", region: "es-ES", sentences: { "{1}, {2} people": "{1}, {2} personas", ...more } });
+    try {
+      return all.map(String);
+    } finally {
+      speak();
+    }
+  };
+  assert.deepEqual(inSpanish({}), ["One small trial", "One small trial, 60 people"]);
+  assert.deepEqual(inSpanish({ "one small trial": "un ensayo pequeño" }), ["Un ensayo pequeño", "Un ensayo pequeño, 60 personas"]);
+});
 
 /** What the page shows of a sentence in this language. Nothing in it may be English, for want of a line. */
 function inThe(language, sentence, at) {
