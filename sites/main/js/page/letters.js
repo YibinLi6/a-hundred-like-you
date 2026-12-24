@@ -5,7 +5,7 @@
 import { reaching } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
 import { ENGLISH, SPACE, spokenNow, t } from "../../ui/translate.js";
-import { nameOf, whileAsking } from "./asking.js";
+import { inWhichLanguage, nameOf, whileAsking } from "./asking.js";
 import { deskOf } from "./desk.js";
 
 /** What goes out. The desks read English. Whoever reads another language has to know what the words mean before they go. */
@@ -56,10 +56,10 @@ export function letters({ agents, ask, onAsk, onAnswer }) {
       open = letters;
       fill(picture, el("div", { class: "visitor" }, reaching({ colours })), el("div", { class: "over" }, open.map(({ site, ...letter }) =>
         deskOf({ kind: site.kind, name: nameOf(site), url: site.url }, { colours, title: "p" }, el("blockquote", { class: "leaf", dir: "auto" }, wordsOf(letter))))));
-      const missing = open.filter(({ id }) => asked.includes(id));
+      const missing = open.filter(({ id }) => asked.includes(id)), language = inWhichLanguage(open.map(({ site }) => site));
       button.disabled = agents.busy;
       fill(button, missing.length > 0 ? t`Try again` : open.length > 1 ? t`Ask both` : ASK[open[0].site.kind]);
-      fill(foot, missing.map(({ site }) => el("p", { class: "t-label" }, OUT_OF_REACH[site.kind])), button);
+      fill(foot, [...missing.map(({ site }) => OUT_OF_REACH[site.kind]), language].map((line) => line && el("p", { class: "t-label" }, line)), button);
       if (isAtButton) button.focus({ preventScroll: true });
       return element;
     },

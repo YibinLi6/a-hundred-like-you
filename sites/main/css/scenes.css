@@ -245,7 +245,6 @@
 .visitor { position: sticky; bottom: var(--bar, 0px); }
 .visitor img { width: auto; height: min(30rem, var(--high) - 13rem); margin-inline-start: auto; }
 .over { display: flex; flex-direction: column; gap: .75rem; }
-.over .in-english { margin: 0; font-size: 1.25rem; line-height: 1.35; }
 .from-site { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
 .leaves { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; overflow: clip; }
 .clerk { grid-area: 1 / 2; align-self: end; position: sticky; bottom: var(--bar, 0px); margin-inline-end: calc(-1 * var(--side)); }
@@ -265,6 +264,7 @@
 .leaf-foot { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 0 2rem; margin-top: .75rem; line-height: 1.35; }
 .leaf-foot.brief { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .leaf-foot.brief > div { display: none; }
+.leaf-foot .by-ai { grid-column: 1 / -1; }
 .leaf-foot .words { margin-block: -.9rem; font-size: 1.25rem; }
 .leaf-usual { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 0 2rem; margin: .5rem 0 .75rem; }
 
@@ -366,6 +366,7 @@
   .leaf > .leaf-ask { background: none; }
   .leaf { border: var(--line) solid var(--ink); box-shadow: none; break-inside: avoid; }
   .leaf-foot.brief > div { display: block; }
+  .leaf-foot .words, .by-ai .words { display: none; }
 }
 @media (forced-colors: active) { .leaf, .sign, .sign::before { border: var(--line) solid; } }
 @media (forced-colors: active) and (min-width: 60.01rem) {

@@ -838,7 +838,11 @@ const sentences = {
   "Ask the evidence desk": "去问我们的医学研究网页", // not read yet
   "Ask the recovery desk": "去问我们的康复网页", // not read yet
   "Our other websites can't be reached right now.": "现在连接不上我们的其他网站。", // not read yet
-  "What follows is in English.": "下面的内容是英文。",
+  "This card is in English.": "这张卡片是英文的。", // not read yet
+  "Translated by an AI. No person has checked it.": "由人工智能（AI）翻译，还没有人检查过。", // not read yet
+  "Read it in English": "看英文原文", // not read yet
+  "This is the original, in English.": "这是英文原文。", // not read yet
+  "Read the translation": "看中文翻译", // not read yet
   "Ask the guide, and it tells you what it says.": "可以问助手，它会告诉您里面说了什么。",
   "Tried on:": "在哪些人身上试过：",
   "For:": "适用于：", // not read yet
@@ -988,63 +992,6 @@ const sentences = {
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。", // not read yet
   "They are ours too. The questions they send come onto this page.": "它们也是我们自己的。它们发来的问题会加到这张单子上。", // not read yet
 
-  // The questions that go with our cards. "Yo" and "mi madre" have to fit into each of them, so they say
-  // neither: "¿podría ...?", "¿se puede ...?".
-  "Could I have a lesson in kneeling after the operation, and who would give it?": "手术后能不能有人教我怎么跪下？由谁来教？",
-  "What would you advise me about kneeling on a full new knee, and who could help me practise?": "膝关节全部换掉以后，关于跪下，您对我有什么建议？谁可以帮我练习？",
-  "Who could watch me try to kneel, so that I know what I can really do?": "谁可以在旁边看着我试着跪下，让我知道自己到底能做到什么？",
-  "Which exercises matter most for what I want to do, and whom can I call if I get stuck?": "对我想做的事，哪些锻炼最重要？练不下去时可以打电话给谁？",
-  "If my knee still hurts after 3 months, who will look for the cause, and what can they check?": "如果3个月后我的膝关节还痛，谁来找原因？可以检查什么？",
-  "How could I practise walking with a therapist, and how far should I try to walk each week?": "我怎样跟着理疗师练习走路？每周应该试着走多远？",
-  "If I limp, what is causing it, and who could work on it with me?": "如果我走路一瘸一拐，是什么原因？谁可以帮我一起改善？",
-  "What could make walking down stairs safer for me, and who could practise it with me?": "怎样能让我下楼梯更安全？谁可以陪我练习？",
-  "If my knee feels as if it might give way, what could cause it and what would you check?": "如果我觉得膝关节好像会突然发软，可能是什么原因？您会检查什么？",
-  "These are the things I most want to do again. How could we plan my recovery around them?": "这些是我最希望重新做到的事。可以怎样围绕它们来安排我的康复？",
-  "If walking or stairs are still hard after 3 months, what more could I do, and with whom?": "如果3个月后走路或上下楼梯还是很困难，我还能做些什么？和谁一起做？",
-  "Which movements should I avoid with my new hip, for how long, and why?": "换了髋关节以后，我应该避免哪些动作？要避免多久？为什么？",
-  "Which way will you go in to reach my hip? What could that mean for a limp, and for the hip slipping out of place?": "您会从哪个方向切开来换我的髋关节？这对以后走路会不会一瘸一拐、髋关节会不会脱位，有什么影响？",
-  "If my new hip still hurts or gives me sudden sharp pains, who will look for the cause?": "如果我新换的髋关节还痛，或有突然的剧痛，谁来找原因？",
-  "What could make washing and dressing easier for me in the first weeks, and who could show me before I go home?": "头几周，怎样能让我洗澡和穿衣更容易？回家前谁可以教我？",
-  "What could I do about pain at night, and which medicines are safe for me?": "夜里疼痛时，我可以怎么办？哪些药对我是安全的？",
-  "When could I safely drive again, given which leg it is and the medicines I take?": "考虑到动手术的是哪条腿，还有我吃的药，我什么时候可以安全地重新开车？",
-  "How could I get my shopping home in the first weeks, and when is it safe to carry bags?": "头几周，我怎样把买的东西带回家？什么时候可以安全地提袋子？",
-  "What in my job should wait, for how long, and who can help me plan the way back with my employer?": "我的工作里，哪些事应该先等一等？要等多久？谁可以帮我和雇主一起安排重返工作？",
-  "Which exercises should I start now, and who can show me?": "我现在应该开始做哪些锻炼？谁可以教我？",
-  "Here is what I hope to do again. Which of these hopes are realistic for me?": "这是我希望重新做到的事。其中哪些对我来说是现实的？",
-  "Which hospitals could I choose from, and how long is the wait at each?": "我可以选哪些医院？每家要等多久？",
-  "What could happen if I waited, or tried exercise first?": "如果我再等一等，或先试试锻炼，可能会怎么样？",
-  "What can I do if my own exercises are not enough, and who can send me for more help?": "如果自己锻炼还不够，我还能做什么？谁可以帮我转介，得到更多帮助？",
-  "How long is the kind of new knee you use likely to last at my age, and what happens if it wears out?": "在我这个年龄，您用的这种人工膝关节大概能用多少年？如果磨损了怎么办？", // not read yet
-  "How long is the kind of new hip you use likely to last at my age, and what happens if it wears out?": "在我这个年龄，您用的这种人工髋关节大概能用多少年？如果磨损了怎么办？", // not read yet
-  "Which number should I call, day or night, if something worries me after the operation?": "手术后如果有什么事让我担心，不管白天还是晚上，应该打哪个电话？",
-  "What should I have ready at home, and which aids can I borrow?": "家里我应该准备好什么？可以借哪些辅助用具？",
-  "I live alone. What must be in place before you send me home, and who will arrange it?": "我一个人住。让我回家之前，必须安排好什么？由谁来安排？",
-  "I will be helping at home. What should I do, what should I leave alone, and who can show me?": "我会在家里帮忙。我应该做什么，什么不要去做？谁可以教我？",
-  "What must I be able to do before I go home, and whom do I call if something worries me?": "回家之前，我必须能做到什么？如果有什么事让我担心，该给谁打电话？",
-  "How should I get in and out of a car, and how soon could I take a bus?": "我应该怎样上下汽车？多久以后可以坐公交车？",
-  "My stairs at home are like this. How should I go up and down them at first?": "我家的楼梯是这样的。刚开始我应该怎么上下楼？",
-  "Which painkillers will I get, which of my own may I still take, and what if they make me feel ill?": "我会拿到哪些止痛药？家里原有的止痛药，哪些还可以吃？如果吃了不舒服怎么办？", // not read yet
-  "Who will check my wound and take out the stitches, and when?": "谁来检查我的伤口、给我拆线？什么时候？",
-  "How will you protect me from blood clots, for how long, and when should I call?": "怎样帮我预防血栓？要预防多久？什么情况下我应该打电话？",
-  "When may I shower, and how do I get socks and shoes on without bending too far?": "我什么时候可以淋浴？怎样穿袜子和鞋，才不会弯腰太多？",
-  "How should I lie in bed at first, and what can I do if pain keeps me awake?": "刚开始我在床上应该怎么躺？如果痛得睡不着，我可以怎么办？",
-  "How much pain and swelling is normal, and when should I call you?": "多大程度的疼痛和肿胀是正常的？什么时候我应该给您打电话？",
-  "What should I do if I can't pass water, or if the painkillers make me constipated?": "如果我小便解不出来，或止痛药让我便秘，应该怎么办？",
-  "Which movements should I avoid, for how long, and what if I forget once?": "我应该避免哪些动作？要避免多久？如果有一次忘了怎么办？",
-  "How far should I walk each week, and when can I put the stick away?": "我每周应该走多远？什么时候可以不用拐杖？",
-  "When can I lift, vacuum and carry shopping again?": "我什么时候可以重新搬东西、用吸尘器、提买来的东西？",
-  "When will I be fit to drive, and how will I know that I can brake hard enough?": "我什么时候适合开车？怎么知道自己刹车够有力？",
-  "This is what my job asks of my legs. When could I go back, and what should change at first?": "我的工作对腿的要求是这样的。我什么时候可以回去工作？刚开始应该改变什么？",
-  "How soon may I try to kneel on the new knee, and how will I know that it is ready?": "多久以后我可以试着用新换的膝关节跪下？怎么知道可以了？",
-  "How will we know that I am on track, and what do we do if I'm not?": "怎么知道我恢复得顺不顺利？如果不顺利，该怎么办？",
-  "How much weight may I put on the leg, and who will be with me for the first steps?": "我动过手术的腿可以承受多少重量？走头几步时，谁会陪在我身边？", // not read yet
-  "When may I fly, or sit for hours in a car or a train, and do I need anything against blood clots?": "我什么时候可以坐飞机，或者坐几个小时的汽车、火车？需要用什么来预防血栓吗？", // not read yet
-  "When may I have sex again, and is there any position I should avoid?": "我什么时候可以恢复性生活？有没有应该避免的姿势？", // not read yet
-  "Which sports may I go back to, and when? Which should I leave out?": "我可以重新做哪些运动？什么时候可以开始？哪些最好不要做？", // not read yet
-  "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "皮肤发麻、关节发热或有响声，多长时间内算正常？什么时候我应该给您打电话？", // not read yet
-  "How long will the operation take, and can I be asleep or drowsy for it?": "手术要做多久？手术时我可以睡着，或者半睡半醒吗？", // not read yet
-  "When must I stop eating and drinking, which medicines must I stop before, and which may I take that day?": "我从什么时候起不能再吃东西、喝水？哪些药要提前几天停？当天可以吃哪些药？", // not read yet
-
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
   "The guide": "助手",
@@ -1116,6 +1063,7 @@ const sentences = {
   "{1}:": "{1}：",
   "two other websites": "另外两个网站",
   "Shall I ask about it?": "要我去问问吗？", // not read yet
+  "The answer may be in English.": "回答可能是英文的。", // not read yet
   "our own website about what research has found": "我们自己的网站，讲医学研究发现了什么",
   "our own website about the first weeks at home": "我们自己的网站，讲回家后的头几周",
   "our own website, not run by the hospital": "我们自己的网站，不是医院的",
@@ -1433,7 +1381,7 @@ const asMe = { "您说的": "我说的", "您": "我" };
 const asTheirs = { "您说的": "我说的", "您": "我{1}" };
 /** What a patient says or asks, when their daughter says it. Those that stay are what she says of herself. */
 const fromMe = {
-  "我会在家里帮忙。我应该做什么，什么不要去做？谁可以教我？": "我会在家里帮忙。我应该做什么，什么不要去做？谁可以教我？",
+  "我会在家里帮忙。我应该做什么，什么不要去做，谁可以教我？": "我会在家里帮忙。我应该做什么，什么不要去做，谁可以教我？",
   "所以我想问您": "所以我想问您",
   "我想问的问题": "我想问的问题",
   "我们": "我们",

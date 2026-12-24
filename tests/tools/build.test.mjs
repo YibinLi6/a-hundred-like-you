@@ -114,6 +114,23 @@ test("the main site has the signs that need a call in a file of its own, from th
   assert.deepEqual(signs(), []);
 });
 
+test("epoch.json has what the cards of a desk say in another language, and tells whether that is all of them", { skip }, async () => {
+  const at = (name) => path.join(home, "sites", "evidence", name), put = (name, content) => writeFileSync(at(name), JSON.stringify(content));
+  const pins = () => JSON.parse(read("main", "epoch.json"))["cards.es"];
+  assert.equal(pins(), undefined);
+  put("cards.json", [{ ref: "E05", title: "Walk a little", says: "Walk every day.", strength: "one trial" }]);
+  put("cards.es.json", { "Walk a little": "Camine un poco" });
+  await run();
+  assert.deepEqual(pins(), { evidence: { url: `${originsOf("prod").evidence}/cards.es.json`, sha256: sha256(inOut("evidence", "cards.es.json")), whole: false } });
+  put("cards.es.json", { "Walk a little": "Camine un poco", "Walk every day.": "Camine cada día.", "one trial": "un ensayo" });
+  await run();
+  assert.equal(pins().evidence.whole, true);
+  writeFileSync(at("cards.json"), SITES["evidence/cards.json"]);
+  rmSync(at("cards.es.json"));
+  await run();
+  assert.equal(pins(), undefined);
+});
+
 test("epoch.json says where our code is, once it is public", { skip }, async () => {
   const { source = null } = originsOf("prod");
   assert.equal(JSON.parse(read("main", "epoch.json")).source, source);

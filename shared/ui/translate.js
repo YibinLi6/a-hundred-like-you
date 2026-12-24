@@ -79,6 +79,9 @@ export function t(english, ...gaps) {
 /** Words that are in this language, whichever the page speaks, such as a card that nobody has translated. A screen reader has to know. */
 export const inLanguage = (lang, text) => new Sentence(() => [{ lang, pieces: [String(text)] }]);
 
+/** One of the page's sentences as it was written, in English, whichever language the page speaks. */
+export const original = (sentence) => new Sentence(() => [{ lang: ENGLISH.code, pieces: sentence.say(ENGLISH) }]);
+
 /** The same, but all of it in English as soon as a part of it is: "One small trial, 60 people". */
 export const whole = (sentence) => new Sentence((language) => {
   const pieces = sentence.say(language);
