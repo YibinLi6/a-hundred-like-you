@@ -18,6 +18,6 @@ export function withLinks(parts, links) {
     const { text } = all[at];
     const { index, 0: { length } } = find.exec(text);
     const pieces = [{ text: text.slice(0, index) }, { text: text.slice(index, index + length), url }, { text: text.slice(index + length) }];
-    return all.toSpliced(at, 1, ...pieces.filter((piece) => piece.text).map((piece) => ({ type: "text", ...piece })));
+    return [...all.slice(0, at), ...pieces.filter((piece) => piece.text).map((piece) => ({ type: "text", ...piece })), ...all.slice(at + 1)];
   }, parts);
 }

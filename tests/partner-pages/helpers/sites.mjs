@@ -3,13 +3,13 @@
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium } from "playwright-core";
 import { build } from "../../../tools/build.mjs";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { sitesOf, withFreeAi } from "../../../tools/origins.mjs";
 import { REGIONS } from "../../../tools/regions.mjs";
 import { addressOf, serveSite } from "../../../tools/serve.mjs";
 import { serveRelay } from "../../../worker/dev.mjs";
+import { openChrome } from "../../chrome.mjs";
 import { NEEDS_DATA } from "../../needs.mjs";
 import { startModel } from "../../page/helpers/model.mjs";
 import { folderOf, originsFrom } from "../../sites.mjs";
@@ -81,7 +81,7 @@ export async function readSources() {
 }
 
 /** The installed Chrome, without a window. */
-export const openBrowser = () => chromium.launch({ channel: "chrome", headless: true });
+export const openBrowser = openChrome;
 
 /**
  * Reads pages without opening them. `read(document, text, texts)` runs in the browser for each one,

@@ -26,7 +26,7 @@ npm run serve
 
 ```sh
 node examples/build.mjs walking-group
-node vendor/skills/agentify-website/scripts/serve_site.mjs examples/walking-group/dist --port 8200 --open-as 127.0.0.1
+node vendor/skills/agentify-website/scripts/serve_site.mjs dist/examples/walking-group --port 8200 --open-as 127.0.0.1
 ```
 
 **3. Open http://127.0.0.1:8200/** and scroll down to "Ask us". In "AI model settings", choose your AI

@@ -44,7 +44,7 @@ export class Cloth {
 
   /** What the colours mean, from the lightest to the darkest. */
   static legend() {
-    const from = SHADES.toReversed();
+    const from = [...SHADES].reverse();
     return from.map(([people, colour], i) => {
       const next = from[i + 1]?.[0];
       const words = next === undefined ? `${people} or more` : next - people === 1 ? `${people}` : `${people} to ${next - 1}`;
@@ -75,7 +75,7 @@ export class Cloth {
     const height = Math.floor(clientHeight * dpr);
     const half = Math.floor((width - left - middle) / 2);
     const line = Math.floor(height / this.#regions.length); // from one band to the next
-    const joints = Object.values(Object.groupBy(this.#questions, ({ joint }) => joint));
+    const joints = [...new Set(this.#questions.map(({ joint }) => joint))].map((joint) => this.#questions.filter((question) => question.joint === joint));
     const square = largest(joints.map((own) => own.map(({ size }) => size)), half, line - above - GAP.bands * dpr, GAP.strips * dpr);
     const blocks = joints.flatMap((own, i) => spread(own.map(({ size }) => size), square, left + i * (half + middle), half));
     this.#at = { square, blocks, line, above, dpr };
