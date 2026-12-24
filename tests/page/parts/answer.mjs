@@ -59,10 +59,8 @@ export function answer(world) {
   });
 
   test("on a laptop the way to the proof is in sight beside the number, however much there is to say", async (t) => {
-    const ids = ["knee-kneel", "hip-sudden", "knee-transport"];
-    const page = await openPage(t, world.sites, { kept: visitWith(ids, { taps: { sex: "woman", disability: "yes" } }), place: { scene: "sheet" } });
-    for (const id of ids) {
-      await goTo(page, { scene: "answer", question: id });
+    for (const id of ["knee-kneel", "hip-sudden", "knee-transport"]) {
+      const page = await openPage(t, world.sites, { kept: visitWith([id], { taps: { sex: "woman", disability: "yes" } }), place: { scene: "answer", question: id } });
       await answered(page);
       for (const [width, height] of [[1440, 900], [1440, 760], [1536, 730], [1280, 720]]) {
         await page.setViewportSize({ width, height });

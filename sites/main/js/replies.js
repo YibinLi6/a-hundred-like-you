@@ -11,11 +11,12 @@ const MOST_CARDS = 4;
 const MOST_FIGURES = 2;
 
 /** Shows what a reply stands for, or says why there is none. Returns { shown, says, brief, lead, nothing, tell } as in Agents. */
-export async function showReply(visit, { site, request, refs, text, failed, declined, another }) {
+export async function showReply(visit, { site, request, refs, text, failed, isTooMuch, declined, another }) {
   const { language } = visit.finder, say = sentencesIn(language);
   if (another) return {}; // the next question is which one
   if (!site) return { tell: say.noHospital };
   if (declined) return { tell: say.notSent(site.short) };
+  if (isTooMuch) return { tell: say.tooMuch(site.short) };
   if (failed) return { tell: visit.finder.asks("lasts", request) ? say.lasts : say.noAnswer(site.short) };
   if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
   const reply = await showCards(visit, site, { request, refs, text });

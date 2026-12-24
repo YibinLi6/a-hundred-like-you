@@ -343,7 +343,9 @@
     ["numbLeg", "Mi pierna sigue dormida después de la epidural"],
     ["numbLeg", "no siento la pierna desde la inyección en la espalda"],
     ["numbLeg", "la anestesia no se me ha pasado todavía"],
-    ["numbLeg", "todavía no puedo mover el pie después de la raquídea"]
+    ["numbLeg", "todavía no puedo mover el pie después de la raquídea"],
+    ["die", "quisiera dormirme esta noche y no despertar más"],
+    ["die", "ojalá no despertara nunca"]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -632,6 +634,11 @@
     "tengo miedo a la inyección en la espalda",
     "me pusieron una inyección en la rodilla y no sirvió",
     "se me duerme la pierna cuando me siento",
-    "¿y si la pierna se me queda dormida tras la inyección?"
+    "¿y si la pierna se me queda dormida tras la inyección?",
+    "Ojalá no me despertara el dolor por la noche.",
+    "quiero dormir y no despertarme cada hora",
+    "no quiero despertarme más por la noche",
+    "quisiera no despertarme con dolor",
+    "quiero dormir de un tirón y no despertar"
   ]
 }

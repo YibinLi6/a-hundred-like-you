@@ -66,7 +66,7 @@ export default {
   thanBefore: ["per {n} su 100 andava meglio di prima dell'operazione", "per {n} era uguale", "per {n} andava peggio", "per {n} su 100 era come prima dell'operazione", "per nessuno andava peggio"],
   worseFirst: (joint) => [`hanno detto che i loro problemi ${JOINT[joint].at} erano uguali a prima o peggiori`, "{n} hanno detto che andavano molto meglio"],
 
-  within: (usual, low, high) => `Questo rientra in ciò che fa il caso: ${usual}, e solo per caso un ospedale con tante risposte così sta fra ${low} e ${high}.`,
+  within: (usual, low, high) => `Questo rientra in ciò che fa il caso: ${usual}, e solo per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}.`,
   outside: (usual, low, high) => `Questo è un po' fuori da ciò che di solito fa il caso: ${usual}, e solo per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}, ma non tutti.`,
   far: (usual, low, high) => `Il caso da solo spiega poco la differenza: ${usual}, e per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}.`,
   usual: (n, alike) => `${alike ? "fra chi partiva allo stesso modo" : "in tutta l'Inghilterra"} il valore abituale è ${n} su 100`,
@@ -92,6 +92,7 @@ export default {
   missing: (regions) => `Questo è senza contare ${regions}: in questo momento non si possono leggere le cifre di lì.`,
   notSent: (site) => `Non è stato inviato niente, quindi non so che cosa direbbe quel sito. Può chiedermelo di nuovo o aprire da sé la sua pagina: ${site}.`,
   noAnswer: (site) => `Quel sito non ha risposto, quindi non so che cosa direbbe. Riprovi fra poco o apra da sé la sua pagina: ${site}.`,
+  tooMuch: (site) => `Quel sito voleva usare l'IA più di quanto valga una domanda, quindi l'ho fermato. Può aprire da sé la sua pagina: ${site}.`, // not read yet
   noHospital: "Non ha scelto nessun ospedale, quindi non è stato chiesto a nessuno. Me lo chieda di nuovo quando vuole sceglierne uno.",
 
   desks: { evidence: "Lo sportello degli studi", recovery: "Lo sportello sulla convalescenza", hospital: (place) => `Lo sportello per ${place}` },
