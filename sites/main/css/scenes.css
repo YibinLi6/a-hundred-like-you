@@ -312,15 +312,21 @@
 
 /* On paper there is nobody who holds it, and nothing to tap. */
 @media print {
-  .given, .from-site { display: block; min-height: 0; }
+  .given, .from-site { display: block; min-height: 0; padding: 0; }
+  .asker { padding: 0; }
   .asker .btn, .visitor, .clerk img { display: none; }
   .clerk { position: static; margin: 1.5rem 0 .5rem; }
-  .sign { margin: 0; padding: 0; background: none; color: var(--ink); }
+  .sign, [data-kind="partner"] .sign { margin: 0; padding: 0; border: 0; background: none; color: var(--ink); }
   .sign::before { content: none; }
+  .leaf > .leaf-ask { background: none; }
   .leaf { border: var(--line) solid var(--ink); box-shadow: none; break-inside: avoid; }
   .leaf-foot.brief > div { display: block; }
 }
-@media (forced-colors: active) { .leaf, .sign { border: var(--line) solid; } }
+@media (forced-colors: active) { .leaf, .sign, .sign::before { border: var(--line) solid; } }
+@media (forced-colors: active) and (min-width: 60.01rem) {
+  .sign, .sign::before { border-inline-end: 0; }
+  .sign { border-top: 0; }
+}
 @keyframes unroll { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 calc(100% - 100svh)); } }
 
 .found-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.25rem; padding: 0 var(--side); }

@@ -500,6 +500,7 @@ svg, canvas, img { display: block; }
   .choices [aria-pressed="true"], .switch button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; }
   .switch button[aria-pressed="true"] { --ring: HighlightText; } /* its ring is on its own ground */
   .guide, .reader, .panel.half { border-top: var(--line) solid; } /* the page behind them has the same colour */
+  .handover img { forced-color-adjust: none; background: var(--ground); } /* they keep the ground they were drawn on, or a white shirt is gone */
 }
 /* On paper: dark words on white, whatever the page looks like, because browsers leave out what is
    behind the words. And nothing to press. When a panel is open, it is what somebody wants on paper.

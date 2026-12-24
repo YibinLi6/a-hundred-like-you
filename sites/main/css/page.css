@@ -49,7 +49,7 @@ body[data-watch="off"] #watch-link { display: none; }
 /* A reader with a contrast theme brings their own ground. People who are counted, and those who are
    not, keep the one they were drawn on, or on a dark theme the wrong ones would stand out. */
 @media (forced-colors: active) {
-  .goals img, .levels img { forced-color-adjust: none; background: var(--ground); }
+  .goals img, .levels img, .visitor img, .clerk img, .sender img, .slips img { forced-color-adjust: none; background: var(--ground); }
   /* Large words get a plate behind them there, which would cover the small ones above. */
   .nth, .signs :is(h2, h3, h4) span { position: relative; z-index: 1; }
 }
