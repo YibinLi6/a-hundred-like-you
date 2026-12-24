@@ -52,6 +52,7 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
   const [lasts, howLong] = LASTS[finder.language ?? "en"] ?? [];
   const isOnHowLong = (piece) => Boolean(lasts?.test(fold(piece).text));
 
+  const pointsBack = (piece) => Boolean(POINTS_BACK[finder.language ?? "en"]?.test(fold(piece).text));
   const asksHowMany = (piece) => { const { how } = finder.asksForAFigure(piece) ?? {}; return Boolean(how) && how !== "andX"; }; // "And stairs?" is one more goal
   const isAQuestion = (piece) => {
     if (isOnHowLong(piece) || asksHowMany(piece)) return true;
@@ -63,8 +64,8 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
     if (isForThePage(piece) || AFTER_THEM.some(asks) || finder.asksAboutDying(piece) || (asksADesk(piece) && isClear(piece))) return true;
     if (ABOUT_THE_REST.some(asks)) return false;
     if (asksADesk(piece) || finder.asksADoctor(piece)) return true;
-    const { goals, unasked } = finder.match(piece, work), pointsBack = POINTS_BACK[finder.language ?? "en"]?.test(folded);
-    return !goals.length && !unasked.length && !finder.onlyAsks(piece) && own >= (pointsBack ? ENOUGH : 1);
+    const { goals, unasked } = finder.match(piece, work);
+    return !goals.length && !unasked.length && !finder.onlyAsks(piece) && own >= (pointsBack(piece) ? ENOUGH : 1);
   };
 
   // "I want to walk to the shops again, and is it safe at 82?" From the first clause on that asks, all of it does.
@@ -73,7 +74,8 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
     const begins = ({ text: part }, i) => i === 0 || isMarked || finder.asksAboutThePage(part) || BEGINS_TO_ASK.test(fold(part).text);
     const from = parts.findIndex((part, i) => begins(part, i) && isAQuestion(part.text));
     const isCut = from > 0 && !parts.slice(0, from).some((part) => isAQuestion(part.text)); // and not "What helps with kneeling, and what do I need at home?"
-    if (isCut) return [sentence.slice(0, parts[from - 1].end), sentence.slice(parts[from].start)];
+    const isOnIt = isCut && pointsBack(parts[from].text) && topicsIn(sentence.slice(0, parts[from - 1].end)).includes(ON_THE_REST); // "Gait training, does it work?"
+    if (isCut && !isOnIt) return [sentence.slice(0, parts[from - 1].end), sentence.slice(parts[from].start)];
     return from >= 0 || isAQuestion(sentence) ? ["", sentence] : [sentence, ""];
   };
 
