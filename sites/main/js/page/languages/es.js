@@ -1359,16 +1359,16 @@ const sentences = {
   "A new hip": "Una prótesis de cadera", // not read yet
   "A new knee in {1}": "Una prótesis de rodilla en {1}", // not read yet
   "A new hip in {1}": "Una prótesis de cadera en {1}", // not read yet
-  "Hard to breathe, chest pain, can't stop shivering, or something feels seriously wrong": "Cuesta respirar, dolor en el pecho, escalofríos que no paran, o parece que pasa algo grave", // not read yet
+  "Hard to breathe, chest pain, can't stop shivering, or something feels seriously wrong": "Ahogo, dolor de pecho, escalofríos que no paran, o la sensación de que pasa algo grave", // not read yet
   "Leg throbs or swells more, wound leaks, fever, or the knee gives way": "La pierna late o se hincha más, la herida supura, fiebre, o la rodilla falla", // not read yet
-  "Hard to breathe, chest pain, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "Cuesta respirar, dolor en el pecho, escalofríos que no paran, de repente un dolor muy fuerte en la cadera, no poder apoyarse en ella, o la pierna parece más corta o girada", // not read yet
+  "Hard to breathe, chest pain, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "Ahogo, dolor de pecho, escalofríos que no paran, dolor repentino muy fuerte en la cadera, no poder apoyarla, o pierna más corta o girada", // not read yet
   "Hip or leg throbs or swells more, wound leaks, fever, or more pain": "La cadera o la pierna late o se hincha más, la herida supura, fiebre, o más dolor", // not read yet
   "Leg throbs or swells more, wound leaks, fever, or more pain": "La pierna late o se hincha más, la herida supura, fiebre, o más dolor", // not read yet
   "Recovery desk": "Recuperación", // not read yet
   "Evidence desk": "Investigación", // not read yet
   "another team's website": "página web de otro equipo", // not read yet
-  "our recovery desk": "nuestra página sobre la recuperación", // not read yet
-  "our evidence desk": "nuestra página sobre la investigación médica", // not read yet
+  "our recovery desk": "nuestra página de recuperación", // not read yet
+  "our evidence desk": "nuestra página de investigación", // not read yet
   "One website filled it in.": "La ha rellenado una página web.", // not read yet
   "Two websites filled it in.": "La han rellenado dos páginas web.", // not read yet
   "Three websites filled it in.": "La han rellenado tres páginas web.", // not read yet
@@ -1377,6 +1377,7 @@ const sentences = {
   "Two websites and {1} hospital desks filled it in.": "La han rellenado dos páginas web y nuestras páginas sobre {1} hospitales.", // not read yet
   "Three websites and {1} hospital desks filled it in.": "La han rellenado tres páginas web y nuestras páginas sobre {1} hospitales.", // not read yet
   "{1} is another team's.": "{1} es de otro equipo.", // not read yet
+  "Desks of {1} hospitals": "{1} hospitales", // not read yet
   "the desks of {1} hospitals": "nuestras páginas sobre {1} hospitales", // not read yet
   "This page was filled in by {1}.": "Han rellenado esta hoja: {1}.", // not read yet
   "{1} is another team's website. We don't run it and haven't checked it.": "{1} es una página web de otro equipo. No la gestionamos ni la hemos revisado.", // not read yet

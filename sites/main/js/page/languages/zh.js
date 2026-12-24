@@ -1360,12 +1360,13 @@ const sentences = {
   "Two websites and {1} hospital desks filled it in.": "由两个网站和{1}家医院的网页填写。", // not read yet
   "Three websites and {1} hospital desks filled it in.": "由三个网站和{1}家医院的网页填写。", // not read yet
   "{1} is another team's.": "{1}是另一个团队的。", // not read yet
+  "Desks of {1} hospitals": "{1}家医院", // not read yet
   "the desks of {1} hospitals": "{1}家医院的网页", // not read yet
   "This page was filled in by {1}.": "填写这一页的有：{1}。", // not read yet
   "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。", // not read yet
   "Your hospital's own advice comes first.": "请以您自己医院的建议为准。", // not read yet
   "Made on {1} at {2}.": "{1}制作，网址{2}。", // not read yet
-  "And one for the fridge.": "还有一张贴在冰箱上。", // not read yet
+  "And one for the fridge.": "冰箱上也贴一张。", // not read yet
   "This page did not load.": "这一页没有加载出来。", // not read yet
   "One for the fridge, too": "也做一张贴在冰箱上", // not read yet
 

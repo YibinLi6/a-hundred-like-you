@@ -12,7 +12,7 @@ registerHooks({
 });
 
 /**
- * Resolves to { cards, home, ask(about, { joint, from }), plan(about) }, where home is the address of the
+ * Resolves to { cards, home, ask(about, { joint, from }), plan(about, { from }) }, where home is the address of the
  * desk's page in its links, and plan asks what to do in the months around the operation.
  */
 export async function openBridge(desk) {
@@ -28,7 +28,7 @@ export async function openBridge(desk) {
     cards: Array.isArray(file) ? file : file.cards,
     home: new URL(`../../../sites/${desk}/`, import.meta.url).href,
     ask: (about, { joint, from = HOME } = {}) => execute({ about, joint }, { callerOrigin: from }),
-    plan: (about) => months.execute({ about }, { callerOrigin: HOME }),
+    plan: (about, { from = HOME } = {}) => months.execute({ about }, { callerOrigin: from }),
     main: MAIN,
   };
 }

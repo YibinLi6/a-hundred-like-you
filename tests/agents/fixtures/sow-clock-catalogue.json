@@ -1,0 +1,358 @@
+{
+ "today": "2026-12-24",
+ "catalog": [
+  {
+   "id": "tomato",
+   "name": "Tomato",
+   "kind": "Tender",
+   "family": "Nightshade",
+   "indoorWeeksBefore": [
+    6,
+    8
+   ],
+   "transplantWeeksAfter": [
+    1,
+    2
+   ],
+   "directWeeksAfter": null,
+   "daysToHarvest": [
+    60,
+    85
+   ],
+   "note": "Start indoors; plant out only after the last frost. Stake or cage."
+  },
+  {
+   "id": "pepper",
+   "name": "Sweet pepper",
+   "kind": "Tender",
+   "family": "Nightshade",
+   "indoorWeeksBefore": [
+    8,
+    10
+   ],
+   "transplantWeeksAfter": [
+    1,
+    2
+   ],
+   "directWeeksAfter": null,
+   "daysToHarvest": [
+    60,
+    90
+   ],
+   "note": "Needs warmth: harden off slowly before planting out."
+  },
+  {
+   "id": "eggplant",
+   "name": "Eggplant",
+   "kind": "Tender",
+   "family": "Nightshade",
+   "indoorWeeksBefore": [
+    8,
+    10
+   ],
+   "transplantWeeksAfter": [
+    1,
+    2
+   ],
+   "directWeeksAfter": null,
+   "daysToHarvest": [
+    60,
+    80
+   ],
+   "note": "The fussiest of the nightshades: wait for warm soil."
+  },
+  {
+   "id": "basil",
+   "name": "Basil",
+   "kind": "Tender",
+   "family": "Mint",
+   "indoorWeeksBefore": [
+    4,
+    6
+   ],
+   "transplantWeeksAfter": [
+    1,
+    2
+   ],
+   "directWeeksAfter": [
+    1,
+    2
+   ],
+   "daysToHarvest": [
+    50,
+    70
+   ],
+   "note": "Pinch out the tips to keep it bushy."
+  },
+  {
+   "id": "cucumber",
+   "name": "Cucumber",
+   "kind": "Tender",
+   "family": "Cucurbit",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    1,
+    2
+   ],
+   "daysToHarvest": [
+    50,
+    70
+   ],
+   "note": "Sow where it is to grow; roots resent disturbance."
+  },
+  {
+   "id": "zucchini",
+   "name": "Zucchini",
+   "kind": "Tender",
+   "family": "Cucurbit",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    1,
+    2
+   ],
+   "daysToHarvest": [
+    45,
+    65
+   ],
+   "note": "One strong plant per spot is usually plenty."
+  },
+  {
+   "id": "pumpkin",
+   "name": "Pumpkin",
+   "kind": "Tender",
+   "family": "Cucurbit",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    1,
+    2
+   ],
+   "daysToHarvest": [
+    90,
+    110
+   ],
+   "note": "Give it space; needs most of the frost-free season."
+  },
+  {
+   "id": "sweet-corn",
+   "name": "Sweet corn",
+   "kind": "Tender",
+   "family": "Grass",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    1,
+    2
+   ],
+   "daysToHarvest": [
+    70,
+    100
+   ],
+   "note": "Sow in blocks, not single rows, for good pollination."
+  },
+  {
+   "id": "bush-bean",
+   "name": "Bush bean",
+   "kind": "Tender",
+   "family": "Legume",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    1,
+    2
+   ],
+   "daysToHarvest": [
+    50,
+    65
+   ],
+   "note": "Succession-sow every three weeks for a longer harvest."
+  },
+  {
+   "id": "sunflower",
+   "name": "Sunflower",
+   "kind": "Tender",
+   "family": "Daisy",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    0,
+    2
+   ],
+   "daysToHarvest": [
+    60,
+    90
+   ],
+   "note": "Sow directly; tall varieties may want a stake."
+  },
+  {
+   "id": "lettuce",
+   "name": "Lettuce",
+   "kind": "Half-hardy",
+   "family": "Daisy",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    -4,
+    -2
+   ],
+   "daysToHarvest": [
+    40,
+    55
+   ],
+   "note": "Tolerates light frost. Bolts in summer heat; shade it then."
+  },
+  {
+   "id": "spinach",
+   "name": "Spinach",
+   "kind": "Hardy",
+   "family": "Amaranth",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    -4,
+    -2
+   ],
+   "daysToHarvest": [
+    35,
+    50
+   ],
+   "note": "Very frost-tolerant; also a good late-summer sowing."
+  },
+  {
+   "id": "radish",
+   "name": "Radish",
+   "kind": "Hardy",
+   "family": "Mustard",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    -4,
+    -2
+   ],
+   "daysToHarvest": [
+    25,
+    35
+   ],
+   "note": "Fast and forgiving; keep the soil evenly moist."
+  },
+  {
+   "id": "carrot",
+   "name": "Carrot",
+   "kind": "Half-hardy",
+   "family": "Carrot",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    -2,
+    -1
+   ],
+   "daysToHarvest": [
+    60,
+    80
+   ],
+   "note": "Sow shallowly in fine soil that has not been freshly manured."
+  },
+  {
+   "id": "pea",
+   "name": "Pea",
+   "kind": "Hardy",
+   "family": "Legume",
+   "indoorWeeksBefore": null,
+   "transplantWeeksAfter": null,
+   "directWeeksAfter": [
+    -4,
+    -2
+   ],
+   "daysToHarvest": [
+    55,
+    70
+   ],
+   "note": "Likes cool weather; give it something to climb."
+  },
+  {
+   "id": "kale",
+   "name": "Kale",
+   "kind": "Hardy",
+   "family": "Mustard",
+   "indoorWeeksBefore": [
+    4,
+    6
+   ],
+   "transplantWeeksAfter": [
+    -2,
+    0
+   ],
+   "directWeeksAfter": [
+    -4,
+    -2
+   ],
+   "daysToHarvest": [
+    50,
+    70
+   ],
+   "note": "Hardy and sweetened by light frost."
+  },
+  {
+   "id": "broccoli",
+   "name": "Broccoli",
+   "kind": "Half-hardy",
+   "family": "Mustard",
+   "indoorWeeksBefore": [
+    4,
+    6
+   ],
+   "transplantWeeksAfter": [
+    -2,
+    0
+   ],
+   "directWeeksAfter": null,
+   "daysToHarvest": [
+    55,
+    70
+   ],
+   "note": "Spring crop; plant out while nights are still cool."
+  },
+  {
+   "id": "cabbage",
+   "name": "Cabbage",
+   "kind": "Half-hardy",
+   "family": "Mustard",
+   "indoorWeeksBefore": [
+    4,
+    6
+   ],
+   "transplantWeeksAfter": [
+    -2,
+    0
+   ],
+   "directWeeksAfter": null,
+   "daysToHarvest": [
+    65,
+    90
+   ],
+   "note": "Set out before the last frost; net against cabbage butterflies."
+  },
+  {
+   "id": "marigold",
+   "name": "Marigold",
+   "kind": "Tender",
+   "family": "Daisy",
+   "indoorWeeksBefore": [
+    4,
+    6
+   ],
+   "transplantWeeksAfter": [
+    1,
+    2
+   ],
+   "directWeeksAfter": null,
+   "daysToHarvest": [
+    50,
+    70
+   ],
+   "note": "Easy companion flower; deadhead to keep it blooming."
+  }
+ ]
+}

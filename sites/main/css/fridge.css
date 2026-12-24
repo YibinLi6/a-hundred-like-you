@@ -11,11 +11,11 @@
 .fridge-paper .fridge-note { flex: 1 0 100%; margin-bottom: calc(.6 * var(--u)); font-weight: 700; }
 
 .rows { flex: 1; display: grid; }
-.fridge-row { --tall: .072; display: grid; grid-template-columns: calc(7 * var(--u)) calc(10.5 * var(--u)) minmax(0, 1fr); column-gap: calc(1.1 * var(--u)); align-items: center; padding: calc(.5 * var(--u)) 0; border-top: var(--line) solid #000; }
+.fridge-row { --tall: .072; display: grid; grid-template-columns: calc(7 * var(--u)) calc(11 * var(--u)) minmax(0, 1fr); column-gap: calc(1 * var(--u)); align-items: center; padding: calc(.5 * var(--u)) 0; border-top: var(--line) solid #000; }
 .doer { align-self: end; display: grid; justify-items: center; }
 /* Everybody is drawn 100 units tall, and somebody who lies or kneels is not made larger than that. */
 .doer img { width: calc(var(--w) * var(--tall) * var(--u)); height: auto; max-width: 100%; }
-.fridge-row h3 { font: 640 calc(2.1 * var(--u))/1 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.fridge-row h3 { font: 640 calc(2.05 * var(--u))/1 var(--display); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: normal; }
 .time p { margin-top: calc(.25 * var(--u)); font: 500 calc(1.125 * var(--u))/1.2 var(--display); }
 
 .fridge-row ul { display: grid; gap: calc(.55 * var(--u)); }
@@ -49,7 +49,7 @@
   .fridge-door::before { content: ""; height: calc(1.5625 * var(--u)); margin: 0 calc(-4.25 * var(--u)) calc(1.125 * var(--u)) calc(-1.5 * var(--u)); border-bottom: calc(.4375 * var(--u)) solid var(--ground); box-sizing: content-box; }
   .fridge-door::after { content: ""; position: absolute; right: calc(1.4 * var(--u)); top: calc(4.6 * var(--u)); width: calc(1 * var(--u)); height: calc(15 * var(--u)); border-radius: calc(.5 * var(--u)); background: #1D1B2E; }
   .magnet { position: absolute; z-index: 1; left: calc(50% - 2.4 * var(--u)); top: calc(2.75 * var(--u)); width: calc(2 * var(--u)); height: calc(2 * var(--u)); border-radius: 50%; background: #1F5FA8; }
-  .fridge-door > .fridge-paper { --u: inherit; flex: 1; padding: calc(1.55 * var(--u)) calc(1.75 * var(--u)) calc(1 * var(--u)); font-size: calc(1.125 * var(--u)); line-height: 1.25; }
+  .fridge-door > .fridge-paper { --u: inherit; min-height: calc(100svh - var(--bar, 0px) - var(--head) - 4.9 * var(--u)); padding: calc(1.55 * var(--u)) calc(1.75 * var(--u)) calc(1 * var(--u)); font-size: calc(1.125 * var(--u)); line-height: 1.25; }
   .fridge-door .rows { grid-auto-rows: minmax(min-content, 1fr); }
   .fridge-door .rows:has(> :nth-child(6)) { grid-auto-rows: auto; }
   .fridge-door h2 { font-size: calc(2.4 * var(--u)); }
@@ -65,7 +65,6 @@
   .fridge-door li > :not(i) { grid-column: auto; }
   .fridge-door li.count { grid-template-columns: minmax(0, 1fr) auto; }
   .fridge-door li.count > :not(i) { grid-column: auto; }
-  .fridge-door li.count small { max-width: calc(9.5 * var(--u)); white-space: normal; text-align: end; }
   .fridge-door li:not(.told) i { width: calc(1.05 * var(--u)); height: calc(1.05 * var(--u)); align-self: start; margin-top: calc(.15 * var(--u)); border-width: calc(.125 * var(--u)); }
   .fridge-door li.told i { align-self: start; margin-top: calc(.5 * var(--u)); }
   .fridge-door small, .fridge-door small.other { justify-self: end; margin: 0; font-size: calc(.9375 * var(--u)); white-space: nowrap; }
@@ -99,6 +98,7 @@
   .kitchen { --u: 1rem; grid-template-columns: minmax(0, 1fr); padding-inline: 0 !important; }
   .fridge-words { grid-area: 1 / 1; padding: 0 var(--side); }
   .fridge-door { grid-area: 2 / 1; margin-top: 2.5rem; }
+  .fridge-door > .fridge-paper { min-height: 0; }
   .fridge-words .which-month { max-width: 22rem; }
   .spot { display: none; }
   .fridge-below { display: block; padding: 1.5rem var(--side) 2rem; }
@@ -122,7 +122,7 @@
   .fridge-door li.count { grid-template-columns: minmax(0, 1fr); }
   .fridge-door li.count > :not(i) { grid-column: 1; }
   .fridge-door li:not(.told) i { width: 1.25rem; height: 1.25rem; margin-top: .1rem; }
-  .fridge-door small, .fridge-door small.other, .fridge-door li.count small { justify-self: start; max-width: none; margin-top: .2rem; text-align: start; }
+  .fridge-door small, .fridge-door small.other { justify-self: start; margin-top: .2rem; }
   .fridge-door small.other { margin: .4rem 0 0 .1rem; white-space: normal; }
   .fridge-door small span { position: static; clip-path: none; width: auto; height: auto; }
   .fridge-door .blank span { margin-inline-end: 0; }
