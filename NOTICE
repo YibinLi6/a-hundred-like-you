@@ -12,8 +12,23 @@ This work includes
 - the typefaces Jost and Atkinson Hyperlegible, under the SIL Open Font License 1.1. Their licences
   are next to the font files, in shared/ui/fonts
 
-- one file of records about varicose veins, from 2010/11, as an example for the kit (kit/examples/veins)
+- one file of records about varicose veins, from 2010/11, as an example for the kit (kit/examples/veins),
+  and five small tables that go with the records on hips and knees (research/data). All are from
+  NHS England
+
+- the list of the hospitals (data/hospitals.json, data/desks.json). The names are from the NHS register
+  of organisations, the places and regions from the official directory of postcodes.
+  Contains Ordnance Survey data © Crown copyright and database right 2025.
+  Contains Royal Mail data © Royal Mail copyright and database right 2025.
+  Contains National Statistics data © Crown copyright and database right 2025.
+
+- counts from the census of 2021 (research/results/languages.json). Source: Office for National
+  Statistics, licensed under the Open Government Licence v3.0
 
 The records behind the numbers on our pages are not part of this repository. "npm run data" downloads
 them from NHS England. All these records contain information from NHS England, licensed under the current
 version of the Open Government Licence. https://www.nationalarchives.gov.uk/doc/open-government-licence/
+
+The licence above does not cover the questionnaires that the NHS uses. The Oxford Hip Score and the Oxford
+Knee Score belong to Oxford University Innovation, and EQ-5D belongs to EuroQol. This work says in its
+own words what they ask. Whoever wants to use the questionnaires themselves has to ask their owners.
