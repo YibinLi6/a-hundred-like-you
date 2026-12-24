@@ -33,7 +33,8 @@ async function example(name) {
 
 test("every block of the three steps stands in both example sites, letter for letter", async () => {
   assert.deepEqual(blocksIn(steps).map(({ kind }) => kind), ["json", "hocon", "hocon", "text", "text", "sh", "hocon", "text"]);
-  assert.deepEqual(blocksIn(others).map(({ kind }) => kind), ["hocon", "text"], "what the section on our other desks has to copy");
+  const [names, ...lines] = blocksIn(others).map(({ kind }) => kind);
+  assert.ok(names === "hocon" && lines.length > 0 && lines.every((kind) => kind === "text"), "our other desks have names, and then only lines for the assistant");
   for (const name of ["garden-club", "walking-group"]) {
     const { manifest, hocon } = await example(name);
     assert.ok(manifest.includes(peers), `${name}:\n${peers}`);

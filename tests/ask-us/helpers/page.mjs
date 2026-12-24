@@ -14,5 +14,6 @@ export const blocksIn = (text) => [...text.matchAll(/^```(\w+)\n([\s\S]*?)\n```$
 const textsIn = (text) => blocksIn(text).filter(({ kind }) => kind !== "sh").map((block) => block.text);
 /** What every site copies, and then what only the garden club has: its tools, and its own last line. */
 export const [peers, labels, clubsTools, asking, noReply, note, clubsLine] = textsIn(steps);
-/** For a site that asks our other desks, too: the names of all four, and the line about the three others. */
-export const [allLabels, aboutTheOthers] = textsIn(others);
+const [names, ...lines] = textsIn(others);
+/** For a site that asks our other desks, too: the names of all four, and everything that its assistant is told about them. */
+export const allLabels = names, aboutTheOthers = lines.join("\n");
