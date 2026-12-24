@@ -149,6 +149,7 @@ every row leaves out the same hospitals as the answer above it. The program is [
 | --- | --- | --- |
 | 30, 23, 22, 18, 12: the rows sorted by size | 30, 18, 22, 23, 12: in the order in which people were asked. And below them: "Compare each row with the first one." | Sorted, they read like steps that add up. 424 of 901 such comparisons went down or up like a staircase from everyone to the visitor. Now 83 do |
 | 78 and 74 of 100, and "Nobody can say what caused the difference" | "Chance alone could make that difference." | The usual test says so. I held each such sentence against an exact test, and none was wrong |
+| 71 of 100 after severe hip pain and 76 after none, and "Chance alone could make that difference" | 71 after severe pain and 86 after very mild pain, and not a word about chance | It was true of the first two groups, because only 119 people had had no pain. But the groups between them had 76, 81 and 86, and that is more than chance |
 | "Nobody can say what caused the difference", even after 12, 12, 12 and 12 | "That is hardly a difference." | There is nothing to explain where all figures lie at most two points apart |
 | "That is the largest difference here" | Both are named if the second is at most two points behind | So it was in 178 of 841 cases |
 | "What you have in common with them made little difference here." | "Counted by one thing at a time, it was much the same, too." | It named a cause, and these figures can't |
