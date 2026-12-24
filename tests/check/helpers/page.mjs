@@ -2,12 +2,12 @@
 
 import assert from "node:assert/strict";
 import { after, before } from "node:test";
-import { chromium } from "playwright-core";
+import { openChrome } from "../../chrome.mjs";
 import { tellLoops } from "../../loops.mjs";
 import { NEEDS_DATA } from "../../needs.mjs";
 import { openSite } from "./site.mjs";
 
-export const browser = NEEDS_DATA ? null : await chromium.launch({ channel: "chrome" }).catch(() => null);
+export const browser = NEEDS_DATA ? null : await openChrome().catch(() => null);
 /** Why the tests of the page can't run here, or false. */
 export const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
 

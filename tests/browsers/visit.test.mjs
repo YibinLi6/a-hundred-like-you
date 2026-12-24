@@ -14,9 +14,10 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { parseArgs } from "node:util";
-import { chromium, firefox, webkit } from "playwright-core";
+import { firefox, webkit } from "playwright-core";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults } from "../check/helpers/layout.mjs";
+import { openChrome } from "../chrome.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 import { tabTo } from "../page/helpers/ears.mjs";
 import { openSlips } from "../page/helpers/offers.mjs";
@@ -26,7 +27,7 @@ const { values: options } = parseArgs({ options: { url: { type: "string" }, in: 
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 
 const BROWSERS = {
-  chrome: { name: "Chrome", launch: () => chromium.launch({ channel: "chrome" }) },
+  chrome: { name: "Chrome", launch: () => openChrome() },
   webkit: { name: "Safari's engine", launch: () => webkit.launch() },
   firefox: { name: "Firefox", launch: () => firefox.launch() },
 };
