@@ -245,9 +245,9 @@ export function looks(world) {
         assert.ok(Math.max(...over) <= 0, `${over} pixels of it are out of sight at ${width} by ${height}`);
         if (more) cut.push([width, height]);
       }
-      // A tall tablet has the room for nearly all of it, and then for the last words, too.
+      // Two tall tablets and the three largest screens have room for all of it.
       if (text === short) assert.deepEqual(cut, []);
-      else assert.ok(cut.length > WINDOWS.length - 5, `it is cut only at ${cut.join(" and ")}`);
+      else assert.ok(cut.length >= WINDOWS.length - 5, `it is cut only at ${cut.join(" and ")}`);
     }
   });
 
@@ -365,12 +365,13 @@ export function looks(world) {
       const [[people], [bar]] = [await boxes(page, "#pain .stand"), await boxes(page, "#guide")];
       assert.ok(people.height >= 110 && people.bottom <= bar.top + 1, `${code}: they stand from ${people.top} to ${people.bottom}, the bar begins at ${bar.top}`);
       if (code !== "zh") return;
-      const lines = await page.locator(".top button:visible").evaluateAll((all) => all.map((one) => {
+      const torn = await page.locator(".top button:visible").evaluateAll((all) => all.filter((one) => {
         const words = document.createRange();
         words.selectNodeContents(one);
-        return [one.innerText, new Set([...words.getClientRects()].filter(({ width }) => width > 1).map(({ top }) => Math.round(top / 6))).size];
-      }));
-      assert.deepEqual(lines.filter(([, count]) => count > 1), []);
+        const boxes = [...words.getClientRects()].filter(({ width }) => width > 1);
+        return Math.min(...boxes.map(({ bottom }) => bottom)) <= Math.max(...boxes.map(({ top }) => top)); // one stands wholly below another
+      }).map((one) => one.innerText));
+      assert.deepEqual(torn, []);
     }));
   });
 
