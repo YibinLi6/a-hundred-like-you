@@ -363,6 +363,24 @@ export function comparePart(world) {
     assert.deepEqual(await page.locator("#compare .by button").allInnerTexts(), ["how it was before", "disability", "feeling anxious or low"]);
   });
 
+  // There the system paints a box behind each line of words, and the numbers are higher than their lines.
+  test("in the colours of a contrast theme every number is whole, whatever stands in the next row", async (t) => {
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height, forcedColors: "active", colorScheme: "dark" });
+      await answered(page);
+      if (width < 500) await unfold(page);
+      await counted(page);
+      const all = page.locator("#compare .set"), only = (i) => all.evaluateAll((sets, i) => sets.forEach((one, at) => { one.style.visibility = i === null || i === at ? "" : "hidden"; }), i);
+      const picture = (i) => all.nth(i).locator("b").screenshot({ animations: "disabled" });
+      for (let i = 0; i < await all.count(); i += 1) {
+        const among = await picture(i);
+        await only(i);
+        assert.ok(among.equals(await picture(i)), `${width} by ${height}, row ${i + 1}: another row covers a part of the number`);
+        await only(null);
+      }
+    }
+  });
+
   test("on paper there are the rows and their sentence, and nothing to press", async (t) => {
     for (const width of [390, 1440]) {
       const page = await openPage(t, world.sites, { ...EXAMPLE, width, height: 844 });
