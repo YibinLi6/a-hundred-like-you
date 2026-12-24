@@ -1233,6 +1233,7 @@ const sentences = {
   "Show its models": "显示它的模型",
   "Tap the one to use:": "请点要用的那一个：",
   "That program has no model yet. Get one there first.": "那个程序还没有模型。请先在那里下载一个。",
+  "All its models run on Ollama's servers and not on your computer, so none is offered here.": "它的模型都在Ollama的服务器上运行，不在您的电脑上，所以这里一个也不列出。",
   "Please choose the model, by the name that program uses for it.": "请选择模型，用那个程序里的名称。",
   "Stop using it": "停止使用",
   "Go on without an AI": "不用AI继续",
