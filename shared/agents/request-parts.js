@@ -41,6 +41,8 @@ const GOES_ON = `(?: (?!(?:${MODAL}|are|were|manages?|managed|ends?|gets?|got|ha
 const BADLY = "(?:(?:very|only|really) )*(?:severe|moderate|mild|slight|bad|terrible|awful|great|extreme|considerable|much|some|constant|a lot of|a little|very little) (?:\\w+ )?(?:pain|difficulty|trouble)\\b";
 /** What a question says of those it asks about is how they are today. */
 const OF_THOSE = [
+  // "How many who can't now can do it after that?"
+  new RegExp(`\\bwho ${NOWADAYS}(?:cant|cannot|couldnt|could not)(?: (?:now|today|currently|at present|at the moment|at all|before|yet))*(?= (?:${MODAL}|are)\\b|$)`),
   // "How many women who can't kneel can do it easily after that?" "... people whose pain is severe have none after that?"
   new RegExp(`\\bwho ${NOWADAYS}(?:${CAN})?\\w+${GOES_ON}|\\bwhose${WITHOUT_MODAL}{1,3}${GOES_ON}|\\bfor whom${WITHOUT_MODAL}+`),
   // "... people with severe pain have none after that?" "... who can kneel, but only with great difficulty can do it easily?"
@@ -99,6 +101,8 @@ export function itemsOf(text) {
   const whole = joinLittleOrNo(String(text), LITTLE_OR_NO)
     .replace(/(^|[.;!?|\n]\s*)(?:before|start(?:ing (?:point|position))?|baseline)(?=:\s)/gi, /\bnow\b/i.test(text) ? "$&" : "$1Now")
     .replace(/\band\/or\b/gi, "or")
+    .replace(new RegExp(`\\b(${PEOPLE}) that(?= (?:can(?:not)?|could(?:n['’]?t)?|are|is|were|was|have|has|had|find|finds|found|now|currently|still|only)\\b)`, "gi"), "$1 who")
+    .replace(DESCRIBED, "$1$3 $2. ")
     .replace(/(?<=\p{L}{2})\s*\/\s*(?=\p{L}{2})/gu, " or ") // "can't kneel/climb stairs"
     .replace(AS_IF, "as if it might")
     .replace(/\bone or two\b/gi, "a couple of")
@@ -116,6 +120,9 @@ export function itemsOf(text) {
   const pieces = whole.split(/([.!?;|\n]+)|(?<!\bdisab\w*(?: \w+)?):\s+(?=(?:i|my|he|she|his|her|we|our)\b)/i);
   return pieces.flatMap((sentence, i) => (i % 2 ? [] : partsOf(sentence, (pieces[i + 1] ?? "").includes("?") || HOW_MANY.test(sentence) || WONDERS.test(sentence))));
 }
+
+/** "How many can kneel (woman, 74, can only do it with great difficulty now) after a new knee?" tells who it is on the way. */
+const DESCRIBED = /([^().;?!]*)\(([^()]*(?:,[^()]*|\b(?:wom[ae]n|m[ae]n|female|male|disab\w*|now|today)\b[^()]*))\)([^().;?!]*\?)/gi;
 
 /** "Difficulty now: great", "Pain: none". */
 const DEGREE_AFTER = /\b(difficulty|trouble|pain(?=[^.,;|!?]* none\b))((?: now| currently| today| at the moment)?)\s*(?::|=|\bis\b)\s*(none|a little|little|slight|mild|minor|some|moderate|great|severe|extreme|considerable|a lot)(?=\s*(?:[.,;|!?)]|$))/gi;
@@ -187,11 +194,11 @@ function markWishes(parts, isQuestion) {
 const HEARD_OF = /\b(?:(?:fear|dread)(?:s|ing)?\b(?! (?:that|i|he|she|it)\b)|(?:afraid|scared|frightened|terrified) of\b|(?:worr(?:y|ies|ied)|nervous|anxious|concerned|reads?|heard|asks?|asked|told|warned|wonders?|thinks|thinking) (?:\w+ )?(?:about|of)\b).*$/;
 
 /** What of a part is about today: a list of { text, from }. */
-export function aboutToday({ text: all, wished, asksNow, isLast }) {
+export function aboutToday({ text: all, wished, asks, asksNow, isLast }) {
   const text = all.replace(HEARD_OF, "");
   const isClear = (one) => TODAY.test(one) || ANY_MORE.test(one);
   if (!wished && (isClear(text) || IF_TODAY.test(text) || !(AFTER.test(text) || PAST.test(text)))) return [{ text, from: 0 }];
-  if (!wished && PAST.test(text)) return [];
+  if (!wished && !asks && PAST.test(text)) return [];
   // "As she can no longer kneel she wants a new knee", but not "she wants no pain any more".
   const before = text.slice(0, Math.max(0, text.search(WISH_BEGINS)));
   if (isClear(before) || SAYS_ANEW.test(before)) return [{ text: before, from: 0 }];

@@ -67,11 +67,11 @@ const NOBODY = { id: "nobody" };
 const DO = /^ (?:(?:else|here|there|also|still|really|actually|(?:of |at )?(?:my|her|his|that|this) age) )*(?:can|cant|cannot|could|couldnt|do|dont|did|didnt|does|doesnt|struggle\w*|manage\w*|find|finds|found|get|gets|got|feel|feels|felt|are|were|will|wont)\b/;
 
 /** "Person can hardly kneel", "A disabled woman finds it very hard." So a model writes about the one who asked it. */
-const THE_PERSON = /^(?:(?:a|an|the|this) )?(?:\w+ ){0,2}(?:person|woman|man|lady|gentleman)$/;
+const THE_PERSON = /^(?:(?:a|an|the|this) (?:\w+ ){0,6}?|(?:\w+ ){0,2})(?:person|woman|man|lady|gentleman)$/;
 
 /** "How many can kneel, if they could hardly do it before?", or "if they can't do it now". But "What if I can't kneel afterwards?" is about later. */
 const HARD = "(?:cant|cannot|can (?:only|hardly|barely|not|no longer)|ha(?:ve|s) (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|finds?|is|are)";
-export const IF_TODAY = new RegExp(`\\b(?:if|when|given that) (?:they|he|she|i|we|you|people|it) (?:(?:could (?:only|hardly|barely|not)|couldnt|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|was)\\b.*\\bbefore\\b|${HARD}\\b.*\\b(?:now|today|at the moment|currently|any more|anymore)\\b|(?:now|currently|already) ${HARD}\\b)`);
+export const IF_TODAY = new RegExp(`\\b(?:if|when|given that) (?:they|he|she|i|we|you|people|it|(?:an?|the|this|my|her|his) (?:\\w+ ){0,5}?(?:person|woman|man|lady|gentleman|user|patient|${PEOPLE.woman}|${PEOPLE.man})) (?:(?:could (?:only|hardly|barely|not)|couldnt|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|was)\\b.*\\bbefore\\b|${HARD}\\b.*\\b(?:now|today|at the moment|currently|any more|anymore)\\b|(?:now|currently|already) ${HARD}\\b)`);
 
 /** Everybody in a request, and which of them it asks about. */
 export class Cast {

@@ -70,16 +70,17 @@ export function factsIn(text, question, words) {
   const names = (one) => namesIt(one, question, words);
   let last = null; // what was said last: "it" for the activity, "who" when only who they are came after it
   let isAsked = false; // whether the last question is about the activity, and about nothing else
-  for (const part of parts) {
-    part.fits = names(part.text);
+  parts.forEach((part) => { part.fits = names(part.text); });
+  parts.forEach((part, i) => {
     const isIt = part.fits || (pointsBack(part.text, kind) && !isElsewhere(part.text, question) && !(part.label && isOtherLabel(part.label) && !names(part.label)));
-    part.goesOn = isIt && (last === "it" || (last === "who" && NOW_WORD.test(part.text)) || (isAsked && NOW_LABEL.test(part.label)));
+    const isBefore = part.asks && !part.isLast && parts[i + 1].fits; // "Of those who can't do it now, how many can kneel after that?"
+    part.goesOn = isIt && (isBefore || last === "it" || (last === "who" && NOW_WORD.test(part.text)) || (isAsked && NOW_LABEL.test(part.label)));
     part.isAfterWho = isIt && last === "who" && HOW_HARD.has(kind);
     if (part.asks) isAsked = part.fits || (isAsked && isIt);
     if (part.fits) last = "it";
     else if (WHO_THEY_ARE.test(part.text) && !/^(?:yes|no)$/.test(part.text)) last &&= "who";
     else if (!isIt) last = null;
-  }
+  });
   const able = (part) => { const says = abilityIn(part, question, words); return says && says.level !== "?" ? says.at : null; };
   const cast = new Cast(text, parts, able);
   const theirs = parts.filter(({ unknown }) => !unknown);
