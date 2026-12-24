@@ -380,6 +380,7 @@ svg, canvas, img { display: block; }
 .urgent :is(h2, p) a { display: inline-block; padding: 0 .1em .07em; background: var(--floor-accent) padding-box; color: var(--floor); text-decoration: none; }
 .urgent p a { margin: -.9375rem; border: .9375rem solid transparent; outline-offset: -.6875rem; } /* room for a finger that nobody sees */
 .urgent .panel-body { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40.01rem) { :root:lang(zh) .urgent h2 a { margin-inline: .08em; } } /* Chinese has no space in front of a number */
 @media (min-width: 62.01rem) { .urgent:not(.alone) .t-head { max-width: none; font-size: var(--t-say); } }
 @media (max-width: 40rem) {
   .urgent:not(.alone) h2 { font-size: min(4.25rem, 24vw); }

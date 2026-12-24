@@ -18,7 +18,7 @@ const GOALS = [
   { quote: "bailar en la boda de mi nieta", closest: ["knee-walk", "knee-stand"] },
 ];
 
-/** A language as the tests need it: `browser` is what its readers ask for, `says` what stands on the page. */
+/** A language as the tests need it: `browser` is what its readers ask for, the rest is what stands on the page or what somebody writes. */
 const SPANISH = {
   code: "es", browser: "es-ES",
   offer: "En español",
@@ -27,9 +27,22 @@ const SPANISH = {
   headline: "Antes de decir que sí, conozca a cien personas como usted.",
   figure: /^\d+ de cada 100 personas como usted /,
   cards: /Lo que sigue está en inglés\./,
-  words: "Quiero volver a arrodillarme en mi jardín y dormir toda la noche. Es la rodilla.",
+  words: "Quiero volver a arrodillarme en mi jardín y dormir toda la noche. Es la rodilla.", alone: "Vivo sola",
   sheet: ["Para mi cita", "Lo que me importa", "de cada 100 personas como yo", "Lo que quiero preguntar"],
   forMother: { words: "Mi madre ya no puede ponerse los calcetines. Es la cadera.", figure: /^\d+ de cada 100 personas como su madre /, sheet: "Para la cita de mi madre" },
+};
+
+const CHINESE = {
+  code: "zh", browser: "zh-CN",
+  offer: "中文",
+  madeBy: /^中文由人工智能（AI）翻译，还没有人检查过。/,
+  urgent: /请拨打999.*请拨打111/,
+  headline: "点头之前，先见见 一百个像您这样的人。", // the line ends between the two
+  figure: /^每100个像您这样的人中，有 ?\d+ ?人能/,
+  cards: /下面的内容是英文。/,
+  words: "我想再跪在花园里种花，晚上睡个整觉。是膝盖。", alone: "我一个人住",
+  sheet: ["我看医生用的问题单", "我在意的事", "每100个像我这样的人中，有", "我想问的问题"],
+  forMother: { words: "我妈妈已经穿不上袜子了。是胯部。", figure: /^每100个像您妈妈这样的人中，有 ?\d+ ?人能/, sheet: "我妈妈看医生用的问题单" },
 };
 
 /** Words that hardly a sentence of ours does without in English, and that no other language of the page has. */
@@ -81,7 +94,7 @@ export function languages(world) {
     }
   });
 
-  for (const language of [SPANISH]) {
+  for (const language of [SPANISH, CHINESE]) {
     const { code, browser: locale } = language;
 
     test(`${code}: with one tap on the first screen everything on it is in the visitor's language, and with one more it is English again`, async (t) => {
@@ -188,7 +201,7 @@ export function languages(world) {
       await page.locator("#sheet .table .paper img.deep").first().waitFor();
       const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts();
       assert.ok(sheet.includes(forMother.sheet), sheet);
-      assert.match(copy.replaceAll("’", "'"), /For my mother's appointment/);
+      assert.match(copy.replaceAll("’", "'"), /For my (?:mother|mum)'s appointment/);
     });
 
     test(`${code}: where cards in English stand, the page says so, as long as it is in another language itself`, async (t) => {
@@ -204,7 +217,7 @@ export function languages(world) {
     });
 
     test(`${code}: an offer of the guide can be read before the English words of it go out`, async (t) => {
-      const page = await inside(t, language, { kept: visitWith(GOALS, { told: [["alone", "Vivo sola"]] }), place: { scene: "answer", question: "knee-kneel" } });
+      const page = await inside(t, language, { kept: visitWith(GOALS, { told: [["alone", language.alone]] }), place: { scene: "answer", question: "knee-kneel" } });
       await openSlips(page);
       assert.deepEqual(await strange(page), []);
       assert.deepEqual(await page.locator(".slips .sent q").allInnerTexts(), ["What should somebody who lives alone get ready before a new knee?", "What helps people kneel after a new knee?"]);
