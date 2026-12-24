@@ -64,7 +64,7 @@ export async function everySentence() {
   const saidIn = (path) => textsIn(read(path)).map(({ text }) => text).filter((text) => /^[A-Z][^{]* .*\.$|on this computer$/.test(text) || /^[A-Z].*\{1\}.*\.$/.test(text));
   add("shared/agents/errors.js", saidIn("shared/agents/errors.js"));
   add("shared/agents/setup.js", saidIn("shared/agents/setup.js").flatMap((text) => (text.includes("{1}") ? SIGN_IN.map((name) => text.replace("{1}", name)) : text)));
-  add("shared/agents/agents.js", saidIn("shared/agents/agents.js").filter((text) => /^(?:The site (?:did|took)|It took|The page was)/.test(text)));
+  add("shared/agents/agents.js", saidIn("shared/agents/agents.js").filter((text) => /^(?:The site (?:did|took|wanted)|It took|The page was)/.test(text)));
   add("sites/main/js/visit.js", saidIn("sites/main/js/visit.js").filter((text) => /^Without an AI/.test(text)));
   add("worker/src/notices.js", Object.values(NOTICES));
   add("shared/guard/guard.js", Object.values(WHY));

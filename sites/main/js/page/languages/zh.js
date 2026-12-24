@@ -352,8 +352,8 @@ const sentences = {
   "The true figure is probably a few points higher. Some people seem to have described the pain they had before the operation.": "真实的数字很可能还要多几人。有些人说的似乎是手术前的疼痛。",
 
   // The same at four ages.
-  "What was it at my age?": "在我这个年龄，情况怎么样？", // not read yet
-  "Under 60": "60岁以下", // not read yet
+  "What was it at my age?": "和我同龄的人怎么样？", // not read yet
+  "Under 60": "不到60岁", // not read yet
   "60 to 69": "60至69岁", // not read yet
   "70 to 79": "70至79岁", // not read yet
   "80 or over": "80岁及以上", // not read yet
@@ -1106,7 +1106,8 @@ const sentences = {
   "Shall I ask {1}?": "要我去问{1}吗？",
   "It is a website of its own, and ours too.": "它是一个独立的网站，也是我们自己的。", // not read yet
   "They are ours too.": "它们也是我们自己的。", // not read yet
-  "The buttons for this are at the end of the page.": "相关的按钮在页面最下面。",
+  "To say yes or no, use the link “{1}” at the top of the page.": "要说“是”或“否”，请用页面顶部的链接“{1}”。", // not read yet
+  "Hear the words and say yes or no.": "听一听原话，再说“是”或“否”。", // not read yet
   "What exactly?": "具体问什么？",
   "Ask": "去问",
   "Ask both": "两个都问",
@@ -1267,6 +1268,7 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "我们的免费AI这次没有给出回答。请再试一次，或用点选的方式继续。",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "我们的免费AI现在不能用。您可以用点选的方式继续，或填写自己的密钥。",
   "The site did not answer.": "那个网站没有回答。",
+  "The site wanted more of the AI than a question is worth.": "那个网站想用的AI超出了一个问题应有的分量。", // not read yet
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
   "The page was loaded again before an answer came.": "还没有收到回答，页面就重新加载了。", // not read yet
 

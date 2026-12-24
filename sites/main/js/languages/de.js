@@ -92,6 +92,7 @@ export default {
   missing: (regions) => `Das ist ohne ${regions} gezählt, denn die Zahlen von dort lassen sich gerade nicht lesen.`,
   notSent: (site) => `Es wurde nichts gesendet, deshalb weiß ich nicht, was diese Seite sagen würde. Fragen Sie mich gern noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   noAnswer: (site) => `Diese Seite hat nicht geantwortet, deshalb weiß ich nicht, was sie sagen würde. Versuchen Sie es gleich noch einmal, oder öffnen Sie sie selbst: ${site}.`,
+  tooMuch: (site) => `Diese Seite wollte mehr von der KI, als eine Frage wert ist, deshalb habe ich sie angehalten. Sie können sie selbst öffnen: ${site}.`, // not read yet
   noHospital: "Sie haben kein Krankenhaus ausgewählt, deshalb wurde niemand gefragt. Fragen Sie mich noch einmal, wenn Sie eins auswählen möchten.",
 
   desks: { evidence: "Die Auskunft zur Forschung", recovery: "Die Auskunft zur Genesung", hospital: (place) => `Die Auskunft für ${place}` },

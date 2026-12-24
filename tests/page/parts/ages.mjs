@@ -5,6 +5,7 @@ import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { openPage, textOf } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
+import { remember } from "./languages.mjs";
 import { answered } from "./walk.mjs";
 
 const at = (kept, question = "knee-kneel") => ({ kept, place: { scene: "answer", question } });
@@ -46,6 +47,24 @@ export function agesPart(world) {
     assert.equal(few.filter((line) => line.endsWith("Fewer than 100 people")).length, 2);
     assert.deepEqual(await lines(page), few);
   });
+
+  for (const [code, width] of [["en", 360], ["en", 1024], ["en", 1440], ["es", 360], ["es", 1440], ["zh", 360], ["zh", 1440]]) {
+    test(`${code}, ${width} pixels wide: the four look alike, and neither an age nor its figure breaks in two`, async (t) => {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height: 800, before: (page) => remember(page, code) });
+      await answered(page);
+      await comeNear(page);
+      await told(page);
+      // As many lines as its text has: the large number stands on the line of the small words beside it.
+      const broken = await page.locator("#ages :is(dt, dd)").evaluateAll((all) => all.filter((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const boxes = [...range.getClientRects()].filter(({ width }) => width > 0);
+        return Math.max(...boxes.map(({ top }) => top)) >= Math.min(...boxes.map(({ bottom }) => bottom));
+      }).map((node) => node.innerText));
+      assert.deepEqual(broken, []);
+      assert.equal(new Set(await page.locator("#ages .ages > div").evaluateAll((all) => all.map((node) => Math.round(node.getBoundingClientRect().height)))).size, 1);
+    });
+  }
 
   test("when the file doesn't come, the part says so, and one tap asks again", async (t) => {
     const page = await openPage(t, world.sites, { ...EXAMPLE, expected: /Failed to load resource/, before: (page) => page.route("**/ages.json", (route) => route.abort()) });

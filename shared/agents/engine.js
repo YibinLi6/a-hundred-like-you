@@ -4,10 +4,12 @@
 // - Every model call, ours or a partner's, passes through page.call.
 // - A partner network may think and read its own site. It may do nothing else from here.
 // - What a partner answers never reaches our agents as it is, only what the page made of it.
-// - Nobody waits long for somebody else's website, and a partner nobody waits for any more is stopped.
+// - Nobody waits long for somebody else's website. One that nobody waits for any more is stopped, and its hidden
+//   page goes away.
 
 import { Engine } from "../runtime/engine.js";
 import { setActionWindowPrompt } from "../runtime/action-transport.js";
+import { anySignal } from "./any-signal.js";
 
 // An error whose text the calling agent reads as the result of its tool call.
 function readableFailure(text, cause) {
@@ -22,6 +24,12 @@ function within(most, promise) {
   let timer;
   const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("The site took too long.")), most); });
   return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
+// The runtime takes a site's hidden page away only when its own time is over, and that can be three minutes. So
+// long it would run on behind ours, though nobody waits for it.
+function takeAway(origin) {
+  for (const frame of document.querySelectorAll("iframe")) if (frame.hidden && new URL(frame.src).origin === origin) frame.remove();
 }
 
 // Code to run here, services to call, other people's networks: a desk needs none of that.
@@ -43,6 +51,9 @@ function leaveOutTheHelpless(network, shared) {
 }
 
 export class SiteEngine extends Engine {
+  #waits = new Map(); // the origin of a partner > an AbortController. Once that aborts, nobody waits for it any more
+  #ending = new WeakSet(); // the actions of partners that end with it
+
   /**
    * page.call(llm, call, { isTop, stopped })   runs one model call. stopped is a signal: nobody waits for
    *                                            this partner any more
@@ -68,6 +79,8 @@ export class SiteEngine extends Engine {
 
   async _compile(base, manifest, entry, { isTop = false } = {}) {
     const compiled = await super._compile(base, manifest, entry, { isTop });
+    // Next comes the site's hidden page. After files that came too late nobody waits for it.
+    if (!isTop) this.#waits.get(new URL(base).origin)?.signal.throwIfAborted();
     if (isTop) this.#addSlots(compiled.network);
     else onlyReads(compiled.network);
     const { llm } = compiled;
@@ -115,26 +128,34 @@ export class SiteEngine extends Engine {
   async resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase = this.top.base) {
     const { origin } = new URL(ref, `${sourceBase}/`);
     const answer = (details) => this.page.partnerReply({ url: ref, origin, ...details });
-    const patience = this.page.patienceWith(ref);
+    const patience = this.page.patienceWith(ref), wait = new AbortController();
+    this.#waits.set(origin, wait);
+    const giveUp = (error) => {
+      wait.abort(error);
+      takeAway(origin);
+    };
     let session;
     try {
       session = await within(patience?.toLoad, super.resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase));
     } catch (error) {
       if (error?.code?.startsWith?.("COMPOSITION_")) throw error;
+      giveUp(error);
       throw readableFailure((await answer({ request: "", text: "", error })).text, error);
     }
     for (const [key, action] of this.actions.entries) {
-      if (action.base === session.base && action.effect !== "read") this.actions.entries.delete(key);
+      if (action.base !== session.base) continue;
+      if (action.effect === "read") this.#endWithIt(action, origin);
+      else this.actions.entries.delete(key);
     }
     leaveOutTheHelpless(session.network, new Set([...this.actions.entries.values()].filter(({ base }) => base === session.base).map(({ name }) => name)));
     return {
       invoke: async (request, options) => {
-        const stop = new AbortController(), reply = { base: session.base, network: session.network.name, request: request.user_message.text, text: "", error: null };
-        session.llm.stopped = stop.signal;
+        const reply = { base: session.base, network: session.network.name, request: request.user_message.text, text: "", error: null };
+        session.llm.stopped = wait.signal;
         try {
           reply.text = (await within(patience?.toAnswer, session.invoke(request, options))).result.text;
         } catch (error) {
-          stop.abort(error); // it may still be thinking
+          giveUp(error); // it may still be thinking
           reply.error = error;
         }
         const { text, failed } = await answer(reply);
@@ -142,5 +163,13 @@ export class SiteEngine extends Engine {
         return { result: text, slyData: {} };
       },
     };
+  }
+
+  // The runtime keeps the actions of a site for the next message, so each is changed only once.
+  #endWithIt(action, origin) {
+    if (this.#ending.has(action)) return;
+    this.#ending.add(action);
+    const run = action.execute;
+    action.execute = (args, more) => run(args, { ...more, signal: anySignal([more.signal, this.#waits.get(origin).signal]) });
   }
 }

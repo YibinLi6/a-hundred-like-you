@@ -60,6 +60,7 @@ export default {
   missing: (regions) => `This is without ${regions}: the figures from there can't be read right now.`,
   notSent: (site) => `Nothing was sent to ${site.replace(/^The /, "the ")}, so I don't know what it would say. You can ask me again, or open its page yourself.`,
   noAnswer: (site) => `${site} did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself.`,
+  tooMuch: (site) => `${site} wanted more of the AI than a question is worth, so I stopped it. You can open its page yourself.`,
   noHospital: "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.",
 
   // The desks, as captions call them, and what they or somebody else's website say. card is a title with

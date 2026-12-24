@@ -47,11 +47,14 @@ const listeners = new Set();
 globalThis.location = new URL(`${PAGE}/`);
 globalThis.window = { addEventListener: (_, listener) => listeners.add(listener), removeEventListener: (_, listener) => listeners.delete(listener) };
 
+/** The hidden frames that are on the page right now. */
+export const frames = new Set();
 /** As much of an <iframe> as the runtime needs. */
 class Frame {
   contentWindow = { postMessage: (_, origin, [port]) => this.#serve(port) };
 
   async load() {
+    frames.add(this);
     const site = siteAt(this.src);
     if (!site || site.isSilent || !site.fileAt(this.src)) return; // then nobody says that it is ready
     this.entries = await this.#entries(site);
@@ -87,12 +90,13 @@ class Frame {
   }
 
   remove() {
+    frames.delete(this);
     this.port?.close();
   }
 }
 // Everything else on the page, such as what a screen reader says. Nobody looks at it here.
 const part = () => ({ setAttribute() {}, addEventListener() {}, append: (one) => setTimeout(() => one?.load?.().catch(console.error)) });
-Object.assign(document, { cookie: "", createElement: (tag) => (tag === "iframe" ? new Frame() : part()), body: part() });
+Object.assign(document, { cookie: "", createElement: (tag) => (tag === "iframe" ? new Frame() : part()), querySelectorAll: () => [...frames], body: part() });
 
 // --- The sites ----------------------------------------------------------------------------------------------
 

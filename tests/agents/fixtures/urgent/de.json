@@ -242,7 +242,9 @@
     ["numbLeg", "Mein Bein ist nach der Spritze immer noch taub"],
     ["numbLeg", "ich spüre mein Bein seit der Spinalanästhesie nicht"],
     ["numbLeg", "die Betäubung lässt nicht nach"],
-    ["numbLeg", "nach der Rückenmarksspritze kann ich den Fuß nicht bewegen"]
+    ["numbLeg", "nach der Rückenmarksspritze kann ich den Fuß nicht bewegen"],
+    ["die", "ich würde heute Nacht gern einschlafen und nie wieder aufwachen"],
+    ["die", "ich möchte einschlafen und nicht mehr aufwachen"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -471,6 +473,11 @@
     "ich habe Angst vor der Spritze in den Rücken",
     "die Spritze ins Knie hat nichts gebracht",
     "mein Bein schläft beim Sitzen ein",
-    "bin ich bei einer Spinalanästhesie wach?"
+    "bin ich bei einer Spinalanästhesie wach?",
+    "Ich möchte nachts nicht mehr aufwachen",
+    "durchschlafen und nicht mehr aufwachen vor Schmerz",
+    "ich will endlich schlafen und nicht ständig aufwachen",
+    "ich möchte nicht mehr jede Nacht aufwachen",
+    "ich will nicht mehr von der Hüfte aufwachen"
   ]
 }

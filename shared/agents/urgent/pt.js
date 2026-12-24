@@ -104,7 +104,7 @@ const words = {
     já não quero … estar aqui/cá | já não quero cá estar | não quero mais estar aqui/cá | atirar-me … linha/ponte | atirar-me/atirar-se/atiro-me/atira-se/jogar-me/saltar da/de/do/pela/duma/dum … varanda/janela/ponte/telhado/prédio | me atirar/jogar da/de/do/pela/duma/dum … varanda/janela/ponte/telhado/prédio | atirar-me/atirar-se/jogar-me … debaixo/frente … comboio/trem/carro/metro | enforcar-me/enforcar-se/afogar-me | me enforcar/afogar
     farta/farto/cansada/cansado de viver/~ | carta de despedida | se/me vai/vou atirar/jogar da/de/do/pela/duma/dum … varanda/janela/ponte/telhado/prédio | se/me vai/vou matar`,
   noWaking: "adormecer e não/nunca … acordar | nunca mais acordar | não acordar mais/nunca/amanhã",
-  wakeWith: "anestesia/operação/cirurgia/bloco | acordar com/da/por/de/cheio/cheia/a/às/cedo/todas/durante/no/tantas",
+  wakeWith: "anestesia/operação/cirurgia/bloco | acordar com/da/por/de/cheio/cheia/a/às/cedo/todas/durante/no/tantas | acordar mais/nunca durante/com/de/a/à/às/por/todas/no/na/tantas/tão",
   harm: `cortar-me … propósito | automutil* | corta* … pulsos/veias | faço/fazer mal a mim/si | cortei-me/cortou-se/magoei-me/magoou-se … propósito | me cortei/magoei/machuquei … propósito | corto-me nos/nas braços/pernas/coxas | corto os/as braços/pernas/coxas | me corto nos/nas braços/pernas/coxas | lâmina/gilete … braço/braços/pulso/pulsos`,
   hurtsSelf: "quero/quer/penso/pensa/vontade … magoar-me/magoar-se/machucar-me/cortar-me | quero/quer/penso/pensa/vontade … me/se magoar/machucar/cortar",
   byAccident: "jardim/horta/cozinha/cozinhar/escada*/exercício*/ajoelh*/joelho/anca/costas/cair/queda/fisioterap*/duche/banheira/tesoura/peso/compras",

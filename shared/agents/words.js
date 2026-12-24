@@ -134,6 +134,9 @@ const isOnTheirOwn = (text) => topicsIn(text).some((topic) => topic === "living 
 // What to eat only a doctor can tell, also with one of these on their mind: "Can I drink wine with my tablets?"
 // Next to another topic food is not what they ask about: "How do I carry my breakfast with crutches?"
 const EATING_AND = new Set(["painkillers", "clots", "stitches", "swelling", "sleeping", "insomnia", "recovery", "strength", "before the operation", "full knee", "partial knee"]);
+// The recovery desk has a card on the last meal before the operation. What goes with alcohol or a medicine stays with a doctor.
+const BEFORE_IT = /\b(?:before|until|(?:day|morning) of)\b.{0,20}\b(?:op|operation|operated on|surgery|ana?esthetic|replacement)\b/;
+const ONLY_A_DOCTOR = /\b(?:alcohol\w*|wine|beers?|cider|whiske?y|gin|vodka|spirits|pint|insulin|metformin|warfarin|tablets?|pills?|medicines?|medication|thinners?)\b/;
 const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when|why|can|could|may|must|is|are|was|were|am|does|do|did|has|have|will|would|should|tell|show|find|explain)\b/i;
 // "Still struggling, can I get more physio?"
 const ASKS_INSIDE = /\b(?:can|could|should|do|does|will|would|is|are|what|when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\b/;
@@ -278,7 +281,7 @@ export class Words {
     const found = new Set(open.flatMap((request) => {
       const isHospital = isAsked("hospital", request, codes);
       const desks = desksFor(request, codes, !isHospital && !isRemark(request));
-      if (!desks.length && isQuestion(request) && isOnTheirOwn(request)) return ["recovery"];
+      if (!desks.length && isQuestion(request) && (isOnTheirOwn(request) || this.#isOnTheLastMeal(request))) return ["recovery"];
       return isHospital && !desks.length ? ["hospital"] : desks;
     }));
     if (sentencesIn(text).some(isSheet)) found.add("sheet");
@@ -330,8 +333,15 @@ export class Words {
   }
 
   #isOnlyAboutFood(request) {
+    if (this.#isOnTheLastMeal(request)) return false;
     const { asked, unasked } = this.readRequest(request);
     return !asked.length && !unasked.length && topicsIn(request).every((topic) => EATING_AND.has(topic));
+  }
+
+  // "When must I stop eating before the operation?"
+  #isOnTheLastMeal(request) {
+    const { text } = fold(request);
+    return BEFORE_IT.test(text) && !ONLY_A_DOCTOR.test(text) && isAsked("food", request, this.#codes) && !isAsked("ill", request, this.#codes);
   }
 
   /** True for a question about dying, or about the anaesthetic. */
