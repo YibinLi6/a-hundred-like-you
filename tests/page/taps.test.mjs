@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { NEEDS_DATA } from "../needs.mjs";
-import { offer } from "./helpers/offers.mjs";
+import { askHere, offer } from "./helpers/offers.mjs";
 import { openSites } from "./helpers/sites.mjs";
 import { browser, caption, openPage, scene, textOf } from "./helpers/window.mjs";
 
@@ -67,15 +67,17 @@ async function visit(t, sites, { answer, disability, sex }, words) {
   await press("Back to kneeling");
   await scene(page, "answer");
 
+  // Further down on the answer both ask our own two desks.
+  await askHere(page, "#help");
+
   // The words for the guide, and its answer.
   await page.locator("#ai[data-on]").waitFor();
   await page.locator("#guide-box").fill(words);
   await page.keyboard.press("Enter");
   await caption(page);
 
-  // Nothing may differ but the mark. Which desk sends its cards first is chance, so their order is as well.
-  const plain = (text) => String(text ?? "").replaceAll(words, WORDS)
-    .replace(/(?<=Cards: )[^\\"]+(?=\.)/g, (cards) => cards.split("; ").sort().join("; "));
+  // Nothing may differ but the mark.
+  const plain = (text) => String(text ?? "").replaceAll(words, WORDS);
   const sent = requests.map((request) => `${request.method()} ${request.url()} ${plain(request.postData())}`)
     .filter((line) => !line.includes("blob:")); // these addresses lead nowhere outside of the page
   const read = sites.model.askedAbout(words).map(({ messages }) => plain(JSON.stringify(messages)));

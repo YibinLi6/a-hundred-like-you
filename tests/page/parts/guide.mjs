@@ -172,7 +172,7 @@ export function guide(world) {
     await tell(page, words);
     await question.getByRole("button", { name: "Send, and don't ask again today" }).click();
     await scene(page, "found");
-    assert.equal(await titleOf(page), "One of our own websites has answered.");
+    assert.equal(await titleOf(page), "Another website has answered.");
     assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
     assert.match(await caption(page), /kneel/i);
     assert.ok(sent() > 0);

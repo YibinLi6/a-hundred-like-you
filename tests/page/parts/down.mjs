@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { askHere, letter } from "../helpers/offers.mjs";
 import { openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
@@ -20,7 +21,7 @@ function cutOff(origins) {
 }
 
 export function down(world) {
-  const opening = (t, { before }, more = {}) => openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }), place: KNEELING, expected: FAILED, before, ...more });
+  const opening = (t, { before }, { off = false, ...more } = {}) => openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" }, off }), place: KNEELING, expected: FAILED, before, ...more });
 
   test("when no desk can be reached the page says so, and asks again when told to", async (t) => {
     const line = cutOff(Object.values(world.sites.origins.desks));
@@ -48,6 +49,7 @@ export function down(world) {
     await page.getByRole("button", { name: "Ask them again" }).click();
     await answered(page);
     assert.match(await titleOf(page), new RegExp(`^${facts.example.value} of 100 people like you could kneel`));
+    await askHere(page, "#help");
     await page.locator("#help .rule").first().waitFor();
   });
 
@@ -91,18 +93,34 @@ export function down(world) {
     assert.match(await textOf(page, "#answer .info"), /London/, "and it still says who is not in it");
   });
 
-  for (const [desk, part, name] of [["evidence", "#help", "evidence"], ["recovery", "#weeks", "recovery"]]) {
-    test(`when the ${name} desk can't be reached the page never says that it has nothing`, async (t) => {
-      const line = cutOff([world.sites.origins[desk]]);
-      const page = await opening(t, line);
-      await answered(page);
-      await page.locator(part).getByText(`The ${name} desk can't be reached right now.`).waitFor();
-      assert.doesNotMatch(await textOf(page, part), /has nothing|no good research|One moment/);
+  // The frame of a bridge has ten seconds to answer.
+  for (const [desk, part, place] of [["evidence", "#help", KNEELING], ["recovery", "#sheet .other-sites", { scene: "sheet" }]]) {
+    test(`when the ${desk} desk can't be reached its letter stays, and never says that it has nothing`, async (t) => {
+      const line = cutOff([world.sites.origins[desk]]), page = await opening(t, line, { off: true, place });
+      const here = letter(page, part), words = here.locator("q").last();
+      await here.waitFor();
+      const before = await words.innerText();
+      await here.getByRole("button").click();
+      await here.getByText(`The ${desk} desk can't be reached right now.`).waitFor({ timeout: 25_000 });
+      assert.doesNotMatch(await textOf(page, part), /has nothing|no good research|One moment|Asking/);
+      assert.equal(await words.innerText(), before, "the same words can go out once more");
       line.restore();
-      await page.locator(part).getByRole("button", { name: "Try again" }).click();
-      await page.locator(`${part} .rule`).first().waitFor();
+      await here.getByRole("button", { name: "Try again" }).click();
+      await here.waitFor({ state: "detached" });
+      if (desk === "evidence") await page.locator(`${part} .rule`).first().waitFor();
     });
   }
+
+  test("without the addresses of our websites nobody can be asked, and the page says so and can try again", async (t) => {
+    let isDown = true, asked = 0; // the numbers need the same file, and they come first
+    const page = await opening(t, { before: (page) => page.context().route(`${world.sites.origins.main}/epoch.json`, (route) => (isDown && (asked += 1) > 1 ? route.abort() : route.continue())) }, { off: true });
+    await answered(page);
+    await page.locator("#help").getByText("Our other websites can't be reached right now.").waitFor();
+    assert.equal(await letter(page, "#help").count(), 0);
+    isDown = false;
+    await page.locator("#help").getByRole("button", { name: "Try again" }).click();
+    await letter(page, "#help").waitFor();
+  });
 
   test("the sheet is whole without the partner desks", async (t) => {
     const { evidence, recovery } = world.sites.origins;
