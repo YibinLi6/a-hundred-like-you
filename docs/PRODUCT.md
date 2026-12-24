@@ -150,8 +150,8 @@ Our people follow Isotype: Otto and Marie Neurath and Gerd Arntz drew statistics
 anybody could read them. Ours are older people in ordinary clothes, each a little different, and the
 crowd is the same from the first screen to the last. Every goal has a colour that fills the window.
 
-- Large type: Jost. Text: Atkinson Hyperlegible, made for people who see badly. Both are free fonts and
-  own address.
+- Large type: Jost. Text: Atkinson Hyperlegible, made for people who see badly. Both are free, and
+  they come from our own address.
 - Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more.
 - Everything works by keyboard and with a screen reader, and stands still for those who ask their
   computer for less movement.
