@@ -38,6 +38,16 @@
 //           It may stand when the visitor wrote that theirs said something
 //   denied  what only sounds like these two: "no hospital runs it", "ask what your surgeon says"
 //   meant   what makes a claim of the last one after all: "this is what surgeons say"
+//   us      what isn't true of this page, its desks and the people who made them, in ../about-us.js: "@outsider … @did …
+//           @here". These help it: outsider who has nothing to do with it, whose what may stand before one of them,
+//           here the page and what stands on it, did what nobody but us has done with it, typed what a visitor
+//           gave it, me who says that, mid small words, shown and kind and kept and mine and which parts of such phrases
+//   own     that the people or figures shown are those of the visitor's own hospital (theirs), with from in between
+//   fine    what is taken out before, because it only sounds like one of these: "a small team", "kept on this page"
+//   and     where a new claim begins. In "nobody runs it, but doctors checked it" the no is only for the first
+//   unless  with one of these a clause claims nothing: "if", "ask". If it is about an outsider or about showing the page
+//           to somebody (hands), the whole sentence is free: "If you print it, your surgeon can see your answers"
+//   never   a no
 //   small   words that may stand in between
 //   quiet   what only sounds like one of these
 //   loud    what is one of these although it sounds quiet: "only a few"

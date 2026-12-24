@@ -23,7 +23,8 @@
 //   place   hospitals, surgeons and those who work with them. It counts together with good
 //   good    how good somebody is at their work
 //   than    better or worse than others, whoever it is about
-//   outdo   which people or which operations do better. A card may say that, too
+//   outdo   which people or which operations do better: "for women it is harder". A card may say that, too. The
+//           people one can be told apart by are in group: women, older people, smokers
 //   sort    a kind of joint or of operation, such as ceramic or keyhole. It counts together with more
 //   more    any comparison: longer, faster, less pain
 

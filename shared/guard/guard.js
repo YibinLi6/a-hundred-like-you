@@ -7,6 +7,7 @@ import { sentencesOf } from "../agents/caption.js";
 import { callsIn } from "../agents/help.js";
 import { plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
+import { findAboutUs } from "./about-us.js";
 import { findShares } from "./in-words.js";
 import { findJudgements, isACall } from "./judgements.js";
 import { HOW_OLD, SAYS_WHOSE, THEIR_DATES } from "./languages.js";
@@ -43,6 +44,7 @@ export const WHY = {
   likely: "a chance without a source",
   praise: "praise or blame without a source",
   compare: "a comparison without a source",
+  us: "something about this page that isn't true",
 };
 
 const LINK = /(?:https?:\/\/|www\.)[^\s<>()[\]]+|(?<![\p{L}\p{N}@])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
@@ -71,7 +73,7 @@ const valueFor = (numbers, ref) => (numbers instanceof Map ? numbers.get(ref) : 
 
 const digitsOf = (text) => text.replace(/\D/g, "");
 /** What reads a text for the guard, one after the other. Each finds something else. */
-export const READERS = [findStatistics, findShares, findStories, findJudgements];
+export const READERS = [findStatistics, findShares, findStories, findJudgements, findAboutUs];
 const madeUp = (text) => READERS.flatMap((find) => find(text));
 
 // What the visitor may read back because they wrote it first.
@@ -164,7 +166,7 @@ function toldWhole(text, told) {
 }
 
 // What takes the rest of its sentence along when it is struck.
-const TAKES_ALONG = new Set(["calm", "odds", "likely", "praise", "compare", "story", "source", "word", "risk", "care", "personal"]);
+const TAKES_ALONG = new Set(["calm", "odds", "likely", "praise", "compare", "story", "source", "word", "risk", "care", "personal", "us"]);
 
 // A call for help is never crossed out with it: "That is normal, but call 111 to be sure." Only
 // what keeps somebody from calling is: "No need to call 111."
@@ -224,7 +226,7 @@ function strikes(whole, names, own, sourcesAt, beside) {
   const isCounted = ({ start, end, isTopic }) => isTopic && ((beside.before && !ENDS.test(text.slice(0, start))) || (beside.after && !ENDS.test(text.slice(end))));
   // What their own surgeon said may be said again. In another language only the sentence shows whose it is.
   const isTheirs = (item) => (item.isHeard && own.said(item.key)) || ((own.said(item.key) || (item.isHeard && own.heard)) && isGivenAsTheirs(text, item));
-  const mayStand = (item) => sourcesAt(item.start).says(item) || isCounted(item) || (NEEDS_A_CARD.has(item.kind) && isAsked(item)) || isTheirs(item);
+  const mayStand = (item) => (item.isOfHospital && own.hasHospital) || sourcesAt(item.start).says(item) || isCounted(item) || (NEEDS_A_CARD.has(item.kind) && isAsked(item)) || isTheirs(item);
   const claims = found.filter((item) => !mayStand(item)), struck = [...claims];
   // "95" in "You wrote 95%" is no other number. But "The NHS says you can drive after 9 days" has a time in it.
   const rest = without(found.filter(({ kind }) => !NEEDS_A_CARD.has(kind)), text);
@@ -261,7 +263,8 @@ function strikes(whole, names, own, sourcesAt, beside) {
  *          {type:"unknown",ref}, {type:"struck",text,why}].
  */
 export function guard(text, { numbers = {}, cards = [], visitorText = "", names = [], told = "" } = {}) {
-  const own = visitorsOwn(visitorText);
+  const refs = numbers instanceof Map ? [...numbers.keys()] : Object.keys(numbers ?? {});
+  const own = { ...visitorsOwn(visitorText), hasHospital: refs.some((ref) => /^[A-Z\d]{3}:/.test(ref)) }; // "RRF:knee-kneel"
   const parts = [];
   const addText = (piece) => {
     if (!piece) return;
