@@ -5,7 +5,7 @@ visitor. compared.mjs lets the page's own code say all of these rows. Here the s
 files. This program has no code in common with the page or with records.py: it reads the files anew. Two things are the
 project's own: which region a hospital is in, and whose answers to a question are left out.
 
-    python research/recount/compared.py                      all forty questions, in less than a minute
+    python research/recount/compared.py                      all forty questions, in about a minute
     python research/recount/compared.py --without london     the same with a region left out, as when it does not answer
     python research/recount/compared.py --only knee-kneel    only these questions
 
