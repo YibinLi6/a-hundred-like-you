@@ -7,6 +7,10 @@ export const questions = new Map(catalogue.questions.map((question) => [question
 /** The numbers of the example and of everyone, as they were counted without this page. */
 export const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 
+const { real: { good: [listed] } } = await readJson(inRoot("tests", "visit", "fixtures", "their-replies.json"));
+/** What another team's website once answered, as the log of who was asked keeps it. "reply:1" brings it on stage. */
+export const THEIRS = { id: 1, kind: "partner", site: "Sow Clock", url: "https://wbavon.github.io/sow-clock/", what: listed.asked, reply: { text: listed.reply } };
+
 /** What the visitor tapped for these questions. `start` is where they are now: 0 for the worst answer, -1 for the best. */
 function tapsFor(ids, { start = 0, ...own } = {}) {
   const taps = {};
@@ -28,13 +32,14 @@ function tapsFor(ids, { start = 0, ...own } = {}) {
  * :param state: "kept", or "heard" while the visitor has not decided yet
  * :param told: what the guide noticed of their life, with their words for it: [["alone", "I live alone"]]. Then it
  *   offers to ask about that and about a goal. Without it they have already said "No", and no offer comes up
+ * :param log: who was asked so far, and what they answered
  */
-export function visitWith(goals, { state = "kept", start = 0, taps = {}, off = false, told = null, ...more } = {}) {
+export function visitWith(goals, { state = "kept", start = 0, taps = {}, off = false, told = null, log = [], ...more } = {}) {
   const all = goals.map((goal, i) => ({ id: `g${i + 1}`, quote: null, question: null, closest: [], state, by: "tap", ...(typeof goal === "string" ? { question: goal } : goal) }));
   const ids = all.map(({ question }) => question).filter(Boolean);
   const joint = ids.length ? questions.get(ids[0]).joint : null;
   return {
     visit: { words: all.map(({ quote }) => quote).filter(Boolean), joint, goals: all, taps: tapsFor(ids, { start, ...taps }), cards: [], question: ids[0] ?? null, ...more },
-    agents: { off, offers: told ? { told } : { settled: ["goal:"] } },
+    agents: { off, log, offers: told ? { told } : { settled: ["goal:"] } },
   };
 }
