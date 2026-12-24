@@ -20,7 +20,7 @@ started out badly.
 
 ## Why it needs many desks
 
-The NHS asks every patient the same questions before the operation and about six months after. The
+The NHS asks its patients the same questions before the operation and about six months after. The
 answers belong to 256 NHS trusts and independent hospitals. A typical patient finds 28 people like them
 at their own hospital, and about 4,600 in all of England. So each hospital gets a **desk**: a small
 website with an agent of its own that speaks for the patients who answered there.
@@ -95,7 +95,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
   before the operation." Every underlined word can be tapped and changed.
 - **How sure.** "Give or take: 10 to 15. One in four who had the operation is counted."
 - **Everyone.** One tap, and 30 kneel. Then back.
-- **The pain.** It is what brings most people to the surgeon, so it stands under every answer: 88 of 100
+- **The pain.** Nearly everybody had it before the operation, so it stands under every answer: 88 of 100
   had less than before.
 - **If you can do it now,** the page says that first, and then how many could not afterwards, or not as
   well.
@@ -208,9 +208,9 @@ don't know something, we say so.
   those operated on. Nobody knows how the others did. People who needed help with the form did worse than
   others who started out alike. If the missing people had done that much worse, it would be 25 of 100 for
   everyone who was asked about kneeling, and not 30. The page says this number for each goal
-  ([`who_answers.json`](../research/results/who_answers.json)). Younger people, people from poorer areas and
-  people who are not white answered less often.
-- The answers are from about six months after surgery. Many people go on improving after that.
+  ([`who_answers.json`](../research/results/who_answers.json)). In a study of 2009/10, younger people, people
+  from poorer areas and people who are not white answered less often.
+- The answers are from about six months after surgery. The records say nothing about later.
 - Nobody here was left without surgery, so this can't say what waiting would do.
 - It was the first time that this joint was replaced. The records don't say whether a knee was full or
   partial.
