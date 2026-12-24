@@ -110,6 +110,13 @@ One sheet of paper for the visitor and the surgeon: the goals in the visitor's w
 questions with room to write down the answers, and where each figure comes from. Visitors who write in
 another language get each question in that language and in English.
 
+### In another language
+
+Somebody who writes in Spanish gets the whole page in Spanish from then on, and the sheet a second time in
+English, for the surgeon. "English" is one tap away on every screen. The guide itself answers in ten languages.
+One AI translated the page and another one read it, but no person yet, and the page says so.
+[`LANGUAGES.md`](LANGUAGES.md) says how to correct a sentence and which language comes next.
+
 ### When it can't wait
 
 If somebody writes of chest pain, a leaking wound or not wanting to live, no AI is asked first. The number
@@ -132,6 +139,11 @@ the words that would go, one for the recovery desk and one for the evidence desk
 *Who was asked* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
 and wrote.
 
+**It asks other teams, too.** Beside the advice on kneeling stands a question: *My operation is in March. What
+could I sow once I may kneel again?* The page works out the months, and Sow Clock, a website of another team,
+says what can still be sown then. The visitor reads the question before it goes. The answer stands under that
+website's name, and code takes out whatever it says about health, figures about people, or orders.
+
 **Other websites can ask ours.** Any agent can put the same question to `people_like` for its own visitor,
 without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how, and
 [other teams' sites](checks/other-teams.md) already did.
@@ -140,9 +152,10 @@ without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.m
 
 We pay for a daily amount of AI, so most visitors need no key. When it is used up, the page says so.
 Then the page works by tapping, and typed English is matched by the words the page knows. The figures
-are the same, because no AI ever counts. Only the agents are silent: the guide doesn't offer to ask other
-websites. Visitors can also use a key of their own, which goes straight to the company it belongs to, or a
-model on their own computer.
+are the same, because no AI ever counts. Only the guide keeps to itself: it doesn't offer to ask other
+websites. The desks still answer on their own pages, and a hospital's desk still asks the others. Visitors
+can also use a key of their own, which goes straight to the company it belongs to, or a model on their own
+computer.
 
 ## Look
 
