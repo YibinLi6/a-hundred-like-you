@@ -14,7 +14,6 @@ import { drawPaper } from "./paper.js";
 import { cardsOf, forSurgeon, fromWhere, linesOf, RISKS, saySheet, withAdvice } from "./sheet-words.js";
 import { stillStands } from "./still-stands.js";
 import { waysToTake } from "./take.js";
-import { fromMe } from "./wording.js";
 
 /** The size of the type on paper, in points. As large as the page has room for. Below NOTES the notes are not to get. */
 const LARGE = [12, 11, 10.2, 9.6], SMALL = 9, SMALLEST = [8.4, 8, 7.7, 7.4], NOTES = [9, 8];
@@ -255,10 +254,6 @@ export function sheet(page) {
   });
   voice.agents.on("offers", () => { if (visit.sheet && !section.hidden) redraw(); }); // a word of theirs that a desk knows about. On the way to this scene there is no sheet yet
   return {
-    section,
-    get title() {
-      return fromMe(t`For my appointment`, page.whose);
-    },
     show() {
       stage.arrive();
       stage.stand(stand);
