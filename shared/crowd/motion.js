@@ -38,6 +38,9 @@ for (const key of ["lean", "curl", "tilt", "roll", "twist"]) LAG[K[key]] = 0.06;
 for (const key of ["thigh", "wide", "shin", "foot"]) { LAG[K[key + "R"]] = 0.08; LAG[K[key + "L"]] = 0.14; }
 for (const key of ["arm", "out", "fore", "in"]) { LAG[K[key + "R"]] = 0.2; LAG[K[key + "L"]] = 0.16; }
 
+/** So long people take to glide to another place when only their room has changed, in milliseconds. */
+export const GLIDE = 300;
+
 /** Even speed with a gentle start and stop. */
 const cruise = (t) => { const e = 0.14, v = 1 / (1 - e); return t < e ? (v * t * t) / (2 * e) : t > 1 - e ? 1 - (v * (1 - t) ** 2) / (2 * e) : v * (t - e / 2); };
 
@@ -81,6 +84,7 @@ export class Actor {
     this.from = null; this.part = 0; this.early = null; // where they set off, how much of the way is done, and since when they change colour if that is not when they set off
     this.hold = null; this.holds = ""; this.grip = 1; // the things around the person, from which stance, how much is there
     this.moving = this.stays = this.fresh = false; this.gesture = this.print = null; // `print` is a ready picture for while they stand still
+    this.slip = null; // while they glide: how far from their place they are seen, { x, y, k }, since when, and how much of that is `left`
   }
 
   /**
@@ -95,7 +99,7 @@ export class Actor {
     this.next = null; this.early = early;
     const far = hypot(goal.x - this.x, (goal.y - this.y) * 1.6) / goal.k;
     this.stays = far < 1 && this.goal?.name === goal.name; // only the colours change
-    this.from = { x: this.x, y: this.y, k: this.k, tone: this.tone, pale: this.pale, grip: this.grip, pose: Float64Array.from(this.pose), via: this.goal?.via, under: this.under };
+    this.from = { x: this.x, y: this.y, z: this.z, k: this.k, tone: this.tone, pale: this.pale, grip: this.grip, pose: Float64Array.from(this.pose), via: this.goal?.via, under: this.under };
     this.goal = goal; this.start = start; this.part = 0; this.gesture = null;
     this.walks = far > 30;
     this.steps = far / STRIDE;
@@ -114,24 +118,54 @@ export class Actor {
   }
 
   /** The stage has moved under them: they and their way are so many pixels further down on it, until they get a new goal. */
-  shift(by) {
+  shift(by) { this.#carry(0, by); }
+  #carry(right, down, grown = 1) {
     const { from, goal, next } = this;
-    for (const thing of [this, goal, goal?.under, from?.under, next?.goal, next?.goal.under]) if (thing) { thing.y += by; thing.z += by; }
-    if (from) from.y += by;
+    for (const thing of [this, goal, goal?.under, from, from?.under, next?.goal, next?.goal.under]) if (thing) { thing.x += right; thing.y += down; thing.z += down; thing.k *= grown; }
     this.print = null;
+  }
+
+  /**
+   * Their place is elsewhere now, and `goal` says where. Nobody gets up for that. They go on with what they
+   * do, or are about to do, and glide there from where they are seen, `by` pixels further down on the stage.
+   */
+  glide(goal, now, by = 0) {
+    const last = this.next?.goal ?? this.goal, { x, y, k } = this.seen();
+    this.#carry(goal.x - last.x, goal.y - last.y, goal.k / last.k);
+    if (this.next) this.next.goal = goal;
+    else if (last.name !== goal.name && (!this.moving || this.part > 0)) this.send(goal, now); // with more or less room some do it in another way
+    else {
+      this.goal = goal;
+      if (this.holds === goal.name) this.hold = goal.hold;
+      if (!this.moving) ({ x: this.x, y: this.y, z: this.z, k: this.k } = goal);
+    }
+    this.slip = { x: x - this.x, y: y + by - this.y, k: k / this.k, start: null, left: 1 };
+  }
+
+  /** Where they are seen, or a `thing` of theirs, as long as they are not where they belong: { x, y, z, k }. */
+  seen({ x, y, z, k } = this) {
+    if (!this.slip) return { x, y, z, k };
+    const part = this.slip.left ** 3, grown = 1 + (this.slip.k - 1) * part, down = this.slip.y * part;
+    return { x: this.x + this.slip.x * part + (x - this.x) * grown, y: this.y + down + (y - this.y) * grown, z: z + down, k: k * grown };
   }
 
   /** Is there at once. */
   settle(goal = this.goal) {
     const { x, y, z, k, tone, pale = 0, hold, name } = goal;
-    Object.assign(this, { goal, x, y, z, k, tone, pale, hold, holds: name, grip: 1, moving: false, gesture: null, next: null });
+    Object.assign(this, { goal, x, y, z, k, tone, pale, hold, holds: name, grip: 1, moving: false, gesture: null, next: null, slip: null });
     this.pose.set(goal.pose);
   }
 
   /** Moves on to the time `now`. True while there is something new to paint. */
   update(now) {
+    const { slip } = this;
+    if (slip) {
+      slip.start ??= now; // it begins with the first frame, however long that took
+      slip.left = 1 - (now - slip.start) / GLIDE;
+      if (slip.left <= 0) this.slip = null;
+    }
     if (this.gesture) return this.#gesture(now);
-    if (!this.moving) return false;
+    if (!this.moving) return slip !== null;
     if (this.next && now >= this.next.start) this.go(this.next.goal, this.next.start, this.next);
     const t = (now - this.start) / this.time, { from, goal, pose } = this, dyed = ease(this.early === null ? t * 1.7 : (now - this.early) / 530);
     this.tone = from.tone + (goal.tone - from.tone) * dyed;
@@ -139,8 +173,9 @@ export class Actor {
     this.part = min(1, t);
     if (t <= 0) return true;
     if (t >= 1) {
-      const { next } = this;
+      const { next, slip } = this;
       this.settle();
+      this.slip = slip;
       if (next) this.go(next.goal, next.start, next);
       return true;
     }

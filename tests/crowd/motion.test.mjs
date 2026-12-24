@@ -77,6 +77,54 @@ test("when the stage moves under people everybody stays where they are seen, wha
   }
 });
 
+test("when only their room changes nobody gets up: they go on with what they do, and glide there from where they are seen", () => {
+  const lower = (state) => arrange({ name: "kneel", joint: "knee", ...state }, people, order, { x: 40, y: 60, w: 1360, h: 330 }, 7);
+  const [ask, like, all] = [{ mode: "ask", share: 1 }, { mode: "show", front: 12, partly: 30 }, { mode: "show", front: 30, partly: 41 }];
+  const doing = { // who they are, what they do until 300 ms, and where they belong in the lower room
+    "kneels": [5, (actor) => actor.settle(goals(like)[5]), like],
+    "is about to kneel": [20, (actor) => actor.send(goals(like)[20], 2000, { early: 100 }), like],
+    "is kneeling down": [5, (actor) => actor.send(goals(like)[5], 0), like],
+    "comes in from the side": [60, (actor) => { actor.settle({ ...goals(ask)[60], x: -400 }); actor.send(goals(ask)[60], 0); }, ask],
+    "knows what to do after that": [20, (actor) => { actor.send(goals(like)[20], 0); actor.send(goals(all)[20], 700); }, all],
+    "stands on steps": [5, (actor) => actor.settle(arrange({ name: "stairs", joint: "knee", ...like }, people, order, { x: 0, y: 0, w: 1440, h: 490 }, 7)[5]), { name: "stairs", ...like }],
+  };
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  for (const [what, [i, begin, state]] of Object.entries(doing)) {
+    const [here, there] = [standing(i), standing(i)], goal = lower(state)[i];
+    for (const actor of [here, there]) { begin(actor); actor.update(290); actor.update(300); }
+    const last = here.next?.goal ?? here.goal, right = goal.x - last.x, down = goal.y - last.y, grown = goal.k / last.k, from = here.seen();
+    there.glide(goal, 300, 77);
+    const at = there.seen();
+    assert.ok(near(at.x, from.x) && near(at.y, from.y + 77) && near(at.k, from.k), `${what}: nobody jumps`);
+    let far = Infinity;
+    for (const now of [310, 330, 400, 500, 600, 611, 700, 900, 2400]) {
+      for (const actor of [here, there]) actor.update(now);
+      assert.deepEqual([there.tone, there.pale, there.grip, ...there.pose], [here.tone, here.pale, here.grip, ...here.pose], `${what}: at ${now} ms they do something else`);
+      const is = there.seen(), away = Math.hypot(is.x - here.x - right, is.y - here.y - down);
+      assert.ok(now < 610 ? away < far || away === 0 : near(away, 0) && near(is.k, here.k * grown), `${what}: at ${now} ms they are ${away} pixels away from their place`);
+      if (here.under && there.under) assert.ok(now < 610 || near(there.under.y - there.y, (here.under.y - here.y) * grown), "the steps stay under them");
+      far = away;
+    }
+    for (let now = 2400; there.moving; now += 16) { there.update(now); assert.ok(now < 9000, "it comes to an end"); }
+    assert.deepEqual([there.x, there.y, there.z, there.k, ...there.pose], [goal.x, goal.y, goal.z, goal.k, ...goal.pose], `${what}: in the end they are where they belong`);
+  }
+});
+
+test("where another amount of room asks for another pose, people change it on the spot, and a glide may follow another one", () => {
+  const actor = standing(20), start = actor.seen(), { x } = asked[20], other = (right) => ({ ...asked[20], x: x + right, k: asked[20].k * 0.8, name: "about, left", pose: asked[60].pose });
+  actor.goal = { ...actor.goal }; // its own, because it moves with them
+  actor.glide(other(90), 0);
+  actor.update(0); actor.update(100);
+  assert.ok(actor.moving && !actor.walks && actor.seen().x > start.x, "nobody walks for that");
+  const on = actor.seen();
+  actor.glide(other(130), 100, -10);
+  assert.ok(Math.abs(actor.seen().x - on.x) < 1e-9 && Math.abs(actor.seen().y - on.y + 10) < 1e-9);
+  for (let now = 100; actor.update(now); now += 16) assert.ok(now < 3000);
+  assert.deepEqual([actor.x, actor.slip, ...actor.pose], [x + 130, null, ...asked[60].pose]);
+  actor.glide(asked[20], 3000); actor.settle(asked[20]);
+  assert.deepEqual(actor.seen(), { x, y: asked[20].y, z: asked[20].z, k: asked[20].k }, "whoever is put somewhere is there");
+});
+
 test("those in the middle show at once that they belong together, and move later", () => {
   const actor = standing(20), before = seen(actor);
   actor.send(shown[20], 2000, { early: 100 });

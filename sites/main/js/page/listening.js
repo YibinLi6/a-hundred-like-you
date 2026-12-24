@@ -1,6 +1,6 @@
 // While an AI reads: the visitor's own words are the poster now, and the crowd listens.
 
-import { el, fill } from "../../ui/dom.js";
+import { el, fill, label } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { widestIn } from "./widest.js";
 
@@ -59,6 +59,7 @@ export function listening(page) {
     show() {
       const words = page.hearing;
       write(words);
+      label(title, "aria-label", t`The guide is reading what you wrote: “${words}”`); // a screen reader says it with the words
       page.stage.arrive();
       page.stage.stand(stand);
       // The guide's bar says at the same time who is reading, and that can take another line from the people.

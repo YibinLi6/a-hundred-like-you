@@ -3,6 +3,7 @@
 import { VisitAgents } from "../agents.js";
 import { mountAsked } from "../../ui/asked.js";
 import { el } from "../../ui/dom.js";
+import { tell } from "../../ui/ears.js";
 import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
 import { mountSetup } from "../../ui/setup.js";
@@ -90,8 +91,8 @@ export function openVoice(page, { base, saved = null }) {
     return open(t`Set up the AI guide`);
   }
 
-  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (text) => guide.read(text), keepRoom: () => guide.keepRoom() });
-  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING }, card, waysOn, onTurn, ready, head: example?.strip, asks: offer.element });
+  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (text) => tell(text), keepRoom: () => guide.keepRoom() });
+  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING }, card, waysOn, onTurn, ready, head: example?.strip, asks: offer.element, quiet: () => page.isTheirPoster });
   const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: example ? null : (off) => agents.rest(off) });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);

@@ -107,6 +107,30 @@ export function looks(world) {
     }
   });
 
+  test("a long caption is cut, the word at its end is easy to hit in every window, and nothing in it has to be moved", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer }), short = "You are welcome.";
+    await answered(page);
+    // No desk has anything to say to these words, and the guide answers by itself.
+    for (const [words, text] of Object.entries({
+      "Thank you, that is kind.": short,
+      "Thank you, that is good to know.": `Take your time with it, ${"and read it again tomorrow with somebody who knows you well, ".repeat(5)}because two see more than one. `
+        + `Take the page along when you see your surgeon, ${"or a list of your own with all that you want to ask, ".repeat(5)}because it is easier to ask when the words are already there.`,
+    })) {
+      world.sites.model.when(words, () => ({ text }));
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.locator("#guide-box").fill(words);
+      await page.keyboard.press("Enter");
+      await page.waitForFunction((said) => document.querySelectorAll("#guide [role='log'] p").length === said, text === short ? 1 : 2);
+      await caption(page);
+      for (const [width, height] of WINDOWS) {
+        await lookAround(page, [[width, height]], `a caption of ${text.length} letters`);
+        const { more, over } = await page.locator("#guide .caption").evaluate((all) => ({ more: Boolean(all.querySelector(".sub button")), over: [all.scrollWidth - all.clientWidth, all.scrollHeight - all.clientHeight] }));
+        assert.equal(more, text !== short, `at ${width} by ${height}`);
+        assert.ok(Math.max(...over) <= 0, `${over} pixels of it are out of sight at ${width} by ${height}`);
+      }
+    }
+  });
+
   test("the visitor's words are the poster: a sentence is a line, lines don't touch, and people listen", async (t) => {
     const said = {
       "They've offered me a new knee. Will I be able to kneel in my garden again?": ["They've offered me a new knee.", "Will I be able to kneel in my garden again?"],
@@ -341,13 +365,19 @@ export function looks(world) {
     await answered(page);
     const grounds = new Set(await behind("#levels img"));
     assert.ok(grounds.size === 1 && !grounds.has("rgb(0, 0, 0)") && !grounds.has("rgba(0, 0, 0, 0)"), [...grounds].join());
-    // What is chosen wears the colours that the theme has for it.
-    const [chosen, theme] = await page.locator('#answer .switch [aria-pressed="true"]').evaluate((button) => {
-      const look = ({ backgroundColor, color }) => `${color} on ${backgroundColor}`, probe = document.body.appendChild(document.createElement("i"));
+    // What is chosen wears the colours that the theme has for it. A picture has a tick instead.
+    const chosen = () => page.evaluate(() => {
+      const look = (one) => { const { backgroundColor, color } = getComputedStyle(one); return `${color} on ${backgroundColor}`; };
+      const probe = document.body.appendChild(document.createElement("i"));
       probe.style.cssText = "forced-color-adjust: none; color: HighlightText; background: Highlight";
-      return [look(getComputedStyle(button)), look(getComputedStyle(probe))];
+      return [...document.querySelectorAll('[aria-pressed="true"]:not(.tile)')].filter((one) => one.checkVisibility()).map((one) => `${one.textContent}: ${look(one) === look(probe)}`);
     });
-    assert.equal(chosen, theme);
+    await page.locator("#answer .whom [role=button]").first().click();
+    const three = await chosen();
+    assert.ok(three.length === 3 && three.every((one) => one.endsWith(": true")), three.join("\n")); // the switch, the wider groups, and the answer that led here
+    await page.keyboard.press("Escape");
+    await goTo(page, { scene: "heard" });
+    assert.deepEqual(await chosen(), ["Keep: true", "Keep: true"]);
     await page.locator("#ai").click();
     const open = await page.locator("#guide-box, .setup .field :is(input, select)").evaluateAll((all) => all.filter((one) => parseFloat(getComputedStyle(one).borderTopWidth) < 2).map((one) => one.id || one.name));
     assert.deepEqual(open, []);

@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { tabTo } from "../helpers/ears.mjs";
 import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
@@ -9,21 +10,6 @@ const KNEELING = { scene: "answer", question: "knee-kneel" };
 
 /** Waits until the desks have answered and the result stands. */
 export const answered = (page) => page.locator("#answer:not([hidden]):not(.asking) .whom:not(:empty)").waitFor();
-
-/** Presses Tab until this has the focus, as somebody without a mouse has to. */
-async function tabTo(page, name) {
-  for (let i = 0; i < 80; i++) {
-    await page.keyboard.press("Tab");
-    const { text, ring } = await page.evaluate(() => {
-      const { outlineStyle, outlineWidth } = getComputedStyle(document.activeElement);
-      return { text: document.activeElement.textContent.replace(/\s+/g, " ").trim(), ring: outlineStyle !== "none" && parseFloat(outlineWidth) >= 3 };
-    });
-    if (text !== name) continue;
-    assert.ok(ring, `nothing shows that "${name}" has the focus`);
-    return;
-  }
-  assert.fail(`"${name}" can't be reached with the Tab key`);
-}
 
 export function walk(world) {
   test("somebody without a mouse gets from the first screen to a printed sheet", async (t) => {

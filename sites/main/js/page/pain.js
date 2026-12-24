@@ -12,6 +12,7 @@ import { nameOf, toldBy, whom } from "./whom.js";
 import { forWhom, SAY, short } from "./wording.js";
 
 const painOf = (visit, { joint }) => visit.questions.get(`${joint}-pain`);
+const tables = new Map(); // question id > whether its tables are here
 
 /** What became of the pain, for people like the visitor as far as this page knows them. Its tables have to be here. */
 function told({ visit, whose }, pain) {
@@ -26,7 +27,6 @@ export function painLine(page) {
   const { visit } = page;
   const words = el("button", { type: "button", onClick: () => page.places.go({ scene: "answer", view: "pain", question: page.places.now.question }) });
   const element = el("p", { class: "pain" }, words);
-  const tables = new Map(); // question id > whether its tables are here
 
   /** The tables for pain are asked for once the answer itself is there, and come while the visitor reads it. */
   async function load(id) {
@@ -66,11 +66,10 @@ export function pain(page) {
   const counted = whom(page, { id: "pain", onTry: tell });
   const everyone = el("p");
   const listen = el("p", { class: "down" });
-  const heard = el("p", { class: "ears", role: "status" });
   const reader = aloud();
   fill(section, el("div", { class: "first" },
     el("div", { class: "look" }, title.element, question, stand, el("div", { class: "go" }, el("div", { class: "next" }, back))),
-    el("div", { class: "info" }, counted.element, everyone, listen)), heard);
+    el("div", { class: "info" }, counted.element, everyone, listen)));
   let run = 0;
 
   /** How bad the visitor's own pain is. The answer behind this view takes it in, too. */
@@ -89,6 +88,7 @@ export function pain(page) {
     fill(back, t`Back to ${short(goal)}`);
     if (!answer.everyone.people) {
       title.write({ share: null, of: t`desks can be reached`, what: said.regions });
+      title.tell(together(t`${0} desks can be reached.`, said.regions));
       question.hidden = true;
       return;
     }
@@ -100,7 +100,7 @@ export function pain(page) {
       : { what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean) };
     title.write({ share, of: said.of, ...both });
     const sentence = together(...inFigures(share), said.of, both.what, ...both.more);
-    fill(heard, sentence);
+    title.tell(sentence);
 
     // Once the picture shows people with the same pain, the sentence that says so has the other answers behind it.
     question.hidden = likeYou && group.traits.includes("now");
@@ -125,6 +125,9 @@ export function pain(page) {
       const mine = ++run, about = painOf(visit, visit.questions.get(goal));
       stage.worldOf(about);
       stage.stand(stand);
+      // Mostly they came while the visitor read the answer. Then the title is there before it gets the focus.
+      if (tables.get(about.id)) draw();
+      else title.wait(visit.count.regions.reduce((all, { desks }) => all + desks, 0));
       await visit.count.table(about.id, { onRegion: (region) => page.heardFrom(region) });
       if (mine === run && !section.hidden) draw();
     },
