@@ -46,6 +46,7 @@ export function cards(world) {
       const title = `#card-${id} h3`;
       await page.locator(title).scrollIntoViewIfNeeded();
       const [before] = await boxes(page, title);
+      await page.waitForTimeout(600); // sooner, a second click in the same place would count as one with the first (once.js)
       await page.mouse.click(before.right - 4, before.top + 4);
       assert.equal(await isOpen(page, id), true, id);
       const text = await textOf(page, `#card-${id}`), [after] = await boxes(page, title);

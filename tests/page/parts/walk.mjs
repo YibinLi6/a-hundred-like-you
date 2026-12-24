@@ -319,7 +319,7 @@ export function walk(world) {
     const page = await openPage(t, world.sites, { path: "#knee-stairs" });
     for (let left = 5; left > 0 && await page.locator("#about").isVisible(); left--) {
       const title = await page.locator("#about h1").innerText();
-      await page.getByRole("button", { name: "Skip this one" }).click();
+      await page.getByRole("button", { name: "Skip this one" }).press("Enter");
       await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText !== title, title);
     }
     await answered(page);

@@ -7,6 +7,16 @@ export default {
   verdict: "normal/normale/normaux/courant/fréquent/grave/graves/dangereux/dangereuse/problème/problèmes/inquiét*/inquiet/inquiète/vrai/passe/passera/passer/part/partira/partir/disparaît/disparaîtra/dure/durer/durera/revient/reviendra/raison/cause/risque/possible/permis/ça/cela/combien/temps",
   pointing: "ça/cela/c/celui/celle/ceux/y/lui/il/elle/ils/elles/leur",
   fillers: "et/alors/bon/ben/bien/ok/donc/maintenant/mais/ah/euh/oui/non/bonjour/sinon/svp/stp/pardon/exactement | s il vous/te plaît | d accord | du coup | aidez/aide moi | à tous/toutes/vous",
+  openings: `aussi/enfin/premièrement/écoutez/écoute/oh/tiens/question | au fait | à propos | excusez/excuse/dites/dis moi | @canTell | @canTell si/s | savez vous | savez vous si/s | je me demande | je me demande si/s | @wantToAsk | @wantToAsk si/s | pour être sûr/sûre | autre chose
+    @oneMore question/chose | une question/chose encore/rapide | j ai @oneMore question | j ai une question rapide`,
+  smallTalk: `@helloAlone | @thanksAlone | parfait/super/génial/excellent/entendu/compris/intéressant/voilà/exact/vrai/formidable/noté/attendez/attends | très/bien bien/intéressant/utile/clair/compris/entendu/gentil | c est bien/bon/intéressant/utile/clair/vrai/noté/gentil/parfait/logique
+    c est très bien/intéressant/utile/clair/gentil | ça/cela aide | ça/cela m aide | je vois/comprends | je ne savais pas | bon à savoir | ah bon/oui | quel soulagement/dommage/plaisir/bonheur | quelle surprise/chance | un instant/moment | une seconde/minute | vraiment/sérieusement
+    @mayI demander | @mayI vous/te demander | @mayI demander quelque/une/autre chose | @mayI vous/te demander quelque/une/autre chose | @mayI demander encore quelque/une chose | @mayI vous/te demander encore quelque/une chose | @mayI poser _ question | @mayI vous/te poser _ question
+    @mayI poser encore/une une/autre question | @mayI vous/te poser encore/une une/autre question`,
+  oneMore: "une/autre/dernière/petite/première/prochaine/encore | une/la/encore une/autre/dernière/petite | encore une autre/dernière/petite",
+  canTell: "pouvez/pourriez vous me dire | vous pouvez/pourriez me dire | peux/pourrais tu me dire | tu peux/pourrais me dire",
+  wantToAsk: "je voudrais/voulais/veux/aimerais savoir/demander | je voudrais/voulais/veux/aimerais vous/te demander",
+  mayI: "puis/pourrais je | je peux/pourrais | est ce que je peux/pourrais",
   and: "et/ou",
   bare: `quoi/que/quel/quelle/quels/quelles/qui/quand/comment/combien/où/pourquoi/chose/choses/autre/autres/rien/tout/façon/manière | aid*/marche*/fonctionne*/sert/servir/utile/utiles/mieux/meilleur*/bien/bon/bonne/faire/fait/fais/possible/essayer/commencer/commence
     faut/passe/passer/savoir/sait/peut/peux/pourrait | premiers/premières/temps/tôt/vite/avant/après/ensuite/maintenant/plus/moins/très/beaucoup/vraiment/encore/déjà/souvent/jour/jours/fois | gens/personnes/personne/quelqu | étude*/recherche*/preuve*/prouvé | vie/quotidien*

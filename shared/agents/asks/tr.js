@@ -6,6 +6,12 @@ export default {
   verdict: "normal/olağan/sık/tehlikeli/ciddi/kötü/sorun/problem/endişe*/merak/doğru/geçer/geçecek/geçiyor/kalıcı/sürer/sürecek/döner/neden/sebep/risk/mümkün/serbest/mi/mı/mu/mü/bu",
   pointing: "bu/bunu/buna/bunun/bundan/şu/onu/ona/onun/böyle/öyle",
   fillers: "ve/peki/tamam/lütfen/ama/ya/ee/evet/hayır/merhaba/şimdi/yani/acaba/pardon/tam | o zaman | yardım edin/et | bana yardım edin/et | herkese",
+  openings: `affedersiniz/affedersin/ayrıca/önce/bakın/söyleyin/söyle/şey/ah/oh/hım | bu arada | özür dilerim | kusura bakmayın/bakma | @canTell | bana @canTell | biliyor musunuz/musun | merak ediyorum | sormak istiyorum/istedim/isterim | emin olmak için
+    bir şey/soru | bir şey/soru daha | başka/son/küçük/kısa bir şey/soru | bir sorum var/daha | bir sorum daha var | başka/son/küçük/kısa bir sorum var/daha | sorum var/şu`,
+  smallTalk: `@helloAlone | @thanksAlone | anladım/anlaşıldı/harika/güzel/iyi/mükemmel/süper/ilginç/elbette/tabii/tabi/doğru/aynen/gerçekten/cidden/sahi/efendim/bekleyin/bekle/bravo/mantıklı/bilmiyordum | çok iyi/güzel/ilginç/faydalı/yararlı/mantıklı | ne güzel/ilginç/iyi/yazık/hoş
+    gerçekten/cidden/öyle/sahi mi | bu ilginç/iyi/güzel/faydalı/mantıklı | bunu bilmiyordum | bir dakika/saniye | sorabilir miyim | bunu sorabilir miyim | bir şey/soru sorabilir miyim | bir şey/soru daha sorabilir miyim | başka/size/sana/son bir şey/soru sorabilir miyim
+    size/sana bir şey/soru daha sorabilir miyim | size/sana başka bir şey/soru sorabilir miyim`,
+  canTell: "söyler/söyleyebilir misiniz/misin",
   and: "ve/veya | ya da",
   bare: `ne/neler/nesi/hangi/hangisi/kim/nasıl/nerede/neden/niçin/kaç/bir/şey/şeyler/başka/her/yol/yolu | yardım*/yara*/fayda*/işe/iyi/gelir/daha/en/yapabilir*/yapmalı*/yapayım/yaparım/yapılır/mümkün/dene*/başla*/gerek*/lazım/bil*/olur/olabilir | ilk/zaman/önce/sonra/şimdi/erken/çabuk/hızlı/çok
     gerçekten/hâlâ/artık/sık/sürer/kadar/gün/günler/kez/kere | insan*/kişi*/biri/kimse | araştırma*/çalışma*/kanıt*/bilim*/mı/mi/mu/mü/ben/bana/benim | hayat*/günlük
@@ -17,7 +23,7 @@ export default {
 
   science: "kanıt*/kanıtlan*/araştırma*/çalışmalar*/bilimsel*",
   without: "ameliyat olmazsam/olmazsa/olmazsak/olmasam/olmasa/olmadan/yerine | ameliyatsız | ameliyattan kaçın*/kurtul* | alternatif* | hiçbir şey yapma* | ertele* | böyle devam/kalırsam/bırakırsam/kalsa/yaşasam | beklersem/beklersek/beklesem/beklersek | daha beklesem/bekleyeyim",
-  evidence: `ne/neler/hangi … yardımcı/iyi/yarar/yarıyor/faydalı/geliyor/gelir | iyi gelir/geliyor | işe yarar/yarıyor/yarıyor | @training … işe/faydalı/faydası/yararlı/yarar/değer/yardımcı/gerekli | faydası/faydalı/yararlı/yararı var/mı/mi | @science | @without | doğru mu | daha iyi … yoksa/mi/mı | hangisi daha
+  evidence: `ne/neler/hangi … yardımcı/iyi/yarar/yarıyor/faydalı | iyi gelir/geliyor | işe yarar/yarıyor/yarıyor | @training … işe/faydalı/faydası/yararlı/yarar/değer/yardımcı/gerekli | faydası/faydalı/yararlı/yararı var/mı/mi | @science | @without | doğru mu | daha iyi … yoksa/mi/mı | hangisi daha
     daha hızlı/çabuk | nasıl daha/öğren*/geliştir*/güçlen* … | bekleme listesi*/süresi* | ne kadar bekle* | hastane* … seç*/değiştir* | başka hastane*/bir | kaç/çoğu/çok/başka/diğer kişi/insan/insanlar*/hasta/hastalar* | insanların/hastaların/kişilerin çoğu/kaçı/yüzde* | iyileşme*/iyileşmeyi hızlandır* | hızlandır* | farklı ne/yap* | neyi farklı | nasıl öğren*/başar* | nasıl … öğren*/başar* | püf noktası | bir yolu/yöntemi var | forma gir*`,
   may: `ne zaman | ne kadar sür*/zaman/süre/sonra/kalır*/kalacağ* | kaç gün/hafta/ay/gece | güvenli/tehlikeli/normal/sakıncalı/zararlı/yasak/serbest mi/mı/midir | sakıncası/zararı/tehlikesi var/olur | izin var/verir*/veriliyor | caiz mi | @can … hemen/artık/şimdi | çok erken | olursa/yaparsam ne | ne olur | kimi aramalı*/arayayım/ara* | aramalı/arasam mıyım/mı/iyi
     şimdi/artık/hemen … miyim/mıyım/muyum/müyüm | yapabilir/kullanabilir/yatabilir/çökebilir/binebilir/uyuyabilir/içebilir miyim/mıyım | zarar ver*/verir*/görür/verebilir* … mi/mı/mu/mü | protez*/diz*/kalça*/eklem* … zarar*/bozul*/boz*/aşın* | tuvalete/büyük çıkamıyorum/gidemiyorum/çıkamadım/gidemedim/abdestimi | alerjim/alerjisi/alerjiğim`,

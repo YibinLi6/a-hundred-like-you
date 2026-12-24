@@ -181,7 +181,7 @@ export function sheet(world) {
     assert.equal(before.length, new Set(before).size);
     for (const id of [before[0], "risks"]) {
       const words = await line(page, id).locator(".asks li p, p").first().innerText();
-      await line(page, id).getByRole("button", { name: `Leave this out: ${words}` }).click();
+      await line(page, id).getByRole("button", { name: `Leave this out: ${words}` }).press("Enter");
       assert.deepEqual(await idsOn(page), before.filter((one) => one !== id));
       // The button moved with its question, and so did the keyboard.
       assert.match(await page.evaluate(() => document.activeElement.textContent), /more you could ask$|^Put it on$/);

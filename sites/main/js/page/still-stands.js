@@ -37,7 +37,7 @@ export function stillStands(page) {
   const { visit, citeGuard } = page;
   let cards = []; // those with a question on the paper
   const sheets = el("div", { class: "sheets", "aria-hidden": "true" }), says = el("div", { tabindex: "-1" });
-  const button = el("button", { class: "btn line", type: "button", onClick: () => ask(page, sayStudies(visit, cards).open, element, () => says) });
+  const button = el("button", { class: "btn line", type: "button", dataset: { careful: "" }, onClick: () => ask(page, sayStudies(visit, cards).open, element, () => says) });
   const element = el("section", { class: "still-stands" }, sheets, says, button);
   let width = innerWidth;
   /** The place where the button was stays empty after the answer, too: until they come here anew, or the window gets another width. */
@@ -90,7 +90,7 @@ export function stillStands(page) {
 export function onCard(page, card, question) {
   const { visit, citeGuard } = page, studies = studiesBehind([card]), isMine = ({ url }) => studies.some((one) => one.url === url);
   const first = el("div", { class: "withdrawn", tabindex: "-1" }), last = el("p", { class: "studies", tabindex: "-1" });
-  const button = el("button", { class: "words", type: "button", onClick: async () => {
+  const button = el("button", { class: "words", type: "button", dataset: { careful: "" }, onClick: async () => {
     await ask(page, sayStudies(visit, [card]).open, last, () => (last.hidden ? first : last));
     last.style.minHeight = "";
     if (!last.hidden || !document.activeElement.matches("body")) return;
@@ -128,7 +128,7 @@ export function onCard(page, card, question) {
  */
 export function byGuide(page, { parts, studies: { studies, isAgreed } }, ways) {
   const { visit, citeGuard, places, voice: { agents, guide } } = page;
-  const button = (words) => el("button", { class: "btn small", type: "button", onClick: () => {
+  const button = (words) => el("button", { class: "btn small", type: "button", dataset: { careful: "" }, onClick: () => {
     look();
     tell(t`CiteGuard is looking.`, () => citeGuard.now !== null);
   } }, words);

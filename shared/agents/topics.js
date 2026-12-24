@@ -136,9 +136,11 @@ export const byRank = (topics) => [...topics].sort((one, other) => rankOf(one) -
  * they stand there. For a message of several sentences there is Words.topicsIn, which knows what is asked.
  */
 export const topicsIn = remembering((text) => {
-  const said = plain(text), places = new Map(); // topic > where it stands
+  const places = new Map(); // topic > where it stands
+  let said = plain(text);
   for (const codes of groupsFor(text)) {
-    for (const { quiet, finds } of codes.map(linesOf)) {
+    const lines = codes.map(linesOf);
+    for (const { quiet, finds } of lines) {
       const rest = without(quiet, said, "~");
       for (const [topic, { find, not }] of Object.entries(finds)) {
         const told = without(not, rest, "."), found = find.for(told)?.exec(told);
@@ -146,6 +148,8 @@ export const topicsIn = remembering((text) => {
       }
     }
     if (places.size) break;
+    // "O que pode correr mal?" is what can go wrong. In Spanish "correr" is only to run.
+    said = lines.reduce((left, { quiet }) => without(quiet, left, "~"), said);
   }
   if (places.has("lasting pain")) places.delete("pain"); // that is about the first days
   // The card on what many are told is about kneeling: "They said I mustn't drive yet" is about driving.

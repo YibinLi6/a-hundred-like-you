@@ -47,6 +47,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     element.parentElement.focus({ preventScroll: true });
   });
   const yes = button("", "btn small yes", send);
+  yes.dataset.careful = "";
   const no = button(t`No`, "btn small line", () => agents.decline(drawn));
   const other = button(t`Something else`, "words", () => {
     isLater = true;
