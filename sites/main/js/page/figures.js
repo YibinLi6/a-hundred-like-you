@@ -11,6 +11,23 @@ const addressOf = (svg) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 const image = (src, { width, height, name = null }) => el("img", { src, alt: "", width, height, class: name, draggable: "false" });
 const picture = (svg, options) => image(addressOf(svg), options);
 
+/**
+ * Many people take a phone a moment to draw, and most of them are needed again: when somebody comes back to an
+ * answer, and for the page for the appointment, in two languages and for every question that comes. So these are kept.
+ */
+const drawn = new Map(), MOST = 120; // a window that is pulled larger needs other ones for every width
+
+/** The picture that `draw` makes, { svg, width, height }. It does so only the first time that somebody asks for `key`. */
+function once(key, draw, name) {
+  if (!drawn.has(key)) {
+    const { svg, width, height } = draw();
+    drawn.set(key, { src: addressOf(svg), width, height });
+    if (drawn.size > MOST) drawn.delete(drawn.keys().next().value); // the oldest
+  }
+  const { src, width, height } = drawn.get(key);
+  return image(src, { width, height, name });
+}
+
 /** The four colours of a scene as custom properties, for a part of the page that is in that world. */
 export function colours(scene) {
   const { ground, ink, accent, quiet } = SCENES[scene];
@@ -35,17 +52,13 @@ export function handUp({ size }) {
  * trouble, in the light tone of the big picture. Otherwise they are plain shapes.
  */
 export function line({ id, scene, joint }, { from, count, doing, partly = false, pitch, size }) {
-  const { svg, width, height } = row(scene, { joint, question: id, from, count, counted: doing, partly, pitch, size });
-  return picture(svg, { width, height });
+  return once(`line ${[id, from, count, doing, partly, pitch, size]}`, () => row(scene, { joint, question: id, from, count, counted: doing, partly, pitch, size }));
 }
 
 /** All hundred in the world of a question: `counted` of them do it, the next `partly` with more trouble. */
 export function hundred({ id, scene, joint }, { counted, partly, width, height }) {
-  return picture(crowd({ scene, joint, question: id, counted, partly, width, height }), { width, height });
+  return once(`hundred ${[id, counted, partly, width, height]}`, () => ({ svg: crowd({ scene, joint, question: id, counted, partly, width, height }), width, height }));
 }
-
-/** Those that have been drawn. The page for the appointment needs each several times, in two languages, and again for every question that comes. */
-const tallies = new Map();
 
 /**
  * A hundred single figures for paper: black for those who are counted, striped for the next `partly` of
@@ -53,13 +66,12 @@ const tallies = new Map();
  * can't spoil it.
  */
 export function tally(counted, { partly = 0, perRow, name = null }) {
-  const cell = 14, tall = 38, rows = 100 / perRow, width = cell * perRow, height = tall * rows, key = `${counted} ${partly} ${perRow}`;
-  if (tallies.has(key)) return image(tallies.get(key), { width, height, name });
-  const pen = new SvgPen(width, height, { digits: 2 });
-  for (let i = 0; i < 100; i++) {
-    const tones = { ...SCENES.arrive, ground: "#000000", quiet: i < counted ? "#000000" : i < counted + partly ? HATCH : "#FFFFFF" };
-    drawPerson(pen, { who: i, pose: "stand", x: ((i % perRow) + 0.5) * cell, y: (Math.floor(i / perRow) + 1) * tall - 1.5, size: 33, quiet: true, edge: true, colours: tones });
-  }
-  tallies.set(key, addressOf(pen.toString()));
-  return image(tallies.get(key), { width, height, name });
+  return once(`tally ${[counted, partly, perRow]}`, () => {
+    const cell = 14, tall = 38, rows = 100 / perRow, width = cell * perRow, height = tall * rows, pen = new SvgPen(width, height, { digits: 2 });
+    for (let i = 0; i < 100; i++) {
+      const tones = { ...SCENES.arrive, ground: "#000000", quiet: i < counted ? "#000000" : i < counted + partly ? HATCH : "#FFFFFF" };
+      drawPerson(pen, { who: i, pose: "stand", x: ((i % perRow) + 0.5) * cell, y: (Math.floor(i / perRow) + 1) * tall - 1.5, size: 33, quiet: true, edge: true, colours: tones });
+    }
+    return { svg: pen.toString(), width, height };
+  }, name);
 }

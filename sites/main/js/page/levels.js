@@ -15,7 +15,8 @@ export function levels(page) {
   const counts = el("p", { class: "t-lead" });
   const better = el("p", { class: "t-head" });
   const element = el("section", { class: "part", id: "levels" }, el("h2", { class: "t-title", tabindex: "-1" }), counts, rows, better);
-  let last = null;
+  let last = null, room = ""; // what stands there, and how wide it was then, with which size of letters
+  const roomNow = () => `${rows.clientWidth} ${getComputedStyle(document.documentElement).fontSize}`;
 
   /** Each one's answer next to their own from before. It is counted only for a group with enough people. */
   function change(question, group) {
@@ -25,6 +26,7 @@ export function levels(page) {
 
   function draw({ question, counted, said }) {
     last = { question, counted, said };
+    room = roomNow();
     fill(element.querySelector("h2"), told(question));
     fill(counts, curly(said.counts));
     fill(better, together(...change(question, counted)));
@@ -43,6 +45,7 @@ export function levels(page) {
     }));
   }
 
-  onResize(document.documentElement, () => { if (last && element.offsetParent) draw(last); });
+  // The page gets longer and shorter all the time. The people have to be drawn again only when it gets wider or narrower.
+  onResize(document.documentElement, () => { if (last && element.offsetParent && roomNow() !== room) draw(last); });
   return { element, draw };
 }
