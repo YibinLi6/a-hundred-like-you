@@ -82,7 +82,7 @@ const sentences = {
   "Another website": "Otra página web",
   "How many people can kneel after a new knee?": "¿Cuántas personas pueden arrodillarse con una prótesis de rodilla?",
   "{1} on this page": "{1} en esta página",
-  "About six months after a new knee, {1} people could kneel down and get up again with little or no difficulty. 41 more could, but with more difficulty. 29 could not.": "Unos seis meses después de recibir una prótesis de rodilla, {1} personas podían arrodillarse y volver a levantarse con poca o ninguna dificultad. Otras 41 podían, pero con más dificultad. 29 no podían.",
+  "About six months after a new knee, {1} people could kneel down and get up again with little or no difficulty. 41 more could, but with more difficulty. 29 could not.": "Unos seis meses después de recibir una prótesis de rodilla, {1} personas podían arrodillarse y volver a levantarse con poca o ninguna dificultad. Otras 41 podían con más dificultad. 29 no podían.",
   "Your answers stay here": "Sus respuestas se quedan aquí",
   "You can turn the AI off. There are no accounts and no cookies, and nobody counts your visit.": "Puede desactivar la IA. No hay cuentas ni cookies, y nadie registra su visita.",
   "A woman at home in her armchair, with the newspaper and a cup of tea.": "Una mujer en casa, en su sillón, con el periódico y una taza de té.",
@@ -398,8 +398,8 @@ const sentences = {
   "reported urinary problems": { one: "dijo haber tenido problemas urinarios" },
   "reported bleeding": { one: "dijo haber tenido hemorragias" },
   "reported an allergy or reaction to a drug": { one: "dijo haber tenido una alergia o una reacción a un medicamento" },
-  "{1} more could, but with more difficulty.": { one: "{1} más podía, pero con más dificultad." },
-  "{1} more could, but with more trouble.": { one: "{1} más podía, pero con más dificultad." },
+  "{1} more could, but with more difficulty.": { one: "{1} más podía con más dificultad." },
+  "{1} more could, but with more trouble.": { one: "{1} más podía con más dificultad." },
   "{1} could not.": { one: "{1} no podía.", "fewer than 1 of 100": "{1} no podía." },
   "{1} more had mild pain.": { one: "{1} más tenía un dolor leve." },
   "{1} had moderate or severe pain.": { one: "{1} tenía un dolor moderado o fuerte." },
@@ -1211,6 +1211,7 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "Esta vez nuestra IA gratuita no ha dado ninguna respuesta. Vuelva a intentarlo, por favor, o siga tocando los botones.",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "Nuestra IA gratuita no funciona en este momento. Puede seguir tocando los botones, o añadir su propia clave.",
   "The site did not answer.": "Esa página no respondió.",
+  "The site took too long, so nobody waited for it.": "Esa página tardó demasiado, así que no se esperó más.",
   "It took too long, so nobody waited for it.": "Tardó demasiado, así que no se esperó más.",
 
   // --- For whom somebody asks: "su madre" ---------------------------------------------------------

@@ -1,0 +1,186 @@
+// The page in other languages, as far as it can be checked without a browser: nothing is missing, nothing
+// is left over, and every figure is told as it is in English. A language is tested as soon as it has a file
+// in sites/main/js/page/languages. parts/languages.mjs goes through a visit in it.
+
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { readdir } from "node:fs/promises";
+import test from "node:test";
+import { Count } from "../../shared/count/count.js";
+import { chanceOf } from "../../shared/count/say-chance.js";
+import * as sentences from "../../shared/count/sentences.js";
+import { inEnglish, Sentence, speak } from "../../shared/ui/translate.js";
+import { inRoot, readJson } from "../../tools/files.mjs";
+import { REGIONS } from "../../tools/regions.mjs";
+import { load } from "../agents/helpers/source.mjs";
+import { World } from "../count/world.mjs";
+import { NEEDS_DATA } from "../needs.mjs";
+import { catalogue, everySentence } from "./helpers/spoken.mjs";
+
+const { combined } = await load("sites/main/js/page/translation.js");
+const { asMe, forWhom, fromMe } = await load("sites/main/js/page/wording.js");
+const { askedFor } = await load("sites/main/js/page/whose.js");
+
+/**
+ * What the tests have to know of a language: how it says "18 of 100", both ways round, and the words that
+ * speak to the visitor. "What you said" and "your mother" may stay when the page speaks of their mother.
+ */
+const KNOWN = {
+  es: {
+    ofHundred: /\{(\d)\} de cada 100/g, amongHundred: /^De cada 100 personas que recibieron \{1\}, \{2\} /,
+    you: /\busted\b/i, youBesides: /\busted\b(?! dijo)/i,
+  },
+};
+/** Whom somebody can ask for. A language may leave out who is a man or a woman in it: then the page speaks to the visitor. */
+const PERSONS = ["friend", "neighbour", "neighbor"];
+
+const codes = (await readdir(inRoot("sites", "main", "js", "page", "languages"))).flatMap((name) => /^([a-z]{2})\.js$/.exec(name)?.[1] ?? []);
+const languages = await Promise.all(codes.map(async (code) => {
+  const [page, guide] = await Promise.all(["page/languages", "languages"].map(async (folder) => (await load(`sites/main/js/${folder}/${code}.js`)).default));
+  return { page, ...combined(code, page, guide, catalogue.questions) };
+}));
+const said = await everySentence();
+
+/** The ways in which a language says one sentence: [["one", "..."], ["other", "..."]]. */
+const formsOf = (words) => (typeof words === "string" ? [["other", words]] : Object.entries(words));
+/** Every line of a language, each form on its own: { english, form, text }. */
+const linesOf = ({ sentences: lines }) => Object.entries(lines).flatMap(([english, words]) => formsOf(words).map(([form, text]) => ({ english, form, text })));
+const gapsIn = (text) => [...text.matchAll(/\{\d+\}/g)].map(([gap]) => gap).sort();
+/** The numbers in a text, however the language writes them: "10,068" and "10.068" are both 10068. */
+const numbersIn = (text) => [...text.replace(/\{\d+\}/g, " ").matchAll(/\d(?:[\d.,\u00A0\u202F]*\d)?/g)].map(([number]) => number.replace(/\D/g, "")).sort();
+
+for (const language of languages) {
+  const { code, page } = language;
+
+  test(`${code}: every sentence of the page has a line, and every line belongs to a sentence`, () => {
+    const missing = [...said].filter(([english]) => !Object.hasOwn(language.sentences, english) && /\p{L}/u.test(english) && !PERSONS.includes(english));
+    assert.deepEqual(missing.map(([english, where]) => `${where}: ${english}`), [], "these are not translated yet");
+    assert.deepEqual(Object.keys(page.sentences).filter((english) => !said.has(english)), [], "the page no longer says these");
+  });
+
+  test(`${code}: a line has the gaps and the numbers of its sentence`, () => {
+    for (const { english, form, text } of linesOf(language)) {
+      const at = `${english} (${form})`;
+      assert.ok(text.trim(), at);
+      assert.deepEqual(numbersIn(text), numbersIn(english), at);
+      // "Two files" can stand there as words, and then without its gap.
+      if (form === "other") assert.deepEqual(gapsIn(text), gapsIn(english), at);
+      else for (const gap of gapsIn(text)) assert.ok(english.includes(gap), at);
+    }
+  });
+
+  test(`${code}: so many of a hundred is never the other way round`, () => {
+    const { ofHundred, amongHundred } = KNOWN[code];
+    let found = 0;
+    for (const { english, text } of linesOf(language)) {
+      const parts = [...english.matchAll(/\{(\d)\} of 100/g)].map(([, gap]) => gap);
+      assert.deepEqual([...text.matchAll(ofHundred)].map(([, gap]) => gap), parts, english);
+      if (/^Of 100 people who had \{1\}, \{2\} /.test(english)) assert.match(text, amongHundred);
+      found += parts.length;
+    }
+    assert.ok(found >= 10);
+  });
+
+  test(`${code}: a line has the language's own quotation marks, no dash and no exclamation mark`, () => {
+    const [before, after] = language.sentences["“{1}”"].split("{1}");
+    for (const { english, text } of linesOf(language)) {
+      assert.doesNotMatch(text, /[–—!¡！]/, english);
+      if (/[“"]/.test(english)) assert.ok(text.includes(before) && text.includes(after), text);
+      for (const mark of "“”„\"«»「」") if (!`${before}${after}`.includes(mark)) assert.ok(!text.includes(mark), `${mark} in ${text}`);
+    }
+  });
+
+  test(`${code}: what the guide says as well has only its translation`, () => {
+    const guides = catalogue.questions.flatMap(({ can, others }) => [can, ...others.map(({ text }) => text.replace("{n}", "{1}"))]);
+    for (const english of ["The evidence desk", "the evidence desk", "The recovery desk", "the recovery desk", "the desk for {1}"]) assert.ok(!Object.hasOwn(page.sentences, english), english);
+    // For one person the page may have words of its own, because the guide always speaks of several.
+    for (const english of guides) assert.ok(!formsOf(page.sentences[english] ?? {}).some(([form]) => form === "other"), english);
+  });
+
+  test(`${code}: every figure is told with the same numbers as in English`, { skip: NEEDS_DATA }, async () => {
+    for (const [english, { at, sentence }] of await everythingTold()) {
+      const text = inThe(language, sentence, at);
+      assert.ok(text, at);
+      assert.deepEqual(numbersIn(text), numbersIn(english), `${at}\n${english}\n${text}`);
+    }
+  });
+
+  test(`${code}: a daughter reads about her mother, and on the sheet nobody speaks to anybody`, { skip: NEEDS_DATA }, async () => {
+    const { you, youBesides } = KNOWN[code], mother = language.sentences.mother;
+    for (const { at, sentence, isUsual } of (await everythingTold()).values()) {
+      if (!isUsual) continue;
+      const [own, hers, mine, myMothers] = [sentence, forWhom(sentence, "mother"), asMe(sentence), asMe(sentence, "mother")].map((one) => inThe(language, one, at));
+      assert.doesNotMatch(hers, youBesides, at);
+      for (const text of [mine, myMothers]) assert.doesNotMatch(text, you, at);
+      for (const text of [hers, myMothers]) assert.equal(text.includes(mother), you.test(own.replace("usted dijo", "")), `${at}\n${text}`);
+    }
+  });
+}
+
+/** What the page shows of a sentence in this language. Nothing in it may be English, for want of a line. */
+function inThe(language, sentence, at) {
+  speak(language);
+  try {
+    for (const { lang } of sentence.pieces) assert.notEqual(lang, "en", `${at}: ${sentence}`);
+    return String(sentence);
+  } finally {
+    speak();
+  }
+}
+
+// --- Everything that can be told of a figure -----------------------------------------------------------
+
+const sentencesIn = (one) => (one instanceof Sentence ? [one] : one && typeof one === "object" ? Object.values(one).flatMap(sentencesIn) : []);
+
+let telling;
+/** Every sentence once: what it is in English > { at, sentence, isUsual }, where it was said, and whether a visitor can get it from our tables. */
+const everythingTold = () => (telling ??= (async () => {
+  const world = await World.open(), count = await Count.open({ base: "http://main.test/", fetch: world.fetch }), all = new Map();
+  await Promise.all(catalogue.questions.map(({ id }) => count.table(id)));
+  for (const [at, one, isUsual = false] of everythingSaid(count)) for (const sentence of sentencesIn(one)) if (!all.has(inEnglish(sentence))) all.set(inEnglish(sentence), { at, sentence, isUsual });
+  assert.ok(all.size > 6_000, `${all.size}`);
+  return all;
+})());
+
+/** Every way to answer these questions about oneself. */
+const combinations = (traits) => traits.reduce((all, trait) => all.flatMap((about) => catalogue.traits[trait].bins.map((value) => ({ ...about, [trait]: value }))), [{}]);
+
+const late = { name: "North East", ok: false, reason: "late" }, changed = { name: "London", ok: false, reason: "changed", wrongDesks: [{ name: "One" }, { name: "Two" }] };
+const HOSPITAL = "The Royal Orthopaedic Hospital";
+
+/** [where, the sentences, whether a visitor can get them from our tables] */
+function* everythingSaid(count) {
+  for (const question of catalogue.questions) {
+    const { id, traits } = question;
+    // Every question, for everybody who can ask it, and for every group they can choose.
+    for (const about of combinations(traits)) {
+      const answer = count.answer(id, about);
+      for (const chosen of ["everyone", ...answer.steps.keys()]) yield [`${id} ${JSON.stringify(about)} ${chosen}`, sentences.sayAnswer(question, { ...answer, chosen }), true];
+    }
+    // Figures that are rare or missing in our tables: one of 100, fewer than one, everybody.
+    const answer = count.answer(id, {}), { everyone } = answer;
+    for (const [share, low, high] of [[0, 0, .01], [.01, .001, .03], [1, .99, 1]]) for (const of100 of [0, 1, 2, 100]) {
+      const rare = { ...everyone, people: 1, share, low, high, others: everyone.others.map(() => ({ people: 1234, of100 })) };
+      yield [`${id} ${share} ${of100}`, sentences.sayAnswer(question, { ...answer, everyone: rare })];
+    }
+    for (const regions of [{ answered: 7, asked: 9, leftOut: [late, changed] }, { answered: 1, asked: 2, leftOut: [late] }, { answered: 0, asked: 9, leftOut: [late, changed] }, { answered: 0, asked: 1, leftOut: [changed] }]) {
+      yield [`${id} without some regions`, sentences.sayAnswer(question, { ...answer, regions })];
+    }
+    if (traits.includes("now")) {
+      for (const [better, same, worse] of [[0, 5, 0], [0, 5, 5], [5, 0, 0], [5, 5, 0], [5, 0, 5], [40, 30, 30], [0, 0, 5], [1000, 1, 0], [1, 1000, 1], [98, 1, 1]]) {
+        yield [`${id}, what changed: ${[better, same, worse]}`, sentences.sayChange(question, { people: better + same + worse, better, same, worse })];
+      }
+    }
+    for (const trait of traits) {
+      const spread = count.spread(id, trait);
+      for (const { value } of spread.bins) if (value !== "?") yield [`${id}, others with the same ${trait}`, sentences.saySame(question, trait, value, spread)];
+    }
+    for (const own of [{ ok: false, reason: "late" }, { ok: false, reason: "missing" }, { ok: false, reason: "changed" }, { ok: true, leftOut: true }, { ok: true }, { ok: true, figure: { of100: 0, people: 1234 } }, { ok: true, figure: { of100: 1, before: 0, people: 40 } }, { ok: true, figure: { of100: 40, before: 1, people: 40 } }]) {
+      yield [`${id} at one hospital`, sentences.sayOwn(question, { name: HOSPITAL, ...own })];
+    }
+    for (const of100 of [0, 3, 55, 100]) for (const usual of [0, 44, 100]) for (const where of ["inside", "outside", "far"]) for (const maybeTheForm of [undefined, true]) {
+      yield [`${id} at one hospital, and chance`, chanceOf(question, of100, { usual, low: 3, high: 60, where, maybeTheForm }, 256)];
+    }
+  }
+  for (const { name } of REGIONS) for (const more of [{ ok: true }, late, { reason: "missing" }, { reason: "nonsense" }, { reason: "changed" }, changed]) yield [name, sentences.sayRegion({ ...more, name })];
+}
