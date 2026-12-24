@@ -50,11 +50,11 @@ export class OwnCount {
    * :param seen: the figure that the reader saw last on the main page, from your-figure.js, or null
    */
   constructor(section, { count, sources, seen }) {
-    this.#parts = Object.fromEntries(["status", "choose", "small", "files", "sources", "cloth", "shades", "differences", "aloud"].map((name) => [name, section.querySelector(`[data-${name}]`)]));
+    this.#parts = Object.fromEntries(["status", "choose", "small", "files", "sources", "cloth", "shades", "known", "differences", "aloud"].map((name) => [name, section.querySelector(`[data-${name}]`)]));
     this.#count = count;
     this.#sources = sources;
     this.#seen = seen;
-    const { status, choose, small, files, cloth, shades } = this.#parts;
+    const { status, choose, small, files, cloth, shades, known } = this.#parts;
     this.#cloth = new Cloth(cloth, {
       questions: count.catalogue.questions.map((question) => ({ id: question.id, joint: question.joint, size: layoutOf(count.catalogue, question).size })),
       regions: count.regions,
@@ -64,6 +64,7 @@ export class OwnCount {
     files.addEventListener("change", () => { this.take([...files.files]); files.value = ""; });
     fill(shades, Cloth.legend());
     if (seen) status.prepend(sayBefore(seen), " ");
+    known.hidden = !seen;
     small.textContent = `Our copies, ${megabytes(total(sources.map(({ copy }) => copy), "bytes"))}.`;
     this.#catchDrops(section);
     this.#showSources();
@@ -248,12 +249,12 @@ export class OwnCount {
 
     const words = [...this.#wrong, ...(again?.words ?? []), ...this.#sayOwn(own)];
     if (missing.length > 0) words.push(`Our ${missing.length === 1 ? "copy" : "copies"} of ${list(missing.map(nameOf))} can't be loaded right now. Get the ${missing.length === 1 ? "original" : "originals"} from NHS England instead.`);
-    if (this.#seen && !again && results.length > 0) words.push(`Until then, the figure you saw can't be counted again.`);
-    if (again && compared > 0) words.push(`${number(compared)} numbers were compared with the desks' tables, and ${equal === compared ? "all" : number(equal)} are equal.`);
-    if (isExact) words.push(`Counted in your browser in ${seconds} seconds${again || compared === 0 ? "" : " and compared with the desks' tables"}.`);
-    if (!isExact && compared > 0) words.push("As long as a year is missing, the numbers can't be equal, but none may be larger than ours.");
+    if (this.#seen && !again && results.length > 0) words.push("Until then, the figure you saw can't be counted again.");
+    if (again && compared > 0) words.push(`In ${seconds} seconds, your browser also compared ${number(compared)} numbers with the desks' tables, and ${equal === compared ? "all" : number(equal)} are equal.`);
+    else if (isExact) words.push(`Counted in your browser in ${seconds} seconds${compared > 0 ? " and compared with the desks' tables" : ""}.`);
+    else if (compared > 0) words.push("As long as a year is missing, the numbers can't be equal, but none may be larger than ours.");
     words.push(...this.#sayOut(results, compared));
-    if (own.length === 0 && isExact) words.push(this.#invitation());
+    if (own.length === 0 && (again || (isExact && compared > 0))) words.push(this.#invitation());
     if (results.length > 0 && compared === 0) this.#isDone = false; // the next press asks the regions again
 
     this.#say(this.#head(again?.head ?? this.#sayTotal(compared, equal, isExact)), " ", words.flatMap((some) => [some, " "]));
@@ -272,7 +273,7 @@ export class OwnCount {
   /** The regions that nothing could be compared with. */
   #sayOut(results, compared) {
     const out = [...new Map(results.flatMap((result) => result.out).map((region) => [region.id, region])).values()];
-    return compared === 0 && out.length > 0 ? [`There is nothing to compare them with, though. ${sayNobody(out)}`] : out.map(sayRegion);
+    return compared === 0 && out.length > 0 ? [`Nothing could be compared with the desks' tables. ${sayNobody(out)}`] : out.map(sayRegion);
   }
 
   /** What the reader's own files are, compared with ours to the last byte. */

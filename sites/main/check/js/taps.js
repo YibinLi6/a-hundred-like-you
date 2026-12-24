@@ -154,8 +154,8 @@ export class Taps {
     if (this.#taps === 0) return "Tap your answers. The figure changes, and below stands everything that leaves this page.";
     const taps = this.#taps === 1 ? "One tap" : `${number(this.#taps)} taps`;
     if (sites.length === 0) return `${taps}, and nothing has left this page. Now ask another website what helps with kneeling.`;
-    // The reader has gone on with another part of the page since then, and that one fetches its files.
-    return `${taps}. Since the first one, this page has asked for the files below, for another part of it. They are the same for everybody. Now ask another website what helps with kneeling.`;
+    // The reader has gone on with another part of the page since then, or the desk did not answer.
+    return `${taps}. Since the first one, this page has asked for the files below. None of your answers is in that. Now ask another website what helps with kneeling.`;
   }
 
   #isDesk({ host }) {

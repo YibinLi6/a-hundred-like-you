@@ -236,6 +236,7 @@ export function answer(page) {
   /** No region can be used. Everything the visitor said and tapped is still there. */
   function nothing(question, said) {
     words = null;
+    memory.shown = null;
     freeRoom();
     first.classList.remove("loss");
     result.write({ share: null, of: t`desks can be used`, what: said.regions });

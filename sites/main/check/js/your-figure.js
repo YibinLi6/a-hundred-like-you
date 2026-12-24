@@ -48,7 +48,7 @@ export function countAgain(seen, { catalogue, sums, regions }) {
   return { head: [`${capital(figure)},`, isSame ? "the same again." : figure === before ? "but not the same people." : `not ${before}.`], words };
 }
 
-const whom = (question, match) => (Object.keys(match).length > 0 ? describeGroup(question, { match }) : `people who had a new ${question.joint}`);
+const whom = (question, match) => (Object.keys(match).length > 0 ? describeGroup(question, { match }) : `people who had a new ${question.joint} and answered this question`);
 
 /**
  * The people whom the files can't tell apart. Where too few share their age and sex, NHS England has to blank out
