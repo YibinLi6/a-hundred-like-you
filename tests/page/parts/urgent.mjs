@@ -26,9 +26,9 @@ const phone = (width) => (width < 700 ? { hasTouch: true, isMobile: true } : {})
 /** The last word of a long text opens the rest of it. Like a link in a text it is no taller than its line. */
 const isMore = ({ words }) => /(?: more| más|展开)$/.test(words);
 
-/** Writes the words on the first screen and waits for the notice, in the language of the words. */
-async function say(page, words, language = "en") {
-  await page.locator("#say").fill(words);
+/** Writes the words, on the first screen if nothing else is said, and waits for the notice, in the language of the words. */
+async function say(page, words, language = "en", box = "#say") {
+  await page.locator(box).fill(words);
   await page.keyboard.press("Enter");
   await page.locator("dialog.urgent[open]").waitFor();
   await page.waitForFunction((code) => document.documentElement.lang === code && !document.querySelector("dialog.urgent").getAnimations().length, language);
@@ -96,6 +96,37 @@ export function urgentPart(world) {
         assert.equal((await inSight(page, "#guide"))[0]?.dials, dials([large[0]])[0]);
         assert.deepEqual((await faultsOf(page)).filter((one) => !isMore(one)), []);
       });
+    }
+  });
+
+  test("beside the numbers to call no next step calls, and it is back after a tap on Hide and with the next message", async (t) => {
+    const heard = visitWith([{ quote: "kneel at church again", question: "knee-kneel" }, { quote: "climb the stairs", question: "knee-stairs" }], { state: "heard", off: true });
+    for (const [width, height, letters] of [[360, 640, 24], [390, 844, 16]]) {
+      for (const [words, first] of [["I have chest pain", "tel:999"], ["I don't want to live any more", "tel:116123"]]) {
+        await t.test(`${words}, ${width}x${height}, letters of ${letters}`, async (t) => {
+          const page = await openPage(t, world.sites, { kept: heard, place: { scene: "heard" }, width, height, ...phone(width) });
+          await lettersOf(page, letters);
+          const next = page.locator("#guide").getByRole("button", { name: /^Next: / });
+          await next.waitFor();
+          const close = async () => {
+            await page.keyboard.press("Escape");
+            await page.locator("dialog.urgent").waitFor({ state: "hidden" });
+            assert.equal((await inSight(page, "#guide"))[0]?.dials, first);
+            assert.equal(await page.getByRole("button", { name: /^Next: / }).isVisible(), false);
+          };
+          await say(page, words, "en", "#guide-box");
+          await close();
+          await page.locator("#guide").getByRole("button", { name: "Hide" }).click();
+          await next.waitFor();
+          assert.equal(await page.locator("#guide .caption").isVisible(), false);
+          await say(page, words, "en", "#guide-box");
+          await close();
+          await page.locator("#guide-box").fill("I want to sleep through the night");
+          await page.keyboard.press("Enter");
+          await next.click();
+          await scene(page, "about");
+        });
+      }
     }
   });
 
