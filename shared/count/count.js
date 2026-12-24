@@ -14,6 +14,7 @@ import { binsOf, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { checkFigures } from "../../kit/lib/own.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { checkStatement, folderOf } from "../../kit/lib/region.js";
+import { AGES, nameOf } from "./ages.js";
 import { Edition, reasonOf, Unusable } from "./edition.js";
 
 /** A region that has not answered after this many milliseconds is left out. */
@@ -31,7 +32,7 @@ export class Count {
   #edition;
   #answers = new Map(); // hash of a region's tables for a question > promise of what the region answered
   #tables = new Map(); // question id > the table made of all regions that are in
-  #desks = new Map(); // hash of desks.json > promise of what it says
+  #files = new Map(); // hash of a file that epoch.json pins, such as desks.json > promise of what it says
 
   /**
    * :param base: the address of the main site, which has epoch.json and the catalogue
@@ -229,21 +230,43 @@ export class Count {
     });
   }
 
+  /**
+   * How it went at each age, for the people of one step of an answer. The desks' tables don't hold age. So these are
+   * not the desks' figures: our build counts them straight from the files of NHS England (tools/ages.mjs).
+   *
+   * :param match: what these people have in common, as the step says it, such as { now: "0", sex: "woman" }
+   * :return: { ages, unknown }. `ages` has { id, people, can, share } for each of the four, and only the id where
+   *   fewer than 100 people are of that age. Of `unknown` of 100 people the files don't tell the age
+   */
+  async ages(questionId, match = {}) {
+    const question = questionOf(this.catalogue, questionId);
+    const { groups, unknown } = await this.#pinned("ages", "The figures for each age");
+    const found = groups[questionId]?.[nameOf(question, match)] ?? [];
+    const ages = AGES.map(({ id }, i) => (found[i] ? { id, people: found[i][0], can: found[i][1], share: found[i][1] / found[i][0] } : { id }));
+    return { ages, unknown: unknown[question.joint] };
+  }
+
   /** All desks: { code, name, town, region, lat, lon, note?, url }. */
   async desks() {
-    const { list, error } = await this.#edition.upToDate(async () => {
-      const hash = this.#edition.epoch.desks;
-      if (!this.#desks.has(hash)) this.#desks.set(hash, this.#edition.bytes(this.#edition.at("desks.json"), hash).then((bytes) => JSON.parse(toText(bytes))));
+    const list = await this.#pinned("desks", "The list of hospitals");
+    const originOf = new Map(this.#regions.map(({ id, origin }) => [id, origin]));
+    return list.map((desk) => ({ ...desk, url: `${originOf.get(desk.region)}/${folderOf(desk.code)}/` }));
+  }
+
+  /** What a file on the main site says that epoch.json pins under this name. `what` is how a message calls it. */
+  async #pinned(name, what) {
+    const { said, error } = await this.#edition.upToDate(async () => {
+      const hash = this.#edition.epoch[name];
+      if (!this.#files.has(hash)) this.#files.set(hash, this.#edition.bytes(this.#edition.at(`${name}.json`), hash).then((bytes) => JSON.parse(toText(bytes))));
       try {
-        return { list: await this.#desks.get(hash) };
+        return { said: await this.#files.get(hash) };
       } catch (problem) {
-        this.#desks.delete(hash); // so that the next call tries again
+        this.#files.delete(hash); // so that the next call tries again
         return { reason: reasonOf(problem), error: problem };
       }
     });
-    if (error) throw new PlainError("The list of hospitals can't be loaded. Check your connection and try again.", { cause: error });
-    const originOf = new Map(this.#regions.map(({ id, origin }) => [id, origin]));
-    return list.map((desk) => ({ ...desk, url: `${originOf.get(desk.region)}/${folderOf(desk.code)}/` }));
+    if (error) throw new PlainError(`${what} can't be loaded. Check your connection and try again.`, { cause: error });
+    return said;
   }
 
   async #desk(code) {

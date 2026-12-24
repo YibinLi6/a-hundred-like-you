@@ -100,6 +100,28 @@ export function ears(world) {
     assert.equal(await page.evaluate(() => document.activeElement.computedName), "women, change this");
   });
 
+  // Today the guide's long question is read out while the desks are still counting, and the number only after it.
+  test("at the second question, too, the number is said before the guide asks anything", { todo: "fault 1 in review/everybody.md" }, async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES["an answer"].place, before: async (page) => {
+      await listen(page);
+      await page.route("**/bundles/knee-night.bin", async (route) => { await new Promise((goOn) => setTimeout(goOn, 1500)); await route.continue(); });
+    } });
+    await offer(page).waitFor();
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => void globalThis.said.splice(0));
+    await page.getByRole("button", { name: "Next: sleep" }).first().click();
+    const spoken = await page.waitForFunction(() => { const lines = said.filter((line) => line.startsWith("says: ")); return lines.length > 1 && lines; });
+    assert.match((await spoken.jsonValue())[0], /^says: About six months after a new knee, \d+ of 100 people like you/);
+  });
+
+  // Today they are told that the buttons are at the end of the page. On a laptop the first one there is "What exactly?", the next one "No".
+  test("whoever is told of an offer finds a button that says how to get to a yes", { todo: "fault 2 in review/everybody.md" }, async (t) => {
+    const page = await openPage(t, world.sites, { width: 1280, height: 800, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES["an answer"].place });
+    await offer(page).waitFor();
+    const names = await offer(page).getByRole("button").evaluateAll((all) => all.filter((one) => one.checkVisibility()).map((one) => one.computedName));
+    assert.ok(names.some((name) => /\b(yes|ask)\b/i.test(name)), names.join(", "));
+  });
+
   test("lines for ears only stand in whole words, or a screen reader would read letters", async (t) => {
     const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith(GOALS), place: SCENES["an answer"].place });
     await answered(page);
@@ -157,8 +179,9 @@ export function ears(world) {
   });
 
   test("what has the focus stays in sight when the guide's bar grows over it", async (t) => {
-    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: { scene: "sheet" } });
-    const button = page.locator("#sheet .table .asks button").nth(2);
+    // Both desks have answered about kneeling. Beside a letter that waits the guide would keep quiet.
+    const page = await openPage(t, world.sites, { width: 1440, height: 900, kept: visitWith(GOALS, { told: [["alone", "I live alone"]], asked: ["knee-kneel"] }), place: SCENES["an answer"].place });
+    const button = page.locator("#weeks .calls summary");
     await button.waitFor();
     await page.keyboard.press("Tab");
     await button.evaluate((one) => {
@@ -201,16 +224,16 @@ export function ears(world) {
       await press("A woman", [
         ADDING,
         `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.`,
-        "says: You wrote “I live alone”. Shall I ask two of our own websites? The recovery desk: … The evidence desk: … The buttons for this are at the end of the page.",
+        "says: You wrote “I live alone”. Shall I ask two other websites? They are ours too. The recovery desk: … The evidence desk: … The buttons for this are at the end of the page.",
       ]);
       // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
       await press(/^And the pain\? Of everyone, \d+ of 100 /, ["heading: # of 100 people had less pain than before the operation, about six months after a new knee. For # it was the same, and # had more pain. …"]);
       await press("Back to kneeling", [KNEELING]);
       await press("Skip to the guide", ["complementary: The guide"], { back: true });
       await page.route(`${world.sites.relay}/**`, async (route) => { await page.waitForTimeout(500); await route.continue(); }); // so that there is something to wait for
-      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "says: The recovery desk says: … The evidence desk says: …"]);
+      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "heading: Two other websites have answered.", "says: The recovery desk says: … The evidence desk says: …"]);
       await press("Next: sleep", [ADDING, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
-        "says: Shall I ask the evidence desk? The evidence desk: … The buttons for this are at the end of the page."]);
+        "says: Shall I ask the evidence desk? It is a website of its own, and ours too. The evidence desk: … The buttons for this are at the end of the page."]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       // By way of their goals they come to the same answers once more. The offer that nobody has answered comes back in silence.
       await press("Change something", ["heading: I heard two things"]);

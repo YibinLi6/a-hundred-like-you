@@ -3,7 +3,7 @@
 //
 //   const agents = new Agents({ base, actions, guardData });
 //   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "always" | "decline" | "another";
-//   agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn);
+//   agents.on("step" | "ask-partner" | "sent" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn);
 //   await agents.start();
 //   const turn = await agents.send(text, { onCaption(parts, { final }) {} });
 //   const turn = await agents.askSites([{ tool, host, request }], { onCaption }); // after a yes from the visitor
@@ -87,6 +87,8 @@ async function getReady(words) {
 
 const hostOf = (url) => { try { return new URL(url).host; } catch { return String(url || ""); } };
 const cut = (text, most) => (text.length > most ? `${text.slice(0, most)}…` : text);
+// A text on one line, without the signs that nobody sees. What goes to another site is what the visitor has read.
+const inSight = (text) => String(text ?? "").replace(/\s+/g, " ").replace(/[\p{C}\p{Default_Ignorable_Code_Point}]/gu, "").trim();
 const asParts = (text) => [{ type: "text", text }];
 const refsIn = (text) => referencesIn(text).map(({ ref }) => ref);
 const lower = (name) => name.replace(/^The /, "the ");
@@ -163,7 +165,9 @@ export class Agents extends Emitter {
    * instead         { agent: (said, { isStruck }) => sentence | null } what has to stand in for its
    *                 answer, when that is something it may never say. isStruck() tells whether the
    *                 guard strikes something in it, isStruck("calm") whether it is of that kind
-   * requests        { tool: (request) => request } the last word on what goes to another site
+   * requests        { tool: (request) => request | null } the last word on what goes to another site. It gets what
+   *                 the AI would ask there, and gives null when there is nothing to ask. What it makes without
+   *                 the AI's words counts as ours. Somebody else's website gets nothing but that
    * slots           { agent: [slot] } its partners that only the page can name, such as the desk of
    *                 the hospital the visitor picked. The published network can't have them
    * linkFor(slot, { asked })
@@ -371,7 +375,7 @@ export class Agents extends Emitter {
   async #inTurn({ signal, ...given }, work) {
     const turn = {
       answered: new Set(), ...given, abort: new AbortController(), agent: "", steps: 0, written: "", shown: "", told: [], links: new Map(), slot: null, again: null,
-      asked: false, declined: false, sent: [], tried: new Set(), settled: false, broken: null, failure: null, isDown: false, isOver: false,
+      asked: false, declined: false, ours: new Set(), sent: [], tried: new Set(), settled: false, broken: null, failure: null, isDown: false, isOver: false,
     };
     this.#turn = turn;
     const stop = () => turn.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
@@ -489,9 +493,12 @@ export class Agents extends Emitter {
     if (turn.agreed) await this.#options.prepare(""); // or withoutAi() has done it
     const isFault = failure.code !== "no-ai", isOpen = ({ request }) => requests.some((one) => one.request === request);
     turn.told = turn.told.filter((report) => !isOpen(report)); // that they did not answer is no longer true
+    // Whom this page may ask stands in its manifest. Somebody can write before it has come, and with no AI on nothing else waits for it.
+    if (!isFault && !this.#manifest) await this.#toBeHere().catch(() => {});
     const allowed = [];
     for (const one of requests) {
       const isSent = turn.sent.some(({ to, what }) => to === one.host && what === one.request);
+      if (!isSent) turn.ours.add(one.request);
       if (isSent || await this.#askPartner({ kind: "network", peerOrigin: one.host, requestText: one.request }) === "allow") allowed.push(one);
       turn.abort.signal.throwIfAborted();
     }
@@ -569,7 +576,8 @@ export class Agents extends Emitter {
   /** Puts a snapshot back. Call it before start(). */
   restore({ transcript = [], log = [], history = [] }) {
     this.transcript = [...transcript];
-    this.log = [...log];
+    // What had gone out stays in the list, also if the page was loaded again before anybody answered.
+    this.log = log.map((entry) => (entry.reply || entry.failed ? entry : { ...entry, failed: "The page was loaded again before an answer came." }));
     this.#nextEntry = 1 + Math.max(0, ...log.map((entry) => entry.id));
     this.#history = [...history];
     this.#language = transcript.filter(({ who }) => who === "visitor").reduce((known, { text }) => languageOf(text) ?? known, null);
@@ -626,7 +634,10 @@ export class Agents extends Emitter {
 
     const messages = tidy(this.#withContext(call, agent), alreadyTold);
     const sooner = this.#options.whenSlow[agent]?.();
-    const once = () => ask(messages, tools, { brief: isTopFrontMan ? CAPTION : 0, within: sooner ? AbortSignal.timeout(sooner.after) : null });
+    const once = async () => {
+      const said = await ask(messages, tools, { brief: isTopFrontMan ? CAPTION : 0, within: sooner ? AbortSignal.timeout(sooner.after) : null });
+      return said && !last ? onlyOffered(said, tools) : said;
+    };
     let reply = await once();
     if (!reply) {
       turn.told.push({ text: sooner.say });
@@ -814,17 +825,20 @@ export class Agents extends Emitter {
     return kept.length ? { offered: pick(new Set(kept)), last: false } : { offered: pick(used), last: true };
   }
 
-  // The visitor reads a request before it goes, so it is short and on one line, and the site
-  // has the last word on it.
+  // The calls that go out. A request to another site is what the site makes of the AI's words (see requests), and
+  // one that it makes without them is ours: see #askPartner. Without a request nobody is asked.
   #prepared(reply, tools) {
     const partners = new Set(tools.filter((tool) => tool.function.parameters?.properties?.request?.maxLength).map((tool) => tool.function.name));
-    for (const call of reply.toolCalls) {
-      const { name } = call.function;
-      if (!partners.has(name)) continue;
-      const request = String(JSON.parse(call.function.arguments).request || "").replace(/\s+/g, " ").trim();
-      call.function.arguments = JSON.stringify({ request: this.#options.requests[name]?.(request) ?? request });
-    }
-    return reply;
+    const isReady = ({ function: call }) => {
+      if (!partners.has(call.name)) return true;
+      const word = this.#options.requests[call.name], theirs = inSight(JSON.parse(call.arguments).request);
+      const request = word ? inSight(word(theirs)) : theirs;
+      if (word && request === inSight(word(""))) this.#turn?.ours.add(request);
+      call.arguments = JSON.stringify({ request });
+      return request !== "";
+    };
+    const { toolCalls } = onlyOffered(reply, tools);
+    return { ...reply, toolCalls: toolCalls.filter(isReady) };
   }
 
   // The runtime can only say "hand off to the X network". The site knows what X is for.
@@ -887,6 +901,7 @@ export class Agents extends Emitter {
     const full = { id: this.#nextEntry, at: new Date().toISOString(), ...entry };
     this.#nextEntry += 1;
     this.log.push(full);
+    this.emit("sent", full);
     return full;
   }
 
@@ -903,28 +918,36 @@ export class Agents extends Emitter {
     return { host, ...this.#options.siteOf(host, hint) };
   }
 
+  /**
+   * The one gate for everything that agents send to another site. Only two kinds of words get through: those the
+   * visitor has read here, and those that our own code has written. So a yes for the whole day holds for the second
+   * kind alone. What an AI has written is read each time, and it never goes to somebody else's website at all.
+   */
   async #askPartner({ kind, peerOrigin, requestText, peerLabel }) {
-    if (kind !== "network") return "decline";
+    const turn = this.#turn;
+    if (kind !== "network" || !turn) return "decline"; // an agent may still be at it when its message is over
     const allowed = (this.#manifest?.allowed_peers || []).some((origin) => hostOf(origin) === peerOrigin);
     if (!allowed) return "decline";
-    const site = this.#siteAt(peerOrigin, peerLabel);
-    const remembered = this.trusted.includes(peerOrigin) || Boolean(this.#turn?.agreed?.some(({ host, request }) => host === peerOrigin && request === requestText));
-    if (this.#turn) this.#turn.asked = true;
+    const site = this.#siteAt(peerOrigin, peerLabel), isOurs = turn.ours.has(requestText);
+    const isAgreed = Boolean(turn.agreed?.some(({ host, request }) => host === peerOrigin && request === requestText));
+    if (isSomebodyElses(site) && !isOurs && !isAgreed) return "decline";
+    const remembered = isAgreed || (isOurs && this.trusted.includes(peerOrigin));
+    turn.asked = true;
     this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered });
-    const why = this.#turn?.told.at(-1)?.why;
-    const decision = remembered ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, ...(why && { why }), signal: this.#turn?.abort.signal });
+    const why = turn.told.at(-1)?.why;
+    const decision = remembered ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, once: !isOurs, ...(why && { why }), signal: turn.abort.signal });
     if (decision !== "allow" && decision !== "always") {
-      const another = decision === "another" && this.#turn?.slot !== null;
-      if (this.#turn) this.#turn.declined = !another;
+      const another = decision === "another" && turn.slot !== null;
+      turn.declined = !another;
       this.emit("partner-reply", { site, request: requestText, declined: true, another, refs: [], parts: [], shown: [] });
       const { tell } = await this.#show({ site, request: requestText, refs: [], text: "", failed: false, declined: true, another });
-      if (another) this.#turn.again = this.#turn.slot;
+      if (another) turn.again = turn.slot;
       else this.#tellNoReply(site, tell || `Nothing was sent to ${lower(shortOf(site))}.`);
       return "decline";
     }
-    if (decision === "always") this.trust(peerOrigin);
+    if (decision === "always" && isOurs) this.trust(peerOrigin);
     const entry = this.#write({ kind: "partner", to: peerOrigin, site: site.name, whose: site.kind, url: site.url, what: requestText, size: requestText.length });
-    this.#turn?.sent.push(entry);
+    turn.sent.push(entry);
     // Never "always": the runtime would then stop asking here, and the log would have gaps.
     return "allow";
   }
@@ -1106,6 +1129,9 @@ function withTheRequestAdded(call, messages, tools) {
   const both = words.includes(request) ? words : request.includes(words) ? request : `${request} ${words}`;
   return { ...call, function: { ...call.function, arguments: JSON.stringify({ ...input, about: both.slice(0, field.maxLength) }) } };
 }
+
+// An AI can name any tool it has ever read of. Only what it was offered for this step counts.
+const onlyOffered = (reply, tools) => ({ ...reply, toolCalls: reply.toolCalls.filter((call) => tools.some((tool) => tool.function.name === call.function.name)) });
 
 // The page can show one thing at a time.
 function oncePerStep(calls) {

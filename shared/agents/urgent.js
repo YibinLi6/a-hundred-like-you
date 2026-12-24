@@ -52,12 +52,12 @@ function singledWords(words) {
   return singled.get(words);
 }
 
-function readingsOf(sentences, { words, short = [] }) {
+function readingsOf(sentences, { words, short = [] }, isStrict) {
   const inShort = sentences.map((sentence) => shortened(sentence, short));
   const ways = [[sentences, words], ...(short.length ? [[inShort, words]] : []), [inShort.map(single), singledWords(words)]];
   return {
-    alone: ways.flatMap(([way, lines]) => way.map((sentence) => new Reading([sentence], lines))),
-    pairs: ways.flatMap(([way, lines]) => way.slice(1).map((sentence, i) => new Reading([way[i], sentence], lines))),
+    alone: ways.flatMap(([way, lines]) => way.map((sentence) => new Reading([sentence], lines, { isStrict }))),
+    pairs: ways.flatMap(([way, lines]) => way.slice(1).map((sentence, i) => new Reading([way[i], sentence], lines, { isStrict }))),
   };
 }
 
@@ -65,16 +65,19 @@ function readingsOf(sentences, { words, short = [] }) {
 function find(text, languages, signs = SIGNS) {
   const sentences = sentencesIn(text);
   for (const language of languages) {
-    const { alone, pairs } = readingsOf(sentences, language);
+    const strictly = readingsOf(sentences, language, true), readings = readingsOf(sentences, language, false);
     const isAll = sentences.length === 1;
-    const sign = signs.find(({ when, doubt }) => when.some((one) => [...alone, ...(isInTwo(one) ? pairs : [])].some((reading) => holds(one, reading, { doubt, isAll }))));
+    const sign = signs.find(({ when, doubt, isStrict }) => {
+      const { alone, pairs } = isStrict ? strictly : readings;
+      return when.some((one) => [...alone, ...(isInTwo(one) ? pairs : [])].some((reading) => holds(one, reading, { doubt, isAll })));
+    });
     if (sign) return { sign, language };
   }
   return null;
 }
 
 function notice({ id, call, or, alone }, { names, say }) {
-  const what = alone ? [say.alone] : [say.start, say[`${call}${or ? ` or ${or}` : ""}`]];
+  const what = alone ? [say.alone] : [say.start, say[id] ?? say[`${call}${or ? ` or ${or}` : ""}`]]; // a sign may have words of its own
   return [...what, say.end].join(say.between ?? " ").replace("{sign}", names[id]);
 }
 

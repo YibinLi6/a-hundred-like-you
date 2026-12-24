@@ -65,7 +65,7 @@ function limits({ desk, all, speaks, compared, facts, main, source }) {
   const say = (text) => html`<li>${bound(text)}</li>`;
   return html`<ul>
       ${say("It is what happened to other people, not a forecast for you.")}
-      ${say("Only people who answered both times are counted. Those who did badly may have answered less, or more. We can't tell.")}
+      ${say(`Only people who answered both times are counted. Nobody knows how it went for the others. Of people who needed help with the form, fewer could do these things than of others who started out alike. If that were so for everybody who is missing, a typical figure for all of England would be lower by ${facts["points-if-worse"].text} of 100.`)}
       <li>The records hold only some of the operations. <a href="${main}/check/#unseen">What we know about the others</a></li>
     </ul>
     <details class="fold">

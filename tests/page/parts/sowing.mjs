@@ -21,7 +21,8 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 /** What the page itself says about that website. */
 const ABOUT = "Sow Clock says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.";
 
-const at = (question, goal = question, more = {}) => ({ kept: visitWith([goal], more), place: { scene: "answer", question } });
+/** The answer on this question, after both desks were asked about it. */
+const at = (question, goal = question, more = {}) => ({ kept: visitWith([goal], { asked: [question], ...more }), place: { scene: "answer", question } });
 const byTheirWords = (quote) => at("knee-kneel", { quote, question: "knee-kneel" });
 const month = (page) => page.locator(HERS).getByRole("combobox", { name: "Month of the operation" });
 const ask = (page) => page.locator(HERS).getByRole("button", { name: "Ask the guide" });
@@ -75,7 +76,7 @@ export function sowing(world) {
       }
 
       const answer = async () => {
-        await page.locator("#found blockquote").waitFor();
+        for (const theirs of ["blockquote", "h3"]) await page.locator(`#found ${theirs}`).waitFor(); // after a reload the card comes later
         assert.equal(await titleOf(page), "Two other websites have answered.");
         assert.equal(await textOf(page, "#found blockquote"), LIST);
         assert.match(await textOf(page, "#found .quoted"), /^Sow Clock is somebody else's website\. We don't run it and haven't checked it\. .+ The guide asked: What does your catalog say can be sown outdoors in May .+ first harvest\.$/);

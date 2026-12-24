@@ -143,7 +143,7 @@ test("cards come from the desk that owns them, and only as it published them", a
 });
 
 test("a hospital's figure stands next to England's, also when too few answered there", async () => {
-  const { visit } = await withGoals();
+  const { visit } = await withGoals(), everyone = ["everyone:knee-kneel", "everyone:knee-kneel:partly", "everyone:knee-kneel:rest"];
   assert.equal(await visit.showHospital("RRF:knee-kneel"), null, "no hospital was chosen");
   visit.setHospital("RRF");
   assert.equal(await visit.showHospital("RVR:knee-kneel"), null, "that is another one");
@@ -151,13 +151,13 @@ test("a hospital's figure stands next to England's, also when too few answered t
   const figure = await visit.showHospital("RRF:knee-kneel");
   assert.equal(figure.ok, true);
   assert.ok(figure.england.people > 0);
-  assert.deepEqual(Object.keys(visit.numbers()).sort(), ["RRF:knee-kneel", "RRF:knee-kneel:high", "RRF:knee-kneel:low", "RRF:knee-kneel:usual", "everyone:knee-kneel"]);
+  assert.deepEqual(Object.keys(visit.numbers()).sort(), ["RRF:knee-kneel", "RRF:knee-kneel:high", "RRF:knee-kneel:low", "RRF:knee-kneel:usual", ...everyone]);
 
   visit.setHospital("NT423");
   assert.deepEqual(visit.figures, [], "the other hospital's figure is gone");
   const few = await visit.showHospital("NT423:knee-kneel");
   assert.equal(few.figure, null);
-  assert.deepEqual(Object.keys(visit.numbers()), ["everyone:knee-kneel"]);
+  assert.deepEqual(Object.keys(visit.numbers()), everyone);
 
   visit.setHospital("RTD");
   assert.equal((await visit.showHospital("RTD:knee-kneel")).ok, false);
@@ -332,14 +332,13 @@ test("the sheet is in the visitor's language, or in the one they asked for", asy
   assert.equal(visit.sheet.language, "es", "for somebody who does not read English");
 });
 
-test("the best cards are fetched for goals that have none", async () => {
-  const { visit } = await withGoals();
-  await visit.gather();
-  const refs = visit.cards.map(({ ref }) => ref);
-  assert.ok(refs.includes("E07") && refs.includes("E11"), refs.join(" "));
-  const before = refs.length;
-  await visit.gather();
-  assert.equal(visit.cards.length, before);
+test("a sheet has nothing from another website that nobody has asked", async () => {
+  const { visit } = await withGoals(), theirs = () => visit.sheet.questions.filter(({ kind }) => kind !== "goal").map(({ source }) => source);
+  visit.draftSheet();
+  assert.deepEqual([visit.cards, theirs()], [[], []]);
+  await visit.showCards(["E07"]);
+  visit.draftSheet();
+  assert.deepEqual(theirs(), ["E07"], "and what was asked for is on it");
 });
 
 test("every question of the catalogue can be asked, tapped and counted", async () => {

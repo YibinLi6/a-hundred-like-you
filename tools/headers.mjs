@@ -32,9 +32,10 @@ const instead = (name, value) => [`! ${name}`, `${name}: ${value}`];
 /**
  * Other sites load a bridge in a hidden frame, so framing is allowed there. And they may read its files:
  * these say which of our actions we share, and with whom. Whoever looks after agentic websites, such as
- * a search engine for them, reads that in a visitor's browser before it sends anybody to us.
+ * a search engine for them, reads that in a visitor's browser before it sends anybody to us. Where a frame can't
+ * be loaded, the official program opens the bridge in a window and talks to that, so a bridge keeps its opener.
  */
-const BRIDGE = [...instead("Content-Security-Policy", PAGE_POLICY), ...instead("Access-Control-Allow-Origin", "*")];
+const BRIDGE = [...instead("Content-Security-Policy", PAGE_POLICY), ...instead("Access-Control-Allow-Origin", "*"), "! Cross-Origin-Opener-Policy"];
 
 const RULES = {
   "/*": [
@@ -43,6 +44,8 @@ const RULES = {
     "X-Content-Type-Options: nosniff",
     "Referrer-Policy: no-referrer",
     "Permissions-Policy: camera=(), display-capture=(), payment=(), usb=(), serial=(), bluetooth=(), hid=()",
+    // A page that has opened ours could otherwise lead the visitor's tab to a copy of it later on.
+    "Cross-Origin-Opener-Policy: same-origin",
   ],
   // Public files that other sites and their agents read.
   "/*.bin": ["Access-Control-Allow-Origin: *"],

@@ -59,6 +59,13 @@ test("when to call stays in view, wherever one reads", when, async () => {
   }
 });
 
+test("with letters twice as large the strip leaves most of a phone to the page", when, () => visit("the recovery desk", PHONE, async (page) => {
+  await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 32 } });
+  await page.evaluate(() => scrollTo({ top: 2600, behavior: "instant" }));
+  const covered = await page.evaluate(() => [".at-once", "#guide"].reduce((sum, one) => sum + document.querySelector(one).getBoundingClientRect().height, 0) / innerHeight);
+  assert.ok(covered < .4, `${Math.round(covered * 100)}% are covered`);
+}, FINGER));
+
 test("a link to a stage or a card leaves all of its picture in view", when, async () => {
   for (const viewport of [WIDE, TABLET, PHONE]) {
     await visit("the recovery desk", viewport, async (page) => {

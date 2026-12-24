@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { gate } from "../helpers/model.mjs";
 import { caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
@@ -34,7 +35,7 @@ const TRANSLATES = () => addEventListener("load", () => setTimeout(() => {
 }, 100));
 
 export function troubleKeeping(world) {
-  const kept = visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }), KNEELING = { scene: "answer", question: "knee-kneel" };
+  const taps = { sex: "woman", disability: "yes" }, kept = visitWith(["knee-kneel"], { taps }), KNEELING = { scene: "answer", question: "knee-kneel" };
 
   // Somebody opens the page and prints it at once, or saves it as a PDF for their notes. Whoever is cut out of a picture
   // once came as a shape, hundreds of them inside each other: Chrome's preview stood still, and no program opened the PDF.
@@ -49,10 +50,10 @@ export function troubleKeeping(world) {
 
   // Somebody prints the answer. Paper is narrower than their window, so in the middle of printing the page folds its cards up
   // as on a phone: every piece of research and advice comes out as a heading with nothing under it, and the last sheet is empty.
-  test("a printed answer has every word of the cards, and no empty sheet", async (t) => {
+  test("a printed answer has every word of the cards that were asked for, and no empty sheet", async (t) => {
     const before = (page) => page.addInitScript(() => addEventListener("afterprint", () => { window.printed = document.getElementById("main").innerText; }));
     for (const width of [1440, 700]) {
-      const page = await openPage(t, world.sites, { width, kept, place: KNEELING, before });
+      const page = await openPage(t, world.sites, { width, kept: visitWith(["knee-kneel"], { taps, asked: ["knee-kneel"] }), place: KNEELING, before });
       await answered(page);
       for (const id of ["help", "weeks"]) await page.locator(`#${id} .cards article`).first().waitFor();
       const pdf = (await page.pdf({ format: "A4" })).toString("latin1"), printed = await page.evaluate(() => window.printed);
@@ -94,6 +95,28 @@ export function troubleKeeping(world) {
     assert.equal(await page.locator("#turned").isVisible(), false);
     assert.equal(await textOf(page, "#language"), "¤En ¤español");
     assert.deepEqual((await textOf(page, "main")).match(/(?<![¤\p{L}])\p{L}+/gu), null, "some words are ours, some the browser's");
+  });
+
+  // README.md promises "every website that was asked, every word that left the page". The answer takes a while, somebody loads
+  // the page again, and the list once said "0 other websites" and one call to an AI.
+  test("what had just gone out is in “Who was asked” after a reload, too, and it says that no answer came", async (t) => {
+    const words = "What does research say about a kneeling lesson?", { model } = world.sites, waiting = gate({ text: "Too late." });
+    model.when(words, ({ tools }) => (tools.includes("website_find_evidence") ? waiting.step() : null)); // the desk's own agent
+    const page = await openPage(t, world.sites, { kept, place: KNEELING });
+    await answered(page);
+    await write(page, words);
+    await page.keyboard.press("Enter");
+    await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
+    await page.locator("#asked", { hasText: "1 website" }).waitFor(); // it counts as soon as the words are gone
+    for (const end = Date.now() + 9000; !model.askedAbout(words).length && Date.now() < end;) await page.waitForTimeout(50);
+    await page.reload();
+    await ready(page);
+    waiting.open();
+    await page.locator("#asked").click();
+    const asked = await textOf(page, "dialog.asked");
+    assert.match(asked, /1 other website /);
+    assert.match(asked, new RegExp(`New knee: ${words.replace("?", "\\?")} The page was loaded again before an answer came\\.`));
+    assert.match(asked, length > 1 ? new RegExp(`${length} calls to an AI .*One of them got no answer\\.`) : /1 call to an AI .*No answer came back\./);
   });
 
   // They have looked at "Check our work", come back by its link, and tapped "Start again", because others use this computer.

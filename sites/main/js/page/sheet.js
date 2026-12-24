@@ -4,9 +4,12 @@
 
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
+import { FLOOR } from "../../ui/handover.js";
 import { inEnglish, spokenNow, t } from "../../ui/translate.js";
 import { startingAgain } from "./again.js";
+import { nameOf } from "./asking.js";
 import { facts } from "./facts.js";
+import { letters } from "./letters.js";
 import { drawPaper } from "./paper.js";
 import { forSurgeon, linesOf, RISKS, saySheet, sources, withAdvice } from "./sheet-words.js";
 import { waysToTake } from "./take.js";
@@ -28,7 +31,7 @@ const WAIT = t`One moment. The desks are still counting.`;
 const MISSING = t`Some numbers are missing, because the desks can't be reached right now.`;
 
 export function sheet(page) {
-  const { visit, stage } = page;
+  const { visit, stage, voice } = page;
   const section = document.getElementById("sheet");
   const paper = el("article", { class: "paper" });
   // On a page in another language the same follows in English, for the surgeon.
@@ -41,6 +44,11 @@ export function sheet(page) {
   const taken = el("p");
   const again = el("div", { class: "again", id: "sheet-again" });
   const calm = startingAgain(again, page, () => el("p", {}, STAYS));
+  // The two desks know good questions, too. As long as nobody has asked them about these goals, that waits below the
+  // visitor's own questions, on the screen only.
+  const theirs = el("h2", { tabindex: "-1" }), whose = el("p");
+  const letter = letters({ agents: voice.agents, ask: voice.askHere, onAsk: () => theirs.focus({ preventScroll: true }), onAnswer: takeIn });
+  const desks = el("section", { class: "other-sites floor" }, theirs, whose, letter.element);
   let lines = []; // every question there is
   let on = []; // those on the paper
   let known = null, pain = null; // what is the same for everyone: the facts, and how pain changed
@@ -141,14 +149,39 @@ export function sheet(page) {
     copy.hidden = both.hidden = !english;
     fill(copy, english && [el("h2", { class: "t-say" }, t`The same in English, for the surgeon`), el("article", { class: "paper", lang: "en-GB" })]);
     if (english) drawPaper(copy.lastChild, english);
+    drawDesks();
     fill(long, !fits && TOO_LONG);
+  }
+
+  function drawDesks() {
+    if (!letter.isAsking) {
+      const goals = page.goals.map(({ question }) => question);
+      const open = ["evidence", "recovery"].map((desk) => voice.agents.letterTo(desk, goals)).filter(Boolean);
+      if (open.length === 0) return;
+      const isOne = open.length === 1;
+      fill(theirs, isOne ? t`${nameOf(open[0].site)} may know more to ask.` : t`Two other websites may know more to ask.`);
+      fill(whose, isOne ? t`It is a website of its own, and ours too. The questions it sends come onto this page.` : t`They are ours too. The questions they send come onto this page.`);
+      letter.draw(open, FLOOR);
+    }
+    paper.querySelector(".asks").after(desks);
+  }
+
+  /** They have answered, or nobody will. Where their letters were stand the questions now. */
+  function takeIn() {
+    if (section.hidden) return;
+    visit.draftSheet();
+    if (desks.isConnected) return;
+    const title = paper.querySelector(".asks h2");
+    title.tabIndex = -1;
+    title.focus();
   }
 
   /** Something new has come in. Whoever is at a button in the paper stays at it. */
   function redraw() {
     const at = paper.contains(document.activeElement) ? document.activeElement : null;
     draw();
-    if (at && !at.isConnected) focus(at.closest("[data-id]")?.dataset.id);
+    if (at?.isConnected) at.focus({ preventScroll: true });
+    else if (at) focus(at.closest("[data-id]")?.dataset.id);
   }
 
   // From here on the visitor chooses. Nothing else comes or goes by itself.
@@ -200,10 +233,8 @@ export function sheet(page) {
     pain = isGoal || now === "4" ? null : await visit.count.table(id, { again: false }).then(() => visit.count.change(id, now ? { now } : {})).catch(() => null);
   }
 
-  /** The two partner desks have questions worth asking, also about goals whose answer nobody has looked at yet. */
-  const gather = () => page.partners().then(() => visit.gather()).catch(() => {}); // the sheet is whole without them
-
   visit.on("change", ({ what }) => { if (what === "sheet" && !busy && !section.hidden) redraw(); });
+  voice.agents.on("offers", () => { if (visit.sheet && !section.hidden) redraw(); }); // a word of theirs that a desk knows about. On the way to this scene there is no sheet yet
   return {
     section,
     get title() {
@@ -215,7 +246,7 @@ export function sheet(page) {
       calm();
       fill(taken);
       visit.draftSheet();
-      for (const work of [count(), readRest(), gather(), document.fonts.ready]) work.then(() => { if (!section.hidden) visit.draftSheet(); });
+      for (const work of [count(), readRest(), page.partners().catch(() => {}), document.fonts.ready]) work.then(() => { if (!section.hidden) visit.draftSheet(); });
     },
   };
 }

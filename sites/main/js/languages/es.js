@@ -64,6 +64,7 @@ export default {
 
   between: [", ", ", y ", "."],
   thanBefore: ["para {n} de cada 100 fue mejor que antes de la operación", "para {n} fue igual", "para {n} fue peor", "para {n} de cada 100 fue igual que antes de la operación", "para nadie fue peor"],
+  worseFirst: (joint) => [`dijeron que sus problemas ${JOINT[joint].of} estaban igual que antes o peor`, "{n} dijeron que estaban mucho mejor"],
 
   within: (usual, low, high) => `Eso entra en lo que hace el azar: ${usual}, y solo por azar un hospital con este número de respuestas queda entre ${low} y ${high}.`,
   outside: (usual, low, high) => `Eso queda un poco fuera de lo que suele hacer el azar: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}, aunque no todos.`,
@@ -135,6 +136,9 @@ export default {
   heardBut: (words, others) => `He entendido ${words}, pero a nadie se le preguntó por ${others}.`,
   nobodyAsked: (others) => `A nadie se le preguntó por ${others}.`,
   notAsked: "A nadie se le preguntó por eso.",
+  onlyThere: { kneel: "si podían arrodillarse", giveway: "si sentían que la rodilla les podía fallar", sudden: "si tenían dolores bruscos y fuertes", socks: "si podían ponerse solas los calcetines, las medias o los pantis" },
+  notWith: (joint, topics) => `A las personas con una prótesis ${JOINT[joint].of} no se les preguntó ${topics}.`,
+  whatElse: "¿Qué más le importa?",
   closest: (question, could) => `La pregunta más cercana: ¿cuántas personas ${could}?`,
   whichJoint: "¿Se trata de la rodilla o de la cadera?",
   choice: "Si debe operarse o no lo deciden usted y su cirujano.",

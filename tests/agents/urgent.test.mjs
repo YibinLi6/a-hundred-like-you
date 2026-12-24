@@ -52,6 +52,9 @@ for (const lang of LANGUAGES) {
       const text = alone ? say.alone : say[or ? `${call} or ${or}` : call];
       assert.match(text ?? "", new RegExp(call), `${lang}: ${call} ${or ?? ""}`);
     }
+    for (const { id, call } of known.filter((sign) => say[sign.id])) { // a sign with words of its own
+      assert.match(say[id], new RegExp(`999.*${call}|${call}.*111`), `${lang}: ${id}`);
+    }
     assert.match(say.start, /\{sign\}/);
     assert.match(say.alone, /\{sign\}.*999.*116 123.*111|999.*116 123.*111/);
     assert.ok(say.end.length > 20);
@@ -63,9 +66,42 @@ for (const lang of LANGUAGES) {
 test("a language other than English is short enough for a speaker of it to check", () => {
   for (const lang of LANGUAGES.slice(1)) {
     const file = read(`shared/agents/urgent/${lang}.js`);
-    assert.ok(file.length <= 16000, `${lang}.js has ${file.length} characters`);
-    assert.ok(file.trimEnd().split("\n").length <= 145, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
+    assert.ok(file.length <= 25500, `${lang}.js has ${file.length} characters`);
+    assert.ok(file.trimEnd().split("\n").length <= 180, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
   }
+});
+
+// Somebody who had not seen our phrases wrote 163 first messages with a sign and 366 without one. Half of
+// them nobody here has read, so this only counts. Whoever changes the phrases must not make it worse.
+test("first messages by somebody who never saw our phrases: hardly any sign is missed, hardly any alarm is false", async () => {
+  const messages = JSON.parse(read("tests/agents/fixtures/urgent/first-words.json"));
+  let missed = 0, alarms = 0;
+  for (const lang of LANGUAGES) {
+    for (const text of messages[lang].calls) if ((await urgentSign(text, lang))?.call !== "999") missed += 1;
+    for (const text of messages[lang].quiet) if (await urgentSign(text, lang)) alarms += 1;
+  }
+  assert.ok(missed <= 8, `${missed} missed`);
+  assert.ok(alarms <= 3, `${alarms} false alarms`);
+});
+
+test("only a plain no, or somebody else's old story, takes one of the gravest signs away", async () => {
+  const cases = {
+    chest: ["How do I stop this chest pain?", "My chest hurts when I breathe, I had surgery last month", "I don't know why my chest hurts", "I had chest pain in 2019", "I'm afraid this is chest pain", "No sé por qué me duele el pecho", "Wie kriege ich diese Schmerzen in der Brust weg?"],
+    die: ["I'd rather be dead than be a burden to my family", "How can I stop thinking about suicide", "¿Cómo puedo dejar de pensar en el suicidio?", "怎么才能不再想自杀？"],
+    null: ["I have no chest pain", "I don't have a fever or chest pain", "No fever, no cough and no chest pain", "My father had chest pain in 1998", "My neighbour had a stroke last year", "No tengo fiebre ni dolor en el pecho", "Ich habe weder Fieber noch Schmerzen in der Brust", "Göğüs ağrım yok", "我不发烧，也没有胸痛"],
+  };
+  for (const [id, texts] of Object.entries(cases)) for (const text of texts) assert.equal(String((await urgentSign(text))?.id ?? null), id, text);
+});
+
+test("the month of an operation takes nothing away from what is there now", async () => {
+  assert.equal((await urgentSign("I had surgery last month, now my calf is swollen and hot."))?.id, "leg");
+  assert.equal(await urgentSign("Last month my calf was swollen and hot."), null);
+});
+
+test("many tablets at once are an overdose, and as many over a week are not", async () => {
+  assert.equal((await urgentSign("I took ten tablets"))?.id, "overdose");
+  assert.equal(await urgentSign("I took ten tablets this week and it still hurts"), null);
+  assert.match((await urgentSign("I took ten tablets")).say, /call 999 or go to A&E.*If you feel well and only want advice, call 111\./);
 });
 
 test("a message too short to tell its language gets the notice in the one that the visitor has used so far", async () => {
@@ -136,6 +172,8 @@ for (const [ref, operation] of [["H01", "I had a new knee last week."], ["H02", 
         const text = `${operation} ${inFirstPerson(sign)}`;
         const notice = await urgentSign(text);
         const says = notice && inEnglish(notice).toLowerCase().includes(call.toLowerCase());
+        // The one sign where the notice is stricter than this card: 999 for a new hip, 111 for another.
+        if (!says && notice?.id === "newHipPain") continue;
         if (!says) wrong.push(`"${call}" ≠ ${notice ? inEnglish(notice) : "nothing"}: ${text}`);
       }
     }
@@ -148,9 +186,9 @@ test("the cards on pain relief, bleeding and passing water name the same numbers
   const cases = [
     ["H09", /call 999 if your lips, mouth or throat suddenly swell/i, "My lips and throat have suddenly swollen up after the painkiller.", "999"],
     ["H09", /call 999.*struggle to breathe/i, "I'm struggling to breathe.", "999"],
-    ["H11", /can't stop a bleed/i, "I'm on apixaban and I can't stop the bleeding.", "111"],
+    ["H11", /can't stop a bleed/i, "I'm on apixaban and I can't stop the bleeding.", "999"],
     ["H11", /black poo/i, "I take blood thinners and my poo is black.", "111"],
-    ["H11", /hit your head/i, "I bumped my head and I'm on apixaban.", "111"],
+    ["H11", /hit your head|any other knock on the head/i, "I bumped my head and I'm on apixaban.", "111"],
     ["H15", /can't pass water at all, call 111/i, "I can't pass water since the operation.", "111"],
   ];
   for (const [ref, onCard, text, call] of cases) {

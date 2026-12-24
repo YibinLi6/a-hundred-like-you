@@ -56,12 +56,13 @@ export class VisitAgents extends Agents {
     };
     // An errand to a neighbour goes first, and then to one of our desks, if the rest of the message asks for it.
     const errandStep = (used) => neighbours.next(used) ?? deskAskedFor(visit, neighbours.rest, used);
-    // Their list comes with the first message, so only then the guide gets to know them.
+    // Their list comes with the first message, so only then the guide gets to know them. They get what code has
+    // found to ask them, and never what an AI would like to say.
     const introduce = () => {
       for (const [tool, note] of Object.entries(neighbours.tools).filter(([tool]) => !(tool in toolNotes))) {
         toolNotes[tool] = note;
         slots.guide.push(tool);
-        requests[tool] = (request) => neighbours.requestTo(tool) ?? request;
+        requests[tool] = () => neighbours.requestTo(tool);
       }
     };
     const ours = (tools) => tools.filter((tool) => !(tool in neighbours.tools));
@@ -114,9 +115,10 @@ export class VisitAgents extends Agents {
       },
       bridgeOf: ({ kind, url }) => (kind in SEARCH ? { address: url, action: SEARCH[kind] } : null),
       onPartnerReply: async (reply) => {
-        if (reply.site?.kind === "hospital") this.#settleHospital(reply);
-        else if (reply.site && !reply.failed) this.#offers.settle(reply.site.kind, reply.request);
-        return neighbours.tell(reply, await showReply(visit, reply));
+        const answer = await showReply(visit, reply), { site, request, failed, declined } = reply;
+        if (site?.kind === "hospital") this.#settleHospital(reply);
+        else if (site && !failed) this.#offers.settle(site.kind, request, declined ? null : answer.shown ?? []);
+        return neighbours.tell(reply, answer);
       },
     });
     this.#visit = visit;
@@ -138,9 +140,24 @@ export class VisitAgents extends Agents {
    * is. They only go to our own two desks, which answer without an AI, too.
    */
   get offers() {
+    return this.#withSites(this.#offers.open);
+  }
+
+  /** What a part of the page with a button of its own would ask one of the two desks about these goals. Like one of `offers`, or null. */
+  letterTo(desk, questionIds) {
+    const letter = this.#offers.letter(desk, questionIds);
+    return (letter && this.#withSites([letter])[0]) ?? null;
+  }
+
+  /** The cards that a desk has sent about a goal, by their references. Undefined as long as it hasn't answered. */
+  sentAbout(desk, questionId) {
+    return this.#offers.answer(desk, questionId);
+  }
+
+  #withSites(offers) {
     const { partners, finder } = this.#visit;
     if (!partners) return [];
-    return this.#offers.open.flatMap(({ desk, ...offer }) => {
+    return offers.flatMap(({ desk, ...offer }) => {
       const site = partners.desk(desk);
       return site ? { ...offer, site: named(site, finder.language) } : [];
     });
@@ -151,8 +168,7 @@ export class VisitAgents extends Agents {
    * their ids. Returns what send() returns.
    */
   async ask(ids, options = {}) {
-    const isOffer = (id) => this.#offers.open.some((offer) => offer.id === id);
-    const theirs = ids.every(isOffer) ? [] : await this.#neighbours.agreed(ids);
+    const theirs = ids.every((id) => this.#offers.has(id)) ? [] : await this.#neighbours.agreed(ids);
     const taken = this.busy ? [] : this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request }));
     const { unanswered, ...turn } = await this.askSites([...ours, ...theirs], options);
@@ -301,7 +317,6 @@ export class VisitAgents extends Agents {
 async function prepare(visit, words) {
   const { finder, joint } = visit;
   await Promise.all([learn(finder.language), finder.learn(words)]);
-  if (finder.asksFor(words).includes("sheet")) await visit.gather();
   if (finder.asks("wrong", words)) await visit.countEveryone(worriesOf(joint));
   if (["works", "worseOff"].some((kind) => finder.asks(kind, words))) await visit.countEveryone(overallOf(joint));
 }

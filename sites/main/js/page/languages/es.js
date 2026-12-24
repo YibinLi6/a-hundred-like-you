@@ -353,8 +353,18 @@ const sentences = {
   "People aged 80 or over managed this less often.": "Las personas de 80 años o más lo conseguían con menos frecuencia.",
   "The true figure is probably about one point higher. Some people seem to have misread this question.": "La cifra real es probablemente más o menos un punto más alta. Parece que algunas personas entendieron mal esta pregunta.",
   "The true figure is probably a few points higher. Some people seem to have described the pain they had before the operation.": "La cifra real es probablemente unos puntos más alta. Parece que algunas personas describieron el dolor que tenían antes de la operación.",
-  "We don't ask about age, because it changes little here.": "No preguntamos la edad, porque aquí cambia poco.",
-  "Under 60 it was 10 of 100, and at 80 or over 15 of 100.": "Con menos de 60 años eran 10 de cada 100, y con 80 o más, 15 de cada 100.",
+
+  // The same at four ages.
+  "What was it at my age?": "¿Cómo les fue a personas de mi edad?", // not read yet
+  "Under 60": "Menos de 60 años", // not read yet
+  "60 to 69": "De 60 a 69 años", // not read yet
+  "70 to 79": "De 70 a 79 años", // not read yet
+  "80 or over": "80 años o más", // not read yet
+  "Fewer than {1} people": "Menos de {1} personas", // not read yet
+  "At each age there are fewer than {1} such people. That is too few for a fair figure.": "En cada edad hay menos de {1} de estas personas. Son muy pocas para dar una cifra fiable.", // not read yet
+  "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras están contadas a partir de los archivos de NHS England, y no por nuestras páginas sobre los hospitales.", // not read yet
+  "For {1} of 100 people with {2}, the files don't tell the age.": "De {1} de cada 100 personas con {2}, los archivos no dicen la edad.", // not read yet
+  "These figures can't be loaded right now. Check your connection.": "Ahora mismo no se pueden cargar estas cifras. Compruebe su conexión.", // not read yet
 
   // The same goals in two or three words, for "Siguiente: dormir".
   "kneeling": "arrodillarse",
@@ -729,7 +739,8 @@ const sentences = {
   "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "Probamos márgenes así con un año posterior, y se cumplieron para 96 de cada 100 personas. No pueden decir nada sobre quienes no respondieron.", // not read yet
   "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "Esta cifra ha bajado un poco cada año. Entre todas las personas fueron {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen se cumplió solo para {4} de cada 100 personas.", // not read yet
   "It is what happened to other people, not a forecast for you.": "Es lo que les pasó a otras personas, no un pronóstico para usted.",
-  "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Those who did badly may have answered less, or more. We can't tell.": "Se cuenta más o menos a una de cada cuatro personas operadas. Las demás no respondieron las dos veces, o no se pudieron unir sus respuestas con su historial del hospital. Puede que quienes quedaron mal respondieran menos, o más. No podemos saberlo.",
+  "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.": "Se cuenta más o menos a una de cada cuatro personas operadas. Las demás no respondieron las dos veces, o no se pudieron unir sus respuestas con su historial del hospital. Nadie sabe cómo les fue.", // not read yet
+  "People who needed help with the form did worse than others who started out alike. If the missing people had done that much worse, it would be {1} of 100 for everyone, and not {2}.": "A quienes necesitaron ayuda con el formulario les fue peor que a otras personas que partían de una situación parecida. Si a las personas que faltan les hubiera ido peor en la misma medida, serían {1} de cada 100 entre todas las personas, y no {2}.", // not read yet
   "It is about six months after the operation. Many people go on improving after that.": "Es el resultado unos seis meses después de la operación. Muchas personas siguen mejorando después.",
   "More about the limits": "Más sobre los límites",
   "People who could do one of these things could often do the others, too. So the figures don't multiply.": "Quienes podían hacer una de estas cosas a menudo podían hacer también las otras. Así que las cifras no se multiplican entre sí.",
@@ -836,6 +847,7 @@ const sentences = {
   "What helps people with pain after {1}?": "¿Qué ayuda contra el dolor después de {1}?",
   "What should people know about pain relief after {1}?": "¿Qué hay que saber sobre cómo aliviar el dolor después de {1}?",
   "What helps people with sudden sharp pains after {1}?": "¿Qué ayuda contra los dolores bruscos y fuertes después de {1}?",
+  "Which movements should people avoid after {1}?": "¿Qué movimientos hay que evitar después de {1}?", // not read yet
   "What helps people sleep at night after {1}?": "¿Qué ayuda a dormir por la noche después de {1}?",
   "How do people sleep best in the first weeks after {1}?": "¿Cómo se duerme mejor en las primeras semanas después de {1}?",
   "How do people wash and dress in the first weeks after {1}?": "¿Cómo se lava y se viste la gente en las primeras semanas después de {1}?",
@@ -845,25 +857,34 @@ const sentences = {
   "What helps people walk further after {1}?": "¿Qué ayuda a caminar más lejos después de {1}?",
   "How far should people walk in the first weeks after {1}?": "¿Cuánto hay que caminar en las primeras semanas después de {1}?",
   "What helps people stand up from a chair after {1}?": "¿Qué ayuda a levantarse de una silla después de {1}?",
+  "How do people get up from a chair in the first weeks after {1}?": "¿Cómo se levanta la gente de una silla en las primeras semanas después de {1}?", // not read yet
   "What helps people walk without a limp after {1}?": "¿Qué ayuda a caminar sin cojear después de {1}?",
   "When can people walk without a stick after {1}?": "¿Cuándo se puede caminar sin bastón después de {1}?",
   "What helps people get back to their usual work after {1}?": "¿Qué ayuda a volver al trabajo de siempre después de {1}?",
   "When can people do housework again after {1}?": "¿Cuándo se pueden volver a hacer las tareas de casa después de {1}?",
   "What helps people keep their balance after {1}?": "¿Qué ayuda a mantener el equilibrio después de {1}?",
+  "How do people walk safely in the first weeks after {1}?": "¿Cómo se camina con seguridad en las primeras semanas después de {1}?", // not read yet
   "When can people carry shopping again after {1}?": "¿Cuándo se puede volver a llevar la compra a casa después de {1}?",
   "What helps people do their own shopping after {1}?": "¿Qué ayuda a hacer la compra por cuenta propia después de {1}?",
   "What helps people with stairs after {1}?": "¿Qué ayuda con las escaleras después de {1}?",
   "How do people put on socks and shoes after {1}?": "¿Cómo se pone la gente los calcetines y los zapatos después de {1}?",
   "What helps people put on socks and tights after {1}?": "¿Qué ayuda a ponerse los calcetines o las medias después de {1}?",
   "How long does it take to get over {1}?": "¿Cuánto se tarda en recuperarse de {1}?",
-  "Which warning signs need a call at once after {1}?": "¿Con qué señales de alarma hay que llamar enseguida después de {1}?",
+  "What helps people feel better overall after {1}?": "¿Qué ayuda a sentirse mejor en general después de {1}?", // not read yet
+  "What helps people be pleased with {1}?": "¿Qué ayuda a que la gente quede contenta con {1}?", // not read yet
+  "What should people do when {1} is slow to get better?": "¿Qué hay que hacer cuando {1} tarda en mejorar?", // not read yet
+  "What protects people from another operation on {1}?": "¿Qué ayuda a que no haya que volver a operar {1}?", // not read yet
+  "What helps people stay out of hospital after {1}?": "¿Qué ayuda a no tener que volver al hospital después de {1}?", // not read yet
   "How do people look after the wound after {1}?": "¿Cómo se cuida la herida después de {1}?",
   "What helps with trouble passing water after {1}?": "¿Qué ayuda cuando cuesta orinar después de {1}?",
   "What should people know about bleeding after {1}?": "¿Qué hay que saber sobre el sangrado después de {1}?",
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 
-  "From the evidence desk, which reads the research and says whom it was tried on.": "De nuestra página sobre la investigación médica, que lee los estudios y dice con quién se probó cada cosa.",
+  "The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.": "Nuestra página sobre la investigación médica lee los estudios y dice con quién se probó cada cosa. Es una página web aparte, y también es nuestra.", // not read yet
+  "Ask the evidence desk": "Preguntar a nuestra página sobre la investigación médica", // not read yet
+  "Ask the recovery desk": "Preguntar a nuestra página sobre la recuperación", // not read yet
+  "Our other websites can't be reached right now.": "Ahora mismo no se puede conectar con nuestras otras páginas web.", // not read yet
   "What follows is in English.": "Lo que sigue está en inglés.",
   "Ask the guide, and it tells you what it says.": "Pregunte a la guía, y ella le dirá qué pone.",
   "Tried on:": "Se probó con:",
@@ -877,14 +898,13 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "Nuestra página sobre la investigación médica todavía no ha encontrado buenos estudios sobre esto. También vale la pena preguntarlo.",
   "The evidence desk can't be reached right now.": "Ahora mismo no se puede conectar con nuestra página sobre la investigación médica.",
   "The first weeks at home": "Las primeras semanas en casa",
-  "From the recovery desk: what official advice in England says. Your hospital's own instructions come first.": "De nuestra página sobre la recuperación: lo que dicen los consejos oficiales en Inglaterra. Las instrucciones de su hospital van primero.",
+  "The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.": "Nuestra página sobre la recuperación sabe lo que dicen los consejos oficiales en Inglaterra. Es una página web aparte, y también es nuestra. Las instrucciones de su hospital van primero.", // not read yet
   "before": "antes de la operación",
   "first days": "los primeros días",
   "weeks 1 to 2": "semanas 1 y 2",
   "weeks 2 to 6": "semanas 2 a 6",
   "weeks 6 to 12": "semanas 6 a 12",
   "later": "más adelante",
-  "The recovery desk has nothing on this yet.": "Nuestra página sobre la recuperación todavía no tiene nada sobre esto.",
   "The recovery desk can't be reached right now.": "Ahora mismo no se puede conectar con nuestra página sobre la recuperación.",
   "1 card from {1}": "1 ficha de {1}",
   "{1} cards from {2}": "{1} fichas de {2}",
@@ -898,8 +918,6 @@ const sentences = {
   "It asks the recovery desk first, and then {1}, a website of another team in this challenge.": "Primero pregunta a nuestra página sobre la recuperación, y después a {1}, una página web de otro equipo de este concurso.",
   "{1} says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.": "{1} dice qué se puede sembrar en torno a la última helada de primavera, y cuántos días pasan hasta la primera cosecha. Es una página web de otro equipo de este concurso. No la gestionamos ni la hemos revisado.",
   "What came back": "Lo que llegó",
-  "One of our own websites has answered.": "Una de nuestras páginas web ha respondido.", // not read yet
-  "Two of our own websites have answered.": "Dos de nuestras páginas web han respondido.", // not read yet
   "Another website has answered.": "Otra página web ha respondido.", // not read yet
   "Two other websites have answered.": "Otras dos páginas web han respondido.", // not read yet
   "{1} other websites have answered.": "Otras {1} páginas web han respondido.", // not read yet
@@ -914,20 +932,24 @@ const sentences = {
   "After a new knee: signs that need a call at once": "Después de una prótesis de rodilla: señales por las que hay que llamar enseguida",
   "After a new hip: signs that need a call at once": "Después de una prótesis de cadera: señales por las que hay que llamar enseguida",
   "Call {1} or go to A&E if": "Llame al {1} o vaya a urgencias (A&E) si",
-  "it is suddenly hard to breathe, or you are breathing very fast": "de repente le cuesta respirar, o respira muy deprisa",
+  "it gets hard to breathe, or you are breathing very fast": "empieza a costarle respirar, o respira muy deprisa", // not read yet
+  "your leg hurts or swells and you feel short of breath": "le duele o se le hincha la pierna y nota que le falta el aire", // not read yet
+  "your hip or leg hurts or swells and you feel short of breath": "le duele o se le hincha la cadera o la pierna y nota que le falta el aire", // not read yet
   "your chest or upper back hurts": "le duele el pecho o la parte alta de la espalda",
   "your heart is beating very fast, or you have passed out": "el corazón le late muy deprisa, o ha perdido el conocimiento",
-  "your new hip suddenly hurts very badly, with or without a fall, and you can't move it or stand on it": "de repente la cadera nueva le duele muchísimo, con caída o sin ella, y no puede moverla ni apoyarse en ella",
+  "you have a very high or very low temperature, or can't stop shivering": "tiene la temperatura muy alta o muy baja, o no puede parar de tiritar", // not read yet
+  "your new hip suddenly hurts very badly, with or without a fall": "de repente la cadera nueva le duele muchísimo, con caída o sin ella", // not read yet
   "your leg suddenly looks shorter, or turned in or out": "de repente la pierna parece más corta, o girada hacia dentro o hacia fuera",
-  "you can no longer walk or put weight on the leg, even without a fall": "ya no puede caminar ni apoyar peso en la pierna, aunque no se haya caído",
+  "you can't move the hip, or can no longer walk or put weight on the leg, even without a fall": "no puede mover la cadera, o ya no puede caminar ni apoyar peso en la pierna, aunque no se haya caído", // not read yet
   "you have very bad hip pain after a fall or an injury": "tiene un dolor muy fuerte en la cadera después de una caída o una lesión",
   "your hip or leg tingles or has lost feeling after a fall or an injury": "siente hormigueo o ha perdido sensibilidad en la cadera o la pierna después de una caída o una lesión",
+  "your leg looks bent or twisted after a fall or an injury": "la pierna se ve doblada o torcida después de una caída o una lesión", // not read yet
   "you are confused or not making sense, or your speech is slurred": "siente confusión, dice cosas sin sentido o le cuesta pronunciar las palabras",
   "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)": "la piel se le pone azul, pálida o con manchas (si tiene la piel negra o morena, mire las palmas de las manos o las plantas de los pies)",
   "you have a rash that does not fade when you press it": "tiene un sarpullido que no desaparece al apretarlo",
   "you feel unwell and think that something is seriously wrong": "se encuentra mal y cree que le pasa algo grave",
-  "It could be a blood clot in the lungs, or an infection that has spread. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "Podría ser un coágulo de sangre en los pulmones, o una infección que se ha extendido. No conduzca usted. Pida a alguien que le lleve, o pida una ambulancia al 999. Lleve consigo sus medicinas.",
-  "It could be a blood clot in the lungs or an infection that has spread. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "Podría ser un coágulo de sangre en los pulmones o una infección que se ha extendido. También podría ser un hueso roto, o que la cadera nueva se haya salido de su sitio. No conduzca usted. Pida a alguien que le lleve, o pida una ambulancia al 999. Si no puede apoyarse en la pierna, llame al 999. Lleve consigo sus medicinas.",
+  "It could be a blood clot in the lungs, a broken bone, or an infection that has spread. Older people can have such an infection without a fever. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "Podría ser un coágulo de sangre en los pulmones, un hueso roto o una infección que se ha extendido. Las personas mayores pueden tener una infección así sin fiebre. No conduzca usted. Pida a alguien que le lleve, o pida una ambulancia al 999. Lleve consigo sus medicinas.", // not read yet
+  "It could be a blood clot in the lungs or an infection that has spread. Older people can have such an infection without a fever. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "Podría ser un coágulo de sangre en los pulmones o una infección que se ha extendido. Las personas mayores pueden tener una infección así sin fiebre. También podría ser un hueso roto, o que la cadera nueva se haya salido de su sitio. No conduzca usted. Pida a alguien que le lleve, o pida una ambulancia al 999. Si no puede apoyarse en la pierna, llame al 999. Lleve consigo sus medicinas.", // not read yet
   "Call {1} if": "Llame al {1} si",
   "you have fallen and can't get up": "se ha caído y no puede levantarse",
   "you have fallen and may have hurt your head, neck, back or hip": "se ha caído y puede haberse hecho daño en la cabeza, el cuello, la espalda o la cadera",
@@ -936,11 +958,10 @@ const sentences = {
   "your leg throbs or cramps": "siente latidos dolorosos o calambres en la pierna",
   "your hip or leg throbs or cramps": "siente latidos dolorosos o calambres en la cadera o la pierna",
   "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": "una pierna, a menudo la pantorrilla, se hincha más que antes, está caliente, o se pone roja, azul o más oscura (se ve peor en la piel negra o morena)",
-  "you have a high temperature, or you feel hot, cold or shivery": "tiene fiebre, o siente calor, frío o escalofríos",
+  "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "tiene fiebre, o siente calor, frío o escalofríos, pero no se encuentra muy mal", // not read yet
   "the wound leaks or has pus coming out": "de la herida sale líquido o pus",
   "redness, soreness, swelling or pain in the knee gets worse or does not get better": "el enrojecimiento, las molestias, la hinchazón o el dolor de la rodilla empeoran o no mejoran",
   "redness, soreness, swelling or pain in the hip or leg gets worse or does not get better": "el enrojecimiento, las molestias, la hinchazón o el dolor de la cadera o la pierna empeoran o no mejoran",
-  "very bad hip pain starts suddenly, but you can still stand and walk": "de repente empieza un dolor muy fuerte en la cadera, pero todavía puede estar de pie y caminar",
   "your hip is swollen and hot, or the skin around it changes colour": "la cadera está hinchada y caliente, o la piel de alrededor cambia de color",
   "you are coughing up blood": "tose sangre",
   "It could be an infection or a blood clot. You can also use 111 online.": "Podría ser una infección o un coágulo de sangre. También puede usar el 111 por internet.",
@@ -948,7 +969,7 @@ const sentences = {
   "you can't move the knee or put any weight on it": "no puede mover la rodilla ni apoyar ningún peso en ella",
   "the knee is very painful, badly swollen or has changed shape": "la rodilla duele mucho, está muy hinchada o ha cambiado de forma",
   "you have had a fall and are hurt or feel unwell": "se ha caído y se ha hecho daño o se encuentra mal",
-  "you have hit your head and take blood thinners": "se ha dado un golpe en la cabeza y toma anticoagulantes (medicinas para que la sangre no forme coágulos)",
+  "you have knocked your head without falling, and you take blood thinners": "se ha dado un golpe en la cabeza sin caerse, y toma anticoagulantes (medicinas para que la sangre no forme coágulos)", // not read yet
   "you are not sure whether to call 999": "tiene dudas sobre si llamar al 999",
   "They can tell you where to get help.": "Allí pueden decirle dónde conseguir ayuda.",
   "They can tell you where to get help. Call 111 too if you are not sure whether to call 999.": "Allí pueden decirle dónde conseguir ayuda. Llame también al 111 si tiene dudas sobre si llamar al 999.",
@@ -1009,6 +1030,10 @@ const sentences = {
   "The numbers are here now.": "Ya están aquí las cifras.",
   "One moment. The desks are still counting.": "Un momento. Nuestras páginas sobre los hospitales todavía están contando.",
   "Some numbers are missing, because the desks can't be reached right now.": "Faltan algunas cifras, porque ahora mismo no se puede conectar con nuestras páginas sobre los hospitales.",
+  "{1} may know more to ask.": "{1} quizá sepa qué más preguntar.", // not read yet
+  "Two other websites may know more to ask.": "Otras dos páginas web quizá sepan qué más preguntar.", // not read yet
+  "It is a website of its own, and ours too. The questions it sends come onto this page.": "Es una página web aparte, y también es nuestra. Las preguntas que envíe se añaden a esta hoja.", // not read yet
+  "They are ours too. The questions they send come onto this page.": "También son nuestras. Las preguntas que envíen se añaden a esta hoja.", // not read yet
 
   // The questions that go with our cards. "Yo" and "mi madre" have to fit into each of them, so they say
   // neither: "¿podría ...?", "¿se puede ...?".
@@ -1045,7 +1070,7 @@ const sentences = {
   "What must I be able to do before I go home, and whom do I call if something worries me?": "¿Qué tendría que poder hacer antes de volver a casa, y a quién se puede llamar si algo preocupa?",
   "How should I get in and out of a car, and how soon could I take a bus?": "¿Cómo debería subir y bajar de un coche, y cuándo podría ir en autobús?",
   "My stairs at home are like this. How should I go up and down them at first?": "Las escaleras de casa son así. ¿Cómo debería subirlas y bajarlas al principio?",
-  "Which painkillers will I get, how long do I take them, and what if they make me feel ill?": "¿Qué calmantes habrá que tomar, cuánto tiempo, y qué se puede hacer si sientan mal?",
+  "Which painkillers will I get, which of my own may I still take, and what if they make me feel ill?": "¿Qué calmantes habrá que tomar, cuáles de los de casa se pueden seguir tomando, y qué se puede hacer si sientan mal?", // not read yet
   "Who will check my wound and take out the stitches, and when?": "¿Quién revisará la herida y quitará los puntos, y cuándo?",
   "How will you protect me from blood clots, for how long, and when should I call?": "¿Cómo se van a evitar los coágulos de sangre, cuánto tiempo, y cuándo habría que llamar?",
   "When may I shower, and how do I get socks and shoes on without bending too far?": "¿Cuándo podría volver a ducharse, y cómo se ponen los calcetines y los zapatos sin doblarse demasiado?",
@@ -1065,7 +1090,7 @@ const sentences = {
   "Which sports may I go back to, and when? Which should I leave out?": "¿Qué deportes se pueden volver a practicar, y cuándo? ¿Cuáles conviene evitar?", // not read yet
   "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "¿Cuánto tiempo es normal notar la piel dormida, y calor o chasquidos en la articulación, y cuándo habría que llamar?", // not read yet
   "How long will the operation take, and can I be asleep or drowsy for it?": "¿Cuánto durará la operación, y se puede pasar durmiendo, del todo o a medias?", // not read yet
-  "When must I stop eating and drinking, and which of my medicines may I take that day?": "¿A partir de qué hora no se puede comer ni beber, y qué medicinas de las habituales se pueden tomar ese día?", // not read yet
+  "When must I stop eating and drinking, which medicines must I stop before, and which may I take that day?": "¿A partir de qué hora no se puede comer ni beber, qué medicinas hay que dejar unos días antes, y cuáles se pueden tomar ese día?", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
@@ -1100,6 +1125,7 @@ const sentences = {
   "{1} says:": "{1} dice:",
   "See the card": "Ver la ficha",
   "See the {1} cards": "Ver las {1} fichas",
+  "See what came back": "Ver lo que llegó", // not read yet
   "{1}, at {2}": "{1}, en {2}",
 
   // What it crosses out, and why: "Tachado: un número sin fuente y un plazo sin fuente."
@@ -1125,12 +1151,13 @@ const sentences = {
   // --- Before something goes to another website ---------------------------------------------------
 
   "Shall I ask {1}?": "¿Pregunto a {1}?",
+  "It is a website of its own, and ours too.": "Es una página web aparte, y también es nuestra.", // not read yet
+  "They are ours too.": "También son nuestras.", // not read yet
   "The buttons for this are at the end of the page.": "Los botones para esto están al final de la página.",
   "What exactly?": "¿Qué exactamente?",
   "Ask": "Preguntar",
   "Ask both": "Preguntar a las dos",
   "{1}:": "{1}:",
-  "two of our own websites": "dos páginas web nuestras",
   "two other websites": "otras dos páginas web",
   "another website": "otra página web", // not read yet
   "our own website about what research has found": "una página web nuestra sobre lo que dicen los estudios",
@@ -1291,6 +1318,7 @@ const sentences = {
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "Nuestra IA gratuita no funciona en este momento. Puede seguir tocando los botones, o añadir su propia clave.",
   "The site did not answer.": "Esa página no respondió.",
   "It took too long, so nobody waited for it.": "Tardó demasiado, así que no se esperó más.",
+  "The page was loaded again before an answer came.": "La página se volvió a cargar antes de que llegara una respuesta.", // not read yet
 
   // --- The page for the fridge -------------------------------------------------------------------
 

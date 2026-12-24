@@ -164,8 +164,8 @@ export function troubleHands(world) {
     await page.waitForFunction((words) => document.querySelector("#guide-box").value === words, words);
   });
 
-  // They write on while the guide is at work. Its answer brings another scene, the cursor goes to the heading, and the rest
-  // of their words goes nowhere.
+  // They write on while the guide is at work. When its answer brought another scene, the cursor once went to the heading,
+  // and the rest of their words went nowhere.
   test("whoever writes on while the guide answers keeps the cursor", async (t) => {
     const words = "I also want to climb the stairs at my sister's again", { open, step } = gate();
     world.sites.model.when(words, step);
@@ -201,17 +201,17 @@ export function troubleHands(world) {
     const page = await openPage(t, world.sites, { permissions: ["clipboard-read", "clipboard-write"] });
     await page.evaluate((words) => navigator.clipboard.writeText(words), `${"My knee has hurt since the summer. ".repeat(60)}I want to climb the stairs again.`);
     await page.locator("#say").focus();
-    await page.keyboard.press("Control+V");
+    await page.keyboard.press("ControlOrMeta+V");
     assert.equal((await sayBox(page)).length, 2000);
     assert.match(await textOf(page, "#ask"), /too long .* is missing/);
   });
 
-  // On a small phone that line comes up below the edge of the window, and nobody sees it there.
+  // That line once came up below the edge of a small phone's window, where nobody sees it.
   test("on a small phone the line about a text that is too long is in sight, and so is the button", async (t) => {
     const page = await openPage(t, world.sites, { width: 360, height: 640, permissions: ["clipboard-read", "clipboard-write"] });
     await page.evaluate((words) => navigator.clipboard.writeText(words), "My knee has hurt since the summer. ".repeat(60));
     await page.locator("#say").focus();
-    await page.keyboard.press("Control+V");
+    await page.keyboard.press("ControlOrMeta+V");
     await page.locator("#say-long").waitFor();
     await page.waitForTimeout(300); // the page makes room for the box a moment later
     for (const one of ["#say-long", "#ask [type=submit]"]) {
@@ -254,6 +254,27 @@ export function troubleHands(world) {
     await page.locator("#about .ballot button").first().focus();
     await holdDown(page, "Enter");
     assert.equal(await textOf(page, "#about .nth"), "2 of 3");
+  });
+
+  test("whoever scrolls down while the phone is busy finds everything there", async (t) => {
+    /** Tells of what has come into sight, and gone out of it, a moment later and all at once. */
+    const busy = (page) => page.addInitScript(() => {
+      globalThis.IntersectionObserver = class extends IntersectionObserver {
+        constructor(tell, options) {
+          const changes = [];
+          super((some, watch) => {
+            if (!changes.length) setTimeout(() => tell(changes.splice(0), watch), 2500);
+            changes.push(...some);
+          }, options);
+        }
+      };
+    });
+    const near = await openPage(t, world.sites, { before: busy, kept: visitWith(["knee-kneel"], { words: ["I live near Derby and want to kneel again"] }), place: { scene: "answer", question: "knee-kneel" } });
+    await near.locator("#hospital input").scrollIntoViewIfNeeded();
+    await near.getByRole("group", { name: "Hospitals" }).getByRole("button").nth(1).waitFor();
+    const how = await openPage(t, world.sites, { before: busy });
+    await how.locator("#how").evaluate((below) => below.scrollIntoView());
+    await how.locator("#how [data-draw] canvas").first().waitFor();
   });
 
   test("Back and Forward many times, and faster than the page can draw, end where they lead", async (t) => {

@@ -46,7 +46,7 @@
     </div>
     <div class="outside">
       <h2 class="t-poster">What leaves</h2>
-      <p class="t-lead" role="status" data-status data-trouble></p>
+      <p class="t-lead" role="status" aria-live="off" data-status data-trouble></p>
       <div class="adding">
         <ol class="tables" data-tables></ol>
         <span class="equals" aria-hidden="true">=</span>
@@ -78,17 +78,19 @@
       <h2 class="t-poster" id="your-file-title" tabindex="-1" data-title>Your own file</h2>
       <input type="file" accept=".csv,.tsv,.txt,.json,text/csv,text/plain,application/json" multiple hidden data-picker>
       <div class="opening">
-        <p class="t-lead">A CSV with one row for each patient. This page counts it here and sends it nowhere.</p>
+        <p class="t-lead">A CSV with your patients' answers. This page counts it here and sends it nowhere.</p>
         <div class="drop">
           <p class="t-say" tabindex="-1" role="status" data-problem data-trouble>Drop it here.</p>
           <button class="btn" type="button" data-choose>Choose a file</button>
           <button class="words" type="button" data-messy>No file at hand? Take our messy one</button>
           <p class="t-small">Has a colleague sent you a catalogue? Drop it here, too.</p>
+          <p class="t-small">Medicare has US hospitals ask patients before and after a new hip or knee. Such a file fits here, even with two rows for each patient.</p>
         </div>
       </div>
       <div class="counting">
         <div class="opened"><p class="t-lead" role="status" data-opened></p><button class="words" type="button" data-another>Take another file</button></div>
         <ul class="notes" data-notes></ul>
+        <div class="visits" data-visits hidden></div>
         <div class="opened group"><p tabindex="-1" role="status" data-group></p><button class="words" type="button" data-catalogue></button></div>
         <div class="choices-made" data-choices></div>
         <div class="mine" data-mine></div>
@@ -180,11 +182,11 @@
       <p class="t-lead">Every clinic counts a few people too many or too few, at random. That makes single people harder to find in the total. It also blurs the answer.</p>
       <div class="ask" data-people><h3 class="t-label">People in the group</h3></div>
       <div class="ask" data-amount><h3 class="t-label">Noise</h3></div>
-      <p class="t-body hides" role="status" data-hides data-trouble></p>
+      <p class="t-body hides" role="status" aria-live="off" data-hides data-trouble></p>
     </div>
     <div class="outside">
       <p class="t-lead">Say half of the group could do it. Then people read:</p>
-      <p class="range" role="status" data-range></p>
+      <p class="range" role="status" aria-live="off" data-range></p>
       <p class="t-head">of 100 could do it</p>
       <div class="blur" data-blur></div>
       <ul class="bands" data-bands></ul>
@@ -222,7 +224,7 @@
     <div class="outside">
       <h2 class="t-poster">The reply</h2>
       <pre class="code" data-reply></pre>
-      <p class="t-sub answer" role="status" data-answer data-trouble></p>
+      <p class="t-sub answer" role="status" aria-live="off" data-answer data-trouble></p>
       <p data-about-answer></p>
       <div class="clerks" data-clerks></div>
     </div>
