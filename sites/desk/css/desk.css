@@ -79,7 +79,6 @@
 .own-desk { display: grid; grid-template-columns: minmax(0, 35rem) minmax(0, 1fr); gap: 2.5rem 3.5rem; margin-top: var(--above); padding: 0 var(--side); }
 .own-desk figure { grid-area: 2 / 1 / auto / -1; }
 .own-desk figcaption { font-size: var(--t-small); }
-.own-desk p + p { margin-top: .9rem; }
 .own-desk .hundred { --rows: var(--deep); --tall: 3.6; --files: calc(var(--of) / var(--rows)); max-width: calc(var(--files) * 2.75rem); aspect-ratio: calc(var(--files) / (var(--tall) * 1.1 * (1 + .62 * (var(--rows) - 1)))); margin: .75rem 0 0; }
 /* At a small hospital it stands at the top, under the first words and as wide as they are: beside the
    hidden table, or below it where there are more words. */
@@ -106,6 +105,7 @@
   /* Of a larger hospital only a few people are blank. The words say it, and the page is shorter. */
   .own-desk:not(.early) figure { display: none; }
   .joint > h3 { margin-top: 2.75rem; }
+  .beside > span { font-size: var(--t-small); }
   /* What is usual stands at the right: behind the name if there is room for it, and else below. */
   .fold > summary { padding: .6rem 2.125rem .55rem 0; }
   .question > summary > * { grid-template-columns: minmax(2.25rem, max-content) minmax(0, 1fr); gap: 0 .75rem; min-height: 2.35rem; }
@@ -118,6 +118,12 @@
   .question[open] .beside b { font-size: inherit; letter-spacing: -.01em; }
   .question[open] { padding-bottom: 1.75rem; }
   .notes { font-size: var(--t-small); line-height: 1.4; }
+}
+/* The cloth beside its title, so that the first figures come sooner. */
+@media screen and (min-width: 20rem) and (max-width: 46rem) {
+  .hidden-table { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; align-items: end; }
+  .hidden-table h2 { margin: 0; }
+  .hidden-table p { grid-column: 1 / -1; }
 }
 /* On the smallest phones "Buckinghamshire" has to fit in one line. */
 @media (max-width: 22rem) { .who h1 { font-size: 2.1rem; } }
