@@ -1062,6 +1062,7 @@ const sentences = {
   "{1} says:": "{1}说：",
   "See the card": "看这张卡片",
   "See the {1} cards": "看这{1}张卡片",
+  "See what came back": "看收到的回答", // not read yet
   "{1}, at {2}": "{1}，{2}",
 
   // What it crosses out, and why: "Tachado: un número sin fuente y un plazo sin fuente."

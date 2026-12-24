@@ -241,6 +241,41 @@ export function guide(world) {
     assert.equal(await textOf(page, "#found .leaf h3"), title);
   });
 
+  test("an answer that comes late takes nothing away from somebody who has gone on", async (t) => {
+    const goesOn = {
+      async "to the next number"(page) {
+        await page.locator("#answer .next .btn", { hasText: "Next: sleep" }).click();
+        await page.waitForFunction(() => /at night/.test(document.querySelector("#answer:not(.asking) h1")?.textContent));
+      },
+      "further down the page": (page) => page.evaluate(() => scrollBy({ top: innerHeight, behavior: "instant" })),
+    };
+    const words = { 1440: ["What helps people kneel after the operation?", "What could help people kneel down after it?"], 390: ["What made kneeling easier for people?", "What do people say who can kneel again?"] };
+    for (const [width, height] of [[1440, 900], [390, 844]]) for (const [i, [where, go]] of Object.entries(goesOn).entries()) {
+      const desk = gate(), asked = words[width][i];
+      world.sites.model.when(asked, ({ tools }) => (tools.includes("website_find_evidence") ? desk.step() : null)); // the desk's own agent
+      t.after(desk.open);
+      const page = await openPage(t, world.sites, { width, height, kept: visitWith(["knee-kneel", "knee-night"]), place: KNEELING });
+      await answered(page);
+      await tell(page, asked);
+      await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
+      await page.waitForFunction(() => /^The evidence desk is/.test(document.querySelector("#guide .doing").textContent));
+      await go(page);
+      const reads = async () => [await titleOf(page), await page.evaluate(() => Math.round(scrollY))], before = await reads();
+      desk.open();
+      assert.match(await caption(page), /kneel/i);
+      await scene(page, "answer");
+      assert.deepEqual(await reads(), before, `${where}, ${width}x${height}`);
+
+      await page.locator("#guide").getByRole("button", { name: /^See the (card|\d cards)$/ }).click();
+      await scene(page, "found");
+      assert.equal(await titleOf(page), "Another website has answered.");
+      assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
+      await page.goBack();
+      await scene(page, "answer");
+      assert.equal(await titleOf(page), before[0]);
+    }
+  });
+
   test("a name for a card that nobody knows is left out of a reply", async (t) => {
     const kept = visitWith(["knee-kneel"], { cards: ["E01"] });
     const reply = (text) => ({ at: "2026-12-23T10:00:00.000Z", kind: "partner", to: "localhost", site: "The evidence desk", whose: "evidence", what: "What helps?", size: 11, reply: { text, shown: ["E01"] } });

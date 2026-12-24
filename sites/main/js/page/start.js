@@ -107,7 +107,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
       const { scene, view } = this.places.now;
       if (scene !== "arrive" || view) return;
       this.hearing = text;
-      this.places.go({ scene, view: "listening" });
+      this.places.go({ scene, view: "listening" }, { byGuide: true });
     },
 
     /** Whether what the visitor typed is the poster now, or will be as soon as an AI begins. Its title says who reads it. */
@@ -129,10 +129,10 @@ export async function start({ stage, arrive, base, hospital = null }) {
       }
     },
 
-    /** Brings on stage what a partner site sent. With `replace` it takes the place of what stands there. */
-    show(refs, { replace = false } = {}) {
+    /** Brings on stage what a partner site sent. With `replace` it takes the place of what stands there, with `byGuide` nobody has tapped for it. */
+    show(refs, options) {
       const { scene, question } = this.places.now;
-      this.places.go({ scene, question, view: "found", refs }, { replace });
+      this.places.go({ scene, question, view: "found", refs }, options);
     },
 
     /** On from the goals: to the questions about the visitor that are still open, or past them. */
@@ -249,8 +249,8 @@ export async function start({ stage, arrive, base, hospital = null }) {
     scenes: {
       arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page), fridge: fridge(page),
     },
-    onGo: (place, before) => {
-      page.voice.moved(place, before);
+    onGo: (place, before, byGuide) => {
+      page.voice.moved(place, before, byGuide);
       const isFirst = place.scene === "arrive" && !place.view; // it has a message box of its own
       toHow.hidden = !isFirst;
       toGuide.hidden = isFirst;

@@ -84,13 +84,14 @@ export function openVoice(page, { base, saved = null }) {
 
   let shownOnce = false; // the settings are offered once, not after every message
 
-  /** The AI settings, where they help on. */
+  /** What came before something went wrong, and the AI settings, where they help on. */
   function waysOn({ error }) {
     const open = (name) => el("button", { class: "btn small line", type: "button", onClick: () => setup.open() }, name);
-    if (FOR_SETTINGS.includes(error.code)) return open(t`AI settings`);
-    if (error.code !== "no-ai" || shownOnce || agents.off) return null;
+    const known = later.length > 0 && toCards(later);
+    if (FOR_SETTINGS.includes(error.code)) return [known, open(t`AI settings`)];
+    if (error.code !== "no-ai" || shownOnce || agents.off) return known;
     shownOnce = true;
-    return open(t`Set up the AI guide`);
+    return [known, open(t`Set up the AI guide`)];
   }
 
   const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (words) => tell(words), keepRoom: () => guide.keepRoom() });
@@ -130,7 +131,8 @@ export function openVoice(page, { base, saved = null }) {
     const { answers, parts } = turn;
     if (!answers) {
       page.afterTurn(turn);
-      if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
+      if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
+      else if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
       return;
     }
     const came = answers.filter(({ refs }) => refs.length > 0), refs = [...new Set(came.flatMap((one) => one.refs))];
@@ -159,21 +161,25 @@ export function openVoice(page, { base, saved = null }) {
   function askOffered(ids) {
     const asked = agents.offers.filter(({ id }) => ids.includes(id));
     return guide.send("", { saying: whileAsking(asked), with: async (words, options) => {
-      const isStillHere = standing();
       replies = [];
       const turn = await agents.ask(ids, options);
       // In the order they stood in the offer, whoever was the first to answer.
       const answers = asked.map((one) => replies.findLast(({ request }) => request === one.request) ?? { site: one.site, refs: [], failed: true });
       replies = null;
-      return { ...turn, answers, isHere: isStillHere() };
+      return { ...turn, answers, isHere: isStillHere() && isIdle() };
     } });
   }
 
-  /** Returns a function that tells whether the visitor is still where they are now, and neither writes nor answers anything. */
-  function standing() {
-    const { now } = page.places, at = scrollY, box = guide.element.querySelector("textarea");
-    return () => page.places.now === now && Math.abs(scrollY - at) < innerHeight / 2
-      && !document.querySelector("dialog[open]") && !document.activeElement.matches("input, select, textarea") && !box.value.trim();
+  /** Returns a function that tells whether the visitor is still at this place, and not half a window further. */
+  function reading(at = scrollY) {
+    const { now } = page.places;
+    return () => page.places.now === now && Math.abs(scrollY - at) < innerHeight / 2;
+  }
+
+  /** Whether they neither write nor answer anything. */
+  function isIdle() {
+    const box = guide.element.querySelector("textarea");
+    return !document.querySelector("dialog[open]") && !document.activeElement.matches("input, select, textarea") && !box.value.trim();
   }
 
   const asText = (...texts) => texts.map((text) => ({ type: "text", text }));
@@ -193,15 +199,19 @@ export function openVoice(page, { base, saved = null }) {
   }
   for (const event of ["step", "ask-partner"]) agents.on(event, () => { if (isInPlace) guide.hush(); });
 
-  const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
+  const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) },
+    refs.some(isReply) ? t`See what came back` : refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
 
   let sent = []; // what this message has brought on stage, as references
-  agents.on("change", ({ busy }) => { if (busy) sent = []; });
+  let later = []; // what came when the visitor had gone on to something else
+  let isStillHere = () => true; // whether they still read what they read when they asked, or what the guide has shown them since
+  agents.on("change", ({ busy }) => { if (busy) [sent, later, isStillHere] = [[], [], reading()]; });
   const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
 
   // What a site sent comes on stage. The words of our own desks are in the list of who was asked, and their
   // cards here. Another team's website has no cards, so its words come. All that comes back on the same
-  // message is one answer, and stands there together.
+  // message is one answer, and stands there together. But it takes nothing away from a visitor who has gone
+  // on: then the guide says what came, with a way there.
   agents.on("partner-reply", ({ site, request, shown = [], failed, declined }) => {
     const isTheirs = site?.kind === "partner";
     if (isTheirs && !failed && !declined) return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
@@ -211,9 +221,14 @@ export function openVoice(page, { base, saved = null }) {
   });
 
   function bring(refs) {
+    const together = (known) => [...new Set([...known, ...refs])].sort((one, other) => isReply(other) - isReply(one));
+    if (!isStillHere()) {
+      later = together(later);
+      return;
+    }
     const goesOn = isOnStage();
-    sent = goesOn ? [...new Set([...sent, ...refs])].sort((one, other) => isReply(other) - isReply(one)) : refs;
-    page.show(sent, { replace: goesOn });
+    sent = together(goesOn ? sent : []);
+    page.show(sent, { replace: goesOn, byGuide: true });
   }
 
   const reader = () => page.arrive.readBy(agents.mode !== "none");
@@ -232,7 +247,8 @@ export function openVoice(page, { base, saved = null }) {
     /** A number stands on the stage, so the guide may offer something soon. */
     stands: () => offer.stands(),
     /** The page went to another place. The first one has a message box of its own. */
-    moved(place, before) {
+    moved(place, before, byGuide) {
+      if (byGuide) isStillHere = reading(0);
       if (before?.view === "listening" && place.scene === "arrive" && !place.view) agents.stop(); // they went back to change their words
       guide.box(place.scene !== "arrive" || Boolean(place.view));
       offer.moved(place, { isKnown: Boolean(visit.shown(place.question)) });
