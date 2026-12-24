@@ -253,7 +253,7 @@ svg, canvas, img { display: block; }
 .guide:not(.busy) > .caption[hidden] ~ form:not(:focus-within, :has(textarea:not(:placeholder-shown))):has(~ .guide-asks:not([hidden])) { display: none; }
 
 /* Its buttons reach out of their lines, into the bar's own margins and the space above the message box. */
-.caption { --reach: .875rem; position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; margin: 0 calc(-1 * var(--reach)) calc(-1 * var(--space)); padding: 1.125rem var(--reach) var(--space); overflow-y: auto; }
+.caption { --reach: min(.875rem, var(--side)); position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; margin: 0 calc(-1 * var(--reach)) calc(-1 * var(--space)); padding: 1.125rem var(--reach) var(--space); overflow-y: auto; }
 .caption { --caption-lines: 2; }
 .caption.in-full { max-height: max(50svh, 100svh - 11rem); }
 .caption > :first-child { display: contents; }
@@ -300,6 +300,7 @@ svg, canvas, img { display: block; }
   .panel-head .words { align-self: flex-end; }
 }
 .panel h2:focus { outline: none; }
+.panel:focus-visible { outline-offset: -4px; } /* a panel that can be scrolled gets the focus itself, and it is as large as the window */
 .panel-body { display: grid; gap: 2.25rem; margin-top: 1.5rem; }
 .setup-parts { display: grid; gap: 2.5rem; }
 .panel .t-lead { max-width: 40em; }
@@ -399,7 +400,7 @@ svg, canvas, img { display: block; }
   .caption:is(.in-full, :has(.sub:not([hidden]) button)) .caption-ways > :first-child { display: none; }
   .panel .pair { grid-template-columns: minmax(0, 1fr); }
   /* Little room: the slip comes first, and the two reach for it from below. */
-  .handover { --tall: 8.5rem; grid-template: "words words" auto "giver taker" auto "from to" auto "note note" auto / auto minmax(0, 1fr); column-gap: 1rem; }
+  .handover { --widest: calc((100vw - 2 * var(--side) - 1rem) / 1.72); --tall: min(8.5rem, var(--widest)); grid-template: "words words" auto "giver taker" auto "from to" auto "note note" auto / auto minmax(0, 1fr); column-gap: 1rem; }
   .handover .slip { display: contents; }
   .handover blockquote { grid-area: words; padding: 1rem 1.125rem 1.25rem; }
   .handover .slip p { grid-area: note; height: auto; padding: 1.25rem 0 0; }
@@ -409,15 +410,33 @@ svg, canvas, img { display: block; }
   .handover .to p { max-width: 24rem; }
   .handover b { font-size: 1.25rem; line-height: 1.25; }
   /* With a reason above it, the two are smaller, so that the buttons are still on the screen. */
-  .request:has(#request-why) .handover { --tall: 5rem; }
+  .request:has(#request-why) .handover { --tall: min(5rem, var(--widest)); }
   .request:has(#request-why) .panel-body { gap: 1rem; }
+  /* However long the words are, a yes or a no is always in reach. A grid would hold them back in their own row. */
+  .request .panel-body { display: flex; flex-direction: column; }
+  .request .panel-body > .row { display: contents; }
   .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
 }
 @media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }
+/* On a low screen the one behind the desk stands next to the name, and who gives the slip is in the title. */
+@media (max-width: 40rem) and (max-height: 45rem), (max-width: 62rem) and (max-height: 26rem) {
+  .handover { --tall: 5rem; grid-template: "words words" auto "to taker" auto "note note" auto / minmax(0, 1fr) auto; }
+  .handover .from { display: none; }
+  .handover .taker { align-self: start; }
+  .handover .to p { justify-self: start; max-width: none; text-align: start; }
+}
+@media (max-width: 62rem) and (min-height: 30rem), (min-width: 40rem) and (max-width: 62rem) and (min-height: 22rem) {
+  .panel.request { scroll-padding-bottom: 6rem; }
+  .request .yes-no { position: sticky; bottom: -2.5rem; margin-block: -.75rem; padding-block: .75rem; background: var(--floor); } /* the panel's own edge, below its padding */
+}
+@media (max-width: 22rem) { .request .yes-no .btn { padding-inline: 1rem; } }
 /* With letters twice as large there is only room for the box. The button comes below it once there is something to send or to stop. */
 @media (max-width: 17.5rem) {
   .guide form { grid-template-columns: minmax(0, 1fr); }
   .guide:not(.busy, :focus-within) form:not(:has(textarea:not(:placeholder-shown))) .btn { display: none; }
+  /* The words of a caption leave room for its buttons. */
+  .caption { max-height: max(50svh, 100svh - 9rem); }
+  .caption:has(.more-ways:not(:empty)) { --caption-lines: 2; }
 }
 @media (max-width: 19rem) {
   .request blockquote { font-size: 1.5rem; }
@@ -429,6 +448,7 @@ svg, canvas, img { display: block; }
   :root { --bar: 0px !important; }
   .guide { --space: .5rem; }
   .guide, .reader { position: static; }
+  .caption, .caption.in-full { max-height: none; }
   .reader:not([hidden]) { display: block; padding-inline: 0; visibility: hidden; } /* its place stays, so that nothing moves here either */
   .guide:has(textarea:focus) > .reader { visibility: visible; }
 }

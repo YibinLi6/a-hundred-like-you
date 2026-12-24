@@ -186,14 +186,18 @@ links to the code once it is there.
 **What a desk says on its own** (`own.json`): nothing, unless it asks for that with `--own-figures`,
 as our build does. Then, for each question that at least 30 people answered: the whole hospital's
 share (`of100`), the number of people rounded to the nearest 5 (`people`), and the share of the same
-people who could do it before (`before`). Never by trait.
+people who could do it before (`before`). Never by trait. A desk holds a share back if five people or fewer
+are on one side of it. It only names these questions (`heldBack`), so that `verify` can compare it with the
+total. `--records-are-public` turns that off. Our build uses it, because anybody can read these records one
+by one. Wherever a figure is missing, our pages say that fewer than 30 people answered. So the build stops
+if one of our desks holds a figure back.
 
 **What anyone can see.** Region totals per cell, and what each desk says on its own. That is fine for
 data that is already public. For data that is not:
 
 - A figure about at least 30 people, with its likely range, is safe to show. Nobody can tell from it
-  who said what, unless all or nearly all of them said the same. It also tells a little about the
-  other desks, so they have to agree.
+  who said what, unless all or nearly all of them said the same. The kit holds such a figure back. A
+  figure also tells a little about the other desks, so they have to agree.
 - Counts of small groups are not safe. Whoever knows one of the people could find the rest of their
   answers. So a desk never publishes any, except in its hidden table.
 - The totals can hold small groups, too. Against that, the desks can agree on noise (`--noise`, set in

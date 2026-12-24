@@ -24,11 +24,13 @@
 //   talk    unless it has one of these words, for asking, telling, knowing and counting
 //   story   what somebody told the guide, or what it says of itself: "as a surgeon"
 //   source  who is said to know: "studies show". The lines told, job, expert and knows belong to both
-//   vouched what a hospital, the NHS or a doctor (place) is said to run, to have checked or to have
-//           given: "approved by the NHS"
-//   heard   what one of them is said to say: "your surgeon says". It may stand when the visitor
-//           wrote that theirs said something
-//   denied  what only sounds like these two: "no hospital runs it", "if your surgeon says"
+//   vouched what a hospital, the NHS or a doctor (place) is said to run, to have checked, written or
+//           given us: "approved by the NHS", or that the guide works or speaks for them. The page and
+//           what stands on it is in ours
+//   heard   what one of them is said to say or want: "your surgeon says", "according to the nurses".
+//           It may stand when the visitor wrote that theirs said something
+//   denied  what only sounds like these two: "no hospital runs it", "ask what your surgeon says"
+//   meant   what makes a claim of the last one after all: "this is what surgeons say"
 //   small   words that may stand in between
 //   quiet   what only sounds like one of these
 //   loud    what is one of these although it sounds quiet: "only a few"

@@ -4,7 +4,7 @@
 
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { ofHundred } from "../../../../../kit/lib/answer.js";
+import { FEWEST_PEOPLE, ofHundred } from "../../../../../kit/lib/answer.js";
 import { jsonText, sha256, toBytes } from "../../../../../kit/lib/bytes.js";
 import { numbersIn } from "./cloth.mjs";
 import { deskPage } from "./desk.mjs";
@@ -60,10 +60,14 @@ export async function writePages({ out, root, origins, region, catalogue, facts,
   await rm(path.join(out, "js", "page", "build"), { recursive: true });
 }
 
-/** A figure and what we say is usual must come from the same records. */
-function checkSame({ code }, figures, answers) {
-  for (const [id, { of100 }] of Object.entries(figures)) {
-    const { people, can } = answers[id];
-    if (ofHundred(can / people) !== of100) throw new Error(`The desk ${code} gives ${of100} of 100 for "${id}", but the records in data/raw/ say something else. Build the desks again: delete dist/desks/, then run "npm run build".`);
+/**
+ * A figure and what we say is usual must come from the same records. And where a figure is missing, the page
+ * says that fewer than 30 people answered. So a desk that holds one back for another reason gets no page.
+ */
+export function checkSame({ code }, figures, answers) {
+  const inWords = (of100) => (of100 === undefined ? "no figure" : `${of100} of 100`);
+  for (const id of new Set([...Object.keys(answers), ...Object.keys(figures)])) {
+    const { people = 0, can } = answers[id] ?? {}, counted = people < FEWEST_PEOPLE ? undefined : ofHundred(can / people), given = figures[id]?.of100;
+    if (given !== counted) throw new Error(`The desk ${code} gives ${inWords(given)} for "${id}", but the records in data/raw/ say ${inWords(counted)}. Build the desks again: delete dist/desks/, then run "npm run build".`);
   }
 }

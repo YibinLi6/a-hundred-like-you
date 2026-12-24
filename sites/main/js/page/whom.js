@@ -41,6 +41,14 @@ export function whom(page, { id, onTry }) {
   const element = el("div", {}, sentence, hint, tries);
   let question = null;
 
+  /** Below the sentence, which stays readable, with its words on the same line, and never out of the window. */
+  function place() {
+    const { left, bottom } = sentence.getBoundingClientRect(), { paddingInlineStart: inset } = getComputedStyle(tries.firstElementChild);
+    tries.style.setProperty("--x", `${Math.max(EDGE, Math.min(left - parseFloat(inset), innerWidth - tries.offsetWidth - EDGE))}px`);
+    tries.style.setProperty("--y", `${Math.max(EDGE, Math.min(bottom + BELOW, innerHeight - tries.offsetHeight - EDGE))}px`);
+  }
+  addEventListener("resize", () => { if (tries.open) place(); }); // somebody turns their tablet
+
   function open(trait) {
     const name = nameOf(question, trait), { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
     fill(title, ask);
@@ -48,10 +56,7 @@ export function whom(page, { id, onTry }) {
     rest.hidden = !rest.textContent;
     fill(ballot, answers.map(({ value, label }) => el("button", { type: "button", "aria-pressed": String(visit.tapped(name) === value), onClick: () => choose(trait, name, value) }, label)));
     tries.showModal();
-    // Below the sentence, which stays readable, with its words on the same line, and never out of the window.
-    const { left, bottom } = sentence.getBoundingClientRect(), { paddingInlineStart: inset } = getComputedStyle(tries.firstElementChild);
-    tries.style.setProperty("--x", `${Math.max(EDGE, Math.min(left - parseFloat(inset), innerWidth - tries.offsetWidth - EDGE))}px`);
-    tries.style.setProperty("--y", `${Math.max(EDGE, Math.min(bottom + BELOW, innerHeight - tries.offsetHeight - EDGE))}px`);
+    place();
     (ballot.querySelector('[aria-pressed="true"]') ?? ballot.firstElementChild).focus({ preventScroll: true });
   }
 

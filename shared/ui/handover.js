@@ -11,6 +11,8 @@ import { el } from "./dom.js";
 
 /** On the dark floor, where the panels are. */
 export const FLOOR = { ground: "#14121F", dark: "#8E8AA8", ink: "#FFFFFF", accent: "#D7301F", quiet: "#3A3750", wear: ["#FFFFFF", "#F9C22E", "#3D86D6", "#E8604C"] };
+/** Who sits at the desk of somebody else's website. At all of ours it is the same person. */
+export const NEIGHBOUR = 71;
 const SIZE = 200, FEET = 206;
 
 /** What a pen has drawn, as an image that needs no words of its own. */

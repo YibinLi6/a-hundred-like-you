@@ -126,7 +126,7 @@ With a model on your own computer nothing you type leaves it: start Ollama or LM
 | [`research/`](research/) | how the matching was chosen and tested, and the faults we found in the records |
 | [`review/`](review/) | the attack on our own desks, with every program that was used |
 | [`worker/`](worker/) | the relay for our daily allowance |
-| [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
+| [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
 | [`vendor/`](vendor/) | the official runtime and check, unmodified |
 
 ## Sources and licences

@@ -18,6 +18,7 @@ import { chromium, firefox, webkit } from "playwright-core";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults } from "../check/helpers/layout.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
+import { tabTo } from "../page/helpers/ears.mjs";
 import { openSites } from "../sites.mjs";
 
 const { values: options } = parseArgs({ options: { url: { type: "string" }, in: { type: "string" }, pictures: { type: "string" } } });
@@ -193,6 +194,37 @@ function visit(visitor, screen) {
       await page.keyboard.press("Escape");
       await page.locator("#answer").getByRole("button", { name: "Make a page for my appointment" }).first().click();
       await says(page, "#sheet", "For my appointment");
+    });
+  });
+
+  if (screen === "wide") test("from the first sentence to the printed page, with the keyboard alone", async (t) => {
+    const { page, step } = await openWindow(t, visitor, screen);
+    /** Goes to a button with the Tab key and presses Enter. Then the focus is on the title of what comes. */
+    const press = (name, title) => step(`press ${name}`, async () => {
+      await page.getByRole("button", { name }).first().waitFor(); // one of them comes with its number, after the answer
+      await tabTo(page, name);
+      await page.keyboard.press("Enter");
+      await says(page, "h1:focus", title);
+    });
+    await page.addInitScript(() => { window.print = () => document.body.append("It was printed."); });
+    await page.goto(`${at.main}/`);
+    await step("a wish", async () => {
+      await tabTo(page, "What do you want to do again?");
+      await page.keyboard.type("I'm 71 and they've offered me a new knee. Will I kneel in my garden again?");
+      await page.keyboard.press("Enter");
+      await says(page, "h1:focus", "I heard");
+    });
+    await press(/^Next: \d short questions?$/, "Can you kneel down");
+    await press("No, not at all", "disability");
+    await press("Yes", "a woman or a man");
+    await press("A woman", /of 100 people like you could kneel/);
+    await press(/^And the pain\?/, "less pain than before");
+    await press("Back to kneeling", /of 100 people like you could kneel/);
+    await press("Make a page for my appointment", "For my appointment");
+    await step("print", async () => {
+      await tabTo(page, "Print");
+      await page.keyboard.press("Enter");
+      await says(page, "body", "It was printed.");
     });
   });
 

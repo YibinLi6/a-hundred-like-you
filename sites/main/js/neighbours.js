@@ -54,10 +54,17 @@ export class Neighbours {
 
   // --- One message ---------------------------------------------------------------------------------
 
-  /** Looks for a question for one of them in what the visitor typed. After a yes on the page there are no words. */
+  /**
+   * Looks for a question for one of them in what the visitor typed. After a yes on the page there are no words.
+   * "Once I may kneel again" is a goal next to the question. No agent reads the message for it, so our words
+   * do. It comes on stage first, and the answer after it.
+   */
   async read(words) {
+    const visit = this.#visit;
     this.#list = await this.#load();
     this.#errand = words ? this.#errands.in(words, this.#list) : null;
+    const { rest = "" } = this.#errand ?? {};
+    if (visit.finder.match(rest, visit.joint || "knee").goals.some(({ strong }) => strong)) visit.matchWords(rest);
   }
 
   /** Whether the message is an errand. */
@@ -91,17 +98,11 @@ export class Neighbours {
     return (tool === "recovery" ? first : ask && tool === slotOf(ask.neighbour) && request) || null;
   }
 
-  /**
-   * The message has its answer. Returns whether it was an errand. "Once I may kneel again" is a goal next to
-   * the question. No agent reads the message for them, so our words do.
-   */
+  /** The message has its answer. Returns whether it was an errand. */
   finish() {
-    const errand = this.#errand, visit = this.#visit;
+    const was = this.isOn;
     this.#errand = null;
-    if (!errand) return false;
-    const { rest = "" } = errand;
-    if (visit.finder.match(rest, visit.joint || "knee").goals.some(({ strong }) => strong)) visit.matchWords(rest);
-    return true;
+    return was;
   }
 
   // --- What came back --------------------------------------------------------------------------------
