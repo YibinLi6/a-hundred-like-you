@@ -197,8 +197,11 @@ test("what stands online is what anybody can copy, and what comes on top has its
     assert.match(await online.read("index.html"), /<p>You need no key while the day's free share lasts\. .+ at Cloudflare .+ on the account of A Hundred Like You\./);
     assert.ok((await online.read("agent-manifest.json")).includes(`"${relay}"`));
     // Without our free AI, as on this computer, a page must not promise that no key is needed.
-    assert.deepEqual((await unlike(withoutRelay)).changed, []);
-    assert.match(await withoutRelay.read("index.html"), /<p>Your messages go to the AI provider that you choose in the settings\.<\/p>/);
+    const named = /\n<link rel="modulepreload" href="[^"]+">/g, page = await withoutRelay.read("index.html");
+    assert.deepEqual((await unlike(withoutRelay)).changed, ["index.html"]);
+    assert.equal(page.replace(named, ""), await copy.read("index.html"), "all that comes on top there is what the browser should fetch at once");
+    assert.ok(page.match(named).length > 20);
+    assert.match(page, /<p>Your messages go to the AI provider that you choose in the settings\.<\/p>/);
   } finally {
     await rm(home, { recursive: true });
   }
