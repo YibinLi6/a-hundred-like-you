@@ -227,6 +227,9 @@ const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:
 // "It's my left hip." "Sorry, I meant my hip, not my knee."
 const AROUND_A_JOINT = /^(?:its?|is|s|my|the|our|her|his|mums?|moms?|dads?|left|right|both|other|one|old|bad|new|knees?|hips?|please|no|not|sorry|actually|i|mean|meant|about)$/;
 const NOT_THE_JOINT = /\bnot (?:(?:my|the|her|his) )?(?:(?:left|right|new) )?(?:knee|hip)s?\b/g;
+// "My knees are fine" and "my neighbour did both knees" do not name the joint they come with. In English only.
+const NOT_THEIR_JOINT = /\b(?:my|the|her|his) (?:knee|hip)s? (?:are|is|s|work|works) (?:just |perfectly |still )?(?:fine|ok|okay|alright|all right|good|great)\b|\b(?:neighbou?r|friend|colleague|cousin|(?:brother|sister) in law|mate|pal)s? (?:did|got|had|has had) (?:\w+ ){0,2}?(?:knee|hip)s?\b(?: (?:done|replaced|replacement|op|operation))?/g;
+const POINTS_TO_THE_HIP = /\b(?:groin|dysplasia)\b/;
 const SHORT_IN_SIGNS = 6;
 const asksOpenly = (sentence) => QUESTION.test(sentence) || WONDERS.test(fold(sentence).text);
 // "To do the gutters" and "it hurts when I get up" ask nothing, though asks.js has to look into them.
@@ -266,7 +269,7 @@ export class Words {
 
   /** The joint a text is about, in any language we know the word in, or null. */
   jointIn(text) {
-    const plain = fold(text).text, folded = (this.english ? withoutSlips(plain) : plain).replace(NOT_THE_JOINT, " ");
+    const plain = fold(text).text, folded = (this.english ? withoutSlips(plain).replace(NOT_THEIR_JOINT, " ") : plain).replace(NOT_THE_JOINT, " ");
     const written = String(text).normalize("NFC");
     const isShort = /\bTHR\b/.test(written) && /\p{Ll}/u.test(written); // for a total hip replacement. "thr hill" is a slip
     const [knee, hip] = [JOINTS.knee, JOINTS.hip].map((words) => words.folded.test(folded) || words.written.test(written) || (isShort && words === JOINTS.hip));
@@ -274,7 +277,7 @@ export class Words {
       const operated = /(?:new|replace\w*|replacement of the|operat\w* on (?:my|the|her|his)) (?:left |right )?(knee|hip)|(knee|hip) (?:replac|operat|surg)/.exec(folded);
       return operated ? operated[1] || operated[2] : null;
     }
-    return knee ? "knee" : hip ? "hip" : null;
+    return knee ? "knee" : hip || (this.english && POINTS_TO_THE_HIP.test(folded)) ? "hip" : null;
   }
 
   /**
