@@ -41,7 +41,7 @@ test("no figure is typed into the page", async () => {
     ...SECTIONS.map((_, i) => `Step ${i + 1} of ${SECTIONS.length}`),
     "from 0 to 65,535", "after 65,535 comes 0", // what fits into the two bytes of a square, see below
     "3 people,", "5 people,", // the example with one square, see js/two.js
-    "Skip to step 1", "step 3", "step 3", "Step 4",
+    "Skip to step 1", "step 3", "step 3", "step 4",
     "noise of 5 people moves a figure from 100 to 299 people by", "one from 3,000 or more by", // the names of the two facts
     "About 95% of women like you can kneel afterwards.", // made up, and crossed out
     "[E99]", // no such card, see below
