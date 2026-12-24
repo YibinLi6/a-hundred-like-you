@@ -20,11 +20,12 @@ export const LITTLE_OR_NO = "littleorno";
 
 /** What somebody wants or asks about says nothing about today, and neither does what comes after. */
 const WISHED = /\b(?:will|wont|would|want|wants|wanting|hope|hopes|hoping|wish|wishes|goals?|aims?|outcomes?|target|expectations?|looking for|(?:like|love) to|how (?:many|often|likely|far|difficult|hard|easy|easily|well|painful)|what share|once (?:they|he|she|i|we|you)|to be able)\b/;
-const AFTER = /\b(?:after|following|afterwards|afterward|again)\b/;
+const AFTER = /\bafter\b(?! (?:(?:an?|the|my|her|his|every|each) )?(?:\w+ )?(?:meals?|dinner|lunch|sitting|resting|lying|standing|walking|minutes?|hours?|steps|while)\b)|\b(?:following|afterwards|afterward|again)\b/;
 const USED_TO = /\bused to\b/;
 const WISH_BEGINS = new RegExp([WISHED, USED_TO, START].map(({ source }) => source).join("|"));
 /** What used to be says nothing about today, either. "Before the operation" does, and so does "ten minutes before the pain gets bad". */
-export const PAST = /\bused to\b|\bbefore\b(?! (?:(?:the|an?|my|her|his|their) )?(?:\w+ )?(?:operation|op|surgery|replacement|new)\b| (?:the pain|it) (?:is|gets|becomes|hurts|starts)\b| (?:i|he|she|they) (?:has|have|needs?) to\b)|\bin the past\b|\bback then\b|\bwhen (?:i|he|she|they) (?:was|were)\b|\byears? ago\b|\blast (?:year|summer|winter|spring|autumn)\b|\bcould (?!not\b)|\b(?:was|were)\b.*\bwhen\b/;
+const PAST_TIME = /\bused to\b|\bbefore\b(?! (?:(?:the|an?|my|her|his|their) )?(?:\w+ )?(?:operation|op|surgery|replacement|new)\b| (?:the pain|it) (?:is|gets|becomes|hurts|starts)\b| (?:i|he|she|they) (?:has|have|needs?) to\b)|\bin the past\b|\bback then\b|\bwhen (?:i|he|she|they) (?:was|were)\b|\byears? ago\b|\blast (?:year|summer|winter|spring|autumn)\b|\b(?:was|were)\b.*\bwhen (?!\w+ing\b)/;
+export const PAST = new RegExp(`${PAST_TIME.source}|\\bcould (?!not\\b)`);
 export const NOW_WORD = /\b(?:now|today|at the moment|at present|currently|these days)\b/;
 export const NOW_LABEL = /\b(?:now|today|at the moment|at present|current(?:ly)?|present|these days)\b/;
 /** "Women who can't kneel": in a question that is still about today. */
@@ -106,8 +107,11 @@ const AS_IF = /\bas (?:if|though) (?:it|(?:the|my|her|his) \w+) (?:will|would)\b
  *   isLast   true for the last of its sentence
  */
 export function itemsOf(text) {
-  const whole = joinLittleOrNo(String(text), LITTLE_OR_NO)
-    .replace(/(^|[.;!?|\n]\s*)(?:before|start(?:ing (?:point|position))?|baseline)(?=:\s)/gi, /\bnow\b/i.test(text) ? "$&" : "$1Now")
+  const whole = joinLittleOrNo(inOneSentence(String(text)), LITTLE_OR_NO)
+    .replace(/(^|[.;!?|\n]\s*)(?:before(?: (?:(?:the|an?|my|her|his|their) )?(?:operation|op|surgery|replacement))?|start(?:ing (?:point|position))?|baseline):\s+(had\b)?/gi, (all, start, had) => (/\bnow\b(?! and\b)/i.test(text) ? all : `${start}Now: ${had ? "has" : ""}`))
+    .replace(OWN_WORDS, "").replace(/\b(sudden),? (?=sharp\b)/gi, "$1 ").replace(/\b(?:rarely|seldom|hardly ever) or never\b/gi, "never").replace(/\bsometimes,? or just at first\b/gi, "sometimes")
+    .replace(/\b(?:held|holds?|holding) (?:(?:me|us|her|him|them|you) )?back\b/gi, "limited")
+    .replace(BOTH_WORK, "$1 ")
     .replace(/\band\/or\b/gi, "or")
     .replace(new RegExp(`\\b(${PEOPLE}) that(?= (?:can(?:not)?|could(?:n['’]?t)?|are|is|were|was|have|has|had|find|finds|found|now|currently|still|only)\\b)`, "gi"), "$1 who")
     .replace(DESCRIBED, "$1$3 $2. ")
@@ -125,15 +129,30 @@ export function itemsOf(text) {
     .replace(/\b(disability(?: status)?|disabled)\s*(?:(?:=|->|[-–])\s+|\?\s*(?=(?:yes|no|none|not)\b))/gi, "$1: ")
     .replace(/\b(disab\w*(?: \w+)?:[^.;:(]*?)\s*\(([^)]*)\)/gi, "$1, $2") // "Disability: moderate (walks with a stick)"
     .replace(DEGREE_AFTER, (_, what, when, how) => `${{ none: "no", "a lot": "a lot of" }[how.toLowerCase()] ?? how} ${what}${when}`);
-  const pieces = whole.split(/([.!?;|\n]+)|(?<!\bdisab\w*(?: \w+)?):\s+(?=(?:i|my|he|she|his|her|we|our)\b)/i);
+  const pieces = whole.split(/([.!?;|\n]+)|(?<!\b(?:disab\w*(?: \w+)?|now|today|currently)):\s+(?=(?:i|my|he|she|his|her|we|our)\b)/i);
   return pieces.flatMap((sentence, i) => (i % 2 ? [] : partsOf(sentence, (pieces[i + 1] ?? "").includes("?") || HOW_MANY.test(sentence) || WONDERS.test(sentence))));
+}
+
+/** Our own form asks about "the last four weeks", for "your usual work, housework included", "with a stick if you use one". Some repeat it, and it says nothing about them. */
+const OWN_WORDS = /,?\s*\b(?:(?:in|over|during) the (?:last|past) (?:four|4|few) weeks|housework included|with a stick if \w+ uses? one)\b(?=\s*[,.;:?!)]|\s+\w|\s*$)|\bcount only (?:trouble|difficulty|pain) [^.;?!]*[.;?!]?/gi;
+/** "Usual work and housework" is one thing, too. */
+const BOTH_WORK = /\b((?:house)?work|chores|cleaning|cooking|jobs?) (?:and|or) (?=(?:(?:the|my|her|his|their|your|usual|normal|daily|everyday) )*(?:(?:house)?work|chores|cleaning|cooking|jobs?)\b)/gi;
+
+/** "How often does he limp now? Most of the time": cut off from its question, an answer may be about anything. */
+const ITS_ANSWER = /(?<=^|[.;:!?|\n]\s*|,\s*)how (?:often|much|bad|long)(?: (?:do|does|did|is|are|can))? ([^?.;|\n]*)\?\s+((?:[\p{L}\p{N}'’]+,? ?){1,9})(?=[.;|\n]|$)/giu;
+const LAST_WEEKS = /\b(?:now|today|currently|at the moment|these days|(?:last|past) (?:four|4|few) weeks)\b/i;
+function inOneSentence(text) {
+  return text.replace(ITS_ANSWER, (all, asked, answer, at) => {
+    const before = text.slice(0, at).split(/[.;!?|\n]/).at(-1);
+    return LAST_WEEKS.test(before + asked) ? `${asked} ${answer}` : all;
+  });
 }
 
 /** "How many can kneel (woman, 74, can only do it with great difficulty now) after a new knee?" tells who it is on the way. */
 const DESCRIBED = /([^().;?!]*)\(([^()]*(?:,[^()]*|\b(?:wom[ae]n|m[ae]n|female|male|disab\w*|now|today)\b[^()]*))\)([^().;?!]*\?)/gi;
 
 /** "Difficulty now: great", "Pain: none". */
-const DEGREE_AFTER = /\b(difficulty|trouble|pain(?=[^.,;|!?]* none\b))((?: now| currently| today| at the moment)?)\s*(?::|=|\bis\b)\s*(none|a little|little|slight|mild|minor|some|moderate|great|severe|extreme|considerable|a lot)(?=\s*(?:[.,;|!?)]|$))/gi;
+const DEGREE_AFTER = /\b(difficulty|trouble|pain(?=[^.,;|!?]* none\b))((?: in (?:the|my|her|his|their) (?:\w+ )?(?:knee|hip))?(?: now| currently| today| at the moment)?)\s*(?::|=|\bis\b)\s*(none|a little|little|slight|mild|minor|some|moderate|great|severe|extreme|considerable|a lot)(?=(?: now)?\s*(?:[.,;|!?)]|$))/gi;
 export const HOW_MANY = new RegExp(`${ASKS_HOW_MANY.source}|\\bhow (?:far|much)\\b`, "i");
 
 /** What stands before a colon goes for all behind it, up to where they say something new: "Disability: yes, moderate". */
@@ -162,12 +181,12 @@ function carryOn(parts, i) {
 }
 
 function partsOf(sentence, isQuestion) {
-  const pieces = sentence.split(/\s*(,\s|\s[-–]\s|(?<![\p{L}\p{N}])(?:and|or|nor|but|because|although|though|while)(?![\p{L}\p{N}]))\s*/iu);
+  const pieces = sentence.split(/\s*(,\s|\s[-–]\s|(?<![\p{L}\p{N}])(?:and|or|nor|but|because(?! of\b)|although|though|while)(?![\p{L}\p{N}]))\s*/iu);
   const parts = [], asked = { asks: HOW_MANY.test(sentence), asksNow: asksNow(sentence) };
   let label = "";
   for (let i = 0; i < pieces.length; i += 2) {
     const { text } = fold(pieces[i]), [, named, rest] = LABEL.exec(pieces[i]) ?? [];
-    if (named) label = fold(named).text;
+    if (named) label = `${NOW_LABEL.test(label) ? "now " : ""}${fold(named).text}`; // "Now: kneel down and get up again: with some difficulty"
     if (saysAnew(fold(rest ?? pieces[i]).text) && !NOW_LABEL.test(label)) label = "";
     if (text) parts.push({ text, label, heading: named ? fold(named).text : "", ...asked, joined: (pieces[i - 1] || "").trim().toLowerCase() });
   }
@@ -203,9 +222,11 @@ function markWishes(parts, isQuestion) {
 const HEARD_OF = /\b(?:(?:fear|dread)(?:s|ing)?\b(?! (?:that|i|he|she|it)\b)|(?:afraid|scared|frightened|terrified) of\b|(?:worr(?:y|ies|ied)|nervous|anxious|concerned|reads?|heard|asks?|asked|told|warned|wonders?|thinks|thinking) (?:\w+ )?(?:about|of)\b).*$/;
 
 /** What of a part is about today: a list of { text, from }. */
-export function aboutToday({ text: all, wished, asks, asksNow, isLast, isStillWho }) {
+export function aboutToday({ text: all, label, wished, asks, asksNow, isLast, isStillWho }) {
   const text = all.replace(HEARD_OF, "");
-  const isClear = (one) => TODAY.test(one) || ANY_MORE.test(one);
+  // "Now: could kneel with some difficulty."
+  const isLabelled = NOW_LABEL.test(label) && !PAST_TIME.test(text);
+  const isClear = (one) => isLabelled || TODAY.test(one) || ANY_MORE.test(one);
   if (!wished && (isClear(text) || IF_TODAY.test(text) || !(AFTER.test(text) || PAST.test(text)))) return [{ text, from: 0 }];
   if (!wished && !asks && PAST.test(text)) return [];
   // "As she can no longer kneel she wants a new knee", but not "she wants no pain any more".

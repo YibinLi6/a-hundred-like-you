@@ -18,6 +18,7 @@ const ASKS = /^(?:how|what|which|who|when|where|whether|if|will|would|does|do|di
 const NOBODY = [
   [/^(can|could|will|would) (?:I|he|she|they|we|you)\b/i, "How many $1"],
   [/\b(like|as) (?:me|him|her|us|you)\b/gi, "$1 them"],
+  [/\b(?:my|your)self\b/gi, "themselves"], [/\b(?:my|your)\b/gi, "their"],
 ];
 const askingHowMany = (question) => NOBODY.reduce((same, [person, nobody]) => same.replace(person, nobody), question);
 /** "They can't kneel" would be about others. */
@@ -49,7 +50,8 @@ export function unfold(request) {
  * What stands behind "Now:" counts more than anything else about today. So every part of it says so.
  * Not "Now can't climb them": that would read like somebody called Now.
  */
-const now = (said) => said?.replace(THEY, "").split(/(?<=[.;!?])\s+/).map((one) => one.split(/,\s+/).map((part) => part.replace(/[.;!?]*$/, " now")).join(", ")).join(". ").concat(".");
+const now = (said) => said?.replace(THEY, "").split(/(?<=[.;!?])\s+/)
+  .map((one) => `${one.split(/,\s+/).map((part) => part.replace(/[.;!?]*$/, " now")).join(", ")}${one.endsWith("?") ? "?" : "."}`).join(" ");
 
 /**
  * "Disability: asthma" doesn't say that somebody has one. Only the word itself does, and what says yes

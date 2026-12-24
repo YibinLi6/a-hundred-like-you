@@ -49,6 +49,8 @@ const MORE = new RegExp(`\\b(?:two|three|four|five|[2-9]|several|many|multiple|a
 /** "How many can kneel? A woman, 74, finds it very hard": who they are stands between the two. */
 const WHO_THEY_ARE = /^(?:(?:(?:very|slight(?:ly)?|mild(?:ly)?|moderate(?:ly)?|severe(?:ly)?|registered) (?:disability|disabled)|disability (?:slight|mild|moderate|severe)|a|an|the|my|his|her|their|in|with|has|have|is|no|not|any|present|yes|none|aged?|years?|old|older|elderly|adult|person|patient|man|woman|male|female|lady|gentleman|mother|father|mum|dad|husband|wife|disability|disabled|\d+s?)(?: |$))+$/;
 const OFTEN = new Set(["limp", "giveway", "sudden", "night"]);
+/** "Now: all the time." After "How many walk without a limp?" a "never" could be either, so it is not among these. */
+const HOW_OFTEN = /^(?:(?:now|nearly|almost) )*(?:all the time|always|constantly|most of the time|mostly|often|sometimes|(?:every|most|some|no|a couple of) (?:days|day|nights|night))(?: now)?$/;
 /** Where the answers are the same for all: how hard it is. */
 const HOW_HARD = new Set(["kneel", "shop", "stairs", "socks", "wash", "transport"]);
 /** How long only counts next to the trouble it is about: "a member for 12 years" does not. */
@@ -68,12 +70,14 @@ const ONLY_TIME = new RegExp(`^(?:for |over |about |nearly |almost |now )*${COUN
 export function factsIn(text, question, words) {
   const parts = itemsOf(text), kind = kindOf(question);
   const names = (one) => namesIt(one, question, words);
+  parts.forEach((part) => {
+    part.fits = names(part.text);
+    part.isIt = part.fits || (pointsBack(part.text, kind) && !isElsewhere(part.text, question) && !(part.label && isOtherLabel(part.label) && !names(part.label)));
+  });
   let last = null; // what was said last: "it" for the activity, "who" when only who they are came after it
-  let isAsked = false; // whether the last question is about the activity, and about nothing else
-  parts.forEach((part) => { part.fits = names(part.text); });
+  let isAsked = asksFirst(parts); // whether the last question is about the activity, and about nothing else. Before there is one, the first
   parts.forEach((part, i) => {
-    const isIt = part.fits || (pointsBack(part.text, kind) && !isElsewhere(part.text, question) && !(part.label && isOtherLabel(part.label) && !names(part.label)));
-    const isBefore = part.asks && !part.isLast && parts[i + 1].fits; // "Of those who can't do it now, how many can kneel after that?"
+    const { isIt } = part, isBefore = part.asks && !part.isLast && parts[i + 1].fits; // "Of those who can't do it now, how many can kneel after that?"
     part.goesOn = isIt && (isBefore || last === "it" || (last === "who" && NOW_WORD.test(part.text)) || (isAsked && NOW_LABEL.test(part.label)));
     part.isAfterWho = isIt && last === "who" && HOW_HARD.has(kind);
     if (part.asks) isAsked = part.fits || (isAsked && isIt);
@@ -101,6 +105,12 @@ export function factsIn(text, question, words) {
     facts: Object.fromEntries(entries.filter(([, value]) => value !== "?")),
     unclear: entries.filter(([, value]) => value === "?").map(([trait]) => trait),
   };
+}
+
+/** Whether the first question is about the activity: "Now: only with great difficulty. How many can kneel?" */
+function asksFirst(parts) {
+  const from = parts.findIndex(({ asks }) => asks), to = parts.findIndex(({ isLast }, i) => i >= from && isLast);
+  return from >= 0 && parts.slice(from, to + 1).reduce((asked, { fits, isIt }) => fits || (asked && isIt), false);
 }
 
 /** True when the text gives an age, which these counts can't use. */
@@ -204,7 +214,7 @@ function abilityIn(part, question, words) {
     if (text !== part.text && !namesIt(text, question, words) && !pointsBack(text, kind)) continue;
     const read = levelIn(text, kind);
     // "A bit difficult" counts next to the stairs it is about, not after "my knee has been". "A man, no problems" may be about anything.
-    const isBare = OFTEN.has(kind) && !(kind === "sudden" && NOW_LABEL.test(part.label)); // "Now: most days."
+    const isBare = OFTEN.has(kind) && !(HOW_OFTEN.test(text) && (NOW_LABEL.test(part.label) || NOW_WORD.test(text)));
     if (read && (part.fits || (part.goesOn && !isBare) || (part.isAfterWho && read.level !== "4"))) return { level: read.level, at: read.at.map((place) => place + from), fits: part.fits };
   }
   return null;

@@ -40,7 +40,7 @@ const PLAIN = listOf(`
   disabled disability disabilities handicap handicapped registered old older elderly
   aged age year years month months week weeks ago last past half two three four five six seven eight nine ten fifteen twenty thirty forty
   level status severity degree score current ability function situation baseline start starts started starting begins point position question request note notes details context background profile answer
-  thing activity task twice once`);
+  thing activity task twice once couple littleorno`);
 const DISABLED = /^(?:disab|handicap)/;
 export const isJoining = (word) => JOINING.has(word);
 /** "Now", "Great", "Cannot": words that nobody is called. */
@@ -98,7 +98,7 @@ const DOES_IT = Object.fromEntries(Object.entries({
   stairs: `(?:climb|use|using|manag(?:e|ing))${ENDS} ${THEM}\\b|(?:get|go|walk|come|coming)${ENDS} (?:up down|down up|(?:up|down) ${THEM})\\b|(?:go|walk|come|coming)${ENDS} (?:up|down)\\b`,
   transport: `(?:get|climb|step)${ENDS} (?:in out|on off|in|(?:in out of|into|onto|out of|off|in|on) ${THEM})\\b|(?:use|using|ride|riding|catch|board)${ENDS} ${THEM}\\b`,
   shop: "(?:go|goes|going)(?: there)?\\b(?= (?:alone|by|with|without|any|anymore|now|at all|only|on (?:my|her|his|their|your) own)\\b|$)",
-  wash: "dry(?:ing)? (?:my|her|him|them|your)sel(?:f|ves)\\b",
+  wash: "dr(?:y|ies|ying) (?:my|her|him|them|your)sel(?:f|ves)\\b",
   walk: `(?:keeps? )?(?:go|goes|going)\\b|lasts?\\b|(?:quarter|hours?|minutes?|roughly)\\b|(?:sit${ENDS} down|rest|pause|(?:take|have) a (?:rest|break))(?= (?:after|every)\\b)`,
   work: `(?:get|gets|getting) (?:${THEM}|much|any|anything) done\\b`,
 }).map(([kind, says]) => [kind, new RegExp(`\\b(?:${says})`, "g")]));
@@ -140,6 +140,8 @@ export function pointsBack(text, kind) {
 export const isOtherLabel = (label) => label.split(" ").some((word) => DISABLED.test(word) || !isPlain(word));
 
 const HOW_MUCH = /^(?:a lot|very much|a great deal|a little|a bit|most of|slight\w*)$/;
+/** "She gets on with her work completely" is no trouble, "it gets in the way completely" is. */
+const HOW_MUCH_WORK = /^(?:completely|moderately)$/;
 /** "A little worse" and "slightly better" only say that it changed. */
 const COMPARES = /^ (?:more|less|better|worse|\w{3,}er)\b/;
 const HARDLY = /\b(?:cant|cannot|can not|unable|not able|no longer|hardly|barely|scarcely)\b/;
@@ -183,7 +185,7 @@ export function isIts(text, [start, end], kind) {
   const [before, after] = [text.slice(0, start), text.slice(end)].map((side) => side.split(" ").filter(Boolean));
   const isOther = (word) => DISABLED.test(word) || (bad !== undefined && !JOINING.has(word) && !bad.its.test(word));
   // "She works a lot" is no trouble, and neither is "a lot of help" or a tablet every night.
-  if (bad && (kind === "night" || HOW_MUCH.test(degree))) {
+  if (bad && (kind === "night" || HOW_MUCH.test(degree) || (kind === "work" && HOW_MUCH_WORK.test(degree)))) {
     const rest = [...before, ...after];
     // "She wakes every night to go to the toilet" isn't about pain.
     const isElse = kind === "night" && !NIGHT_PAIN.test(text) && !rest.every((word) => isPlain(word, kind));
