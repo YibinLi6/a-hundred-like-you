@@ -10,6 +10,7 @@
 // others, and the page is empty again.
 
 import { askBridge } from "../../agents/bridge.js";
+import { topicsIn } from "../../agents/topics.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { capital, inEnglish, list, spokenNow, t, together } from "../../ui/translate.js";
@@ -51,10 +52,10 @@ function place(parent, nodes) {
 
 export function fridgePage(page, { section, kitchen, words }) {
   const { visit, voice } = page, { agents } = voice;
-  const paper = el("article", { class: "fridge-paper" }), header = el("header"), body = el("div", { class: "rows" }), calls = el("div", { class: "numbers" }), small = el("p", { class: "origin" });
+  const paper = el("article", { class: "fridge-paper" }), header = el("header"), body = el("div", { class: "rows" }), calls = el("div", { class: "fridge-calls" }), small = el("p", { class: "origin" });
   const door = el("div", { class: "fridge-door" }, el("span", { class: "magnet" }), paper);
   const trial = el("div", { class: "fridge-trial", "aria-hidden": "true", inert: true }); // as large as a printed page, and nobody sees it
-  const lead = el("p", { class: "lead" }), choice = el("div", { class: "which-month" }), doing = el("div", { class: "do" }), exact = el("div", { class: "goes-out" }), taken = el("p");
+  const lead = el("p", { class: "fridge-lead" }), choice = el("div", { class: "which-month" }), doing = el("div", { class: "do" }), exact = el("div", { class: "goes-out" }), taken = el("p");
   const side = el("div", { class: "fridge-side" }, lead, choice, doing, exact, taken);
   words.append(side);
   kitchen.append(door);
@@ -168,7 +169,7 @@ export function fridgePage(page, { section, kitchen, words }) {
     const it = isAsked() && !waiting.has("hospitals") && goal && figure(visit, visit.questions.get(goal.question), page.whose);
     if (!it) return null;
     const desks = page.asked().filter(({ ok }) => ok).reduce((sum, region) => sum + region.desks, 0);
-    return { id: "count", from: "hospitals", text: together(it.of, it.did), by: desksOf(desks), desks };
+    return { id: "count", from: "hospitals", text: together(it.of, it.some), by: desksOf(desks), desks };
   }
 
   /** The page as it is now: { title, about, rows, calls, from, small }. */
@@ -212,11 +213,11 @@ export function fridgePage(page, { section, kitchen, words }) {
   }
 
   function drawPaper({ title, about, rows: all, calls: numbers, small: words, note }, news) {
-    fill(header, note && el("p", { class: "note" }, note), el("h2", { tabindex: "-1" }, title), about && el("p", {}, about));
+    fill(header, note && el("p", { class: "fridge-note" }, note), el("h2", { tabindex: "-1" }, title), about && el("p", {}, about));
     let count = 0;
     place(body, all.map((row) => {
       const { when, time, pose, lines: some, empty } = row;
-      const parts = rows.get(when) ?? { element: el("section", { class: "row" }), who: el("div", { class: "doer" }), head: el("div", { class: "time" }), list: el("ul") };
+      const parts = rows.get(when) ?? { element: el("section", { class: "fridge-row" }), who: el("div", { class: "doer" }), head: el("div", { class: "time" }), list: el("ul") };
       if (!rows.has(when)) {
         fill(parts.element, parts.who, parts.head, parts.list);
         rows.set(when, parts);
@@ -333,9 +334,10 @@ export function fridgePage(page, { section, kitchen, words }) {
   /** Finds out who can be asked, and brings back what stood here before the page was loaded again. */
   async function prepare() {
     partners = await page.partners();
-    const [all] = await Promise.all([partners.neighbours(), learnLife(visit.finder, visit.text), document.fonts.ready]);
+    const [all] = await Promise.all([partners.neighbours(), learnLife(visit.finder, visit.text), visit.finder.learn(visit.text), document.fonts.ready]);
     clock = all.find(({ name }) => name === "Sow Clock") ?? null;
     life = [...lifeIn(visit.finder, visit.text).keys()];
+    if (topicsIn(visit.text).includes("stairs") && !life.includes("upstairs")) life.push("upstairs");
     now = asking();
     await Promise.all(["recovery", "evidence"].filter((desk) => said()[desk]).map(readPlan)).catch(() => {});
     if (isAsked() && waiting.size === 0) await countThem().catch(() => {});

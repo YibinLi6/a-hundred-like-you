@@ -2,12 +2,13 @@
 // short lines for it in plan.json, written from their cards. Here code chooses those that fit a request of
 // one sentence, and puts them into words that the agent of any website can pass on. No AI has a part in it.
 //
-// A line is { ref, when, for, joint?, do: { en, es, zh } }:
+// A line is { ref, when, for, joint?, last?, do: { en, es, zh } }:
 //   ref     the card that it comes from
 //   when    one of WHEN
 //   for     "everybody", or topics from topics.js. One of them has to be in the request
 //   joint   "knee" or "hip", if it is only for that one
 //   do      one short instruction, in the languages that our main page speaks
+//   last    true if it is only for some of them, such as those with a partial knee. It is the first to go
 // In the file the most important lines come first.
 
 import { callFor } from "./for-others.js";
@@ -43,8 +44,8 @@ export function fittingLines(lines, words, request) {
  * and within that the order counts.
  */
 export function thatFit(lines, { most = MOST } = {}) {
-  const isTheirs = (line) => line.for !== "everybody", times = new Map(), kept = [];
-  for (const line of [...lines.filter(isTheirs), ...lines.filter((one) => !isTheirs(one))]) {
+  const turnOf = (line) => (line.last ? 2 : line.for === "everybody" ? 1 : 0), times = new Map(), kept = [];
+  for (const line of lines.toSorted((one, other) => turnOf(one) - turnOf(other))) {
     const count = times.get(line.when) ?? 0;
     if (kept.length === most || count === AT_ONE_TIME) continue;
     times.set(line.when, count + 1);

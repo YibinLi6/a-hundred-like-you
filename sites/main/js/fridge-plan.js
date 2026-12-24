@@ -8,7 +8,7 @@ import { monthAfter } from "./months.js";
 
 /** What somebody told about their life, for whoever hasn't heard their words. life.js finds it. */
 const LIFE = {
-  alone: t`live alone`, caring: t`look after somebody`, upstairs: t`have stairs at home`, tablets: t`can't take some painkillers`,
+  alone: t`live alone`, caring: t`look after somebody`, upstairs: t`have to use stairs`, tablets: t`can't take some painkillers`,
   helped: t`have help at home`, drives: t`have to drive`, works: t`have to go back to work`,
 };
 /** What they want to do again, by what the id of a question says after the joint. */
@@ -27,8 +27,8 @@ export const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
  * :param goals: the ids of questions
  */
 export function requestFor({ joint, life = [], goals = [] }) {
-  const wanted = goals.map((id) => GOALS[suffixOf(id)]).filter(Boolean);
-  const told = [...life.map((kind) => LIFE[kind]).filter(Boolean), wanted.length > 0 && t`want ${list(wanted)}`].filter(Boolean);
+  const wanted = goals.map((id) => GOALS[suffixOf(id)]).filter(Boolean), wantsStairs = goals.some((id) => suffixOf(id) === "stairs");
+  const told = [...life.filter((kind) => !(kind === "upstairs" && wantsStairs)).map((kind) => LIFE[kind]).filter(Boolean), wanted.length > 0 && t`want ${list(wanted)}`].filter(Boolean);
   return together(t`What should somebody do before and after ${NEW_JOINT[joint]}, month by month?`, told.length > 0 && t`They ${list(told)}.`);
 }
 
