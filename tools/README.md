@@ -16,6 +16,7 @@ how to start it.
 | `build-desks.mjs` | runs the outcome desk kit for every hospital. The build does that by itself |
 | `ages.mjs` | counts how it went at each age, for the page's "What was it at my age?". The build does that by itself, and no desk has a part in it |
 | `check-numbers.mjs` | finds numbers in our texts that nobody can account for. `other-numbers.json` holds those that come from elsewhere |
+| `crowd-weight.mjs` | weighs the drawn people as somebody sees them who only glances: do the counted ones come first in every scene? |
 | `desk-names.mjs` | writes `data/desks.json`, the hospitals with their names as people know them |
 
 They share these:

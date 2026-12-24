@@ -14,7 +14,7 @@
 //
 // `x`, `y` is the ground between the feet and `size` the height of an average person, both in the
 // units your pen is set to. `colours` is a scene, or your own { ground, quiet, pale, accent, ink, wear: [4] }.
-// Without the nine colours of a `shade` whoever is quiet is a flat shape in that one tone.
+// Without the fourteen colours of a `shade` whoever is quiet is a flat shape in that one tone.
 import { HEAD, L, PALM, R, FRAME, joints, mix } from "./body.js";
 import { figure } from "./figure.js";
 import { hundred, random, shuffle } from "./people.js";

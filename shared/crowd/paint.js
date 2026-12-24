@@ -2,7 +2,7 @@
 import { FRAME, joints } from "./body.js";
 import { figure } from "./figure.js";
 import { HAIR, SKIN, tints } from "./people.js";
-import { SvgPen } from "./pen.js";
+import { Ruler } from "./pen.js";
 
 const S = new Float64Array(FRAME);
 const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -126,23 +126,30 @@ function drawUnder(pen, { who, under }, tint, d, scene) {
 
 /**
  * A picture of somebody who stands still, so that they need not be drawn anew in every frame. It
- * lands on whole pixels, exactly where the person would.
+ * lands on whole pixels, exactly where the person would, and can be put anywhere else: { image, x, y, k },
+ * with the way from their place to its corner, and their size in it, all in pixels.
  */
 export function print(item, scene, d) {
-  const tint = tintsOf(item.who, scene), ruler = new SvgPen(0, 0), pad = Math.ceil(3 * item.k * d) + 1;
-  paintPerson(ruler, item, tint, d, scene);
-  const [l, t, r, b] = ruler.bounds.map(Math.round), x = l - pad, y = t - pad, image = document.createElement("canvas");
+  const { who, hold, k } = item, tint = tintsOf(who, scene), ruler = new Ruler(), pad = Math.ceil(3 * k * d) + 1;
+  figure(ruler, who, S, tint, { gap: settle(ruler, item, d), hold });
+  const [l, t, r, b] = ruler.box.map(Math.round), x = l - pad, y = t - pad, image = document.createElement("canvas");
   image.width = r - x + pad; image.height = b - y + pad;
   paintPerson(image.getContext("2d"), { ...item, x: item.x - x / d, y: item.y - y / d }, tint, d, scene);
-  return { image, x, y };
+  return { image, x: x - item.x * d, y: y - item.y * d, k: k * d };
 }
-function paste(pen, { print: { image, x, y } }) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.drawImage(image, x, y); }
+/** Puts the picture of somebody where they are now. One may see it only in part: `clear` goes from 0 to 1. */
+function paste(pen, { print, x, y, k, clear = 1 }, tint, d) {
+  const { image } = print, size = (k * d) / print.k;
+  pen.setTransform(1, 0, 0, 1, 0, 0); pen.globalAlpha = clear;
+  pen.drawImage(image, Math.round(x * d + print.x * size), Math.round(y * d + print.y * size), image.width * size, image.height * size);
+  pen.globalAlpha = 1;
+}
 
 /** Paints everybody, those further back first. `scene` gives the colours, `density` pixels per unit. */
 export function paintCrowd(pen, items, scene, density = 1) {
   const list = [];
   for (const item of items) {
-    const tint = tintsOf(item.who, scene);
+    const tint = item.print && !item.under && !item.joined ? null : tintsOf(item.who, scene);
     if (item.under) list.push([item.under.z - item.k * 7, drawUnder, item, tint]);
     if (item.joined) list.push([item.z - item.k * 7, drawEdge, item, tint]);
     list.push([item.z, item.print ? paste : paintPerson, item, tint]);

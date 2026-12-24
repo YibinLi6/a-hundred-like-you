@@ -429,6 +429,83 @@ test("whoever is kneeling down when their room changes goes on with it, and it t
   assert.ok(largest, "in the end they are as large as their room allows");
 });
 
+/** From now on the crowd's clock goes by hand: turn(ms, step) lets so much time pass in frames of `step` ms, and tells how many shapes were painted in each. */
+const clockByHand = (page) => page.evaluate(async () => {
+  const works = new Map(), { prototype } = CanvasRenderingContext2D;
+  let clock = performance.now(), id = 1e9, painted = 0;
+  performance.now = () => clock;
+  window.requestAnimationFrame = (work) => (works.set(++id, work), id);
+  window.cancelAnimationFrame = (which) => works.delete(which);
+  await new Promise((resolve) => setTimeout(resolve, 200)); // the last frame that the browser gives
+  for (const name of ["fill", "stroke", "drawImage"]) {
+    const own = prototype[name];
+    prototype[name] = function (...given) { painted++; return own.apply(this, given); };
+  }
+  window.turn = async (ms, step) => {
+    const frames = [];
+    for (const end = clock + ms; clock < end;) {
+      clock += step; painted = 0;
+      const due = [...works.values()]; works.clear();
+      for (const work of due) work(clock);
+      frames.push(painted);
+      await new Promise((resolve) => setTimeout(resolve)); // for whoever waits for the crowd
+    }
+    return frames;
+  };
+  const canvas = stage.querySelector("canvas"), dots = () => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+  /** What the canvas shows now, and how many of its dots are clearly not as in an older picture. */
+  window.look = dots;
+  window.unlike = (old) => { const now = dots(); let n = 0; for (let i = 0; i < now.length; i++) if (i % 4 < 3 && Math.abs(now[i] - old[i]) > 60) n++; return n; };
+});
+
+test("where frames come slowly only those walk whom a number is about, and it ends with the same picture", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t, { width: 390, height: 640 });
+  await clockByHand(page);
+  const { quick, slow, unlikely } = await page.evaluate(async () => {
+    const out = {}, pictures = {}, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    for (const [pace, step] of [["quick", 16], ["slow", 48]]) {
+      crowd.scene("arrive"); await turn(6000, step); // the crowd sees how long a frame takes with everybody on their feet
+      await wait(600); // and makes the pictures of them
+      const move = async (call) => {
+        let over = null, passed = 0;
+        const begun = performance.now(), work = [];
+        call().then(() => { over ??= performance.now() - begun; });
+        for (; over === null && passed < 9000; passed += step) work.push(...await turn(step, step));
+        await wait(600);
+        return { over, work: work.reduce((sum, one) => sum + one, 0) / work.length };
+      };
+      out[pace] = { asks: await move(() => crowd.scene("kneel")), shows: await move(() => crowd.show({ counted: 12, partly: 30 })) };
+      pictures[pace] = look();
+    }
+    return { ...out, unlikely: unlike(pictures.quick) };
+  });
+  const said = JSON.stringify({ quick, slow });
+  assert.ok(slow.asks.over < 1300 && quick.asks.over > 1300, `nobody walks into a question: ${said}`);
+  assert.ok(slow.asks.work < quick.asks.work / 3, said);
+  assert.ok(slow.shows.work < quick.shows.work, said);
+  assert.ok(unlikely < 200, `in the end ${unlikely} values of the picture are not the same`);
+});
+
+test("whoever comes into sight also does so when the words get their place later, and may be on their way to go", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t, { width: 390, height: 640, options: ", slow: true" });
+  await clockByHand(page);
+  const { first, last, later } = await page.evaluate(async () => {
+    await turn(8000, 48);
+    const old = look();
+    crowd.scene("kneel"); crowd.area({ top: 120 }, { now: true });
+    await turn(48, 48); const first = unlike(old);
+    await turn(3000, 48); const last = unlike(old), there = look();
+    // Other people come, and in the middle of that the page moves the stage and lets everybody hurry together.
+    crowd.among({ like: 42, sex: "woman" }); await turn(96, 48);
+    stage.style.position = "relative"; stage.style.top = "-30px"; crowd.area({}, { walk: true });
+    await turn(9000, 48);
+    const shown = look(); crowd.finish();
+    return { first, last, later: [unlike(there), unlike(shown)] };
+  });
+  assert.ok(first < last / 4, `after one frame ${first} values of the picture were new, in the end ${last}`);
+  assert.ok(later[0] > 10_000 && later[1] < 200, `then there were others, and in the end everybody was in their place: ${later}`);
+});
+
 test("the page keeps moving with a hundred people on their feet", { skip, timeout: 60_000 }, async (t) => {
   const page = await open(t);
   // How fast a frame is painted depends on the computer. How much there is to paint doesn't.

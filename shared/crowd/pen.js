@@ -11,6 +11,21 @@ const NOWHERE = [Infinity, Infinity, -Infinity, -Infinity];
 /** Makes a box [left, top, right, bottom] large enough for these points. */
 const widen = (box, points) => points.forEach((v, i) => { const side = i % 2; if (v < box[side]) box[side] = v; if (v > box[2 + side]) box[2 + side] = v; });
 
+/** A pen that only finds out how far a picture reaches: its `box`. Curves may count for a little more than they are. */
+export class Ruler {
+  box = [...NOWHERE];
+  setTransform(size, b, c, d, x, y) { this.size = size; this.x = x; this.y = y; }
+  #widen(x, y, r = 0) { widen(this.box, [(x - r) * this.size + this.x, (y - r) * this.size + this.y, (x + r) * this.size + this.x, (y + r) * this.size + this.y]); }
+  moveTo(x, y) { this.#widen(x, y); }
+  lineTo(x, y) { this.#widen(x, y); }
+  bezierCurveTo(a, b, c, d, x, y) { this.#widen(a, b); this.#widen(c, d); this.#widen(x, y); }
+  arc(x, y, r) { this.#widen(x, y, r); }
+  ellipse(x, y, rx, ry) { this.#widen(x, y, Math.max(rx, ry)); }
+  beginPath() {}
+  fill() {}
+  stroke() {}
+}
+
 const LINE = 0.95, EVERY = 2.6 * Math.SQRT2; // how thick the slanting lines are, and how far apart along an edge
 /**
  * A form in slanting lines that run on from one form to the next. They fall to the right: most people
