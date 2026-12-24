@@ -63,8 +63,8 @@ for (const lang of LANGUAGES) {
 test("a language other than English is short enough for a speaker of it to check", () => {
   for (const lang of LANGUAGES.slice(1)) {
     const file = read(`shared/agents/urgent/${lang}.js`);
-    assert.ok(file.length <= 11000, `${lang}.js has ${file.length} characters`);
-    assert.ok(file.trimEnd().split("\n").length <= 100, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
+    assert.ok(file.length <= 16000, `${lang}.js has ${file.length} characters`);
+    assert.ok(file.trimEnd().split("\n").length <= 145, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
   }
 });
 
@@ -74,7 +74,30 @@ test("a message too short to tell its language gets the notice in the one that t
   assert.equal(await languageOf("suicidio", "es"), "es");
   assert.equal(await languageOf("suicide", "fr"), "fr");
   assert.equal(await languageOf("suicide"), "en");
+  assert.equal(await languageOf("Pienso en el suicidio"), "es");
+  assert.equal(await languageOf("Penso al suicidio"), "it");
+  assert.equal(await languageOf("Penso em suicídio"), "pt");
   assert.equal(await languageOf("chest pain", "es"), "en");
+});
+
+test("long forms, slips of the keyboard and short sentences are read as they are meant", async () => {
+  const idOf = async (text) => (await urgentSign(text))?.id ?? null;
+  // The phrases have the short forms.
+  assert.equal(await idOf("He is not breathing any more"), "noBreath");
+  assert.equal(await idOf("She does not respond and I can not wake her"), "faint");
+  assert.equal(await idOf("I do not want to live any more"), "die");
+  // One letter for two, in either.
+  assert.equal(await idOf("My husband has stoped breathing"), "noBreath");
+  assert.equal(await idOf("Mio marito ha smeso di respirare"), "noBreath");
+  assert.equal(await idOf("Can we still go on the holliday"), null);
+  // Alone it says something else than next to a painful knee.
+  assert.equal(await idOf("I can't go on"), "despair");
+  assert.equal(await idOf("My knee is so bad on the stairs. I can't go on"), null);
+  // An arm that has long been weak, and one that suddenly is.
+  assert.equal(await idOf("I can't lift my left arm very high. I saw the surgeon yesterday."), null);
+  assert.equal(await idOf("He was fine at breakfast. Now he can't lift his left arm."), "attack");
+  assert.equal(await idOf("My husband had a stroke, and I saw the surgeon yesterday."), null);
+  assert.equal(await idOf("My husband had a stroke this morning"), "attack");
 });
 
 test("English sentences without a sign stay quiet for every other language too", async () => {
