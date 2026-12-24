@@ -33,6 +33,41 @@ const SAME = {
 
 for (const [name, request] of Object.entries(SAME)) test(`${name} says the same as plain words`, () => assert.deepEqual(read(request), HERS));
 
+const ASKED = "How many can kneel after a new knee?", WIFE = `My wife can't kneel at all. ${ASKED}`;
+/** The same chat as programs keep it, and as lines. */
+const asChats = (turns) => [
+  JSON.stringify(turns.map(([role, content]) => ({ role, content }))),
+  JSON.stringify({ model: "m", messages: turns.map(([role, text]) => ({ role, content: [{ type: "text", text }] })) }),
+  turns.map(([role, content]) => JSON.stringify({ role, content })).join("\n"),
+  `[${turns.map(([role, content]) => `{'role': '${role}', 'content': "${content}"}`).join(", ")}]`,
+  turns.map(([role, content]) => `<${role}>${content}</${role}>`).join("\n"),
+  turns.map(([role, content]) => `${role[0].toUpperCase()}${role.slice(1)}: ${content}`).join("\n"),
+  turns.map(([role, content]) => `${role}: ${content}`).join("\\n"),
+];
+
+test("what an assistant asks or was told is no fact, however a chat is written down", () => {
+  for (const [question, answer, disability, anxious] of [
+    ["Does she have a disability?", "No.", "no"], ["Does she have a disability?", "Yes, she does.", "yes"], ["Is she disabled?", "No, she isn't.", "no"], ["Has she a disability, or not?", "No, she hasn't.", "no"],
+    ["Does she have a disability?", "I don't know."], ["People with a disability often find it hard. Shall I ask?", "Yes, please."], ["Does she have a disability or feel anxious?", "No."],
+    ["Has she a disability, and does she feel anxious or low?", "No."], ["Has she a disability, and does she feel anxious or low?", "Yes."], ["Does she have a disability? And does she feel anxious or low?", "No."],
+    ["Would you say that she has a disability?", "No."], ["Would you like me to ask for women with a disability?", "No."], ["Would you like me to ask for women with a disability?", "Yes, please."],
+    ["Do you know whether she has a disability?", "No."], ["Is it right that she has no disability?", "No, she has one."], ["Does she feel anxious or low?", "No.", undefined, "no"],
+  ]) {
+    for (const chat of asChats([["system", "You help people with a disability who are anxious."], ["user", WIFE], ["assistant", question], ["user", answer]])) {
+      const { facts } = factsIn(unfold(chat), words.byId.get("knee-kneel"), words);
+      assert.deepEqual({ ...facts }, { now: "0", sex: "woman", ...(disability && { disability }), ...(anxious && { anxious }) }, chat);
+    }
+  }
+});
+
+test("a chat without an answer, and data that names a tool, keep what the visitor said", () => {
+  const { facts } = factsIn(unfold(JSON.stringify({ tool: "people_like", arguments: { question: "How many can climb the stairs after a new hip?", other_illnesses: 2, anxious: false, sex: "female" } })), words.byId.get("hip-stairs"), words);
+  assert.deepEqual({ ...facts }, { sex: "woman", anxious: "no", conditions: "2+" });
+  for (const chat of [JSON.stringify([{ role: "user", content: WIFE }]), JSON.stringify({ system: "You help people with a disability.", request: WIFE }), `<system>People with a disability.</system><request>${WIFE}</request>`]) {
+    assert.deepEqual(read(chat), { asked: ["knee-kneel"], facts: { now: "0", sex: "woman" } }, chat);
+  }
+});
+
 test("of a chat only what the visitor said counts, and what they said yes to", () => {
   const chat = "Visitor: my hip keeps me awake\nAssistant: I'm sorry. Do you have a disability, or diabetes?\nVisitor: every night, it is awful\nAssistant: Would you like to know how many people sleep well after a new hip?\nVisitor: Yes please";
   assert.equal(unfold(chat), "my hip keeps me awake\nevery night, it is awful\nWould you like to know how many people sleep well after a new hip?\nYes please");

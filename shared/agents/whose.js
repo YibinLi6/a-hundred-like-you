@@ -9,7 +9,7 @@ const PEOPLE = {
   woman: "wife|mother|mum|mom|mummy|grandmother|grandma|gran|granny|nan|nana|aunt|auntie|sister|daughter|granddaughter|girlfriend|niece|widow|housewife",
   man: "husband|father|dad|daddy|grandfather|grandad|granddad|grandpa|uncle|brother|son|grandson|boyfriend|nephew|widower",
   either: "friend|mate|partner|neighbour|neighbor|member|colleague|cousin|relative|client|patient|resident|visitor|user|caller|customer|guest|parent|child|grandchild|dog|cat",
-  helper: "doctor|surgeon|nurse|gp|physio|physiotherapist|consultant|therapist|specialist",
+  helper: "carer|caregiver|doctor|surgeon|nurse|gp|physio|physiotherapist|consultant|therapist|specialist",
 };
 const ANIMAL = /^(?:dog|cat)$/;
 /** Two words for one person: "Mum ... my mother". */
@@ -75,6 +75,8 @@ const ME = { id: "me" };
 const PEOPLE_ASKED = { id: "people" };
 /** Whoever "others can't kneel, either" is about. */
 const NOBODY = { id: "nobody" };
+/** Whoever "Caller: 40, disabled" is about, without a word for them. */
+const WRITER = { id: "writer" };
 /** Whose husband "their husband" is. */
 const THEM = { id: "them" };
 /** "She", before anybody was named. */
@@ -88,6 +90,8 @@ const THE_PERSON = /^(?:(?:a|an|the|this) (?:\w+ ){0,6}?|(?:\w+ ){0,2})(?:person
 const WHO_IT_IS = /^(?:person|patient|who|sex|gender)$/;
 /** Behind these stands who asks. "Caller: son" is never the one it is about, and "User: a woman" is, unless somebody else is named. */
 const WHO_ASKS = /^(?:user|visitor|caller|client|customer|asker|asked by|asking|request(?:er|ed by)|enquirer|from|relation(?:ship)?(?: to (?:the )?(?:patient|person))?)$/;
+/** And of these it may say something although the request is for somebody else: "The caller has a disability. Person: a man." */
+const MAY_BE_ELSE = /^(?:caller|customer|guest|partner)$/;
 /** Behind one of ours it is about them again: "Her husband is disabled. Disability: no." */
 const OUR_LABEL = /^(?:now|today|currently|person|patient|sex|gender|disabled|disability(?: status)?|anxi\w*(?: \w+)*|low mood|other \w+|how long)$/;
 /** But not if whoever it is only asks: "A woman wants to know: her husband can hardly kneel." */
@@ -114,6 +118,8 @@ export class Cast {
   #called = new Map(); // name > the person it was first said of: "a friend of mine, Margaret"
   #askers = new Set(); // people who only ask: "a visitor asks about her husband"
   #askedFor = new Set(); // and whom they ask for
+  #described = new Set(); // people of whom it says what they can do today, or that they get a new joint
+  #isAlone; // true when no "Patient:" could be somebody else than who asks
   #first = new Map(); // person > the place of the first part that names them
   #next = ""; // what comes next in the sentence, behind the part that is being read
   #said = ""; // and what it said before that part
@@ -131,6 +137,7 @@ export class Cast {
    */
   constructor(request, parts, able) {
     this.#able = able;
+    this.#isAlone = !parts.some(({ heading }) => heading === "patient");
     const names = [...parts.map(({ text }) => NAME_FIRST.exec(text)?.[0]), ...Array.from(request.matchAll(NAME_INSIDE), ([name]) => fold(name).text)];
     const pattern = mentionsWith(names.filter((name) => name && !isCommon(name)));
     let about = null;
@@ -145,7 +152,10 @@ export class Cast {
       const who = died && this.#mentions.get(part).findLast(({ start }) => start < died.index + died[0].length)?.who;
       if (who && who !== ME) this.#gone.add(who);
       const main = this.#mentions.get(part).findLast(({ beside }) => !beside);
+      const today = able(part);
+      for (const who of [today && this.#ownerOf(part, ...today), this.#ownerAt(part, GETS)]) if (who) this.#described.add(who);
       if (main && !(main.helps && part.isLast)) about = main.who;
+      else if (WHO_ASKS.test(part.label)) about = part.isLast ? null : this.#writerIn(part);
     }
     const had = parts.map((part) => this.#ownerAt(part, HAD_IT));
     /** The person the request asks about: { id, sex }. Null when several could be meant, undefined when nobody is named. */
@@ -157,6 +167,7 @@ export class Cast {
   /** Whether what stands at a place in a part is about the person, or about the people asked for. */
   isTheirs(part, start, end = start) {
     const who = this.#ownerOf(part, start, end);
+    if (who === WRITER) return this.patient === undefined && this.#isAlone;
     return who === PEOPLE_ASKED || (this.patient !== null && (who === null || who === this.patient));
   }
 
@@ -206,7 +217,7 @@ export class Cast {
     }
     // "A son asks. Person: a woman": that is not the son. But in "I can't kneel. Person: a woman" it is who writes.
     const isNew = this.#askedFor.size > 0 || !this.#known.includes(ME);
-    if (WHO_IT_IS.test(part.label) && is.group && SEX[found] && !main && isNew && THE_PERSON.test(says + found)) return [this.#meantBy(SEX[found]), { whole: true }];
+    if (WHO_IT_IS.test(part.label) && is.group && SEX[found] && !main && isNew && THE_PERSON.test(says + found)) return [this.#labelled(SEX[found], part.label), { whole: true }];
     const isPerson = Boolean(is.group) && !main && THE_PERSON.test(ahead + found), sex = isPerson ? SEX[found] : kin, latest = this.#latest;
     // "She lives with her sister, a disabled woman", "my mother, a nurse", "a man, the visitor's husband": one person each.
     const isApposed = part.joined === "," && (isPerson || (KIND.has(is.word) && (/s $/.test(ahead) || (ahead === "" && /^an? /.test(found)))));
@@ -250,9 +261,18 @@ export class Cast {
     return [list.at(-1)?.who ?? this.#latest ?? this.#known.at(-1)];
   }
 
+  /**
+   * Who "Patient: a man" is: the one it was about so far, or somebody new. In "The caller has a disability. Patient: a
+   * man" there may be two people, and nothing that is said of the first counts for him.
+   */
+  #labelled(sex, label) {
+    const mayBeElse = (who) => !this.#described.has(who) && (who.helper || (MAY_BE_ELSE.test(who.id) && !who.isMine) || (label === "patient" && (!who.sex || this.#askers.has(who)) && who.id !== label));
+    return this.#meantBy(sex, ...this.#known.filter(mayBeElse));
+  }
+
   /** The person that "she" or "him" stands for. */
-  #meantBy(sex, not) {
-    const others = this.#known.filter((who) => who !== ME && who !== not && !this.#gone.has(who));
+  #meantBy(sex, ...not) {
+    const others = this.#known.filter((who) => who !== ME && !not.includes(who) && !this.#gone.has(who));
     // "A man asks for his brother. He can hardly kneel": that is the brother.
     const askedFor = others.findLast((one) => this.#askedFor.has(one) && (one.sex ?? sex) === sex && !one.helper);
     const who = askedFor ?? others.findLast((one) => one.sex === sex) ?? others.findLast((one) => !one.sex && !one.helper) ?? others.findLast((one) => !one.sex) ?? { id: sex, sex };
@@ -268,7 +288,7 @@ export class Cast {
     // After "her sister" a "she" still means the woman whose sister it is.
     const [, whose] = /^(her|his|their|whose) /.exec(found) ?? [];
     const holder = whose && (whose === "her" || whose === "his" ? this.#meantBy(whose === "her" ? "woman" : "man") : THEM);
-    const who = this.#seen(this.#known.find((one) => one.id === id) ?? { id, holder, sex: ["woman", "man"].includes(kind) ? kind : null, helper: kind === "helper" && !/\b(?:retired|former)\b/.test(found) && !(isWho && /^an? /.test(found)) });
+    const who = this.#seen(this.#known.find((one) => one.id === id) ?? { id, holder, isMine: /^(?:my|our) /.test(found), sex: ["woman", "man"].includes(kind) ? kind : null, helper: kind === "helper" && !/\b(?:retired|former)\b/.test(found) && !(isWho && /^an? /.test(found)) });
     if (holder && holder !== THEM && !this.#askers.has(holder)) this.#seen(holder);
     return who;
   }
@@ -287,7 +307,12 @@ export class Cast {
     if (forWhom) return forWhom.who === PEOPLE_ASKED && !part.asks ? NOBODY : forWhom.who;
     const near = list.findLast((mention) => !mention.beside && mention.start < start);
     if (near) return near.does ? NOBODY : near.who;
-    return this.#before.get(part);
+    return WHO_ASKS.test(part.label) ? this.#writerIn(part) : this.#before.get(part);
+  }
+
+  /** "Caller: a woman, 40, disabled": all of it is about who asks, up to the end of the sentence. */
+  #writerIn(part) {
+    return this.#mentions.get(part).at(-1)?.who ?? this.#before.get(part) ?? WRITER;
   }
 
   /** Whom the words are about that a pattern finds in a part. */
