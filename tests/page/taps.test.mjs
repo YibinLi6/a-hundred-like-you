@@ -1,13 +1,14 @@
 // What the visitor taps about themselves never leaves the page.
 //
 // Two people want to kneel again. They tap different answers about themselves, so they see different numbers.
-// Then both write the same words to the guide. This writes down every request that their pages send, and every
-// word that the AI gets to read. Both lists have to be the same: whoever sees them can't tell the two apart.
+// Then both write the same words: a message that the guide's AI answers, for which it reads the talk so far, and a
+// question that goes to another website after a yes. This writes down every request that their pages send, and every
+// word that an AI gets to read. Both lists have to be the same: whoever sees them can't tell the two apart.
 
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { NEEDS_DATA } from "../needs.mjs";
-import { askHere, offer } from "./helpers/offers.mjs";
+import { answerRequest, askHere, offer } from "./helpers/offers.mjs";
 import { openSites } from "./helpers/sites.mjs";
 import { answerWith, browser, caption, openPage, scene, textOf } from "./helpers/window.mjs";
 
@@ -15,7 +16,7 @@ const PEOPLE = [
   { answer: 0, disability: "Yes", sex: "A woman" }, // the first answer of each list, the worst one
   { answer: 2, disability: "No", sex: "A man" },
 ];
-const WORDS = "Is there anything else about kneeling that I should ask about?";
+const WHO = "Who are these people?", AGAIN = "Could you put that in plain words?", FOR_A_DESK = "Is there anything else about kneeling that I should ask about?";
 
 // All our websites, built for this test. A model that the tests write stands in for the AI.
 const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
@@ -29,16 +30,18 @@ after(async () => {
 
 test("what the visitor taps never leaves the page, with a guide or without", { skip }, async (t) => {
   const sites = await opening;
-  const [one, other] = await Promise.all(PEOPLE.map((person, i) => visit(t, sites, person, `${WORDS} (${i})`)));
+  const [one, other] = await Promise.all(PEOPLE.map((person, i) => visit(t, sites, person, ` (${i})`)));
   assert.notEqual(one.kneeling, other.kneeling);
   assert.notEqual(one.pain, other.pain);
-  assert.ok(one.read.length > 0);
+  assert.notEqual(one.who, other.who);
+  assert.ok(one.read.some((read) => read.includes(AGAIN) && read.includes("These are [people:knee-kneel] people who gave the same answers as you")), "the guide's AI has read what the page said of these people");
+  assert.ok(one.read.some((read) => read.includes(`New knee: ${FOR_A_DESK}`)), "a desk's AI has read the question");
   assert.deepEqual(one.read, other.read);
   assert.deepEqual(one.sent, other.sent);
 });
 
-/** A whole visit. `words` are what this person writes. They end with a mark, by which the model tells the two apart. */
-async function visit(t, sites, { answer, disability, sex }, words) {
+/** A whole visit. All that this person writes ends with their mark, by which the model tells the two apart. */
+async function visit(t, sites, { answer, disability, sex }, mark) {
   const requests = [];
   const page = await openPage(t, sites, { before: (page) => page.context().on("request", (request) => requests.push(request)) });
   const button = (name) => page.getByRole("button", { name, exact: true }), press = (name) => button(name).click();
@@ -69,16 +72,22 @@ async function visit(t, sites, { answer, disability, sex }, words) {
   // Further down on the answer both ask our own two desks.
   await askHere(page, "#help");
 
-  // The words for the guide, and its answer.
+  // The page says by itself who these people are, and that differs. Then the guide's AI reads the talk, and a desk's the question.
   await page.locator("#ai[data-on]").waitFor();
-  await page.locator("#guide-box").fill(words);
-  await page.keyboard.press("Enter");
+  const say = async (words) => { await page.locator("#guide-box").fill(words + mark); await page.keyboard.press("Enter"); };
+  await say(WHO);
+  const who = await caption(page);
+  await say(AGAIN);
+  await caption(page);
+  await say(FOR_A_DESK);
+  await answerRequest(page);
+  await scene(page, "found");
   await caption(page);
 
   // Nothing may differ but the mark.
-  const plain = (text) => String(text ?? "").replaceAll(words, WORDS);
+  const plain = (text) => String(text ?? "").replaceAll(mark, "");
   const sent = requests.map((request) => `${request.method()} ${request.url()} ${plain(request.postData())}`)
     .filter((line) => !line.includes("blob:")); // these addresses lead nowhere outside of the page
-  const read = sites.model.askedAbout(words).map(({ messages }) => plain(JSON.stringify(messages)));
-  return { kneeling, pain, read, sent: [...new Set(sent)].sort() };
+  const read = sites.model.askedAbout(mark).map(({ messages }) => plain(JSON.stringify(messages)));
+  return { kneeling, pain, who, read, sent: [...new Set(sent)].sort() };
 }
