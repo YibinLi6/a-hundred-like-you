@@ -9,6 +9,8 @@
 //   goals              our goals it goes with, by their ids
 //   question, tried    a question for it, word for word as it goes out, and the day it last had an answer.
 //                      tools/check-neighbours.mjs tells whether it can be asked today
+//   reads              for whoever writes questions for it: what it lets the agents of other websites read. They
+//                      know no more than that, whatever its own page can do
 //   itsWords, errands  for errands.js
 
 const PATIENCE = 3000; // ms

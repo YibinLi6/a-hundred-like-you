@@ -6,8 +6,11 @@ const AFTER_FIRST = new Set(["tr", "zh"]); // in these languages a month stands 
 /** The month so many months later: 11 and 3 make 2. */
 export const monthAfter = (month, count) => ((month - 1 + count) % 12) + 1;
 
-/** "June", "junio", "czerwiec". */
-export const monthName = (month, code) => new Intl.DateTimeFormat(code, { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, month - 1, 15));
+/** "June", "junio", "czerwiec". Turkish has a capital only in a date, so here "haziran". */
+export function monthName(month, code) {
+  const name = new Intl.DateTimeFormat(code, { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, month - 1, 15));
+  return code === "tr" ? name.toLocaleLowerCase("tr") : name;
+}
 
 const isWithin = (one, other) => one.from >= other.from && one.to <= other.to;
 
