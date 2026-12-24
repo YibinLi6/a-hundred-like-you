@@ -5,6 +5,7 @@
 .answer .first:has(.sides[hidden]) { grid-template-areas: "result info" "result info" "go info" "stand stand"; }
 .result { grid-area: result; display: flex; align-items: flex-end; align-self: start; gap: var(--gap); margin-bottom: var(--spare, 0); letter-spacing: 0; text-wrap: initial; }
 .figure { flex: none; }
+@media (forced-colors: active) { .figure { forced-color-adjust: none; color: CanvasText; } } /* or Chrome puts a box behind the number that reaches over the people */
 .than { display: block; margin-bottom: 1rem; }
 .than:empty { display: none; }
 /* "of 100 people like you" stays on one line, also next to the widest number. */
@@ -110,7 +111,7 @@
 #limits .t-head + p { margin-top: .75rem; font-size: 1.3125rem; }
 .groups button { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; width: 100%; min-height: var(--touch); padding: .7rem 0 .8rem; border-top: var(--line) solid var(--ink); text-align: start; font-size: 1.3125rem; line-height: 1.3; }
 .groups b { flex: none; font: 640 1.5rem/1 var(--display); }
-.groups button[aria-pressed="true"] { margin-inline: -1rem; width: calc(100% + 2rem); padding-inline: 1rem; background: var(--ink); color: var(--ground); --ring: var(--ground); }
+.groups button[aria-pressed="true"] { --out: min(1rem, var(--side)); margin-inline: calc(-1 * var(--out)); width: calc(100% + 2 * var(--out)); padding-inline: var(--out); background: var(--ink); color: var(--ground); --ring: var(--ground); }
 @media (forced-colors: active) { .groups button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; } }
 @media (hover: hover) { .groups button[aria-pressed="false"]:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 
@@ -180,6 +181,8 @@
 .onward img { width: 18rem; height: auto; }
 .onward.paper-next { --ground: #FFF; --ink: #1D1B2E; }
 @media (hover: hover) { .onward button:hover span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
+/* Without its colour it would look like a title, and not like something to press. */
+@media (forced-colors: active) { .onward { border-top: var(--line) solid; } .onward span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 
 /* One column: the number and what it says, the people, and only then where the number comes from. The
    first look ends with the switch, and the next step peeps out from behind the guide's bar, so that nobody
@@ -213,7 +216,7 @@
   .part { padding-top: 3.5rem; }
   .signs { padding-block: 2rem 2.5rem; }
   .signs section { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
-  .signs section b { font-size: 5.5rem; }
+  .signs section b { font-size: min(5.5rem, 44vw); } /* 999 is whole, also with large letters */
   .signs li { font-size: 1.3125rem; }
   .levels li { grid-template-columns: minmax(0, 1fr) auto; padding-top: .75rem; }
   .levels li > span { grid-column: 1 / -1; padding-bottom: .25rem; }
@@ -340,6 +343,9 @@
   .result { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .sentence .t-say { margin-bottom: 0; }
   .sides .switch { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
+  .groups button { flex-wrap: wrap; justify-content: start; gap: .25rem; }
+  .signs section > :first-child { font-size: min(1.75rem, 13.5vw); }
+  .signs li { padding-inline-start: 1.1rem; font-size: min(1.3125rem, 11.5vw); }
 }
 @media (max-width: 40rem) and (prefers-reduced-motion: no-preference) {
   .tries[open] { transition: transform .22s ease-out; @starting-style { transform: translateY(100%); } }

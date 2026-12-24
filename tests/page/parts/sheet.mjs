@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { lettersOf } from "../helpers/looks.mjs";
 import { openPage, ready, scene, textOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
@@ -49,18 +50,20 @@ export function sheet(world) {
     });
   }
 
-  test("what the page has left is room for writing, on A4 and on Letter", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET });
-    await whole(page, 2);
-    await page.emulateMedia({ media: "print" });
-    // The window stands in for what the margins leave of a page, in millimetres.
-    for (const [width, height] of [[188, 275], [193.9, 257.4]]) {
-      await page.setViewportSize({ width: Math.round(width * 96 / 25.4), height: Math.round(height * 96 / 25.4) });
-      const [used, room] = await page.evaluate(() => [document.querySelector("#sheet .table .paper"), document.querySelector("#sheet .table .answer-line")].map((one) => one.getBoundingClientRect().height * 25.4 / 96));
-      assert.ok(used <= height && used > height - 6, `${used.toFixed(1)} of ${height} mm are used`);
-      assert.ok(room > 7, `an answer has ${room.toFixed(1)} mm`);
-    }
-  });
+  for (const letters of [16, 32]) {
+    test(`what the page has left is room for writing, on A4 and on Letter, with letters of ${letters} pixels on the screen`, async (t) => {
+      const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET, before: (page) => lettersOf(page, letters) });
+      await whole(page, 2);
+      await page.emulateMedia({ media: "print" });
+      // The window stands in for what the margins leave of a page, in millimetres.
+      for (const [width, height] of [[188, 275], [193.9, 257.4]]) {
+        await page.setViewportSize({ width: Math.round(width * 96 / 25.4), height: Math.round(height * 96 / 25.4) });
+        const [used, room] = await page.evaluate(() => [document.querySelector("#sheet .table .paper"), document.querySelector("#sheet .table .answer-line")].map((one) => one.getBoundingClientRect().height * 25.4 / 96));
+        assert.ok(used <= height && used > height - 6, `${used.toFixed(1)} of ${height} mm are used`);
+        assert.ok(room > 7, `an answer has ${room.toFixed(1)} mm`);
+      }
+    });
+  }
 
   test("the longest sheet fits on one page, and one that needs a second says so before it is printed", async (t) => {
     // Six things somebody can do already: every one of them has more to say about it.
