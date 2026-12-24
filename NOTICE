@@ -29,6 +29,7 @@ The records behind the numbers on our pages are not part of this repository. "np
 them from NHS England. All these records contain information from NHS England, licensed under the current
 version of the Open Government Licence. https://www.nationalarchives.gov.uk/doc/open-government-licence/
 
-The licence above does not cover the questionnaires that the NHS uses. The Oxford Hip Score and the Oxford
-Knee Score belong to Oxford University Innovation, and EQ-5D belongs to EuroQol. This work says in its
-own words what they ask. Whoever wants to use the questionnaires themselves has to ask their owners.
+The licence above does not cover the questionnaires that most of the questions come from. The Oxford Hip
+Score and the Oxford Knee Score belong to Oxford University Innovation, and EQ-5D belongs to EuroQol. This
+work says in its own words what they ask. Whoever wants to use the questionnaires themselves has to ask
+their owners.
