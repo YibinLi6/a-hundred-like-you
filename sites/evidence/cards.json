@@ -18,7 +18,7 @@
     "strength": "one small trial",
     "basis": "full text",
     "ask": "Could I have a lesson in kneeling after the operation, and who would give it?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E02",
@@ -41,7 +41,7 @@
       { "source": "Wallace and Berger, Journal of Arthroplasty", "year": 2019, "url": "https://pubmed.ncbi.nlm.nih.gov/30773356/", "basis": "abstract" }
     ],
     "ask": "What would you advise me about kneeling on a full new knee, and who could help me practise?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E03",
@@ -65,7 +65,7 @@
       { "source": "Scott and others, Bone and Joint Journal", "year": 2021, "url": "https://pubmed.ncbi.nlm.nih.gov/34465156/", "basis": "abstract" }
     ],
     "ask": "Who could watch me try to kneel, so that I know what I can really do?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E04",
@@ -92,7 +92,7 @@
       { "source": "Hamilton and others, BMJ", "year": 2020, "url": "https://pubmed.ncbi.nlm.nih.gov/33051212/", "basis": "full text" }
     ],
     "ask": "Which exercises matter most for what I want to do, and whom can I call if I get stuck?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E05",
@@ -116,7 +116,7 @@
       { "source": "Bertram and others, BMC Musculoskeletal Disorders (the same trial after 4 years)", "year": 2023, "url": "https://pubmed.ncbi.nlm.nih.gov/38102656/", "basis": "full text" }
     ],
     "ask": "If my knee still hurts after 3 months, who will look for the cause, and what can they check?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E06",
@@ -137,7 +137,7 @@
     "strength": "one small trial",
     "basis": "abstract",
     "ask": "How could I practise walking with a therapist, and how far should I try to walk each week?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E07",
@@ -161,7 +161,7 @@
       { "source": "Pfeufer and others, Knee Surgery, Sports Traumatology, Arthroscopy", "year": 2019, "url": "https://pubmed.ncbi.nlm.nih.gov/30334150/", "basis": "abstract" }
     ],
     "ask": "If I limp, what is causing it, and who could work on it with me?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E08",
@@ -181,7 +181,7 @@
     "strength": "14 trials, most of them small",
     "basis": "full text",
     "ask": "What could make walking down stairs safer for me, and who could practise it with me?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E09",
@@ -205,7 +205,7 @@
       { "source": "NHS, Knee pain", "year": 2023, "url": "https://www.nhs.uk/symptoms/knee-pain/", "basis": "official advice" }
     ],
     "ask": "If my knee feels as if it might give way, what could cause it and what would you check?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E10",
@@ -226,7 +226,7 @@
     "strength": "one trial at 11 hospitals",
     "basis": "abstract",
     "ask": "These are the things I most want to do again. How could we plan my recovery around them?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E11",
@@ -251,7 +251,7 @@
       { "source": "Mark-Christensen and others, Scientific Reports", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42270698/", "basis": "full text" }
     ],
     "ask": "If walking or stairs are still hard after 3 months, what more could I do, and with whom?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E12",
@@ -274,7 +274,7 @@
       { "source": "Yadav and others, Journal of Arthroplasty", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42055222/", "basis": "abstract" }
     ],
     "ask": "Which movements should I avoid with my new hip, for how long, and why?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E13",
@@ -298,7 +298,7 @@
       { "source": "NICE guideline NG157", "year": 2020, "url": "https://www.nice.org.uk/guidance/ng157/chapter/Rationale-and-impact", "basis": "official advice" }
     ],
     "ask": "Which way will you go in to reach my hip? What could that mean for a limp, and for the hip slipping out of place?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E14",
@@ -322,7 +322,7 @@
       { "source": "NHS, Hip pain in adults", "year": 2025, "url": "https://www.nhs.uk/symptoms/hip-pain/", "basis": "official advice" }
     ],
     "ask": "If my new hip still hurts or gives me sudden sharp pains, who will look for the cause?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E15",
@@ -347,7 +347,7 @@
       { "source": "Kim and others, Occupational Therapy International", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/41923488/", "basis": "full text" }
     ],
     "ask": "What could make washing and dressing easier for me in the first weeks, and who could show me before I go home?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E16",
@@ -370,7 +370,7 @@
       { "source": "Pilc and others, Clinical Orthopaedics and Related Research", "year": 2025, "url": "https://pubmed.ncbi.nlm.nih.gov/39255465/", "basis": "abstract" }
     ],
     "ask": "What could I do about pain at night, and which medicines are safe for me?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E17",
@@ -397,7 +397,7 @@
       { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" }
     ],
     "ask": "When could I safely drive again, given which leg it is and the medicines I take?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E18",
@@ -421,7 +421,7 @@
       { "source": "Fauré and others, Orthopaedics and Traumatology: Surgery and Research", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42431260/", "basis": "abstract" }
     ],
     "ask": "How could I get my shopping home in the first weeks, and when is it safe to carry bags?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E19",
@@ -445,7 +445,7 @@
       { "source": "Sheehan and others, BMJ Open (plan of the British trial)", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/39284693/", "basis": "abstract" }
     ],
     "ask": "What in my job should wait, for how long, and who can help me plan the way back with my employer?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E20",
@@ -470,7 +470,7 @@
       { "source": "Svinøy and others, BMC Musculoskeletal Disorders", "year": 2025, "url": "https://pubmed.ncbi.nlm.nih.gov/40050814/", "basis": "full text" }
     ],
     "ask": "Which exercises should I start now, and who can show me?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E21",
@@ -495,7 +495,7 @@
       { "source": "Lee and others, Knee Surgery, Sports Traumatology, Arthroscopy (the same trial after 2 years)", "year": 2025, "url": "https://pubmed.ncbi.nlm.nih.gov/40679267/", "basis": "abstract" }
     ],
     "ask": "Here is what I hope to do again. Which of these hopes are realistic for me?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E22",
@@ -515,7 +515,7 @@
     "strength": "official rules for England",
     "basis": "official advice",
     "ask": "Which hospitals could I choose from, and how long is the wait at each?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E23",
@@ -541,7 +541,7 @@
       { "source": "Talonpoika and others, Bone and Joint Journal", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/42061873/", "basis": "abstract" }
     ],
     "ask": "What could happen if I waited, or tried exercise first?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "E24",
@@ -564,6 +564,30 @@
     "strength": "official advice for the NHS",
     "basis": "official advice",
     "ask": "What can I do if my own exercises are not enough, and who can send me for more help?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
+  },
+  {
+    "ref": "E25",
+    "title": "How long a new knee lasts",
+    "says": "Most new knees last 20 years or more: about 90 of 100 were still in place by then in a large British study. For the kind most used today it is about 95 in the national records. Of people who had it done at 70 or older, about 5 of 100 ever need it done again.",
+    "joints": ["knee"],
+    "goals": ["knee-again"],
+    "situations": ["before", "after"],
+    "topics": ["how long it lasts", "years", "lifetime", "wear out", "worn out", "revision", "second operation", "done again", "loose"],
+    "appliesTo": "54,276 people in British GP records. They got a full new knee between 1991 and 2011, at 50 or older, and were 70 on average.",
+    "limits": "These are estimates from records. They count second operations, not pain. The younger you are, the higher the chance: up to 1 in 3 for men in their early 50s. Partial knees are done again more often. In Finland about 70 of 100 were in place after 25 years, against 82 of 100 full ones.",
+    "kind": "study without comparison",
+    "people": 54276,
+    "year": 2017,
+    "source": "Bayliss and others, The Lancet",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5522532/",
+    "strength": "one large study of records",
+    "basis": "full text",
+    "also": [
+      { "source": "National Joint Registry, summary of the yearly report", "year": 2026, "url": "https://reports.njrcentre.org.uk/AR-Executive-Summary", "basis": "abstract" },
+      { "source": "Evans and others, The Lancet", "year": 2019, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6381229/", "basis": "full text" }
+    ],
+    "ask": "How long is my kind of new knee likely to last at my age, and what happens if it wears out?",
+    "checked": "2026-12-24"
   }
 ]
