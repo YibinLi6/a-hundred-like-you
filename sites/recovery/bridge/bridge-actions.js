@@ -6,11 +6,15 @@
 // choose and to copy.
 
 import { searchAction } from "../agents/card-desk.js";
+import { answersFrom } from "../agents/cards.js";
 import { search } from "../js/search.js";
 import { MAIN_PAGE } from "./main-page.js"; // written by build.mjs
 
 /** The card's own words, whose advice it is, and a link that can be clicked in a chat. */
-const replyOf = ({ ref, says, source }) => `${says} Source: ${source}, on [A Hundred Like You](${new URL(`../#${ref}`, import.meta.url).href}).`;
+function replyOf({ ref, says, source, also = [] }) {
+  const others = also.length ? `, and ${also.length === 1 ? "one other" : `${also.length} others`}` : "";
+  return `${says} Source: ${source}${others}, on [A Hundred Like You](${new URL(`../#${ref}`, import.meta.url).href}).`;
+}
 
 /** What we share, and with whom. It is written out here for those who read this file and don't run it, such as a search engine. */
 const SHARED = { name: "first_weeks", effect: "read", callerOrigins: ["*"] };
@@ -23,7 +27,9 @@ export function registerActions({ register }) {
 
 async function repliesTo(request) {
   let cards = [], fits = true;
-  const found = (some, fit = true) => { [cards, fits] = [some, fit]; };
+  // A card on washing also tells how to dress. Whoever asks about a bath gets the sentences on that.
+  const nearest = (card, { words, request }) => ({ ...card, says: answersFrom([card], words, request, { isAlone: true })[0].text });
+  const found = (some, fit, asked) => { [cards, fits] = [fit ? some.map((card) => nearest(card, asked)) : some, fit]; };
   const result = await searchAction({ ...search, found, share: true }).execute(request);
   if (!cards.length) return result; // It says that there is no card on this.
   const replies = cards.map(replyOf);
