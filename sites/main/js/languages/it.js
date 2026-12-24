@@ -88,6 +88,7 @@ export default {
   notUsed: (place) => `Le risposte delle persone operate a ${place} non si usano per questo, perché qualcosa è andato storto quando sono state registrate.`,
   unreadable: "In questo momento non si possono leggere le cifre di quell'ospedale. Riprovi fra poco.",
   noneReadable: "In questo momento non si può leggere nessuna cifra. Riprovi fra poco.",
+  missing: (regions) => `Questo è senza contare ${regions}: in questo momento non si possono leggere le cifre di lì.`,
   notSent: (site) => `Non è stato inviato niente, quindi non so che cosa direbbe quel sito. Può chiedermelo di nuovo o aprire da sé la sua pagina: ${site}.`,
   noAnswer: (site) => `Quel sito non ha risposto, quindi non so che cosa direbbe. Riprovi fra poco o apra da sé la sua pagina: ${site}.`,
   noHospital: "Non ha scelto nessun ospedale, quindi non è stato chiesto a nessuno. Me lo chieda di nuovo quando vuole sceglierne uno.",

@@ -151,7 +151,7 @@ export function answer(page) {
     freeRoom();
     result.wait(desks);
     sum.begin(desks);
-    const { about } = await visit.answer(question.id, { onRegion: (region) => page.heardFrom(region), group: page.places.now.everyone ? "everyone" : null });
+    const { about } = await visit.answer(question.id, { onRegion: (region) => page.heardFrom(region), group: page.places.now.everyone ? "everyone" : null, again });
     if (mine !== run) return;
     const { answer, group } = visit.shown(question.id);
     if (answer.everyone.people) {

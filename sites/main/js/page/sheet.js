@@ -197,7 +197,7 @@ export function sheet(page) {
     if (!joint) return;
     known = await facts().catch(() => null);
     const isGoal = visit.goals.some(({ question, state }) => question === id && state !== "dropped"), now = visit.tapped(`now:${id}`);
-    pain = isGoal || now === "4" ? null : await visit.count.table(id).then(() => visit.count.change(id, now ? { now } : {})).catch(() => null);
+    pain = isGoal || now === "4" ? null : await visit.count.table(id, { again: false }).then(() => visit.count.change(id, now ? { now } : {})).catch(() => null);
   }
 
   /** The two partner desks have questions worth asking, also about goals whose answer nobody has looked at yet. */
