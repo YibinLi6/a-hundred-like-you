@@ -168,10 +168,5 @@
     "number": "16,774 people",
     "source": "How many people that answer was counted from. tests/ask-us/other-teams.test.mjs asks again and compares",
     "in": ["docs/checks/other-teams.md"]
-  },
-  {
-    "number": "3,973",
-    "source": "People whose hidden answer the exact totals of our nine regions give away for certain: node review/attacks/england/hidden-column.mjs",
-    "in": ["sites/main/check/index.html"]
   }
 ]
