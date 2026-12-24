@@ -64,7 +64,7 @@ test("it can't change what another hospital says of itself", async () => {
 });
 
 // The price of adding up hidden tables: nobody can see one hospital's part, so nobody can see that it is made up.
-// review/red-team.md says what finds it.
+// review/red-team.md says what would find it.
 test("patients it makes up are counted like all others, and nothing on the page shows it", async () => {
   const best = honest.layout.levels.length - 1, inHundred = ({ can, people }) => Math.round((100 * can) / people);
   const { regions, everyone } = await lyingWith((numbers) => numbers.map((number, cell) => (cell === best ? number + 9000 : number)));
