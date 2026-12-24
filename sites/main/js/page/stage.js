@@ -8,7 +8,9 @@ import { Crowd } from "../../crowd/crowd.js";
 import { calm } from "../../ui/dom.js";
 
 /** People do not move up any further than to a stage of this height, in pixels. */
-const LOWEST = 88;
+const LOWEST = 56;
+/** So high a head is about, in pixels. Of people who stand behind the bar at least so much shows above it, or nothing. */
+const HEAD = 44;
 /** So far a person or a tool may stick out of that place at its sides, in pixels. */
 const ELBOWS = 20;
 /** Whoever does one of these has done something on the page. */
@@ -217,17 +219,21 @@ export class Stage {
     // Where the bar begins when nobody has scrolled. A place further down is the whole height for people,
     // and so it is where the bar does not stay in sight.
     const bar = this.#isOver ? innerHeight - this.#bar.offsetHeight - scrollY : end;
-    const bottom = top < bar ? Math.min(end, Math.max(bar, top + LOWEST)) : end;
+    // Where they show nothing, a scene may let them stand behind the bar in full size, once it leaves no more than a share of
+    // their place free. And it may let the crowd go on below the edge by such a share, to cut the front row off.
+    const style = getComputedStyle(this.#stand), [behind, cut] = ["--behind", "--cut"].map((name) => Number(style.getPropertyValue(name)) || 0);
+    const isBehind = bar - top <= (end - top) * behind, bottom = isBehind ? end : Math.min(end, Math.max(bar, top + LOWEST));
+    const start = isBehind && bar - top < HEAD ? Math.max(top, bar) : top;
+    // What is cut off there stands behind the bar, as far as the place goes on. So nobody ends in mid-air for whoever scrolls.
+    const below = Math.round(cut * (bottom - start)), foot = Math.min(below, Math.max(0, Math.floor(end - bottom)));
     const { offsetWidth: width, offsetHeight: height } = this.#element;
-    // A scene may let the crowd go on below the edge by a share of its place, to cut the front row off.
-    const cut = Number(getComputedStyle(this.#stand).getPropertyValue("--cut")) || 0;
-    this.#element.style.top = `${Math.round(bottom + scrollY - height)}px`;
-    this.#room = { top: height - (bottom - top), height: bottom - top, width };
+    this.#element.style.top = `${Math.round(bottom + foot + scrollY - height)}px`;
+    this.#room = { top: height - foot - (bottom - start), height: bottom - start, width };
     // Whoever walks to that place does not cross the words beside it or above it. Nobody in it stands
     // higher. When a gap closes, people come from above, and the crowd itself sees to it that they are quick.
     const words = [this.#together ? 0 : this.#room.top, width - right - ELBOWS, left - ELBOWS].map((side) => `${Math.max(0, Math.round(side))}px`);
     this.#element.style.clipPath = `inset(${words[0]} ${words[1]} 0 ${words[2]})`;
-    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)), ...this.#gap(place) }, { walk: this.#together, now: this.#news !== null });
+    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: foot - below, ...this.#gap(place) }, { walk: this.#together, now: this.#news !== null });
     this.onFit();
   }
 }

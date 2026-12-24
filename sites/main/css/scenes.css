@@ -3,6 +3,7 @@
 .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 3rem; align-items: center; padding: .5rem var(--side) 1.25rem; }
 /* What stands beside the title may take half of the line and no more. */
 @media (min-width: 40.01rem) { .head { grid-template-columns: minmax(min-content, 1fr) fit-content(50%); } }
+.head .t-lead:empty { display: none; }
 
 /* --- Pictures ------------------------------------------------------------------------------------ */
 
@@ -33,7 +34,7 @@
 .band h2 { font-size: 2.125rem; line-height: 1.05; }
 .said { padding: 1.125rem 0 1.25rem; }
 .said p { margin-top: .4rem; font-size: 1.3125rem; line-height: 1.35; }
-/* "Is this about you, or somebody else?" stands above the list, or above the pictures. */
+/* "Is this about you, or somebody else?" stands above the list, or above the pictures, and below "Is it a knee or a hip?" */
 .for-whom { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; padding: 0 var(--side) 1.5rem; }
 .for-whom button + button { border-inline-start: var(--line) solid var(--ink); }
 @media (max-width: 40rem) {
@@ -68,13 +69,13 @@
 .switch.huge { flex: 1 1 100%; }
 .switch.huge button { padding: 3.25rem 2rem 3.5rem; font-size: var(--t-poster); }
 .switch.huge button + button { border-inline-start: var(--line) solid var(--ink); }
-/* "Is it a knee or a hip?" is no list, so its foot covers nothing. In a low window it leaves room for the question above it. */
+/* "Is it a knee or a hip?" is no list, so its foot covers nothing. In a low window it leaves room for the question below it. */
 #heard .foot:has(.huge) { position: static; }
+@media (max-width: 40rem) { .foot:has(.huge) { padding-block: .25rem 1rem; } }
 @media (max-height: 52rem) {
-  .for-whom:not([hidden]) ~ .foot:has(.huge) { padding-top: 0; }
-  .for-whom:not([hidden]) ~ .foot .switch.huge button { padding: 1rem 1rem 1.125rem; font-size: min(1.75rem, 6.4vw); }
+  .foot:has(+ .for-whom:not([hidden])) .switch.huge button { padding: 1rem 1rem 1.125rem; font-size: min(2.5rem, 6.4vw, 7svh); }
 }
-.heard .stand { flex: 1 0 auto; min-height: 16.5rem; --cut: .25; }
+.heard .stand { flex: 1 0 auto; min-height: 16.5rem; --cut: .25; --behind: .5; }
 
 /* --- 3. About you --------------------------------------------------------------------------------- */
 
@@ -214,6 +215,7 @@
   .about.begun .first { grid-template: "nth ways" minmax(2.25rem, auto) "theirs theirs" auto "title title" auto "more more" auto "ballot ballot" auto "stand stand" minmax(var(--people), 1fr) "same same" auto "promise promise" auto / auto minmax(0, 1fr); }
   .about .nth { align-self: center; }
   .about .ways { justify-content: flex-end; align-self: center; gap: 0 1.25rem; margin-block: -1rem; }
+  @media (max-width: 23.5rem) { .about .first { column-gap: .625rem; } .about .ways { column-gap: .75rem; } } /* in one line, in Spanish, too */
   /* The widest word (see widest.js) has to fit. */
   .about h1 { font-size: min(1.75rem, (100vw - 2 * var(--side)) / var(--widest)); line-height: 1.06; }
   .about .ballot { margin-top: .75rem; }
