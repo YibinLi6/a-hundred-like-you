@@ -53,8 +53,8 @@ const CHINESE = {
 
 /** Words that hardly a sentence of ours does without in English, and that no other language of the page has. */
 const ENGLISH = "(?<![\\p{L}\\p{N}])(?:the|and|of|you|your|with|were|this|that|what|have|from|people|could|who)(?![\\p{L}\\p{N}])";
-/** Where English may stand: the way back to it, names of others, the words that go out, what a desk said to whoever listens, and the surgeon's copy. */
-const MAY_BE_ENGLISH = "#language, #name, .voice [lang=en], a[lang=en], .own > [lang=en], .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
+/** Where English may stand: the way back to it, names of others and of a hospital, the words that go out, what a desk said to whoever listens, and the surgeon's copy. */
+const MAY_BE_ENGLISH = "#language, #name, .voice [lang=en], a[lang=en], .own > [lang=en], .own-figure h2, .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
 
 /** Texts in sight that somebody who reads no English can't read, with the names that a screen reader says. */
 const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => {
@@ -310,7 +310,7 @@ export function languages(world) {
       assert.match(copy.replaceAll("’", "'"), /For my (?:mother|mum)'s appointment/);
     });
 
-    const CARDS = "#help article, #weeks article:not(.signs)";
+    const CARDS = "#help article[id^=card-], #weeks article[id^=card-]:not(.signs)"; // what to sow stands among the last ones, and is ours
 
     test(`${code}: every card is in it, says who translated it, and one tap shows the original`, async (t) => {
       const page = await inside(t, language, { kept: visitWith(GOALS, { asked: ["knee-kneel"] }), place: { scene: "answer", question: "knee-kneel" } });
@@ -360,7 +360,7 @@ export function languages(world) {
         kept: visitWith(GOALS, { told: [["alone", language.alone]], off: true }), place: { scene: "answer", question: "knee-kneel" },
         before: async (page) => {
           await remember(page, code);
-          page.context().on("request", (request) => { if (/\/cards\./.test(request.url())) files.push(new URL(request.url()).pathname); });
+          page.context().on("request", (request) => { if (/\/cards(?:\.\w+)?\.json$/.test(request.url())) files.push(new URL(request.url()).pathname); });
           await page.context().route("**/epoch.json", async (route) => {
             const answer = await route.fetch(), epoch = await answer.json();
             epoch[`cards.${code}`].recovery.whole = false;

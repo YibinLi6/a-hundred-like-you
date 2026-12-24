@@ -108,15 +108,18 @@ export function withoutAi(world) {
         await caption(page);
         assert.equal(await textOf(page, "#guide .sub"), why, "the guide doesn't say again what stands on the papers");
       }
-      const { english, others } = await line.evaluate((one) => {
-        const marked = [...one.querySelectorAll("[lang=en]")], rest = one.cloneNode(true);
-        for (const part of rest.querySelectorAll("[lang=en]")) part.remove();
-        return { english: marked.map(({ textContent }) => textContent).join(" "), others: rest.textContent };
+      // Each word as a screen reader takes it: in the language of the nearest element that names one.
+      const { en: english, es: spanish } = await line.evaluate((one) => {
+        const heard = { en: "", es: "" }, words = document.createTreeWalker(one, NodeFilter.SHOW_TEXT);
+        while (words.nextNode()) heard[words.currentNode.parentElement.closest("[lang]").lang.slice(0, 2)] += words.currentNode.data;
+        return heard;
       });
-      assert.match(others, /^Nuestra página sobre la recuperación dice:/);
-      assert.doesNotMatch(others, /\b(the|and|with|after)\b/i);
-      if (!isGone) assert.equal(english, "");
-      if (speaks) assert.ok(titles.length === 2 && titles.every((title) => (isGone ? english : others).includes(title)), `${titles.join(" | ")}: ${english || others}`);
+      assert.match(spanish, /^Nuestra página sobre la recuperación dice:/);
+      assert.doesNotMatch(spanish, /\b(the|and|with|after)\b/i);
+      // The titles are as they stand on the papers. On a page that stayed in English that is all the English there is.
+      assert.ok(titles.length === 2 && titles.every((title) => (speaks && !isGone ? spanish : english).includes(title)), `${titles.join(" | ")}: ${english} / ${spanish}`);
+      if (speaks && !isGone) assert.equal(english, "");
+      if (!speaks) assert.equal(titles.reduce((rest, title) => rest.replace(title, ""), english).replace(/[\s().]/g, ""), "");
       const list = await listOf(page);
       if (speaks) assert.match(list, /localhost:\d+, \d+ caracteres .* No ha intervenido ninguna IA\. /);
     });
