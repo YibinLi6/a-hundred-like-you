@@ -171,6 +171,10 @@ export default {
   waiting: "beklersem/bekleyince/beklesem/beklersek/beklerse/ertelersem/ertelesem/ertelerse/ertelersek | bekle*/ertele* … yıl/sene/ay/daha/zarar*/kötü*/iyi/risk*/olur/sakınca* | biraz/bir-yıl/bir-sene/daha/bir-süre bekle*/ertele*",
   applies: "geçerli* | için/bende/bizde/bana de/da … aynı/geçerli/farklı | aynı rakam*/sayı*/sonuç*/oran*/şans*/şey | bu/bunlar/oran* … dahil/kapsıyor/içeriyor | dahil/dahilim/arasında mı/mıyım/miyim/mi | fark eder/ediyor mi/mu | değişir/değişiyor mi/mu | ne faydası | sonuçlar … nasıl/farklı/aynı",
   abroad: "türkiye*/almanya*/avrupa*/amerika*/hollanda*/avusturya*/kıbrıs*/fransa*/iskoçya*/galler*/irlanda*/azerbaycan*/ingiltere* | türkler*/ingiliz* | başka/bizim/bu/kendi/diğer ülke*/memleket* | bizde | yurt dışı* | yurtdışı*",
+  otherJoint: `diğer/öbür/öteki/ikinci diz*/kalça*/bacak*/bacağ*/taraf*/eklem* … @sore | başka … eklem* … @sore | iki/çift diz*/kalça*/bacak*/bacağ* … @sore | diz/dizim/dizlerim/kalça/kalçam/kalçalarım/bacağım/bacaklarım/sırtım/belim/ayağım/ayaklarım/bileğim/omzum/omuzlarım/boynum/elim/ellerim da/de … @sore
+    @sore … diz/dizim/dizlerim/kalça/kalçam/kalçalarım/bacağım/bacaklarım/sırtım/belim/ayağım/ayaklarım/bileğim/omzum/omuzlarım/boynum/elim/ellerim da/de | ayrıca … diz/dizim/dizlerim/kalça/kalçam/kalçalarım/bacağım/bacaklarım/sırtım/belim/ayağım/ayaklarım/bileğim/omzum/omuzlarım/boynum/elim/ellerim … @sore`,
+  sore: "ağrı*/acıyor/acı/sızlıyor/kötü/kötüyse/berbat/aşınmış/yıpranmış/kireçlenme/kireçlendi/kireçlenmiş/bozuk/sakat/hasta/tutuk/sorunlu/fena/rahatsız",
+  matters: "önemli/önemi/fark*/etkiler/etkiliyor/etkisi/sayılır/sayılıyor/değiştirir/değişir/değiştiriyor/değişiyor/engel/geçerli | sorun mu/olur | ne olur | ya/peki",
   coward: "korkak*/ödlek*/aptal*/saçma*/bencil*/gülünç* | abartıyorum/abartıyor | büyütüyorum",
   afraid: "korkuyorum/korkuyor/korkuyoruz/korkum/korkutuyor/korkutucu/korktum | çok kork* | dehşet*/panik*/ürküyorum/endişeleniyorum",
 

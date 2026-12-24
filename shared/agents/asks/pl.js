@@ -193,7 +193,7 @@ export default {
   ownWords: "przesadz*/wyolbrzymi* | sami/samo ocenia*/wypełnia*/oceniali/wypełniali/odpowiadali | subiektywn*/obiektywn* | kłami*/kłama*/skłama*/zmyśla* | szczerze odpowiada*/odpowiedział* | nie/nigdy próbowa*/spróbowa* | ktoś/lekarz … sprawdza*/sprawdzi* | sprawdza/sprawdzał/sprawdził to/ktoś/lekarz",
   partial: "częściow*/połowiczn*/jednoprzedziałow*/jednokłykciow* | pół kolana/protezy | połowa/połowę/połowy kolana/protezy | całkowita czy częściowa",
   both: `oba/obu/obydwa/obydwu kolana/kolan/kolanach/biodra/bioder/biodrach/stawy/stawów/nogi/naraz | obie nogi/protezy/strony | dwa/dwoje/dwóch kolana/kolan/biodra/bioder/stawy | drugie/drugiego/drugim kolano/kolana/kolanie/biodro/biodra/biodrze … już/też/później/także/zrobione/wymienione/operowane/po/potem/wcześniej
-    mam/ma już jedno/jedną/nowe/protezę | już mam/ma jedno/jedną/nowe/protezę | kolano i biodro | biodro i kolano`,
+    mam/ma już jedno/jedną/nowe/protezę | już mam/ma jedno/jedną/nowe/protezę | kolano i biodro | biodro i kolano | operowan*/zoperowan*/wymienion* … drugie/drugi/druga kolano/biodro`,
   redone: "rewizj*/rewizyjn*/realoplastyk* | wymiana/wymianę/wymiany/wymienia*/wymieni* protezy/endoprotezy/protezę/endoprotezę | stara/stare/starą/obluzowan*/zużyt*/luźn* proteza/protezy/protezę/endoproteza/endoprotezę/endoprotezy | już miał*/miałem/miałam/mieli protezę/endoprotezę",
   paid: "prywatnie/prywatna/prywatnej/prywatną/prywatny/prywatnym/prywatne/prywatnych/prywatnego | za własne pieniądze | z własnej kieszeni | odpłatnie/komercyjn* | na nfz",
   waiting: `jeśli/jeżeli/jak/gdy/gdybym poczekam/poczeka/poczekamy/zaczekam/odłożę/odłoży/czekam/przeczekam/zwlekam/przełożę | poczekać/zaczekać/czekać/odłożyć/odkładać/zwlekać/przełożyć … rok/jeszcze/dłużej/lepiej/gorzej/do/aż/miesiąc*/szkodzi/ryzyko/warto/trochę | lepiej/gorzej/warto/szkodzi/można poczekać/czekać/odłożyć/odkładać/zwlekać
@@ -201,6 +201,12 @@ export default {
   applies: `dotyczy/dotyczą … też/także/mnie/osób/również/ludzi/nas/kogoś/takich | odnosi/odnoszą się/to … do/też | te/takie same liczby/dane/wyniki/szanse | to/tak samo jest/będzie/u/przy/dla/z | jest/są/byłoby/będzie … inaczej/podobnie/gorzej/lepiej/gorsze/lepsze/inne … u/dla/przy/jeśli/z
     wychodzi/wygląda … gorzej/lepiej/inaczej/podobnie/tak-samo | jestem/jest/są … wliczon*/uwzględnion*/ujęt* | wlicza*/uwzględnia*/obejmuj*`,
   abroad: "polska/polsce/polski/polskie/polskich/polaków/polacy/niemcy/niemczech/anglicy/anglików/szkocja/szkocji/walia/walii/irlandia/irlandii/europa/europie/usa/ameryce/ameryka/francji/czechach/ukrainie/norwegii/holandii/zagranic*/zagranicą | innym/innych/naszym/moim kraju/krajach | u nas",
+  otherJoint: `drugie/drugi/druga/inne/inny kolano/biodro/noga/staw/strona/bark … @sore | @sore … drugie/drugi/druga/inny/drugiego/innego kolano/biodro/noga/staw/stawu/strona/bark | oba/obydwa/obie/dwa/obu/obydwu kolana/kolan/biodra/bioder/nogi/stawy … @sore | @sore … oba/obydwa/obie/obu/obydwu kolana/kolan/biodra/bioder/nogi/stawy
+    kolano/kolana/biodro/biodra/noga/nogi/plecy/kostka/kostki/stopa/stopy/bark/barki/kark/ręka/ręce/kręgosłup też/także/również … @sore | kolano/kolana/biodro/biodra/noga/nogi/plecy/kostka/kostki/stopa/stopy/bark/barki/kark/ręka/ręce/kręgosłup … @sore … też/także/również
+    @sore … też/także/również … kolano/kolana/biodro/biodra/noga/nogi/plecy/kostka/kostki/stopa/stopy/bark/barki/kark/ręka/ręce/kręgosłup | też/także/również … @sore … kolano/kolana/biodro/biodra/noga/nogi/plecy/kostka/kostki/stopa/stopy/bark/barki/kark/ręka/ręce/kręgosłup | dwa/dwoje/dwie/oba @sore kolana/biodra/nogi
+    mam @sore oba/dwa kolana/biodra`,
+  sore: "boli/bolą/ból/bóle/bólu/chore/chory/chora/zepsute/zniszczone/zniszczony/zniszczona/zużyte/zużyty/zużyta/zwyrodnienie/zwyrodnieniem/artroza/gorsze/złe/zły/zła/kiepskie/marne/sztywne/sztywny/dokucza/dokuczają/słabe/fatalne",
+  matters: "znaczenie/znaczenia/liczy/liczą/wpływa/wpływają/wpływ/ważne/istotne/przeszkadza/zmienia/zmieniają/różnicę/różnica/różnicy | a co jeśli/gdy | co jeśli/gdy | a jeśli | to problem | liczby … inne/te-same/ważne/aktualne",
   coward: "jestem/jest/że/być … tchórz*/głupi*/śmieszn*/egoist*/egoistycz*/histeryz*/mięczak* | tchórz*/tchórzem | przesadzam/histeryzuję",
   afraid: "boję/boi/boimy się | bardzo/tak się boję/boi | przeraż*/przestrasz*/panik*/strach*/lęk*",
 

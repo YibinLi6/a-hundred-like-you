@@ -209,7 +209,7 @@ export default {
     remplis par les patients | subjectif/subjectifs/subjective/subjectives`,
   partial: "prothèse/genou/remplacement/prothèses partiel/partielle/partiels/partielles | partiel/partielle du/ou genou/total/totale | total/totale ou partiel/partielle | demi prothèse/genou | moitié du genou | unicompartiment*/unicondylien* | une seule partie/moitié | une partie du genou",
   both: `les/mes/ses/leurs deux genoux/hanches/jambes/côtés/à-la-fois/en-même-temps/prothèses | deux genoux/hanches/prothèses | l/mon/son autre genou/hanche/jambe/côté … déjà/aussi/ensuite/après/opéré*/fait/changé*/remplacé* | deuxième/second/seconde genou/hanche/jambe | ai/a/jai déjà une/un prothèse/genou/hanche/autre
-    déjà opéré* de/du/d l/un/une/autre/genou | un genou puis l autre | un/une après l autre`,
+    déjà opéré* de/du/d l/un/une/autre/genou | un genou puis l autre | un/une après l autre | opéré*/changé*/remplacé*/fait … autre genou/hanche/jambe`,
   redone: "reprise de/d prothèse/une | changement de prothèse | changer/change/changé/changent/rechanger la/ma/sa/une/leur/de prothèse | vieille/ancienne/première prothèse | prothèse usée/ancienne/descellée | descell* | avaient/avait/ont/ayant/portaient déjà une prothèse",
   paid: `dans le/un/du privé | en privé | clinique/hôpital/chirurgien/secteur/médecin/établissement*/cliniques privé/privée/privées/privés | à mes/ses/leurs/nos frais | payer/paye/paie/payé/payent/payant/paient … poche/privé/moi-même/soi-même | de ma/sa/leur poche | secteur deux/2 | assurance/mutuelle … privée/prend/paye/paie/rembourse
     dépassement*`,
@@ -220,6 +220,12 @@ export default {
     en quoi … concerne/concernent/regarde`,
   abroad: `france/belgique/suisse/québec/canada/luxembourg/maroc/algérie/tunisie/sénégal/côte-d-ivoire/cameroun/congo/liban/madagascar/réunion/guadeloupe/martinique/guyane/états-unis/amérique/allemagne/espagne/italie/europe/afrique/étranger/écosse/irlande/pays-de-galles/anglais/anglaises/britannique*/français/françaises/belges/suisses
     mon/notre/autre/ce/votre pays | autres pays`,
+  otherJoint: `autre/deuxième/second/seconde genou/hanche/jambe/côté/cheville/épaule/articulation … @sore | autre genou/hanche/jambe/côté … guère-mieux/même-état/pas-mieux | @sore … autre genou/hanche/jambe/côté/cheville/épaule/articulation | deux genoux/hanches/jambes/côtés … @sore | @sore … deux genoux/hanches/jambes/côtés
+    aussi @sore … genou/genoux/hanche/hanches/jambe/jambes/dos/cheville/chevilles/pied/pieds/épaule/épaules/cou/main/mains | @sore aussi/également … genou/genoux/hanche/hanches/jambe/jambes/dos/cheville/chevilles/pied/pieds/épaule/épaules/cou/main/mains
+    @sore … genou/genoux/hanche/hanches/jambe/jambes/dos/cheville/chevilles/pied/pieds/épaule/épaules/cou/main/mains aussi/également | genou/genoux/hanche/hanches/jambe/jambes/dos/cheville/chevilles/pied/pieds/épaule/épaules/cou/main/mains … @sore … aussi/également
+    genou/genoux/hanche/hanches/jambe/jambes/dos/cheville/chevilles/pied/pieds/épaule/épaules/cou/main/mains … aussi/également … @sore | deux @sore genoux/hanches/jambes`,
+  sore: "mal/douloureux/douloureuse/douloureuses/douleur/douleurs/souffre/souffrir/usé/usée/usés/usées/arthrose/arthrite/foutu/foutue/foutus/fichu/fichue/fichus/abîmé/abîmée/abîmés/abîmées/raide/raides/mauvais/mauvaise/pire",
+  matters: "compte/comptent/importe/influe/influence/influencent/joue/affecte/gêne/important | ça/cela change/changerait | qu est ce que ça change | change quelque-chose/rien | différence | et si | chiffres … différents/changent/valables/valent/mêmes | c est grave | un/aucun rapport",
   coward: "je/j/il/elle/suis/est/me/c/d … lâche/ridicule/bête/idiot/idiote/stupide/égoïste/peureux/peureuse/froussard/trouillard | poule mouillée | j exagère",
   afraid: "ai/a/avons/avoir/très … peur | me fait/font peur | terrifi*/effray*/angoiss*/paniqu*/redout*",
 
