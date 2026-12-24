@@ -40,6 +40,7 @@ from cryptography.hazmat.primitives.serialization import (Encoding, NoEncryption
 FORMAT = "outcome-desk/1"
 ROUND = 65_536  # every sum starts again at 0 here
 MOST_PEOPLE = 49_151  # a sum above this stands for less than nobody
+CODE = re.compile("(?!bundles$)[a-z0-9][a-z0-9-]{0,39}", re.ASCII | re.IGNORECASE)  # it becomes a folder's name
 
 
 class Stop(Exception):
@@ -53,7 +54,7 @@ def need(holds, otherwise):
 
 # Files, texts and bytes
 
-def read(place, name=""):
+def read(place, name="", why=""):
     """A file from a folder or from a web address."""
     try:
         if re.match("https?://", str(place)):
@@ -61,12 +62,12 @@ def read(place, name=""):
                 return answer.read()
         return Path(place, name).read_bytes()
     except OSError:
-        raise Stop(f"There is no {name} in {place}." if name else f"There is no file {place}.") from None
+        raise Stop(f"There is no {name} in {place}. {why}" if name else f"There is no file {place}.") from None
 
 
-def read_json(place, name=""):
+def read_json(place, name="", why=""):
     try:
-        return json.loads(read(place, name))
+        return json.loads(read(place, name, why))
     except ValueError:
         raise Stop(f"{name or place} is not valid JSON. It may be cut short, or not the file you meant.") from None
 
@@ -96,7 +97,8 @@ def in_order(value):
 
 def compact(value):
     """JSON without spaces, letter by letter as JavaScript writes it. This is what gets hashed and signed."""
-    return json.dumps(in_order(value), ensure_ascii=False, separators=(",", ":")).encode("utf-8", "backslashreplace")
+    text = json.dumps(in_order(value), ensure_ascii=False, separators=(",", ":"))
+    return text.encode("utf-8", "backslashreplace")
 
 
 def sha256(content):
@@ -111,10 +113,6 @@ def to_bytes(text):
     return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
 
 
-def in_fours(digits):
-    return " ".join(re.findall("....", digits))
-
-
 def shown(text):
     """A text from somebody else's file, without the signs that could wipe lines off the screen."""
     return "".join(sign if sign.isprintable() else " " for sign in str(text))
@@ -124,24 +122,16 @@ def shown(text):
 
 def make_key():
     key = ec.generate_private_key(ec.SECP256R1())
-    return {"public": public_text(key), "private": to_text(key.private_bytes(Encoding.DER, PrivateFormat.PKCS8, NoEncryption()))}
+    return {"public": to_text(key.public_key().public_bytes(Encoding.X962, PublicFormat.UncompressedPoint)),
+            "private": to_text(key.private_bytes(Encoding.DER, PrivateFormat.PKCS8, NoEncryption()))}
 
 
 def private_key(pair):
     return load_der_private_key(to_bytes(pair["private"]), None)
 
 
-def public_text(key):
-    return to_text(key.public_key().public_bytes(Encoding.X962, PublicFormat.UncompressedPoint))
-
-
 def public_key(text):
     return ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), to_bytes(text))
-
-
-def fingerprint(desk):
-    """Short enough to read out, so that a desk can tell others which keys are its own."""
-    return in_fours(sha256(f"{desk['agree']}.{desk['sign']}".encode())[:20])
 
 
 def sign(key, statement):
@@ -169,39 +159,34 @@ def list_hash(region):
     return sha256(compact({**agreed, "desks": desks}))
 
 
-def is_code(code):
-    """A code becomes the name of a folder, next to one called bundles."""
-    return re.fullmatch("[A-Za-z0-9-]{1,40}", code) and code.lower() != "bundles"
-
-
 def is_left_out(question, code):
     return code.startswith(tuple(question.get("leaveOut") or ()))
 
 
 def cells(catalogue, question):
-    """The cells of a table in their order: a group for each trait, then the answer. The last one changes fastest."""
-    return list(product(*(catalogue["traits"][trait]["bins"] for trait in question["traits"]), question["levels"]))
+    """The cells of a table in their order: a group for each trait, then the answer, which changes fastest."""
+    groups = [catalogue["traits"][trait]["bins"] for trait in question["traits"]]
+    return list(product(*groups, question["levels"]))
 
 
 def check_list(region, catalogue):
     """Both files come from somebody else, so look at them before anything in them is used."""
-    codes, questions, left_out = [desk["code"] for desk in region["desks"]], catalogue["questions"], {}
+    desks, left_out = region["desks"], {}
+    codes = [desk["code"] for desk in desks]
     need(region["format"] == FORMAT, f"The list of desks is not in the format {FORMAT}.")
     need(len(codes) >= 3, "A region needs at least 3 desks. With two, each could work out the other's table.")
-    need(all(map(is_code, codes)), "A desk's code can only be up to 40 letters, digits and hyphens, and not bundles.")
+    need(all(map(CODE.fullmatch, codes)), "A code in the list of desks is not one: letters, digits and hyphens.")
     for field in "code", "name", "agree", "sign":
-        need(len({desk[field].lower() for desk in region["desks"]}) == len(codes), f"Two desks have the same {field}.")
+        need(len({desk[field].lower() for desk in desks}) == len(desks), f"Two desks have the same {field}.")
     need(type(region["noise"]) in (int, float) and 0 <= region["noise"] <= 100, "Noise is a number from 0 to 100.")
-    need(sha256(compact(catalogue)) == region["catalogue"], "These are not the questions that the list was made for.")
-    need(len({question["id"] for question in questions}) == len(questions), "Two questions have the same id.")
-    for question in questions:
-        need(re.fullmatch("[a-z0-9-]{1,60}", question["id"]), "A question's id is small letters, digits and hyphens.")
-        groups = math.prod(len(catalogue["traits"][trait]["bins"]) for trait in question["traits"])
-        need(groups * len(question["levels"]) <= 20_000, f"The table of {question['id']} has more than 20,000 cells.")
-        # Take two totals of the same answers. If one leaves out a desk more, what is between them is that desk's table.
+    need(sha256(compact(catalogue)) == region["catalogue"], "The list of desks was made for other questions.")
+    for question in catalogue["questions"]:
+        need(re.fullmatch("[a-z0-9][a-z0-9-]*", question["id"]), "The id of a question is not one.")
+        # Two totals of the same answers, one of them without a desk: what lies between them is that desk's table.
         out = [code for code in codes if is_left_out(question, code)]
         same = left_out.setdefault((question.get("joint"), question["after"]), out)
-        need(len(codes) - len(out) >= 3 and same == out, f"{question['id']} leaves out desks so that one could be uncovered.")
+        need(len(codes) - len(out) >= 3 and same == out,
+             f"{question['id']} leaves out desks in a way that could uncover the table of one of them.")
 
 
 # Counting
@@ -216,16 +201,18 @@ def read_csv(name, content):
     need(text.strip(), f"{name} is empty.")
     first = text.strip().splitlines()[0]
     separator = max(",;\t", key=lambda sign: len(next(csv.reader([first], delimiter=sign))))
-    columns, *lines = (line for line in csv.reader(io.StringIO(text, newline=""), delimiter=separator, strict=True) if line)
+    lines = csv.reader(io.StringIO(text, newline=""), delimiter=separator, strict=True)
+    columns, *lines = (line for line in lines if line)
     columns = [column.strip() for column in columns]
     need(len(set(columns)) == len(columns), f"{name} has two columns with the same name.")
-    need(all(len(line) == len(columns) for line in lines), f"In {name}, a line has more or fewer values than the first one.")
+    need(all(len(line) == len(columns) for line in lines), f"A line of {name} is longer or shorter than the first.")
     return [Row(zip(columns, line)) for line in lines]
 
 
 def read_answers(files, catalogue, code):
-    """The rows that count, by joint. A file is given as file.csv, or as knee=file.csv if the questions name a joint."""
-    rows, rule, seen = {question.get("joint"): [] for question in catalogue["questions"]}, catalogue.get("rows", {}), []
+    """The rows that count, by joint. A file is given as file.csv, or as knee=file.csv if the questions say so."""
+    rows = {question.get("joint"): [] for question in catalogue["questions"]}
+    rule, seen = catalogue.get("rows", {}), []
     for file in files:
         joint, _, name = (None, None, file) if None in rows else file.partition("=")
         need(joint in rows, f"Say what is in {file}, such as --answers {next(iter(rows))}={file}")
@@ -243,7 +230,7 @@ def group_of(row, trait, question):
     """The group in which a trait puts somebody."""
     if "countOf" in trait:
         yes = sum(row[column] == trait["equals"] for column in trait["countOf"])
-        return next(group for group in trait["bins"] if group == str(yes) or group[-1] == "+" and yes >= int(group[:-1]))
+        return str(yes) if str(yes) in trait["bins"] else trait["bins"][-1]
     if "column" in trait:
         return next((group for group, answers in trait["map"].items() if row[trait["column"]] in answers), "?")
     return row[question["before"]] if row[question["before"]] in trait["bins"] else "?"
@@ -257,10 +244,11 @@ def count(rows, question, catalogue):
 
 
 def strange_answers(rows, question, catalogue):
-    """Answers that the catalogue doesn't name count as none. Gives an example for each column, how many, and of how many."""
+    """Answers that the catalogue doesn't name count as none. By column: an example, how many, and of how many."""
     named = {question["after"]: question["levels"], question.get("before"): question["levels"]}
-    named |= {trait["column"]: sum(trait["map"].values(), []) for trait in map(catalogue["traits"].get, question["traits"])
-              if "column" in trait}
+    for trait in (catalogue["traits"][name] for name in question["traits"]):
+        if "column" in trait:
+            named[trait["column"]] = sum(trait["map"].values(), [])
     for column, answers in named.items():
         given = [row[column] for row in rows if column and row[column] not in ("", *catalogue.get("noAnswer", ()))]
         strange = [answer for answer in given if answer not in answers]
@@ -279,10 +267,10 @@ def show_counts(rows, catalogue, code):
     for question in catalogue["questions"]:
         some = rows[question.get("joint")]
         answered = [row for row in some if row[question["after"]] in question["levels"]]
-        before, after = (of_100(sum(row[column] in question["counted"] for row in answered), len(answered)) if column else ""
-                         for column in (question.get("before"), question["after"]))
-        print(f"  {question['id']:24}{len(answered):8}{before:>9}{after:>9}"
-              f"{'   the catalogue leaves this desk out' if is_left_out(question, code) else ''}")
+        before, after = (of_100(sum(row[column] in question["counted"] for row in answered), len(answered))
+                         if column else "" for column in (question.get("before"), question["after"]))
+        note = "   the catalogue leaves this desk out" if is_left_out(question, code) else ""
+        print(f"  {question['id']:24}{len(answered):8}{before:>9}{after:>9}{note}")
         strange.update(strange_answers(some, question, catalogue))
     for column, (example, how_many, given) in strange.items():
         print(f'\n  "{column}": {how_many} of {given} answers are not in the catalogue, such as "{shown(example)}".')
@@ -292,19 +280,19 @@ def show_counts(rows, catalogue, code):
 # Hiding
 
 def random_bytes(secret, region, purpose):
-    """As many as you ask for, always the same for the same secret: HKDF, then AES-256 in counter mode from 0."""
+    """As many as you ask for, and always the same for one secret: HKDF, then AES-256 in counter mode from 0."""
     key = HKDF(SHA256(), 32, region["epoch"].encode(), f"{FORMAT}|{purpose}".encode()).derive(secret)
     stream = Cipher(algorithms.AES(key), modes.CTR(bytes(16))).encryptor()
     return lambda how_many: stream.update(bytes(how_many))
 
 
 def hide(counts, question, region, code, secrets):
-    """Two desks share the same random numbers. The one whose code sorts first adds them, the other takes them away."""
+    """Two desks share the same random numbers. The one whose code sorts first adds them, the other subtracts them."""
     for other, secret in secrets.items():
         first, second = sorted((code, other))
-        numbers = random_bytes(secret, region, f"hide|{list_hash(region)}|{question}|{first}|{second}")(2 * len(counts))
-        way = 1 if code == first else -1
-        counts = [(cell + way * number) % ROUND for cell, number in zip(counts, struct.unpack(f"<{len(counts)}H", numbers))]
+        random = random_bytes(secret, region, f"hide|{list_hash(region)}|{question}|{first}|{second}")
+        numbers, way = struct.unpack(f"<{len(counts)}H", random(2 * len(counts))), 1 if code == first else -1
+        counts = [(cell + way * number) % ROUND for cell, number in zip(counts, numbers)]
     return struct.pack(f"<{len(counts)}H", *counts)
 
 
@@ -314,13 +302,13 @@ def noise(how_many, question, region, seed):
     It comes out of the seed in the private file. So whoever publishes twice adds the same noise twice.
     """
     mean = region["noise"] ** 2 / 2 / len(region["desks"])
-    numbers = random_bytes(seed, region, f"noise|{list_hash(region)}|{question}")
+    random = random_bytes(seed, region, f"noise|{list_hash(region)}|{question}")
 
     def draw():
         """How often something happens in a while, if it happens `mean` times on average."""
         times, passed = -1, 0.0
         while passed <= mean:
-            times, passed = times + 1, passed - math.log((int.from_bytes(numbers(8), "big") + 1) / 2**64)
+            times, passed = times + 1, passed - math.log((int.from_bytes(random(8), "big") + 1) / 2**64)
         return times
 
     return [draw() - draw() if mean else 0 for _ in range(how_many)]
@@ -329,92 +317,97 @@ def noise(how_many, question, region, seed):
 # What a desk does
 
 def keys(code, name, out):
-    private, public, agree, signing = Path(out, "desk.private.json"), Path(out, "desk.public.json"), make_key(), make_key()
-    need(is_code(code), "A desk's code can only be up to 40 letters, digits and hyphens, and not bundles.")
+    private, public = Path(out, "desk.private.json"), Path(out, "desk.public.json")
+    need(CODE.fullmatch(code), "A code is up to 40 letters, digits and hyphens. It can't be bundles.")
     need(not private.exists(), f"{private} is there already. Every edition gets new keys in a new folder.")
-    write(private, {
-        "format": FORMAT, "keep": "Never share this file. Whoever has it can uncover the tables of this desk.",
-        "code": code, "name": name, "agree": agree, "sign": signing, "noise": to_text(os.urandom(32)), "published": {}}, 0o600)
-    shared = {"format": FORMAT, "code": code, "name": name, "agree": agree["public"], "sign": signing["public"]}
-    write(public, shared)
-    print(f"Made the keys of {name} ({code}). Fingerprint: {fingerprint(shared)}\n\n"
-          f"  {private}   never leaves this desk\n  {public}    goes to whoever makes the region's list")
+    agree, signing = make_key(), make_key()
+    warning = "Never share this file. Whoever has it can uncover the tables of this desk."
+    write(private, {"format": FORMAT, "keep": warning, "code": code, "name": name, "agree": agree, "sign": signing,
+                    "noise": to_text(os.urandom(32)), "published": {}}, mode=0o600)
+    write(public, {"format": FORMAT, "code": code, "name": name, "agree": agree["public"], "sign": signing["public"]})
+    print(f"Made the keys of {name} ({code}).\n\n  {private}   never leaves this desk"
+          f"\n  {public}    goes to whoever makes the region's list")
 
 
 def publish(private, roster, catalogue, answers, site, list_number, statement, accept_unknown):
     mine, region, catalogue = map(read_json, (private, roster, catalogue))
     check_list(region, catalogue)
-    code, agree, signing = mine["code"], private_key(mine["agree"]), private_key(mine["sign"])
+    code, agree, signing = mine["code"], mine["agree"], mine["sign"]
     me = next((desk for desk in region["desks"] if desk["code"] == code), {})
-    need((me.get("agree"), me.get("sign")) == (public_text(agree), public_text(signing)),
+    need((me.get("agree"), me.get("sign")) == (agree["public"], signing["public"]),
          f"The list of desks doesn't have {code} with the keys in {private}.")
     print(f"{shown(me['name'])} ({code}), edition {shown(region['epoch'])}\n")
     rows = read_answers(answers, catalogue, code)
     need(show_counts(rows, catalogue, code) or accept_unknown,
-         "Too many answers are not in the catalogue, and count as none. Every letter has to be the same, also capitals"
-         " and spaces.\nIf everything is as it should be, run this again with --accept-unknown")
+         "Too many answers are not in the catalogue. They would count as none. Every letter has to be the same,\n"
+         "also capitals and spaces. If everything is as it should be, run this again with --accept-unknown")
 
     number = list_hash(region)[:40]
     if not list_number:
         print(f"\n{shown(region['name'])}: {len(region['desks'])} desks, noise of {region['noise']}\n")
         for desk in region["desks"]:
-            print(f"  {desk['code']:8} {fingerprint(desk)}  {shown(desk['name'])}")
-        print(f"\nList number: {in_fours(number)}\n\nNothing is written yet. Only you see the counts above. Do they look right? Once they are hidden,"
-              "\nnobody can notice a mistake. Make sure that every name is a real clinic, and compare the number with"
-              "\neach of them yourself. If all have the same one, run this again with --list and the number.")
+            print(f"  {desk['code']:8} {shown(desk['name'])}")
+        print("\nList number:", *re.findall("....", number))
+        print("\nNothing is written yet. Only you see the counts above. Do they look right? Once they are hidden,\n"
+              "nobody can notice a mistake. Make sure that every name is a real clinic, and compare the number with\n"
+              "each of them yourself. If all have the same, run this again with --list and the number.")
         return 1
     need("".join(list_number.lower().split()) == number, "This list has another number. Don't publish with it.")
 
-    tables = {question["id"]: count([] if is_left_out(question, code) else rows[question.get("joint")], question, catalogue)
-              for question in catalogue["questions"]}
-    need(max(map(max, tables.values())) <= 32_767, "More than 32,767 people in one cell are too many.")
-    # Two tables behind the same random numbers would show what changed. So the private file remembers what was published.
+    tables = {}
+    for question in catalogue["questions"]:
+        counted = [] if is_left_out(question, code) else rows[question.get("joint")]
+        tables[question["id"]] = count(counted, question, catalogue)
+    # Two tables behind the same random numbers show what changed. So the private file remembers what was published.
     published = {region["epoch"]: sha256(compact(tables))}
-    need(mine["published"] in ({}, published), "This key file has published before: other answers, another edition, or with the "
-         "program in JavaScript.\nEvery edition needs new keys.")
-    write(Path(private), {**mine, "published": published}, 0o600)
+    need(mine["published"] in ({}, published), "This key file has published before: other answers, another edition, "
+         "or with the\nprogram in JavaScript. Every edition needs new keys.")
+    write(Path(private), {**mine, "published": published}, mode=0o600)
 
-    folder, secrets = Path(site, code.lower()), {
-        desk["code"]: agree.exchange(ec.ECDH(), public_key(desk["agree"])) for desk in region["desks"] if desk is not me}
+    folder, seed = Path(site, code.lower()), to_bytes(mine["noise"])
+    secrets = {desk["code"]: private_key(agree).exchange(ec.ECDH(), public_key(desk["agree"]))
+               for desk in region["desks"] if desk is not me}
     for name, counts in tables.items():
-        blurred = map(sum, zip(counts, noise(len(counts), name, region, to_bytes(mine["noise"]))))
-        tables[name] = write(folder / "tables" / f"{name}.bin", hide(list(blurred), name, region, code, secrets))
+        blurred = [cell + extra for cell, extra in zip(counts, noise(len(counts), name, region, seed))]
+        tables[name] = write(folder / "tables" / f"{name}.bin", hide(blurred, name, region, code, secrets))
     own = write(folder / "own.json", {"format": FORMAT, "code": code, "epoch": region["epoch"], "figures": None})
     says = {"format": FORMAT, "code": code, "name": me["name"],
             "statement": statement or f"{me['name']} counted its own answers and published this desk.",
-            "region": region["id"], "epoch": region["epoch"], "catalogue": region["catalogue"], "roster": list_hash(region),
-            "noise": region["noise"], "agree": me["agree"], "sign": me["sign"], "own": own, "tables": tables}
-    write(folder / "desk.json", {**says, "signature": sign(signing, says)})
-    print(f"\nWritten to {folder}, all of it safe to publish. Delete {private}\nonce the region has been packed and checked.")
+            "region": region["id"], "epoch": region["epoch"], "catalogue": region["catalogue"],
+            "roster": list_hash(region), "noise": region["noise"], "agree": me["agree"], "sign": me["sign"],
+            "own": own, "tables": tables}
+    write(folder / "desk.json", {**says, "signature": sign(private_key(signing), says)})
+    print(f"\nWritten to {folder}, all of it safe to publish. Delete {private}\nonce the region has been packed and "
+          "checked.")
 
 
 # What anybody can do
 
 def open_region(site):
-    """Checks a region and adds it up. Gives its list of desks, its questions, and {question: counts}."""
-    region, catalogue, signed, totals = read_json(site, "region.json"), read_json(site, "catalogue.json"), {}, {}
+    """Checks a region and adds it up. Gives its list of desks, its questions, and one number per cell for each."""
+    region, catalogue = read_json(site, "region.json"), read_json(site, "catalogue.json")
     check_list(region, catalogue)
+    signed, totals = {}, {}
     agreed = {**{field: region[field] for field in ("format", "epoch", "catalogue", "noise")},
               "region": region["id"], "roster": list_hash(region)}
     for desk in region["desks"]:
         code, folder = desk["code"], desk["code"].lower()
-        try:
-            says = signed[code] = read_json(site, f"{folder}/desk.json")
-        except Stop as reason:
-            raise Stop(f"The desk of {code} is missing, and without it nothing cancels. {reason}") from None
-        need(is_signed(says, desk["sign"]), f"The signature of {code} is wrong. Somebody else wrote or changed its desk.json.")
-        need(all(says[field] == value for field, value in agreed.items()),
+        file = f"{folder}/desk.json"
+        says = signed[code] = read_json(site, file, f"The desk of {code} is missing, and without it nothing cancels.")
+        expected = {**agreed, **{field: desk[field] for field in ("code", "name", "agree", "sign")}}
+        need(is_signed(says, desk["sign"]), f"The signature of {code} is wrong. Somebody else changed {file}.")
+        need(all(says[field] == value for field, value in expected.items()),
              f"{code} signed for another list of desks. Then nothing cancels.")
-        need(sha256(read(site, f"{folder}/desk.json")) == desk["sha256"] and sha256(read(site, f"{folder}/own.json")) == says["own"],
+        need(sha256(read(site, file)) == desk["sha256"] and sha256(read(site, f"{folder}/own.json")) == says["own"],
              f"The files of {code} are not the ones that were packed.")
     for question in catalogue["questions"]:
         name, size = question["id"], len(cells(catalogue, question))
         bundle, total = read(site, f"bundles/{name}.bin"), [0] * size
-        need(len(bundle) == 2 * size * len(signed), f"bundles/{name}.bin has the wrong length for {len(signed)} desks.")
+        need(len(bundle) == 2 * size * len(signed), f"bundles/{name}.bin has not one table for each desk.")
         for place, (code, says) in enumerate(signed.items()):
             table = bundle[2 * size * place:2 * size * (place + 1)]
-            need(sha256(table) == says["tables"][name], f"The table of {code} for {name} is not the one that it signed.")
-            total = [(sum_ + cell) % ROUND for sum_, cell in zip(total, struct.unpack(f"<{size}H", table))]
+            need(sha256(table) == says["tables"][name], f"The table of {code} for {name} is not the one it signed.")
+            total = [(so_far + cell) % ROUND for so_far, cell in zip(total, struct.unpack(f"<{size}H", table))]
         totals[name] = [cell - ROUND if cell > MOST_PEOPLE else cell for cell in total]
         need(min(totals[name]) >= -12 * region["noise"],
              f"The sum for {name} makes no sense. At least one desk has hidden its table in another way.")
@@ -423,15 +416,15 @@ def open_region(site):
 
 def show_region(site, to_csv):
     region, catalogue, totals = open_region(site)
-    print(f"{shown(region['name'])}, edition {shown(region['epoch'])}\n{len(region['desks'])} desks. All signatures are right, and all "
-          f"{len(region['desks']) * len(totals)} hidden tables are the ones that were signed.\n")
-    lines = []
+    desks, lines = len(region["desks"]), []
+    print(f"{shown(region['name'])}, edition {shown(region['epoch'])}\n{desks} desks. All signatures are right, and "
+          f"all {desks * len(totals)} hidden tables are the ones that were signed.\n")
     for question in catalogue["questions"]:
         total = dict(zip(cells(catalogue, question), totals[question["id"]]))
         people, counted = sum(total.values()), sum(total[cell] for cell in total if cell[-1] in question["counted"])
         print(f"  {question['id']:24}{of_100(counted, people):>4} of 100   {counted} of {people} people")
-        lines += [{"question": question["id"], **dict(zip(question["traits"], cell)), "answer": cell[-1], "people": total[cell]}
-                  for cell in total]
+        lines += [{"question": question["id"], **dict(zip(question["traits"], cell)), "answer": cell[-1],
+                   "people": total[cell]} for cell in total]
     if to_csv:
         with open(to_csv, "w", encoding="utf-8", newline="") as file:
             table = csv.DictWriter(file, ["question", *catalogue["traits"], "answer", "people"])
@@ -442,24 +435,21 @@ def show_region(site, to_csv):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    commands = parser.add_subparsers(metavar="keys, publish or open", required=True)
-    for run, name, needed in ((keys, "keys", ("--code", "--name", "--out")),
-                              (publish, "publish", ("--private", "--roster", "--catalogue", "--site")),
-                              (show_region, "open", ("site",))):
-        command = commands.add_parser(name)
-        command.set_defaults(run=run)
-        for option in needed:
-            command.add_argument(option, **({"required": True} if option.startswith("--") else {}))
-        if run is publish:
-            command.add_argument("--answers", required=True, action="append", help="once for each CSV file")
-            command.add_argument("--list", dest="list_number", help="the list number. Leave it out for a first look")
-            command.add_argument("--statement", help="who runs this desk, and where the answers come from")
-            command.add_argument("--accept-unknown", action="store_true", help="go on with answers not in the catalogue")
-        if run is show_region:
-            command.add_argument("--csv", dest="to_csv", help="write every cell of the totals to this file")
+    commands = parser.add_subparsers(dest="command", metavar="keys, publish or open", required=True)
+    make, hidden, whole = map(commands.add_parser, ("keys", "publish", "open"))
+    for option in "--code", "--name", "--out":
+        make.add_argument(option, required=True)
+    for option in "--private", "--roster", "--catalogue", "--site":
+        hidden.add_argument(option, required=True)
+    hidden.add_argument("--answers", required=True, action="append", help="once for each CSV file")
+    hidden.add_argument("--list", dest="list_number", help="the list number. Leave it out for a first look")
+    hidden.add_argument("--statement", help="who runs this desk, and where the answers come from")
+    hidden.add_argument("--accept-unknown", action="store_true", help="go on with many answers not in the catalogue")
+    whole.add_argument("site", help="a folder or a web address")
+    whole.add_argument("--csv", dest="to_csv", help="write every cell of the totals to this file")
     options = vars(parser.parse_args())
     try:
-        sys.exit(options.pop("run")(**options))
+        sys.exit({"keys": keys, "publish": publish, "open": show_region}[options.pop("command")](**options))
     except Stop as reason:
         sys.exit(f"\nStopped. {reason}")
     except (ValueError, KeyError, TypeError, AttributeError, csv.Error) as fault:
