@@ -81,6 +81,49 @@ export function handed(world) {
     }
   });
 
+  test("the way on stands beside the way back, too, however long the papers are", async (t) => {
+    const { kept, place } = found("H04", "E01");
+    for (const [width, height] of [[1440, 900], [1280, 720], [820, 1180], [390, 844], [360, 640]]) {
+      const page = await openPage(t, world.sites, { width, height, kept, place: NUMBER });
+      await answered(page);
+      await goTo(page, place);
+      await scene(page, "found");
+      const ways = page.locator("#found .found-ways button"), says = ["Go back", "Next: sleep"];
+      assert.deepEqual(await ways.allInnerTexts(), says);
+      const [bar] = await boxes(page, "#guide"), [leaf] = await boxes(page, "#found .leaf");
+      for (const { top, bottom, height: high } of await boxes(page, "#found .found-ways button")) assert.ok(top > 0 && high >= 56 && bottom < bar.top, `${width}x${height}: ${top} to ${bottom}`);
+      assert.ok(leaf.top < bar.top - 120, `${width}x${height}: the first paper begins at ${leaf.top}, and the bar at ${bar.top}`);
+      await ways.nth(1).click();
+      await answered(page);
+      assert.equal(await page.evaluate(() => history.state.place.question), "knee-night");
+      await page.close();
+    }
+    // Behind the last goal is the page for the appointment. From the page for the appointment there is only the way back.
+    const page = await openPage(t, world.sites, { ...found("H04"), place: { ...NUMBER, question: "knee-night", view: "found", refs: ["H04"] } });
+    await scene(page, "found");
+    await page.locator("#found .found-ways").getByRole("button", { name: "Make a page for my appointment" }).click();
+    await scene(page, "sheet");
+    await goTo(page, { scene: "sheet", view: "found", refs: ["H04"] });
+    await scene(page, "found");
+    assert.deepEqual(await page.locator("#found .found-ways button:visible").allInnerTexts(), ["Go back"]);
+  });
+
+  test("each card of several leads to the next one, and whoever listens hears its title", async (t) => {
+    const refs = ["E01", "E02", "E03"], titles = refs.map((ref) => CARDS.get(ref).title);
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await openPage(t, world.sites, { ...found(...refs), width, height });
+      await scene(page, "found");
+      assert.equal(await page.locator("#found").getByRole("button", { name: /^Next card/ }).count(), refs.length - 1, "none on the last");
+      for (const title of titles.slice(1)) {
+        await page.getByRole("button", { name: `Next card : ${title}` }).click();
+        assert.equal(await page.evaluate(() => document.activeElement.innerText.replace(/\s+/g, " ")), title);
+        const [{ top }] = await boxes(page, ":focus"), [bar] = await boxes(page, "#guide");
+        assert.ok(top > 0 && top < bar.top / 2, `${width}x${height}: "${title}" stands at ${top}`);
+      }
+      await page.close();
+    }
+  });
+
   test("the cards of one website lie open below each other, and say how many there are", async (t) => {
     const refs = ["E01", "E02", "E03", "E24"], page = await openPage(t, world.sites, found(...refs));
     await scene(page, "found");

@@ -241,9 +241,10 @@
 .on-yellow { --desk: #1D1B2E; --words: #FFF; }
 .asker { display: flex; flex-direction: column; justify-content: space-between; }
 .asker h1 { margin-inline-end: .75rem; font-size: 1.875rem; line-height: 1.06; text-wrap: wrap; }
-.asker .btn { margin-top: 1rem; }
+.found-ways { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; margin: 1rem .75rem 0 0; }
+.found-ways .btn { padding-block: .5rem; } /* two lines are hardly higher than one */
 .visitor { position: sticky; bottom: var(--bar, 0px); }
-.visitor img { width: auto; height: min(30rem, var(--high) - 13rem); margin-inline-start: auto; }
+.visitor img { width: auto; height: min(30rem, var(--high) - 17rem); margin-inline-start: auto; }
 .over { display: flex; flex-direction: column; gap: .75rem; }
 .from-site { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
 .leaves { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; overflow: clip; }
@@ -254,21 +255,22 @@
 .sign p { margin-top: .25rem; font-size: 1.25rem; line-height: 1.2; }
 [data-kind="hospital"] .sign h2 { font-size: 1.375rem; } /* a name can be long */
 
-.leaf { display: flex; flex-direction: column; padding: 1.125rem 1.625rem .75rem; font-size: 1.25rem; line-height: 1.42; }
+.leaf { display: flex; flex-direction: column; padding: 1.125rem 1.625rem .75rem; font-size: 1.25rem; line-height: 1.42; scroll-margin-top: .75rem; }
 .leaf:not(.quoted) { --ground: #FFF; --ink: #1D1B2E; background: var(--ground); color: var(--ink); }
 .leaf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1.5rem; margin-bottom: .375rem; }
 .leaf h3 { font-size: 2.25rem; }
 .leaf-head p { order: 1; font: 600 1.25rem/1.35 var(--display); text-align: end; }
 .leaf-head span { display: block; }
+.leaf-head .words { margin-block: -.9rem; font: inherit; }
 .leaf > .leaf-ask { margin: .625rem -1.625rem 0; padding: .5rem 1.625rem .625rem; background: #F9C22E; font: 640 1.5rem/1.15 var(--display); letter-spacing: -.01em; }
 .leaf-foot { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 0 2rem; margin-top: .75rem; line-height: 1.35; }
 .leaf-foot.brief { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .leaf-foot.brief > div { display: none; }
 .leaf-foot .by-ai { grid-column: 1 / -1; }
 .leaf-foot .words { margin-block: -.9rem; font-size: 1.25rem; }
+.leaf-foot p .words { font: inherit; } /* "and 3 more" */
 .leaf-usual { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 0 2rem; margin: .5rem 0 .75rem; }
 
-.leaf-foot p .words { font: inherit; } /* "and 3 more" */
 /* Not our desk and not our paper, so both are only an outline. The largest word is whose they are. */
 [data-kind="partner"] .sign, [data-kind="partner"] .sign::before { border: var(--line) solid var(--ink); border-inline-end: 0; background: none; color: var(--ink); }
 [data-kind="partner"] .sign { border-top: 0; }
@@ -309,8 +311,8 @@
 @media (max-width: 78rem) {
   .given { grid-template: auto 1fr / minmax(0, 1fr); }
   .asker > div:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .75rem; }
-  .asker h1 { flex: 1 1 5em; } /* with large letters the button gets a line of its own */
-  .asker .btn { flex: none; margin-top: 0; }
+  .asker h1 { flex: 1 1 5em; } /* with large letters the buttons get a line of their own */
+  .found-ways { flex-flow: row wrap; margin: 0; }
   .visitor { display: none; }
 }
 /* And on a phone they stand above their papers, small. The papers unroll from there. */
@@ -318,6 +320,7 @@
   .given { padding: 0 .75rem; }
   .asker { padding: .5rem calc(var(--side) - .75rem) 0; } /* at the top "AI guide" may stand in a second line, right above the button */
   .asker h1 { font-size: 1.5rem; }
+  .asker > div:first-child { row-gap: .5rem; }
   .from-site { display: block; }
   .clerk { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0 0 .25rem; overflow-x: clip; }
   .clerk img { order: 1; height: 4.5rem; margin-inline-start: -.5rem; }
@@ -326,12 +329,18 @@
   [data-kind="partner"] .sign { border: var(--line) solid var(--ink); }
   .leaf, .quoted { padding: 1rem 1rem .75rem; }
   .leaf-head { display: block; }
-  .leaf-head p { display: flex; justify-content: space-between; }
+  .leaf-head p { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; }
   .leaf h3 { font-size: 1.75rem; }
   .quoted > p:first-child a { display: inline; font: inherit; letter-spacing: 0; } /* the name stands right above */
   .leaf > .leaf-ask { margin-inline: -1rem; padding-inline: 1rem; }
   .leaf-foot, .leaf-foot.brief, .leaf-usual { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
   .coming .leaf { animation: none; }
+}
+/* Both ways have a line of their own there, and the way on is the wide one. */
+@media (max-width: 40rem) {
+  .asker h1:has(+ .found-ways > :not(.line, [hidden])) { flex-basis: 100%; font-size: 1.375rem; }
+  .found-ways:has(> :not(.line, [hidden])) { flex: 1 0 100%; gap: .5rem .75rem; }
+  .found-ways > :not(.line) { flex: 1 1 11rem; }
 }
 @media (max-width: 60rem) and (prefers-reduced-motion: no-preference) {
   .coming .leaves { animation: unroll .55s calc(.2s + var(--late)) ease-out backwards; }

@@ -929,6 +929,7 @@ const sentences = {
   "Two other websites have answered.": "Otras dos páginas web han respondido.", // not read yet
   "{1} other websites have answered.": "Otras {1} páginas web han respondido.", // not read yet
   "Card {1} of {2}": "Ficha {1} de {2}", // not read yet
+  "Next card": "Siguiente ficha", // not read yet
   "From the desk for your hospital": "De nuestra página sobre su hospital",
   "The guide asked: {1}": "La guía preguntó: {1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1} es una página web que no es nuestra. No la gestionamos ni la hemos revisado.",
