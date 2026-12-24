@@ -25,6 +25,7 @@
 <link rel="preload" href="../ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../ui/ui.css">
 <link rel="stylesheet" href="../css/paper.css">
+<link rel="stylesheet" href="../css/fold.css">
 <link rel="stylesheet" href="../css/desk.css">
 <script type="module" src="../js/page/desk.js"></script>
 <template id="rest"><link rel="modulepreload" href="../js/page/voice.js"></template>
@@ -68,6 +69,6 @@
 
   {{ways}}
 </main>
-<aside id="guide" aria-label="Ask this desk"><p class="no-guide" role="alert"><span>The guide hasn't loaded. Everything on this page can be read without it.</span> <a href="">Try again</a></p></aside>
+{{guide}}
 </body>
 </html>

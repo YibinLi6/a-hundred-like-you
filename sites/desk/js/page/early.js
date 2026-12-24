@@ -2,12 +2,12 @@
 // guide" in between is kept: the button shows that it counts, and is pressed as soon as the guide is
 // there. When the guide can't come, the line in its place says so.
 //
-// The page waits for this file before it shows anything, so it imports nothing. The evidence desk, the
-// recovery desk and the hospital desks have the same copy of it.
+// The page waits for this file before it shows anything, so it imports nothing, and the line itself has all
+// that it can say. The evidence desk, the recovery desk and the hospital desks have the same copy of it.
 
-const COMING = "One moment. The guide is still on its way.";
-const LONG = "This takes longer than it should. You can wait, or try again.";
-const FAILED = "The guide could not be loaded. Everything on this page can be read without it.";
+// The languages that the browser asks for. The page may be there in one of them (css/both.css).
+document.documentElement.dataset.asks = navigator.languages.map((language) => language.slice(0, 2)).join(" ");
+
 /** After so many milliseconds somebody who waits hears why, and later that the page may be stuck. */
 const SLOW = 600, STUCK = 12000;
 
@@ -23,7 +23,7 @@ document.addEventListener("click", (event) => {
   if (held) return;
   held = pressed;
   held.classList.add("held");
-  timers = [setTimeout(say, SLOW, COMING), setTimeout(say, STUCK, LONG, { again: true })];
+  timers = [setTimeout(say, SLOW, "coming"), setTimeout(say, STUCK, "long", { again: true })];
 }, { capture: true, signal: loading.signal });
 // By then the page's own script has opened the guide, or it could not be loaded either.
 addEventListener("load", () => { if (!opening) giveUp(); });
@@ -55,7 +55,7 @@ async function giveUp(error) {
   if (error) console.error(error);
   failed = true;
   letGo();
-  say(FAILED, { again: true });
+  say("failed", { again: true });
 }
 
 /** Waits until somebody who was about to leave comes back, or is still here: their link may have led to a file. */
@@ -74,9 +74,9 @@ function letGo() {
   return pressed;
 }
 
-function say(text, { again = false } = {}) {
+function say(what, { again = false } = {}) {
   const line = document.querySelector(".no-guide"); // the guide takes its place
-  line.querySelector("span").textContent = text;
+  line.querySelector("span").textContent = line.dataset[what];
   line.querySelector("a").hidden = !again;
   line.classList.add("now");
 }

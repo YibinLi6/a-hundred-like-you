@@ -10,22 +10,30 @@ test("the first screen shows how sure anyone is, as people", when, async () => {
     const { top, bottom } = await page.locator(".card .people canvas").first().evaluate((crowd) => crowd.getBoundingClientRect().toJSON());
     assert.ok(top > 0 && bottom < await room(page));
   });
+  // A phone has room for the choices and for the first line, which says it in words.
   await visit("the evidence desk", PHONE, async (page) => {
-    const { top } = await page.locator(".card .people canvas").first().evaluate((crowd) => crowd.getBoundingClientRect().toJSON());
-    assert.ok(top < await room(page));
+    const { bottom } = await page.locator(".card .sure").first().evaluate((words) => words.getBoundingClientRect().toJSON());
+    assert.ok(bottom < await room(page));
   }, FINGER);
 });
 
 test("a link to a research card shows all of it at once, with everyone who took part", when, () => visit("the evidence desk", WIDE, async (page) => {
-  const cut = await page.evaluate(() => [...document.querySelectorAll(".card")].map((card) => {
-    location.hash = card.id;
-    const [first, last, bar] = ["figure", ".source", "#guide"].map((part) => (card.querySelector(part) ?? document.querySelector(part)).getBoundingClientRect());
-    return { card: card.id, from: Math.round(first.top), to: Math.round(last.bottom), bar: Math.round(bar.top) };
-  }).filter(({ from, to, bar }) => from < 0 || to > bar));
-  assert.deepEqual(cut, []);
+  const cards = await page.evaluate(async () => {
+    const seen = [];
+    for (const card of document.querySelectorAll(".card")) {
+      const there = new Promise((done) => { addEventListener("hashchange", done, { once: true }); });
+      location.hash = card.id;
+      await there; // it is unfolded now
+      const [first, last, bar] = ["h2", ".source", "#guide"].map((part) => (card.querySelector(part) ?? document.querySelector(part)).getBoundingClientRect());
+      seen.push({ card: card.id, from: Math.round(first.top), to: Math.round(last.bottom), bar: Math.round(bar.top) });
+    }
+    return seen;
+  });
+  assert.deepEqual(cards.filter(({ from, to, bar }) => from < 0 || to === 0 || to > bar), []);
 }, { reducedMotion: "reduce" }));
 
 test("a card leads to our notes about it, and they lead back", when, () => visit("the evidence desk", PHONE, async (page) => {
+  await page.click("#E02 > summary");
   await page.click("#E02 a[href^=sources]");
   await page.waitForURL(/\/sources#E02$/);
   assert.match(await page.locator("section:target h2").innerText(), /^E02 /);
@@ -40,9 +48,13 @@ test("a choice shows its cards, and a link to a card shows it in any case", when
   await page.keyboard.press("Space");
   const sleeping = await shownCards(page);
   assert.ok(sleeping.length > 0 && sleeping.length < all.length);
-  const other = all.find((id) => !sleeping.includes(id));
+  await page.check("#all", { force: true });
+  await page.check("#for-hip", { force: true });
+  const hips = await shownCards(page), other = all.find((id) => !hips.includes(id));
+  assert.ok(hips.length > sleeping.length && hips.length < all.length);
+  assert.equal(await page.locator("#count").textContent(), `A new hip: ${hips.length} cards`);
   await page.evaluate((id) => { location.hash = id; }, other);
-  assert.ok((await shownCards(page)).includes(other));
+  assert.deepEqual(await shownCards(page), all);
 }));
 
 test("when to call stays in view, wherever one reads", when, async () => {
@@ -71,8 +83,10 @@ test("a link to a stage or a card leaves all of its picture in view", when, asyn
     await visit("the recovery desk", viewport, async (page) => {
       const targets = await page.evaluate(() => [...document.querySelectorAll(".stage"), ...document.querySelectorAll(".card")].map(({ id }) => id));
       for (const id of targets) {
-        const { strip, top } = await page.evaluate((id) => {
+        const { strip, top } = await page.evaluate(async (id) => {
+          const there = new Promise((done) => { addEventListener("hashchange", done, { once: true }); });
           location.hash = id;
+          await there; // a card is unfolded now
           const strips = [...document.querySelectorAll(".call, .at-once")].filter((node) => getComputedStyle(node).position === "sticky" && getComputedStyle(node).display !== "contents");
           return { strip: strips[0].getBoundingClientRect().bottom, top: document.getElementById(id).querySelector("svg use").getBoundingClientRect().top };
         }, id);

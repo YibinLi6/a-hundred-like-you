@@ -18,6 +18,7 @@ import { capital, inEnglish, list, SPACE, spokenNow, t, together } from "../../u
 import { operationMonth } from "../errands.js";
 import { isForNow, namesOf, plantsIn, requestFor, rowsOf, sayPlants, suffixOf } from "../fridge-plan.js";
 import { learnLife, lifeIn } from "../life.js";
+import { pageOf } from "./asking.js";
 import { atFridge, inRow } from "./fridge-people.js";
 import { aboutOf, asText, CALLS, dateOf, desksOf, OTHER_TEAM, sayFilled, smallType, SOURCE, timeOf } from "./fridge-words.js";
 import { NARROW } from "./narrow.js";
@@ -205,7 +206,7 @@ export function fridgePage(page, { section, kitchen, words }) {
   function linesFrom(desk) {
     const { code } = spokenNow(), byName = new Map(plans[desk]?.map((line) => [nameOfLine(line), line]));
     return (said()[desk] ?? []).flatMap((name) => byName.get(name) ?? []).map((line) => ({
-      ...line, id: `${nameOfLine(line)} ${code}`, who: desk, text: line.do[code] ?? line.do.en, lang: code in line.do ? null : "en", by: SOURCE[desk], link: `${partners.desk(desk).url}#${line.ref}`,
+      ...line, id: `${nameOfLine(line)} ${code}`, who: desk, text: line.do[code] ?? line.do.en, lang: code in line.do ? null : "en", by: SOURCE[desk], link: `${pageOf(partners.desk(desk))}#${line.ref}`,
     }));
   }
 

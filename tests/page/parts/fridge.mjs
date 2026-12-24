@@ -145,6 +145,9 @@ export function fridge(world) {
       assert.ok(asked.some((address) => address.startsWith(CLOCK.origin)));
       if (size === LAPTOP) await inOneLook(page);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+      const { evidence, recovery } = world.sites.origins, links = await page.locator(".fridge-paper a").evaluateAll((all) => all.map(({ href }) => href));
+      const toOurs = links.filter((href) => [evidence, recovery].includes(new URL(href).origin));
+      assert.ok(toOurs.length > 0 && toOurs.every((href) => new URL(href).pathname === (code === "en" ? "/" : `/${code}`) && /^#[EH]\d\d$/.test(new URL(href).hash)), `each leads to its card, in the language of this page: ${toOurs}`);
 
       const before = await onPaper(page);
       await page.reload();
