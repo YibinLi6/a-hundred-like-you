@@ -107,7 +107,8 @@ export function guide(world) {
   });
 
   test("the guide can show everyone's result before any tap, and the visitor can go on from there", async (t) => {
-    const words = "How did everyone get on with kneeling?", { model } = world.sites, SHOW = "website_show_answer";
+    // Without a question about a figure in it: the page answers those by itself, and no AI is asked.
+    const words = "Let me see everyone, please.", { model } = world.sites, SHOW = "website_show_answer";
     model.when(words, ({ tools, last }) => (last.role !== "tool" && tools.includes(SHOW) ? { tool: SHOW, input: { question: "knee-kneel", group: "everyone" } } : null));
     const kept = visitWith(["knee-kneel"]);
     kept.visit.taps = [];
@@ -127,7 +128,6 @@ export function guide(world) {
   });
 
   test("the guide can switch the answer on stage to everyone", async (t) => {
-    // Without a question about a figure in it: the page answers those by itself, and no AI is asked.
     const words = "Show me everybody instead, please.", { model } = world.sites, SHOW = "website_show_answer";
     model.when(words, ({ tools, last }) => (last.role !== "tool" && tools.includes(SHOW) ? { tool: SHOW, input: { question: "knee-kneel", group: "everyone" } } : null));
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });

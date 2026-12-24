@@ -274,9 +274,10 @@ export function looks(world) {
   });
 
   test("the visitor's words are the poster: a sentence is a line, lines don't touch, and people listen", async (t) => {
+    // Wishes: an AI reads those. A question such as "Will I be able to kneel again?" the page answers at once.
     const said = {
-      "They've offered me a new knee. Will I be able to kneel in my garden again?": ["They've offered me a new knee.", "Will I be able to kneel in my garden again?"],
-      "Dr. Smith says I need a new hip. What about my socks?": ["Dr. Smith says I need a new hip.", "What about my socks?"],
+      "They've offered me a new knee. I want to kneel in my garden again.": ["They've offered me a new knee.", "I want to kneel in my garden again."],
+      "Dr. Smith says I need a new hip. I want to put on my socks again.": ["Dr. Smith says I need a new hip.", "I want to put on my socks again."],
       "I'm 72. I live alone. I garden. I walk the dog. I climb stairs. I kneel. I dance. Will all of that come back after the operation?": null,
     };
     for (const [words, lines] of Object.entries(said)) {
