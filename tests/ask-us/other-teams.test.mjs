@@ -49,7 +49,7 @@ test("the figures that other sites passed on are the ones we count", { skip: NEE
 test("the numbers at the top are the numbers of rows", () => {
   const tools = [...rowsUnder("### They found nothing to fix"), ...rowsUnder("### They had a remark, or gave a worse mark")];
   assert.ok(page.includes(`- ${tools.length} tools looked at our sites`), String(tools.length));
-  assert.ok(page.includes("- We changed ten things because of them"));
+  assert.ok(page.includes("- We changed ten things: nine because of them, and one that we found ourselves"));
   assert.equal(rowsUnder("## What we changed because of them").length, 10);
   for (const cells of tools) assert.ok(cells.every((cell) => cell.trim() !== ""), cells[0]);
 });
