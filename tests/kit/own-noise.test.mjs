@@ -196,7 +196,7 @@ test("verify turns away figures whose noise is not the one in desk.json, or that
     return [...clinics.run("verify", "changed").out.matchAll(/^ {2}PROBLEM +(.*)$/gm)].map(([, text]) => text);
   };
   assert.deepEqual(await problemsOf(() => {}), []);
-  const otherNoise = (said) => `north clinic: own.json says that its figures carry ${said}, but desk.json names noise of 5. Do not use them. Figures with less noise than agreed can undo the noise in the total.`;
+  const otherNoise = (said) => `north clinic: own.json says that its figures carry ${said}, but noise of 5 was agreed. Do not use them. Ask for a new file.`;
   assert.deepEqual(await problemsOf((own) => { own.noise = 4; }), [otherNoise("noise of 4")]);
   assert.deepEqual(await problemsOf((own) => { delete own.noise; }), [otherNoise("no noise")]);
   const wrong = "north clinic: own.json holds something else than figures. Do not use this file. Ask for a new one.";
@@ -207,7 +207,7 @@ test("verify turns away figures whose noise is not the one in desk.json, or that
     (own) => { own.figures.read.before = 40; },
     (own) => { own.heldBack = { walk: { people: 100, few: "counted" } }; },
   ]) assert.deepEqual(await problemsOf(change), [wrong], String(change));
-  assert.throws(() => checkFigures({ noise: 5, figures: {} }), /carry noise of 5, but desk\.json names no noise/);
+  assert.throws(() => checkFigures({ noise: 5, figures: {} }), /carry noise of 5, but no noise was agreed\./);
   assert.doesNotThrow(() => checkFigures({ figures: null }, 5), "a desk that says nothing has nothing to blur");
 });
 

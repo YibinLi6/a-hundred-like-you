@@ -103,11 +103,11 @@ export function peopleBefore(catalogue, question, layout, counts) {
 }
 
 /**
- * Makes sure that own.json holds figures, or says that there are none. Its figures are blurred if desk.json names
- * noise, and then each has to say how far it can be off, or somebody will take it for an exact one.
+ * Makes sure that own.json holds figures, or says that there are none. If the region agreed on noise, they have to carry
+ * just as much, and each has to say how far it can be off. Otherwise somebody will take it for an exact one.
  *
  * :param own: what is in own.json
- * :param agreed: the noise in desk.json
+ * :param agreed: the noise of the region, which desk.json names, too
  */
 export function checkFigures({ noise = 0, figures, heldBack = {} }, agreed = 0) {
   if (figures === null) return;
@@ -119,7 +119,7 @@ export function checkFigures({ noise = 0, figures, heldBack = {} }, agreed = 0) 
     .every(([id, entry]) => isId(id) && Number.isSafeInteger(entry?.people) && entry.people >= FEWEST_PEOPLE && isRight(entry, id));
   if (typeof noise === "number" && noise !== agreed) {
     const say = (amount) => (amount === 0 ? "no noise" : `noise of ${amount}`);
-    throw new PlainError(`own.json says that its figures carry ${say(noise)}, but desk.json names ${say(agreed)}. Do not use them. Figures with less noise than agreed can undo the noise in the total.`);
+    throw new PlainError(`own.json says that its figures carry ${say(noise)}, but ${say(agreed)} was agreed. Do not use them. Ask for a new file.`);
   }
   if (noise === agreed && areAll(figures, noise > 0 ? isBlurred : isExact) && areAll(heldBack, isHeldBack)) return;
   throw new PlainError("own.json holds something else than figures. Do not use this file. Ask for a new one.");

@@ -81,7 +81,7 @@ async function checkStatements(read, region, findings) {
       await checkStatement(statement);
       const agreed = { code, name, region: id, epoch, catalogue, roster, noise, agree, sign };
       if (Object.keys(agreed).some((field) => statement[field] !== agreed[field])) wrong("desk.json was signed for another list of desks.");
-      return { ...statement, figures: await readOwn(read, code, statement, wrong) };
+      return { ...statement, figures: await readOwn(read, code, { own: statement.own, noise }, wrong) };
     } catch (error) {
       wrong(error.message);
       return null;
@@ -94,13 +94,15 @@ async function checkStatements(read, region, findings) {
 /**
  * A desk's own figures, and what it holds back. It is null if the desk gives none, or if nobody may use them. Then its
  * tables can still be sound.
+ *
+ * :param own: the hash of own.json that the desk signed, and :param noise: the one of the region
  */
-async function readOwn(read, code, statement, wrong) {
+async function readOwn(read, code, { own: hash, noise }, wrong) {
   try {
-    const bytes = await read(`${folderOf(code)}/own.json`), isSigned = (await sha256(bytes)) === statement.own;
+    const bytes = await read(`${folderOf(code)}/own.json`), isSigned = (await sha256(bytes)) === hash;
     if (!isSigned) wrong("own.json is not the one the desk signed.");
     const own = parseFile(toText(bytes), "own.json");
-    checkFigures(own, statement.noise);
+    checkFigures(own, noise);
     return isSigned && own.figures ? { ...own.heldBack, ...own.figures } : null; // what the desk didn't sign is not its word
   } catch (error) {
     wrong(error.message);

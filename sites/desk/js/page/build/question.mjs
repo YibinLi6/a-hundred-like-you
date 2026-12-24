@@ -1,8 +1,11 @@
 // Writes the questions of a hospital's page. Three rules hold here. A figure never stands alone: the
 // range that is usual, England's figure and the number of people are always with it. Under 30 people
 // there is no figure. And nothing says better or worse.
+//
+// A hospital in a region that agreed on noise blurs its own figures. Then each says how far it can be off.
 
 import { leavesOut } from "../../../../../kit/lib/catalogue.js";
+import { fewerThan } from "../../../../../kit/lib/own.js";
 import { sayChance, sayShare, WHAT_IS_USUAL } from "../../../../../shared/count/say-chance.js";
 import { bound } from "../../../../recovery/js/page/build/words.mjs";
 import { html } from "./html.mjs";
@@ -11,6 +14,8 @@ export const TOO_FEW = "That is too few to say something fair. That is why the d
 
 /** Goes with every word about answers that were recorded wrongly. */
 const RECORDS_ONLY = "This is about the records. It says nothing about care.";
+/** Goes with every figure of a hospital in a region that agreed on noise. */
+const BLURRED = "This hospital blurs its figures a little, so that nobody can be picked out.";
 
 /** Stands in the place of every range at a hospital that is not compared with anything. */
 export const sayNotCompared = (reason) => `For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`;
@@ -18,7 +23,7 @@ export const sayNotCompared = (reason) => `For this hospital we can't say what w
 /** Why questions have no figure here, in a few words and in full. */
 const WHY = {
   leftOut: { short: "Not used here", inFull: (which) => `The answers to ${which} from this hospital are not used, because something seems to have gone wrong when they were recorded. ${RECORDS_ONLY}` },
-  tooFew: { short: "Too few here", inFull: (which) => `Fewer than 30 people in the records answered ${which}. ${TOO_FEW}` },
+  tooFew: { short: "Too few here", inFull: (which, few) => `Fewer than ${few} people in the records answered ${which}. ${TOO_FEW}` },
 };
 
 /** Next to a large figure these two words never part. */
@@ -34,7 +39,8 @@ const lower = (text) => text.charAt(0).toLowerCase() + text.slice(1);
  * A list of questions: first those this desk can speak for. The others follow in a line of their own,
  * and behind it are the reason and England's figures.
  *
- * :param desk: { code, figures, usual }, the last being what its usual.json holds
+ * :param desk: { code, figures, noise, usual }, the last being what its usual.json holds. `noise` is there only if
+ *     its figures are blurred
  * :param speaks: whether it has any figure for this joint. If not, the page has said why above the list.
  * :param heading: "h3", or "h4" where the list has a title of its own
  * :param opens: whether this is the first list of the page. Its first line is unfolded from the start, so
@@ -44,7 +50,7 @@ export function questionsPart({ questions, desk, speaks, facts, heading, opens }
   if (!speaks) return questions.map((question, i) => everyonePart({ question, facts, heading, open: opens && i === 0 }));
   const state = (question) => (leavesOut(question, desk.code) ? "leftOut" : desk.figures[question.id] ? "shown" : "tooFew");
   const { shown = [], ...missing } = Object.groupBy(questions, state);
-  const england = (why, those) => html`<p>${WHY[why].inFull(those.length === 1 ? "this question" : "these questions")} Across England it was like this:</p>
+  const england = (why, those) => html`<p>${WHY[why].inFull(those.length === 1 ? "this question" : "these questions", fewerThan(desk.noise))} Across England it was like this:</p>
     ${those.map((question) => everyonePart({ question, facts, heading }))}`;
   if (!shown.length) return Object.entries(missing).map(([why, those]) => england(why, those));
   return html`
@@ -65,12 +71,13 @@ export function questionsPart({ questions, desk, speaks, facts, heading, opens }
  * One line of a list: how many, what, and what is usual. A tap unfolds the rest below it.
  *
  * :param figure: how many of 100, and :param of: of which people
+ * :param off: how far the figure can be off, if it is blurred
  * :param beside: what stands next to it, as markup. A part with the class "more" is for an unfolded line only.
  * :param range: the part of all shares from 0 to 100 that is usual, where we know it
  * :param rest: what is only there once the line is unfolded
  */
-const line = ({ question: { id, name }, heading, open, figure, of, beside, range }, rest) => html`<details class="fold question" id="${id}"${range && html` style="--at:${figure};--from:${range.low};--to:${range.high}"`}${open && html` open`}>
-      <summary><${heading}><span class="figure"><b>${sayShare(figure)}</b><span class="of"> ${OF_100} ${of}</span></span> <span class="what"><span class="name">${name}</span>${beside && html` <span class="beside">${beside}</span>`}</span></${heading}></summary>
+const line = ({ question: { id, name }, heading, open, figure, of, off, beside, range }, rest) => html`<details class="fold question" id="${id}"${range && html` style="--at:${figure};--from:${range.low};--to:${range.high}"`}${open && html` open`}>
+      <summary><${heading}><span class="figure"><b>${sayShare(figure)}</b><span class="of"> ${OF_100} ${of}</span>${off && html` <span class="off">give or take ${off}</span>`}</span> <span class="what"><span class="name">${name}</span>${beside && html` <span class="beside">${beside}</span>`}</span></${heading}></summary>
       ${rest}
     </details>
     `;
@@ -97,7 +104,7 @@ function ownPart({ question, figure, beside, facts, heading, first, open }) {
   const { id, can, kind, traits, note } = question, england = facts[`${id}-everyone`].value;
   const chance = beside && sayChance(question, figure.of100, beside, facts.desks.text), alike = traits.length > 0;
   return line({
-    question, heading, open, figure: figure.of100, of: "here", range: beside,
+    question, heading, open, figure: figure.of100, of: "here", off: figure.giveOrTake, range: beside,
     beside: chance
       ? html`<b class="range">${chance.range}</b> <span>usual<span class="more">${chance.label.replace("usual", "")}</span></span>`
       : html`<b>${sayShare(england)}</b> <span><span class="more">${OF_100} </span>across England</span>`,
@@ -111,8 +118,9 @@ function ownPart({ question, figure, beside, facts, heading, first, open }) {
           figure.before !== undefined && `Before the operation it was ${inside(figure.before)} of 100.`,
           beside && alike && first && kind === "goal" && WHAT_IS_USUAL,
         )}</p>
-        ${(beside || note) && html`<p>${sentences(
+        ${(beside || note || figure.giveOrTake) && html`<p>${sentences(
           chance?.sentence,
+          figure.giveOrTake && BLURRED,
           // Where England's figure stands above already, only the note needs it: it is about people from everywhere.
           (note || (beside && alike)) && `Across England it was ${inside(england)} of 100.`,
           note,
