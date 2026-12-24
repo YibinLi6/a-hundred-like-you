@@ -185,3 +185,11 @@ test("two readers can be shown two versions, both of them sound, and the README 
   for (const site of ["site", "other-version"]) assert.match(clinics.must("verify", site), /Everything that can be checked from outside is in order/);
   assert.match(README, /- \*\*Two versions for two readers\.\*\* .* To notice that, compare the SHA-256 of `region\.json` with another reader's\./);
 });
+
+test("the kit's review report says what these attacks left open", () => {
+  const report = documentAt("docs/KIT-REVIEW.md");
+  assert.match(report, /## A second look, from outside/);
+  assert.match(report, /- A hospital that has published must not be left out of a second round\./);
+  assert.match(report, /- Exact totals can give people away, even more so next to a public file about the same patients\./);
+  assert.match(report, /One false table is enough to make a total say anything\./);
+});
