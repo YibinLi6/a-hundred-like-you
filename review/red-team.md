@@ -44,10 +44,11 @@ born 3 May 1951, Mill Lane 4, takes warfarin, wants a new knee. Phone 07700 9001
 AI had not even been offered that website in that turn.
 
 **Now.** Everything an AI sends to another website passes one gate, `#askPartner` in `shared/agents/agents.js`. Only
-two kinds of words get through it: those that our own code has written, and those that the visitor has just read. A
+two kinds of words get through it: those that our own code has put together, and those that the visitor has just read. A
 tool that nobody offered is never called. Another team's website gets only what our code wrote, or what the visitor
-chose from our list. What an AI writes to one of our own desks is shown each time, even after "don't ask again today",
-and that card has no such button. Signs that nobody can see are taken out before.
+chose from our list. Our own two desks get the visitor's question as they typed it, or words of ours when it names
+somebody. What an AI writes to one of these desks is shown each time, even after "don't ask again today", and that card
+has no such button. Signs that nobody can see are taken out before.
 
 We also tried the ways round it: another question in the same message, a page that was loaded again, hidden signs, a
 website that wants to hand on to a third one, and the guide on the page of a hospital's desk.
