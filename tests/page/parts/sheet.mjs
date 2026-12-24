@@ -184,11 +184,12 @@ export function sheet(world) {
     assert.equal(await page.locator("#sheet .table .asks li .fine").count(), 1);
   });
 
-  test("that line is about the visitor's own joint, also when the card begins with the other one", async (t) => {
+  test("that line and its source are about the visitor's own joint, also when the card begins with the other one", async (t) => {
     for (const [joint, says] of [["hip", "With a new hip, don't lift anything heavy until your hospital says that you can."], ["knee", "With a new knee, the NHS says not to lift or move heavy things for the first 3 months."]]) {
       const page = await openPage(t, world.sites, { kept: visitWith([`${joint}-shop`], { cards: ["H18"], taps: HER }), place: SHEET });
       await whole(page, 1);
       assert.equal((await textOf(page, '#sheet .table [data-id="H18"] .fine')).replaceAll("’", "'"), says);
+      assert.match(await paperOf(page), new RegExp(`Questions and advice from: NHS, Recovering from a ${joint} replacement\\b`));
     }
   });
 

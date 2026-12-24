@@ -151,8 +151,17 @@ function markElsewhere(sentences, joint) {
     return { ...one, isElsewhere };
   });
 }
-/** What a card's text says to somebody with this joint, sentence by sentence. */
-export const sentencesFor = (text, joint) => markElsewhere(sentencesOf(text).map((one) => ({ text: one })), joint).filter(({ isElsewhere }) => !isElsewhere).map((one) => one.text);
+/**
+ * A card that begins with the other joint, as it speaks to somebody with this one: without those sentences,
+ * and with the first of its sources that names this joint, because the very first is about the other, too.
+ * Any other card stays as it is.
+ */
+export function cardFor(card, joint) {
+  const all = markElsewhere(sentencesOf(card.says).map((text) => ({ text })), joint), ours = all.filter(({ isElsewhere }) => !isElsewhere);
+  const from = card.also?.find(({ source }) => NAMES[joint]?.test(source));
+  if (!all[0]?.isElsewhere || ours.length === 0 || !from) return card;
+  return { ...card, says: ours.map(({ text }) => text).join(" "), source: from.source, year: from.year, url: from.url };
+}
 
 // How much each sentence of a card has to do with a request. That it is about driving says nothing
 // on a card about driving, but a bath does on the card about washing and dressing.

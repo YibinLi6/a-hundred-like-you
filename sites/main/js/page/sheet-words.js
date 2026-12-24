@@ -1,7 +1,7 @@
 // What the sheet for the appointment says, from top to bottom. `paper.js` draws it, and `take.js`
 // writes the same as plain text.
 
-import { sentencesFor } from "../../agents/cards.js";
+import { cardFor } from "../../agents/cards.js";
 import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
 import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
@@ -59,11 +59,12 @@ export function linesOf(visit, whose) {
   for (const one of [...questions, ...more]) {
     const { id, kind, goal, source } = one, on = questions.includes(one), isEnglish = one.ask === one.askEn;
     const askEn = inEnglish(fromMe(one.askEn, whose)), ask = isEnglish ? askEn : language === code ? String(fromMe(ours(one.ask), whose)) : one.ask;
+    const card = visit.cards.find(({ ref }) => ref === source);
     const same = kind === "goal" && lines.find((line) => line.kind === kind && line.ask === ask && line.on === on);
     if (same) {
       same.ids.push(id);
       same.goals.push(goal);
-    } else lines.push({ id, ids: [id], kind, on, goals: goal ? [goal] : [], ask, askEn, lang: isEnglish ? "en" : language, card: visit.cards.find(({ ref }) => ref === source) ?? null });
+    } else lines.push({ id, ids: [id], kind, on, goals: goal ? [goal] : [], ask, askEn, lang: isEnglish ? "en" : language, card: card ? cardFor(card, visit.joint) : null });
   }
   const wish = new Map(visit.snapshot().sheet.wishes).get(RISKS), risks = fromMe(SAY.risks, whose);
   lines.push({ id: RISKS, ids: [RISKS], kind: RISKS, on: wish !== false, goals: [], ask: String(risks), askEn: inEnglish(risks), lang: code, card: null });
@@ -82,20 +83,17 @@ export function linesOf(visit, whose) {
 }
 
 /**
- * One sentence of the recovery desk's advice, for one question of those on the sheet: the one that is
- * about how the visitor lives, or else the first.
+ * The first sentence of the recovery desk's advice, for one question of those on the sheet: the one that
+ * is about how the visitor lives, or else the first.
  */
 export function withAdvice(lines) {
   const theirs = lines.filter(({ kind, card }) => kind === "weeks" && card?.says);
   return theirs.find(({ goals }) => goals.length === 0) ?? theirs[0] ?? null;
 }
-/**
- * The first that is for the visitor's joint: a card for both may begin "With a new knee". Without a
- * translation it would be of no use to somebody who reads another language.
- */
-function advice({ card }, joint) {
-  const [first] = sentencesFor(card.says, joint);
-  return first && canSay(first) ? t(first) : "";
+/** Without a translation it would be of no use to somebody who reads another language. */
+function advice({ card }) {
+  const [first] = card.says.match(/^.*?[.?](?=\s|$)/s);
+  return canSay(first) ? t(first) : "";
 }
 
 /** Where questions and advice come from, as one line, or "". */
@@ -133,7 +131,7 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
       wrong: all.wrong.map(({ id, count }) => ({ count, what: lower(wentWrong(id)) })),
     },
     toAsk: t`What I want to ask`,
-    asks: lines.map((line) => ({ ...line, advice: line === advised ? advice(line, joint) : "" })),
+    asks: lines.map((line) => ({ ...line, advice: line === advised ? advice(line) : "" })),
     forecast: fromMe(SAY.forecast, whose),
     key: counted.length > 0 ? t`Black figures are the first number, striped ones the next, empty ones the others.` : "",
     source: counted.length > 0 ? t`Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.` : "",
