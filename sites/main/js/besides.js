@@ -104,7 +104,7 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
   const isForUs = isForThePage(question) || isAboutUs(question) || AFTER_THEM.some((kind) => finder.asks(kind, question)) || finder.asksAboutDying(question);
   const isAbout = finder.topicsIn(question), isAlone = told.some((piece) => topicsIn(piece).includes("living alone"));
   const isLeftOut = question !== howLong && (isAlone || finder.topicsIn(context.join(" ")).some((topic) => !isAbout.includes(topic)));
-  const isClearAlone = !finder.asksForAFigure(question)?.isBare && (isForUs || (!isLeftOut && (!isForADesk || isClear(question)))); // "Kneeling, please. How many can?"
+  const isClearAlone = !isOnAnotherJoint(question) && !finder.asksForAFigure(question)?.isBare && (isForUs || (!isLeftOut && (!isForADesk || isClear(question)))); // "Kneeling, please. How many can?"
   if (isClearAlone) return { wish: wish.join("\n"), question };
   // "I want to fly in June. Is that too soon?" is one thing. And once there are goals, what they tell before such a question
   // is what it is about: "It swells by the evening. Is that bad?"

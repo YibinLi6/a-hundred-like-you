@@ -29,6 +29,7 @@
     ["Ich will die Treppe wieder ohne Angst hinuntergehen. Es geht um mein rechtes Knie.", ["knee-stairs"]],
     ["Ich möchte mit dem Hund spazieren gehen können, trotz der Hüfte.", ["hip-walk"]],
     ["Ich hinke und brauche einen Gehstock wegen der Hüfte.", ["hip-limp"]],
+    ["Ich möchte mich mit dem neuen Knie wieder hinknien.", ["knee-kneel"]],
     ["wegen dem knie komme ich kaum noch aus dem sessel hoch", ["knee-stand"]]
   ],
   "it": [
