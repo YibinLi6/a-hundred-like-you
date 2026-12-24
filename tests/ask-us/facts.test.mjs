@@ -550,6 +550,9 @@ lines("now", "hip-stairs", NOT_CLEAR.map((said) => [`${AFTER_THE_QUESTION["hip-s
 lines("now", "hip-stairs", NOT_ABOUT_HER.map((said) => [`${AFTER_THE_QUESTION["hip-stairs"]} ${said}`, null]));
 lines("now", "hip-stairs", [["It is easy for her.", "4"], ["Now: not possible.", "0"], ["It isn't impossible, just very hard.", "1"], ["It can't be done.", "0"], ["She usually has great difficulty with it.", "1"]].map(([said, wanted]) => [`${AFTER_THE_QUESTION["hip-stairs"]} ${said}`, wanted]));
 lines("now", "hip-walk", [["How many can walk for half an hour after a new hip? She can walk for 20 minutes on good days.", "?"]]);
+lines("now", "hip-walk", ["The operation takes 60 minutes.", "The hospital is 20 minutes away.", "He sat for 20 minutes."].map((said) => [`How many can walk for half an hour after a new hip? ${said}`, null]));
+lines("now", "hip-walk", [["How many can walk for half an hour after a new hip? Now: has to sit down after ten minutes.", "2"]]);
+lines("now", "hip-sudden", [["every day", "0"], ["most days", "1"], ["some days", "2"], ["painkillers every day", null]].map(([said, wanted]) => [`New hip. How many have no sudden pain? Now: ${said}.`, wanted]));
 test("whoever it is hard for is the one it is about", () => {
   assert.deepEqual(read("How many can climb the stairs after a new hip? It is very hard for her husband.", "hip-stairs").facts, { now: "1", sex: "man" });
   assert.deepEqual(read("How many can climb the stairs after a new hip? For her husband it is very hard.", "hip-stairs").facts, { now: "1", sex: "man" });

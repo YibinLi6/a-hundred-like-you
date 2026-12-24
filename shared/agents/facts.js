@@ -204,7 +204,8 @@ function abilityIn(part, question, words) {
     if (text !== part.text && !namesIt(text, question, words) && !pointsBack(text, kind)) continue;
     const read = levelIn(text, kind);
     // "A bit difficult" counts next to the stairs it is about, not after "my knee has been". "A man, no problems" may be about anything.
-    if (read && (part.fits || (part.goesOn && !OFTEN.has(kind)) || (part.isAfterWho && read.level !== "4"))) return { level: read.level, at: read.at.map((place) => place + from), fits: part.fits };
+    const isBare = OFTEN.has(kind) && !(kind === "sudden" && NOW_LABEL.test(part.label)); // "Now: most days."
+    if (read && (part.fits || (part.goesOn && !isBare) || (part.isAfterWho && read.level !== "4"))) return { level: read.level, at: read.at.map((place) => place + from), fits: part.fits };
   }
   return null;
 }

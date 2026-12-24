@@ -176,7 +176,7 @@ function firstOwn(patterns, text, kind) {
   return null;
 }
 /** "Your 30 minute walk" and "the walk takes an hour" are about a walk, not about somebody's legs. */
-const A_WALK = /\bwalks? (?:on \w+ )?(?:takes?|lasts?|is|was)\b|\b(?:your|the|this|that) (?:\w+ ){0,3}walks?\b/;
+const A_WALK = /\b(?:operation|op|surgery|it) (?:\w+ )?(?:takes?|took|lasts?|lasted)\b|\bwalks? (?:on \w+ )?(?:takes?|lasts?|is|was)\b|\b(?:your|the|this|that) (?:\w+ ){0,3}walks?\b/;
 
 const HOUSEBOUND = /\broom to room\b|\bhousebound\b|\ba few steps\b|\b(?:hardly|barely) walk\b/;
 /** "Only around the house", but not "she is alone in the house". */
