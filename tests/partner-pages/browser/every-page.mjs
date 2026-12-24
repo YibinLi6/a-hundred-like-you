@@ -8,10 +8,11 @@ import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
 
 /**
  * Kilobytes that a page may load by itself, compressed and without the fonts. The largest is the evidence
- * desk with 206. About 59 of them are the words, cards and styles, 50 what draws the people, and 97 the
- * guide. What reads a question at a hospital's desk comes after that, while the first one stands on its button.
+ * desk with 219. About 50 of them draw the people, and 89 are the guide, among them the words for signs that
+ * need help now. The other 80 are the page itself with its cards, styles and buttons. What reads a question at
+ * a hospital's desk comes after that, while the first one stands on its button. That is 100.
  */
-const MOST = 215, MOST_TO_READ = 90;
+const MOST = 225, MOST_TO_READ = 105;
 
 /** Most of a hospital's page is behind lines that unfold. So there we look twice. */
 async function foldedAndNot(page, name, look) {
