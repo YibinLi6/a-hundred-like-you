@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
-import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { openPage, press, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
@@ -78,7 +78,7 @@ test("with a single region left, it is the only one that is spoken of", { skip }
   await page.click("#change [data-change]:not(.soon)");
   await untilText(page, "#change [data-aloud]", /Now there is none left to count\. A missing desk does the same\.$/);
   assert.equal(await textOf(page, "#change [data-now]"), "No answer without any region");
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await untilText(page, "#change [data-aloud]", /The number is as published\./);
   assert.match(await count(page), /^([\d,]+) compared, \1 equal\./);
   await isPlain(page);

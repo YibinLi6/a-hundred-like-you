@@ -96,7 +96,7 @@ test("with movement it is one press and ten seconds, in the order in which one c
   const pressed = await page.evaluate(() => { document.querySelector("#hospital [data-lie]").click(); return performance.now(); });
   await says(page, "So the page leaves the North East out, and says so.");
   const said = await page.evaluate(() => globalThis.said);
-  assert.deepEqual(said.map(({ text }) => /In truth that region has|takes away one region after the other|leaves the North East out/.exec(text)?.[0]), ["In truth that region has", "takes away one region after the other", "leaves the North East out"]);
+  assert.deepEqual(said.map(({ text }) => /In truth that region has|one at a time|leaves the North East out/.exec(text)?.[0]), ["In truth that region has", "one at a time", "leaves the North East out"]);
   const seconds = (said.at(-1).at - pressed) / 1000;
   assert.ok(seconds > 4 && seconds < 10, `${seconds.toFixed(1)} seconds`);
 });
@@ -104,7 +104,7 @@ test("with movement it is one press and ten seconds, in the order in which one c
 test("whoever presses while the page compares sees at once what comes of it, and a double click counts once", { skip }, async (t) => {
   const page = await open(t, { still: false });
   await page.locator("#hospital [data-lie]").dblclick();
-  await untilText(page, "#hospital [data-status]", "takes away one region after the other");
+  await untilText(page, "#hospital [data-status]", "one at a time");
   assert.match(await page.locator("#hospital [data-aloud]").textContent(), /^A hospital in the North East makes up [\d,]+ good results\. In truth /, "it is not over yet");
   await go(page);
   await says(page, "So the page leaves the North East out, and says so.", 1000);
@@ -135,6 +135,32 @@ test("whoever listens hears at once what is made up, and what comes of it when t
   await says(page, "Press the button and see what becomes of the figure.");
   await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => globalThis.heard.length), 1, "the truth is there at once, and is said once");
+});
+
+test("while the page compares, nothing on it moves up or down", { skip }, async (t) => {
+  for (const [width, height] of [[1366, 650], [1180, 820], [390, 844]]) {
+    const page = await open(t, { width, height, still: false });
+    const places = () => page.evaluate(() => {
+      const { top } = document.querySelector("#hospital").getBoundingClientRect();
+      return [".thrice", "#without-one", ".regions"].map((one) => Math.round(document.querySelector(`#hospital ${one}`).getBoundingClientRect().top - top));
+    });
+    const before = await places();
+    const stays = async (words) => {
+      await untilText(page, "#hospital [data-status]", words);
+      assert.deepEqual(await places(), before, `${width} x ${height}: ${words}`);
+    };
+    await go(page);
+    await stays("In truth that region has");
+    await stays("one at a time");
+    await go(page); // what comes of it, at once
+    await stays("and says so.");
+    await go(page);
+    await stays("In truth that region has");
+    await go(page);
+    await stays("so nobody notices.");
+    await go(page);
+    await stays("Press the button and see what becomes of the figure.");
+  }
 });
 
 test("by keyboard, and what is said aloud is said once", { skip }, async (t) => {

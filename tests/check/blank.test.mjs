@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
-import { holdBack, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { holdBack, openPage, press, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
@@ -74,9 +74,23 @@ test("one press gives everybody back, the next one shows the public file again",
   await untilText(page, "#blank [data-aloud]", /With a desk of its own, a hospital could count everyone.*Our 256 desks can't show that yet/);
   await untilNumbers(page, NOBODY);
   assert.match(await textOf(page, "#blank .do"), /^With a desk of its own,.* Back to the public file$/);
-  await page.click("#blank [data-give]");
+  await press(page, "#blank [data-give]");
   await untilText(page, "#blank [data-aloud]", /^These records are public/);
   await untilNumbers(page, EXPECTED);
+});
+
+test("a press moves nothing but the people: the words, the pictures and the button stay where they are", { skip }, async (t) => {
+  for (const [width, height] of [[1440, 900], [1366, 650], [1024, 768]]) {
+    const page = await open(t, { width, height });
+    const places = () => page.evaluate(() => [".either", "[data-sizes]", "[data-give]"].map((one) => {
+      const { x, y, width, height } = document.querySelector(`#blank ${one}`).getBoundingClientRect();
+      return [x, y, width, height].map(Math.round);
+    }));
+    const before = await places();
+    await page.click("#blank [data-give]");
+    await untilText(page, "#blank [data-aloud]", /^With a desk of its own/);
+    assert.deepEqual(await places(), before, `${width} x ${height}`);
+  }
 });
 
 /** The five numbers from frame to frame, from the moment they are there until nobody is blank any more. */
