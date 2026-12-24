@@ -309,19 +309,21 @@ const parts = guard(text, { numbers, cards, visitorText, names, told });
 //   told:  what the page told the model to say
 ```
 
-The guard strikes figures the model wrote itself: shares and statistics ("15%", "2 in 10", "2 von 10",
-"870 people"), other numbers above ten, lengths of time, odds, phone numbers and web addresses. It also
-strikes claims without a source: that a sign is dangerous or harmless, that a hospital is good or bad, that
-one operation is better than another, what became of some patient, what "studies show", and what a hospital,
-the NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if the
-text names a card for it, or if the visitor wrote it and the text gives it back as theirs. A number or a time in
-a sentence that names a card has to be on that card. One that only the visitor has named may stand there if the
-sentence takes it back: with a no, as too early, by leaving it to their team, or by naming the card's own time
-beside what they said, want or asked. It goes where the guard sees that something is said to be fine, safe,
-allowed, enough or possible then, with a card or without (`shared/guard/their-figure.js`). It doesn't see it in all
-words. Whether the card also says the rest, such as that something is dangerous, the guard doesn't check. Advice
-about the operation and promises are not struck: the page says a sentence of its own instead
-(`shared/guard/advice.js`).
+The guard strikes figures the model wrote itself: shares and statistics ("15%", "2 in 10", "2 von 10", "870
+people"), other numbers above ten, lengths of time, odds, phone numbers and web addresses. It also strikes claims
+without a source: that a sign is dangerous or harmless, that a hospital is good or bad, that one operation is better
+than another, what became of some patient, what "studies show", and what a hospital, the NHS or a doctor says. It
+does so in ten languages. All this stands only if the page told the model, if the text names a card for it, or if
+the visitor wrote it and the text gives it back as theirs. A number or a time in a sentence that names a card has to
+be on that card. One that only the visitor has named may stand there if the sentence takes it back: with a no, as
+too early, by leaving it to their team, or by naming the card's own time beside what they said, want or asked. It
+goes where the guard sees that something is said to be fine, safe, allowed, enough or possible then, with a card or
+without (`shared/guard/their-figure.js`). A time of days or more that they have only asked about goes as well where
+a sentence without a card states anything else of it, such as "9 days is normal" (`shared/guard/stated.js`). Whoever
+says "It's been 9 weeks" has told it, and the guide may speak of it (`shared/guard/asked-or-told.js`). The guard
+doesn't see all this in all words. Whether the card also says the rest, such as that something is dangerous, the
+guard doesn't check. Advice about the operation and promises are not struck: the page says a sentence of its own
+instead (`shared/guard/advice.js`).
 
 What isn't true about the page itself is struck in any case, because we know it ourselves: that a hospital or the
 NHS runs it, that a doctor or an expert has checked it, that its figures are those of the visitor's own hospital,

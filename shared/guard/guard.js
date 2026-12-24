@@ -9,6 +9,7 @@ import { plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
 import { findAboutUs } from "./about-us.js";
 import { advises, makeRules as makeRulesOnAdvice } from "./advice.js";
+import { isAskedFor } from "./asked-or-told.js";
 import { findShares, makeRules } from "./in-words.js";
 import { findJudgements, isACall } from "./judgements.js";
 import { HOW_OLD, SAYS_WHOSE, THEIR_DATES } from "./languages.js";
@@ -17,8 +18,9 @@ import { plainText } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
 import { DIGITS, inDigits, START } from "./numbers.js";
 import { referencesIn, splitReferences } from "./references.js";
+import { isYes } from "./stated.js";
 import { findStatistics, merged, STATISTICS_IN_PIECES } from "./statistics.js";
-import { saysOf } from "./their-figure.js";
+import { isLong, saysOf } from "./their-figure.js";
 import { findStories } from "./stories.js";
 
 export { leavesAlone } from "./alone.js";
@@ -105,7 +107,11 @@ function visitorsOwn(visitorText) {
   const whole = plain(text);
   // They may have asked about their mother: "Can my mum kneel again?" tells no story, but is theirs.
   const isIn = (key) => key.startsWith("story:") && ` ${whole} `.includes(` ${key.slice("story:".length)} `);
-  return { ...sourcesOf([], { typed: text, isOurs: false }), said: (key) => keys.has(key) || isIn(key), heard: words.some(({ isHeard }) => isHeard), link: (link) => text.includes(link), phone: (phone) => digits.includes(digitsOf(phone)) };
+  // "Can I drive after 9 days?" asks about a time, and "I had it 10 days ago" tells one. Whoever does both has told it.
+  const lengthsOf = ({ unit, values }) => values.map((value) => lengthOf(value, unit)).join();
+  const isAskedAt = (time) => !IS_THEIR_DATE(text, time) && !isAge(text, time) && isAskedFor(sentenceAt(text, time), IS_ASKED.test(text.slice(time.end)));
+  const [asked, told] = [true, false].map((isAsked) => new Set(findTimes(text).filter((time) => isAskedAt(time) === isAsked).map(lengthsOf)));
+  return { ...sourcesOf([], { typed: text, isOurs: false }), said: (key) => keys.has(key) || isIn(key), heard: words.some(({ isHeard }) => isHeard), asks: (item) => Boolean(item.unit) && asked.has(lengthsOf(item)) && !told.has(lengthsOf(item)), link: (link) => text.includes(link), phone: (phone) => digits.includes(digitsOf(phone)) };
 }
 
 // The people behind all our figures were asked about six months after the operation.
@@ -203,6 +209,9 @@ const [IS_THEIR_DATE, IS_AGE] = [THEIR_DATES, HOW_OLD].map(({ before, after }) =
   return (text, { start, end }) => ends.test(fold(text.slice(0, start)).text) || starts.test(fold(text.slice(end)).text);
 });
 
+// "9 days? Of course!"
+const isAnsweredYes = (text, { end }) => isYes(/^[^.!?…。！？\n]*[?？]\s*([^.!?…。！？\n]*)/u.exec(text.slice(end))[1]);
+
 // The sentence around a place in a text, and the place in it.
 function sentenceAt(text, { start, end }) {
   const before = TO_THE_START.exec(text.slice(0, start))[0];
@@ -218,13 +227,14 @@ const isGivenAsTheirs = (text, item) => isQuoted(text, item) || SAYS_WHOSE.test(
 const isAge = (text, item) => (item.unit === "year" || !(item.unit || item.isEveryday)) && (IS_AGE(text, item) || /岁|歲|yaş/.test(text.slice(item.start, item.end)));
 
 // "Driving is fine after 9 days" makes a fact of a time that only the visitor has named, with a card beside it or
-// without. In a sentence with a card, or with a claim that has to go, it may only stand as theirs.
-function isMadeAFact(text, item, sources, claims) {
+// without. In a sentence with a card, or with a claim that has to go, it may only stand as theirs. And so it is with a
+// time that they have only asked about, where a verb states something of it: "9 days is normal", whatever the word is.
+function isMadeAFact(text, item, sources, claims, isAskedFor) {
   if (isAge(text, item) || isQuoted(text, item)) return false;
   const { sentence, ...place } = sentenceAt(text, item), from = item.start - place.start;
   const card = sources.isCited && sources, says = saysOf(sentence, { ...item, ...place }, card);
   const isInAClaim = card || claims.some(({ start, end }) => start < from + sentence.length && from < end);
-  return says === "fine" || (isInAClaim && !says && !IS_THEIR_DATE(text, item));
+  return says === "fine" || (says !== "theirs" && (isInAClaim || (isAskedFor && says === "stated")) && !IS_THEIR_DATE(text, item));
 }
 
 const IS_ASKED = /^[^.!?…。！？\n]*[?？]/u; // "Can I drive after 6 weeks?" and "Is it safe?" claim nothing
@@ -252,7 +262,7 @@ function strikes(whole, names, own, sourcesAt, beside) {
   const isWrong = (kind, item) => {
     const { isCited, [kind]: isGiven } = sourcesAt(item.start);
     if (isGiven(item)) return false;
-    if (own[kind](item)) return !isAsked(item) && isMadeAFact(text, item, sourcesAt(item.start), claims);
+    if (own[kind](item)) return isAsked(item) ? isLong(item) && own.asks(item) && isAnsweredYes(text, item) : isMadeAFact(text, item, sourcesAt(item.start), claims, isLong(item) && own.asks(item));
     return isCited || !(item.isEveryday || (kind === "time" && isAsked(item)));
   };
   for (const time of findTimes(rest)) if (isWrong("time", time)) struck.push({ ...time, kind: "time" });

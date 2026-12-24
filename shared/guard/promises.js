@@ -54,6 +54,10 @@
 //   asks     what leaves it to somebody else: "that is for your surgeon to decide"
 //   whether  the same when it stands in front of the figure: "ask whether 9 days is enough"
 //   idle     a no that says nothing against the figure: "drive after 9 days, not before", "no need to wait"
+//   mine     words by which the guide speaks of itself. They only count where nothing but the build of a sentence states it
+//   backs    by which whoever is spoken of backs it after all: "your surgeon agrees", "I think 9 days is normal"
+//   states   verbs that make a statement of it, whatever else they say: "9 days is normal", "it takes 9 days"
+//   ours     what the guide itself does with it, or a kind word for a wish: "let me look up 9 days", "no card says 9 days"
 //   wish     what they want, plan or ask: "you'd like to drive after 9 days"
 
 import { LanguageFiles } from "../agents/language-files.js";
