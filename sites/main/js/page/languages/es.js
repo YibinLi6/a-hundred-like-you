@@ -1362,11 +1362,11 @@ const sentences = {
   "A new hip": "Una prótesis de cadera", // not read yet
   "A new knee in {1}": "Una prótesis de rodilla en {1}", // not read yet
   "A new hip in {1}": "Una prótesis de cadera en {1}", // not read yet
-  "Hard to breathe, chest pain, can't stop shivering, or something feels seriously wrong": "Ahogo, dolor de pecho, escalofríos que no paran, o la sensación de que pasa algo grave", // not read yet
-  "Leg throbs or swells more, wound leaks, fever, or the knee gives way": "La pierna late o se hincha más, la herida supura, fiebre, o la rodilla falla", // not read yet
-  "Hard to breathe, chest pain, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "Ahogo, dolor de pecho, escalofríos que no paran, dolor repentino muy fuerte en la cadera, no poder apoyarla, o pierna más corta o girada", // not read yet
-  "Hip or leg throbs or swells more, wound leaks, fever, or more pain": "La cadera o la pierna late o se hincha más, la herida supura, fiebre, o más dolor", // not read yet
-  "Leg throbs or swells more, wound leaks, fever, or more pain": "La pierna late o se hincha más, la herida supura, fiebre, o más dolor", // not read yet
+  "Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong": "Dolor en el pecho, falta de aire, una mala caída, escalofríos que no paran, o la sensación de que pasa algo grave", // not read yet
+  "Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait": "La pierna late o se hincha más, más dolor, la herida supura, fiebre, la rodilla falla, u otra cosa que no pueda esperar", // not read yet
+  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "Dolor en el pecho, falta de aire, una mala caída, escalofríos que no paran, dolor repentino muy fuerte en la cadera, no poder apoyarla, o pierna más corta o girada", // not read yet
+  "Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "La cadera o la pierna late o se hincha más, más dolor, la herida supura, fiebre, u otra cosa que no pueda esperar", // not read yet
+  "Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "La pierna late o se hincha más, más dolor, la herida supura, fiebre, u otra cosa que no pueda esperar", // not read yet
   "Recovery desk": "Recuperación", // not read yet
   "Evidence desk": "Investigación", // not read yet
   "another team's website": "página web de otro equipo", // not read yet

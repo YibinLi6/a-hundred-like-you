@@ -27,11 +27,14 @@ export const dateOf = ({ year, month }) => moment(new Date(Date.UTC(year, month 
 /** "A new knee in March 2027". `planned` is { year, month }, or null. */
 export const aboutOf = (joint, planned) => (planned ? NEW_IN[joint](dateOf(planned)) : NEW[joint]);
 
-/** Whom to call, and when. In short what the cards H01 and H02 of the recovery desk say. It is there before anybody has been asked. */
+/**
+ * Whom to call, and when. In short what the cards H01 and H02 of the recovery desk say, in the words of the first
+ * screen (URGENT in language.js). It is there before anybody has been asked.
+ */
 export const CALLS = {
-  knee: [["999", t`Hard to breathe, chest pain, can't stop shivering, or something feels seriously wrong`], ["111", t`Leg throbs or swells more, wound leaks, fever, or the knee gives way`]],
-  hip: [["999", t`Hard to breathe, chest pain, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned`], ["111", t`Hip or leg throbs or swells more, wound leaks, fever, or more pain`]],
-  either: [["999", t`Hard to breathe, chest pain, can't stop shivering, or something feels seriously wrong`], ["111", t`Leg throbs or swells more, wound leaks, fever, or more pain`]],
+  knee: [["999", t`Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong`], ["111", t`Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait`]],
+  hip: [["999", t`Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned`], ["111", t`Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait`]],
+  either: [["999", t`Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong`], ["111", t`Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait`]],
 };
 
 /** Who says a line, as it stands at its end. */

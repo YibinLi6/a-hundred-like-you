@@ -367,6 +367,6 @@ export function fridge(world) {
     await doing(page, "Copy the words").click();
     const text = await page.evaluate(() => navigator.clipboard.readText());
     assert.match(text, /^For my fridge\nA new knee in March \d{4}\n\nFebruary, before it\n- Ask someone to stay the first night or longer\. \(Recovery desk\)\n/);
-    assert.match(text, /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(Desks of 256 hospitals\)\n\n999: Hard to breathe/);
+    assert.match(text, /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(Desks of 256 hospitals\)\n\n999: Chest pain, trouble breathing/);
   });
 }
