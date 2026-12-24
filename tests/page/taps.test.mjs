@@ -16,7 +16,7 @@ const PEOPLE = [
   { answer: 0, disability: "Yes", sex: "A woman" }, // the first answer of each list, the worst one
   { answer: 2, disability: "No", sex: "A man" },
 ];
-const WHO = "Who are these people?", AGAIN = "Could you put that in plain words?", FOR_A_DESK = "Is there anything else about kneeling that I should ask about?";
+const WHO = "Who are these people?", WHY = "Why is my number lower than everyone's?", AGAIN = "Could you put that in plain words?", FOR_A_DESK = "Is there anything else about kneeling that I should ask about?";
 
 // All our websites, built for this test. A model that the tests write stands in for the AI.
 const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
@@ -34,7 +34,10 @@ test("what the visitor taps never leaves the page, with a guide or without", { s
   assert.notEqual(one.kneeling, other.kneeling);
   assert.notEqual(one.pain, other.pain);
   assert.notEqual(one.who, other.who);
-  assert.ok(one.read.some((read) => read.includes(AGAIN) && read.includes("These are [people:knee-kneel] people who gave the same answers as you")), "the guide's AI has read what the page said of these people");
+  assert.notEqual(one.why, other.why);
+  for (const said of ["These are [people:knee-kneel] people who gave the same answers as you", "I have counted it again for everyone who has just one thing in common with you"]) {
+    assert.ok(one.read.some((read) => read.includes(AGAIN) && read.includes(said)), `the guide's AI has read what the page said: ${said}`);
+  }
   assert.ok(one.read.some((read) => read.includes(`New knee: ${FOR_A_DESK}`)), "a desk's AI has read the question");
   assert.deepEqual(one.read, other.read);
   assert.deepEqual(one.sent, other.sent);
@@ -72,11 +75,14 @@ async function visit(t, sites, { answer, disability, sex }, mark) {
   // Further down on the answer both ask our own two desks.
   await askHere(page, "#help");
 
-  // The page says by itself who these people are, and that differs. Then the guide's AI reads the talk, and a desk's the question.
+  // The page says by itself who these people are and why their figure is another one than everyone's, and both differ. Then
+  // the guide's AI reads the talk, and a desk's the question.
   await page.locator("#ai[data-on]").waitFor();
   const say = async (words) => { await page.locator("#guide-box").fill(words + mark); await page.keyboard.press("Enter"); };
   await say(WHO);
   const who = await caption(page);
+  await say(WHY);
+  const why = await caption(page);
   await say(AGAIN);
   await caption(page);
   await say(FOR_A_DESK);
@@ -89,5 +95,5 @@ async function visit(t, sites, { answer, disability, sex }, mark) {
   const sent = requests.map((request) => `${request.method()} ${request.url()} ${plain(request.postData())}`)
     .filter((line) => !line.includes("blob:")); // these addresses lead nowhere outside of the page
   const read = sites.model.askedAbout(mark).map(({ messages }) => plain(JSON.stringify(messages)));
-  return { kneeling, pain, who, read, sent: [...new Set(sent)].sort() };
+  return { kneeling, pain, who, why, read, sent: [...new Set(sent)].sort() };
 }
