@@ -4,12 +4,15 @@
 // left of it.
 //
 //   npm run check              one at each web address: the main site, both partner desks, and one
-//                              hospital's desk in each region
-//   npm run check -- --all     every agentic website, with the desks of all hospitals. This takes 20
-//                              minutes or more, and writes docs/checks/official-check.json.
+//                              hospital's desk in each region. This takes about 15 minutes with 4
+//                              processors. Most of that time the check waits.
+//   npm run check -- --all     every agentic website, with the desks of all hospitals. This takes
+//                              hours, and writes docs/checks/official-check.json.
 //   npm run check -- --live    the websites as they are online, not a fresh copy. Also with --all.
 //
-// It needs Chrome. If yours isn't in the usual place, put its path into the variable CHROME.
+// It needs Chrome. If yours isn't in the usual place, put its path into the variable CHROME. It also needs
+// the internet: at the end it asks api.otari.ai whether our pages may talk to it. Without an answer no
+// website passes, and the check says why.
 // The check asks a real model only if you give it a key for that: see "Keys" in
 // vendor/conformance/README.md.
 

@@ -114,7 +114,7 @@ To check our work, once the data and the build are there:
 
 ```sh
 python3 tests/second-look/second_look.py  # opens the tables of two hospitals and counts again, with none of our code: seconds
-npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome
+npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome and the internet, 15 minutes
 npm ci                                    # one package, with which the tests open Chrome
 npm test                                  # everything: about 25 minutes with 4 processors
 ```
