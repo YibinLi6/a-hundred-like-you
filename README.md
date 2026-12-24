@@ -21,13 +21,15 @@ The page always says what became of the others. Of a hundred such women, 30 more
 
 ## Try it in three minutes
 
-No key needed. There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' websites can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
+No key needed.
 
 1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again". An agent finds the questions that people were really asked, and quotes the words it heard.
 2. Keep both goals and tap four answers. A hundred people show how it went. Switch to **Everyone**, or tap what is underlined and become somebody else.
 3. The guide has noticed *I live alone*, and wants to ask two other websites about it. Read the exact words, then press **Ask both**.
 4. Open **256 desks** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
 5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Then play the AI and try to make it lie.
+
+There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' websites can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
 
 Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the whole page follows. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. An AI made both translations. [Who has checked them](docs/LANGUAGES.md) is written down.
 
