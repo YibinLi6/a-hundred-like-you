@@ -183,7 +183,8 @@ test("our recovery desk asks one thing back, and when the visitor of another sit
     const [first, then] = Object.keys(requests), { next, ...answer } = await visit(first, { at, then, script: { theirs, ours: its } });
     assert.match(answer.text, /Do you have stairs at home\?$/);
     assert.match(next.text, /[^?]$/, "it asks only once");
-    assert.deepEqual([answer.links, next.links], [[`${recovery}/#H04`], [`${recovery}/#H08`]]);
+    assert.deepEqual([answer.links[0], next.links], [`${recovery}/#H04`, [`${recovery}/#H08`]]);
+    assert.ok(!answer.links.includes(next.links[0]), "the card on stairs is a new one");
     assert.deepEqual([...answer.cards, ...next.cards].map(({ request }) => request), Object.values(requests).map((words) => `“${words}”`), "their visitor reads both requests before they go out");
   } finally {
     await at.close();
