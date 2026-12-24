@@ -24,7 +24,8 @@ line. Whoever reads that language next looks for this mark.
   and below it the English words that would go out.
 - The sheet has two pages: one in their language, and the same in English for the surgeon.
 - Our websites about research and about the first weeks at home can be read in Spanish and Chinese, too. They offer
-  it in the same way, and the guide there answers in the words of these pages.
+  it in the same way, and the guide there answers in the words of these pages. A link from the main page leads to
+  them in the language that the main page is in at that moment, whatever the browser asks for.
 
 ## The languages
 
