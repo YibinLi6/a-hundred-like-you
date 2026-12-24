@@ -42,8 +42,8 @@ const AT_GOAL = { wash: "bath", transport: "ride", walk: "stroll", stand: "rise"
 const PAPERS = { "--type-a4": ["188mm", "274mm"], "--type-letter": ["193.9mm", "256.5mm"] };
 const LARGEST = 13, SMALLEST = 6, STEP = 0.1; // points
 
-/** How the lines come in, in milliseconds: so long the page waits for the others when the first one has answered, a name stands there alone, comes after line, and the last one settles. */
-const GATHER = 700, NAME = 350, LINE = 150, SETTLES = 600;
+/** How the lines come in, in milliseconds: so long the page waits for both of our desks at most, and then for the others, a name stands there alone, comes after line, and the last one settles. */
+const DESKS_COME = 4000, GATHER = 700, NAME = 350, LINE = 150, SETTLES = 600;
 const pause = (time) => new Promise((done) => { setTimeout(done, time); });
 
 const ASK = [null, t`Ask one website`, t`Ask two websites`, t`Ask three websites`];
@@ -78,6 +78,7 @@ export function fridgePage(page, { section, kitchen, words }) {
   let life = []; // what they told about their life
   let waiting = new Set(), open = new Set(); // who has been asked and has not answered, and whose lines are not on the paper yet
   let writing = null; // whose lines come in just now
+  let late = new Set(); // whose place is kept until they answer. It is not, when they are asked again: other lines have it by then
   const rows = new Map(), lines = new Map(); // what is on the paper, by what it is for
 
   // --- What there is to ask, and whom ------------------------------------------------------------------
@@ -150,24 +151,28 @@ export function fridgePage(page, { section, kitchen, words }) {
 
   /** The visitor has said yes. */
   async function ask(some) {
-    if (!isAsked()) page.keepFridge({ id: now.id, said: {} });
+    const isAgain = isAsked();
+    if (!isAgain) page.keepFridge({ id: now.id, said: {} });
     const { said: answers } = page.fridge, isStill = () => page.fridge.said === answers;
     [waiting, open, writing] = [new Set(some.map(({ who }) => who)), new Set(some.map(({ who }) => who)), null];
+    late = isAgain ? new Set() : waiting;
     draw();
     title.focus({ preventScroll: true }); // the button is gone
     if (NARROW.matches) door.scrollIntoView({ behavior: calm() ? "instant" : "smooth", block: "start" });
     let heard = () => {};
     const next = () => new Promise((done) => { heard = done; });
-    const all = Promise.all(some.map(async (one) => {
+    const answered = some.map(async (one) => {
       const answer = await one.ask(one).catch(() => null);
       if (!isStill()) return; // they want something else by now
       if (one !== HOSPITALS) page.keepFridge({ said: Object.assign(answers, { [one.who]: answer }) });
       waiting.delete(one.who);
       voice.asked.update();
       heard();
-    }));
-    await next();
-    if (!calm()) await Promise.race([all, pause(GATHER)]); // with all of them the page knows which lines it has room for
+    });
+    // With both desks the page knows which of their lines it has room for. For the others it keeps a place.
+    await Promise.race([Promise.all(answered.filter((_, i) => some[i].who in SOURCE)), pause(DESKS_COME)]);
+    if (waiting.size === some.length) await next();
+    if (!calm()) await Promise.race([Promise.all(answered), pause(GATHER)]);
     while (isStill() && open.size > 0) {
       const { who } = some.find((one) => open.has(one.who) && !waiting.has(one.who)) ?? {};
       if (who) {
@@ -226,7 +231,7 @@ export function fridgePage(page, { section, kitchen, words }) {
   /** The page as it is now: { title, about, rows, calls, from, small, desks }. A line of a website that has not had its turn is there, too. */
   function says() {
     const { joint } = visit, when = planned(), count = countLine();
-    const all = rowsOf({ month: when?.month ?? null, lines: ["recovery", "evidence"].flatMap(linesFrom), garden: gardenLine(when), count });
+    const all = rowsOf({ month: when?.month ?? null, lines: ["recovery", "evidence"].flatMap(linesFrom), garden: gardenLine(when), count, late });
     // When nobody has answered, the empty lines stay. They can be written on.
     const isFull = isAsked() && waiting.size === 0 && all.some((row) => row.lines.some((line) => line !== count));
     const isLate = when !== null && isForNow(when, new Date());
