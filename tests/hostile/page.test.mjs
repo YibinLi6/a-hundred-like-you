@@ -198,7 +198,8 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
       assert.deepEqual(found.early, [JSON.stringify({ protocol: "nsdeploy-actions-v1", type: "ready" })], site);
       assert.deepEqual(found.offered, shared[site].map((one) => `${one}: read`), site);
       assert.deepEqual(found.wrong, [], site);
-      assert.ok(found.good && /kneel|has nothing for/i.test(found.said), `${site} ${found.said.slice(0, 200)}`);
+      const usual = name === "plan_months" ? /Before the operation: |has nothing for the months/ : /kneel/i;
+      assert.ok(found.good && usual.test(found.said), `${site} ${found.said.slice(0, 200)}`);
     }
   });
 
