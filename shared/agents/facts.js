@@ -85,7 +85,7 @@ const DIFFICULTY = [
   ["3", /\b(?:hardly|barely|scarcely) any (?:difficulty|trouble|effort|problems?)\b/],
   ["1", /\b(?:nearly|almost|practically|virtually|next to) impossible\b|\b(?:great|extreme|severe|much|major|enormous|considerable) (?:difficulty|trouble|effort)\b|\b(?:a lot|lots) of (?:difficulty|trouble|effort)\b|\b(?:hardly|barely|scarcely)\b|\b(?:very|extremely) (?:hard|difficult)\b/],
   ["3", /\b(?:little|slight|minor|mild|minimal|a bit of|a touch of) (?:difficulty|trouble)\b|\ba (?:little|bit) (?:hard|difficult)\b|\bslightly (?:hard|difficult)\b/],
-  ["4", /\bno (?:difficulty|difficulties|trouble|problems?)\b|\bwithout (?:any )?(?:difficulty|trouble|problems?)\b|(?<!\b(?:more|less|as|so|how) )\beasily\b|\bwith ease\b/],
+  ["4", /\bno (?:difficulty|difficulties|trouble|problems?)\b|\bwithout (?:any )?(?:difficulty|trouble|problems?)\b|(?<!\b(?:more|less|as|so|how) )\beasily\b|\bwith ease\b|(?<!\b(?:more|less|as|so|how|too|that|quite|fairly|relatively|reasonably|pretty) )\beasy\b/],
   ["2", /\b(?:some|moderate) (?:difficulty|trouble)\b/],
   ["0", /\b(?:cant|cannot|can not|can no longer|unable|not (?:at all )?able|(?:hasnt|havent) been able|couldnt|could not|no longer|impossible|not at all|gave up|given up|had to stop)\b/],
   ["0", STOPS],
@@ -229,6 +229,10 @@ const OF_THOSE = [
   new RegExp(`(?<=\\b${PEOPLE}(?: like \\w+)? )with ${BADLY}${GOES_ON}|^(?:only |just )?with ${BADLY}(?= ${MODAL}\\b)`),
   // "How many go from severe pain to none?"
   new RegExp(`\\bfrom ${BADLY}(?: (?!to\\b)\\w+)*`),
+  // "How many men climbing the stairs with great difficulty can do it easily later?"
+  new RegExp(`(?<=\\b${PEOPLE} (?:(?:now|currently) )?)\\w{2,}ing\\b${GOES_ON}`),
+  // "... can do it easily, given that he has great difficulty?"
+  /\bgiven (?:that )?(?:they|he|she|i|we|you|people)\b.*$/,
 ];
 /** Unless it is all they ask for: "How many people with severe pain?" */
 const ASKS_FOR = /\b(?:how many|percentage|proportion|share|number|fraction|chances?)(?: (?:of|are|there|the|people|patients|women|men|others|those))* $/;
@@ -242,7 +246,7 @@ const OF_TODAY = [
 const HARDSHIP = /\b(?:only |just )?with (?:(?:only|very|quite|really) )*(?:(?:great|extreme|severe|much|major|enormous|considerable|some|moderate|a lot of|lots of|real) )?(?:difficulty|trouble|effort)\b|\bwith (?:very )?(?:severe|terrible|great|moderate|a lot of) pain\b/;
 /** unless it is about the time after the operation, or about how much trouble there may be at most. */
 const LATER = /\b(?:after\w*|following|later|again|still|then|once|eventually|finally|end up|in the end|(?:days?|weeks?|months?|years?) (?:on|in|from)|operation|op|surgery|replac\w*|new (?:knees?|hips?|joints?)|had (?:it|one))\b/;
-const AT_MOST = /\b(?:at (?:least|most)|even|albeit|no more than|less than|(?:no|little|without|easily) or|or (?:none|no|less|without|better|easily))\b/;
+const AT_MOST = /\b(?:at (?:least|most)|even|albeit|no more than|less than|(?:no|little|without|easily) or|or (?:none|no|not|never|less|worse|without|better|easily))\b/;
 
 /**
  * Where a part says something new, with a subject or a verb of its own: "she wants to kneel, but
@@ -324,6 +328,7 @@ export function saysAge(text) {
  */
 function itemsOf(text) {
   const whole = joinLittleOrNo(String(text), LITTLE_OR_NO)
+    .replace(/(^|[.;!?|\n]\s*)(?:before|start(?:ing (?:point|position))?|baseline)(?=:\s)/gi, /\bnow\b/i.test(text) ? "$&" : "$1Now")
     .replace(/\band\/or\b/gi, "or")
     .replace(/(?<=\p{L}{2})\s*\/\s*(?=\p{L}{2})/gu, " or ") // "can't kneel/climb stairs"
     .replace(AS_IF, "as if it might")

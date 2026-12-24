@@ -25,7 +25,7 @@ const JOINING = listOf(`
 /** Words that can be said of anything that is hard to do. */
 const PLAIN = listOf(`
   able unable manage manages managed managing cope copes coping find finds found finding get gets getting got become becomes became becoming
-  seem seems feel feels happen happens try tries tried trying struggle struggles struggled struggling need needs needed take takes doing done
+  seem seems feel feels happen happens experience experiences experienced experiencing suffer suffers suffering encounters try tries tried trying struggle struggles struggled struggling need needs needed take takes doing done
   stop stopped gave given requires relies says say said reports reported describes described rates rated calls called thinks states explains tells
   longer long hard harder hardly barely scarcely difficult difficulty difficulties trouble effort problem problems issue issues
   easy easily easier ease impossible possible tricky awkward tough
@@ -39,7 +39,7 @@ const PLAIN = listOf(`
   knee knees hip hips joint joints leg legs left new operation surgery replacement op fall accident injury
   disabled disability disabilities handicap handicapped registered old older elderly
   aged age year years month months week weeks ago last past half two three four five six seven eight nine ten fifteen twenty thirty forty
-  level status severity degree score current ability function situation baseline start question request note notes details context background profile answer
+  level status severity degree score current ability function situation baseline start starting point position question request note notes details context background profile answer
   thing things activity task twice once`);
 const DISABLED = /^(?:disab|handicap)/;
 export const isJoining = (word) => JOINING.has(word);

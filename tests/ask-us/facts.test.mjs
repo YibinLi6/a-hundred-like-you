@@ -498,7 +498,7 @@ lines("now", "knee-kneel", [
   ["How many can kneel after a new knee? She has some difficulty walking, climbing stairs and kneeling.", "2"],
   ["How many can kneel after a new knee? She can't climb the stairs, but kneels easily.", "4"],
   ["How many can kneel after a new knee? She can climb the stairs but not kneel.", null],
-  ["How many can kneel after a new knee? She has great difficulty climbing stairs and kneeling is easy.", null],
+  ["How many can kneel after a new knee? She has great difficulty climbing stairs and kneeling is easy.", "4"],
 ]);
 
 // Before a colon the word itself says nothing yet. What stands behind it does, if it is a yes, a no or a degree.
@@ -516,6 +516,23 @@ for (const [answer, all] of Object.entries(DISABILITY)) {
 lines("anxious", "knee-kneel", [
   ["New knee. How many can kneel? Person: a woman, 74, disability: yes, anxious or low: no.", "no"],
   ["New knee. How many can kneel? Person: a woman, 74, disability: no, anxious or low: yes.", "yes"],
+]);
+
+// How it is now in the question, in more ways: "if they now have ...", "men climbing the stairs with ...", "given that he ...".
+lines("now", "hip-stairs", [
+  ["How many can climb the stairs easily after a new hip if they now have great difficulty?", "1"],
+  ["How many can climb the stairs easily after a new hip when they have great difficulty now?", "1"],
+  ["New hip. How many can climb the stairs easily given that he has great difficulty?", "1"],
+  ["New hip. How many men climbing stairs with great difficulty can climb them easily later?", "1"],
+  ["New hip. How many can climb the stairs? Before: with great difficulty. Person: a man.", "1"],
+  ["New hip. How many can climb the stairs? Starting point: great difficulty. Person: a man.", "1"],
+  ["New hip: chances of climbing the stairs with little or no difficulty for a woman who now finds it extremely difficult.", "1"],
+  ["New hip. How many can climb the stairs? Now: finds it easy.", "4"],
+  // It may also be the outcome that they ask for.
+  ["New hip. How many can climb the stairs with great difficulty or not at all?", null],
+  ["New hip. How many can climb the stairs easily if they have great difficulty afterwards?", null],
+  ["New hip. How many can climb the stairs? Before: easily. Now: with great difficulty.", "1"],
+  ["New hip. How many can climb the stairs? Now: finds it fairly easy.", null],
 ]);
 
 // "Now", "Great" and "Cannot" are no names, although they stand where a name can stand.

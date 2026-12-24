@@ -64,7 +64,8 @@ const DO = /^ (?:(?:else|here|there|also|still|really|actually) )*(?:can|cant|ca
 const THE_PERSON = /^(?:(?:a|an|the|this) )?(?:\w+ ){0,2}(?:person|woman|man|lady|gentleman)$/;
 
 /** "How many can kneel, if they could hardly do it before?", or "if they can't do it now". But "What if I can't kneel afterwards?" is about later. */
-export const IF_TODAY = /\bif (?:they|he|she|i|we|you|people|it) (?:(?:could (?:only|hardly|barely|not)|couldnt|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|was)\b.*\bbefore\b|(?:cant|cannot|can (?:only|hardly|barely|not|no longer)|ha(?:ve|s) (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|is|are)\b.*\b(?:now|today|at the moment|currently|any more|anymore)\b)/;
+const HARD = "(?:cant|cannot|can (?:only|hardly|barely|not|no longer)|ha(?:ve|s) (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|finds?|is|are)";
+export const IF_TODAY = new RegExp(`\\b(?:if|when|given that) (?:they|he|she|i|we|you|people|it) (?:(?:could (?:only|hardly|barely|not)|couldnt|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|was)\\b.*\\bbefore\\b|${HARD}\\b.*\\b(?:now|today|at the moment|currently|any more|anymore)\\b|(?:now|currently|already) ${HARD}\\b)`);
 
 /** Everybody in a request, and which of them it asks about. */
 export class Cast {
