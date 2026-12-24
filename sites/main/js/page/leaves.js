@@ -3,8 +3,9 @@
 
 import { ASKED_WORDS } from "../../ui/asked.js";
 import { el, fill } from "../../ui/dom.js";
-import { capital, SPACE, t } from "../../ui/translate.js";
+import { beside, capital, SPACE, t } from "../../ui/translate.js";
 import { keepInMind, signs, source, triedOn } from "./cards.js";
+import { inTheirLanguage } from "./original.js";
 import { ownWords } from "./usual.js";
 import { fromMe } from "./wording.js";
 
@@ -13,25 +14,30 @@ import { fromMe } from "./wording.js";
  * `brief` the rest waits behind one tap, so that the paper of a second website is in sight as well. `nth` says
  * which of several it is.
  */
-export function leafOf(card, { whose = null, nth = null, brief = false, onUnfold = () => {} } = {}) {
-  if (card.when === "urgent") return el("article", { class: "leaf" }, signs(card, { large: true }));
-  const isStudy = card.desk === "evidence", limits = keepInMind(card);
-  const more = brief && el("button", { class: "words", type: "button", onClick: () => {
-    foot.classList.remove("brief");
-    more.remove();
-    limits.tabIndex = -1;
-    limits.focus({ preventScroll: true });
-    foot.scrollIntoView({ block: "nearest" });
-    onUnfold();
-  } }, t`Read more`, el("span", { class: "ears" }, ": ", t(card.title)));
-  const foot = el("div", { class: brief ? "leaf-foot brief" : "leaf-foot" },
-    el("p", {}, el("b", {}, isStudy ? [capital(t(card.strength)), "."] : t`Official advice.`), SPACE, isStudy ? triedOn(card) : source(card)), more,
-    el("div", {}, limits, isStudy && el("p", {}, source(card))));
-  return el("article", { class: "leaf" },
-    el("div", { class: "leaf-head" }, (card.when || nth) && el("p", {}, card.when && el("span", {}, capital(t(card.when))), nth && el("span", {}, nth)), el("h3", {}, t(card.title))),
-    el("p", {}, t(card.says)),
-    card.ask && el("p", { class: "leaf-ask" }, t`Ask: ${fromMe(t(card.ask), whose)}`),
-    foot);
+export function leafOf(card, { whose = null, nth = null, brief = false, onUnfold = () => {}, hasAi = false } = {}) {
+  if (card.when === "urgent") return inTheirLanguage(card, ({ say, first, last }) => el("article", { class: "leaf" }, first, signs(card, { large: true, say }), last), { hasAi });
+  const isStudy = card.desk === "evidence";
+  let isBrief = brief;
+  return inTheirLanguage(card, ({ say, first, last }) => {
+    const limits = keepInMind(card, say);
+    const more = isBrief && el("button", { class: "words", type: "button", onClick: () => {
+      isBrief = false;
+      foot.classList.remove("brief");
+      more.remove();
+      limits.tabIndex = -1;
+      limits.focus({ preventScroll: true });
+      foot.scrollIntoView({ block: "nearest" });
+      onUnfold();
+    } }, t`Read more`, el("span", { class: "ears" }, ": ", say(t(card.title))));
+    const foot = el("div", { class: isBrief ? "leaf-foot brief" : "leaf-foot" },
+      el("p", {}, el("b", {}, isStudy ? say(beside(capital(t(card.strength)), t`.`)) : say(t`Official advice.`)), say(SPACE), isStudy ? triedOn(card, say) : source(card)), more,
+      el("div", {}, limits, isStudy && el("p", {}, source(card))), last);
+    return el("article", { class: "leaf" }, first,
+      el("div", { class: "leaf-head" }, (card.when || nth) && el("p", {}, card.when && el("span", {}, capital(say(t(card.when)))), nth && el("span", {}, nth)), el("h3", {}, say(t(card.title)))),
+      el("p", {}, say(t(card.says))),
+      card.ask && el("p", { class: "leaf-ask" }, say(t`Ask: ${fromMe(t(card.ask), whose)}`)),
+      foot);
+  }, { hasAi });
 }
 
 /** The more they wrote, the smaller it is set, so that all of it is in sight. */

@@ -63,6 +63,23 @@ export class Partners {
     return this.#file("plans", desk);
   }
 
+  /**
+   * What the cards say in another language, for the desks that have sent some: { "the English text": "the other one" }. Each
+   * desk translates its own. One that hasn't, or that can't be reached, is left out, and its cards stay in English.
+   *
+   * A text has as many sentences in both languages. So each of them is there alone, too: the sheet has room for one, and
+   * the guide tells those that answer a question.
+   */
+  async translated(code) {
+    const { sentencesOf } = await import("../agents/caption.js");
+    const asked = Object.keys(DESKS).filter((desk) => this.#files[`cards ${desk}`] && this.#epoch[`cards.${code}`]?.[desk]);
+    const files = await Promise.all(asked.map((desk) => this.#file(`cards.${code}`, desk).catch(() => ({}))));
+    return Object.fromEntries(files.flatMap(Object.entries).flatMap(([english, other]) => {
+      const [ours, theirs] = [english, other].map(sentencesOf);
+      return [[english, other], ...(ours.length > 1 && ours.length === theirs.length ? ours.map((sentence, i) => [sentence, theirs[i]]) : [])];
+    }));
+  }
+
   #file(kind, desk) {
     const name = `${kind} ${desk}`;
     this.#files[name] ??= this.#load(kind, desk).catch((error) => {
@@ -79,8 +96,8 @@ export class Partners {
     // We may put new ones online while a page is open. Then epoch.json is another one, too.
     if (hash !== pinned().sha256) await this.#readEpoch({ cache: "reload" });
     if (hash !== pinned()?.sha256) throw new Error(`The ${kind} are not the ones the desk published.`);
-    const file = JSON.parse(new TextDecoder().decode(bytes));
-    return Array.isArray(file) ? file : file[kind === "plans" ? "lines" : "cards"];
+    const file = JSON.parse(new TextDecoder().decode(bytes)), within = { plans: "lines", cards: "cards" }[kind];
+    return within && !Array.isArray(file) ? file[within] : file;
   }
 
   async #readEpoch(options) {
@@ -161,11 +178,15 @@ export class Partners {
     return new URL("desk", url).href;
   }
 
-  /** The "evidence" or the "recovery" desk, as siteOf() tells it and with its host. Null while nobody knows where it is. */
+  /**
+   * The "evidence" or the "recovery" desk, as siteOf() tells it, with its host and with the `languages` in which all of
+   * its cards can be read. Null while nobody knows where it is.
+   */
   desk(kind) {
     const url = this.#epoch.cards?.[kind]?.url;
     const { name } = DESKS[kind];
-    return url ? { host: new URL(url).host, kind, name, short: name, url: new URL("./", url).href } : null;
+    const others = Object.entries(this.#epoch).flatMap(([file, pins]) => (pins?.[kind]?.whole ? /^cards\.(\w+)$/.exec(file)?.[1] ?? [] : []));
+    return url ? { host: new URL(url).host, kind, name, short: name, url: new URL("./", url).href, languages: ["en", ...others] } : null;
   }
 
   /**

@@ -2,17 +2,18 @@
 // first weeks. Nothing of it is here before the visitor has asked for it. In the place of the research a letter waits
 // until then, for one tap (letters.js). Only the signs that need a call are open to everybody, from a file of our own.
 //
-// The desks write in English. What stands in t() here is shown in the visitor's language if somebody has
-// translated the card, and otherwise as it is, marked as English. A line above the cards says so.
+// The desks write in English, and send what a card says in the visitor's language as well. Each card tells which of
+// both it is (original.js).
 
 import { callsForHelp } from "../../agents/help.js";
 import { el, fill } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
-import { canSay, capital, SPACE, spokenNow, t, together, whole } from "../../ui/translate.js";
+import { capital, SPACE, spokenNow, t, whole } from "../../ui/translate.js";
 import { clothes } from "./desk.js";
 import { letters } from "./letters.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
+import { asItIs, inTheirLanguage } from "./original.js";
 import { sowing } from "./sowing.js";
 import { DESKS, fromMe } from "./wording.js";
 
@@ -31,12 +32,6 @@ export function broughtBy(page, which) {
   return marks.length > 0 ? el("p", { class: "brought" }, marks) : null;
 }
 
-/** For somebody who may not read them: that these cards are in English, and who can help. Null when they aren't, or when all of the page is. */
-export function onlyInEnglish(page, cards) {
-  if (cards.every(({ title }) => canSay(title))) return null;
-  return el("p", { class: "t-label in-english" }, together(t`What follows is in English.`, page.voice.agents.mode !== "none" && t`Ask the guide, and it tells you what it says.`));
-}
-
 /**
  * The cards of a desk that belong to a goal: what it sent when it was asked about that, what it sent at another time
  * and is about it, too, and what is about none of the visitor's goals.
@@ -47,9 +42,9 @@ export function cardsFor({ visit, voice }, desk, { id, joint }) {
 }
 
 export const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, [name, year].filter(Boolean).join(", "));
-/** On whom it was tried. Official advice was tried on nobody. It is for somebody. */
-export const triedOn = ({ people, appliesTo }) => [people === null ? t`For:` : t`Tried on:`, SPACE, t(appliesTo)];
-export const keepInMind = ({ limits }) => el("p", {}, el("b", {}, t`Keep in mind:`, SPACE), t(limits));
+/** On whom it was tried. Official advice was tried on nobody. It is for somebody. `say` is as in original.js. */
+export const triedOn = ({ people, appliesTo }, say) => [say(people === null ? t`For:` : t`Tried on:`), say(SPACE), say(t(appliesTo))];
+export const keepInMind = ({ limits }, say) => el("p", {}, el("b", {}, say(t`Keep in mind:`), say(SPACE)), say(t(limits)));
 
 /**
  * The cards of a desk on the goal on stage, drawn again whenever there is something new about them. Returns
@@ -60,7 +55,7 @@ export const keepInMind = ({ limits }) => el("p", {}, el("b", {}, t`Keep in mind
 function shelf(page, desk, draw) {
   const { visit, voice: { agents } } = page;
   let goal = null; // the question on stage
-  let shownIn = null; // the language of the page by then. In every other one it says that the cards are in English
+  let shownIn = null; // the language of the page by then. In every other one it says who has translated the cards
   const open = new Map(); // which cards the visitor has unfolded or folded up again, by reference
 
   /** A card in a single column shows its head, and one tap unfolds the rest. */
@@ -85,42 +80,42 @@ function shelf(page, desk, draw) {
 }
 
 /** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
-export function evidenceCard(card, { fold = null, whose = null } = {}) {
-  const title = el("h3", { class: "t-head" }, t(card.title));
+export const evidenceCard = (card, { fold = null, whose = null, hasAi } = {}) => inTheirLanguage(card, ({ say, first, last }) => {
+  const title = el("h3", { class: "t-head" }, say(t(card.title)));
   const strong = capital(t(card.strength));
-  const strength = el("p", { class: "t-label" }, card.people ? whole(t`${strong}, ${card.people} people`) : strong);
-  const says = el("p", {}, t(card.says));
-  const ask = card.ask && el("p", { class: "t-label" }, t`Ask: ${fromMe(t(card.ask), whose)}`);
-  const [tried, ...whom] = triedOn(card), rest = [el("p", {}, el("b", {}, tried), whom), keepInMind(card), el("p", {}, source(card))];
-  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, title, strength, ask, fold(card, el("summary", { class: "words" }, t`Read more`, el("span", { class: "ears" }, ": ", t(card.title))), says, rest));
-  return el("article", { class: "card pair rule", id: `card-${card.ref}` }, el("div", {}, title, says, ask), el("div", {}, strength, rest));
-}
+  const strength = el("p", { class: "t-label" }, say(card.people ? whole(t`${strong}, ${card.people} people`) : strong));
+  const says = el("p", {}, say(t(card.says)));
+  const ask = card.ask && el("p", { class: "t-label" }, say(t`Ask: ${fromMe(t(card.ask), whose)}`));
+  const [tried, ...whom] = triedOn(card, say), rest = [el("p", {}, el("b", {}, tried), whom), keepInMind(card, say), el("p", {}, source(card)), last];
+  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, first, title, strength, ask, fold(card, el("summary", { class: "words" }, t`Read more`, el("span", { class: "ears" }, ": ", say(t(card.title)))), says, rest));
+  return el("article", { class: "card pair rule", id: `card-${card.ref}` }, el("div", {}, first, title, says, ask), el("div", {}, strength, rest));
+}, { hasAi });
 
 /** One piece of advice for the time around the operation. */
-export function recoveryCard(card, { fold = null } = {}) {
-  const when = el("p", { class: "when" }, capital(t(card.when)));
-  const title = el("h3", { class: "t-label" }, t(card.title));
-  const says = [el("p", {}, t(card.says)), keepInMind(card)];
-  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, when, fold(card, el("summary", {}, title), says, el("p", {}, source(card))));
-  return el("article", { class: "rule", id: `card-${card.ref}` }, when, title, says, el("p", {}, source(card)));
-}
+export const recoveryCard = (card, { fold = null, hasAi } = {}) => inTheirLanguage(card, ({ say, first, last }) => {
+  const when = el("p", { class: "when" }, capital(say(t(card.when))));
+  const title = el("h3", { class: "t-label" }, say(t(card.title)));
+  const rest = [el("p", {}, say(t(card.says))), keepInMind(card, say), el("p", {}, source(card)), last];
+  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, first, when, fold(card, el("summary", {}, title), rest));
+  return el("article", { class: "rule", id: `card-${card.ref}` }, first, when, title, rest);
+}, { hasAi });
 
 /**
  * The signs that can't wait. Somebody who is frightened finds the number first, then what it is for. On a phone
- * a tap on the number calls, because the button below the signs can be some screens away.
+ * a tap on the number calls, because the button below the signs can be some screens away. `say` is as in original.js.
  */
-export function signs(card, { large = false } = {}) {
+export function signs(card, { large = false, say = asItIs } = {}) {
   const row = (heading, ...content) => el("section", {}, el(large ? "h3" : "h4", {}, heading), el("div", {}, content));
   return el("article", { class: "signs", id: large ? null : `card-${card.ref}` },
-    el(large ? "h2" : "h3", { class: "t-head" }, t(card.title)),
+    el(large ? "h2" : "h3", { class: "t-head" }, say(t(card.title))),
     card.signs.map(({ call, if: those, why }) => {
       const [number] = /999|111/.exec(call);
       // The number has a line of its own, but a single word such as "if" stays beside it.
       const heading = t(`${call.replace(number, "{1}")} if`, { text: number }).with(({ text }) => el("b", {}, CAN_CALL.matches ? el("a", { href: `tel:${number}` }, text) : text))
         .changed((text, i) => (i > 0 && !/\S\s+\S/.test(text) ? text : el("span", {}, text)));
-      return row(heading, el("ul", {}, those.map((sign) => el("li", {}, t(sign)))), el("p", {}, t(why)), el("a", { class: "btn dial", href: `tel:${number}` }, t`Call ${number}`));
+      return row(say(heading), el("ul", {}, those.map((sign) => el("li", {}, say(t(sign))))), el("p", {}, say(t(why))), el("a", { class: "btn dial", href: `tel:${number}` }, t`Call ${number}`));
     }),
-    row(t`Not sure?`, el("p", {}, t(card.limits)), el("p", {}, source(card))));
+    row(say(t`Not sure?`), el("p", {}, say(t(card.limits))), el("p", {}, source(card))));
 }
 
 let loading = null;
@@ -153,7 +148,7 @@ export function help(page) {
       return say(question.kind === "worry" ? t`We have not looked for research on this. You can ask about it at your appointment.`
         : t`The evidence desk has found no good research on this yet. That is worth asking about too.`);
     }
-    fill(list, cards.length > 0 && [onlyInEnglish(page, cards), cards.map((card) => evidenceCard(card, { fold, whose: page.whose }))],
+    fill(list, cards.map((card) => evidenceCard(card, { fold, whose: page.whose, hasAi: agents.mode !== "none" })),
       words && letter.draw([words], clothes(question.scene)));
   }
   const { draw: drawCards, again } = shelf(page, "evidence", drawList);
@@ -206,7 +201,7 @@ export function weeks(page) {
     theirs.hidden = cards.length === 0;
     if (theirs.hidden) return;
     const steps = [...cards].sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
-    fill(list, onlyInEnglish(page, cards), el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold })), garden.beside(steps)));
+    fill(list, el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold, hasAi: agents.mode !== "none" })), garden.beside(steps)));
   });
   return {
     element,

@@ -557,7 +557,8 @@ export class Visit extends Emitter {
     if (this.#cards.get(ref)) return true;
     const wasHere = this.#cards.has(ref); // before a reload
     this.#cards.set(ref, null); // it has its place already, so it comes once, however many ask for it
-    const card = await this.partners?.card(ref).catch(() => undefined); // null when its desk has no such card
+    // null when its desk has no such card. It is in the visitor's language from its first moment on the page.
+    const [card] = await Promise.all([this.partners?.card(ref).catch(() => undefined), this.#translateCards()]);
     if (this.#cards.get(ref)) return true;
     if (card) {
       this.#cards.set(ref, { ...card, ref });
@@ -712,7 +713,14 @@ export class Visit extends Emitter {
     if (language) await learn(language.code);
     if (!this.words.length) this.finder.language = language?.code ?? null;
     this.#spoken = language;
+    await this.#translateCards();
     if (this.sheet) this.#layOut();
+  }
+
+  /** The page's language learns what the desks' cards say in it. Nobody is asked for that who has not sent a card. */
+  async #translateCards() {
+    const language = this.#spoken;
+    if (language) Object.assign(language.sentences, await this.partners?.translated(language.code).catch(() => null));
   }
 
   #layOut() {
