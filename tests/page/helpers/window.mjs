@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { tellLoops } from "../../loops.mjs";
 
 // With this Chrome tells a test what it tells a screen reader (helpers/ears.mjs).
 const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
@@ -27,7 +28,7 @@ export const browser = await chromium.launch({ channel: "chrome", args: [FOR_EAR
 export async function openPage(t, sites, {
   path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, ...options
 } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", ...options });
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", locale: "en-GB", ...options });
   const page = await context.newPage();
   const wrong = [], unknown = new Set();
   const { main, evidence, recovery, desks } = sites.origins;
@@ -49,6 +50,7 @@ export async function openPage(t, sites, {
       history.replaceState({ place }, "");
     }, [JSON.stringify(kept), place]);
   }
+  await tellLoops(page);
   await before(page);
   page.setDefaultTimeout(12_000);
   await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });

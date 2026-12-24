@@ -174,15 +174,6 @@ test("without one of its scripts nothing works, and every experiment says so", {
   assert.equal(await page.locator(".kept, .soon:enabled").count(), 0, "no button promises anything");
 });
 
-// openPage fails the test if the browser complains. Some do when an element grows while others hear of their size.
-test("a phone can be turned and a window pulled without a complaint in the console", { skip }, async (t) => {
-  const page = await open(t, { width: 390, height: 844 });
-  for (const [width, height] of [[844, 390], [390, 844], [1440, 900], [690, 900], [1100, 700]]) {
-    await page.setViewportSize({ width, height });
-    await page.waitForTimeout(250);
-  }
-});
-
 for (const [name, size] of [["a large screen", {}], ["a phone", PHONE]]) {
   test(`a link to one part leads there on ${name}, although the parts above it still grow`, { skip }, async (t) => {
     for (const id of ["blank", "change", "count", "lie", "tap", "read", "left-out"]) {
