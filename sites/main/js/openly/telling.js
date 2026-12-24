@@ -33,7 +33,7 @@ const PASSING = [
   /\b(?:i|he|she|we|they|who|mum|mom|dad|husband|wife|brother|sister|friend|neighbour|neighbor|uncle|aunt\w*) (?:can |could |does |do )?still (?:can |could )?(?:(?:go|goes|do|does|play|plays|walk|walks|drive|drives|swim|swims|work|works|run|runs|cycle|cycles|dance|dances|ride|rides|cook|cooks|manage|manages|garden|gardens|get|gets)\b)(?! (?:pain|stiff|sore|stuck|cramp\w*|a lot)\b).*$/g,
   /\b(?:sleeps|sleeping|slept|i sleep|walks|walking|eats|works?|working) (?:fine|well|ok|okay|alright|all right|like a)\b/g,
   /^(?:i|he|she|we) (?:still )?(?:do|does) (?:all |most of )?(?:the|my own|my|his own|her own) (?:own )?(?:cooking|cleaning|housework|shopping|washing|ironing|driving)$/g,
-  /\b(?:he|she|they|who|mum|mom|dad|husband|wife|daughter|son) (?:does|do|did|doing|is doing) (?:all |most )?(?:of )?(?:the|my|his|her|our) (?:\w+ )?(?:cooking|cleaning|housework|shopping|washing up|washing|ironing|driving|garden|commode)\b/g,
+  /\b(?:he|she|they|who|mum|mom|mam|dad|husband|wife|partner|daughter|son|sister|brother|friend|neighbou?r|carer|cleaner|in law) (?:does|do|did|doing|is doing) (?:all |most )?(?:of )?(?:the|my|his|her|our) (?:\w+ )?(?:cooking|cleaning|housework|shopping|washing up|washing|ironing|driving|garden|commode)\b/g,
   // What somebody bought or sold, a cruise that somebody else was on, and somebody else at the wheel.
   /\b(?:bought|sold)\b.*$/g,
   /\b(?:she|he|they|she s|he s|shes|hes|theyve) (?:has |have )?(?:been|went|gone) on (?:a|an|her|his|their)\b.*$/g,
@@ -49,6 +49,14 @@ const PASSING = [
   /^.*\b(?:died|passed away|passed on|has died|have died)\b(?! (?:of|from|during|on|under|after|in) (?:\w+ )?(?:operation|op|surgery|anaesthetic|anesthetic|table|theatre|hospital)\b).*$/g,
   /\bhad an? (?:\w+ )?(?:cousin|friend|uncle|aunt|auntie|brother|sister|mate|neighbou?r|colleague) (?:who )?(?:die|died|dies)\b.*$/g,
   /\bmy late (?:husband|wife|mother|father|mum|mom|dad|brother|sister)\b/g,
+  // What somebody never was, or doesn't care for: "I'm no swimmer", "not golf", "not fussed about the gym".
+  /\b(?:no|not (?:a|an|much of a)|never (?:a|an|much of a)) (?:\w+ )?(?:swimmer|dancer|golfer|gardener|runner|walker|climber|cyclist|skier|footballer|cook|driver|traveller|athlete)\b.*$/g,
+  /^not (?:the |for |about )?(?:golf|dancing|running|skiing|jogging|swimming|football|tennis|cycling|marathons?|sports?|the gym)\b.*$/g,
+  /\bnot (?:that |very |really |much |overly )?(?:fussed|interested|keen|fond)\b.*$/g,
+  /^(?:(?:and|but) )?(?:i|he|she|we) (?:dont|doesnt|never) (?:garden|cook|drive|swim|dance|run|cycle|ski|golf|shop|jog|hike)$/g,
+  // Autumn, a way by car, and a nose.
+  /\bfalls? ago\b|\b(?:\w+ ){0,2}(?:hours?|minutes?|mins?|miles?|long|short) drive\b|\b(?:its|nose|stomach|tummy|eyes?|engine|tap|water|clock|time) (?:is |was |keeps )?running\b|\bnot when .*$/g,
+  /\bstill in (?:the|a) (?!(?:bed|hospital|wheelchair|chair)\b)\w+/g,
 ];
 // "I can't sit in the car" is a trouble, and "I want to sleep in a bed" a wish.
 const MATTERS = /\b(?:cant|cannot|can not|couldnt|unable|want|wants|wish|hope|love to|like to|again|without|struggl\w*|hard|difficult|hurts?|pain\w*|get|gets|getting)\b/;
@@ -70,6 +78,9 @@ const SIGN = new RegExp(`\\b(?:${[
   "\\d+ (?:steps|stairs|flights|floors)|(?:walk|swim|danc|cycl|play|work|jump|climb|hik|us|do|march|visit|garden)\\w*ed (?:\\w+ ){0,8}?every|(?:went|swam|ran|rode|did|sang|bowled) (?:\\w+ ){0,8}?every|its (?:just |only )?(?:the|\\w+ing)|(?:thing|trouble|problem|bit) is|thats the (?:thing|trouble|problem|bit|one)", // "it's getting up them steps"
 ].join("|")})\\b`);
 
+// What the person whom they ask for does every week matters to them: "he prays five times a day".
+const REGULARLY = /\b(?:a lot|every|each|once a|twice a|times a|(?:mon|tues|wednes|thurs|fri|satur|sun)days)\b/;
+
 const FEW = 5; // words. So short a message is an answer: "stairs beat me", "I love my garden"
 
 /** Reads the same long text only once in a row: the clauses of a sentence all ask for the same sentence. */
@@ -80,7 +91,9 @@ export function once(read) {
     return found;
   };
 }
-const hasSign = once((sentence) => SIGN.test(sentence)), isShort = once((all) => all.split(" ").length <= FEW);
+// "I can wash and dress" says what still works. "So I can wash", "if I can" and "can I" don't.
+const STILL_WORKS = /(?<!\b(?:so|that|if|when|until|till|what|where|how|whether|before|hope|wish|think|only) )\b(?:i|he|she|we) can (?=[a-z]+)/g;
+const hasSign = once((sentence) => SIGN.test(sentence.replace(STILL_WORKS, "i "))), isShort = once((all) => all.split(" ").length <= FEW);
 
 /**
  * Whether a folded clause only tells what is or was, in a sentence without a wish or a trouble: "I take the minibus to
@@ -88,8 +101,9 @@ const hasSign = once((sentence) => SIGN.test(sentence)), isShort = once((all) =>
  *
  * :param sentence: the sentence it stands in, folded
  * :param all: the whole message, folded
+ * :param isForThem: whether the message is about somebody else, so that "he" is whoever has the bad knee
  */
-export const isOnlyTold = (clause, sentence, all = sentence) => TELLS.test(clause) && !hasSign(sentence) && !isShort(all);
+export const isOnlyTold = (clause, sentence, all = sentence, isForThem = false) => TELLS.test(clause) && !hasSign(sentence) && !(isForThem && REGULARLY.test(sentence)) && !isShort(all);
 
 /** A folded clause without what it tells in passing. */
 export function withoutPassing(clause) {

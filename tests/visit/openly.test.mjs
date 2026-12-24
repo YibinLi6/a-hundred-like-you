@@ -44,6 +44,72 @@ test("the same words are a goal when somebody cannot do it, finds it hard, or lo
   ["We travel a lot, mostly to see our son in Canada.", ["transport"]],
 ]));
 
+test("what still works, what somebody never was and what the operation might do to them are no goals", () => {
+  for (const text of [
+    "I can wash and dress and I see to my own meals.", "I can drive because it's an automatic.", "I'm no swimmer.", "I'm not much of a gardener.", "not golf", "I'm not fussed about the gym.",
+    "My sister does the shopping.", "I'm scared the anaesthetic will muddle her.", "I had a bad time with the anaesthetic once.", "What she wants to do again I will ask her.", "I keep going over it at night.", "I hated the dancing.",
+  ]) assert.deepEqual(heard(text), [], text);
+  holds([
+    ["I can wash but I can't dress myself.", ["wash", "(I can't dress myself)"]],
+    ["I can walk but not far.", ["walk"]],
+    ["Then I can wash and dress myself again. That's what I want.", ["wash", "(dress myself again)"]],
+    ["No golf since March.", ["walk"]],
+    ["I'm scared it will stop me dancing.", ["(I'm scared it will stop me dancing)"]],
+    ["Will the anaesthetic kill me?", ["(Will the anaesthetic kill me)"]],
+  ]);
+});
+
+test("a word that means something else beside others is no goal", () => {
+  for (const text of [
+    "Page 4 has stick people on it.", "It was only my gall bladder.", "I have sleep apnoea.", "The doctor sent me two falls ago.", "It's a two hour drive.", "My stomach keeps running.",
+    "They do it with a needle and you stay awake.", "How long will I be on crutches?", "Is it better to wait?", "How long is she kept in, more than one night?", "I do nights at the bakery.", "He sleeps in his boots.",
+    "I don't sleep for worrying about it.", "The taxi can't get in that far.", "There's a man near the market who gives injections.", "Our grandchildren in Ohio.", "I fell out with the surgeon.",
+  ]) assert.deepEqual(heard(text), [], text);
+  holds([
+    ["walk without a stick", ["walk", "limp"]],
+    ["I have had two falls.", ["giveway"]],
+    ["walk to the market", ["walk", "shop"]],
+    ["walk home from the metro", ["walk"]],
+    ["take the metro again", ["transport"]],
+    ["I'm on crutches.", ["limp"]],
+    ["I can't go down to the basement.", ["stairs"]],
+  ]);
+});
+
+test("a number from somewhere else is what they come with only where they say nothing of their own", () => holds([
+  ["I read that 1 in 5 regret it. I want to sleep through the night again.", ["night"]],
+  ["The leaflet says 1 in 10 still have pain. I'd like to walk the dog.", ["walk"]],
+  ["My neighbour says most people can't dance afterwards, and I miss my garden.", ["kneel"]],
+  ["They say half of them can kneel. I want to kneel in church.", ["kneel"]],
+  ["I heard that 1 in 5 regret it.", ["result"]],
+  ["My sister regrets hers.", ["result"]],
+]));
+
+test("whoever compares, waits or loses weight has not said that they want to feel better", () => {
+  for (const text of [
+    "Would it be better if I lost weight?", "Would it be better for me to wait?", "Is it better to have both done?", "Is a private hospital better?", "Is it worth waiting?", "Does losing weight improve the result?",
+  ]) assert.deepEqual(heard(text), [], text);
+  holds([["I just want to feel better.", ["better"]], ["Will I feel better afterwards?", ["better"]], ["Will it get better?", ["better"]]]);
+});
+
+test("what somebody does every week matters to them, when the message is about them", () => {
+  holds([
+    ["I'm asking for our neighbour, Mr Aziz. He prays five times a day and his knee is bone on bone.", ["kneel"]],
+    ["It's for my mum. She gardens every weekend.", ["kneel"]],
+    ["It's for my dad, his hip. He walks the dog every morning.", ["walk"]],
+    ["I'm a nurse and my patient asks if she can garden again after a TKR.", ["kneel"]],
+    ["My patient wants to know whether he can climb stairs after his THR.", ["stairs"]],
+  ]);
+  for (const text of ["He goes to the hospital every week. It's my knee.", "The vicar prays for me every Sunday."]) assert.deepEqual(heard(text), [], text);
+});
+
+test("to get up again after kneeling is one wish", () => holds([
+  ["Kneel on the carpet with the baby and get up again.", ["kneel"]],
+  ["get up off the floor", ["kneel"]],
+  ["getting up on my own again", ["stand"]],
+  ["Kneel in church, and get up from my chair.", ["kneel", "stand"]],
+]));
+
 test("a wish is heard by how it is said, also when no list has a word for it", () => {
   holds([
     ["I'd love to sing in the choir again.", ["(sing in the choir again)"]],
@@ -123,6 +189,7 @@ test("however strange a message is, the page doesn't stand still", () => {
   for (const word of ["because", "and", "knee", "granddaughter", "her", "again", "it.", "teacher and", "my mum's", "to my uncle and he"]) strange.push(`${word} `.repeat(1000));
   for (const text of strange) for (const does of ["match", "jointIn", "tellsAGoal", "tellsOfAJob", "askedFor", "mayAskFor"]) {
     const took = [1, 2, 3].map(() => {
+      finder.openly.askedFor("knee"); // it remembers the last text
       const from = performance.now();
       finder.openly[does](text, does === "tellsOfAJob" ? text : "knee");
       return performance.now() - from;

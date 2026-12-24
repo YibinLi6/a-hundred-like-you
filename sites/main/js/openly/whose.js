@@ -301,7 +301,7 @@ function worthOf(plain, standsFor) {
 }
 
 /** Whom a text asks for, and whether that is certain: { person: "mum", isSure }. Without a person it is about whoever wrote it. */
-function read(text) {
+const read = once((text) => {
   if (!isInEnglish(text)) return { person: null, isSure: true }; // "mam 68 lat"
   const plain = inPlain(text), standsFor = pronounsIn(plain);
   /** Whether the place speaks of the dog, of a child or of whoever treats them. */
@@ -330,7 +330,7 @@ function read(text) {
   if (I_WANT.test(withoutNeutral(plain))) return { person, isSure: false };
   const ages = told[3].filter(([, is]) => is === "open").length;
   return { person, isSure: asksFor ? mine < 2 : mine === 0 || (mine === 1 && (joint > 0 || (needs > 0 && clear + ages > 1))) };
-}
+});
 
 /**
  * Whom a text asks for.
