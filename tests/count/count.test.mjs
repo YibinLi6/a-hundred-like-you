@@ -295,6 +295,25 @@ test("a list of hospitals that was changed is refused, and a later call tries ag
   assert.equal((await count.desks()).length, DESKS);
 });
 
+test("what it was at each age, for the people of one step", { skip }, async () => {
+  const count = await open();
+  const { ages, unknown } = await count.ages(KNEEL, ALL);
+  assert.deepEqual(ages.map(({ id, people, can }) => [id, people, can]), [["under 60", 1000, 96], ["60 to 69", 3014, 296], ["70 to 79", 4553, 636], ["80 or over", 1501, 230]]);
+  assert.equal(ages.reduce((sum, { people }) => sum + people, 0), 10068, "whose sex the files tell, they tell the age of");
+  assert.deepEqual([ages[0].share, unknown], [0.096, 12]);
+  assert.deepEqual((await count.ages(KNEEL, { sex: "woman" })).ages[0], { id: "under 60", people: 3455, can: 704, share: 704 / 3455 }); // two questions skipped
+  assert.deepEqual((await count.ages(KNEEL, { now: "3", disability: "no", sex: "woman" })).ages.map(({ people }) => people), [undefined, 167, 217, undefined]);
+  assert.equal(world.asked.filter((address) => address === "http://main.test/ages.json").length, 1, "one file for all of it");
+});
+
+test("figures by age that somebody changed are refused, and a later call tries again", { skip }, async () => {
+  const count = await open();
+  world.break("http://main.test/ages.json", replacing("[1000,96]", "[1000,960]"));
+  await assert.rejects(count.ages(KNEEL, ALL), /The figures for each age can't be loaded/);
+  world.repair();
+  assert.equal((await count.ages(KNEEL, ALL)).ages[0].can, 96);
+});
+
 test("one hospital's own figure, checked down to its signature", { skip }, async () => {
   const count = await open({ patience: SHORT });
   const own = await count.own("RRJ", KNEEL);
