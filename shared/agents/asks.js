@@ -68,20 +68,58 @@ export const isJust = (line, question, codes) => here(codes).some((code) => read
 /** Whether a question has a phrase of a line in it, in one of these languages. */
 export const isAsked = (line, question, codes) => here(codes).some((code) => reading(question, code).mentions(line)) || isJust(line, question, codes);
 
-const bare = new Map(); // language > its words that say nothing about a subject
-function withoutBare(text, code) {
-  if (!bare.has(code)) {
-    const words = patternOf(PHRASES.get(code).bare);
-    bare.set(code, new RegExp(HAN.test(words) ? words : `(?<= |^)(?:${words})(?= |$)`, "gu"));
+const patterns = new Map(); // "en bare" > what finds the phrases of this line
+function patternFor(line, code) {
+  const key = `${code} ${line}`, words = PHRASES.get(code);
+  if (words[line] && !patterns.has(key)) {
+    const phrases = patternOf(words[line], words);
+    patterns.set(key, new RegExp(HAN.test(phrases) ? phrases : `(?<= |^)(?:${phrases})(?= |$)`, "gu"));
   }
-  return plain(text).replace(bare.get(code), " ");
+  return patterns.get(key);
+}
+/** A text without the phrases of a line, the way phrases are compared. */
+const without = (line, text, code) => (patternFor(line, code) ? plain(text).replace(patternFor(line, code), " ") : text);
+/** The first phrase of a line in a text, as it stands there, or "". */
+export function firstOf(line, text, codes) {
+  const { text: folded, at } = readAs(text);
+  const [found] = here(codes).flatMap((code) => (patternFor(line, code) ? [...folded.matchAll(patternFor(line, code))] : []));
+  return found ? text.slice(at[found.index], at[found.index + found[0].length - 1] + 1) : "";
 }
 
 /** Whether a text only asks, without a word on what it is about: "What helps most after the operation?" */
 export const onlyAsks = (text, codes) => here(codes).some((code) => {
-  const rest = withoutBare(text, code);
+  const rest = without("bare", text, code);
   return (!contentWords(rest).length || (isBackground(rest) && !namesSomebody(rest))) && !reading(text, code).mentions("without");
 });
+
+const FIGURES = ["willI", "howMany", "doThey", "likeMe", "andX"], ANYWHERE = 3; // of them. The others only ask in a question
+// What they can name, as in the ids of the catalogue. Said of a wish, some of these words would mean too much.
+const THINGS = ["kneel", "pain", "sudden", "night", "wash", "transport", "walk", "stand", "limp", "work", "giveway", "socks", "shop", "stairs", "better", "result", "wound", "again", "readmitted", "urine", "bleeding", "allergy"];
+/**
+ * How a question asks for a figure: "howMany", "willI" for somebody's own chances, "doThey", "likeMe" when only the
+ * words for the people tell ("Kneeling, for somebody like me?"), or "andX" ("What about stairs?"). Null when it asks for
+ * something else, such as what helps.
+ *
+ * :param isQuestion: false for a remark, in which nobody asks with words such as "like me"
+ * :return: { how, about, things, uncounted, isBare }. about is the question without the words that only say whose figure it
+ *   is, and things holds which of THINGS it names. uncounted is what it names that nobody was asked about, in its own
+ *   words ("golf"), or "". isBare tells that it names nothing at all: "How many of them could?"
+ */
+export function figureIn(question, codes, isQuestion) {
+  for (const code of here(codes)) {
+    const read = reading(question, code), about = without("likeMe", question, code), named = reading(about, code);
+    const isThere = (line) => (line === "andX" ? isShortFor(read, question) : read.mentions(line) || named.mentions(line)); // "Did any like me kneel?"
+    const how = FIGURES.find((line, i) => (i < ANYWHERE || isQuestion) && isThere(line));
+    if (!how || read.mentions("notAFigure") || read.mentions("alike")) continue;
+    const things = THINGS.filter((line) => named.mentions(line)), uncounted = firstOf("uncounted", question, [code]) || (things.length ? "" : firstOf("theirs", question, [code]));
+    const isBare = !uncounted && onlyAsks(["howMany", "willI", "doThey"].reduce((text, line) => without(line, text, code), about), [code]);
+    return { how, about, things, uncounted, isBare, isOfAll: read.mentions("everybody") };
+  }
+  return null;
+}
+
+// "And stairs?" "Stairs?"
+const isShortFor = (read, question) => read.places("andX").some(({ from }) => from === 0) || (/[?？]\s*$/.test(question) && (HAN.test(question) ? question.length <= 5 : plain(question).split(" ").length <= 2));
 
 // "What helps, and when may I start?" is two questions. Where the parts of one stand: [{ from, to, text }].
 function partsOf(question, code) {

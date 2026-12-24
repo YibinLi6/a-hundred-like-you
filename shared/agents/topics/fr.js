@@ -22,7 +22,7 @@ export default {
   precautions: "plier/pencher/baisser/fléchir | croiser … jambes | chaise/chaises/siège basse/basses/bas | luxation/luxer/précautions/interdit/interdits/éviter | asseoir … toilettes/wc/toilette | ramasser/ramasse/attraper … sol/terre/chose/tombé",
   stick: "canne/cannes/béquille/béquilles/déambulateur",
   housework: "ménage/aspirateur/repassage/repasser/cuisiner/nettoyer/soulever/tâches | porter … lourd/lourdes/charges",
-  driving: "reprendre la voiture | conduire/conduis/volant/embrayage/frein/freiner | assurance … conduire/voiture/auto | conduire/voiture/auto … assurance",
+  driving: "reprendre la voiture | reconduire/conduire/conduis/volant/embrayage/frein/freiner | assurance … conduire/voiture/auto | conduire/voiture/auto … assurance",
   "back to work": "travail/travailler/emploi/patron/patronne/bureau/employeur | arrêt maladie | arrêt de travail | reprendre le boulot | indemnités/indemnité | payé/payée/salaire … arrêt/absence/congé | semaines/jours/mois d arrêt | salaire/revenus/revenu | me/m paie/paye/payé/verse",
   kneeling: "agenouiller/agenouille/genoux … terre/sol | à genoux | prier/prière/jardin/jardiner/jardinage/potager | désherber/désherbage/bêcher/plates/potager/planter/frotter | mauvaises herbes",
   recovery: "combien de temps … remettre/récupérer/rétablir/guérir/guérison/dure/faut | récupération/convalescence/contrôle | comme avant",

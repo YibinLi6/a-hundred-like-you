@@ -3,7 +3,7 @@
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
 
-import { desksFor, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor } from "./asks.js";
+import { desksFor, figureIn, firstOf, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
@@ -23,18 +23,19 @@ const MORE = {
   pain: ["painkiller", "painkillers", "throbbing", "pain free"],
   night: ["sleepless", "good night s rest"],
   wash: ["wash myself", "clean myself"],
-  stand: ["armchair", "settee", "out of a chair", "out of my chair", "rise from"],
+  stand: ["armchair", "settee", "out of a chair", "out of my chair", "rise from", "rising from", "from a seat", "out of a seat"],
   walk: ["wander", "on my feet", "walk far", "go far", "get far", "walker", "footpath", "postbox", "post box", "get about", "getting about", "out and about", "round the block", "a mile", "miles"],
-  limp: ["limps", "waddle"],
+  limp: ["limps", "waddle", "hobble", "hobbles", "hobbling"],
   work: ["chores", "vacuum", "ironing", "decorating", "back to work", "my work"],
   giveway: ["gave way", "lets me down", "let me down", "collapse", "falls"],
   shop: ["grocery", "food shopping"],
+  transport: ["cars", "buses", "trains", "taxi", "taxis"],
   stairs: ["staircase", "stairwell"],
   socks: ["put my shoes on", "toenail", "boots"],
   sudden: ["stabs", "stab", "jolt", "jolts", "sudden pain", "sudden pains", "sharp pain", "sharp pains"],
   urine: ["pass water", "passing water", "urinate", "urinating", "urination"],
   readmitted: ["back into hospital"],
-  again: ["another replacement", "operated on again", "operation again"],
+  again: ["another replacement", "operated on again", "operation again", "re operated", "reoperated", "re operation", "redo", "redoing", "redone"],
 };
 
 // Words that count only in some company (only), or not in some (not). A weak word gives way
@@ -50,7 +51,7 @@ const COMPANY = {
   improvement: { weak: true },
   happy: { weak: true, only: /happy with|happy about|be happy/ },
   success: { weak: true },
-  knees: { only: /(?:on|onto|off|down on) (?:my |his |her |their |your |both |the )?knees/ },
+  knees: { only: /(?:on|onto|off|down on) (?:my |his |her |their |there |your |both |the )?knees/ },
   floor: { only: /(?:on|off|onto|to|from) the floor/ },
   garden: { weak: true },
   grandchildren: { weak: true },
@@ -73,7 +74,7 @@ const COMPANY = {
   bed: { weak: true, not: /(?:in|into|out of) (?:\w+ )?bed/ },
   night: { not: /hospital|\bwards?\b/ }, // and not "afterwards"
   nights: { not: /hospital|\bwards?\b|some nights/ },
-  "get up": { not: /get up (?:(?:and|or) down )?(?:(?:the|those|these|my|a) )?(?:stairs|steps|hill)|get up (?:in|at|during)/ },
+  "get up": { not: /get up (?:(?:and|or) down )?(?:(?:the|those|these|my|a) )?(?:stairs|steps|hill)|get up (?:in|at|during)|get up (?:a |the )?ladder/ },
   toilet: { weak: true },
   pain: { weak: true }, painful: { weak: true }, hurt: { weak: true }, hurts: { weak: true }, hurting: { weak: true },
   ache: { weak: true }, aching: { weak: true }, sore: { weak: true }, painkillers: { weak: true }, "pain free": { weak: true },
@@ -101,8 +102,8 @@ const NEVER_ASKED = [
   { find: /\bladders?\b|climb(?:ing)? (?:a |the |up )?(?:mountain|hill|tree)|爬山|登山|爬梯子/, closest: ["stairs", "walk"] },
   { find: /\b(?:yoga|pilates|gym|squat|squatting|crouch|crouching|cuclillas|sentadillas|agachar(?:me|se))\b|蹲|瑜[伽珈]/, closest: { knee: ["kneel"], hip: ["socks"] } },
   { find: /\b(?:drive|driving|conducir|manejar|conduire|autofahren|auto fahren|guidare|conduzir|dirigir|prowadzic|conduc)\b|araba kullan|[开開][车車]/, closest: ["transport"] },
-  { find: /\b(?:fly|flying|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday|avion|volar|viaj(?:ar|e|es|o)|vacaciones)\b|[飞飛][机機]|旅[游遊行]|度假|出[国國]/, closest: ["transport", "walk"] },
-  { find: /\b(?:sex|make love|intimate|intimacy|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
+  { find: /\b(?:fly|flying|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday|cruise|avion|volar|viaj(?:ar|e|es|o)|vacaciones)\b|[飞飛][机機]|旅[游遊行]|度假|出[国國]/, closest: ["transport", "walk"] },
+  { find: /\b(?:sex|love life|make love|intimate|intimacy|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
   { find: /cross my legs|sit cross|cruzar las piernas|[盘盤]腿|二郎腿/, closest: ["pain", "stand"] },
   { find: /\b(?:carry|carrying|lifting|lift(?= (?:my|her|his|our|their|the|a|an|up|him|them|it|heavy|things|weights|boxes|shopping|bags|anything|something|some|grand\w*|children|kids|babies)\b)|(?<=\b(?:to|can|cant|cannot|couldnt|could|i|and|or|still|again|ever) )lift|en brazos|levantar (?:peso|cosas)|cargar)\b|抱(?:着|著|起|得?[动動])?(?:小|外)?[孙孫孩娃]|[提搬](?:重|[东東]西)/, closest: ["shop", "work"] },
   { find: /\b(?:clots?|dvt|thrombosis)\b/, closest: ["readmitted"] },
@@ -138,6 +139,7 @@ const EATING_AND = new Set(["painkillers", "clots", "stitches", "swelling", "sle
 const BEFORE_IT = /\b(?:before|until|(?:day|morning) of)\b.{0,20}\b(?:op|operation|operated on|surgery|ana?esthetic|replacement)\b/;
 const ONLY_A_DOCTOR = /\b(?:alcohol\w*|wine|beers?|cider|whiske?y|gin|vodka|spirits|pint|insulin|metformin|warfarin|tablets?|pills?|medicines?|medication|thinners?)\b/;
 const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when|why|can|could|may|must|is|are|was|were|am|does|do|did|has|have|will|would|should|tell|show|find|explain)\b/i;
+const MARKED = /[?？؟]\s*$/;
 // "Still struggling, can I get more physio?"
 const ASKS_INSIDE = /\b(?:can|could|should|do|does|will|would|is|are|what|when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\b/;
 // "I'd like to know when I may drive", in the other languages. Whoever writes that needs no question mark.
@@ -244,6 +246,28 @@ export class Words {
   /** Whether a text asks anything at all: "What does replacement mean here?" */
   asksSomething(text) {
     return sentencesIn(text).some(isQuestion);
+  }
+
+  /**
+   * How a text asks for a figure, as figureIn() in asks.js tells it, or null. "How many people like me can kneel?" does,
+   * and "When can people like me kneel?" doesn't.
+   */
+  asksForAFigure(text) {
+    const isShort = text.trim().length <= SHORT && !this.asks("wish", text);
+    const all = sentencesIn(text).map((one) => [one, figureIn(one, this.#codes, isShort || isQuestion(one))]), found = all.flatMap(([, asked]) => asked ?? []);
+    const isBare = all.every(([one, asked]) => asked?.isBare || (!asked && this.onlyAsks(one)));
+    const [first] = found.filter(({ how }) => how !== "andX").concat(found);
+    return first ? { ...first, isBare } : null;
+  }
+
+  /** Their own words for something in shared/agents/asks, or "": "regrets" for the line regret. */
+  wordsFor(line, text) {
+    return firstOf(line, text, this.#codes);
+  }
+
+  /** Whether a text is put as a question, by its mark or by how it begins: "When can I drive". */
+  isPutAsAQuestion(text) {
+    return sentencesIn(text).some((sentence) => (this.english ? asksOpenly(sentence) : MARKED.test(sentence) || WONDERS.test(fold(sentence).text)));
   }
 
   /** Whether there is no more than one question in a text. */
