@@ -235,6 +235,11 @@ export class Words {
     return sentences.length > 0 && sentences.every((sentence) => isAsked(kind, sentence, this.#codes));
   }
 
+  /** Whether a text asks anything at all: "What does replacement mean here?" */
+  asksSomething(text) {
+    return sentencesIn(text).some(isQuestion);
+  }
+
   /**
    * What a text asks for, first things first: "sheet", "hospital", "recovery" and "evidence" for
    * who can answer it, "compare" and "meaning" when it asks whether what the page shows is much,
