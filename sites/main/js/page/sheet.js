@@ -258,6 +258,7 @@ export function sheet(page) {
       stage.arrive();
       stage.stand(stand);
       calm();
+      studies.giveBack();
       fill(taken);
       const { card } = voice.agents.askedBack.entry?.asks ?? {};
       if (card) visit.bringToSheet(card);
