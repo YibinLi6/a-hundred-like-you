@@ -122,6 +122,9 @@ function placesOfNames(text, names) {
   });
 }
 
+// A card's reference stands before the full stop of its sentence: "… about 3 months [H24]."
+const withoutReferences = (text) => splitReferences(text).map((piece) => piece.text ?? "").join("").replace(/\s+(?=[.!?…])/gu, "");
+
 // A sentence of the page, or of a card the text names, stands as it is, or it would say something
 // else with a part of it struck. These are its pieces between the references.
 function toldWhole(text, told) {
@@ -227,7 +230,8 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
 
   const settled = settleQuotes(plainText(text), { visitorText, names });
   const sources = sourcesOf(settled, { cards, visitorText, told });
-  const whole = [...names, ...toldWhole(settled, [told, ...cardsIn(settled, cards).flatMap(textsOn)].join("\n"))];
+  const onCards = cardsIn(settled, cards).flatMap(textsOn).join("\n");
+  const whole = [...names, ...toldWhole(settled, told), ...toldWhole(withoutReferences(settled), onCards)];
   const pieces = splitReferences(settled);
   for (const [i, piece] of pieces.entries()) {
     if (piece.refs) {
