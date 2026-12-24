@@ -64,7 +64,7 @@ export const faultsOf = (page) => page.evaluate(() => {
       lines.push({
         left, right, top: middle - size * .36, bottom: middle + size * .36, words: short(node.textContent), parent,
         block: parent.closest("h1, h2, h3, h4, p, li, button, a, label, summary, figcaption") ?? parent,
-        layer: parent.closest("#guide, .foot"), // these stay in place while the page moves under them
+        layer: parent.closest("#guide, .foot, .yes-no"), // these stay in place while the rest moves under them
         edge: Math.min(innerWidth, ...edges(parent)),
       });
     }
