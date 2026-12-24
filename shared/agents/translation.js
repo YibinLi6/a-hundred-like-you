@@ -45,7 +45,7 @@ function piecesOf(text, leads) {
 export function inLanguages(text, leads = []) {
   return piecesOf(text, leads).reduce((all, { text: next, isReady }) => {
     const last = all.at(-1);
-    return last?.isReady === isReady ? all.with(-1, { isReady, text: joined([last.text, next]) }) : [...all, { isReady, text: next }];
+    return last?.isReady === isReady ? [...all.slice(0, -1), { isReady, text: joined([last.text, next]) }] : [...all, { isReady, text: next }];
   }, []);
 }
 
