@@ -1,6 +1,6 @@
 // What people tell about their life beside their goals, in Turkish. ../life.js says what the lines are for.
 export default {
-  quiet: "bahçe*/ev*/köpe*/kedi*/çiçek*/torun* … bak* | işimi gör* | işime yara* | tek başıma yürü* | yalnız yürü*",
+  quiet: "bahçe*/ev*/köpe*/kedi*/çiçek*/torun* … bak* | işimi gör* | işime yara* | tek başıma yürü* | yalnız yürü* | gece/geceleri/her … araba/araç kullanmıyor*",
   who: "kızım/kızlarım/oğlum/oğullarım/eşim/karım/kocam/kardeşim/ablam/abim/annem/gelinim/damadım/torunum/komşum/arkadaşım/ailem/çocuklarım/birisi",
   month: ["ocak*", "şubat*", "mart*", "nisan*", "mayıs*", "haziran*", "temmuz*", "ağustos*", "eylül*", "ekim*", "kasım*", "aralık*"],
   notMonth: "ekim yap*/zaman*/iş*/alan*/dikim | ocak başı*",
@@ -14,6 +14,7 @@ export default {
   helped: "@who … yardım/bakacak/kalacak/gelecek/yanımda/ilgilenecek",
   upstairs: "yatak odam*/yatağım/banyo*/tuvalet* … yukarı*/üst*/kat/katta/katında/merdiven* | üst katta/katında | birinci/ikinci/üçüncü/dördüncü/beşinci/altıncı/son/1/2/3/4/5/6 kat* | asansör/asansörü/asansörümüz yok/bozuk/olmayan | asansörsüz | evde/evimde/evimizde … merdiven*",
   drives: "araba/arabamı/araç kullan*/sürüyor*/sürmem/sürmek | işe … araba*/arabayla | tekrar/yine araba/araç | direksiyon* | arabaya/arabama … ihtiyac*/mecbur* | arabasız | her gün araba*/araç",
+  noDriver: `araba/arabayı/araç … kullanmıyor*/kullanmadım/sürmüyor*/sürmedim | araba/araç kullanmayı/sürmeyi … bilmiyor*/bilmem/öğrenmedim/bıraktım | arabam/arabamız/aracım/ehliyetim yok | arabaya/araca ihtiyacım yok | arabamı/arabayı sattım/sattık | arabasız yaşıyor*/yaşarım`,
   works: `işim/işime/işimi/işyerim/patronum/patron/müdürüm/mesaim/vardiyam | bütün/tüm gün ayakta*/ayaktayım | hâlâ/hala/halen çalışıyor* | olarak çalışıyor* | fabrikada/markette/okulda/hastanede/dükkânda/ofiste/restoranda/lokantada/mağazada/inşaatta/belediyede çalışıyor* | işe dön*/başla*
     raporluyum | dükkânım/dükkanım | hemşireyim/öğretmenim/garsonum/aşçıyım/şoförüm/kuaförüm/çiftçiyim/ustayım/temizlikçiyim/postacıyım/kasiyerim/satıcıyım/terziyim/marangozum`,
   worked: "emekli*/eskiden/çalışıyordum/idim",

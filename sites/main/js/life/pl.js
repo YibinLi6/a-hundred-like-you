@@ -1,6 +1,6 @@
 // What people tell about their life beside their goals, in Polish. ../life.js says what the lines are for.
 export default {
-  quiet: "opiekuję/zajmuję się … ogrodem/ogródkiem/działką/domem/psem/kotem/wnukami/wnuczką/wnukiem | pracuję w/na … ogrodzie/ogródku/działce | chodzić/spacerować … sama/sam",
+  quiet: "opiekuję/zajmuję się … ogrodem/ogródkiem/działką/domem/psem/kotem/wnukami/wnuczką/wnukiem | pracuję w/na … ogrodzie/ogródku/działce | chodzić/spacerować … sama/sam | nie jeżdżę/prowadzę codziennie/daleko/dużo/często | nie jeżdżę/prowadzę … nocy/nocą | nie radzę/obywam/żyję … bez samochodu/auta",
   who: "córka/córki/syn/synowie/mąż/żona/partner/partnerka/siostra/brat/synowa/zięć/wnuczka/wnuk/sąsiadka/sąsiad/przyjaciółka/przyjaciel/rodzina/dzieci/ktoś",
   month: ["styczeń/styczniu/stycznia", "luty/lutym/lutego", "marzec/marcu/marca", "kwiecień/kwietniu/kwietnia", "maj/maju | 0*/1*/2*/3*/4*/5*/6*/7*/8*/9*/do/od/początku/początek/połowie/końcu/koniec maja", "czerwiec/czerwcu/czerwca",
     "lipiec/lipcu/lipca", "sierpień/sierpniu/sierpnia", "wrzesień/wrześniu/września", "październik/październiku/października", "listopad/listopadzie/listopada", "grudzień/grudniu/grudnia"],
@@ -14,6 +14,9 @@ export default {
   helped: "@who … pomoże/pomogą/pomaga/pomóc/zostanie/przyjedzie/zaopiekuje/zajmie | @who … będzie ze/przy/u/mi mną/mnie/nas/pomagać/pomagał/pomagała",
   upstairs: "sypialnia/łóżko/łazienka/toaleta/sypialnię/łazienkę/łazienki/sypialni … piętrze/górze/piętro/schodach | pierwszym/drugim/trzecim/czwartym/piątym/szóstym/ostatnim/1/2/3/4/5/6 piętrze | bez windy | nie ma/mam/mamy windy | winda … zepsuta | schody/schodów/schodach w domu",
   drives: "muszę/musi/musiałabym/musiałbym … jeździć/prowadzić/dojeżdżać | jeżdżę/jeździ/dojeżdżam … samochodem/autem | prowadzę samochód/auto | prowadzić samochód/auto | jeździć samochodem/autem | za kierownicą/kierownicę/kółkiem/kółko | potrzebuję … samochodu/auta | bez samochodu/auta | samochód/auto … codziennie",
+  noDriver: `nie prowadzę/prowadzi/prowadzimy … samochodu/auta | nie jeżdżę/jeździ/jeździmy … samochodem/autem | nigdy nie prowadziłam/prowadziłem/jeździłam/jeździłem/miałam/miałem … samochodu/auta/samochodem/autem/prawa | nie mam/ma/mamy samochodu/auta | nie mam/ma/mamy już/swojego/własnego samochodu/auta
+    nie mam/ma prawa jazdy | nie mam/ma już prawa | nie umiem/umie/potrafię … samochodem/autem/samochodu/auta | nie potrzebuję/potrzebuje … samochodu/auta | sprzedałam/sprzedałem/sprzedaliśmy … samochód/auto | oddałam/oddałem prawo | przestałam/przestałem prowadzić
+    przestałam/przestałem jeździć samochodem/autem | żyję/żyjemy/obywam/obywamy/radzę/radzimy/daję … bez samochodu/auta`,
   works: `pracuję/pracuje … w/na/jako/jeszcze/nadal/fizycznie | mojej/moja/moją/swojej/swoją/nowej pracy/praca/pracę | szef/szefowa/szefa/pracodawca | cały dzień … nogach/stoję/stojąco | stoję/stoi … cały/dzień/godzin | zwolnieniu lekarskim | na zwolnieniu/l4 | wrócić do pracy | wrócę do pracy | prowadzę … sklep/firmę
     jestem/jest pielęgniarką/pielęgniarzem/nauczycielką/nauczycielem/sprzedawczynią/sprzedawcą/ekspedientką/kucharką/kucharzem/kelnerką/kelnerem/kierowcą/listonoszem/listonoszką/fryzjerką/fryzjerem/rolnikiem/murarzem/elektrykiem/sprzątaczką`,
   worked: "emeryturze/emeryturę/emerytka/emeryt/emerytką/emerytem/rencie/rencistka/byłam/byłem/była/był/pracowałam/pracowałem/kiedyś",
