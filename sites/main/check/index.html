@@ -107,11 +107,11 @@
     <figure class="two" data-two>
       <figcaption class="t-label">An example with two desks and one square</figcaption>
       <div class="sum">
-        <div><p><b>3 people,</b> and the secret number added</p><output data-one></output></div>
+        <div><p><b>3 people,</b> and the secret number added</p><output data-one aria-live="off"></output></div>
         <span aria-hidden="true">+</span>
-        <div><p><b>5 people,</b> and the secret number taken away</p><output data-other></output></div>
+        <div><p><b>5 people,</b> and the secret number taken away</p><output data-other aria-live="off"></output></div>
         <span aria-hidden="true">=</span>
-        <div><p><b>Together</b></p><output data-both></output></div>
+        <div><p><b>Together</b></p><output data-both aria-live="off"></output></div>
       </div>
       <p>The secret number is <b data-secret></b>. Numbers go round here like the hours on a clock: after 65,535 comes 0.</p>
       <button class="btn line" type="button" data-draw>Draw another secret number</button>
@@ -224,14 +224,15 @@
       <h2 class="t-say" id="recipe-title">Or without any of our code</h2>
       <p class="t-text">Two formulas in Excel count the example on our main page: a woman with a disability who can't kneel.</p>
       <p class="t-text">The count above is ours, but it is <a href="js/records.js">a separate piece of code</a>. It shares nothing with the one that made the tables. If both used the same code, they would agree on its mistakes too.</p>
-      <p class="t-text">An AI that had not seen our code has written a second program for the desks, in Python, from our documents. It is in <a href="../kit/">our kit</a>. In a test region with desks of both kinds, every sum is right<span hidden> (<a data-source="/blob/HEAD/tests/kit/python.test.mjs">the test</a>)</span>. No other team has written one yet.</p>
+      <p class="t-text">An AI that had not seen our project has counted the files once more, with none of our code. It came to the same <span data-fact="cells-compared"></span> sums and the same figures, but found the range beside them too narrow. So we made it wider<span hidden> (<a data-source="/tree/HEAD/research/recount">its count</a>)</span>.</p>
+      <p class="t-text">Another one has written a second program for the desks, in Python, from our documents and before it saw our code. It is in <a href="../kit/">our kit</a>. In a test region with desks of both kinds, every sum is right<span hidden> (<a data-source="/blob/HEAD/tests/kit/python.test.mjs">the test</a>)</span>. No other team has done either yet.</p>
       <p class="t-text">What neither can tell you is whether an answer was written down rightly. <a href="#left-out">Some were not</a>.</p>
     </div>
     <dl class="what">
       <div><dt>The files</dt><dd>The same as above. NHS England publishes them under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/" rel="noreferrer">Open Government Licence</a>, so anyone may use them. <span data-twice></span> first operations are in the files of two years, and count twice.</dd></div>
       <div><dt>Open</dt><dd>One of the knee files in Excel. Paste the formulas into empty cells on the right.</dd></div>
-      <div><dt>Who could not kneel before</dt><dd><code data-formula="people"></code> <span data-gives="people"></span> <button class="words" type="button" data-copy="people">Copy</button></dd></div>
-      <div><dt>Who of them could afterwards</dt><dd><code data-formula="can"></code> <span data-gives="can"></span> <button class="words" type="button" data-copy="can">Copy</button></dd></div>
+      <div><dt>Who could not kneel before</dt><dd><code data-formula="people"></code> <span data-gives="people"></span> <button class="words" type="button" data-copy="people">Copy<span class="ears"> the formula for who could not kneel before</span></button></dd></div>
+      <div><dt>Who of them could afterwards</dt><dd><code data-formula="can"></code> <span data-gives="can"></span> <button class="words" type="button" data-copy="can">Copy<span class="ears"> the formula for who could afterwards</span></button></dd></div>
       <div><dt>Together</dt><dd class="t-sub" data-together></dd></div>
     </dl>
     <p class="t-text" data-no-recipe></p>
@@ -418,14 +419,14 @@
     <section class="part" id="unseen" aria-labelledby="unseen-title">
       <h2 class="t-say" id="unseen-title">What we know about the other <span data-read="unseen"></span></h2>
       <div class="tell">
-        <p class="t-text">If they had done much worse, the answer to our example would be lower at hospitals where we see more people. It isn't. Here are all hospitals in four groups, each with a quarter of the people.</p>
+        <p class="t-text">If they had done much worse, the answer to our example would be lower at hospitals where we see more people. It isn't. That is a hint and no proof, because hospitals differ in more than that. Here are all hospitals in four groups, each with a quarter of the people.</p>
         <p class="from"><a href="results/who_answers.json">The file behind this</a></p>
       </div>
       <table class="groups"><tbody data-groups></tbody></table>
       <dl class="cards">
         <div><dt>Most were lost in another way</dt><dd>Of 100 people operated on, about <b data-read="lost-before"></b> never filled in the first form. That was before the operation. <b data-read="lost-match"></b> sent back both, but the two couldn't be matched to a hospital record. So how it went can have kept at most <b data-read="lost-after"></b> silent, the ones who filled in the first form and sent no second.</dd></div>
-        <div><dt>Far fewer forms, nearly the same results</dt><dd>In <span data-read="year-fewer"></span> only <b data-read="forms-second"></b> of 100 forms came back, not <b data-read="forms-first"></b> as the year before. The results fell by <b data-read="fell-knee"></b> points for knees and <b data-read="fell-hip"></b> for hips. When the same hospital got <span data-read="more-forms"></span> more of 100 back in another year, its figure for kneeling moved by just <b data-read="more-moved"></b> points, and that can be chance.</dd></div>
-        <div><dt>A hint that they did a little worse</dt><dd>People who sent the second form back but didn't rate the result did worse than others who started out alike, by <b data-read="blank-knee"></b> points for knees and <b data-read="blank-hip"></b> for hips. If everyone we don't see did <span data-read="if-worse"></span> points worse, the figure for all would be about <b data-read="then-lower"></b> points lower than ours.</dd></div>
+        <div><dt>Far fewer forms, nearly the same results</dt><dd>Some hospitals are down with as many second forms sent as came back. We leave them out here. At the others only <b data-read="forms-second"></b> of 100 came back in <span data-read="year-fewer"></span>, not <b data-read="forms-first"></b> as the year before. The results fell by <b data-read="fell-knee"></b> points for knees and <b data-read="fell-hip"></b> for hips. When the same hospital got <span data-read="more-forms"></span> more of 100 back in another year, its figure for kneeling moved by just <b data-read="more-moved"></b> points, and that can be chance.</dd></div>
+        <div><dt>A hint that they did a little worse</dt><dd>People who sent the second form back but didn't rate the result did worse than others who started out alike, by <b data-read="blank-knee"></b> points for knees and <b data-read="blank-hip"></b> for hips. People who had help with that form did worse by <b data-read="helped-knee"></b> and <b data-read="helped-hip"></b>. If everyone we don't see had done that much worse, everyone's figure would be about <b data-read="if-worse"></b> points lower for a typical goal. For kneeling it would be <b data-read="kneel-if-worse"></b> of 100, and not <b data-read="kneel-everyone"></b>.</dd></div>
       </dl>
     </section>
 

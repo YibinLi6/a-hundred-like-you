@@ -16,7 +16,7 @@ const CLEAN = { blank: false, pale: [], lost: [], press: [] };
  * are too pale for paper, those that can't be read on what is behind them, and what looks like it could be
  * pressed.
  */
-async function print(page) {
+export async function print(page) {
   // People are drawn in the frame after the words.
   await page.evaluate(() => new Promise((drawn) => { requestAnimationFrame(() => requestAnimationFrame(drawn)); }));
   await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
@@ -29,7 +29,7 @@ async function print(page) {
     const contrast = (one, other) => (Math.max(one, other) + .05) / (Math.min(one, other) + .05);
     const behind = (one) => {
       const ground = one && getComputedStyle(one).backgroundColor;
-      return !one ? 1 : /, 0\)$/.test(ground) ? behind(one.parentElement) : light(ground);
+      return !one ? 1 : /^rgba.*, 0\)$/.test(ground) ? behind(one.parentElement) : light(ground);
     };
     const seen = [...document.querySelectorAll("body :not(script, style, .ears)")].filter((one) => one.checkVisibility({ visibilityProperty: true }));
     const told = seen.filter((one) => [...one.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()));

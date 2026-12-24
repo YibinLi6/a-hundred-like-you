@@ -1,6 +1,6 @@
 {
   "about": "What we can and can't say about people who are not in the records. Points are out of 100, next to people who started out alike.",
-  "in_plain_words": ["Of 100 people with a first operation, 24 are in the records.", "Of 100 people operated on, first and repeat, about 31 never filled in the first form, before the operation. 35 filled it in, but no second one came back. 10 sent back both, but these could not be matched to a hospital record. 23 are in the files. So how it went can have kept at most 35 of 100 silent. The others were lost before the operation, or when the forms were matched.", "Where more people are in the records, the figures are not lower. In our example it is 11 of 100 at hospitals where we see about 18 of 100 people, and 14 where we see about 48.", "When the same hospital got more forms back in another year, its figures hardly moved. For 10 more of 100 people who replied, the one for kneeling moved by -0.5 points (range -1.0 to 0.1).", "There is a hint that the others did a little worse. People who sent the second form back but left out how they rate the result did worse than people who started out alike, by 7 points for knees and 7.4 for hips.", "Replies fell from 63 to 42 in 100 people asked, from 2022/23 to 2023/24. Results for people who started out alike fell by 1.2 points for knees and 0.7 for hips.", "If the people we don't see did 10 points worse than the ones we see, the figure for everyone would be about 8 points lower than ours."],
+  "in_plain_words": ["Of 100 people with a first operation, 24 are in the records.", "Of 100 people operated on, first and repeat, about 31 never filled in the first form, before the operation. 35 filled it in, but no second one came back. 10 sent back both, but these could not be matched to a hospital record. 23 are in the files. So how it went can have kept at most 35 of 100 silent. The others were lost before the operation, or when the forms were matched.", "Where more people are in the records, the figures are not lower. In our example it is 11 of 100 at hospitals where we see about 18 of 100 people, and 14 where we see about 48.", "When the same hospital got more forms back in another year, its figures hardly moved. For 10 more of 100 people who replied, the one for kneeling moved by -0.5 points (range -1.0 to 0.1).", "There is a hint that the others did a little worse. People who sent the second form back but left out how they rate the result did worse than people who started out alike, by 7 points for knees and 7.4 for hips.", "Replies fell from 63 to 42 in 100 people asked, from 2022/23 to 2023/24. Results for people who started out alike fell by 1.2 points for knees and 0.7 for hips.", "People who had help with the second form did worse than people who started out alike, too, by 9 points for knees and 9.3 for hips. If everybody we don't see had done that much worse, everyone's figure would be about 6 points lower for a typical goal. For kneeling it would be 25 of 100, and not 30.", "If the people we don't see did 10 points worse than the ones we see, the figure for everyone would be about 8 points lower than ours."],
   "of_100_people_operated_on": {
     "what": "First and repeat operations, all three years.",
     "never_filled_in_the_first_form": 31,
@@ -333,6 +333,34 @@
     "of_100_operated_we_do_not_see": 76,
     "if_they_did_this_many_points_worse": [5, 10, 20],
     "the_figure_for_everyone_would_be_lower_by": [3.8, 7.6, 15.3]
+  },
+  "if_everybody_we_do_not_see_had_done_as_much_worse_as_those_who_had_help": {
+    "what": "Everyone's figure for each goal, of 100, and what it would be then. A supposition, and not a limit: nobody knows how the others did.",
+    "a_typical_goal_is_lower_by": 6.3,
+    "knee-kneel": {"counted": 30, "it_would_be": 25, "lower_by": 4.6, "had_help": 4076, "they_did_worse_by": 6.1},
+    "knee-pain": {"counted": 59, "it_would_be": 53, "lower_by": 6.4, "had_help": 4099, "they_did_worse_by": 8.4},
+    "knee-night": {"counted": 62, "it_would_be": 56, "lower_by": 6.1, "had_help": 4091, "they_did_worse_by": 8},
+    "knee-wash": {"counted": 89, "it_would_be": 84, "lower_by": 4.5, "had_help": 4093, "they_did_worse_by": 5.9},
+    "knee-transport": {"counted": 74, "it_would_be": 67, "lower_by": 7, "had_help": 4087, "they_did_worse_by": 9.2},
+    "knee-walk": {"counted": 83, "it_would_be": 74, "lower_by": 9.5, "had_help": 4073, "they_did_worse_by": 12.5},
+    "knee-stand": {"counted": 79, "it_would_be": 73, "lower_by": 6.3, "had_help": 4082, "they_did_worse_by": 8.3},
+    "knee-limp": {"counted": 82, "it_would_be": 76, "lower_by": 6.3, "had_help": 4082, "they_did_worse_by": 8.3},
+    "knee-work": {"counted": 75, "it_would_be": 68, "lower_by": 6.6, "had_help": 4079, "they_did_worse_by": 8.7},
+    "knee-giveway": {"counted": 90, "it_would_be": 86, "lower_by": 4.2, "had_help": 3918, "they_did_worse_by": 5.5},
+    "knee-shop": {"counted": 78, "it_would_be": 65, "lower_by": 13.1, "had_help": 4084, "they_did_worse_by": 17.1},
+    "knee-stairs": {"counted": 73, "it_would_be": 65, "lower_by": 8, "had_help": 4083, "they_did_worse_by": 10.4},
+    "hip-pain": {"counted": 73, "it_would_be": 68, "lower_by": 4.8, "had_help": 3103, "they_did_worse_by": 6.3},
+    "hip-sudden": {"counted": 85, "it_would_be": 82, "lower_by": 3.5, "had_help": 2932, "they_did_worse_by": 4.6},
+    "hip-night": {"counted": 77, "it_would_be": 73, "lower_by": 3.7, "had_help": 2933, "they_did_worse_by": 4.9},
+    "hip-wash": {"counted": 89, "it_would_be": 83, "lower_by": 6.1, "had_help": 3096, "they_did_worse_by": 7.9},
+    "hip-transport": {"counted": 83, "it_would_be": 75, "lower_by": 8, "had_help": 3084, "they_did_worse_by": 10.4},
+    "hip-walk": {"counted": 86, "it_would_be": 76, "lower_by": 9.3, "had_help": 3066, "they_did_worse_by": 12.2},
+    "hip-stand": {"counted": 88, "it_would_be": 83, "lower_by": 5.3, "had_help": 2927, "they_did_worse_by": 6.9},
+    "hip-limp": {"counted": 84, "it_would_be": 78, "lower_by": 5.4, "had_help": 2920, "they_did_worse_by": 7},
+    "hip-work": {"counted": 85, "it_would_be": 79, "lower_by": 5.8, "had_help": 2922, "they_did_worse_by": 7.6},
+    "hip-socks": {"counted": 73, "it_would_be": 63, "lower_by": 10.3, "had_help": 3083, "they_did_worse_by": 13.5},
+    "hip-shop": {"counted": 79, "it_would_be": 64, "lower_by": 15, "had_help": 3075, "they_did_worse_by": 19.6},
+    "hip-stairs": {"counted": 80, "it_would_be": 71, "lower_by": 9.1, "had_help": 3074, "they_did_worse_by": 11.9}
   },
   "what_others_found": [
     {

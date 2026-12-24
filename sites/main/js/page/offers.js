@@ -4,15 +4,16 @@
 
 import { el, fill, onResize } from "../../ui/dom.js";
 import { CLERKS, giver, taker } from "../../ui/handover.js";
-import { COMMA, ENGLISH, SPACE, spokenNow, t } from "../../ui/translate.js";
+import { COMMA, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
+import { wordsOf } from "./letters.js";
 
 /** So long the first number stands on the stage before the guide offers anything, in milliseconds. */
 const FIRST = 3000;
 /** A tap so soon after an offer has come up was meant for what stood there before, in milliseconds. */
 const FRESH = 700;
-/** Where an offer may stand: beside a number, and beside the sheet that the answers go to. */
-const isPlaceFor = ({ scene, view }) => (scene === "answer" && (!view || view === "pain")) || (scene === "sheet" && !view);
+/** Where an offer may stand: beside a number. The sheet for the appointment has letters of its own (sheet.js). */
+const isPlaceFor = ({ scene, view }) => scene === "answer" && (!view || view === "pain");
 /** An offer that comes by itself leaves the page this share of the window, */
 const PAGE = 2 / 3;
 /** and the people this share of the place they had above the message box, */
@@ -54,16 +55,20 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     el("div", {}, title, el("div", { class: "row" }, what, yes, no, other)), el("div", { class: "slips" }, giver(), slips));
 
   let isPlace = false, isTime = false;
+  let isCounted = false; // the number is there. While it is still added up, the guide asks nothing
   let isLater = false; // she would rather write something now
   let isWhole = false; // she wants to see the slips, whatever they cover
   let isGoing = false; // they were sent, and nobody has answered yet
+  let isWaiting = false; // it comes up when she has read on
   let timer = 0;
   let drawn = [], drawnIn = null; // the ids of the offers that can be read there, and in which language. No tap sends any other
   let since = Infinity; // when they came up
   let heard = "", unsay = () => {}; // those that a screen reader was told about, once in each language
 
   function draw() {
-    const all = agents.offers ?? [], hidden = !(isPlace && (isGoing || (isTime && !isLater && all.length)));
+    const all = agents.offers ?? [], isReady = isTime && isCounted && !isLater && all.length > 0;
+    isWaiting = isReady && element.hidden && isReading();
+    const hidden = !(isPlace && (isGoing || (isReady && !isWaiting)));
     if ((hidden || isGoing) && element.contains(document.activeElement)) element.parentElement.focus({ preventScroll: true });
     element.hidden = hidden;
     element.parentElement?.classList.toggle("handing", isGoing && !hidden);
@@ -71,15 +76,13 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
-    const { say, brief, to } = offerOf(all);
-    fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]));
+    const { say, whose, brief, to } = offerOf(all);
+    fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", { class: sentence === whose && "whose" }, sentence)]));
     fill(short, brief);
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
-    fill(slips, all.map(({ request, says, site }) => {
+    fill(slips, all.map(({ site, ...offer }) => {
       const [name, whose] = to(site);
-      // The desks read English. Whoever reads another language has to know what the words mean before they go.
-      const words = language === ENGLISH ? el("q", {}, request) : [el("q", {}, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))];
-      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), words), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), whose));
+      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), wordsOf(offer)), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), whose));
     }));
     if (since < Infinity || element.offsetHeight) comesUp();
   }
@@ -87,7 +90,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   // The guide's bar keeps its height, and with it the hundred theirs, until there is an answer.
   async function send() {
     const bar = element.parentElement;
-    bar.style.setProperty("--kept", `${bar.offsetHeight}px`);
+    bar.style.setProperty("--kept", `${bar.getBoundingClientRect().height}px`); // to the fraction of a pixel, or everything moves by one
     isGoing = true;
     const answered = ask(drawn);
     draw();
@@ -109,6 +112,13 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     unsay = read([words, t`The buttons for this are at the end of the page.`]);
   }
 
+  /** Whether the part of the page on what might help is in sight. A letter waits there that can ask, too, or what came back. */
+  function isReading() {
+    const { top, bottom } = document.getElementById("help").getBoundingClientRect();
+    return top < .75 * innerHeight && bottom > .25 * innerHeight;
+  }
+  addEventListener("scroll", () => { if (isWaiting && !isReading()) draw(); }, { passive: true });
+
   function wear(look) {
     for (const name of LOOKS.at(-1)) element.classList.toggle(name, look.includes(name));
     keepRoom();
@@ -121,18 +131,23 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
    */
   function fit() {
     if (!element.offsetHeight || isGoing) return;
-    const at = scrollY, had = wear(LOOKS.at(-1));
+    // Below the people the page goes on, and when they get less room it moves up. Whoever reads there keeps their place.
+    const below = document.querySelector("main > :not([hidden]) .part"), topOf = () => below?.getBoundingClientRect().top ?? Infinity;
+    const at = scrollY, top = topOf(), had = wear(LOOKS.at(-1));
     const least = had && Math.max((PHONE.matches ? ON_PHONE : SHARE) * had.people, Math.min(CROWD, had.people));
     const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
     if (isWhole) wear(LOOKS[0]);
     else LOOKS.find((look) => isFine(wear(look)));
-    if (scrollY !== at) scrollTo({ top: at, behavior: "instant" }); // at its foot the page was shorter for a moment
+    if (top < innerHeight) scrollBy({ top: topOf() - top, behavior: "instant" });
+    else if (scrollY !== at) scrollTo({ top: at, behavior: "instant" }); // at its foot the page was shorter for a moment
   }
   addEventListener("resize", fit);
   let soon = 0; // one look for everything that changes in a frame
   stage.onFit = () => { soon ||= requestAnimationFrame(() => { soon = 0; fit(); }); };
 
   function stands() {
+    isCounted = true;
+    draw();
     fit(); // these words may leave people another place
     if (!isTime) timer ||= setTimeout(() => { isTime = true; draw(); }, FIRST);
   }
@@ -148,12 +163,17 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     element,
     /** A number stands on the stage. */
     stands,
-    /** The page went to another place. */
-    moved(place) {
+    /** The visitor has asked by themselves. What comes back is there to be read before the guide offers anything else. */
+    rest() {
+      element.hidden = true;
+      draw();
+    },
+    /** The page went to another place. `isKnown` says that its number has been counted before, so it is there at once. */
+    moved(place, { isKnown }) {
       timer = clearTimeout(timer);
       isPlace = isPlaceFor(place);
+      isCounted = isKnown;
       isLater = isWhole = false;
-      if (isPlace && place.scene === "sheet") stands(); // whoever is here has seen the numbers
       draw();
     },
   };

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { listen } from "../helpers/ears.mjs";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
-import { offer, openSlips } from "../helpers/offers.mjs";
+import { askHere, letter, offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { caption, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
@@ -49,8 +49,8 @@ const CHINESE = {
 
 /** Words that hardly a sentence of ours does without in English, and that no other language of the page has. */
 const ENGLISH = "(?<![\\p{L}\\p{N}])(?:the|and|of|you|your|with|were|this|that|what|have|from|people|could|who)(?![\\p{L}\\p{N}])";
-/** Where English may stand: the way back to it, a desk's own cards, names of others, the words that go out, and the surgeon's copy. */
-const MAY_BE_ENGLISH = "#language, #name, #help article, #weeks article, .card, a[lang=en], .own > [lang=en], .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
+/** Where English may stand: the way back to it, a desk's own cards, names of others, the words that go out, what a desk said to whoever listens, and the surgeon's copy. */
+const MAY_BE_ENGLISH = "#language, #name, .voice [lang=en], #help article, #weeks article, .card, a[lang=en], .own > [lang=en], .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
 
 /** Texts in sight that somebody who reads no English can't read, with the names that a screen reader says. */
 const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => {
@@ -261,6 +261,7 @@ export function languages(world) {
         }
         await answered(page);
         assert.match(await titleOf(page), language.figure);
+        await letter(page, "#help").waitFor(); // what would go to another website stands there in both languages
         await isFine("the answer");
         await page.locator("#asked").click();
         await page.locator("dialog.asked[open]").waitFor();
@@ -277,14 +278,19 @@ export function languages(world) {
         await answered(page);
         await goTo(page, { scene: "sheet" });
         await page.locator("#sheet .table .paper img.deep").first().waitFor();
+        await letter(page, "#sheet .other-sites").waitFor();
         await isFine("the sheet");
         const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts().then((all) => all.map((text) => text.replace(/\s+/g, " ")));
         for (const words of language.sheet) assert.ok(sheet.includes(words), `${words} is not in: ${sheet}`);
         for (const words of ["For my appointment", "What matters to me", "of 100 people like me", "What I want to ask"]) assert.ok(copy.includes(words), `${words} is not in: ${copy}`);
-        // Each question stands there twice, and the surgeon's copy has the same ones.
-        const asked = await page.locator("#sheet .table .paper .asks .english").allInnerTexts();
-        assert.ok(asked.length >= 3 && asked.every((ask) => copy.includes(ask.replace(/\s+/g, " "))), asked.join(" | "));
-        for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 2, `one page for them and one for the surgeon, on ${format}`);
+        // Each question stands there twice, and the surgeon's copy has the same ones. So have those that our two desks send.
+        for (const atLeast of [2, 3]) {
+          if (atLeast > 2) await askHere(page, "#sheet .other-sites");
+          await isFine(`the sheet with at least ${atLeast} questions`);
+          const asked = await page.locator("#sheet .table .paper .asks .english").allInnerTexts(), theirs = await textOf(page, "#sheet .copy .paper");
+          assert.ok(asked.length >= atLeast && asked.every((ask) => theirs.includes(ask.replace(/\s+/g, " "))), asked.join(" | "));
+          for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 2, `one page for them and one for the surgeon, on ${format}`);
+        }
       });
     }
 
@@ -301,7 +307,7 @@ export function languages(world) {
     });
 
     test(`${code}: where cards in English stand, the page says so, as long as it is in another language itself`, async (t) => {
-      const page = await inside(t, language, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel" } });
+      const page = await inside(t, language, { kept: visitWith(GOALS, { asked: ["knee-kneel"] }), place: { scene: "answer", question: "knee-kneel" } });
       await withCards(page);
       for (const part of ["#help", "#weeks"]) assert.match(await textOf(page, part), language.cards);
       await page.locator("#language").click();
@@ -341,7 +347,7 @@ export function languages(world) {
       const page = await inside(t, language, { kept: visitWith(GOALS, { told: [["alone", language.alone]], off: true }), place: { scene: "answer", question: "knee-kneel" } });
       await openSlips(page);
       await page.getByRole("button", { name: language.askBoth }).click();
-      await page.waitForFunction(() => document.querySelectorAll("#guide .sub [lang=en]").length > 0);
+      await scene(page, "found");
       await page.locator("#asked").click();
       const list = page.locator("dialog.asked[open] section:nth-of-type(2)");
       for (const more of await list.locator("summary").all()) await more.click();
@@ -381,6 +387,7 @@ export function languages(world) {
         await goTo(page, place);
         await scene(page, place.view ?? place.scene);
         if (name === "answer") await answered(page);
+        if (["answer", "sheet"].includes(name)) await letter(page, name === "answer" ? "#help" : "#sheet .other-sites").waitFor();
         if (place.refs) await page.locator("#found h2").first().waitFor();
         await look(page, name);
       }

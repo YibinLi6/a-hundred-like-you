@@ -3,8 +3,8 @@
 1. Does the catalogue say what records.py was typed from: columns, good answers, order of matching, hospitals left out?
 2. Is every number in shared/catalogue/facts.json that comes from the records the same as here?
 3. Is every row of the two tables in research/README.md the same as here?
-It opens the project's own results, and counts nothing with the project's code. Run range_rule.py first: what it found is
-held against the project's own test of the range.
+It opens the project's own results, and counts nothing with the project's code. Run range_rule.py and missing.py first: what
+they found is held against the project's own numbers, too.
 """
 
 import json
@@ -172,6 +172,12 @@ rule = json.loads((RESULTS / "range_rule.json").read_text(encoding="utf-8"))["no
 fact("range-held", of100(rule["all goals"]["rule"] / 100))
 for name in ("knee-kneel", "knee-pain"):
     fact(f"{name}-range-held", of100(rule[name]["rule"] / 100))
+
+supposed = json.loads((RESULTS / "missing.json").read_text(encoding="utf-8"))["if everybody we don't see did like them"]
+lower = {name: supposed[name]["counted"] - supposed[name]["had help with the second form"]["it would be"] for name in GOALS}
+for name in GOALS:
+    fact(f"{name}-if-worse", of100((supposed[name]["counted"] - lower[name]) / 100))
+fact("points-if-worse", round(float(np.median(list(lower.values()))), 1))
 
 save("compare", {"looked at": looked, "different": out, "before rounding": seen})
 if __name__ == "__main__":

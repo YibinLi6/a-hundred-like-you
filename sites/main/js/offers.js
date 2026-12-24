@@ -1,11 +1,13 @@
-// What the guide offers to ask other websites by itself. It has noticed something in the visitor's words,
-// such as that they live alone, or one of their goals is on stage. The words that would go out are ours:
-// a small model that had to write them asked "Who is at home?" and told the desk on which floor somebody
-// lives. The visitor reads them, and one tap sends exactly these.
+// What our two other websites could be asked for this visitor, and what they have answered. The guide offers
+// it by itself: it has noticed something in the visitor's words, such as that they live alone, or one of
+// their goals is on stage. And each part of the page that waits for a desk's cards has a letter to that desk.
+//
+// The words that would go out are ours: a small model that had to write them asked "Who is at home?" and
+// told the desk on which floor somebody lives. The visitor reads them, and one tap sends exactly these.
 
 import { topicsIn } from "../agents/topics.js";
 import { NEW_JOINT } from "../count/sentences.js";
-import { inEnglish, t } from "../ui/translate.js";
+import { inEnglish, t, together } from "../ui/translate.js";
 import { KINDS, lifeIn } from "./life.js";
 
 /** A joint, or both while nobody knows which it is: after "before", and after "their own". */
@@ -31,43 +33,50 @@ const ABOUT_LIFE = {
   planned: { desk: "recovery", topic: "getting ready", ask: (joint) => t`What should people get ready at home before ${joint}?` },
 };
 
-// For each goal, the desk that can say most about it first.
+// For each goal, the desk that can say most about it first. For every one of them the recovery desk has a card.
+// Where the evidence desk has none, nobody is told to ask it.
 const ABOUT_GOALS = {
   kneel: [["evidence", (joint) => t`What helps people kneel after ${joint}?`], ["recovery", (joint) => t`When can people try kneeling on ${joint}?`]],
   pain: [["evidence", (joint) => t`What helps people with pain after ${joint}?`], ["recovery", (joint) => t`What should people know about pain relief after ${joint}?`]],
-  sudden: [["evidence", (joint) => t`What helps people with sudden sharp pains after ${joint}?`]],
+  sudden: [["evidence", (joint) => t`What helps people with sudden sharp pains after ${joint}?`], ["recovery", (joint) => t`Which movements should people avoid after ${joint}?`]],
   night: [["evidence", (joint) => t`What helps people sleep at night after ${joint}?`], ["recovery", (joint) => t`How do people sleep best in the first weeks after ${joint}?`]],
   wash: [["recovery", (joint) => t`How do people wash and dress in the first weeks after ${joint}?`], ["evidence", (joint) => t`What helps people wash and dress after ${joint}?`]],
   transport: [["recovery", (joint) => t`How do people get into a car after ${joint}?`], ["evidence", (joint) => t`What helps people get in and out of a car or onto a bus after ${joint}?`]],
   walk: [["evidence", (joint) => t`What helps people walk further after ${joint}?`], ["recovery", (joint) => t`How far should people walk in the first weeks after ${joint}?`]],
-  stand: [["evidence", (joint) => t`What helps people stand up from a chair after ${joint}?`]],
+  stand: [["evidence", (joint) => t`What helps people stand up from a chair after ${joint}?`], ["recovery", (joint) => t`How do people get up from a chair in the first weeks after ${joint}?`]],
   limp: [["evidence", (joint) => t`What helps people walk without a limp after ${joint}?`], ["recovery", (joint) => t`When can people walk without a stick after ${joint}?`]],
   work: [["evidence", (joint) => t`What helps people get back to their usual work after ${joint}?`], ["recovery", (joint) => t`When can people do housework again after ${joint}?`]],
-  giveway: [["evidence", (joint) => t`What helps people keep their balance after ${joint}?`]],
+  giveway: [["evidence", (joint) => t`What helps people keep their balance after ${joint}?`], ["recovery", (joint) => t`How do people walk safely in the first weeks after ${joint}?`]],
   shop: [["recovery", (joint) => t`When can people carry shopping again after ${joint}?`], ["evidence", (joint) => t`What helps people do their own shopping after ${joint}?`]],
   stairs: [["recovery", (joint) => t`How do people manage stairs in the first days after ${joint}?`], ["evidence", (joint) => t`What helps people with stairs after ${joint}?`]],
   socks: [["recovery", (joint) => t`How do people put on socks and shoes after ${joint}?`], ["evidence", (joint) => t`What helps people put on socks and tights after ${joint}?`]],
-  better: [["recovery", (joint) => t`How long does it take to get over ${joint}?`]],
-  result: [["recovery", (joint) => t`How long does it take to get over ${joint}?`]],
-  readmitted: [["recovery", (joint) => t`Which warning signs need a call at once after ${joint}?`]],
+  better: [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`What helps people feel better overall after ${joint}?`]],
+  result: [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`What helps people be pleased with ${joint}?`]],
+  "knee-again": [["recovery", (joint) => t`What should people do when ${joint} is slow to get better?`]],
+  "hip-again": [["recovery", (joint) => t`What should people do when ${joint} is slow to get better?`], ["evidence", (joint) => t`What protects people from another operation on ${joint}?`]],
+  readmitted: [["recovery", (joint) => t`What helps people stay out of hospital after ${joint}?`]],
   wound: [["recovery", (joint) => t`How do people look after the wound after ${joint}?`]],
   urine: [["recovery", (joint) => t`What helps with trouble passing water after ${joint}?`]],
   bleeding: [["recovery", (joint) => t`What should people know about bleeding after ${joint}?`]],
   allergy: [["recovery", (joint) => t`What should somebody who can't take some painkillers do before ${joint}?`]],
 };
 
-const GOAL = "goal:"; // in front of a goal, among the things that were asked about
-const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
+const DESKS = ["recovery", "evidence"];
+/** So many characters the search of a desk takes (../agents/card-desk.js). What doesn't fit waits for the next letter. */
+const LONGEST = 200;
 
-/**
- * At most two offers at a time, one for each desk. What the visitor told comes first, then the goal on
- * stage. Without a page, only as data.
- */
+const GOAL = "goal:"; // in front of a goal, among the things that somebody can be asked about
+const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
+const goalKey = (id) => `${GOAL}${id}`;
+const requestsFor = (id) => ABOUT_GOALS[id] ?? ABOUT_GOALS[suffixOf(id)];
+
+/** Without a page, only as data. What can be asked about is one of KINDS, or a goal: "alone", "goal:knee-kneel". */
 export class Offers {
   #visit;
   #told = new Map(); // what they told about their life > their words for it
-  #settled = new Set(); // what was asked about, or what the visitor would rather not ask
-  #made = new Map(); // id > an offer that was made
+  #settled = new Set(); // what is being asked about just now, or what the visitor would rather not ask
+  #answers = new Map(); // "evidence goal:knee-kneel" > the cards that this desk has sent about it, by their references
+  #made = new Map(); // id > { desk, request, about }, an offer that was made
 
   constructor(visit) {
     this.#visit = visit;
@@ -78,13 +87,54 @@ export class Offers {
     for (const [kind, quote] of lifeIn(this.#visit.finder, text, also)) if (!this.#told.has(kind)) this.#told.set(kind, quote);
   }
 
-  /** [{ id, desk, request, says, quote }]. An offer's id is its request, so that no tap can send other words. `says` is the request as a sentence of the page. */
+  /**
+   * What the guide offers: [{ id, desk, request, says, quote }], at most one for each desk. What the visitor told
+   * comes first, then the goal on stage. An offer's id is its request, so that no tap can send other words.
+   * `says` is the request as a sentence of the page.
+   */
   get open() {
-    const offers = [...this.#aboutLife()];
+    const offers = this.#aboutLife();
     const goal = offers.length < 2 && this.#aboutTheGoal(offers.map(({ desk }) => desk));
-    if (goal) offers.push(goal);
-    for (const offer of offers) this.#made.set(offer.id, offer);
-    return offers.map(({ id, desk, request, says, quote }) => ({ id, desk, request, says, quote }));
+    return this.#make(goal ? [...offers, goal] : offers);
+  }
+
+  /**
+   * A letter to one desk, for a part of the page with a button of its own: what they told about their life, and
+   * then each of these goals that the desk has not answered yet. It is one request, because one yes can only go to
+   * a website once. Like one of `open`, or null when no goal is left.
+   */
+  letter(desk, questionIds) {
+    const goals = questionIds.filter((id) => !this.answer(desk, id)).flatMap((id) => {
+      const [, ask] = requestsFor(id).find(([one]) => one === desk) ?? [];
+      return ask ? [this.#offer(desk, ask(...JOINTS[this.#visit.questions.get(id).joint]), [goalKey(id)])] : [];
+    });
+    if (goals.length === 0) return null;
+    const [first, ...others] = [...this.#aboutLife().filter((one) => one.desk === desk), ...goals];
+    const all = others.reduce((letter, one) => {
+      if (letter.request.includes(one.request)) return { ...letter, about: [...letter.about, ...one.about] };
+      const says = together(letter.says, one.says), request = inEnglish(says);
+      return request.length > LONGEST ? letter : { ...letter, id: request, request, says, about: [...letter.about, ...one.about] };
+    }, first);
+    return this.#make([all])[0];
+  }
+
+  /** The cards that a desk has sent about a goal, by their references. Undefined as long as it hasn't answered. */
+  answer(desk, questionId) {
+    return this.#answers.get(`${desk} ${goalKey(questionId)}`);
+  }
+
+  // The same words can be about two things, such as stairs at home and stairs as a goal.
+  #make(offers) {
+    return offers.map(({ about, ...offer }) => {
+      const { id, desk, request } = offer;
+      this.#made.set(id, { desk, request, about: new Set([...this.#made.get(id)?.about ?? [], ...about]) });
+      return offer;
+    });
+  }
+
+  /** Whether the guide may still offer to ask about this. */
+  #isOpen(about) {
+    return !this.#settled.has(about) && !DESKS.some((desk) => this.#answers.has(`${desk} ${about}`));
   }
 
   get #joint() {
@@ -93,8 +143,8 @@ export class Offers {
 
   // One for each desk that knows something about what they told.
   #aboutLife() {
-    const open = KINDS.filter((kind) => this.#told.has(kind) && !this.#settled.has(kind));
-    return ["recovery", "evidence"].flatMap((desk) => {
+    const open = KINDS.filter((kind) => this.#told.has(kind) && this.#isOpen(kind));
+    return DESKS.flatMap((desk) => {
       const [first, ...others] = open.filter((kind) => ABOUT_LIFE[kind].desk === desk);
       if (!first) return [];
       const who = (kind) => ABOUT_LIFE[kind].who, second = who(first) && others.find(who);
@@ -109,10 +159,9 @@ export class Offers {
     const { goals, question, questions } = this.#visit;
     const kept = goals.filter((goal) => goal.question && goal.state === "kept");
     const goal = kept.find((one) => one.question === question) ?? kept[0];
-    const key = goal && `${GOAL}${suffixOf(goal.question)}`;
-    if (!goal || this.#settled.has(key)) return null;
-    const [desk, ask] = ABOUT_GOALS[suffixOf(goal.question)]?.find(([one]) => !taken.includes(one)) ?? [];
-    return desk ? this.#offer(desk, ask(...JOINTS[questions.get(goal.question).joint]), [key]) : null;
+    if (!goal || !this.#isOpen(goalKey(goal.question))) return null;
+    const [desk, ask] = requestsFor(goal.question).find(([one]) => !taken.includes(one)) ?? [];
+    return desk ? this.#offer(desk, ask(...JOINTS[questions.get(goal.question).joint]), [goalKey(goal.question)]) : null;
   }
 
   #offer(desk, says, about) {
@@ -120,9 +169,14 @@ export class Offers {
     return { id: request, desk, request, says, quote: quotes.join(" … ") || null, about };
   }
 
-  /** Takes offers off the list, because the visitor said yes. Returns them. */
+  /** Whether these words were ever offered. */
+  has(id) {
+    return this.#made.has(id);
+  }
+
+  /** Takes offers off the list, because the visitor said yes. Returns those that have no answer yet: { desk, request, about }. */
   take(ids) {
-    const taken = ids.map((id) => this.#made.get(id)).filter(Boolean);
+    const taken = ids.map((id) => this.#made.get(id)).filter((offer) => offer && [...offer.about].some((one) => !this.#answers.has(`${offer.desk} ${one}`)));
     for (const { about } of taken) about.forEach((one) => this.#settled.add(one));
     return taken;
   }
@@ -139,19 +193,34 @@ export class Offers {
     this.#settled.add(GOAL);
   }
 
-  /** A request went to a desk, or the visitor stopped it. Nobody offers the same once more. */
-  settle(desk, request) {
+  /**
+   * A desk has answered this request with these cards, or the visitor would not send it, and then `cards` is
+   * null. Nobody offers the same once more. A card belongs to those things in the request that it names among its
+   * goals, and to all of them when it names none.
+   */
+  settle(desk, request, cards) {
+    const asked = [...this.#made.get(request)?.about ?? this.#aboutIn(desk, request)];
+    const isOn = ({ goals = [] }, about) => goals.some((id) => goalKey(id) === about);
+    for (const about of asked) {
+      const key = `${desk} ${about}`;
+      if (!cards) this.#settled.add(about);
+      else this.#answers.set(key, [...new Set([...this.#answers.get(key) ?? [], ...cards.filter((card) => isOn(card, about) || !asked.some((one) => isOn(card, one))).map(({ ref }) => ref)])]);
+    }
+  }
+
+  // What a request is about that the visitor or an AI has put in words.
+  #aboutIn(desk, request) {
     const { finder, joint } = this.#visit, topics = topicsIn(request);
-    for (const [kind, about] of Object.entries(ABOUT_LIFE)) if (about.desk === desk && topics.includes(about.topic)) this.#settled.add(kind);
-    for (const id of finder.readRequest(request, joint ?? undefined).asked) this.#settled.add(`${GOAL}${suffixOf(id)}`);
+    return [...KINDS.filter((kind) => ABOUT_LIFE[kind].desk === desk && topics.includes(ABOUT_LIFE[kind].topic)), ...finder.readRequest(request, joint ?? undefined).asked.map(goalKey)];
   }
 
   snapshot() {
-    return { told: [...this.#told], settled: [...this.#settled] };
+    return { told: [...this.#told], settled: [...this.#settled], answers: [...this.#answers] };
   }
 
-  restore({ told = [], settled = [] } = {}) {
+  restore({ told = [], settled = [], answers = [] } = {}) {
     this.#told = new Map(told.filter(([kind]) => KINDS.includes(kind)));
     this.#settled = new Set(settled);
+    this.#answers = new Map(answers);
   }
 }
