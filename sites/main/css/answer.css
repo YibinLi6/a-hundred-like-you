@@ -104,11 +104,13 @@
 .levels b { padding-bottom: .55rem; font: 640 2.125rem/1 var(--display); }
 .levels .counts span { font-weight: 700; }
 .levels + .t-head { margin-top: 1.5rem; }
-/* The wider groups behind the number, each with its size and its figure. A tap shows one on the stage. */
+/* The wider groups behind the number, each with its size and its figure. A tap shows one on the stage. The figure
+   stands below the words when it would leave them no room beside it, as "12 de cada 100" can. */
 .groups { margin-block: .75rem 2rem; }
 #limits h3 { margin-top: 2rem; }
 #limits .t-head + p { margin-top: .75rem; font-size: 1.3125rem; }
-.groups button { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; width: 100%; min-height: var(--touch); padding: .7rem 0 .8rem; border-top: var(--line) solid var(--ink); text-align: start; font-size: 1.3125rem; line-height: 1.3; }
+.groups button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; width: 100%; min-height: var(--touch); padding: .7rem 0 .8rem; border-top: var(--line) solid var(--ink); text-align: start; font-size: 1.3125rem; line-height: 1.3; }
+.groups span { flex: 1 1 9.75rem; }
 .groups b { flex: none; font: 640 1.5rem/1 var(--display); }
 .groups button[aria-pressed="true"] { margin-inline: -1rem; width: calc(100% + 2rem); padding-inline: 1rem; background: var(--ink); color: var(--ground); --ring: var(--ground); }
 @media (forced-colors: active) { .groups button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; } }
