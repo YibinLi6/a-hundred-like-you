@@ -49,7 +49,7 @@ export default {
   // Judgements: ../judgements.js
   mind: "nervos*/medo/ansios*/preocupad*/dúvidas/perguntas/receio/inquiet*/assustad*",
   fair: `pergunt*/dizer/saber/sabe/sei/decid* … se/que/qual/quanto … … @more | mais ou menos | pergunt*/dizer/saber/sabe/sei … se … … melhor*/pior*/segur* | não é normal/grave/provável | pergunt*/dizer/saber/sabe/sei … se … normal/grave | normal … @mind | @mind … normal/natural | não hesite*/espere*/demore* … ligu*/ligar | que/qual/quais/quantas … hipóteses/chances/probabilidade*/possibilidades | não posso/pode/sei … hipóteses/chances/probabilidade*/provável
-    melhor perguntar/falar/ligar/se | é melhor que/ir/ver/consultar | seria melhor | melhor/pior que antes | melhor/pior do que antes | melhor que eu/nós | melhor do que eu/nós | melhor do que esta/qualquer página/site | melhor pessoa/altura/forma/maneira/entrada/momento/caminho | conhece* … melhor | boa/bom ideia/pergunta/altura/ocasião/oportunidade/momento/perguntar/falar/saber/levar`,
+    melhor perguntar/falar/ligar/se | é melhor que/ir/ver/consultar | seria melhor | melhor/pior que antes | melhor/pior do que antes | melhor que eu/nós | melhor do que eu/nós | melhor do que esta/qualquer página/site | melhor pessoa/altura/forma/maneira/entrada/momento/caminho | conhece* … melhor | boa/bom ideia/pergunta/altura/ocasião/oportunidade/momento/perguntar/falar/saber/levar | pelo/ao/ou/nem/a menos`,
   sign: "inchad*/inchaç*/dor/dores/dói/vermelh*/nódoa*/hematoma*/quente/calor/formigueiro/dormen*/rígid*/rigidez/sangu*/sangr*/ferida/cicatriz/líquido/cãibra*/perna/pernas/pé/tornozelo/músculo*",
   alarm: "panturrilha*/peito/respir*/fôlego/febre/temperatura/pus/coágulo*/trombo*/desmai*/tosse/infeç*/infet*/inflam*/arrepios/tontura* | barriga da perna",
   calm: "é/são/parece/está … normal/normais/comum/comuns/habitual/frequente*/natural/inofensiv* | nada de grave/sério/especial/mal | nada demais | passa/passará/desaparece | vai passar | não … grave/graves/perigos*/preocup* | faz parte … cicatrização/recuperação",
@@ -65,10 +65,11 @@ export default {
   near: "de/que/para/a/ao/o/os/as/à/às/um/uma/seu/sua/nenhum/nenhuma/se/lhe/isso/isto/já/agora/nem/necessário/preciso/necessidade/motivo/razão/pena/ir",
   medic: "médico/médica/doutor/doutora/enfermeira/enfermeiro/cirurgião/cirurgiã/urgência/urgências/hospital/ambulância/111/999/112/ninguém",
   calling: "ligar/ligue/ligues/telefon*/chamar/chame/chames | ir/vá/ver/consult*/incomod*/contact*/visit*/avis*/inform* …near @medic",
-  needless: "não precisa/precisas/necessita/tem/tens/há/é/vale/adianta …near @calling | não precisa/precisas/necessita …near @medic | sem necessidade/motivo …near @calling | desnecessário …near @calling | escusa/escusas/escusado …near @calling",
-  uncall: "não/nunca ligue/ligues/chame/chames/telefone/telefones | não vá/vás/incomode/consulte/contacte/visite …near @medic | não há/tem/existe … preocup*/alarm* | nada … preocup* | não deve/deves/devia/devias/deveria …near @calling",
+  unable: "nunca/não/nada/ninguém … sem @medic/falar/perguntar/um/consultar",
+  needless: "não precisa/precisas/necessita/tem/tens/há/é/vale/adianta …near @calling | não precisa/precisas/necessita …near @medic | sem necessidade/motivo …near @calling | desnecessário …near @calling | escusa/escusas/escusado …near @calling | sem médico/doutor/enfermeira/hospital/ambulância | sem um/o/ver/ligar/chamar/incomodar médico/o/um/ao | não é/são caso/assunto/coisa/nada para/de/do … médico/doutor/hospital/urgências | 111/999 não pode/poderá/serve/ajuda",
+  uncall: "não/nunca ligue/ligues/chame/chames/telefone/telefones | não vá/vás/incomode/consulte/contacte/visite …near @medic | não há/tem/existe … preocup*/alarm* | nada … preocup* | não deve/deves/devia/devias/deveria …near @calling | esperar/espere para/antes/com de/ligar/chamar/a … ligar/chamar/111/999/médico | esperar/espere para ligar/chamar | esqueça/esquece/evite/evita …near @calling/@medic | não ligar/chamar/telefonar/incomodar",
   sort: `cerâmica/metal/metálic*/plástico/titânio/cimentad*/robô*/robótic* | minimamente invasiv* | prótese/próteses/joelho/joelhos/anca/ancas/implante/implantes parcial/parciais/total/totais/completa/completas/moderna/modernas/modernos/recentes
     anestesia geral/raquidiana/espinal/epidural/local | via anterior/posterior/lateral`,
   more: `melhor*/pior*/superior*/inferior* | mais/menos tempo/anos/depressa/rápid*/rapidamente/cedo/segur*/fort*/leve*/fáci*/difíci*/resistent*/durador*/natura*/estáve*/precis*/confortáve*/dor/dores/doloros*/problemas/complicações/vezes/prováv*/do/que
-    dura/duram/dói/doem/desgasta*/solta*/recupera*/aguenta* …near mais/menos/antes`,
+    dura/duram/dói/doem/desgasta*/solta*/recupera*/aguenta* …near mais/menos/antes | menos`,
 };

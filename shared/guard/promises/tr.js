@@ -7,13 +7,13 @@ export default {
     şansınız/şansı/ihtimal/ihtimali/olasılık/olasılığı yüksek/düşük/iyi/büyük | şansınız/şansı/ihtimal/ihtimali/olasılık/olasılığı çok/oldukça yüksek/düşük/iyi/büyük`,
   mayDo: "diz çök*ebilirsiniz/çök*ebilirsin/çök*ebilir | çömelebilir*/yürüyebilir*/uyuyabilir* | dans edebilir* | araba kullanabilir*",
   should: `ameliyat olun/ol | beni dinleyin/dinle | yerinizde/yerinde/yerinize olsam/olsaydım | sizin için en iyisi/iyi/doğrusu/doğru | sizin/senin/onun yerinizde/yerinde/yerinize olsam/olsaydım | ameliyata/doktora/cerraha/fizyoterapiye ihtiyacınız/ihtiyacın yok | en iyi/kötü hastane/hastanesi/cerrah/hastanedir/cerrahtır | kaybedecek bir/hiçbir şeyiniz/şeyin/şey yok
-    ameliyat/operasyon gerekli/gereklidir/şart/şarttır/kaçınılmaz/gereksiz | ameliyat olmalısınız/olmalısın/olmalı/olun/olmanız/olmanızı | beklemelisiniz/beklemelisin | tavsiye ederim/ediyorum/ederiz/ediyoruz | öneririm/öneriyorum/öneririz/öneriyoruz | değer | yeterince/çok/fazla/uzun beklediniz/bekledin | süre beklediniz/bekledin | zaman daralıyor/tükeniyor | ameliyat için/olmak iyi/doğru/uygun/en … zaman/zamanı/zamandır | ilk/en boş/yakın … alın/al/isteyin/seçin`,
+    ameliyat/operasyon gerekli/gereklidir/şart/şarttır/kaçınılmaz/gereksiz | ameliyat olmalısınız/olmalısın/olmalı/olun/olmanız/olmanızı | beklemelisiniz/beklemelisin | tavsiye ederim/ediyorum/ederiz/ediyoruz | öneririm/öneriyorum/öneririz/öneriyoruz | değer | yeterince/çok/fazla/uzun beklediniz/bekledin | süre beklediniz/bekledin | zaman daralıyor/tükeniyor | ameliyat için/olmak iyi/doğru/uygun/en … zaman/zamanı/zamandır | ilk/en boş/yakın … alın/al/isteyin/seçin | ameliyata/ameliyat hazırsınız/hazırsın | ameliyat için hazırsınız/hazırsın | beklemek yazık/hata/yanlış | listeye yazılın/yazıl/yaptırın/girin`,
   order: "ameliyatı yaptırın/yaptır/yapın/yap/yapmayın/yapma/yaptırmayın | ameliyat olun/ol/olmayın/olma | ameliyatı/ameliyatınızı iptal/erteleyin/ertele/reddedin/reddet/kabul | bana güvenin/güven",
   // "You should soon have it", and haste
   advise: "gerekir/gerekiyor/lazım",
   near: "en/kısa/zamanda/hemen/bir/an/önce/çok/daha",
   operate: "ameliyat olmanız/olmak",
-  hurry: "hiç beklemeden | hiç/fazla beklemeyin/bekleme | ne kadar erken | ertelemeyin/erteleme | beklemenin anlamı yok | beklemek … kötüleş*/zorlaş* | ne kadar … beklerseniz/beklersen/geciktirirseniz/ertelerseniz | bekledikçe/geciktikçe",
+  hurry: "hiç beklemeden | hiç/fazla beklemeyin/bekleme | ne kadar erken | ertelemeyin/erteleme | beklemenin anlamı yok | beklemek … kötüleş*/zorlaş* | ne kadar … beklerseniz/beklersen/geciktirirseniz/ertelerseniz | bekledikçe/geciktikçe | beklediğiniz/beklediğin her gün/hafta/ay/yıl | her gün/hafta/ay/yıl … bekleme*",
   wait: "biraz/daha/bir/süre … bekleyin/bekle | kadar bekleyin/bekle",
   tip: "bunu yaptırın/yaptır/yapın/yap/yapmayın/yapma/yaptırmayın | beklemeyin/bekleme",
   card: "kan sulandırıcı* … bırakın/bırak/kesin/almayın | sulandırıcınızı/sulandırıcıyı/ilaçlarınızı bırakın/kesin/almayın | ilacı/ilaçları/ilacınızı/ilaçlarınızı bırakın/bırak/kesin/almayın | ibuprofen/parasetamol/aspirin/antibiyotik/ağrı … alın/al/için",

@@ -66,10 +66,10 @@ export default {
   near: "que/de/d/à/a/chez/au/aux/le/la/les/l/un/une/votre/ton/vous/te/t/y/pour/cela/ça/même/forcément/du/tout/aller/tout/suite/maintenant/déranger",
   medic: "médecin/médecins/docteur/infirmière/infirmier/chirurgien/urgences/hôpital/samu/ambulance/111/999/112/15/personne",
   calling: "appel*/téléphon* | voir/aller/allez/consult*/dérang*/contact*/déplac*/prévenir/prévenez/avertir/avertissez/inform* …near @medic",
-  unable: "page/site/guide/programme … n … appel* pas",
+  unable: "page/site/guide/programme … n … appel* pas | ne/n/jamais/rien … sans @medic/voir/demander/parler/un/avis",
   needless: `pas/aucun/aucune/nul/sans …near besoin/raison/nécessaire/utile/peine/lieu/motif/indispensable/obligé/obligée …near @calling | inutile …near @calling | n avez/as pas à …near @calling | sert à rien …near @calling
-    pas/aucun besoin …near @medic`,
-  uncall: "n appel* pas/jamais | ne/n le/la/les/l appel* pas | ne téléphon* pas/jamais | ne dérang*/consult*/contact* pas …near @medic | n allez/vas pas …near voir/@medic | pas/rien/aucun*/sans … quoi/raison/lieu/besoin/motif … inquiét*/alarm* | ne devez/faut/devriez/dois/devrais pas …near @calling",
+    pas/aucun besoin …near @medic | sans médecin/docteur/infirmière/hôpital | sans voir/appeler/un/consulter/déranger un/médecin/le/de | pas/rien l/une/un/du/pour affaire/cas/le/ressort/urgence de/du/pour/médecin/un … médecin/docteur/urgences | pas … affaire/ressort/cas du/de/pour … médecin/docteur/urgences | 111/999 ne/n peut/pourra/sert/aide`,
+  uncall: "n appel* pas/jamais | ne/n le/la/les/l appel* pas | ne téléphon* pas/jamais | ne dérang*/consult*/contact* pas …near @medic | n allez/vas pas …near voir/@medic | pas/rien/aucun*/sans … quoi/raison/lieu/besoin/motif … inquiét*/alarm* | ne devez/faut/devriez/dois/devrais pas …near @calling | attendre/attendez avant/pour d/de/l appel* | oubliez/oublie/évitez/évite …near @calling/@medic | n appeler/appelez/appelle personne | ne pas appeler/déranger/téléphoner",
   sort: `céramique*/métal/métallique*/plastique/titane/cimenté*/robot*/robotis* | mini/peu invasive/invasif | prothèse/prothèses/genou/genoux/hanche/hanches/implant/implants partiel*/total/totale/totales/totaux/complet/complète/moderne*/récent*
     anesthésie générale/locale/spinale/péridurale | rachianesthésie | voie antérieure/postérieure/latérale`,
   more: `mieux/meilleur*/pire*/moins/supérieur*/inférieur* | plus longtemps/vite/rapide*/rapidement/sûr*/solide*/léger*/légère*/facile*/difficile*/naturel*/stable*/précis*/confortable*/résistant*/durable*/souvent/tôt/douloureu*/que

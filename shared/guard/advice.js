@@ -29,7 +29,7 @@ const FUTURE = {
 const inFull = (sentence) => sentence.replace(/(?<=\p{L})['’]ll(?!\p{L})/giu, " will").replace(/(?<=\b(?:you|they|we))['’]re(?!\p{L})/giu, " are").replace(/(?<=\b(?:she|he))['’]s(?!\p{L})/giu, " is");
 // "Detrás", "bras" and "vous préférez" only look like it, and "can" is told by what follows.
 const NO_FUTURE = "podr|poder|potr|pourr|(?:de|a)?tr|br|gr|embarr|extr|camer|desir|esper|prefer|consider|oper|liber|respir|tir|retir|vir|montr|entr|rentr|assur|mesur|cour";
-const POLITE = "(?:please|just|so|then|yes|no|well|ok|okay|and|but|definitely|simply|por favor|si|pues|entonces|s il vous plait|oui|non|alors|donc|bitte|ja|nein|dann|also|einfach|per favore|quindi|allora|sim|nao|entao|prosze|tak|nie|wiec|va rog|da|nu|atunci|lutfen|evet|hayir)";
+const POLITE = "(?:please|go|just|so|then|yes|no|well|ok|okay|and|but|definitely|simply|por favor|si|pues|entonces|s il vous plait|oui|non|alors|donc|bitte|ja|nein|dann|also|einfach|per favore|quindi|allora|sim|nao|entao|prosze|tak|nie|wiec|va rog|da|nu|atunci|lutfen|evet|hayir)";
 const NOT_NO = POLITE.replace(/\|(?:no|non|nao|nie|nu|nein|hayir)(?=\|)/g, ""); // "Não espere até amanhã" says not to
 const MAY_LEAVE_OUT_WHO = ["es", "it", "pt", "pl", "ro"];
 
@@ -68,6 +68,8 @@ function rulesOf(code) {
     byThen: whole(saysThat("may"), line("mayDo")),
     card: whole(line("card")),
     no: whole(line("no")),
+    not: whole(line("not")),
+    turn: new RegExp(` / (?!${line("that")} )| ${line("turn")} `),
     quiet: whole(line("quiet")),
   };
 }
@@ -111,14 +113,15 @@ export function advises(text, { asked = false, language = null, visitorText = ""
     const clauses = withoutTimes(sentence).split(CLAUSE), called = clauses.findIndex(callsForHelp);
     // "It would be better to call 111" is no advice, and in "Don't wait. Call 999" there is none either.
     const isByHelp = called >= 0 || calls(at - 1) || calls(at + 1);
-    return rules.some(({ read, never, should, hurry, byThen, order, tip, wait, card, no, quiet }) => {
+    return rules.some(({ read, never, should, hurry, byThen, order, tip, wait, card, no, not, turn, quiet }) => {
       const loudIn = (some) => {
         const words = some.map((clause) => plain(read(clause))).filter(Boolean).join(" / ");
         return (HAN.test(words) ? words.replace(TIME_IN_HAN, A_TIME) : words).replace(quiet, "~");
       };
       const loud = loudIn(clauses);
       const [others, before] = called < 0 ? [loud, loud] : [clauses.filter((clause) => !callsForHelp(clause)), clauses.slice(0, called)].map(loudIn);
-      const says = (pattern, words = loud) => [...words.matchAll(pattern)].some(({ index }) => words.slice(0, index).search(no) < 0);
+      const isTakenBack = (left) => left.search(no) >= 0 || left.split(turn).at(-1).search(not) >= 0;
+      const says = (pattern, words = loud) => [...words.matchAll(pattern)].some(({ index }) => !isTakenBack(words.slice(0, index)));
       if (says(never) || says(should, others) || says(order, others)) return true;
       return !hasSource && (says(card) || ((says(tip) || says(hurry)) && !isByHelp) || (says(wait, before) && !calls(at - 1)) || (loud.includes(A_TIME) && says(byThen)));
     });

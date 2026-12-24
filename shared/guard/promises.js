@@ -24,6 +24,8 @@
 //   tip      an order that only a card may give: "do it", "don't wait"
 //   card     what else only a card may say: about medicines, or that somebody can kneel afterwards
 //   no       words before it that take it back: "nobody can say whether you will kneel"
+//   not      these do so only within their own clause: "don't dither, have it done" is advice. A clause
+//            ends at a comma or at one of the words of turn, unless it goes on with one of that
 //   quiet    what only looks like one of these
 
 import { LanguageFiles } from "../agents/language-files.js";

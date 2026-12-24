@@ -50,7 +50,7 @@ export default {
   // Judgements: ../judgements.js
   mind: "nervos*/paura/ansios*/ansia/preoccupat*/domande/dubbi/agitat*/inquiet*",
   fair: `chied*/dire/dirle/sapere/sa/so/decid* … se/quale/quali/quanto … … @more | chied*/dire/dirle/sapere/sa/so … se … … miglior*/meglio/peggio*/sicur* | non è normale/grave/probabile | chied*/dire/dirle/sapere/sa/so … se … normale/grave | normale … @mind | @mind … normale/naturale | non esit*/aspett* … chiam* | quali/quale/che/quante … possibilità/probabilità | non posso/può/so … possibilità/probabilità/probabile
-    meglio chiedere/parlare/chiamare/se/non | è meglio che | sarebbe meglio | meglio/peggio di prima | persona/modo/momento/ingresso migliore | miglior/migliore modo/momento/ingresso/persona | buona/buon idea/domanda/occasione/momento`,
+    meglio chiedere/parlare/chiamare/se/non | è meglio che | sarebbe meglio | meglio/peggio di prima | persona/modo/momento/ingresso migliore | miglior/migliore modo/momento/ingresso/persona | buona/buon idea/domanda/occasione/momento | o/a/almeno/lo/per/di/il meno | più o meno`,
   sign: "gonfi*/dolor*/male/ross*/arross*/livid*/cald*/calore/formicol*/intorpid*/rigid*/sangu*/ferita/cicatrice/liquido/cramp*/gamba/gambe/piede/caviglia/muscol*",
   alarm: "polpacci*/petto/respir*/fiato/febbre/temperatura/pus/coagul*/tromb*/sven*/toss*/infez*/infett*/infiamm*/brividi/capogir*",
   calm: "è/sono/sembra … normal*/frequent*/comun*/natural*/innocu*/previst* | niente/nulla di grave/serio/strano/male | passa/passerà/sparisce/sparirà | va via | non … grave/gravi/pericolos*/preoccup* | fa parte … guarigione/recupero",
@@ -66,11 +66,11 @@ export default {
   near: "che/di/a/ad/al/all/dal/il/lo/la/i/gli/le/un/uno/una/suo/sua/tuo/nessun/nessuno/si/ci/per/questo/ora/subito/neanche/nemmeno/proprio/necessario/bisogno/motivo/ragione/pena/è/c",
   medic: "medico/medica/dottore/dottoressa/infermiera/chirurgo/ospedale/ambulanza/pronto/111/999/112/nessuno",
   calling: "chiam*/telefon* | andare/vada/vedere/consult*/disturb*/contatt*/avvis*/inform* …near @medic",
-  unable: "pagina/sito/guida/programma … non … chiam*/telefon*/contatt*",
-  needless: "non serve/occorre/bisogna/ha/hai/è/c/vale …near @calling | non serve/occorre …near @medic | non le/ti/gli/vi/ci serve/occorre …near @calling/@medic | non ha/hai/c/è …near bisogno …near @medic | inutile …near @calling | senza bisogno/motivo …near @calling",
-  uncall: "non chiam*/telefon* | non la/lo/li/le chiam* | non vada/andare/disturb*/consult*/contatt* …near @medic | nulla/niente … preoccup*/allarm* | non c è … motivo/ragione/bisogno … preoccup*/allarm* | non deve/devi/dovrebbe/dovresti …near @calling",
+  unable: "pagina/sito/guida/programma … non … chiam*/telefon*/contatt* | mai/non/nulla/niente … senza @medic/chiedere/parlare/un/sentire",
+  needless: "non serve/occorre/bisogna/ha/hai/è/c/vale …near @calling | non serve/occorre …near @medic | non le/ti/gli/vi/ci serve/occorre …near @calling/@medic | non ha/hai/c/è …near bisogno …near @medic | inutile …near @calling | senza bisogno/motivo …near @calling | senza medico/dottore/infermiera/ospedale/ambulanza | senza un/il/vedere/chiamare/disturbare medico/il/un/dottore | non è/sono una/un/cosa/caso/roba/faccenda cosa/caso/da/per/roba … medico/dottore/ospedale/pronto | 111/999 non può/potrà/serve/aiuta",
+  uncall: "non chiam*/telefon* | non la/lo/li/le chiam* | non vada/andare/disturb*/consult*/contatt* …near @medic | nulla/niente … preoccup*/allarm* | non c è … motivo/ragione/bisogno … preoccup*/allarm* | non deve/devi/dovrebbe/dovresti …near @calling | aspettare/aspetti/attendere a/prima/per di/chiamare/telefonare … @calling/111/999/medico | aspettare a/per chiamare/telefonare | lasci/lascia perdere …near @calling/@medic | dimentichi/dimentica/eviti/evita …near @calling/@medic",
   sort: `ceramica/metallo/metallic*/plastica/titanio/cementat*/robot*/robotic*/mininvasiv* | protesi/ginocchio/ginocchia/anca/anche/impianto/impianti parziale/parziali/totale/totali/completa/complete/completo/moderna/moderne/moderni/recenti
     anestesia spinale/generale/epidurale/locale | accesso/via anteriore/posteriore/laterale`,
   more: `meglio/miglior*/peggio/peggior*/superior*/inferior* | più/meno a/tempo/velocemente/rapidamente/rapid*/veloc*/presto/sicur*/fort*/legger*/facil*/difficil*/resistent*/durevol*/natural*/stabil*/precis*/comod*/dolor*/problemi/complicazioni/spesso/probabil*/male
-    dura/durano/consuma*/recuper*/guar*/allent*/regge/reggono/duole/dolgono/fa/fanno …near più/meno/prima | prima a/in/al/di casa/piedi/lavoro/una | più/meno anni/tempo/volte/rischios*/pericolos*/sangue`,
+    dura/durano/consuma*/recuper*/guar*/allent*/regge/reggono/duole/dolgono/fa/fanno …near più/meno/prima | prima a/in/al/di casa/piedi/lavoro/una | più/meno anni/tempo/volte/rischios*/pericolos*/sangue | meno`,
 };

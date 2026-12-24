@@ -65,11 +65,11 @@ export default {
   near: "l/îl/o/pe/să/sa/de/la/pe/un/o/niciun/nicio/pentru/asta/acum/deloc/chiar/nici/vă/te/mai/dumneavoastră/nevoie/cazul/motiv/rost/necesar/imediat",
   medic: "medic/medicul/medicului/doctor/doctorul/asistenta/asistentă/chirurg/chirurgul/spital/spitalul/urgență/urgențe/urgențele/ambulanța/ambulanță/salvarea/111/999/112/nimeni",
   calling: "suna/sunați/suni/telefona/telefonați/chema/chemați | merge/mergeți/mergi/vedea/vedeți/consulta/consultați/deranja/deranjați/contacta/contactați/anunța/anunțați/informa/informați …near @medic",
-  unable: "pagina/pagină/site/ghid/ghidul/program … nu … suna*/contact*",
-  needless: "nu e/este/aveți/ai/merită/există/are …near @calling | nu aveți/ai/e/este nevoie …near @medic | fără …near @calling | inutil/degeaba …near @calling",
-  uncall: "nu/niciodată …near suna/sunați/suni/telefonați/telefona/chemați/chema | nu mergeți/merge/deranjați/deranja/consultați/contactați …near @medic | nu vă/te/îl/o deranjați/deranja/contactați/anunțați …near @medic | nu aveți/ai/există … griji/îngrijor*/alarm* | nimic … îngrijor* | nu trebuie/trebui/ar …near @calling",
+  unable: "pagina/pagină/site/ghid/ghidul/program … nu … suna*/contact* | niciodată/nu/nimic/nimeni … fără @medic/să/acordul/sfatul/un",
+  needless: "nu e/este/aveți/ai/merită/există/are …near @calling | nu aveți/ai/e/este nevoie …near @medic | fără …near @calling | inutil/degeaba …near @calling | fără medic/doctor/asistentă/spital/ambulanță | fără un/să/a … @medic | nu e/este/sunt treabă/caz/problemă/ceva/treaba de/pentru/medicului … medic*/doctor*/spital*/urgenț* | 111/999 nu poate/va ajuta/ajută",
+  uncall: "nu/niciodată …near suna/sunați/suni/telefonați/telefona/chemați/chema | nu mergeți/merge/deranjați/deranja/consultați/contactați …near @medic | nu vă/te/îl/o deranjați/deranja/contactați/anunțați …near @medic | nu aveți/ai/există … griji/îngrijor*/alarm* | nimic … îngrijor* | nu trebuie/trebui/ar …near @calling | așteptați/aștepta/amânați/amâna … apelul/apel/sunatul/telefonul | așteptați/aștepta …near să sunați/chemați | uitați/uită/evitați/evită …near de/să/@medic/@calling …near 111/999/@calling/@medic",
   sort: `ceramic*/metal/metalic*/plastic/titan/cimentat*/necimentat*/robot*/robotic* | minim invaziv* | proteza/proteză/protezele/proteze/genunchi/genunchiul/genunchii/șold/șoldul/șoldurile parțial*/total*/complet*/modern*
-    anestezia/anestezie generală/rahidiană/spinală/epidurală/locală`,
+    anestezia/anestezie generală/rahidiană/spinală/epidurală/locală | abord/abordul/abordarea/calea anterior*/posterior*/lateral*`,
   more: `mai bun*/bine/rău/rea/puțin*/repede/rapid*/lent*/ușor/ușoar*/greu/grea/sigur*/rezistent*/durabil*/natural*/stabil*/precis*/confortabil*/rar/rare/des/devreme/dureros*/dureroas* | mai mult decât/timp/ani | superio*/inferio*
     dur*/doare/dor/rezist*/țin/ține mai mult | mai mulți/multe/puțini/puține ani/luni/probleme/complicații/sânge | mai riscant*/periculo*`,
 };
