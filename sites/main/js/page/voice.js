@@ -169,8 +169,8 @@ export function openVoice(page, { base, saved = null }) {
   const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
 
   // What a site sent comes on stage. The words of our own desks are in the list of who was asked, and their
-  // cards here. Another team's website has no cards, so its words come. Together with what one of our desks
-  // had to say on the same message, before or after it, they are one answer.
+  // cards here. Another team's website has no cards, so its words come. All that comes back on the same
+  // message is one answer, and stands there together.
   agents.on("partner-reply", ({ site, request, shown = [], failed, declined }) => {
     const isTheirs = site?.kind === "partner";
     if (isTheirs && !failed && !declined) return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
@@ -182,9 +182,8 @@ export function openVoice(page, { base, saved = null }) {
   });
 
   function bring(refs) {
-    const both = [...sent, ...refs].toSorted((one, other) => isReply(other) - isReply(one));
-    const goesOn = isOnStage() && isReply(both[0]);
-    sent = goesOn ? both : refs;
+    const goesOn = isOnStage();
+    sent = goesOn ? [...new Set([...sent, ...refs])].toSorted((one, other) => isReply(other) - isReply(one)) : refs;
     page.show(sent, { replace: goesOn });
   }
 

@@ -25,7 +25,7 @@ const SCENES = {
   "the pain": { place: { scene: "answer", view: "pain", question: "knee-kneel" }, elsewhere: ".next" },
   "what came back": { place: { scene: "answer", view: "found", refs: ["E01", "H01"], question: "knee-kneel" } },
   "what another team wrote": { place: { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" } },
-  "the sheet": { place: { scene: "sheet" }, elsewhere: ".side" }, // its buttons are in the first window, and come when it has been read
+  "the sheet": { place: { scene: "sheet" }, elsewhere: ".takes" }, // its buttons are in the first window, and come when it has been read
 };
 
 /** Goes with the keys to every control there is, forwards and backwards. Each of them has to be in sight, with a ring around it. */
