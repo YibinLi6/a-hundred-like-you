@@ -21,13 +21,15 @@ The page always says what became of the others. Of a hundred such women, 30 more
 
 ## Try it in three minutes
 
-No key needed. We pay for a daily amount of AI. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' websites can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
+No key needed.
 
 1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again". An agent finds the questions that people were really asked, and quotes the words it heard.
 2. Keep both goals and tap four answers. A hundred people show how it went. Switch to **Everyone**, or tap what is underlined and become somebody else.
 3. The guide has noticed *I live alone*, and wants to ask two other websites about it. Read the exact words, then press **Ask both**.
 4. Open **256 desks** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
 5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Then play the AI and try to make it lie.
+
+There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' websites can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
 
 Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the whole page follows. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. An AI made both translations. [Who has checked them](docs/LANGUAGES.md) is written down.
 
@@ -62,7 +64,7 @@ The hospital desks are not in the guide's network when the page loads. The visit
 
 It asks other teams, too. "What could I sow once I may kneel again?" is a question for [Sow Clock](https://wbavon.github.io/sow-clock/), a website that isn't ours. The visitor reads the question before it goes, and the answer stands under that website's name.
 
-And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). [Three other teams' sites already did](docs/checks/other-teams.md).
+And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). We tried it at [three other teams' sites](docs/checks/other-teams.md), and our figures arrived as we had sent them.
 
 ## The AI finds the words. Code does the counting.
 
@@ -131,10 +133,16 @@ With a model on your own computer nothing you type leaves it: start Ollama or LM
 | [`review/`](review/) | the attack on our own desks, with every program that was used |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
+| [`examples/`](examples/walking-group/) | a small website of a made-up walking group that asks ours |
+| [`data/`](data/) | the 256 hospitals: their names, towns and regions |
+| [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
+| [`tests/`](tests/) | the tests, among them whole visits in a real browser |
 | [`vendor/`](vendor/) | the official runtime and check, unmodified |
 
 ## Sources and licences
 
-Code: [Apache 2.0](LICENSE). Records: NHS England, Patient Reported Outcome Measures, 2022/23, 2023/24 and 2024/25. Contains information from NHS England, licensed under the current version of the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Typefaces: Jost and Atkinson Hyperlegible, SIL Open Font License. The people in the pictures are drawn by code and show nobody in particular.
+Code: [Apache 2.0](LICENSE). Records: NHS England, Patient Reported Outcome Measures, 2022/23, 2023/24 and 2024/25. Contains information from NHS England, licensed under the current version of the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Typefaces: Jost and Atkinson Hyperlegible, SIL Open Font License. The people in the pictures are drawn by code and show nobody in particular. [NOTICE](NOTICE) names the rest.
+
+Most of the questions come from the Oxford Hip Score, the Oxford Knee Score and EQ-5D. The first two belong to Oxford University Innovation, the third to EuroQol, and our licence does not cover them. We say in our own words what they ask.
 
 Made for the Open Agentic Web Challenge, December 2026 and January 2027.

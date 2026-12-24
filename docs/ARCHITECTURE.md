@@ -143,8 +143,9 @@ Traits and their bins, always in this order, `?` meaning not answered:
 
 The order of a question's traits is the order in which they matter. It was chosen on 2022/23, tested
 on 2023/24, and tested again on 2024/25 before anybody had looked at that year
-(`research/unseen-year.md`). Wording is our own. The official wording of the Oxford scores and EQ-5D
-belongs to its owners and is not reproduced.
+(`research/unseen-year.md`). Wording is our own. The official wording of the Oxford scores belongs to
+Oxford University Innovation, and that of EQ-5D to EuroQol. We don't show it. Some of the answers to tap
+are ordinary words that stand there as well, such as "mild" or "most nights".
 
 ## Hidden tables
 
