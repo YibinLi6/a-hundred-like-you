@@ -57,12 +57,13 @@ const whom = (question, match) => (Object.keys(match).length > 0 ? describeGroup
 function sayBlanked({ traits }, about, match, count) {
   const { sex, ...others } = about;
   if (!sex || !traits.includes("sex")) return [];
+  const blanked = count({ ...(match.sex ? match : about), sex: "?" }).people;
+  if (blanked === 0) return [];
   const had = el("a", { href: "#blank" }, "had to blank out");
-  const blanked = number(count({ ...(match.sex ? match : about), sex: "?" }).people);
-  if (match.sex) return [[`${blanked} more started out the same, but NHS England `, had, " whether they are women or men, so only their hospitals could count them."]];
+  if (match.sex) return [[`${number(blanked)} more started out the same, but NHS England `, had, " whether they are women or men, so only their hospitals could count them."]];
 
   const known = count(about).people;
   const isNext = Object.keys(others).every((trait) => match[trait]); // otherwise the reader wanted a wider group
   if (!isNext || known >= ENOUGH_PEOPLE) return [];
-  return [[`Only ${number(known)} of them are known to be ${sex === "woman" ? "women" : "men"}, too few for a fair figure: for ${blanked} more, NHS England `, had, " which of the two they are, and only their hospitals know."]];
+  return [[`Only ${number(known)} of them are known to be ${sex === "woman" ? "women" : "men"}, too few for a fair figure: for ${number(blanked)} more, NHS England `, had, " which of the two they are, and only their hospitals know."]];
 }
