@@ -1,7 +1,7 @@
 """Answers in the published files that we think were recorded wrongly.
 
-quality.py shows the evidence for each line and what it does to the figures, and faults.md describes
-it for NHS England. The site leaves out whatever the catalogue lists under leaveOut. This list is
+quality.py shows the evidence for each line and what it does to the figures, and faults.md says how
+to see it for yourself. The site leaves out whatever the catalogue lists under leaveOut. This list is
 ours: it says what should be there.
 
 Hospitals are given by the start of their code, never by name. The first three characters stand for

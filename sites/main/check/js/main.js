@@ -30,11 +30,15 @@ const REGION = "north-east";
 const find = (selector) => document.querySelector(selector);
 
 const started = [];
-/** Starts one part of the page. If it fails, `place` says why, the buttons of an experiment stay off, and the other parts go on. */
-const start = (place, work) => started.push(work().catch((error) => {
+/**
+ * Starts one part of the page. If it fails, `place` says why, the buttons of an experiment stay off, and `rest` goes:
+ * a selector for what would stand there with nothing in it. The other parts go on.
+ */
+const start = (place, work, rest = null) => started.push(work().catch((error) => {
   const experiment = find(place).closest(".try");
   for (const node of [find(place), experiment?.querySelector("[data-aloud]")]) if (node) node.textContent = sayError(error);
   if (experiment) fails(...experiment.querySelectorAll(".soon"));
+  if (rest) for (const node of document.querySelectorAll(rest)) node.hidden = true;
 }));
 
 const letPlaceGo = keepPlace();
@@ -75,7 +79,7 @@ start("#blank [data-file]", async () => new Blank(find("#blank"), await facts.ca
   throw new PlainError("The numbers for these pictures can't be loaded right now. Load the page again.", { cause });
 })));
 
-start("#change [data-status]", () => new Change(find("#change"), find("#prints")).open());
+start("#change [data-status]", () => new Change(find("#change"), find("#prints")).open(), "#change .bench");
 
 start("[data-any-missing]", async () => without({ table: find("[data-without]"), says: find("[data-any-missing]") }, await example));
 
@@ -86,15 +90,14 @@ start("#count [data-status]", async () => {
   const sources = files.map(({ copy, ...file }) => ({ ...file, copy: { ...copy, address: new URL(`check/${copy.path}`, SITE).href } }));
   const count = await counting;
   new OwnCount(find("#count"), { count, sources, seen: figureSeen(count.catalogue) });
-});
+}, "#count :is(.loom, .note)");
 
 start("[data-no-recipe]", async () => {
   const { recipe: about } = await numbers.catch((cause) => {
-    find("[data-recipe] dl").hidden = true;
     throw new PlainError("The formulas can't be loaded right now. Load the page again.", { cause });
   });
   recipe(find("[data-recipe]"), about);
-});
+}, "[data-recipe] dl");
 
 start("#lie [data-verdict]", async () => {
   const [count, partners] = await Promise.all([counting, partnering]);
@@ -107,7 +110,7 @@ start("#tap [data-status]", async () => {
   const [count, partners] = await Promise.all([counting, partnering, example]);
   taps = new Taps(find("#tap"), { count, partners, leaving });
   await taps.open();
-});
+}, "#tap :is(.press, .you, .floor)");
 
 start("[data-no-results]", async () => {
   await reading(find("[data-reading]")).catch((cause) => {

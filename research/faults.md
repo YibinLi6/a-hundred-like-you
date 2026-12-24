@@ -1,9 +1,9 @@
-# Six things to check in the PROMs record files
+# Six things that look wrong in the PROMs record files
 
-For the team at NHS England that publishes Patient Reported Outcome Measures (PROMs) for hip and knee replacement. A Hundred
-Like You is a website for people waiting for a new hip or knee. It counts, from your record files, how others got on. While
-checking the files we found six places where a column does not seem to hold what the data dictionary (version 3.4) says. We
-don't know why. This is about how answers were recorded. **It says nothing about care at these providers.**
+NHS England publishes Patient Reported Outcome Measures (PROMs) for hip and knee replacement, one row for each operation. A
+Hundred Like You counts from these files how people got on. In six places a column does not seem to hold what the data
+dictionary (version 3.4) says. We don't know why. This is about how answers were recorded. **It says nothing about care at these
+providers.** We have not sent this to NHS England yet.
 
 The files are the final releases: [knee 2022/23], [knee 2023/24], [knee 2024/25], [hip 2022/23], [hip 2023/24] and [hip
 2024/25]. "NT3" means every `Provider Code` that starts with NT3. "…" stands for `Knee Replacement` or `Hip Replacement`.
@@ -58,26 +58,26 @@ not name, in all three years.
 | 5, before | NVC | knee | 1 of 202 | 0 of 37 | 18 of 118 | 0.4% |
 | 6 | NVC | hip | 172 of 1,047 | 0 of 220 | 0 of 926 | under 0.1% |
 
-## What it may change in what you publish
+## What it may change in the published figures
 
-- **The list of outliers.** Points 5 and 6 change the joint score, because it is the sum of the twelve columns. Your [data
-  quality tables](https://files.digital.nhs.uk/DE/11C1E1/DQ%20Tables%202425.xlsx) (table 6b) list NVC04, NVC15, NVC20 and NVC28
-  as lower than expected on the Oxford Hip Score in 2022/23. Point 6 is strongest at these four. Their mean gain in the file is
-  11.5 points that year, and 25.3 and 22.8 in the two years after. Elsewhere it is 22.2.
+- **The list of outliers.** Points 5 and 6 change the joint score, because it is the sum of the twelve columns. NHS England's
+  [data quality tables](https://files.digital.nhs.uk/DE/11C1E1/DQ%20Tables%202425.xlsx) (table 6b) list NVC04, NVC15, NVC20 and
+  NVC28 as lower than expected on the Oxford Hip Score in 2022/23. Point 6 is strongest at these four. Their mean gain in the
+  file is 11.5 points that year, and 25.3 and 22.8 in the two years after. Elsewhere it is 22.2.
 - **The share who feel "much better".** If it is counted from `Post-Op Q Sucess`, points 1 and 4 affect it, most of all for hips
   in 2023/24. The release page says 84.8%. In this column it is 83.8%, and without NT3, NT4 and RRJ 85.3%.
 
 ## What else we noticed
 
-- The providers in points 1 to 6 have something in common. In your participation files, exactly as many second questionnaires
-  are down as sent as were returned: NT3, RGR and RRJ in all three years, NT4 in 2024/25 and NVC in 2023/24 and 2024/25. In
-  2022/23 this is so at five providers of NVC, among them the four of point 6. For RCB none is down as returned in any year, but
-  the record files hold 110 rows.
+- The providers in points 1 to 6 have something in common. In the participation files, exactly as many second questionnaires are
+  down as sent as were returned: NT3, RGR and RRJ in all three years, NT4 in 2024/25 and NVC in 2023/24 and 2024/25. In 2022/23
+  this is so at five providers of NVC, among them the four of point 6. For RCB none is down as returned in any year, but the
+  record files hold 110 rows.
 - In 2023/24 the participation file has no operations for NTP and 3,967 second questionnaires returned. The record files have
   none of them.
 - 57 rows (33 knees and 24 hips) are in the files of both 2022/23 and 2023/24. Every column is the same, apart from the scores
-  you predict and an age or sex hidden in one of them. Compare numbers as numbers: 2022/23 writes 48.000 where 2023/24 writes
-  48.
+  that NHS England predicts and an age or sex hidden in one of them. This shows only when numbers are compared as numbers,
+  because 2022/23 writes 48.000 where 2023/24 writes 48.
 - At RRJ, 20 to 43 rows in each file have a 3 in all twelve columns of the joint score after the operation. At all other
   providers together it is 1 to 6.
 
@@ -85,7 +85,7 @@ not name, in all three years.
 
 We leave the columns of points 1 to 6 out for these codes, in all three years. We use everything else in these rows, and we
 changed no value. On our site "much better" goes from 73.7 to 73.9 of 100 for knees and from 85.5 to 86.2 of 100 for hips. The
-evidence is in our repository, in `research/results/quality.json` under `faults`.
+evidence is in [results/quality.json](results/quality.json), under `faults`.
 
 [knee 2022/23]: https://files.digital.nhs.uk/B9/38D4D4/Knee%20Replacement%20Provider%202223.csv
 [knee 2023/24]: https://files.digital.nhs.uk/9B/B9F725/Knee%20Replacement%20Provider%202324%20upload.csv
