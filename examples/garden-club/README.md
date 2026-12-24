@@ -31,7 +31,8 @@ forms in the chat. Open http://127.0.0.1:8200/, put the key of your AI provider 
 and ask.
 
 To try it with a copy of A Hundred Like You on your own computer, run `npm run data`, `npm run build` and
-`npm run serve` first. Then `node examples/build.mjs garden-club` builds the club so that it asks that copy.
+`npm run serve` first. Then `node examples/build.mjs garden-club` builds the club so that it asks that copy, and
+tells you how to serve it.
 
 ## The files
 

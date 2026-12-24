@@ -6,7 +6,6 @@ import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { chromium } from "playwright-core";
 import { FEW, FEWEST_PEOPLE } from "../../kit/lib/answer.js";
 import { FEWEST_DESKS } from "../../kit/lib/region.js";
 import { ENOUGH } from "../../kit/lib/totals.js";
@@ -15,9 +14,10 @@ import { visibleText } from "../../tools/check-numbers.mjs";
 import { inRoot } from "../../tools/files.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
 import { faults, NONE } from "../check/helpers/layout.mjs";
+import { openChrome } from "../chrome.mjs";
 
 // This page holds nothing from the NHS records, so its tests don't wait for them.
-const browser = await chromium.launch({ channel: "chrome" }).catch(() => null);
+const browser = await openChrome().catch(() => null);
 const skip = browser ? false : "needs Google Chrome";
 const ADDRESS = "https://a-hundred.like-you.workers.dev/kit/for-hospitals/";
 /** They turn programs away, so we know their pages only from a search engine. A star says so. */

@@ -1,4 +1,5 @@
 import { PlainError } from "./plain-error.js";
+import { sumsIn } from "./sums.js";
 import { howMany } from "./text.js";
 
 /** What can stand between two values. If two of them fit alike, the first one is right: commas are in texts, too. */
@@ -12,9 +13,9 @@ const MOST_TO_LIST = 20;
  * Reads a CSV export: commas, semicolons or tabs between the values, quotes around values that need
  * them, any line ending.
  *
- * :return: { columns, repeated, rows, separator }. `columns` maps a heading to its position,
+ * :return: { columns, repeated, rows, separator, sums }. `columns` maps a heading to its position,
  *   `repeated` is a set of the headings that more than one column has, and `separator` is "commas",
- *   "semicolons" or "tabs"
+ *   "semicolons" or "tabs". `sums` are the lines that hold sums, each { row, word }. They are not in `rows`
  */
 export function parseCsv(text) {
   const separator = separatorIn(text);
@@ -28,11 +29,14 @@ export function parseCsv(text) {
     const between = SEPARATORS[separator];
     throw new PlainError(`Row ${uneven + 1} of the CSV has ${howMany(rows[uneven].length, "value")}, but the first line names ${headings.length} columns, with ${between} between them. Look at that row. A value with ${between} in it needs quotation marks around it.`);
   }
+  const below = rows.map((cells, i) => ({ cells, row: i + 1 })).slice(first + 1).filter(({ cells }) => isFilled(cells));
+  const sums = sumsIn(below.map(({ cells }) => cells));
   return {
     columns: new Map(headings.map((heading, i) => [heading, i])),
     repeated: new Set(headings.filter((heading, i) => headings.indexOf(heading) !== i)),
-    rows: rows.slice(first + 1).filter(isFilled),
+    rows: below.filter((_, at) => sums.every((sum) => sum.at !== at)).map(({ cells }) => cells),
     separator: SEPARATORS[separator],
+    sums: sums.map(({ at, word }) => ({ row: below[at].row, word })),
   };
 }
 
@@ -45,7 +49,7 @@ export function positionOf({ name, columns, repeated }, column) {
   if (at !== undefined) return at;
   const names = [...columns.keys()];
   const known = names.length > MOST_TO_LIST ? "" : ` The file has: ${names.join(" | ")}.`;
-  throw new PlainError(`${name} has no column "${column}". Check the spelling in the catalogue against the first line of the file.${known}`);
+  throw new PlainError(`${name} has no column "${column}", and the catalogue asks for it. The catalogue is the same for all desks. So if your file has another name for this column, write that down in a file with your own words, and give it with --words. README.md shows how.${known}`);
 }
 
 /** Every value in these columns once, with the number of times it is there. The most frequent comes first. */
@@ -100,5 +104,5 @@ function split(text, separator, most = Infinity) {
   return { rows, isCut: quoted };
 }
 
-/** An empty line is not a row. */
-const isFilled = (cells) => cells.length > 1 || cells[0] !== "";
+/** An empty line is not a row. Excel writes one as nothing but separators. */
+const isFilled = (cells) => cells.some((cell) => cell.trim() !== "");

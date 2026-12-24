@@ -5,14 +5,14 @@ import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright-core";
 import { headersFile } from "../../tools/headers.mjs";
 import { inRoot } from "../../tools/files.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
 import { SCENES } from "../../shared/crowd/scenes.js";
+import { openChrome } from "../chrome.mjs";
 import { serveDemo } from "./demo.mjs";
 
-const browser = await chromium.launch({ channel: "chrome" }).catch(() => null);
+const browser = await openChrome().catch(() => null);
 const skip = browser ? false : "needs Google Chrome";
 let site, server;
 

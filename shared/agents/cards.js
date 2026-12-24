@@ -2,6 +2,7 @@
 // the desk's agent only chooses among cards that exist and fit.
 
 import { sentencesOf } from "./caption.js";
+import { plain } from "./phrases.js";
 import { contentWords } from "./quotes.js";
 import { topicsIn } from "./topics.js";
 
@@ -12,13 +13,14 @@ export const NO_CARD = "There is no card on this.";
 
 // These words say nothing about the topic: every card here is about people with a new joint, and most of
 // them were in hospital. For work as a job there is a topic of its own. No card is about planes and plants,
-// which look like its "plan", nor about carrots, which look like its "carry".
+// which look like its "plan", nor about carrots, which look like its "carry". "When can I train again?" is
+// not about trains: of those the list of topics knows.
 const NO_TOPIC = new Set(`knee knees hip hips replacement replacements replaced operation op surgery people person help helps helped before after
   what which who when where why how many much time times long back even actually really still good better best first start thing things anything something
   day days week weeks work works worked need needs needed home few last lasts safe one ones matter matters someone somebody anyone anybody everyone everybody
   hospital hospitals ask asks asking tell tells come comes coming came plane planes take takes taking took normally
-  plant plants planted planting carrot carrots
-  year years yr yrs old older age ages aged number numbers put puts putting`.split(/\s+/));
+  plant plants planted planting carrot carrots train trains
+  year years yr yrs old older age ages aged number numbers put puts putting make makes making made about`.split(/\s+/));
 // Somebody who tells this wants to hear about it first, whatever else they ask.
 const ABOUT_THEM = new Set(["living alone", "help at home", "looking after"]);
 const BEFORE = "before the operation", WITHOUT = "without the operation";
@@ -42,6 +44,15 @@ export const tellingWords = (request) => [...new Set(contentWords(request))].fil
 function hitsIn(text, asked) {
   const there = tellingWords(text);
   return asked.filter((word) => there.some((other) => sameWord(word, other))).length;
+}
+// How many words of a request stand among the topics of a card. A topic of several words is met only by all of
+// them: "How can I make my home safe?" is not about "make love", nor "Can I stop smoking?" about "stop eating".
+const LITTLE = new Set(["the", "my", "of", "on", "to"]);
+const allWordsOf = (text) => plain(text).split(" ").filter((word) => !LITTLE.has(word));
+function hitsInTopics(topics, asked, request) {
+  const there = allWordsOf(request);
+  const isMet = (topic) => allWordsOf(topic).every((word) => there.some((other) => sameWord(word, other)));
+  return hitsIn(topics.filter(isMet).join(" "), asked);
 }
 const suffixesOf = (ids) => new Set((ids ?? []).map((id) => id.slice(id.indexOf("-") + 1)));
 
@@ -77,12 +88,11 @@ function pick(cards, words, { joint, about, questions }) {
       const title = named.length ? topicsIn(card.title) : [];
       // A card whose title is about the topic comes before one that only touches on it.
       const worthOf = (topics) => topics.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + (ABOUT_THEM.has(topic) ? 14 : 6) + (title.includes(topic) ? 2 : 0), 0);
-      const tags = hits([...(card.topics || []), ...(card.situations || []), card.when || ""].join(" "));
+      const tags = hitsInTopics([...(card.topics ?? []), ...(card.situations ?? [])], asked, about);
       const fit = fitOfGoals(card, wanted) + worthOf(subjects) + tags * 4 + hits(card.title) * 3;
       const score = fit + (fit > 0 || !hasSubject ? worthOf(settings) : 0) - (isTooEarly(card) ? 3 : 0) - (isTooLate(card) ? 14 : 0);
-      const inText = hits(card.says);
-      // A card that says "put weight on the leg" is not about losing weight.
-      return { card, score: score > 0 || inText > asked.length / 2 ? score + Math.min(inText, 2) : 0 };
+      // A word in its text alone brings no card: "don't wait for your next appointment" is not about making one.
+      return { card, score: score > 0 ? score + Math.min(hits(card.says), 2) : 0 };
     })
     .sort((one, other) => other.score - one.score);
   // A card that only shares a word with the best ones would lead a small model astray.
@@ -148,7 +158,7 @@ function weigh(card, { words, request }) {
   const [title, subjects, topics] = [contentWords(card.title), topicsIn(card.title), topicsIn(request)];
   const questions = sentencesOf(request).filter((sentence) => /[?？]\s*$/.test(sentence)).join(" ");
   // "Tell staff about any medicine" is no answer to "What about the pain?"
-  const asked = tellingWords(questions || request).filter((word) => word !== "about" && !title.some((other) => sameWord(word, other)));
+  const asked = tellingWords(questions || request).filter((word) => !title.some((other) => sameWord(word, other)));
   const named = subjects.every((topic) => topics.includes(topic)) ? topics.filter((topic) => !subjects.includes(topic)) : topics;
   const asksWhen = words.asks("may", request) || /^(?:can|could|may)\b/i.test(request);
   const worthOf = (text) => hitsIn(text, asked) * 3 + topicsIn(text).filter((topic) => named.includes(topic)).length * 1.5 + (asksWhen && SAYS_WHEN.test(text) ? 2 : 0);

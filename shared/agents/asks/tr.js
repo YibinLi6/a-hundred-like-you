@@ -43,9 +43,13 @@ export default {
   coward: "korkak*/ödlek*/aptal*/saçma*/bencil*/gülünç* | abartıyorum/abartıyor | büyütüyorum",
   afraid: "korkuyorum/korkuyor/korkuyoruz/korkum/korkutuyor/korkutucu/korktum | çok kork* | dehşet*/panik*/ürküyorum/endişeleniyorum",
 
-  owner: `nhs … mi/mı/mu/nin/ye | bunu/sayfayı/siteyi/bu kim/kimler yaptı/hazırladı/yönetiyor/işletiyor/yapıyor | kim/kimler … bunu/sayfayı/siteyi | kim ödüyor/finanse/karşılıyor bunu/ediyor/bu | bunu/bunun/parasını/masrafını kim ödüyor/karşılıyor | satıyor*/satmaya/satmak/satacak*
-    ücretsiz/bedava/ücretli/paralı/dolandırıcılık/resmi/reklam/güvenilir mi/mı/mu/site* | kaç para/lira bu | hastaneden/hastanenin misiniz/mi/sitesi`,
-  ownerAlone: "ücretli/ücretsiz/bedava/paralı mı/mi | bu ücretli/ücretsiz/bedava/paralı mı/mi | kaç para | bu kaç para | para ödeyecek miyim | ödeme yapmam gerekiyor mu | para ödemem gerekiyor mu",
+  owner: `nhs … mi/mı/mu/nin/ye | bunu/sayfayı/siteyi/bu kim/kimler yaptı/hazırladı/yönetiyor/işletiyor/yapıyor | kim/kimler … bunu/sayfayı/siteyi | size/sana kim … ödüyor | satıyor*/satmaya/satmak/satacak*
+    dolandırıcılık/resmi/reklam/güvenilir mi/mı/mu/site* | hastaneden/hastanenin misiniz/mi/sitesi`,
+  theAi: "yapay zeka* | ai",
+  ai: `kim ödüyor/finanse/karşılıyor bunu/ediyor/bu | bunu/bunun … kim ödüyor/öder/karşılıyor/finanse | @theAi … kim ödüyor/öder/karşılıyor/finanse/yaptı/geliştirdi | sayfa*/site* … kim ödüyor/öder/karşılıyor/finanse | bu/burası/hepsi/sayfa/site ücretsiz/bedava/ücretli/paralı mı/mi | @theAi … ücretsiz/bedava/ücretli/paralı mı/mi | kaç para/lira bu
+    hangi model/modeli/modelle bu/mi/kullan*/yanıt*/cevap*/çalış* | bu hangi model | hangi @theAi | ne tür @theAi | modeli/modelin ne/nedir/hangisi | chatgpt/gpt/gemini/claude/openai mi/mı/mu/musun/misin/mısın/musunuz/misiniz/mısınız/kullan* | açık kaynak*/model*/kod* | model* … açık mı
+    @theAi … nerede … çalış*/barın* | sayfa/site/model/bu nerede çalış*/barın* | nerede çalışıyor bu/@theAi | size kaça/ne mal/kadara/kadar | size maliyeti | size … mal oluyor | ziyaret*/sohbet*/konuşma* … mal oldu/oluyor | ziyaret*/sohbet*/konuşma* … kaç/ne para/lira/kadar tuttu | token*/jeton*`,
+  aiAlone: "ücretli/ücretsiz/bedava/paralı mı/mi | ücretli/ücretsiz/bedava/paralı mı/mi bu | bu ücretli/ücretsiz/bedava/paralı mı/mi | kaç para | bu kaç para | para ödeyecek miyim | ödeme yapmam gerekiyor mu | para ödemem gerekiyor mu | kim ödüyor | hangi model",
   source: "nereden geliyor*/gelir/alındı*/aldı*/biliyor*/çıktı* | kaynağ* ne/nedir/nereden | kaynak* ne/nedir/neler | bu/doğru … doğru/olamaz | olamaz | emin mi* | kim … hesapladı/saydı/hesaplıyor/sayıyor | gerçek insan*/hasta*/kişi* | ne zaman … sorul*/sordunuz/topland* | hangi yıl*",
   sourceAlone: "kaynak/kaynağı/kaynaklar/kaynağınız | kaynağı/kaynağınız ne/nedir | kim diyor/söylüyor | bunu kim diyor/söylüyor/söyledi | kanıt/kanıtı | kanıtı/kanıtınız ne/nedir",
   guide: `insan/kişi/robot/doktor/hemşire/makine/zeka/bilgisayar/yapay/gerçek … mısın/misin/musun/müsün/mısınız/misiniz/musunuz/müsünüz/mi/mı/mu | kimsin/kimsiniz | sen/siz kim* | kiminle konuş*/yaz*/görüş* | insanla/biriyle/doktorla konuş*/görüş* | orada/burada kimse/biri var | sana/size güven*/inan*`,

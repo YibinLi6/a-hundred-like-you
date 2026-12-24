@@ -161,6 +161,21 @@ describe("an AI that fails after the yes", () => {
   });
 });
 
+test("a free AI that is used up says so with every message, and nobody hears that none is set up. The next day it answers", async (t) => {
+  const evening = new Date("2027-01-12T23:50:00Z"), wishes = ["I want to climb the stairs again with a new hip.", "I would like to go shopping, too."];
+  t.mock.timers.enable({ apis: ["Date"], now: evening });
+  fails(t, FAILS["the free allowance is used up"], wishes);
+  const page = await openPage();
+  for (const words of wishes) {
+    const { error, text } = await page.said(words);
+    assert.equal(error?.code, "relay-used-up", words);
+    assert.match(text, /^Our free AI allowance for today is used up\. .*I looked for key words in what you wrote\./, words);
+  }
+  assert.equal(page.agents.mode, "none");
+  t.mock.timers.setTime(evening.getTime() + 11 * 60_000);
+  assert.equal(page.agents.mode, "free");
+});
+
 describe("a bridge that is down", () => {
   test("without an AI: what the other desk says stands there, and the offer comes back", async (t) => {
     const page = await offering({ none: true });

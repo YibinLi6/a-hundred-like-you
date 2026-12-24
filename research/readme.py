@@ -226,7 +226,7 @@ def answers_that_look_wrong():
     return f"""## Answers that look wrong
 
 These answers don't fit what the same people say on the rest of the form. We don't know why. **It says nothing about care at
-these hospitals.** {left_out} [faults.md](faults.md) describes each one for NHS England, with a way to see it for yourself.
+these hospitals.** {left_out} [faults.md](faults.md) describes each one, with a way to see it for yourself.
 
 {table(["Which answers", "Where", "What we see"], rows)}
 
@@ -277,9 +277,15 @@ def for_statisticians():
     holds = next(check for check in checks if "range we state hold" in check["checked"])
     return f"""## For statisticians
 
-**How do we know that nobody had looked?** You have our word. What you can check is the order in the history of this repository:
-the plan (`2535b81`), the script (`8193d81`) and the result (`4caae5c`). The test keeps the catalogue it was made with, so
-`unseen_year.py` still gives that result.
+**How do we know that nobody had looked?** You have our word. What you can check is the order in the history of this repository.
+The plan, the script and the result came one after the other, each in a commit of its own. This shows the three:
+
+```sh
+git log --reverse --diff-filter=A --format="%ad  %s" -- research/unseen-year.md research/unseen_year.py research/results/unseen_year.json
+```
+
+The test keeps the catalogue it was made with, so `unseen_year.py` still gives that result. We tidied the history before the code
+became public, and [say what that changed](unseen-year.md#what-happened).
 
 **How hard was the second test?** It asked whether the figures hold for new people in a new year. They were treated at mostly
 the same hospitals and filled in the same form. It can't show that they hold in another country, or for those who don't answer.
