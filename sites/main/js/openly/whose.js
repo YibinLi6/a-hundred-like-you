@@ -216,6 +216,7 @@ const OF_A_THIRD = /\b(?:wants|needs|hopes|likes|loves|lives|has|struggles|finds
 const NO_WORD = `(?:my|our|the|me) ${KIND}(?:${YOUNG}|${OTHERS}|boss|carer|cleaner|teacher|landlady|landlord|lodger|tenant|flatmate|roommate|student)(?: in law)?`;
 const HAS_IT_TOO = [
   new RegExp(`\\b${NO_WORD}(?:(?:'?s|'d)? ?${NEEDS}| (?:should|can|could|will|may)(?: not)?\\b)([^.;!?]*)`),
+  new RegExp(`\\b${NO_WORD}\\b[^.;!?]*?(?: (?:and|but|who) |[.;!?] (?:she|he)(?='s | ))(?:'s)? ?${NEEDS}([^.;!?]*)`), // "My daughter plays netball. She needs a new hip."
   new RegExp(`\\b(?:should|can|could|will|may) ${NO_WORD}\\b(?! (?:have to |need to )?(?:come|visit|stay|sit|look|mind|take|drive|be|bring|help)\\b)([^.;!?]*)`), // "What should my daughter-in-law not do after her operation?"
 ];
 /** "My grandson can't understand why grandad won't play": grandad can be whoever writes. */

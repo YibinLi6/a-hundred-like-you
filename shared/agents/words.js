@@ -193,6 +193,8 @@ const ABOUT_US = /\b(?:i|im|ive|id|me|my|we|our|us|he|she|his|her|hes|shes|mum|m
 // very short and has none of these, nor a goal or a wish: "pétanque avec une prothèse de genou".
 const ABOUT_US_ELSEWHERE = /\b(?:me|mis?|no|yo|nos|estoy|tengo|vivo|duermo|ando|sigo|je|j|m|mon|ma|mes|ne|n|pas|ich|mir|mich|mein\w*|nicht|kein\w*|mi[ao]|ho|non|sono|meu|minha|nao|estou|tenho|moj\w*|mnie|nie|mam|jestem|imi|mea|nu|am|sunt|benim|bana|degil|\w+(?:yorum|iyor))\b|[我他她没沒不了疼痛]/;
 const VERY_SHORT = 7, VERY_SHORT_IN_SIGNS = 14; // words
+// "No more crutches" is a wish, and asks for no card on them.
+const DOES_WITHOUT = /^(?:to )?(?:no more|(?:be |do |walk )?without|not (?:need|use)|bin|chuck|ditch|dump|burn|throw away|get rid of)\b(?!.* (?:when|how)$)/;
 
 // Age, home, what the doctor found and the operation itself tell us about the person. They
 // are not goals either.
@@ -364,9 +366,10 @@ export class Words {
   #isRemark(request) {
     if (isQuestion(request)) return false;
     const { text } = fold(request);
-    if (this.english) return ABOUT_US.test(text);
+    const isAWish = () => ["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0);
+    if (this.english) return ABOUT_US.test(text) || (DOES_WITHOUT.test(text) && isAWish());
     const isVeryShort = HAN.test(text) ? text.length <= VERY_SHORT_IN_SIGNS : text.split(" ").length <= VERY_SHORT;
-    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || isAsked("wish", request, this.#codes) || !topicsIn(request).length || (["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0) && !topicsIn(request).includes("crutches"));
+    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || isAsked("wish", request, this.#codes) || !topicsIn(request).length || (isAWish() && !topicsIn(request).includes("crutches"));
   }
 
   /**
