@@ -1,5 +1,6 @@
 // Serves all our agentic websites from dist/local, at the twelve web addresses in origins.json, the
-// way the real host does: with the headers from _headers, addresses without .html, and 404.html.
+// way the real host does: with the headers from _headers, addresses without .html, and 404.html. Beside them
+// it serves the example that has a web address of its own, the made-up garden club.
 //
 //   node tools/serve.mjs              all of them
 //   node tools/serve.mjs main london  only the web addresses whose names contain one of these words
@@ -103,9 +104,10 @@ async function readInside(folder, wanted) {
 }
 
 if (isStarted(import.meta)) {
-  const words = process.argv.slice(2);
-  const chosen = Object.entries(sitesOf(originsOf("local"))).filter(([name]) => words.length === 0 || words.some((word) => name.includes(word)));
-  for (const [name, origin] of chosen) {
+  const words = process.argv.slice(2), origins = originsOf("local");
+  const pick = (sites) => Object.entries(sites).filter(([name]) => words.length === 0 || words.some((word) => name.includes(word)));
+  const chosen = pick(sitesOf(origins)), examples = pick(origins.examples);
+  for (const [name, origin] of [...chosen, ...examples]) {
     try {
       await serveSite(inRoot("dist", "local", name), Number(new URL(origin).port));
       console.log(`${name.padEnd(22)} ${origin}`);
@@ -114,5 +116,7 @@ if (isStarted(import.meta)) {
       process.exitCode = 1;
     }
   }
-  console.log(`\n${await sayWebsites(inRoot("dist", "local"), chosen.map(([name]) => name))}. Press Ctrl+C to stop.`);
+  const websites = await sayWebsites(inRoot("dist", "local"), chosen.map(([name]) => name)), example = examples.map(([name]) => name).join(", ");
+  const served = !example ? websites : chosen.length > 0 ? `${websites}, and beside them the example ${example}` : `Only the example ${example}`;
+  console.log(`\n${served}. Press Ctrl+C to stop.`);
 }

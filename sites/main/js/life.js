@@ -5,6 +5,8 @@
 // life/ has one file per language, with the phrases for each of KINDS. Its other lines:
 //
 //   worked        a job that is over: then `works` doesn't count
+//   noStairs, noDriver, noJob
+//                 whoever has no stairs at home, doesn't drive, or has no job to go back to
 //   quiet         what only sounds like one of them
 //   who, month    parts of the others. month is a list from January on
 //   now, nextMonth, notMonth, operation, joint
@@ -13,12 +15,15 @@
 //
 // ../agents/phrases.js explains how the phrases are written.
 
-import { languagesOf } from "../agents/language.js";
-import { LanguageFiles } from "../agents/language-files.js";
+import { firstGuess, languagesOf } from "../agents/language.js";
+import { breathe, LanguageFiles } from "../agents/language-files.js";
+import { makeNext } from "../agents/phrases.js";
 import { clauses, findExact, findNearest } from "../agents/quotes.js";
+import { urgentSign } from "../agents/urgent.js";
 import { Reading } from "../agents/urgent/reading.js";
 import { toldIn } from "../agents/words.js";
 import { ABOUT_THEIR_LIFE } from "./action-list.js";
+import { learn, sentencesIn } from "./sentences.js";
 
 const PHRASES = new LanguageFiles(undefined, (code) => import(`./life/${code}.js`), (code) => `The words for what people tell about their life in "${code}" did not load, so an AI has to notice it.`);
 const READERS = new LanguageFiles(undefined, (code) => import(`./openly/${code}.js`), () => "What reads the visitor's own words did not load, so they are read like a request from another website.");
@@ -40,17 +45,47 @@ export async function learnEnglish(words) {
   if (Reader) words.openly ??= new Reader(words);
 }
 
-/** Lets it read a few sentences while the visitor still writes theirs, a little whenever the browser has nothing else to do. */
-export function practise({ openly }) {
-  const pieces = openly?.practise(), rest = globalThis.requestIdleCallback ?? ((next) => setTimeout(next, 20)); // Safari has none
-  const next = () => { if (!pieces.next().done) rest(next); };
-  if (pieces) rest(next);
+// A browser makes a pattern when it is first used, and all of ours together take a slow phone a second. So they are made
+// one by one, and then what reads English tries them on a few sentences.
+const begun = new WeakMap(); // what reads English > what is left of its sentences
+function goOn({ openly }) {
+  if (makeNext()) return true;
+  if (openly && !begun.has(openly)) begun.set(openly, openly.practise());
+  return Boolean(openly) && !begun.get(openly).next().done;
 }
 
-/** The same, and the phrases of the languages that a text may be in. */
-export async function learnLife(words, text) {
-  const codes = words.language === null ? languagesOf(text) : [words.language];
-  await Promise.all([learnEnglish(words), PHRASES.learn(codes.length ? codes : undefined)]);
+/**
+ * Gets ready to read while the visitor still writes, a little whenever the browser has nothing else to do. A message is first
+ * of all read for urgent signs, so that comes first here, too, with a sentence of ours in the language of the page.
+ */
+export async function practise(words) {
+  const rest = globalThis.requestIdleCallback ?? ((next) => setTimeout(next, 20)), code = words.language ?? "en"; // Safari has no idle moments
+  const next = () => { if (goOn(words)) rest(next); };
+  await learn(code);
+  rest(() => { urgentSign(sentencesIn(code).needsAi, code); rest(next); });
+}
+
+const SLICE = 20; // ms of work after which the page has its turn: it draws, and hears a tap
+/** What is left of that once the message is here. */
+export async function getReady(words) {
+  for (let from = performance.now(); goOn(words);) {
+    if (performance.now() - from < SLICE) continue;
+    await breathe();
+    from = performance.now();
+  }
+}
+
+/** Fetches the phrases of these languages. */
+export const learnLines = (codes) => PHRASES.learn(codes);
+
+/**
+ * Fetches the phrases of the languages that a text may be in, and for English what reads the visitor's own words.
+ *
+ * :param text: what somebody wrote, or nothing yet when they have only begun to write
+ */
+export async function learnLife(words, text = "") {
+  const may = words.language === null ? languagesOf(text) : [words.language], codes = may.length || text.trim() ? may : [firstGuess()];
+  await Promise.all([learnLines(codes.length ? codes : undefined), (!codes.length || codes.includes("en")) && learnEnglish(words)]);
 }
 
 // Whether a text says what a line of the phrases stands for. The text is read once for all lines.
@@ -58,15 +93,28 @@ const saidIn = (text, codes) => {
   const readings = codes.map((code) => new Reading([text], PHRASES.get(code)));
   return (line) => readings.some((reading) => reading.mentions(line));
 };
+const says = (line, text, codes) => saidIn(text, codes)(line);
+// "I don't drive" has the word of a driver in it, and "There are no stairs at home" that of stairs. But somebody who can't
+// just now is a driver: "With this knee I don't drive any more."
+const AGAINST = { upstairs: "noStairs", drives: "noDriver", works: "noJob" };
+const denies = (kind, said) => Boolean(AGAINST[kind]) && said(AGAINST[kind]) && !said("joint");
+/** Whether a sentence says that there is no such thing in their life. "My wife doesn't drive, so I drive" does not. */
+function isDenied(kind, text, codes) {
+  if (!AGAINST[kind] || !says(AGAINST[kind], text, codes)) return false;
+  const all = clauses(text).map((clause) => { const said = saidIn(clause.text, codes), doesnt = denies(kind, said); return { doesnt, does: !doesnt && said(kind) }; });
+  return all.some(({ doesnt }) => doesnt) && !all.some(({ does }) => does);
+}
+const isOver = (kind, text, codes) => (kind === "works" && says("worked", text, codes)) || isDenied(kind, text, codes);
 function kindsIn(words, text, codes, all = text) {
-  const says = saidIn(text, codes), works = () => (says("works") || (codes.includes("en") && words.openly?.tellsOfAJob(text, all))) && !says("worked");
-  return new Set(KINDS.filter((kind) => (kind === "works" ? works() : says(kind))));
+  const said = saidIn(text, codes), tells = (kind) => said(kind) || (kind === "works" && codes.includes("en") && words.openly?.tellsOfAJob(text, all));
+  return new Set(KINDS.filter((kind) => tells(kind) && !isOver(kind, text, codes)));
 }
 
 // The visitor's own words for it: the clause that says it, if one does by itself.
+const inShort = (text) => (text.length <= LONGEST ? text : `${text.slice(0, text.lastIndexOf(" ", LONGEST) + 1 || LONGEST).trim()}…`);
 function quoteFrom(words, sentence, kind, codes) {
   const { text } = clauses(sentence).find((clause) => kindsIn(words, clause.text, codes).has(kind)) ?? { text: sentence.trim().replace(/[.!。！]+$/u, "") };
-  return text.length <= LONGEST ? text : `${text.slice(0, text.lastIndexOf(" ", LONGEST) + 1 || LONGEST).trim()}…`;
+  return inShort(text);
 }
 
 /** The languages whose phrases count for what somebody wrote. While theirs is not clear, all that are here do. */
@@ -103,10 +151,23 @@ export function lifeIn(words, text, also = []) {
     const here = told.find(({ sentence }) => sentence.includes(theirs.text));
     // What we have words for is what our words say. And a small model takes a goal for more than that:
     // "I can't put my socks on by myself any more" is nobody who looks after somebody.
-    if (!here || here.kinds.size || isGoal(words, kind, theirs.text) || (kind === "works" && saidIn(here.sentence, codes)("worked"))) continue;
+    if (!here || here.kinds.size || isGoal(words, kind, theirs.text) || isOver(kind, here.sentence, codes)) continue;
     found.set(kind, quoteFrom(words, theirs.text, kind, codes));
   }
   return found;
+}
+
+/**
+ * The visitor's own words that rule one of KINDS out, or null: "I'm retired" for a job. What they say of somebody else
+ * doesn't, nor what this knee keeps them from.
+ */
+export function ruledOut(words, text, kind) {
+  const codes = wordsHere(words);
+  // Many dream of a bungalow, and a car may only stand still for now.
+  const isNotSo = { upstairs: (clause) => words.asks("wish", clause), drives: (clause) => says("now", clause, codes) }[kind];
+  const isTheirs = (clause) => denies(kind, saidIn(clause, codes)) && !says("who", clause, codes) && !isNotSo?.(clause);
+  const said = toldIn(text).flatMap((sentence) => clauses(sentence)).find((clause) => isTheirs(clause.text));
+  return said ? inShort(said.text) : null;
 }
 
 // A job and a car are goals and part of somebody's life in the same words.

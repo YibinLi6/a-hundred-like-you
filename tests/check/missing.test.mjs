@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
-import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { openPage, press, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
@@ -40,14 +40,14 @@ async function count(page) {
 test("without any region no part of the page counts with nothing", { skip }, async (t) => {
   const bringBack = without(t, REGIONS.map(({ id }) => id));
   const page = await open(t);
-  for (const place of ["[data-five]", "#change [data-status]", "#change [data-aloud]", "[data-any-missing]", "#tap [data-status]", "#tap [data-aloud]"]) {
+  for (const place of ["[data-five]", "#change [data-status]", "#change [data-aloud]", "[data-any-missing]", "#hospital [data-status]", "#hospital [data-aloud]", "#tap [data-status]", "#tap [data-aloud]"]) {
     await untilText(page, place, NOBODY);
     assert.equal(await page.locator(place).textContent(), NOBODY, place);
   }
   await untilText(page, "#together [data-status]", /bundles\/knee-kneel\.bin is not there\. .* Another region may work\.$/);
-  for (const button of ["#together [data-next]", "#change [data-change]", "#tap [data-ask]"]) assert.ok(await page.locator(button).isDisabled(), `${button} promises something`);
+  for (const button of ["#together [data-next]", "#change [data-change]", "#hospital [data-lie]", "#tap [data-ask]"]) assert.ok(await page.locator(button).isDisabled(), `${button} promises something`);
   // What would stand there with nothing in it is gone.
-  for (const empty of ["[data-without]", "#change .bench", "#prints [data-published]", "#prints [data-found]", "#tap .press", "#tap .you", "#tap .floor"]) assert.ok(await page.locator(empty).isHidden(), empty);
+  for (const empty of ["[data-without]", "#change .bench", "#prints [data-published]", "#prints [data-found]", "#hospital .court", "#tap .press", "#tap .you", "#tap .floor"]) assert.ok(await page.locator(empty).isHidden(), empty);
   assert.equal(await textOf(page, "[data-sure]"), "");
   await isPlain(page);
 
@@ -78,7 +78,7 @@ test("with a single region left, it is the only one that is spoken of", { skip }
   await page.click("#change [data-change]:not(.soon)");
   await untilText(page, "#change [data-aloud]", /Now there is none left to count\. A missing desk does the same\.$/);
   assert.equal(await textOf(page, "#change [data-now]"), "No answer without any region");
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await untilText(page, "#change [data-aloud]", /The number is as published\./);
   assert.match(await count(page), /^([\d,]+) compared, \1 equal\./);
   await isPlain(page);

@@ -11,7 +11,8 @@ import { parseCsv } from "../../kit/lib/csv.js";
 import { addUp, toCounts } from "../../kit/lib/hide.js";
 import { guessesRight } from "../../kit/lib/noise.js";
 import { openRegion } from "../../kit/lib/open.js";
-import { countedBehind, ownFigures } from "../../kit/lib/own.js";
+import { ownFigures } from "../../kit/lib/own.js";
+import { countedBehind } from "../../kit/lib/own-check.js";
 import { withFewPeople, withOneAnswer } from "../../kit/lib/totals.js";
 import { Clinics, CLINICS } from "./clinics.mjs";
 
@@ -120,13 +121,15 @@ test("a false table that contradicts the desks' own figures is noticed, also whe
   }
   await open.resign("site", "west");
   open.repack("site");
-  assert.match(open.must("combine", "site", "--question", "read"), /everyone +100 of 100/, "one desk of three decided that");
+  const read = open.must("combine", "site", "--question", "read");
+  assert.match(read, /everyone +100 of 100/, "one desk of three decided that");
+  assert.match(read, /^From one region nobody can see whether a desk made its numbers up\.$/m);
   const { status, out } = open.run("verify", "site");
   assert.equal(status, 1);
   assert.match(out, /^ {2}PROBLEM +"read": added up, 285 of 285 people gave an answer that counts\. By the desks' own figures it can only be 2\d\d to 2\d\d\. At least one desk's hidden table holds something else than it says in the open\.$/m);
   assert.match(out, /^ {2}PROBLEM +"infection": added up, 296 of 296 people gave an answer that counts\. By the desks' own figures it can only be 0 to 15\./m);
-  assert.match(README, /one false table is enough to make the total say anything/);
-  assert.match(FOR_HOSPITALS, /One false table can make the total say anything/);
+  assert.match(README, /one false table is enough to make its region's total say anything/);
+  assert.match(FOR_HOSPITALS, /One false table can make its region's total say anything/);
 });
 
 test("no honest desk is ever accused, however its figures were rounded or held back", () => {
@@ -157,7 +160,8 @@ test("noise that hides next to nobody does not pass in silence", (t) => {
 
   const weak = new Clinics().publishAll({ noise: 1 });
   t.after(weak.remove);
-  assert.match(weak.must(...weak.bundling()), /somebody who knows everybody else's answers still guesses right 81 of 100 times\nwhether one person took part, if that person answered all 3 questions\./);
+  assert.match(weak.must(...weak.bundling()), /somebody who knows everybody else's answers still guesses right 81 of 100 times\nwhether one person took part, if that person answered all 3 questions, and 89 of 100 times at\na desk that gives figures of its own\./);
+  assert.match(weak.must("verify", "site"), /By agreement every total carries noise, about 1 person in each cell\./);
   assert.match(README, /`bundle` tells you how often this guess is right with your own questions/);
 });
 
@@ -215,7 +219,7 @@ test("the documents say which figures a desk holds back, that they are no secret
   assert.match(README, new RegExp(`\\*\\*So \`publish\` holds some figures back\\.\\*\\* If only ${FEW} people or fewer gave an answer that counts, or only ${FEW} or fewer gave another one, the desk gives no figure`));
   assert.match(README, /\*\*What is held back is not a secret\.\*\*.* The exact total minus the figures of all other clinics can show how many it was: with three clinics sometimes for certain, with ten or more hardly\. The clinic's other figures can show it, too, if several questions count the same column\./);
   assert.match(README, /`--records-are-public` holds nothing back\. Use it only if anybody can already read these answers one by one/);
-  assert.match(FOR_HOSPITALS, /The kit still holds it back if fewer than 30 patients answered, or if it shows five or fewer\./);
+  assert.match(FOR_HOSPITALS, /Without noise, all have to agree, and the kit holds it back if fewer than 30 patients answered, or if five or fewer are on one side\./);
   const report = documentAt("docs/KIT-REVIEW.md");
   assert.match(report, /Now the kit holds a figure back if only five people or fewer are on one side of it\./);
   assert.match(report, /- With only a few desks, the exact total can still show what one of them holds back\./);
@@ -243,5 +247,5 @@ test("the kit's review report says what these attacks left open", () => {
   assert.match(report, /## A second look: an attack/);
   assert.match(report, /- A hospital that has published must not be left out of a second round\./);
   assert.match(report, /- Exact totals can give people away, even more so next to a public file about the same patients\./);
-  assert.match(report, /One false table is enough to make a total say anything\./);
+  assert.match(report, /One false table is enough to make its region's total say anything\./);
 });

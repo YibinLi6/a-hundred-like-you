@@ -13,7 +13,9 @@
 .plate canvas { width: 100%; height: 100%; }
 
 /* One bed on two nights. */
-.numbers { --ground: #1C2A5E; --ink: #FFE9B0; padding-top: 2.25rem; }
+.numbers { --ground: #1C2A5E; --ink: #FFE9B0; padding-top: 1.5rem; }
+/* The lower edge of a first screen on a computer runs between this line and the headline below it (--peek, arrive.css). */
+.begins { grid-column: 1 / -1; margin-bottom: 1.75rem; }
 .nights { display: grid; grid-template-columns: 1fr 1fr; margin: 4rem calc(-1 * var(--side)) 0; }
 .nights figure { display: grid; align-content: space-between; min-height: 30rem; padding: 1.75rem var(--side) 0; }
 @media screen { .nights figure:first-child { background: #14204A; } }
@@ -47,10 +49,10 @@
 
 /* And the other way round. What our guide says comes back on a note of its own. */
 .guided > .t-say { margin-top: 4.5rem; }
-.guided > .t-say + .btn { justify-self: start; margin-top: 4.5rem; }
+.guided > .t-say + .row { align-items: center; gap: .25rem 2rem; margin-top: 4.5rem; }
 .back { grid-template: "who question taker desk" auto "who reply reply desk" 1fr / 15.75rem minmax(0, 1fr) var(--tall) 12rem; row-gap: 1rem; margin-top: 2rem; }
 .back .who { grid-area: who; display: flex; justify-content: space-between; }
-.back .who b { width: min-content; }
+.back .who b { width: min-content; word-break: keep-all; } /* one word per line, also in Chinese */
 .back .giver { height: 14.5rem; }
 .back .taker { grid-area: taker; }
 .back .desk { grid-area: desk; padding-inline-start: 1.5rem; }
@@ -89,6 +91,7 @@
 @media (max-width: 62rem) {
   .plate, .stays { display: flex; flex-direction: column; gap: 1.5rem; padding-top: 3.5rem; }
   .numbers { padding-top: 2.25rem; }
+  .begins { margin: 0; }
   .plate > * { align-self: stretch; }
   .plate h2, .stays h2 { padding: 0; }
   .tell { padding: 0; font-size: 1.3125rem; }
@@ -116,7 +119,7 @@
   .notes li .taker { grid-area: desk; }
   .notes li p { grid-area: name; align-self: end; padding: 0; }
   .guided > .t-say { margin-top: 2.5rem; }
-  .guided > .t-say + .btn { align-self: start; margin-top: 0; }
+  .guided > .t-say + .row { margin-top: 0; }
   .back { grid-template: "who who" auto "question question" auto "desk taker" auto "reply reply" auto / minmax(0, 1fr) var(--tall); gap: 0; }
   .back .who { justify-content: start; align-items: end; gap: 1.25rem; margin-bottom: 1.25rem; }
   .back .who b { order: 1; }

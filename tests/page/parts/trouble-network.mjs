@@ -48,7 +48,7 @@ export function troubleNetwork(world) {
       await page.locator("#say").fill(KNEEL);
       await page.locator("#say").press("Enter");
       await scene(page, "heard");
-      assert.match(await caption(page), /^I heard “kneel in my garden again”\. Please keep it if that is right\./);
+      assert.match(await caption(page), /^I heard “kneel in my garden again”\. If that is right, go on\./);
       assert.equal(await textOf(page, "#ai"), "AI guide: on");
     });
   }
@@ -66,6 +66,29 @@ export function troubleNetwork(world) {
     await page.waitForFunction(() => /is reading what you wrote|No AI is set up/.test(document.getElementById("guide").textContent));
     open();
     await page.locator("dialog.request[open]").getByRole("button", { name: "Send it" }).waitFor();
+  });
+
+  // Whoever only has a look at the first screen needs no page for an appointment. So it comes with their first goal.
+  test("the page for the appointment comes with the first goal, and when the line was gone one tap gets it", async (t) => {
+    const PAGE = "**/js/page/sheet.js", page = await openPage(t, world.sites);
+    let asked = 0;
+    await page.route(PAGE, (route) => { asked += 1; return route.continue(); });
+    await page.getByRole("button", { name: "My knee" }).click();
+    await scene(page, "pictures");
+    assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").filter(({ name }) => name.endsWith("/js/page/sheet.js")).length), 0);
+    await page.locator("#pictures .tile").first().click();
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(({ name }) => name.endsWith("/js/page/sheet.js")));
+    assert.equal(asked, 1);
+
+    const late = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: { scene: "sheet" }, before: (page) => page.route(PAGE, (route) => route.abort()), whole: false, expected: FAILED });
+    const failed = late.locator("#sheet").getByText("This page did not load."), aloud = late.getByRole("log").getByText("This page did not load.");
+    await failed.waitFor();
+    await aloud.waitFor({ state: "attached" });
+    assert.equal(await textOf(late, "#sheet h1"), "For my appointment");
+    await late.unrouteAll();
+    await late.locator("#sheet").getByRole("button", { name: "Try again" }).click();
+    await late.locator("#sheet .paper h1").waitFor();
+    assert.equal(await failed.count(), 0);
   });
 
   // The page has come, they write, and the line is gone in the moment when their words go. Whoever were told to load the

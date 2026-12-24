@@ -57,12 +57,13 @@ test("a file that doesn't come leaves a line in the console, and the next messag
   assert.deepEqual([words.get("pl"), asked()], ["dzień dobry", ["pl", "pl"]]);
 });
 
-test("English is fetched like the others where it is not here from the start", async () => {
+test("where English is not here from the start, it is fetched like the others: when somebody asks for it", async () => {
   const { words, asked } = open({ en: "good morning", es: "hola" }, { isFetched: true });
   assert.deepEqual([words.codes, words.get("en")], [[], undefined]);
-  await words.learn(["en"]);
+  await words.learn(["es"]);
+  assert.deepEqual([asked(), words.codes, words.get("en")], [["es"], ["es"], undefined]);
   await words.learn(["en", "es"]);
-  assert.deepEqual([asked(), words.codes, words.get("en")], [["en", "es"], ["en", "es"], "good morning"]);
+  assert.deepEqual([asked(), words.codes, words.get("en")], [["en"], ["en", "es"], "good morning"]);
 });
 
 test("where English needs no words, nobody asks for a file that isn't there", async () => {

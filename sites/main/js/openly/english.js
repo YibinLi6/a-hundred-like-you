@@ -3,6 +3,7 @@
 // there are too few. Then it takes one word that only English has.
 
 import { languageOf } from "../../agents/language.js";
+import { long } from "../../agents/phrases.js";
 import { fold } from "../../agents/quotes.js";
 
 const FAMILY = "mum|mummy|mom|mommy|mother|dad|daddy|father|husband|wife|granny|grand\\w+|sister|brother|aunt|auntie|uncle|friend|neighbou?r|mate|kids?|children|baby";
@@ -18,7 +19,7 @@ export const PASTIMES = "(?:midnight|sunday|high) mass|evensong|breaststroke|bac
 export const SIGHTS = "venice|rome|paris|florence|lisbon|barcelona|madrid|vienna|prague|berlin|amsterdam|istanbul|athens|london|edinburgh|dublin|new york|las vegas|vegas|italy|spain|france|greece|portugal|ireland|scotland|wales|cornwall|norway|iceland|india|japan|china|australia|new zealand|canada|america|africa|egypt|jamaica|cuba|mexico|peru|brazil|hawaii|alaska|florida|california|jerusalem|mecca|lourdes|santiago|(?:the )?(?:holy land|grand canyon|pyramids|taj mahal|eiffel tower|great wall|alps|dolomites|himalayas|highlands|lake district|lakes|outback|northern lights)|machu picchu|niagara(?: falls)?|yosemite|yellowstone|everest|kilimanjaro|snowdon|ben nevis|uluru|disney(?:land|world)?|blackpool|brighton|skye";
 // "Be independent", "stop being a burden", "look after myself", "bouldering".
 const BEGINS = `^(?:to )?(?:(?:be|feel|stay|keep|see|go (?:to|back|on|up|down|out|for|round)) \\w|stop \\w+ing\\b|not (?:be|have|having|need|rely|depend|think|use|wake)\\b)|\\b(?:my|him|her)self\\b|^(?:\\w+ ){0,2}\\w{3,}ing$|^piano$|^(?:(?:play|do|a|an|the|my|some|on|to|at) )*(?:${PASTIMES})(?: again)?$|^(?:${SIGHTS})(?: again| at \\d\\d)?$`;
-const ONLY_ENGLISH = new RegExp(`${BEGINS}|\\b(?:${FAMILY}|${JOINT}|${SMALL}|(?:${DO})(?:s|es|ing|ning|ting|ping|ming|ed)?|(?:danc|rid|cycl|driv|bak|hik|mak|tak|cuddl)ing|${PLACES})\\b`);
+const ONLY_ENGLISH = long(new RegExp(`${BEGINS}|\\b(?:${FAMILY}|${JOINT}|${SMALL}|(?:${DO})(?:s|es|ing|ning|ting|ping|ming|ed)?|(?:danc|rid|cycl|driv|bak|hik|mak|tak|cuddl)ing|${PLACES})\\b`));
 
 /** Whether a message is English. False as well where nobody can tell. */
 export function isInEnglish(text) {

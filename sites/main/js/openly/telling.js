@@ -1,6 +1,8 @@
 // What people tell in passing. "I sleep in the chair", "he still plays badminton" and "since Ron died" have
 // the words of a goal in them, and nobody wants anything there. English only, on folded text.
 
+import { long } from "../../agents/phrases.js";
+
 const SEAT = "(?:chairs?|armchair|settee|sofa|couch|recliner|bench|stool|bed settee)";
 const WHO_SAYS = "(?:bloke|man|men|woman|women|lady|ladies|girl|boy|lad|chap|fella|guy|neighbou?rs?|friends?|mate|pal|people|somebody|someone|anybody|everybody|everyone|one|couple|family)";
 const PLACE = `(?:${SEAT}|shops?|market|supermarket|car|van|taxi|bus|bath|shower|garden|toilet|stairs)`;
@@ -69,15 +71,15 @@ const PASSING = [
   // Autumn, a way by car, and a nose.
   /\bfalls? ago\b|\b(?:\w+ ){0,2}(?:hours?|minutes?|mins?|miles?|long|short) drive\b|\b(?:its|nose|stomach|tummy|eyes?|engine|tap|water|clock|time) (?:is |was |keeps )?running\b|\bnot when .*$/g,
   /\bstill in (?:the|a) (?!(?:bed|hospital|wheelchair|chair)\b)\w+/g,
-];
+].map(long);
 // "I can't sit in the car" is a trouble, and "I want to sleep in a bed" a wish.
 const MATTERS = /\b(?:cant|cannot|can not|couldnt|unable|want|wants|wish|hope|love to|like to|again|without|struggl\w*|hard|difficult|hurts?|pain\w*|get|gets|getting)\b/;
 const ONLY_A_PLACE = 4; // the patterns before this one leave what matters alone
 
 // Somebody does something or something is: "a girl pulled out in front of a bus", "I take the minibus". "The stairs at home" tells nothing.
-const TELLS = /\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|say|think|thinks|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b|\b(?:son|daughter|friend|mate|pal|neighbou?r|boss|colleague|cousin|grandson|granddaughter) \w+s\b/;
+const TELLS = long(/\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|say|think|thinks|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b|\b(?:son|daughter|friend|mate|pal|neighbou?r|boss|colleague|cousin|grandson|granddaughter) \w+s\b/);
 // A wish, a trouble, a fear or a question. Then the bus is not only a place.
-const SIGN = new RegExp(`\\b(?:${[
+const SIGN = long(new RegExp(`\\b(?:${[
   "want\\w*|wanna|supposed to|mean to|meant to|intends? to|due to|booked|planning|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
   "again|back|able|without|on (?:my|his|her) own|by (?:my|him|her)self|alone|myself|properly|finally|proper",
   "cant|cannot|can not|couldnt|could not|wont|dont|doesnt|didnt|not|no(?! (?:computer|internet|email|phone)\\b)|never|no longer|nor|hardly|barely|scarcely|nothing|nobody|isnt|wasnt|hasnt|havent|hadnt|arent|canna|cannae",
@@ -88,7 +90,7 @@ const SIGN = new RegExp(`\\b(?:${[
   "(?<!\\b(?:bus|tram|train|next|last|first) )stopp?\\w*|gave up|given up|giving up|giv(?:e|es) up|used to|only|nearly|almost|last time|slow\\w*|too|half ?way|minutes?|hours?|forever|ages|twice|three times|every time|each time|one at a time|sideways|backwards?|bottom|crawl\\w*|haul\\w*|drag\\w*|cling\\w*|hang(?:ing)? on|hold(?:ing)? (?:on|onto)|hands and knees|stick|crutch\\w*|frame|rail|wheelchair|help\\w*|since|until|till|til|ha(?:d|ve|s) to|a lot of|lots of|all day|all night|(?:whole|full) (?:day|night|shift)|steep|far|heavy|high|low|long|old type|for a living|waiting|loves?|tries|trying|tried|carefully",
   "can|could|will|how|when|where|what|which|if|whether|may|might|should",
   "\\d+ (?:steps|stairs|flights|floors)|(?:walk|swim|danc|cycl|play|work|jump|climb|hik|us|do|march|visit|garden)\\w*ed (?:\\w+ ){0,8}?every|(?:went|swam|ran|rode|did|sang|bowled) (?:\\w+ ){0,8}?every|its (?:just |only )?(?:the|\\w+ing)|(?:thing|trouble|problem|bit) is|thats the (?:thing|trouble|problem|bit|one)", // "it's getting up them steps"
-].join("|")})\\b`);
+].join("|")})\\b`));
 
 // What the person whom they ask for does every week matters to them: "he prays five times a day".
 const REGULARLY = /\b(?:a lot|every|each|once a|twice a|times a|(?:mon|tues|wednes|thurs|fri|satur|sun)days)\b/;

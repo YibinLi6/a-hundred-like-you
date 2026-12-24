@@ -49,7 +49,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "60 yaşın altında bu sayı biraz daha düşüktü", old: "80 yaş ve üzerinde bu sayı biraz daha düşüktü" };
+const BY_AGE = { young: " ve 60 yaşın altında bu sayı biraz daha düşüktü", old: " ve 80 yaş ve üzerinde bu sayı biraz daha düşüktü", each: " ve bu sayfa bu sayıyı her yaş için ayrı ayrı sayabilir", none: "" };
 
 export default {
   label: { knee: "Diz protezi", hip: "Kalça protezi" },
@@ -77,7 +77,7 @@ export default {
   topics: { now: "ameliyattan önce nasıl olduğu", disability: "engelli olup olmamak", conditions: "başka hastalıklar", sex: "kadın ya da erkek olmak", long: "sorunun ne zamandır sürdüğü", anxious: "kaygılı ya da keyifsiz hissetmek" },
   sameAnswers: (n, topics) => `Bunlar, şu konularda sizinle aynı yanıtları veren ${n} kişi: ${topics}.`,
   everybody: (n, joint) => `Bunlar, yeni ${JOINT[joint].word} takılan ve bu soruyu yanıtlayan herkes: ${n} kişi.`,
-  ages: ({ joint, fewer }) => `Yeni ${JOINT[joint].word} takılanların çoğu 60 ile 79 yaş arasındaydı ve ${FEWER[fewer] ?? "yaş bu sayıyı az değiştiriyordu"}.`,
+  ages: ({ joint, byAge }) => `Yeni ${JOINT[joint].word} takılanların çoğu 60 ile 79 yaş arasındaydı${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when} 100 kişiden ${wound} kişi yarayla ilgili sorun, ${urine} kişi idrarla ilgili sorun, ${allergy} kişi bir ilaca tepki, ${bleeding} kişi kanama bildirdi; ${readmitted} kişi yeniden hastaneye yatmış, ${again} kişi aynı ${JOINT[joint].from} yeniden ameliyat olmuştu.`,
@@ -90,17 +90,18 @@ export default {
   notUsed: (place) => `${place} hastanesinde ameliyat olanların yanıtları burada kullanılmıyor, çünkü kaydedilirken bir şey ters gitti.`,
   unreadable: "O hastanenin sayıları şu anda okunamıyor. Lütfen biraz sonra yeniden deneyin.",
   noneReadable: "Şu anda hiçbir sayı okunamıyor. Lütfen biraz sonra yeniden deneyin.",
-  missing: (regions) => `Burada ${regions} sayılmadı: oradaki sayılar şu anda okunamıyor.`,
+  missing: (regions) => `Burada ${regions} sayılmadı: oradaki sayılar şu anda kullanılamıyor.`,
   notSent: (site) => `Hiçbir şey gönderilmedi, bu yüzden o sitenin ne diyeceğini bilmiyorum. Bana yeniden sorabilir ya da sayfasını kendiniz açabilirsiniz: ${site}.`,
   noAnswer: (site) => `O site yanıt vermedi, bu yüzden ne diyeceğini bilmiyorum. Biraz sonra yeniden deneyin ya da sayfasını kendiniz açın: ${site}.`,
   tooMuch: (site) => `O site yapay zekâyı bir sorunun değdiğinden fazla kullanmak istedi, bu yüzden onu durdurdum. Sayfasını kendiniz açabilirsiniz: ${site}.`, // not read yet
   noHospital: "Hastane seçmediniz, bu yüzden kimseye sorulmadı. Bir hastane seçmek istediğinizde bana yeniden sorun.",
+  takeToo: "O zaman bu kartı da alın.",
+  notNeeded: "O zaman o karta ihtiyacınız yok.",
 
   desks: { evidence: "Araştırma danışması", recovery: "İyileşme danışması", hospital: (place) => `${place} danışması` },
   says: (site) => `${site} şöyle diyor:`,
   othersSay: (site) => `Bize ait olmayan ${site} sitesi şöyle diyor:`,
   nothingThere: (site) => `${site}: bu konuda bir bilgi yok.`,
-  noCard: (site, card) => `${site}: bu konuda bir kart yok. En yakını ${card}.`,
 
   whenIsIt: "Ameliyat hangi ayda?",
   whichMonth: "Hangi ayı kastediyorsunuz?",
@@ -114,6 +115,7 @@ export default {
   whoAmI: "Ben bir bilgisayar programıyım, bir yapay zekâyım, insan ya da doktor değilim. Başkalarında nasıl olduğunu gösterebilir ve cerrahınıza soracağınız soruları yazmanıza yardım edebilirim.",
   whoSees: "Yapay zekâ açıkken yazdıklarınızı ve listenizdeki hedefleri okur. Kendinizle ilgili yanıtlarınız bu sayfadan hiç çıkmaz ve başka bir siteye bir şey göndermeden önce size sorarım.",
   aboutDesks: "Her danışma, bir hastanede ameliyat olan kişiler adına konuşan küçük bir sitemizdir. Bir hedefe baktığınızda hepsi birlikte sayar.",
+  whoRuns: (all) => `Henüz hiçbir hastane kendi danışmasını yürütmüyor. ${all ? `${all} danışmanın hepsini` : "Hepsini"} herkese açık bir listeden biz yaptık, bu yüzden her tabloda ne olduğunu biliyoruz. Hastaneler kendi danışmalarını yürüttüğünde bu tabloların tek birini bile kimse okuyamaz, biz de okuyamayız.`,
   slow: "Yapay zekâ şu anda yavaş, bu yüzden bildiğim sözcüklere göre baktım.",
   noAi: "Yapay zekâ yok: sözcüklere göre baktım.",
   needsAi: "Yapay zekâ olmadan bunu yanıtlayamam.",
@@ -122,15 +124,39 @@ export default {
   inEnglish: "Bu metin İngilizce. Yapay zekâ olmadan onu çeviremem.",
   byWords: "Yazdıklarınızda anahtar sözcükler aradım.",
   check: "Lütfen kontrol edin.",
-  keepRest: "Uyanları tutun, gerisini çıkarın.",
+  leaveOut: "Uymayanları çıkarın, sonra devam edin.",
   nothingNew: "Yazdıklarınızda anahtar sözcükler aradım ve yeni bir şey bulamadım.",
   noGoal: "Bunda bir hedef bulamadım. Sizin için önemli olana dokunun ya da başka sözcüklerle söyleyin.",
+  otherFigure: "Öteki sayının nasıl hesaplandığını buradan kimse söyleyemez.",
+  onlyThen: "Ameliyattan sonra yalnızca bir kez, yaklaşık altı ay sonra soruldu, bu yüzden bu sayfa daha erken ya da daha geç nasıl olduğunu söyleyemez.",
+  whateverHealth: "Bu sayılar şu ya da bu hastalıkla nasıl olduğunu söylemez. Cerrahınız sizin sağlık durumunuzdaki biri için daha fazlasını söyleyebilir.",
+  ownWords: "Bunlar insanların kendi yanıtlarıdır, bir doktorun bulgusu değildir ve kimseye nedeni sorulmadı.",
+  abroad: "Burada yalnızca İngiltere'de NHS'nin ödediği ameliyatlar sayılıyor, bu yüzden bu sayfa başka bir ülkede nasıl olduğunu söyleyemez.",
+  partial: "Kayıtlar hangi diz protezlerinin kısmi olduğunu söylemiyor, bu yüzden burada kimse bunu sayamaz. Hangisinin söz konusu olduğunu cerrahınız bilir.",
+  both: "Bu sayfa ameliyatları sayar, bu yüzden iki kez ameliyat olan biri burada iki kez yer alabilir. Kayıtlar bunların kim olduğunu söylemiyor.",
+  redone: "Burada yalnızca ilk ameliyatlar sayılıyor, bu yüzden bu sayfa bir protez yeniden değiştirildiğinde nasıl olduğunu söyleyemez.",
+  paid: "Burada yalnızca NHS'nin ödediği ameliyatlar sayılıyor, nerede yapılmış olurlarsa olsunlar.",
+  waiting: "Burada sayılan herkes ameliyat oldu, bu yüzden bu sayfa beklemenin ne getireceğini söyleyemez.",
+  whoAnswered: "Burada yalnızca iki kez de yanıt verenler sayılıyor, ötekilerin nasıl olduğunu kimse bilmiyor.",
+  ifTheyDidWorse: (worse, everyone) => `Onlarda durum, formda yardım gerekenlerdeki kadar daha kötü olsaydı, herkes arasında 100 kişiden ${everyone} değil, ${worse} kişi olurdu.`,
+  howSure: "Bu sayfadaki \"How sure is this?\" bölümü daha fazlasını anlatır.",
   nobodyCounted: "Bunu burada kimse saymadı. Sizin sağlık durumunuzdaki biri için riski cerrahınız söyleyebilir.",
   lasts: "Yeni bir eklemin ne kadar dayandığı kimseye sorulmadı. Cerrahınız bu konuda bilinenleri söyleyebilir.",
   notOurs: "Buna siz ve cerrahınız karar verirsiniz. Bu sayfa yalnızca başkalarında nasıl olduğunu gösterir.",
   noRanking: "Bu sayfa tek tek cerrahlar hakkında bir şey bilmez ve hastaneleri sıralamaz. Hastanenizin hangisi olduğunu söylerseniz, orada ameliyat olanlar için nasıl geçtiğini sorabilirim.",
   noCoward: "Bir ameliyatı iyice düşünmek korkaklık değildir. Kimin haklı olduğunu söyleyemem, ama başkalarında nasıl olduğunu gösterebilir ya da cerrahınıza ne soracağınızı yazmanıza yardım edebilirim.",
   afraid: "Ameliyattan korkmak utanılacak bir şey değildir. Başkalarında nasıl olduğunu gösterebilir ya da cerrahınıza ne soracağınızı yazmanıza yardım edebilirim.",
+
+  onTheCards: "Her kart, kaç kişinin incelendiğini ve nelere dikkat etmek gerektiğini söyler.", // not read yet
+  askCiteGuard: "Başka bir ekibin sitesi olan CiteGuard, bir çalışmanın geri çekilip çekilmediğine bakabilir ve oraya yalnızca çalışmaların numaraları gider. Sorayım mı?", // not read yet
+  isLooking: "CiteGuard bakıyor.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Bu çalışma geri çekilmemiş: ${name}.` : `Bu ${n} çalışmanın hiçbiri geri çekilmemiş.`), // not read yet
+  withdrawn: (name) => `Bu çalışma geri çekilmiş: ${name}. Ona güvenmeyin.`, // not read yet
+  lookedOn: (day) => `Başka bir ekibin sitesi olan CiteGuard ${day} tarihinde baktı.`, // not read yet
+  citesWithdrawn: (name) => `${name}: bu çalışma geri çekilmiş bir çalışmaya atıf yapıyor, ama bu tek başına bir çalışmayı yanlış yapmaz.`, // not read yet
+  halfLooked: "Her zaman iki araştırma kaydına da bakamadı.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Diğer çalışma için yanıt vermedi, ve bu onun hakkında bir şey söylemez." : `Diğer ${n} çalışma için yanıt vermedi, ve bu onlar hakkında bir şey söylemez.`), // not read yet
+  noCiteGuard: "CiteGuard'a şu anda ulaşılamıyor, ve bu çalışmalar hakkında bir şey söylemez.", // not read yet
 
   and: "ve",
   or: "veya",
@@ -144,9 +170,11 @@ export default {
   closest: (question, could) => `En yakın soru: Kaç kişi ${could}?`,
   whichJoint: "Dizinizle mi, kalçanızla mı ilgili?",
   choice: "Ameliyat olup olmamaya siz ve cerrahınız karar verirsiniz.",
-  keep: () => 'Doğru olanlarda "Keep" düğmesine dokunun.',
+  ifRight: "Doğruysa devam edin.",
   nothingHeard: "Bunda sayılacak bir şey bulamadım: yeniden ne yapabilmek istiyorsunuz? Şu anda birinin yardıma ihtiyacı varsa 999'u arayın, emin değilseniz 111'i.",
   thereAlready: "Bu zaten sayfada.",
+  ofEveryone: "Bu, herkes içindir.",
+  thenLikeYou: "Sizinle benzer durumda olanlar için lütfen sayfadaki sizinle ilgili soruları dokunarak yanıtlayın.",
   tapFirst: "Lütfen önce sayfadaki sizinle ilgili soruları dokunarak yanıtlayın. Bu yanıtlar sayfadan hiç çıkmaz.",
   sheetReady: "Soru kâğıdınız sayfada. Okuyun, istediğinizi değiştirin ve yazdırın.",
   whatAgain: "Yeniden ne yapabilmek istiyorsunuz?",

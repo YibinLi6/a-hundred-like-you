@@ -140,7 +140,7 @@ export function setup(world) {
   });
 
   test("when today's share is used up, it says when the next one begins", async (t) => {
-    const words = "What is it like to clean the windows with a new hip, they said?";
+    const words = "Say it again in short words, please."; // neither the page nor our desks have an answer to that
     const { page } = await open(t, world, { kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
     world.sites.model.when(words, () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
     await write(page, words);
@@ -239,7 +239,7 @@ export function setup(world) {
 
   // The page once said that the AI is off, or that the key is deleted. Then the same AI got their words once more.
   for (const [change, flowers, says] of [
-    ["Go on without an AI", "dahlias", /^The AI is off\. The page matches your words one by one\./],
+    ["Go on without an AI", "dahlias", /^No AI here: I matched words\. Please check\./],
     ["Stop using it", "lilies", /^The key is deleted from this browser\./],
     ["Save and use it with Groq", "asters", /^The AI guide is on: Groq, /],
   ]) test(`"${change}", while an AI reads: it gets nothing more, and the page says so`, async (t) => {
@@ -262,7 +262,11 @@ export function setup(world) {
     await page.locator("#ai").click();
     if (change === "Save and use it with Groq") await typeKey();
     await press(change);
-    await scene(page, "pictures");
+    // What they have just said is said, whoever reads it. Without an AI the page looks for the words it knows.
+    const isOff = change === "Go on without an AI";
+    await scene(page, isOff ? "heard" : "pictures");
+    if (isOff) assert.match(await textOf(page, "#heard .band"), /^kneel Can you kneel down and get up again\?/);
+    assert.equal(await page.locator("#say").inputValue(), isOff ? "" : words);
     if (await panel.isVisible()) await page.keyboard.press("Escape");
     reading.open();
     await page.waitForTimeout(1200);

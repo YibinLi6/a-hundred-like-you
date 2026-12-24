@@ -5,6 +5,13 @@
 const ALL = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 const PATIENCE = 3000; // ms to wait for a file
 
+/** Lets the page draw, and hear a tap, before the next piece of work. A timer would do that late where nobody looks. */
+export const breathe = () => new Promise((goOn) => {
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = () => { port1.close(); goOn(); };
+  port2.postMessage(null);
+});
+
 export class LanguageFiles {
   #files;
   #load;
@@ -48,7 +55,8 @@ export class LanguageFiles {
    * slow file only once: when that comes after all, it is there for the next message.
    */
   async learn(codes = ALL) {
-    await Promise.all(ALL.filter((code) => codes.includes(code) && !this.#files.has(code)).map((code) => this.#coming.get(code) ?? this.#fetch(code)));
+    const missing = ALL.filter((code) => codes.includes(code) && !this.#files.has(code));
+    await Promise.all(missing.map((code) => this.#coming.get(code) ?? this.#fetch(code)));
   }
 
   #fetch(code) {

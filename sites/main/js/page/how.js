@@ -41,8 +41,8 @@ function bed(place, pose, words) {
 /** Always the same irregularity, between 0 and 1, so that people don't stand in ranks. */
 const scatter = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
 
-/** So many people are drawn for a row in the distance. The others in it look like one of these. */
-const DRAWN = 20;
+/** So many people are drawn for all rows of about the same size, a third apart at most. The others in them look like one of these. */
+const DRAWN = 23, APART = 1.5;
 
 /** As many people as the sentence says, up to the horizon. In front, at the only desk, those from one hospital. */
 function field(place) {
@@ -58,16 +58,25 @@ function field(place) {
       rows.push({ away, count, gap: count < fits ? width / count : step / away });
       left -= count;
     }
+    let level, wide, tall, feet;
     rows.reverse().forEach(({ away, count, gap }, row) => {
-      const y = horizon + (ground - horizon) / away, shift = scatter(row), size = near * .92 / away, looks = Math.min(count, DRAWN);
-      // Each is drawn once, beside the canvas, and then put wherever somebody like that stands.
-      const wide = Math.ceil(size * .7 * fine), tall = Math.ceil(size * 1.3 * fine), feet = Math.floor(tall * .95);
-      stamps.width = wide * looks;
-      stamps.height = tall;
-      for (let i = 0; i < looks; i++) drawPerson(draft, { who: (row * 37 + i * 17) % 100, pose: "stand", x: (i + .5) * wide, y: feet, size: size * fine, colours: ORANGE, quiet: true, edge: true });
+      const y = horizon + (ground - horizon) / away, shift = scatter(row), next = Math.floor(Math.log(away) / Math.log(APART));
+      if (next !== level) {
+        // Whoever is further away fades into the ground a little more.
+        Object.assign(pen, { globalCompositeOperation: "source-atop", globalAlpha: .12, fillStyle: ORANGE.ground }).fillRect(0, 0, width, height);
+        Object.assign(pen, { globalCompositeOperation: "source-over", globalAlpha: 1 });
+        // Each is drawn once, beside the canvas, and then put wherever somebody like that stands.
+        level = next;
+        const size = near * .92 / APART ** level * fine;
+        [wide, tall] = [Math.ceil(size * .7), Math.ceil(size * 1.3)];
+        feet = Math.floor(tall * .95);
+        [stamps.width, stamps.height] = [wide * DRAWN, tall];
+        for (let i = 0; i < DRAWN; i++) drawPerson(draft, { who: (level * 37 + i * 17) % 100, pose: "stand", x: (i + .5) * wide, y: feet, size, colours: ORANGE, quiet: true, edge: true });
+      }
+      const share = APART ** level / away;
       for (let i = 0; i < count; i++) {
-        const x = (i + shift + scatter(row * 100 + i) * .3) * gap;
-        pen.drawImage(stamps, i % looks * wide, 0, wide, tall, Math.round(x * fine - wide / 2) / fine, Math.round(y * fine - feet) / fine, wide / fine, tall / fine);
+        const x = (i + shift + scatter(row * 100 + i) * .3) * gap, look = (i * (row % 9 + 5) + row) % DRAWN; // never the same two side by side
+        pen.drawImage(stamps, look * wide, 0, wide, tall, Math.round(x * fine - wide * share / 2) / fine, Math.round(y * fine - feet * share) / fine, wide * share / fine, tall * share / fine);
       }
     });
     queue(pen, { width, height, here, size: near * 1.12 });
@@ -153,13 +162,13 @@ function leaving(place) {
 
 const DRAW = { before: (place) => bed(place, "awake", t`Someone sits up in bed, awake.`), after: (place) => bed(place, "sleep", t`The same person is asleep.`), field, photo, notes, back, home, lesson, leaving };
 
-/** Our other sites, as the list says that pins what they publish. A site without an address stays out. */
+/** Our other sites, as the list says that pins what they publish, and the garden club that asks us. A site without an address stays out. */
 async function links(root) {
-  const { cards, source } = await (await fetch("epoch.json")).json();
-  const at = { evidence: new URL("/", cards.evidence.url), recovery: new URL("/", cards.recovery.url), source };
+  const { cards, source, examples } = await (await fetch("epoch.json")).json();
+  const at = { ...examples, evidence: new URL("/", cards.evidence.url), recovery: new URL("/", cards.recovery.url), source };
   for (const link of root.querySelectorAll("[data-site]")) if (at[link.dataset.site]) {
     link.href = at[link.dataset.site];
-    link.closest("li").hidden = false;
+    (link.closest("li") ?? link).hidden = false;
   }
 }
 

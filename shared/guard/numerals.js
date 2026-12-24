@@ -4,18 +4,21 @@
 //
 // How long something takes is a claim as well: "You can drive after 6 weeks".
 
+import { matchesOf } from "../agents/patterns.js";
 import {
   A_FEW, A_HALF, A_OR_ONE, ABOUT, AFTER, AMOUNTS, EVERYDAY, LATER, LATER_IN_HAN, LENGTHS, MEASURES_IN_HAN, ONE_IN_POLISH, ORDINARY_BEFORE, THINGS, THINGS_IN_HAN, TIME_FIRST, TIMES, TIMES_IN_HAN, WITHIN,
 } from "./languages.js";
 import { ORDINALS } from "./number-words.js";
-import { DIGITS, END, END_OF_DIGITS, HAN, HAN_NUMBER, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf } from "./numbers.js";
+import { DIGITS, END, END_OF_DIGITS, HAN, HAN_NUMBER, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf, whenNeeded } from "./numbers.js";
 
 // All of these are for a text in digits, which is in lower case.
 const NEAR = `(?:${oneOf(ABOUT)}\\s+)?`;
 const FEW = "few"; // stands for the number in "after a few weeks"
+// These are the longest patterns of all. One is made only for a text that has a word of its unit.
 const TIME = Object.keys(TIMES).map((unit) => ({
   unit,
-  find: new RegExp([
+  isNamed: new RegExp(`(?<![a-z])${oneOf([...TIMES[unit], ...(TIME_FIRST[unit] ?? []), ...(ONE_IN_POLISH[unit] ?? [])])}(?![a-z0-9])`.replaceAll(String.raw`\p{L}*`, String.raw`\S*`) + (TIMES_IN_HAN[unit] ? `|${TIMES_IN_HAN[unit]}` : ""), "u"),
+  find: whenNeeded([
     `${START}(?<a>${RANGE}|${oneOf(A_OR_ONE)})(?:st|nd|rd|th|[.ºª])?(?:\\s+${oneOf(A_HALF)})?(?:\\s+de\\s+|[\\s-]*|['’])${oneOf(TIMES[unit])}${END}`,
     `(?<han>${HAN_NUMBER}(?:${TO}(?:${HAN})+)?)\\s*(?:${TIMES_IN_HAN[unit] ?? "(?!)"})`,
     ...(TIME_FIRST[unit] ? [`${START}${oneOf(TIME_FIRST[unit])}\\s+(?<last>${DIGITS})${END}`] : []),
@@ -23,7 +26,7 @@ const TIME = Object.keys(TIMES).map((unit) => ({
     `${START}(?<nth>${ORDINALS.map(({ written }) => written).join("|")})\\s+${oneOf(TIMES[unit])}${END}`,
     ...(ONE_IN_POLISH[unit] ? [`(?<=${START}(?:po|za|w ciągu)\\s+)${oneOf(ONE_IN_POLISH[unit])}${END}`] : []),
     `(?<few>${START}(?:${oneOf(AFTER)}\\s+${NEAR}${oneOf(A_FEW)}|${oneOf(WITHIN)})\\s+${oneOf(TIMES[unit])}${END}|${START}in\\s+${unit}s${END}(?!\\s*\\p{N})|${START}${oneOf(A_FEW)}\\s+${oneOf(TIMES[unit])}\\s+${oneOf(LATER)}${END}|[几幾数數]\\s*(?:${TIMES_IN_HAN[unit] ?? "(?!)"})${LATER_IN_HAN})`,
-  ].join("|"), "gu"),
+  ].join("|")),
 }));
 const NTH = ORDINALS.map(({ value, written }) => ({ value, is: new RegExp(`^(?:${written})$`, "u") }));
 const valuesAt = ({ han, a, last, span, nth, few }) => (few ? [FEW] : nth ? NTH.filter(({ is }) => is.test(nth)).map(({ value }) => value) : valuesOf(han ?? a ?? last ?? span ?? ""));
@@ -45,13 +48,13 @@ const MINUTES = { minute: 1, hour: 60, night: 1440, day: 1440, week: 10080, fort
 export const lengthOf = (value, unit) => (value === FEW ? `a few ${unit}s` : unit in MONTHS ? `${value * MONTHS[unit]} months` : `${value * MINUTES[unit]} minutes`);
 
 const SMALL = 10; // up to here a number is everyday talk: "one of the two"
-const placesOf = (pattern, text) => [...text.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length, groups: match.groups ?? {}, text: match[0] }));
+const placesOf = (pattern, text) => matchesOf(text, pattern).map((match) => ({ start: match.index, end: match.index + match[0].length, groups: match.groups ?? {}, text: match[0] }));
 
 /** The text with blanks in these places. */
 export const without = (places, text) => places.reduce((left, { start, end }) => left.slice(0, start) + " ".repeat(end - start) + left.slice(end), text);
 
 // "One day" is no time. "1 day", "after a day" and "a day and a half" are. "For a minute" never says how long.
-const timesIn = (read, text, place) => TIME.flatMap(({ unit, find }) => placesOf(find, read).map(({ start, end, groups }) => {
+const timesIn = (read, text, place) => TIME.filter(({ isNamed }) => isNamed.test(read)).flatMap(({ unit, find }) => placesOf(find(read), read).map(({ start, end, groups }) => {
   const values = valuesAt(groups);
   const more = HAS_A_HALF.test(read.slice(start, end)) || AND_A_HALF.test(read.slice(end)) ? 0.5 : 0;
   return { start, end, unit, values: (values.length ? values : [1]).map((value) => (value === FEW ? value : value + more)) };
@@ -63,6 +66,9 @@ export function findTimes(text) {
   const { text: read, place } = inDigits(text);
   return timesIn(without(placesOf(PLAIN, read), read), text, place).map((time) => ({ ...time, ...place(time.start, time.end), isEveryday: ["minute", "hour"].includes(time.unit) })).sort((one, other) => one.start - other.start);
 }
+
+/** What makes the patterns for the units that answers mostly have, one for each. */
+export const TIMES_IN_PIECES = TIME.filter(({ unit }) => ["day", "week", "month"].includes(unit)).map(({ find }) => (text) => text.search(find(text)));
 
 const numbersIn = (text) => placesOf(ANY, text).map((found) => valueOf(found.text));
 

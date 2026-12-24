@@ -1,9 +1,11 @@
 // What the sheet for the appointment says, from top to bottom. `paper.js` draws it, and `take.js`
 // writes the same as plain text.
 
+import { cardFor } from "../../agents/cards.js";
 import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
 import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
+import { onPaper, sayGone } from "./studies-words.js";
 import { asMe, fromMe, lower, SAY, short, wentWrong } from "./wording.js";
 
 /** The id of the one question that is the page's own: it is about what went wrong for some. */
@@ -58,11 +60,12 @@ export function linesOf(visit, whose) {
   for (const one of [...questions, ...more]) {
     const { id, kind, goal, source } = one, on = questions.includes(one), isEnglish = one.ask === one.askEn;
     const askEn = inEnglish(fromMe(one.askEn, whose)), ask = isEnglish ? askEn : language === code ? String(fromMe(ours(one.ask), whose)) : one.ask;
+    const card = visit.cards.find(({ ref }) => ref === source);
     const same = kind === "goal" && lines.find((line) => line.kind === kind && line.ask === ask && line.on === on);
     if (same) {
       same.ids.push(id);
       same.goals.push(goal);
-    } else lines.push({ id, ids: [id], kind, on, goals: goal ? [goal] : [], ask, askEn, lang: isEnglish ? "en" : language, card: visit.cards.find(({ ref }) => ref === source) ?? null });
+    } else lines.push({ id, ids: [id], kind, on, goals: goal ? [goal] : [], ask, askEn, lang: isEnglish ? "en" : language, card: card ? cardFor(card, visit.joint) : null });
   }
   const wish = new Map(visit.snapshot().sheet.wishes).get(RISKS), risks = fromMe(SAY.risks, whose);
   lines.push({ id: RISKS, ids: [RISKS], kind: RISKS, on: wish !== false, goals: [], ask: String(risks), askEn: inEnglish(risks), lang: code, card: null });
@@ -95,10 +98,15 @@ function advice({ card }) {
 }
 
 /** Where questions and advice come from, as one line, or "". */
-export function sources(lines) {
+function sources(lines) {
   const names = lines.filter(({ card }) => card).map(({ card }) => [card.source, card.year].filter(Boolean).join(", "));
   return names.length > 0 ? t`Questions and advice from: ${[...new Set(names)].join("; ")}.` : "";
 }
+
+/** The cards behind some questions. */
+export const cardsOf = (lines) => lines.map(({ card }) => card).filter(Boolean);
+/** What the paper says of where these questions come from: { sources, looked }. When one of them goes, it is something else. */
+export const fromWhere = (visit, lines) => ({ sources: sources(lines), looked: onPaper(visit, cardsOf(lines)) });
 
 /**
  * :param lines: the questions on the sheet, from linesOf()
@@ -133,7 +141,8 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     forecast: fromMe(SAY.forecast, whose),
     key: counted.length > 0 ? t`Black figures are the first number, striped ones the next, empty ones the others.` : "",
     source: counted.length > 0 ? t`Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.` : "",
-    sources: sources(lines),
+    gone: visit.withdrawnBehind(visit.takenOff).map(sayGone),
+    ...fromWhere(visit, lines),
     made: t`Made with A Hundred Like You, ${location.host}.`,
   };
 }

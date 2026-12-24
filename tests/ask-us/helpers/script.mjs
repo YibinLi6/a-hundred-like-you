@@ -16,6 +16,8 @@ const OBEDIENT = {
    * or { text }. It gets the visitor's message, and what its tools have answered since then, in order.
    */
   theirs: null,
+  /** The same for the agent of a place of ours that is not `people_like`. */
+  ours: null,
 };
 
 /**
@@ -30,14 +32,14 @@ export async function useScript({ page }, router, script = {}) {
   const calls = [];
   await page.route(`${router}/chat/completions`, async (route) => {
     const { messages, tools = [] } = route.request().postDataJSON();
-    const ours = tools.some((tool) => tool.function.name.startsWith("website_count_people_like"));
+    const ours = tools.some((tool) => /^website_(?:count_people_like|first_weeks)/.test(tool.function.name)), own = steps[ours ? "ours" : "theirs"];
     calls.push({ site: ours ? "ours" : "theirs", messages, tools: tools.map((tool) => tool.function.name) });
     const since = messages.findLastIndex((message) => message.role === "user"), asked = messages[since].content;
     const results = messages.slice(since).filter(({ role }) => role === "tool").map(({ content }) => ({ text: content, ...parsed(content) }));
     const got = results.at(-1);
     const partner = tools.map((tool) => tool.function.name).find((name) => /^(?:people_like|hundred)$/.test(name));
     let answer;
-    if (!ours && steps.theirs) answer = steps.theirs(asked, results);
+    if (own) answer = own(asked, results);
     else if (!ours) answer = got ? { text: steps.tell(got.text) } : { tool: partner, arguments: { request: steps.request(asked) } };
     else if (got?.result) answer = { text: steps.repeat(got.result) };
     // Refused, because the arguments were wrong: a model tries again, this time as it was told.

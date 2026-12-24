@@ -181,7 +181,7 @@ export function sheet(world) {
     assert.equal(before.length, new Set(before).size);
     for (const id of [before[0], "risks"]) {
       const words = await line(page, id).locator(".asks li p, p").first().innerText();
-      await line(page, id).getByRole("button", { name: `Leave this out: ${words}` }).click();
+      await line(page, id).getByRole("button", { name: `Leave this out: ${words}` }).press("Enter");
       assert.deepEqual(await idsOn(page), before.filter((one) => one !== id));
       // The button moved with its question, and so did the keyboard.
       assert.match(await page.evaluate(() => document.activeElement.textContent), /more you could ask$|^Put it on$/);
@@ -201,6 +201,15 @@ export function sheet(world) {
     await whole(page, 2);
     assert.match((await line(page, "H04").innerText()).replace(/\s+/g, " "), /^The first weeks I live alone\. What must be in place before you send me home, and who will arrange it\? The NHS says it is good to have an adult there to help for at least the first 24 hours after surgery\. Leave this out$/);
     assert.equal(await page.locator("#sheet .table .asks li .fine").count(), 1);
+  });
+
+  test("that line and its source are about the visitor's own joint, also when the card begins with the other one", async (t) => {
+    for (const [joint, says] of [["hip", "With a new hip, don't lift anything heavy until your hospital says that you can."], ["knee", "With a new knee, the NHS says not to lift or move heavy things for the first 3 months."]]) {
+      const page = await openPage(t, world.sites, { kept: visitWith([`${joint}-shop`], { cards: ["H18"], taps: HER }), place: SHEET });
+      await whole(page, 1);
+      assert.equal((await textOf(page, '#sheet .table [data-id="H18"] .fine')).replaceAll("’", "'"), says);
+      assert.match(await paperOf(page), new RegExp(`Questions and advice from: NHS, Recovering from a ${joint} replacement\\b`));
+    }
   });
 
   /** The words that are taken along have to stand on the paper, all of them, in the same order. */

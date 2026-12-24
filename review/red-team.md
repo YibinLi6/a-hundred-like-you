@@ -209,7 +209,8 @@ that we tried them with. No real answer of Endpoint Primer has been recorded.
 
 **One hospital that lies can change a total.** It makes up patients before it publishes, and signs them. In our small
 example its region then had nearly every patient in the best answer, and nothing on the page showed it. That is the
-price of tables that nobody can read one by one. A second person at each hospital who counts again would find it.
+price of tables that nobody can read one by one. Since then the page compares the nine regions and leaves out one that
+doesn't fit, but a small lie still gets through. A second person at each hospital who counts again would find it.
 [Attacking our own desks](attack.md) says more.
 
 **Our free AI can be used up for a day.** Whoever has very many addresses can do it, and it ends there. On Cloudflare's

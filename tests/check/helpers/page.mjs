@@ -39,11 +39,12 @@ export function sites() {
  * :param hash: the part of the page to open, such as "#lie"
  * :param still: whether the visitor asked for less movement
  * :param letters: how large the letters are that somebody has set in the browser, 16 if nobody has
+ * :param folded: whether what is folded stays so until somebody opens it. Otherwise a test finds all of it open
  * :param expected: the errors in the console that belong to the test
  * :param before: called with the window before the page opens
  * :param until: how far the page has to be. "commit": it has only begun to come
  */
-export async function openPage(t, site, { hash = "", width = 1440, height = 900, still = true, letters = 16, expected = /$^/, before: prepare = async () => {}, until = "load", ...options } = {}) {
+export async function openPage(t, site, { hash = "", width = 1440, height = 900, still = true, letters = 16, folded = false, expected = /$^/, before: prepare = async () => {}, until = "load", ...options } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", ...options });
   const page = await context.newPage();
   const wrong = [];
@@ -60,11 +61,15 @@ export async function openPage(t, site, { hash = "", width = 1440, height = 900,
     assert.deepEqual(wrong, []);
   });
   if (letters !== 16) await (await context.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: letters, fixed: letters } });
+  if (!folded) await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => { for (const part of document.querySelectorAll("details.fold")) part.open = true; }));
   await tellLoops(page);
   await prepare(page);
   await page.goto(`${site.url}/check/${hash}`, { waitUntil: until });
   return page;
 }
+
+/** Presses a button as often as a test likes. With a key: a second click in the same place counts as one of an unsure hand if it comes this soon (shared/ui/once.js). */
+export const press = (page, selector) => page.locator(selector).press("Enter");
 
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = async (page, selector) => (await page.locator(selector).first().innerText()).replace(/\s+/g, " ").trim();
@@ -99,6 +104,12 @@ async function evidenceDesk(page) {
 
 /** Waits until nothing moves. Even with less movement there are very short transitions, one after another down the tree. */
 export const settled = (page) => page.waitForFunction(() => document.getAnimations().every(({ playState }) => playState !== "running"), null, { polling: LOOK });
+
+/** Waits until the first table lies there and the buttons work. It comes by itself, so the page doesn't say it aloud. */
+export async function firstTable(page) {
+  await page.waitForFunction(() => document.querySelector("#together [data-status]").textContent.startsWith("1 of ") && !document.querySelector("#together .soon"), null, { polling: LOOK });
+  await settled(page);
+}
 
 /** Holds a file back, so that a test can do something before it is there. `before` is meant for openPage. */
 export function holdBack(file) {

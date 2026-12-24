@@ -12,9 +12,10 @@ registerHooks({
 });
 
 /**
- * Resolves to { cards, home, ask(about, { joint, from }), plan(about, { from }) }, where home is the address of the
- * desk's page in its links, and plan asks what to do in the months around the operation. Here the page is in a folder,
- * and the way to it can be long. So the links get a web address instead, and a reply is as long on every computer.
+ * Resolves to { cards, home, ask(about, { joint, back, from }), plan(about, { from }) }, where home is the address of
+ * the desk's page in its links, back what its own agent wants to know, and plan asks what to do in the months around
+ * the operation. Here the page is in a folder, and the way to it can be long. So the links get a web address instead,
+ * and a reply is as long on every computer.
  */
 export async function openBridge(desk) {
   const file = JSON.parse(read(`sites/${desk}/cards.json`));
@@ -29,7 +30,7 @@ export async function openBridge(desk) {
   return {
     cards: Array.isArray(file) ? file : file.cards,
     home,
-    ask: async (about, { joint, from = HOME } = {}) => atHome(await execute({ about, joint }, { callerOrigin: from })),
+    ask: async (about, { joint, back, from = HOME } = {}) => atHome(await execute({ about, joint, ask_back: back }, { callerOrigin: from })),
     plan: async (about, { from = HOME } = {}) => atHome(await months.execute({ about }, { callerOrigin: from })),
     main: MAIN,
   };

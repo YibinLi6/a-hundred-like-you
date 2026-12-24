@@ -7,10 +7,9 @@ import { load, openVisit } from "./helpers/world.mjs";
 const { requestForDesk } = await load("sites/main/js/requests.js");
 const { learn } = await load("sites/main/js/sentences.js");
 const { learnAsks } = await load("shared/agents/asks.js");
-const { topicsIn } = await load("shared/agents/topics.js");
-const { default: TOPICS } = await load("shared/agents/topics/en.js");
+const { allTopics, learnTopics, topicsIn } = await load("shared/agents/topics.js");
 for (const code of ["es", "fr", "zh"]) await learn(code);
-await learnAsks();
+await Promise.all([learnAsks(), learnTopics()]);
 
 const KNEE = "I want to kneel in my garden again. It's my knee.";
 
@@ -86,12 +85,17 @@ test("what the page asks in its own words reads as English, and the desk still k
     ["which hospital", "evidence", "What helps with choosing a hospital for a new knee?"], ["without the operation", "evidence", "What helps with doing without the operation for a new knee?"],
     ["pass water", "recovery", "What should somebody know about passing water with a new knee?"], ["back to work", "recovery", "What should somebody know about going back to work with a new knee?"],
   ]) assert.equal(await asked(`Can Margaret say more about ${topic}?`, desk), request);
-  for (const topic of Object.keys(TOPICS).filter((name) => name !== "quiet" && name !== "joint")) {
+  for (const topic of allTopics()) {
     for (const desk of ["evidence", "recovery"]) {
       const request = await asked(`Can Margaret say more about ${topic}?`, desk);
       assert.ok(!request.includes("Margaret") && topicsIn(request).includes(topic), `${topic}: ${request}`);
     }
   }
+});
+
+test("whoever had half the knee replaced asks as somebody with a partial new knee", async () => {
+  const long = "A mí solo me cambiaron media rodilla, la parte de dentro. El fisio dice que en una sola clase me enseña a ponerme de rodillas. ¿Eso sirve o es por cobrar?";
+  assert.equal(await asked(long, "evidence", { first: null }), "What helps with kneel down and get up again after a partial new knee?");
 });
 
 test("a model's request goes when the words say too little", async () => {

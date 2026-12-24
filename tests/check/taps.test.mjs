@@ -1,4 +1,4 @@
-// Experiment 5: what somebody taps about themselves stays on the page, and the list of what left it
+// Experiment 6: what somebody taps about themselves stays on the page, and the list of what left it
 // is held against what the servers saw and what the other website heard.
 
 import assert from "node:assert/strict";
@@ -28,6 +28,7 @@ test("three taps change the figure, and not one request leaves the page", { skip
   const page = await open(t);
   const before = world.site.asked.length;
   assert.equal(await figure(page), String(facts["knee-kneel-everyone"].value));
+  assert.match(await textOf(page, "#tap [data-figure]"), /^\d+ of 100 people overall could kneel /, "nobody takes it for the figure of people like them");
   const figures = new Set([await figure(page)]);
   for (const answer of EXAMPLE) {
     await tap(page, answer);
@@ -35,6 +36,7 @@ test("three taps change the figure, and not one request leaves the page", { skip
     figures.add(await figure(page));
   }
   assert.equal(await figure(page), String(facts.example.value));
+  assert.match(await textOf(page, "#tap [data-figure]"), /^\d+ of 100 people like you could kneel /);
   assert.ok(figures.size > 2, "the figure follows the taps");
   assert.match(await status(page), /^3 taps, and nothing has left this page\./);
   assert.equal(await list(page), "Nothing.");

@@ -18,13 +18,13 @@
 //   isSure   false where an AI may understand more than our word lists do
 
 import { fold } from "../agents/quotes.js";
-import { topicsIn } from "../agents/topics.js";
+import { desksOn } from "../agents/topics.js";
 import { readAsk } from "../count/ask.js";
 import { aboutSome } from "./about-some.js";
 import { labelOf, sayFigure, shortOf } from "./figures.js";
 import { generalRequest, OTHER_DESKS, requestFor } from "./other-desks.js";
 import { asksForVerdict, asksHowTheyFelt, isDisappointed, jointIn, overallOf, questionsFor } from "./reading.js";
-import { aboutDesk, ASK_YOUR_SURGEON, NO_VERDICT, NOT_ASKED, NOTHING, ONLY_HERE } from "./sentences.js";
+import { aboutDesk, ASK_YOUR_SURGEON, BLURRED, NO_VERDICT, NOT_ASKED, NOTHING, ONLY_HERE } from "./sentences.js";
 
 const MOST_HOSPITALS = 4;
 const ANAESTHETIC = /an(?:a)?esth|anest|narkos|narkoz|麻醉/; // the word list about dying has it, too
@@ -174,12 +174,14 @@ const isAboutAGoal = (desk, typed) => {
   return unasked.length > 0 || asked.some((id) => desk.words.byId.get(id).kind !== "overall");
 };
 
-/** "What does usual mean?" "Is 28 a lot?" "How does it compare with other hospitals?" */
+/** "What does usual mean?" "Is 28 a lot?" "What does give or take mean?" "How does it compare with other hospitals?" */
 function howToRead(desk, typed) {
   const { words } = desk;
   if (NO_FIGURE.test(fold(typed).text)) return { say: "A figure from here needs at least 30 answers. With fewer, it would say more about chance than about how people got on. That is why the desks add up.", ways: [LIMITS] };
-  if (isAboutAGoal(desk, typed) || !(["compare", "meaning"].some((kind) => words.asks(kind, typed)) || (words.english && /\bcompare/i.test(typed)))) return null;
-  return { say: "The large number is how many of 100 people operated on here could do it with little or no difficulty. Next to it stands what is usual for people who started out alike.", ways: [LIMITS] };
+  const isBlurred = Object.values(desk.figures).some(({ giveOrTake }) => giveOrTake), asksWhyBlurred = isBlurred && /\bgive or take\b|\bblur/.test(fold(typed).text);
+  if (isAboutAGoal(desk, typed) || !(asksWhyBlurred || ["compare", "meaning"].some((kind) => words.asks(kind, typed)) || (words.english && /\bcompare/i.test(typed)))) return null;
+  const beside = isBlurred ? `${BLURRED} “Give or take” says how far off the number can be.` : "Next to it stands what is usual for people who started out alike.";
+  return { say: `The large number is how many of 100 people operated on here could do it with little or no difficulty. ${beside}`, ways: [LIMITS] };
 }
 
 /** "Only 28?" "And the others?" But "Did anyone get worse?" has a figure, and "Do exercises help?" is for others. */
@@ -212,9 +214,9 @@ function figure(desk, typed) {
   if (!ids.length) return null;
   const answer = figureOf(desk, ids, typed), advice = othersFor(desk, typed).filter((who) => who === "recovery").map((who) => askWay(desk, who, typed));
   if (asked) return { ...answer, ways: [...answer.ways, ...advice] };
-  const known = topicsIn(typed).length ? [askWay(desk, "recovery", typed)] : [];
+  const who = desksOn(desk.words.topicsIn(typed)).find((one) => one === "recovery"), known = who ? [askWay(desk, who, typed)] : [];
   // "Can I drive soon?" is about themselves, and "How many could drive?" is not.
-  if (known.length && desk.words.asks("us", typed)) return { say: `${ONLY_HERE} ${OTHER_DESKS.recovery.knows}`, ways: [...known, whatWentHere(desk, ids[0])] };
+  if (who && desk.words.asks("us", typed)) return { say: `${ONLY_HERE} ${OTHER_DESKS[who].knows}`, ways: [...known, whatWentHere(desk, ids[0])] };
   return { ...answer, say: `${NOT_ASKED} ${desk.figures[ids[0]] ? "This comes closest:" : "Something close to it was asked."}`, ways: [...answer.ways, ...known] };
 }
 
@@ -247,6 +249,8 @@ function theChoice(desk, typed) {
 
 /** Whatever it was: what this desk knows, and who knows the rest. */
 function nothing(desk, typed) {
+  const [knows] = desksOn(desk.words.topicsIn(typed)); // "What anaesthetic do they use?" There is a card on that.
+  if (knows) return { say: `${ONLY_HERE} ${OTHER_DESKS[knows].knows}`, ways: [askWay(desk, knows, typed)], isSure: false };
   const ask = (who, label, short) => ({ label, short, desk: who, request: generalRequest(desk, who, typed) });
   return {
     say: `${NOTHING} Others know more:`,

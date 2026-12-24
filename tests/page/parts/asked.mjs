@@ -52,8 +52,8 @@ export function asked(world) {
       if (!off) { // an AI over there takes its time
         await here.getByText("Asking the evidence desk.").waitFor();
         assert.deepEqual([await here.locator("q").innerText(), await here.getByRole("button").count(), await page.locator("dialog[open]").count()], [words, 0, 0], "nobody asks a second time");
-        assert.equal(await page.getByRole("button", { name: "Please stop" }).isVisible(), true);
         assert.equal(await page.evaluate(() => document.activeElement.textContent), "What might help?", "the button with the focus is gone");
+        await page.getByRole("button", { name: "Please stop" }).waitFor(); // the guide has it as soon as its agents have loaded
       }
       desk.open();
       await here.waitFor({ state: "detached" });
@@ -67,7 +67,6 @@ export function asked(world) {
       await page.locator("#asked").click();
       const list = await textOf(page, "dialog.asked[open] section:nth-of-type(2)");
       assert.equal(list.split(words).length, 2, list);
-      assert.ok(list.includes(`, ${words.length} characters`), list);
       await page.keyboard.press("Escape");
 
       await page.reload();

@@ -1,4 +1,4 @@
-// Experiment 5. The reader answers the three questions about themselves, and the page lists all that
+// Experiment 6. The reader answers the three questions about themselves, and the page lists all that
 // leaves it. Then it asks another website for help, and shows the message word for word.
 
 import { sayAnswer } from "../../count/say.js";
@@ -129,9 +129,10 @@ export class Taps {
   }
 
   #showFigure() {
-    const { number: figure, of, did, from } = sayAnswer(this.#question, this.#count.answer(GOAL, this.#about));
-    fill(this.#parts.figure, el("b", { class: "t-number fact" }, figure), el("p", { class: "t-label" }, `${of} ${did}.`), el("p", {}, from));
-    this.#news = `${figure} ${of} ${did}.`;
+    const answer = this.#count.answer(GOAL, this.#about), { number: figure, of, did, from } = sayAnswer(this.#question, answer);
+    const whose = answer.chosen === "everyone" ? `${of} overall` : of; // or the first figure seems to be about people like the reader
+    fill(this.#parts.figure, el("b", { class: "t-number fact" }, figure), el("p", { class: "t-label" }, `${whose} ${did}.`), el("p", {}, from));
+    this.#news = `${figure} ${whose} ${did}.`;
   }
 
   #showList() {

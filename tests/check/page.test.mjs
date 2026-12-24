@@ -9,22 +9,22 @@ import { FULL } from "../../sites/main/check/js/scale.js";
 import { visibleText } from "../../tools/check-numbers.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults, NONE, picture, WHOLE } from "./helpers/layout.mjs";
-import { holdBack, openPage, settled, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { firstTable, holdBack, openPage, settled, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const shared = (name) => readJson(inRoot("shared", "catalogue", `${name}.json`));
 const [facts, catalogue] = await Promise.all(["facts", "catalogue"].map(shared));
 const cards = await readJson(inRoot("sites", "evidence", "cards.json"));
 const PHONE = { width: 390, height: 844, hasTouch: true, isMobile: true };
-const SECTIONS = ["together", "change", "count", "lie", "tap"];
-/** The five experiments, and the pictures of what a public file has to leave out. */
+const SECTIONS = ["together", "change", "count", "hospital", "lie", "tap"];
+/** The six experiments, and the pictures of what a public file has to leave out. */
 const POSTERS = SECTIONS.length + 1;
 
-/** Opens the page and waits until all five experiments and the reading part are there. */
+/** Opens the page and waits until all six experiments and the reading part are there. */
 async function open(t, options) {
   const page = await openPage(t, world.site, options);
   await page.waitForFunction(() => [
-    "#together [data-next]:not(.soon)", "#blank [data-give]:not(.soon)", "#change [data-change]:not(.soon)", "#count [data-choose]:not(.soon)",
+    "#together [data-next]:not(.soon)", "#blank [data-give]:not(.soon)", "#change [data-change]:not(.soon)", "#count [data-choose]:not(.soon)", "#hospital [data-lie]:not(.soon)",
     "#lie [data-counted]:not([hidden])", "#tap [data-ask]:not(.soon)", "[data-faults] dt", "[data-five] *",
   ].every((selector) => document.querySelector(selector)));
   return page;
@@ -38,14 +38,14 @@ test("for all nine regions the page has the same range as the main page", { skip
 test("no figure is typed into the page", async () => {
   let text = visibleText(await readFile(inRoot("sites", "main", "check", "index.html"), "utf8")).replace(/\s+/g, " ");
   const typed = [
-    ...SECTIONS.map((_, i) => `${i + 1} of ${SECTIONS.length}`),
+    ...SECTIONS.map((_, i) => `Step ${i + 1} of ${SECTIONS.length}`),
     "from 0 to 65,535", "after 65,535 comes 0", // what fits into the two bytes of a square, see below
     "3 people,", "5 people,", // the example with one square, see js/two.js
-    "experiment 3",
+    "Skip to step 1", "step 3", "step 3", "step 4",
     "noise of 5 people moves a figure from 100 to 299 people by", "one from 3,000 or more by", // the names of the two facts
     "About 95% of women like you can kneel afterwards.", // made up, and crossed out
     "[E99]", // no such card, see below
-    "We tried 117 made-up sentences", "It caught 89 of them, and all 20 with a made-up figure", // tests/guard/unseen.test.mjs
+    "We tried 117 made-up sentences", "It caught 90 of them, and all 20 with a made-up figure", // tests/guard/unseen.test.mjs
     "What came true, of 100", "What we would have told them, of 100", // axes
     "is at least 10 points away", // people_10_points_apart in against_model.json
     "0 is no closer. 100 would be knowing", // what the score means
@@ -63,15 +63,15 @@ test("no figure is typed into the page", async () => {
   assert.ok(catalogue.questions.every(({ traits }) => traits.length <= 3), 'the page says "up to three questions"');
 });
 
-test("when the page opens only the first experiment speaks", { skip }, async (t) => {
+test("while the page opens nothing speaks by itself", { skip }, async (t) => {
   const page = await open(t);
-  await untilText(page, "#together [data-aloud]", "1 of 12 desks");
+  await firstTable(page);
   await page.waitForTimeout(1500); // longer than any pause before something is said
   const spoken = await page.locator(":is(output, [role=status], [role=alert], [aria-live]):not([aria-live=off])").evaluateAll((nodes) => nodes.filter((node) => node.textContent).map((node) => node.closest("section").id));
-  assert.deepEqual(spoken, ["together"]);
+  assert.deepEqual(spoken, []);
 });
 
-/** Uses all five experiments, so that everything they can show is on the page. */
+/** Uses all six experiments, so that everything they can show is on the page. */
 async function useEverything(page) {
   await page.click("#together [data-more]");
   await untilText(page, "#together [data-aloud]", "11 of 12 desks");
@@ -84,6 +84,8 @@ async function useEverything(page) {
   const name = "A-very-long-name-for-a-file-that-somebody-has-given-to-it-without-any-space.csv";
   await page.setInputFiles("#count [data-files]", { name, mimeType: "text/csv", buffer: Buffer.from("a,b\n1,2\n") });
   await untilText(page, "#count [data-aloud]", name);
+  await page.click("#hospital [data-lie]");
+  await untilText(page, "#hospital [data-aloud]", "So the page leaves the North East out, and says so.");
   await page.fill("#lie [data-said]", `95% ${"kneel".repeat(60)}`);
   await untilText(page, "#lie [data-aloud]", "A visitor sees:");
   await page.click('#tap [data-answer="now 0"]');
@@ -153,7 +155,7 @@ test("on the size we film, every experiment and the pictures are one full screen
 test("a press before the page has its scripts counts, and one in every experiment", { skip }, async (t) => {
   const { before, letGo } = holdBack("**/check/js/main.js");
   const page = await openPage(t, world.site, { before, until: "commit" });
-  const buttons = ["#together [data-next]", "#blank [data-give]", "#change [data-change]", "#count [data-choose]", "#tap [data-ask]"];
+  const buttons = ["#together [data-next]", "#blank [data-give]", "#change [data-change]", "#count [data-choose]", "#hospital [data-lie]", "#tap [data-ask]"];
   for (const button of buttons) await page.locator(button).click({ force: true });
   assert.equal(await page.locator(".kept").count(), buttons.length, "each of them shows that it counts");
   letGo();
@@ -161,6 +163,7 @@ test("a press before the page has its scripts counts, and one in every experimen
   await untilText(page, "#blank [data-give]", "Back to the public file");
   await untilText(page, "#change [data-change]", "Put it back");
   await untilText(page, "#count [data-aloud]", `${facts["cells-compared"].text} compared, ${facts["cells-compared"].text} equal.`, 60_000);
+  await untilText(page, "#hospital [data-lie]", "Now a smaller lie");
   await untilText(page, "#tap [data-aloud]", "One message has left this page.");
   assert.equal(await page.locator(".soon, .kept").count(), 0);
 });
@@ -175,14 +178,14 @@ test("without one of its scripts nothing works, and every experiment says so", {
   letGo();
   const words = "This page could not load all of its parts. Check your connection and load the page again.";
   await untilText(page, "#together [data-aloud]", words);
-  for (const place of ["#together [data-status]", "#blank [data-file]", "#change [data-status]", "#count [data-status]", "#tap [data-status]"]) assert.equal(await textOf(page, place), words, place);
+  for (const place of ["#together [data-status]", "#blank [data-file]", "#change [data-status]", "#count [data-status]", "#hospital [data-status]", "#tap [data-status]"]) assert.equal(await textOf(page, place), words, place);
   assert.equal(await page.locator(".kept, .soon:enabled").count(), 0, "no button promises anything");
 });
 
 for (const [name, size] of [["a large screen", {}], ["a phone", PHONE]]) {
   test(`a link to one part leads there on ${name}, although the parts above it still grow`, { skip }, async (t) => {
-    for (const id of ["blank", "change", "count", "lie", "tap", "read", "left-out"]) {
-      const page = await open(t, { hash: `#${id}`, ...size });
+    for (const id of ["blank", "change", "count", "hospital", "lie", "tap", "read", "left-out"]) {
+      const page = await open(t, { hash: `#${id}`, folded: true, ...size });
       await page.waitForTimeout(500);
       assert.ok(Math.abs(await page.locator(`#${id}`).evaluate((part) => part.getBoundingClientRect().top)) <= 1, id);
       await page.close();
@@ -211,10 +214,36 @@ test("with letters twice as large nobody has to push a phone's page sideways", {
   assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0);
 });
 
-test("with the wide spacing that some readers need the people who are cut out can still be seen", { skip }, async (t) => {
+/** The least room between two of the five pictures side by side, and between the words below them, in pixels. */
+const betweenPictures = (page) => page.locator(".sizes li").evaluateAll((all) => {
+  const words = document.createRange();
+  const least = (boxes) => Math.min(...boxes.slice(1).map(({ left }, i) => left - boxes[i].right));
+  return { pictures: least(all.map((one) => one.querySelector(".photo").getBoundingClientRect())), words: least(all.map((one) => {
+    words.selectNodeContents(one.querySelector(".blanks").lastChild);
+    const { right } = words.getBoundingClientRect();
+    words.selectNodeContents(one.querySelector(".blanks b"));
+    return { left: words.getBoundingClientRect().left, right };
+  })) };
+});
+
+test("on every laptop the five pictures of those who are cut out, and the words below them, stand clear of each other", { skip }, async (t) => {
+  const page = await open(t);
+  for (const [width, height] of [[1024, 768], [1185, 800], [1280, 800], [1344, 900], [1346, 1200], [1366, 768], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    const { pictures, words } = await betweenPictures(page);
+    assert.ok(pictures > 11 && words > 11, `at ${width} by ${height}: ${pictures} and ${words} pixels`);
+  }
+});
+
+test("with the wide spacing that some readers need the people who are cut out can still be seen, no words run into each other, and no button sticks out", { skip }, async (t) => {
   const page = await open(t, { bypassCSP: true, width: 1280, height: 800 });
   await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }" }); // as WCAG 1.4.12 has it
-  assert.ok(await page.locator(".photo").first().evaluate((one) => one.offsetHeight) > 90);
+  for (const [width, height] of [[1280, 800], [1024, 768], [720, 900]]) {
+    await page.setViewportSize({ width, height });
+    assert.ok(await page.locator(".photo").first().evaluate((one) => one.offsetHeight) > 90, `at ${width} by ${height}`);
+    assert.ok((await betweenPictures(page)).words > 0, `at ${width} by ${height}`);
+    assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0, `at ${width} by ${height}`);
+  }
 });
 
 test("whoever goes from link to link hears where each one leads", { skip }, async (t) => {

@@ -39,8 +39,13 @@ test("whoever asks for their chances gets our figure, and whoever asks about a t
 });
 
 test("to run a race is no job, and to run a shop is one", () => holds([
-  ["Can I run a half marathon after a new knee?", [], 1], ["I'd like to run a 10k", [], 1], ["I run a flower shop", ["work"]], ["I run my own business", ["work"]], ["Could I still run?", [], 1],
+  ["I'd like to run a 10k", [], 1], ["I run a flower shop", ["work"]], ["I run my own business", ["work"]], ["Could I still run?", [], 1],
 ]));
+
+test("what nobody was asked about, a desk may have a card on: running, for one", async () => {
+  const { goals, unasked, questions } = await hearing("Can I run a half marathon after a new knee?");
+  assert.deepEqual([goals.length, unasked.length, questions.length], [0, 1, 1]);
+});
 
 test("a stay in hospital, an order to the AI and to be short of breath are no wishes", async () => {
   for (const text of ["stay in hospital", "stay overnight", "be brief", "keep it simple please", "I run out of breath"]) {
@@ -91,7 +96,7 @@ test("clothes count where somebody puts them on, and work where somebody does it
     ["My hip. I can't bend to do up my shoes.", ["socks"]], ["mainly shoes, it's the hip", ["socks"]], ["Both hips. He sleeps in his boots because he can't get them back on.", ["socks"]], ["wash and dress on my own, bad hip", ["socks", "wash"]],
     ["Mum has bad knees. She sells fruit at the market.", ["work"]],
   ]);
-  for (const text of ["My hip. He came home in another man's trousers.", "My hip. Caught myself in the window of Boots.", "My hip. New shoes did not help.", "The tablets don't work any more.", "Pushing seventy, going on fifty.", "I can't stand hospitals.", "I want to jump the queue."]) {
+  for (const text of ["My hip. He came home in another man's trousers.", "My hip. Caught myself in the window of Boots.", "My hip. New shoes did not help.", "Pushing seventy, going on fifty.", "I can't stand hospitals.", "I want to jump the queue."]) {
     const { goals, unasked } = await hearing(text);
     assert.deepEqual([goals, unasked], [[], []], text);
   }
@@ -208,7 +213,7 @@ test("a bath instead of a shower is a wish, and no question about our proof", as
 });
 
 test("where it aches and nothing else is said, it is about pain", async () => {
-  await holds([["it aches all day", ["pain"]], ["I want to come off the morphine", ["pain"]], ["my hip aches when I climb the stairs", ["stairs"]]]);
+  await holds([["it aches all day", ["pain"]], ["The tablets don't work any more.", ["pain"]], ["I want to come off the morphine", ["pain"]], ["my hip aches when I climb the stairs", ["stairs"]]]);
 });
 
 test("a job is said once, and what they want beside it as well", async () => {
@@ -246,7 +251,7 @@ test("a house without a lift is about the stairs, and a lift home is a ride", as
 });
 
 test("a day on one's feet is work, and nothing that hurts is no pain", async () => {
-  await holds([["a whole shift on my feet", ["work"]], ["get back on my feet", ["walk"]], ["nothing really hurts", [], 0], ["everything hurts", ["pain"]]]);
+  await holds([["a whole shift on my feet", ["work"]], ["get back on my feet", ["walk"]], ["nothing really hurts", [], 0], ["nothing hurts", [], 0], ["everything hurts", ["pain"]]]);
 });
 
 test("no longer to be slow, or on a stick, is a wish as well", async () => {
@@ -259,7 +264,7 @@ test("no longer to be slow, or on a stick, is a wish as well", async () => {
 test("a laugh, a tent to put up and a ring to give are wishes, and to squat is no trouble with the bladder", async () => {
   await holds([
     ["put up a fence", [], 1], ["have a giggle with the girls", [], 1], ["have fun", [], 1], ["propose to my boyfriend", [], 1], ["midnight mass", [], 1], ["crouch to pee", [], 1], ["my vegetable patch", ["kneel"]],
-    ["put up with the noise", [], 0], ["put up a fight", [], 0], ["have a look at me", [], 0],
+    ["put up with the neighbours", [], 0], ["put up a fight", [], 0], ["have a look at me", [], 0],
   ]);
 });
 

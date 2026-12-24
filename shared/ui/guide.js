@@ -57,7 +57,8 @@ const NARROW = 510;
  * words    what to say instead of GUIDE_WORDS
  * card     (ref) => what a reference in a caption stands for: { title, href?, onClick? } or null
  * waysOn   (turn) => buttons that help on when the AI did not answer, or null
- * onTurn   (turn, text) => hears of every finished turn, with what agents.send returned
+ * onTurn   (turn, text) => hears of every finished turn, with what agents.send returned. Where it sends the same words
+ *          once more, it returns what comes of that, and it counts instead
  * head     an element of the site's own that always stands at the top of the bar
  * asks     another one, for a question of the guide's. As long as it is not hidden it stands in place of
  *          the message box, unless the guide is saying something or somebody is writing. When the bar has
@@ -136,19 +137,32 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.hidden = false;
     doing.hidden = true;
     line.hidden = false;
-    shown = nodesOf(inTheirLanguage(parts), { card });
     fill(before, first);
     isWhole = whole;
     fill(more, ways);
-    fill(why, whyOf(parts));
-    fit();
+    setWords(parts);
     caption.scrollTop = 0; // a browser remembers how far down somebody was in the words before
   }
 
-  // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
-  // one tap away. It ends with a whole sentence where that is possible. But where somebody is told to
-  // call for help, every number stands there at once: on a button above, or the words are not cut.
-  let shown = [], isWhole = false;
+  function setWords(parts) {
+    said = parts;
+    shown = nodesOf(inTheirLanguage(parts), { card });
+    fill(why, whyOf(parts));
+    fit();
+  }
+
+  /** Puts other parts in the place of these, and leaves the buttons beside them as they are. If these are gone nothing happens. */
+  function reword(parts, others) {
+    if (said !== parts || line.hidden || caption.hidden) return;
+    keepFocus(line);
+    if (others.length) setWords(others);
+    else hush();
+  }
+
+  // A caption never covers more of the page than a few lines (--caption-lines), or a third of the window where
+  // that keeps a sentence whole. What does not fit is one tap away. But where somebody is told to call for help,
+  // every number stands there at once: on a button above, or the words are not cut.
+  let said = [], shown = [], isWhole = false; // the parts that stand there, and what they look like
 
   function fit() {
     fill(line, shown);
@@ -190,8 +204,13 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       if (high() <= most) fits = some;
       else tooMany = some;
     }
-    const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));
-    if (endsSentence(words[kept.length - 1])) return fill(line, kept, rest);
+    const put = (count) => fill(line, count < pieces.length ? [pieces.slice(0, count), rest] : shown);
+    const words = pieces.map((piece) => piece.textContent ?? piece), end = cutAt(words, fits, (count) => {
+      put(count);
+      return element.offsetHeight <= document.documentElement.clientHeight / 3;
+    });
+    if (end === pieces.length || endsSentence(words[end - 1])) return put(end);
+    const kept = pieces.slice(0, end);
     const last = kept.at(-1), bare = (text) => text.replace(/[\s.,;:(，、；：（]+$/, "");
     if (last && !last.nodeType) kept.splice(-1, 1, last.changed?.(bare) ?? bare(last)); // words in another language are a sentence of their own
     fill(line, kept, "… ", rest);
@@ -251,6 +270,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     atWork.clear();
     element.classList.toggle("busy", busy);
     fill(button, busy ? say.stop : say.send);
+    button.toggleAttribute("data-careful", busy); // once.js
     if (!button.offsetHeight) keepFocus(button); // with large letters it is there only when it is of use (ui.css)
   });
   agents.on("said", ({ who, parts }) => {
@@ -299,8 +319,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       show(turn.parts, { ways: [again, waysOn(turn)] });
       if (!again && !turn.ok && !turn.byWords) putBack(text);
     }
-    await onTurn(turn, text);
-    return turn;
+    return await onTurn(turn, text) ?? turn;
   }
 
   /** Nothing came of these words, so they stand in the box again, to be changed and sent once more. */
@@ -355,6 +374,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     element,
     send,
     show,
+    reword,
     working,
     hush,
     /** A line from the page itself. It goes into the list too. */

@@ -17,7 +17,7 @@ export function drawAgainst(place, { questions, against }) {
   fill(place, [["knee", "A new knee"], ["hip", "A new hip"]].map(([joint, title]) => el("table", { class: "against" },
     el("caption", { class: "t-sub" }, title),
     el("thead", {}, el("tr", {},
-      el("th", { scope: "col" }, "Goal"),
+      el("th", { scope: "col" }, "Score for each goal"), // or "18.6" beside "Do my own shopping" looks like people out of a hundred
       el("th", { scope: "col", class: "ours" }, "Our count"),
       el("th", { scope: "col", class: "model" }, "Full model"))),
     el("tbody", {}, rows.filter(({ question }) => question.joint === joint).map(({ question, ours, model }) => el("tr", {},

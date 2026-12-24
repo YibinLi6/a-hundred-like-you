@@ -21,7 +21,7 @@ Where a program uses our own nine regions, it takes the totals that are in `rese
 | `node review/attacks/rubbish.mjs` | random numbers that pass for a total |
 | `node review/attacks/friends.mjs` | hospitals that work together, one more each time |
 | `node review/attacks/left-out.mjs` | one hospital's table out of the totals, with "leaveOut". The kit refuses that now |
-| `node review/attacks/noise.mjs` | how well noise hides one person, and what a second round does to it |
+| `node review/attacks/noise.mjs` | how well noise hides one person, and what a second round or blurred figures of the person's own desk do to it |
 | `node review/attacks/what-held.mjs` | attacks on the hiding itself that did not work |
 
 ## On all of our desks
@@ -35,7 +35,7 @@ These attack the 256 desks that we built ourselves from public records, as they 
 | `node review/attacks/england/hidden-column.mjs` | a column of NHS England's file that we had set aside, put back for single records: by anybody, by hospitals that work together, and with a total for each year |
 | `node review/attacks/england/guess.mjs` | how much a region's total helps to guess about people in it, and what noise does to that |
 | `node review/attacks/england/blanks.mjs` | how many of NHS England's blanks would come back if real hospitals counted everybody, tried with a sex that we make up |
-| `node review/attacks/england/liar.mjs` | one small desk changes what our page says for all of England |
+| `node review/attacks/england/liar.mjs` | what one small desk could make our page say for all of England, and what the page says now that it compares the regions |
 | `node review/attacks/england/own-figures.mjs` | which of the desks' plain figures are about one to five people, and whether that is right |
 | `node review/attacks/england/left-out.mjs` | what our own "leaveOut" says about one hospital. It is only a rough estimate |
 | `node review/attacks/england/silent-desk.mjs` | what the others' figures say about a desk that gives none. It is not much |

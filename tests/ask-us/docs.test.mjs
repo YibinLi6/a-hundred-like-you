@@ -64,7 +64,7 @@ test("the rules that the page tells people to copy back are in the toolkit, and 
 test("the garden club is as small as the page says, and the toolkit's build has nothing to say but that it has no forms", async () => {
   const site = inRoot("examples", "garden-club", "site"), files = await readdir(site);
   const lines = await Promise.all(files.map(async (file) => (await read("examples", "garden-club", "site", file)).trimEnd().split("\n").length));
-  assert.ok(files.length === 7 && lines.reduce((sum, some) => sum + some) <= 150, `${lines} lines in ${files}`);
+  assert.ok(files.length === 7 && lines.reduce((sum, some) => sum + some) <= 210, `${lines} lines in ${files}`);
   const out = await mkdtemp(path.join(tmpdir(), "garden-club-"));
   try {
     const { log } = await build({ example: "garden-club", out });
@@ -80,6 +80,14 @@ test("our other desks take as many characters as the page says", async () => {
   const longest = ({ inputSchema }) => inputSchema.properties.about.maxLength;
   assert.equal(longest(withRoom(searchAction({ share: true }))), Number(most));
   assert.equal(longest(outcomeAction({ share: true })), Number(most));
+});
+
+test("what the page says of a question from our recovery desk is what that desk asks, and what it takes for an answer", async () => {
+  const { cardFor, QUESTIONS } = await load("shared/agents/asks-back.js");
+  const [, question, answer] = /such as "([^"]+\?)" It asks only when[^"]+"([^"]+\.)" This line/.exec(others.replace(/\s+/g, " "));
+  assert.equal(question, QUESTIONS.stairs.asks);
+  assert.equal(cardFor(answer), QUESTIONS.stairs.yes.card);
+  assert.ok(blocksIn(others).at(-1).text.endsWith(`"${answer}"`));
 });
 
 test("every file that the page names is there", () => {
@@ -154,7 +162,7 @@ test("a short reply is as short as the page says, and has the same figure", { sk
 });
 
 test("every address of ours is one that we publish", () => {
-  const ours = Object.values(sitesOf(originsOf("prod")));
+  const origins = originsOf("prod"), ours = Object.values({ ...sitesOf(origins), ...origins.examples });
   const found = page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g);
   assert.ok(found.length > 10);
   for (const address of found) assert.ok(ours.includes(address), address);

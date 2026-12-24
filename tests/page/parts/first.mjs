@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
-import { boxes, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { spaceOut } from "../helpers/looks.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
 
 const FIRST = "Before you say yes, meet a hundred people like you.";
@@ -62,7 +63,7 @@ export function first(world) {
     assert.ok(look.length > 20 && weight(look) < 200, `the first look weighs ${weight(look)} KB in ${look.length} files`);
     // The agents, their guard and the catalogue come once there is something to look at. A library that slips in would show here.
     // 25 KB of it are what tells a call for help: the page has to know it before the first message.
-    assert.ok(weight([...sizes.keys()]) < 684, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
+    assert.ok(weight([...sizes.keys()]) < 680, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
     const { main } = world.sites.origins, html = await (await fetch(`${main}/`)).text(); // with the rest in a template
     const named = [...html.replace(/<template[\s\S]*?<\/template>/, "").matchAll(/(?:src|href)="([^"]+\.js)"/g)].map(([, file]) => `${main}/${file}`);
     assert.deepEqual(look.filter((file) => file.endsWith(".js") && !named.includes(file)), [], "the browser learns of these only from other scripts");
@@ -73,11 +74,7 @@ export function first(world) {
 
   test("with the wide spacing that some readers need the whole title is in the window", async (t) => {
     const page = await openPage(t, world.sites);
-    await page.evaluate(() => {
-      const spacing = new CSSStyleSheet(); // as WCAG 1.4.12 has it
-      spacing.replaceSync("* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }");
-      document.adoptedStyleSheets = [...document.adoptedStyleSheets, spacing];
-    });
+    await spaceOut(page);
     for (const [width, height] of [[1280, 800], [390, 844]]) {
       await page.setViewportSize({ width, height });
       await page.waitForFunction(() => {
@@ -190,8 +187,9 @@ export function first(world) {
       const example = page.locator("#arrive [data-example]").nth(i), words = await example.textContent();
       await example.click();
       await scene(page, "heard");
-      assert.ok(world.sites.model.askedAbout(words).length > 0, words);
-      const [goal] = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.goals);
+      await caption(page);
+      const { visit: { goals: [goal] }, agents: { transcript } } = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")));
+      assert.equal(transcript.find(({ who }) => who === "visitor").text, words);
       assert.equal(goal.question, question, words);
       assert.ok(words.includes(goal.quote), goal.quote);
     }
@@ -227,9 +225,40 @@ export function first(world) {
       assert.equal(await covered(question.left, question.width), 0, `somebody stands behind the question ${where}`);
       if (height > 624) for (const beside of [question.left - 140, question.right + 40]) assert.ok(await covered(beside, 100) > .3, `nobody stands beside the question ${where}`);
       if (!state || [641, 690, 703, 720, 730].includes(height)) assert.ok(Math.max(...examples.map(({ bottom }) => bottom)) < height, `an example is out of sight ${where}`);
-      if (!state) assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
+      if (state) continue;
+      assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
+      const [begins] = await boxes(page, ".begins"), [headline] = await boxes(page, "#numbers-title");
+      assert.ok(begins.bottom <= height - 4 || begins.top >= height - 6, `the edge cuts through the first line of the next part ${where}: it goes from ${Math.round(begins.top)} to ${Math.round(begins.bottom)}`);
+      assert.ok(headline.top >= height, `the edge cuts through the next headline ${where}, which begins at ${Math.round(headline.top)}`);
+      const under = await page.evaluate(() => {
+        const words = document.createRange(), title = document.getElementById("arrive-title"), whose = document.querySelector(".maker").getBoundingClientRect();
+        words.selectNodeContents(title);
+        const last = [...words.getClientRects()].at(-1); // three eighths of a letter's height hang below the line that it stands on
+        return last.right > whose.left ? whose.top - last.bottom + 0.375 * parseFloat(getComputedStyle(title).fontSize) : Infinity;
+      });
+      assert.ok(under > 10, `whose page this is stands ${Math.round(under)} pixels below the headline ${where}`);
     }
   }
+
+  test("on a phone the lower edge of the first window cuts through no line and no button", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844 });
+    for (const [width, height] of [[390, 844], [360, 640]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(150);
+      const cut = await page.evaluate(() => {
+        const texts = document.createTreeWalker(document.querySelector("#arrive .first"), NodeFilter.SHOW_TEXT), found = [];
+        const isCut = ({ top, bottom }, empty) => top + empty < innerHeight && bottom - empty > innerHeight;
+        while (texts.nextNode()) {
+          const words = document.createRange();
+          words.selectNodeContents(texts.currentNode);
+          if ([...words.getClientRects()].some((line) => isCut(line, 5))) found.push(texts.currentNode.data.trim()); // above and below the letters a line is empty
+        }
+        for (const one of document.querySelectorAll("#ask .btn, #say")) if (isCut(one.getBoundingClientRect(), 0)) found.push(one.id || one.textContent);
+        return found;
+      });
+      assert.deepEqual(cut, [], `at ${width} by ${height}`);
+    }
+  });
 
   /** The first screen in a language, in a tab that has turned into it before. */
   const spoken = (t, code, options) => openPage(t, world.sites, { ...options, before: async (page) => {

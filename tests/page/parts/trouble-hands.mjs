@@ -72,14 +72,14 @@ export function troubleHands(world) {
     const page = await openPage(t, world.sites, { path: "#knee-kneel" });
     while (await page.locator("#about").isVisible()) {
       const title = await titleOf(page);
-      await page.getByRole("button", { name: "Skip this one" }).click();
+      await page.getByRole("button", { name: "Skip this one" }).press("Enter");
       await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
     }
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await scene(page, "sheet");
     await page.getByRole("button", { name: "Start again" }).click();
-    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).click()]);
+    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).press("Enter")]);
     await ready(page);
     for (let i = 1; i <= 3; i += 1) {
       await page.goBack();
@@ -127,7 +127,7 @@ export function troubleHands(world) {
   // had left the page.
   test("the browser's Back closes a panel that lies over the page", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
-    await page.getByRole("button", { name: /^Next: / }).click();
+    await page.getByRole("button", { name: /^Yes, / }).click();
     await answered(page);
     for (const button of ["#asked", "#ai"]) {
       await page.locator(button).click();
@@ -143,7 +143,7 @@ export function troubleHands(world) {
   test("Back with the question open whether something may go out counts as a no", async (t) => {
     const words = "What does research say about kneeling on a cushion?";
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
-    await page.getByRole("button", { name: /^Next: / }).click();
+    await page.getByRole("button", { name: /^Yes, / }).click();
     await answered(page);
     await writeBelow(page, words);
     await page.locator("dialog.request[open]").waitFor();
@@ -230,7 +230,7 @@ export function troubleHands(world) {
     await page.getByRole("button", { name: "Go on", exact: true }).click();
     for (let i = 1; i <= 3; i += 1) {
       await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === nth, `${i} of 3`);
-      await page.getByRole("button", { name: "Skip this one" }).click();
+      await page.getByRole("button", { name: "Skip this one" }).press("Enter");
     }
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
@@ -248,7 +248,7 @@ export function troubleHands(world) {
     assert.equal(await page.locator("#listening").isVisible(), true);
     open();
     await scene(page, "heard");
-    await page.getByRole("button", { name: /^Next: / }).focus();
+    await page.getByRole("button", { name: /^Yes, / }).focus();
     await holdDown(page, "Enter");
     assert.equal(await textOf(page, "#about .nth"), "1 of 3");
     await page.locator("#about .ballot button").first().focus();
@@ -279,7 +279,7 @@ export function troubleHands(world) {
 
   test("Back and Forward many times, and faster than the page can draw, end where they lead", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
-    await page.getByRole("button", { name: /^Next: / }).click();
+    await page.getByRole("button", { name: /^Yes, / }).click();
     await answered(page);
     await page.getByRole("button", { name: "Next: sleep" }).first().click();
     await answered(page);

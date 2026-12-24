@@ -5,7 +5,9 @@
 
 import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
-import { topicsIn } from "../agents/topics.js";
+import { asSaid, isElsewhere, topicsIn } from "../agents/topics.js";
+import { toldIn } from "../agents/words.js";
+import { questionBesides } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 
 const LONGEST = 140; // characters, as in shared/agents/agents.js
@@ -14,17 +16,7 @@ const ABOUT = {
   evidence: (topics, joint, isBefore) => `What helps with ${topics || "daily life"} ${isBefore ? "for" : "after"} ${joint}?`,
   recovery: (topics, joint) => `What should somebody know about ${topics || "the first weeks"} with ${joint}?`,
 };
-// The visitor reads the question before it goes, and some topics have names that are no English there: "about pass
-// water". The desk knows the topic by these words, too.
-const IN_WORDS = {
-  "told not to": "being told not to do something", "before the operation": "getting fitter beforehand", "without the operation": "doing without the operation", "which hospital": "choosing a hospital",
-  goals: "setting goals", approach: "the way in, from the front or the back,", "looking after": "looking after somebody", "how long in hospital": "how long people stay in hospital", passenger: "getting into a car as a passenger",
-  shower: "having a shower", "pass water": "passing water", stick: "walking with a stick", "back to work": "going back to work", "full knee": "having the full knee replaced", "partial knee": "having half the knee replaced",
-  groin: "pain in the groin", aids: "gadgets", further: "walking further",
-};
-const BEFORE_IT = new Set(["before the operation", "without the operation", "which hospital"]);
-
-const TOPICS_OF = { evidence: "onEvidence", recovery: "onRecovery" }; // their lines in shared/agents/asks
+const BEFORE_IT = new Set(["exercise before the operation", "without the operation", "which hospital"].map(asSaid));
 
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 // "Quiero dormir" comes after a comma. Only in German a capital may belong to the word itself.
@@ -41,24 +33,32 @@ function goalMeant(visit) {
 
 // What a text is about, in words of ours: "driving, living alone".
 function topicsOf({ finder, questions, joint }, text) {
-  const topics = topicsIn(text);
-  if (topics.length) return topics;
+  const topics = finder.topicsIn(text);
+  if (topics.length) return topics.map(asSaid);
   const { asked, unasked } = finder.readRequest(text, joint ?? undefined);
   return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => `"${topic}"`)].filter((name) => !isPersonal(name));
+}
+
+// "They only replaced half my knee." There is a card on that, and the one on a full new knee says something else.
+function hasHalf({ text }) {
+  const told = topicsIn(toldIn(text).join(" "));
+  return told.includes("partial knee") && !told.includes("full knee");
 }
 
 /**
  * :param desk: "evidence" or "recovery"
  * :param request: what the guide's model would ask, if one chose the desk
- * :param said: what the visitor wrote about it, if that is not their whole last message
+ * :param said: what the visitor wrote about it. Without it, that is their last message, or the question in it that
+ *   came next to a goal
  */
-export function requestForDesk(visit, desk, request = "", said = visit.words.at(-1)) {
+export function requestForDesk(visit, desk, request = "", said = questionBesides(visit) || visit.words.at(-1)) {
   const { finder, joint } = visit;
   const words = oneLine(said ?? "");
   const topics = topicsOf(visit, words);
   const asks = (text) => finder.asksFor(text).includes(desk);
   const { label, labelled } = sentencesIn(finder.language);
   const withLabel = (text) => {
+    if (isElsewhere(text)) return text; // a new knee has nothing to do with "When can I lift things after a hernia?"
     const about = [joint && !finder.jointIn(text) && label[joint], !topics.length && finder.onlyAsks(text) && goalMeant(visit)].filter(Boolean);
     return about.length ? labelled(about, text) : text;
   };
@@ -66,11 +66,13 @@ export function requestForDesk(visit, desk, request = "", said = visit.words.at(
 
   // Next to a question for the other desk, each gets its own half, if that says what it is about.
   const half = finder.asksFor(words).filter((what) => what in ABOUT).length > 1 ? finder.partFor(desk, words) : "";
-  const isClear = topicsOf(visit, half).length > 0 || finder.asks(TOPICS_OF[desk], half);
-  const own = topics.length || asks(words) ? [isClear && half, words, sentencesOf(words).filter(asks).join(" ")] : [];
+  const isClear = (text) => topicsOf(visit, text).length > 0;
+  const shorter = sentencesOf(words).filter(asks).join(" ");
+  const own = topics.length || asks(words) || finder.asksWhatNoCardTells(words) ? [isClear(half) && half, words, (!topics.length || isClear(shorter)) && shorter] : [];
   const inOurs = () => {
-    const named = topics.slice(0, 3), about = named.map((topic) => IN_WORDS[topic] ?? topic).join(" and ");
-    return ABOUT[desk](about, NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee", named.length > 0 && named.every((topic) => BEFORE_IT.has(topic)));
+    const named = topics.slice(0, 3), isBefore = named.length > 0 && named.every((topic) => BEFORE_IT.has(topic));
+    const theirs = hasHalf(visit) ? "a partial new knee" : NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee";
+    return ABOUT[desk](named.join(" and "), theirs, isBefore);
   };
   const fitting = own.filter(Boolean).map(withLabel).find(isFit);
   if (fitting) return fitting;

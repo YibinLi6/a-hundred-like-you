@@ -1,7 +1,9 @@
-// Builds one of the two example sites. Each is a small agentic site that asks A Hundred Like You.
+// Builds one of the example sites. Two are small agentic sites that ask A Hundred Like You. The third is a shop
+// with our guard in front of its assistant.
 //
 //   node examples/build.mjs garden-club
 //   node examples/build.mjs walking-group
+//   node examples/build.mjs guarded-shop
 //
 //   --ask address      which A Hundred Like You it asks. Without this, the one that
 //                      "npm run serve" serves on this computer.
@@ -18,20 +20,35 @@ import { cp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { isStarted } from "../tools/files.mjs";
+import { headersFile } from "../tools/headers.mjs";
 import { originsOf } from "../tools/origins.mjs";
+import { preload } from "../tools/preload.mjs";
+import { copyGuard } from "./guard/copy.mjs";
 
 const HERE = import.meta.dirname;
 const SKILL = path.join(HERE, "../vendor/skills/agentify-website");
 const REAL = originsOf("prod").main;
 /** The examples, each a folder here, and the file of its assistant. */
-const HOCON = { "garden-club": "garden_club.hocon", "walking-group": "walking_group.hocon" };
+const HOCON = { "garden-club": "garden_club.hocon", "walking-group": "walking_group.hocon", "guarded-shop": "guarded_shop.hocon" };
+/** Those with a guard. All others ask us. */
+const IS_GUARDED = new Set(["guarded-shop"]);
+/** The model that our free AI runs. See worker/wrangler.jsonc. */
+const FREE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+/** What is different in the files of an example once our free AI answers there: file, words, and the words instead. */
+const WITH_FREE_AI = [
+  ["index.html", "Your messages go to the AI provider that you choose in the settings.", "You need no key while the day's free share lasts. An open AI model at Cloudflare answers, on the account of A Hundred Like You. If you add a key of your own, your messages go to that company instead."],
+  ["site.js", "./runtime/index.js", "./free-ai.js"],
+  ["index.html", 'href="runtime/index.js"', 'href="free-ai.js"'],
+];
 
 /** Builds an example and returns the folder it is in. */
 export async function build({ example, ask = originsOf("local").main, router = null, model = null, out = path.join(HERE, "../dist/examples", example) }) {
+  if (!HOCON[example]) throw new Error(`There is no example called "${example}". There are: ${Object.keys(HOCON).join(", ")}.`);
   const address = new URL(ask).origin, hocon = path.join(out, HOCON[example]), manifest = path.join(out, "agent-manifest.json");
   await rm(out, { recursive: true, force: true });
   await cp(path.join(HERE, example, "site"), out, { recursive: true });
   await cp(path.join(SKILL, "runtime"), path.join(out, "runtime"), { recursive: true });
+  if (IS_GUARDED.has(example)) await copyGuard(out);
   for (const file of [path.join(out, "index.html"), manifest, hocon]) {
     const text = await readFile(file, "utf8");
     await writeFile(file, text.replaceAll(REAL, address));
@@ -41,6 +58,27 @@ export async function build({ example, ask = originsOf("local").main, router = n
   const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(SKILL, "scripts/build_network.mjs"), hocon, "--manifest", manifest], { encoding: "utf8" });
   if (status !== 0) throw new Error(`The official build script refused the network:\n${stdout}${stderr}`);
   return { out, address, log: stdout + stderr };
+}
+
+/**
+ * Builds an example as it stands at a web address of its own, beside our websites. Its files in site/ are
+ * those that anybody can copy. What only this copy needs comes on top, from the folder online/ next to them.
+ *
+ * :param origins: our web addresses, as in tools/origins.json. With a `relay` our free AI answers. Without
+ *   one, visitors use their own AI
+ */
+export async function buildOnline({ example, origins: { main, relay }, out }) {
+  const { log } = await build({ example, ask: main, out, ...(relay && { router: relay, model: FREE_MODEL }) });
+  await cp(path.join(HERE, example, "online"), out, { recursive: true });
+  await cp(path.join(HERE, "../shared/guard/keys.js"), path.join(out, "keys.js"));
+  await writeFile(path.join(out, "_headers"), headersFile());
+  for (const [file, words, instead] of relay ? WITH_FREE_AI : []) {
+    const text = await readFile(path.join(out, file), "utf8");
+    if (text.split(words).length !== 2) throw new Error(`examples/${example}/site/${file} should have this once: ${words}`);
+    await writeFile(path.join(out, file), text.replace(words, () => instead));
+  }
+  await preload(out);
+  return { out, log };
 }
 
 /** Lets the site itself name a model that needs no key, instead of asking visitors for one. */
@@ -57,7 +95,7 @@ async function main() {
   const { values, positionals: [example] } = parseArgs({ allowPositionals: true, options: { ask: { type: "string" }, router: { type: "string" }, model: { type: "string" }, out: { type: "string" } } });
   if (!HOCON[example]) throw new Error(`Name the example to build: ${Object.keys(HOCON).join(" or ")}.`);
   const { out, address } = await build({ ...values, example });
-  console.log(`Built in ${out}. It asks ${address}.`);
+  console.log(`Built in ${out}.${IS_GUARDED.has(example) ? "" : ` It asks ${address}.`}`);
   console.log(`Serve it:\n  node vendor/skills/agentify-website/scripts/serve_site.mjs "${path.relative(process.cwd(), out).replaceAll("\\", "/")}" --port 8200 --open-as 127.0.0.1`);
 }
 

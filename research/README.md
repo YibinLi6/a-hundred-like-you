@@ -10,7 +10,8 @@ lines](#run-it-yourself) make it all again, this page included.
   points off. Chance alone would leave 0.6.
 - **The counting is right.** NHS England publishes some of the same figures for 2023/24 and 2024/25. Ours are within 1 point of
   them. An AI that had not seen the project counted the figures again with [programs of its own](recount/), and they were the
-  same. [Its review](../review/statistician.md) says what stays open.
+  same. One that had worked on this folder did so for "Why 12 and not 30?", where the page counts other people, too: [every row
+  was the same](recount/compared.py). [Their review](../review/statistician.md) says what stays open.
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one
   person.
 - **We see 24 of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But how the
@@ -250,6 +251,39 @@ hurting" (hip), where only 119 and 130 people gave the best answer before. *What
 skipped list looks the same as no condition. At a few hospitals far more people than usual have nothing ticked. *What we do:*
 Nothing on the page. It is explained here.
 
+## If one hospital lies
+
+A hospital's table looks like random numbers, so nobody sees which hospital lies. And one is enough. In [an attack on our own
+desks](../review/attack.md) one of them made the page say 97 of 100 instead of 36. But the page adds up nine regions that know
+nothing of each other, and they differ by little. So it compares each region with all the others first. One whose numbers don't
+fit is left out of that question, and the page says which.
+
+**What fits.** Take a region away, and the figure may move by no more than chance explains and 5 points. That holds for every
+group of at least 100 people, and for each number that the page shows of it. And no region may have more than twice as many
+people in a group as all the others together.
+
+- **No region goes out today.** The 5 points were chosen on 2022/23 and 2023/24: the smallest whole number with which all nine
+  stayed in, in each year and in both together. With 2024/25, too, they all stay in, for every question. The closest one uses 83
+  of 100 parts of its room, the next one 60. If two regions don't answer, an honest one can go out as well: that was so in 8 of
+  1,440 cases.
+- **The lie from the attack is noticed.** The page leaves that region out and says 38 of 100.
+- **A smaller lie is not.** Somebody who knows the rule can still make the page say 51 of 100 there, or 20. We let a desk in
+  each region lie about every group, up and down, as much as the rule lets through:
+
+| By how many points a figure can be moved | One lying desk | Two in two regions |
+| --- | --- | --- |
+| Half of the visitors, at most | 6.7 | 12.5 |
+| 95 of 100 visitors, at most | 8.4 | 15.6 |
+| The worst group of 100 people or more | 18.2 | 28.1 |
+
+- **Small groups are less safe.** With fewer than 100 people one desk can move a figure by up to 27 points. The page never
+  starts with such a group. It doesn't offer one in which a region breaks the rule.
+- **One hospital makes the rule as wide as it is.** The answers from the NHS trust RRJ are unlike all others. Many forms give
+  the same answer to all twelve questions, and the same sets of answers come back again and again. We do not know why. With them
+  it takes 5 points, and one lying desk can move the figure by up to 7 for half of the visitors. Without them it would be 2 and
+  4. We count these patients all the same, because they did answer.
+- **It takes several regions.** At least five have to stay. Whoever has fewer can't tell which one is wrong.
+
 ## What these figures can't tell you
 
 - **Whether to have the operation.** Everyone in the records had it. How they would be without it is not in there. So "better
@@ -337,10 +371,10 @@ python -m pip install -r research/requirements.txt
 python research/run_all.py
 ```
 
-The first line downloads the six files of records from NHS England and checks them. The last takes about three minutes and
-writes everything again, this page and [faults.md](faults.md) included. In parts it can run side by side: `run_all.py` says how.
-Only two are not made again. `late_forms.json` needs two older files, and `late_forms.py` says where they are. For
-`languages.json` run `python research/languages.py`, which asks the Office for National Statistics for Census 2021.
+The first line downloads the six files of records from NHS England and checks them. The last takes about four minutes and writes
+everything again, this page and [faults.md](faults.md) included. In parts it can run side by side: `run_all.py` says how. Only
+two are not made again. `late_forms.json` needs two older files, and `late_forms.py` says where they are. For `languages.json`
+run `python research/languages.py`, which asks the Office for National Statistics for Census 2021.
 
 | In `results/` | What it says |
 | --- | --- |
@@ -360,6 +394,7 @@ Only two are not made again. `late_forms.json` needs two older files, and `late_
 | `who_answers.json` | what can be said about people who did not answer |
 | `late_forms.json` | people whose forms came in late |
 | `watch_out.json` | what could mislead a visitor |
+| `one_liar.json` | how far one lying hospital could still move a figure, and the rule that keeps it small |
 | `languages.json` | which languages people speak in England who speak little or no English |
 
 Each is made by the script of the same name. `hospital_spread.py` makes the two about hospitals. The questions, their order and

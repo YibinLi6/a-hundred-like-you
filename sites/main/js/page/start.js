@@ -3,13 +3,16 @@
 import { Count } from "../../count/count.js";
 import { t } from "../../ui/translate.js";
 import { opensFridge } from "../fridge-asks.js";
-import { learnEnglish, practise } from "../life.js";
+import { learnLife, practise } from "../life.js";
 import { Partners } from "../partners.js";
 import { since } from "../since.js";
 import { Visit } from "../visit.js";
 import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
+import { appointment } from "./appointment.js";
+import { citeGuard } from "./citeguard.js";
+import { edge } from "./edge.js";
 import { found, isHere } from "./found.js";
 import { fridge } from "./fridge.js";
 import { hospitalIn } from "./from-hospital.js";
@@ -19,10 +22,9 @@ import { memory } from "./memory.js";
 import { pain } from "./pain.js";
 import { pictures } from "./pictures.js";
 import { Places } from "./places.js";
-import { sheet } from "./sheet.js";
 import { openVoice } from "./voice.js";
 import { whose } from "./whose.js";
-import { short } from "./wording.js";
+import { fromMe, short } from "./wording.js";
 
 /** Without its two lists the page is nothing. So a line that is gone for a moment gets more chances, after so many milliseconds. */
 const PAUSES = [1000, 2000, 4000];
@@ -49,9 +51,10 @@ function openAfresh() {
  * page sent the visitor here, if one did.
  */
 export async function start({ stage, arrive, base, hospital = null }) {
+  const saved = memory.read();
+  if (saved) import("./sheet.js").catch(() => {}); // they may have been there when they loaded the page again
   const count = await patiently(() => Count.open({ base }));
   const visit = new Visit({ catalogue: count.catalogue, count });
-  const saved = memory.read();
   const regions = new Map(); // region id > what it last said, once it was asked
   const mark = saved?.mark ?? String(Math.random());
   let opening = null;
@@ -63,6 +66,8 @@ export async function start({ stage, arrive, base, hospital = null }) {
     arrive,
     places: null,
     voice: null,
+    /** Asks another team's website whether studies have been withdrawn: citeguard.js. */
+    citeGuard: null,
     /** What the visitor just said, while an AI reads it. */
     hearing: "",
     /** The questions about the visitor, round by round. A new goal can bring another round. */
@@ -157,20 +162,20 @@ export async function start({ stage, arrive, base, hospital = null }) {
     /** What comes after the answer to a question: the next goal, or the sheet. */
     after(question) {
       const next = this.goals[this.goals.findIndex((goal) => goal.question === question) + 1];
-      if (!next) return { place: { scene: "sheet" }, say: t`Make a page for my appointment` };
+      if (!next) return { place: { scene: "sheet" }, say: fromMe(t`Make a page for my appointment`, this.whose) };
       return { place: { scene: "answer", question: next.question }, say: t`Next: ${short(visit.questions.get(next.question))}` };
     },
 
-    /** What each region of desks last said. */
+    /** What each region of desks last said. One whose numbers don't fit for one goal stays marked as left out, whatever it says about the next. */
     heardFrom(region) {
-      regions.set(region.id, region);
+      if (regions.get(region.id)?.reason !== "apart") regions.set(region.id, region);
       this.voice.asked.update();
     },
     asked({ withNames = false } = {}) {
       const asked = count.regions.map(({ id }) => regions.get(id)).filter(Boolean); // not in the order in which they answered
       if (!withNames) return asked;
       return count.desks().catch(() => []).then((desks) => asked.map((region) => ({
-        name: t(region.name), desks: region.desks, ok: region.ok, state: region.ok ? t`added up` : t`left out`, list: desks.filter((desk) => desk.region === region.id),
+        name: t(region.name), desks: region.desks, ok: region.ok, reason: region.reason, state: region.ok ? t`added up` : t`left out`, list: desks.filter((desk) => desk.region === region.id),
       })));
     },
 
@@ -253,8 +258,11 @@ export async function start({ stage, arrive, base, hospital = null }) {
     memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, forThem: page.forThem, fridge: page.fridge });
   }
 
-  /** What reads the visitor's own words comes while they write them, and not with the first screen. */
-  const learn = () => learnEnglish(visit.finder).then(() => practise(visit.finder));
+  /** What a message is read with is a large part of the page. It comes while they write one, and whoever only taps never needs it. */
+  const learn = () => {
+    visit.finder.learn(visit.text);
+    return learnLife(visit.finder, visit.text).then(() => { practise(visit.finder); }); // nobody waits for that
+  };
 
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
   const isUnread = saved && history.state?.place?.view === "listening";
@@ -264,6 +272,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     if (saved) visit.restore(saved.visit); // cards and the hospital come when their desks answer
     if (visit.text) await learn(); // before anything is drawn, because what they wrote says whose knee it is
     page.voice = openVoice(page, { base, saved: saved?.agents });
+    page.citeGuard = citeGuard(page);
   } catch (error) {
     // A visit that an older version of this page kept may be unreadable. Then the visitor starts again.
     if (!saved) throw error;
@@ -271,15 +280,16 @@ export async function start({ stage, arrive, base, hospital = null }) {
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
-  if (document.getElementById("say").value) learn(); // they began before the page was whole
-  else document.addEventListener("input", learn, { once: true });
+  const begin = () => learn().then(() => page.voice.agents.getReady());
+  if (document.getElementById("say").value) begin(); // they began before the page was whole
+  else document.addEventListener("input", begin, { once: true });
   const [toGuide, toHow] = ["guide-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
   const first = { section: arrive.section, title: "", show() { stage.arrive(); stage.stand(arrive.stand); comeback(visit.goals.length > 0); } };
   page.places = new Places({
     visit, fit, named,
     scenes: {
-      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page), fridge: fridge(page),
+      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: appointment(page), fridge: fridge(page),
     },
     onGo: (place, before, byGuide) => {
       page.voice.moved(place, before, byGuide);
@@ -288,6 +298,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
       toGuide.hidden = isFirst;
       keep();
     },
+    opened: edge(document.getElementById("guide")),
     mark,
   });
   if (isUnread) arrive.write(visit.words.at(-1) ?? "");
@@ -300,6 +311,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.voice.agents.on("said", keep);
   page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
+  page.voice.agents.on("asks-back", keep);
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {}).then(() => visit.restored).finally(() => {
     isRestored = true;

@@ -19,12 +19,12 @@ const HOSPITALS = namesOf(hospitalsFile(DESKS, Object.fromEntries(DESKS.map(({ r
 const NOT_COMPARED = "It is not compared, for a reason that stands on its page.";
 
 /** A desk that has a figure for each question but `without`, or for none at all. */
-function deskOf(code, { without = [], none = false, notCompared = false } = {}) {
+function deskOf(code, { without = [], none = false, notCompared = false, giveOrTake } = {}) {
   const { name, region } = DESKS.find((desk) => desk.code === code);
   const ids = none ? [] : catalogue.questions.map(({ id }) => id).filter((id) => !without.includes(id));
   return {
     code, name, url: `https://desks-${region}.example/${code.toLowerCase()}/`, catalogue, words: new Words(catalogue), hospitals: HOSPITALS,
-    figures: Object.fromEntries(ids.map((id) => [id, { of100: 63, people: 214 }])),
+    figures: Object.fromEntries(ids.map((id) => [id, { of100: 63, people: 214, giveOrTake }])),
     usual: notCompared ? { notCompared: NOT_COMPARED, figures: {} } : { figures: Object.fromEntries(ids.map((id) => [id, { usual: 60, low: 54, high: 66, where: "inside" }])) },
   };
 }
@@ -61,6 +61,12 @@ test("what can go wrong is answered from the problems that people reported", asy
   assert.equal((await ask("What are the risks?", { notCompared: true })).text, "These are the problems that people operated on here reported after a new knee.");
 });
 
+test("a figure that the hospital blurs says how far it can be off", async () => {
+  const blurred = { notCompared: true, giveOrTake: 5 };
+  assert.equal((await ask("How many could kneel?", blurred)).text, "63 of 100 people operated on here, give or take 5, could kneel down and get up again with little or no difficulty, about six months after a new knee. This hospital blurs its figures a little, so that nobody can be picked out. For this hospital we can't say what would be usual.");
+  assert.equal((await ask("What does give or take mean?", blurred)).text, "The large number is how many of 100 people operated on here could do it with little or no difficulty. This hospital blurs its figures a little, so that nobody can be picked out. “Give or take” says how far off the number can be.");
+});
+
 test("for what nobody was asked about, the surgeon knows more", async () => {
   const dying = "These records can't say how many people died. Your surgeon can tell you the risk for someone with your health.";
   for (const typed of ["Will I die?", "How many people died?", "What is the death rate?", "Puis-je mourir ?", "我会死吗？"]) assert.equal((await ask(typed)).text, dying, typed);
@@ -72,7 +78,8 @@ test("for what nobody was asked about, the surgeon knows more", async () => {
   const infection = await ask("What is the risk of infection?");
   assert.equal(infection.text, "Nobody was asked about infections alone. 63 of 100 people operated on here reported problems with the wound, about six months after a new knee. 54 to 66 is usual across England.");
   assert.deepEqual(deskWays(await ask("How long does a new knee last?")), ["evidence"], "there is a card on it");
-  assert.equal((await ask("What anaesthetic do they use?")).text, "Nobody was asked about that. Your surgeon can tell you.");
+  assert.deepEqual(deskWays(await ask("What anaesthetic do they use?")), ["recovery"], "and on this");
+  assert.equal((await ask("Can the anaesthetic kill me?")).text, "Nobody was asked about that. Your surgeon can tell you.");
 });
 
 test("nobody hears how it will go for them, but how it went for others", async () => {

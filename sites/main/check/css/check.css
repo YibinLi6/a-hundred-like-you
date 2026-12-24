@@ -1,4 +1,4 @@
-/* What all five experiments share. Each is a poster of its own: one ground, one thing to do. The
+/* What all six experiments share. Each is a poster of its own: one ground, one thing to do. The
    statement stands on the left, what happens and what to press on the right, the picture below. */
 
 :root { --ground: #16224E; --ink: #FFE9B0; }
@@ -11,19 +11,21 @@
 .try h1:focus, .try h2:focus { outline: none; }
 .top > span { display: flex; align-items: center; gap: .75rem; padding: 1rem 0; }
 .top .home { padding: .375rem; margin: -.725rem -.375rem; }
+.top .home::before { content: none; } /* our sign is wide enough for a finger */
 .top > a { min-width: 2.75rem; text-align: end; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
-/* The three things in this row are short enough to stay on one line, except on the narrowest phones. */
+/* The three things in this row are short enough to stay on one line. On a phone the first one may need two: at the
+   top of the page our sign stands before it. */
 #main .top > * { max-width: none; white-space: nowrap; }
-@media (max-width: 44rem) { .top .long { display: none; } }
-@media (max-width: 22rem) {
-  #main .top > :first-child { white-space: normal; }
-  .try > :is(h1, h2) { font-size: 2.3rem; }
+@media (max-width: 44rem) {
+  #main .top > :first-child { gap: .5rem; white-space: normal; }
+  .top .long { display: none; }
 }
+@media (max-width: 22rem) { .try > :is(h1, h2) { font-size: 2.3rem; } }
 @media (max-width: 14rem) { #main .top { flex-wrap: wrap; } } /* a phone with letters twice as large */
 
 .do { grid-area: do; display: flex; justify-content: space-between; gap: 2rem; margin: .625rem var(--side) 0 0; }
 .do > p { flex: 1; }
-.press { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
+.press { flex: 0 1 auto; display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
 .press .btn { min-width: 16.3rem; text-align: center; }
 .press small { padding: .5rem 0 0; font: 400 1.125rem/1.3 var(--text); }
 /* A button that can't do anything yet. */
@@ -69,8 +71,16 @@ label:has(select) { display: grid; gap: .35rem; min-width: 0; max-width: 100%; f
 select { min-height: var(--touch); width: 100%; text-overflow: ellipsis; padding: .75rem 2.75rem .8rem 1rem; border: var(--line) solid var(--ink); background-color: var(--ground); background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(-45deg, transparent 50%, var(--ink) 50%); background-position: right 1.4rem center, right .95rem center; background-size: .5rem .5rem; background-repeat: no-repeat; color: var(--ink); font: 400 var(--t-body)/1.2 var(--text); appearance: none; cursor: pointer; }
 select option { background: #FFF; color: #1D1B2E; }
 
-/* The part below a picture that explains it: a statement on the left, what shows it on the right. */
-.below { display: grid; grid-template-columns: minmax(0, 34rem) minmax(29rem, 1fr); gap: 4rem clamp(2rem, 6vw, 6rem); align-items: start; padding: 4rem var(--side) 4.5rem; background: var(--ground); color: var(--ink); }
+/* Below a picture there is one line for each thing that explains it. A press opens the line: a statement on the left,
+   what shows it on the right. */
+.folds { background: var(--ground); color: var(--ink); }
+.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.25rem; margin: 0 var(--side); padding: .85rem 0 .95rem; border-top: var(--line) solid var(--ink); list-style: none; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold h2 { font: 640 var(--t-label)/1.15 var(--display); letter-spacing: -.01em; }
+.fold > summary::after { content: "+"; content: "+" / ""; flex: none; font: 400 2.25rem/1 var(--display); }
+.fold[open] > summary::after { content: "\2212"; content: "\2212" / ""; }
+@media (hover: hover) { .fold > summary:hover h2 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; } }
+.below { display: grid; grid-template-columns: minmax(0, 34rem) minmax(29rem, 1fr); gap: 4rem clamp(2rem, 6vw, 6rem); align-items: start; padding: 1rem var(--side) 3.5rem; }
 .tell { display: flex; flex-direction: column; gap: 1.1rem; }
 /* What to say if something can't be loaded has no place on the page until then. */
 .t-text:empty { display: none; }
@@ -82,5 +92,5 @@ select option { background: #FFF; color: #1D1B2E; }
 .what code { font: 400 1.125rem/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 .what .words { padding: .6rem .5rem; margin: -.6rem .5rem; }
 
-@media (max-width: 62rem) { .below { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: 3rem; } }
+@media (max-width: 62rem) { .below { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: .75rem 3rem; } }
 @container (max-width: 32rem) { .what > div { grid-template-columns: minmax(0, 1fr); } }

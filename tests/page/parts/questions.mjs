@@ -40,9 +40,11 @@ export function questionsOnPage(world) {
         assert.match(sure, /^How sure is this\? Counted in another year, the figure would most likely be between \d+ and \d+\./, id);
         assert.match(sure, /It is what happened to other people, not a forecast for you\./, id);
         if (/^People (?:under|aged) \d/.test(note)) { // the four ages say it, to whoever comes near
-          await page.locator("#ages").scrollIntoViewIfNeeded();
-          await page.locator("#ages p", { hasText: "NHS England" }).waitFor();
-          assert.match(await textOf(page, "#ages"), /^What was it at my age\? Under 60 (?:\d+ of 100|Fewer than 100 people) .+ 80 or over (?:\d+ of 100|Fewer than 100 people) /, id);
+          await page.locator("#compare .set").first().waitFor();
+          const byAge = page.locator("#compare .by").getByRole("button", { name: "age", exact: true });
+          if (await byAge.count()) await byAge.press("Enter"); // a click in the same place counts only once within a second, as in answerWith()
+          await page.locator("#compare p", { hasText: "NHS England" }).waitFor();
+          assert.match(await textOf(page, "#compare"), /^What was it at my age\? (?:People like you otherwise )?Under 60\b.* (?:\d+|Fewer than 100 people) .*80 or over\b.* (?:\d+|Fewer than 100 people) /, id);
         } else if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);
 
         await desksHaveSpoken(page);

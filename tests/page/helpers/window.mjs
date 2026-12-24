@@ -3,10 +3,9 @@
 import assert from "node:assert/strict";
 import { openChrome } from "../../chrome.mjs";
 import { tellLoops } from "../../loops.mjs";
+import { FOR_EARS } from "./ears.mjs";
 import { watch } from "./state.mjs";
 
-// With this Chrome tells a test what it tells a screen reader (helpers/ears.mjs).
-const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
 export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
 
 /**
@@ -59,7 +58,7 @@ export async function openPage(t, sites, {
   await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });
   if (whole) await ready(page);
   const { cards = [], hospital = null } = kept?.visit ?? {};
-  if (whole && restored && (cards.length || hospital)) await page.waitForLoadState("networkidle");
+  if (whole && restored && (cards.length || hospital)) await page.waitForLoadState("networkidle", { timeout: 40_000 }); // hundreds of files, on a busy computer
   return page;
 }
 
@@ -67,7 +66,7 @@ export async function openPage(t, sites, {
 export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0);
 
 /** For `before`: a page that no AI was ever set up for, neither the visitor's nor our own allowance. */
-export const withoutAi = (page) => page.route("**/agent-manifest.json", async (route) => {
+export const withoutAi = (page) => page.route(/^http:\/\/localhost:\d+\/agent-manifest\.json$/, async (route) => {
   const response = await route.fetch(), { llm_router: ours, ...json } = await response.json();
   assert.ok(ours, "there was none to take away");
   await route.fulfill({ response, json });
@@ -78,6 +77,12 @@ export const titleOf = (page) => page.locator("main > section:not([hidden]) h1:n
 
 /** Waits until a scene is open, by its section's id. */
 export const scene = (page, id) => page.locator(`main > #${id}:not([hidden])`).waitFor();
+
+/**
+ * Gives an answer to the short question that is open: the first one, or another by its place. With a key, because a click in
+ * the same place within a second counts as the second one of an unsure hand (shared/ui/once.js), and tests are quick.
+ */
+export const answerWith = (page, nth = 0) => page.locator("#about .ballot button").nth(nth).press("Enter");
 
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = (page, selector) => page.locator(selector).first().innerText().then(words);

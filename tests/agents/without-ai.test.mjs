@@ -72,20 +72,20 @@ test("while the desks are not known, its words still say what the goal is", asyn
   const { agents, visit } = await openPage(), words = "When can I climb the stairs after a new hip?";
   visit.partners = null;
   visit.say(words);
-  assert.equal(await agents.withoutAi(words, "relay-unreachable"), "Without an AI I can't answer that. Please keep what fits and drop the rest.");
+  assert.equal(await agents.withoutAi(words, "relay-unreachable"), "Without an AI I can't answer that. Leave out what doesn't fit, then go on.");
   assert.deepEqual(visit.goals.map(({ question }) => question), ["hip-stairs"]);
 });
 
-test("nobody is asked to keep what fits before the page knows the joint, because it shows no goals until then", async () => {
+test("nobody is asked to leave anything out before the page knows the joint, because it shows no goals until then", async () => {
   const { visit, heard } = await inTurn("I want to garden again.");
   assert.deepEqual([visit.goals.length, visit.joint], [1, null]);
   assert.equal(heard[0], "I looked for key words in what you wrote.");
 });
 
-test("a wish comes before the question that follows it", async () => {
+test("a wish brings its goal, and the question that follows it goes to its desk", async () => {
   const { visit, heard } = await inTurn("I want to climb the stairs again with a new hip. When can I drive?");
-  assert.ok(visit.goals.some(({ question }) => question === "hip-stairs"));
-  assert.match(heard[0], /^I looked for key words in what you wrote\./);
+  assert.deepEqual(visit.goals.map(({ question }) => question), ["hip-stairs"]);
+  assert.deepEqual(heard[0].map(({ request }) => request), ["New hip: When can I drive?"]);
 });
 
 test("code still answers what it knows, and somebody who asks nothing is asked for a goal", async () => {

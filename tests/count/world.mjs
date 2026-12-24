@@ -4,6 +4,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fromTableFile, partsOf, toTableFile } from "../../kit/lib/bytes.js";
 import { agesFile } from "../../tools/ages.mjs";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
@@ -54,6 +55,19 @@ export class World {
     this.faults.set(address, fault);
   }
 
+  /**
+   * Lets one desk publish another table, so that its region adds up to something else. The files are in order: our list
+   * has the hash of the new one, as it would if the desk had published this in the first place.
+   *
+   * :param region: { id, desks, counts } as Count.table has it, honest
+   * :param wanted: the counts that the region has afterwards
+   */
+  async lie(region, question, wanted) {
+    const address = `http://${region.id}.test/bundles/${question}.bin`, { bytes, was, now } = await lieIn(await (await this.fetch(address)).arrayBuffer(), region, wanted);
+    this.break(address, () => bytes);
+    this.break("http://main.test/epoch.json", (epoch) => Buffer.from(Buffer.from(epoch).toString().replace(was, now)));
+  }
+
   repair() {
     this.faults.clear();
     this.asked.length = 0;
@@ -74,6 +88,14 @@ export class World {
   async #read({ origin, hostname, pathname }) {
     return this.made[origin]?.[pathname] ?? readFile(path.join(this.data, hostname.replace(".test", ""), pathname));
   }
+}
+
+/** The file with a region's tables after one of its desks has changed its own. :return: { bytes, was, now }, with the hash before and after */
+export async function lieIn(file, { desks, counts }, wanted) {
+  const bytes = new Uint8Array(file), was = await sha256(bytes);
+  const table = fromTableFile(partsOf(bytes, desks, counts.length)[0]);
+  bytes.set(toTableFile(table.map((number, cell) => number + wanted[cell] - counts[cell])));
+  return { bytes, was, now: await sha256(bytes) };
 }
 
 /** Puts the files of USUAL in place and names them in the region's list, as our build does. */

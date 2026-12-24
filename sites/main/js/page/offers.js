@@ -12,6 +12,8 @@ import { wordsOf } from "./letters.js";
 const FIRST = 3000;
 /** A tap so soon after an offer has come up was meant for what stood there before, in milliseconds. */
 const FRESH = 700;
+/** After "What exactly?" the yes stands right under the finger. So long a slow hand that taps twice does not say it. */
+const UNDER = 1500;
 /** Where an offer may stand: beside a number. The sheet for the appointment has letters of its own (sheet.js). */
 const isPlaceFor = ({ scene, view }) => scene === "answer" && (!view || view === "pain");
 /** An offer that comes by itself leaves the page this share of the window, */
@@ -36,15 +38,16 @@ const LOOKS = [[], ["brief"], ["brief", "briefest"]];
 export function offers({ agents, stage, ask, write, read, keepRoom }) {
   const title = el("p", { class: "sub", id: "offer-title" });
   const slips = el("ul");
-  const button = (name, look, act) => el("button", { class: look, type: "button", onClick: () => { if (performance.now() - since > FRESH) act(); } }, name);
+  const button = (name, look, act) => el("button", { class: look, type: "button", onClick: (event) => { if (performance.now() > from) act(event); } }, name);
   const short = el("span", { class: "in-short" }); // the question itself, where there is only room for one row
-  const what = button([el("span", { class: "in-full" }, t`What exactly?`), short, el("small", { class: "ears" }, SPACE, t`Hear the words and say yes or no.`)], "btn small what", () => {
+  const what = button([el("span", { class: "in-full" }, t`What exactly?`), short, el("small", { class: "ears" }, SPACE, t`Hear the words and say yes or no.`)], "btn small what", ({ detail }) => {
     isWhole = true;
-    since = performance.now();
+    from = performance.now() + (detail ? UNDER : FRESH); // a key presses nothing the second time, because the focus has gone
     fit();
     element.parentElement.focus({ preventScroll: true });
   });
   const yes = button("", "btn small yes", send);
+  yes.dataset.careful = "";
   const no = button(t`No`, "btn small line", () => agents.decline(drawn));
   const other = button(t`Something else`, "words", () => {
     isLater = true;
@@ -62,7 +65,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let isWaiting = false; // it comes up when she has read on
   let timer = 0;
   let drawn = [], drawnIn = null; // the ids of the offers that can be read there, and in which language. No tap sends any other
-  let since = Infinity; // when they came up
+  let from = Infinity; // they came up a moment before, and from then on a tap counts
   let heard = "", unsay = () => false; // those that a screen reader was told about, once in each language
 
   function draw() {
@@ -85,7 +88,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
       const [name, whose] = to(site);
       return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), wordsOf(offer)), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), whose));
     }));
-    if (since < Infinity || element.offsetHeight) comesUp();
+    if (from < Infinity || element.offsetHeight) comesUp();
   }
 
   // The guide's bar keeps its height, and with it the hundred theirs, until there is an answer.
@@ -101,7 +104,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   }
 
   function comesUp() {
-    since = performance.now();
+    from = performance.now() + FRESH;
     fit();
     const now = [drawnIn.code, ...drawn].join();
     if (now === heard) return; // the visitor was somewhere else on the page for a while
@@ -139,8 +142,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
     if (isWhole) wear(LOOKS[0]);
     else LOOKS.find((look) => isFine(wear(look)));
-    if (top < innerHeight) scrollBy({ top: topOf() - top, behavior: "instant" });
-    else if (scrollY !== at) scrollTo({ top: at, behavior: "instant" }); // at its foot the page was shorter for a moment
+    const by = at > 0 && top < innerHeight ? topOf() - top : at - scrollY; // at its foot the page was shorter for a moment
+    if (by) scrollBy({ top: by, behavior: "instant" }); // by nothing it would still stop a page that glides somewhere
   }
   addEventListener("resize", fit);
   let soon = 0; // one look for everything that changes in a frame
@@ -155,8 +158,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
 
   // The bar shows it as soon as nothing else is said or written there. Then it has a size.
   onResize(element, () => {
-    if (!element.offsetHeight) since = Infinity;
-    else if (since === Infinity) comesUp();
+    if (!element.offsetHeight) from = Infinity;
+    else if (from === Infinity) comesUp();
   });
   for (const event of ["offers", "change"]) agents.on(event, draw);
 

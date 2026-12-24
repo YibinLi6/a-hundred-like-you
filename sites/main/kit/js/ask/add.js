@@ -7,11 +7,20 @@ export function startAdd(part) {
   const find = (name) => part.querySelector(`[data-${name}]`);
   write(find("england"), new URL("../people_like", location.href).href);
   find("origin").textContent = location.origin;
+  showClub(find("club")).catch(() => {}); // the page is whole without it
   for (const button of part.querySelectorAll("[data-copy]")) button.addEventListener("click", () => copy(button, find(button.dataset.copy), find("copied")));
   return (name, address) => {
     find("desk-name").textContent = name;
     write(find("desk"), address);
   };
+}
+
+/** The way to a website that asks like this, if one is online. We made it up to show that. */
+async function showClub(place) {
+  const { examples } = await (await fetch(new URL("../epoch.json", location.href))).json(), address = examples["garden-club"];
+  if (!address) return;
+  place.firstElementChild.href = address;
+  place.hidden = false;
 }
 
 /** An address that is too long for its line breaks after a slash. */

@@ -10,12 +10,12 @@ import { inRoot } from "../../tools/files.mjs";
 import { NEEDS_DATA } from "../count/world.mjs";
 import { openSites } from "../sites.mjs";
 import { ask, openCaller } from "./helpers/caller.mjs";
+import { FREE_BEDS, gardener, MOTHER, NO_ANSWER } from "./helpers/club.mjs";
 import { useScript } from "./helpers/script.mjs";
 import { openBrowser, openExample } from "./helpers/world.mjs";
 
 const ROUTER = "http://127.0.0.1:8449/v1"; // nothing listens there: the script answers
 const DOREEN = "Doreen is 74, has a disability and can't kneel any more. She is thinking about a new knee. How many women like her can kneel afterwards?";
-const MOTHER = "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?";
 const browser = NEEDS_DATA ? null : await openBrowser().catch(() => null);
 const when = { skip: NEEDS_DATA || (browser ? false : "needs Google Chrome"), timeout: 120_000 };
 let ours, example, club, opening;
@@ -58,17 +58,6 @@ async function visit(message, { at = example, script, consent, then } = {}) {
     await caller.close();
   }
 }
-
-/** The garden club's assistant when it does what its lines say. */
-function gardener(asked, [first, second]) {
-  const bedsOf = ({ result }) => result.beds.filter(({ free, work }) => free && !/kneel/.test(work)).map(({ bed }) => `Bed ${bed} is free, and nobody has to kneel there.`).join(" ");
-  if (!/new knee/.test(asked)) return first ? { text: bedsOf(first) } : { tool: "website_list_beds" };
-  if (!first) return { tool: "people_like", arguments: { request: "New knee. Question: how many can kneel? Now: can't kneel any more. Person: a woman. Disability: yes." } };
-  if (NO_ANSWER.test(first.text)) return { text: "I have no answer from A Hundred Like You." };
-  return second ? { text: `${first.text}\n\n${bedsOf(second)}` } : { tool: "website_list_beds" };
-}
-/** How a reply begins that is none, in the toolkit's own rules for partners. Both examples hold them. */
-const NO_ANSWER = /^(?:The user declined|Skipped|Error from)/;
 
 test("facts given: the right figure with its group, limits, source and link", when, async () => {
   const { text, links, note, cards, calls } = await visit(DOREEN);
@@ -163,7 +152,7 @@ for (const { why, consent, site } of [{ why: "the visitor says no", consent: "de
   test(`${why}: the club's assistant is told so in the toolkit's words, and the chat goes on`, when, async () => {
     if (site) await ours.stop(site);
     try {
-      const { text, note, calls, next } = await visit(MOTHER, { at: club, consent, script: { theirs: gardener }, then: "Which free beds need no kneeling?" });
+      const { text, note, calls, next } = await visit(MOTHER, { at: club, consent, script: { theirs: gardener }, then: FREE_BEDS });
       assert.match(calls[1].messages.at(-1).content, NO_ANSWER);
       assert.deepEqual([text, note], ["I have no answer from A Hundred Like You.", null]);
       assert.equal(next.text, "Bed 4 is free, and nobody has to kneel there.");
@@ -172,6 +161,25 @@ for (const { why, consent, site } of [{ why: "the visitor says no", consent: "de
     }
   });
 }
+
+test("our recovery desk asks one thing back, and when the visitor of another site says yes, one more card comes", when, async () => {
+  const { main, recovery } = ours.origins, at = await openExample({ example: "garden-club", ask: main, desk: `${recovery}/recovery`, router: ROUTER });
+  // Both assistants do what they are told: the club's by docs/ASK-US.md, and the desk's by the answer of its own tool.
+  const requests = { "I live alone. What do I get ready before my new knee?": "What should somebody who lives alone get ready before a new knee?", Yes: "There are stairs at home." };
+  const theirs = (said, [reply]) => (reply ? { text: reply.text } : { tool: "recovery", arguments: { request: requests[said] } });
+  const its = (request, [found]) => (found ? { text: [...found.result.replies, found.result.question].filter(Boolean).join("\n") } : { tool: "website_first_weeks", arguments: { joint: "not said", about: request } });
+  try {
+    const [first, then] = Object.keys(requests), { next, ...answer } = await visit(first, { at, then, script: { theirs, ours: its } });
+    assert.match(answer.text, /Do you have stairs at home\?$/);
+    assert.match(next.text, /[^?]$/, "it asks only once");
+    assert.equal(answer.links[0], `${recovery}/#H04`, "the card on living alone comes first");
+    assert.ok(!answer.links.includes(`${recovery}/#H08`), "the one on stairs waits for the answer");
+    assert.deepEqual(next.links, [`${recovery}/#H08`]);
+    assert.deepEqual([...answer.cards, ...next.cards].map(({ request }) => request), Object.values(requests).map((words) => `“${words}”`), "their visitor reads both requests before they go out");
+  } finally {
+    await at.close();
+  }
+});
 
 test("a site with a Content-Security-Policy needs our address in the two places that the page names", when, async () => {
   const { main } = ours.origins;

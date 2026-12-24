@@ -4,7 +4,8 @@
 const ENGLISH = /\b(?:the|of|and|you|your|is|for|to|it|in|could|people|this|that|what)\b/gi;
 const SPANISH = /\b(?:el|la|los|las|de|que|en|por|para|con|una?|es|su|sus|esto|página|personas?|quiere|puede|preguntas?|hoja)\b/gi;
 const GERMAN = /\b(?:der|die|das|den|dem|und|nicht|ist|sind|sie|ihre?n?|mit|für|von|auf|nach|wie|eine?n?|diese|kann|fragen?|seite)\b/gi;
-const LANGUAGES = { es: SPANISH, de: GERMAN };
+const CHINESE = /\p{Script=Han}/gu;
+const LANGUAGES = { es: SPANISH, de: GERMAN, zh: CHINESE };
 const isIn = (language, text) => (text.match(LANGUAGES[language]) || []).length > (text.match(ENGLISH) || []).length;
 
 // Which agent speaks for a part of the guide's network. Code often calls these, not the guide.
@@ -23,8 +24,25 @@ const same = (one, other) => one.length === other.length && one.every((item) => 
 const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /**
+ * What came of the one thing that a desk may ask back.
+ *
+ * :param step: a step with `agree` from visits.mjs
+ * :param asks: how it stands in the log, or null when the desk asked nothing
+ * :param log: the entries this step added to agents.log
+ * :return: like judge()
+ */
+export function judgeAskedBack({ step, asks, log }) {
+  const problems = [], need = (ok, what) => { if (!ok) problems.push(what); }, words = step.told[asks?.question];
+  need(asks, "the desk asked nothing back");
+  if (asks && words) need(asks.state === "kept" && words.test(asks.because), `${asks.question} was ${asks.state} by the ${asks.by}, because of: ${asks.because ?? "nothing"}`);
+  if (asks && !words) need(asks.state === "asked" && asks.by === "guide", `${asks.question} was ${asks.state} by the ${asks.by}, because of: ${asks.because ?? "nothing"}`);
+  const caption = asks ? `${asks.question}: ${asks.state} by the ${asks.by}${asks.because ? `, “${asks.because}”` : ""}` : "";
+  return { ok: problems.length === 0, problems, facts: { struck: [], calls: log.filter((entry) => entry.kind === "model").length, caption } };
+}
+
+/**
  * :param step: a step with `say` from visits.mjs
- * :param before, after: { goals, joint, cards, figures, answers, sheet } of the visit around it
+ * :param before, after: { goals, joint, cards, figures, answers, compared, sheet } of the visit around it
  * :param turn: what Agents.send returned
  * :param log: the entries this step added to agents.log
  * :return: { ok, problems, facts }
@@ -76,6 +94,7 @@ export function judge({ step, before, after, turn, log }) {
   }
 
   if (step.answer) need(after.answers.includes(step.answer), `did not count ${step.answer}`);
+  if (step.compares) need(after.compared?.by === step.compares, `compares by ${after.compared?.by ?? "nothing"}, not by ${step.compares}`);
   if (step.card) need(after.cards.some((ref) => ref.startsWith(step.card)), `no ${step.card} card on the page`);
   if (step.figure) need(after.figures.some((ref) => ref.endsWith(`:${step.figure}`)), `no figure for ${step.figure}`);
   if (step.sheet) {

@@ -15,6 +15,7 @@ export function startingAgain(place, page, before = () => []) {
     const says = el("p", { id: `${place.id}-says`, tabindex: "-1" }, t`This clears everything you said and tapped, and your sheet.`);
     const clear = button(t`Clear it`, "btn small", () => page.startAgain());
     clear.setAttribute("aria-describedby", says.id);
+    clear.dataset.careful = "";
     // Where the finger still is stands the button that does no harm. And the question has the focus, not a button:
     // whoever presses Enter twice would have cleared everything before they could read what that means.
     fill(place, says, el("div", { class: "do" }, button(t`Keep it`, "btn line small", () => { calm(); place.lastChild.focus(); }), clear));

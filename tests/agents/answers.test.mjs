@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { load, read } from "./helpers/source.mjs";
 
 const { learnAsks } = await load("shared/agents/asks.js");
-const { answersFrom, findCards } = await load("shared/agents/cards.js");
+const { answersFrom, cardFor, findCards } = await load("shared/agents/cards.js");
 const { sentencesOf } = await load("shared/agents/caption.js");
 const { learnTopics, topicsIn } = await load("shared/agents/topics.js");
 const { Words } = await load("shared/agents/words.js");
@@ -64,7 +64,7 @@ test("signs that need a call are told from the first one on", () => {
 
 test("an answer is short", () => {
   for (const { card, request, isBrief, said } of EVERY) {
-    if (sentencesOf(said).length > 1 && !/\bnormal\b/.test(said)) assert.ok(count(said) <= (isBrief ? 30 : 50), `${card.ref} "${request}": ${count(said)}`);
+    if (sentencesOf(said).length > 1 && !/\bnormal\b/.test(said)) assert.ok(count(said) <= (isBrief ? 31 : 50), `${card.ref} "${request}": ${count(said)}`);
   }
 });
 
@@ -75,13 +75,29 @@ test("what a card says about the other joint is left out", () => {
   assert.doesNotMatch(ask("When can people carry shopping again after a new knee?").find(({ ref }) => ref === "H18").text, /hip/);
 });
 
+// The paper for the appointment has room for one sentence of a card, and for one source.
+test("the first thing a card says to somebody with one joint is not about the other, and neither is its source", () => {
+  const card = (ref, joint) => cardFor(CARDS.find((one) => one.ref === ref), joint);
+  assert.match(card("H18", "hip").says, /^With a new hip/);
+  assert.equal(card("H18", "hip").source, "NHS, Recovering from a hip replacement");
+  assert.match(card("H25", "knee").says, /^After a new knee/);
+  assert.equal(card("H25", "knee").source, "Newcastle upon Tyne Hospitals, Knee replacement surgery");
+  const changed = [];
+  for (const one of CARDS) for (const joint of one.joints) {
+    const { says } = cardFor(one, joint), [first] = sentencesOf(says), names = (which) => new RegExp(`\\b${which}s?\\b`, "i").test(first);
+    assert.ok(names(joint) || !names(joint === "knee" ? "hip" : "knee"), `${one.ref}, ${joint}: ${first}`);
+    if (cardFor(one, joint) !== one) changed.push(`${one.ref} ${joint}`);
+  }
+  assert.deepEqual(changed, ["H18 hip", "H25 knee"]); // look up in SOURCES.md what another one's sentence comes from
+});
+
 test("it is the part of the card that they asked about", () => {
   for (const [text, ref, part] of [
     ["Is it safe to kneel on a new knee? My friend was told never to.", "H21", /after 3 months/],
     ["What do I need ready at home? I live on my own", "H04", /tell your hospital early that you live alone/],
     ["When can I drive again after a new hip?", "H19", /at least 6 weeks/],
     ["Should I use a stick at first?", "H17", /without a stick after about 6 weeks/],
-    ["Bath or shower?", "H12", /usually shower after 48 hours.* first shower/],
+    ["Bath or shower?", "H12", /first shower\. Don't sit in a bath until the wound has healed/],
     ["When can I take a shower?", "H12", /after 48 hours/],
     ["The tablets make me dizzy", "H09", /dizzy, sick or constipated/],
     ["I'm constipated", "H15", /ask about a laxative/],

@@ -25,6 +25,11 @@ export function offers(world) {
   const open = (t, { told = [["alone", "I live alone"]], goals = ["knee-kneel"], place = KNEELING, off = false, ...options } = {}) =>
     openPage(t, world.sites, { kept: visitWith(goals, { told, off }), place, ...options });
   const sent = (words) => readByDesks(world.sites.model, words);
+  /** How much of the people is in sight, and how high the bar is, in pixels. */
+  const people = async (page) => {
+    const [[bar], [stand]] = [await boxes(page, "#guide"), await boxes(page, "#answer .stand")];
+    return { room: Math.min(bar.top, stand.bottom) - stand.top, bar: Math.round(bar.height) };
+  };
 
   test("one tap sends just the words that can be read, and what comes back opens by itself", async (t) => {
     const recovery = gate();
@@ -72,7 +77,7 @@ export function offers(world) {
     assert.ok(asks.some((ask) => /alone|with me|help me/i.test(ask)), asks.join(" | "));
 
     // Below the last card it goes on to the next number, and what the cards said to ask is on the sheet.
-    await page.locator("#found").getByRole("button", { name: "Next: sleep" }).click();
+    await page.locator("#found").getByRole("button", { name: "Next: sleep" }).last().click();
     await page.waitForFunction(() => /at night/.test(document.querySelector("#answer:not([hidden], .asking) h1")?.textContent));
     await page.locator("#answer .next .btn").click();
     await scene(page, "sheet");
@@ -241,16 +246,46 @@ export function offers(world) {
     });
   }
 
+  test("on a small phone \"Ask both\" and \"No\" stay in sight below the slips, in any language", async (t) => {
+    for (const code of ["en", "es", "zh"]) {
+      const page = await open(t, { off: true, width: 360, height: 640, hasTouch: true, isMobile: true, before: (page) => remember(page, code) });
+      await page.waitForFunction((code) => document.documentElement.lang === code, code);
+      await openSlips(page);
+      for (const [width, height] of [[360, 640], [390, 664], [320, 568]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(400);
+        for (const name of [".yes", ".btn.line"]) assert.deepEqual(await offer(page).locator(name).evaluate((button) => {
+          const { left, right, top, bottom } = button.getBoundingClientRect();
+          return { isWhole: top >= 0 && bottom <= innerHeight, isOnTop: button.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)) };
+        }), { isWhole: true, isOnTop: true }, `${code}, ${name} at ${width} by ${height}`);
+      }
+      await page.close();
+    }
+  });
+
+  // A laptop shows both letters and both desks at once, or a visitor sees that websites are asked only after one more click.
+  for (const [width, height] of [[1440, 800], [1440, 900], [1680, 903]]) {
+    test(`two letters stand there at once at ${width}x${height}, with their desks and the hundred`, async (t) => {
+      const page = await open(t, { width, height });
+      await page.locator("#answer:not(.asking) .whom:not(:empty)").waitFor();
+      const had = await people(page);
+      await offer(page).waitFor();
+      await page.waitForTimeout(500);
+      const { room, bar } = await people(page);
+      assert.ok(room >= .6 * had.room && bar <= height / 4, `people have ${room} of ${had.room} pixels, and the bar has ${bar}`);
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      const all = await boxes(page, ".slips :is(q, img, p b)");
+      assert.equal(all.length, 7); // two letters, the one who holds them out, two who take them, and where they sit
+      for (const one of all) assert.ok(one.height > 0 && one.top >= height - bar && one.bottom <= height, JSON.stringify(one));
+    });
+  }
+
   // The slips stand there at once only where the people keep more than half of their place, and nothing covers the switch.
   test("the hundred stay large beside an offer, however long the words are", async (t) => {
     const LONG = [["alone", "I have lived on my own for eleven years, since my husband died, and I manage"], ["upstairs", "the only bathroom we have is up a very steep flight of fourteen stairs at the back"]];
-    const people = async (page) => {
-      const [[bar], [stand]] = [await boxes(page, "#guide"), await boxes(page, "#answer .stand")];
-      return { room: Math.min(bar.top, stand.bottom) - stand.top, bar: Math.round(bar.height) };
-    };
     const [before, short, long] = await Promise.all([null, [["alone", "I live alone"]], LONG].map((told) => open(t, { told })));
     for (const page of [short, long]) await offer(page).waitFor();
-    for (const [width, height, looks] of [[1920, 950, "slips slips"], [1440, 900, "slips"], [1366, 641, "line line"], [1024, 768, "slips slips"], [768, 1024, "line line"], [390, 844, "row row"], [390, 664, "row row"], [360, 640, "row row"], [320, 568, "row row"]]) {
+    for (const [width, height, looks] of [[1920, 950, "slips slips"], [1440, 900, "slips"], [1440, 800, "slips"], [1366, 641, "line line"], [1024, 768, "slips slips"], [768, 1024, "line line"], [390, 844, "row row"], [390, 664, "row row"], [360, 640, "row row"], [320, 568, "row row"]]) {
       for (const page of [before, short, long]) await page.setViewportSize({ width, height });
       await short.waitForTimeout(500);
       const had = await people(before);
@@ -270,10 +305,19 @@ export function offers(world) {
     assert.match(await textOf(long, "#guide .offer .sub"), /^You wrote “I have lived on my own for eleven years, since…”\. Shall I ask/); // enough to know which sentence is meant
     const words = await long.locator(".slips q").allInnerTexts();
     assert.equal(words.length, 2);
-    await long.waitForTimeout(800);
+    await long.waitForTimeout(1600);
     await long.getByRole("button", { name: "Ask both" }).click();
     await caption(long);
     assert.deepEqual(sent(words[0]).slice(0, 1), [words[0]]);
+  });
+
+  test("a tap on a row of \"Why 12 and not 30?\" leads up to its hundred, also while an offer stands in the bar", async (t) => {
+    const page = await open(t, { off: true, still: false }), row = page.locator("#compare .set").nth(1);
+    await offer(page).waitFor();
+    await row.waitFor();
+    await page.evaluate(() => document.getElementById("compare").scrollIntoView({ block: "start", behavior: "instant" }));
+    await row.click();
+    await page.waitForFunction(() => scrollY === 0, null, { timeout: 5000 });
   });
 
   test("whoever reads further down keeps their place when an offer comes, and when the window changes", async (t) => {

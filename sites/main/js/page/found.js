@@ -7,6 +7,7 @@ import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
 import { nameOf, pageOf, WHOSE } from "./asking.js";
+import { bubble } from "./asks-back.js";
 import { clothes, deskOf } from "./desk.js";
 import { figureLeaf, leafOf, theirWords } from "./leaves.js";
 import { loneFigure } from "./lone.js";
@@ -24,15 +25,16 @@ export const isHere = (page, refs) => hereOf(page, refs).length > 0;
 const sayWho = (n) => (n === 0 ? t`One moment.` : n === 1 ? t`Another website has answered.` : n === 2 ? t`Two other websites have answered.` : t`${n} other websites have answered.`);
 
 export function found(page) {
-  const { visit } = page;
+  const { visit, voice: { agents } } = page;
   const section = document.getElementById("found");
   const title = el("h1", { id: "found-title", tabindex: "-1" });
   const back = () => el("button", { class: "btn small line", type: "button", onClick: () => history.back() }, t`Go back`);
+  // Papers can be several windows long. So the way on is there twice: beside the way back, and large at their end.
+  const next = onward(page), on = el("button", { class: "btn small", type: "button" }), end = el("div", { class: "found-end" }, back());
   const visitor = el("div", { class: "visitor" }), over = el("div", { class: "over" });
-  const given = el("div", { class: "given" }, el("div", { class: "asker" }, el("div", {}, title, back()), visitor), over);
+  const given = el("div", { class: "given" }, el("div", { class: "asker" }, el("div", {}, title, el("div", { class: "found-ways" }, back(), on)), visitor), over);
   const lone = loneFigure(page, back());
-  // Papers can be several screens long. At their end the visit goes on: from an answer to the next one.
-  const next = onward(page), end = el("div", { class: "found-end" }, back());
+  const asksBack = bubble(page);
 
   const handed = new Set(); // what came over a desk before. It does not move a second time
   const unfolded = new Set(); // the cards of which all is shown
@@ -40,7 +42,7 @@ export function found(page) {
   /** Who has something for the visitor, in the order in which it was sent. `leaves` says it, and is short when there are others. */
   function sendersOf(refs) {
     const cards = refs.flatMap((ref) => visit.cards.find((card) => card.ref === ref) ?? []);
-    const theirs = page.voice.agents.log.filter((entry) => refs.includes(replyRef(entry)));
+    const theirs = agents.log.filter((entry) => refs.includes(replyRef(entry)));
     return [
       ...theirs.map((entry) => ({ kind: "partner", name: entry.site, url: entry.url, refs: [replyRef(entry)], leaves: () => theirWords(entry) })),
       ...visit.figures.filter(({ ref }) => refs.includes(ref)).map((own) => {
@@ -48,15 +50,20 @@ export function found(page) {
         return { kind: "hospital", name: nameOf({ kind: "hospital", place }), url, refs: [own.ref], own, leaves: () => figureLeaf(page, own) };
       }),
       ...[...new Set(cards.map(({ desk }) => desk))].map((kind) => {
-        const own = cards.filter(({ desk }) => desk === kind), hasAi = page.voice.agents.mode !== "none";
-        return { kind, name: nameOf({ kind }), url: pageOf(visit.partners.desk(kind)), refs: own.map(({ ref }) => ref), leaves: (isShort) => own.map((card, i) => leafOf(card, {
-          whose: page.whose, nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref), hasAi,
-        })) };
+        const own = cards.filter(({ desk }) => desk === kind), theirs = own.map(({ ref }) => ref);
+        return { kind, name: nameOf({ kind }), url: pageOf(visit.partners.desk(kind)), refs: theirs, says: kind === "recovery" && isAsking(theirs) && asksBack.element, leaves: (isShort) => own.map((card) => {
+          const leaf = leafOf(page, card, { among: own, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref) });
+          leaf.classList.toggle("coming", !handed.has(card.ref) && !isNew({ refs: theirs }));
+          return leaf;
+        }) };
       }),
     ];
   }
 
-  const isNew = ({ refs }) => refs.some((ref) => !handed.has(ref));
+  /** Whether the desk that asks something back has sent one of these. */
+  const isAsking = (refs) => Boolean(agents.askedBack.entry?.reply.shown.some((ref) => refs.includes(ref)));
+  /** With one more card nobody comes in again, only that card. */
+  const isNew = ({ refs }) => !refs.some((ref) => handed.has(ref));
 
   /** What has come over is there. While it still has the class, another window size or a print starts its movement again. */
   async function rest() {
@@ -76,20 +83,34 @@ export function found(page) {
     const picture = isLone ? lone.element : given;
     if (section.firstChild !== picture) fill(section, picture, end, next.element);
     next.element.hidden = isLone || scene !== "answer";
+    on.hidden = next.element.hidden;
     end.hidden = isLone || scene === "answer";
     if (isLone) return lone.show(own, world);
-    if (scene === "answer") next.draw({ question: goal });
+    if (scene === "answer") next.draw({ question: goal }, on);
     page.stage.stand(null);
     const colours = clothes(world);
+    if (isAsking(refs)) asksBack.draw();
     given.classList.toggle("on-yellow", world === "arrive");
     given.dataset.papers = refs.length;
     fill(title, sayWho(senders.length));
     visitor.classList.toggle("coming", senders.some(isNew));
     fill(visitor, reaching({ colours }));
-    fill(over, senders.map((sender) => deskOf({ ...sender, whose: WHOSE[sender.kind] }, { colours, title: "h2", isNew: isNew(sender) }, sender.leaves(senders.length > 1))));
+    fill(over, senders.map((sender) => deskOf({ ...sender, whose: WHOSE[sender.kind] }, { colours, title: "h2", isNew: isNew(sender), says: sender.says }, sender.leaves(senders.length > 1))));
     for (const { refs: theirs } of senders) theirs.forEach((ref) => handed.add(ref));
     rest();
   }
+
+  // The card for an answer goes on top of the others. Neither the window nor whoever has tapped moves from where they are.
+  agents.on("asks-back", ({ entry }) => {
+    const { refs = [] } = page.places?.now ?? {}, { card, state } = entry.asks;
+    if (section.hidden) return;
+    if (state === "dropped" && section.contains(asksBack.element)) return show(page.places.now); // they have stopped it
+    if (!isAsking(refs)) return;
+    const isAt = asksBack.element.contains(document.activeElement);
+    if (card && !refs.includes(card)) page.show([card, ...refs], { replace: true, stays: true });
+    else asksBack.draw();
+    if (isAt) asksBack.element.focus({ preventScroll: true });
+  });
 
   // After a reload they come back one by one.
   visit.on("change", ({ what }) => {

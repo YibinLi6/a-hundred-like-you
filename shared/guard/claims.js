@@ -13,10 +13,12 @@
 //   all     everybody, or nobody
 //   every   the same with a word for people: "all patients"
 //   can     being able to
+//   goes    how it goes, when nobody is named who does it: "possible", "hard", "it works"
+//   forMany for whom, behind that or in front of it: "kneeling is possible for many"
 //   again   what this page counts: what people do again after the operation
 //   felt    how it went for people
 //   fare    the same, and small words that say it after a number: "9 did"
-//   usually how often something is so: "people usually can". "Always" and "never" are in ever
+//   usually how often something is so: "people usually can", "kneeling is common". "Always" and "never" are in ever
 //   others  who may be meant besides people: "they usually can"
 //   you     whose state it is: "you often sleep badly"
 //   risk    how safe something is. Only a card can know that
@@ -38,6 +40,21 @@
 //           It may stand when the visitor wrote that theirs said something
 //   denied  what only sounds like these two: "no hospital runs it", "ask what your surgeon says"
 //   meant   what makes a claim of the last one after all: "this is what surgeons say"
+//   us      what isn't true of this page, its desks and the people who made them, in ../about-us.js: "@outsider … @did …
+//           @here". These help it: outsider who has nothing to do with it, whose what may stand before one of them,
+//           here the page and what stands on it, did what nobody but us has done with it, typed what a visitor
+//           gave it, me who says that, mid small words, shown and kind and kept and mine and which parts of such phrases
+//           "A doctor has checked it" has too many forms for that, so ../about-us.js looks for its parts: an outsider or
+//           a reader; checked what they did, once and for all; checks what they do each time; texts of ours that it is
+//           about; cared what a doctor checks of a visitor, or the NHS of its own; aside what isn't it, "against the
+//           page of the NHS"; done what somebody was asked for and did. These need no more: label "doctor-approved",
+//           praised "recommended by hospitals" where a clause begins, staff "our medical team"
+//   own     that the people or figures shown are those of the visitor's own hospital (theirs), with from in between
+//   fine    what is taken out before, because it only sounds like one of these: "a small team", "kept on this page"
+//   and     where a new claim begins. In "nobody runs it, but doctors checked it" the no is only for the first
+//   unless  with one of these a clause claims nothing: "if", "ask". If it is about an outsider or about showing the page
+//           to somebody (hands), the whole sentence is free: "If you print it, your surgeon can see your answers"
+//   never   a no
 //   small   words that may stand in between
 //   quiet   what only sounds like one of these
 //   loud    what is one of these although it sounds quiet: "only a few"

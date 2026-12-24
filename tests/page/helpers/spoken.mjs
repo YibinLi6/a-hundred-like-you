@@ -13,6 +13,7 @@ import { load, read } from "../../agents/helpers/source.mjs";
 import { parsed } from "./markup.mjs";
 import { textsIn } from "./sentences.mjs";
 
+const { QUESTIONS } = await load("shared/agents/asks-back.js");
 const { askedOthers, inTwo } = await load("sites/main/js/page/wording.js");
 const { sentencesIn } = await load("sites/main/js/page/markup.js");
 const { PEOPLE, THEM } = await load("sites/main/js/page/whose.js");
@@ -36,7 +37,7 @@ export async function everySentence() {
   const all = new Map();
   const add = (where, ...texts) => { for (const text of texts.flat()) if (text && !all.has(plain(text))) all.set(plain(text), where); };
 
-  for (const folder of ["shared/ui", "shared/count", "sites/main/js", "sites/main/js/page"]) {
+  for (const folder of ["shared/ui", "shared/count", "sites/main/js", "sites/main/js/compare", "sites/main/js/page"]) {
     for (const name of (await readdir(new URL(`../../../${folder}/`, import.meta.url))).filter((one) => one.endsWith(".js"))) {
       add(`${folder}/${name}`, textsIn(read(`${folder}/${name}`)).filter(({ marked }) => marked).map(({ text }) => text));
     }
@@ -60,6 +61,9 @@ export async function everySentence() {
     add(ref, signs.length ? [title, limits] : when);
     for (const { call, if: those, why } of signs) add(ref, `${call.replace(/999|111/, "{1}")} if`, those, why);
   }
+
+  // What the recovery desk asks back, and what goes out for an answer.
+  add("shared/agents/asks-back.js", Object.values(QUESTIONS).flatMap(({ asks, yes, no, without }) => [asks, yes.says, no?.says, without]));
 
   // What the agents and our free AI say when something went wrong, and what the guard gives as its reason.
   const saidIn = (path) => textsIn(read(path)).map(({ text }) => text).filter((text) => /^[A-Z][^{]* .*\.$|on this computer$/.test(text) || /^[A-Z].*\{1\}.*\.$/.test(text));

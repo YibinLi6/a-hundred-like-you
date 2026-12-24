@@ -363,6 +363,23 @@ test("a sheet has nothing from another website that nobody has asked", async () 
   assert.deepEqual(theirs(), ["E07"], "and what was asked for is on it");
 });
 
+test("the question of the card that came for an answer is on the sheet, until the visitor takes it off", async () => {
+  const { visit } = await withGoals("I live alone, and I want to kneel in my garden again."), isOn = (id) => visit.sheet.questions.some((question) => question.id === id);
+  const [alone, stairs] = ["H03", "H05"];
+  await visit.showCards([alone, stairs]);
+  visit.draftSheet();
+  assert.deepEqual([isOn(alone), isOn(stairs)], [true, false], "one piece of advice that is for no goal");
+
+  visit.bringToSheet(stairs);
+  visit.draftSheet();
+  assert.deepEqual([isOn(alone), isOn(stairs)], [true, true]);
+
+  visit.takeOffSheet(stairs);
+  visit.bringToSheet(stairs); // as whenever they come to the sheet again
+  visit.draftSheet();
+  assert.equal(isOn(stairs), false);
+});
+
 test("every question of the catalogue can be asked, tapped and counted", async () => {
   for (const { id } of catalogue.questions) {
     const { visit } = await openVisit();

@@ -11,7 +11,7 @@ import { openHalf } from "./helpers/understanding.mjs";
 const { Words } = await load("shared/agents/words.js");
 const { learnAsks } = await load("shared/agents/asks.js");
 const { learnTopics } = await load("shared/agents/topics.js");
-const { learnEnglish } = await load("sites/main/js/life.js");
+const { getReady, learnEnglish } = await load("sites/main/js/life.js");
 await learnAsks();
 await learnTopics();
 after(close);
@@ -38,7 +38,7 @@ test("what somebody only tells is no goal, though it has the words of one", () =
 });
 
 test("the same words are a goal when somebody cannot do it, finds it hard, or loves it", () => holds([
-  ["I can't get to the bus stop.", ["transport", "walk"]],
+  ["I can't get to the bus stop.", ["walk"]],
   ["stairs are my enemy", ["stairs"]],
   ["My biggest goal is traveling to Italy with my wife.", ["transport"]],
   ["I live for my garden. I have roses and beans.", ["kneel"]],
@@ -198,6 +198,17 @@ test("while somebody still writes it practises, a little at a time, and hears th
   for (let isDone = false; !isDone;) took.push(cost(() => { isDone = pieces.next().done; }));
   assert.ok(took.length > 50 && Math.max(...took) < 250, `${took.length} pieces, the longest takes ${Math.round(Math.max(...took))} ms`);
   assert.deepEqual(hears(), before);
+});
+
+test("what is left of that when the message comes is done in short pieces, and the page has its turn in between", async () => {
+  await getReady(finder); // the patterns of the files that are here
+  const done = [], openly = { * practise() { for (const piece of ["one", "two", "three"]) { const from = performance.now(); while (performance.now() - from < 25) ; done.push(piece); yield; } } };
+  const ready = getReady({ openly });
+  assert.deepEqual(done, ["one"]);
+  await ready;
+  assert.deepEqual(done, ["one", "two", "three"]);
+  await getReady({ openly });
+  assert.equal(done.length, 3, "nothing is done twice");
 });
 
 // The box takes 2,000 letters, and these are 4,000. On a quiet computer none of them takes more than 50 ms. It was the same

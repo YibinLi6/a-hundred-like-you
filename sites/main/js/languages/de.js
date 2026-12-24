@@ -48,7 +48,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "bei den unter 60-Jährigen war diese Zahl etwas niedriger", old: "ab 80 Jahren war diese Zahl etwas niedriger" };
+const BY_AGE = { young: ", und bei den unter 60-Jährigen war diese Zahl etwas niedriger", old: ", und ab 80 Jahren war diese Zahl etwas niedriger", each: ", und diese Seite kann diese Zahl für jedes Alter einzeln zählen", none: "" };
 
 export default {
   label: { knee: "Neues Knie", hip: "Neue Hüfte" },
@@ -76,7 +76,7 @@ export default {
   topics: { now: "wie es vor der Operation war", disability: "eine Behinderung oder keine", conditions: "andere Krankheiten", sex: "ob Frau oder Mann", long: "wie lange es das Problem schon gab", anxious: "ob sie ängstlich oder niedergeschlagen waren" },
   sameAnswers: (n, topics) => `Das sind ${n} Menschen, die hierzu dasselbe geantwortet haben wie Sie: ${topics}.`,
   everybody: (n, joint) => `Das sind alle mit ${{ knee: "einem neuen Knie", hip: "einer neuen Hüfte" }[joint]}, die diese Frage beantwortet haben: ${n} Menschen.`,
-  ages: ({ joint, fewer }) => `Die meisten Menschen mit ${{ knee: "einem neuen Knie", hip: "einer neuen Hüfte" }[joint]} waren zwischen 60 und 79 Jahre alt, und ${FEWER[fewer] ?? "das Alter änderte an dieser Zahl wenig"}.`,
+  ages: ({ joint, byAge }) => `Die meisten Menschen mit ${{ knee: "einem neuen Knie", hip: "einer neuen Hüfte" }[joint]} waren zwischen 60 und 79 Jahre alt${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when} berichteten ${wound} von 100 Menschen von Problemen mit der Wunde, ${urine} von Problemen beim Wasserlassen, ${allergy} von einer Reaktion auf ein Medikament und ${bleeding} von Blutungen; ${readmitted} waren wieder im Krankenhaus gewesen, und ${again} waren ${JOINT[joint].same} noch einmal operiert worden.`,
@@ -89,17 +89,18 @@ export default {
   notUsed: (place) => `Die Antworten der Menschen, die in ${place} operiert wurden, werden hierfür nicht benutzt, weil beim Erfassen etwas schiefgegangen ist.`,
   unreadable: "Die Zahlen dieses Krankenhauses lassen sich gerade nicht lesen. Bitte versuchen Sie es gleich noch einmal.",
   noneReadable: "Gerade lassen sich keine Zahlen lesen. Bitte versuchen Sie es gleich noch einmal.",
-  missing: (regions) => `Das ist ohne ${regions} gezählt, denn die Zahlen von dort lassen sich gerade nicht lesen.`,
+  missing: (regions) => `Das ist ohne ${regions} gezählt, denn die Zahlen von dort lassen sich gerade nicht verwenden.`,
   notSent: (site) => `Es wurde nichts gesendet, deshalb weiß ich nicht, was diese Seite sagen würde. Fragen Sie mich gern noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   noAnswer: (site) => `Diese Seite hat nicht geantwortet, deshalb weiß ich nicht, was sie sagen würde. Versuchen Sie es gleich noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   tooMuch: (site) => `Diese Seite wollte mehr von der KI, als eine Frage wert ist, deshalb habe ich sie angehalten. Sie können sie selbst öffnen: ${site}.`, // not read yet
   noHospital: "Sie haben kein Krankenhaus ausgewählt, deshalb wurde niemand gefragt. Fragen Sie mich noch einmal, wenn Sie eins auswählen möchten.",
+  takeToo: "Dann nehmen Sie auch diese Karte mit.",
+  notNeeded: "Dann brauchen Sie diese Karte nicht.",
 
   desks: { evidence: "Die Auskunft zur Forschung", recovery: "Die Auskunft zur Genesung", hospital: (place) => `Die Auskunft für ${place}` },
   says: (site) => `${site} sagt:`,
   othersSay: (site) => `${site}, eine Website, die nicht von uns ist, sagt:`,
   nothingThere: (site) => `${site} hat dazu nichts.`,
-  noCard: (site, card) => `${site} hat dazu keine Karte. Am nächsten kommt ${card}.`,
 
   whenIsIt: "In welchem Monat ist die Operation?",
   whichMonth: "Welchen Monat meinen Sie?",
@@ -113,6 +114,7 @@ export default {
   whoAmI: "Ich bin ein Computerprogramm, eine KI, kein Mensch und kein Arzt. Ich kann Ihnen zeigen, wie es anderen ging, und Ihnen helfen, die Fragen für Ihren Chirurgen aufzuschreiben.",
   whoSees: "Wenn die KI an ist, liest sie, was Sie schreiben, und die Ziele auf Ihrer Liste. Ihre Antworten über sich selbst verlassen diese Seite nie, und ich frage Sie, bevor etwas an eine andere Website geht.",
   aboutDesks: "Jede Auskunft ist eine kleine Website von uns, die für die Menschen spricht, die in einem Krankenhaus operiert wurden. Wenn Sie sich ein Ziel ansehen, zählen alle zusammen.",
+  whoRuns: (all) => `Noch betreibt kein Krankenhaus selbst eine. Wir haben alle${all ? ` ${all}` : ""} aus einer öffentlichen Liste gemacht und wissen deshalb, was in jeder Tabelle steht. Wenn Krankenhäuser ihre eigene betreiben, kann niemand eine einzelne dieser Tabellen lesen, auch wir nicht.`,
   slow: "Die KI ist gerade langsam, deshalb bin ich nach den Wörtern gegangen, die ich kenne.",
   noAi: "Ohne KI: Ich habe nur Wörter verglichen.",
   needsAi: "Ohne KI kann ich das nicht beantworten.",
@@ -121,15 +123,39 @@ export default {
   inEnglish: "Das ist auf Englisch. Ohne KI kann ich es nicht übersetzen.",
   byWords: "Ich habe in Ihrem Text nach Stichwörtern gesucht.",
   check: "Bitte prüfen Sie es.",
-  keepRest: "Behalten Sie, was passt, und entfernen Sie den Rest.",
+  leaveOut: "Lassen Sie weg, was nicht passt, und gehen Sie dann weiter.",
   nothingNew: "Ich habe in Ihrem Text nach Stichwörtern gesucht und nichts Neues gefunden.",
   noGoal: "Darin habe ich kein Ziel gefunden. Tippen Sie an, was Ihnen wichtig ist, oder sagen Sie es mit anderen Worten.",
+  otherFigure: "Von hier aus kann niemand sagen, wie die andere Zahl zustande kam.",
+  onlyThen: "Nach der Operation wurde nur einmal gefragt, nach etwa sechs Monaten, deshalb kann diese Seite nicht sagen, wie es früher oder später ist.",
+  whateverHealth: "Diese Zahlen sagen nicht, wie es mit der einen oder anderen Krankheit ist. Ihr Chirurg kann Ihnen mehr über jemanden mit Ihrer Gesundheit sagen.",
+  ownWords: "Das sind die Antworten der Menschen selbst, nicht der Befund eines Arztes, und nach dem Warum wurde niemand gefragt.",
+  abroad: "Hier sind nur Operationen gezählt, die der NHS in England bezahlt hat, deshalb kann diese Seite nicht sagen, wie es in einem anderen Land ist.",
+  partial: "Die Daten sagen nicht, welche Knieprothesen Teilprothesen waren, deshalb kann das hier niemand zählen. Ihr Chirurg weiß, welche gemeint ist.",
+  both: "Diese Seite zählt Operationen, deshalb kann jemand mit zwei Operationen zweimal vorkommen. Wer das ist, sagen die Daten nicht.",
+  redone: "Hier sind nur erste Operationen gezählt, deshalb kann diese Seite nicht sagen, wie es ist, wenn ein neues Gelenk noch einmal gewechselt wird.",
+  paid: "Hier sind nur Operationen gezählt, die der NHS bezahlt hat, egal, wo sie gemacht wurden.",
+  waiting: "Alle, die hier gezählt sind, wurden operiert, deshalb kann diese Seite nicht sagen, was beim Abwarten wäre.",
+  whoAnswered: "Hier ist nur gezählt, wer beide Male geantwortet hat, und wie es den anderen geht, weiß niemand.",
+  ifTheyDidWorse: (worse, everyone) => `Wenn es ihnen um so viel schlechter ginge wie Menschen, die Hilfe beim Formular brauchten, wären es unter allen ${worse} von 100 und nicht ${everyone}.`,
+  howSure: "Wie sicher das ist, steht genauer auf dieser Seite im Abschnitt \"How sure is this?\".",
   nobodyCounted: "Das hat hier niemand gezählt. Ihr Chirurg kann Ihnen sagen, wie hoch das Risiko für jemanden mit Ihrer Gesundheit ist.",
   lasts: "Wie lange ein neues Gelenk hält, wurde niemand gefragt. Ihr Chirurg kann Ihnen sagen, was man darüber weiß.",
   notOurs: "Das entscheiden Sie zusammen mit Ihrem Chirurgen. Diese Seite zeigt nur, wie es anderen ging.",
   noRanking: "Über einzelne Chirurgen weiß diese Seite nichts, und sie stellt keine Rangliste der Krankenhäuser auf. Nennen Sie mir Ihr Krankenhaus, dann kann ich fragen, wie es den dort Operierten ging.",
   noCoward: "Es ist nicht feige, über eine Operation gut nachzudenken. Wer recht hat, kann ich nicht sagen, aber ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",
   afraid: "Für Angst vor einer Operation muss sich niemand schämen. Ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",
+
+  onTheCards: "Auf jeder Karte steht, wie viele Menschen untersucht wurden und was man dabei bedenken sollte.", // not read yet
+  askCiteGuard: "CiteGuard, die Website eines anderen Teams, kann nachsehen, ob eine Studie zurückgezogen wurde, und dorthin gehen nur die Nummern der Studien. Soll ich dort fragen?", // not read yet
+  isLooking: "CiteGuard sieht nach.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Diese Studie wurde nicht zurückgezogen: ${name}.` : `Keine dieser ${n} Studien wurde zurückgezogen.`), // not read yet
+  withdrawn: (name) => `Diese Studie wurde zurückgezogen: ${name}. Verlassen Sie sich nicht darauf.`, // not read yet
+  lookedOn: (day) => `CiteGuard, die Website eines anderen Teams, hat am ${day} nachgesehen.`, // not read yet
+  citesWithdrawn: (name) => `${name}, zitiert eine Arbeit, die zurückgezogen wurde, aber das allein macht eine Studie nicht falsch.`, // not read yet
+  halfLooked: "Es konnte nicht immer in beiden Verzeichnissen der Forschung nachsehen.", // not read yet
+  noWordOn: (n) => `Zu ${n === 1 ? "einer" : n} weiteren kam keine Antwort, und das sagt nichts über sie.`, // not read yet
+  noCiteGuard: "CiteGuard ist gerade nicht erreichbar, und das sagt nichts über die Studien.", // not read yet
 
   and: "und",
   or: "oder",
@@ -143,9 +169,11 @@ export default {
   closest: (question, could) => `Am nächsten kommt diese Frage: Wie viele ${could}?`,
   whichJoint: "Geht es um das Knie oder um die Hüfte?",
   choice: "Ob Sie sich operieren lassen, entscheiden Sie zusammen mit Ihrem Chirurgen.",
-  keep: () => 'Tippen Sie auf "Keep" bei allem, was stimmt.',
+  ifRight: "Wenn das stimmt, gehen Sie weiter.",
   nothingHeard: "Darin habe ich nichts zum Zählen gefunden: Was möchten Sie wieder tun können? Wenn jemand sofort Hilfe braucht, rufen Sie 999 an, oder 111, wenn Sie nicht sicher sind.",
   thereAlready: "Das steht schon auf der Seite.",
+  ofEveryone: "Das gilt für alle zusammen.",
+  thenLikeYou: "Für Menschen wie Sie beantworten Sie bitte die Fragen zu Ihnen auf der Seite, durch Antippen.",
   tapFirst: "Bitte beantworten Sie zuerst die Fragen zu Ihnen auf der Seite, durch Antippen. Diese Antworten verlassen die Seite nie.",
   sheetReady: "Ihr Blatt steht auf der Seite. Lesen Sie es, ändern Sie, was Sie möchten, und drucken Sie es aus.",
   whatAgain: "Was möchten Sie wieder tun können?",

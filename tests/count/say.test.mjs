@@ -11,7 +11,7 @@ import { World } from "./world.mjs";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../shared/catalogue/catalogue.json", import.meta.url), "utf8"));
 const question = (id) => catalogue.questions.find((entry) => entry.id === id);
-const ALL_IN = { answered: 9, asked: 9, leftOut: [] };
+const ALL_IN = { answered: 9, asked: 9, compared: true, leftOut: [] };
 
 let count;
 before(async () => {
@@ -327,11 +327,29 @@ test("a region that is left out, in words", () => {
   assert.equal(sayRegion({ ...region, reason: "missing" }), "The North West is left out: it could not be reached.");
   assert.equal(sayRegion({ ...region, reason: "changed" }), "The North West is left out: its numbers are not the ones it published.");
   assert.equal(sayRegion({ ...region, reason: "nonsense" }), "The North West is left out: the sum of its numbers makes no sense.");
+  const apart = [{ match: { now: "0", sex: "woman" }, there: .97, elsewhere: .38 }, { match: { now: "0" }, there: .5, elsewhere: .4 }], out = { ...region, reason: "apart" };
+  assert.equal(sayRegion(out), "The North West is left out, because its numbers don't fit those of all other regions.");
+  assert.equal(sayRegion({ ...out, apart }), "The North West is left out, because its figures for some people don't fit: 97 of 100 there, 38 of 100 in all other regions together.");
   const wrongDesks = [{ name: "Bolton NHS Foundation Trust" }, { name: "Fairfield Hospital" }];
   assert.equal(
     sayRegion({ ...region, reason: "changed", wrongDesks }),
     "The North West is left out: the numbers of Bolton NHS Foundation Trust and Fairfield Hospital are not the ones published there.",
   );
+});
+
+test("which regions are counted, in words", () => {
+  const one = question("knee-kneel"), layout = layoutOf(catalogue, one), about = { now: "0", disability: "no", sex: "woman" }, counts = new Array(layout.size).fill(50);
+  const said = (regions, chosen) => { const answer = { ...counted(layout, counts, about), about, regions }; return sayAnswer(one, { ...answer, chosen: chosen ?? answer.chosen }).regions; };
+  const late = { name: "London", ok: false, reason: "late" }, out = { name: "North West", ok: false, reason: "apart" };
+  const apart = [{ match: { sex: "woman", now: "0", disability: "no" }, there: .97, elsewhere: .38 }, { match: { now: "0" }, there: .5, elsewhere: .4 }];
+  const nobodySees = "With so few regions, nobody can see if one is wrong.";
+  assert.equal(said({ answered: 8, asked: 9, compared: true, leftOut: [{ ...out, apart }] }), "The North West is left out, because its figures don't fit: 97 of 100 there, 38 of 100 in all other regions together. Only the other eight regions are counted.");
+  assert.match(said({ answered: 8, asked: 9, compared: true, leftOut: [{ ...out, apart }] }, 0), /its figures don't fit: 50 of 100 there, 40 of 100 in all other regions together\./, "a wider group has its own figures");
+  assert.match(said({ answered: 8, asked: 9, compared: true, leftOut: [{ ...out, apart }] }, "everyone"), /its figures for some people don't fit: 97 of 100 there, 38 of 100 in/);
+  assert.equal(said({ answered: 5, asked: 7, compared: false, leftOut: [late, { ...out, apart: [] }] }), `London is left out: it did not answer in time. The North West is left out, because its numbers don't fit those of all other regions. Only the other five regions are counted. ${nobodySees}`);
+  assert.equal(said({ answered: 5, asked: 6, compared: false, leftOut: [late] }), `London is left out: it did not answer in time. The other five regions answered. ${nobodySees}`);
+  assert.equal(said({ answered: 3, asked: 3, compared: false, leftOut: [] }), `All three regions answered. ${nobodySees}`);
+  assert.equal(said({ answered: 1, asked: 1, compared: false, leftOut: [] }), `One region answered. ${nobodySees}`);
 });
 
 test("how many others gave the same answer", { skip: NEEDS_DATA }, () => {
@@ -346,6 +364,8 @@ test("one hospital's own figure, in words", () => {
   const own = { name: "The Royal Orthopaedic Hospital NHS Foundation Trust", ok: true, figure: { people: 1440, of100: 36, before: 2 } };
   assert.equal(sayOwn(question("knee-kneel"), own).aloud, "About six months after a new knee, 36 of 100 people operated on at the Royal Orthopaedic Hospital NHS Foundation Trust "
     + "could kneel down and get up again with little or no difficulty. Before the operation it was 2 of 100. About 1,440 people answered there.");
+  assert.equal(sayOwn(question("knee-kneel"), { ...own, figure: { people: 200, of100: 36, giveOrTake: 4 } }).aloud, "About six months after a new knee, 36 of 100 people operated on at the Royal Orthopaedic Hospital NHS Foundation Trust "
+    + "could kneel down and get up again with little or no difficulty. Give or take 4. This hospital blurs its figures a little, so that nobody can be picked out. About 200 people answered there.");
   const worry = sayOwn(question("knee-wound"), { ...own, figure: { people: 100, of100: 0 } });
   assert.equal(worry.number, "Fewer than 1");
   assert.equal(worry.before, "");

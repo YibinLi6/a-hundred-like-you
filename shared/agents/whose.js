@@ -2,6 +2,7 @@
 // knee" has a disability in it, but it is not hers. A fact counts only for the person the request
 // asks about. When several people could be meant, no fact about any of them counts.
 
+import { isCommon } from "./about-what.js";
 import { fold } from "./quotes.js";
 
 const PEOPLE = {
@@ -16,12 +17,15 @@ const KIND = new Map(Object.entries(PEOPLE).flatMap(([kind, words]) => words.spl
 
 /** "Doreen is 74": a word that starts a sentence and does what only people do is a name. */
 const NAME_FIRST = /^(?!(?:how|what|who|where|when|why|which|is|are|can|does|do|will|the|an?|this|that|it|its|there|here|hello|hi|(?:i|he|she|we|they|you)(?:m|s|d|ve|re|ll)?|pain|surgery|life|age|mobility|health|sleep|knees?|hips?|disability|(?:every|some|any|no)(?:thing|one|body)|\w+ing)\b)\w+(?= (?:is|has|had|was|can|cant|cannot|could|couldnt|needs|wants|feels|limps|lives|gets|struggles|suffers|walks|climbs)\b)/;
-/** "for Margaret", but not "in Leeds", "on Friday" or "Parkinson's". */
-const NAME_INSIDE = /(?<=[\p{Ll}\d,;:] )(?<!\b(?:in|at|on|to|from|near|since|until|by|the|every|next|last|this) )(?!(?:I|English|British|German|French|Christmas|Easter|God|Parkinson|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|Knee|Hip|Oxford|Doctor|Dr|Mr|Mrs|Ms|Miss)\b)\p{Lu}\p{Ll}{2,}\b(?!['’]s disease)/gu;
+/** "for Margaret", but not "in Leeds", "on Friday" or "Parkinson's". After a colon any word may begin with a capital: "Now: Limps". */
+const NAME_INSIDE = /(?<=[\p{Ll}\d,;] )(?<!\b(?:in|at|on|to|from|near|since|until|by|the|every|next|last|this) )(?!(?:I|English|British|German|French|Christmas|Easter|God|Parkinson|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|Knee|Hip|Oxford|Doctor|Dr|Mr|Mrs|Ms|Miss)\b)\p{Lu}\p{Ll}{2,}\b(?!['’]s disease)/gu;
 const VERB = "(?: (?:be|have|like|love|need|want|get|manage|never|still|probably|been)\\b)";
+/** "Many can't do it", "her friends find it easy": several people, and none of them is meant. */
+const SEVERAL_DO = "(?= (?:(?:can|cant|cannot|could|couldnt|are|were|have|do|dont|find|struggle|manage|both|all)\\b))";
 
 /** Everything in a text that stands for a person. */
 const mentionsWith = (names) => new RegExp([
+  `(?<several>(?<!\\bhow )\\b(?:many|some|most|few|everybody|everyone|nobody|(?:(?:my|our|his|her|their) )?(?:friends|neighbours|neighbors|sisters|brothers|parents|children|colleagues|relatives))\\b${SEVERAL_DO}|(?<=\\bfor )(?:many|some|most|all|everybody|everyone)$)`,
   "(?<group>\\b(?:people|women|men|patients|others|those|somebody|someone|anybody|anyone|person|woman|man|lady|gentleman)\\b)",
   `(?:\\b(?:my|our|his|her|their|your|the|a|an|another|one of (?:my|our|the)) (?:\\w+ ){0,2}?)?\\b(?<word>${[...KIND.keys(), ...names].join("|")})s?(?: in law)?\\b`,
   `(?<i>\\b(?:i|im|ive|id|ill(?=${VERB}))\\b)`,
@@ -40,6 +44,9 @@ const SAME_ONE = /\b(?:is|am|im|was|been|be|hes|shes|as)(?: \w+)? $/;
 /** In "I was wondering" and "I help my aunt" the person who writes is not the one it is about. */
 const ASKER = /^ (?:(?:just|also|really|only|would|was|am|should|must|do|have|been|now|do not|dont) )*(?:wonder\w*|ask\w*|writ\w*|hop(?:e|ing)|know|think|suppose|believe|guess|curious|clarify|mention|say|add|appreciate|popp\w*|check\w*|heard|hear|read|saw|see|looks? after|cares? for|help|worry|worried|(?:want|like|love|need|trying) to (?:know|ask|hear|say|find))\b/;
 const DIED = /\b(?:died|dead|passed(?: away| on)?|lost (?:my|her|his|our))\b/;
+/** "Her husband does the shopping", "my wife puts them on for me": whoever helps is not the one it is about. */
+const WORKS = /^ (?:(?:always|usually|often|now|still|has to|must|will) )*(?:does|do|helps?|puts?|goes|carries|carry|buys?|fetch(?:es)?|brings?|washes|dresses|pushes|drives|looks? after|cares? for)\b/;
+const FOR_THEM = new RegExp(`\\b(?:for|helps?|after) (?:me|him|us|her(?! (?:${[...KIND.keys()].join("|")})\\b))\\b`);
 const GOES_ON = /^ (?:who|that|is|has|cant?|cannot|needs|wants)\b/;
 /** "Her" without a thing that is hers. */
 const ALONE = /^(?:$| (?:is|has|can|cant|and|or|to|that|about|with|at|in|on|how|when|because|so|any|too|again|she|shes|shed|he|hes|hed)\b)/;
@@ -57,33 +64,39 @@ const PEOPLE_ASKED = { id: "people" };
 /** Whoever "others can't kneel, either" is about. */
 const NOBODY = { id: "nobody" };
 /** What people do says nothing about whom to count. "People who can't kneel" does. */
-const DO = /^ (?:(?:else|here|there|also|still|really|actually) )*(?:can|cant|cannot|could|couldnt|do|dont|did|didnt|does|doesnt|struggle\w*|manage\w*|find|finds|found|get|gets|got|feel|feels|felt|are|were|will|wont)\b/;
+const DO = /^ (?:(?:else|here|there|also|still|really|actually|(?:of |at )?(?:my|her|his|that|this) age) )*(?:can|cant|cannot|could|couldnt|do|dont|did|didnt|does|doesnt|struggle\w*|manage\w*|find|finds|found|get|gets|got|feel|feels|felt|are|were|will|wont)\b/;
 
-/** "Person can hardly kneel." So a model writes about the one who asked it. */
-const THE_PERSON = /^(?:the |this )?person$/;
+/** "Person can hardly kneel", "A disabled woman finds it very hard." So a model writes about the one who asked it. */
+const THE_PERSON = /^(?:(?:a|an|the|this) (?:\w+ ){0,6}?|(?:\w+ ){0,2})(?:person|woman|man|lady|gentleman)$/;
 
 /** "How many can kneel, if they could hardly do it before?", or "if they can't do it now". But "What if I can't kneel afterwards?" is about later. */
-export const IF_TODAY = /\bif (?:they|he|she|i|we|you|people|it) (?:(?:could (?:only|hardly|barely|not)|couldnt|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|was)\b.*\bbefore\b|(?:cant|cannot|can (?:only|hardly|barely|not|no longer)|ha(?:ve|s) (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|is|are)\b.*\b(?:now|today|at the moment|currently|any more|anymore)\b)/;
+const HARD = "(?:cant|cannot|can (?:only|hardly|barely|not|no longer)|ha(?:ve|s) (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|finds?|is|are)";
+export const IF_TODAY = new RegExp(`\\b(?:if|when|given that) (?:they|he|she|i|we|you|people|it|(?:an?|the|this|my|her|his) (?:\\w+ ){0,5}?(?:person|woman|man|lady|gentleman|user|patient|${PEOPLE.woman}|${PEOPLE.man})) (?:(?:could (?:only|hardly|barely|not)|couldnt|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|was)\\b.*\\bbefore\\b|${HARD}\\b.*\\b(?:now|today|at the moment|currently|any more|anymore)\\b|(?:now|currently|already) ${HARD}\\b)`);
 
 /** Everybody in a request, and which of them it asks about. */
 export class Cast {
   #known = []; // everybody mentioned so far, the latest last
-  #mentions = new Map(); // part > [{ start, end, who, beside, does }]
+  #mentions = new Map(); // part > [{ start, end, who, beside, does, helps }]
   #before = new Map(); // part > whom the words before it are about, or null
   #gone = new Set(); // people who died
+  #along = new Set(); // people only mentioned beside the one it is about: "a woman with a disabled son"
+  #carers = new Set(); // people who do things for them: "her husband helps her"
   #called = new Map(); // name > the person it was first said of: "a friend of mine, Margaret"
+  #able; // tells whether a part says what somebody can do today
 
   /**
    * :param request: the whole request, as it was written
-   * :param parts: [{ text, joined, asks }], the smallest things it says, folded and in order.
+   * :param parts: [{ text, joined, asks, isLast, fits, goesOn }], the smallest things it says, folded and in order.
    *   `joined` is what stands before it, such as "," or "and". `asks` is true in a sentence that
-   *   asks how many people do something
+   *   asks how many people do something, `isLast` for the last part of a sentence, `fits` or
+   *   `goesOn` for a part about the activity that was asked for
    * :param able: able(part) gives the place where a part says what somebody can do today, as
    *   [start, end], or null
    */
   constructor(request, parts, able) {
+    this.#able = able;
     const names = [...parts.map(({ text }) => NAME_FIRST.exec(text)?.[0]), ...Array.from(request.matchAll(NAME_INSIDE), ([name]) => fold(name).text)];
-    const pattern = mentionsWith(names.filter(Boolean));
+    const pattern = mentionsWith(names.filter((name) => name && !isCommon(name)));
     let about = null;
     for (const part of parts) {
       this.#before.set(part, about);
@@ -91,7 +104,8 @@ export class Cast {
       const died = DIED.exec(part.text);
       const who = died && this.#mentions.get(part).findLast(({ start }) => start < died.index + died[0].length)?.who;
       if (who && who !== ME) this.#gone.add(who);
-      about = this.#mentions.get(part).findLast(({ beside }) => !beside)?.who ?? about;
+      const main = this.#mentions.get(part).findLast(({ beside }) => !beside);
+      if (main && !(main.helps && part.isLast)) about = main.who;
     }
     const had = parts.map((part) => this.#ownerAt(part, HAD_IT));
     /** The person the request asks about: { id, sex }. Null when several could be meant, undefined when nobody is named. */
@@ -115,8 +129,14 @@ export class Cast {
       // "A friend of mine, Margaret": one person.
       const same = list.length ? list.at(-1).end === start - 1 && list.at(-1).who : part.text === found && part.joined === "," && latest;
       if (is.word && !KIND.has(is.word) && same && same !== ME && !this.#called.has(is.word)) this.#called.set(is.word, same);
+      const works = Boolean(is.word) && WORKS.test(place.rest) && !this.#able(part), isCarer = works && FOR_THEM.test(place.rest);
+      const helps = isCarer || (works && Boolean(part.fits || part.goesOn));
       const [who, { beside = false, does = false } = {}] = this.#whoIs(place, part);
-      if (who) list.push({ start, end: start + found.length, who, beside, does });
+      if (!who) continue;
+      if (helps || (beside && list.some((one) => one.who === PEOPLE_ASKED))) this.#along.add(who);
+      else if (!beside) [this.#along, this.#carers].forEach((all) => all.delete(who));
+      if (isCarer) this.#carers.add(who);
+      list.push({ start, end: start + found.length, who, beside, does, helps });
     }
     return list;
   }
@@ -127,17 +147,23 @@ export class Cast {
    */
   #whoIs({ found, is, list, about, ahead, rest }, part) {
     const main = list.find(({ beside }) => !beside)?.who;
-    const beside = BESIDE.test(ahead);
-    if (is.group) return [main ?? PEOPLE_ASKED, { beside: Boolean(main) || beside, does: !main && DO.test(rest) && (part.asks || !THE_PERSON.test(ahead + found)) }];
+    const beside = BESIDE.test(ahead) && ahead !== "for "; // "For my father it is very hard."
+    if (is.several) return [PEOPLE_ASKED, { does: true }];
+    if (is.group) {
+      const isForOthers = !part.asks && (/^for (?:most|many|some|other|all) $/.test(ahead) || (ahead === "for " && found === "others"));
+      return [main ?? PEOPLE_ASKED, { beside: Boolean(main) || (beside && !isForOthers), does: isForOthers || (!main && DO.test(rest) && (part.asks || !THE_PERSON.test(ahead + found))) }];
+    }
     if (is.word) {
       if (SAME_ONE.test(ahead) && (main ?? about)) return [main ?? about, { beside: true }];
-      return [this.#named(is.word, found), { beside: beside && !GOES_ON.test(rest) }];
+      // "The user's mother": it is about her.
+      if (found.endsWith("s") && KIND.has(/^ (\w+)/.exec(rest)?.[1])) return [this.#named(is.word, found), { beside: true }];
+      return [this.#named(is.word, found, /^person $/.test(ahead) || found === part.text), { beside: beside && !GOES_ON.test(rest) }];
     }
     if (is.i) return [this.#seen(ME), { beside: ASKER.test(rest) }];
     if (is.my) return [this.#seen(ME), { beside: found !== "my" || ALONE.test(rest) }];
     if (is.she || is.he) return [this.#meantBy(is.she ? "woman" : "man")];
     if (is.her || is.his) {
-      const alone = /^h(?:ers|im)$/.test(found) || ALONE.test(rest);
+      const alone = /^h(?:ers|im)$/.test(found) || ALONE.test(rest) || (!part.asks && /^ age\b/.test(rest)); // "people her age can't do it"
       return [this.#meantBy(is.her ? "woman" : "man", alone ? main : undefined), { beside: alone }];
     }
     if (is.they) {
@@ -155,14 +181,15 @@ export class Cast {
     return this.#seen(who);
   }
 
-  #named(word, found) {
+  /** `isWho` is true where it says who somebody is: "Person: a nurse". That one is no helper. */
+  #named(word, found, isWho = false) {
     if (this.#called.has(word)) return this.#seen(this.#called.get(word));
     const id = SAME[word] ?? word;
     const kind = KIND.get(word);
     // After "her sister" a "she" still means the woman whose sister it is.
     const [, whose] = /^(her|his) /.exec(found) ?? [];
     const holder = whose && this.#meantBy(whose === "her" ? "woman" : "man");
-    const who = this.#seen(this.#known.find((one) => one.id === id) ?? { id, holder, sex: ["woman", "man"].includes(kind) ? kind : null, helper: kind === "helper" });
+    const who = this.#seen(this.#known.find((one) => one.id === id) ?? { id, holder, sex: ["woman", "man"].includes(kind) ? kind : null, helper: kind === "helper" && !/\b(?:retired|former)\b/.test(found) && !(isWho && /^an? /.test(found)) });
     if (holder) this.#seen(holder);
     return who;
   }
@@ -176,6 +203,9 @@ export class Cast {
     const list = this.#mentions.get(part);
     const around = list.find((mention) => mention.start <= start && mention.end >= end && mention.end > start);
     if (around) return around.who;
+    // "It is very hard for her husband", "... for most people".
+    const forWhom = list.find((mention) => /^ for (?:\w+ )?$/.test(part.text.slice(end, mention.start)) && mention.start > end);
+    if (forWhom) return forWhom.who === PEOPLE_ASKED && !part.asks ? NOBODY : forWhom.who;
     const near = list.findLast((mention) => !mention.beside && mention.start < start);
     if (near) return near.does ? NOBODY : near.who;
     return this.#before.get(part);
@@ -194,18 +224,21 @@ export class Cast {
     };
     const getting = parts.filter(({ text }) => GETS.test(text) && !HAD_IT.test(text));
     if (getting.some(({ text }) => BOTH.test(text))) return null;
+    const described = parts.flatMap((part) => { const place = able(part); return [at(part, OWN_JOINT), place && this.#ownerOf(part, ...place)]; }).filter((who) => !had.includes(who));
     const rules = [
       parts.map((part) => at(part, LIKE)),
       getting.map((part) => this.#ownerAt(part, GETS)),
       parts.map((part) => at(part, ASKED)),
-      parts.flatMap((part) => { const place = able(part); return [at(part, OWN_JOINT), place && this.#ownerOf(part, ...place)]; }).filter((who) => !had.includes(who)),
-      parts.flatMap((part) => this.#mentions.get(part).filter(({ beside }) => !beside).map(({ who }) => who)),
-      this.#known,
+      described,
+      parts.flatMap((part) => this.#mentions.get(part).filter(({ beside, helps }) => !beside && !helps).map(({ who }) => who)),
+      this.#known.filter((who) => !this.#along.has(who)),
     ];
     for (const rule of rules) {
       const found = new Set(rule.filter((who) => who && who !== PEOPLE_ASKED && who !== NOBODY && !who.helper && !this.#gone.has(who)));
       // "Her partner worries": that is still about her.
       for (const who of found) if (found.has(who.holder)) found.delete(who);
+      // "Her husband helps her, but can hardly do it himself."
+      if (rule === described && [...found].some((who) => this.#carers.has(who))) return null;
       if (found.size > 0) return found.size === 1 ? [...found][0] : null;
     }
     return undefined;

@@ -45,7 +45,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "60岁以下的人这个数字稍低一些", old: "80岁及以上的人这个数字稍低一些" };
+const BY_AGE = { young: "，60岁以下的人这个数字稍低一些", old: "，80岁及以上的人这个数字稍低一些", each: "，本页可以按年龄分别统计这个数字", none: "" };
 
 export default {
   label: { knee: "换膝关节", hip: "换髋关节" },
@@ -74,7 +74,7 @@ export default {
   topics: { now: "手术前的情况", disability: "有没有残疾", conditions: "其他疾病", sex: "性别", long: "问题持续了多久", anxious: "是否焦虑或情绪低落" },
   sameAnswers: (n, topics) => `这是${n}位在以下方面和您回答相同的人：${topics}。`,
   everybody: (n, joint) => `这是所有换过${JOINT[joint]}并回答了这个问题的人，共${n}人。`,
-  ages: ({ joint, fewer }) => `换${JOINT[joint]}的人大多在60到79岁之间，${FEWER[fewer] ?? "年龄对这个数字影响不大"}。`,
+  ages: ({ joint, byAge }) => `换${JOINT[joint]}的人大多在60到79岁之间${BY_AGE[byAge]}。`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}，每100人中有${wound}人说伤口出过问题，${urine}人小便有问题，${allergy}人用药后有过敏或其他反应，${bleeding}人出过血；${readmitted}人又住过院，${again}人已经在同一个${JOINT[joint]}上又做过手术。`,
@@ -87,17 +87,18 @@ export default {
   notUsed: (place) => `在${place}做手术的人的回答没有用在这里，因为记录时出了差错。`,
   unreadable: "现在读不到那家医院的数字。请过一会儿再试。",
   noneReadable: "现在读不到任何数字。请过一会儿再试。",
-  missing: (regions) => `这里没有算上${regions}：现在读不到那里的数字。`,
+  missing: (regions) => `这里没有算上${regions}：那里的数字现在不能用。`,
   notSent: (site) => `什么也没有发给${site}，所以我不知道那里会怎么说。您可以再问我一次，或自己打开那个网页。`,
   noAnswer: (site) => `${site}没有回答，所以我不知道那里会怎么说。请过一会儿再试，或自己打开那个网页。`,
   tooMuch: (site) => `${site}想用的AI超出了一个问题应有的分量，所以我让它停下了。您可以自己打开那个网页。`, // not read yet
   noHospital: "您没有选择医院，所以没有问任何人。想选择医院时，请再问我一次。",
+  takeToo: "那请把这张卡片也带上。",
+  notNeeded: "那您不需要那张卡片。",
 
   desks: { evidence: "我们的医学研究网页", recovery: "我们的康复网页", hospital: (place) => `我们关于${place}的网页` },
   says: (site) => `${site}说：`,
   othersSay: (site) => `${site}（不是我们的网站）说：`,
   nothingThere: (site) => `${site}没有这方面的内容。`,
-  noCard: (site, card) => `${site}没有这方面的卡片。最接近的是${card}。`,
 
   whenIsIt: "手术在几月？",
   whichMonth: "您指的是哪个月？",
@@ -111,6 +112,7 @@ export default {
   whoAmI: "我是一个电脑程序，是人工智能（AI），不是真人，也不是医生。我可以让您看到其他人后来怎么样，也可以帮您写下要问外科医生的问题。",
   whoSees: "AI开着的时候，会读您写的内容和您清单上的目标。您关于自己的回答永远不会离开本页，向别的网站发送任何内容之前，我都会先问您。",
   aboutDesks: "我们为每家医院做了一个小网页，讲的是在那里做过手术的人后来怎么样。您查看一个目标时，它们一起统计。",
+  whoRuns: (all) => `目前还没有医院自己管理这些小网页。${all ? `${all}个` : ""}全部是我们根据公开名单做的，所以每张表里有什么，我们都知道。等医院自己管理的时候，谁也看不到其中任何一张表，我们也看不到。`,
   slow: "AI现在比较慢，所以我先按我认识的词来找。",
   noAi: "没有用AI，我是按词比对的。",
   needsAi: "没有AI，我回答不了这个问题。",
@@ -119,15 +121,39 @@ export default {
   inEnglish: "这段内容是英文。没有AI，我无法翻译。",
   byWords: "我在您写的内容里找了关键词。",
   check: "请核对一下。",
-  keepRest: "请保留正确的，去掉其余的。",
+  leaveOut: "请去掉不对的，然后继续。",
   nothingNew: "我在您写的内容里找了关键词，没有找到新的内容。",
   noGoal: "我没有从中找到目标。请点选对您重要的事，或换一种说法。",
+  otherFigure: "那个数字是怎么算出来的，从这里没法知道。",
+  onlyThen: "手术后只在大约六个月时问过一次，所以更早或更晚怎么样，这里看不出来。",
+  whateverHealth: "这些数字看不出有某种病的人会怎么样。您的外科医生可以告诉您，以您的健康状况会怎样。",
+  ownWords: "这些是人们自己的回答，不是医生检查的结果，也没有问过他们原因。",
+  abroad: "这里只统计由英格兰的NHS付费的手术，所以看不出在别的国家怎么样。",
+  partial: "记录里没有说明哪些膝关节只换了一部分，所以这里没法统计。您的外科医生知道说的是哪一种。",
+  both: "本页统计的是手术，所以做过两次的人可能在这里出现两次。记录里没有说明是哪些人。",
+  redone: "这里只统计第一次手术，所以看不出新关节再换一次会怎么样。",
+  paid: "这里只统计由NHS付费的手术，不管是在哪里做的。",
+  waiting: "这里统计的人都做了手术，所以看不出如果再等一等会怎么样。",
+  whoAnswered: "这里只统计两次都回答了的人，其他人恢复得怎么样，没有人知道。",
+  ifTheyDidWorse: (worse, everyone) => `如果他们差的程度和填表时需要帮忙的人一样，那么所有人里，每100人中有${worse}人，而不是${everyone}人。`,
+  howSure: "更多说明见本页的“这个数字有多可靠”。",
   nobodyCounted: "这里没有人统计过这个。您的外科医生可以告诉您，以您的健康状况，风险有多大。",
   lasts: "当时没有问过人们新关节能用多久。您的外科医生可以告诉您目前所知的情况。",
   notOurs: "这由您和您的外科医生决定。本页只显示其他人后来怎么样。",
   noRanking: "本页没有关于个别外科医生的信息，也不给医院排名。请告诉我您去的是哪家医院，我可以去问问在那里做手术的人后来怎么样。",
   noCoward: "对手术多想一想并不是胆小。谁对谁错我不能说，但我可以让您看到其他人后来怎么样，或帮您写下要问外科医生的问题。",
   afraid: "害怕手术并不丢人。我可以让您看到其他人后来怎么样，或帮您写下要问外科医生的问题。",
+
+  onTheCards: "每张卡片都写着研究了多少人，以及要注意什么。", // not read yet
+  askCiteGuard: "CiteGuard是另一个团队的网站，可以查一项研究有没有被撤回，发给它的只有研究的编号。要我去问吗？", // not read yet
+  isLooking: "CiteGuard正在查。", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `这项研究没有被撤回：${name}。` : `这${n}项研究都没有被撤回。`), // not read yet
+  withdrawn: (name) => `这项研究已被撤回：${name}。请不要相信它。`, // not read yet
+  lookedOn: (day) => `CiteGuard是另一个团队的网站，它在${day}查过。`, // not read yet
+  citesWithdrawn: (name) => `${name}：这项研究引用了一篇已被撤回的论文，但仅凭这一点，不能说明一项研究是错的。`, // not read yet
+  halfLooked: "它要查两个研究数据库，有时只查到了一个。", // not read yet
+  noWordOn: (n) => `另外${n}项它没有回答，这不说明${n === 1 ? "那项" : "那些"}研究有没有被撤回。`, // not read yet
+  noCiteGuard: "现在连接不上CiteGuard，这不说明这些研究有没有被撤回。", // not read yet
 
   join: (quotes, last) => `${quotes.slice(0, -1).join("、")}${last}${quotes.at(-1)}`,
   and: "和",
@@ -142,9 +168,11 @@ export default {
   closest: (question, could) => `最接近的问题是：有多少人${could}？`,
   whichJoint: "是膝关节，还是髋关节（胯部）？",
   choice: "做不做手术由您和您的外科医生决定。",
-  keep: () => "请保留正确的内容。",
+  ifRight: "如果没错，请继续。",
   nothingHeard: "我没有从中找到可以统计的内容，您希望能重新做什么？如果现在有人需要帮助，请拨打999；如果不确定，请拨打111。",
   thereAlready: "这已经在页面上了。",
+  ofEveryone: "这是所有人的情况。",
+  thenLikeYou: "想看和您情况相似的人，请在页面上点选，回答关于您的问题。",
   tapFirst: "请先在页面上点选，回答关于您的问题。这些回答永远不会离开本页。",
   sheetReady: "您的问题单已经在页面上了。请看一看，修改您想改的地方，然后打印。",
   whatAgain: "您希望能重新做什么？",

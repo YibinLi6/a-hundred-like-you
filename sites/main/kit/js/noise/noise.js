@@ -25,6 +25,9 @@ export function startNoise(part, facts) {
     find("hides").textContent = noise === 0
       ? "Totals are exact. Somebody who knows everyone else's answers can tell whether one person took part."
       : `Each square of the total is off by about ${noise} people. Somebody who knows everyone else's answers now guesses right ${facts[`noise-${noise}-guess`].text} times whether one person took part. A coin is right half the time.`;
+    find("own").textContent = noise === 0
+      ? "A clinic can show figures of its own only if all agree, because they tell something about the others."
+      : `A clinic can show blurred figures of its own, too. For its patients it is then ${facts[`noise-${noise}-own-guess`].text} times.`;
     find("worth").textContent = noise === 0
       ? "The answer is as sharp as it can be."
       : left === 1 ? "As good as a single answer without noise." : `As good as ${number(left)} answers without noise.`;
