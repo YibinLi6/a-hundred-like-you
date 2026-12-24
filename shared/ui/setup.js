@@ -46,6 +46,7 @@ export const SETUP_WORDS = {
   local: {
     title: t`A model on this computer`, about: t`The AI runs on your computer, so what you type goes to no company. The program has to run already, and allow this page to use it.`,
     program: t`Program`, address: t`Address`, find: t`Show its models`, which: t`Tap the one to use:`, none: t`That program has no model yet. Get one there first.`,
+    elsewhere: t`All its models run on Ollama's servers and not on your computer, so none is offered here.`,
   },
   stop: t`Stop using it`,
   without: t`Go on without an AI`,
@@ -60,6 +61,10 @@ export const SETUP_WORDS = {
 export const FOR_SETTINGS = ["key", "credit", "model", "limit", "refused", "time", "local", "relay-used-up", "relay-busy", "relay-unavailable", "relay-unreachable"];
 
 const NOT_LOADED = t`This part could not be loaded. Check your connection, then load the page again.`;
+
+// Ollama lists these with the others, and passes the words on to its own servers: "gemma4:cloud", "gpt-oss:120b-cloud"
+// (docs.ollama.com/cloud/models). LM Studio has none: what it lists runs here, or on another computer of the visitor's.
+const RUNS_ELSEWHERE = /[:-]cloud$/i;
 
 // Whose keys begin like this. The last ones are not on offer here, but their keys get pasted too.
 const BEGINNINGS = [
@@ -207,9 +212,9 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     for (const control of [program, address]) for (const event of ["input", "change"]) control.addEventListener(event, () => fill(models));
     const find = () => attempt(status, async () => {
       const setup = { provider: program.value, address: address.value };
-      const found = await agents.keys.models(setup);
+      const listed = await agents.keys.models(setup), found = listed.filter((model) => !RUNS_ELSEWHERE.test(model));
       if (setup.provider !== program.value || setup.address !== address.value) return;
-      fill(models, el("p", { class: "t-lead" }, found.length ? say.local.which : say.local.none),
+      fill(models, el("p", { class: "t-lead" }, found.length ? say.local.which : listed.length ? say.local.elsewhere : say.local.none),
         found.map((model) => el("button", { type: "button", onClick: () => attempt(status, () => use({ ...setup, model })) }, model)));
     });
     return part(say.local.title, say.local.about,

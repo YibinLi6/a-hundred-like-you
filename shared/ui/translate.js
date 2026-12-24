@@ -81,6 +81,8 @@ export const inLanguage = (lang, text) => new Sentence(() => [{ lang, pieces: [S
 
 /** One of the page's sentences as it was written, in English, whichever language the page speaks. */
 export const original = (sentence) => new Sentence(() => [{ lang: ENGLISH.code, pieces: sentence.say(ENGLISH) }]);
+/** For whatever can say its sentences in both ways: this one is in the language of the page. */
+export const asItIs = (sentence) => sentence;
 
 /** The same, but all of it in English as soon as a part of it is: "One small trial, 60 people". */
 export const whole = (sentence) => new Sentence((language) => {

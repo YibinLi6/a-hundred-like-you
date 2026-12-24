@@ -1233,6 +1233,7 @@ const sentences = {
   "Show its models": "Mostrar sus modelos",
   "Tap the one to use:": "Toque el que quiera usar:",
   "That program has no model yet. Get one there first.": "Ese programa todavía no tiene ningún modelo. Descargue uno allí primero.",
+  "All its models run on Ollama's servers and not on your computer, so none is offered here.": "Todos sus modelos funcionan en los servidores de Ollama y no en su ordenador, así que aquí no se ofrece ninguno.",
   "Please choose the model, by the name that program uses for it.": "Elija el modelo, con el nombre que le da ese programa.",
   "Stop using it": "Dejar de usarla",
   "Go on without an AI": "Seguir sin IA",
