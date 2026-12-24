@@ -21,7 +21,7 @@ Where a program uses our own nine regions, it takes the totals that are in `rese
 | `node review/attacks/rubbish.mjs` | random numbers that pass for a total |
 | `node review/attacks/friends.mjs` | hospitals that work together, one more each time |
 | `node review/attacks/left-out.mjs` | one hospital's table out of the totals, with "leaveOut". The kit refuses that now |
-| `node review/attacks/noise.mjs` | how well noise hides one person, and what a second round does to it |
+| `node review/attacks/noise.mjs` | how well noise hides one person, and what a second round or blurred figures of the person's own desk do to it |
 | `node review/attacks/what-held.mjs` | attacks on the hiding itself that did not work |
 
 ## On all of our desks

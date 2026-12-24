@@ -451,8 +451,8 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
     write(Path(private), {**mine, "published": published}, mode=0o600)
     folder = Path(site, code.lower())
     write_desk(folder, me, mine, region, tables, statement)
-    print(f"\nWritten to {folder}, all of it safe to publish. Delete {private}\nonce the region has been packed and "
-          "checked.")
+    print(f"\nWritten to {folder}. Only this folder goes online.\n"
+          f"Delete {private} once the region has been packed and checked.")
 
 
 def write_desk(folder, me, mine, region, tables, statement):

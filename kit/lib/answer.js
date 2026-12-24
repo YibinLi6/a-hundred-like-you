@@ -5,7 +5,7 @@ import { PlainError } from "./plain-error.js";
 
 /** Smaller groups are never shown: a share of 12 people says next to nothing. */
 export const FEWEST_PEOPLE = 30;
-/** NHS England blanks out age and sex where five or fewer people of a hospital share them. So a desk holds back a figure that is about so few. */
+/** NHS England blanks out age and sex where five or fewer people of a hospital share them. So a desk holds back a figure that is about so few, unless noise hides them. */
 export const FEW = 5;
 /** The answer starts with the narrowest group that has at least this many people. */
 export const ENOUGH_PEOPLE = 100;
