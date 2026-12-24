@@ -56,7 +56,9 @@ export class Reading {
   constructor(sentences, words, { isStrict = false } = {}) {
     this.#words = words;
     this.#isStrict = isStrict;
-    const without = (text, line) => (phrasesOf(words, line) ? text.replace(phrasesOf(words, line), "~") : text);
+    // A fear among the idioms ("afraid of a stroke") stays for an ordinary reading: the line asks knows what it means.
+    const isAsked = (phrase) => !isStrict && this.#has("asks", phrase);
+    const without = (text, line) => (phrasesOf(words, line) ? text.replace(phrasesOf(words, line), (phrase) => (isAsked(phrase) ? phrase : "~")) : text);
     this.text = (isStrict ? ["idioms"] : ["idioms", "quiet"]).reduce(without, sentences.map(inClauses).join(" . "));
   }
 
