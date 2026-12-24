@@ -6,6 +6,15 @@ export default {
   verdict: "normalne/normalna/normalny/częste/groźne/niebezpieczne/poważne/problem/problemem/martwić/martwi/prawda/minie/mija/przejdzie/przechodzi/trwa/trwać/potrwa/wróci/wraca/powód/przyczyna/ryzyko/możliwe/dozwolone/jak/długo/czy",
   pointing: "to/tego/tym/temu/on/ona/ono/jej/mu/ją/go/nim/tak",
   fillers: "i/a/ok/no/więc/dobrze/dobra/proszę/ale/ach/tak/nie/cześć/teraz/to/przepraszam/dokładnie/właściwie | pomóż/pomóżcie mi | pomocy | proszę o pomoc | wszystkim",
+  openings: `ponadto/również/też/także/najpierw/och/oh/aha/słuchaj/pytanie | a propos | przy okazji | poza tym | powiedzieć | mi powiedzieć | @canTell | czy @canTell | wie pan/pani | czy wie pan/pani | zastanawiam się | @wantToAsk | dla pewności | jeszcze jedno/coś
+    @oneMore pytanie/sprawa/rzecz | mam pytanie | mam @oneMore pytanie`,
+  smallTalk: `@helloAlone | @thanksAlone | świetnie/super/rozumiem/jasne/oczywiście/ciekawe/interesujące/doskonale/wspaniale/zgoda/racja/naprawdę/poważnie/serio/chwileczkę/moment/fajnie/zrozumiałam/zrozumiałem/pa | w porządku | wszystko jasne | bardzo dobrze/ciekawe/interesujące/pomocne
+    dobrze wiedzieć | to ciekawe/dobrze/pomaga/jasne/prawda/interesujące/pomocne | nie wiedziałam/wiedziałem | nie wiedziałam/wiedziałem tego | nie wiedziałam/wiedziałem o tym | jak miło/ciekawie | co za ulga/szkoda/niespodzianka | to ma sens | ma to sens | jedną chwilę/chwileczkę
+    @mayI zapytać/spytać | @mayI o coś/to zapytać/spytać | @mayI jeszcze o coś zapytać/spytać | @mayI zapytać/spytać o coś/to | @mayI zapytać/spytać jeszcze o coś | @mayI pana/panią/cię o coś zapytać/spytać | @mayI zadać pytanie | @mayI zadać _ pytanie | @mayI zadać jeszcze jedno pytanie`,
+  oneMore: "jedno/jedna/inne/inna/ostatnie/ostatnia/krótkie/kolejne/następne/jeszcze | jeszcze jedno/jedna/krótkie",
+  canTell: "może/mogłaby/mógłby mi pan/pani powiedzieć | może/mogłaby/mógłby pan/pani mi powiedzieć | możesz/mogłabyś/mógłbyś mi powiedzieć",
+  wantToAsk: "chcę/chciałbym/chciałabym/chciałam/chciałem zapytać/spytać/wiedzieć | chcę/chciałbym/chciałabym/chciałam/chciałem się dowiedzieć | chcę/chciałbym/chciałabym/chciałam/chciałem jeszcze zapytać/spytać",
+  mayI: "mogę/można | czy mogę/można",
   and: "i/oraz/albo/lub",
   bare: `co/jaki*/jaka/który*/która/kto/kiedy/jak/ile/gdzie/dlaczego/czy/coś/nic/wszystko/inne*/inny*/rzecz*/sposób/sposoby | pomaga*/pomóc/pomoże/pomogło/działa*/skutkuj*/skuteczn*/warto/lepiej/lepsz*/najlep*/dobr*/dobrze/robić/zrobić/robię/można/mogę/może/możliwe/spróbować
     zacząć/zaczynać/potrzeb*/trzeba/należy/dzieje/wiedzieć/powinnam/powinienem | pierwsz*/czas*/długo/szybko/wcześnie/przed/po/teraz/potem/bardziej/najbardziej/więcej/naprawdę/jeszcze/już/często/się/to/jest/dzień/dni/razy/raz | ludzi*/osob*/ktoś | badani*/badań/dowod*/dowód/udowodni* | życi*/codzienn*

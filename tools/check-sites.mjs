@@ -9,6 +9,8 @@
 //   npm run check -- --all     every agentic website, with the desks of all hospitals. This takes
 //                              hours, and writes docs/checks/official-check.json.
 //   npm run check -- --live    the websites as they are online, not a fresh copy. Also with --all.
+//   npm run check -- --example garden-club   an example that has a web address of its own, and nothing else.
+//                              Also with --live.
 //
 // It needs Chrome. If yours isn't in the usual place, put its path into the variable CHROME. It also needs
 // the internet: at the end it asks api.otari.ai whether our pages may talk to it. Without an answer no
@@ -25,7 +27,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { inParallel } from "../kit/lib/parallel.js";
 import { ChromeSession } from "../vendor/conformance/chrome_session.mjs";
-import { build } from "./build.mjs";
+import { build, buildExamples } from "./build.mjs";
 import { inRoot, isStarted, readJson, writeJson } from "./files.mjs";
 import { originsOf, sitesOf } from "./origins.mjs";
 import { REGIONS } from "./regions.mjs";
@@ -126,12 +128,12 @@ function tell({ result, summary, checks }, isLive) {
 
 /** Starts a server for each web address on a port that is free. The folders may still be empty. */
 async function serveOnFreePorts(out) {
-  const address = {};
-  for (const name of Object.keys(sitesOf(originsOf("local")))) {
+  const local = originsOf("local"), address = {};
+  for (const name of Object.keys({ ...sitesOf(local), ...local.examples })) {
     address[name] = addressOf(await serveSite(path.join(out, name), 0));
   }
-  const { main, evidence, recovery } = address;
-  return { main, evidence, recovery, desks: Object.fromEntries(REGIONS.map(({ id }) => [id, address[`desks-${id}`]])) };
+  const { main, evidence, recovery } = address, examples = Object.fromEntries(Object.keys(local.examples).map((name) => [name, address[name]]));
+  return { main, evidence, recovery, desks: Object.fromEntries(REGIONS.map(({ id }) => [id, address[`desks-${id}`]])), examples };
 }
 
 /** Says what to do if this computer has no Chrome that the check can use. */
@@ -155,13 +157,15 @@ function remove(folder) {
 async function serveCopy(out) {
   console.log("Building a fresh copy of everything.");
   const origins = await serveOnFreePorts(out);
-  const { problems } = await build({ origins, out });
+  const problems = [...(await build({ origins, out })).problems, ...(await buildExamples({ origins, out })).problems];
   if (problems.length > 0) throw new Error(`The build is not complete:\n  ${problems.join("\n  ")}`);
   return origins;
 }
 
 async function main() {
-  const { values: { all, live } } = parseArgs({ options: { all: { type: "boolean", default: false }, live: { type: "boolean", default: false } } });
+  const { values: { all, live, example } } = parseArgs({ options: { all: { type: "boolean", default: false }, live: { type: "boolean", default: false }, example: { type: "string" } } });
+  const { examples } = originsOf("prod");
+  if (example && !examples[example]) throw new Error(`There is no example called "${example}" with a web address of its own. There are: ${Object.keys(examples).join(", ")}.`);
   needChrome();
 
   // The name is short because Chrome puts a socket below this folder. On a Mac its whole path can have 103 characters.
@@ -178,6 +182,10 @@ async function main() {
 
   try {
     const origins = live ? originsOf("prod") : await serveCopy(path.join(home, "sites"));
+    if (example) {
+      console.log(`\nChecking the example ${example}, which is not counted among our websites.\n`);
+      return await checks.run([{ name: example, url: `${origins.examples[example]}/` }]) === 1;
+    }
     const desks = await readJson(inRoot("data", "desks.json"));
     const sites = sitesToCheck(origins, desks, all);
     const which = all ? "the main site, both partner desks and the desks of all hospitals" : "the main site, both partner desks, and one hospital's desk in each region";

@@ -5,9 +5,6 @@
 
 import { joined, sentencesOf } from "../agents/caption.js";
 import { clauses } from "../agents/quotes.js";
-import { findShares } from "../guard/in-words.js";
-import { findTimes } from "../guard/numerals.js";
-import { findStatistics } from "../guard/statistics.js";
 import { facts } from "./page/facts.js";
 import { sentencesIn } from "./sentences.js";
 
@@ -18,6 +15,12 @@ const SPANS = new Set(["day", "week", "fortnight", "month", "year"]), LONGEST = 
 const isTheirAnswer = ({ unit, values }) => unit === "month" && values.length === 1 && values[0] === 6; // when people were asked
 const FIGURE = /\[(count|everyone):([a-z-]+)\]/;
 
+// The guard's readers of shares and times. They come with the first message, as all of the guard does, so that the page
+// opens fast. Until then nothing is found.
+let readers = null;
+const fetchReaders = () => Promise.all([import("../guard/in-words.js"), import("../guard/numerals.js"), import("../guard/statistics.js")])
+  .then(([{ findShares }, { findTimes }, { findStatistics }]) => ({ findShares, findTimes, findStatistics }), () => null);
+const timesIn = (text) => readers?.findTimes(text) ?? [];
 let known = null; // facts.json, once somebody has asked who did not answer
 
 /**
@@ -33,11 +36,11 @@ let known = null; // facts.json, once somebody has asked who did not answer
  */
 export function whatElse(finder, words) {
   const isSpan = (time) => SPANS.has(time.unit) && !isTheirAnswer(time) && !(time.unit === "year" && time.values.some((value) => value > LONGEST));
-  const holdsAShare = (sentence) => findStatistics(sentence).length + findShares(sentence).length > 0;
+  const holdsAShare = (sentence) => readers !== null && readers.findStatistics(sentence).length + readers.findShares(sentence).length > 0;
   // Without their answer's own time: "six months after" is no other time.
-  const withoutTheirs = (one) => findTimes(one).filter(isTheirAnswer).reduceRight((text, { start, end }) => `${text.slice(0, start)} ${text.slice(end)}`, one);
-  const asking = finder.asking(words), isThen = (one) => findTimes(one).some(isSpan) || finder.wordsFor("anotherTime", withoutTheirs(one));
-  const times = (asking.length ? asking : [words]).flatMap(findTimes).filter(isSpan); // "In four months will I be able to kneel" has no mark
+  const withoutTheirs = (one) => timesIn(one).filter(isTheirAnswer).reduceRight((text, { start, end }) => `${text.slice(0, start)} ${text.slice(end)}`, one);
+  const asking = finder.asking(words), isThen = (one) => timesIn(one).some(isSpan) || finder.wordsFor("anotherTime", withoutTheirs(one));
+  const times = (asking.length ? asking : [words]).flatMap(timesIn).filter(isSpan); // "In four months will I be able to kneel" has no mark
   const said = finder.sentencesWith("saidSo", words), theirs = said.some(holdsAShare);
   const isAsked = finder.asksSomething(words), applies = finder.asks("applies", words);
   const isElse = (line) => (line === "partial" && finder.jointIn(words) === "hip") || (line === ABROAD && !applies);
@@ -53,8 +56,9 @@ export function whatElse(finder, words) {
   };
 }
 
-/** Fetches what the page has to know for whatElse(). It never fails: without it the sentence has no figure. */
+/** Fetches what the page has to know for whatElse(). It never fails: without it a figure of theirs is passed over, or ours is left out. */
 export async function learnWhatElse(finder, words) {
+  readers ??= await fetchReaders();
   if (!finder.wordsFor("doubt", words)) return;
   known = await facts().catch(() => null);
 }

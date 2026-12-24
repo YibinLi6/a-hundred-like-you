@@ -8,12 +8,17 @@ import { calm, el, fill, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { forWhom, fromMe } from "./wording.js";
 
+/** Whether the figure of people like the visitor is another one than everyone's. If their range has everyone's in it, nobody can tell. */
+export function isAnother({ answer: { steps, everyone }, step }) {
+  const { share, low, high } = steps[step];
+  return Math.abs(ofHundred(share) - ofHundred(everyone.share)) > CLOSE && !(everyone.share >= low && everyone.share <= high);
+}
+
 /** What this part begins with: why, or how it was at each age for whoever has told us nothing about themselves. */
-export function firstTitle(page, { answer, step }) {
-  const mine = answer.steps[step], { everyone } = answer;
+export function firstTitle(page, shown) {
+  const { answer: { steps, everyone }, step } = shown, mine = steps[step];
   if (!mine) return fromMe(t`What was it at my age?`, page.whose);
-  const isClose = Math.abs(ofHundred(mine.share) - ofHundred(everyone.share)) <= CLOSE;
-  return isClose ? t`How was it for others?` : t`Why ${sayNumber(mine.share)} and not ${sayNumber(everyone.share)}?`;
+  return isAnother(shown) ? t`Why ${sayNumber(mine.share)} and not ${sayNumber(everyone.share)}?` : t`How was it for others?`;
 }
 
 /**
@@ -34,8 +39,10 @@ const OWN_WAYS = ["wheel", "touchmove", "pointerdown", "keydown"];
 export function compare(page, { draw, toPart }) {
   const { visit } = page;
   const title = el("h2", { class: "t-title", tabindex: "-1" }), body = el("div", { class: "compared" });
-  const element = el("section", { class: "part", id: "compare" }, title, body);
-  const link = el("button", { class: "words", type: "button", onClick: () => toPart("compare") });
+  const line = el("button", { class: "unfold", type: "button", onClick: goThere }); // what a phone shows of the rows at first
+  const element = el("section", { class: "part", id: "compare" }, title, line, body);
+  const link = el("button", { class: "words", type: "button", onClick: goThere });
+  const opened = new Set(); // the questions whose rows somebody has opened there
   let question = null; // the one that is on the stage
   let staged = null; // the other people who are on the stage: { step, said }
   let rows = null, coming = null;
@@ -48,6 +55,21 @@ export function compare(page, { draw, toPart }) {
   function hasRows({ id }) {
     const { answer, step } = visit.shown(id), { question: asked, by, match } = visit.comparison?.open ?? {};
     return Boolean(answer.steps[step]) || answer.regions.leftOut.length === 0 || (asked === id && Boolean(match || (by !== "why" && by !== "age")));
+  }
+
+  /**
+   * On a phone the rows wait behind one line (answer.css), or the whole answer would be ten screens long. They open for
+   * whoever goes there, and when the guide has counted again. Then they stay open for this question.
+   */
+  function fold() {
+    if (visit.comparison?.open?.question === question.id) opened.add(question.id);
+    element.classList.toggle("folded", !opened.has(question.id));
+  }
+
+  function goThere() {
+    opened.add(question.id);
+    fold();
+    toPart("compare");
   }
 
   /** Puts a group of other people on the stage, or takes them off again. What the visitor said about themselves stays as it is. */
@@ -102,6 +124,7 @@ export function compare(page, { draw, toPart }) {
   visit.on("change", ({ what, byGuide }) => {
     if (what !== "comparison" || !question || !visit.shown(question.id)) return;
     element.hidden = !hasRows(question);
+    fold();
     if (!element.offsetParent) return;
     const drawn = show();
     if (byGuide) drawn.then(lead);
@@ -119,7 +142,9 @@ export function compare(page, { draw, toPart }) {
     draw(all) {
       question = all.question;
       element.hidden = !hasRows(question);
+      fold();
       const { answer, step } = visit.shown(question.id), facts = Object.keys(answer.steps[step]?.match ?? {}).length;
+      fill(line, facts ? forWhom(t`See people who have one thing in common with you`, page.whose) : t`See it at four ages`);
       body.style.setProperty("--rows", facts > 1 ? facts + 2 : facts ? 2 : 4.75); // everyone, each fact, and people like the visitor. Or the ages, with two lines more below them
       if (!rows) fill(title, firstTitle(page, visit.shown(question.id)));
       if (!element.hidden) show();

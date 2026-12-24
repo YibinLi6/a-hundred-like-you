@@ -29,6 +29,27 @@ const BEFORE = "(?:[^ /.~]+ ){0,5}?";
 
 const CLAUSE = /[,;:()、，；：]+|\s[-–—]+\s|[–—]/u;
 
+/**
+ * A long pattern that is fast from the start. Chrome makes a slow form of a pattern first, and the fast one when it is
+ * used again or for a text of a thousand letters. For a long pattern the slow form takes several times as long to make.
+ * With a text it is made for signs like those in it, "ł" or "们", otherwise for plain letters.
+ */
+export const quick = (pattern, text = "") => {
+  text.padEnd(1000, "~").search(pattern);
+  return pattern;
+};
+
+/** What text.matchAll(pattern) finds. That works with a copy, and sooner or later a browser makes every copy from scratch. */
+export function matchesOf(text, pattern) {
+  const found = [];
+  pattern.lastIndex = 0;
+  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+    found.push(match);
+    if (!match[0]) pattern.lastIndex += text.codePointAt(pattern.lastIndex) > 0xffff ? 2 : 1;
+  }
+  return found;
+}
+
 /** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */
 export const readAs = remembering((text) => fold(text.replace(ELISION, " ")), () => PLAIN["們"]); // traditional.js brings that sign, with the first Chinese words
 export const plain = (text) => readAs(text).text;
@@ -175,13 +196,22 @@ export class Line {
     return some && patternOf(some, this.#words, this.#inSigns);
   }
 
+  /**
+   * The same, with a pattern of its own for each phrase that can stand there. The longest words come first, because no
+   * space shows where a Chinese one ends.
+   */
+  sourcesFor(text) {
+    const some = this.#some(text), longestFirst = (words) => words.split("/").sort((one, other) => other.length - one.length).join("/");
+    return some ? some.split(" | ").map((phrase) => patternOf(phrase.split(/\s+/).map(longestFirst).join(" "), this.#words, this.#inSigns)) : [];
+  }
+
   /** A pattern that finds the phrases in such a text as whole words, or null. It may be a Said. */
   for(text) {
     const some = this.#some(text);
     if (!some) return null;
     if (!this.#made.has(some)) {
       const source = patternOf(some, this.#words, this.#inSigns);
-      this.#made.set(some, new RegExp(this.#inSigns ? source : `(?<= |^)(?:${source})(?= |$)`, "gu"));
+      this.#made.set(some, quick(new RegExp(this.#inSigns ? source : `(?<= |^)(?:${source})(?= |$)`, "gu")));
     }
     const pattern = this.#made.get(some);
     pattern.lastIndex = 0;

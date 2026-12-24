@@ -60,6 +60,13 @@
       "What studies are there?",
       "Do I need to study the sheet?",
       "Who paid for this study?"
+    ],
+    "they": "Are they still valid?",
+    "told": [
+      "My blood tests were in March.",
+      "I have two letters from the hospital.",
+      "They gave me exercises.",
+      "My tablets are from last year."
     ]
   },
   "es": {
@@ -92,6 +99,12 @@
       "¿Es fiable esta página?",
       "¿Me han retirado los puntos?",
       "¿Cuándo me retiran las grapas?"
+    ],
+    "they": "¿Siguen siendo válidos?",
+    "told": [
+      "Me hicieron análisis en marzo.",
+      "Me hicieron unos estudios en marzo.",
+      "Tengo dos cartas del hospital."
     ]
   },
   "fr": {
@@ -122,6 +135,11 @@
       "Quand me retire-t-on les fils ?",
       "Puis-je vous faire confiance ?",
       "Est-ce fiable ?"
+    ],
+    "they": "Sont-elles encore valables ?",
+    "told": [
+      "J'ai fait des analyses en mars.",
+      "J'ai deux lettres de l'hôpital."
     ]
   },
   "de": {
@@ -153,6 +171,11 @@
       "Sind Sie seriös?",
       "Wann werden die Fäden gezogen?",
       "Kann ich mit Karte zahlen?"
+    ],
+    "they": "Sind die noch gültig?",
+    "told": [
+      "Ich hatte im März Blutwerte.",
+      "Ich habe zwei Briefe vom Krankenhaus."
     ]
   },
   "it": {
@@ -179,6 +202,11 @@
       "Ci sono buoni studi sul sonno?",
       "Posso fidarmi?",
       "Quando mi tolgono i punti?"
+    ],
+    "they": "Sono ancora validi?",
+    "told": [
+      "Ho fatto gli esami a marzo.",
+      "Ho due lettere dell'ospedale."
     ]
   },
   "pt": {
@@ -206,6 +234,11 @@
       "Há bons estudos sobre o sono?",
       "Posso confiar em si?",
       "Quando me tiram os pontos?"
+    ],
+    "they": "Ainda são válidos?",
+    "told": [
+      "Fiz análises em março.",
+      "Tenho duas cartas do hospital."
     ]
   },
   "pl": {
@@ -232,6 +265,11 @@
       "Czy moje badania krwi są nadal ważne?",
       "Czy mogę pani ufać?",
       "Jakie badania mnie czekają?"
+    ],
+    "they": "Czy są nadal ważne?",
+    "told": [
+      "Miałam badania krwi w marcu.",
+      "Mam dwa listy ze szpitala."
     ]
   },
   "ro": {
@@ -257,6 +295,11 @@
       "Cred că studiul spune altceva.",
       "Pot avea încredere?",
       "Când îmi scot firele?"
+    ],
+    "they": "Mai sunt valabile?",
+    "told": [
+      "Am făcut analize în martie.",
+      "Am două scrisori de la spital."
     ]
   },
   "tr": {
@@ -283,6 +326,11 @@
       "Size güvenebilir miyim?",
       "Dikişler ne zaman alınır?",
       "Ne zaman çalışmaya başlayabilirim?"
+    ],
+    "they": "Hâlâ geçerliler mi?",
+    "told": [
+      "Mart ayında kan tahlili yaptırdım.",
+      "Hastaneden iki mektubum var."
     ]
   },
   "zh": {
@@ -312,6 +360,11 @@
       "我能相信你吗？",
       "什么时候拆线？",
       "跪下还有效吗？"
+    ],
+    "they": "它们还有效吗？",
+    "told": [
+      "我三月份做了血液检查。",
+      "医院给了我两封信。"
     ]
   }
 }

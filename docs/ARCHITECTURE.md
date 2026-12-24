@@ -49,6 +49,7 @@ addresses."
 | `sites/evidence/`, `sites/recovery/` | the two partner desks | origins 2 and 3 |
 | `sites/desk/` | the template of a hospital desk and of a region's index page | origins 4 to 12 |
 | `worker/` | the relay for our free AI allowance (Cloudflare Worker) | separate |
+| `examples/` | small websites that others can copy, all made up, and our guard for other websites | the garden club has an address of its own |
 | `research/` | Python: how the matching rule was chosen and tested | no |
 | `tools/` | get-data, build, serve, checks. [Its README](../tools/README.md) lists them all | no |
 | `tests/` | unit, exactness, tamper and browser tests. `browsers/` is one visit to our pages in Safari's engine and in Firefox, here or at any address | no |
@@ -78,6 +79,10 @@ come with `npx playwright-core install webkit firefox`.
 their hashes, so they only work together. That is why all twelve are uploaded first, and then switched over
 at the same moment, or none of them (`tools/replace.mjs`). Only a new address goes online at once, because no
 visitor knows it yet.
+
+The garden club from `examples/` has a web address of its own, too: `http://localhost:8103` on your computer. It
+stands beside the twelve and is not counted among them. `npm run build` and `npm run serve` take it along, but
+`npm run deploy` leaves it as it is. `node tools/deploy.mjs --example garden-club` sends it, with the same checks.
 
 ## Source data and facts
 
@@ -200,7 +205,8 @@ with the new files. It keeps its own words, so it does that only if the tables s
 (`shared/count/edition.js`).
 
 `epoch.json` can have a `source`, too: the address of the public repository. *Check our work* shows its
-links to the code once it is there.
+links to the code once it is there. And it has `examples`: the addresses of the websites in `examples/`
+that are online. *How it works* and the kit page link to the garden club.
 
 **What a desk says on its own** (`own.json`): nothing, unless it asks for that with `--own-figures`,
 as our build does. Then, for each question that at least 30 people answered: the whole hospital's
@@ -489,13 +495,14 @@ word and a country, and stays under 240.
 
 **Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You", and every
 network names a model listed in `worker/wrangler.jsonc`. The relay refuses anything else. The main site, the
-evidence desk and the recovery desk may use it, but not the hospitals' desks (`tools/origins.mjs` says
-why). Online, the manifests of these three have an `llm_router` with `base_url` (the relay), `byok_router` and
-`publisher_funded: true`. What `npm run build` makes for your computer has no relay and so no free AI, unless
+evidence desk, the recovery desk and the garden club may use it, but not the hospitals' desks
+(`tools/origins.mjs` says why). Online, the manifests of these four have an `llm_router` with `base_url` (the
+relay), `byok_router` and `publisher_funded: true`. What `npm run build` makes for your computer has no relay and so no free AI, unless
 you start one and name it (`worker/README.md`). The page never switches to the runtime's other runner, and it stops a message
 that looks like it holds a key before it is sent. When the relay can't use a model it answers with status
 200 and a plain notice, and the call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`,
-`slow-down`, `no-answer` or `unavailable`. The relay also keeps a daily limit for all visitors
+`slow-down`, `no-answer` or `unavailable`. The garden club says each in its own words
+(`examples/garden-club/online/free-ai.js`). The relay also keeps a daily limit for all visitors
 together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds the day and one number,
 and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
 and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What

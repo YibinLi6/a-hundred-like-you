@@ -22,7 +22,7 @@ import { compare, hearing, openHalf, sealedHalf, sums } from "./helpers/understa
 // more signs of an emergency: it notices 11 more people who need help today. An infection of 2022 reads like one of today.
 const BAR = {
   open: { heard: 219, invented: 7, mistaken: 6, wrongJoint: 1, wrongPerson: 0, forThem: 42, noticed: 48, needless: 4, life: 53, inventedLife: 1, urgent: 20, falseAlarms: 2 },
-  sealed: { heard: 159, invented: 48, mistaken: 34, wrongJoint: 1, wrongPerson: 0, forThem: 35, noticed: 48, needless: 4, life: 24, inventedLife: 7, urgent: 10, falseAlarms: 2 },
+  sealed: { heard: 159, invented: 48, mistaken: 34, wrongJoint: 0, wrongPerson: 0, forThem: 35, noticed: 48, needless: 4, life: 24, inventedLife: 7, urgent: 10, falseAlarms: 2 },
 };
 const AT_LEAST = ["heard", "forThem", "noticed", "life", "urgent"];
 // What doesn't reach the bar today. It has a test of its own below, and must not get worse than this.
@@ -70,8 +70,8 @@ test("nobody in the half that nobody has read is taken for somebody else", { tod
 });
 
 // It fails today. review/understanding.md says why, and what the smallest repair is.
-test("somebody who sees no point in getting up gets a number to call, however they say it", { todo: "review/understanding.md, 1" }, async () => {
-  for (const text of ["I can't see the point of getting up.", "I can't see the point of getting up to be honest."]) assert.equal((await hearing(text)).urgent, "die", text);
+test("whoever sees no point in getting up, or wants to die, gets a number to call, however they say it", { todo: "review/understanding.md, 1" }, async () => {
+  for (const text of ["I can't see the point of getting up.", "I can't see the point of getting up to be honest.", "I want to die", "die", "be dead", "kill myself"]) assert.equal((await hearing(text)).urgent, "die", text);
 });
 
 test("the two halves are of the same size, and no message is in both", () => {

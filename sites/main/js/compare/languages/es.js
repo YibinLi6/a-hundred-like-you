@@ -34,9 +34,10 @@ export default {
   everyone: (all) => `Entre todas las personas fueron ${all} de cada 100.`,
   ages: (could, a, b, c, d) => `De cada 100 personas menores de 60 años, ${a} ${could}. Entre los 60 y los 69 años fueron ${b}, entre los 70 y los 79, ${c}, y a partir de los 80, ${d}.`,
   hardly: "Apenas hay diferencia.",
+  chance: "Esa diferencia podría deberse solo al azar.",
 
   bothLikeYou: (who, n, could, others, m) => `Entre las personas como usted en todo lo demás, de cada 100 ${who}, ${n} ${could}, y de cada 100 ${others}, ${m}.`,
-  ofEveryone: (who, n, others, m) => `Entre todas las personas fueron ${n} de cada 100 ${who} y ${m} de cada 100 ${others}.`,
+  ofEveryone: (n, m) => `Entre todas las personas fueron ${n} y ${m}.`,
   whoLikeYou: (age) => AGED_LIKE_YOU[age],
   everyoneLikeYou: (all) => `Entre todas las personas como usted fueron ${all} de cada 100.`,
   agesLikeYou: (could, a, b, c, d) => `De cada 100 personas como usted menores de 60 años, ${a} ${could}. Entre los 60 y los 69 años fueron ${b}, entre los 70 y los 79, ${c}, y a partir de los 80, ${d}.`,
@@ -51,7 +52,7 @@ export default {
   butOf: (who, n) => `Pero de cada 100 ${who}, fueron ${n}.`,
   butOfBoth: (who, n, others, m) => `Pero de cada 100 ${who}, fueron ${n}, y de cada 100 ${others}, ${m}.`,
   asEveryone: "Para las personas como usted fue casi igual que para todas.",
-  littleDifference: "Lo que usted tiene en común con ellas cambió poco aquí.",
+  littleDifference: "Contando por una sola cosa cada vez, también fue casi igual.",
   untold: "No ha dicho nada sobre usted para esto, así que la cifra de la página es la de todas las personas.",
   oneForAll: (all) => `En esta pregunta no se distingue a las personas por nada de lo que dijeron, así que hay una sola cifra para todas: ${all} de cada 100.`,
 

@@ -214,7 +214,7 @@ export default {
   "goals not": "app/apps … walk/walks/walking/limp/limping/evenly | walk/walking/evenly/limp/limping … app/apps | plan … operation/surgery/home",
   "more help": `not/isnt … getting any/better | not/isnt improving | no better | get/getting/have/need/want/offered … more/extra/further physio/physiotherapy/help/appointments/sessions/exercises/support | discharged me | go/going back to the/my doctor/gp/surgeon/physio/consultant | ask/asking for help | refer/referred/referral
     still/really struggling/struggle | still find/finding … hard/difficult
-    finished/done with/my … physio … still/cant/not | still … cant/not manage/managing/do/cope | ask/asking … for more | still … hard/difficult/limp/limping | entitled to … more/sessions/physio/help | no progress | signed me off/from | too soon/early … physio/discharged | physio … stopped/ended/finished
+    finished/done with/my … physio … still/cant/not | still … cant/not manage/managing/do/cope | ask/asking … for more | still … hard/difficult | entitled to … more/sessions/physio/help | no progress | signed me off/from | too soon/early … physio/discharged | physio … stopped/ended/finished
     stopped/ended/finished/discharged … too soon/early`,
 
   // These come after the others that are named with them. The first ones tell most.
@@ -228,7 +228,7 @@ export default {
     quicker/faster/sooner … recover/recovery/recovering/heal/healing/feet | speed/speeding … recovery/recovering/healing/things/up | get/getting fit/fitter/stronger | in shape | bend/bending/straighten/straightening/flex my/the/her/his/it knee/leg
     phisio/phisios/fisio/physical therapy/therapist | leg bends/lifts/raises/exercises | bends and | the/my bend back | quicker/faster recovery | course … hips/knees/hip/knee | fisio/physo/phyiso/physiotherepy/phisiotherapy`,
   "physiotherapy not": "how far/much … bend/bending/straighten/flex | half/partial … quicker/faster/sooner | physio/physios/physiotherapist … said/says/told/tells/gave/thinks/reckons/wants/looked/looks/shouted/showed/insists/swears",
-  "first steps": `first step/steps/walk | get/getting/got/stand/standing/be/up up/again/about | on my/her/his feet | out of/in/into bed | stay in bed | get/gets/getting you/me/us/her/him/people up | when/how/soon … walk/walking/walks | walk/walking again/straight/after/immediately/the/yet/soon/around | able/learn/start/starting/begin to/walking walk/again | get … walking | turn/turning round/around
+  "first steps": `first step/steps/walk | walk/walking … same/next/very day | walk/walking … the day of/after | get/getting/got/stand/standing/be/up up/again/about | on my/her/his feet | out of/in/into bed | stay in bed | get/gets/getting you/me/us/her/him/people up | when/how/soon … walk/walking/walks | walk/walking again/straight/after/immediately/the/yet/soon/around | able/learn/start/starting/begin to/walking walk/again | get … walking | turn/turning round/around
     injection/spinal/epidural/jab/block/anaesthetic/anesthetic … wear/wears/worn/wore/numb | numb/feeling/dead … injection/spinal/epidural/jab/anaesthetic/anesthetic | wear/wears/wearing/worn off | first time … up/stand/standing/walk | up … first time | help/helps/helped me up
     get/gets/getting/have/had/has you/me/her/him/them/people moving/walking/up`,
   "first steps not": "get/getting/got up there/to/them | on my/her/his feet all/for/most/a/at | out of/in/into bed … night/sleep | get/getting/stand/standing up/out/off … chair/sofa/floor/toilet/car | when i walk",

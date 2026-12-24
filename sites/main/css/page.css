@@ -44,6 +44,12 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 /* "Set up the" above "AI guide" ends at the margin, as everything below it. A box whose text breaks is as wide as it may be, not as its words. */
 @media (min-width: 19.01rem) and (max-width: 25.7rem) { #ai:not([data-on], :lang(zh)) { max-width: 5em; } }
 @media (min-width: 25.71rem) and (max-width: 40rem) { .top:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden])) > #ai:not([data-on], :lang(zh)) { max-width: 5em; } }
+/* With the wide letter spacing that some readers need, "AI guide: on" goes to a line of its own as soon as the name can't get any narrower. */
+@media (min-width: 21.01rem) and (max-width: 40rem) {
+  .top:not(:has(#language:not([hidden]), #how-link:not([hidden]))) { flex-wrap: wrap; }
+  .top:not(:has(#language:not([hidden]), #how-link:not([hidden]))) > #name { flex: 1 1 0; max-width: max-content; }
+  .top:not(:has(#language:not([hidden]), #how-link:not([hidden]))) > button { min-width: min-content; }
+}
 /* A phone on which somebody has made the page larger: the name has a line of its own. */
 @media (max-width: 19rem) {
   :root { --head: 7rem; }

@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
+import { spaceOut } from "../helpers/looks.mjs";
 import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
 
@@ -73,11 +74,7 @@ export function first(world) {
 
   test("with the wide spacing that some readers need the whole title is in the window", async (t) => {
     const page = await openPage(t, world.sites);
-    await page.evaluate(() => {
-      const spacing = new CSSStyleSheet(); // as WCAG 1.4.12 has it
-      spacing.replaceSync("* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }");
-      document.adoptedStyleSheets = [...document.adoptedStyleSheets, spacing];
-    });
+    await spaceOut(page);
     for (const [width, height] of [[1280, 800], [390, 844]]) {
       await page.setViewportSize({ width, height });
       await page.waitForFunction(() => {

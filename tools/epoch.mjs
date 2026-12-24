@@ -44,6 +44,7 @@ export async function epochFile({ data, origins, out, catalogue, ages }) {
   const epoch = {
     format: FORMAT,
     source: origins.source ?? null, // Check our work links to the code once this is there
+    examples: origins.examples ?? {}, // made-up websites that ask ours. "How it works" and the kit page link to the garden club
     catalogue: await catalogueHash(catalogue),
     desks: sha256(await readFile(inRoot("data", "desks.json"))),
     ages: sha256(ages),

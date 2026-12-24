@@ -10,12 +10,12 @@ import { inRoot } from "../../tools/files.mjs";
 import { NEEDS_DATA } from "../count/world.mjs";
 import { openSites } from "../sites.mjs";
 import { ask, openCaller } from "./helpers/caller.mjs";
+import { FREE_BEDS, gardener, MOTHER, NO_ANSWER } from "./helpers/club.mjs";
 import { useScript } from "./helpers/script.mjs";
 import { openBrowser, openExample } from "./helpers/world.mjs";
 
 const ROUTER = "http://127.0.0.1:8449/v1"; // nothing listens there: the script answers
 const DOREEN = "Doreen is 74, has a disability and can't kneel any more. She is thinking about a new knee. How many women like her can kneel afterwards?";
-const MOTHER = "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?";
 const browser = NEEDS_DATA ? null : await openBrowser().catch(() => null);
 const when = { skip: NEEDS_DATA || (browser ? false : "needs Google Chrome"), timeout: 120_000 };
 let ours, example, club, opening;
@@ -58,17 +58,6 @@ async function visit(message, { at = example, script, consent, then } = {}) {
     await caller.close();
   }
 }
-
-/** The garden club's assistant when it does what its lines say. */
-function gardener(asked, [first, second]) {
-  const bedsOf = ({ result }) => result.beds.filter(({ free, work }) => free && !/kneel/.test(work)).map(({ bed }) => `Bed ${bed} is free, and nobody has to kneel there.`).join(" ");
-  if (!/new knee/.test(asked)) return first ? { text: bedsOf(first) } : { tool: "website_list_beds" };
-  if (!first) return { tool: "people_like", arguments: { request: "New knee. Question: how many can kneel? Now: can't kneel any more. Person: a woman. Disability: yes." } };
-  if (NO_ANSWER.test(first.text)) return { text: "I have no answer from A Hundred Like You." };
-  return second ? { text: `${first.text}\n\n${bedsOf(second)}` } : { tool: "website_list_beds" };
-}
-/** How a reply begins that is none, in the toolkit's own rules for partners. Both examples hold them. */
-const NO_ANSWER = /^(?:The user declined|Skipped|Error from)/;
 
 test("facts given: the right figure with its group, limits, source and link", when, async () => {
   const { text, links, note, cards, calls } = await visit(DOREEN);
@@ -163,7 +152,7 @@ for (const { why, consent, site } of [{ why: "the visitor says no", consent: "de
   test(`${why}: the club's assistant is told so in the toolkit's words, and the chat goes on`, when, async () => {
     if (site) await ours.stop(site);
     try {
-      const { text, note, calls, next } = await visit(MOTHER, { at: club, consent, script: { theirs: gardener }, then: "Which free beds need no kneeling?" });
+      const { text, note, calls, next } = await visit(MOTHER, { at: club, consent, script: { theirs: gardener }, then: FREE_BEDS });
       assert.match(calls[1].messages.at(-1).content, NO_ANSWER);
       assert.deepEqual([text, note], ["I have no answer from A Hundred Like You.", null]);
       assert.equal(next.text, "Bed 4 is free, and nobody has to kneel there.");

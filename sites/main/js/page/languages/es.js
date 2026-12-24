@@ -87,6 +87,7 @@ const sentences = {
   "Play the AI and try to make it lie": "Haga usted de IA e intente que mienta (en inglés)",
   "Your website can ask, too.": "Su página web también puede preguntar.",
   "How to ask us": "Cómo preguntarnos (en inglés)",
+  "See a made-up garden club do it": "Así lo hace un club de jardinería inventado (en inglés)", // not read yet
   "Another website": "Otra página web",
   "How many people can kneel after a new knee?": "¿Cuántas personas pueden arrodillarse con una prótesis de rodilla?",
   "{1} on this page": "{1} en esta página",
@@ -361,14 +362,18 @@ const sentences = {
   // The same for other people, and at four ages.
   "Why {1} and not {2}?": "¿Por qué {1} y no {2}?", // not read yet
   "How was it for others?": "¿Cómo les fue a otras personas?", // not read yet
+  "See people who have one thing in common with you": "Vea a personas que tienen una cosa en común con usted", // not read yet
+  "See it at four ages": "Vea cómo fue a cuatro edades", // not read yet
   "Back to people like you": "Volver a las personas como usted", // not read yet
   "everyone": "todas las personas", // not read yet
   "Back to everyone": "Volver a todas las personas", // not read yet
   "{1}, like you": "{1}, como usted", // not read yet
   "People like you otherwise": "Personas como usted en todo lo demás", // not read yet
   "Nobody can say what caused it.": "Nadie puede decir a qué se debe.", // not read yet
-  "These people only had this in common with you.": "Estas personas solo tenían esto en común con usted.", // not read yet
+  "Compare each row with the first one.": "Compare cada fila con la primera.", // not read yet
   "Nobody can say what caused the difference.": "Nadie puede decir a qué se debe la diferencia.", // not read yet
+  "That is hardly a difference.": "Apenas hay diferencia.", // not read yet
+  "Chance alone could make that difference.": "Esa diferencia podría deberse solo al azar.", // not read yet
   "The fewer people there are, the more chance moves a figure.": "Cuantas menos personas hay, más influye el azar en la cifra.", // not read yet
   "Count again by": "Contar otra vez por", // not read yet
   "How it was before the operation": "Cómo estaban antes de la operación", // not read yet

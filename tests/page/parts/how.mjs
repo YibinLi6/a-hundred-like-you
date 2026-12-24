@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { faultsOf } from "../helpers/looks.mjs";
+import { CLUB } from "../helpers/sites.mjs";
 import { openPage } from "../helpers/window.mjs";
 
 /** Past every part of the page once, so that each has drawn its picture. */
@@ -82,6 +83,15 @@ export function how(world) {
     await browser.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), "32px");
     await read(page, [[320, 568], [390, 844], [768, 1024], [1440, 900]]);
+  });
+
+  test("its links lead to our other websites and to the garden club that asks us, wherever these are, and none to a site without an address", async (t) => {
+    const { origins } = world.sites, page = await openPage(t, world.sites), link = (name) => page.locator(`#how [data-site="${name}"]`);
+    await link("garden-club").waitFor();
+    for (const [name, address] of Object.entries({ evidence: origins.evidence, recovery: origins.recovery, "garden-club": CLUB })) assert.equal(await link(name).evaluate(({ href }) => new URL(href).origin), address, name);
+    assert.equal(await link("source").isVisible(), false, "our code has no address yet");
+    const beside = await page.getByRole("link", { name: "How to ask us" }).evaluate((one) => one.nextElementSibling.textContent);
+    assert.equal(beside, "See a made-up garden club do it");
   });
 
   test("from its end one tap leads back to the question", async (t) => {
