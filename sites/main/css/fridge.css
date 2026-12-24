@@ -52,7 +52,7 @@
   .fridge-door::after { content: ""; position: absolute; right: calc(1.4 * var(--u)); top: calc(4.6 * var(--u)); width: calc(1 * var(--u)); height: calc(15 * var(--u)); border-radius: calc(.5 * var(--u)); background: #1D1B2E; }
   .magnet { position: absolute; z-index: 1; left: calc(50% - 2.4 * var(--u)); top: calc(2.75 * var(--u)); width: calc(2 * var(--u)); height: calc(2 * var(--u)); border-radius: 50%; background: #1F5FA8; }
   .fridge-door > .fridge-paper { --u: inherit; --fine: 1.125rem; padding: calc(2.5 * var(--u)) calc(1.75 * var(--u)) calc(1 * var(--u)); }
-  .fridge-door :is(.fridge-calls p, .origin) { font-size: 1.125rem; }
+  .fridge-door .fridge-calls p, .fridge-door .origin { font-size: 1.125rem; } /* with :is() a laptop could not make the second one smaller */
   .fridge-door .fridge-calls a { min-width: 3rem; min-height: 3.5rem; } /* a finger has to hit it */
 
   .fridge-words { grid-area: 1 / 1; display: flex; flex-direction: column; padding: 0 var(--side); }

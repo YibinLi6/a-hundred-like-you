@@ -230,7 +230,8 @@ export function answer(page) {
     });
     counted.draw(question, said);
     fill(sure, together(said.unused, giveOrTake(group), COUNTED, toLimits, toCheck));
-    fill(regions, answer.regions.leftOut.length > 0 && together(said.regions, askAgain("words")));
+    const { leftOut } = answer.regions, canStillCome = leftOut.some(({ reason }) => reason !== "apart"); // numbers that don't fit would be the same again
+    fill(regions, leftOut.length > 0 && together(said.regions, canStillCome && askAgain("words")));
   }
 
   /** How many cards the evidence desk has sent on this. Before the visitor has asked for any, only the question stands there. */
@@ -263,7 +264,8 @@ export function answer(page) {
   function ways(question) {
     const back = both.wayBack(question);
     const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: fromMe(t`Find people like me`, page.whose) } : !back && page.after(question.id);
-    return [back, way && el("button", { class: back ? "btn line" : "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say)];
+    const fridge = way && way.place.scene === "sheet" && el("button", { class: "too", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) }, t`And one for the fridge`);
+    return [back, way && el("button", { class: back ? "btn line" : "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say), fridge];
   }
 
   function toPart(name) {

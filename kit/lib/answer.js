@@ -5,7 +5,7 @@ import { PlainError } from "./plain-error.js";
 
 /** Smaller groups are never shown: a share of 12 people says next to nothing. */
 export const FEWEST_PEOPLE = 30;
-/** NHS England blanks out age and sex where five or fewer people of a hospital share them. So a desk holds back a figure that is about so few. */
+/** NHS England blanks out age and sex where five or fewer people of a hospital share them. So a desk holds back a figure that is about so few, unless noise hides them. */
 export const FEW = 5;
 /** The answer starts with the narrowest group that has at least this many people. */
 export const ENOUGH_PEOPLE = 100;
@@ -44,27 +44,34 @@ function isAnswered({ name, bins }, value) {
 function stepFor(layout, counts, traits, about, noise) {
   const match = Object.fromEntries(traits.map(({ name }) => [name, about[name]]));
   const levels = levelsOf(layout, counts, match).map((people) => Math.max(0, people));
-  const people = levels.reduce((sum, level) => sum + level, 0);
-  const can = inGroup(levels, layout.counted);
-  const share = people > 0 ? can / people : null;
-
-  // Noise in a counted cell moves the share by (1 - share), noise in any other cell by -share.
-  const cells = traits.reduce((left, trait) => left / trait.bins.length, layout.size) / levels.length;
-  const counted = layout.counted.length;
-  const noiseVariance = noise ** 2 * cells * (counted * (1 - share) ** 2 + (levels.length - counted) * share ** 2);
-
   const hundred = outOfHundred(levels, layout.counted, layout.others);
   return {
     traits: traits.map(({ name }) => name),
     match,
-    people,
-    can,
-    share,
-    ...likelyRange(can, people, noiseVariance),
+    people: levels.reduce((sum, level) => sum + level, 0),
+    ...shareOf(layout, levels, layout.counted, match, noise),
     levels,
     hundred,
     others: layout.others.map((group) => ({ people: inGroup(levels, group), of100: inGroup(hundred, group) })),
   };
+}
+
+/**
+ * How many people gave one of `some` answers, and their share with its likely range.
+ *
+ * :param levels: how many people of a group gave each answer, from levelsOf
+ * :param some: the positions of these answers
+ * :param match: who is in the group, as for levelsOf. The more cells it is added up from, the more noise is in it
+ */
+export function shareOf(layout, levels, some, match, noise = 0) {
+  const people = levels.reduce((sum, level) => sum + level, 0);
+  const can = inGroup(levels, some);
+  const share = people > 0 ? can / people : null;
+
+  // Noise in a counted cell moves the share by (1 - share), noise in any other cell by -share.
+  const cells = layout.traits.reduce((left, { name, bins }) => (match[name] === undefined ? left : left / bins.length), layout.size) / levels.length;
+  const noiseVariance = noise ** 2 * cells * (some.length * (1 - share) ** 2 + (levels.length - some.length) * share ** 2);
+  return { can, share, ...likelyRange(can, people, noiseVariance) };
 }
 
 const inGroup = (numbers, group) => group.reduce((sum, level) => sum + numbers[level], 0);

@@ -21,8 +21,8 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
  */
 export async function openCamera(built = inRoot("dist", "local")) {
   const servers = [], sites = sitesOf(originsOf("local")), rules = [];
-  // Posters use the drawings, the fonts and the facts that the sites use, what these publish, and our results.
-  const parts = [["/shared/", inRoot("shared")], ["/built/", built], ["/results/", inRoot("research", "results")], ["/", inRoot("tools", "pictures")]];
+  // Posters use the drawings, the fonts and the facts that the sites use, what these publish, the built examples, and our results.
+  const parts = [["/shared/", inRoot("shared")], ["/built/", built], ["/examples/", inRoot("dist", "examples")], ["/results/", inRoot("research", "results")], ["/", inRoot("tools", "pictures")]];
   for (const name of Object.keys(sites)) if (!(await exists(path.join(built, name)))) throw new Error(`The website "${name}" is not built yet. Run "npm run build" first.`);
   for (const [name, origin] of Object.entries(sites)) {
     const server = await serveSite(path.join(built, name), 0), { address, family, port } = server.address();

@@ -34,6 +34,7 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
+  "After {1} operations, people told England's NHS how it went.": "Tras {1} operaciones, la gente contó al NHS inglés cómo le fue.", // not read yet
   "This isn't the NHS. {1}": "No somos el NHS. {1}",
   "Who made it?": "¿Quiénes somos?",
   "In an emergency, call 999.": "En una emergencia, llame al 999.", // not read yet
@@ -484,11 +485,16 @@ const sentences = {
   "{1} is left out: it did not answer in time.": "{1} queda fuera: no respondió a tiempo.",
   "{1} is left out: it could not be reached.": "{1} queda fuera: no se pudo conectar.",
   "{1} is left out: the sum of its numbers makes no sense.": "{1} queda fuera: la suma de sus números no tiene sentido.",
+  "{1} is left out, because its numbers don't fit those of all other regions.": "{1} queda fuera, porque sus números no encajan con los de todas las demás regiones.",
+  "{1} is left out, because its figures don't fit: {2} there, {3} in all other regions together.": "{1} queda fuera, porque sus cifras no encajan: {2} allí, {3} en todas las demás regiones juntas.",
+  "{1} is left out, because its figures for some people don't fit: {2} there, {3} in all other regions together.": "{1} queda fuera, porque sus cifras para algunas personas no encajan: {2} allí, {3} en todas las demás regiones juntas.",
   "{1} is left out: its numbers are not the ones it published.": "{1} queda fuera: sus números no son los que publicó.",
   "{1} is left out: the numbers of {2} are not the ones published there.": "{1} queda fuera: los números de {2} no son los publicados allí.",
   "All {1} regions answered.": "Las {1} regiones han respondido.",
   "One region answered.": "Una región ha respondido.",
   "The other {1} regions answered.": "Las otras {1} regiones han respondido.",
+  "Only the other {1} regions are counted.": "Solo se cuentan las otras {1} regiones.",
+  "With so few regions, nobody can see if one is wrong.": "Con tan pocas regiones, nadie puede ver si una está mal.",
   "Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.": "Puede que nuestros números estén cambiando en este momento, así que no se usa ninguno. Vuelva a preguntar dentro de un minuto o cargue la página otra vez.",
   "None of the regions can be reached right now. Check your connection and try again.": "Ahora mismo no se puede conectar con ninguna región. Compruebe su conexión y vuelva a intentarlo.",
   "none": "ninguna",
@@ -794,6 +800,7 @@ const sentences = {
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "Unos seis meses después de recibir {1}, {2} de cada 100 personas operadas en {3} {4}.",
   "Before the operation it was {1} of 100.": { one: "Antes de la operación era {1} de cada 100.", other: "Antes de la operación eran {1} de cada 100." },
   "About {1} people answered there.": "Allí respondieron unas {1} personas.",
+  "Give or take {1}. This hospital blurs its figures a little, so that nobody can be picked out.": "Con un margen de {1} arriba o abajo. Este hospital altera un poco sus cifras para que no se pueda reconocer a nadie.", // not read yet
   "About {1} people answered there, not only people like you.": "Allí respondieron unas {1} personas, no solo personas como usted.", // not read yet
   "of 100 there": "de cada 100 allí",
   "Under 1": "Menos de 1",
@@ -1375,6 +1382,7 @@ const sentences = {
   "Your hospital's own advice comes first.": "Los consejos de su hospital van primero.", // not read yet
   "Made on {1} at {2}.": "Hecha el {1} en {2}.", // not read yet
   "And one for the fridge.": "Y una para la nevera.", // not read yet
+  "And one for the fridge": "Y una para la nevera", // not read yet
   "This page did not load.": "Esta página no se ha cargado.", // not read yet
   "One for the fridge, too": "Una también para la nevera", // not read yet
 

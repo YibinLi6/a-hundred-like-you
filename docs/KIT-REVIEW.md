@@ -55,8 +55,12 @@ test for everything that could be closed.
 ## What is still open
 
 - A cryptographer has to look at the code before anyone uses it for answers that are not public.
-- No kit can tell whether a desk counts honestly, or adds the noise it agreed to. One false table is enough
-  to make a total say anything.
+- No kit can tell whether a desk counts honestly, adds the noise it agreed to, or really blurs the figures that
+  it gives of its own. One false table is enough to make its region's total say anything. Our main page compares
+  nine regions and leaves out one that doesn't fit. A small lie still gets through there, and in a single region
+  there is nothing to compare.
+- Blurred figures of a desk's own came after both reviews. So far only we have tried to break them, in
+  `tests/kit/own-noise.test.mjs` and `review/attacks/noise.mjs`.
 - A hospital that has published must not be left out of a second round. The old tables minus the new total
   would be its table. The kit warns of that. Only a longer method, with one more step for everybody, could
   prevent it.

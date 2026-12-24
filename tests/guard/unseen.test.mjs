@@ -1,7 +1,7 @@
 // How much of what a model makes up does the page catch, if nobody has prepared it for the sentence? An AI helper
 // that had not seen the guard wrote made-up sentences and honest ones in ten languages. We improved the guard with
 // about half of them. These are the others, which nobody who works on the guard has read, so don't unpack them: whoever
-// has seen these sentences can't count with them any more. docs/ARCHITECTURE.md and experiment 4 of the page "Check
+// has seen these sentences can't count with them any more. docs/ARCHITECTURE.md and experiment 5 of the page "Check
 // it yourself" name the figures, and this test makes sure that they are those of the guard as it is.
 
 import assert from "node:assert/strict";

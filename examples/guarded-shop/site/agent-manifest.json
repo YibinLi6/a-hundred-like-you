@@ -1,0 +1,14 @@
+{
+  "brand": "Kiln Yard Pottery",
+  "networks": [{
+    "name": "guarded_shop", "front_man": "guarded_shop", "hocon": "./guarded_shop.network.json",
+    "sample_queries": ["What does a mug cost, and how many are left?", "I have £20 for a present. What can I get?"]
+  }],
+  "llm_router": { "base_url": "https://api.otari.ai/api/v1", "byok_router": "https://api.otari.ai/api/v1" },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [] },
+  "agent_mcp": { "protocol": "nsdeploy-agent-mcp/v1", "network": "guarded_shop", "front_man": "guarded_shop", "available": false },
+  "linking": { "protocol": "nsdeploy-link/v1", "exports": [{ "network": "guarded_shop", "front_man": "guarded_shop", "aliases": ["guarded_shop"], "url": "guarded_shop" }], "imports": [] },
+  "deployment": { "mode": "static", "self_contained_runtime": true },
+  "actions": { "version": 1, "module": "./site-actions.js", "bridge": "./bridge/action-bridge.html", "agentTools": ["list_pots"] }
+}

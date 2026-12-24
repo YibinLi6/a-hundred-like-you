@@ -40,14 +40,14 @@ async function count(page) {
 test("without any region no part of the page counts with nothing", { skip }, async (t) => {
   const bringBack = without(t, REGIONS.map(({ id }) => id));
   const page = await open(t);
-  for (const place of ["[data-five]", "#change [data-status]", "#change [data-aloud]", "[data-any-missing]", "#tap [data-status]", "#tap [data-aloud]"]) {
+  for (const place of ["[data-five]", "#change [data-status]", "#change [data-aloud]", "[data-any-missing]", "#hospital [data-status]", "#hospital [data-aloud]", "#tap [data-status]", "#tap [data-aloud]"]) {
     await untilText(page, place, NOBODY);
     assert.equal(await page.locator(place).textContent(), NOBODY, place);
   }
   await untilText(page, "#together [data-status]", /bundles\/knee-kneel\.bin is not there\. .* Another region may work\.$/);
-  for (const button of ["#together [data-next]", "#change [data-change]", "#tap [data-ask]"]) assert.ok(await page.locator(button).isDisabled(), `${button} promises something`);
+  for (const button of ["#together [data-next]", "#change [data-change]", "#hospital [data-lie]", "#tap [data-ask]"]) assert.ok(await page.locator(button).isDisabled(), `${button} promises something`);
   // What would stand there with nothing in it is gone.
-  for (const empty of ["[data-without]", "#change .bench", "#prints [data-published]", "#prints [data-found]", "#tap .press", "#tap .you", "#tap .floor"]) assert.ok(await page.locator(empty).isHidden(), empty);
+  for (const empty of ["[data-without]", "#change .bench", "#prints [data-published]", "#prints [data-found]", "#hospital .court", "#tap .press", "#tap .you", "#tap .floor"]) assert.ok(await page.locator(empty).isHidden(), empty);
   assert.equal(await textOf(page, "[data-sure]"), "");
   await isPlain(page);
 

@@ -71,7 +71,9 @@ test("what it says about the kit and our figures is so", () => {
   const says = (sentence) => assert.ok(doc.includes(sentence), sentence);
   assert.deepEqual([FEWEST_DESKS, FEWEST_PEOPLE, FEW, ENOUGH], [3, 30, 5, 6], "docs/FOR-HOSPITALS.md has these numbers, too");
   says("At least three hospitals");
-  says("fewer than 30 patients answered, or if it shows five or fewer");
+  says("fewer than 30 patients answered, or if five or fewer are on one side");
+  says("noise of 7 then protects only like noise of 5");
+  assert.equal(facts["noise-7-own-guess"].value, facts["noise-5-guess"].value);
   says("The kit names groups of one to five, or up to any number you give it.");
   says(`We play all ${facts.desks.text} hospitals ourselves`);
   says(`finds ${facts["typical-group-hospital-all-goals"].text} such people at their own hospital, and ${facts["typical-group-england-all-goals"].text} in all of England`);

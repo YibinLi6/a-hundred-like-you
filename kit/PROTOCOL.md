@@ -129,7 +129,9 @@ that the desks read to each other.
 
 **`<code>/own.json`** has `format`, `code`, `epoch` and `figures`. If the desk gives no figures of its own, `figures` is
 `null`. Otherwise the README says [what is in it](README.md#a-desks-own-figures), and in `heldBack`, which may
-follow.
+follow. If the list of desks has noise, a field `noise` with the same number stands before `figures`. Then each
+figure has `people`, `of100` and `giveOrTake`, as [below](#noise-in-a-desks-own-figures), and nothing else. There is
+no `heldBack` then.
 
 **`<code>/tables/<question>.bin`** is a hidden table, and nothing else. A desk has one for each question of the
 catalogue, also for a question that leaves the desk out.
@@ -228,6 +230,26 @@ average it away. Both programs make random bytes as in steps 2 and 3 above, as m
 these 32 bytes, and the info is `outcome-desk/1|noise|<roster hash>|<id of the question>`. How a program turns the
 bytes into draws is up to it. Nobody else has to get the same ones.
 
+### Noise in a desk's own figures
+
+If a desk gives figures of its own, it blurs them. For each question that doesn't leave it out:
+
+1. Count two groups in the desk's own table: everybody with one of the `counted` answers, and everybody else.
+2. Add one random draw minus another to each group. Here the mean of the Poisson distribution is `noise` times
+   `noise`, divided by 2. It is not divided by the number of desks, because no other desk adds any. The random bytes
+   come from the same secret, but with the info `outcome-desk/1|own|<roster hash>|<id of the question>`. If they were
+   those of the hidden table, the desk's part of the noise in there could be worked out from its figures.
+3. If a group is below nobody now, take nobody. Go on with these two numbers only. From here on, never look at the exact
+   ones again. Otherwise a figure that is missing would tell something, too.
+4. If both together are fewer than 30 people, there is no figure.
+5. `people` is both together, to the nearest 5. `of100` is the share of the first group in both, as a whole number:
+   0 for less than 1 of 100, 100 for more than 99, and the nearest one in between, where a half goes up.
+6. `giveOrTake` is 1.96 times `noise` times the square root of (100 − `of100`)² + `of100`², divided by `people`. Round it
+   up. If it is more than 20, there is no figure.
+
+Everybody can work `giveOrTake` out again from the other two and compare. The exact share is no further off 95 of 100
+times, as far as the noise goes.
+
 ## What is signed
 
 A desk signs its `desk.json` as [JSON without spaces](#json-without-spaces), without the field `signature`. The other
@@ -262,7 +284,8 @@ the desks agreed on, because the roster hash is in it. Nobody signs `region.json
 2. The hash of `catalogue.json`, as JSON without spaces, is the one in the list.
 3. For each desk: its file `desk.json` has the hash that `region.json` gives. The signature fits the key `sign` in the
    list. `code`, `name`, `region`, `epoch`, `catalogue`, `roster`, `noise`, `agree` and `sign` are those of the list. The
-   hash of its file `own.json` is the one in `own`.
+   hash of its file `own.json` is the one in `own`. If you use the desk's own figures, their `noise` is that of the
+   list, too. Where the list has 0, there is no such field.
 4. For each question: the bundle has one table for each desk, and no byte more. Each table has the hash that
    the desk signed.
 5. The sums can be numbers of people. Without noise no cell is below 0. With noise, none is below
@@ -522,7 +545,8 @@ These are 18 people. 13 of them said yes after the operation, and that is 72 of 
 - **What it notices before it publishes.** `desk.mjs` also stops when best and worst seem to be swapped in a
   column, when nearly all answers are missing, and when all of them are the same.
 - **What it can do.** `desk.py` makes no list of desks, packs no region and gives no figures of a desk's own. For the
-  list and for packing, one person of the region uses `desk.mjs`.
+  list and for packing, one person of the region uses `desk.mjs`. It opens regions in which other desks give figures,
+  but it doesn't show these.
 
 If you write a third one, try it like this. First recompute the example. Then make a region with two desks by
 `desk.mjs` and one by yours, with a question of at least 30 cells. `node desk.mjs bundle` says whether they fit. Compare the

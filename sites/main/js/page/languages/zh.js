@@ -35,6 +35,7 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1}，{2}先见见{3}一百个{4}像您这样的人。",
   "Before": "点头之前",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
+  "After {1} operations, people told England's NHS how it went.": "英格兰{1}例手术之后，人们告诉了NHS恢复得怎么样。", // not read yet
   "This isn't the NHS. {1}": "我们不是NHS。{1}",
   "Who made it?": "我们是谁？",
   "In an emergency, call 999.": "紧急情况请拨打999。", // not read yet
@@ -453,11 +454,16 @@ const sentences = {
   "{1} is left out: it did not answer in time.": "{1}没有算进去：它没有及时回答。",
   "{1} is left out: it could not be reached.": "{1}没有算进去：连接不上。",
   "{1} is left out: the sum of its numbers makes no sense.": "{1}没有算进去：它的数字加起来不合理。",
+  "{1} is left out, because its numbers don't fit those of all other regions.": "{1}没有算进去，因为它的数字和其他所有地区的对不上。",
+  "{1} is left out, because its figures don't fit: {2} there, {3} in all other regions together.": "{1}没有算进去，因为它的数字对不上：那里{2}，其他所有地区合起来{3}。",
+  "{1} is left out, because its figures for some people don't fit: {2} there, {3} in all other regions together.": "{1}没有算进去，因为它有一部分人的数字对不上：那里{2}，其他所有地区合起来{3}。",
   "{1} is left out: its numbers are not the ones it published.": "{1}没有算进去：它的数字和它公布的不一样。",
   "{1} is left out: the numbers of {2} are not the ones published there.": "{1}没有算进去：{2}的数字和那里公布的不一样。",
   "All {1} regions answered.": "全部{1}个地区都回答了。",
   "One region answered.": "有一个地区回答了。",
   "The other {1} regions answered.": "其他{1}个地区回答了。",
+  "Only the other {1} regions are counted.": "只算了其他{1}个地区。",
+  "With so few regions, nobody can see if one is wrong.": "地区这么少，没人能看出其中有没有错的。",
   "Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.": "我们的数字可能正在更新，所以一个也没有用。请过一分钟再问，或重新加载本页。",
   "None of the regions can be reached right now. Check your connection and try again.": "现在一个地区也连接不上。请检查网络连接，然后再试一次。",
   "none": "零",
@@ -745,6 +751,7 @@ const sentences = {
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "{1}约六个月后，在{3}做手术的每100人中，有{2}人{4}。",
   "Before the operation it was {1} of 100.": "手术前，每100人中有{1}人。",
   "About {1} people answered there.": "那里约有{1}人回答了。",
+  "Give or take {1}. This hospital blurs its figures a little, so that nobody can be picked out.": "上下可能相差{1}人。这家医院把数字稍微模糊了一点，这样谁也不会被认出来。", // not read yet
   "About {1} people answered there, not only people like you.": "那里大约有{1}人回答，不只是像您这样的人。", // not read yet
   "of 100 there": "那里每100人中的人数",
   "Under 1": "不到1",
@@ -1358,6 +1365,7 @@ const sentences = {
   "Your hospital's own advice comes first.": "请以您自己医院的建议为准。", // not read yet
   "Made on {1} at {2}.": "{1}制作，网址{2}。", // not read yet
   "And one for the fridge.": "冰箱上也贴一张。", // not read yet
+  "And one for the fridge": "冰箱上也贴一张", // not read yet
   "This page did not load.": "这一页没有加载出来。", // not read yet
   "One for the fridge, too": "也做一张贴在冰箱上", // not read yet
 

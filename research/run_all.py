@@ -26,6 +26,7 @@ try:
     import direct_counts
     import fault_report
     import hospital_spread
+    import one_liar
     import quality
     import ranges
     import readme
@@ -44,7 +45,7 @@ except ModuleNotFoundError as missing:
 PARTS = {
     "tests": [rule, against_model, unseen_year, ranges, ai_alone, ai_asks_us],
     "figures": [direct_counts, years_together, than_before, age, alone, who_answers, quality],
-    "hospitals": [way_of_asking, hospital_spread],
+    "hospitals": [way_of_asking, hospital_spread, one_liar],
     "pages": [watch_out, fault_report, ai_alone_page, ai_asks_us_page, without_us, readme],
 }
 

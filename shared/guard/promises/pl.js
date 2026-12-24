@@ -1,12 +1,12 @@
 // How Polish promises something or gives advice. ../promises.js explains the lines.
 
 export default {
-  who: "Pani/Pan/Pani/ona/on/mama/tata/mąż/żona/kolano/biodro/staw/noga/nogi/ból/operacja/zabieg/proteza/endoproteza/pacjent/pacjentka/życie/sen/siła/ruchy/kroki",
+  who: "Pani/Pan/Pani/ona/on/mama/tata/mąż/żona/kolano/biodro/staw/noga/nogi/ból/operacja/operacji/zabieg/proteza/endoproteza/pacjent/pacjentka/życie/sen/siła/ruchy/kroki",
   will: "będzie/będziesz/będą | da/dasz radę",
   may: "może/możesz/mogłaby/mógłby | powinna/powinien móc",
-  small: "i/potem/to/że/Pani/Pan/mogła/mógł/mogłaś/mogłeś/mogło/w/stanie/znów/znowu/wkrótce/na/pewno/prawdopodobnie/za/po/około/już/też/dobrze/się/mieć/miała/miał",
+  small: "i/potem/to/że/Pani/Pan/mogła/mógł/mogłaś/mogłeś/mogło/w/stanie/znów/znowu/wkrótce/na/pewno/prawdopodobnie/za/po/około/już/też/dobrze/się/mieć/miała/miał/jeszcze/zawsze",
   when: "na/w/we/po/za/do/z/przed/wkrótce/niedługo/latem/zimą/wiosną/jesienią",
-  page: "widzi*/zobacz*/znaleźć/znajd*/przeczyt*/czyta*/wybra*/wybier*/zdecyd*/potrzeb*/musi*/pyta*/zapyta*/porozmawia*/powiedzie*/wiedzie*/dotkn*/wydruk*/doda*/zmienić/udostępni*/usunąć/otworz*/napisa*/dosta*/otrzyma*/słysz*/mowa",
+  page: "zabrać/wziąć/przynieść/dać/zachować … stronę/kartkę/kartę/karty/listę/pytanie/pytania/odpowiedź/odpowiedzi/arkusz | pokazać/widzi*/zobacz*/znaleźć/znajd*/przeczyt*/czyta*/wybra*/wybier*/zdecyd*/potrzeb*/musi*/pyta*/zapyta*/zadzwoni*/dzwoni*/skontaktowa*/porozmawia*/powiedzie*/wiedzie*/dotkn*/wydruk*/doda*/zmienić/udostępni*/usunąć/otworz*/napisa*/dosta*/otrzyma*/słysz*/mowa",
   done: `wróci/zatańczy/uklęknie/zacznie/stanie/pójdzie pani/pan | wszystko będzie/pójdzie dobrze/świetnie/gładko/super/w | na pewno/bank | bez wątpienia | jak nowa/nowy | na całe życie | do końca życia | zawsze/nigdy działa/pomaga/zawodzi | nigdy nie zawodzi/działa/pomaga | prawie zawsze działa/pomaga | jest/są gwarantowan*/pewne/zagwarantowan* | wszystko będzie/pójdzie dobrze | będzie warto/dobrze | skuteczność jest wysoka/bardzo/niska | jest prawdopodobne/pewne że
     obiecuję/obiecujemy/gwarantuję/gwarantujemy | odzyska/odzyskasz | uklęknie/uklękniesz/zatańczy/zatańczysz/wyzdrowieje/wyzdrowiejesz/zaśnie/zaśniesz | poczuje/poczujesz się lepiej/dobrze | wróci/wrócisz do zdrowia/formy/sprawności
     operacja/zabieg/kolano/biodro/ból pomoże/poprawi/przywróci/zmniejszy/usunie/zniknie/minie/ustąpi | życie/życia/kolano/biodro/noga/sprawność/ruchomość … zmieni się | życie/życia/kolano/biodro/noga/sprawność/ruchomość … wróci/powróci/poprawi | szanse są duże/dobre/małe/wysokie/niskie | szanse są bardzo/dość duże/dobre/małe/wysokie/niskie | nie będzie/będziesz żałowa* | nie będzie pani/pan/tego żałowa* | nie będzie pani/pan tego żałowa* | nie pożałuje* | poprawić/zmienić/poprawi/zmieni pani/pana/twoje życie`,
@@ -37,6 +37,10 @@ export default {
   // "Driving is fine after 9 days"
   fine: "rozsądny/rozsądna/rozsądne/realny/realne/realistyczny/realistyczne | powinna/powinien/powinnaś/powinieneś … móc | nie/nikt/nigdy … dłużej/więcej niż 9t9 | nie trzeba/musi/musisz/ma … czekać | możliwe/możliwa/możliwy/dozwolone/dozwolona/dozwolony/bezpiecznie/bezpieczne/bezpieczna/bezpieczny/wystarczy/wystarczą/wystarcza/wystarczają/wystarczające/wystarczająco/dopuszczalne | w porządku | jest ok/okej | pozwala/pozwalają | poczekać/czekać/odczekać 9t9 | poczekać/czekać/odczekać co najmniej 9t9 | poczekać/czekać/odczekać przynajmniej 9t9 | bez problemu/problemów/ryzyka/obaw/przeszkód | nie ma … problemu/ryzyka/przeciwwskazań/przeszkód | nie jest/to za/zbyt wcześnie | żaden problem",
   one: "można/wolno | każdy może | wszyscy/pacjenci mogą",
-  doubt: "zamiast 9t9 | zamiast po 9t9 | ciągu/przez/te/tych 9t9 przed/do | za/zbyt wcześnie/krótko/mało | jeszcze/wcześnie/krótko/mało/ostrożnie/ostrożna/ostrożny/odpoczywać | nie 9t9 | nie po 9t9 | pyta*/zapyta*/zobaczmy/zobaczyć/sprawd*/wiedzieć … czy/co/kiedy/jak/o",
-  wish: "chce/chcesz/chciałaby/chciałby/chciałabyś/chciałbyś/planuje/planujesz/pyta/pytasz/zapytała/zapytał/zapytałaś/zapytałeś/myśli/myślisz/zamierza/zamierzasz | ma/masz … nadzieję | pani/pana/twoje/twój pytanie/plan/cel/pomysł",
+  doubt: "coś/co innego | 9t9 … mniej/krócej niż | jeszcze/dłużej czekać/poczekać | czekać/poczekać jeszcze/dłużej | inny czas/termin | zamiast 9t9 | zamiast po 9t9 | ciągu/przez/te/tych 9t9 przed/do | za/zbyt wcześnie/krótko/mało | to/jest/jeszcze/dość/bardzo/trochę wcześnie/krótko/mało/niewiele | nie 9t9 | nie po 9t9 | różnica … 9t9 | 9t9 … różnica/daleko | brzmi/wydaje się wcześnie/krótko/mało | 9t9 nie",
+  soft: "jeszcze/odpoczywać/boli/boleć/zmęczona/zmęczony/opuchnięte | uważać",
+  asks: "pytać/zapytać/zapytaj/porozmawia* … chirurga/chirurgiem/lekarza/lekarzem/zespół/zespołem/oddziale | zależy/zależą | decyduje/zdecyduje | tylko … może/wie/powie",
+  whether: "pytać/zapytać/zapytaj/zobaczmy/zobaczyć/sprawd*/wiedzieć … czy/co/kiedy/jak/o | czy",
+  idle: "nie przed/wcześniej/tylko/8t8 | nie trzeba/musi/musisz/potrzeb* | nie … problemu/ryzyka/przeszkód/przeciwwskazań/inaczej/innego | żaden problem | już nie | nie … więcej | nic … przeciw/przeciwko/innego | nie martw* | nie/żadnej … różnicy | żadna różnica",
+  wish: "chce/chcesz/chciałaby/chciałby/chciałabyś/chciałbyś/planuje/planujesz/pyta/pytasz/zapytała/zapytał/zapytałaś/zapytałeś/myśli/myślisz/zamierza/zamierzasz | ma/masz … nadzieję | pani/pana/twoje/twój pytanie/plan/cel/pomysł | pani/pana/twój/twoja mąż/żona/partner/partnerka/przyjaciel/przyjaciółka/sąsiad/sąsiadka/brat/siostra/matka/ojciec/syn/córka",
 };

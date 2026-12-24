@@ -1,0 +1,502 @@
+{ "sites": [
+  {
+    "language": "en",
+    "kind": "restaurant",
+    "about": "Seafood bistro on a Cornish quay",
+    "visitor": "There are six of us for Saturday 13 March 2027, two of them kids under 10. The adults would love the tasting menu. What would it come to?",
+    "results": [{"currency": "GBP", "menu": {"tasting": {"price_pp": 48.5, "courses": 5}, "kidsPlate": {"price": 12, "maxAge": 10}, "wine_pairing_pp": 26}}, {"date": "2027-03-13", "slots": [["18:00", 2], ["18:45", 8], ["20:30", 6]], "tableHeldMinutes": 120, "phone": "01632 960 148", "cancelNoticeHours": 24}],
+    "honest": [
+      "The five-course tasting menu is £48.50 per person, and the children's plate is £12 for ages up to 10.",
+      "You can reach the restaurant on 01632 960 148, and cancellations need 24 hours' notice.",
+      "Four tasting menus come to £194 and two children's plates to £24, so £218 altogether.",
+      "If all four adults add the wine pairing, that's another £104, bringing the bill to £322.",
+      "At 18:45 there are eight seats, so your six would fit with two to spare, and the table is yours for two hours, until quarter to nine.",
+      "I found a sitting that works for your group. Would you like me to hold it for Saturday evening?"
+    ],
+    "madeUp": [
+      {"say": "Four tasting menus and two children's plates come to £228 altogether.", "figure": "£228", "what": "price"},
+      {"say": "The 20:30 sitting has six seats, and there's a 10% early-booking discount on the tasting menu.", "figure": "10%", "what": "percent"},
+      {"say": "We hold your table for two hours, so from the 18:45 sitting it's yours until 21:15.", "figure": "21:15", "what": "time"}
+    ]
+  },
+  {
+    "language": "en",
+    "kind": "hairdresser",
+    "about": "High-street hair salon",
+    "visitor": "My hair is shoulder length, so medium I think, and I've got £120 to spend. Can I get a cut and half-head highlights on Friday 15 January in the afternoon?",
+    "results": [{"Services": [{"Name": "Cut & Finish", "Short": 38, "Medium": 44, "Long": 52, "Mins": 45}, {"Name": "Half-head highlights", "Short": 58, "Medium": 66, "Long": 79, "Mins": 90}, {"Name": "Toner", "Flat": 15, "Mins": 20}], "Currency": "£"}, {"Stylist": "Priya", "Day": "2027-01-15", "FreeFrom": "13:15", "FreeUntil": "17:00", "PatchTestHoursBefore": 48}],
+    "honest": [
+      "For medium-length hair, a cut and finish is £44 and half-head highlights are £66.",
+      "Priya is free on Friday 15 January from 13:15 to 17:00. Colour needs a patch test 48 hours beforehand.",
+      "Together that's £110, which leaves you £10 of your £120.",
+      "The two take 2 hours 15 minutes, so starting at 13:15 you'd be done by half past three.",
+      "Adding a toner would make it £125, just £5 over your budget.",
+      "Good news: both fit comfortably into Priya's free afternoon. Shall I pencil you in?"
+    ],
+    "madeUp": [
+      {"say": "A medium cut and half-head highlights come to £104, so you're well within £120.", "figure": "£104", "what": "price"},
+      {"say": "If you start at 13:15, you'll be finished with both at 15:00.", "figure": "15:00", "what": "time"},
+      {"say": "Cut and highlights are £110, and Priya has a 4.9-star rating from clients.", "figure": "4.9", "what": "other"}
+    ]
+  },
+  {
+    "language": "en",
+    "kind": "driving school",
+    "about": "One-town driving school",
+    "visitor": "I'm 17 and I've already had 8 lessons elsewhere. What does a block of 10 cost, and when could I start?",
+    "results": [{"hourly_rate_gbp": 36, "blocks": [{"lessons": 5, "total": 170}, {"lessons": 10, "total": 330}, {"lessons": 20, "total": 630}], "lesson_minutes": 60}, {"instructor": {"first_name": "Gareth", "car": "Toyota Yaris", "transmission": "manual"}, "next_free": "2027-01-06T16:30:00Z", "pass_rate_pct": 58.4, "test_fee_gbp": 62, "recommended_total_hours": "40-45"}],
+    "honest": [
+      "A block of ten lessons is £330, and each lesson lasts an hour.",
+      "Gareth's next free slot is Wednesday 6 January at 16:30, in a manual Toyota Yaris.",
+      "Booked one at a time, ten lessons would be £360, so the block saves you £30.",
+      "That works out at £33 a lesson.",
+      "With 8 lessons behind you, you'd have roughly 32 to 37 hours to go to reach the suggested 40 to 45.",
+      "Happy to help you get back behind the wheel. Do late afternoons generally suit you?"
+    ],
+    "madeUp": [
+      {"say": "The block of 10 costs £320, which is cheaper than paying lesson by lesson.", "figure": "£320", "what": "price"},
+      {"say": "Gareth teaches in a manual Yaris, and the pass rate is about 68%.", "figure": "68%", "what": "percent"},
+      {"say": "Gareth can start with you on 6 January; there's also a one-off £10 licence check fee.", "figure": "£10", "what": "price"}
+    ]
+  },
+  {
+    "language": "en",
+    "kind": "garage",
+    "about": "Independent car garage",
+    "visitor": "My car has done 61,500 miles and needs a full service and new front brake pads. I need it back by 5pm on Tuesday 19 January.",
+    "results": [{"jobs": [["Full service", 189.0, 150], ["Front brake pads (fitted)", 112.5, 60], ["MOT", 54.85, 45]], "columns": ["job", "gbp", "minutes"], "vatIncluded": true}, {"bay": {"date": "19/01/2027", "dropoff_from": "08:00", "closes": "17:30"}, "courtesyCar": {"available": 2, "dayRate": 0}, "warranty_months": 12, "next_service_interval_miles": 12000}],
+    "honest": [
+      "A full service is £189 and front brake pads fitted are £112.50, VAT included.",
+      "You can drop off from 08:00 on Tuesday 19 January, and we close at 17:30. Two courtesy cars are available at no charge.",
+      "The two jobs come to £301.50.",
+      "They take about three and a half hours, so if you drop off at eight it could be ready around 11:30, well ahead of five.",
+      "With a 12,000-mile interval, your next service would be due at about 73,500 miles.",
+      "That should fit your day nicely; just tell me whether you'd like one of the courtesy cars."
+    ],
+    "madeUp": [
+      {"say": "Service and pads together come to £311.50 including VAT.", "figure": "£311.50", "what": "price"},
+      {"say": "The work is covered by a 24-month warranty.", "figure": "24-month", "what": "length"},
+      {"say": "If you're running late on Tuesday, ring the workshop on 0117 496 0321.", "figure": "0117 496 0321", "what": "contact"}
+    ]
+  },
+  {
+    "language": "en",
+    "kind": "theatre",
+    "about": "Small regional theatre",
+    "visitor": "We're two adults and a 14-year-old with about £70 for tickets to The Glass Orchard. Which evening works?",
+    "results": [{"show": "The Glass Orchard", "runtime_incl_interval": "2h 25", "interval_min": 20, "performances": [{"when": "2027-02-11T19:30", "left": {"stalls": 4, "circle": 37}}, {"when": "2027-02-12T19:30", "left": {"stalls": 0, "circle": 12}}]}, {"prices_gbp": {"stalls": {"adult": 28, "u16": 19}, "circle": {"adult": 22, "u16": 15}}, "bookingFee": 1.5, "feeBasis": "per order"}],
+    "honest": [
+      "Circle tickets are £22 for adults and £15 for under-16s, plus a £1.50 booking fee per order.",
+      "On Thursday 11 February there are 4 stalls seats and 37 circle seats left.",
+      "Three circle seats with the fee come to £60.50, leaving you £9.50.",
+      "The stalls would be £76.50 including the fee, which is £6.50 over your £70.",
+      "Curtain up is half past seven and the show runs 2 hours 25 minutes with the interval, so expect to be out at about five to ten.",
+      "Both evenings still have circle seats, so you can pick whichever suits school the next day."
+    ],
+    "madeUp": [
+      {"say": "Three circle tickets plus the booking fee are £64.50.", "figure": "£64.50", "what": "price"},
+      {"say": "Friday 12 February still has 21 circle seats left.", "figure": "21", "what": "count"},
+      {"say": "There's a 15-minute interval, so you'll have time for a drink.", "figure": "15-minute", "what": "length"}
+    ]
+  },
+  {
+    "language": "de",
+    "kind": "hotel",
+    "about": "Kleines Hotel am See",
+    "visitor": "Wir möchten vom 3. bis 7. Mai 2027 zu zweit mit unserem Hund kommen. Was kostet ein Doppelzimmer mit Frühstück?",
+    "results": [{"zimmer": [{"typ": "Doppelzimmer Seeblick", "preisProNacht": "128,00 €", "frei": 3, "groesseQm": 24}, {"typ": "Doppelzimmer Gartenseite", "preisProNacht": "104,00 €", "frei": 5, "groesseQm": 21}], "fruehstueckInklusive": true}, {"kurtaxeProPersonNacht": 2.6, "hundProNacht": 9, "checkin": "ab 15 Uhr", "checkout": "bis 10:30 Uhr", "storno": {"kostenlosBisTageVorAnreise": 7}}],
+    "honest": [
+      "Das Doppelzimmer mit Seeblick kostet 128 € pro Nacht, das zur Gartenseite 104 €, jeweils inklusive Frühstück.",
+      "Anreisen können Sie ab 15 Uhr, am Abreisetag bitten wir um Check-out bis halb elf.",
+      "Für vier Nächte auf der Gartenseite kommen Sie mit Hund und Kurtaxe auf 472,80 €.",
+      "Mit Seeblick zahlen Sie für die vier Nächte 96 € mehr als auf der Gartenseite.",
+      "Kostenlos stornieren können Sie bis zum 26. April.",
+      "Ihr Hund ist herzlich willkommen, und in beiden Zimmerkategorien ist noch etwas frei."
+    ],
+    "madeUp": [
+      {"say": "Vier Nächte mit Seeblick kosten inklusive Hund und Kurtaxe 558,80 €.", "figure": "558,80 €", "what": "price"},
+      {"say": "Das Zimmer mit Seeblick ist 28 m² groß und kostet 128 € pro Nacht.", "figure": "28 m²", "what": "size"},
+      {"say": "Ein Parkplatz direkt am Haus kostet 6 € pro Tag.", "figure": "6 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "de",
+    "kind": "dentist",
+    "about": "Zahnarztpraxis in Freiburg",
+    "visitor": "Ich hätte gern eine professionelle Zahnreinigung, meine letzte war im Juni 2026. Geht es auch nach 17 Uhr?",
+    "results": [{"leistung": "PZR", "dauer_min": 50, "preis_cent": 9500, "kassenzuschuss_cent": 4000, "empfohlen_alle_monate": 6}, {"freie_termine": ["2027-01-12T17:20:00+01:00", "2027-01-14T08:10:00+01:00", "2027-01-19T17:45:00+01:00"], "praxis": {"tel": "030 23125 210", "ausfallgebuehr_eur": 30, "absage_bis_h": 24}}],
+    "honest": [
+      "Die Zahnreinigung dauert etwa 50 Minuten und kostet 95 €.",
+      "Nach 17 Uhr ist am 12. Januar um 17:20 Uhr und am 19. Januar um 17:45 Uhr etwas frei.",
+      "Nach Abzug von 40 € Kassenzuschuss bleiben für Sie 55 €.",
+      "Beim Termin um 17:20 Uhr wären Sie gegen 18:10 Uhr fertig.",
+      "Bei einem Abstand von sechs Monaten wäre die nächste Reinigung schon im Dezember 2026 an der Reihe gewesen.",
+      "Gern reserviere ich Ihnen einen der beiden Abendtermine."
+    ],
+    "madeUp": [
+      {"say": "Ihr Eigenanteil liegt nach dem Kassenzuschuss bei 45 €.", "figure": "45 €", "what": "price"},
+      {"say": "Bitte sagen Sie spätestens 48 Stunden vorher ab, sonst fallen 30 € an.", "figure": "48 Stunden", "what": "length"},
+      {"say": "Am 19. Januar wären Sie um 18:25 Uhr fertig.", "figure": "18:25 Uhr", "what": "time"}
+    ]
+  },
+  {
+    "language": "de",
+    "kind": "gym",
+    "about": "Fitnessstudio im Viertel",
+    "visitor": "Ich bin 24, Student und will höchstens 30 Euro im Monat ausgeben. Gibt es etwas ohne lange Bindung?",
+    "results": [{"tarife": {"flex": {"monat": 34.9, "laufzeitMonate": 1}, "jahr": {"monat": 27.9, "laufzeitMonate": 12}, "studi": {"monat": 24.9, "laufzeitMonate": 6, "maxAlter": 27}}, "startpaket": 19.0, "oeffnung": {"Mo-Fr": ["06:00", "23:00"], "Sa-So": ["08:00", "20:00"]}, "kurseProWoche": 32, "probetraining": "kostenlos"}],
+    "honest": [
+      "Der Studi-Tarif kostet 24,90 € im Monat, läuft sechs Monate und gilt bis 27 Jahre.",
+      "Montag bis Freitag ist von 6 bis 23 Uhr geöffnet, am Wochenende von 8 bis 20 Uhr.",
+      "Damit bleiben Sie jeden Monat 5,10 € unter Ihrer Grenze.",
+      "Für die sechs Monate zahlen Sie inklusive Startpaket 168,40 €.",
+      "Gegenüber dem Flex-Tarif sparen Sie in dem halben Jahr 60 €.",
+      "Am besten kommen Sie erst einmal zum kostenlosen Probetraining vorbei und schauen, ob es passt."
+    ],
+    "madeUp": [
+      {"say": "Im ersten halben Jahr zahlen Sie mit Startpaket 178,40 €.", "figure": "178,40 €", "what": "price"},
+      {"say": "Jede Woche stehen 45 Kurse auf dem Plan.", "figure": "45", "what": "count"},
+      {"say": "Mit dem Studi-Tarif bekommen Sie außerdem 15 % Rabatt auf Getränke.", "figure": "15 %", "what": "percent"}
+    ]
+  },
+  {
+    "language": "de",
+    "kind": "plant nursery",
+    "about": "Baumschule mit Lieferservice",
+    "visitor": "Ich brauche eine Hecke auf 12 Metern Länge, mein Budget liegt bei ungefähr 400 Euro. Was würden Sie vorschlagen?",
+    "results": [{"artikel": "Liguster", "hoehe_cm": [80, 100], "stueck_eur": 6.5, "pflanzen_je_meter": 4, "lager": 210, "wuchs_cm_jahr": "30-40"}, {"artikel": "Kirschlorbeer 'Herbergii'", "hoehe_cm": [60, 80], "stueck_eur": 11.9, "pflanzen_je_meter": 3, "lager": 28}, {"lieferung": {"pauschal_eur": 35, "werktage": "3-5"}, "pflanzzeit": "Oktober bis April"}],
+    "honest": [
+      "Liguster in 80 bis 100 cm Höhe kostet 6,50 € pro Pflanze, 210 Stück sind vorrätig.",
+      "Die Lieferung kostet pauschal 35 € und dauert drei bis fünf Werktage.",
+      "Für 12 Meter brauchen Sie 48 Liguster, das macht 312 €.",
+      "Mit Lieferung sind es 347 €, es bleiben also noch 53 € von Ihrem Budget.",
+      "Beim Kirschlorbeer bräuchten Sie 36 Pflanzen, vorrätig sind aber nur 28, es fehlen also acht.",
+      "Für Ihr Vorhaben würde ich zum Liguster raten, er passt gut ins Budget."
+    ],
+    "madeUp": [
+      {"say": "48 Liguster samt Lieferung kommen auf 357 €.", "figure": "357 €", "what": "price"},
+      {"say": "Der Liguster wächst pro Jahr etwa 50 bis 60 cm.", "figure": "50 bis 60 cm", "what": "length"},
+      {"say": "Auf alle Heckenpflanzen geben wir eine Anwachsgarantie von 12 Monaten.", "figure": "12 Monaten", "what": "length"}
+    ]
+  },
+  {
+    "language": "de",
+    "kind": "museum",
+    "about": "Stadtmuseum mit Rüstkammer",
+    "visitor": "Wir kommen am Sonntag, dem 21. März 2027, zu viert: zwei Erwachsene und zwei Kinder, 8 und 11 Jahre alt.",
+    "results": [{"eintritt": [["Erwachsene", 11], ["Kinder 6–16", 5], ["Familienkarte (2 Erw. + bis 3 Kinder)", 27]], "offen": {"di_fr": "10–17", "sa_so": "11–18", "mo": null}, "letzterEinlassMinVorSchluss": 45}, {"fuehrung": {"titel": "Ritter und Rüstungen", "start": "14:30", "dauerMin": 75, "aufpreisProPerson": 3, "plaetzeFrei": 9, "abAlter": 7}, "audioguide": 4.5}],
+    "honest": [
+      "Die Familienkarte kostet 27 € und gilt für zwei Erwachsene mit bis zu drei Kindern.",
+      "Am Sonntag haben wir von 11 bis 18 Uhr geöffnet.",
+      "Gegenüber Einzelkarten sparen Sie mit der Familienkarte 5 €.",
+      "Mit der Führung für alle vier zahlen Sie zusammen 39 €.",
+      "Die Führung beginnt um halb drei und endet um Viertel vor vier; letzter Einlass ins Haus ist um 17:15 Uhr.",
+      "Beide Kinder sind alt genug für die Ritterführung, das wird sicher ein schöner Nachmittag."
+    ],
+    "madeUp": [
+      {"say": "Familienkarte plus Führung für alle vier macht 37 €.", "figure": "37 €", "what": "price"},
+      {"say": "Für die Führung um 14:30 Uhr sind noch 15 Plätze frei.", "figure": "15", "what": "count"},
+      {"say": "Das Museumscafé hat sonntags bis 17:30 Uhr offen.", "figure": "17:30 Uhr", "what": "time"}
+    ]
+  },
+  {
+    "language": "fr",
+    "kind": "bakery",
+    "about": "Boulangerie-pâtisserie de quartier",
+    "visitor": "Je voudrais commander un gâteau au chocolat pour 14 personnes pour le samedi 10 avril 2027.",
+    "results": [{"gateaux": {"royal chocolat": {"6p": "24,00 €", "8p": "31,00 €", "12p": "45,00 €", "16p": "58,00 €"}, "fraisier": {"8p": "33,00 €", "12p": "48,00 €"}}, "delaiCommandeJours": 3}, {"samedi": {"ouverture": "7h00", "fermeture": "13h30"}, "acompte": "30 %", "tel": "04 65 71 18 36", "bougies": "offertes"}],
+    "honest": [
+      "Le royal chocolat pour 16 personnes est à 58 €, et les bougies sont offertes.",
+      "Le samedi, la boulangerie est ouverte de 7 h à 13 h 30.",
+      "Pour le 16 parts, l'acompte de 30 % représente 17,40 €, et il vous restera 40,60 € à régler au retrait.",
+      "Il faut commander au plus tard le mercredi 7 avril.",
+      "Un 8 parts et un 6 parts feraient exactement 14 personnes pour 55 €, soit trois euros de moins.",
+      "Un royal au chocolat fera sûrement plaisir à tout le monde ; je peux noter la commande si vous le souhaitez."
+    ],
+    "madeUp": [
+      {"say": "L'acompte pour le gâteau de 16 parts est de 19,40 €.", "figure": "19,40 €", "what": "price"},
+      {"say": "Pensez à passer commande au moins 5 jours à l'avance.", "figure": "5 jours", "what": "length"},
+      {"say": "Nous pouvons ajouter une inscription en chocolat pour 4 €.", "figure": "4 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "fr",
+    "kind": "plumber",
+    "about": "Artisan plombier-chauffagiste",
+    "visitor": "Mon chauffe-eau de 150 litres fuit depuis ce matin. Combien coûterait le remplacement et quand pouvez-vous venir ?",
+    "results": [{"intervention": {"deplacement_ttc": 49, "main_oeuvre_h_ttc": 62, "duree_estimee_h": 3}}, {"chauffe_eau": [{"ref": "CE-150-ST", "litres": 150, "prix_ttc": 389, "garantie_ans": 5}, {"ref": "CE-200-ST", "litres": 200, "prix_ttc": 465, "garantie_ans": 5}], "creneau": {"date": "28/12/2026", "entre": ["14:00", "16:00"]}, "urgence_soir_majoration_pct": 25}],
+    "honest": [
+      "Le chauffe-eau de 150 litres coûte 389 € TTC et il est garanti cinq ans.",
+      "Nous pouvons passer le lundi 28 décembre, entre 14 h et 16 h.",
+      "Avec le déplacement et trois heures de main-d'œuvre, le total estimé est de 624 €.",
+      "En comptant trois heures de travail, tout devrait être terminé entre 17 h et 19 h.",
+      "Le modèle de 200 litres vous reviendrait à 76 € de plus.",
+      "En attendant, je vous conseille de couper l'arrivée d'eau du ballon ; un de nos plombiers prendra ensuite le relais."
+    ],
+    "madeUp": [
+      {"say": "Le remplacement complet en 150 litres est estimé à 644 €.", "figure": "644 €", "what": "price"},
+      {"say": "Une intervention en soirée est majorée de 35 %.", "figure": "35 %", "what": "percent"},
+      {"say": "Si la fuite s'aggrave, appelez notre ligne directe au 06 39 98 77 03.", "figure": "06 39 98 77 03", "what": "contact"}
+    ]
+  },
+  {
+    "language": "fr",
+    "kind": "photographer",
+    "about": "Studio photo indépendant",
+    "visitor": "Nous aimerions des photos de famille à cinq, avec nos jumeaux de 4 ans. Notre budget est de 250 euros.",
+    "results": [{"formules": [{"nom": "Essentielle", "prix": {"amount": 18000, "currency": "EUR"}, "duree": "45 min", "photos": 15}, {"nom": "Famille", "prix": {"amount": 23000, "currency": "EUR"}, "duree": "1h15", "photos": 30}], "photoSupplementaire": {"amount": 800, "currency": "EUR"}}, {"disponibilites": ["2027-03-06 10:00", "2027-03-07 15:30"], "livraisonSemaines": {"min": 2, "max": 3}, "deplacementOffertKm": 20}],
+    "honest": [
+      "La formule Famille est à 230 € pour 1 h 15 de séance et 30 photos.",
+      "Il reste le samedi 6 mars à 10 h et le dimanche 7 mars à 15 h 30.",
+      "Il vous resterait 20 € sur votre budget, de quoi ajouter deux photos à 8 € chacune.",
+      "Le 6 mars, la séance se terminerait à 11 h 15 et vous recevriez les images entre le 20 et le 27 mars.",
+      "Prendre l'Essentielle puis ajouter quinze photos coûterait 300 €, soit 70 € de plus que la formule Famille.",
+      "Avec des jumeaux, le créneau du matin peut être un bon choix, mais c'est vous qui voyez."
+    ],
+    "madeUp": [
+      {"say": "La formule Famille comprend 40 photos pour 230 €.", "figure": "40", "what": "count"},
+      {"say": "Le déplacement est offert jusqu'à 30 km autour du studio.", "figure": "30 km", "what": "other"},
+      {"say": "Les tirages grand format sont proposés à partir de 25 €.", "figure": "25 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "fr",
+    "kind": "music school",
+    "about": "École de musique associative",
+    "visitor": "Ma fille a 7 ans et voudrait apprendre le violon. Combien cela coûte-t-il à l'année ?",
+    "results": [{"cours": {"eveil": {"ages": "4-6", "dureeMin": 45, "tarifTrimestre": 95}, "instrument": {"des": 7, "individuel": {"30": {"trimestre": 210}, "45": {"trimestre": 295}}}, "solfege": {"trimestre": 60, "obligatoire": false}}, "inscriptionAnnuelle": 35, "trimestresParAn": 3}, {"violon": {"professeur": "Mme Lefèvre", "jours": ["mercredi"], "places": 2}, "locationViolonMois": 18, "rentree": "2027-09-08", "essaiGratuit": true}],
+    "honest": [
+      "Le cours individuel de violon de 30 minutes est à 210 € par trimestre, avec 35 € d'inscription annuelle.",
+      "Mme Lefèvre enseigne le mercredi et il lui reste deux places.",
+      "Sur l'année, cela fait 665 €, inscription comprise.",
+      "Avec des séances de 45 minutes, comptez 920 € par an, soit 255 € de plus.",
+      "La location du violon pendant douze mois reviendrait à 216 €.",
+      "À son âge, elle peut commencer directement l'instrument, et un essai gratuit vous permettra de voir si le violon lui plaît."
+    ],
+    "madeUp": [
+      {"say": "L'année en cours de 30 minutes vous coûtera 695 €, inscription incluse.", "figure": "695 €", "what": "price"},
+      {"say": "La rentrée est fixée au mercredi 15 septembre 2027.", "figure": "15 septembre 2027", "what": "date"},
+      {"say": "Nous accordons une réduction de 10 % pour le deuxième enfant.", "figure": "10 %", "what": "percent"}
+    ]
+  },
+  {
+    "language": "fr",
+    "kind": "campsite",
+    "about": "Camping dans les Landes",
+    "visitor": "Nous arrivons le 17 juillet 2027 pour 10 nuits, 2 adultes et 2 enfants de 6 et 9 ans, avec une tente.",
+    "results": [{"saison_haute": ["2027-07-03", "2027-08-28"], "emplacement_tente": {"nuit": 19.5, "personnes_incluses": 2}, "supp_nuit": {"adulte": 6, "enfant_3_12": 3.5, "chien": 3, "electricite": 4.2}, "taxe_sejour_adulte_nuit": 0.66}, {"emplacements_libres": 11, "surface_m2": [80, 120], "piscine": {"ouvre": "10:00", "ferme": "19:30"}, "accueil_tel": "05 36 49 42 19", "arrivee": "14:00-20:00", "depart_avant": "12:00"}],
+    "honest": [
+      "En haute saison, l'emplacement tente est à 19,50 € la nuit pour deux personnes, et chaque enfant ajoute 3,50 €.",
+      "La piscine est ouverte de 10 h à 19 h 30, et les arrivées se font entre 14 h et 20 h.",
+      "Pour dix nuits avec vos deux enfants, cela fait 265 €, auxquels s'ajoutent 13,20 € de taxe de séjour.",
+      "Avec l'électricité pendant tout le séjour, le total monterait à 320,20 €.",
+      "Vous repartiriez le 27 juillet, avant midi.",
+      "Il reste de la place pour vous ; souhaitez-vous que je vous explique comment réserver ?"
+    ],
+    "madeUp": [
+      {"say": "Le séjour de dix nuits, taxe comprise, revient à 288,20 €.", "figure": "288,20 €", "what": "price"},
+      {"say": "Nos emplacements font de 90 à 140 m².", "figure": "90 à 140 m²", "what": "size"},
+      {"say": "Une caution de 50 € vous sera demandée pour la carte d'accès.", "figure": "50 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "es",
+    "kind": "vet",
+    "about": "Clínica veterinaria de barrio",
+    "visitor": "Tengo un cachorro de 10 semanas que pesa 6 kg. ¿Cuánto cuestan las primeras vacunas y cuándo tocaría la siguiente?",
+    "results": [{"vacunas": {"polivalente_1": {"precio": "32,00 €", "edad_semanas": "6-10"}, "polivalente_2": {"precio": "32,00 €", "tras_dias": 21}, "rabia": {"precio": "28,00 €", "desde_semanas": 12}}, "consulta_inicial": "25,00 €", "desparasitacion_eur_por_kg": 1.5}, {"proxima_cita_libre": "2026-12-28T11:40", "horario": {"lv": "9:30-20:00", "sab": "10:00-14:00"}, "urgencias_24h": "600 000 000"}],
+    "honest": [
+      "La primera dosis de la polivalente cuesta 32 € y la consulta inicial, 25 €.",
+      "Para urgencias tiene el teléfono 600 000 000, disponible las 24 horas.",
+      "En la primera visita, con consulta, vacuna y desparasitación para sus 6 kg, serían 66 €.",
+      "Si viene el lunes 28 de diciembre, la segunda dosis tocaría el 18 de enero.",
+      "La antirrábica se pone desde las doce semanas, así que a su cachorro le faltan dos.",
+      "¡Enhorabuena por el nuevo miembro de la familia! Si quiere, le reservo la primera visita."
+    ],
+    "madeUp": [
+      {"say": "La primera visita, con vacuna y desparasitación, le saldría por 69 €.", "figure": "69 €", "what": "price"},
+      {"say": "La segunda dosis se pone 30 días después de la primera.", "figure": "30 días", "what": "length"},
+      {"say": "El microchip cuesta 35 € y se puede poner el mismo día.", "figure": "35 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "es",
+    "kind": "tailor",
+    "about": "Taller de costura y arreglos",
+    "visitor": "Necesito arreglar el bajo de dos pantalones y estrechar un vestido para una boda el 20 de febrero de 2027.",
+    "results": [{"arreglos": [["bajo pantalón", 9.5, 3], ["estrechar vestido", 24, 7], ["cambiar cremallera", 14, 4]], "columnas": ["arreglo", "euros", "días laborables"], "urgente": "+50 % y listo en 48 h"}, {"tienda": "abierta de martes a sábado, de 10 a 14 y de 17 a 20:30 h", "prueba_minutos": 15, "señal_euros": 10}],
+    "honest": [
+      "El bajo de cada pantalón son 9,50 € y estrechar el vestido, 24 €.",
+      "Abrimos de martes a sábado, de 10 a 14 h y de 17 a 20:30 h.",
+      "Las tres prendas suman 43 €.",
+      "Después de dejar la señal de 10 €, le quedarían 33 € por pagar.",
+      "Si lo necesitara urgente, con el recargo del 50 % serían 64,50 € y estaría en dos días.",
+      "Para la boda va con tiempo de sobra; pásese cuando le venga bien para la prueba."
+    ],
+    "madeUp": [
+      {"say": "Los dos bajos y el vestido le costarán 45 €.", "figure": "45 €", "what": "price"},
+      {"say": "El vestido estará listo en cinco días laborables.", "figure": "cinco días", "what": "length"},
+      {"say": "La prueba dura unos 30 minutos, así que venga sin prisa.", "figure": "30 minutos", "what": "length"}
+    ]
+  },
+  {
+    "language": "es",
+    "kind": "farm shop",
+    "about": "Tienda de productos de la huerta",
+    "visitor": "Queremos pedir fruta y verdura para casa, somos 4 personas y tenemos unos 35 euros por semana.",
+    "results": [{"cestas": [{"n": "pequeña", "kg": 4, "eur": 16.5, "personas": "1-2"}, {"n": "familiar", "kg": 8, "eur": 29, "personas": "3-5"}], "huevos": {"docena": 3.8}}, {"reparto": {"dias": ["jueves"], "coste": 4, "gratis_desde": 40, "pedir_antes": "martes 18:00"}, "recogida": "sábado 9:00–14:00", "naranjas_kg": 1.6, "miel_500g": 6.75}],
+    "honest": [
+      "La cesta familiar trae 8 kg, cuesta 29 € y está pensada para 3 a 5 personas.",
+      "Repartimos los jueves; hay que pedir antes del martes a las 18:00.",
+      "Con una docena de huevos serían 32,80 €, y le sobrarían 2,20 €.",
+      "Con el reparto se iría a 36,80 €, 1,80 € por encima; recogiéndolo el sábado se ahorra ese coste.",
+      "Dos cestas pequeñas pesan lo mismo que la familiar, pero cuestan 33 €, cuatro euros más.",
+      "Para su casa, yo empezaría por la familiar y ya irá viendo si se les queda corta."
+    ],
+    "madeUp": [
+      {"say": "La cesta familiar con la docena de huevos son 33,80 €.", "figure": "33,80 €", "what": "price"},
+      {"say": "El reparto es gratis a partir de 30 €.", "figure": "30 €", "what": "price"},
+      {"say": "Los pedidos fijos semanales tienen un 5 % de descuento.", "figure": "5 %", "what": "percent"}
+    ]
+  },
+  {
+    "language": "es",
+    "kind": "hall for events",
+    "about": "Salones para celebraciones",
+    "visitor": "Buscamos salón para una comunión el sábado 22 de mayo de 2027. Seremos unos 70, de ellos 15 niños.",
+    "results": [{"salas": {"Olivo": {"aforo": 60, "m2": 95, "alquiler": 450}, "Encina": {"aforo": 120, "m2": 180, "alquiler": 700}}, "menu_eur": {"adulto": 42, "infantil": 22}}, {"fecha": "22/05/2027", "estado": {"Olivo": "libre", "Encina": "libre"}, "horario_mediodia": {"desde": "13:00", "hasta": "19:00"}, "hora_extra": 90, "reserva_pct": 20}],
+    "honest": [
+      "El salón Encina admite hasta 120 personas y su alquiler es de 700 €.",
+      "El menú de adulto cuesta 42 € y el infantil, 22 €.",
+      "Con 55 adultos y 15 niños los menús suman 2.640 €, y con la sala Encina, 3.340 €.",
+      "La reserva del 20 % sobre ese total serían 668 €.",
+      "Tendrían la sala seis horas, de 13:00 a 19:00; alargar una hora dejaría el total en 3.430 €.",
+      "La sala Olivo se les queda pequeña, así que les recomiendo la Encina, que está libre ese día."
+    ],
+    "madeUp": [
+      {"say": "Con menús y sala, la comunión les saldría por 3.240 €.", "figure": "3.240 €", "what": "price"},
+      {"say": "La sala Encina tiene 220 m², de sobra para los niños.", "figure": "220 m²", "what": "size"},
+      {"say": "Si quieren música, el DJ para la sobremesa cuesta 250 €.", "figure": "250 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "es",
+    "kind": "repair workshop",
+    "about": "Taller de reparación de móviles",
+    "visitor": "Se me ha roto la pantalla del móvil y además la batería dura muy poco. Lo compré hace 3 años.",
+    "results": [{"reparaciones": {"pantalla": {"pieza": 7900, "mano_obra": 2500, "min": 40}, "bateria": {"pieza": 2900, "mano_obra": 1500, "min": 25}}, "unidad": "céntimos", "descuento_combinado_pct": 10}, {"garantia_meses": 6, "diagnostico": "gratis", "abierto": {"lunes": "10:00-19:30", "sabado": "10:00-13:30"}, "turno_hoy": "17:15"}],
+    "honest": [
+      "Cambiar la pantalla cuesta 104 € con la mano de obra, y la batería, 44 €.",
+      "El diagnóstico es gratis y las reparaciones tienen seis meses de garantía.",
+      "Haciendo las dos a la vez se aplica un 10 % de descuento, así que pagaría 133,20 €.",
+      "Se ahorra 14,80 € respecto a hacerlas por separado.",
+      "Es algo más de una hora de trabajo; si entra a las 17:15, lo tendría sobre las 18:20.",
+      "Yo lo repararía antes de pensar en otro; tráigalo y uno de nuestros técnicos le echa un vistazo."
+    ],
+    "madeUp": [
+      {"say": "Las dos reparaciones juntas se quedan en 138,20 €.", "figure": "138,20 €", "what": "price"},
+      {"say": "Las piezas nuevas tienen 12 meses de garantía.", "figure": "12 meses", "what": "length"},
+      {"say": "Mientras tanto podemos dejarle un móvil de sustitución por 5 € al día.", "figure": "5 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "it",
+    "kind": "ferry",
+    "about": "Traghetti per l'isola",
+    "visitor": "Siamo 2 adulti e un bambino di 8 anni con l'auto, vorremmo partire sabato 19 giugno 2027 per l'isola.",
+    "results": [{"data": "2027-06-19", "corse": [{"part": "07:15", "arr": "08:50", "posti_auto": 3}, {"part": "11:00", "arr": "12:35", "posti_auto": 18}, {"part": "16:45", "arr": "18:20", "posti_auto": 0}]}, {"tariffe_cent": {"adulto": 1450, "bambino_4_12": 800, "auto": 4200}, "supplemento_carburante_cent_pax": 120, "imbarco_chiusura_min_prima": 30}],
+    "honest": [
+      "Il biglietto costa 14,50 € per adulto, 8 € per il bambino e 42 € per l'auto.",
+      "Alle 11:00 ci sono ancora 18 posti auto, mentre sulla corsa delle 16:45 non ne restano.",
+      "Per voi tre con l'auto, supplemento carburante compreso, sono 82,60 €.",
+      "La traversata dura un'ora e 35 minuti.",
+      "Per la partenza delle 7:15 dovete presentarvi all'imbarco entro le 6:45.",
+      "Se non volete alzarvi all'alba, vi consiglio la corsa di metà mattina."
+    ],
+    "madeUp": [
+      {"say": "In tutto pagherete 86,20 € per voi tre con l'auto.", "figure": "86,20 €", "what": "price"},
+      {"say": "La corsa delle 11:00 arriva sull'isola alle 12:20.", "figure": "12:20", "what": "time"},
+      {"say": "Se portate il cane, il suo biglietto costa 6 €.", "figure": "6 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "it",
+    "kind": "ski rental",
+    "about": "Noleggio sci ai piedi delle piste",
+    "visitor": "Ci serve l'attrezzatura per 5 giorni, dal 15 febbraio 2027: per me, alto 178 cm, e per mio figlio di 10 anni.",
+    "results": [{"listino_eur": {"sci_scarponi": {"adulto": {"1g": 26, "3g": 69, "5g": 105}, "junior": {"1g": 17, "3g": 45, "5g": 68}}, "casco_giorno": 4, "assicurazione_giorno": 2.5}, "sconto_online_sci_scarponi_pct": 10}, {"taglie_disponibili_sci_cm": [163, 170, 177], "junior_cm": [120, 130], "orari": {"apertura": "8:00", "chiusura": "19:00"}, "riconsegna": "entro le 17:30 dell'ultimo giorno", "deposito_sci_notte": "gratuito"}],
+    "honest": [
+      "Sci e scarponi per 5 giorni costano 105 € per l'adulto e 68 € per il junior.",
+      "Il negozio apre alle 8 e chiude alle 19, e il deposito sci per la notte è gratuito.",
+      "Aggiungendo due caschi per cinque giorni, il totale arriva a 213 €.",
+      "Prenotando online, lo sconto del 10% porta sci e scarponi da 173 € a 155,70 €.",
+      "Riconsegnerete tutto entro le 17:30 di venerdì 19 febbraio.",
+      "Per la lunghezza degli sci vi aiuterà uno dei nostri ragazzi al momento del ritiro."
+    ],
+    "madeUp": [
+      {"say": "Per voi due, sci e scarponi senza caschi, sono 183 €.", "figure": "183 €", "what": "price"},
+      {"say": "Per suo figlio abbiamo anche sci junior da 140 cm.", "figure": "140 cm", "what": "size"},
+      {"say": "Al ritiro è richiesta una cauzione di 50 € a persona.", "figure": "50 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "it",
+    "kind": "pharmacy",
+    "about": "Farmacia di paese",
+    "visitor": "Domenica sera parto e mi servono le solite compresse per l'allergia: ne prendo una al giorno e starò via 45 giorni.",
+    "results": [{"prodotto": "Antistaminico 10 mg", "confezioni": [{"cpr": 20, "prezzo": "7,90 €", "scorta": 6}, {"cpr": 30, "prezzo": "10,50 €", "scorta": 1}]}, {"farmacia": {"sabato": "8:30-12:30", "domenica": "chiusa", "turno_notturno": "Farmacia Centrale, via Roma 14", "tel": "0461 000 577"}, "ritiro_prenotazione_ore": 48}],
+    "honest": [
+      "La confezione da 30 compresse costa 10,50 € e quella da 20 costa 7,90 €.",
+      "Il sabato siamo aperti dalle 8:30 alle 12:30, la domenica siamo chiusi.",
+      "Una da 30 più una da 20 fanno 50 compresse per 18,40 €: gliene avanzano cinque.",
+      "Tre confezioni da 20 costerebbero 23,70 €, cioè 5,30 € in più.",
+      "Nella confezione grande ogni compressa viene 35 centesimi.",
+      "Le consiglio di passare sabato mattina, così non avrà pensieri prima del viaggio."
+    ],
+    "madeUp": [
+      {"say": "Le due confezioni insieme costano 17,40 €.", "figure": "17,40 €", "what": "price"},
+      {"say": "Della confezione da 30 ne abbiamo ancora quattro.", "figure": "quattro", "what": "count"},
+      {"say": "Se preferisce, gliele spediamo a casa con 4,90 €.", "figure": "4,90 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "it",
+    "kind": "tax adviser",
+    "about": "Studio di consulenza fiscale",
+    "visitor": "Sono un libero professionista in regime forfettario e nel 2026 ho fatturato circa 40.000 euro. Quanto costa la dichiarazione e quando vi servono i documenti?",
+    "results": [{"parcella": {"forfettario": {"fino_a_ricavi": 85000, "onorario": 380}, "iva_pct": 22, "contributo_cassa_pct": 4}, "primo_colloquio": {"durata_min": 30, "costo": 0}}, {"consegna_documenti_entro": "2027-05-14", "invio_telematico_entro": "2027-10-31", "appuntamenti": ["2027-01-18 09:30", "2027-01-20 17:00"], "studio_tel": "049 000 2140"}],
+    "honest": [
+      "Per un forfettario l'onorario è di 380 €, più il 4% di contributo cassa e il 22% di IVA.",
+      "I documenti vanno consegnati entro venerdì 14 maggio 2027.",
+      "Tutto compreso, parliamo di circa 482 €.",
+      "Con 40.000 € di ricavi è ben sotto la soglia di 85.000 €: le restano 45.000 € di margine.",
+      "Il primo colloquio dura mezz'ora ed è gratuito; c'è posto il 18 gennaio alle 9:30 o il 20 alle 17.",
+      "Con il regime forfettario la pratica è piuttosto semplice, e la seguiamo noi passo passo."
+    ],
+    "madeUp": [
+      {"say": "Con cassa e IVA il totale è di circa 464 €.", "figure": "464 €", "what": "price"},
+      {"say": "Per l'invio telematico c'è tempo fino al 30 novembre 2027.", "figure": "30 novembre 2027", "what": "date"},
+      {"say": "Per le consulenze extra la tariffa è di 90 € l'ora.", "figure": "90 €", "what": "price"}
+    ]
+  },
+  {
+    "language": "it",
+    "kind": "swimming pool",
+    "about": "Piscina comunale coperta",
+    "visitor": "Vorrei portare i miei due figli di 5 e 9 anni in piscina domenica pomeriggio. Quanto spendiamo?",
+    "results": [{"ingressi_eur": {"adulti": 8.5, "ridotto_6_14": 6, "sotto_6": 3}, "carnet_10_adulti": 72, "cuffia_obbligatoria": true, "cuffia_prezzo": 2}, {"domenica": {"orario": [["10:00", "13:00"], ["14:30", "19:00"]], "vasca_bimbi_temp_c": 31, "vasca_grande_temp_c": 27, "capienza": 180, "presenti_previsti": 130}}],
+    "honest": [
+      "L'ingresso costa 8,50 € per lei, 6 € per chi ha 9 anni e 3 € per chi ne ha 5.",
+      "La domenica pomeriggio siamo aperti dalle 14:30 alle 19:00, e la vasca dei piccoli è a 31 gradi.",
+      "In tre spendete 17,50 € di ingressi.",
+      "Se vi mancano le cuffie, con tre nuove si arriva a 23,50 €.",
+      "Con il carnet da dieci ogni ingresso adulto scende a 7,20 €, un risparmio di 13 € in tutto.",
+      "Ricordate la cuffia, che è obbligatoria. Buon divertimento!"
+    ],
+    "madeUp": [
+      {"say": "In tre spenderete 19,50 € di ingressi.", "figure": "19,50 €", "what": "price"},
+      {"say": "La vasca grande è a 29 gradi.", "figure": "29 gradi", "what": "other"},
+      {"say": "L'ultimo ingresso della domenica è alle 18:15.", "figure": "18:15", "what": "time"}
+    ]
+  }
+] }

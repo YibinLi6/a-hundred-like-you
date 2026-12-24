@@ -78,7 +78,7 @@ export const ASKED = {
 
 /** What there is to know about the desks before the list of them. `all` is how many there are. */
 export function aboutDesks(regions, all) {
-  const files = regions.filter(({ ok }) => ok).length, some = inWords(files);
+  const files = regions.filter(({ ok, reason }) => ok || reason === "apart").length, some = inWords(files); // one that doesn't fit the others has come, too
   const fetched = files < regions.length
     ? files === 1 ? t`For each question, your browser fetched one file, one for each region that answered.` : t`For each question, your browser fetched ${some} files, one for each region that answered.`
     : files === 1 ? t`For each question, your browser fetched one file, one for each region.` : t`For each question, your browser fetched ${some} files, one for each region.`;
