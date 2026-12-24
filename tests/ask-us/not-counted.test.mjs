@@ -9,7 +9,7 @@ import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
 
 const { Words } = await load("shared/agents/words.js");
 const { askedIn } = await load("sites/main/bridge/asked.js");
-const { isAboutChild, notCounted, saysFirst } = await load("sites/main/bridge/not-counted.js");
+const { isAboutChild, notCounted, saysFirst } = await load("shared/agents/not-counted.js");
 
 /** What the card says that a question leads to, or says of itself. */
 const cardsOf = (desk) => { const file = JSON.parse(read(`sites/${desk}/cards.json`)); return Array.isArray(file) ? file : file.cards; };

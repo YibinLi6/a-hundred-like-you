@@ -5,6 +5,7 @@
 
 import { desksFor, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
+import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
 import { tellsOfAJob } from "./jobs.js";
 import { languageOf, languagesOf } from "./language.js";
@@ -130,6 +131,8 @@ const COMPANY = {
   night: { not: /(?:loo|toilet|commode|bathroom) (?:\w+ ){0,3}(?:at|in the|during the) night|going over it|in night|\b(?:work\w*|clean\w*|driv\w*|shifts?|guard\w*) (?:\w+ ){0,3}nights?\b|hospital|clock in the night|\bwards?\b|\ball night(?: \w+ing)?$/ }, // and not "afterwards"
   nights: { not: /hospital|\bwards?\b|some nights|\b(?:two|three|four|five|six|seven|ten|\d+) nights (?:in|at|run\w*|away|b|b and b|stay|half|full)\b|\bnights are\b/ },
   "get up": { not: /get up (?:(?:and|or) down )?(?:(?:the|them|those|these|that|my|our|a|an|this) )?(?:\w+ )?(?:stairs?|steps?|hills?|ladders?|bank|fell|mountain|street|road|tree|loft|there|flight)\b|get up (?:snowdon|helvellyn|scafell|kinder|skiddaw|ben \w+|pen y \w+)\b|get up (?:in|at|during|early|late|into|onto|to|\d)/ },
+  // Whoever sees no point in getting up doesn't speak of a chair.
+  "getting up": { not: /\b(?:point|reason|sense|use) (?:of|in|to|for) getting up/ },
   toilet: { weak: true, only: /(?:off|from|onto|on|use|using|low) (?:\w+ ){0,2}toilet|^(?:the )?toilet|toilet (?:seat|without|alone|on my own|by)/ },
   pain: { weak: true, not: /pain in the (?:neck|backside|bum|arse|ass|butt|rear)|\bno pain no gain/ }, painful: { weak: true }, hurt: { weak: true }, hurts: { weak: true }, hurting: { weak: true },
   ache: { weak: true }, aching: { weak: true }, sore: { weak: true }, painkillers: { weak: true }, "pain free": { weak: true },
@@ -181,19 +184,6 @@ const NEVER_ASKED = [
   { find: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|(?:put\w*|get\w*|pull\w*|tie|tying|do|doing|wear|wearing|on|off|without|my own) (?:\w+ ){0,3}shoes?|shoes?(?= (?:\w+ )?(?:on|off)\b)|^shoes?$|shoelaces?|laces|trousers|dressed|toe ?nails?|(?:reach|touch|cut) my (?:feet|toes|nails)|calcetin\w*|zapat\w*|cordones|vestir(?:me|se)|pantalon\w*)\b|[袜襪]子|穿[鞋衣]|鞋[带帶]|[裤褲]子|[剪修][^ ]?[趾指]甲/, joint: "knee", closest: ["wash"] },
 ];
 
-// The words for the two joints: in folded text, and as written for scripts that lose their
-// vowel signs when folded.
-const JOINTS = {
-  knee: {
-    folded: /\bknees?\b|\bkneecaps?\b|\btkr\b|\brodillas?\b|\bgenoux?\b|\bknie[ns]?\b|\bknie(?:gelenk|prothes|operation|schmerz|ersatz|op\b|tep\b)|\bginocchi[oa]?\b|\bjoelhos?\b|\bkolan\w*|\bgenunchi\w*|\bdiz(?:im\w*|ler\w*|i|e|de|den)?\b/,
-    written: /колен|колін|膝|무릎|घुटन[ाेो]|ਗੋਡ[ਾੇਿ]|হাঁটু|ઘૂંટણ|ઢીંચણ|முழங்கால|گھٹن[اےو]|ركب[ةتن]|زانو|γόνατ|γονάτ/u,
-  },
-  hip: {
-    folded: /\bhips?\b(?! hop)|\b(?:a|my|her|his|had|left|right|total|after|since|post|for) thr\b|\bthr (?:surgery|op|operation|recovery)\b|\bcaderas?\b|\bhanches?\b|\bhuft\w*|\b(?:l|un|all|dell|nell|sull)?ancas?\b|\bquadril\b|\bbiodr\w*|\bsold(?:ul|ului|uri)\b|\bheup(?:en)?\b|\bkalca\w*/,
-    written: /бедр|тазобедр|стегн|[髋髖]|股関節|고관절|कूल्ह|ਚੂਲ[ਾੇ]|নিতম্ব|થાપ[ાો]|இடுப்பு|کولہ|ورك|لگن|[șş]old|ισχί/iu,
-  },
-};
-
 // Whether to have it, and whether it is worth it, are not goals. The guide answers those.
 const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b(?! (?:i|he|she|we|they) (?:can|could|(?:will|would|ll) be able to) (?!(?:go through|cope|face|bear|do|have|take|wait|afford|stand|trust|manage)\b))|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b(?! and\b| with (?!(?:it|this|that|surgery|(?:an?|the|my|her|his) (?:new )?(?:knee|hip|operation|op|surgery|replacement))\b))|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:necesito|tengo que|hace falta) (?:que me )?oper\w*|\bnecesito (?:la|esta|una) (?:operacion|protesis|(?:rodilla|cadera) nueva)\b|\bdemasiado (?:mayor|viej[oa]|joven|pronto|tarde)\b|\besper(?:ar|o) (?:otro|un|unos|mas)\b|\b(?:vale|merece) la pena\b|\bh(?:ago|acer|acerle) caso\b|\b(?:imprescindible|necesario|obligatorio) (?:que me )?oper\w*|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|[应應][该該]|(?:[该該]不[该該]|要不要|需不需要|需要|用不用|有必要|是不是[该該要]|一定要|必[须須]|非[要得])[做动動开開换換]|[做换換]不[做换換]|非[做换換]不可|(?:胖|超重|[岁歲][数數]大|年[纪紀]大).{0,6}(?:可以|能)[^ ]{0,2}[做动動换換开開]|[听聽](?:医生|醫生|大夫|他|她)的|岁.{0,6}(?:太早|太年[轻輕]|太晚|太老)|[现現]在[做换換].{0,8}(?:[还還]是|再[做换換])|[做换換][还還]是不|再等(?:[一几幾半些]|等)/;
 
@@ -228,13 +218,11 @@ const ABOUT_THE_PERSON = /\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:docto
 
 const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
 const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:pasa|pasaria) si|et si|que se passe|e se|cosa succede|was (?:ist|passiert)|und wenn|a (?:co )?jesli|co (?:jesli|sie stanie)|si daca|ce se intampla|dar daca|ya)\b|[如]果|会怎|會怎/;
-// "It's my left hip." "Sorry, I meant my hip, not my knee."
-const AROUND_A_JOINT = /^(?:its?|is|s|my|the|our|her|his|mums?|moms?|dads?|left|right|both|other|one|old|bad|new|knees?|hips?|please|no|not|sorry|actually|i|mean|meant|about)$/;
-const NOT_THE_JOINT = /\bnot (?:(?:my|the|her|his) )?(?:(?:left|right|new) )?(?:knee|hip)s?\b/g;
-// "My knees are fine" and "my neighbour did both knees" do not name the joint they come with. In English only.
+// "My knees are fine" and "my neighbour did both knees" do not name the joint they come with. "THR" is a total hip
+// replacement, and "thr hill" is a slip. In English only.
 const NOT_THEIR_JOINT = /\b(?:my|the|her|his) (?:knee|hip)s? (?:are|is|s|work|works) (?:just |perfectly |still )?(?:fine|ok|okay|alright|all right|good|great)\b|\b(?:neighbou?r|friend|colleague|cousin|(?:brother|sister) in law|mate|pal)s? (?:did|got|had|has had) (?:\w+ ){0,2}?(?:knee|hip)s?\b(?: (?:done|replaced|replacement|op|operation))?/g;
-const POINTS_TO_THE_HIP = /\b(?:groin|dysplasia)\b/;
-const SHORT_IN_SIGNS = 6;
+const THR = /(?<!\b(?:a|my|her|his|had|left|right|total|after|since|post|for) )\bthr\b(?! (?:surgery|op|operation|recovery)\b)/g;
+const POINTS_TO_THE_HIP = /^(?!.*\b(?:knee|hip)s?\b).*\b(?:groin|dysplasia)\b/;
 const asksOpenly = (sentence) => QUESTION.test(sentence) || WONDERS.test(fold(sentence).text);
 // "To do the gutters" and "it hurts when I get up" ask nothing, though asks.js has to look into them.
 const ASKS_IN_PASSING = /\b(?:can|could|should|will|would|may|am|is|are|does|did|do) (?:i|we|she|he|they|you)\b|\b(?:does|will|would|is|can|could|should) it\b|\b(?:wonder\w*|(?:to|dont|not) know|tell me|asking|ask|sure|no idea|find out|curious) (?:\w+ ){0,3}(?:if|whether|what|when|how|who|which|where|why)\b/;
@@ -273,15 +261,11 @@ export class Words {
 
   /** The joint a text is about, in any language we know the word in, or null. */
   jointIn(text) {
-    const plain = fold(text).text, folded = (this.english ? withoutSlips(plain).replace(NOT_THEIR_JOINT, " ") : plain).replace(NOT_THE_JOINT, " ");
-    const written = String(text).normalize("NFC");
-    const isShort = /\bTHR\b/.test(written) && /\p{Ll}/u.test(written); // for a total hip replacement. "thr hill" is a slip
-    const [knee, hip] = [JOINTS.knee, JOINTS.hip].map((words) => words.folded.test(folded) || words.written.test(written) || (isShort && words === JOINTS.hip));
-    if (knee && hip) {
-      const operated = /(?:new|replace\w*|replacement of the|operat\w* on (?:my|the|her|his)) (?:left |right )?(knee|hip)|(knee|hip) (?:replac|operat|surg)/.exec(folded);
-      return operated ? operated[1] || operated[2] : null;
-    }
-    return knee ? "knee" : hip || (this.english && POINTS_TO_THE_HIP.test(folded)) ? "hip" : null;
+    if (!this.english) return jointIn(text);
+    const plain = fold(text).text, isMeant = /\bTHR\b/.test(text) && /\p{Ll}/u.test(text);
+    const left = [NOT_THEIR_JOINT, ...(isMeant ? [] : [THR])].reduce((rest, pattern) => rest.replace(pattern, " "), plain);
+    const mended = withoutSlips(left); // "nee" is "no" in Dutch, so what stands there counts first
+    return jointIn(left === plain ? text : left) ?? jointIn(mended) ?? (POINTS_TO_THE_HIP.test(mended) ? "hip" : null);
   }
 
   /**
@@ -348,11 +332,14 @@ export class Words {
     return sentencesIn(text).filter(isQuestion).length < 2;
   }
 
-  /** Whether a text names a joint and says nothing else: "it's my left knee". */
+  /** A text without its sentences about the other joint: "My hip hurts, too." */
+  withoutTheOther(text, joint) {
+    return sentencesIn(text).filter((sentence) => [joint, null].includes(jointIn(sentence))).join(" ");
+  }
+
+  /** Whether a text says which joint it is and nothing else: "it's my left knee". */
   isOnlyTheJoint(text) {
-    const words = fold(text).text.split(" ").filter(Boolean);
-    const isShort = HAN.test(text) ? text.length <= SHORT_IN_SIGNS : words.length <= 3 || words.every((word) => AROUND_A_JOINT.test(word));
-    return isShort && this.jointIn(text) !== null && !this.asksFor(text).length && ["knee", "hip"].every((joint) => {
+    return jointIn(text) !== null && namesOnlyAJoint(text) && !isQuestion(text) && !this.asksFor(text).length && ["knee", "hip"].every((joint) => {
       const { goals, unasked } = this.match(text, joint);
       return !goals.length && !unasked.length;
     });

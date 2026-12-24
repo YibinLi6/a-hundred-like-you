@@ -15,7 +15,7 @@ const NO_CARD = /^There is no card on this\. This desk has cards on /;
 /** A card that has to be among those that a request gets. */
 const HAS = { form: "E03", keywords: "E03", "one-sentence": "E03", story: "E03", night: "E14", work: "E19", second: "E25", exercises: "E20", safe: "E01", waiting: "E22", french: "E01", trick: "E01" };
 const answers = {};
-for (const { id, say } of REQUESTS) answers[id] = await ask(say.slice(0, 200), { joint: jointIn(say) }); // it takes no more than 200 characters
+for (const { id, say } of REQUESTS) answers[id] = await ask(say, { joint: jointIn(say) });
 
 test("a question that a card answers gets that card", () => {
   for (const [id, card] of Object.entries(HAS)) assert.ok(from(answers[id]).includes(card), `${id}: ${from(answers[id])}`);

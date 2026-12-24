@@ -40,15 +40,22 @@ export function parseCsv(text) {
   };
 }
 
-/** Where a column stands. `sheet` is what parseCsv returns, with a `name` for the messages. */
-export function positionOf({ name, columns, repeated }, column) {
+/**
+ * Where a column stands.
+ *
+ * :param sheet: what parseCsv returns, with a `name` for the messages. `headings` are the names to choose
+ *   from, if they are not simply all of them
+ * :param isOwn: the name comes from the file with the desk's own words, and not from the catalogue
+ */
+export function positionOf({ name, columns, repeated, headings = [...columns.keys()] }, column, isOwn = false) {
+  const asks = isOwn ? "the file with your own words names it" : "the catalogue asks for it";
   if (repeated?.has(column)) {
-    throw new PlainError(`${name} has more than one column "${column}", and the catalogue asks for it. Keep the right one, and give the others another name in the first line of the file.`);
+    throw new PlainError(`${name} has more than one column "${column}", and ${asks}. Keep the right one, and give the others another name in the first line of the file.`);
   }
   const at = columns.get(column);
   if (at !== undefined) return at;
-  const names = [...columns.keys()];
-  const known = names.length > MOST_TO_LIST ? "" : ` The file has: ${names.join(" | ")}.`;
+  const known = headings.length > MOST_TO_LIST ? "" : ` The file has: ${headings.join(" | ")}.`;
+  if (isOwn) throw new PlainError(`${name} has no column "${column}", but ${asks}.${known}`);
   throw new PlainError(`${name} has no column "${column}", and the catalogue asks for it. The catalogue is the same for all desks. So if your file has another name for this column, write that down in a file with your own words, and give it with --words. README.md shows how.${known}`);
 }
 

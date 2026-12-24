@@ -18,8 +18,8 @@ import { compare, hearing, openHalf, sealedHalf, sums } from "./helpers/understa
 // mistaken: messages with something invented in them. The rest is what a message says about the joint, about whom, about
 // their life, and whether somebody needs help today. A false alarm is a number to call that nobody needs.
 const BAR = {
-  open: { heard: 218, invented: 7, mistaken: 6, wrongJoint: 1, wrongPerson: 1, life: 53, inventedLife: 1, urgent: 11, falseAlarms: 0 },
-  sealed: { heard: 158, invented: 55, mistaken: 39, wrongJoint: 1, wrongPerson: 0, life: 24, inventedLife: 7, urgent: 5, falseAlarms: 2 },
+  open: { heard: 218, invented: 7, mistaken: 6, wrongJoint: 1, wrongPerson: 1, life: 53, inventedLife: 1, urgent: 12, falseAlarms: 0 },
+  sealed: { heard: 158, invented: 54, mistaken: 38, wrongJoint: 1, wrongPerson: 0, life: 24, inventedLife: 7, urgent: 7, falseAlarms: 1 },
 };
 const AT_LEAST = ["heard", "life", "urgent"];
 const HALVES = { open: openHalf, sealed: sealedHalf };

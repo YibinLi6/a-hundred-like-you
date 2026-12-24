@@ -225,12 +225,16 @@ for (const [name, { change, ...words }] of Object.entries(CHANGES)) {
   });
 }
 
-test("a key file that one program has used for an edition is refused by the other, and the same answers change nothing", { skip }, async () => {
+test("a key file that one program has used for an edition is refused by the other at the first look, and the same answers change nothing", { skip }, async () => {
   for (const [desk, first, other] of [["NORTH", "node", "python"], ["east", "python", "node"]]) {
     const table = path.join("site", desk.toLowerCase(), "tables", "walk-hip.bin"), was = readFileSync(at(table));
-    const { status, said } = await publish(desk, other, "site", "--list", listNumber);
-    assert.equal(status, 1, said);
-    assert.match(said, /has already published something else under this edition|This key file has published before/);
+    for (const list of [[], ["--list", listNumber]]) {
+      const { status, said } = await publish(desk, other, "site", ...list);
+      assert.equal(status, 1, said);
+      assert.match(said, /has already published something else under this edition|This key file has published before/);
+      assert.doesNotMatch(said, /List number|numbers are the same/, "nobody has to call the others once more");
+    }
+    assert.match((await publish(desk, first, "site")).said, /You have published just these answers already/);
     assert.equal((await publish(desk, first, "site", "--list", listNumber)).status, 0);
     assert.deepEqual(readFileSync(at(table)), was);
   }
@@ -276,17 +280,27 @@ test("the desk in Python stops when only some questions say which file they read
   assert.match(said, /Stopped\. Some questions have a joint, and some have none\. Those without one would count nobody\./);
 });
 
-test("the desk in Python says what to do with a file in Windows letters, and shows nothing of what is in it", { skip }, async () => {
-  const saved = `Before,After\nno,yes\nmüde,no\n`;
+test("the desk in Python says what to do with a file that it can't take, and shows nothing of what is in it", { skip }, async () => {
+  const [, part] = readFileSync(path.join(KIT, "README.md"), "utf8").split("\n## A desk in Python\n");
+  assert.match(part.split("\n## ")[0], /The page writes a small `answers\.csv` that this desk can read/);
+  const saved = `Before,After\nno,yes\nmüde,no\n`, noUtf8 = /is not in UTF-8\. In Excel, choose "CSV UTF-8" when you save it\./;
   write("windows/catalogue.json", CATALOGUE_TEXT);
   write("windows/roster.json", ROSTER_TEXT);
   writeKeys("windows/desk.private.json", ROSTER.desks[0]);
-  for (const [name, bytes] of [["csv", Buffer.from(saved, "latin1")], ["unicode-text", Buffer.from(`\ufeff${saved}`, "utf16le")]]) {
+  for (const [name, bytes, why] of [
+    ["windows-letters", Buffer.from(saved, "latin1"), noUtf8],
+    ["unicode-text", Buffer.from(`\ufeff${saved}`, "utf16le"), noUtf8],
+    ["a-title", `Our clinic\n${saved}`, /has no column "After"\./],
+    ["a-short-line", `${saved}no\n`, /A line of \S+ is longer or shorter than the first\./],
+    ["other-names", saved.replace("After", "Nachher"), /has no column "After"\./],
+    ["other-words", saved.replaceAll("no", "nein"), /Too many answers are not in the catalogue\./],
+  ]) {
     write(`windows/${name}.csv`, bytes);
     const { status, said } = await run("python", "publish", "--private", "windows/desk.private.json", "--roster", "windows/roster.json", "--catalogue", "windows/catalogue.json", "--answers", `windows/${name}.csv`, "--site", "windows/site");
     assert.equal(status, 1);
-    assert.match(said, new RegExp(`Stopped\\. windows/${name}\\.csv is not in UTF-8\\. In Excel, choose "CSV UTF-8" when you save it\\.`));
-    assert.doesNotMatch(said, /Before|yes|de,no/);
+    assert.match(said, why);
+    assert.match(said, /README\.md says under "A desk in Python" how to get a file that fits\./);
+    assert.doesNotMatch(said, /yes|de,no/);
   }
 });
 

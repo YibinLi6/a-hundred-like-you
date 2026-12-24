@@ -150,6 +150,22 @@ export function guide(world) {
     assert.match(await caption(page), /^Please keep what fits and drop the rest\./);
   });
 
+  test("whoever asks first of all how many were worse hears that number first", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
+    await page.locator("#say").fill("How many people were worse after it?");
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "more", exact: true }).waitFor();
+    const [knee, hip] = ["knee", "hip"].map((joint) => {
+      const [much, little, worse] = ["everyone", "next", "last"].map((part) => facts[`${joint}-better-${part}`].value);
+      return `${worse} of 100 people said their ${joint} problems were the same as before or worse, about six months after a new ${joint}, ${little} more said a little better, and ${much} said much better.`;
+    });
+    const [cut] = (await caption(page)).split("…");
+    assert.ok(cut.includes("the same as before or worse") && knee.startsWith(cut), cut);
+    await page.getByRole("button", { name: "more", exact: true }).click();
+    await page.locator("dialog[open]", { hasText: "said much better." }).waitFor();
+    assert.ok((await textOf(page, "dialog[open]")).includes(`${knee} ${hip}`), "all of it is one tap away");
+  });
+
   test("what the visitor taps never leaves the page, with a guide or without", async (t) => {
     const words = "Is there anything else about kneeling that I should ask about?";
     const visits = await Promise.all([{ start: 0, sex: "woman", disability: "yes" }, { start: 2, sex: "man", disability: "no" }].map(async (own, i) => {
@@ -239,6 +255,41 @@ export function guide(world) {
     await scene(page, "found");
     assert.equal(await page.locator("dialog.asked[open]").count(), 0);
     assert.equal(await textOf(page, "#found .leaf h3"), title);
+  });
+
+  test("an answer that comes late takes nothing away from somebody who has gone on", async (t) => {
+    const goesOn = {
+      async "to the next number"(page) {
+        await page.locator("#answer .next .btn", { hasText: "Next: sleep" }).click();
+        await page.waitForFunction(() => /at night/.test(document.querySelector("#answer:not(.asking) h1")?.textContent));
+      },
+      "further down the page": (page) => page.evaluate(() => scrollBy({ top: innerHeight, behavior: "instant" })),
+    };
+    const words = { 1440: ["What helps people kneel after the operation?", "What could help people kneel down after it?"], 390: ["What made kneeling easier for people?", "What do people say who can kneel again?"] };
+    for (const [width, height] of [[1440, 900], [390, 844]]) for (const [i, [where, go]] of Object.entries(goesOn).entries()) {
+      const desk = gate(), asked = words[width][i];
+      world.sites.model.when(asked, ({ tools }) => (tools.includes("website_find_evidence") ? desk.step() : null)); // the desk's own agent
+      t.after(desk.open);
+      const page = await openPage(t, world.sites, { width, height, kept: visitWith(["knee-kneel", "knee-night"]), place: KNEELING });
+      await answered(page);
+      await tell(page, asked);
+      await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
+      await page.waitForFunction(() => /^The evidence desk is/.test(document.querySelector("#guide .doing").textContent));
+      await go(page);
+      const reads = async () => [await titleOf(page), await page.evaluate(() => Math.round(scrollY))], before = await reads();
+      desk.open();
+      assert.match(await caption(page), /kneel/i);
+      await scene(page, "answer");
+      assert.deepEqual(await reads(), before, `${where}, ${width}x${height}`);
+
+      await page.locator("#guide").getByRole("button", { name: /^See the (card|\d cards)$/ }).click();
+      await scene(page, "found");
+      assert.equal(await titleOf(page), "Another website has answered.");
+      assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
+      await page.goBack();
+      await scene(page, "answer");
+      assert.equal(await titleOf(page), before[0]);
+    }
   });
 
   test("a name for a card that nobody knows is left out of a reply", async (t) => {

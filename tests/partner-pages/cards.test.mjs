@@ -57,8 +57,8 @@ function readNotes(document, text) {
   return { parts, words, raw, cards, links, notLinked: text(main).match(/\b[EH]\d\d\b/g) ?? [] };
 }
 
-/** "6 to 12", "81 of 100", "12 weeks" and "23 December 2026" with a space at which a line can break. */
-const LOOSE = /\d (?:to|of|out of|in|or) \d|\d (?:people|years?|months?|weeks?|days?|hours?|minutes?)\b|\d (?:January|February|March|April|May|June|July|August|September|October|November|December)\b|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}/g;
+/** "6 to 12", "81 of 100", "12 weeks" and "23 December 2026" with a space at which a line can break. Between two whole dates it may. */
+const LOOSE = /(?<!\u00a0\d{3})\d (?:to|of|out of|in|or) \d|\d (?:people|years?|months?|weeks?|days?|hours?|minutes?)\b|\d (?:January|February|March|April|May|June|July|August|September|October|November|December)\b|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}/g;
 /** The numbers to call that some words name. */
 const callsIn = (words) => [...words.matchAll(/(?<![\d,.])(?:999|111)(?![,.]?\d)/g)].map(([number]) => number);
 

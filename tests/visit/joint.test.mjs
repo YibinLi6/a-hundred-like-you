@@ -3,9 +3,11 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { read } from "../agents/helpers/source.mjs";
 import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { visitActions } = await load("sites/main/js/actions.js");
+const { knownAnswer } = await load("sites/main/js/route.js");
 const { sentencesIn } = await load("sites/main/js/sentences.js");
 
 const STAIRS = "I want to climb the stairs and kneel in my garden with my new knee.";
@@ -81,6 +83,52 @@ test("other words about a joint don't turn round what was tapped", async () => {
   }
 });
 
+test("nor what was kept: whoever tells of another joint keeps their number", async () => {
+  for (const words of ["My sister had a new hip last year. How long was she in hospital?", "My hip hurts too. Does that matter?", "Does limping hurt my hip?", "My husband had his hip done and he is dancing again", "And the hip?"]) {
+    const { visit } = await withGoals("I want to kneel in my garden again after my new knee");
+    tapAll(visit);
+    await visit.answer("knee-kneel");
+    visit.go("answer", "knee-kneel");
+    visit.say(words);
+    assert.deepEqual([visit.joint, visit.scene, visit.question, asked(visit)], ["knee", "answer", "knee-kneel", ["knee-kneel"]], words);
+    visit.say("No, it's my hip that needs doing, not my knee");
+    assert.equal(visit.joint, "hip", "a plain word counts");
+  }
+});
+
+test("and what is told of the other joint is no goal for this one", async () => {
+  for (const [words, goals] of [
+    ["My hip hurts too. Does that matter?", ["knee-kneel"]],
+    ["My husband had his hip done and he is dancing again", ["knee-kneel"]],
+    ["My hip hurts too. I also want to climb the stairs.", ["knee-kneel", "knee-stairs"]],
+  ]) {
+    const { visit } = await withGoals("I want to kneel in my garden again after my new knee");
+    visit.say(words);
+    visit.matchWords();
+    assert.deepEqual([visit.joint, asked(visit)], ["knee", goals], words);
+  }
+  const { visit } = await openVisit(); // who has only tapped a joint so far still tells what they want
+  visit.setJoint("knee");
+  visit.say("I want to climb the stairs with my new hip");
+  visit.matchWords();
+  assert.deepEqual(asked(visit), ["knee-stairs"]);
+});
+
+test("whoever has chosen what only people with the other joint were asked hears that", async () => {
+  const says = (visit) => knownAnswer(visit, { named: [], askedAt: new Set() }), { whatNext } = sentencesIn("en");
+  const { visit } = await openVisit();
+  visit.setJoint("knee");
+  visit.add("knee-kneel");
+  visit.say("It's my hip");
+  assert.equal(says(visit), "People with a new hip were not asked about kneeling. What else matters to you?");
+  visit.add("hip-socks");
+  visit.say("Sorry, my knee");
+  assert.equal(says(visit), "People with a new knee were not asked about putting on socks or tights. What else matters to you?");
+  visit.drop("g2");
+  visit.say("My knee");
+  assert.equal(says(visit), whatNext, "nobody has to hear of what they left out");
+});
+
 test("while the goals are on the page, or the pictures, somebody who says the joint stays there", async () => {
   for (const scene of ["arrive", "heard"]) {
     const { visit } = await withGoals(STAIRS);
@@ -133,4 +181,14 @@ test("the sheet asks nothing about the other joint", async () => {
   visit.say("It's my hip");
   assert.deepEqual(onTheSheet(visit), ["g1", "E14", "g2", "H03"]);
   assert.deepEqual(visit.sheet.more, []);
+});
+
+test("nor about the signs to look out for after an operation on it, which belong to no goal", async () => {
+  const { visit } = await withGoals("I want to climb the stairs with my new knee.");
+  const signs = JSON.parse(read("sites/recovery/cards.json")).find(({ joints, when }) => when === "urgent" && String(joints) === "knee");
+  visit.partners = { card: async () => ({ ...signs, desk: "recovery" }) };
+  await visit.showCards([signs.ref]);
+  assert.deepEqual(onTheSheet(visit), ["g1", signs.ref]);
+  visit.say("It's my hip");
+  assert.deepEqual([onTheSheet(visit), visit.sheet.more], [["g1"], []]);
 });

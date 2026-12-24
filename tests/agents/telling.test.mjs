@@ -27,6 +27,7 @@ test("what somebody only tells is no goal, though it has the words of one", () =
     "We drove to the hospital yesterday and waited three hours in the car park.", "I took the train to London to see a specialist.",
     "I sold my car last year.", "My wife does the shopping.", "My son plays football every Saturday.", "He used to work in a shop.",
     "I don't care about stairs, I live in a bungalow.", "I have no pain at all, just stiff.", "The night nurse was lovely.",
+    "I can't see the point of getting up.",
   ]) assert.deepEqual(heard(text), [], text);
   holds([["Since the stairs got too much she has been sleeping on the settee.", ["stairs"]]]);
 });
