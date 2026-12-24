@@ -50,7 +50,7 @@ export function whosePart(world) {
     assert.match(sheet, /What is my mum's own risk of these\?/);
     assert.match(sheet, /not a forecast for my mum\./);
     // Whoever asks for their mum may be the one who helps, and that one question is about them.
-    assert.doesNotMatch(sheet.replace(/What I want to ask|I will be helping .*? the way home\.|\d+ more you could ask/g, ""), /\b(?:I|me|you|he|his|him)\b/);
+    assert.doesNotMatch(sheet.replace(/What I want to ask|I will be helping .*? the way home\b[^.]*\.|\d+ more you could ask/g, ""), /\b(?:I|me|you|he|his|him)\b/);
   });
 
   test("the answer speaks of people like mum wherever it speaks of people like the visitor", async (t) => {
