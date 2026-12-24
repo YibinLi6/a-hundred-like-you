@@ -232,7 +232,8 @@ export function answer(page) {
 
   /** What the desks have sent so far, also when the guide has just asked them. */
   function drawBrought() {
-    const cards = visit.cards.filter((card) => card.desk === "evidence" && (card.goals.includes(page.places.now.question) || !card.goal)).length;
+    const { id, joint } = visit.questions.get(page.places.now.question);
+    const cards = visit.cards.filter((card) => card.desk === "evidence" && card.joints.includes(joint) && (card.goals.includes(id) || !card.goal)).length;
     fill(toHelp, together(t`What might help?`, cards > 0 && (cards === 1 ? t`1 card` : t`${cards} cards`)));
   }
 

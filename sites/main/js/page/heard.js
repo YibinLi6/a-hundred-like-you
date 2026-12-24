@@ -162,7 +162,7 @@ export function heard(page) {
     const kept = visit.goals.filter((goal) => goal.state !== "dropped"), questions = kept.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
     fill(title, titleFor(visit.goals));
     fill(under, questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`));
-    const loose = broughtBy(page, (card) => !card.goal);
+    const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));
     hasNext = kept.length > 0;
     fill(next, whatNext(questions));

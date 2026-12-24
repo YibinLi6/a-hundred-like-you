@@ -659,7 +659,8 @@ export class Visit extends Emitter {
   }
 
   #ready() {
-    const cards = this.cards.filter((card) => this.#isWanted(list(card.goals))), figures = this.figures.filter(({ question }) => this.#isWanted([question]));
+    const isTheirs = ({ joints }) => !this.#joint || joints.includes(this.#joint);
+    const cards = this.cards.filter((card) => isTheirs(card) && this.#isWanted(list(card.goals))), figures = this.figures.filter(({ question }) => this.#isWanted([question]));
     return readyQuestions({ goals: this.#open(), cards, figures, finder: this.finder, told: this.text });
   }
 

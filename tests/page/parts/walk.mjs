@@ -162,6 +162,23 @@ export function walk(world) {
     await scene(page, "heard");
   });
 
+  test("cards about the first joint are on no page of the other one", async (t) => {
+    const taps = { "now:hip-stairs": questions.get("hip-stairs").levels[0] };
+    const kept = visitWith(["knee-kneel", "knee-stairs"], { off: true, taps, cards: ["E01", "E08"] });
+    const page = await openPage(t, world.sites, { kept: { ...kept, brought: ["E01", "E08"] }, place: { scene: "heard" } });
+    const marks = page.locator("#heard .brought");
+    await marks.nth(1).waitFor();
+    await write(page, "Sorry, it's my hip, not my knee.");
+    await page.locator("#guide-box").press("Enter");
+    await page.waitForFunction((name) => [...document.querySelectorAll("#heard .band h2")].map((title) => title.innerText).join() === name, questions.get("hip-stairs").name);
+    assert.equal(await marks.count(), 0);
+    await page.getByRole("button", { name: "Next: how it went" }).click();
+    await answered(page);
+    const cards = page.locator("#help article");
+    await cards.first().waitFor();
+    assert.equal(await textOf(page, "#answer .down button"), `What might help? ${await cards.count()} cards`);
+  });
+
   test("where the other joint leaves no goal, the pictures for that joint are there", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { off: true }), place: KNEELING });
     await answered(page);
