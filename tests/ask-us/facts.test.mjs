@@ -328,6 +328,16 @@ lines("now", "hip-walk", [
   ["How many can walk for half an hour? She manages about ten minutes.", "2"],
 ]);
 
+// What they hope for may have a label, too.
+lines("now", "hip-pain", [
+  ["Goal: no pain.", null],
+  ["Desired outcome: no pain.", null],
+  ["Looking for: mild pain or none.", null],
+  ["She wishes for no pain.", null],
+  ["Her aim is to have no pain, she has severe pain.", "0"],
+  ["Now: severe. Goal: no pain.", "0"],
+].map(([said, wanted]) => [`${AFTER_THE_QUESTION["hip-pain"]} ${said}`, wanted]));
+
 // How it is now may stand in the question itself: nobody hopes for great difficulty.
 lines("now", "hip-socks", [
   ["New hip. How many can put on their socks with great difficulty? Person: a woman.", "1"],
@@ -567,7 +577,7 @@ lines("now", "knee-kneel", [
 
 // Before a colon the word itself says nothing yet. What stands behind it does, if it is a yes, a no or a degree.
 const DISABILITY = {
-  yes: ["Disability: yes.", "Disability: Moderate.", "Disability: slight.", "Disability: some.", "Disability: moderate to severe.", "Disability: yes, a slight one.", "Disability - moderate.", "Disability? Yes.", "Disability: she has one.", "Disability: considers herself disabled.", "Disability: severe, uses a wheelchair.", "Disability status: disabled.", "Has a disability: yes."],
+  yes: ["Disability: yes.", "Disability: Moderate.", "Disability: slight.", "Disability: some.", "Disability: moderate to severe.", "Disability: yes, a slight one.", "Disability - moderate.", "Disability? Yes.", "Disability: she has one.", "Disability: considers herself disabled.", "Disability: severe, uses a wheelchair.", "Disability: moderate (walks with a stick).", "Disability status: disabled.", "Has a disability: yes."],
   no: ["Disability: no.", "Disability: None.", "Disability: no known disability.", "Disability: no other disability.", "Disability: does not consider herself disabled.", "Disability: isn't disabled.", "Disability: she has none.", "Disability: she says no.", "Disability: no, but anxious.", "Disability - none known.", "Disability? No.", "Disabled? No.", "Disabled: no.", "Any disability: no."],
   "": ["Disability: none mentioned.", "Disability: none reported.", "Disability: no information given.", "Disability: no one asked.", "Disability: she didn't say.", "Disability: unknown.", "Disability: N/A.", "Disability: ?", "Disability: maybe.", "Disability: only the knee.", "Disability: knee osteoarthritis.", "Disability: uses a stick.", "Disability: severe arthritis.", "Disability: moderate difficulty walking.", "Disability: blind."],
 };

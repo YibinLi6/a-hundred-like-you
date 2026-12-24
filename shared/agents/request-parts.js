@@ -19,7 +19,7 @@ const NOT_KNOWN = /\b(?:not|never|isnt|wasnt|didnt|doesnt|dont|havent|hasnt)\b(?
 export const LITTLE_OR_NO = "littleorno";
 
 /** What somebody wants or asks about says nothing about today, and neither does what comes after. */
-const WISHED = /\b(?:will|wont|would|want|wants|wanting|hope|hopes|hoping|(?:like|love) to|how (?:many|often|likely|far|difficult|hard|easy|easily|well|painful)|what share|once (?:they|he|she|i|we|you)|to be able)\b/;
+const WISHED = /\b(?:will|wont|would|want|wants|wanting|hope|hopes|hoping|wish|wishes|goals?|aims?|outcomes?|target|expectations?|looking for|(?:like|love) to|how (?:many|often|likely|far|difficult|hard|easy|easily|well|painful)|what share|once (?:they|he|she|i|we|you)|to be able)\b/;
 const AFTER = /\b(?:after|following|afterwards|afterward|again)\b/;
 const USED_TO = /\bused to\b/;
 const WISH_BEGINS = new RegExp([WISHED, USED_TO, START].map(({ source }) => source).join("|"));
@@ -111,6 +111,7 @@ export function itemsOf(text) {
     .replace(/\bcan neither\b/gi, "can't")
     .replace(/\b(?:anxious|anxiety|depress(?:ed|ion)|low|down) (?:or|and) (?:anxious|anxiety|depress(?:ed|ion)|low|down)(?=\s*:)/gi, "anxious")
     .replace(/\b(disability(?: status)?|disabled)\s*(?:(?:=|->|[-–])\s+|\?\s*(?=(?:yes|no|none|not)\b))/gi, "$1: ")
+    .replace(/\b(disab\w*(?: \w+)?:[^.;:(]*?)\s*\(([^)]*)\)/gi, "$1, $2") // "Disability: moderate (walks with a stick)"
     .replace(DEGREE_AFTER, (_, what, when, how) => `${{ none: "no", "a lot": "a lot of" }[how.toLowerCase()] ?? how} ${what}${when}`);
   const pieces = whole.split(/([.!?;|\n]+)|(?<!\bdisab\w*(?: \w+)?):\s+(?=(?:i|my|he|she|his|her|we|our)\b)/i);
   return pieces.flatMap((sentence, i) => (i % 2 ? [] : partsOf(sentence, (pieces[i + 1] ?? "").includes("?") || HOW_MANY.test(sentence) || WONDERS.test(sentence))));
