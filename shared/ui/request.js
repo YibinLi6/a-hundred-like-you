@@ -5,8 +5,9 @@
 //
 // From then on it answers agents.askVisitor. A question to another site may bring a `title` of its own,
 // and a sentence that says `why` it is asked. The answer is "allow", "always", "decline" or "another":
-// the visitor means another site than this one. `other` can take over a kind of question the site
-// wants to ask in its own way: { hospital: ({ request, signal }) => "allow" | "decline" }.
+// the visitor means another site than this one. With `once` there is no "always", because an AI wrote these
+// words, and nobody can say yes to its next ones before they have read them. `other` can take over a kind of
+// question the site wants to ask in its own way: { hospital: ({ request, signal }) => "allow" | "decline" }.
 
 import { el, fill } from "./dom.js";
 import { CLERKS, giver, taker } from "./handover.js";
@@ -50,7 +51,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
   const party = ([name, whose, address], { id = null, more = null } = {}) => el("p", {},
     el("span", { id }, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)]), more && [el("br"), more]);
 
-  function draw({ kind, site, request, title, why }) {
+  function draw({ kind, site, request, title, why, once = false }) {
     const partner = kind === "partner";
     const words = el("blockquote", { class: sizeOf(request), id: "request-words", dir: "auto", lang: langOf(request) }, request);
     fill(sheet.title, partner ? title ?? say.title : say.action);
@@ -64,7 +65,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
         : words,
       el("div", { class: "row" },
         el("div", { class: "row yes-no" }, button(partner ? say.send : say.allow, "allow", "btn"), button(partner ? say.decline : say.refuse, "decline")),
-        partner && button(say.always, "always")));
+        partner && !once && button(say.always, "always")));
   }
 
   function put(question) {

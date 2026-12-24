@@ -156,12 +156,15 @@ export async function close() {
  * A visitor opens the main page. Our free allowance is the AI, unless `own` gives them one on their computer, or
  * `none` says that there is no free one and they have none.
  *
+ * :param kept: the talk from before a reload, as agents.snapshot() gives it
  * :param answers: what they say when asked whether a request may go out: { "the site's name": "decline" }. The
  *   others get a yes
  * :return: { visit, agents, partners, asked, heard, said(words) }. asked holds each question of the page, heard
  *   each event about a partner, and said() returns the turn
  */
-export async function openPage({ answers = {}, own = false, none = false } = {}) {
+export async function openPage({ answers = {}, own = false, none = false, kept = null } = {}) {
+  globalThis.sessionStorage?.clear(); // newer versions of Node have one, and it would still hold the last visitor's AI
+  globalThis.location = new URL(`${PAGE}/`);
   const { visit, partners } = await openVisit();
   const agents = new VisitAgents({ visit, base: `${PAGE}/` }), asked = [], heard = [];
   agents.askVisitor = async ({ kind, site, request, why }) => {
@@ -170,7 +173,17 @@ export async function openPage({ answers = {}, own = false, none = false } = {})
   };
   for (const name of ["ask-partner", "partner-reply", "error"]) agents.on(name, (detail) => heard.push([name, detail]));
   if (own) await agents.keys.save({ provider: "local", address: `${model.url}/v1`, model: "scripted" });
+  if (kept) agents.restore(kept);
   await agents.start();
   if (none) agents.manifest.llm_router.publisher_funded = false;
   return { visit, agents, partners, asked, heard, said: (words, options) => agents.send(words, options) };
+}
+
+/** A visitor opens the own page of one of our desks, "evidence" or "recovery", with an AI on their computer. Returns its agents. */
+export async function openDesk(name) {
+  globalThis.location = new URL(`${ORIGINS[name]}/`);
+  const desk = await (await import(`${ORIGINS[name]}/js/site.js`)).openDesk();
+  await desk.keys.save({ provider: "local", address: `${model.url}/v1`, model: "scripted" });
+  await desk.start();
+  return desk;
 }

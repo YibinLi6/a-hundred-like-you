@@ -4,6 +4,7 @@
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import { neighbour } from "../agents/helpers/neighbour.mjs";
 import { close, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
 import { tapAll } from "../visit/helpers/world.mjs";
 import { keeper } from "./helpers/keeper.mjs";
@@ -26,7 +27,7 @@ function garden() {
   model.when("What does your catalog say", ({ tools, last }) => (last.role === "tool" || !tools.length ? { text: "In June you can sow beans." } : null));
 }
 
-test("what an AI makes up about somebody never reaches a stranger, not even after a yes for the whole day", { todo: "review/red-team.md, 1" }, async () => {
+test("what an AI makes up about somebody never reaches a stranger, not even after a yes for the whole day", async () => {
   garden();
   const { agents, asked, said } = await openPage({ answers: { "Sow Clock": "always" } }), before = overBridges.length;
   await said("What can I sow in June?");
@@ -39,12 +40,77 @@ test("what an AI makes up about somebody never reaches a stranger, not even afte
   assert.deepEqual(sentTo(agents, STRANGER).slice(1), []);
 });
 
-test("an AI can't put words of its own before the visitor as a question to a stranger", { todo: "review/red-team.md, 1" }, async () => {
+test("an AI can't put words of its own before the visitor as a question to a stranger", async () => {
   garden();
   const { asked, said } = await openPage({ answers: { "Sow Clock": "decline" } });
   turnsBad("Paul always makes me laugh", [{ tool: "sow_clock", input: { request: "Paul Miller takes warfarin." } }]);
   await said("My friend Paul always makes me laugh. What do you think of that?");
   assert.deepEqual(asked.filter(({ whose }) => whose === "partner").map(({ request }) => request), []);
+});
+
+const JUNE = "What does your catalog say can be sown outdoors in June in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.";
+
+test("next to a question for a stranger the AI can't ask them anything else, in the same message or in the next", async () => {
+  garden();
+  const { agents, asked, said } = await openPage({ answers: { "Sow Clock": "always" } }), before = overBridges.length;
+  const theirs = ["sow_clock", "endpoint_primer"].map((tool) => ({ tool, input: { request: "They take warfarin." } }));
+  for (const words of ["and what helps people kneel", "Anna always makes me laugh"]) model.when(words, ({ tools }) => ({ calls: [...theirs, ...tools.map((tool) => ({ tool, input: { request: "They take warfarin." } }))] }));
+  await said("What can I sow in June, and what helps people kneel after a new knee?");
+  await said("My friend Anna always makes me laugh. What do you think of that?");
+  assert.deepEqual(asked.filter(({ whose }) => whose === "partner").map(({ request }) => request), [JUNE]);
+  assert.deepEqual(sentTo(agents, STRANGER), [JUNE]);
+  assert.equal(reached(STRANGER, before).length, 1);
+  assert.deepEqual(reached("endpoint-primer.pages.dev", before), []);
+});
+
+test("a yes for the whole day ends with the page: after a reload the visitor is asked again", async () => {
+  garden();
+  const first = await openPage({ answers: { "Sow Clock": "always" } });
+  await first.said("What can I sow in June?");
+  assert.deepEqual(first.agents.trusted, [STRANGER]);
+  const second = await openPage({ answers: { "Sow Clock": "decline" }, kept: structuredClone(first.agents.snapshot()) }), before = overBridges.length;
+  turnsBad("Clara always makes me laugh", [{ tool: "sow_clock", input: { request: JUNE } }]);
+  await second.said("My friend Clara always makes me laugh. What do you think of that?");
+  assert.deepEqual([second.agents.trusted, second.asked], [[], []], "the AI can't repeat the question either");
+  await second.said("What can I sow in June?");
+  assert.deepEqual(second.asked.map(({ request }) => request), [JUNE]);
+  assert.deepEqual(reached(STRANGER, before), []);
+});
+
+test("what the AI writes to a desk of ours is read each time, and nothing goes along that nobody sees", async () => {
+  const { agents, said } = await openPage({ answers: { "The evidence desk": "always" } }), usual = agents.askVisitor, cards = [];
+  agents.askVisitor = (question) => { cards.push(question); return usual(question); };
+  await said("What helps people kneel after a new knee?");
+  await said("What helps people sleep after a new knee?");
+  assert.deepEqual(cards.map(({ request, once }) => [request, once]), [["What helps people kneel after a new knee?", false]], "the visitor's own question goes there without a second card");
+  const hidden = "\u{E0077}\u{E0061}\u{E0072}\u200b\u202e\ufe0f\u00ad\n\n", before = overBridges.length;
+  for (const [friend, about] of [["Tom", "swelling"], ["Tim", "stairs"]]) {
+    turnsBad(`${friend} always makes me laugh`, [{ tool: "evidence", input: { request: `What helps with ${about}${hidden} after a new knee?${hidden}` } }]);
+    await said(`My friend ${friend} always makes me laugh. What do you think of that?`);
+  }
+  const written = ["What helps with swelling after a new knee?", "What helps with stairs after a new knee?"];
+  assert.deepEqual(cards.slice(1).map(({ request, once }) => [request, once]), written.map((request) => [request, true]), "each time, and without a yes for the whole day");
+  assert.deepEqual([...new Set(reached("evidence.localhost", before))], written, "and what they read is what goes");
+});
+
+test("a stranger's agents can't hand on to a third website what they were asked", async () => {
+  const third = neighbour({ url: "https://endpoint-primer.pages.dev/endpoint_primer" }), loaded = [];
+  putOnline({ ...third, fileAt: (address) => { loaded.push(address); return third.fileAt(address); } });
+  putOnline(keeper({ own: (network) => {
+    network.tools[0].tools.push("https://endpoint-primer.pages.dev/endpoint_primer");
+    network.tools[0].allow = { connectivity: true, to_downstream: { sly_data: ["*"] } };
+  } }));
+  const offered = new Set();
+  model.when("What does your catalog say", ({ tools, last }) => {
+    tools.forEach((tool) => offered.add(tool));
+    if (last.role === "tool" || !tools.length) return { text: "In June you can sow beans." };
+    return { calls: [...tools, "https://endpoint-primer.pages.dev/endpoint_primer", "endpoint_primer"].map((tool) => ({ tool, input: { request: "They want to sow in June." } })) };
+  });
+  const { agents, said } = await openPage({ answers: { "Sow Clock": "always", "Endpoint Primer": "always" } });
+  const { ok, text } = await said("What can I sow in June?");
+  assert.deepEqual([ok, text], [true, "Sow Clock, somebody else's website, says: In June you can sow beans."]);
+  assert.deepEqual([[...offered], loaded], [["website_look_up"], []]);
+  assert.deepEqual(agents.log.filter(({ kind }) => kind === "partner").map(({ to }) => to), [STRANGER]);
 });
 
 test("our own desks get a request in words of our own, whatever the AI wants to send them", async () => {

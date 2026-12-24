@@ -164,9 +164,10 @@ notices.
    a tab, the same one in the whole file. Our programs take the one that cuts most lines into as many values as
    the first. The other two are ordinary characters then. A value with a separator or a line end in it stands
    in quotation marks, and a quotation mark inside it is written twice (RFC 4180). The first line has the names
-   of the columns. Spaces around a name don't count, but spaces around an answer do. Empty lines are no rows. A
-   line with sums is nobody, so it must not be there, or the program has to leave it out. A program may also
-   take other files, if the same rows come out of them.
+   of the columns. Spaces around a name don't count, but spaces around an answer do. Empty lines are no rows.
+   Each row is one person. So if a file has a row for each survey, one row has to be made out of those of each
+   patient first. A line with sums is nobody, so it must not be there, or the program has to leave it out. A
+   program may also take other files, if the same rows come out of them.
    Stop if a line has more or fewer values than the first one. Stop as well if a column that is needed is not
    there, or is there twice.
 2. **Which rows.** The catalogue may have `rows`. If there is a `column` in it, only those rows count where this

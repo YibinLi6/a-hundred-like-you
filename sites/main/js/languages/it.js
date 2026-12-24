@@ -64,6 +64,7 @@ export default {
 
   between: [", ", ", e ", "."],
   thanBefore: ["per {n} su 100 andava meglio di prima dell'operazione", "per {n} era uguale", "per {n} andava peggio", "per {n} su 100 era come prima dell'operazione", "per nessuno andava peggio"],
+  worseFirst: (joint) => [`hanno detto che i loro problemi ${JOINT[joint].at} erano uguali a prima o peggiori`, "{n} hanno detto che andavano molto meglio"],
 
   within: (usual, low, high) => `Questo rientra in ciò che fa il caso: ${usual}, e solo per caso un ospedale con tante risposte così sta fra ${low} e ${high}.`,
   outside: (usual, low, high) => `Questo è un po' fuori da ciò che di solito fa il caso: ${usual}, e solo per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}, ma non tutti.`,
@@ -135,6 +136,9 @@ export default {
   heardBut: (words, others) => `Ho sentito ${words}, ma a nessuno è stato chiesto di ${others}.`,
   nobodyAsked: (others) => `A nessuno è stato chiesto di ${others}.`,
   notAsked: "Questo non è stato chiesto a nessuno.",
+  onlyThere: { kneel: "se riuscivano a inginocchiarsi", giveway: "se avevano la sensazione che il ginocchio potesse cedere", sudden: "se avevano fitte improvvise", socks: "se riuscivano a infilarsi da sole calzini, calze o collant" },
+  notWith: (joint, topics) => `Alle persone con ${{ knee: "un ginocchio nuovo", hip: "un'anca nuova" }[joint]} non è stato chiesto ${topics}.`,
+  whatElse: "Che cos'altro conta per lei?",
   closest: (question, could) => `La domanda più vicina: quante persone ${could}?`,
   whichJoint: "Si tratta del ginocchio o dell'anca?",
   choice: "Se operarsi o no lo decide lei con il suo chirurgo.",

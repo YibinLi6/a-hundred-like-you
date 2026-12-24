@@ -107,6 +107,8 @@ row for each survey and a date of birth instead of an age, and one of them write
   original.
 - **Real answers of this kind are not public.** For those we suggest at least ten hospitals, and
   [noise](#noise-for-data-that-is-not-public) protects people as well. The example has neither, to keep it short.
+  Ask your privacy officer first. What [our two pages for hospitals](https://a-hundred.like-you.workers.dev/kit/for-hospitals/)
+  say about the law is about the United Kingdom.
 
 ## From a CSV to a published region
 
@@ -223,11 +225,11 @@ from a folder or from its web address. Making the list and packing the region, s
 `desk.mjs`. The files are the same, so one region can have desks of both kinds. But stay with one of the two for
 a whole edition, because each keeps its own note of what it published.
 
-It does less than `desk.mjs`. Your file has to be in UTF-8, use the words of the catalogue, and have one row for
-each patient and no line with sums. If yours is different, open it on our [kit
-page](https://a-hundred.like-you.workers.dev/kit/#your-file) together with your group's catalogue. The page writes a
-small `answers.csv` that this desk can read. The desk in Python doesn't notice when best and worst are swapped in a
-column, and it gives no figures of a desk's own.
+It does less than `desk.mjs`. Your file has to be in UTF-8, have one row for each patient, use the words of the
+catalogue, and have no line with sums. If yours is different, open it on our
+[kit page](https://a-hundred.like-you.workers.dev/kit/#your-file) together with your group's catalogue.
+The page writes a small `answers.csv` that this desk can read. The desk in Python doesn't notice when a patient has
+two rows, or when best and worst are swapped in a column, and it gives no figures of a desk's own.
 
 Its first version was written from our documents alone, without a look at our code. What the documents lacked
 then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of their own.

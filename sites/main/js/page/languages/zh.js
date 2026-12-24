@@ -883,20 +883,24 @@ const sentences = {
   "After a new knee: signs that need a call at once": "换膝关节后：需要马上打电话的信号",
   "After a new hip: signs that need a call at once": "换髋关节后：需要马上打电话的信号",
   "Call {1} or go to A&E if": "如果出现下面的情况，请拨打{1}或去急诊（A&E）",
-  "it is suddenly hard to breathe, or you are breathing very fast": "突然呼吸困难，或呼吸非常快",
+  "it gets hard to breathe, or you are breathing very fast": "呼吸变得困难，或呼吸非常快", // not read yet
+  "your leg hurts or swells and you feel short of breath": "腿痛或腿肿，并且觉得气短", // not read yet
+  "your hip or leg hurts or swells and you feel short of breath": "髋部或腿疼痛、肿胀，并且觉得气短", // not read yet
   "your chest or upper back hurts": "胸口或上背部疼痛",
   "your heart is beating very fast, or you have passed out": "心跳非常快，或晕倒过",
-  "your new hip suddenly hurts very badly, with or without a fall, and you can't move it or stand on it": "新换的髋关节突然剧烈疼痛（不管有没有摔倒），而且动不了，或那条腿撑不住身体",
+  "you have a very high or very low temperature, or can't stop shivering": "体温非常高或非常低，或止不住地发抖", // not read yet
+  "your new hip suddenly hurts very badly, with or without a fall": "新换的髋关节突然剧烈疼痛（不管有没有摔倒）", // not read yet
   "your leg suddenly looks shorter, or turned in or out": "腿突然看起来变短了，或向内、向外歪了",
-  "you can no longer walk or put weight on the leg, even without a fall": "不能走路了，或那条腿撑不住身体，即使没有摔倒过",
+  "you can't move the hip, or can no longer walk or put weight on the leg, even without a fall": "髋关节动不了，或不能走路了，或那条腿撑不住身体，即使没有摔倒过", // not read yet
   "you have very bad hip pain after a fall or an injury": "摔倒或受伤后，髋关节剧烈疼痛",
   "your hip or leg tingles or has lost feeling after a fall or an injury": "摔倒或受伤后，髋部或腿发麻，或失去知觉",
+  "your leg looks bent or twisted after a fall or an injury": "摔倒或受伤后，腿看起来弯了或扭歪了", // not read yet
   "you are confused or not making sense, or your speech is slurred": "神志不清、说话没有条理，或口齿不清",
   "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)": "皮肤发青发紫、苍白或出现斑块（肤色较深的人，请看手掌或脚底）",
   "you have a rash that does not fade when you press it": "身上有皮疹，按压时不褪色",
   "you feel unwell and think that something is seriously wrong": "感觉很不舒服，并觉得出了严重的问题",
-  "It could be a blood clot in the lungs, or an infection that has spread. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "这可能是肺部有血栓，或感染已经扩散。不要自己开车。请别人送您去，或打999叫救护车。带上您的药。",
-  "It could be a blood clot in the lungs or an infection that has spread. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "这可能是肺部有血栓，或感染已经扩散。也可能是骨折，或新换的髋关节脱位了。不要自己开车。请别人送您去，或打999叫救护车。如果那条腿撑不住身体，请拨打999。带上您的药。",
+  "It could be a blood clot in the lungs, a broken bone, or an infection that has spread. Older people can have such an infection without a fever. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "这可能是肺部有血栓、骨折，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。不要自己开车。请别人送您去，或打999叫救护车。带上您的药。", // not read yet
+  "It could be a blood clot in the lungs or an infection that has spread. Older people can have such an infection without a fever. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "这可能是肺部有血栓，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。也可能是骨折，或新换的髋关节脱位了。不要自己开车。请别人送您去，或打999叫救护车。如果那条腿撑不住身体，请拨打999。带上您的药。", // not read yet
   "Call {1} if": "如果出现下面的情况，请拨打{1}",
   "you have fallen and can't get up": "您摔倒了，起不来",
   "you have fallen and may have hurt your head, neck, back or hip": "您摔倒了，可能伤到了头、颈、背或髋部",
@@ -905,11 +909,10 @@ const sentences = {
   "your leg throbs or cramps": "腿一跳一跳地痛，或抽筋",
   "your hip or leg throbs or cramps": "髋部或腿一跳一跳地痛，或抽筋",
   "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": "一条腿（常常是小腿肚）比之前更肿、摸起来发热，或变红、变青、颜色变深（肤色较深时不容易看出来）",
-  "you have a high temperature, or you feel hot, cold or shivery": "发烧，或觉得发热、发冷、打寒战",
+  "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "发烧，或觉得发热、发冷、打寒战，但没有感到病得很重", // not read yet
   "the wound leaks or has pus coming out": "伤口渗液或流脓",
   "redness, soreness, swelling or pain in the knee gets worse or does not get better": "膝关节发红、酸痛、肿胀或疼痛，越来越重或没有好转",
   "redness, soreness, swelling or pain in the hip or leg gets worse or does not get better": "髋部或腿发红、酸痛、肿胀或疼痛，越来越重或没有好转",
-  "very bad hip pain starts suddenly, but you can still stand and walk": "髋关节突然剧烈疼痛，但还能站、能走",
   "your hip is swollen and hot, or the skin around it changes colour": "髋部又肿又热，或周围的皮肤变了颜色",
   "you are coughing up blood": "咳血",
   "It could be an infection or a blood clot. You can also use 111 online.": "这可能是感染或血栓。您也可以使用网上的111服务。",
@@ -917,7 +920,7 @@ const sentences = {
   "you can't move the knee or put any weight on it": "膝关节动不了，或完全撑不住身体",
   "the knee is very painful, badly swollen or has changed shape": "膝关节非常痛、肿得厉害或变了形",
   "you have had a fall and are hurt or feel unwell": "您摔倒后受了伤，或感觉不舒服",
-  "you have hit your head and take blood thinners": "您撞到了头，并且正在用抗凝血药（防血栓的药）",
+  "you have knocked your head without falling, and you take blood thinners": "您没有摔倒，但撞到了头，并且正在用抗凝血药（防血栓的药）", // not read yet
   "you are not sure whether to call 999": "您不确定该不该拨打999",
   "They can tell you where to get help.": "他们会告诉您可以去哪里求助。",
   "They can tell you where to get help. Call 111 too if you are not sure whether to call 999.": "他们会告诉您可以去哪里求助。如果您不确定该不该拨打999，也请拨打111。",
@@ -1018,7 +1021,7 @@ const sentences = {
   "What must I be able to do before I go home, and whom do I call if something worries me?": "回家之前，我必须能做到什么？如果有什么事让我担心，该给谁打电话？",
   "How should I get in and out of a car, and how soon could I take a bus?": "我应该怎样上下汽车？多久以后可以坐公交车？",
   "My stairs at home are like this. How should I go up and down them at first?": "我家的楼梯是这样的。刚开始我应该怎么上下楼？",
-  "Which painkillers will I get, how long do I take them, and what if they make me feel ill?": "我会拿到哪些止痛药？要吃多久？如果吃了不舒服怎么办？",
+  "Which painkillers will I get, which of my own may I still take, and what if they make me feel ill?": "我会拿到哪些止痛药？家里原有的止痛药，哪些还可以吃？如果吃了不舒服怎么办？", // not read yet
   "Who will check my wound and take out the stitches, and when?": "谁来检查我的伤口、给我拆线？什么时候？",
   "How will you protect me from blood clots, for how long, and when should I call?": "怎样帮我预防血栓？要预防多久？什么情况下我应该打电话？",
   "When may I shower, and how do I get socks and shoes on without bending too far?": "我什么时候可以淋浴？怎样穿袜子和鞋，才不会弯腰太多？",
@@ -1038,7 +1041,7 @@ const sentences = {
   "Which sports may I go back to, and when? Which should I leave out?": "我可以重新做哪些运动？什么时候可以开始？哪些最好不要做？", // not read yet
   "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "皮肤发麻、关节发热或有响声，多长时间内算正常？什么时候我应该给您打电话？", // not read yet
   "How long will the operation take, and can I be asleep or drowsy for it?": "手术要做多久？手术时我可以睡着，或者半睡半醒吗？", // not read yet
-  "When must I stop eating and drinking, and which of my medicines may I take that day?": "我从什么时候起不能再吃东西、喝水？平时吃的药，哪些当天可以吃？", // not read yet
+  "When must I stop eating and drinking, which medicines must I stop before, and which may I take that day?": "我从什么时候起不能再吃东西、喝水？哪些药要提前几天停？当天可以吃哪些药？", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
@@ -1073,6 +1076,7 @@ const sentences = {
   "{1} says:": "{1}说：",
   "See the card": "看这张卡片",
   "See the {1} cards": "看这{1}张卡片",
+  "See what came back": "看收到的回答", // not read yet
   "{1}, at {2}": "{1}，{2}",
 
   // What it crosses out, and why: "Tachado: un número sin fuente y un plazo sin fuente."

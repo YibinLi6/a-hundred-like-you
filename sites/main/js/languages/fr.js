@@ -65,6 +65,7 @@ export default {
 
   between: [", ", ", et ", "."],
   thanBefore: ["pour {n} sur 100, c'était mieux qu'avant l'opération", "pour {n} c'était pareil", "pour {n} c'était moins bien", "pour {n} sur 100, c'était comme avant l'opération", "pour personne ce n'était moins bien"],
+  worseFirst: (joint) => [`ont dit que leurs problèmes ${JOINT[joint].of} étaient les mêmes qu'avant ou pires`, "{n} ont dit que cela allait beaucoup mieux"],
 
   within: (usual, low, high) => `C'est dans ce que fait le hasard : ${usual}, et par le seul hasard un hôpital avec autant de réponses se situe entre ${low} et ${high}.`,
   outside: (usual, low, high) => `C'est un peu en dehors de ce que fait d'habitude le hasard : ${usual}, et par le seul hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}, mais pas tous.`,
@@ -136,6 +137,9 @@ export default {
   heardBut: (words, others) => `J'ai entendu ${words}, mais personne n'a été interrogé sur ${others}.`,
   nobodyAsked: (others) => `Personne n'a été interrogé sur ${others}.`,
   notAsked: "Personne n'a été interrogé là-dessus.",
+  onlyThere: { kneel: "si elles pouvaient s'agenouiller", giveway: "si elles avaient l'impression que le genou allait lâcher", sudden: "si elles avaient des douleurs vives et soudaines", socks: "si elles pouvaient mettre seules leurs chaussettes, leurs bas ou leurs collants" },
+  notWith: (joint, topics) => `On n'a pas demandé aux personnes avec ${{ knee: "un nouveau genou", hip: "une nouvelle hanche" }[joint]} ${topics}.`,
+  whatElse: "Qu'est-ce qui compte encore pour vous ?",
   closest: (question, could) => `La question la plus proche : combien de personnes ${could} ?`,
   whichJoint: "S'agit-il du genou ou de la hanche ?",
   choice: "Se faire opérer ou non, c'est à vous et à votre chirurgien d'en décider.",
