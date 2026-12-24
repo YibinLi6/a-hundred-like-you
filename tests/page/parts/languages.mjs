@@ -123,29 +123,36 @@ export function languages(world) {
     }
   });
 
-  test("zh: no button is torn in the middle of a word, only behind a colon", async (t) => {
-    const page = await inside(t, CHINESE, { kept: visitWith(["knee-kneel", "knee-work", "knee-transport"]), place: { scene: "answer", question: "knee-kneel" } });
-    for (const question of ["knee-kneel", "knee-work"]) {
-      await goTo(page, { scene: "answer", question });
-      await answered(page);
+  test("zh: no headline and no button is torn in the middle of a word, and no space is heard where a line may end", async (t) => {
+    const refs = ["H01", "H11", "E17"], LARGE = "main :is(h1, h2, h3, h4, .t-title, .btn):not(.result)";
+    const page = await inside(t, CHINESE, { kept: visitWith(["knee-kneel", "knee-transport"], { off: true, cards: refs }), place: { scene: "answer", question: "knee-kneel" } });
+    const chrome = await page.context().newCDPSession(page), torn = [];
+    for (const place of [{ scene: "answer", question: "knee-kneel" }, { scene: "answer", question: "knee-transport" }, { scene: "answer", view: "found", refs, question: "knee-transport" }, { scene: "sheet" }]) {
+      await goTo(page, place);
+      await page.locator(place.view === "found" ? "#found .leaf" : place.scene === "sheet" ? "#sheet .paper h3" : "#answer .next .btn").first().waitFor();
       for (const [width, height] of WIDTHS) {
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(150);
-        const lines = await page.locator("#answer .next .btn").evaluate((button) => {
-          const lines = [], walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT), range = document.createRange();
-          for (let node, last = null; (node = walker.nextNode());) for (let i = 0; i < node.length; i++) {
+        // A line may only begin where a piece of the text begins, or behind a mark.
+        torn.push(...await page.locator(LARGE).evaluateAll((all) => all.filter((one) => one.checkVisibility() && !one.closest("[lang|=en]")).flatMap((one) => {
+          const walker = document.createTreeWalker(one, NodeFilter.SHOW_TEXT), range = document.createRange(), torn = [];
+          for (let node, last = -Infinity; (node = walker.nextNode());) for (let i = 0; i < node.length; i++) {
             range.setStart(node, i);
             range.setEnd(node, i + 1);
-            const { top } = range.getBoundingClientRect();
-            if (last === null || top - last > 8) lines.push("");
-            lines.push(lines.pop() + node.data[i]);
-            last = top;
+            const { left, width } = range.getBoundingClientRect();
+            if (width === 0) continue;
+            if (left < last && i > 0 && !/[\s，。：；？！、）”]/.test(node.data[i - 1])) torn.push(`${innerWidth}: ${node.data.slice(0, i)} / ${node.data.slice(i)}`);
+            last = left;
           }
-          return lines;
-        });
-        assert.ok(lines.slice(0, -1).every((line) => line.endsWith("：")), `at ${width} by ${height}: ${lines.join(" / ")}`);
+          return torn;
+        })));
       }
+      const { nodes } = await chrome.send("Accessibility.getFullAXTree");
+      const names = nodes.filter(({ ignored, role }) => !ignored && ["heading", "button"].includes(role?.value)).map(({ name }) => name?.value ?? "");
+      assert.ok(names.some((name) => /\p{Script=Han}{6}/u.test(name)), "there are Chinese names");
+      assert.deepEqual(names.filter((name) => /\p{Script=Han} \p{Script=Han}/u.test(name)), [], JSON.stringify(place));
     }
+    assert.deepEqual(torn, []);
   });
 
   for (const language of [SPANISH, CHINESE]) {

@@ -117,7 +117,7 @@ export function signs(card, { large = false, say = asItIs } = {}) {
       const [number] = /999|111/.exec(call);
       // The number has a line of its own, but a single word such as "if" stays beside it.
       const heading = t(`${call.replace(number, "{1}")} if`, { text: number }).with(({ text }) => el("b", {}, CAN_CALL.matches ? el("a", { href: `tel:${number}` }, text) : text))
-        .changed((text, i) => (i > 0 && !/\S\s+\S/.test(text) ? text : el("span", {}, text)));
+        .changed((text, i) => (i > 0 && !/\S\s+\S/.test(text) ? text : el("span", { class: "whole-words" }, text)));
       return row(say(heading), el("ul", {}, those.map((sign) => el("li", {}, say(t(sign))))), el("p", {}, say(t(why))), el("a", { class: "btn dial", href: `tel:${number}` }, t`Call ${number}`));
     }),
     row(say(t`Not sure?`), el("p", {}, say(t(card.limits))), el("p", {}, source(card))));

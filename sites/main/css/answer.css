@@ -184,7 +184,7 @@
 .signs section { display: grid; grid-template-columns: 18rem minmax(0, 1fr); column-gap: 3.5rem; margin-top: 1.75rem; padding-top: 1.25rem; border-top: var(--line) solid var(--ink); }
 .signs section > :first-child { font: 640 1.75rem/1.1 var(--display); letter-spacing: -.01em; }
 .signs section > :first-child span { display: block; }
-.signs section b { display: inline-block; margin: .02em 0 .06em -.04em; font: 700 6.5rem/.86 var(--display); letter-spacing: -.03em; }
+.signs section b { display: inline-block; margin: .02em 0 .06em -.04em; font: 700 6.5rem/.86 var(--display); letter-spacing: -.03em; white-space: nowrap; }
 .signs li { position: relative; padding: .2rem 0 .2rem 1.6rem; font-size: 1.5rem; line-height: 1.3; }
 .signs li::before { content: ""; position: absolute; left: 0; top: .78em; width: .55em; border-top: 3px solid var(--ink); }
 .signs p { max-width: 38em; margin-top: .75rem; font-size: 1.25rem; }

@@ -14,6 +14,7 @@
 // shows it in English. `npm test` names every sentence that is missing, and every line that the page no
 // longer needs.
 
+import { atWords } from "../line-ends.js";
 import { asked } from "./zh-whose.js";
 
 /** Who made this translation, and who has read it. It stands at the top of the page, so it has to stay true. */
@@ -1388,4 +1389,4 @@ const fromMe = {
   "我": "我{1}",
 };
 
-export default { region: "zh-CN", madeBy, sentences, between: "", asked, forWhom, asMe, asTheirs, fromMe };
+export default { region: "zh-CN", madeBy, sentences, between: "", atWords, asked, forWhom, asMe, asTheirs, fromMe };
