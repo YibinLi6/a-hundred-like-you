@@ -197,6 +197,26 @@ export function comparePart(world) {
     }
   });
 
+  const HER_AGE = {
+    en: ["My mum is 82. Can she still climb stairs after it?", "What was it at my mum's age?", "See it at four ages"],
+    es: ["Mi madre tiene 82 años. ¿Podrá subir escaleras después?", "¿Cómo les fue a personas de la edad de mi madre?", "Vea cómo fue a cuatro edades"],
+    zh: ["我妈妈82岁。手术后她还能上下楼梯吗？", "和我妈妈同龄的人怎么样？", "看看四个年龄段的情况"],
+  };
+  for (const [code, [words, title, inOneLine]] of Object.entries(HER_AGE)) {
+    test(`${code}: while the page hasn't asked about a goal, this part names no figure that isn't there, and nobody in it is like them`, async (t) => {
+      // Three answers for kneeling, and then a question about somebody else and another goal. So the page shows everyone.
+      const page = await openIn(t, world.sites, code, { width: 390, height: 844, before: withoutAi });
+      await ask(page, words);
+      await page.waitForFunction((of100) => document.querySelector("#answer h1").innerText.includes(of100), String(share(groups["knee-stairs"]["any any any"]).of100));
+      await answered(page);
+      await counted(page, "attached");
+      assert.deepEqual([await textOf(page, "#compare h2"), await textOf(page, "#compare .unfold")], [title, inOneLine]);
+      await page.locator("#answer .info").getByRole("button", { name: title }).click();
+      assert.deepEqual((await rows(page)).map(([, number]) => number), ages["knee-stairs"]["any any any"].map(numberOf));
+      assert.deepEqual(await pressed(page), []);
+    });
+  }
+
   test("an age with fewer than 100 people says so, and gives no figure", async (t) => {
     const page = await openPage(t, world.sites, at(visitWith(["knee-kneel"], { start: 3, taps: { sex: "woman", disability: "no" } })));
     await answered(page);
@@ -414,5 +434,11 @@ export function comparePart(world) {
     await counted(page);
     assert.deepEqual(await pressed(page), ["Like your mum"]);
     assert.doesNotMatch(await textOf(page, "#compare .compared"), /\byou\b(?!r)/);
+
+    for (const [code, quote, name] of [["en", "My mum wants to feel better", "Women, like your mum"], ["es", "Mi madre quiere estar mejor", "Mujeres, como su madre"], ["zh", "我妈妈想好起来", "和您妈妈一样：女性"]]) {
+      const one = await openIn(t, world.sites, code, at(visitWith([{ quote, question: "knee-allergy" }], { taps: { sex: "woman" } }), "knee-allergy")); // it counts by one thing only
+      await counted(one);
+      assert.deepEqual(await pressed(one), [name]);
+    }
   });
 }

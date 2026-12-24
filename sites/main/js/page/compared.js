@@ -75,7 +75,7 @@ export async function compared(page, { part, title, body, stage }) {
     const nameOf = (row) => {
       if (row.isEveryone) return capital(t`everyone`);
       const who = capital(groupOf(question, row));
-      if (by === WHY || match) return !row.isTheirs ? who : isSingle ? t`${who}, like you` : page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
+      if (by === WHY || match) return !row.isTheirs ? who : isSingle ? forWhom(t`${who}, like you`, page.whose) : page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
       return by === "now" ? t(question.answers[question.levels.indexOf(row.match.now)]) : capital(groupOf(question, { match: { [by]: row.match[by] } }));
     };
     return { all: all.map((row) => ({ ...row, name: nameOf(row), canStand: Boolean(row.step?.hundred) })) };

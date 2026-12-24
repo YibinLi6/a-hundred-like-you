@@ -140,6 +140,15 @@ test("whoever asks whether others do better hears about the figure on the page, 
   assert.deepEqual([visit.question, visit.comparison.open.by], ["knee-kneel", "sex"]);
 });
 
+test("while the page shows everyone because it hasn't asked yet, no figure is told as one of people like the visitor", async () => {
+  const { said, visit } = await withFigure(), words = "Thanks. And something else, please.";
+  await said("My mum is 82. Can she still climb stairs after it?"); // they have said something about themselves, but for kneeling
+  assert.deepEqual([visit.question, visit.shown("knee-stairs").group], ["knee-stairs", "everyone"]);
+  model.when(words, () => ({ text: "[count:knee-stairs] of 100 people like you could walk down a flight of stairs." }));
+  const everyone = Math.round(visit.shown("knee-stairs").answer.everyone.share * 100);
+  for (const asked of [words, "Is it hopeless?"]) assert.match(read(await said(asked)), new RegExp(`^${everyone} of 100 people could walk down a flight of stairs `), asked);
+});
+
 test("before a figure is on the page, such words bring no comparison", async () => {
   const { said, visit } = await openPage({ none: true });
   await said("Why is it so much lower for me?");
