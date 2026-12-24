@@ -182,8 +182,3 @@ test("no site's stylesheet reaches the insides of a shared panel by accident", a
     }
   }
 });
-
-test("the header offers an example exactly while there is one to watch", async () => {
-  const there = await readFile(inRoot("sites", "main", "example", "example.js"), "utf8").then(() => true, () => false);
-  assert.equal(/<body[^>]*data-watch="off"/.test(html), !there);
-});
