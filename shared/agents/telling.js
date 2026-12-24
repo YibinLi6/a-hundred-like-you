@@ -10,6 +10,11 @@ const PASSING = [
   /\b(?:drive|drives|drove|driving) (?:a|the) (?:\w+ )?(?:cab|taxi|van|lorry|bus|truck|coach|tractor|hgv)(?: for a living)?\b/g,
   /\b(?:bloke|man|woman|lady|girl|boy|neighbou?rs?|friend|people|flat|couple|(?:mr|mrs|miss|ms) \w+) (?:\w+ )?(?:up|down)stairs\b/g,
   new RegExp(`\\b(?:slip\\w*|slid|fell|fallen|tripp\\w*|(?:went|goes|gone) (?:over|down)) (?:\\w+ ){0,4}?(?:in|on|at|by|off|getting|over|down) (?:\\w+ ){0,4}?${PLACE}\\b`, "g"),
+  // Where somebody sleeps now, mostly because of the stairs.
+  new RegExp(`\\b(?:been|is|are|was|now|hes|shes|im|he|she) (?:now |been )?sleep(?:s|ing)? (?:\\w+ )?(?:in|on) (?:the|a|his|her|my|our) (?:\\w+ )?(?:${SEAT}|dining room|living room|sitting room|front room|spare room|lounge|kitchen|parlou?r)\\b`, "g"),
+  // What others do for them.
+  /\b(?:they|he|she|we|i|who|somebody|someone) (?:\w+ )?(?:carry|carries|carried|bring|brings|brought|fetch|fetches|fetched|do|does|did|get|gets|got) (?:it|them|that|those|everything) for (?:me|him|her|us|them)\b/g,
+  /\bstill (?:jumping|playing|dancing|running|riding|cycling|swimming|walking|climbing|skiing|golfing|bowling|gardening|digging)\b(?!.*\b(?:pain\w*|hurts?|but|sore|stiff\w*|struggl\w*|stick|frame)\b).*$/g,
   // Work and dates that have a night in them.
   /\b(?:work|works|worked|working|do|does|on) (?:\w+ )?(?:nights|night shifts?)\b|\b(?:last|the other|opening|first|quiz|bingo|movie|stag|hen|monday|tuesday|wednesday|thursday|friday|saturday|sunday) nights?\b|\bnights? (?:shifts?|out|school|classes|nurse|bus)\b|\b(?:at|in|down) (?:\w+ ){1,3}every night\b/g,
   // What works well, what was never a trouble, and what they don't want.
