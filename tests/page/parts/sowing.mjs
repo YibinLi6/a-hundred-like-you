@@ -13,7 +13,9 @@ import { withCards } from "./cards.mjs";
 
 const CLOCK = neighbour({ url: "https://wbavon.github.io/sow-clock/sow_clock" }), PAGE = "https://wbavon.github.io/sow-clock/";
 const [{ reply: LIST }] = JSON.parse(readFileSync(new URL("../../visit/fixtures/their-replies.json", import.meta.url), "utf8")).real.good;
-const HERS = "#weeks .sowing", PHONE = { width: 390, height: 844 };
+const HERS = "#weeks .sowing", WIDE = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 };
+/** A phone, the same with the bars of its browser, smaller ones, and one on its side. */
+const PHONES = [PHONE, { width: 390, height: 664 }, { width: 360, height: 640 }, { width: 375, height: 553 }, { width: 844, height: 390 }];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** What the page itself says about that website. */
@@ -23,6 +25,12 @@ const at = (question, goal = question, more = {}) => ({ kept: visitWith([goal], 
 const byTheirWords = (quote) => at("knee-kneel", { quote, question: "knee-kneel" });
 const month = (page) => page.locator(HERS).getByRole("combobox", { name: "Month of the operation" });
 const ask = (page) => page.locator(HERS).getByRole("button", { name: "Ask the guide" });
+
+/** Whether they can say yes and no to a request without looking for the buttons: [yes, no]. */
+const inReach = (page) => page.locator("dialog.request[open] .yes-no .btn").evaluateAll((all) => all.map((one) => {
+  const { top, bottom, left, width } = one.getBoundingClientRect();
+  return top >= 0 && bottom <= innerHeight && one.contains(document.elementFromPoint(left + width / 2, (top + bottom) / 2));
+}));
 
 export function sowing(world) {
   /** The answer on kneeling, where that website has its list ready. `asked` fills with the addresses at which somebody asks there. */
@@ -40,7 +48,7 @@ export function sowing(world) {
     return { page, asked };
   }
 
-  for (const [window, size] of [["a wide window", {}], ["a phone", PHONE]]) {
+  for (const [window, size, sizes] of [["a wide window", {}, [WIDE, { width: 1024, height: 768 }]], ["a phone", PHONE, PHONES]]) {
     test(`on ${window} the guide asks two websites, and what the other one says stands there large and whole`, async (t) => {
       const { page, asked } = await open(t, size);
       assert.deepEqual(await month(page).locator("option").allTextContents(), MONTHS);
@@ -58,8 +66,10 @@ export function sowing(world) {
       ]) {
         await card.locator("blockquote", { hasText: words }).waitFor();
         if (why) assert.equal(await textOf(page, "#request-why"), why);
-        const [send] = await boxes(page, "dialog.request[open] .row .btn");
-        assert.ok(send.bottom <= (size.height ?? 900), `"Send it" ends at ${send.bottom}`);
+        for (const one of sizes.toReversed()) { // the last one is the window they have
+          await page.setViewportSize(one);
+          assert.deepEqual(await inReach(page), [true, true], `a yes and a no at ${one.width} by ${one.height}, below ${words.length} letters`);
+        }
         assert.deepEqual(asked.filter((address) => address.includes("/bridge/")), [], "nothing of theirs runs before a yes");
         await card.locator(".row .btn").first().click();
       }

@@ -79,7 +79,7 @@ async function whoWasAsked(page) {
 
 describe("another team's website, on the page", { concurrency: 2, skip }, () => {
   test("words lead to two websites, both are named with their answers, and the visit goes on", async (t) => {
-    const page = await open(t);
+    const page = await open(t, { about: "What does your catalog say can be sown outdoors" }); // in any month
     await tell(page, "My new knee is planned for March. What could I still sow in my garden this year, once I may kneel again?");
     const recovery = await sendsIt(page), garden = await sendsIt(page);
     assert.equal(recovery.request, "When can people try kneeling on a new knee?");

@@ -62,9 +62,9 @@ export function mountRequest({ agents, words = {}, other = {} }) {
           el("div", { class: "slip" }, words, el("p", { class: "t-lead" }, say.only)),
           el("div", { class: "to" }, taker(site.kind === "partner" ? { who: NEIGHBOUR, desk: FLOOR.wear[2] } : {}), party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") })))
         : words,
-      el("div", { class: "row" }, partner
-        ? [button(say.send, "allow", "btn"), button(say.decline, "decline"), button(say.always, "always")]
-        : [button(say.allow, "allow", "btn"), button(say.refuse, "decline")]));
+      el("div", { class: "row" },
+        el("div", { class: "row yes-no" }, button(partner ? say.send : say.allow, "allow", "btn"), button(partner ? say.decline : say.refuse, "decline")),
+        partner && button(say.always, "always")));
   }
 
   function put(question) {
