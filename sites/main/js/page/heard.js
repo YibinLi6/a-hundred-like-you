@@ -37,8 +37,11 @@ export function heard(page) {
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "head" }, title, under), forWhom.element, bands, foot, stand);
 
-  /** The goals that the foot covers, because the list is too long for the window. */
-  const covered = () => [...bands.children].filter((band) => band.getBoundingClientRect().bottom > foot.getBoundingClientRect().top + 1);
+  /** The goals that the foot covers, because the list is too long for the window. Of a goal whose words are in sight only the picture is. */
+  const covered = () => {
+    const { top } = foot.getBoundingClientRect(), isUnder = (part) => !part.matches("img") && part.getBoundingClientRect().bottom > top + 1;
+    return [...bands.children].filter((band) => [...band.children].some(isUnder));
+  };
   function look() {
     const { length } = covered();
     below.hidden = length === 0;
