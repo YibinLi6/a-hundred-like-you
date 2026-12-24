@@ -1,4 +1,4 @@
-// From the answer to "Check our work" (check/#count): the figure that was last on stage is counted again there,
+// From the answer to "Check our work" by the link beside the number: the figure on stage is counted again there,
 // from NHS England's files alone. Nothing but this tab's memory takes it along.
 
 import assert from "node:assert/strict";
@@ -11,9 +11,17 @@ const EXAMPLE = { kept: visitWith(["knee-kneel", "knee-night"], { taps: { sex: "
 const NAME = questions.get("knee-kneel").name;
 const said = (page) => textOf(page, "#count [data-status]");
 
-/** Goes on to the check page in the same tab, and returns what it says before anything is counted. */
+/** Goes on to the check page by the link beside the number, and returns what it says before anything is counted. */
 async function goOn(page) {
-  await page.goto(new URL("check/#count", new URL("/", page.url())).href);
+  await page.locator("#answer").getByRole("link", { name: "Check it yourself" }).click();
+  return arrived(page);
+}
+/** The same for somebody who has no number before them. */
+async function goThere(page) {
+  await page.goto(new URL("/check/#count", page.url()).href);
+  return arrived(page);
+}
+async function arrived(page) {
   await page.waitForSelector("#count [data-choose]:not(.soon)");
   return said(page);
 }
@@ -58,7 +66,7 @@ export function checkPart(world) {
     await page.route("**/bundles/knee-kneel.bin", (route) => route.abort());
     await page.goBack();
     await page.getByRole("button", { name: "Ask them again" }).waitFor();
-    assert.match(await goOn(page), /^One press counts NHS England's files for /);
+    assert.match(await goThere(page), /^One press counts NHS England's files for /);
   });
 
   test("whoever starts again leaves nothing of their visit on the check page", async (t) => {
@@ -70,7 +78,7 @@ export function checkPart(world) {
     await page.getByRole("button", { name: "Start again" }).click();
     await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).click()]);
     await ready(page);
-    assert.match(await goOn(page), /^One press counts NHS England's files for /);
+    assert.match(await goThere(page), /^One press counts NHS England's files for /);
     assert.ok(await page.locator("#count [data-known]").isHidden());
   });
 }

@@ -3,10 +3,11 @@
 //
 // In come { catalogue, regionOf, files, largest } once, the files being those our numbers come from,
 // and then { id, file } for a file of the reader's own or { id, copy } for the bytes of one of our
-// copies. Out goes for each its { id } with { joint, year, records, bytes, sha256, counts }, or with
-// { wrong }, a sentence that says why it can't be used.
+// copies. Out goes for each its { id } with { joint, year, records, bytes, sha256, counts, blanked }, or
+// with { wrong }, a sentence that says why it can't be used. `blanked` is about the people whose sex was
+// blanked out, for those questions that ask for it.
 
-import { countAnswers, readRecords, WrongFile } from "./records.js";
+import { blankedOut, countAnswers, readRecords, WrongFile } from "./records.js";
 
 let known;
 
@@ -39,13 +40,15 @@ async function count(bytes, name) {
     throw new WrongFile(`"${name}" is about other operations than our numbers: ${joint}, ${year}. Use one of the files listed here.`);
   }
   const questions = known.catalogue.questions.filter((question) => question.joint === joint);
+  const countsOf = (some, records) => Object.fromEntries(some.map((question) => [question.id, countAnswers(question, known.catalogue, [records], known.regionOf)]));
   return {
     joint,
     year,
     records: file.records.length,
     bytes: bytes.byteLength,
     sha256: await fingerprint(bytes),
-    counts: Object.fromEntries(questions.map((question) => [question.id, countAnswers(question, known.catalogue, [file], known.regionOf)])),
+    counts: countsOf(questions, file),
+    blanked: countsOf(questions.filter(({ traits }) => traits.includes("sex")), blankedOut(file)),
   };
 }
 

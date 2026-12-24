@@ -123,9 +123,13 @@ export class OwnCount {
     return true;
   }
 
-  /** What all files of one joint add up to for one question: { region id: [people in each square] } */
-  #sumOf(question, joint) {
-    const files = [...this.#files.values()].filter((file) => file.joint === joint).map(({ counts }) => counts[question]);
+  /**
+   * What all files of one joint add up to for one question: { region id: [people in each square] }. With "blanked"
+   * these are only the people whose sex was blanked out, and nobody for a question that doesn't ask for it.
+   */
+  #sumOf(question, joint, what = "counts") {
+    const files = [...this.#files.values()].filter((file) => file.joint === joint).map((file) => file[what][question]);
+    if (!files[0]) return {};
     return Object.fromEntries(Object.keys(files[0]).map((region) => [region, files[0][region].map((_, cell) => files.reduce((sum, file) => sum + file[region][cell], 0))]));
   }
 
@@ -267,7 +271,7 @@ export class OwnCount {
   #countAgain() {
     if (!this.#seen || this.#missing(this.#seen.question.joint).length > 0) return null;
     const { id, joint } = this.#seen.question;
-    return countAgain(this.#seen, { catalogue: this.#count.catalogue, sums: this.#sumOf(id, joint), regions: this.#count.regions });
+    return countAgain(this.#seen, { catalogue: this.#count.catalogue, sums: this.#sumOf(id, joint), blanked: this.#sumOf(id, joint, "blanked"), regions: this.#count.regions });
   }
 
   /** The regions that nothing could be compared with. */

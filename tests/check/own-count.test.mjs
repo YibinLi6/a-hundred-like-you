@@ -253,6 +253,8 @@ test("without the list of the hospitals nothing can be counted, the page says so
 // --- The reader's own figure --------------------------------------------------------------------------
 
 const [BEFORE, AFTER, DISABILITY, SEX] = ["Knee Replacement Pre-Op Q Kneeling", "Knee Replacement Post-Op Q Kneeling", "Pre-Op Q Disability", "Gender"];
+/** What NHS England puts where it blanks something out. "0" and "X" are for a sex that nobody knows, and there are a few. */
+const BLANK = "*";
 /** The example of our main page, the way its answer leaves it in this tab. */
 const ABOUT = { now: "0", disability: "yes", sex: "woman" };
 const SEEN = { question: "knee-kneel", about: ABOUT, match: ABOUT, people: facts["example-people"].value, can: facts["example-can"].value, leftOut: [] };
@@ -299,7 +301,7 @@ test("whoever comes from an answer finds their figure there, and it is counted a
   assert.ok(await page.locator("#count [data-known]").isVisible(), "the page says where it knows that from");
   const hers = { [BEFORE]: ["0"], [DISABILITY]: ["1"] };
   assert.deepEqual(await inFiles({ ...hers, [SEX]: ["2"] }), { people: SEEN.people, can: SEEN.can });
-  const { people: blanked } = await inFiles({ ...hers, [SEX]: ["0", "X"] });
+  const { people: blanked } = await inFiles({ ...hers, [SEX]: [BLANK] });
   assert.ok(blanked > 1000, "this is what the desks are for");
   const words = [
     `${facts.example.text}, the same again\\.`,
@@ -346,7 +348,7 @@ test("the figure for everyone is counted again, too, and nobody is missing in it
 
 test("a group that is too small because NHS England had to blank out who is a woman: the page says so", { skip }, async (t) => {
   const hers = { [BEFORE]: ["3"], [DISABILITY]: ["1"] };
-  const [all, women, blanked] = await Promise.all([hers, { ...hers, [SEX]: ["2"] }, { ...hers, [SEX]: ["0", "X"] }].map((values) => inFiles(values)));
+  const [all, women, blanked] = await Promise.all([hers, { ...hers, [SEX]: ["2"] }, { ...hers, [SEX]: [BLANK] }].map((values) => inFiles(values)));
   assert.ok(women.people < 100 && all.people >= 100, "then the main page counts women and men together");
   const words = await countCopies(await open(t, { before: remember({ ...SEEN, about: { ...ABOUT, now: "3" }, match: { now: "3", disability: "yes" }, ...all }) }));
   assert.ok(words.startsWith(`${of100(all)}, the same again. These files have ${text(all.people)} people with a disability who`), words);
