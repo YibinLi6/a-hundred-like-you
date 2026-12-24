@@ -22,7 +22,10 @@ async function open(t, world, { before = async () => {}, company = refused, ...o
     strangers, expected: /Failed to load resource/, ...options,
     before: async (page) => {
       page.context().on("request", (request) => requests.push(request));
-      for (const origin of strangers) await page.route(`${origin}/**`, async (route) => route.fulfill({ ...await company(route.request()), headers: { "Access-Control-Allow-Origin": "*" } }));
+      for (const origin of strangers) await page.route(`${origin}/**`, async (route) => {
+        const reply = await company(route.request());
+        await route.fulfill({ ...reply, headers: { "Access-Control-Allow-Origin": "*", ...reply.headers } });
+      });
       await before(page);
     },
   });
@@ -149,6 +152,28 @@ export function setup(world) {
     await page.getByRole("button", { name: "Go on without an AI" }).click();
     await panel.waitFor({ state: "hidden" });
     assert.deepEqual(await saved(page), [null, null]);
+  });
+
+  test("a key from signing in stays in this tab, too, and the copies that the runtime made are gone", async (t) => {
+    // Somebody says yes: the company sends them back with a code, and takes the code for a key.
+    const company = async (request) => {
+      const { origin, searchParams } = new URL(request.url()), from = searchParams.get("redirect_uri") ?? searchParams.get("callback_url");
+      if (!from) return { status: 200, contentType: "application/json", body: JSON.stringify({ access_token: NOT_A_REAL_KEY, key: NOT_A_REAL_KEY }) };
+      const back = new URL(from);
+      for (const [name, value] of Object.entries({ code: "only-once", state: searchParams.get("state"), iss: origin })) back.searchParams.set(name, value);
+      return { status: 302, headers: { Location: back.href } };
+    };
+    for (const name of ["Otari", "OpenRouter"]) {
+      const { page, holders } = await open(t, world, { company });
+      await page.locator("#ai").click();
+      await page.getByRole("button", { name: `Sign in with ${name}` }).click();
+      await page.getByText(`You are signed in with ${name}. The guide can answer now.`).first().waitFor();
+      assert.deepEqual(await saved(page), [name.toLowerCase(), null]);
+      assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), []);
+      assert.deepEqual(await page.context().cookies(), []);
+      await ask(page);
+      assert.deepEqual(await holders(NOT_A_REAL_KEY), [COMPANIES[name]]);
+    }
   });
 
   test("a list of companies that arrives late changes nothing somebody chose or typed", async (t) => {
