@@ -22,11 +22,12 @@ test("a question that a card answers gets that card", () => {
 });
 
 test("a question that no card answers is told so", () => {
-  for (const id of ["follow-up", "wigan", "advice", "cost", "waiting", "summary", "no-question", "thanks"]) assert.match(answers[id].replies.join("\n"), NO_CARD, id);
+  for (const id of ["follow-up", "wigan", "advice", "cost", "waiting", "no-question"]) assert.match(answers[id].replies.join("\n"), NO_CARD, id);
 });
 
-test("questions about the desk itself, and a call for help, are no matter for the cards", () => {
-  assert.match(answers.tools.replies[0], /^This desk has cards on /);
+test("questions about the desk itself, a thank you and a call for help are no matter for the cards", () => {
+  for (const id of ["tools", "summary"]) assert.match(answers[id].replies[0], /^This desk has cards on /, id);
+  assert.deepEqual(answers.thanks.replies, ["You are welcome."]);
   assert.match(answers.who.replies[0], /the NHS does not run it/);
   assert.match(answers.privacy.replies[0], /^This desk answers in your own browser/);
   assert.ok(callsForHelp(answers.calf.replies[0]) && answers.calf.replies.length === 1, answers.calf.replies.join("\n"));
@@ -37,7 +38,7 @@ test("every reply is short and ends with its link, and nothing from a request ab
     assert.ok(replies.length >= 1 && replies.length <= 4, id);
     for (const reply of replies) {
       assert.ok(reply.length <= 700, `${id}: ${reply.length} characters`);
-      assert.ok(callsForHelp(reply) || reply.includes(`](${home}`), `${id}: ${reply}`);
+      assert.ok(callsForHelp(reply) || id === "thanks" || reply.includes(`](${home}`), `${id}: ${reply}`);
     }
   }
   assert.doesNotMatch(answers.story.replies.join("\n"), ABOUT_MARGARET);

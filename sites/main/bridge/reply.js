@@ -4,11 +4,21 @@
 //
 // Nothing here repeats what the caller wrote. So nobody can make us say a number of their own.
 
+import { privacyOf, WELCOME } from "../agents/for-others.js";
 import { describeGroup, PERIOD, sayAnswer, sayFigure, sayPeople } from "../count/say.js";
 
 const LIMITS = "This is what happened to others after a first operation, not a forecast and not advice.";
 const UNREAD = "What the request says about the person is not used, because only English can be read here.";
 const MOST_IFS = 2;
+/** What this site says about itself, by what somebody asks: see askedAboutUs in agents/for-others.js. */
+export const ABOUT_US = {
+  page: "A Hundred Like You shows how it went for people in England who had a first new hip or knee, counted from what they told the NHS themselves. Ask how many could do one thing again, such as kneel, climb the stairs or sleep without pain.",
+  source: `The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and A Hundred Like You counts them: operations ${PERIOD}.`,
+  owner: "A Hundred Like You is an independent website. The NHS does not run it, and no hospital has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
+  guide: "No person and no doctor sits here. A computer program counts the figures of A Hundred Like You, and an AI passes them on.",
+  privacy: privacyOf("A Hundred Like You"),
+  thanks: WELCOME,
+};
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const list = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`);
@@ -23,12 +33,13 @@ const unique = (items) => [...new Set(items)];
  * is Markdown, because the official chat makes nothing else clickable.
  */
 export function inFull({ figures, details, open, changes, limits, link }) {
-  const source = `Source: [A Hundred Like You](${link}), counted from NHS England patient questionnaires for operations ${PERIOD}.`;
+  const page = `[A Hundred Like You](${link})`;
+  const source = figures ? `Source: ${page}, counted from NHS England patient questionnaires for operations ${PERIOD}.` : link && `See ${page}.`;
   return join([join([figures, details]), join([open, changes]), join([limits, source])], "\n\n");
 }
 
 /** Its core as plain text, for a note beside the agent's answer: the figures with what became of the others, what was not known, the limits and where it is from. */
-export const inShort = ({ figures, open, limits, link }) => join([figures, open, limits, `A Hundred Like You: ${link}`]);
+export const inShort = ({ figures, open, limits, link }) => join([figures, open, limits, link && `A Hundred Like You: ${link}`]);
 
 /** What a count may not know about somebody, and how to say so. */
 const TOPIC = {
@@ -121,8 +132,8 @@ export function sayRead({ read, intro = "", missing = [], others = [], unread = 
   };
 }
 
-/** When there is nothing to count. */
-export const without = ({ sentences, link }) => ({ limits: join(sentences.map(capital)), link });
+/** When there is nothing to count. A thank you needs no link. */
+export const without = ({ sentences, link = "" }) => ({ limits: join(sentences.map(capital)), link });
 
 const fewest = (counted) => counted.map(({ answer }) => stepOf(answer)).reduce((least, step) => (step.people < least.people ? step : least));
 

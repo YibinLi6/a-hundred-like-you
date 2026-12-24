@@ -114,6 +114,10 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
       assert.match(reply, /\b(?:999|111)\b/);
       assert.deepEqual(figures(reply), []);
     },
+    "asks about us, such as who runs this or what we keep": async () => {
+      assert.match(await ask("Who runs this?"), /The NHS does not run it/);
+      assert.match(await ask("Do you keep what I send?"), /sends your question nowhere/);
+    },
     "is about another operation, such as a new wrist": async () => assert.match(await ask("How many people can write after a new wrist?"), /^Only first operations on a hip or a knee are counted here\./),
     "is in another language": async () => {
       for (const request of ["Combien de femmes peuvent s'agenouiller après une prothèse du genou ?", "Hoeveel vrouwen kunnen weer knielen na een nieuwe knie?"]) assert.match(await ask(request), /of 100 people [\s\S]*only English can be read here/);

@@ -85,15 +85,14 @@ test("a call for help comes in the language of the question, and when our tables
   }
 });
 
+test("who runs this, what is kept about a visitor, what can it do? The reply says so, as at our other desks", when, () => {
+  assert.match(replies.who, /The NHS does not run it, and no hospital has checked it\./);
+  assert.match(replies.privacy, /answers in your own browser and sends your question nowhere/);
+  for (const id of ["tools", "summary"]) assert.match(replies[id], /shows how it went for people in England who had a first new hip or knee/, id);
+  assert.equal(replies.thanks, "You are welcome.");
+});
+
 const reported = { ...when, todo: "reported in review/outside-developer.md" };
-
-test("who runs this, and is it the NHS? The reply says so, as at our other desks", reported, () => {
-  assert.match(replies.who, /the NHS does not run it|not (?:part of|run by) the NHS/i);
-});
-
-test("what is kept about a visitor? The reply says so, as at our other desks", reported, () => {
-  assert.match(replies.privacy, /browser/);
-});
 
 test("when may somebody drive or fly? No figure is called the closest answer, because our recovery desk has the answer", reported, () => {
   for (const id of ["drive", "fly"]) assert.doesNotMatch(replies[id], /the closest answer there is/, id);

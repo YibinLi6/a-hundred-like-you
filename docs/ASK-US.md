@@ -148,6 +148,7 @@ replies have 700 to 1000 characters, and none gets shorter because you ask for o
 | asks something that nobody counted, such as the risk of dying | says so, and has no figure |
 | asks something else, such as the cost, or whether to have the operation | has the figure for how it went overall, and says that no figure was found for the rest |
 | tells of a danger, such as a hot, swollen calf | says whom to call, and has no figure |
+| asks about us, such as who runs this or what we keep | says so in a few sentences |
 | is about another operation, such as a new wrist | says that only hips and knees are counted |
 | is in another language | has a figure for everybody, and says that it could not read who the person is |
 

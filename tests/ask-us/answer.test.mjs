@@ -38,11 +38,12 @@ for (const question of QUESTIONS) {
   });
 }
 
-test("every reply names its limits, its source and a link without a word about the person", when, async () => {
+test("every figure names its limits and its source, and every reply has a link without a word about the person", when, async () => {
+  const link = "\\[A Hundred Like You\\]\\(http://main\\.test/(?:#(?:hip|knee)-[a-z]+)?\\)";
   for (const { say, uncounted } of QUESTIONS) {
     const text = await ask(say);
     if (!uncounted) assert.match(text, /This is what happened to others after a first operation, not a forecast and not advice\./);
-    assert.match(text, new RegExp(`Source: \\[A Hundred Like You\\]\\(http://main\\.test/(?:#(?:hip|knee)-[a-z]+)?\\), counted from NHS England patient questionnaires for operations ${PERIOD}\\.$`), say);
+    assert.match(text, new RegExp(uncounted ? `See ${link}\\.$` : `Source: ${link}, counted from NHS England patient questionnaires for operations ${PERIOD}\\.$`), say);
   }
 });
 

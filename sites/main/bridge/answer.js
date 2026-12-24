@@ -2,12 +2,13 @@
 // the person, and the count for it.
 
 import { factsIn, saysAge } from "../agents/facts.js";
+import { askedAboutUs } from "../agents/for-others.js";
 import { languageOf } from "../agents/language.js";
 import { speaksOfDying } from "../agents/words.js";
 import { askedIn } from "./asked.js";
 import { unfold } from "./form.js";
 import { asksOverall } from "./overall.js";
-import { forDesk, sayRead, without } from "./reply.js";
+import { ABOUT_US, forDesk, sayRead, without } from "./reply.js";
 
 const JOINTS = ["knee", "hip"];
 /** So many still came through two small models whole. More would be too long to read, too. */
@@ -37,6 +38,12 @@ export async function answerRequest(asked, { count, words, site }) {
 
   const unread = (languageOf(request)?.code ?? "en") !== "en";
   const { ids, closest, beside, isMixed } = questionsIn(request, joint, { words, unread });
+  if (!ids.length || beside) {
+    if (unread) await words.learn(request);
+    const aboutUs = askedAboutUs(request, words);
+    // "The doctor said she should never kneel. Is that right?" is no question about where our figures are from.
+    if (aboutUs && !(beside && aboutUs === "source")) return without({ sentences: [ABOUT_US[aboutUs]], link: aboutUs === "thanks" ? "" : site });
+  }
   if (!ids.length && speaksOfDying(request)) {
     return without({ sentences: ["Nobody counted here how many people die.", "A surgeon can say what the risk is for one person."], link: site });
   }
