@@ -100,14 +100,14 @@ export default {
   noAnswer: (site) => `Ta strona nie odpowiedziała, więc nie wiem, co by powiedziała. Proszę spróbować za chwilę albo samodzielnie ją otworzyć: ${site}.`,
   tooMuch: (site) => `Ta strona chciała użyć AI więcej, niż warte jest jedno pytanie, więc została zatrzymana. Można ją otworzyć samodzielnie: ${site}.`, // not read yet
   noHospital: "Nie wybrano szpitala, więc nikogo nie zapytano. Proszę zapytać mnie jeszcze raz, gdy będzie wiadomo, który wybrać.",
+  takeToo: "W takim razie proszę wziąć też tę kartę.",
+  notNeeded: "W takim razie ta karta nie jest potrzebna.",
 
   desks: { evidence: "Punkt informacji o badaniach", recovery: "Punkt informacji o rekonwalescencji", hospital: (place) => `Punkt informacji dla szpitala ${place}` },
   says: (site) => `${site} podaje:`,
   othersSay: (site) => `${site}, strona, która nie jest nasza, podaje:`,
   nothingThere: (site) => `${site} nie ma nic na ten temat.`,
   noCard: (site, card) => `${site} nie ma karty na ten temat. Najbliższa to ${card}.`,
-  takeToo: "W takim razie proszę wziąć też tę kartę.",
-  notNeeded: "W takim razie ta karta nie jest potrzebna.",
 
   whenIsIt: "W którym miesiącu jest operacja?",
   whichMonth: "O który miesiąc chodzi?",

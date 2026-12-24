@@ -92,14 +92,14 @@ export default {
   noAnswer: (site) => `${site}没有回答，所以我不知道那里会怎么说。请过一会儿再试，或自己打开那个网页。`,
   tooMuch: (site) => `${site}想用的AI超出了一个问题应有的分量，所以我让它停下了。您可以自己打开那个网页。`, // not read yet
   noHospital: "您没有选择医院，所以没有问任何人。想选择医院时，请再问我一次。",
+  takeToo: "那请把这张卡片也带上。",
+  notNeeded: "那您不需要那张卡片。",
 
   desks: { evidence: "我们的医学研究网页", recovery: "我们的康复网页", hospital: (place) => `我们关于${place}的网页` },
   says: (site) => `${site}说：`,
   othersSay: (site) => `${site}（不是我们的网站）说：`,
   nothingThere: (site) => `${site}没有这方面的内容。`,
   noCard: (site, card) => `${site}没有这方面的卡片。最接近的是${card}。`,
-  takeToo: "那请把这张卡片也带上。",
-  notNeeded: "那您不需要那张卡片。",
 
   whenIsIt: "手术在几月？",
   whichMonth: "您指的是哪个月？",

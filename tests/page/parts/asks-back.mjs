@@ -71,7 +71,7 @@ export function asksBack(world) {
 
       // Its question is one for the appointment, unless they take it off.
       const question = page.locator('#sheet .table .asks > ul > li[data-id="H08"]');
-      await page.getByRole("button", { name: "Make a page for my appointment" }).click();
+      await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
       await question.waitFor();
       assert.match(await question.innerText(), /My stairs at home are like this\. How should I go up and down them at first\?/);
       await question.getByRole("button", { name: /^Leave this out/ }).click();

@@ -94,14 +94,14 @@ export default {
   noAnswer: (site) => `Diese Seite hat nicht geantwortet, deshalb weiß ich nicht, was sie sagen würde. Versuchen Sie es gleich noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   tooMuch: (site) => `Diese Seite wollte mehr von der KI, als eine Frage wert ist, deshalb habe ich sie angehalten. Sie können sie selbst öffnen: ${site}.`, // not read yet
   noHospital: "Sie haben kein Krankenhaus ausgewählt, deshalb wurde niemand gefragt. Fragen Sie mich noch einmal, wenn Sie eins auswählen möchten.",
+  takeToo: "Dann nehmen Sie auch diese Karte mit.",
+  notNeeded: "Dann brauchen Sie diese Karte nicht.",
 
   desks: { evidence: "Die Auskunft zur Forschung", recovery: "Die Auskunft zur Genesung", hospital: (place) => `Die Auskunft für ${place}` },
   says: (site) => `${site} sagt:`,
   othersSay: (site) => `${site}, eine Website, die nicht von uns ist, sagt:`,
   nothingThere: (site) => `${site} hat dazu nichts.`,
   noCard: (site, card) => `${site} hat dazu keine Karte. Am nächsten kommt ${card}.`,
-  takeToo: "Dann nehmen Sie auch diese Karte mit.",
-  notNeeded: "Dann brauchen Sie diese Karte nicht.",
 
   whenIsIt: "In welchem Monat ist die Operation?",
   whichMonth: "Welchen Monat meinen Sie?",
