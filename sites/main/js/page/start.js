@@ -20,6 +20,19 @@ import { openVoice } from "./voice.js";
 import { whose } from "./whose.js";
 import { short } from "./wording.js";
 
+/** Without its two lists the page is nothing. So a line that is gone for a moment gets more chances, after so many milliseconds. */
+const PAUSES = [1000, 2000, 4000];
+async function patiently(open) {
+  for (const pause of PAUSES) {
+    try {
+      return await open();
+    } catch {
+      await new Promise((later) => setTimeout(later, pause));
+    }
+  }
+  return open();
+}
+
 /** Loads the page as if for the first time. The browser must forget the place, or it brings it back. */
 function openAfresh() {
   history.replaceState(null, "", "./");
@@ -31,7 +44,7 @@ function openAfresh() {
  * page sent the visitor here, if one did.
  */
 export async function start({ stage, arrive, base, hospital = null }) {
-  const count = await Count.open({ base });
+  const count = await patiently(() => Count.open({ base }));
   const visit = new Visit({ catalogue: count.catalogue, count });
   const saved = memory.read();
   const regions = new Map(); // region id > what it last said, once it was asked

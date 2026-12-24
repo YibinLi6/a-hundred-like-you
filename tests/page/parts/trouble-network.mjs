@@ -14,6 +14,17 @@ function lose(file, times = 1) {
 }
 
 export function troubleNetwork(world) {
+  // Their Wi-Fi is gone for a moment while the page loads. All of it has come but one of two short lists. Nobody asks
+  // for that again, so the page stays dead: "The list of desks can't be loaded, so nothing can be counted."
+  test("a line that is gone for a moment while the page loads keeps nobody out", async (t) => {
+    for (const file of ["epoch.json", "catalogue/catalogue.json"]) {
+      const page = await openPage(t, world.sites, { before: lose(file), expected: FAILED });
+      assert.equal(await page.locator("#trouble").isVisible(), false, file);
+      await page.getByRole("button", { name: "My knee" }).click();
+      await scene(page, "pictures");
+    }
+  });
+
   // Somebody's Wi-Fi blinks for a second while the page loads. Every message was answered with "No AI is set up" from
   // then on, and nothing but a reload brought the AI back.
   for (const [what, file] of [["the list of the guide's agents", "agent-manifest.json"], ["one of the guide's scripts", "runtime/engine.js"]]) {
