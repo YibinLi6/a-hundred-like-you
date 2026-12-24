@@ -15,6 +15,9 @@ const stop = (server) => new Promise((resolve) => {
   server.close(resolve);
 });
 
+/** Where the made-up garden club would be that asks us. Nobody goes there in these tests. */
+export const CLUB = "https://garden-club.example";
+
 /** :return: { origins, relay, model, folder, close }, with `folder` the one the main site is served from */
 export async function openSites() {
   const home = await mkdtemp(path.join(tmpdir(), "main-page-")), out = path.join(home, "sites"), servers = new Map();
@@ -30,7 +33,7 @@ export async function openSites() {
     const origins = originsFrom((name) => addressOf(servers.get(name)));
     servers.set("relay", await serveRelay({ port: 0, origin: withFreeAi(origins).join(), modelUrl: model.url }));
     const relay = addressOf(servers.get("relay"));
-    const { problems } = await build({ origins: { ...origins, relay: `${relay}/v1` }, out });
+    const { problems } = await build({ origins: { ...origins, relay: `${relay}/v1`, examples: { "garden-club": CLUB } }, out });
     if (problems.length > 0) throw new Error(`The sites could not be built.\n${problems.join("\n")}`);
     return { origins, relay, model, folder: path.join(out, "main"), close };
   } catch (error) {
