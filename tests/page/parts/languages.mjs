@@ -38,14 +38,15 @@ const MAY_BE_ENGLISH = "#language, #name, #help article, #weeks article, .card, 
 /** Texts in sight that somebody who reads no English can't read, with the names that a screen reader says. */
 const strange = (page) => page.evaluate(([words, may]) => {
   const english = new RegExp(words, "iu"), found = [];
-  const look = (one, text) => {
+  const look = (one, said) => {
+    const text = said.replace("A Hundred Like You", "");
     if (!/\p{L}{2}/u.test(text) || !one.checkVisibility() || one.closest(may)) return;
     if (/^en/.test(one.closest("[lang]").lang) || english.test(text)) found.push(text.trim().replace(/\s+/g, " ").slice(0, 120));
   };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node; (node = walker.nextNode());) if (!node.parentElement.closest("script, style, template, noscript")) look(node.parentElement, node.data);
   for (const name of ["aria-label", "alt", "title", "placeholder"]) for (const one of document.querySelectorAll(`[${name}]`)) look(one, one.getAttribute(name));
-  look(document.body, document.title.replace("A Hundred Like You", ""));
+  look(document.body, document.title);
   return found;
 }, [ENGLISH, MAY_BE_ENGLISH]);
 
@@ -137,7 +138,6 @@ export function languages(world) {
         await turned(page, code);
         await isFine("the first screen");
         await page.locator("#arrive .examples button").first().click();
-        if (await page.locator("#arrive").isVisible()) await page.locator('#ask [type="submit"]').click();
         await scene(page, "heard");
         await isFine("what was heard");
         await page.locator("#heard .foot .btn").first().click();
