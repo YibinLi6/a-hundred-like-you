@@ -16,12 +16,12 @@ export function cutOff() {
   return found;
 }
 
-/** Runs in the page. Words that are longer than their line, so that they break somewhere inside. */
+/** Runs in the page. Words that are longer than their line, so that they break somewhere inside. What only a screen reader says is one pixel wide. */
 export function brokenWords() {
   const found = [], words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (words.nextNode()) {
     const text = words.currentNode, node = text.parentElement;
-    if (!node.checkVisibility() || node.closest(".ears, .skip, script, style, thead")) continue;
+    if (!node.checkVisibility() || node.closest(".ears, .skip, script, style, thead") || node.getBoundingClientRect().width <= 1) continue;
     for (const { 0: word, index } of text.data.matchAll(/[^\s/-]+/g)) {
       const range = document.createRange();
       range.setStart(text, index);
