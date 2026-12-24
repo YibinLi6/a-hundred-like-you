@@ -90,8 +90,8 @@ else document.addEventListener("DOMContentLoaded", () => offer(rather));
 if (isTooOld && document.getElementById("trouble")) giveUp();
 else if (isTooOld) document.addEventListener("DOMContentLoaded", () => giveUp());
 
-// Whoever loads the page again because it did not come as a whole finds their words in the box. Nobody writes them twice.
-addEventListener("pagehide", () => { if (!document.getElementById("trouble").hidden) memory.putAside(document.getElementById("say").value); });
+// Whoever loads the page again, or comes back to it, finds what they had not sent yet in the box. Nobody writes it twice.
+addEventListener("pagehide", () => memory.putAside(document.getElementById("say").value));
 const putBack = () => { document.getElementById("say").value ||= memory.takeBack(); };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", putBack);
 else putBack();

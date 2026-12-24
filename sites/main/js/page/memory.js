@@ -53,11 +53,12 @@ export const memory = {
       sessionStorage.setItem(SHOWN, JSON.stringify(figure));
     } catch { /* then that page counts without it */ }
   },
-  /** What stands in the first box while somebody loads a page again that did not come as a whole. It comes back once. */
+  /** What stands in the first box when somebody leaves the page, and nobody has sent it. It comes back once. */
   putAside(words) {
     if (isOver) return;
     try {
-      sessionStorage.setItem(WRITTEN, words);
+      if (words) sessionStorage.setItem(WRITTEN, words);
+      else sessionStorage.removeItem(WRITTEN);
     } catch { /* then they write it again */ }
   },
   takeBack() {
