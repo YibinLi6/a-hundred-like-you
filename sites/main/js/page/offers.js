@@ -2,7 +2,7 @@
 // it. The offer stands where the guide speaks: the exact words, held out to the one who would get them.
 // One tap sends just these words, so nobody is asked a second time. They stay in sight until the answer.
 
-import { el, fill } from "../../ui/dom.js";
+import { el, fill, onResize } from "../../ui/dom.js";
 import { giver, taker } from "../../ui/handover.js";
 import { ENGLISH, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
@@ -81,7 +81,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
       const words = language === ENGLISH ? el("q", {}, request) : [el("q", {}, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))];
       return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), words), taker({ who: TAKERS[i] }), el("p", {}, el("b", {}, name), el("i", {}, ","), " ", whose));
     }));
-    if (since < Infinity) comesUp();
+    if (since < Infinity || element.offsetHeight) comesUp();
   }
 
   // The guide's bar keeps its height, and with it the hundred theirs, until there is an answer.
@@ -136,10 +136,10 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   }
 
   // The bar shows it as soon as nothing else is said or written there. Then it has a size.
-  new ResizeObserver(() => {
+  onResize(element, () => {
     if (!element.offsetHeight) since = Infinity;
     else if (since === Infinity) comesUp();
-  }).observe(element);
+  });
   for (const event of ["offers", "change"]) agents.on(event, draw);
 
   return {

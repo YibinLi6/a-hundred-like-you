@@ -30,7 +30,7 @@ export class Crew {
     this.#element = element; this.#words = words; this.#still = still;
     this.#canvas = element.appendChild(Object.assign(document.createElement("canvas"), { ariaHidden: "true" }));
     this.#frames = new Frames((now) => this.#draw(now));
-    new ResizeObserver(() => this.#frames.wake()).observe(element);
+    this.#frames.watch(element);
   }
 
   show(step) {

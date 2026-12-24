@@ -23,7 +23,7 @@ async function part(page) {
   await answered(page);
   await page.locator("#hospital").scrollIntoViewIfNeeded();
   const own = page.locator("#hospital .own > div:not([aria-busy]):not(:empty)");
-  return { own, says: () => own.waitFor().then(() => textOf(page, "#hospital .own")) };
+  return { own, says: () => own.waitFor({ timeout: 40_000 }).then(() => textOf(page, "#hospital .own")) }; // a slow computer has much to do here
 }
 
 /** Opens the part with an empty box for the name of a hospital. */

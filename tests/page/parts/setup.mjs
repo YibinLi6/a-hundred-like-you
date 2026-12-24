@@ -85,6 +85,17 @@ export function setup(world) {
     });
   }
 
+  test("a copy of the page without a free AI does not offer one", async (t) => {
+    const { page } = await open(t, world, { before: (page) => page.route("**/agent-manifest.json", async (route) => {
+      const response = await route.fetch(), manifest = await response.json();
+      delete manifest.llm_router.publisher_funded;
+      await route.fulfill({ response, json: manifest });
+    }) });
+    await page.getByRole("button", { name: "Set up the AI guide" }).click();
+    await page.locator(COMPANY).waitFor();
+    assert.doesNotMatch(await textOf(page, "dialog.setup"), /free allowance/);
+  });
+
   test("a key goes to its company and nowhere else", async (t) => {
     const { page, holders } = await open(t, world), key = `test-key-${NOT_A_REAL_KEY}`;
     await page.locator("#ai").click();

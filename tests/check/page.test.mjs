@@ -9,7 +9,7 @@ import { FULL } from "../../sites/main/check/js/scale.js";
 import { visibleText } from "../../tools/check-numbers.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults, NONE, picture, WHOLE } from "./helpers/layout.mjs";
-import { openPage, settled, sites, skip, untilText } from "./helpers/page.mjs";
+import { holdBack, openPage, settled, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const shared = (name) => readJson(inRoot("shared", "catalogue", `${name}.json`));
@@ -143,6 +143,35 @@ test("on the size we film, every experiment and the pictures are one full screen
     await untilText(page, "#lie [data-aloud]", "A visitor sees:");
     assert.deepEqual(await heights(), Array(POSTERS).fill(810), name);
   }
+});
+
+test("a press before the page has its scripts counts, and one in every experiment", { skip }, async (t) => {
+  const { before, letGo } = holdBack("**/check/js/main.js");
+  const page = await openPage(t, world.site, { before, until: "commit" });
+  const buttons = ["#together [data-next]", "#blank [data-give]", "#change [data-change]", "#count [data-choose]", "#tap [data-ask]"];
+  for (const button of buttons) await page.locator(button).click({ force: true });
+  assert.equal(await page.locator(".kept").count(), buttons.length, "each of them shows that it counts");
+  letGo();
+  await untilText(page, "#together [data-aloud]", "2 of 12 desks");
+  await untilText(page, "#blank [data-give]", "Back to the public file");
+  await untilText(page, "#change [data-change]", "Put it back");
+  await untilText(page, "#count [data-aloud]", `${facts["cells-compared"].text} compared, ${facts["cells-compared"].text} equal.`, 60_000);
+  await untilText(page, "#tap [data-aloud]", "One message has left this page.");
+  assert.equal(await page.locator(".soon, .kept").count(), 0);
+});
+
+test("without one of its scripts nothing works, and every experiment says so", { skip }, async (t) => {
+  const { before, letGo } = holdBack("**/check/js/main.js");
+  const page = await openPage(t, world.site, { until: "commit", expected: /ERR_FAILED/, before: async (window) => {
+    await before(window);
+    await window.route("**/check/js/grid.js", (route) => route.abort());
+  } });
+  await page.locator("#together [data-next]").click({ force: true });
+  letGo();
+  const words = "This page could not load all of its parts. Check your connection and load the page again.";
+  await untilText(page, "#together [data-aloud]", words);
+  for (const place of ["#together [data-status]", "#blank [data-file]", "#change [data-status]", "#count [data-status]", "#tap [data-status]"]) assert.equal(await textOf(page, place), words, place);
+  assert.equal(await page.locator(".kept, .soon:enabled").count(), 0, "no button promises anything");
 });
 
 for (const [name, size] of [["a large screen", {}], ["a phone", PHONE]]) {

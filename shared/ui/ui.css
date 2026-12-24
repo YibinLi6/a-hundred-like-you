@@ -176,7 +176,7 @@ svg, canvas, img { display: block; }
 /* The row at the head of every page: its name on the left, one or two things on the right. */
 .top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; padding: 1.5rem var(--side) 0; font: 600 1.25rem/1.45 var(--display); }
 .top > :first-child { margin-inline-end: auto; }
-.top a, .top button { display: inline-block; padding: 1rem 0; font: inherit; text-decoration: none; }
+.top a, .top button { display: inline-block; min-width: 48px; padding: 1rem 0; font: inherit; text-decoration: none; } /* some names are short in Chinese */
 .top button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 @media (hover: hover) { .top a:hover, .top button:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .28em; } }
 

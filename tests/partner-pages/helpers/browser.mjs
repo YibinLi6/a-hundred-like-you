@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { after, before } from "node:test";
+import { tellLoops } from "../../loops.mjs";
 import { NEEDS_DATA, openBrowser, openSites, PATIENCE } from "./sites.mjs";
 
 export const WIDE = { width: 1440, height: 900 }, TABLET = { width: 1024, height: 768 }, PHONE = { width: 390, height: 844 };
@@ -70,6 +71,7 @@ export async function visit(name, viewport, visitor, { without, ...options } = {
   page.on("pageerror", (error) => wrong.push(error.message));
   page.on("console", (message) => message.type() === "error" && wrong.push(message.text()));
   page.on("response", (response) => response.status() >= 400 && wrong.push(`${response.status()} ${response.url()}`));
+  await tellLoops(page);
   await without?.(page);
   try {
     await page.goto(url, { waitUntil: without ? "commit" : "networkidle" });

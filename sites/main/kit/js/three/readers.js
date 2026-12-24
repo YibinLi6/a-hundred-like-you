@@ -16,7 +16,7 @@ export class Readers {
     this.#element = element; this.#still = still;
     this.#canvas = element.appendChild(Object.assign(document.createElement("canvas"), { ariaHidden: "true" }));
     this.#frames = new Frames((now) => this.#draw(now));
-    new ResizeObserver(() => this.#frames.wake()).observe(element);
+    this.#frames.watch(element);
   }
 
   /** `count` of the hundred begin to read. With 0 they all put their papers away. */

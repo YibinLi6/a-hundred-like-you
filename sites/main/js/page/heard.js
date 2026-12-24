@@ -2,7 +2,7 @@
 // is a band in the colours of its world, the same it will have on stage later. What nobody was ever
 // asked has no world and no number, so its band has no colour.
 
-import { calm, el, fill } from "../../ui/dom.js";
+import { calm, el, fill, onResize } from "../../ui/dom.js";
 import { SPACE, t } from "../../ui/translate.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
@@ -46,7 +46,7 @@ export function heard(page) {
     scrollBy({ top: next.getBoundingClientRect().bottom - foot.getBoundingClientRect().top, behavior: calm() ? "instant" : "smooth" });
     next.querySelector("button").focus({ preventScroll: true });
   }
-  new ResizeObserver(look).observe(section);
+  onResize(section, look);
 
   function band(goal) {
     const question = visit.questions.get(goal.question);

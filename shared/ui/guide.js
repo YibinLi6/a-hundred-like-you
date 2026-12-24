@@ -12,7 +12,7 @@
 
 import { callsForHelp } from "../agents/help.js";
 import { cutAt, endsSentence } from "./cut.js";
-import { calm, el, fill, fitToText, label } from "./dom.js";
+import { calm, el, fill, fitToText, label, onResize } from "./dom.js";
 import { tell } from "./ears.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
@@ -190,13 +190,13 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   // When the width changes, the words fall differently.
   let wide = 0;
-  new ResizeObserver(() => requestAnimationFrame(() => {
+  onResize(element, () => {
     keepRoom();
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
     label(box, "placeholder", wide < NARROW ? say.boxNarrow : say.box);
     if (!line.hidden && shown.length) fit();
-  })).observe(element);
+  });
 
   // --- What the agents do -------------------------------------------------------------------------
 

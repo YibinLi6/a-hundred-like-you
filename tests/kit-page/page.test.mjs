@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, test } from "node:test";
 import { AGAIN } from "../../sites/main/kit/js/ask/json.js";
+import { tellLoops } from "../loops.mjs";
 import { browser, openWorld, skip } from "./world.mjs";
 
 let world, opening;
@@ -25,6 +26,7 @@ async function open(t, { width = 1440, height = 900, still = true, expected = /$
     await context.close();
     assert.deepEqual(errors, []);
   });
+  await tellLoops(page);
   await page.goto(`${world.origins.main}/kit/`);
   await page.waitForSelector("#whom option", { state: "attached" });
   await page.waitForSelector(".door");
@@ -52,6 +54,34 @@ test("by keyboard alone: three presses, and the third brings the answer", { skip
   await page.keyboard.press("Enter");
   assert.equal(await text(page, "number"), "?", "started again");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Publish at North Clinic");
+});
+
+// A browser reports an error if a page begins to watch the size of an element while others hear of theirs, and
+// the new one lies further out. The drawings here begin whenever their files have come.
+test("a drawing can begin at any moment without an error in the console", { skip }, async (t) => {
+  const page = await open(t);
+  const { atOnce, inAFrame, drawn } = await page.evaluate(async () => {
+    const { Frames } = await import("/kit/js/frames.js");
+    const box = (around) => Object.assign(around.appendChild(document.createElement("div")), { textContent: "" });
+    const outer = box(document.body), inner = box(box(outer));
+    for (const one of [outer, inner]) one.style.height = "10px";
+    const whileOthersHear = async (begin) => {
+      const said = [], hear = (event) => { said.push(event.message); event.preventDefault(); };
+      addEventListener("error", hear);
+      const first = new ResizeObserver(() => { first.disconnect(); begin(); });
+      first.observe(inner);
+      await new Promise((done) => { setTimeout(done, 200); });
+      removeEventListener("error", hear);
+      return said.length;
+    };
+    let drawn = 0;
+    const atOnce = await whileOthersHear(() => new ResizeObserver(() => {}).observe(outer));
+    const inAFrame = await whileOthersHear(() => new Frames(() => { drawn += 1; }).watch(outer));
+    return { atOnce, inAFrame, drawn };
+  });
+  assert.equal(atOnce, 1, "without a frame the browser complains");
+  assert.equal(inAFrame, 0);
+  assert.equal(drawn, 1);
 });
 
 test("a file is counted in the page, and from then on no request leaves it", { skip }, async (t) => {

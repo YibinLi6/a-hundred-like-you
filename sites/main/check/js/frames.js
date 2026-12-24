@@ -39,6 +39,17 @@ export class Frames {
   }
 }
 
+/**
+ * Calls `fit` as soon as `element` has a size, and again whenever it gets another one.
+ *
+ * Both the watching and `fit` begin in a frame. A browser tells one element after the other its new size. If the
+ * page changes in between, by `fit` or by what was waiting for a file, it may have to tell an outer one again. It
+ * does that a frame later, and reports it as an error.
+ */
+export function watch(element, fit) {
+  requestAnimationFrame(() => new ResizeObserver((entries) => requestAnimationFrame(() => fit(entries))).observe(element));
+}
+
 const within = (t) => Math.min(1, Math.max(0, t));
 
 /** How far a movement of `length` that began at `start` has come at `now`: 0 to 1. */

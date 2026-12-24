@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { after, before } from "node:test";
 import { chromium } from "playwright-core";
+import { tellLoops } from "../../loops.mjs";
 import { NEEDS_DATA } from "../../needs.mjs";
 import { openSite } from "./site.mjs";
 
@@ -59,6 +60,7 @@ export async function openPage(t, site, { hash = "", width = 1440, height = 900,
     assert.deepEqual(wrong, []);
   });
   if (letters !== 16) await (await context.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: letters, fixed: letters } });
+  await tellLoops(page);
   await prepare(page);
   await page.goto(`${site.url}/check/${hash}`, { waitUntil: until });
   return page;
@@ -97,3 +99,33 @@ async function evidenceDesk(page) {
 
 /** Waits until nothing moves. Even with less movement there are very short transitions, one after another down the tree. */
 export const settled = (page) => page.waitForFunction(() => document.getAnimations().every(({ playState }) => playState !== "running"), null, { polling: LOOK });
+
+/** Holds a file back, so that a test can do something before it is there. `before` is meant for openPage. */
+export function holdBack(file) {
+  let letGo;
+  const until = new Promise((resolve) => { letGo = resolve; });
+  return { letGo, before: (window) => window.route(file, async (route) => { await until; await route.continue(); }) };
+}
+
+/**
+ * Lets a test stop the drawing, as a browser does in a tab that nobody looks at: `pause()` and `goOn()` in the
+ * page. It is meant for openPage's `before`.
+ */
+export const canPause = (window) => window.addInitScript(() => {
+  const [draw, cancel] = [globalThis.requestAnimationFrame.bind(globalThis), globalThis.cancelAnimationFrame.bind(globalThis)];
+  const waiting = new Map();
+  let paused = false;
+  let last = 0;
+  globalThis.requestAnimationFrame = (work) => {
+    if (!paused) return draw(work);
+    waiting.set((last -= 1), work);
+    return last;
+  };
+  globalThis.cancelAnimationFrame = (frame) => { if (!waiting.delete(frame)) cancel(frame); };
+  globalThis.pause = () => { paused = true; };
+  globalThis.goOn = () => {
+    paused = false;
+    for (const work of waiting.values()) draw(work);
+    waiting.clear();
+  };
+});
