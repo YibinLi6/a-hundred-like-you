@@ -30,7 +30,7 @@ const PASSING = [
   /\b(?:hated|will not miss|wont miss|not (?:\w+ ){1,3}miss)\b.*$/g,
   /^.*\b(?:is|are|was|were|im|s|its|theyre) (?:perfectly |absolutely |quite |all |still |just )?(?:fine|ok|okay|grand|alright|all right|no bother|no problem|no trouble|easy|easier)\b/g,
   /^(?:\w+ ){0,3}\w+s (?:fine|ok|okay|no bother|no problem)$/g,
-  /\b(?:i|he|she|we|they|who|mum|mom|dad|husband|wife|brother|sister|friend|neighbour|neighbor|uncle|aunt\w*) (?:can |could |does |do )?still (?:can |could )?(?:(?:go|goes|do|does|play|plays|walk|walks|drive|drives|swim|swims|work|works|run|runs|cycle|cycles|dance|dances|ride|rides|cook|cooks|manage|manages|garden|gardens|get|gets)\b)(?! (?:pain|stiff|sore|stuck|cramp\w*|a lot)\b).*$/g,
+  /(?<!\b(?:can|could|will|would) )\b(?:i|he|she|we|they|who|mum|mom|dad|husband|wife|brother|sister|friend|neighbour|neighbor|uncle|aunt\w*) (?:can |could |does |do )?still (?:can |could )?(?:(?:go|goes|do|does|play|plays|walk|walks|drive|drives|swim|swims|work|works|run|runs|cycle|cycles|dance|dances|ride|rides|cook|cooks|manage|manages|garden|gardens|get|gets)\b)(?! (?:pain|stiff|sore|stuck|cramp\w*|a lot)\b).*$/g,
   /\b(?:sleeps|sleeping|slept|i sleep|walks|walking|eats|works?|working) (?:fine|well|ok|okay|alright|all right|like a)\b/g,
   /^(?:i|he|she|we) (?:still )?(?:do|does) (?:all |most of )?(?:the|my own|my|his own|her own) (?:own )?(?:cooking|cleaning|housework|shopping|washing|ironing|driving)$/g,
   /\b(?:he|she|they|who|mum|mom|mam|dad|husband|wife|partner|daughter|son|sister|brother|friend|neighbou?r|carer|cleaner|in law) (?:does|do|did|doing|is doing) (?:all |most )?(?:of )?(?:the|my|his|her|our) (?:\w+ )?(?:cooking|cleaning|housework|shopping|washing up|washing|ironing|driving|garden|commode)\b/g,

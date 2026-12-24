@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import { cost } from "../agents/helpers/cost.mjs";
 import { catalogue, load } from "../agents/helpers/source.mjs";
 import { close, openPage } from "../agents/helpers/web.mjs";
 import { openHalf } from "./helpers/understanding.mjs";
@@ -103,6 +104,18 @@ test("what somebody does every week matters to them, when the message is about t
   for (const text of ["He goes to the hospital every week. It's my knee.", "The vicar prays for me every Sunday."]) assert.deepEqual(heard(text), [], text);
 });
 
+test("whoever answers the box with what they do, and not a word more, doesn't want to lose it", () => {
+  holds([
+    ["I play golf with my friends", ["walk"]],
+    ["I kneel down to work in my garden", ["kneel"]],
+    ["We walk round the lake with the dog", ["walk"]],
+    ["I climb the stairs to my flat", ["stairs"]],
+    ["I sing in the church choir", ["(I sing in the church choir)"]],
+    ["I go to the pub with my mates", ["(I go to the pub with my mates)"]],
+  ]);
+  for (const text of ["I sleep in the chair most of the time", "I take the minibus to town", "I have a dog and two cats", "I play golf with my friends. How long does the operation take?"]) assert.deepEqual(heard(text), [], text);
+});
+
 test("to get up again after kneeling is one wish", () => holds([
   ["Kneel on the carpet with the baby and get up again.", ["kneel"]],
   ["get up off the floor", ["kneel"]],
@@ -171,28 +184,23 @@ test("the joint is the one they come with", () => {
 test("while somebody still writes it practises, a little at a time, and hears the same afterwards", () => {
   const texts = openHalf().slice(0, 40).map(({ text }) => text), hears = () => texts.map((text) => [finder.openly.match(text, "hip"), finder.openly.askedFor(text)]);
   const before = hears(), took = [];
-  for (const pieces = finder.openly.practise(); ;) {
-    const from = performance.now();
-    if (pieces.next().done) break;
-    took.push(performance.now() - from);
-  }
+  const pieces = finder.openly.practise();
+  for (let isDone = false; !isDone;) took.push(cost(() => { isDone = pieces.next().done; }));
   assert.ok(took.length > 50 && Math.max(...took) < 250, `${took.length} pieces, the longest takes ${Math.round(Math.max(...took))} ms`);
   assert.deepEqual(hears(), before);
 });
 
-// On a quiet computer none of these takes more than 50 ms. It was the same for every word of the rules on 24 December 2026.
-// Without what is remembered of a sentence, "because" 1,000 times took 1.7 seconds. The limit here allows for a busy computer.
+// The box takes 2,000 letters, and these are 4,000. On a quiet computer none of them takes more than 50 ms. It was the same
+// for every word of the rules on 24 December 2026. Without what is remembered of a sentence, "because" over and over took
+// more than a second. The limit here allows for a slow computer.
 test("however strange a message is, the page doesn't stand still", () => {
-  const ordinary = openHalf().map(({ text }) => text).join(" ");
-  const strange = [ordinary.slice(0, 4000), ordinary.replace(/[.!?\n]/g, " ").slice(0, 4000), "a".repeat(4000), "knee".repeat(1000), "\u819D".repeat(4000), "' ".repeat(2000)];
-  strange.push(`she ${"is ".repeat(2000)}`, `my husband is ${"so ".repeat(1300)}`);
+  const ordinary = openHalf().map(({ text }) => text).join(" "), strange = [ordinary, ordinary.replace(/[.!?\n]/g, " ")];
+  for (const piece of ["a", "knee", "\u819D", "' ", "she is is ", "my husband is so so "]) strange.push(piece.repeat(4000));
   for (const word of ["because", "and", "knee", "granddaughter", "her", "again", "it.", "teacher and", "my mum's", "to my uncle and he"]) strange.push(`${word} `.repeat(1000));
-  for (const text of strange) for (const does of ["match", "jointIn", "tellsAGoal", "tellsOfAJob", "askedFor", "mayAskFor"]) {
+  for (const text of strange.map((long) => long.slice(0, 4000))) for (const does of ["match", "jointIn", "tellsAGoal", "tellsOfAJob", "askedFor", "mayAskFor"]) {
     const took = [1, 2, 3].map(() => {
       finder.openly.askedFor("knee"); // it remembers the last text
-      const from = performance.now();
-      finder.openly[does](text, does === "tellsOfAJob" ? text : "knee");
-      return performance.now() - from;
+      return cost(() => finder.openly[does](text, does === "tellsOfAJob" ? text : "knee"));
     });
     assert.ok(Math.min(...took) < 250, `${does} takes ${Math.round(Math.min(...took))} ms for ${text.slice(0, 40)}`);
   }
