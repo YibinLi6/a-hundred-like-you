@@ -36,11 +36,11 @@ async function copyProject() {
 
   const { firstOperations, peopleAt, sources } = await fromCopy("tools", "records.mjs");
   const { from, to } = await sources();
-  const say = inCopy("shared", "count", "say.js");
-  const text = await readFile(say, "utf8");
-  const changed = text.replace(/PERIOD = "[^"]*"/, `PERIOD = "from ${from} to ${to}"`);
-  if (changed === text) throw new Error(`${say} no longer says which years are counted in the way we know. Look at PERIOD there.`);
-  await writeFile(say, changed);
+  const sentences = inCopy("shared", "count", "sentences.js");
+  const text = await readFile(sentences, "utf8");
+  const changed = text.replace(/PERIOD = t`[^`]*`/, `PERIOD = t\`from ${from} to ${to}\``);
+  if (changed === text) throw new Error(`The years in ${sentences} are written in another way now. Look at PERIOD there.`);
+  await writeFile(sentences, changed);
 
   // Some hospitals have answers in the last year only. They have no desk here.
   const { deskList } = await fromCopy("tools", "desk-names.mjs");
