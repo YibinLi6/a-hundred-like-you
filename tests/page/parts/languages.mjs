@@ -6,7 +6,7 @@ import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { answered } from "./walk.mjs";
@@ -67,7 +67,7 @@ const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => 
 }, [ENGLISH, may]);
 
 /** The tab has turned into this language before. */
-const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
+export const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
 const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
 /** The files of languages that a window has fetched. */
 function filesOf(page) {
@@ -138,11 +138,25 @@ export function languages(world) {
       await page.locator("#language").click();
       await turned(page, "en");
       assert.equal(await page.locator("#turned").isVisible(), false);
-      assert.match(await textOf(page, "#heard .foot"), /^Next: /);
+      assert.match(await wayOn(page).innerText(), /^Next: /);
       await page.locator("#guide textarea").fill(language.words);
       await page.keyboard.press("Enter");
       await page.waitForTimeout(1500);
       assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+    });
+
+    test(`${code}: who has translated the page is said where it turns, and not a second time beside a number`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale, kept: visitWith(GOALS), place: { scene: "heard" } });
+      await page.locator("#language").click();
+      await turned(page, code);
+      assert.match(await textOf(page, "#turned"), language.madeBy);
+      await wayOn(page).click();
+      await answered(page);
+      assert.equal(await page.locator("#turned").isVisible(), false);
+      await page.reload();
+      await turned(page, code);
+      await answered(page);
+      assert.equal(await page.locator("#turned").isVisible(), false);
     });
 
     for (const [how, size, off] of [["with the AI, on a large screen", { width: 1440, height: 900 }, false], ["without an AI, on a phone", PHONE, true]]) {
@@ -158,7 +172,7 @@ export function languages(world) {
         await page.locator("#arrive .examples button").first().click();
         await scene(page, "heard");
         await isFine("what was heard");
-        await page.locator("#heard .foot .btn").first().click();
+        await wayOn(page).click();
         await scene(page, "about");
         while (await page.locator("#about").isVisible()) {
           const title = await titleOf(page);

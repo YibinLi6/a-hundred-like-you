@@ -72,6 +72,9 @@ export const scene = (page, id) => page.locator(`main > #${id}:not([hidden])`).w
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = (page, selector) => page.locator(selector).first().innerText().then(words);
 
+/** The way on from what was heard. On a phone it stands in the guide's bar. */
+export const wayOn = (page) => page.locator("#guide .guide-step .btn, #heard .foot .btn:not(.line)");
+
 const words = (text) => text.replace(/\s+/g, " ").trim();
 
 /**
