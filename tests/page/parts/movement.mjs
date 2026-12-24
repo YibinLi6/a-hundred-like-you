@@ -122,6 +122,19 @@ export function movement(world) {
     }
   });
 
+  test("when an offer of the guide takes room from people who still kneel down, nobody gets up for it", async (t) => {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, kept: visitWith(["knee-kneel"], { taps: HER, told: [] }), width, height, still: false, before: watchPaints });
+      await answered(page);
+      await page.evaluate(() => { window.paints.length = 0; });
+      await offer(page).waitFor();
+      await untilStill(page);
+      const [{ from, to }, ...more] = await movements(page);
+      assert.ok(to - from <= 5000 && more.length === 0, `they moved for ${Math.round(to - from)} ms at ${width} by ${height}, and ${more.length} more times`);
+      await page.close();
+    }
+  });
+
   test("while people walk to a new place, the answers above it stay clear", async (t) => {
     const kept = visitWith(["hip-socks"]);
     kept.visit.taps = [];
