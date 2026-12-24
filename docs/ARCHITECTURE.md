@@ -478,10 +478,11 @@ asked) are drawn from this class alone, so every desk uses the same ones.
 const agents = new Agents({ base, actions, guardData });
 await agents.start();              // manifest, network, page actions, hooks
 agents.mode                        // "free" (our allowance) | "own" (the visitor's key) | "none"
+await agents.aboutTheAi("es")      // who pays for the AI, which one it is, what this visit has taken: counted from the log
 await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts come from the guard
 agents.stop()
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
-agents.on("step" | "ask-partner" | "partner-reply" | "said" | "cost" | "error" | "relay" | "change", fn)
+agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn)
 agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
 //   "another": they mean another hospital than this one, and are asked which
 agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part

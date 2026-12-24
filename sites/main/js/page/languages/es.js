@@ -1195,13 +1195,12 @@ const sentences = {
   "AI settings": "Ajustes de la IA",
   "Which AI should answer you?": "¿Qué IA quiere que le responda?",
   "Everything on this page also works by tapping, without an AI.": "En esta página todo funciona también sin IA, tocando los botones.",
-  "On now: {1}, {2}.": "Activada ahora: {1}, {2}.",
   "No AI is on. The page matches your words one by one.": "No hay ninguna IA activada. La página compara sus palabras una a una.",
-  "Our free allowance": "Nuestro cupo gratuito",
-  "We pay for a small number of answers a day, for everyone together.": "Pagamos un número pequeño de respuestas al día, para todo el mundo en conjunto.",
+  "Our free AI": "Nuestra IA gratuita", // not read yet
+  "It runs on our account and costs you nothing.": "Funciona con nuestra cuenta y a usted no le cuesta nada.", // not read yet
   "This one is on now.": "Esta opción está activada ahora.",
   "It is used up for today.": "Por hoy se ha agotado.",
-  "Use it": "Usarlo",
+  "Use it": "Usarla", // not read yet
   "The AI guide is on, with our free allowance.": "La guía con IA está activada, con nuestro cupo gratuito.",
   "Sign in": "Iniciar sesión",
   "With an account of your own. Nothing to copy, and you can end it there at any time.": "Con una cuenta propia. No hay nada que copiar, y puede anular el acceso allí cuando quiera.",
@@ -1222,6 +1221,9 @@ const sentences = {
   "Choose the company": "Elija la empresa",
   "No key yet? Choose a company, and a link shows where to get one.": "¿Aún no tiene clave? Elija una empresa, y un enlace le dirá dónde conseguirla.",
   "Get a key from {1}": "Conseguir una clave de {1}",
+  "Unless you write another model, the guide uses {1}, an open one by {2}.": "Si no escribe otro modelo, la guía usa {1}, un modelo abierto de {2}.", // not read yet
+  "Unless you write another model, the guide uses {1} by {2}.": "Si no escribe otro modelo, la guía usa {1}, de {2}.", // not read yet
+  "In our tests a visit took about {1} calls: the AI read {2} tokens and wrote {3}.": "En nuestras pruebas, una visita necesitó unas {1} consultas: la IA leyó {2} tokens y escribió {3}.", // not read yet
   "free tier": "con opción gratuita",
   "billing may be required": "puede requerir pago",
   "Keep it on this computer after I close the page": "Guardarla en este ordenador después de cerrar la página",

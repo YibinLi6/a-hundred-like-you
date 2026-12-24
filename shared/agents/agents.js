@@ -227,6 +227,11 @@ export class Agents extends Emitter {
     return router?.publisher_funded && router.base_url && !this.#relayEmpty ? "free" : "none";
   }
 
+  /** Whether the day's share of the site's free AI is used up, as far as our relay has said. */
+  get isUsedUp() {
+    return this.#relayEmpty;
+  }
+
   /** Whether the visitor wants no AI at all. A site can have a switch for that. */
   get off() {
     return false;
@@ -868,7 +873,12 @@ export class Agents extends Emitter {
   async #left() {
     try {
       const reply = await fetch(`${this.#manifest.llm_router.base_url}/allowance`, { credentials: "omit", signal: AbortSignal.timeout(TIME_FOR_THE_SHARE) });
-      return (await reply.json()).percent_left ?? null;
+      const { percent_left: left = null } = await reply.json();
+      if (left === 0) { // so nobody has to send a message to find out
+        this.#relayEmpty = true;
+        this.emit("change", { mode: this.mode });
+      }
+      return left;
     } catch { // it is no reason to say nothing about the rest
       return null;
     }

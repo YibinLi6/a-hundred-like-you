@@ -47,7 +47,9 @@ Change what stands behind the colon. `{1}` stands for a number or a name, and ha
 all of it, change `madeBy` at the top of the file as well. The page shows that line to every visitor.
 
 What people could do after the operation is said by the guide, too. So it stands in the guide's file,
-[`sites/main/js/languages/es.js`](../sites/main/js/languages/es.js), and nowhere else.
+[`sites/main/js/languages/es.js`](../sites/main/js/languages/es.js), and nowhere else. Which AI answers, who
+pays for it and what the visit has cost is said by the guide, the settings and the list of who was asked. Those
+sentences are in [`shared/agents/which-ai.js`](../shared/agents/which-ai.js), in all ten languages.
 
 If you have only ten minutes for the Chinese page, read
 [these thirty sentences](../research/languages/zh-to-check.md). They matter most.
@@ -80,7 +82,8 @@ need people. If one of these languages is yours, please correct us.
 4. Run `npm test`. It names what is missing.
 
 This is enough for the languages that the guide already speaks. For a new one, the guide needs a file, too,
-and above all its own words for signs that can't wait: `shared/agents/urgent/`.
+its lines in `shared/agents/which-ai.js`, and above all its own words for signs that can't wait:
+`shared/agents/urgent/`.
 
 ## Which language comes next
 

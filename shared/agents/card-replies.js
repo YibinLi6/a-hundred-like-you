@@ -5,7 +5,7 @@
 import { NO_CARD } from "./cards.js";
 import { openShelf, searchAction } from "./card-desk.js";
 import { sentencesOf } from "./caption.js";
-import { callFor, PASS_ON, PRIVACY } from "./for-others.js";
+import { callFor, PASS_ON, PRIVACY, WHOSE_AI } from "./for-others.js";
 
 const COPY = "word for word, from its first word to its link";
 const ONE = `Answer with this reply, ${COPY}.`;
@@ -35,7 +35,7 @@ export function repliesFor({ search, about, home, say, nearest = (card) => card 
     const signs = (await openShelf()).cards.filter((card) => card.when === "urgent" && isTheirs(card));
     const call = await callFor(request, signs.map(({ ref, title }) => link(ref, title)));
     if (call) return { replies: [call], next: PASS_ON };
-    const itself = { guide: NOBODY, ...about }[words.asksAboutThePage(request)] ?? (words.asks("privacy", request) ? PRIVACY : null);
+    const itself = { ai: WHOSE_AI, guide: NOBODY, ...about }[words.asksAboutThePage(request)] ?? (words.asks("privacy", request) ? PRIVACY : null);
     const own = words.asksWhetherToOperate(request) ? about.notOurs : itself;
     if (own) return { replies: [`${own} See ${link()}.`], next: ONE };
     if (!cards.length) return { replies: [`${NO_CARD} ${whatItHas}`], next: ONE };
