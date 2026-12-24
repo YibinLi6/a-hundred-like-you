@@ -81,12 +81,14 @@ export function troubleNetwork(world) {
     assert.equal(asked, 1);
 
     const late = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: { scene: "sheet" }, before: (page) => page.route(PAGE, (route) => route.abort()), whole: false, expected: FAILED });
-    await late.getByText("This page did not load.").waitFor();
+    const failed = late.locator("#sheet").getByText("This page did not load."), aloud = late.getByRole("log").getByText("This page did not load.");
+    await failed.waitFor();
+    await aloud.waitFor({ state: "attached" });
     assert.equal(await textOf(late, "#sheet h1"), "For my appointment");
     await late.unrouteAll();
     await late.locator("#sheet").getByRole("button", { name: "Try again" }).click();
     await late.locator("#sheet .paper h1").waitFor();
-    assert.equal(await late.getByText("This page did not load.").count(), 0);
+    assert.equal(await failed.count(), 0);
   });
 
   // The page has come, they write, and the line is gone in the moment when their words go. Whoever were told to load the
