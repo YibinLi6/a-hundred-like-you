@@ -8,7 +8,7 @@ import { tell } from "../../ui/ears.js";
 import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
 import { FOR_SETTINGS, mountSetup } from "../../ui/setup.js";
-import { SPACE, t } from "../../ui/translate.js";
+import { inEnglish, SPACE, t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { shortName } from "../../agents/hospital-names.js";
@@ -133,7 +133,7 @@ export function openVoice(page, { base, saved = null }) {
     }
     if (!turn.ok || !came.length) return;
     const everybody = came.length === turn.asked;
-    guide.show(everybody ? inTitles(came) : parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
+    guide.show(everybody ? inTitles(came, turn.note) : parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
   }
 
   let replies = null; // what the desks send while the guide asks what it offered: [{ site, request, refs }]
@@ -154,9 +154,13 @@ export function openVoice(page, { base, saved = null }) {
     } });
   }
 
-  /** What each of them found, by the title of its first card. Longer words would hide what the second one says. */
-  const inTitles = (came) => came.flatMap(({ site, refs: [ref] }, i) =>
-    [i > 0 ? SPACE : "", t`${nameOf(site)} says:`, SPACE].map((text) => ({ type: "text", text })).concat({ type: "card", ref }, { type: "text", text: "." }));
+  /** What each of them found, by the title of its first card. Longer words would hide what the second one says. `note` goes with titles in English. */
+  function inTitles(came, note) {
+    const asText = (...texts) => texts.map((text) => ({ type: "text", text }));
+    const parts = came.flatMap(({ site, refs: [ref] }, i) => [...asText(i > 0 ? SPACE : "", t`${nameOf(site)} says:`, SPACE), { type: "card", ref }, ...asText(".")]);
+    const isEnglish = came.some(({ refs: [ref] }) => String(card(ref).title) === inEnglish(card(ref).title));
+    return note && isEnglish ? [...parts, ...asText(SPACE, note)] : parts;
+  }
 
   const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
 

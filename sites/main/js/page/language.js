@@ -9,7 +9,7 @@ import { widthOf } from "./widest.js";
 
 const ENGLISH = "en";
 /** The languages with a file in languages/, and how the button at the top offers them: in full, and on a phone. */
-const OFFERS = { [ENGLISH]: ["English", "EN"], es: ["En español", "ES"] };
+const OFFERS = { [ENGLISH]: ["English", "EN"], es: ["En español", "ES"], zh: ["中文", "中文"] };
 
 /** It stands wherever somebody can write, so no sign has to be found in their words for it. */
 const URGENT = t`Chest pain, trouble breathing or a bad fall: call ${999}. Anything else that can't wait: call ${111}.`;

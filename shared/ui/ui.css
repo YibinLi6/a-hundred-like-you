@@ -373,13 +373,19 @@ svg, canvas, img { display: block; }
 @media (hover: hover) { .helplines a:hover { text-decoration: underline; text-decoration-thickness: 3px; } }
 /* The number is the poster. A white field with a number in it dials. */
 .urgent:not(.alone) h2 { font-size: min(14.2vw, 34svh); line-height: 1; white-space: nowrap; }
+/* "Llame ahora al 999" is much longer than "Call 999 now". There the number is as large, but its words are smaller
+   and may take another line, so that it never leaves the window. */
+:root:not(:lang(en)) .urgent:not(.alone) h2 { font-size: min(6vw, 14svh); white-space: normal; }
+:root:not(:lang(en)) .urgent:not(.alone) h2 a { font-size: min(14.2vw, 34svh); }
 .urgent :is(h2, p) a { display: inline-block; padding: 0 .1em .07em; background: var(--floor-accent) padding-box; color: var(--floor); text-decoration: none; }
 .urgent p a { margin: -.9375rem; border: .9375rem solid transparent; outline-offset: -.6875rem; } /* room for a finger that nobody sees */
 .urgent .panel-body { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40.01rem) { :root:lang(zh) .urgent h2 a { margin-inline: .08em; } } /* Chinese has no space in front of a number */
 @media (min-width: 62.01rem) { .urgent:not(.alone) .t-head { max-width: none; font-size: var(--t-say); } }
 @media (max-width: 40rem) {
   .urgent:not(.alone) h2 { font-size: min(4.25rem, 24vw); }
-  .urgent h2 a { display: block; width: calc(100vw - 2 * var(--side)); margin-block: .75rem; padding-inline: 0; font-size: min((100vw - 2 * var(--side)) / 2.2, 26svh); text-align: center; }
+  :root:not(:lang(en)) .urgent:not(.alone) h2 { font-size: min(3rem, 12vw); }
+  .urgent h2 a, :root:not(:lang(en)) .urgent:not(.alone) h2 a { display: block; width: calc(100vw - 2 * var(--side)); margin-block: .75rem; padding-inline: 0; font-size: min((100vw - 2 * var(--side)) / 2.2, 26svh); text-align: center; }
   .urgent .t-head { font-size: min(var(--t-head), 12.5vw); }
   .urgent .btn { padding-inline: min(2rem, 8vw); font-size: min(var(--t-sub), 10vw); }
   .alone .panel-body { gap: 1.25rem; }

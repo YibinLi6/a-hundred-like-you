@@ -15,8 +15,7 @@ line. Whoever reads that language next looks for this mark.
 - Somebody whose browser asks for such a language is offered it at the top of the first screen. Without
   a tap or a message nothing turns.
 - "English" is one tap away on every screen.
-- The page says once who made the translation and who has read it. So far that is an AI, a second AI, and no
-  person yet.
+- The page says once who made the translation and who has read it. No person has read one of them yet.
 - At the message box it says when to call 999 or 111. It stands there before anything is written, so
   nobody depends on us finding the sign in their words.
 - When the guide wants to ask another website, the visitor reads the question in their own language,
@@ -28,14 +27,16 @@ line. Whoever reads that language next looks for this mark.
 | Language | Translated by | Read by | Checked by a person |
 |---|---|---|---|
 | Spanish | an AI | an AI of another company, line by line | not yet |
+| Chinese, in simplified characters | an AI | not yet | not yet |
 
 The guide itself answers in ten languages, English included. The page follows one language at a time.
 
 ## Correct a sentence
 
 You don't have to know how to program. Open the file of the language, for Spanish
-[`sites/main/js/page/languages/es.js`](../sites/main/js/page/languages/es.js). Each line has a sentence in
-English, a colon, and the same sentence in the other language:
+[`es.js`](../sites/main/js/page/languages/es.js), for Chinese
+[`zh.js`](../sites/main/js/page/languages/zh.js). Each line has a sentence in English, a colon, and the same
+sentence in the other language:
 
 ```js
   "Go back": "Volver",
@@ -46,6 +47,9 @@ all of it, change `madeBy` at the top of the file as well. The page shows that l
 
 What people could do after the operation is said by the guide, too. So it stands in the guide's file,
 [`sites/main/js/languages/es.js`](../sites/main/js/languages/es.js), and nowhere else.
+
+If you have only ten minutes for the Chinese page, read
+[these thirty sentences](../research/languages/zh-to-check.md). They matter most.
 
 ## What keeps the numbers right
 
@@ -89,12 +93,15 @@ main language and speak little or no English. Of 100 of them, so many speak
 | Gujarati | 11 | the same, with Gujarati letters |
 | Urdu | 9 | the same, with its own letters, and a page that reads from right to left |
 | Bengali, with Sylheti | 8 | the same as Panjabi, with Bengali letters |
-| Chinese languages | 7 | a file for the page |
+| Chinese languages | 7 | nothing, it is there in simplified characters |
 | Polish | 5 | a file for the page |
 | Portuguese | 3 | a file for the page |
 | Turkish | 3 | a file for the page |
 | Arabic | 2 | the same as Urdu |
 | Spanish | 2 | nothing, it is there |
+
+Many people who speak Cantonese grew up with traditional characters. When they write in them, the page turns
+into Chinese, too, but in simplified ones.
 
 Urdu, Bengali and Arabic wait. Urdu and Arabic are written from right to left, so every scene has to be
 drawn and checked again: the people, the scales, the sheet. And the letters of all three are heavier to

@@ -139,6 +139,7 @@ describe("all desks together answer for people that one desk can't speak for", F
     const list = (await page.locator("dialog[open]").innerText()).replace(/\s+/g, " ");
     assert.match(list, /1 other website .*A Hundred Like You, our own website, where all desks count together/);
     for (const words of [KNEELING, KNEELING.replace("women", "men")]) assert.ok(list.includes(words), list);
+    assert.ok(list.includes(`, ${KNEELING.length} characters`) && list.includes("No AI took part."), list);
   }));
 
   test("when our main site doesn't answer, the desk says so, and one can try again", () => visit(LARGE, WIDE, async (page) => {

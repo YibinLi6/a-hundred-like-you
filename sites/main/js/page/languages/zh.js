@@ -389,7 +389,7 @@ const sentences = {
   "about six months after {1}": "{1}约六个月后",
   "asked about six months after {1}": "{1}约六个月后问起时",
   "About six months after {1}, {2} of 100 people like you {3}.": "{1}约六个月后，每100个像您这样的人中，有{2}人{3}。",
-  "About six months after {1}, {2} of 100 people {3}.": "{1}约六个月后，每100人中，有{2}人{3}。",
+  "About six months after {1}, {2} of 100 people {3}.": "{1}约六个月后，每100人中有{2}人{3}。",
 
   // What people could do, and what became of the others. The words for more than one person come from the
   // guide's file. These are for one: "1 de cada 100 personas dijo haber tenido una hemorragia."
@@ -895,6 +895,7 @@ const sentences = {
   "Call {1}": "拨打{1}",
   "Call {1} now": "请马上拨打{1}",
   "Please talk to someone now": "请现在就找人谈谈",
+  "NHS 111, mental health option": "NHS 111，心理健康（mental health）选项",
   "If something could happen now": "如果现在就有危险",
   "Go on with this page": "继续使用本页",
   "It is not happening now. Go on": "现在没有这种情况，继续",
@@ -962,7 +963,7 @@ const sentences = {
   "If my new hip still hurts or gives me sudden sharp pains, who will look for the cause?": "如果我新换的髋关节还痛，或有突然的剧痛，谁来找原因？",
   "What could make washing and dressing easier for me in the first weeks, and who could show me before I go home?": "头几周，怎样能让我洗澡和穿衣更容易？回家前谁可以教我？",
   "What could I do about pain at night, and which medicines are safe for me?": "夜里疼痛时，我可以怎么办？哪些药对我是安全的？",
-  "When could I safely drive again, given which leg it is and the medicines I take?": "看是哪条腿，再看我用的药，我什么时候可以安全地重新开车？",
+  "When could I safely drive again, given which leg it is and the medicines I take?": "考虑到动手术的是哪条腿，还有我吃的药，我什么时候可以安全地重新开车？",
   "How could I get my shopping home in the first weeks, and when is it safe to carry bags?": "头几周，我怎样把买的东西带回家？什么时候可以安全地提袋子？",
   "What in my job should wait, for how long, and who can help me plan the way back with my employer?": "我的工作里，哪些事应该先等一等？要等多久？谁可以帮我和雇主一起安排重返工作？",
   "Which exercises should I start now, and who can show me?": "我现在应该开始做哪些锻炼？谁可以教我？",
@@ -1068,8 +1069,8 @@ const sentences = {
   "Don't send": "不发送",
   "Send, and don't ask again today": "发送，今天不用再问我",
   "May the guide do this?": "助手可以做这件事吗？",
-  "Do it": "可以做",
-  "Don't do it": "不要做",
+  "Do it": "可以",
+  "Don't do it": "不要",
 
   // --- Who was asked ------------------------------------------------------------------------------
 
@@ -1096,6 +1097,9 @@ const sentences = {
   "somebody else's website": "别人的网站",
   "The desk for answers from people operated on at {1}": "我们为{1}做的网页，内容是在那里做过手术的人的回答",
   "It answered:": "它回答说：",
+  "{1}, {2} characters": "{1}，{2}个字符",
+  "No AI took part. This page sent the words, and the website found the answer by itself.": "没有用到AI。本页发出了这些文字，对方的网站自己找到了答案。",
+  "The AI gave no answer we could use. So this page sent the words without it, and the website found the answer by itself.": "AI没有给出我们能用的回答。所以本页没有用AI，直接发出了这些文字，对方的网站自己找到了答案。",
   "Its exact words": "它的原话",
   "Where you see dots, we left something out.": "有省略号的地方，我们省去了一些内容。",
   "{1} call to an AI": "向AI发送了{1}次",
@@ -1207,7 +1211,6 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "我们的免费AI这次没有给出回答。请再试一次，或用点选的方式继续。",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "我们的免费AI现在不能用。您可以用点选的方式继续，或填写自己的密钥。",
   "The site did not answer.": "那个网站没有回答。",
-  "The site took too long, so nobody waited for it.": "那个网站用的时间太长，所以没有再等。",
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
 
   // --- For whom somebody asks: "su madre" ---------------------------------------------------------
@@ -1223,7 +1226,7 @@ const sentences = {
   "father": "父亲",
   "husband": "丈夫",
   "wife": "妻子",
-  "partner": "爱人",
+  "partner": "伴侣",
   "gran": "奶奶",
   "granny": "奶奶",
   "grandma": "奶奶",

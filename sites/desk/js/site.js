@@ -207,7 +207,7 @@ export class OutcomeDesk extends Agents {
       return { state: "declined" };
     }
     if (decision === "always") this.trust(site.host);
-    const entry = { id: 1 + Math.max(0, ...this.log.map(({ id }) => id)), at: new Date().toISOString(), kind: "partner", to: site.host, site: site.name, whose: site.kind, what: request, size: request.length };
+    const entry = { id: 1 + Math.max(0, ...this.log.map(({ id }) => id)), at: new Date().toISOString(), kind: "partner", to: site.host, site: site.name, whose: site.kind, url: site.url, what: request, size: request.length, byCode: "alone" };
     this.log.push(entry);
     let reply = null;
     try {

@@ -3,11 +3,11 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cutAt } from "../../shared/ui/cut.js";
+import { cutAt, piecesOf } from "../../shared/ui/cut.js";
 
 /** What stays of a text when only so many words have room. */
 const kept = (text, most) => {
-  const pieces = text.split(/(?<=\s)/);
+  const pieces = piecesOf(text);
   return pieces.slice(0, cutAt(pieces, most)).join("");
 };
 
@@ -27,4 +27,13 @@ test("a short first sentence doesn't stand there alone when nothing with a numbe
 test("where not even the first sentence has room, it is cut", () => {
   assert.equal(kept("The figure on this page is for everybody operated on here.", 5), "The figure on this page ");
   assert.equal(kept("有多少残疾女性能跪下？", 0), "");
+});
+
+test("Chinese has no spaces: a text ends behind any sign, but not in front of a comma or inside a number", () => {
+  const text = "有些人从来不试。每100个像您这样的人中，有12人能跪下再站起来。请先问问您的理疗师（physiotherapist）。";
+  assert.equal(piecesOf(text).join(""), text);
+  for (const piece of piecesOf(text)) assert.doesNotMatch(piece, /^[，。）]/, piece);
+  assert.ok(piecesOf(text).includes("有12人"));
+  assert.equal(kept(text, 5), "有些人从来");
+  for (const most of [8, 12, 20]) assert.equal(kept(text, most), "有些人从来不试。", `${most} signs`);
 });

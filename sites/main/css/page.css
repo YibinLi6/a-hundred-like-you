@@ -25,11 +25,12 @@ body[data-watch="off"] #watch-link { display: none; }
 @media (max-width: 52rem) { body:not([data-watch="off"]) #how-link { display: none; } }
 /* With another language on offer there are four things at the top, once the first screen is over. A phone
    has room for them when two letters stand for the language and a sign for the name. */
+#language { min-width: 3rem; } /* "中文" is narrower than a finger */
 #language .brief { display: none; }
 @media (min-width: 19.01rem) and (max-width: 40rem) {
   .top:has(#language:not([hidden]) ~ #how-link[hidden]) { column-gap: min(.75rem, 2.3vw); }
   #name:has(~ #language:not([hidden]) ~ #how-link[hidden]) { flex: none; align-self: center; width: 3rem; max-width: none; background: url(../ui/icon.svg) left center / 2.25rem no-repeat; font-size: 0; }
-  #language:has(~ #how-link[hidden]) { min-width: 3rem; text-align: end; }
+  #language:has(~ #how-link[hidden]) { text-align: end; }
   #language:has(~ #how-link[hidden]) span { display: none; }
   #language:has(~ #how-link[hidden]) .brief { display: block; }
 }

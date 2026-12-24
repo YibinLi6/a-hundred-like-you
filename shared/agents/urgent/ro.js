@@ -50,8 +50,8 @@ const names = {
 };
 const say = {
   start: "Ați menționat {sign}. Dacă se întâmplă acum,",
-  999: "sunați la 999.", "999 or A&E": "sunați la 999 sau mergeți la urgențe (A&E).",
-  111: "sunați la 111, ziua sau noaptea.", "111 or GP": "cereți o programare urgentă la medicul dumneavoastră (GP) sau sunați la 111.",
+  999: "sunați la 999.", "999 or A&E": "sunați la 999 sau mergeți la urgențe (A&E). Nu vă urcați la volan.",
+  111: "sunați la 111, ziua sau noaptea. Dacă vă simțiți foarte rău, sunați la 999.", "111 or GP": "cereți o programare urgentă la medicul dumneavoastră (GP) sau sunați la 111. Dacă vă simțiți foarte rău, sunați la 999.",
   end: "Această pagină poate aștepta. În afara Regatului Unit, sunați la numărul dumneavoastră de urgență.",
   alone: "Ați scris despre {sign}. Vă rugăm să nu rămâneți fără ajutor. Dacă s-ar putea întâmpla ceva acum, sunați imediat la 999. Puteți suna și la Samaritans, 116 123, gratuit, ziua și noaptea, sau la 111 și să alegeți opțiunea pentru sănătate mintală (mental health).",
 };
