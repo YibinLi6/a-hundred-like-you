@@ -95,7 +95,8 @@ function queue(pen, { width, height, here, size }) {
 
 /** A hundred people from hospitals of one size. Whoever is blanked out in the public list is cut out of the picture. */
 function photo(place) {
-  const figure = place.closest("figure"), blank = parseInt(figure.querySelector("[data-fact]").textContent, 10);
+  // "34 of 100". Some languages say the hundred first.
+  const figure = place.closest("figure"), blank = Math.min(...figure.querySelector("[data-fact]").textContent.match(/\d+/g));
   canvas(place, ({ canvas: surface }) => cutOut(surface, [blank], { seed: [...figure.parentElement.children].indexOf(figure) }));
 }
 

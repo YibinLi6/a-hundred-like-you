@@ -2,21 +2,23 @@
 // visitor does with it is up to them. The page itself sends it nowhere.
 
 import { el } from "../../ui/dom.js";
-import { t } from "../../ui/translate.js";
+import { beside, inEnglish, t, together } from "../../ui/translate.js";
+
+const joined = (parts, gap) => beside(...parts.filter(Boolean).flatMap((one, i) => (i > 0 ? [gap, one] : one)));
 
 /** The sheet as plain text, in the order in which it is read. `says` is what saySheet() gave. */
-export function asText(says) {
-  const goal = ({ title, quote, figure, uncounted }) => [`${title} ${quote ?? ""}`.trim(), ...(figure ? [`${figure.of} ${figure.did}`, figure.change, figure.range, `${figure.from} ${figure.note}`.trim()] : [uncounted])];
-  const ask = ({ topic, ask: words, askEn, advice }) => [`- ${topic ? `${topic}: ` : ""}${words}`, words !== askEn && `  (${askEn})`, advice && `  ${advice}`];
+function asText(says) {
+  const goal = ({ title, quote, figure, uncounted }) => [together(title, quote), ...(figure ? [together(figure.of, figure.did), figure.change, figure.range, together(figure.from, figure.note)] : [uncounted])];
+  const ask = ({ topic, ask: words, askEn, advice }) => [beside("- ", topic ? t`${topic}: ${words}` : words), words !== askEn && `  (${askEn})`, advice && beside("  ", advice)];
   const { everyone } = says;
-  return [
-    [says.note, says.title, `${says.about}, ${says.date}`],
+  return joined([
+    [says.note, says.title, t`${says.about}, ${says.date}`],
     [says.gist],
     ...says.goals.map(goal),
-    everyone && [everyone.title, everyone.pain, `${everyone.some} ${everyone.wrong.map(({ count, what }) => `${count} ${what}`).join(", ")}.`],
+    everyone && [everyone.title, everyone.pain, together(everyone.some, t`${everyone.wrong.map(({ count, what }) => beside(t`${count}`, " ", what)).reduce((all, one) => t`${all}, ${one}`)}.`)],
     [says.toAsk, ...says.asks.flatMap(ask)],
     [says.forecast, says.source, says.sources, says.made],
-  ].filter(Boolean).map((part) => part.filter(Boolean).join("\n")).join("\n\n");
+  ].filter(Boolean).map((part) => joined(part, "\n")), "\n\n");
 }
 
 /** Phones have a menu of their own for this. On a computer it leads nowhere useful, so there the words are copied. */
@@ -29,7 +31,7 @@ const hasMenu = () => Boolean(navigator.share) && matchMedia("(pointer: coarse)"
  * :param tell: (sentence) => says it below the buttons
  */
 export function waysToTake({ sheets, tell }) {
-  const words = () => sheets().map(asText).join("\n\n\n");
+  const words = () => sheets().map(asText).map((text, i) => (i > 0 ? inEnglish(text) : String(text))).join("\n\n\n");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(words());

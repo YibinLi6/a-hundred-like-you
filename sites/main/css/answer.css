@@ -12,6 +12,11 @@
 .sentence { flex: 1; min-width: 0; container-type: inline-size; }
 .sentence .t-say { display: block; font-size: min(calc(var(--t-say) * .93), calc(97cqi / var(--wide, 9.8))); white-space: nowrap; }
 .rest { display: block; max-width: 17.5em; margin-top: .4rem; font: 560 2rem/1.1 var(--display); letter-spacing: -.015em; text-wrap: pretty; }
+/* Some languages say the hundred before the number. Then they have a line of their own above it, and the
+   sentence goes on beside the number. */
+.among:empty, .among:not(:empty) ~ .sentence .t-say { display: none; }
+.among:not(:empty) { flex: 0 0 100%; font-size: min(calc(var(--t-say) * .93), calc(97cqi / var(--wide, 9.8))); }
+.result:has(.among:not(:empty)) { container-type: inline-size; flex-wrap: wrap; row-gap: .75rem; }
 /* What became of everybody else, each group on a line of its own. */
 .others { display: block; margin-top: .6rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
 .others > span { display: block; text-wrap: pretty; }
@@ -210,6 +215,8 @@
   .still { grid-column: 1 / -1; margin: 0; padding: .35rem .75rem .5rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); text-wrap: pretty; }
   .loss .rest { font-size: clamp(1.4375rem, 3.6vw, 2.125rem); }
   .loss .t-number { font-size: clamp(7.25rem, 26vw, 13rem); }
+  .among { grid-column: 1 / -1; }
+  .among:not(:empty) ~ .sentence .rest { grid-column: auto; }
   .pain button { padding: .45rem 0 .3rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); }
   .answer .stand { margin-top: 0; }
   .adding .rest { min-height: 3.3em; } /* the sum below it stays where it is, however long the region's name */
@@ -306,8 +313,12 @@
   #pain .look:is(*, :has(.sides[hidden])) { min-height: 0; }
   #pain .sides { padding-top: 1.5rem; }
 }
-/* Where a tap can call. */
-@media (hover: none) and (pointer: coarse) { .signs .dial { display: inline-block; } }
+/* Where a tap can call. A field with a number in it dials, as in the notice (ui.css). */
+@media (hover: none) and (pointer: coarse) {
+  .signs .dial { display: inline-block; }
+  .signs section b:has(a) { margin: .06em 0 .08em; font-size: min(5.5rem, 40vw); }
+  .signs b a { display: block; padding: .1em .08em .12em; background: var(--ink); color: var(--ground); text-decoration: none; }
+}
 /* On a phone the switch is as wide as the page, and the answers come up from below. Most sentences about
    the others fit on one line by a hair. */
 @media (max-width: 40rem) {

@@ -49,7 +49,7 @@ export function limits(page) {
 
   function row(question, answer, chosen, group) {
     const step = group === "everyone" ? answer.everyone : answer.steps[group];
-    const who = group === "everyone" ? t`${sayPeople(step)}: everyone who answered` : [t`${step.people}`, " ", groupOf(question, step)];
+    const who = group === "everyone" ? t`${sayPeople(step)}: everyone who answered` : t`${step.people} ${groupOf(question, step)}`;
     return el("li", {}, el("button", { type: "button", "aria-pressed": String(group === chosen), onClick: () => choose(question, group) }, el("span", {}, who), " ", el("b", {}, sayFigure(step))));
   }
 

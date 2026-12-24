@@ -2,7 +2,7 @@
 // writes the same as plain text.
 
 import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
-import { canSay, capital, inEnglish, moment, ours, spokenNow, t, together } from "../../ui/translate.js";
+import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
 import { asMe, fromMe, lower, SAY, short, wentWrong } from "./wording.js";
 
@@ -30,7 +30,7 @@ function figure(visit, question, whose) {
   return {
     counted: Math.round(group.share * 100),
     partly: mine.partly,
-    of: asMe(t`${mine.number} ${mine.of}`, whose),
+    of: asMe(mine.among, whose),
     did: together(t`${mine.did}.`, ...mine.others.map(({ text }) => text)),
     change: hadPain && changeOf(question, visit.count.change(question.id, answer.about)),
     range: together(t`Give or take: ${Math.floor(group.low * 100)} to ${Math.ceil(group.high * 100)}.`, all),
@@ -113,6 +113,7 @@ export function saySheet(visit, { lines, known = null, pain = null, note = "", w
   const all = known && joint && forEveryone(known, joint);
   const advised = withAdvice(lines);
   return {
+    space: SPACE, // what the paper puts between two of these sentences
     note,
     title: fromMe(t`For my appointment`, whose),
     about: ABOUT[joint] ?? t`About a new joint`,

@@ -91,11 +91,11 @@ export const moment = (date, how) => new Sentence(({ region }) => [new Intl.Date
 /** A number with so many digits behind the point: "1.50". */
 export const decimal = (number, digits) => new Sentence(({ region }) => [number.toLocaleString(region, { minimumFractionDigits: digits, maximumFractionDigits: digits })]);
 
+/** What stands between two sentences. Languages that are written without spaces have "" for it, as `between`. */
+export const SPACE = new Sentence(({ between = " " }) => [between]);
+
 /** Sentences that stand one after the other. What is empty is left out. */
-export function together(...sentences) {
-  const some = sentences.filter(Boolean);
-  return new Sentence((language) => joined(some.flatMap((one, i) => [i > 0 ? language.between ?? " " : "", inGap(one, language)].flat())));
-}
+export const together = (...sentences) => beside(...sentences.filter(Boolean).flatMap((one, i) => (i > 0 ? [SPACE, one] : one)));
 
 /** Texts and sentences right beside each other, as one. */
 export const beside = (...texts) => new Sentence((language) => joined(texts.flatMap((one) => inGap(one, language))));
@@ -121,14 +121,15 @@ const plain = (text) => text.replaceAll("\u00A0", " ");
 
 /**
  * What a language has for an English sentence, or undefined. Where one sentence isn't enough, a file has
- * more of them: by the kind of number that is in a gap, as { one, other }, or by the English in it.
+ * more of them: by the number that is in a gap, as { 100, other }, by its kind, as { one, other }, or by the
+ * English in it.
  * A text without letters, such as "{1}: {2}", may do without.
  */
 function wordsFor(english, gaps, language) {
   if (language === ENGLISH) return english;
   const words = language.sentences[plain(english)] ?? (/\p{L}/u.test(english) ? undefined : english);
   if (typeof words !== "object") return words;
-  const names = gaps.map((gap) => gap?.text ?? gap).map((gap) => (typeof gap === "number" ? new Intl.PluralRules(language.region).select(gap) : inEnglish(gap)));
+  const names = gaps.map((gap) => gap?.text ?? gap).flatMap((gap) => (typeof gap === "number" ? [String(gap), new Intl.PluralRules(language.region).select(gap)] : inEnglish(gap)));
   return words[names.find((name) => Object.hasOwn(words, name)) ?? "other"];
 }
 
