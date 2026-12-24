@@ -425,7 +425,7 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 | At least 6 weeks before a short flight | Royal National Orthopaedic Hospital, the same place: short flights after 6 to 8 weeks. North Bristol, hip leaflet, "Returning to full activities": if possible no air travel in the first six weeks. It makes no difference between short and long flights, and its knee leaflet says nothing about flying |
 | Long trips can cause a blood clot, more so if you are over 60 | NHS, DVT, "Who is more likely to get DVT": over 60, after surgery, and on journeys of more than 4 hours by plane, car or train. Royal Orthopaedic Hospital, the list of people at higher risk: over 60 too |
 | One leg throbs or swells: urgent GP appointment or 111. Hard to breathe, or your chest hurts: 999 or A&E | NHS, DVT, the list of symptoms and the two boxes under it. The same words as on H14 |
-| No study has settled this, and surgeons differ | Oputa, "Results", "Surgeons": 44 hip surgeons and 48 knee surgeons at 14 British hospital trusts named 14 to 180 days. The middle answer was 45 days for short flights and 90 days for long ones. "Discussion": the authors found no firm evidence for any waiting time |
+| No study shows how long to wait, and surgeons differ | Oputa, "Results", "Surgeons": 44 hip surgeons and 48 knee surgeons at 14 British hospital trusts named 14 to 180 days. The middle answer was 45 days for short flights and 90 days for long ones. "Discussion": the authors found no firm evidence for any waiting time |
 | Get up or stop about every hour, walk a little, drink water | NHS, DVT, "How to prevent DVT" and "Going on a long journey" |
 | Tell your airline and insurer | Royal National Orthopaedic Hospital, "When can I fly?", last sentence |
 | A new joint can set off airport alarms | Newcastle, "Flying", second paragraph. North Bristol, hip leaflet, the same place as above |
@@ -442,11 +442,13 @@ Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-trea
 |---|---|
 | Avoid sex for 6 to 8 weeks after a new hip | NHS, "Recovering at home", the list "Do": 6 to 8 weeks for hips. Arthritis UK, hip page, "Sex": probably after about the same time. Newcastle, hip page, "Sexual activity": within several weeks, and the first six weeks are when a new hip is most at risk |
 | 4 to 6 weeks after a new knee, once you feel ready and without straining the knee | Newcastle, knee page, "Sexual activity": 4 to 6 weeks for knees |
-| Others set no time, and say when it is comfortable | North Bristol, hip leaflet, "Relationships". Royal National Orthopaedic Hospital, hips and knees, "Is it safe to have sex after my joint replacement?": yes, unless it hurts or the surgeon says otherwise |
+| Another hospital sets no time for a new knee: safe, unless it hurts or your surgeon says otherwise | Royal National Orthopaedic Hospital, "Is it safe to have sex after my joint replacement?" |
 | Lying on the back is more comfortable for many people with a new hip | Arthritis UK, hip page, "Sex" |
 | The hospital's therapists can advise you | Royal National Orthopaedic Hospital, the same place: talk to the therapy team. Arthritis UK, the same place: don't feel awkward about asking |
 | A new hip suddenly hurts very badly, or you can't stand on that leg, or it looks shorter or turned: 999 or A&E | Royal National Orthopaedic Hospital, "At home after hip replacement surgery", the signs of a hip that is out of place. Broken hip, the list of symptoms and the first box: 999 or A&E if you can't put weight on the leg. Each of these signs is enough alone. Why the card is stricter than the NHS page on hip pain stands at H02 |
 | Don't drive there yourself | Broken hip, the note below the same box |
+
+Where hospitals differ: the answer of the Royal National Orthopaedic Hospital is for new hips too, and North Bristol's hip leaflet, under "Relationships", only says when you feel comfortable. The card says neither, because somebody with a new hip could read it as a yes. It keeps to the 6 to 8 weeks of the NHS.
 
 Left out: positions one by one. No page we read describes them. The NHS page on new knees and Arthritis UK's page on new knees say nothing about sex.
 
