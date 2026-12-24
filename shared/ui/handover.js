@@ -13,8 +13,8 @@ import { el } from "./dom.js";
 
 /** On the dark floor, where the panels are. */
 export const FLOOR = { ground: "#14121F", dark: "#8E8AA8", ink: "#FFFFFF", accent: "#D7301F", quiet: "#3A3750", wear: ["#FFFFFF", "#F9C22E", "#3D86D6", "#E8604C"] };
-/** Who sits at which desk, by the kind of website (see Partners.siteOf). They are always the same. */
-export const CLERKS = { recovery: 26, evidence: 41, hospital: 40, partner: 71 };
+/** Who sits at which desk, by the kind of website. They are always the same. "people" is A Hundred Like You, with the one on our sign. */
+export const CLERKS = { people: 12, recovery: 26, evidence: 41, hospital: 40, partner: 71 };
 const SIZE = 200, FEET = 206, DESK = 86; // how high a desk is
 
 /** What a pen has drawn, as an image that needs no words of its own. */
