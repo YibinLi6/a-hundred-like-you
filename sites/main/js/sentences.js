@@ -52,9 +52,9 @@ const placeIn = (say, place) => (say === english ? place : place.replace(/^the /
 /** A region there: "the North East", and "London". */
 const regionIn = (say, name) => (say === english && !/^(?:London|Yorkshire)/.test(name) ? `the ${name}` : name);
 
-// How age mattered for a question. The catalogue has it as a note: "People under 60 said this a
-// little less often."
-const fewerWhen = ({ note = "" }) => (/^People under 60 /.test(note) ? "young" : /^People aged 80 or over /.test(note) ? "old" : null);
+// What there is to say of a question by age. Where it mattered, the catalogue has it as a note: "People under 60 said this
+// a little less often."
+const byAge = ({ note = "" }, hasAges) => (/^People under 60 /.test(note) ? "young" : /^People aged 80 or over /.test(note) ? "old" : hasAges ? "each" : "none");
 
 /** The sentences for somebody who writes in a language: "es", or null while it is not known. */
 export function sentencesIn(code) {
@@ -139,10 +139,11 @@ export function sentencesIn(code) {
     /**
      * Who "people like you" are: what they have in common, and how old they were.
      *
+     * :param hasAges: whether the page can count this question for each age: see Visit.hasAges
      * :param shown: what Visit.shown returned, for the page alone
      */
-    alike: (question, shown = null) => {
-      const age = own.ages({ joint: question.joint, fewer: fewerWhen(question) });
+    alike: (question, hasAges, shown = null) => {
+      const age = own.ages({ joint: question.joint, byAge: byAge(question, hasAges) });
       if (shown?.tooFew) return joined([own.tooFew, age]);
       const n = `[people:${question.id}]`;
       const step = shown?.answer.steps[shown.step];
@@ -153,7 +154,7 @@ export function sentencesIn(code) {
     },
 
     /** How old the people behind a figure were, for somebody who asks whether they are too old. */
-    agesOf: (question) => own.ages({ joint: question.joint, fewer: fewerWhen(question) }),
+    agesOf: (question, hasAges) => own.ages({ joint: question.joint, byAge: byAge(question, hasAges) }),
 
     /**
      * Whether the operation does any good: how many said that they were much better.
@@ -227,7 +228,8 @@ export function withTheTaps(visit, text) {
   const say = sentencesIn(visit.finder.language);
   for (const question of visit.counted()) {
     if (text === say.behind(question)) return say.behind(question, visit.beyond(question.id));
-    if (text === say.alike(question)) return say.alike(question, visit.shown(question.id));
+    const hasAges = visit.hasAges(question.id);
+    if (text === say.alike(question, hasAges)) return say.alike(question, hasAges, visit.shown(question.id));
     const counted = say.counted([question]);
     if (text.includes(counted)) return text.replace(counted, () => say.counted([question], false, visit.beyond(question.id)));
   }

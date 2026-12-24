@@ -61,8 +61,11 @@ export class Comparison {
 
   /** What somebody wants to have compared, as asks.js tells it, or null. */
   asked(words) {
-    const { language } = this.#visit.finder;
-    if (this.#read.words !== words || this.#read.language !== language) this.#read = { words, language, asked: comparisonIn(words, language) };
+    const { finder } = this.#visit, { language } = finder;
+    if (this.#read.words !== words || this.#read.language !== language) {
+      const asked = comparisonIn(words, language), isElsewhere = asked?.isBare && !asked.few && finder.topicsIn(words).length > 0; // "It's swollen. Why?"
+      this.#read = { words, language, asked: isElsewhere ? null : asked };
+    }
     return this.#read.asked;
   }
 
@@ -127,7 +130,10 @@ export class Comparison {
     if (!ends.length) return null;
     const stepOf = (one) => groups.everybody(question, by, one), all = Object.keys(GROUPS[by]).map(stepOf), hasAll = all.every(Boolean);
     const told = by === AGE && !isNamed && hasAll ? all : ends.map(stepOf);
-    const how = { ends, isNamed, hasAll, ending, before, away: told.length > 1 ? apart(told) : apart([...told, everyone], { isPart: true }) };
+    // Two groups can lie close together while two others don't. Then these two alone would sound as if the fact made no difference
+    const isFar = !isNamed && !apart(all.filter(Boolean));
+    const away = isFar ? null : told.length > 1 ? apart(told) : apart([...told, everyone], { isPart: true });
+    const how = { ends, isNamed, hasAll, ending, before, away };
     return this.#tell(say.by(by, how), () => say.by(by, { ...how, likeYou: this.#alike(question, by, isNamed ? value : null) }));
   }
 

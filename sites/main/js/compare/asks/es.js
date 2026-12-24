@@ -37,7 +37,8 @@ export default {
       por qué tan/tanta poco/poca/pocos/pocas/baja/bajo/mal/diferencia | por qué la/esa/esta/tanta/hay diferencia | por qué hay tanta/esa/esta diferencia | cómo es eso/posible/así | cómo es posible eso/esto | cómo puede ser | cómo puede ser eso/esto | y eso | explíquemelo/explícamelo | explíqueme/explícame/explique eso/esto | de dónde sale/viene eso/esto | no lo entiendo`,
   number: "0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15/16/17/18/19/2*/3*/4*/5*/6*/7*/8*/9*/doce/treinta/mitad",
   few: `solo/solamente/apenas/únicamente … @number | solo/solamente/apenas/únicamente un/una/unos/unas/ese/eso/tan | tan/tanto poco/poca/pocos/pocas/bajo/baja/bajos/bajas/mal/malo/mala/menos | muy poco/poca/pocos/pocas/bajo/baja/mal/malo | qué poco/poca/pocos/pocas/baja/bajo/mal | poquísimo/poquísimos/poquísimas/bajísima/bajísimo | no son/es muchos/muchas/mucho`,
-  compare: `personas/gente/los/las como yo/él/ella/nosotros/nosotras … comparación/comparado/comparada/comparadas/comparados/comparan/compara/frente/respecto/contra … todos/todas/demás/resto/media/promedio/otros/otras/conjunto
+  compare: `comparado/comparada/comparados/comparadas/comparación con … todos/todas/demás/resto/media/promedio/otros/otras … cómo/qué … estoy/estamos/voy/quedo/salgo/está/están/van/quedan
+      personas/gente/los/las como yo/él/ella/nosotros/nosotras … comparación/comparado/comparada/comparadas/comparados/comparan/compara/frente/respecto/contra … todos/todas/demás/resto/media/promedio/otros/otras/conjunto
       compáreme/compárame/compárenos con/a/frente … todos/todas/demás/resto/media/promedio/otros/otras/conjunto | compare/compara/comparar/comparo … yo/mí/me/nosotros/conmigo/mío/mía/mi/personas/gente … con/a/frente … todos/todas/demás/resto/media/promedio/otros/otras
       cómo … estoy/quedo/salgo/estamos/comparo/está/queda … comparación/comparado/comparada/frente/respecto/con … todos/todas/demás/resto/media/promedio/otros/otras`,
 

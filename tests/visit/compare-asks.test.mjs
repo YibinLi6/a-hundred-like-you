@@ -70,5 +70,7 @@ test("next to a figure on the page, the question comes with it", async () => {
   };
   assert.deepEqual([asked("Is it different for men?").by, asked("Is it different for men?").question.id], ["sex", "knee-kneel"]);
   assert.equal(asked("What about sleep for men?").question.id, "knee-night");
+  for (const words of ["Only 12, why?", "12? Oh dear. Why?", "Why?"]) assert.equal(asked(words).by, "why", words);
+  for (const words of ["It's swollen. Why?", "It's swollen, why?", "I feel sick. Why?", "My knee is hot, why?"]) assert.equal(asked(words), null, words); // a desk knows about that
   assert.equal(asked("Should I have it done at 82?"), null); // that is for them and their surgeon
 });

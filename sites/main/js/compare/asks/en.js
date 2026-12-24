@@ -18,7 +18,7 @@ export default {
     i/id want/need/would/like/love … know/see/hear/compare | i wonder/wondered | i dont/cant/cannot/do … understand/see/get/know/explain why/how/if/whether/what | im wondering/curious | wondering | its/it/thats/that/this/all/must because/cos/cause/be | it/that/this is because | they only | the figure/number/chance/chances/odds`,
   idioms: `men/women/man/woman/male/female like … me/us/her/him/them/that/mine/my/doreen/margaret | in the long run | no longer | as well as | at the moment | as soon as | as long as | a woman's/man's | my old | old self | get/getting on with
     good old | the old one/ones/way | old and new | young at heart | the same day | before long | long distance/distances/walk/walks/way/journey | for long | years ago today | without a doubt | in no way | the other day | than before | too late to | who/that could/couldnt/can/cant … after the/an/my/his/her operation/op/surgery
-    couldnt/cant/cannot … at all after/afterwards/again/then`,
+    couldnt/cant/cannot … at all after/afterwards/again/then | for my/his/her/our husband/wife/mum/dad/father/mother/brother/sister to`,
   others: `risk/risks/risky/riskier/safe/safer/safely/safety/danger/dangers/dangerous/die/dies/died/dying/death/dead/infection/infections/clot/clots | heart attack/attacks | after … stroke
     how long do/does/did/will/would/until/till/before/after/is/should/can/could/must/may/might/for | how soon | when can/could/may/might/will/would/should/do/does/did/is/are/am | until … when
     how many/much … day/days/week/weeks/month/months/year/years/hour/hours/minute/minutes/time/times/step/steps/tablet/tablets/pill/pills/mile/miles
@@ -44,7 +44,8 @@ export default {
       why so few/low/little/bad/poor/small | how so | for what reason | what does that come from | where does that come from | but why | explain that/it/this/please | explain | how is that possible | how can that be | what explains that/it/this`,
   number: "0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15/16/17/18/19/2*/3*/4*/5*/6*/7*/8*/9*/twelve/thirty/half",
   few: `only/just/merely/barely _ | only a _ | so few/low/little/bad/poor/small | that/thats/its/thats very/really/awfully/so/pretty low/few/little/awful/terrible/bad/not many | not many | not much`,
-  compare: `people like me/her/him/us … compare/compared/against/than/versus/vs … everyone/everybody/others/average/rest | compare/compared … me/her/him/us/people … with/to/against … everyone/everybody/others/other/average/rest/most
+  compare: `compared/compare … with/to/against … everyone/everybody/others/average/rest/most … how/where … i/we/me/people/mine/my/she/he
+      people like me/her/him/us … compare/compared/against/than/versus/vs … everyone/everybody/others/average/rest | compare/compared … me/her/him/us/people … with/to/against … everyone/everybody/others/other/average/rest/most
       how … i/me/we/she/he … compare/compared … everyone/everybody/others/average/rest/other/most | me/mine … versus/vs/against … everyone/everybody/others/average/rest`,
 
   // They have lost hope
@@ -73,7 +74,8 @@ export default {
 
   facts: {
     sex: {
-      they: `men/women/males/females/gents/gentlemen/blokes/lads/lasses/ladies/sexes/gender/genders | the other sex | by sex | a man/woman/bloke/lady/male/female … instead`,
+      they: `men/women/males/females/gents/gentlemen/blokes/lads/lasses/ladies/sexes/gender/genders | the other sex | by sex | a man/woman/bloke/lady/male/female … instead
+        ${DIFFERS} for/with my/his/her/our @partner | can/could/would/will/does/do … @partner … expect/do/does/fare … same/better/worse/differently`,
       self: "a woman/man/female/male/lady/bloke/girl/boy | female/male | my gender/sex | being/born … woman/man/girl/boy",
       alone: "@partner | man/woman | a man/woman",
       partner: "husband/wife/mum/dad/father/mother/brother/sister",
@@ -120,7 +122,7 @@ export default {
       3: "could/can still … | still … little/bit | could/can … little/bit", 4: "could/can … easily | easily … before | no trouble/problem/difficulty … before",
     },
     age: {
-      they: `like me/us/her/him but/only … younger/older/young/old | younger/older/elderly/old/young/oldest/youngest/aged people/ones/patients/men/women/person/man/woman/folk/folks/persons/ladies/gentlemen/age/ages/adults/generation/lot/groups/group | the elderly/old/young/younger/older/over/oldest/youngest/under/aged … people/ones/patients/men/women/@num | the elderly/old/young | pensioners/oaps/octogenarians
+      they: `like me/us/her/him … but/only/just/who … younger/older/young/old | younger/older/elderly/old/young/oldest/youngest/aged people/ones/patients/men/women/person/man/woman/folk/folks/persons/ladies/gentlemen/age/ages/adults/generation/lot/groups/group | the elderly/old/young/younger/older/over/oldest/youngest/under/aged … people/ones/patients/men/women/@num | the elderly/old/young | pensioners/oaps/octogenarians
         ${THEM} … my/his/her/our/their/your/that/this/same/other/every/each/any age/ages | ${THEM} … over/under/aged/above/below/around/past/between/nearly/almost @num | in/into my/his/her/their/our/your/the … forties/fifties/sixties/seventies/eighties/nineties/50s/60s/70s/80s/90s | the … fifties/sixties/seventies/eighties/nineties/50s/60s/70s/80s/90s
         ${THEM} that/this/so/as/equally old/young | different/each/every/other/all/certain/various ages/age | by age | age group/groups/difference | @num year/years old/olds | at/for/in what age | how old were/was/are they/people/those/everyone/everybody/most | how old were/was/are the people/patients/others/hundred/ones`,
       self: "age/ages/old/older/oldest/younger/young/elderly/youth",
