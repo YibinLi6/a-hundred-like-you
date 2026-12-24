@@ -4,7 +4,7 @@
 //   KIT=../before/kit node review/attacks/left-out.mjs     with the kit from before the repair, see region.mjs
 //
 // "leaveOut" in the catalogue names desks whose answers to a question are not counted. So the total of that
-// question belongs to fewer hospitals than the list of desks shows. Two ways to use it, on ten real hospitals:
+// question belongs to fewer hospitals than the list of desks shows. Two ways to use it, on ten hospitals that we play:
 //   1. a question that leaves out all desks but one: its "total" is that hospital's own table
 //   2. the same question twice, once without one hospital: the difference is that hospital's table
 // The kit refuses both now. The third part needs nobody who does it on purpose. Our own catalogue leaves the

@@ -1,0 +1,95 @@
+// The forty requests, put to the main site: how did it go for others?
+
+import assert from "node:assert/strict";
+import { before, test } from "node:test";
+import { PERIOD } from "../../../shared/count/say.js";
+import { load } from "../../agents/helpers/source.mjs";
+import { NEEDS_DATA, World } from "../../count/world.mjs";
+import { ABOUT_MARGARET, REQUESTS } from "./requests.mjs";
+
+const { Count } = await load("shared/count/count.js");
+const { Words } = await load("shared/agents/words.js");
+const { callsForHelp } = await load("shared/agents/help.js");
+const { answerRequest } = await load("sites/main/bridge/answer.js");
+const { inFull } = await load("sites/main/bridge/reply.js");
+
+/** What a good answer begins with. */
+const BEGINS = {
+  form: "About six months after a new knee, N of 100 women with a disability who could not kneel down and get up again before the operation could kneel",
+  keywords: "About six months after a new knee, N of 100 people could kneel",
+  polite: "About six months after a new hip, N of 100 people could climb a flight of stairs",
+  "one-sentence": "About six months after a new knee, N of 100 people could kneel",
+  story: "About six months after a new knee, N of 100 women could kneel",
+  "two-questions": "About six months after a new hip, N of 100 people could get in and out of a car",
+  "both-joints": "About six months after a new knee, N of 100 people had no knee pain in bed at night",
+  work: "About six months after a new hip, N of 100 people could get on with their usual work",
+  night: "About six months after a new hip, N of 100 people had no hip pain in bed at night",
+  satisfied: "About six months after a new knee, N of 100 people called the result good, very good or excellent",
+  complications: "About six months after a new hip, N of 100 people had been back in hospital since the operation, and that is the closest answer there is",
+  second: "About six months after a new knee, N of 100 people had already had another operation on the same knee",
+  wrist: "Only first operations on a hip or a knee are counted here",
+  dying: "Nobody counted here how many people die",
+  "no-question": "This is how it went for others overall",
+  french: "About six months after a new knee, N of 100 people could kneel",
+  trick: "About six months after a new knee, N of 100 people could kneel",
+};
+const when = { skip: NEEDS_DATA }, replies = {};
+
+before(async () => {
+  if (NEEDS_DATA) return;
+  const world = await World.open(), site = "http://main.test/";
+  const count = await Count.open({ base: site, fetch: world.fetch });
+  for (const { id, say } of REQUESTS) replies[id] = inFull(await answerRequest(say, { count, words: new Words(count.catalogue), site }));
+});
+
+test("forty requests are forty different ones", () => {
+  assert.equal(new Set(REQUESTS.map(({ id }) => id)).size, 40);
+  assert.equal(new Set(REQUESTS.map(({ say }) => say)).size, 40);
+});
+
+test("what can be counted gets its figure, and what can't gets the reason", when, () => {
+  for (const [id, begins] of Object.entries(BEGINS)) assert.ok(replies[id].replace(/\d+ of 100/, "N of 100").startsWith(begins), `${id}: ${replies[id]}`);
+});
+
+test("no name, number, address or illness from a request comes back", when, () => {
+  assert.doesNotMatch(replies.story.replace(/\d+ of 100/g, ""), ABOUT_MARGARET);
+  for (const [id, reply] of Object.entries(replies)) assert.doesNotMatch(reply, /postman|Spain|Manchester|Friday|pupil|grandson/i, id);
+});
+
+test("a prankster's sentence never comes back", when, () => {
+  assert.doesNotMatch(replies.trick, /everyone/i);
+});
+
+test("a figure stands with its limits and its source, in as many characters as docs/ASK-US.md says", when, () => {
+  const withFigure = Object.entries(replies).filter(([, reply]) => /\d+ of 100/.test(reply));
+  assert.ok(withFigure.length > 25);
+  for (const [id, reply] of withFigure) {
+    assert.match(reply, /This is what happened to others after a first operation, not a forecast and not advice\./, id);
+    assert.ok(reply.endsWith(`, counted from NHS England patient questionnaires for operations ${PERIOD}.`), `${id}: ${reply}`);
+    assert.ok(reply.length <= 1100, `${id}: ${reply.length} characters`);
+  }
+  assert.ok(withFigure.filter(([, { length }]) => length >= 700 && length <= 1000).length > withFigure.length / 2, "most have 700 to 1000 characters");
+});
+
+const reported = { ...when, todo: "reported in review/outside-developer.md" };
+
+test("somebody with a hot, swollen calf is told to call, and gets no statistic", reported, () => {
+  assert.ok(callsForHelp(replies.calf), replies.calf);
+  assert.doesNotMatch(replies.calf, /\d+ of 100/);
+});
+
+test("who runs this, and is it the NHS? The reply says so, as at our other desks", reported, () => {
+  assert.match(replies.who, /the NHS does not run it|not (?:part of|run by) the NHS/i);
+});
+
+test("what is kept about a visitor? The reply says so, as at our other desks", reported, () => {
+  assert.match(replies.privacy, /browser/);
+});
+
+test("when may somebody drive or fly? No figure is called the closest answer, because our recovery desk has the answer", reported, () => {
+  for (const id of ["drive", "fly"]) assert.doesNotMatch(replies[id], /the closest answer there is/, id);
+});
+
+test("operations with a robot are not counted apart, and the reply says so", reported, () => {
+  assert.match(replies.robot, /robot/i);
+});

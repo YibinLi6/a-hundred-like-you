@@ -2,7 +2,7 @@
 // again". The catalogue has the answers as a visitor taps them, about today. Here they are put the
 // way you talk about other people, before their operation.
 
-import { inEnglish, piecesInEnglish, t } from "../ui/translate.js";
+import { inEnglish, t } from "../ui/translate.js";
 
 /** What people could do or felt before, by goal and by their answer from 0 (worst) to 4 (best). */
 const BEFORE = {
@@ -90,9 +90,6 @@ export function groupOf(question, { match }) {
 
 /** The same as plain English text. */
 export const describeGroup = (question, step) => inEnglish(groupOf(question, step));
-
-/** The same in pieces: strings, and { trait, text } for each thing that is known. */
-export const groupParts = (question, step) => piecesInEnglish(groupOf(question, step));
 
 function before({ id, joint }) {
   const phrases = BEFORE[id.slice(id.indexOf("-") + 1)];

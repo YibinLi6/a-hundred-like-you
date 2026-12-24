@@ -75,8 +75,8 @@ that the words are really theirs. *Keep* or *Not this*.
 If nobody was ever asked about something, such as dancing at a wedding, the page says so and offers the
 closest question. The wish itself goes on the page for the appointment.
 
-Somebody who writes about their mother is asked about her: "Can your mother kneel down and get up again
-now?"
+Somebody who writes about their mother is asked about her. "Answer for your mother" stands above each question,
+and the figure is of a hundred people like her.
 
 ### A few short questions
 
@@ -147,14 +147,14 @@ website's name, and code takes out what it recognises as talk about health, as f
 orders. In unusual words some of it can still get through.
 
 **Other websites can ask ours.** Any agent can put the same question to `people_like` for its own visitor,
-without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how, and
-[other teams' sites](checks/other-teams.md) already did.
+without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how. We tried it
+at [three other teams' sites](checks/other-teams.md).
 
 ## Without an AI
 
-We pay for a daily amount of AI, so most visitors need no key. When it is used up, the page says so.
-Then the page works by tapping, and typed English is matched by the words the page knows. The figures
-are the same, because no AI ever counts.
+There is a small amount of AI for every day, for all visitors together, so most of them need no key. When it is
+used up, the page says so. Then the page works by tapping, and typed English is matched by the words the page
+knows. The figures are the same, because no AI ever counts.
 
 The guide still offers to ask our evidence desk and our recovery desk, in the same words and only after a
 yes. A question typed for one of them goes there, too. But no agent takes part then: code on our page sends
@@ -173,7 +173,8 @@ crowd is the same from the first screen to the last. Every goal has a colour tha
 
 - Large type: Jost. Text: Atkinson Hyperlegible, made for people who see badly. Both are free, and
   they come from our own address.
-- Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more.
+- Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more. Only the small print on the
+  page for the appointment is 18 px.
 - Everything works by keyboard and with a screen reader, and stands still for those who ask their
   computer for less movement.
 - The guide speaks in captions under the picture, like subtitles. What it said before is one tap away.

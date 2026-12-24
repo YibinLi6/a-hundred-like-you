@@ -65,6 +65,15 @@ function countAt(catalogue, file) {
   return { can, people };
 }
 
+test("a file with too many people in one square gets a sentence, as the kit would say it", async () => {
+  const [, after] = columnsOf(tableOf("No.,Pain after\n1,low\n2,high\n1,low\n")), desk = await YourDesk.open("My clinic");
+  const catalogue = catalogueFrom({ after, before: null, counted: ["low"], others: [] });
+  const count = (people) => desk.count(catalogue, { headings: ["No.", "Pain after"], rows: [["2", "high"], ...Array(people).fill(["1", "low"])] });
+  assert.equal((await count(16_383)).everyone.can, 16_383);
+  await assert.rejects(count(16_384), /^PlainError: 16,384 people here are alike .* each of 3 desks has room for 16,383\..* Compare people by one more trait, or count a shorter time\.$/);
+  await assert.rejects(count(40_000), /^PlainError: 40,000 people here are alike .* A table has room for 32,767 such people\./);
+});
+
 test("a number that nobody has here counts if the numbers on both sides of it do", () => {
   const catalogueOf = (numbers, chosen) => {
     const [, after] = columnsOf(tableOf(fileOf({ "No.": numbers.map((_, i) => i % 2), Score: numbers })));

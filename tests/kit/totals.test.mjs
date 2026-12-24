@@ -60,9 +60,25 @@ test("newcomers who answer just like the others don't hide that these are the sa
   assert.equal(areMostlyTheSame(small(...Array(30).fill(50)), small(...Array(29).fill(60), 61)), true);
 });
 
-test("a few cells can look alike by chance, so they are not compared", () => {
-  assert.equal(areMostlyTheSame(small(...Array(29).fill(50)), small(...Array(28).fill(50), 51)), false);
-  assert.equal(areMostlyTheSame(small(...Array(30).fill(50)), small(...Array(29).fill(50), 51)), true);
+test("a table with only a few cells is compared as well, but only a likeness that is no chance counts", () => {
+  assert.equal(areMostlyTheSame(small(...Array(7).fill(50)), small(...Array(6).fill(50), 51)), false, "seven cells are too few");
+  assert.equal(areMostlyTheSame(small(...Array(8).fill(50)), small(...Array(7).fill(50), 51)), true);
+  // One question with 20 cells, as a region would count it whose answers are not public.
+  const random = numbersFrom(7), people = (many) => {
+    const counts = new Array(20).fill(0);
+    for (let i = 0; i < many; i += 1) counts[Math.floor(random() * random() * 20)] += 1;
+    return counts;
+  };
+  const found = { others: 0, joined: 0, corrected: 0 };
+  for (let i = 0; i < 1000; i += 1) {
+    const last = people(600), newcomers = people(150), corrected = last.with(0, last[0] - 1).with(1, last[1] + 1);
+    if (areMostlyTheSame(small(...last), small(...people(600)))) found.others += 1;
+    if (areMostlyTheSame(small(...last), small(...last.map((many, cell) => many + newcomers[cell])))) found.joined += 1;
+    if (areMostlyTheSame(small(...last), small(...corrected))) found.corrected += 1;
+  }
+  assert.ok(found.others <= 5, `other people are taken for the same ones ${found.others} times in 1000`);
+  assert.ok(found.joined >= 950, `a desk that joined is noticed only ${found.joined} times in 1000`);
+  assert.equal(found.corrected, 1000);
 });
 
 test("a group counts as small from one person to five", () => {
@@ -95,7 +111,7 @@ const rowsOf = (file) => clinics.read(file).toString().trim().split("\n");
 test("bundle names the totals in which a few people stand alone", () => {
   const out = clinics.must(...clinics.bundling());
   assert.match(out, /^In 2 of 3 totals, some combinations of answers were given by only 1 to 5 people: "read" and "steps"\.\nSomebody who knows such a person/m);
-  assert.doesNotMatch(out, /last edition/, "this one, packed once more, is not the one before it");
+  assert.match(out, /^There was no last edition to compare this one with\. Were these people ever counted before\?/m, "this one, packed once more, is not the one before it");
 });
 
 test("a region can have a rule of its own for how small a group may be", () => {
@@ -110,20 +126,29 @@ test("a region can have a rule of its own for how small a group may be", () => {
   }
 });
 
-test("bundle warns when a clinic joins or leaves and the others publish the same answers again", async () => {
+/** What "bundle" says when it stops, because these are mostly the people of the last edition. */
+function stopped(args) {
+  const { status, out, problem } = clinics.run(...args);
+  assert.deepEqual([status, out], [1, ""]);
+  assert.match(problem, /^Nothing is packed\. More than half of the answers .*\nLet the last edition stand, and give nobody the folder .* use noise, such as --noise 10\n.* run this again with --accept-same$/ms);
+  assert.match(clinics.must(...args, "--accept-same"), /: packed \d desks .*^More than half of the answers seem to be the same ones as in the last edition/ms, "whoever knows better can go on, and hears it all the same");
+  return problem;
+}
+
+test("bundle stops when a clinic joins or leaves and the others publish the same answers again", async () => {
   const [headings, ...rows] = rowsOf("west/answers.csv"), east = rows.slice(0, 90).map((row) => row.replace("WEST", "EAST"));
   clinics.write("east.csv", [headings, ...east].join("\n"));
-  const joined = clinics.must(...edition("joined", { ...SAME, east: "east.csv" }), "--last", "site");
-  assert.match(joined, /^More than half of the answers seem to be the same ones as in the last edition, \d{4}-\d\d-\d\d\.\nAnyone who has both can take one total away from the other, and only what changed is left\.\nNew in the list: east clinic \(EAST\)\. So what is left is the table of this one desk\.$/m);
+  const joined = stopped([...edition("joined", { ...SAME, east: "east.csv" }), "--last", "site"]);
+  assert.match(joined, /More than half of the answers seem to be the same ones as in the last edition, \d{4}-\d\d-\d\d\.\nAnyone who has both can take one total away from the other, and only what changed is left\.\nNew in the list: east clinic \(EAST\)\. So what is left is the table of this one desk\.$/m);
 
   // That is no guess. Here is what is left, next to a count straight from the file.
   const [last, now] = await Promise.all(["site", "joined-site"].map(async (site) => (await openRegion(async (file) => new Uint8Array(clinics.read(site, file)))).total("infection")));
   const counted = east.filter((row) => row.includes("first eye")), infected = counted.filter((row) => row.endsWith(",Yes")).length;
   assert.deepEqual(now.counts.map((people, cell) => people - last.counts[cell]), [infected, counted.length - infected]);
 
-  const left = clinics.must(...edition("left", SAME), "--last", "joined-site");
+  const left = stopped([...edition("left", SAME), "--last", "joined-site"]);
   assert.match(left, /the last edition, joined\.\n.*\nNot in the list any more: east clinic \(EAST\)\. So what is left is the table of this one desk\.$/m);
-  const { west, ...two } = SAME, both = clinics.must(...edition("both", { ...two, east: "east.csv" }), "--last", "site");
+  const { west, ...two } = SAME, both = stopped([...edition("both", { ...two, east: "east.csv" }), "--last", "site"]);
   assert.match(both, /\nNew in the list: east clinic \(EAST\)\. Not in the list any more: west clinic \(WEST\)\.$/m, "two tables are left, and nobody can tell them apart");
 });
 
@@ -134,7 +159,14 @@ test("bundle finds the last edition in the folder that it packs, and notices a c
   clinics.must(...edition("wrong", SAME));
   const args = edition("right", { ...SAME, north: "corrected.csv" }).with(-1, "wrong-site");
   for (const clinic of CLINICS) clinics.copy(`right-site/${clinic}`, `wrong-site/${clinic}`);
-  assert.match(clinics.must(...args), /the last edition, wrong\.\n.*\nThe desks are the same ones, so that is whatever they put right\. It may be one person's answers\.$/m);
+  const refused = () => {
+    const { status, problem } = clinics.run(...args);
+    assert.equal(status, 1);
+    assert.match(problem, /the last edition, wrong\.\n.*\nThe desks are the same ones, so that is whatever they put right\. It may be one person's answers\.$/m);
+  };
+  refused();
+  refused(); // a second try has not forgotten the last edition
+  stopped(args);
 });
 
 test("bundle says nothing about other people's answers, or behind noise", () => {
@@ -145,7 +177,7 @@ test("bundle says nothing about other people's answers, or behind noise", () => 
     return [clinic, file];
   }));
   clinics.must(...edition("one-half", half(0)));
-  assert.doesNotMatch(clinics.must(...edition("other-half", half(1)), "--last", "one-half-site"), /last edition/);
+  assert.doesNotMatch(clinics.must(...edition("other-half", half(1)), "--last", "one-half-site"), /last edition/); // not even that there is none
   assert.doesNotMatch(clinics.must(...edition("noisy", SAME, { noise: "5" }), "--last", "site"), /last edition|1 to 5 people/);
 });
 

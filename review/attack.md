@@ -4,25 +4,27 @@
 cryptographer has looked at it.** We attacked only our own code and files. Each program is in [attacks/](attacks/).
 
 Each hospital hides its counts under random numbers. They cancel out only when all hospitals of a region are added up.
-One person packs the files of all of them and puts them online. The records behind our 256 desks are public, so nobody
-was harmed. We asked what would happen if they were not.
+One person packs the files of all of them and puts them online. No hospital took part. We built all desks ourselves
+from records that NHS England publishes without names, and we did not try to find out who anybody is. So every program
+can say whether it was right, and it finds nothing that is not public already. We asked what would happen if the
+records were not public.
 
 **In short.** We found no way through the hiding itself. But exact totals give people away, a mistake can open one
 hospital's table, and one dishonest hospital can make a total say anything. So a hospital can use this for answers
 that it has never published only with noise in the totals, with no second round without a hospital that has published,
-and with a second person who checks its counts. What was small and certain is repaired on this branch.
+and with a second person who checks its counts. What was small and certain is repaired.
 
 ## The four that matter
 
-**1. The table of a hospital that comes late can be read, without any key.** *Who, and when:* whoever packs the
-region, or anybody else who has the first files. One hospital has published, but its folder does not arrive, or the
-packer says so, and the others start again without it. That was our own advice. *What we got:* we did this with the
-twelve real hospitals of the North East. The first tables minus the new total are the forty tables of the missing one.
-All 6,325 counts were right, and 450 of them were one single person. In a smaller test with noise of 5 people, about
-10 of 180 counts were right, by chance. *To close it:* the advice is corrected. To make it impossible, each hospital
-has to hide its table a second time, and hand over that second key only when all folders are in. That is a new file
-format, and one more step for every hospital. *Until then:* "If a hospital has published, never start again without
-it. The old tables minus the new total would be its own counts."
+**1. The table of a hospital that comes late can be read, without any key.** *Who, and when:* whoever packs the region,
+or anybody else who has the first files. One hospital has published, but its folder does not arrive, or the packer says
+so, and the others start again without it. That was our own advice. *What we got:* we did this with our desks of the
+twelve hospitals in the North East. The first tables minus the new total are the forty tables of the missing one. All
+6,325 counts were right, and 450 of them were one single person. In a smaller test with noise of 5 people, about 10 of
+180 counts were right, by chance. *To close it:* the advice is corrected. To make it impossible, each hospital has to
+hide its table a second time, and hand over that second key only when all folders are in. That is a new file format, and
+one more step for every hospital. *Until then:* "If a hospital has published, never start again without it. The old
+tables minus the new total would be its own counts."
 
 **2. Exact totals give people away.** *Who, and when:* anybody with a public file about the same patients. We took one
 column out of NHS England's file, whether somebody felt anxious or low, as if only the hospitals knew it. *What we
@@ -64,21 +66,18 @@ be taken out later. A new total without a patient would show exactly that patien
 | A hospital signs two versions, or the web host stays with last year's. | Each reader's check is content. Our page notices the host, not the hospital. | A public list of all versions. | "Compare the hash of `region.json` with another reader's." |
 | Whoever runs our websites changes a table. | That took no key. Our page showed the false figure. `verify` found it. | The page checks the signatures itself, and loads more. | "Our page trusts our own website. Check us with `verify`." |
 
-## Sentences that say more than is true
+## Sentences that said more than is true
 
-The kit's README and the two pages for hospitals are corrected on this branch. They had not mentioned a public file
-about the same patients, groups in which all say the same, one company that handles several hospitals, two versions,
-and a patient who objects. These sentences are in files that others look after:
+Some of our own sentences promised too much. They are corrected, in the README, in the architecture and on the pages
+for readers and for hospitals:
 
-- `README.md`: "On its own each table is noise, so nobody has to be blanked out." Better: "On its own each table is
-  noise. The total can still give people away, so real hospitals would blur it a little." The page *Check our work*
-  also says that "nobody would have to be blanked out", and explains the blurring only much further down.
-- `sites/main/kit/js/life/steps.js`: "If one drops out, all start again with new keys." Better: "If one drops out,
-  ask whether it has published. If it has, nobody may start again without it."
-- The same file and `docs/ARCHITECTURE.md`: "Nobody can tell from it who said what, unless all of them said the
-  same." Better: "... unless all or nearly all of them said the same."
-- `README.md`: `count.js` "names the desk that doesn't fit". Better: "names the desk whose table was changed on the
-  way". It can't name one that lied.
+- that nobody has to be blanked out. That holds only if the total is a little blurred.
+- that all hospitals can start again when one drops out. First somebody has to ask whether it has published.
+- that a figure gives nobody away unless all said the same. Nearly all is enough.
+- that our page names a desk that doesn't fit. It names one whose table was changed on the way, and not one that lied.
+
+And our texts for hospitals had not mentioned a public file about the same patients, one company that handles several
+hospitals, two versions of one year, and a patient who objects. Now they do.
 
 ## What held, what is only thought through, and what we did not look at
 

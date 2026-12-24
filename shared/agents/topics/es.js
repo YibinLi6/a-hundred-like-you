@@ -1,8 +1,12 @@
 // What Spanish speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "a quién … llamar/llamo/aviso | cuándo … llamar/avisar/urgencias | urgencias/fiebre/escalofríos | señal/señales/síntomas de alarma/peligro/alerta | ha/han/algo … mal | se … salido",
-  "living alone": "vivo/vive/viviendo/estoy/estaré/estar sola/solo | arregl*/apañ* … sola/solo | nadie … casa/ayude/conmigo/ayudarme | viuda/viudo | dejar/dejarla/dejarlo/quedarse/quedar sola/solo",
-  "help at home": "quién … ayuda/ayudar/ayudará/ayudarme/cuida/cuidar/cuidará/cuidarme … casa | ayuda en casa | quién … cuida/cuidará/cuidarme | a/que alguien … casa/conmigo/noche/ayude/acompañe | residencia/residencias/cuidador/cuidadora/cuidadores | cuánto tiempo … ayuda | día y noche | cuidar/cuidarme/cuidará/cuide de/a mí | tendrá que cuidarme",
+  "living alone": `vivo/vive/viviendo/vivir/estoy/está/estaré/estar/quedar/quedarme/quedarse/dejar/dejarla/dejarlo sola/solo | arregl*/apañ*/manej*/cuidarme/cuidarse/defend* … sola/solo | sola/solo en casa | valer*/valgo por mí/sí
+    cuidar/cuidarme de/a mí misma/mismo | nadie … casa/ayude/conmigo/ayudarme/cuide | tengo/tiene a nadie | necesit*/buscar/contratar una/un cuidadora/cuidador | viuda/viudo`,
+  "help at home": `ayuda/asistencia/cuidados en casa | ayuda/asistencia/cuidados a domicilio | quién … ayuda/ayudar/ayudará/ayudarme/cuida/cuidar/cuidará/cuidarme … casa | quién … cuida/cuidará/cuidarme
+    cuidar/cuidarme/cuidará/cuide de/a mí | tendrá que cuidarme | a/que alguien … casa/conmigo/noche/ayude/acompañe | haber/esté/quede alguien | alguien … venga/viene/venir/conmigo | cuánto tiempo … ayuda | día y noche
+    quién … cocinar/cocina/cocinará/limpiar/limpia/limpiará/compra | residencia/residencias/cuidador/cuidadora/cuidadores | enfermera/enfermero … casa/domicilio | venir/viene/venga … enfermera/enfermero
+    marido/mujer/pareja/hija/hijo/familia no … ayud*/cuid*`,
   "getting ready": "preparar/preparo/prepararme/preparado/preparada/preparativos | tener listo/lista | qué … necesito/comprar … casa",
   "looking after": "cuidar/cuido/cuidaré a | cuidar/cuido/cuidaré de ella/él/mi/mamá/papá | cuidarla/cuidarlo/cuidador/cuidadora/ayudarla/ayudarlo | mi mujer/marido/madre/padre/esposa/esposo … vuelve/casa | quién … cuida/cuidará/cuidar … madre/padre/mamá/papá/ella/él",
   "how long in hospital": "cuánto/cuántos/cuántas … hospital/ingresado/ingresada/noches | días en el hospital | el alta | levanto/levantarme/levantan/salir/salgo de la cama | cuándo … vuelvo/volver/volveré/irme/voy/vuelve a casa",
@@ -41,5 +45,9 @@ export default {
   shopping: "compra/compras/supermercado/bolsas",
   "more help": "más … ayuda/fisioterapia/sesiones/rehabilitación | sigo sin | no mejoro/mejora | segunda opinión",
   insomnia: "dormir/duermo/insomnio/desvelo/desvelada",
+  "how long it lasts": `dura/duran/durará/durarán/aguanta/aguantan una/unas/la/las/mi/el/un/esta prótesis/rodilla/rodillas/cadera/caderas/implante/implantes/articulación | dura/duran/durará/durarán/aguanta/aguantan una/la/mi/el/un nueva/nuevo rodilla/cadera/prótesis/articulación/implante
+    prótesis … cuánto/cuántos dura/duran/durará/tiempo/años | vida útil | para siempre | toda la vida | otra vez/dentro/después … años … cambiar*/operar*/reemplaz* | cambiar*/operar*/reemplaz* … años | cuántos años … dura/duran/aguanta/aguantan | dura/duran 5/8/10/12/15/18/20/25/30/40/tantos/veinte años | hasta … necesite/necesito/haga otra`,
+  sex: "sexo/sexual/sexuales/sexualidad/intimidad/íntimo/íntima/íntimos/íntimas/coito | hacer/hacerlo/hacemos el amor | tener/tengo/tenga/tenemos/mantener … relaciones | relaciones con mi/su/el/la marido/mujer/pareja/esposo/esposa/novio/novia | acostarme/acostarse/dormir con mi/su marido/mujer/pareja/esposo/esposa | vida de pareja/matrimonio | vida conyugal/matrimonial/marital",
+  sport: "deporte/deportes/deportiva/deportivas/nadar/nado/natación/piscina/pileta/alberca/braza/bicicleta/bici/ciclismo/pedalear/bailar/baile/bailes/bailo/danza/golf/tenis/pádel/bádminton/petanca/bolos/fútbol/futbol/baloncesto/básquet/voleibol/esquí/esquiar/patinar/patinaje/correr/corro/trotar/footing/running/maratón/saltar/brincar/zumba/aeróbic/pilates/yoga/gimnasio/surf/judo/remo",
   "the operation itself": "cuánto dura/durará/tarda/tardará la/una/mi operación/cirugía/intervención | cuántas horas",
 };
