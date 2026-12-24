@@ -18,7 +18,7 @@ beforeEach(() => {
   store("localStorage", new Store());
 });
 
-const { Setup } = await load("shared/agents/setup.js");
+const { Setup, SIGNING_IN } = await load("shared/agents/setup.js");
 const KEY = "sk-or-v1-0000000000000000000000000000"; // an OpenRouter key by its start
 
 test("a key stays in this tab, or on this computer when the visitor wants that", async () => {
@@ -63,6 +63,13 @@ test("half a key, or one nobody knows, is refused with a sentence that says what
     [{ provider: "ollama", model: "" }, "model-name"], [{ provider: "ollama", model: "llama3.2", address: "https://ollama.example/v1" }, "address"],
   ]) await assert.rejects(setup.save(input), (error) => error.code === code && /^(?:Please|That) .+\.$/.test(error.message), code);
   assert.equal(setup.current, null, "nothing was kept");
+});
+
+test("whoever comes back from a sign-in is noticed, and nobody else loads what it needs", async () => {
+  const runtime = (name) => load(`vendor/skills/agentify-website/runtime/${name}`);
+  const [{ OpenRouterConnect }, { OtariConnect }] = await Promise.all([runtime("openrouter-connect.js"), runtime("otari-connect.js")]);
+  assert.deepEqual(SIGNING_IN, [OpenRouterConnect, OtariConnect].map((one) => one.PENDING_ITEM), "the runtime has other names now");
+  assert.equal(await new Setup().finishSignIn(), null);
 });
 
 test("a model on this computer needs an address there and no key", async () => {
