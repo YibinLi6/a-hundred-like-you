@@ -102,7 +102,7 @@ test("a card names the call that can't wait for its topic", () => {
   const soonest = {
     clot: lungs,
     swelling: lungs,
-    bleeding: /\bcall 111 or go to A&E if [^.]*can't stop a bleed[^.]*black poo[^.]*hit your head/i,
+    bleeding: /\bcall 999 or go to A&E if [^.]*bleed heavily, can't stop a bleed or vomit blood[^.]*\. Call 999 after a fall if you may have hurt your head\. Call 111 if [^.]*black poo\b/i,
     bladder: /can't pass water at all, call 111 straight away/i,
     dislocation: /\b999 or go to A&E\b.*leg suddenly looks shorter or turned|leg suddenly looks shorter or turned.*\b999 or go to A&E\b/i,
   };

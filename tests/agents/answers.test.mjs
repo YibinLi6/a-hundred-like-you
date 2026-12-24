@@ -81,7 +81,7 @@ test("it is the part of the card that they asked about", () => {
     ["What do I need ready at home? I live on my own", "H04", /tell your hospital early that you live alone/],
     ["When can I drive again after a new hip?", "H19", /at least 6 weeks/],
     ["Should I use a stick at first?", "H17", /without a stick after about 6 weeks/],
-    ["Bath or shower?", "H12", /not to sit in a bath.* first shower/],
+    ["Bath or shower?", "H12", /Don't sit in a bath.* first shower/],
     ["When can I take a shower?", "H12", /after 48 hours/],
     ["The tablets make me dizzy", "H09", /dizzy, sick or constipated/],
     ["I'm constipated", "H15", /ask about a laxative/],
@@ -96,8 +96,8 @@ test("it is the part of the card that they asked about", () => {
 
 test("the sentence that is nearest to the question comes first", () => {
   for (const [text, ref, start] of [
-    ["Can I take a bath at home in the first weeks?", "H12", /^The NHS says not to sit in a bath until/],
-    ["When can I take a shower?", "H12", /^Have someone in the house for your first shower/],
+    ["Can I take a bath at home in the first weeks?", "H12", /^Don't sit in a bath until/],
+    ["When can I take a shower?", "H12", /^The NHS says you can usually shower after 48 hours, but one hospital .+ at least 14 days/],
     ["How do I put on my socks?", "H12", /^Sit down to dress/],
     ["How long will I be in hospital?", "H06", /^The NHS says people usually go home after 1 to 3 days/],
     ["Do I need a raised toilet seat?", "H03", /^Ask the hospital early about aids/],

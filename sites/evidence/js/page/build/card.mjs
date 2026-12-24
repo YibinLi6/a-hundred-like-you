@@ -65,6 +65,7 @@ function peoplePart({ strength, people, treated, goals }, { each, figures }) {
 
 function sources({ ref, source, year, url, basis, also = [] }) {
   if (!(basis in READ)) throw new Error(`Nothing here says how much was read when a card's basis is "${basis}".`);
-  const link = ({ source, year, url }) => html`<a href="${url}">${bound(source)}</a>, ${year}`;
+  // Every study has a year. Some official pages give none.
+  const link = ({ source, year, url }) => html`<a href="${url}">${bound(source)}</a>${year && html`, ${year}`}`;
   return html`${link({ source, year, url })}. ${READ[basis]}${also.length > 0 && html` Also ${also.map((one, i) => html`${i > 0 && "; "}${link(one)}`)}.`} <a href="sources#${ref}">Our notes</a>`;
 }

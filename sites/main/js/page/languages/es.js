@@ -1042,7 +1042,7 @@ const sentences = {
   "What must I be able to do before I go home, and whom do I call if something worries me?": "¿Qué tendría que poder hacer antes de volver a casa, y a quién se puede llamar si algo preocupa?",
   "How should I get in and out of a car, and how soon could I take a bus?": "¿Cómo debería subir y bajar de un coche, y cuándo podría ir en autobús?",
   "My stairs at home are like this. How should I go up and down them at first?": "Las escaleras de casa son así. ¿Cómo debería subirlas y bajarlas al principio?",
-  "Which painkillers will I get, how long do I take them, and what if they make me feel ill?": "¿Qué calmantes habrá que tomar, cuánto tiempo, y qué se puede hacer si sientan mal?",
+  "Which painkillers will I get, which of my own may I still take, and what if they make me feel ill?": "¿Qué calmantes habrá que tomar, cuáles de los de casa se pueden seguir tomando, y qué se puede hacer si sientan mal?", // not read yet
   "Who will check my wound and take out the stitches, and when?": "¿Quién revisará la herida y quitará los puntos, y cuándo?",
   "How will you protect me from blood clots, for how long, and when should I call?": "¿Cómo se van a evitar los coágulos de sangre, cuánto tiempo, y cuándo habría que llamar?",
   "When may I shower, and how do I get socks and shoes on without bending too far?": "¿Cuándo podría volver a ducharse, y cómo se ponen los calcetines y los zapatos sin doblarse demasiado?",
@@ -1062,7 +1062,7 @@ const sentences = {
   "Which sports may I go back to, and when? Which should I leave out?": "¿Qué deportes se pueden volver a practicar, y cuándo? ¿Cuáles conviene evitar?", // not read yet
   "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "¿Cuánto tiempo es normal notar la piel dormida, y calor o chasquidos en la articulación, y cuándo habría que llamar?", // not read yet
   "How long will the operation take, and can I be asleep or drowsy for it?": "¿Cuánto durará la operación, y se puede pasar durmiendo, del todo o a medias?", // not read yet
-  "When must I stop eating and drinking, and which of my medicines may I take that day?": "¿A partir de qué hora no se puede comer ni beber, y qué medicinas de las habituales se pueden tomar ese día?", // not read yet
+  "When must I stop eating and drinking, which medicines must I stop before, and which may I take that day?": "¿A partir de qué hora no se puede comer ni beber, qué medicinas hay que dejar unos días antes, y cuáles se pueden tomar ese día?", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 

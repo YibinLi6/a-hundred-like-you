@@ -2,7 +2,9 @@
 
 For every card of the evidence desk this page says what we read, when, and where in the source each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the place named in the table, compare.
 
-**How we read.** "Full text" means that we had the whole paper in front of us. "Summary" means that we read only the abstract that PubMed shows, because the paper itself is not free to read. We opened every source on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its card. Then a second reader, who had not seen the cards before, opened the sources and tried to prove the cards wrong. On the same day we read the sources behind every objection again, and some newer studies for the first time. We corrected twelve cards (E03, E04, E07, E10, E12, E13, E15, E17, E19, E20, E21 and E23) and added a line to E11. On 24 December 2026 we added E25 and E26. That day we opened every source of the older cards again and let a program compare it, word for word, with our copy from before. Nothing had changed. PubMed is the library of medical research of the United States. PMC is its collection of papers that anyone can read in full.
+**How we read.** "Full text" means that we had the whole paper in front of us. "Summary" means that we read only the abstract that PubMed shows, because the paper itself is not free to read. We opened every source on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its card. Then a second reader, who had not seen the cards before, opened the sources and tried to prove the cards wrong. On the same day we read the sources behind every objection again, and some newer studies for the first time. We corrected twelve cards (E03, E04, E07, E10, E12, E13, E15, E17, E19, E20, E21 and E23) and added a line to E11. On 24 December 2026 we added E25 and E26. That day we opened every source of the older cards again and let a program compare it, word for word, with our copy from before. Nothing had changed. Then two new readers checked all the evidence cards once more. They found no wrong number, but warnings that some cards left out: what the NHS tells everyone about kneeling, bending, carrying and driving, and about pain that gets worse. We opened those pages and put the warnings on E01, E02, E03, E04, E05, E12, E14, E17 and E18. PubMed is the library of medical research of the United States. PMC is its collection of papers that anyone can read in full.
+
+**Who the readers were.** Claude, an AI model by Anthropic, wrote the cards with us. Other runs of the same model were the readers who tried to prove them wrong. No doctor has read the cards yet.
 
 **How to find the place.** In a full text we name the heading or the table. In a summary we name the part and count its sentences: "Results 2" is the second sentence of the part called "Results". Some summaries have no parts. There, "sentence 4" counts from the start.
 
@@ -28,13 +30,17 @@ Read: full text of Jenkins and others, Physical Therapy, 2008. [PubMed](https://
 | Only the worn half of the joint was replaced | The same part: a first partial knee replacement, on the inner half of the knee |
 | 30 people got the lesson | Method, "Design Overview": two groups of 30, put together by lot |
 | One 30-minute lesson, 6 weeks after the operation | Method, "Randomization and Interventions": one session of 30 minutes, 6 weeks after the operation |
-| A year later, at least half had little or no trouble with the lesson, and at least half had moderate trouble or more without it | Results, the paragraph after Table 2: the middle answer rose from 1 to 3 with the lesson and from 1 to 2 without it (P=.013). "Primary outcome measure" explains the answers: 4 easily, 3 with little trouble, 2 with moderate trouble, 1 with extreme trouble, 0 impossible. The question is about kneeling down and getting up again |
+| A year later, at least half had little or no trouble with the lesson, and at least half had more than a little without it | Results, the paragraph after Table 2: the middle answer rose from 1 to 3 with the lesson and from 1 to 2 without it (P=.013). "Primary outcome measure" explains the answers: 4 easily, 3 with little trouble, 2 with moderate trouble, 1 with extreme trouble, 0 impossible. The question is about kneeling down and getting up again |
 | People judged their own kneeling | "Primary outcome measure": they answered a question. Nobody watched them |
 | People were told that kneeling would not harm their kind of knee | Method, "Randomization and Interventions" |
 | People with severe trouble in the other leg were left out | Method, "Setting and Participants" |
 | No proper test after a full new knee | See E02 |
+| The NHS says not to kneel until your doctor says you can | NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/), the list "Don't", third line. The same sentence stands on the cards E01, E02, E03 and H21 |
+| On something soft after 3 months | Arthritis UK, [Knee replacement surgery](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/), "Sitting and kneeling": after three months, when the scar has healed enough |
 
 "At least half" is our reading of the middle answers: half of a group is at or above its middle answer, and half at or below it. England comes from the hospital in the authors' address.
+
+The lesson came 6 weeks after the operation, and the general advice is to wait longer. That is why the advice stands beside the result.
 
 Left out: the odds ratio of 7.5 (1.6 to 35.2), which the paper puts into words as "times more likely". One person of each group was missing after a year, so 29 and 29 were counted (Results, first paragraph).
 
@@ -45,14 +51,16 @@ Read: full text of Wylde and others, EFORT Open Reviews, 2019. [PubMed](https://
 | On the card | Where it stands, and what the source says |
 |---|---|
 | No proper test of kneeling lessons after a full new knee | Wylde, "Healthcare services and unmet need", third paragraph: no randomised trial. Our own search of December 2026, "Kneeling lessons" at the end of this page, found 33 papers and no such trial either |
-| Everyone who did all or most of a set of kneeling exercises could then kneel | Wallace, Results 7 |
-| 56 of 100 with trouble kneeling took part. Of 77 knees, 43 took part, and 36 of them did all or most of the exercises | Wallace, Results 3 (77 knees with at least some trouble), Results 5 (43 of them, 56%) and Results 6 (36 of the 43, 84%) |
+| Everyone who did most of the kneeling exercises could then kneel | Wallace, Results 7: everyone who did all or most of them |
+| Of 77 knees with trouble kneeling, 43 took part, and 36 of them did all or most of the exercises | Wallace, Results 3 (77 knees with at least some trouble), Results 5 (43 of them, 56%) and Results 6 (36 of the 43, 84%) |
 | Chicago, 18 to 24 months after a full new knee | Wallace, Methods 1: 18 to 24 months. The city stands in the authors' address |
-| Nobody to compare them with | Wallace, Methods 2 to 4: the same people were asked before and after. There is no second group |
+| No other group to compare | Wallace, Methods 2 to 4: the same people were asked before and after. There is no second group |
+| Rough ground: broken skin can let germs into the new joint | Wylde, "Aetiology", the last paragraph: no rough or uneven ground, because it can hurt the skin and let bacteria in |
+| The NHS says not to kneel until your doctor says you can | NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/), the list "Don't", third line. The same sentence stands on the cards E01, E02, E03 and H21 |
 
 "People who finish a course are often the ones who were doing well anyway" is our own remark.
 
-Left out: in the same clinic, 68 of 100 knees could be knelt on without any lesson (Wallace, Results 2). The review by Wylde also names a study with teaching before surgery, in which 72 of 100 could kneel a year later. That study had no second group. And it says that it knows of no medical reason against kneeling on a full new knee, apart from rough ground. We do not repeat that on the card, because it can be read as "safe for everyone".
+Left out: in the same clinic, 68 of 100 knees could be knelt on without any lesson (Wallace, Results 2). The review by Wylde also names a study with teaching before surgery, in which 72 of 100 could kneel a year later. That study had no second group. And it says that it knows of no medical reason against kneeling on a full new knee, apart from rough ground. The card repeats only the part on rough ground, because the rest can be read as "safe for everyone".
 
 ## E03 More people could kneel than thought they could
 
@@ -62,11 +70,13 @@ Read: summaries of Hassaballa and others, Knee Surgery, Sports Traumatology, Art
 |---|---|
 | 37 of 100 thought they could kneel, 81 of 100 could | Hassaballa, sentence 4: 37% and 81%, for all three kinds of operation together |
 | 122 people, 38 of them with a full new knee and the others with a partial or kneecap replacement | Hassaballa, sentence 3: 122 people, 38 with a full, 53 with a partial and 31 with a kneecap replacement |
+| About 7 in 10 had only part of the knee replaced | Our own sum from the same sentence: 53 and 31 make 84 of 122, or 69 of 100. That is about 7 in 10 |
+| The NHS says not to kneel until your doctor says you can | NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/), the list "Don't", third line. The same sentence stands on the cards E01, E02, E03 and H21 |
 | They tried on a chair and on the floor while someone watched | Hassaballa, sentence 3 |
 | Kneeling low mostly went no better than expected | Hassaballa, sentence 6: with the knee bent to 120 degrees there was no difference between what people thought and what they did, except after a kneecap replacement. At 90 degrees they did better than they thought (sentence 5) |
 | The summary does not say whether people got up again | No sentence speaks of it |
 | Many held back because they were unsure or had been told not to kneel | Palmer, sentence 5: true of 54 knees. Sentence 2: 75 people with 100 new knees were asked |
-| In Edinburgh, 2 to 4 years after a full new knee, 50 of 100 could not kneel on both knees and 41 not on one | Scott, Results 3: 76 people (50%) and 62 people (41%). Methods 5: 151 people, 2 to 4 years after the operation |
+| In Edinburgh, 2 to 4 years after a full new knee, half could not kneel on both knees | Scott, Results 3: 76 people, half of all (50%). 62 people (41%) could not kneel on one knee. Methods 5: 151 people, 2 to 4 years after the operation |
 
 England comes from the hospital in Hassaballa's address, in Bristol.
 
@@ -79,17 +89,19 @@ Read: full texts of the two Danish trials, both by Mark-Christensen and others: 
 | On the card | Where it stands, and what the source says |
 |---|---|
 | 337 people in two Danish trials, 168 with a new knee and 169 with a new hip | Our own sum. 2024, Table 1: 75 knees and 93 hips. 2026, abstract: 93 knees and 76 hips. That makes 168 and 169, together 337 |
-| 223 got exercises for 6 weeks at home, the others just went back to their daily tasks | In both trials the groups were drawn by lot. Table 1 of each: 113 and 110 people with exercises make 223, and 55 and 59 without make 114. "No physical rehabilitation" in each: they were told to go back to things like walking and vacuuming when they felt ready |
+| 223 got exercises for 6 weeks at home, the others went back to daily life | In both trials the groups were drawn by lot. Table 1 of each: 113 and 110 people with exercises make 223, and 55 and 59 without make 114. "No physical rehabilitation" in each: they were told to go back to things like walking and vacuuming when they felt ready |
 | Daily life was about the same | 2024, "Primary outcome", on a scale of 100, with the exercises: 3.3 points better after 6 weeks (from 1.9 worse to 8.6 better), 1.9 better after 3 months (from 3.7 worse to 7.6 better) and 2.6 better after a year (from 4.4 worse to 9.6 better). 2026, Table 2: 0.5 worse (from 3.1 worse to 2.1 better), 0.8 better (from 1.7 worse to 3.4 better) and 0.4 better (from 2.2 worse to 2.9 better). Both trials take 10 points as the smallest difference that matters to people |
 | Pain was about the same | Table 2 of each, the rows on pain. With the exercises 2024: 1.4 points worse after 6 weeks, 1.1 better after 3 months and 1.4 better after a year. 2026: 1.7, 1.2 and 2.1 points worse. Every range holds "no difference" |
 | The Danish trials do not show knees and hips apart | The paragraph on limits in the Discussion of each |
 | The others still had advice on how to get going again | 2024, "No physical rehabilitation": all groups had the same leaflet. 2026, the same heading: advice, and nothing more |
-| People who went to a nursing home were left out | "Participants" of each. People whose home care did the training with them, and people who could not follow the exercises, were left out too |
-| In older, smaller trials, lessons with a therapist helped a little at 3 to 4 months, but not clearly after a year | Artz, "Physiotherapy exercise compared with minimal intervention", and Table 3, counted in standard deviations. At 3 to 4 months: movement 0.37 better (0.12 to 0.62) and pain 0.45 better (0.06 to 0.85). After 12 months: movement 0.21 better (from 0.29 worse to 0.70 better) and pain 0.15 better (from 0.35 worse to 0.64 better) |
-| The older gain in pain rests on only 2 trials with 103 people | Artz, the paragraph on pain under the same heading, and Table 3: 2 trials with 103 people. For movement it is 3 trials with 254 people. Table 1: the trials had 43 to 160 people each |
+| People in nursing homes or trained by home care were left out | "Participants" of each: people who went to a nursing home, and people whose home care did the training with them. People who could not follow the exercises were left out too |
+| In small older trials, lessons helped a little at 3 to 4 months, but not clearly after a year | Artz, "Physiotherapy exercise compared with minimal intervention", and Table 3, counted in standard deviations. At 3 to 4 months: movement 0.37 better (0.12 to 0.62) and pain 0.45 better (0.06 to 0.85). After 12 months: movement 0.21 better (from 0.29 worse to 0.70 better) and pain 0.15 better (from 0.35 worse to 0.64 better) |
+| The older gain in pain rests on 103 people | Artz, the paragraph on pain under the same heading, and Table 3: 2 trials with 103 people. For movement it is 3 trials with 254 people. Table 1: the trials had 43 to 160 people each |
 | Training at home, with some help from a therapist, did about as well as lessons in a clinic | Artz, Table 3, "Home-based compared with outpatient delivery": 4 trials with 310 people at 3 to 4 months, 0.03 apart (0.25 the one way to 0.19 the other). Barker, "Primary outcome analysis": 0.49 points apart on a scale of 100 (0.89 the one way to 1.88 the other). Hamilton, "Primary outcome": 1.91 points of 48 in favour of the clinic (0.18 the one way to 3.99 the other) |
+| The NHS says to do your exercises: they help you get well and prevent problems | NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/), the list "Do": follow the exercises, because they help you recover and prevent complications |
+| Ask for lessons if daily tasks stay hard | NICE guideline NG157, 2020, [recommendation 1.10.5](https://www.nice.org.uk/guidance/ng157/chapter/Recommendations): offer lessons, alone or in a group, to people who have difficulty with daily tasks, or who don't reach their goals by themselves. Recommendation 1.10.4: people who train by themselves should know why the exercises matter, and whom to call |
 
-"Some help from a therapist": in every home group of Artz, Barker and Hamilton a therapist came to the house, phoned, watched over the internet or saw the person at least once (Artz, Table 1; Barker and Hamilton, "Interventions"). In the two Danish trials a therapist showed people the exercises once, and some of them then trained with an app that a therapist could follow. "Ask before you leave your exercises out" is our own sentence.
+"Some help": in every home group of Artz, Barker and Hamilton a therapist came to the house, phoned, watched over the internet or saw the person at least once (Artz, Table 1; Barker and Hamilton, "Interventions"). In the two Danish trials a therapist showed people the exercises once, and some of them then trained with an app that a therapist could follow. "Ask before you leave your exercises out" is our own sentence.
 
 Left out: the Danish authors go further than the card and doubt that everyone should be given such exercises (2026, last paragraph of the Discussion). That could be read as a reason to stop on one's own. 18 of 100 people were lost within a year in the first trial and 26 of 100 in the second ("Lost to follow up"). Setbacks were too few to compare: 10 among the 114 people without exercises, and 16 among the 223 with them ("Harms" of each). In the second trial, people with a written plan had a little more pain after 6 weeks than people without exercises (3.8 points of 100, Table 3). People with the app did not. Barker took people at risk of a poor result, and Hamilton people who were doing badly after 6 weeks. In both, every group got exercises of some kind.
 
@@ -106,6 +118,8 @@ Read: full texts of Wylde and others, Lancet Rheumatology, 2022 ([PubMed](https:
 | The gain was small | Wylde, "Outcomes": 1 point is the smallest difference that counts |
 | People knew which group they were in | Wylde, "Randomisation and masking" |
 | After 4 years the difference was no longer clear | Bertram, "Pain outcomes at four years", and Table 1, row "BPI Severity" at 4 years: 2.8 and 3.1, difference 0.42 (from 0.23 worse to 1.07 better) |
+| Don't wait for a check if the wound leaks, you have a fever, or redness, swelling or pain gets worse: urgent GP appointment or 111. The same if your leg throbs or cramps | NHS, [Complications of a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/), box "Ask for an urgent GP appointment or get help from NHS 111". Recovery card H01 has the full lists |
+| Hard to breathe, or your chest hurts: 999 or A&E | The same page, box "Call 999 or go to A&E if". It speaks of people whose leg also hurts and swells. The card asks for the call without that, as H01 does |
 | No partial new knees and no new hips | Wylde, "Study design and participants": only full new knees |
 
 Left out: pain fell by 30% or more in 62 of 100 people with the check and 54 of 100 without it, which the authors looked at only afterwards. We also left out the costs. A correction of May 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/37228806/)) changed how many people left the trial, and none of the figures above.
@@ -220,11 +234,12 @@ Read: full text of Korfitsen and others, Acta Orthopaedica, 2023 ([PubMed](https
 | All operated on from the back, nearly all with a ball of 32 millimetres or more | Korfitsen, Table 1, columns "Posterior approach" (100% in all 4 trials) and "Femoral head size" (32 millimetres or more in 98 to 100%). "Eligibility criteria" asks for more than 90% in each study |
 | One of the trials has since grown to 1,133 people: 6 hips slipped out with rules and 4 without | Yadav, Methods 2 (1,133 people, operated on from January 2016 to June 2025) and Results 1 (6 of 566 people with rules, 4 of 567 without) |
 | Still too few to settle it | Yadav, Results 1: the range in which the true value probably lies runs from far fewer slipped hips without the rules to about twice as many |
-| Probably people at low risk, and perhaps different for frail or very old people | Korfitsen, Discussion, first paragraph, and "Clinical implications", first paragraph |
+| Probably people at low risk. It may be different if you are frail, over 75 or have several illnesses | Korfitsen, Discussion, first paragraph: people who are older, frail or have several serious illnesses may have been left out. "Clinical implications", first paragraph: a higher risk above the age of 75, with several illnesses, or when the new joint does not sit as it should |
+| The NHS still says not to bend a new hip past a right angle | NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/), the list "Don't", second line: not more than 90 degrees |
 
 Yadav's trial is the finished form of one of Korfitsen's 4 trials, by [Tetreault and others](https://pubmed.ncbi.nlm.nih.gov/32146109/): the same hospital in Chicago, and people from the same month on. So its 1,133 people must not be added to the 1,616.
 
-"Keep to your own hospital's rules" is our own sentence. It follows the [NHS page on recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/), which still gives such rules.
+"Keep to your own hospital's rules" is our own sentence. It follows the same NHS page.
 
 Left out: the odds ratio in Yadav (0.60, from 0.17 to 2.17). And the authors go further than the card. Korfitsen sees no support for giving the rules to everyone ("Clinical implications", last paragraph), and Yadav thinks that they may do more harm than good (Conclusions 2). In Yadav's trial people without rules managed a little better in the first months (Results 2). In one of Korfitsen's trials more people with strict rules found daily life hard, 37% against 21% in the review's words ("Patient-reported function"; its figure of 98 out of 288 would be 34%). All this could be read as a reason to ignore the rules of one's own hospital.
 
@@ -248,7 +263,7 @@ Left out: after going in from the side, infections were a little more common, 9 
 
 ## E14 Hip pain that stays or comes suddenly: the NHS says have it checked
 
-Read: full text of Cheng and others, BMJ Open, 2025 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/40398950/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC12096998/)). NICE guideline NG157, 2020, [recommendations](https://www.nice.org.uk/guidance/ng157/chapter/Recommendations). The [NHS page on hip pain](https://www.nhs.uk/symptoms/hip-pain/), last reviewed in November 2025.
+Read: full text of Cheng and others, BMJ Open, 2025 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/40398950/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC12096998/)). NICE guideline NG157, 2020, [recommendations](https://www.nice.org.uk/guidance/ng157/chapter/Recommendations). NHS, [Hip pain in adults](https://www.nhs.uk/symptoms/hip-pain/), last reviewed in November 2025, [Complications of a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/) and [Broken hip](https://www.nhs.uk/conditions/broken-hip/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
@@ -256,9 +271,13 @@ Read: full text of Cheng and others, BMJ Open, 2025 ([PubMed](https://pubmed.ncb
 | 143,101 people in 11 studies | Results, first paragraph: 11 studies with 143,101 people who had a new hip |
 | "Troublesome" pain | Methods, "Outcome": the paper says "unfavourable pain", which gathers the different ways in which the studies asked |
 | GPs should send people with new or worse pain to a joint specialist | NICE, recommendation 1.11.1 |
-| Have pain checked that stays | NHS page, the box "See a GP if": pain that keeps coming back or gets worse |
-| 111 if very bad pain starts suddenly, 999 if you can't put weight on the leg | NHS page, the box "Ask for an urgent GP appointment or get help from NHS 111 if", first line, and the box "Call 999 or go to A&E if", second line. Recovery card H02 has the full lists |
+| Have pain checked that stays | Hip pain in adults, the box "See a GP if": pain that keeps coming back or gets worse |
+| A new hip suddenly hurts very badly, or you can't stand on it: 999 or A&E | Royal National Orthopaedic Hospital, "At home after hip replacement surgery": sudden, very bad pain is the first sign that a new hip is out of place, and has to be seen urgently. Hip pain in adults and Broken hip, the boxes "Call 999 or go to A&E if": for everyone who can't put weight on the leg |
+| The hip or leg throbs or swells, the wound leaks, or a fever: urgent GP appointment or 111 | Complications of a hip replacement, box "Ask for an urgent GP appointment or get help from NHS 111 if" |
+| The chest hurts, or it gets hard to breathe: 999 | The same page, box "Call 999 or go to A&E if". Recovery card H02 has the full lists |
 | No trial of help for sudden sharp pains | Our own search, "Sudden pain" at the end of this page |
+
+Where the pages differ: the NHS page on hip pain is not about new hips. It sends sudden, very bad pain without a fall to an urgent GP appointment or 111. With a new hip the card is stricter, and says the same as the recovery cards H02, H25 and H27. The reasons stand at H02.
 
 Left out: the authors have little trust in these figures, because the studies asked in different ways.
 
@@ -295,18 +314,21 @@ Left out: the gain of 1.11 points is below the 3 points that people are said to 
 
 ## E17 After 6 weeks, about 6 in 10 were driving again, and 4 in 10 not yet
 
-Read: full texts of Giannoudis and others, Arthroplasty Today, 2025 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/40313588/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC12044195/)), Danielsen and others, Acta Orthopaedica, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42781971/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13602197/)), and Patel and others, Hip International, 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33736494/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC9827492/)). Summary of Giannoudis and others, The Knee, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33945981/)). NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/) and [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/).
+Read: full texts of Giannoudis and others, Arthroplasty Today, 2025 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/40313588/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC12044195/)), Danielsen and others, Acta Orthopaedica, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42781971/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13602197/)), and Patel and others, Hip International, 2023 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33736494/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC9827492/)). Summary of Giannoudis and others, The Knee, 2021 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/33945981/)). GOV.UK, [Surgery and driving](https://www.gov.uk/surgery-and-driving) and [Drugs and driving: the law](https://www.gov.uk/drug-driving-law). NHS, [Codeine](https://www.nhs.uk/medicines/codeine/), [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/) and [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
 | 592 drivers, 271 with a new hip and 321 with a full new knee, all on the right side | Giannoudis 2025, abstract, "Results", and "Material and methods", third paragraph: people at one British hospital who said that they drove a car before the operation, January 2019 to July 2023 |
 | After 6 weeks 57 of 100 with a new hip and 61 of 100 with a new knee were driving again, the others not yet | Giannoudis 2025, "Demographic information": 155 of 271 people (57%) and 196 of 321 (61%). The abstract: 116 and 125 people did not drive. Together 351 of 592 were driving, or 59 of 100, so the title says "about 6 in 10" |
 | Nobody checked whether they drove safely | Giannoudis 2025, "Driving status" (people were asked, yes or no), and the paragraph on limits in the Discussion |
-| The 592 drivers had been told much the same as the NHS says | Giannoudis 2025, "Material and methods", second paragraph. Their leaflet said: no driving until you can do an emergency stop, normally after 6 weeks, and check with your insurer |
 | In a Danish study, 77 of 100 with a new hip and 65 of 100 with a full new knee drove again within 6 weeks | Danielsen, "Driving resumption patterns following hip and knee arthroplasty": 77% (69 to 84) of 134 people and 65% (55 to 74) of 103 people, with the new joint on either side. They were asked 3 to 12 months after the operation ("Data sources") |
 | In tests, people took about 6 weeks to brake as fast as before the operation | New hips: Patel, abstract, "Results" and "Conclusions": as fast or slower in the first 3 weeks, and faster at 6 weeks. New knees: Giannoudis 2021, Results 4: moving the foot was slower at 2 and 4 weeks, and not from 6 weeks on. These are 12 studies with 368 people (Results 1) |
-| The NHS says to wait at least 6 weeks, and to check with your doctor first | Both NHS pages, the list "Do", for a new hip and for a full new knee. For a partial new knee the page says 3 weeks |
-| Do not drive until you could do an emergency stop, and ask your insurer first | The leaflet above. Card H19 says the same |
+| The NHS says to wait at least 6 weeks, or 3 weeks after a partial new knee, and to check with your doctor first | Both NHS pages, the list "Do": 6 weeks for a new hip and for a full new knee, 3 weeks for a partial one |
+| Don't drive if you couldn't do an emergency stop, and ask your insurer first | The leaflet below. Card H19 says the same |
+| Don't drive if a medicine makes you sleepy. Ask your doctor about strong painkillers | Codeine, "Common side effects", the sentence below the list. Drugs and driving, "Prescription medicines": talk to your doctor if you take codeine, tramadol or morphine |
+| Tell the DVLA if you can't drive for 3 months | Surgery and driving, first sentence |
+
+The 592 drivers had been told much the same as the NHS says. Their leaflet said: no driving until you can do an emergency stop, normally after 6 weeks, and check with your insurer (Giannoudis 2025, "Material and methods", second paragraph).
 
 "As fast as before the operation" is not the same as fit to drive. A bad hip can slow the braking before the operation too (Patel, Discussion). In one small study people were still slower afterwards than people without a bad hip.
 
@@ -314,15 +336,19 @@ Left out: Patel's sum of 960 out of 1,189 people driving "within about 6 weeks".
 
 ## E18 We found no test of what helps with shopping bags or buses
 
-Read: the summaries of all 25 papers that our own search found ("Shopping and transport" at the end of this page). Full text of Peters and others, World Journal of Orthopedics, 2024 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/39070937/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC11271699/)). Summary of Fauré and others, Orthopaedics and Traumatology: Surgery and Research, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42431260/)). The search link of the card is [this one](https://pubmed.ncbi.nlm.nih.gov/?term=%28shopping%5Btiab%5D+OR+groceries%5Btiab%5D+OR+%22public+transport%22%5Btiab%5D+OR+%22public+transportation%22%5Btiab%5D+OR+buses%5Btiab%5D%29+AND+%28%22hip+replacement%22%5Btiab%5D+OR+%22knee+replacement%22%5Btiab%5D+OR+%22hip+arthroplasty%22%5Btiab%5D+OR+%22knee+arthroplasty%22%5Btiab%5D%29).
+Read: the summaries of all 25 papers that our own search found ("Shopping and transport" at the end of this page). Full text of Peters and others, World Journal of Orthopedics, 2024 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/39070937/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC11271699/)). Summary of Fauré and others, Orthopaedics and Traumatology: Surgery and Research, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42431260/)). NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/) and [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/). The search link of the card is [this one](https://pubmed.ncbi.nlm.nih.gov/?term=%28shopping%5Btiab%5D+OR+groceries%5Btiab%5D+OR+%22public+transport%22%5Btiab%5D+OR+%22public+transportation%22%5Btiab%5D+OR+buses%5Btiab%5D%29+AND+%28%22hip+replacement%22%5Btiab%5D+OR+%22knee+replacement%22%5Btiab%5D+OR+%22hip+arthroplasty%22%5Btiab%5D+OR+%22knee+arthroplasty%22%5Btiab%5D%29).
 
 | On the card | Where it stands, and what the source says |
 |---|---|
-| No trial of what helps | None of the 25 papers tests any help. The search found 25 papers on 22 December 2026, and the same 25 a day later |
+| No trial of what helps | None of the 25 papers tests any help. The search found 25 papers on 22 December 2026, and the same 25 on the two days after it |
+| After a new knee, no shopping to carry for the first 3 months | Recovering from a knee replacement, the list "Don't", last line: nothing heavy for the first 3 months, with carrying shopping as an example |
+| After a new hip, nothing heavy until you are told that it is safe | Recovering from a hip replacement, the list "Don't", last line |
 | 94 of 100 did their food shopping again within 3 months after a new knee | Peters, Table 2, row "Grocery shopping", first column: 1,867 people (94.4%, so 94 of 100). The text above the table says 1,867 of 1,977 |
 | One Dutch hospital, and people who were fairly healthy | Peters, "Patients and setting": healthy or only mildly ill, and nobody with a body mass index above 35 |
-| Nobody checked what had helped them | Peters, "Patients and setting" and "Outcomes and measurements": one group of people, who filled in questions after 3 and 6 months |
+| The study does not say how they got it home | Peters, "Patients and setting" and "Outcomes and measurements": one group of people, who filled in questions after 3 and 6 months. How they carried the shopping, and what helped them, was not asked |
 | 83 of 100 were walking, driving and shopping again within 3 months after a new hip | Fauré, Results 1: 361 of 435 people (83%). Methods 3: they could do the whole list, which also holds stairs and light sport |
+
+Most of the Dutch people did their shopping in the very months in which the NHS says not to carry it. So the rule stands first, and the figure in the small print.
 
 Left out: the French surgeons all went in from the front of the hip (Fauré, Methods 1), so the figure may not hold for other ways in.
 

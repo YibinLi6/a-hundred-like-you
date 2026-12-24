@@ -993,7 +993,7 @@ const sentences = {
   "What must I be able to do before I go home, and whom do I call if something worries me?": "回家之前，我必须能做到什么？如果有什么事让我担心，该给谁打电话？",
   "How should I get in and out of a car, and how soon could I take a bus?": "我应该怎样上下汽车？多久以后可以坐公交车？",
   "My stairs at home are like this. How should I go up and down them at first?": "我家的楼梯是这样的。刚开始我应该怎么上下楼？",
-  "Which painkillers will I get, how long do I take them, and what if they make me feel ill?": "我会拿到哪些止痛药？要吃多久？如果吃了不舒服怎么办？",
+  "Which painkillers will I get, which of my own may I still take, and what if they make me feel ill?": "我会拿到哪些止痛药？家里原有的止痛药，哪些还可以吃？如果吃了不舒服怎么办？", // not read yet
   "Who will check my wound and take out the stitches, and when?": "谁来检查我的伤口、给我拆线？什么时候？",
   "How will you protect me from blood clots, for how long, and when should I call?": "怎样帮我预防血栓？要预防多久？什么情况下我应该打电话？",
   "When may I shower, and how do I get socks and shoes on without bending too far?": "我什么时候可以淋浴？怎样穿袜子和鞋，才不会弯腰太多？",
@@ -1013,7 +1013,7 @@ const sentences = {
   "Which sports may I go back to, and when? Which should I leave out?": "我可以重新做哪些运动？什么时候可以开始？哪些最好不要做？", // not read yet
   "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "皮肤发麻、关节发热或有响声，多长时间内算正常？什么时候我应该给您打电话？", // not read yet
   "How long will the operation take, and can I be asleep or drowsy for it?": "手术要做多久？手术时我可以睡着，或者半睡半醒吗？", // not read yet
-  "When must I stop eating and drinking, and which of my medicines may I take that day?": "我从什么时候起不能再吃东西、喝水？平时吃的药，哪些当天可以吃？", // not read yet
+  "When must I stop eating and drinking, which medicines must I stop before, and which may I take that day?": "我从什么时候起不能再吃东西、喝水？哪些药要提前几天停？当天可以吃哪些药？", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
