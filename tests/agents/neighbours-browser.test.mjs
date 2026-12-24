@@ -93,7 +93,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     assert.match(whole, / 3 months.+ June at the earliest\.$/);
     const [first, second] = await whoWasAsked(page);
     assert.match(first, /The recovery desk/);
-    assert.match(second, /Sow Clock, somebody else.s website.*wbavon\.github\.io, \d+ characters What does your catalog say can be sown outdoors in June in England/);
+    assert.match(second, /Sow Clock, somebody else.s website.*wbavon\.github\.io What does your catalog say can be sown outdoors in June in England/);
     assert.ok(second.includes(ANSWER), second);
 
     await goBack(page, "heard");
@@ -105,7 +105,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     assert.equal((await sendsIt(page)).request, inMonth("May"));
     await page.locator(ON_STAGE).waitFor();
     await goBack(page, "heard");
-    await page.locator("#heard .btn", { hasText: "Next" }).click();
+    await page.locator("#heard .btn", { hasText: "Yes" }).click();
     await scene(page, "about");
   });
 

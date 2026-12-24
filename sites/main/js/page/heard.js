@@ -79,30 +79,28 @@ export function heard(page) {
       return el("li", { class: "band out", dataset: { goal: goal.id } }, out,
         el("button", { class: "words", type: "button", "aria-describedby": out.id, onClick: () => visit.keep(goal.id) }, t`Put it back`));
     }
-    // The buttons are the same for every goal. Whoever hears them one by one is told whose they are.
-    const choice = el("div", { class: "keep", role: "group", "aria-label": goal.quote ? t`“${goal.quote}”` : words },
-      el("button", { class: "btn small", type: "button", "aria-pressed": "true", onClick: () => visit.keep(goal.id) }, t`Keep`),
-      el("button", { class: "btn small line", type: "button", "aria-pressed": "false", onClick: () => visit.drop(goal.id) }, t`Not this`));
-    if (!question) return unasked(goal, words, choice);
+    // Everything that was heard is in, and one tap leads on. So a goal has nothing to press but the way out. Its button says
+    // the same for each, so whoever hears it is told whose it is.
+    const name = el("h2", { id: `goal-${goal.id}`, style: { "--widest": widestIn(goal.quote || words) } }, words);
+    const drop = el("button", { class: "words", type: "button", "aria-describedby": name.id, onClick: () => visit.drop(goal.id) }, t`Not this`);
+    if (!question) return unasked(goal, name, drop);
     const { when, what } = askedOthers(question);
     return el("li", { class: "band", dataset: { goal: goal.id }, style: colours(question.scene) },
       person(question, { size: 190 }),
-      el("div", { class: "said" },
-        el("h2", { style: { "--widest": widestIn(goal.quote || words) } }, words),
-        el("p", {}, when && [when, SPACE], el("b", {}, what)),
+      el("div", { class: "said" }, name,
+        el("p", {}, when && [when, SPACE], what),
         broughtBy(page, (card) => card.goal === goal.id)),
-      choice);
+      drop);
   }
 
-  function unasked(goal, words, choice) {
+  function unasked(goal, name, drop) {
     const inUse = (id) => visit.goals.some((other) => other.question === id && other.state !== "dropped");
     const closest = goal.closest.map((id) => visit.questions.get(id)).filter(Boolean);
     return el("li", { class: "band unasked", dataset: { goal: goal.id } },
       handUp({ size: 190 }),
-      el("div", { class: "said" },
-        el("h2", { style: { "--widest": widestIn(goal.quote || words) } }, words),
+      el("div", { class: "said" }, name,
         el("p", {}, el("b", {}, t`Nobody was asked about this, so there is no number for it.`), SPACE, t`It goes on the page for the appointment, as a question for the surgeon.`)),
-      choice,
+      drop,
       closest.length > 0 && el("div", { class: "closest" }, el("p", {}, closest.length === 1 ? t`The closest question is` : t`The closest questions are`),
         closest.map((question) => el("button", {
           class: "btn small line", type: "button", "aria-pressed": String(inUse(question.id)), onClick: () => visit.add(question.id, { from: goal.id }),
@@ -129,12 +127,12 @@ export function heard(page) {
     el("p", { class: "t-lead" }, t`People were asked different things about each.`));
   }
 
-  /** The button says what comes next, so that nobody is surprised by questions. */
+  /** The button is the yes to what stands above it. It says what comes next, so that nobody is surprised by questions. */
   function whatNext(questions) {
     const { size } = new Set(questions.flatMap(({ id }) => visit.toAsk(id).map(({ name }) => name)));
-    if (questions.length === 0) return t`Make a page for my appointment`;
-    if (size === 0) return t`Next: how it went`;
-    return size === 1 ? t`Next: 1 short question` : t`Next: ${size} short questions`;
+    if (questions.length === 0) return fromMe(t`Make a page for my appointment`, page.whose);
+    if (size === 0) return t`Yes, show me how it went`;
+    return size === 1 ? t`Yes, go on: 1 short question` : t`Yes, go on: ${size} short questions`;
   }
 
   let tapped = null; // the button that is being tapped. In Safari it does not get the focus
@@ -152,7 +150,7 @@ export function heard(page) {
     if (at === document.activeElement) return;
     const place = part && section.querySelector(part), buttons = [...place?.querySelectorAll("button") ?? []];
     const same = buttons.find(({ textContent }) => textContent === at.textContent);
-    const first = buttons.find((one) => one.matches(".keep button, .band > button, .foot > button") && one.offsetHeight > 0); // a low phone has no "Keep"
+    const first = buttons.find((one) => one.matches(".band > button, .foot > button") && one.offsetHeight > 0);
     (same ?? first ?? title).focus({ preventScroll: true });
   }
 
@@ -166,7 +164,8 @@ export function heard(page) {
     const kept = visit.goals.filter((goal) => goal.state !== "dropped"), questions = kept.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
     fill(title, titleFor(visit.goals));
     forWhom.draw();
-    fill(under, questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`));
+    const asked = questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`);
+    fill(under, kept.length > 0 && [t`Is that right?`, asked && [SPACE, el("span", {}, asked)]]);
     const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));
     hasNext = kept.length > 0;

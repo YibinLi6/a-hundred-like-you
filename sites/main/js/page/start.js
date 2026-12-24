@@ -12,6 +12,7 @@ import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
 import { appointment } from "./appointment.js";
 import { citeGuard } from "./citeguard.js";
+import { edge } from "./edge.js";
 import { found, isHere } from "./found.js";
 import { fridge } from "./fridge.js";
 import { hospitalIn } from "./from-hospital.js";
@@ -23,7 +24,7 @@ import { pictures } from "./pictures.js";
 import { Places } from "./places.js";
 import { openVoice } from "./voice.js";
 import { whose } from "./whose.js";
-import { short } from "./wording.js";
+import { fromMe, short } from "./wording.js";
 
 /** Without its two lists the page is nothing. So a line that is gone for a moment gets more chances, after so many milliseconds. */
 const PAUSES = [1000, 2000, 4000];
@@ -161,7 +162,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     /** What comes after the answer to a question: the next goal, or the sheet. */
     after(question) {
       const next = this.goals[this.goals.findIndex((goal) => goal.question === question) + 1];
-      if (!next) return { place: { scene: "sheet" }, say: t`Make a page for my appointment` };
+      if (!next) return { place: { scene: "sheet" }, say: fromMe(t`Make a page for my appointment`, this.whose) };
       return { place: { scene: "answer", question: next.question }, say: t`Next: ${short(visit.questions.get(next.question))}` };
     },
 
@@ -296,6 +297,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
       toGuide.hidden = isFirst;
       keep();
     },
+    opened: edge(document.getElementById("guide")),
     mark,
   });
   if (isUnread) arrive.write(visit.words.at(-1) ?? "");

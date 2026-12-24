@@ -67,7 +67,6 @@ export function asked(world) {
       await page.locator("#asked").click();
       const list = await textOf(page, "dialog.asked[open] section:nth-of-type(2)");
       assert.equal(list.split(words).length, 2, list);
-      assert.ok(list.includes(`, ${words.length} characters`), list);
       await page.keyboard.press("Escape");
 
       await page.reload();

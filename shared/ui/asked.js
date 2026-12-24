@@ -14,7 +14,7 @@ import { splitReferences } from "../guard/references.js";
 import { el, fill, label } from "./dom.js";
 import { panel } from "./panel.js";
 import { nodesOf } from "./parts.js";
-import { COMMA, decimal, langOf, moment, ours, SPACE, spokenNow, t, together } from "./translate.js";
+import { COMMA, decimal, langOf, moment, ours, SPACE, spokenNow, t } from "./translate.js";
 
 export const ASKED_WORDS = {
   title: t`Who was asked`,
@@ -37,9 +37,9 @@ export const ASKED_WORDS = {
     title: (n, number) => (n === 1 ? t`${number} call to an AI` : t`${number} calls to an AI`),
     /** All it gets to read, of what is the visitor's. */
     reads: t`The AI reads what you type.`,
-    said: ({ sent, received }) => t`${sent} characters went out and ${received} came back.`,
     tokens: ({ tokensIn, tokensOut, measured }) => (measured
-      ? t`That is ${tokensIn + tokensOut} tokens, the units AI companies charge by.` : t`That is about ${tokensIn + tokensOut} tokens, the units AI companies charge by.`),
+      ? t`All that went out and came back is ${tokensIn + tokensOut} tokens, the units AI companies charge by.`
+      : t`All that went out and came back is about ${tokensIn + tokensOut} tokens, the units AI companies charge by.`),
     unanswered: (n, all) => (n === all ? t`No answer came back.` : n === 1 ? t`One of them got no answer.` : t`${n} of them got no answer.`),
     out: t`What went out`, back: t`What came back`,
   },
@@ -106,7 +106,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   const drawSites = (entries) => part(new Set(entries.map(({ to }) => to)).size, say.sites.title, entries.length === 0 ? el("p", {}, say.sites.none)
     : entries.map((entry) => el("div", { class: "stack" },
-      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry)) : say.sites.name(entry)), COMMA, say.sites.whose(entry), el("br"), t`${entry.to}, ${entry.size} characters`),
+      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry)) : say.sites.name(entry)), COMMA, say.sites.whose(entry), el("br"), entry.to),
       el("blockquote", { class: "t-sub" }, el("q", { lang: langOf(entry.what) }, entry.what)),
       entry.byCode && el("p", {}, say.sites.byCode[entry.byCode]),
       entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry), say.sites.more(entry) && el("p", {}, say.sites.more(entry)))));
@@ -128,10 +128,10 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     const spent = spentIn(entries);
     const unanswered = entries.filter(({ failed }) => failed).length;
     return part(entries.length, say.ai.title, el("p", { class: "t-label" }, say.ai.reads),
-      spent.answers > 0 && el("p", {}, together(say.ai.said(spent), say.ai.tokens(spent))),
+      spent.answers > 0 && el("p", {}, say.ai.tokens(spent)),
       unanswered > 0 && el("p", { class: "t-label" }, say.ai.unanswered(unanswered, entries.length)),
-      entries.map(({ at, agent, to, model, what, tools, size, ms, reply, failed }) => el("details", { class: "asked-call" },
-        el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), COMMA, ms ? t`${size} characters, ${decimal(ms / 1000, 1)} seconds` : t`${size} characters`)),
+      entries.map(({ at, agent, to, model, what, tools, ms, reply, failed }) => el("details", { class: "asked-call" },
+        el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), ms > 0 && [COMMA, t`answered in ${decimal(ms / 1000, 1)} seconds`])),
         el("p", {}, `${model}, ${to}`),
         el("h4", {}, say.ai.out), exactly([...what.map(written), tools.length > 0 && `tools: ${tools.join(", ")}`].filter(Boolean).join("\n\n")),
         el("h4", {}, say.ai.back), failed ? el("pre", { tabindex: "0" }, ours(failed)) : exactly([reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))),
