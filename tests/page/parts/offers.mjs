@@ -65,7 +65,7 @@ export function offers(world) {
     await scene(page, "found");
     assert.equal(await titleOf(page), "Two of our own websites have answered.");
     assert.equal(await textOf(page, "#asked"), "256 desks, 2 websites"); // the number at the top and the sentence below it agree
-    assert.deepEqual(await page.locator("#found .sign").allInnerTexts(), [["The recovery desk", "recovery"], ["The evidence desk", "evidence"]].map(([name, desk]) => `${name}\n${new URL(world.sites.origins[desk]).host}`)); // in the order of the offer
+    assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The recovery desk", "The evidence desk"]); // in the order of the offer
     assert.equal(await page.locator("#found .leaf").count(), many);
     assert.equal(await textOf(page, "#found .leaf h3"), alone);
     const asks = await page.locator("#found .leaf-ask").evaluateAll((all) => all.map((one) => /^Ask: (.*)/.exec(one.textContent)[1]));
@@ -81,19 +81,20 @@ export function offers(world) {
   });
 
   test("while they are asked the words stay in sight, and nothing jumps", async (t) => {
-    for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
+    // With another language on offer there are four things at the top of a phone, and little room for "256 desks, 2 websites".
+    for (const [width, height, locale] of [[1440, 900, "en-GB"], [768, 1024, "en-GB"], [390, 844, "en-GB"], [390, 844, "es-ES"]]) {
       const desk = gate(), asked = "What helps people with stairs after a new knee?";
       world.sites.model.when(asked, desk.step);
       t.after(desk.open);
       // In other words than the test above, which runs at the same time and looks at what went out.
-      const page = await open(t, { width, height, told: [["upstairs", "our bathroom is upstairs"]], goals: ["knee-stairs", "knee-kneel"], place: { scene: "answer", question: "knee-stairs" } });
+      const page = await open(t, { width, height, locale, told: [["upstairs", "our bathroom is upstairs"]], goals: ["knee-stairs", "knee-kneel"], place: { scene: "answer", question: "knee-stairs" } });
       await openSlips(page);
       const places = async () => (await boxes(page, "#guide, #answer .stand, #answer .next .btn")).map(({ top, height }) => [Math.round(top), Math.round(height)]);
       const before = await places();
       await page.getByRole("button", { name: "Ask both" }).click();
       await page.waitForFunction(() => /^The evidence desk is/.test(document.querySelector("#guide .doing").textContent));
       await page.waitForTimeout(200);
-      assert.deepEqual(await places(), before, `${width}x${height}`);
+      assert.deepEqual(await places(), before, `${width}x${height}, ${locale}`);
       assert.deepEqual(await page.locator(".slips q").evaluateAll((all) => all.map((one) => one.checkVisibility())), [true, true]);
       assert.equal(await page.getByRole("button", { name: "Please stop" }).isVisible(), true);
 

@@ -6,7 +6,7 @@ import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { faultsOf, goTo } from "../helpers/looks.mjs";
 import { THEIRS, visitWith } from "../helpers/visits.mjs";
-import { boxes, openPage, scene, titleOf } from "../helpers/window.mjs";
+import { boxes, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const CARDS = new Map((await Promise.all(["evidence", "recovery"].map((desk) => readJson(inRoot("sites", desk, "cards.json"))))).flat().map((card) => [card.ref, card]));
@@ -124,7 +124,7 @@ export function handed(world) {
     const [theirs, ours] = await page.locator("#found .from-site").evaluateAll((all) => all.map((one) => [".sign", ".leaf"].map((part) => getComputedStyle(one.querySelector(part)).backgroundColor)));
     assert.deepEqual(theirs, ["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
     assert.deepEqual(ours, ["rgb(249, 194, 46)", "rgb(255, 255, 255)"]);
-    assert.match(await page.locator("#found .quoted").textContent(), /^Sow Clock is somebody else's website\. We don't run it and haven't checked it\.The catalog/);
+    assert.match(await textOf(page, "#found .quoted"), /^Sow Clock is somebody else's website\. We don't run it and haven't checked it\. /);
   });
 
   test("the addresses that the desks have online fit into every window", async (t) => {

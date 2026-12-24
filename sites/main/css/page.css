@@ -27,7 +27,8 @@ body[data-watch="off"] #watch-link { display: none; }
    has room for them when two letters stand for the language and a sign for the name. */
 #language .brief { display: none; }
 @media (min-width: 19.01rem) and (max-width: 40rem) {
-  .top:has(#language:not([hidden]) ~ #how-link[hidden]) { column-gap: min(.75rem, 2.3vw); }
+  .top:has(#language:not([hidden]) ~ #how-link[hidden]) { align-items: center; column-gap: min(.75rem, 2.3vw); }
+  .top:has(#language:not([hidden]) ~ #how-link[hidden]) button { padding-block: 0; } /* as high with "256 desks, 2 websites" in two lines as with "256 desks" */
   #name:has(~ #language:not([hidden]) ~ #how-link[hidden]) { flex: none; align-self: center; width: 3rem; max-width: none; background: url(../ui/icon.svg) left center / 2.25rem no-repeat; font-size: 0; }
   #language:has(~ #how-link[hidden]) { text-align: end; }
   #language:has(~ #how-link[hidden]) span { display: none; }
