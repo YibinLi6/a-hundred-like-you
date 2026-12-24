@@ -29,7 +29,8 @@ HOW_TO_READ = {
     "asks_us": "Visitors ask the assistant of another website. It may ask us, and the same AI also plays our assistant. The number "
                "is the one that the visitor reads in the end. off_by, off_by_range, more_than_10_off, too_high_by, worst, "
                "further_off_than, page_is_closer and apart mean the same as in ai_alone.json.",
-    "not_complete": "In how many visits a reply of the AI was cut off, or held back by its maker.",
+    "not_complete": "In how many visits a reply of the AI was cut off because it was too long, or didn't come, for example because "
+                    "its maker held it back.",
     "on_its_own": "The same AI without us, in the first round of ai_alone.json, on the questions that these visitors asked.",
     "on_the_way": "What happened in how many visits.",
     "our_reply": "Of 100 visits in which our reply had a figure, in how many it was about the right question, and in how many it "

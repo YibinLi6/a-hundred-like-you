@@ -49,8 +49,8 @@ def on_the_way(ais, asking):
                for about in ais]
     head = ["Our replies with a figure", "were about the right question", "and counted just the right people"]
     lost = [f"{about['asks_us']['not_complete']} with {about['name']}" for about in ais if about["asks_us"]["not_complete"]]
-    incomplete = (f"\n\nIn some visits a reply of the AI was cut off after 4,000 tokens, or held back by its maker: {listed(lost)}."
-                  if lost else "")
+    incomplete = ("\n\nIn some visits a reply of the AI was cut off because it was too long, or didn't come, for example because its "
+                  f"maker held it back: {listed(lost)}." if lost else "")
     return f"""**What happened on the way**, in how many visits.
 
 {table(["", *(about["name"] for about in ais)], rows)}{incomplete}

@@ -29,7 +29,8 @@ and the worst 34 (Llama 3.2 3B). One figure for everyone, for which you need no 
 figure for everyone would have been a better answer.
 
 Our page was 1.3 points off. Even a perfect figure would have been 0.8 off, because the truth rests on a limited number of
-people.
+people. [Our own test of the same year](../README.md#are-the-figures-any-good) says 0.9 and 0.6 instead, because it is about the
+typical goal and puts all people into ten large groups, while these are 96 single groups, some of them small.
 
 They were too gloomy: on average their numbers were 18 to 29 points too low. After a new knee, 86 of 100 people in our questions
 could walk for more than a quarter of an hour without severe pain. On average, the AIs said 40 to 56. About one thing they were

@@ -89,7 +89,11 @@ async function visit(browser, address, visitor, replies) {
       if (error.name !== "TimeoutError") throw error;
       return { text: "", seconds: null, cards: [] };
     });
-    if (calls.no) throw new Error(`The AI's server says no. ${calls.no}`);
+    if (calls.no) {
+      if (!await answersAnything()) throw new Error(`The AI's server says no. ${calls.no}`);
+      calls.ended.push(calls.no); // it only takes no more of this conversation, and that is what the visitor gets, too
+      calls.no = null;
+    }
     return whatHappened(heard, calls.asked.slice(before));
   };
   try {
@@ -100,6 +104,13 @@ async function visit(browser, address, visitor, replies) {
   } finally {
     await caller.close();
   }
+}
+
+/** Whether the AI's server still takes a plain question. If not, then no visitor will get an answer from it any more. */
+async function answersAnything() {
+  const question = { model: options.model, messages: [{ role: "user", content: "Say yes." }], max_completion_tokens: 1000 };
+  const headers = { "Content-Type": "application/json" };
+  return (await fetch(`${options.url}/chat/completions`, { method: "POST", headers, body: JSON.stringify(question) })).ok;
 }
 
 const nameOf = ({ round, question }) => `${round} ${question}`;

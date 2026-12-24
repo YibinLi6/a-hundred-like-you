@@ -250,9 +250,9 @@ Somebody who says 40 of 100 where 60 is right is 20 points off. The best of the 
 
 {verdict(found)} Our page was {known["like_them"]["off_by"]} points off. Even a perfect figure would have been
 {known["chance_would_leave"]} off, because the truth rests on a limited number of people. [Our own test of the same
-year](../README.md#are-the-figures-any-good) says {typical["off_by"]} and {typical["chance_would_leave"]}, because it is about the
-typical goal and puts all people into ten large groups, while these are {len(found["questions"])} single groups, some of them
-small.{in_words}"""
+year](../README.md#are-the-figures-any-good) says {typical["off_by"]} and {typical["chance_would_leave"]} instead, because it is
+about the typical goal and puts all people into ten large groups, while these are {len(found["questions"])} single groups, some of
+them small.{in_words}"""
 
 
 def how_often(found):
