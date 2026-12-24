@@ -2,13 +2,15 @@
 
 NHS England gives age in bands of ten years, and blanks it out for one person in eight. We put the people of each figure
 that the page can show into four groups by age, and look at how far the figure for their own age is from the one shown.
+"every group at each age" has the counts themselves, so that a test can hold the page's own against them.
 """
 
 import json
+from itertools import product
 
 import numpy as np
 
-from records import GOALS, NONE, Question, page_groups, save, told, wilson
+from records import GOALS, NONE, QUESTIONS, Question, page_groups, save, told, wilson
 
 AGES = {"under 60": ["20 to 29", "30 to 39", "40 to 49", "50 to 59"], "60 to 69": ["60 to 69"], "70 to 79": ["70 to 79"],
         "80 or over": ["80 to 89", "90 to 120"]}
@@ -26,6 +28,23 @@ def by_age(q, group):
         low, high = wilson(can, n)
         rows[title] = {"people": n, "of 100": 100 * can / n, "range": [100 * low, 100 * high]}
     return rows
+
+
+# The names that the catalogue gives to the answers. "any" is somebody who skipped the question.
+ANSWERS = {"now": {answer: str(answer) for answer in range(5)}, "sex": {2: "woman", 1: "man"}, "conditions": {0: "0", 1: "1", 2: "2+"},
+           **{trait: {1: "yes", 2: "no"} for trait in ("disability", "anxious", "long")}}
+
+
+def every_group(q):
+    """Each group a visitor can land in, whatever they tap or skip: { "0 yes woman": [[people, how many could], ...] }, for the
+    four ages. None for fewer than 100 people. A group with nobody but these is left out."""
+    age, found = age_of(q.people), {}
+    for tapped in product(*({**ANSWERS[trait], NONE: "any"}.items() for trait in q.traits)):
+        group = q.like(**{trait: value for trait, (value, _) in zip(q.traits, tapped) if value != NONE})
+        counts = [q.count(group & (age == k))[:2] for k in range(len(AGES))]
+        if max(people for people, _ in counts) >= 100:
+            found[" ".join(name for _, name in tapped) or "any"] = [list(count) if count[0] >= 100 else None for count in counts]
+    return found
 
 
 out = {"age not given, of 100": {}}
@@ -114,7 +133,8 @@ for goal in GOALS:
     adds[goal] = {"now": without, "age last": skill(q, q.traits + ["age"], values), "age second": skill(q, q.traits[:1] + ["age"] + q.traits[1:], values)}
 out["skill on 2024/25"] = {title: float(np.median([row[title] for row in adds.values()])) for title in ("now", "age last", "age second")}
 out["skill that age adds, at most"] = {title: max(((g, row[title] - row["now"]) for g, row in adds.items()), key=lambda pair: pair[1]) for title in ("age last", "age second")}
-save("age", out)
+out["every group at each age"] = {name: every_group(Question(name)) for name in QUESTIONS}
+save("age", out, short=True)
 
 if __name__ == "__main__":
     print(json.dumps(out, indent=1, default=lambda x: x.item()))
