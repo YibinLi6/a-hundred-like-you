@@ -238,14 +238,17 @@ const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, reason?
 - A step uses the question's traits in order, up to the last one the visitor answered. A skipped
   trait is left out of the match, and the next one still counts.
 - The page starts at the narrowest step with at least 100 people. Steps under 30 are not offered.
-- `share` is the fraction whose answer is one of `counted`, `low` and `high` the 95% Wilson interval.
+- `share` is the fraction whose answer is one of `counted`. `low` and `high` are the 95% Wilson interval,
+  1.5 points wider on each side, because figures also move from one year to the next. A page rounds them
+  outwards. Tried on a later year, this range held for 96 of 100 people ([ranges.py](../research/ranges.py)).
 - `hundred` spreads a hundred people over the levels. They add up to 100, the counted ones to the
   headline. What rounding leaves over goes to the group of the others that it changes least.
 - `sayAnswer(question, answer)` gives the English sentences, and `sayChange(question, change)` says
   how many did better or worse than before. No other code phrases a result. A page shows the
   headline with its `others`, never alone. `partly` is the number of people a picture draws in between.
 - `sayAnswer(…).close` says "Much the same as for everyone" when the two numbers are at most 2 apart.
-  It says nothing when the likely range goes more than 10 either way: then nobody can tell.
+  It says nothing when the range is more than 10 points wide: then nobody can tell. Only when everyone's
+  number is outside the range as printed may a text say "fewer than everyone" or "more than everyone".
 
 ## References and the guard (`shared/guard/`)
 

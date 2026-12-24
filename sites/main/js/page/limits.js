@@ -5,6 +5,7 @@ import { groupOf, sayFigure, sayPeople } from "../../count/sentences.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
 import { NARROW } from "./narrow.js";
+import { facts } from "./facts.js";
 import { aboutAge, aboutTrying, sayAge } from "./notes.js";
 import { forWhom } from "./wording.js";
 
@@ -23,8 +24,15 @@ const more = ({ id, joint }, goals) => [
   id === "knee-kneel" && t`They were asked about kneeling down and getting up again. Nobody asked on what ground or for how long, so it isn't a question about gardening.`,
 ].filter(Boolean);
 
+/** For the goals whose figure has gone down each year. There the range held less often. research/ranges.py finds them. */
+function sayFalling(known, { id }) {
+  const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map((what) => known[`${id}-${what}`]?.value);
+  return held && t`This has gone down a little each year. Of everyone it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.`;
+}
+
 export function limits(page) {
   const range = el("p", { class: "t-head" });
+  const falling = el("p", { hidden: true });
   const first = el("ul", { class: "ruled" });
   const rest = el("ul", { class: "ruled" });
   const groups = el("ul", { class: "groups" });
@@ -35,7 +43,8 @@ export function limits(page) {
   fold();
   const element = el("section", { class: "part pair", id: "limits" },
     el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`How sure is this?`)),
-    el("div", {}, range, el("p", {}, t`This is about chance only, not about who answered.`), first,
+    el("div", {}, range,
+      el("p", {}, t`We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.`), falling, first,
       el("details", {}, el("summary", { class: "words" }, t`More about the limits`), rest),
       wider,
       el("p", { class: "t-lead" }, t`Don't take our word for it. ${el("a", { href: "check/" }, t`Check our work`)}.`)));
@@ -53,10 +62,22 @@ export function limits(page) {
     return el("li", {}, el("button", { type: "button", "aria-pressed": String(group === chosen), onClick: () => choose(question, group) }, el("span", {}, who), " ", el("b", {}, sayFigure(step))));
   }
 
+  let drawn = null;
+  /** Shows it as soon as the numbers are there, unless another question is on stage by then. */
+  async function showFalling(question) {
+    drawn = question;
+    falling.hidden = true;
+    const words = sayFalling(await facts(), question);
+    if (!words || question !== drawn) return;
+    fill(falling, words);
+    falling.hidden = false;
+  }
+
   return {
     element,
     draw({ question, answer, chosen, counted, said }) {
       fill(range, said.range);
+      showFalling(question).catch(() => {}); // without its numbers there is nothing to say
       const about = !aboutTrying(question) && !aboutAge(question) && said.note; // about the figure itself
       fill(first, [about, ...FIRST, sayAge(question, counted.match)].filter(Boolean).map((text) => el("li", {}, forWhom(text, page.whose))));
       fill(rest, more(question, page.goals.length).map((text) => el("li", {}, text)));
