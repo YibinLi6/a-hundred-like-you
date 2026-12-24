@@ -4,7 +4,7 @@
 
 import { CLOSE, sayNumber } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
-import { calm, el, fill } from "../../ui/dom.js";
+import { calm, el, fill, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { forWhom, fromMe } from "./wording.js";
 
@@ -27,6 +27,9 @@ export function keepingPlace(part, write) {
   if (topOf() !== top) scrollBy({ top: topOf() - top, behavior: "instant" });
 }
 
+/** What a visitor does who wants to look at something by themselves. */
+const OWN_WAYS = ["wheel", "touchmove", "pointerdown", "keydown"];
+
 /** `draw` draws the whole answer anew, and `toPart` goes to one of its parts. */
 export function compare(page, { draw, toPart }) {
   const { visit } = page;
@@ -36,6 +39,7 @@ export function compare(page, { draw, toPart }) {
   let question = null; // the one that is on the stage
   let staged = null; // the other people who are on the stage: { step, said }
   let rows = null, coming = null;
+  let led = null; // while the guide leads the visitor through the rows: what ends that
 
   /**
    * Whether there is anything to compare. Whoever has told nothing about themselves gets the four ages, and the file with
@@ -71,12 +75,36 @@ export function compare(page, { draw, toPart }) {
     }
   }
 
+  /**
+   * The guide has counted again, and what it says about that stands over the foot of the window and grows. So the page goes
+   * to where the title and all rows can be seen above its words. In a low window the last rows count more than the title: the
+   * people like the visitor are the last ones. Then it goes on as the words grow, and never back.
+   */
+  function follow({ isFirst = false } = {}) {
+    if (!led || led.signal.aborted) return;
+    const bar = guide.getBoundingClientRect(), air = parseFloat(getComputedStyle(document.documentElement).fontSize), foot = (bar.height ? Math.min(bar.top, innerHeight) : innerHeight) - air;
+    const start = element.getBoundingClientRect().top - parseFloat(getComputedStyle(element).scrollMarginTop);
+    const end = (body.querySelector(".sets") ?? title).getBoundingClientRect().bottom - foot, own = body.querySelector('.set[aria-pressed="true"]');
+    const by = Math.max(start, Math.min(end, own ? own.getBoundingClientRect().top - air : end));
+    if (isFirst || by > 1) scrollBy({ top: by, behavior: calm() ? "instant" : "smooth" });
+  }
+  const guide = document.getElementById("guide");
+  onResize(guide, follow);
+
+  /** From now on the page follows the guide's words, until the visitor moves on by themselves. */
+  function lead() {
+    led?.abort();
+    const mine = led = new AbortController();
+    for (const own of OWN_WAYS) addEventListener(own, () => mine.abort(), { passive: true, signal: mine.signal });
+    follow({ isFirst: true });
+  }
+
   visit.on("change", ({ what, byGuide }) => {
     if (what !== "comparison" || !question || !visit.shown(question.id)) return;
     element.hidden = !hasRows(question);
     if (!element.offsetParent) return;
-    show();
-    if (byGuide) element.scrollIntoView({ behavior: calm() ? "instant" : "smooth", block: "start" });
+    const drawn = show();
+    if (byGuide) drawn.then(lead);
   });
 
   return {
@@ -108,6 +136,7 @@ export function compare(page, { draw, toPart }) {
     },
     leave() {
       staged = null;
+      led?.abort();
     },
   };
 }
