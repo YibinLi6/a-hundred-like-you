@@ -529,7 +529,8 @@ own words are sure of one, the page goes on with those and says so. The visitor'
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
    partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they
    have none. Visitors read it under that website's name, and only those sentences that
-   `sites/main/js/their-words.js` lets through.
+   `sites/main/js/their-words.js` lets through: sentences about that website's own trade, and none that names
+   a medicine, a surgeon or the NHS.
 5. On the main page, everything that comes from another address and is shown as fact is checked against a
    pinned hash. That holds for `usual.json`, too. If it does not fit, the page says that it can't tell what
    would be usual there. A hospital's desk shows what our two desks and the main site answer it over the
