@@ -50,7 +50,7 @@ export function answer(page) {
   const regions = el("p");
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
   const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, t`How sure is this?`);
-  const toCheck = el("a", { class: "words", href: "check/" }, t`Check it yourself`); // that page finds the question in this tab
+  const toCheck = el("a", { class: "words", href: "check/#count" }, t`Check it yourself`); // an address with the question would stay in the browser's history
   const down = el("p", { class: "down" });
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong

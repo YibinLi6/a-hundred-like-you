@@ -25,7 +25,6 @@ const sentences = {
   "Skip to the text": "跳到正文",
   "Skip to the guide": "跳到助手",
   "Chest pain, trouble breathing or a bad fall: call {1}. Anything else that can't wait: call {2}.": "胸口痛、呼吸困难或摔得很重：请拨打{1}。其他不能等的情况：请拨打{2}。",
-  "Watch an example": "看一个例子（英文）",
   "How it works": "如何运作",
   "AI guide": "AI助手",
   "Set up the AI guide": "设置AI助手",
@@ -37,6 +36,7 @@ const sentences = {
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
   "This isn't the NHS. {1} {2}": "我们不是NHS。{1}{2}",
   "Who made it?": "我们是谁？",
+  "In an emergency, call 999.": "紧急情况请拨打999。", // not read yet
   "What do you want to do again?": "您希望能重新做什么？",
   "Write in any language. An AI reads what you type.": "用哪种语言写都行。您写的内容由人工智能（AI）来读。",
   "No AI: the page looks for words it knows. What you type stays here.": "没有AI：本页只能找它认识的词。您写的内容留在这里。",

@@ -29,7 +29,6 @@ const MISSING = t`Some numbers are missing, because the desks can't be reached r
 
 export function sheet(page) {
   const { visit, stage } = page;
-  const note = page.example?.note;
   const section = document.getElementById("sheet");
   const paper = el("article", { class: "paper" });
   // On a page in another language the same follows in English, for the surgeon.
@@ -49,7 +48,7 @@ export function sheet(page) {
   const isAbroad = () => spokenNow().code !== "en";
   /** What the papers say: the visitor's own, and the surgeon's if there is one. */
   const sheets = (some) => {
-    const says = saySheet(visit, { lines: some, known, pain, note, whose: page.whose });
+    const says = saySheet(visit, { lines: some, known, pain, whose: page.whose });
     return isAbroad() ? [says, forSurgeon(says)] : [says];
   };
   // Where there is no room beside the paper, what takes it along stands above it, and the rest below.

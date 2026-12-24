@@ -9,20 +9,17 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .scene h1:focus { outline: none; }
 #turned { margin-bottom: .75rem; } /* in which language the page is now */
 /* Before the visit begins, how it works is of more use than who was asked. */
-#how-link, #watch-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+#how-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 #how-link:not([hidden]) ~ #asked { display: none; }
-body[data-watch="off"] #watch-link { display: none; }
 /* The AI's button says more once it is known whether an AI is there. The room for its longest words is kept, so nothing slides. */
 @media (min-width: 40.01rem) {
   #how-link:not([hidden]) ~ #ai { text-align: right; }
   #how-link:not([hidden]) ~ #ai::after { content: "Set up the AI guide"; display: block; height: 0; overflow: hidden; visibility: hidden; }
 }
 @media (max-width: 40rem) {
-  #how-link, #watch-link { width: min-content; text-underline-offset: .18em; }
+  #how-link { width: min-content; text-underline-offset: .18em; }
   :root:not(:lang(en)) #asked { max-width: 6.5em; } /* "256 páginas," in one line, as "256 desks," */
 }
-/* Below this there is room for one of the two. How it works is right below the people. */
-@media (max-width: 52rem) { body:not([data-watch="off"]) #how-link { display: none; } }
 /* With another language on offer there are four things at the top, once the first screen is over. A phone
    has room for them when two letters stand for the language and a sign for the name. */
 #language .brief { display: none; }
@@ -58,7 +55,7 @@ body[data-watch="off"] #watch-link { display: none; }
 @media print {
   :root { --side: 0px; }
   body { display: block; min-height: 0; padding: 0; }
-  #stage, #turned, #how-link, #watch-link, .ask, .examples, .words, .hint, .search, .sowing, #limits .t-lead, #hospital:has(.search:not([hidden]), [aria-busy]), .onward, figure:not(:has(img, canvas)) { display: none !important; }
+  #stage, #turned, #how-link, .ask, .examples, .words, .hint, .search, .sowing, #limits .t-lead, #hospital:has(.search:not([hidden]), [aria-busy]), .onward, figure:not(:has(img, canvas)) { display: none !important; }
   .first, .look { display: block !important; min-height: 0 !important; }
   .stand { min-height: 0 !important; margin: 1rem 0 !important; }
   .stand > canvas { width: 100%; height: auto; }

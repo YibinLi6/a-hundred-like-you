@@ -73,10 +73,8 @@ export function offer(code) {
 }
 
 // The button is there with the first picture. If it came later, our name beside it would break in two, and push down everything below.
-if (!new URLSearchParams(location.search).has("example")) { // the example was recorded in English
-  if (document.getElementById("language")) offer(rather);
-  else document.addEventListener("DOMContentLoaded", () => offer(rather));
-}
+if (document.getElementById("language")) offer(rather);
+else document.addEventListener("DOMContentLoaded", () => offer(rather));
 
 /** The page is whole: what was tapped last happens now. */
 export function release() {

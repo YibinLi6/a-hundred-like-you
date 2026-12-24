@@ -30,7 +30,6 @@ function tellStyles() {
 
 /** The button at the top has offered another language from the beginning (js/early.js). Returns open(page), which lets it turn the page. */
 export function ownLanguage() {
-  if (new URLSearchParams(location.search).has("example")) return () => {}; // the example was recorded in English
   const root = document.documentElement, button = document.getElementById("language"), line = document.getElementById("turned"), main = document.getElementById("main");
   let now = ENGLISH, other = rather;
 

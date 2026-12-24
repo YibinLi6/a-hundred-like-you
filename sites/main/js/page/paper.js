@@ -43,7 +43,6 @@ export function drawPaper(paper, said, { button = () => null, below = null, titl
   for (const part of [...paper.children]) if (part !== header) part.remove();
   fill(header.firstChild, says.title);
   fill(header.lastChild, says.about, el("br"), says.date);
-  if (says.note) header.before(el("p", { class: "note" }, says.note));
   header.after(fill(document.createDocumentFragment(),
     el("h2", { class: "gist" }, says.gist),
     el("div", { class: drawn.length > 2 ? "goals many" : "goals" }, says.goals.map((one) => goal(one, says.space))),

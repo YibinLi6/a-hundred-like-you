@@ -24,7 +24,6 @@ const sentences = {
   "Skip to the text": "Ir al texto",
   "Skip to the guide": "Ir a la guía",
   "Chest pain, trouble breathing or a bad fall: call {1}. Anything else that can't wait: call {2}.": "Dolor en el pecho, falta de aire o una mala caída: llame al {1}. Otra cosa que no pueda esperar: llame al {2}.",
-  "Watch an example": "Ver un ejemplo (en inglés)",
   "How it works": "Cómo funciona",
   "AI guide": "Guía con IA",
   "Set up the AI guide": "Configurar la IA",
@@ -36,6 +35,7 @@ const sentences = {
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
   "This isn't the NHS. {1} {2}": "No somos el NHS. {1} {2}",
   "Who made it?": "¿Quiénes somos?",
+  "In an emergency, call 999.": "En una emergencia, llame al 999.", // not read yet
   "What do you want to do again?": "¿Qué quiere volver a hacer?",
   "Write in any language. An AI reads what you type.": "En cualquier idioma. Una IA lo lee.",
   "No AI: the page looks for words it knows. What you type stays here.": "Sin IA: la página busca palabras que conoce. Lo que usted escribe se queda aquí.",

@@ -14,7 +14,6 @@
 .maker { grid-area: maker; align-self: last baseline; }
 .maker a { padding-block: 1rem; white-space: nowrap; }
 .maker span { display: block; }
-:root:not(:lang(en)) .maker span { display: none; } /* another language says it at the box, and more of it (js/page/language.js) */
 /* The crowd goes on below the edge by a share of its place, so the front row is cut off. */
 .arrive .stand { --cut: .3; grid-area: stand; align-self: stretch; min-height: 0; margin-block: clamp(.75rem, 4.2svh - .75rem, 1.625rem) var(--more, 0px); }
 

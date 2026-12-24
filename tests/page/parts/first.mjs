@@ -395,27 +395,6 @@ export function first(world) {
     await page.getByRole("button", { name: "Go on where you were" }).waitFor();
   });
 
-  test("an example runs beside the visitor's own visit and leaves it alone", async (t) => {
-    const kept = visitWith(["hip-socks"]);
-    const player = `export const open = ({ name }) => ({
-      agents: ({ visit }) => Object.assign(new EventTarget(), {
-        visit, log: [], transcript: [], cost: { calls: 0 }, mode: "none", busy: false, keys: { current: null, providers: async () => [] },
-        on() {}, note() {}, reset() {}, start: async () => ({}), snapshot: () => ({}),
-      }),
-      strip: Object.assign(document.createElement("p"), { id: "player", textContent: "This is an example: " + name }),
-      note: "This is an example.",
-      play: (page) => page.places.go({ scene: "sheet" }),
-    });`;
-    const page = await openPage(t, world.sites, {
-      path: "?example=margaret", kept,
-      before: (page) => page.route("**/example/example.js", (route) => route.fulfill({ contentType: "text/javascript", body: player })),
-    });
-    await scene(page, "sheet");
-    assert.equal(await page.locator("#guide").evaluate((bar) => bar.firstElementChild.textContent), "This is an example: margaret");
-    assert.equal(await textOf(page, "#sheet .paper .note"), "This is an example.");
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("hundred-visit")), JSON.stringify(kept));
-  });
-
   /** The page as soon as its first look stands, whatever comes after it. */
   async function opening(t, sites, before, expected, options) {
     const page = await openPage(t, sites, { before, expected, whole: false, ...options });
